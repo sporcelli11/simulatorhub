@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import briscola, { cardPoints, trickWinner } from '../../games/briscola/rules.js';
 import { chooseMove } from '../../games/briscola/bot.js';
 import ui from '../../games/briscola/ui.js';
+import { testoVisibile } from '../../apps/hub/src/frasi.js';
 import { createMatch, replay, resolveOptions, RuleError } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 import { deck40 } from '../../packages/engine/src/cards.js';
@@ -582,4 +583,130 @@ test('briscola: una partita salvata prima delle smazzate (senza vinte né dealNo
     assert.equal(r.draw, r.winners.length !== 1);
     assert.equal(r.points.reduce((a, b) => a + b, 0), 120);
   }
+});
+
+// ---------- regia del tavolo (13 §5): avvio, mazzo finito, a chi va la smazzata, l'ultima presa, la barra ----------
+
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto, carte }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario'];
+/** Lo stato per l'interfaccia: seat null è la TV. */
+const stRegia = (s, seat = null) => ({ table: { members: NOMI.slice(0, s.n).map((name, i) => ({ id: `g${i}`, seat: i, name })), phase: s.phase === 'over' ? 'fine' : 'partita' },
+  me: seat == null ? null : { seat }, view: briscola.view(s, seat), legal: seat == null ? [] : briscola.legal(s, seat), status: briscola.status(s) });
+
+test('briscola regia: l’ultima presa della smazzata e della partita resta in vista prima del riepilogo e della fine', () => {
+  for (const vinte of [[0, 0], [1, 0]]){
+    let s = ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5'], { vinte });
+    s = briscola.apply(s, 0, { type: 'gioca', card: 'D4' });
+    const dopo = briscola.apply(s, 1, { type: 'gioca', card: 'D5' });
+    assert.equal(dopo.phase, vinte[0] ? 'over' : 'smazzata');
+    for (const seat of [null, 0]){
+      const fr = ui.frames(stRegia(s, seat), stRegia(dopo, seat));
+      assert.equal(fr.length, 2);
+      assert.ok(fr[0].ms >= 1000, 'la presa resta in vista');
+      const f = fr[0].state;
+      assert.equal(f.view.phase, 'play', 'il fotogramma è di gioco, non il riepilogo');
+      assert.equal(f.view.summary, null);
+      assert.equal(f.table.phase, 'partita', 'a fine partita il pannello della fine aspetta');
+      assert.deepEqual(f.legal, []);
+      const html = ui.table(f);
+      assert.equal((html.match(/class="bt-giocata /g) || []).length, 2, 'le due carte della presa');
+      assert.match(html, /bt-posto[^"]*prende/);
+      assert.doesNotMatch(html, /bt-riepilogo/);
+      assert.match(testoVisibile(ui.moment(f)), /Prende Bruno/);
+      assert.equal(fr[1].state.view.phase, dopo.phase, 'poi lo stato vero');
+      assert.equal(fr[1].state.table.phase, dopo.phase === 'over' ? 'fine' : 'partita');
+    }
+  }
+});
+
+test('briscola regia: nella barra della TV le smazzate vinte da ognuno, dalla seconda smazzata e solo durante il gioco', () => {
+  const m = createMatch(briscola, { seats: 2, seed: SEED, options: { partita: 3 } });
+  const prima = m.state();
+  assert.doesNotMatch(ui.avanza(stRegia(prima)).join(''), /bt-vinte/, 'alla prima smazzata sono tutte 0');
+  const seconda = { ...prima, dealNo: 2, vinte: [1, 0] };
+  const barra = ui.avanza(stRegia(seconda)).join('');
+  assert.match(barra, /smazzata/);
+  assert.match(barra, /al meglio di 3/);
+  assert.match(barra, /role="img" aria-label="Smazzate vinte: Anna 1, Bruno 0">Anna <b>1<\/b> · Bruno <b>0<\/b><\/span>/);
+  // in quattro le coppie, con il loro segno
+  const q = createMatch(briscola, { seats: 4, seed: SEED, options: { partita: 5 } }).state();
+  const quattro = ui.avanza(stRegia({ ...q, dealNo: 3, vinte: [2, 0] })).join('');
+  assert.match(quattro, /aria-label="Smazzate vinte: Anna e Carla 2, Bruno e Dario 0"/);
+  assert.match(quattro, /class="squadra"[^>]*><\/span>Anna e Carla <b>2<\/b> · <span class="squadra b"/);
+  // fra le smazzate c'è la tabella; con una smazzata sola non c'è niente da contare
+  const fine = giocaUltima(ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5'], { dealNo: 2 }));
+  assert.doesNotMatch(ui.avanza(stRegia(fine)).join(''), /bt-vinte/);
+  const una = createMatch(briscola, { seats: 2, seed: SEED, options: { partita: 1 } }).state();
+  assert.deepEqual(ui.avanza(stRegia(una)), []);
+});
+
+test('briscola regia: all’avvio della smazzata «Smazzata 1, comincia Anna», al centro, finché nessuno ha giocato', () => {
+  const m = createMatch(briscola, { seats: 3, seed: SEED, options: { partita: 3 } });
+  const s = m.state();
+  assert.equal(s.leader, 0);
+  for (const seat of [null, 0, 1]){
+    const html = ui.table(stRegia(s, seat));
+    const [a, ...altri] = segni(html);
+    assert.deepEqual(a, { k: 'scena-briscola-avvio-1', livello: '2', titolo: 'Smazzata 1', sotto: seat === 0 ? 'Cominci tu' : 'Comincia Anna' }, `posto ${seat}: sulla TV e sugli altri telefoni il nome, su quello di Anna «Cominci tu»`);
+    assert.equal(altri.length, 0);
+    assert.ok(html.indexOf('scena-briscola-avvio-1') > html.indexOf('bt-centro'), 'nel centro del tavolo, non in un posto');
+  }
+  m.act(0, m.legal(0)[0]);
+  assert.equal(segni(ui.table(stRegia(m.state()))).length, 0, 'dopo la prima carta il segno non c’è più');
+  // una smazzata sola: «Comincia Anna» senza sotto
+  const una = createMatch(briscola, { seats: 2, seed: SEED, options: { partita: 1 } }).state();
+  assert.deepEqual(segni(ui.table(stRegia(una))), [{ k: 'scena-briscola-avvio-1', livello: '2', titolo: 'Comincia Anna' }]);
+  // la smazzata dopo: il mazziere gira e comincia chi lo segue
+  let d = giocaUltima(ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5'], { dealNo: 1 }));
+  d = briscola.apply(d, 0, { type: 'avanti' });
+  assert.deepEqual(segni(ui.table(stRegia(d))), [{ k: 'scena-briscola-avvio-2', livello: '2', titolo: 'Smazzata 2', sotto: `Comincia ${NOMI[d.leader]}` }]);
+});
+
+test('briscola regia: «Mazzo finito, ultime 3 prese» al mazzo, una volta, subito dopo l’ultima pescata', () => {
+  for (const n of [2, 3, 4]){
+    const m = createMatch(briscola, { seats: n, seed: SEED, options: { partita: 1 } });
+    let visti = 0;
+    while (!m.status().over){
+      const prima = stRegia(m.state());
+      const seat = m.status().turn;
+      m.act(seat, m.legal(seat)[0]);
+      const s = m.state(), dopo = stRegia(s);
+      const mazzo = segni(ui.table(dopo)).filter((x) => x.titolo === 'Mazzo finito');
+      const subito = s.phase === 'play' && s.stock.length === 0 && s.trick.length === 0 && s.hands.every((h) => h.length === 3);
+      assert.equal(mazzo.length, subito ? 1 : 0, `in ${n}: il segno solo subito dopo l’ultima pescata`);
+      if (subito){
+        visti++;
+        assert.deepEqual(mazzo[0], { k: 'scena-briscola-mazzo-1', livello: '2', titolo: 'Mazzo finito', sotto: 'Ultime 3 prese' });
+        assert.match(ui.table(dopo), /<div class="bt-mazzo finito">[^]*scena-briscola-mazzo-1/, 'al mazzo');
+        // nel fotogramma della presa che ha finito il mazzo non c'è ancora: prima si vede chi prende
+        const fr = ui.frames(prima, dopo);
+        assert.equal(segni(ui.table(fr[0].state)).filter((x) => x.titolo === 'Mazzo finito').length, 0);
+      }
+    }
+    assert.equal(visti, 1, `in ${n}: una volta sola`);
+  }
+});
+
+test('briscola regia: a fine smazzata, se la partita va avanti, «Smazzata ad Anna» (livello 3) o «60 pari» (livello 2)', () => {
+  const vinta = giocaUltima(ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5']));
+  for (const seat of [null, 0, 1]) assert.deepEqual(segni(ui.table(stRegia(vinta, seat))), [{ k: 'scena-briscola-smazzata-1', livello: '3', titolo: 'Smazzata ad Anna' }], 'il nome, anche sul telefono di Anna');
+  const pari = giocaUltima(ultimaPresa(2, {}, [META60, ALTRI60], ['D4', 'D5']));
+  assert.deepEqual(segni(ui.table(stRegia(pari))), [{ k: 'scena-briscola-smazzata-1', livello: '2', titolo: '60 pari' }]);
+  // in tre i primi pari: con lo spareggio e con «Pari tra i primi»
+  for (const primiPari of ['spareggio', 'pari']){
+    const tre = giocaUltima(ultimaPresa(3, { primiPari }, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6']));
+    assert.equal(tre.phase, 'smazzata');
+    assert.deepEqual(segni(ui.table(stRegia(tre))).map((x) => [x.livello, x.titolo]), [['2', '50 pari']]);
+  }
+  // in quattro la coppia
+  const quattro = giocaUltima(ultimaPresa(4, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5', 'D6', 'D7']));
+  assert.deepEqual(segni(ui.table(stRegia(quattro))).map((x) => [x.livello, x.titolo]), [['3', 'Smazzata ad Anna e Carla']]);
+  const bruno = giocaUltima(ultimaPresa(2, {}, [ALTRI60.filter((c) => c !== 'C3'), [...META60, 'C3']], ['D4', 'D5']));
+  assert.equal(segni(ui.table(stRegia(bruno)))[0].titolo, 'Smazzata a Bruno');
+  // a partita finita c'è la fine, nessuna scena
+  const fine = giocaUltima(ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5'], { vinte: [1, 0] }));
+  assert.equal(fine.phase, 'over');
+  assert.equal(segni(ui.table(stRegia(fine))).length, 0);
 });

@@ -8,9 +8,15 @@
 // «Chiudi la partita» chiede conferma (B10): il primo tocco sceglie 'chiudi' (sel), il secondo «Chiudi» manda la mossa.
 // Gesti (10 §4): «Carta» non è un pulsante. Nel tuo turno accanto alle tue carte c'è il mazzo: lo si trascina sulle
 // carte (punto d'arrivo «mano») o lo si tocca. Restano pulsanti le scelte che non sono una carta: gettoni, «Sto», «Chiudi».
+// Regia del tavolo (13 §5, 13/12): il momento dice che cosa si fa («Tocca ad Anna <small>carta o sta</small>», «Tocca al
+// banco <small>Anna</small>»); al posto di chi è di turno la pillola con i punti delle sue carte scoperte (view.players[].
+// open, pubblici); «Il banco passa a Bruno» (livello 2) all'inizio di una mano con un banco nuovo, finché nessuno ha
+// mosso; «Il banco sballa» (livello 3) a mano finita; «Ultima mano» nella barra; da 8 giocatori il posto di chi è di
+// turno un po' più grande sulla TV (fuoco.js, style.css). Nessuna scena per «Sto» o per una carta.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, aNome, evento, rigaFine, conta, pedina, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
-import { colonneFine } from '../../apps/hub/src/fuoco.js';
+import { momento, tocca, azioni, aNome, evento, scena, chiFa, chi as chiDi, rigaFine, conta, pedina, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { soloVoce } from '../../apps/hub/src/dati.js';
+import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
@@ -66,26 +72,72 @@ const cambiataHTML = (p) => (p.cambiata ? `<span class="sm-cambiata">${targhetta
 /** Il mazzo da cui si chiede carta: due dorsi in pila; un pulsante (si tocca, si raggiunge con la tastiera). */
 const mazzoHTML = () => `<button class="sm-mazzo" type="button" data-trascina="${MAZZO}" data-act="carta" aria-label="Carta dal mazzo">${backHTML({ extra: 'pila' })}${backHTML()}</button>`;
 
+/** I punti delle carte scoperte di chi è di turno (view.players[].open: le vedono tutti), finché la carta coperta resta
+ *  coperta: una pillola con la stella, il numero e «scoperti» (sulla TV la parola si legge, style.css). */
+const scoperti = (p) => {
+  const o = p.open, w = Math.floor(o);
+  // per chi legge con la voce: «3 punti e mezzo nelle carte scoperte», «mezzo punto…»
+  const detti = w ? `${w} ${w > 1 ? 'punti' : 'punto'}${o !== w ? ' e mezzo' : ''}` : 'mezzo punto';
+  return o > 0 && p.total == null && p.state === 'gioca'
+    ? conta('punti', puntiBrevi(o), `${detti} nelle carte scoperte`, { piccola: true, parola: o > 1 ? 'scoperti' : 'scoperto', classe: 'sm-scoperti' }) : '';
+};
+
+/** Nessuno ha ancora mosso in questa mano: nessun gettone scelto (posta libera) o il primo giocatore con la sola carta
+ *  coperta, senza averla cambiata (posta fissa). */
+const nessunaMossa = (v) => (v.phase === 'puntate' ? v.waiting.length === v.order.length
+  : v.phase === 'giro' && v.posta === 'fissa' && v.turn === v.order[0] && v.players[v.turn]?.cards.length === 1 && !v.players[v.turn].cambiata);
+
+/** «Il banco passa ad Anna» (livello 2, nella testa del tavolo): all'inizio di una mano con un banco diverso da quello
+ *  della mano prima (il reale, o il banco senza gettoni), finché nessuno ha mosso; mai alla prima mano. La vista dice chi
+ *  tiene il banco, non chi lo teneva: lo aggiunge frames() allo stato che apre la mano nuova (bancoPrima, solo
+ *  interfaccia), e lo stato della mossa dopo arriva senza. */
+function scenaBanco(st){
+  const v = st.view;
+  if (st.bancoPrima == null || st.bancoPrima === v.banco || v.hand < 2 || !nessunaMossa(v)) return '';
+  return scena({ livello: 2, titolo: `Il banco passa ${aNome(nameOf(st, v.banco))}`, chiave: `sette-e-mezzo-banco-${v.hand}-${v.banco}` });
+}
+
+/** «Il banco sballa» (livello 3, una volta per mano): a mano finita, se il banco ha sballato e paga chi è rimasto. Sotto,
+ *  chi tiene il banco. Prende il posto dell'etichetta «Sballato» del banco: lo stesso evento, detto una volta. */
+const scenaBancoSballa = (st) => {
+  const v = st.view;
+  return v.phase === 'riepilogo' && v.players[v.banco]?.state === 'sballato'
+    ? scena({ livello: 3, titolo: 'Il banco sballa', sotto: nameOf(st, v.banco), figura: 'sballato', chiave: `sm-${v.hand}-banco-sballa` }) : '';
+};
+
+/** «Tocca al banco», sotto il nome di chi lo tiene: con la pedina e l'anello del turno, come tocca() di frasi.js; sul
+ *  telefono del banco «Tocca a te». */
+function toccaBanco(st){
+  const v = st.view;
+  if (st.me?.seat != null && st.me.seat === v.banco) return `${tocca(st, v.banco)} <small>carta o sta</small>`;
+  const p = chiDi(st, v.banco);
+  const frase = chiFa(p, { testo: `Tocca al banco${p.bot ? soloVoce(', computer') : ''}`, anello: 'turno' });
+  return `${frase}${p.assente ? segniPosto(st, v.banco) : ''} <small>${esc(p.nome)}</small>`;
+}
+
 /** Il momento della TV (tv.js), e sul telefono di chi non siede: una frase su che cosa succede al tavolo. */
 function moment(st){
   const v = st.view;
   if (v.phase === 'puntate') return `Si scelgono i gettoni <small>${v.waiting.length === 1 ? 'Manca' : 'Mancano'} ${persone(st, v.waiting)}</small>`;
-  if (v.phase === 'giro') return tocca(st, v.turn);
-  if (v.phase === 'banco') return `${tocca(st, v.banco)} <small>il banco</small>`;
-  if (v.phase === 'riepilogo') return v.summary.passa != null ? `Mano finita <small>Il banco passa ${esc(aNome(nameOf(st, v.summary.passa)))}</small>` : 'Mano finita';
+  if (v.phase === 'giro') return `${tocca(st, v.turn)} <small>carta o sta</small>`;
+  if (v.phase === 'banco') return toccaBanco(st);
+  if (v.phase === 'riepilogo') return v.summary.passa != null ? `Mano finita <small>il banco passa ${esc(aNome(nameOf(st, v.summary.passa)))}</small>` : 'Mano finita';
   return 'Partita finita';
 }
 
 export default {
   moment,
 
-  /** Se il banco è il computer, il riepilogo della mano resta visibile qualche secondo prima della mano nuova. */
+  /** Se il banco è il computer, il riepilogo della mano resta visibile qualche secondo prima della mano nuova. Quando la
+   *  mano nuova ha un altro banco, lo stato che la apre ricorda chi lo teneva prima (bancoPrima, solo per la scena «Il
+   *  banco passa a…»: lo stato vero non cambia). */
   frames(prev, next){
     const pv = prev?.view, nv = next.view;
+    const arrivo = pv && nv && nv.hand > pv.hand && nv.banco !== pv.banco ? { ...next, bancoPrima: pv.banco } : next;
     if (pv?.phase === 'riepilogo' && nv && nv.phase !== 'riepilogo' && memberOf(prev, pv.banco)?.bot){
-      return [{ state: { ...prev, legal: [] }, ms: 3500 }, { state: next, ms: 0 }];
+      return [{ state: { ...prev, legal: [] }, ms: 3500 }, { state: arrivo, ms: 0 }];
     }
-    return [{ state: next, ms: 0 }];
+    return [{ state: arrivo, ms: 0 }];
   },
 
   /** I tuoi conti nella barra (09 §4): i tuoi gettoni e a che mano si è. */
@@ -95,9 +147,11 @@ export default {
       + conta('giro', v.hands > 0 ? `${v.hand} di ${v.hands}` : v.hand, v.hands > 0 ? `Mano ${v.hand} di ${v.hands}` : `Mano ${v.hand}`, { parola: 'mano', prima: true });
   },
 
-  /** A che punto è la partita, sulla TV (tv.js): la mano («mano 4 di 10»). */
+  /** A che punto è la partita, sulla TV (tv.js): la mano («mano 4 di 10») e, quando è l'ultima (view.last: le mani
+   *  scelte, o un solo giocatore con i gettoni), «Ultima mano». */
   avanza(st){
-    return [manoN(st.view.hand, st.view.hands > 0 ? st.view.hands : 0)];
+    const v = st.view;
+    return [manoN(v.hand, v.hands > 0 ? v.hands : 0), v.last ? '<span class="avanza-traguardo">Ultima mano</span>' : ''].filter(Boolean);
   },
 
   table(st){
@@ -106,6 +160,9 @@ export default {
     const bank = v.players[v.banco];
     // sul telefono il tuo posto non è al tavolo (le tue carte sono nella mano, i tuoi gettoni nella barra)
     const others = Array.from({ length: v.seats - 1 }, (_, k) => (v.banco + 1 + k) % v.seats).filter((s) => s !== me);
+    // da 8 giocatori (sulla TV più di 6 posti oltre al banco, .sm-molti) il posto di chi è di turno un po' più grande
+    // (fuoco.js: .fu-folla, .fu-turno; style.css). Niente .fu-extra: i posti che aspettano non perdono niente
+    const fu = fuoco(others.length, { turno: v.phase === 'giro' ? v.turn : null, fase: sum ? 'risultato' : 'gioco', soglia: 6 });
     const seatBox = (seat) => {
       const p = v.players[seat], turn = v.turn === seat && (v.phase === 'giro');
       const out = sum?.esiti[seat];
@@ -117,8 +174,8 @@ export default {
         : `${targhetta(OUTCOME[out][0], { tono: OUTCOME[out][1] })}${pill}`) : stateText(p);
       const bet = free && p.in ? (v.bets[seat] != null ? conta('gettone', v.bets[seat], `${chipsText(v.bets[seat])} in gioco`, { parola: 'in gioco', piccola: true }) : 'sceglie i gettoni') : '';
       // lo stato subito sotto il nome (valutazione 16): sul telefono basso (360×640) sotto le carte finiva tagliato
-      return `<div class="sm-posto${turn ? ' turno' : ''} sm-st-${p.state}${out ? ` sm-es-${out}` : ''} t-posto">
-        ${chi(st, seat)}<span class="sm-stato">${riga(badge, p.in && p.total != null && p.state !== 'gioca' ? puntiMano(p.total, undefined, { piccola: true }) : '')}</span>
+      return `<div class="sm-posto${turn ? ' turno' : ''} sm-st-${p.state}${out ? ` sm-es-${out}` : ''} t-posto${fu.posto(seat)}">
+        ${chi(st, seat)}<span class="sm-stato">${riga(badge, p.in && p.total != null && p.state !== 'gioca' ? puntiMano(p.total, undefined, { piccola: true }) : '', turn ? scoperti(p) : '')}</span>
         ${gettoni(v, seat, { piccola: true, classe: 'sm-gettoni' })}
         ${free ? `<span class="sm-posta">${bet}</span>` : ''}
         ${carteBox(p)}${cambiataHTML(p)}${settemezzo(v, seat)}
@@ -128,16 +185,18 @@ export default {
     // tavolo comune (tavolo.css): banco e giocatori sono targhe (.t-posto). Sul telefono il banco sta fermo a sinistra e
     // gli altri in una striscia accanto, nell'ordine in cui giocano (dal primo dopo il banco); le targhe sono larghe
     // quanto le loro carte e, quando non ci stanno (da tre in su), la striscia scorre di lato (.sm-scorre: la freccia)
-    return `<div class="sm sm-c${colsFor(others.length)} ${others.length > 6 ? 'sm-molti' : ''}${others.length > (v.banco === me ? 3 : 2) ? ' sm-scorre' : ''}${sum ? ' sm-fine-mano' : ''}">
+    // il banco che sballa lo dice «Il banco sballa» (scenaBancoSballa), non l'etichetta «Sballato» del suo posto
+    // le scene della testa (il banco che passa, il banco che sballa) stanno in .sm-info, che c'è su ogni schermo
+    return `<div class="sm sm-c${colsFor(others.length)} ${others.length > 6 ? 'sm-molti' : ''}${others.length > (v.banco === me ? 3 : 2) ? ' sm-scorre' : ''}${sum ? ' sm-fine-mano' : ''}${fu.classe}">
       <div class="sm-testa">
         ${v.banco === me ? '' : `<div class="sm-banco${v.phase === 'banco' ? ' turno' : ''} sm-st-${bank.state} t-posto">
           ${targhetta('Banco', { tono: 'attenzione', classe: 'sm-etichetta' })}
           ${chi(st, v.banco)}<span class="sm-stato">${riga(bankState, bank.total != null && (sum || v.phase === 'banco') ? puntiMano(bank.total, undefined, { piccola: true }) : '')}</span>
           ${gettoni(v, v.banco, { piccola: true, classe: 'sm-gettoni' })}
-          ${carteBox(bank)}${settemezzo(v, v.banco)}
+          ${carteBox(bank)}${bank.state === 'sballato' ? '' : settemezzo(v, v.banco)}
         </div>`}
         <div class="sm-info">
-          <p class="sm-nota">${free ? '' : '1 gettone a mano. '}Gettoni di gioco, senza valore.</p>
+          <p class="sm-nota">${free ? '' : '1 gettone a mano. '}Gettoni di gioco, senza valore.</p>${scenaBanco(st)}${scenaBancoSballa(st)}
         </div>
       </div>
       <div class="sm-giocatori t-striscia" style="--t-n: ${Math.max(others.length, 1)}">${others.map(seatBox).join('')}</div>

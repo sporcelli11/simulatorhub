@@ -105,7 +105,7 @@ export default {
     const cols = Array.from({ length: COLONNE }, () => ({ giu: [], su: [] }));
     for (let r = 0; r < COLONNE; r++) for (let c = r; c < COLONNE; c++) (c === r ? cols[c].su : cols[c].giu).push(mazzo.shift());
     return { n: 1, options, phase: 'play', cols, tallone: mazzo, pozzo: [], basi: { H: [], Q: [], F: [], P: [] },
-      passaggio: 1, mosse: 0, vinta: false, chiusa: false };
+      passaggio: 1, mosse: 0, vinta: false, chiusa: false, last: null };
   },
 
   legal(s, seat){
@@ -122,11 +122,17 @@ export default {
     if (action?.type === 'gira'){
       if (s.tallone.length){
         // le carte girate vanno sul pozzo una sopra l'altra: l'ultima girata è quella che si gioca
-        for (let k = 0; k < s.options.gira && s.tallone.length; k++) s.pozzo.push(s.tallone.shift());
+        const girate = [];
+        for (let k = 0; k < s.options.gira && s.tallone.length; k++){ girate.push(s.tallone.shift()); s.pozzo.push(girate[girate.length - 1]); }
+        s.mosse++;
+        s.last = { n: s.mosse, type: 'gira', da: 'tallone', a: 'pozzo', carte: girate, scoperta: null };
       } else if (puoRigirare(s)){
         s.tallone = s.pozzo; s.pozzo = []; s.passaggio++;      // rigirato senza mescolare: stesso ordine di prima
+        // le carte tornate nel tallone sono coperte: nell'ultima mossa non ci sono
+        s.mosse++;
+        s.last = { n: s.mosse, type: 'rigira', da: 'pozzo', a: 'tallone', carte: [], scoperta: null };
       } else throw new RuleError(s.pozzo.length ? 'Hai finito i passaggi del tallone.' : 'Il tallone è finito.');
-      s.mosse++; chiudiSeFinita(s);
+      chiudiSeFinita(s);
       return s;
     }
     if (action?.type !== 'sposta') throw new RuleError('Mossa non valida.');
@@ -142,17 +148,20 @@ export default {
         ? 'Qui non va: si scende di uno alternando rosso e nero.' : 'In una colonna vuota va solo un re.');
     }
     // toglie
+    let scoperta = null;
     if (da === 'pozzo') s.pozzo.pop();
     else if (da[0] === 'b') s.basi[da[1]].pop();
     else {
       const col = s.cols[Number(da.slice(1))];
       col.su.splice(-n, n);
-      if (!col.su.length && col.giu.length) col.su.push(col.giu.pop());      // la carta coperta in cima si scopre
+      if (!col.su.length && col.giu.length){ scoperta = col.giu.pop(); col.su.push(scoperta); }      // la carta coperta in cima si scopre
     }
     // mette
     if (a === 'base') s.basi[suitOf(carte[0])].push(carte[0]);
     else s.cols[Number(a.slice(1))].su.push(...carte);
-    s.mosse++; chiudiSeFinita(s);
+    s.mosse++;
+    s.last = { n: s.mosse, type: 'sposta', da, a, carte: carte.slice(), scoperta };
+    chiudiSeFinita(s);
     return s;
   },
 
@@ -168,6 +177,8 @@ export default {
       nelTallone: s.tallone.length, pozzo: s.pozzo.slice(-3), pozzoCount: s.pozzo.length,
       basi: contiBasi(s), inBase: inBase(s), gira: s.options.gira, passaggi: s.options.passaggi, passaggio: s.passaggio,
       rigira: puoRigirare(s), mosse: s.mosse, vinta: s.vinta, chiusa: s.chiusa,
+      // l'ultima mossa, copiata dallo stato: solo carte scoperte (quelle girate, spostate o appena scoperte)
+      last: s.last ? { ...s.last, carte: s.last.carte.slice() } : null,
     };
     if (seat != null) v.seat = seat;
     return v;

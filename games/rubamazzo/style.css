@@ -74,6 +74,9 @@
 .tv-tavolo .rm-tavola:first-child, .tv-tavolo .rm-finito, .tv-tavolo .rm-mazzo { grid-column: 1 / -1; }
 .tv-tavolo .rm-tavola.rm-molte:not(.rm-fitte) { gap: calc(var(--cw) * .08) 0; padding-left: calc(var(--cw) * .25); }
 .tv-tavolo .rm-tavola.rm-molte:not(.rm-fitte) .carta { margin-left: calc(var(--cw) * -.25); }
+/* sulla TV sei carte senza la carta giocata accanto stanno in fila senza coprirsi (il centro è tutto per loro) */
+.tv-tavolo .rm-tavola.rm-sei:first-child { gap: calc(var(--cw) * .12); padding-left: 0; }
+.tv-tavolo .rm-tavola.rm-sei:first-child .carta { margin-left: 0; }
 .tv-tavolo .rm-dorsi { min-height: 5vh; padding-right: 1.8vh; }
 .tv-tavolo .rm-tavola .carta { --cw: 15vh; }
 .tv-tavolo .rm:not(.n2) .rm-tavola .carta { --cw: 13vh; }
@@ -158,6 +161,11 @@
   .tel-tavolo .rm.t-fila > .t-posto.p-alto { grid-area: 1 / 2; flex-direction: row; gap: var(--spazio-2); padding: 6px 12px; }
   .tel-tavolo .rm.t-fila > .rm-centro { grid-area: 2 / 2; display: grid; grid-template-columns: auto auto auto; justify-content: center; align-content: center; align-items: center; gap: var(--spazio-2); }
   .tel-tavolo .rm.t-fila > .rm-posto.mio { grid-area: 3 / 2; padding: 0; }
+  /* in due (13/12): la carta appena giocata, la tavola e il mazzo in una riga al centro, come in tre e in quattro; in
+     colonna, a 1280×800, il tuo mazzetto usciva dal bordo basso del panno (giro di prova sul computer) */
+  .tel-tavolo .rm.n2 { grid-template-rows: auto minmax(min-content, 1fr) auto; }
+  .tel-tavolo .rm.n2 .rm-centro { grid-area: 2 / 1 / 3 / 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--spazio-3); min-width: 0; }
+  .tel-tavolo .rm.n2 .rm-posto.p-basso { grid-area: 3 / 2; }
 }
 /* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
    Sul mazzetto di ogni posto le carte prese hanno il segno e il numero, senza «carte prese» ripetuto a ogni posto; il
@@ -165,3 +173,18 @@
 .tv-tavolo div.rm .rm-posto .conta-parola, .tv-tavolo div.rm .rm-mazzo .conta-parola { display: none; }
 .tv-tavolo div.rm .rm-posto .conta { font-size: 1.15em; }
 .tv-tavolo div.rm .rm-nome { font-size: 1.15em; }
+/* ---- Regia della TV (13/12): il mazzetto è il protagonista del posto ----
+   La carta in cima è grande quanto le carte in tavola (prima 9vh contro 13vh in tre e in quattro); accanto (sotto, ai
+   lati) il conto con la parola («12 carte», .rm-dati, solo sulla TV) e, su chi ne ha di più, «In testa». Il mazzo è
+   passato nella barra in alto (avanza di ui.js): al centro resta la tavola, e l'altezza tolta al centro va ai posti.
+   Conti a 1080 px, in quattro: posto in alto 230 + 32, la tavola 230, il posto in basso 262, due spazi 30: 784 px sui
+   circa 805 del panno. Il mazzetto vuoto è piccolo e quieto: un contorno a metà misura, non più una carta tratteggiata
+   grande come le altre. */
+.tv-tavolo .rm.n2, .tv-tavolo .rm.n4 { --rm-cima: 12.5vh; }
+.tv-tavolo .rm.n3 { --rm-cima: 13vh; }
+.tv-tavolo .rm.n2 .rm-tavola .carta, .tv-tavolo .rm.n4 .rm-tavola .carta { --cw: 12.5vh; }
+.tv-tavolo .rm.n2 .rm-tavola.rm-fitte .carta, .tv-tavolo .rm.n4 .rm-tavola.rm-fitte .carta { --cw: 12vh; }
+.tv-tavolo .rm.n2 .rm-mossa .carta { --cw: 12.5vh; }
+.rm-dati { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.tv-tavolo div.rm .rm-posto .rm-conta .conta-parola { display: inline; }
+.tv-tavolo .rm-vuoto { width: calc(var(--rm-cima) * .45); height: calc(var(--rm-cima) * .45 * var(--carta-rapporto)); border-width: 2px; opacity: .55; }

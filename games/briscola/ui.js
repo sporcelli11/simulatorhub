@@ -3,8 +3,12 @@
 // Gesti (10 §4): la carta si trascina sul tavolo (data-drop="tavolo", la radice del tavolo) o si lancia verso l'alto;
 // un tocco la gioca (tap, come prima). Con più smazzate (opzione partita), fra una smazzata e l'altra il tavolo mostra
 // il riepilogo (punti della smazzata, a chi va, smazzate vinte; sulla TV anche le prese) e il telefono «Dai le carte».
+// Regia del tavolo (13 §5): all'inizio di ogni smazzata «Smazzata 2, comincia Bruno» (livello 2, al centro); quando il
+// mazzo finisce «Mazzo finito, ultime 3 prese» (livello 2, al mazzo); a fine smazzata, se la partita va avanti, a chi
+// va («Smazzata ad Anna», livello 3) o «60 pari» (livello 2). Ognuna una volta sola e solo finché è l'ultima cosa
+// successa. Nella barra della TV, con più smazzate, le smazzate vinte da ognuno.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, squadra, valoreFine, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi, dettagli, daLeCarte, fineMano, smazzataN, siVinceA, aNome } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, squadra, valoreFine, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi, dettagli, daLeCarte, fineMano, smazzataN, siVinceA, aNome, scena, comincia as cominciaChi } from '../../apps/hub/src/frasi.js';
 import { TAVOLO, DROP_TAVOLO, unica } from '../../apps/hub/src/arrivi.js';
 import { suitOf, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 
@@ -49,12 +53,58 @@ function tabellaHTML(st, { vinte = true } = {}){
   return `<table class="bt-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(parteNome(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+/**
+ * A chi va la smazzata appena finita, in una scena (13 §5): «Smazzata ad Anna», «Smazzata ad Anna e Carla» (livello 3);
+ * se i primi sono pari (60 a 60, o in tre i primi con gli stessi punti) «60 pari», livello 2. Solo fra due smazzate:
+ * a partita finita c'è il pannello della fine. Chi vince e i punti li dicono le regole (summary).
+ */
+function scenaSmazzata(st){
+  const v = st.view, s = v.summary;
+  if (v.phase !== 'smazzata' || !s) return '';
+  const chiave = `briscola-smazzata-${s.deal}`;
+  if (s.pari) return scena({ livello: 2, titolo: `${Math.max(...s.points)} pari`, chiave });
+  return scena({ livello: 3, titolo: `Smazzata ${aNome(s.winners.map((t) => parteNome(st, t)).join(' e '))}`, chiave });
+}
+
+/**
+ * L'avvio della smazzata (13 §5, livello 2, al centro del tavolo): «Smazzata 2» e sotto «Comincia Bruno», chi esce
+ * secondo le regole (view.leader). Con una smazzata sola solo «Comincia Bruno». Il segno c'è finché nessuno ha giocato.
+ */
+function scenaAvvio(st){
+  const v = st.view;
+  if (v.phase !== 'play' || v.trick.length || v.lastTrick || v.showWinner != null || v.leader == null) return '';
+  const comincia = cominciaChi(st, v.leader);
+  const chiave = `briscola-avvio-${v.deal}`;
+  return v.partita === 1 && v.deal === 1 ? scena({ livello: 2, titolo: comincia, chiave }) : scena({ livello: 2, titolo: `Smazzata ${v.deal}`, sotto: comincia, chiave });
+}
+
+/**
+ * «Mazzo finito» (livello 2, al mazzo), una volta per smazzata: subito dopo l'ultima pescata, quando la briscola girata
+ * è andata in mano e ognuno ha di nuovo 3 carte. Sotto, quante prese restano: le carte in mano a ognuno (handCounts).
+ */
+function scenaMazzo(st){
+  const v = st.view;
+  if (v.phase !== 'play' || v.stockCount !== 0 || v.trick.length || v.showWinner != null || !v.lastTrick) return '';
+  const resta = Math.max(...v.handCounts);
+  // le carte in mano tornano 3 solo con l'ultima pescata: dopo la presa seguente il segno non c'è più
+  if (resta !== 3 || v.handCounts.some((k) => k !== resta)) return '';
+  return scena({ livello: 2, titolo: 'Mazzo finito', sotto: `Ultime ${resta} prese`, chiave: `briscola-mazzo-${v.deal}` });
+}
+
+/** Le smazzate vinte da ogni parte, nella barra della TV: «Anna 1 · Bruno 0», in quattro con il segno della coppia. */
+function vinteHTML(st){
+  const v = st.view;
+  const parti = partiDi(v).map((_, t) => ({ t, nome: parteNome(st, t), n: v.vinte[t] }));
+  const voce = parti.map((p) => `${p.nome} ${p.n}`).join(', ');
+  return `<span class="avanza-traguardo bt-vinte" role="img" aria-label="Smazzate vinte: ${esc(voce)}">${parti.map((p) => `${v.seats === 4 ? squadra(p.t) : ''}${esc(p.nome)} <b>${p.n}</b>`).join(' · ')}</span>`;
+}
+
 function riepilogoHTML(st){
   const v = st.view, s = v.summary;
   if (!s) return '';
   const tabella = `${tabellaHTML(st)}<p class="bt-nota">${notaSmazzata(st)}</p>`;
   const prese = !st.me ? preseHTML(st, partiDi(v), { tv: true, coppie: v.seats === 4 }) : '';
-  return `<div class="bt-riepilogo${prese ? ' con-prese' : ''}"><h3 class="bt-titolo">Smazzata ${s.deal}</h3>${dettagli('Punti', tabella, { aperta: true })}${prese}</div>`;
+  return `<div class="bt-riepilogo${prese ? ' con-prese' : ''}"><h3 class="bt-titolo">Smazzata ${s.deal}</h3>${dettagli('Punti', tabella, { aperta: true })}${prese}${scenaSmazzata(st)}</div>`;
 }
 
 export default {
@@ -66,18 +116,23 @@ export default {
     return v.turn != null ? tocca(st, v.turn) : '';
   },
 
-  /** Fotogrammi da mostrare passando da uno stato al successivo: la mano completa resta visibile un attimo. */
+  /** Fotogrammi da mostrare passando da uno stato al successivo: la mano completa resta visibile un attimo. Anche
+   *  l'ultima presa della smazzata e della partita: il fotogramma è ancora di gioco (fase 'play', senza riepilogo, e
+   *  il tavolo in partita, non alla fine), come nel Tressette; prima si vedeva subito il riepilogo o la fine. */
   frames(prev, next){
     const lt = next.view?.lastTrick;
     if (!lt || JSON.stringify(prev?.view?.lastTrick) === JSON.stringify(lt)) return [{ state: next, ms: 0 }];
-    const shown = { ...next, legal: [], view: { ...next.view, trick: lt.cards, turn: null, showWinner: lt.winner, handCounts: next.view.handCounts, stockCount: next.view.stockCount } };
+    const shown = { ...next, legal: [], table: { ...next.table, phase: 'partita' },
+      view: { ...next.view, phase: 'play', summary: null, trick: lt.cards, turn: null, showWinner: lt.winner, handCounts: next.view.handCounts, stockCount: next.view.stockCount } };
     return [{ state: shown, ms: 1500 }, { state: next, ms: 0 }];
   },
 
-  /** A che punto è la partita, sulla TV (tv.js): con più smazzate, quale si gioca e al meglio di quante. */
+  /** A che punto è la partita, sulla TV (tv.js): con più smazzate, quale si gioca e al meglio di quante; durante il
+   *  gioco, dalla seconda smazzata, le smazzate vinte da ognuno (alla prima sono tutte 0 e non dicono niente). */
   avanza(st){
     const v = st.view;
-    return v.partita > 1 ? [smazzataN(v.deal), siVinceA(v.partita, 'al meglio di')] : v.deal > 1 ? [smazzataN(v.deal)] : [];
+    if (v.partita > 1) return [smazzataN(v.deal), siVinceA(v.partita, 'al meglio di'), v.phase === 'play' && v.deal > 1 && Array.isArray(v.vinte) && vinteHTML(st)].filter(Boolean);
+    return v.deal > 1 ? [smazzataN(v.deal)] : [];
   },
 
   /** La striscia del punteggio in testa alla partita sul telefono (scelta D4, revisione UX del 06/12): chi gioca contro chi con
@@ -114,8 +169,8 @@ export default {
     const played = v.trick.map((t) => `<div class="bt-giocata p-${placeOf(t.seat, viewer, n)}">${cardHTML(t.card)}</div>`).join('');
     const stock = v.stockCount > 0
       ? `<div class="bt-mazzo">${cardHTML(v.briscola, { extra: 'briscola' })}${v.stockCount > 1 ? backHTML({ extra: 'pila' }) : ''}<div class="bt-sotto">${conta('mazzo', v.stockCount, `${v.stockCount} carte nel mazzo`, { piccola: true, classe: 'bt-conta' })}${semeBriscola(v.briscola)}</div></div>`
-      : `<div class="bt-mazzo finito"><span class="bt-conta">Briscola ${cardHTML(v.briscola, { extra: 'mini-faccia' })}</span></div>`;
-    return `<div class="bt n${n}${st.me?.seat != null ? ' da-telefono' : ''}${st.me?.seat != null && n > 2 ? ' t-fila' : ''}" ${DROP_TAVOLO}>${seats}<div class="t-centro bt-centro">${stock}<div class="bt-giocate">${played}</div></div></div>`;
+      : `<div class="bt-mazzo finito"><span class="bt-conta">Briscola ${cardHTML(v.briscola, { extra: 'mini-faccia' })}</span>${scenaMazzo(st)}</div>`;
+    return `<div class="bt n${n}${st.me?.seat != null ? ' da-telefono' : ''}${st.me?.seat != null && n > 2 ? ' t-fila' : ''}" ${DROP_TAVOLO}>${seats}<div class="t-centro bt-centro">${stock}<div class="bt-giocate">${played}</div>${scenaAvvio(st)}</div></div>`;
   },
 
   hand(st, sel){

@@ -84,6 +84,9 @@
 .tel .momento { min-height: 2.5rem; }
 
 .nc-campi { display: flex; flex-direction: column; gap: var(--spazio-1); padding: 2px 2px var(--spazio-1); }
+/* tra l'ultima casella («Frutta») e «Finito» almeno 8 px anche quando i campi scorrono (schermate del 13/12, 360 px):
+   lo spazio sta fuori dalla zona che scorre, quindi non sparisce sotto la casella tagliata a metà */
+.tel.gioco-nomi-cose-citta .tel-mano > .nc-campi { margin-bottom: var(--spazio-1); }
 .nc-campo { flex: none; display: flex; align-items: center; gap: var(--spazio-1); min-height: 3.25rem; padding: 0 var(--spazio-2); border-radius: var(--r-2); background: var(--crema-50); color: var(--inchiostro-900);
   box-shadow: inset 0 0 0 2px transparent; }
 .nc-campo:focus-within { box-shadow: inset 0 0 0 3px var(--oro-400); }
@@ -163,6 +166,14 @@ button.nc-riga:active { background: var(--superficie-bassa); }
 .tv-tavolo div.nc .nc-voce .nc-tot { grid-column: 2; grid-row: 1; justify-self: end; }
 .tv-tavolo div.nc .nc-voce .nc-parola { grid-column: 1; grid-row: 2; font-size: 1.5em; min-height: 1.1em; }
 .tv-tavolo div.nc .nc-voce .nc-esito { grid-column: 2; grid-row: 2; min-height: 0; justify-self: end; }
+/* il perché dei punti sotto il numero, piccolo: «+20» e sotto «l’unica valida» */
+.tv-tavolo div.nc .nc-voce .nc-esito { flex-direction: column; align-items: flex-end; gap: 0; }
+.nc-perche { font: var(--peso-forte) .55em/1.15 var(--font-testi); color: var(--testo-2); white-space: nowrap; }
+/* all'ultima categoria la classifica breve (i primi 5) torna sulla TV, con i punti della manche accanto al totale */
+.tv-tavolo div.nc .nc-classifica.nc-breve { display: flex; width: 12em; font-size: 1em; }
+.nc-breve li { gap: .5em; }
+.nc-breve .nc-chi { flex: 1 1 auto; }
+.nc-manche-punti { flex: none; font: var(--peso-forte) .8em/1 var(--font-testi); color: var(--ok); white-space: nowrap; }
 .tv-tavolo div.nc .nc-annullata .nc-esito, .tv-tavolo div.nc .nc-iniziale .nc-esito { display: none; }
 .tv-tavolo div.nc .nc-annullata .nc-parola, .tv-tavolo div.nc .nc-iniziale .nc-parola { grid-column: 1 / -1; }
 .tv-tavolo div.nc .nc-vuota .nc-esito { display: none; }

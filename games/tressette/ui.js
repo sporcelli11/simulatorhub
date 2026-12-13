@@ -10,8 +10,13 @@
 // la gioca senza segnale.
 // Nessuna animazione CSS sugli elementi ridisegnati: gli spostamenti delle carte (stesso data-card) li anima l'app.
 // Ogni carta compare una volta sola per disegno (mano, tavolo, ultima presa, carta pescata): l'app la riconosce.
+// Regia del tavolo (13 §5): all'inizio di ogni smazzata «Smazzata 2, comincia Bruno» (livello 2, al centro); il
+// segnale di chi esce («Busso», «Striscio», «Volo», livello 2) al suo posto, oltre all'etichetta sulla carta; in due
+// «Monte finito» (livello 2) quando il monte finisce; durante l'ultima presa la targhetta «Ultima presa: 1 punto»
+// vicino alla presa (solo sulla TV); a fine smazzata, se la partita va avanti, a chi va e con quanti punti
+// («Smazzata ad Anna e Carla», «+7 punti», livello 3). Ognuna una volta sola e solo finché è l'ultima cosa successa.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, rigaFine, conta, pedina, dettagli, conti, scena, prende, unAttimo, targhetta, valoreFine, squadra, chiRiga, vinceChi, smazzataN, presaN, siVinceA, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { cartaMano, toccoCarta, turnoCarta, conferma, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, rigaFine, conta, pedina, dettagli, conti, scena, prende, unAttimo, targhetta, valoreFine, squadra, chiRiga, vinceChi, smazzataN, presaN, siVinceA, segniPosto, conSegno, voceChi, aNome, comincia as cominciaChi } from '../../apps/hub/src/frasi.js';
 import { cardName, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
 import { STRENGTH } from './rules.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
@@ -91,6 +96,58 @@ const partiDi = (v) => v.scores.map((_, t) => v.teams.flatMap((x, seat) => (x ==
 /** «Ultima presa» accanto ai punti della parte che l'ha fatta, nel foglio «Le prese» (vale un punto). */
 const ultima = (v) => (t) => (v.conto?.parti[t]?.ultima ? targhetta('Ultima presa', { tono: 'attenzione', voce: 'Ha fatto l’ultima presa: un punto in più' }) : '');
 
+/** La presa che si vede adesso: durante il gioco quella in corso; nel fotogramma della presa appena chiusa (showWinner)
+ *  quella, che il tavolo ha già contato in trickNo. */
+const presaInVista = (v) => (v.showWinner != null ? v.trickNo : v.trickNo + 1);
+
+/**
+ * L'avvio della smazzata (13 §5, livello 2, al centro del tavolo): «Smazzata 2» e sotto «Comincia Bruno», chi esce
+ * secondo le regole (view.leader). Il segno c'è finché nessuno ha fatto una mossa: né una carta né un'accusa.
+ */
+function scenaAvvio(st){
+  const v = st.view;
+  if (v.phase !== 'play' || v.trickNo || v.trick.length || v.accuse.length || v.showWinner != null || v.leader == null) return '';
+  return scena({ livello: 2, titolo: `Smazzata ${v.deal}`, sotto: cominciaChi(st, v.leader), chiave: `tressette-avvio-${v.deal}` });
+}
+
+/** Il segnale di chi esce (13 §5, livello 2), al suo posto: finché la sua carta è l'unica in tavola. Il nome sotto,
+ *  tranne sul suo telefono (mai «tu» nelle scene, e lì il posto è il suo). */
+function scenaSegnale(st, seat){
+  const v = st.view, apre = v.trick[0];
+  if (v.phase !== 'play' || v.showWinner != null || v.trick.length !== 1 || apre.seat !== seat || !SIGNALS[apre.segnale]) return '';
+  return scena({ livello: 2, titolo: SIGNALS[apre.segnale][0], sotto: st.me?.seat === seat ? '' : nameOf(st, seat), chiave: `ts-${v.deal}-${presaInVista(v)}-segnale` });
+}
+
+/** In due, «Monte finito» (livello 2, al monte), una volta: subito dopo le ultime due carte pescate (view.draws), finché
+ *  nessuno ha giocato la carta dopo. */
+function scenaMonte(st){
+  const v = st.view;
+  if (v.seats !== 2 || v.phase !== 'play' || v.stockCount || !(v.draws || []).length || v.trick.length || v.showWinner != null) return '';
+  return scena({ livello: 2, titolo: 'Monte finito', chiave: `ts-${v.deal}-monte` });
+}
+
+/** Durante l'ultima presa (e nel suo fotogramma) una targhetta ferma vicino alla presa: l'ultima presa vale un punto
+ *  (scoreDeal in rules.js: 3 terzi alla parte che la fa). Solo sulla TV (style.css). */
+function ultimaPresa(v){
+  if (v.phase !== 'play' || presaInVista(v) !== v.tricksPerDeal) return '';
+  return `<div class="ts-ultima" data-evita>${targhetta('Ultima presa: 1 punto', { ico: 'punti', tono: 'attenzione' })}</div>`;
+}
+
+/**
+ * A chi va la smazzata appena finita (13 §5, livello 3), se la partita va avanti: la parte con più punti nella smazzata
+ * («Smazzata ad Anna», «Smazzata ad Anna e Carla») e sotto i suoi punti («+7 punti», summary.points). Con gli stessi
+ * punti «Smazzata pari», livello 2. A partita finita c'è il pannello della fine.
+ */
+function scenaSmazzata(st){
+  const v = st.view, s = v.summary;
+  if (v.phase !== 'smazzata' || !s) return '';
+  const chiave = `ts-${s.deal}-smazzata`, top = Math.max(...s.points);
+  const primi = s.points.flatMap((p, t) => (p === top ? [t] : []));
+  if (primi.length > 1) return scena({ livello: 2, titolo: 'Smazzata pari', sotto: `+${count(top, 'punto', 'punti')} ${v.seats === 4 ? 'per coppia' : 'a testa'}`, chiave });
+  const t = primi[0], chi = v.seats === 4 ? sidePlayers(st, t) : nameOf(st, t);
+  return scena({ livello: 3, titolo: `Smazzata ${aNome(chi)}`, sotto: `+${count(top, 'punto', 'punti')}`, chiave });
+}
+
 /** Le accuse della smazzata con il nome di chi le ha fatte (backlog #7): a fine smazzata stanno qui, non più ai posti. */
 function accuseFine(st){
   const v = st.view, chi = [...new Set(v.accuse.map((a) => a.seat))];
@@ -159,10 +216,11 @@ export default {
     return pillole(st.view, st.view.teams[st.me.seat], { zeri: false }).filter(Boolean).join('');
   },
 
-  /** A che punto è la partita, sulla TV (tv.js): la smazzata, la presa durante il gioco, il traguardo. */
+  /** A che punto è la partita, sulla TV (tv.js): la smazzata, la presa durante il gioco, il traguardo. Nel fotogramma
+   *  di una presa appena chiusa il numero è quello della presa in tavola (prima diceva già la presa dopo). */
   avanza(st){
     const v = st.view;
-    return [smazzataN(v.deal), v.phase === 'play' && presaN(Math.min(v.trickNo + 1, v.tricksPerDeal), v.tricksPerDeal), siVinceA(v.target)];
+    return [smazzataN(v.deal), v.phase === 'play' && presaN(Math.min(presaInVista(v), v.tricksPerDeal), v.tricksPerDeal), siVinceA(v.target)];
   },
 
   /** Il tavolo: gli altri come pedine con il nome, i dorsi e (sul telefono) i conti a pillole; le accuse in breve, la
@@ -193,7 +251,7 @@ export default {
         ${mine ? '' : `<span class="ts-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="ts-nome chi-nome">${n === 4 ? segno(team) : ''}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
         <span class="ts-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`}
         ${st.me && !mine && (n === 2 || team !== v.teams[st.me.seat]) ? conti(pillole(v, team, { piccola: true }), 'ts-posto-conti') : ''}
-        ${acc && v.phase === 'play' ? `<span class="ts-accuse">${acc}</span>` : ''}${accScene}
+        ${acc && v.phase === 'play' ? `<span class="ts-accuse" data-evita>${acc}</span>` : ''}${accScene}${scenaSegnale(st, seat)}
         ${showDrawn ? `<span class="ts-pescata" role="img" aria-label="Carta pescata da ${esc(nameOf(st, seat))}">${cardHTML(drawn.card)}</span>` : ''}${pile}
       </div>`;
     }).join('');
@@ -202,15 +260,15 @@ export default {
 
     let centre;
     const summary = !!(v.summary && v.phase !== 'play');
-    if (summary) centre = summaryHTML(st);
+    if (summary) centre = `${summaryHTML(st)}${scenaSmazzata(st)}`;
     else {
       const played = v.trick.map((t) => {
         const sig = t.segnale ? `<span class="ts-segnale">${SIGNALS[t.segnale][0]}</span>` : '';
         return `<div class="ts-giocata p-${placeOf(t.seat, viewer, n)}">${cardHTML(t.card)}${sig}</div>`;
       }).join('');
-      centre = `<div class="ts-giocate">${played}</div>`;
+      centre = `<div class="ts-giocate">${played}</div>${ultimaPresa(v)}${scenaAvvio(st)}`;
     }
-    const stock = n === 2 ? `<div class="ts-monte">${v.stockCount ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel monte`, { piccola: true }) : targhetta('Monte finito', { ico: 'mazzo', tono: 'attenzione' })}</div>` : '';
+    const stock = n === 2 ? `<div class="ts-monte">${v.stockCount ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel monte`, { piccola: true }) : targhetta('Monte finito', { ico: 'mazzo', tono: 'attenzione' })}${scenaMonte(st)}</div>` : '';
     // tavolo comune (tavolo.css): gli altri sono targhe (.t-posto); sul telefono in quattro stanno in fila in alto
     // (.t-fila: sinistra, alto, destra) e il centro prende tutta la larghezza
     return `<div class="ts n${n} ${summary ? 'ts-fine' : ''}${st.me?.seat != null && n === 4 ? ' t-fila' : ''}" ${DROP_TAVOLO}>${score}${seats}<div class="ts-centro t-centro">${centre}</div>${stock}</div>`;

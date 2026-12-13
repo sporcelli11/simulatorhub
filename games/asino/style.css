@@ -25,9 +25,9 @@
 .as-pila .carta.mini-faccia { --cw: 30px; margin: 0 1px; }
 .as-stato { display: inline-flex; justify-content: center; min-height: 1.5em; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
 .as-stato .targhetta { margin: 0; }
-/* di turno: l'anello d'oro; chi offre le carte: il bordo tratteggiato; l'asino: il bordo dell'errore */
+/* di turno: l'anello d'oro; chi offre le carte: la targhetta «Dà una carta» (ui.js; prima un anello grigio sottile, che
+   da lontano non si vedeva); l'asino: il bordo dell'errore */
 .as-posto.turno { box-shadow: inset 0 0 0 3px var(--oro-400); }
-.as-posto.as-offre { box-shadow: inset 0 0 0 2px var(--linea-forte); }
 .as-posto.as-asino { box-shadow: inset 0 0 0 3px var(--errore); }
 .as-salvo .as-nome { color: var(--testo-2); }
 
@@ -150,3 +150,11 @@
   .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-dorsi .carta { margin-left: calc(var(--as-cw) * -.75); }
   .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-asino .as-carte { --as-cw: max(56px, var(--as-pc)); }
 }
+
+/* ---- regia (13 §5; ui.js) ----
+   «Dà una carta» nella striscia stretta del telefono va a capo invece di uscire dalla targa. */
+.tel-tavolo .as-stato .targhetta.as-da-carta { white-space: normal; line-height: 1.1; text-align: center; }
+/* Alla fine il tavolo resta 2 s prima del pannello (frames): sulla TV l'asino è in evidenza, con la carta spaiata
+   grande e il bordo più spesso. */
+.tv-tavolo div.as .as-posto.as-asino { box-shadow: inset 0 0 0 .3vw var(--errore); }
+.tv-tavolo div.as .as-posto.as-asino .as-asino-carta { --cw: calc(var(--as-cw, 40px) * 1.8); }

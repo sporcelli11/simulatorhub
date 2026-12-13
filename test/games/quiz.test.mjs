@@ -6,7 +6,10 @@ import { createMatch, RuleError, replay } from '../../packages/engine/src/match.
 import quiz, { RISPOSTE } from '../../games/quiz/rules.js';
 import { DOMANDE } from '../../games/quiz/domande.js';
 import { chooseMove, BRAVURA, sorte } from '../../games/quiz/bot.js';
-import ui, { classifica, LETTERE } from '../../games/quiz/ui.js';
+import ui, { classifica, LETTERE, ATTESA, PEDINE, PRIMI } from '../../games/quiz/ui.js';
+import { testoVisibile } from '../../apps/hub/src/frasi.js';
+/** Il testo del momento senza le iniziali delle pedine. */
+const parole = (html) => testoVisibile(String(html).replace(/<span class="pedina[^>]*>[^<]*<\/span>/g, ''));
 
 const seedOf = (k) => (k * 2654435761 + 97).toString(16).padStart(32, '0').slice(-32);
 const giustaDi = (s) => s.domande[s.q].ordine.indexOf(0);
@@ -236,7 +239,7 @@ test('quiz: il telefono ha quattro pulsanti con il testo intero; dopo la scopert
   assert.equal((tv.match(/qz-fatto/g) || []).length, 2);
   assert.ok(!/qz-giusta|qz-spenta|qz-quanti|qz-su|qz-giu/.test(tv), 'niente risposta giusta prima della scoperta');
   assert.match(tv, /aria-label="Hanno risposto 2 di 3"/);
-  assert.equal(ui.moment(stDi(m, null)), 'Hanno risposto 2 di 3');
+  assert.equal(parole(ui.moment(stDi(m, null))), 'Manca Carla 2 di 3');
   // scoperta
   m.act(2, { type: 'rispondi', r: (g + 2) % 4 });
   h = ui.hand(stDi(m, 1, { legal: [] }));
@@ -282,6 +285,145 @@ test('quiz: la fine con la classifica; all’ultima domanda il pulsante dice «C
   while (!p.status().over) p.act(0, p.legal(0).at(-1));
   assert.deepEqual(p.status().result, { points: [0, 0], winners: [0, 1], draw: true });
   assert.match(ui.result(stDi(p, 0)), /Primi pari con 0 punti/);
+});
+
+// La regia della TV (13-movimento-e-feedback §5): la scoperta in due tempi, chi ha scelto che cosa, la classifica breve,
+// il momento a domanda aperta, le etichette rare.
+const segni = (html) => [...html.matchAll(/class="scena-segno[^"]*"[^>]*data-k="scena-([^"]+)"[^>]*data-livello="(\d)" data-titolo="([^"]*)"/g)].map(([, k, l, t]) => ({ k, livello: Number(l), titolo: t }));
+
+test('quiz: la scoperta in due tempi; prima tutto fermo con «Tutti hanno risposto» o «Domanda chiusa», poi la giusta', () => {
+  const m = createMatch(quiz, { seats: 3, seed: seedOf(21) });
+  const g = giustaDi(m.state());
+  m.act(0, { type: 'rispondi', r: g });
+  m.act(1, { type: 'rispondi', r: (g + 1) % 4 });
+  const prima = { tv: stDi(m, null), carla: stDi(m, 2), anna: stDi(m, 0) };
+  m.act(2, { type: 'rispondi', r: g });
+  const dopo = { tv: stDi(m, null), carla: stDi(m, 2), anna: stDi(m, 0) };
+  const f = ui.frames(prima.tv, dopo.tv);
+  assert.equal(f.length, 2);
+  assert.equal(f[0].ms, ATTESA);
+  assert.ok(ATTESA >= 700 && ATTESA <= 1200, 'circa 900 ms');
+  assert.equal(f[1].state, dopo.tv, 'il secondo tempo è lo stato vero');
+  const ferma = f[0].state;
+  assert.equal(ferma.view.svela, 'tutti');
+  assert.equal(ferma.view.giusta, null);
+  assert.equal(ferma.view.scelte, null);
+  assert.deepEqual(ferma.view.punti, [0, 0, 0], 'i punti di prima: il punto nuovo non anticipa la risposta');
+  assert.deepEqual(ferma.legal, []);
+  assert.equal(ui.moment(ferma), 'Tutti hanno risposto');
+  const tv = ui.table(ferma);
+  assert.ok(!/qz-giusta|qz-spenta|qz-quanti|qz-chi|qz-classifica/.test(tv), 'risposte neutre, posti fermi');
+  assert.equal((tv.match(/qz-fatto/g) || []).length, 3);
+  // il telefono nel primo tempo: niente «Tocca a te», nessun pulsante da toccare, i punti di prima nella barra
+  const telCarla = ui.frames(prima.carla, dopo.carla)[0].state;
+  const h = ui.hand(telCarla);
+  assert.match(h, /Hai risposto <small>Tutti hanno risposto<\/small>/);
+  assert.ok(!/class="momento tocca|data-act=|qz-giusta|qz-errata/.test(h));
+  assert.match(ui.conti(telCarla), /aria-label="0 punti"/);
+  // secondo tempo: la giusta accesa
+  assert.match(ui.table(f[1].state), /class="qz-r qz-giusta"/);
+  // un ridisegno della scoperta, o una domanda che resta aperta: un fotogramma solo
+  assert.deepEqual(ui.frames(dopo.tv, dopo.tv), [{ state: dopo.tv, ms: 0 }]);
+  assert.deepEqual(ui.frames(prima.tv, prima.tv), [{ state: prima.tv, ms: 0 }]);
+  // chiusa dal capotavola con qualcuno che non ha risposto: «Domanda chiusa»; chi non ha risposto non ha «Tocca a te»
+  m.act(0, { type: 'avanti' });
+  m.act(1, { type: 'rispondi', r: 0 });
+  const aperta = { tv: stDi(m, null), carla: stDi(m, 2) };
+  m.act(0, { type: 'chiudi' });
+  const c = ui.frames(aperta.tv, stDi(m, null));
+  assert.equal(c[0].state.view.svela, 'chiusa');
+  assert.equal(ui.moment(c[0].state), 'Domanda chiusa');
+  const hc = ui.hand(ui.frames(aperta.carla, stDi(m, 2))[0].state);
+  assert.match(hc, /class="momento momento-alto" aria-live="polite"><span>Domanda chiusa<\/span>/);
+  assert.ok(!/Tocca a te|data-act=/.test(hc));
+});
+
+test('quiz: a domanda aperta il momento dice di rispondere dal telefono; quando ne mancano uno o due, chi manca', () => {
+  const m = createMatch(quiz, { seats: 6, seed: seedOf(22) });
+  const mom = () => ui.moment(stDi(m, null));
+  assert.equal(mom(), 'Rispondete dal telefono <small>0 di 6</small>');
+  for (const seat of [0, 1, 2]) m.act(seat, { type: 'rispondi', r: 0 });
+  assert.equal(mom(), 'Rispondete dal telefono <small>3 di 6</small>');
+  m.act(3, { type: 'rispondi', r: 1 });
+  assert.equal(parole(mom()), 'Mancano Elena e Franco 4 di 6');
+  assert.equal((mom().match(/class="pedina/g) || []).length, 2, 'le pedine di chi manca');
+  assert.match(mom(), /<small>4 di 6<\/small>$/);
+  m.act(5, { type: 'rispondi', r: 2 });
+  assert.equal(parole(mom()), 'Manca Elena 5 di 6');
+  // con due giocatori, all'inizio mancano tutti: si dice di rispondere
+  const due = createMatch(quiz, { seats: 2, seed: seedOf(23) });
+  assert.equal(ui.moment(stDi(due, null)), 'Rispondete dal telefono <small>0 di 2</small>');
+  due.act(1, { type: 'rispondi', r: 3 });
+  assert.equal(parole(ui.moment(stDi(due, null))), 'Manca Anna 1 di 2');
+});
+
+test('quiz: alla scoperta le pedine di chi ha scelto ogni risposta (al più 8, poi «+N») e la classifica breve con «+1»', () => {
+  const m = createMatch(quiz, { seats: 14, seed: seedOf(24) });
+  const g = giustaDi(m.state());
+  // in 11 sulla giusta, in 2 su un'altra, uno non risponde e il capotavola chiude
+  for (let p = 0; p < 11; p++) m.act(p, { type: 'rispondi', r: g });
+  m.act(11, { type: 'rispondi', r: (g + 1) % 4 });
+  m.act(12, { type: 'rispondi', r: (g + 1) % 4 });
+  m.act(0, { type: 'chiudi' });
+  const tv = ui.table(stDi(m, null));
+  const risposte = [...tv.matchAll(/<li class="qz-r[^"]*"[\s\S]*?<\/li>/g)].map(([x]) => x);
+  assert.equal(risposte.length, 4);
+  const giusta = risposte[g];
+  assert.equal(PEDINE, 8);
+  assert.equal((giusta.match(/class="pedina/g) || []).length, 8);
+  assert.match(giusta, /<span class="qz-altri">\+3<\/span>/);
+  assert.equal((risposte[(g + 1) % 4].match(/class="pedina/g) || []).length, 2);
+  assert.ok(!/qz-altri/.test(risposte[(g + 1) % 4]));
+  for (const i of [(g + 2) % 4, (g + 3) % 4]) assert.ok(!/qz-chi/.test(risposte[i]), 'nessuno: niente pedine');
+  // la classifica breve: i primi 5, con il nome scritto e «+1» su chi ha appena preso il punto
+  const cl = tv.match(/<ol class="qz-posti qz-classifica" aria-label="Classifica">([\s\S]*?)<\/ol>/)[1];
+  assert.equal(PRIMI, 5);
+  assert.equal((cl.match(/<li /g) || []).length, 5);
+  assert.equal((cl.match(/class="qz-piu" aria-hidden="true"><span class="anima-una au-salta" data-anima="qz-piu-1-\d+"[^>]*>\+1<\/span>/g) || []).length, 5);
+  assert.match(cl, /<span class="qz-nome" aria-hidden="true">Anna<\/span><b class="qz-punti" aria-hidden="true">1<\/b>/);
+  assert.match(tv, /<p class="qz-esito" data-evita>Giusta per 11 su 14<\/p>/);
+  assert.ok(!/class="qz-posti" aria-label="Hanno risposto/.test(tv), 'la fila lascia il posto alla classifica');
+  // la domanda dopo: la fila torna; chi ha preso il punto prima non ha più «+1»
+  m.act(0, { type: 'avanti' });
+  for (let p = 0; p < 14; p++) m.act(p, { type: 'rispondi', r: (giustaDi(m.state()) + (p === 13 ? 0 : 1)) % 4 });
+  const tv2 = ui.table(stDi(m, null));
+  const cl2 = tv2.match(/<ol class="qz-posti qz-classifica"[^>]*>([\s\S]*?)<\/ol>/)[1];
+  // in testa i 5 con 1 punto; il «+1» solo su chi ha risposto giusto adesso (Ospite 14, che non è fra i primi 5)
+  assert.ok(!/qz-piu/.test(cl2));
+  assert.match(tv2, /Giusta per 1 su 14/);
+});
+
+test('quiz: le etichette rare «Ultima domanda», «Tutti giusti!», «Nessuno!», una volta e solo quando succedono', () => {
+  const m = createMatch(quiz, { seats: 3, seed: seedOf(25) });
+  const tv = () => ui.table(stDi(m, null));
+  assert.deepEqual(segni(tv()), [], 'una domanda qualunque: nessuna scena');
+  // tutti giusti
+  for (const p of [0, 1, 2]) m.act(p, { type: 'rispondi', r: giustaDi(m.state()) });
+  assert.deepEqual(segni(tv()), [{ k: 'qz-tutti-1', livello: 2, titolo: 'Tutti giusti!' }]);
+  assert.match(tv(), /<div class="qz-fondo"><i class="scena-segno"/, 'accanto alla classifica');
+  // nessuno: due sbagliano e uno non risponde
+  m.act(0, { type: 'avanti' });
+  m.act(0, { type: 'rispondi', r: (giustaDi(m.state()) + 1) % 4 });
+  m.act(1, { type: 'rispondi', r: (giustaDi(m.state()) + 2) % 4 });
+  m.act(0, { type: 'chiudi' });
+  assert.deepEqual(segni(tv()), [{ k: 'qz-nessuno-2', livello: 2, titolo: 'Nessuno!' }]);
+  assert.match(tv(), /Giusta per nessuno/);
+  // una scoperta qualunque: niente
+  m.act(0, { type: 'avanti' });
+  m.act(0, { type: 'rispondi', r: giustaDi(m.state()) });
+  m.act(0, { type: 'chiudi' });
+  assert.deepEqual(segni(tv()), []);
+  // fino all'ultima: «Ultima domanda» finché nessuno ha risposto
+  while (m.state().q < 9){
+    if (m.state().phase === 'scoperta'){ m.act(0, { type: 'avanti' }); continue; }
+    assert.deepEqual(segni(tv()), [], `domanda ${m.state().q + 1}`);
+    m.act(0, { type: 'chiudi' });
+  }
+  assert.equal(m.view(null).numero, 10);
+  assert.deepEqual(segni(tv()), [{ k: 'qz-ultima-10', livello: 2, titolo: 'Ultima domanda' }]);
+  assert.match(tv(), /<p class="qz-testo" data-evita><i class="scena-segno"/);
+  m.act(2, { type: 'rispondi', r: 0 });
+  assert.deepEqual(segni(tv()), [], 'qualcuno ha risposto: non è più l’ultima cosa successa');
 });
 
 test('quiz: file senza marchi, senza parole vietate e senza CSS recente', () => {

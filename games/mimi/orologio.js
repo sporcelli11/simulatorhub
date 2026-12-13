@@ -4,7 +4,9 @@
 // sessionStorage, così un ricaricamento della pagina non lo fa ripartire.
 // Allo scadere il telefono del mimo manda la mossa «tempo» (tocca da sé il pulsante nascosto [data-act="tempo"], che
 // passa dalla strada di tutte le mosse in main.js). Se il telefono del mimo è sparito, dopo ATTESA_MS il capotavola
-// vede «Chiudi il turno» (mossa di servizio «avanti»).
+// vede «Chiudi il turno» (mossa di servizio «avanti»). Quando il tempo passa sotto i 10 secondi diventa rosso e dà un
+// solo impulso (IMPULSO, con le Web Animations: nessuna animazione nel CSS, nessun battito continuo; ferma con «meno
+// movimento»).
 // LIMITI: gli schermi possono differire di qualche decimo (il ritardo della rete); uno schermo che si collega a turno
 // già partito conta da capo, quindi resta indietro: fa fede il telefono del mimo. Il motore non verifica il tempo.
 // Fuori dal browser (le prove in node) non c'è orologio: resta() dà il tempo intero.
@@ -52,6 +54,22 @@ export function tempoDi(st, now = Date.now()){
   return { fine, resta: secondi(fine, now), scaduto: now >= fine, tardi: now >= fine + ATTESA_MS };
 }
 
+// ---------- l'impulso degli ultimi 10 secondi ----------
+/** Il movimento dell'impulso: il tempo si gonfia e torna, una volta (solo transform, 13 §3). */
+export const IMPULSO = Object.freeze({ fotogrammi: [{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], ms: 600 });
+const menoMovimento = () => { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+// il turno (data-mm-fine) di cui questo schermo ha visto il tempo sopra i 10 secondi, e se l'impulso è già partito:
+// l'impulso parte una volta sola, quando il tempo passa sotto i 10 secondi davanti agli occhi (non a una pagina
+// riaperta a turno quasi finito, non a ogni ridisegno)
+let soglia = { k: '', stato: '' };
+function impulso(el, k, s, now, fine){
+  if (soglia.k !== k) soglia = { k, stato: '' };
+  if (s > POCO){ soglia.stato = 'sopra'; return; }
+  if (soglia.stato !== 'sopra' || now >= fine) return;
+  soglia.stato = 'fatto';
+  if (!menoMovimento()) el.animate?.(IMPULSO.fotogrammi, { duration: IMPULSO.ms, easing: 'cubic-bezier(.34, 1.4, .64, 1)' });
+}
+
 // ---------- il battito: aggiorna i numeri già disegnati e, allo scadere, manda «tempo» ----------
 let mandato = { k: '', at: 0 };
 /** Un battito. Si chiama da solo ogni 250 ms nel browser; nelle prove si chiama a mano con un documento finto. */
@@ -63,6 +81,7 @@ export function battito(doc = globalThis.document, now = Date.now()){
     const s = secondi(fine, now);
     const n = el.querySelector('.mm-tempo-n');
     if (n && n.textContent !== mmss(s)) n.textContent = mmss(s);
+    impulso(el, el.dataset.mmFine, s, now, fine);
     el.classList.toggle('mm-poco', s <= POCO);
     el.classList.toggle('mm-scaduto', now >= fine);
     if (now < fine) continue;

@@ -248,3 +248,104 @@ test('oca, interfaccia: che cosa è successo, in poche parole', () => {
   assert.equal(fatto(con(gioca(stato({ pos: [55, 1], dadi: [1, 2] }), 0))), 'Scheletro: da capo');
   for (const t of ['Oca: ancora 2', 'Locanda: salta un turno', 'Tutti fermi: liberi tutti']) assert.ok(t.split(' ').length <= 5);
 });
+
+// ---- regia della TV (13 §5) ----
+const { testoVisibile } = await import('../../apps/hub/src/frasi.js');
+/** Lo stato come lo riceve chi guarda, da uno stato del motore: seat null è la TV; tv: il telefono con la TV accesa. */
+function tav(s, seat = null, { tv = 0 } = {}){
+  const members = NOMI.slice(0, s.n).map((name, i) => ({ id: `g${i}`, name, bot: null, capo: i === 0, on: true, seat: i }));
+  return { t: 'stato', table: { code: 'ABCDE', phase: s.phase === 'over' ? 'fine' : 'partita', game: 'oca', options: {}, members, tv },
+    me: seat == null ? null : { id: `g${seat}`, name: NOMI[seat], seat }, view: oca.view(s, seat), legal: oca.legal(s, seat), status: oca.status(s) };
+}
+const segni = (h) => [...String(h).matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)].map(([, a]) => {
+  const at = (k) => a.match(new RegExp(`data-${k}="([^"]*)"`))?.[1];
+  return { livello: Number(at('livello')), titolo: at('titolo'), sotto: at('sotto') ?? '', figura: at('figura') ?? '', icona: at('icona') ?? '', chiave: at('k') };
+});
+/** Il segno del tiro: dove sta (la pedina di chi ha tirato) e che cosa dice. */
+function scenaDi(s, seat = s.last.seat){
+  const tv = ui.table(tav(s));
+  const ped = tv.split(`data-k="oc-p-${seat}"`)[1].split('</span><span class="oc-ped')[0].split('</div>')[0];
+  assert.deepEqual(segni(tv.split('<div class="oc-tiro">')[1].split('</div>')[0]), [], 'mai sui dadi');
+  const tutti = segni(tv).filter((x) => x.titolo !== 'Liberi tutti');
+  assert.ok(tutti.length <= 1, 'una scena per tiro');
+  if (tutti.length) assert.deepEqual(segni(ped).filter((x) => x.titolo !== 'Liberi tutti'), tutti, 'accanto alla pedina di chi ha tirato');
+  return tutti[0] || null;
+}
+
+test('oca, TV: una scena per tiro, la più importante, accanto alla pedina di chi ha tirato', () => {
+  const tiro = (pos, dadi, fermi) => gioca(stato({ pos, dadi, fermi }), 0);
+  const vede = (s) => { const x = scenaDi(s); return x && [x.titolo, x.livello, x.sotto, x.figura || x.icona]; };
+  assert.equal(vede(tiro([10, 1], [1, 2])), null, 'il tiro normale non ha scena');
+  assert.deepEqual(vede(tiro([55, 1], [1, 2])), ['Scheletro!', 3, 'Anna torna al via', '']);
+  assert.deepEqual(vede(tiro([50, 1], [1, 3])), ['Scheletro!', 3, 'Anna torna al via', ''], 'oca e poi scheletro: vince lo scheletro');
+  assert.deepEqual(vede(tiro([28, 1], [1, 2])), ['Pozzo', 2, 'Anna', 'gabbia']);
+  assert.deepEqual(vede(tiro([49, 1], [1, 2])), ['Prigione', 2, 'Anna', 'gabbia']);
+  assert.deepEqual(vede(tiro([28, 31], [1, 2], [0, -1])), ['Pozzo', 2, 'Anna', 'gabbia'], 'il pozzo vince sullo scambio');
+  assert.deepEqual(vede(tiro([10, 13], [1, 2])), ['Scambio', 2, 'Anna e Bruno', 'scambia']);
+  assert.deepEqual(vede(tiro([16, 19], [1, 2], [0, 1])), ['Scambio', 2, 'Anna e Bruno', 'scambia'], 'lo scambio vince sulla locanda');
+  assert.deepEqual(vede(tiro([16, 1], [1, 2])), ['Locanda', 2, 'Anna', 'gabbia']);
+  assert.deepEqual(vede(tiro([39, 1], [1, 2])), ['Labirinto', 2, 'Anna', '']);
+  assert.deepEqual(vede(tiro([2, 1], [1, 3])), ['Ponte', 2, 'Anna', '']);
+  assert.deepEqual(vede(tiro([60, 1], [3, 2])), ['Oltre la 63', 2, 'Anna', '']);
+  assert.deepEqual(vede(tiro([0, 1], [3, 6])), ['6 e 3', 2, 'Anna', 'dado']);
+  assert.deepEqual(vede(tiro([0, 1], [4, 5])), ['5 e 4', 2, 'Anna', 'dado']);
+  assert.deepEqual(vede(tiro([7, 1], [1, 1])), ['Oca!', 2, 'Anna', 'oca']);
+  assert.deepEqual(vede(tiro([61, 1], [1, 1])), ['Arrivo!', 3, 'Anna', 'traguardo']);
+  // la chiave è del tiro; mentre la pedina cammina il segno non c'è ancora
+  const s = tiro([7, 1], [1, 1]);
+  assert.equal(scenaDi(s).chiave, `scena-oc-${s.tiri}`);
+  for (const f of fotogrammi(tav(stato({ pos: [7, 1], dadi: [1, 1] })), tav(s)).slice(0, -1)) assert.deepEqual(segni(ui.table(f.state)), []);
+  // il telefono con la TV non ha il tabellone: il segno sta nella riga di chi ha tirato
+  const tel = ui.table(tav(s, 1, { tv: 1 }));
+  assert.equal(segni(tel.split('<ol class="oc-posti">')[1].split('</li>')[0]).length, 1);
+});
+
+test('oca, TV: «Liberi tutti» quando tutti erano fermi, insieme alla scena del tiro', () => {
+  const s = gioca(stato({ pos: [31, 49], turn: 1, dadi: [1, 2], fermi: [-1, 0] }), 1);
+  assert.equal(s.last.liberi, true);
+  const tv = ui.table(tav(s));
+  assert.deepEqual(segni(tv).map((x) => [x.titolo, x.livello]), [['Liberi tutti', 2], ['Prigione', 2]]);
+  assert.match(tv, /<div class="oc-lato">\s*<div class="oc-tiro">[\s\S]*?<\/div>\s*<i class="scena-segno evento"[^>]*data-titolo="Liberi tutti"/, 'accanto all’elenco dei posti');
+  assert.equal(scenaDi(s).titolo, 'Prigione');
+});
+
+test('oca, TV: accanto ai dadi la loro somma, ferma; la riga di che cosa è successo non copre la scena', () => {
+  const s = gioca(stato({ pos: [10, 1], dadi: [6, 5] }), 0);
+  const tv = ui.table(tav(s));
+  assert.match(tv, /<span class="oc-dadi" data-evita data-k="oc-dadi-1">[\s\S]*?<\/svg><\/span><b class="oc-somma" role="img" aria-label="in tutto 11"><span class="oc-uguale" aria-hidden="true">=<\/span>11<\/b><\/span>/);
+  assert.match(tv, /<p class="oc-fatto" data-evita>/);
+  assert.doesNotMatch(ui.hand(tav(s, 0)), /oc-somma/, 'sul telefono i dadi e basta');
+  assert.doesNotMatch(ui.table(tav(stato({ pos: [0, 0], dadi: [1, 1] }))), /oc-somma/, 'prima del primo tiro niente');
+});
+
+test('oca, TV: nel momento chi salta il turno alla locanda', () => {
+  // Bruno è alla locanda: Anna tira, Bruno salta, tocca a Carla
+  const s = gioca(stato({ pos: [10, 19, 1], dadi: [1, 2], fermi: [0, 1, 0] }), 0);
+  assert.deepEqual(s.last.saltati, [1]); assert.equal(s.turn, 2);
+  const m = ui.moment(tav(s));
+  assert.match(m, /<span class="chi-fa-testo">Tocca a Carla<\/span><\/span> <small>Bruno salta il turno<\/small>$/);
+  assert.equal(testoVisibile(m), 'C Tocca a Carla Bruno salta il turno');
+  // il turno dopo non lo dice più
+  assert.doesNotMatch(ui.moment(tav(gioca(s, 2))), /salta/);
+  // in due, con Bruno nel pozzo: Anna salta il turno della locanda e rigioca; non si scrive «Tocca ad Anna · Anna salta»
+  const due = gioca(stato({ pos: [16, 31], dadi: [1, 2], fermi: [0, -1] }), 0);
+  assert.deepEqual(due.last.saltati, [0]); assert.equal(due.turn, 0);
+  assert.match(ui.moment(tav(due)), /Tocca ad Anna<\/span><\/span>$/);
+  // più nomi (non succede con una sola locanda, ma la frase regge)
+  const v = tav(s);
+  assert.match(ui.moment({ ...v, view: { ...v.view, turn: 0, last: { ...v.view.last, saltati: [1, 2] } } }), /<small>Bruno e Carla saltano il turno<\/small>$/);
+});
+
+test('oca, TV: la pedina di turno salta una volta quando tocca a lei, le altre no', () => {
+  const m = createMatch(oca, { seats: 3, seed: seedOf(4) });
+  for (let k = 0; k < 6; k++){
+    const prima = st(m, null), t = m.status().turn;
+    m.act(t, LANCIA);
+    const dopo = st(m, null), v = dopo.view;
+    if (v.turn == null) break;
+    const tv = ui.table(dopo);
+    const salti = [...tv.matchAll(/data-k="oc-p-(\d)"[^>]*><span class="anima-una au-salta" data-anima="oc-turno-(\d+)"/g)].map((x) => [+x[1], +x[2]]);
+    assert.deepEqual(salti, [[v.turn, v.tiri]], 'solo la pedina di chi tocca, con la chiave del tiro');
+    for (const f of fotogrammi(prima, dopo).slice(0, -1)) assert.doesNotMatch(ui.table(f.state), /au-salta/, 'mentre una pedina cammina il turno non c’è');
+  }
+});

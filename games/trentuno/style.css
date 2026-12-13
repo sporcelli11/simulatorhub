@@ -1,7 +1,8 @@
 /* Trentuno · solo classi .tr-, nella pelle «Sul tavolo» (09): caselle incassate nel panno, pedine, vite a pillola.
    Pedine (.chi), conti (.conta), momento e fine (.fine…) sono in partita.css. Solo token; niente CSS recente (TV ferme
-   a Chromium 94-108): niente nesting, :has, color-mix. Nessuna animazione: le caselle si ridisegnano a ogni mossa e le
-   carte le muove motion.js. Sulla TV mazzo e pozzo stanno a sinistra, i giocatori in griglia a destra (fino a 4 × 2). */
+   a Chromium 94-108): niente nesting, :has, color-mix. Una sola animazione: a fine mano le mani si girano sul posto
+   (.tr-gira, in fondo); per il resto le caselle si ridisegnano a ogni mossa e le carte le muove motion.js. Sulla TV
+   mazzo e pozzo stanno a sinistra, i giocatori in griglia a destra (fino a 4 × 2). */
 .tr { height: 100%; display: flex; gap: var(--spazio-2); min-height: 0; }
 .tr-testa { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); }
 .tr-centro { flex: none; display: flex; align-items: flex-start; gap: var(--spazio-2); }
@@ -159,3 +160,31 @@ button.tr-pesca { cursor: pointer; outline: 3px solid var(--oro-400); outline-of
 .tv-tavolo div.tr .tr-dati .conta { font-size: 1.15em; }
 /* sul telefono stretto con tanti posti il nome non si taglia («Franco» usciva di 3 px con il carattere nuovo) */
 @media (max-width: 23rem) { .tel-tavolo .tr-posto .tr-nome.chi-nome { font-size: var(--fs-1); letter-spacing: -.045em; } }
+
+/* ---- regia (13 §5; ui.js) ----
+   Quattro giocatori in una fila (colsFor): colonne larghe come in sette e otto, ma alte tutto lo schermo; le carte
+   prendono la larghezza della colonna (quattro carte accavallate più il margine stanno in 4,9vw × 3,34). */
+.tv-tavolo div.tr.tr-c4.tr-r1 .tr-posto { --cw: min(4.9vw, 16vh); }
+/* il pozzo è la sola carta che vedono tutti: è la carta più grande del tavolo; il mazzo è un po' più piccolo, così
+   le due pile stanno nella colonna di 22vw (11,5 + 8 + lo spazio in mezzo) */
+.tv-tavolo div.tr .tr-centro .tr-pozzo { --cw: min(11.5vw, 24vh); }
+.tv-tavolo div.tr .tr-centro .tr-mazzo { --cw: min(8vw, 16vh); }
+/* dopo la bussata: «Ultimo giro» fermo sotto mazzo e pozzo (sul telefono lo dice il momento); in quattro colonne chi
+   deve ancora giocare tiene di «Mazziere» la sola icona, come chi ha bussato */
+.tr-giro-ultimo { display: flex; justify-content: center; max-width: 100%; }
+.tv-tavolo .tr-giro-ultimo { font-size: 1.15em; }
+.tel-tavolo .tr-giro-ultimo { display: none; }
+.tv-tavolo .tr-c4 .tr-coda .tr-mazziere > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* «Ultima vita» sulla TV e sul computer; nella striscia stretta del telefono le vite dicono già 1 */
+.tel-tavolo .tr-ultima-vita { display: none; }
+@media (min-width: 900px) and (min-height: 560px) { .tel-tavolo .tr-ultima-vita { display: inline-flex; } }
+/* A fine mano le mani si girano sul posto, una dopo l'altra (ui.js, giroMani e frames): .tr-gira-dentro fa mezzo giro
+   sull'asse verticale, una volta, dopo il ritardo del suo posto, con le facce davanti e i dorsi dietro. Facce e dorsi
+   stanno in fila come le carte di prima (larghi quanto .tr-carte: i margini delle carte non cambiano). Con meno
+   movimento il giro non c'è: frames non lo chiede. */
+.tr-gira { display: block; width: 100%; -webkit-perspective: calc(var(--cw) * 12); perspective: calc(var(--cw) * 12); }
+.tr-gira-dentro { position: relative; display: block; transform-style: preserve-3d; animation: tr-gira var(--dur-ampio) var(--curva-arrivo) backwards; animation-delay: var(--tr-ritardo); }
+.tr-gira-faccia, .tr-gira-dorso { display: flex; justify-content: center; gap: calc(var(--cw) * .08); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.tr-gira-dorso { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotateY(180deg); }
+.tel-tavolo .tr-gira-faccia, .tel-tavolo .tr-gira-dorso { gap: 0; }
+@keyframes tr-gira { from { transform: rotateY(-180deg); } to { transform: rotateY(0deg); } }

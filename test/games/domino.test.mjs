@@ -351,3 +351,102 @@ test('domino: 240 partite intere computer contro computer, tutti i livelli, semp
   assert.ok(blocchi > 0 && chiusure > 0 && pesche > 0, `blocchi ${blocchi}, chiusure ${chiusure}, pesche ${pesche}`);
   assert.ok(lento < 300, `il computer ci mette al più ${Math.round(lento)} ms`);
 });
+
+// ---------- regia del tavolo (13 §5): fila grande quanto lo spazio, estremi, etichette ai posti, fine della mano ----------
+import ui, { tagliaFila } from '../../games/domino/ui.js';
+
+/** Stato per l'interfaccia: Anna, Bruno, Carla, Dario ai posti 0-3; seat null = la TV. */
+function uiState(s, seat = null){
+  const members = ['Anna', 'Bruno', 'Carla', 'Dario'].slice(0, s.n).map((name, i) => ({ id: `g${i}`, name, seat: i }));
+  return { table: { phase: 'partita', members }, me: seat == null ? null : { seat }, view: domino.view(s, seat), legal: seat == null ? [] : domino.legal(s, seat), status: domino.status(s) };
+}
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+/** Il pezzo di HTML del posto seat, fino al posto dopo (o al centro). */
+const posto = (html, seat) => { const i = html.indexOf(`data-k="do-posto-${seat}"`); const j = html.indexOf('data-k="do-posto-', i + 10); return html.slice(i, j < 0 ? html.indexOf('do-centro', i) : j); };
+
+test('domino regia: la fila ha cinque misure secondo quante tessere ha (5, 9, 13, 17, oltre)', () => {
+  assert.deepEqual([0, 1, 5, 6, 9, 10, 13, 14, 17, 18, 28].map(tagliaFila), ['do-taglia-1', 'do-taglia-1', 'do-taglia-1', 'do-taglia-2', 'do-taglia-2', 'do-taglia-3', 'do-taglia-3', 'do-taglia-4', 'do-taglia-4', 'do-taglia-5', 'do-taglia-5']);
+  const s = stato({ mani: [['4-5', '1-1'], ['2-5', '0-0']], fila: [[3, 6], [6, 6], [6, 2], [2, 2], [2, 1], [1, 4]] });
+  assert.match(ui.table(uiState(s)), /<div class="do-linea do-taglia-2">/);
+});
+
+test('domino regia: i due estremi aperti ai lati della fila, solo mentre si gioca la mano', () => {
+  const s = stato({ mani: [['4-5', '1-1'], ['2-5', '0-0']], fila: [[3, 6], [6, 2]] });
+  for (const seat of [null, 0]){
+    const html = ui.table(uiState(s, seat));
+    assert.match(html, /<b class="do-estremo do-estremo-sx" data-evita role="img" aria-label="Estremo sinistro: 3">3<\/b><div class="do-fila"/);
+    assert.match(html, /<\/div><b class="do-estremo do-estremo-dx" data-evita role="img" aria-label="Estremo destro: 2">2<\/b><\/div>/);
+  }
+  // fila vuota: nessun numero, la frase di sempre
+  const vuota = stato({ mani: [['4-5'], ['2-5']] });
+  assert.doesNotMatch(ui.table(uiState(vuota)), /do-estremo/);
+  assert.match(ui.table(uiState(vuota)), /La prima tessera apre la fila/);
+  // a mano finita i numeri non servono più
+  const fine = domino.apply(stato({ mani: [['2-5'], ['6-6', '0-1']], fila: [[3, 6], [6, 2]] }), 0, G('2-5', 'dx'));
+  assert.equal(fine.phase, 'riepilogo');
+  assert.doesNotMatch(ui.table(uiState(fine)), /do-estremo/);
+});
+
+test('domino regia: «Passo», «Pesca», «Ultima tessera» al posto di chi ha mosso (livello 2), finché è l’ultima mossa', () => {
+  // a blocco: Anna passa
+  let s = stato({ mani: [['4-5', '1-1'], ['2-5', '0-0', '3-3'], ['3-4', '0-1']], fila: [[3, 6], [6, 2]] });
+  s = domino.apply(s, 0, PASSA);
+  const tv = ui.table(uiState(s));
+  assert.deepEqual(segni(posto(tv, 0)), [{ k: 'scena-domino-1-1', livello: '2', titolo: 'Passo', sotto: 'Anna' }], 'al posto di Anna, con il nome');
+  assert.equal(segni(tv).length, 1, 'nessun altro segno');
+  assert.deepEqual(segni(ui.table(uiState(s, 0))), [{ k: 'scena-domino-1-1', livello: '2', titolo: 'Passo' }], 'sul telefono di Anna senza il nome');
+  assert.equal(segni(ui.table(uiState(s, 1)))[0].sotto, 'Anna');
+  // Bruno gioca e gli restano due tessere: nessuna etichetta; Carla gioca e gliene resta una: «Ultima tessera»
+  s = domino.apply(s, 1, G('2-5', 'dx'));
+  assert.equal(segni(ui.table(uiState(s))).length, 0, 'una giocata qualsiasi non ha etichetta');
+  s = domino.apply(s, 2, G('3-4', 'sx'));
+  assert.deepEqual(segni(posto(ui.table(uiState(s)), 2)), [{ k: 'scena-domino-1-3', livello: '2', titolo: 'Ultima tessera', sotto: 'Carla' }]);
+  // con la pesca: ogni pescata ha la sua etichetta, senza la tessera pescata
+  let p = stato({ gioco: 'pesca', mani: [['4-5'], ['2-5', '0-0']], fila: [[3, 6], [6, 2]], mucchio: ['1-1', '4-4', '0-3', '0-1', '5-5'] });
+  p = domino.apply(p, 0, PESCA);
+  const prima = segni(ui.table(uiState(p)));
+  assert.deepEqual(prima, [{ k: 'scena-domino-1-1', livello: '2', titolo: 'Pesca', sotto: 'Anna' }]);
+  p = domino.apply(p, 0, PESCA);
+  assert.deepEqual(segni(ui.table(uiState(p))).map((x) => [x.k, x.titolo]), [['scena-domino-1-2', 'Pesca']], 'la seconda pescata ha una chiave nuova');
+  assert.doesNotMatch(ui.table(uiState(p)), /data-carte/);
+});
+
+test('domino regia: a mano finita «Domino!» con chi ha chiuso, o «Gioco bloccato» (livello 3); a partita finita niente', () => {
+  let s = stato({ mani: [['2-5'], ['6-6', '0-1'], ['3-4', '5-5', '0-0']], fila: [[3, 6], [6, 2]], puntiGia: [10, 20, 30] });
+  s = domino.apply(s, 0, G('2-5', 'dx'));
+  assert.equal(s.phase, 'riepilogo');
+  for (const seat of [null, 0, 1]){
+    assert.deepEqual(segni(ui.table(uiState(s, seat))), [{ k: 'scena-domino-1-fine', livello: '3', titolo: 'Domino!', sotto: 'Anna' }], `posto ${seat}: lo stesso testo per tutti`);
+  }
+  assert.ok(ui.table(uiState(s)).indexOf('scena-domino-1-fine') > ui.table(uiState(s)).indexOf('do-centro'), 'al centro');
+  // chiuso con il doppio zero ancora in mano a un altro: pari per il minimo, ma il domino l'ha fatto Anna
+  let z = stato({ mani: [['2-5'], ['0-0'], ['3-4']], fila: [[3, 6], [6, 2]] });
+  z = domino.apply(z, 0, G('2-5', 'dx'));
+  assert.equal(z.esito.pari, true);
+  assert.equal(segni(ui.table(uiState(z)))[0].sotto, 'Anna');
+  // gioco bloccato
+  let b = stato({ mani: [['5-5', '1-2'], ['1-1'], ['2-3', '4-4']], fila: [[6, 6], [6, 5]], turn: 0 });
+  b = domino.apply(b, 0, G('5-5', 'dx'));
+  assert.equal(b.esito.motivo, 'blocco');
+  assert.deepEqual(segni(ui.table(uiState(b))), [{ k: 'scena-domino-1-fine', livello: '3', titolo: 'Gioco bloccato' }]);
+  // pescando fino alla riserva la mano si blocca: niente «Pesca» al posto, solo la fine della mano
+  let q = stato({ gioco: 'pesca', mani: [['4-5'], ['1-1']], fila: [[3, 6], [6, 2]], mucchio: ['4-4', '0-1', '5-5'] });
+  q = domino.apply(q, 0, PESCA);
+  assert.equal(q.phase, 'riepilogo');
+  assert.deepEqual(segni(ui.table(uiState(q))).map((x) => x.titolo), ['Gioco bloccato']);
+  // la mano dopo: nessun segno finché nessuno muove
+  assert.equal(segni(ui.table(uiState(domino.apply(s, 1, AVANTI)))).length, 0);
+  // la partita finisce con questa mano: c'è il pannello della fine
+  let f = stato({ mani: [['2-5'], ['6-6', '0-1']], fila: [[3, 6], [6, 2]], puntiGia: [40, 45], obiettivo: 50 });
+  f = domino.apply(f, 0, G('2-5', 'dx'));
+  assert.equal(f.phase, 'over');
+  assert.equal(segni(ui.table(uiState(f))).length, 0);
+});
+
+test('domino regia: i testi nuovi senza parole vietate né trattini lunghi', () => {
+  const s = domino.apply(stato({ mani: [['2-5'], ['6-6', '0-1']], fila: [[3, 6], [6, 2]] }), 0, G('2-5', 'dx'));
+  const html = ui.table(uiState(s)) + ui.table(uiState(stato({ mani: [['4-5', '1-1'], ['2-5']], fila: [[3, 6], [6, 2]] })));
+  assert.doesNotMatch(html, /soldi|scommess|vincit|—|–/i);
+});

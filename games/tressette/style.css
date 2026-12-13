@@ -148,7 +148,10 @@
 .tel-tavolo .ts.t-fila > .ts-posto.mio { grid-area: 3 / 1 / 4 / -1; flex-direction: row; flex-wrap: wrap; min-height: 0; padding: 0; }
 .tel-tavolo .ts.t-fila .ts-dorsi { display: none; }
 .tel-tavolo .ts.t-fila .ts-posto .ts-nome { white-space: nowrap; display: flex; align-items: center; gap: 3px; max-width: 100%; }
-.tel-tavolo .ts.t-fila .ts-posto-conti { flex-direction: column; gap: 2px; }
+/* i conti della coppia avversaria in riga sotto il nome (in colonna allungavano il posto di destra: la fila dei tre posti
+   era storta); i tre posti alti uguali */
+.tel-tavolo .ts.t-fila .ts-posto-conti { flex-direction: row; flex-wrap: nowrap; justify-content: center; gap: 2px; }
+.tel-tavolo .ts.t-fila > .ts-posto.t-posto { align-self: stretch; }
 .tel-tavolo .ts.t-fila > .p-sinistra .ts-posto-conti { display: none; }
 .tel-tavolo .ts.t-fila .ts-accuse { flex: 0 0 100%; }
 .tel-tavolo .ts.t-fila .ts-accusa { flex-wrap: wrap; justify-content: center; gap: 0 .3em; max-width: 100%; box-sizing: border-box; font-size: .8125rem; padding-left: .3em; padding-right: .3em; }
@@ -241,3 +244,10 @@
   .tel:not(.essenziale) .tel-tavolo .ts.n4.t-fila > .ts-posto.t-posto { padding: 2px 3px; }
   .tel:not(.essenziale) .tel-tavolo .ts.n4.t-fila { gap: 3px 4px; }
 }
+
+/* ---- regia (13 §5): durante l'ultima presa, sulla TV, la targhetta «Ultima presa: 1 punto» ferma nell'angolo in alto a
+   sinistra della presa, fuori dal flusso (la presa non si sposta; le carte giocate stanno al centro e lasciano libero
+   l'angolo). Sul telefono no: il panno ha posto solo per la presa e i posti. data-evita: le scene non la coprono. ---- */
+.ts-ultima { display: none; }
+.tv-tavolo .ts-centro { position: relative; }
+.tv-tavolo .ts-ultima { display: block; position: absolute; left: 0; top: 0; z-index: 1; font: var(--peso-forte) .8em/1.2 var(--font-testi); }

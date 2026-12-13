@@ -72,7 +72,7 @@ test('backgammon: lancio d’apertura, un dado a testa; pari si rilancia; il pi�
   assert.ok(valide.some((m) => m.da === 1 && m.dado === 2)); assert.ok(valide.some((m) => m.da === 12 && m.dado === 5));
   assert.ok(!valide.some((m) => m.da === 1 && m.dado === 5), 'la 6 è chiusa dalle cinque pedine dell’altro');
   s = backgammon.apply(s, 1, muovi(12, 5));
-  assert.deepEqual(s.last, { type: 'muovi', posto: 1, da: 12, a: 17, dado: 5, colpita: false });
+  assert.deepEqual(s.last, { type: 'muovi', posto: 1, da: 12, a: 17, dado: 5, colpita: false, n: 5 });
   assert.deepEqual(s.resto, [2]); assert.equal(s.turn, 1);
   s = backgammon.apply(s, 1, muovi(1, 2));
   assert.equal(s.turn, 0, 'usati i due dadi il turno passa da solo'); assert.equal(s.phase, 'lancio'); assert.deepEqual(s.resto, []);
@@ -92,7 +92,7 @@ test('backgammon: sensi opposti, punta chiusa con due pedine, pedina sola colpit
   const prima = structuredClone(s);
   const t = backgammon.apply(s, 0, muovi(8, 3));
   assert.deepEqual(s, prima, 'apply non modifica lo stato dato');
-  assert.deepEqual(t.last, { type: 'muovi', posto: 0, da: 8, a: 5, dado: 3, colpita: true });
+  assert.deepEqual(t.last, { type: 'muovi', posto: 0, da: 8, a: 5, dado: 3, colpita: true, n: 1 });
   assert.deepEqual(t.punte[4], { posto: 0, n: 1 }); assert.deepEqual(t.punte[7], { posto: null, n: 0 });
   assert.deepEqual(t.barra, [0, 1]);
   assert.equal(pedine(t, 0), 15); assert.equal(pedine(t, 1), 15);
@@ -113,7 +113,7 @@ test('backgammon: dalla barra si rientra prima di ogni altra mossa, nella casa d
   assert.throws(() => backgammon.apply(s, 0, muovi(13, 5)), (e) => e instanceof RuleError && /barra/.test(e.message));
   assert.throws(() => backgammon.apply(s, 0, muovi('barra', 3)), RuleError);
   s = backgammon.apply(s, 0, muovi('barra', 5));
-  assert.deepEqual(s.last, { type: 'muovi', posto: 0, da: 'barra', a: 20, dado: 5, colpita: true });
+  assert.deepEqual(s.last, { type: 'muovi', posto: 0, da: 'barra', a: 20, dado: 5, colpita: true, n: 1 });
   assert.deepEqual(s.barra, [0, 1]);
   assert.ok(backgammon.legal(s, 0).every((m) => m.dado === 3 && m.da !== 'barra'));
   // due pedine sulla barra e un solo dado che entra: si gioca quello e poi si passa (l'altra pedina resta sulla barra)
@@ -123,7 +123,7 @@ test('backgammon: dalla barra si rientra prima di ogni altra mossa, nella casa d
   assert.deepEqual(backgammon.legal(s, 0), [PASSA]);
   assert.throws(() => backgammon.apply(s, 0, muovi(13, 3)), RuleError);
   s = backgammon.apply(s, 0, PASSA);
-  assert.deepEqual(s.last, { type: 'passa', posto: 0, dadi: [3] }); assert.equal(s.turn, 1); assert.equal(s.phase, 'lancio');
+  assert.deepEqual(s.last, { type: 'passa', posto: 0, dadi: [3], n: 2 }); assert.equal(s.turn, 1); assert.equal(s.phase, 'lancio');
   // tutte e due le punte chiuse: solo «passa»
   s = stato({ p0: { 13: 3 }, p1: { 22: 2, 20: 2 }, barra: [1, 0], resto: [3, 5] });
   assert.deepEqual(backgammon.legal(s, 0), [PASSA]);
@@ -295,7 +295,7 @@ test('backgammon: la vista ha tutto per disegnare e mai i dadi futuri; apply rif
   const controlla = () => {
     for (const posto of [null, 0, 1]){
       const v = m.view(posto);
-      assert.deepEqual(Object.keys(v).sort(), ['apertura', 'barra', 'dadi', 'esito', 'fuori', 'last', 'mosse', 'partita', 'phase', 'pip', 'punteggio', 'punte', 'punti', 'resto', 'seats', 'storia', 'turn', ...(posto == null ? [] : ['seat'])].sort());
+      assert.deepEqual(Object.keys(v).sort(), ['apertura', 'barra', 'dadi', 'esito', 'fuori', 'last', 'mosse', 'partita', 'phase', 'pip', 'punteggio', 'punte', 'punti', 'resto', 'seats', 'storia', 'turn', 'ultimoTurno', ...(posto == null ? [] : ['seat'])].sort());
       assert.ok(v.dadi === null || v.dadi.length === 2, 'solo i due dadi lanciati');
       assert.ok(v.resto.length <= 4);
       assert.equal(v.punte.length, 24);
@@ -473,4 +473,153 @@ test('backgammon: il computer normale e bravo battono quello facile; il voto pre
   for (const level of ['normale', 'bravo']) assert.ok(voto(fatta, 0, level) > voto(sola, 0, level));
   assert.equal(chooseMove(backgammon.view(s, 1), [], {}), null);
   assert.deepEqual(chooseMove(backgammon.view(conDadi([1, 2]), 0), [LANCIA], {}), LANCIA);
+});
+
+// ---------- regia del tavolo (13 §5): le frasi, il turno appena finito, i dadi, le etichette, la TV ----------
+const { default: ui } = await import('../../games/backgammon/ui.js');
+/** Lo stato come lo manda il tavolo a chi siede al posto seat (null: la TV). */
+const uiState = (s, seat = null) => ({ table: { phase: 'partita', members: [{ id: 'g0', name: 'Anna', seat: 0 }, { id: 'g1', name: 'Bruno', seat: 1 }] },
+  me: seat == null ? null : { seat }, view: backgammon.view(s, seat), legal: seat == null ? [] : backgammon.legal(s, seat), status: backgammon.status(s) });
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+/** Il riquadro di un giocatore (bg-chi) nel tavolo. */
+const riquadro = (html, seat) => { const a = html.search(new RegExp(`<div class="bg-chi[^"]*" data-k="bg-chi-${seat}"`)); return html.slice(a, html.indexOf('\n  </div>', a)); };
+const dadiIn = (html) => [...html.matchAll(/<span class="bg-dado( bg-usato)?" role="img" aria-label="(\d)">/g)].map(([, usato, n]) => `${n}${usato ? '-' : ''}`);
+
+test('backgammon regia: la frase sulla TV per fase (apertura, lancio, mossa, barra, riepilogo)', () => {
+  let s = conDadi([3, 5, 6, 6]);
+  assert.equal(ui.moment(uiState(s)), 'Si lancia un dado a testa');
+  s = backgammon.apply(s, 0, LANCIA);
+  assert.equal(ui.moment(uiState(s)), 'Si lancia un dado a testa');
+  s = backgammon.apply(s, 1, LANCIA);
+  assert.match(ui.moment(uiState(s)), /Tocca a Bruno<\/span><\/span> <small>muove<\/small>$/);
+  s = backgammon.apply(backgammon.apply(s, 1, muovi(12, 5)), 1, muovi(1, 3));
+  assert.equal(s.phase, 'lancio');
+  assert.match(ui.moment(uiState(s)), /Tocca ad Anna<\/span><\/span> <small>lancia i dadi<\/small>$/);
+  const barra = stato({ p0: { 13: 3, 6: 3 }, p1: { 22: 2, 20: 1 }, barra: [1, 0], resto: [3, 5] });
+  assert.match(ui.moment(uiState(barra)), /Tocca ad Anna<\/span><\/span> <small>rientra dalla barra<\/small>$/);
+  assert.match(ui.moment(uiState(backgammon.apply(barra, 0, muovi('barra', 5)))), /<small>muove<\/small>$/, 'rientrata, muove');
+  const vinta = backgammon.apply(stato({ p0: { 1: 1 }, p1: { 12: 15 }, resto: [1], punti: 3 }), 0, muovi(1, 1));
+  assert.equal(vinta.phase, 'riepilogo');
+  assert.equal(ui.moment(uiState(vinta)), 'Vince Anna');
+  assert.equal(ui.moment(uiState(backgammon.apply(stato({ p0: { 1: 1 }, p1: { 12: 15 }, resto: [1] }), 0, muovi(1, 1)))), '', 'a partita finita niente');
+});
+
+test('backgammon regia: view.ultimoTurno e last.n; i dadi del turno finito restano spenti fino al lancio dopo, poi entrano i nuovi una volta', () => {
+  let s = conDadi([3, 5, 6, 6]);
+  assert.equal(backgammon.view(s, null).ultimoTurno, null);
+  s = backgammon.apply(s, 0, LANCIA);
+  assert.equal(s.last.n, 1);
+  let tv = ui.table(uiState(s));
+  assert.match(riquadro(tv, 0), /<span class="anima-una au-dadi" data-anima="bg-apertura-1-0-0" data-k="anima-bg-apertura-1-0-0"><span class="bg-dado" role="img" aria-label="3">/);
+  s = backgammon.apply(s, 1, LANCIA);
+  assert.equal(s.last.n, 2); assert.equal(s.last.comincia, 1);
+  tv = ui.table(uiState(s));
+  assert.match(riquadro(tv, 1), /data-anima="bg-tiro-2"/);
+  assert.deepEqual(dadiIn(riquadro(tv, 1)), ['3', '5']);
+  assert.deepEqual(dadiIn(riquadro(tv, 0)), []);
+  s = backgammon.apply(s, 1, muovi(12, 5));
+  assert.equal(s.last.n, 3);
+  tv = ui.table(uiState(s));
+  assert.match(riquadro(tv, 1), /data-anima="bg-tiro-2"/, 'la stessa chiave per tutto il turno: i dadi entrano una volta sola');
+  assert.deepEqual(dadiIn(riquadro(tv, 1)), ['3', '5-']);
+  s = backgammon.apply(s, 1, muovi(1, 3));
+  assert.equal(s.last.n, 4); assert.equal(s.phase, 'lancio');
+  const v = backgammon.view(s, null);
+  assert.deepEqual(v.ultimoTurno, { posto: 1, dadi: [3, 5], mosse: [{ da: 12, a: 17, dado: 5, colpita: false }, { da: 1, a: 4, dado: 3, colpita: false }], passa: false });
+  assert.deepEqual(backgammon.view(s, 0).ultimoTurno, v.ultimoTurno, 'la stessa per tutti');
+  tv = ui.table(uiState(s));
+  assert.deepEqual(dadiIn(riquadro(tv, 1)), ['3-', '5-'], 'i dadi di Bruno restano, spenti');
+  assert.doesNotMatch(tv, /anima-una/);
+  assert.deepEqual(dadiIn(riquadro(tv, 0)), []);
+  for (const p of [12, 17, 1, 4]) assert.match(tv, new RegExp(`class="bg-punta [^"]* bg-ultima" data-k="bg-${p}"`), `le mosse di Bruno restano segnate (${p})`);
+  // Anna lancia: i dadi di Bruno spariscono, i suoi entrano (chiave del lancio)
+  s = backgammon.apply(s, 0, LANCIA);
+  assert.equal(s.last.n, 5);
+  tv = ui.table(uiState(s));
+  assert.deepEqual(dadiIn(riquadro(tv, 1)), []);
+  assert.deepEqual(dadiIn(riquadro(tv, 0)), ['6', '6', '6', '6']);
+  assert.match(riquadro(tv, 0), /data-anima="bg-tiro-5"/);
+  assert.doesNotMatch(tv, /bg-ultima/);
+  // la partita dopo comincia senza il turno di prima
+  const dopo = backgammon.apply(backgammon.apply(stato({ p0: { 1: 1 }, p1: { 12: 15 }, resto: [1], punti: 3 }), 0, muovi(1, 1)), 1, AVANTI);
+  assert.equal(dopo.ultimoTurno, null); assert.equal(dopo.last.n, 2); assert.equal(dopo.last.type, 'avanti');
+});
+
+test('backgammon regia: etichette al riquadro di chi le fa: «Comincia Bruno», «Doppio 6», «Colpita!», «Non può muovere»', () => {
+  let s = backgammon.apply(backgammon.apply(conDadi([3, 5, 6, 6]), 0, LANCIA), 1, LANCIA);
+  let tv = ui.table(uiState(s));
+  assert.deepEqual(segni(riquadro(tv, 1)), [{ k: 'scena-bg-2-comincia', livello: '2', titolo: 'Comincia Bruno' }]);
+  assert.deepEqual(segni(riquadro(tv, 0)), []);
+  assert.deepEqual(segni(ui.table(uiState(backgammon.apply(conDadi([3, 5]), 0, LANCIA)))), [], 'il primo dado dell’apertura non ha etichetta');
+  s = backgammon.apply(s, 1, muovi(12, 5));
+  assert.deepEqual(segni(ui.table(uiState(s))), [], 'una mossa normale non ha etichetta');
+  s = backgammon.apply(backgammon.apply(s, 1, muovi(1, 3)), 0, LANCIA);
+  tv = ui.table(uiState(s));
+  assert.deepEqual(segni(riquadro(tv, 0)), [{ k: 'scena-bg-5-doppio', livello: '2', titolo: 'Doppio 6', sotto: 'Anna' }]);
+  assert.deepEqual(segni(ui.table(uiState(s, 0))), [{ k: 'scena-bg-5-doppio', livello: '2', titolo: 'Doppio 6' }], 'sul telefono di Anna senza nome');
+  assert.deepEqual(segni(ui.table(uiState(backgammon.apply(s, 0, muovi(24, 6))))), [], 'dopo la prima mossa l’etichetta non c’è più');
+  // un lancio normale non ha etichetta
+  const normale = backgammon.apply(backgammon.apply(backgammon.apply(backgammon.apply(conDadi([3, 5, 2, 4]), 0, LANCIA), 1, LANCIA), 1, muovi(12, 5)), 1, muovi(1, 3));
+  assert.deepEqual(segni(ui.table(uiState(backgammon.apply(normale, 0, LANCIA)))), []);
+  // colpita
+  const colpo = backgammon.apply(stato({ p0: { 13: 2, 8: 1 }, p1: { 10: 2, 7: 1, 5: 1 }, resto: [3, 1] }), 0, muovi(8, 3));
+  tv = ui.table(uiState(colpo));
+  assert.deepEqual(segni(riquadro(tv, 0)), [{ k: 'scena-bg-1-colpita', livello: '2', titolo: 'Colpita!', sotto: 'Anna' }]);
+  assert.deepEqual(segni(riquadro(tv, 1)), []);
+  assert.equal(segni(ui.table(uiState(colpo, 1)))[0].sotto, 'Anna');
+  // non può muovere: l'etichetta resta finché l'altro non lancia; i dadi di chi passa restano spenti
+  const fermo = backgammon.apply(stato({ p0: { 13: 3 }, p1: { 22: 2, 20: 2 }, barra: [1, 0], resto: [3, 5] }), 0, PASSA);
+  assert.deepEqual(backgammon.view(fermo, null).ultimoTurno, { posto: 0, dadi: [3, 5], mosse: [], passa: true });
+  tv = ui.table(uiState(fermo));
+  assert.deepEqual(segni(riquadro(tv, 0)), [{ k: 'scena-bg-1-passa', livello: '2', titolo: 'Non può muovere', sotto: 'Anna' }]);
+  assert.deepEqual(dadiIn(riquadro(tv, 0)), ['3-', '5-']);
+  assert.match(ui.moment(uiState(fermo)), /Tocca a Bruno<\/span><\/span> <small>lancia i dadi<\/small>$/);
+  assert.deepEqual(segni(ui.table(uiState(backgammon.apply(fermo, 1, LANCIA)))), []);
+});
+
+test('backgammon regia: nel riepilogo «Gammon!» o «Backgammon!» (livello 3) a chi vince, con la nota nel suo riquadro sulla TV; a fine incontro niente', () => {
+  const vinci = (p1, punti = 3) => backgammon.apply(stato({ p0: { 1: 1 }, p1, resto: [1], punti }), 0, muovi(1, 1));
+  const gammon = vinci({ 12: 15 });
+  assert.equal(gammon.esito.tipo, 'gammon');
+  const tv = ui.table(uiState(gammon));
+  assert.deepEqual(segni(riquadro(tv, 0)), [{ k: 'scena-bg-esito-1', livello: '3', titolo: 'Gammon!', sotto: 'Anna' }]);
+  assert.match(riquadro(tv, 0), /<p class="bg-nota"><b>Gammon: vale doppio<\/b><\/p>/, 'sulla TV la nota sta nel riquadro di chi ha vinto');
+  assert.equal((tv.match(/bg-nota/g) || []).length, 1);
+  const tel = ui.table(uiState(gammon, 1));
+  assert.doesNotMatch(riquadro(tel, 0), /bg-nota/);
+  assert.match(tel, /<\/div><p class="bg-nota"><b>Gammon: vale doppio<\/b><\/p>/, 'sul telefono sotto il tavoliere');
+  assert.deepEqual(segni(ui.table(uiState(gammon, 0))), [{ k: 'scena-bg-esito-1', livello: '3', titolo: 'Gammon!' }]);
+  assert.equal(segni(ui.table(uiState(vinci({ 3: 15 }, 5))))[0].titolo, 'Backgammon!');
+  assert.deepEqual(segni(ui.table(uiState(vinci({ 12: 14 })))), [], 'partita semplice: niente');
+  assert.deepEqual(segni(ui.table(uiState(vinci({ 12: 15 }, 1)))), [], 'l’incontro è finito: c’è il pannello della fine');
+  // il pari dell'apertura: sulla TV la nota nel riquadro di chi rilancia (il posto 0)
+  const pari = backgammon.apply(backgammon.apply(conDadi([4, 4]), 0, LANCIA), 1, LANCIA);
+  assert.match(riquadro(ui.table(uiState(pari)), 0), /<p class="bg-nota">Pari: si rilancia<\/p>/);
+});
+
+test('backgammon regia: nel riquadro «Uscite 14 di 15» e i passi con la parola; sulla TV i giocatori ai lati', () => {
+  const s = stato({ p0: { 1: 1 }, p1: { 12: 14 }, resto: [1] });
+  const tv = ui.table(uiState(s));
+  assert.match(riquadro(tv, 0), /<span class="bg-esce">Uscite 14 di 15<\/span>/);
+  assert.match(riquadro(tv, 1), /<span class="bg-esce">Uscite 1 di 15<\/span>/);
+  assert.doesNotMatch(riquadro(ui.table(uiState(conDadi([1, 2]))), 0), /bg-esce/, 'nessuna pedina uscita: niente');
+  assert.match(riquadro(tv, 0), /<span class="bg-pip" role="img" aria-label="Mancano 1 passi"><b>1<\/b><span class="bg-parola"> passi<\/span><\/span>/);
+  assert.ok(tv.indexOf('data-k="bg-chi-1"') < tv.indexOf('bg-tavola') && tv.indexOf('bg-tavola') < tv.indexOf('data-k="bg-chi-0"'), 'sulla TV il Nero prima (sopra, a sinistra), il Bianco dopo');
+  assert.match(riquadro(tv, 0), /^<div class="bg-chi turno" data-k="bg-chi-0">/);
+});
+
+test('backgammon regia: il CSS della TV (giocatori ai lati, tavoliere largo, dadi grandi, turno con l’oro) senza animazioni infinite', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../../games/backgammon/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tv-tavolo \.bg \{ --bg-u: min\(6vh, 3\.4vw\); flex-direction: row;/);
+  assert.match(css, /\.tv-tavolo \.bg-tavola \{ width: calc\(var\(--bg-u\) \* 17\.5\); \}/);
+  assert.match(css, /\.tv-tavolo \.bg-chi \{ width: 15vw; height: auto;/);
+  assert.match(css, /\.tv-tavolo \.bg-dado \{ width: 3\.2em; height: 3\.2em;/);
+  assert.match(css, /\.tv-tavolo \.bg-chi\.turno \{ box-shadow: inset 0 0 0 \.28vw var\(--oro-400\), 0 0 1\.6vw \.2vw rgba\(242, 179, 61, \.38\); \}/);
+  assert.match(css, /\.bg-chi\.turno \.pedina\.avatar \{ box-shadow: 0 0 0 3px var\(--oro-400\)/);
+  assert.match(css, /\.bg-esce, \.bg-parola \{ display: none; \}/);
+  const piatto = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]*\{([^{}]*\{[^}]*\})*[^}]*\}/g, '').replace(/@media[^{]*\{/g, '');
+  assert.doesNotMatch(piatto, /:has\(|color-mix\(|\binfinite\b|\{[^}]*\{/);
 });

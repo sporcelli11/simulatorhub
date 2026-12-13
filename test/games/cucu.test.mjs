@@ -929,3 +929,151 @@ test('cucù: con 1 vita chi perde la prima mano è fuori; la pausa lascia vedere
   assert.ok(v.summary.out.length >= 1, 'chi perde l’unica vita esce');
   assert.equal(game.pausa(m.state()), 0, 'a mano chiusa niente pausa: si aspetta «Prossima mano»');
 });
+
+// ---------- regia del tavolo (13 §5): scambio, re dal mazzo, re del mazziere, la più bassa, fuori, si rigioca ----------
+
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto, carte }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+/** Dove sta il segno con quel titolo nel tavolo: il numero della casella nella pagina, 'taglio' (la carta dal mazzo),
+ *  'centro' (dopo i posti) o null. */
+function dove(html, titolo){
+  const i = html.indexOf(`data-titolo="${titolo}"`);
+  if (i < 0) return null;
+  if (i > html.lastIndexOf('</div></div>')) return 'centro';
+  if (i > html.indexOf('class="cu-taglio"') && i < html.indexOf('class="cu-giocatori')) return 'taglio';
+  return [...html.matchAll(/<div class="cu-posto[ "]/g)].filter((m) => m.index < i).length - 1;
+}
+/** Lo stato al tavolo dopo il browser finto: il giro delle carte dura come sulla TV (--dur-3 400 ms). */
+function conIlGiro(fn){
+  globalThis.getComputedStyle = () => ({ getPropertyValue: (k) => (k === '--dur-3' ? '400ms' : '') });
+  globalThis.document = { documentElement: {} };
+  try { return fn(); } finally { delete globalThis.getComputedStyle; delete globalThis.document; }
+}
+
+test('cucù regia: lo scambio si legge al posto di chi riceve («Scambia con…», livello 2), finché è l’ultima mossa; niente per «Tiene»', () => {
+  const tiene = run(rigged({ cards: ['C2', 'S5', 'B9', 'D4'] }), [[0, 'tengo']]);
+  assert.deepEqual(segni(ui.table(stDi(tiene))), [], 'nessuna scena per «Tiene»');
+  const s = run(tiene, [[1, 'tengo'], [2, 'scambio']]);
+  assert.deepEqual(s.last, { n: 3, seat: 2, type: 'scambia', to: 3 });
+  const tv = ui.table(stDi(s));
+  assert.deepEqual(segni(tv), [{ k: 'scena-cu-scambio-1-3', livello: '2', titolo: 'Scambia con Gioc 3', sotto: 'Gioc 2' }]);
+  assert.equal(dove(tv, 'Scambia con Gioc 3'), 3, 'al posto di chi riceve');
+  // sul telefono di chi ha scambiato senza nome (mai «tu»: niente); su quello di chi riceve il suo posto non c'è
+  const mio = ui.table(stDi(s, 2));
+  assert.deepEqual(segni(mio), [{ k: 'scena-cu-scambio-1-3', livello: '2', titolo: 'Scambia con Gioc 3' }]);
+  assert.equal(dove(mio, 'Scambia con Gioc 3'), 0, 'il vicino è il primo posto del telefono');
+  assert.deepEqual(segni(ui.table(stDi(s, 3))), []);
+  assert.equal(segni(ui.table(stDi(s, 0)))[0].sotto, 'Gioc 2');
+  // dopo la mossa del mazziere lo scambio non è più l'ultima cosa successa
+  assert.ok(!segni(ui.table(stDi(run(s, [[3, 'tengo']])))).some((x) => /Scambia/.test(x.titolo)));
+  // il re blocca lo scambio: solo «Cucù!»
+  const cucu = run(rigged({ cards: ['C2', 'S10', 'B9', 'D4'] }), [[0, 'scambio']]);
+  assert.deepEqual(segni(ui.table(stDi(cucu))).map((x) => x.titolo), ['Cucù!']);
+  // variante `ponte`: il cavallo e poi lo scambio con chi viene dopo di lui
+  const ponte = run(rigged({ cards: ['C2', 'S9', 'B5', 'D6'], options: PONTE }), [[0, 'scambio']]);
+  const tvp = ui.table(stDi(ponte));
+  assert.deepEqual(segni(tvp).map((x) => [x.titolo, x.sotto]), [['Cavallo!', undefined], ['Scambia con Gioc 2', 'Gioc 0']]);
+  assert.equal(dove(tvp, 'Scambia con Gioc 2'), 2);
+});
+
+test('cucù regia: alla scoperta «La più bassa» (livello 3) con il nome e la carta, poi «Fuori» (livello 2) al posto di chi esce', () => {
+  const s = run(rigged({ cards: ['C1', 'S8', 'B9', 'D10'], lives: [1, 3, 3, 1] }), [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.deepEqual(s.summary.out, [0]);
+  const tv = ui.table(stDi(s));
+  assert.deepEqual(segni(tv), [
+    { k: 'scena-cu-fuori-1', livello: '2', titolo: 'Fuori', sotto: 'Gioc 0' },
+    { k: 'scena-cu-bassa-1', livello: '3', titolo: 'La più bassa', sotto: 'Gioc 0', carte: 'C1' },
+  ], 'scena.js mostra prima il livello 3, «Fuori» aspetta in coda');
+  assert.equal(dove(tv, 'Fuori'), 0, 'al posto di chi esce');
+  assert.equal(dove(tv, 'La più bassa'), 'centro');
+  // sul telefono di chi esce il suo posto non c'è: «Fuori» al centro, con il nome
+  const tel = ui.table(stDi(s, 0));
+  assert.equal(dove(tel, 'Fuori'), 'centro');
+  assert.equal(segni(tel).find((x) => x.titolo === 'Fuori').sotto, 'Gioc 0');
+  // a pari merito tutti i nomi e tutte le carte; due fuori: una scena sola, al centro
+  const pari = run(rigged({ cards: ['C8', 'S9', 'B10', 'D8'], lives: [1, 3, 3, 1] }), [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  const tvp = ui.table(stDi(pari));
+  assert.deepEqual(segni(tvp).map((x) => [x.titolo, x.sotto, x.carte]), [['La più bassa', 'Gioc 0 e Gioc 3', 'C8 D8'], ['Fuori', 'Gioc 0 e Gioc 3', undefined]]);
+  assert.equal(dove(tvp, 'Fuori'), 'centro');
+  // nessuno esce: solo la più bassa
+  const una = run(rigged({ cards: ['C1', 'S8', 'B9', 'D10'] }), [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.deepEqual(segni(ui.table(stDi(una))).map((x) => x.titolo), ['La più bassa']);
+  // la mano dopo: nessun segno della mano prima
+  assert.deepEqual(segni(ui.table(stDi(game.apply(una, 0, { type: 'avanti' })))), []);
+});
+
+test('cucù regia: «La più bassa» arriva dopo l’ultima carta girata (nel fotogramma del giro non c’è)', () => {
+  conIlGiro(() => {
+    const m = createMatch(game, { seats: 4, seed: SEED });
+    for (const p of [0, 1, 2]) m.act(p, { type: 'tengo' });
+    const prima = stFor(m, null);
+    m.act(3, { type: 'tengo' });
+    const [giro, fine] = ui.frames(prima, stFor(m, null));
+    assert.deepEqual(segni(ui.table(giro.state)), [], 'mentre le carte girano nessuna scena');
+    assert.deepEqual(segni(ui.table(fine.state)).map((x) => [x.titolo, x.livello]).filter(([t]) => t === 'La più bassa'), [['La più bassa', '3']]);
+  });
+});
+
+test('cucù regia: pari all’ultima vita — «Si rigioca» (livello 2, al centro), niente carta più bassa né «Fuori»; vincono insieme: niente «Fuori»', () => {
+  const r = run(rigged({ cards: [null, 'S2', 'C2', null], lives: [0, 1, 1, 0], dealer: 2 }), [[1, 'tengo'], [2, 'tengo']]);
+  assert.ok(r.summary.replay);
+  const tv = ui.table(stDi(r));
+  assert.deepEqual(segni(tv), [{ k: 'scena-cu-rigioca-1', livello: '2', titolo: 'Si rigioca' }]);
+  assert.equal(dove(tv, 'Si rigioca'), 'centro');
+  const t = run(rigged({ cards: [null, 'S2', 'C2', null], lives: [0, 1, 1, 0], dealer: 2, options: { ultimaParita: OPT.insieme } }), [[1, 'tengo'], [2, 'tengo']]);
+  assert.ok(t.summary.together);
+  assert.deepEqual(segni(ui.table(stDi(t))).map((x) => [x.titolo, x.sotto]), [['La più bassa', '&lt;b&gt;Pino e Gioc 2']], 'i nomi sono protetti');
+});
+
+test('cucù regia: il re pescato dal mazziere («Re dal mazzo», livello 2, alla carta tagliata) prima della scoperta', () => {
+  const prima = run(rigged({ cards: ['C7', 'S8', 'B9', 'D1'], stock: ['S10', 'C3'] }), [[0, 'tengo'], [1, 'tengo'], [2, 'tengo']]);
+  const s = run(prima, [[3, 'mazzo']]);
+  assert.equal(s.last.type, 'mazzo-re');
+  // con il riepilogo conta la carta più bassa
+  assert.deepEqual(segni(ui.table(stDi(s))).map((x) => x.titolo), ['La più bassa']);
+  conIlGiro(() => {
+    const [giro, fine] = ui.frames(stDi(prima), stDi(s));
+    const html = ui.table(giro.state);
+    assert.deepEqual(segni(html), [{ k: 'scena-cu-mazzore-1', livello: '2', titolo: 'Re dal mazzo', sotto: 'Gioc 3' }], 'mentre le carte girano');
+    assert.equal(dove(html, 'Re dal mazzo'), 'taglio');
+    assert.ok(!segni(ui.table(fine.state)).some((x) => x.titolo === 'Re dal mazzo'));
+  });
+  // «Ognuno gira la sua»: il segno c'è nella girata; sul telefono del mazziere senza nome
+  const o = run(rigged({ cards: ['C7', 'S8', 'B9', 'D1'], stock: ['S10', 'C3'], options: OGNUNO }), [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'mazzo']]);
+  assert.equal(o.phase, 'girata');
+  assert.deepEqual(segni(ui.table(stDi(o))).map((x) => [x.titolo, x.sotto]), [['Re dal mazzo', 'Gioc 3']]);
+  assert.deepEqual(segni(ui.table(stDi(o, 3))), [{ k: 'scena-cu-mazzore-1', livello: '2', titolo: 'Re dal mazzo' }]);
+  // il mazzo senza re: nessuna scena
+  const n = run(rigged({ cards: ['C7', 'S8', 'B9', 'D1'], stock: ['C3', 'S10'], options: OGNUNO }), [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'mazzo']]);
+  assert.deepEqual(segni(ui.table(stDi(n))), []);
+});
+
+test('cucù regia: il mazziere con il re chiude la mano («Il mazziere ha il re», livello 2, al suo posto)', () => {
+  const opts = resolveOptions(game, { mazziereRe: true });
+  let s = null;
+  for (let k = 1; k < 400 && !s; k++){ const x = game.setup({ seats: 4, options: opts, rng: createRng(seedOf(k)) }); if (x.last?.type === 'mazziere-re') s = x; }
+  assert.ok(s);
+  const tv = ui.table(stDi(s));
+  const re = segni(tv).find((x) => x.titolo === 'Il mazziere ha il re');
+  assert.deepEqual(re, { k: 'scena-cu-mazziere-re-1', livello: '2', titolo: 'Il mazziere ha il re', sotto: `Gioc ${s.dealer}` });
+  assert.equal(dove(tv, 'Il mazziere ha il re'), s.dealer, 'al posto del mazziere, dove si vede il re');
+  assert.ok(segni(tv).some((x) => x.titolo === 'La più bassa'), 'poi la carta più bassa');
+  assert.equal(dove(ui.table(stDi(s, s.dealer)), 'Il mazziere ha il re'), 'centro', 'sul suo telefono il suo posto non c’è');
+});
+
+test('cucù regia: la targhetta «Ultima vita» su chi ha una vita sola, durante la mano; non a una vita per tutti', () => {
+  const s = rigged({ cards: ['C2', 'S5', 'B9', 'D4'], lives: [1, 3, 2, 1] });
+  const tv = ui.table(stDi(s));
+  const caselle = tv.split(/<div class="cu-posto[ "]/).slice(1);
+  assert.deepEqual(caselle.map((c) => c.includes('Ultima vita')), [true, false, false, true]);
+  assert.match(tv, /<span class="stato-etichetta tono-errore targhetta cu-ultima-vita"><span>Ultima vita<\/span><\/span>/);
+  // nel riepilogo ci sono le vite perse
+  const fine = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.doesNotMatch(ui.table(stDi(fine)), /Ultima vita/);
+  // a una vita per tutti non direbbe niente
+  assert.doesNotMatch(ui.table(stDi(rigged({ cards: ['C2', 'S5', 'B9', 'D4'], lives: [1, 1, 1, 1], options: { vite: 1 } }))), /Ultima vita/);
+  // la classe del giro (sulla TV, con più di 12 giocatori, carta più grande per chi sceglie e il vicino)
+  assert.match(ui.table(stDi(s)), /^<div class="cu cu-c4 cu-r1 cu-in-giro /);
+  assert.doesNotMatch(ui.table(stDi(fine)), /cu-in-giro/);
+});

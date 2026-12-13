@@ -840,3 +840,124 @@ test('scala 40: mano ferma — un gioco calato o attaccato azzera il conto delle
   assert.equal(s.phase, 'pesca', 'il tallone è finito ma la mano continua: il pozzo si rimescola');
   assert.equal(s.fermo, 1);
 });
+
+// ---------------------------------------------------------------- regia del tavolo (13 §5)
+/** Il segno di una scena nell'HTML (scena.js): { livello, titolo, sotto, carte }, oppure null. */
+function segno(html, k){
+  const m = html.match(new RegExp(`data-k="scena-${k}" data-livello="(\\d)" data-titolo="([^"]*)"(?: data-sotto="([^"]*)")?(?: data-carte="([^"]*)")?`));
+  return m ? { livello: Number(m[1]), titolo: m[2], sotto: m[3] || '', carte: m[4] || '' } : null;
+}
+/** Il pezzo di HTML da da (compreso) fino ad a (escluso). */
+const pezzo = (html, da, a) => { const i = html.indexOf(da); if (i < 0) return ''; const j = html.indexOf(a, i + da.length); return html.slice(i, j < 0 ? undefined : j); };
+/** Il posto di chi si chiama nome (HTML già sicuro), fino al posto dopo. */
+const postoDi = (html, nome) => html.split('<div class="t-posto s4-posto').slice(1).find((p) => p.includes(`>${nome}<`)) || '';
+const PINO = '&lt;b&gt;Pino';
+
+test('scala 40 ui: il momento dice che cosa fare, pescare e poi calare o scartare', () => {
+  let s = rigged({ hands: [['H2#1', 'Q9#2'], ['H3#1'], ['Q3#1']], phase: 'pesca', opened: [true, true, false] });
+  for (const seat of [null, 1]) assert.match(ui.moment(stOf(s, seat)), /Gioc 0.*<small>pesca<\/small>$/s);
+  s = act(s, 0, { type: 'pesca', da: 'tallone' });
+  for (const seat of [null, 1]) assert.match(ui.moment(stOf(s, seat)), /Tocca a Gioc 0.*<small>cala o scarta<\/small>$/s);
+});
+
+test('scala 40 ui: l’avvio della mano, «Mano 1» e chi comincia, al centro e finché nessuno ha mosso (13 §5)', () => {
+  const m = createMatch(game, { seats: 3, seed: seedOf(41) });
+  for (const seat of [null, 0, 1]){
+    const html = ui.table(stOf(m.state(), seat));
+    assert.deepEqual(segno(html, 'scala-40-avvio-1'), { livello: 2, titolo: 'Mano 1', sotto: seat === 0 ? 'Cominci tu' : 'Comincia Gioc 0', carte: '' }, `posto ${seat}: il nome, «Cominci tu» sul telefono di chi comincia`);
+    assert.ok(segno(pezzo(html, 'class="s4-calate', 'class="s4-lato'), 'scala-40-avvio-1'), 'il segno sta al centro, dove vanno i giochi');
+  }
+  m.act(0, { type: 'pesca', da: 'tallone' });
+  assert.equal(segno(ui.table(stOf(m.state(), null)), 'scala-40-avvio-1'), null, 'dopo la prima mossa il segno non c’è più');
+  // una mano sola: solo chi comincia
+  const una = createMatch(game, { seats: 2, seed: seedOf(42), options: { uscita: UNA_MANO } });
+  assert.deepEqual(segno(ui.table(stOf(una.state(), null)), 'scala-40-avvio-1'), { livello: 2, titolo: 'Comincia Gioc 0', sotto: '', carte: '' });
+  // la mano dopo: il mazziere passa al posto 0 e comincia il posto 1 (il nome è scritto sicuro)
+  let c = rigged({ seats: 4, hands: [['H5#1'], ['F7#1'], ['F8#1'], ['F2#1']], opened: [true, true, true, true] });
+  c = act(act(c, 0, { type: 'scarta', card: 'H5#1' }), 1, { type: 'avanti' });
+  assert.deepEqual(segno(ui.table(stOf(c, null)), 'scala-40-avvio-2'), { livello: 2, titolo: 'Mano 2', sotto: `Comincia ${PINO}`, carte: '' });
+});
+
+test('scala 40 ui: «Prende dal pozzo» con la carta, al pozzo, finché è l’ultima mossa (13 §5)', () => {
+  const tris = meld('m1', 1, 'tris', 7, [['H7#1'], ['Q7#1'], ['F7#1']]);
+  let s = rigged({ hands: [['H2#1', 'Q9#1', 'F11#1', 'P13#2'], ['H3#1', 'H4#1'], ['Q3#1', 'Q4#1']], melds: [tris], pozzo: ['Q12#1', 'P7#2'], phase: 'pesca', opened: [true, true, false] });
+  s = act(s, 0, { type: 'pesca', da: 'pozzo' });
+  const k = `s4-1-${s.last.n}-pozzo`;
+  for (const [seat, sotto] of [[null, 'Gioc 0'], [1, 'Gioc 0'], [0, '']]){
+    const html = ui.table(stOf(s, seat));
+    assert.deepEqual(segno(html, k), { livello: 2, titolo: 'Prende dal pozzo', sotto, carte: 'P7#2' }, `posto ${seat}`);
+    assert.ok(segno(pezzo(html, 's4-mazzo s4-pozzo', 'class="s4-ultima'), k), 'il segno sta nel pozzo');
+  }
+  s = act(s, 0, game.legal(s, 0)[0]);
+  assert.doesNotMatch(ui.table(stOf(s, null)), /scena-s4-1-\d+-pozzo/, 'la mossa dopo: il segno non c’è più');
+  const t = act(rigged({ hands: [['H2#1', 'Q9#2'], ['H3#1'], ['Q3#1']], phase: 'pesca', opened: [true, true, false] }), 0, { type: 'pesca', da: 'tallone' });
+  assert.doesNotMatch(ui.table(stOf(t, null)), /scena-s4-1-\d+-pozzo/, 'dal tallone niente scena');
+});
+
+test('scala 40 ui: «Prende il jolly» con la carta messa al suo posto, nel gioco (13 §5)', () => {
+  const seq = meld('m1', 1, 'scala', 'H', [['H5#1'], ['J2', 'H6'], ['H7#1']]);
+  let s = rigged({ hands: [['H6#2', 'Q9#1', 'F9#1', 'P2#1', 'F13#1'], ['H3#1'], ['Q3#1']], melds: [seq], opened: [true, true, false] });
+  s = act(s, 0, find(s, 0, (a) => a.type === 'sostituisci'));
+  const k = `s4-1-${s.last.n}-jolly`;
+  for (const [seat, sotto] of [[null, 'Gioc 0'], [0, '']]){
+    const html = ui.table(stOf(s, seat));
+    assert.deepEqual(segno(html, k), { livello: 2, titolo: 'Prende il jolly', sotto, carte: 'H6#2' });
+    assert.match(html, new RegExp(`aria-label="scala: 5♥ 6♥ 7♥">(?:(?!class="s4-gioco).)*scena-${k}`, 's'), 'il segno sta nel gioco del jolly');
+  }
+  s = act(s, 0, game.legal(s, 0).find((a) => a.type === 'cala'));
+  assert.doesNotMatch(ui.table(stOf(s, null)), /scena-s4-1-\d+-jolly/, 'la mossa dopo: il segno non c’è più');
+});
+
+test('scala 40 ui: tallone finito, «Si rimescola il pozzo» e poi «Ultimo giro», al tallone (13 §5)', () => {
+  let s = rigged({ hands: [['H2#1', 'Q9#2'], ['H3#1', 'Q4#1'], ['Q3#1', 'F5#1']], tallone: ['F11#1'], pozzo: ['P5#1', 'P6#2', 'H8#2'], phase: 'pesca', opened: [true, true, true] });
+  s = act(act(s, 0, { type: 'pesca', da: 'tallone' }), 0, { type: 'scarta', card: 'F11#1' });
+  assert.equal(s.last.rimescola, true);
+  const k = `s4-1-${s.last.n}-rimescola`;
+  const html = ui.table(stOf(s, null));
+  assert.deepEqual(segno(html, k), { livello: 2, titolo: 'Si rimescola il pozzo', sotto: '', carte: '' });
+  assert.ok(segno(pezzo(html, 'class="s4-mazzo"', 's4-mazzo s4-pozzo'), k), 'il segno sta nel tallone');
+  assert.doesNotMatch(ui.table(stOf(act(s, 1, { type: 'pesca', da: 'tallone' }), null)), /scena-s4-1-\d+-rimescola/, 'la mossa dopo: il segno non c’è più');
+  // la seconda rimescolata di fila senza giochi nuovi: «Ultimo giro»
+  const quartetto = [{ id: 'm1', owner: 0, kind: 'tris', rank: 13, cards: [{ id: 'H13#1', as: 'H13' }, { id: 'Q13#1', as: 'Q13' }, { id: 'F13#1', as: 'F13' }, { id: 'P13#1', as: 'P13' }] }];
+  let f = rigged({ seats: 2, hands: [['H2#1'], ['Q9#2']], tallone: ['F5#1', 'P7#1'], pozzo: ['F3#2', 'H6#2'], melds: quartetto, phase: 'pesca', opened: [true, true] });
+  const titoli = [];
+  for (let guard = 0; f.phase !== 'riepilogo' && guard < 200; guard++){
+    f = act(f, f.turn, { type: 'pesca', da: 'tallone' });
+    f = act(f, f.turn, game.legal(f, f.turn).find((a) => a.type === 'scarta'));
+    if (f.last.rimescola) titoli.push(segno(ui.table(stOf(f, null)), `s4-1-${f.last.n}-rimescola`).titolo);
+  }
+  assert.deepEqual(titoli, ['Si rimescola il pozzo', 'Ultimo giro']);
+});
+
+test('scala 40 ui: «Esce Bruno» sul riepilogo quando qualcuno arriva al limite e la partita va avanti (13 §5)', () => {
+  let c = rigged({ seats: 4, hands: [['H5#1'], ['F7#1'], ['J1', 'J2', 'J3', 'J4', 'H1#1'], ['F2#1']], opened: [true, true, true, true] });
+  c = act(c, 0, { type: 'scarta', card: 'H5#1' });
+  assert.deepEqual(c.summary.out, [2]);
+  for (const seat of [null, 2, 0]){
+    const html = ui.table(stOf(c, seat));
+    assert.deepEqual(segno(html, 's4-1-esce'), { livello: 2, titolo: 'Esce Gioc 2', sotto: '', carte: '' });
+    assert.ok(segno(html, 's4-1-chiusura'), 'prima la chiusura (livello 3), poi chi esce');
+  }
+  assert.match(ui.table(stOf(c, null)), /<li class="">(?:(?!<li).)*Gioc 2(?:(?!<li).)*scena-s4-1-esce/s, 'sulla riga di chi esce');
+  // due escono insieme
+  let d = rigged({ seats: 4, hands: [['H5#1'], ['F7#1'], ['Q9#1'], ['F2#1']], opened: [true, true, true, true], scores: [0, 95, 95, 0] });
+  d = act(d, 0, { type: 'scarta', card: 'H5#1' });
+  assert.deepEqual(d.summary.out, [1, 2]);
+  assert.equal(segno(ui.table(stOf(d, null)), 's4-1-esce').titolo, `Escono ${PINO} e Gioc 2`);
+  // all'ultima mano niente: dopo c'è la fine
+  const fine = act(rigged({ hands: [['H5#1'], ['J1', 'H1#2', 'Q13#1', 'F7#1'], ['F2#1', 'F3#1']], opened: [true, true, true], scores: [20, 60, 99] }), 0, { type: 'scarta', card: 'H5#1' });
+  assert.ok(fine.final);
+  assert.doesNotMatch(ui.table(stOf(fine, null)), /scena-s4-1-esce/);
+});
+
+test('scala 40 ui: «1 carta» sul posto di chi ne ha una sola mentre si gioca', () => {
+  const s = rigged({ hands: [['H2#1', 'Q9#2'], ['H3#1'], ['Q3#1', 'F5#1']], phase: 'pesca', opened: [true, true, true] });
+  const tv = ui.table(stOf(s, null));
+  assert.match(postoDi(tv, PINO), /targhetta s4-una[^>]*><span>1 carta<\/span>/);
+  assert.doesNotMatch(postoDi(tv, 'Gioc 0'), /s4-una/);
+  assert.doesNotMatch(ui.table(stOf(s, 1)), /s4-una/, 'sul suo telefono il suo posto non c’è');
+  const fine = act(rigged({ hands: [['H5#1'], ['F7#1'], ['F2#1', 'F3#1']], opened: [true, true, true] }), 0, { type: 'scarta', card: 'H5#1' });
+  assert.doesNotMatch(ui.table(stOf(fine, null)), /s4-una/, 'nel riepilogo no');
+  // «Mazziere» c'è con la parola (sulla TV non è più nascosta: style.css)
+  assert.match(postoDi(tv, 'Gioc 2'), /s4-ruolo"><svg[^]*?<span aria-hidden="true">Mazziere<\/span>/);
+});

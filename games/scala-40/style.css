@@ -167,63 +167,63 @@
 /* sulla TV (radice 30 px a 1920) le note della tabella dei punti restano ≥ 28 px */
 .tv .s4-conti th small, .tv .s4-conti td small { font-size: max(.8em, .9375rem); }
 
-/* ---- telefono in verticale, tavolo «tutto in uno schermo» (.tel.compatto, partita.js; richiesta dell'utente
+/* ---- telefono in verticale, tavolo «tutto in uno schermo» (.tel.gioco-scala-40.compatto, partita.js; richiesta dell'utente
    dell'08/12/2026, come nel Burraco): i posti degli altri vanno a capo invece di scorrere di lato; tallone e pozzo in
    una fila con il numero sulla carta; la barra delle azioni vuota non tiene posto. ---- */
 @media (orientation: portrait) {
-  .tel.compatto .tel-barra { padding-top: .5rem; }
-  .tel.compatto .tel-tavolo { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 6px 12px 0; }
-  .tel.compatto .tel-tavolo > .s4 { flex: 1 1 auto; min-height: 0; height: auto; overflow: hidden; gap: 6px; }
+  .tel.gioco-scala-40.compatto .tel-barra { padding-top: .5rem; }
+  .tel.gioco-scala-40.compatto .tel-tavolo { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 6px 12px 0; }
+  .tel.gioco-scala-40.compatto .tel-tavolo > .s4 { flex: 1 1 auto; min-height: 0; height: auto; overflow: hidden; gap: 6px; }
   /* tavolo comune (11 §4.3): i posti degli altri sono targhe in una griglia, tutte in vista senza scorrere. Una targa:
      pedina e nome, sotto carte in mano e punti; chi ha aperto ha la spunta verde sull'angolo (in cinque e in sei non
      c'è posto per la parola, che resta per il lettore di schermo); di chi è il turno lo dice il bordo d'oro. */
-  .tel.compatto .tel-tavolo .s4-giocatori { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; overflow: visible; padding: 3px 5px 0; }
-  .tel.compatto .tel-tavolo .s4-n2 .s4-giocatori { grid-template-columns: minmax(0, 1fr); }
-  .tel.compatto .tel-tavolo .s4-n3 .s4-giocatori, .tel.compatto .tel-tavolo .s4-n5 .s4-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tel.compatto .tel-tavolo .s4-posto.t-posto { position: relative; min-width: 0; flex-wrap: wrap; justify-content: center; align-items: center; padding: 4px; gap: 2px 8px; border-radius: 14px; }
-  .tel.compatto .tel-tavolo .s4-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .875rem; box-shadow: 0 0 0 2px var(--avorio); }
-  .tel.compatto .tel-tavolo .s4-posto.turno .pedina { box-shadow: 0 0 0 2px var(--oro-400); }
-  .tel.compatto .tel-tavolo .s4-chi { gap: 5px; min-width: 0; max-width: 100%; }
-  .tel.compatto .tel-tavolo .s4-chi .chi-nome { font-size: .875rem; }
-  .tel.compatto .tel-tavolo .s4-posto .conti-riga { flex-wrap: nowrap; gap: 8px; }
-  .tel.compatto .tel-tavolo .s4-posto .conta.piccola { height: 1.375rem; padding: 0; gap: .2rem; font-size: .875rem; background: none; box-shadow: none; }
-  .tel.compatto .tel-tavolo .s4-posto .conta.piccola .ico { width: .875rem; height: .875rem; }
-  .tel.compatto .tel-tavolo .s4-posto .conta-parola { display: none; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-giocatori { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; overflow: visible; padding: 3px 5px 0; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n2 .s4-giocatori { grid-template-columns: minmax(0, 1fr); }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n3 .s4-giocatori, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-posto.t-posto { position: relative; min-width: 0; flex-wrap: wrap; justify-content: center; align-items: center; padding: 4px; gap: 2px 8px; border-radius: 14px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .875rem; box-shadow: 0 0 0 2px var(--avorio); }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-posto.turno .pedina { box-shadow: 0 0 0 2px var(--oro-400); }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-chi { gap: 5px; min-width: 0; max-width: 100%; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-chi .chi-nome { font-size: .875rem; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-posto .conti-riga { flex-wrap: nowrap; gap: 8px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-posto .conta.piccola { height: 1.375rem; padding: 0; gap: .2rem; font-size: .875rem; background: none; box-shadow: none; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-posto .conta.piccola .ico { width: .875rem; height: .875rem; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-posto .conta-parola { display: none; }
   /* il mazziere si vede sulla TV; qui tolto per tenere le targhe basse */
-  .tel.compatto .tel-tavolo .s4-ruolo { display: none; }
-  .tel.compatto .tel-tavolo .s4-posto .targhetta, .tel.compatto .tel-tavolo .s4-posto .segno-posto { font-size: .8125rem; padding: .1em .45em; }
-  .tel.compatto .tel-tavolo .s4-posto .targhetta .ico { width: .9rem; height: .9rem; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-ruolo { display: none; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-posto .targhetta, .tel.gioco-scala-40.compatto .tel-tavolo .s4-posto .segno-posto { font-size: .8125rem; padding: .1em .45em; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-posto .targhetta .ico { width: .9rem; height: .9rem; }
   /* «Aperto» in quattro, cinque e sei: la spunta in un tondo verde sull'angolo della targa */
-  .tel.compatto .tel-tavolo .s4-n4 .s4-stato-aperto, .tel.compatto .tel-tavolo .s4-n5 .s4-stato-aperto, .tel.compatto .tel-tavolo .s4-n6 .s4-stato-aperto {
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n4 .s4-stato-aperto, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-stato-aperto, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-stato-aperto {
     position: absolute; top: -3px; right: -3px; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin: 0; padding: 0; border-radius: 50%;
     background: var(--verde-950); box-shadow: 0 0 0 2px var(--ok); }
-  .tel.compatto .tel-tavolo .s4-n4 .s4-stato-aperto > span[aria-hidden], .tel.compatto .tel-tavolo .s4-n5 .s4-stato-aperto > span[aria-hidden],
-  .tel.compatto .tel-tavolo .s4-n6 .s4-stato-aperto > span[aria-hidden] { display: none; }
-  .tel.compatto .tel-tavolo .s4-n4 .s4-stato-aperto .ico, .tel.compatto .tel-tavolo .s4-n5 .s4-stato-aperto .ico, .tel.compatto .tel-tavolo .s4-n6 .s4-stato-aperto .ico { margin: 0; }
-  .tel.compatto .tel-tavolo .s4-centro { flex: 1 1 auto; min-height: 0; gap: 6px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n4 .s4-stato-aperto > span[aria-hidden], .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-stato-aperto > span[aria-hidden],
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-stato-aperto > span[aria-hidden] { display: none; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n4 .s4-stato-aperto .ico, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-stato-aperto .ico, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-stato-aperto .ico { margin: 0; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-centro { flex: 1 1 auto; min-height: 0; gap: 6px; }
   /* tallone e pozzo: la carta e il numero sopra; il nome è nell'etichetta */
-  .tel.compatto .tel-tavolo .s4-lato { flex: none; justify-content: center; }
-  .tel.compatto .tel-tavolo .s4-mazzi { --cw: 56px; gap: 18px; }
-  .tel.compatto .tel-tavolo .s4-mazzo { position: relative; }
-  .tel.compatto .tel-tavolo .s4-nome-mazzo { display: none; }
-  .tel.compatto .tel-tavolo .s4-mazzo-dati { position: absolute; top: 50%; left: 28px; transform: translate(-50%, -50%); z-index: 3; }
-  .tel.compatto .tel-tavolo .s4-mazzo-dati .conta.piccola { min-width: 2rem; height: 2rem; padding: 0 .4rem; justify-content: center; background: var(--inchiostro-900); color: var(--avorio);
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-lato { flex: none; justify-content: center; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-mazzi { --cw: 56px; gap: 18px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-mazzo { position: relative; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-nome-mazzo { display: none; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-mazzo-dati { position: absolute; top: 50%; left: 28px; transform: translate(-50%, -50%); z-index: 3; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-mazzo-dati .conta.piccola { min-width: 2rem; height: 2rem; padding: 0 .4rem; justify-content: center; background: var(--inchiostro-900); color: var(--avorio);
     box-shadow: 0 0 0 2px var(--avorio); }
-  .tel.compatto .tel-tavolo .s4-mazzo-dati .conta.piccola .ico, .tel.compatto .tel-tavolo .s4-mazzo-dati .conta-parola { display: none; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-mazzo-dati .conta.piccola .ico, .tel.gioco-scala-40.compatto .tel-tavolo .s4-mazzo-dati .conta-parola { display: none; }
   /* i giochi calati restano in fila come sul tavolo vero (le scale arrivano a 13 carte: in colonna si schiacciavano);
      se sono tanti scorrono solo loro, il resto sta fermo */
-  .tel.compatto .tel-tavolo .s4-calate { flex: 1 1 auto; min-height: 0; overflow-y: auto; gap: 6px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate { flex: 1 1 auto; min-height: 0; overflow-y: auto; gap: 6px; }
   /* sopra la mano: il momento più basso, allineato a sinistra */
-  .tel.compatto .tel-mano { padding-top: 4px; padding-left: 12px; padding-right: 12px; }
-  .tel.compatto .tel-mano > .momento { min-height: 3rem; margin: 0 0 4px; }
-  .tel.compatto .tel-mano > .momento .nastro { padding: .45rem 1.1rem; font-size: 1.125rem; }
-  .tel.compatto .tel-mano > .momento .nastro small { font-size: .9375rem; }
+  .tel.gioco-scala-40.compatto .tel-mano { padding-top: 4px; padding-left: 12px; padding-right: 12px; }
+  .tel.gioco-scala-40.compatto .tel-mano > .momento { min-height: 3rem; margin: 0 0 4px; }
+  .tel.gioco-scala-40.compatto .tel-mano > .momento .nastro { padding: .45rem 1.1rem; font-size: 1.125rem; }
+  .tel.gioco-scala-40.compatto .tel-mano > .momento .nastro small { font-size: .9375rem; }
   /* la barra delle azioni vuota non tiene il suo posto: è tavolo in più */
-  .tel.compatto .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }
+  .tel.gioco-scala-40.compatto .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }
 }
 @media (orientation: portrait) and (max-height: 700px) {
-  .tel.compatto .tel-barra { padding-top: .25rem; }
-  .tel.compatto .tel-mano > .momento { min-height: 2.75rem; }
+  .tel.gioco-scala-40.compatto .tel-barra { padding-top: .25rem; }
+  .tel.gioco-scala-40.compatto .tel-mano > .momento { min-height: 2.75rem; }
 }
 /* ---- telefono in verticale: più posto ai giochi calati (difetto dell'11/12: in sei a 360×640 ai giochi restavano
    73 px, meno di una riga, e 644 px da scorrere senza che si capisse). Tre cose:
@@ -236,44 +236,49 @@
    Le carte restano da 40 px (44 sui telefoni alti). Se i giochi non stanno, in basso c'è una sfumatura con la freccia
    (.scorre-giu, scorre.js) e in alto un'altra quando si è scesi (.scorre-su). ---- */
 @media (orientation: portrait) {
-  .tel.compatto .tel-tavolo .s4-n5 .s4-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tel.compatto .tel-tavolo .s4-n6 .s4-giocatori { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .tel.compatto .tel-tavolo .s4-n5 .s4-posto.t-posto, .tel.compatto .tel-tavolo .s4-n6 .s4-posto.t-posto { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 1px; padding: 4px 2px 3px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-giocatori { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-posto.t-posto, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-posto.t-posto { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 1px; padding: 4px 2px 3px; }
   /* anche in quattro: prima «Nonna Ada» andava sotto la faccia e «Zio Pino» restava a fianco */
-  .tel.compatto .tel-tavolo .s4-n4 .s4-chi { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 1px; }
-  .tel.compatto .tel-tavolo .s4-n5 .s4-chi, .tel.compatto .tel-tavolo .s4-n6 .s4-chi { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 1px; }
-  .tel.compatto .tel-tavolo .s4-n5 .s4-chi .chi-nome, .tel.compatto .tel-tavolo .s4-n6 .s4-chi .chi-nome { display: block; max-width: 100%; font-size: .8125rem; line-height: 1.2; text-align: center; }
-  .tel.compatto .tel-tavolo .s4-n5 .s4-chi .segno-posto.segno-bot, .tel.compatto .tel-tavolo .s4-n6 .s4-chi .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
-  .tel.compatto .tel-tavolo .s4-n5 .s4-posto .conta.piccola.s4-carte, .tel.compatto .tel-tavolo .s4-n6 .s4-posto .conta.piccola.s4-carte { position: absolute; top: 1px; left: calc(50% + 5px); height: 1.125rem; min-width: 1.125rem; min-height: 0;
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n4 .s4-chi { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 1px; }
+  /* in quattro tutti e tre i posti uguali: faccia, nome e carte uno sotto l'altro (con «Nonna Ada» le carte andavano
+     sotto e con «Zio Pino» a fianco: revisione del 13/12) */
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n4 .s4-posto.t-posto { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 1px; }
+  /* tallone e pozzo staccati dal bordo destro: l'anello d'oro della carta da toccare non si taglia */
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-lato { padding-right: 8px; padding-top: 6px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-chi, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-chi { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 1px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-chi .chi-nome, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-chi .chi-nome { display: block; max-width: 100%; font-size: .8125rem; line-height: 1.2; text-align: center; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-chi .segno-posto.segno-bot, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-chi .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-posto .conta.piccola.s4-carte, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-posto .conta.piccola.s4-carte { position: absolute; top: 1px; left: calc(50% + 5px); height: 1.125rem; min-width: 1.125rem; min-height: 0;
     padding: 0 3px; justify-content: center; border-radius: 999px; background: var(--avorio); color: var(--inchiostro-900); box-shadow: 0 0 0 1px var(--inchiostro-900); font-size: .8125rem; }
-  .tel.compatto .tel-tavolo .s4-n5 .s4-posto .s4-carte .ico, .tel.compatto .tel-tavolo .s4-n6 .s4-posto .s4-carte .ico { display: none; }
-  .tel.compatto .tel-tavolo .s4-n5 .s4-posto .conta.piccola.s4-punti, .tel.compatto .tel-tavolo .s4-n6 .s4-posto .conta.piccola.s4-punti { height: 1.125rem; font-size: .8125rem; }
-  .tel.compatto .tel-tavolo .s4-n5 .s4-posto .targhetta, .tel.compatto .tel-tavolo .s4-n6 .s4-posto .targhetta { margin: 0; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-posto .s4-carte .ico, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-posto .s4-carte .ico { display: none; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-posto .conta.piccola.s4-punti, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-posto .conta.piccola.s4-punti { height: 1.125rem; font-size: .8125rem; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-posto .targhetta, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-posto .targhetta { margin: 0; }
   /* la spunta di chi ha aperto va sull'angolo sinistro: a destra c'è il tondo delle carte in mano */
-  .tel.compatto .tel-tavolo .s4-n5 .s4-stato-aperto, .tel.compatto .tel-tavolo .s4-n6 .s4-stato-aperto { right: auto; left: -3px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-n5 .s4-stato-aperto, .tel.gioco-scala-40.compatto .tel-tavolo .s4-n6 .s4-stato-aperto { right: auto; left: -3px; }
 
-  .tel.compatto .tel-tavolo .s4-centro { flex-direction: row; align-items: stretch; gap: 8px; }
-  .tel.compatto .tel-tavolo .s4-lato { order: 1; flex: none; flex-direction: column; justify-content: flex-start; align-items: center; }
-  .tel.compatto .tel-tavolo .s4-mazzi { flex-direction: column; gap: 8px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-centro { flex-direction: row; align-items: stretch; gap: 8px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-lato { order: 1; flex: none; flex-direction: column; justify-content: flex-start; align-items: center; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-mazzi { flex-direction: column; gap: 8px; }
 
-  .tel.compatto .tel-tavolo .s4-calate { position: relative; flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 4px 8px; overflow-x: hidden; overscroll-behavior: contain; padding-bottom: 4px; }
-  .tel.compatto .tel-tavolo .s4-gruppo, .tel.compatto .tel-tavolo .s4-giochi { display: contents; }
-  .tel.compatto .tel-tavolo .s4-calate .s4-gioco, .tel.compatto .tel-tavolo .s4-calate .s4-nuovo { --cw: 40px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate { position: relative; flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 4px 8px; overflow-x: hidden; overscroll-behavior: contain; padding-bottom: 4px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-gruppo, .tel.gioco-scala-40.compatto .tel-tavolo .s4-giochi { display: contents; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate .s4-gioco, .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate .s4-nuovo { --cw: 40px; }
   /* la linguetta con il nome: in piedi, alta quanto una carta, letta dal basso verso l'alto; sta dentro il primo gioco
      di ognuno (ui.js), così va a capo insieme a lui */
-  .tel.compatto .tel-tavolo .s4-calate .s4-di { display: none; }
-  .tel.compatto .tel-tavolo .s4-calate .s4-gioco.s4-con-nome { position: relative; padding-left: calc(var(--cw) * .62 + 1.125rem + 4px); }
-  .tel.compatto .tel-tavolo .s4-calate .s4-di-qui { display: block; position: absolute; left: 0; top: calc(var(--cw) * .3); box-sizing: border-box; width: 1.125rem; height: calc(var(--cw) * var(--carta-rapporto)); padding: 3px 0;
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate .s4-di { display: none; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate .s4-gioco.s4-con-nome { position: relative; padding-left: calc(var(--cw) * .62 + 1.125rem + 4px); }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate .s4-di-qui { display: block; position: absolute; left: 0; top: calc(var(--cw) * .3); box-sizing: border-box; width: 1.125rem; height: calc(var(--cw) * var(--carta-rapporto)); padding: 3px 0;
     -webkit-writing-mode: vertical-rl; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; border-radius: 6px; background: rgba(4, 18, 13, .42);
     color: var(--avorio); font: var(--peso-forte) .8125rem/1.125rem var(--font-testi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* si capisce che scorre: una sfumatura con la freccia, ferma sul bordo mentre i giochi passano sotto */
-  .tel.compatto .tel-tavolo .s4-calate.scorre-giu::after, .tel.compatto .tel-tavolo .s4-calate.scorre-su::before { flex: 0 0 100%; position: -webkit-sticky; position: sticky; z-index: 5; height: 26px; display: flex; align-items: center; justify-content: center;
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate.scorre-giu::after, .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate.scorre-su::before { flex: 0 0 100%; position: -webkit-sticky; position: sticky; z-index: 5; height: 26px; display: flex; align-items: center; justify-content: center;
     color: var(--oro-200); font: 700 1.25rem/1 var(--font-testi); pointer-events: none; }
-  .tel.compatto .tel-tavolo .s4-calate.scorre-giu::after { content: '\2304'; order: 99; bottom: -4px; margin-top: -30px; background: linear-gradient(0deg, rgba(4, 18, 13, .92), rgba(4, 18, 13, 0)); }
-  .tel.compatto .tel-tavolo .s4-calate.scorre-su::before { content: '\2303'; order: -1; top: 0; margin-bottom: -30px; background: linear-gradient(180deg, rgba(4, 18, 13, .92), rgba(4, 18, 13, 0)); }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate.scorre-giu::after { content: '\2304'; order: 99; bottom: -4px; margin-top: -30px; background: linear-gradient(0deg, rgba(4, 18, 13, .92), rgba(4, 18, 13, 0)); }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate.scorre-su::before { content: '\2303'; order: -1; top: 0; margin-bottom: -30px; background: linear-gradient(180deg, rgba(4, 18, 13, .92), rgba(4, 18, 13, 0)); }
 }
 @media (orientation: portrait) and (min-height: 780px) {
-  .tel.compatto .tel-tavolo .s4-calate .s4-gioco, .tel.compatto .tel-tavolo .s4-calate .s4-nuovo { --cw: 44px; }
+  .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate .s4-gioco, .tel.gioco-scala-40.compatto .tel-tavolo .s4-calate .s4-nuovo { --cw: 44px; }
 }
 
 /* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
@@ -284,9 +289,19 @@
 .tv-tavolo div.s4 .s4-posto { justify-content: center; align-content: center; gap: 4px 10px; }
 .tv-tavolo div.s4 .s4-posto .conta-parola { display: none; }
 .tv-tavolo div.s4 .s4-posto .conti-riga { flex-wrap: nowrap; }
-.tv-tavolo div.s4 .s4-ruolo > span[aria-hidden], .tv-tavolo div.s4 .s4-stato-aperto > span[aria-hidden] { display: none; }
-.tv-tavolo div.s4 .s4-ruolo .ico, .tv-tavolo div.s4 .s4-stato-aperto .ico { margin: 0; }
+.tv-tavolo div.s4 .s4-stato-aperto > span[aria-hidden] { display: none; }
+.tv-tavolo div.s4 .s4-stato-aperto .ico { margin: 0; }
 .tv-tavolo div.s4 .s4-nome { font-size: 1.15em; }
+/* regia del 13/12: la parola «Mazziere» si legge anche sulla TV (prima c'era solo l'icona, che da lontano non si capiva);
+   i posti sono tutti uguali, su due righe: pedina e nome in una riga che prende tutta la targa (prima il computer andava
+   su tre righe e le persone su una), sotto «Computer», carte, punti, mazziere e stato. Con «Computer» accanto al nome i
+   nomi si tagliavano già in quattro («Nonna», «Zio Pin»): il segno passa alla seconda riga (.s4-chi senza scatola, un
+   a capo dopo il nome). È la forma che misura misuraTV (ui.js) */
+.tv-tavolo div.s4 .s4-chi { flex: 1 1 100%; justify-content: center; }
+.tv-tavolo div.s4 .s4-chi.con-segno { display: contents; }
+.tv-tavolo div.s4 .s4-chi.con-segno::after { content: ""; order: 1; flex: 0 0 100%; height: 0; }
+.tv-tavolo div.s4 .s4-posto > :not(.s4-chi), .tv-tavolo div.s4 .s4-chi .segno-posto { order: 2; }
+.tv-tavolo div.s4 .s4-chi .segno-posto { flex: none; }
 .tv-tavolo div.s4 .s4-ultima { display: none; }
 .tv-tavolo div.s4 .s4-nome-mazzo, .tv-tavolo div.s4 .s4-mazzo-dati .conta-parola { display: none; }
 .tv-tavolo div.s4 .s4-mazzi { --cw: var(--s4-w); }

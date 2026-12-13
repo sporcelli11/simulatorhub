@@ -3,9 +3,14 @@
 // pezzi che hanno preso. Sul telefono di chi è di turno le caselle si toccano (data-play = indice della casella):
 // il primo tocco sceglie il pezzo e accende gli arrivi; il secondo muove. In una presa lunga con più strade si tocca
 // una casella alla volta. hand(): la riga di stato e «Offri patta», «Accetta patta», «Abbandona».
+// Regia del tavolo (13 §5): il momento dice anche che chi muove deve prendere; il pezzo preso resta un attimo nella sua
+// casella e svanisce, una volta (livello 1); la presa di due o più pezzi («Presa doppia», «Presa tripla», «Presa di 4»)
+// e la pedina che diventa dama («Dama!») sono etichette (livello 2) al riquadro di chi ha mosso, finché quella mossa è
+// l'ultima. Sulla TV i due giocatori stanno ai lati della damiera, con i pezzi presi in fila di dischi (style.css).
+// Nessuna scena per una mossa semplice: bastano le caselle d'oro dell'ultima mossa.
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, conta, rigaFine, chiRiga, voceChi, pedina, nomeDi, targhetta } from '../../apps/hub/src/frasi.js';
-import { coppaFine } from '../../apps/hub/src/figurine.js';
+import { momento, tocca, azioni, conta, rigaFine, chiRiga, voceChi, pedina, nomeDi, targhetta, scena } from '../../apps/hub/src/frasi.js';
+import { coppaFine, unaVolta } from '../../apps/hub/src/figurine.js';
 
 const ABBANDONA = 'abbandona?';
 const COLONNE = 'abcdefgh';
@@ -24,13 +29,32 @@ const COLORE = ['Bianco', 'Nero'];
 const MOTIVO = { pezzi: 'Ha preso tutti i pezzi', blocco: 'L’altro non può più muovere', abbandono: 'L’altro ha abbandonato',
   accordo: 'Patta d’accordo', ripetizione: 'La stessa posizione tre volte', '40-mosse': '40 mosse senza prese' };
 
+/** Il titolo di una presa di n pezzi (n ≥ 2): «Presa doppia», «Presa tripla», poi «Presa di 4». */
+export const titoloPresa = (n) => (n === 2 ? 'Presa doppia' : n === 3 ? 'Presa tripla' : `Presa di ${n}`);
+
+/**
+ * Gli eventi della mossa appena fatta, al riquadro di chi l'ha fatta (13 §5, livello 2): la presa di due o più pezzi e
+ * la pedina che diventa dama (con la corona). Il segno c'è finché quella mossa è l'ultima (view.last); a partita finita
+ * c'è il pannello della fine. Il nome sotto, tranne sul telefono di chi ha mosso (mai «tu» nelle scene).
+ */
+function scenaMossa(st, seat){
+  const v = st.view, l = v.last;
+  if (v.phase !== 'play' || !l || l.seat !== seat) return '';
+  const sotto = st.me?.seat === seat ? '' : nomeDi(st, seat);
+  return (l.presi.length >= 2 ? scena({ livello: 2, titolo: titoloPresa(l.presi.length), sotto, chiave: `dama-${v.n}` }) : '')
+    + (l.dama ? scena({ livello: 2, titolo: 'Dama!', sotto, icona: 'dama', chiave: `dama-${v.n}-dama` }) : '');
+}
+
 function giocatore(st, seat){
   const v = st.view, turno = v.turn === seat;
+  // i pezzi presi come dischi del colore dell'altro (sulla TV; il telefono ha il conto): la vista non dice quali erano
+  // dame, quindi tutti senza corona
+  const presi = v.presi[seat] ? `<span class="dm-presi" aria-hidden="true">${pezzoHTML(seat === 0 ? 'n' : 'b', ' dm-preso').repeat(v.presi[seat])}</span>` : '';
   return `<div class="dm-chi${turno ? ' turno' : ''}" data-k="dm-chi-${seat}">
     <span class="chi">${pedina(st, seat)}<span class="chi-nome">${esc(nomeDi(st, seat))}</span></span>
     ${pezzoHTML(seat === 0 ? 'b' : 'n', ' dm-segno')}
     ${conta('prese', v.presi[seat], `${v.presi[seat]} ${v.presi[seat] === 1 ? 'pezzo preso' : 'pezzi presi'}`, { piccola: true, parola: v.presi[seat] === 1 ? 'preso' : 'presi' })}
-    ${v.offerta === seat ? targhetta('Offre patta', { tono: 'attenzione' }) : ''}
+    ${presi}${v.offerta === seat ? targhetta('Offre patta', { tono: 'attenzione', classe: 'dm-offre' }) : ''}${scenaMossa(st, seat)}
   </div>`;
 }
 
@@ -41,6 +65,8 @@ function damiera(st, sel, tocchi){
   const partenze = new Set(mosse.map((m) => m.path[0]));
   const arrivi = new Set(pre.length ? mosse.filter((m) => inizia(m.path, pre) && m.path.length > pre.length).map((m) => m.path[pre.length]) : []);
   const ultima = new Set(v.last?.path || []);
+  // i pezzi appena presi: il disco del colore dell'altro resta nella casella e svanisce, una volta (livello 1)
+  const presi = new Set(v.last?.presi || []), preso = v.last?.seat === 0 ? 'n' : 'b';
   const righe = [...Array(8).keys()], colonne = [...Array(8).keys()];
   if (daSotto === 0) righe.reverse(); else colonne.reverse();
   let html = '';
@@ -48,7 +74,7 @@ function damiera(st, sel, tocchi){
     const i = r * 8 + c, scura = (r + c) % 2 === 1, p = v.board[i];
     if (!scura){ html += '<span class="dm-c dm-chiara"></span>'; continue; }
     const cl = `dm-c dm-scura${ultima.has(i) ? ' dm-ultima' : ''}${pre.includes(i) ? ' dm-scelta' : ''}${arrivi.has(i) ? ' dm-arrivo' : ''}${!pre.length && partenze.has(i) ? ' dm-parte' : ''}`;
-    const dentro = p ? pezzoHTML(p) : '';
+    const dentro = p ? pezzoHTML(p) : presi.has(i) ? unaVolta(pezzoHTML(preso), `dm-preso-${v.n}-${i}`, { classe: 'dm-svanisce' }) : '';
     const voce = `${nomeCasa(i)}${p ? `, ${NOME_PEZZO[p]}` : ', vuota'}${arrivi.has(i) ? ': muovi qui' : ''}`;
     html += tocchi
       ? `<button type="button" class="${cl}" data-play="${i}" data-k="dm-${i}" aria-label="${voce}"${partenze.has(i) || arrivi.has(i) || pre.includes(i) ? '' : ' tabindex="-1"'}>${dentro}</button>`
@@ -58,9 +84,11 @@ function damiera(st, sel, tocchi){
 }
 
 export default {
+  /** Sulla TV: «Tocca a Bruno», e «deve prendere» quando chi muove ha una presa (la presa è obbligatoria). */
   moment(st){
     const v = st.view;
-    return v.turn != null ? tocca(st, v.turn) : '';
+    if (v.turn == null) return '';
+    return v.devePrendere ? `${tocca(st, v.turn)} <small>deve prendere</small>` : tocca(st, v.turn);
   },
 
   conti(st){

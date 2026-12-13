@@ -4,9 +4,14 @@
 // casa, «e2»): il primo tocco sceglie il pezzo e accende gli arrivi, il secondo muove. Se il pedone arriva in fondo
 // si sceglie il pezzo della promozione con un pulsante. hand(): la riga di stato e «Patta», «Offri patta», «Accetta
 // patta», «Abbandona». I pezzi sono disegnati da zero (sagome semplici), non copiati da un set in commercio.
+// Regia del tavolo (13 §5): il momento dice anche chi è sotto scacco; «Scacco!» è un'etichetta (livello 2) al riquadro
+// di chi è sotto scacco; le mosse rare («Arrocco», «Promozione a donna», «Presa al varco») sono etichette al riquadro di
+// chi le ha fatte; il pezzo preso resta un attimo nella sua casa e svanisce, una volta (livello 1). Ognuna finché quella
+// mossa è l'ultima. Sulla TV i giocatori stanno ai lati della scacchiera, con i pezzi presi grandi e l'ultima mossa
+// scritta a parole («Cavallo in f3») oltre alla notazione (style.css). Nessuna scena per una mossa normale.
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, rigaFine, chiRiga, voceChi, pedina, nomeDi, targhetta } from '../../apps/hub/src/frasi.js';
-import { coppaFine } from '../../apps/hub/src/figurine.js';
+import { momento, tocca, azioni, rigaFine, chiRiga, voceChi, pedina, nomeDi, targhetta, scena } from '../../apps/hub/src/frasi.js';
+import { coppaFine, unaVolta } from '../../apps/hub/src/figurine.js';
 import { casa, NOMI_PEZZI, PROMOZIONI } from './rules.js';
 
 const ABBANDONA = 'abbandona?';
@@ -32,14 +37,56 @@ const scelta = (sel) => (sel && typeof sel === 'object' && sel.da ? sel : null);
 const MOTIVO = { matto: 'Scacco matto', abbandono: 'L’altro ha abbandonato', stallo: 'Stallo: chi deve muovere non ha mosse', materiale: 'Nessuno può più dare matto',
   accordo: 'Patta d’accordo', ripetizione: 'La stessa posizione tre volte', '50-mosse': '50 mosse senza prese e senza muovere pedoni' };
 
+/** Il pezzo con l'articolo, per le frasi: «il cavallo», «l’alfiere», «la torre». */
+const conArticolo = (lettera) => ({ A: 'l’alfiere', T: 'la torre', D: 'la donna' }[lettera] || `il ${NOMI_PEZZI[lettera]}`);
+const maiuscola = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/**
+ * L'ultima mossa a parole, per chi non legge la notazione (sulla TV, accanto alla notazione): «Cavallo in f3»,
+ * «Alfiere in f6, prende il cavallo», «Pedone in d6, presa al varco», «Pedone in e8, diventa donna», «Arrocco corto».
+ * Solo dai campi di view.last: niente regole.
+ */
+export function mossaAParole(l){
+  if (!l) return '';
+  if (l.arrocco) return l.arrocco === 'corto' ? 'Arrocco corto' : 'Arrocco lungo';
+  const dove = `${maiuscola(NOMI_PEZZI[l.pezzo[1]])} in ${l.a}`;
+  if (l.varco) return `${dove}, presa al varco`;
+  const presa = l.presa ? `prende ${conArticolo(l.presa[1])}` : '';
+  if (l.promo) return `${dove}, ${presa ? `${presa} e ` : ''}diventa ${NOMI_PEZZI[l.promo]}`;
+  return presa ? `${dove}, ${presa}` : dove;
+}
+
+/**
+ * Le etichette (13 §5, livello 2) al riquadro di un giocatore: «Scacco!» se è lui sotto scacco; la mossa rara che ha
+ * appena fatto («Arrocco», «Promozione a donna», «Presa al varco»). Il segno c'è finché quella mossa è l'ultima; a
+ * partita finita (il matto) c'è il pannello della fine. Il nome sotto, tranne sul telefono di quel giocatore.
+ */
+function scenePosto(st, seat){
+  const v = st.view, l = v.last, n = v.mosse.length;
+  if (v.phase !== 'play') return '';
+  const sotto = st.me?.seat === seat ? '' : nomeDi(st, seat);
+  let out = '';
+  if (l && l.posto === seat){
+    const titolo = l.arrocco ? 'Arrocco' : l.promo ? `Promozione a ${NOMI_PEZZI[l.promo]}` : l.varco ? 'Presa al varco' : '';
+    if (titolo) out += scena({ livello: 2, titolo, sotto, chiave: `scacchi-${n}-mossa` });
+  }
+  if (v.scacco && v.turn === seat) out += scena({ livello: 2, titolo: 'Scacco!', sotto, chiave: `scacchi-${n}-scacco` });
+  return out;
+}
+
 function giocatore(st, seat){
   const v = st.view, turno = v.turn === seat, col = v.colori[seat];
   const presi = v.presi[col].slice().sort((a, b) => (VALORE[b[1]] || 0) - (VALORE[a[1]] || 0));
-  const ultima = v.last && v.last.posto === seat ? `<span class="sk-scritta" role="img" aria-label="Ultima mossa: ${esc(v.last.scritta)}">${esc(v.last.scritta)}</span>` : '';
-  return `<div class="sk-chi${turno ? ' turno' : ''}" data-k="sk-chi-${seat}">
+  // l'ultima mossa: la notazione (telefono e TV) e, sulla TV, le parole
+  const parole = v.last && v.last.posto === seat ? mossaAParole(v.last) : '';
+  // una mossa di pedone semplice («Pedone in g3», notazione «g3»): sulla TV la notazione direbbe due volte la stessa casa
+  const ovvia = parole && parole.endsWith(` ${v.last.scritta}`) ? ' sk-ovvia' : '';
+  const ultima = parole ? `<span class="sk-mossa${ovvia}" role="img" aria-label="Ultima mossa: ${esc(parole)}, ${esc(v.last.scritta)}"><span class="sk-parole">${esc(parole)}</span><span class="sk-scritta">${esc(v.last.scritta)}</span></span>` : '';
+  const offre = v.offerta === seat;
+  return `<div class="sk-chi${turno ? ' turno' : ''}${offre ? ' con-offerta' : ''}" data-k="sk-chi-${seat}">
     <span class="chi">${pedina(st, seat)}<span class="chi-nome">${esc(nomeDi(st, seat))}</span></span>
-    ${v.offerta === seat ? targhetta('Offre patta', { tono: 'attenzione' }) : ultima}
-    <span class="sk-presi" role="img" aria-label="${presi.length} ${presi.length === 1 ? 'pezzo preso' : 'pezzi presi'}">${presi.map((p) => pezzoHTML(p)).join('')}</span>
+    ${offre ? targhetta('Offre patta', { tono: 'attenzione', classe: 'sk-offre' }) : ''}${ultima}
+    <span class="sk-presi" role="img" aria-label="${presi.length} ${presi.length === 1 ? 'pezzo preso' : 'pezzi presi'}">${presi.map((p) => pezzoHTML(p)).join('')}</span>${scenePosto(st, seat)}
   </div>`;
 }
 
@@ -57,7 +104,9 @@ function scacchiera(st, sel, tocchi){
     const i = r * 8 + c, nome = casa(i), p = v.scacchiera[i];
     const cl = `sk-c ${(r + c) % 2 === 1 ? 'sk-chiara' : 'sk-scura'}${ultima.has(nome) ? ' sk-ultima' : ''}${v.scacco === nome ? ' sk-scacco' : ''}${s?.da === nome ? ' sk-scelta' : ''}${arrivi.has(nome) ? ` sk-arrivo${p ? ' sk-presa' : ''}` : ''}`;
     const voce = `${nome}${p ? `, ${nomePezzo(p)}` : ', vuota'}${v.scacco === nome ? ', sotto scacco' : ''}${arrivi.has(nome) ? ': muovi qui' : ''}`;
-    const dentro = pezzoHTML(p);
+    // il pezzo appena preso resta un attimo nella sua casa (sopra chi l'ha preso) e svanisce, una volta (livello 1)
+    const preso = v.last?.presa && v.last.presaIn === nome ? unaVolta(pezzoHTML(v.last.presa), `sk-preso-${v.mosse.length}`, { classe: 'sk-svanisce' }) : '';
+    const dentro = pezzoHTML(p) + preso;
     html += tocchi
       ? `<button type="button" class="${cl}" data-play="${nome}" data-k="sk-${nome}" aria-label="${voce}"${partenze.has(nome) || arrivi.has(nome) ? '' : ' tabindex="-1"'}>${dentro}</button>`
       : `<span class="${cl}" data-k="sk-${nome}" role="img" aria-label="${voce}">${dentro}</span>`;
@@ -66,9 +115,11 @@ function scacchiera(st, sel, tocchi){
 }
 
 export default {
+  /** Sulla TV: «Tocca a Bruno», e «è sotto scacco» quando il suo re è sotto scacco. */
   moment(st){
     const v = st.view;
-    return v.turn != null ? tocca(st, v.turn) : '';
+    if (v.turn == null) return '';
+    return v.scacco ? `${tocca(st, v.turn)} <small>è sotto scacco</small>` : tocca(st, v.turn);
   },
 
   conti(){ return ''; },
@@ -144,6 +195,7 @@ export default {
     const punto = (p) => (r.points[p] === 0.5 ? '½' : String(r.points[p]));
     const riga = (p) => `<li${rigaFine({ vince: p === w, mio: p === io })} aria-label="${voceChi(st, [p])}: ${r.points[p] === 0.5 ? 'mezzo punto' : `${r.points[p]} ${r.points[p] === 1 ? 'punto' : 'punti'}`}"><span class="fine-chi">${chiRiga(st, [p])}</span><b class="fine-valore"><span class="fine-n">${punto(p)}</span></b></li>`;
     const ordine = w === 1 ? [1, 0] : [0, 1];
-    return `${r.draw ? '' : coppaFine()}<h2 class="fine-titolo">${titolo}</h2><p class="fine-nota">${MOTIVO[r.motivo] || ''}</p><ol class="fine-punti">${ordine.map(riga).join('')}</ol>`;
+    // il motivo («Scacco matto», «Stallo») si legge quanto il titolo: è il fatto della partita (style.css, .sk-motivo)
+    return `${r.draw ? '' : coppaFine()}<h2 class="fine-titolo">${titolo}</h2><p class="fine-nota sk-motivo">${MOTIVO[r.motivo] || ''}</p><ol class="fine-punti">${ordine.map(riga).join('')}</ol>`;
   },
 };

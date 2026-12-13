@@ -10,11 +10,16 @@
 //                      («consegna»), anche quella che si stava scrivendo.
 // I campi hanno un id con la manche: da un disegno all'altro restano gli stessi (motion.js, morph) e il testo scritto
 // non si perde; alla manche dopo sono campi nuovi, vuoti.
+// Regia della TV (13 §5): «Manche 3» / «Ultima manche» (livello 2) quando si apre una manche dopo la prima; «Stop!»
+//   (livello 3) con chi ha finito; nel confronto le schede in ordine di esito (20, 10, 5, poi le nulle) con il perché
+//   dei punti, il titolo della categoria che salta una volta, «Non vale» (livello 2) sulla scheda annullata; all'ultima
+//   categoria la classifica breve con i punti della manche. Nessun conto alla rovescia: il motore non ha orologio.
 // SICUREZZA: le parole degli altri passano SEMPRE da esc().
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, conta, pedina, chiRiga, valoreFine, targhetta, GUARDI, nomeDi, voceChi, evento } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, conta, pedina, chiRiga, valoreFine, targhetta, GUARDI, nomeDi, voceChi, capoChi, chiFa } from '../../apps/hub/src/frasi.js';
+import { scena, chiaveScena } from '../../apps/hub/src/scena.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
-import { CATEGORIE, MAX } from './rules.js';
+import { CATEGORIE, MAX, PUNTI } from './rules.js';
 import { unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 
 const who = (st, seat) => esc(nomeDi(st, seat));
@@ -42,15 +47,39 @@ function statoVoce(v, lettera){
 }
 const voceStato = (v, lettera) => (v.stato === 'vuota' ? 'niente' : v.stato === 'iniziale' ? `${esc(v.testo)}, non comincia con ${lettera}` : v.stato === 'annullata' ? `${esc(v.testo)}, non vale` : `${esc(v.testo)}, ${puntiTesto(v.punti)}`);
 
+/** Il perché dei punti di una parola che vale, in parole brevi. È la stessa corrispondenza di giudica() nel motore:
+ *  20 se è l'unica parola valida della categoria, 10 se nessun altro ha scritto la stessa, 5 se un altro l'ha scritta
+ *  uguale. L'interfaccia non giudica: legge i punti che il motore ha già dato. */
+export const PERCHE = Object.freeze({ [PUNTI.sola]: 'l’unica valida', [PUNTI.unica]: 'diversa', [PUNTI.doppia]: 'uguale' });
+const ORDINE_STATO = Object.freeze({ vale: 0, annullata: 1, iniziale: 2, vuota: 3 });
+/** Le schede del confronto in ordine di esito: le parole che valgono (20, 10, 5: così quelle uguali stanno vicine),
+ *  poi quelle annullate, quelle con un'altra iniziale, le vuote; a pari esito in ordine di posto. → posti */
+export const ordineEsito = (voci) => voci.map((_, i) => i)
+  .sort((a, b) => (ORDINE_STATO[voci[a].stato] ?? 9) - (ORDINE_STATO[voci[b].stato] ?? 9) || voci[b].punti - voci[a].punti || a - b);
+/** Quanti nella classifica breve dell'ultima categoria. */
+export const PRIMI = 5;
+
 /** La classifica in corsa: i punti delle manche finite più quelli delle categorie già aperte. */
 const totali = (v) => v.punti.map((p, i) => p + (v.parziali?.[i] || 0));
 /** I punti di un posto accanto al suo nome (TV: la classifica a parte ripeteva tutti i nomi). */
 const totale = (tot, i) => `<b class="nc-tot" aria-hidden="true">${tot[i]}</b>`;
+const ordineTot = (tot) => tot.map((_, i) => i).sort((a, b) => tot[b] - tot[a] || a - b);
 function classifica(st){
   const v = st.view;
   const tot = totali(v);
-  const ordine = tot.map((_, i) => i).sort((a, b) => tot[b] - tot[a] || a - b);
+  const ordine = ordineTot(tot);
   return `<ol class="nc-classifica${ordine.length > 10 ? ' nc-due' : ''}" aria-label="Classifica">${ordine.map((i) => `<li aria-label="${who(st, i)}: ${puntiTesto(tot[i])}"><span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span><b>${tot[i]}</b></li>`).join('')}</ol>`;
+}
+/** All'ultima categoria della manche, sulla TV: i primi PRIMI con il totale e, accanto, i punti di questa manche. */
+function classificaBreve(st){
+  const v = st.view, tot = totali(v);
+  return `<ol class="nc-classifica nc-breve" aria-label="Classifica">${ordineTot(tot).slice(0, PRIMI).map((i) => `<li aria-label="${who(st, i)}: ${puntiTesto(tot[i])}, ${puntiTesto(v.parziali[i])} in questa manche"><span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span><span class="nc-manche-punti" aria-hidden="true">+${v.parziali[i]}</span><b aria-hidden="true">${tot[i]}</b></li>`).join('')}</ol>`;
+}
+
+/** Chi va avanti (il capotavola): «Prossima lettera: decide Anna», con la corona. cosa: la parola del pulsante. */
+function decide(st, cosa){
+  const p = capoChi(st);
+  return p ? chiFa(p, { ico: 'corona', testo: `${cosa}: decide ${esc(p.nome)}` }) : `${cosa}: decide il capotavola`;
 }
 
 /** Il tuo ultimo «consegna» mandato: una volta per manche (si rimanda solo se dopo 4 secondi il tavolo non l'ha avuto). */
@@ -71,30 +100,45 @@ export default {
     return [conta('giro', `${v.manche} di ${v.manches}`, `Manche ${v.manche} di ${v.manches}`, { parola: 'manche', prima: true })];
   },
 
-  /** Sulla TV, la riga in basso. */
+  /** Sulla TV, la riga in basso: si scrive; si consegna (quanti mancano); nel confronto il voto, e all'ultima
+   *  categoria chi fa andare avanti («Prossima lettera: decide Anna»). */
   moment(st){
     const v = st.view;
     if (v.phase === 'scrivi') return 'Una parola per categoria';
-    if (v.phase === 'consegna') return v.primo != null ? `Stop! Ha finito ${who(st, v.primo)}` : 'Stop!';
+    if (v.phase === 'consegna'){
+      const mancano = v.consegnato.filter((x) => !x).length;
+      return `Si consegna <small>${mancano === 1 ? 'manca 1' : `mancano ${mancano}`}</small>`;
+    }
+    if (v.phase === 'confronto' && v.cat + 1 >= v.categorie.length) return decide(st, v.manche >= v.manches ? 'Classifica' : 'Prossima lettera');
     return 'Non vale? Toccala sul telefono';
   },
 
   table(st){
     const v = st.view, n = v.categorie.length, tot = totali(v);
-    // la lettera nuova salta fuori una volta a ogni manche (figurine.js); allo «Stop!» la mano che ferma
-    const lettera = `<div class="nc-lettera" role="img" aria-label="Lettera ${v.lettera}">${unaVolta(v.lettera, `nc-lettera-${v.manche}`, { classe: 'au-salta' })}</div>`;
-    const stop = v.phase === 'consegna' ? evento('Stop!', `nc-stop-${v.manche}`, { figura: 'stop', sotto: v.primo != null ? nomeDi(st, v.primo) : '' }) : '';
+    // la lettera nuova salta fuori una volta a ogni manche (figurine.js); le scene non la coprono (data-evita)
+    const lettera = `<div class="nc-lettera" data-evita role="img" aria-label="Lettera ${v.lettera}">${unaVolta(v.lettera, `nc-lettera-${v.manche}`, { classe: 'au-salta' })}</div>`;
+    // «Stop!» (livello 3) con chi ha finito: il segno sta fuori dalla testa, così la targa non nasce sulla lettera
+    const stop = v.phase === 'consegna' ? scena({ livello: 3, titolo: 'Stop!', sotto: v.primo != null ? `Ha finito ${nomeDi(st, v.primo)}` : '', figura: 'stop', chiave: chiaveScena('nc-stop', v.manche) }) : '';
     if (v.phase === 'confronto'){
-      const c = v.cat, voci = v.confronto[c];
-      const carte = voci.map((x, i) => `<li class="nc-voce nc-${x.stato}" aria-label="${who(st, i)}: ${voceStato(x, v.lettera)}">
+      const c = v.cat, voci = v.confronto[c], ultima = c + 1 >= n;
+      const carte = ordineEsito(voci).map((i) => {
+        const x = voci[i], vale = x.stato === 'vale';
+        // la parola annullata dal tavolo: «Non vale» sulla sua scheda, una volta (è raro e lo decide il voto)
+        const annullata = x.stato === 'annullata' ? scena({ livello: 2, titolo: 'Non vale', sotto: nomeDi(st, i), chiave: chiaveScena('nc-nonvale', v.manche, c, i) }) : '';
+        return `<li class="nc-voce nc-${x.stato}" aria-label="${who(st, i)}: ${voceStato(x, v.lettera)}${vale ? `, ${PERCHE[x.punti] || ''}` : ''}">${annullata}
         <span class="nc-chi">${pedina(st, i)}<span class="nc-nome">${who(st, i)}</span></span>${totale(tot, i)}
         <span class="nc-parola">${esc(x.testo)}</span>
-        <span class="nc-esito">${statoVoce(x, v.lettera)}${x.no.length && x.stato === 'vale' ? `<span class="nc-no">${x.no.length} no</span>` : ''}</span></li>`).join('');
-      return `<div class="nc nc-f-confronto${v.seats <= 4 ? ' nc-pochi' : ''}${v.seats > 8 ? ' nc-molti' : ''}${v.seats > 12 ? ' nc-tanti' : ''}">
-        <div class="nc-testa">${lettera}<h3 class="nc-categoria">${esc(nomeCat(v.categorie[c]))}</h3><span class="nc-passo">${c + 1} di ${n}</span></div>
-        <div class="nc-corpo"><ul class="nc-voci">${carte}</ul>${classifica(st)}</div>
+        <span class="nc-esito">${statoVoce(x, v.lettera)}${vale && PERCHE[x.punti] ? `<span class="nc-perche">${PERCHE[x.punti]}</span>` : ''}${x.no.length && vale ? `<span class="nc-no">${x.no.length} no</span>` : ''}</span></li>`;
+      }).join('');
+      // il titolo della categoria salta fuori una volta quando la categoria cambia
+      return `<div class="nc nc-f-confronto${v.seats <= 4 ? ' nc-pochi' : ''}${v.seats > 8 ? ' nc-molti' : ''}${v.seats > 12 ? ' nc-tanti' : ''}${ultima ? ' nc-ultima' : ''}">
+        <div class="nc-testa">${lettera}<h3 class="nc-categoria">${unaVolta(esc(nomeCat(v.categorie[c])), `nc-cat-${v.manche}-${c}`, { classe: 'au-salta' })}</h3><span class="nc-passo">${c + 1} di ${n}</span></div>
+        <div class="nc-corpo"><ul class="nc-voci">${carte}</ul>${ultima ? classificaBreve(st) : classifica(st)}</div>
       </div>`;
     }
+    // una manche nuova (dalla seconda): «Manche 3» o «Ultima manche», finché nessuno ha ancora scritto
+    const manche = v.phase === 'scrivi' && v.manche > 1 && v.scritte.every((x) => !x)
+      ? scena({ livello: 2, titolo: v.manche >= v.manches ? 'Ultima manche' : `Manche ${v.manche}`, chiave: chiaveScena('nc-manche', v.manche) }) : '';
     // si scrive: la lettera e chi sta scrivendo (quante parole ha già, chi ha finito)
     const posti = Array.from({ length: v.seats }, (_, i) => {
       const fatto = v.phase === 'consegna' ? v.consegnato[i] : false;
@@ -104,8 +148,8 @@ export default {
     }).join('');
     // alla prima manche i punti sono tutti zero: accanto ai nomi non dicono niente (vista dinamica)
     const zero = tot.every((x) => !x) ? ' nc-zero' : '';
-    return `<div class="nc nc-f-${v.phase}${v.seats > 8 ? ' nc-molti' : ''}${v.seats > 12 ? ' nc-tanti' : ''}${zero}">
-      <div class="nc-testa">${lettera}${stop}<p class="nc-categorie">${v.categorie.map((id) => `<span>${esc(nomeCat(id))}</span>`).join('')}</p></div>
+    return `<div class="nc nc-f-${v.phase}${v.seats > 8 ? ' nc-molti' : ''}${v.seats > 12 ? ' nc-tanti' : ''}${zero}">${stop}
+      <div class="nc-testa">${manche}${lettera}<p class="nc-categorie" data-evita>${v.categorie.map((id) => `<span>${esc(nomeCat(id))}</span>`).join('')}</p></div>
       <ul class="nc-posti">${posti}</ul>
     </div>`;
   },

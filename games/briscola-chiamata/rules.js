@@ -189,13 +189,15 @@ export default {
    * seat null = tavolo comune (TV). Tutti vedono: l'asta, il chiamante, la carta chiamata, la briscola, le carte in
    * tavola, quante carte ha preso ognuno. Il compagno (socio) si vede solo da quando la carta chiamata è stata giocata
    * (rivelato) o a smazzata finita; prima lo sa solo chi ha la carta in mano, dalla sua mano. I punti si contano alla
-   * fine. played: le carte delle prese chiuse, ordinate per nome. Mai le mani degli altri.
+   * fine. played: le carte delle prese chiuse, ordinate per nome. Mai le mani degli altri. mano: quante volte si sono
+   * date le carte dall'inizio della partita, comprese quelle ridate perché tutti hanno passato (manoNo): se cresce e la
+   * smazzata (deal) no, si sono ridate le carte.
    */
   view(s, seat){
     const fine = s.phase === 'smazzata' || s.phase === 'over';
     const v = {
       phase: s.phase, turn: s.turn, leader: s.leader, dealer: s.dealer, seats: N,
-      deal: s.dealNo + (fine ? 0 : 1), smazzate: s.options.giri * N, totali: s.totali,
+      deal: s.dealNo + (fine ? 0 : 1), mano: s.manoNo, smazzate: s.options.giri * N, totali: s.totali,
       asta: { dentro: s.asta.dentro, offerta: s.asta.offerta, storia: s.asta.storia },
       chiamante: s.chiamante, rank: s.rank, obiettivo: s.obiettivo, briscola: s.briscola, chiamata: s.chiamata,
       rivelato: s.rivelato, socio: s.rivelato ? s.socio : null,

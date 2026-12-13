@@ -530,3 +530,109 @@ test('scacchi: 200 partite intere computer contro computer finiscono sempre con 
   assert.ok(motivi.matto > 0, JSON.stringify(motivi));
   console.log(`  scacchi: 200 partite, la più lunga ${piuLunga} mezze mosse, esiti ${JSON.stringify(motivi)}, patte chieste ${richieste}`);
 });
+
+// ---------- regia del tavolo (13 §5): il momento, lo scacco, le mosse rare, la TV ----------
+const { default: ui, mossaAParole } = await import('../../games/scacchi/ui.js');
+/** Lo stato come lo manda il tavolo a chi siede al posto seat (null: la TV). */
+const uiState = (s, seat = null) => ({ table: { phase: 'partita', members: [{ id: 'g0', name: 'Anna', seat: 0 }, { id: 'g1', name: 'Bruno', seat: 1 }] },
+  me: seat == null ? null : { seat }, view: scacchi.view(s, seat), legal: seat == null ? [] : scacchi.legal(s, seat), status: scacchi.status(s) });
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+/** Il riquadro di un giocatore (sk-chi) nel tavolo. */
+const riquadro = (html, seat) => { const a = html.search(new RegExp(`<div class="sk-chi[^"]*" data-k="sk-chi-${seat}"`)); return html.slice(a, html.indexOf('</div>', a)); };
+const testoDi = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('scacchi regia: il momento sulla TV; lo scacco: «Scacco!» al riquadro di chi è sotto scacco, una volta', () => {
+  const s0 = scacchi.setup();
+  assert.equal(testoDi(ui.moment(uiState(s0))), 'A Tocca ad Anna');
+  const s = gioca(s0, 'e2e4', 'e7e5', 'd1h5', 'b8c6', 'h5f7');
+  assert.equal(s.scacco, 'e8');
+  assert.equal(s.phase, 'play', 'il re prende la donna: non è matto');
+  assert.match(ui.moment(uiState(s)), /Tocca a Bruno<\/span><\/span> <small>è sotto scacco<\/small>$/);
+  const tv = ui.table(uiState(s));
+  assert.deepEqual(segni(riquadro(tv, 1)), [{ k: 'scena-scacchi-5-scacco', livello: '2', titolo: 'Scacco!', sotto: 'Bruno' }]);
+  assert.deepEqual(segni(riquadro(tv, 0)), [], 'la presa normale non ha etichetta');
+  assert.deepEqual(segni(ui.table(uiState(s, 1))), [{ k: 'scena-scacchi-5-scacco', livello: '2', titolo: 'Scacco!' }], 'sul telefono di Bruno senza nome');
+  assert.equal(segni(ui.table(uiState(s, 0)))[0].sotto, 'Bruno');
+  // il pezzo preso (il pedone in f7) svanisce una volta, sopra la donna che l'ha preso
+  assert.match(tv, /data-k="sk-f7" role="img" aria-label="f7, donna bianca, sotto scacco|data-k="sk-f7" role="img" aria-label="f7, donna bianca">/);
+  assert.match(tv, /<svg class="sk-p sk-b"[^>]*>[^]*?<\/svg><span class="anima-una sk-svanisce" data-anima="sk-preso-5" data-k="anima-sk-preso-5"><svg class="sk-p sk-n"/);
+  assert.equal((tv.match(/sk-svanisce/g) || []).length, 1);
+  // dopo la risposta niente più scacco
+  const dopo = gioca(s, 'e8f7');
+  assert.deepEqual(segni(ui.table(uiState(dopo))), []);
+  assert.doesNotMatch(ui.moment(uiState(dopo)), /scacco/);
+  // il matto: nessuna scena (c'è la fine) e il motivo grande nel risultato
+  const matto = gioca(scacchi.setup(), 'f2f3', 'e7e5', 'g2g4', 'd8h4');
+  assert.equal(matto.phase, 'over');
+  assert.deepEqual(segni(ui.table(uiState(matto))), []);
+  assert.equal(ui.moment(uiState(matto)), '');
+  assert.match(ui.result(uiState(matto)), /<h2 class="fine-titolo">Vince Bruno<\/h2><p class="fine-nota sk-motivo">Scacco matto<\/p>/);
+  const stallo = gioca(statoDaFen('7k/8/6K1/8/8/8/8/5Q2 w - - 0 1'), 'f1f7');
+  assert.equal(stallo.phase, 'over');
+  assert.deepEqual(segni(ui.table(uiState(stallo))), []);
+  assert.match(ui.result(uiState(stallo)), /<p class="fine-nota sk-motivo">Stallo: chi deve muovere non ha mosse<\/p>/);
+});
+
+test('scacchi regia: le mosse rare sono etichette al riquadro di chi le fa: arrocco, promozione, presa al varco', () => {
+  const corto = gioca(statoDaFen('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'), 'e1g1');
+  assert.deepEqual(segni(riquadro(ui.table(uiState(corto)), 0)), [{ k: 'scena-scacchi-1-mossa', livello: '2', titolo: 'Arrocco', sotto: 'Anna' }]);
+  const lungo = gioca(corto, 'e8c8');
+  assert.deepEqual(segni(ui.table(uiState(lungo))), [{ k: 'scena-scacchi-2-mossa', livello: '2', titolo: 'Arrocco', sotto: 'Bruno' }]);
+  assert.deepEqual(segni(ui.table(uiState(lungo, 1))), [{ k: 'scena-scacchi-2-mossa', livello: '2', titolo: 'Arrocco' }]);
+  const promo = gioca(statoDaFen('8/P7/8/8/8/8/7k/4K3 w - - 0 1'), 'a7a8D');
+  assert.equal(promo.scacco, null);
+  assert.deepEqual(segni(ui.table(uiState(promo))), [{ k: 'scena-scacchi-1-mossa', livello: '2', titolo: 'Promozione a donna', sotto: 'Anna' }]);
+  const cavallo = gioca(statoDaFen('8/P7/8/8/8/7p/7k/4K3 w - - 0 1'), 'a7a8C');
+  assert.equal(cavallo.phase, 'play');
+  assert.equal(segni(ui.table(uiState(cavallo)))[0].titolo, 'Promozione a cavallo');
+  const varco = gioca(statoDaFen('k7/8/8/3pP3/8/8/8/4K3 w - d6 0 1'), 'e5d6');
+  const tv = ui.table(uiState(varco));
+  assert.deepEqual(segni(tv), [{ k: 'scena-scacchi-1-mossa', livello: '2', titolo: 'Presa al varco', sotto: 'Anna' }]);
+  assert.match(tv, /data-k="sk-d5" role="img" aria-label="d5, vuota"><span class="anima-una sk-svanisce" data-anima="sk-preso-1"/, 'il pedone preso svanisce dove stava');
+  // una mossa rara che dà scacco: le due etichette, ognuna al suo riquadro
+  const conScacco = gioca(statoDaFen('8/P7/8/8/8/8/k7/4K3 w - - 0 1'), 'a7a8D');
+  assert.deepEqual(segni(ui.table(uiState(conScacco))).map((x) => x.titolo).sort(), ['Promozione a donna', 'Scacco!']);
+  assert.deepEqual(segni(riquadro(ui.table(uiState(conScacco)), 1)).map((x) => x.titolo), ['Scacco!']);
+  // la mossa dopo: l'etichetta non c'è più
+  assert.deepEqual(segni(ui.table(uiState(gioca(promo, 'h2h3')))), []);
+});
+
+test('scacchi regia: l’ultima mossa a parole (sulla TV) accanto alla notazione', () => {
+  const casi = [
+    [gioca(scacchi.setup(), 'g1f3'), 'Cavallo in f3', 'Cf3'],
+    [gioca(scacchi.setup(), 'e2e4'), 'Pedone in e4', 'e4'],
+    [gioca(scacchi.setup(), 'e2e4', 'e7e5', 'd1h5', 'b8c6', 'h5f7'), 'Donna in f7, prende il pedone', 'Dxf7+'],
+    [gioca(statoDaFen('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'), 'e1c1'), 'Arrocco lungo', '0-0-0'],
+    [gioca(statoDaFen('k7/8/8/3pP3/8/8/8/4K3 w - d6 0 1'), 'e5d6'), 'Pedone in d6, presa al varco', 'exd6'],
+    [gioca(statoDaFen('1r6/P7/8/8/8/8/7k/4K3 w - - 0 1'), 'a7b8T'), 'Pedone in b8, prende la torre e diventa torre', 'axb8=T'],
+    [gioca(statoDaFen('k7/p7/8/8/8/8/P7/4K1B1 w - - 0 1'), 'g1c5'), 'Alfiere in c5', 'Ac5'],
+  ];
+  for (const [s, parole, scritta] of casi){
+    assert.equal(mossaAParole(s.last), parole);
+    assert.equal(s.last.scritta, scritta);
+    const r = riquadro(ui.table(uiState(s)), s.last.posto);
+    // «Pedone in e4» con «e4»: la notazione ripete la casa, sulla TV si nasconde (sk-ovvia)
+    const ovvia = parole.endsWith(` ${scritta}`) ? ' sk-ovvia' : '';
+    assert.ok(r.includes(`<span class="sk-mossa${ovvia}" role="img" aria-label="Ultima mossa: ${parole}, ${scritta}"><span class="sk-parole">${parole}</span><span class="sk-scritta">${scritta}</span></span>`), parole);
+  }
+  assert.equal(mossaAParole({ pezzo: 'NA', a: 'c3', presa: 'BC' }), 'Alfiere in c3, prende il cavallo');
+  assert.equal(mossaAParole({ pezzo: 'BT', a: 'a8', presa: 'NA' }), 'Torre in a8, prende l’alfiere');
+  assert.equal(mossaAParole(null), '');
+  // l'offerta di patta: sul riquadro di chi la fa (sul telefono prende il posto dell'ultima mossa, style.css)
+  const offerta = { ...gioca(scacchi.setup(), 'e2e4'), offerta: 0 };
+  assert.match(riquadro(ui.table(uiState(offerta)), 0), /<div class="sk-chi con-offerta" data-k="sk-chi-0">[^]*<span class="stato-etichetta tono-attenzione targhetta sk-offre"><span>Offre patta<\/span><\/span><span class="sk-mossa[ "]/);
+});
+
+test('scacchi regia: il CSS della TV mette i giocatori ai lati, il turno con l’oro degli altri giochi, il pezzo preso svanisce solo con opacity', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../../games/scacchi/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tv-tavolo \.sk \{ --sk-lato: min\(76vh, 46vw\); flex-direction: row;/);
+  assert.match(css, /\.tv-tavolo \.sk-chi\.turno \{ box-shadow: inset 0 0 0 \.28vw var\(--oro-400\), 0 0 1\.6vw \.2vw rgba\(242, 179, 61, \.38\); \}/);
+  assert.match(css, /\.sk-chi\.turno \.pedina\.avatar \{ box-shadow: 0 0 0 3px var\(--oro-400\)/);
+  assert.match(css, /\.tv-tavolo \.sk-presi \.sk-p \{ width: 2em; height: 2em;/);
+  assert.match(css, /@keyframes sk-svanisce \{ from \{ opacity: 1; \} to \{ opacity: 0; \} \}/);
+  const piatto = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]*\{([^{}]*\{[^}]*\})*[^}]*\}/g, '').replace(/@media[^{]*\{/g, '');
+  assert.doesNotMatch(piatto, /:has\(|color-mix\(|\binfinite\b|\{[^}]*\{/);
+});

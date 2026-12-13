@@ -36,9 +36,24 @@ button.so-tallone { cursor: pointer; }
 .so-arrivo { box-shadow: 0 0 0 var(--bordo-3, 3px) var(--ok, #2F8A4E); border-radius: calc(var(--cw) * .1); }
 .so-col.so-arrivo { box-shadow: 0 0 0 var(--bordo-3, 3px) var(--ok, #2F8A4E); }
 .so-rigira { color: inherit; }
+/* le carte dell'ultima mossa (view.last): un anello d'oro che si spegne da solo, una volta. Due nomi uguali che si
+   alternano a ogni mossa (so-m0, so-m1), così l'anello riparte anche sulla stessa carta mossa di nuovo */
+.so .carta.so-mossa::after { content: ''; position: absolute; top: -3px; right: -3px; bottom: -3px; left: -3px; border-radius: calc(var(--cw) * .1); box-shadow: 0 0 0 3px var(--oro-400), 0 0 10px 2px rgba(242, 179, 61, .55); pointer-events: none; opacity: 0; animation: so-anello-0 calc(var(--dur-lungo) * 3) var(--curva-uscita) both; }
+.so .carta.so-mossa.so-m1::after { animation-name: so-anello-1; }
+@keyframes so-anello-0 { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes so-anello-1 { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .so .carta.so-mossa::after { animation: none; } }
+/* perché non è riuscito, sotto il titolo della fine */
+.so-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-3)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }
 
-/* TV e schermi larghi: comanda l'altezza */
-.tv-tavolo .so { --so-gap: 1vw; --cw: min(8.6vw, 8.4vh); margin-top: 1vh; }
+/* TV e schermi larghi: comanda l'altezza. Tallone, pozzo e basi in una colonna a sinistra, le sette colonne accanto;
+   le carte hanno tre misure secondo la colonna più lunga (ui.js, misuraDi: fino a 9 carte, fino a 12, di più), così
+   con poche carte in colonna sono grandi e la colonna più lunga sta sempre nel tavolo */
+.tv-tavolo .so { --so-gap: 1vw; --cw: min(8.6vw, 10.4vh); flex-direction: row; align-items: flex-start; justify-content: center; width: auto; gap: 2vw; }
+.tv-tavolo .so.so-corta { --cw: min(8.6vw, 13.4vh); }
+.tv-tavolo .so.so-media { --cw: min(8.6vw, 10.8vh); }
+.tv-tavolo .so-alto { flex: none; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: var(--so-gap); }
+.tv-tavolo .so-basi { flex-wrap: wrap; width: calc(2 * var(--cw) + var(--so-gap)); }
 @media (min-width: 900px) {
   .tel-tavolo .so { --so-gap: 10px; --cw: min(84px, 9.2vh, calc((100vw - 2 * var(--margine-pagina, 12px) - 60px) / 7)); }
 }

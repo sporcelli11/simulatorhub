@@ -625,3 +625,117 @@ test('burraco ui: pulsanti pesca, raccogli, avanti; disegno di tavolo e mano in 
     assert.match(ui.result(end), /Punti della mano/);
   }
 });
+
+// ---------------------------------------------------------------- regia del tavolo (13 §5)
+/** Lo stato come lo manda il tavolo a chi siede al posto seat (null: la TV), da uno stato costruito a mano. */
+const vista = (s, seat) => ({ table: { members: members(s.n), game: 'burraco', phase: s.phase === 'over' ? 'fine' : 'partita' }, me: seat == null ? null : { seat },
+  view: burraco.view(s, seat), legal: seat == null ? [] : burraco.legal(s, seat), status: burraco.status(s) });
+/** Il segno di una scena nell'HTML (scena.js): { livello, titolo, sotto }, oppure null. */
+function segno(html, k){
+  const m = html.match(new RegExp(`data-k="scena-${k}" data-livello="(\\d)" data-titolo="([^"]*)"(?: data-sotto="([^"]*)")?`));
+  return m ? { livello: Number(m[1]), titolo: m[2], sotto: m[3] || '' } : null;
+}
+/** Il pezzo di HTML da da (compreso) fino ad a (escluso). */
+const pezzo = (html, da, a) => { const i = html.indexOf(da); if (i < 0) return ''; const j = html.indexOf(a, i + da.length); return html.slice(i, j < 0 ? undefined : j); };
+/** Le targhe dei posti (una per persona), fino alla targa dopo o alla fine della testa. */
+const posti = (html) => html.split('<span class="t-posto bu-chi').slice(1).map((p) => p.split('</header>')[0]);
+const postoDi = (html, nome) => posti(html).find((p) => p.includes(`>${nome}<`)) || '';
+
+test('burraco ui: il momento dice che cosa fare, prima e dopo la pescata', () => {
+  const s0 = state({ drawn: false, hands: [['H5#1', 'Q9#1', 'F11#1'], ['Q13#2', 'Q12#2']] });
+  const a = burraco.apply(s0, 0, { type: 'pesca' });
+  for (const seat of [null, 1]){
+    assert.match(ui.moment(vista(s0, seat)), /Tocca ad Ada.*<small>pesca o prende gli scarti<\/small>$/s);
+    assert.match(ui.moment(vista(a, seat)), /Tocca ad Ada.*<small>cala o scarta<\/small>$/s, 'dopo la pescata: calare o scartare');
+  }
+});
+
+test('burraco ui: l’avvio della mano, «Mano 1» e chi comincia, al centro e finché nessuno ha mosso (13 §5)', () => {
+  const m = createMatch(burraco, { seats: 2, seed: seedOf(5) });
+  for (const seat of [null, 0, 1]){
+    const html = ui.table(stOf(m, seat));
+    assert.deepEqual(segno(html, 'burraco-avvio-1'), { livello: 2, titolo: 'Mano 1', sotto: seat === 0 ? 'Cominci tu' : 'Comincia Ada' }, `posto ${seat}: il nome, «Cominci tu» sul telefono di Ada`);
+    assert.ok(segno(pezzo(html, 'class="bu-centro', '<section'), 'burraco-avvio-1'), 'il segno sta nel centro del tavolo');
+  }
+  m.act(0, { type: 'pesca' });
+  assert.equal(segno(ui.table(stOf(m, null)), 'burraco-avvio-1'), null, 'dopo la prima mossa il segno non c’è più');
+  // «Una mano sola»: solo chi comincia
+  const una = createMatch(burraco, { seats: 4, seed: seedOf(6), options: { punti: 0 } });
+  assert.deepEqual(segno(ui.table(stOf(una, null)), 'burraco-avvio-1'), { livello: 2, titolo: 'Comincia Ada', sotto: '' });
+  // la mano dopo: «Mano 2», comincia chi segue il nuovo mazziere (non il capotavola che dà le carte)
+  const s = burraco.apply(state({ drawn: false, stock: ['Q3#2', 'Q4#2', 'Q5#2'], hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']] }), 0, { type: 'pesca' });
+  const due = burraco.apply(burraco.apply(s, 0, { type: 'scarta', card: 'F11#1' }), 0, { type: 'avanti' });
+  assert.equal(due.turn, 1);
+  assert.deepEqual(segno(ui.table(vista(due, null)), 'burraco-avvio-2'), { livello: 2, titolo: 'Mano 2', sotto: 'Comincia Pino' });
+});
+
+test('burraco ui: «Prende gli scarti» con quante carte, al monte degli scarti, finché è l’ultima mossa (13 §5)', () => {
+  const s0 = state({ drawn: false, hands: [['H5#1', 'Q9#1', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['P4#1', 'P5#1'] });
+  const a = burraco.apply(s0, 0, { type: 'raccogli' });
+  for (const seat of [null, 0, 1]){
+    const html = ui.table(vista(a, seat));
+    assert.deepEqual(segno(html, `bu-1-scarti-${a.last.n}`), { livello: 2, titolo: 'Prende gli scarti', sotto: '2 carte' });
+    assert.ok(segno(pezzo(html, 'bu-mucchio bu-scarti', '<section'), `bu-1-scarti-${a.last.n}`), 'il segno sta nel monte degli scarti');
+  }
+  const uno = burraco.apply(state({ drawn: false, hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['Q9#1'] }), 0, { type: 'raccogli' });
+  assert.equal(segno(ui.table(vista(uno, null)), `bu-1-scarti-${uno.last.n}`).sotto, '1 carta');
+  assert.doesNotMatch(ui.table(vista(burraco.apply(a, 0, { type: 'scarta', card: 'F11#1' }), null)), /scena-bu-1-scarti/, 'dopo lo scarto il segno non c’è più');
+  assert.doesNotMatch(ui.table(vista(burraco.apply(s0, 0, { type: 'pesca' }), null)), /scena-bu-1-scarti/, 'pescare dal tallone non è prendere gli scarti');
+});
+
+test('burraco ui: «Ultimo giro» al tallone dopo la pescata, poi «Tallone finito» o «Stallo» sul riepilogo (13 §5)', () => {
+  const s = state({ drawn: false, stock: ['Q3#2', 'Q4#2', 'Q5#2'], hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']] });
+  assert.doesNotMatch(ui.table(vista(s, null)), /scena-bu-1-ultimo-giro/);
+  const a = burraco.apply(s, 0, { type: 'pesca' });
+  assert.equal(a.lastTurn, true);
+  for (const seat of [null, 0, 1]){
+    const html = ui.table(vista(a, seat));
+    assert.deepEqual(segno(html, 'bu-1-ultimo-giro'), { livello: 2, titolo: 'Ultimo giro', sotto: '' });
+    assert.ok(segno(pezzo(html, 'bu-mucchio bu-tallone', 'bu-mucchio bu-pozzetti'), 'bu-1-ultimo-giro'), 'il segno sta nel tallone');
+  }
+  const b = burraco.apply(a, 0, { type: 'scarta', card: 'F11#1' });
+  assert.equal(b.phase, 'smazzata');
+  const html = ui.table(vista(b, null));
+  assert.doesNotMatch(html, /scena-bu-1-ultimo-giro/, 'la mano è finita: il segno dell’ultimo giro non c’è più');
+  assert.deepEqual(segno(html, 'bu-1-tallone'), { livello: 2, titolo: 'Tallone finito', sotto: '' });
+  // a partita finita c'è il pannello della fine: nessuna scena
+  const over = burraco.apply({ ...a, options: { punti: 0, premi: 'base' } }, 0, { type: 'scarta', card: 'F11#1' });
+  assert.equal(over.phase, 'over');
+  assert.doesNotMatch(ui.table(vista(over, null)), /scena-bu-1-tallone/);
+  // lo stallo
+  let t = state({ drawn: false, hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['P9#1'] });
+  t = burraco.apply(burraco.apply(t, 0, { type: 'raccogli' }), 0, { type: 'scarta', card: 'F11#1' });
+  t = burraco.apply(burraco.apply(t, 1, { type: 'raccogli' }), 1, { type: 'scarta', card: 'Q12#2' });
+  assert.equal(t.summary.reason, 'stallo');
+  const st = ui.table(vista(t, 1));
+  assert.deepEqual(segno(st, 'bu-1-stallo'), { livello: 2, titolo: 'Stallo', sotto: '' });
+  assert.doesNotMatch(st, /scena-bu-1-tallone/);
+});
+
+test('burraco ui: «Pozzetto» con chi e come, al volo o con lo scarto, sulla parte di chi l’ha preso (13 §5)', () => {
+  const volo = burraco.apply(state({ hands: [['H3#1', 'H4#1', 'H5#1'], ['Q13#2', 'Q12#2']] }), 0, { type: 'cala', cards: ['H3#1', 'H4#1', 'H5#1'] });
+  const tv = ui.table(vista(volo, null));
+  assert.deepEqual(segno(tv, 'bu-1-pozzetto-0'), { livello: 2, titolo: 'Pozzetto', sotto: 'Ada · al volo' });
+  assert.ok(segno(pezzo(tv, 'class="bu-lato bu-nostri', '</section>'), 'bu-1-pozzetto-0'), 'sulla TV la coppia 0 è in basso');
+  assert.deepEqual(segno(ui.table(vista(volo, 1)), 'bu-1-pozzetto-0'), { livello: 2, titolo: 'Pozzetto', sotto: 'Ada · al volo' });
+  assert.deepEqual(segno(ui.table(vista(volo, 0)), 'bu-1-pozzetto-0'), { livello: 2, titolo: 'Pozzetto', sotto: 'al volo' }, 'sul suo telefono senza il suo nome');
+  const dopo = burraco.apply(volo, 0, { type: 'scarta', card: volo.hands[0][0] });
+  assert.doesNotMatch(ui.table(vista(dopo, null)), /scena-bu-1-pozzetto/, 'la mossa dopo: il segno non c’è più');
+  const t = burraco.apply(state({ hands: [['H3#1', 'H4#1', 'H5#1', 'J1'], ['Q13#2', 'Q12#2']] }), 0, { type: 'cala', cards: ['H3#1', 'H4#1', 'H5#1'] });
+  const scarto = burraco.apply(t, 0, { type: 'scarta', card: 'J1' });
+  assert.deepEqual(segno(ui.table(vista(scarto, null)), 'bu-1-pozzetto-0'), { livello: 2, titolo: 'Pozzetto', sotto: 'Ada · con lo scarto' });
+  assert.doesNotMatch(ui.table(vista(scarto, null)), /scena-bu-1-pozzetto-1/, 'l’altra coppia non ha preso niente');
+});
+
+test('burraco ui: «1 carta» sul posto di chi ne ha una sola e, in quattro, il segno della coppia accanto al nome', () => {
+  const s = state({ drawn: false, hands: [['H5#1', 'F11#1'], ['Q13#2']] });
+  const tv = ui.table(vista(s, null));
+  assert.match(postoDi(tv, 'Pino'), /targhetta bu-una[^>]*><span>1 carta<\/span>/);
+  assert.doesNotMatch(postoDi(tv, 'Ada'), /1 carta</, 'Ada ne ha due');
+  assert.doesNotMatch(ui.table(vista(s, 1)), /bu-una/, 'sul suo telefono il suo posto non c’è');
+  assert.doesNotMatch(tv, /class="squadra/, 'in due niente segno della coppia');
+  const m = createMatch(burraco, { seats: 4, seed: seedOf(7) });
+  const quattro = ui.table(stOf(m, null));
+  for (const [nome, b] of [['Ada', ''], ['Pino', ' b'], ['Lella', ''], ['Gigi', ' b']]) assert.match(postoDi(quattro, nome), new RegExp(`<span class="bu-nome chi-nome"><span class="squadra${b}"`), nome);
+  assert.match(postoDi(ui.table(stOf(m, 0)), 'Lella'), /<span class="squadra"/, 'anche sul telefono, accanto al compagno');
+});

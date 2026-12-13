@@ -33,6 +33,14 @@
 .mm-pillola { padding: .2em .7em; border-radius: var(--r-pillola); background: var(--crema-50); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-3)/1.3 var(--font-testi); white-space: nowrap; }
 .mm-ultimo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: var(--spazio-1); min-width: 0; }
 .mm-ultimo-chi { margin: 0; display: inline-flex; align-items: center; gap: .4em; font-size: var(--fs-3); color: var(--testo-2); }
+/* il conto del turno: «3 parole · 2 passi»; le parole oltre le ultime 6: «e altre 4» */
+.mm-passi { margin-left: .35em; font: var(--peso-forte) var(--fs-conta)/1.2 var(--font-testi); color: var(--testo-2); white-space: nowrap; }
+.mm-altre { font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); white-space: nowrap; }
+/* il prossimo mimo (prima del «Via»): la pedina e, accanto o sotto, «Mima Anna» e «per i Gialli» */
+.mm-grande .pedina.avatar { flex: none; width: 1.75em; height: 1.75em; font-size: .8em; }
+.mm-grande-testo { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.mm-grande-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-per { display: inline-flex; align-items: center; gap: .35em; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
 
 /* ---- telefono: punti, tempo e chi mima in una fascia; chi c'è e le parole del turno restano sulla TV ---- */
 .tel.gioco-mimi .tel-tavolo { flex: none; min-height: 0; overflow: hidden; }
@@ -49,7 +57,7 @@
 .tel .mm-tu { font-size: .6875rem; padding: .15em .4em; }
 .tel .mm-punti { font-size: 2.25rem; }
 .tel .mm-chi-mima { font-size: var(--fs-2); gap: .35em; }
-.tel .mm-chi-mima .squadra { display: none; }
+.tel .mm-chi-mima .squadra, .tel .mm-per { display: none; }
 /* chi è seduto legge chi mima nel momento, sotto (ui.hand): qui restano punti e tempo */
 .tel .mm-seduto .mm-chi-mima { display: none; }
 .tel .mm-tempo { font-size: 2.75rem; }
@@ -106,6 +114,16 @@
   .tel.gioco-mimi:not(.essenziale) .tel-mano .mm-parola { flex: none; min-height: 8rem; }
 }
 /* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
-   In basso a destra la pagina della TV scrive l'impronta del mazzo: il tavolo dei Mimi arrivava fino in fondo al panno
-   e il riquadro degli Azzurri ci finiva sotto. Qui il tavolo si ferma prima. `div.mm` vince sulle regole di prima. */
-.tv-tavolo div.mm { box-sizing: border-box; padding-bottom: 6.5vh; }
+   In basso a destra la pagina della TV scrive l'impronta del mazzo: prima il tavolo dei Mimi arrivava fino in fondo al
+   panno e il riquadro degli Azzurri ci finiva sotto (per questo c'era un margine di 6,5vh). Dal 13/12 i Mimi hanno la
+   frase in basso (moment), che sta nel flusso sotto il tavolo e lo ferma sopra l'impronta: il margine non serve più. */
+.tv-tavolo div.mm { box-sizing: border-box; }
+
+/* prima del «Via»: il prossimo mimo in grande (pedina, «Mima Anna», «per i Gialli»), il turno appena finito più piccolo */
+.tv .mm-grande { flex-direction: column; gap: .3em; max-width: 100%; }
+.tv .mm-grande .pedina.avatar { width: 3.5rem; height: 3.5rem; font-size: 1.6rem; }
+.tv .mm-grande-testo { align-items: center; max-width: 100%; }
+.tv .mm-grande-nome { font-size: 3rem; line-height: 1.05; }
+.tv .mm-per { font-size: var(--fs-4); }
+.tv .mm-f-pronti .mm-ultimo-chi, .tv .mm-f-pronti .mm-ultimo .mm-pillola { font-size: var(--fs-2); }
+

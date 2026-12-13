@@ -44,3 +44,30 @@ button.bg-punta, button.bg-barra, button.bg-fuori { cursor: pointer; -webkit-tap
 .bg-nota { margin: 0; color: var(--panno-testo-2); font-size: var(--fs-3); }
 .bg-nota b { color: var(--oro-400); font: var(--peso-titolo) var(--fs-5)/1.2 var(--font-titoli); }
 .bg-colore { display: flex; align-items: center; justify-content: center; gap: .5em; margin: .3em 0; font-size: var(--fs-2); color: var(--testo-2); }
+
+/* Regia del tavolo (13 §5). La pedina di chi è di turno con l'anello d'oro degli altri giochi (la regola .bg-chi
+   .pedina.avatar qui sopra lo copriva). «Uscite 7 di 15» e la parola «passi» solo sulla TV: sul telefono il riquadro è
+   una riga sola e il conto dei passi propri è già nella barra in alto (conti). */
+.bg-chi.turno .pedina.avatar { box-shadow: 0 0 0 3px var(--oro-400), 0 0 0 6px rgba(242, 179, 61, .35); }
+.bg-esce, .bg-parola { display: none; }
+
+/* Sulla TV i giocatori ai lati e il tavoliere più largo (punte più larghe, pedine più grandi): chi sta sopra in alto a
+   sinistra, chi sta sotto in basso a destra, vicino alla sua casa. Nel riquadro i dadi grandi (circa 96 px a 1080p),
+   i passi con la parola, «Uscite 7 di 15» al posto del numero sulla colonna delle uscite, e la nota del tavolo.
+   Larghezza: 17,5 × 3,4vw + 2 × 15vw + 2 × 2vw = 93,5vw al più (con 16:9 vale l'altezza, 6vh). */
+.tv-tavolo .bg { --bg-u: min(6vh, 3.4vw); flex-direction: row; align-items: center; gap: 2vw; padding: 0; }
+.tv-tavolo .bg-tavola { width: calc(var(--bg-u) * 17.5); }
+.tv-tavolo .bg-chi { width: 15vw; height: auto; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: .5em; padding: .6em .8em; }
+.tv-tavolo .bg-chi:first-child { align-self: flex-start; }
+.tv-tavolo .bg-chi:last-child { align-self: flex-end; }
+.tv-tavolo .bg-chi > .chi, .tv-tavolo .bg-chi > .bg-dadi, .tv-tavolo .bg-chi > .bg-esce, .tv-tavolo .bg-chi > .bg-nota { flex: 1 0 100%; }
+.tv-tavolo .bg-chi .chi-nome { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+.tv-tavolo .bg-chi.turno { box-shadow: inset 0 0 0 .28vw var(--oro-400), 0 0 1.6vw .2vw rgba(242, 179, 61, .38); }
+.tv-tavolo .bg-chi.turno .chi-nome { color: var(--oro-300, #f7cf7a); }
+.tv-tavolo .bg-dadi { flex-wrap: wrap; gap: .3em; min-height: 3.2em; }
+.tv-tavolo .bg-dado { width: 3.2em; height: 3.2em; padding: .35em; }
+.tv-tavolo .bg-pip { margin-left: auto; font-size: var(--fs-5); text-align: right; }
+.tv-tavolo .bg-parola { display: inline; font-size: var(--fs-3); }
+.tv-tavolo .bg-esce { display: block; color: var(--panno-testo-2); font-size: var(--fs-3); font-weight: 700; }
+.tv-tavolo .bg-uscite b { display: none; }
+.tv-tavolo .bg-chi .bg-nota b { font-size: var(--fs-3); }

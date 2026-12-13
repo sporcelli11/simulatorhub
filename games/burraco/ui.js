@@ -16,8 +16,14 @@
 //   data-play="via"        abbassa tutte le carte alzate
 //   data-act="pesca" | "raccogli" | "avanti"
 // Le mosse si costruiscono con canonMove di rules.js: la stessa forma che il tavolo elenca tra le mosse valide.
+//
+// Regia del tavolo (13 §5): all'inizio di ogni mano «Mano 2, comincia Carla» (livello 2, al centro); «Prende gli
+// scarti, 7 carte» (livello 2, agli scarti) quando qualcuno li prende; «Ultimo giro» (livello 2, al tallone) quando chi
+// pesca lascia nel tallone le ultime due carte; «Pozzetto», con chi e come («al volo», «con lo scarto»); a fine mano senza
+// chiusura, se la partita va avanti, «Tallone finito» o «Stallo» (livello 2). Ognuna una volta sola e solo finché è
+// l'ultima cosa successa. Ai posti la targhetta «1 carta» e, in quattro, il segno della coppia accanto al nome.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, scena, rigaFine, conta, pedina, dettagli, tuoTurno, FERMA, unAttimo, GUARDI, targhetta, valoreFine, tonoDi, chiFa, chi as chiDi, chiRiga, vinceChi, manoN, siVinceA, squadra, contaParola, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, scena, rigaFine, conta, pedina, dettagli, tuoTurno, FERMA, unAttimo, GUARDI, targhetta, valoreFine, tonoDi, chiFa, chi as chiDi, chiRiga, vinceChi, manoN, siVinceA, squadra, contaParola, segniPosto, conSegno, voceChi, comincia as cominciaChi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
@@ -172,7 +178,11 @@ function summaryHTML(st, { title = true } = {}){
   // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita (fase 'over') c'è già il
   // pannello della fine (livello 4): nessuna scena sopra
   const chiude = title && v.phase !== 'over' && s.reason === 'chiusura' && s.closer != null ? scena({ livello: 3, titolo: 'Chiusura', figura: 'stelle', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `bu-${s.deal}-chiusura` }) : '';
-  const chi = title ? `${chiude}<ul class="bu-smazzata">${cols.map((t) => `<li aria-label="${voceChi(st, seatsOf(v, t))}: ${signed(s.teams[t].total)} punti nella mano"><span class="fine-chi" aria-hidden="true">${v.seats === 4 ? squadra(t) : ''}${chiRiga(st, seatsOf(v, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`, { nascosta: true, tono: tonoDi(s.teams[t].total) })}</li>`).join('')}</ul>` : '';
+  // la mano finita senza chiusura (livello 2), se la partita va avanti: il tallone è finito, oppure lo stallo (rules.js,
+  // summary.reason). A partita finita c'è il pannello della fine
+  const senza = title && v.phase === 'smazzata' && (s.reason === 'tallone' || s.reason === 'stallo')
+    ? scena({ livello: 2, titolo: s.reason === 'tallone' ? 'Tallone finito' : 'Stallo', chiave: `bu-${s.deal}-${s.reason}` }) : '';
+  const chi = title ? `${chiude}${senza}<ul class="bu-smazzata">${cols.map((t) => `<li aria-label="${voceChi(st, seatsOf(v, t))}: ${signed(s.teams[t].total)} punti nella mano"><span class="fine-chi" aria-hidden="true">${v.seats === 4 ? squadra(t) : ''}${chiRiga(st, seatsOf(v, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`, { nascosta: true, tono: tonoDi(s.teams[t].total) })}</li>`).join('')}</ul>` : '';
   // la mano è un contatore (14 §2), come nella barra: il giro e «mano 3»
   return `<div class="bu-riepilogo">${title ? `<h3 class="bu-titolo">${conta('giro', s.deal, `Fine della mano ${s.deal}`, { parola: 'mano', prima: true })}</h3>` : ''}${chi}
     ${dettagli(title ? 'Punti' : 'Ultima mano', `<p class="bu-nota">${why}</p><table class="bu-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${pari}`)}</div>`;
@@ -183,19 +193,27 @@ function summaryHTML(st, { title = true } = {}){
 function sideHTML(st, team, { where, drops = false }){
   const v = st.view, me = st.me?.seat;
   const melds = v.melds.filter((m) => m.team === team);
-  // le persone: pedina, nome e carte in mano a pillola; sul telefono tu non ci sei (le tue carte sono sotto)
+  // le persone: pedina, nome e carte in mano a pillola; sul telefono tu non ci sei (le tue carte sono sotto). In quattro
+  // il segno della coppia accanto al nome (lo stesso del riepilogo e della fine); chi ha una carta sola ha la targhetta
+  // «1 carta» (può andare a pozzetto o chiudere al prossimo turno)
   const people = seatsOf(v, team).filter((seat) => seat !== me).map((seat) => {
     const turn = v.phase === 'play' && v.turn === seat;
     const covered = v.covered[seat] ? ', pozzetto coperto' : '';
-    return `<span class="t-posto bu-chi chi${turn ? ' turno' : ''}${conSegno(st, seat)}">${pedina(st, seat)}<span class="bu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}${conta('carte', v.handCounts[seat], `${count(v.handCounts[seat], 'carta', 'carte')}${covered}`, { piccola: true })}</span>`;
+    const una = v.phase === 'play' && v.handCounts[seat] === 1 ? targhetta('1 carta', { tono: 'attenzione', classe: 'bu-una' }) : '';
+    return `<span class="t-posto bu-chi chi${turn ? ' turno' : ''}${conSegno(st, seat)}">${pedina(st, seat)}<span class="bu-nome chi-nome">${v.seats === 4 ? squadra(team) : ''}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}${conta('carte', v.handCounts[seat], `${count(v.handCounts[seat], 'carta', 'carte')}${covered}`, { piccola: true })}${una}</span>`;
   }).join('');
   const pz = v.pozzetto[team];
   const fatto = melds.some((m) => m.burraco);
   // pozzetto e burraco (valutazione 47): targhette piatte con la loro icona e il nome scritto, «Pozzetto da prendere» /
   // «Pozzetto preso» e «Burraco da fare» / «Burraco fatto» (revisione del 06/12: senza il nome la targhetta diceva un
   // verbo senza oggetto); sul telefono solo il pozzetto preso (il burraco fatto lo dicono l'anello d'oro e il gioco)
-  // il pozzetto preso si annuncia una volta per mano (13 §5, livello 2), sulla parte di chi l'ha preso
-  const pozzScena = pz ? scena({ livello: 2, titolo: 'Pozzetto', sotto: v.last?.pozzetto && v.teams[v.last.seat] === team && v.last.seat !== me ? nameOf(st, v.last.seat) : '', chiave: `bu-${v.deal}-pozzetto-${team}` }) : '';
+  // il pozzetto preso si annuncia una volta per mano (13 §5, livello 2), sulla parte di chi l'ha preso, finché la presa
+  // del pozzetto è l'ultima mossa (view.last): sotto chi l'ha preso (non sul suo telefono) e come, «al volo» calando
+  // tutte le carte o «con lo scarto» (last.pozzetto)
+  const lp = v.last;
+  const come = lp?.pozzetto === 'volo' ? 'al volo' : 'con lo scarto';
+  const pozzScena = pz && lp?.pozzetto && v.teams[lp.seat] === team
+    ? scena({ livello: 2, titolo: 'Pozzetto', sotto: lp.seat !== me ? `${nameOf(st, lp.seat)} · ${come}` : come, chiave: `bu-${v.deal}-pozzetto-${team}` }) : '';
   const pozz = `${pozzScena}${targhetta(pz ? 'Pozzetto preso' : 'Pozzetto da prendere', { ico: 'pozzetto', tono: pz ? 'ok' : 'spento', voce: pz ? 'Pozzetto preso' : 'Pozzetto da prendere', classe: `bu-stato bu-stato-pozzetto${pz ? ' bu-fatto' : ''}` })}`
     + targhetta(fatto ? 'Burraco fatto' : 'Burraco da fare', { ico: 'burraco', tono: fatto ? 'ok' : 'spento', classe: `bu-stato bu-stato-burraco${fatto ? ' bu-fatto' : ''}` });
   const recent = v.last && (v.last.type === 'cala' || v.last.type === 'attacca') ? v.last.meld : null;
@@ -210,6 +228,32 @@ function sideHTML(st, team, { where, drops = false }){
     <div class="bu-giochi">${list}</div></section>`;
 }
 
+/**
+ * L'avvio della mano (13 §5, livello 2, al centro del tavolo): «Mano 2» e sotto «Comincia Carla», chi gioca per primo
+ * secondo le regole (il posto dopo il mazziere: view.turn, finché nessuno ha mosso). Il segno c'è finché nella mano non
+ * è stata fatta nessuna mossa (view.last). Con «Una mano sola» solo «Comincia Carla».
+ */
+function scenaAvvio(st){
+  const v = st.view;
+  if (v.phase !== 'play' || v.last || v.turn == null) return '';
+  const comincia = cominciaChi(st, v.turn), chiave = `burraco-avvio-${v.deal}`;
+  return v.target ? scena({ livello: 2, titolo: `Mano ${v.deal}`, sotto: comincia, chiave }) : scena({ livello: 2, titolo: comincia, chiave });
+}
+
+/** «Prende gli scarti» (livello 2, al monte degli scarti), con quante carte: finché la presa è l'ultima mossa. */
+function scenaScarti(v){
+  const l = v.last;
+  if (v.phase !== 'play' || l?.type !== 'raccogli') return '';
+  return scena({ livello: 2, titolo: 'Prende gli scarti', sotto: count(l.cards.length, 'carta', 'carte'), chiave: `bu-${v.deal}-scarti-${l.n}` });
+}
+
+/** «Ultimo giro» (livello 2, al tallone), una volta per mano: subito dopo la pescata che lascia nel tallone le ultime
+ *  due carte (view.lastTurn, rules.js), finché è l'ultima mossa. La targhetta ferma «Ultimo giro» resta sul tallone. */
+function scenaUltimoGiro(v){
+  if (v.phase !== 'play' || !v.lastTurn || v.last?.type !== 'pesca') return '';
+  return scena({ livello: 2, titolo: 'Ultimo giro', chiave: `bu-${v.deal}-ultimo-giro` });
+}
+
 /** Il centro: tallone, pozzetti, monte degli scarti. Nel tuo turno (telefono) tallone e scarti sono le sorgenti dei
  *  gesti quando si può pescare o raccogliere (pesca, raccogli), e il monte degli scarti è il punto d'arrivo dello
  *  scarto dopo aver pescato (scarta). */
@@ -220,19 +264,19 @@ function centreHTML(st, { pesca = false, raccogli = false, scarta = false } = {}
   const cima = v.pile.length ? `, in cima ${label(v.pile[v.pile.length - 1])}` : '';
   // il tallone: il dorso, il nome e il conto a pillola (come il mazzo di Scopa e Briscola); finito, la targhetta
   // «Ultimo giro». Dentro il pulsante la pillola è solo per l'occhio: il nome intero è quello del pulsante
-  const tallone = `${v.stockCount ? backHTML(FR52) : ''}${v.lastTurn ? targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il tallone è finito' }) : `<span class="bu-nome-mucchio">Tallone</span>${conta('mazzo', v.stockCount, `Tallone: ${count(v.stockCount, 'carta', 'carte')}`, { piccola: true, nascosta: pesca })}`}`;
+  const tallone = `${v.stockCount ? backHTML(FR52) : ''}${v.lastTurn ? targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il tallone è finito' }) : `<span class="bu-nome-mucchio">Tallone</span>${conta('mazzo', v.stockCount, `Tallone: ${count(v.stockCount, 'carta', 'carte')}`, { piccola: true, nascosta: pesca })}`}${scenaUltimoGiro(v)}`;
   // --n: quante carte ha il monte (sul telefono si stringono per stare in una fila con tallone e pozzetti, style.css)
   // le tre pile hanno la stessa forma (valutazione 47): il disegno, il nome, quante sono con la parola; vuoto, il monte
   // degli scarti è un posto tratteggiato (niente «vuoto» scritto). I pozzetti hanno il nome nella pillola, «2 pozzetti»
   // (revisione del 06/12: «Pozzetti» e «2 da prendere» si confondevano con la targhetta «Pozzetto da prendere»)
-  const scarti = `<span class="bu-fila-scarti" style="--n:${v.pile.length}"${raccogli ? '' : ` role="group" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${cima}"`}>${pile || '<span class="bu-posto" aria-hidden="true"></span>'}</span><span class="bu-nome-mucchio">Scarti</span>${conta('carte', v.pile.length, `Scarti: ${count(v.pile.length, 'carta', 'carte')}`, { piccola: true, nascosta: true, classe: 'bu-scarti-n' })}`;
+  const scarti = `<span class="bu-fila-scarti" style="--n:${v.pile.length}"${raccogli ? '' : ` role="group" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${cima}"`}>${pile || '<span class="bu-posto" aria-hidden="true"></span>'}</span><span class="bu-nome-mucchio">Scarti</span>${conta('carte', v.pile.length, `Scarti: ${count(v.pile.length, 'carta', 'carte')}`, { piccola: true, nascosta: true, classe: 'bu-scarti-n' })}${scenaScarti(v)}`;
   const cls = `bu-mucchio bu-scarti ${v.pile.length > 9 ? 'bu-fitti' : ''}`;
   return `<div class="bu-centro">
     ${pesca ? `<button type="button" class="bu-mucchio bu-tallone" data-trascina="${MAZZO}" data-act="pesca" aria-label="Tallone, ${count(v.stockCount, 'carta', 'carte')}: pesca">${tallone}</button>` : `<div class="bu-mucchio bu-tallone">${tallone}</div>`}
     <div class="bu-mucchio bu-pozzetti" role="group" aria-label="Pozzetti da prendere: ${v.pozzettiLeft}"><span class="bu-pila">${backHTML(FR52).repeat(v.pozzettiLeft) || '<span class="bu-posto" aria-hidden="true"></span>'}</span>${contaParola(v.pozzettiLeft, v.pozzettiLeft === 1 ? 'pozzetto' : 'pozzetti', '', { piccola: true, nascosta: true, classe: 'bu-pozzetti-n' })}</div>
     ${raccogli ? `<button type="button" class="${cls}" data-trascina="${POZZO}" data-act="raccogli" aria-label="Scarti, prendili: ${count(v.pile.length, 'carta', 'carte')}${cima}">${scarti}</button>`
     : `<div class="${cls}"${scarta ? ` data-drop="${POZZO}"` : ''}>${scarti}</div>`}
-    ${lastText(st) ? `<p class="bu-ultima">${lastText(st)}</p>` : ''}
+    ${lastText(st) ? `<p class="bu-ultima">${lastText(st)}</p>` : ''}${scenaAvvio(st)}
   </div>`;
 }
 
@@ -266,11 +310,12 @@ export default {
     return [v.deal && manoN(v.deal), v.target && siVinceA(v.target)];
   },
 
-  /** Il momento della TV (tv.js): di chi è il turno e che cosa deve fare; la fine della smazzata. */
+  /** Il momento della TV (tv.js): di chi è il turno e che cosa deve fare (prima pescare o prendere gli scarti, poi
+   *  calare o scartare: view.drawn); la fine della smazzata. */
   moment(st){
     const v = st.view;
-    if (v.summary && v.phase !== 'play') return `Fine della smazzata <small>${daLeCarte(st)}</small>`;
-    return v.turn != null ? `${tocca(st, v.turn)}${v.drawn ? '' : ' <small>pesca o prende gli scarti</small>'}` : '';
+    if (v.summary && v.phase !== 'play') return `Fine della mano <small>${daLeCarte(st)}</small>`;
+    return v.turn != null ? `${tocca(st, v.turn)} <small>${v.drawn ? 'cala o scarta' : 'pesca o prende gli scarti'}</small>` : '';
   },
 
   /** Sul telefono, nel tuo turno: le sorgenti e i punti d'arrivo dei gesti (tallone, scarti, i tuoi giochi, «+»). Quali

@@ -265,6 +265,12 @@
 .mr-btn-compra { gap: .3em; font: var(--peso-titolo) var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; }
 .mr-btn-compra .ico { width: .9em; height: .9em; }
 .mr-btn-mercante { width: 100%; margin-bottom: var(--spazio-1); }
+/* «Aggiudica a Nonna Ada» su una riga (un nome lungo finisce con i puntini) e «per 1 gettone» sotto: prima la frase
+   andava a capo a metà del nome e i gettoni restavano soli a destra (schermate del 13/12) */
+.tel .barra-azioni .btn.mr-aggiudica, .barra-azioni .btn.mr-aggiudica { flex-direction: column; justify-content: center; gap: 2px; padding-top: 4px; padding-bottom: 4px; }
+.mr-aggiudica-chi { display: block; max-width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mr-aggiudica-prezzo { display: inline-flex; align-items: center; gap: .3em; font-size: .85em; }
+.mr-aggiudica-prezzo .ico { width: .9em; height: .9em; }
 .mr-piccolo { display: flex; justify-content: center; text-align: center; font-size: var(--fs-2); color: var(--testo-2); margin: 6px 0; }
 .mr-vendi { flex: none; background: var(--incasso); border-radius: var(--r-3); padding: var(--spazio-2); margin-bottom: var(--spazio-1); text-align: center; }
 .mr-vendi p { margin: 0 0 var(--spazio-1); font-weight: var(--peso-forte); }
@@ -334,10 +340,9 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 /* nei premi e sul cartellino l'unità va sotto il numero, così la colonna resta stretta */
 .mr-premio .mr-gett, .mr-cartellino .mr-gett { flex-wrap: wrap; justify-content: center; white-space: normal; }
 .mr-btn-offri small .mr-u { font-size: .8em; }
-/* chi ha fatto l'offerta, chi compra, chi perde, chi incassa: pedina e nome (chi-fa di partita.css) */
+/* chi compra, chi perde, chi incassa: pedina e nome (chi-fa di partita.css); chi offre di più lo dice il momento della TV */
 .mr-detto .chi-fa, .mr-venduta .chi-fa { font: inherit; }
 .mr-venduta { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em; font: var(--peso-titolo) var(--fs-3)/1.2 var(--font-titoli); font-synthesis: none; }
-.mr-chi-offre { display: inline-flex; }
 .mr-fine-chi { display: inline-flex; align-items: center; gap: var(--spazio-1); }
 .tv .mr-gett .mr-u { font-size: max(.62em, .9375rem); }
 /* nei premi e nel monte l'unità va sempre sotto il numero: la testa resta stretta e sulla TV la scena dell'asta ci sta */

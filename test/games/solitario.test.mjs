@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import solitario, { vaSuColonna, vaSuBase, rossa } from '../../games/solitario/rules.js';
 import { createMatch, RuleError } from '../../packages/engine/src/match.js';
 import { deck52 } from '../../packages/engine/src/cards.js';
+import ui, { misuraDi } from '../../games/solitario/ui.js';
 
 const SEED = '0123456789abcdef0123456789abcdef';
 const col = (giu, su) => ({ giu, su });
@@ -179,4 +180,135 @@ test('solitario: cento partite giocate alla buona finiscono tutte, senza carte p
     if (m.status().result.riuscito) riuscite++;
   }
   assert.ok(riuscite >= 1, 'almeno una riesce');
+});
+
+// ── l'ultima mossa nella vista e la regia del tavolo (ui.js, 13 §5) ──
+
+const uiState = (s, seat = null) => ({ table: { phase: 'partita', members: [{ id: 'g0', name: 'Anna', seat: 0 }] }, me: seat == null ? null : { seat },
+  view: solitario.view(s, seat), legal: seat == null ? [] : solitario.legal(s, seat), status: solitario.status(s) });
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+/** Le carte con l'anello dell'ultima mossa: ['P8:1', …] (carta e so-m0/so-m1). */
+const anelli = (html) => [...html.matchAll(/<(?:div|button) class="([^"]*)" data-(?:card|faccia)="([^"]+)"/g)]
+  .filter(([, cls]) => /\bso-mossa\b/.test(cls)).map(([, cls, c]) => `${c}:${/\bso-m1\b/.test(cls) ? 1 : 0}`);
+/** Il pezzo di HTML della base x, fino alla base dopo (o alle colonne). */
+const base = (html, x) => { const i = html.indexOf(`data-k="so-base-${x}"`); const j = html.indexOf('data-k="so-base-', i + 10); return html.slice(i, j < 0 ? html.indexOf('so-colonne', i) : j); };
+const sposta = (da, a, n = 1) => ({ type: 'sposta', da, a, n });
+const GIRA = { type: 'gira' };
+
+test('solitario: la vista ha l’ultima mossa (last), con le sole carte scoperte', () => {
+  assert.equal(solitario.view(stato(), 0).last, null, 'uno stato senza last (o una partita appena data): null');
+  assert.equal(createMatch(solitario, { seats: 1, seed: SEED }).view(null).last, null);
+  // girare una carta, o tre
+  let s = solitario.apply(stato({ tallone: ['H5', 'P9'] }), 0, GIRA);
+  assert.deepEqual(solitario.view(s, null).last, { n: 1, type: 'gira', da: 'tallone', a: 'pozzo', carte: ['H5'], scoperta: null });
+  s = solitario.apply(stato({ tallone: ['H5', 'P9', 'Q1', 'F7'], gira: 3 }), 0, GIRA);
+  assert.deepEqual(s.last.carte, ['H5', 'P9', 'Q1']);
+  // rigirare il pozzo: le carte tornano coperte nel tallone e nell'ultima mossa non ci sono
+  let r = stato({ cols: [col([], ['P6'])], tallone: ['H9', 'Q9'] });
+  for (let k = 0; k < 3; k++) r = solitario.apply(r, 0, GIRA);
+  assert.deepEqual(solitario.view(r, 0).last, { n: 3, type: 'rigira', da: 'pozzo', a: 'tallone', carte: [], scoperta: null });
+  // spostare una fila: le carte spostate e quella che si scopre sotto
+  let f = stato({ cols: [col(['Q2', 'F9'], ['P8', 'H7', 'F6']), col([], ['Q9']), col([], ['H10'])], tallone: ['H2'] });
+  f = solitario.apply(f, 0, sposta('c0', 'c1', 3));
+  assert.deepEqual(solitario.view(f, 0).last, { n: 1, type: 'sposta', da: 'c0', a: 'c1', carte: ['P8', 'H7', 'F6'], scoperta: 'F9' });
+  f = solitario.apply(f, 0, sposta('c0', 'c2'));
+  assert.deepEqual(f.last, { n: 2, type: 'sposta', da: 'c0', a: 'c2', carte: ['F9'], scoperta: 'Q2' });
+  const b = solitario.apply(stato({ cols: [col([], ['P4'])], basi: { H: 3 }, tallone: ['F9'] }), 0, sposta('bH', 'c0'));
+  assert.deepEqual(b.last, { n: 1, type: 'sposta', da: 'bH', a: 'c0', carte: ['H3'], scoperta: null });
+  // chiudere non è una mossa del gioco: l'ultima resta quella di prima
+  assert.deepEqual(solitario.apply(f, 0, { type: 'chiudi' }).last, f.last);
+  // la vista è una copia
+  const v = solitario.view(f, 0); v.last.carte.push('X'); assert.deepEqual(f.last.carte, ['F9']);
+  // in partite vere l'ultima mossa non mostra mai una carta coperta o del tallone
+  for (let k = 0; k < 6; k++){
+    const m = createMatch(solitario, { seats: 1, seed: k.toString(16).padStart(32, '0'), options: { passaggi: 3, gira: k % 2 ? 3 : 1 } });
+    for (let i = 0; i < 400 && !m.status().over; i++){
+      const t = m.state(), legal = m.legal(0);
+      const mossa = legal.find((x) => x.a === 'base') || legal.find((x) => x.da === 'pozzo')
+        || legal.find((x) => x.type === 'sposta' && x.da[0] === 'c' && x.n === t.cols[Number(x.da.slice(1))].su.length && t.cols[Number(x.da.slice(1))].giu.length)
+        || legal.find((x) => x.type === 'gira') || { type: 'chiudi' };
+      m.act(0, mossa);
+      const u = m.state(), nascoste = new Set([...u.tallone, ...u.cols.flatMap((c) => c.giu)]);
+      const l = m.view(null).last;
+      if (!l) continue;
+      for (const c of [...l.carte, l.scoperta].filter(Boolean)) assert.ok(!nascoste.has(c), `la carta coperta ${c} è nell’ultima mossa`);
+      assert.deepEqual(Object.keys(l).sort(), ['a', 'carte', 'da', 'n', 'scoperta', 'type']);
+    }
+  }
+});
+
+test('solitario regia: la frase della TV dice a che punto è il solitario, non «Tocca ad Anna»', () => {
+  assert.equal(ui.moment(uiState(stato({ tallone: ['H5', 'P9'] }))), 'Nessuna carta sulle basi <small>2 carte nel tallone</small>');
+  assert.equal(ui.moment(uiState(stato({ basi: { H: 3, Q: 9 } }))), '12 carte su 52 sulle basi <small>tallone finito</small>');
+  assert.equal(ui.moment(uiState(stato({ basi: { F: 1 }, tallone: ['H9'], passaggi: 3, passaggio: 2 }))), '1 carta su 52 sulle basi <small>1 carta nel tallone, passaggio 2 di 3</small>');
+  const fine = solitario.apply(stato({ tallone: ['H9'] }), 0, { type: 'chiudi' });
+  assert.equal(ui.moment(uiState(fine)), '');
+});
+
+test('solitario regia: le carte appena mosse hanno l’anello d’oro, una volta per mossa', () => {
+  let s = stato({ cols: [col(['Q2', 'F9'], ['P8', 'H7', 'F6']), col([], ['Q9'])], tallone: ['H2', 'P5', 'Q6'], gira: 3 });
+  assert.deepEqual(anelli(ui.table(uiState(s))), []);
+  s = solitario.apply(s, 0, sposta('c0', 'c1', 3));
+  assert.deepEqual(anelli(ui.table(uiState(s))), ['P8:1', 'H7:1', 'F6:1'], 'le carte spostate, non quella scoperta sotto');
+  assert.deepEqual(anelli(ui.table(uiState(s, 0))), ['P8:1', 'H7:1', 'F6:1'], 'anche sul telefono');
+  s = solitario.apply(s, 0, GIRA);
+  assert.deepEqual(anelli(ui.table(uiState(s))), ['H2:0', 'P5:0', 'Q6:0'], 'le tre carte girate, anche quelle sotto nel pozzo; l’altra mossa, l’altro nome');
+  s = solitario.apply(s, 0, GIRA);
+  assert.equal(s.last.type, 'rigira');
+  assert.deepEqual(anelli(ui.table(uiState(s))), [], 'rigirando il pozzo non si muove nessuna carta scoperta');
+});
+
+test('solitario regia: «Cuori completi» e «Picche complete» sulla base, «Ultimo passaggio» sul tallone (livello 2)', () => {
+  let s = stato({ cols: [col([], ['H13']), col([], ['P13'])], basi: { H: 12, P: 12, Q: 3 }, tallone: ['F9'] });
+  s = solitario.apply(s, 0, sposta('c0', 'base'));
+  const tv = ui.table(uiState(s));
+  assert.deepEqual(segni(base(tv, 'H')), [{ k: 'scena-solitario-base-H-1', livello: '2', titolo: 'Cuori completi' }]);
+  assert.deepEqual(segni(tv).length, 1);
+  assert.deepEqual(segni(ui.table(uiState(s, 0))), [{ k: 'scena-solitario-base-H-1', livello: '2', titolo: 'Cuori completi' }], 'anche sul telefono');
+  s = solitario.apply(s, 0, sposta('c1', 'base'));
+  assert.deepEqual(segni(ui.table(uiState(s))), [{ k: 'scena-solitario-base-P-2', livello: '2', titolo: 'Picche complete' }], 'la mossa dopo toglie la prima');
+  s = solitario.apply(s, 0, GIRA);
+  assert.deepEqual(segni(ui.table(uiState(s))), []);
+  // l'ultimo re chiude la partita: c'è la fine, non la scena
+  const fine = solitario.apply(stato({ cols: [col([], ['P13'])], basi: { H: 13, Q: 13, F: 13, P: 12 } }), 0, sposta('c0', 'base'));
+  assert.equal(fine.phase, 'over');
+  assert.deepEqual(segni(ui.table(uiState(fine))), []);
+  // con tre passaggi: il terzo è l'ultimo; senza limite nessuna scena
+  let p = stato({ cols: [col([], ['P6']), col([], ['H5'])], tallone: ['H9'], passaggi: 3 });
+  p = solitario.apply(solitario.apply(p, 0, GIRA), 0, GIRA);
+  assert.equal(p.passaggio, 2); assert.deepEqual(segni(ui.table(uiState(p))), []);
+  p = solitario.apply(solitario.apply(p, 0, GIRA), 0, GIRA);
+  assert.equal(p.passaggio, 3);
+  const tallone = (html) => html.slice(html.indexOf('so-tallone'), html.indexOf('so-pozzo'));
+  assert.deepEqual(segni(tallone(ui.table(uiState(p)))), [{ k: 'scena-solitario-passaggio-3', livello: '2', titolo: 'Ultimo passaggio' }]);
+  assert.deepEqual(segni(tallone(ui.table(uiState(p, 0)))), [{ k: 'scena-solitario-passaggio-3', livello: '2', titolo: 'Ultimo passaggio' }], 'anche nel pulsante del telefono');
+  assert.deepEqual(segni(ui.table(uiState(solitario.apply(p, 0, GIRA)))), []);
+  let q = stato({ cols: [col([], ['P6'])], tallone: ['H9'] });
+  q = solitario.apply(solitario.apply(q, 0, GIRA), 0, GIRA);
+  assert.equal(q.last.type, 'rigira'); assert.deepEqual(segni(ui.table(uiState(q))), []);
+});
+
+test('solitario regia: tre misure delle carte secondo la colonna più lunga', () => {
+  assert.deepEqual([1, 7, 9, 10, 12, 13, 19].map(misuraDi), ['so-corta', 'so-corta', 'so-corta', 'so-media', 'so-media', 'so-lunga', 'so-lunga']);
+  assert.match(ui.table(uiState(createMatch(solitario, { seats: 1, seed: SEED }).state())), /^<div class="so so-corta">/);
+  const lunga = stato({ cols: [col(['H2', 'H3', 'H4', 'H5', 'H6', 'H7'], ['P13', 'H12', 'P11', 'H10', 'P9', 'H8', 'P7'])] });
+  assert.match(ui.table(uiState(lunga, 0)), /^<div class="so so-lunga da-telefono">/);
+  const media = stato({ cols: [col(['H2', 'H3', 'H4', 'H5', 'H6', 'H7'], ['P13', 'H12', 'P11', 'H10'])] });
+  assert.match(ui.table(uiState(media)), /^<div class="so so-media">/);
+});
+
+test('solitario regia: la fine dice perché non è riuscito (chiuso o senza più mosse)', () => {
+  const chiusa = solitario.apply(stato({ cols: [col([], ['P6'])], tallone: ['H9'] }), 0, { type: 'chiudi' });
+  assert.match(ui.result(uiState(chiusa)), /<h2 class="fine-titolo">Non è riuscito<\/h2><p class="fine-nota so-fine-nota">Anna ha chiuso la partita<\/p>/);
+  assert.match(ui.result(uiState(chiusa, 0)), /<p class="fine-nota so-fine-nota">Hai chiuso la partita<\/p>/);
+  const ferma = solitario.apply(stato({ cols: [col([], ['P6'])], tallone: ['H9'], passaggi: 3, passaggio: 3 }), 0, GIRA);
+  assert.equal(ferma.chiusa, false); assert.equal(ferma.phase, 'over');
+  for (const seat of [null, 0]) assert.match(ui.result(uiState(ferma, seat)), /<h2 class="fine-titolo">Non è riuscito<\/h2><p class="fine-nota so-fine-nota">Non ci sono più mosse<\/p>/);
+  const vinta = solitario.apply(stato({ cols: [col([], ['P13'])], basi: { H: 13, Q: 13, F: 13, P: 12 } }), 0, sposta('c0', 'base'));
+  const html = ui.result(uiState(vinta, 0));
+  assert.match(html, /<h2 class="fine-titolo">Solitario riuscito<\/h2><ol/);
+  assert.ok(!html.includes('so-fine-nota'));
+  for (const h of [ui.result(uiState(chiusa)), ui.result(uiState(ferma)), ui.moment(uiState(stato({ basi: { H: 2 } })))]) assert.ok(!/soldi|scommess|vincit|—|–/i.test(h));
 });

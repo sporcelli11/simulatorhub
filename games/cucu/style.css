@@ -221,3 +221,21 @@
    e la pedina saliva sul posto di sopra (audit dell'11/12/2026, 12 giocatori) */
 .tv-tavolo .fu-folla .cu-posto .cu-chi { flex-direction: row; align-items: center; gap: .4em; }
 
+/* ---- regia del tavolo (13/12) ----
+   Una riga sola (3 o 4 giocatori): la casella era vuota per metà (carta da 165 px in una casella da 440 × 735), ora la
+   carta è più grande; in quattro colonne resta accanto il posto per nome, vite e stato. */
+.tv-tavolo div.cu.cu-r1 .cu-posto { --cw: min(16vw, 36vh); }
+/* in quattro colonne la carta da 12,5vw lasciava al nome 170 px: «Nonna Ada» andava a capo e «Mazziere», «Ultima vita»
+   uscivano dalla casella (film della TV del 13/12); a 10vw restano circa 200 px, quanti ne servono alla targhetta più larga */
+.tv-tavolo div.cu.cu-r1.cu-c4 .cu-posto { --cw: min(10vw, 32vh); }
+/* più di 12 giocatori (cinque colonne, tre o quattro righe), durante il giro: chi sceglie e il vicino con cui può
+   scambiare hanno carta e scritte più grandi dentro la loro casella (le altre non disegnano la carta, fuoco.js). La
+   casella resta della sua misura: ingrandita toccava il bordo del tavolo. */
+.tv-tavolo div.cu.cu-c5.cu-r3.cu-in-giro.fu-folla .cu-posto.fu-turno, .tv-tavolo div.cu.cu-c5.cu-r3.cu-in-giro.fu-folla .cu-posto.fu-vicino { --cu-k: .95; font-size: 1em; }
+.tv-tavolo div.cu.cu-r4.cu-in-giro.fu-folla .cu-posto.fu-turno, .tv-tavolo div.cu.cu-r4.cu-in-giro.fu-folla .cu-posto.fu-vicino { --cu-k: .8; font-size: 1em; }
+/* «Ultima vita»: sulla TV e sul computer accanto allo stato; sul telefono il posto è stretto e il cuore con «1» basta */
+.tel-tavolo .cu-ultima-vita { display: none; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel-tavolo .cu-ultima-vita { display: inline-flex; }
+}
+

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import game, { teamOf, membri, mimoDi, turniTotali, paroleDi, TEMPI, GIRI } from '../../games/mimi/rules.js';
 import { CATEGORIE, PAROLE, PER_PICCOLI, nomeCategoria } from '../../games/mimi/parole.js';
 import ui, { SQUADRE, paroleText } from '../../games/mimi/ui.js';
-import { secondi, mmss, battito, tempoDi, ATTESA_MS, POCO } from '../../games/mimi/orologio.js';
+import { secondi, mmss, battito, tempoDi, ATTESA_MS, POCO, IMPULSO } from '../../games/mimi/orologio.js';
 import { createMatch, replay, RuleError, validateGame, seatsAllowed } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 
@@ -367,6 +367,112 @@ test('mimi, orologio: secondi per eccesso, «1:05», e allo scadere il telefono 
   battito(doc, 100000 + ATTESA_MS);
   assert.equal(tocchi, 2, 'se il tavolo non ha risposto, riprova');
   assert.equal(dopo.hidden, false, 'e il capotavola vede «Chiudi il turno»');
+});
+
+// La regia della TV (13-movimento-e-feedback §5): la frase in basso, il prossimo mimo in grande, i passi, le ultime 6
+// parole, l'impulso degli ultimi 10 secondi.
+const NOMI4 = ['Anna', 'Bruno', 'Carla', 'Dario'];
+const senzaPedine = (h) => vede(String(h).replace(/<span class="pedina[^>]*>[^<]*<\/span>/g, '')).trim();
+
+test('mimi, TV: la frase in basso dice chi dà il via e poi chi indovina', () => {
+  const m = createMatch(game, { seats: 4, seed: SEED, options: { giri: 1 } });
+  const tv = () => stOf(m, null, { nomi: NOMI4 });
+  let mom = ui.moment(tv());
+  assert.match(mom, /^<span class="chi-fa"><span class="pedina avatar g1 turno" aria-hidden="true">A<\/span><span class="chi-fa-testo">Tocca ad Anna<\/span><\/span> <small>dà il via dal telefono<\/small>$/);
+  fai(m, 0, 'via');
+  mom = ui.moment(tv());
+  assert.equal(senzaPedine(mom), 'Indovinano i Gialli a voce');
+  assert.match(mom, /<small>a voce<\/small>$/);
+  assert.match(mom, /<span class="squadra" aria-hidden="true"><\/span>/, 'il segno della squadra, solo per l’occhio');
+  fai(m, 0, 'tempo');
+  assert.match(senzaPedine(ui.moment(tv())), /^Tocca a Bruno dà il via dal telefono$/);
+  fai(m, 1, 'via');
+  assert.equal(senzaPedine(ui.moment(tv())), 'Indovinano gli Azzurri a voce');
+  for (const s of [1, 2, 3]){ if (s > 1) fai(m, s, 'via'); fai(m, s, 'tempo'); }
+  assert.ok(m.status().over);
+  assert.equal(ui.moment(stOf(m, null, { nomi: NOMI4 })), '');
+});
+
+test('mimi, TV: prima del «Via» il prossimo mimo in grande; il riepilogo del turno prima con parole e passi', () => {
+  const m = createMatch(game, { seats: 4, seed: SEED, options: { giri: 1 } });
+  let tv = ui.table(stOf(m, null, { nomi: NOMI4 }));
+  assert.match(tv, /<p class="mm-chi-mima mm-grande"><span class="pedina avatar g1 turno"[^>]*>A<\/span><span class="mm-grande-testo"><span class="mm-grande-nome">Mima Anna<\/span><span class="mm-per"><span class="squadra" role="img" aria-label="Squadra gialla"><\/span><span>per i Gialli<\/span><\/span><\/span><\/p>/);
+  assert.ok(!/mm-ultimo/.test(tv), 'al primo turno nessun riepilogo');
+  fai(m, 0, 'via');
+  tv = ui.table(stOf(m, null, { nomi: NOMI4 }));
+  assert.ok(!/mm-grande/.test(tv), 'durante il turno chi mima resta nella riga di sempre');
+  assert.ok(!/mm-passi/.test(tv), 'nessun passo: niente conto dei passi');
+  fai(m, 0, 'indovinata'); fai(m, 0, 'passo'); fai(m, 0, 'indovinata'); fai(m, 0, 'passo');
+  tv = ui.table(stOf(m, null, { nomi: NOMI4 }));
+  assert.match(vede(tv.match(/<p class="mm-conto">[\s\S]*?<\/p>/)[0]).trim(), /^2 parole · 2 passi$/);
+  fai(m, 0, 'passo');
+  assert.match(ui.table(stOf(m, null, { nomi: NOMI4 })), /<span class="mm-passi">· 3 passi<\/span>/);
+  fai(m, 0, 'tempo');
+  tv = ui.table(stOf(m, null, { nomi: NOMI4 }));
+  assert.match(vede(tv.match(/<p class="mm-ultimo-chi">[\s\S]*?<\/p>/)[0]).trim(), /^Anna: 2 parole · 3 passi$/);
+  assert.match(tv, /<span class="mm-grande-nome">Mima Bruno<\/span><span class="mm-per">[\s\S]*?<span>per gli Azzurri<\/span>/);
+  assert.ok(tv.indexOf('mm-ultimo') < tv.indexOf('mm-grande'), 'il riepilogo sopra, il prossimo mimo sotto');
+  // un passo solo, al singolare
+  fai(m, 1, 'via'); fai(m, 1, 'passo'); fai(m, 1, 'tempo');
+  assert.match(vede(ui.table(stOf(m, null, { nomi: NOMI4 }))), /Bruno: 0 parole · 1 passo/);
+  // il mimo scollegato: il segno accanto al nome, anche al centro
+  assert.match(ui.table(stOf(m, null, { nomi: NOMI4, off: [2] })).match(/<p class="mm-chi-mima mm-grande">[\s\S]*?<\/p>/)[0], /scollegato/i);
+});
+
+test('mimi, TV: durante il turno al più le ultime 6 parole indovinate, poi «e altre N»; nel riepilogo tutte', () => {
+  const m = createMatch(game, { seats: 4, seed: SEED, options: { giri: 1, tempo: 90 } });
+  fai(m, 0, 'via');
+  const uscite = [];
+  for (let i = 0; i < 6; i++){ uscite.push(inMano(m.state())); fai(m, 0, 'indovinata'); }
+  let tv = ui.table(stOf(m, null));
+  assert.equal((tv.match(/class="mm-pillola"/g) || []).length, 6);
+  assert.ok(!/mm-altre/.test(tv));
+  for (let i = 0; i < 3; i++){ uscite.push(inMano(m.state())); fai(m, 0, 'indovinata'); }
+  tv = ui.table(stOf(m, null));
+  const pill = [...tv.matchAll(/data-anima="mm-p-1-(\d+)"[^>]*><span class="mm-pillola" role="listitem">([^<]+)<\/span>/g)].map(([, i, t]) => [Number(i), t]);
+  assert.deepEqual(pill, uscite.slice(3).map((t, j) => [3 + j, t]), 'le ultime 6, ognuna con il suo numero nel turno');
+  assert.match(tv, /<span class="mm-altre">e altre 3<\/span><\/span>/);
+  assert.match(vede(tv), /9 parole/);
+  fai(m, 0, 'tempo');
+  tv = ui.table(stOf(m, null));
+  const riepilogo = tv.match(/<div class="mm-ultimo">[\s\S]*?<\/div>/)[0];
+  assert.equal((riepilogo.match(/class="mm-pillola"/g) || []).length, 9);
+  assert.ok(!/mm-altre/.test(riepilogo));
+});
+
+test('mimi, orologio: entrando negli ultimi 10 secondi il tempo dà un solo impulso', () => {
+  const anim = [];
+  const mkEl = (fine) => ({ dataset: { mmFine: String(fine) }, querySelector: () => ({ textContent: '' }), classList: { toggle: () => {} }, animate: (f, o) => { anim.push({ fine, f, o }); } });
+  const docDi = (el) => ({ querySelectorAll: (q) => (q === '[data-mm-fine]' ? [el] : []), querySelector: () => null });
+  const a = mkEl(200000), docA = docDi(a);
+  battito(docA, 150000);                  // 50 secondi: niente
+  assert.equal(anim.length, 0);
+  battito(docA, 189900);                  // 11 secondi (per eccesso): ancora niente
+  assert.equal(anim.length, 0);
+  battito(docA, 190250);                  // 10 secondi: l'impulso
+  assert.equal(anim.length, 1);
+  assert.deepEqual(anim[0].f, IMPULSO.fotogrammi);
+  assert.equal(anim[0].o.duration, IMPULSO.ms);
+  assert.ok(!('iterations' in anim[0].o), 'una volta, mai in giro');
+  for (const t of [190500, 195000, 199999, 200000, 201000]) battito(docA, t);
+  assert.equal(anim.length, 1, 'una volta sola nel turno');
+  // una pagina riaperta a turno quasi finito non dà l'impulso: non ha visto il tempo passare sotto i 10 secondi
+  const b = mkEl(300000);
+  battito(docDi(b), 295000);
+  battito(docDi(b), 296000);
+  assert.equal(anim.length, 1);
+  // il turno dopo, di nuovo una volta
+  const c = mkEl(400000);
+  battito(docDi(c), 380000); battito(docDi(c), 391000); battito(docDi(c), 392000);
+  assert.equal(anim.length, 2);
+  // con «meno movimento» niente impulso
+  const prima = globalThis.matchMedia;
+  globalThis.matchMedia = () => ({ matches: true });
+  try {
+    const d = mkEl(500000);
+    battito(docDi(d), 480000); battito(docDi(d), 491000);
+    assert.equal(anim.length, 2);
+  } finally { if (prima) globalThis.matchMedia = prima; else delete globalThis.matchMedia; }
 });
 
 test('mimi: CSS per le TV vecchie e testi senza parole di denaro', () => {

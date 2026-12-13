@@ -541,9 +541,12 @@ test('mercante in fiera: pulsanti del telefono nelle varie fasi', () => {
   assert.doesNotMatch(vede(ui.hand(stFor(m, 1)).split('<div')[0]), /5 gettoni/, 'nel momento il numero non si ripete');
   assert.ok(!ui.hand(stFor(m, 1)).includes('data-act="offri'));
   assert.match(voce(ui.hand(stFor(m, 2))), /Pino offre 5 gettoni/);
-  assert.match(ui.hand(stFor(m, 0)), /data-act="aggiudica">Aggiudica a Pino per <span class="mr-gett">/);
+  // il verbo e il nome su una riga, il prezzo sotto (schermate del 13/12: la frase andava a capo a metà del nome)
+  assert.match(ui.hand(stFor(m, 0)), /data-act="aggiudica"><span class="mr-aggiudica-chi">Aggiudica a Pino<\/span><span class="mr-aggiudica-prezzo">per <span class="mr-gett">/);
   assert.match(vede(ui.hand(stFor(m, 0))), /Aggiudica a Pino per 5 gettoni/);
-  assert.match(vede(ui.table(stFor(m, null))), /5 gettoni offerta più alta: Pino/);
+  // sulla TV i gettoni dell'offerta accanto alla carta; chi offre di più lo dice il momento, non il centro
+  assert.match(vede(ui.table(stFor(m, null))), /In vendita .* 5 gettoni Poi ne restano/);
+  assert.doesNotMatch(vede(ui.table(stFor(m, null))), /offerta più alta/);
   assert.equal(ui.act(stFor(m, 2), 'offri:6').amount, 6);
   assert.equal(ui.act(stFor(m, 2), 'offri:5'), null);
   assert.equal(ui.act(stFor(m, 2), 'aggiudica'), null);
@@ -596,4 +599,134 @@ test('mercante in fiera: file senza richiami al programma TV, senza parole vieta
     for (const part of sel.split(',')) assert.ok(/\.mr[-\s.:]|\.mr$|\.mr-|gioco-mercante-in-rete/.test(part.trim()), `selettore fuori dal prefisso: ${part.trim()}`);
   }
   assert.deepEqual(RAISES, [1, 2, 5]);
+});
+
+// ---------- regia della TV (13 §5) ----------
+const { testoVisibile } = await import('../../apps/hub/src/frasi.js');
+/** I segni delle scene in un pezzo di HTML: { chiave, livello, titolo, sotto }. */
+const segni = (h) => [...String(h).matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)].map(([, a]) => {
+  const at = (k) => a.match(new RegExp(`data-${k}="([^"]*)"`))?.[1];
+  return { chiave: at('k'), livello: Number(at('livello')), titolo: at('titolo'), sotto: at('sotto') ?? '', figura: at('figura') ?? '', icona: at('icona') ?? '' };
+});
+/** Il posto di un giocatore sulla TV (il riquadro .mr-posto con il suo nome). */
+const postoDi = (h, nome) => String(h).split('<div class="t-posto mr-posto').find((x) => x.includes(`class="mr-nome chi-nome">${nome}<`)) || '';
+
+test('mercante in fiera, TV: il momento dice chi fa che cosa in ogni fase', () => {
+  const m = createMatch(game, { seats: 4, seed: SEED });
+  const mom = () => ui.moment(stFor(m, null));
+  assert.equal(testoVisibile(mom()), 'A Sceglie Ada che cosa vendere');
+  assert.match(mom(), /<span class="chi-fa-testo">Sceglie Ada<\/span><\/span> <small>che cosa vendere<\/small>$/);
+  m.act(0, { type: 'lotto', n: 1 });
+  assert.equal(mom(), 'Fate le offerte dal telefono');
+  m.act(1, { type: 'offri', amount: 5 });
+  assert.match(mom(), /class="pedina[^"]*"[^>]*>P<\/span><span class="chi-fa-testo">Offre di più Pino<\/span><\/span> <small>5 gettoni<\/small>$/);
+  m.act(3, { type: 'offri', amount: 6 });
+  assert.match(mom(), /Offre di più Tonino<\/span><\/span> <small>6 gettoni<\/small>$/);
+  m.act(0, { type: 'aggiudica' });
+  skipAuction(m);
+  assert.match(mom(), /<span class="chi-fa-testo">Estrae Ada<\/span><\/span>$/);
+  while (m.state().phase === 'estrazione') m.act(0, { type: 'estrai' });
+  assert.match(mom(), /<span class="chi-fa-testo">Ada scopre il 3° premio<\/span>/);
+  m.act(0, { type: 'scopri' });
+  assert.match(mom(), /Ada scopre il 2° premio/);
+  for (const f of [mom()]) assert.doesNotMatch(f, /montepremi|vincit|soldi/i);
+});
+
+test('mercante in fiera, TV: il centro non ripete il momento (chi sceglie, chi estrae, chi offre di più)', () => {
+  const m = createMatch(game, { seats: 4, seed: SEED });
+  assert.doesNotMatch(vede(ui.table(stFor(m, null))), /sceglie che cosa vendere/);
+  assert.match(vede(ui.table(stFor(m, null))), /4 carte da vendere/, 'quante ne restano da vendere resta');
+  skipAuction(m);
+  const centro = (h) => h.split('<div class="mr-centro">')[1].split('<div class="mr-giocatori">')[0];
+  assert.match(vede(centro(ui.table(stFor(m, null)))), /Asta finita/);
+  assert.doesNotMatch(vede(centro(ui.table(stFor(m, null)))), /Estrae/);
+  while (m.state().phase === 'estrazione') m.act(0, { type: 'estrai' });
+  assert.doesNotMatch(vede(ui.table(stFor(m, null))), /vincono tutte|si scoprono i premi/);
+});
+
+test('mercante in fiera, TV: «Venduta» con il martelletto e chi compra, finché è l’ultima cosa successa', () => {
+  const m = createMatch(game, { seats: 4, seed: SEED });
+  m.act(0, { type: 'lotto', n: 2 }); m.act(1, { type: 'offri', amount: 5 });
+  assert.deepEqual(segni(ui.table(stFor(m, null))), [], 'niente scena per le offerte');
+  m.act(0, { type: 'aggiudica' });
+  const carte = m.state().last.cards;
+  for (const seat of [null, 2]){
+    const tv = ui.table(stFor(m, seat));
+    assert.deepEqual(segni(tv), [{ chiave: `scena-mr-venduta-${carte.join('-')}`, livello: 2, titolo: 'Vendute', sotto: 'Pino · 5 gettoni', figura: 'martelletto', icona: '' }]);
+    assert.ok(tv.split('<div class="mr-centro">')[1].includes('scena-segno'), 'al centro, dove si è fatta l’asta');
+  }
+  m.act(0, { type: 'lotto', n: 1 });
+  assert.deepEqual(segni(ui.table(stFor(m, null))), [], 'un lotto nuovo: la vendita non è più l’ultima cosa');
+  m.act(2, { type: 'offri', amount: 1 }); m.act(0, { type: 'aggiudica' });
+  assert.equal(segni(ui.table(stFor(m, null)))[0].titolo, 'Venduta', 'una carta sola');
+  assert.equal(segni(ui.table(stFor(m, null)))[0].sotto, '&lt;b&gt;Lella · 1 gettone', 'il nome protetto');
+});
+
+test('mercante in fiera, TV: alla fine dell’asta «Si estrae» (livello 3) insieme all’ultima vendita, una volta', () => {
+  const m = createMatch(game, { seats: 4, seed: SEED });
+  while (m.state().auction.length > 1 || m.state().lot) m.act(0, service(m.legal(0)));
+  m.act(0, { type: 'lotto', n: 1 }); m.act(3, { type: 'offri', amount: 2 }); m.act(0, { type: 'aggiudica' });
+  assert.equal(m.state().phase, 'estrazione');
+  const s = segni(ui.table(stFor(m, null)));
+  assert.deepEqual(s.map((x) => [x.titolo, x.livello]), [['Venduta', 2], ['Si estrae', 3]]);
+  assert.equal(s[1].chiave, 'scena-mr-fase-estrazione'); assert.equal(s[1].icona, 'mazzo');
+  // chi mette una carta in vendita non cambia l'ultima cosa successa; la prima carta estratta sì
+  const mia = m.state().hands[1][0];
+  m.act(1, { type: 'vendi', card: mia, price: 3 });
+  assert.equal(segni(ui.table(stFor(m, null))).length, 2);
+  m.act(0, { type: 'estrai' });
+  assert.ok(!segni(ui.table(stFor(m, null))).some((x) => x.titolo === 'Si estrae'));
+  // con l'asta ritirata («Nessuno la vuole») c'è lo stesso; senza asta (variante «carte») no
+  const r = skipAuction(createMatch(game, { seats: 4, seed: seedOf(3) }));
+  assert.deepEqual(segni(ui.table(stFor(r, null))).map((x) => x.titolo), ['Si estrae']);
+  const senza = createMatch(game, { seats: 4, seed: SEED, options: { carte: 'il più possibile, anche senza asta' } });
+  assert.equal(senza.state().phase, 'estrazione');
+  assert.deepEqual(segni(ui.table(stFor(senza, null))), []);
+});
+
+test('mercante in fiera, TV: la carta estratta di qualcuno è «Persa» accanto al suo posto; di nessuno, niente', () => {
+  const m = skipAuction(createMatch(game, { seats: 4, seed: SEED }));
+  let persa = 0, nessuno = 0;
+  while (m.state().phase === 'estrazione'){
+    m.act(0, { type: 'estrai' });
+    const l = m.state().last, tv = ui.table(stFor(m, null));
+    if (l.seat == null){ nessuno++; assert.deepEqual(segni(tv), []); continue; }
+    persa++;
+    const nome = NAMES[l.seat].replace('<', '&lt;').replace('>', '&gt;');
+    assert.deepEqual(segni(postoDi(tv, nome)), [{ chiave: `scena-mr-persa-${l.card}`, livello: 2, titolo: 'Persa', sotto: nome, figura: '', icona: '' }]);
+    assert.equal(segni(tv).length, 1, 'solo lì');
+    // sul telefono di chi l'ha persa il suo posto non c'è (lo dice il suo momento); sugli altri sì
+    assert.deepEqual(segni(ui.table(stFor(m, l.seat))), []);
+    assert.equal(segni(ui.table(stFor(m, (l.seat + 1) % 4))).length, 1);
+  }
+  assert.ok(persa > 0 && nessuno > 0);
+  // la carta estratta resta l'ultima cosa anche all'inizio dei premi; il premio scoperto la sostituisce
+  m.act(0, { type: 'scopri' });
+  assert.ok(!segni(ui.table(stFor(m, null))).some((x) => x.titolo === 'Persa'));
+});
+
+test('mercante in fiera, TV: il premio senza padrone è «Di nessuno» e dice dove vanno i gettoni', () => {
+  // un premio che non è l'ultimo, con la gemella fra le carte dell'asta: il mercante la ritira e resta di nessuno
+  let m = null;
+  for (let k = 1; k < 200 && !m; k++){
+    const c = createMatch(game, { seats: 4, seed: seedOf(k + 500) });
+    const s = c.state();
+    if (s.prizeCards.slice(0, -1).some((p) => s.auction.includes(p))) m = c;
+  }
+  assert.ok(m, 'un seme adatto');
+  const vuoto = m.state().prizeCards.findIndex((p) => m.state().auction.includes(p));
+  skipAuction(m);
+  while (m.state().phase === 'estrazione') m.act(0, { type: 'estrai' });
+  for (let i = 0; i <= vuoto; i++) m.act(0, { type: 'scopri' });
+  const l = m.state().last;
+  assert.equal(l.type, 'premio'); assert.equal(l.seat, null);
+  const tv = ui.table(stFor(m, null));
+  assert.deepEqual(segni(tv), [{ chiave: `scena-mr-premio-${vuoto}`, livello: 2, titolo: 'Di nessuno', sotto: `${coinsText(l.amount)} passano al prossimo premio`, figura: '', icona: 'gettone' }]);
+  assert.match(vede(tv), new RegExp(`Non è di nessuno: ${coinsText(l.amount)} passano al prossimo premio`));
+  // una compravendita dopo: il premio non è più l'ultima cosa successa
+  const vivo = m.state().hands.findIndex((h) => h.length);
+  const altro = (vivo + 1) % 4;
+  m.act(vivo, { type: 'vendi', card: m.state().hands[vivo][0], price: 1 });
+  m.act(altro, { type: 'compra', card: m.state().offers[0].card });
+  assert.deepEqual(segni(ui.table(stFor(m, null))), []);
 });

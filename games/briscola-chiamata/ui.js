@@ -4,6 +4,11 @@
 // chiamare; poi i quattro semi per chi ha vinto l'asta; poi le tue carte, come nella briscola.
 // Il compagno non si mostra mai prima che la carta chiamata sia uscita: l'interfaccia legge solo view.socio, che fino
 // ad allora è vuoto. Pulsanti: data-act="passo", "chiama-<valore>", "chiama-2-<punti>", "seme-<seme>", "avanti".
+// Regia del tavolo (13 §5): nell'asta e nella scelta del seme la chiamata in corso sta al centro, in grande («Si chiama
+// il re», sotto «di Bruno»); se passano tutti, un fotogramma con tutti a «Passo» e «Passano tutti, si ridanno le carte»
+// (livello 2); all'inizio del gioco «Chiama Bruno, 61 punti da fare» con la carta chiamata (livello 3); svelato il
+// compagno, lui e il chiamante hanno la stessa fascia (azzurra, in alto nel posto); a fine smazzata, se la partita va
+// avanti, «Chiamata riuscita» o «Chiamata fallita» (livello 3). Il mazziere ha la sua targhetta.
 import { cardHTML, esc } from '../../apps/hub/src/cards.js';
 import { cartaMano, toccoCarta, mosseDi, conferma, momento, tocca, prende, unAttimo, tuoTurno, perche, rigaFine, conta, pedina, valoreFine, parolaPrese, chiRiga, vinceChi, segniPosto, conSegno, voceChi, dettagli, daLeCarte, fineMano, smazzataN, targhetta, nomeDi, azioni, scena } from '../../apps/hub/src/frasi.js';
 import { TAVOLO, DROP_TAVOLO, unica } from '../../apps/hub/src/arrivi.js';
@@ -34,16 +39,43 @@ function badge(st, seat){
   return '';
 }
 
-/** La riga di che cosa si gioca: la carta chiamata, la briscola, i punti da fare. */
+/** Passano tutti: nessuno è più nell'asta. Il motore ridà subito le carte, quindi succede solo nel fotogramma che lo fa
+ *  vedere (frames). */
+const passanoTutti = (v) => v.phase === 'asta' && v.asta.dentro.every((d) => !d);
+
+/** La riga di che cosa si gioca: la carta chiamata, la briscola, i punti da fare. Nell'asta e nella scelta del seme, al
+ *  centro e in grande, la chiamata in corso: «Si chiama il re», sotto «di Bruno» (a chi l'ha fatta «hai chiamato tu»);
+ *  prima di ogni chiamata «Chi chiama?»;
+ *  quando passano tutti niente (lo dice la scena). data-evita: le scene non la coprono. */
 function contratto(st){
   const v = st.view;
-  if (v.phase === 'asta'){
-    const o = v.asta.offerta;
-    return `<p class="bc-contratto">${o ? `${nome(st, o.seat)} chiama <b>${esc(chiamataDetta(o))}</b>` : 'Asta: chi chiama?'}</p>`;
+  if (v.phase === 'asta' || v.phase === 'seme'){
+    if (passanoTutti(v)) return '';
+    const o = v.phase === 'seme' ? { seat: v.chiamante, rank: v.rank, punti: v.obiettivo } : v.asta.offerta;
+    const testo = o ? `<b class="bc-chiamata-titolo">Si chiama ${esc(chiamataDetta(o))}</b><span class="bc-chiamata-sotto">${o.seat === st.me?.seat ? 'hai chiamato tu' : `di ${nome(st, o.seat)}`}</span>` : '<b class="bc-chiamata-titolo">Chi chiama?</b>';
+    return `<div class="bc-contratto bc-chiamata" data-evita>${testo}</div>`;
   }
-  if (v.phase === 'seme') return `<p class="bc-contratto">${nome(st, v.chiamante)} ha chiamato <b>${esc(chiamataDetta({ rank: v.rank, punti: v.obiettivo }))}</b>: ora sceglie il seme</p>`;
   // un div e non un p: dentro c'è una carta (un blocco), e il browser chiuderebbe il paragrafo prima
-  return `<div class="bc-contratto"><span class="bc-voce">${cardHTML(v.chiamata, { extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=')}<span><span class="bc-extra">Carta </span>chiamata</span></span><span class="bc-voce bc-briscola">${seme(v.briscola)}<span><span class="bc-extra">Briscola: </span>${IT_SUIT_NAMES[v.briscola]}</span></span><span class="bc-voce"><b>${v.obiettivo}</b><span>punti<span class="bc-extra"> da fare</span></span></span></div>`;
+  return `<div class="bc-contratto" data-evita><span class="bc-voce">${cardHTML(v.chiamata, { extra: 'mini-faccia' }).replace(' data-card=', ' data-faccia=')}<span><span class="bc-extra">Carta </span>chiamata</span></span><span class="bc-voce bc-briscola">${seme(v.briscola)}<span><span class="bc-extra">Briscola: </span>${IT_SUIT_NAMES[v.briscola]}</span></span><span class="bc-voce"><b>${v.obiettivo}</b><span>punti<span class="bc-extra"> da fare</span></span></span></div>`;
+}
+
+/** All'inizio del gioco, finché nessuno ha giocato (13 §5, livello 3, una volta): «Chiama Bruno», sotto i punti da fare
+ *  (view.obiettivo, quelli veri: 61 o i punti promessi), con la carta chiamata. */
+function scenaChiama(st){
+  const v = st.view;
+  if (v.phase !== 'play' || v.trick.length || v.lastTrick || v.showWinner != null || v.chiamante == null) return '';
+  return scena({ livello: 3, titolo: `Chiama ${nomeDi(st, v.chiamante)}`, sotto: `${v.obiettivo} punti da fare`, carte: [v.chiamata], chiave: `bc-${v.deal}-chiama` });
+}
+
+/** Passano tutti (13 §5, livello 2): nel fotogramma con tutti a «Passo», prima delle carte nuove (frames). */
+const scenaPassano = (v) => (passanoTutti(v) ? scena({ livello: 2, titolo: 'Passano tutti', sotto: 'Si ridanno le carte', chiave: `bc-passano-${v.mano}` }) : '');
+
+/** Com'è andata la smazzata (13 §5, livello 3), se la partita va avanti: «Chiamata riuscita» o «Chiamata fallita»; con il
+ *  cappotto sotto «Cappotto: vale doppio». Lo dicono le regole (summary). A partita finita c'è il pannello della fine. */
+function scenaEsito(st){
+  const v = st.view, s = v.summary;
+  if (v.phase !== 'smazzata' || !s) return '';
+  return scena({ livello: 3, titolo: s.riuscita ? 'Chiamata riuscita' : 'Chiamata fallita', sotto: s.cappotto ? 'Cappotto: vale doppio' : '', chiave: `bc-${s.deal}-esito` });
 }
 
 /** Il conto di una smazzata: chi ha chiamato e con chi, i punti fatti, i punti di partita di ognuno. */
@@ -64,15 +96,23 @@ export default {
     if (v.showWinner != null) return prende(st, v.showWinner);
     if (v.phase === 'smazzata') return daLeCarte(st);
     if (v.phase === 'seme') return `${tocca(st, v.turn)} <small>sceglie la briscola</small>`;
-    if (v.phase === 'asta') return v.turn != null ? `${tocca(st, v.turn)} <small>asta</small>` : '';
+    if (v.phase === 'asta') return v.turn != null ? `${tocca(st, v.turn)} <small>chiama o passa</small>` : '';
     return v.turn != null ? tocca(st, v.turn) : '';
   },
 
-  /** La presa completa resta in vista un attimo, come nella briscola. */
+  /** La presa completa resta in vista un attimo, come nella briscola; anche l'ultima della partita (il tavolo resta in
+   *  partita, la fine aspetta). Se passano tutti, il motore ridà subito le carte (la mano cresce, la smazzata no): prima
+   *  un fotogramma con l'asta di prima e tutti a «Passo», con la scena «Passano tutti». */
   frames(prev, next){
-    const lt = next.view?.lastTrick;
-    if (!lt || JSON.stringify(prev?.view?.lastTrick) === JSON.stringify(lt)) return [{ state: next, ms: 0 }];
-    const shown = { ...next, legal: [], view: { ...next.view, phase: 'play', trick: lt.cards, turn: null, showWinner: lt.winner } };
+    const pv = prev?.view, nv = next.view;
+    if (pv?.phase === 'asta' && nv?.phase === 'asta' && pv.deal === nv.deal && nv.mano > pv.mano){
+      const storia = [...pv.asta.storia, ...pv.asta.dentro.flatMap((d, seat) => (d ? [{ seat, passo: true }] : []))];
+      const tutti = { ...next, legal: [], view: { ...pv, turn: null, asta: { ...pv.asta, dentro: pv.asta.dentro.map(() => false), storia } } };
+      return [{ state: tutti, ms: 1500 }, { state: next, ms: 0 }];
+    }
+    const lt = nv?.lastTrick;
+    if (!lt || JSON.stringify(pv?.lastTrick) === JSON.stringify(lt)) return [{ state: next, ms: 0 }];
+    const shown = { ...next, legal: [], table: { ...next.table, phase: 'partita' }, view: { ...nv, phase: 'play', trick: lt.cards, turn: null, showWinner: lt.winner } };
     return [{ state: shown, ms: 1500 }, { state: next, ms: 0 }];
   },
 
@@ -89,16 +129,19 @@ export default {
 
   table(st){
     const v = st.view, n = v.seats, io = st.me?.seat;
-    if ((v.phase === 'smazzata' || v.phase === 'over') && v.summary && v.showWinner == null) return `<div class="bc bc-fine${io != null ? ' da-telefono' : ''}"><div class="bc-centro">${riepilogoHTML(st)}</div></div>`;
+    if ((v.phase === 'smazzata' || v.phase === 'over') && v.summary && v.showWinner == null) return `<div class="bc bc-fine${io != null ? ' da-telefono' : ''}"><div class="bc-centro">${riepilogoHTML(st)}${scenaEsito(st)}</div></div>`;
     const seats = io == null ? Array.from({ length: n }, (_, s) => s) : Array.from({ length: n - 1 }, (_, k) => (io + 1 + k) % n);
     const fila = striscia(seats, io, n);
     const posti = seats.map((seat) => {
       const turno = v.turn === seat, vince = v.showWinner === seat, prese = v.wonCounts[seat];
       const fuori = v.phase === 'asta' && !v.asta.dentro[seat];
+      // svelato il compagno, la parte di chi chiama (lui e il compagno, o lui da solo) ha la stessa fascia
+      const parte = v.socio != null && (seat === v.chiamante || seat === v.socio);
       const t = fila.posto(seat);
-      return `<div class="bc-posto${turno ? ' turno' : ''}${vince ? ' prende' : ''}${fuori ? ' bc-fuori' : ''}${t.classe}" style="${t.stile}" data-k="bc-posto-${seat}">
+      const mazziere = seat === v.dealer ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', voce: 'Mazziere', classe: 'bc-mazziere' }) : '';
+      return `<div class="bc-posto${turno ? ' turno' : ''}${vince ? ' prende' : ''}${fuori ? ' bc-fuori' : ''}${parte ? ' bc-parte' : ''}${t.classe}" style="${t.stile}" data-k="bc-posto-${seat}">
         <span class="bc-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="bc-nome chi-nome">${nome(st, seat)}</span>${segniPosto(st, seat)}</span>
-        <span class="bc-stato">${badge(st, seat)}</span>
+        <span class="bc-stato">${badge(st, seat)}${mazziere}</span>
         <div class="bc-conti-posto conti-riga">${conta('prese', prese, `${prese} ${parolaPrese(prese)}`, { piccola: true, parola: parolaPrese(prese) })}${conta('punti', segno(v.totali[seat]), `${puntiN(v.totali[seat])} di partita`, { piccola: true })}</div>
       </div>`;
     }).join('');
@@ -108,7 +151,7 @@ export default {
     const svelato = esce ? scena({ livello: 2, titolo: v.socio === v.chiamante ? 'Da solo' : 'Compagno', sotto: io === v.socio ? '' : nomeDi(st, v.socio), figura: v.socio === v.chiamante ? '' : 'coppia', carte: [v.chiamata], chiave: `bc-${v.deal}-compagno` }) : '';
     return `<div class="bc bc-${v.phase}${io != null ? ' da-telefono' : ''}" ${DROP_TAVOLO}>
       <div class="bc-giocatori${fila.classe}" style="${fila.stile}">${posti}</div>
-      <div class="t-centro bc-centro">${contratto(st)}<div class="bc-giocate">${giocate}</div>${svelato}</div>
+      <div class="t-centro bc-centro">${contratto(st)}<div class="bc-giocate">${giocate}</div>${svelato}${scenaChiama(st)}${scenaPassano(v)}</div>
     </div>`;
   },
 

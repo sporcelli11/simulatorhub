@@ -4,6 +4,7 @@ import diecimila, { puntiDi, insiemi, inOrdine, combinazioneDi, DADI, PERSO_MS, 
 import { chooseMove } from '../../games/diecimila/bot.js';
 import { createMatch, replay, resolveOptions, RuleError } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
+import ui from '../../games/diecimila/ui.js';
 
 const seedOf = (k) => (k * 2654435761 % 4294967296).toString(16).padStart(32, '0');
 const LANCIA = { type: 'lancia' }, FERMATI = { type: 'fermati' };
@@ -394,4 +395,130 @@ test('diecimila: pausa dopo ogni mossa', () => {
   assert.equal(diecimila.pausa(s), LANCIO_MS);
   assert.ok(diecimila.pausa(gioca(s, 0, tieni(0))) > 0);
   assert.ok(diecimila.pausa(gioca(s, 0, tieni(0), FERMATI)) > 0);
+});
+
+// ── la regia del tavolo (ui.js, 13 §5): frasi della TV, dadi accesi e spenti, «Nel turno», barre, scene ──
+
+const uiState = (s, seat = null) => {
+  const members = ['Anna', 'Bruno', 'Carla', 'Dario'].slice(0, s.n).map((name, i) => ({ id: `g${i}`, name, seat: i }));
+  return { table: { phase: 'partita', members }, me: seat == null ? null : { seat }, view: diecimila.view(s, seat), legal: seat == null ? [] : diecimila.legal(s, seat), status: diecimila.status(s) };
+};
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+/** Il pezzo di HTML del posto seat, fino al posto dopo (o ai posti finiti). */
+const posto = (html, seat) => { const i = html.indexOf(`data-k="dc-posto-${seat}"`); const j = html.indexOf('data-k="dc-posto-', i + 10); return html.slice(i, j < 0 ? html.indexOf('dc-centro', i) : j); };
+const centroDi = (html) => html.slice(html.indexOf('class="dc-centro"'));
+const testo = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
+test('diecimila regia: la frase della TV dice di chi è il turno e che cosa deve fare', () => {
+  let s = stato({ dadi: [1, 5, 2, 3, 4, 6] });
+  assert.match(ui.moment(uiState(s)), /Tocca ad Anna.* <small>lancia<\/small>$/);
+  s = gioca(s, 0, LANCIA);
+  assert.match(ui.moment(uiState(s)), / <small>sceglie i dadi<\/small>$/);
+  s = gioca(s, 0, tieni(0));
+  assert.match(ui.moment(uiState(s)), / <small>rilancia o si ferma<\/small>$/);
+  assert.match(testo(ui.moment(uiState(s))), /Tocca ad Anna rilancia o si ferma$/);
+  // con la soglia d'entrata non ancora fatta ci si può solo rilanciare: la frase dice quanti punti servono davvero
+  let t = stato({ options: { entrata: 500 }, punti: [0, 800], entrati: [false, true], dadi: [1, 1, 5, 5, 3, 4] });
+  t = gioca(t, 0, LANCIA, tieni(0, 1, 2, 3));
+  assert.match(ui.moment(uiState(t)), / <small>deve rilanciare: per entrare servono 500<\/small>$/);
+  t = stato({ options: { entrata: 1000 }, turn: 1, punti: [0, 0], entrati: [false, false], dadi: [5, 2, 3, 4, 6, 6] });
+  assert.match(ui.moment(uiState(gioca(t, 1, LANCIA, tieni(0)))), /Tocca a Bruno.* <small>deve rilanciare: per entrare servono 1000<\/small>$/);
+  // a partita finita niente frase
+  const fine = gioca(stato({ n: 3, turn: 1, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] }), 1, LANCIA, tieni(0), FERMATI);
+  assert.equal(ui.moment(uiState(fine)), '');
+});
+
+test('diecimila regia: mentre si sceglie i dadi che fanno punti restano accesi e gli altri si spengono; i dadi entrano una volta per lancio', () => {
+  let s = gioca(stato({ dadi: [1, 5, 2, 3, 4, 6, /* poi */ 5, 2, 3, 4, 6] }), 0, LANCIA);
+  let tv = centroDi(ui.table(uiState(s)));
+  assert.match(tv, /<div class="dc-lancio dc-sceglie" data-evita data-k="dc-l-1"><span class="anima-una au-dadi" data-anima="dc-lancio-1"/);
+  const dadi = [...tv.matchAll(/class="dc-dado( dc-muto)?"\s+role="img" aria-label="(\d)"/g)].map(([, muto, n]) => `${n}${muto ? '-' : '+'}`);
+  assert.deepEqual(dadi, ['1+', '5+', '2-', '3-', '4-', '6-'], 'accesi solo l’1 e il 5, gli unici numeri nelle mosse a punti');
+  assert.ok(!/Fanno|\d+ punti|tris|scala|coppie|conviene|%/.test(testo(tv)), 'nessuna somma, nessun nome di combinazione, nessun consiglio');
+  // messo da parte l'1: il lancio è lo stesso (stessa chiave, niente nuova entrata), nessun dado spento
+  s = gioca(s, 0, tieni(0));
+  tv = centroDi(ui.table(uiState(s)));
+  assert.match(tv, /<div class="dc-lancio" data-evita data-k="dc-l-1"><span class="anima-una au-dadi" data-anima="dc-lancio-1"/);
+  assert.ok(!tv.includes('dc-muto'));
+  // nuovo lancio: nuova chiave, i dadi rientrano rotolando
+  s = gioca(s, 0, LANCIA);
+  assert.match(centroDi(ui.table(uiState(s))), /data-k="dc-l-3"><span class="anima-una au-dadi" data-anima="dc-lancio-3"/);
+  // il lancio senza punti: i dadi spenti (dc-perso), con la loro entrata
+  const perso = gioca(stato({ dadi: [2, 2, 3, 3, 4, 6] }), 0, LANCIA);
+  assert.match(centroDi(ui.table(uiState(perso))), /<div class="dc-lancio dc-perso" data-evita data-k="dc-l-1"><span class="anima-una au-dadi" data-anima="dc-lancio-1"/);
+  // il telefono di chi gioca continua a spegnere i dadi che non fanno punti nella mano
+  const mano = ui.hand(uiState(gioca(stato({ dadi: [1, 5, 2, 3, 4, 6] }), 0, LANCIA), 0), null);
+  assert.equal((mano.match(/dc-muto/g) || []).length, 4);
+});
+
+test('diecimila regia: «Nel turno» sta fisso accanto ai dadi finché c’è un turno, anche a 0', () => {
+  let s = stato({ dadi: [1, 5, 2, 3, 4, 6] });
+  assert.match(ui.table(uiState(s)), /<p class="dc-turno" data-evita role="img" aria-label="0 punti in questo turno"><span>Nel turno<\/span> <b>0<\/b><\/p>/);
+  s = gioca(s, 0, LANCIA, tieni(0, 1));
+  assert.match(ui.table(uiState(s)), /aria-label="150 punti in questo turno"><span>Nel turno<\/span> <b>150<\/b>/);
+  assert.match(ui.table(uiState(s)), /<div class="dc-centro"><div class="dc-gioco">.*<\/div><p class="dc-turno"/s);
+  const fine = gioca(stato({ n: 3, turn: 1, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] }), 1, LANCIA, tieni(0), FERMATI);
+  assert.ok(!ui.table(uiState(fine)).includes('dc-turno'), 'a partita finita non c’è più un turno');
+});
+
+test('diecimila regia: sotto il totale di ogni posto una barra verso il traguardo', () => {
+  const s = stato({ n: 3, punti: [2500, 0, 12000], entrati: [true, false, true] });
+  const tv = ui.table(uiState(s));
+  assert.match(posto(tv, 0), /<span class="dc-tot">.*<span class="dc-strada" aria-hidden="true"><i style="transform: scaleX\(0\.25\)"><\/i><\/span><\/span>/s);
+  assert.match(posto(tv, 1), /scaleX\(0\)/);
+  assert.match(posto(tv, 2), /scaleX\(1\)/, 'oltre il traguardo la barra resta piena');
+  const t = stato({ options: { traguardo: 5000 }, punti: [1234, 0] });
+  assert.match(posto(ui.table(uiState(t)), 0), /scaleX\(0\.25\)/);
+});
+
+test('diecimila regia: le scene del turno («Niente punti», «+350», «Anna entra», «Ultimo giro»), finché sono l’ultima mossa', () => {
+  // lancio senza punti dopo 1000 punti nel turno: al centro, livello 3, con chi perde quanto
+  let s = gioca(stato({ punti: [400, 0], entrati: [true, false], dadi: [1, 1, 1, 2, 3, 4, /* poi */ 2, 3, 6] }), 0, LANCIA, tieni(0, 1, 2), LANCIA);
+  assert.deepEqual(segni(ui.table(uiState(s))), [{ k: 'scena-diecimila-3', livello: '3', titolo: 'Niente punti', sotto: 'Anna perde 1000' }]);
+  assert.deepEqual(segni(ui.table(uiState(s, 0))), [{ k: 'scena-diecimila-3', livello: '3', titolo: 'Niente punti', sotto: 'Anna perde 1000' }], 'anche sul telefono di Anna il nome, mai «tu»');
+  s = gioca(s, 1, LANCIA);
+  assert.ok(!segni(ui.table(uiState(s))).length, 'il lancio dopo toglie la scena');
+  // senza punti al primo lancio: solo il nome
+  const subito = gioca(stato({ dadi: [2, 2, 3, 3, 4, 6] }), 0, LANCIA);
+  assert.deepEqual(segni(ui.table(uiState(subito))), [{ k: 'scena-diecimila-1', livello: '3', titolo: 'Niente punti', sotto: 'Anna' }]);
+  // chi si ferma: «+50» al suo posto (livello 2); senza soglia d'entrata niente «entra»
+  let f = gioca(stato({ dadi: [5, 2, 3, 4, 6, 6] }), 0, LANCIA, tieni(0), FERMATI);
+  let tv = ui.table(uiState(f));
+  assert.deepEqual(segni(posto(tv, 0)), [{ k: 'scena-diecimila-3-ferma', livello: '2', titolo: '+50', sotto: 'Anna' }]);
+  assert.deepEqual(segni(tv).length, 1);
+  assert.deepEqual(segni(ui.table(uiState(f, 0))), [{ k: 'scena-diecimila-3-ferma', livello: '2', titolo: '+50' }], 'sul telefono di Anna senza il nome');
+  // con la soglia d'entrata, chi entra: «+500» e «Anna entra»
+  let e = stato({ options: { entrata: 500 }, punti: [0, 800], entrati: [false, true], dadi: [1, 1, 5, 5, 3, 4, /* due */ 1, 5, /* sei */ 5, 2, 3, 3, 4, 6] });
+  e = gioca(e, 0, LANCIA, tieni(0, 1, 2, 3), LANCIA, tieni(0, 1), LANCIA, tieni(0), FERMATI);
+  assert.deepEqual(segni(posto(ui.table(uiState(e)), 0)), [
+    { k: 'scena-diecimila-7-ferma', livello: '2', titolo: '+500', sotto: 'Anna' },
+    { k: 'scena-diecimila-7-entra', livello: '2', titolo: 'Anna entra' }]);
+  // chi è già entrato non «entra» di nuovo
+  let g = stato({ options: { entrata: 1000 }, turn: 1, punti: [0, 1000], entrati: [false, true], dadi: [5, 2, 3, 4, 6, 6] });
+  g = gioca(g, 1, LANCIA, tieni(0), FERMATI);
+  assert.deepEqual(segni(ui.table(uiState(g))).map((x) => x.titolo), ['+50']);
+  // chi apre l'ultimo giro: «+100» al suo posto e «Ultimo giro» al centro (livello 3)
+  const u = gioca(stato({ n: 3, turn: 1, options: { ultimoGiro: 'si' }, punti: [9500, 9900, 9800], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] }), 1, LANCIA, tieni(0), FERMATI);
+  tv = ui.table(uiState(u));
+  assert.deepEqual(segni(posto(tv, 1)), [{ k: 'scena-diecimila-3-ferma', livello: '2', titolo: '+100', sotto: 'Bruno' }]);
+  assert.deepEqual(segni(centroDi(tv)), [{ k: 'scena-diecimila-3-giro', livello: '3', titolo: 'Ultimo giro', sotto: 'Bruno' }]);
+  // a partita finita nessuna scena: c'è la fine
+  const fine = gioca(stato({ n: 3, turn: 1, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] }), 1, LANCIA, tieni(0), FERMATI);
+  assert.deepEqual(segni(ui.table(uiState(fine))), []);
+  // nessuna scena per le mosse di tutti i giorni: lanciare e mettere da parte
+  const solito = gioca(stato({ dadi: [1, 5, 2, 3, 4, 6] }), 0, LANCIA);
+  assert.deepEqual(segni(ui.table(uiState(solito))), []);
+  assert.deepEqual(segni(ui.table(uiState(gioca(solito, 0, tieni(0))))), []);
+});
+
+test('diecimila regia: i testi nuovi non usano parole vietate né lineette', () => {
+  const stati = [stato({ dadi: [1, 5, 2, 3, 4, 6] })];
+  stati.push(gioca(stati[0], 0, LANCIA)); stati.push(gioca(stati[1], 0, tieni(0)));
+  stati.push(gioca(stato({ dadi: [2, 2, 3, 3, 4, 6] }), 0, LANCIA));
+  for (const s of stati) for (const seat of [null, 0, 1]){
+    const html = `${ui.table(uiState(s, seat))}${ui.moment(uiState(s, seat))}`;
+    assert.ok(!/soldi|scommess|vincit|premio|probabil|—|–/i.test(html), html);
+  }
 });

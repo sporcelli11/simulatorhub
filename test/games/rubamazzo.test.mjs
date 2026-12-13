@@ -424,3 +424,122 @@ test('rubamazzo, interfaccia con la somma: la carta in tavola in più prese fa s
   assert.ok(!ui.bersagli(sp, ['D9']).some((k) => /^g:/.test(k)));
 });
 function movesOf6(st){ return st.legal.filter((a) => a.card === 'D6'); }
+
+// ---------- Regia della TV (13/12) ----------
+const segni = (html) => Object.fromEntries([...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)].map(([, a]) => {
+  const at = Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
+  return [at.k.replace(/^scena-/, ''), { livello: Number(at.livello), titolo: at.titolo, sotto: at.sotto ?? '', carte: at.carte ?? '' }];
+}));
+const gente = (n) => Array.from({ length: n }, (_, seat) => ({ seat, name: ['Anna', 'Bruno', 'Carla', 'Dario'][seat] }));
+const vedi = (s, seat = null) => ({ table: { members: gente(s.n), phase: s.phase === 'over' ? 'fine' : 'partita' }, me: seat == null ? null : { seat },
+  view: rubamazzo.view(s, seat), legal: seat == null ? [] : rubamazzo.legal(s, seat), status: rubamazzo.status(s) });
+const posto = (html, seat) => html.match(new RegExp(`<div class="t-posto rm-posto[^"]*" data-k="rm-posto-${seat}">[\\s\\S]*?(?=<div class="t-posto rm-posto|<div class="t-centro)`))[0];
+
+test('rubamazzo, regia: sulla TV il mazzetto ha il conto con la parola («12 carte») e «In testa» su chi ne ha di più, se è uno solo', () => {
+  const s = state({ n: 3, hands: [['D1'], ['C2'], ['S3']], table: ['B4'], stock: ['C1', 'C5', 'C6'],
+    piles: [['B1', 'B2', 'B3', 'D4', 'D5'], ['C3'], []] });
+  const html = ui.table(vedi(s));
+  assert.match(posto(html, 0), /<span class="rm-dati"><span class="conta piccola rm-conta"[^>]*>[\s\S]*?<b class="conta-n">5<\/b> <span class="conta-parola">carte<\/span>[\s\S]*?<span class="stato-etichetta tono-ok targhetta rm-testa">[\s\S]*?In testa/);
+  assert.match(posto(html, 1), /<b class="conta-n">1<\/b> <span class="conta-parola">carta<\/span>/, 'una carta: «1 carta»');
+  assert.match(posto(html, 2), /class="rm-vuoto"[\s\S]*?<b class="conta-n">0<\/b> <span class="conta-parola">carte<\/span>/, 'il mazzetto vuoto: il posto piccolo e «0 carte»');
+  assert.equal((html.match(/In testa/g) || []).length, 1, 'una targhetta sola');
+  assert.match(posto(html, 0), /aria-label="Mazzetto di Anna: 5 carte prese"/, 'per chi legge con la voce, com’era');
+  // a pari merito nessuno è in testa; a zero nemmeno
+  assert.doesNotMatch(ui.table(vedi({ ...s, piles: [['B1', 'B2'], ['C3', 'C4'], []] })), /In testa/);
+  assert.doesNotMatch(ui.table(vedi({ ...s, piles: [[], [], []] })), /In testa/);
+  // sul telefono com'era: niente parola «carte», niente targhetta, il conto con «carte prese»
+  const tel = ui.table(vedi(s, 1));
+  assert.doesNotMatch(tel, /rm-dati|In testa/);
+  assert.match(posto(tel, 0), /<span class="conta-parola">carte prese<\/span>/);
+});
+
+test('rubamazzo, regia: il mazzo sta nella barra della TV («24 nel mazzo», poi «Ultima mano»), non più sotto la tavola; sul telefono dove era', () => {
+  const m = createMatch(rubamazzo, { seats: 2, seed: SEED });
+  const tv = vedi(m.state());
+  const barra = ui.avanza(tv);
+  assert.equal(barra.length, 1);
+  assert.match(barra[0], /^<span class="conta conta-lunga" data-k="conta-mazzo" role="img" aria-label="30 carte nel mazzo">[\s\S]*<b class="conta-n">30<\/b> <span class="conta-parola">nel mazzo<\/span>/);
+  assert.doesNotMatch(ui.table(tv), /rm-mazzo/, 'sulla TV al centro solo la tavola');
+  assert.match(ui.table(vedi(m.state(), 0)), /<span class="rm-mazzo">/, 'sul telefono il mazzo resta sotto la tavola');
+  const ultima = state({ hands: [['D1'], ['C2']], table: ['B4'], last: { seat: 1, card: 'C9', take: [], ruba: null, stolen: 0, stolenTop: null, n: 33 } });
+  assert.deepEqual(ui.avanza(vedi(ultima)), ['<span class="avanza-traguardo">Ultima mano</span>']);
+  assert.match(ui.table(vedi(ultima, 0)), /Ultima mano/, 'sul telefono la targhetta di sempre');
+  playOut(m);
+  assert.deepEqual(ui.avanza(vedi(m.state())), [], 'a partita finita niente');
+});
+
+test('rubamazzo, regia: «Comincia Anna» finché nessuno ha giocato; «Carte nuove» e «Ultima mano» una volta, dopo il fotogramma della presa', () => {
+  const m = createMatch(rubamazzo, { seats: 3, seed: SEED });
+  for (const seat of [null, 0, 2]){
+    const html = ui.table(vedi(m.state(), seat));
+    assert.deepEqual(segni(html.slice(html.indexOf('rm-centro')))['rubamazzo-avvio-1'], { livello: 2, titolo: seat === 0 ? 'Cominci tu' : 'Comincia Anna', sotto: '', carte: '' }, `posto ${seat}: una partita sola, niente «Smazzata»`);
+  }
+  m.act(0, m.legal(0)[0]);
+  assert.equal(segni(ui.table(vedi(m.state())))['rubamazzo-avvio-1'], undefined, 'dopo la prima carta non c’è più');
+  // l'ultima carta della mano prende: si danno tre carte a testa, nel mazzo ne restano 3
+  const last = { seat: 0, card: 'B2', take: [], ruba: null, stolen: 0, stolenTop: null, n: 5 };
+  const prima = state({ hands: [[], ['D9']], turn: 1, table: ['S9', 'B2'], stock: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C10'], last, moveNo: 5 });
+  const dopo = rubamazzo.apply(prima, 1, take('D9', 'S9'));
+  assert.deepEqual(dopo.hands.map((h) => h.length), [3, 3]);
+  assert.deepEqual(segni(ui.table(vedi(dopo)))['rm-nuove-3'], { livello: 2, titolo: 'Carte nuove', sotto: '', carte: '' });
+  const fr = ui.frames(vedi(prima), vedi(dopo));
+  assert.equal(fr.length, 2);
+  assert.deepEqual(Object.keys(segni(ui.table(fr[0].state))).filter((k) => /nuove|ultima/.test(k)), [], 'nel fotogramma della presa no');
+  assert.ok(segni(ui.table(fr[1].state))['rm-nuove-3'], 'dopo sì');
+  const dopo2 = rubamazzo.apply(dopo, 0, rubamazzo.legal(dopo, 0)[0]);
+  assert.deepEqual(Object.keys(segni(ui.table(vedi(dopo2)))).filter((k) => /nuove|ultima/.test(k)), [], 'dopo la prima carta della mano nuova non c’è più');
+  // le ultime carte del mazzo: «Ultima mano», non anche «Carte nuove»
+  const fine = rubamazzo.apply({ ...prima, stock: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'] }, 1, take('D9', 'S9'));
+  assert.equal(fine.stock.length, 0);
+  const sf = segni(ui.table(vedi(fine)));
+  assert.deepEqual(sf['rm-ultima-mano'], { livello: 2, titolo: 'Ultima mano', sotto: '', carte: '' });
+  assert.equal(Object.keys(sf).filter((k) => /nuove/.test(k)).length, 0);
+});
+
+test('rubamazzo, regia: «Mazzo rubato» dice quante carte aveva il mazzetto (last.stolen), uguale per tutti', () => {
+  const s0 = state({ n: 3, hands: [['D9', 'C4'], ['B1'], ['B2']], table: ['B4'], piles: [[], [], ['B3', 'C7', 'S7', 'B9']], stock: ['C1', 'C5', 'C6'] });
+  const s1 = rubamazzo.apply(s0, 0, ruba('D9', 2));
+  assert.equal(s1.last.stolen, 4);
+  for (const seat of [null, 0, 1]){
+    const fr = ui.frames(vedi(s0, seat), vedi(s1, seat));
+    assert.deepEqual(segni(ui.table(fr[0].state))[`rm-${s1.last.n}-furto-2`], { livello: 2, titolo: 'Mazzo rubato', sotto: '4 carte', carte: 'D9' }, `posto ${seat}`);
+  }
+  const uno = rubamazzo.apply({ ...s0, piles: [[], [], ['B9']] }, 0, ruba('D9', 2));
+  assert.equal(segni(ui.table(ui.frames(vedi({ ...s0, piles: [[], [], ['B9']] }), vedi(uno))[0].state))[`rm-${uno.last.n}-furto-2`].sotto, '1 carta');
+});
+
+test('rubamazzo, regia: a partita finita un fotogramma fa vedere a chi vanno le ultime carte, prima del pannello della fine', () => {
+  // Bruno ha preso per ultimo; Anna cala l'ultima carta: in tavola restano due carte e vanno a Bruno
+  const last = { seat: 1, card: 'C9', take: ['S9'], ruba: null, stolen: 0, stolenTop: null, n: 33 };
+  const prima = state({ hands: [['D3'], []], table: ['B4'], piles: [['D1'], ['B9', 'S9', 'C9']], lastTaker: 1, last, moveNo: 33 });
+  const dopo = rubamazzo.apply(prima, 0, lascia('D3'));
+  assert.equal(dopo.phase, 'over');
+  assert.deepEqual(dopo.summary.rest, { seat: 1, cards: ['B4', 'D3'] });
+  const fr = ui.frames(vedi(prima), vedi(dopo));
+  assert.equal(fr.length, 2, 'il fotogramma delle ultime carte, poi la fine');
+  const [u, f] = fr;
+  assert.equal(u.ms, 1800);
+  assert.equal(f.state.view.phase, 'over');
+  assert.equal(u.state.table.phase, 'partita', 'niente pannello della fine nel fotogramma');
+  assert.deepEqual(u.state.view.table, ['B4', 'D3']);
+  assert.deepEqual(u.state.view.piles[1], { count: 3, top: 'C9' }, 'il mazzetto di Bruno ancora senza le ultime carte, con la stessa cima');
+  const html = ui.table(u.state);
+  for (const c of ['B4', 'D3']) assert.match(html, new RegExp(`class="carta[^"]*rm-presa presa[^"]*"[^>]*data-card="${c}"`), `${c} va a Bruno`);
+  assert.match(posto(html, 1), /class="t-posto rm-posto p-alto prende"/, 'il posto di Bruno ha l’anello di chi prende');
+  assert.doesNotMatch(html, /Mazzo finito|rm-mazzo|scena-segno/, 'nessuna scena, niente mazzo');
+  assert.match(ui.moment(u.state), />Le ultime 2 carte vanno a Bruno</);
+  assert.deepEqual(ui.avanza(u.state), []);
+  // sul telefono: a Bruno «vanno a te», ad Anna il nome
+  assert.match(ui.hand(ui.frames(vedi(prima, 1), vedi(dopo, 1))[0].state), />Le ultime 2 carte vanno a te</);
+  assert.match(ui.hand(ui.frames(vedi(prima, 0), vedi(dopo, 0))[0].state), />Le ultime 2 carte vanno a Bruno</);
+  // l'ultima carta prende: prima la presa, poi le carte rimaste («L’ultima carta va ad Anna»)
+  const p2 = state({ hands: [['D4'], []], table: ['B4', 'S2'], piles: [['D1'], ['B9']], lastTaker: 1, last, moveNo: 33 });
+  const d2 = rubamazzo.apply(p2, 0, take('D4', 'B4'));
+  const fr2 = ui.frames(vedi(p2), vedi(d2));
+  assert.equal(fr2.length, 3);
+  assert.ok(fr2[0].state.view.showMove && !fr2[0].state.view.ultime, 'prima la presa');
+  assert.match(ui.moment(fr2[1].state), />L’ultima carta va ad Anna</);
+  // senza carte rimaste in tavola niente fotogramma in più
+  const p3 = state({ hands: [['D4'], []], table: ['B4'], piles: [['D1'], ['B9']], lastTaker: 1, last, moveNo: 33 });
+  assert.equal(ui.frames(vedi(p3), vedi(rubamazzo.apply(p3, 0, take('D4', 'B4')))).length, 2);
+});

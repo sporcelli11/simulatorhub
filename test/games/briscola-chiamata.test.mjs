@@ -6,6 +6,8 @@ import { createMatch, RuleError } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 import { deck40 } from '../../packages/engine/src/cards.js';
 import { cardPoints } from '../../games/briscola/rules.js';
+import ui from '../../games/briscola-chiamata/ui.js';
+import { testoVisibile } from '../../apps/hub/src/frasi.js';
 
 const SEED = '0123456789abcdef0123456789abcdef';
 const nuova = (options) => createMatch(chiamata, { seats: 5, seed: SEED, options });
@@ -198,4 +200,176 @@ test('briscola chiamata: il computer gioca solo mosse valide, a ogni livello, e 
       assert.ok(++guard < 3000, 'la partita non finisce');
     }
   }
+});
+
+// ---- Regia del tavolo (13 §5): chiamata al centro, «Passano tutti», «Chiama Bruno», fascia della parte, esito ----
+
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto, carte }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena'];
+/** Lo stato per l'interfaccia: seat null è la TV. */
+const stRegia = (s, seat = null) => ({ table: { members: NOMI.map((name, i) => ({ id: `g${i}`, seat: i, name })), phase: s.phase === 'over' ? 'fine' : 'partita' },
+  me: seat == null ? null : { seat }, view: chiamata.view(s, seat), legal: seat == null ? [] : chiamata.legal(s, seat), status: chiamata.status(s) });
+/** I posti disegnati: { seat, classi, html }. */
+const posti = (html) => [...html.matchAll(/<div class="bc-posto([^"]*)"[^>]*data-k="bc-posto-(\d)">([\s\S]*?)<\/div>\s*<\/div>/g)]
+  .map(([, classi, seat, dentro]) => ({ seat: Number(seat), classi: classi.trim().split(/\s+/), html: dentro }));
+const passanoTutti = (m) => { for (let k = 0; k < 5; k++) m.act(m.status().turn, { type: 'passo' }); };
+
+test('briscola chiamata regia: la vista dice quante volte si sono date le carte (mano), anche quando passano tutti', () => {
+  const m = nuova();
+  for (const seat of [null, 0, 1, 2, 3, 4]) assert.equal(chiamata.view(m.state(), seat).mano, 1);
+  passanoTutti(m);
+  const v = chiamata.view(m.state(), null);
+  assert.equal(v.mano, 2); assert.equal(v.deal, 1, 'la smazzata non conta'); assert.equal(v.phase, 'asta'); assert.equal(v.dealer, 4, 'ridà lo stesso mazziere');
+  finoAlGioco(m); finoAllaFine(m);
+  assert.equal(chiamata.view(m.state(), 2).mano, 2, 'a fine smazzata non cambia');
+  m.act(0, { type: 'avanti' });
+  assert.deepEqual([chiamata.view(m.state(), 3).mano, chiamata.view(m.state(), 3).deal], [3, 2]);
+});
+
+test('briscola chiamata regia: nella barra della TV chi deve chiamare o scegliere la briscola, con che cosa fa', () => {
+  const m = nuova();
+  const asta = ui.moment(stRegia(m.state()));
+  assert.match(asta, /<small>chiama o passa<\/small>$/);
+  assert.match(testoVisibile(asta), /Tocca ad Anna chiama o passa$/);
+  m.act(0, { type: 'chiama', rank: 10 });
+  for (let k = 0; k < 4; k++) m.act(m.status().turn, { type: 'passo' });
+  const seme = ui.moment(stRegia(m.state()));
+  assert.match(seme, /<small>sceglie la briscola<\/small>$/);
+  assert.match(testoVisibile(seme), /Tocca ad Anna sceglie la briscola$/);
+  m.act(0, { type: 'seme', suit: 'D' });
+  assert.match(testoVisibile(ui.moment(stRegia(m.state()))), /Tocca ad Anna$/, 'nel gioco solo di chi è il turno');
+});
+
+test('briscola chiamata regia: nell’asta e nella scelta del seme la chiamata in corso sta al centro, in grande', () => {
+  const m = nuova();
+  const centro = (s, seat = null) => {
+    const c = /<div class="bc-contratto bc-chiamata" data-evita>([\s\S]*?)<\/div>/.exec(ui.table(stRegia(s, seat)));
+    return c ? testoVisibile(c[1]) : null;
+  };
+  assert.equal(centro(m.state()), 'Chi chiama?');
+  m.act(0, { type: 'chiama', rank: 1 });
+  for (const seat of [null, 3]) assert.equal(centro(m.state(), seat), 'Si chiama l’asso di Anna');
+  assert.equal(centro(m.state(), 0), 'Si chiama l’asso hai chiamato tu', 'a chi ha chiamato, senza il suo nome (il giro di prova lo chiama «Tu»)');
+  m.act(1, { type: 'chiama', rank: 10 });
+  assert.equal(centro(m.state()), 'Si chiama il re di Bruno');
+  m.act(2, { type: 'chiama', rank: 2 });
+  assert.equal(centro(m.state()), 'Si chiama il due di Carla', 'il due a 61 si dice senza punti');
+  m.act(3, { type: 'chiama', rank: 2, punti: 65 });
+  assert.equal(centro(m.state()), 'Si chiama il due a 65 di Dario');
+  for (const seat of [4, 0, 1, 2]) m.act(seat, { type: 'passo' });
+  assert.equal(m.state().phase, 'seme');
+  assert.equal(centro(m.state()), 'Si chiama il due a 65 di Dario', 'nella scelta del seme resta la chiamata');
+  m.act(3, { type: 'seme', suit: 'C' });
+  assert.equal(centro(m.state()), null, 'nel gioco c’è la riga della carta chiamata');
+  assert.match(ui.table(stRegia(m.state())), /<div class="bc-contratto" data-evita>/);
+});
+
+test('briscola chiamata regia: se passano tutti, un fotogramma con tutti a «Passo» e la scena «Passano tutti»', () => {
+  const m = nuova();
+  for (let k = 0; k < 4; k++) m.act(m.status().turn, { type: 'passo' });
+  const prima = m.state();
+  m.act(m.status().turn, { type: 'passo' });
+  const dopo = m.state();
+  for (const seat of [null, 0, 4]){
+    const fr = ui.frames(stRegia(prima, seat), stRegia(dopo, seat));
+    assert.equal(fr.length, 2); assert.equal(fr[0].ms, 1500); assert.equal(fr[1].ms, 0);
+    const f = fr[0].state;
+    assert.deepEqual(f.legal, []); assert.equal(f.view.turn, null);
+    assert.deepEqual(f.view.asta.dentro, [false, false, false, false, false]);
+    assert.deepEqual(f.view.hand, prima.hands[seat] ?? undefined, 'nel fotogramma le carte di prima');
+    const html = ui.table(f);
+    assert.deepEqual(segni(html), [{ k: 'scena-bc-passano-1', livello: '2', titolo: 'Passano tutti', sotto: 'Si ridanno le carte' }]);
+    const p = posti(html);
+    assert.equal(p.length, seat == null ? 5 : 4);
+    assert.ok(p.every((x) => /Passo/.test(x.html)), 'tutti hanno passato');
+    assert.doesNotMatch(html, /bc-chiamata/, 'al centro non c’è la chiamata');
+    assert.equal(ui.moment(f), '');
+    assert.equal(fr[1].state.view.mano, 2);
+    assert.deepEqual(segni(ui.table(fr[1].state)), [], 'con le carte nuove la scena non c’è più');
+  }
+  const una = nuova(), p0 = una.state();
+  una.act(0, { type: 'passo' });
+  assert.deepEqual(ui.frames(stRegia(p0), stRegia(una.state())).map((f) => f.ms), [0], 'un passo solo: niente fotogramma');
+  passanoTutti(una);
+  const due = una.state(); passanoTutti(una);
+  assert.deepEqual(segni(ui.table(ui.frames(stRegia(due), stRegia(una.state()))[0].state)).map((x) => x.k), ['scena-bc-passano-2'], 'ogni volta una chiave nuova');
+});
+
+test('briscola chiamata regia: all’inizio del gioco «Chiama Anna», i punti da fare e la carta chiamata, finché nessuno gioca', () => {
+  const m = nuova();
+  finoAlGioco(m, 10, 'D');
+  for (const seat of [null, 0, 2]){
+    assert.deepEqual(segni(ui.table(stRegia(m.state(), seat))), [{ k: 'scena-bc-1-chiama', livello: '3', titolo: 'Chiama Anna', sotto: '61 punti da fare', carte: 'D10' }]);
+  }
+  m.act(0, { type: 'gioca', card: m.legal(0).find((a) => a.card !== 'D10').card });
+  assert.deepEqual(segni(ui.table(stRegia(m.state()))).filter((x) => /-chiama$/.test(x.k)), []);
+
+  const d = nuova();
+  d.act(0, { type: 'chiama', rank: 2 });
+  d.act(1, { type: 'chiama', rank: 2, punti: 70 });
+  for (let k = 0; k < 4; k++) d.act(d.status().turn, { type: 'passo' });
+  d.act(1, { type: 'seme', suit: 'S' });
+  assert.deepEqual(segni(ui.table(stRegia(d.state()))), [{ k: 'scena-bc-1-chiama', livello: '3', titolo: 'Chiama Bruno', sotto: '70 punti da fare', carte: 'S2' }]);
+});
+
+test('briscola chiamata regia: svelato il compagno, lui e il chiamante hanno la stessa fascia; prima nessuno', () => {
+  const m = nuova();
+  finoAlGioco(m, 10, 'D');
+  let guard = 0;
+  while (chiamata.view(m.state(), null).socio == null){
+    for (const seat of [null, 0, 1, 2, 3, 4]) assert.ok(posti(ui.table(stRegia(m.state(), seat))).every((p) => !p.classi.includes('bc-parte')));
+    const s = chiMuove(m); m.act(s, m.legal(s)[0]); assert.ok(++guard < 50);
+  }
+  const v = chiamata.view(m.state(), null);
+  const parte = [...new Set([v.chiamante, v.socio])].sort();
+  assert.deepEqual(posti(ui.table(stRegia(m.state()))).filter((p) => p.classi.includes('bc-parte')).map((p) => p.seat).sort(), parte);
+  for (const seat of [0, 1, 2, 3, 4]){
+    assert.deepEqual(posti(ui.table(stRegia(m.state(), seat))).filter((p) => p.classi.includes('bc-parte')).map((p) => p.seat).sort(), parte.filter((x) => x !== seat));
+  }
+});
+
+test('briscola chiamata regia: il mazziere ha la sua targhetta, solo lui', () => {
+  const m = nuova();
+  const conMazziere = (s, seat) => posti(ui.table(stRegia(s, seat))).filter((p) => /bc-mazziere/.test(p.html)).map((p) => p.seat);
+  assert.deepEqual(conMazziere(m.state(), null), [4]);
+  assert.match(posti(ui.table(stRegia(m.state()))).find((p) => p.seat === 4).html, />Mazziere</);
+  assert.deepEqual(conMazziere(m.state(), 0), [4]);
+  assert.deepEqual(conMazziere(m.state(), 4), [], 'sul telefono del mazziere il suo posto non c’è');
+  finoAlGioco(m); finoAllaFine(m); m.act(0, { type: 'avanti' });
+  assert.deepEqual(conMazziere(m.state(), null), [0], 'alla smazzata dopo il mazzo passa');
+});
+
+test('briscola chiamata regia: l’ultima presa della smazzata e della partita resta in vista, poi l’esito della chiamata', () => {
+  const m = nuova();
+  finoAlGioco(m, 10, 'D');
+  let guard = 0;
+  while (m.state().hands.some((h) => h.length > 0) && !(m.state().trick.length === 4 && m.state().hands.flat().length === 1)){
+    const s = chiMuove(m); m.act(s, m.legal(s)[0]); assert.ok(++guard < 60);
+  }
+  const prima = m.state(), ultimo = chiMuove(m), carta = m.legal(ultimo)[0];
+  const fine = chiamata.apply(prima, ultimo, carta);
+  const partitaFinita = chiamata.apply({ ...prima, dealNo: 4 }, ultimo, carta);
+  assert.equal(fine.phase, 'smazzata'); assert.equal(partitaFinita.phase, 'over');
+  for (const dopo of [fine, partitaFinita]) for (const seat of [null, 1]){
+    const fr = ui.frames(stRegia(prima, seat), stRegia(dopo, seat));
+    assert.equal(fr.length, 2); assert.equal(fr[0].ms, 1500);
+    const f = fr[0].state;
+    assert.equal(f.table.phase, 'partita', 'il tavolo resta in partita');
+    assert.equal(f.view.phase, 'play'); assert.equal(f.view.showWinner, dopo.lastTrick.winner);
+    const html = ui.table(f);
+    assert.equal((html.match(/class="bc-giocata/g) || []).length, 5);
+    assert.deepEqual(posti(html).filter((p) => p.classi.includes('prende')).map((p) => p.seat), seat === dopo.lastTrick.winner ? [] : [dopo.lastTrick.winner]);
+    assert.match(testoVisibile(ui.moment(f)), seat === dopo.lastTrick.winner ? /Prendi$/ : new RegExp(`Prende ${NOMI[dopo.lastTrick.winner]}$`));
+    assert.equal(fr[1].state.table.phase, dopo.phase === 'over' ? 'fine' : 'partita');
+  }
+  // l'esito della chiamata, se la partita va avanti
+  const esito = (s) => segni(ui.table(stRegia(s)));
+  const sm = fine.summary;
+  assert.deepEqual(esito(fine), [{ k: 'scena-bc-1-esito', livello: '3', titolo: sm.riuscita ? 'Chiamata riuscita' : 'Chiamata fallita', ...(sm.cappotto ? { sotto: 'Cappotto: vale doppio' } : {}) }]);
+  assert.deepEqual(esito({ ...fine, summary: { ...sm, riuscita: true, cappotto: false } }), [{ k: 'scena-bc-1-esito', livello: '3', titolo: 'Chiamata riuscita' }]);
+  assert.deepEqual(esito({ ...fine, summary: { ...sm, riuscita: false, cappotto: true } }), [{ k: 'scena-bc-1-esito', livello: '3', titolo: 'Chiamata fallita', sotto: 'Cappotto: vale doppio' }]);
+  assert.deepEqual(segni(ui.table(stRegia(fine, 3))).map((x) => x.titolo), [sm.riuscita ? 'Chiamata riuscita' : 'Chiamata fallita'], 'la stessa sui telefoni');
+  assert.deepEqual(esito(partitaFinita), [], 'a partita finita c’è il pannello della fine');
 });

@@ -185,3 +185,13 @@
   .tel-tavolo .sn.t-fila .sn-centro.sn-k4, .tel-tavolo .sn.t-fila .sn-centro.sn-k5 { --righe: 1; --fila: 5; }
   .tel-tavolo .sn.t-fila .sn-centro.sn-k6 { --fila: 5; }
 }
+/* ---- Regia della TV (13/12): nei riquadri d'angolo, accanto al segno, i nomi della coppia («● Anna e Carla»), solo
+   sullo schermo comune (ui.js, .sn-coppia-chi). Se nomi e conti non stanno su una riga, i conti vanno sotto i nomi e il
+   riquadro resta dentro la sua colonna; un nome troppo lungo finisce con i puntini. */
+.sn-coppia-chi { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; }
+.sn-coppia-nomi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
+.tv-tavolo .sn-coppia { flex-wrap: wrap; row-gap: 4px; max-width: 100%; border-radius: var(--r-3); }
+.tv-tavolo .sn-coppia-nomi { font-size: 1.1em; white-space: normal; line-height: 1.15; }
+/* sulla TV i due nomi vanno a capo solo tra l'uno e l'altro («Nonna Ada» / «e Zio Pino»), mai a metà di un nome */
+.tv-tavolo .sn-coppia-nomi > span { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }
+.tv-tavolo .sn-coppia-chi .squadra { flex: none; margin-right: .4em; }

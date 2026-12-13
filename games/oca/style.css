@@ -32,14 +32,23 @@
 .oc-ped.turno, .oc-ped.oc-cammina { z-index: 2; }
 .oc-ped .pedina.avatar { position: absolute; left: 63%; top: 57%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; width: var(--oc-ped); height: auto; aspect-ratio: 1; font-size: 3.2vh; box-shadow: 0 0 0 2px var(--avorio), 0 3px 0 2px rgba(0, 0, 0, .35); }
 .oc-ped.turno .pedina.avatar, .oc-ped.oc-vince .pedina.avatar { box-shadow: 0 0 0 3px var(--oro-400), 0 0 0 6px rgba(242, 179, 61, .45); }
+/* la pedina di turno salta una volta quando tocca a lei (ui.js, unaVolta): il salto è di un riquadro grande quanto la
+   casella, centrato dove sta la pedina, così la pedina cresce sul posto e non scivola verso il centro della casella */
+.oc-ped > .anima-una { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 63% 57%; }
 
 /* a lato (TV): i dadi dell'ultimo tiro, chi li ha lanciati, che cosa è successo; poi la casella di ognuno */
 .oc-tiro { flex: none; display: flex; flex-direction: column; align-items: center; gap: .8vh; padding: 1.2vh .6vw; border-radius: var(--r-2); background: var(--incasso); }
 .oc-dadi { display: inline-flex; gap: .5em; }
+/* accanto ai dadi la somma, ferma («= 7»); se nella colonna non c'è posto va sotto i dadi */
+.oc-tiro .oc-dadi { flex-wrap: wrap; align-items: center; justify-content: center; row-gap: .4vh; }
+.oc-somma { flex: none; display: inline-flex; align-items: center; font: var(--peso-titolo) 5.4vh/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
+.oc-uguale { margin-right: .15em; font-size: .8em; color: var(--testo-2); }
 .oc-dado { width: 8.5vh; height: 8.5vh; }
 .oc-dadi-vuoti .oc-dis { position: static; height: 8.5vh; opacity: .5; }
 .oc-chi { margin: 0; font-size: var(--fs-2); } .oc-chi .chi-fa { justify-content: center; }
 .oc-fatto { margin: 0; min-height: 2.5em; text-align: center; font: var(--peso-forte) var(--fs-2)/1.25 var(--font-testi); color: var(--attenzione-testo); }
+/* che cosa è successo: al più due righe (la scena dice già l'evento più importante) */
+.oc-fatto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .oc-posti { flex: 1 1 auto; min-height: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5vh; }
 .oc-posti li { flex: 0 1 5.4vh; min-height: 0; display: flex; align-items: center; gap: .4em; padding: 0 .5em; border-radius: var(--r-1); background: var(--incasso); font-size: var(--fs-2); }
 .oc-posti li.turno { box-shadow: inset 0 0 0 2px var(--oro-400); }
@@ -59,6 +68,7 @@
 .tel .oc-dis { height: 56%; right: 1px; bottom: 1px; }
 .tel .oc-ped .pedina.avatar { left: 71%; top: 66%; font-size: .8125rem; box-shadow: 0 0 0 1px var(--avorio), 0 2px 0 1px rgba(0, 0, 0, .35); }
 .tel .oc-ped.turno .pedina.avatar, .tel .oc-ped.oc-vince .pedina.avatar { box-shadow: 0 0 0 2px var(--oro-400), 0 0 0 4px rgba(242, 179, 61, .45); }
+.tel .oc-ped > .anima-una { transform-origin: 71% 66%; }
 .tel .oc-tanti .oc-via span { display: block; }
 .tel .oc-ped.oc-al-via, .tel .oc-pochi .oc-ped.oc-al-via { transform: translate(calc((1.1 + var(--k) * .95) * 100%), 693%); }
 /* con la TV: niente tabellone, solo la casella di ognuno */
@@ -90,8 +100,8 @@
    pedina compare sul tabellone al primo lancio; l'elenco prende tutta l'altezza. Fino a quattro il via resta com'era.
    `div.oc` vince sulle regole di prima senza riscriverle. */
 .tv-tavolo div.oc .oc-dove { display: none; }
-.tv-tavolo div.oc .oc-dado { width: 11vh; height: 11vh; }
-.tv-tavolo div.oc .oc-dadi-vuoti .oc-dis { height: 11vh; }
+.tv-tavolo div.oc .oc-dado { width: 10vh; height: 10vh; }   /* 11vh prima della somma accanto: con «= 12» non ci stavano */
+.tv-tavolo div.oc .oc-dadi-vuoti .oc-dis { height: 10vh; }
 .tv-tavolo div.oc .oc-posti { gap: .8vh; }
 .tv-tavolo div.oc .oc-posti li { flex-basis: 6.6vh; font-size: 1.15em; }
 .tv-tavolo div.oc.oc-tanti .oc-lato { grid-row: 1 / span 2; }

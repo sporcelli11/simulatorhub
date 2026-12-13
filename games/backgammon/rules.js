@@ -45,6 +45,9 @@
 //   cambi. Chi ha usato tutti i dadi non deve fare niente: il turno passa da solo.
 // - Tra una partita e l'altra dell'incontro il tavolo mostra il conto (fase 'riepilogo'); «avanti» (di chiunque dei
 //   due) rimette le pedine al via.
+// - Per la regia del tavolo (nessuna regola): s.ultimoTurno è la copia del turno appena finito ({ posto, dadi, mosse,
+//   passa }), presa in passaIlTurno prima di azzerare dadi e mosse, così telefoni e TV mostrano ancora i dadi spenti e
+//   le mosse fino al lancio dopo; s.last.n conta le azioni dall'inizio dell'incontro (una chiave per ogni evento).
 //
 // NON REALIZZATO (dichiarato): il dado del raddoppio (quindi niente regola di Crawford, niente Jacoby, niente
 // «beaver»), il raddoppio automatico al pari d'apertura, l'orologio, le varianti (acey-deucey, nackgammon, hypergammon).
@@ -266,10 +269,15 @@ function nuovaPartita(s){
   s.lancio = null; s.resto = []; s.mosse = [];
   s.apertura = { lanci: [null, null], pari: 0 };
   s.esito = null;
+  s.ultimoTurno = null;
   s.partita++;
 }
 const dado = (s) => Number(s.dadi[s.i++ % s.dadi.length]);
-function passaIlTurno(s, posto){
+/** Il numero della prossima azione (s.last.n): conta le azioni dall'inizio dell'incontro. */
+const prossimo = (s) => (s.last?.n || 0) + 1;
+/** Il turno passa all'altro; prima si copia il turno appena finito (s.ultimoTurno: solo per mostrarlo, nessuna regola). */
+function passaIlTurno(s, posto, passa = false){
+  s.ultimoTurno = { posto, dadi: s.lancio ? s.lancio.slice() : [], mosse: s.mosse.map((m) => ({ ...m })), passa };
   s.turn = altro(posto); s.phase = 'lancio'; s.lancio = null; s.resto = []; s.mosse = [];
 }
 
@@ -307,8 +315,9 @@ export default {
     if (state.phase === 'riepilogo'){
       if (tipo !== 'avanti') throw new RuleError('La partita è finita: ora si rimettono le pedine al via.');
       const s = structuredClone(state);
+      const n = prossimo(s);
       nuovaPartita(s);
-      s.last = { type: 'avanti', posto: seat };
+      s.last = { type: 'avanti', posto: seat, n };
       return s;
     }
     if (state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
@@ -318,7 +327,7 @@ export default {
       if (tipo !== 'lancia') throw new RuleError('Si comincia lanciando un dado a testa.');
       const d = dado(s);
       s.apertura.lanci[seat] = d;
-      s.last = { type: 'lancia', posto: seat, dadi: [d], apertura: true };
+      s.last = { type: 'lancia', posto: seat, dadi: [d], apertura: true, n: prossimo(s) };
       if (seat === 0){ s.turn = 1; return s; }
       const [d0, d1] = s.apertura.lanci;
       if (d0 === d1){
@@ -341,7 +350,7 @@ export default {
       s.resto = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
       s.mosse = [];
       s.phase = 'mossa';
-      s.last = { type: 'lancia', posto: seat, dadi: [d1, d2] };
+      s.last = { type: 'lancia', posto: seat, dadi: [d1, d2], n: prossimo(s) };
       return s;
     }
 
@@ -349,8 +358,8 @@ export default {
     const valide = mosseValide(s, seat);
     if (tipo === 'passa'){
       if (valide.length) throw new RuleError('Puoi ancora muovere: i dadi si usano tutti, se si può.');
-      s.last = { type: 'passa', posto: seat, dadi: s.resto.slice() };
-      passaIlTurno(s, seat);
+      s.last = { type: 'passa', posto: seat, dadi: s.resto.slice(), n: prossimo(s) };
+      passaIlTurno(s, seat, true);
       return s;
     }
     if (tipo !== 'muovi') throw new RuleError('Ora si muove una pedina.');
@@ -370,7 +379,7 @@ export default {
       p.posto = seat; p.n++;
     }
     s.resto = senza(s.resto, d);
-    s.last = { type: 'muovi', posto: seat, da, a, dado: d, colpita };
+    s.last = { type: 'muovi', posto: seat, da, a, dado: d, colpita, n: prossimo(s) };
     s.mosse.push({ da, a, dado: d, colpita });
 
     if (s.fuori[seat] === PEDINE){
@@ -402,6 +411,8 @@ export default {
       punti: s.options.punti, punteggio: s.punteggio.slice(), partita: s.partita,
       esito: s.esito ? { ...s.esito } : null,
       storia: s.storia.map((x) => ({ ...x })),
+      // il turno appena finito (dadi e mosse), per mostrarlo fino al lancio dopo: una copia, niente di nascosto
+      ultimoTurno: s.ultimoTurno ? { posto: s.ultimoTurno.posto, dadi: s.ultimoTurno.dadi.slice(), mosse: s.ultimoTurno.mosse.map((m) => ({ ...m })), passa: s.ultimoTurno.passa } : null,
     };
     if (seat != null) v.seat = seat;
     return v;

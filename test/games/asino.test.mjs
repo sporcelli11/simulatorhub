@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import game, { CARTA, FISSA } from '../../games/asino/rules.js';
 import { chooseMove } from '../../games/asino/bot.js';
-import ui from '../../games/asino/ui.js';
+import ui, { FINE_MS } from '../../games/asino/ui.js';
 import { createMatch, replay, RuleError } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 import { deck40, rankOf } from '../../packages/engine/src/cards.js';
@@ -238,4 +238,119 @@ test('asino: mazzo sigillato — le carte date sono quelle di prima dello scarto
   assert.equal(racc.date.length, 1);
   assert.deepEqual(racc.date[0].posti.map((h) => h.length), [13, 13, 13]);
   for (const p of [0, 1, 2]) for (const c of viste[p]) assert.ok(racc.avute[p].includes(c), `posto ${p}: ${c}`);
+});
+
+// ---------- regia del tavolo (13 §5): avvio, barra, «Dà una carta», «Salvo!» prima di «Coppia!», fine ----------
+
+/** Lo stato come lo riceve uno schermo, da uno stato a mano (stato()). */
+const stDi = (s, seat = null) => ({ view: game.view(s, seat), legal: seat == null ? [] : game.legal(s, seat), status: game.status(s), me: seat == null ? null : { seat },
+  table: { members: Array.from({ length: s.n }, (_, i) => ({ seat: i, name: NAMES[i], id: `m${i}` })) } });
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+/** Dove sta il segno con quel titolo: il numero della casella nella pagina o 'centro' (dopo i posti). */
+function dove(html, titolo){
+  const i = html.indexOf(`data-titolo="${titolo}"`);
+  if (i < 0) return null;
+  if (i > html.lastIndexOf('\n      </div></div>')) return 'centro';   // la fine dell'ultimo posto e di .as-giocatori
+  return [...html.matchAll(/<div class="as-posto[ "]/g)].filter((m) => m.index < i).length - 1;
+}
+const escHTML = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+test('asino regia: all’inizio «Comincia Anna» (livello 2, al centro), sul telefono di chi comincia «Cominci tu», finché nessuno ha pescato', () => {
+  const m = createMatch(game, { seats: 4, seed: SEED });
+  const t = m.status().turn, attesa = [{ k: 'scena-asino-avvio-1', livello: '2', titolo: escHTML(`Comincia ${NAMES[t]}`) }];
+  const tv = ui.table(stFor(m, null));
+  assert.deepEqual(segni(tv), attesa);
+  assert.equal(dove(tv, attesa[0].titolo), 'centro');
+  for (const seat of [0, 1, 2, 3]) assert.deepEqual(segni(ui.table(stFor(m, seat))), seat === t ? [{ ...attesa[0], titolo: 'Cominci tu' }] : attesa, `telefono ${seat}`);
+  m.act(t, m.legal(t)[0]);
+  assert.ok(!segni(ui.table(stFor(m, null))).some((x) => x.k === 'scena-asino-avvio-1'), 'dopo la prima pesca non c’è più');
+});
+
+test('asino regia: nella barra della TV quale carta è l’asino (varianti) e quante carte restano', () => {
+  const quante = (m) => m.view(null).counts.reduce((a, b) => a + b, 0);
+  const b = createMatch(game, { seats: 3, seed: SEED });
+  assert.deepEqual(ui.avanza(stFor(b, null)), [`<span class="avanza-traguardo">restano ${quante(b)} carte</span>`], '«Una a caso»: l’asino non lo sa nessuno');
+  const v = createMatch(game, { seats: 3, seed: SEED, options: { carta: CARTA.vecia } });
+  assert.equal(ui.avanza(stFor(v, null))[0], '<span class="avanza-traguardo">l’asino è il fante di spade</span>');
+  const g = createMatch(game, { seats: 3, seed: SEED, options: { carta: CARTA.gatto } });
+  assert.equal(ui.avanza(stFor(g, null))[0], '<span class="avanza-traguardo">l’asino è il tre di bastoni</span>');
+  const c = createMatch(game, { seats: 3, seed: SEED, options: { carta: CARTA.ciuccio } });
+  assert.deepEqual(ui.avanza(stFor(c, null)), ['<span class="avanza-traguardo">l’asino è un cavallo</span>', `<span class="avanza-traguardo">restano ${quante(c)} carte</span>`]);
+  const t = b.status().turn; b.act(t, b.legal(t)[0]);
+  assert.equal(ui.avanza(stFor(b, null))[0], `<span class="avanza-traguardo">restano ${quante(b)} carte</span>`, 'il numero segue la partita');
+  assert.deepEqual(ui.avanza({ view: { counts: [1, 0, 0], carta: CARTA.caso, fissa: null } }), ['<span class="avanza-traguardo">resta 1 carta</span>']);
+});
+
+test('asino regia: «Dà una carta» sul posto da cui si pesca, «Pesca» su chi pesca', () => {
+  const m = createMatch(game, { seats: 4, seed: SEED });
+  const { turn, from } = m.view(null);
+  const posti = ui.table(stFor(m, null)).split(/<div class="as-posto[ "]/).slice(1);
+  assert.deepEqual(posti.map((x) => x.includes('<span>Dà una carta</span>')), [0, 1, 2, 3].map((p) => p === from));
+  assert.ok(posti[from].includes('<span class="stato-etichetta tono-attenzione targhetta as-da-carta">'));
+  assert.match(posti[turn], /<span>Pesca<\/span>/);
+  assert.ok(!ui.table(stFor(m, from)).includes('Dà una carta'), 'sul telefono di chi dà la carta il suo posto non c’è');
+});
+
+test('asino regia: «Salvo!» (livello 2) con il nome di chi resta senza carte, prima di «Coppia!» della stessa mossa', () => {
+  // 2 pesca l'unica carta di 1: Bruno è salvo, niente coppia
+  const x = game.apply(stato({ hands: [['D2', 'C5'], ['S7'], ['S3', 'D4']], turn: 2, from: 1 }), 2, pesca(0));
+  assert.deepEqual(x.last.salvi, [1]);
+  const tv = ui.table(stDi(x));
+  assert.deepEqual(segni(tv), [{ k: 'scena-as-salvo-1', livello: '2', titolo: 'Salvo!', sotto: 'Bruno' }]);
+  assert.equal(dove(tv, 'Salvo!'), 1, 'al posto di Bruno');
+  assert.equal(dove(ui.table(stDi(x, 0)), 'Salvo!'), 0, 'sul telefono di Anna il posto di Bruno è il primo');
+  assert.deepEqual(segni(ui.table(stDi(x, 1))), [{ k: 'scena-as-salvo-1', livello: '2', titolo: 'Salvo!' }], 'sul telefono di Bruno senza nome');
+  assert.equal(dove(ui.table(stDi(x, 1)), 'Salvo!'), 'centro');
+  // 0 pesca l'unica carta di 1 e fa coppia: «Salvo!» (al posto di Bruno, dopo quello di Anna) e poi «Coppia!» al centro
+  const y = game.apply(stato({ hands: [['D2', 'C5'], ['S2'], ['S3', 'D4'], ['B6', 'C7']], turn: 0, from: 1 }), 0, pesca(0));
+  assert.deepEqual([y.last.salvi, y.last.pair], [[1], ['D2', 'S2']]);
+  const ty = ui.table(stDi(y));
+  assert.deepEqual(segni(ty).map((s) => s.titolo), ['Salvo!', 'Coppia!']);
+  assert.deepEqual([dove(ty, 'Salvo!'), dove(ty, 'Coppia!')], [1, 'centro']);
+  // 3 pesca l'unica carta di 2 e fa coppia: «Salvo!» al posto di 2, «Coppia!» al suo posto, dopo
+  const z = game.apply(stato({ hands: [['C5', 'B6'], ['D7'], ['S2'], ['D2', 'C4']], turn: 3, from: 2 }), 3, pesca(0));
+  const tz = ui.table(stDi(z));
+  assert.deepEqual(segni(tz).map((s) => [s.titolo, s.sotto]), [['Salvo!', escHTML(NAMES[2])], ['Coppia!', undefined]]);
+  assert.deepEqual([dove(tz, 'Salvo!'), dove(tz, 'Coppia!')], [2, 3]);
+  // tutti e due salvi: «Salvi!» con i due nomi, al centro, prima di «Coppia!»
+  const w = game.apply(stato({ hands: [['D2'], ['S2'], ['S3', 'D4'], ['B6', 'C7']], turn: 0, from: 1 }), 0, pesca(0));
+  assert.deepEqual(w.last.salvi, [1, 0]);
+  const tw = ui.table(stDi(w));
+  assert.deepEqual(segni(tw).map((s) => [s.titolo, s.sotto]), [['Salvi!', 'Bruno e Anna'], ['Coppia!', undefined]]);
+  assert.deepEqual([dove(tw, 'Salvi!'), dove(tw, 'Coppia!')], ['centro', 'centro']);
+  // l'ultima mossa della partita: niente scene (c'è la fine)
+  const o = game.apply(stato({ hands: [['D2'], ['B9'], ['S2']], turn: 0, from: 2 }), 0, pesca(0));
+  assert.equal(o.phase, 'over');
+  assert.deepEqual(segni(ui.table(stDi(o))), []);
+});
+
+test('asino regia: alla fine il tavolo resta 2 s con l’asino in evidenza, poi il pannello', () => {
+  const m = createMatch(game, { seats: 4, seed: SEED });
+  let prima, primaTel;
+  const r = finisci(m, (l) => l[0], () => {});
+  // rifà la partita per tenere lo stato prima dell'ultima pesca
+  const n = createMatch(game, { seats: 4, seed: SEED });
+  while (!n.status().over){ prima = stFor(n, null); primaTel = stFor(n, r.loser); const t = n.status().turn; n.act(t, n.legal(t)[0]); }
+  const fine = stFor(n, null);
+  const fr = ui.frames(prima, fine);
+  assert.equal(fr.length, 2);
+  assert.equal(fr[0].ms, FINE_MS);
+  assert.equal(FINE_MS, 2000);
+  assert.equal(fr[0].state.table.phase, 'partita', 'il tavolo, non ancora la fine');
+  assert.deepEqual(fr[0].state.legal, []);
+  assert.deepEqual(fr[1], { state: fine, ms: 0 });
+  const html = ui.table(fr[0].state);
+  assert.match(html, new RegExp(`<div class="as-posto[^"]* as-asino[^"]*"[^>]*data-k="as-posto-${r.loser}"`));
+  assert.ok(html.includes(`data-card="${r.asino}"`) && html.includes('as-asino-carta'));
+  assert.deepEqual(segni(html), [], 'niente scene alla fine');
+  assert.ok(!html.includes('Dà una carta'));
+  assert.match(ui.hand(ui.frames(primaTel, stFor(n, r.loser))[0].state), /Sei l’asino/);
+  assert.match(ui.hand(stFor(n, r.winners[0])), /Sei salvo/);
+  // già finita, o senza lo stato di prima, o a metà partita: nessun fotogramma in più
+  assert.equal(ui.frames(fine, fine).length, 1);
+  assert.equal(ui.frames(null, fine).length, 1);
+  const k = createMatch(game, { seats: 4, seed: SEED });
+  assert.equal(ui.frames(stFor(k, null), stFor(k, null)).length, 1);
 });

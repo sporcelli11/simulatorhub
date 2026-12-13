@@ -4,19 +4,31 @@
 //   non ha mai la parola da mimare). Sul telefono lo stesso in piccolo: punti, tempo, chi mima.
 // hand(): sul telefono. Al mimo: «Via», poi la parola enorme con la categoria e due pulsanti, «Indovinata» e «Passo».
 //   Agli altri: chi mima e se indovinano loro. Al capotavola, se il telefono del mimo è sparito: «Chiudi il turno».
-// Il tempo: orologio.js (conto alla rovescia locale a ogni schermo; allo scadere il telefono del mimo manda «tempo»).
+// Il tempo: orologio.js (conto alla rovescia locale a ogni schermo; allo scadere il telefono del mimo manda «tempo»;
+//   entrando negli ultimi 10 secondi il tempo dà un solo impulso).
+// moment() (la TV, in basso): prima del «Via» chi deve darlo, durante il turno chi indovina.
+// Regia (13 §5): prima del «Via» il prossimo mimo in grande (pedina, «Mima Anna», «per i Gialli») e il riepilogo del
+//   turno appena finito più piccolo; durante il turno il conto delle parole e dei passi («3 parole · 2 passi») e al
+//   più le ultime 6 parole indovinate («e altre 4»). Mai la parola da mimare né quelle passate: la vista non le ha.
 // Tocchi: data-act="mm-via" (la mossa «via»: data-act="via" è il «Via!» del tavolo), "indovinata", "passo", "tempo" (nascosto, lo tocca l'orologio), "avanti".
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, conta, pedina, tuoTurno, scena, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, segniPosto, conSegno, nomeDi, scollegatoDi, dettagli } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, conta, pedina, tuoTurno, scena, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, segniPosto, conSegno, nomeDi, scollegatoDi, dettagli, tocca } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { tempoDi, mmss, POCO } from './orologio.js';
 import { figurinaUnaVolta, unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 
 /** I nomi delle squadre: 0 i posti pari (il tondo giallo), 1 i dispari (il quadrato azzurro), come le coppie. */
 export const SQUADRE = Object.freeze(['Gialli', 'Azzurri']);
+/** La squadra con l'articolo: «i Gialli», «gli Azzurri» (prima la fine diceva «Vincono i Azzurri»). */
+export const conArticolo = (team) => (team ? 'gli Azzurri' : 'i Gialli');
 const segno = (team) => `<span class="squadra${team ? ' b' : ''}" role="img" aria-label="${team ? 'Squadra azzurra' : 'Squadra gialla'}"></span>`;
 const who = (st, seat) => esc(nomeDi(st, seat));
 export const paroleText = (n) => (n === 1 ? '1 parola' : `${n} parole`);
+export const passiText = (n) => (n === 1 ? '1 passo' : `${n} passi`);
+/** «3 parole · 2 passi»; i passi solo se ce ne sono. */
+export const contoText = (parole, passi) => `${paroleText(parole)}${passi ? ` · ${passiText(passi)}` : ''}`;
+/** Durante il turno, quante parole indovinate si vedono al più (le ultime); le altre sono «e altre 4». */
+export const ULTIME = 6;
 const postiDi = (v, team) => v.teams.map((t, i) => (t === team ? i : -1)).filter((i) => i >= 0);
 const haMossa = (st, type) => (st.legal || []).some((a) => a.type === type);
 /** Una parola lunga («direttore d’orchestra») si scrive più piccola. */
@@ -41,28 +53,47 @@ function squadraHTML(st, team){
   </div>`;
 }
 
-/** Le parole di un turno, a pillole (solo quelle indovinate). */
-const pillole = (parole, turno = null) => (parole.length ? `<span class="mm-parole" role="list">${parole.map((p, i) => {
-  const pill = `<span class="mm-pillola" role="listitem">${esc(p)}</span>`;
-  // mentre si mima, la parola appena indovinata salta fuori una volta (figurine.js)
-  return turno == null ? pill : unaVolta(pill, `mm-p-${turno}-${i}`, { classe: 'au-salta' });
-}).join('')}</span>` : '');
+/** Le parole di un turno, a pillole (solo quelle indovinate). Durante il turno (turno dato) al più le ULTIME, con
+ *  «e altre 4» per quelle prima; nel riepilogo tutte. */
+function pillole(parole, turno = null){
+  if (!parole.length) return '';
+  const da = turno == null ? 0 : Math.max(0, parole.length - ULTIME);
+  const altre = da ? `<span class="mm-altre">e altre ${da}</span>` : '';
+  return `<span class="mm-parole" role="list">${parole.slice(da).map((p, j) => {
+    const pill = `<span class="mm-pillola" role="listitem">${esc(p)}</span>`;
+    // mentre si mima, la parola appena indovinata salta fuori una volta (figurine.js): la chiave è il suo numero nel
+    // turno, così quelle già viste restano ferme anche quando la prima esce dalla fila
+    return turno == null ? pill : unaVolta(pill, `mm-p-${turno}-${da + j}`, { classe: 'au-salta' });
+  }).join('')}${altre}</span>`;
+}
+
+/** Il prossimo mimo in grande, prima del «Via»: la pedina con l'anello, «Mima Anna», «per i Gialli». */
+function prossimoHTML(st){
+  const v = st.view;
+  return `<p class="mm-chi-mima mm-grande">${pedina(st, v.mimo, { classe: 'turno' })}<span class="mm-grande-testo"><span class="mm-grande-nome">${st.me?.seat === v.mimo ? 'Mimi tu' : `Mima ${who(st, v.mimo)}`}</span><span class="mm-per">${segno(v.squadra)}<span>per ${conArticolo(v.squadra)}</span></span></span>${segniPosto(st, v.mimo)}</p>`;
+}
 
 /** Il centro: chi mima, il tempo, le parole indovinate nel turno (o quelle del turno appena finito). */
 function centro(st){
   const v = st.view;
   if (v.phase === 'over') return '';
-  const mima = chiFa(chiDi(st, v.mimo), { testo: st.me?.seat === v.mimo ? 'Mimi tu' : `Mima ${who(st, v.mimo)}`, anello: 'turno' });
   if (v.phase === 'mima'){
+    const mima = chiFa(chiDi(st, v.mimo), { testo: st.me?.seat === v.mimo ? 'Mimi tu' : `Mima ${who(st, v.mimo)}`, anello: 'turno' });
+    const n = v.indovinate.length;
+    // il conto: le parole indovinate (l'applauso una volta a ogni parola) e, se ci sono, i passi
     return `<div class="mm-centro"><p class="mm-chi-mima">${mima}${segno(v.squadra)}</p>${tempoHTML(st)}
-      <p class="mm-conto">${v.indovinate.length ? figurinaUnaVolta('applauso', `mm-ok-${v.turno}-${v.indovinate.length}`, { classe: 'mm-fig' }) : ''}${conta('punti', v.indovinate.length, paroleText(v.indovinate.length), { parola: v.indovinate.length === 1 ? 'parola' : 'parole' })}</p>${pillole(v.indovinate, v.turno)}</div>`;
+      <p class="mm-conto">${n ? figurinaUnaVolta('applauso', `mm-ok-${v.turno}-${n}`, { classe: 'mm-fig' }) : ''}${conta('punti', n, paroleText(n), { parola: n === 1 ? 'parola' : 'parole' })}${v.passi ? `<span class="mm-passi">· ${passiText(v.passi)}</span>` : ''}</p>${pillole(v.indovinate, v.turno)}</div>`;
   }
-  // tra un turno e l'altro: «Tempo!» una volta (scena, 13 §5), il turno appena finito e chi mima adesso
+  // tra un turno e l'altro: «Tempo!» una volta (scena, 13 §5), il turno appena finito (più piccolo) e il prossimo mimo
+  // in grande
   const u = v.ultimo;
   const tempo = u && !u.saltato ? scena({ livello: 3, titolo: 'Tempo!', sotto: paroleText(u.parole.length), chiave: `mm-tempo-${v.turno}`, figura: 'clessidra' }) : '';
-  const prima = u && !u.saltato ? `<div class="mm-ultimo"><p class="mm-ultimo-chi">${segno(u.team)}<span>${who(st, u.seat)}: ${paroleText(u.parole.length)}</span></p>${pillole(u.parole)}</div>` : '';
-  return `<div class="mm-centro">${tempo}${prima}<p class="mm-chi-mima">${mima}${segno(v.squadra)}</p>${tempoHTML(st)}</div>`;
+  const prima = u && !u.saltato ? `<div class="mm-ultimo"><p class="mm-ultimo-chi">${segno(u.team)}<span>${who(st, u.seat)}: ${contoText(u.parole.length, u.passi)}</span></p>${pillole(u.parole)}</div>` : '';
+  return `<div class="mm-centro">${tempo}${prima}${prossimoHTML(st)}${tempoHTML(st)}</div>`;
 }
+
+/** Il segno della squadra solo per l'occhio (nel momento la frase dice già la squadra). */
+const segnoMuto = (team) => `<span class="squadra${team ? ' b' : ''}" aria-hidden="true"></span>`;
 
 const turnoN = (v) => conta('giro', `${v.turno} di ${v.turni}`, `Turno ${v.turno} di ${v.turni}`, { parola: 'turno', prima: true });
 
@@ -72,6 +103,15 @@ export default {
   /** A che punto è la partita: nella barra del telefono e in quella della TV. */
   conti(st){ return turnoN(st.view); },
   avanza(st){ return [turnoN(st.view)]; },
+
+  /** TV, in basso: prima del «Via» «Tocca ad Anna <small>dà il via dal telefono</small>»; durante il turno
+   *  «Indovinano i Gialli <small>a voce</small>». */
+  moment(st){
+    const v = st.view;
+    if (v.phase === 'pronti') return `${tocca(st, v.mimo)} <small>dà il via dal telefono</small>`;
+    if (v.phase === 'mima') return `<span class="chi-fa">${segnoMuto(v.squadra)}<span class="chi-fa-testo">Indovinano ${conArticolo(v.squadra)}</span></span> <small>a voce</small>`;
+    return '';
+  },
 
   table(st){
     const v = st.view;
@@ -118,7 +158,7 @@ export default {
     const r = st.status.result, v = st.view;
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const ordine = [0, 1].sort((a, b) => r.points[b] - r.points[a] || a - b);
-    const title = r.draw ? `Pari: ${r.points[0]} a ${r.points[1]}` : mine == null ? `Vincono i ${SQUADRE[r.winners[0]]}` : r.winners[0] === mine ? 'Avete vinto' : `Vincono i ${SQUADRE[r.winners[0]]}`;
+    const title = r.draw ? `Pari: ${r.points[0]} a ${r.points[1]}` : mine == null ? `Vincono ${conArticolo(r.winners[0])}` : r.winners[0] === mine ? 'Avete vinto' : `Vincono ${conArticolo(r.winners[0])}`;
     const nomi = (team) => postiDi(v, team).map((s) => who(st, s)).join(', ');
     const righe = ordine.map((t) => `<li${rigaFine({ vince: r.winners.includes(t), mio: t === mine })} aria-label="${SQUADRE[t]} (${nomi(t)}): ${paroleText(r.points[t])}"><span class="fine-chi mm-fine-sq">${segno(t)}<span class="mm-fine-nomi"><span class="mm-fine-nome">${SQUADRE[t]}</span><small>${nomi(t)}</small></span></span>${valoreFine(r.points[t], { parola: r.points[t] === 1 ? 'parola' : 'parole' })}</li>`).join('');
     // chi ha fatto indovinare di più, nei dettagli (chiusi sul telefono, aperti sulla TV)

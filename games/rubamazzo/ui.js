@@ -14,6 +14,7 @@ import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, aN
 import { TAVOLO, DROP_TAVOLO, inTavola, inGruppo, cartaScelta, gruppiPresa, alzataPresa, facceGruppo } from '../../apps/hub/src/arrivi.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 import { coppaFine } from '../../apps/hub/src/figurine.js';
+import { segniSmazzata } from '../scopa/ui.js';
 
 const PLACES = { 2: ['basso', 'alto'], 3: ['basso', 'destra', 'sinistra'], 4: ['basso', 'destra', 'alto', 'sinistra'] };
 const placeOf = (seat, viewer, n) => PLACES[n][(seat - viewer + n) % n];
@@ -35,14 +36,44 @@ const mossa = (st, mv) => (mv.ruba != null ? chiFa(chiDi(st, mv.seat), { testo: 
  *  dorsi, si leggeva come le carte in mano). Anche nella barra del telefono
  *  «carte prese»: «prese» da sole sono le mani vinte (revisione del 06/12). */
 const mazzetto = (n, etichetta, opts = {}) => conta('prese', n, etichetta, { parola: parolaPrese(n), ...opts });
+/** Quanto resta in vista il fotogramma delle ultime carte, a partita finita, prima del pannello della fine. */
+const PAUSA_ULTIME = 1800;
+/** A chi vanno le carte rimaste in tavola a partita finita (il fotogramma di frames, view.ultime = summary.rest):
+ *  «Le ultime 3 carte vanno ad Anna», «L’ultima carta va a Bruno»; a chi le prende «… vanno a te». */
+const ultimeCarte = (st, r) => {
+  const n = r.cards.length, a = st.me?.seat === r.seat ? 'a te' : esc(aNome(nameOf(st, r.seat)));
+  return chiFa(chiDi(st, r.seat), { testo: n === 1 ? `L’ultima carta va ${a}` : `Le ultime ${n} carte vanno ${a}`, anello: 'prende' });
+};
 
+/** Il fotogramma delle ultime carte (frames): lo stato finito mostrato ancora in gioco, in tavola le carte rimaste,
+ *  il mazzetto di chi le prende ancora senza di loro (vanno sotto: la carta in cima resta quella). → [] o [{ state, ms }] */
+function ultimeFrame(next){
+  const v = next.view, rest = v.phase === 'over' ? v.summary?.rest : null;
+  if (!rest?.cards?.length) return [];
+  const piles = v.piles.map((p, i) => {
+    if (i !== rest.seat) return p;
+    const count = p.count - rest.cards.length;
+    return { count, top: count > 0 ? p.top : null };
+  });
+  const view = { ...v, phase: 'play', summary: null, table: rest.cards, piles, turn: null, showMove: null, ultime: rest };
+  return [{ state: { ...next, legal: [], table: { ...next.table, phase: 'partita' }, view }, ms: PAUSA_ULTIME }];
+}
 
 export default {
   /** Il momento della TV (tv.js): la presa o il furto appena fatti, poi di chi è il turno. */
   moment(st){
     const v = st.view, mv = v.showMove;
+    if (v.ultime) return ultimeCarte(st, v.ultime);
     if (mv) return mossa(st, mv);
     return v.turn != null ? tocca(st, v.turn) : '';
+  },
+
+  /** A che punto è la partita, sulla TV (tv.js): quante carte restano nel mazzo, poi «Ultima mano». Il gioco non ha
+   *  smazzate e il mazzo è l'unico orologio; sulla TV sta qui e non più sotto la tavola (lì faceva posto ai mazzetti). */
+  avanza(st){
+    const v = st.view;
+    if (v.phase !== 'play' || v.ultime) return [];
+    return [v.stockCount > 0 ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel mazzo`, { parola: 'nel mazzo' }) : '<span class="avanza-traguardo">Ultima mano</span>'];
   },
 
   /** Il tuo mazzetto nella barra (09 §4): quante carte ci sono, quando ce ne sono (R12). */
@@ -51,13 +82,17 @@ export default {
     return n ? mazzetto(n, `${count(n, 'carta presa', 'carte prese')} nel tuo mazzetto`) : '';
   },
 
-  /** Fotogrammi: dopo una presa o un furto si vede per un attimo che cosa è stato preso, poi le carte vanno al mazzetto. */
+  /** Fotogrammi: dopo una presa o un furto si vede per un attimo che cosa è stato preso, poi le carte vanno al mazzetto.
+   *  A partita finita, prima del pannello della fine, le carte rimaste in tavola si vedono andare a chi ha preso per
+   *  ultimo (summary.rest, view.ultime: un campo del solo fotogramma). Se prima c'è la presa, coda.js la accorcia
+   *  (CORTA), perché dietro aspetta un'altra scena. */
   frames(prev, next){
     const last = next.view?.last, before = prev?.view;
     if (!last || !before || before.last?.n === last.n || !before.piles) return [{ state: next, ms: 0 }];
+    const ultime = ultimeFrame(next);
     const took = last.take.length > 0 && last.take.every((c) => (before.table || []).includes(c));
     const stole = last.ruba != null && before.piles[last.ruba]?.top === last.stolenTop;
-    if (!took && !stole) return [{ state: next, ms: 0 }];
+    if (!took && !stole) return [...ultime, { state: next, ms: 0 }];
     // se dopo la mossa si sono date le carte nuove, nel fotogramma si vedono ancora le mani di prima
     const dealt = next.view.stockCount !== before.stockCount;
     const view = { ...next.view, phase: 'play', summary: null, table: before.table, piles: before.piles, turn: null, showMove: last };
@@ -67,7 +102,7 @@ export default {
       if (before.hand) view.hand = before.hand.filter((c) => c !== last.card);
     }
     const shown = { ...next, legal: [], table: { ...next.table, phase: 'partita' }, view };
-    return [{ state: shown, ms: stole ? 1900 : 1300 }, { state: next, ms: 0 }];
+    return [{ state: shown, ms: stole ? 1900 : 1300 }, ...ultime, { state: next, ms: 0 }];
   },
 
   /** sel (facoltativo): la carta scelta sul telefono; se può fare una cosa sola, la si evidenzia sul tavolo.
@@ -79,15 +114,23 @@ export default {
     const mv = v.showMove || null;
     const selMoves = sel ? movesOf(st, cartaScelta(sel)) : [];
     const hint = selMoves.length === 1 ? selMoves[0] : null;
+    // sullo schermo comune (la TV) il mazzetto è il protagonista del posto: il conto con la parola («12 carte») e la
+    // targhetta «In testa» su chi ne ha di più, se è uno solo; sul telefono com'era (il conto senza parola nella fila)
+    const tv = !st.me;
+    const counts = v.piles.map((p) => p.count), top = Math.max(...counts);
+    const testa = tv && v.phase === 'play' && top > 0 && counts.filter((c) => c === top).length === 1 ? counts.indexOf(top) : -1;
+    const finali = v.ultime || null;
     const seats = Array.from({ length: n }, (_, seat) => {
       const mine = st.me?.seat === seat, pile = v.piles[seat];
-      const turn = v.turn === seat, takes = mv?.seat === seat, robbed = mv?.ruba === seat;
+      const turn = v.turn === seat, takes = mv?.seat === seat || finali?.seat === seat, robbed = mv?.ruba === seat;
       const mark = robbed ? 'rm-rubato' : hint?.ruba === seat ? 'rm-scelta bersaglio' : '';
-      const top = pile.top ? cardHTML(pile.top, { extra: `rm-cima ${mark}` }) : '<span class="rm-vuoto" aria-hidden="true"></span>';
+      const cima = pile.top ? cardHTML(pile.top, { extra: `rm-cima ${mark}` }) : '<span class="rm-vuoto" aria-hidden="true"></span>';
+      const conto = mazzetto(pile.count, '', { piccola: true, classe: 'rm-conta', nascosta: true, ...(tv ? { parola: pile.count === 1 ? 'carta' : 'carte' } : {}) });
+      const dati = tv ? `<span class="rm-dati">${conto}${seat === testa ? targhetta('In testa', { tono: 'ok', classe: 'rm-testa' }) : ''}</span>` : !mine ? conto : '';
       const backs = mine ? '' : `<span class="rm-dorsi" role="img" aria-label="${count(v.handCounts[seat], 'carta', 'carte')} in mano">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>`;
       return `<div class="${mine ? '' : 't-posto '}rm-posto p-${placeOf(seat, viewer, n)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}${robbed ? ' derubato' : ''}${mine ? ' mio' : ''}" data-k="rm-posto-${seat}">
         ${mine ? '' : `<span class="rm-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="rm-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>`}
-        <div class="rm-mazzetto"${mine ? '' : ` data-drop="${suMazzetto(seat)}"`} role="group" aria-label="Mazzetto di ${esc(nameOf(st, seat))}: ${count(pile.count, 'carta presa', 'carte prese')}">${top}${!mine ? mazzetto(pile.count, '', { piccola: true, classe: 'rm-conta', nascosta: true }) : ''}</div>
+        <div class="rm-mazzetto"${mine ? '' : ` data-drop="${suMazzetto(seat)}"`} role="group" aria-label="Mazzetto di ${esc(nameOf(st, seat))}: ${count(pile.count, 'carta presa', 'carte prese')}">${cima}${dati}</div>
         ${backs}</div>`;
     }).join('');
 
@@ -98,12 +141,18 @@ export default {
       centre = `<div class="rm-finito"><p class="rm-finito-titolo">Mazzo finito</p>${rest ? `<p class="rm-ultime chi" role="img" aria-label="${ultime}">${pedina(st, rest.seat)}${mazzetto(`+${rest.cards.length}`, ultime, { piccola: true, nascosta: true })}</p>` : ''}</div>`;
     } else {
       const takeHint = hint?.take || [];
-      const cards = v.table.map((c) => cardHTML(c, { extra: `${mv?.take.includes(c) ? 'rm-presa presa' : ''} ${takeHint.includes(c) ? 'rm-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'rm-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` })).join('');
-      // il furto del mazzetto (13 §5, livello 2): accanto alla carta di chi ha rubato, solo nel fotogramma della mossa
-      const furto = mv && mv.ruba != null ? scena({ livello: 2, titolo: 'Mazzo rubato', sotto: st.me?.seat === mv.seat ? '' : nameOf(st, mv.seat), figura: 'ruba', carte: [mv.card], chiave: `rm-${mv.n}-furto-${mv.ruba}` }) : '';
+      const presa = (c) => mv?.take.includes(c) || finali?.cards.includes(c);
+      const cards = v.table.map((c) => cardHTML(c, { extra: `${presa(c) ? 'rm-presa presa' : ''} ${takeHint.includes(c) ? 'rm-scelta bersaglio' : ''} ${!mv && !finali && v.last?.card === c ? 'rm-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` })).join('');
+      // il furto del mazzetto (13 §5, livello 2): accanto alla carta di chi ha rubato, solo nel fotogramma della mossa;
+      // sotto quante carte aveva il mazzetto rubato (last.stolen): chi ha rubato lo dicono la pedina e il momento
+      const furto = mv && mv.ruba != null ? scena({ livello: 2, titolo: 'Mazzo rubato', sotto: count(mv.stolen, 'carta', 'carte'), figura: 'ruba', carte: [mv.card], chiave: `rm-${mv.n}-furto-${mv.ruba}` }) : '';
       const move = mv ? `<div class="rm-mossa ${mv.ruba != null ? 'rm-furto' : ''}"><span class="rm-chi chi">${pedina(st, mv.seat)}</span>${cardHTML(mv.card, { extra: 'rm-giocata' })}${furto}</div>` : '';
-      const stock = `<span class="rm-mazzo">${v.stockCount > 0 ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel mazzo`, { piccola: true }) : targhetta('Ultima mano', { tono: 'attenzione' })}</span>`;
-      centre = `${move}<div class="rm-tavola${v.table.length > 7 ? ' rm-fitte' : ''}${v.table.length > 5 ? ' rm-molte' : ''}" role="group" aria-label="Carte in tavola">${cards || '<span class="rm-vuota">Tavola vuota</span>'}</div>${stock}`;
+      // il mazzo: sul telefono sotto la tavola; sulla TV nella barra in alto (avanza), così i mazzetti hanno posto
+      const stock = tv || finali ? '' : `<span class="rm-mazzo">${v.stockCount > 0 ? conta('mazzo', v.stockCount, `${count(v.stockCount, 'carta', 'carte')} nel mazzo`, { piccola: true }) : targhetta('Ultima mano', { tono: 'attenzione' })}</span>`;
+      // al centro, una volta (13 §5, livello 2): chi comincia, finché nessuno ha giocato; «Carte nuove» quando si danno
+      // di nuovo tre carte a testa, «Ultima mano» con le ultime carte del mazzo (dopo il fotogramma della presa)
+      const segni = segniSmazzata(st, { id: 'rubamazzo', base: 'rm', titolo: false });
+      centre = `${move}<div class="rm-tavola${v.table.length > 7 ? ' rm-fitte' : ''}${v.table.length > 5 ? ' rm-molte' : ''}${v.table.length === 6 ? ' rm-sei' : ''}" role="group" aria-label="Carte in tavola">${cards || '<span class="rm-vuota">Tavola vuota</span>'}</div>${stock}${segni}`;
     }
     // t-fila (tavolo.css): sul telefono, in tre e in quattro, gli altri stanno in fila in alto con il loro mazzetto
     const fila = st.me?.seat != null && n > 2 ? ' t-fila' : '';
@@ -127,7 +176,7 @@ export default {
     const must = can.size > 0 && can.size < hand.length;
     // con la carta alzata le scelte sono i punti d'arrivo accesi sul tavolo (gesti.js): niente pulsanti (10 §4)
     let frase;
-    if (!turno) frase = v.showMove ? mossa(st, v.showMove) : v.turn != null ? tocca(st, v.turn) : unAttimo();
+    if (!turno) frase = v.ultime ? ultimeCarte(st, v.ultime) : v.showMove ? mossa(st, v.showMove) : v.turn != null ? tocca(st, v.turn) : unAttimo();
     else if (!moves) frase = must ? 'Devi prendere' : tuoTurno();
     else if (!moves.length) frase = perche(st);
     else if (moves.length === 1) frase = !moves[0].take.length && moves[0].ruba == null ? 'Non prendi niente' : 'Tocca di nuovo';

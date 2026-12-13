@@ -502,3 +502,74 @@ test('scopone: «Le figure nella primiera», di base tutte 10; con re 10, cavall
   playOut(m);
   assert.ok(m.status().over);
 });
+
+// ---- Regia della TV (13/12) ----
+const segni = (html) => Object.fromEntries([...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)].map(([, a]) => {
+  const at = Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
+  return [at.k.replace(/^scena-/, ''), { livello: Number(at.livello), titolo: at.titolo, sotto: at.sotto ?? '', carte: at.carte ?? '' }];
+}));
+const gente4 = [0, 1, 2, 3].map((seat) => ({ seat, name: ['Anna', 'Bruno', 'Carla', 'Dario'][seat] }));
+const vedi4 = (s, seat = null) => ({ table: { members: gente4, phase: s.phase === 'over' ? 'fine' : 'partita' }, me: seat == null ? null : { seat },
+  view: scopone.view(s, seat), legal: seat == null ? [] : scopone.legal(s, seat), status: scopone.status(s) });
+
+test('scopone, regia: «Smazzata N» e «Comincia …» al centro finché nella smazzata nessuno ha giocato («Cominci tu» sul telefono di chi comincia)', () => {
+  const m = createMatch(scopone, { seats: 4, seed: SEED });
+  for (const seat of [null, 0, 2]){
+    const html = ui.table(vedi4(m.state(), seat));
+    assert.deepEqual(segni(html.slice(html.indexOf('sn-centro')))['scopone-avvio-1'], { livello: 2, titolo: 'Smazzata 1', sotto: seat === 0 ? 'Cominci tu' : 'Comincia Anna', carte: '' }, `posto ${seat}`);
+  }
+  m.act(0, m.legal(0)[0]);
+  assert.equal(segni(ui.table(vedi4(m.state())))['scopone-avvio-1'], undefined, 'dopo la prima carta non c’è più');
+  while (m.state().phase === 'play'){ const t = m.status().turn; m.act(t, m.legal(t)[0]); }
+  if (m.state().phase === 'smazzata'){
+    assert.equal(Object.keys(segni(ui.table(vedi4(m.state())))).filter((k) => /avvio/.test(k)).length, 0, 'a fine smazzata nessun inizio');
+    m.act(0, { type: 'avanti' });
+    assert.deepEqual(segni(ui.table(vedi4(m.state())))['scopone-avvio-2'], { livello: 2, titolo: 'Smazzata 2', sotto: 'Comincia Bruno', carte: '' }, 'comincia chi segue il nuovo mazziere');
+  }
+});
+
+test('scopone, regia: «Ultimo giro» una volta quando a ognuno resta una carta, dopo il fotogramma della presa', () => {
+  const ultimo = (s) => segni(ui.table(vedi4(s)))['sn-1-ultimo-giro'];
+  const last = { seat: 2, card: 'B9', take: [], sweep: false, n: 35 };
+  const prima = state({ hands: [['D1'], ['C2'], ['S3'], ['B4', 'D6']], table: ['C6', 'S9'], turn: 3, last, moveNo: 35 });
+  assert.equal(ultimo(prima), undefined, 'a Dario restano due carte');
+  const dopo = scopone.apply(prima, 3, play('D6', 'C6'));
+  assert.deepEqual(dopo.hands.map((h) => h.length), [1, 1, 1, 1]);
+  assert.deepEqual(ultimo(dopo), { livello: 2, titolo: 'Ultimo giro', sotto: '', carte: '' });
+  const fr = ui.frames(vedi4(prima), vedi4(dopo));
+  assert.equal(fr.length, 2);
+  assert.equal(segni(ui.table(fr[0].state))['sn-1-ultimo-giro'], undefined, 'nel fotogramma della presa no');
+  assert.ok(segni(ui.table(fr[1].state))['sn-1-ultimo-giro'], 'dopo sì');
+  // a ognuno una carta anche sul telefono; la stessa chiave per tutti
+  assert.ok(segni(ui.table(vedi4(dopo, 0)))['sn-1-ultimo-giro']);
+  assert.equal(ultimo(scopone.apply(dopo, 0, play('D1'))), undefined, 'dopo la prima carta dell’ultimo giro non c’è più');
+});
+
+test('scopone, regia: negli angoli della TV i nomi della coppia accanto al segno; sul telefono solo il segno', () => {
+  const m = createMatch(scopone, { seats: 4, seed: SEED });
+  const html = ui.table(vedi4(m.state()));
+  const angolo = (t) => html.match(new RegExp(`<div class="sn-coppia c-${t}[^"]*"[\\s\\S]*?</div>`))[0];
+  assert.match(angolo(0), /<span class="sn-coppia-chi"><span class="squadra" role="img" aria-label="Coppia gialla"><\/span><span class="sn-coppia-nomi"><span>Anna<\/span> <span>e Carla<\/span><\/span><\/span>/);
+  assert.match(angolo(1), /<span class="sn-coppia-chi"><span class="squadra b" role="img" aria-label="Coppia azzurra"><\/span><span class="sn-coppia-nomi"><span>Bruno<\/span> <span>e Dario<\/span><\/span><\/span>/);
+  const tel = ui.table(vedi4(m.state(), 1));
+  assert.doesNotMatch(tel, /sn-coppia-nomi/, 'sul telefono il segno basta');
+  assert.match(tel, /aria-label="Coppia gialla"/);
+});
+
+test('scopone, regia: la presa dice che cosa si prende, come nella Scopa; «Re bello» con l’opzione', () => {
+  const prima = state({ hands: [['D7', 'B1'], ['C10'], ['B9'], ['B10']], table: ['C3', 'S4', 'D10', 'B2'], last: { seat: 3, card: 'B2', take: [], sweep: false, n: 4 }, moveNo: 4 });
+  const dopo = scopone.apply(prima, 0, play('D7', 'C3', 'S4'));
+  const fr = ui.frames(vedi4(prima), vedi4(dopo));
+  assert.equal(fr.length, 2);
+  assert.match(ui.moment(fr[0].state), />Anna prende 3 \+ 4 con il 7</);
+  const mio = (s, seat) => ({ ...vedi4(s, seat), view: { ...scopone.view(s, seat), showMove: s.last } });
+  assert.match(ui.hand(mio(dopo, 0)), />Prendi 3 \+ 4</, 'a chi prende');
+  assert.match(ui.hand(mio(dopo, 2)), />Anna prende 3 \+ 4 con il 7</, 'agli altri');
+  // il re di denari preso: «Re bello» solo se vale (opzione scelta prima del via)
+  const re = (reBello) => {
+    const s = scopone.apply(state({ options: { reBello }, hands: [['C10', 'B1'], ['C1'], ['B9'], ['B8']], table: ['D10', 'S2'] }), 0, play('C10', 'D10'));
+    return segni(ui.table({ ...vedi4(s), view: { ...scopone.view(s, null), showMove: s.last } }))[`sn-1-${s.last.n}-rebello`];
+  };
+  assert.deepEqual(re(true), { livello: 2, titolo: 'Re bello', sotto: 'Anna', carte: 'D10' });
+  assert.equal(re(false), undefined, 'senza l’opzione niente');
+});

@@ -22,8 +22,14 @@
 // data-play: l'identità di una carta della mano (la alza o la abbassa), 'pozzo' (lo scarto fermo).
 // data-act: tallone · pozzo · apri · avanti · togli|<i>.
 // Le carte doppie si riconoscono dalla faccia: la mossa usa la copia che le regole propongono (stesso disegno).
+//
+// Regia del tavolo (13 §5): all'inizio di ogni mano «Mano 2, comincia Bruno» (livello 2, al centro); «Prende dal pozzo»
+// con la carta (livello 2, al pozzo); «Prende il jolly» con la carta messa al suo posto (livello 2, al gioco);
+// «Si rimescola il pozzo», o «Ultimo giro» alla seconda rimescolata di fila (livello 2, al tallone); «Apertura»; a fine
+// mano, se la partita va avanti, «Esce Bruno» (livello 2) per chi arriva al limite. Ognuna una volta sola e solo finché
+// è l'ultima cosa successa. Ai posti la targhetta «1 carta» e, sulla TV, «Mazziere» scritto.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tocca, daLeCarte, perche, rigaFine, conta, pedina, dettagli, tuoTurno, scena, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN, siVinceA, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tocca, daLeCarte, perche, rigaFine, conta, pedina, dettagli, tuoTurno, scena, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN, siVinceA, segniPosto, conSegno, voceChi, comincia as cominciaChi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { MANO, MAZZO, POZZO, NUOVO, suGioco, sulJolly, variante, leggiChiave, inScelta, facceGruppo } from '../../apps/hub/src/arrivi.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
@@ -62,12 +68,50 @@ const apri = (st) => legalOf(st).find((a) => a.type === 'apri') || null;
 
 /** Un gioco calato: carte sovrapposte; sul jolly la carta che rappresenta. drop: punti d'arrivo dei gesti (il gioco, il jolly). */
 /** di: il nome di chi l'ha calato, scritto dentro il primo gioco di ognuno; si vede solo sul telefono in verticale, dove
- *  i giochi di tutti stanno in un'unica fila che va a capo (style.css): così il nome non resta mai solo in fondo a una riga. */
-function meldHTML(m, { drop = false, small = false, di = '' } = {}){
+ *  i giochi di tutti stanno in un'unica fila che va a capo (style.css): così il nome non resta mai solo in fondo a una riga.
+ *  segno: il segno di una scena che appartiene a questo gioco (il jolly preso), in fondo. */
+function meldHTML(m, { drop = false, small = false, di = '', segno = '' } = {}){
   const cards = m.cards.map((c) => (isJolly(c.id)
     ? `<span class="s4-jolly"${drop ? ` data-drop="${sulJolly(m.id)}"` : ''}>${cardHTML(c.id)}<span class="s4-vale">${shortName(c.as)}</span></span>`
     : cardHTML(c.id))).join('');
-  return `<div class="s4-gioco${small ? ' s4-piccolo' : ''}${di ? ' s4-con-nome' : ''}"${drop ? ` data-drop="${suGioco(m.id)}"` : ''} role="group" aria-label="${meldLabel(m)}">${di ? `<span class="s4-di-qui" aria-hidden="true">${esc(di)}</span>` : ''}${cards}</div>`;
+  return `<div class="s4-gioco${small ? ' s4-piccolo' : ''}${di ? ' s4-con-nome' : ''}"${drop ? ` data-drop="${suGioco(m.id)}"` : ''} role="group" aria-label="${meldLabel(m)}">${di ? `<span class="s4-di-qui" aria-hidden="true">${esc(di)}</span>` : ''}${cards}${segno}</div>`;
+}
+
+/** Il nome di chi ha fatto la mossa sotto una scena: sul suo telefono niente (mai «tu» nelle scene, e il posto è suo). */
+const sottoChi = (st, seat) => (st.me?.seat === seat ? '' : nameOf(st, seat));
+
+/**
+ * L'avvio della mano (13 §5, livello 2, al centro del tavolo): «Mano 2» e sotto «Comincia Bruno», chi gioca per primo
+ * secondo le regole (il posto dopo il mazziere: view.turn, finché nessuno ha mosso). Il segno c'è finché nella mano non
+ * è stata fatta nessuna mossa (view.last). Con «una mano sola» solo «Comincia Bruno».
+ */
+function scenaAvvio(st){
+  const v = st.view;
+  if (v.phase !== 'pesca' || v.last || v.turn == null) return '';
+  const comincia = cominciaChi(st, v.turn), chiave = `scala-40-avvio-${v.hand}`;
+  return v.limit === UNA_MANO ? scena({ livello: 2, titolo: comincia, chiave }) : scena({ livello: 2, titolo: `Mano ${v.hand}`, sotto: comincia, chiave });
+}
+
+/** «Prende dal pozzo» (livello 2, al pozzo) con la carta presa (pubblica: era in cima al pozzo), finché è l'ultima mossa. */
+function scenaPozzo(st){
+  const v = st.view, l = v.last;
+  if (v.phase !== 'gioca' || l?.type !== 'pesca' || l.da !== 'pozzo' || !l.card) return '';
+  return scena({ livello: 2, titolo: 'Prende dal pozzo', sotto: sottoChi(st, l.seat), carte: [l.card], chiave: `s4-${v.hand}-${l.n}-pozzo` });
+}
+
+/** «Prende il jolly» (livello 2, nel gioco da cui l'ha preso) con la carta messa al suo posto, finché è l'ultima mossa. */
+function scenaJolly(st, m){
+  const v = st.view, l = v.last;
+  if (v.phase !== 'gioca' || l?.type !== 'sostituisci' || l.meld !== m.id) return '';
+  return scena({ livello: 2, titolo: 'Prende il jolly', sotto: sottoChi(st, l.seat), carte: [l.card], chiave: `s4-${v.hand}-${l.n}-jolly` });
+}
+
+/** Il tallone finito (13 §5, livello 2, al tallone): «Si rimescola il pozzo»; alla seconda rimescolata di fila senza giochi
+ *  nuovi «Ultimo giro» (view.last.ultimoGiro: al prossimo tallone finito la mano finisce). Finché è l'ultima mossa. */
+function scenaRimescola(v){
+  const l = v.last;
+  if (v.phase !== 'pesca' || l?.type !== 'scarta' || !l.rimescola) return '';
+  return scena({ livello: 2, titolo: l.ultimoGiro ? 'Ultimo giro' : 'Si rimescola il pozzo', chiave: `s4-${v.hand}-${l.n}-rimescola` });
 }
 const meldLabel = (m) => `${m.kind === 'scala' ? 'scala' : 'combinazione'}: ${m.cards.map((c) => shortName(c.as)).join(' ')}`;
 
@@ -109,8 +153,12 @@ function summaryHTML(st){
     return `<tr class="${closed ? 's4-chiude' : ''} ${s.out.includes(p) ? 's4-esce' : ''}"><th scope="row">${esc(nameOf(st, p))}<small>${note}</small></th>
       <td class="s4-resto">${rest}</td><td class="s4-num">${closed ? '0' : `+${s.points[p]}`}</td>${single ? '' : `<td class="s4-num"><b>${s.scores[p]}</b>${s.out.includes(p) ? '<small>fuori</small>' : ''}${(s.rientro || []).some((r) => r.seat === p) ? '<small>rientra</small>' : ''}</td>`}</tr>`;
   }).join('');
+  // chi arriva al limite ed esce (13 §5, livello 2), se la partita va avanti: «Esce Bruno», «Escono Bruno e Carla», sulla
+  // riga del primo (summary.out); dopo la scena della chiusura, che è più importante. All'ultima mano niente: dopo c'è la fine
+  const esce = v.phase === 'riepilogo' && !s.final && s.out.length
+    ? scena({ livello: 2, titolo: `${s.out.length === 1 ? 'Esce' : 'Escono'} ${s.out.map((p) => nameOf(st, p)).join(' e ')}`, chiave: `s4-${s.hand}-esce` }) : '';
   // in vista chi ha chiuso e i punti di ognuno; la tabella con le carte rimaste nei dettagli (aperti sulla TV)
-  const chi = s.hands.map((h, p) => (h ? `<li class="${s.closer === p ? 's4-chiude' : ''}"><span class="chi-nome">${persone(st, [p])}</span>${s.closer === p ? targhetta('Chiude', { ico: 'spunta', tono: 'ok' }) : conta('punti', `+${s.points[p]}`, `${points(s.points[p])} in questa mano`)}</li>` : '')).join('');
+  const chi = s.hands.map((h, p) => (h ? `<li class="${s.closer === p ? 's4-chiude' : ''}"><span class="chi-nome">${persone(st, [p])}</span>${s.closer === p ? targhetta('Chiude', { ico: 'spunta', tono: 'ok' }) : conta('punti', `+${s.points[p]}`, `${points(s.points[p])} in questa mano`)}${p === s.out[0] ? esce : ''}</li>` : '')).join('');
   // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita c'è già la fine (livello 4)
   const chiude = v.phase === 'riepilogo' && s.closer != null ? scena({ livello: 3, titolo: s.inMano ? 'In mano!' : 'Chiusura', figura: 'stelle', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `s4-${s.hand}-chiusura` }) : '';
   return `<div class="s4-riepilogo">${chiude}<h3>Mano ${s.hand}</h3><ul class="s4-smazzata">${chi}</ul>
@@ -165,6 +213,9 @@ function varianteHTML(st, a, chiave){
   return `<button class="s4-variante" type="button" data-drop="${chiave}" aria-label="${label}">${facceGruppo(meldHTML(m, { small: true }))}</button>`;
 }
 
+/** Chi ha una carta sola in mano mentre si gioca (non chi è fuori). */
+const unaCarta = (v, p) => (v.phase === 'pesca' || v.phase === 'gioca') && !v.out[p] && v.handCounts[p] === 1;
+
 /** I posti: pedina e nome, carte in mano e punti a pillola, «Aperto» quando ha aperto. Sul telefono il tuo non c'è. */
 function players(st){
   const v = st.view, me = st.me?.seat;
@@ -173,11 +224,13 @@ function players(st){
     // lo stato in una targhetta (parola e tono fisso): fuori dalla partita, ha aperto; il mazziere con la sua icona
     const status = out ? targhetta('Fuori') : v.opened[p] ? targhetta('Aperto', { ico: 'spunta', tono: 'ok', voce: 'Aperto', classe: 's4-stato-aperto' }) : '';
     const score = v.limit === UNA_MANO || !v.scores[p] ? '' : conta('punti', v.scores[p], points(v.scores[p]), { piccola: true, classe: 's4-punti' });   // R12: solo se più di 0
+    // «1 carta» (tono attenzione) a chi ne ha una sola mentre si gioca: al prossimo turno può chiudere
+    const una = unaCarta(v, p) ? targhetta('1 carta', { tono: 'attenzione', classe: 's4-una' }) : '';
     return `<div class="t-posto s4-posto${v.turn === p ? ' turno' : ''}${out ? ' s4-fuori' : ''}">
       <span class="s4-chi chi${conSegno(st, p)}">${pedina(st, p)}<span class="s4-nome chi-nome">${esc(nameOf(st, p))}</span>${segniPosto(st, p)}</span>
       ${p === v.dealer && !out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', voce: 'Mazziere', classe: 's4-ruolo' }) : ''}
       <span class="conti-riga">${out ? '' : conta('carte', v.handCounts[p], `${cardsText(v.handCounts[p])} in mano`, { piccola: true, classe: 's4-carte' })}${score}</span>
-      ${status}
+      ${status}${una}
     </div>`;
   }).join('');
 }
@@ -194,8 +247,11 @@ export function misuraTV(v, owners, nomi = []){
   const n = v.seats;
   const stato = (p) => (v.out[p] || v.opened[p] ? 49 : 0);
   // sulla TV (style.css, «TV, letta da lontano») il posto è basso: pedina e nome 100, sotto le pillole senza parola 79,
-  // sotto ancora il segno dello stato 49 quando non sta accanto alle pillole (in cinque e in sei)
-  const posto = (p) => 100 + 79 + (n >= 4 ? stato(p) : 0);
+  // sotto ancora il segno dello stato 49 quando non sta accanto alle pillole (da quattro in su). La regia del 13/12 ci
+  // aggiunge «Mazziere» scritto e la targhetta «1 carta»: da quattro in su stanno nella riga dello stato, e se ci sono
+  // tutte e due la riga diventa due; in due e in tre «1 carta» può andare a capo (stima prudente: carte più piccole)
+  const una = (p) => (unaCarta(v, p) ? 1 : 0), mazziere = (p) => (p === v.dealer && !v.out[p] ? 1 : 0);
+  const posto = (p) => 100 + 79 + (n >= 4 ? Math.max(stato(p) ? 1 : 0, mazziere(p) + una(p)) * 49 : una(p) * 49);
   const fila = Math.max(...Array.from({ length: n }, (_, p) => posto(p)));
   const alto = 773 - fila - 8;
   const gruppi = owners.map((p) => v.melds.filter((m) => m.owner === p).map((m) => m.cards.length)).filter((g) => g.length);
@@ -218,11 +274,12 @@ export function misuraTV(v, owners, nomi = []){
 }
 
 export default {
-  /** Il momento della TV (tv.js): di chi è il turno e che cosa deve fare; il riepilogo della mano. */
+  /** Il momento della TV (tv.js): di chi è il turno e che cosa deve fare (pescare, poi calare o scartare); il riepilogo
+   *  della mano. */
   moment(st){
     const v = st.view;
     if (v.phase === 'pesca') return `${tocca(st, v.turn)} <small>pesca</small>`;
-    if (v.phase === 'gioca') return tocca(st, v.turn);
+    if (v.phase === 'gioca') return `${tocca(st, v.turn)} <small>cala o scarta</small>`;
     if (v.phase === 'riepilogo') return `Fine della mano <small>${daLeCarte(st)}</small>`;
     return '';
   },
@@ -256,13 +313,13 @@ export default {
     // l'apertura (13 §5, livello 2) si annuncia accanto ai giochi di chi ha aperto
     const apre = (p) => (v.last?.type === 'apri' && v.last.seat === p ? scena({ livello: 2, titolo: 'Apertura', sotto: st.me?.seat === p ? '' : nameOf(st, p), chiave: `s4-${v.hand}-${v.last.n}-apri` }) : '');
     const groups = owners.map((p) => {
-      const giochi = v.melds.filter((m) => m.owner === p).map((m, i) => meldHTML(m, { drop: mio, di: i ? '' : nameOf(st, p) })).join('')
+      const giochi = v.melds.filter((m) => m.owner === p).map((m, i) => meldHTML(m, { drop: mio, di: i ? '' : nameOf(st, p), segno: scenaJolly(st, m) })).join('')
         + (mio && p === me ? `<button class="s4-nuovo" type="button" data-drop="${NUOVO}" aria-label="${v.opened[me] ? 'Nuovo gioco' : 'Prepara l’apertura'}">${icona('piu')}</button>` : '');
       return giochi ? `<div class="s4-gruppo">${apre(p)}<span class="s4-di">${esc(nameOf(st, p))}</span><div class="s4-giochi">${giochi}</div></div>` : '';
     }).join('');
     const pozzo = v.pozzo ? cardHTML(v.pozzo) : '<span class="s4-vuoto"></span>';
     const centre = v.summary && (v.phase === 'riepilogo' || v.phase === 'over') ? summaryHTML(st)
-      : `<div class="s4-calate" data-scorre role="group" aria-label="Giochi calati">${groups || '<p class="s4-niente">Nessun gioco</p>'}</div>`;
+      : `<div class="s4-calate" data-scorre role="group" aria-label="Giochi calati">${groups || '<p class="s4-niente">Nessun gioco</p>'}${scenaAvvio(st)}</div>`;
     const d = misuraTV(v, owners, Array.from({ length: n }, (_, p) => nameOf(st, p)));
     return `<div class="s4 s4-n${n}${d.col > 1 ? ' s4-col2' : ''}" style="--s4-k:${d.k}">
       <div class="s4-giocatori">${players(st)}</div>
@@ -270,8 +327,8 @@ export default {
         ${centre}
         <div class="s4-lato">
           <div class="s4-mazzi">
-            <div class="s4-mazzo">${v.talloneCount ? backHTML(FR52) : '<span class="s4-vuoto"></span>'}<span class="s4-mazzo-dati"><span class="s4-nome-mazzo">Tallone</span>${conta('mazzo', v.talloneCount, `${cardsText(v.talloneCount)} nel tallone`, { piccola: true })}</span></div>
-            <div class="s4-mazzo s4-pozzo"${mio ? ` data-drop="${POZZO}" role="group" aria-label="Pozzo: scarta"` : ''}>${pozzo}<span class="s4-mazzo-dati"><span class="s4-nome-mazzo">Pozzo</span></span></div>
+            <div class="s4-mazzo">${v.talloneCount ? backHTML(FR52) : '<span class="s4-vuoto"></span>'}<span class="s4-mazzo-dati"><span class="s4-nome-mazzo">Tallone</span>${conta('mazzo', v.talloneCount, `${cardsText(v.talloneCount)} nel tallone`, { piccola: true })}</span>${scenaRimescola(v)}</div>
+            <div class="s4-mazzo s4-pozzo"${mio ? ` data-drop="${POZZO}" role="group" aria-label="Pozzo: scarta"` : ''}>${pozzo}<span class="s4-mazzo-dati"><span class="s4-nome-mazzo">Pozzo</span></span>${scenaPozzo(st)}</div>
           </div>
           ${tableText(st) ? `<p class="s4-ultima">${tableText(st)}</p>` : ''}
         </div>

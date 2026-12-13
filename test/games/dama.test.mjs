@@ -152,3 +152,98 @@ test('dama: il computer «bravo» risponde in fretta e prende quando può vincer
   assert.equal(coloreDi(s.board[m.path[0]]), 0);
   assert.deepEqual(inizio(), s.board);
 });
+
+// ---------- regia del tavolo (13 §5): il momento, le prese, la dama, la TV ----------
+const { default: ui, titoloPresa } = await import('../../games/dama/ui.js');
+/** Lo stato come lo manda il tavolo a chi siede al posto seat (null: la TV). */
+const uiState = (s, seat = null) => ({ table: { phase: 'partita', members: [{ id: 'g0', name: 'Anna', seat: 0 }, { id: 'g1', name: 'Bruno', seat: 1 }] },
+  me: seat == null ? null : { seat }, view: dama.view(s, seat), legal: seat == null ? [] : dama.legal(s, seat), status: dama.status(s) });
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto, icona }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+/** Il riquadro di un giocatore (dm-chi) nel tavolo. */
+const riquadro = (html, seat) => { const a = html.search(new RegExp(`<div class="dm-chi[^"]*" data-k="dm-chi-${seat}"`)); return html.slice(a, html.indexOf('</div>', a)); };
+const testo = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('dama regia: sulla TV il momento dice chi muove e, quando c’è una presa, che deve prendere', () => {
+  const s = dama.setup();
+  assert.equal(testo(ui.moment(uiState(s))), 'A Tocca ad Anna');
+  assert.doesNotMatch(ui.moment(uiState(s)), /<small>/);
+  const presa = stato(damiera({ '2,1': 'b', '3,2': 'n', '7,0': 'n' }));
+  assert.equal(dama.view(presa, null).devePrendere, true);
+  assert.match(ui.moment(uiState(presa)), /Tocca ad Anna<\/span><\/span> <small>deve prendere<\/small>$/);
+  const nero = stato(damiera({ '2,1': 'n', '1,2': 'b', '5,6': 'b' }), 1);
+  assert.match(ui.moment(uiState(nero)), /Tocca a Bruno<\/span><\/span> <small>deve prendere<\/small>$/);
+  assert.equal(ui.moment(uiState(dama.apply(s, 0, { type: 'abbandona' }))), '', 'a partita finita niente');
+});
+
+test('dama regia: i pezzi presi svaniscono una volta nella loro casella; la presa di due o più pezzi è un’etichetta al riquadro di chi muove', () => {
+  assert.deepEqual([2, 3, 4, 5].map(titoloPresa), ['Presa doppia', 'Presa tripla', 'Presa di 4', 'Presa di 5']);
+  // una presa sola: il disco che svanisce, nessuna etichetta
+  const una = dama.apply(stato(damiera({ '2,1': 'b', '3,2': 'n', '7,0': 'n' })), 0, { type: 'muovi', path: [i(2, 1), i(4, 3)] });
+  const tv1 = ui.table(uiState(una));
+  assert.deepEqual(segni(tv1), []);
+  assert.equal((tv1.match(/class="anima-una dm-svanisce"/g) || []).length, 1);
+  assert.match(tv1, new RegExp(`data-k="dm-${i(3, 2)}" role="img" aria-label="c4, vuota"><span class="anima-una dm-svanisce" data-anima="dm-preso-1-${i(3, 2)}" data-k="anima-dm-preso-1-${i(3, 2)}"><span class="dm-p dm-n"></span></span></span>`));
+  // la presa doppia: due dischi che svaniscono e «Presa doppia» al riquadro di Anna, con il nome
+  const b = damiera({ '0,1': 'b', '1,2': 'n', '3,4': 'n', '4,1': 'b', '5,2': 'n' });
+  const due = dama.apply(stato(b), 0, { type: 'muovi', path: [i(0, 1), i(2, 3), i(4, 5)] });
+  assert.equal(due.phase, 'play');
+  const tv = ui.table(uiState(due));
+  assert.equal((tv.match(/dm-svanisce/g) || []).length, 2);
+  for (const k of [i(1, 2), i(3, 4)]) assert.ok(tv.includes(`data-anima="dm-preso-1-${k}"`), `casella ${k}`);
+  assert.deepEqual(segni(riquadro(tv, 0)), [{ k: 'scena-dama-1', livello: '2', titolo: 'Presa doppia', sotto: 'Anna' }]);
+  assert.equal(segni(tv).length, 1, 'nessun altro segno');
+  assert.deepEqual(segni(ui.table(uiState(due, 0))), [{ k: 'scena-dama-1', livello: '2', titolo: 'Presa doppia' }], 'sul telefono di Anna senza nome');
+  assert.equal(segni(ui.table(uiState(due, 1)))[0].sotto, 'Anna');
+  // la mossa dopo (il Nero prende a sua volta una pedina): i dischi e l'etichetta della presa di prima non ci sono più
+  const dopo = dama.apply(due, 1, dama.legal(due, 1).find((a) => a.type === 'muovi'));
+  assert.doesNotMatch(ui.table(uiState(dopo)), /dm-preso-1-|scena-dama-1"/);
+  assert.equal((ui.table(uiState(dopo)).match(/dm-svanisce/g) || []).length, 1, 'solo il disco preso adesso');
+  // la presa di 4 con la dama (in tondo), e la partita va avanti
+  const quattro = stato(damiera({ '2,1': 'B', '3,2': 'n', '5,4': 'n', '5,6': 'n', '3,6': 'n', '7,0': 'n' }));
+  assert.deepEqual(paths(mosse(quattro.board, 0)), [[i(2, 1), i(4, 3), i(6, 5), i(4, 7), i(2, 5)].join('-')]);
+  const q = dama.apply(quattro, 0, dama.legal(quattro, 0)[0]);
+  assert.deepEqual(segni(ui.table(uiState(q))).map((x) => x.titolo), ['Presa di 4']);
+  // presa che chiude la partita: nessuna scena (c'è il pannello della fine)
+  const fine = dama.apply(stato(damiera({ '0,1': 'b', '1,2': 'n', '3,4': 'n' })), 0, { type: 'muovi', path: [i(0, 1), i(2, 3), i(4, 5)] });
+  assert.equal(fine.phase, 'over');
+  assert.deepEqual(segni(ui.table(uiState(fine))), []);
+});
+
+test('dama regia: «Dama!» con la pedina coronata (icona dama) al riquadro di chi è arrivato in fondo, una volta', () => {
+  const s = dama.apply(stato(damiera({ '6,1': 'b', '0,1': 'n', '5,6': 'n' })), 0, { type: 'muovi', path: [i(6, 1), i(7, 0)] });
+  const tv = ui.table(uiState(s));
+  assert.deepEqual(segni(riquadro(tv, 0)), [{ k: 'scena-dama-1-dama', livello: '2', titolo: 'Dama!', sotto: 'Anna', icona: 'dama' }]);
+  assert.deepEqual(segni(riquadro(tv, 1)), []);
+  // il Nero: al riquadro di Bruno
+  const n = dama.apply(stato(damiera({ '1,2': 'n', '7,0': 'b', '5,6': 'b' }), 1), 1, { type: 'muovi', path: [i(1, 2), i(0, 1)] });
+  assert.deepEqual(segni(riquadro(ui.table(uiState(n)), 1)).map((x) => [x.titolo, x.sotto]), [['Dama!', 'Bruno']]);
+  // una mossa normale: nessun segno
+  assert.deepEqual(segni(ui.table(uiState(dama.apply(dama.setup(), 0, dama.legal(dama.setup(), 0)[0])))), []);
+});
+
+test('dama regia: i riquadri dei giocatori: i pezzi presi come dischi dell’altro colore, «Offre patta», il turno', () => {
+  const s = { ...dama.setup(), presi: [3, 1], offerta: 1, turn: 0 };
+  const tv = ui.table(uiState(s));
+  assert.match(riquadro(tv, 0), /<div class="dm-chi turno" data-k="dm-chi-0">/);
+  assert.match(riquadro(tv, 0), new RegExp(`<span class="dm-presi" aria-hidden="true">${'<span class="dm-p dm-n dm-preso"></span>'.repeat(3)}</span>`));
+  assert.match(riquadro(tv, 1), new RegExp(`<span class="dm-presi" aria-hidden="true"><span class="dm-p dm-b dm-preso"></span></span>`));
+  assert.match(riquadro(tv, 1), /<span class="stato-etichetta tono-attenzione targhetta dm-offre"><span>Offre patta<\/span><\/span>/);
+  assert.doesNotMatch(riquadro(tv, 0), /Offre patta/);
+  assert.doesNotMatch(ui.table(uiState(dama.setup())), /dm-presi/, 'senza pezzi presi niente fila');
+  // sulla TV il Bianco in basso: prima il riquadro del Nero, poi la damiera, poi quello del Bianco (style.css li mette ai lati)
+  assert.ok(tv.indexOf('dm-chi-1') < tv.indexOf('dm-damiera') && tv.indexOf('dm-damiera') < tv.indexOf('dm-chi-0'));
+});
+
+test('dama regia: il CSS della TV mette i giocatori ai lati, il turno con l’oro degli altri giochi, i dischi presi svaniscono solo con opacity', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../../games/dama/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tv-tavolo \.dm \{ --dm-lato: min\(76vh, 46vw\); flex-direction: row;/);
+  assert.match(css, /\.tv-tavolo \.dm-chi\.turno \{ box-shadow: inset 0 0 0 \.28vw var\(--oro-400\), 0 0 1\.6vw \.2vw rgba\(242, 179, 61, \.38\); \}/);
+  assert.match(css, /\.dm-chi\.turno \.pedina\.avatar \{ box-shadow: 0 0 0 3px var\(--oro-400\)/);
+  assert.match(css, /@keyframes dm-svanisce \{ from \{ opacity: 1; \} to \{ opacity: 0; \} \}/);
+  // Chromium 94: niente :has, color-mix, annidamento; niente animazioni infinite
+  const piatto = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]*\{([^{}]*\{[^}]*\})*[^}]*\}/g, '').replace(/@media[^{]*\{/g, '');
+  assert.doesNotMatch(piatto, /:has\(|color-mix\(|\binfinite\b|\{[^}]*\{/);
+});

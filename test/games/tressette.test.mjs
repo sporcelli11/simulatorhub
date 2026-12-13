@@ -655,3 +655,131 @@ test('tressette fuori: interfaccia — «Chiamati fuori», la conferma con le co
   assert.ok(ui.table(uiState(end, null)).includes('non bastano'), 'anche sulla TV');
   for (const t of [h, c, r]) assert.doesNotMatch(t, /soldi|scommess|vincit/i);
 });
+
+// ---------- regia del tavolo (13 §5): avvio, segnali, monte finito, ultima presa, a chi va la smazzata ----------
+
+/** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto, carte }. */
+const segni = (html) => [...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)]
+  .map(([, a]) => Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
+/** Come segni, senza le accuse: i loro segni restano per tutta la smazzata (si annunciano una volta, per chiave). */
+const regia = (html) => segni(html).filter((x) => !x.k.includes('-accusa-'));
+/** Il pezzo di HTML del posto in basso (chi guarda; sulla TV il posto 0), fino al posto dopo. */
+const postoBasso = (html) => { const i = html.indexOf('<div class="ts-posto p-basso'); return html.slice(i, html.indexOf('<div class="ts-posto', i + 10)); };
+
+test('tressette regia: all’avvio della smazzata «Smazzata 1, comincia Anna», al centro, finché nessuno ha fatto una mossa', () => {
+  const hands = [['D4', 'D5', 'C1'], ['D9', 'S2', 'S3'], ['C10', 'S4', 'B4'], ['B1', 'B2', 'B3']];
+  const s = crafted(4, hands);
+  for (const seat of [null, 0, 2]){
+    const html = ui.table(uiState(s, seat));
+    assert.deepEqual(segni(html), [{ k: 'scena-tressette-avvio-1', livello: '2', titolo: 'Smazzata 1', sotto: seat === 0 ? 'Cominci tu' : 'Comincia Anna' }], `posto ${seat}: il nome, «Cominci tu» sul telefono di Anna`);
+    assert.ok(html.indexOf('scena-tressette-avvio-1') > html.indexOf('ts-centro'), 'nel centro del tavolo');
+  }
+  assert.equal(segni(ui.table(uiState(playFirst(s), null))).filter((x) => x.titolo === 'Smazzata 1').length, 0, 'dopo la prima carta no');
+  // con le accuse da dichiarare, anche l'accusa è una mossa
+  const acc = crafted(4, [['D1', 'D2', 'D3'], ...hands.slice(1)], { options: { accuse: 'facoltative' } });
+  const dopo = ts.apply(acc, 0, { type: 'accusa', combo: 'napoletana-D' });
+  assert.deepEqual(segni(ui.table(uiState(dopo, null))).map((x) => x.titolo), ['Napoletana'], 'resta solo l’accusa');
+  // la smazzata dopo: il mazziere gira, comincia chi lo segue
+  const m = createMatch(ts, { seats: 4, seed: SEED, options: { punti: 41 } });
+  while (m.state().phase === 'play'){ const seat = m.status().turn; m.act(seat, m.legal(seat)[0]); }
+  m.act(0, { type: 'avanti' });
+  assert.deepEqual(segni(ui.table(uiState(m.state(), null))), [{ k: 'scena-tressette-avvio-2', livello: '2', titolo: 'Smazzata 2', sotto: 'Comincia Bruno' }]);
+});
+
+test('tressette regia: il segnale di chi esce al suo posto (livello 2), una volta per presa; l’etichetta sulla carta resta', () => {
+  const hands = [['D4', 'D5', 'C1'], ['D9', 'S2', 'S3'], ['C10', 'S4', 'B4'], ['B1', 'B2', 'B3']];
+  const led = ts.apply(crafted(4, hands), 0, { type: 'gioca', card: 'D4', segnale: 'busso' });
+  const tv = ui.table(uiState(led, null));
+  assert.deepEqual(segni(postoBasso(tv)), [{ k: 'scena-ts-1-1-segnale', livello: '2', titolo: 'Busso', sotto: 'Anna' }], 'al posto di chi esce, con il nome');
+  assert.equal(segni(tv).length, 1, 'nessun altro segno');
+  assert.match(tv, /<span class="ts-segnale">Busso<\/span>/, 'l’etichetta sulla carta');
+  assert.deepEqual(segni(ui.table(uiState(led, 0))), [{ k: 'scena-ts-1-1-segnale', livello: '2', titolo: 'Busso' }], 'sul telefono di Anna senza nome');
+  assert.equal(segni(ui.table(uiState(led, 1)))[0].sotto, 'Anna');
+  // dopo la seconda carta il segnale non è più l'ultima cosa successa
+  const due = ts.apply(led, 1, { type: 'gioca', card: 'D9' });
+  assert.equal(segni(ui.table(uiState(due, null))).length, 0);
+  assert.match(ui.table(uiState(due, null)), /<span class="ts-segnale">Busso<\/span>/);
+  // la presa dopo ha la sua chiave; senza segnale nessun segno
+  let s = ts.apply(ts.apply(due, 2, { type: 'gioca', card: 'C10' }), 3, { type: 'gioca', card: 'B3' });
+  assert.equal(turnOf(s), 1);
+  const volo = ts.apply(s, 1, { type: 'gioca', card: 'S2', segnale: 'striscio' });
+  assert.deepEqual(regia(ui.table(uiState(volo, null))).map((x) => [x.k, x.titolo, x.sotto]), [['scena-ts-1-2-segnale', 'Striscio', 'Bruno']]);
+  assert.equal(regia(ui.table(uiState(ts.apply(s, 1, { type: 'gioca', card: 'S2' }), null))).length, 0);
+});
+
+test('tressette regia: in due «Monte finito» (livello 2) al monte, una volta, subito dopo le ultime carte pescate', () => {
+  const m = createMatch(ts, { seats: 2, seed: SEED, options: { punti: 21 } });
+  let visti = 0;
+  while (m.state().phase === 'play'){
+    const prima = uiState(m.state(), null);
+    const seat = m.status().turn;
+    m.act(seat, ts.legal(m.state(), seat).find((a) => a.type === 'gioca'));
+    const s = m.state();
+    if (s.phase !== 'play') break;
+    const dopo = uiState(s, null), html = ui.table(dopo);
+    const monte = segni(html).filter((x) => x.titolo === 'Monte finito');
+    const subito = s.stock.length === 0 && s.draws.length > 0 && s.trick.length === 0;
+    assert.equal(monte.length, subito ? 1 : 0, `presa ${s.trickNo}: il segno solo subito dopo l’ultima pescata`);
+    if (subito){
+      visti++;
+      assert.deepEqual(monte[0], { k: 'scena-ts-1-monte', livello: '2', titolo: 'Monte finito' });
+      assert.match(html, /<div class="ts-monte">[^]*scena-ts-1-monte/, 'al monte');
+      assert.equal(segni(ui.table(ui.frames(prima, dopo)[0].state)).filter((x) => x.titolo === 'Monte finito').length, 0, 'nel fotogramma della presa no: prima chi prende');
+    }
+  }
+  assert.equal(visti, 1);
+  // in quattro non c'è monte
+  const q = crafted(4, [['D4'], ['D9'], ['C10'], ['B1']]);
+  assert.doesNotMatch(ui.table(uiState(q, null)), /Monte finito/);
+});
+
+test('tressette regia: durante l’ultima presa la targhetta «Ultima presa: 1 punto» (solo lì e nel suo fotogramma)', () => {
+  for (const n of [4, 2]){
+    const hands = n === 4 ? [['D4'], ['D9'], ['C10'], ['B1']] : [['D4'], ['D9']];
+    const tpd = 40 / n;
+    const ultima = { ...crafted(n, hands), trickNo: tpd - 1 };
+    const html = ui.table(uiState(ultima, null));
+    assert.match(html, /<div class="ts-ultima" data-evita><span class="stato-etichetta tono-attenzione targhetta">[^]*<span>Ultima presa: 1 punto<\/span><\/span><\/div>/);
+    assert.ok(html.indexOf('ts-ultima') > html.indexOf('ts-centro'), 'vicino alla presa');
+    assert.doesNotMatch(ui.table(uiState({ ...ultima, trickNo: tpd - 2 }, null)), /Ultima presa: 1 punto/, 'la penultima no');
+    // il fotogramma dell'ultima presa la tiene; quello della penultima non ce l'ha
+    let s = ultima;
+    for (let k = 0; k < n - 1; k++) s = playFirst(s);
+    const fine = playFirst(s);
+    const fr = ui.frames(uiState(s, null), uiState(fine, null));
+    assert.equal(fr.length, 2);
+    assert.match(ui.table(fr[0].state), /Ultima presa: 1 punto/);
+    assert.match(ui.avanza(fr[0].state).join(''), new RegExp(`aria-label="Presa ${tpd} di ${tpd}"`));
+  }
+  // nel fotogramma di una presa qualsiasi il numero nella barra è quello della presa in tavola, non della dopo
+  const hands = [['D4', 'D5'], ['D9', 'S2'], ['C10', 'S4'], ['B1', 'B2']];
+  let s = crafted(4, hands);
+  for (let k = 0; k < 3; k++) s = playFirst(s);
+  const fr = ui.frames(uiState(s, null), uiState(playFirst(s), null));
+  assert.match(ui.avanza(fr[0].state).join(''), /aria-label="Presa 1 di 10"/);
+  assert.doesNotMatch(ui.table(fr[0].state), /Ultima presa/);
+  assert.match(ui.avanza(fr[1].state).join(''), /aria-label="Presa 2 di 10"/);
+  // l'ultima presa vale davvero un punto (rules.js)
+  assert.deepEqual(scoreDeal({ won: [[], []], lastTeam: 0, accuse: [0, 0] }).points, [1, 0]);
+});
+
+test('tressette regia: a fine smazzata, se la partita va avanti, a chi va e con quanti punti (livello 3)', () => {
+  const { hands } = partition(4, ['D1', 'D2', 'D3', 'C3', 'S3']);
+  let s = crafted(4, hands);
+  while (s.phase === 'play') s = playFirst(s);
+  assert.equal(s.phase, 'smazzata');
+  const [a, b] = s.summary.points;
+  assert.notEqual(a, b);
+  const atteso = { k: 'scena-ts-1-smazzata', livello: '3', titolo: a > b ? 'Smazzata ad Anna e Carla' : 'Smazzata a Bruno e Dario', sotto: `+${Math.max(a, b)} punti` };
+  for (const seat of [null, 0, 1]) assert.deepEqual(regia(ui.table(uiState(s, seat))), [atteso], `posto ${seat}`);
+  // con gli stessi punti: «Smazzata pari», livello 2
+  const pari = { ...s, summary: { ...s.summary, points: [6, 6] } };
+  assert.deepEqual(regia(ui.table(uiState(pari, null))), [{ k: 'scena-ts-1-smazzata', livello: '2', titolo: 'Smazzata pari', sotto: '+6 punti per coppia' }]);
+  // in due il nome
+  const due = { ...s, n: 2, summary: { ...s.summary, points: [3, 8] } };
+  const st2 = { ...uiState(s, null), view: { ...ts.view(s, null), seats: 2, teams: [0, 1], summary: due.summary } };
+  st2.table = { ...st2.table, members: st2.table.members.slice(0, 2) };
+  assert.deepEqual(regia(ui.table(st2)).map((x) => [x.livello, x.titolo, x.sotto]), [['3', 'Smazzata a Bruno', '+8 punti']]);
+  // a partita finita: nessuna scena (c'è la fine)
+  assert.equal(regia(ui.table(uiState({ ...s, phase: 'over' }, null))).length, 0);
+});

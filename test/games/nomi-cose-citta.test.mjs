@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import game, { LETTERE, MAX, CATEGORIE, PUNTI, pulisci, chiave, giudica } from '../../games/nomi-cose-citta/rules.js';
-import ui from '../../games/nomi-cose-citta/ui.js';
+import ui, { PERCHE, ordineEsito } from '../../games/nomi-cose-citta/ui.js';
 import { createMatch, replay, RuleError, validateGame, seatsAllowed } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 import { createTable, handle, stateFor } from '../../services/table/src/table.js';
@@ -484,6 +484,139 @@ test('nomi-cose-citta, interfaccia: nel confronto un tocco segna «non vale»; l
   assert.match(ui.result(st(m, 1)), /Vince Anna/);
   assert.equal((fine.match(/<li/g) || []).length, 3);
   assert.equal((fine.match(/class="vince mio"/g) || []).length, 1);
+});
+
+// La regia della TV (13-movimento-e-feedback §5).
+/** I segni delle scene in un pezzo di HTML: { k, livello, titolo, sotto, figura }. */
+const segniDi = (html) => [...String(html).matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)].map(([, a]) => {
+  const at = (n) => a.match(new RegExp(`data-${n}="([^"]*)"`))?.[1] ?? '';
+  return { k: at('k').replace(/^scena-/, ''), livello: Number(at('livello')), titolo: at('titolo'), sotto: at('sotto'), figura: at('figura') };
+});
+const senzaPedine = (h) => String(h).replace(/<span class="pedina[^>]*>[^<]*<\/span>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('nomi-cose-citta, TV: «Stop!» è una targa (livello 3) con chi ha finito, fuori dalla testa; il momento conta chi manca', () => {
+  const m = nuova(4, { categorie: 3 });
+  const tv0 = ui.table(st(m, null));
+  assert.deepEqual(segniDi(tv0), [], 'alla prima manche, mentre si scrive: nessuna scena');
+  assert.equal(ui.moment(st(m, null)), 'Una parola per categoria');
+  m.act(1, { type: 'finito', parole: parole(m, 1) });
+  const tv = ui.table(st(m, null));
+  assert.deepEqual(segniDi(tv), [{ k: 'nc-stop-1', livello: 3, titolo: 'Stop!', sotto: 'Ha finito Bruno', figura: 'stop' }]);
+  const testa = tv.match(/<div class="nc-testa">[\s\S]*?<\/div><p class="nc-categorie"[\s\S]*?<\/p><\/div>/)[0];
+  assert.ok(!testa.includes('scena-segno'), 'il segno non sta nella testa, accanto alla lettera');
+  assert.match(tv, /^<div class="nc nc-f-consegna[^"]*"><i class="scena-segno"/);
+  assert.match(tv, /<div class="nc-lettera" data-evita role="img"/, 'le scene non coprono la lettera');
+  assert.equal(ui.moment(st(m, null)), 'Si consegna <small>mancano 3</small>');
+  m.act(0, { type: 'consegna', parole: vuote(m) });
+  m.act(2, { type: 'consegna', parole: vuote(m) });
+  assert.equal(ui.moment(st(m, null)), 'Si consegna <small>manca 1</small>');
+  // fermata dal capotavola: «Stop!» senza nome
+  const f = nuova(3, { categorie: 3 });
+  f.act(0, { type: 'avanti' });
+  assert.deepEqual(segniDi(ui.table(st(f, null))).map((s) => [s.titolo, s.livello, s.sotto]), [['Stop!', 3, '']]);
+  assert.equal(ui.moment(st(f, null)), 'Si consegna <small>mancano 3</small>');
+});
+
+test('nomi-cose-citta, TV: nel confronto le schede in ordine di esito (20, 10, 5, poi le nulle) con il perché dei punti', () => {
+  const m = nuova(5, { categorie: 3 });
+  const L = lettera(m);
+  // Nomi: Anna sola con la sua (10), Bruno e Carla uguali (5), Dario vuota, Elena con un'altra iniziale
+  // Cose: solo Anna ha una parola valida (20)
+  const altra = L === 'A' ? 'B' : 'A';
+  consegna(m, [[`${L}nna`, `${L}osa`, `${L}itta`], [`${L}ari`, '', ''], [`${L}ARI`, '', ''], ['', '', ''], [`${altra}ltro`, '', '']]);
+  const tv = ui.table(st(m, null));
+  const ordine = [...tv.matchAll(/<li class="nc-voce nc-(\w+)" aria-label="(\w+): ([^"]*)"/g)].map(([, stato, nome, voce]) => [nome, stato, voce]);
+  assert.deepEqual(ordine.map(([n]) => n), ['Anna', 'Bruno', 'Carla', 'Elena', 'Dario']);
+  assert.deepEqual(ordine.map(([, s]) => s), ['vale', 'vale', 'vale', 'iniziale', 'vuota']);
+  assert.match(ordine[0][2], /10 punti, diversa$/);
+  assert.match(ordine[1][2], /5 punti, uguale$/);
+  const esiti = [...tv.matchAll(/<span class="nc-esito">([\s\S]*?)<\/span><\/li>/g)].map(([, e]) => senzaPedine(e));
+  assert.deepEqual(esiti.slice(0, 3), ['+10 diversa', '+5 uguale', '+5 uguale']);
+  assert.ok(!/nc-perche/.test(esiti.slice(3).join('')), 'le nulle non hanno un perché dei punti');
+  assert.deepEqual(PERCHE, { 20: 'l’unica valida', 10: 'diversa', 5: 'uguale' });
+  // la categoria dopo: il titolo salta una volta (chiave per manche e categoria); 20 «l’unica valida»
+  assert.match(tv, /<h3 class="nc-categoria"><span class="anima-una au-salta" data-anima="nc-cat-1-0"[^>]*>Nomi<\/span><\/h3>/);
+  m.act(0, { type: 'avanti' });
+  const tv2 = ui.table(st(m, null));
+  assert.match(tv2, /data-anima="nc-cat-1-1"[^>]*>Cose</);
+  assert.match(tv2, /<b class="nc-punti">\+20<\/b><span class="nc-perche">l’unica valida<\/span>/);
+  assert.match(tv2.match(/<li class="nc-voce[\s\S]*?<\/li>/)[0], /aria-label="Anna: [^"]*20 punti, l’unica valida"/, 'in testa');
+  assert.deepEqual(ordineEsito([{ stato: 'vuota', punti: 0 }, { stato: 'vale', punti: 5 }, { stato: 'annullata', punti: 0 }, { stato: 'vale', punti: 20 }]), [3, 1, 2, 0]);
+});
+
+test('nomi-cose-citta, TV: la parola annullata dal voto ha «Non vale» (livello 2) sulla sua scheda e va in fondo alle valide', () => {
+  const m = nuova(3, { categorie: 3 });
+  const L = lettera(m);
+  consegna(m, [[`${L}uno`, `${L}a`, `${L}b`], [`${L}due`, '', ''], [`${L}tre`, '', '']]);
+  assert.deepEqual(segniDi(ui.table(st(m, null))), []);
+  m.act(1, { type: 'segna', cat: 0, seat: 0 });
+  assert.deepEqual(segniDi(ui.table(st(m, null))), [], 'un no solo non basta: niente');
+  m.act(2, { type: 'segna', cat: 0, seat: 0 });
+  const tv = ui.table(st(m, null));
+  assert.deepEqual(segniDi(tv), [{ k: 'nc-nonvale-1-0-0', livello: 2, titolo: 'Non vale', sotto: 'Anna', figura: '' }]);
+  const voci = [...tv.matchAll(/<li class="nc-voce nc-(\w+)" aria-label="(\w+)[^"]*">([\s\S]*?)<\/li>/g)];
+  assert.deepEqual(voci.map(([, s, n]) => [n, s]), [['Bruno', 'vale'], ['Carla', 'vale'], ['Anna', 'annullata']]);
+  assert.match(voci[2][3], /^<i class="scena-segno"/, 'il segno sta sulla scheda annullata');
+});
+
+test('nomi-cose-citta, TV: all’ultima categoria la classifica breve con i punti della manche; il momento dice chi va avanti', () => {
+  const m = nuova(7, { categorie: 3, manche: 3 });
+  const L = lettera(m);
+  // Nomi: tutti diverse (10 a testa); Cose: Anna e Bruno (10); Città: Anna e G6 (10)
+  const righe = Array.from({ length: 7 }, (_, s) => [`${L}x${s}`, s < 2 ? `${L}y${s}` : '', s === 0 || s === 6 ? `${L}z${s}` : '']);
+  consegna(m, righe);
+  assert.equal(ui.moment(st(m, null)), 'Non vale? Toccala sul telefono');
+  assert.ok(!/nc-breve/.test(ui.table(st(m, null))));
+  m.act(0, { type: 'avanti' }); m.act(0, { type: 'avanti' });
+  const tv = ui.table(st(m, null));
+  assert.match(tv, /<div class="nc nc-f-confronto[^"]* nc-ultima">/);
+  const cl = tv.match(/<ol class="nc-classifica nc-breve" aria-label="Classifica">([\s\S]*?)<\/ol>/)[1];
+  const voci = [...cl.matchAll(/<li aria-label="([^"]*)">/g)].map(([, a]) => a);
+  assert.equal(voci.length, 5, 'i primi 5');
+  // Anna 30; Bruno e G6 20 (a pari punti, l'ordine dei posti); gli altri 10
+  assert.deepEqual(voci, ['Anna: 30 punti, 30 punti in questa manche', 'Bruno: 20 punti, 20 punti in questa manche',
+    'G6: 20 punti, 20 punti in questa manche', 'Carla: 10 punti, 10 punti in questa manche', 'Dario: 10 punti, 10 punti in questa manche']);
+  assert.match(cl, /<span class="nc-manche-punti" aria-hidden="true">\+30<\/span><b aria-hidden="true">30<\/b>/);
+  const mom = ui.moment(st(m, null));
+  assert.match(mom, /^<span class="chi-fa"><svg[^>]*data-ico="corona"/);
+  assert.equal(senzaPedine(mom), 'Prossima lettera: decide Anna');
+  // all'ultima manche il pulsante dice «Classifica», e così il momento
+  const tutte = () => Array.from({ length: 7 }, (_, s) => parole(m, s));
+  chiudi(m);
+  consegna(m, tutte()); chiudi(m);
+  consegna(m, tutte()); m.act(0, { type: 'avanti' }); m.act(0, { type: 'avanti' });
+  assert.equal(m.view(null).manche, 3);
+  assert.match(ui.table(st(m, null)), /nc-breve/);
+  assert.equal(senzaPedine(ui.moment(st(m, null))), 'Classifica: decide Anna');
+});
+
+test('nomi-cose-citta, TV: una manche nuova ha «Manche 2» o «Ultima manche» (livello 2) finché nessuno ha scritto', () => {
+  const m = nuova(3, { categorie: 3, manche: 3 });
+  assert.deepEqual(segniDi(ui.table(st(m, null))), [], 'la prima manche no: c’è la lettera che salta');
+  consegna(m, [parole(m, 0), parole(m, 1), parole(m, 2)]);
+  chiudi(m);
+  assert.equal(m.view(null).manche, 2);
+  let tv = ui.table(st(m, null));
+  assert.deepEqual(segniDi(tv), [{ k: 'nc-manche-2', livello: 2, titolo: 'Manche 2', sotto: '', figura: '' }]);
+  assert.match(tv, /<div class="nc-testa"><i class="scena-segno"/, 'accanto alla lettera che salta');
+  assert.match(tv, /<p class="nc-categorie" data-evita>/, 'le scene non coprono le categorie');
+  m.act(2, { type: 'scrivi', parole: [`${lettera(m)}a`, '', ''] });
+  assert.deepEqual(segniDi(ui.table(st(m, null))), [], 'qualcuno ha scritto: non è più l’ultima cosa successa');
+  consegna(m, [parole(m, 0), parole(m, 1), parole(m, 2)]);
+  chiudi(m);
+  tv = ui.table(st(m, null));
+  assert.deepEqual(segniDi(tv).map((s) => [s.k, s.titolo]), [['nc-manche-3', 'Ultima manche']]);
+});
+
+test('nomi-cose-citta, telefono: fra l’ultima casella e «Finito» almeno 8 px, fuori dalla zona che scorre', () => {
+  const css = readFileSync(new URL('../../games/nomi-cose-citta/style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.tel\.gioco-nomi-cose-citta \.tel-mano > \.nc-campi \{ margin-bottom: var\(--spazio-1\); \}/);
+  const tokens = readFileSync(new URL('../../apps/hub/src/tokens.css', import.meta.url), 'utf8');
+  assert.match(tokens, /--spazio-1: \.5rem;/, '8 px');
+  // e nella mano i campi vengono subito prima della barra con «Finito»
+  const h = ui.hand(st(nuova(3), 1), null);
+  assert.match(h, /<\/label><\/div><div class="barra-azioni"><button class="btn" type="button" data-act="finito">/);
+  assert.doesNotMatch(css, /animation|@keyframes|:has\(|color-mix|\.tel\.compatto/);
 });
 
 test('nomi-cose-citta: nessuna parola di denaro e nessun marchio nei testi', () => {

@@ -104,6 +104,26 @@ function bloccate(s, prize){
   return new Set((p?.winners || []).map((w) => `${w.seat}:${w.card}:${w.row}`));
 }
 
+/**
+ * Chi è a un numero dal premio in palio (per la TV, come `missing`: un dato su tutte le cartelle, senza dire quali
+ * numeri): i posti che con il numero giusto farebbero il premio all'estrazione dopo, secondo le stesse regole di apply.
+ * Ambo, terno, quaterna e cinquina: una riga che vale per quel premio (variante `stessaRiga`) e che con un numero in
+ * più arriva ai numeri che servono. Tombola e tombolino: una cartella a cui manca un numero (quella che ha fatto
+ * tombola ha tutti i 15 numeri, quindi per il tombolino non conta). → [posti], in ordine di posto
+ */
+function viciniAl(s, prize, drawn){
+  if (!prize) return [];
+  const blocked = bloccate(s, prize);
+  const out = [];
+  s.cards.forEach((cards, seat) => {
+    const vicino = cards.some((card, i) => (prize === 'tombola' || prize === 'tombolino'
+      ? cardHits(card, drawn) === 14
+      : card.some((row, r) => { const h = rowHits(row, drawn); return h < 5 && h + 1 >= NEED[prize] && !blocked.has(`${seat}:${i}:${r}`); })));
+    if (vicino) out.push(seat);
+  });
+  return out;
+}
+
 export default {
   id: 'tombola',
   name: 'Tombola',
@@ -163,12 +183,15 @@ export default {
     const drawnList = s.bag.slice(0, s.drawnCount);
     const drawn = new Set(drawnList);
     const done = s.prizes.map((p) => p.prize);
+    const nextPrize = PRIZES.find((p) => !done.includes(p)) || (s.options.tombolino && !done.includes('tombolino') ? 'tombolino' : null);
     const v = {
       phase: s.phase, seats: s.n, banco: s.banco,
       drawn: drawnList, last: drawnList.at(-1) ?? null, left: 90 - s.drawnCount,
-      prizes: s.prizes, nextPrize: PRIZES.find((p) => !done.includes(p)) || (s.options.tombolino && !done.includes('tombolino') ? 'tombolino' : null),
+      prizes: s.prizes, nextPrize,
       // quanto manca a ciascuno per la tombola (la cartella migliore): tiene viva la serata sulla TV
       missing: s.cards.map((cards) => Math.min(...cards.map((c) => 15 - cardHits(c, drawn)))),
+      // chi è a un numero dal premio in palio (la regia della TV: «Manca un numero a Bruno»)
+      vicini: s.phase === 'play' ? viciniAl(s, nextPrize, drawn) : [],
     };
     if (seat != null){ v.seat = seat; v.cards = s.cards[seat]; }
     return v;

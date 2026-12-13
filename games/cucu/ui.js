@@ -15,8 +15,13 @@
 // posto (rotateY), una dopo l'altra in ordine di gioco (giroCarte, frames). Con «Ognuno gira la sua» c'è la fase
 // 'girata': la tua carta si tocca o si trascina sul tavolo (punto d'arrivo «tavolo», anche il lancio in alto) e si
 // gira; chi fa le mosse di servizio ha anche «Gira tutte» (per chi non c'è). Tutto dalle mosse valide.
+// Regia del tavolo (13 §5, 13/12): lo scambio appena fatto si legge al posto di chi riceve («Scambia con Anna», livello
+// 2); il re pescato dal mazziere («Re dal mazzo») e il re del mazziere che chiude la mano («Il mazziere ha il re»),
+// livello 2; alla scoperta, dopo l'ultima carta girata, «La più bassa» con il nome e la carta (livello 3), poi «Fuori»
+// (livello 2, in coda); a pari all'ultima vita «Si rigioca». Ognuna una volta sola e solo finché è l'ultima cosa
+// successa. Chi ha una vita sola ha la targhetta «Ultima vita». Nessuna scena per «Tiene».
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, prossimaMano, azioni, evento, rigaFine, conta, contaParola, pedina, toccoCarta, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, prossimaMano, azioni, evento, rigaFine, conta, contaParola, pedina, toccoCarta, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, chiRiga, manoN, segniPosto, conSegno, voceChi, scena } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { puntoInfo } from '../../apps/hub/src/info.js';
@@ -29,6 +34,8 @@ import { rankOf } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 const names = (st, seats) => seats.map((s) => esc(nameOf(st, s))).join(', ');
+/** «Anna», «Anna e Bruno», «Anna, Bruno e Carla»: i nomi di più posti per le scene (testo semplice). */
+const elenco = (st, seats) => { const l = seats.map((p) => nameOf(st, p)); return l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}` : l[0] || ''; };
 const RANK = ['', 'l’asso', 'il 2', 'il 3', 'il 4', 'il 5', 'il 6', 'il 7', 'il fante', 'il cavallo', 'il re'];
 const livesText = (n) => (n === 1 ? '1 vita' : `${n} vite`);
 const can = (st, type) => (st.legal || []).some((a) => a.type === type);
@@ -191,6 +198,60 @@ function badge(st, seat){
   return m ? targhetta(m[0], { voce: m[1] || '' }) : '';
 }
 
+// ---- regia del tavolo (13 §5): i segni delle scene. Ognuno ha la sua chiave e c'è solo finché il suo evento è
+// l'ultima cosa successa nella mano; mai «tu» nelle scene (le vede tutto il tavolo) ----
+
+/** Lo scambio appena fatto (livello 2), al posto di chi riceve la carta: «Scambia con Anna» e sotto chi ha scambiato
+ *  (sul suo telefono senza nome). Solo nel giro, finché lo scambio è l'ultima mossa (last.to); anche quando un cavallo
+ *  lo ha fatto saltare avanti (variante `ponte`). Sul telefono di chi riceve il suo posto non c'è: lo dice la riga
+ *  sotto la sua carta. */
+function scenaScambio(st, seat){
+  const v = st.view, l = v.last;
+  if (v.phase !== 'giro' || !l || (l.type !== 'scambia' && l.type !== 'ponte') || l.to !== seat) return '';
+  return scena({ livello: 2, titolo: `Scambia con ${nameOf(st, seat)}`, sotto: st.me?.seat === l.seat ? '' : nameOf(st, l.seat), chiave: `cu-scambio-${v.hand}-${l.n}` });
+}
+
+/** Il re che il mazziere trova nel mazzo (livello 2, alla carta tagliata): «Re dal mazzo», sotto il mazziere (sul suo
+ *  telefono senza nome). Finché la mano non ha il riepilogo: alla scoperta conta «La più bassa». */
+function scenaReMazzo(st){
+  const v = st.view, l = v.last;
+  if (l?.type !== 'mazzo-re' || v.summary || !v.cut) return '';
+  return scena({ livello: 2, titolo: 'Re dal mazzo', sotto: st.me?.seat === l.seat ? '' : nameOf(st, l.seat), chiave: `cu-mazzore-${v.hand}` });
+}
+
+/** Il mazziere ha un re (variante `mazziereRe`): la mano si chiude subito, senza scambi (livello 2). È il motivo della
+ *  scoperta, quindi resta anche nel riepilogo (con meno movimento arriva in coda a «La più bassa»). */
+function scenaMazziereRe(st){
+  const v = st.view, l = v.last;
+  if (l?.type !== 'mazziere-re') return '';
+  return scena({ livello: 2, titolo: 'Il mazziere ha il re', sotto: nameOf(st, l.seat), chiave: `cu-mazziere-re-${v.hand}` });
+}
+
+/** Alla scoperta, dopo l'ultima carta girata (il riepilogo arriva con l'ultimo fotogramma): la carta più bassa, di chi
+ *  è (a pari merito tutti) e la carta (livello 3). Non quando si rigioca: nessuno perde. */
+function scenaBassa(st){
+  const s = st.view.summary;
+  if (!s || s.replay || !s.losers?.length) return '';
+  return scena({ livello: 3, titolo: 'La più bassa', sotto: elenco(st, s.losers), carte: s.losers.map((p) => s.cards[p]), chiave: `cu-bassa-${s.hand}` });
+}
+
+/** Chi esce in questa mano (livello 2), in coda alla carta più bassa. Non quando vincono insieme (sono fuori tutti). */
+function scenaFuori(st){
+  const s = st.view.summary;
+  if (!s || s.replay || s.together || !s.out.length) return '';
+  return scena({ livello: 2, titolo: 'Fuori', sotto: elenco(st, s.out), chiave: `cu-fuori-${s.hand}` });
+}
+
+/** Tutti pari all'ultima vita, con «Si rigioca la mano» (variante `ultimaParita`): livello 2, al centro. */
+function scenaRigioca(st){
+  const s = st.view.summary;
+  return s?.replay ? scena({ livello: 2, titolo: 'Si rigioca', chiave: `cu-rigioca-${s.hand}` }) : '';
+}
+
+/** «Ultima vita» su chi ha una vita sola, durante la mano (nel riepilogo c'è «−1 vita»). Non se la partita è a una vita:
+ *  l'avrebbero tutti e non direbbe niente. */
+const ultimaVita = (v, p) => (!v.summary && p.in && p.lives === 1 && v.maxLives > 1 ? targhetta('Ultima vita', { tono: 'errore', classe: 'cu-ultima-vita' }) : '');
+
 /** Il giro visto dal tuo posto (richiesta dell'11/12: «dove sei seduto e con chi scambi»): chi gioca prima di te e può
  *  darti la sua carta, tu, e chi viene dopo, a cui dai la tua. Il mazziere è l'ultimo: dopo di lui c'è il mazzo. */
 function giroRiga(st, seat){
@@ -248,6 +309,12 @@ export default {
     // vista dinamica (fuoco.js): con tanti posti, chi aspetta non disegna il dorso della sua carta coperta (vite e
     // stato restano); di turno e chi riceve lo scambio si vedono interi; quando le carte si girano, tutte in vista
     const fu = fuoco(seats.length, { turno: [v.turn, ...daGirare(v)], vicini: v.turn != null ? [v.next] : [], fase: s || Object.keys(ritardi).length ? 'risultato' : 'gioco' });
+    // regia: gli eventi di un posto stanno nel suo posto (l'etichetta nasce lì vicino); se il posto non c'è (sul
+    // telefono il tuo) o gli eventi sono di più posti, al centro del tavolo, dopo i posti
+    const mazziereRe = scenaMazziereRe(st), fuori = scenaFuori(st);
+    const fuoriUno = s && s.out.length === 1 && seats.includes(s.out[0]) ? s.out[0] : null;
+    const alPosto = (seat) => `${scenaScambio(st, seat)}${seat === v.dealer ? mazziereRe : ''}${seat === fuoriUno ? fuori : ''}`;
+    const centro = `${scenaBassa(st)}${seats.includes(v.dealer) ? '' : mazziereRe}${fuoriUno == null ? fuori : ''}${scenaRigioca(st)}`;
     const tiles = seats.map((seat) => {
       const p = v.players[seat];
       const card = !p.in ? '<span class="cu-carta-vuota"></span>' : p.card ? (ritardi[seat] != null ? giraCarta(p.card, v.hand, seat, ritardi[seat]) : cardHTML(p.card)) : backHTML();
@@ -260,21 +327,22 @@ export default {
           <span class="cu-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
           ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'cu-segno-mazziere' }) : ''}
           ${vite(p.lives, v.maxLives, { piccola: true })}
-          <span class="cu-stato">${badge(st, seat)}${lost ? figurinaUnaVolta('cuore', `cu-perde-${v.hand}-${seat}`, { classe: 'segno-figura' }) : ''}</span>
-        </div>${p.shown && !s ? evento(cavallo(p) ? 'Cavallo!' : 'Cucù!', `cu-${v.hand}-${seat}`, cavallo(p) ? {} : { figura: 'cucu' }) : ''}
+          <span class="cu-stato">${badge(st, seat)}${ultimaVita(v, p)}${lost ? figurinaUnaVolta('cuore', `cu-perde-${v.hand}-${seat}`, { classe: 'segno-figura' }) : ''}</span>
+        </div>${p.shown && !s ? evento(cavallo(p) ? 'Cavallo!' : 'Cucù!', `cu-${v.hand}-${seat}`, cavallo(p) ? {} : { figura: 'cucu' }) : ''}${alPosto(seat)}
       </div>`;
     }).join('');
-    const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span class="cu-taglio-nome">Dal mazzo</span></div>` : '';
+    const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span class="cu-taglio-nome">Dal mazzo</span>${scenaReMazzo(st)}</div>` : '';
     const info = s ? summaryText(st) : lastText(st);
-    // nella girata la tua carta va sul tavolo (gesti.js): il tavolo intero è il punto d'arrivo
-    return `<div class="cu cu-c${cols} cu-r${rows}${fu.classe}"${me != null && mossa(st, 'gira') ? ` ${DROP_TAVOLO}` : ''}>
+    // nella girata la tua carta va sul tavolo (gesti.js): il tavolo intero è il punto d'arrivo. cu-in-giro: sulla TV,
+    // con più di 12 giocatori, chi sceglie e il vicino hanno la carta più grande (style.css)
+    return `<div class="cu cu-c${cols} cu-r${rows}${v.phase === 'giro' ? ' cu-in-giro' : ''}${fu.classe}"${me != null && mossa(st, 'gira') ? ` ${DROP_TAVOLO}` : ''}>
       <div class="cu-testa">
         <div class="cu-info">
           ${info ? `<p class="cu-ultima">${info}</p>` : ''}
           <p class="cu-nota"><span class="cu-regola">Chi ha la carta più bassa perde una vita. Chi ha il re dice «cucù» e non scambia. </span>Le vite sono segnalini senza valore.</p>
         </div>${cut}
       </div>
-      <div class="cu-giocatori${fila.classe}" style="${fila.stile}">${tiles}</div>
+      <div class="cu-giocatori${fila.classe}" style="${fila.stile}">${tiles}</div>${centro}
     </div>`;
   },
 

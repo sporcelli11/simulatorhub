@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import scopa, { captures, primiera, scoreDeal } from '../../games/scopa/rules.js';
 import { chooseMove } from '../../games/scopa/bot.js';
-import ui, { disponi } from '../../games/scopa/ui.js';
+import ui, { disponi, scenePresa } from '../../games/scopa/ui.js';
 import { createMatch, replay, RuleError } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 import { deck40, rankOf } from '../../packages/engine/src/cards.js';
@@ -685,4 +685,111 @@ test('pausa: Scopone e Rubamazzo dicono quanto dura il fotogramma della presa (P
   assert.equal(rubamazzo.pausa({ phase: 'play', last: { take: [], ruba: 1 } }), 1900);
   assert.equal(rubamazzo.pausa({ phase: 'play', last: { take: ['D3'], ruba: null } }), 1300);
   assert.equal(rubamazzo.pausa({ phase: 'over', last: { take: ['D3'], ruba: null } }), 0);
+});
+
+// ---------- regia della TV (13 §5): inizio e carte nuove al centro, la striscia delle coppie in quattro, re bello e napola ----------
+
+/** I segni di scena di un pezzo di HTML: { chiave: { livello, titolo, sotto, carte } }. */
+const segni = (html) => Object.fromEntries([...html.matchAll(/<i class="scena-segno[^"]*" hidden aria-hidden="true" ([^>]*)><\/i>/g)].map(([, a]) => {
+  const at = Object.fromEntries([...a.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
+  return [at.k.replace(/^scena-/, ''), { livello: Number(at.livello), titolo: at.titolo, sotto: at.sotto ?? '', carte: at.carte ?? '' }];
+}));
+const gente = (n) => Array.from({ length: n }, (_, seat) => ({ seat, name: ['Anna', 'Bruno', 'Carla', 'Dario'][seat] }));
+const vista = (m, seat, n) => ({ table: { members: gente(n), phase: 'partita' }, me: seat == null ? null : { seat }, view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() });
+
+test('scopa, regia: «Smazzata N» e «Comincia …» al centro finché nella smazzata nessuno ha giocato («Cominci tu» sul telefono di chi comincia)', () => {
+  const m = createMatch(scopa, { seats: 2, seed: SEED });
+  for (const seat of [null, 0, 1]){
+    const html = ui.table(vista(m, seat, 2));
+    const centro = html.slice(html.indexOf('sc-centro'));
+    assert.deepEqual(segni(centro)['scopa-avvio-1'], { livello: 2, titolo: 'Smazzata 1', sotto: seat === 0 ? 'Cominci tu' : 'Comincia Anna', carte: '' }, `posto ${seat}: al centro, con chi gioca per primo`);
+  }
+  m.act(0, m.legal(0)[0]);
+  assert.equal(segni(ui.table(vista(m, null, 2)))['scopa-avvio-1'], undefined, 'dopo la prima carta non c’è più');
+  // la smazzata dopo: comincia chi segue il nuovo mazziere
+  while (m.state().phase === 'play'){ const t = m.status().turn; m.act(t, m.legal(t)[0]); }
+  if (m.state().phase === 'smazzata'){
+    assert.equal(Object.keys(segni(ui.table(vista(m, null, 2)))).filter((k) => /avvio/.test(k)).length, 0, 'a fine smazzata nessun inizio');
+    m.act(0, { type: 'avanti' });
+    assert.deepEqual(segni(ui.table(vista(m, null, 2)))['scopa-avvio-2'], { livello: 2, titolo: 'Smazzata 2', sotto: 'Comincia Bruno', carte: '' });
+  }
+});
+
+test('scopa, regia: «Carte nuove» quando si ridanno le carte a metà smazzata, «Ultima mano» quando il mazzo finisce; mai nel fotogramma della presa', () => {
+  const tv = (s) => ({ table: { members: gente(2), phase: 'partita' }, me: null, view: scopa.view(s, null), legal: [], status: scopa.status(s) });
+  // l'ultima carta della mano non prende: si ridanno tre carte a testa e nel mazzo ne restano due
+  const a = scopa.apply(state({ hands: [[], ['C1']], turn: 1, table: ['S3'], stock: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D8', 'D9'], last: { seat: 0, card: 'B2', take: [], sweep: false, n: 5 }, moveNo: 5 }), 1, play('C1'));
+  assert.deepEqual(a.hands.map((h) => h.length), [3, 3]);
+  assert.deepEqual(segni(ui.table(tv(a)))['sc-1-nuove-2'], { livello: 2, titolo: 'Carte nuove', sotto: '', carte: '' });
+  const b = scopa.apply(a, 0, play(a.hands[0][0], ...(scopa.legal(a, 0)[0].take)));
+  assert.deepEqual(Object.keys(segni(ui.table(tv(b)))).filter((k) => /nuove|ultima/.test(k)), [], 'dopo la prima carta della mano nuova non c’è più');
+  // con le ultime carte del mazzo: «Ultima mano»
+  const c = scopa.apply(state({ hands: [[], ['C1']], turn: 1, table: ['S3'], stock: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6'], last: { seat: 0, card: 'B2', take: [], sweep: false, n: 5 }, moveNo: 5 }), 1, play('C1'));
+  assert.equal(c.stock.length, 0);
+  const sc = segni(ui.table(tv(c)));
+  assert.deepEqual(sc['sc-1-ultima-mano'], { livello: 2, titolo: 'Ultima mano', sotto: '', carte: '' });
+  assert.equal(Object.keys(sc).filter((k) => /nuove/.test(k)).length, 0, 'l’ultima mano non è anche «Carte nuove»');
+  // la presa che chiude la mano: nel fotogramma della presa niente, le carte nuove si annunciano dopo
+  const prima = state({ hands: [[], ['C3']], turn: 1, table: ['S3', 'B9'], stock: ['D1', 'D2', 'D4', 'D5', 'D6', 'D8', 'D9', 'D10'], last: { seat: 0, card: 'B2', take: [], sweep: false, n: 5 }, moveNo: 5 });
+  const dopo = scopa.apply(prima, 1, play('C3', 'S3'));
+  const fr = ui.frames(tv(prima), tv(dopo));
+  assert.equal(fr.length, 2);
+  assert.equal(Object.keys(segni(ui.table(fr[0].state))).filter((k) => /nuove/.test(k)).length, 0, 'nel fotogramma della presa no');
+  assert.ok(segni(ui.table(fr[1].state))['sc-1-nuove-2'], 'dopo sì');
+});
+
+test('scopa, regia: in quattro sulla TV i conti di ogni coppia una volta sola, con i nomi; ai posti i dorsi. In due, in tre e sul telefono come prima', () => {
+  const m = createMatch(scopa, { seats: 4, seed: SEED });
+  for (let k = 0; k < 5; k++){ const t = m.status().turn; m.act(t, m.legal(t)[0]); }
+  const html = ui.table(vista(m, null, 4));
+  assert.match(html, /class="sc n4 sc-con-striscia"/);
+  const striscia = html.match(/<div class="sc-punteggio">([\s\S]*?)<\/div>/)[1];
+  const coppie = striscia.match(/<span class="sc-coppia-tv">[\s\S]*?(?=<span class="sc-coppia-tv">|$)/g);
+  assert.equal(coppie.length, 2, 'una pillola per coppia');
+  assert.match(coppie[0], /class="squadra" role="img" aria-label="Coppia gialla"><\/span>Anna e Carla/);
+  assert.match(coppie[1], /class="squadra b" role="img" aria-label="Coppia azzurra"><\/span>Bruno e Dario/);
+  const v = m.view(null);
+  for (const t of [0, 1]){
+    assert.match(coppie[t], new RegExp(`aria-label="${v.sweeps[t]} scop[ae]"`), 'le scope');
+    assert.match(coppie[t], new RegExp(`aria-label="${v.wonCounts[t]} cart[ae] pres[ae]"`), 'le carte prese');
+    assert.match(coppie[t], new RegExp(`aria-label="${v.scores[t]} punt[oi]"`), 'i punti');
+  }
+  assert.doesNotMatch(html, /sc-prese/, 'ai posti niente conti');
+  assert.equal((html.match(/class="t-posto sc-posto/g) || []).length, 4, 'i quattro posti restano, con i dorsi');
+  // sul telefono, in due e in tre: com'era
+  assert.doesNotMatch(ui.table(vista(m, 0, 4)), /sc-punteggio/);
+  for (const n of [2, 3]){
+    const t = ui.table(vista(createMatch(scopa, { seats: n, seed: SEED }), null, n));
+    assert.doesNotMatch(t, /sc-punteggio|sc-con-striscia/, `in ${n} niente striscia`);
+    assert.equal((t.match(/class="sc-prese conti-riga"/g) || []).length, n, `in ${n} i conti ai posti`);
+  }
+  // a fine smazzata il riepilogo dice tutto: niente striscia
+  while (m.state().phase === 'play'){ const t = m.status().turn; m.act(t, m.legal(t)[0]); }
+  assert.doesNotMatch(ui.table(vista(m, null, 4)), /sc-punteggio/);
+});
+
+test('scopa, regia: «Re bello» (livello 2, come il settebello) solo con l’opzione; «Napola» nel riepilogo, non a fine partita', () => {
+  const mv = { seat: 1, card: 'C10', take: ['D10'], sweep: false, n: 7 };
+  const conRe = (reBello) => ({ table: { members: gente(2), phase: 'partita' }, me: null, view: { rules: { reBello, napola: false } } });
+  assert.deepEqual(segni(scenePresa(conRe(true), mv, 'sc-1'))['sc-1-7-rebello'], { livello: 2, titolo: 'Re bello', sotto: 'Bruno', carte: 'D10' });
+  assert.deepEqual(segni(scenePresa(conRe(false), mv, 'sc-1')), {}, 'senza l’opzione niente');
+  assert.deepEqual(segni(scenePresa(conRe(true), { ...mv, take: [], card: 'D10' }, 'sc-1')), {}, 'il re calato senza prendere no');
+  assert.equal(segni(scenePresa({ ...conRe(true), me: { seat: 1 } }, mv, 'sc-1'))['sc-1-7-rebello'].sotto, '', 'a chi l’ha preso, senza il nome');
+  // il re di denari che prende il settebello: tutti e due, prima il settebello
+  assert.deepEqual(Object.keys(segni(scenePresa(conRe(true), { ...mv, card: 'D10', take: ['D7', 'C3'] }, 'sc-1'))), ['sc-1-7-sette', 'sc-1-7-rebello']);
+  // la napola: nel riepilogo della smazzata, accanto a chi l'ha fatta
+  const a = ['D1', 'D2', 'D3', 'D4', 'D7', 'C7', 'S7', 'B6', 'C1', 'C2', 'C3', 'C4', 'S1', 'S2', 'S3', 'S4', 'B1', 'B2', 'B3'];
+  const b = deck40().filter((c) => !a.includes(c) && !['C5', 'S5'].includes(c));
+  const mk = (scores, napola = true) => state({ options: { punti: 11, treRe: true, napola }, scores, sweeps: [0, 0], hands: [[], ['C5']], turn: 1, table: ['S5'], won: [a.slice(), b.slice()], lastTaker: 0 });
+  const tv = (s) => ({ table: { members: gente(2), phase: s.phase === 'over' ? 'fine' : 'partita' }, me: null, view: scopa.view(s, null), legal: [], status: scopa.status(s) });
+  const napole = (s) => Object.keys(segni(ui.table(tv(s)))).filter((k) => /napola/.test(k));
+  const mano = scopa.apply(mk([0, 0]), 1, play('C5', 'S5'));
+  assert.equal(mano.phase, 'smazzata');
+  const t = ui.table(tv(mano));
+  assert.deepEqual(segni(t)['sc-1-napola-0'], { livello: 2, titolo: 'Napola', sotto: 'Anna', carte: 'D1 D2 D3' });
+  assert.match(t, /<li class="sc-parte[^"]*"[^>]*>(?:(?!<\/li>)[\s\S])*scena-sc-1-napola-0/, 'nella parte di chi l’ha fatta');
+  assert.deepEqual(napole(scopa.apply(mk([0, 0], false), 1, play('C5', 'S5'))), [], 'senza l’opzione niente');
+  const fine = scopa.apply(mk([10, 9]), 1, play('C5', 'S5'));
+  assert.equal(fine.phase, 'over');
+  assert.deepEqual(napole(fine), [], 'a fine partita c’è il pannello: nessuna scena');
 });

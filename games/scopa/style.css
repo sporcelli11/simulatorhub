@@ -315,3 +315,21 @@
    alto e il mazzo sopra quella in basso */
 .tv-tavolo div.sc .sc-centro.sc-gioco { grid-template-columns: auto auto auto; }
 .tv-tavolo div.sc .sc-mazzo { grid-area: 1 / 3 / 3 / 4; align-self: center; margin-left: 2vw; }
+/* ---- Regia della TV (13/12): in quattro i conti di ogni coppia una volta sola, con i nomi, nella striscia in alto
+   (come il segnapunti del Tressette); ai posti restano pedina, nome e dorsi. La striscia c'è solo sullo schermo comune
+   (ui.js, sc-con-striscia) e non a fine smazzata. In due e in tre niente cambia. Le righe: striscia, posto in alto,
+   centro con i posti di lato, posto in basso. */
+.sc-punteggio { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--spazio-1) var(--spazio-3); min-width: 0; }
+.sc-coppia-tv { display: inline-flex; align-items: center; gap: .5em; min-width: 0; min-height: var(--bersaglio); padding: 4px var(--spazio-2); border-radius: var(--r-pillola); background: var(--incasso); }
+.sc-coppia-nomi { display: inline-flex; align-items: center; gap: .375rem; min-width: 0; max-width: 14em; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-coppia-nomi .squadra { flex: none; margin: 0; box-shadow: 0 0 0 2px var(--avorio); }
+.sc-coppia-tv .conta { height: 2rem; }
+.tv-tavolo .sc.sc-con-striscia { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.tv-tavolo .sc.sc-con-striscia > .sc-punteggio { grid-area: 1 / 1 / 2 / -1; }
+.tv-tavolo .sc.sc-con-striscia > .sc-posto.p-alto { grid-row: 2; }
+.tv-tavolo .sc.sc-con-striscia > .sc-posto.p-sinistra, .tv-tavolo .sc.sc-con-striscia > .sc-posto.p-destra, .tv-tavolo .sc.sc-con-striscia > .sc-centro { grid-row: 3; }
+.tv-tavolo .sc.sc-con-striscia > .sc-posto.p-basso { grid-row: 4; }
+/* da lontano: segno e numero, la parola si legge con la voce (come ai posti e nel Tressette); nomi e numeri più grandi */
+.tv-tavolo div.sc .sc-punteggio .conta-parola { display: none; }
+.tv-tavolo div.sc .sc-punteggio .conta { font-size: 1.15em; }
+.tv-tavolo div.sc .sc-coppia-nomi { font-size: 1.1em; }

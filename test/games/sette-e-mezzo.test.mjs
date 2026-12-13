@@ -667,3 +667,149 @@ test('sette e mezzo cambio: il computer cambia il 4 e gioca solo mosse valide; p
   assert.ok(ui.hand(st).includes('data-act="cambia"'));
   assert.deepEqual(ui.act(st, 'cambia'), { type: 'cambia' });
 });
+
+// ---- regia del tavolo (13 §5, 13/12): momento, punti scoperti di chi è di turno, il banco che passa e che sballa,
+// «Ultima mano» nella barra, da 8 giocatori il posto di turno più grande (fuoco.js)
+/** Il segno nascosto di una scena (scena.js) con la sua chiave, o ''. */
+const segnoSm = (html, k) => html.match(new RegExp(`<i class="scena-segno[^"]*" hidden aria-hidden="true" data-k="scena-${k}"[^>]*></i>`))?.[0] || '';
+/** Il pezzo di HTML del posto di una persona (dal suo <div class="sm-posto…"> al posto dopo). */
+const postoSm = (html, nome) => html.split('<div class="sm-posto').find((p) => p.includes(`chi-nome">${nome}<`)) || '';
+const testaSm = (html) => html.slice(html.indexOf('class="sm-info"'), html.indexOf('class="sm-giocatori'));
+
+test('sette e mezzo regia: il momento dice che cosa si fa; quando gioca il banco, «Tocca al banco» e sotto chi lo tiene', () => {
+  let s = rigged({ fixed: true, hidden: ['B5', 'C2', 'S6'], stock: ['S3', 'B7'] });
+  const st = (x, seat = null) => stFor(matchOf(x), seat);
+  assert.match(ui.moment(st(s)), /^<span class="chi-fa">[^]*<span class="chi-fa-testo">Tocca a Pino<\/span><\/span> <small>carta o sta<\/small>$/);
+  assert.equal(ui.moment(st(s, 1)), 'Tocca a te <small>carta o sta</small>');
+  s = run(s, [[1, 'sto'], [2, 'sto']]);
+  assert.equal(s.phase, 'banco');
+  // la pedina del banco con l'anello del turno, come tocca(): la TV non ne aggiunge un'altra
+  assert.match(ui.moment(st(s)), /^<span class="chi-fa"><span class="pedina avatar g\d turno" aria-hidden="true">[^<]+<\/span><span class="chi-fa-testo">Tocca al banco<\/span><\/span> <small>Ada<\/small>$/);
+  assert.equal(ui.moment(st(s, 0)), 'Tocca a te <small>carta o sta</small>', 'sul telefono del banco');
+  // il nome sotto è protetto
+  const t = run(rigged({ fixed: true, hidden: ['C2', 'B5', 'S6'], stock: [] }), [[1, 'sto'], [2, 'sto']]);
+  const banco2 = { ...st(t), view: { ...st(t).view, banco: 2, turn: 2 } };
+  assert.match(ui.moment(banco2), /Tocca al banco<\/span><\/span> <small>&lt;b&gt;Lella<\/small>$/);
+});
+
+test('sette e mezzo regia: al posto di chi è di turno la pillola con i punti delle carte scoperte', () => {
+  let s = rigged({ fixed: true, hidden: ['B5', 'C2', 'S6'], stock: ['S3', 'B9', 'C1'] });
+  const tv = () => ui.table(stFor(matchOf(s), null));
+  assert.doesNotMatch(tv(), /sm-scoperti/, 'con la sola carta coperta niente');
+  s = run(s, [[1, 'carta']]);                                   // Pino: coperto il 2, scoperto il 3
+  assert.equal(s.turn, 1);
+  assert.equal(game.view(s, null).players[1].open, 3);
+  let pino = postoSm(tv(), 'Pino');
+  assert.match(pino, /<span class="sm-stato"><span class="conta piccola sm-scoperti" data-k="conta-punti" role="img" aria-label="3 punti nelle carte scoperte">[^]*?<b class="conta-n">3<\/b> <span class="conta-parola">scoperti<\/span><\/span><\/span>/);
+  assert.doesNotMatch(postoSm(tv(), '&lt;b&gt;Lella'), /sm-scoperti/, 'solo chi è di turno');
+  assert.ok(!tv().includes('data-card="C2"'), 'la carta coperta resta coperta');
+  // la figura vale mezzo punto: «3½»
+  s = run(s, [[1, 'carta']]);
+  pino = postoSm(tv(), 'Pino');
+  assert.match(pino, /aria-label="3 punti e mezzo nelle carte scoperte">[^]*?<b class="conta-n">3½<\/b> <span class="conta-parola">scoperti<\/span>/);
+  // la stessa pillola sul telefono di chi guarda il suo turno; sul suo telefono il suo posto non c'è
+  assert.match(postoSm(ui.table(stFor(matchOf(s), 2)), 'Pino'), /sm-scoperti/);
+  assert.doesNotMatch(ui.table(stFor(matchOf(s), 1)), /sm-scoperti/);
+  // quando sta, il turno passa: niente pillola
+  s = run(s, [[1, 'sto']]);
+  assert.doesNotMatch(tv(), /sm-scoperti/);
+});
+
+test('sette e mezzo regia: «Il banco sballa» (livello 3) a mano finita, al posto dell’etichetta «Sballato» del banco', () => {
+  // il posto 2 sballa (resta la sua etichetta), poi sballa il banco
+  let s = rigged({ fixed: true, hidden: ['B5', 'C2', 'S6'], stock: ['S7', 'C6'] });
+  s = run(s, [[1, 'sto'], [2, 'carta']]);
+  assert.equal(s.hands[2].state, 'sballato');
+  assert.match(segnoSm(ui.table(stFor(matchOf(s), null)), 'sm-sb-1-2'), /data-titolo="Sballato"/);
+  s = run(s, [[0, 'carta']]);                                    // il banco: 5 e 6
+  assert.equal(s.phase, 'riepilogo');
+  assert.equal(s.hands[0].state, 'sballato');
+  for (const seat of [null, 0, 1]){
+    const html = ui.table(stFor(matchOf(s), seat));
+    assert.equal(segnoSm(testaSm(html), 'sm-1-banco-sballa'), '<i class="scena-segno" hidden aria-hidden="true" data-k="scena-sm-1-banco-sballa" data-livello="3" data-titolo="Il banco sballa" data-sotto="Ada" data-figura="sballato"></i>', `${seat}`);
+    assert.equal(segnoSm(html, 'sm-sb-1-0'), '', 'non anche «Sballato» al posto del banco');
+  }
+  // il banco che non sballa: niente
+  const t = run(rigged({ fixed: true, hidden: ['B5', 'C2', 'S6'], stock: [] }), [[1, 'sto'], [2, 'sto'], [0, 'sto']]);
+  assert.equal(t.phase, 'riepilogo');
+  assert.doesNotMatch(ui.table(stFor(matchOf(t), null)), /banco-sballa/);
+});
+
+test('sette e mezzo regia: «Il banco passa a Pino» (livello 2) all’inizio della mano con un banco nuovo, finché nessuno muove', () => {
+  let s = rigged({ fixed: true, hidden: ['B6', 'C7', 'S6'], stock: ['C9', 'S1'] });
+  s = run(s, [[1, 'carta'], [2, 'sto'], [0, 'sto']]);            // il reale di Pino: il banco passa a lui
+  assert.equal(s.summary.passa, 1);
+  const s2 = game.apply(s, 0, { type: 'avanti' });
+  assert.equal(s2.banco, 1); assert.equal(s2.hand, 2);
+  const prima = stFor(matchOf(s), null), dopo = stFor(matchOf(s2), null);
+  const fr = ui.frames(prima, dopo);
+  assert.deepEqual(fr.map((f) => f.ms), [0]);
+  assert.equal(fr[0].state.bancoPrima, 0, 'il fotogramma ricorda chi teneva il banco');
+  assert.equal(fr[0].state.view, dopo.view, 'la vista è quella vera');
+  assert.equal(segnoSm(testaSm(ui.table(fr[0].state)), 'sette-e-mezzo-banco-2-1'),
+    '<i class="scena-segno" hidden aria-hidden="true" data-k="scena-sette-e-mezzo-banco-2-1" data-livello="2" data-titolo="Il banco passa a Pino"></i>');
+  // la stessa scena su ogni telefono, anche su quello di Pino (mai «tu» nelle scene)
+  for (const seat of [0, 1, 2]){
+    const f = ui.frames(stFor(matchOf(s), seat), stFor(matchOf(s2), seat));
+    assert.match(ui.table(f.at(-1).state), /data-k="scena-sette-e-mezzo-banco-2-1" data-livello="2" data-titolo="Il banco passa a Pino"/, `${seat}`);
+  }
+  assert.doesNotMatch(ui.table(dopo), /scena-sette-e-mezzo-banco/, 'senza il fotogramma niente scena');
+  // la prima mossa della mano: lo stato dopo arriva senza; un segno rimasto non vale più
+  const s3 = game.apply(s2, s2.turn, { type: 'sto' });
+  const f3 = ui.frames(fr[0].state, stFor(matchOf(s3), null)).at(-1).state;
+  assert.equal(f3.bancoPrima, undefined);
+  assert.doesNotMatch(ui.table(f3), /scena-sette-e-mezzo-banco/);
+  assert.doesNotMatch(ui.table({ ...stFor(matchOf(s3), null), bancoPrima: 0 }), /scena-sette-e-mezzo-banco/);
+  // il banco del computer: il riepilogo resta 3,5 secondi, poi la mano nuova con la scena
+  const bot = (x) => ({ ...x, table: { ...x.table, members: members.map((mb) => (mb.seat === 0 ? { ...mb, bot: 'normale' } : mb)) } });
+  const fb = ui.frames(bot(prima), bot(dopo));
+  assert.deepEqual(fb.map((f) => f.ms), [3500, 0]);
+  assert.equal(fb[1].state.bancoPrima, 0);
+  // il banco resta lo stesso: niente
+  const t = run(rigged({ fixed: true, hidden: ['B6', 'C5', 'S6'], stock: [] }), [[1, 'sto'], [2, 'sto'], [0, 'sto']]);
+  const t2 = game.apply(t, 0, { type: 'avanti' });
+  assert.equal(t2.banco, 0);
+  assert.equal(ui.frames(stFor(matchOf(t), null), stFor(matchOf(t2), null))[0].state.bancoPrima, undefined);
+  // posta libera: finché nessuno ha scelto i gettoni («Il banco passa ad Ada»)
+  const l = structuredClone(direct({ seats: 3, options: LIBERA }).state());
+  l.hand = 2;
+  assert.match(ui.table({ ...stFor(matchOf(l), null), bancoPrima: 2 }), /data-titolo="Il banco passa ad Ada"/);
+  const l2 = game.apply(l, 1, { type: 'punta', amount: 5 });
+  assert.doesNotMatch(ui.table({ ...stFor(matchOf(l2), null), bancoPrima: 2 }), /Il banco passa/);
+  // alla prima mano mai
+  assert.doesNotMatch(ui.table({ ...stFor(matchOf(rigged({ fixed: true, hidden: ['B6', 'C5', 'S6'], stock: [] })), null), bancoPrima: 2 }), /Il banco passa/);
+});
+
+test('sette e mezzo regia: «Ultima mano» nella barra quando view.last è vero', () => {
+  const m = createMatch(game, { seats: 3, seed: SEED, options: { mani: 10 } });
+  assert.equal(ui.avanza(stFor(m, null)).length, 1);
+  const s = structuredClone(m.state());
+  s.hand = 10;
+  assert.equal(game.view(s, null).last, true);
+  assert.deepEqual(ui.avanza(stFor(matchOf(s), null)).slice(1), ['<span class="avanza-traguardo">Ultima mano</span>']);
+  // «Finché volete»: l'ultima mano è quando uno solo ha ancora gettoni
+  const f = structuredClone(m.state());
+  f.options = { ...f.options, mani: 0 };
+  f.chips = [29, 1, 0];
+  assert.equal(ui.avanza(stFor(matchOf(f), null)).length, 1);
+  f.chips = [30, 0, 0];
+  assert.match(ui.avanza(stFor(matchOf(f), null)).join(''), /Ultima mano/);
+});
+
+test('sette e mezzo regia: da 8 giocatori sulla TV il posto di chi è di turno è segnato per crescere (fuoco.js)', () => {
+  for (const [n, folla] of [[3, false], [7, false], [8, true], [12, true]]){
+    const m = createMatch(game, { seats: n, seed: SEED, options: { mani: 10 } });
+    const html = ui.table(stFor(m, null));
+    const radice = html.match(/class="sm [^"]*"/)[0];
+    assert.equal(radice.includes(' fu-folla'), folla, `${n}: ${radice}`);
+    if (folla){
+      assert.equal((html.match(/class="sm-posto turno sm-st-gioca t-posto fu-turno"/g) || []).length, 1, `${n}: chi è di turno`);
+      assert.equal((html.match(/ t-posto fu-quieto"/g) || []).length, n - 2, `${n}: gli altri (senza il banco)`);
+      assert.doesNotMatch(html, /fu-extra/, 'chi aspetta non perde niente');
+    } else assert.doesNotMatch(html, /fu-quieto/);
+  }
+  // a mano finita tutto torna come prima
+  const m = createMatch(game, { seats: 8, seed: SEED, options: { mani: 10 } });
+  while (m.view(null).phase !== 'riepilogo') m.act(m.status().turn, { type: 'sto' });
+  assert.doesNotMatch(ui.table(stFor(m, null)), /fu-folla|fu-turno/);
+});

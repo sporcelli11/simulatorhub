@@ -2,9 +2,15 @@
 // table(): i posti con i punti, al centro i dadi dell'ultimo lancio, quelli messi da parte nel turno e i punti del
 // turno. hand(): «Lancia»; dopo il lancio i dadi si toccano (data-play = posto del dado nel lancio) e «Tieni» li mette
 // da parte se fanno punti; poi «Rilancia» o «Mi fermo».
+// Regia del tavolo (13 §5): il turno è il protagonista. I dadi grandi entrano rotolando una volta a ogni lancio; mentre
+// si sceglie, quelli che fanno punti restano accesi e gli altri si spengono (dalle mosse della vista, mai la somma
+// migliore); accanto, fisso, «Nel turno» con i punti del turno. Sotto ogni totale una barra sottile verso il traguardo.
+// Scene: lancio senza punti «Niente punti» (livello 3, con chi perde quanto); chi si ferma «+350» al suo posto e, se
+// entra in partita con la soglia, «Bruno entra» (livello 2); chi apre l'ultimo giro «Ultimo giro» (livello 3).
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, conta, rigaFine, chiRiga, voceChi, pedina, nomeDi, segniPosto, conSegno, valoreFine, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
-import { coppaFine } from '../../apps/hub/src/figurine.js';
+import { momento, tocca, azioni, conta, rigaFine, chiRiga, voceChi, pedina, nomeDi, segniPosto, conSegno, valoreFine, chiFa, chi as chiDi, scena } from '../../apps/hub/src/frasi.js';
+import { chiaveScena } from '../../apps/hub/src/scena.js';
+import { coppaFine, unaVolta } from '../../apps/hub/src/figurine.js';
 
 const PUNTINI = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
 /** Un dado con la faccia n. tag 'button' per i dadi che si toccano. */
@@ -25,19 +31,28 @@ function mossaScelta(st, sel){
   return m ? { mossa: tieni(st).find((a) => a.dadi.join() === m.dadi.join()) || null, punti: m.punti } : null;
 }
 
+/** Il numero della mossa del lancio che si vede (view.last.n): in 'tieni' e per il lancio perso è l'ultima mossa; in
+ *  'scelta' l'ultima mossa è il «tieni», che viene sempre subito dopo il suo lancio. 0 se non c'è. */
+const lancioN = (v) => { const l = v.last; return !l ? 0 : l.tipo === 'tieni' ? l.n - 1 : l.n; };
+/** I dadi di un lancio, che entrano rotolando una volta (figurine.js, unaVolta: un ridisegno non li rifà rotolare). */
+const rotolano = (html, n) => (html ? unaVolta(html, `dc-lancio-${n}`, { classe: 'au-dadi' }) : '');
+
 function centro(st){
   const v = st.view, l = v.last;
   if (l?.tipo === 'perso' && !v.lancio){
-    return `<div class="dc-lancio dc-perso" data-k="dc-l-${l.n}">${l.dadi.map((n) => dadoHTML(n)).join('')}</div>
+    return `<div class="dc-lancio dc-perso" data-evita data-k="dc-l-${l.n}">${rotolano(l.dadi.map((n) => dadoHTML(n)).join(''), l.n)}</div>
       <p class="dc-nota"><b>Niente punti</b>${l.persi ? chiFa(chiDi(st, l.seat), { testo: `${esc(nomeDi(st, l.seat))} perde ${l.persi}` }) : ''}</p>`;
   }
   if (l?.tipo === 'fermati' && !v.lancio){
     return `<p class="dc-nota"><b>+${l.punti}</b>${chiFa(chiDi(st, l.seat), { testo: `${esc(nomeDi(st, l.seat))} si ferma` })}</p>`;
   }
   if (!v.lancio) return `<p class="dc-nota">${v.daLanciare === 6 ? 'Sei dadi da lanciare' : `${v.daLanciare} dadi da lanciare`}</p>`;
-  const presi = new Set(v.presi || []);
-  const liberi = v.lancio.map((n, i) => (presi.has(i) ? '' : dadoHTML(n))).join('');
-  return `<div class="dc-lancio" data-k="dc-l-${l?.n || 0}">${liberi || '<span class="dc-nota"><b>Mano piena</b> · si rilanciano tutti e sei</span>'}</div>`;
+  const presi = new Set(v.presi || []), n = lancioN(v);
+  // mentre si sceglie: accesi i dadi dei numeri che compaiono in una mossa a punti (v.mosse, come il telefono), spenti
+  // gli altri. Nessuna somma: quale insieme tenere lo sceglie chi gioca
+  const buoni = v.phase === 'tieni' ? new Set(v.mosse.flatMap((m) => m.valori)) : null;
+  const liberi = v.lancio.map((d, i) => (presi.has(i) ? '' : dadoHTML(d, { extra: buoni && !buoni.has(d) ? 'dc-muto' : '' }))).join('');
+  return `<div class="dc-lancio${buoni ? ' dc-sceglie' : ''}" data-evita data-k="dc-l-${n}">${rotolano(liberi, n) || '<span class="dc-nota"><b>Mano piena</b> · si rilanciano tutti e sei</span>'}</div>`;
 }
 
 function daParte(v){
@@ -45,10 +60,42 @@ function daParte(v){
   return `<div class="dc-parte" role="group" aria-label="Dadi messi da parte">${v.parte.map((g) => `<span class="dc-gruppo">${g.dadi.map((n) => dadoHTML(n, { extra: 'dc-mini' })).join('')}<b class="dc-vale">${g.punti}</b></span>`).join('')}</div>`;
 }
 
+/**
+ * Le scene del centro (13 §5, livello 3), finché sono l'ultima cosa successa e la partita va avanti: il lancio senza
+ * punti («Niente punti», sotto chi perde quanto) e chi apre l'ultimo giro fermandosi ai punti del traguardo («Ultimo
+ * giro», sotto il nome). Chiave: il numero della mossa (view.last.n).
+ */
+function scenaCentro(st){
+  const v = st.view, l = v.last;
+  if (!l || v.phase === 'over') return '';
+  const nome = nomeDi(st, l.seat);
+  if (l.tipo === 'perso') return scena({ livello: 3, titolo: 'Niente punti', sotto: l.persi ? `${nome} perde ${l.persi}` : nome, chiave: chiaveScena('diecimila', l.n) });
+  if (l.tipo === 'fermati' && l.ultimoGiro) return scena({ livello: 3, titolo: 'Ultimo giro', sotto: nome, chiave: chiaveScena('diecimila', l.n, 'giro') });
+  return '';
+}
+
+/** Chi si ferma, al suo posto (livello 2): «+350» (sotto il nome, tranne sul suo telefono) e, se con questi punti entra
+ *  in partita e c'è una soglia d'entrata, «Bruno entra». */
+function scenaPosto(st, seat){
+  const v = st.view, l = v.last;
+  if (!l || v.phase === 'over' || l.tipo !== 'fermati' || l.seat !== seat) return '';
+  const nome = nomeDi(st, seat);
+  return scena({ livello: 2, titolo: `+${l.punti}`, sotto: st.me?.seat === seat ? '' : nome, chiave: chiaveScena('diecimila', l.n, 'ferma') })
+    + (l.entrato && v.entrata > 0 ? scena({ livello: 2, titolo: `${nome} entra`, chiave: chiaveScena('diecimila', l.n, 'entra') }) : '');
+}
+
+/** Quanta strada ha fatto un posto verso il traguardo, da 0 a 1 con due decimali: la barra sotto il totale (si allunga
+ *  con transform, l'unica proprietà che le transizioni dei giochi possono muovere insieme all'opacità). */
+const strada = (v, seat) => Math.max(0, Math.min(1, Math.round(v.punti[seat] / v.traguardo * 100) / 100));
+
 export default {
+  /** La frase della TV: di chi è il turno e che cosa deve fare (dalla fase e da `puoFermarsi`/`servono` della vista). */
   moment(st){
     const v = st.view;
-    return v.turn != null ? tocca(st, v.turn) : '';
+    if (v.turn == null) return '';
+    const fa = v.phase === 'lancio' ? 'lancia' : v.phase === 'tieni' ? 'sceglie i dadi'
+      : v.puoFermarsi ? 'rilancia o si ferma' : `deve rilanciare: per entrare servono ${v.servono}`;
+    return `${tocca(st, v.turn)} <small>${fa}</small>`;
   },
 
   conti(st){
@@ -68,14 +115,16 @@ export default {
       const turno = v.turn === seat;
       return `<div class="dc-posto${turno ? ' turno' : ''}${seat === io ? ' mio' : ''}" data-k="dc-posto-${seat}">
         <span class="chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="chi-nome">${esc(nomeDi(st, seat))}</span>${segniPosto(st, seat)}</span>
-        ${conta('punti', v.punti[seat], puntiN(v.punti[seat]), { piccola: true })}
+        <span class="dc-tot">${conta('punti', v.punti[seat], puntiN(v.punti[seat]), { piccola: true })}<span class="dc-strada" aria-hidden="true"><i style="transform: scaleX(${strada(v, seat)})"></i></span></span>
+        ${scenaPosto(st, seat)}
       </div>`;
     }).join('');
-    const turno = v.turn != null && (v.puntiTurno || v.parte.length)
-      ? `<p class="dc-turno" role="img" aria-label="${puntiN(v.puntiTurno)} in questo turno"><b>${v.puntiTurno}</b> <span>nel turno</span></p>` : '';
+    // i punti del turno, fissi accanto ai dadi finché c'è un turno (anche a 0, così il riquadro non salta)
+    const turno = v.turn != null
+      ? `<p class="dc-turno" data-evita role="img" aria-label="${puntiN(v.puntiTurno)} in questo turno"><span>Nel turno</span> <b>${v.puntiTurno}</b></p>` : '';
     return `<div class="dc${v.seats > 4 ? ' dc-tanti' : ''}">
       <div class="dc-posti">${posti}</div>
-      <div class="dc-centro">${centro(st)}${daParte(v)}${turno}</div>
+      <div class="dc-centro"><div class="dc-gioco">${centro(st)}${daParte(v)}</div>${turno}${scenaCentro(st)}</div>
     </div>`;
   },
 

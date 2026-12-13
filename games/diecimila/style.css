@@ -1,7 +1,7 @@
 /* Diecimila · solo classi .dc-. Un dado è un quadrato con i puntini in una griglia 3×3; la misura viene da --dc-d.
    Niente CSS recente (TV Chromium 94-108), solo token per i colori, una transizione sola sul dado alzato. */
 .dc { --dc-d: 11vh; height: 100%; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 1.6vh; padding: 4px; overflow: hidden; }
-.tel-tavolo .dc { --dc-d: 12vw; gap: 6px; }
+.tel-tavolo .dc { --dc-d: 12vw; gap: 6px; height: auto; min-height: 100%; overflow: visible; }
 .dc-posti { flex: none; display: flex; justify-content: center; gap: 1vw; flex-wrap: wrap; }
 .dc-posto { display: flex; align-items: center; gap: .5em; padding: .3em .7em; border-radius: var(--r-2); background: var(--incasso); min-width: 0; }
 .dc-posto.turno { box-shadow: 0 0 0 3px var(--anello); }
@@ -13,14 +13,44 @@
 .tel-tavolo .dc-posto { padding: .15em .4em; gap: .3em; }
 .dc-centro { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vh; }
 .dc-lancio { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--dc-d) / 6); }
-.dc-perso .dc-dado { opacity: .55; }
 .dc-nota { margin: 0; color: var(--panno-testo-2); font-size: var(--fs-3); text-align: center; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em .6em; }
 .dc-nota b { color: var(--avorio); font: var(--peso-titolo) var(--fs-5)/1.2 var(--font-titoli); }
 .dc-parte { display: flex; flex-wrap: wrap; justify-content: center; gap: .6em; }
 .dc-gruppo { display: inline-flex; align-items: center; gap: 3px; padding: .25em .5em; border-radius: var(--r-2); background: var(--incasso); }
 .dc-vale { margin-left: .3em; color: var(--oro-400); font-variant-numeric: tabular-nums; }
-.dc-turno { margin: 0; color: var(--panno-testo-2); font-size: var(--fs-3); }
-.dc-turno b { color: var(--oro-400); font: var(--peso-titolo) var(--fs-6, 2rem)/1 var(--font-titoli); }
+.dc-turno { margin: 0; display: flex; align-items: baseline; gap: .4em; color: var(--panno-testo-2); font-size: var(--fs-3); }
+.dc-turno b { color: var(--oro-400); font: var(--peso-titolo) var(--fs-6, 2rem)/1 var(--font-titoli); font-variant-numeric: tabular-nums; }
+.dc-gioco { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; min-width: 0; max-width: 100%; }
+/* il totale di un posto e, sotto, la barra sottile verso il traguardo (si allunga con transform: scaleX, da ui.js) */
+.dc-tot { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; }
+.dc-strada { display: block; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, .32); overflow: hidden; }
+.dc-strada > i { display: block; height: 100%; border-radius: inherit; background: var(--oro-400); transform-origin: 0 50%; transition: transform var(--dur-lungo) var(--curva-arrivo); }
+/* mentre si sceglie, i dadi del tavolo che non fanno punti si spengono con un velo (non con l'opacità: l'entrata dei
+   dadi, figurine.css au-dadi, finisce a opacità piena e la terrebbe accesa); quelli che fanno punti hanno l'anello */
+.dc-lancio .dc-dado { position: relative; }
+.dc-lancio .dc-dado.dc-muto::after, .dc-perso .dc-dado::after { content: ''; position: absolute; top: -2px; right: -2px; bottom: -2px; left: -2px; border-radius: inherit; background: rgba(10, 30, 24, .5); }
+.dc-sceglie .dc-dado:not(.dc-muto) { box-shadow: 0 0 0 calc(var(--dc-d) * .05) var(--oro-400), 0 3px 0 rgba(0, 0, 0, .3); }
+@media (prefers-reduced-motion: reduce) { .dc-strada > i { transition: none; } }
+
+/* TV e computer (13 §5): il turno è il protagonista. Dadi grandi in una fascia larga sei dadi, così il riquadro
+   «Nel turno» accanto non si sposta quando i dadi cambiano; i posti in una riga sola, con la pedina e il nome sopra e
+   il totale con la barra sotto. */
+.tv-tavolo .dc { --dc-d: min(15.5vh, 11vw); gap: 2vh; }
+.tv-tavolo .dc-posti { flex-wrap: nowrap; gap: 1.2vw; }
+.tv-tavolo .dc-posto { flex: 0 1 auto; flex-direction: column; align-items: stretch; gap: .35em; padding: .4em .8em .55em; }
+.tv-tavolo .dc-posto .chi { justify-content: center; }
+.tv-tavolo .dc-strada { height: .7vh; border-radius: .35vh; }
+.tv-tavolo .dc-tanti .dc-posto { padding: .3em .5em .45em; }
+.tv-tavolo .dc-tanti .dc-posto .pedina.avatar { width: 2.2rem; height: 2.2rem; font-size: .95rem; flex: none; }
+.tv-tavolo .dc-tanti .dc-posto .conta-parola { display: none; }
+.tv-tavolo .dc-centro { flex-direction: row; gap: 3vw; }
+.tv-tavolo .dc-gioco { flex: none; width: calc(6 * var(--dc-d) + 5 * var(--dc-d) / 6); gap: 2.4vh; }
+.tv-tavolo .dc-parte { gap: 1vw; }
+.tv-tavolo .dc-gruppo { gap: .3vw; padding: .3em .6em; }
+.tv-tavolo .dc-gruppo .dc-mini { --dc-d: 2.5em; width: 2.5em; height: 2.5em; }
+.tv-tavolo .dc-vale { font: var(--peso-titolo) var(--fs-5)/1 var(--font-titoli); }
+.tv-tavolo .dc-turno { flex: none; box-sizing: border-box; width: 12vw; flex-direction: column; align-items: center; gap: 1vh; padding: 2vh 1vw; border: .25vh solid rgba(242, 179, 61, .55); border-radius: var(--r-3); background: var(--incasso); }
+.tv-tavolo .dc-turno b { font-size: 9vh; }
 
 /* il dado */
 .dc-dado { flex: none; box-sizing: border-box; width: var(--dc-d); height: var(--dc-d); display: inline-grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: calc(var(--dc-d) * .14); margin: 0; border: 2px solid var(--inchiostro-900); border-radius: 18%; background: var(--avorio); box-shadow: 0 3px 0 rgba(0, 0, 0, .3); font: inherit; transition: transform var(--dur-1) var(--curva); }
@@ -31,7 +61,9 @@
 .dc-gruppo .dc-mini { width: 1.7em; height: 1.7em; }
 
 /* i dadi che si toccano, sul telefono */
-.dc-mano { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 10px 0 4px; --dc-d: 3.2rem; }
+/* sei dadi in una riga anche a 360 px: il dado si stringe fino a stare nella larghezza del cassetto (tolti i margini
+   della pagina e i cinque spazi tra i dadi); a capo resta solo come ripiego */
+.dc-mano { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 0 4px; --dc-d: min(3.2rem, calc((100vw - 2 * var(--margine-pagina, 1.25rem) - 46px) / 6)); }
 button.dc-dado { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button.dc-dado.su { transform: translateY(-8px); box-shadow: 0 0 0 4px var(--anello), 0 3px 0 rgba(0, 0, 0, .3); }
 button.dc-dado.dc-muto { opacity: .6; }

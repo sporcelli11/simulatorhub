@@ -123,3 +123,138 @@ test('tombola stessaRiga: partite intere con «No» — ogni premio rispetta la 
     }
   }
 });
+
+// ---- chi è a un numero dal premio (view.vicini, per la regia della TV) ----
+// Il campo dice solo quali posti sono a un numero dal premio in palio, come `missing` dice quanto manca alla tombola:
+// nessun numero delle cartelle. Si controlla con le regole stesse: un posto è vicino se e solo se esiste un numero
+// ancora nel sacchetto che, estratto subito, gli fa fare il premio in palio.
+function viciniVeri(s){
+  const out = new Set();
+  for (const n of s.bag.slice(s.drawnCount)){
+    const bag = [...s.bag.slice(0, s.drawnCount), n, ...s.bag.slice(s.drawnCount).filter((x) => x !== n)];
+    const dopo = tombola.apply({ ...s, bag }, 0, { type: 'estrai' });
+    if (dopo.prizes.length > s.prizes.length) for (const w of dopo.prizes.at(-1).winners) out.add(w.seat);
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+test('tombola, vista: vicini sono proprio i posti che con un numero farebbero il premio in palio (anche con le varianti)', () => {
+  const prove = [{ seats: 3, cartelle: 1 }, { seats: 4, cartelle: 2, stessaRiga: false }, { seats: 5, cartelle: 1, tombolino: true }, { seats: 2, cartelle: 3, stessaRiga: false, tombolino: true }];
+  prove.forEach(({ seats, ...options }, k) => {
+    const m = createMatch(tombola, { seats, seed: seedOf(k + 40), options });
+    let visti = 0;
+    while (!m.status().over){
+      const s = m.state(), tv = m.view(null);
+      assert.deepEqual(tv.vicini, viciniVeri(s), `estrazione ${s.drawnCount}, premio in palio ${tv.nextPrize}`);
+      assert.deepEqual(m.view(1).vicini, tv.vicini, 'lo stesso dato per tutti');
+      visti += tv.vicini.length;
+      m.act(0, { type: 'estrai' });
+    }
+    assert.ok(visti > 0);
+    assert.deepEqual(m.view(null).vicini, [], 'a partita finita nessuno');
+    assert.equal(m.view(null).cards, undefined);
+  });
+});
+
+// ---- interfaccia: la regia della TV ----
+const { default: ui } = await import('../../games/tombola/ui.js');
+const { testoVisibile } = await import('../../apps/hub/src/frasi.js');
+const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
+const pad = (nums) => [...nums, 0, 0, 0, 0];
+// due cartelle note: Anna ha 1-3, 10-12, 20-22, 30-32, 40-42; Bruno 50-52, 60-62, 70-72, 80-82, 88-90
+const CARTE = [[[pad([1, 10, 20, 30, 40]), pad([2, 11, 21, 31, 41]), pad([3, 12, 22, 32, 42])]],
+  [[pad([50, 60, 70, 80, 90]), pad([51, 61, 71, 81, 89]), pad([52, 62, 72, 82, 88])]]];
+function partita(primi, options = {}){
+  const s = tombola.setup({ seats: 2, options: { cartelle: 1, tombolino: false, stessaRiga: true, ...options }, rng: createRng(seedOf(1)) });
+  return { ...s, cards: CARTE, bag: [...primi, ...Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !primi.includes(n))] };
+}
+const estrai = (s, k = 1) => { for (let i = 0; i < k; i++) s = tombola.apply(s, 0, { type: 'estrai' }); return s; };
+/** Lo stato come lo riceve chi guarda: seat null è la TV (me: null). n: quanti posti (i nomi in fila). */
+function vista(s, seat = null, n = s.n){
+  const members = NOMI.slice(0, n).map((name, i) => ({ id: `g${i}`, name, seat: i, capo: i === 0, on: true }));
+  const status = tombola.status(s);
+  return { table: { code: 'ABCDE', phase: status.over ? 'fine' : 'partita', game: 'tombola', options: s.options, members },
+    me: seat == null ? null : { id: `g${seat}`, seat }, view: tombola.view(s, seat), legal: seat == null ? [] : tombola.legal(s, seat), status };
+}
+
+test('tombola, TV: il momento dice chi estrae, il premio in palio e chi è a un numero', () => {
+  let s = partita([5, 1, 50, 10, 7]);
+  assert.match(testoVisibile(ui.moment(vista(s))), /Estrae Anna$/, 'prima del primo numero: il banco');
+  assert.match(ui.moment(vista(s)), /class="pedina/, 'con la pedina di chi estrae');
+  s = estrai(s);                                                         // il 5 non è di nessuno
+  assert.deepEqual(tombola.view(s, null).vicini, []);
+  assert.equal(ui.moment(vista(s)), 'Si gioca per l’ambo');
+  s = estrai(s);                                                         // l'1: ad Anna ne manca uno sulla prima riga
+  assert.equal(ui.moment(vista(s)), 'Manca un numero ad Anna <small>per l’ambo</small>');
+  s = estrai(s);                                                         // il 50: anche a Bruno
+  assert.equal(ui.moment(vista(s)), 'Manca un numero ad Anna e Bruno <small>per l’ambo</small>');
+  s = estrai(s);                                                         // il 10: ambo di Anna, ora il terno
+  assert.equal(s.prizes[0].prize, 'ambo');
+  assert.equal(ui.moment(vista(s)), 'Manca un numero ad Anna <small>per il terno</small>');
+  // al più tre nomi, poi quanti altri; «ed» davanti a Elena
+  const sei = vista(s, null, 6);
+  const con = (vicini) => ui.moment({ ...sei, view: { ...sei.view, vicini } });
+  assert.equal(con([2, 4]), 'Manca un numero a Carla ed Elena <small>per il terno</small>');
+  assert.equal(con([1, 2, 3, 5]), 'Manca un numero a Bruno, Carla, Dario e un altro <small>per il terno</small>');
+  assert.equal(con([0, 1, 2, 3, 4, 5]), 'Manca un numero ad Anna, Bruno, Carla e altri 3 <small>per il terno</small>');
+  // il «tocca a» non c'è: la TV non mette la pedina del turno davanti a queste frasi
+  for (const f of [ui.moment(vista(s)), con([2, 4])]) assert.doesNotMatch(f, /^Tocca/);
+});
+
+test('tombola, TV: nella barra quanti numeri sono usciti («12 di 90»), niente prima del primo', () => {
+  let s = partita([5, 1, 50]);
+  assert.deepEqual(ui.avanza(vista(s)), []);
+  s = estrai(s, 3);
+  const [pezzo, ...altro] = ui.avanza(vista(s));
+  assert.equal(altro.length, 0);
+  assert.equal(testoVisibile(pezzo), '3 di 90');
+  assert.match(pezzo, /aria-label="3 numeri usciti su 90"/);
+  assert.match(ui.avanza(vista(estrai(partita([5]))))[0], /aria-label="1 numero uscito su 90"/);
+});
+
+test('tombola, TV: sotto il disco i 4 numeri usciti prima, dal più recente; non sul telefono', () => {
+  let s = estrai(partita([5]));
+  assert.doesNotMatch(ui.table(vista(s)), /tb-prima/, 'con un numero solo non c’è un prima');
+  s = estrai(partita([5, 1, 50, 7, 8, 9]), 6);
+  const tv = ui.table(vista(s));
+  const prima = tv.match(/<span class="tb-prima"[^>]*>([\s\S]*?)<\/span><span class="tb-restano/);
+  assert.ok(prima, 'la striscia sta nel riquadro del numero, dopo il disco');
+  assert.deepEqual([...prima[1].matchAll(/class="tb-prima-n"[^>]*>(\d+)</g)].map((x) => +x[1]), [8, 7, 50, 1], 'l’ultimo (il 9) è nel disco');
+  assert.match(tv, /aria-label="Prima: 8, 7, 50, 1"/);
+  assert.match(tv, /<span class="tb-prima-parola" aria-hidden="true">Prima<\/span>/);
+  assert.doesNotMatch(ui.table(vista(s, 1)), /tb-prima/, 'il telefono ha già poco posto');
+});
+
+test('tombola, TV: il premio si annuncia accanto al numero che l’ha fatto, solo finché è l’ultimo uscito', () => {
+  let s = estrai(partita([1, 10, 7]), 2);                                  // l'ambo di Anna con il 10
+  const tv = ui.table(vista(s));
+  const ultimo = tv.match(/<div class="tb-ultimo"[^>]*>([\s\S]*?)<\/div>/)[1];
+  assert.match(ultimo, /class="scena-segno"[^>]*data-k="scena-tb-ambo-10" data-livello="2" data-titolo="Ambo" data-sotto="Anna"[^>]*data-figura="palline"/);
+  assert.equal((tv.match(/scena-segno/g) || []).length, 1, 'non più nell’elenco dei premi');
+  assert.doesNotMatch(tv.match(/<ul class="tb-premi">[\s\S]*?<\/ul>/)[0], /scena-segno/);
+  assert.match(ui.table(vista(s, 1)), /data-k="scena-tb-ambo-10"/, 'anche sul telefono, vicino al numero');
+  s = estrai(s);                                                          // il 7: l'ambo non è più l'ultima cosa successa
+  assert.doesNotMatch(ui.table(vista(s)), /scena-segno/);
+  // la tombola di livello 3 quando la partita continua per il tombolino; il premio che chiude la dice la fine
+  const tutta = [1, 10, 20, 30, 40, 2, 11, 21, 31, 41, 3, 12, 22, 32, 42];
+  let t = estrai(partita(tutta, { tombolino: true }), 15);
+  assert.equal(t.prizes.at(-1).prize, 'tombola'); assert.equal(t.phase, 'play');
+  assert.match(ui.table(vista(t)), /data-k="scena-tb-tombola-42" data-livello="3" data-titolo="Tombola" data-sotto="Anna"[^>]*data-figura="coppa"/);
+  t = estrai(partita(tutta), 15);
+  assert.equal(t.phase, 'over');
+  assert.doesNotMatch(ui.table(vista(t)), /scena-segno/);
+});
+
+test('tombola, TV: chi è a un numero dalla tombola ha la riga accesa e «Manca 1», che salta una volta', () => {
+  const quasi = [1, 10, 20, 30, 40, 2, 11, 21, 31, 41, 3, 12, 22, 32];
+  const s = estrai(partita(quasi), 14);
+  assert.equal(tombola.view(s, null).missing[0], 1);
+  const vicini = ui.table(vista(s)).match(/<ol class="tb-vicini">([\s\S]*?)<\/ol>/)[1];
+  const riga = vicini.match(/<li class="tb-manca-uno">([\s\S]*?)<\/li>/);
+  assert.ok(riga, 'la riga di Anna');
+  assert.match(riga[1], /^<span>Anna<\/span><span class="anima-una au-salta" data-anima="tb-manca1-0"/);
+  assert.match(riga[1], /<span aria-hidden="true">Manca 1<\/span><span class="solo-voce">manca un numero alla tombola<\/span>/);
+  assert.equal((vicini.match(/tb-manca-uno/g) || []).length, 1, 'Bruno no: gliene mancano di più');
+  assert.match(vicini, /<li><span>Bruno<\/span><b>15<\/b><\/li>/);
+  assert.equal(ui.moment(vista(s)), 'Manca un numero ad Anna <small>per la tombola</small>');
+});

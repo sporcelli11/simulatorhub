@@ -1,8 +1,12 @@
 // Tombola · interfaccia. Tabellone e premi sul tavolo comune (TV); cartelle sul telefono; chi tiene il banco estrae.
 // Pelle «Sul tavolo» (09): il numero uscito su un disco d'oro, i premi a pillola; sul telefono il tabellone e i più
 // vicini restano sulla TV, i numeri nel sacchetto vanno nella barra (conti).
+// Regia della TV (13 §5): in basso il momento («Estrae Anna», «Si gioca per il terno», «Manca un numero a Bruno»,
+// da view.vicini); sotto il disco i 4 numeri usciti prima; il premio si annuncia accanto al numero che l'ha fatto,
+// finché quel numero è l'ultimo uscito; nei più vicini alla tombola chi è a un numero ha «Manca 1»; nella barra
+// «12 di 90». Niente scena a ogni numero, niente cartelle sulla TV.
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, contaParola, tuoTurno, scena, targhetta, persone, chiFa, voceChi, chi as chiDi } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, contaParola, conta, tuoTurno, scena, targhetta, persone, chiFa, voceChi, aNome, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { unaVolta, figuraFine } from '../../apps/hub/src/figurine.js';
 
@@ -14,9 +18,46 @@ const seatsOf = (p) => [...new Set(p.winners.map((w) => w.seat))];
 const who = (st, p) => [...new Set(p.winners.map((w) => w.seat))].map((s) => esc(nameOf(st, s))).join(', ');
 /** Chi ha fatto il premio per il lettore di schermo: i computer con «(computer)» (backlog #13). */
 const whoVoce = (st, p) => voceChi(st, [...new Set(p.winners.map((w) => w.seat))]);
+/** Il premio con l'articolo: «l’ambo», «il terno», «la quaterna». */
+const ARTICOLO = { ambo: 'l’ambo', terno: 'il terno', quaterna: 'la quaterna', cinquina: 'la cinquina', tombola: 'la tombola', tombolino: 'il tombolino' };
+/** I nomi di un elenco, al più 3, poi quanti altri: «Bruno», «Bruno e Carla», «Bruno, Carla, Dario e altri 2»
+ *  («Carla ed Elena»: la d eufonica davanti alla stessa vocale). */
+function nomiCorti(nomi){
+  const e = (nome) => (/^[eèé]/i.test(nome) ? 'ed' : 'e');
+  if (nomi.length <= 3) return nomi.length > 1 ? `${nomi.slice(0, -1).join(', ')} ${e(nomi.at(-1))} ${nomi.at(-1)}` : nomi[0] || '';
+  const altri = nomi.length - 3;
+  return `${nomi.slice(0, 3).join(', ')} e ${altri === 1 ? 'un altro' : `altri ${altri}`}`;
+}
+/** I 4 numeri usciti prima di quello nel disco, dal più recente (solo sulla TV: chi si è distratto vede che cosa è
+ *  uscito prima). Prima del secondo numero non c'è. */
+function prima(v){
+  const nums = v.drawn.slice(-5, -1).reverse();
+  if (!nums.length) return '';
+  // gli spazi fra i pezzi non contano nella fila (flex), ma tengono separati i numeri se il foglio non c'è
+  return `<span class="tb-prima" role="img" aria-label="Prima: ${nums.join(', ')}"><span class="tb-prima-parola" aria-hidden="true">Prima</span> ${nums.map((n) => `<span class="tb-prima-n" aria-hidden="true">${n}</span>`).join(' ')}</span>`;
+}
 
 export default {
   frames(prev, next){ return [{ state: next, ms: 0 }]; },
+
+  /** Il momento della TV: prima del primo numero chi estrae («Estrae Anna», il banco); poi il premio in palio («Si gioca
+   *  per il terno») oppure, se qualcuno è a un numero dal premio (view.vicini), chi è («Manca un numero a Bruno e Carla»,
+   *  al più 3 nomi) e per quale premio. */
+  moment(st){
+    const v = st.view;
+    if (v.phase !== 'play' || !v.nextPrize) return '';
+    if (v.last == null) return chiFa(chiDi(st, v.banco), { testo: `Estrae ${esc(nameOf(st, v.banco))}` });
+    const vicini = (v.vicini || []).map((s) => nameOf(st, s));
+    if (!vicini.length) return `Si gioca per ${ARTICOLO[v.nextPrize]}`;
+    const nomi = nomiCorti(vicini);
+    return `Manca un numero ${esc(aNome(nomi))} <small>per ${ARTICOLO[v.nextPrize]}</small>`;
+  },
+
+  /** A che punto è la partita, nella barra della TV: quanti numeri sono usciti («12 di 90»). */
+  avanza(st){
+    const n = st.view.drawn.length;
+    return n ? [conta('giro', n, `${n} ${n === 1 ? 'numero uscito' : 'numeri usciti'} su 90`, { parola: 'di 90' })] : [];
+  },
 
   /** I tuoi conti nella barra (09 §4): quanti numeri restano nel sacchetto («76 nel sacchetto»; senza l'icona del mazzo,
    *  che è delle carte). */
@@ -28,20 +69,25 @@ export default {
     for (let n = 1; n <= 90; n++) cells += `<span class="tb-n ${drawn.has(n) ? 'uscito' : ''} ${v.last === n ? 'ultimo' : ''}">${n}</span>`;
     const prizes = ['ambo', 'terno', 'quaterna', 'cinquina', 'tombola', ...(st.table.options.tombolino ? ['tombolino'] : [])].map((p) => {
       const won = v.prizes.find((x) => x.prize === p);
-      // ogni premio si annuncia una volta (13 §5): la tombola di livello 3, gli altri di livello 2; il premio che chiude
-      // la partita lo dice già la fine (livello 4)
-      const annuncio = won && st.table.phase !== 'fine' ? scena({ livello: p === 'tombola' ? 3 : 2, titolo: PRIZE_NAMES[p], figura: p === 'tombola' ? 'coppa' : 'palline',
-        sotto: [...new Set(won.winners.map((w) => w.seat))].map((s) => nameOf(st, s)).join(', '), chiave: `tb-${p}-${won.number}` }) : '';
       // la stessa forma delle righe della fine (valutazione 43): il premio, il numero che l'ha fatto nel suo disco, chi
       // l'ha fatto con la pedina; il premio in palio con la sua targhetta
-      return `<li class="${won ? 'fatto' : v.nextPrize === p ? 'prossimo' : ''}"${won ? ` aria-label="${PRIZE_NAMES[p]} con ${ilNumero(won.number)}: ${whoVoce(st, won)}"` : ''}>${annuncio}<span>${PRIZE_NAMES[p]}${won ? ` <span class="tb-con">${won.number}</span>` : ''}</span>${won ? `<span class="fine-chi">${persone(st, seatsOf(won))}</span>` : v.nextPrize === p ? targhetta('In palio', { tono: 'attenzione' }) : ''}</li>`;
+      return `<li class="${won ? 'fatto' : v.nextPrize === p ? 'prossimo' : ''}"${won ? ` aria-label="${PRIZE_NAMES[p]} con ${ilNumero(won.number)}: ${whoVoce(st, won)}"` : ''}><span>${PRIZE_NAMES[p]}${won ? ` <span class="tb-con">${won.number}</span>` : ''}</span>${won ? `<span class="fine-chi">${persone(st, seatsOf(won))}</span>` : v.nextPrize === p ? targhetta('In palio', { tono: 'attenzione' }) : ''}</li>`;
     }).join('');
+    // il premio fatto con l'ultimo numero si annuncia una volta (13 §5) accanto al disco del numero, non sopra l'elenco
+    // dei premi: la tombola di livello 3, gli altri di livello 2. Il segno c'è solo finché quel numero è l'ultimo uscito;
+    // il premio che chiude la partita lo dice già la fine (livello 4)
+    const ora = v.last != null && st.table.phase !== 'fine' ? v.prizes.find((x) => x.number === v.last) : null;
+    const annuncio = ora ? scena({ livello: ora.prize === 'tombola' ? 3 : 2, titolo: PRIZE_NAMES[ora.prize], figura: ora.prize === 'tombola' ? 'coppa' : 'palline',
+      sotto: seatsOf(ora).map((s) => nameOf(st, s)).join(', '), chiave: `tb-${ora.prize}-${ora.number}` }) : '';
     // sul telefono, sotto il numero, solo il premio in palio: una targhetta piatta, senza anello (valutazione 15)
     const inPalio = v.nextPrize ? targhetta(`In palio: ${PRIZE_NAMES[v.nextPrize].toLowerCase()}`, { tono: 'attenzione', classe: 'tb-in-palio' }) : '';
-    const close = st.table.members.filter((m) => m.seat != null).map((m) => ({ name: m.name, miss: v.missing[m.seat] })).sort((a, b) => a.miss - b.miss).slice(0, 5)
-      .map((x) => `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : x.miss}</b></li>`).join('');
+    // i più vicini alla tombola; chi è a un numero ha la riga accesa e «Manca 1», che salta una volta quando ci arriva
+    const close = st.table.members.filter((m) => m.seat != null).map((m) => ({ seat: m.seat, name: m.name, miss: v.missing[m.seat] })).sort((a, b) => a.miss - b.miss).slice(0, 5)
+      .map((x) => (x.miss === 1
+        ? `<li class="tb-manca-uno"><span>${esc(x.name)}</span>${unaVolta(targhetta('Manca 1', { tono: 'attenzione', voce: 'manca un numero alla tombola' }), `tb-manca1-${x.seat}`, { classe: 'au-salta' })}</li>`
+        : `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : x.miss}</b></li>`)).join('');
     return `<div class="tb">
-      <div class="tb-ultimo"><span class="tb-etichetta${v.last == null ? ' tb-inizio' : ''}">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last == null ? '·' : unaVolta(String(v.last), `tb-n-${v.last}`, { classe: 'au-palla' })}</span><span class="tb-restano">${v.left} nel sacchetto</span>${inPalio}</div>
+      <div class="tb-ultimo" data-evita><span class="tb-etichetta${v.last == null ? ' tb-inizio' : ''}">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last == null ? '·' : unaVolta(String(v.last), `tb-n-${v.last}`, { classe: 'au-palla' })}</span>${st.me ? '' : prima(v)}<span class="tb-restano">${v.left} nel sacchetto</span>${inPalio}${annuncio}</div>
       <div class="tb-tabellone" role="img" aria-label="Tabellone: ${v.drawn.length} numeri usciti">${cells}</div>
       <div class="tb-lato"><h3>Premi</h3><ul class="tb-premi">${prizes}</ul><h3>Mancano alla tombola</h3><ol class="tb-vicini">${close}</ol></div>
     </div>`;

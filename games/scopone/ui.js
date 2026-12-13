@@ -9,8 +9,8 @@
 // prende niente sul tavolo (data-drop="tavolo", anche il lancio verso l'alto). Con la carta alzata gli stessi punti
 // d'arrivo accesi si toccano. sel: la carta alzata (es. 'D7'), { carta, su } mentre si sceglie il gruppo, oppure null.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, rigaFine, conta, pedina, dettagli, conti, prende, unAttimo, valoreFine, squadra, chiFa, chi as chiDi, chiRiga, vinceChi, smazzataN, siVinceA, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
-import { scenePresa, primieraCarte } from '../scopa/ui.js';
+import { cartaMano, toccoCarta, turnoCarta, momento, tocca, tuoTurno, perche, fineMano, daLeCarte, aNome, scena, rigaFine, conta, pedina, dettagli, conti, unAttimo, valoreFine, squadra, chiRiga, vinceChi, smazzataN, siVinceA, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
+import { scenePresa, primieraCarte, frasePresa, segniSmazzata } from '../scopa/ui.js';
 import { PAUSA_PRESA, PAUSA_SCOPA } from '../scopa/rules.js';
 import { preseHTML, PULSANTE_PRESE } from '../../apps/hub/src/prese.js';
 import { DROP_TAVOLO, inTavola, inGruppo, cartaScelta, bersagliPresa, lasciaPresa, gruppiPresa, tieniPresa, alzataPresa } from '../../apps/hub/src/arrivi.js';
@@ -31,8 +31,9 @@ const faces = (cards) => cards.map(face).join('');
 const SUIT_ORDER = { D: 0, C: 1, S: 2, B: 3 };
 const sorted = (cards) => cards.slice().sort((a, b) => rankOf(a) - rankOf(b) || SUIT_ORDER[suitOf(a)] - SUIT_ORDER[suitOf(b)]);
 
-/** Chi ha appena preso: la pedina e la frase («Prende Anna», «Scopa di Anna!»). */
-const presa = (st, mv) => (mv.sweep ? chiFa(chiDi(st, mv.seat), { testo: `Scopa di ${esc(nameOf(st, mv.seat))}!`, anello: 'prende' }) : prende(st, mv.seat));
+/** Chi ha appena preso e che cosa, come nella Scopa: la pedina e la frase («Anna prende 3 + 4 con il 7», «Scopa di
+ *  Anna!»; a chi ha preso «Prendi 3 + 4», «Scopa!»). */
+const presa = frasePresa;
 /** I conti di una coppia come pillole icona + numero + parola (09 §2.3, 14 §1): scope e punti. Negli angoli del tavolo
  *  sempre, anche a 0, così le due coppie hanno la stessa forma; nella barra del telefono solo se più di 0 (R12). */
 const pillole = (v, t, { zeri = true, ...opts } = {}) => [(zeri || v.sweeps[t]) && conta('scopa', v.sweeps[t], count(v.sweeps[t], 'scopa', 'scope'), opts),
@@ -121,9 +122,11 @@ export default {
       return `<div class="t-posto sn-posto p-${placeOf(seat, viewer)}${turn ? ' turno' : ''}${takes ? ' prende' : ''}" data-k="sn-posto-${seat}">
         <span class="sn-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="sn-nome chi-nome">${squadra(team)}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>${backs}</div>`;
     }).join('');
-    // le due coppie negli angoli, sempre, con scope e punti anche a 0 (46)
+    // le due coppie negli angoli, sempre, con scope e punti anche a 0 (46); sullo schermo comune accanto al segno i nomi
+    // della coppia («● Anna e Carla»): da lontano non si deve risalire ai posti per sapere chi è la gialla
+    const chi = (t) => (st.me ? squadra(t) : `<span class="sn-coppia-chi">${squadra(t)}<span class="sn-coppia-nomi"><span>${esc(nameOf(st, t))}</span> <span>e ${esc(nameOf(st, t + 2))}</span></span></span>`);
     const teams = [0, 1].map((t) => `<div class="sn-coppia c-${t}${myTeam === t ? ' mia' : ''}" data-k="sn-coppia-${t}" role="group" aria-label="Coppia ${COLORE[t]}">
-      ${squadra(t)}${conti(pillole(v, t, { piccola: true }), 'sn-coppia-conti')}</div>`).join('');
+      ${chi(t)}${conti(pillole(v, t, { piccola: true }), 'sn-coppia-conti')}</div>`).join('');
     const extra = [v.rules?.reBello && 're bello', v.rules?.napola && 'napola', v.rules?.napoleone && 'napoleone', v.rules?.primiera === 'scalate' && 'figure 10, 9, 8 nella primiera'].filter(Boolean);
     // smazzata e traguardo stanno nella striscia della TV (avanza); qui solo le regole scelte, che sono una condizione
     const info = extra.length ? `<div class="sn-info" data-k="sn-info"><span>Con ${extra.join(', ')}</span></div>` : '';
@@ -140,7 +143,11 @@ export default {
       // sn-kN: quante carte ci sono in tavola (15 = 15 o più): lo stile ne ricava file e misura, perché si vedano tutte
       // intere; la presa in mostra sta sotto la tavola sul telefono, a sinistra sulla TV
       gioco = ` sn-gioco sn-k${Math.min(v.table.length, 15)}${mv ? ' sn-con-mossa' : ''}`;
-      centre = `<div class="sn-tavola" role="group" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>${move}`;
+      // al centro, una volta (13 §5, livello 2): l'inizio della smazzata («Smazzata 2», «Comincia Bruno») e l'ultimo giro,
+      // quando a ognuno resta una carta sola (dopo il fotogramma della presa, non durante)
+      const ultimo = !mv && v.handCounts.every((c) => c === 1) ? scena({ livello: 2, titolo: 'Ultimo giro', chiave: `sn-${v.deal}-ultimo-giro` }) : '';
+      const segni = `${segniSmazzata(st, { id: 'scopone', base: `sn-${v.deal}`, nuove: false })}${ultimo}`;
+      centre = `<div class="sn-tavola" role="group" aria-label="Carte in tavola">${cards || '<span class="sn-vuota">Tavola vuota</span>'}</div>${move}${segni}`;
     }
     // sn-mano-lunga: sul telefono la mano va su due file (più di 5 carte) e al tavolo resta meno altezza
     // sn-fine: a fine smazzata il riepilogo (la tabella aperta, sulla TV anche le prese) prende tutta la larghezza e i

@@ -253,6 +253,17 @@
 .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto { gap: .5vh 1vw; }
 .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto > .sm-stato { grid-template-columns: auto; gap: .5vh 6px; }
 .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto .conta.piccola, .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto .targhetta { height: 1.2rem; }
+/* regia del 13/12: i punti delle carte scoperte di chi è di turno (ui.js scoperti): sulla TV la parola «scoperti» resta,
+   altrimenti la pillola si confonde con il totale */
+.tv-tavolo div.sm .sm-stato .sm-scoperti .conta-parola { display: inline; }
+/* da 8 giocatori (fuoco.js: .fu-folla) il posto di chi è di turno è un po' più grande (5%). Cresce senza spostare gli
+   altri (transform; fuoco.css lo mette sopra i vicini) e verso l'interno del tavolo, perché al bordo non esca né sia
+   tagliato (.sm-giocatori ha overflow: hidden): la prima fila cresce in giù, la seconda in su, la prima colonna verso
+   destra, l'ultima verso sinistra. Le file sono sempre due (colsFor di ui.js: 4, 5 o 6 colonne) */
+.tv-tavolo div.sm.sm-molti.fu-folla .sm-posto.fu-turno { transform: scale(1.05); transform-origin: var(--sm-ox, 50%) var(--sm-oy, 0%); }
+.tv-tavolo div.sm.sm-molti.sm-c4 .sm-posto:nth-child(4n+1), .tv-tavolo div.sm.sm-molti.sm-c5 .sm-posto:nth-child(5n+1), .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto:nth-child(6n+1) { --sm-ox: 0%; }
+.tv-tavolo div.sm.sm-molti.sm-c4 .sm-posto:nth-child(4n), .tv-tavolo div.sm.sm-molti.sm-c5 .sm-posto:nth-child(5n), .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto:nth-child(6n) { --sm-ox: 100%; }
+.tv-tavolo div.sm.sm-molti.sm-c4 .sm-posto:nth-child(n+5), .tv-tavolo div.sm.sm-molti.sm-c5 .sm-posto:nth-child(n+6), .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto:nth-child(n+7) { --sm-oy: 100%; }
 /* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
    Prima era la riga del telefono al centro di un panno largo: carte da 64 px e, sotto, la mano in colonna che teneva
    più di metà schermo. Ora punti e pulsanti dei gettoni stanno accanto alle tue carte (la mano è più bassa), il panno

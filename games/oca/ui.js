@@ -4,6 +4,10 @@
 // se non c'è la TV; con la TV resta la fila delle caselle di ognuno. hand(): i dadi usciti, la tua casella, che cosa è
 // successo in poche parole e il pulsante grande per lanciare. frames(): la pedina cammina casella per casella
 // (percorso() di rules.js; i tempi sono quelli di rules.pausa), senza animazioni che non finiscono.
+// Regia della TV (13 §5): una scena per tiro, la più importante (arrivo > scheletro > pozzo e prigione > scambio >
+// locanda > labirinto e ponte > oltre la 63 > il 9 al primo lancio > oca), accanto alla pedina di chi ha tirato e non
+// sui dadi; «Liberi tutti» quando tutti erano fermi. Accanto ai dadi la loro somma, ferma. Nel momento, chi salta il
+// turno alla locanda («Tocca a Carla · Bruno salta il turno»). La pedina di turno salta una volta quando tocca a lei.
 import { esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, azioni, rigaFine, contaParola, pedina, targhetta, chiFa, chi as chiDi, chiRiga, nomeDi, voceChi, GUARDI, evento } from '../../apps/hub/src/frasi.js';
 import { colonneFine } from '../../apps/hub/src/fuoco.js';
@@ -55,7 +59,11 @@ const PUNTI = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6
 /** Un dado con la faccia n (da 1 a 6). */
 export const dado = (n) => `<svg class="oc-dado" viewBox="0 0 40 40" role="img" aria-label="${n}"><rect x="2" y="2" width="36" height="36" rx="8" fill="#fffdf8" stroke="#1d2320" stroke-width="2"/>${(PUNTI[n] || []).map((k) => `<circle cx="${10 + (k % 3) * 10}" cy="${10 + Math.floor(k / 3) * 10}" r="3.4" fill="#1d2320"/>`).join('')}</svg>`;
 // i dadi rotolano una volta a ogni tiro (figurine.js, unaVolta: un ridisegno non li rifà rotolare)
-const dadi = (l) => (l ? `<span class="oc-dadi" data-k="oc-dadi-${l.n}">${unaVolta(`${dado(l.dadi[0])}${dado(l.dadi[1])}`, `oc-tiro-${l.n}`, { classe: 'au-dadi' })}</span>` : `<span class="oc-dadi oc-dadi-vuoti" aria-hidden="true">${DISEGNI.dadi}</span>`);
+// somma: accanto ai dadi quanto fanno in tutto, fermo (sul tavolo della TV)
+const somma = (l) => `<b class="oc-somma" role="img" aria-label="in tutto ${l.dadi[0] + l.dadi[1]}"><span class="oc-uguale" aria-hidden="true">=</span>${l.dadi[0] + l.dadi[1]}</b>`;
+const dadi = (l, { conSomma = false } = {}) => (l ? `<span class="oc-dadi" data-evita data-k="oc-dadi-${l.n}">${unaVolta(`${dado(l.dadi[0])}${dado(l.dadi[1])}`, `oc-tiro-${l.n}`, { classe: 'au-dadi' })}${conSomma ? somma(l) : ''}</span>` : `<span class="oc-dadi oc-dadi-vuoti" aria-hidden="true">${DISEGNI.dadi}</span>`);
+/** Un elenco di nomi: «Bruno», «Bruno e Carla», «Bruno, Carla e Dario» (testo semplice). */
+const elenco = (nomi) => (nomi.length > 1 ? `${nomi.slice(0, -1).join(', ')} e ${nomi.at(-1)}` : nomi[0] || '');
 
 /** Che cosa è successo con l'ultimo tiro, in poche parole (testo semplice; vuoto mentre la pedina cammina). */
 export function fatto(st){
@@ -82,17 +90,30 @@ function stato(v, seat){
 }
 const dove = (c) => (c ? `${c}` : 'via');
 
-/** La scena del tiro, quando la pedina è arrivata (una per tiro, la più importante): l'arrivo con la bandiera, l'oca
- *  che salta, la gabbia di chi resta fermo. Le parole sono quelle delle caselle (fatto()). */
+/** La scena del tiro, quando la pedina è arrivata: una per tiro, la più importante (arrivo > scheletro > pozzo e
+ *  prigione > scambio > locanda > labirinto e ponte > oltre la 63 > il 9 al primo lancio > oca). L'arrivo con la
+ *  bandiera e lo scheletro, che rimanda al via, sono di livello 3; gli altri etichette (livello 2). Le parole sono
+ *  quelle delle caselle (fatto()). Il segno sta accanto alla pedina di chi ha tirato (tabellone()) o, senza tabellone,
+ *  nella sua riga (posti()). Il tiro normale non ha scena. */
 function scenaTiro(st){
   const v = st.view, l = v.last;
   if (!l || v.cammina != null) return '';
   const chi = nomeDi(st, l.seat), k = `oc-${l.n}`;
   if (l.effetto === 'arrivo') return evento('Arrivo!', k, { livello: 3, figura: 'traguardo', sotto: chi });
-  const fermo = { pozzo: 'Pozzo', prigione: 'Prigione', locanda: 'Locanda' }[l.effetto];
-  if (fermo) return evento(fermo, k, { figura: 'gabbia', sotto: chi });
+  if (l.effetto === 'scheletro') return evento('Scheletro!', k, { livello: 3, sotto: `${chi} torna al via` });
+  if (l.effetto === 'pozzo' || l.effetto === 'prigione') return evento(NOME[l.effetto], k, { figura: 'gabbia', sotto: chi });
+  if (l.scambio) return evento('Scambio', k, { icona: 'scambia', sotto: `${chi} e ${nomeDi(st, l.scambio.seat)}` });
+  if (l.effetto === 'locanda') return evento('Locanda', k, { figura: 'gabbia', sotto: chi });
+  if (l.effetto === 'labirinto' || l.effetto === 'ponte') return evento(NOME[l.effetto], k, { sotto: chi });
+  if (l.tratti.some((x) => x.giro)) return evento('Oltre la 63', k, { sotto: chi });
+  if (l.tratti[0].tipo === 'dadi') return evento(`${Math.max(...l.dadi)} e ${Math.min(...l.dadi)}`, k, { icona: 'dado', sotto: chi });
   if (l.tratti.some((x) => x.tipo === 'oca')) return evento('Oca!', k, { figura: 'oca', sotto: chi });
   return '';
+}
+/** Tutti erano fermi (pozzo e prigione): si liberano tutti, una volta (livello 2, accanto all'elenco dei posti). */
+function scenaLiberi(st){
+  const v = st.view, l = v.last;
+  return l?.liberi && v.cammina == null ? evento('Liberi tutti', `oc-${l.n}-liberi`) : '';
 }
 
 /** I fotogrammi di una mossa (senza DOM, per le prove): la pedina sulle caselle del percorso, una dopo l'altra, con gli
@@ -112,8 +133,9 @@ export function fotogrammi(prev, next, passo = true){
   return out;
 }
 
-function tabellone(st){
-  const v = st.view;
+/** segno: la scena del tiro, accanto alla pedina di chi ha tirato. */
+function tabellone(st, segno = ''){
+  const v = st.view, l = v.last;
   let caselle = '';
   for (let n = 1; n <= ARRIVO; n++){
     const p = SPIRALE[n], tipo = tipoDi(n);
@@ -123,28 +145,36 @@ function tabellone(st){
     const c = v.pos[seat], p = SPIRALE[c];
     const dati = p ? `--c:${p.c};--r:${p.r}` : `--k:${seat};--kx:${seat % 4};--ky:${Math.floor(seat / 4)}`;
     const cls = ['oc-ped', !p && 'oc-al-via', v.turn === seat && 'turno', v.cammina === seat && 'oc-cammina', v.arrivato === seat && 'oc-vince'].filter(Boolean).join(' ');
-    return `<span class="${cls}" data-k="oc-p-${seat}" style="${dati}">${pedina(st, seat)}</span>`;
+    // la pedina di turno salta una volta quando tocca a lei (a ogni tiro un turno nuovo, anche se è ancora lei)
+    const ped = v.turn === seat ? unaVolta(pedina(st, seat), `oc-turno-${v.tiri}`, { classe: 'au-salta' }) : pedina(st, seat);
+    return `<span class="${cls}" data-k="oc-p-${seat}" style="${dati}">${ped}${l && l.seat === seat ? segno : ''}</span>`;
   }).join('');
   const voce = Array.from({ length: v.seats }, (_, seat) => `${nomeDi(st, seat)} ${v.pos[seat] ? `alla ${v.pos[seat]}` : 'al via'}`).join(', ');
   return `<div class="oc-via" aria-hidden="true"><span>Via</span></div>
     <div class="oc-spirale" role="img" aria-label="Tabellone: ${esc(voce)}">${caselle}<div class="oc-pedine">${pedine}</div></div>`;
 }
 
-/** La casella di ognuno, in ordine di posto: pedina, nome, numero, e se è fermo. */
-function posti(st){
-  const v = st.view;
-  return `<ol class="oc-posti">${Array.from({ length: v.seats }, (_, seat) => `<li class="${v.turn === seat ? 'turno' : ''}${st.me?.seat === seat ? ' mio' : ''}" aria-label="${voceChi(st, [seat])}: ${v.pos[seat] ? `casella ${v.pos[seat]}` : 'al via'}">${pedina(st, seat)}<span class="oc-nome">${esc(nomeDi(st, seat))}</span>${stato(v, seat)}<b class="oc-dove">${dove(v.pos[seat])}</b></li>`).join('')}</ol>`;
+/** La casella di ognuno, in ordine di posto: pedina, nome, numero, e se è fermo. segno: la scena del tiro nella riga di
+ *  chi ha tirato, quando il tabellone non c'è (il telefono con la TV). */
+function posti(st, segno = ''){
+  const v = st.view, l = v.last;
+  return `<ol class="oc-posti">${Array.from({ length: v.seats }, (_, seat) => `<li class="${v.turn === seat ? 'turno' : ''}${st.me?.seat === seat ? ' mio' : ''}" aria-label="${voceChi(st, [seat])}: ${v.pos[seat] ? `casella ${v.pos[seat]}` : 'al via'}">${pedina(st, seat)}<span class="oc-nome">${esc(nomeDi(st, seat))}</span>${stato(v, seat)}<b class="oc-dove">${dove(v.pos[seat])}</b>${l && l.seat === seat ? segno : ''}</li>`).join('')}</ol>`;
 }
 
 export default {
   /** La pedina cammina casella per casella; con meno movimento (token a 0) arriva subito. */
   frames(prev, next){ return fotogrammi(prev, next, durata('--dur-2') > 0); },
 
-  /** Il momento della TV: a chi tocca; mentre una pedina cammina, chi ha lanciato e quanto ha fatto. */
+  /** Il momento della TV: a chi tocca, e chi ha saltato il turno alla locanda per arrivarci (last.saltati: «Tocca a
+   *  Carla · Bruno salta il turno»); mentre una pedina cammina, chi ha lanciato e quanto ha fatto. */
   moment(st){
     const v = st.view;
     if (v.cammina != null && v.last) return chiFa(chiDi(st, v.cammina), { testo: `${esc(nomeDi(st, v.cammina))}: ${v.last.dadi[0] + v.last.dadi[1]}` });
-    return v.turn != null ? tocca(st, v.turn) : '';
+    if (v.turn == null) return '';
+    // chi tocca adesso non si dice due volte (in due, se l'altro è nel pozzo, si salta il proprio turno e si rigioca)
+    const salta = (v.last?.saltati || []).filter((s) => s !== v.turn);
+    if (!salta.length) return tocca(st, v.turn);
+    return `${tocca(st, v.turn)} <small>${esc(elenco(salta.map((s) => nomeDi(st, s))))} ${salta.length > 1 ? 'saltano' : 'salta'} il turno</small>`;
   },
 
   /** Nella barra del telefono: la tua casella («23 di 63»). */
@@ -154,13 +184,13 @@ export default {
     const v = st.view, l = v.last;
     const conTv = st.me?.seat != null && st.table.tv > 0;
     const chiLancia = l ? `<p class="oc-chi">${chiFa(chiDi(st, l.seat))}</p>` : '';
-    const f = fatto(st);
+    const f = fatto(st), segno = scenaTiro(st);
     return `<div class="oc ${v.seats > 4 ? 'oc-tanti' : 'oc-pochi'}${conTv ? ' oc-con-tv' : ''}">
       <div class="oc-lato">
-        <div class="oc-tiro">${dadi(l)}${chiLancia}<p class="oc-fatto">${esc(f)}</p>${scenaTiro(st)}</div>
-        ${posti(st)}
+        <div class="oc-tiro">${dadi(l, { conSomma: true })}${chiLancia}<p class="oc-fatto" data-evita>${esc(f)}</p></div>
+        ${scenaLiberi(st)}${posti(st, conTv ? segno : '')}
       </div>
-      ${conTv ? '' : tabellone(st)}
+      ${conTv ? '' : tabellone(st, segno)}
     </div>`;
   },
 

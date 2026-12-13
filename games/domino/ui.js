@@ -2,8 +2,14 @@
 // table(): i posti (quante tessere ha ognuno, i punti) e al centro la fila; il mucchio in un conto. Nel riepilogo le
 // mani scoperte di tutti con i punti rimasti. hand(): le proprie tessere (data-play = la tessera): un tocco la gioca;
 // se va su tutti e due gli estremi si alza e due pulsanti chiedono da che parte. «Pesca», «Passo», «Prossima mano».
+// Regia del tavolo (13 §5): la fila è grande quanto lo spazio (cinque misure secondo quante tessere ha) e ai suoi lati
+// ci sono i due numeri a cui si attacca (view.estremi). Al posto di chi ha appena mosso un'etichetta (livello 2):
+// «Passo», «Pesca», «Ultima tessera» quando dopo una giocata gliene resta una. A mano finita, se la partita va avanti,
+// «Domino!» con il nome di chi ha chiuso o «Gioco bloccato» (livello 3). Ognuna una volta sola e solo finché è
+// l'ultima cosa successa.
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, azioni, conta, contaParola, rigaFine, chiRiga, voceChi, pedina, nomeDi, segniPosto, conSegno, valoreFine, prossimaMano, chiFa, chi as chiDi } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, azioni, conta, contaParola, rigaFine, chiRiga, voceChi, pedina, nomeDi, segniPosto, conSegno, valoreFine, prossimaMano, chiFa, chi as chiDi, scena } from '../../apps/hub/src/frasi.js';
+import { chiaveScena } from '../../apps/hub/src/scena.js';
 import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 // dove stanno i puntini di una metà (griglia 3×3, caselle 1-9)
@@ -28,6 +34,36 @@ function fatto(st){
   if (l.type === 'passa') return con(io ? 'Hai passato' : `${chi} passa`);
   if (l.type === 'pesca') return con(io ? 'Hai pescato' : `${chi} pesca`);
   return '';
+}
+
+/** La misura delle tessere della fila secondo quante sono: do-taglia-1 fino a 5, do-taglia-2 fino a 9, do-taglia-3
+ *  fino a 13, do-taglia-4 fino a 17, do-taglia-5 oltre (le misure in style.css, diverse per TV e telefono). */
+export const tagliaFila = (n) => (n <= 5 ? 'do-taglia-1' : n <= 9 ? 'do-taglia-2' : n <= 13 ? 'do-taglia-3' : n <= 17 ? 'do-taglia-4' : 'do-taglia-5');
+
+/** Un estremo aperto della fila, accanto alla tessera in fondo: il numero a cui si attacca, grande. */
+const estremo = (n, lato) => `<b class="do-estremo do-estremo-${lato}" data-evita role="img" aria-label="Estremo ${lato === 'sx' ? 'sinistro' : 'destro'}: ${n}">${n}</b>`;
+
+/**
+ * L'ultima mossa al posto di chi l'ha fatta (13 §5, livello 2), finché è l'ultima cosa successa e la mano è in corso:
+ * «Passo», «Pesca», «Ultima tessera» (dopo una giocata gliene resta una). La tessera pescata non c'è: è sua. Sotto il
+ * nome, tranne sul suo telefono (il posto è il suo). Chiave: la smazzata e il numero della mossa (view.last.n).
+ */
+function scenaPosto(st, seat){
+  const v = st.view, l = v.last;
+  if (v.phase !== 'gioco' || !l || l.seat !== seat) return '';
+  const titolo = l.type === 'passa' ? 'Passo' : l.type === 'pesca' ? 'Pesca' : l.type === 'gioca' && v.quante[seat] === 1 ? 'Ultima tessera' : '';
+  if (!titolo) return '';
+  return scena({ livello: 2, titolo, sotto: st.me?.seat === seat ? '' : nomeDi(st, seat), chiave: chiaveScena('domino', v.smazzata, l.n) });
+}
+
+/** A mano finita, se la partita va avanti (13 §5, livello 3): «Domino!» con il nome di chi ha giocato l'ultima tessera,
+ *  oppure «Gioco bloccato». A partita finita c'è il pannello della fine. */
+function scenaFine(st){
+  const v = st.view, e = v.esito;
+  if (v.phase !== 'riepilogo' || !e) return '';
+  const chiave = chiaveScena('domino', v.smazzata, 'fine');
+  if (e.motivo === 'domino') return scena({ livello: 3, titolo: 'Domino!', sotto: nomeDi(st, v.last?.seat ?? e.chi), chiave });
+  return scena({ livello: 3, titolo: 'Gioco bloccato', chiave });
 }
 
 export default {
@@ -56,20 +92,22 @@ export default {
       const dopo = e ? conta('punti', e.conti[seat], `${puntiN(e.conti[seat])} in mano`, { piccola: true, parola: 'in mano' }) : conta('mazzo', v.quante[seat], tess(v.quante[seat]), { piccola: true, parola: v.quante[seat] === 1 ? 'tessera' : 'tessere' });
       return `<div class="do-posto${turno ? ' turno' : ''}${vince ? ' prende' : ''}${seat === io ? ' mio' : ''}" data-k="do-posto-${seat}">
         <span class="chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="chi-nome">${esc(nomeDi(st, seat))}</span>${segniPosto(st, seat)}</span>
-        <span class="do-conti conti-riga">${dopo}${conta('punti', v.punti[seat], `${puntiN(v.punti[seat])} di partita`, { piccola: true })}</span>${mano}
+        <span class="do-conti conti-riga">${dopo}${conta('punti', v.punti[seat], `${puntiN(v.punti[seat])} di partita`, { piccola: true })}</span>${mano}${scenaPosto(st, seat)}
       </div>`;
     }).join('');
-    const n = v.fila.length, taglia = n > 20 ? 'do-xs' : n > 13 ? 'do-s' : n > 7 ? 'do-m' : 'do-l';
+    const n = v.fila.length, taglia = tagliaFila(n);
     const ultima = v.last?.type === 'gioca' ? v.last.tessera : null;
     const fila = n
       ? v.fila.map((x) => tesseraHTML(x.a, x.b, { extra: x.tessera === ultima ? 'do-ultima' : '', attrs: `data-k="do-f-${x.tessera}"` })).join('')
       : '<p class="do-vuota">La prima tessera apre la fila</p>';
+    // i due numeri a cui si attacca, ai lati della fila: solo mentre si gioca la mano
+    const lati = n && v.phase === 'gioco' && v.estremi ? [estremo(v.estremi[0], 'sx'), estremo(v.estremi[1], 'dx')] : ['', ''];
     const esito = e ? `<p class="do-esito">${e.pari ? 'Pari: nessuno segna' : `${e.motivo === 'domino' ? 'Domino' : 'Gioco bloccato'}: ${e.chi === io ? 'prendi' : `${esc(nomeDi(st, e.chi))} prende`} <b>${puntiN(e.presi)}</b>`}</p>` : '';
     const nota = fatto(st);
     return `<div class="do do-${v.phase}${io != null ? ' da-telefono' : ''}${v.seats > 2 ? ' do-tanti' : ''}">
       <div class="do-posti">${posti}</div>
-      <div class="t-centro do-centro">${esito}<div class="do-fila ${taglia}" role="group" aria-label="La fila">${fila}</div>
-        <p class="do-nota">${nota ? `<span>${nota}</span>` : ''}${contaParola(v.mucchio, 'nel mucchio', `${tess(v.mucchio)} nel mucchio`, { piccola: true })}</p></div>
+      <div class="t-centro do-centro">${esito}<div class="do-linea ${taglia}">${lati[0]}<div class="do-fila" role="group" aria-label="La fila">${fila}</div>${lati[1]}</div>
+        <p class="do-nota">${nota ? `<span>${nota}</span>` : ''}${contaParola(v.mucchio, 'nel mucchio', `${tess(v.mucchio)} nel mucchio`, { piccola: true })}</p>${scenaFine(st)}</div>
     </div>`;
   },
 
