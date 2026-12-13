@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 78 messaggi. L'ultimo è del 2026-12-12 20:06.
+> 79 messaggi. L'ultimo è del 2026-12-13 02:26.
 
 ## Da leggere subito
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Barra del tavolo: il nome del gioco non si taglia più, va a capo su due righe](messaggi/2026-12/20261213-0226-audit-ripresa-barra-del-tavolo-il-nome-del-gioco-non-s.md) · audit-ripresa · 2026-12-13 02:26 · frontend · da-verificare
 - [Tavolo del capotavola a 360 px: «Questo telefono» e «Computer» non più tagliati](messaggi/2026-12/20261212-2006-audit-ripresa-tavolo-del-capotavola-a-360-px-questo-te.md) · audit-ripresa · 2026-12-12 20:06 · frontend · da-verificare
 - [Frase del catalogo con il «si»; regola sui testi in CLAUDE.md; punto della situazione](messaggi/2026-12/20261212-1948-audit-ripresa-frase-del-catalogo-con-il-si-regola-sui.md) · audit-ripresa · 2026-12-12 19:48 · testi · da-verificare
 - [Seconda revisione dei testi: frasi intere e regole scritte come i regolamenti veri](messaggi/2026-12/20261212-1834-audit-ripresa-seconda-revisione-dei-testi-frasi-intere.md) · audit-ripresa · 2026-12-12 18:34 · testi · da-verificare
@@ -52,6 +53,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Barra del tavolo: il nome del gioco non si taglia più, va a capo su due righe](messaggi/2026-12/20261213-0226-audit-ripresa-barra-del-tavolo-il-nome-del-gioco-non-s.md) · audit-ripresa · 2026-12-13 02:26 · frontend · da-verificare
 - [Tavolo del capotavola a 360 px: «Questo telefono» e «Computer» non più tagliati](messaggi/2026-12/20261212-2006-audit-ripresa-tavolo-del-capotavola-a-360-px-questo-te.md) · audit-ripresa · 2026-12-12 20:06 · frontend · da-verificare
 - [Frase del catalogo con il «si»; regola sui testi in CLAUDE.md; punto della situazione](messaggi/2026-12/20261212-1948-audit-ripresa-frase-del-catalogo-con-il-si-regola-sui.md) · audit-ripresa · 2026-12-12 19:48 · testi · da-verificare
 - [Frase del catalogo di ogni gioco nella forma con il «si»](messaggi/2026-12/20261212-1920-audit-ripresa-frase-del-catalogo-di-ogni-gioco-nella-f.md) · audit-ripresa · 2026-12-12 19:20 · testi · completato
@@ -81,8 +83,7 @@ _Nessun problema aperto._
 - [better-auth 1.7.29 e fase 12 (Dama, Scacchi, Backgammon, Domino, dadi)](messaggi/2026-12/20261211-2346-audit-ripresa-better-auth-1-7-29-e-fase-12-dama-scacch.md) · audit-ripresa · 2026-12-11 23:46 · backend, gioco · completato
 - [better-auth 1.7.29 rompe i codici via email: resta alla 1.7.26](messaggi/2026-12/20261211-2343-audit-ripresa-better-auth-1-7-29-rompe-i-codici-via-em.md) · audit-ripresa · 2026-12-11 23:43 · backend, infrastruttura · completato
 - [Passo 73: risolte le correzioni lasciate da evoluzione-prodotto](messaggi/2026-12/20261211-2333-audit-ripresa-passo-73-risolte-le-correzioni-lasciate.md) · audit-ripresa · 2026-12-11 23:33 · gioco, ux-ui, prove, infrastruttura · completato
-- [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 78 messaggi
+- [2026-12](messaggi/2026-12/) · 79 messaggi

@@ -1716,3 +1716,13 @@ Prove: `npm test` 1538 verdi, `design-check` 188 pagine, `hub-tavolo` verde; sch
 412 px. Non verificato su un telefono vero. Resta, visto e non toccato: a 360 px il nome del gioco nel chip in alto si
 accorcia («Bris…») quando accanto c'è il codice del tavolo.
 
+### Passo 82 · 13/12/2026 · nome del gioco nella barra del tavolo · agente `audit-ripresa`
+
+Nella barra in alto del tavolo il nome del gioco veniva tagliato con i puntini («Bris…», «Mer…», «Nomi,…»), soprattutto
+a 360 px e per il capotavola, che accanto ha anche il codice. Ora il nome va a capo fra una parola e l'altra, al
+massimo su due righe («Mercante / in fiera»), per capotavola e ospiti; sotto i 368 px (23rem) il chip del capotavola e
+il codice usano il carattere da 15 px, così «Briscola» sta su una riga (`apps/hub/src/salotto.css`).
+Prove: `npm test` 1538 verdi; `design-check` 188 pagine, `hub-tavolo`, `hub-casa`, `hub-giochi` verdi; guardate le
+barre di sei giochi a 360 px e di tre a 412 px. Non verificato su un telefono vero. Visto e non indagato: sul telefono
+dell'ospite, con «Nomi, cose, città», la pagina del tavolo parte scorsa di qualche pixel (c'era già prima).
+
