@@ -355,3 +355,28 @@ test('scene in fila: due eventi nello stesso disegno si vedono tutti e due, il p
     assert.ok(!viste.some((e) => e.innerHTML.includes('Tardi')), 'dopo 4 s di attesa l\'etichetta si lascia perdere');
   } finally { document.createElement = crea; viaBrowser(); }
 });
+
+test('il gioco passa sotto la scena aperta (una carta giocata dove si era posata): la scena si chiude prima del tempo', (t) => {
+  browserFinto();
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const tolte = [];
+  const crea = document.createElement;
+  document.createElement = () => { const e = crea(); e.remove = () => tolte.push(e); return e; };
+  try {
+    const html = scena({ livello: 3, titolo: 'Chiama Anna', sotto: '81 punti da fare', chiave: 'chiama-1' });
+    let carte = [];
+    const radice = { querySelectorAll: (sel) => (sel === '.scena-segno' ? segniDi(html) : sel.includes('[data-card]') ? carte : []), querySelector: () => null };
+    assert.equal(dopoDisegno(radice, { spazio: 'sotto' }).titolo, 'Chiama Anna');
+    // un disegno con niente di nuovo sotto (il browser finto mette la scena in 0,0-200,60): la scena resta
+    dopoDisegno(radice, { spazio: 'sotto' });
+    assert.equal(tolte.length, 0, 'niente sotto: la scena resta');
+    // una carta lontana dalla scena non la chiude
+    carte = [{ getBoundingClientRect: () => ({ left: 250, top: 300, right: 310, bottom: 390, width: 60, height: 90 }) }];
+    dopoDisegno(radice, { spazio: 'sotto' });
+    assert.equal(tolte.length, 0, 'una carta altrove: la scena resta');
+    // la prima carta giocata finisce sotto la scena: la scena lascia il posto al gioco
+    carte.push({ getBoundingClientRect: () => ({ left: 20, top: 10, right: 80, bottom: 100, width: 60, height: 90 }) });
+    dopoDisegno(radice, { spazio: 'sotto' });
+    assert.equal(tolte.length, 1, 'la carta sotto la scena: la scena si chiude');
+  } finally { document.createElement = crea; viaBrowser(); }
+});

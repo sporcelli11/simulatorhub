@@ -250,6 +250,12 @@ function daEvitare(radice, area){
   return out;
 }
 
+/** Quante cose da non coprire con peso almeno 1 (carte, punti d'arrivo, data-evita, la mano) stanno sotto il
+ *  rettangolo r per almeno un terzo della loro area. */
+function coperte(radice, r){
+  return daEvitare(radice, areaDi(radice)).filter((e) => e.peso >= 1 && sopra(r, e) * 3 >= (e.right - e.left) * (e.bottom - e.top)).length;
+}
+
 function htmlScena(sc){
   const carte = sc.carte.length && sc.conCarte !== false
     ? `<span class="scena-carte">${sc.carte.map((c) => cardHTML(c, { tag: 'span', extra: 'scena-carta' }).replace(/ data-card="/, ' data-faccia="')).join('')}</span>` : '';
@@ -306,7 +312,9 @@ export function mostraScena(sc, radice, { ritmo = 1 } = {}){
   sc = { ...sc, livello: f.livello };
   el.style.left = `${p.left}px`; el.style.top = `${p.top}px`; el.style.visibility = '';
   const t = tempi(sc.livello, { base: durata('--dur-base'), ampio: durata('--dur-ampio'), etichetta: durata('--dur-etichetta') || 1200, scena: durata('--dur-scena') || 1800 }, ritmo);
-  const a = { el, timer: 0, livello: sc.livello };
+  // sotto: quante cose da non coprire stanno già sotto la scena (a volte una non si evita); radice: dove guardare se
+  // il gioco le passa sotto (dopoDisegno)
+  const a = { el, timer: 0, livello: sc.livello, radice, sotto: coperte(radice, el.getBoundingClientRect()) };
   aperta = a;
   if (t.entra && el.animate && !ridotto()){
     const targa = el.querySelector('.scena-targa'), luce = el.querySelector('.scena-luce');
@@ -335,6 +343,13 @@ export function mostraScena(sc, radice, { ritmo = 1 } = {}){
  * → la scena mostrata, o null
  */
 export function dopoDisegno(radice, { nuova = false, ridotta = false, spazio = '', ritmo = 1 } = {}){
+  // il gioco va avanti sotto la scena aperta (la targa «Chiama Anna» posata sul tavolo vuoto, poi la prima carta giocata
+  // proprio lì): la scena lascia il posto al gioco e si chiude prima del tempo; quelle in coda vengono dopo, ognuna nel
+  // suo posto libero (revisione del 13/12)
+  if (aperta && !nuova && aperta.radice === radice && coperte(radice, aperta.el.getBoundingClientRect()) > aperta.sotto){
+    chiudiScena(false, { tieniCoda: true });
+    prossima();
+  }
   // le figurine che si animano una volta (figurine.js, figurinaUnaVolta): quelle già viste restano ferme
   for (const a of radice.querySelectorAll('.anima-una')){
     const k = `${spazio}|anima-${a.getAttribute('data-anima')}`;
