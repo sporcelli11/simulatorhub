@@ -62,6 +62,10 @@ export const tuoTurno = () => 'Tocca a te';
 /** Nome del giocatore seduto in un posto (testo semplice, da passare a esc). */
 export const nomeDi = (st, seat) => st?.table?.members?.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 
+/** «Comincia Bruno» nell'avvio della mano; sul telefono di chi comincia «Cominci tu», come «Tocca a te». Sulla TV
+ *  (`st.me` senza posto) sempre il nome. Testo semplice. */
+export const comincia = (st, seat) => (st?.me?.seat != null && st.me.seat === seat ? 'Cominci tu' : `Comincia ${nomeDi(st, seat)}`);
+
 /** «ad Anna», «a Bruno»: la d eufonica davanti a vocale (anche accentata). Testo semplice. */
 export const aNome = (nome) => (/^[aeiouàèéìòóù]/i.test(nome) ? 'ad ' : 'a ') + nome;
 

@@ -13,6 +13,7 @@ import { gameInfo } from '../../../games/catalog.js';
 import { GAMES } from '../../../games/index.js';
 import briscolaUI from '../../../games/briscola/ui.js';
 import tombolaUI from '../../../games/tombola/ui.js';
+import '../../../games/tombola/style.css';
 import scopaUI from '../../../games/scopa/ui.js';
 import '../../../games/scopa/style.css';
 import setteEMezzoUI from '../../../games/sette-e-mezzo/ui.js';
@@ -185,12 +186,15 @@ function paint(key, html, moving = false){
     return;
   }
   const fresh = !screenKey.startsWith(key.split(':')[0]);
+  // dal salotto alla partita, in questa scheda: la partita comincia adesso sotto gli occhi di chi guarda, quindi
+  // l'avvio («Smazzata 1 · Comincia Anna», «Mazzo sigillato») si vede (regia del 13/12); prima si segnava come già visto
+  const comincia = moving && /(^|-)salotto$/.test(screenKey);
   screenKey = key;
   app.innerHTML = html;
   adattaColonne(app);
   if (moving && fresh) play(app, null, { deal: true });
   // scene degli eventi (13 §5): su una schermata nuova gli eventi già successi si segnano come visti, senza scena
-  scene(app, { nuova: true, spazio: partitaDi(shown) });
+  scene(app, comincia ? { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown) } : { nuova: true, spazio: partitaDi(shown) });
 }
 /** Quale partita del tavolo è (le chiavi delle scene ripartono a ogni partita): il gioco e quante partite sono
  *  cominciate in questa scheda (scena.js, spazioScene; anche dopo «Interrompi», un cambio di regole o un «Ancora» perso

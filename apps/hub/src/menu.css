@@ -14,6 +14,10 @@ html[data-verso="indietro"] .pagina { animation-name: entra-indietro; }
 .pagina h3 { font-size: var(--fs-4); }
 .contenuto { max-width: var(--larghezza-contenuto); margin: 0 auto; padding: var(--spazio-3) var(--margine-pagina) calc(var(--spazio-5) + env(safe-area-inset-bottom)); }
 .contenuto.stretto { max-width: 36rem; }
+/* le pagine con il contenuto stretto hanno la barra stretta come il contenuto: sul computer il titolo sta sopra la
+   colonna, non a sinistra con mezzo schermo vuoto (revisione del 13/12; senza :has, che le TV non leggono) */
+.pagina.come > header.barra, .pagina.entra > header.barra, .pagina.conto > header.barra, .pagina.classifiche > header.barra,
+.pagina.leghe > header.barra, .pagina.lega > header.barra, .pagina.lega-nuova > header.barra { max-width: 36rem; }
 .intro { font-size: var(--fs-3); max-width: var(--larghezza-testo); }
 
 /* ---------- barra in alto (09 §4): indietro, titolo, chip o «?» (solo header.barra: «barra» è anche una misura dei tondi) ---------- */
@@ -291,6 +295,9 @@ button.modo-scelta:disabled { opacity: .5; cursor: default; background: var(--av
 /* computer e TV: i punti hanno più posto, le tessere restano piccole */
 @media (min-width: 900px) {
   .pagina-regole .regole { max-width: 44rem; }
+  /* la pagina delle regole è una colonna di lettura: barra e contenuto stretti e al centro, non a sinistra con metà
+     schermo vuota (revisione del 13/12) */
+  .pagina-regole header.barra, .pagina-regole .contenuto { max-width: calc(44rem + 2 * var(--margine-pagina)); }
   .esempio-carte { --cw: 3.25rem; }
   .punto-figura { --cw: 2.4rem; min-height: 3.9rem; }
 }
@@ -369,6 +376,10 @@ button.modo-scelta:disabled { opacity: .5; cursor: default; background: var(--av
   .scheda-dettagli { grid-column: 1; grid-row: 2; }
   .scheda-fascia { height: 11rem; }
   .scheda-fascia .mazzetto { --cw: 6rem; }
+  /* «Come si gioca» largo quanto il disegno sopra: i bordi destri allineati (revisione del 13/12) */
+  .scheda-dettagli { max-width: none; }
+  /* «I più giocati»: sullo schermo largo la fila esce dalla colonna e i cinque giochi stanno su una riga */
+  .inizio-corpo .striscia { align-self: center; width: min(54rem, calc(100vw - 4rem)); }
 }
 
 /* ---------- Come funziona in tre passi (scelta D9) ---------- */

@@ -275,6 +275,11 @@ div.bt.n2 .bt-centro, div.bt.n3.da-telefono .bt-centro { grid-column: 1 / -1; }
 div.bt.n2.da-telefono .bt-mazzo { align-self: flex-start; }
 /* in colonna («34 carte» sopra, «Briscola: bastoni» sotto): in riga la scritta finiva sotto la carta giocata */
 div.bt.n2.da-telefono .bt-mazzo .bt-sotto { flex-direction: column; align-items: flex-start; gap: .25rem; }
+/* 13/12: dove il tavolo è alto (telefoni da 700 px in su, computer) il mazzo sta a metà, come le carte giocate, con la
+   scritta sotto compresa nel conto (margine in basso): in alto lasciava vuota la metà bassa del tavolo */
+@media (min-height: 700px){
+  div.bt.n2.da-telefono .bt-mazzo:not(.finito) { align-self: center; margin-bottom: 3.25rem; }
+}
 .bt-mazzo.finito { width: auto; height: auto; } .bt-mazzo.finito .bt-conta { position: static; display: inline-flex; align-items: center; gap: .375rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); }
 .bt-giocate { position: relative; width: calc(var(--cw) * 2.9); height: calc(var(--cw) * 3); flex: none; }
 div.bt.n2 .bt-giocate { width: calc(var(--cw) * 1.6); }
@@ -493,6 +498,8 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
   box-shadow: 0 6px 0 rgba(0, 0, 0, .25); animation: nuvola var(--dur-reazione) var(--curva-arrivo) both; }
 .nuvola.sopra { transform: translate(-50%, -100%); }
 .nuvola.sotto { transform: translate(-50%, 0); }
+/* la nuvoletta con il posto già scelto in pixel (nuvolette.js): niente spostamento */
+.nuvola.posata { transform: none; }
 .nuvola.in-basso { left: 50%; bottom: 6%; transform: translate(-50%, 0); }
 .nuvola-faccia { font-size: 1.6em; line-height: 1; }
 [data-schermo="tv"] .nuvola { font-size: var(--fs-6, 2rem); }
@@ -542,9 +549,10 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .tel.essenziale .tel-tavolo .ts-centro { width: 100%; }
 .tel.essenziale .mano { --cw: min(var(--cw-mano), 19vh); }
 /* le carte in tavola: la misura più grande che sta senza i posti (niente lati, niente riga in alto) */
-.tel.essenziale .tel-tavolo .bt-centro { --cw: max(64px, min(22vw, 11vh)); flex-direction: column; gap: var(--spazio-2); }
+.tel.essenziale .tel-tavolo .bt-centro { --cw: max(64px, min(22vw, 10vh)); flex-direction: column; gap: var(--spazio-2); }
 /* Briscola: le carte giocate in mezzo, il mazzo con la briscola sotto, più piccolo (accanto uscivano a sinistra) */
 /* alto 2,75 carte (le carte ne occupano 2,7): con 3 il mazzo e la scritta «Briscola: …» uscivano dal bordo basso del tavolo */
+/* 13/12: carte a 10vh e non più 11: con 11vh su un Pixel 7 il mazzo usciva ancora di 20 px dal bordo basso */
 .tel.essenziale .tel-tavolo .bt-giocate { order: -1; height: calc(var(--cw) * 2.75); }
 /* la scritta «Briscola: …» sta accanto al mazzo, non sotto: sotto usciva dal bordo basso del tavolo quando è corto */
 .tel.essenziale .tel-tavolo div.bt .bt-mazzo { --cw: 56px; margin-right: 7.5rem; align-self: center; }

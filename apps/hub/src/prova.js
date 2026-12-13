@@ -177,6 +177,18 @@ export function montaGuida({ guida, radice = document.getElementById('app'), nom
       <p class="guida-testo" role="status">${esc(p.testo)}</p>
       <div class="guida-azioni">${azioni}</div>`;
   }
+  // ciò che il riquadro preferisce non coprire, con un peso (si rimisura al più ogni 300 ms)
+  let utili = null, utiliQuando = 0;
+  function daNonCoprire(){
+    const out = [];
+    for (const [sel, peso] of UTILI){
+      for (const e of radice.querySelectorAll(sel)){
+        const r = e.getBoundingClientRect();
+        if (r.width && r.height && r.bottom > 0 && r.top < innerHeight) out.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, peso });
+      }
+    }
+    return out;
+  }
   /** L'anello segue i punti accesi a ogni fotogramma: le carte si muovono, la pagina scorre, lo schermo gira. */
   function segui(){
     if (!vivo) return;
@@ -204,23 +216,41 @@ export function montaGuida({ guida, radice = document.getElementById('app'), nom
       a.classList.toggle('solo', el.length === 1);   // un punto solo: il resto dello schermo si abbassa
       alto = Math.min(alto, r.top); basso = Math.max(basso, r.bottom);
     });
-    // il riquadro non copre mai un punto acceso: in basso se è libero, altrimenti in alto, altrimenti nel vuoto più
-    // grande tra i punti
+    // il riquadro non copre mai un punto acceso e, fra i posti possibili (in basso, in alto, nei vuoti fra i punti),
+    // prende quello che copre meno ciò che serve a capire il passo: il nastro «Tocca a te», le carte in mano e in tavola,
+    // i nomi (revisione del 13/12: prima evitava solo il punto acceso e copriva la mano o il posto di cui parlava)
     const h = innerHeight, mio = box.offsetHeight + 16, rett = el.map((e) => e.getBoundingClientRect());
-    const liberoSotto = rett.every((r) => r.bottom < h - mio), liberoSopra = rett.every((r) => r.top > mio);
-    let lato = liberoSotto ? 'sotto' : liberoSopra ? 'sopra' : 'mezzo', top = '';
-    if (lato === 'mezzo'){
-      const bordi = [0, ...rett.flatMap((r) => [r.top, r.bottom]).sort((x, y) => x - y), h];
-      let meglio = 0, dove = h - mio;
-      for (let k = 0; k < bordi.length; k += 2){ const vuoto = bordi[k + 1] - bordi[k]; if (vuoto > meglio){ meglio = vuoto; dove = bordi[k] + Math.max(8, (vuoto - mio + 16) / 2); } }
-      if (meglio >= mio) top = `${Math.round(Math.max(8, Math.min(dove, h - mio)))}px`;
-      else {
-        // schermo pieno (telefono piccolo): il riquadro sta in basso e l'anello di ciò che finisce sotto si accorcia
-        // alla parte che resta in vista e che si può toccare
-        lato = 'sotto';
-        const tetto = h - mio;
-        el.forEach((e, k) => { const r = rett[k]; if (r.bottom > tetto && r.top + 40 < tetto) anelli[k].style.height = `${Math.round(tetto - r.top + 2)}px`; });
-      }
+    const bx = box.getBoundingClientRect();
+    const ora = performance.now();
+    if (!utili || ora - utiliQuando > 300){ utiliQuando = ora; utili = daNonCoprire(); }
+    const copre = (t) => {
+      const b = { left: bx.left, right: bx.right, top: t, bottom: t + mio - 16 };
+      let c = 0;
+      for (const r of rett) if (incrocio(b, r) > 0) return Infinity;
+      for (const u of utili) c += incrocio(b, u) * u.peso;
+      return c;
+    };
+    const posti = [{ lato: 'sotto', t: h - mio + 8 }, { lato: 'sopra', t: 8 }];
+    const bordi = [0, ...rett.flatMap((r) => [r.top, r.bottom]).sort((x, y) => x - y), h];
+    // nei vuoti fra i punti accesi (anche fra il bordo e un punto) si prova un posto ogni 12 px
+    for (let k = 0; k < bordi.length; k += 2){
+      for (let t = Math.max(8, bordi[k] + 8); t + mio - 8 <= Math.min(h, bordi[k + 1]); t += 12) posti.push({ lato: 'mezzo', t: Math.round(t) });
+    }
+    for (const q of posti) q.c = copre(q.t);
+    let scelta = posti.reduce((a, b) => (b.c < a.c ? b : a));
+    // non salta di qua e di là mentre le carte si muovono: resta dov'è se lì copre poco più del posto migliore
+    const tOra = box.dataset.lato === 'sotto' ? h - mio + 8 : box.dataset.lato === 'sopra' ? 8 : parseFloat(box.style.top);
+    if (box.dataset.lato && Number.isFinite(tOra)){
+      const cOra = copre(tOra);
+      if (cOra !== Infinity && cOra <= scelta.c * 1.3 + 400) scelta = { lato: box.dataset.lato, t: tOra, c: cOra };
+    }
+    let lato = scelta.lato, top = lato === 'mezzo' ? `${Math.round(scelta.t)}px` : '';
+    if (scelta.c === Infinity){
+      // schermo pieno (telefono piccolo): il riquadro sta in basso e l'anello di ciò che finisce sotto si accorcia
+      // alla parte che resta in vista e che si può toccare
+      lato = 'sotto'; top = '';
+      const tetto = h - mio;
+      el.forEach((e, k) => { const r = rett[k]; if (r.bottom > tetto && r.top + 40 < tetto) anelli[k].style.height = `${Math.round(tetto - r.top + 2)}px`; });
     }
     if (box.dataset.lato !== lato) box.dataset.lato = lato;
     if (box.style.top !== top) box.style.top = top;
@@ -243,6 +273,10 @@ export function montaGuida({ guida, radice = document.getElementById('app'), nom
     smonta(){ vivo = false; cancelAnimationFrame(quadro); box.remove(); anelli.forEach((a) => a.remove()); anelli = []; delete document.documentElement.dataset.prova; },
   };
 }
+
+// Che cosa il riquadro della guida preferisce non coprire (oltre ai punti accesi, che non copre mai), con un peso.
+const UTILI = [['.nastro', 3], ['[data-play]', 2], ['.carta', 1.2], ['.cartella .num', 1.2], ['.bt', .8], ['[data-evita]', 1.2], ['.chi-fa', 1], ['.chi-nome', 1], ['.pedina', .6], ['.conta', .6]];
+const incrocio = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
 /**
  * Il «collegamento» del giro di prova: la stessa forma di connectTable (net.js), ma il tavolo è in questa pagina.

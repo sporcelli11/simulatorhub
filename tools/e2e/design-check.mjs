@@ -40,6 +40,9 @@ async function contesto(w, h, quando, modo = null){
 }
 async function misura(p, pagina, w, h, stagione, schermo = 'telefono', opts = {}){
   await p.waitForTimeout(450);   // dopo le animazioni di entrata
+  // con la macchina carica 450 ms non bastano: si aspetta che le animazioni finite finiscano davvero (al più 2 s),
+  // altrimenti un foglio che entra in dissolvenza sembra trasparente nella foto
+  await p.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming?.().iterations !== Infinity).map((a) => a.finished.catch(() => null))), new Promise((r) => setTimeout(r, 2000))])).catch(() => null);
   const m = await p.evaluate(pageAudit);
   const err = problemi(m, { schermo, ...opts });
   totale += err.length;

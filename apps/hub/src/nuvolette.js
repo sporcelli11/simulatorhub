@@ -43,10 +43,24 @@ export function mostraReazioni(st, { tv = false, doc = document } = {}){
       .filter((b) => b.width > 0).sort((a, b) => b.width - a.width)[0];
     if (r && r.width){
       el.innerHTML = `${nuvolettaHTML(x.r)}<span class="solo-voce">: ${esc(m.name)}</span>`;
-      const sotto = r.top < 120;
-      el.classList.add(sotto ? 'sotto' : 'sopra');
-      el.style.left = `${Math.round(r.left + r.width / 2)}px`;
-      el.style.top = `${Math.round(sotto ? r.bottom + 8 : r.top - 8)}px`;
+      // dove sta: sopra la pedina, sotto, o di fianco; vince il posto dentro lo schermo che copre meno nomi, pedine e
+      // targhette (prima stava sempre sopra o sotto, e in un elenco copriva il nome e «Capotavola» di chi l'aveva mandata)
+      strato.append(el);
+      const b = el.getBoundingClientRect(), vw = doc.defaultView?.innerWidth || 0, vh = doc.defaultView?.innerHeight || 0;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const posti = [
+        { c: 'sopra', left: cx - b.width / 2, top: r.top - 8 - b.height },
+        { c: 'sotto', left: cx - b.width / 2, top: r.bottom + 8 },
+        { c: 'a-sinistra', left: r.left - 12 - b.width, top: cy - b.height / 2 },
+        { c: 'a-destra', left: r.right + 12, top: cy - b.height / 2 },
+      ];
+      const cose = [...doc.querySelectorAll('.chi-nome, .persona, .targhetta, [data-chi], .momento, .tv-barra')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0 && !(q.left === r.left && q.top === r.top));
+      const copre = (q) => cose.reduce((n, c) => n + Math.max(0, Math.min(q.left + b.width, c.right) - Math.max(q.left, c.left)) * Math.max(0, Math.min(q.top + b.height, c.bottom) - Math.max(q.top, c.top)), 0);
+      const fuori = (q) => (q.left < 4 || q.top < 4 || (vw && q.left + b.width > vw - 4) || (vh && q.top + b.height > vh - 4) ? 1 : 0);
+      const meglio = posti.map((q, k) => ({ q, v: fuori(q) * 1e9 + copre(q) * 10 + k })).sort((x, y) => x.v - y.v)[0].q;
+      el.classList.add('posata', meglio.c);
+      el.style.left = `${Math.round(Math.max(4, vw ? Math.min(meglio.left, vw - b.width - 4) : meglio.left))}px`;
+      el.style.top = `${Math.round(Math.max(4, meglio.top))}px`;
     } else {
       el.classList.add('in-basso');
       el.innerHTML = `${pedinaHTML({ nome: m.name, colore: coloreMembro(m, i), animale: m.animale })}<b>${esc(m.name)}</b>${nuvolettaHTML(x.r)}`;

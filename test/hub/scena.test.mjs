@@ -283,7 +283,10 @@ test('spazio delle scene: ricollegandosi dopo «Ancora» la stessa Scopa! della 
     // il collegamento cade: la partita finisce (played 1) e il capotavola tocca «Ancora» senza che la scheda lo veda.
     // net.js si ricollega da solo (niente enter(), niente schermata nuova): il primo stato è la partita dopo, già iniziata
     const dopo = partitaScopa(vedi, { mosse: prima.mosse, played: 1, dopo: prima.ultimo });
-    assert.deepEqual(dopo.viste, prima.viste, 'la partita dopo il rientro mostra le stesse scene, con le stesse chiavi');
+    // l'avvio della smazzata (regia del 13/12): nella prima partita è sulla schermata appena aperta (si segna come visto),
+    // al rientro no, quindi lì si vede; le altre scene sono le stesse
+    const senzaAvvio = (v) => v.filter((x) => !/-avvio-/.test(x));
+    assert.deepEqual(senzaAvvio(dopo.viste), senzaAvvio(prima.viste), 'la partita dopo il rientro mostra le stesse scene, con le stesse chiavi');
   } finally { viaBrowser(); }
 });
 
@@ -326,4 +329,29 @@ test('la scena non ferma mai un tocco né un trascinamento: strato e scena senza
   // nessuna parte della scena riprende i tocchi (gesti.js li ascolta su #app, il clic cerca [data-act] sotto il dito)
   assert.doesNotMatch(css, /pointer-events:\s*(auto|all|visible)/, 'nessun pointer-events che riprende i tocchi');
   assert.doesNotMatch(css, /cursor:\s*pointer/, 'la scena non si tocca: niente manina');
+});
+
+test('scene in fila: due eventi nello stesso disegno si vedono tutti e due, il più importante prima', (t) => {
+  browserFinto();
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const viste = [];
+  const crea = document.createElement;
+  document.createElement = () => { const e = crea(); viste.push(e); return e; };
+  try {
+    const html = scena({ livello: 2, titolo: 'Pozzetto', chiave: 'p1' }) + scena({ livello: 3, titolo: 'Burraco pulito', chiave: 'b1' });
+    const radice = { querySelectorAll: (sel) => (sel === '.scena-segno' ? segniDi(html) : []), querySelector: () => null };
+    const sc = dopoDisegno(radice, { spazio: 'fila' });
+    assert.equal(sc.titolo, 'Burraco pulito', 'prima la targa');
+    assert.ok(!viste.some((e) => e.innerHTML.includes('Pozzetto')), 'l\'etichetta aspetta');
+    t.mock.timers.tick(2500);
+    assert.ok(viste.some((e) => e.innerHTML.includes('Pozzetto')), 'finita la targa, tocca all\'etichetta');
+    // un evento rimasto in coda troppo a lungo non si mostra più
+    const h2 = scena({ livello: 3, titolo: 'Chiusura', chiave: 'c1' }) + scena({ livello: 2, titolo: 'Tardi', chiave: 't1' });
+    const r2 = { querySelectorAll: (sel) => (sel === '.scena-segno' ? segniDi(h2) : []), querySelector: () => null };
+    t.mock.timers.tick(5000);
+    dopoDisegno(r2, { spazio: 'fila' });
+    t.mock.timers.setTime(Date.now() + 10000);
+    t.mock.timers.tick(2500);
+    assert.ok(!viste.some((e) => e.innerHTML.includes('Tardi')), 'dopo 4 s di attesa l\'etichetta si lascia perdere');
+  } finally { document.createElement = crea; viaBrowser(); }
 });

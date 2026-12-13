@@ -87,7 +87,7 @@ test('icone: ogni icona chiamata nel codice esiste nel registro', () => {
 });
 
 test('icone: la corona è solo di chi decide (capotavola, chi organizza); i giochi non la usano', () => {
-  for (const f of GIOCHI_UI) assert.ok(!/icona\(['"]corona['"]\)|ICON\.corona/.test(leggi(f)), `${f}: corona`);
+  for (const f of GIOCHI_UI) assert.ok(!/icona\(['"]corona['"]\)|ICON\.corona|icona: ['"]corona['"]/.test(leggi(f)), `${f}: corona`);
   const leghe = leggi('apps/hub/src/leghe.js');
   assert.ok(!/cl-corona/.test(leghe), 'il primo in classifica non ha la corona (non decide niente)');
   assert.match(leggi('apps/hub/src/partita.js'), /seduto \? ICON\.corona : ICON\.clessidra/, 'chi aspetta di sedersi ha la clessidra');

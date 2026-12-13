@@ -56,7 +56,9 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-barra { display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem 2.5rem 0; font: var(--peso-titolo) 1.25rem/1.1 var(--font-titoli); font-synthesis: none; }
 .tv-barra .marchio { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.25rem; }
 .tv-barra .marchio .logo { width: 1.75rem; height: 1.75rem; }
-.tv-nome-gioco { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 1.75rem; }
+/* lo spazio sotto il nome: le gambe di g, p, q («Backgammon», «Scopa») restano sopra il legno del tavolo, che sporge
+   oltre il suo margine e le tagliava */
+.tv-nome-gioco { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 1.75rem; padding-bottom: .25em; }
 /* a che punto è la partita (avanza() dei giochi, frasi.js): le pillole del telefono in fila, accanto al nome; il
    traguardo scritto, almeno 28 px */
 .tv-avanza { flex: none; display: inline-flex; align-items: center; gap: .75rem; font-size: 1rem; }
@@ -223,3 +225,17 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
   .tv-salotto h1 { font-size: 2em; } .tv-salotto .tv-codice { font-size: 3.4em; } .tv-salotto .tv-qr { max-width: 21vw; justify-self: center; }
   .tv-salotto .tv-passi { max-width: none; font-size: 1em; }
 }
+
+/* ---------- Regia del tavolo (13 §12): chi deve giocare si riconosce da tre metri ----------
+   Il posto di turno ha un bordo d'oro spesso, un alone fermo e il nome d'oro; vale per il posto comune (.t-posto) e per
+   i posti dei giochi che hanno la loro forma (bc-, s4-, sm-, cu-, tr-, as-posto…). Niente che si muova senza fine:
+   l'alone che si allarga parte una volta sola quando il turno arriva (tavolo.css). */
+.tv-tavolo .t-posto.turno, .tv-tavolo [class*="-posto"].turno { box-shadow: inset 0 0 0 .28vw var(--oro-400), 0 0 1.6vw .2vw rgba(242, 179, 61, .38); }
+.tv-tavolo .t-posto.turno .chi-nome, .tv-tavolo [class*="-posto"].turno .chi-nome { color: var(--oro-300, #f7cf7a); }
+/* che cosa fare, accanto a «Tocca ad Anna»: si deve leggere quanto il nome */
+.tv .tv-momento small { font-size: .82em; color: var(--testo); opacity: .86; }
+.tv .tv-momento small::before { content: "·"; margin-right: .5em; opacity: .7; }
+/* la frase in basso non passa sotto «Impronta» (in basso a destra, circa 17vw): al più 60vw, e se è più lunga va a capo
+   («Manca un numero ad Anna, Nonna Ada e Zio Pino» e sotto «per la cinquina»), centrata; con due righe gli angoli
+   restano tondi senza diventare una pillola schiacciata */
+.tv .tv-momento > span { max-width: 60vw; box-sizing: border-box; flex-wrap: wrap; justify-content: center; text-align: center; border-radius: 1.2em; }

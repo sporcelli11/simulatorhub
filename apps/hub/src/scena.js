@@ -188,7 +188,8 @@ function stratoScene(){
 }
 
 /** Chiude la scena aperta: in --dur-rapido, oppure subito (nessun movimento). */
-export function chiudiScena(subito = false){
+export function chiudiScena(subito = false, { tieniCoda = false } = {}){
+  if (!tieniCoda) coda = [];
   const a = aperta; aperta = null;
   if (!a) return;
   clearTimeout(a.timer);
@@ -202,7 +203,7 @@ export function chiudiScena(subito = false){
 }
 
 /** Si cambia tavolo o pagina: le chiavi viste si dimenticano e la scena aperta si chiude subito. */
-export function azzeraScene(){ viste = new Set(); chiudiScena(true); }
+export function azzeraScene(){ viste = new Set(); coda = []; chiudiScena(true); }
 
 const leggi = (el) => ({ el, livello: Number(el.dataset.livello), titolo: el.dataset.titolo || '', sotto: el.dataset.sotto || '',
   carte: (el.dataset.carte || '').split(' ').filter(Boolean), icona: el.dataset.icona || '', figura: el.dataset.figura || '', chiave: el.dataset.k });
@@ -229,6 +230,10 @@ const EVITA = [
   ['.tel-tavolo .pedina, .tel-tavolo .chi, .tel-tavolo .conti-riga, .tv-tavolo .pedina, .tv-tavolo .chi, .tv-tavolo .conti-riga', .3],
   // il mazzo e i conteggi sul tavolo («6» carte, «Ultima mano»): come i nomi
   ['.tel-tavolo .conta, .tel-tavolo [class*="-mazzo"], .tv-tavolo .conta, .tv-tavolo [class*="-mazzo"]', .3],
+  // ciò che il gioco dichiara da non coprire (data-evita: i dadi dell'Oca, il numero uscito della Tombola) e i nastri
+  ['.tel-tavolo [data-evita], .tv-tavolo [data-evita], .tel-tavolo .nastro, .tv-tavolo .nastro', 1],
+  // titoli e righe di elenco del tavolo (i premi della Tombola, la classifica): testo su testo non si legge
+  ['.tel-tavolo h2, .tel-tavolo h3, .tel-tavolo li, .tv-tavolo h2, .tv-tavolo h3, .tv-tavolo li', .6],
 ];
 function daEvitare(radice, area){
   const out = [];
@@ -253,16 +258,39 @@ function htmlScena(sc){
   return `${sc.livello >= 3 ? '<span class="scena-luce"></span>' : ''}<span class="scena-targa">${carte}${ico}<span class="scena-testi"><b class="scena-titolo">${esc(sc.titolo)}</b>${sc.sotto ? `<span class="scena-sotto">${esc(sc.sotto)}</span>` : ''}</span></span>`;
 }
 
+/** Il punto in cui è successo l'evento: il centro dell'elemento che contiene il segno (null se non è nella pagina). */
+function vicinoA(el){
+  const casa = el?.parentElement?.getBoundingClientRect ? el.parentElement.getBoundingClientRect() : null;
+  return casa && casa.width ? { x: casa.left + casa.width / 2, y: casa.top + casa.height / 2 } : null;
+}
+
+// Le scene che aspettano quella aperta. Due eventi nello stesso disegno (il pozzetto preso al volo e il burraco, «Mazzo
+// sigillato» e «Smazzata 1») prima si perdevano: ne passava uno solo. Ora il secondo aspetta il suo turno. La coda è
+// corta (2) e chi aspetta più di ATTESA_CODA non si mostra più: una scena in ritardo sul gioco confonde.
+let coda = [];
+const CODA_MAX = 2, ATTESA_CODA = 4000;
+function inCoda(sc, radice, ritmo){
+  coda.push({ sc, radice, ritmo, quando: Date.now() });
+  if (coda.length > CODA_MAX) coda = coda.slice(-CODA_MAX);
+}
+function prossima(){
+  while (!aperta && coda.length){
+    const c = coda.shift();
+    if (Date.now() - c.quando > ATTESA_CODA) continue;
+    if (c.radice.querySelector?.('.tv-fine, .tel.alla-fine')){ coda = []; return; }
+    mostraScena(c.sc, c.radice, { ritmo: c.ritmo });
+  }
+}
+
 /** Mostra una scena (da scegliScena) sopra la pagina, nel posto libero del tavolo di radice. ritmo: il fattore del
  *  ritmo del tavolo (tempi). */
 export function mostraScena(sc, radice, { ritmo = 1 } = {}){
-  chiudiScena(true);
+  chiudiScena(true, { tieniCoda: true });
   const el = document.createElement('div');
   el.style.visibility = 'hidden';
   stratoScene().append(el);
   const area = areaDi(radice), evita = daEvitare(radice, area);
-  const casa = sc.el?.parentElement ? sc.el.parentElement.getBoundingClientRect() : null;
-  const vicino = casa && casa.width ? { x: casa.left + casa.width / 2, y: casa.top + casa.height / 2 } : null;
+  const vicino = sc.vicino || vicinoA(sc.el);
   // la forma più grande che non copre niente: la targa (3) va nel punto libero del tavolo, l'etichetta (2) vicino a
   // dove è successo; se la targa non sta (telefono stretto) diventa etichetta, poi etichetta senza carte
   const disegna = (f) => { el.className = `scena l${f.livello}`; el.innerHTML = htmlScena({ ...sc, livello: f.livello, conCarte: f.carte }); };
@@ -278,7 +306,7 @@ export function mostraScena(sc, radice, { ritmo = 1 } = {}){
   sc = { ...sc, livello: f.livello };
   el.style.left = `${p.left}px`; el.style.top = `${p.top}px`; el.style.visibility = '';
   const t = tempi(sc.livello, { base: durata('--dur-base'), ampio: durata('--dur-ampio'), etichetta: durata('--dur-etichetta') || 1200, scena: durata('--dur-scena') || 1800 }, ritmo);
-  const a = { el, timer: 0 };
+  const a = { el, timer: 0, livello: sc.livello };
   aperta = a;
   if (t.entra && el.animate && !ridotto()){
     const targa = el.querySelector('.scena-targa'), luce = el.querySelector('.scena-luce');
@@ -291,9 +319,9 @@ export function mostraScena(sc, radice, { ritmo = 1 } = {}){
   }
   a.timer = setTimeout(() => {
     if (aperta !== a) return;
-    if (!t.esce || ridotto() || !el.animate){ aperta = null; el.remove(); return; }
+    if (!t.esce || ridotto() || !el.animate){ aperta = null; el.remove(); prossima(); return; }
     const an = el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: t.esce, easing: CURVE.uscita, fill: 'forwards' });
-    const via = () => { if (aperta === a) aperta = null; el.remove(); };
+    const via = () => { if (aperta === a) aperta = null; el.remove(); prossima(); };
     an.onfinish = via; an.oncancel = via;
   }, t.entra + t.resta);
   return el;
@@ -319,8 +347,17 @@ export function dopoDisegno(radice, { nuova = false, ridotta = false, spazio = '
     if (!k || viste.has(`${spazio}|${k}`)) continue;
     viste.add(`${spazio}|${k}`); nuovi.push(s);
   }
-  if (nuova || !nuovi.length) return null;
-  const sc = scegliScena(nuovi.map(leggi), { ridotta });
-  if (sc) mostraScena(sc, radice, { ritmo });
+  // a partita finita c'è il pannello del risultato (livello 4): nessuna scena gli passa sopra
+  if (nuova || !nuovi.length || radice.querySelector('.tv-fine, .tel.alla-fine')) return null;
+  // dal più importante; a pari livello nell'ordine della pagina. Il primo si mostra, gli altri aspettano in coda.
+  const eventi = nuovi.map(leggi).map((e) => ({ ...e, livello: Math.min(ridotta ? 2 : 3, livelloDi(e.livello)), vicino: vicinoA(e.el) }))
+    .filter((e) => e.livello >= 2 && e.titolo);
+  eventi.sort((a, b) => b.livello - a.livello);
+  if (!eventi.length) return null;
+  const [sc, ...resto] = eventi;
+  // una scena più piccola non taglia quella aperta (un'etichetta che arriva durante «Scopa!»): aspetta
+  if (aperta && aperta.livello > sc.livello) inCoda(sc, radice, ritmo);
+  else { coda = []; mostraScena(sc, radice, { ritmo }); }
+  for (const e of resto) inCoda(e, radice, ritmo);
   return sc;
 }

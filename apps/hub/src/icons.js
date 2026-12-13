@@ -80,6 +80,8 @@ const DISEGNI = {
   // il pozzetto del Burraco: il pacchetto di carte messo da parte, legato con il fiocco (prima era il mazzo, che è il
   // tallone; poi un riquadro con la croce, troppo simile al burraco a 24 px in grigio)
   pozzetto: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M12 9v11"/><path d="M12 9c-1.6-3.2-5.5-3.6-5.5-1.6S10 9 12 9c2 0 5.5.4 5.5-1.6S13.6 5.8 12 9"/>',
+  // la Dama: la pedina coronata, come sulla damiera (la corona da sola è di chi decide)
+  dama: '<path d="M3.5 15.5c0 2 3.8 3.5 8.5 3.5s8.5-1.5 8.5-3.5v-2.2M3.5 13.3v2.2"/><ellipse cx="12" cy="13.3" rx="8.5" ry="3.3"/><path d="M8.6 11.4 8.2 6.6l2.2 1.9L12 5.2l1.6 3.3 2.2-1.9-.4 4.8z" fill="currentColor" stroke="none"/>',
   // ---- revisione delle schermate (06/12/2026): un disegno per ogni significato che prima ne prendeva un altro ----
   // cambiare il gioco del tavolo: due frecce che si scambiano (prima «Cambia gioco» aveva le carte)
   cambia: '<path d="M4 8.5h14.5M15 5l3.5 3.5L15 12"/><path d="M20 15.5H5.5M9 12l-3.5 3.5L9 19"/>',
@@ -170,6 +172,7 @@ export const SIGNIFICATI = Object.freeze({
   mazziere: 'chi dà le carte (il mazziere)',
   occhio: 'guardare la partita senza un posto',
   pozzetto: 'il pozzetto del Burraco',
+  dama: 'Dama: la pedina che diventa dama',
   cambia: 'cambiare il gioco del tavolo',
   matita: 'scrivere: il proprio nome, le parole di un gioco',
   partita: 'una partita giocata (storico della lega)',

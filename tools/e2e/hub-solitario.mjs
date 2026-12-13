@@ -54,6 +54,7 @@ try {
   const sulTv = await t.evaluate(() => ({ su: document.querySelectorAll('.so-col .so-su').length, tocchi: document.querySelectorAll('.so [data-play], .so [data-act]').length,
     dentro: [...document.querySelectorAll('.so .carta')].every((e) => { const r = e.getBoundingClientRect(); return r.bottom <= innerHeight && r.right <= innerWidth; }) }));
   check('la TV vede il tavolo, senza pulsanti', sulTv.su === 7 && sulTv.tocchi === 0 && sulTv.dentro, JSON.stringify(sulTv));
+  await t.waitForTimeout(1500);   // le carte finiscono di arrivare e di girarsi: la schermata mostra il tavolo fermo
   await t.screenshot({ path: `${OUT}solitario-tv.png` });
   // il tallone gira una carta
   await p.click('[data-act="gira"]');

@@ -1,0 +1,10 @@
+/* Tombola · solo classi .tb- della regia della TV (le regole di base della Tombola sono in apps/hub/src/partita.css e
+   tv.css). Sotto il disco i 4 numeri usciti prima (.tb-prima, solo sulla TV: ui.js la mette quando non c'è un posto),
+   in dischi color crema più piccoli, fermi; nei più vicini alla tombola la riga di chi è a un numero (.tb-manca-uno) ha
+   il filo d'oro. Niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix. Colori: solo token. */
+.tv .tb-prima { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .4em; margin: .5em 0 .2em; }
+.tv .tb-prima-parola { margin-right: .2em; font: var(--peso-forte) 1em/1 var(--font-testi); color: var(--testo-2); }
+.tv .tb-prima-n { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 2em; height: 2em; padding: 0 .25em; border-radius: var(--r-pillola);
+  background: var(--crema-50); color: var(--inchiostro-900); font: var(--peso-titolo) 1.1em/1 var(--font-titoli); font-synthesis: none; }
+.tb-vicini li.tb-manca-uno { align-items: center; box-shadow: inset 0 0 0 2px var(--oro-400); }
+.tb-vicini li.tb-manca-uno .stato-etichetta { margin: 0; }

@@ -21,6 +21,7 @@ import { mkdirSync } from 'node:fs';
 import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { statistiche, testo, sottoTetti, MISURE_PER_95 } from './lib/tempi.mjs';
+import { PAUSA_PRESA, PAUSA_SCOPA } from '../../games/scopa/rules.js';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -209,11 +210,13 @@ async function apri(code, g = null, { attesa = g ? '.tel-barra' : '.tv-tavolo' }
 }
 
 // ===== 2b. Scopa in 4 contro tre computer: prese in fila, «Tocca a te» non resta indietro =====
-// Il computer gioca ogni 1100 ms, la presa resta in vista 1500 ms (2200 con la scopa): con la coda di prima ogni presa
+// Il computer gioca ogni 1100 ms, la presa resta in vista PAUSA_PRESA (900 ms, 1600 con la scopa: i numeri del motore,
+// fino al 10/12 erano 1500 e 2200): con la coda di prima ogni presa
 // in fila spostava più avanti la tua mossa (+400 ms a presa), e una presa calcolata dalla scena di quella prima poteva
 // sparire. Adesso la presa in mezzo si accorcia appena ne arriva un'altra: fra il turno dato dal tavolo e il nastro
-// «Tocca a te» sul telefono c'è proprio la presa dell'ultimo computer, intera (1500 ms, 2200 con la scopa), più il
-// disegno; se l'ultimo computer non ha preso, al più quello che resta della presa di prima (al più 2200 − 1100 ms).
+// «Tocca a te» sul telefono c'è proprio la presa dell'ultimo computer, intera (PAUSA_PRESA, PAUSA_SCOPA con la scopa),
+// più il disegno; se l'ultimo computer non ha preso, al più quello che resta della presa di prima (PAUSA_SCOPA − 1100 ms,
+// mai meno di 0).
 // Misure su questa macchina (11 giri): scarto dalla presa attesa 12-39 ms. Margine: SCARTO_TURNO, meno dei 400 ms che una
 // presa in più in fila aggiungeva con la coda di prima (con quella coda, 3 giri: scarti di 430-1948 ms, prova rossa).
 const SCARTO_TURNO = 350;
@@ -247,13 +250,13 @@ const SCARTO_TURNO = 350;
   for (let i = Math.max(1, primi); i < turni.length; i++){
     const n = nastri.find((x) => x >= turni[i].t - 50 && (i + 1 >= turni.length || x < turni[i + 1].t));
     if (n == null) continue;
-    const presa = turni[i].last?.take?.length ? (turni[i].last.sweep ? 2200 : 1500) : 0;
+    const presa = turni[i].last?.take?.length ? (turni[i].last.sweep ? PAUSA_SCOPA : PAUSA_PRESA) : 0;
     misure.push({ ritardo: n - turni[i].t, presa });
   }
   const s = statistiche(misure.map((m) => m.ritardo));
   console.log(`  dal turno al nastro: ${testo(s)}; ${misure.map((m) => `${m.ritardo}${m.presa ? ` (presa ${m.presa})` : ''}`).join(', ')}`);
   check('Scopa: Anna ha giocato e il tavolo le ha ridato il turno', mosse >= 6 && misure.length >= 5, `${mosse} mosse, ${misure.length} misure`);
-  const fuori = misure.filter((m) => (m.presa ? Math.abs(m.ritardo - m.presa) > SCARTO_TURNO : m.ritardo > 2200 - 1100 + SCARTO_TURNO));
+  const fuori = misure.filter((m) => (m.presa ? Math.abs(m.ritardo - m.presa) > SCARTO_TURNO : m.ritardo > Math.max(0, PAUSA_SCOPA - 1100) + SCARTO_TURNO));
   check(`Scopa: dal turno al nastro «Tocca a te» c'è l'ultima presa intera, non le prese in fila (scarto ≤ ${SCARTO_TURNO} ms)`, !fuori.length,
     fuori.map((m) => `${m.ritardo} ms con presa ${m.presa}`).join(', '));
   T.gs[0].chiudi();

@@ -247,6 +247,9 @@ svg.animale { display: block; width: 100%; height: 100%; pointer-events: none; }
 .torna-tavolo.tocca .torna-stato { font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); }
 .torna-tavolo.tocca .torna-vai { background: var(--inchiostro-900); color: var(--crema-50); }
 .torna-tavolo ~ .toast, .torna-tavolo + .toast { bottom: calc(var(--sp-3) + var(--bersaglio) + var(--sp-5) + env(safe-area-inset-bottom)); }
+/* al tavolo, sul telefono, in basso c'è la mano: l'avviso breve («Bruno ha lasciato: gioca il computer.») sta in alto,
+   sotto la barra, e non copre le carte (revisione del 13/12) */
+body[data-pagina="telefono"] .toast { top: calc(4rem + env(safe-area-inset-top)); bottom: auto; }
 .suggerimento { position: relative; display: inline-block; max-width: 18rem; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-1); background: var(--crema-50); color: var(--inchiostro-900);
   font-size: var(--fs-2); box-shadow: var(--ombra-2); z-index: var(--z-suggerimento); }
 .suggerimento::after { content: ""; position: absolute; left: 1.25rem; bottom: -.4rem; border: .4rem solid transparent; border-bottom: 0; border-top-color: var(--crema-50); }

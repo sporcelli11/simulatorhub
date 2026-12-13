@@ -17,7 +17,7 @@ try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_m
 const { chromium, devices } = pw;
 const { WebSocket } = await import('ws');   // il WebSocket di Node passerebbe dal proxy dell'ambiente
 const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const MOVES = 24;
+const MOVES = Number(process.env.MOVES) || 24;
 // azioni che non sono mosse: navigazione, trasmissione, menu «⋯», fogli del tavolo, uscita (contratto §9.1)
 const NAV = new Set(['cast', 'ferma-tv', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via',
   'menu-tavolo', 'regole', 'esci', 'interrompi', 'condividi', 'conferma', 'conferma-si', 'regole-classiche', 'posti', 'livello',
@@ -31,7 +31,8 @@ function seatsFor(id){
   const allowed = rules.players.allowed || Array.from({ length: rules.players.max - rules.players.min + 1 }, (_, i) => rules.players.min + i);
   const n = allowed.find((k) => k >= 2) ?? allowed[0];
   const four = allowed.includes(4) && bot ? 4 : n; // dove c'è il computer si prova la tavola piena a quattro
-  const total = bot ? Math.max(four, 2) : Math.max(n, 2);
+  const voluti = Number(process.env.POSTI) || 0;    // POSTI=n: un altro numero di posti, se il gioco lo ammette
+  const total = voluti && allowed.includes(voluti) && (bot || voluti === 2) ? voluti : bot ? Math.max(four, 2) : Math.max(n, 2);
   const humans = bot ? 2 : total;
   return { humans, bots: total - humans };
 }
@@ -48,6 +49,7 @@ async function aggiungiComputer(p, livello){
 }
 
 const wanted = process.argv.slice(2);
+const FILM = Number(process.env.FILM) || 0, FILM_ATTESA = Number(process.env.FILM_ATTESA) || 250;
 // i giochi da soli (catalogo: solo) hanno la loro prova: tools/e2e/hub-solitario.mjs
 const ids = CATALOG.filter((g) => g.stato === 'gioca' && !g.solo && GAMES[g.id] && (!wanted.length || wanted.includes(g.id))).map((g) => g.id);
 const srv = await startDevServer({ port: 0 });
@@ -112,7 +114,9 @@ async function runGame(id){
         if (!nc && !buttons.length) continue;
         if (nc && (Math.random() < 0.7 || !buttons.length)){
           // un tocco; il secondo solo se la carta è rimasta «scelta» (doppio tocco)
-          const play = await cards.nth(Math.floor(Math.random() * nc)).getAttribute('data-play');
+          // la carta può sparire fra il conto e la lettura (il turno è passato): allora si riprova al giro dopo
+          const play = await cards.nth(Math.floor(Math.random() * nc)).getAttribute('data-play', { timeout: 1500 }).catch(() => null);
+          if (play == null) continue;
           // le carte in mano si coprono: si tocca il lato sinistro, che si vede sempre (al centro il tocco finiva sulla
           // carta accanto e la prova aspettava 30 secondi a carta)
           await p.locator(`[data-play="${play}"]`).first().click({ position: { x: 7, y: 24 }, timeout: 3000 }).catch(() => {});
@@ -128,6 +132,8 @@ async function runGame(id){
           await buttons[Math.floor(Math.random() * buttons.length)].click({ timeout: 3000 }).catch(() => {});
         }
         moves++; did = true;
+        // FILM=n: una schermata della TV ogni n mosse (film-<gioco>-NN.png), per guardare la regia nelle varie fasi
+        if (FILM && moves % FILM === 0){ await tv.waitForTimeout(FILM_ATTESA); await tv.screenshot({ path: `${OUT}film-${id}-${String(moves / FILM).padStart(2, '0')}.png` }); }
         if (moves === Math.floor(MOVES / 2)){
           await p.waitForTimeout(500);
           await p.screenshot({ path: `${OUT}giochi-${id}-telefono.png` });
