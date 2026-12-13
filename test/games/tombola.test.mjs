@@ -233,6 +233,9 @@ test('tombola, TV: il premio si annuncia accanto al numero che l’ha fatto, sol
   assert.equal((tv.match(/scena-segno/g) || []).length, 1, 'non più nell’elenco dei premi');
   assert.doesNotMatch(tv.match(/<ul class="tb-premi">[\s\S]*?<\/ul>/)[0], /scena-segno/);
   assert.match(ui.table(vista(s, 1)), /data-k="scena-tb-ambo-10"/, 'anche sul telefono, vicino al numero');
+  // il numero uscito e il tabellone dei 90 sono da non coprire: la scena si posa accanto, sul panno libero
+  assert.match(tv, /<div class="tb-ultimo" data-evita>/);
+  assert.match(tv, /<div class="tb-tabellone" data-evita role="img" aria-label="Tabellone: 2 numeri usciti">/);
   s = estrai(s);                                                          // il 7: l'ambo non è più l'ultima cosa successa
   assert.doesNotMatch(ui.table(vista(s)), /scena-segno/);
   // la tombola di livello 3 quando la partita continua per il tombolino; il premio che chiude la dice la fine

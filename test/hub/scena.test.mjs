@@ -331,6 +331,29 @@ test('la scena non ferma mai un tocco né un trascinamento: strato e scena senza
   assert.doesNotMatch(css, /cursor:\s*pointer/, 'la scena non si tocca: niente manina');
 });
 
+test('segno con il disegno del gioco (il pezzo della promozione): un <svg> fisso al posto dell\'icona; altro HTML non passa', (t) => {
+  const svg = '<svg class="sk-p sk-b" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/></svg>';
+  const h = scena({ livello: 2, titolo: 'Promozione a donna', disegno: svg, chiave: 'd1' }) + scena({ livello: 2, titolo: 'Furbo', disegno: '<img src=x onerror=alert(1)>', chiave: 'd2' });
+  assert.match(h, /data-disegno="&lt;svg class=&quot;sk-p sk-b&quot;/, 'nel segno il disegno è testo sicuro');
+  // il browser legge gli attributi già decodificati (dataset)
+  const dec = (x) => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const segni = segniDi(h).map((e) => ({ ...e, dataset: Object.fromEntries(Object.entries(e.dataset).map(([k, v]) => [k, dec(v)])) }));
+  browserFinto();
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const viste = [];
+  const crea = document.createElement;
+  document.createElement = () => { const e = crea(); viste.push(e); return e; };
+  try {
+    const radice = { querySelectorAll: (sel) => (sel === '.scena-segno' ? segni : []), querySelector: () => null };
+    dopoDisegno(radice, { spazio: 'disegno' });
+    assert.ok(viste.some((e) => e.innerHTML.includes(`<span class="scena-icona scena-disegno">${svg}</span>`)), 'il pezzo nella targa');
+    t.mock.timers.tick(2500);
+    const furbo = viste.find((e) => e.innerHTML.includes('Furbo'));
+    assert.ok(furbo, 'la seconda scena si vede');
+    assert.doesNotMatch(furbo.innerHTML, /<img|scena-disegno/, 'senza il disegno che non è un svg');
+  } finally { document.createElement = crea; viaBrowser(); }
+});
+
 test('scene in fila: due eventi nello stesso disegno si vedono tutti e due, il più importante prima', (t) => {
   browserFinto();
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });

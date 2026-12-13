@@ -147,7 +147,7 @@ export default {
   setup(){
     const board = inizio();
     return { phase: 'play', turn: 0, board, n: 0, quiete: 0, viste: { [chiave(board, 0)]: 1 }, last: null, presi: [0, 0],
-      offerta: null, offerte: [null, null], esito: null };
+      presiDame: [0, 0], offerta: null, offerte: [null, null], esito: null };
   },
 
   legal(s, seat){
@@ -185,11 +185,15 @@ export default {
       throw new RuleError('Questa mossa non si può fare.');
     }
     const pezzo = s.board[m.path[0]];
+    // quali pezzi presi erano dame: si guarda prima di toglierli (le partite salvate prima non avevano il conto)
+    const presiDama = m.presi.map((i) => eDama(s.board[i]));
     const r = esegui(s.board, m);
     s.board = r.board;
     s.presi[seat] += m.presi.length;
+    s.presiDame = s.presiDame || [0, 0];
+    s.presiDame[seat] += presiDama.filter(Boolean).length;
     s.quiete = m.presi.length || !eDama(pezzo) ? 0 : s.quiete + 1;
-    s.last = { seat, path: m.path, presi: m.presi, dama: r.dama };
+    s.last = { seat, path: m.path, presi: m.presi, presiDama, dama: r.dama };
     if (s.offerta != null && s.offerta !== seat) s.offerta = null;      // chi muove rifiuta l'offerta
     s.n++;
     const altro = 1 - seat;
@@ -205,7 +209,8 @@ export default {
 
   /** Niente è privato: la vista è la stessa per i due posti e per la TV. */
   view(s){
-    return { phase: s.phase, turn: s.turn, board: s.board, n: s.n, last: s.last, presi: s.presi, quiete: s.quiete,
+    return { phase: s.phase, turn: s.turn, board: s.board, n: s.n, last: s.last, presi: s.presi,
+      presiDame: s.presiDame || [0, 0], quiete: s.quiete,
       pezzi: [conta(s.board, 0), conta(s.board, 1)], offerta: s.offerta, esito: s.esito,
       devePrendere: s.phase === 'play' && mosse(s.board, s.turn)[0]?.presi.length > 0 };
   },

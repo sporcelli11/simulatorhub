@@ -48,6 +48,9 @@
 // - Per la regia del tavolo (nessuna regola): s.ultimoTurno è la copia del turno appena finito ({ posto, dadi, mosse,
 //   passa }), presa in passaIlTurno prima di azzerare dadi e mosse, così telefoni e TV mostrano ancora i dadi spenti e
 //   le mosse fino al lancio dopo; s.last.n conta le azioni dall'inizio dell'incontro (una chiave per ogni evento).
+//   Nella vista, `bloccato`: chi è di turno ha dadi da giocare ma nessuna mossa valida (deve dire «passa»). Si calcola
+//   dal tavoliere e dai dadi, che tutti vedono già: serve a TV e telefoni per dirlo appena i dadi si fermano, non dopo
+//   «Passo».
 //
 // NON REALIZZATO (dichiarato): il dado del raddoppio (quindi niente regola di Crawford, niente Jacoby, niente
 // «beaver»), il raddoppio automatico al pari d'apertura, l'orologio, le varianti (acey-deucey, nackgammon, hypergammon).
@@ -413,6 +416,9 @@ export default {
       storia: s.storia.map((x) => ({ ...x })),
       // il turno appena finito (dadi e mosse), per mostrarlo fino al lancio dopo: una copia, niente di nascosto
       ultimoTurno: s.ultimoTurno ? { posto: s.ultimoTurno.posto, dadi: s.ultimoTurno.dadi.slice(), mosse: s.ultimoTurno.mosse.map((m) => ({ ...m })), passa: s.ultimoTurno.passa } : null,
+      // chi è di turno non può muovere con i dadi che restano (l'unica mossa valida è «passa»): pubblico, si vede dal
+      // tavoliere e dai dadi
+      bloccato: s.phase === 'mossa' && s.turn != null && s.resto.length > 0 && !mosseValide(s, s.turn).length,
     };
     if (seat != null) v.seat = seat;
     return v;

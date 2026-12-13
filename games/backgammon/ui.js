@@ -8,7 +8,8 @@
 // «rientra dalla barra», «muove»). I dadi entrano una volta a ogni lancio; quelli del turno appena finito restano spenti
 // fino al lancio dopo (view.ultimoTurno), con le mosse segnate sul tavoliere. Etichette (livello 2) al riquadro di chi
 // le fa, finché l'evento è l'ultima cosa successa (chiave view.last.n): «Comincia Anna» dopo l'apertura, «Doppio 4»,
-// «Colpita!», «Non può muovere». Nel riepilogo di un incontro che continua, «Gammon!» o «Backgammon!» (livello 3).
+// «Colpita!»; «Non può muovere» appena i dadi lasciano chi è di turno senza mosse (view.bloccato), prima di «Passo».
+// Nel riepilogo di un incontro che continua, «Gammon!» o «Backgammon!» (livello 3).
 // Sulla TV i giocatori stanno ai lati del tavoliere, più largo, con i dadi grandi, «Uscite 7 di 15», i passi con la
 // parola e la nota (style.css). Nessuna scena per una mossa normale.
 import { esc } from '../../apps/hub/src/cards.js';
@@ -53,11 +54,22 @@ function dadiDi(v, seat){
 
 /**
  * Le etichette (13 §5) al riquadro di un giocatore, finché il fatto è l'ultima cosa successa (view.last, chiave last.n):
- * «Comincia Anna» (dopo l'apertura, a chi comincia), «Doppio 4» (a chi lo lancia), «Colpita!» (a chi colpisce),
- * «Non può muovere» (a chi passa). Nel riepilogo di un incontro che continua «Gammon!» o «Backgammon!» (livello 3) a
- * chi vince. Il nome sotto, tranne sul telefono di quel giocatore. A partita finita niente: c'è il pannello della fine.
+ * «Comincia Anna» (dopo l'apertura, a chi comincia), «Doppio 4» (a chi lo lancia), «Colpita!» (a chi colpisce).
+ * «Non può muovere» a chi è di turno appena i dadi non gli lasciano mosse (view.bloccato), anche dopo «Doppio 4» o
+ * «Colpita!» (in coda); non sul suo telefono, dove lo dice la frase sopra «Passo». Nel riepilogo di un incontro che
+ * continua «Gammon!» o «Backgammon!» (livello 3) a chi vince. Il nome sotto, tranne sul telefono di quel giocatore. A
+ * partita finita niente: c'è il pannello della fine.
  */
 function scenePosto(st, seat){
+  const v = st.view, l = v.last;
+  if (!l || v.phase === 'riepilogo' || v.phase === 'over') return fattoPosto(st, seat);
+  const fermo = v.bloccato && v.turn === seat && st.me?.seat !== seat
+    ? scena({ livello: 2, titolo: 'Non può muovere', sotto: nomeDi(st, seat), chiave: `bg-${l.n}-fermo` }) : '';
+  return fattoPosto(st, seat) + fermo;
+}
+
+/** L'ultima cosa successa al posto (scenePosto): «Comincia Anna», «Doppio 4», «Colpita!», «Gammon!». */
+function fattoPosto(st, seat){
   const v = st.view, l = v.last;
   const sotto = st.me?.seat === seat ? '' : nomeDi(st, seat);
   if (v.phase === 'riepilogo'){
@@ -70,7 +82,6 @@ function scenePosto(st, seat){
   if (l.posto !== seat) return '';
   if (l.type === 'lancia' && !l.apertura && l.dadi[0] === l.dadi[1]) return scena({ livello: 2, titolo: `Doppio ${l.dadi[0]}`, sotto, chiave: `bg-${l.n}-doppio` });
   if (l.type === 'muovi' && l.colpita) return scena({ livello: 2, titolo: 'Colpita!', sotto, chiave: `bg-${l.n}-colpita` });
-  if (l.type === 'passa') return scena({ livello: 2, titolo: 'Non può muovere', sotto, chiave: `bg-${l.n}-passa` });
   return '';
 }
 
@@ -135,13 +146,15 @@ function tavola(st, sel, tocchi){
 }
 
 export default {
-  /** Sulla TV, per fase: l'apertura; chi lancia i dadi; chi muove (o rientra dalla barra); chi ha vinto la partita. */
+  /** Sulla TV, per fase: l'apertura; chi lancia i dadi; chi non può muovere (deve dire «Passo»); chi muove (o rientra
+   *  dalla barra); chi ha vinto la partita. */
   moment(st){
     const v = st.view;
     if (v.phase === 'riepilogo') return v.esito ? `Vince ${esc(nomeDi(st, v.esito.vincitore))}` : '';
     if (v.turn == null || v.phase === 'over') return '';
     if (v.phase === 'apertura') return 'Si lancia un dado a testa';
     if (v.phase === 'lancio') return `${tocca(st, v.turn)} <small>lancia i dadi</small>`;
+    if (v.bloccato) return `${tocca(st, v.turn)} <small>non può muovere</small>`;
     return `${tocca(st, v.turn)} <small>${v.barra[v.turn] ? 'rientra dalla barra' : 'muove'}</small>`;
   },
 

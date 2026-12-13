@@ -18,11 +18,19 @@
 .do-estremo { flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 1.45em; height: 1.45em; padding: 0 .2em;
   border: .09em solid var(--oro-400); border-radius: .725em; background: var(--incasso); color: var(--oro-400);
   font: var(--peso-titolo) max(1.2rem, calc(var(--do-w) * .36))/1 var(--font-titoli); font-synthesis: none; font-variant-numeric: tabular-nums; }
-/* TV: la fila grande quanto lo spazio. 20vh fino a 5 tessere, 15vh fino a 9, poi 11, 8,5 e 6,5vh: fino a 17 tessere
-   (con i numeri ai lati) stanno su una riga a 1920×1080 */
+/* TV: la fila grande quanto lo spazio. 20vh fino a 5 tessere, 15vh fino a 9, 11vh fino a 13 su una riga; da 14 (ui.js,
+   DUE_RIGHE) due righe come un testo a 10,5vh: la prima metà sopra con l'estremo sinistro all'inizio, il resto sotto
+   con l'estremo destro alla fine. Così anche 28 tessere stanno a 1920×1080 grandi quasi come 13 (prima: 6,5vh) */
 .tv-tavolo .do-fila { gap: .4vh; }
 .tv-tavolo .do-linea.do-taglia-1 { --do-w: 20vh; } .tv-tavolo .do-linea.do-taglia-2 { --do-w: 15vh; } .tv-tavolo .do-linea.do-taglia-3 { --do-w: 11vh; }
 .tv-tavolo .do-linea.do-taglia-4 { --do-w: 8.5vh; } .tv-tavolo .do-linea.do-taglia-5 { --do-w: 6.5vh; }
+.do-fila-riga { display: contents; }
+.tv-tavolo .do-linea.do-due-righe { --do-w: 10.5vh; align-items: stretch; }
+.tv-tavolo .do-due-righe .do-fila { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 1.4vh; }
+.tv-tavolo .do-due-righe .do-fila-riga { display: flex; align-items: center; justify-content: flex-start; gap: .4vh; min-height: var(--do-w); }
+.tv-tavolo .do-due-righe .do-fila-riga + .do-fila-riga { justify-content: flex-end; }
+.tv-tavolo .do-due-righe .do-estremo-sx { align-self: flex-start; margin-top: calc(var(--do-w) * .24); }
+.tv-tavolo .do-due-righe .do-estremo-dx { align-self: flex-end; margin-bottom: calc(var(--do-w) * .24); }
 /* TV: i posti su una riga sola; se non ci stanno si stringono (il nome si accorcia con i puntini, «Computer» va sotto) */
 .tv-tavolo .do-posti { flex-wrap: nowrap; }
 .tv-tavolo .do-posto { flex: 0 1 auto; }
@@ -48,7 +56,9 @@
 .tel-tavolo .do { --do-w: 11vw; gap: 6px; }
 .tel-tavolo .do-linea { gap: 4px; }
 .tel-tavolo .do-linea.do-taglia-2 { --do-w: 9.4vw; } .tel-tavolo .do-linea.do-taglia-3 { --do-w: 8vw; }
-.tel-tavolo .do-linea.do-taglia-4 { --do-w: 7vw; } .tel-tavolo .do-linea.do-taglia-5 { --do-w: 6.6vw; }
+/* da 14 tessere non si rimpicciolisce più: va a capo su più righe (prima 7 e 6,6vw: con 22 tessere i puntini non si
+   vedevano), e se non basta il tavolo scorre */
+.tel-tavolo .do-linea.do-taglia-4, .tel-tavolo .do-linea.do-taglia-5 { --do-w: 8vw; }
 .tel-tavolo .do-posti { gap: 5px; }
 .tel-tavolo .do-posto { padding: .25em .5em; font-size: var(--fs-2); }
 .tel-tavolo .do-tanti .do-posto .conta-parola { display: none; }

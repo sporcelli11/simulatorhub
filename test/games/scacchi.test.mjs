@@ -532,7 +532,8 @@ test('scacchi: 200 partite intere computer contro computer finiscono sempre con 
 });
 
 // ---------- regia del tavolo (13 §5): il momento, lo scacco, le mosse rare, la TV ----------
-const { default: ui, mossaAParole } = await import('../../games/scacchi/ui.js');
+const { default: ui, mossaAParole, pezzoHTML } = await import('../../games/scacchi/ui.js');
+const { esc } = await import('../../apps/hub/src/cards.js');
 /** Lo stato come lo manda il tavolo a chi siede al posto seat (null: la TV). */
 const uiState = (s, seat = null) => ({ table: { phase: 'partita', members: [{ id: 'g0', name: 'Anna', seat: 0 }, { id: 'g1', name: 'Bruno', seat: 1 }] },
   me: seat == null ? null : { seat }, view: scacchi.view(s, seat), legal: seat == null ? [] : scacchi.legal(s, seat), status: scacchi.status(s) });
@@ -579,14 +580,22 @@ test('scacchi regia: le mosse rare sono etichette al riquadro di chi le fa: arro
   const corto = gioca(statoDaFen('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'), 'e1g1');
   assert.deepEqual(segni(riquadro(ui.table(uiState(corto)), 0)), [{ k: 'scena-scacchi-1-mossa', livello: '2', titolo: 'Arrocco', sotto: 'Anna' }]);
   const lungo = gioca(corto, 'e8c8');
-  assert.deepEqual(segni(ui.table(uiState(lungo))), [{ k: 'scena-scacchi-2-mossa', livello: '2', titolo: 'Arrocco', sotto: 'Bruno' }]);
+  assert.deepEqual(segni(ui.table(uiState(lungo))), [{ k: 'scena-scacchi-2-mossa', livello: '2', titolo: 'Arrocco', sotto: 'Bruno' }], 'l’arrocco senza disegno');
   assert.deepEqual(segni(ui.table(uiState(lungo, 1))), [{ k: 'scena-scacchi-2-mossa', livello: '2', titolo: 'Arrocco' }]);
   const promo = gioca(statoDaFen('8/P7/8/8/8/8/7k/4K3 w - - 0 1'), 'a7a8D');
   assert.equal(promo.scacco, null);
-  assert.deepEqual(segni(ui.table(uiState(promo))), [{ k: 'scena-scacchi-1-mossa', livello: '2', titolo: 'Promozione a donna', sotto: 'Anna' }]);
+  // la promozione porta il disegno del pezzo nuovo, del colore di chi ha mosso
+  assert.deepEqual(segni(ui.table(uiState(promo))), [{ k: 'scena-scacchi-1-mossa', livello: '2', titolo: 'Promozione a donna', sotto: 'Anna', disegno: esc(pezzoHTML('BD')) }]);
+  assert.match(pezzoHTML('BD'), /^<svg class="sk-p sk-b" viewBox="0 0 24 24" aria-hidden="true"><circle/);
+  // i pezzi sulla scacchiera sono da non coprire per le scene (la scena della promozione copriva un pedone in g2)
+  const pezziTv = (ui.table(uiState(promo)).match(/<svg class="sk-p sk-[bn]" data-evita /g) || []).length;
+  assert.equal(pezziTv, 3, 'donna, re bianco, re nero');
   const cavallo = gioca(statoDaFen('8/P7/8/8/8/7p/7k/4K3 w - - 0 1'), 'a7a8C');
   assert.equal(cavallo.phase, 'play');
-  assert.equal(segni(ui.table(uiState(cavallo)))[0].titolo, 'Promozione a cavallo');
+  assert.deepEqual(segni(ui.table(uiState(cavallo)))[0], { k: 'scena-scacchi-1-mossa', livello: '2', titolo: 'Promozione a cavallo', sotto: 'Anna', disegno: esc(pezzoHTML('BC')) });
+  // il Nero promuove: il pezzo nero
+  const nero = gioca(statoDaFen('4k3/8/8/8/8/8/p7/4K3 b - - 0 1'), 'a2a1T');
+  assert.equal(segni(ui.table(uiState(nero)))[0].disegno, esc(pezzoHTML('NT')));
   const varco = gioca(statoDaFen('k7/8/8/3pP3/8/8/8/4K3 w - d6 0 1'), 'e5d6');
   const tv = ui.table(uiState(varco));
   assert.deepEqual(segni(tv), [{ k: 'scena-scacchi-1-mossa', livello: '2', titolo: 'Presa al varco', sotto: 'Anna' }]);

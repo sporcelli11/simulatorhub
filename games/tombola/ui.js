@@ -88,7 +88,7 @@ export default {
         : `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : x.miss}</b></li>`)).join('');
     return `<div class="tb">
       <div class="tb-ultimo" data-evita><span class="tb-etichetta${v.last == null ? ' tb-inizio' : ''}">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last == null ? '·' : unaVolta(String(v.last), `tb-n-${v.last}`, { classe: 'au-palla' })}</span>${st.me ? '' : prima(v)}<span class="tb-restano">${v.left} nel sacchetto</span>${inPalio}${annuncio}</div>
-      <div class="tb-tabellone" role="img" aria-label="Tabellone: ${v.drawn.length} numeri usciti">${cells}</div>
+      <div class="tb-tabellone" data-evita role="img" aria-label="Tabellone: ${v.drawn.length} numeri usciti">${cells}</div>
       <div class="tb-lato"><h3>Premi</h3><ul class="tb-premi">${prizes}</ul><h3>Mancano alla tombola</h3><ol class="tb-vicini">${close}</ol></div>
     </div>`;
   },

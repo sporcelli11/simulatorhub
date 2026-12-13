@@ -353,7 +353,7 @@ test('domino: 240 partite intere computer contro computer, tutti i livelli, semp
 });
 
 // ---------- regia del tavolo (13 §5): fila grande quanto lo spazio, estremi, etichette ai posti, fine della mano ----------
-import ui, { tagliaFila } from '../../games/domino/ui.js';
+import ui, { tagliaFila, DUE_RIGHE } from '../../games/domino/ui.js';
 
 /** Stato per l'interfaccia: Anna, Bruno, Carla, Dario ai posti 0-3; seat null = la TV. */
 function uiState(s, seat = null){
@@ -370,6 +370,35 @@ test('domino regia: la fila ha cinque misure secondo quante tessere ha (5, 9, 13
   assert.deepEqual([0, 1, 5, 6, 9, 10, 13, 14, 17, 18, 28].map(tagliaFila), ['do-taglia-1', 'do-taglia-1', 'do-taglia-1', 'do-taglia-2', 'do-taglia-2', 'do-taglia-3', 'do-taglia-3', 'do-taglia-4', 'do-taglia-4', 'do-taglia-5', 'do-taglia-5']);
   const s = stato({ mani: [['4-5', '1-1'], ['2-5', '0-0']], fila: [[3, 6], [6, 6], [6, 2], [2, 2], [2, 1], [1, 4]] });
   assert.match(ui.table(uiState(s)), /<div class="do-linea do-taglia-2">/);
+});
+
+test('domino regia: da 14 tessere la fila è in due metà (righe sulla TV, una fila sola sul telefono); la fila e l’esito non si coprono', async () => {
+  assert.equal(DUE_RIGHE, 14);
+  // una catena vera di 15 tessere: 0-1, 1-2, … (ogni numero ripetuto dopo il 6 ricomincia con i doppi)
+  const catena = [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5], [5, 5], [5, 6], [6, 6], [6, 0], [0, 2]];
+  const tredici = stato({ mani: [['3-5'], ['1-6']], fila: catena.slice(0, 13) });
+  const t13 = ui.table(uiState(tredici));
+  assert.doesNotMatch(t13, /do-fila-riga|do-due-righe/, '13 tessere: una riga');
+  const quindici = stato({ mani: [['3-5'], ['1-6']], fila: catena });
+  for (const seat of [null, 0]){
+    const html = ui.table(uiState(quindici, seat));
+    assert.match(html, /<div class="do-linea do-taglia-4 do-due-righe">/);
+    const righe = [...html.matchAll(/<div class="do-fila-riga">(.*?)<\/div>(?=<div class="do-fila-riga">|<\/div>)/g)].map(([, r]) => (r.match(/data-k="do-f-/g) || []).length);
+    assert.deepEqual(righe, [8, 7], 'la prima metà più lunga');
+    // l'estremo sinistro prima delle righe, il destro dopo; la fila è da non coprire
+    assert.match(html, /aria-label="Estremo sinistro: 0">0<\/b><div class="do-fila" data-evita role="group" aria-label="La fila"><div class="do-fila-riga">/);
+    assert.match(html, /<\/div><\/div><b class="do-estremo do-estremo-dx" data-evita role="img" aria-label="Estremo destro: 2">2<\/b>/);
+  }
+  // l'esito della mano (riepilogo) è da non coprire
+  const fine = domino.apply(stato({ mani: [['2-5'], ['6-6', '0-1']], fila: [[3, 6], [6, 2]] }), 0, G('2-5', 'dx'));
+  assert.match(ui.table(uiState(fine)), /<p class="do-esito" data-evita>Domino: Anna prende <b>/);
+  // il CSS: le righe solo sulla TV (sul telefono le tessere vanno a capo come prima), e sul telefono da 14 tessere
+  // la misura non scende più sotto 8vw
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../../games/domino/style.css', import.meta.url), 'utf8');
+  assert.match(css, /^\.do-fila-riga \{ display: contents; \}$/m);
+  assert.match(css, /^\.tv-tavolo \.do-due-righe \.do-fila-riga \{ display: flex;/m);
+  assert.match(css, /^\.tel-tavolo \.do-linea\.do-taglia-4, \.tel-tavolo \.do-linea\.do-taglia-5 \{ --do-w: 8vw; \}$/m);
 });
 
 test('domino regia: i due estremi aperti ai lati della fila, solo mentre si gioca la mano', () => {

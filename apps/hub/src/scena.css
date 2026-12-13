@@ -11,6 +11,7 @@
 .scena-titolo { font: var(--peso-display) 1em/1.05 var(--font-titoli); font-synthesis: none; letter-spacing: .01em; white-space: nowrap; }
 .scena-sotto { margin-top: .15em; font: var(--peso-forte) .5em/1.2 var(--font-testi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .scena-icona .ico { display: block; width: 1em; height: 1em; }
+.scena-disegno > svg { display: block; width: 1.3em; height: 1.3em; margin: -.1em 0; }
 .scena-carte { display: inline-flex; flex: none; }
 .scena-carte .carta { --cw: 1.15em; box-shadow: var(--ombra-carta); }
 .scena-carte .carta + .carta { margin-left: -.5em; }

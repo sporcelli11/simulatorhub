@@ -17,7 +17,9 @@ const COLONNE = 'abcdefgh';
 export const nomeCasa = (i) => `${COLONNE[i % 8]}${Math.floor(i / 8) + 1}`;
 const NOME_PEZZO = { b: 'pedina bianca', B: 'dama bianca', n: 'pedina nera', N: 'dama nera' };
 const CORONA = '<svg class="dm-corona" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L3 8L8 12L12 5L16 12L21 8L20 17Z" fill="currentColor"/><rect x="4" y="18" width="16" height="2.4" rx="1" fill="currentColor"/></svg>';
-export const pezzoHTML = (p, extra = '') => `<span class="dm-p dm-${p === 'b' || p === 'B' ? 'b' : 'n'}${p === 'B' || p === 'N' ? ' dm-dama' : ''}${extra}">${p === 'B' || p === 'N' ? CORONA : ''}</span>`;
+/** Un pezzo: 'b', 'n' (pedine), 'B', 'N' (dame) → il disco. evita: un pezzo sulla damiera, che le scene non coprono
+ *  (scena.js). */
+export const pezzoHTML = (p, extra = '', { evita = false } = {}) => `<span class="dm-p dm-${p === 'b' || p === 'B' ? 'b' : 'n'}${p === 'B' || p === 'N' ? ' dm-dama' : ''}${extra}"${evita ? ' data-evita' : ''}>${p === 'B' || p === 'N' ? CORONA : ''}</span>`;
 
 const muovi = (st) => (st?.legal || []).filter((a) => a.type === 'muovi');
 const ha = (st, tipo) => (st?.legal || []).some((a) => a.type === tipo);
@@ -47,9 +49,10 @@ function scenaMossa(st, seat){
 
 function giocatore(st, seat){
   const v = st.view, turno = v.turn === seat;
-  // i pezzi presi come dischi del colore dell'altro (sulla TV; il telefono ha il conto): la vista non dice quali erano
-  // dame, quindi tutti senza corona
-  const presi = v.presi[seat] ? `<span class="dm-presi" aria-hidden="true">${pezzoHTML(seat === 0 ? 'n' : 'b', ' dm-preso').repeat(v.presi[seat])}</span>` : '';
+  // i pezzi presi come dischi del colore dell'altro (sulla TV; il telefono ha il conto): prima le dame, con la corona,
+  // poi le pedine
+  const dame = Math.min(v.presiDame?.[seat] || 0, v.presi[seat]), altro = seat === 0 ? 'n' : 'b';
+  const presi = v.presi[seat] ? `<span class="dm-presi" aria-hidden="true">${pezzoHTML(altro.toUpperCase(), ' dm-preso').repeat(dame)}${pezzoHTML(altro, ' dm-preso').repeat(v.presi[seat] - dame)}</span>` : '';
   return `<div class="dm-chi${turno ? ' turno' : ''}" data-k="dm-chi-${seat}">
     <span class="chi">${pedina(st, seat)}<span class="chi-nome">${esc(nomeDi(st, seat))}</span></span>
     ${pezzoHTML(seat === 0 ? 'b' : 'n', ' dm-segno')}
@@ -65,8 +68,10 @@ function damiera(st, sel, tocchi){
   const partenze = new Set(mosse.map((m) => m.path[0]));
   const arrivi = new Set(pre.length ? mosse.filter((m) => inizia(m.path, pre) && m.path.length > pre.length).map((m) => m.path[pre.length]) : []);
   const ultima = new Set(v.last?.path || []);
-  // i pezzi appena presi: il disco del colore dell'altro resta nella casella e svanisce, una volta (livello 1)
-  const presi = new Set(v.last?.presi || []), preso = v.last?.seat === 0 ? 'n' : 'b';
+  // i pezzi appena presi: il disco del colore dell'altro (con la corona se era una dama) resta nella casella e svanisce,
+  // una volta (livello 1)
+  const presi = new Map((v.last?.presi || []).map((k, j) => [k, !!v.last.presiDama?.[j]]));
+  const preso = (k) => { const x = v.last?.seat === 0 ? 'n' : 'b'; return presi.get(k) ? x.toUpperCase() : x; };
   const righe = [...Array(8).keys()], colonne = [...Array(8).keys()];
   if (daSotto === 0) righe.reverse(); else colonne.reverse();
   let html = '';
@@ -74,7 +79,7 @@ function damiera(st, sel, tocchi){
     const i = r * 8 + c, scura = (r + c) % 2 === 1, p = v.board[i];
     if (!scura){ html += '<span class="dm-c dm-chiara"></span>'; continue; }
     const cl = `dm-c dm-scura${ultima.has(i) ? ' dm-ultima' : ''}${pre.includes(i) ? ' dm-scelta' : ''}${arrivi.has(i) ? ' dm-arrivo' : ''}${!pre.length && partenze.has(i) ? ' dm-parte' : ''}`;
-    const dentro = p ? pezzoHTML(p) : presi.has(i) ? unaVolta(pezzoHTML(preso), `dm-preso-${v.n}-${i}`, { classe: 'dm-svanisce' }) : '';
+    const dentro = p ? pezzoHTML(p, '', { evita: true }) : presi.has(i) ? unaVolta(pezzoHTML(preso(i)), `dm-preso-${v.n}-${i}`, { classe: 'dm-svanisce' }) : '';
     const voce = `${nomeCasa(i)}${p ? `, ${NOME_PEZZO[p]}` : ', vuota'}${arrivi.has(i) ? ': muovi qui' : ''}`;
     html += tocchi
       ? `<button type="button" class="${cl}" data-play="${i}" data-k="dm-${i}" aria-label="${voce}"${partenze.has(i) || arrivi.has(i) || pre.includes(i) ? '' : ' tabindex="-1"'}>${dentro}</button>`

@@ -3,7 +3,9 @@
 // mani scoperte di tutti con i punti rimasti. hand(): le proprie tessere (data-play = la tessera): un tocco la gioca;
 // se va su tutti e due gli estremi si alza e due pulsanti chiedono da che parte. «Pesca», «Passo», «Prossima mano».
 // Regia del tavolo (13 §5): la fila è grande quanto lo spazio (cinque misure secondo quante tessere ha) e ai suoi lati
-// ci sono i due numeri a cui si attacca (view.estremi). Al posto di chi ha appena mosso un'etichetta (livello 2):
+// ci sono i due numeri a cui si attacca (view.estremi). Sulla TV, da 14 tessere, la fila va su due righe come un testo
+// (la prima metà sopra, il resto sotto; l'estremo sinistro all'inizio della prima, il destro alla fine della seconda),
+// così le tessere restano grandi; sul telefono le tessere vanno a capo come prima. Al posto di chi ha appena mosso un'etichetta (livello 2):
 // «Passo», «Pesca», «Ultima tessera» quando dopo una giocata gliene resta una. A mano finita, se la partita va avanti,
 // «Domino!» con il nome di chi ha chiuso o «Gioco bloccato» (livello 3). Ognuna una volta sola e solo finché è
 // l'ultima cosa successa.
@@ -39,6 +41,8 @@ function fatto(st){
 /** La misura delle tessere della fila secondo quante sono: do-taglia-1 fino a 5, do-taglia-2 fino a 9, do-taglia-3
  *  fino a 13, do-taglia-4 fino a 17, do-taglia-5 oltre (le misure in style.css, diverse per TV e telefono). */
 export const tagliaFila = (n) => (n <= 5 ? 'do-taglia-1' : n <= 9 ? 'do-taglia-2' : n <= 13 ? 'do-taglia-3' : n <= 17 ? 'do-taglia-4' : 'do-taglia-5');
+/** Da quante tessere la fila va su due righe sulla TV (style.css: .do-due-righe). */
+export const DUE_RIGHE = 14;
 
 /** Un estremo aperto della fila, accanto alla tessera in fondo: il numero a cui si attacca, grande. */
 const estremo = (n, lato) => `<b class="do-estremo do-estremo-${lato}" data-evita role="img" aria-label="Estremo ${lato === 'sx' ? 'sinistro' : 'destro'}: ${n}">${n}</b>`;
@@ -97,16 +101,19 @@ export default {
     }).join('');
     const n = v.fila.length, taglia = tagliaFila(n);
     const ultima = v.last?.type === 'gioca' ? v.last.tessera : null;
-    const fila = n
-      ? v.fila.map((x) => tesseraHTML(x.a, x.b, { extra: x.tessera === ultima ? 'do-ultima' : '', attrs: `data-k="do-f-${x.tessera}"` })).join('')
-      : '<p class="do-vuota">La prima tessera apre la fila</p>';
+    const tessere = v.fila.map((x) => tesseraHTML(x.a, x.b, { extra: x.tessera === ultima ? 'do-ultima' : '', attrs: `data-k="do-f-${x.tessera}"` }));
+    // da DUE_RIGHE tessere la fila in due metà (la prima più lunga se sono dispari): righe sulla TV, una fila sola altrove
+    const due = n >= DUE_RIGHE, meta = Math.ceil(n / 2);
+    const fila = !n ? '<p class="do-vuota">La prima tessera apre la fila</p>'
+      : due ? `<div class="do-fila-riga">${tessere.slice(0, meta).join('')}</div><div class="do-fila-riga">${tessere.slice(meta).join('')}</div>`
+        : tessere.join('');
     // i due numeri a cui si attacca, ai lati della fila: solo mentre si gioca la mano
     const lati = n && v.phase === 'gioco' && v.estremi ? [estremo(v.estremi[0], 'sx'), estremo(v.estremi[1], 'dx')] : ['', ''];
-    const esito = e ? `<p class="do-esito">${e.pari ? 'Pari: nessuno segna' : `${e.motivo === 'domino' ? 'Domino' : 'Gioco bloccato'}: ${e.chi === io ? 'prendi' : `${esc(nomeDi(st, e.chi))} prende`} <b>${puntiN(e.presi)}</b>`}</p>` : '';
+    const esito = e ? `<p class="do-esito" data-evita>${e.pari ? 'Pari: nessuno segna' : `${e.motivo === 'domino' ? 'Domino' : 'Gioco bloccato'}: ${e.chi === io ? 'prendi' : `${esc(nomeDi(st, e.chi))} prende`} <b>${puntiN(e.presi)}</b>`}</p>` : '';
     const nota = fatto(st);
     return `<div class="do do-${v.phase}${io != null ? ' da-telefono' : ''}${v.seats > 2 ? ' do-tanti' : ''}">
       <div class="do-posti">${posti}</div>
-      <div class="t-centro do-centro">${esito}<div class="do-linea ${taglia}">${lati[0]}<div class="do-fila" role="group" aria-label="La fila">${fila}</div>${lati[1]}</div>
+      <div class="t-centro do-centro">${esito}<div class="do-linea ${taglia}${due ? ' do-due-righe' : ''}">${lati[0]}<div class="do-fila" data-evita role="group" aria-label="La fila">${fila}</div>${lati[1]}</div>
         <p class="do-nota">${nota ? `<span>${nota}</span>` : ''}${contaParola(v.mucchio, 'nel mucchio', `${tess(v.mucchio)} nel mucchio`, { piccola: true })}</p>${scenaFine(st)}</div>
     </div>`;
   },

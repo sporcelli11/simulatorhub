@@ -37,12 +37,15 @@ export function chiaveScena(...parti){
  * Il segno nascosto di un evento, da mettere nell'HTML del gioco dove l'evento è successo. → html
  * livello: 1-4 o 'etichetta' | 'scena'; titolo: una o due parole (testo semplice); sotto: chi (un nome, facoltativo);
  * carte: fino a 3 carte da mostrare (id); icona: un nome di icone-partita.js; figura: una figurina animata di
- * figurine.js (il martelletto, l'asino…: al posto dell'icona); chiave: unica per l'evento.
+ * figurine.js (il martelletto, l'asino…: al posto dell'icona); disegno: un pezzo del gioco disegnato dal gioco stesso
+ * (un <svg> fisso, come il pezzo della promozione negli Scacchi; mai testo scritto dai giocatori: si mette com'è),
+ * al posto dell'icona; chiave: unica per l'evento.
  */
-export function scena({ livello = 2, titolo = '', sotto = '', carte = [], icona: ico = '', figura = '', chiave, classe = '' } = {}){
+export function scena({ livello = 2, titolo = '', sotto = '', carte = [], icona: ico = '', figura = '', disegno = '', chiave, classe = '' } = {}){
   const k = chiaveScena(chiave ?? titolo);
   const attr = [`data-k="scena-${k}"`, `data-livello="${livelloDi(livello)}"`, `data-titolo="${esc(titolo)}"`,
-    sotto ? `data-sotto="${esc(sotto)}"` : '', carte?.length ? `data-carte="${esc(carte.slice(0, 3).join(' '))}"` : '', ico ? `data-icona="${esc(ico)}"` : '', figura ? `data-figura="${esc(figura)}"` : ''];
+    sotto ? `data-sotto="${esc(sotto)}"` : '', carte?.length ? `data-carte="${esc(carte.slice(0, 3).join(' '))}"` : '', ico ? `data-icona="${esc(ico)}"` : '', figura ? `data-figura="${esc(figura)}"` : '',
+    disegno ? `data-disegno="${esc(disegno)}"` : ''];
   return `<i class="scena-segno${classe ? ` ${classe}` : ''}" hidden aria-hidden="true" ${attr.filter(Boolean).join(' ')}></i>`;
 }
 
@@ -206,7 +209,8 @@ export function chiudiScena(subito = false, { tieniCoda = false } = {}){
 export function azzeraScene(){ viste = new Set(); coda = []; chiudiScena(true); }
 
 const leggi = (el) => ({ el, livello: Number(el.dataset.livello), titolo: el.dataset.titolo || '', sotto: el.dataset.sotto || '',
-  carte: (el.dataset.carte || '').split(' ').filter(Boolean), icona: el.dataset.icona || '', figura: el.dataset.figura || '', chiave: el.dataset.k });
+  carte: (el.dataset.carte || '').split(' ').filter(Boolean), icona: el.dataset.icona || '', figura: el.dataset.figura || '',
+  disegno: /^<svg[\s>]/.test(el.dataset.disegno || '') ? el.dataset.disegno : '', chiave: el.dataset.k });
 
 /** Il tavolo in cui sta la scena: la sua area visibile nello schermo. */
 function areaDi(radice){
@@ -260,7 +264,8 @@ function htmlScena(sc){
   const carte = sc.carte.length && sc.conCarte !== false
     ? `<span class="scena-carte">${sc.carte.map((c) => cardHTML(c, { tag: 'span', extra: 'scena-carta' }).replace(/ data-card="/, ' data-faccia="')).join('')}</span>` : '';
   const fig = sc.figura ? figurina(sc.figura) : '';
-  const ico = fig ? `<span class="scena-figura">${fig}</span>` : sc.icona ? `<span class="scena-icona">${icona(sc.icona)}</span>` : '';
+  const ico = fig ? `<span class="scena-figura">${fig}</span>` : sc.disegno ? `<span class="scena-icona scena-disegno">${sc.disegno}</span>`
+    : sc.icona ? `<span class="scena-icona">${icona(sc.icona)}</span>` : '';
   return `${sc.livello >= 3 ? '<span class="scena-luce"></span>' : ''}<span class="scena-targa">${carte}${ico}<span class="scena-testi"><b class="scena-titolo">${esc(sc.titolo)}</b>${sc.sotto ? `<span class="scena-sotto">${esc(sc.sotto)}</span>` : ''}</span></span>`;
 }
 

@@ -154,7 +154,7 @@ test('dama: il computer «bravo» risponde in fretta e prende quando può vincer
 });
 
 // ---------- regia del tavolo (13 §5): il momento, le prese, la dama, la TV ----------
-const { default: ui, titoloPresa } = await import('../../games/dama/ui.js');
+const { default: ui, titoloPresa, pezzoHTML } = await import('../../games/dama/ui.js');
 /** Lo stato come lo manda il tavolo a chi siede al posto seat (null: la TV). */
 const uiState = (s, seat = null) => ({ table: { phase: 'partita', members: [{ id: 'g0', name: 'Anna', seat: 0 }, { id: 'g1', name: 'Bruno', seat: 1 }] },
   me: seat == null ? null : { seat }, view: dama.view(s, seat), legal: seat == null ? [] : dama.legal(s, seat), status: dama.status(s) });
@@ -223,11 +223,37 @@ test('dama regia: «Dama!» con la pedina coronata (icona dama) al riquadro di c
   assert.deepEqual(segni(ui.table(uiState(dama.apply(dama.setup(), 0, dama.legal(dama.setup(), 0)[0])))), []);
 });
 
+test('dama: si contano le dame prese; la dama presa svanisce con la corona e va in fila con la corona', () => {
+  // il Bianco con la dama prende una dama nera e poi una pedina nera
+  const b = damiera({ '2,1': 'B', '3,2': 'N', '5,4': 'n', '7,0': 'n' });
+  const s = dama.apply(stato(b), 0, dama.legal(stato(b), 0).find((a) => a.type === 'muovi'));
+  assert.deepEqual(s.last.presi, [i(3, 2), i(5, 4)]);
+  assert.deepEqual(s.last.presiDama, [true, false]);
+  assert.deepEqual(s.presi, [2, 0]);
+  assert.deepEqual(s.presiDame, [1, 0]);
+  assert.deepEqual(dama.view(s).presiDame, [1, 0]);
+  const tv = ui.table(uiState(s));
+  // i pezzi sulla damiera sono da non coprire per le scene (quello che svanisce no: è già preso)
+  assert.equal((tv.match(/class="dm-p [^"]*" data-evita>/g) || []).length, s.board.filter(Boolean).length);
+  assert.ok(tv.includes(`data-anima="dm-preso-1-${i(3, 2)}" data-k="anima-dm-preso-1-${i(3, 2)}">${pezzoHTML('N')}</span>`), 'la dama svanisce con la corona');
+  assert.ok(tv.includes(`data-anima="dm-preso-1-${i(5, 4)}" data-k="anima-dm-preso-1-${i(5, 4)}">${pezzoHTML('n')}</span>`), 'la pedina senza');
+  assert.ok(riquadro(tv, 0).includes(`${pezzoHTML('N', ' dm-preso')}${pezzoHTML('n', ' dm-preso')}</span>`));
+  // una partita salvata prima del conto delle dame: si va avanti, le prese di prima contano come pedine
+  const vecchia = stato(damiera({ '2,1': 'b', '3,2': 'n', '7,0': 'n' }));
+  delete vecchia.presiDame; vecchia.presi = [2, 0];
+  assert.deepEqual(dama.view(vecchia).presiDame, [0, 0]);
+  const dopo = dama.apply(vecchia, 0, { type: 'muovi', path: [i(2, 1), i(4, 3)] });
+  assert.deepEqual([dopo.presi, dopo.presiDame], [[3, 0], [0, 0]]);
+  assert.match(ui.table(uiState(dopo)), new RegExp(`<span class="dm-presi" aria-hidden="true">${'<span class="dm-p dm-n dm-preso"></span>'.repeat(3)}</span>`));
+});
+
 test('dama regia: i riquadri dei giocatori: i pezzi presi come dischi dell’altro colore, «Offre patta», il turno', () => {
-  const s = { ...dama.setup(), presi: [3, 1], offerta: 1, turn: 0 };
+  const s = { ...dama.setup(), presi: [3, 1], presiDame: [1, 0], offerta: 1, turn: 0 };
   const tv = ui.table(uiState(s));
   assert.match(riquadro(tv, 0), /<div class="dm-chi turno" data-k="dm-chi-0">/);
-  assert.match(riquadro(tv, 0), new RegExp(`<span class="dm-presi" aria-hidden="true">${'<span class="dm-p dm-n dm-preso"></span>'.repeat(3)}</span>`));
+  // prima la dama presa (con la corona), poi le pedine
+  assert.ok(riquadro(tv, 0).includes(`<span class="dm-presi" aria-hidden="true">${pezzoHTML('N', ' dm-preso')}${'<span class="dm-p dm-n dm-preso"></span>'.repeat(2)}</span>`));
+  assert.match(pezzoHTML('N', ' dm-preso'), /^<span class="dm-p dm-n dm-dama dm-preso"><svg class="dm-corona"/);
   assert.match(riquadro(tv, 1), new RegExp(`<span class="dm-presi" aria-hidden="true"><span class="dm-p dm-b dm-preso"></span></span>`));
   assert.match(riquadro(tv, 1), /<span class="stato-etichetta tono-attenzione targhetta dm-offre"><span>Offre patta<\/span><\/span>/);
   assert.doesNotMatch(riquadro(tv, 0), /Offre patta/);

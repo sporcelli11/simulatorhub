@@ -24,8 +24,8 @@ const SAGOMA = {
   D: `<circle cx="4.6" cy="7.8" r="1.2"/><circle cx="9.4" cy="5.2" r="1.2"/><circle cx="14.6" cy="5.2" r="1.2"/><circle cx="19.4" cy="7.8" r="1.2"/><path d="M4.6 8.800l3.3 3.6 1.5-6 2.6 5.6 2.6-5.6 1.5 6 3.3-3.6-2 9.800H6.600z"/>${BASE}`,
   R: `<path d="M11.1 1.800h1.800v1.700h1.700v1.700h-1.700v1.900h-1.800V5.200H9.400V3.500h1.700z"/><path d="M12 7.600c2.2 0 5.6 1 5.6 4.4 0 2.1-1.1 3.6-1.9 6.600H8.300c-.8-3-1.9-4.5-1.9-6.6 0-3.4 3.4-4.4 5.6-4.400z"/>${BASE}`,
 };
-/** Un pezzo: sigla «BP», «NR»… → il disegno. */
-export const pezzoHTML = (sigla, extra = '') => (sigla ? `<svg class="sk-p sk-${sigla[0] === 'B' ? 'b' : 'n'}${extra}" viewBox="0 0 24 24" aria-hidden="true">${SAGOMA[sigla[1]] || ''}</svg>` : '');
+/** Un pezzo: sigla «BP», «NR»… → il disegno. evita: un pezzo sulla scacchiera, che le scene non coprono (scena.js). */
+export const pezzoHTML = (sigla, extra = '', { evita = false } = {}) => (sigla ? `<svg class="sk-p sk-${sigla[0] === 'B' ? 'b' : 'n'}${extra}"${evita ? ' data-evita' : ''} viewBox="0 0 24 24" aria-hidden="true">${SAGOMA[sigla[1]] || ''}</svg>` : '');
 const nomePezzo = (sigla) => `${NOMI_PEZZI[sigla[1]]} ${sigla[0] === 'B' ? 'bianco' : 'nero'}`.replace(/(donna|torre) (bianc|ner)o/, (_, p, c) => `${p} ${c}a`);
 const COLORE = ['Bianco', 'Nero'];
 const VALORE = { D: 5, T: 4, A: 3, C: 2, P: 1 };
@@ -68,7 +68,9 @@ function scenePosto(st, seat){
   let out = '';
   if (l && l.posto === seat){
     const titolo = l.arrocco ? 'Arrocco' : l.promo ? `Promozione a ${NOMI_PEZZI[l.promo]}` : l.varco ? 'Presa al varco' : '';
-    if (titolo) out += scena({ livello: 2, titolo, sotto, chiave: `scacchi-${n}-mossa` });
+    // la promozione con il disegno del pezzo nuovo, del colore di chi ha mosso
+    const disegno = l.promo ? pezzoHTML(v.colori[seat] + l.promo) : '';
+    if (titolo) out += scena({ livello: 2, titolo, sotto, disegno, chiave: `scacchi-${n}-mossa` });
   }
   if (v.scacco && v.turn === seat) out += scena({ livello: 2, titolo: 'Scacco!', sotto, chiave: `scacchi-${n}-scacco` });
   return out;
@@ -106,7 +108,7 @@ function scacchiera(st, sel, tocchi){
     const voce = `${nome}${p ? `, ${nomePezzo(p)}` : ', vuota'}${v.scacco === nome ? ', sotto scacco' : ''}${arrivi.has(nome) ? ': muovi qui' : ''}`;
     // il pezzo appena preso resta un attimo nella sua casa (sopra chi l'ha preso) e svanisce, una volta (livello 1)
     const preso = v.last?.presa && v.last.presaIn === nome ? unaVolta(pezzoHTML(v.last.presa), `sk-preso-${v.mosse.length}`, { classe: 'sk-svanisce' }) : '';
-    const dentro = pezzoHTML(p) + preso;
+    const dentro = pezzoHTML(p, '', { evita: true }) + preso;
     html += tocchi
       ? `<button type="button" class="${cl}" data-play="${nome}" data-k="sk-${nome}" aria-label="${voce}"${partenze.has(nome) || arrivi.has(nome) ? '' : ' tabindex="-1"'}>${dentro}</button>`
       : `<span class="${cl}" data-k="sk-${nome}" role="img" aria-label="${voce}">${dentro}</span>`;
