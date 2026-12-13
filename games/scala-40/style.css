@@ -239,6 +239,8 @@
   .tel.compatto .tel-tavolo .s4-n5 .s4-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tel.compatto .tel-tavolo .s4-n6 .s4-giocatori { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .tel.compatto .tel-tavolo .s4-n5 .s4-posto.t-posto, .tel.compatto .tel-tavolo .s4-n6 .s4-posto.t-posto { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 1px; padding: 4px 2px 3px; }
+  /* anche in quattro: prima «Nonna Ada» andava sotto la faccia e «Zio Pino» restava a fianco */
+  .tel.compatto .tel-tavolo .s4-n4 .s4-chi { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 1px; }
   .tel.compatto .tel-tavolo .s4-n5 .s4-chi, .tel.compatto .tel-tavolo .s4-n6 .s4-chi { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 1px; }
   .tel.compatto .tel-tavolo .s4-n5 .s4-chi .chi-nome, .tel.compatto .tel-tavolo .s4-n6 .s4-chi .chi-nome { display: block; max-width: 100%; font-size: .8125rem; line-height: 1.2; text-align: center; }
   .tel.compatto .tel-tavolo .s4-n5 .s4-chi .segno-posto.segno-bot, .tel.compatto .tel-tavolo .s4-n6 .s4-chi .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }

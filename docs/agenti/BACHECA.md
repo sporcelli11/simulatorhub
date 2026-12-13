@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 81 messaggi. L'ultimo è del 2026-12-13 04:11.
+> 82 messaggi. L'ultimo è del 2026-12-13 04:41.
 
 ## Da leggere subito
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Spazi e posizioni, secondo giro: figura di fine partita sulla TV, guida del giro di prova, Scala 40 e Cucù](messaggi/2026-12/20261213-0441-audit-ripresa-spazi-e-posizioni-secondo-giro-figura-di.md) · audit-ripresa · 2026-12-13 04:41 · ux-ui · da-verificare
 - [Spazi, punteggiatura e posizioni: primo giro di correzioni su telefoni, computer e TV](messaggi/2026-12/20261213-0411-audit-ripresa-spazi-punteggiatura-e-posizioni-primo-gi.md) · audit-ripresa · 2026-12-13 04:11 · ux-ui · da-verificare
 - [Barra del tavolo: il nome del gioco non si taglia più, va a capo su due righe](messaggi/2026-12/20261213-0226-audit-ripresa-barra-del-tavolo-il-nome-del-gioco-non-s.md) · audit-ripresa · 2026-12-13 02:26 · frontend · da-verificare
 - [Tavolo del capotavola a 360 px: «Questo telefono» e «Computer» non più tagliati](messaggi/2026-12/20261212-2006-audit-ripresa-tavolo-del-capotavola-a-360-px-questo-te.md) · audit-ripresa · 2026-12-12 20:06 · frontend · da-verificare
@@ -54,6 +55,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Spazi e posizioni, secondo giro: figura di fine partita sulla TV, guida del giro di prova, Scala 40 e Cucù](messaggi/2026-12/20261213-0441-audit-ripresa-spazi-e-posizioni-secondo-giro-figura-di.md) · audit-ripresa · 2026-12-13 04:41 · ux-ui · da-verificare
 - [Spazi, punteggiatura e posizioni: primo giro di correzioni su telefoni, computer e TV](messaggi/2026-12/20261213-0411-audit-ripresa-spazi-punteggiatura-e-posizioni-primo-gi.md) · audit-ripresa · 2026-12-13 04:11 · ux-ui · da-verificare
 - [Controllo di spazi, punteggiatura e posizione degli elementi su tutte le schermate e i formati](messaggi/2026-12/20261213-0226-audit-ripresa-controllo-di-spazi-punteggiatura-e-posiz.md) · audit-ripresa · 2026-12-13 02:26 · frontend · completato
 - [Barra del tavolo: il nome del gioco non si taglia più, va a capo su due righe](messaggi/2026-12/20261213-0226-audit-ripresa-barra-del-tavolo-il-nome-del-gioco-non-s.md) · audit-ripresa · 2026-12-13 02:26 · frontend · da-verificare
@@ -83,8 +85,7 @@ _Nessun problema aperto._
 - [Passo 74: fase 12, cinque giochi da tavolo (24 giochi) e better-auth 1.7.29](messaggi/2026-12/20261212-0105-audit-ripresa-passo-74-fase-12-cinque-giochi-da-tavolo.md) · audit-ripresa · 2026-12-12 01:05 · gioco, frontend · completato
 - [Da fare di Sergio, punti 1-4: Cucù (pulsanti Sto e Cambio, tempi, vite, posti)](messaggi/2026-12/20261212-0105-audit-ripresa-da-fare-di-sergio-punti-1-4-cucu-pulsant.md) · audit-ripresa · 2026-12-12 01:05 · gioco, frontend · completato
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
-- [better-auth 1.7.29 e fase 12 (Dama, Scacchi, Backgammon, Domino, dadi)](messaggi/2026-12/20261211-2346-audit-ripresa-better-auth-1-7-29-e-fase-12-dama-scacch.md) · audit-ripresa · 2026-12-11 23:46 · backend, gioco · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 81 messaggi
+- [2026-12](messaggi/2026-12/) · 82 messaggi

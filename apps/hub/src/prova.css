@@ -26,3 +26,6 @@
 /* il pulsante nella scheda del gioco */
 .prova-invito { display: flex; margin-top: var(--sp-3); }
 .prova-invito .bt { flex: 1; }
+
+/* computer: il riquadro della guida sta nell'angolo in basso a destra, non al centro sopra le carte della mano */
+@media (min-width: 900px) { .guida-prova { left: auto; right: 1rem; width: 24rem; margin: 0; } }

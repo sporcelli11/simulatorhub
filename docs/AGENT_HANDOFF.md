@@ -1764,3 +1764,21 @@ nascosta dal nastro sulla TV; Scala 40 sul telefono (contorno degli scarti, post
 giro di prova; Tressette sul telefono (posti di altezze diverse); Backgammon e solitario sulla TV; le pagine larghe
 (regole, scheda, inizio) che usano una colonna stretta; il riquadro «Frutta» di Nomi, cose, città vicino a «Finito».
 Non verificato: telefoni e TV veri, iPhone (DA VERIFICARE SU IPHONE).
+
+### Passo 84 · 13/12/2026 · spazi e posizioni, secondo giro · agente `audit-ripresa`
+
+Altri difetti del file `docs/qa/2026-12-13-revisione-schermate.json`:
+
+- **Fine partita sulla TV**: la figura (coppa, testa dell'asino) sta sopra il nastro e si vede quasi intera; prima ne
+  spuntava solo l'orlo (`apps/hub/src/figurine.css`).
+- **Giro di prova sul computer**: il riquadro della guida sta nell'angolo in basso a destra e non più al centro sopra
+  le carte della mano (`apps/hub/src/prova.css`, da 900 px in su).
+- **Scala 40 sul telefono in quattro**: i tre posti hanno tutti il nome sotto la faccia (`games/scala-40/style.css`).
+- **Cucù sul telefono**: il cuore spezzato non va più a capo da solo (la targhetta «−1 vita» ha già il cuore); sul
+  nastro d'oro la spunta di «Sei salvo» è scura e si vede, così la scritta non sembra spostata
+  (`games/cucu/style.css`, `apps/hub/src/partita.css`).
+
+Restano: avvisi che passano sopra il contenuto («Coppia!», «Ambo», «Oca!», fumetto delle reazioni); il riquadro del
+giro di prova sul telefono quando il passo non accende nessun punto; Tressette sul telefono (posti di altezze
+diverse); Backgammon e solitario sulla TV; le pagine larghe con la colonna stretta; i 3 px di troppo in larghezza
+nella schermata `tx-05` a 1920. Non verificato su telefoni e TV veri né su iPhone (DA VERIFICARE SU IPHONE).

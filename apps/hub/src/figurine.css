@@ -108,9 +108,10 @@
 /* sulla TV la pagina non scorre: la coppa non prende spazio, spunta da dietro il nastro del titolo (che la copre per un
    terzo) dentro il margine alto del riquadro. Con la coppa in colonna l'ultima mano del Trentuno usciva dallo schermo
    (audit visivo dell'11/12/2026) */
-.tv-fine .fine-figura { position: relative; height: 0; margin-bottom: -1.5rem; z-index: 0; }
-.tv-fine .fine-figura .anima-una { position: absolute; top: 0; left: 50%; -webkit-transform: translate(-50%, -58%); transform: translate(-50%, -58%); }
-.tv-fine .fine-figura .figurina { width: 4rem; height: 4rem; }
+/* la figura sta sopra il nastro e si vede quasi tutta (prima ne spuntava solo l'orlo): il nastro scende di 14 px */
+.tv-fine .fine-figura { position: relative; height: 0; margin-bottom: -.625rem; z-index: 0; }
+.tv-fine .fine-figura .anima-una { position: absolute; top: 0; left: 50%; -webkit-transform: translate(-50%, -72%); transform: translate(-50%, -72%); }
+.tv-fine .fine-figura .figurina { width: 3.5rem; height: 3.5rem; }
 .tv-fine .fine-figura + .fine-titolo { z-index: 1; }
 .tv-fine.fascia .fine-figura, .tv-fine .fine.due .fine-figura { display: none; }   /* a due colonne la coppa cadrebbe sulla prima riga della classifica */
 .segno-figura .figurina { width: 1.6em; height: 1.6em; }

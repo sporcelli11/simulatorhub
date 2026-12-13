@@ -153,6 +153,8 @@
 .tel-tavolo .cu-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .9rem; }
 .tel-tavolo .cu-segno-mazziere > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
 .tel-tavolo .cu-stato .targhetta { white-space: normal; line-height: 1.1; }
+/* sul telefono il cuore spezzato andava a capo da solo e alzava il posto: la targhetta «−1 vita» ha già il cuore */
+.tel-tavolo .cu-stato .segno-figura { display: none; }
 /* in due o in tre (uno o due posti): le targhe sono larghe e la carta un po' più grande */
 .tel-tavolo .cu-c1 .cu-giocatori, .tel-tavolo .cu-c2 .cu-giocatori { --t-max: 9.5rem; }
 .tel-tavolo .cu-c1 .cu-posto, .tel-tavolo .cu-c2 .cu-posto { --cw: 64px; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
