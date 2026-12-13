@@ -16,7 +16,8 @@
 .lega-voce-coppa { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900); }
 .lega-voce-coppa .ico { width: 1.5rem; height: 1.5rem; }
 .lega-voce-testo { display: grid; flex: 1 1 auto; min-width: 0; gap: .125rem; }
-.lega-voce-testo b { font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* il nome della lega va a capo su due righe prima di finire con i puntini */
+.lega-voce-testo b { font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .lega-voce-testo .dati-riga { gap: .125rem .875rem; }
 /* «fino a domani, 23:00», «inizia sab 12 dic, 21:15»: nell'elenco a 360 px il dato più lungo va a capo invece di uscire */
 .lega-voce-testo .dato { white-space: normal; }

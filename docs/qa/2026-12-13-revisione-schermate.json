@@ -1,0 +1,1395 @@
+[
+ {
+  "file": "design-estate-360x640-regole.png",
+  "dove": "titolo in alto",
+  "difetto": "Il titolo è tagliato con i puntini: «Regole · Burra…». Il nome del gioco (Burraco) non si legge per intero; a 412 entra.",
+  "gravita": "alta",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-natale.png, design-feste-360x640-natale.png",
+  "dove": "titolo in alto",
+  "difetto": "Il titolo è tagliato con i puntini: «Giochi di Nata…» invece di «Giochi di Natale»; a 412 entra.",
+  "gravita": "alta",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-catalogo.png, design-feste-360x640-catalogo.png",
+  "dove": "sezione «Da tavolo», scheda Backgammon",
+  "difetto": "Il nome «Backgammon» è più largo dello spazio: arriva al bordo destro della scheda senza margine (le altre schede hanno circa 12 px) e l'ultima lettera sembra toccare o superare il bordo. Visto sull'immagine rimpicciolita: dubbio se sia tagliata o solo attaccata.",
+  "gravita": "media",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-mazzo.png",
+  "dove": "riquadro «Che carte vedi», le tre scelte di mazzo",
+  "difetto": "Le carte d'esempio escono dalla propria casella: quelle del Napoletano coprono il bordo della casella Moderno, quelle del Moderno entrano nella casella Francese, quelle del Francese superano il bordo destro della casella e arrivano al bordo del riquadro. Le carte toccano anche le etichette sotto, e «Napoletano» tocca i due bordi della sua casella.",
+  "gravita": "media",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-412x915-mazzo.png",
+  "dove": "riquadro «Che carte vedi», le tre scelte di mazzo",
+  "difetto": "Stesso difetto in forma più lieve: le carte d'esempio sporgono sopra e ai lati delle caselle (il 5 del Moderno e il 9 del Francese superano il bordo destro della casella) e toccano le caselle vicine.",
+  "gravita": "bassa",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-come.png, design-estate-412x915-come.png",
+  "dove": "riquadro «Domande»",
+  "difetto": "Le domande che vanno su due righe («Ho un iPhone: posso usare la TV?», «Qualcuno si è scollegato durante la partita», «C'è un limite di tempo per ogni turno?») toccano le linee di separazione sopra e sotto, senza spazio; le domande su una riga hanno invece il loro margine. Le righe risultano di altezza e respiro diversi.",
+  "gravita": "media",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-inizio.png, design-estate-412x915-inizio.png, design-feste-360x640-inizio.png, design-feste-412x915-inizio.png",
+  "dove": "fila «I più giocati»",
+  "difetto": "La prima scheda (Briscola) è attaccata al bordo sinistro dello schermo (x=0), mentre il titolo «I più giocati», il pulsante «Gioca» e tutto il resto hanno 20 px di margine. Dubbio: può essere una scelta della fila che scorre, ma a riposo la prima scheda non è allineata al resto.",
+  "gravita": "media",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-412x915-foglio-regole.png, design-estate-412x915-foglio-regole-capo.png",
+  "dove": "foglio Regole, «Se qualcuno si scollega»",
+  "difetto": "La seconda scelta è una frase intera con il punto finale dentro un pulsante: «Dopo un minuto, il computer gioca al posto tuo.». Va su due righe e riempie il pulsante fino ai bordi; le altre scelte sono etichette brevi senza punto («Aspettiamo», «30 secondi»).",
+  "gravita": "media",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-412x915-nome-apre.png, design-estate-412x915-nome-entra.png, design-estate-412x915-salotto-capo.png, design-estate-412x915-salotto-ospite.png, design-estate-412x915-salotto-telefoni.png, design-estate-412x915-come.png",
+  "dove": "pulsante grande in basso («Siediti», «Via!», «Sono pronto», «Gioca»)",
+  "difetto": "A 412 il pulsante principale è più stretto dei riquadri sopra: ha 30 px di margine per lato, i riquadri 20 px. A 360 pulsante e riquadri sono larghi uguali, e nella pagina iniziale a 412 «Gioca» è largo come il resto. I bordi non sono allineati.",
+  "gravita": "bassa",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-foglio-computer.png, design-estate-412x915-foglio-computer.png",
+  "dove": "foglio del computer, le tre forze",
+  "difetto": "A 360 la scritta «Normale» riempie tutta la larghezza del suo pulsante e arriva ai bordi, senza margine interno (a 412 resta poco spazio). In tutti e due i formati la X di chiusura è più bassa del titolo «Nonna Ada» e sfiora l'angolo del pulsante «Bravo».",
+  "gravita": "bassa",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-foglio-giochi.png, design-estate-412x915-foglio-giochi.png",
+  "dove": "foglio «Cambia gioco», elenco",
+  "difetto": "La colonna dei giocatori non è allineata fra le righe: l'icona e il numero cominciano in un punto diverso per ogni gioco («2-4», «2 o 4», «4», «5»), così l'elenco sembra a zig-zag. Nelle righe con «con il computer» il nome e i numeri salgono in alto invece di restare centrati come nelle altre.",
+  "gravita": "bassa",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-foglio-giochi.png, design-estate-360x640-foglio-invita.png, design-estate-360x640-foglio-nome.png, design-estate-412x915-foglio-giochi.png, design-estate-412x915-foglio-invita.png, design-estate-412x915-foglio-nome.png",
+  "dove": "intestazione dei fogli chiari",
+  "difetto": "La X di chiusura non è alla stessa altezza del titolo del foglio: è una decina di pixel più in basso («Cambia gioco», «Invita», «Chi sei al tavolo»). Nei fogli Regole e nel menu del tavolo titolo e X sono invece allineati. Dubbio: dettaglio.",
+  "gravita": "bassa",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-menu-tavolo.png, design-estate-412x915-menu-tavolo.png",
+  "dove": "menu del tavolo, righe dei due riquadri",
+  "difetto": "Le righe non hanno lo stesso rientro: «Invita», «Manda una reazione» e «Il tuo mazzo» hanno l'icona in un cerchio e il testo a circa 90 px; «Reazioni sulla TV», «Suoni» e «Vibra al tuo turno» hanno l'icona senza cerchio e il testo a circa 76 px. I testi della stessa lista non sono in colonna.",
+  "gravita": "bassa",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-categoria.png, design-estate-412x915-categoria.png, design-feste-360x640-categoria.png, design-feste-412x915-categoria.png, design-estate-360x640-natale.png, design-estate-412x915-natale.png, design-feste-360x640-natale.png, design-feste-412x915-natale.png",
+  "dove": "titoli delle sezioni («Giochi a prese», «Si prende in tavola», «Per tutti, anche i bambini», «Con i gettoni»)",
+  "difetto": "Il titolo della sezione è attaccato alle schede sotto (2-4 px) mentre sopra ha un vuoto grande; nel catalogo «Scegli il gioco» lo stesso tipo di titolo ha più aria. Dubbio: dettaglio di spazi.",
+  "gravita": "bassa",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-salotto-telefoni.png",
+  "dove": "riquadro «Regole»",
+  "difetto": "L'etichetta «Quante smazzate?» va a capo su due righe («Quante / smazzate?») accanto a «Al meglio di 3»; a 412 sta su una riga. Dubbio: si legge, ma la riga è più alta di quella di Scopa.",
+  "gravita": "bassa",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-360x640-catalogo.png, design-estate-412x915-catalogo.png, design-feste-360x640-catalogo.png, design-feste-412x915-catalogo.png, design-estate-360x640-categoria.png, design-estate-412x915-categoria.png, design-estate-360x640-come.png, design-estate-412x915-come.png, design-estate-360x640-natale.png, design-estate-412x915-natale.png, design-estate-360x640-regole.png, design-estate-412x915-regole.png, design-estate-360x640-scheda.png, design-estate-412x915-scheda.png, design-estate-360x640-nome-entra.png, design-estate-360x640-nome-apre.png",
+  "dove": "sfondo, a un'altezza di schermo dall'alto (640 o 915 px)",
+  "difetto": "Una riga orizzontale netta taglia lo sfondo e passa attraverso schede e riquadri: la sfumatura finisce di colpo e sotto il colore è piatto. Dubbio: è quasi certamente un effetto della cattura a pagina intera (lo sfondo è alto quanto lo schermo), ma va controllato che scorrendo su un telefono vero non si veda lo stacco.",
+  "gravita": "bassa",
+  "g": "A"
+ },
+ {
+  "file": "design-estate-1366x768-catalogo.png, design-estate-1366x768-categoria.png, design-estate-1366x768-come.png, design-estate-1366x768-conferma-esci.png, design-estate-1366x768-foglio-computer.png, design-estate-1366x768-foglio-giochi.png, design-estate-1366x768-foglio-modi.png, design-estate-1366x768-foglio-nome.png, design-estate-1366x768-foglio-regole.png, design-estate-1366x768-foglio-regole-capo.png, design-estate-1366x768-inizio.png, design-estate-1366x768-menu-tavolo.png, design-estate-1366x768-natale.png, design-estate-1366x768-nome-entra.png, design-estate-1366x768-regole.png, design-estate-1366x768-salotto-capo.png, design-estate-1366x768-scheda.png, design-estate-1920x1080-catalogo.png, design-estate-1920x1080-categoria.png, design-estate-1920x1080-come.png, design-estate-1920x1080-foglio-modi.png, design-estate-1920x1080-inizio.png, design-estate-1920x1080-regole.png, design-estate-1920x1080-scheda.png, design-feste-1366x768-catalogo.png, design-feste-1366x768-inizio.png, design-feste-1366x768-natale.png, design-feste-1920x1080-catalogo.png, design-feste-1920x1080-inizio.png",
+  "dove": "sfondo della pagina, alla quota dell'altezza dello schermo (y=768 oppure y=1080)",
+  "difetto": "Quando la pagina è più alta dello schermo la sfumatura verde dello sfondo finisce di colpo: una riga orizzontale netta attraversa tutta la larghezza e sotto il verde è piatto e più chiaro. La riga taglia a metà schede, carte e pulsanti (per esempio «Fai un giro di prova» in regole, le schede Briscola e Scopa in inizio, la riga «Si gioca con il denaro?» in come). In salotto-capo, natale e nei fogli a 1366 resta una striscia chiara di circa 30-50 px in fondo.",
+  "gravita": "media",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-nome-entra.png",
+  "dove": "pulsante «Siediti» in fondo",
+  "difetto": "A 1366x768 la pagina è alta 904 px: il pulsante principale «Siediti» comincia a y=770, cioè tutto sotto il bordo basso dello schermo. Chi entra vede le due schede e nessun pulsante, deve scorrere per trovarlo (su una TV non è ovvio).",
+  "gravita": "alta",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-conferma-esci.png, design-estate-1366x768-foglio-computer.png, design-estate-1366x768-foglio-giochi.png, design-estate-1366x768-foglio-modi.png, design-estate-1366x768-foglio-nome.png, design-estate-1366x768-foglio-regole.png, design-estate-1366x768-foglio-regole-capo.png, design-estate-1366x768-menu-tavolo.png, design-estate-1920x1080-foglio-modi.png",
+  "dove": "tutto il foglio",
+  "difetto": "Il foglio è semitrasparente e si legge il salotto sotto: testo su testo («Lasci il tavolo?» sopra «Invita / Computer», «Fatto» sopra «11 punti», «Tutte le regole» dentro il pulsante «Contro il computer», nomi dei giochi sopra «Dove si vede il tavolo»). Dubbio: gli stessi fogli a 1920 (e foglio-invita a 1366) sono opachi, quindi è quasi certo uno scatto fatto durante l'animazione di apertura; così però queste 9 schermate non si possono controllare e, se l'animazione è lenta, un attimo così lo vede anche chi gioca.",
+  "gravita": "media",
+  "g": "B"
+ },
+ {
+  "file": "solitario-fine.png, casa-salotto.png",
+  "dove": "tutta la schermata tranne i pulsanti in basso",
+  "difetto": "Contenuto sbiadito (fascia «Non è riuscito», riga di Anna, «+60 Livello 1», «Controlla»; in casa-salotto tutta la scheda Giocatori) mentre i pulsanti in basso sono pieni. Dubbio: sembra uno scatto preso durante la comparsa; il testo così è poco leggibile.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-foglio-invita.png, design-estate-1920x1080-foglio-invita.png",
+  "dove": "foglio Invita, sopra «Manda il link»",
+  "difetto": "L'etichetta «Chi è lontano» tocca il pulsante giallo «Manda il link»: fra la scritta e il bordo del pulsante ci sono 3-4 px, mentre «Chi è qui» ha circa 25 px prima del codice QR. Le due sezioni hanno spazi diversi.",
+  "gravita": "media",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1920x1080-foglio-giochi.png, design-estate-1920x1080-foglio-computer.png, design-estate-1920x1080-foglio-invita.png, design-estate-1920x1080-foglio-nome.png, design-estate-1366x768-foglio-invita.png",
+  "dove": "intestazione dei fogli, pulsante X in alto a destra",
+  "difetto": "Il titolo del foglio e il cerchio della X non sono sulla stessa riga: la X è circa 12 px più in basso del titolo. In «Cambia gioco» il cerchio della X (fino a y=88) scende sopra l'angolo della prima riga «Briscola» (che comincia a y=83); in «Nonna Ada» arriva sopra il bordo della casella «Bravo».",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1920x1080-foglio-regole.png, design-estate-1920x1080-foglio-regole-capo.png, design-estate-1366x768-foglio-regole.png, design-estate-1366x768-foglio-regole-capo.png",
+  "dove": "foglio Regole, «Se qualcuno si scollega»",
+  "difetto": "La seconda scelta è una frase intera dentro una pillola: «Dopo un minuto, il computer gioca al posto tuo.» va a capo su due righe («tuo.» da solo) e ha il punto finale, mentre tutte le altre scelte sono etichette corte senza punto («Aspettiamo», «30 secondi»).",
+  "gravita": "media",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1920x1080-foglio-regole.png, design-estate-1920x1080-foglio-regole-capo.png",
+  "dove": "foglio Regole, «Altre regole (3)»",
+  "difetto": "Dubbio: la riga «Altre regole (3)» ha la freccia in giù come se fosse chiusa, ma subito sotto si vedono proprio tre regole (Ritmo, Tempo per mossa, Se qualcuno si scollega). Non si capisce se è aperta o chiusa.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1920x1080-menu-tavolo.png, design-estate-1366x768-menu-tavolo.png",
+  "dove": "menu del tavolo, righe delle due schede",
+  "difetto": "Le righe non sono allineate fra loro: «Invita», «Manda una reazione» e «Il tuo mazzo» hanno l'icona in un cerchio e il testo a x=826; «Reazioni sulla TV» e «Suoni» hanno l'icona nuda e il testo 14 px più a sinistra (x=812). Sotto «Conferma la carta» le due scelte «Un tocco / Due tocchi» sono spinte a destra, staccate dall'etichetta che è a sinistra.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-mazzo.png, design-estate-1920x1080-mazzo.png",
+  "dove": "le tre caselle del mazzo",
+  "difetto": "Nella casella scelta («Napoletano») le carte e il nome sono 7 px più in basso che nelle altre due («Napoletano» a y=301, «Moderno» e «Francese» a y=294): i tre nomi non sono sulla stessa riga. Il bordo scuro della casella scelta esce di 4 px a sinistra rispetto al titolo «Che carte vedi». Dubbio minore: in «Numero nell'angolo» l'apostrofo sembra dritto, altrove è curvo.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-regole.png, design-estate-1920x1080-regole.png",
+  "dove": "pagina Regole · Burraco, larghezza",
+  "difetto": "Tutto il contenuto sta in una colonna larga 704 px a sinistra e la metà destra dello schermo resta vuota per tutta la pagina; solo l'ultimo pulsante «Gioca a Burraco» è largo 1136 px. I due pulsanti gialli della stessa pagina hanno larghezze diverse e bordi destri non allineati.",
+  "gravita": "media",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-regole.png, design-estate-1920x1080-regole.png",
+  "dove": "sezione Varianti",
+  "difetto": "Fra «Altre varianti (1)» e «Parole del gioco» ci sono due righe di separazione a 16 px una dall'altra (doppia riga), mentre fra le altre voci ce n'è una. La riga «Si gioca fino a: 1005 punti» è in un riquadro scuro, le voci sotto no.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-scheda.png, design-estate-1920x1080-scheda.png",
+  "dove": "colonna sinistra e colonna destra",
+  "difetto": "L'immagine in alto è larga 635 px e la scheda «Come si gioca» sotto è larga 608 px: i bordi destri non sono allineati (27 px di differenza). La colonna destra contiene solo il pulsante «Gioca» e sotto resta vuota per tutta l'altezza della pagina (più di 1000 px).",
+  "gravita": "media",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-come.png, design-estate-1920x1080-come.png",
+  "dove": "intestazione e schede",
+  "difetto": "Il titolo «Come funziona» con la freccia è a sinistra (x=119 a 1366, x=396 a 1920) mentre le schede sono una colonna stretta al centro: titolo e contenuto non sono allineati. Nella scheda «Domande» l'ultima riga di separazione è a 7 px dal bordo basso della scheda, mentre «In tre passi» ha 33 px vuoti in fondo.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-inizio.png, design-estate-1920x1080-inizio.png, design-feste-1366x768-inizio.png, design-feste-1920x1080-inizio.png, tx-05-inizio-schermo.png, casa-inizio.png",
+  "dove": "tre pulsanti tondi in alto a destra",
+  "difetto": "Gli spazi fra i tre cerchi non sono uguali: 12 px fra medaglia e coppa, 16 px fra coppa e punto di domanda (14 e 18 sul telefono).",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-inizio.png, design-estate-1920x1080-inizio.png, design-feste-1366x768-inizio.png, design-feste-1920x1080-inizio.png",
+  "dove": "«I più giocati»",
+  "difetto": "Sullo schermo grande i giochi stanno in una colonna larga 416 px al centro (meno di un quarto dello schermo a 1920) e bisogna scorrere per vederli. La quinta scheda, Tressette, è da sola e viene allargata a doppia larghezza: sembra un gioco in evidenza ma è solo l'ultima di una fila dispari.",
+  "gravita": "media",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-entra.png, design-estate-1920x1080-entra.png",
+  "dove": "tutta la pagina",
+  "difetto": "Dubbio: la pagina ha solo cinque caselle da 40 px e un pulsante in alto, il resto dello schermo (circa l'80%) è vuoto. Su 1920x1080 le caselle del codice sono piccole.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-catalogo.png, design-estate-1920x1080-catalogo.png, design-feste-1366x768-catalogo.png, design-feste-1920x1080-catalogo.png",
+  "dove": "titoli delle sezioni e etichette di difficoltà",
+  "difetto": "Il titolo «Classici» è attaccato alle pillole dei filtri (14 px sopra, 18 sotto), mentre «Natale» e «Da tavolo» hanno circa 40 px sopra. Dubbio: Burraco, Scala 40, Briscola chiamata e Scacchi non hanno l'etichetta «Facile/Medio» che tutte le altre schede hanno.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-nome-apre.png, design-estate-1920x1080-nome-apre.png, design-estate-1920x1080-nome-entra.png",
+  "dove": "pulsante «Siediti» e riga «Sarai il capotavola»",
+  "difetto": "A 1920 la stessa pagina cambia misure fra chi apre e chi entra: in nome-apre il pulsante «Siediti» è alto circa 90 px e «Sarai il capotavola» ha 60 px vuoti sopra e 40 sotto; in nome-entra il pulsante è alto 66 px. A 1366 «Sarai il capotavola» è invece attaccato al titolo.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-salotto-capo.png, design-estate-1366x768-salotto-telefoni.png, design-estate-1920x1080-salotto-capo.png, design-estate-1920x1080-salotto-telefoni.png, tx-01-in-onda.png",
+  "dove": "scheda Giocatori, righe dei posti vuoti",
+  "difetto": "I pulsanti «Invita» e «Computer» della stessa riga hanno larghezze diverse (170 e 202 px) e «Computer» finisce 7-9 px prima del bordo destro a cui arrivano «Cambia» e le righe di separazione.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1366x768-tv-attesa.png, design-estate-1920x1080-tv-attesa.png, design-feste-1366x768-tv-attesa.png, design-feste-1920x1080-tv-attesa.png, tx-06-schermo-tavolo.png, tx-07-schermo-capotavola.png",
+  "dove": "riga in basso «Questo schermo mostra il tavolo»",
+  "difetto": "La frase va a capo lasciando «TV.» da solo sulla seconda riga, anche se a destra c'è spazio prima dei pulsanti. Nei tre passi il testo del passo 1 comincia 5-7 px più a destra di quello dei passi 2 e 3.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "design-estate-1920x1080-tv-attesa.png",
+  "dove": "ultima riga in basso",
+  "difetto": "«Ognuno vede le sue carte sul telefono.» è attaccata al bordo basso dello schermo (la riga finisce a circa y=1070 su 1080, margine sotto di 10 px contro i 96 px a sinistra); su una TV con il bordo tagliato (overscan) si perde. Il titolo «Siediti al tavolo» qui va su due righe e spinge tutto in basso, mentre nelle altre schermate 1920 sta su una riga.",
+  "gravita": "media",
+  "g": "B"
+ },
+ {
+  "file": "tx-06-schermo-tavolo.png, tx-07-schermo-capotavola.png",
+  "dove": "passo 3 dei tre passi",
+  "difetto": "Punteggiatura diversa nella stessa lista: «Il capotavola dà il via.» ha il punto finale, mentre «Inquadra il codice QR», «Scrivi il tuo nome» e «Fede dà il via» non lo hanno.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "tx-06-schermo-tavolo.png",
+  "dove": "colonna destra «Al tavolo»",
+  "difetto": "La coroncina è da sola al centro della colonna, senza niente accanto, mentre il titolo e la frase sotto sono allineati a sinistra: sembra un elemento rimasto fuori posto.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "tx-07-schermo-capotavola.png",
+  "dove": "colonna destra e riga in basso",
+  "difetto": "La colonna destra e la riga di separazione finiscono a x=1783, cioè con 137 px di margine a destra contro 96 a sinistra (in tx-06 arrivano a 1824): la pagina non è simmetrica. «Manca 1 giocatore» comincia a x=1376 e «o il computer» sotto a x=1348: le due righe non sono allineate.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "solitario-tv.png",
+  "dove": "tavolo sulla TV",
+  "difetto": "Le carte sono piccole (90 px di larghezza su 1920) e stanno tutte in alto al centro: più di metà del tavolo, sotto e ai lati, è vuoto. La carta scoperta della prima colonna (fante di fiori) è più piccola delle carte coperte e comincia 8 px più in alto delle altre colonne. Il titolo «Solitario» non è al centro dello schermo (centro a x=925 invece di 960), mentre «Tocca ad Anna» sotto lo è.",
+  "gravita": "media",
+  "g": "B"
+ },
+ {
+  "file": "tx-03-specchio-tv.png",
+  "dove": "riga di Nonna Ada in alto",
+  "difetto": "La fascia di Nonna Ada tocca il bordo alto del tavolo (circa 10 px), mentre quella di Carla in basso ha circa 40 px dal bordo. Dubbio: il titolo «Scopa» è spostato a sinistra del centro.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "tx-02-mano-in-onda.png",
+  "dove": "centro del tavolo",
+  "difetto": "Dubbio: la carta giocata (tre di bastoni) copre il bordo alto del mazzo coperto per circa 30 px: carta giocata e mazzo si sovrappongono invece di stare staccati. La metà alta del tavolo è vuota.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "casa-partita.png",
+  "dove": "scritta «Briscola: coppe» e carta giocata",
+  "difetto": "La carta giocata (cinque di denari, inclinata) arriva con il bordo alto sotto la parola «coppe» e la tocca: carta e scritta sono attaccate.",
+  "gravita": "media",
+  "g": "B"
+ },
+ {
+  "file": "casa-inizio.png",
+  "dove": "fila «I più giocati»",
+  "difetto": "Dubbio: la prima scheda (Briscola) comincia a 3 px dal bordo sinistro dello schermo, mentre titolo, pulsante «Gioca» e tutto il resto hanno 23 px di margine.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "tx-08-android-computer.png",
+  "dove": "titolo del foglio e pulsante in fondo",
+  "difetto": "Il titolo va a capo lasciando «TV» da solo sulla seconda riga. Dubbio: il pulsante «Usa questo schermo come tavolo» è tagliato dal bordo basso dello schermo (si vede senza il bordo inferiore); va bene solo se il foglio scorre.",
+  "gravita": "bassa",
+  "g": "B"
+ },
+ {
+  "file": "giochi-cucu-tv.png",
+  "dove": "i quattro posti, colonna a destra di ogni carta",
+  "difetto": "La colonna del nome è troppo stretta: i nomi vanno a capo lettera per lettera («Brun/o», «Nonn/a/Ada», «Zio/Pino»), «Mazziere» è tagliato in «Mazzier», «Computer» di Zio Pino è tagliato in «Compu» dal bordo del posto, «Scambiato» e «Computer» di Nonna Ada escono dal loro posto e finiscono sopra il riquadro tratteggiato del posto vicino.",
+  "gravita": "alta",
+  "g": "C"
+ },
+ {
+  "file": "giochi-briscola-telefono.png",
+  "dove": "bordo basso del tavolo, sotto il mazzo",
+  "difetto": "La riga «Briscola: …» con l'icona del seme è tagliata dal bordo basso del tavolo: si vede solo la metà alta delle lettere, non si legge qual è la briscola.",
+  "gravita": "alta",
+  "g": "C"
+ },
+ {
+  "file": "giochi-domino-telefono.png",
+  "dove": "tavolo, posto di Zio Pino e fila delle tessere",
+  "difetto": "Le tessere giocate sono disegnate sopra il posto di Zio Pino e coprono i suoi due contatori («4» tessere e «0» punti). Sotto, un'altra etichetta (il mucchio) è tagliata dal bordo basso del tavolo e se ne vede solo l'orlo.",
+  "gravita": "alta",
+  "g": "C"
+ },
+ {
+  "file": "giochi-rubamazzo-telefono.png",
+  "dove": "tavolo: posti in alto, carte in tavola, posto in basso a sinistra",
+  "difetto": "Il tavolo non contiene tutto: la carta in tavola evidenziata sale sopra il posto di Anna e ne copre in parte il nome; la fila delle carte tocca i riquadri dei posti senza spazio; il quarto posto (avatar azzurro con la sua carta) e il riquadro tratteggiato vicino sono tagliati dal bordo basso del tavolo, e il nome di quel giocatore non si vede.",
+  "gravita": "alta",
+  "g": "C"
+ },
+ {
+  "file": "giochi-mercante-in-rete-telefono.png",
+  "dove": "nomi sotto le figure delle carte (tavolo e mano)",
+  "difetto": "I nomi lunghi escono dalla carta e sono tagliati ai due lati: «Fenicottero» (si legge «enicotterc»), «Moschettiere» (tocca i due bordi), «Giapponesina» (si legge «iapponesin»).",
+  "gravita": "alta",
+  "g": "C"
+ },
+ {
+  "file": "leghe-1-elenco-vuoto-360.png, leghe-8-elenco-360.png",
+  "dove": "riga «Lega Desco» e riga delle caselle del codice",
+  "difetto": "A 360 l'etichetta «In arrivo» esce dal bordo destro della sua scheda (finisce a circa 355 px, la scheda a 340) e «Lega Desco» va a capo su due righe; nella scheda «Hai il codice?» il pulsante rosso con la freccia arriva fino al bordo destro della scheda, senza il margine che c'è a sinistra.",
+  "gravita": "alta",
+  "g": "C"
+ },
+ {
+  "file": "leghe-12-scontri-fine-412.png, leghe-13-eliminazione-fine-412.png, leghe-6-fine-anna-412.png, leghe-6-fine-bruno-412.png",
+  "dove": "riquadro della lega in fondo, sopra i pulsanti «Ancora una» e «Cambia gioco»/«Esci»",
+  "difetto": "Il riquadro della lega è tagliato dalla barra dei pulsanti: si legge il titolo e una riga, la seconda persona si vede solo come un pezzo di avatar. In leghe-6-fine-*-412 resta visibile solo il nome della lega e un pezzo di avatar, senza i punti. Dubbio: forse la pagina scorre, ma nella schermata l'informazione dei punti di lega non si vede. Inoltre il titolo della lega parte più a destra (66 px) dell'icona della coppa (44 px) che sta due righe sotto.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "leghe-6-fine-anna-360.png, leghe-6-fine-bruno-360.png",
+  "dove": "fondo della schermata di fine partita",
+  "difetto": "A 360 il riquadro con i punti di lega non si vede affatto: «Controlla» finisce a 15 px dalla barra dei pulsanti e sotto non c'è niente. Dubbio: forse si raggiunge scorrendo.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "leghe-8-elenco-360.png, leghe-8-elenco-412.png",
+  "dove": "scheda della lega in «Le tue leghe»",
+  "difetto": "Il nome della lega è tagliato con i puntini («Giovedì …» a 360, «Giovedì al circ…» a 412) perché il codice a destra gli toglie spazio; la data va a capo in modo brutto («fino a / domani, / 02:30» su tre righe a 360, «fino a domani, / 02:15» a 412).",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "leghe-7-classifica-360.png, leghe-8c-storico-interrotta-360.png",
+  "dove": "classifica, riga di Anna",
+  "difetto": "«0 vinte · 1 partita» va a capo e il punto di separazione resta all'inizio della seconda riga («0 vinte» / «· 1 partita»); nella riga sopra «1 vinta · 1 partita» arriva a toccare la colonna «punti».",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-asino-telefono.png",
+  "dove": "sotto il nastro «L'asino è Bruno»",
+  "difetto": "L'avviso «Coppia!» è sopra il nastro del titolo (copre la parte bassa di «L'asino è Bruno») e sopra il bordo alto delle due carte. Dubbio: è un avviso che passa, ma nella schermata copre il titolo.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-asino-tv.png",
+  "dove": "foglio di fine partita, riga di Bruno",
+  "difetto": "L'avviso «Coppia!» copre la parte destra della riga di Bruno (l'etichetta «Asino» non si vede) ed esce dal bordo destro del foglio. Dubbio: avviso che passa.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-tombola-tv.png",
+  "dove": "colonna destra, sopra «Premi»",
+  "difetto": "L'avviso «Ambo · Bruno» è sopra il titolo «Premi»: testo su testo, «Premi» si legge attraverso l'avviso. Dubbio: avviso che passa.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-oca-tv.png",
+  "dove": "pannello a sinistra in alto e casella 34",
+  "difetto": "L'avviso «Oca! Anna» copre i due dadi del pannello (ne spuntano solo gli angoli) e sta attaccato alla riga «Bruno» sotto. La pedina di Bruno sta a cavallo fra le caselle 33 e 34 e copre in parte il numero «34». La casella «VIA» a sinistra è un riquadro quasi vuoto con la scritta piccola in un angolo.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-asino-tv.png, giochi-scacchi-tv.png",
+  "dove": "foglio di fine partita, sopra il nastro",
+  "difetto": "La figura sopra il nastro (testa dell'asino, coppa) è coperta per metà dal nastro: della coppa si vede solo l'orlo e una stellina tagliata. Sul telefono la stessa figura è intera, staccata dal nastro.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-backgammon-tv.png",
+  "dove": "titolo in alto e tavolo",
+  "difetto": "Il titolo «Backgammon» tocca la cornice del tavolo e la gamba della «g» è tagliata dalla cornice. Il tabellone occupa solo la fascia centrale (circa 680 px su 1920): ai lati resta feltro vuoto e le pedine sono piccole per una TV.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-dama-tv.png, giochi-diecimila-tv.png, giochi-mercante-in-rete-tv.png, giochi-oca-tv.png, giochi-rubamazzo-tv.png, giochi-tombola-tv.png, giochi-scacchi-tv.png, giochi-asino-tv.png",
+  "dove": "intestazione della TV",
+  "difetto": "Nei giochi senza la pillola «mano/smazzata» l'intestazione è più alta di 8 px (titolo a y≈65 invece di 73) e il titolo arriva a toccare la cornice del tavolo, senza spazio sotto.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-briscola-chiamata-tv.png",
+  "dove": "fila dei cinque posti in alto",
+  "difetto": "I posti non sono uguali: quelli di Anna e Bruno sono più stretti e più bassi (cominciano a y≈153 e finiscono a 395) di quelli dei tre computer (131–417), il nome è a un'altezza diversa e gli spazi fra i riquadri cambiano (90 px fra Anna e Bruno, 20 px fra gli altri).",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-diecimila-telefono.png",
+  "dove": "dadi sotto il nastro «Così non fanno punti»",
+  "difetto": "I sei dadi non entrano in una riga: il sesto va a capo da solo, al centro, e il suo contorno tocca il dado sopra. I dadi con il contorno sono più alti degli altri, così la riga non è allineata.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-nomi-cose-citta-telefono.png",
+  "dove": "ultima casella «Frutta» e pulsante «Finito»",
+  "difetto": "La casella «Frutta» è tagliata in basso (bordo dritto, senza angoli tondi) dalla barra del pulsante «Finito» e resta attaccata al pulsante. Il titolo «Nomi, cose, città» va a capo su due righe.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-scala-40-telefono.png",
+  "dove": "carta degli scarti a destra e avviso «Tocca a te»",
+  "difetto": "Il contorno giallo della carta degli scarti è tagliato dal bordo destro del tavolo; mazzo e scarti sono attaccati al bordo. L'avviso «Tocca a te / Prima devi aprire con 40 punti.» è allineato a sinistra (32–705 px) invece che al centro come negli altri giochi.",
+  "gravita": "media",
+  "g": "C"
+ },
+ {
+  "file": "giochi-scala-40-tv.png",
+  "dove": "mazzo e scarti a destra, scritta «Nessun gioco»",
+  "difetto": "La carta degli scarti arriva a 10 px dal bordo destro del tavolo; «Nessun gioco» non è al centro dello spazio libero (è spostato a sinistra). I posti di Anna e Bruno hanno il contenuto a un'altezza diversa da quelli dei computer.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-burraco-telefono.png",
+  "dove": "posti in alto e carta degli scarti",
+  "difetto": "Il tondo con il numero di carte («11», «12») tocca la prima lettera del nome («Nonna Ada», «Zio Pino», «Anna»). Il tondo «1» sugli scarti copre il seme in alto a destra della carta.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-briscola-tv.png",
+  "dove": "posto di Zio Pino e mazzo; carte giocate e posto di Nonna Ada",
+  "difetto": "Il mazzo tocca il riquadro di Zio Pino (nessuno spazio) e le carte giocate arrivano a 10 px dal riquadro di Nonna Ada.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-briscola-chiamata-telefono.png, giochi-trentuno-telefono.png",
+  "dove": "posti sul tavolo",
+  "difetto": "Il nome è attaccato all'avatar senza spazio (in trentuno il contorno di chi è di turno tocca le lettere di «Nonna Ada»); in briscola chiamata «Nonna Ada» occupa tutta la larghezza del posto e tocca i due bordi.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-cucu-telefono.png",
+  "dove": "tre posti in alto",
+  "difetto": "Il posto di Zio Pino (fuori) ha nome ed etichetta 10 px più in alto degli altri due: le tre righe dei nomi non sono allineate.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-quiz-telefono.png",
+  "dove": "riga dei punteggi dentro il tavolo",
+  "difetto": "La riga con i quattro avatar e i punti arriva al bordo basso del tavolo, senza spazio sotto.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-mimi-tv.png",
+  "dove": "elenchi delle squadre",
+  "difetto": "Gli avatar dei due giocatori di ogni squadra si toccano (nessuno spazio fra Anna e Bruno, fra Carla e Dario). Dubbio: accanto a «5 parole» c'è una manina piccola e isolata che sembra fuori posto.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-mercante-in-rete-tv.png, giochi-trentuno-tv.png",
+  "dove": "riquadri dei premi; posti di Anna e Bruno",
+  "difetto": "Riquadri con metà vuota: i tre premi hanno il contenuto in alto e sotto niente; in trentuno i posti in alto hanno il contenuto attaccato in alto, quelli in basso al centro.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-sette-e-mezzo-tv.png",
+  "dove": "riquadro del banco e carte dei posti",
+  "difetto": "Il riquadro del banco non è al centro del tavolo (centro a x≈777 invece di 960) perché a destra c'è la nota; le carte dei tre posti arrivano al bordo basso del riquadro (2 px). Dubbio.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-sette-e-mezzo-telefono.png",
+  "dove": "carta coperta in mano",
+  "difetto": "L'etichetta «Coperta» è attaccata al contorno giallo della carta, senza spazio.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-tressette-tv.png",
+  "dove": "intestazione",
+  "difetto": "Con due pillole («smazzata», «presa») il titolo «Tressette» finisce spostato a sinistra (x≈510) invece che al centro.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-scopone-telefono.png, giochi-scopone-tv.png",
+  "dove": "carte prese in volo",
+  "difetto": "Le due carte prese sono disegnate sopra il titolo «Scopone» e la cornice del tavolo (telefono) e sopra l'avatar di Nonna Ada (TV). Dubbio: è l'animazione della presa colta a metà.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "giochi-oca-telefono.png, giochi-backgammon-telefono.png, giochi-cucu-telefono.png",
+  "dove": "tavolo",
+  "difetto": "Grande vuoto di feltro: nell'oca il tavolo mostra solo i quattro nomi e sotto circa 600 px vuoti; nel backgammon ci sono fasce vuote sopra e sotto il tabellone; nel cucù la metà bassa del tavolo è vuota. Dubbio.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-5-salotto-bruno-360.png, leghe-5-salotto-bruno-412.png, leghe-5-salotto-capo-360.png, leghe-5-salotto-capo-412.png, leghe-12-scontri-salotto-360.png, leghe-12-scontri-salotto-412.png, leghe-13-eliminazione-salotto-412.png",
+  "dove": "scheda «Regole», riga della lega",
+  "difetto": "L'etichetta «Conta» è attaccata al bordo destro del riquadro della lega (0–1 px), mentre a sinistra la coppa ha il suo margine; in leghe-12/13 tocca anche il bordo alto.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-12-scontri-salotto-360.png, leghe-12-scontri-salotto-412.png, leghe-13-eliminazione-salotto-412.png, leghe-10-fine-tv-non-conta.png",
+  "dove": "riga piccola sotto il nome della lega",
+  "difetto": "La frase comincia con la minuscola e non ha il punto: «solo la partita del calendario», «solo la partita del tabellone», «servono due persone della lega, una contro l'altra».",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-12-scontri-salotto-360.png, leghe-5-salotto-capo-360.png",
+  "dove": "scheda «Regole»",
+  "difetto": "A 360 «Quante smazzate?» va a capo su due righe.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-12-scontri-lega-412.png, leghe-13-eliminazione-lega-412.png, leghe-14-arena-lega-412.png",
+  "dove": "scheda «Organizzi tu», elenco delle persone; «Ultime partite»",
+  "difetto": "Gli avatar delle persone in elenco si toccano fra una riga e l'altra (nessuno spazio verticale). I link «Annulla» ed «Elimina la lega» sono rientrati di 10 px rispetto al testo sopra (46 px invece di 36).",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-8c-storico-interrotta-360.png, leghe-8c-storico-interrotta-412.png",
+  "dove": "elenco aperto di «Che cosa è successo»",
+  "difetto": "L'ultima riga dell'elenco arriva a 10 px dalla fascia in fondo, senza margine. La prima voce ha l'ora su una riga e il testo sotto, le altre due hanno ora e testo sulla stessa riga.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-11-inizia-domani-360.png, leghe-11-inizia-domani-412.png, leghe-3-lega-nuova-360.png, leghe-3-lega-nuova-412.png",
+  "dove": "classifica, riga di Anna senza partite",
+  "difetto": "Il blocco «Anna tu / nessuna partita» non è allineato all'avatar: il nome sta a metà altezza dell'avatar e la seconda riga scende sotto.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-11-inizia-domani-360.png, leghe-3-lega-nuova-360.png, leghe-7-classifica-360.png, leghe-8c-storico-interrotta-360.png",
+  "dove": "scheda «Invita»",
+  "difetto": "A 360 il codice QR va sotto il codice, allineato a sinistra, con metà scheda vuota a destra (a 412 sta di fianco). Dubbio.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-1-elenco-vuoto-412.png, leghe-8-elenco-412.png",
+  "dove": "scheda in alto e riga «Lega Desco»",
+  "difetto": "«Una classifica solo / vostra» va a capo lasciando una parola sola; «Lega Desco» va a capo su due righe anche se c'è spazio; «In arrivo» ha 9 px di margine a destra contro i 16 a sinistra.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-4-anteprima-360.png, leghe-11-inizia-domani-new-york-360.png",
+  "dove": "nota sotto «Entra nella lega»",
+  "difetto": "La riga finisce con la «I» da sola («…in classifica. I / punti arrivano…»).",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-2-crea-360.png, leghe-2-crea-412.png",
+  "dove": "schede «Formato» e «Punti»",
+  "difetto": "Le etichette dentro le schede vanno a capo in modo diverso (a 412 «Vinci +3 · Pari +1» e sotto «Altri 0» da sola; a 360 «Vinci +3» e sotto le altre due attaccate ai bordi della scheda); la scheda «Eliminazione» a 360 ha il fondo vuoto.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "leghe-11-inizia-domani-360.png, leghe-11-inizia-domani-412.png, leghe-12-scontri-lega-412.png, leghe-13-eliminazione-lega-412.png, leghe-14-arena-lega-412.png, leghe-2-crea-360.png, leghe-2-crea-412.png, leghe-3-lega-nuova-360.png, leghe-3-lega-nuova-412.png, leghe-7-classifica-360.png, leghe-7-classifica-412.png",
+  "dove": "fascia orizzontale a circa 830–990 px dall'alto",
+  "difetto": "Lo sfondo cambia colore di netto lungo una riga orizzontale che taglia schede e pulsanti (per esempio «Organizzi tu», «Manda il link», «Giochi che contano»). Dubbio: può essere solo la schermata a pagina intera, con lo sfondo alto quanto lo schermo.",
+  "gravita": "bassa",
+  "g": "C"
+ },
+ {
+  "file": "prova-briscola-computer-04.png, prova-briscola-computer-05.png, prova-briscola-computer-06.png, prova-briscola-computer-07.png, prova-briscola-telefono-04.png, prova-briscola-telefono-05.png, prova-briscola-telefono-06.png, prova-briscola-telefono-07.png",
+  "dove": "tavolo, scritta «Briscola: bastoni» sotto il mazzo",
+  "difetto": "La carta giocata finisce sopra la scritta «Briscola: bastoni» e la taglia: sul computer si legge «Briscola: bastor», sul telefono ai passi 5 e 6 resta solo «Briscola» e il nome del seme sparisce del tutto.",
+  "gravita": "alta",
+  "g": "D"
+ },
+ {
+  "file": "prova-briscola-computer-06.png, prova-briscola-computer-07.png, prova-briscola-telefono-06.png, prova-briscola-telefono-07.png",
+  "dove": "segnapunti in alto e testo del riquadro",
+  "difetto": "Il riquadro dice «Hai preso tu: 4 punti» (re di coppe + due di spade) ma il segnapunti «Tu» mostra 2, e resta 2 anche al passo dopo. Non è impaginazione: il numero e il testo non coincidono (dubbio: forse il contatore è stato fotografato mentre sale, ma al passo 6 è ancora 2).",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-burraco-telefono-01.png",
+  "dove": "tavolo, accanto al tallone",
+  "difetto": "Il passo dice «da parte ci sono 2 pozzetti» ma sul telefono i pozzetti non si vedono; al posto degli scarti c'è solo un pallino nero «1» sospeso nel vuoto, senza carta sotto e non allineato al tallone. In fondo l'ultima carta della mano è mezza trasparente (un «9» sbiadito).",
+  "gravita": "alta",
+  "g": "D"
+ },
+ {
+  "file": "prova-burraco-computer-01.png",
+  "dove": "riquadro del passo in alto al centro",
+  "difetto": "Il riquadro copre proprio le cose di cui parla: la metà alta di tallone e pozzetti, tutta la carta degli scarti e l'animale di Nonna Ada (si vede solo mezzo cerchio a destra del riquadro).",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-burraco-computer-04.png, prova-burraco-computer-06.png",
+  "dove": "riquadro del passo a metà schermo",
+  "difetto": "Il riquadro è a cavallo del bordo basso del tavolo e copre mezza fascia «Tocca a te»: nel 04 si vede la fascia tagliata in alto, nel 06 restano solo le punte del nastro e mezza scritta.",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-burraco-telefono-04.png",
+  "dove": "mano in basso",
+  "difetto": "La mano va su due righe e la seconda è quasi tutta fuori dallo schermo. I pallini numerati 3-2-1 stanno a cavallo delle due righe e coprono i numeri: il «10» di picche si legge «0», il 4 di cuori della riga sopra è mezzo coperto.",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-burraco-telefono-06.png",
+  "dove": "pila degli scarti",
+  "difetto": "Il pallino giallo «2» del passo e il pallino nero «1» del conto degli scarti stanno sulla stessa carta; il bordo giallo dell'evidenza passa sopra il pallino nero e lo taglia.",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-burraco-telefono-03.png, prova-burraco-telefono-05.png, prova-burraco-telefono-07.png, prova-burraco-telefono-08.png, prova-burraco-telefono-09.png, prova-burraco-telefono-01.png, prova-burraco-telefono-02.png",
+  "dove": "etichette dei giocatori sul tavolo (Zio Pino, Lella, Nonna Ada)",
+  "difetto": "Il pallino con il numero di carte (11, 6, 5, 7) sta sopra l'animale e tocca la prima lettera del nome: «Zio Pino» e «Lella» partono attaccati al pallino, senza spazio.",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-burraco-telefono-03.png",
+  "dove": "fra la riga «Tocca a te / Seme Valore» e il riquadro giallo",
+  "difetto": "Il riquadro «Fatto.» comincia attaccato alla riga «Tocca a te» e «Seme/Valore» (2 px di spazio) e sotto il suo bordo basso spuntano pochi pixel delle carte della mano.",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-burraco-computer-09.png, prova-burraco-computer-05.png, prova-burraco-computer-06.png",
+  "dove": "giochi calati sul tavolo",
+  "difetto": "Sul computer le carte dei giochi calati sono molto piccole: gli indici e la scritta sul jolly non si leggono, mentre il tavolo intorno è quasi vuoto (dubbio: può essere una scelta per far entrare molti giochi).",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-burraco-computer-04.png",
+  "dove": "mano, carte evidenziate 8-9-10 di picche",
+  "difetto": "Il pallino «1» copre l'indice del 10 di picche (si legge «0»); i pallini sono in ordine 3-2-1 da sinistra a destra (dubbio: l'ordine al contrario può essere voluto).",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-burraco-computer-03.png, prova-burraco-computer-06.png",
+  "dove": "colonna centrale (scarti) e pannello di destra",
+  "difetto": "L'etichetta «1 carta» degli scarti e il bordo giallo dell'evidenza arrivano a 5-10 px dal pannello di Nonna Ada, mentre a sinistra fra il pannello e il tallone c'è più spazio: la colonna centrale non è centrata nel suo spazio.",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-cucu-computer-05.png, prova-cucu-computer-06.png, prova-cucu-telefono-05.png, prova-cucu-telefono-06.png",
+  "dove": "fascia «Sei salvo»",
+  "difetto": "La scritta «Sei salvo» non è centrata nella fascia: è spostata a destra di circa 16 px, come se a sinistra ci fosse il posto per un'icona che non si vede.",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-cucu-computer-03.png, prova-cucu-computer-04.png",
+  "dove": "posti dei giocatori sul tavolo",
+  "difetto": "I riquadri dei posti arrivano fino al bordo di legno in basso: quelli di Tonino, Lella e Zio Pino sono tagliati dal bordo, e il bordo giallo di Nonna Ada con «Sceglie» lo tocca. Sopra invece restano 15 px.",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-cucu-telefono-05.png, prova-cucu-telefono-06.png",
+  "dove": "posto di Nonna Ada",
+  "difetto": "Il cuore spezzato non entra accanto a «−1 vita» e va a capo da solo su una riga sotto; il posto diventa più alto degli altri tre (sul computer sta sulla stessa riga).",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-cucu-telefono-03.png, prova-cucu-telefono-04.png, prova-cucu-telefono-05.png, prova-cucu-telefono-06.png",
+  "dove": "fila dei quattro posti",
+  "difetto": "Fra i posti ci sono due strisce scure verticali (dopo Tonino e prima di Nonna Ada) e due freccette minuscole «‹ ›» attaccate ai posti di Lella e Zio Pino: sembrano ombre di scorrimento rimaste sopra una fila che entra tutta. Gli spazi fra i posti risultano diversi (dubbio).",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-cucu-computer-01.png, prova-cucu-computer-03.png, prova-cucu-telefono-03.png",
+  "dove": "etichette in alto a destra",
+  "difetto": "Le due etichette sono costruite al contrario l'una dell'altra: «3» sopra e «vite» sotto, ma «mano» sopra e «1» sotto.",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-cucu-computer-05.png, prova-cucu-computer-06.png",
+  "dove": "riquadro del passo in basso",
+  "difetto": "Il riquadro copre metà della tua carta e le scritte dei pulsanti «Sto» e «Cambio»: ai lati spuntano due pezzi gialli senza testo.",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-asino-computer-05.png, prova-asino-telefono-05.png",
+  "dove": "riquadro del passo in basso",
+  "difetto": "Sul computer il riquadro copre la fine dell'etichetta «Pesca da Zio Pino» (si legge «Zio Pinc»), la quarta e quinta carta da pescare e due carte della mano; sul telefono copre metà delle carte da pescare e tutta la mano, mentre la fascia dice «Tocca a te».",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-asino-telefono-01.png, prova-asino-telefono-02.png",
+  "dove": "riquadro del passo in alto",
+  "difetto": "Il riquadro copre la barra del titolo e quasi tutti i posti degli avversari: di Zio Pino, da cui il passo 2 dice di pescare, resta visibile solo l'etichetta «4» delle coppie.",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-asino-computer-03.png, prova-asino-computer-04.png, prova-asino-telefono-03.png, prova-asino-telefono-04.png",
+  "dove": "tavolo, riga dell'ultima mossa",
+  "difetto": "Testo «Tu pesca da Zio Pino»: verbo sbagliato con «tu» (dovrebbe essere «Tu peschi» o «Peschi»).",
+  "gravita": "media",
+  "g": "D"
+ },
+ {
+  "file": "prova-asino-computer-03.png, prova-asino-computer-04.png, prova-asino-telefono-03.png, prova-asino-telefono-04.png",
+  "dove": "riga «Coppia!» sotto «Tocca a Nonna Ada»",
+  "difetto": "Le due carte accanto a «Coppia!» sono minuscole: semi e numeri quasi non si leggono (le stesse carte sono già grandi sul tavolo).",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-briscola-computer-01.png, prova-briscola-computer-04.png, prova-briscola-computer-06.png, prova-briscola-telefono-01.png, prova-briscola-telefono-04.png, prova-briscola-telefono-06.png",
+  "dove": "segnapunti in alto, icona del seme di briscola al centro",
+  "difetto": "L'icona del bastone non è al centro della barra: è spostata a sinistra di circa 28 px (computer: 612 invece di 640; telefono: 167 invece di 195).",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-briscola-computer-03.png, prova-briscola-telefono-03.png",
+  "dove": "carta trascinata dalla mano disegnata",
+  "difetto": "Il passo dice «Gioca il due di spade» ed è evidenziato il due di spade, ma la carta che la mano disegnata trascina è il cavallo di coppe (dubbio: può essere un'animazione fotografata a metà).",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-briscola-computer-06.png, prova-briscola-telefono-06.png",
+  "dove": "riga di stato sotto il tavolo",
+  "difetto": "Sotto il tavolo c'è solo l'animale con la parola «Prendi», senza soggetto, mentre negli altri passi la riga è una frase («Tocca a Nonna Ada») (dubbio).",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-asino-computer-03.png, prova-briscola-computer-04.png, prova-burraco-computer-03.png, prova-burraco-computer-05.png, prova-burraco-computer-07.png, prova-cucu-computer-03.png, prova-asino-telefono-03.png, prova-briscola-telefono-04.png, prova-burraco-telefono-03.png, prova-burraco-telefono-05.png, prova-burraco-telefono-07.png, prova-cucu-telefono-03.png",
+  "dove": "riquadro giallo «Fatto.»",
+  "difetto": "Nel riquadro «Fatto.» c'è solo il pulsante «Indietro» spento a sinistra e metà riga vuota a destra; il contatore resta sul passo appena fatto (dubbio: è uno stato di passaggio di pochi istanti).",
+  "gravita": "bassa",
+  "g": "D"
+ },
+ {
+  "file": "prova-rubamazzo-computer-04.png, prova-rubamazzo-computer-05.png, prova-rubamazzo-computer-06.png, prova-rubamazzo-computer-08.png, prova-rubamazzo-computer-09.png",
+  "dove": "tavolo, in basso al centro (il tuo mazzetto, accanto a «30 carte»)",
+  "difetto": "Quando sul tavolo compare la riga della carta giocata, il posto del tuo mazzetto scende e viene tagliato dal bordo basso del tavolo: il riquadro tratteggiato non ha più il lato di sotto e, quando c'è il tre di bastoni (06, 08, 09), la carta è tagliata in basso. Nei passi 01-03 lo stesso riquadro entra tutto.",
+  "gravita": "media",
+  "g": "E1"
+ },
+ {
+  "file": "prova-rubamazzo-computer-08.png, prova-rubamazzo-computer-09.png, prova-rubamazzo-telefono-08.png, prova-rubamazzo-telefono-09.png",
+  "dove": "sotto il tavolo, riga di stato",
+  "difetto": "Si legge «Tu ruba a Nonna Ada»: il verbo è sbagliato (negli altri passi la stessa riga dice «Prendi» e «Prende Nonna Ada»).",
+  "gravita": "media",
+  "g": "E1"
+ },
+ {
+  "file": "prova-rubamazzo-telefono-08.png, prova-rubamazzo-telefono-09.png, prova-rubamazzo-computer-08.png, prova-rubamazzo-computer-09.png",
+  "dove": "tavolo, fascia gialla «Mazzo rubato»",
+  "difetto": "La fascia «Mazzo rubato» resta sopra le carte: sul telefono copre la metà bassa della carta giocata (quattro di bastoni) e tocca in alto le due carte del tavolo; sul computer copre le carte coperte di Nonna Ada e tocca la carta giocata. Resta così anche nell'ultimo passo (09).",
+  "gravita": "media",
+  "g": "E1"
+ },
+ {
+  "file": "prova-rubamazzo-computer-07.png, prova-rubamazzo-telefono-07.png",
+  "dove": "riquadro bianco del passo 6, in mezzo al tavolo",
+  "difetto": "Il riquadro del passo sta in mezzo al tavolo e copre le carte scoperte (se ne vede solo la striscia alta) e quasi tutto il tuo mazzetto, di cui spunta un pezzetto sotto il riquadro.",
+  "gravita": "media",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scala-40-computer-05.png",
+  "dove": "riquadro bianco del passo 4, fra tavolo e mano",
+  "difetto": "Il riquadro del passo copre la fascia «Tocca a te / Prima devi aprire con 40 punti» ma non del tutto: sotto il riquadro spunta una striscia marrone della fascia con le due code.",
+  "gravita": "media",
+  "g": "E1"
+ },
+ {
+  "file": "prova-mercante-in-rete-telefono-05.png",
+  "dove": "pulsante giallo in fondo",
+  "difetto": "Il testo del pulsante va a capo male: «Aggiudica a Nonna / Ada per» su due righe a sinistra e «1 gettone» staccato a destra su una riga sola; la frase si legge spezzata.",
+  "gravita": "media",
+  "g": "E1"
+ },
+ {
+  "file": "prova-mercante-in-rete-computer-03.png, prova-mercante-in-rete-computer-04.png, prova-mercante-in-rete-computer-06.png, prova-mercante-in-rete-computer-08.png, prova-mercante-in-rete-computer-09.png, prova-mercante-in-rete-computer-10.png",
+  "dove": "barra larga in fondo allo schermo, sotto il riquadro del passo",
+  "difetto": "Il riquadro del passo copre il centro della barra dell'azione, proprio dove sta la scritta: la barra (scura in 03-04, gialla negli altri) sembra un pulsante vuoto lungo tutto lo schermo.",
+  "gravita": "media",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scopa-computer-05.png, prova-scopa-computer-09.png, prova-scopa-telefono-05.png, prova-scopa-telefono-09.png",
+  "dove": "tavolo, sotto le quattro carte, accanto a «30 carte»",
+  "difetto": "La carta piccola giocata sta sopra la scritta «Prendi…», che resta tagliata («Prenc», «Pre…e»), e tocca l'etichetta «30 carte»; la carta presa è sollevata e copre il bordo della carta vicina. Sembra la schermata presa a metà del movimento, ma nel 09 è l'ultimo passo e resta così.",
+  "gravita": "media",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scala-40-telefono-03.png, prova-scala-40-telefono-06.png, prova-scala-40-telefono-07.png, prova-scala-40-telefono-08.png",
+  "dove": "i tre posti in alto sul tavolo",
+  "difetto": "I tre posti uguali sono impaginati in modo diverso: «Nonna Ada» ha il nome sotto la faccia, «Zio Pino» e «Lella» hanno il nome a fianco della faccia.",
+  "gravita": "media",
+  "g": "E1"
+ },
+ {
+  "file": "prova-rubamazzo-computer-01.png, prova-rubamazzo-telefono-01.png, prova-scopa-computer-01.png, prova-scopa-telefono-01.png, prova-scala-40-computer-01.png, prova-scala-40-computer-02.png, prova-scala-40-telefono-01.png, prova-scala-40-telefono-02.png",
+  "dove": "tavolo e mano, primo passo",
+  "difetto": "Dubbio (forse è solo la schermata presa mentre le carte si distribuiscono): le carte sono ancora in volo, sparse e accavallate; la cornice gialla taglia le carte a metà, una carta copre «30 carte», e il testo dice «4 carte scoperte» o «Hai 13 carte» mentre se ne vedono 3 o 6. In Scala 40 il passo 2 ha ancora le carte di destra storte.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-mercante-in-rete-telefono-01.png, prova-mercante-in-rete-telefono-02.png, prova-mercante-in-rete-telefono-05.png, prova-mercante-in-rete-telefono-07.png, prova-mercante-in-rete-telefono-08.png, prova-mercante-in-rete-telefono-09.png, prova-mercante-in-rete-telefono-10.png, prova-mercante-in-rete-computer-08.png, prova-mercante-in-rete-computer-09.png, prova-mercante-in-rete-computer-10.png",
+  "dove": "nome sotto la figura delle carte",
+  "difetto": "I nomi che vanno su due righe («La Castellana», «Il Pappagallo», «Il Bersagliere», «La Paradisea», «La Caravella») arrivano a toccare il bordo basso della carta, senza il margine che hanno i nomi su una riga.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-mercante-in-rete-computer-09.png, prova-mercante-in-rete-telefono-09.png",
+  "dove": "testo del passo 6",
+  "difetto": "Il testo dice «la figura «castellana»» in minuscolo, mentre fascia e carta nella stessa schermata dicono «La Castellana».",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-mercante-in-rete-computer-05.png, prova-mercante-in-rete-telefono-05.png, prova-mercante-in-rete-computer-07.png, prova-mercante-in-rete-telefono-07.png",
+  "dove": "riquadro del passo in alto sul tavolo",
+  "difetto": "Il riquadro copre i posti di Nonna Ada e Zio Pino proprio nel passo che parla di Nonna Ada; nel 07 la riga dei loro gettoni e carte spunta tagliata a metà sotto il riquadro.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scala-40-computer-08.png, prova-scala-40-telefono-08.png",
+  "dove": "giochi calati di Zio Pino sul tavolo",
+  "difetto": "Le carte dei giochi calati sono molto piccole e accavallate: delle prime si vede solo una striscia e non si legge che carte sono; le etichette «J♠» e «Q♥» stanno a cavallo del bordo alto delle carte. Sul telefono il segno di spunta «aperto» esce dall'angolo del posto di Zio Pino.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scala-40-computer-05.png",
+  "dove": "cornice gialla sul pozzo",
+  "difetto": "Il bollino «2» copre l'indice della carta del pozzo (il 4 di cuori) e la cornice scende fino sotto la scritta «Pozzo» lasciando un vuoto dentro.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scala-40-computer-01.png, prova-scala-40-computer-03.png, prova-scala-40-computer-06.png",
+  "dove": "tavolo, in alto a sinistra",
+  "difetto": "Dubbio: l'etichetta «Tu» sta a filo del bordo sinistro (x 40) mentre «Nessun gioco» comincia molto più a destra (x 212): le due scritte della stessa zona non sono allineate.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scala-40-telefono-02.png, prova-scala-40-telefono-05.png",
+  "dove": "tallone e pozzo sul tavolo del telefono",
+  "difetto": "Dubbio: il testo del passo dice «Pesca dal tallone» e «poi il pozzo», ma sul telefono i due mazzi non hanno le scritte «Tallone» e «Pozzo» che ci sono sul computer.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scopone-computer-01.png",
+  "dove": "testo del passo 1",
+  "difetto": "«Giochi in coppia con Nonna Ada, seduto di fronte»: per Nonna Ada ci vuole «seduta».",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scopone-computer-01.png, prova-scopone-computer-04.png, prova-scopone-computer-05.png",
+  "dove": "posto di Nonna Ada in alto",
+  "difetto": "Il pallino giallo della coppia è attaccato alla faccia e al nome, senza spazio; nei posti di Lella e Zio Pino il quadratino della coppia sta sull'angolo e tocca il cerchio della faccia.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scopa-computer-04.png, prova-scopa-telefono-04.png, prova-scopa-computer-08.png, prova-scopa-telefono-08.png",
+  "dove": "riga di stato sotto il tavolo",
+  "difetto": "La stessa riga dice una volta «Prendi re» (a parole) e una volta «Prendi 3» (in cifra).",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-rubamazzo-computer-04.png, prova-rubamazzo-computer-05.png, prova-rubamazzo-computer-06.png, prova-rubamazzo-telefono-04.png, prova-rubamazzo-telefono-05.png, prova-rubamazzo-telefono-06.png",
+  "dove": "carta giocata sotto la fascia di Nonna Ada",
+  "difetto": "La carta giocata tocca il bordo basso della fascia di Nonna Ada (nel 06 tocca la cornice gialla), senza spazio in mezzo.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-scopa-computer-06.png, prova-scopa-telefono-06.png",
+  "dove": "cornice gialla intorno alle quattro carte del tavolo",
+  "difetto": "La cornice gialla è attaccata alle carte, senza margine: le carte toccano il bordo della cornice.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-mercante-in-rete-computer-03.png, prova-mercante-in-rete-computer-06.png, prova-mercante-in-rete-computer-08.png, prova-mercante-in-rete-telefono-03.png, prova-mercante-in-rete-telefono-06.png, prova-mercante-in-rete-telefono-08.png, prova-rubamazzo-computer-04.png, prova-rubamazzo-computer-08.png, prova-rubamazzo-telefono-04.png, prova-rubamazzo-telefono-08.png, prova-scala-40-computer-03.png, prova-scala-40-computer-06.png, prova-scala-40-telefono-03.png, prova-scala-40-telefono-06.png, prova-scopa-computer-04.png, prova-scopa-computer-08.png, prova-scopa-telefono-04.png, prova-scopa-telefono-08.png, prova-scopone-computer-04.png",
+  "dove": "riquadro giallo «Fatto.»",
+  "difetto": "Dubbio: nel riquadro «Fatto.» c'è solo «Indietro» sbiadito a sinistra e la metà destra della riga dei pulsanti resta vuota; il riquadro sembra a metà.",
+  "gravita": "bassa",
+  "g": "E1"
+ },
+ {
+  "file": "prova-tombola-computer-04.png, prova-tombola-telefono-04.png",
+  "dove": "riquadro del giro di prova, testo del passo 3 di 7",
+  "difetto": "Il passo dice «È uscito il 89.» mentre il nastro nella stessa schermata dice giusto «È uscito l'89»: davanti a 89 (ottantanove) ci vuole l'articolo con l'apostrofo. Errore di testo, non di impaginazione.",
+  "gravita": "media",
+  "g": "E2"
+ },
+ {
+  "file": "prova-trentuno-computer-03.png, prova-trentuno-computer-04.png, prova-trentuno-computer-05.png, prova-trentuno-computer-06.png, prova-trentuno-telefono-03.png, prova-trentuno-telefono-04.png, prova-trentuno-telefono-05.png, prova-trentuno-telefono-06.png",
+  "dove": "scritta al centro del tavolo, sotto i posti",
+  "difetto": "Si legge «Tu pesca dal mazzo» e «Tu scarta»: il verbo è alla terza persona con il soggetto «Tu» (dovrebbe essere «Peschi dal mazzo» / «Scarti» o simile). Sembra la frase «<nome> pesca» riempita con «Tu». Errore di testo.",
+  "gravita": "media",
+  "g": "E2"
+ },
+ {
+  "file": "prova-tressette-telefono-01.png, prova-tressette-telefono-03.png, prova-tressette-telefono-04.png, prova-tressette-telefono-05.png, prova-tressette-telefono-06.png, prova-tressette-telefono-07.png",
+  "dove": "fila dei tre posti in alto sul tavolo (telefono)",
+  "difetto": "Il posto di Zio Pino ha due pastiglie in più (stella 0 e prese 0) ed è alto quasi il doppio degli altri due; Lella, che sul computer ha le stesse pastiglie, sul telefono non le ha. I tre riquadri uguali hanno altezze diverse e la fila risulta storta.",
+  "gravita": "media",
+  "g": "E2"
+ },
+ {
+  "file": "prova-sette-e-mezzo-computer-01.png, prova-sette-e-mezzo-computer-02.png, prova-sette-e-mezzo-computer-07.png, prova-sette-e-mezzo-computer-08.png",
+  "dove": "riquadro del giro di prova in basso, sopra la mano del giocatore",
+  "difetto": "Il riquadro bianco copre la metà bassa della carta del giocatore e taglia a metà le pastiglie «1 punto» e «Banco» (in 01 e 02 se ne vede solo la riga alta; in 08 la pastiglia dei punti sparisce del tutto) e i due pulsanti in fondo («Prossi…» a sinistra e «…li» a destra in 07 e 08). In 07 il passo dice «Hai 6» proprio mentre i punti sono mezzo coperti.",
+  "gravita": "media",
+  "g": "E2"
+ },
+ {
+  "file": "prova-tombola-computer-03.png, prova-tombola-computer-04.png, prova-tombola-computer-06.png, prova-tombola-computer-08.png, prova-tombola-computer-09.png, prova-tombola-computer-10.png",
+  "dove": "riquadro del giro di prova in basso al centro",
+  "difetto": "Il riquadro sta a cavallo fra tabellone e cartelle: copre le caselle 78-80 e 88-90 del tabellone (in 04 il passo «È uscito il 89» copre proprio la casella 89) e la metà sinistra del pulsante «Estrai»; in 09 copre anche 68-70.",
+  "gravita": "media",
+  "g": "E2"
+ },
+ {
+  "file": "prova-scopone-computer-06.png, prova-scopone-computer-08.png, prova-scopone-computer-09.png, prova-tressette-computer-01.png, prova-tressette-computer-04.png, prova-tressette-computer-05.png, prova-tressette-computer-06.png, prova-tressette-computer-07.png, prova-trentuno-computer-03.png, prova-trentuno-computer-05.png, prova-trentuno-computer-06.png, prova-trentuno-computer-07.png",
+  "dove": "riquadro del giro di prova in basso, sopra la mano (computer)",
+  "difetto": "Sul computer il riquadro è largo 410 px e sta al centro in basso: copre da 4 a 7 carte centrali della mano, lasciando visibili solo quelle ai lati. In tressette-01 restano visibili 3 carte su 10, in scopone-06 il passo parla di che cosa si può prendere ma le carte con cui prendere sono coperte; in trentuno-07 taglia le pastiglie dei punti («…nari 13», «…ade 5») e copre mazzo e pozzo.",
+  "gravita": "media",
+  "g": "E2"
+ },
+ {
+  "file": "prova-scopone-computer-06.png",
+  "dove": "bordo alto del riquadro del giro di prova e nastro «Tocca a te»",
+  "difetto": "Il bordo alto del riquadro bianco tocca il fondo del nastro «Tocca a te» (zero spazio fra i due, il nastro sembra appoggiato sul riquadro).",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "prova-scopone-telefono-08.png, prova-scopone-telefono-09.png",
+  "dove": "carte al centro del tavolo e fila dei posti in alto (telefono)",
+  "difetto": "Il due di bastoni in tavola sale fino a toccare il bordo basso dei posti di Lella e Nonna Ada (in 09 lo copre di qualche pixel): carta e posti senza spazio fra loro. Dubbio: può essere il momento della presa in movimento.",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "prova-sette-e-mezzo-computer-03.png, prova-sette-e-mezzo-computer-05.png, prova-trentuno-computer-01.png, prova-trentuno-computer-02.png, prova-trentuno-computer-04.png, prova-tressette-computer-03.png",
+  "dove": "riquadro del giro di prova in alto, sopra i posti del tavolo",
+  "difetto": "Quando il riquadro va in alto copre la testa dei posti: gli animali e i gettoni dei tre giocatori nel Sette e mezzo (si vedono solo mezzi cerchi), gli animali di Zio Pino e Nonna Ada nel Trentuno, l'animale di Nonna Ada nel Tressette. Il tavolo ha molto spazio libero ai lati.",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "prova-sette-e-mezzo-computer-06.png, prova-sette-e-mezzo-computer-07.png, prova-sette-e-mezzo-computer-08.png",
+  "dove": "colonne dei tre posti sul tavolo a fine mano (computer)",
+  "difetto": "Le colonne dei posti con esito, gettoni, punti e carte sono alte quanto tutto il feltro: partono a 15 px dal bordo alto e finiscono attaccate al bordo basso del tavolo (nessun margine sotto le carte), mentre ai lati il tavolo è vuoto per 430 px per parte.",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "prova-sette-e-mezzo-computer-03.png, prova-sette-e-mezzo-computer-05.png, prova-sette-e-mezzo-telefono-04.png, prova-sette-e-mezzo-telefono-05.png",
+  "dove": "etichetta «Coperta» sotto la carta del giocatore",
+  "difetto": "L'etichetta «Coperta» è attaccata al bordo basso della cornice della carta, senza spazio (in telefono-04 è anche tagliata a metà dal riquadro «Fatto.»).",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "prova-sette-e-mezzo-telefono-01.png, prova-sette-e-mezzo-telefono-02.png, prova-sette-e-mezzo-telefono-03.png, prova-sette-e-mezzo-telefono-04.png, prova-sette-e-mezzo-telefono-06.png, prova-sette-e-mezzo-telefono-07.png, prova-sette-e-mezzo-telefono-08.png",
+  "dove": "titolo in alto (telefono)",
+  "difetto": "Il titolo «Sette e mezzo» va a capo su due righe («Sette e» / «mezzo») perché le due pastiglie dei gettoni e della mano gli tolgono spazio; gli altri giochi hanno il titolo su una riga. Dubbio: si legge bene, ma la testata è diversa dalle altre.",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "prova-trentuno-computer-01.png, prova-trentuno-telefono-01.png",
+  "dove": "cornice gialla che evidenzia la zona della mano",
+  "difetto": "La cornice dell'evidenziazione prende tutta la parte bassa dello schermo: se ne vede solo la riga alta, che corre da bordo a bordo, mentre i lati e il fondo escono dallo schermo. Sembra una riga gialla tirata sotto il tavolo più che una cornice. Dubbio.",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "prova-tressette-computer-02.png",
+  "dove": "nastro «Tocca a te» e cornice gialla attorno alla mano",
+  "difetto": "Il fondo del nastro «Tocca a te» tocca il bordo alto della cornice gialla che evidenzia la mano, e la cornice arriva a 10 px dal fondo dello schermo (ai lati ha 25 px).",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "prova-tombola-computer-09.png, prova-tombola-telefono-09.png",
+  "dove": "angolo in alto a sinistra dello schermo",
+  "difetto": "Nell'angolo a 0,0 spunta un pezzetto di arco giallo-arancio (un elemento quasi tutto fuori dallo schermo, forse la cornice di evidenziazione di un elemento che non c'è o la mano disegnata). Dubbio: è piccolo, ma c'è solo al passo 6 di 7 e in tutti e due i formati.",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "prova-tombola-computer-01.png, prova-tombola-computer-02.png, prova-tombola-computer-05.png, prova-tombola-computer-07.png",
+  "dove": "tabellone a sinistra (computer)",
+  "difetto": "Il bordo di legno del tabellone arriva a 6 px dal fondo dello schermo, mentre a sinistra ha 16 px e in alto 70: in basso è quasi attaccato al bordo. Dubbio.",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "prova-scopone-computer-08.png, prova-scopone-telefono-04.png, prova-scopone-telefono-08.png, prova-sette-e-mezzo-computer-04.png, prova-sette-e-mezzo-computer-06.png, prova-sette-e-mezzo-telefono-04.png, prova-sette-e-mezzo-telefono-06.png, prova-tombola-computer-03.png, prova-tombola-computer-06.png, prova-tombola-computer-08.png, prova-tombola-telefono-03.png, prova-tombola-telefono-06.png, prova-tombola-telefono-08.png, prova-trentuno-computer-03.png, prova-trentuno-computer-05.png, prova-trentuno-telefono-03.png, prova-trentuno-telefono-05.png, prova-tressette-computer-04.png, prova-tressette-telefono-04.png",
+  "dove": "riquadro giallo «Fatto.»",
+  "difetto": "Nel riquadro «Fatto.» c'è solo «Indietro» spento a sinistra e metà riga vuota a destra, dove negli altri passi sta il secondo pulsante: il riquadro sembra monco. Dubbio: è uno stato di passaggio di un attimo.",
+  "gravita": "bassa",
+  "g": "E2"
+ },
+ {
+  "file": "hub-16c-tv-coppie.png",
+  "dove": "fascia in basso a sinistra, seconda riga di spiegazione",
+  "difetto": "La riga «Ognuno vede le sue carte sul telefono.» è tagliata a metà dal bordo basso dello schermo (si vede solo la parte alta delle lettere e dell'icona). Con le due coppie la colonna di destra è più alta e spinge la fascia fuori dallo schermo 1920x1080.",
+  "gravita": "alta",
+  "g": "F"
+ },
+ {
+  "file": "hub-16i-telefono-nuovo-gioca.png",
+  "dove": "tavolo, sotto il mazzo",
+  "difetto": "L'etichetta «Briscola: coppe» è tagliata dal bordo basso del tavolo: se ne vede solo una striscia sopra la cornice marrone, il testo non si legge. Il mazzo arriva quasi a toccare la cornice.",
+  "gravita": "alta",
+  "g": "F"
+ },
+ {
+  "file": "uscita-4-di-nuovo-al-tavolo.png",
+  "dove": "sotto il tavolo: mano e nastro «Tocca a te»",
+  "difetto": "Le carte della mano sono ammucchiate a sinistra: una carta grande copre metà del nastro («…a te», la parola «Tocca» non si legge) e una seconda carta le sta sopra, tagliata in alto dal bordo del tavolo. Accanto al mazzo manca la carta di briscola. Dubbio: può essere lo scatto preso durante l'animazione della distribuzione, ma così la schermata è illeggibile.",
+  "gravita": "alta",
+  "g": "F"
+ },
+ {
+  "file": "hub-06a-silenzioso.png",
+  "dove": "menu del tavolo scorso, riga «Codice del posto»",
+  "difetto": "Il pulsante tondo di chiusura (X) resta fermo sopra il contenuto che scorre e copre l'ultima cifra del codice del posto («7840»: lo 0 è sotto la X).",
+  "gravita": "alta",
+  "g": "F"
+ },
+ {
+  "file": "rete-telefono-senza-rete.png,rete-telefono-strada-morta.png",
+  "dove": "tavolo sul telefono con l'avviso «Non c'è connessione» in alto",
+  "difetto": "L'avviso in alto accorcia il tavolo: il mazzo scende fino a toccare (in strada-morta a uscire di qualche pixel da) il bordo basso del tavolo e l'etichetta «Briscola: coppe» sotto il mazzo non si vede più.",
+  "gravita": "alta",
+  "g": "F"
+ },
+ {
+  "file": "uscita-7-la-partita-continua.png",
+  "dove": "tavolo, barra dell'avversario in alto",
+  "difetto": "Le due carte giocate stanno sopra la barra di Bruno: coprono l'etichetta «Computer» (si legge solo «Con») e arrivano attaccate al ventaglio delle sue carte.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "uscita-6-anna-legge-chi-ha-lasciato.png,uscita-5-lasci-la-partita.png",
+  "dove": "tavolo, etichetta della briscola",
+  "difetto": "La carta giocata copre la fine dell'etichetta «Briscola: denari» (in uscita-6 la parola «denari» è tagliata a metà dalla carta, in uscita-5 si legge solo «Briscola»).",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "uscita-6-anna-legge-chi-ha-lasciato.png",
+  "dove": "in basso, avviso «Bruno ha lasciato: gioca il computer.»",
+  "difetto": "L'avviso scuro copre quasi tutta la mano: delle due carte si vede solo la striscia in alto e un pezzetto sotto. Finché l'avviso resta, le carte non si riconoscono.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "uscita-4-di-nuovo-al-tavolo.png,uscita-5-lasci-la-partita.png,uscita-6-anna-legge-chi-ha-lasciato.png,uscita-7-la-partita-continua.png",
+  "dove": "tavolo sul telefono (da solo contro il computer)",
+  "difetto": "Mazzo, briscola e carte giocate sono tutti stretti nell'angolo in alto a sinistra del tavolo e si sovrappongono a barra ed etichette, mentre la metà bassa del tavolo resta vuota. Dubbio sulla causa (posizione voluta del mazzo), ma lo spazio è usato male.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "hub-04g-reazione-tv.png",
+  "dove": "colonna «Al tavolo» a destra",
+  "difetto": "Il fumetto della reazione «Ciao a tutti!» copre l'animale e il nome di Anna e taglia l'etichetta «Capotavola» (si legge «apotavola»); il bordo sinistro del fumetto entra anche sopra l'angolo del codice QR.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "hub-10-tombola-tv.png",
+  "dove": "colonna «Premi» a destra",
+  "difetto": "Il cartellino «Terno · Anna» appare sopra l'elenco dei premi: copre «Quaterna», «In palio» e «Cinquina» con testo su testo, e sotto il cartellino si leggono ancora le scritte coperte.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "hub-12-tombola-fine.png",
+  "dove": "in cima al riquadro di fine partita",
+  "difetto": "La coppa è quasi tutta nascosta dietro il nastro «Tombola di Carla»: ne spunta solo il bordo in alto. Sul telefono (hub-09) la coppa sta intera sopra il nastro.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "hub-15c-tv-zia-scollegata.png,hub-16e-tv-partita-coppie.png",
+  "dove": "tavolo TV, posto di sinistra e mazzo",
+  "difetto": "Il riquadro del giocatore di sinistra (Nonna Ada / Zio Pino) finisce esattamente dove comincia il mazzo: i due elementi si toccano senza spazio, mentre a destra il riquadro dell'altro giocatore ha molto vuoto intorno. Mazzo e briscola restano spostati a sinistra del centro.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "rete-tv-senza-rete.png",
+  "dove": "sotto il tavolo, al centro",
+  "difetto": "L'avviso «Non c'è connessione. Riprovo appena torna.» prende il posto della pastiglia «Tocca a…» e sale sopra la cornice bassa del tavolo (si sovrappone al bordo marrone); finché c'è l'avviso non si vede di chi è il turno.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "hub-05-salotto-tv.png,hub-04g-reazione-tv.png",
+  "dove": "fascia in basso a sinistra",
+  "difetto": "La riga «Ognuno vede le sue carte sul telefono.» è attaccata al bordo basso dello schermo (circa 10 px di margine contro i 96 px ai lati); la frase sopra va a capo lasciando «TV.» da sola sulla seconda riga.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "uscita-2-inizio-partita-in-corso.png,uscita-3-inizio-tocca-a-te.png",
+  "dove": "intestazione della pagina iniziale",
+  "difetto": "Con il codice del tavolo in cima l'intestazione si spezza su due righe: logo e pastiglia «→ UQJVM» sopra, animale, coppa e aiuto sotto, tutti spinti a sinistra. La pastiglia non è né centrata né allineata a destra e i tre pulsanti tondi non sono più in linea con il logo.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "hub-15-pc-tavolo-sparito.png,rete-tv-non-trovato.png",
+  "dove": "pagina «Tavolo non trovato» su schermo grande",
+  "difetto": "Titolo, frase e pulsante stanno nel terzo alto dello schermo e sotto restano due terzi vuoti: il blocco non è centrato in verticale. Su 1366x768 testo e pulsante sono anche piccoli rispetto allo schermo.",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "hub-12c-invita.png",
+  "dove": "foglio «Invita», in basso",
+  "difetto": "Il titolo «Chi è lontano» tocca il pulsante fisso «Manda il link»: fra la scritta e il pulsante non c'è spazio (meno di 10 px).",
+  "gravita": "media",
+  "g": "F"
+ },
+ {
+  "file": "hub-16b-coppie-papa.png,hub-16a-coppie-noi-loro.png,hub-16d-scambia.png",
+  "dove": "tavolo ovale delle coppie, posto in alto a destra",
+  "difetto": "Il nome «Nonna Ada» finisce sopra la cornice marrone del tavolo (le ultime lettere stanno sul bordo); in hub-16b anche «Loro» arriva a pochi pixel dalla cornice. L'etichetta «Computer» copre la parte bassa dell'animale.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-09b-aspetta-di-sedersi.png",
+  "dove": "tavolo ovale, posti e scritta sotto",
+  "difetto": "Il nome «Bruno» sta sopra la cornice marrone del tavolo; sotto il posto di Carla la pastiglia «Cambia», il nome e la frase «Entri alla prossima partita.» sono impilati quasi senza spazio.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-16c-tv-coppie.png",
+  "dove": "colonna «Al tavolo»",
+  "difetto": "Righe dello stesso elenco composte in modo diverso: «Mamma» e «Nonna Ada» hanno l'etichetta («Capotavola», «Computer») a capo sotto il nome, «Zio Pino» ha «Computer» sulla stessa riga. Le righe hanno altezze diverse.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-16c-tv-coppie.png,rete-tv-salotto-senza-rete.png",
+  "dove": "passo 1 a sinistra",
+  "difetto": "La riga «oppure apri 127.0.0.1:… e scrivi il codice» va a capo lasciando «codice» da solo, mentre in hub-15f sta su una riga; il numero 1 e la freccia restano centrati su tre righe.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "rete-tv-salotto-senza-rete.png",
+  "dove": "in alto, fra logo e titolo",
+  "difetto": "L'avviso «Non c'è connessione» è infilato accanto al logo e arriva a circa 15 px dal titolo «Siediti al tavolo»; non è allineato a nessun altro elemento. Dubbio.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-01-inizio.png,uscita-2-inizio-partita-in-corso.png,uscita-3-inizio-tocca-a-te.png",
+  "dove": "fila «I più giocati»",
+  "difetto": "La prima scheda (Briscola) parte dal bordo sinistro dello schermo, senza il margine che hanno titolo, pulsanti e tutto il resto della pagina.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-02-catalogo-tv.png",
+  "dove": "fila dei filtri in alto",
+  "difetto": "L'ultimo filtro «In tanti» è tagliato sul lato destro dal margine della pagina (il bordo arrotondato è mozzato), senza un segno che la fila scorre. Dubbio: la fila scorre.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-04-tavolo-telefono.png",
+  "dove": "in alto a destra, pulsante «…»",
+  "difetto": "Intorno al pulsante tondo del menu c'è un riquadro bianco quadrato che tocca il bordo alto dello schermo. Dubbio: può essere il segno del fuoco o un'evidenziazione della prova.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-04-tavolo-telefono.png,hub-04a-tavolo-amici.png,hub-15b-scopone-in-due.png,hub-15g-elenco-scollegato.png",
+  "dove": "riquadro «Giocatori», righe dei posti vuoti",
+  "difetto": "I pulsanti «Invita» e «Computer» finiscono circa 25 px prima del margine destro dove arrivano le linee di separazione e il link «Cambia»: il bordo destro non è allineato.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-04-tavolo-telefono.png,hub-13c-tavolo-computer.png,hub-15a-nomi-pronti.png,hub-15e-in-cinque.png",
+  "dove": "pulsante principale in basso («Via!», «Siediti», «Scegli il gioco»)",
+  "difetto": "Il pulsante principale è più stretto dei riquadri sopra (margine laterale 79 px contro 53 px): i bordi non sono in linea.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-09-fine-telefono.png,hub-13-solo-fine.png",
+  "dove": "fine partita sul telefono, pulsanti «Le prese» e «Controlla»",
+  "difetto": "La coppia di pulsanti ha margini laterali più larghi (111 px) del riquadro del livello sopra e dei pulsanti «Ancora una» / «Cambia gioco» sotto (53 px). «Cambia gioco» ha il testo più piccolo di «Ancora una».",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-13-solo-fine.png",
+  "dove": "riga di Nonna Ada nel punteggio",
+  "difetto": "L'etichetta «Computer» sotto il nome è rientrata rispetto al nome (parte più a destra); il pulsante «Ultima smazzata» è allineato a sinistra mentre tutto il resto della pagina è centrato o a tutta larghezza. Dubbio sul secondo punto.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-09c-cambia-gioco.png,hub-13b-livello.png",
+  "dove": "pulsante di chiusura (X) del foglio",
+  "difetto": "Il cerchio della X scende sopra l'angolo in alto a destra del primo elemento del foglio (la scheda «Scopa», la casella «Bravo»): si toccano o si sovrappongono di qualche pixel.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-09c-cambia-gioco.png",
+  "dove": "elenco dei giochi",
+  "difetto": "I numeri di giocatori e minuti non sono in colonna: l'icona delle persone parte da un punto diverso in ogni riga, e nelle righe con «con il computer» stanno in alto invece che a metà.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-04c-menu-tavolo.png,hub-06a-silenzioso.png,uscita-1-menu-due-uscite.png",
+  "dove": "menu del tavolo, riga «Conferma la carta»",
+  "difetto": "La riga «Conferma la carta» manda le due scelte a capo su una seconda riga allineata a destra, mentre la riga uguale «Tovaglia» le tiene sulla stessa riga: due righe dello stesso tipo composte in modo diverso.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-04f-chi-sei.png,hub-12c-invita.png,hub-04b-aiuto-tv.png",
+  "dove": "testata dei fogli chiari",
+  "difetto": "Il titolo del foglio e il pulsante X non sono alla stessa altezza: la X è più in basso del titolo di 30-35 px. In hub-04b il titolo va a capo lasciando «TV» da sola.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-15b-scopone-in-due.png",
+  "dove": "riquadro «Regole», prima riga",
+  "difetto": "La domanda «Come si danno le carte?» è schiacciata in una colonna stretta su tre righe, mentre la risposta ne occupa due: la riga è alta il doppio delle altre.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-15a-nomi-pronti.png",
+  "dove": "riquadro «Al tavolo»",
+  "difetto": "Fra il titolo «Al tavolo» e la linea c'è un vuoto dove dovrebbe stare l'elenco dei giocatori (nessuno è seduto): il riquadro sembra rotto. Dubbio.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-08-fine-tv.png,rete-tv-fine.png",
+  "dove": "«Le prese» nel riquadro di fine partita",
+  "difetto": "Le carte prese sono miniature larghe circa 30 px con il numero stampato sopra la figura: da lontano sulla TV non si distinguono. Dubbio.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-12-tombola-fine.png",
+  "dove": "sfondo, elenco «Premi» a destra",
+  "difetto": "Nella riga «Quaterna» il numero 30 va a capo sotto la parola, mentre nelle altre righe il numero sta accanto: la riga è alta il doppio. Si vede anche se lo sfondo è scurito.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "rete-tv-quinta.png",
+  "dove": "centro dello schermo",
+  "difetto": "L'avviso «Hai già collegato 4 TV…» sta sopra il nome «Desco», e sotto resta scritto «Collegamento…»; lo sfondo è piatto, senza la sfumatura delle altre pagine. Dubbio.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-14-browser-vecchio.png",
+  "dove": "riquadro chiaro",
+  "difetto": "Il testo sotto il titolo è in un carattere diverso da quello dell'app e sotto l'ultima riga resta un vuoto più alto del margine sopra il titolo. Dubbio: può essere voluto per i browser vecchi.",
+  "gravita": "bassa",
+  "g": "F"
+ },
+ {
+  "file": "hub-06-mano-telefono.png,hub-15d-telefono-zia-scollegata.png,rete-telefono-rientro.png",
+  "dove": "tavolo sul telefono",
+  "difetto": "La cornice del tavolo arriva a 5 px dai bordi laterali dello schermo, mentre l'intestazione sopra ha 53 px di margine. Dubbio: può essere voluto per dare spazio al tavolo.",
+  "gravita": "bassa",
+  "g": "F"
+ }
+]

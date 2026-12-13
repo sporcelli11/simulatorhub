@@ -14,7 +14,7 @@
 03-partita#afe526a6,Partita · cards,etichetta,Mai,,
 03-partita#cda5e3ca,Partita · cards,voce per lettore di schermo,Scegli il mazzo,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#b7c1f402,Partita · cards,voce per lettore di schermo,Numero nell’angolo delle carte napoletane,,"si sente, non si vede: parole intere, niente sigle"
-03-partita#6209383c,Partita · cards,etichetta,Numero nell'angolo,,
+03-partita#706688ca,Partita · cards,etichetta,Numero nell’angolo,,
 03-partita#0067725f,Partita · numeri e conti,frase,4 giocatori a coppie,,
 03-partita#b5aeba97,Partita · numeri e conti,frase,{1} giocatori (in 4 a coppie),,"Lascia {1}: il programma ci mette un valore. {1} = g.giocatori.replace(/ in coppia$/, '')"
 03-partita#291bd459,Partita · numeri e conti,etichetta,1 giocatore,,

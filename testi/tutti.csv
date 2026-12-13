@@ -324,7 +324,7 @@
 03-partita#afe526a6,Partita · cards,etichetta,Mai,,
 03-partita#cda5e3ca,Partita · cards,voce per lettore di schermo,Scegli il mazzo,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#b7c1f402,Partita · cards,voce per lettore di schermo,Numero nell’angolo delle carte napoletane,,"si sente, non si vede: parole intere, niente sigle"
-03-partita#6209383c,Partita · cards,etichetta,Numero nell'angolo,,
+03-partita#706688ca,Partita · cards,etichetta,Numero nell’angolo,,
 03-partita#0067725f,Partita · numeri e conti,frase,4 giocatori a coppie,,
 03-partita#b5aeba97,Partita · numeri e conti,frase,{1} giocatori (in 4 a coppie),,"Lascia {1}: il programma ci mette un valore. {1} = g.giocatori.replace(/ in coppia$/, '')"
 03-partita#291bd459,Partita · numeri e conti,etichetta,1 giocatore,,
@@ -4941,17 +4941,17 @@
 40-giocatore#1744effd,Giocatore · reazioni,frase,Ciao a tutti!,,
 40-giocatore#daba544d,Giocatore · tovaglie,etichetta,Verde,,
 40-giocatore#7e3640ea,Giocatore · tovaglie,etichetta,Natale,,
-50-app-android#8872a8e3,App Android,avviso,Hai già l'ultima versione (,,
+50-app-android#955347c0,App Android,avviso,Hai già l’ultima versione (,,
 50-app-android#4b816ed8,App Android,avviso,Non riesco a controllare gli aggiornamenti. Controlla la connessione e riprova.,,
 50-app-android#cb8eee0c,App Android,titolo,Aggiornamento disponibile,,titolo: al massimo 3 parole
-50-app-android#54fc8bee,App Android,etichetta,C'è Desco,,
+50-app-android#c1258cdc,App Android,etichetta,C’è Desco,,
 50-app-android#6d99ea10,App Android,etichetta,(tu hai la,,
 50-app-android#4ba21144,App Android,pulsante,Aggiorna,,pulsante: al massimo 2 parole
 50-app-android#4a9d94f3,App Android,pulsante,Più tardi,,pulsante: al massimo 2 parole
 50-app-android#7e333b58,App Android,frase,"Per aggiornare, Desco deve poter installare app. Tocca «Consenti», accendi l’interruttore, torna qui e tocca di nuovo «Aggiorna».",,
 50-app-android#262b3b73,App Android,pulsante,Consenti,,pulsante: al massimo 2 parole
 50-app-android#6c3de538,App Android,pulsante,Annulla,,pulsante: al massimo 2 parole | compare 2 volte
-50-app-android#2cf76d59,App Android,frase,Scarico l'aggiornamento…,,
+50-app-android#175d4702,App Android,frase,Scarico l’aggiornamento…,,
 50-app-android#f124be75,App Android,avviso,Il download non è riuscito. Riprova.,,
 50-app-android#b0a98216,App Android,pulsante,Ok,,pulsante: al massimo 2 parole | compare 3 volte
 50-app-android#52355b39,App Android,avviso,La TV non ha aperto Desco. Riprova.,,

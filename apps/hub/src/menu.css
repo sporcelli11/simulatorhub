@@ -19,7 +19,8 @@ html[data-verso="indietro"] .pagina { animation-name: entra-indietro; }
 /* ---------- barra in alto (09 §4): indietro, titolo, chip o «?» (solo header.barra: «barra» è anche una misura dei tondi) ---------- */
 header.barra { display: flex; align-items: center; gap: .75rem; min-height: var(--tondo-barra); max-width: var(--larghezza-contenuto); margin: 0 auto;
   padding: 1.125rem var(--margine-pagina) 0; }
-.barra-titolo { flex: 1 1 auto; min-width: 0; margin: 0; font: var(--peso-titolo) var(--fs-titolo-piccolo)/1.05 var(--font-titoli); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-titolo { flex: 1 1 auto; min-width: 0; margin: 0; font: var(--peso-titolo) var(--fs-titolo-piccolo)/1.05 var(--font-titoli); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* il titolo lungo va a capo su due righe («Regole · / Burraco» a 360 px) invece di finire con i puntini */
 .barra-vuoto { flex: 1 1 auto; }
 .barra .chip { flex: none; }
 

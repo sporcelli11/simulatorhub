@@ -31,7 +31,7 @@ export function pageAudit(){
   const opacityOf = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
   const vis = (el) => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; return el.checkVisibility ? el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true }) : true; };
 
-  const texts = [], boxes = [], spezzate = [], entita = [];
+  const texts = [], boxes = [], spezzate = [], entita = [], tagliati = [];
   // il testo che si vede dentro un elemento: senza icone e senza i testi solo per il lettore di schermo (.solo-voce)
   const testoVisto = (el) => { let t = ''; const giu = (n) => { if (n.nodeType === 3){ t += n.textContent; return; } if (n.nodeType !== 1 || n.matches('svg, .solo-voce')) return; const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return; for (const c of n.childNodes) giu(c); }; giu(el); return t.replace(/\s+/g, ' ').trim(); };
   const primoTesto = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()){ const p = n.parentElement; if (p.closest('svg, .solo-voce, [aria-hidden="true"]') || !n.textContent.trim()) continue; if (!p.getClientRects().length) continue; return n.textContent.replace(/\s+/g, ' ').trim(); } return ''; };
@@ -59,6 +59,22 @@ export function pageAudit(){
           const righe = new Set([...rr.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
           if (righe.size > 1) spezzate.push({ el: path(el), parola: w[0] });
         }
+      }
+    }
+    // testo tagliato: il testo è più largo (o più alto) della scatola che lo taglia (puntini o taglio netto). Si guarda
+    // l'elemento e i suoi antenati che tagliano; fuori dalle carte, dai campi e da ciò che scorre apposta
+    if (!el.closest('.carta, input, textarea, select, [data-scorre]') && op > 0.05 && tagliati.length < 30){
+      const range = document.createRange(); range.selectNodeContents(el);
+      const tr = range.getBoundingClientRect();
+      for (let e = el, k = 0; e && e !== document.body && k < 6; e = e.parentElement, k++){
+        const c = getComputedStyle(e);
+        const tx = /hidden|clip/.test(c.overflowX), ty = /hidden|clip/.test(c.overflowY);
+        if (!tx && !ty) { if (/auto|scroll/.test(c.overflowX + c.overflowY)) break; continue; }
+        const b = e.getBoundingClientRect();
+        if (b.width <= 2 || /rect\(/.test(c.clip)) break;   // testo solo per il lettore di schermo (1 px, clip): non è un taglio
+        const fuoriX = tx && (tr.right > b.right + 1.5 || tr.left < b.left - 1.5 || (e === el && e.scrollWidth > e.clientWidth + 2 && tr.width > b.width + 1));
+        const fuoriY = ty && e === el && c.webkitLineClamp !== 'none' && e.scrollHeight > e.clientHeight + 2;
+        if (fuoriX || fuoriY){ tagliati.push({ el: path(el), testo: own.slice(0, 40) }); break; }
       }
     }
     // per le sovrapposizioni: i testi fuori dalle carte (le carte a ventaglio si coprono apposta)
@@ -133,7 +149,7 @@ export function pageAudit(){
     if (!((rp && rag >= 40) || (!rp && rag >= r.width / 2 - 1)) || parse(cs.backgroundColor)[3] < .5 || !vis(el)) continue;
     entita.push({ regola: 'pallino', el: path(el) });
   }
-  return { vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, texts, targets, cards, overlaps, spezzate, entita };
+  return { vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, texts, targets, cards, overlaps, spezzate, tagliati, entita };
 }
 
 /**
@@ -155,6 +171,7 @@ export function problemi(m, { schermo = 'telefono', testoMin, indiceMin, bersagl
   for (const c of m.cards) if (c.corner != null && c.cornerFont < minI && c.ctx !== 'menu') out.push(`indice di ${c.cornerFont} px < ${minI} (${c.ctx}, carta larga ${c.w})`);
   if (sovrapposizioni) for (const o of m.overlaps) out.push(`testi sovrapposti ${o.w}×${o.h}: «${o.testoA}» e «${o.testoB}»`);
   for (const w of m.spezzate || []) out.push(`parola spezzata fra due righe: «${w.parola}» (${w.el})`);
+  for (const t of m.tagliati || []) out.push(`testo tagliato: «${t.testo}» (${t.el})`);
   if (entita) out.push(...problemiEntita(m, { schermo, minT }));
   return out;
 }

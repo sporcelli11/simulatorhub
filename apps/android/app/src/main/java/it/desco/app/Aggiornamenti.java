@@ -45,7 +45,7 @@ public final class Aggiornamenti {
         int codice = v.getInt("versionCode");
         String nome = v.optString("versionName", String.valueOf(codice));
         if (codice > BuildConfig.VERSION_CODE) ui.post(() -> proponi(nome));
-        else if (!silenzioso) ui.post(() -> avviso("Hai già l'ultima versione (" + BuildConfig.VERSION_NAME + ")."));
+        else if (!silenzioso) ui.post(() -> avviso("Hai già l’ultima versione (" + BuildConfig.VERSION_NAME + ")."));
       } catch (Exception e) {
         if (!silenzioso) ui.post(() -> avviso("Non riesco a controllare gli aggiornamenti. Controlla la connessione e riprova."));
       }
@@ -55,7 +55,7 @@ public final class Aggiornamenti {
   private void proponi(String nome) {
     new AlertDialog.Builder(act)
         .setTitle("Aggiornamento disponibile")
-        .setMessage("C'è Desco " + nome + " (tu hai la " + BuildConfig.VERSION_NAME + ").")
+        .setMessage("C’è Desco " + nome + " (tu hai la " + BuildConfig.VERSION_NAME + ").")
         .setPositiveButton("Aggiorna", (d, i) -> scarica())
         .setNegativeButton("Più tardi", null)
         .show();
@@ -71,7 +71,7 @@ public final class Aggiornamenti {
           .show();
       return;
     }
-    ProgressDialog attesa = ProgressDialog.show(act, null, "Scarico l'aggiornamento…", true, false);
+    ProgressDialog attesa = ProgressDialog.show(act, null, "Scarico l’aggiornamento…", true, false);
     new Thread(() -> {
       File dir = new File(act.getCacheDir(), "aggiornamenti");
       File apk = new File(dir, "Desco.apk");
