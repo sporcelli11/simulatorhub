@@ -1874,6 +1874,11 @@ Strumenti di prova:
   `hub-trasmissione` (Cast, app, Samsung Internet) restano in Chromium con `android: true`. Tutto in
   `docs/qa/prova-su-telefoni-e-tv.md`, «Simulare iPhone e TV».
 
+- Le prove del database su GitHub (job «database», Postgres 16 e 17) erano rosse dal 12/12 alle 00:05 (Fase 12): la
+  prova dei giochi del catalogo voleva la Dama «presto», ma la Dama ora si gioca. La prova non nomina più un gioco:
+  controlla lo stato di ognuno contro il catalogo e ritira il primo ancora «presto» (oggi il Ramino). `npm run test:db`
+  sul Postgres 16 locale (`tools/db/pg-locale.sh avvia`): 59 verdi.
+
 Prove: `npm test` 1675 (1674 verdi, 0 rosse, 1 da fare). Con i telefoni in WebKit 26.6 come un iPhone 13 e la TV in
 Chromium 94: hub-prova (72 giri), hub-giochi (24 giochi), hub-tocchi, hub-tavolo, design-check, hub-partita, hub-casa,
 hub-uscita, hub-solitario, hub-sostituto, hub-sigillo, hub-tovaglie, hub-trasmissione, hub-rete, tutte verdi. Nel

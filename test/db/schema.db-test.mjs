@@ -52,15 +52,20 @@ test('giochi: copiati dal catalogo, idempotenti; un gioco tolto diventa «ritira
   try {
     const db = t.dbProprietario;
     const righe = await db.selectFrom('games').selectAll().orderBy('id').execute();
-    assert.equal(righe.length, giochiDelCatalogo().length);
+    const catalogo = giochiDelCatalogo();
+    assert.equal(righe.length, catalogo.length);
     assert.equal(righe.find((g) => g.id === 'briscola').status, 'gioca');
-    assert.equal(righe.find((g) => g.id === 'dama').status, 'presto');
-    const senza = giochiDelCatalogo().filter((g) => g.id !== 'dama');
-    assert.deepEqual((await sincronizzaGiochi(db, senza)).ritirati, ['dama']);
-    assert.equal((await db.selectFrom('games').select('status').where('id', '=', 'dama').executeTakeFirst()).status, 'ritirato');
+    // ogni gioco con lo stato del catalogo («gioca» o «presto»); quale gioco è ancora «presto» cambia con le fasi (la
+    // Dama lo era fino al 12/12/2026): la prova non ne nomina uno
+    for (const g of catalogo) assert.equal(righe.find((r) => r.id === g.id)?.status, g.status, g.id);
+    const tolto = catalogo.find((g) => g.status === 'presto') || catalogo.at(-1);
+    const stato = (id) => db.selectFrom('games').select('status').where('id', '=', id).executeTakeFirst().then((r) => r.status);
+    const senza = catalogo.filter((g) => g.id !== tolto.id);
+    assert.deepEqual((await sincronizzaGiochi(db, senza)).ritirati, [tolto.id]);
+    assert.equal(await stato(tolto.id), 'ritirato');
     assert.deepEqual((await sincronizzaGiochi(db, senza)).ritirati, []);
     await sincronizzaGiochi(db);
-    assert.equal((await db.selectFrom('games').select('status').where('id', '=', 'dama').executeTakeFirst()).status, 'presto');
+    assert.equal(await stato(tolto.id), tolto.status);
   } finally { await t.chiudi(); }
 });
 
