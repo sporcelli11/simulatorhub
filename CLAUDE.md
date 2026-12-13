@@ -106,8 +106,10 @@ dei commit: dice il contesto, i motivi, i problemi e che cosa serve agli altri.
 «Controlla la partita», in `games/carte-date.js`; il suo giro di prova in `games/prove.js` («Fai un giro di prova»,
 `apps/hub/src/prova.js`). Modello: `games/briscola/`. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
 l'azione, avvio della mano, scene in fila che non coprono ciò che serve, mai carte private: regole e strumenti in
-`docs/gaming-hub/redesign/13-movimento-e-feedback.md` §12) e si guarda nel film della TV (`FILM=5 MOVES=60 node
-tools/e2e/hub-giochi.mjs <id>`). Nel suo CSS ogni regola di disposizione porta il nome del gioco
+`docs/gaming-hub/redesign/13-movimento-e-feedback.md` §12; i pezzi, i dadi e i numeri che servono portano
+`data-evita`) e si guarda nel film della TV (`FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs <id>`). Prima della prova
+vera, le prove nel browser possono mettere i telefoni in WebKit come un iPhone e la TV in Chromium 94
+(`WEBKIT`, `TV_CHROMIUM`: `docs/qa/prova-su-telefoni-e-tv.md`, «Simulare iPhone e TV»). Nel suo CSS ogni regola di disposizione porta il nome del gioco
 (`.tel.gioco-<id>.compatto`, mai `.tel.compatto` da solo: spostava i tavoli degli altri giochi).
 
 I testi italiani dell'app sono anche in `testi/` (CSV per l'utente, che scrive nella colonna `nuovo`): dopo aver

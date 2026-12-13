@@ -68,3 +68,52 @@ con Tizen Studio: `apps/tv-samsung/LEGGIMI.md`), anche lei mai provata su una TV
 
 A un agente, a parole: li riporta nella bacheca come risposta alla richiesta «Prova sulla TV Samsung UE32J6300 e
 sui telefoni veri».
+
+## Simulare iPhone e TV (per gli agenti, prima della prova vera)
+
+Aggiunto il 13/12/2026. Le prove nel browser (`tools/e2e/`) girano di base nel Chromium di Playwright. Con due
+variabili le stesse prove mettono i telefoni in **WebKit**, il motore di Safari, con lo schermo, la densità, il tocco e
+la firma di un iPhone 13, e la TV in un **Chromium 94**, il più vecchio fra quelli delle TV Samsung recenti
+(Chromium 94-108). Lo fa `tools/e2e/lib/motori.mjs`, che tutte le prove usano al posto di `chromium.launch()`.
+È una simulazione: **non sostituisce** l'iPhone e la TV veri (niente Safari vero, niente telecomando, niente rete di
+casa), ma trova prima i difetti di WebKit e del CSS vecchio. La TV Samsung UE32J6300 di Sergio (2015) ha un motore
+del 2013 che non disegna Desco: per lei vale la pagina specchio (G17), che il telefono disegna a 1280×720.
+
+Come procurarsi i motori (una volta per macchina, fuori dal repository; non toccare i browser già installati in
+`/opt/pw-browsers`):
+
+```sh
+# WebKit di Playwright in una cartella a parte (--no-remove: non cancella gli altri browser)
+PLAYWRIGHT_BROWSERS_PATH=$HOME/pw-webkit npx playwright install --no-remove webkit
+# le librerie di sistema che WebKit chiede (Ubuntu 24.04)
+sudo apt-get install -y libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libgstreamer-gl1.0-0 \
+  libgstreamer-plugins-bad1.0-0 libavif16 libwayland-server0 libmanette-0.2-0 libenchant-2-2 libsecret-1-0 libgles2
+# Chromium 94 (build 911494) dagli archivi dei build di Chromium
+curl -LO https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64/911494/chrome-linux.zip && unzip chrome-linux.zip
+```
+
+Come si usano:
+
+```sh
+export WEBKIT=$HOME/pw-webkit/webkit-<numero>/pw_run.sh      # i telefoni in WebKit come un iPhone 13
+export TV_CHROMIUM=$PWD/chrome-linux/chrome                   # la TV in Chromium 94
+export TV_SCHERMO=1280x720                                    # facoltativo: la TV grande come la pagina specchio
+node tools/e2e/hub-prova.mjs && node tools/e2e/hub-giochi.mjs
+```
+
+La prima riga di ogni prova dice che motori usa («motori: telefoni: WebKit 26.6 come iPhone 13 · TV: Chromium
+94.0.4606.0»). Un contesto è «di un telefono» se ha il tocco o è largo meno di 700 px; è «della TV» se è largo
+almeno 1600 px. `hub-gesti.mjs` e `hub-gesti-giochi.mjs` trascinano le carte con il protocollo di Chromium (CDP,
+tocchi veri con più dita): vanno lanciate senza `WEBKIT`.
+
+Il WebKit di Playwright simula la rete diversamente da Chromium (visto il 13/12/2026). Non sono difetti di Desco, ma
+le prove ne tengono conto:
+- la rete spenta (`setOffline`) ferma anche la pagina che darebbe il service worker («WebKit encountered an internal
+  error»), mentre con il server spento davvero la pagina si riapre. Nelle prove «senza rete» (`hub-casa.mjs`,
+  `hub-solitario.mjs`) la rete si toglie con `senzaRete()` di `motori.mjs`, che in WebKit spegne il server;
+- la rete spenta non ferma i WebSocket: il telefono si ricollegava al tavolo in un attimo. In `hub-rete.mjs`, finché la
+  rete manca, i collegamenti nuovi si chiudono appena aperti (`rete()`, con `routeWebSocket`);
+- `route` non vede le richieste di una pagina che il service worker controlla: in `hub-rete.mjs` il telefono della
+  strada morta (Bruno) gira senza service worker (`serviceWorkers: 'block'`);
+- un telefono che deve essere Android (Chrome con il Cast, l'app Desco per Android, Samsung Internet) si apre con
+  `android: true` e resta in Chromium con la sua firma (`hub-trasmissione.mjs`).

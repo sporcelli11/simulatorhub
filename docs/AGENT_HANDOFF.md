@@ -1830,3 +1830,58 @@ di prova. Dama e Scacchi nel film finiscono presto per abbandono.
 Resta e non è verificato: TV e telefoni veri, iPhone (DA VERIFICARE SU IPHONE il battito del tempo di Mimi); i limiti
 di 13 §12.4 (Backgammon «non può muovere» solo dopo «Passo», dama presa disegnata come pedina, promozione a parole,
 scena della Tombola che per 1,5 s copre un pezzo del tabellone).
+
+### Passo 86 · 13/12/2026 · i limiti aperti della regia, e telefoni e TV simulati · agente `audit-ripresa`
+
+Richiesta di Sergio: «sistema anche il «non può muovere» del Backgammon», «prova anche tutto il resto», «verifica se
+ci sono tool con cui puoi simulare il funzionamento su iPhone o smart TV», «risolvi tutti i problemi rimasti aperti».
+
+Giochi (tutto in 13 §12.3, i limiti tolti da §12.4):
+- **Backgammon**: la vista ha `bloccato` (chi è di turno ha dadi da giocare e nessuna mossa valida; pubblico, si
+  calcola da tavoliere e dadi). La TV e i telefoni degli altri dicono «Non può muovere» appena i dadi si fermano
+  (scena al posto e «Tocca ad Anna · non può muovere» nel momento), non più dopo «Passo».
+- **Dama**: la vista conta le dame prese (`presiDame`; `last.presiDama` per ogni pezzo preso). Il pezzo preso svanisce
+  con la corona se era una dama e nella fila dei presi le dame vengono prima, con la corona. Le partite salvate prima
+  vanno avanti (le prese di prima contano come pedine).
+- **Scacchi**: la scena della promozione ha il disegno del pezzo nuovo, del colore di chi ha mosso, con il campo nuovo
+  `scena({ disegno })` di `scena.js` (solo un `<svg>` fisso del gioco: il resto si scarta). Guardando a schermo la
+  promozione copriva un pedone in g2: ora i pezzi su scacchiera e damiera portano `data-evita`.
+- **Tombola**: tabellone dei 90 con `data-evita`; il premio si posa sul panno libero o sul bordo dell'elenco.
+- **Domino**: sulla TV da 14 tessere la fila va su due righe come un testo (estremo sinistro all'inizio della prima,
+  destro alla fine della seconda) con le tessere a 10,5vh: con 19 tessere sono larghe 113 px invece di 70. Sul
+  telefono da 14 tessere non scendono sotto 8vw (vanno a capo). Fila ed esito della mano protetti dalle scene.
+
+Strumenti di prova:
+- `tools/e2e/lib/motori.mjs`: tutte le prove nel browser (tranne l'archivio `m1-controller`) lo usano al posto di
+  `chromium.launch()`. Con `WEBKIT=<pw_run.sh>` i telefoni girano in WebKit come un iPhone 13, con
+  `TV_CHROMIUM=<chrome>` la TV in Chromium 94, con `TV_SCHERMO=1280x720` la TV è grande come la pagina specchio. Come
+  procurarsi i motori: `docs/qa/prova-su-telefoni-e-tv.md`, «Simulare iPhone e TV». Un emulatore di Tizen (TV
+  Samsung) qui non si può far girare.
+- `hub-giochi.mjs` nel film: niente abbandono né patta d'accordo (`FILM` acceso); la carta alzata con i punti
+  d'arrivo accesi si porta su uno di quelli (il doppio tocco nel Burraco e nella Scala 40 la rimetteva giù: ora i
+  film avanzano, tallone da 41 a 38 e da 50 a 30, i computer calano); la TV che cambia da sola azzera l'attesa
+  (l'Oca con le due persone nel pozzo e in prigione si fermava per caso) e c'è un tetto di 8 minuti per partita
+  (`DURATA`). Film verdi: Burraco, Scala 40, Oca (partita finita), Dama e Scacchi (80 mosse).
+- Battito del tempo di Mimi provato in WebKit 26.6 (il motore di Safari): un solo impulso entrando negli ultimi 10
+  secondi, il numero rosso, nessun battito continuo. Resta da vedere su un iPhone vero.
+- `test/hub/casa.test.mjs`: «una pagina ricaricata riprende la partita» falliva con il computer carico (aspettava
+  sei giri a vuoto); ora aspetta lo stato, fino a 2 secondi.
+- Prove nel browser con il WebKit di Playwright: quattro prove si fermavano per come Playwright simula la rete in
+  WebKit, non per Desco (provato a mano: con il server spento davvero la pagina si riapre dal service worker). La rete
+  spenta ferma anche la pagina del service worker → `senzaRete()` di `motori.mjs` spegne il server (`hub-casa`,
+  `hub-solitario`); non ferma i WebSocket → in `hub-rete` i collegamenti nuovi si chiudono finché la rete manca;
+  `route` non vede le richieste delle pagine con il service worker → in `hub-rete` Bruno gira senza; i casi Android di
+  `hub-trasmissione` (Cast, app, Samsung Internet) restano in Chromium con `android: true`. Tutto in
+  `docs/qa/prova-su-telefoni-e-tv.md`, «Simulare iPhone e TV».
+
+Prove: `npm test` 1675 (1674 verdi, 0 rosse, 1 da fare). Con i telefoni in WebKit 26.6 come un iPhone 13 e la TV in
+Chromium 94: hub-prova (72 giri), hub-giochi (24 giochi), hub-tocchi, hub-tavolo, design-check, hub-partita, hub-casa,
+hub-uscita, hub-solitario, hub-sostituto, hub-sigillo, hub-tovaglie, hub-trasmissione, hub-rete, tutte verdi. Nel
+Chromium di base: hub-gesti, hub-gesti-giochi, hub-leghe (412 e 360 px), hub-ritmo («calmo» 2,00 volte), hub-casa,
+hub-solitario, hub-trasmissione, hub-rete, hub-giochi e hub-prova di Domino, Dama, Scacchi, Backgammon e Tombola.
+Film della TV in Chromium 94 a 1280×720 (Briscola, Scopa, Tombola, Burraco, Domino, Backgammon, 40 mosse): verdi, le
+schermate guardate una per una.
+
+Resta (non si fa da qui): la prova sulla TV Samsung e sui telefoni veri di Sergio, e su un iPhone vero (DA VERIFICARE
+SU IPHONE: il battito di Mimi, i gesti, il service worker); un emulatore di Tizen qui non gira. Per accendere account e
+app Android servono i segreti dell'utente (richieste aperte in bacheca).
