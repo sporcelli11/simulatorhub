@@ -12,6 +12,7 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
@@ -35,7 +36,7 @@ const FAKE_SENDER = () => {
 };
 
 const srv = await startDevServer({ port: 0 });
-const browser = await chromium.launch();
+const browser = await avvia(pw);
 const errors = [];
 const ctxs = [];
 const page = async (opts, label, init) => {

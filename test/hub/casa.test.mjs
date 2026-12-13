@@ -30,6 +30,9 @@ function dispositivo(){
 }
 /** Lascia finire il lavoro in corso del tavolo (le impronte delle chiavi sono asincrone: più di un giro). */
 const fermo = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0)); };
+/** Aspetta che una condizione diventi vera, fino a ms (con il computer carico sei giri di fermo() non bastavano: la
+ *  ripresa del tavolo passa dal deposito e dal mazzo sigillato, che sono asincroni). */
+const finche = async (cond, ms = 2000) => { const t0 = Date.now(); while (!cond() && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 5)); };
 /** Apre il tavolo di casa su un dispositivo e tiene l'ultimo stato e gli errori. */
 function apri(d, nome = 'Anna'){
   const t = { st: null, errori: [], link: [] };
@@ -98,7 +101,7 @@ test('una pagina ricaricata riprende la partita dov\'era', async () => {
   assert.equal(t.conn.send({ t: 'mossa', action: t.st.legal[0] }), false, 'chiuso: niente più mosse');
   d.passa(3 * 3600 * 1000);   // tre ore dopo
   const u = apri(d);
-  await fermo();
+  await finche(() => u.st?.me);
   assert.ok(u.st?.me, 'il posto è ancora suo');
   assert.equal(u.st.table.phase, 'partita');
   assert.equal(JSON.stringify(u.st.view), prima, 'stessa mano, stesso tavolo');

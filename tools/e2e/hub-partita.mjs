@@ -10,6 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { pageAudit, problemi, copertiDaCarte } from './lib/misure.mjs';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -50,7 +51,7 @@ const giochi = Object.keys(GIOCHI).filter((g) => !onlyGames || onlyGames.include
 const VISTE_IN_PIU = { 'scopa-4': { gioco: 'scopa', n: 4 }, 'tressette-4': { gioco: 'tressette', n: 4, options: { punti: 21 } } };
 
 const srv = await startDevServer({ port: 0 });
-const browser = await chromium.launch();
+const browser = await avvia(pw);
 const fails = [];
 const ok = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

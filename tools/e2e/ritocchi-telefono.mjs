@@ -4,11 +4,12 @@ import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { avvia } from './lib/motori.mjs';
 const require = createRequire(import.meta.url);
 const pw = require('playwright');
 const DIST = resolve(process.argv[2]), OUT = process.argv[3]; await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0, dist: DIST });
-const browser = await pw.chromium.launch();
+const browser = await avvia(pw);
 try {
   const c = await browser.newContext({ viewport: { width: 411, height: 891 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const p = await c.newPage();

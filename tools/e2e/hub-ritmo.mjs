@@ -22,6 +22,7 @@ import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { statistiche, testo, sottoTetti, MISURE_PER_95 } from './lib/tempi.mjs';
 import { PAUSA_PRESA, PAUSA_SCOPA } from '../../games/scopa/rules.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -47,7 +48,7 @@ const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Gino', 'Iv
 const TEL = { width: 360, height: 640 }, TV = { width: 1920, height: 1080 };
 
 const srv = await startDevServer({ port: 0 });
-const browser = await chromium.launch();
+const browser = await avvia(pw);
 const fails = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const check = (label, cond, detail = '', { zitto = false } = {}) => {

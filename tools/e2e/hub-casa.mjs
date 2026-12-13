@@ -4,13 +4,14 @@
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const OUT = new URL('./out/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
-const browser = await pw.chromium.launch();
+const browser = await avvia(pw);
 let rossi = 0;
 const check = (nome, ok, dettaglio = '') => { console.log(`${ok ? '✓' : '✗'} ${nome}${ok || !dettaglio ? '' : `: ${dettaglio}`}`); if (!ok) rossi++; };
 try {

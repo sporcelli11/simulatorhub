@@ -13,6 +13,7 @@ import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { hashKey } from '../../services/table/src/table.js';
 import { entra as entraLega, registra as registraLega } from '../../packages/leghe/src/privata.js';
 import { inizioLega } from '../../apps/hub/src/formati.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
@@ -28,7 +29,7 @@ const SEDUTI = '.salotto .membri > li:not(.vuota):not(.altri):not(.libero):not(.
 await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
 // i campi data e ora come su un telefono italiano (06/12/2026, 21:15): li disegna il browser con la lingua del sistema
-const browser = await chromium.launch({ env: { ...process.env, LANG: 'it_IT.UTF-8', LANGUAGE: 'it' } });
+const browser = await avvia(playwright, { env: { ...process.env, LANG: 'it_IT.UTF-8', LANGUAGE: 'it' } });
 try {
   const telefono = async (chiave, fuso = 'Europe/Rome') => {
     const ctx = await browser.newContext({ viewport: { width: LARGO, height: 860 }, deviceScaleFactor: Number(process.env.SCALA) || 1, hasTouch: true, isMobile: true, locale: 'it-IT', timezoneId: fuso });

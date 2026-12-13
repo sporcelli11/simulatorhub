@@ -22,6 +22,7 @@ import { copertiDaCarte } from './lib/misure.mjs';
 import { stateFor } from '../../services/table/src/table.js';
 import { RIPRESA } from '../../apps/hub/src/net.js';
 import { GAMES } from '../../games/index.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
@@ -29,7 +30,7 @@ const { chromium, devices } = playwright;
 const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
-const browser = await chromium.launch();
+const browser = await avvia(playwright);
 const errors = [];
 const BARRA = 'Non c’è connessione. Riprovo appena torna.';
 const SENZA_RETE_MS = 10000;

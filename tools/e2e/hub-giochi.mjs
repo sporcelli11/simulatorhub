@@ -6,10 +6,14 @@
 // posti del catalogo e i computer «bravo», e dal «Via!» entro 5 s la partita è sul telefono (criterio A-3).
 // Controlla: la partita parte su TV e telefoni, le mosse passano, nessun errore nella pagina.
 // Uso: node tools/e2e/hub-giochi.mjs [id ...]   (senza id: tutti i giochi accesi). Schermate in tools/e2e/out/giochi-*.
+// FILM=n: una schermata della TV ogni n mosse (film-<id>-NN.png); nel film niente abbandono né patta d'accordo, così la
+// partita arriva in fondo. MOVES=n: quante mosse (24). POSTI=n: quanti posti. DURATA=ms: tetto per partita (8 minuti).
+// Telefoni in WebKit come un iPhone e TV in un Chromium vecchio: lib/motori.mjs (WEBKIT, TV_CHROMIUM, TV_SCHERMO).
 import { createRequire } from 'node:module';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { CATALOG, gameInfo } from '../../games/catalog.js';
 import { GAMES } from '../../games/index.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -50,10 +54,16 @@ async function aggiungiComputer(p, livello){
 
 const wanted = process.argv.slice(2);
 const FILM = Number(process.env.FILM) || 0, FILM_ATTESA = Number(process.env.FILM_ATTESA) || 250;
+// nel film la partita deve arrivare in fondo: niente abbandono né patta d'accordo (Dama, Scacchi), che i tocchi a caso
+// trovavano presto
+const NON_NEL_FILM = new Set(['abbandona', 'abbandona-si', 'offri-patta', 'accetta-patta', 'patta']);
+// tetto di tempo per una partita: la TV che cambia da sola (i computer che giocano mentre le persone sono ferme) azzera
+// l'attesa, quindi serve un limite che non dipende dai tocchi
+const DURATA = Number(process.env.DURATA) || 8 * 60_000;
 // i giochi da soli (catalogo: solo) hanno la loro prova: tools/e2e/hub-solitario.mjs
 const ids = CATALOG.filter((g) => g.stato === 'gioca' && !g.solo && GAMES[g.id] && (!wanted.length || wanted.includes(g.id))).map((g) => g.id);
 const srv = await startDevServer({ port: 0 });
-const browser = await chromium.launch();
+const browser = await avvia(pw);
 let failed = 0;
 
 async function runGame(id){
@@ -98,8 +108,12 @@ async function runGame(id){
     await a.click('[data-act="via"]');
     await a.waitForSelector('.tel-tavolo', { timeout: 10000 });
     await tv.waitForSelector('.tv-tavolo', { timeout: 10000 });
-    let moves = 0, idle = 0;
-    while (moves < MOVES && idle < 120 && !(await tv.locator('.tv-fine').count())){
+    let moves = 0, idle = 0, tvPrima = '';
+    const scade = Date.now() + DURATA;
+    /** Il tavolo della TV come testo e disegno: se cambia, la partita va avanti anche senza tocchi (i computer giocano,
+     *  il tavolo fa passare il turno): l'Oca con le due persone nel pozzo e in prigione si fermava per caso. */
+    const tvOra = () => tv.evaluate(() => (document.querySelector('.tv-tavolo')?.innerHTML || '') + (document.querySelector('.tv-momento')?.textContent || '')).catch(() => '');
+    while (moves < MOVES && idle < 120 && Date.now() < scade && !(await tv.locator('.tv-fine').count())){
       let did = false;
       for (const p of players){
         const next = p.locator('[data-act="avanti"]');
@@ -108,7 +122,8 @@ async function runGame(id){
         const cards = p.locator('.tel-mano [data-play]:not([aria-disabled="true"]):not([disabled]), .tel-tavolo button[data-play]:not([tabindex="-1"])');
         const buttons = [];
         for (const h of await p.locator('.tel [data-act]:not([disabled])').elementHandles()){
-          if (!NAV.has(await h.getAttribute('data-act')) && await h.isVisible()) buttons.push(h);   // un pulsante nascosto non si tocca
+          const act = await h.getAttribute('data-act');
+          if (!NAV.has(act) && !(FILM && NON_NEL_FILM.has(act)) && await h.isVisible()) buttons.push(h);   // un pulsante nascosto non si tocca
         }
         const nc = await cards.count();
         if (!nc && !buttons.length) continue;
@@ -122,12 +137,19 @@ async function runGame(id){
           await p.locator(`[data-play="${play}"]`).first().click({ position: { x: 7, y: 24 }, timeout: 3000 }).catch(() => {});
           await p.waitForTimeout(60);
           const scelta = p.locator(`[data-play="${play}"].scelta`);
-          if (await scelta.count()) await scelta.first().click({ position: { x: 7, y: 24 }, timeout: 3000 }).catch(() => {});
-          // più mosse con la stessa carta (10 §4): la carta resta alzata e si tocca uno dei punti d'arrivo accesi
-          await p.waitForTimeout(60);
           const accesi = p.locator('.tel [data-drop].acceso');
-          const na = (await scelta.count()) ? await accesi.count() : 0;
-          if (na) await accesi.nth(Math.floor(Math.random() * na)).click().catch(() => {});
+          // la carta alzata con i punti d'arrivo già accesi (Burraco, Scala 40: scartare, calare, attaccare) si porta su
+          // uno di quelli; il secondo tocco là la rimette giù e la partita restava ferma al primo scarto. Negli altri
+          // giochi a volte si prova anche così, a volte con il doppio tocco
+          const subito = (await scelta.count()) ? await accesi.count() : 0;
+          if (subito && Math.random() < (FILM ? 0.85 : 0.5)) await accesi.nth(Math.floor(Math.random() * subito)).click().catch(() => {});
+          else {
+            if (await scelta.count()) await scelta.first().click({ position: { x: 7, y: 24 }, timeout: 3000 }).catch(() => {});
+            // più mosse con la stessa carta (10 §4): la carta resta alzata e si tocca uno dei punti d'arrivo accesi
+            await p.waitForTimeout(60);
+            const na = (await scelta.count()) ? await accesi.count() : 0;
+            if (na) await accesi.nth(Math.floor(Math.random() * na)).click().catch(() => {});
+          }
         } else {
           await buttons[Math.floor(Math.random() * buttons.length)].click({ timeout: 3000 }).catch(() => {});
         }
@@ -140,7 +162,9 @@ async function runGame(id){
           await tv.screenshot({ path: `${OUT}giochi-${id}-tv.png` });
         }
       }
-      idle = did ? 0 : idle + 1;
+      const ora = did ? '' : await tvOra();
+      idle = did || ora !== tvPrima ? 0 : idle + 1;
+      if (!did) tvPrima = ora;
       await a.waitForTimeout(did ? 100 : 200);
     }
     const ended = (await tv.locator('.tv-fine').count()) > 0;

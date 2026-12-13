@@ -21,6 +21,7 @@ import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import scala40 from '../../games/scala-40/ui.js';
 import { chooseMove as botScala40 } from '../../games/scala-40/bot.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
@@ -195,7 +196,7 @@ async function parole(p, T){
 }
 
 const srv = await startDevServer({ port: 0 });
-const browser = await chromium.launch();
+const browser = await avvia(pw);
 const fallite = [];
 
 /** I giocatori finti (e Anna, per leggere le sue mosse con la stessa chiave del telefono). */

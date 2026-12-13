@@ -8,12 +8,13 @@
 // Uso: node tools/e2e/hub-uscita.mjs   · schermate in tools/e2e/out/uscita-*.png
 import { createRequire } from 'node:module';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const OUT = new URL('./out/', import.meta.url).pathname;
 const srv = await startDevServer({ port: 0 });
-const browser = await pw.chromium.launch();
+const browser = await avvia(pw);
 const errori = [];
 const telefono = async (nome) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });

@@ -10,6 +10,7 @@
 import { createRequire } from 'node:module';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { PROVE } from '../../games/prove.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -23,7 +24,7 @@ const SCHERMI = [
 ];
 const giochi = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROVE);
 const srv = await startDevServer({ port: 0 });
-const browser = await chromium.launch();
+const browser = await avvia(pw);
 let falliti = 0;
 
 const leggi = (p) => p.evaluate(() => ({

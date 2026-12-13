@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { tempoDiFeste } from '../../packages/giocatore/src/tovaglie.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -13,7 +14,7 @@ try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_m
 const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
-const browser = await pw.chromium.launch();
+const browser = await avvia(pw);
 const fails = [];
 const check = (label, cond, detail = '') => { console.log(`${cond ? '✓' : '✗'} ${label}${cond ? '' : `: ${detail}`}`); if (!cond) fails.push(label); };
 

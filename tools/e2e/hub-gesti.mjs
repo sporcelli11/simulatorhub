@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join, extname } from 'node:path';
 import assert from 'node:assert/strict';
 import { build } from 'vite';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
@@ -33,7 +34,7 @@ let browser;
 try {
   await build({ root: join(QUI, 'gesti'), base: './', configFile: false, logLevel: 'warn',
     build: { outDir: dir, emptyOutDir: true, target: 'es2022' } });
-  browser = await chromium.launch();
+  browser = await avvia(pw);
 
   async function pagina({ ridotto = false } = {}){
     const ctx = await browser.newContext({ ...devices['Pixel 7'], reducedMotion: ridotto ? 'reduce' : 'no-preference' });

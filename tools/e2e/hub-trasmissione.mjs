@@ -15,6 +15,7 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -65,7 +66,7 @@ const FAKE_RECEIVER = () => {
 };
 
 const srv = await startDevServer({ port: 0 });
-const browser = await chromium.launch();
+const browser = await avvia(pw);
 const errors = [];
 const page = async (opts, label, init) => {
   const ctx = await browser.newContext(opts);

@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { pageAudit, problemi } from './lib/misure.mjs';
+import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
@@ -28,7 +29,7 @@ const wanted = new Set(process.argv.slice(2));
 const vuoi = (p) => !wanted.size || wanted.has(p);
 
 const srv = await startDevServer({ port: 0 });
-const browser = await pw.chromium.launch();
+const browser = await avvia(pw);
 const esito = [];
 let totale = 0;
 

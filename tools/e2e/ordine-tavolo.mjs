@@ -1,11 +1,12 @@
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { avvia } from './lib/motori.mjs';
 const require = createRequire(import.meta.url);
 const pw = require('playwright');
 const OUT = process.argv[2]; await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
-const browser = await pw.chromium.launch();
+const browser = await avvia(pw);
 const ctx = async (w, h) => { const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await c.clock.setFixedTime(new Date('2026-06-15T10:00:00')); return c; };
 const shot = async (p, n) => { await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/${n}.png` }); };
 async function apri(p, gioco, modo, nome){
