@@ -20,6 +20,10 @@
 10-gioco-dama#6e4a6ce0,Dama · partita,etichetta,Patta d’accordo,,
 10-gioco-dama#f8a23875,Dama · partita,frase,La stessa posizione tre volte,,
 10-gioco-dama#ce715e34,Dama · partita,frase,40 mosse senza prese,,
+10-gioco-dama#0f0c00eb,Dama · partita,etichetta,Presa doppia,,
+10-gioco-dama#2059f191,Dama · partita,etichetta,Presa tripla,,
+10-gioco-dama#aaa6c83b,Dama · partita,etichetta,Presa di {1},,Lascia {1}: il programma ci mette un valore. {1} = n
+10-gioco-dama#a9e0a1f3,Dama · partita,titolo,Dama!,,titolo: al massimo 3 parole
 10-gioco-dama#77a2fe18,Dama · partita,etichetta,pezzo preso,,
 10-gioco-dama#eaf86a1e,Dama · partita,etichetta,pezzi presi,,
 10-gioco-dama#8cb2965d,Dama · partita,etichetta,preso,,compare 2 volte
@@ -28,6 +32,7 @@
 10-gioco-dama#8fb6e4ed,Dama · partita,etichetta,", vuota",,
 10-gioco-dama#5f3ac87d,Dama · partita,etichetta,: muovi qui,,
 10-gioco-dama#5d8f7d38,Dama · partita,voce per lettore di schermo,Damiera,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-dama#70ba19f5,Dama · partita,etichetta,{1} <small>deve prendere</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-dama#58f1d7d9,Dama · partita,etichetta,{1} pezzi presi,,Lascia {1}: il programma ci mette un valore. {1} = v.presi[io]
 10-gioco-dama#d5ce41a7,Dama · partita,etichetta,Stai guardando,,
 10-gioco-dama#c34d2f75,Dama · partita,domanda,Abbandoni la partita?,,

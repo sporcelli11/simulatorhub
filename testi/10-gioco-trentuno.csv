@@ -53,9 +53,8 @@
 10-gioco-trentuno#d011d56d,Trentuno · partita,etichetta,Esce,,
 10-gioco-trentuno#f1bd2548,Trentuno · partita,etichetta,Escono,,
 10-gioco-trentuno#3dec97ab,Trentuno · partita,frase,Vince {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners)"
-10-gioco-trentuno#d4470756,Trentuno · partita,etichetta,ultimo giro,,compare 2 volte
-10-gioco-trentuno#9b2fdac1,Trentuno · partita,etichetta,pesca,,compare 2 volte
-10-gioco-trentuno#6e349c56,Trentuno · partita,etichetta,scarta,,
+10-gioco-trentuno#6db72f6f,Trentuno · partita,etichetta,· ultimo giro,,
+10-gioco-trentuno#86bbb8ae,Trentuno · partita,frase,Si girano le carte,,compare 2 volte
 10-gioco-trentuno#280600be,Trentuno · partita,etichetta,Fine della partita,,
 10-gioco-trentuno#6aab663e,Trentuno · partita,etichetta,perde due vite,,
 10-gioco-trentuno#858351e8,Trentuno · partita,etichetta,perde una vita,,
@@ -65,6 +64,12 @@
 10-gioco-trentuno#27b7c809,Trentuno · partita,etichetta,Vince,,
 10-gioco-trentuno#d569ac8d,Trentuno · partita,etichetta,Salvo,,
 10-gioco-trentuno#b4b8f76f,Trentuno · partita,etichetta,Ha bussato,,
+10-gioco-trentuno#85f6efcd,Trentuno · partita,etichetta,Deve giocare,,
+10-gioco-trentuno#8240d936,Trentuno · partita,frase,deve ancora giocare l’ultimo giro,,
+10-gioco-trentuno#4fef1546,Trentuno · partita,etichetta,Ultima vita,,
+10-gioco-trentuno#b62431b7,Trentuno · partita,titolo,Prende dal pozzo,,titolo: al massimo 3 parole
+10-gioco-trentuno#ec6369d3,Trentuno · partita,titolo,Mazzo finito,,titolo: al massimo 3 parole
+10-gioco-trentuno#ea4e3058,Trentuno · partita,etichetta,Ultimo giro,,
 10-gioco-trentuno#73d8a9f7,Trentuno · partita,etichetta,Mazzo,,
 10-gioco-trentuno#8a8c84bd,Trentuno · partita,etichetta,Pozzo,,
 10-gioco-trentuno#af15da8b,Trentuno · partita,etichetta,{1} carte nel mazzo,,Lascia {1}: il programma ci mette un valore. {1} = v.stockCount
@@ -86,10 +91,9 @@
 10-gioco-trentuno#bf412128,Trentuno · partita,etichetta,Perdi due vite,,
 10-gioco-trentuno#8787f2ab,Trentuno · partita,etichetta,Perdi una vita,,
 10-gioco-trentuno#8b4cc75a,Trentuno · partita,etichetta,Sei salvo,,
-10-gioco-trentuno#fa4a80f5,Trentuno · partita,etichetta,ultimo giro: pesca,,
+10-gioco-trentuno#d4470756,Trentuno · partita,etichetta,ultimo giro,,
 10-gioco-trentuno#bca16955,Trentuno · partita,pulsante,Carte in tavola,,pulsante: al massimo 2 parole
 10-gioco-trentuno#784851e8,Trentuno · partita,frase,Tocca ancora per scartarla,,
-10-gioco-trentuno#727acbfe,Trentuno · partita,etichetta,{1} <small>scarta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tuoTurno() | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-trentuno#4cd5624d,Trentuno · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-trentuno#11acc8f7,Trentuno · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
 10-gioco-trentuno#ffd6108d,Trentuno · partita,titolo,Ultima mano,,titolo: al massimo 3 parole

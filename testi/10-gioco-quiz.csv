@@ -487,21 +487,33 @@
 10-gioco-quiz#ed868136,Quiz delle feste · regole del motore,errore,Prima si scopre la risposta giusta.,,
 10-gioco-quiz#3c43ce09,Quiz delle feste · regole del motore,errore,Questa mossa non esiste nel Quiz delle feste.,,
 10-gioco-quiz#85ba51ae,Quiz delle feste · partita,etichetta,1 punto,,
+10-gioco-quiz#060999e9,Quiz delle feste · partita,etichetta,Mancano,,
+10-gioco-quiz#d69d1e29,Quiz delle feste · partita,etichetta,Manca,,
 10-gioco-quiz#b4e4a90f,Quiz delle feste · partita,etichetta,Domanda {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.numero · {2} = v.tot | compare 2 volte"
 10-gioco-quiz#3bea6338,Quiz delle feste · partita,etichetta,domanda,,
 10-gioco-quiz#6d7b8e41,Quiz delle feste · partita,etichetta,{1}: {2}. {3}Scelta da {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = LETTERE[i] · {2} = t · {3} = i === v.giusta ? 'Giusta. ' : '' · {4} = quanti"
 10-gioco-quiz#af66a831,Quiz delle feste · partita,frase,Giusta.,,
-10-gioco-quiz#182cdaaa,Quiz delle feste · partita,nome,(computer),,DA CONTROLLARE: forse non è un testo che si vede
+10-gioco-quiz#182cdaaa,Quiz delle feste · partita,nome,(computer),,compare 2 volte | DA CONTROLLARE: forse non è un testo che si vede
 10-gioco-quiz#bddf6650,Quiz delle feste · partita,etichetta,ha risposto,,
 10-gioco-quiz#552d20d5,Quiz delle feste · partita,frase,non ha ancora risposto,,
+10-gioco-quiz#f2fc2eb7,Quiz delle feste · partita,voce per lettore di schermo,Hanno risposto {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = quanti · {2} = v.seats | si sente, non si vede: parole intere, niente sigle"
 10-gioco-quiz#6f3de95e,Quiz delle feste · partita,etichetta,", risposta giusta",,
-10-gioco-quiz#e68277a3,Quiz delle feste · partita,etichetta,Classifica,,compare 2 volte
-10-gioco-quiz#f2fc2eb7,Quiz delle feste · partita,etichetta,Hanno risposto {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = quanti · {2} = v.seats | compare 2 volte"
+10-gioco-quiz#6063e9b2,Quiz delle feste · partita,etichetta,Giusta per {1} su {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = su.length · {2} = v.seats"
+10-gioco-quiz#77707c27,Quiz delle feste · partita,etichetta,Giusta per nessuno,,
+10-gioco-quiz#3c2ea92b,Quiz delle feste · partita,titolo,Tutti giusti!,,titolo: al massimo 3 parole
+10-gioco-quiz#9034b90e,Quiz delle feste · partita,titolo,Nessuno!,,titolo: al massimo 3 parole
+10-gioco-quiz#e68277a3,Quiz delle feste · partita,voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 10-gioco-quiz#4813c0c4,Quiz delle feste · partita,etichetta,Avanti: decide {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
 10-gioco-quiz#533a3bb2,Quiz delle feste · partita,frase,Avanti: decide il capotavola,,
+10-gioco-quiz#98bfdde5,Quiz delle feste · partita,etichetta,Tutti hanno risposto,,
+10-gioco-quiz#dbc7d38a,Quiz delle feste · partita,etichetta,Domanda chiusa,,
+10-gioco-quiz#78269bfb,Quiz delle feste · partita,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = fatti · {2} = v.seats"
+10-gioco-quiz#2b594bc9,Quiz delle feste · partita,etichetta,Rispondete dal telefono {1},,Lascia {1}: il programma ci mette un valore. {1} = conto
+10-gioco-quiz#cdee3360,Quiz delle feste · partita,titolo,Ultima domanda,,titolo: al massimo 3 parole
 10-gioco-quiz#fee6b471,Quiz delle feste · partita,etichetta,", giusta",,
 10-gioco-quiz#592afdd9,Quiz delle feste · partita,etichetta,", la tua, sbagliata",,
 10-gioco-quiz#91c3cd79,Quiz delle feste · partita,etichetta,", la tua",,
+10-gioco-quiz#325c3539,Quiz delle feste · partita,etichetta,Hai risposto <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = svelaTesto(v) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-quiz#2ee6bbfe,Quiz delle feste · partita,frase,Hai risposto <small>Hanno risposto {1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = quanti | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-quiz#aa550a29,Quiz delle feste · partita,voce per lettore di schermo,Chiudi la domanda,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-quiz#a3be8a9a,Quiz delle feste · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole

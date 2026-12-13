@@ -29,7 +29,14 @@
 10-gioco-backgammon#ea2bc24b,Backgammon · partita,etichetta,Gammon: vale doppio,,
 10-gioco-backgammon#398a0af9,Backgammon · partita,etichetta,Backgammon: vale triplo,,
 10-gioco-backgammon#85ba51ae,Backgammon · partita,etichetta,1 punto,,
+10-gioco-backgammon#2ab07035,Backgammon · partita,titolo,Gammon!,,titolo: al massimo 3 parole
+10-gioco-backgammon#8bd6b5ae,Backgammon · partita,titolo,Backgammon!,,titolo: al massimo 3 parole
+10-gioco-backgammon#4c0c387d,Backgammon · partita,titolo,Doppio {1},,Lascia {1}: il programma ci mette un valore. {1} = l.dadi[0] | titolo: al massimo 3 parole
+10-gioco-backgammon#61f8a889,Backgammon · partita,titolo,Colpita!,,titolo: al massimo 3 parole
+10-gioco-backgammon#f7327cac,Backgammon · partita,titolo,Non può muovere,,titolo: al massimo 3 parole
 10-gioco-backgammon#fc742c23,Backgammon · partita,voce per lettore di schermo,Mancano {1} passi,,"Lascia {1}: il programma ci mette un valore. {1} = v.pip[seat] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-backgammon#c1c12f6b,Backgammon · partita,etichetta,passi,,compare 2 volte
+10-gioco-backgammon#498ed013,Backgammon · partita,etichetta,Uscite {1} di 15,,Lascia {1}: il programma ci mette un valore. {1} = fuori
 10-gioco-backgammon#5f3ac87d,Backgammon · partita,etichetta,: muovi qui,,
 10-gioco-backgammon#4882a85d,Backgammon · partita,etichetta,Punta {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = p.n ? `, ${p.n} ${p.n === 1 ? 'pedina' : 'pedine'} del ${COLORE[p.pos…"
 10-gioco-backgammon#a8d24e31,Backgammon · partita,etichetta,", {1} {2} del {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = p.n · {2} = p.n === 1 ? 'pedina' : 'pedine' · {3} = COLORE[p.posto]"
@@ -42,8 +49,11 @@
 10-gioco-backgammon#656ed431,Backgammon · partita,etichetta,Pedine uscite: {1},,Lascia {1}: il programma ci mette un valore. {1} = v.fuori[chi]
 10-gioco-backgammon#6fb6e1fa,Backgammon · partita,voce per lettore di schermo,Tavoliere,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-backgammon#11acc8f7,Backgammon · partita,etichetta,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, v.esito.vincitore)) | compare 2 volte"
+10-gioco-backgammon#b161f727,Backgammon · partita,frase,Si lancia un dado a testa,,
+10-gioco-backgammon#d8c51c1c,Backgammon · partita,etichetta,{1} <small>lancia i dadi</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-backgammon#a99025b7,Backgammon · partita,etichetta,rientra dalla barra,,
+10-gioco-backgammon#65ae5ef3,Backgammon · partita,etichetta,muove,,
 10-gioco-backgammon#9c9a32e4,Backgammon · partita,etichetta,Ti mancano {1} passi,,Lascia {1}: il programma ci mette un valore. {1} = v.pip[io]
-10-gioco-backgammon#c1c12f6b,Backgammon · partita,etichetta,passi,,
 10-gioco-backgammon#bbf95652,Backgammon · partita,etichetta,Partita {1},,Lascia {1}: il programma ci mette un valore. {1} = v.partita
 10-gioco-backgammon#e4453e40,Backgammon · partita,etichetta,partita,,
 10-gioco-backgammon#e3cf20f1,Backgammon · partita,etichetta,si vince a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.punti

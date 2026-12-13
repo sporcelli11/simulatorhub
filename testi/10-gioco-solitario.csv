@@ -19,18 +19,25 @@
 10-gioco-solitario#4a3e8f07,Solitario · regole del motore,errore,In una colonna vuota va solo un re.,,
 10-gioco-solitario#2a4b00ea,Solitario · partita,domanda,chiudi?,,
 10-gioco-solitario#686fabed,Solitario · partita,etichetta,1 carta,,
+10-gioco-solitario#0737c22d,Solitario · partita,etichetta,complete,,
+10-gioco-solitario#ab980b47,Solitario · partita,etichetta,completi,,
 10-gioco-solitario#c8c5055d,Solitario · partita,voce per lettore di schermo,"base di {1}, vuota",,"Lascia {1}: il programma ci mette un valore. {1} = FR_SUIT_NAMES[x] | si sente, non si vede: parole intere, niente sigle"
 10-gioco-solitario#aa264e5e,Solitario · partita,etichetta,"Tallone, {1}: gira",,Lascia {1}: il programma ci mette un valore. {1} = carteN(v.nelTallone)
 10-gioco-solitario#c0bc98f9,Solitario · partita,frase,Tallone finito: rigira il pozzo,,
 10-gioco-solitario#67a5cdce,Solitario · partita,etichetta,Tallone finito,,
+10-gioco-solitario#ba2a20bb,Solitario · partita,titolo,Ultimo passaggio,,titolo: al massimo 3 parole
 10-gioco-solitario#a4855750,Solitario · partita,voce per lettore di schermo,"colonna {1}, vuota",,"Lascia {1}: il programma ci mette un valore. {1} = i + 1 | si sente, non si vede: parole intere, niente sigle"
 10-gioco-solitario#7cbd6e66,Solitario · partita,voce per lettore di schermo,colonna {1},,"Lascia {1}: il programma ci mette un valore. {1} = i + 1 | si sente, non si vede: parole intere, niente sigle"
 10-gioco-solitario#2fde4c43,Solitario · partita,etichetta,coperta,,
 10-gioco-solitario#374c883f,Solitario · partita,etichetta,coperte,,
 10-gioco-solitario#cff2bc18,Solitario · partita,voce per lettore di schermo,Le basi,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#7536f6c0,Solitario · partita,frase,su 52 sulle basi,,
+10-gioco-solitario#fa2fb483,Solitario · partita,frase,Nessuna carta sulle basi,,
+10-gioco-solitario#f5f2faf2,Solitario · partita,etichetta,nel tallone,,compare 3 volte
+10-gioco-solitario#c17f5eec,Solitario · partita,etichetta,tallone finito,,
+10-gioco-solitario#115079d3,Solitario · partita,etichetta,", passaggio {1} di {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.passaggio · {2} = v.passaggi"
 10-gioco-solitario#a17d09dc,Solitario · partita,frase,"sulle basi, su 52",,
 10-gioco-solitario#84451ec8,Solitario · partita,etichetta,sulle basi,,compare 2 volte
-10-gioco-solitario#f5f2faf2,Solitario · partita,etichetta,nel tallone,,compare 2 volte
 10-gioco-solitario#cfd0ff60,Solitario · partita,etichetta,Passaggio {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.passaggio · {2} = v.passaggi | compare 2 volte"
 10-gioco-solitario#31f48ced,Solitario · partita,etichetta,passaggio,,compare 2 volte
 10-gioco-solitario#09fa5308,Solitario · partita,domanda,Chiudi la partita senza finirla?,,
@@ -41,5 +48,8 @@
 10-gioco-solitario#06c2857d,Solitario · partita,pulsante,Chiudi la partita,,pulsante: al massimo 2 parole
 10-gioco-solitario#56e0ded4,Solitario · partita,titolo,Solitario riuscito,,titolo: al massimo 3 parole
 10-gioco-solitario#44952bf1,Solitario · partita,titolo,Non è riuscito,,titolo: al massimo 3 parole
+10-gioco-solitario#f9494306,Solitario · partita,frase,Hai chiuso la partita,,
+10-gioco-solitario#6192681f,Solitario · partita,frase,{1} ha chiuso la partita,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, 0))"
+10-gioco-solitario#1d8c6ade,Solitario · partita,frase,Non ci sono più mosse,,
 10-gioco-solitario#e115800e,Solitario · partita,voce per lettore di schermo,"{1}: {2} sulle basi, su 52",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, [0]) · {2} = carteN(n) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-solitario#6078a022,Solitario · partita,etichetta,{1} di 52,,Lascia {1}: il programma ci mette un valore. {1} = n

@@ -32,7 +32,11 @@
 10-gioco-briscola#9d29dbfe,Briscola · partita,frase,60 pari: la smazzata non va a nessuno.,,
 10-gioco-briscola#06fd4967,Briscola · partita,etichetta,Punti della smazzata,,
 10-gioco-briscola#390f8862,Briscola · partita,etichetta,Smazzate vinte (ne servono {1}),,Lascia {1}: il programma ci mette un valore. {1} = servono(v)
-10-gioco-briscola#d87678dd,Briscola · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal | titolo: al massimo 3 parole
+10-gioco-briscola#d5f2f7f2,Briscola · partita,titolo,{1} pari,,Lascia {1}: il programma ci mette un valore. {1} = Math.max(...s.points) | titolo: al massimo 3 parole
+10-gioco-briscola#d87678dd,Briscola · partita,titolo,Smazzata {1},,"Lascia {1}: il programma ci mette un valore. {1} = aNome(s.winners.map((t) => parteNome(st, t)).join(' e ')) | titolo: al massimo 3 parole | compare 3 volte"
+10-gioco-briscola#ec6369d3,Briscola · partita,titolo,Mazzo finito,,titolo: al massimo 3 parole
+10-gioco-briscola#52ddb8d2,Briscola · partita,etichetta,Ultime {1} prese,,Lascia {1}: il programma ci mette un valore. {1} = resta
+10-gioco-briscola#424a5add,Briscola · partita,voce per lettore di schermo,Smazzate vinte: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(voce) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola#8b797797,Briscola · partita,etichetta,Punti,,
 10-gioco-briscola#cf902aeb,Briscola · partita,etichetta,al meglio di,,
 10-gioco-briscola#354a7fed,Briscola · partita,etichetta,Voi,,

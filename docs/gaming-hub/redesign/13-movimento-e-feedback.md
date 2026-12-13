@@ -7,7 +7,8 @@ movimento deve avere una funzione; la carta scelta, le carte attive, la carta gi
 tutto deve reggere i telefoni deboli e le TV (Chromium 94-108).
 
 Questo documento è lo **studio** (§1-§2), la **specifica** (§3-§8) e il **resoconto** di che cosa è stato fatto e
-provato (§9-§11). Sostituisce le parti di movimento di 08 §7 e 09 §6 dove le contraddice (le dice §3.3).
+provato (§9-§11). Sostituisce le parti di movimento di 08 §7 e 09 §6 dove le contraddice (le dice §3.3). La **regia
+del tavolo** sulla TV e sul computer (13/12/2026: chi gioca, che cosa fare, a che punto si è, gioco per gioco) è in §12.
 
 Segni usati: **[verificato]** = visto da noi nel browser (fotogrammi registrati con Playwright); **[da fonte]** = scritto
 nella fonte citata; **[dedotto]** = nostra conclusione. Le immagini (fotogrammi e fogli di provini) **non sono nel
@@ -216,8 +217,15 @@ della TV.
 | **4 · fine** | il pannello del risultato (M10) | il tavolo | resta | fine della partita in ogni gioco |
 
 Regole comuni:
-- **Una scena per volta**: se nello stesso disegno ci sono più eventi, si vede il più importante (scopa con settebello:
-  si vede la scopa; il settebello è nel riepilogo).
+- **Una scena per volta, le altre in fila** (13/12/2026): se nello stesso disegno ci sono più eventi, si vede prima il
+  più importante e gli altri aspettano il loro turno (al più 2 in coda; chi aspetta più di 4 s non si mostra più,
+  perché una scena in ritardo sul gioco confonde). Prima il secondo si perdeva: il pozzetto preso al volo insieme al
+  burraco, «Mazzo sigillato» insieme all'avvio della smazzata. Un tocco chiude la scena e svuota la coda; un'etichetta
+  che arriva durante una targa di livello 3 aspetta invece di tagliarla.
+- **La scena lascia il posto al gioco** (13/12/2026): la scena sceglie il suo posto quando parte; se nei disegni dopo
+  sotto di lei arrivano carte, punti d'arrivo o cose con `data-evita` che prima non c'erano (la targa «Chiama Anna»
+  posata sul tavolo vuoto, poi la prima carta giocata proprio lì), si chiude prima del tempo e passa alla coda
+  (`scena.js`, `coperte()`; prova in `test/hub/scena.test.mjs`).
 - **Al telefono con la TV** (trasmessa o collegata in modo TV) il livello si ferma a 2: la scena grande è sulla TV, il
   telefono non deve distrarre dalla mano.
 - **L'evento che chiude la partita** non ha scena: c'è già la fine (livello 4).
@@ -232,15 +240,19 @@ Regole comuni:
 | Scopa | Scopa! (con la carta) | 3 | `view.showMove.sweep` | fatto |
 | Scopa | Settebello (con il sette di denari) | 2 | carte di `showMove` | fatto |
 | Scopa | Primiera, carte, denari | 1 | riepilogo (`summary.winners`) | nel riepilogo, nessuna scena: capita a ogni smazzata |
-| Scopa | Napola, re bello | — | non esistono nel motore della Scopa | richiesta (§10) |
+| Scopa | Re bello (con il re di denari) | 2 | carte di `showMove`, con l'opzione `reBello` | fatto (13/12/2026) |
+| Scopa | Napola | 2 | `summary.napola`, con l'opzione `napola` | fatto, nel riepilogo, accanto a chi l'ha fatta |
 | Scopone | Scopa!, Settebello | 3, 2 | come la Scopa | fatto |
 | Scopone | Napola (con 1-2-3 di denari, chi) | 2 | `summary.napola[coppia] > 0` (regola facoltativa) | fatto |
 | Scopone | Napoleone | 4 | `summary.napoleone`: chiude la partita | la fine lo dice già |
 | Scopone | Re bello | 1 | `summary.reBello`: capita a ogni smazzata | nel riepilogo |
 | Briscola | carico, briscola che prende un carico | — | `lastTrick` non ha i punti né il tipo | richiesta (§10) |
+| Briscola | Mazzo finito · Ultime 3 prese | 2 | mazzo vuoto | fatto (13/12/2026) |
+| Briscola | Smazzata ad Anna, 60 pari | 3 / 2 | `summary` della smazzata | fatto, se la partita continua |
 | Briscola | fine della partita | 4 | `status` | pannello della fine |
 | Tressette | Accusa («Napoletana», «Tre assi», «Quattro tre»…) | 2 | `view.accuse` | fatto, al posto di chi accusa |
-| Tressette | ultima presa, fine smazzata | 1 | `summary.last` | nel riepilogo |
+| Tressette | Busso, Striscio, Volo | 2 | segnale di chi esce | fatto (13/12/2026), al posto di chi esce |
+| Tressette | ultima presa, fine smazzata | 1 / 3 | `summary.last`; «Smazzata ad Anna e Carla · +7 punti» | targhetta ferma «Ultima presa: 1 punto», scena a fine smazzata |
 | Rubamazzo | Mazzo rubato (con la carta) | 2 | `showMove.ruba` | fatto |
 | Burraco | Burraco pulito, super, reale | 3 | `meld.burraco` | fatto (il tipo lo dà il motore) |
 | Burraco | Burraco semipulito, sporco | 2 | `meld.burraco` | fatto |
@@ -255,6 +267,10 @@ Regole comuni:
 | Tombola | Tombola | 3 / 4 | `view.prizes` | scena se la partita continua (tombolino), altrimenti la fine |
 | Mercante | premi minori | 2 | `view.prizes[].seat` | fatto |
 | Mercante | primo premio | 3 / 4 | l'ultimo premio scoperto chiude la partita | di solito la fine |
+
+Dal 13/12/2026 ogni gioco ha anche gli eventi della sua regia (avvio, ultimo giro, mazzo finito, banco che passa, carte
+che si girano, «Stop!», «Venduta», «Liberi tutti»…): sono elencati gioco per gioco in §12.3, con il livello tra
+parentesi.
 
 ---
 
@@ -405,8 +421,8 @@ browser, e non durante le scene; anche un primo giro «prima» di 14 turni, fuor
 1. **Briscola · carico**: `lastTrick` ha solo carte e vincitore. Per la scena «Carico!» (una presa con asso o tre di un
    altro seme, o presa con la briscola) servono i punti della presa o un campo `carico` nella presa. Non lo calcola
    l'interfaccia (non applica regole).
-2. **Scopa · napola e re bello**: esistono come regole facoltative solo nello Scopone (`napola`, `reBello`); nella
-   Scopa il motore non le ha. Se si aggiungono (con la fonte), la scena è già pronta come nello Scopone.
+2. **Scopa · napola e re bello**: fatte. Il motore della Scopa ha le due regole facoltative (`reBello`, `napola`, con
+   le fonti in `games/scopa/rules.js`) e la regia le annuncia come nello Scopone (§5.1).
 3. **Scopa e Scopone · primiera come evento**: il riepilogo dice chi vince la primiera (`summary.winners.primiera`):
    basta per il livello 1; nessuna richiesta, salvo il caso «primiera da 84» se si vuole una scena (da decidere).
 4. **Tressette · cappotto** (tutte le prese): se il motore lo segnasse nel riepilogo, sarebbe una scena di livello 3.
@@ -438,3 +454,93 @@ browser, e non durante le scene; anche un primo giro «prima» di 14 turni, fuor
 - **Telefono stretto senza TV** (360×740): la targa di livello 3 non trova un posto libero e copre il nome dell'altro
   giocatore e l'orlo delle carte prese (mai la mano); se dà fastidio, al telefono stretto si può scendere al livello 2
   anche senza TV (da decidere guardando un telefono vero).
+
+---
+
+## 12. La regia del tavolo (TV e computer, 13/12/2026)
+
+Chi guarda la TV da tre metri deve capire in ogni momento **chi gioca, che cosa deve fare, in che fase si è e che cosa
+è appena successo**, senza leggere paragrafi e senza che un'animazione copra quello che serve per giocare. La regia è
+fatta di pochi strumenti comuni, usati da ogni gioco secondo le sue fasi; ogni elemento ha una funzione, niente è
+messo per riempire. Le informazioni private (le mani) non arrivano mai sullo schermo comune: le scene mostrano solo
+carte pubbliche (la carta giocata, quella chiamata, il settebello, le carte accusate).
+
+### 12.1 Gli strumenti comuni
+
+| Strumento | Che cosa dice | Dove | Regola |
+|---|---|---|---|
+| **Segno del turno** | chi deve giocare | il posto di chi è di turno | anello d'oro spesso e alone (tv.css, `.t-posto.turno` e ogni `[class*="-posto"].turno`), nome in oro; i giochi con posti propri (dama, scacchi, backgammon, domino, diecimila) usano lo stesso disegno |
+| **Momento** (`ui.moment`) | chi + che cosa fare | la frase in basso al centro della TV, con la pedina | «Tocca ad Anna <small>cala o scarta</small>»: il `<small>` dice l'azione in 2-4 parole minuscole, senza punto; sulla TV ha un punto mediano davanti ed è un po' più piccolo |
+| **Avanza** (`ui.avanza`) | a che punto è la partita | nella barra, accanto al nome del gioco | «smazzata 2», «presa 3 di 10», «Anna 1 · Bruno 0» (al meglio di 3), «30 nel mazzo», «12 di 90» |
+| **Avvio** | che comincia una mano nuova e chi apre | una etichetta (livello 2) al centro del tavolo | «Smazzata 2 · Comincia Bruno» / «Mano 3 · Comincia Carla»; con una mano sola solo «Comincia Bruno»; sul telefono di chi comincia «Cominci tu» (`comincia()` di frasi.js); c'è finché nessuno ha mosso; chiave `<gioco>-avvio-<N>` |
+| **Etichette** (livello 2) | un evento raro della mano | vicino a dove è successo | 1,2 s (TV ×1,25); al più 2 in coda |
+| **Targhe** (livello 3) | un evento che cambia la partita | nel posto libero più vicino al centro | 1,8 s; mai sull'ultima mossa della partita (c'è la fine) |
+| **Targhette ferme** | uno stato che dura | sul posto o accanto al mazzo | «In testa», «Ultima vita», «1 carta», «Ultima presa: 1 punto», «Mazziere» |
+| **`data-evita`** | che cosa una scena non deve coprire | attributo sugli elementi del tavolo | dadi, numero estratto, chiamata in corso, accuse, nastri; le carte, gli `h2/h3` e i `li` sono già protetti |
+
+### 12.2 Le regole della regia
+
+- **Una cosa per volta, la più importante prima**: gli eventi dello stesso disegno vanno in fila (§5), il più alto
+  prima; chi aspetta più di 4 s non si mostra più.
+- **Il gioco non aspetta la scena**: se una carta giocata finisce sotto la scena aperta, la scena si chiude prima del
+  tempo (§5).
+- **Niente scena per la mossa ordinaria** (la carta giocata, la presa normale, la pesca): basta il movimento (§4).
+- **Lo stato lo dice il tavolo, l'evento lo dice la scena**: ciò che dura (chi è in testa, l'ultimo giro, chi ha una
+  vita sola) è una targhetta ferma; ciò che succede una volta (la scopa, il burraco, il mazzo rubato) è una scena.
+- **La prima partita aperta dal salotto mostra l'avvio** (main.js, `comincia`): prima la schermata nuova segnava
+  come viste anche le scene della prima smazzata e «Mazzo sigillato».
+- **Ogni regola CSS di disposizione nei giochi ha il nome del gioco**: `.tel.gioco-burraco.compatto …`, mai
+  `.tel.compatto` da solo (una regola del Burraco spostava il nastro della Scala 40).
+- **Le prove**: ogni frase nuova del momento e ogni campo nuovo della vista ha una prova in `test/games/<id>.test.mjs`;
+  le scene in fila in `test/hub/scena.test.mjs`; il film della TV con `FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs
+  <giochi>` (una schermata ogni 5 mosse, `film-<gioco>-NN.png`; `POSTI=n` per un altro numero di posti).
+
+
+### 12.3 La regia di ogni gioco
+
+Per ogni gioco: le fasi che lo schermo comune racconta, che cosa è sempre visibile, che cosa compare solo quando serve.
+Gli eventi rari sono in §5.1; qui le scelte di regia. «Avvio» è l'etichetta di §12.1.
+
+| Gioco | Sempre visibile | Frase del momento | Solo quando serve | Scelte e motivi |
+|---|---|---|---|---|
+| **Briscola** | mazzo con la briscola, prese, smazzate vinte nella barra («Anna 1 · Bruno 0», al meglio di 3/5) | «Tocca ad Anna», «Prende Bruno» | avvio con chi esce; «Mazzo finito · Ultime 3 prese» (2); «Smazzata ad Anna» (3) o «60 pari» (2) a fine smazzata | l'ultima presa della smazzata e della partita ora si vede (prima il riepilogo la copriva); niente «Carico!» né punti durante il gioco: la tradizione li tiene a memoria |
+| **Briscola chiamata** | chi chiama, carta chiamata, briscola, punti da fare; targhetta «Mazziere» | «Tocca ad Anna · chiama o passa», «Tocca a Bruno · sceglie la briscola» | asta in grande al centro («Si chiama il re · di Bruno»); «Chiama Bruno · 61 punti da fare» (3); «Passano tutti · Si ridanno le carte» (2); «Chiamata riuscita / fallita» (3) | chiamante e compagno svelato con la stessa fascia; posti tutti alti uguali sulla TV; carte giocate più piccole perché la fila dei cinque posti non spinga le carte fuori dal tavolo |
+| **Tressette** | striscia delle coppie, accuse ai posti, «presa N di 10» | «Tocca ad Anna», «Prende Bruno» | avvio; segnale «Busso / Striscio / Volo» (2) al posto di chi esce; «Ultima presa: 1 punto» ferma; «Monte finito» (in due); «Smazzata ad Anna e Carla · +7 punti» (3) | le accuse sono protette dalle scene (`data-evita`); «presa N di 10» conta la presa in vista, non quella dopo; sul telefono in quattro i tre posti in fila sono alti uguali (conti della coppia avversaria in riga) |
+| **Scopa** | in quattro una striscia per coppia (scope, carte, punti) e ai posti solo i dorsi | «Anna prende 3 + 4 con il 7», «Scopa di Anna!» | avvio; «Carte nuove» e «Ultima mano» (2); «Re bello» (2, con l'opzione); «Napola» nel riepilogo | niente riga fissa dell'ultima presa (tolta dall'utente il 10/12); primiera, carte e denari solo nel riepilogo |
+| **Scopone** | nei riquadri d'angolo segno e nomi della coppia (vanno a capo tra un nome e l'altro) | come la Scopa | avvio; «Ultimo giro» (2) quando ognuno ha una carta; «Re bello» (2) | stessa frase della presa della Scopa (`frasePresa` comune) |
+| **Rubamazzo** | il mazzetto di ognuno grande con «12 carte»; «In testa» su chi ne ha di più; carte nel mazzo nella barra | «Tocca ad Anna», «Bruno ruba ad Anna» | avvio; «Mazzo rubato · 12 carte» (2); «Carte nuove», «Ultima mano» (2); a fine partita un fotogramma di 1,8 s «Le ultime 2 carte vanno a Bruno» | sulla TV il mazzo esce dal centro (il conto è nella barra) per dare altezza ai mazzetti; sei carte in tavola senza la giocata accanto stanno in fila senza coprirsi |
+| **Burraco** | tallone, scarti, due pozzetti (anche sul telefono, piccoli), segno della coppia accanto ai nomi | «Tocca ad Anna · pesca o prende gli scarti», poi «· cala o scarta» | avvio «Mano N · Comincia Carla»; «Prende gli scarti · 7 carte» (2); «Ultimo giro» (2); «Pozzetto · al volo / con lo scarto» (2); «Tallone finito» o «Stallo» (2); targhetta «1 carta» | niente scena per ogni calata (si vede il gioco che cresce) |
+| **Scala 40** | posti in fila tutti uguali (nome sulla prima riga, «Computer», carte, punti e «Mazziere» scritto sotto), tallone, pozzo | «Tocca ad Anna · cala o scarta» | avvio; «Prende dal pozzo» con la carta (2); «Prende il jolly» (2); «Si rimescola il pozzo» / «Ultimo giro» (2); «Esce Bruno» (2); targhetta «1 carta» | sulla TV il segno «Computer» va sotto il nome: accanto tagliava «Nonna Ada» e «Zio Pino» |
+| **Sette e mezzo** | banco in alto, nota sui gettoni; per chi è di turno i punti delle carte scoperte («5 scoperti») | «Tocca ad Anna · carta o sta», «Tocca al banco · Anna» | «Il banco passa a Bruno» (2, a inizio mano); «Il banco sballa» (3) al posto dell'etichetta «Sballato»; «Ultima mano» nella barra | da 8 giocatori il posto di chi è di turno un po' più grande, verso l'interno del tavolo |
+| **Cucù** | carte coperte in fila, vite, «Ultima vita» | «Tocca ad Anna · tiene o scambia» | «Scambia con Anna» (2); «Re dal mazzo», «Il mazziere ha il re» (2); «La più bassa · Anna» (3) dopo che le carte si sono girate; «Fuori», «Si rigioca» (2) | in una riga (3-4 giocatori) carta più grande; oltre 12 giocatori carta e scritte più grandi per chi sceglie e il vicino |
+| **Trentuno** | mazzo, pozzo grande, vite, «Ultimo giro» fermo dopo la bussata, «Deve giocare» su chi manca | «Tocca ad Anna · pesca · ultimo giro» | «Prende dal pozzo» (2); «Mazzo finito» (2); alla fine le mani si girano posto per posto («Si girano le carte»), poi la vita persa | in quattro una riga sola |
+| **Asino** | quale carta è l'asino e quante ne restano (barra), «Dà una carta» su chi offre | «Tocca ad Anna» | avvio «Comincia Anna»; «Salvo!» / «Salvi!» (2) prima di «Coppia!»; alla fine 2 s di tavolo con l'asino in evidenza prima del risultato | — |
+| **Tombola** | tabellone dei 90, numero estratto in grande con «Prima: 8 7 50 1» sotto (solo TV), premi vinti, «N di 90» nella barra | «Estrae Anna», «Si gioca per l’ambo», «Manca un numero ad Anna <small>per l’ambo</small>» (al più 3 nomi, poi «e altri N») | scena del premio vicino al numero appena estratto (2; la tombola 3 con la coppa); «Manca 1» sui vicini | la vista dice solo **a chi** manca un numero (`vicini`), mai quale: lo calcola il tavolo, la prova lo confronta con tutti i numeri rimasti; la frase lunga sulla TV va a capo entro il 60% dello schermo per non coprire «Impronta» |
+| **Mercante in rete** | lotto all'asta e offerta più alta, carte vendute ai posti, premi coperti | «Sceglie Anna <small>che cosa vendere</small>», «Fate le offerte dal telefono», «Offre di più Bruno <small>5 gettoni</small>», «Estrae Anna» | «Venduta» / «Vendute» con il martelletto (2); «Si estrae» (3); «Persa» nel posto di chi perde la carta (2); «Di nessuno · 14 gettoni passano al prossimo premio» (2) | il centro del tavolo non ripete più quello che dice la frase in basso; sul telefono del mercante «Aggiudica a Bruno» va su due righe con il prezzo sotto |
+| **Gioco dell'oca** | tabellone con le pedine, dadi con la somma («= 12»), ultima casella detta in due righe al più | «Tocca a Carla <small>Bruno salta il turno</small>» | una scena per tiro sulla pedina di chi ha tirato, la più importante: arrivo (3), «Scheletro!» (3), pozzo e prigione, «Scambio», locanda, labirinto e ponte, «Oltre la 63», «6 e 3», «Oca!»; «Liberi tutti» (2) | la pedina di turno salta una volta, mai mentre le pedine camminano; i dadi più piccoli (10vh) per lasciare posto alla frase |
+| **Quiz** | domanda, risposte, chi ha già risposto (senza dire che cosa) | «Rispondete dal telefono <small>3 di 6</small>», «Manca Bruno <small>5 di 6</small>» | per 900 ms «Tutti hanno risposto» o «Domanda chiusa», poi la risposta giusta con le pedine di chi l'ha scelta e la classifica breve con «+1»; «Tutti giusti!», «Nessuno!», «Ultima domanda» (2) | il fotogramma di attesa tiene il punteggio di prima, così nessun telefono svela la risposta prima della TV; niente conto alla rovescia |
+| **Mimi** | squadre e punti, tempo che scorre, parole indovinate (le ultime 6, poi «e altre N») e passi | «Tocca ad Anna <small>dà il via dal telefono</small>», «Indovinano i Gialli <small>a voce</small>» | prima del turno «Mima Anna · per i Gialli» in grande; negli ultimi 10 s un solo battito del tempo | la parola da mimare non arriva mai sulla TV né sui telefoni degli altri; il battito non parte con «riduci movimento»; corretto «Vincono gli Azzurri» |
+| **Nomi, cose, città** | lettera (protetta dalle scene), categorie, chi ha consegnato | «Si consegna <small>mancano 2</small>», «Prossima lettera: decide Anna» | «Stop! · Ha finito Bruno» (3); «Manche 2» / «Ultima manche» (2); nel confronto le schede in ordine di punti con il perché («l’unica valida», «diversa», «uguale»); «Non vale» (2); classifica breve a fine manche | le risposte si vedono solo nel confronto, dopo la consegna; sul telefono le righe restano nell'ordine dei posti |
+| **Dama** | damiera grande al centro, i due giocatori ai lati (chi è sopra in alto, chi è sotto in basso), pezzi presi in fila nel riquadro | «Tocca a Bruno», «Tocca a Bruno <small>deve prendere</small>» | «Presa doppia», «Presa tripla», «Presa di N» (2); «Dama!» con la pedina coronata (2); «Offre patta» ferma; il pezzo preso svanisce una volta nella sua casella | la corona da sola resta di chi decide: «Dama!» ha la sua icona, la pedina con la corona come sulla damiera |
+| **Scacchi** | scacchiera grande, giocatori ai lati, pezzi presi; sulla TV l'ultima mossa a parole accanto alla notazione («Cavallo in f3 · Cf3») | «Tocca a Bruno», «Tocca a Bruno <small>è sotto scacco</small>» | «Scacco!» (2) a chi è sotto scacco; «Arrocco», «Promozione a donna», «Presa al varco» (2) a chi muove; il motivo della fine in grande («Scacco matto», «Stallo») | niente valutazioni, vantaggio di materiale o mosse suggerite; per un pedone che avanza basta «Pedone in g3» (la notazione uguale si nasconde) |
+| **Backgammon** | tavoliere grande, riquadri ai lati con dadi, passi che mancano e pedine uscite («Uscite 14 di 15») | «Si lancia un dado a testa», «Tocca ad Anna <small>lancia i dadi</small>», «<small>muove</small>», «<small>rientra dalla barra</small>» | «Comincia Bruno» (2); «Doppio 6», «Colpita!», «Non può muovere» (2); «Gammon!» / «Backgammon!» (3) se l'incontro continua; i dadi rotolano una volta per lancio e restano spenti con le mosse segnate fino al lancio dopo | i dadi e le pile di pedine sono protetti dalle scene (`data-evita`; una punta vuota resta libera): «Doppio 6» si posa accanto e non sopra; la TV non dice «non può muovere» prima che lo tocchi chi gioca (servirebbe un campo della vista) |
+| **Domino** | fila delle tessere che si stringe con la lunghezza (cinque misure), i due estremi aperti in grande, posti in una riga | «Tocca ad Anna» | «Passo», «Pesca», «Ultima tessera» (2) al posto; «Domino!» o «Gioco bloccato» (3) a fine mano | sul telefono le tessere non coprono più il posto di chi è in alto |
+| **Diecimila** | dadi grandi, «Nel turno» fisso accanto, posti con il totale e una barra verso il traguardo | «Tocca a Bruno <small>lancia</small>», «<small>sceglie i dadi</small>», «<small>rilancia o si ferma</small>», «<small>deve rilanciare: per entrare servono 500</small>» | mentre si sceglie, anello d'oro sui dadi che fanno punti (dalle mosse valide, mai una somma); «Niente punti · Bruno perde 350» (3); «+350» (2); «Bruno entra» (2); «Ultimo giro» (3) | niente probabilità né consigli; i dadi rotolano solo quando si lanciano, non quando si mettono da parte |
+| **Solitario** | sulla TV tallone, pozzo e basi in una colonna a sinistra, le sette colonne accanto, carte di tre misure secondo la colonna più lunga | «12 carte su 52 sulle basi <small>24 carte nel tallone</small>», «<small>tallone finito</small>», «passaggio 2 di 3» | «Cuori completi» (2) nella base; «Ultimo passaggio» (2) nel tallone; anello d'oro una volta sulle carte appena mosse | la vista ha l'ultima mossa (`last`) solo con carte scoperte; a fine partita la nota dice perché («Non ci sono più mosse», «Anna ha chiuso la partita») |
+
+### 12.4 Non fatto e da verificare (regia)
+
+- **Guardata solo in Chromium di Playwright** (film della TV a 1920×1080 con `FILM`, giri di prova a 390, 360 e
+  1280): niente TV vere né telefoni veri; **DA VERIFICARE SU IPHONE** il battito del tempo di Mimi (Web Animations).
+- **Scene in coda con il gioco veloce**: nelle prove automatiche le mosse arrivano ogni 400 ms e una scena può
+  comparire una o due mosse dopo il suo evento (per esempio «Quaterna» mentre è già uscito un altro numero). Con i
+  tempi di una partita vera la coda si svuota prima; chi aspetta più di 4 s non si mostra.
+- **Tombola**: la scena del premio sta accanto al numero estratto e per 1,5 s copre una parte del tabellone dei 90
+  (che non serve per giocare: i numeri si segnano da soli sulle cartelle).
+- **Backgammon**: la TV dice «muove» anche a chi non ha mosse finché non tocca «Passo»; per dirlo prima servirebbe un
+  campo della vista (per esempio `bloccato`).
+- **Dama**: un pezzo preso che era una dama si vede come una pedina semplice (la vista dice quanti pezzi, non quali).
+- **Scacchi**: la scena della promozione dice il pezzo a parole («Promozione a donna»): `scena()` non disegna i
+  pezzi degli scacchi.
+- **Giro di prova senza nome**: chi non ha scritto un nome gioca come «Tu»; le scene che dicono un nome lo trattano
+  come un nome qualsiasi, salvo l'avvio («Cominci tu»).

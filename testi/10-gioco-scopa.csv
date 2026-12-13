@@ -30,13 +30,16 @@
 10-gioco-scopa#b87c61bd,Scopa · partita,frase,Scopa di {1}!,,Lascia {1}: il programma ci mette un valore. {1} = nome
 10-gioco-scopa#20d70749,Scopa · partita,etichetta,Prendi {1},,Lascia {1}: il programma ci mette un valore. {1} = prese | compare 2 volte
 10-gioco-scopa#312be91a,Scopa · partita,titolo,Settebello,,titolo: al massimo 3 parole | compare 3 volte
+10-gioco-scopa#dcd952e0,Scopa · partita,titolo,Re bello,,titolo: al massimo 3 parole | compare 3 volte
+10-gioco-scopa#d87678dd,Scopa · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole
+10-gioco-scopa#f2c81779,Scopa · partita,titolo,Carte nuove,,titolo: al massimo 3 parole
+10-gioco-scopa#ffd6108d,Scopa · partita,titolo,Ultima mano,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-scopa#eb136d7b,Scopa · partita,etichetta,Primiera di {1}:,,Lascia {1}: il programma ci mette un valore. {1} = nome
 10-gioco-scopa#8bb68357,Scopa · partita,etichetta,Carte,,compare 2 volte
 10-gioco-scopa#9b0fad24,Scopa · partita,etichetta,Denari,,compare 2 volte
 10-gioco-scopa#d6318833,Scopa · partita,etichetta,Primiera,,compare 2 volte
 10-gioco-scopa#3aed7146,Scopa · partita,etichetta,manca un seme,,
-10-gioco-scopa#dcd952e0,Scopa · partita,etichetta,Re bello,,compare 2 volte
-10-gioco-scopa#d04e6522,Scopa · partita,etichetta,Napola,,
+10-gioco-scopa#d04e6522,Scopa · partita,etichetta,Napola,,compare 2 volte
 10-gioco-scopa#b0cc9497,Scopa · partita,etichetta,fino al {1},,Lascia {1}: il programma ci mette un valore. {1} = s.napola[t]
 10-gioco-scopa#4651a34e,Scopa · partita,etichetta,Scope,,
 10-gioco-scopa#cb8371ec,Scopa · partita,etichetta,Ultima smazzata,,
@@ -53,7 +56,6 @@
 10-gioco-scopa#10f09218,Scopa · partita,etichetta,{1} nel mazzo,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
 10-gioco-scopa#b0f8e771,Scopa · partita,etichetta,carta,,
 10-gioco-scopa#fa7b875b,Scopa · partita,etichetta,carte,,
-10-gioco-scopa#ffd6108d,Scopa · partita,etichetta,Ultima mano,,
 10-gioco-scopa#bca16955,Scopa · partita,voce per lettore di schermo,Carte in tavola,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-scopa#2e05c4ec,Scopa · partita,etichetta,Tavola vuota,,
 10-gioco-scopa#32963869,Scopa · partita,etichetta,Coppia azzurra,,

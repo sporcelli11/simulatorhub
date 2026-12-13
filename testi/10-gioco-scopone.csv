@@ -27,7 +27,6 @@
 10-gioco-scopone#448181c7,Scopone · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-scopone#90386c19,Scopone · regole del motore,errore,Con questa carta non puoi prendere così.,,
 10-gioco-scopone#c6c4b38b,Scopone · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
-10-gioco-scopone#b87c61bd,Scopone · partita,frase,Scopa di {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, mv.seat))"
 10-gioco-scopone#14655a9b,Scopone · partita,etichetta,scopa,,
 10-gioco-scopone#aacd3103,Scopone · partita,etichetta,scope,,
 10-gioco-scopone#f4c4ee6e,Scopone · partita,etichetta,punto,,compare 2 volte
@@ -60,6 +59,7 @@
 10-gioco-scopone#31704394,Scopone · partita,etichetta,napoleone,,
 10-gioco-scopone#c4bea173,Scopone · partita,frase,"figure 10, 9, 8 nella primiera",,
 10-gioco-scopone#0b0ea7ef,Scopone · partita,etichetta,Con {1},,"Lascia {1}: il programma ci mette un valore. {1} = extra.join(', ')"
+10-gioco-scopone#ea4e3058,Scopone · partita,titolo,Ultimo giro,,titolo: al massimo 3 parole
 10-gioco-scopone#bca16955,Scopone · partita,voce per lettore di schermo,Carte in tavola,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-scopone#2e05c4ec,Scopone · partita,etichetta,Tavola vuota,,
 10-gioco-scopone#a92b5ba8,Scopone · partita,etichetta,Scegli la presa,,compare 2 volte

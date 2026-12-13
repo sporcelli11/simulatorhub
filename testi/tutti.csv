@@ -386,6 +386,8 @@
 03-partita#7c309d7a,Partita · frasi comuni a tutti i giochi,frase,Ora non puoi giocarla,,
 03-partita#475fbfbf,Partita · frasi comuni a tutti i giochi,etichetta,Tocca a te,,compare 2 volte
 03-partita#c6c4b38b,Partita · frasi comuni a tutti i giochi,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+03-partita#ec706108,Partita · frasi comuni a tutti i giochi,etichetta,Cominci tu,,
+03-partita#f0412c9d,Partita · frasi comuni a tutti i giochi,etichetta,Comincia {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, seat)"
 03-partita#054e1e66,Partita · frasi comuni a tutti i giochi,etichetta,gioca il computer,,
 03-partita#182cdaaa,Partita · frasi comuni a tutti i giochi,etichetta,(computer),,DA CONTROLLARE: forse non è un testo che si vede
 03-partita#ab4c12a2,Partita · frasi comuni a tutti i giochi,etichetta,Tocca {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(aNome(p.nome)) · {2} = p.bot ? soloVoce(', computer') : ''"
@@ -1082,22 +1084,29 @@
 10-gioco-asino#7ec3d50c,Asino · partita,frase,resta con la carta spaiata: è l’asino,,
 10-gioco-asino#d569ac8d,Asino · partita,etichetta,Salvo,,compare 2 volte
 10-gioco-asino#4b3b6977,Asino · partita,etichetta,Pesca,,
+10-gioco-asino#5d1f4db6,Asino · partita,etichetta,Dà una carta,,
+10-gioco-asino#35f6a573,Asino · partita,titolo,Salvi!,,titolo: al massimo 3 parole
+10-gioco-asino#aa3cb8d8,Asino · partita,titolo,Salvo!,,titolo: al massimo 3 parole
 10-gioco-asino#61536fdc,Asino · partita,etichetta,L’asino è {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.asino.seat) | compare 2 volte"
 10-gioco-asino#ad39b619,Asino · partita,etichetta,Peschi da,,
 10-gioco-asino#deed9187,Asino · partita,etichetta,{1} pesca da,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, l.seat)"
 10-gioco-asino#11abd3a8,Asino · partita,voce per lettore di schermo,coppia: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(l.pair.map(cardName).join(' e ')) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-asino#b714fef1,Asino · partita,etichetta,{1} <small>pesca da {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tocca(st, v.turn) · {2} = nome(st, v.from) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-asino#8d6d9f0b,Asino · partita,etichetta,l’asino è il {1},,Lascia {1}: il programma ci mette un valore. {1} = cardName(v.fissa)
+10-gioco-asino#20c40725,Asino · partita,frase,l’asino è un cavallo,,
+10-gioco-asino#e0a5a606,Asino · partita,etichetta,resta 1 carta,,
+10-gioco-asino#aa85a8ad,Asino · partita,etichetta,restano {1} carte,,Lascia {1}: il programma ci mette un valore. {1} = n
 10-gioco-asino#506b8d73,Asino · partita,etichetta,in mano,,compare 2 volte
 10-gioco-asino#b3cf7673,Asino · partita,frase,Coppia!,,compare 2 volte
 10-gioco-asino#bf318b77,Asino · partita,etichetta,Carta tolta,,compare 2 volte
 10-gioco-asino#fe972631,Asino · partita,etichetta,ti ha preso,,
+10-gioco-asino#9fac0ced,Asino · partita,etichetta,Sei l’asino,,compare 2 volte
 10-gioco-asino#8b4cc75a,Asino · partita,etichetta,Sei salvo,,
 10-gioco-asino#475fbfbf,Asino · partita,etichetta,Tocca a te,,
 10-gioco-asino#d77978b4,Asino · partita,voce per lettore di schermo,Carte coperte di {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.from) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-asino#8f75bb49,Asino · partita,etichetta,Pesca da {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.from)"
 10-gioco-asino#414f712f,Asino · partita,voce per lettore di schermo,Carta {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = i + 1 · {2} = mosse.length | si sente, non si vede: parole intere, niente sigle"
 10-gioco-asino#e00291a1,Asino · partita,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-asino#9fac0ced,Asino · partita,titolo,Sei l’asino,,titolo: al massimo 3 parole
 10-gioco-asino#c32b9526,Asino · partita,etichetta,asino,,
 10-gioco-asino#7af5c96b,Asino · partita,etichetta,salvo,,
 10-gioco-backgammon#b1f8ca33,Backgammon · regole del motore,nome,Backgammon,,
@@ -1130,7 +1139,14 @@
 10-gioco-backgammon#ea2bc24b,Backgammon · partita,etichetta,Gammon: vale doppio,,
 10-gioco-backgammon#398a0af9,Backgammon · partita,etichetta,Backgammon: vale triplo,,
 10-gioco-backgammon#85ba51ae,Backgammon · partita,etichetta,1 punto,,
+10-gioco-backgammon#2ab07035,Backgammon · partita,titolo,Gammon!,,titolo: al massimo 3 parole
+10-gioco-backgammon#8bd6b5ae,Backgammon · partita,titolo,Backgammon!,,titolo: al massimo 3 parole
+10-gioco-backgammon#4c0c387d,Backgammon · partita,titolo,Doppio {1},,Lascia {1}: il programma ci mette un valore. {1} = l.dadi[0] | titolo: al massimo 3 parole
+10-gioco-backgammon#61f8a889,Backgammon · partita,titolo,Colpita!,,titolo: al massimo 3 parole
+10-gioco-backgammon#f7327cac,Backgammon · partita,titolo,Non può muovere,,titolo: al massimo 3 parole
 10-gioco-backgammon#fc742c23,Backgammon · partita,voce per lettore di schermo,Mancano {1} passi,,"Lascia {1}: il programma ci mette un valore. {1} = v.pip[seat] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-backgammon#c1c12f6b,Backgammon · partita,etichetta,passi,,compare 2 volte
+10-gioco-backgammon#498ed013,Backgammon · partita,etichetta,Uscite {1} di 15,,Lascia {1}: il programma ci mette un valore. {1} = fuori
 10-gioco-backgammon#5f3ac87d,Backgammon · partita,etichetta,: muovi qui,,
 10-gioco-backgammon#4882a85d,Backgammon · partita,etichetta,Punta {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = p.n ? `, ${p.n} ${p.n === 1 ? 'pedina' : 'pedine'} del ${COLORE[p.pos…"
 10-gioco-backgammon#a8d24e31,Backgammon · partita,etichetta,", {1} {2} del {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = p.n · {2} = p.n === 1 ? 'pedina' : 'pedine' · {3} = COLORE[p.posto]"
@@ -1143,8 +1159,11 @@
 10-gioco-backgammon#656ed431,Backgammon · partita,etichetta,Pedine uscite: {1},,Lascia {1}: il programma ci mette un valore. {1} = v.fuori[chi]
 10-gioco-backgammon#6fb6e1fa,Backgammon · partita,voce per lettore di schermo,Tavoliere,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-backgammon#11acc8f7,Backgammon · partita,etichetta,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, v.esito.vincitore)) | compare 2 volte"
+10-gioco-backgammon#b161f727,Backgammon · partita,frase,Si lancia un dado a testa,,
+10-gioco-backgammon#d8c51c1c,Backgammon · partita,etichetta,{1} <small>lancia i dadi</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-backgammon#a99025b7,Backgammon · partita,etichetta,rientra dalla barra,,
+10-gioco-backgammon#65ae5ef3,Backgammon · partita,etichetta,muove,,
 10-gioco-backgammon#9c9a32e4,Backgammon · partita,etichetta,Ti mancano {1} passi,,Lascia {1}: il programma ci mette un valore. {1} = v.pip[io]
-10-gioco-backgammon#c1c12f6b,Backgammon · partita,etichetta,passi,,
 10-gioco-backgammon#bbf95652,Backgammon · partita,etichetta,Partita {1},,Lascia {1}: il programma ci mette un valore. {1} = v.partita
 10-gioco-backgammon#e4453e40,Backgammon · partita,etichetta,partita,,
 10-gioco-backgammon#e3cf20f1,Backgammon · partita,etichetta,si vince a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.punti
@@ -1195,7 +1214,11 @@
 10-gioco-briscola#9d29dbfe,Briscola · partita,frase,60 pari: la smazzata non va a nessuno.,,
 10-gioco-briscola#06fd4967,Briscola · partita,etichetta,Punti della smazzata,,
 10-gioco-briscola#390f8862,Briscola · partita,etichetta,Smazzate vinte (ne servono {1}),,Lascia {1}: il programma ci mette un valore. {1} = servono(v)
-10-gioco-briscola#d87678dd,Briscola · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal | titolo: al massimo 3 parole
+10-gioco-briscola#d5f2f7f2,Briscola · partita,titolo,{1} pari,,Lascia {1}: il programma ci mette un valore. {1} = Math.max(...s.points) | titolo: al massimo 3 parole
+10-gioco-briscola#d87678dd,Briscola · partita,titolo,Smazzata {1},,"Lascia {1}: il programma ci mette un valore. {1} = aNome(s.winners.map((t) => parteNome(st, t)).join(' e ')) | titolo: al massimo 3 parole | compare 3 volte"
+10-gioco-briscola#ec6369d3,Briscola · partita,titolo,Mazzo finito,,titolo: al massimo 3 parole
+10-gioco-briscola#52ddb8d2,Briscola · partita,etichetta,Ultime {1} prese,,Lascia {1}: il programma ci mette un valore. {1} = resta
+10-gioco-briscola#424a5add,Briscola · partita,voce per lettore di schermo,Smazzate vinte: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(voce) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola#8b797797,Briscola · partita,etichetta,Punti,,
 10-gioco-briscola#cf902aeb,Briscola · partita,etichetta,al meglio di,,
 10-gioco-briscola#354a7fed,Briscola · partita,etichetta,Voi,,
@@ -1236,17 +1259,23 @@
 10-gioco-briscola-chiamata#b8f34869,Briscola chiamata · partita,frase,ha vinto l’asta: è il chiamante,,
 10-gioco-briscola-chiamata#58c396a1,Briscola chiamata · partita,etichetta,Compagno,,compare 2 volte
 10-gioco-briscola-chiamata#2945eda3,Briscola chiamata · partita,frase,aveva la carta chiamata: è il compagno,,
-10-gioco-briscola-chiamata#ac5f0da8,Briscola chiamata · partita,etichetta,{1} chiama <b>{2}</b>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome(st, o.seat) · {2} = esc(chiamataDetta(o)) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-briscola-chiamata#d4ff4ba2,Briscola chiamata · partita,domanda,Asta: chi chiama?,,
-10-gioco-briscola-chiamata#4ecbcbd2,Briscola chiamata · partita,frase,{1} ha chiamato <b>{2}</b>: ora sceglie il seme,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome(st, v.chiamante) · {2} = esc(chiamataDetta({ rank: v.rank, punti: v.obiettivo })) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-briscola-chiamata#5077cee2,Briscola chiamata · partita,titolo,Si chiama {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(chiamataDetta(o)) | titolo: al massimo 3 parole
+10-gioco-briscola-chiamata#a3080ce0,Briscola chiamata · partita,etichetta,hai chiamato tu,,
+10-gioco-briscola-chiamata#8478e7c1,Briscola chiamata · partita,etichetta,di {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, o.seat)"
+10-gioco-briscola-chiamata#a0dcc739,Briscola chiamata · partita,titolo,Chi chiama?,,titolo: al massimo 3 parole
 10-gioco-briscola-chiamata#c6cc90f5,Briscola chiamata · partita,etichetta,Carta,,
 10-gioco-briscola-chiamata#fb1d1d2c,Briscola chiamata · partita,etichetta,chiamata,,
 10-gioco-briscola-chiamata#3772eb3a,Briscola chiamata · partita,etichetta,Briscola:,,
 10-gioco-briscola-chiamata#599d0943,Briscola chiamata · partita,etichetta,da fare,,
+10-gioco-briscola-chiamata#32dee107,Briscola chiamata · partita,titolo,Chiama {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.chiamante) | titolo: al massimo 3 parole | compare 2 volte"
+10-gioco-briscola-chiamata#3ec93f3e,Briscola chiamata · partita,etichetta,{1} punti da fare,,Lascia {1}: il programma ci mette un valore. {1} = v.obiettivo
+10-gioco-briscola-chiamata#504c7107,Briscola chiamata · partita,titolo,Passano tutti,,titolo: al massimo 3 parole
+10-gioco-briscola-chiamata#886b5f0a,Briscola chiamata · partita,frase,Si ridanno le carte,,
+10-gioco-briscola-chiamata#f9db92fe,Briscola chiamata · partita,titolo,Chiamata riuscita,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-briscola-chiamata#82dd44d7,Briscola chiamata · partita,titolo,Chiamata fallita,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-briscola-chiamata#c1ac95dc,Briscola chiamata · partita,etichetta,Cappotto: vale doppio,,
 10-gioco-briscola-chiamata#fbf5967d,Briscola chiamata · partita,etichetta,{1} da solo,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, s.chiamante)"
 10-gioco-briscola-chiamata#49d65630,Briscola chiamata · partita,frase,{1}: <b>{2}</b> punti su {3}. {4}{5}.,,"Lascia {1}, {2}, {3}, {4}, {5}: il programma ci mette un valore. {1} = chi · {2} = s.punti · {3} = s.obiettivo · {4} = s.riuscita ? 'Chiamata riuscita' : 'Chiamata fallita' · {5} = s.cappotto ? ', con cappotto: vale doppio' : '' | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-briscola-chiamata#f9db92fe,Briscola chiamata · partita,etichetta,Chiamata riuscita,,
-10-gioco-briscola-chiamata#82dd44d7,Briscola chiamata · partita,etichetta,Chiamata fallita,,
 10-gioco-briscola-chiamata#70db0099,Briscola chiamata · partita,frase,", con cappotto: vale doppio",,
 10-gioco-briscola-chiamata#25a08850,Briscola chiamata · partita,etichetta,(chiama),,
 10-gioco-briscola-chiamata#ade016ee,Briscola chiamata · partita,etichetta,(compagno),,
@@ -1255,8 +1284,9 @@
 10-gioco-briscola-chiamata#82c63465,Briscola chiamata · partita,etichetta,Totale,,
 10-gioco-briscola-chiamata#208c3cc1,Briscola chiamata · partita,titolo,Smazzata {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = s.deal · {2} = v.smazzate | titolo: al massimo 3 parole"
 10-gioco-briscola-chiamata#50544799,Briscola chiamata · partita,etichetta,{1} <small>sceglie la briscola</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-briscola-chiamata#51f7299b,Briscola chiamata · partita,etichetta,{1} <small>asta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-briscola-chiamata#79252805,Briscola chiamata · partita,etichetta,{1} <small>chiama o passa</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-briscola-chiamata#429e86f7,Briscola chiamata · partita,etichetta,{1} di partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.totali[io]) | compare 2 volte
+10-gioco-briscola-chiamata#4ac9ef7f,Briscola chiamata · partita,etichetta,Mazziere,,compare 2 volte
 10-gioco-briscola-chiamata#b44892b7,Briscola chiamata · partita,etichetta,Tu,,
 10-gioco-briscola-chiamata#f7678785,Briscola chiamata · partita,titolo,Da solo,,titolo: al massimo 3 parole
 10-gioco-briscola-chiamata#e00291a1,Briscola chiamata · partita,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
@@ -1264,7 +1294,6 @@
 10-gioco-briscola-chiamata#dfe45248,Briscola chiamata · partita,frase,Scegli la briscola: chiami {1},,"Lascia {1}: il programma ci mette un valore. {1} = chiamataDetta({ rank: v.rank, punti: v.obiettivo })"
 10-gioco-briscola-chiamata#535eca3b,Briscola chiamata · partita,voce per lettore di schermo,Chiama il due a {1} punti,,"Lascia {1}: il programma ci mette un valore. {1} = a.punti | si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola-chiamata#ceacc041,Briscola chiamata · partita,pulsante,Due a {1},,Lascia {1}: il programma ci mette un valore. {1} = a.punti | pulsante: al massimo 2 parole
-10-gioco-briscola-chiamata#32dee107,Briscola chiamata · partita,voce per lettore di schermo,Chiama {1},,"Lascia {1}: il programma ci mette un valore. {1} = VALORE[a.rank] | si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola-chiamata#822820e7,Briscola chiamata · partita,voce per lettore di schermo,Chiamate,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola-chiamata#8d0871d8,Briscola chiamata · partita,frase,Tocca a te: alzi i punti o passi,,
 10-gioco-briscola-chiamata#2186c98f,Briscola chiamata · partita,frase,Tocca a te: chiami o passi,,
@@ -1318,8 +1347,8 @@
 10-gioco-burraco#c6c4b38b,Burraco · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-burraco#e715356f,Burraco · partita,etichetta,Gruppo di {1},,Lascia {1}: il programma ci mette un valore. {1} = RANKS[m.rank]
 10-gioco-burraco#bd076eff,Burraco · partita,etichetta,Scala di {1},,Lascia {1}: il programma ci mette un valore. {1} = SUIT_NAME[m.suit]
-10-gioco-burraco#b0f8e771,Burraco · partita,etichetta,carta,,compare 12 volte
-10-gioco-burraco#fa7b875b,Burraco · partita,etichetta,carte,,compare 12 volte
+10-gioco-burraco#b0f8e771,Burraco · partita,etichetta,carta,,compare 13 volte
+10-gioco-burraco#fa7b875b,Burraco · partita,etichetta,carte,,compare 13 volte
 10-gioco-burraco#b58222c1,Burraco · partita,frase,{1} va a pozzetto al volo!,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-burraco#60900864,Burraco · partita,frase,{1} va a pozzetto con lo scarto!,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-burraco#60c7bf27,Burraco · partita,frase,{1} chiude!,,Lascia {1}: il programma ci mette un valore. {1} = who
@@ -1341,6 +1370,8 @@
 10-gioco-burraco#2be94768,Burraco · partita,frase,Il tallone è finito: nessuno ha chiuso.,,
 10-gioco-burraco#05b2c7f2,Burraco · partita,frase,Stallo: tutti hanno solo cambiato la carta degli scarti.,,
 10-gioco-burraco#74ec83fd,Burraco · partita,frase,I primi sono pari: si gioca un’altra mano.,,
+10-gioco-burraco#67a5cdce,Burraco · partita,titolo,Tallone finito,,titolo: al massimo 3 parole
+10-gioco-burraco#6d9b2905,Burraco · partita,titolo,Stallo,,titolo: al massimo 3 parole
 10-gioco-burraco#baafb818,Burraco · partita,voce per lettore di schermo,{1}: {2} punti nella mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, seatsOf(v, t)) · {2} = signed(s.teams[t].total) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#f569382b,Burraco · partita,etichetta,{1} punti nella mano,,Lascia {1}: il programma ci mette un valore. {1} = signed(s.teams[t].total)
 10-gioco-burraco#f9f76b28,Burraco · partita,etichetta,Fine della mano {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal
@@ -1348,6 +1379,9 @@
 10-gioco-burraco#8b797797,Burraco · partita,etichetta,Punti,,
 10-gioco-burraco#ffd6108d,Burraco · partita,etichetta,Ultima mano,,
 10-gioco-burraco#b297e9d7,Burraco · partita,etichetta,", pozzetto coperto",,
+10-gioco-burraco#686fabed,Burraco · partita,etichetta,1 carta,,
+10-gioco-burraco#a63f54e6,Burraco · partita,etichetta,al volo,,
+10-gioco-burraco#69ba5452,Burraco · partita,etichetta,con lo scarto,,
 10-gioco-burraco#7f230b3f,Burraco · partita,etichetta,Pozzetto preso,,compare 3 volte
 10-gioco-burraco#eef290f8,Burraco · partita,etichetta,Pozzetto da prendere,,compare 2 volte
 10-gioco-burraco#af7a2895,Burraco · partita,etichetta,Burraco fatto,,
@@ -1357,8 +1391,10 @@
 10-gioco-burraco#99279c73,Burraco · partita,voce per lettore di schermo,Giochi di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(teamName(st, team)) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#f4c4ee6e,Burraco · partita,etichetta,punto,,compare 3 volte
 10-gioco-burraco#2aa83b7b,Burraco · partita,etichetta,punti,,compare 3 volte
+10-gioco-burraco#36876535,Burraco · partita,titolo,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole
+10-gioco-burraco#4556037d,Burraco · partita,titolo,Prende gli scarti,,titolo: al massimo 3 parole
+10-gioco-burraco#ea4e3058,Burraco · partita,titolo,Ultimo giro,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-burraco#4922d39d,Burraco · partita,etichetta,", in cima {1}",,Lascia {1}: il programma ci mette un valore. {1} = label(v.pile[v.pile.length - 1])
-10-gioco-burraco#ea4e3058,Burraco · partita,etichetta,Ultimo giro,,
 10-gioco-burraco#e71f88e5,Burraco · partita,frase,Ultimo giro: il tallone è finito,,
 10-gioco-burraco#bf2301da,Burraco · partita,etichetta,Tallone,,
 10-gioco-burraco#8182f504,Burraco · partita,etichetta,Tallone: {1},,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
@@ -1370,7 +1406,8 @@
 10-gioco-burraco#919a9415,Burraco · partita,etichetta,pozzetto,,
 10-gioco-burraco#d4498f63,Burraco · partita,etichetta,pozzetti,,
 10-gioco-burraco#4a60161b,Burraco · partita,voce per lettore di schermo,"Scarti, prendili: {1}{2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte') · {2} = cima | si sente, non si vede: parole intere, niente sigle"
-10-gioco-burraco#a7a7ea7c,Burraco · partita,etichetta,Fine della smazzata <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-burraco#76bb51f3,Burraco · partita,etichetta,Fine della mano <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-burraco#c9ee828c,Burraco · partita,etichetta,cala o scarta,,
 10-gioco-burraco#fc5bb4c2,Burraco · partita,frase,pesca o prende gli scarti,,
 10-gioco-burraco#62c8c49b,Burraco · partita,frase,{1} {2} punti in questa mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.seats === 4 ? 'Fate' : 'Fai' · {2} = signed(r.total)"
 10-gioco-burraco#3a7f70bd,Burraco · partita,etichetta,Fate,,
@@ -1498,8 +1535,8 @@
 10-gioco-cucu#cc963787,Cucù · partita,frase,ha cambiato con il mazzo,,
 10-gioco-cucu#4156e2d9,Cucù · partita,frase,re nel mazzo: tiene,,
 10-gioco-cucu#e28e0620,Cucù · partita,frase,il mazziere ha il cavallo: ha preso una carta dal mazzo,,
-10-gioco-cucu#90b2ae8f,Cucù · partita,etichetta,Fuori,,compare 2 volte
-10-gioco-cucu#694798f5,Cucù · partita,etichetta,Si rigioca,,
+10-gioco-cucu#90b2ae8f,Cucù · partita,etichetta,Fuori,,compare 3 volte
+10-gioco-cucu#694798f5,Cucù · partita,etichetta,Si rigioca,,compare 2 volte
 10-gioco-cucu#093bdf88,Cucù · partita,etichetta,Vince insieme,,
 10-gioco-cucu#206db924,Cucù · partita,frase,due vite perse: fuori,,
 10-gioco-cucu#27b7c809,Cucù · partita,etichetta,Vince,,
@@ -1511,6 +1548,11 @@
 10-gioco-cucu#411ca038,Cucù · partita,frase,ha il cavallo: lo scambio salta,,
 10-gioco-cucu#0ce8b9a2,Cucù · partita,frase,Cucù!,,compare 2 volte
 10-gioco-cucu#e3762de1,Cucù · partita,frase,ha il re: cucù,,
+10-gioco-cucu#c7775695,Cucù · partita,titolo,Scambia con {1},,"Lascia {1}: il programma ci mette un valore. {1} = nameOf(st, seat) | titolo: al massimo 3 parole"
+10-gioco-cucu#f441bb52,Cucù · partita,titolo,Re dal mazzo,,titolo: al massimo 3 parole
+10-gioco-cucu#ef2fee16,Cucù · partita,titolo,Il mazziere ha il re,,titolo: al massimo 3 parole
+10-gioco-cucu#19f067a3,Cucù · partita,titolo,La più bassa,,titolo: al massimo 3 parole
+10-gioco-cucu#4fef1546,Cucù · partita,etichetta,Ultima vita,,
 10-gioco-cucu#af535511,Cucù · partita,frase,Prima di te gioca {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = nameOf(st, prima)"
 10-gioco-cucu#4ad0d5bb,Cucù · partita,frase,Giochi per primo.,,
 10-gioco-cucu#9ef0231e,Cucù · partita,frase,Dopo di te {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = nameOf(st, dopo)"
@@ -1576,6 +1618,10 @@
 10-gioco-dama#6e4a6ce0,Dama · partita,etichetta,Patta d’accordo,,
 10-gioco-dama#f8a23875,Dama · partita,frase,La stessa posizione tre volte,,
 10-gioco-dama#ce715e34,Dama · partita,frase,40 mosse senza prese,,
+10-gioco-dama#0f0c00eb,Dama · partita,etichetta,Presa doppia,,
+10-gioco-dama#2059f191,Dama · partita,etichetta,Presa tripla,,
+10-gioco-dama#aaa6c83b,Dama · partita,etichetta,Presa di {1},,Lascia {1}: il programma ci mette un valore. {1} = n
+10-gioco-dama#a9e0a1f3,Dama · partita,titolo,Dama!,,titolo: al massimo 3 parole
 10-gioco-dama#77a2fe18,Dama · partita,etichetta,pezzo preso,,
 10-gioco-dama#eaf86a1e,Dama · partita,etichetta,pezzi presi,,
 10-gioco-dama#8cb2965d,Dama · partita,etichetta,preso,,compare 2 volte
@@ -1584,6 +1630,7 @@
 10-gioco-dama#8fb6e4ed,Dama · partita,etichetta,", vuota",,
 10-gioco-dama#5f3ac87d,Dama · partita,etichetta,: muovi qui,,
 10-gioco-dama#5d8f7d38,Dama · partita,voce per lettore di schermo,Damiera,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-dama#70ba19f5,Dama · partita,etichetta,{1} <small>deve prendere</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-dama#58f1d7d9,Dama · partita,etichetta,{1} pezzi presi,,Lascia {1}: il programma ci mette un valore. {1} = v.presi[io]
 10-gioco-dama#d5ce41a7,Dama · partita,etichetta,Stai guardando,,
 10-gioco-dama#c34d2f75,Dama · partita,domanda,Abbandoni la partita?,,
@@ -1627,16 +1674,22 @@
 10-gioco-diecimila#cc459614,Diecimila · regole del motore,errore,Per entrare servono {1} punti in un turno: ne hai {2}. Rilancia.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = soglia · {2} = s.puntiTurno"
 10-gioco-diecimila#85ba51ae,Diecimila · partita,etichetta,1 punto,,
 10-gioco-diecimila#aca3f403,Diecimila · partita,etichetta,<b>Niente punti</b>{1},,"Lascia {1}: il programma ci mette un valore. {1} = l.persi ? chiFa(chiDi(st, l.seat), { testo: `${esc(nomeDi(st, l.seat)… | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-diecimila#f4af9343,Diecimila · partita,etichetta,{1} perde {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeDi(st, l.seat)) · {2} = l.persi"
+10-gioco-diecimila#f4af9343,Diecimila · partita,etichetta,{1} perde {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeDi(st, l.seat)) · {2} = l.persi | compare 2 volte"
 10-gioco-diecimila#b8f73dfa,Diecimila · partita,etichetta,{1} si ferma,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, l.seat))"
 10-gioco-diecimila#8b9a2913,Diecimila · partita,frase,Sei dadi da lanciare,,
 10-gioco-diecimila#cd779837,Diecimila · partita,etichetta,{1} dadi da lanciare,,Lascia {1}: il programma ci mette un valore. {1} = v.daLanciare
 10-gioco-diecimila#34a48d44,Diecimila · partita,frase,<b>Mano piena</b> · si rilanciano tutti e sei,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-diecimila#9c48c887,Diecimila · partita,voce per lettore di schermo,Dadi messi da parte,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-diecimila#2613f66e,Diecimila · partita,titolo,Niente punti,,titolo: al massimo 3 parole
+10-gioco-diecimila#ea4e3058,Diecimila · partita,titolo,Ultimo giro,,titolo: al massimo 3 parole
+10-gioco-diecimila#a9ddafd6,Diecimila · partita,titolo,{1} entra,,Lascia {1}: il programma ci mette un valore. {1} = nome | titolo: al massimo 3 parole
+10-gioco-diecimila#31588b6e,Diecimila · partita,etichetta,sceglie i dadi,,
+10-gioco-diecimila#a3a6ec05,Diecimila · partita,frase,rilancia o si ferma,,
+10-gioco-diecimila#1dbab578,Diecimila · partita,frase,deve rilanciare: per entrare servono {1},,Lascia {1}: il programma ci mette un valore. {1} = v.servono
 10-gioco-diecimila#e3cf20f1,Diecimila · partita,etichetta,si vince a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.traguardo
 10-gioco-diecimila#d4470756,Diecimila · partita,etichetta,ultimo giro,,
 10-gioco-diecimila#a25abcda,Diecimila · partita,voce per lettore di schermo,{1} in questo turno,,"Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.puntiTurno) | si sente, non si vede: parole intere, niente sigle"
-10-gioco-diecimila#64be596b,Diecimila · partita,etichetta,nel turno,,
+10-gioco-diecimila#9fc34d43,Diecimila · partita,etichetta,Nel turno,,
 10-gioco-diecimila#d5ce41a7,Diecimila · partita,etichetta,Stai guardando,,
 10-gioco-diecimila#475fbfbf,Diecimila · partita,etichetta,Tocca a te,,
 10-gioco-diecimila#3da07577,Diecimila · partita,pulsante,Lancia,,pulsante: al massimo 2 parole
@@ -1685,6 +1738,14 @@
 10-gioco-domino#85ba51ae,Domino · partita,etichetta,1 punto,,
 10-gioco-domino#c4ab2850,Domino · partita,etichetta,Hai passato,,
 10-gioco-domino#7d4b31c6,Domino · partita,etichetta,Hai pescato,,
+10-gioco-domino#ac1816dc,Domino · partita,voce per lettore di schermo,Estremo {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = lato === 'sx' ? 'sinistro' : 'destro' · {2} = n | si sente, non si vede: parole intere, niente sigle"
+10-gioco-domino#7607a789,Domino · partita,etichetta,sinistro,,
+10-gioco-domino#0df7fa84,Domino · partita,etichetta,destro,,
+10-gioco-domino#f7164826,Domino · partita,titolo,Passo,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-domino#4b3b6977,Domino · partita,titolo,Pesca,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-domino#c7f300dc,Domino · partita,titolo,Ultima tessera,,titolo: al massimo 3 parole
+10-gioco-domino#c926c114,Domino · partita,titolo,Domino!,,titolo: al massimo 3 parole
+10-gioco-domino#b41d13c3,Domino · partita,titolo,Gioco bloccato,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-domino#b7e4e485,Domino · partita,etichetta,nel mucchio,,compare 2 volte
 10-gioco-domino#2e4cac32,Domino · partita,etichetta,{1} nel mucchio,,Lascia {1}: il programma ci mette un valore. {1} = tess(v.mucchio) | compare 2 volte
 10-gioco-domino#36876535,Domino · partita,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.smazzata
@@ -1697,7 +1758,6 @@
 10-gioco-domino#429e86f7,Domino · partita,etichetta,{1} di partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.punti[seat])
 10-gioco-domino#2ea7424a,Domino · partita,frase,La prima tessera apre la fila,,
 10-gioco-domino#a14eddce,Domino · partita,etichetta,Pari: nessuno segna,,
-10-gioco-domino#b41d13c3,Domino · partita,etichetta,Gioco bloccato,,
 10-gioco-domino#a104eb5f,Domino · partita,etichetta,prendi,,
 10-gioco-domino#6feaf4fc,Domino · partita,etichetta,{1} prende,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, e.chi))"
 10-gioco-domino#a86cf31e,Domino · partita,voce per lettore di schermo,La fila,,"si sente, non si vede: parole intere, niente sigle"
@@ -1710,8 +1770,6 @@
 10-gioco-domino#27c79c39,Domino · partita,etichetta,Non puoi giocare,,
 10-gioco-domino#6daa55c8,Domino · partita,pulsante,A sinistra,,pulsante: al massimo 2 parole
 10-gioco-domino#3f1a3431,Domino · partita,pulsante,A destra,,pulsante: al massimo 2 parole
-10-gioco-domino#f7164826,Domino · partita,pulsante,Passo,,pulsante: al massimo 2 parole
-10-gioco-domino#4b3b6977,Domino · partita,pulsante,Pesca,,pulsante: al massimo 2 parole
 10-gioco-domino#c54ac78a,Domino · partita,voce per lettore di schermo,Le tue tessere,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-domino#4cd5624d,Domino · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-domino#11acc8f7,Domino · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"
@@ -1802,33 +1860,41 @@
 10-gioco-mercante-in-rete#9b092da3,Mercante in fiera · partita,etichetta,gettone,,
 10-gioco-mercante-in-rete#936f651c,Mercante in fiera · partita,etichetta,gettoni,,
 10-gioco-mercante-in-rete#cd4b87ba,Mercante in fiera · partita,voce per lettore di schermo,{1} di {2}: {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = esc(nomeFigura(o.card)) · {2} = who(st, o.seat) · {3} = coinsText(o.price) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#a512e00a,Mercante in fiera · partita,titolo,Vendute,,titolo: al massimo 3 parole
+10-gioco-mercante-in-rete#a45a9de0,Mercante in fiera · partita,titolo,Venduta,,titolo: al massimo 3 parole
+10-gioco-mercante-in-rete#3cb2cdd2,Mercante in fiera · partita,titolo,Si estrae,,titolo: al massimo 3 parole
 10-gioco-mercante-in-rete#4ac0a7b8,Mercante in fiera · partita,etichetta,Nessuna offerta,,compare 2 volte
 10-gioco-mercante-in-rete#49c88e9c,Mercante in fiera · partita,frase,Si parte da 1 gettone,,
-10-gioco-mercante-in-rete#a74e116c,Mercante in fiera · partita,etichetta,offerta più alta:,,
 10-gioco-mercante-in-rete#61cbe7cd,Mercante in fiera · partita,etichetta,In vendita,,compare 3 volte
 10-gioco-mercante-in-rete#26aef86e,Mercante in fiera · partita,frase,Poi ne restano {1} da vendere,,Lascia {1}: il programma ci mette un valore. {1} = v.auctionLeft
 10-gioco-mercante-in-rete#d410578e,Mercante in fiera · partita,etichetta,È l’ultima vendita,,
 10-gioco-mercante-in-rete#2bb520c8,Mercante in fiera · partita,etichetta,{1} compra per,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, last.seat)"
 10-gioco-mercante-in-rete#b3feb36a,Mercante in fiera · partita,frase,Nessuno la vuole: resta fuori dal gioco,,
 10-gioco-mercante-in-rete#c7928712,Mercante in fiera · partita,frase,Nessuno le vuole: restano fuori dal gioco,,
-10-gioco-mercante-in-rete#270e1dc7,Mercante in fiera · partita,frase,Il mercante {1} sceglie che cosa vendere,,Lascia {1}: il programma ci mette un valore. {1} = boss
 10-gioco-mercante-in-rete#fe07e459,Mercante in fiera · partita,etichetta,{1} da vendere,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.auctionLeft)
 10-gioco-mercante-in-rete#8f097d30,Mercante in fiera · partita,etichetta,Asta,,
 10-gioco-mercante-in-rete#e5beb1d2,Mercante in fiera · partita,etichetta,{1} compra {2} da {3} per {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = who(st, last.seat) · {2} = nomeFigura(last.card) · {3} = who(st, last.from) · {4} = coinsText(last.price)"
-10-gioco-mercante-in-rete#22ea738d,Mercante in fiera · partita,frase,Le carte rimaste vincono tutte: ora si scoprono i premi,,
 10-gioco-mercante-in-rete#8e484e98,Mercante in fiera · partita,etichetta,{1} ancora da estrarre,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.left) | compare 2 volte
 10-gioco-mercante-in-rete#0084d88a,Mercante in fiera · partita,etichetta,Estrazione,,
 10-gioco-mercante-in-rete#b0b3caaa,Mercante in fiera · partita,etichetta,Asta finita,,
-10-gioco-mercante-in-rete#171744e4,Mercante in fiera · partita,etichetta,Estrae {1},,Lascia {1}: il programma ci mette un valore. {1} = boss | compare 2 volte
 10-gioco-mercante-in-rete#f4fdbafe,Mercante in fiera · partita,etichetta,Estratta,,
 10-gioco-mercante-in-rete#16e9d921,Mercante in fiera · partita,etichetta,La perde {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, loser)"
 10-gioco-mercante-in-rete#65e68bb9,Mercante in fiera · partita,frase,Non era di nessuno,,
+10-gioco-mercante-in-rete#6704a3c8,Mercante in fiera · partita,etichetta,divisi tra tutti,,
+10-gioco-mercante-in-rete#356cf9e5,Mercante in fiera · partita,frase,passano al prossimo premio,,
 10-gioco-mercante-in-rete#57d46695,Mercante in fiera · partita,etichetta,{1} incassa,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, p.seat)"
-10-gioco-mercante-in-rete#9a880078,Mercante in fiera · partita,frase,Non è di nessuno: {1} divisi tra tutti,,Lascia {1}: il programma ci mette un valore. {1} = coinsText(p.amount)
-10-gioco-mercante-in-rete#5d85293b,Mercante in fiera · partita,frase,Non è di nessuno: {1} passano al prossimo premio,,Lascia {1}: il programma ci mette un valore. {1} = coinsText(p.amount)
+10-gioco-mercante-in-rete#951661f4,Mercante in fiera · partita,frase,Non è di nessuno: {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = coinsText(p.amount) · {2} = dove"
+10-gioco-mercante-in-rete#0ab9b717,Mercante in fiera · partita,titolo,Di nessuno,,titolo: al massimo 3 parole
 10-gioco-mercante-in-rete#908b7717,Mercante in fiera · partita,etichetta,di nessuno,,compare 3 volte
 10-gioco-mercante-in-rete#e79c9cab,Mercante in fiera · partita,etichetta,per ora,,
+10-gioco-mercante-in-rete#ef4932d4,Mercante in fiera · partita,etichetta,{1} <small>che cosa vendere</small>,,"Lascia {1}: il programma ci mette un valore. {1} = chiFa(boss, { testo: `Sceglie ${capo}` }) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-mercante-in-rete#73ede4d5,Mercante in fiera · partita,etichetta,Sceglie {1},,Lascia {1}: il programma ci mette un valore. {1} = capo | compare 2 volte
+10-gioco-mercante-in-rete#7f477d64,Mercante in fiera · partita,frase,Fate le offerte dal telefono,,
+10-gioco-mercante-in-rete#3f78fb48,Mercante in fiera · partita,etichetta,Offre di più {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.lot.by)"
+10-gioco-mercante-in-rete#171744e4,Mercante in fiera · partita,etichetta,Estrae {1},,Lascia {1}: il programma ci mette un valore. {1} = capo | compare 2 volte
+10-gioco-mercante-in-rete#1015c73d,Mercante in fiera · partita,etichetta,{1} scopre il {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = capo · {2} = prizeName(v, index)"
 10-gioco-mercante-in-rete#ff9d2610,Mercante in fiera · partita,etichetta,{1} in gioco,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(n)
+10-gioco-mercante-in-rete#0b6ad3c7,Mercante in fiera · partita,titolo,Persa,,titolo: al massimo 3 parole
 10-gioco-mercante-in-rete#8da60455,Mercante in fiera · partita,voce per lettore di schermo,Carte di {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who(st, i) · {2} = v.hands[i].length ? names(v.hands[i]) : 'nessuna' | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#54949bfb,Mercante in fiera · partita,etichetta,Mercante,,
 10-gioco-mercante-in-rete#5fcfd057,Mercante in fiera · partita,etichetta,nessuna,,
@@ -1840,13 +1906,13 @@
 10-gioco-mercante-in-rete#e60ead73,Mercante in fiera · partita,frase,Ne restano {1} da vendere,,Lascia {1}: il programma ci mette un valore. {1} = v.auctionLeft
 10-gioco-mercante-in-rete#5506b00c,Mercante in fiera · partita,etichetta,da vendere,,
 10-gioco-mercante-in-rete#6d310e23,Mercante in fiera · partita,voce per lettore di schermo,Carte da mettere in vendita,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-mercante-in-rete#73ede4d5,Mercante in fiera · partita,etichetta,Sceglie {1},,Lascia {1}: il programma ci mette un valore. {1} = bossName
 10-gioco-mercante-in-rete#70692b3c,Mercante in fiera · partita,etichetta,In testa,,
 10-gioco-mercante-in-rete#9f02c784,Mercante in fiera · partita,etichetta,{1} offre,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.lot.by)"
 10-gioco-mercante-in-rete#8b411dca,Mercante in fiera · partita,voce per lettore di schermo,Fai un’offerta,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#b56b53e7,Mercante in fiera · partita,voce per lettore di schermo,+{1}: offri {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = a.amount - v.lot.bid · {2} = coinsText(a.amount) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#bba0ee77,Mercante in fiera · partita,etichetta,Gettoni finiti,,
-10-gioco-mercante-in-rete#b2448c2b,Mercante in fiera · partita,pulsante,Aggiudica {1} per {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(aNome(nameOf(st, v.lot.by))) · {2} = gett(v.lot.bid) | pulsante: al massimo 2 parole"
+10-gioco-mercante-in-rete#9aac1c0b,Mercante in fiera · partita,etichetta,Aggiudica {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(nameOf(st, v.lot.by)))"
+10-gioco-mercante-in-rete#abe1a777,Mercante in fiera · partita,etichetta,per {1},,Lascia {1}: il programma ci mette un valore. {1} = gett(v.lot.bid)
 10-gioco-mercante-in-rete#d1c0bc39,Mercante in fiera · partita,voce per lettore di schermo,Nessuno la vuole: ritira la carta,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#bd1efdf7,Mercante in fiera · partita,pulsante,Ritira,,pulsante: al massimo 2 parole
 10-gioco-mercante-in-rete#176fbbe2,Mercante in fiera · partita,frase,"L’avevi tu, è persa",,
@@ -2205,19 +2271,27 @@
 10-gioco-mimi#d3cface6,Mimi · regole del motore,errore,Questa mossa non esiste nei Mimi.,,
 10-gioco-mimi#1736271f,Mimi · partita,etichetta,Gialli,,
 10-gioco-mimi#e12ab08f,Mimi · partita,etichetta,Azzurri,,
+10-gioco-mimi#fe6d4ba3,Mimi · partita,etichetta,gli Azzurri,,
+10-gioco-mimi#aaba2964,Mimi · partita,etichetta,i Gialli,,
 10-gioco-mimi#a3f648b8,Mimi · partita,etichetta,Squadra azzurra,,
 10-gioco-mimi#44cc421d,Mimi · partita,etichetta,Squadra gialla,,
 10-gioco-mimi#0d19152c,Mimi · partita,etichetta,1 parola,,
+10-gioco-mimi#4c1d0fdf,Mimi · partita,etichetta,1 passo,,
 10-gioco-mimi#f4aa5910,Mimi · partita,voce per lettore di schermo,{1} secondi a turno,,"Lascia {1}: il programma ci mette un valore. {1} = v.tempo | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mimi#899658e2,Mimi · partita,voce per lettore di schermo,Tempo,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-mimi#a3da4c63,Mimi · partita,etichetta,tu,,
-10-gioco-mimi#ebd3ec67,Mimi · partita,etichetta,Mimi tu,,
-10-gioco-mimi#a5e596c7,Mimi · partita,etichetta,Mima {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo) | compare 2 volte"
+10-gioco-mimi#6db29f3a,Mimi · partita,etichetta,e altre {1},,Lascia {1}: il programma ci mette un valore. {1} = da
+10-gioco-mimi#abe1a777,Mimi · partita,etichetta,per {1},,Lascia {1}: il programma ci mette un valore. {1} = conArticolo(v.squadra)
+10-gioco-mimi#ebd3ec67,Mimi · partita,etichetta,Mimi tu,,compare 2 volte
+10-gioco-mimi#a5e596c7,Mimi · partita,etichetta,Mima {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo) | compare 3 volte"
 10-gioco-mimi#83592796,Mimi · partita,etichetta,parola,,compare 2 volte
 10-gioco-mimi#d28b882c,Mimi · partita,etichetta,parole,,compare 2 volte
 10-gioco-mimi#04bc52b9,Mimi · partita,titolo,Tempo!,,titolo: al massimo 3 parole
 10-gioco-mimi#51ccc573,Mimi · partita,etichetta,Turno {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.turno · {2} = v.turni"
 10-gioco-mimi#bf9e3dc4,Mimi · partita,etichetta,turno,,
+10-gioco-mimi#8e5f3fa7,Mimi · partita,frase,{1} <small>dà il via dal telefono</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.mimo) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-mimi#330b0fc1,Mimi · partita,etichetta,Indovinano {1},,Lascia {1}: il programma ci mette un valore. {1} = conArticolo(v.squadra)
+10-gioco-mimi#512258e9,Mimi · partita,etichetta,a voce,,
 10-gioco-mimi#69a7be7d,Mimi · partita,pulsante,Via,,pulsante: al massimo 2 parole
 10-gioco-mimi#f7164826,Mimi · partita,pulsante,Passo,,pulsante: al massimo 2 parole
 10-gioco-mimi#cc6be7c4,Mimi · partita,pulsante,Indovinata,,pulsante: al massimo 2 parole
@@ -2226,7 +2300,7 @@
 10-gioco-mimi#8f8b542b,Mimi · partita,etichetta,Indovini tu,,
 10-gioco-mimi#5672123e,Mimi · partita,etichetta,Indovinano loro,,
 10-gioco-mimi#0a87172c,Mimi · partita,titolo,Pari: {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = r.points[0] · {2} = r.points[1] | titolo: al massimo 3 parole"
-10-gioco-mimi#a13cb08b,Mimi · partita,titolo,Vincono i {1},,Lascia {1}: il programma ci mette un valore. {1} = SQUADRE[r.winners[0]] | titolo: al massimo 3 parole | compare 2 volte
+10-gioco-mimi#5578be42,Mimi · partita,titolo,Vincono {1},,Lascia {1}: il programma ci mette un valore. {1} = conArticolo(r.winners[0]) | titolo: al massimo 3 parole | compare 2 volte
 10-gioco-mimi#3d07f021,Mimi · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
 10-gioco-mimi#8bf28d8b,Mimi · partita,etichetta,I mimi,,
 10-gioco-nomi-cose-citta#52da797c,"Nomi, cose, città · regole del motore",etichetta,Nomi,,
@@ -2264,19 +2338,29 @@
 10-gioco-nomi-cose-citta#85ba51ae,"Nomi, cose, città · partita",etichetta,1 punto,,
 10-gioco-nomi-cose-citta#a34ea797,"Nomi, cose, città · partita",etichetta,Niente,,
 10-gioco-nomi-cose-citta#c2702a8f,"Nomi, cose, città · partita",etichetta,Non con {1},,Lascia {1}: il programma ci mette un valore. {1} = lettera
-10-gioco-nomi-cose-citta#0748edcc,"Nomi, cose, città · partita",etichetta,Non vale,,
+10-gioco-nomi-cose-citta#0748edcc,"Nomi, cose, città · partita",etichetta,Non vale,,compare 2 volte
 10-gioco-nomi-cose-citta#3ffe918e,"Nomi, cose, città · partita",etichetta,"{1}, non comincia con {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(v.testo) · {2} = lettera"
 10-gioco-nomi-cose-citta#b666a6da,"Nomi, cose, città · partita",etichetta,"{1}, non vale",,Lascia {1}: il programma ci mette un valore. {1} = esc(v.testo)
-10-gioco-nomi-cose-citta#e68277a3,"Nomi, cose, città · partita",voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle | compare 3 volte"
+10-gioco-nomi-cose-citta#0c41ef17,"Nomi, cose, città · partita",etichetta,l’unica valida,,
+10-gioco-nomi-cose-citta#e68277a3,"Nomi, cose, città · partita",voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle | compare 5 volte"
+10-gioco-nomi-cose-citta#fb63d16b,"Nomi, cose, città · partita",voce per lettore di schermo,"{1}: {2}, {3} in questa manche",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who(st, i) · {2} = puntiTesto(tot[i]) · {3} = puntiTesto(v.parziali[i]) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#e3dbf41b,"Nomi, cose, città · partita",etichetta,{1}: decide {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = cosa · {2} = esc(p.nome)"
+10-gioco-nomi-cose-citta#16a57c59,"Nomi, cose, città · partita",etichetta,{1}: decide il capotavola,,Lascia {1}: il programma ci mette un valore. {1} = cosa
 10-gioco-nomi-cose-citta#024af6c5,"Nomi, cose, città · partita",etichetta,Manche {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.manche · {2} = v.manches"
 10-gioco-nomi-cose-citta#4d4365b7,"Nomi, cose, città · partita",etichetta,manche,,
 10-gioco-nomi-cose-citta#80163bed,"Nomi, cose, città · partita",frase,Una parola per categoria,,
-10-gioco-nomi-cose-citta#44fe6aaa,"Nomi, cose, città · partita",etichetta,Stop! Ha finito {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.primo) | compare 2 volte"
-10-gioco-nomi-cose-citta#808022c5,"Nomi, cose, città · partita",frase,Stop!,,compare 3 volte
+10-gioco-nomi-cose-citta#7c61471f,"Nomi, cose, città · partita",etichetta,Si consegna <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = mancano === 1 ? 'manca 1' : `mancano ${mancano}` | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-nomi-cose-citta#0595d849,"Nomi, cose, città · partita",etichetta,manca 1,,
+10-gioco-nomi-cose-citta#bf3d4f08,"Nomi, cose, città · partita",etichetta,mancano {1},,Lascia {1}: il programma ci mette un valore. {1} = mancano
+10-gioco-nomi-cose-citta#c199ebe2,"Nomi, cose, città · partita",etichetta,Prossima lettera,,compare 2 volte
 10-gioco-nomi-cose-citta#6d81bcea,"Nomi, cose, città · partita",frase,Non vale? Toccala sul telefono,,
 10-gioco-nomi-cose-citta#949cc861,"Nomi, cose, città · partita",voce per lettore di schermo,Lettera {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.lettera | si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#808022c5,"Nomi, cose, città · partita",titolo,Stop!,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-nomi-cose-citta#f47ce958,"Nomi, cose, città · partita",etichetta,Ha finito {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.primo)"
 10-gioco-nomi-cose-citta#6cfe849b,"Nomi, cose, città · partita",etichetta,{1} no,,Lascia {1}: il programma ci mette un valore. {1} = x.no.length
 10-gioco-nomi-cose-citta#78269bfb,"Nomi, cose, città · partita",etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = c + 1 · {2} = n"
+10-gioco-nomi-cose-citta#49414dd0,"Nomi, cose, città · partita",titolo,Ultima manche,,titolo: al massimo 3 parole
+10-gioco-nomi-cose-citta#2c85d000,"Nomi, cose, città · partita",titolo,Manche {1},,Lascia {1}: il programma ci mette un valore. {1} = v.manche | titolo: al massimo 3 parole
 10-gioco-nomi-cose-citta#8b17c4f1,"Nomi, cose, città · partita",etichetta,Finito,,compare 2 volte
 10-gioco-nomi-cose-citta#33cad766,"Nomi, cose, città · partita",etichetta,Fatto,,
 10-gioco-nomi-cose-citta#492af92a,"Nomi, cose, città · partita",voce per lettore di schermo,{1}: {2} di {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who(st, i) · {2} = v.scritte[i] · {3} = n | si sente, non si vede: parole intere, niente sigle"
@@ -2286,6 +2370,7 @@
 10-gioco-nomi-cose-citta#d253ecd1,"Nomi, cose, città · partita",etichetta,Parole con la {1},,Lascia {1}: il programma ci mette un valore. {1} = v.lettera
 10-gioco-nomi-cose-citta#59cef02c,"Nomi, cose, città · partita",voce per lettore di schermo,Ferma la manche per tutti,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-nomi-cose-citta#9e253470,"Nomi, cose, città · partita",pulsante,Stop,,pulsante: al massimo 2 parole
+10-gioco-nomi-cose-citta#44fe6aaa,"Nomi, cose, città · partita",etichetta,Stop! Ha finito {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.primo)"
 10-gioco-nomi-cose-citta#16bd5bae,"Nomi, cose, città · partita",frase,Hai finito per primo,,
 10-gioco-nomi-cose-citta#0a31fc32,"Nomi, cose, città · partita",voce per lettore di schermo,Avanti senza aspettare chi manca,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-nomi-cose-citta#65388fb9,"Nomi, cose, città · partita",pulsante,Non aspettare,,pulsante: al massimo 2 parole
@@ -2293,7 +2378,6 @@
 10-gioco-nomi-cose-citta#9a8cdb3e,"Nomi, cose, città · partita",etichetta,Per te no,,
 10-gioco-nomi-cose-citta#e4d6423a,"Nomi, cose, città · partita",frase,Togli il tuo no,,
 10-gioco-nomi-cose-citta#58147cec,"Nomi, cose, città · partita",etichetta,Segna: non vale,,
-10-gioco-nomi-cose-citta#c199ebe2,"Nomi, cose, città · partita",etichetta,Prossima lettera,,
 10-gioco-nomi-cose-citta#5d6a4e0f,"Nomi, cose, città · partita",etichetta,Avanti,,
 10-gioco-nomi-cose-citta#c5f48fab,"Nomi, cose, città · partita",voce per lettore di schermo,Tocca una parola che non vale,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-nomi-cose-citta#ad32a423,"Nomi, cose, città · partita",etichetta,{1} con la {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeCat(v.categorie[c])) · {2} = v.lettera"
@@ -2306,13 +2390,14 @@
 10-gioco-oca#3daf0523,Gioco dell’oca · regole del motore,errore,Qui si lanciano solo i dadi.,,
 10-gioco-oca#b79aac94,Gioco dell’oca · partita,etichetta,Ponte,,
 10-gioco-oca#1d084be3,Gioco dell’oca · partita,etichetta,Locanda,,compare 2 volte
-10-gioco-oca#8a8c84bd,Gioco dell’oca · partita,etichetta,Pozzo,,compare 3 volte
+10-gioco-oca#8a8c84bd,Gioco dell’oca · partita,etichetta,Pozzo,,compare 2 volte
 10-gioco-oca#cf9953ab,Gioco dell’oca · partita,etichetta,Labirinto,,
-10-gioco-oca#bbe30d4a,Gioco dell’oca · partita,etichetta,Prigione,,compare 3 volte
+10-gioco-oca#bbe30d4a,Gioco dell’oca · partita,etichetta,Prigione,,compare 2 volte
 10-gioco-oca#c0939600,Gioco dell’oca · partita,etichetta,Scheletro,,
 10-gioco-oca#84e7696a,Gioco dell’oca · partita,etichetta,Arrivo,,compare 2 volte
 10-gioco-oca#c62a080b,Gioco dell’oca · partita,etichetta,Dadi,,
 10-gioco-oca#7b0b72bb,Gioco dell’oca · partita,etichetta,Oca,,
+10-gioco-oca#b1f4336a,Gioco dell’oca · partita,voce per lettore di schermo,in tutto {1},,"Lascia {1}: il programma ci mette un valore. {1} = l.dadi[0] + l.dadi[1] | si sente, non si vede: parole intere, niente sigle"
 10-gioco-oca#01d24f16,Gioco dell’oca · partita,etichetta,{1} e {2}: alla {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = Math.max(...l.dadi) · {2} = Math.min(...l.dadi) · {3} = l.a"
 10-gioco-oca#f8c132c8,Gioco dell’oca · partita,frase,{1} oche: ancora {2} ogni volta,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = oche · {2} = t"
 10-gioco-oca#978ab858,Gioco dell’oca · partita,etichetta,Oca: ancora {1},,Lascia {1}: il programma ci mette un valore. {1} = t
@@ -2331,11 +2416,19 @@
 10-gioco-oca#4a29fdaa,Gioco dell’oca · partita,frase,nel pozzo: aspetta un altro,,
 10-gioco-oca#9987341e,Gioco dell’oca · partita,frase,in prigione: aspetta un altro,,
 10-gioco-oca#3c8ed806,Gioco dell’oca · partita,frase,Arrivo!,,
+10-gioco-oca#daeb7e43,Gioco dell’oca · partita,frase,Scheletro!,,
+10-gioco-oca#fcb979ea,Gioco dell’oca · partita,etichetta,{1} torna al via,,Lascia {1}: il programma ci mette un valore. {1} = chi
+10-gioco-oca#84d0fe27,Gioco dell’oca · partita,etichetta,Scambio,,
+10-gioco-oca#7b42587d,Gioco dell’oca · partita,etichetta,Oltre la 63,,
 10-gioco-oca#1ea0827c,Gioco dell’oca · partita,frase,Oca!,,
+10-gioco-oca#69ea41d2,Gioco dell’oca · partita,etichetta,Liberi tutti,,
 10-gioco-oca#b5011d7b,Gioco dell’oca · partita,etichetta,al via,,compare 4 volte
 10-gioco-oca#69a7be7d,Gioco dell’oca · partita,etichetta,Via,,
 10-gioco-oca#56565614,Gioco dell’oca · partita,voce per lettore di schermo,Tabellone: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(voce) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-oca#47659572,Gioco dell’oca · partita,etichetta,casella {1},,Lascia {1}: il programma ci mette un valore. {1} = v.pos[seat] | compare 2 volte
+10-gioco-oca#bdc59088,Gioco dell’oca · partita,etichetta,{1} <small>{2} {3} il turno</small>,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = tocca(st, v.turn) · {2} = esc(elenco(salta.map((s) => nomeDi(st, s)))) · {3} = salta.length > 1 ? 'saltano' : 'salta' | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-oca#6e8aa15c,Gioco dell’oca · partita,etichetta,saltano,,
+10-gioco-oca#6653fb8a,Gioco dell’oca · partita,etichetta,salta,,
 10-gioco-oca#b73b70fd,Gioco dell’oca · partita,etichetta,di 63,,
 10-gioco-oca#2c534a77,Gioco dell’oca · partita,etichetta,Casella {1} di 63,,Lascia {1}: il programma ci mette un valore. {1} = c
 10-gioco-oca#765efd91,Gioco dell’oca · partita,etichetta,Sei al via,,compare 2 volte
@@ -2834,21 +2927,33 @@
 10-gioco-quiz#ed868136,Quiz delle feste · regole del motore,errore,Prima si scopre la risposta giusta.,,
 10-gioco-quiz#3c43ce09,Quiz delle feste · regole del motore,errore,Questa mossa non esiste nel Quiz delle feste.,,
 10-gioco-quiz#85ba51ae,Quiz delle feste · partita,etichetta,1 punto,,
+10-gioco-quiz#060999e9,Quiz delle feste · partita,etichetta,Mancano,,
+10-gioco-quiz#d69d1e29,Quiz delle feste · partita,etichetta,Manca,,
 10-gioco-quiz#b4e4a90f,Quiz delle feste · partita,etichetta,Domanda {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.numero · {2} = v.tot | compare 2 volte"
 10-gioco-quiz#3bea6338,Quiz delle feste · partita,etichetta,domanda,,
 10-gioco-quiz#6d7b8e41,Quiz delle feste · partita,etichetta,{1}: {2}. {3}Scelta da {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = LETTERE[i] · {2} = t · {3} = i === v.giusta ? 'Giusta. ' : '' · {4} = quanti"
 10-gioco-quiz#af66a831,Quiz delle feste · partita,frase,Giusta.,,
-10-gioco-quiz#182cdaaa,Quiz delle feste · partita,nome,(computer),,DA CONTROLLARE: forse non è un testo che si vede
+10-gioco-quiz#182cdaaa,Quiz delle feste · partita,nome,(computer),,compare 2 volte | DA CONTROLLARE: forse non è un testo che si vede
 10-gioco-quiz#bddf6650,Quiz delle feste · partita,etichetta,ha risposto,,
 10-gioco-quiz#552d20d5,Quiz delle feste · partita,frase,non ha ancora risposto,,
+10-gioco-quiz#f2fc2eb7,Quiz delle feste · partita,voce per lettore di schermo,Hanno risposto {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = quanti · {2} = v.seats | si sente, non si vede: parole intere, niente sigle"
 10-gioco-quiz#6f3de95e,Quiz delle feste · partita,etichetta,", risposta giusta",,
-10-gioco-quiz#e68277a3,Quiz delle feste · partita,etichetta,Classifica,,compare 2 volte
-10-gioco-quiz#f2fc2eb7,Quiz delle feste · partita,etichetta,Hanno risposto {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = quanti · {2} = v.seats | compare 2 volte"
+10-gioco-quiz#6063e9b2,Quiz delle feste · partita,etichetta,Giusta per {1} su {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = su.length · {2} = v.seats"
+10-gioco-quiz#77707c27,Quiz delle feste · partita,etichetta,Giusta per nessuno,,
+10-gioco-quiz#3c2ea92b,Quiz delle feste · partita,titolo,Tutti giusti!,,titolo: al massimo 3 parole
+10-gioco-quiz#9034b90e,Quiz delle feste · partita,titolo,Nessuno!,,titolo: al massimo 3 parole
+10-gioco-quiz#e68277a3,Quiz delle feste · partita,voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 10-gioco-quiz#4813c0c4,Quiz delle feste · partita,etichetta,Avanti: decide {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
 10-gioco-quiz#533a3bb2,Quiz delle feste · partita,frase,Avanti: decide il capotavola,,
+10-gioco-quiz#98bfdde5,Quiz delle feste · partita,etichetta,Tutti hanno risposto,,
+10-gioco-quiz#dbc7d38a,Quiz delle feste · partita,etichetta,Domanda chiusa,,
+10-gioco-quiz#78269bfb,Quiz delle feste · partita,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = fatti · {2} = v.seats"
+10-gioco-quiz#2b594bc9,Quiz delle feste · partita,etichetta,Rispondete dal telefono {1},,Lascia {1}: il programma ci mette un valore. {1} = conto
+10-gioco-quiz#cdee3360,Quiz delle feste · partita,titolo,Ultima domanda,,titolo: al massimo 3 parole
 10-gioco-quiz#fee6b471,Quiz delle feste · partita,etichetta,", giusta",,
 10-gioco-quiz#592afdd9,Quiz delle feste · partita,etichetta,", la tua, sbagliata",,
 10-gioco-quiz#91c3cd79,Quiz delle feste · partita,etichetta,", la tua",,
+10-gioco-quiz#325c3539,Quiz delle feste · partita,etichetta,Hai risposto <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = svelaTesto(v) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-quiz#2ee6bbfe,Quiz delle feste · partita,frase,Hai risposto <small>Hanno risposto {1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = quanti | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-quiz#aa550a29,Quiz delle feste · partita,voce per lettore di schermo,Chiudi la domanda,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-quiz#a3be8a9a,Quiz delle feste · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole
@@ -2878,19 +2983,24 @@
 10-gioco-rubamazzo#c6c4b38b,Rubamazzo · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-rubamazzo#45609e14,Rubamazzo · partita,etichetta,Rubi,,
 10-gioco-rubamazzo#245053a6,Rubamazzo · partita,etichetta,{1} ruba,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, mv.seat))"
+10-gioco-rubamazzo#d201a4bb,Rubamazzo · partita,etichetta,a te,,
+10-gioco-rubamazzo#47f3e178,Rubamazzo · partita,etichetta,L’ultima carta va {1},,Lascia {1}: il programma ci mette un valore. {1} = a
+10-gioco-rubamazzo#753ad7a5,Rubamazzo · partita,frase,Le ultime {1} carte vanno {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = a"
+10-gioco-rubamazzo#10f09218,Rubamazzo · partita,etichetta,{1} nel mazzo,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte') | compare 2 volte"
+10-gioco-rubamazzo#b0f8e771,Rubamazzo · partita,etichetta,carta,,compare 5 volte
+10-gioco-rubamazzo#fa7b875b,Rubamazzo · partita,etichetta,carte,,compare 5 volte
+10-gioco-rubamazzo#c932be00,Rubamazzo · partita,etichetta,nel mazzo,,
+10-gioco-rubamazzo#ffd6108d,Rubamazzo · partita,etichetta,Ultima mano,,compare 2 volte
 10-gioco-rubamazzo#617d891d,Rubamazzo · partita,etichetta,{1} nel tuo mazzetto,,"Lascia {1}: il programma ci mette un valore. {1} = count(n, 'carta presa', 'carte prese')"
 10-gioco-rubamazzo#bd35155d,Rubamazzo · partita,etichetta,carta presa,,compare 3 volte
 10-gioco-rubamazzo#1f0b1e65,Rubamazzo · partita,etichetta,carte prese,,compare 3 volte
+10-gioco-rubamazzo#70692b3c,Rubamazzo · partita,etichetta,In testa,,
 10-gioco-rubamazzo#4f15dd78,Rubamazzo · partita,voce per lettore di schermo,{1} in mano,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.handCounts[seat], 'carta', 'carte') | si sente, non si vede: parole intere, niente sigle"
-10-gioco-rubamazzo#b0f8e771,Rubamazzo · partita,etichetta,carta,,compare 2 volte
-10-gioco-rubamazzo#fa7b875b,Rubamazzo · partita,etichetta,carte,,compare 2 volte
 10-gioco-rubamazzo#2cb0f97e,Rubamazzo · partita,voce per lettore di schermo,Mazzetto di {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, seat)) · {2} = count(pile.count, 'carta presa', 'carte prese') | si sente, non si vede: parole intere, niente sigle"
 10-gioco-rubamazzo#238e7259,Rubamazzo · partita,frase,L’ultima carta in tavola va,,
 10-gioco-rubamazzo#d253fc79,Rubamazzo · partita,frase,Le ultime {1} carte in tavola vanno,,Lascia {1}: il programma ci mette un valore. {1} = rest.cards.length
 10-gioco-rubamazzo#ec6369d3,Rubamazzo · partita,titolo,Mazzo finito,,titolo: al massimo 3 parole
 10-gioco-rubamazzo#1b5a2756,Rubamazzo · partita,titolo,Mazzo rubato,,titolo: al massimo 3 parole
-10-gioco-rubamazzo#10f09218,Rubamazzo · partita,etichetta,{1} nel mazzo,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
-10-gioco-rubamazzo#ffd6108d,Rubamazzo · partita,etichetta,Ultima mano,,
 10-gioco-rubamazzo#bca16955,Rubamazzo · partita,voce per lettore di schermo,Carte in tavola,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-rubamazzo#2e05c4ec,Rubamazzo · partita,etichetta,Tavola vuota,,
 10-gioco-rubamazzo#69a983a0,Rubamazzo · partita,voce per lettore di schermo,Prese possibili,,"si sente, non si vede: parole intere, niente sigle"
@@ -2931,7 +3041,17 @@
 10-gioco-scacchi#6e4a6ce0,Scacchi · partita,etichetta,Patta d’accordo,,
 10-gioco-scacchi#f8a23875,Scacchi · partita,frase,La stessa posizione tre volte,,
 10-gioco-scacchi#ef8c3e14,Scacchi · partita,frase,50 mosse senza prese e senza muovere pedoni,,
-10-gioco-scacchi#121a6409,Scacchi · partita,voce per lettore di schermo,Ultima mossa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(v.last.scritta) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scacchi#ea34a0ce,Scacchi · partita,etichetta,la torre,,
+10-gioco-scacchi#1476d93e,Scacchi · partita,etichetta,la donna,,
+10-gioco-scacchi#1d1e1b2f,Scacchi · partita,etichetta,Arrocco corto,,
+10-gioco-scacchi#3eae21f1,Scacchi · partita,etichetta,Arrocco lungo,,
+10-gioco-scacchi#522c53ad,Scacchi · partita,etichetta,"{1}, presa al varco",,Lascia {1}: il programma ci mette un valore. {1} = dove
+10-gioco-scacchi#00b2b5e9,Scacchi · partita,etichetta,"{1}, {2}diventa {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = dove · {2} = presa ? `${presa} e ` : '' · {3} = NOMI_PEZZI[l.promo]"
+10-gioco-scacchi#1fc029c8,Scacchi · partita,titolo,Arrocco,,titolo: al massimo 3 parole
+10-gioco-scacchi#278dc2c2,Scacchi · partita,titolo,Promozione a {1},,Lascia {1}: il programma ci mette un valore. {1} = NOMI_PEZZI[l.promo] | titolo: al massimo 3 parole
+10-gioco-scacchi#4ee8c161,Scacchi · partita,titolo,Presa al varco,,titolo: al massimo 3 parole
+10-gioco-scacchi#2eefa9f2,Scacchi · partita,titolo,Scacco!,,titolo: al massimo 3 parole
+10-gioco-scacchi#2690e997,Scacchi · partita,voce per lettore di schermo,"Ultima mossa: {1}, {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(parole) · {2} = esc(v.last.scritta) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-scacchi#ee8e83ce,Scacchi · partita,etichetta,Offre patta,,
 10-gioco-scacchi#77a2fe18,Scacchi · partita,etichetta,pezzo preso,,
 10-gioco-scacchi#eaf86a1e,Scacchi · partita,etichetta,pezzi presi,,
@@ -2939,6 +3059,7 @@
 10-gioco-scacchi#01d830b1,Scacchi · partita,etichetta,", sotto scacco",,
 10-gioco-scacchi#5f3ac87d,Scacchi · partita,etichetta,: muovi qui,,
 10-gioco-scacchi#fb844f25,Scacchi · partita,voce per lettore di schermo,Scacchiera,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scacchi#1611ca7d,Scacchi · partita,etichetta,{1} <small>è sotto scacco</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-scacchi#d5ce41a7,Scacchi · partita,etichetta,Stai guardando,,
 10-gioco-scacchi#c34d2f75,Scacchi · partita,domanda,Abbandoni la partita?,,
 10-gioco-scacchi#08ccecb3,Scacchi · partita,pulsante,Continua,,pulsante: al massimo 2 parole
@@ -2985,7 +3106,7 @@
 10-gioco-scala-40#9561234a,Scala 40 · scelte prima del via,opzione (domanda),Chiusura in mano anche sotto i 40?,,domanda breve
 10-gioco-scala-40#44cf47ce,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: puoi chiudere anche senza aver aperto, se nello stesso turno cali tutte le carte e scarti l’ultima, anche con meno di 40 punti.",,
 10-gioco-scala-40#b6c31ca4,Scala 40 · scelte prima del via,opzione (domanda),Chi arriva al limite?,,domanda breve
-10-gioco-scala-40#d011d56d,Scala 40 · scelte prima del via,opzione (scelta),Esce,,compare 2 volte
+10-gioco-scala-40#d011d56d,Scala 40 · scelte prima del via,opzione (scelta),Esce,,compare 3 volte
 10-gioco-scala-40#c2c50293,Scala 40 · scelte prima del via,opzione (scelta),Rientra,,
 10-gioco-scala-40#cc53988f,Scala 40 · scelte prima del via,opzione (spiegazione),"Con «Rientra» torni in gioco se, dopo la mano, almeno 2 giocatori sono ancora sotto il limite. Riparti dal punteggio più alto fra i loro.",,
 10-gioco-scala-40#da5a768f,Scala 40 · scelte prima del via,opzione (domanda),Chi non ha aperto conta 100?,,domanda breve
@@ -2997,7 +3118,12 @@
 10-gioco-scala-40#c6c4b38b,Scala 40 · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-scala-40#f2756dfb,Scala 40 · partita,etichetta,(dopo il re),,
 10-gioco-scala-40#85ba51ae,Scala 40 · partita,etichetta,1 punto,,
-10-gioco-scala-40#686fabed,Scala 40 · partita,etichetta,1 carta,,
+10-gioco-scala-40#686fabed,Scala 40 · partita,etichetta,1 carta,,compare 2 volte
+10-gioco-scala-40#36876535,Scala 40 · partita,titolo,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.hand | titolo: al massimo 3 parole | compare 2 volte
+10-gioco-scala-40#b62431b7,Scala 40 · partita,titolo,Prende dal pozzo,,titolo: al massimo 3 parole
+10-gioco-scala-40#5a56a10e,Scala 40 · partita,titolo,Prende il jolly,,titolo: al massimo 3 parole
+10-gioco-scala-40#ea4e3058,Scala 40 · partita,titolo,Ultimo giro,,titolo: al massimo 3 parole
+10-gioco-scala-40#703763ff,Scala 40 · partita,titolo,Si rimescola il pozzo,,titolo: al massimo 3 parole
 10-gioco-scala-40#8373cc3c,Scala 40 · partita,frase,{1} ha preso dal pozzo {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = longName(l.card)"
 10-gioco-scala-40#cd788059,Scala 40 · partita,frase,{1} ha pescato dal tallone.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-scala-40#64a48930,Scala 40 · partita,frase,{1} ha aperto con {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = points(l.points)"
@@ -3012,7 +3138,7 @@
 10-gioco-scala-40#891d889c,Scala 40 · partita,frase,in mano: punti doppi,,
 10-gioco-scala-40#fe51eee5,Scala 40 · partita,frase,"Mano ferma, nessuno può chiudere: si contano le carte in mano.",,
 10-gioco-scala-40#294e4702,Scala 40 · partita,frase,"Tallone e pozzo finiti, nessuno ha chiuso: si contano le carte in mano.",,
-10-gioco-scala-40#f1bd2548,Scala 40 · partita,etichetta,Escono,,
+10-gioco-scala-40#f1bd2548,Scala 40 · partita,etichetta,Escono,,compare 2 volte
 10-gioco-scala-40#e5261579,Scala 40 · partita,frase,{1} rientra a {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, r.seat)) · {2} = r.to"
 10-gioco-scala-40#1a725919,Scala 40 · partita,frase,Vincono {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners)"
 10-gioco-scala-40#c89dff04,Scala 40 · partita,frase,Vince {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners)"
@@ -3025,7 +3151,6 @@
 10-gioco-scala-40#648598e4,Scala 40 · partita,etichetta,{1} in questa mano,,Lascia {1}: il programma ci mette un valore. {1} = points(s.points[p])
 10-gioco-scala-40#8db17b09,Scala 40 · partita,titolo,In mano!,,titolo: al massimo 3 parole
 10-gioco-scala-40#ca956c1d,Scala 40 · partita,titolo,Chiusura,,titolo: al massimo 3 parole
-10-gioco-scala-40#36876535,Scala 40 · partita,titolo,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = s.hand | titolo: al massimo 3 parole
 10-gioco-scala-40#8b797797,Scala 40 · partita,etichetta,Punti,,
 10-gioco-scala-40#6e6a46d8,Scala 40 · partita,etichetta,Carte rimaste,,
 10-gioco-scala-40#faea25a8,Scala 40 · partita,etichetta,Mano,,
@@ -3040,6 +3165,7 @@
 10-gioco-scala-40#4ac9ef7f,Scala 40 · partita,etichetta,Mazziere,,compare 2 volte
 10-gioco-scala-40#4f15dd78,Scala 40 · partita,etichetta,{1} in mano,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.handCounts[p]) | compare 2 volte
 10-gioco-scala-40#84e8c09e,Scala 40 · partita,etichetta,{1} <small>pesca</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-scala-40#e7be2656,Scala 40 · partita,etichetta,{1} <small>cala o scarta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-scala-40#76bb51f3,Scala 40 · partita,etichetta,Fine della mano <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-scala-40#2039fcd0,Scala 40 · partita,frase,"Mano {1}, si esce a {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.hand · {2} = v.limit"
 10-gioco-scala-40#abf1aa4a,Scala 40 · partita,etichetta,mano,,
@@ -3112,13 +3238,16 @@
 10-gioco-scopa#b87c61bd,Scopa · partita,frase,Scopa di {1}!,,Lascia {1}: il programma ci mette un valore. {1} = nome
 10-gioco-scopa#20d70749,Scopa · partita,etichetta,Prendi {1},,Lascia {1}: il programma ci mette un valore. {1} = prese | compare 2 volte
 10-gioco-scopa#312be91a,Scopa · partita,titolo,Settebello,,titolo: al massimo 3 parole | compare 3 volte
+10-gioco-scopa#dcd952e0,Scopa · partita,titolo,Re bello,,titolo: al massimo 3 parole | compare 3 volte
+10-gioco-scopa#d87678dd,Scopa · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole
+10-gioco-scopa#f2c81779,Scopa · partita,titolo,Carte nuove,,titolo: al massimo 3 parole
+10-gioco-scopa#ffd6108d,Scopa · partita,titolo,Ultima mano,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-scopa#eb136d7b,Scopa · partita,etichetta,Primiera di {1}:,,Lascia {1}: il programma ci mette un valore. {1} = nome
 10-gioco-scopa#8bb68357,Scopa · partita,etichetta,Carte,,compare 2 volte
 10-gioco-scopa#9b0fad24,Scopa · partita,etichetta,Denari,,compare 2 volte
 10-gioco-scopa#d6318833,Scopa · partita,etichetta,Primiera,,compare 2 volte
 10-gioco-scopa#3aed7146,Scopa · partita,etichetta,manca un seme,,
-10-gioco-scopa#dcd952e0,Scopa · partita,etichetta,Re bello,,compare 2 volte
-10-gioco-scopa#d04e6522,Scopa · partita,etichetta,Napola,,
+10-gioco-scopa#d04e6522,Scopa · partita,etichetta,Napola,,compare 2 volte
 10-gioco-scopa#b0cc9497,Scopa · partita,etichetta,fino al {1},,Lascia {1}: il programma ci mette un valore. {1} = s.napola[t]
 10-gioco-scopa#4651a34e,Scopa · partita,etichetta,Scope,,
 10-gioco-scopa#cb8371ec,Scopa · partita,etichetta,Ultima smazzata,,
@@ -3135,7 +3264,6 @@
 10-gioco-scopa#10f09218,Scopa · partita,etichetta,{1} nel mazzo,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
 10-gioco-scopa#b0f8e771,Scopa · partita,etichetta,carta,,
 10-gioco-scopa#fa7b875b,Scopa · partita,etichetta,carte,,
-10-gioco-scopa#ffd6108d,Scopa · partita,etichetta,Ultima mano,,
 10-gioco-scopa#bca16955,Scopa · partita,voce per lettore di schermo,Carte in tavola,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-scopa#2e05c4ec,Scopa · partita,etichetta,Tavola vuota,,
 10-gioco-scopa#32963869,Scopa · partita,etichetta,Coppia azzurra,,
@@ -3176,7 +3304,6 @@
 10-gioco-scopone#448181c7,Scopone · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-scopone#90386c19,Scopone · regole del motore,errore,Con questa carta non puoi prendere così.,,
 10-gioco-scopone#c6c4b38b,Scopone · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
-10-gioco-scopone#b87c61bd,Scopone · partita,frase,Scopa di {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, mv.seat))"
 10-gioco-scopone#14655a9b,Scopone · partita,etichetta,scopa,,
 10-gioco-scopone#aacd3103,Scopone · partita,etichetta,scope,,
 10-gioco-scopone#f4c4ee6e,Scopone · partita,etichetta,punto,,compare 2 volte
@@ -3209,6 +3336,7 @@
 10-gioco-scopone#31704394,Scopone · partita,etichetta,napoleone,,
 10-gioco-scopone#c4bea173,Scopone · partita,frase,"figure 10, 9, 8 nella primiera",,
 10-gioco-scopone#0b0ea7ef,Scopone · partita,etichetta,Con {1},,"Lascia {1}: il programma ci mette un valore. {1} = extra.join(', ')"
+10-gioco-scopone#ea4e3058,Scopone · partita,titolo,Ultimo giro,,titolo: al massimo 3 parole
 10-gioco-scopone#bca16955,Scopone · partita,voce per lettore di schermo,Carte in tavola,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-scopone#2e05c4ec,Scopone · partita,etichetta,Tavola vuota,,
 10-gioco-scopone#a92b5ba8,Scopone · partita,etichetta,Scegli la presa,,compare 2 volte
@@ -3222,7 +3350,7 @@
 10-gioco-sette-e-mezzo#0b93465b,Sette e mezzo · regole del motore,etichetta,nessuno paga,,
 10-gioco-sette-e-mezzo#35dad645,Sette e mezzo · regole del motore,frase,sette e figura dello stesso seme,,
 10-gioco-sette-e-mezzo#0b2f5da7,Sette e mezzo · regole del motore,frase,prima di vedere la carta,,
-10-gioco-sette-e-mezzo#6f6fb354,Sette e mezzo · regole del motore,etichetta,mezzo punto,,
+10-gioco-sette-e-mezzo#6f6fb354,Sette e mezzo · regole del motore,etichetta,mezzo punto,,compare 2 volte
 10-gioco-sette-e-mezzo#9cd3f7bb,Sette e mezzo · regole del motore,etichetta,solo il 4,,
 10-gioco-sette-e-mezzo#5aea9ec1,Sette e mezzo · regole del motore,frase,il 3 e il 4,,
 10-gioco-sette-e-mezzo#8259995d,Sette e mezzo · regole del motore,nome,Sette e mezzo,,
@@ -3271,8 +3399,8 @@
 10-gioco-sette-e-mezzo#c6c4b38b,Sette e mezzo · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-sette-e-mezzo#ad8b5e5d,Sette e mezzo · partita,etichetta,1 gettone,,
 10-gioco-sette-e-mezzo#6ff82815,Sette e mezzo · partita,etichetta,{1} e mezzo,,Lascia {1}: il programma ci mette un valore. {1} = whole
-10-gioco-sette-e-mezzo#2aa83b7b,Sette e mezzo · partita,etichetta,punti,,compare 2 volte
-10-gioco-sette-e-mezzo#f4c4ee6e,Sette e mezzo · partita,etichetta,punto,,compare 2 volte
+10-gioco-sette-e-mezzo#2aa83b7b,Sette e mezzo · partita,etichetta,punti,,compare 3 volte
+10-gioco-sette-e-mezzo#f4c4ee6e,Sette e mezzo · partita,etichetta,punto,,compare 3 volte
 10-gioco-sette-e-mezzo#3b89a2e8,Sette e mezzo · partita,etichetta,Sta,,
 10-gioco-sette-e-mezzo#02244550,Sette e mezzo · partita,etichetta,Sballato,,compare 4 volte
 10-gioco-sette-e-mezzo#956b51d5,Sette e mezzo · partita,etichetta,Senza gettoni,,compare 2 volte
@@ -3285,16 +3413,25 @@
 10-gioco-sette-e-mezzo#4eaaa05c,Sette e mezzo · partita,etichetta,Cambiata,,
 10-gioco-sette-e-mezzo#c24fb60d,Sette e mezzo · partita,voce per lettore di schermo,Carta cambiata,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-sette-e-mezzo#cefd7bde,Sette e mezzo · partita,voce per lettore di schermo,Carta dal mazzo,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-sette-e-mezzo#2681be41,Sette e mezzo · partita,etichetta,e mezzo,,
+10-gioco-sette-e-mezzo#72e54638,Sette e mezzo · partita,etichetta,{1} nelle carte scoperte,,Lascia {1}: il programma ci mette un valore. {1} = detti
+10-gioco-sette-e-mezzo#9e44757a,Sette e mezzo · partita,etichetta,scoperti,,
+10-gioco-sette-e-mezzo#a2840f3b,Sette e mezzo · partita,etichetta,scoperto,,
+10-gioco-sette-e-mezzo#bc349281,Sette e mezzo · partita,titolo,Il banco passa {1},,"Lascia {1}: il programma ci mette un valore. {1} = aNome(nameOf(st, v.banco)) | titolo: al massimo 3 parole"
+10-gioco-sette-e-mezzo#19e52ec1,Sette e mezzo · partita,titolo,Il banco sballa,,titolo: al massimo 3 parole
+10-gioco-sette-e-mezzo#5b7d3d1e,Sette e mezzo · partita,etichetta,{1} <small>carta o sta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.banco) | Lascia i segni fra < e > come sono (grassetto, a capo) | compare 2 volte"
+10-gioco-sette-e-mezzo#7da0354b,Sette e mezzo · partita,etichetta,Tocca al banco{1},,"Lascia {1}: il programma ci mette un valore. {1} = p.bot ? soloVoce(', computer') : ''"
+10-gioco-sette-e-mezzo#44db0091,Sette e mezzo · partita,etichetta,", computer",,
 10-gioco-sette-e-mezzo#72308f92,Sette e mezzo · partita,frase,Si scelgono i gettoni <small>{1} {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.waiting.length === 1 ? 'Manca' : 'Mancano' · {2} = persone(st, v.waiting) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-sette-e-mezzo#d69d1e29,Sette e mezzo · partita,etichetta,Manca,,compare 2 volte
 10-gioco-sette-e-mezzo#060999e9,Sette e mezzo · partita,etichetta,Mancano,,compare 2 volte
-10-gioco-sette-e-mezzo#15926f6c,Sette e mezzo · partita,etichetta,{1} <small>il banco</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.banco) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-sette-e-mezzo#d911eb9e,Sette e mezzo · partita,frase,Mano finita <small>Il banco passa {1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(nameOf(st, v.summary.passa))) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-sette-e-mezzo#50902471,Sette e mezzo · partita,frase,Mano finita <small>il banco passa {1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(nameOf(st, v.summary.passa))) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-sette-e-mezzo#c486884e,Sette e mezzo · partita,etichetta,Mano finita,,
 10-gioco-sette-e-mezzo#49e45a7c,Sette e mezzo · partita,etichetta,Partita finita,,
 10-gioco-sette-e-mezzo#cf70b76e,Sette e mezzo · partita,etichetta,Mano {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.hand · {2} = v.hands"
 10-gioco-sette-e-mezzo#36876535,Sette e mezzo · partita,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.hand
 10-gioco-sette-e-mezzo#abf1aa4a,Sette e mezzo · partita,etichetta,mano,,compare 2 volte
+10-gioco-sette-e-mezzo#ffd6108d,Sette e mezzo · partita,etichetta,Ultima mano,,
 10-gioco-sette-e-mezzo#15e10ebb,Sette e mezzo · partita,frase,il reale dà il doppio: {1},,Lascia {1}: il programma ci mette un valore. {1} = chipsText(d)
 10-gioco-sette-e-mezzo#2218fcce,Sette e mezzo · partita,etichetta,Doppio,,
 10-gioco-sette-e-mezzo#ff9d2610,Sette e mezzo · partita,etichetta,{1} in gioco,,Lascia {1}: il programma ci mette un valore. {1} = chipsText(v.bets[seat]) | compare 2 volte
@@ -3356,18 +3493,25 @@
 10-gioco-solitario#4a3e8f07,Solitario · regole del motore,errore,In una colonna vuota va solo un re.,,
 10-gioco-solitario#2a4b00ea,Solitario · partita,domanda,chiudi?,,
 10-gioco-solitario#686fabed,Solitario · partita,etichetta,1 carta,,
+10-gioco-solitario#0737c22d,Solitario · partita,etichetta,complete,,
+10-gioco-solitario#ab980b47,Solitario · partita,etichetta,completi,,
 10-gioco-solitario#c8c5055d,Solitario · partita,voce per lettore di schermo,"base di {1}, vuota",,"Lascia {1}: il programma ci mette un valore. {1} = FR_SUIT_NAMES[x] | si sente, non si vede: parole intere, niente sigle"
 10-gioco-solitario#aa264e5e,Solitario · partita,etichetta,"Tallone, {1}: gira",,Lascia {1}: il programma ci mette un valore. {1} = carteN(v.nelTallone)
 10-gioco-solitario#c0bc98f9,Solitario · partita,frase,Tallone finito: rigira il pozzo,,
 10-gioco-solitario#67a5cdce,Solitario · partita,etichetta,Tallone finito,,
+10-gioco-solitario#ba2a20bb,Solitario · partita,titolo,Ultimo passaggio,,titolo: al massimo 3 parole
 10-gioco-solitario#a4855750,Solitario · partita,voce per lettore di schermo,"colonna {1}, vuota",,"Lascia {1}: il programma ci mette un valore. {1} = i + 1 | si sente, non si vede: parole intere, niente sigle"
 10-gioco-solitario#7cbd6e66,Solitario · partita,voce per lettore di schermo,colonna {1},,"Lascia {1}: il programma ci mette un valore. {1} = i + 1 | si sente, non si vede: parole intere, niente sigle"
 10-gioco-solitario#2fde4c43,Solitario · partita,etichetta,coperta,,
 10-gioco-solitario#374c883f,Solitario · partita,etichetta,coperte,,
 10-gioco-solitario#cff2bc18,Solitario · partita,voce per lettore di schermo,Le basi,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-solitario#7536f6c0,Solitario · partita,frase,su 52 sulle basi,,
+10-gioco-solitario#fa2fb483,Solitario · partita,frase,Nessuna carta sulle basi,,
+10-gioco-solitario#f5f2faf2,Solitario · partita,etichetta,nel tallone,,compare 3 volte
+10-gioco-solitario#c17f5eec,Solitario · partita,etichetta,tallone finito,,
+10-gioco-solitario#115079d3,Solitario · partita,etichetta,", passaggio {1} di {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.passaggio · {2} = v.passaggi"
 10-gioco-solitario#a17d09dc,Solitario · partita,frase,"sulle basi, su 52",,
 10-gioco-solitario#84451ec8,Solitario · partita,etichetta,sulle basi,,compare 2 volte
-10-gioco-solitario#f5f2faf2,Solitario · partita,etichetta,nel tallone,,compare 2 volte
 10-gioco-solitario#cfd0ff60,Solitario · partita,etichetta,Passaggio {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.passaggio · {2} = v.passaggi | compare 2 volte"
 10-gioco-solitario#31f48ced,Solitario · partita,etichetta,passaggio,,compare 2 volte
 10-gioco-solitario#09fa5308,Solitario · partita,domanda,Chiudi la partita senza finirla?,,
@@ -3378,6 +3522,9 @@
 10-gioco-solitario#06c2857d,Solitario · partita,pulsante,Chiudi la partita,,pulsante: al massimo 2 parole
 10-gioco-solitario#56e0ded4,Solitario · partita,titolo,Solitario riuscito,,titolo: al massimo 3 parole
 10-gioco-solitario#44952bf1,Solitario · partita,titolo,Non è riuscito,,titolo: al massimo 3 parole
+10-gioco-solitario#f9494306,Solitario · partita,frase,Hai chiuso la partita,,
+10-gioco-solitario#6192681f,Solitario · partita,frase,{1} ha chiuso la partita,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, 0))"
+10-gioco-solitario#1d8c6ade,Solitario · partita,frase,Non ci sono più mosse,,
 10-gioco-solitario#e115800e,Solitario · partita,voce per lettore di schermo,"{1}: {2} sulle basi, su 52",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, [0]) · {2} = carteN(n) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-solitario#6078a022,Solitario · partita,etichetta,{1} di 52,,Lascia {1}: il programma ci mette un valore. {1} = n
 10-gioco-tombola#d591f1a5,Tombola · regole del motore,errore,serie di cartelle non generata,,DA CONTROLLARE: forse non è un testo che si vede
@@ -3406,6 +3553,21 @@
 10-gioco-tombola#fdfa613d,Tombola · partita,etichetta,Cinquina,,
 10-gioco-tombola#d5b41c78,Tombola · partita,etichetta,Tombolino,,
 10-gioco-tombola#c6c4b38b,Tombola · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-tombola#93d81aff,Tombola · partita,etichetta,il terno,,
+10-gioco-tombola#3fba8921,Tombola · partita,etichetta,la quaterna,,
+10-gioco-tombola#7053ed05,Tombola · partita,etichetta,la cinquina,,
+10-gioco-tombola#4585b30e,Tombola · partita,etichetta,la tombola,,
+10-gioco-tombola#16573dfb,Tombola · partita,etichetta,il tombolino,,
+10-gioco-tombola#865ce393,Tombola · partita,etichetta,un altro,,
+10-gioco-tombola#9929f07b,Tombola · partita,voce per lettore di schermo,Prima: {1},,"Lascia {1}: il programma ci mette un valore. {1} = nums.join(', ') | si sente, non si vede: parole intere, niente sigle"
+10-gioco-tombola#05f71c68,Tombola · partita,etichetta,Prima,,
+10-gioco-tombola#171744e4,Tombola · partita,etichetta,Estrae {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.banco)) | compare 2 volte"
+10-gioco-tombola#9652d779,Tombola · partita,etichetta,Si gioca per {1},,Lascia {1}: il programma ci mette un valore. {1} = ARTICOLO[v.nextPrize]
+10-gioco-tombola#a43cc8e7,Tombola · partita,frase,Manca un numero {1} <small>per {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(aNome(nomi)) · {2} = ARTICOLO[v.nextPrize] | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-tombola#4433cf3e,Tombola · partita,etichetta,{1} {2} su 90,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = n === 1 ? 'numero uscito' : 'numeri usciti'"
+10-gioco-tombola#05e1835c,Tombola · partita,etichetta,numero uscito,,
+10-gioco-tombola#84dca95f,Tombola · partita,etichetta,numeri usciti,,
+10-gioco-tombola#18701838,Tombola · partita,etichetta,di 90,,
 10-gioco-tombola#135d85cd,Tombola · partita,etichetta,nel sacchetto,,
 10-gioco-tombola#99992e46,Tombola · partita,etichetta,{1} {2} nel sacchetto,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = st.view.left · {2} = st.view.left === 1 ? 'numero' : 'numeri'"
 10-gioco-tombola#53b2ed9f,Tombola · partita,etichetta,numero,,
@@ -3413,6 +3575,8 @@
 10-gioco-tombola#b4da0812,Tombola · partita,voce per lettore di schermo,{1} con {2}: {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = PRIZE_NAMES[p] · {2} = ilNumero(won.number) · {3} = whoVoce(st, won) | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 10-gioco-tombola#ff9de36a,Tombola · partita,etichetta,In palio,,
 10-gioco-tombola#7f1873ec,Tombola · partita,etichetta,In palio: {1},,Lascia {1}: il programma ci mette un valore. {1} = PRIZE_NAMES[v.nextPrize].toLowerCase()
+10-gioco-tombola#7a73dbd3,Tombola · partita,etichetta,Manca 1,,
+10-gioco-tombola#80b0ae22,Tombola · partita,frase,manca un numero alla tombola,,
 10-gioco-tombola#cbc6497d,Tombola · partita,etichetta,tombola,,
 10-gioco-tombola#2d19741d,Tombola · partita,etichetta,{1} nel sacchetto,,Lascia {1}: il programma ci mette un valore. {1} = v.left
 10-gioco-tombola#345008db,Tombola · partita,voce per lettore di schermo,Tabellone: {1} numeri usciti,,"Lascia {1}: il programma ci mette un valore. {1} = v.drawn.length | si sente, non si vede: parole intere, niente sigle"
@@ -3423,7 +3587,6 @@
 10-gioco-tombola#204f3fec,Tombola · partita,voce per lettore di schermo,Cartella {1}: {2} numeri su 15,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = i + 1 · {2} = hits | si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#65e5f703,Tombola · partita,voce per lettore di schermo,Estrai un numero,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#bf445c27,Tombola · partita,pulsante,Estrai,,pulsante: al massimo 2 parole
-10-gioco-tombola#171744e4,Tombola · partita,etichetta,Estrae {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.banco))"
 10-gioco-tombola#5631d2a3,Tombola · partita,etichetta,Hai fatto {1},,Lascia {1}: il programma ci mette un valore. {1} = fatti
 10-gioco-tombola#069cfd07,Tombola · partita,etichetta,Tombola di {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, t)"
 10-gioco-tombola#4835cc34,Tombola · partita,etichetta,Sacchetto finito,,
@@ -3481,9 +3644,8 @@
 10-gioco-trentuno#d011d56d,Trentuno · partita,etichetta,Esce,,
 10-gioco-trentuno#f1bd2548,Trentuno · partita,etichetta,Escono,,
 10-gioco-trentuno#3dec97ab,Trentuno · partita,frase,Vince {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners)"
-10-gioco-trentuno#d4470756,Trentuno · partita,etichetta,ultimo giro,,compare 2 volte
-10-gioco-trentuno#9b2fdac1,Trentuno · partita,etichetta,pesca,,compare 2 volte
-10-gioco-trentuno#6e349c56,Trentuno · partita,etichetta,scarta,,
+10-gioco-trentuno#6db72f6f,Trentuno · partita,etichetta,· ultimo giro,,
+10-gioco-trentuno#86bbb8ae,Trentuno · partita,frase,Si girano le carte,,compare 2 volte
 10-gioco-trentuno#280600be,Trentuno · partita,etichetta,Fine della partita,,
 10-gioco-trentuno#6aab663e,Trentuno · partita,etichetta,perde due vite,,
 10-gioco-trentuno#858351e8,Trentuno · partita,etichetta,perde una vita,,
@@ -3493,6 +3655,12 @@
 10-gioco-trentuno#27b7c809,Trentuno · partita,etichetta,Vince,,
 10-gioco-trentuno#d569ac8d,Trentuno · partita,etichetta,Salvo,,
 10-gioco-trentuno#b4b8f76f,Trentuno · partita,etichetta,Ha bussato,,
+10-gioco-trentuno#85f6efcd,Trentuno · partita,etichetta,Deve giocare,,
+10-gioco-trentuno#8240d936,Trentuno · partita,frase,deve ancora giocare l’ultimo giro,,
+10-gioco-trentuno#4fef1546,Trentuno · partita,etichetta,Ultima vita,,
+10-gioco-trentuno#b62431b7,Trentuno · partita,titolo,Prende dal pozzo,,titolo: al massimo 3 parole
+10-gioco-trentuno#ec6369d3,Trentuno · partita,titolo,Mazzo finito,,titolo: al massimo 3 parole
+10-gioco-trentuno#ea4e3058,Trentuno · partita,etichetta,Ultimo giro,,
 10-gioco-trentuno#73d8a9f7,Trentuno · partita,etichetta,Mazzo,,
 10-gioco-trentuno#8a8c84bd,Trentuno · partita,etichetta,Pozzo,,
 10-gioco-trentuno#af15da8b,Trentuno · partita,etichetta,{1} carte nel mazzo,,Lascia {1}: il programma ci mette un valore. {1} = v.stockCount
@@ -3514,10 +3682,9 @@
 10-gioco-trentuno#bf412128,Trentuno · partita,etichetta,Perdi due vite,,
 10-gioco-trentuno#8787f2ab,Trentuno · partita,etichetta,Perdi una vita,,
 10-gioco-trentuno#8b4cc75a,Trentuno · partita,etichetta,Sei salvo,,
-10-gioco-trentuno#fa4a80f5,Trentuno · partita,etichetta,ultimo giro: pesca,,
+10-gioco-trentuno#d4470756,Trentuno · partita,etichetta,ultimo giro,,
 10-gioco-trentuno#bca16955,Trentuno · partita,pulsante,Carte in tavola,,pulsante: al massimo 2 parole
 10-gioco-trentuno#784851e8,Trentuno · partita,frase,Tocca ancora per scartarla,,
-10-gioco-trentuno#727acbfe,Trentuno · partita,etichetta,{1} <small>scarta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tuoTurno() | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-trentuno#4cd5624d,Trentuno · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-trentuno#11acc8f7,Trentuno · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
 10-gioco-trentuno#ffd6108d,Trentuno · partita,titolo,Ultima mano,,titolo: al massimo 3 parole
@@ -3559,8 +3726,8 @@
 10-gioco-tressette#c6c4b38b,Tressette · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-tressette#b5ff2d27,Tressette · partita,etichetta,Coppia gialla,,
 10-gioco-tressette#32963869,Tressette · partita,etichetta,Coppia azzurra,,
-10-gioco-tressette#f4c4ee6e,Tressette · partita,etichetta,punto,,compare 3 volte
-10-gioco-tressette#2aa83b7b,Tressette · partita,etichetta,punti,,compare 4 volte
+10-gioco-tressette#f4c4ee6e,Tressette · partita,etichetta,punto,,compare 5 volte
+10-gioco-tressette#2aa83b7b,Tressette · partita,etichetta,punti,,compare 6 volte
 10-gioco-tressette#08ab8c5e,Tressette · partita,etichetta,presa,,
 10-gioco-tressette#e205428a,Tressette · partita,etichetta,prese,,
 10-gioco-tressette#a576c019,Tressette · partita,etichetta,Busso,,
@@ -3581,6 +3748,12 @@
 10-gioco-tressette#a29fbfd1,Tressette · partita,etichetta,non bastano,,
 10-gioco-tressette#86de891c,Tressette · partita,etichetta,Ultima presa,,compare 3 volte
 10-gioco-tressette#7800ce9a,Tressette · partita,frase,Ha fatto l’ultima presa: un punto in più,,
+10-gioco-tressette#d87678dd,Tressette · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole | compare 3 volte
+10-gioco-tressette#9fa5ee97,Tressette · partita,titolo,Monte finito,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-tressette#bc7fe780,Tressette · partita,frase,Ultima presa: 1 punto,,
+10-gioco-tressette#b0e07e1b,Tressette · partita,titolo,Smazzata pari,,titolo: al massimo 3 parole
+10-gioco-tressette#e46e1d93,Tressette · partita,etichetta,per coppia,,
+10-gioco-tressette#772e3f26,Tressette · partita,etichetta,a testa,,
 10-gioco-tressette#314392d2,Tressette · partita,etichetta,Prese,,
 10-gioco-tressette#8bb68357,Tressette · partita,etichetta,Carte,,
 10-gioco-tressette#e5f22602,Tressette · partita,etichetta,Accuse,,compare 2 volte
@@ -3589,14 +3762,12 @@
 10-gioco-tressette#00a86f37,Tressette · partita,frase,{1} Le carte ancora in mano non contano.,,Lascia {1}: il programma ci mette un valore. {1} = esc(fuoriText(st))
 10-gioco-tressette#5cd096a0,Tressette · partita,frase,Punteggio pari: si gioca un’altra smazzata.,,
 10-gioco-tressette#bbeca57f,Tressette · partita,frase,"L’asso vale 1 punto. Il tre, il due e le figure valgono un terzo di punto l’uno. I terzi che avanzano non si contano.",,
-10-gioco-tressette#d87678dd,Tressette · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal | titolo: al massimo 3 parole
 10-gioco-tressette#8b797797,Tressette · partita,etichetta,Punti,,
 10-gioco-tressette#cb8371ec,Tressette · partita,etichetta,Ultima smazzata,,
 10-gioco-tressette#1d43062d,Tressette · partita,voce per lettore di schermo,Carta pescata da {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, seat)) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-tressette#96f75f60,Tressette · partita,etichetta,{1} nel monte,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
 10-gioco-tressette#b0f8e771,Tressette · partita,etichetta,carta,,
 10-gioco-tressette#fa7b875b,Tressette · partita,etichetta,carte,,
-10-gioco-tressette#9fa5ee97,Tressette · partita,etichetta,Monte finito,,
 10-gioco-tressette#4ed4ec51,Tressette · partita,etichetta,Tocca di nuovo,,
 10-gioco-tressette#c05f7b96,Tressette · partita,frase,{1} <small>Accusa prima di giocare</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tuoTurno() | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-tressette#7449e61b,Tressette · partita,voce per lettore di schermo,Ti chiami fuori?,,"si sente, non si vede: parole intere, niente sigle"

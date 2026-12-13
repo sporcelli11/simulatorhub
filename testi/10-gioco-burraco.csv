@@ -45,8 +45,8 @@
 10-gioco-burraco#c6c4b38b,Burraco · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-burraco#e715356f,Burraco · partita,etichetta,Gruppo di {1},,Lascia {1}: il programma ci mette un valore. {1} = RANKS[m.rank]
 10-gioco-burraco#bd076eff,Burraco · partita,etichetta,Scala di {1},,Lascia {1}: il programma ci mette un valore. {1} = SUIT_NAME[m.suit]
-10-gioco-burraco#b0f8e771,Burraco · partita,etichetta,carta,,compare 12 volte
-10-gioco-burraco#fa7b875b,Burraco · partita,etichetta,carte,,compare 12 volte
+10-gioco-burraco#b0f8e771,Burraco · partita,etichetta,carta,,compare 13 volte
+10-gioco-burraco#fa7b875b,Burraco · partita,etichetta,carte,,compare 13 volte
 10-gioco-burraco#b58222c1,Burraco · partita,frase,{1} va a pozzetto al volo!,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-burraco#60900864,Burraco · partita,frase,{1} va a pozzetto con lo scarto!,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-burraco#60c7bf27,Burraco · partita,frase,{1} chiude!,,Lascia {1}: il programma ci mette un valore. {1} = who
@@ -68,6 +68,8 @@
 10-gioco-burraco#2be94768,Burraco · partita,frase,Il tallone è finito: nessuno ha chiuso.,,
 10-gioco-burraco#05b2c7f2,Burraco · partita,frase,Stallo: tutti hanno solo cambiato la carta degli scarti.,,
 10-gioco-burraco#74ec83fd,Burraco · partita,frase,I primi sono pari: si gioca un’altra mano.,,
+10-gioco-burraco#67a5cdce,Burraco · partita,titolo,Tallone finito,,titolo: al massimo 3 parole
+10-gioco-burraco#6d9b2905,Burraco · partita,titolo,Stallo,,titolo: al massimo 3 parole
 10-gioco-burraco#baafb818,Burraco · partita,voce per lettore di schermo,{1}: {2} punti nella mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, seatsOf(v, t)) · {2} = signed(s.teams[t].total) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#f569382b,Burraco · partita,etichetta,{1} punti nella mano,,Lascia {1}: il programma ci mette un valore. {1} = signed(s.teams[t].total)
 10-gioco-burraco#f9f76b28,Burraco · partita,etichetta,Fine della mano {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal
@@ -75,6 +77,9 @@
 10-gioco-burraco#8b797797,Burraco · partita,etichetta,Punti,,
 10-gioco-burraco#ffd6108d,Burraco · partita,etichetta,Ultima mano,,
 10-gioco-burraco#b297e9d7,Burraco · partita,etichetta,", pozzetto coperto",,
+10-gioco-burraco#686fabed,Burraco · partita,etichetta,1 carta,,
+10-gioco-burraco#a63f54e6,Burraco · partita,etichetta,al volo,,
+10-gioco-burraco#69ba5452,Burraco · partita,etichetta,con lo scarto,,
 10-gioco-burraco#7f230b3f,Burraco · partita,etichetta,Pozzetto preso,,compare 3 volte
 10-gioco-burraco#eef290f8,Burraco · partita,etichetta,Pozzetto da prendere,,compare 2 volte
 10-gioco-burraco#af7a2895,Burraco · partita,etichetta,Burraco fatto,,
@@ -84,8 +89,10 @@
 10-gioco-burraco#99279c73,Burraco · partita,voce per lettore di schermo,Giochi di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(teamName(st, team)) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#f4c4ee6e,Burraco · partita,etichetta,punto,,compare 3 volte
 10-gioco-burraco#2aa83b7b,Burraco · partita,etichetta,punti,,compare 3 volte
+10-gioco-burraco#36876535,Burraco · partita,titolo,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole
+10-gioco-burraco#4556037d,Burraco · partita,titolo,Prende gli scarti,,titolo: al massimo 3 parole
+10-gioco-burraco#ea4e3058,Burraco · partita,titolo,Ultimo giro,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-burraco#4922d39d,Burraco · partita,etichetta,", in cima {1}",,Lascia {1}: il programma ci mette un valore. {1} = label(v.pile[v.pile.length - 1])
-10-gioco-burraco#ea4e3058,Burraco · partita,etichetta,Ultimo giro,,
 10-gioco-burraco#e71f88e5,Burraco · partita,frase,Ultimo giro: il tallone è finito,,
 10-gioco-burraco#bf2301da,Burraco · partita,etichetta,Tallone,,
 10-gioco-burraco#8182f504,Burraco · partita,etichetta,Tallone: {1},,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
@@ -97,7 +104,8 @@
 10-gioco-burraco#919a9415,Burraco · partita,etichetta,pozzetto,,
 10-gioco-burraco#d4498f63,Burraco · partita,etichetta,pozzetti,,
 10-gioco-burraco#4a60161b,Burraco · partita,voce per lettore di schermo,"Scarti, prendili: {1}{2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte') · {2} = cima | si sente, non si vede: parole intere, niente sigle"
-10-gioco-burraco#a7a7ea7c,Burraco · partita,etichetta,Fine della smazzata <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-burraco#76bb51f3,Burraco · partita,etichetta,Fine della mano <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-burraco#c9ee828c,Burraco · partita,etichetta,cala o scarta,,
 10-gioco-burraco#fc5bb4c2,Burraco · partita,frase,pesca o prende gli scarti,,
 10-gioco-burraco#62c8c49b,Burraco · partita,frase,{1} {2} punti in questa mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.seats === 4 ? 'Fate' : 'Fai' · {2} = signed(r.total)"
 10-gioco-burraco#3a7f70bd,Burraco · partita,etichetta,Fate,,

@@ -35,8 +35,8 @@
 10-gioco-tressette#c6c4b38b,Tressette · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-tressette#b5ff2d27,Tressette · partita,etichetta,Coppia gialla,,
 10-gioco-tressette#32963869,Tressette · partita,etichetta,Coppia azzurra,,
-10-gioco-tressette#f4c4ee6e,Tressette · partita,etichetta,punto,,compare 3 volte
-10-gioco-tressette#2aa83b7b,Tressette · partita,etichetta,punti,,compare 4 volte
+10-gioco-tressette#f4c4ee6e,Tressette · partita,etichetta,punto,,compare 5 volte
+10-gioco-tressette#2aa83b7b,Tressette · partita,etichetta,punti,,compare 6 volte
 10-gioco-tressette#08ab8c5e,Tressette · partita,etichetta,presa,,
 10-gioco-tressette#e205428a,Tressette · partita,etichetta,prese,,
 10-gioco-tressette#a576c019,Tressette · partita,etichetta,Busso,,
@@ -57,6 +57,12 @@
 10-gioco-tressette#a29fbfd1,Tressette · partita,etichetta,non bastano,,
 10-gioco-tressette#86de891c,Tressette · partita,etichetta,Ultima presa,,compare 3 volte
 10-gioco-tressette#7800ce9a,Tressette · partita,frase,Ha fatto l’ultima presa: un punto in più,,
+10-gioco-tressette#d87678dd,Tressette · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole | compare 3 volte
+10-gioco-tressette#9fa5ee97,Tressette · partita,titolo,Monte finito,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-tressette#bc7fe780,Tressette · partita,frase,Ultima presa: 1 punto,,
+10-gioco-tressette#b0e07e1b,Tressette · partita,titolo,Smazzata pari,,titolo: al massimo 3 parole
+10-gioco-tressette#e46e1d93,Tressette · partita,etichetta,per coppia,,
+10-gioco-tressette#772e3f26,Tressette · partita,etichetta,a testa,,
 10-gioco-tressette#314392d2,Tressette · partita,etichetta,Prese,,
 10-gioco-tressette#8bb68357,Tressette · partita,etichetta,Carte,,
 10-gioco-tressette#e5f22602,Tressette · partita,etichetta,Accuse,,compare 2 volte
@@ -65,14 +71,12 @@
 10-gioco-tressette#00a86f37,Tressette · partita,frase,{1} Le carte ancora in mano non contano.,,Lascia {1}: il programma ci mette un valore. {1} = esc(fuoriText(st))
 10-gioco-tressette#5cd096a0,Tressette · partita,frase,Punteggio pari: si gioca un’altra smazzata.,,
 10-gioco-tressette#bbeca57f,Tressette · partita,frase,"L’asso vale 1 punto. Il tre, il due e le figure valgono un terzo di punto l’uno. I terzi che avanzano non si contano.",,
-10-gioco-tressette#d87678dd,Tressette · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal | titolo: al massimo 3 parole
 10-gioco-tressette#8b797797,Tressette · partita,etichetta,Punti,,
 10-gioco-tressette#cb8371ec,Tressette · partita,etichetta,Ultima smazzata,,
 10-gioco-tressette#1d43062d,Tressette · partita,voce per lettore di schermo,Carta pescata da {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, seat)) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-tressette#96f75f60,Tressette · partita,etichetta,{1} nel monte,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
 10-gioco-tressette#b0f8e771,Tressette · partita,etichetta,carta,,
 10-gioco-tressette#fa7b875b,Tressette · partita,etichetta,carte,,
-10-gioco-tressette#9fa5ee97,Tressette · partita,etichetta,Monte finito,,
 10-gioco-tressette#4ed4ec51,Tressette · partita,etichetta,Tocca di nuovo,,
 10-gioco-tressette#c05f7b96,Tressette · partita,frase,{1} <small>Accusa prima di giocare</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tuoTurno() | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-tressette#7449e61b,Tressette · partita,voce per lettore di schermo,Ti chiami fuori?,,"si sente, non si vede: parole intere, niente sigle"

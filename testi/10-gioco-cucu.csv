@@ -96,8 +96,8 @@
 10-gioco-cucu#cc963787,Cucù · partita,frase,ha cambiato con il mazzo,,
 10-gioco-cucu#4156e2d9,Cucù · partita,frase,re nel mazzo: tiene,,
 10-gioco-cucu#e28e0620,Cucù · partita,frase,il mazziere ha il cavallo: ha preso una carta dal mazzo,,
-10-gioco-cucu#90b2ae8f,Cucù · partita,etichetta,Fuori,,compare 2 volte
-10-gioco-cucu#694798f5,Cucù · partita,etichetta,Si rigioca,,
+10-gioco-cucu#90b2ae8f,Cucù · partita,etichetta,Fuori,,compare 3 volte
+10-gioco-cucu#694798f5,Cucù · partita,etichetta,Si rigioca,,compare 2 volte
 10-gioco-cucu#093bdf88,Cucù · partita,etichetta,Vince insieme,,
 10-gioco-cucu#206db924,Cucù · partita,frase,due vite perse: fuori,,
 10-gioco-cucu#27b7c809,Cucù · partita,etichetta,Vince,,
@@ -109,6 +109,11 @@
 10-gioco-cucu#411ca038,Cucù · partita,frase,ha il cavallo: lo scambio salta,,
 10-gioco-cucu#0ce8b9a2,Cucù · partita,frase,Cucù!,,compare 2 volte
 10-gioco-cucu#e3762de1,Cucù · partita,frase,ha il re: cucù,,
+10-gioco-cucu#c7775695,Cucù · partita,titolo,Scambia con {1},,"Lascia {1}: il programma ci mette un valore. {1} = nameOf(st, seat) | titolo: al massimo 3 parole"
+10-gioco-cucu#f441bb52,Cucù · partita,titolo,Re dal mazzo,,titolo: al massimo 3 parole
+10-gioco-cucu#ef2fee16,Cucù · partita,titolo,Il mazziere ha il re,,titolo: al massimo 3 parole
+10-gioco-cucu#19f067a3,Cucù · partita,titolo,La più bassa,,titolo: al massimo 3 parole
+10-gioco-cucu#4fef1546,Cucù · partita,etichetta,Ultima vita,,
 10-gioco-cucu#af535511,Cucù · partita,frase,Prima di te gioca {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = nameOf(st, prima)"
 10-gioco-cucu#4ad0d5bb,Cucù · partita,frase,Giochi per primo.,,
 10-gioco-cucu#9ef0231e,Cucù · partita,frase,Dopo di te {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = nameOf(st, dopo)"

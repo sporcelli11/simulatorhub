@@ -26,7 +26,17 @@
 10-gioco-scacchi#6e4a6ce0,Scacchi · partita,etichetta,Patta d’accordo,,
 10-gioco-scacchi#f8a23875,Scacchi · partita,frase,La stessa posizione tre volte,,
 10-gioco-scacchi#ef8c3e14,Scacchi · partita,frase,50 mosse senza prese e senza muovere pedoni,,
-10-gioco-scacchi#121a6409,Scacchi · partita,voce per lettore di schermo,Ultima mossa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(v.last.scritta) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scacchi#ea34a0ce,Scacchi · partita,etichetta,la torre,,
+10-gioco-scacchi#1476d93e,Scacchi · partita,etichetta,la donna,,
+10-gioco-scacchi#1d1e1b2f,Scacchi · partita,etichetta,Arrocco corto,,
+10-gioco-scacchi#3eae21f1,Scacchi · partita,etichetta,Arrocco lungo,,
+10-gioco-scacchi#522c53ad,Scacchi · partita,etichetta,"{1}, presa al varco",,Lascia {1}: il programma ci mette un valore. {1} = dove
+10-gioco-scacchi#00b2b5e9,Scacchi · partita,etichetta,"{1}, {2}diventa {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = dove · {2} = presa ? `${presa} e ` : '' · {3} = NOMI_PEZZI[l.promo]"
+10-gioco-scacchi#1fc029c8,Scacchi · partita,titolo,Arrocco,,titolo: al massimo 3 parole
+10-gioco-scacchi#278dc2c2,Scacchi · partita,titolo,Promozione a {1},,Lascia {1}: il programma ci mette un valore. {1} = NOMI_PEZZI[l.promo] | titolo: al massimo 3 parole
+10-gioco-scacchi#4ee8c161,Scacchi · partita,titolo,Presa al varco,,titolo: al massimo 3 parole
+10-gioco-scacchi#2eefa9f2,Scacchi · partita,titolo,Scacco!,,titolo: al massimo 3 parole
+10-gioco-scacchi#2690e997,Scacchi · partita,voce per lettore di schermo,"Ultima mossa: {1}, {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(parole) · {2} = esc(v.last.scritta) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-scacchi#ee8e83ce,Scacchi · partita,etichetta,Offre patta,,
 10-gioco-scacchi#77a2fe18,Scacchi · partita,etichetta,pezzo preso,,
 10-gioco-scacchi#eaf86a1e,Scacchi · partita,etichetta,pezzi presi,,
@@ -34,6 +44,7 @@
 10-gioco-scacchi#01d830b1,Scacchi · partita,etichetta,", sotto scacco",,
 10-gioco-scacchi#5f3ac87d,Scacchi · partita,etichetta,: muovi qui,,
 10-gioco-scacchi#fb844f25,Scacchi · partita,voce per lettore di schermo,Scacchiera,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-scacchi#1611ca7d,Scacchi · partita,etichetta,{1} <small>è sotto scacco</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-scacchi#d5ce41a7,Scacchi · partita,etichetta,Stai guardando,,
 10-gioco-scacchi#c34d2f75,Scacchi · partita,domanda,Abbandoni la partita?,,
 10-gioco-scacchi#08ccecb3,Scacchi · partita,pulsante,Continua,,pulsante: al massimo 2 parole

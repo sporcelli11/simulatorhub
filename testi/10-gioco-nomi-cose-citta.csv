@@ -34,19 +34,29 @@
 10-gioco-nomi-cose-citta#85ba51ae,"Nomi, cose, città · partita",etichetta,1 punto,,
 10-gioco-nomi-cose-citta#a34ea797,"Nomi, cose, città · partita",etichetta,Niente,,
 10-gioco-nomi-cose-citta#c2702a8f,"Nomi, cose, città · partita",etichetta,Non con {1},,Lascia {1}: il programma ci mette un valore. {1} = lettera
-10-gioco-nomi-cose-citta#0748edcc,"Nomi, cose, città · partita",etichetta,Non vale,,
+10-gioco-nomi-cose-citta#0748edcc,"Nomi, cose, città · partita",etichetta,Non vale,,compare 2 volte
 10-gioco-nomi-cose-citta#3ffe918e,"Nomi, cose, città · partita",etichetta,"{1}, non comincia con {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(v.testo) · {2} = lettera"
 10-gioco-nomi-cose-citta#b666a6da,"Nomi, cose, città · partita",etichetta,"{1}, non vale",,Lascia {1}: il programma ci mette un valore. {1} = esc(v.testo)
-10-gioco-nomi-cose-citta#e68277a3,"Nomi, cose, città · partita",voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle | compare 3 volte"
+10-gioco-nomi-cose-citta#0c41ef17,"Nomi, cose, città · partita",etichetta,l’unica valida,,
+10-gioco-nomi-cose-citta#e68277a3,"Nomi, cose, città · partita",voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle | compare 5 volte"
+10-gioco-nomi-cose-citta#fb63d16b,"Nomi, cose, città · partita",voce per lettore di schermo,"{1}: {2}, {3} in questa manche",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who(st, i) · {2} = puntiTesto(tot[i]) · {3} = puntiTesto(v.parziali[i]) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#e3dbf41b,"Nomi, cose, città · partita",etichetta,{1}: decide {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = cosa · {2} = esc(p.nome)"
+10-gioco-nomi-cose-citta#16a57c59,"Nomi, cose, città · partita",etichetta,{1}: decide il capotavola,,Lascia {1}: il programma ci mette un valore. {1} = cosa
 10-gioco-nomi-cose-citta#024af6c5,"Nomi, cose, città · partita",etichetta,Manche {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.manche · {2} = v.manches"
 10-gioco-nomi-cose-citta#4d4365b7,"Nomi, cose, città · partita",etichetta,manche,,
 10-gioco-nomi-cose-citta#80163bed,"Nomi, cose, città · partita",frase,Una parola per categoria,,
-10-gioco-nomi-cose-citta#44fe6aaa,"Nomi, cose, città · partita",etichetta,Stop! Ha finito {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.primo) | compare 2 volte"
-10-gioco-nomi-cose-citta#808022c5,"Nomi, cose, città · partita",frase,Stop!,,compare 3 volte
+10-gioco-nomi-cose-citta#7c61471f,"Nomi, cose, città · partita",etichetta,Si consegna <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = mancano === 1 ? 'manca 1' : `mancano ${mancano}` | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-nomi-cose-citta#0595d849,"Nomi, cose, città · partita",etichetta,manca 1,,
+10-gioco-nomi-cose-citta#bf3d4f08,"Nomi, cose, città · partita",etichetta,mancano {1},,Lascia {1}: il programma ci mette un valore. {1} = mancano
+10-gioco-nomi-cose-citta#c199ebe2,"Nomi, cose, città · partita",etichetta,Prossima lettera,,compare 2 volte
 10-gioco-nomi-cose-citta#6d81bcea,"Nomi, cose, città · partita",frase,Non vale? Toccala sul telefono,,
 10-gioco-nomi-cose-citta#949cc861,"Nomi, cose, città · partita",voce per lettore di schermo,Lettera {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.lettera | si sente, non si vede: parole intere, niente sigle"
+10-gioco-nomi-cose-citta#808022c5,"Nomi, cose, città · partita",titolo,Stop!,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-nomi-cose-citta#f47ce958,"Nomi, cose, città · partita",etichetta,Ha finito {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.primo)"
 10-gioco-nomi-cose-citta#6cfe849b,"Nomi, cose, città · partita",etichetta,{1} no,,Lascia {1}: il programma ci mette un valore. {1} = x.no.length
 10-gioco-nomi-cose-citta#78269bfb,"Nomi, cose, città · partita",etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = c + 1 · {2} = n"
+10-gioco-nomi-cose-citta#49414dd0,"Nomi, cose, città · partita",titolo,Ultima manche,,titolo: al massimo 3 parole
+10-gioco-nomi-cose-citta#2c85d000,"Nomi, cose, città · partita",titolo,Manche {1},,Lascia {1}: il programma ci mette un valore. {1} = v.manche | titolo: al massimo 3 parole
 10-gioco-nomi-cose-citta#8b17c4f1,"Nomi, cose, città · partita",etichetta,Finito,,compare 2 volte
 10-gioco-nomi-cose-citta#33cad766,"Nomi, cose, città · partita",etichetta,Fatto,,
 10-gioco-nomi-cose-citta#492af92a,"Nomi, cose, città · partita",voce per lettore di schermo,{1}: {2} di {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who(st, i) · {2} = v.scritte[i] · {3} = n | si sente, non si vede: parole intere, niente sigle"
@@ -56,6 +66,7 @@
 10-gioco-nomi-cose-citta#d253ecd1,"Nomi, cose, città · partita",etichetta,Parole con la {1},,Lascia {1}: il programma ci mette un valore. {1} = v.lettera
 10-gioco-nomi-cose-citta#59cef02c,"Nomi, cose, città · partita",voce per lettore di schermo,Ferma la manche per tutti,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-nomi-cose-citta#9e253470,"Nomi, cose, città · partita",pulsante,Stop,,pulsante: al massimo 2 parole
+10-gioco-nomi-cose-citta#44fe6aaa,"Nomi, cose, città · partita",etichetta,Stop! Ha finito {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.primo)"
 10-gioco-nomi-cose-citta#16bd5bae,"Nomi, cose, città · partita",frase,Hai finito per primo,,
 10-gioco-nomi-cose-citta#0a31fc32,"Nomi, cose, città · partita",voce per lettore di schermo,Avanti senza aspettare chi manca,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-nomi-cose-citta#65388fb9,"Nomi, cose, città · partita",pulsante,Non aspettare,,pulsante: al massimo 2 parole
@@ -63,7 +74,6 @@
 10-gioco-nomi-cose-citta#9a8cdb3e,"Nomi, cose, città · partita",etichetta,Per te no,,
 10-gioco-nomi-cose-citta#e4d6423a,"Nomi, cose, città · partita",frase,Togli il tuo no,,
 10-gioco-nomi-cose-citta#58147cec,"Nomi, cose, città · partita",etichetta,Segna: non vale,,
-10-gioco-nomi-cose-citta#c199ebe2,"Nomi, cose, città · partita",etichetta,Prossima lettera,,
 10-gioco-nomi-cose-citta#5d6a4e0f,"Nomi, cose, città · partita",etichetta,Avanti,,
 10-gioco-nomi-cose-citta#c5f48fab,"Nomi, cose, città · partita",voce per lettore di schermo,Tocca una parola che non vale,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-nomi-cose-citta#ad32a423,"Nomi, cose, città · partita",etichetta,{1} con la {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeCat(v.categorie[c])) · {2} = v.lettera"

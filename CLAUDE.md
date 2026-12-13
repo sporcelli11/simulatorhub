@@ -104,7 +104,11 @@ dei commit: dice il contesto, i motivi, i problemi e che cosa serve agli altri.
 `test/games/<id>.test.mjs`; poi una riga in `games/index.js`, `games/catalog.js`, nella mappa `UI` di
 `apps/hub/src/main.js`, in `GIOCHI` di `test/table/sigillo.test.mjs` e, se il gioco ha carte da mostrare nel foglio
 «Controlla la partita», in `games/carte-date.js`; il suo giro di prova in `games/prove.js` («Fai un giro di prova»,
-`apps/hub/src/prova.js`). Modello: `games/briscola/`.
+`apps/hub/src/prova.js`). Modello: `games/briscola/`. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
+l'azione, avvio della mano, scene in fila che non coprono ciò che serve, mai carte private: regole e strumenti in
+`docs/gaming-hub/redesign/13-movimento-e-feedback.md` §12) e si guarda nel film della TV (`FILM=5 MOVES=60 node
+tools/e2e/hub-giochi.mjs <id>`). Nel suo CSS ogni regola di disposizione porta il nome del gioco
+(`.tel.gioco-<id>.compatto`, mai `.tel.compatto` da solo: spostava i tavoli degli altri giochi).
 
 I testi italiani dell'app sono anche in `testi/` (CSV per l'utente, che scrive nella colonna `nuovo`): dopo aver
 cambiato un testo visibile si rilancia `npm run testi:estrai`; i testi nuovi dell'utente entrano con

@@ -32,6 +32,14 @@
 10-gioco-domino#85ba51ae,Domino · partita,etichetta,1 punto,,
 10-gioco-domino#c4ab2850,Domino · partita,etichetta,Hai passato,,
 10-gioco-domino#7d4b31c6,Domino · partita,etichetta,Hai pescato,,
+10-gioco-domino#ac1816dc,Domino · partita,voce per lettore di schermo,Estremo {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = lato === 'sx' ? 'sinistro' : 'destro' · {2} = n | si sente, non si vede: parole intere, niente sigle"
+10-gioco-domino#7607a789,Domino · partita,etichetta,sinistro,,
+10-gioco-domino#0df7fa84,Domino · partita,etichetta,destro,,
+10-gioco-domino#f7164826,Domino · partita,titolo,Passo,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-domino#4b3b6977,Domino · partita,titolo,Pesca,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-domino#c7f300dc,Domino · partita,titolo,Ultima tessera,,titolo: al massimo 3 parole
+10-gioco-domino#c926c114,Domino · partita,titolo,Domino!,,titolo: al massimo 3 parole
+10-gioco-domino#b41d13c3,Domino · partita,titolo,Gioco bloccato,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-domino#b7e4e485,Domino · partita,etichetta,nel mucchio,,compare 2 volte
 10-gioco-domino#2e4cac32,Domino · partita,etichetta,{1} nel mucchio,,Lascia {1}: il programma ci mette un valore. {1} = tess(v.mucchio) | compare 2 volte
 10-gioco-domino#36876535,Domino · partita,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.smazzata
@@ -44,7 +52,6 @@
 10-gioco-domino#429e86f7,Domino · partita,etichetta,{1} di partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.punti[seat])
 10-gioco-domino#2ea7424a,Domino · partita,frase,La prima tessera apre la fila,,
 10-gioco-domino#a14eddce,Domino · partita,etichetta,Pari: nessuno segna,,
-10-gioco-domino#b41d13c3,Domino · partita,etichetta,Gioco bloccato,,
 10-gioco-domino#a104eb5f,Domino · partita,etichetta,prendi,,
 10-gioco-domino#6feaf4fc,Domino · partita,etichetta,{1} prende,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, e.chi))"
 10-gioco-domino#a86cf31e,Domino · partita,voce per lettore di schermo,La fila,,"si sente, non si vede: parole intere, niente sigle"
@@ -57,8 +64,6 @@
 10-gioco-domino#27c79c39,Domino · partita,etichetta,Non puoi giocare,,
 10-gioco-domino#6daa55c8,Domino · partita,pulsante,A sinistra,,pulsante: al massimo 2 parole
 10-gioco-domino#3f1a3431,Domino · partita,pulsante,A destra,,pulsante: al massimo 2 parole
-10-gioco-domino#f7164826,Domino · partita,pulsante,Passo,,pulsante: al massimo 2 parole
-10-gioco-domino#4b3b6977,Domino · partita,pulsante,Pesca,,pulsante: al massimo 2 parole
 10-gioco-domino#c54ac78a,Domino · partita,voce per lettore di schermo,Le tue tessere,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-domino#4cd5624d,Domino · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-domino#11acc8f7,Domino · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"

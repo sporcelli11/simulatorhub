@@ -76,6 +76,8 @@
 03-partita#7c309d7a,Partita · frasi comuni a tutti i giochi,frase,Ora non puoi giocarla,,
 03-partita#475fbfbf,Partita · frasi comuni a tutti i giochi,etichetta,Tocca a te,,compare 2 volte
 03-partita#c6c4b38b,Partita · frasi comuni a tutti i giochi,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+03-partita#ec706108,Partita · frasi comuni a tutti i giochi,etichetta,Cominci tu,,
+03-partita#f0412c9d,Partita · frasi comuni a tutti i giochi,etichetta,Comincia {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, seat)"
 03-partita#054e1e66,Partita · frasi comuni a tutti i giochi,etichetta,gioca il computer,,
 03-partita#182cdaaa,Partita · frasi comuni a tutti i giochi,etichetta,(computer),,DA CONTROLLARE: forse non è un testo che si vede
 03-partita#ab4c12a2,Partita · frasi comuni a tutti i giochi,etichetta,Tocca {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(aNome(p.nome)) · {2} = p.bot ? soloVoce(', computer') : ''"

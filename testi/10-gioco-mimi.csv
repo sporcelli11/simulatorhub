@@ -329,19 +329,27 @@
 10-gioco-mimi#d3cface6,Mimi · regole del motore,errore,Questa mossa non esiste nei Mimi.,,
 10-gioco-mimi#1736271f,Mimi · partita,etichetta,Gialli,,
 10-gioco-mimi#e12ab08f,Mimi · partita,etichetta,Azzurri,,
+10-gioco-mimi#fe6d4ba3,Mimi · partita,etichetta,gli Azzurri,,
+10-gioco-mimi#aaba2964,Mimi · partita,etichetta,i Gialli,,
 10-gioco-mimi#a3f648b8,Mimi · partita,etichetta,Squadra azzurra,,
 10-gioco-mimi#44cc421d,Mimi · partita,etichetta,Squadra gialla,,
 10-gioco-mimi#0d19152c,Mimi · partita,etichetta,1 parola,,
+10-gioco-mimi#4c1d0fdf,Mimi · partita,etichetta,1 passo,,
 10-gioco-mimi#f4aa5910,Mimi · partita,voce per lettore di schermo,{1} secondi a turno,,"Lascia {1}: il programma ci mette un valore. {1} = v.tempo | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mimi#899658e2,Mimi · partita,voce per lettore di schermo,Tempo,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-mimi#a3da4c63,Mimi · partita,etichetta,tu,,
-10-gioco-mimi#ebd3ec67,Mimi · partita,etichetta,Mimi tu,,
-10-gioco-mimi#a5e596c7,Mimi · partita,etichetta,Mima {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo) | compare 2 volte"
+10-gioco-mimi#6db29f3a,Mimi · partita,etichetta,e altre {1},,Lascia {1}: il programma ci mette un valore. {1} = da
+10-gioco-mimi#abe1a777,Mimi · partita,etichetta,per {1},,Lascia {1}: il programma ci mette un valore. {1} = conArticolo(v.squadra)
+10-gioco-mimi#ebd3ec67,Mimi · partita,etichetta,Mimi tu,,compare 2 volte
+10-gioco-mimi#a5e596c7,Mimi · partita,etichetta,Mima {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo) | compare 3 volte"
 10-gioco-mimi#83592796,Mimi · partita,etichetta,parola,,compare 2 volte
 10-gioco-mimi#d28b882c,Mimi · partita,etichetta,parole,,compare 2 volte
 10-gioco-mimi#04bc52b9,Mimi · partita,titolo,Tempo!,,titolo: al massimo 3 parole
 10-gioco-mimi#51ccc573,Mimi · partita,etichetta,Turno {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.turno · {2} = v.turni"
 10-gioco-mimi#bf9e3dc4,Mimi · partita,etichetta,turno,,
+10-gioco-mimi#8e5f3fa7,Mimi · partita,frase,{1} <small>dà il via dal telefono</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.mimo) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-mimi#330b0fc1,Mimi · partita,etichetta,Indovinano {1},,Lascia {1}: il programma ci mette un valore. {1} = conArticolo(v.squadra)
+10-gioco-mimi#512258e9,Mimi · partita,etichetta,a voce,,
 10-gioco-mimi#69a7be7d,Mimi · partita,pulsante,Via,,pulsante: al massimo 2 parole
 10-gioco-mimi#f7164826,Mimi · partita,pulsante,Passo,,pulsante: al massimo 2 parole
 10-gioco-mimi#cc6be7c4,Mimi · partita,pulsante,Indovinata,,pulsante: al massimo 2 parole
@@ -350,6 +358,6 @@
 10-gioco-mimi#8f8b542b,Mimi · partita,etichetta,Indovini tu,,
 10-gioco-mimi#5672123e,Mimi · partita,etichetta,Indovinano loro,,
 10-gioco-mimi#0a87172c,Mimi · partita,titolo,Pari: {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = r.points[0] · {2} = r.points[1] | titolo: al massimo 3 parole"
-10-gioco-mimi#a13cb08b,Mimi · partita,titolo,Vincono i {1},,Lascia {1}: il programma ci mette un valore. {1} = SQUADRE[r.winners[0]] | titolo: al massimo 3 parole | compare 2 volte
+10-gioco-mimi#5578be42,Mimi · partita,titolo,Vincono {1},,Lascia {1}: il programma ci mette un valore. {1} = conArticolo(r.winners[0]) | titolo: al massimo 3 parole | compare 2 volte
 10-gioco-mimi#3d07f021,Mimi · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
 10-gioco-mimi#8bf28d8b,Mimi · partita,etichetta,I mimi,,

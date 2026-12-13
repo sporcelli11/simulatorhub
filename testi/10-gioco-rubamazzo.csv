@@ -18,19 +18,24 @@
 10-gioco-rubamazzo#c6c4b38b,Rubamazzo · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-rubamazzo#45609e14,Rubamazzo · partita,etichetta,Rubi,,
 10-gioco-rubamazzo#245053a6,Rubamazzo · partita,etichetta,{1} ruba,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, mv.seat))"
+10-gioco-rubamazzo#d201a4bb,Rubamazzo · partita,etichetta,a te,,
+10-gioco-rubamazzo#47f3e178,Rubamazzo · partita,etichetta,L’ultima carta va {1},,Lascia {1}: il programma ci mette un valore. {1} = a
+10-gioco-rubamazzo#753ad7a5,Rubamazzo · partita,frase,Le ultime {1} carte vanno {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = a"
+10-gioco-rubamazzo#10f09218,Rubamazzo · partita,etichetta,{1} nel mazzo,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte') | compare 2 volte"
+10-gioco-rubamazzo#b0f8e771,Rubamazzo · partita,etichetta,carta,,compare 5 volte
+10-gioco-rubamazzo#fa7b875b,Rubamazzo · partita,etichetta,carte,,compare 5 volte
+10-gioco-rubamazzo#c932be00,Rubamazzo · partita,etichetta,nel mazzo,,
+10-gioco-rubamazzo#ffd6108d,Rubamazzo · partita,etichetta,Ultima mano,,compare 2 volte
 10-gioco-rubamazzo#617d891d,Rubamazzo · partita,etichetta,{1} nel tuo mazzetto,,"Lascia {1}: il programma ci mette un valore. {1} = count(n, 'carta presa', 'carte prese')"
 10-gioco-rubamazzo#bd35155d,Rubamazzo · partita,etichetta,carta presa,,compare 3 volte
 10-gioco-rubamazzo#1f0b1e65,Rubamazzo · partita,etichetta,carte prese,,compare 3 volte
+10-gioco-rubamazzo#70692b3c,Rubamazzo · partita,etichetta,In testa,,
 10-gioco-rubamazzo#4f15dd78,Rubamazzo · partita,voce per lettore di schermo,{1} in mano,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.handCounts[seat], 'carta', 'carte') | si sente, non si vede: parole intere, niente sigle"
-10-gioco-rubamazzo#b0f8e771,Rubamazzo · partita,etichetta,carta,,compare 2 volte
-10-gioco-rubamazzo#fa7b875b,Rubamazzo · partita,etichetta,carte,,compare 2 volte
 10-gioco-rubamazzo#2cb0f97e,Rubamazzo · partita,voce per lettore di schermo,Mazzetto di {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, seat)) · {2} = count(pile.count, 'carta presa', 'carte prese') | si sente, non si vede: parole intere, niente sigle"
 10-gioco-rubamazzo#238e7259,Rubamazzo · partita,frase,L’ultima carta in tavola va,,
 10-gioco-rubamazzo#d253fc79,Rubamazzo · partita,frase,Le ultime {1} carte in tavola vanno,,Lascia {1}: il programma ci mette un valore. {1} = rest.cards.length
 10-gioco-rubamazzo#ec6369d3,Rubamazzo · partita,titolo,Mazzo finito,,titolo: al massimo 3 parole
 10-gioco-rubamazzo#1b5a2756,Rubamazzo · partita,titolo,Mazzo rubato,,titolo: al massimo 3 parole
-10-gioco-rubamazzo#10f09218,Rubamazzo · partita,etichetta,{1} nel mazzo,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
-10-gioco-rubamazzo#ffd6108d,Rubamazzo · partita,etichetta,Ultima mano,,
 10-gioco-rubamazzo#bca16955,Rubamazzo · partita,voce per lettore di schermo,Carte in tavola,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-rubamazzo#2e05c4ec,Rubamazzo · partita,etichetta,Tavola vuota,,
 10-gioco-rubamazzo#69a983a0,Rubamazzo · partita,voce per lettore di schermo,Prese possibili,,"si sente, non si vede: parole intere, niente sigle"
