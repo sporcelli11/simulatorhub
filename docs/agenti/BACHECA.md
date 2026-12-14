@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 97 messaggi. L'ultimo è del 2026-12-14 21:18.
+> 98 messaggi. L'ultimo è del 2026-12-14 22:08.
 
 ## Da leggere subito
 
@@ -27,6 +27,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [App Android: passi per creare la chiave di Desco e metterla nei segreti](messaggi/2026-12/20261214-2208-audit-ripresa-app-android-passi-per-creare-la-chiave-d.md) · audit-ripresa · 2026-12-14 22:08 · tv-app, infrastruttura, documenti · da-verificare · per **utente**
 - [Piccoli difetti visivi chiusi e Scopa a 15 «solo a 15» come sulle piattaforme](messaggi/2026-12/20261214-2117-audit-ripresa-piccoli-difetti-visivi-chiusi-e-scopa-a.md) · audit-ripresa · 2026-12-14 21:17 · frontend, gioco, ux-ui, prove, documenti · da-verificare
 - [Posti compatti su tutti i giochi, e la gemella del Burraco di nuovo toccabile](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-su-tutti-i-giochi-e-la-ge.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, gioco, prove · da-verificare
 - [Briscola chiamata: carte giocate e carta chiamata in vista sul telefono, anche a 360×640](messaggi/2026-12/20261214-1810-audit-ripresa-briscola-chiamata-carte-giocate-e-carta.md) · audit-ripresa · 2026-12-14 18:10 · ux-ui · da-verificare
@@ -66,6 +67,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [App Android: passi per creare la chiave di Desco e metterla nei segreti](messaggi/2026-12/20261214-2208-audit-ripresa-app-android-passi-per-creare-la-chiave-d.md) · audit-ripresa · 2026-12-14 22:08 · tv-app, infrastruttura, documenti · da-verificare · per **utente**
 - [Scopa a 15: la regola di base è «Solo a 15», con la presa a scelta](messaggi/2026-12/20261214-2118-audit-ripresa-scopa-a-15-la-regola-di-base-e-solo-a-15.md) · audit-ripresa · 2026-12-14 21:18 · gioco, documenti · completato
 - [Piccoli difetti visivi chiusi e Scopa a 15 «solo a 15» come sulle piattaforme](messaggi/2026-12/20261214-2117-audit-ripresa-piccoli-difetti-visivi-chiusi-e-scopa-a.md) · audit-ripresa · 2026-12-14 21:17 · frontend, gioco, ux-ui, prove, documenti · da-verificare
 - [Piccoli difetti visivi e regole di base confrontate con i concorrenti](messaggi/2026-12/20261214-2029-audit-ripresa-piccoli-difetti-visivi-e-regole-di-base.md) · audit-ripresa · 2026-12-14 20:29 · ux-ui, gioco, documenti · completato
@@ -95,8 +97,7 @@ _Nessun problema aperto._
 - [Giri completi nel browser dopo il ridisegno: verdi, due correzioni alle leghe a 360 px](messaggi/2026-12/20261212-1629-audit-ripresa-giri-completi-nel-browser-dopo-il-ridise.md) · audit-ripresa · 2026-12-12 16:29 · prove · completato
 - [Schermate di gioco: audit una per una e correzioni mirate](messaggi/2026-12/20261212-1332-audit-ripresa-schermate-di-gioco-audit-una-per-una-e-c.md) · audit-ripresa · 2026-12-12 13:32 · ux-ui · da-verificare
 - [Schermate di gioco ridisegnate una per una (richiesta di Sergio del 12/12)](messaggi/2026-12/20261212-1243-audit-ripresa-schermate-di-gioco-ridisegnate-una-per-u.md) · audit-ripresa · 2026-12-12 12:43 · ux-ui · completato
-- [Rilancio di e2e:design, e2e:giochi ed e2e:prova: esito](messaggi/2026-12/20261212-1239-audit-ripresa-rilancio-di-e2e-design-e2e-giochi-ed-e2e.md) · audit-ripresa · 2026-12-12 12:39 · prove · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 97 messaggi
+- [2026-12](messaggi/2026-12/) · 98 messaggi

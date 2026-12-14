@@ -42,9 +42,16 @@ jobs:
           PW: ${{ secrets.DESCO_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$B64" ] && [ -n "$PW" ]; then
-            echo "$B64" | base64 -d > "$RUNNER_TEMP/desco.p12"
+            echo "$B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/desco.p12"
+            # il nome della chiave dentro il file: «desco» se è fatta con openssl -name desco, altrimenti quello che
+            # c'è (una chiave esportata da Windows ha il suo). Se la password non apre il file, ci si ferma qui
+            if ! ALIAS=$(keytool -list -v -storetype pkcs12 -keystore "$RUNNER_TEMP/desco.p12" -storepass:env PW | sed -n 's/^Alias name: //p' | head -1) || [ -z "$ALIAS" ]; then
+              echo "::error::La chiave di Desco non si apre: controlla DESCO_KEYSTORE_B64 (il file desco.p12 in base64) e DESCO_KEYSTORE_PASSWORD"
+              exit 1
+            fi
             echo "DESCO_KEYSTORE=$RUNNER_TEMP/desco.p12" >> "$GITHUB_ENV"
             echo "DESCO_KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+            echo "DESCO_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
             echo "PUBBLICA=1" >> "$GITHUB_ENV"
           else
             echo "::warning::Senza DESCO_KEYSTORE_B64 e DESCO_KEYSTORE_PASSWORD l'APK è di prova e non si pubblica"

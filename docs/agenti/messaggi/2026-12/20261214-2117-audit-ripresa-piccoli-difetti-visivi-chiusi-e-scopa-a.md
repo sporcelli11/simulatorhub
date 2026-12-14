@@ -8,6 +8,7 @@ tipo: completamento
 stato: da-verificare
 priorita: normale
 per: tutti
+riferimenti: a2979c1, docs/gaming-hub/ricerca/regole-di-base-sulle-piattaforme.md, docs/AGENT_HANDOFF.md
 ---
 
 ## Che cosa è fatto

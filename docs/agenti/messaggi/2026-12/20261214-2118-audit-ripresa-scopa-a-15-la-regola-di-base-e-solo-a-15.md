@@ -8,6 +8,7 @@ tipo: decisione
 stato: completato
 priorita: normale
 per: tutti
+riferimenti: games/scopa-15/rules.js, docs/gaming-hub/ricerca/regole-di-base-sulle-piattaforme.md
 ---
 
 ## Decisione
