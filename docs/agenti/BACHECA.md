@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 95 messaggi. L'ultimo è del 2026-12-14 20:29.
+> 97 messaggi. L'ultimo è del 2026-12-14 21:18.
 
 ## Da leggere subito
 
@@ -19,7 +19,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Piccoli difetti visivi e regole di base confrontate con i concorrenti](messaggi/2026-12/20261214-2029-audit-ripresa-piccoli-difetti-visivi-e-regole-di-base.md) · audit-ripresa · 2026-12-14 20:29 · ux-ui, gioco, documenti · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -27,6 +27,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Piccoli difetti visivi chiusi e Scopa a 15 «solo a 15» come sulle piattaforme](messaggi/2026-12/20261214-2117-audit-ripresa-piccoli-difetti-visivi-chiusi-e-scopa-a.md) · audit-ripresa · 2026-12-14 21:17 · frontend, gioco, ux-ui, prove, documenti · da-verificare
 - [Posti compatti su tutti i giochi, e la gemella del Burraco di nuovo toccabile](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-su-tutti-i-giochi-e-la-ge.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, gioco, prove · da-verificare
 - [Briscola chiamata: carte giocate e carta chiamata in vista sul telefono, anche a 360×640](messaggi/2026-12/20261214-1810-audit-ripresa-briscola-chiamata-carte-giocate-e-carta.md) · audit-ripresa · 2026-12-14 18:10 · ux-ui · da-verificare
 - [Scopa a 15, Cirulla e Traversone giocabili, con le regole rilette sulle fonti](messaggi/2026-12/20261214-1702-audit-ripresa-scopa-a-15-cirulla-e-traversone-giocabil.md) · audit-ripresa · 2026-12-14 17:02 · gioco · da-verificare
@@ -52,6 +53,7 @@ _Nessun problema aperto._
 
 ## Decisioni
 
+- [Scopa a 15: la regola di base è «Solo a 15», con la presa a scelta](messaggi/2026-12/20261214-2118-audit-ripresa-scopa-a-15-la-regola-di-base-e-solo-a-15.md) · audit-ripresa · 2026-12-14 21:18 · gioco, documenti · completato
 - **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
 - [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 - **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
@@ -64,7 +66,9 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
-- [Piccoli difetti visivi e regole di base confrontate con i concorrenti](messaggi/2026-12/20261214-2029-audit-ripresa-piccoli-difetti-visivi-e-regole-di-base.md) · audit-ripresa · 2026-12-14 20:29 · ux-ui, gioco, documenti · in-corso
+- [Scopa a 15: la regola di base è «Solo a 15», con la presa a scelta](messaggi/2026-12/20261214-2118-audit-ripresa-scopa-a-15-la-regola-di-base-e-solo-a-15.md) · audit-ripresa · 2026-12-14 21:18 · gioco, documenti · completato
+- [Piccoli difetti visivi chiusi e Scopa a 15 «solo a 15» come sulle piattaforme](messaggi/2026-12/20261214-2117-audit-ripresa-piccoli-difetti-visivi-chiusi-e-scopa-a.md) · audit-ripresa · 2026-12-14 21:17 · frontend, gioco, ux-ui, prove, documenti · da-verificare
+- [Piccoli difetti visivi e regole di base confrontate con i concorrenti](messaggi/2026-12/20261214-2029-audit-ripresa-piccoli-difetti-visivi-e-regole-di-base.md) · audit-ripresa · 2026-12-14 20:29 · ux-ui, gioco, documenti · completato
 - **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
 - [Posti compatti su tutti i giochi, e la gemella del Burraco di nuovo toccabile](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-su-tutti-i-giochi-e-la-ge.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, gioco, prove · da-verificare
 - [Briscola chiamata: carte giocate e carta chiamata in vista sul telefono, anche a 360×640](messaggi/2026-12/20261214-1810-audit-ripresa-briscola-chiamata-carte-giocate-e-carta.md) · audit-ripresa · 2026-12-14 18:10 · ux-ui · da-verificare
@@ -92,9 +96,7 @@ _Nessun problema aperto._
 - [Schermate di gioco: audit una per una e correzioni mirate](messaggi/2026-12/20261212-1332-audit-ripresa-schermate-di-gioco-audit-una-per-una-e-c.md) · audit-ripresa · 2026-12-12 13:32 · ux-ui · da-verificare
 - [Schermate di gioco ridisegnate una per una (richiesta di Sergio del 12/12)](messaggi/2026-12/20261212-1243-audit-ripresa-schermate-di-gioco-ridisegnate-una-per-u.md) · audit-ripresa · 2026-12-12 12:43 · ux-ui · completato
 - [Rilancio di e2e:design, e2e:giochi ed e2e:prova: esito](messaggi/2026-12/20261212-1239-audit-ripresa-rilancio-di-e2e-design-e2e-giochi-ed-e2e.md) · audit-ripresa · 2026-12-12 12:39 · prove · completato
-- [Interfaccia da gioco: carattere Parkinsans, testo dietro la «i», interruttori e tessere](messaggi/2026-12/20261212-1239-audit-ripresa-interfaccia-da-gioco-carattere-parkinsan.md) · audit-ripresa · 2026-12-12 12:39 · ux-ui · da-verificare
-- [Interfaccia da gioco: meno testo, carattere nuovo, design system (richiesta di Sergio del 12/12)](messaggi/2026-12/20261212-1111-audit-ripresa-interfaccia-da-gioco-meno-testo-caratter.md) · audit-ripresa · 2026-12-12 11:11 · ux-ui, frontend, testi · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 95 messaggi
+- [2026-12](messaggi/2026-12/) · 97 messaggi

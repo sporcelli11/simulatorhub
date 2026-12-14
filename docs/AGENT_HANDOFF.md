@@ -2146,5 +2146,11 @@ Ramino e Traversone:
   Lì il limite è 21 o 31: resta 31, con 21 tra le opzioni. Candidati per nuove opzioni, se l'utente li vuole: il gioco
   in due con le carte pescate dal mazzo e il divieto di giocare bastoni alla prima mano.
 
+**Risultati.** `npm test`: 1760 prove, 1759 verdi, 0 rosse (1 da fare). `node tools/e2e/hub-prova.mjs`: 84 giri su 84
+(28 giochi su telefono, telefono piccolo e computer), con i due controlli nuovi sulla mano disegnata.
+`hub-partita B-8 B9 B-13 --giochi scopa-15,nomi-cose-citta,burraco`: 150 verdi, 0 rossi. `hub-gesti`: verde (la mano
+disegnata nella partita vera c'è ancora). `design-check inizio scheda regole come` a 1366 e 1920, `hub-giochi backgammon`,
+`hub-solitario`, `hub-prova tressette`: verdi. Pubblicazione del commit `a2979c1` sul sito: verde.
+
 Resta: telefoni veri e iPhone (DA VERIFICARE SU IPHONE). Le nuove opzioni del Traversone e il divieto dello scarto che
 attacca nel Ramino sono scelte dell'utente, non fatte.
