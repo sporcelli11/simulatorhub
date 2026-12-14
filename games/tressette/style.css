@@ -96,6 +96,13 @@
 .tel-tavolo .ts { font-size: 1rem; gap: 4px; height: auto; min-height: 100%; }
 .tel-tavolo .ts-punteggio { display: none; }
 .tel-tavolo .ts-centro { --cw: max(56px, min(15vw, 8.2vh)); }
+/* in due la presa sta tutta nel tavolo: a 360×640 il tavolo scorreva di 20 px e la carta giocata finiva sul bordo
+   (hub-partita B-8, facce intere nel riquadro). Il panno ha 8 px in alto invece di 16 e le due carte sono centrate e
+   meno sfalsate */
+@media (max-width: 899px) { .tel.gioco-tressette:not(.essenziale) > .tel-tavolo { padding-top: var(--spazio-1); } }
+.tel-tavolo .ts.n2 .ts-giocata { margin-top: calc(var(--cw) * -.85); }
+.tel-tavolo .ts.n2 .ts-giocata.p-alto { transform: translate(-56%, -3%) rotate(3deg); }
+.tel-tavolo .ts.n2 .ts-giocata.p-basso { transform: translate(56%, 3%) rotate(-2deg); }
 .tel-tavolo .ts-dorsi { min-height: 26px; padding-right: 10px; }
 .tel-tavolo .ts-dorsi .carta.mini { --cw: 16px; margin-right: -11px; }
 .tel-tavolo .ts-pila .carta { --cw: 40px; margin-right: -24px; }   /* ultima presa: facce piccole, mai sotto 40 px */

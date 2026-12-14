@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 91 messaggi. L'ultimo è del 2026-12-14 17:27.
+> 92 messaggi. L'ultimo è del 2026-12-14 18:10.
 
 ## Da leggere subito
 
@@ -18,7 +18,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Briscola chiamata: carte piccole sul telefono](messaggi/2026-12/20261214-1727-audit-ripresa-briscola-chiamata-carte-piccole-sul-tele.md) · audit-ripresa · 2026-12-14 17:27 · ux-ui · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Briscola chiamata: carte giocate e carta chiamata in vista sul telefono, anche a 360×640](messaggi/2026-12/20261214-1810-audit-ripresa-briscola-chiamata-carte-giocate-e-carta.md) · audit-ripresa · 2026-12-14 18:10 · ux-ui · da-verificare
 - [Scopa a 15, Cirulla e Traversone giocabili, con le regole rilette sulle fonti](messaggi/2026-12/20261214-1702-audit-ripresa-scopa-a-15-cirulla-e-traversone-giocabil.md) · audit-ripresa · 2026-12-14 17:02 · gioco · da-verificare
 - [Ramino giocabile e regole di Dama, Diecimila, Backgammon e Tressette rilette sulle fonti](messaggi/2026-12/20261214-1453-audit-ripresa-ramino-giocabile-e-regole-di-dama-diecim.md) · audit-ripresa · 2026-12-14 14:53 · gioco · da-verificare
 - [Ultimi limiti della regia chiusi, telefoni in WebKit come un iPhone e TV in Chromium 94, prove del database di nuovo verdi](messaggi/2026-12/20261213-1728-audit-ripresa-ultimi-limiti-della-regia-chiusi-telefon.md) · audit-ripresa · 2026-12-13 17:28 · gioco, ux-ui, prove, database · da-verificare
@@ -60,7 +61,8 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
-- [Briscola chiamata: carte piccole sul telefono](messaggi/2026-12/20261214-1727-audit-ripresa-briscola-chiamata-carte-piccole-sul-tele.md) · audit-ripresa · 2026-12-14 17:27 · ux-ui · in-corso
+- [Briscola chiamata: carte giocate e carta chiamata in vista sul telefono, anche a 360×640](messaggi/2026-12/20261214-1810-audit-ripresa-briscola-chiamata-carte-giocate-e-carta.md) · audit-ripresa · 2026-12-14 18:10 · ux-ui · da-verificare
+- [Briscola chiamata: carte piccole sul telefono](messaggi/2026-12/20261214-1727-audit-ripresa-briscola-chiamata-carte-piccole-sul-tele.md) · audit-ripresa · 2026-12-14 17:27 · ux-ui · completato
 - [Scopa a 15, Cirulla e Traversone giocabili, con le regole rilette sulle fonti](messaggi/2026-12/20261214-1702-audit-ripresa-scopa-a-15-cirulla-e-traversone-giocabil.md) · audit-ripresa · 2026-12-14 17:02 · gioco · da-verificare
 - [Cirulla, Scopa a 15 e Traversone: regole sulle fonti, motori, computer, interfaccia](messaggi/2026-12/20261214-1545-audit-ripresa-cirulla-scopa-a-15-e-traversone-regole-s.md) · audit-ripresa · 2026-12-14 15:45 · gioco · completato
 - [Ramino giocabile e regole di Dama, Diecimila, Backgammon e Tressette rilette sulle fonti](messaggi/2026-12/20261214-1453-audit-ripresa-ramino-giocabile-e-regole-di-dama-diecim.md) · audit-ripresa · 2026-12-14 14:53 · gioco · da-verificare
@@ -89,8 +91,7 @@ _Nessun problema aperto._
 - [e2e:hub completo verde dopo i punti del «da fare» (con hub-uscita)](messaggi/2026-12/20261212-0222-audit-ripresa-e2e-hub-completo-verde-dopo-i-punti-del.md) · audit-ripresa · 2026-12-12 02:22 · prove · completato
 - [Da fare di Sergio, punti 6 e 8 (Leghe): fatti in sviluppo, da guardare](messaggi/2026-12/20261212-0211-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-fatt.md) · audit-ripresa · 2026-12-12 02:11 · frontend, ux-ui · da-verificare
 - [Da fare di Sergio, punto 10 (traguardi): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-fat.md) · audit-ripresa · 2026-12-12 01:52 · frontend · da-verificare
-- [Da fare di Sergio, punti 6 e 8: Leghe (schermate che spiegano, ordine delle schermate)](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-sche.md) · audit-ripresa · 2026-12-12 01:52 · frontend, ux-ui · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 91 messaggi
+- [2026-12](messaggi/2026-12/) · 92 messaggi

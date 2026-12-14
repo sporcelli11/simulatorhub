@@ -2019,3 +2019,16 @@ Che cosa è cambiato (`games/briscola-chiamata/style.css`, solo classi `bc-`):
 
 Misure a 360×640 dopo: tavolo 341 px (prima 205), carte giocate 288-406 dentro il tavolo (74-415). Controllati a mano
 anche 375×667 (ventaglio) e 390×844 (due file): tutto dentro il tavolo.
+
+La prova nuova, girata su tutti i giochi (`hub-partita.mjs` intero: 2341 controlli verdi, 1 rosso), ha trovato lo
+stesso difetto, piccolo, nel Tressette in due a 360×640: il tavolo scorreva di 20 px e la carta giocata finiva 2 px
+sotto il bordo. Corretto in `games/tressette/style.css`: sul telefono il panno ha 8 px in alto invece di 16 e le due
+carte giocate sono centrate e meno sfalsate. Dopo: Tressette 244 controlli verdi, 0 rossi; giro di prova verde.
+
+Prove: `npm test` verde; `hub-partita` della Briscola chiamata 187 verdi; giri di prova di Briscola chiamata (12 passi)
+e Tressette (7 passi) su telefono, telefono piccolo e computer. Il film della TV non è stato rifatto: nessuna regola
+della TV è cambiata.
+
+Resta: prova su telefoni veri e su iPhone (DA VERIFICARE SU IPHONE: Safari con le barre ha meno altezza, quindi più
+spesso il ventaglio). Il ventaglio vale per la mano della Briscola chiamata; gli altri giochi con mani lunghe hanno le
+loro regole.
