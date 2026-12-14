@@ -15,7 +15,6 @@
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
 - [Prova sulla TV Samsung UE32J6300 e sui telefoni veri (anche iPhone)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-sulla-tv-samsung-ue32j6300-e-sui-t.md) · evoluzione-prodotto · 2026-12-10 13:55 · tv-app · da-verificare · per **utente**
 - [Prima di accendere gli account: migrazioni 0003, 0004 e 0005 e il segreto SFIDA_SEGRETO](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prima-di-accendere-gli-account-migrazion.md) · evoluzione-prodotto · 2026-12-10 13:55 · database, backend · aperto
-- [App Android: servono i due segreti su GitHub](messaggi/2026-12/20261210-1355-evoluzione-prodotto-app-android-servono-i-due-segreti-su-git.md) · evoluzione-prodotto · 2026-12-10 13:55 · tv-app, infrastruttura · aperto · per **utente**
 
 ## Chi sta lavorando su che cosa
 

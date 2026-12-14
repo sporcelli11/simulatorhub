@@ -2177,5 +2177,13 @@ PKCS12; aperta con `keytool`, firma provata con `jarsigner`, il testo base64 rid
 nella conversazione, con il file `desco.p12` come copia. La copia dell'agente è cancellata; nel repository c'è solo la
 nota in `apps/android/LEGGIMI.md`.
 
-Resta: l'utente mette i due valori nei segreti, poi si rilancia il lavoro; nessun APK firmato con la chiave di Desco è
-stato ancora provato su un telefono.
+L'utente ha messo i due segreti e rilanciato il lavoro: il n. 11 (commit `3e54280`) ha firmato con la chiave di Desco e
+pubblicato la Release `desco-android` (`Desco.apk`, `versione.json` con 0.1.11, `SHA256SUMS.txt`). Il n. 10 era partito
+prima dei segreti e non ha pubblicato. Poi l'utente ha chiesto di cancellare dalla conversazione le chiavi: un agente
+non può togliere messaggi; nel contenitore la chiave restava solo nel registro della sessione, che sparisce con lui, e
+nel repository non c'è (cercata in tutta la storia). Se l'utente vuole una chiave mai passata dalla chat, la crea sul
+suo computer (PowerShell, `apps/android/LEGGIMI.md`) e sostituisce i due segreti prima di distribuire l'app: dopo, chi
+l'ha installata dovrebbe disinstallarla.
+
+Resta: provare sul telefono l'APK della Release e «Cerca aggiornamenti» (DA VERIFICARE SU IPHONE non si applica: è
+solo Android).
