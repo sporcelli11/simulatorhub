@@ -39,6 +39,7 @@ const PUNTI = {
   cucu: ['.cu-nome', '.cu-vite'], 'mercante-in-rete': ['.mr-nome', '.mr-gettoni'], 'scala-40': ['.s4-nome', '.s4-punti'], ramino: ['.s4-nome', '.s4-punti'], burraco: ['.bu-nome', '.bu-punti'], asino: ['.as-nome', '.as-quante'], quiz: ['.qz-nome', '.qz-punti'],
   trentuno: ['.tr-nome', '.tr-vite'],
   'scopa-15': ['.sc-nome', '.sc-punti'], cirulla: ['.sc-nome', '.sc-punti'], traversone: ['.trv-nome', '.trv-conti-posto .conta'],
+  'briscola-chiamata': ['.bc-nome', '.bc-conti-posto .conta'],
 };
 const GIOCHI = {
   briscola: { n: 2 }, scopa: { n: 2 }, scopone: { n: 4 }, rubamazzo: { n: 2 }, tressette: { n: 2, options: { punti: 21 } },
@@ -47,6 +48,7 @@ const GIOCHI = {
   trentuno: { n: 3 },
   quiz: { n: 3 },
   'scopa-15': { n: 2 }, cirulla: { n: 2, options: { punti: 26 } }, traversone: { n: 3, options: { punti: 21, fine: 'primo' } },
+  'briscola-chiamata': { n: 5 },
 };
 const giochi = Object.keys(GIOCHI).filter((g) => !onlyGames || onlyGames.includes(g));
 // V: altre disposizioni da guardare oltre a quelle di GIOCHI (la Scopa in quattro, a coppie)
@@ -184,6 +186,18 @@ async function misuraTelefono(p, crit, label){
       tipo: el.matches('.mini') ? 'mini' : el.matches('.mini-faccia') || el.closest('.bu-gioco, .s4-gioco, .ts-pila, .ts-pescata, .mr-premio, .tel-tavolo .sc-mossa') ? 'piccola' : 'tavolo' })));
     const small = tav.filter((c) => (c.tipo === 'tavolo' && c.w < 56) || (c.tipo === 'piccola' && c.w < 40));
     check('B-8', `${label}: carte del tavolo ≥ 56 px, facce piccole ≥ 40 px`, !small.length, small.map((c) => `${c.tipo} ${c.cls} ${c.w}`).join(', '));
+    // grandi ma tagliate non servono: le facce sul tavolo stanno intere nel riquadro del tavolo (la Briscola chiamata
+    // a 360×640 le aveva sotto il bordo, fuori vista). Non contano i dorsi e le file che scorrono di lato.
+    const fuori = await p.evaluate(() => {
+      const tav = document.querySelector('.tel-tavolo');
+      if (!tav) return [];
+      const b = tav.getBoundingClientRect();
+      const scorre = (el) => { for (let e = el.parentElement; e && e !== tav; e = e.parentElement){ const o = getComputedStyle(e); if (/auto|scroll/.test(o.overflowX + o.overflowY)) return true; } return false; };
+      return [...tav.querySelectorAll('.carta:not(.mini)')].filter((el) => el.getClientRects().length && !scorre(el)).map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .filter(({ r }) => r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1)
+        .map(({ el, r }) => `${[...el.classList].filter((c) => !/^seme-|^m-/.test(c)).join(' ')} ${Math.round(r.top)}-${Math.round(r.bottom)} (tavolo ${Math.round(b.top)}-${Math.round(b.bottom)})`);
+    });
+    check('B-8', `${label}: facce del tavolo intere nel riquadro`, !fuori.length, fuori.slice(0, 4).join(', '));
     const idx = m.cards.filter((c) => c.corner != null && c.ctx !== 'menu' && c.cornerFont < 12);
     check('B-8', `${label}: indici ≥ 12 px`, !idx.length, idx.map((c) => `${c.ctx} ${c.cornerFont}`).join(', '));
   }

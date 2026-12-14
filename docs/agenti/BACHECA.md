@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 90 messaggi. L'ultimo è del 2026-12-14 17:02.
+> 91 messaggi. L'ultimo è del 2026-12-14 17:27.
 
 ## Da leggere subito
 
@@ -18,7 +18,7 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [Briscola chiamata: carte piccole sul telefono](messaggi/2026-12/20261214-1727-audit-ripresa-briscola-chiamata-carte-piccole-sul-tele.md) · audit-ripresa · 2026-12-14 17:27 · ux-ui · in-corso
 
 ## Problemi aperti
 
@@ -60,6 +60,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Briscola chiamata: carte piccole sul telefono](messaggi/2026-12/20261214-1727-audit-ripresa-briscola-chiamata-carte-piccole-sul-tele.md) · audit-ripresa · 2026-12-14 17:27 · ux-ui · in-corso
 - [Scopa a 15, Cirulla e Traversone giocabili, con le regole rilette sulle fonti](messaggi/2026-12/20261214-1702-audit-ripresa-scopa-a-15-cirulla-e-traversone-giocabil.md) · audit-ripresa · 2026-12-14 17:02 · gioco · da-verificare
 - [Cirulla, Scopa a 15 e Traversone: regole sulle fonti, motori, computer, interfaccia](messaggi/2026-12/20261214-1545-audit-ripresa-cirulla-scopa-a-15-e-traversone-regole-s.md) · audit-ripresa · 2026-12-14 15:45 · gioco · completato
 - [Ramino giocabile e regole di Dama, Diecimila, Backgammon e Tressette rilette sulle fonti](messaggi/2026-12/20261214-1453-audit-ripresa-ramino-giocabile-e-regole-di-dama-diecim.md) · audit-ripresa · 2026-12-14 14:53 · gioco · da-verificare
@@ -89,8 +90,7 @@ _Nessun problema aperto._
 - [Da fare di Sergio, punti 6 e 8 (Leghe): fatti in sviluppo, da guardare](messaggi/2026-12/20261212-0211-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-fatt.md) · audit-ripresa · 2026-12-12 02:11 · frontend, ux-ui · da-verificare
 - [Da fare di Sergio, punto 10 (traguardi): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-fat.md) · audit-ripresa · 2026-12-12 01:52 · frontend · da-verificare
 - [Da fare di Sergio, punti 6 e 8: Leghe (schermate che spiegano, ordine delle schermate)](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-sche.md) · audit-ripresa · 2026-12-12 01:52 · frontend, ux-ui · completato
-- [Da fare di Sergio, punto 9 (uscire dal tavolo): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0144-audit-ripresa-da-fare-di-sergio-punto-9-uscire-dal-tav.md) · audit-ripresa · 2026-12-12 01:44 · frontend, backend · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 90 messaggi
+- [2026-12](messaggi/2026-12/) · 91 messaggi

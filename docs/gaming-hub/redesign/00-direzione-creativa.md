@@ -767,7 +767,7 @@ PL-A legge questi campi con valori di riserva: senza `help`, niente frase.
 | B-5 | Nella pagina della partita c'è un solo `.momento`, con `aria-live="polite"`, nella stessa posizione (±4 px) per 10 turni di fila. Il testo corrisponde a `^Tocca a te|^Tocca ad? \p{Lu}` e non contiene mai «a lui» né `/\ba [AEIOU]/`. |
 | B-6 | In `.barra-azioni` ci sono al massimo 2 `.btn` visibili più «Altro…», e nessun `button:disabled` visibile. |
 | B-7 | TV a 1920×1080, in ogni gioco: punteggi grandi almeno quanto i nomi; `.tv-fine` dentro lo schermo con `z-index` ≥ 30; tutti i testi di almeno 24 px. Scopa con 6-10 carte in tavola: nessuna sovrapposizione tra carte e scritte dei posti. |
-| B-8 | Dove l'indice è visibile, misura almeno 12 px sul telefono e almeno 26 px sulla TV (`lib/misure.mjs`). Nessuna carta del tavolo sul telefono è più stretta di 56 px. |
+| B-8 | Dove l'indice è visibile, misura almeno 12 px sul telefono e almeno 26 px sulla TV (`lib/misure.mjs`). Nessuna carta del tavolo sul telefono è più stretta di 56 px, e le facce del tavolo stanno intere nel riquadro del tavolo (fuori vista non contano; restano fuori le file che scorrono di lato). |
 | B-9 | `grep -n "ui.hand" apps/hub/src/tv.js` restituisce 0 righe. Le prove che cercano le carte altrui nelle viste restano verdi. |
 | B-10 | Sette e mezzo: «Chiudi la partita» apre una conferma; senza conferma non manda nulla. |
 | B-11 | `grep -riE "monet|puntat|soldi|scommess|vincit"` su `games/*/ui.js` restituisce 0 righe di testo visibile. |

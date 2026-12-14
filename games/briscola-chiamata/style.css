@@ -35,15 +35,25 @@
 .bc-chiamata-sotto { font: var(--peso-forte) 1em/1.2 var(--font-testi); color: var(--testo-2); }
 /* nell'asta non ci sono carte giocate: il posto resta alla riga di chi chiama */
 .bc-asta .bc-giocate, .bc-seme .bc-giocate { display: none; }
-.tel-tavolo .bc-voce .carta.mini-faccia { --cw: 30px; }
+.tel-tavolo .bc-voce .carta.mini-faccia { --cw: 40px; }
 .tel-tavolo .bc-contratto { gap: .2em .9em; flex-wrap: nowrap; }
 /* sul telefono la riga sta in una riga sola: restano la carta, il seme e i punti, con una parola ciascuno */
 .tel-tavolo .bc-extra { display: none; }
-.tel-tavolo .bc-giocate { --bc-cw: min(var(--cw), 15vw, 7vh); min-height: 0; }
+/* sul telefono le carte giocate restano almeno di 56 px (le cinque stanno in una riga anche a 360 px) */
+.tel-tavolo .bc-giocate { --bc-cw: max(56px, min(var(--cw), calc((100vw - 2 * var(--margine-pagina) - 24px) / 5), 9vh)); min-height: 0; }
 .tel-tavolo .bc-centro { gap: var(--spazio-1); }
 .tel-tavolo .bc-voce > span:last-child { display: inline-block; }
 .tel-tavolo .bc-voce > span:last-child::first-letter { text-transform: uppercase; }
-.tel-tavolo .bc-stato { min-height: 1.3em; }
+/* sul telefono il posto è basso: pedina e nome in alto, sotto stato e conti sulla stessa riga; lo stato vuoto non
+   prende spazio, così restano la riga di che cosa si gioca e le carte giocate */
+.tel-tavolo .bc-giocatori > .bc-posto { flex-flow: row wrap; justify-content: center; align-content: flex-start; gap: 2px 4px; }
+.tel-tavolo .bc-posto > .bc-chi { flex: 1 0 100%; }
+.tel-tavolo .bc-stato { min-height: 0; }
+.tel-tavolo .bc-stato:empty { display: none; }
+/* i due conti in una riga: icona e numero, pillole strette */
+.tel-tavolo .bc-conti-posto { gap: 2px; }
+.tel-tavolo .bc-conti-posto .conta.piccola { height: 1.625rem; padding: 0 .25rem; gap: .15rem; font-size: .875rem; }
+.tel-tavolo .bc-conti-posto .conta.piccola .ico { width: .875rem; height: .875rem; }
 /* sul telefono il posto è stretto: del mazziere resta l'icona (la parola resta per chi legge con la voce) */
 .tel-tavolo .bc-mazziere > span[aria-hidden="true"] { display: none; }
 
@@ -67,6 +77,22 @@
 .bc-mano.bc-ferma { padding-top: 0; }
 .bc-mano.bc-ferma .carta { --cw: min(calc((100vw - 2 * var(--margine-pagina) - 56px) / 8), 8vh, 64px); cursor: default; }
 .bc-mano.bc-ferma.mano { flex-wrap: nowrap; gap: 6px; }
+
+/* telefono basso (360×640): la mano lunga a ventaglio in una riga (05 §5.3, mano di 8 carte e più), con l'indice nella
+   parte che si vede; due file da quattro lasciavano al tavolo 200 px e le carte giocate finivano sotto il bordo. Le
+   carte si coprono solo quanto serve a stare nella riga: --bc-riga è la riga, --bc-n quante sono */
+@media (max-width: 899px) and (orientation: portrait) and (max-height: 780px) {
+  .bc-mano.mano { --bc-riga: calc(100vw - 2 * var(--margine-pagina)); flex-wrap: nowrap; gap: 0; }
+  .bc-mano.mano .carta { --cw: max(56px, min(18vw, 11vh, 72px)); flex: none; }
+  .bc-mano.mano .carta + .carta { margin-left: min(6px, calc((var(--bc-riga) - var(--bc-n, 8) * var(--cw)) / (var(--bc-n, 8) - 1))); }
+  .bc-mano.mano.n2 { --bc-n: 2; } .bc-mano.mano.n3 { --bc-n: 3; } .bc-mano.mano.n4 { --bc-n: 4; } .bc-mano.mano.n5 { --bc-n: 5; }
+  .bc-mano.mano.n6 { --bc-n: 6; } .bc-mano.mano.n7 { --bc-n: 7; }
+  /* nell'asta le carte non si toccano: stessa riga, un po' più piccole (prima erano di 34 px, una accanto all'altra) */
+  .bc-mano.bc-ferma.mano { gap: 0; }
+  .bc-mano.bc-ferma .carta { --cw: max(48px, min(15vw, 9vh, 64px)); }
+  /* coperte in parte: il numero in alto a sinistra, come nelle altre file fitte (cards.css, indici «auto») */
+  :root[data-carte-indici="auto"] .bc-mano.mano .carta-indice { display: block; }
+}
 
 /* schermi larghi: la mano in una riga */
 @media (min-width: 900px) {
