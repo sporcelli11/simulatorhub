@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import game, { OPT, GIRATA } from '../../games/cucu/rules.js';
+import game, { OPT, GIRATA, SCOPERTE } from '../../games/cucu/rules.js';
 import { chooseMove } from '../../games/cucu/bot.js';
 import ui, { colsFor, giroCarte, GIRO_MAX } from '../../games/cucu/ui.js';
 import { createMatch, replay, RuleError, resolveOptions } from '../../packages/engine/src/match.js';
@@ -11,9 +11,15 @@ const SEED = '0123456789abcdef0123456789abcdef';
 const seedOf = (k) => (k * 7919 + 13).toString(16).padStart(32, '0');
 const seatsOf = (n) => Array.from({ length: n }, (_, i) => i);
 
-/** Stato preparato: carte decise dalla prova (cards[posto]), mazzo dato, vite date. */
+/** Le regole di Wikipedia (fino al 13/12/2026 erano quelle di base): il cavallo si scambia come le altre carte e il re si
+ *  mostra solo quando il vicino chiede lo scambio. Le prove scritte per quelle regole le usano; le regole della casa
+ *  dell'utente (G23: cavallo che salta, re e cavallo scoperti subito) hanno le loro prove più in basso. */
+const CLASSICHE = Object.freeze({ ponte: false, scoperte: SCOPERTE.scambio });
+
+/** Stato preparato: carte decise dalla prova (cards[posto]), mazzo dato, vite date. Di base con le regole CLASSICHE;
+ *  con le regole della casa lo scoperto si rifà come nella distribuzione (re e cavallo in vista). */
 function rigged({ seats = 4, options = {}, cards, stock = ['C5', 'S6', 'B7'], lives, dealer }){
-  const opts = resolveOptions(game, options);
+  const opts = resolveOptions(game, { ...CLASSICHE, ...options });
   const s = structuredClone(game.setup({ seats, options: opts, rng: createRng(SEED) }));
   if (lives) s.lives = lives.slice();
   if (dealer != null) s.dealer = dealer;
@@ -23,6 +29,7 @@ function rigged({ seats = 4, options = {}, cards, stock = ['C5', 'S6', 'B7'], li
   s.order.forEach((p) => { s.cards[p] = cards[p]; });
   s.stock = stock.slice();
   s.shown = Array(seats).fill(false); s.acts = Array(seats).fill(null);
+  if (opts.scoperte === SCOPERTE.subito) s.order.forEach((p) => { s.shown[p] = rankOf(cards[p]) === 10 || (opts.ponte && rankOf(cards[p]) === 9); });
   s.phase = 'giro'; s.turn = s.order[0]; s.summary = null; s.last = null; s.final = false;
   return s;
 }
@@ -200,10 +207,14 @@ test('cucù: viste — la propria carta sì, quelle altrui solo alla scoperta; i
         for (const c of st.stock) if (c !== st.cut) assert.ok(!json.includes(`"${c}"`), `carta del mazzo ${c} visibile`);
         for (let p = 0; p < n; p++){
           const c = st.cards[p];
-          if (c && st.shown[p]) assert.equal(rankOf(c), 10, `posto ${p}: si vede solo un re mostrato a quel posto`);
+          // si mostrano solo il re e, con il ponte (di base dal 14/12/2026), il cavallo; con «Si vedono subito» (di base)
+          // sono scoperti da quando arrivano in mano, anche al mazziere prima del suo turno
+          if (c && st.shown[p]) assert.ok(rankOf(c) === 10 || (st.options.ponte && rankOf(c) === 9), `posto ${p}: si vede solo un re o un cavallo mostrato a quel posto`);
+          if (c && !open && st.options.scoperte === SCOPERTE.subito && (rankOf(c) === 10 || rankOf(c) === 9)) assert.ok(st.shown[p], `posto ${p}: il re e il cavallo sono scoperti`);
           if (!c || open || st.shown[p]) continue;
           if (seat === p && !(p === st.dealer && st.turn !== p)) assert.equal(v.card, c, 'la propria carta');
-          else assert.ok(!json.includes(`"${c}"`), `carta di ${p} visibile a ${seat}`);
+          // la carta che hai appena dato a p (ceduta) la conoscevi già: è l'unica carta altrui che può stare nella tua vista
+          else if (seat == null || c !== v.ceduta) assert.ok(!json.includes(`"${c}"`), `carta di ${p} visibile a ${seat}`);
         }
         if (open && seat == null) for (const p of st.order) assert.equal(v.players[p].card, st.cards[p], 'alla scoperta si vede tutto');
       }
@@ -411,7 +422,7 @@ test('cucù: «Ognuno gira la sua» — viste: una carta non girata non la vede 
           assert.ok(!json.includes('"stock"') && !json.includes('rng') && !json.includes('girate'), 'mai il mazzo né lo stato interno');
           for (const p of st.order){
             const c = st.cards[p];
-            if (st.shown[p]) assert.equal(rankOf(c), 10, `posto ${p}: mostrata vuol dire un re mostrato a quel posto`);
+            if (st.shown[p]) assert.ok(rankOf(c) === 10 || (st.options.ponte && rankOf(c) === 9), `posto ${p}: mostrata vuol dire un re (o un cavallo, con il ponte) mostrato a quel posto`);
             if (st.shown[p] || st.girate[p]) assert.equal(v.players[p].card, c, 'girata (o mostrata): la vede tutto il tavolo');
             else if (seat === p) assert.equal(v.card, c, 'la propria carta, anche se non è girata');
             else assert.ok(!json.includes(`"${c}"`), `carta non girata di ${p} visibile a ${seat}`);
@@ -464,12 +475,14 @@ test('cucù: interfaccia — TV senza carte coperte, telefono con la propria, pu
   const m = createMatch(game, { seats: 6, seed: SEED });
   const st = m.state();
   const tv = ui.table(stFor(m, null));
-  for (const c of st.cards) assert.ok(!tv.includes(`data-card="${c}"`), 'la TV non disegna carte coperte');
+  // il re e il cavallo sono scoperti dalla distribuzione (regole della casa, G23): la TV li disegna, le altre no
+  st.cards.forEach((c, p) => assert.equal(tv.includes(`data-card="${c}"`), st.shown[p], st.shown[p] ? `la TV disegna la carta scoperta di ${p}` : 'la TV non disegna carte coperte'));
+  assert.ok(st.shown.some(Boolean), 'in questa mano c’è un re o un cavallo scoperto');
   assert.ok(tv.includes('&lt;b&gt;Pino') && !tv.includes('<b>Pino'), 'i nomi sono protetti');
   assert.match(tv, /segnalini senza valore/);
   assert.ok(!/soldi|scommess|vincit/i.test(tv));
   assert.ok(ui.hand(stFor(m, 2)).includes(`data-card="${st.cards[2]}"`), 'il telefono mostra la propria carta');
-  assert.ok(!ui.hand(stFor(m, 5)).includes(`data-card="${st.cards[5]}"`), 'il mazziere non la vede ancora');
+  assert.equal(ui.hand(stFor(m, 5)).includes(`data-card="${st.cards[5]}"`), st.shown[5], 'il mazziere non la vede ancora, se non è scoperta');
   const h0 = ui.hand(stFor(m, 0));
   // dall'11/12/2026 (richiesta dell'utente): due pulsanti chiari, «Sto» e «Cambio», con una riga che dice con chi si
   // cambia e la riga del giro (da chi ricevi, a chi dai). La carta si tocca e si trascina ancora (10 §4).
@@ -528,7 +541,7 @@ test('cucù: interfaccia — tutte le fasi con ogni numero di giocatori, fino al
 // ---------- interfaccia: le carte a fine mano ----------
 /** Una partita a «Ognuno gira la sua» portata alla girata (tutti tengono la carta). */
 function allaGirata(n = 4, seed = SEED){
-  const m = createMatch(game, { seats: n, seed, options: OGNUNO });
+  const m = createMatch(game, { seats: n, seed, options: { ...CLASSICHE, ...OGNUNO } });
   while (m.state().phase === 'giro') m.act(m.status().turn, { type: 'tengo' });
   return m;
 }
@@ -631,7 +644,8 @@ test('cucù: il giro nella pagina — il riepilogo dopo l’ultima carta, il dor
   globalThis.getComputedStyle = () => ({ getPropertyValue: (k) => (k === '--dur-3' ? '400ms' : '') });
   globalThis.document = { documentElement: {} };
   try {
-    const m = createMatch(game, { seats: 4, seed: SEED });
+    // con le regole CLASSICHE: in questa mano c'è un cavallo, che con le regole della casa è già scoperto e non si gira
+    const m = createMatch(game, { seats: 4, seed: SEED, options: CLASSICHE });
     for (const p of [0, 1, 2]) m.act(p, { type: 'tengo' });
     const prima = stFor(m, null);
     m.act(3, { type: 'tengo' });
@@ -722,7 +736,8 @@ test('cucù: il re mostrato che passa al vicino va coperto, e la carta ricevuta 
     for (const seat of [null, 0, 2, 3]){
       const v = game.view(s, seat), json = JSON.stringify(v);
       assert.equal(v.players[1].card, null, `la carta ricevuta dal posto 1 non la vede ${seat}`);
-      assert.ok(!json.includes('"B4"'), `B4 nella vista di ${seat}`);
+      if (seat === 2) assert.equal(v.ceduta, 'B4', 'il posto 2 sa che cosa ha appena dato');
+      else assert.ok(!json.includes('"B4"'), `B4 nella vista di ${seat}`);
       if (seat !== 2) assert.ok(!json.includes('"S10"'), `il re passato coperto nella vista di ${seat}`);
     }
     assert.equal(game.view(s, 1).card, 'B4', 'il posto 1 vede la sua carta');
@@ -802,8 +817,8 @@ test('cucù: il giro dopo «Ancora» — la mano nuova che si chiude subito most
 // Variante `ponte` (saltacavallo; varianti-regionali.md §2.9 e §4.1 n. 10; Wikipedia, pagat Campli): il cavallo di chi
 // riceve la richiesta si mostra e lo scambio passa al giocatore dopo; il cavallo del mazziere manda al mazzo.
 const PONTE = { ponte: true };
-test('cucù ponte: di base il cavallo si scambia come le altre carte', () => {
-  assert.equal(game.options.ponte.default, false);
+test('cucù ponte: di base il cavallo salta (G23, 14/12/2026); senza ponte (Wikipedia) si scambia come le altre carte', () => {
+  assert.equal(game.options.ponte.default, true);
   let s = rigged({ cards: ['C2', 'S9', 'B5', 'D6'] });
   s = run(s, [[0, 'scambio']]);
   assert.deepEqual(s.cards, ['S9', 'C2', 'B5', 'D6']);
@@ -899,10 +914,10 @@ test('cucù ponte: il computer gioca solo mosse valide, scambia oltre un cavallo
     while (!m.status().over){
       const st = m.state();
       if (st.phase === 'giro') for (const viewer of [null, ...seatsOf(n)]){
-        const json = JSON.stringify(m.view(viewer));
+        const vv = m.view(viewer), json = JSON.stringify(vv);
         for (let p = 0; p < n; p++){
           const c = st.cards[p];
-          if (!c || p === viewer || st.shown[p]) continue;
+          if (!c || p === viewer || st.shown[p] || (viewer != null && c === vv.ceduta)) continue;   // ceduta: l'hai data tu
           assert.ok(!json.includes(`"${c}"`), `carta di ${p} visibile a ${viewer}`);
         }
         for (let p = 0; p < n; p++) if (st.cards[p] && st.shown[p]) assert.ok([9, 10].includes(rankOf(st.cards[p])), 'si mostrano solo re e cavalli');
@@ -917,6 +932,161 @@ test('cucù ponte: il computer gioca solo mosse valide, scambia oltre un cavallo
     }
   }
   assert.ok(ponti > 0, 'il cavallo ha fatto saltare qualche scambio');
+});
+
+test('cucù telefono: la riga sotto la carta dice che carta hai; nello scambio chi riceve legge che cosa ha dato e che cosa ha preso', () => {
+  // la distribuzione: ognuno legge la sua carta in parole; il mazziere sa perché la sua è coperta
+  let s = rigged({ cards: ['C7', 'S3', 'B10', 'D5'], options: { ponte: true, scoperte: SCOPERTE.subito } });
+  assert.match(ui.hand(stDi(s, 0)), /<p class="cu-tua">Hai <b>il 7 di coppe<\/b>\.<\/p>/);
+  assert.match(ui.hand(stDi(s, 2)), /<p class="cu-tua">Hai <b>il re di bastoni<\/b>: blocca lo scambio\.<\/p>/);
+  assert.match(ui.hand(stDi(s, 3)), /<p class="cu-tua">Sei il mazziere: guardi la carta al tuo turno\.<\/p>/);
+  const h = rigged({ cards: ['C9', 'S3', 'B4', 'D5'], options: { ponte: true } });
+  assert.match(ui.hand(stDi(h, 0)), /Hai <b>il cavallo di coppe<\/b>: fa saltare lo scambio\./);
+  const senza = rigged({ cards: ['C9', 'S3', 'B4', 'D5'] });
+  assert.match(ui.hand(stDi(senza, 0)), /Hai <b>il cavallo di coppe<\/b>\.<\/p>/, 'senza ponte il cavallo è una carta come le altre');
+  // lo scambio: 0 dà il 7 a 1 e prende il 3
+  s = run(s, [[0, 'scambio']]);
+  assert.equal(game.view(s, 1).ceduta, 'S3', 'il posto 1 sa che cosa ha lasciato');
+  assert.equal(game.view(s, 0).ceduta, 'C7');
+  assert.equal(game.view(s, 2).ceduta, null, 'gli altri no');
+  assert.ok(!JSON.stringify(game.view(s, null)).includes('ceduta'), 'la TV non ha la carta lasciata');
+  const h1 = ui.hand(stDi(s, 1));
+  assert.match(h1, /<p class="cu-fatto cu-per-te">Gioc 0 ti ha preso il 3 e ti ha dato il 7\.<\/p>/);
+  assert.match(h1, /class="cu-mia cu-cambiata" data-k="cu-mia-1-\d+"/, 'la carta nuova fa il suo salto una volta');
+  assert.match(h1, /Hai <b>il 7 di coppe<\/b>/);
+  assert.match(ui.hand(stDi(s, 0)), /<p class="cu-fatto cu-per-te">Hai dato il 7 a &lt;b&gt;Pino e hai preso il 3\.<\/p>/);
+  assert.match(ui.hand(stDi(s, 2)), /<p class="cu-fatto">Gioc 0 ha scambiato con &lt;b&gt;Pino\.<\/p>/, 'chi guarda legge la frase del tavolo');
+  // dopo la mossa successiva la riga non si accende più
+  s = run(s, [[1, 'tengo']]);
+  assert.ok(!ui.hand(stDi(s, 1)).includes('cu-per-te'));
+  assert.ok(!ui.hand(stDi(s, 1)).includes('cu-cambiata'));
+  // il cavallo che salta: chi riceve lo legge con il cavallo
+  let t = rigged({ cards: ['C2', 'S9', 'B5', 'D6'], options: { ponte: true, scoperte: SCOPERTE.subito } });
+  t = run(t, [[0, 'scambio']]);
+  assert.match(ui.hand(stDi(t, 2)), /&lt;b&gt;Pino ha il cavallo: Gioc 0 ti ha preso il 5 e ti ha dato il 2\./);
+  // il mazziere che cambia con il mazzo
+  let d = rigged({ cards: ['C7', 'S8', 'B6', 'D2'], stock: ['C5'] });
+  d = run(d, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'mazzo']]);
+  assert.equal(d.phase, 'scoperta');
+  let e = rigged({ cards: ['C7', 'S8', 'B6', 'D2'], stock: ['C5'], dealer: 0 });
+  e = run(e, [[1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.equal(e.turn, 0);
+  const st0 = stDi(e, 0);
+  assert.ok(!/Sei il mazziere: guardi/.test(ui.hand(st0)), 'al suo turno il mazziere vede la carta');
+  assert.match(ui.hand(st0), /Hai <b>il 7 di coppe<\/b>/);
+  assert.ok(!/soldi|scommess|vincit/i.test(h1));
+});
+
+// ---------- regole della casa dell'utente (G23, 14/12/2026): «il 9 salta e il 10 blocca», scoperti dalla distribuzione ----------
+const CASA = Object.freeze({ ponte: true, scoperte: SCOPERTE.subito });
+
+test('cucù casa: di base il cavallo salta e il re e il cavallo si vedono subito; «Si mostrano allo scambio» resta la regola di Wikipedia', () => {
+  assert.equal(game.options.ponte.default, true);
+  assert.equal(game.options.scoperte.default, SCOPERTE.subito);
+  assert.deepEqual(game.options.scoperte.values, [SCOPERTE.subito, SCOPERTE.scambio]);
+  assert.equal(game.options.scoperte.names[SCOPERTE.subito], 'Si vedono subito');
+  assert.equal(game.options.scoperte.names[SCOPERTE.scambio], 'Si mostrano allo scambio');
+  assert.ok(!/soldi|scommess|vincit/i.test(JSON.stringify(game.options.scoperte)));
+  // nella distribuzione vera: in ogni mano i re e i cavalli sono scoperti per tutti, le altre carte no
+  for (let k = 0; k < 30; k++){
+    const m = createMatch(game, { seats: 8, seed: seedOf(k + 900) });
+    const st = m.state();
+    if (st.phase !== 'giro') continue;
+    for (const p of st.order){
+      const forte = [9, 10].includes(rankOf(st.cards[p]));
+      assert.equal(st.shown[p], forte, `posto ${p}: scoperta solo se è un re o un cavallo`);
+      for (const chi of [null, ...seatsOf(8)]){
+        if (chi === p) continue;
+        assert.equal(m.view(chi).players[p].card, forte ? st.cards[p] : null, `la carta di ${p} vista da ${chi}`);
+      }
+    }
+  }
+});
+
+test('cucù casa: il re scoperto non si chiede (solo «tengo»), neanche dopo un cavallo scoperto; il cavallo scoperto fa passare lo scambio', () => {
+  // 0 ha il 2, 1 ha il re scoperto: lo scambio non si offre e non si accetta
+  let s = rigged({ cards: ['C2', 'S10', 'B5', 'D6'], options: CASA });
+  assert.deepEqual(s.shown, [false, true, false, false]);
+  assert.deepEqual(game.legal(s, 0), [{ type: 'tengo' }]);
+  assert.throws(() => game.apply(s, 0, { type: 'scambio' }), RuleError, 'il re scoperto ferma lo scambio prima di chiederlo');
+  // cavallo scoperto e poi re scoperto: lo scambio finirebbe sul re, non si offre
+  s = rigged({ seats: 5, cards: ['C2', 'S9', 'B10', 'D5', 'C6'], options: CASA });
+  assert.deepEqual(game.legal(s, 0), [{ type: 'tengo' }]);
+  // cavallo scoperto e poi una carta qualsiasi: lo scambio passa oltre il cavallo
+  s = rigged({ cards: ['C2', 'S9', 'B5', 'D6'], options: CASA });
+  assert.deepEqual(game.legal(s, 0), [{ type: 'tengo' }, { type: 'scambio' }]);
+  s = run(s, [[0, 'scambio']]);
+  assert.deepEqual(s.cards, ['B5', 'S9', 'C2', 'D6']);
+  assert.deepEqual(s.last, { n: s.last.n, seat: 0, type: 'ponte', to: 2, salti: [1] });
+  assert.deepEqual(s.shown, [false, true, false, false], 'il cavallo resta scoperto, le carte scambiate restano coperte');
+  // il computer non lo chiede e gioca sempre mosse valide
+  const k = rigged({ cards: ['C2', 'S10', 'B5', 'D6'], options: CASA });
+  assert.deepEqual(chooseMove(game.view(k, 0), game.legal(k, 0), { level: 'normale', rnd: () => 0.5 }), { type: 'tengo' });
+});
+
+test('cucù casa: un re dato via resta scoperto da chi lo riceve; il mazziere vede il suo re prima del turno; un re pescato si vede', () => {
+  // 0 ha il re scoperto e lo scambia (mossa sciocca ma permessa): il re passa scoperto a 1, il 2 di 1 arriva coperto a 0
+  let s = rigged({ cards: ['C10', 'S2', 'B5', 'D6'], options: CASA });
+  assert.deepEqual(game.legal(s, 0), [{ type: 'tengo' }, { type: 'scambio' }]);
+  s = run(s, [[0, 'scambio']]);
+  assert.deepEqual(s.cards, ['S2', 'C10', 'B5', 'D6']);
+  assert.deepEqual(s.shown, [false, true, false, false]);
+  assert.equal(game.view(s, 2).players[1].card, 'C10', 'tutti vedono dove è andato il re');
+  assert.equal(game.view(s, 2).players[0].card, null, 'la carta ricevuta da 0 resta coperta');
+  // il mazziere (3) ha il re: lo vede tutto il tavolo, e quindi anche lui prima del suo turno
+  const d = rigged({ cards: ['C2', 'S3', 'B5', 'D10'], options: CASA });
+  assert.equal(game.view(d, 3).card, 'D10');
+  assert.equal(game.view(d, 3).blind, false);
+  // senza re il mazziere non guarda la sua carta fino al suo turno (Wikipedia), anche con le regole della casa
+  const e = rigged({ cards: ['C2', 'S3', 'B5', 'D6'], options: CASA });
+  assert.equal(game.view(e, 3).card, null);
+  assert.equal(game.view(e, 3).blind, true);
+  // il cavallo del mazziere: chi gli chiede lo scambio prende la carta in cima al mazzo; un re pescato così è scoperto
+  let f = rigged({ cards: ['C2', 'S3', 'B5', 'D9'], stock: ['C10', 'S6'], options: CASA });
+  assert.deepEqual(f.shown, [false, false, false, true]);
+  f = run(f, [[0, 'tengo'], [1, 'tengo'], [2, 'scambio']]);
+  assert.equal(f.last.type, 'ponte-mazzo');
+  assert.equal(f.cards[2], 'C10');
+  assert.equal(f.shown[2], true, 'il re preso dal mazzo si vede subito');
+});
+
+test('cucù casa: «Ognuno gira la sua» non fa girare il re e il cavallo, già scoperti; partite intere con il computer senza carte altrui nella vista', () => {
+  const g = createMatch(game, { seats: 6, seed: SEED, options: OGNUNO });
+  while (g.state().phase === 'giro') g.act(g.status().turn, { type: 'tengo' });
+  const st = g.state();
+  assert.equal(st.phase, 'girata');
+  for (const p of st.order) assert.equal(g.view(null).daGirare.includes(p), !st.shown[p], `posto ${p}`);
+  for (const n of [3, 6, 11]){
+    const m = createMatch(game, { seats: n, seed: seedOf(n + 333) });
+    const rng = createRng(seedOf(n + 334));
+    let guard = 0;
+    while (!m.status().over){
+      const turn = m.status().turn;
+      const seat = turn ?? seatsOf(n).find((i) => m.legal(i).length);
+      const legal = m.legal(seat);
+      const t = m.state();
+      if (t.phase === 'giro') for (const viewer of [null, ...seatsOf(n)]){
+        const vv = m.view(viewer), json = JSON.stringify(vv);
+        for (const p of t.order){
+          const c = t.cards[p];
+          if (!c || p === viewer || t.shown[p] || (viewer != null && c === vv.ceduta)) continue;   // ceduta: l'hai data tu
+          assert.ok(!json.includes(`"${c}"`), `carta coperta di ${p} visibile a ${viewer}`);
+        }
+      }
+      const mv = chooseMove(m.view(seat), legal, { level: ['facile', 'normale', 'bravo'][seat % 3], rnd: rng.next });
+      assert.ok(legal.some((a) => JSON.stringify(a) === JSON.stringify(mv)), 'mossa valida');
+      m.act(seat, mv);
+      assert.ok(++guard < 20000, 'la partita non finisce');
+    }
+  }
+});
+
+test('cucù Wikipedia: con il ponte e il re mostrato dopo un cavallo, chi viene dopo non può chiedergli lo scambio (stesso risultato di «tengo»)', () => {
+  let s = rigged({ seats: 5, cards: ['C2', 'S9', 'B10', 'D5', 'C6'], options: PONTE });
+  assert.deepEqual(s.shown, [false, false, false, false, false], 'con «Si mostrano allo scambio» niente è scoperto');
+  s = run(s, [[0, 'scambio']]);
+  assert.equal(s.last.type, 'cucu');
+  assert.deepEqual(game.legal(s, 1), [{ type: 'tengo' }]);
 });
 
 test('cucù: con 1 vita chi perde la prima mano è fuori; la pausa lascia vedere ogni mossa del giro', () => {
@@ -1005,7 +1175,7 @@ test('cucù regia: alla scoperta «La più bassa» (livello 3) con il nome e la 
 
 test('cucù regia: «La più bassa» arriva dopo l’ultima carta girata (nel fotogramma del giro non c’è)', () => {
   conIlGiro(() => {
-    const m = createMatch(game, { seats: 4, seed: SEED });
+    const m = createMatch(game, { seats: 4, seed: SEED, options: CLASSICHE });
     for (const p of [0, 1, 2]) m.act(p, { type: 'tengo' });
     const prima = stFor(m, null);
     m.act(3, { type: 'tengo' });

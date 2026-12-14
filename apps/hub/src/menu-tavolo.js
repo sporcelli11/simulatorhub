@@ -54,12 +54,28 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
 // ---------- menu «⋯» ----------
 const voce = (act, icon, testo, extra = '') => `<button type="button" class="voce" data-act="${act}" ${extra}>${ICON[icon] || ''}<span>${testo}</span></button>`;
+
+// ---------- la TV (richiesta dell'utente del 14/12) ----------
+/** Il foglio «La TV», dal tondo della TV in alto (partita.js, tondoTv; salotto.js): due azioni, ognuna solo a chi la
+ *  può fare. «Torna alla scelta del gioco» (il capotavola, fuori dal salotto): il tavolo torna al salotto e la TV
+ *  mostra di nuovo il QR e chi sceglie il gioco; in partita prima chiede «Interrompi la partita?» (main.js).
+ *  «Scollega la TV» (il telefono che la trasmette, onAir di cast.js): chiude la trasmissione (Chromecast, Presentation
+ *  API, app Desco per Android). ctx: { st, air } → html. */
+export function foglioTvHTML({ st, air }){
+  const scelta = !!st?.me?.capo && st.table.phase !== 'salotto';
+  return `<header class="foglio-testa"><h2 id="foglio-tv-titolo" class="titolo-tavolo">${ICON.tv}<span>TV collegata</span></h2>${chiudiX}</header>
+    <div class="voci">
+      ${scelta ? `<div class="voce-con-i">${voce('tv-salotto', 'indietro', 'Torna alla scelta del gioco')}${puntoInfo('La TV mostra di nuovo il QR del tavolo e il gioco si sceglie da capo.', { di: 'Torna alla scelta del gioco' })}</div>` : ''}
+      ${air ? `<div class="voce-con-i">${voce('ferma-tv', 'esci', 'Scollega la TV')}${puntoInfo('La TV smette di mostrare il tavolo. La partita continua sui telefoni.', { di: 'Scollega la TV' })}</div>` : ''}
+    </div>`;
+}
+export function apriFoglioTv(ctx){ const d = finestra('foglio-tv', 'menu-tavolo'); d.innerHTML = foglioTvHTML(ctx); apri(d); }
 
 /** Il codice del tuo posto (backlog 11): 4 cifre, solo tue e solo in partita (table.js lo manda solo a te). Da un
  *  altro telefono, con questo codice riprendi il posto mentre questo è scollegato. Le cifre una per una all'orecchio. */

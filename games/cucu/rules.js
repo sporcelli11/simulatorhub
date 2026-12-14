@@ -84,6 +84,17 @@
 //   che dà la regola intera); Studentville («la situazione di regola equivale a un blocco») e pagat nella variante
 //   americana con la donna («the player between the queens is not allowed to trade») bloccano lo scambio.
 //   Fonti: docs/gaming-hub/ricerca/varianti-regionali.md §2.9 e §4.1 n. 10.
+//   PREDEFINITA «Sì» dal 14/12/2026 per scelta dell'utente («il 9 salta e il 10 blocca», docs/DECISIONI.md G23): fino ad
+//   allora era «No», perché Wikipedia la mette tra le varianti regionali. «No» resta la regola di Wikipedia.
+// - `scoperte` (REGOLA DELLA CASA dell'utente, 14/12/2026, G23: «se ho un 9 o un 10 la gente non può prendersi le mie
+//   carte. Queste devono essere scoperte»). Nessuna fonte scritta trovata (ricerca del 14/12/2026, varianti-regionali.md
+//   §2.9): Wikipedia e pagat fanno mostrare il re solo quando il vicino chiede lo scambio. Valori: «Si vedono subito»
+//   (predefinita): il re, e il cavallo quando c'è il ponte, stanno scoperti in mano a chi li ha dalla distribuzione, e
+//   dopo ogni carta che cambia di mano (scopri); il mazziere che ha il re o il cavallo lo vede anche lui prima del suo
+//   turno, perché lo vede tutto il tavolo. «Si mostrano allo scambio»: la regola di Wikipedia.
+// - Lo scambio che finirebbe su un re già scoperto non si offre (legal) e non si accetta (apply): avrebbe lo stesso
+//   risultato di «tengo», e con il re in vista nessuno lo chiede. Succede quasi sempre con «Si vedono subito»; con «Si
+//   mostrano allo scambio» solo dopo un salto di cavalli che ha fatto mostrare il re a chi viene dopo.
 // NON REALIZZATE (dichiarate): «bussata» e «morto» (regole di comportamento al tavolo), dieci di denari che blocca tutti gli scambi,
 // «Mamone» (3 di bastoni), il cucù di Campli con il mazzo dedicato, il rientro a pagamento.
 //
@@ -100,9 +111,34 @@ export const DIECI_DENARI = 'D10';
 export const OPT = Object.freeze({ rigioca: 'si rigioca', insieme: 'vincono insieme' });
 /** I valori dell'opzione `girata` (chi gira le carte a fine mano: una scelta del tavolo, non una variante). */
 export const GIRATA = Object.freeze({ sole: 'da sole', ognuno: 'ognuno la sua' });
+/** I valori dell'opzione `scoperte` (quando si vedono il re e il cavallo che salta: vedi in testa). */
+export const SCOPERTE = Object.freeze({ subito: 'subito', scambio: 'allo scambio' });
 const isKing = (card) => rankOf(card) === KING;
 const isHorse = (card) => rankOf(card) === CAVALLO;
 const aliveSeats = (s) => s.lives.flatMap((l, i) => (l > 0 ? [i] : []));
+/** La carta che ferma lo scambio: il re sempre, il cavallo con il ponte. */
+const ferma = (s, card) => card != null && (isKing(card) || (!!s.options.ponte && isHorse(card)));
+
+/** Con `scoperte` «subito» il re, e il cavallo quando salta, stanno scoperti in mano a chi li ha: dalla distribuzione e
+ *  dopo ogni carta che cambia di mano (anche un re dato via per sbaglio resta scoperto da chi lo riceve). */
+function scopri(s){
+  if (s.options.scoperte !== SCOPERTE.subito) return;
+  for (const p of s.order) if (ferma(s, s.cards[p])) s.shown[p] = true;
+}
+
+/** Dove va lo scambio chiesto da `seat`, senza toccare lo stato: il posto dopo, saltando i cavalli con il ponte. */
+function bersaglio(s, seat){
+  let to = s.order[s.order.indexOf(seat) + 1];
+  const salti = [];
+  while (s.options.ponte && isHorse(s.cards[to]) && to !== s.dealer){ salti.push(to); to = s.order[s.order.indexOf(to) + 1]; }
+  return { to, salti };
+}
+
+/** Lo scambio non serve a niente: finirebbe su un re già scoperto, che lo ferma (il risultato è lo stesso di «tengo»). */
+function inutile(s, seat){
+  const { to } = bersaglio(s, seat);
+  return isKing(s.cards[to]) && !!s.shown[to];
+}
 
 /** Il primo posto dopo `seat` che ha ancora vite (in ordine di gioco). */
 function nextAlive(s, seat){
@@ -122,8 +158,10 @@ function deal(s){
   s.shown = Array(s.n).fill(false);
   s.girate = Array(s.n).fill(false);
   s.acts = Array(s.n).fill(null);
+  s.ceduta = Array(s.n).fill(null);
   s.cut = null; s.summary = null; s.last = null;
   s.phase = 'giro'; s.turn = s.order[0];
+  scopri(s);
   if (s.options.mazziereRe && isKing(s.cards[s.dealer])){
     s.shown[s.dealer] = true;
     s.last = { n: ++s.moveNo, seat: s.dealer, type: 'mazziere-re' };
@@ -198,9 +236,12 @@ export default {
     dieciDenari: { default: false, values: [false, true], advanced: true,
       label: 'Re di denari', names: { false: 'Come le altre carte', true: 'Fa riprendere una vita' },
       help: 'Chi finisce la mano con il re di denari riprende una vita, se ne ha perse.' },
-    ponte: { default: false, values: [false, true], advanced: true,
+    ponte: { default: true, values: [false, true], advanced: true,
       label: 'Il cavallo fa saltare lo scambio?', names: { false: 'No', true: 'Sì' },
       help: 'Con «Sì», se chi deve scambiare con te ha un cavallo lo mostra, e tu scambi con il giocatore dopo di lui. Se il cavallo ce l’ha il mazziere, peschi una carta dal mazzo.' },
+    scoperte: { default: SCOPERTE.subito, values: [SCOPERTE.subito, SCOPERTE.scambio], advanced: true,
+      label: 'Il re e il cavallo', names: { [SCOPERTE.subito]: 'Si vedono subito', [SCOPERTE.scambio]: 'Si mostrano allo scambio' },
+      help: 'Con «Si vedono subito», chi ha il re lo tiene scoperto dall’inizio della mano, e così il cavallo quando fa saltare lo scambio: tutti sanno chi non si può toccare. Con «Si mostrano allo scambio», si girano solo quando qualcuno chiede di scambiare.' },
     ultimaParita: { default: OPT.rigioca, values: [OPT.rigioca, OPT.insieme], advanced: true,
       label: 'Se tutti perdono l’ultima vita insieme', names: { [OPT.rigioca]: 'Si rigioca la mano', [OPT.insieme]: 'Vincono insieme' },
       help: 'Capita alla fine, quando restano in pochi.' },
@@ -224,7 +265,7 @@ export default {
     if (s.phase === 'girata') return [...(daGirare(s).includes(seat) ? [{ type: 'gira' }] : []), { type: 'giratutte' }];
     if (s.phase !== 'giro' || s.turn !== seat) return [];
     if (seat === s.dealer) return s.stock.length ? [{ type: 'tengo' }, { type: 'mazzo' }] : [{ type: 'tengo' }];
-    return [{ type: 'tengo' }, { type: 'scambio' }];
+    return inutile(s, seat) ? [{ type: 'tengo' }] : [{ type: 'tengo' }, { type: 'scambio' }];
   },
 
   apply(state, seat, action){
@@ -248,11 +289,15 @@ export default {
       return s;
     }
     if (s.phase !== 'giro' || s.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
+    // la carta che ognuno ha appena lasciato, solo per la mossa di adesso (view: ognuno vede solo la sua)
+    const prima = s.cards.slice();
+    s.ceduta = Array(s.n).fill(null);
     if (type === 'tengo'){
       s.acts[seat] = 'tiene';
       s.last = { n: ++s.moveNo, seat, type: 'tiene' };
     } else if (type === 'scambio'){
       if (seat === s.dealer) throw new RuleError('Dopo il mazziere non c’è nessuno: puoi cambiare la carta con il mazzo.');
+      if (inutile(s, seat)) throw new RuleError('Il re è scoperto: lo scambio non si fa.');
       let to = s.order[s.order.indexOf(seat) + 1];
       // variante `ponte`: i cavalli si mostrano e lo scambio salta avanti; il cavallo del mazziere manda al mazzo
       const salti = [];
@@ -293,6 +338,8 @@ export default {
         s.last = { n: ++s.moveNo, seat, type: 'mazzo' };
       }
     } else throw new RuleError('Questa mossa non esiste nel Cucù.');
+    for (const p of s.order) if (s.cards[p] !== prima[p]) s.ceduta[p] = prima[p];
+    scopri(s);
     next(s, seat);
     return s;
   },
@@ -300,7 +347,7 @@ export default {
   /**
    * seat null = tavolo comune (TV). Le carte si vedono solo alla scoperta; prima, solo i re mostrati con il «cucù» e,
    * nella girata, quelle già girate. Ognuno vede la propria carta, tranne il mazziere finché non tocca a lui
-   * (Wikipedia). Mai il mazzo. daGirare: chi deve ancora girare la sua (nella girata; lo vede tutto il tavolo).
+   * (Wikipedia), e quella che ha appena lasciato (ceduta). Mai il mazzo. daGirare: chi deve ancora girare la sua (nella girata; lo vede tutto il tavolo).
    */
   view(s, seat){
     const open = s.phase === 'scoperta' || s.phase === 'over';
@@ -321,6 +368,9 @@ export default {
       const blind = seat === s.dealer && s.phase === 'giro' && s.turn !== seat && !s.shown[seat];
       v.card = s.cards[seat] != null && !blind ? s.cards[seat] : null;
       v.blind = blind && s.cards[seat] != null;
+      // la carta che hai appena lasciato con l'ultima mossa (scambio, mazzo): la conoscevi già, serve a dirti che cosa
+      // hai dato e che cosa hai preso (richiesta dell'utente del 14/12/2026: «troppo poco chiaro il messaggio»)
+      v.ceduta = s.phase === 'giro' && !blind ? s.ceduta?.[seat] ?? null : null;
     }
     return v;
   },

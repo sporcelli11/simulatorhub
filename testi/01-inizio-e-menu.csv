@@ -34,9 +34,9 @@
 01-inizio-e-menu#a1e16026,Inizio e menu,frase,Connessione persa. Riprova tra poco.,,
 01-inizio-e-menu#129b42c9,Inizio e menu,avviso,Link copiato,,
 01-inizio-e-menu#4d8cee2d,Inizio e menu,avviso,Scrivi il codice {1} su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = location.host"
-01-inizio-e-menu#6ac01692,Inizio e menu,titolo,Interrompi la partita?,,titolo: al massimo 3 parole
-01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,
-01-inizio-e-menu#08ccecb3,Inizio e menu,etichetta,Continua,,
+01-inizio-e-menu#6ac01692,Inizio e menu,titolo,Interrompi la partita?,,titolo: al massimo 3 parole | compare 2 volte
+01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,compare 2 volte
+01-inizio-e-menu#08ccecb3,Inizio e menu,etichetta,Continua,,compare 2 volte
 01-inizio-e-menu#e5ae960f,Inizio e menu,errore,Nei codici non c’è la lettera O. Forse è una Q?,,
 01-inizio-e-menu#93adc8e6,Inizio e menu,errore,Nei codici non c’è la lettera I. Forse è una J o una L?,,
 01-inizio-e-menu#9aa7c609,Inizio e menu,errore,"Il codice ha 5 lettere, per esempio ABCDE.",,
@@ -118,6 +118,8 @@
 01-inizio-e-menu#a22ce9ca,Inizio · pagina e anteprima del link,descrizione della pagina,"Il telefono è la tua mano, la TV è il tavolo.",,
 01-inizio-e-menu#a890e141,Inizio · pagina e anteprima del link,descrizione della pagina,"Briscola, scopa, tombola e tanti altri giochi italiani, direttamente dal browser. Gioca con gli amici, anche sulla TV, oppure contro il computer.",,
 01-inizio-e-menu#b753bde7,Inizio · pagina e anteprima del link,frase,Per giocare devi attivare JavaScript nel browser.,,
+01-inizio-e-menu#1edf4b45,Inizio · nome e descrizione dell’app,errore,Object.hasOwn: oggetto mancante,,DA CONTROLLARE: forse non è un testo che si vede
+01-inizio-e-menu#330f787d,Inizio · nome e descrizione dell’app,errore,structuredClone: una funzione non si copia,,DA CONTROLLARE: forse non è un testo che si vede
 01-inizio-e-menu#34eae83f,Avviso per i browser vecchi,titolo,Browser troppo vecchio,,titolo: al massimo 3 parole
 01-inizio-e-menu#b6a7f369,Avviso per i browser vecchi,frase,Desco non funziona con il browser di questa TV. Aggiorna il software della TV oppure continua a giocare dai telefoni: puoi vedere il tavolo anche lì.,,
 01-inizio-e-menu#bc55c0d7,Avviso per i browser vecchi,frase,"Desco non funziona con questo browser. Aggiornalo oppure apri Desco con un browser più recente, come Chrome, Firefox, Safari o Edge.",,

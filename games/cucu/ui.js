@@ -30,7 +30,7 @@ import { durata } from '../../apps/hub/src/motion.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
 import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
-import { rankOf } from '../../packages/engine/src/cards.js';
+import { rankOf, cardName } from '../../packages/engine/src/cards.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 const names = (st, seats) => seats.map((s) => esc(nameOf(st, s))).join(', ');
@@ -38,6 +38,9 @@ const names = (st, seats) => seats.map((s) => esc(nameOf(st, s))).join(', ');
 const elenco = (st, seats) => { const l = seats.map((p) => nameOf(st, p)); return l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}` : l[0] || ''; };
 const RANK = ['', 'l’asso', 'il 2', 'il 3', 'il 4', 'il 5', 'il 6', 'il 7', 'il fante', 'il cavallo', 'il re'];
 const livesText = (n) => (n === 1 ? '1 vita' : `${n} vite`);
+/** La carta con il seme, per la riga sotto la tua carta: «il 7 di denari», «l’asso di coppe», «il re di bastoni». */
+const nomeCarta = (card) => `${RANK[rankOf(card)]} di ${cardName(card).split(' di ')[1]}`;
+const maiuscola = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const can = (st, type) => (st.legal || []).some((a) => a.type === type);
 // i punti dei gesti (gesti.js): il posto di un giocatore, il mazzo del mazziere, la propria carta
 export const POSTO = 'posto:';
@@ -121,8 +124,19 @@ function lastText(st){
 
 /** L'ultima mossa detta a chi guarda il suo telefono: «con te», «hai» al posto del proprio nome. */
 function fattoPerMe(st, seat){
-  const l = st.view.last;
-  if (!l || l.salti?.length) return lastText(st);
+  const v = st.view, l = v.last;
+  if (!l) return '';
+  // che cosa hai dato e che cosa hai preso, con le carte (richiesta dell'utente del 14/12/2026: «troppo poco chiaro il
+  // messaggio quando qualcuno scambia la carta con me»). La carta lasciata (ceduta) la conosci già: viene dalla tua vista
+  const tolta = v.ceduta, presa = v.card;
+  if (tolta && presa){
+    const cavalli = l.salti?.length ? `${names(st, l.salti)} ${l.salti.length === 1 ? 'ha' : 'hanno'} il cavallo: ` : '';
+    const frase = (t) => (cavalli ? `${cavalli}${t}` : maiuscola(t));
+    if ((l.type === 'scambia' || l.type === 'ponte') && l.to === seat) return frase(`${esc(nameOf(st, l.seat))} ti ha preso ${RANK[rankOf(tolta)]} e ti ha dato ${RANK[rankOf(presa)]}.`);
+    if ((l.type === 'scambia' || l.type === 'ponte') && l.seat === seat) return frase(`hai dato ${RANK[rankOf(tolta)]} a ${esc(nameOf(st, l.to))} e hai preso ${RANK[rankOf(presa)]}.`);
+    if ((l.type === 'mazzo' || l.type === 'ponte-mazzo') && l.seat === seat) return frase(`hai lasciato ${RANK[rankOf(tolta)]} e hai preso ${RANK[rankOf(presa)]} dal mazzo.`);
+  }
+  if (l.salti?.length) return lastText(st);
   const io = l.seat === seat, altro = l.to != null ? esc(nameOf(st, l.to)) : '';
   if (l.type === 'scambia') return io ? `Hai scambiato con ${altro}.` : l.to === seat ? `${esc(nameOf(st, l.seat))} ha scambiato con te: hai una carta nuova.` : lastText(st);
   // sul telefono le mosse degli altri con il verbo dei pulsanti («Sto», «Cambio», «Pesco»): una riga corta
@@ -132,6 +146,23 @@ function fattoPerMe(st, seat){
   if (l.type === 'mazzo') return io ? 'Hai cambiato la carta con il mazzo.' : `${esc(nameOf(st, l.seat))} pesca dal mazzo.`;
   if (l.type === 'mazzo-re' && io) return 'Dal mazzo è uscito un re: tieni la tua carta.';
   return lastText(st);
+}
+
+/** La tua carta è appena cambiata per una mossa (tua o di chi ha scambiato con te): la riga si accende e la carta fa un
+ *  piccolo salto, una volta (style.css, cu-cambiata, la chiave della mossa). */
+const cambiataOra = (st) => st.view.phase === 'giro' && !!st.view.ceduta && !!st.view.card;
+
+/** La riga sotto la tua carta: che carta hai, in parole (richiesta dell'utente del 14/12/2026: «non riesco a capire che
+ *  carta mi viene assegnata nella distribuzione»). Il re ferma lo scambio; il cavallo, con il ponte, lo fa saltare. Il
+ *  mazziere non guarda la sua carta fino al suo turno (Wikipedia): la riga lo dice. */
+function rigaTua(st){
+  const v = st.view, p = v.players[st.me.seat];
+  if (!p?.in || v.summary || (v.phase !== 'giro' && v.phase !== 'girata')) return '';
+  if (v.blind) return '<p class="cu-tua">Sei il mazziere: guardi la carta al tuo turno.</p>';
+  if (!v.card) return '';
+  const r = rankOf(v.card), ponte = !!st.table?.options?.ponte;
+  const perche = r === 10 ? ': blocca lo scambio' : r === 9 && ponte ? ': fa saltare lo scambio' : '';
+  return `<p class="cu-tua">Hai <b>${nomeCarta(v.card)}</b>${perche}.</p>`;
 }
 
 /** La fine della mano detta a chi guarda il suo telefono: qual è la carta più bassa e di chi («tu» al posto del nome). */
@@ -357,7 +388,9 @@ export default {
     // il mazzo del mazziere: si trascina sulla sua carta (che allora si accende) o si tocca; è anche il punto d'arrivo della carta
     const mazzo = mia && seat === v.dealer && can(st, 'mazzo')
       ? `<button class="cu-mazzo" type="button" data-trascina="${MAZZO}" data-drop="${MAZZO}" data-act="mazzo" aria-label="Cambia con il mazzo">${backHTML({ extra: 'pila' })}${backHTML()}</button>` : '';
-    const mine = `<div class="cu-gioco${v.phase === 'giro' || s ? ' cu-con-righe' : ''}"><div class="cu-mia"${mazzo ? ` data-drop="${MIA}"` : ''}>${carta}</div>${mazzo}</div>`;
+    // la carta appena cambiata ha una chiave nuova (la mossa): entra nella pagina e fa il suo salto una volta sola
+    const nuova = cambiataOra(st) ? ` cu-cambiata" data-k="cu-mia-${v.hand}-${v.last.n}` : '';
+    const mine = `<div class="cu-gioco${v.phase === 'giro' || s ? ' cu-con-righe' : ''}"><div class="cu-mia${nuova}"${mazzo ? ` data-drop="${MIA}"` : ''}>${carta}</div>${mazzo}</div>${rigaTua(st)}`;
     let hint = '', spiega = '', go = false, giro = '', giroInfo = '', fatto = '';
     const btns = [];
     if (v.phase === 'girata'){
@@ -372,7 +405,7 @@ export default {
     } else if (v.phase === 'giro'){
       if (p.in) giro = giroRiga(st, seat);
       // che cosa è appena successo, anche sul telefono (il tavolo in piccolo non ha la frase)
-      if (fattoPerMe(st, seat)) fatto = `<p class="cu-fatto">${fattoPerMe(st, seat)}</p>`;
+      if (fattoPerMe(st, seat)) fatto = `<p class="cu-fatto${cambiataOra(st) ? ' cu-per-te' : ''}">${fattoPerMe(st, seat)}</p>`;
       if (!p.in) hint = 'Sei fuori';
       else if (can(st, 'tengo')){
         go = true;

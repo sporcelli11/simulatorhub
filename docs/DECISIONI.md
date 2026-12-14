@@ -489,3 +489,22 @@ mia esplicita autorizzazione.»
 - **Restano in vista di proposito**: i propri conti (`.mio`), la riga «Tu · avversario» della Briscola, i conti delle
   coppie dello Scopone e del Tressette, i punti del Sette e mezzo (sono lo stato della mano).
 - Regole per chi aggiunge un gioco: `docs/gaming-hub/redesign/17-interfaccia-da-gioco.md` §4.5.
+
+
+## G23 · 14/12/2026 · Cucù: il cavallo salta, il re blocca, e tutti e due stanno scoperti (decisione dell'utente)
+
+- **Il caso**: giocando con la TV come tavolo, l'utente ha scritto: «se ho un 9 o un 10 la gente non può prendersi le
+  mie carte. Queste devono essere scoperte. Il 9 salta e il 10 blocca». Nel Cucù il 9 è il cavallo e il 10 è il re.
+- **Decisione** (regole di base del Cucù da oggi):
+  1. **Il cavallo fa saltare lo scambio** (`ponte` acceso di base). È la variante «Saltacavallo» di Wikipedia e del
+     Cucù di Campli (pagat), già scritta il 12/12; fino a oggi era spenta di base.
+  2. **Il re e il cavallo stanno scoperti dalla distribuzione** (opzione nuova `scoperte`, «Si vedono subito» di
+     base). Regola della casa: nessuna fonte scritta trovata (`docs/gaming-hub/ricerca/varianti-regionali.md` §2.9).
+     Il re scoperto non si chiede: lo scambio non c'è tra le mosse.
+- **Restano**: la regola di Wikipedia («Si mostrano allo scambio», cavallo come le altre carte) si sceglie prima della
+  partita, nelle altre regole del tavolo.
+- **Insieme** (stessa richiesta): sul telefono una riga sotto la carta dice che carta hai («Hai il 7 di denari»), il
+  mazziere legge perché la sua è coperta, e chi riceve uno scambio legge che cosa ha dato e che cosa ha preso («Anna ti
+  ha preso il 7 e ti ha dato il 3»), con la riga accesa e la carta nuova che fa un salto.
+- **Dove**: `games/cucu/rules.js` (opzioni, `scopri`, `inutile`, `ceduta`), `games/cucu/ui.js` (`rigaTua`,
+  `fattoPerMe`), `games/guide.js`, `games/prove.js`, prove in `test/games/cucu.test.mjs`.

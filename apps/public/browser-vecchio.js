@@ -4,20 +4,23 @@
      moduli    la pagina è uno script di tipo module (61)
      sintassi  ?. ?? ||= &&=: build con target es2022 (vite.config.js), il minificatore scrive anche &&= (85);
                lo prova browser-sintassi.js, caricato prima di questo
-     at        Array.prototype.at: menu.js, salotto.js, packages/engine/src/match.js (92)
+     at        Array.prototype.at: menu.js, salotto.js, packages/engine/src/match.js (92); se manca la mette
+               browser-aggiunte.js, caricato per primo, con Object.hasOwn (93) e structuredClone (98): così passa
+               anche il Chromecast di seconda e terza generazione, che ha Chromium 90
      websocket il collegamento al tavolo, net.js (16)
      css       le proprietà personalizzate CSS: colori e misure in tokens.css (49)
-   Le TV con Chromium 94-108 passano tutte (test/hub/browser-vecchio.test.mjs). structuredClone (98) sta solo nei
+   Le TV con Chromium 94-108 e il Chromecast (Chromium 90) passano tutti (test/hub/browser-vecchio.test.mjs). structuredClone (98) sta solo nei
    motori, che girano sul server. Se il controllo fallisce, main.js non parte (data-vecchio). File e non script dentro
    la pagina: la Content-Security-Policy (apps/public/_headers) ammette solo script del sito (test/hub/csp-pagine). */
 function browserMancano(w){
   var m = [], d = w.document, s = d && d.createElement ? d.createElement('script') : null;
   if (!s || !('noModule' in s)) m.push('moduli');
   var at = !!(w.Array && w.Array.prototype && typeof w.Array.prototype.at === 'function');
-  /* Ogni browser con Array.prototype.at (Chromium 92, Firefox 90, Safari 15.4) capisce già ?. ?? ||= &&= (Chromium 85,
-     Firefox 79, Safari 14): senza il segno di browser-sintassi.js ma con at, quel file non è arrivato (rete) e la
-     pagina non si ferma per questo. */
-  if (w.descoSintassi !== true && !at) m.push('sintassi');
+  var aggiunte = w.descoAggiunte, atNativo = at && !(aggiunte && aggiunte.indexOf && aggiunte.indexOf('at') >= 0);
+  /* Ogni browser con Array.prototype.at suo (Chromium 92, Firefox 90, Safari 15.4) capisce già ?. ?? ||= &&= (Chromium
+     85, Firefox 79, Safari 14): senza il segno di browser-sintassi.js ma con at, quel file non è arrivato (rete) e la
+     pagina non si ferma per questo. Un at messo da browser-aggiunte.js non dice niente della sintassi. */
+  if (w.descoSintassi !== true && !atNativo) m.push('sintassi');
   if (!at) m.push('at');
   if (!w.WebSocket) m.push('websocket');
   if (!w.CSS || typeof w.CSS.supports !== 'function' || !w.CSS.supports('color', 'var(--prova)')) m.push('css');

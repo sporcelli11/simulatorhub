@@ -634,7 +634,7 @@ banco tiene fino a mazzo finito se il reale non è pagato doppio (WP-7M). Una fo
 
 ### 2.9 Cucù
 
-Opzioni di oggi: `vite` (3 o 5), `mazziereRe`, `assoDenari`, `dieciDenari` (il re di denari fa riprendere una vita),
+Opzioni di oggi (14/12/2026): `vite` (da 1 a 10), `mazziereRe`, `assoDenari`, `dieciDenari` (il re di denari fa riprendere una vita), `ponte` (di base), `scoperte` (di base «Si vedono subito»),
 `ultimaParita` (si rigioca o vincono insieme).
 
 WP-CU: il gioco ha molti nomi secondo la zona («Cucco», «Passa l'asso», «Saltacavallo», «Zompacavallo», «Tuktuk in
@@ -666,6 +666,20 @@ guastare lo spirito natalizio con discussioni».
 - Motore: medio. Lo scambio in `apply` (righe 167-176) passa al giocatore dopo; il cavallo mostrato va in `s.shown`
   come il re; il computer in `bot.js`; `ui.js` mostra il cavallo.
 - Fonti indipendenti: 3 (WP, pagat Campli, pagat americana), più Studentville per i due cavalli.
+
+- Aggiornamento del 14/12/2026: il ponte è un'opzione dal 12/12 (`ponte`) e dal 14/12 è **acceso di base**, per scelta
+  dell'utente (`docs/DECISIONI.md` G23: «Il 9 salta e il 10 blocca»).
+
+**Re e cavallo scoperti dalla distribuzione (regola della casa dell'utente, 14/12/2026)**
+
+- Richiesta: «se ho un 9 o un 10 la gente non può prendersi le mie carte. Queste devono essere scoperte» (G23).
+- Fonte scritta: **nessuna trovata**. WP-CU: il re si mostra solo «se il precedente giocatore chiede di cambiare»;
+  PG-CU e PG-CC fanno lo stesso. Ricerca del 14/12/2026 (una ricerca sul web con «cucù re scoperto subito cavallo
+  salta»): nessuna pagina descrive il re o il cavallo tenuti scoperti dall'inizio. È una regola della casa, dichiarata.
+- Opzione `scoperte`: «Si vedono subito» (di base) o «Si mostrano allo scambio» (WP-CU). Con «Si vedono subito» il re, e
+  il cavallo quando c'è il ponte, stanno scoperti in mano a chi li ha dalla distribuzione e dopo ogni carta che cambia
+  di mano; lo scambio che finirebbe su un re scoperto non si offre (avrebbe lo stesso risultato di «tengo»).
+- Motore: `games/cucu/rules.js` (`scopri`, `bersaglio`, `inutile`); prove «cucù casa» in `test/games/cucu.test.mjs`.
 
 **Mamone (il 3 di bastoni fa perdere una vita)**
 

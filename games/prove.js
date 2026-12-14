@@ -113,7 +113,7 @@ const cucu = {
       mossa: (st) => mosse(st, rankOf(st.view.card) <= 4 ? 'scambio' : 'tengo')[0] || mosse(st, 'tengo')[0] || null,
       // i due pulsanti del turno: «Cambio» (con chi viene dopo) e «Sto»
       mostra: (st, a) => (a?.type === 'scambio' ? '[data-act="scambio"]' : '[data-act="tengo"]') },
-    { dice: 'Gli altri tengono la carta o la scambiano con chi viene dopo. Chi ha un re dice «cucù!» e blocca lo scambio.', aspetta: true },
+    { dice: 'Gli altri tengono la carta o la scambiano con chi viene dopo. Il re e il cavallo stanno scoperti: il re blocca lo scambio, il cavallo lo fa passare al giocatore dopo.', aspetta: true },
     { dice: (st) => { const s = st.view.summary; if (!s) return 'Si scoprono le carte.'; const chi = s.losers.map((p) => nomeDi(st, p)); return `Carte scoperte. La più bassa è di ${chi.join(' e ')}: ${chi.includes('tu') && chi.length === 1 ? 'perdi' : chi.length > 1 ? 'perdono' : 'perde'} una vita.`; }, mostra: '.cu-giocatori' },
     { dice: 'Chi resta senza vite esce. Vince l’ultimo rimasto.', fine: true },
   ],

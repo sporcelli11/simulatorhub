@@ -671,11 +671,11 @@ export const GUIDE = Object.freeze({
     fonti: [WP('Trentuno_(gioco)', 'Trentuno'), PG('draw/scat.html', 'Thirty-One (Scat)')],
   },
   cucu: {
-    chiave: 'Chi ha un re dice «cucù!»: con lui non si scambia.',
+    chiave: 'Il re blocca lo scambio e il cavallo lo fa saltare: tutti e due stanno scoperti.',
     esempio: { riga: 'Ha un re: lo scambio non si fa.',
       carte: [{ chi: 'Tu', carte: ['B4'] }, { chi: 'Chi viene dopo', carte: ['C10'], segno: 'Cucù!' }] },
     breve: [
-      { ico: 'mazziere', testo: 'Ognuno ha una carta coperta e 3 vite.' },
+      { ico: 'mazziere', testo: 'Ognuno ha una carta e 3 vite. Re e cavallo stanno scoperti.' },
       { ico: 'scambia', testo: 'A turno ognuno tiene la carta o la scambia con chi viene dopo.' },
       { ico: 'mazzo', testo: 'Il mazziere, per ultimo, può cambiarla con una del mazzo.' },
       { ico: 'scopri', testo: 'Si scoprono le carte: chi ha la più bassa perde una vita.' },
@@ -687,8 +687,8 @@ export const GUIDE = Object.freeze({
     ] }],
     puntiNota: 'Il seme non conta.',
     passi: [
-      'Ognuno riceve una carta coperta. Il re è la più alta e l’asso la più bassa. Il seme non conta.',
-      'Ognuno tiene la carta o la scambia con chi viene dopo: se questo ha un re dice «cucù!» e non si scambia. Il mazziere, per ultimo, può cambiarla con una del mazzo.',
+      'Ognuno riceve una carta coperta; il re e il cavallo si girano subito. Il re è la più alta e l’asso la più bassa. Il seme non conta.',
+      'Ognuno tiene la carta o la scambia con chi viene dopo. Il re blocca lo scambio («cucù!»); il cavallo lo fa passare al giocatore dopo. Il mazziere, per ultimo, può cambiarla con una del mazzo.',
       'Si scoprono le carte: chi ha la più bassa perde una vita. Chi resta senza vite esce. Vince l’ultimo rimasto.',
     ],
     sezioni: [
@@ -698,8 +698,9 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Il turno', punti: [
         'Ognuno tiene la sua carta, oppure la scambia con quella di chi viene dopo.',
+        'Di solito il re e il cavallo stanno scoperti dall’inizio della mano: tutti sanno chi li ha.',
         'Se chi viene dopo ha un re, dice «cucù!» e non scambia.',
-        'Di solito il cavallo si scambia come le altre carte.',
+        'Di solito il cavallo fa saltare lo scambio: si scambia con il giocatore dopo. Se il cavallo ce l’ha il mazziere, si prende una carta dal mazzo.',
         'Il mazziere gioca per ultimo: tiene la sua carta o ne prende una dal mazzo. Se dal mazzo esce un re, tiene la sua.',
       ] },
       { titolo: 'Vite e fine', punti: [
@@ -716,6 +717,7 @@ export const GUIDE = Object.freeze({
     carte: 'Dalla più bassa: asso, 2, 3, 4, 5, 6, 7, fante, cavallo, re. Il seme non conta.',
     parole: [
       ['Cucù', 'quello che dice chi ha il re: lo scambio non si fa.'],
+      ['Cavallo', 'fa saltare lo scambio: si scambia con il giocatore dopo.'],
       ['Mazziere', 'chi dà le carte e gioca per ultimo.'],
     ],
     fonti: [PG('cuckoo/cuckoo.html', 'Cuckoo (Cucù)'), WP('Cucù_(gioco_di_carte)', 'Cucù')],

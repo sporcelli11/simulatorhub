@@ -500,6 +500,9 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 
 /* G14 · le reazioni: la nuvoletta vicino alla pedina, per circa 2 secondi (nuvolette.js); il tondo sul telefono */
 .tel-reazioni { margin-left: auto; }
+/* il tondo della TV (foglio «La TV»): in fondo a destra, dopo le reazioni se ci sono */
+.tel-tv { margin-left: auto; }
+.tel-reazioni + .tel-tv { margin-left: 6px; }
 .nuvolette { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 .nuvola { position: absolute; display: flex; align-items: center; gap: .4em; padding: .3em .7em; border: 3px solid var(--inchiostro-900); border-radius: 1.2em;
   background: var(--avorio); color: var(--inchiostro-900); font: var(--peso-display) var(--fs-4)/1.1 var(--font-titoli); white-space: nowrap;

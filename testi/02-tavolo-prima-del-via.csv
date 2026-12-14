@@ -1,5 +1,10 @@
 ﻿id,dove,tipo,testo,nuovo,note
 02-tavolo-prima-del-via#a3be8a9a,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Chiudi,,"si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#b190d61b,Tavolo · fogli e menu «⋯»,etichetta,TV collegata,,compare 2 volte
+02-tavolo-prima-del-via#e30adf90,Tavolo · fogli e menu «⋯»,frase,Torna alla scelta del gioco,,compare 2 volte
+02-tavolo-prima-del-via#c37449b8,Tavolo · fogli e menu «⋯»,frase,La TV mostra di nuovo il QR del tavolo e il gioco si sceglie da capo.,,
+02-tavolo-prima-del-via#e798c170,Tavolo · fogli e menu «⋯»,etichetta,Scollega la TV,,compare 2 volte
+02-tavolo-prima-del-via#a883f1f5,Tavolo · fogli e menu «⋯»,frase,La TV smette di mostrare il tavolo. La partita continua sui telefoni.,,
 02-tavolo-prima-del-via#0528ff96,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Se cambi telefono, usa questo codice per riprendere il tuo…"
 02-tavolo-prima-del-via#b8bd6b2d,Tavolo · fogli e menu «⋯»,frase,"Se cambi telefono, usa questo codice per riprendere il tuo posto al tavolo.",,
 02-tavolo-prima-del-via#16890ef9,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto,,compare 2 volte
@@ -72,6 +77,7 @@
 02-tavolo-prima-del-via#4f0351cc,Tavolo prima del via · telefono,etichetta,Mancano {1} giocatori,,Lascia {1}: il programma ci mette un valore. {1} = prossimo - n
 02-tavolo-prima-del-via#cccf87e5,Tavolo prima del via · telefono,voce per lettore di schermo,{1}: cambia gioco,,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#e83742e1,Tavolo prima del via · telefono,etichetta,Codice del tavolo: {1},,Lascia {1}: il programma ci mette un valore. {1} = [...r.code].join(' ') | compare 2 volte
+02-tavolo-prima-del-via#227649a8,Tavolo prima del via · telefono,etichetta,TV collegata: scollega,,
 02-tavolo-prima-del-via#c95878e5,Tavolo prima del via · telefono,etichetta,Menu del tavolo,,
 02-tavolo-prima-del-via#d3178585,Tavolo prima del via · telefono,etichetta,", capotavola",,
 02-tavolo-prima-del-via#12f94cb1,Tavolo prima del via · telefono,etichetta,", computer {1}",,Lascia {1}: il programma ci mette un valore. {1} = m.bot
@@ -94,7 +100,6 @@
 02-tavolo-prima-del-via#4419de8c,Tavolo prima del via · telefono,etichetta,Facile,,
 02-tavolo-prima-del-via#f8b83dde,Tavolo prima del via · telefono,etichetta,Bravo,,
 02-tavolo-prima-del-via#8c194563,Tavolo prima del via · telefono,frase,Dove si vede il tavolo,,
-02-tavolo-prima-del-via#b190d61b,Tavolo prima del via · telefono,etichetta,TV collegata,,
 02-tavolo-prima-del-via#56ab49a5,Tavolo prima del via · telefono,etichetta,TV,,
 02-tavolo-prima-del-via#91676dad,Tavolo prima del via · telefono,frase,": non collegata, tocca per collegarla",,
 02-tavolo-prima-del-via#1db863d7,Tavolo prima del via · telefono,pulsante,Scambia,,pulsante: al massimo 2 parole

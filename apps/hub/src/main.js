@@ -92,7 +92,7 @@ import { adattaColonne } from './colonne.js';
 import { segnaScorre } from './scorre.js';
 import { tvScreen } from './tv.js';
 import { applicaTovaglia } from './tovaglie.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo } from './menu-tavolo.js';
+import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo, apriFoglioTv } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, setConferma, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
@@ -677,6 +677,7 @@ document.addEventListener('click', (e) => {
   if (act === 'sfida-gioca') return openTable({ game: a.dataset.gioco, contro: 'computer', sfida: true });
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
   if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni' && act !== 'tovaglia') chiudiPiano(document.getElementById('menu-tavolo'));
+  if (a.closest('#foglio-tv')) chiudiPiano(document.getElementById('foglio-tv'));
   switch (act){
     case 'filtro': return filtraCatalogo(a);
     case 'schermo-tavolo': return openTable(null, { schermo: true });
@@ -754,6 +755,12 @@ document.addEventListener('click', (e) => {
     case 'controlla': return shown?.prova && apriControlla(shown, () => esitoControlli(shown));   // mazzo sigillato
     case 'prese': return apriPrese(preseOra());   // le prese in chiaro a fine smazzata (prese.js)
     case 'regole-tavolo': return shown?.table.game && apriRegole(shown.table.game, shown.table.options, shown, { prova: provaNelFoglio() });
+    case 'foglio-tv': return apriFoglioTv(ctxTavolo());   // il tondo della TV: scollega o torna alla scelta del gioco
+    case 'tv-salotto':
+      // dal foglio «La TV»: il tavolo torna al salotto (la TV rimostra il QR); in partita è un'interruzione
+      if (shown?.table.phase !== 'partita') return conn?.send({ t: 'salotto' });
+      return chiediConferma({ titolo: 'Interrompi la partita?', testo: testoInterrompi(shown),
+        si: 'Interrompi', no: 'Continua', onSi: () => conn?.send({ t: 'salotto' }) });
     case 'interrompi':
       // in una partita di lega (il gioco conta, la lega non è finita) la riga dice che resta scritto (leghe.js)
       return chiediConferma({ titolo: 'Interrompi la partita?', testo: testoInterrompi(shown),

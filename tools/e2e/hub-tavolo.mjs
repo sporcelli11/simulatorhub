@@ -432,11 +432,12 @@ try {
   await solo.waitForSelector('.gesti-aiuto', { state: 'detached', timeout: 5000 });
   await solo.waitForTimeout(1500);
   assert.equal(await solo.locator('.gesti-aiuto').count(), 0, 'una volta sola');
-  assert.deepEqual(await aiuti(), ['desco.aiuto.trascina', 'desco.giocato.briscola', 'desco.intro'], 'aiuti già visti');
+  // desco.aiuto.posti: l'avviso dei posti compatti (G22), visto nella prima partita con i conti nascosti
+  assert.deepEqual(await aiuti(), ['desco.aiuto.posti', 'desco.aiuto.trascina', 'desco.giocato.briscola', 'desco.intro'], 'aiuti già visti');
   await solo.evaluate(() => { location.hash = '#/come'; });
   await solo.click('[data-act="rivedi-aiuti"]'); await solo.waitForSelector('[data-k="aiuti-ok"]:not([hidden])');
   assert.match(await solo.textContent('[data-k="aiuti-ok"]'), /rivedi come si trascinano le carte/);
-  assert.deepEqual(await aiuti(), ['desco.giocato.briscola', 'desco.intro'], 'si dimentica solo la mano; i ricordi della prima partita restano');
+  assert.deepEqual(await aiuti(), ['desco.giocato.briscola', 'desco.intro'], 'si dimenticano gli aiuti (la mano e i posti); i ricordi della prima partita restano');
   await nuovaPartita();
   await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });   // la mano disegnata torna nella stessa pagina
 
@@ -695,11 +696,24 @@ try {
   assert.match(codiceNuovo, /^\d{4}$/);
   assert.notEqual(codiceNuovo, codicePapa, 'il codice di prima non vale più: ce n’è uno nuovo');
 
-  step('browser troppo vecchio (senza Array.prototype.at, come Chromium 85-91): l\'avviso al posto della pagina');
+  step('Chromecast (Chromium 90: niente at, Object.hasOwn, structuredClone): browser-aggiunte.js li mette e la pagina parte');
+  {
+    const cast = await page({ viewport: { width: 1280, height: 720 } }, 'chromecast');
+    await cast.context().addInitScript(() => { delete Array.prototype.at; delete String.prototype.at; delete Object.hasOwn; delete window.structuredClone; });
+    await cast.goto(srv.url); await cast.waitForSelector('.inizio');
+    assert.equal(await cast.getAttribute('html', 'data-vecchio'), null, 'niente avviso');
+    assert.deepEqual(await cast.evaluate(() => window.descoAggiunte), ['at', 'hasOwn', 'structuredClone']);
+    await cast.context().close();
+  }
+
+  step('browser troppo vecchio (senza la sintassi nuova né at, come Chromium 80): l\'avviso al posto della pagina');
   const vecchio = await page({ ...devices['Pixel 7'] }, 'vecchio');
   await vecchio.context().addInitScript(() => { delete Array.prototype.at; });
+  // un motore che non capisce ?. ?? ||= &&= non fa girare browser-sintassi.js: qui il file non scrive descoSintassi
+  // (un errore di sintassi vero finirebbe tra gli errori della pagina, che alla fine devono essere zero)
+  await vecchio.context().route('**/browser-sintassi.js', (r) => r.fulfill({ contentType: 'text/javascript', body: '/* non è girato */' }));
   await vecchio.goto(srv.url); await vecchio.waitForSelector('.vecchio');
-  assert.equal(await vecchio.getAttribute('html', 'data-vecchio'), 'at');
+  assert.equal(await vecchio.getAttribute('html', 'data-vecchio'), 'sintassi');
   assert.equal((await vecchio.textContent('.vecchio h1')).trim(), 'Browser troppo vecchio');
   await vecchio.waitForTimeout(300);
   assert.equal(await vecchio.locator('.inizio').count(), 0, 'main.js non disegna sopra l\'avviso');

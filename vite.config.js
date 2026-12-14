@@ -13,7 +13,7 @@ export function fileDellaPagina(dist){
   const visti = new Set();
   const segui = (testo) => { for (const f of assets) if (!visti.has(f) && testo.includes(f)){ visti.add(f); if (/\.(js|css)$/.test(f)) segui(readFileSync(resolve(dist, 'assets', f), 'utf8')); } };
   segui(readFileSync(resolve(dist, 'hub/index.html'), 'utf8'));
-  const fissi = ['favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'browser-sintassi.js', 'browser-vecchio.js', 'scena-tel.webp', 'scena-tv.webp'].filter((f) => existsSync(resolve(dist, f)));
+  const fissi = ['favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'browser-aggiunte.js', 'browser-sintassi.js', 'browser-vecchio.js', 'scena-tel.webp', 'scena-tv.webp'].filter((f) => existsSync(resolve(dist, f)));
   return ['/', ...[...visti].sort().map((f) => `/assets/${f}`), ...fissi.map((f) => `/${f}`)];
 }
 /** Scrive dist/sw.js dal modello apps/hub/sw.modello.js: la versione è l'impronta dell'elenco e della pagina, così

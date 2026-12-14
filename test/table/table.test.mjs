@@ -641,7 +641,9 @@ test('tavolo: ritmo «calmo» e computer al banco: il riepilogo della mano resta
 test('tavolo: Cucù «Ognuno gira la sua», «Gira tutte» (giratutte) a chi fa le mosse di servizio; il computer gira la sua, mai tutte', async () => {
   const { table, atts } = await seated(['Anna', 'Bruno']);
   const [anna, bruno] = atts;
-  await send(table, anna, { t: 'gioco', game: 'cucu', options: { girata: 'ognuno la sua' } });
+  // con la regola di Wikipedia (re e cavallo si mostrano allo scambio): con le regole di base (G23) un re o un cavallo
+  // già scoperto non si gira, e chi lo ha non avrebbe la mossa «gira»
+  await send(table, anna, { t: 'gioco', game: 'cucu', options: { girata: 'ognuno la sua', scoperte: 'allo scambio', ponte: false } });
   await send(table, anna, { t: 'bot', level: 'normale' });
   await send(table, anna, { t: 'via' });
   const both = new Set([anna.id, bruno.id]);

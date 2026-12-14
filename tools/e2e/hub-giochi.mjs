@@ -23,7 +23,7 @@ const { WebSocket } = await import('ws');   // il WebSocket di Node passerebbe d
 const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const MOVES = Number(process.env.MOVES) || 24;
 // azioni che non sono mosse: navigazione, trasmissione, menu «⋯», fogli del tavolo, uscita (contratto §9.1)
-const NAV = new Set(['cast', 'ferma-tv', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via',
+const NAV = new Set(['cast', 'ferma-tv', 'foglio-tv', 'tv-salotto', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via',
   'menu-tavolo', 'regole', 'esci', 'interrompi', 'condividi', 'conferma', 'conferma-si', 'regole-classiche', 'posti', 'livello',
   'cambia-gioco', 'cambia-nome', 'invita', 'foglio-computer', 'bot-livello', 'dove', 'regole-tavolo', 'ho-capito', 'rivedi-aiuti', 'prese', 'continua',
   'reazioni', 'reazione']);   // G14: le reazioni aprono un foglio o mandano una frase, non sono mosse

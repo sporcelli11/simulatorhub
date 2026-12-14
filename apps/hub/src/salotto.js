@@ -17,6 +17,7 @@ import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo, coloreMembro
 export { sezioneHTML };
 import { testoVisibile } from './frasi.js';
 import { miaPedina } from './giocatore.js';
+import { onAir } from './cast.js';
 
 export function qrSvg(text){
   const q = qrcode(0, 'M'); q.addData(text); q.make();
@@ -59,7 +60,7 @@ const chipGioco = (g, capo) => (capo
 function testa(r, g, capo, { codice = false } = {}){
   const cod = codice && r.code ? `<span class="testa-codice"><b aria-hidden="true">${r.code}</b>${soloVoce(`Codice del tavolo: ${[...r.code].join(' ')}`)}</span>` : '';
   return `<header class="salotto-testa">
-    ${tondoBt('esci', 'indietro', 'Lascia il tavolo')}${g ? chipGioco(g, capo) : '<span class="barra-vuoto"></span>'}${cod}${tondoBt('menu-tavolo', 'altro', 'Menu del tavolo')}</header>`;
+    ${tondoBt('esci', 'indietro', 'Lascia il tavolo')}${g ? chipGioco(g, capo) : '<span class="barra-vuoto"></span>'}${cod}${r.code && onAir(r.code) ? tondoBt('foglio-tv', 'tv', 'TV collegata: scollega') : ''}${tondoBt('menu-tavolo', 'altro', 'Menu del tavolo')}</header>`;
 }
 
 /** Quanti posti intorno al tavolo: il massimo del gioco se è piccolo (fino a 6), altrimenti chi c'è più uno (fino a 8). */

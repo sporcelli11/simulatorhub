@@ -123,6 +123,7 @@
 03-partita#cb3c2e8e,Partita · telefono,etichetta,TV scollegata,,
 03-partita#ce7112ac,Partita · telefono,pulsante,Ricollega,,pulsante: al massimo 2 parole
 03-partita#e339736d,Partita · telefono,voce per lettore di schermo,Manda una reazione,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#be310620,Partita · telefono,voce per lettore di schermo,TV collegata: scollega o torna alla scelta del gioco,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#d853370d,Partita · telefono,voce per lettore di schermo,Controlla la partita,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#ac812b18,Partita · telefono,pulsante,Controlla,,pulsante: al massimo 2 parole
 03-partita#2bd57100,Partita · telefono,voce per lettore di schermo,La serata: {1} partite,,"Lascia {1}: il programma ci mette un valore. {1} = s.partite | si sente, non si vede: parole intere, niente sigle"

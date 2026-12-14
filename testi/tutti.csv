@@ -34,9 +34,9 @@
 01-inizio-e-menu#a1e16026,Inizio e menu,frase,Connessione persa. Riprova tra poco.,,
 01-inizio-e-menu#129b42c9,Inizio e menu,avviso,Link copiato,,
 01-inizio-e-menu#4d8cee2d,Inizio e menu,avviso,Scrivi il codice {1} su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = location.host"
-01-inizio-e-menu#6ac01692,Inizio e menu,titolo,Interrompi la partita?,,titolo: al massimo 3 parole
-01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,
-01-inizio-e-menu#08ccecb3,Inizio e menu,etichetta,Continua,,
+01-inizio-e-menu#6ac01692,Inizio e menu,titolo,Interrompi la partita?,,titolo: al massimo 3 parole | compare 2 volte
+01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,compare 2 volte
+01-inizio-e-menu#08ccecb3,Inizio e menu,etichetta,Continua,,compare 2 volte
 01-inizio-e-menu#e5ae960f,Inizio e menu,errore,Nei codici non c’è la lettera O. Forse è una Q?,,
 01-inizio-e-menu#93adc8e6,Inizio e menu,errore,Nei codici non c’è la lettera I. Forse è una J o una L?,,
 01-inizio-e-menu#9aa7c609,Inizio e menu,errore,"Il codice ha 5 lettere, per esempio ABCDE.",,
@@ -118,11 +118,18 @@
 01-inizio-e-menu#a22ce9ca,Inizio · pagina e anteprima del link,descrizione della pagina,"Il telefono è la tua mano, la TV è il tavolo.",,
 01-inizio-e-menu#a890e141,Inizio · pagina e anteprima del link,descrizione della pagina,"Briscola, scopa, tombola e tanti altri giochi italiani, direttamente dal browser. Gioca con gli amici, anche sulla TV, oppure contro il computer.",,
 01-inizio-e-menu#b753bde7,Inizio · pagina e anteprima del link,frase,Per giocare devi attivare JavaScript nel browser.,,
+01-inizio-e-menu#1edf4b45,Inizio · nome e descrizione dell’app,errore,Object.hasOwn: oggetto mancante,,DA CONTROLLARE: forse non è un testo che si vede
+01-inizio-e-menu#330f787d,Inizio · nome e descrizione dell’app,errore,structuredClone: una funzione non si copia,,DA CONTROLLARE: forse non è un testo che si vede
 01-inizio-e-menu#34eae83f,Avviso per i browser vecchi,titolo,Browser troppo vecchio,,titolo: al massimo 3 parole
 01-inizio-e-menu#b6a7f369,Avviso per i browser vecchi,frase,Desco non funziona con il browser di questa TV. Aggiorna il software della TV oppure continua a giocare dai telefoni: puoi vedere il tavolo anche lì.,,
 01-inizio-e-menu#bc55c0d7,Avviso per i browser vecchi,frase,"Desco non funziona con questo browser. Aggiornalo oppure apri Desco con un browser più recente, come Chrome, Firefox, Safari o Edge.",,
 01-inizio-e-menu#057a32f8,Inizio · nome e descrizione dell’app,frase,I giochi di carte e da tavolo di sempre. Usa il telefono per le tue carte e la TV per vedere il tavolo.,,
 02-tavolo-prima-del-via#a3be8a9a,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Chiudi,,"si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#b190d61b,Tavolo · fogli e menu «⋯»,etichetta,TV collegata,,compare 2 volte
+02-tavolo-prima-del-via#e30adf90,Tavolo · fogli e menu «⋯»,frase,Torna alla scelta del gioco,,compare 2 volte
+02-tavolo-prima-del-via#c37449b8,Tavolo · fogli e menu «⋯»,frase,La TV mostra di nuovo il QR del tavolo e il gioco si sceglie da capo.,,
+02-tavolo-prima-del-via#e798c170,Tavolo · fogli e menu «⋯»,etichetta,Scollega la TV,,compare 2 volte
+02-tavolo-prima-del-via#a883f1f5,Tavolo · fogli e menu «⋯»,frase,La TV smette di mostrare il tavolo. La partita continua sui telefoni.,,
 02-tavolo-prima-del-via#0528ff96,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Se cambi telefono, usa questo codice per riprendere il tuo…"
 02-tavolo-prima-del-via#b8bd6b2d,Tavolo · fogli e menu «⋯»,frase,"Se cambi telefono, usa questo codice per riprendere il tuo posto al tavolo.",,
 02-tavolo-prima-del-via#16890ef9,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto,,compare 2 volte
@@ -195,6 +202,7 @@
 02-tavolo-prima-del-via#4f0351cc,Tavolo prima del via · telefono,etichetta,Mancano {1} giocatori,,Lascia {1}: il programma ci mette un valore. {1} = prossimo - n
 02-tavolo-prima-del-via#cccf87e5,Tavolo prima del via · telefono,voce per lettore di schermo,{1}: cambia gioco,,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#e83742e1,Tavolo prima del via · telefono,etichetta,Codice del tavolo: {1},,Lascia {1}: il programma ci mette un valore. {1} = [...r.code].join(' ') | compare 2 volte
+02-tavolo-prima-del-via#227649a8,Tavolo prima del via · telefono,etichetta,TV collegata: scollega,,
 02-tavolo-prima-del-via#c95878e5,Tavolo prima del via · telefono,etichetta,Menu del tavolo,,
 02-tavolo-prima-del-via#d3178585,Tavolo prima del via · telefono,etichetta,", capotavola",,
 02-tavolo-prima-del-via#12f94cb1,Tavolo prima del via · telefono,etichetta,", computer {1}",,Lascia {1}: il programma ci mette un valore. {1} = m.bot
@@ -217,7 +225,6 @@
 02-tavolo-prima-del-via#4419de8c,Tavolo prima del via · telefono,etichetta,Facile,,
 02-tavolo-prima-del-via#f8b83dde,Tavolo prima del via · telefono,etichetta,Bravo,,
 02-tavolo-prima-del-via#8c194563,Tavolo prima del via · telefono,frase,Dove si vede il tavolo,,
-02-tavolo-prima-del-via#b190d61b,Tavolo prima del via · telefono,etichetta,TV collegata,,
 02-tavolo-prima-del-via#56ab49a5,Tavolo prima del via · telefono,etichetta,TV,,
 02-tavolo-prima-del-via#91676dad,Tavolo prima del via · telefono,frase,": non collegata, tocca per collegarla",,
 02-tavolo-prima-del-via#1db863d7,Tavolo prima del via · telefono,pulsante,Scambia,,pulsante: al massimo 2 parole
@@ -432,6 +439,7 @@
 03-partita#cb3c2e8e,Partita · telefono,etichetta,TV scollegata,,
 03-partita#ce7112ac,Partita · telefono,pulsante,Ricollega,,pulsante: al massimo 2 parole
 03-partita#e339736d,Partita · telefono,voce per lettore di schermo,Manda una reazione,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#be310620,Partita · telefono,voce per lettore di schermo,TV collegata: scollega o torna alla scelta del gioco,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#d853370d,Partita · telefono,voce per lettore di schermo,Controlla la partita,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#ac812b18,Partita · telefono,pulsante,Controlla,,pulsante: al massimo 2 parole
 03-partita#2bd57100,Partita · telefono,voce per lettore di schermo,La serata: {1} partite,,"Lascia {1}: il programma ci mette un valore. {1} = s.partite | si sente, non si vede: parole intere, niente sigle"
@@ -1514,6 +1522,7 @@
 10-gioco-cucu#a1141b86,Cucù · regole del motore,etichetta,vincono insieme,,
 10-gioco-cucu#f3b8ebff,Cucù · regole del motore,etichetta,da sole,,
 10-gioco-cucu#faab2a82,Cucù · regole del motore,etichetta,ognuno la sua,,
+10-gioco-cucu#0f0d5613,Cucù · regole del motore,etichetta,allo scambio,,
 10-gioco-cucu#404b90de,Cucù · regole del motore,nome,Cucù,,
 10-gioco-cucu#f5375d58,Cucù · scelte prima del via,opzione (domanda),Vite a testa,,domanda breve
 10-gioco-cucu#ef0f0c9d,Cucù · scelte prima del via,opzione (scelta),1 vita,,compare 2 volte
@@ -1533,6 +1542,10 @@
 10-gioco-cucu#816c52fd,Cucù · scelte prima del via,opzione (scelta),No,,
 10-gioco-cucu#13ba2ac2,Cucù · scelte prima del via,opzione (scelta),Sì,,
 10-gioco-cucu#2639c392,Cucù · scelte prima del via,opzione (spiegazione),"Con «Sì», se chi deve scambiare con te ha un cavallo lo mostra, e tu scambi con il giocatore dopo di lui. Se il cavallo ce l’ha il mazziere, peschi una carta dal mazzo.",,
+10-gioco-cucu#62aac171,Cucù · scelte prima del via,opzione (domanda),Il re e il cavallo,,domanda breve
+10-gioco-cucu#6f9a7f73,Cucù · scelte prima del via,opzione (scelta),Si vedono subito,,
+10-gioco-cucu#e5f262eb,Cucù · scelte prima del via,opzione (scelta),Si mostrano allo scambio,,
+10-gioco-cucu#8b5093dc,Cucù · scelte prima del via,opzione (spiegazione),"Con «Si vedono subito», chi ha il re lo tiene scoperto dall’inizio della mano, e così il cavallo quando fa saltare lo scambio: tutti sanno chi non si può toccare. Con «Si mostrano allo scambio», si girano solo quando qualcuno chiede di scambiare.",,
 10-gioco-cucu#6ba6f602,Cucù · scelte prima del via,opzione (domanda),Se tutti perdono l’ultima vita insieme,,domanda breve
 10-gioco-cucu#a37adfda,Cucù · scelte prima del via,opzione (scelta),Si rigioca la mano,,compare 2 volte
 10-gioco-cucu#d3df0656,Cucù · scelte prima del via,opzione (scelta),Vincono insieme,,
@@ -1547,6 +1560,7 @@
 10-gioco-cucu#2b9e4f7d,Cucù · regole del motore,errore,Non hai una carta da girare.,,
 10-gioco-cucu#a4018cde,Cucù · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-cucu#24f35c63,Cucù · regole del motore,errore,Dopo il mazziere non c’è nessuno: puoi cambiare la carta con il mazzo.,,
+10-gioco-cucu#6e912514,Cucù · regole del motore,errore,Il re è scoperto: lo scambio non si fa.,,
 10-gioco-cucu#320c5f2d,Cucù · regole del motore,errore,Con il mazzo cambia solo il mazziere.,,
 10-gioco-cucu#7ae855bd,Cucù · regole del motore,errore,Il mazzo è finito.,,
 10-gioco-cucu#61ee9b6b,Cucù · regole del motore,errore,Questa mossa non esiste nel Cucù.,,
@@ -1575,6 +1589,10 @@
 10-gioco-cucu#cfaf56b7,Cucù · partita,frase,{1} ha cambiato la carta con il mazzo.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-cucu#1364eb66,Cucù · partita,frase,Dal mazzo è uscito un re: {1} tiene la sua carta.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-cucu#07209c68,Cucù · partita,frase,Il mazziere {1} ha un re: la mano si chiude subito.,,Lascia {1}: il programma ci mette un valore. {1} = who
+10-gioco-cucu#779ae1e2,Cucù · partita,etichetta,{1} {2} il cavallo:,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = names(st, l.salti) · {2} = l.salti.length === 1 ? 'ha' : 'hanno'"
+10-gioco-cucu#79a3b0b1,Cucù · partita,frase,{1} ti ha preso {2} e ti ha dato {3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = esc(nameOf(st, l.seat)) · {2} = RANK[rankOf(tolta)] · {3} = RANK[rankOf(presa)]"
+10-gioco-cucu#18cfad45,Cucù · partita,frase,hai dato {1} a {2} e hai preso {3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = RANK[rankOf(tolta)] · {2} = esc(nameOf(st, l.to)) · {3} = RANK[rankOf(presa)]"
+10-gioco-cucu#777a7883,Cucù · partita,frase,hai lasciato {1} e hai preso {2} dal mazzo.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = RANK[rankOf(tolta)] · {2} = RANK[rankOf(presa)]"
 10-gioco-cucu#d325ae53,Cucù · partita,frase,Hai scambiato con {1}.,,Lascia {1}: il programma ci mette un valore. {1} = altro
 10-gioco-cucu#d8cf4705,Cucù · partita,frase,{1} ha scambiato con te: hai una carta nuova.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, l.seat))"
 10-gioco-cucu#88e41a31,Cucù · partita,frase,Tieni la tua carta.,,
@@ -1582,6 +1600,10 @@
 10-gioco-cucu#d3e222b8,Cucù · partita,frase,Hai cambiato la carta con il mazzo.,,
 10-gioco-cucu#c6613ff9,Cucù · partita,frase,{1} pesca dal mazzo.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, l.seat))"
 10-gioco-cucu#60630340,Cucù · partita,frase,Dal mazzo è uscito un re: tieni la tua carta.,,
+10-gioco-cucu#1d7913f4,Cucù · partita,frase,Sei il mazziere: guardi la carta al tuo turno.,,
+10-gioco-cucu#4ac07cd4,Cucù · partita,etichetta,: blocca lo scambio,,
+10-gioco-cucu#1e69f402,Cucù · partita,frase,: fa saltare lo scambio,,
+10-gioco-cucu#b0f3013c,Cucù · partita,frase,Hai <b>{1}</b>{2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeCarta(v.card) · {2} = perche | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-cucu#c4abb395,Cucù · partita,frase,Tutti all’ultima vita e pari: si rigioca la mano.,,compare 2 volte
 10-gioco-cucu#8c836ac5,Cucù · partita,frase,La carta più bassa è {1}: ce l’{2} {3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = RANK[s.low] · {2} = verbo · {3} = elenco"
 10-gioco-cucu#56f9ab3e,Cucù · partita,frase,tiene o cambia con il mazzo,,
@@ -4442,12 +4464,12 @@
 30-regole-comuni#312be91a,Regole · comuni a più giochi,voce della tabellina,Settebello,,poche parole: sta sotto un disegno piccolo
 30-regole-comuni#d6318833,Regole · comuni a più giochi,voce della tabellina,Primiera,,poche parole: sta sotto un disegno piccolo
 30-regole-comuni#ebc63f70,Regole · comuni a più giochi,voce della tabellina,Ogni scopa,,poche parole: sta sotto un disegno piccolo
-30-regole-cucu#3ae2b2bd,Regole · Cucù,regola da ricordare,Chi ha un re dice «cucù!»: con lui non si scambia.,,
+30-regole-cucu#09efc117,Regole · Cucù,regola da ricordare,Il re blocca lo scambio e il cavallo lo fa saltare: tutti e due stanno scoperti.,,
 30-regole-cucu#d6dc59e3,Regole · Cucù,riga dell’esempio,Ha un re: lo scambio non si fa.,,"una riga sola, al massimo 12 parole"
 30-regole-cucu#b44892b7,Regole · Cucù,nome nell’esempio,Tu,,compare 2 volte
 30-regole-cucu#6919f76f,Regole · Cucù,nome nell’esempio,Chi viene dopo,,
 30-regole-cucu#0ce8b9a2,Regole · Cucù,etichetta nell’esempio,Cucù!,,
-30-regole-cucu#a3bc92cc,Regole · Cucù,passo con l’icona,Ognuno ha una carta coperta e 3 vite.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#3dbb4601,Regole · Cucù,passo con l’icona,Ognuno ha una carta e 3 vite. Re e cavallo stanno scoperti.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-cucu#6b9d3bf3,Regole · Cucù,passo con l’icona,A turno ognuno tiene la carta o la scambia con chi viene dopo.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-cucu#48f88eeb,Regole · Cucù,passo con l’icona,"Il mazziere, per ultimo, può cambiarla con una del mazzo.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-cucu#962aecd3,Regole · Cucù,passo con l’icona,Si scoprono le carte: chi ha la più bassa perde una vita.,,"passo in vista: una riga, al massimo 13 parole"
@@ -4456,16 +4478,17 @@
 30-regole-cucu#19f067a3,Regole · Cucù,voce della tabellina,La più bassa,,poche parole: sta sotto un disegno piccolo
 30-regole-cucu#48d9e8ae,Regole · Cucù,voce della tabellina,La più alta,,poche parole: sta sotto un disegno piccolo
 30-regole-cucu#b1999579,Regole · Cucù,regola,Il seme non conta.,,regola: circa 20 parole al massimo
-30-regole-cucu#e3368bcd,Regole · Cucù,regola,Ognuno riceve una carta coperta. Il re è la più alta e l’asso la più bassa. Il seme non conta.,,regola: circa 20 parole al massimo
-30-regole-cucu#595d8c97,Regole · Cucù,regola,"Ognuno tiene la carta o la scambia con chi viene dopo: se questo ha un re dice «cucù!» e non si scambia. Il mazziere, per ultimo, può cambiarla con una del mazzo.",,regola: circa 20 parole al massimo
+30-regole-cucu#c4b6074d,Regole · Cucù,regola,"Ognuno riceve una carta coperta; il re e il cavallo si girano subito. Il re è la più alta e l’asso la più bassa. Il seme non conta.",,regola: circa 20 parole al massimo
+30-regole-cucu#4bde1bac,Regole · Cucù,regola,"Ognuno tiene la carta o la scambia con chi viene dopo. Il re blocca lo scambio («cucù!»); il cavallo lo fa passare al giocatore dopo. Il mazziere, per ultimo, può cambiarla con una del mazzo.",,regola: circa 20 parole al massimo
 30-regole-cucu#f1aab481,Regole · Cucù,regola,Si scoprono le carte: chi ha la più bassa perde una vita. Chi resta senza vite esce. Vince l’ultimo rimasto.,,regola: circa 20 parole al massimo
 30-regole-cucu#d884b8cc,Regole · Cucù,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
 30-regole-cucu#455acbf4,Regole · Cucù,regola,"Si gioca da 3 a 20, con il mazzo da 40 carte.",,regola: circa 20 parole al massimo
 30-regole-cucu#6cddb6f1,Regole · Cucù,regola,Ognuno ha 3 vite e riceve una carta coperta.,,regola: circa 20 parole al massimo
 30-regole-cucu#cfff5a54,Regole · Cucù,titolo di regola,Il turno,,titolo: da 1 a 3 parole
 30-regole-cucu#92f24158,Regole · Cucù,regola,"Ognuno tiene la sua carta, oppure la scambia con quella di chi viene dopo.",,regola: circa 20 parole al massimo
+30-regole-cucu#35bcc607,Regole · Cucù,regola,Di solito il re e il cavallo stanno scoperti dall’inizio della mano: tutti sanno chi li ha.,,regola: circa 20 parole al massimo
 30-regole-cucu#81d5fa57,Regole · Cucù,regola,"Se chi viene dopo ha un re, dice «cucù!» e non scambia.",,regola: circa 20 parole al massimo
-30-regole-cucu#7eb7130e,Regole · Cucù,regola,Di solito il cavallo si scambia come le altre carte.,,regola: circa 20 parole al massimo
+30-regole-cucu#c6efe2a4,Regole · Cucù,regola,"Di solito il cavallo fa saltare lo scambio: si scambia con il giocatore dopo. Se il cavallo ce l’ha il mazziere, si prende una carta dal mazzo.",,regola: circa 20 parole al massimo
 30-regole-cucu#13365d18,Regole · Cucù,regola,"Il mazziere gioca per ultimo: tiene la sua carta o ne prende una dal mazzo. Se dal mazzo esce un re, tiene la sua.",,regola: circa 20 parole al massimo
 30-regole-cucu#524e0155,Regole · Cucù,titolo di regola,Vite e fine,,titolo: da 1 a 3 parole
 30-regole-cucu#37796957,Regole · Cucù,regola,Alla fine si scoprono tutte le carte.,,regola: circa 20 parole al massimo
@@ -4478,6 +4501,8 @@
 30-regole-cucu#7665219c,Regole · Cucù,regola,"Dalla più bassa: asso, 2, 3, 4, 5, 6, 7, fante, cavallo, re. Il seme non conta.",,regola: circa 20 parole al massimo
 30-regole-cucu#404b90de,Regole · Cucù,parola del gioco,Cucù,,compare 2 volte
 30-regole-cucu#48fccbac,Regole · Cucù,parola del gioco,quello che dice chi ha il re: lo scambio non si fa.,,
+30-regole-cucu#42bfcf34,Regole · Cucù,parola del gioco,Cavallo,,
+30-regole-cucu#5f2abf93,Regole · Cucù,parola del gioco,fa saltare lo scambio: si scambia con il giocatore dopo.,,
 30-regole-cucu#4ac9ef7f,Regole · Cucù,parola del gioco,Mazziere,,
 30-regole-cucu#4d01ec50,Regole · Cucù,parola del gioco,chi dà le carte e gioca per ultimo.,,
 30-regole-cucu#bcdd9058,Regole · Cucù,regola,Cuckoo (Cucù),,regola: circa 20 parole al massimo
@@ -5459,7 +5484,7 @@
 35-prova-cucu#3541d2e6,Giro di prova · Cucù,frase,"Hai una carta sola e gli altri non la vedono. Il re è la più alta, l’asso la più bassa.",,
 35-prova-cucu#675632f9,Giro di prova · Cucù,frase,è basso: tocca «Cambio». Dai la carta a {1} e prendi la sua.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.next)"
 35-prova-cucu#cc1310a0,Giro di prova · Cucù,frase,è alto: tocca «Sto» e lo tieni.,,
-35-prova-cucu#2da22271,Giro di prova · Cucù,frase,Gli altri tengono la carta o la scambiano con chi viene dopo. Chi ha un re dice «cucù!» e blocca lo scambio.,,
+35-prova-cucu#c6dbaabb,Giro di prova · Cucù,frase,"Gli altri tengono la carta o la scambiano con chi viene dopo. Il re e il cavallo stanno scoperti: il re blocca lo scambio, il cavallo lo fa passare al giocatore dopo.",,
 35-prova-cucu#b71a2c6e,Giro di prova · Cucù,frase,Si scoprono le carte.,,
 35-prova-cucu#39172031,Giro di prova · Cucù,frase,Carte scoperte. La più bassa è di {1}: {2} una vita.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi.join(' e ') · {2} = chi.includes('tu') && chi.length === 1 ? 'perdi' : chi.length > 1 ? '…"
 35-prova-cucu#3f12603c,Giro di prova · Cucù,frase,Chi resta senza vite esce. Vince l’ultimo rimasto.,,
