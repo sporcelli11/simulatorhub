@@ -350,6 +350,8 @@ button.modo-scelta:disabled { opacity: .5; cursor: default; background: var(--av
 .sezione .passi .passo-testo b { font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); color: var(--testo); }
 /* le domande: la domanda è una voce (livello 3), la risposta una nota (livello 4) */
 .domande { display: grid; gap: 0; margin: 0; }
+/* dentro la scheda «Domande» l'ultima riga non ha la linea sotto: toccava il fondo della scheda (revisione del 13/12) */
+.domande > .regole-apri:last-child { border-bottom: 0; }
 .domande > div { padding: .625rem 0; border-top: 1px solid var(--linea); }
 .domande > div:first-child { border-top: 0; }
 .sezione .domande dt { font: var(--peso-forte) var(--fs-3)/1.3 var(--font-testi); color: var(--testo); }

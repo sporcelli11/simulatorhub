@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 94 messaggi. L'ultimo è del 2026-12-14 20:15.
+> 95 messaggi. L'ultimo è del 2026-12-14 20:29.
 
 ## Da leggere subito
 
@@ -19,7 +19,7 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [Piccoli difetti visivi e regole di base confrontate con i concorrenti](messaggi/2026-12/20261214-2029-audit-ripresa-piccoli-difetti-visivi-e-regole-di-base.md) · audit-ripresa · 2026-12-14 20:29 · ux-ui, gioco, documenti · in-corso
 
 ## Problemi aperti
 
@@ -64,6 +64,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Piccoli difetti visivi e regole di base confrontate con i concorrenti](messaggi/2026-12/20261214-2029-audit-ripresa-piccoli-difetti-visivi-e-regole-di-base.md) · audit-ripresa · 2026-12-14 20:29 · ux-ui, gioco, documenti · in-corso
 - **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
 - [Posti compatti su tutti i giochi, e la gemella del Burraco di nuovo toccabile](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-su-tutti-i-giochi-e-la-ge.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, gioco, prove · da-verificare
 - [Briscola chiamata: carte giocate e carta chiamata in vista sul telefono, anche a 360×640](messaggi/2026-12/20261214-1810-audit-ripresa-briscola-chiamata-carte-giocate-e-carta.md) · audit-ripresa · 2026-12-14 18:10 · ux-ui · da-verificare
@@ -93,8 +94,7 @@ _Nessun problema aperto._
 - [Rilancio di e2e:design, e2e:giochi ed e2e:prova: esito](messaggi/2026-12/20261212-1239-audit-ripresa-rilancio-di-e2e-design-e2e-giochi-ed-e2e.md) · audit-ripresa · 2026-12-12 12:39 · prove · completato
 - [Interfaccia da gioco: carattere Parkinsans, testo dietro la «i», interruttori e tessere](messaggi/2026-12/20261212-1239-audit-ripresa-interfaccia-da-gioco-carattere-parkinsan.md) · audit-ripresa · 2026-12-12 12:39 · ux-ui · da-verificare
 - [Interfaccia da gioco: meno testo, carattere nuovo, design system (richiesta di Sergio del 12/12)](messaggi/2026-12/20261212-1111-audit-ripresa-interfaccia-da-gioco-meno-testo-caratter.md) · audit-ripresa · 2026-12-12 11:11 · ux-ui, frontend, testi · completato
-- [e2e:hub completo verde dopo i punti del «da fare» (con hub-uscita)](messaggi/2026-12/20261212-0222-audit-ripresa-e2e-hub-completo-verde-dopo-i-punti-del.md) · audit-ripresa · 2026-12-12 02:22 · prove · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 94 messaggi
+- [2026-12](messaggi/2026-12/) · 95 messaggi

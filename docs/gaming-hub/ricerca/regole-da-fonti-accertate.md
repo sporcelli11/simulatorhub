@@ -46,6 +46,8 @@ Alcune regole non vanno inventate, perché nessuna fonte sul ramino le dà come 
 | Fine | 101 a eliminazione | stop al primo che arriva a 101; 201; una mano sola (Ramino Più); rientro senza costo |
 | Tallone finito | si rimescolano gli scarti tranne l'ultimo (Wikipedia, Agimeg) | — |
 
+**Confronto con le piattaforme (14/12/2026, sera).** Ramino Più e Giochi Più usano la stessa base: 10 carte, apertura libera, scarto per chiudere, 101 a eliminazione, jolly 25. La base resta (`regole-di-base-sulle-piattaforme.md` §3).
+
 **Realizzazione (14/12/2026).** Il Ramino si gioca in Desco con questa base (`games/ramino/rules.js`, che nell'intestazione cita le fonti punto per punto). Le opzioni realizzate sono nove: carte a testa (10, 7, 8, 13), apertura (libera o 50), chiusura (con lo scarto o anche senza), ramino in mano (doppio o semplice), ramino in mano al primo giro (sì o no), jolly del tris (le due carte che mancano o una sola), uscita (101, 201, una mano sola), chi arriva al limite (esce, rientra senza costo, la partita finisce e vince chi ha meno punti), mazzo (4 jolly o 2). Restano fuori, e il codice lo dichiara: il jolly a 20 o 30, re-asso-2 e doppioni nel tris «per accordo», la «messa», l'arrotondamento, il «ramino con colore», l'apertura a 30 e la forma a mano chiusa di Treccani. Con l'apertura a 50 il telefono prepara l'apertura come nella Scala 40 (i giochi si mettono da parte e si calano tutti insieme, con il totale «di 50»), perché la regola chiede il conto di giochi e attacchi insieme. Interfaccia e regia sono quelle della Scala 40 (`creaUI` di `games/scala-40/ui.js`, con le parole proprie del Ramino: «Ramino!», «ha fatto ramino», «non aveva calato»); il CSS di disposizione è copiato con il nome del gioco e una prova controlla che resti uguale.
 
 ## 2. Dama · La Dama FID chiude ogni dubbio, ma la proposta di patta cambia
@@ -132,7 +134,14 @@ Il Tressette **non ha una federazione né un regolamento nazionale**. Le ricerch
 | A pizzichino | pagat da Lozupone 1981 | modo di gioco separato |
 | Col morto | guida divulgativa, cenno di Wikipedia | fuori |
 
-## 6. Scopa a 15 · Si prende anche a 15, e fra le prese si fa quella con meno carte
+## 6. Scopa a 15 · Si prende solo a 15, come sulle piattaforme
+
+**Aggiornamento del 14/12/2026, sera.** Il confronto con le piattaforme (`regole-di-base-sulle-piattaforme.md` §1) ha
+cambiato la base. Board Game Arena, le app che descrivono le prese e le pagine di regole dei siti di gioco prendono
+solo a 15, con la presa a scelta: è la prima versione di pagat. La base descritta qui sotto, quella di Wikipedia, è
+diventata l'opzione «Con meno carte»; la seconda versione di pagat è «Anche uguale e somma». Il testo che segue resta
+com'era, per sapere da dove viene ogni opzione.
+
 
 Seconda ricerca del 14/12/2026, per la richiesta dell'utente «sviluppa Cirulla, Scopa a 15 e Traversone». Le fonti
 sono due e indipendenti: Wikipedia, voce «Scopa (gioco)», paragrafi «Scopa a quindici» e «Scopa a undici», che citano
@@ -187,6 +196,8 @@ punto non dato in parità; piccola (asso, due e tre di denari, un punto per cart
 cavallo e re di denari, 5 punti); chi prende tutti i denari vince la partita. Si gioca a 51 (26 e 101 sono opzioni,
 pagat); vince chi ha raggiunto 51 ed è primo, con due primi pari si gioca un'altra smazzata.
 
+**Confronto con le piattaforme (14/12/2026, sera).** Board Game Arena, Agimeg, il regolamento di torneo di Genova e le app che descrivono le regole usano la stessa base (presa a scelta, matta il sette di coppe, bussate 3 e 10, piccola fino al 6, 51): resta (`regole-di-base-sulle-piattaforme.md` §2).
+
 **Restano fuori, dichiarate nel codice:** il mazziere con 9 o meno in tavola (Fantini e Santelia, che nessun giocatore
 sentito da Maillard conosceva), le regole di torneo dei Giardini Luzzati sulle carte uguali, la matta alla donna di
 cuori, la piccola fino al sette, i dieci punti al posto del cappotto, re bello e «buffoni», la grande in mano da 30
@@ -215,6 +226,8 @@ cappotto del Ciapanò (pagat), 0 a lui e 11 a ognuno degli altri.
 **La fine.** Il limite è 31 di solito (pagat; 21, 41 e 100 sono in Wikipedia) e lo raggiunge chi ci arriva o lo supera.
 Con «Esce dal gioco» (di solito, Wikipedia e pagat) chi lo raggiunge esce e gli altri continuano; quando restano in due
 vince chi ha meno punti. Con «La partita finisce» (pagat, «Some play») al primo che lo raggiunge vince chi ha meno punti.
+
+**Confronto con le piattaforme (14/12/2026, sera).** Traversone Più, il concorrente principale, usa la stessa base: asso di bastoni a 11, eliminazione fino a due e vince chi ha meno punti, sola con 21 agli altri. Il limite lì è 21 o 31: resta 31, con 21 tra le opzioni (`regole-di-base-sulle-piattaforme.md` §4).
 
 **Restano fuori, dichiarate nel codice:** il gioco in due con il pozzo, le varianti regionali di Wikipedia (la carta con
 3 punti in più, i 10 punti a chi non prende niente, il divieto di giocare bastoni, gli scarti coperti), il Ciapa no in

@@ -414,10 +414,10 @@ const scopa15 = {
   posti: 2, seme: 'scopa-15-14',
   passi: [
     { dice: 'In tavola ci sono 4 carte scoperte.', mostra: '.sc-tavola' },
-    { dice: 'Con una carta prendi quella uguale, quelle che sommate fanno il suo valore, oppure quelle che con lei fanno 15.', mostra: MANO },
+    { dice: 'Con una carta prendi le carte che con lei fanno 15. La carta uguale non si prende.', mostra: MANO },
     { dice: dice15, mossa: presaOCarta },
     { dice: (st) => `Ora gioca ${primo(st)}.`, aspetta: true },
-    { dice: (st) => `${diceUltima(st)} Fra le prese possibili si fa quella con meno carte.`, mostra: '.sc-tavola' },
+    { dice: (st) => `${diceUltima(st)} Se puoi prendere in più modi, scegli tu.`, mostra: '.sc-tavola' },
     { dice: dice15, mossa: presaOCarta },
     { dice: (st) => `Chi svuota la tavola fa scopa. Alla fine si contano carte, denari, settebello, primiera e scope. Vince chi arriva a ${st.view.target}.`, fine: true },
   ],

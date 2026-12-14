@@ -228,6 +228,10 @@
   .tel.gioco-burraco.compatto .tel-tavolo { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 4px 12px 0; }
   .tel.gioco-burraco.compatto .tel-tavolo > .bu { flex: 1 1 auto; min-height: 0; height: auto; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
   .tel.gioco-burraco.compatto .tel-tavolo .bu .carta.fr52 .carta-grande, .tel.gioco-burraco.compatto .bu-mano .carta.fr52 .carta-grande { display: flex; }
+  /* la spunta della carta scelta (cards.css) stava al 32% dell'altezza, dietro l'indice grande, che ha il fondo bianco e
+     arriva al 47%: se ne vedeva solo l'orlo (revisione del 14/12). Qui va sotto il seme dell'indice e davanti: nella mano
+     su due righe la carta alzata resta in vista fino al 56% circa, e la spunta ci sta tutta */
+  .tel.gioco-burraco.compatto .bu-mano .carta.scelta::before { z-index: 2; top: calc(var(--cw) * var(--carta-rapporto) * .41); width: max(16px, calc(var(--cw) * .23)); height: max(16px, calc(var(--cw) * .23)); }
 
   /* tavolo comune (11 §4.6, audit visivo punto 4): due aree chiare, «loro» in alto e «noi» in basso vicino alla mano;
      in fondo il dock con tallone e scarti, sempre nello stesso punto. Ogni area ha la sua testa (chi è, con le carte

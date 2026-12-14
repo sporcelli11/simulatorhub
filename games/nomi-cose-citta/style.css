@@ -87,6 +87,18 @@
 /* tra l'ultima casella («Frutta») e «Finito» almeno 8 px anche quando i campi scorrono (schermate del 13/12, 360 px):
    lo spazio sta fuori dalla zona che scorre, quindi non sparisce sotto la casella tagliata a metà */
 .tel.gioco-nomi-cose-citta .tel-mano > .nc-campi { margin-bottom: var(--spazio-1); }
+/* sui telefoni bassi le caselle sono alte quanto il bersaglio (48 px invece di 52; l'altezza minima delle caselle di
+   testo viene da base.css): a 390×664 sotto «Frutta» restano 20 px, e quando sopra il tavolo compare un avviso le
+   caselle scorrono di meno (revisione del 13/12) */
+@media (max-height: 720px) {
+  .tel.gioco-nomi-cose-citta .nc-campo { min-height: var(--bersaglio); }
+  .tel.gioco-nomi-cose-citta .nc-campo input { height: var(--bersaglio); min-height: var(--bersaglio); }
+}
+/* nei telefoni bassissimi (320×568) anche la lettera è più piccola e le caselle più vicine: le cinque stanno tutte */
+@media (max-height: 600px) {
+  .tel.gioco-nomi-cose-citta .nc-lettera { font-size: 2rem; }
+  .tel.gioco-nomi-cose-citta .nc-campi { gap: 6px; }
+}
 .nc-campo { flex: none; display: flex; align-items: center; gap: var(--spazio-1); min-height: 3.25rem; padding: 0 var(--spazio-2); border-radius: var(--r-2); background: var(--crema-50); color: var(--inchiostro-900);
   box-shadow: inset 0 0 0 2px transparent; }
 .nc-campo:focus-within { box-shadow: inset 0 0 0 3px var(--oro-400); }

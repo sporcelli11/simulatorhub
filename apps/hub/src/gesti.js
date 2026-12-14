@@ -508,7 +508,9 @@ export function installaGesti(ctx){
   function mostraAiuto(){
     aiuto = null;
     const u = ui();
-    if (!u || gesto || attesa || ricordo.get(AIUTO)) return;
+    // il giro di prova si monta dopo il primo disegno del tavolo: l'attesa può essere partita prima, e la mano
+    // disegnata trascinava la prima carta mentre la guida ne accendeva un'altra (revisione del 14/12)
+    if (!u || gesto || attesa || ricordo.get(AIUTO) || document.documentElement.dataset.prova === 'si') return;
     const st = ctx.stato();
     // una carta della mano o un'altra sorgente (il mazzo da cui si pesca): la prima che ha un punto d'arrivo; tutte e
     // due si devono vedere nello schermo

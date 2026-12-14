@@ -3409,12 +3409,12 @@
 10-gioco-scopa#f499e33c,Scopa · partita,titolo,Avete perso,,titolo: al massimo 3 parole
 10-gioco-scopa#6d9ba3b1,Scopa · partita,titolo,Hai perso,,titolo: al massimo 3 parole
 10-gioco-scopa-15#f04832a2,Scopa a 15 · regole del motore,domanda,Come si prende?,,
-10-gioco-scopa-15#9c1189bd,Scopa a 15 · regole del motore,etichetta,Con meno carte,,
-10-gioco-scopa-15#5d208be5,Scopa a 15 · regole del motore,frase,Si sceglie la presa,,
 10-gioco-scopa-15#935579c5,Scopa a 15 · regole del motore,etichetta,Solo a 15,,
+10-gioco-scopa-15#be92ecff,Scopa a 15 · regole del motore,frase,Anche uguale e somma,,
+10-gioco-scopa-15#9c1189bd,Scopa a 15 · regole del motore,etichetta,Con meno carte,,
 10-gioco-scopa-15#e931befc,Scopa a 15 · regole del motore,etichetta,L’asso prende tutto,,
 10-gioco-scopa-15#b1cd0090,Scopa a 15 · regole del motore,frase,A 11 invece che a 15,,
-10-gioco-scopa-15#0a4b2054,Scopa a 15 · regole del motore,frase,"Di solito la carta giocata prende la carta uguale, la somma o le carte che con lei fanno 15, e fra le prese si fa quella con meno carte. «Si sceglie la presa»: le stesse prese, a scelta. «Solo a 15»: la carta uguale e la somma non prendono. «L’asso prende tutto»: come «Si sceglie la presa», e l’asso prende tutta la tavola se in tavola non c’è un altro asso (di solito si gioca fino a 31). «A 11 invece che a 15»: la scopa a undici.",,
+10-gioco-scopa-15#d446cf3f,Scopa a 15 · regole del motore,frase,"Di solito si prendono solo le carte che, con quella giocata, fanno 15, e fra le prese si sceglie. «Anche uguale e somma»: la carta prende anche quella uguale o la somma, come nella scopa, e si sceglie la presa. «Con meno carte»: le stesse prese, ma fra le prese si fa quella con meno carte. «L’asso prende tutto»: come «Anche uguale e somma», e l’asso prende tutta la tavola se in tavola non c’è un altro asso (di solito si gioca fino a 31). «A 11 invece che a 15»: la scopa a undici.",,
 10-gioco-scopa-15#c0df26b8,Scopa a 15 · regole del motore,frase,Si gioca fino a,,
 10-gioco-scopa-15#beac461d,Scopa a 15 · regole del motore,etichetta,11 punti,,
 10-gioco-scopa-15#502a47c2,Scopa a 15 · regole del motore,etichetta,16 punti,,
@@ -4106,7 +4106,7 @@
 20-catalogo#5539b308,Catalogo · Cirulla,nome,Cirulla,,
 20-catalogo#24c31bf2,Catalogo · Cirulla,frase del gioco,"È la scopa genovese: si prende anche a 15, l’asso prende tutto e con carte basse si bussa.",,
 20-catalogo#357d096a,Catalogo · Scopa a 15,nome,Scopa a 15,,
-20-catalogo#54ffeb02,Catalogo · Scopa a 15,frase del gioco,"È la scopa in cui si prendono anche le carte che, con quella giocata, fanno 15.",,
+20-catalogo#760fc407,Catalogo · Scopa a 15,frase del gioco,"È la scopa in cui si prendono solo le carte che, con quella giocata, fanno 15.",,
 20-catalogo#8af7f11a,Catalogo · Traversone,nome,Traversone,,
 20-catalogo#85ba0042,Catalogo · Traversone,frase del gioco,È il tressette a perdere: si cerca di non prendere punti. L’asso di bastoni vale 11.,,
 20-catalogo#bae645d9,Catalogo · Traversone,frase,da 3 a 8,,
@@ -5016,28 +5016,28 @@
 30-regole-scopa#d8801761,Regole · Scopa,parola del gioco,prendere tutte le carte in tavola.,,
 30-regole-scopa#b05b4e3b,Regole · Scopa,parola del gioco,"Re bello, napola",,
 30-regole-scopa#f01fc9d6,Regole · Scopa,parola del gioco,punti in più che si possono scegliere prima del via.,,
-30-regole-scopa-15#19f0d29f,Regole · Scopa a 15,regola da ricordare,"Si prendono anche le carte che, con quella giocata, fanno 15. Fra le prese si fa quella con meno carte.",,
+30-regole-scopa-15#66820438,Regole · Scopa a 15,regola da ricordare,"Si prendono solo le carte che, con quella giocata, fanno 15. La carta uguale non si prende.",,
 30-regole-scopa-15#26ab401b,Regole · Scopa a 15,riga dell’esempio,Il 6 con l’asso e il fante fa 15: li prende.,,"una riga sola, al massimo 12 parole"
 30-regole-scopa-15#2a821d85,Regole · Scopa a 15,nome nell’esempio,Giochi,,compare 2 volte
 30-regole-scopa-15#419bf851,Regole · Scopa a 15,nome nell’esempio,In tavola,,compare 2 volte
 30-regole-scopa-15#784dfe34,Regole · Scopa a 15,passo con l’icona,Si danno 3 carte a testa e 4 scoperte in tavola.,,"passo in vista: una riga, al massimo 13 parole"
-30-regole-scopa-15#580fb0d7,Regole · Scopa a 15,passo con l’icona,"La carta prende l’uguale, la somma o quelle che con lei fanno 15.",,"passo in vista: una riga, al massimo 13 parole"
-30-regole-scopa-15#ff9246d0,Regole · Scopa a 15,passo con l’icona,Fra le prese possibili si fa quella con meno carte.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa-15#3f9ade8a,Regole · Scopa a 15,passo con l’icona,La carta prende quelle che con lei fanno 15.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa-15#e4f5b3c9,Regole · Scopa a 15,passo con l’icona,La carta uguale non si prende. Fra le prese si sceglie.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-scopa-15#2808d2eb,Regole · Scopa a 15,passo con l’icona,Chi svuota la tavola fa scopa: 1 punto.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-scopa-15#6958d367,Regole · Scopa a 15,passo con l’icona,Finito il mazzo si contano i punti. Vince chi arriva a 11.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-scopa-15#779bab04,Regole · Scopa a 15,regola,"Si danno 3 carte a testa e 4 scoperte in tavola. Finite le carte in mano, se ne danno altre 3.",,regola: circa 20 parole al massimo
-30-regole-scopa-15#9ecac013,Regole · Scopa a 15,regola,"Si gioca una carta e si prende quella uguale, più carte che sommate fanno il suo valore, oppure più carte che con lei fanno 15. Fra le prese si fa quella con meno carte.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#3dcaf4dd,Regole · Scopa a 15,regola,Si gioca una carta e si prendono le carte che con lei fanno 15. La carta uguale non si prende. Fra le prese possibili si sceglie.,,regola: circa 20 parole al massimo
 30-regole-scopa-15#ec02107d,Regole · Scopa a 15,regola,"Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a 11.",,regola: circa 20 parole al massimo
 30-regole-scopa-15#d884b8cc,Regole · Scopa a 15,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
 30-regole-scopa-15#892bfe6d,Regole · Scopa a 15,regola,"Si usa il mazzo da 40 carte. In 2 o in 3 ognuno gioca per sé, in 4 si gioca a coppie.",,regola: circa 20 parole al massimo
 30-regole-scopa-15#51261a91,Regole · Scopa a 15,regola,Ognuno riceve 3 carte e 4 vanno scoperte in tavola.,,regola: circa 20 parole al massimo
 30-regole-scopa-15#c6be9494,Regole · Scopa a 15,regola,"Quando tutti hanno finito le carte in mano, se ne danno altre 3 a testa.",,regola: circa 20 parole al massimo
 30-regole-scopa-15#205990b7,Regole · Scopa a 15,titolo di regola,Come si prende,,titolo: da 1 a 3 parole
-30-regole-scopa-15#ac89abc3,Regole · Scopa a 15,regola,"Si prende la carta uguale a quella giocata, oppure più carte che sommate fanno il suo valore, come nella scopa.",,regola: circa 20 parole al massimo
-30-regole-scopa-15#57ad010a,Regole · Scopa a 15,regola,"Si prendono anche le carte che, insieme alla carta giocata, fanno 15.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#a2105e38,Regole · Scopa a 15,regola,"Si prendono le carte che, insieme alla carta giocata, fanno 15: una carta sola o più carte.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#29670933,Regole · Scopa a 15,regola,La carta uguale e la somma della scopa non prendono: con un 7 non si prende un altro 7.,,regola: circa 20 parole al massimo
 30-regole-scopa-15#3ab54982,Regole · Scopa a 15,regola,"Se si può prendere, si deve prendere.",,regola: circa 20 parole al massimo
-30-regole-scopa-15#f0062bcd,Regole · Scopa a 15,regola,"Fra le prese possibili si deve fare quella con meno carte. Se ce n’è più d’una con lo stesso numero di carte, si sceglie.",,regola: circa 20 parole al massimo
-30-regole-scopa-15#2f4a0a73,Regole · Scopa a 15,regola,"In tavola ci sono asso, tre, quattro, cinque e fante. Giochi un 6: prendi asso e fante (6 + 1 + 8 fa 15), oppure quattro e cinque. Non puoi prendere asso, tre e cinque, perché sono tre carte.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#b6061677,Regole · Scopa a 15,regola,"Se le prese possibili sono più d’una, si sceglie quale fare.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#5b221b4f,Regole · Scopa a 15,regola,"In tavola ci sono un sette, un otto, un cinque e un tre. Giochi un 7: prendi l’otto (7 + 8 fa 15), oppure il cinque e il tre (7 + 5 + 3 fa 15). Il sette non lo puoi prendere.",,regola: circa 20 parole al massimo
 30-regole-scopa-15#c39ec281,Regole · Scopa a 15,titolo di regola,Scopa,,titolo: da 1 a 3 parole | compare 4 volte
 30-regole-scopa-15#699e1683,Regole · Scopa a 15,regola,Chi prende tutte le carte in tavola fa **scopa**: vale 1 punto.,,**parola** = grassetto | regola: circa 20 parole al massimo
 30-regole-scopa-15#531e65c8,Regole · Scopa a 15,regola,Con l’ultima carta della smazzata non si fa scopa.,,regola: circa 20 parole al massimo
@@ -5452,9 +5452,9 @@
 35-prova-comune#c8725455,Giro di prova · comune,frase,"Poi confrontate le parole. Se più giocatori hanno scritto la stessa parola, ognuno prende metà dei punti.",,
 35-prova-comune#6207ea30,Giro di prova · comune,frase,Con {1} prendi {2}: insieme fanno 15.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(a.card) · {2} = elenco(a.take)"
 35-prova-comune#6d4fed18,Giro di prova · comune,frase,In tavola ci sono 4 carte scoperte.,,
-35-prova-comune#43984500,Giro di prova · comune,frase,"Con una carta prendi quella uguale, quelle che sommate fanno il suo valore, oppure quelle che con lei fanno 15.",,
+35-prova-comune#ca832ffa,Giro di prova · comune,frase,Con una carta prendi le carte che con lei fanno 15. La carta uguale non si prende.,,
 35-prova-comune#535ed8f5,Giro di prova · comune,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
-35-prova-comune#0a773f60,Giro di prova · comune,frase,{1} Fra le prese possibili si fa quella con meno carte.,,Lascia {1}: il programma ci mette un valore. {1} = diceUltima(st)
+35-prova-comune#aed1d256,Giro di prova · comune,frase,"{1} Se puoi prendere in più modi, scegli tu.",,Lascia {1}: il programma ci mette un valore. {1} = diceUltima(st)
 35-prova-comune#7f049bf9,Giro di prova · comune,frase,"Chi svuota la tavola fa scopa. Alla fine si contano carte, denari, settebello, primiera e scope. Vince chi arriva a {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
 35-prova-cucu#3541d2e6,Giro di prova · Cucù,frase,"Hai una carta sola e gli altri non la vedono. Il re è la più alta, l’asso la più bassa.",,
 35-prova-cucu#675632f9,Giro di prova · Cucù,frase,è basso: tocca «Cambio». Dai la carta a {1} e prendi la sua.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.next)"

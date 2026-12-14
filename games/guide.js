@@ -1431,20 +1431,20 @@ export const GUIDE = Object.freeze({
   // Scopa a 15, Cirulla, Traversone (14/12/2026): regole da fonti accertate in
   // docs/gaming-hub/ricerca/regole-da-fonti-accertate.md §6-§8, controllate sui motori (games/<id>/rules.js)
   'scopa-15': {
-    chiave: 'Si prendono anche le carte che, con quella giocata, fanno 15. Fra le prese si fa quella con meno carte.',
+    chiave: 'Si prendono solo le carte che, con quella giocata, fanno 15. La carta uguale non si prende.',
     esempio: { riga: 'Il 6 con l’asso e il fante fa 15: li prende.', presi: ['B1', 'C8'],
       carte: [{ chi: 'Giochi', carte: ['D6'] }, { chi: 'In tavola', carte: ['B1', 'C8', 'S3'] }] },
     breve: [
       { ico: 'mazziere', testo: 'Si danno 3 carte a testa e 4 scoperte in tavola.' },
-      { ico: 'prese', testo: 'La carta prende l’uguale, la somma o quelle che con lei fanno 15.' },
-      { ico: 'carte', testo: 'Fra le prese possibili si fa quella con meno carte.' },
+      { ico: 'prese', testo: 'La carta prende quelle che con lei fanno 15.' },
+      { ico: 'carte', testo: 'La carta uguale non si prende. Fra le prese si sceglie.' },
       { ico: 'scopa', testo: 'Chi svuota la tavola fa scopa: 1 punto.' },
       { ico: 'traguardo', testo: 'Finito il mazzo si contano i punti. Vince chi arriva a 11.' },
     ],
     punti: PUNTI_SCOPA,
     passi: [
       'Si danno 3 carte a testa e 4 scoperte in tavola. Finite le carte in mano, se ne danno altre 3.',
-      'Si gioca una carta e si prende quella uguale, più carte che sommate fanno il suo valore, oppure più carte che con lei fanno 15. Fra le prese si fa quella con meno carte.',
+      'Si gioca una carta e si prendono le carte che con lei fanno 15. La carta uguale non si prende. Fra le prese possibili si sceglie.',
       'Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a 11.',
     ],
     sezioni: [
@@ -1454,13 +1454,13 @@ export const GUIDE = Object.freeze({
         'Quando tutti hanno finito le carte in mano, se ne danno altre 3 a testa.',
       ] },
       { titolo: 'Come si prende', punti: [
-        'Si prende la carta uguale a quella giocata, oppure più carte che sommate fanno il suo valore, come nella scopa.',
-        'Si prendono anche le carte che, insieme alla carta giocata, fanno 15.',
+        'Si prendono le carte che, insieme alla carta giocata, fanno 15: una carta sola o più carte.',
+        'La carta uguale e la somma della scopa non prendono: con un 7 non si prende un altro 7.',
         'Se si può prendere, si deve prendere.',
-        'Fra le prese possibili si deve fare quella con meno carte. Se ce n’è più d’una con lo stesso numero di carte, si sceglie.',
+        'Se le prese possibili sono più d’una, si sceglie quale fare.',
       ], esempio: {
-        testo: 'In tavola ci sono asso, tre, quattro, cinque e fante. Giochi un 6: prendi asso e fante (6 + 1 + 8 fa 15), oppure quattro e cinque. Non puoi prendere asso, tre e cinque, perché sono tre carte.',
-        carte: [{ chi: 'Giochi', carte: ['D6'] }, { chi: 'In tavola', carte: ['B1', 'C3', 'S4', 'B5', 'C8'] }],
+        testo: 'In tavola ci sono un sette, un otto, un cinque e un tre. Giochi un 7: prendi l’otto (7 + 8 fa 15), oppure il cinque e il tre (7 + 5 + 3 fa 15). Il sette non lo puoi prendere.',
+        carte: [{ chi: 'Giochi', carte: ['D7'] }, { chi: 'In tavola', carte: ['C7', 'S8', 'B5', 'C3'] }],
       } },
       { titolo: 'Scopa', punti: [
         'Chi prende tutte le carte in tavola fa **scopa**: vale 1 punto.',

@@ -156,7 +156,7 @@ export const CATALOG = Object.freeze([
     giocatori: '2, 3 o 4', durata: [30, 45], difficolta: 'media', mazzo: 'napoletano',
     computer: { posti: 2, scelte: [2, 3, 4] }, emblema: ['C7', 'D1'] },
   { id: 'scopa-15', name: 'Scopa a 15', categoria: 'classici', famiglia: 'tavolo', ordine: 12, stato: 'gioca', seme: 'D',
-    tagline: 'È la scopa in cui si prendono anche le carte che, con quella giocata, fanno 15.',
+    tagline: 'È la scopa in cui si prendono solo le carte che, con quella giocata, fanno 15.',
     giocatori: '2, 3 o 4', durata: [15, 25], difficolta: 'media', mazzo: 'napoletano',
     computer: { posti: 2, scelte: [2, 3, 4] }, emblema: ['C5', 'D10'] },
   { id: 'traversone', name: 'Traversone', categoria: 'classici', famiglia: 'prese', ordine: 13, stato: 'gioca', seme: 'B',

@@ -26,8 +26,9 @@ test('scopa a 15: il gioco rispetta il contratto e ha le varianti con fonte', ()
   validateGame(scopa15);
   assert.equal(scopa15.id, 'scopa-15');
   assert.deepEqual(scopa15.players.allowed, [2, 3, 4]);
-  assert.equal(OPZIONI_SCOPA_15.presa.default, 'quindici');
-  assert.deepEqual(OPZIONI_SCOPA_15.presa.values, ['quindici', 'libera', 'solo15', 'asso', 'undici']);
+  // la base è «Solo a 15» (pagat, prima versione; le piattaforme e le app, ricerca del 14/12/2026)
+  assert.equal(OPZIONI_SCOPA_15.presa.default, 'solo15');
+  assert.deepEqual(OPZIONI_SCOPA_15.presa.values, ['solo15', 'libera', 'quindici', 'asso', 'undici']);
   assert.deepEqual(OPZIONI_SCOPA_15.punti.values, [11, 16, 21, 31]);
   assert.ok(!('treRe' in scopa15.options), 'la regola dei tre re qui non c’è');
   assert.ok(OPZIONI_SCOPA_15.presa.help.startsWith('Di solito'));
@@ -41,17 +42,29 @@ test('scopa a 15: i gruppi che fanno un numero', () => {
   assert.deepEqual(gruppi(['D1'], 0), []);
 });
 
-test('scopa a 15: di solito uguale, somma o 15, e fra le prese quella con meno carte', () => {
+test('scopa a 15: di solito solo a 15, e fra le prese si sceglie', () => {
+  // l'esempio della guida: in tavola sette, otto, cinque e tre; il sette prende l'otto o il cinque e il tre, mai il sette
+  assert.deepEqual(prese15('D7', ['C7', 'S8', 'B5', 'C3']).map((g) => g.join()).sort(), ['B5,C3', 'S8']);
+  // l'esempio di BGA: il re prende il cinque, oppure l'asso e il quattro
+  assert.deepEqual(prese15('D10', ['C5', 'S1', 'B4']).map((g) => g.join()).sort(), ['B4,S1', 'C5']);
+  // a scelta anche il gruppo con più carte: asso, tre e cinque con il sei
+  assert.deepEqual(prese15('S6', ['D1', 'S3', 'B4', 'C5', 'D8']).length, 3);
+  assert.deepEqual(prese15('D7', ['C7']), [], 'la carta uguale non prende');
+  assert.deepEqual(prese15('D7', ['C3', 'S4']), [], 'la somma non prende');
+});
+
+test('scopa a 15: «Con meno carte», uguale, somma o 15, e fra le prese quella con meno carte', () => {
   // l'esempio di Wikipedia: in tavola asso, tre, quattro, cinque e fante; il sei prende asso e fante o quattro e cinque
   const t = ['D1', 'S3', 'B4', 'C5', 'D8'];
+  const meno = { presa: 'quindici' };
   // (asso e cinque è la presa per somma, anche questa di due carte; l'esempio di Wikipedia parla solo dei 15)
-  assert.deepEqual(prese15('S6', t), [['C5', 'D1'], ['D1', 'D8'], ['B4', 'C5']], 'non asso, tre e cinque');
+  assert.deepEqual(prese15('S6', t, meno), [['C5', 'D1'], ['D1', 'D8'], ['B4', 'C5']], 'non asso, tre e cinque');
   assert.deepEqual(prese15('S6', t, { presa: 'libera' }).length, 4, 'a scelta anche asso, tre e cinque e il gruppo da 6');
   // la carta uguale è una presa di una carta sola: vince sul resto
-  assert.deepEqual(prese15('D7', ['C7', 'S3', 'B4', 'C8']), [['C7'], ['C8']]);
+  assert.deepEqual(prese15('D7', ['C7', 'S3', 'B4', 'C8'], meno), [['C7'], ['C8']]);
   // il re prende il cinque (15) anche con tre re in tavola
-  assert.deepEqual(prese15('D10', ['C10', 'S10', 'B10', 'C5']), [['B10'], ['C10'], ['S10'], ['C5']]);
-  assert.deepEqual(prese15('D2', ['C5', 'S6']), [], 'niente da prendere');
+  assert.deepEqual(prese15('D10', ['C10', 'S10', 'B10', 'C5'], meno), [['B10'], ['C10'], ['S10'], ['C5']]);
+  assert.deepEqual(prese15('D2', ['C5', 'S6'], meno), [], 'niente da prendere');
   for (const g of prese15('D3', ['C1', 'C2', 'S4', 'B5', 'B6', 'S9'], { presa: 'libera' })) assert.ok(somma(g) === 3 || somma(g) === 12);
 });
 
@@ -105,7 +118,7 @@ test('scopa a 15: le viste non mostrano le carte degli altri, il mazzo o i mazze
         for (const c of s.hands[seat]) assert.ok(!tv.includes(`"${c}"`), `la TV contiene ${c}`);
         for (const key of ['"stock"', '"rng"', '"hands"', '"won"']) assert.ok(!json.includes(key), `la vista contiene ${key}`);
       }
-      assert.equal(m.view(null).rules.presa, 'quindici');
+      assert.equal(m.view(null).rules.presa, 'solo15');
       const t = m.status().turn;
       if (t == null) m.act(0, { type: 'avanti' }); else { const l = m.legal(t); m.act(t, l[rng.int(l.length)]); }
     }

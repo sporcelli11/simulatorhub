@@ -35,6 +35,8 @@ const leggi = (p) => p.evaluate(() => ({
   fine: !!document.querySelector('[data-guida="gioca"]'),
   stato: document.querySelector('.guida-stato')?.textContent || '',
   anelli: document.querySelectorAll('.guida-anello').length,
+  // la mano disegnata della prima partita (gesti.js) non c'entra con il giro di prova: trascinava un'altra carta
+  aiuto: !!document.querySelector('.gesti-aiuto'),
 }));
 /** L'anello numero j: centro, se sta nello schermo, e che cosa c'è sotto il centro. */
 const anello = (p, j) => p.evaluate((j) => {
@@ -52,6 +54,7 @@ async function giro(p, dove, foto){
     await p.waitForTimeout(250);
     const i = await leggi(p);
     const chiave = i.conto + i.testo;
+    if (i.aiuto) throw new Error(`passo ${i.conto}: nel giro di prova compare la mano disegnata del primo trascinamento`);
     if (chiave !== ultimo){ ultimo = chiave; fermo = 0; visti.push({ conto: i.conto, testo: i.testo }); if (foto) await p.screenshot({ path: `${OUT}prova-${dove}-${String(visti.length).padStart(2, '0')}.png` }); }
     else if (++fermo > 60) throw new Error(`fermo al passo ${i.conto}: «${i.testo}» (${i.stato || 'senza stato'}, ${i.anelli} anelli)`);
     if (i.fine) return visti;
@@ -112,6 +115,7 @@ for (const id of giochi){
       if (await p.$('.guida-prova')) throw new Error('dopo «Chiudi» la guida è ancora lì');
       if (!new URL(p.url()).hash.startsWith(`#/gioco/${id}`)) throw new Error(`dopo «Chiudi» si è a ${new URL(p.url()).hash}`);
       const dopo = await p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('desco.') && !/^desco\.(aiuto\.|animale$|colore$|nome$)/.test(k)).sort()));
+      if (await p.evaluate(() => localStorage.getItem('desco.aiuto.trascina'))) throw new Error('il giro di prova ha segnato come già vista la mano disegnata del primo trascinamento');
       if (dopo !== prima) throw new Error(`il giro di prova ha cambiato i ricordi del telefono:\n${prima}\n${dopo}`);
       const tavoli = prese.filter((u) => /\/t\/|tavolo|table/i.test(u));
       if (tavoli.length) throw new Error(`il giro di prova ha aperto una connessione: ${tavoli.join(', ')}`);
