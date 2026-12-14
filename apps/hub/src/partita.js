@@ -117,6 +117,9 @@ export const SENZA_FONTE = Object.freeze({
   scopa: 'carte-italiane.md, scheda 19: non lo dice',
   scopone: 'carte-italiane.md, scheda 20: «Le prese già fatte restano coperte (la memoria è il gioco: non offrire lo storico)»',
   rubamazzo: 'carte-italiane.md, scheda 24, e giochi-delle-feste.md §5.8: si vede la carta in cima a ogni mazzetto (è già sul tavolo); dell’ultima presa non dicono',
+  'scopa-15': 'regole-da-fonti-accertate.md §6 (Wikipedia, pagat): non lo dicono',
+  cirulla: 'regole-da-fonti-accertate.md §7 (pagat, Wikipedia): non lo dicono',
+  traversone: 'regole-da-fonti-accertate.md §8: Wikipedia «Durante il gioco è fatto divieto di guardare e contare le prese fatte, proprie e altrui, fatta eccezione per la prima mano»',
 });
 /** Le carte dell'ultima presa nella vista: la presa intera (Briscola, Tressette: lastTrick) oppure la carta giocata con
  *  le carte prese (Scopa, Scopone, Rubamazzo: last). → [carte] */
@@ -166,7 +169,7 @@ export function adattaBarra(radice = document){
  * i tuoi nella barra, stanno solo sulla TV. Senza TV non cambia niente. Cucù, Sette e mezzo, Burraco, Scala 40 e
  * Mercante restano come sono: lì i posti sono il gioco (le carte da scambiare, i giochi a cui attaccare).
  */
-export const ESSENZIALE_CON_TV = Object.freeze(['briscola', 'tressette', 'scopa', 'scopone', 'rubamazzo']);
+export const ESSENZIALE_CON_TV = Object.freeze(['briscola', 'tressette', 'scopa', 'scopone', 'rubamazzo', 'scopa-15', 'cirulla']);
 export function essenziale(st){
   return st?.table?.phase !== 'fine' && st?.me?.seat != null && st.table.tv > 0 && ESSENZIALE_CON_TV.includes(st.table.game);
 }

@@ -20,8 +20,8 @@
 // Nei testi mai parole di denaro: dove la tradizione usa una posta ci sono gettoni senza valore.
 
 export const SCAFFALI = Object.freeze([
-  { id: 'classici', name: 'Classici', nota: 'Da 1 a 6 giocatori, anche a coppie.',
-    intro: 'Da 1 a 6 giocatori, anche a coppie.' },
+  { id: 'classici', name: 'Classici', nota: 'Da 1 a 8 giocatori, anche a coppie.',
+    intro: 'Da 1 a 8 giocatori, anche a coppie.' },
   { id: 'natale', name: 'Giochi di Natale', nota: 'Fino a 30 giocatori.',
     intro: 'Fino a 30 giocatori.' },
   { id: 'tavolo', name: 'Da tavolo', nota: 'Pedine, tessere e dadi.',
@@ -149,6 +149,20 @@ export const CATALOG = Object.freeze([
     tagline: 'Si gioca in cinque. Chi vince l’asta chiama una carta: chi ce l’ha è il suo compagno segreto.',
     giocatori: '5', durata: [30, 45], difficolta: 'impegnativa', mazzo: 'napoletano',
     computer: { posti: 5, scelte: [5] }, emblema: ['S10', 'S3'] },
+  // Cirulla, Scopa a 15 e Traversone (14/12/2026): regole da fonti accertate in
+  // docs/gaming-hub/ricerca/regole-da-fonti-accertate.md §6-§8. durata: stime, non misurate.
+  { id: 'cirulla', name: 'Cirulla', categoria: 'classici', famiglia: 'tavolo', ordine: 11, stato: 'gioca', seme: 'C',
+    tagline: 'È la scopa genovese: si prende anche a 15, l’asso prende tutto e con carte basse si bussa.',
+    giocatori: '2, 3 o 4', durata: [30, 45], difficolta: 'media', mazzo: 'napoletano',
+    computer: { posti: 2, scelte: [2, 3, 4] }, emblema: ['C7', 'D1'] },
+  { id: 'scopa-15', name: 'Scopa a 15', categoria: 'classici', famiglia: 'tavolo', ordine: 12, stato: 'gioca', seme: 'D',
+    tagline: 'È la scopa in cui si prendono anche le carte che, con quella giocata, fanno 15.',
+    giocatori: '2, 3 o 4', durata: [15, 25], difficolta: 'media', mazzo: 'napoletano',
+    computer: { posti: 2, scelte: [2, 3, 4] }, emblema: ['C5', 'D10'] },
+  { id: 'traversone', name: 'Traversone', categoria: 'classici', famiglia: 'prese', ordine: 13, stato: 'gioca', seme: 'B',
+    tagline: 'È il tressette a perdere: si cerca di non prendere punti. L’asso di bastoni vale 11.',
+    giocatori: 'da 3 a 8', durata: [30, 60], difficolta: 'media', mazzo: 'napoletano',
+    computer: { posti: 4, scelte: [3, 4, 5, 6, 7, 8] }, emblema: ['B1'] },
   // ---- Da soli (fase 6) ----
   // solo: si gioca in una persona. Il tocco sul gioco apre subito il tavolo, senza chiedere «con chi» e senza codice
   // (come contro il computer: funziona anche senza rete). durata: stima, non misurata.

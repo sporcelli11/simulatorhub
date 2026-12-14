@@ -1,0 +1,48 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-cirulla#5539b308,Cirulla · regole del motore,nome,Cirulla,,
+10-gioco-cirulla#c0df26b8,Cirulla · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
+10-gioco-cirulla#d826604d,Cirulla · scelte prima del via,opzione (scelta),51 punti,,
+10-gioco-cirulla#ec41f363,Cirulla · scelte prima del via,opzione (scelta),26 punti,,
+10-gioco-cirulla#991f8a68,Cirulla · scelte prima del via,opzione (scelta),101 punti,,
+10-gioco-cirulla#fdc3a77b,Cirulla · scelte prima del via,opzione (spiegazione),"Di solito si gioca fino a 51 punti. Con 26 la partita è corta, con 101 lunga.",,
+10-gioco-cirulla#23f311f3,Cirulla · scelte prima del via,opzione (domanda),Con la carta uguale in tavola?,,domanda breve
+10-gioco-cirulla#5d208be5,Cirulla · scelte prima del via,opzione (scelta),Si sceglie la presa,,
+10-gioco-cirulla#ac27594e,Cirulla · scelte prima del via,opzione (scelta),Si prende quella,,
+10-gioco-cirulla#a7446f4c,Cirulla · scelte prima del via,opzione (spiegazione),"Di solito chi gioca sceglie fra tutte le prese. Con «Si prende quella», se in tavola c’è una carta uguale non si prende una somma (la presa a 15 resta).",,
+10-gioco-cirulla#0ff69e53,Cirulla · scelte prima del via,opzione (domanda),Tre carte uguali e basse?,,domanda breve
+10-gioco-cirulla#622998e9,Cirulla · scelte prima del via,opzione (scelta),10 scope,,
+10-gioco-cirulla#731fc5f6,Cirulla · scelte prima del via,opzione (scelta),13 scope,,
+10-gioco-cirulla#139170f4,Cirulla · scelte prima del via,opzione (spiegazione),Di solito tre carte uguali fanno 10 scope anche se sommano 9 o meno. Con «13 scope» si contano tutte e due le bussate: 10 più 3.,,
+10-gioco-cirulla#b685ab0c,Cirulla · regole del motore,errore,La mano è finita: ora si danno le carte.,,
+10-gioco-cirulla#a4018cde,Cirulla · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-cirulla#7c1fb200,Cirulla · regole del motore,errore,Hai già bussato.,,
+10-gioco-cirulla#24984fcf,Cirulla · regole del motore,errore,Con queste carte non puoi bussare.,,
+10-gioco-cirulla#448181c7,Cirulla · regole del motore,errore,Non hai questa carta in mano.,,
+10-gioco-cirulla#90386c19,Cirulla · regole del motore,errore,Con questa carta non puoi prendere così.,,
+10-gioco-cirulla#14655a9b,Cirulla · partita,etichetta,scopa,,
+10-gioco-cirulla#aacd3103,Cirulla · partita,etichetta,scope,,
+10-gioco-cirulla#c15d30e1,Cirulla · partita,etichetta,Bussi,,
+10-gioco-cirulla#16029670,Cirulla · partita,etichetta,La matta vale {1},,Lascia {1}: il programma ci mette un valore. {1} = m
+10-gioco-cirulla#19f51028,Cirulla · partita,frase,"Il sette di coppe, la matta, vale {1}",,Lascia {1}: il programma ci mette un valore. {1} = m
+10-gioco-cirulla#ffb79a93,Cirulla · partita,titolo,30 in tavola,,titolo: al massimo 3 parole
+10-gioco-cirulla#edf7345d,Cirulla · partita,titolo,15 in tavola,,titolo: al massimo 3 parole
+10-gioco-cirulla#b44892b7,Cirulla · partita,etichetta,Tu,,
+10-gioco-cirulla#a576c019,Cirulla · partita,titolo,Busso,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-cirulla#ac75c890,Cirulla · partita,etichetta,Piccola,,
+10-gioco-cirulla#35a649e2,Cirulla · partita,etichetta,fino al {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = s.piccola[t] · {2} = piu(s.piccola[t])"
+10-gioco-cirulla#0b6d3bae,Cirulla · partita,etichetta,Grande,,
+10-gioco-cirulla#875bddb1,Cirulla · partita,etichetta,sì{1},,Lascia {1}: il programma ci mette un valore. {1} = piu(5)
+10-gioco-cirulla#5fdba39f,Cirulla · partita,etichetta,Bussate,,
+10-gioco-cirulla#07c59175,Cirulla · partita,etichetta,Cappotto,,compare 2 volte
+10-gioco-cirulla#01773af6,Cirulla · partita,etichetta,tutti i denari,,
+10-gioco-cirulla#3b68fb08,Cirulla · partita,etichetta,Piccola +{1},,Lascia {1}: il programma ci mette un valore. {1} = s.piccola[t]
+10-gioco-cirulla#ea22f43d,Cirulla · partita,etichetta,Grande +5,,
+10-gioco-cirulla#adaee0f5,Cirulla · partita,etichetta,Bussate +{1},,Lascia {1}: il programma ci mette un valore. {1} = s.bussate[t]
+10-gioco-cirulla#4354184e,Cirulla · partita,voce per lettore di schermo,Busso: {1},,"Lascia {1}: il programma ci mette un valore. {1} = scopeN(scopeDi(st, bs[0])) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-cirulla#780612a5,Cirulla · partita,voce per lettore di schermo,Busso: quanto vale la matta,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-cirulla#705d6856,Cirulla · partita,voce per lettore di schermo,La matta vale {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = a.valore · {2} = scopeN(scopeDi(st, a)) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-cirulla#57386c9f,Cirulla · partita,etichetta,Puoi bussare: {1},,"Lascia {1}: il programma ci mette un valore. {1} = scopeN(scopeDi(st, bs[0]))"
+10-gioco-cirulla#7cf23453,Cirulla · partita,domanda,Busso: quanto vale la matta?,,
+10-gioco-cirulla#394da1f3,Cirulla · partita,frase,Cappotto: {1} {2} preso tutti i denari.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeParte(st, t)) · {2} = v.seats === 4 ? 'hanno' : 'ha'"
+10-gioco-cirulla#898dba66,Cirulla · partita,etichetta,hanno,,
+10-gioco-cirulla#f9fc27b9,Cirulla · partita,etichetta,ha,,

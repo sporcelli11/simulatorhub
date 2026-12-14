@@ -1,0 +1,7 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-cirulla#3fffb133,Giro di prova · Cirulla,frase,"In tavola ci sono 4 carte. Si prende la carta uguale, la somma, oppure le carte che con la tua fanno 15.",,
+35-prova-cirulla#adf8d5b7,Giro di prova · Cirulla,frase,Le tue 3 carte sommano {1}: con 9 o meno bussi e fai 3 scope. Le carte restano scoperte.,,"Lascia {1}: il programma ci mette un valore. {1} = (st.view.hand || []).reduce((t, c) => t + rankOf(c), 0)"
+35-prova-cirulla#9a4cfa12,Giro di prova · Cirulla,frase,"Se in tavola non c’è un asso, l’asso prende tutte le carte: è scopa.",,
+35-prova-cirulla#535ed8f5,Giro di prova · Cirulla,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-cirulla#1f77feef,Giro di prova · Cirulla,frase,{1} Il sette di coppe è la matta: per bussare vale quanto ti serve.,,Lascia {1}: il programma ci mette un valore. {1} = diceUltima(st)
+35-prova-cirulla#1fe99133,Giro di prova · Cirulla,frase,"Si contano scope, carte, denari, settebello e primiera, più la piccola e la grande di denari. Vince chi arriva a {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.target

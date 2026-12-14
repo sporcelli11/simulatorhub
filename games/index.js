@@ -46,6 +46,11 @@ import { chooseMove as diecimilaBot } from './diecimila/bot.js';
 import { chooseMove as dominoBot } from './domino/bot.js';
 import briscolaChiamata from './briscola-chiamata/rules.js';
 import { chooseMove as briscolaChiamataBot } from './briscola-chiamata/bot.js';
+import scopa15 from './scopa-15/rules.js';
+import cirulla from './cirulla/rules.js';
+import { chooseMove as cirullaBot } from './cirulla/bot.js';
+import traversone from './traversone/rules.js';
+import { chooseMove as traversoneBot } from './traversone/bot.js';
 
 export const GAMES = Object.freeze({
   briscola: { rules: briscola, bot: briscolaBot },
@@ -73,4 +78,8 @@ export const GAMES = Object.freeze({
   domino: { rules: domino, bot: dominoBot },
   diecimila: { rules: diecimila, bot: diecimilaBot },
   'briscola-chiamata': { rules: briscolaChiamata, bot: briscolaChiamataBot },
+  // la Scopa a 15 usa il computer della Scopa: valoriScopa legge view.rules.presa
+  'scopa-15': { rules: scopa15, bot: scopaBot },
+  cirulla: { rules: cirulla, bot: cirullaBot },
+  traversone: { rules: traversone, bot: traversoneBot },
 });

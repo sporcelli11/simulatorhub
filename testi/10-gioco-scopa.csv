@@ -5,16 +5,16 @@
 10-gioco-scopa#34998156,Scopa · regole del motore,frase,"Sì: chi prende il re di denari fa un punto, come per il settebello.",,
 10-gioco-scopa#df54a5ef,Scopa · regole del motore,domanda,Napola?,,
 10-gioco-scopa#20255696,Scopa · regole del motore,frase,"Sì: chi prende l’asso, il due e il tre di denari fa un punto per ogni carta di denari in fila a partire dall’asso.",,
+10-gioco-scopa#c0df26b8,Scopa · regole del motore,frase,Si gioca fino a,,
+10-gioco-scopa#beac461d,Scopa · regole del motore,etichetta,11 punti,,
+10-gioco-scopa#502a47c2,Scopa · regole del motore,etichetta,16 punti,,
+10-gioco-scopa#818113b1,Scopa · regole del motore,etichetta,21 punti,,
+10-gioco-scopa#c7bfbeec,Scopa · regole del motore,frase,Con più punti si gioca più a lungo.,,
+10-gioco-scopa#d1a9f134,Scopa · regole del motore,domanda,Tre o quattro re in tavola all’inizio?,,
+10-gioco-scopa#886b5f0a,Scopa · regole del motore,frase,Si ridanno le carte,,
+10-gioco-scopa#98bd5048,Scopa · regole del motore,frase,Si gioca lo stesso,,
+10-gioco-scopa#1ab5d2a2,Scopa · regole del motore,frase,"Se fra le 4 carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridanno le carte.",,
 10-gioco-scopa#c39ec281,Scopa · regole del motore,nome,Scopa,,compare 2 volte
-10-gioco-scopa#c0df26b8,Scopa · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
-10-gioco-scopa#beac461d,Scopa · scelte prima del via,opzione (scelta),11 punti,,
-10-gioco-scopa#502a47c2,Scopa · scelte prima del via,opzione (scelta),16 punti,,
-10-gioco-scopa#818113b1,Scopa · scelte prima del via,opzione (scelta),21 punti,,
-10-gioco-scopa#c7bfbeec,Scopa · scelte prima del via,opzione (spiegazione),Con più punti si gioca più a lungo.,,
-10-gioco-scopa#d1a9f134,Scopa · scelte prima del via,opzione (domanda),Tre o quattro re in tavola all’inizio?,,domanda breve
-10-gioco-scopa#886b5f0a,Scopa · scelte prima del via,opzione (scelta),Si ridanno le carte,,
-10-gioco-scopa#98bd5048,Scopa · scelte prima del via,opzione (scelta),Si gioca lo stesso,,
-10-gioco-scopa#1ab5d2a2,Scopa · scelte prima del via,opzione (spiegazione),"Se fra le 4 carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridanno le carte.",,
 10-gioco-scopa#b685ab0c,Scopa · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-scopa#a4018cde,Scopa · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-scopa#448181c7,Scopa · regole del motore,errore,Non hai questa carta in mano.,,
@@ -24,6 +24,7 @@
 10-gioco-scopa#aacd3103,Scopa · partita,etichetta,scope,,
 10-gioco-scopa#f4c4ee6e,Scopa · partita,etichetta,punto,,compare 4 volte
 10-gioco-scopa#2aa83b7b,Scopa · partita,etichetta,punti,,compare 4 volte
+10-gioco-scopa#cc97c29a,Scopa · partita,etichetta,con la matta,,
 10-gioco-scopa#14c65146,Scopa · partita,etichetta,con l’asso,,
 10-gioco-scopa#dcfd653e,Scopa · partita,etichetta,con il {1},,Lascia {1}: il programma ci mette un valore. {1} = valore(c)
 10-gioco-scopa#644f0b1c,Scopa · partita,frase,Scopa!,,compare 2 volte

@@ -1,0 +1,51 @@
+/* Cirulla · il tavolo è quello della Scopa (games/scopa/ui.js, creaScopaUI): le classi .sc-* e il loro aspetto vengono
+   da games/scopa/style.css. Qui ci sono:
+   1. le regole di disposizione della Scopa che portano il nome del gioco (.tel.gioco-scopa…), copiate con il nome della
+      Cirulla (CLAUDE.md: ogni regola di disposizione porta il nome del gioco; mai .tel.compatto da solo). Sono una
+      copia esatta: la prova test/games/cirulla.test.mjs («stile») controlla che ci siano tutte. Se cambi una regola
+      della Scopa, cambiala anche qui e nella Scopa a 15;
+   2. i pezzi della Cirulla (.cr-*): le carte bussate scoperte al posto di chi ha bussato, la matta che vale un altro
+      numero (anello d'oro, targhetta sotto la tavola), i pulsanti per bussare, la riga del cappotto. */
+
+/* ---- 1. copia delle regole della Scopa con il nome del gioco ---- */
+@media (max-height: 700px) {
+  .tel.gioco-cirulla:not(.essenziale) .mano { --cw: min(var(--cw-mano), 12.5vh); }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc-centro.sc-gioco { --sc-fuori: calc(238px + 2 * min(var(--cw-mano), 12.5vh)); }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(292px + 2 * min(var(--cw-mano), 12.5vh)); }
+}
+@media (max-width: 899px) and (max-height: 700px) and (orientation: portrait) {
+  .tel.gioco-cirulla:not(.essenziale) > .tel-tavolo { padding-top: 8px; padding-bottom: 4px; }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-k4, .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-k5 { --righe: 1; --fila: 5; }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6, .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7, .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 { --righe: 2; --fila: 5; --piede: 0px; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: calc(var(--cw) * .12); }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6 > .sc-tavola, .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 > .sc-tavola, .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-tavola { display: contents; }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6 > .sc-piede, .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 > .sc-piede, .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede { flex: 0 1 auto; min-width: 0; box-sizing: border-box; padding-left: 6px; max-width: calc(100% - var(--resto) * var(--cw) * 1.12 - 1px); gap: 6px; }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6 { --resto: 1; }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 { --resto: 2; }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 { --resto: 3; }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8.sc-con-mossa > .sc-piede > .sc-mazzo, .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 > .sc-piede > .sc-presa-riga + .sc-mazzo, .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede > .sc-presa-riga + .sc-mazzo { display: none; }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede > .sc-presa-riga { font-size: .875rem; }
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede > .sc-presa-riga .chi-fa-testo { -webkit-line-clamp: 3; }
+}
+@media (max-width: 899px) and (min-height: 701px) and (orientation: portrait) {
+  .tel.gioco-cirulla:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(300px + 2 * min(var(--cw-mano), 15vh)); }
+}
+
+/* ---- 2. i pezzi della Cirulla ---- */
+/* le carte bussate: scoperte e piccole al posto dei dorsi (sono di tutti, si giocano come le altre) */
+/* facce piccole (.mini-faccia): almeno 40 px sul telefono (00 §8), sovrapposte per metà accanto al nome */
+.carta.mini-faccia.cr-scoperta { --cw: 40px; display: inline-block; vertical-align: middle; box-shadow: none; margin: 0 -14px 0 0; }
+.tel-tavolo .sc-posto.p-sinistra .carta.mini-faccia.cr-scoperta, .tel-tavolo .sc-posto.p-destra .carta.mini-faccia.cr-scoperta,
+.tel-tavolo .sc.t-fila > .sc-posto .carta.mini-faccia.cr-scoperta { margin-right: -20px; }
+.carta.mini-faccia.cr-scoperta:last-child { margin-right: 0; }
+.tv-tavolo .carta.mini-faccia.cr-scoperta { --cw: 6vh; margin-right: -1.2vh; }
+/* la matta che vale un altro numero: l'anello d'oro, in tavola, in mano e fra le carte bussate */
+.carta.cr-matta { box-shadow: 0 0 0 3px var(--oro-400); }
+.tv-tavolo .carta.cr-matta { box-shadow: 0 0 0 .5vh var(--oro-400); }
+.cr-vale { display: inline-flex; align-items: center; }
+/* bussare: «Busso», oppure un pulsante per ogni valore della matta (il numero grande, le scope sotto) */
+.cr-bussa { justify-content: center; margin: 0 0 .5rem; }
+.cr-valori { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 0 0 .5rem; }
+.chip.cr-valore { flex-direction: column; gap: 0; min-width: 4.5rem; padding: .25rem .75rem; line-height: 1.1; }
+.chip.cr-valore b { font-size: 1.375rem; }
+.chip.cr-valore span { font-size: .8125rem; }
+.cr-cappotto { margin: .5rem 0 0; text-align: center; font-weight: var(--peso-forte); }

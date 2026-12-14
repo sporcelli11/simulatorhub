@@ -1428,6 +1428,194 @@ export const GUIDE = Object.freeze({
     fonti: [PG('aceten/briscola_chiamata.html', 'Briscola chiamata'), WP('Varianti_della_briscola')],
   },
   // Solitario: il solitario a sette colonne (games/solitario/rules.js dice che cosa è stato riletto sulle fonti)
+  // Scopa a 15, Cirulla, Traversone (14/12/2026): regole da fonti accertate in
+  // docs/gaming-hub/ricerca/regole-da-fonti-accertate.md §6-§8, controllate sui motori (games/<id>/rules.js)
+  'scopa-15': {
+    chiave: 'Si prendono anche le carte che, con quella giocata, fanno 15. Fra le prese si fa quella con meno carte.',
+    esempio: { riga: 'Il 6 con l’asso e il fante fa 15: li prende.', presi: ['B1', 'C8'],
+      carte: [{ chi: 'Giochi', carte: ['D6'] }, { chi: 'In tavola', carte: ['B1', 'C8', 'S3'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Si danno 3 carte a testa e 4 scoperte in tavola.' },
+      { ico: 'prese', testo: 'La carta prende l’uguale, la somma o quelle che con lei fanno 15.' },
+      { ico: 'carte', testo: 'Fra le prese possibili si fa quella con meno carte.' },
+      { ico: 'scopa', testo: 'Chi svuota la tavola fa scopa: 1 punto.' },
+      { ico: 'traguardo', testo: 'Finito il mazzo si contano i punti. Vince chi arriva a 11.' },
+    ],
+    punti: PUNTI_SCOPA,
+    passi: [
+      'Si danno 3 carte a testa e 4 scoperte in tavola. Finite le carte in mano, se ne danno altre 3.',
+      'Si gioca una carta e si prende quella uguale, più carte che sommate fanno il suo valore, oppure più carte che con lei fanno 15. Fra le prese si fa quella con meno carte.',
+      'Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a 11.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Si usa il mazzo da 40 carte. In 2 o in 3 ognuno gioca per sé, in 4 si gioca a coppie.',
+        'Ognuno riceve 3 carte e 4 vanno scoperte in tavola.',
+        'Quando tutti hanno finito le carte in mano, se ne danno altre 3 a testa.',
+      ] },
+      { titolo: 'Come si prende', punti: [
+        'Si prende la carta uguale a quella giocata, oppure più carte che sommate fanno il suo valore, come nella scopa.',
+        'Si prendono anche le carte che, insieme alla carta giocata, fanno 15.',
+        'Se si può prendere, si deve prendere.',
+        'Fra le prese possibili si deve fare quella con meno carte. Se ce n’è più d’una con lo stesso numero di carte, si sceglie.',
+      ], esempio: {
+        testo: 'In tavola ci sono asso, tre, quattro, cinque e fante. Giochi un 6: prendi asso e fante (6 + 1 + 8 fa 15), oppure quattro e cinque. Non puoi prendere asso, tre e cinque, perché sono tre carte.',
+        carte: [{ chi: 'Giochi', carte: ['D6'] }, { chi: 'In tavola', carte: ['B1', 'C3', 'S4', 'B5', 'C8'] }],
+      } },
+      { titolo: 'Scopa', punti: [
+        'Chi prende tutte le carte in tavola fa **scopa**: vale 1 punto.',
+        'Con l’ultima carta della smazzata non si fa scopa.',
+        'Alla fine, le carte rimaste in tavola vanno a chi ha preso per ultimo.',
+      ] },
+      { titolo: 'Punti e fine', punti: [
+        'A fine smazzata valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In parità quel punto non va a nessuno.',
+        'Ogni scopa vale 1 punto in più.',
+        PRIMIERA,
+        'Vince chi arriva a 11 con più punti degli altri. Se si è pari, si gioca un’altra smazzata.',
+      ] },
+    ],
+    carte: 'Per prendere, le carte dall’asso (1) al 7 valgono il loro numero, il fante 8, il cavallo 9, il re 10.',
+    parole: [
+      ['Scopa', 'prendere tutte le carte in tavola.'],
+      ['Settebello', 'il sette di denari: vale 1 punto da solo.'],
+      ['Scopa a undici', 'la variante in cui al posto del 15 si prende a 11.'],
+    ],
+    fonti: [WP('Scopa_(gioco)', 'Scopa'), PG('fishing/scopa.html', 'Scopa')],
+  },
+
+  cirulla: {
+    chiave: 'Si prende anche a 15. L’asso prende tutto, se in tavola non ci sono assi. Fra le prese si sceglie.',
+    esempio: { riga: 'Il 5 prende il re: 5 + 10 fa 15.', presi: ['C10'],
+      carte: [{ chi: 'Giochi', carte: ['D5'] }, { chi: 'In tavola', carte: ['C10', 'S3'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Si danno 3 carte a testa e 4 scoperte in tavola.' },
+      { ico: 'prese', testo: 'La carta prende l’uguale, la somma o quelle che con lei fanno 15.' },
+      { ico: 'voce', testo: 'Con 3 carte che sommano 9 o meno si bussa: 3 scope.' },
+      { ico: 'scopa', testo: 'Chi svuota la tavola fa scopa: 1 punto.' },
+      { ico: 'traguardo', testo: 'Vince chi arriva a 51.' },
+    ],
+    punti: [{ nome: '1 punto l’uno', voci: [
+      { ico: 'carte', nome: 'Più carte', valore: '1' }, { carte: ['D2', 'D5', 'D9'], nome: 'Più denari', valore: '1' },
+      { carte: ['D7'], nome: 'Settebello', valore: '1' }, { carte: ['D7', 'C7', 'S7', 'B7'], nome: 'Primiera', valore: '1' },
+      { ico: 'scopa', nome: 'Ogni scopa', valore: '1' },
+    ] }, { nome: 'Denari', voci: [
+      { carte: ['D1', 'D2', 'D3'], nome: 'Piccola', valore: '3-6' }, { carte: ['D8', 'D9', 'D10'], nome: 'Grande', valore: '5' },
+    ] }, { nome: 'Bussate', voci: [
+      { carte: ['B1', 'C3', 'S4'], nome: '9 o meno', valore: '3 scope' }, { carte: ['B5', 'C5', 'S5'], nome: 'Tre uguali', valore: '10 scope' },
+    ] }],
+    puntiNota: 'Chi prende tutti e 10 i denari vince la partita.',
+    passi: [
+      'Si danno 3 carte a testa e 4 scoperte in tavola. Se fanno 15 le prende il mazziere e fa una scopa; se fanno 30, due.',
+      'Si gioca una carta e si prende la carta uguale, la somma, le carte che con lei fanno 15 o, con l’asso, tutta la tavola. Chi ha carte basse o tre carte uguali bussa e fa scope.',
+      'Si contano scope, carte, denari, settebello, primiera, piccola e grande. Vince chi arriva a 51.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Si usa il mazzo da 40 carte. In 2 o in 3 ognuno gioca per sé, in 4 si gioca a coppie.',
+        'Ognuno riceve 3 carte e 4 vanno scoperte in tavola. Finite le carte in mano, se ne danno altre 3.',
+        'Se fra le 4 carte in tavola ci sono due assi o più, si ridanno le carte.',
+        'Se le 4 carte in tavola fanno 15, il mazziere le prende e fa una scopa. Se fanno 30, fa due scope.',
+      ] },
+      { titolo: 'Come si prende', punti: [
+        'Si prende la carta uguale, oppure più carte che sommate fanno il valore di quella giocata.',
+        'Si prendono anche le carte che, insieme alla carta giocata, fanno 15.',
+        'L’asso prende tutta la tavola se in tavola non c’è un asso. In tavola vuota resta giù.',
+        'Se la carta giocata può prendere, si deve prendere. Fra le prese possibili si sceglie.',
+      ], esempio: {
+        testo: 'In tavola ci sono un 3, un 4 e un re. Giochi l’asso: in tavola non c’è un asso e prendi tutto, è scopa.',
+        carte: [{ chi: 'Giochi', carte: ['C1'] }, { chi: 'In tavola', carte: ['D3', 'S4', 'B10'] }],
+      } },
+      { titolo: 'Le bussate', punti: [
+        'Prima di giocare la prima delle 3 carte appena ricevute, chi ha 3 carte che sommano 9 o meno può bussare: fa 3 scope.',
+        'Con tre carte uguali si bussa e si fanno 10 scope. Le due bussate non si sommano.',
+        'Chi bussa mette le carte scoperte e poi le gioca come le altre. Chi gioca senza bussare ci rinuncia.',
+      ] },
+      { titolo: 'La matta', punti: [
+        'Il sette di coppe è la **matta**: per bussare e per i 15 o i 30 del mazziere vale quanto serve, da 1 a 10.',
+        'Chi bussa con la matta dice quanto vale, e vale così anche per prendere finché qualcuno non la prende.',
+        'Nel conto dei punti è sempre il sette di coppe.',
+      ] },
+      { titolo: 'Punti e fine', punti: [
+        'Ogni scopa vale 1 punto, anche quelle del mazziere e delle bussate.',
+        'Valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In parità quel punto non va a nessuno.',
+        'Piccola: chi ha asso, due e tre di denari fa 3 punti, uno in più per ogni denaro in fila, fino al sei.',
+        'Grande: chi ha fante, cavallo e re di denari fa 5 punti.',
+        'Chi prende tutti e 10 i denari vince la partita.',
+        'Vince chi arriva a 51 con più punti degli altri. Se si è pari, si gioca un’altra smazzata.',
+      ] },
+    ],
+    carte: 'Per prendere, le carte dall’asso (1) al 7 valgono il loro numero, il fante 8, il cavallo 9, il re 10.',
+    parole: [
+      ['Bussare', 'mostrare 3 carte basse o uguali e fare scope.'],
+      ['Matta', 'il sette di coppe, che per bussare vale quanto serve.'],
+      ['Piccola', 'asso, due e tre di denari, e i denari che seguono in fila.'],
+      ['Grande', 'fante, cavallo e re di denari.'],
+    ],
+    fonti: [PG('fishing/cirulla.html', 'Cirulla'), WP('Cirulla')],
+  },
+
+  traversone: {
+    chiave: 'Si cerca di prendere meno punti possibile. L’asso di bastoni vale 11.',
+    esempio: { riga: 'Non hai coppe: dai l’asso di bastoni a chi prende.',
+      carte: [{ chi: 'Anna', carte: ['C3'] }, { chi: 'Tu', carte: ['B1'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Si danno tutte le carte, lo stesso numero a testa.' },
+      { ico: 'carte', testo: 'Chi ha il seme deve rispondere. Non c’è briscola.' },
+      { ico: 'prese', testo: 'Prende la carta più alta del primo seme.' },
+      { ico: 'punti', testo: 'Ognuno prende i punti delle sue prese.' },
+      { ico: 'traguardo', testo: 'Chi arriva a 31 esce. Vince chi ha meno punti.' },
+    ],
+    punti: [{ voci: [
+      { carte: ['B1'], nome: 'Asso di bastoni', valore: '11' }, { carte: ['S1'], nome: 'Gli altri assi', valore: '1' },
+      { carte: ['S3', 'S2', 'S10'], nome: 'Tre, due e figure', valore: '1/3' },
+    ] }],
+    puntiNota: 'In una smazzata ci sono 21 punti.',
+    passi: [
+      'Si danno tutte le carte, lo stesso numero a testa. Non c’è briscola: prende la carta più alta del seme giocato per primo.',
+      'Si deve rispondere al seme. Chi non ce l’ha gioca la carta che vuole e si libera delle carte che valgono.',
+      'Ognuno prende i punti delle sue prese; chi prende l’ultima mano prende quelli che mancano a 21. Chi arriva a 31 esce, e vince chi ha meno punti.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Si usa il mazzo da 40 carte e si gioca da 3 a 8, ognuno per sé.',
+        'Tutti devono avere lo stesso numero di carte: in 3 si scarta un 4, in 6 i quattro 4.',
+        'In 7 si scartano i quattro 4 e un 5. Le carte scartate si vedono sul tavolo.',
+        'Così in 3 si hanno 13 carte, in 4 10, in 5 8, in 6 6, in 7 e in 8 5.',
+        'Comincia chi viene dopo il mazziere.',
+      ] },
+      { titolo: 'Chi prende', punti: [
+        'Non c’è briscola.',
+        'Chi ha il seme giocato per primo deve rispondere, anche se così prende punti.',
+        'Chi non ce l’ha gioca la carta che vuole, ma non prende.',
+        'Prende la carta più alta del seme giocato per primo. Chi prende gioca per primo la presa dopo.',
+        'Durante il gioco non si guardano e non si contano le prese.',
+      ], esempio: {
+        testo: 'Anna gioca il tre di coppe. Tu non hai coppe e giochi l’asso di bastoni: lo prende Anna, con i suoi 11 punti.',
+        carte: [{ chi: 'Anna', carte: ['C3'] }, { chi: 'Tu', carte: ['B1'] }],
+      } },
+      { titolo: 'Il conto', punti: [
+        'L’asso di bastoni vale 11 punti, gli altri assi 1. Tre, due, re, cavallo e fante valgono un terzo di punto ciascuno.',
+        'A fine smazzata ognuno conta i suoi punti senza i terzi: con 3 punti e un terzo se ne contano 3.',
+        'Chi ha preso l’ultima mano prende i punti che mancano a 21.',
+      ] },
+      { titolo: 'La sola', punti: [
+        'Chi prende tutti e 21 i punti fa la **sola**.',
+        'Se aveva già 21 punti o più, sceglie: toglie 21 punti dai suoi, oppure ognuno degli altri ne prende 21.',
+        'Se ne aveva meno di 21, ognuno degli altri prende 21 punti.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'Chi arriva a 31 punti o li supera esce dal gioco. Gli altri continuano e le carte si dividono fra chi resta.',
+        'Quando restano in due, vince chi ha meno punti.',
+      ] },
+    ],
+    carte: 'Dalla più forte: tre, due, asso, re, cavallo, fante, 7, 6, 5, 4.',
+    parole: [
+      ['Sola', 'prendere tutti i punti della smazzata.'],
+      ['Ultima mano', 'l’ultima presa della smazzata.'],
+    ],
+    fonti: [WP('Traversone_(gioco)', 'Traversone'), WP('Sola_(traversone)', 'Sola'), PG('tressette/ciapano.html', 'Ciapanò, Traversone')],
+  },
+
   solitario: {
     chiave: 'In una colonna vuota va solo un re.',
     esempio: { riga: 'Il 6 di cuori va sul 7 di picche.',

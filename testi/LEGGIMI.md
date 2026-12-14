@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **5400 testi** in **86 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **5704 testi** in **94 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -94,6 +94,7 @@ applicati restano al loro posto.
 | [`10-gioco-briscola.csv`](10-gioco-briscola.csv) | Briscola: partita, scelte prima del via, errori di mossa | 55 |
 | [`10-gioco-briscola-chiamata.csv`](10-gioco-briscola-chiamata.csv) | Briscola chiamata: partita, scelte prima del via, errori di mossa | 65 |
 | [`10-gioco-burraco.csv`](10-gioco-burraco.csv) | Burraco: partita, scelte prima del via, errori di mossa | 137 |
+| [`10-gioco-cirulla.csv`](10-gioco-cirulla.csv) | Cirulla: partita, scelte prima del via, errori di mossa | 47 |
 | [`10-gioco-cucu.csv`](10-gioco-cucu.csv) | Cucù: partita, scelte prima del via, errori di mossa | 159 |
 | [`10-gioco-dama.csv`](10-gioco-dama.csv) | Dama: partita, scelte prima del via, errori di mossa | 52 |
 | [`10-gioco-diecimila.csv`](10-gioco-diecimila.csv) | Diecimila: partita, scelte prima del via, errori di mossa | 60 |
@@ -107,19 +108,22 @@ applicati restano al loro posto.
 | [`10-gioco-rubamazzo.csv`](10-gioco-rubamazzo.csv) | Rubamazzo: partita, scelte prima del via, errori di mossa | 50 |
 | [`10-gioco-scacchi.csv`](10-gioco-scacchi.csv) | Scacchi: partita, scelte prima del via, errori di mossa | 66 |
 | [`10-gioco-scala-40.csv`](10-gioco-scala-40.csv) | Scala 40: partita, scelte prima del via, errori di mossa | 129 |
-| [`10-gioco-scopa.csv`](10-gioco-scopa.csv) | Scopa: partita, scelte prima del via, errori di mossa | 69 |
+| [`10-gioco-scopa.csv`](10-gioco-scopa.csv) | Scopa: partita, scelte prima del via, errori di mossa | 70 |
+| [`10-gioco-scopa-15.csv`](10-gioco-scopa-15.csv) | Scopa a 15: partita, scelte prima del via, errori di mossa | 14 |
 | [`10-gioco-scopone.csv`](10-gioco-scopone.csv) | Scopone: partita, scelte prima del via, errori di mossa | 71 |
 | [`10-gioco-sette-e-mezzo.csv`](10-gioco-sette-e-mezzo.csv) | Sette e mezzo: partita, scelte prima del via, errori di mossa | 126 |
 | [`10-gioco-solitario.csv`](10-gioco-solitario.csv) | Solitario: partita, scelte prima del via, errori di mossa | 54 |
 | [`10-gioco-tombola.csv`](10-gioco-tombola.csv) | Tombola: partita, scelte prima del via, errori di mossa | 63 |
+| [`10-gioco-traversone.csv`](10-gioco-traversone.csv) | Traversone: partita, scelte prima del via, errori di mossa | 72 |
 | [`10-gioco-trentuno.csv`](10-gioco-trentuno.csv) | Trentuno: partita, scelte prima del via, errori di mossa | 100 |
 | [`10-gioco-tressette.csv`](10-gioco-tressette.csv) | Tressette: partita, scelte prima del via, errori di mossa | 102 |
-| [`20-catalogo.csv`](20-catalogo.csv) | Catalogo: nomi dei giochi, frasi brevi, famiglie | 106 |
+| [`20-catalogo.csv`](20-catalogo.csv) | Catalogo: nomi dei giochi, frasi brevi, famiglie | 113 |
 | [`30-regole-asino.csv`](30-regole-asino.csv) | Regole di Asino | 32 |
 | [`30-regole-backgammon.csv`](30-regole-backgammon.csv) | Regole di Backgammon | 57 |
 | [`30-regole-briscola.csv`](30-regole-briscola.csv) | Regole di Briscola | 46 |
 | [`30-regole-briscola-chiamata.csv`](30-regole-briscola-chiamata.csv) | Regole di Briscola chiamata | 57 |
 | [`30-regole-burraco.csv`](30-regole-burraco.csv) | Regole di Burraco | 58 |
+| [`30-regole-cirulla.csv`](30-regole-cirulla.csv) | Regole di Cirulla | 60 |
 | [`30-regole-comuni.csv`](30-regole-comuni.csv) | Regole: frasi comuni a più giochi | 9 |
 | [`30-regole-cucu.csv`](30-regole-cucu.csv) | Regole di Cucù | 39 |
 | [`30-regole-dama.csv`](30-regole-dama.csv) | Regole di Dama | 39 |
@@ -135,17 +139,20 @@ applicati restano al loro posto.
 | [`30-regole-scacchi.csv`](30-regole-scacchi.csv) | Regole di Scacchi | 37 |
 | [`30-regole-scala-40.csv`](30-regole-scala-40.csv) | Regole di Scala 40 | 53 |
 | [`30-regole-scopa.csv`](30-regole-scopa.csv) | Regole di Scopa | 39 |
+| [`30-regole-scopa-15.csv`](30-regole-scopa-15.csv) | Regole di Scopa a 15 | 36 |
 | [`30-regole-scopone.csv`](30-regole-scopone.csv) | Regole di Scopone | 38 |
 | [`30-regole-sette-e-mezzo.csv`](30-regole-sette-e-mezzo.csv) | Regole di Sette e mezzo | 46 |
 | [`30-regole-solitario.csv`](30-regole-solitario.csv) | Regole di Solitario | 39 |
 | [`30-regole-tombola.csv`](30-regole-tombola.csv) | Regole di Tombola | 43 |
+| [`30-regole-traversone.csv`](30-regole-traversone.csv) | Regole di Traversone | 47 |
 | [`30-regole-trentuno.csv`](30-regole-trentuno.csv) | Regole di Trentuno | 48 |
 | [`30-regole-tressette.csv`](30-regole-tressette.csv) | Regole di Tressette | 52 |
 | [`35-prova-asino.csv`](35-prova-asino.csv) | Giro di prova di Asino | 4 |
 | [`35-prova-backgammon.csv`](35-prova-backgammon.csv) | Giro di prova di Backgammon | 5 |
 | [`35-prova-briscola.csv`](35-prova-briscola.csv) | Giro di prova di Briscola | 9 |
 | [`35-prova-burraco.csv`](35-prova-burraco.csv) | Giro di prova di Burraco | 6 |
-| [`35-prova-comune.csv`](35-prova-comune.csv) | Giro di prova di comune | 55 |
+| [`35-prova-cirulla.csv`](35-prova-cirulla.csv) | Giro di prova di Cirulla | 6 |
+| [`35-prova-comune.csv`](35-prova-comune.csv) | Giro di prova di comune | 61 |
 | [`35-prova-cucu.csv`](35-prova-cucu.csv) | Giro di prova di Cucù | 7 |
 | [`35-prova-dama.csv`](35-prova-dama.csv) | Giro di prova di Dama | 4 |
 | [`35-prova-diecimila.csv`](35-prova-diecimila.csv) | Giro di prova di Diecimila | 4 |
@@ -160,10 +167,11 @@ applicati restano al loro posto.
 | [`35-prova-scopone.csv`](35-prova-scopone.csv) | Giro di prova di Scopone | 5 |
 | [`35-prova-solitario.csv`](35-prova-solitario.csv) | Giro di prova di Solitario | 5 |
 | [`35-prova-tombola.csv`](35-prova-tombola.csv) | Giro di prova di Tombola | 8 |
+| [`35-prova-traversone.csv`](35-prova-traversone.csv) | Giro di prova di Traversone | 8 |
 | [`35-prova-trentuno.csv`](35-prova-trentuno.csv) | Giro di prova di Trentuno | 5 |
 | [`35-prova-tressette.csv`](35-prova-tressette.csv) | Giro di prova di Tressette | 8 |
 | [`40-giocatore.csv`](40-giocatore.csv) | Giocatore: traguardi, reazioni, frasi pronte | 49 |
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 61 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 5400 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 5704 |

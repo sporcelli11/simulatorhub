@@ -31,9 +31,9 @@ import { applicaPartita } from './progressi.js';
 const TIPI_CONSENSI = Object.keys(VERSIONI_TESTI), VERSIONI_CONSENSI = Object.values(VERSIONI_TESTI);
 
 const ID_UTENTE = /^[A-Za-z0-9_-]{8,64}$/, IMPRONTA = /^[0-9a-f]{64}$/, ID_PARTITA = /^[0-9a-f]{32}$/;
-// Giochi in cui result.points non sono i punti fatti nella partita: in Scala 40 e nel Ramino sono le penalità dell'ultima mano.
-// Nelle statistiche, per questi giochi, niente punti (solo vinte, perse, pari).
-const PUNTI_NON_SOMMABILI = new Set(['scala-40', 'ramino']);
+// Giochi in cui result.points non sono i punti fatti nella partita: in Scala 40 e nel Ramino sono le penalità dell'ultima mano,
+// nel Traversone i punti presi (vince chi ne ha meno). Nelle statistiche, per questi giochi, niente punti (solo vinte, perse, pari).
+const PUNTI_NON_SOMMABILI = new Set(['scala-40', 'ramino', 'traversone']);
 const LIVELLI = new Set(['facile', 'normale', 'bravo']);
 const ORDINE_LIVELLI = ['facile', 'normale', 'bravo'];
 const ANIMALE = /^[a-z0-9-]{1,32}$/;

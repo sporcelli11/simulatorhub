@@ -1462,6 +1462,53 @@
 10-gioco-burraco#4cd5624d,Burraco · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-burraco#f499e33c,Burraco · partita,titolo,Avete perso,,titolo: al massimo 3 parole
 10-gioco-burraco#6d9ba3b1,Burraco · partita,titolo,Hai perso,,titolo: al massimo 3 parole
+10-gioco-cirulla#5539b308,Cirulla · regole del motore,nome,Cirulla,,
+10-gioco-cirulla#c0df26b8,Cirulla · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
+10-gioco-cirulla#d826604d,Cirulla · scelte prima del via,opzione (scelta),51 punti,,
+10-gioco-cirulla#ec41f363,Cirulla · scelte prima del via,opzione (scelta),26 punti,,
+10-gioco-cirulla#991f8a68,Cirulla · scelte prima del via,opzione (scelta),101 punti,,
+10-gioco-cirulla#fdc3a77b,Cirulla · scelte prima del via,opzione (spiegazione),"Di solito si gioca fino a 51 punti. Con 26 la partita è corta, con 101 lunga.",,
+10-gioco-cirulla#23f311f3,Cirulla · scelte prima del via,opzione (domanda),Con la carta uguale in tavola?,,domanda breve
+10-gioco-cirulla#5d208be5,Cirulla · scelte prima del via,opzione (scelta),Si sceglie la presa,,
+10-gioco-cirulla#ac27594e,Cirulla · scelte prima del via,opzione (scelta),Si prende quella,,
+10-gioco-cirulla#a7446f4c,Cirulla · scelte prima del via,opzione (spiegazione),"Di solito chi gioca sceglie fra tutte le prese. Con «Si prende quella», se in tavola c’è una carta uguale non si prende una somma (la presa a 15 resta).",,
+10-gioco-cirulla#0ff69e53,Cirulla · scelte prima del via,opzione (domanda),Tre carte uguali e basse?,,domanda breve
+10-gioco-cirulla#622998e9,Cirulla · scelte prima del via,opzione (scelta),10 scope,,
+10-gioco-cirulla#731fc5f6,Cirulla · scelte prima del via,opzione (scelta),13 scope,,
+10-gioco-cirulla#139170f4,Cirulla · scelte prima del via,opzione (spiegazione),Di solito tre carte uguali fanno 10 scope anche se sommano 9 o meno. Con «13 scope» si contano tutte e due le bussate: 10 più 3.,,
+10-gioco-cirulla#b685ab0c,Cirulla · regole del motore,errore,La mano è finita: ora si danno le carte.,,
+10-gioco-cirulla#a4018cde,Cirulla · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-cirulla#7c1fb200,Cirulla · regole del motore,errore,Hai già bussato.,,
+10-gioco-cirulla#24984fcf,Cirulla · regole del motore,errore,Con queste carte non puoi bussare.,,
+10-gioco-cirulla#448181c7,Cirulla · regole del motore,errore,Non hai questa carta in mano.,,
+10-gioco-cirulla#90386c19,Cirulla · regole del motore,errore,Con questa carta non puoi prendere così.,,
+10-gioco-cirulla#14655a9b,Cirulla · partita,etichetta,scopa,,
+10-gioco-cirulla#aacd3103,Cirulla · partita,etichetta,scope,,
+10-gioco-cirulla#c15d30e1,Cirulla · partita,etichetta,Bussi,,
+10-gioco-cirulla#16029670,Cirulla · partita,etichetta,La matta vale {1},,Lascia {1}: il programma ci mette un valore. {1} = m
+10-gioco-cirulla#19f51028,Cirulla · partita,frase,"Il sette di coppe, la matta, vale {1}",,Lascia {1}: il programma ci mette un valore. {1} = m
+10-gioco-cirulla#ffb79a93,Cirulla · partita,titolo,30 in tavola,,titolo: al massimo 3 parole
+10-gioco-cirulla#edf7345d,Cirulla · partita,titolo,15 in tavola,,titolo: al massimo 3 parole
+10-gioco-cirulla#b44892b7,Cirulla · partita,etichetta,Tu,,
+10-gioco-cirulla#a576c019,Cirulla · partita,titolo,Busso,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-cirulla#ac75c890,Cirulla · partita,etichetta,Piccola,,
+10-gioco-cirulla#35a649e2,Cirulla · partita,etichetta,fino al {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = s.piccola[t] · {2} = piu(s.piccola[t])"
+10-gioco-cirulla#0b6d3bae,Cirulla · partita,etichetta,Grande,,
+10-gioco-cirulla#875bddb1,Cirulla · partita,etichetta,sì{1},,Lascia {1}: il programma ci mette un valore. {1} = piu(5)
+10-gioco-cirulla#5fdba39f,Cirulla · partita,etichetta,Bussate,,
+10-gioco-cirulla#07c59175,Cirulla · partita,etichetta,Cappotto,,compare 2 volte
+10-gioco-cirulla#01773af6,Cirulla · partita,etichetta,tutti i denari,,
+10-gioco-cirulla#3b68fb08,Cirulla · partita,etichetta,Piccola +{1},,Lascia {1}: il programma ci mette un valore. {1} = s.piccola[t]
+10-gioco-cirulla#ea22f43d,Cirulla · partita,etichetta,Grande +5,,
+10-gioco-cirulla#adaee0f5,Cirulla · partita,etichetta,Bussate +{1},,Lascia {1}: il programma ci mette un valore. {1} = s.bussate[t]
+10-gioco-cirulla#4354184e,Cirulla · partita,voce per lettore di schermo,Busso: {1},,"Lascia {1}: il programma ci mette un valore. {1} = scopeN(scopeDi(st, bs[0])) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-cirulla#780612a5,Cirulla · partita,voce per lettore di schermo,Busso: quanto vale la matta,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-cirulla#705d6856,Cirulla · partita,voce per lettore di schermo,La matta vale {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = a.valore · {2} = scopeN(scopeDi(st, a)) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-cirulla#57386c9f,Cirulla · partita,etichetta,Puoi bussare: {1},,"Lascia {1}: il programma ci mette un valore. {1} = scopeN(scopeDi(st, bs[0]))"
+10-gioco-cirulla#7cf23453,Cirulla · partita,domanda,Busso: quanto vale la matta?,,
+10-gioco-cirulla#394da1f3,Cirulla · partita,frase,Cappotto: {1} {2} preso tutti i denari.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeParte(st, t)) · {2} = v.seats === 4 ? 'hanno' : 'ha'"
+10-gioco-cirulla#898dba66,Cirulla · partita,etichetta,hanno,,
+10-gioco-cirulla#f9fc27b9,Cirulla · partita,etichetta,ha,,
 10-gioco-cucu#8a3de9cb,Cucù · regole del motore,etichetta,si rigioca,,
 10-gioco-cucu#a1141b86,Cucù · regole del motore,etichetta,vincono insieme,,
 10-gioco-cucu#f3b8ebff,Cucù · regole del motore,etichetta,da sole,,
@@ -3296,16 +3343,16 @@
 10-gioco-scopa#34998156,Scopa · regole del motore,frase,"Sì: chi prende il re di denari fa un punto, come per il settebello.",,
 10-gioco-scopa#df54a5ef,Scopa · regole del motore,domanda,Napola?,,
 10-gioco-scopa#20255696,Scopa · regole del motore,frase,"Sì: chi prende l’asso, il due e il tre di denari fa un punto per ogni carta di denari in fila a partire dall’asso.",,
+10-gioco-scopa#c0df26b8,Scopa · regole del motore,frase,Si gioca fino a,,
+10-gioco-scopa#beac461d,Scopa · regole del motore,etichetta,11 punti,,
+10-gioco-scopa#502a47c2,Scopa · regole del motore,etichetta,16 punti,,
+10-gioco-scopa#818113b1,Scopa · regole del motore,etichetta,21 punti,,
+10-gioco-scopa#c7bfbeec,Scopa · regole del motore,frase,Con più punti si gioca più a lungo.,,
+10-gioco-scopa#d1a9f134,Scopa · regole del motore,domanda,Tre o quattro re in tavola all’inizio?,,
+10-gioco-scopa#886b5f0a,Scopa · regole del motore,frase,Si ridanno le carte,,
+10-gioco-scopa#98bd5048,Scopa · regole del motore,frase,Si gioca lo stesso,,
+10-gioco-scopa#1ab5d2a2,Scopa · regole del motore,frase,"Se fra le 4 carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridanno le carte.",,
 10-gioco-scopa#c39ec281,Scopa · regole del motore,nome,Scopa,,compare 2 volte
-10-gioco-scopa#c0df26b8,Scopa · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
-10-gioco-scopa#beac461d,Scopa · scelte prima del via,opzione (scelta),11 punti,,
-10-gioco-scopa#502a47c2,Scopa · scelte prima del via,opzione (scelta),16 punti,,
-10-gioco-scopa#818113b1,Scopa · scelte prima del via,opzione (scelta),21 punti,,
-10-gioco-scopa#c7bfbeec,Scopa · scelte prima del via,opzione (spiegazione),Con più punti si gioca più a lungo.,,
-10-gioco-scopa#d1a9f134,Scopa · scelte prima del via,opzione (domanda),Tre o quattro re in tavola all’inizio?,,domanda breve
-10-gioco-scopa#886b5f0a,Scopa · scelte prima del via,opzione (scelta),Si ridanno le carte,,
-10-gioco-scopa#98bd5048,Scopa · scelte prima del via,opzione (scelta),Si gioca lo stesso,,
-10-gioco-scopa#1ab5d2a2,Scopa · scelte prima del via,opzione (spiegazione),"Se fra le 4 carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridanno le carte.",,
 10-gioco-scopa#b685ab0c,Scopa · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-scopa#a4018cde,Scopa · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-scopa#448181c7,Scopa · regole del motore,errore,Non hai questa carta in mano.,,
@@ -3315,6 +3362,7 @@
 10-gioco-scopa#aacd3103,Scopa · partita,etichetta,scope,,
 10-gioco-scopa#f4c4ee6e,Scopa · partita,etichetta,punto,,compare 4 volte
 10-gioco-scopa#2aa83b7b,Scopa · partita,etichetta,punti,,compare 4 volte
+10-gioco-scopa#cc97c29a,Scopa · partita,etichetta,con la matta,,
 10-gioco-scopa#14c65146,Scopa · partita,etichetta,con l’asso,,
 10-gioco-scopa#dcfd653e,Scopa · partita,etichetta,con il {1},,Lascia {1}: il programma ci mette un valore. {1} = valore(c)
 10-gioco-scopa#644f0b1c,Scopa · partita,frase,Scopa!,,compare 2 volte
@@ -3359,6 +3407,20 @@
 10-gioco-scopa#4cd5624d,Scopa · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-scopa#f499e33c,Scopa · partita,titolo,Avete perso,,titolo: al massimo 3 parole
 10-gioco-scopa#6d9ba3b1,Scopa · partita,titolo,Hai perso,,titolo: al massimo 3 parole
+10-gioco-scopa-15#f04832a2,Scopa a 15 · regole del motore,domanda,Come si prende?,,
+10-gioco-scopa-15#9c1189bd,Scopa a 15 · regole del motore,etichetta,Con meno carte,,
+10-gioco-scopa-15#5d208be5,Scopa a 15 · regole del motore,frase,Si sceglie la presa,,
+10-gioco-scopa-15#935579c5,Scopa a 15 · regole del motore,etichetta,Solo a 15,,
+10-gioco-scopa-15#e931befc,Scopa a 15 · regole del motore,etichetta,L’asso prende tutto,,
+10-gioco-scopa-15#b1cd0090,Scopa a 15 · regole del motore,frase,A 11 invece che a 15,,
+10-gioco-scopa-15#0a4b2054,Scopa a 15 · regole del motore,frase,"Di solito la carta giocata prende la carta uguale, la somma o le carte che con lei fanno 15, e fra le prese si fa quella con meno carte. «Si sceglie la presa»: le stesse prese, a scelta. «Solo a 15»: la carta uguale e la somma non prendono. «L’asso prende tutto»: come «Si sceglie la presa», e l’asso prende tutta la tavola se in tavola non c’è un altro asso (di solito si gioca fino a 31). «A 11 invece che a 15»: la scopa a undici.",,
+10-gioco-scopa-15#c0df26b8,Scopa a 15 · regole del motore,frase,Si gioca fino a,,
+10-gioco-scopa-15#beac461d,Scopa a 15 · regole del motore,etichetta,11 punti,,
+10-gioco-scopa-15#502a47c2,Scopa a 15 · regole del motore,etichetta,16 punti,,
+10-gioco-scopa-15#818113b1,Scopa a 15 · regole del motore,etichetta,21 punti,,
+10-gioco-scopa-15#9772a364,Scopa a 15 · regole del motore,etichetta,31 punti,,
+10-gioco-scopa-15#c7bfbeec,Scopa a 15 · regole del motore,frase,Con più punti si gioca più a lungo.,,
+10-gioco-scopa-15#357d096a,Scopa a 15 · regole del motore,nome,Scopa a 15,,
 10-gioco-scopone#dccd7c12,Scopone · regole del motore,nome,Scopone,,
 10-gioco-scopone#69c05f13,Scopone · scelte prima del via,opzione (domanda),Come si danno le carte?,,domanda breve
 10-gioco-scopone#4fe5f20c,Scopone · scelte prima del via,opzione (scelta),"10 a testa, tavola vuota (scopone scientifico)",,
@@ -3673,6 +3735,78 @@
 10-gioco-tombola#5631d2a3,Tombola · partita,etichetta,Hai fatto {1},,Lascia {1}: il programma ci mette un valore. {1} = fatti
 10-gioco-tombola#069cfd07,Tombola · partita,etichetta,Tombola di {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, t)"
 10-gioco-tombola#4835cc34,Tombola · partita,etichetta,Sacchetto finito,,
+10-gioco-traversone#8af7f11a,Traversone · regole del motore,nome,Traversone,,
+10-gioco-traversone#ef3f80fb,Traversone · scelte prima del via,opzione (domanda),Il limite,,domanda breve
+10-gioco-traversone#9772a364,Traversone · scelte prima del via,opzione (scelta),31 punti,,
+10-gioco-traversone#818113b1,Traversone · scelte prima del via,opzione (scelta),21 punti,,
+10-gioco-traversone#946c456f,Traversone · scelte prima del via,opzione (scelta),41 punti,,
+10-gioco-traversone#a99d2977,Traversone · scelte prima del via,opzione (scelta),100 punti,,
+10-gioco-traversone#daa16baf,Traversone · scelte prima del via,opzione (spiegazione),"Di solito il limite è 31 punti: chi lo raggiunge ha perso. Con 21 la partita è corta, con 100 lunga.",,
+10-gioco-traversone#c3984662,Traversone · scelte prima del via,opzione (domanda),Chi raggiunge il limite?,,domanda breve
+10-gioco-traversone#573e4459,Traversone · scelte prima del via,opzione (scelta),Esce dal gioco,,
+10-gioco-traversone#94012ab7,Traversone · scelte prima del via,opzione (scelta),La partita finisce,,
+10-gioco-traversone#9f71b611,Traversone · scelte prima del via,opzione (spiegazione),Di solito chi raggiunge il limite esce e gli altri continuano: quando restano in due vince chi ha meno punti. Con «La partita finisce» vince subito chi ha meno punti.,,
+10-gioco-traversone#28445ea5,Traversone · scelte prima del via,opzione (domanda),L’asso di bastoni,,domanda breve
+10-gioco-traversone#ebb7c504,Traversone · scelte prima del via,opzione (scelta),Vale 11 punti,,
+10-gioco-traversone#ca30e618,Traversone · scelte prima del via,opzione (scelta),Vale 1 punto,,
+10-gioco-traversone#f1e6a98a,Traversone · scelte prima del via,opzione (spiegazione),"Di solito l’asso di bastoni vale 11 punti e la smazzata 21. Con «Vale 1 punto» è un asso come gli altri, la smazzata vale 11 e chi li prende tutti fa cappotto: ognuno degli altri prende 11 punti.",,
+10-gioco-traversone#c1c2b9f9,Traversone · regole del motore,errore,La partita è finita.,,
+10-gioco-traversone#618f87d6,Traversone · regole del motore,errore,La smazzata è finita: ora si danno le carte.,,
+10-gioco-traversone#a4018cde,Traversone · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-traversone#01389e38,Traversone · regole del motore,errore,Hai fatto la sola: scegli se togliere i punti o darli agli altri.,,
+10-gioco-traversone#448181c7,Traversone · regole del motore,errore,Non hai questa carta in mano.,,
+10-gioco-traversone#fa97f420,Traversone · regole del motore,errore,Devi rispondere a {1}.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[suitOf(state.trick[0].card)] | compare 2 volte
+10-gioco-traversone#f4c4ee6e,Traversone · partita,etichetta,punto,,compare 2 volte
+10-gioco-traversone#2aa83b7b,Traversone · partita,etichetta,punti,,compare 2 volte
+10-gioco-traversone#2f33a9d1,Traversone · partita,etichetta,Si perde a,,
+10-gioco-traversone#e5c5a05e,Traversone · partita,etichetta,Si esce a,,
+10-gioco-traversone#247d218c,Traversone · partita,etichetta,Carte scartate: {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.scarti.map(cardName).join(', ')"
+10-gioco-traversone#afcd109d,Traversone · partita,etichetta,Scartata,,
+10-gioco-traversone#3b68fdf9,Traversone · partita,etichetta,Scartate,,
+10-gioco-traversone#d87678dd,Traversone · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole | compare 2 volte
+10-gioco-traversone#c53b45e0,Traversone · partita,titolo,Asso di bastoni,,titolo: al massimo 3 parole
+10-gioco-traversone#b7e7835f,Traversone · partita,etichetta,Lo prendi tu,,
+10-gioco-traversone#40ed26d8,Traversone · partita,etichetta,Lo prende {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.showWinner)"
+10-gioco-traversone#07c59175,Traversone · partita,titolo,Cappotto,,titolo: al massimo 3 parole
+10-gioco-traversone#bc129abb,Traversone · partita,titolo,Sola,,titolo: al massimo 3 parole
+10-gioco-traversone#90b2ae8f,Traversone · partita,titolo,Fuori,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-traversone#454c5514,Traversone · partita,etichetta,ultima mano,,
+10-gioco-traversone#b44892b7,Traversone · partita,etichetta,Tu,,compare 3 volte
+10-gioco-traversone#8795f8d3,Traversone · partita,etichetta,Presi,,
+10-gioco-traversone#1ba14fa2,Traversone · partita,etichetta,Smazzata,,
+10-gioco-traversone#82c63465,Traversone · partita,etichetta,Totale,,
+10-gioco-traversone#b78caf64,Traversone · partita,frase,{1} la sola: {2} se togliere {3} punti dal suo punteggio o darne {4} a ognuno degli altri.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = io === v.sola.seat ? 'Hai fatto' : `${nome(st, v.sola.seat)} ha fatto` · {2} = io === v.sola.seat ? 'scegli tu' : 'sceglie' · {3} = T · {4} = T"
+10-gioco-traversone#b5861e6d,Traversone · partita,etichetta,Hai fatto,,compare 3 volte
+10-gioco-traversone#d58ac083,Traversone · partita,etichetta,{1} ha fatto,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.sola.seat) | compare 3 volte"
+10-gioco-traversone#490799e0,Traversone · partita,etichetta,scegli tu,,
+10-gioco-traversone#bd9e9f56,Traversone · partita,frase,{1} cappotto: ognuno degli altri prende {2} punti.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = sola.seat === io ? 'Hai fatto' : `${nome(st, sola.seat)} ha fatto` · {2} = T"
+10-gioco-traversone#98d82398,Traversone · partita,frase,{1} la sola: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tu ? 'Hai fatto' : `${nome(st, sola.seat)} ha fatto` · {2} = sola.scelta === 'togli' ? `${tu ? 'togli' : 'toglie'} ${T} punti dal …"
+10-gioco-traversone#f54501f9,Traversone · partita,etichetta,{1} {2} punti dal {3} punteggio,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = tu ? 'togli' : 'toglie' · {2} = T · {3} = tu ? 'tuo' : 'suo'"
+10-gioco-traversone#dcfbe248,Traversone · partita,etichetta,togli,,
+10-gioco-traversone#451e38f5,Traversone · partita,etichetta,toglie,,
+10-gioco-traversone#92a0cb45,Traversone · partita,frase,{1} {2} punti a ognuno degli altri,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tu ? 'dai' : 'dà' · {2} = T"
+10-gioco-traversone#99619d92,Traversone · partita,frase,{1} i punti che mancano a {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = s.ultima === io ? 'Hai preso l’ultima mano: prendi' : `${nome(st, s.u… · {2} = T"
+10-gioco-traversone#6cd8947a,Traversone · partita,frase,Hai preso l’ultima mano: prendi,,
+10-gioco-traversone#98e98d63,Traversone · partita,frase,{1} ha preso l’ultima mano: prende,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, s.ultima)"
+10-gioco-traversone#3cb9121f,Traversone · partita,frase,{1} {2} dal gioco.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = elenco(s.fuori.map((i) => (i === io ? 'Tu' : nome(st, i)))) · {2} = s.fuori.length === 1 && s.fuori[0] !== io ? 'esce' : s.fuori.length =…"
+10-gioco-traversone#ad8e3b14,Traversone · partita,etichetta,esce,,
+10-gioco-traversone#c75e7e5e,Traversone · partita,etichetta,esci,,
+10-gioco-traversone#bb08a779,Traversone · partita,etichetta,escono,,
+10-gioco-traversone#c4a6469d,Traversone · partita,frase,{1} <small>ha fatto la sola</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-traversone#6f92127f,Traversone · partita,frase,è uscito dal gioco,,
+10-gioco-traversone#4ac9ef7f,Traversone · partita,etichetta,Mazziere,,compare 2 volte
+10-gioco-traversone#106f0aa3,Traversone · partita,frase,{1} ha fatto la sola,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.turn)"
+10-gioco-traversone#0d62c1cb,Traversone · partita,domanda,Togli {1} punti dal tuo punteggio o ne dai {2} a ognuno degli altri?,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = T · {2} = T"
+10-gioco-traversone#5749a9fb,Traversone · partita,frase,Hai fatto la sola,,
+10-gioco-traversone#94f01716,Traversone · partita,pulsante,Togli {1},,Lascia {1}: il programma ci mette un valore. {1} = T | pulsante: al massimo 2 parole
+10-gioco-traversone#341090b3,Traversone · partita,pulsante,Dai {1},,Lascia {1}: il programma ci mette un valore. {1} = T | pulsante: al massimo 2 parole
+10-gioco-traversone#8f643e27,Traversone · partita,frase,Sei fuori dal gioco,,
+10-gioco-traversone#4ed4ec51,Traversone · partita,etichetta,Tocca di nuovo,,
+10-gioco-traversone#d1f9f85b,Traversone · partita,titolo,Pari: {1},,Lascia {1}: il programma ci mette un valore. {1} = primi.map(esc).join(' e ') | titolo: al massimo 3 parole
+10-gioco-traversone#4cd5624d,Traversone · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-traversone#6d9ba3b1,Traversone · partita,titolo,Hai perso,,titolo: al massimo 3 parole
+10-gioco-traversone#401cc839,Traversone · partita,frase,Vince chi ha meno punti.,,
+10-gioco-traversone#cb8371ec,Traversone · partita,etichetta,Ultima smazzata,,
 10-gioco-trentuno#d317aaff,Trentuno · regole del motore,frase,un turno a testa,,
 10-gioco-trentuno#acc3357f,Trentuno · regole del motore,etichetta,fino al mazziere,,
 10-gioco-trentuno#0210d9f6,Trentuno · regole del motore,frase,perde chi ha bussato,,
@@ -3876,7 +4010,7 @@
 10-gioco-tressette#f499e33c,Tressette · partita,titolo,Avete perso,,titolo: al massimo 3 parole
 10-gioco-tressette#6d9ba3b1,Tressette · partita,titolo,Hai perso,,titolo: al massimo 3 parole
 20-catalogo#64409451,Catalogo · classici,nome,Classici,,
-20-catalogo#47b7edeb,Catalogo · classici,frase,"Da 1 a 6 giocatori, anche a coppie.",,compare 2 volte
+20-catalogo#5344dbdd,Catalogo · classici,frase,"Da 1 a 8 giocatori, anche a coppie.",,compare 2 volte
 20-catalogo#280498e8,Catalogo · natale,nome,Giochi di Natale,,
 20-catalogo#77fe5fd2,Catalogo · natale,frase,Fino a 30 giocatori.,,compare 2 volte
 20-catalogo#0008ab5d,Catalogo · tavolo,nome,Da tavolo,,
@@ -3968,6 +4102,13 @@
 20-catalogo#6ecc9d9b,Catalogo · Mimi,frase,da 4 a 20,,
 20-catalogo#217e7203,Catalogo · Briscola chiamata,nome,Briscola chiamata,,
 20-catalogo#bad4ea7b,Catalogo · Briscola chiamata,frase del gioco,Si gioca in cinque. Chi vince l’asta chiama una carta: chi ce l’ha è il suo compagno segreto.,,
+20-catalogo#5539b308,Catalogo · Cirulla,nome,Cirulla,,
+20-catalogo#24c31bf2,Catalogo · Cirulla,frase del gioco,"È la scopa genovese: si prende anche a 15, l’asso prende tutto e con carte basse si bussa.",,
+20-catalogo#357d096a,Catalogo · Scopa a 15,nome,Scopa a 15,,
+20-catalogo#54ffeb02,Catalogo · Scopa a 15,frase del gioco,"È la scopa in cui si prendono anche le carte che, con quella giocata, fanno 15.",,
+20-catalogo#8af7f11a,Catalogo · Traversone,nome,Traversone,,
+20-catalogo#85ba0042,Catalogo · Traversone,frase del gioco,È il tressette a perdere: si cerca di non prendere punti. L’asso di bastoni vale 11.,,
+20-catalogo#bae645d9,Catalogo · Traversone,frase,da 3 a 8,,
 20-catalogo#dbc5874c,Catalogo · Solitario,nome,Solitario,,
 20-catalogo#bda382ec,Catalogo · Solitario,frase del gioco,"Si spostano le carte tra le sette colonne e si porta ogni seme sulla sua base, dall’asso al re.",,
 20-catalogo#95b39d80,Catalogo · Dama,nome,Dama,,
@@ -4231,6 +4372,66 @@
 30-regole-burraco#bf2301da,Regole · Burraco,parola del gioco,Tallone,,
 30-regole-burraco#b2d4d3b2,Regole · Burraco,parola del gioco,le carte coperte da cui si pesca.,,
 30-regole-burraco#b18e2618,Regole · Burraco,fonte,Codice di gara F.I.Bur. 2019 (art. 13 e 18),,
+30-regole-cirulla#d6b7b48f,Regole · Cirulla,regola da ricordare,"Si prende anche a 15. L’asso prende tutto, se in tavola non ci sono assi. Fra le prese si sceglie.",,
+30-regole-cirulla#77b8d2a3,Regole · Cirulla,riga dell’esempio,Il 5 prende il re: 5 + 10 fa 15.,,"una riga sola, al massimo 12 parole"
+30-regole-cirulla#2a821d85,Regole · Cirulla,nome nell’esempio,Giochi,,compare 2 volte
+30-regole-cirulla#419bf851,Regole · Cirulla,nome nell’esempio,In tavola,,compare 2 volte
+30-regole-cirulla#784dfe34,Regole · Cirulla,passo con l’icona,Si danno 3 carte a testa e 4 scoperte in tavola.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cirulla#580fb0d7,Regole · Cirulla,passo con l’icona,"La carta prende l’uguale, la somma o quelle che con lei fanno 15.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cirulla#e2ad12f7,Regole · Cirulla,passo con l’icona,Con 3 carte che sommano 9 o meno si bussa: 3 scope.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cirulla#2808d2eb,Regole · Cirulla,passo con l’icona,Chi svuota la tavola fa scopa: 1 punto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cirulla#085ca144,Regole · Cirulla,passo con l’icona,Vince chi arriva a 51.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cirulla#9409e76a,Regole · Cirulla,voce della tabellina,1 punto l’uno,,poche parole: sta sotto un disegno piccolo
+30-regole-cirulla#8f9ffda3,Regole · Cirulla,voce della tabellina,Più carte,,poche parole: sta sotto un disegno piccolo
+30-regole-cirulla#87db054a,Regole · Cirulla,voce della tabellina,Più denari,,poche parole: sta sotto un disegno piccolo
+30-regole-cirulla#312be91a,Regole · Cirulla,voce della tabellina,Settebello,,poche parole: sta sotto un disegno piccolo
+30-regole-cirulla#d6318833,Regole · Cirulla,voce della tabellina,Primiera,,poche parole: sta sotto un disegno piccolo
+30-regole-cirulla#ebc63f70,Regole · Cirulla,voce della tabellina,Ogni scopa,,poche parole: sta sotto un disegno piccolo
+30-regole-cirulla#9b0fad24,Regole · Cirulla,voce della tabellina,Denari,,poche parole: sta sotto un disegno piccolo
+30-regole-cirulla#ac75c890,Regole · Cirulla,voce della tabellina,Piccola,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-cirulla#0b6d3bae,Regole · Cirulla,voce della tabellina,Grande,,poche parole: sta sotto un disegno piccolo | compare 2 volte
+30-regole-cirulla#5fdba39f,Regole · Cirulla,voce della tabellina,Bussate,,poche parole: sta sotto un disegno piccolo
+30-regole-cirulla#35ae4edb,Regole · Cirulla,voce della tabellina,9 o meno,,poche parole: sta sotto un disegno piccolo
+30-regole-cirulla#6e4c7278,Regole · Cirulla,valore nella tabellina,3 scope,,
+30-regole-cirulla#2e7ec49d,Regole · Cirulla,voce della tabellina,Tre uguali,,poche parole: sta sotto un disegno piccolo
+30-regole-cirulla#622998e9,Regole · Cirulla,valore nella tabellina,10 scope,,
+30-regole-cirulla#41c78079,Regole · Cirulla,regola,Chi prende tutti e 10 i denari vince la partita.,,regola: circa 20 parole al massimo | compare 2 volte
+30-regole-cirulla#e2fd5cf7,Regole · Cirulla,regola,"Si danno 3 carte a testa e 4 scoperte in tavola. Se fanno 15 le prende il mazziere e fa una scopa; se fanno 30, due.",,regola: circa 20 parole al massimo
+30-regole-cirulla#e1f7bb9e,Regole · Cirulla,regola,"Si gioca una carta e si prende la carta uguale, la somma, le carte che con lei fanno 15 o, con l’asso, tutta la tavola. Chi ha carte basse o tre carte uguali bussa e fa scope.",,regola: circa 20 parole al massimo
+30-regole-cirulla#0c16dd77,Regole · Cirulla,regola,"Si contano scope, carte, denari, settebello, primiera, piccola e grande. Vince chi arriva a 51.",,regola: circa 20 parole al massimo
+30-regole-cirulla#d884b8cc,Regole · Cirulla,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-cirulla#892bfe6d,Regole · Cirulla,regola,"Si usa il mazzo da 40 carte. In 2 o in 3 ognuno gioca per sé, in 4 si gioca a coppie.",,regola: circa 20 parole al massimo
+30-regole-cirulla#380ae744,Regole · Cirulla,regola,"Ognuno riceve 3 carte e 4 vanno scoperte in tavola. Finite le carte in mano, se ne danno altre 3.",,regola: circa 20 parole al massimo
+30-regole-cirulla#c3c3323a,Regole · Cirulla,regola,"Se fra le 4 carte in tavola ci sono due assi o più, si ridanno le carte.",,regola: circa 20 parole al massimo
+30-regole-cirulla#53a88f4c,Regole · Cirulla,regola,"Se le 4 carte in tavola fanno 15, il mazziere le prende e fa una scopa. Se fanno 30, fa due scope.",,regola: circa 20 parole al massimo
+30-regole-cirulla#205990b7,Regole · Cirulla,titolo di regola,Come si prende,,titolo: da 1 a 3 parole
+30-regole-cirulla#a0f419f2,Regole · Cirulla,regola,"Si prende la carta uguale, oppure più carte che sommate fanno il valore di quella giocata.",,regola: circa 20 parole al massimo
+30-regole-cirulla#57ad010a,Regole · Cirulla,regola,"Si prendono anche le carte che, insieme alla carta giocata, fanno 15.",,regola: circa 20 parole al massimo
+30-regole-cirulla#8c07f29f,Regole · Cirulla,regola,L’asso prende tutta la tavola se in tavola non c’è un asso. In tavola vuota resta giù.,,regola: circa 20 parole al massimo
+30-regole-cirulla#a91812af,Regole · Cirulla,regola,"Se la carta giocata può prendere, si deve prendere. Fra le prese possibili si sceglie.",,regola: circa 20 parole al massimo
+30-regole-cirulla#a20dcf4b,Regole · Cirulla,regola,"In tavola ci sono un 3, un 4 e un re. Giochi l’asso: in tavola non c’è un asso e prendi tutto, è scopa.",,regola: circa 20 parole al massimo
+30-regole-cirulla#ed0bff57,Regole · Cirulla,titolo di regola,Le bussate,,titolo: da 1 a 3 parole
+30-regole-cirulla#9aab3db2,Regole · Cirulla,regola,"Prima di giocare la prima delle 3 carte appena ricevute, chi ha 3 carte che sommano 9 o meno può bussare: fa 3 scope.",,regola: circa 20 parole al massimo
+30-regole-cirulla#23770737,Regole · Cirulla,regola,Con tre carte uguali si bussa e si fanno 10 scope. Le due bussate non si sommano.,,regola: circa 20 parole al massimo
+30-regole-cirulla#de63b629,Regole · Cirulla,regola,Chi bussa mette le carte scoperte e poi le gioca come le altre. Chi gioca senza bussare ci rinuncia.,,regola: circa 20 parole al massimo
+30-regole-cirulla#52052186,Regole · Cirulla,titolo di regola,La matta,,titolo: da 1 a 3 parole
+30-regole-cirulla#bbf7c089,Regole · Cirulla,regola,"Il sette di coppe è la **matta**: per bussare e per i 15 o i 30 del mazziere vale quanto serve, da 1 a 10.",,**parola** = grassetto | regola: circa 20 parole al massimo
+30-regole-cirulla#5a61da63,Regole · Cirulla,regola,"Chi bussa con la matta dice quanto vale, e vale così anche per prendere finché qualcuno non la prende.",,regola: circa 20 parole al massimo
+30-regole-cirulla#b14db4f1,Regole · Cirulla,regola,Nel conto dei punti è sempre il sette di coppe.,,regola: circa 20 parole al massimo
+30-regole-cirulla#b6213418,Regole · Cirulla,titolo di regola,Punti e fine,,titolo: da 1 a 3 parole
+30-regole-cirulla#7d4d1af1,Regole · Cirulla,regola,"Ogni scopa vale 1 punto, anche quelle del mazziere e delle bussate.",,regola: circa 20 parole al massimo
+30-regole-cirulla#38a1c2a0,Regole · Cirulla,regola,"Valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In parità quel punto non va a nessuno.",,regola: circa 20 parole al massimo
+30-regole-cirulla#640de283,Regole · Cirulla,regola,"Piccola: chi ha asso, due e tre di denari fa 3 punti, uno in più per ogni denaro in fila, fino al sei.",,regola: circa 20 parole al massimo
+30-regole-cirulla#1fc33924,Regole · Cirulla,regola,"Grande: chi ha fante, cavallo e re di denari fa 5 punti.",,regola: circa 20 parole al massimo
+30-regole-cirulla#27b6a4bc,Regole · Cirulla,regola,"Vince chi arriva a 51 con più punti degli altri. Se si è pari, si gioca un’altra smazzata.",,regola: circa 20 parole al massimo
+30-regole-cirulla#5f1daf03,Regole · Cirulla,regola,"Per prendere, le carte dall’asso (1) al 7 valgono il loro numero, il fante 8, il cavallo 9, il re 10.",,regola: circa 20 parole al massimo
+30-regole-cirulla#dc8e0945,Regole · Cirulla,parola del gioco,Bussare,,
+30-regole-cirulla#fbb484ee,Regole · Cirulla,parola del gioco,mostrare 3 carte basse o uguali e fare scope.,,
+30-regole-cirulla#0044d358,Regole · Cirulla,parola del gioco,Matta,,
+30-regole-cirulla#5ad93d84,Regole · Cirulla,parola del gioco,"il sette di coppe, che per bussare vale quanto serve.",,
+30-regole-cirulla#a169e2e7,Regole · Cirulla,parola del gioco,"asso, due e tre di denari, e i denari che seguono in fila.",,
+30-regole-cirulla#5f194515,Regole · Cirulla,parola del gioco,"fante, cavallo e re di denari.",,
+30-regole-cirulla#5539b308,Regole · Cirulla,regola,Cirulla,,regola: circa 20 parole al massimo | compare 2 volte
 30-regole-comuni#0f847339,Regole · comuni a più giochi,fonte,pagat.com · {1},,Lascia {1}: il programma ci mette un valore. {1} = titolo
 30-regole-comuni#931655b5,Regole · comuni a più giochi,fonte,Wikipedia · {1},,Lascia {1}: il programma ci mette un valore. {1} = titolo
 30-regole-comuni#cbc1916a,Regole · comuni a più giochi,regola,"Primiera: conta la carta migliore di ogni seme. Il sette vale 21, il sei 18, l’asso 16, il cinque 15, il quattro 14, il tre 13, il due 12, le figure 10. Serve almeno una carta per seme.",,regola: circa 20 parole al massimo
@@ -4814,6 +5015,42 @@
 30-regole-scopa#d8801761,Regole · Scopa,parola del gioco,prendere tutte le carte in tavola.,,
 30-regole-scopa#b05b4e3b,Regole · Scopa,parola del gioco,"Re bello, napola",,
 30-regole-scopa#f01fc9d6,Regole · Scopa,parola del gioco,punti in più che si possono scegliere prima del via.,,
+30-regole-scopa-15#19f0d29f,Regole · Scopa a 15,regola da ricordare,"Si prendono anche le carte che, con quella giocata, fanno 15. Fra le prese si fa quella con meno carte.",,
+30-regole-scopa-15#26ab401b,Regole · Scopa a 15,riga dell’esempio,Il 6 con l’asso e il fante fa 15: li prende.,,"una riga sola, al massimo 12 parole"
+30-regole-scopa-15#2a821d85,Regole · Scopa a 15,nome nell’esempio,Giochi,,compare 2 volte
+30-regole-scopa-15#419bf851,Regole · Scopa a 15,nome nell’esempio,In tavola,,compare 2 volte
+30-regole-scopa-15#784dfe34,Regole · Scopa a 15,passo con l’icona,Si danno 3 carte a testa e 4 scoperte in tavola.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa-15#580fb0d7,Regole · Scopa a 15,passo con l’icona,"La carta prende l’uguale, la somma o quelle che con lei fanno 15.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa-15#ff9246d0,Regole · Scopa a 15,passo con l’icona,Fra le prese possibili si fa quella con meno carte.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa-15#2808d2eb,Regole · Scopa a 15,passo con l’icona,Chi svuota la tavola fa scopa: 1 punto.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa-15#6958d367,Regole · Scopa a 15,passo con l’icona,Finito il mazzo si contano i punti. Vince chi arriva a 11.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-scopa-15#779bab04,Regole · Scopa a 15,regola,"Si danno 3 carte a testa e 4 scoperte in tavola. Finite le carte in mano, se ne danno altre 3.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#9ecac013,Regole · Scopa a 15,regola,"Si gioca una carta e si prende quella uguale, più carte che sommate fanno il suo valore, oppure più carte che con lei fanno 15. Fra le prese si fa quella con meno carte.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#ec02107d,Regole · Scopa a 15,regola,"Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a 11.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#d884b8cc,Regole · Scopa a 15,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-scopa-15#892bfe6d,Regole · Scopa a 15,regola,"Si usa il mazzo da 40 carte. In 2 o in 3 ognuno gioca per sé, in 4 si gioca a coppie.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#51261a91,Regole · Scopa a 15,regola,Ognuno riceve 3 carte e 4 vanno scoperte in tavola.,,regola: circa 20 parole al massimo
+30-regole-scopa-15#c6be9494,Regole · Scopa a 15,regola,"Quando tutti hanno finito le carte in mano, se ne danno altre 3 a testa.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#205990b7,Regole · Scopa a 15,titolo di regola,Come si prende,,titolo: da 1 a 3 parole
+30-regole-scopa-15#ac89abc3,Regole · Scopa a 15,regola,"Si prende la carta uguale a quella giocata, oppure più carte che sommate fanno il suo valore, come nella scopa.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#57ad010a,Regole · Scopa a 15,regola,"Si prendono anche le carte che, insieme alla carta giocata, fanno 15.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#3ab54982,Regole · Scopa a 15,regola,"Se si può prendere, si deve prendere.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#f0062bcd,Regole · Scopa a 15,regola,"Fra le prese possibili si deve fare quella con meno carte. Se ce n’è più d’una con lo stesso numero di carte, si sceglie.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#2f4a0a73,Regole · Scopa a 15,regola,"In tavola ci sono asso, tre, quattro, cinque e fante. Giochi un 6: prendi asso e fante (6 + 1 + 8 fa 15), oppure quattro e cinque. Non puoi prendere asso, tre e cinque, perché sono tre carte.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#c39ec281,Regole · Scopa a 15,titolo di regola,Scopa,,titolo: da 1 a 3 parole | compare 4 volte
+30-regole-scopa-15#699e1683,Regole · Scopa a 15,regola,Chi prende tutte le carte in tavola fa **scopa**: vale 1 punto.,,**parola** = grassetto | regola: circa 20 parole al massimo
+30-regole-scopa-15#531e65c8,Regole · Scopa a 15,regola,Con l’ultima carta della smazzata non si fa scopa.,,regola: circa 20 parole al massimo
+30-regole-scopa-15#31111644,Regole · Scopa a 15,regola,"Alla fine, le carte rimaste in tavola vanno a chi ha preso per ultimo.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#b6213418,Regole · Scopa a 15,titolo di regola,Punti e fine,,titolo: da 1 a 3 parole
+30-regole-scopa-15#1bf6ccb0,Regole · Scopa a 15,regola,"A fine smazzata valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In parità quel punto non va a nessuno.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#195f1932,Regole · Scopa a 15,regola,Ogni scopa vale 1 punto in più.,,regola: circa 20 parole al massimo
+30-regole-scopa-15#a5ccd945,Regole · Scopa a 15,regola,"Vince chi arriva a 11 con più punti degli altri. Se si è pari, si gioca un’altra smazzata.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#5f1daf03,Regole · Scopa a 15,regola,"Per prendere, le carte dall’asso (1) al 7 valgono il loro numero, il fante 8, il cavallo 9, il re 10.",,regola: circa 20 parole al massimo
+30-regole-scopa-15#d8801761,Regole · Scopa a 15,parola del gioco,prendere tutte le carte in tavola.,,
+30-regole-scopa-15#312be91a,Regole · Scopa a 15,parola del gioco,Settebello,,
+30-regole-scopa-15#8e29138b,Regole · Scopa a 15,parola del gioco,il sette di denari: vale 1 punto da solo.,,
+30-regole-scopa-15#f2cb14d6,Regole · Scopa a 15,parola del gioco,Scopa a undici,,
+30-regole-scopa-15#f60e0a2c,Regole · Scopa a 15,parola del gioco,la variante in cui al posto del 15 si prende a 11.,,
 30-regole-scopone#e5619be6,Regole · Scopone,regola da ricordare,"Se si può prendere, si deve prendere. Le prese restano coperte: conta la memoria.",,
 30-regole-scopone#23785939,Regole · Scopone,riga dell’esempio,"Prendi il cavallo, non il 5 e il 4.",,"una riga sola, al massimo 12 parole"
 30-regole-scopone#2a821d85,Regole · Scopone,nome nell’esempio,Giochi,,compare 2 volte
@@ -4980,6 +5217,53 @@
 30-regole-tombola#9e28e48b,Regole · Tombola,parola del gioco,tutti i 15 numeri di una cartella.,,
 30-regole-tombola#d5b41c78,Regole · Tombola,parola del gioco,Tombolino,,
 30-regole-tombola#96c44559,Regole · Tombola,parola del gioco,"la seconda tombola, se si sceglie di continuare.",,
+30-regole-traversone#6cde48d9,Regole · Traversone,regola da ricordare,Si cerca di prendere meno punti possibile. L’asso di bastoni vale 11.,,
+30-regole-traversone#901111ac,Regole · Traversone,riga dell’esempio,Non hai coppe: dai l’asso di bastoni a chi prende.,,"una riga sola, al massimo 12 parole"
+30-regole-traversone#0dc3c11c,Regole · Traversone,nome nell’esempio,Anna,,compare 2 volte
+30-regole-traversone#b44892b7,Regole · Traversone,nome nell’esempio,Tu,,compare 2 volte
+30-regole-traversone#c7b919bf,Regole · Traversone,passo con l’icona,"Si danno tutte le carte, lo stesso numero a testa.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-traversone#35a189ac,Regole · Traversone,passo con l’icona,Chi ha il seme deve rispondere. Non c’è briscola.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-traversone#53ea434b,Regole · Traversone,passo con l’icona,Prende la carta più alta del primo seme.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-traversone#7de26d07,Regole · Traversone,passo con l’icona,Ognuno prende i punti delle sue prese.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-traversone#c5bf18ca,Regole · Traversone,passo con l’icona,Chi arriva a 31 esce. Vince chi ha meno punti.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-traversone#c53b45e0,Regole · Traversone,voce della tabellina,Asso di bastoni,,poche parole: sta sotto un disegno piccolo
+30-regole-traversone#86401633,Regole · Traversone,voce della tabellina,Gli altri assi,,poche parole: sta sotto un disegno piccolo
+30-regole-traversone#af3eca4c,Regole · Traversone,voce della tabellina,"Tre, due e figure",,poche parole: sta sotto un disegno piccolo
+30-regole-traversone#2de20dea,Regole · Traversone,regola,In una smazzata ci sono 21 punti.,,regola: circa 20 parole al massimo
+30-regole-traversone#2cac3bc0,Regole · Traversone,regola,"Si danno tutte le carte, lo stesso numero a testa. Non c’è briscola: prende la carta più alta del seme giocato per primo.",,regola: circa 20 parole al massimo
+30-regole-traversone#3e15c2c4,Regole · Traversone,regola,Si deve rispondere al seme. Chi non ce l’ha gioca la carta che vuole e si libera delle carte che valgono.,,regola: circa 20 parole al massimo
+30-regole-traversone#3a6aeece,Regole · Traversone,regola,"Ognuno prende i punti delle sue prese; chi prende l’ultima mano prende quelli che mancano a 21. Chi arriva a 31 esce, e vince chi ha meno punti.",,regola: circa 20 parole al massimo
+30-regole-traversone#d884b8cc,Regole · Traversone,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-traversone#8f2c1d9f,Regole · Traversone,regola,"Si usa il mazzo da 40 carte e si gioca da 3 a 8, ognuno per sé.",,regola: circa 20 parole al massimo
+30-regole-traversone#024aab32,Regole · Traversone,regola,"Tutti devono avere lo stesso numero di carte: in 3 si scarta un 4, in 6 i quattro 4.",,regola: circa 20 parole al massimo
+30-regole-traversone#e6949e73,Regole · Traversone,regola,In 7 si scartano i quattro 4 e un 5. Le carte scartate si vedono sul tavolo.,,regola: circa 20 parole al massimo
+30-regole-traversone#4fc1d67d,Regole · Traversone,regola,"Così in 3 si hanno 13 carte, in 4 10, in 5 8, in 6 6, in 7 e in 8 5.",,regola: circa 20 parole al massimo
+30-regole-traversone#bdcb4f4d,Regole · Traversone,regola,Comincia chi viene dopo il mazziere.,,regola: circa 20 parole al massimo
+30-regole-traversone#dcea6779,Regole · Traversone,titolo di regola,Chi prende,,titolo: da 1 a 3 parole
+30-regole-traversone#cd1c00ad,Regole · Traversone,regola,Non c’è briscola.,,regola: circa 20 parole al massimo
+30-regole-traversone#d84fb78b,Regole · Traversone,regola,"Chi ha il seme giocato per primo deve rispondere, anche se così prende punti.",,regola: circa 20 parole al massimo
+30-regole-traversone#e162b38b,Regole · Traversone,regola,"Chi non ce l’ha gioca la carta che vuole, ma non prende.",,regola: circa 20 parole al massimo
+30-regole-traversone#11bfd18b,Regole · Traversone,regola,Prende la carta più alta del seme giocato per primo. Chi prende gioca per primo la presa dopo.,,regola: circa 20 parole al massimo
+30-regole-traversone#6ab309e1,Regole · Traversone,regola,Durante il gioco non si guardano e non si contano le prese.,,regola: circa 20 parole al massimo
+30-regole-traversone#f3757467,Regole · Traversone,regola,"Anna gioca il tre di coppe. Tu non hai coppe e giochi l’asso di bastoni: lo prende Anna, con i suoi 11 punti.",,regola: circa 20 parole al massimo
+30-regole-traversone#f139cd88,Regole · Traversone,titolo di regola,Il conto,,titolo: da 1 a 3 parole
+30-regole-traversone#3a464be0,Regole · Traversone,regola,"L’asso di bastoni vale 11 punti, gli altri assi 1. Tre, due, re, cavallo e fante valgono un terzo di punto ciascuno.",,regola: circa 20 parole al massimo
+30-regole-traversone#d0cab875,Regole · Traversone,regola,A fine smazzata ognuno conta i suoi punti senza i terzi: con 3 punti e un terzo se ne contano 3.,,regola: circa 20 parole al massimo
+30-regole-traversone#1405e058,Regole · Traversone,regola,Chi ha preso l’ultima mano prende i punti che mancano a 21.,,regola: circa 20 parole al massimo
+30-regole-traversone#4d355d6b,Regole · Traversone,titolo di regola,La sola,,titolo: da 1 a 3 parole
+30-regole-traversone#993a9ea4,Regole · Traversone,regola,Chi prende tutti e 21 i punti fa la **sola**.,,**parola** = grassetto | regola: circa 20 parole al massimo
+30-regole-traversone#1cdc6972,Regole · Traversone,regola,"Se aveva già 21 punti o più, sceglie: toglie 21 punti dai suoi, oppure ognuno degli altri ne prende 21.",,regola: circa 20 parole al massimo
+30-regole-traversone#7e0060dd,Regole · Traversone,regola,"Se ne aveva meno di 21, ognuno degli altri prende 21 punti.",,regola: circa 20 parole al massimo
+30-regole-traversone#226d7ec9,Regole · Traversone,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-traversone#e5ebd946,Regole · Traversone,regola,Chi arriva a 31 punti o li supera esce dal gioco. Gli altri continuano e le carte si dividono fra chi resta.,,regola: circa 20 parole al massimo
+30-regole-traversone#a37744e1,Regole · Traversone,regola,"Quando restano in due, vince chi ha meno punti.",,regola: circa 20 parole al massimo
+30-regole-traversone#0e2f272d,Regole · Traversone,regola,"Dalla più forte: tre, due, asso, re, cavallo, fante, 7, 6, 5, 4.",,regola: circa 20 parole al massimo
+30-regole-traversone#bc129abb,Regole · Traversone,parola del gioco,Sola,,compare 2 volte
+30-regole-traversone#ec8bc6d5,Regole · Traversone,parola del gioco,prendere tutti i punti della smazzata.,,
+30-regole-traversone#ffd6108d,Regole · Traversone,parola del gioco,Ultima mano,,
+30-regole-traversone#d6af746b,Regole · Traversone,parola del gioco,l’ultima presa della smazzata.,,
+30-regole-traversone#8af7f11a,Regole · Traversone,regola,Traversone,,regola: circa 20 parole al massimo
+30-regole-traversone#049ed46e,Regole · Traversone,regola,"Ciapanò, Traversone",,regola: circa 20 parole al massimo
 30-regole-trentuno#936e4748,Regole · Trentuno,regola da ricordare,"Contano solo le carte dello stesso seme: due assi di semi diversi fanno 11, non 22.",,
 30-regole-trentuno#c4f687b3,Regole · Trentuno,riga dell’esempio,Stesso seme: 31. Semi diversi: solo 11.,,"una riga sola, al massimo 12 parole"
 30-regole-trentuno#558f0058,Regole · Trentuno,passo con l’icona,Ognuno ha 3 carte e 3 vite.,,"passo in vista: una riga, al massimo 13 parole"
@@ -5104,6 +5388,12 @@
 35-prova-burraco#120edbbb,Giro di prova · Burraco,frase,"Il turno finisce con uno scarto. Tocca {1}, poi gli scarti.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-burraco#8de31357,Giro di prova · Burraco,frase,Giocano gli altri tre.,,
 35-prova-burraco#6f04595a,Giro di prova · Burraco,frase,Un gioco di almeno 7 carte è un burraco. Per chiudere devi aver preso il pozzetto e fatto almeno un burraco. Si gioca fino a {1} punti.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
+35-prova-cirulla#3fffb133,Giro di prova · Cirulla,frase,"In tavola ci sono 4 carte. Si prende la carta uguale, la somma, oppure le carte che con la tua fanno 15.",,
+35-prova-cirulla#adf8d5b7,Giro di prova · Cirulla,frase,Le tue 3 carte sommano {1}: con 9 o meno bussi e fai 3 scope. Le carte restano scoperte.,,"Lascia {1}: il programma ci mette un valore. {1} = (st.view.hand || []).reduce((t, c) => t + rankOf(c), 0)"
+35-prova-cirulla#9a4cfa12,Giro di prova · Cirulla,frase,"Se in tavola non c’è un asso, l’asso prende tutte le carte: è scopa.",,
+35-prova-cirulla#535ed8f5,Giro di prova · Cirulla,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-cirulla#1f77feef,Giro di prova · Cirulla,frase,{1} Il sette di coppe è la matta: per bussare vale quanto ti serve.,,Lascia {1}: il programma ci mette un valore. {1} = diceUltima(st)
+35-prova-cirulla#1fe99133,Giro di prova · Cirulla,frase,"Si contano scope, carte, denari, settebello e primiera, più la piccola e la grande di denari. Vince chi arriva a {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
 35-prova-comune#ef43bd9a,Giro di prova · comune,etichetta,il computer,,
 35-prova-comune#dfc47ff3,Giro di prova · comune,etichetta,Il computer,,
 35-prova-comune#ec96a35d,Giro di prova · comune,frase,Con {1} prendi {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(a.card) · {2} = elenco(a.take)"
@@ -5159,6 +5449,12 @@
 35-prova-comune#aff9edfb,Giro di prova · comune,etichetta,{1}runo,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lettera
 35-prova-comune#cbaa4490,Giro di prova · comune,frase,Il primo che le ha scritte tutte tocca «Finito»: gli altri si fermano e consegnano.,,
 35-prova-comune#c8725455,Giro di prova · comune,frase,"Poi confrontate le parole. Se più giocatori hanno scritto la stessa parola, ognuno prende metà dei punti.",,
+35-prova-comune#6207ea30,Giro di prova · comune,frase,Con {1} prendi {2}: insieme fanno 15.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(a.card) · {2} = elenco(a.take)"
+35-prova-comune#6d4fed18,Giro di prova · comune,frase,In tavola ci sono 4 carte scoperte.,,
+35-prova-comune#43984500,Giro di prova · comune,frase,"Con una carta prendi quella uguale, quelle che sommate fanno il suo valore, oppure quelle che con lei fanno 15.",,
+35-prova-comune#535ed8f5,Giro di prova · comune,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
+35-prova-comune#0a773f60,Giro di prova · comune,frase,{1} Fra le prese possibili si fa quella con meno carte.,,Lascia {1}: il programma ci mette un valore. {1} = diceUltima(st)
+35-prova-comune#7f049bf9,Giro di prova · comune,frase,"Chi svuota la tavola fa scopa. Alla fine si contano carte, denari, settebello, primiera e scope. Vince chi arriva a {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
 35-prova-cucu#3541d2e6,Giro di prova · Cucù,frase,"Hai una carta sola e gli altri non la vedono. Il re è la più alta, l’asso la più bassa.",,
 35-prova-cucu#675632f9,Giro di prova · Cucù,frase,è basso: tocca «Cambio». Dai la carta a {1} e prendi la sua.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.next)"
 35-prova-cucu#cc1310a0,Giro di prova · Cucù,frase,è alto: tocca «Sto» e lo tieni.,,
@@ -5235,6 +5531,14 @@
 35-prova-tombola#8ee6c87c,Giro di prova · Tombola,frase,E ancora.,,
 35-prova-tombola#b3767853,Giro di prova · Tombola,frase,"I premi vanno in quest’ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutti i numeri della cartella.",,
 35-prova-tombola#2772d7a1,Giro di prova · Tombola,frase,Ogni premio va al primo che lo fa.,,
+35-prova-traversone#fd308004,Giro di prova · Traversone,frase,Si gioca ognuno per sé e si cerca di prendere meno punti possibile.,,
+35-prova-traversone#05063675,Giro di prova · Traversone,frase,"Hai 10 carte e non c’è briscola. Dalla più forte alla più debole le carte sono: tre, due, asso, re, cavallo, fante, 7, 6, 5 e 4.",,
+35-prova-traversone#a01180b4,Giro di prova · Traversone,frase,Esci tu con una carta bassa: gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-traversone#a1f49a71,Giro di prova · Traversone,frase,Gli altri devono rispondere al seme. Prende la carta più alta del seme giocato per primo.,,
+35-prova-traversone#bc98c8a9,Giro di prova · Traversone,frase,"{1}L’asso vale 1 punto, tre, due e figure un terzo. L’asso di bastoni vale 11.",,Lascia {1}: il programma ci mette un valore. {1} = t ? `${chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}`}. ` : ''
+35-prova-traversone#3acd05a9,Giro di prova · Traversone,etichetta,Hai preso tu,,
+35-prova-traversone#e60e1e71,Giro di prova · Traversone,etichetta,Ha preso {1},,Lascia {1}: il programma ci mette un valore. {1} = chi
+35-prova-traversone#15bb129c,Giro di prova · Traversone,frase,"Chi prende l’ultima mano prende i punti che mancano a 21. Chi arriva a {1} esce; quando restano in due vince chi ha meno punti.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.limite
 35-prova-trentuno#c62363bf,Giro di prova · Trentuno,frase,"Hai 3 carte. Conta un seme solo: l’asso vale 11, le figure 10. Ora hai {1}.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.punteggio
 35-prova-trentuno#6499f0ff,Giro di prova · Trentuno,frase,Puoi prendere una carta dal mazzo o dal pozzo. Ora pesca dal mazzo.,,
 35-prova-trentuno#87d737d1,Giro di prova · Trentuno,frase,"Ora ne scarti una. Tocca {1}, poi il pozzo.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)

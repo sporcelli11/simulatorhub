@@ -41,6 +41,15 @@ const GIOCHI = {
   // in tre la tavola è più piena: più spesso la carta in tavola sta in più prese e si sceglie il gruppo
   scopa: { n: 3, almeno: { gruppi: 1 }, volte: 3 },
   scopone: { n: 4 },
+  // Scopa a 15: le prese a 15 fanno più gruppi in tavola, si sceglie più spesso quale carta e quale gruppo
+  'scopa-15': { n: 2, options: { punti: 11 }, almeno: { gruppi: 1 }, volte: 3 },
+  // Cirulla: le prese come nella Scopa; «Busso» (o un valore della matta) è un pulsante sopra la mano. Anna bussa
+  // sempre quando può, come il computer, così il pulsante si prova davvero (in 4 partite almeno una volta)
+  cirulla: { n: 2, options: { punti: 26 }, pulsante: (a) => `[data-act="bussa${a.valore != null ? `-${a.valore}` : ''}"]`,
+    scegli: (l, rnd) => { const b = l.filter((a) => a.type === 'bussa'); return b.length ? b[Math.floor(rnd() * b.length)] : null; },
+    almeno: { pulsanti: 1 }, volte: 4 },
+  // Traversone: una carta sul tavolo come nella Briscola; nella sola «Togli 21» o «Dai 21» sono pulsanti
+  traversone: { n: 4, options: { punti: 21, fine: 'primo' }, pulsante: (a) => `[data-act="${a.scelta}"]` },
   // la mano disegnata (gesti.js) parte anche dalle sorgenti che non sono carte della mano: qui dal mazzo (aiutoSu)
   'sette-e-mezzo': { n: 3, gesto: (a) => a.type === 'carta', pulsante: (a) => `[data-act="${a.type === 'punta' ? `punta:${a.amount}` : a.type}"]`,
     evita: (a) => a.type === 'chiudi', aiutoSu: 'sm-mazzo' },
@@ -145,6 +154,9 @@ const PIANI = {
   },
   scopa: presa,
   scopone: presa,
+  'scopa-15': presa,
+  cirulla: presa,
+  traversone: (m) => ({ trascina: [{ carta: m.card, su: 'tavolo' }], tocca: [m.card] }),
   // G3: { sorgente } nel trascinamento è un data-trascina; nei tocchi { carta }, { drop } (acceso), { act }
   'sette-e-mezzo': () => ({ trascina: [{ sorgente: 'mazzo', su: 'mano' }], tocca: [{ act: 'carta' }] }),
   cucu: (m, rnd, carte, st) => {

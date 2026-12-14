@@ -407,6 +407,57 @@ const backgammon = {
   ],
 };
 
+// ---- Scopa a 15, Cirulla: la presa a 15 (e nella Cirulla la bussata e l'asso che prende tutto) ----
+const fa15 = (a) => a.take?.length && a.take.reduce((t, c) => t + rankOf(c), 0) + rankOf(a.card) === 15;
+const dice15 = (st, a) => (fa15(a) ? `Con ${la(a.card)} prendi ${elenco(a.take)}: insieme fanno 15.` : dicePresa(st, a));
+const scopa15 = {
+  posti: 2, seme: 'scopa-15-14',
+  passi: [
+    { dice: 'In tavola ci sono 4 carte scoperte.', mostra: '.sc-tavola' },
+    { dice: 'Con una carta prendi quella uguale, quelle che sommate fanno il suo valore, oppure quelle che con lei fanno 15.', mostra: MANO },
+    { dice: dice15, mossa: presaOCarta },
+    { dice: (st) => `Ora gioca ${primo(st)}.`, aspetta: true },
+    { dice: (st) => `${diceUltima(st)} Fra le prese possibili si fa quella con meno carte.`, mostra: '.sc-tavola' },
+    { dice: dice15, mossa: presaOCarta },
+    { dice: (st) => `Chi svuota la tavola fa scopa. Alla fine si contano carte, denari, settebello, primiera e scope. Vince chi arriva a ${st.view.target}.`, fine: true },
+  ],
+};
+// la mossa della Cirulla: l'asso che prende tutto, se c'è; altrimenti una presa a 15; altrimenti come nella Scopa
+const presaCirulla = (st) => {
+  const m = mosse(st, 'gioca'), tavola = st.view.table.length;
+  return m.find((a) => rankOf(a.card) === 1 && a.take?.length === tavola && tavola > 1) || m.find(fa15) || presaOCarta(st);
+};
+const cirulla = {
+  posti: 2, seme: 'cirulla-22',
+  passi: [
+    { dice: 'In tavola ci sono 4 carte. Si prende la carta uguale, la somma, oppure le carte che con la tua fanno 15.', mostra: '.sc-tavola' },
+    { dice: (st) => `Le tue 3 carte sommano ${(st.view.hand || []).reduce((t, c) => t + rankOf(c), 0)}: con 9 o meno bussi e fai 3 scope. Le carte restano scoperte.`,
+      mossa: (st) => mosse(st, 'bussa').find((a) => a.valore == null) || null, mostra: '[data-act="bussa"]' },
+    { dice: (st, a) => (rankOf(a.card) === 1 && a.take?.length > 1 ? 'Se in tavola non c’è un asso, l’asso prende tutte le carte: è scopa.' : dice15(st, a)), mossa: presaCirulla },
+    { dice: (st) => `Ora gioca ${primo(st)}.`, aspetta: true },
+    { dice: (st) => `${diceUltima(st)} Il sette di coppe è la matta: per bussare vale quanto ti serve.`, mostra: '.sc-tavola' },
+    { dice: (st, a) => dice15(st, a), mossa: presaCirulla },
+    { dice: (st) => `Si contano scope, carte, denari, settebello e primiera, più la piccola e la grande di denari. Vince chi arriva a ${st.view.target}.`, fine: true },
+  ],
+};
+
+// ---- Traversone: una presa a non prendere ----
+const FORZA_TS = [0, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7];
+const traversone = {
+  posti: 4, seme: 'traversone-1',
+  passi: [
+    { dice: 'Si gioca ognuno per sé e si cerca di prendere meno punti possibile.', mostra: '.trv-giocatori' },
+    { dice: 'Hai 10 carte e non c’è briscola. Dalla più forte alla più debole le carte sono: tre, due, asso, re, cavallo, fante, 7, 6, 5 e 4.', mostra: MANO },
+    { dice: (st, a) => `Esci tu con una carta bassa: gioca ${la(a.card)}.`,
+      // la carta più debole che non vale niente: si impara a non prendere
+      mossa: (st) => mosse(st, 'gioca').filter((a) => a.card !== 'B1').sort((x, y) => FORZA_TS[rankOf(x.card)] - FORZA_TS[rankOf(y.card)])[0] || mosse(st, 'gioca')[0] || null },
+    { dice: 'Gli altri devono rispondere al seme. Prende la carta più alta del seme giocato per primo.', aspetta: true },
+    { dice: (st) => { const t = st.view.lastTrick; const chi = t ? nomeDi(st, t.winner) : ''; return `${t ? `${chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}`}. ` : ''}L’asso vale 1 punto, tre, due e figure un terzo. L’asso di bastoni vale 11.`; }, mostra: '.trv-centro' },
+    { dice: (st) => `Chi prende l’ultima mano prende i punti che mancano a 21. Chi arriva a ${st.view.limite} esce; quando restano in due vince chi ha meno punti.`, fine: true },
+  ],
+};
+
 export const PROVE = Object.freeze({ briscola, scopa, burraco, 'scala-40': scala40, ramino, tressette, scopone, rubamazzo, tombola, cucu, 'sette-e-mezzo': setteEMezzo, 'mercante-in-rete': mercante,
-  asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi, solitario, 'briscola-chiamata': briscolaChiamata, dama, scacchi, backgammon, domino, diecimila });
+  asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi, solitario, 'briscola-chiamata': briscolaChiamata, dama, scacchi, backgammon, domino, diecimila,
+  'scopa-15': scopa15, cirulla, traversone });
 export const haProva = (id) => !!PROVE[id];

@@ -60,6 +60,13 @@ import backgammonUI from '../../../games/backgammon/ui.js';
 import '../../../games/backgammon/style.css';
 import dominoUI from '../../../games/domino/ui.js';
 import '../../../games/domino/style.css';
+// la Scopa a 15 ha il tavolo della Scopa (le regole di disposizione copiate con il suo nome nel suo style.css)
+import scopa15UI from '../../../games/scopa-15/ui.js';
+import '../../../games/scopa-15/style.css';
+import cirullaUI from '../../../games/cirulla/ui.js';
+import '../../../games/cirulla/style.css';
+import traversoneUI from '../../../games/traversone/ui.js';
+import '../../../games/traversone/style.css';
 import { installCardSymbols, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
@@ -95,7 +102,7 @@ import { dato } from './dati.js';
 import { connettiProva, CODICE_PROVA } from './prova.js';
 import { PROVE } from '../../../games/prove.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, ramino: raminoUI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI, 'briscola-chiamata': briscolaChiamataUI, dama: damaUI, scacchi: scacchiUI, backgammon: backgammonUI, domino: dominoUI, diecimila: diecimilaUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, ramino: raminoUI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI, 'briscola-chiamata': briscolaChiamataUI, dama: damaUI, scacchi: scacchiUI, backgammon: backgammonUI, domino: dominoUI, diecimila: diecimilaUI, 'scopa-15': scopa15UI, cirulla: cirullaUI, traversone: traversoneUI };
 // la guardia del tavolo (guardia.js): tocca a te vuol dire il nastro «Tocca a te» nella mano, come al tavolo (turno.js)
 installaInfo();
 const guardia = creaGuardia({

@@ -117,6 +117,7 @@ const SENZA_SORTE = ['dama', 'scacchi'];
 const GIOCHI = [
   ['briscola', 2], ['scopa', 2], ['tressette', 2], ['burraco', 2], ['tombola', 3], ['cucu', 3], ['sette-e-mezzo', 3],
   ['scopone', 4], ['rubamazzo', 2], ['scala-40', 2], ['ramino', 2], ['mercante-in-rete', 3], ['asino', 3], ['trentuno', 3], ['oca', 3], ['quiz', 3], ['nomi-cose-citta', 3], ['mimi', 4], ['solitario', 1], ['briscola-chiamata', 5], ['dama', 2], ['scacchi', 2], ['backgammon', 2], ['domino', 3], ['diecimila', 3],
+  ['scopa-15', 2], ['cirulla', 2], ['traversone', 3],
 ];
 for (const [game, n] of GIOCHI){
   test(`sigillo: ${game} in ${n}, impronta al via, numeri, prova solo alla fine, il telefono rifà la partita`, async (ctx) => {

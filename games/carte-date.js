@@ -20,6 +20,11 @@ const GIOCHI = {
   tressette: { smazzata: (s) => s.dealNo, mani: (s) => s.hands },
   // manoNo conta anche le smazzate ridate quando passano tutti
   'briscola-chiamata': { smazzata: (s) => s.manoNo, mani: (s) => s.hands },
+  'scopa-15': { smazzata: (s) => s.dealNo, mani: (s) => s.hands, extra: (s) => ({ tavola: carte(s.table) }) },
+  // Cirulla: le 4 carte in tavola (se fanno 15 o 30 le prende subito il mazziere: allora quelle)
+  cirulla: { smazzata: (s) => s.dealNo, mani: (s) => s.hands, extra: (s) => ({ tavola: carte(s.table.length || !s.mazziere ? s.table : s.mazziere.carte) }) },
+  // Traversone: gli scarti (in 3, 6 e 7 giocatori) sono noti a tutti
+  traversone: { smazzata: (s) => s.dealNo + 1, mani: (s) => s.hands, extra: (s) => ({ scarti: carte(s.scarti) }) },
   'sette-e-mezzo': { smazzata: (s) => s.hand, mani: (s) => s.hands.map((h) => h?.cards) },
   cucu: { smazzata: (s) => s.hand, mani: (s) => s.cards.map((c) => [c]) },
   'scala-40': { smazzata: (s) => s.handNo, mani: (s) => s.hands },

@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 88 messaggi. L'ultimo è del 2026-12-14 14:53.
+> 90 messaggi. L'ultimo è del 2026-12-14 17:02.
 
 ## Da leggere subito
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Scopa a 15, Cirulla e Traversone giocabili, con le regole rilette sulle fonti](messaggi/2026-12/20261214-1702-audit-ripresa-scopa-a-15-cirulla-e-traversone-giocabil.md) · audit-ripresa · 2026-12-14 17:02 · gioco · da-verificare
 - [Ramino giocabile e regole di Dama, Diecimila, Backgammon e Tressette rilette sulle fonti](messaggi/2026-12/20261214-1453-audit-ripresa-ramino-giocabile-e-regole-di-dama-diecim.md) · audit-ripresa · 2026-12-14 14:53 · gioco · da-verificare
 - [Ultimi limiti della regia chiusi, telefoni in WebKit come un iPhone e TV in Chromium 94, prove del database di nuovo verdi](messaggi/2026-12/20261213-1728-audit-ripresa-ultimi-limiti-della-regia-chiusi-telefon.md) · audit-ripresa · 2026-12-13 17:28 · gioco, ux-ui, prove, database · da-verificare
 - [Prima della prova vera: iPhone e TV simulati nelle prove nel browser](messaggi/2026-12/20261213-1728-audit-ripresa-prima-della-prova-vera-iphone-e-tv-simul.md) · audit-ripresa · 2026-12-13 17:28 · prove, tv-app · da-verificare · per **utente**
@@ -59,6 +60,8 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Scopa a 15, Cirulla e Traversone giocabili, con le regole rilette sulle fonti](messaggi/2026-12/20261214-1702-audit-ripresa-scopa-a-15-cirulla-e-traversone-giocabil.md) · audit-ripresa · 2026-12-14 17:02 · gioco · da-verificare
+- [Cirulla, Scopa a 15 e Traversone: regole sulle fonti, motori, computer, interfaccia](messaggi/2026-12/20261214-1545-audit-ripresa-cirulla-scopa-a-15-e-traversone-regole-s.md) · audit-ripresa · 2026-12-14 15:45 · gioco · completato
 - [Ramino giocabile e regole di Dama, Diecimila, Backgammon e Tressette rilette sulle fonti](messaggi/2026-12/20261214-1453-audit-ripresa-ramino-giocabile-e-regole-di-dama-diecim.md) · audit-ripresa · 2026-12-14 14:53 · gioco · da-verificare
 - [Ramino completo e regole da fonti accertate per Dama, Diecimila, Backgammon e Tressette](messaggi/2026-12/20261214-1321-audit-ripresa-ramino-completo-e-regole-da-fonti-accert.md) · audit-ripresa · 2026-12-14 13:21 · gioco, ux-ui, prove, documenti · completato
 - [Ultimi limiti della regia chiusi, telefoni in WebKit come un iPhone e TV in Chromium 94, prove del database di nuovo verdi](messaggi/2026-12/20261213-1728-audit-ripresa-ultimi-limiti-della-regia-chiusi-telefon.md) · audit-ripresa · 2026-12-13 17:28 · gioco, ux-ui, prove, database · da-verificare
@@ -87,9 +90,7 @@ _Nessun problema aperto._
 - [Da fare di Sergio, punto 10 (traguardi): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-fat.md) · audit-ripresa · 2026-12-12 01:52 · frontend · da-verificare
 - [Da fare di Sergio, punti 6 e 8: Leghe (schermate che spiegano, ordine delle schermate)](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-sche.md) · audit-ripresa · 2026-12-12 01:52 · frontend, ux-ui · completato
 - [Da fare di Sergio, punto 9 (uscire dal tavolo): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0144-audit-ripresa-da-fare-di-sergio-punto-9-uscire-dal-tav.md) · audit-ripresa · 2026-12-12 01:44 · frontend, backend · da-verificare
-- [Da fare di Sergio, punto 10: traguardi con icona propria e la «i»](messaggi/2026-12/20261212-0144-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-con.md) · audit-ripresa · 2026-12-12 01:44 · frontend · completato
-- [Da fare di Sergio, punto 9: uscire dal tavolo (cambiare schermata restando seduti, «Lascia la partita»)](messaggi/2026-12/20261212-0122-audit-ripresa-da-fare-di-sergio-punto-9-uscire-dal-tav.md) · audit-ripresa · 2026-12-12 01:22 · frontend, backend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 88 messaggi
+- [2026-12](messaggi/2026-12/) · 90 messaggi

@@ -110,7 +110,9 @@ l'azione, avvio della mano, scene in fila che non coprono ciò che serve, mai ca
 `data-evita`) e si guarda nel film della TV (`FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs <id>`). Prima della prova
 vera, le prove nel browser possono mettere i telefoni in WebKit come un iPhone e la TV in Chromium 94
 (`WEBKIT`, `TV_CHROMIUM`: `docs/qa/prova-su-telefoni-e-tv.md`, «Simulare iPhone e TV»). Nel suo CSS ogni regola di disposizione porta il nome del gioco
-(`.tel.gioco-<id>.compatto`, mai `.tel.compatto` da solo: spostava i tavoli degli altri giochi). Un gioco che usa
+(`.tel.gioco-<id>.compatto`, mai `.tel.compatto` da solo: spostava i tavoli degli altri giochi). Le classi del gioco
+hanno un prefisso che nessun altro gioco usa: prima di sceglierlo, `grep` in `games/*/style.css` (il Trentuno ha `tr-`, il
+Traversone `trv-`: con lo stesso prefisso le regole dell'uno avrebbero spostato il tavolo dell'altro). Un gioco che usa
 l'interfaccia di un parente (il Ramino con `creaUI` di `games/scala-40/ui.js`) copia quelle regole con il proprio nome,
 e una prova controlla che le copie restino tutte (`test/games/ramino.test.mjs`).
 

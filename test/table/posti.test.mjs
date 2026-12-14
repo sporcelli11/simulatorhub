@@ -27,7 +27,7 @@ const squadraDi = (table, id) => stateFor(table, { role: 'tv' }, { games }).view
 const compagni = (table, a, b) => squadraDi(table, a) === squadraDi(table, b);
 /** Come quando la partita finisce (afterMove): poi «Ancora». */
 const finita = (table) => { table.phase = 'fine'; table.played++; };
-const COPPIE = ['briscola', 'scopa', 'scopone', 'burraco', 'tressette'];
+const COPPIE = ['briscola', 'scopa', 'scopone', 'burraco', 'tressette', 'scopa-15', 'cirulla'];
 
 test('coppie: i giochi a coppie sono quelli in cui le regole danno due squadre di due posti, in quattro', () => {
   const aCoppie = Object.keys(games).filter((id) => squadre(games[id].rules, 4));

@@ -21,6 +21,18 @@ export function worth(card, rules = {}){
   return w;
 }
 
+/** I valori delle carte che prendono tutto rest (la scopa di chi gioca dopo). Nella Scopa la somma; nella Scopa a 15
+ *  (rules.presa) anche il valore che con la somma fa 15 (o 11), e l'asso che prende tutto se in tavola non c'è un asso. */
+export function valoriScopa(rest, rules = {}){
+  const sum = rest.reduce((t, c) => t + rankOf(c), 0), out = new Set();
+  const presa = rules.presa;
+  if (presa !== 'solo15' && sum <= 10) out.add(sum);
+  if (presa && presa !== 'undici' && sum < 15 && 15 - sum <= 10) out.add(15 - sum);
+  if (presa === 'undici' && sum < 11) out.add(11 - sum);
+  if (presa === 'asso' && !rest.some((c) => rankOf(c) === 1)) out.add(1);
+  return [...out];
+}
+
 function evaluate(view, a, level){
   const taking = a.take.length > 0;
   const rest = taking ? view.table.filter((c) => !a.take.includes(c)) : [...view.table, a.card];
@@ -31,10 +43,9 @@ function evaluate(view, a, level){
     if (!rest.length && !lastCard) v += 12;                      // scopa
   } else v -= worth(a.card, view.rules) - 0.4 + rankOf(a.card) * 0.02;         // scarto: la carta meno utile, a parità la più bassa
   if (rest.length && !lastCard){
-    const sum = rest.reduce((t, c) => t + rankOf(c), 0);
-    if (sum <= 10){
-      // chi gioca dopo fa scopa con una carta di valore «sum»: quante ne restano che non vedo?
-      const seen = [...view.table, ...(view.hand || [])].filter((c) => rankOf(c) === sum).length;
+    // chi gioca dopo fa scopa con una carta di uno di questi valori: quante ne restano che non vedo?
+    for (const x of valoriScopa(rest, view.rules)){
+      const seen = [...view.table, ...(view.hand || [])].filter((c) => rankOf(c) === x).length;
       const unseen = Math.max(0, 4 - seen);
       v -= level === 'bravo' ? (unseen ? 1.5 + unseen * 1.5 : 0) : 5;
     }

@@ -1,0 +1,26 @@
+/* Scopa a 15 · il tavolo è quello della Scopa (games/scopa/ui.js, creaScopaUI): le classi .sc-* e il loro aspetto
+   vengono da games/scopa/style.css. Qui ci sono solo le regole di disposizione della Scopa che portano il nome del
+   gioco (.tel.gioco-scopa…), copiate con il nome della Scopa a 15 (CLAUDE.md: ogni regola di disposizione porta il nome
+   del gioco; mai .tel.compatto da solo). Sono una copia esatta: la prova test/games/scopa-15.test.mjs («stile»)
+   controlla che ci siano tutte. Se cambi una regola della Scopa, cambiala anche qui e nella Cirulla. */
+@media (max-height: 700px) {
+  .tel.gioco-scopa-15:not(.essenziale) .mano { --cw: min(var(--cw-mano), 12.5vh); }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc-centro.sc-gioco { --sc-fuori: calc(238px + 2 * min(var(--cw-mano), 12.5vh)); }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(292px + 2 * min(var(--cw-mano), 12.5vh)); }
+}
+@media (max-width: 899px) and (max-height: 700px) and (orientation: portrait) {
+  .tel.gioco-scopa-15:not(.essenziale) > .tel-tavolo { padding-top: 8px; padding-bottom: 4px; }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-k4, .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-k5 { --righe: 1; --fila: 5; }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6, .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7, .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 { --righe: 2; --fila: 5; --piede: 0px; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: calc(var(--cw) * .12); }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6 > .sc-tavola, .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 > .sc-tavola, .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-tavola { display: contents; }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6 > .sc-piede, .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 > .sc-piede, .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede { flex: 0 1 auto; min-width: 0; box-sizing: border-box; padding-left: 6px; max-width: calc(100% - var(--resto) * var(--cw) * 1.12 - 1px); gap: 6px; }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k6 { --resto: 1; }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 { --resto: 2; }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 { --resto: 3; }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8.sc-con-mossa > .sc-piede > .sc-mazzo, .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k7 > .sc-piede > .sc-presa-riga + .sc-mazzo, .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede > .sc-presa-riga + .sc-mazzo { display: none; }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede > .sc-presa-riga { font-size: .875rem; }
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc .sc-centro.sc-k8 > .sc-piede > .sc-presa-riga .chi-fa-testo { -webkit-line-clamp: 3; }
+}
+@media (max-width: 899px) and (min-height: 701px) and (orientation: portrait) {
+  .tel.gioco-scopa-15:not(.essenziale) .tel-tavolo .sc.n2 .sc-centro.sc-gioco { --sc-fuori: calc(300px + 2 * min(var(--cw-mano), 15vh)); }
+}

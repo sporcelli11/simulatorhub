@@ -20,6 +20,10 @@ L0 automatiche · L1 browser in sviluppo · L2 telefoni e TV dell'utente · L5 a
 | 12 Tavolo | Dama, Scacchi, Backgammon, Domino, giochi di dadi | anche su un solo schermo | **in sviluppo (11/12/2026, L0-L1)**: Dama italiana, Scacchi, Backgammon, Domino (con la pesca e a blocco), Diecimila. Regole di Dama (FID 2025), Backgammon (dado del raddoppio, Crawford: WBGF), Diecimila e Tressette rilette sulle fonti il 14/12/2026 (`ricerca/regole-da-fonti-accertate.md`); non provati su telefoni e TV veri |
 | 13 Senza Internet in casa | programma di casa che fa da tavolo | **DECISIONE** dell'utente | da decidere |
 
+Fuori dalle fasi, dalla fascia 2 del catalogo (`02-catalogo.md` §4.2) si giocano in sviluppo (L0-L1) dal 14/12/2026
+**Scopa a 15, Cirulla e Traversone** (passo 88 di `docs/AGENT_HANDOFF.md`; regole e varianti con le fonti in
+`ricerca/regole-da-fonti-accertate.md` §6-§8). Da provare su telefoni veri e su iPhone, come gli altri.
+
 Il più piccolo insieme che dimostra il valore è la somma delle fasi 0-2: **c'è già**, manca la prova con telefoni e
 TV veri. Prossimo passo consigliato: provarlo in casa (fase 2, L2) e intanto costruire il pacchetto delle feste.
 

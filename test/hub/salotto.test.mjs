@@ -275,10 +275,11 @@ test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 2
     const p = paroleSenzaNomi(html, st).filter((w) => w !== 'ABCDE');
     assert.ok(p.length <= 20, `${n} ${game} ${modo} ${JSON.stringify(x || {})}: ${p.length} parole (${p.join(' ')})`);
   }
-  // in sette alla Briscola: «Siete troppi: si gioca in 2, 3 o 4» è lunga, ma i titoli delle sezioni non contano
+  // in sette alla Briscola: «Siete troppi: si gioca in 2, 3 o 4» è lunga, ma i titoli delle sezioni non contano;
+  // il Traversone (da 3 a 8, fra i Classici) viene prima dei giochi di Natale
   const sette = tavoloDi(7);
   const html = lobbyHTML(r, sette, gameInfo('briscola'), { modo: 'tv' });
-  assert.deepEqual([...html.matchAll(/chip-proposta" data-act="gioco" data-id="([^"]+)"/g)].map((m) => m[1]), ['tombola', 'cucu', 'sette-e-mezzo']);
+  assert.deepEqual([...html.matchAll(/chip-proposta" data-act="gioco" data-id="([^"]+)"/g)].map((m) => m[1]), ['traversone', 'tombola', 'cucu']);
   // il codice del tavolo in alto non conta (cinque lettere da dire a voce), come i nomi
   assert.equal(paroleTavolo(html, sette), paroleSenzaNomi(html, sette).filter((w) => w !== 'ABCDE').length);
   // in cinque Scala 40 (due parole) e Ramino stanno nelle parole libere
@@ -290,9 +291,9 @@ test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 2
   assert.equal(paroleTavolo(ovale, conSegni), 1, 'resta «Cambia»');
   assert.equal(TETTO_TAVOLO, 20);
   // giochiPerVoi con le parole: un nome che non ci sta lascia il posto al gioco dopo
-  assert.deepEqual(giochiPerVoi(sette, { parole: 1 }).map((x) => x.id), ['tombola']);
-  assert.deepEqual(giochiPerVoi(sette, { parole: 4 }).map((x) => x.id), ['tombola', 'cucu', 'trentuno']);   // «Sette e mezzo» (3 parole) non ci sta, «Trentuno» sì
-  assert.deepEqual(giochiPerVoi(sette, { parole: 5 }).map((x) => x.id), ['tombola', 'cucu', 'sette-e-mezzo']);
+  assert.deepEqual(giochiPerVoi(sette, { parole: 1 }).map((x) => x.id), ['traversone']);
+  assert.deepEqual(giochiPerVoi(sette, { max: 4, parole: 5 }).map((x) => x.id), ['traversone', 'tombola', 'cucu', 'trentuno']);   // «Sette e mezzo» (3 parole) non ci sta, «Trentuno» sì
+  assert.deepEqual(giochiPerVoi(sette, { max: 4, parole: 6 }).map((x) => x.id), ['traversone', 'tombola', 'cucu', 'sette-e-mezzo']);
 });
 
 const { cambiaGiocoHTML } = await import('../../apps/hub/src/menu-tavolo.js');

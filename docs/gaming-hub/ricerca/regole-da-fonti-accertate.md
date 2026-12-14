@@ -1,4 +1,4 @@
-# Regole da fonti accertate: Ramino, Dama, Diecimila, Backgammon, Tressette
+# Regole da fonti accertate: Ramino, Dama, Diecimila, Backgammon, Tressette, Scopa a 15, Cirulla, Traversone
 
 Ricerca del 14/12/2026 (agente `audit-ripresa`, sei ricerche parallele sulle fonti originali, tutte lette quel giorno).
 Richiesta dell'utente: «Su dama e altri punti aperti, fai deep research e prendi una decisione secondo fonti
@@ -132,7 +132,95 @@ Il Tressette **non ha una federazione né un regolamento nazionale**. Le ricerch
 | A pizzichino | pagat da Lozupone 1981 | modo di gioco separato |
 | Col morto | guida divulgativa, cenno di Wikipedia | fuori |
 
-## 6. Che cosa insegnano queste riletture
+## 6. Scopa a 15 · Si prende anche a 15, e fra le prese si fa quella con meno carte
+
+Seconda ricerca del 14/12/2026, per la richiesta dell'utente «sviluppa Cirulla, Scopa a 15 e Traversone». Le fonti
+sono due e indipendenti: Wikipedia, voce «Scopa (gioco)», paragrafi «Scopa a quindici» e «Scopa a undici», che citano
+Angiolino e Sidoti, *Dizionario dei giochi*, Zanichelli 2010 ([Wikipedia, «Scopa»](https://it.wikipedia.org/wiki/Scopa_(gioco))),
+e pagat, sezione «Scopa di Quindici», che descrive tre versioni ([pagat, Scopa](https://www.pagat.com/fishing/scopa.html)).
+
+**La base è quella di Wikipedia, che coincide con la seconda versione di pagat.** La carta giocata prende la carta di
+pari valore, un gruppo che somma il suo valore (come nella scopa) oppure un gruppo che, insieme a lei, fa 15. Fra le
+prese possibili si deve fare quella con meno carte: «si deve prendere sempre la combinazione con il minor numero di
+carte» (Wikipedia), «must capture as few cards as possible» (pagat). L'esempio di Wikipedia è nelle prove: con asso,
+tre, quattro, cinque e fante in tavola il sei prende asso e fante oppure quattro e cinque, mai asso, tre e cinque.
+Tutto il resto è la Scopa di Desco (3 carte a testa, 4 in tavola, presa obbligatoria, scope, primiera): il motore usa
+lo stesso stampo (`creaScopa` in `games/scopa/rules.js`).
+
+**Le altre versioni sono valori dell'opzione `presa`**, ognuna con la sua fonte. «Si sceglie la presa» è la seconda
+versione di pagat senza la restrizione. «Solo a 15» è la prima versione di pagat, «very similar to the Spanish game
+Escoba»: niente carta uguale e niente somma. «L'asso prende tutto» è la terza versione di pagat, che rimanda all'Asso
+pigliatutto della stessa pagina ed è «normally played to a target of 31 points»: per questo il traguardo di 31 si
+aggiunge a 11, 16 e 21. «A 11 invece che a 15» è la Scopa a undici di Wikipedia: si prende anche il gruppo che con la
+carta giocata fa 11, «anche se la carta giocata è presente sul tavolo». Re bello e napola restano come nella Scopa. La
+regola dei tre re in tavola non c'è: qui il re si prende con il cinque.
+
+## 7. Cirulla · La Cirulla di pagat è la base, Wikipedia dà una sola variante
+
+Le fonti sono pagat ([pagat, Cirulla](https://www.pagat.com/fishing/cirulla.html)), che raccoglie le regole da Andrea
+Angiolino, Gabriele Boccone, Paolo Ronzoni, Jean Maillard, dai tornei settimanali dei Giardini Luzzati a Genova e da
+libri, e Wikipedia ([Wikipedia, «Cirulla»](https://it.wikipedia.org/wiki/Cirulla)), che conferma quasi tutto.
+**La base è pagat**, la fonte più completa. Con le carte italiane la matta è il sette di coppe e piccola, grande e
+settebello sono di denari: «If using Latin cards, the wild card is the 7 of cups, and the suit of the sette bello and
+the sequence bonuses is coins».
+
+**Le prese.** La carta giocata prende la carta di pari valore, un gruppo che somma il suo valore, un gruppo che con lei
+fa 15; l'asso prende tutta la tavola se in tavola non c'è un asso. Le due fonti concordano anche sui casi di confine,
+riletti una seconda volta prima di chiudere: con un asso già in tavola l'asso prende quell'asso o fa 15 («the Ace can
+only capture using method 1 […] or method 3», pagat; «prendere solo l'altro Asso», Wikipedia); su tavola vuota resta
+giù («l'Asso calato semplicemente rimane in tavola», Wikipedia); l'asso che svuota la tavola fa scopa («la presa viene
+considerata come una scopa», Wikipedia; per pagat è scopa ogni presa che lascia la tavola vuota); l'ultima carta della
+smazzata non fa mai scopa («never counts as a scopa», pagat). Fra le prese possibili si sceglie: «In Cirulla, unlike
+Scopa, if several different captures are available with the played card, the player is free to choose» (pagat).
+Wikipedia scrive invece che con una carta uguale in tavola si prende quella: è il valore «Si prende quella» dell'opzione
+`presa`.
+
+**Il mazziere e le bussate.** Se le 4 carte in tavola fanno 15 il mazziere le prende e fa una scopa, con 30 due; con due
+o più assi in tavola si ridà (la matta qui non conta come asso). Chi ha 3 carte che sommano 9 o meno bussa, le mostra e
+fa 3 scope; con tre carte uguali 10. Bussare è una scelta («can claim», pagat), prima di giocare la prima delle tre. La
+matta vale da 1 a 10 per bussare e per i 15 o 30 del mazziere; chi bussa dice quanto vale e lei tiene quel valore anche
+per prendere finché qualcuno non la prende; nel conto dei punti è sempre il sette di coppe. L'opzione `bussate` «13
+scope» dà 13 scope a tre carte uguali basse («Some allow», pagat; «Varianti», Wikipedia).
+
+**I punti.** Scope (anche del mazziere e delle bussate), carte, denari, settebello e primiera come nella scopa, con il
+punto non dato in parità; piccola (asso, due e tre di denari, un punto per carta della fila fino al sei) e grande (fante,
+cavallo e re di denari, 5 punti); chi prende tutti i denari vince la partita. Si gioca a 51 (26 e 101 sono opzioni,
+pagat); vince chi ha raggiunto 51 ed è primo, con due primi pari si gioca un'altra smazzata.
+
+**Restano fuori, dichiarate nel codice:** il mazziere con 9 o meno in tavola (Fantini e Santelia, che nessun giocatore
+sentito da Maillard conosceva), le regole di torneo dei Giardini Luzzati sulle carte uguali, la matta alla donna di
+cuori, la piccola fino al sette, i dieci punti al posto del cappotto, re bello e «buffoni», la grande in mano da 30
+scope, i punti di Dossena, il Cirullone e la cirulla a cinque.
+
+## 8. Traversone · Il tressette a perdere con l'asso di bastoni a 11
+
+Le fonti sono Wikipedia, voci «Traversone (gioco)» e «Sola (traversone)»
+([Wikipedia, «Traversone»](https://it.wikipedia.org/wiki/Traversone_(gioco)),
+[Wikipedia, «Sola»](https://it.wikipedia.org/wiki/Sola_(traversone))), e pagat, «Ciapanò, Rovescino, Traversone»
+([pagat](https://www.pagat.com/tressette/ciapano.html)), che riporta la variante di Antonio Di Sebastiano con l'asso di
+bastoni a 11 e da 3 a 8 giocatori. **La base è Wikipedia**, e pagat la conferma.
+
+**Carte e gioco.** Ordine del tressette (3, 2, asso, re, cavallo, fante, 7, 6, 5, 4); l'asso vale 1 punto, tre, due e
+figure un terzo, l'asso di bastoni 11, così ogni smazzata vale 21. Tutti hanno lo stesso numero di carte: in 3 si scarta
+un 4, in 6 tutti i 4, in 7 tutti i 4 e un 5, e gli scarti sono noti a tutti. Niente briscola, si risponde al seme se lo
+si ha, prende la più alta del seme d'uscita. Durante il gioco non si contano le prese (Wikipedia): la vista non dice
+quanti punti ha preso ognuno fino alla fine della smazzata.
+
+**Il conto e la sola.** Ognuno conta i suoi punti senza i terzi; chi ha preso l'ultima mano prende la differenza fra 21
+e la somma degli altri. Chi prende tutti i 21 punti fa la sola: se prima aveva 21 punti o più sceglie se toglierli o
+darne 21 a ognuno degli altri, altrimenti li riceve ognuno degli altri («No negative scores are allowed», pagat). Con
+l'opzione «Vale 1 punto» l'asso di bastoni è un asso come gli altri: la smazzata vale 11 e chi li prende tutti fa il
+cappotto del Ciapanò (pagat), 0 a lui e 11 a ognuno degli altri.
+
+**La fine.** Il limite è 31 di solito (pagat; 21, 41 e 100 sono in Wikipedia) e lo raggiunge chi ci arriva o lo supera.
+Con «Esce dal gioco» (di solito, Wikipedia e pagat) chi lo raggiunge esce e gli altri continuano; quando restano in due
+vince chi ha meno punti. Con «La partita finisce» (pagat, «Some play») al primo che lo raggiunge vince chi ha meno punti.
+
+**Restano fuori, dichiarate nel codice:** il gioco in due con il pozzo, le varianti regionali di Wikipedia (la carta con
+3 punti in più, i 10 punti a chi non prende niente, il divieto di giocare bastoni, gli scarti coperti), il Ciapa no in
+tre con le carte passate, la Busca e la Mattazza di pagat, la fine a numero di smazzate.
+
+## 9. Che cosa insegnano queste riletture
 
 Le regole «ricordate» hanno sbagliato sulle procedure, non sul movimento. Nella dama tutte le regole di movimento e di presa erano giuste, e l'errore stava nella proposta di patta. Nel backgammon il movimento era giusto, e mancava il dado del raddoppio. Nel Diecimila i punti erano giusti, e la soglia di 350 era una regola diversa da quella dichiarata. Per i prossimi giochi la rilettura sulla fonte dovrebbe quindi puntare prima su proposte, soglie, finali e ruoli dell'arbitro, che sono i punti dove la memoria cede. C'è anche un filtro da applicare in partenza: molte varianti esistono solo perché c'è una posta in gioco. È il caso del cappotto contato in partite, dei crediti del ramino casertano, del rientro a pagamento e del beaver come regola del gioco a denaro. In Desco queste varianti spariscono oppure diventano punti, e conviene escluderle prima di discuterne i valori.
 

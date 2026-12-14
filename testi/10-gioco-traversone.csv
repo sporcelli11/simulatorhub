@@ -1,0 +1,73 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-traversone#8af7f11a,Traversone · regole del motore,nome,Traversone,,
+10-gioco-traversone#ef3f80fb,Traversone · scelte prima del via,opzione (domanda),Il limite,,domanda breve
+10-gioco-traversone#9772a364,Traversone · scelte prima del via,opzione (scelta),31 punti,,
+10-gioco-traversone#818113b1,Traversone · scelte prima del via,opzione (scelta),21 punti,,
+10-gioco-traversone#946c456f,Traversone · scelte prima del via,opzione (scelta),41 punti,,
+10-gioco-traversone#a99d2977,Traversone · scelte prima del via,opzione (scelta),100 punti,,
+10-gioco-traversone#daa16baf,Traversone · scelte prima del via,opzione (spiegazione),"Di solito il limite è 31 punti: chi lo raggiunge ha perso. Con 21 la partita è corta, con 100 lunga.",,
+10-gioco-traversone#c3984662,Traversone · scelte prima del via,opzione (domanda),Chi raggiunge il limite?,,domanda breve
+10-gioco-traversone#573e4459,Traversone · scelte prima del via,opzione (scelta),Esce dal gioco,,
+10-gioco-traversone#94012ab7,Traversone · scelte prima del via,opzione (scelta),La partita finisce,,
+10-gioco-traversone#9f71b611,Traversone · scelte prima del via,opzione (spiegazione),Di solito chi raggiunge il limite esce e gli altri continuano: quando restano in due vince chi ha meno punti. Con «La partita finisce» vince subito chi ha meno punti.,,
+10-gioco-traversone#28445ea5,Traversone · scelte prima del via,opzione (domanda),L’asso di bastoni,,domanda breve
+10-gioco-traversone#ebb7c504,Traversone · scelte prima del via,opzione (scelta),Vale 11 punti,,
+10-gioco-traversone#ca30e618,Traversone · scelte prima del via,opzione (scelta),Vale 1 punto,,
+10-gioco-traversone#f1e6a98a,Traversone · scelte prima del via,opzione (spiegazione),"Di solito l’asso di bastoni vale 11 punti e la smazzata 21. Con «Vale 1 punto» è un asso come gli altri, la smazzata vale 11 e chi li prende tutti fa cappotto: ognuno degli altri prende 11 punti.",,
+10-gioco-traversone#c1c2b9f9,Traversone · regole del motore,errore,La partita è finita.,,
+10-gioco-traversone#618f87d6,Traversone · regole del motore,errore,La smazzata è finita: ora si danno le carte.,,
+10-gioco-traversone#a4018cde,Traversone · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-traversone#01389e38,Traversone · regole del motore,errore,Hai fatto la sola: scegli se togliere i punti o darli agli altri.,,
+10-gioco-traversone#448181c7,Traversone · regole del motore,errore,Non hai questa carta in mano.,,
+10-gioco-traversone#fa97f420,Traversone · regole del motore,errore,Devi rispondere a {1}.,,Lascia {1}: il programma ci mette un valore. {1} = IT_SUIT_NAMES[suitOf(state.trick[0].card)] | compare 2 volte
+10-gioco-traversone#f4c4ee6e,Traversone · partita,etichetta,punto,,compare 2 volte
+10-gioco-traversone#2aa83b7b,Traversone · partita,etichetta,punti,,compare 2 volte
+10-gioco-traversone#2f33a9d1,Traversone · partita,etichetta,Si perde a,,
+10-gioco-traversone#e5c5a05e,Traversone · partita,etichetta,Si esce a,,
+10-gioco-traversone#247d218c,Traversone · partita,etichetta,Carte scartate: {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.scarti.map(cardName).join(', ')"
+10-gioco-traversone#afcd109d,Traversone · partita,etichetta,Scartata,,
+10-gioco-traversone#3b68fdf9,Traversone · partita,etichetta,Scartate,,
+10-gioco-traversone#d87678dd,Traversone · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole | compare 2 volte
+10-gioco-traversone#c53b45e0,Traversone · partita,titolo,Asso di bastoni,,titolo: al massimo 3 parole
+10-gioco-traversone#b7e7835f,Traversone · partita,etichetta,Lo prendi tu,,
+10-gioco-traversone#40ed26d8,Traversone · partita,etichetta,Lo prende {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.showWinner)"
+10-gioco-traversone#07c59175,Traversone · partita,titolo,Cappotto,,titolo: al massimo 3 parole
+10-gioco-traversone#bc129abb,Traversone · partita,titolo,Sola,,titolo: al massimo 3 parole
+10-gioco-traversone#90b2ae8f,Traversone · partita,titolo,Fuori,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-traversone#454c5514,Traversone · partita,etichetta,ultima mano,,
+10-gioco-traversone#b44892b7,Traversone · partita,etichetta,Tu,,compare 3 volte
+10-gioco-traversone#8795f8d3,Traversone · partita,etichetta,Presi,,
+10-gioco-traversone#1ba14fa2,Traversone · partita,etichetta,Smazzata,,
+10-gioco-traversone#82c63465,Traversone · partita,etichetta,Totale,,
+10-gioco-traversone#b78caf64,Traversone · partita,frase,{1} la sola: {2} se togliere {3} punti dal suo punteggio o darne {4} a ognuno degli altri.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = io === v.sola.seat ? 'Hai fatto' : `${nome(st, v.sola.seat)} ha fatto` · {2} = io === v.sola.seat ? 'scegli tu' : 'sceglie' · {3} = T · {4} = T"
+10-gioco-traversone#b5861e6d,Traversone · partita,etichetta,Hai fatto,,compare 3 volte
+10-gioco-traversone#d58ac083,Traversone · partita,etichetta,{1} ha fatto,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.sola.seat) | compare 3 volte"
+10-gioco-traversone#490799e0,Traversone · partita,etichetta,scegli tu,,
+10-gioco-traversone#bd9e9f56,Traversone · partita,frase,{1} cappotto: ognuno degli altri prende {2} punti.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = sola.seat === io ? 'Hai fatto' : `${nome(st, sola.seat)} ha fatto` · {2} = T"
+10-gioco-traversone#98d82398,Traversone · partita,frase,{1} la sola: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tu ? 'Hai fatto' : `${nome(st, sola.seat)} ha fatto` · {2} = sola.scelta === 'togli' ? `${tu ? 'togli' : 'toglie'} ${T} punti dal …"
+10-gioco-traversone#f54501f9,Traversone · partita,etichetta,{1} {2} punti dal {3} punteggio,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = tu ? 'togli' : 'toglie' · {2} = T · {3} = tu ? 'tuo' : 'suo'"
+10-gioco-traversone#dcfbe248,Traversone · partita,etichetta,togli,,
+10-gioco-traversone#451e38f5,Traversone · partita,etichetta,toglie,,
+10-gioco-traversone#92a0cb45,Traversone · partita,frase,{1} {2} punti a ognuno degli altri,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tu ? 'dai' : 'dà' · {2} = T"
+10-gioco-traversone#99619d92,Traversone · partita,frase,{1} i punti che mancano a {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = s.ultima === io ? 'Hai preso l’ultima mano: prendi' : `${nome(st, s.u… · {2} = T"
+10-gioco-traversone#6cd8947a,Traversone · partita,frase,Hai preso l’ultima mano: prendi,,
+10-gioco-traversone#98e98d63,Traversone · partita,frase,{1} ha preso l’ultima mano: prende,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, s.ultima)"
+10-gioco-traversone#3cb9121f,Traversone · partita,frase,{1} {2} dal gioco.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = elenco(s.fuori.map((i) => (i === io ? 'Tu' : nome(st, i)))) · {2} = s.fuori.length === 1 && s.fuori[0] !== io ? 'esce' : s.fuori.length =…"
+10-gioco-traversone#ad8e3b14,Traversone · partita,etichetta,esce,,
+10-gioco-traversone#c75e7e5e,Traversone · partita,etichetta,esci,,
+10-gioco-traversone#bb08a779,Traversone · partita,etichetta,escono,,
+10-gioco-traversone#c4a6469d,Traversone · partita,frase,{1} <small>ha fatto la sola</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-traversone#6f92127f,Traversone · partita,frase,è uscito dal gioco,,
+10-gioco-traversone#4ac9ef7f,Traversone · partita,etichetta,Mazziere,,compare 2 volte
+10-gioco-traversone#106f0aa3,Traversone · partita,frase,{1} ha fatto la sola,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.turn)"
+10-gioco-traversone#0d62c1cb,Traversone · partita,domanda,Togli {1} punti dal tuo punteggio o ne dai {2} a ognuno degli altri?,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = T · {2} = T"
+10-gioco-traversone#5749a9fb,Traversone · partita,frase,Hai fatto la sola,,
+10-gioco-traversone#94f01716,Traversone · partita,pulsante,Togli {1},,Lascia {1}: il programma ci mette un valore. {1} = T | pulsante: al massimo 2 parole
+10-gioco-traversone#341090b3,Traversone · partita,pulsante,Dai {1},,Lascia {1}: il programma ci mette un valore. {1} = T | pulsante: al massimo 2 parole
+10-gioco-traversone#8f643e27,Traversone · partita,frase,Sei fuori dal gioco,,
+10-gioco-traversone#4ed4ec51,Traversone · partita,etichetta,Tocca di nuovo,,
+10-gioco-traversone#d1f9f85b,Traversone · partita,titolo,Pari: {1},,Lascia {1}: il programma ci mette un valore. {1} = primi.map(esc).join(' e ') | titolo: al massimo 3 parole
+10-gioco-traversone#4cd5624d,Traversone · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-traversone#6d9ba3b1,Traversone · partita,titolo,Hai perso,,titolo: al massimo 3 parole
+10-gioco-traversone#401cc839,Traversone · partita,frase,Vince chi ha meno punti.,,
+10-gioco-traversone#cb8371ec,Traversone · partita,etichetta,Ultima smazzata,,

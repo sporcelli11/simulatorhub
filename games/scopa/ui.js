@@ -45,15 +45,16 @@ const coloreDi = (st, seat) => { const ms = st?.table?.members || [], i = Math.m
 
 /** Il valore di una carta nelle frasi della presa: «3», «asso», «fante», «cavallo», «re». */
 const VALORE = { 1: 'asso', 8: 'fante', 9: 'cavallo', 10: 're' };
-const valore = (c) => VALORE[rankOf(c)] || String(rankOf(c));
-const conIl = (c) => (rankOf(c) === 1 ? 'con l’asso' : `con il ${valore(c)}`);
+const valore = (c, valori) => (valori?.[c] != null ? String(valori[c]) : VALORE[rankOf(c)] || String(rankOf(c)));
+const conIl = (c, valori) => (valori?.[c] != null ? 'con la matta' : rankOf(c) === 1 ? 'con l’asso' : `con il ${valore(c)}`);
 /** La presa in una riga (studio «Dove e contro chi», P1): per te «Prendi 3 + 4» o «Scopa!», per gli altri «Nonna Ada
  *  prende 3 + 4 con il 7» o «Scopa di Nonna Ada!»; una giocata senza presa dice chi gioca. La stessa frase nello
  *  Scopone (frasePresa). */
 export const frasePresa = (st, mv) => {
-  const io = st.me?.seat === mv.seat, nome = esc(nameOf(st, mv.seat)), prese = mv.take.map(valore).join(' + ');
+  // mv.valori: le carte che in questa mossa valevano un altro numero (la matta della Cirulla, dichiarata bussando)
+  const io = st.me?.seat === mv.seat, nome = esc(nameOf(st, mv.seat)), prese = mv.take.map((c) => valore(c, mv.valori)).join(' + ');
   if (!mv.take.length) return prende(st, mv.seat);
-  const testo = mv.sweep ? (io ? 'Scopa!' : `Scopa di ${nome}!`) : io ? `Prendi ${prese}` : `${nome} prende ${prese} ${conIl(mv.card)}`;
+  const testo = mv.sweep ? (io ? 'Scopa!' : `Scopa di ${nome}!`) : io ? `Prendi ${prese}` : `${nome} prende ${prese} ${conIl(mv.card, mv.valori)}`;
   return chiFa(chiDi(st, mv.seat), { testo, anello: 'prende' });
 };
 const presa = frasePresa;
@@ -146,7 +147,7 @@ export function primieraCarte(nome, best){
  * title: false nella fine del telefono: solo i numeri dell'ultima smazzata, in «Ultima smazzata» (il totale è nella
  * classifica).
  */
-function summaryHTML(st, { title = true } = {}){
+function summaryHTML(st, { title = true } = {}, c = {}){
   const v = st.view, s = v.summary;
   if (!s) return '';
   const cols = s.points.map((_, t) => t);
@@ -161,6 +162,8 @@ function summaryHTML(st, { title = true } = {}){
     // re bello e napola, se scelti prima del via (le stesse righe dello Scopone)
     v.rules?.reBello && row('Re bello', (t) => cell(t, s.reBello === t ? 'sì' : '—', s.reBello === t)),
     v.rules?.napola && row('Napola', (t) => `<td class="${s.napola?.[t] ? 'sc-vince' : ''}">${s.napola?.[t] ? `fino al ${s.napola[t]} <span class="sc-punto">+${s.napola[t]}</span>` : '—'}</td>`),
+    // le righe in più di un gioco parente (la Cirulla: piccola, grande, bussate)
+    ...(c.righe ? c.righe(st, s, { row, cell }) : []),
     row('Scope', (t) => `<td class="${s.sweeps[t] ? 'sc-vince' : ''}">${s.sweeps[t]}${s.sweeps[t] ? ` <span class="sc-punto">+${s.sweeps[t]}</span>` : ''}</td>`),
   ].filter(Boolean).join('');
   const tabella = `<table class="sc-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
@@ -170,6 +173,7 @@ function summaryHTML(st, { title = true } = {}){
     s.winners.cards === t && 'Carte', s.winners.coins === t && 'Denari', s.settebello === t && 'Settebello',
     s.winners.primiera === t && 'Primiera', v.rules?.reBello && s.reBello === t && 'Re bello',
     v.rules?.napola && s.napola?.[t] && `Napola +${s.napola[t]}`,
+    ...(c.presi ? c.presi(st, s, t) : []),
     s.sweeps[t] === 1 ? 'Scopa' : s.sweeps[t] > 1 && `${s.sweeps[t]} scope`,
   ].filter(Boolean);
   const meglio = Math.max(...s.points);
@@ -199,9 +203,25 @@ function summaryHTML(st, { title = true } = {}){
   return `<div class="sc-riepilogo${prese ? ' con-prese' : ''}"><ul class="sc-parti n${cols.length}">${cols.map(parte).join('')}</ul>${grigio}${partita}${rest}${ancora}${st.me ? dettagli('Dettagli', tabella) : ''}${prese}</div>`;
 }
 
-export default {
+/**
+ * L'interfaccia della Scopa, che serve anche ai giochi parenti (Scopa a 15 così com'è, Cirulla con le sue aggiunte).
+ * c: id (le chiavi delle scene) e, se servono, i pezzi in più, tutti facoltativi:
+ * - momento(st): il momento della TV prima di quello della Scopa (null: quello della Scopa);
+ * - dorsi(st, seat): le carte in mano di un altro posto (di solito i dorsi; la Cirulla mostra le carte bussate);
+ * - classeCarta(st, carta): classi in più di una carta, in tavola e in mano (la matta che vale un altro numero);
+ * - piede(st): html in più nel piede della tavola; segni(st): scene in più al centro;
+ * - righe(st, summary, { row, cell }) e presi(st, summary, parte): righe e pillole in più nel conto della smazzata;
+ * - sopraMano(st, sel) e fraseMano(st, sel): pulsanti sopra la mano e la frase del momento (null: quella della Scopa);
+ * - act(st, nome): pulsanti in più; fine(st): html in più nella fine della partita.
+ */
+export function creaScopaUI(c = {}){
+  const id = c.id || 'scopa';
+  const extra = (st, carta) => (c.classeCarta ? c.classeCarta(st, carta) : '');
+  return {
   /** Il momento della TV (tv.js): la presa appena fatta, di chi è il turno, la fine della smazzata. */
   moment(st){
+    const proprio = c.momento ? c.momento(st) : null;
+    if (proprio) return proprio;
     const v = st.view, mv = v.showMove;
     if (mv) return presa(st, mv);
     if (v.phase === 'smazzata') return daLeCarte(st);
@@ -258,7 +278,7 @@ export default {
       const label = n === 4 ? squadra(team) : '';
       return `<div class="t-posto sc-posto p-${where}${turn ? ' turno' : ''}${takes ? ' prende' : ''}">
         <span class="sc-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="sc-nome chi-nome">${label}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
-        <span class="sc-dorsi">${backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>
+        <span class="sc-dorsi">${c.dorsi ? c.dorsi(st, seat) : backHTML({ extra: 'mini' }).repeat(v.handCounts[seat])}</span>
         ${riepilogo || striscia ? '' : conti(pillole(v, team, { piccola: true }), 'sc-prese')}
       </div>`;
     }).join('');
@@ -266,7 +286,7 @@ export default {
       <span class="sc-coppia-nomi">${squadra(t)}${esc(teamName(st, t))}</span>${pillole(v, t).filter(Boolean).join('')}</span>`).join('')}</div>` : '';
 
     let centre, gioco = '';
-    if (v.summary && v.phase !== 'play') centre = summaryHTML(st);
+    if (v.summary && v.phase !== 'play') centre = summaryHTML(st, {}, c);
     else {
       const selMoves = sel ? movesOf(st, cartaScelta(sel)) : [];
       const hint = selMoves.length === 1 ? selMoves[0].take : [];
@@ -274,7 +294,7 @@ export default {
       const posti = postiDi(v);
       // (il buco è un dorso nascosto del mazzo scelto: stessa misura delle carte, qualunque mazzo)
       const cards = posti.map((c) => (c == null ? backHTML({ extra: 'sc-buco' })
-        : cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sc-presa presa' : ''} ${hint.includes(c) ? 'sc-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sc-ultima ultima' : ''}`, attrs: `data-drop="${inTavola(c)}"` }))).join('');
+        : cardHTML(c, { extra: `${mv?.take.includes(c) ? 'sc-presa presa' : ''} ${hint.includes(c) ? 'sc-scelta bersaglio' : ''} ${!mv && v.last?.card === c ? 'sc-ultima ultima' : ''} ${extra(st, c)}`, attrs: `data-drop="${inTavola(c)}"` }))).join('');
       // scene (13 §5), solo nel fotogramma della presa: la scopa è di livello 3, il settebello e il re bello di livello 2,
       // vicino a chi li ha presi; se nella stessa mossa ce n'è più d'uno si vede prima la scopa, gli altri dopo (coda)
       const ev = scenePresa(st, mv, `sc-${v.deal}`);
@@ -288,8 +308,8 @@ export default {
       gioco = ` sc-gioco sc-k${Math.min(posti.length, 15)}${mv ? ' sc-con-mossa' : ''}`;
       // al centro, una volta: l'inizio della smazzata («Smazzata 2», «Comincia Bruno») e le carte nuove a metà smazzata
       // («Carte nuove», «Ultima mano» quando il mazzo finisce)
-      const segni = segniSmazzata(st, { id: 'scopa', base: `sc-${v.deal}` });
-      centre = `<div class="sc-tavola" role="group" aria-label="Carte in tavola">${v.table.length ? cards : '<span class="sc-vuota">Tavola vuota</span>'}</div><div class="sc-piede">${move}${resta}${stock}</div>${segni}`;
+      const segni = segniSmazzata(st, { id, base: `sc-${v.deal}` }) + (c.segni ? c.segni(st) : '');
+      centre = `<div class="sc-tavola" role="group" aria-label="Carte in tavola">${v.table.length ? cards : '<span class="sc-vuota">Tavola vuota</span>'}</div><div class="sc-piede">${move}${resta}${c.piede ? c.piede(st) : ''}${stock}</div>${segni}`;
     }
     // sc-fine: a fine smazzata il riepilogo (la tabella aperta, sulla TV anche le prese) prende tutta la larghezza e i
     // posti di lato si tolgono, come nel Tressette (.ts-fine)
@@ -308,7 +328,7 @@ export default {
     if (v.phase === 'smazzata') return fineMano(st, { altri: [v.conto && PULSANTE_PRESE] });
     const hand = v.hand || [];
     const carta = cartaScelta(sel);
-    const cards = hand.map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, carta, movesOf(st, c)) })).join('');
+    const cards = hand.map((k) => { const o = cartaMano(st, k, carta, movesOf(st, k)); return cardHTML(k, { tag: 'button', ...o, extra: `${o.extra} ${extra(st, k)}`.trim() }); }).join('');
     const turno = turnoCarta(st);
     const moves = turno && carta && hand.includes(carta) ? movesOf(st, carta) : null;
     // con la carta alzata le prese sono i punti d'arrivo accesi in tavola (gesti.js); se la carta in tavola scelta sta
@@ -324,8 +344,10 @@ export default {
       choice = `<div class="sc-gruppi" role="group" aria-label="Prese possibili">${gruppi.map(([m, i]) => `<button class="sc-gruppo" type="button" data-drop="${inGruppo(i)}" aria-label="Prendi ${m.take.map(cardName).join(', ')}">${faces(m.take)}</button>`).join('')}</div>`;
     } else if (moves.length === 1) frase = moves[0].take.length ? 'Tocca di nuovo' : 'Non prendi niente';
     else frase = 'Scegli la presa';
+    const propria = c.fraseMano ? c.fraseMano(st, sel) : null;
+    if (propria) frase = propria;
     // la mano vuota (prima che si ridiano le carte) tiene la sua altezza: il tavolo sopra non si sposta (studio del 07/12)
-    return `${momento(frase, { turno })}${choice}<div class="mano n${hand.length}${hand.length ? '' : ' sc-mano-vuota'}">${cards}</div>`;
+    return `${momento(frase, { turno })}${c.sopraMano ? c.sopraMano(st, sel) : ''}${choice}<div class="mano n${hand.length}${hand.length ? '' : ' sc-mano-vuota'}">${cards}</div>`;
   },
 
   /**
@@ -362,6 +384,8 @@ export default {
 
   /** Pulsanti che non sono carte: «avanti» dà le carte della smazzata successiva. */
   act(st, name){
+    const proprio = c.act ? c.act(st, name) : null;
+    if (proprio) return proprio;
     if (name === 'avanti' && (st.legal || []).some((a) => a.type === 'avanti')) return { type: 'avanti' };
     return null;
   },
@@ -376,6 +400,9 @@ export default {
     // chi (pedina e nome, le coppie con il loro segno e le pedine sovrapposte) e i punti con l'icona e la parola (14 §1).
     // Sulla TV la tabella dell'ultima smazzata e le prese stanno sul tavolo, sotto la fascia della fine (tv.js): qui no
     return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, posti(g.team))}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${n === 4 ? squadra(g.team) : ''}${chiRiga(st, posti(g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>
-      ${st.me ? summaryHTML(st, { title: false }) : ''}`;
+      ${c.fine ? c.fine(st) : ''}${st.me ? summaryHTML(st, { title: false }, c) : ''}`;
   },
-};
+  };
+}
+
+export default creaScopaUI();

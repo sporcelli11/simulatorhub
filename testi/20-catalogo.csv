@@ -1,6 +1,6 @@
 ﻿id,dove,tipo,testo,nuovo,note
 20-catalogo#64409451,Catalogo · classici,nome,Classici,,
-20-catalogo#47b7edeb,Catalogo · classici,frase,"Da 1 a 6 giocatori, anche a coppie.",,compare 2 volte
+20-catalogo#5344dbdd,Catalogo · classici,frase,"Da 1 a 8 giocatori, anche a coppie.",,compare 2 volte
 20-catalogo#280498e8,Catalogo · natale,nome,Giochi di Natale,,
 20-catalogo#77fe5fd2,Catalogo · natale,frase,Fino a 30 giocatori.,,compare 2 volte
 20-catalogo#0008ab5d,Catalogo · tavolo,nome,Da tavolo,,
@@ -92,6 +92,13 @@
 20-catalogo#6ecc9d9b,Catalogo · Mimi,frase,da 4 a 20,,
 20-catalogo#217e7203,Catalogo · Briscola chiamata,nome,Briscola chiamata,,
 20-catalogo#bad4ea7b,Catalogo · Briscola chiamata,frase del gioco,Si gioca in cinque. Chi vince l’asta chiama una carta: chi ce l’ha è il suo compagno segreto.,,
+20-catalogo#5539b308,Catalogo · Cirulla,nome,Cirulla,,
+20-catalogo#24c31bf2,Catalogo · Cirulla,frase del gioco,"È la scopa genovese: si prende anche a 15, l’asso prende tutto e con carte basse si bussa.",,
+20-catalogo#357d096a,Catalogo · Scopa a 15,nome,Scopa a 15,,
+20-catalogo#54ffeb02,Catalogo · Scopa a 15,frase del gioco,"È la scopa in cui si prendono anche le carte che, con quella giocata, fanno 15.",,
+20-catalogo#8af7f11a,Catalogo · Traversone,nome,Traversone,,
+20-catalogo#85ba0042,Catalogo · Traversone,frase del gioco,È il tressette a perdere: si cerca di non prendere punti. L’asso di bastoni vale 11.,,
+20-catalogo#bae645d9,Catalogo · Traversone,frase,da 3 a 8,,
 20-catalogo#dbc5874c,Catalogo · Solitario,nome,Solitario,,
 20-catalogo#bda382ec,Catalogo · Solitario,frase del gioco,"Si spostano le carte tra le sette colonne e si porta ogni seme sulla sua base, dall’asso al re.",,
 20-catalogo#95b39d80,Catalogo · Dama,nome,Dama,,

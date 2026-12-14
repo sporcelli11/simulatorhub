@@ -196,21 +196,30 @@ function finishDeal(s){
 export const PAUSA_PRESA = 900;
 export const PAUSA_SCOPA = 1600;
 
-export default {
-  id: 'scopa',
-  name: 'Scopa',
+/** Le scelte della Scopa: le altre scope (Scopa a 15) le riprendono e cambiano solo quello che serve. */
+export const OPZIONI_SCOPA = Object.freeze({
+  punti: { default: 11, values: [11, 16, 21], advanced: false,
+    label: 'Si gioca fino a', names: { 11: '11 punti', 16: '16 punti', 21: '21 punti' },
+    help: 'Con più punti si gioca più a lungo.' },
+  treRe: { default: true, values: [true, false], advanced: true,
+    label: 'Tre o quattro re in tavola all’inizio?', names: { true: 'Si ridanno le carte', false: 'Si gioca lo stesso' },
+    help: 'Se fra le 4 carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridanno le carte.' },
+  // le stesse dello Scopone (vedi in testa): la regola è la stessa, e lo Scopone le importa da qui
+  reBello: OPZIONE_RE_BELLO,
+  napola: OPZIONE_NAPOLA,
+});
+
+/**
+ * Il gioco della scopa con un modo di prendere dato (Scopa a 15: games/scopa-15/rules.js). prese(carta, tavola,
+ * options) → i gruppi che la carta può prendere (ognuno in ordine alfabetico); se l'elenco non è vuoto si deve prendere
+ * uno di quelli. Il resto (carte, scope, punti, fine) è la scopa di sempre. Di base: la Scopa.
+ */
+export function creaScopa({ id = 'scopa', name = 'Scopa', options = OPZIONI_SCOPA, prese = (card, table) => captures(card, table) } = {}){
+  return {
+  id,
+  name,
   players: { allowed: [2, 3, 4] },
-  options: {
-    punti: { default: 11, values: [11, 16, 21], advanced: false,
-      label: 'Si gioca fino a', names: { 11: '11 punti', 16: '16 punti', 21: '21 punti' },
-      help: 'Con più punti si gioca più a lungo.' },
-    treRe: { default: true, values: [true, false], advanced: true,
-      label: 'Tre o quattro re in tavola all’inizio?', names: { true: 'Si ridanno le carte', false: 'Si gioca lo stesso' },
-      help: 'Se fra le 4 carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridanno le carte.' },
-    // le stesse dello Scopone (vedi in testa): la regola è la stessa, e lo Scopone le importa da qui
-    reBello: OPZIONE_RE_BELLO,
-    napola: OPZIONE_NAPOLA,
-  },
+  options,
 
   setup({ seats, options, rng }){
     const s = { n: seats, options, phase: 'play', dealer: seats - 1, turn: 0, dealNo: 0, moveNo: 0,
@@ -224,7 +233,7 @@ export default {
     if (s.phase === 'smazzata') return [{ type: 'avanti' }];
     if (s.phase !== 'play' || s.turn !== seat) return [];
     return s.hands[seat].flatMap((card) => {
-      const caps = captures(card, s.table);
+      const caps = prese(card, s.table, s.options);
       return caps.length ? caps.map((take) => ({ type: 'gioca', card, take })) : [{ type: 'gioca', card, take: [] }];
     });
   },
@@ -239,7 +248,7 @@ export default {
     }
     if (state.phase !== 'play' || state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     if (action?.type !== 'gioca' || !state.hands[seat].includes(action.card)) throw new RuleError('Non hai questa carta in mano.');
-    const caps = captures(action.card, state.table);
+    const caps = prese(action.card, state.table, state.options);
     const take = Array.isArray(action.take) ? action.take : null;
     if (!take || (caps.length ? !caps.some((c) => sameCards(c, take)) : take.length > 0)) throw new RuleError('Con questa carta non puoi prendere così.');
     const s = structuredClone(state);
@@ -274,7 +283,7 @@ export default {
       handCounts: s.hands.map((h) => h.length),
       wonCounts: s.won.map((w) => w.length),
       sweeps: s.sweeps, scores: s.scores, target: s.options.punti,
-      rules: { reBello: !!s.options.reBello, napola: !!s.options.napola },
+      rules: { reBello: !!s.options.reBello, napola: !!s.options.napola, ...(s.options.presa ? { presa: s.options.presa } : {}) },
       teams: Array.from({ length: s.n }, (_, i) => teamOf(s, i)),
       last: s.last, summary: s.phase === 'play' ? null : s.summary,
       conto: s.phase === 'play' || !s.summary ? null : contoPrese(s.won, s.summary),
@@ -294,4 +303,7 @@ export default {
     const top = Math.max(...s.scores);
     return { over: true, turn: null, result: { points: s.scores, winners: [s.scores.indexOf(top)], draw: false, deals: s.dealNo } };
   },
-};
+  };
+}
+
+export default creaScopa();

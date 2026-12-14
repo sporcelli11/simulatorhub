@@ -112,13 +112,13 @@ tavolo, banco, vite, asta, coppie, parole, dadi. Giochi ⚑ da segnalare all'ute
 | Gioco | Cat. | Giocatori | Materiali | Durata | Regole / interf. | Modi | TV mostra · telefono mostra | Banco o arbitro | Criticità tecniche | Rischio IP | Feste | Fonti | Scheda |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Tressette | CI presa | 4 in coppia | 40 | 20–40' | M-A / B | A S O | presa, accuse, punti · mano, segnali | no | segnali (busso, volo, striscio) come pulsanti pubblici; frazioni di punto; accuse | basso | medio-alto | V | CI §8 |
-| Traversone / Rovescino / Ciapanò | CI presa a perdere | 3–5 (2–8) | 40 | 20–40' | M / B | A S O | presa, punteggi, eliminati · mano | no | carte variabili con i giocatori; arrotondamenti | basso | medio-alto | V | CI §13 |
+| Traversone / Rovescino / Ciapanò | CI presa a perdere | 3–5 (2–8) | 40 | 20–40' | M / B | A S O | presa, punteggi, eliminati · mano | no | carte variabili con i giocatori; arrotondamenti. **Si gioca dal 14/12/2026** (asso di bastoni a 11, sola, da 3 a 8) | basso | medio-alto | V | CI §13 · `ricerca/regole-da-fonti-accertate.md` §8 |
 | Briscola chiamata | CI presa con asta | 5 | 40 | 5–8' a smazzata | M / M | A (non banale) S O | asta, briscola, carta chiamata, prese · mano, dichiarazioni | no | **compagno segreto**: la TV non deve rivelarlo; punteggi a scaglioni; servono 5 persone | basso | medio-alto | V | CI §2 |
 | Scala 40 | CI ramino | 2–6 | 108 | 45–90' | M / A | A S O | combinazioni, pozzo, tallone · mano da 13, composizione | no | valore del jolly; verifica dei 40 punti; preimpostazioni di casa | basso | alto | V | CI §30 · PI §2.3 |
 | Burraco | CI ramino | 4 in coppia (2, 3) | 108 | 60–90' | M / A | A (impegnativa) S O | combinazioni, scarti, pozzetti · mano da 11–20+ | no | **mano grande su schermo piccolo**; pozzetto al volo; pinella; scelta del codice federale | basso | alto | V base · D codice FIBUR | CI §29 · PI §2.3 |
 | Ramino | CI/CM ramino | 2–6 | 52 o 108 | 5–10' a mano | B-M / M | A S O | combinazioni, scarti · mano | no | versione di riferimento scelta il 14/12/2026 (10 carte, apertura libera; le altre forme nelle opzioni) | basso | medio (CI) · alto (IT) | V (fonti italiane senza autorità) | CI §31 · IT A7 · `ricerca/regole-da-fonti-accertate.md` §1 |
-| Cirulla | CI pesca | 2–4 | 40 | 30–45' | M / M | A S O | tavolo, carte «bussate» · mano | no | finestra del «bussare»; presa mancata evidenziata o no | basso | medio-alto (Liguria) | V | CI §23 |
-| Scopa a 15 (e a 11) | CI pesca | 2–4 | 40 | come la scopa | B-M / B | A S O | come la scopa | no | tre versioni da offrire come opzioni | basso | medio | V · P (a 11) | CI §22 |
+| Cirulla | CI pesca | 2–4 | 40 | 30–45' | M / M | A S O | tavolo, carte «bussate» · mano | no | finestra del «bussare»; presa mancata evidenziata o no. **Si gioca dal 14/12/2026** (base di pagat, bussate con la matta) | basso | medio-alto (Liguria) | V | CI §23 · `ricerca/regole-da-fonti-accertate.md` §7 |
+| Scopa a 15 (e a 11) | CI pesca | 2–4 | 40 | come la scopa | B-M / B | A S O | come la scopa | no | tre versioni da offrire come opzioni. **Si gioca dal 14/12/2026** (base: la presa con meno carte; le versioni di pagat e la scopa a 11 nelle opzioni) | basso | medio | V · P (a 11) | CI §22 · `ricerca/regole-da-fonti-accertate.md` §6 |
 | Trentuno / Petrangola ⚐ | CI vite | 2–7 · 3–12 (Petrangola) · 2–9 (IT) | 40 (52 in IT), vite | 15–30' | B / B | A S O | scarti o monte scoperto, vite, bussata · tre carte | no | rientro con posta; scegliere la versione (Pagat: Petrangola) | basso | medio-alto | V (Petrangola) · P (Trentuno) · V\* | CI §40–41 · IT A37 · FE §5.2 |
 | Dubito | CI/CM bluff | 3–8 | 52 o 40 | 10–20' | B / B | S O (A debole) | pila coperta, dichiarazione, carte di ciascuno · mano, «Dubito!» | arbitro: server (chi ha dubitato per primo) | **chiamata simultanea**; versione di riferimento non scelta | basso | alto | P · V\* (regole diverse) | CI §53 · IT A25 |
 | Camicia (Straccia camicia) | CI bambini | 2 (fino a 6) | 40 o 52 | imprevedibile | B / B | S O | tutto · pulsante «gira» | no | durata senza limite (limite dichiarato come adattamento) | basso | medio (bambini) | V · P\* | CI §50 · IT A36 |
@@ -162,6 +162,7 @@ federali da rileggere; prova della mano lunga su telefoni veri **prima** di scri
 informazione perfetta danno poco al doppio schermo (roadmap, fase 12). I solitari aspettano il motore nel browser
 (fase 6). Dubito e Trentuno aspettano la scelta della versione di riferimento. Il Ramino l'ha avuta il 14/12/2026
 (`ricerca/regole-da-fonti-accertate.md` §1: 108 carte, 10 a testa, apertura libera, partita a 101) e si gioca.
+Scopa a 15, Cirulla e Traversone si giocano dal 14/12/2026 (stesso documento, §6-§8).
 
 ### 4.3 Fascia 3 · espansioni successive (58 giochi)
 

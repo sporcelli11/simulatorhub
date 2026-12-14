@@ -108,7 +108,7 @@ test('movimento: niente animazioni infinite, «batte» tolta, keyframes solo con
 
 // M2: la presa resta in vista almeno 400 ms. È un fotogramma del gioco (ui.frames, un tempo di JavaScript), non un
 // token: resta uguale con meno movimento.
-const SEATS = { briscola: 2, scopa: 2, scopone: 4, rubamazzo: 2, tressette: 2 };
+const SEATS = { briscola: 2, scopa: 2, scopone: 4, rubamazzo: 2, tressette: 2, 'scopa-15': 2, cirulla: 2, traversone: 3 };
 for (const [id, n] of Object.entries(SEATS)){
   test(`${id}: la presa resta in vista almeno 400 ms, anche con meno movimento (M2)`, async () => {
     const ui = (await import(`../../games/${id}/ui.js`)).default;
