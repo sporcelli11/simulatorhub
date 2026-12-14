@@ -166,6 +166,9 @@
 .s4-fine-nota { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5em; }
 /* sulla TV (radice 30 px a 1920) le note della tabella dei punti restano ≥ 28 px */
 .tv .s4-conti th small, .tv .s4-conti td small { font-size: max(.8em, .9375rem); }
+/* sulla TV la carta che il jolly rappresenta («6♦») resta ≥ 28 px anche con le carte più grandi (a --s4-k .72 il 20%
+   della carta era 26,4 px: B-7, trovato dalla prova del Ramino il 14/12/2026, che usa lo stesso tavolo) */
+.tv .s4-vale { font-size: max(.9375rem, calc(var(--cw) * .2)); }
 
 /* ---- telefono in verticale, tavolo «tutto in uno schermo» (.tel.gioco-scala-40.compatto, partita.js; richiesta dell'utente
    dell'08/12/2026, come nel Burraco): i posti degli altri vanno a capo invece di scorrere di lato; tallone e pozzo in

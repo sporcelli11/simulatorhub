@@ -43,18 +43,17 @@
 10-gioco-scala-40#5a56a10e,Scala 40 · partita,titolo,Prende il jolly,,titolo: al massimo 3 parole
 10-gioco-scala-40#ea4e3058,Scala 40 · partita,titolo,Ultimo giro,,titolo: al massimo 3 parole
 10-gioco-scala-40#703763ff,Scala 40 · partita,titolo,Si rimescola il pozzo,,titolo: al massimo 3 parole
+10-gioco-scala-40#9312c081,Scala 40 · partita,etichetta,jolly ripreso con {1},,"Lascia {1}: il programma ci mette un valore. {1} = [e.card, ...(e.altra ? [e.altra] : [])].map((id) => shortName(face(id…"
 10-gioco-scala-40#8373cc3c,Scala 40 · partita,frase,{1} ha preso dal pozzo {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = longName(l.card)"
 10-gioco-scala-40#cd788059,Scala 40 · partita,frase,{1} ha pescato dal tallone.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-scala-40#64a48930,Scala 40 · partita,frase,{1} ha aperto con {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = points(l.points)"
 10-gioco-scala-40#7498b305,Scala 40 · partita,frase,{1} ha calato un gioco.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-scala-40#ed4ec643,Scala 40 · partita,frase,{1} ha attaccato {2}{3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.owner !== l.seat ? ` a un gioco di ${esc(nameOf(st, l.owner))}` : ''"
 10-gioco-scala-40#a9f8d74f,Scala 40 · partita,frase,a un gioco di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, l.owner))"
-10-gioco-scala-40#f4f985bc,Scala 40 · partita,frase,{1} ha preso il jolly mettendo {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = longName(l.card)"
+10-gioco-scala-40#1a141354,Scala 40 · partita,frase,{1} ha preso il jolly mettendo {2}{3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.altra ? ` e ${longName(l.altra)}` : ''"
 10-gioco-scala-40#6f7d566e,Scala 40 · partita,etichetta,{1} ha scartato {2}.{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.rimescola ? (l.ultimoGiro ? ' Il tallone è finito: si rimescola il …"
 10-gioco-scala-40#138d9014,Scala 40 · partita,frase,"Il tallone è finito: si rimescola il pozzo e si fa un tallone nuovo. Se nessuno cala carte, la mano finisce al prossimo turno.",,
 10-gioco-scala-40#b2430bb4,Scala 40 · partita,frase,Tallone finito: si rimescola il pozzo.,,
-10-gioco-scala-40#1c8fca59,Scala 40 · partita,frase,{1} ha chiuso{2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer)) · {2} = s.inMano ? ' in mano: punti doppi' : ''"
-10-gioco-scala-40#891d889c,Scala 40 · partita,frase,in mano: punti doppi,,
 10-gioco-scala-40#fe51eee5,Scala 40 · partita,frase,"Mano ferma, nessuno può chiudere: si contano le carte in mano.",,
 10-gioco-scala-40#294e4702,Scala 40 · partita,frase,"Tallone e pozzo finiti, nessuno ha chiuso: si contano le carte in mano.",,
 10-gioco-scala-40#f1bd2548,Scala 40 · partita,etichetta,Escono,,compare 2 volte
@@ -64,16 +63,16 @@
 10-gioco-scala-40#97b35537,Scala 40 · partita,etichetta,nessuna carta,,
 10-gioco-scala-40#dfcf72ea,Scala 40 · partita,etichetta,ha chiuso,,
 10-gioco-scala-40#d1712320,Scala 40 · partita,etichetta,non aveva aperto,,
+10-gioco-scala-40#a3c9bf33,Scala 40 · partita,etichetta,non aveva calato,,
 10-gioco-scala-40#743952fe,Scala 40 · partita,etichetta,fuori,,
 10-gioco-scala-40#d793b373,Scala 40 · partita,etichetta,rientra,,
 10-gioco-scala-40#b3dad2bb,Scala 40 · partita,etichetta,Chiude,,
 10-gioco-scala-40#648598e4,Scala 40 · partita,etichetta,{1} in questa mano,,Lascia {1}: il programma ci mette un valore. {1} = points(s.points[p])
-10-gioco-scala-40#8db17b09,Scala 40 · partita,titolo,In mano!,,titolo: al massimo 3 parole
 10-gioco-scala-40#ca956c1d,Scala 40 · partita,titolo,Chiusura,,titolo: al massimo 3 parole
 10-gioco-scala-40#8b797797,Scala 40 · partita,etichetta,Punti,,
 10-gioco-scala-40#6e6a46d8,Scala 40 · partita,etichetta,Carte rimaste,,
 10-gioco-scala-40#faea25a8,Scala 40 · partita,etichetta,Mano,,
-10-gioco-scala-40#c86a0b7c,Scala 40 · partita,etichetta,Totale (si esce a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.limit
+10-gioco-scala-40#bcc499f0,Scala 40 · partita,etichetta,Totale ({1} {2}),,"Lascia {1}, {2}: il programma ci mette un valore. {1} = c.limite(v) · {2} = v.limit"
 10-gioco-scala-40#63828f9b,Scala 40 · partita,etichetta,Attacca {1}{2}{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = isJolly(a.card) ? 'il jolly come ' : '' · {2} = asName(a.as) · {3} = Number(a.as.slice(1)) === 1 ? ' (prima del 2)' : ''"
 10-gioco-scala-40#133c45b3,Scala 40 · partita,etichetta,il jolly come,,
 10-gioco-scala-40#bdc15417,Scala 40 · partita,etichetta,(prima del 2),,
@@ -83,12 +82,15 @@
 10-gioco-scala-40#0c7dbbcd,Scala 40 · partita,etichetta,Aperto,,compare 2 volte
 10-gioco-scala-40#4ac9ef7f,Scala 40 · partita,etichetta,Mazziere,,compare 2 volte
 10-gioco-scala-40#4f15dd78,Scala 40 · partita,etichetta,{1} in mano,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.handCounts[p]) | compare 2 volte
+10-gioco-scala-40#8db17b09,Scala 40 · partita,frase,In mano!,,
+10-gioco-scala-40#ed86f9cc,Scala 40 · partita,etichetta,ha chiuso{1},,Lascia {1}: il programma ci mette un valore. {1} = s.inMano ? ' in mano: punti doppi' : ''
+10-gioco-scala-40#891d889c,Scala 40 · partita,frase,in mano: punti doppi,,
+10-gioco-scala-40#dc5481f9,Scala 40 · partita,etichetta,si esce a,,
 10-gioco-scala-40#84e8c09e,Scala 40 · partita,etichetta,{1} <small>pesca</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-scala-40#e7be2656,Scala 40 · partita,etichetta,{1} <small>cala o scarta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-scala-40#76bb51f3,Scala 40 · partita,etichetta,Fine della mano <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-scala-40#2039fcd0,Scala 40 · partita,frase,"Mano {1}, si esce a {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.hand · {2} = v.limit"
+10-gioco-scala-40#eb285b2c,Scala 40 · partita,etichetta,"Mano {1}, {2} {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = v.hand · {2} = c.limite(v) · {3} = v.limit"
 10-gioco-scala-40#abf1aa4a,Scala 40 · partita,etichetta,mano,,
-10-gioco-scala-40#dc5481f9,Scala 40 · partita,etichetta,si esce a,,
 10-gioco-scala-40#41ebd4be,Scala 40 · partita,titolo,Apertura,,titolo: al massimo 3 parole
 10-gioco-scala-40#1cc43551,Scala 40 · partita,etichetta,Nuovo gioco,,
 10-gioco-scala-40#7411d0c1,Scala 40 · partita,etichetta,Prepara l’apertura,,
@@ -108,14 +110,14 @@
 10-gioco-scala-40#d3fb434e,Scala 40 · partita,etichetta,Dai le carte,,
 10-gioco-scala-40#86c47498,Scala 40 · partita,voce per lettore di schermo,Pesca dal tallone,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-scala-40#60479d65,Scala 40 · partita,voce per lettore di schermo,Prendi lo scarto: {1},,"Lascia {1}: il programma ci mette un valore. {1} = longName(v.pozzo) | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
-10-gioco-scala-40#2acb3bcf,Scala 40 · partita,etichetta,di 40,,
+10-gioco-scala-40#8478e7c1,Scala 40 · partita,etichetta,di {1},,Lascia {1}: il programma ci mette un valore. {1} = soglia
 10-gioco-scala-40#2aa83b7b,Scala 40 · partita,etichetta,punti,,
-10-gioco-scala-40#7d061b5b,Scala 40 · partita,voce per lettore di schermo,"{1}: cala i giochi, {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.stagePoints < 40 ? 'Apri e chiudi in mano' : 'Apri' · {2} = points(v.stagePoints) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#7d061b5b,Scala 40 · partita,voce per lettore di schermo,"{1}: cala i giochi, {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.stagePoints < soglia ? 'Apri e chiudi in mano' : 'Apri' · {2} = points(v.stagePoints) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-scala-40#a055eae1,Scala 40 · partita,frase,Apri e chiudi in mano,,
 10-gioco-scala-40#fbb92fee,Scala 40 · partita,etichetta,Apri,,
-10-gioco-scala-40#db71171b,Scala 40 · partita,voce per lettore di schermo,Apertura: {1} punti su 40{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.stagePoints · {2} = v.options?.aperturaSenzaJolly ? ', senza jolly' : '' | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#b2ffba34,Scala 40 · partita,voce per lettore di schermo,Apertura: {1} punti su {2}{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = v.stagePoints · {2} = soglia · {3} = v.options?.aperturaSenzaJolly ? ', senza jolly' : '' | si sente, non si vede: parole intere, niente sigle"
 10-gioco-scala-40#988d918d,Scala 40 · partita,etichetta,", senza jolly",,
-10-gioco-scala-40#dcf963e5,Scala 40 · partita,voce per lettore di schermo,Rimetti in mano: {1},,"Lascia {1}: il programma ci mette un valore. {1} = meldLabel(m) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#dcf963e5,Scala 40 · partita,voce per lettore di schermo,Rimetti in mano: {1},,"Lascia {1}: il programma ci mette un valore. {1} = voceLabel(e) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-scala-40#23809dd3,Scala 40 · partita,voce per lettore di schermo,Scegli come,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 10-gioco-scala-40#1d57afec,Scala 40 · partita,frase,Servono almeno 3 carte,,
 10-gioco-scala-40#346e1965,Scala 40 · partita,frase,Né scala né tris,,

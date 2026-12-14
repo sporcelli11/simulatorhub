@@ -1,0 +1,54 @@
+﻿id,dove,tipo,testo,nuovo,note
+10-gioco-ramino#3ac5baba,Ramino · regole del motore,frase,Lo scarto si prende solo se lo usi subito.,,
+10-gioco-ramino#1caa8283,Ramino · regole del motore,frase,Lo scarto si prende solo se apri subito con quello.,,
+10-gioco-ramino#2cae4b0d,Ramino · regole del motore,frase,Devi usare subito il jolly: calalo o attaccalo.,,
+10-gioco-ramino#a453111a,Ramino · regole del motore,frase,Devi usare subito la carta del pozzo: calala o attaccala.,,
+10-gioco-ramino#d7520355,Ramino · regole del motore,frase,Per aprire servono {1} punti.,,Lascia {1}: il programma ci mette un valore. {1} = s.options.apertura
+10-gioco-ramino#440d103d,Ramino · regole del motore,frase,La carta presa dal pozzo non si scarta in questo turno.,,
+10-gioco-ramino#b9f09bde,Ramino · regole del motore,nome,Ramino,,
+10-gioco-ramino#c0df26b8,Ramino · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
+10-gioco-ramino#991f8a68,Ramino · scelte prima del via,opzione (scelta),101 punti,,
+10-gioco-ramino#6966989e,Ramino · scelte prima del via,opzione (scelta),201 punti,,
+10-gioco-ramino#7c442d49,Ramino · scelte prima del via,opzione (scelta),Una mano sola,,
+10-gioco-ramino#a7bd0a76,Ramino · scelte prima del via,opzione (spiegazione),"Chi arriva a questi punti esce, e vince l’ultimo che resta. Con «Una mano sola» vince chi chiude.",,
+10-gioco-ramino#41ebd4be,Ramino · scelte prima del via,opzione (domanda),Apertura,,domanda breve
+10-gioco-ramino#abbf081c,Ramino · scelte prima del via,opzione (scelta),Libera,,
+10-gioco-ramino#b30064b4,Ramino · scelte prima del via,opzione (scelta),50 punti,,
+10-gioco-ramino#1e516acf,Ramino · scelte prima del via,opzione (spiegazione),"Con «50 punti» la prima volta che cali i giochi e gli attacchi devono valere almeno 50 punti, e il jolly vale 25. La carta del pozzo si prende solo per usarla subito.",,
+10-gioco-ramino#eb14fe68,Ramino · scelte prima del via,opzione (domanda),Carte a testa,,domanda breve
+10-gioco-ramino#372be350,Ramino · scelte prima del via,opzione (scelta),10 carte,,
+10-gioco-ramino#9cdade88,Ramino · scelte prima del via,opzione (scelta),7 carte,,
+10-gioco-ramino#0ec546af,Ramino · scelte prima del via,opzione (scelta),8 carte,,
+10-gioco-ramino#947be8b7,Ramino · scelte prima del via,opzione (scelta),13 carte,,
+10-gioco-ramino#0a025ede,Ramino · scelte prima del via,opzione (spiegazione),Il numero di carte che si danno a ognuno all’inizio della mano.,,
+10-gioco-ramino#8d66def0,Ramino · scelte prima del via,opzione (domanda),Per chiudere serve lo scarto?,,domanda breve
+10-gioco-ramino#13ba2ac2,Ramino · scelte prima del via,opzione (scelta),Sì,,compare 3 volte
+10-gioco-ramino#816c52fd,Ramino · scelte prima del via,opzione (scelta),No,,compare 3 volte
+10-gioco-ramino#cac7a96d,Ramino · scelte prima del via,opzione (spiegazione),"Con «No» chiudi anche calando o attaccando l’ultima carta, senza scartarla.",,
+10-gioco-ramino#935849c9,Ramino · scelte prima del via,opzione (domanda),Il ramino in mano conta doppio?,,domanda breve
+10-gioco-ramino#034b6444,Ramino · scelte prima del via,opzione (spiegazione),"Fai ramino in mano se chiudi calando tutte le carte in un turno solo, senza aver calato prima. Con «Sì» gli altri contano doppi i punti che hanno in mano.",,
+10-gioco-ramino#f005d8f1,Ramino · scelte prima del via,opzione (domanda),Ramino in mano al primo giro?,,domanda breve
+10-gioco-ramino#8283be34,Ramino · scelte prima del via,opzione (spiegazione),Con «No» nessuno può chiudere al suo primo turno.,,
+10-gioco-ramino#1bbe7e65,Ramino · scelte prima del via,opzione (domanda),Per riprendere il jolly da un tris,,domanda breve
+10-gioco-ramino#b6fa6c42,Ramino · scelte prima del via,opzione (scelta),Servono 2 carte,,
+10-gioco-ramino#c8a42c53,Ramino · scelte prima del via,opzione (scelta),Basta 1 carta,,
+10-gioco-ramino#97f3216e,Ramino · scelte prima del via,opzione (spiegazione),In un tris di 3 carte con il jolly: con «Servono 2 carte» metti le due carte che mancano e prendi il jolly. Con «Basta 1 carta» ne metti una sola.,,
+10-gioco-ramino#b6c31ca4,Ramino · scelte prima del via,opzione (domanda),Chi arriva al limite?,,domanda breve
+10-gioco-ramino#d011d56d,Ramino · scelte prima del via,opzione (scelta),Esce,,
+10-gioco-ramino#c2c50293,Ramino · scelte prima del via,opzione (scelta),Rientra,,
+10-gioco-ramino#2ee1b80d,Ramino · scelte prima del via,opzione (scelta),Finisce la partita,,
+10-gioco-ramino#4d21049a,Ramino · scelte prima del via,opzione (spiegazione),"Con «Rientra» torni in gioco se almeno 2 giocatori sono ancora sotto il limite, con i punti del più alto fra loro. Con «Finisce la partita» vince chi ha meno punti.",,
+10-gioco-ramino#6ee58684,Ramino · scelte prima del via,opzione (domanda),Jolly nel mazzo,,domanda breve
+10-gioco-ramino#509b9dea,Ramino · scelte prima del via,opzione (scelta),4 jolly,,
+10-gioco-ramino#3175c797,Ramino · scelte prima del via,opzione (scelta),2 jolly,,
+10-gioco-ramino#cf379880,Ramino · scelte prima del via,opzione (spiegazione),"Si gioca con due mazzi francesi e 4 jolly, oppure con un jolly solo per mazzo.",,
+10-gioco-ramino#c1c2b9f9,Ramino · regole del motore,errore,La partita è finita.,,
+10-gioco-ramino#a4018cde,Ramino · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-ramino#52129e22,Ramino · regole del motore,errore,Questa mossa ora non si può fare.,,
+10-gioco-ramino#aa69f163,Ramino · regole del motore,errore,Questa mossa non esiste nel Ramino.,,
+10-gioco-ramino#ec338a2d,Ramino · partita,frase,Ramino!,,
+10-gioco-ramino#67d20ed0,Ramino · partita,etichetta,ha fatto ramino{1},,Lascia {1}: il programma ci mette un valore. {1} = s.doppio ? ': punti doppi' : ''
+10-gioco-ramino#f267159f,Ramino · partita,etichetta,: punti doppi,,
+10-gioco-ramino#dfcf72ea,Ramino · partita,etichetta,ha chiuso,,
+10-gioco-ramino#6ec13802,Ramino · partita,frase,si gioca fino a,,
+10-gioco-ramino#dc5481f9,Ramino · partita,etichetta,si esce a,,

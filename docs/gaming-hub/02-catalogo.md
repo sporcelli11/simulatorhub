@@ -116,7 +116,7 @@ tavolo, banco, vite, asta, coppie, parole, dadi. Giochi ⚑ da segnalare all'ute
 | Briscola chiamata | CI presa con asta | 5 | 40 | 5–8' a smazzata | M / M | A (non banale) S O | asta, briscola, carta chiamata, prese · mano, dichiarazioni | no | **compagno segreto**: la TV non deve rivelarlo; punteggi a scaglioni; servono 5 persone | basso | medio-alto | V | CI §2 |
 | Scala 40 | CI ramino | 2–6 | 108 | 45–90' | M / A | A S O | combinazioni, pozzo, tallone · mano da 13, composizione | no | valore del jolly; verifica dei 40 punti; preimpostazioni di casa | basso | alto | V | CI §30 · PI §2.3 |
 | Burraco | CI ramino | 4 in coppia (2, 3) | 108 | 60–90' | M / A | A (impegnativa) S O | combinazioni, scarti, pozzetti · mano da 11–20+ | no | **mano grande su schermo piccolo**; pozzetto al volo; pinella; scelta del codice federale | basso | alto | V base · D codice FIBUR | CI §29 · PI §2.3 |
-| Ramino | CI/CM ramino | 2–6 | 52 o 108 | 5–10' a mano | B-M / M | A S O | combinazioni, scarti · mano | no | **nessuna versione di riferimento**: carte e apertura diverse fra CI e IT | basso | medio (CI) · alto (IT) | P · P\* | CI §31 · IT A7 |
+| Ramino | CI/CM ramino | 2–6 | 52 o 108 | 5–10' a mano | B-M / M | A S O | combinazioni, scarti · mano | no | versione di riferimento scelta il 14/12/2026 (10 carte, apertura libera; le altre forme nelle opzioni) | basso | medio (CI) · alto (IT) | V (fonti italiane senza autorità) | CI §31 · IT A7 · `ricerca/regole-da-fonti-accertate.md` §1 |
 | Cirulla | CI pesca | 2–4 | 40 | 30–45' | M / M | A S O | tavolo, carte «bussate» · mano | no | finestra del «bussare»; presa mancata evidenziata o no | basso | medio-alto (Liguria) | V | CI §23 |
 | Scopa a 15 (e a 11) | CI pesca | 2–4 | 40 | come la scopa | B-M / B | A S O | come la scopa | no | tre versioni da offrire come opzioni | basso | medio | V · P (a 11) | CI §22 |
 | Trentuno / Petrangola ⚐ | CI vite | 2–7 · 3–12 (Petrangola) · 2–9 (IT) | 40 (52 in IT), vite | 15–30' | B / B | A S O | scarti o monte scoperto, vite, bussata · tre carte | no | rientro con posta; scegliere la versione (Pagat: Petrangola) | basso | medio-alto | V (Petrangola) · P (Trentuno) · V\* | CI §40–41 · IT A37 · FE §5.2 |
@@ -160,7 +160,8 @@ tavolo, banco, vite, asta, coppie, parole, dadi. Giochi ⚑ da segnalare all'ute
 Perché non subito: Tressette, Briscola chiamata, Scala 40 e Burraco sono già nelle fasi 7–8 di `07-roadmap.md` (fonti
 federali da rileggere; prova della mano lunga su telefoni veri **prima** di scrivere le regole). I giochi da tavolo a
 informazione perfetta danno poco al doppio schermo (roadmap, fase 12). I solitari aspettano il motore nel browser
-(fase 6). Dubito, Ramino, Trentuno aspettano la scelta della versione di riferimento.
+(fase 6). Dubito e Trentuno aspettano la scelta della versione di riferimento. Il Ramino l'ha avuta il 14/12/2026
+(`ricerca/regole-da-fonti-accertate.md` §1: 108 carte, 10 a testa, apertura libera, partita a 101) e si gioca.
 
 ### 4.3 Fascia 3 · espansioni successive (58 giochi)
 

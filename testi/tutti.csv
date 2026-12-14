@@ -76,7 +76,6 @@
 01-inizio-e-menu#a4dfeabb,Inizio e menu,voce per lettore di schermo,Filtra i giochi,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4cebdba0,Inizio e menu,frase,Non ci sono giochi con questi filtri.,,
 01-inizio-e-menu#9a2ae0c8,Inizio e menu,etichetta,Scegli il gioco,,compare 2 volte
-01-inizio-e-menu#b9f09bde,Inizio e menu,etichetta,Ramino,,
 01-inizio-e-menu#a91fc0cd,Inizio e menu,voce per lettore di schermo,Gioca a {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 01-inizio-e-menu#a4af3cf0,Inizio e menu,etichetta,Come si gioca,,
 01-inizio-e-menu#0ddcaff4,Inizio e menu,voce per lettore di schermo,Tutte le regole di {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
@@ -91,7 +90,7 @@
 01-inizio-e-menu#07a29336,Inizio e menu,frase,Il codice del tavolo,,
 01-inizio-e-menu#20c8e5a2,Inizio e menu,etichetta,Il tuo mazzo,,compare 2 volte
 01-inizio-e-menu#0ff41ab4,Inizio e menu,etichetta,Che carte vedi,,compare 2 volte
-01-inizio-e-menu#449670c3,Inizio e menu,frase,Questa scelta vale solo su questo telefono. Burraco e Scala 40 si giocano sempre con il mazzo francese.,,
+01-inizio-e-menu#9f6dad58,Inizio e menu,frase,"Questa scelta vale solo su questo telefono. Burraco, Scala 40 e Ramino si giocano sempre con il mazzo francese.",,
 01-inizio-e-menu#97a6ecfa,Inizio e menu,frase,Con gli amici o contro il computer,,
 01-inizio-e-menu#6aeea4c3,Inizio e menu,etichetta,Invita,,
 01-inizio-e-menu#5359b1ef,Inizio e menu,domanda,Chi è il capotavola?,,
@@ -2993,6 +2992,59 @@
 10-gioco-quiz#0d2a611b,Quiz delle feste · partita,titolo,Primi pari con {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiTesto(max) | titolo: al massimo 3 parole
 10-gioco-quiz#4cd5624d,Quiz delle feste · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-quiz#11acc8f7,Quiz delle feste · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, r.winners[0])) | titolo: al massimo 3 parole"
+10-gioco-ramino#3ac5baba,Ramino · regole del motore,frase,Lo scarto si prende solo se lo usi subito.,,
+10-gioco-ramino#1caa8283,Ramino · regole del motore,frase,Lo scarto si prende solo se apri subito con quello.,,
+10-gioco-ramino#2cae4b0d,Ramino · regole del motore,frase,Devi usare subito il jolly: calalo o attaccalo.,,
+10-gioco-ramino#a453111a,Ramino · regole del motore,frase,Devi usare subito la carta del pozzo: calala o attaccala.,,
+10-gioco-ramino#d7520355,Ramino · regole del motore,frase,Per aprire servono {1} punti.,,Lascia {1}: il programma ci mette un valore. {1} = s.options.apertura
+10-gioco-ramino#440d103d,Ramino · regole del motore,frase,La carta presa dal pozzo non si scarta in questo turno.,,
+10-gioco-ramino#b9f09bde,Ramino · regole del motore,nome,Ramino,,
+10-gioco-ramino#c0df26b8,Ramino · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
+10-gioco-ramino#991f8a68,Ramino · scelte prima del via,opzione (scelta),101 punti,,
+10-gioco-ramino#6966989e,Ramino · scelte prima del via,opzione (scelta),201 punti,,
+10-gioco-ramino#7c442d49,Ramino · scelte prima del via,opzione (scelta),Una mano sola,,
+10-gioco-ramino#a7bd0a76,Ramino · scelte prima del via,opzione (spiegazione),"Chi arriva a questi punti esce, e vince l’ultimo che resta. Con «Una mano sola» vince chi chiude.",,
+10-gioco-ramino#41ebd4be,Ramino · scelte prima del via,opzione (domanda),Apertura,,domanda breve
+10-gioco-ramino#abbf081c,Ramino · scelte prima del via,opzione (scelta),Libera,,
+10-gioco-ramino#b30064b4,Ramino · scelte prima del via,opzione (scelta),50 punti,,
+10-gioco-ramino#1e516acf,Ramino · scelte prima del via,opzione (spiegazione),"Con «50 punti» la prima volta che cali i giochi e gli attacchi devono valere almeno 50 punti, e il jolly vale 25. La carta del pozzo si prende solo per usarla subito.",,
+10-gioco-ramino#eb14fe68,Ramino · scelte prima del via,opzione (domanda),Carte a testa,,domanda breve
+10-gioco-ramino#372be350,Ramino · scelte prima del via,opzione (scelta),10 carte,,
+10-gioco-ramino#9cdade88,Ramino · scelte prima del via,opzione (scelta),7 carte,,
+10-gioco-ramino#0ec546af,Ramino · scelte prima del via,opzione (scelta),8 carte,,
+10-gioco-ramino#947be8b7,Ramino · scelte prima del via,opzione (scelta),13 carte,,
+10-gioco-ramino#0a025ede,Ramino · scelte prima del via,opzione (spiegazione),Il numero di carte che si danno a ognuno all’inizio della mano.,,
+10-gioco-ramino#8d66def0,Ramino · scelte prima del via,opzione (domanda),Per chiudere serve lo scarto?,,domanda breve
+10-gioco-ramino#13ba2ac2,Ramino · scelte prima del via,opzione (scelta),Sì,,compare 3 volte
+10-gioco-ramino#816c52fd,Ramino · scelte prima del via,opzione (scelta),No,,compare 3 volte
+10-gioco-ramino#cac7a96d,Ramino · scelte prima del via,opzione (spiegazione),"Con «No» chiudi anche calando o attaccando l’ultima carta, senza scartarla.",,
+10-gioco-ramino#935849c9,Ramino · scelte prima del via,opzione (domanda),Il ramino in mano conta doppio?,,domanda breve
+10-gioco-ramino#034b6444,Ramino · scelte prima del via,opzione (spiegazione),"Fai ramino in mano se chiudi calando tutte le carte in un turno solo, senza aver calato prima. Con «Sì» gli altri contano doppi i punti che hanno in mano.",,
+10-gioco-ramino#f005d8f1,Ramino · scelte prima del via,opzione (domanda),Ramino in mano al primo giro?,,domanda breve
+10-gioco-ramino#8283be34,Ramino · scelte prima del via,opzione (spiegazione),Con «No» nessuno può chiudere al suo primo turno.,,
+10-gioco-ramino#1bbe7e65,Ramino · scelte prima del via,opzione (domanda),Per riprendere il jolly da un tris,,domanda breve
+10-gioco-ramino#b6fa6c42,Ramino · scelte prima del via,opzione (scelta),Servono 2 carte,,
+10-gioco-ramino#c8a42c53,Ramino · scelte prima del via,opzione (scelta),Basta 1 carta,,
+10-gioco-ramino#97f3216e,Ramino · scelte prima del via,opzione (spiegazione),In un tris di 3 carte con il jolly: con «Servono 2 carte» metti le due carte che mancano e prendi il jolly. Con «Basta 1 carta» ne metti una sola.,,
+10-gioco-ramino#b6c31ca4,Ramino · scelte prima del via,opzione (domanda),Chi arriva al limite?,,domanda breve
+10-gioco-ramino#d011d56d,Ramino · scelte prima del via,opzione (scelta),Esce,,
+10-gioco-ramino#c2c50293,Ramino · scelte prima del via,opzione (scelta),Rientra,,
+10-gioco-ramino#2ee1b80d,Ramino · scelte prima del via,opzione (scelta),Finisce la partita,,
+10-gioco-ramino#4d21049a,Ramino · scelte prima del via,opzione (spiegazione),"Con «Rientra» torni in gioco se almeno 2 giocatori sono ancora sotto il limite, con i punti del più alto fra loro. Con «Finisce la partita» vince chi ha meno punti.",,
+10-gioco-ramino#6ee58684,Ramino · scelte prima del via,opzione (domanda),Jolly nel mazzo,,domanda breve
+10-gioco-ramino#509b9dea,Ramino · scelte prima del via,opzione (scelta),4 jolly,,
+10-gioco-ramino#3175c797,Ramino · scelte prima del via,opzione (scelta),2 jolly,,
+10-gioco-ramino#cf379880,Ramino · scelte prima del via,opzione (spiegazione),"Si gioca con due mazzi francesi e 4 jolly, oppure con un jolly solo per mazzo.",,
+10-gioco-ramino#c1c2b9f9,Ramino · regole del motore,errore,La partita è finita.,,
+10-gioco-ramino#a4018cde,Ramino · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-ramino#52129e22,Ramino · regole del motore,errore,Questa mossa ora non si può fare.,,
+10-gioco-ramino#aa69f163,Ramino · regole del motore,errore,Questa mossa non esiste nel Ramino.,,
+10-gioco-ramino#ec338a2d,Ramino · partita,frase,Ramino!,,
+10-gioco-ramino#67d20ed0,Ramino · partita,etichetta,ha fatto ramino{1},,Lascia {1}: il programma ci mette un valore. {1} = s.doppio ? ': punti doppi' : ''
+10-gioco-ramino#f267159f,Ramino · partita,etichetta,: punti doppi,,
+10-gioco-ramino#dfcf72ea,Ramino · partita,etichetta,ha chiuso,,
+10-gioco-ramino#6ec13802,Ramino · partita,frase,si gioca fino a,,
+10-gioco-ramino#dc5481f9,Ramino · partita,etichetta,si esce a,,
 10-gioco-rubamazzo#cd07c838,Rubamazzo · regole del motore,nome,Rubamazzo,,
 10-gioco-rubamazzo#559db631,Rubamazzo · scelte prima del via,opzione (domanda),Più carte uguali in tavola?,,domanda breve
 10-gioco-rubamazzo#f7e99406,Rubamazzo · scelte prima del via,opzione (scelta),Se ne prende una,,
@@ -3153,18 +3205,17 @@
 10-gioco-scala-40#5a56a10e,Scala 40 · partita,titolo,Prende il jolly,,titolo: al massimo 3 parole
 10-gioco-scala-40#ea4e3058,Scala 40 · partita,titolo,Ultimo giro,,titolo: al massimo 3 parole
 10-gioco-scala-40#703763ff,Scala 40 · partita,titolo,Si rimescola il pozzo,,titolo: al massimo 3 parole
+10-gioco-scala-40#9312c081,Scala 40 · partita,etichetta,jolly ripreso con {1},,"Lascia {1}: il programma ci mette un valore. {1} = [e.card, ...(e.altra ? [e.altra] : [])].map((id) => shortName(face(id…"
 10-gioco-scala-40#8373cc3c,Scala 40 · partita,frase,{1} ha preso dal pozzo {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = longName(l.card)"
 10-gioco-scala-40#cd788059,Scala 40 · partita,frase,{1} ha pescato dal tallone.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-scala-40#64a48930,Scala 40 · partita,frase,{1} ha aperto con {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = points(l.points)"
 10-gioco-scala-40#7498b305,Scala 40 · partita,frase,{1} ha calato un gioco.,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-scala-40#ed4ec643,Scala 40 · partita,frase,{1} ha attaccato {2}{3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.owner !== l.seat ? ` a un gioco di ${esc(nameOf(st, l.owner))}` : ''"
 10-gioco-scala-40#a9f8d74f,Scala 40 · partita,frase,a un gioco di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, l.owner))"
-10-gioco-scala-40#f4f985bc,Scala 40 · partita,frase,{1} ha preso il jolly mettendo {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who · {2} = longName(l.card)"
+10-gioco-scala-40#1a141354,Scala 40 · partita,frase,{1} ha preso il jolly mettendo {2}{3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.altra ? ` e ${longName(l.altra)}` : ''"
 10-gioco-scala-40#6f7d566e,Scala 40 · partita,etichetta,{1} ha scartato {2}.{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who · {2} = longName(l.card) · {3} = l.rimescola ? (l.ultimoGiro ? ' Il tallone è finito: si rimescola il …"
 10-gioco-scala-40#138d9014,Scala 40 · partita,frase,"Il tallone è finito: si rimescola il pozzo e si fa un tallone nuovo. Se nessuno cala carte, la mano finisce al prossimo turno.",,
 10-gioco-scala-40#b2430bb4,Scala 40 · partita,frase,Tallone finito: si rimescola il pozzo.,,
-10-gioco-scala-40#1c8fca59,Scala 40 · partita,frase,{1} ha chiuso{2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer)) · {2} = s.inMano ? ' in mano: punti doppi' : ''"
-10-gioco-scala-40#891d889c,Scala 40 · partita,frase,in mano: punti doppi,,
 10-gioco-scala-40#fe51eee5,Scala 40 · partita,frase,"Mano ferma, nessuno può chiudere: si contano le carte in mano.",,
 10-gioco-scala-40#294e4702,Scala 40 · partita,frase,"Tallone e pozzo finiti, nessuno ha chiuso: si contano le carte in mano.",,
 10-gioco-scala-40#f1bd2548,Scala 40 · partita,etichetta,Escono,,compare 2 volte
@@ -3174,16 +3225,16 @@
 10-gioco-scala-40#97b35537,Scala 40 · partita,etichetta,nessuna carta,,
 10-gioco-scala-40#dfcf72ea,Scala 40 · partita,etichetta,ha chiuso,,
 10-gioco-scala-40#d1712320,Scala 40 · partita,etichetta,non aveva aperto,,
+10-gioco-scala-40#a3c9bf33,Scala 40 · partita,etichetta,non aveva calato,,
 10-gioco-scala-40#743952fe,Scala 40 · partita,etichetta,fuori,,
 10-gioco-scala-40#d793b373,Scala 40 · partita,etichetta,rientra,,
 10-gioco-scala-40#b3dad2bb,Scala 40 · partita,etichetta,Chiude,,
 10-gioco-scala-40#648598e4,Scala 40 · partita,etichetta,{1} in questa mano,,Lascia {1}: il programma ci mette un valore. {1} = points(s.points[p])
-10-gioco-scala-40#8db17b09,Scala 40 · partita,titolo,In mano!,,titolo: al massimo 3 parole
 10-gioco-scala-40#ca956c1d,Scala 40 · partita,titolo,Chiusura,,titolo: al massimo 3 parole
 10-gioco-scala-40#8b797797,Scala 40 · partita,etichetta,Punti,,
 10-gioco-scala-40#6e6a46d8,Scala 40 · partita,etichetta,Carte rimaste,,
 10-gioco-scala-40#faea25a8,Scala 40 · partita,etichetta,Mano,,
-10-gioco-scala-40#c86a0b7c,Scala 40 · partita,etichetta,Totale (si esce a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.limit
+10-gioco-scala-40#bcc499f0,Scala 40 · partita,etichetta,Totale ({1} {2}),,"Lascia {1}, {2}: il programma ci mette un valore. {1} = c.limite(v) · {2} = v.limit"
 10-gioco-scala-40#63828f9b,Scala 40 · partita,etichetta,Attacca {1}{2}{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = isJolly(a.card) ? 'il jolly come ' : '' · {2} = asName(a.as) · {3} = Number(a.as.slice(1)) === 1 ? ' (prima del 2)' : ''"
 10-gioco-scala-40#133c45b3,Scala 40 · partita,etichetta,il jolly come,,
 10-gioco-scala-40#bdc15417,Scala 40 · partita,etichetta,(prima del 2),,
@@ -3193,12 +3244,15 @@
 10-gioco-scala-40#0c7dbbcd,Scala 40 · partita,etichetta,Aperto,,compare 2 volte
 10-gioco-scala-40#4ac9ef7f,Scala 40 · partita,etichetta,Mazziere,,compare 2 volte
 10-gioco-scala-40#4f15dd78,Scala 40 · partita,etichetta,{1} in mano,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.handCounts[p]) | compare 2 volte
+10-gioco-scala-40#8db17b09,Scala 40 · partita,frase,In mano!,,
+10-gioco-scala-40#ed86f9cc,Scala 40 · partita,etichetta,ha chiuso{1},,Lascia {1}: il programma ci mette un valore. {1} = s.inMano ? ' in mano: punti doppi' : ''
+10-gioco-scala-40#891d889c,Scala 40 · partita,frase,in mano: punti doppi,,
+10-gioco-scala-40#dc5481f9,Scala 40 · partita,etichetta,si esce a,,
 10-gioco-scala-40#84e8c09e,Scala 40 · partita,etichetta,{1} <small>pesca</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-scala-40#e7be2656,Scala 40 · partita,etichetta,{1} <small>cala o scarta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-scala-40#76bb51f3,Scala 40 · partita,etichetta,Fine della mano <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-scala-40#2039fcd0,Scala 40 · partita,frase,"Mano {1}, si esce a {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.hand · {2} = v.limit"
+10-gioco-scala-40#eb285b2c,Scala 40 · partita,etichetta,"Mano {1}, {2} {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = v.hand · {2} = c.limite(v) · {3} = v.limit"
 10-gioco-scala-40#abf1aa4a,Scala 40 · partita,etichetta,mano,,
-10-gioco-scala-40#dc5481f9,Scala 40 · partita,etichetta,si esce a,,
 10-gioco-scala-40#41ebd4be,Scala 40 · partita,titolo,Apertura,,titolo: al massimo 3 parole
 10-gioco-scala-40#1cc43551,Scala 40 · partita,etichetta,Nuovo gioco,,
 10-gioco-scala-40#7411d0c1,Scala 40 · partita,etichetta,Prepara l’apertura,,
@@ -3218,14 +3272,14 @@
 10-gioco-scala-40#d3fb434e,Scala 40 · partita,etichetta,Dai le carte,,
 10-gioco-scala-40#86c47498,Scala 40 · partita,voce per lettore di schermo,Pesca dal tallone,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-scala-40#60479d65,Scala 40 · partita,voce per lettore di schermo,Prendi lo scarto: {1},,"Lascia {1}: il programma ci mette un valore. {1} = longName(v.pozzo) | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
-10-gioco-scala-40#2acb3bcf,Scala 40 · partita,etichetta,di 40,,
+10-gioco-scala-40#8478e7c1,Scala 40 · partita,etichetta,di {1},,Lascia {1}: il programma ci mette un valore. {1} = soglia
 10-gioco-scala-40#2aa83b7b,Scala 40 · partita,etichetta,punti,,
-10-gioco-scala-40#7d061b5b,Scala 40 · partita,voce per lettore di schermo,"{1}: cala i giochi, {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.stagePoints < 40 ? 'Apri e chiudi in mano' : 'Apri' · {2} = points(v.stagePoints) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#7d061b5b,Scala 40 · partita,voce per lettore di schermo,"{1}: cala i giochi, {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.stagePoints < soglia ? 'Apri e chiudi in mano' : 'Apri' · {2} = points(v.stagePoints) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-scala-40#a055eae1,Scala 40 · partita,frase,Apri e chiudi in mano,,
 10-gioco-scala-40#fbb92fee,Scala 40 · partita,etichetta,Apri,,
-10-gioco-scala-40#db71171b,Scala 40 · partita,voce per lettore di schermo,Apertura: {1} punti su 40{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.stagePoints · {2} = v.options?.aperturaSenzaJolly ? ', senza jolly' : '' | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#b2ffba34,Scala 40 · partita,voce per lettore di schermo,Apertura: {1} punti su {2}{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = v.stagePoints · {2} = soglia · {3} = v.options?.aperturaSenzaJolly ? ', senza jolly' : '' | si sente, non si vede: parole intere, niente sigle"
 10-gioco-scala-40#988d918d,Scala 40 · partita,etichetta,", senza jolly",,
-10-gioco-scala-40#dcf963e5,Scala 40 · partita,voce per lettore di schermo,Rimetti in mano: {1},,"Lascia {1}: il programma ci mette un valore. {1} = meldLabel(m) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-scala-40#dcf963e5,Scala 40 · partita,voce per lettore di schermo,Rimetti in mano: {1},,"Lascia {1}: il programma ci mette un valore. {1} = voceLabel(e) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-scala-40#23809dd3,Scala 40 · partita,voce per lettore di schermo,Scegli come,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 10-gioco-scala-40#1d57afec,Scala 40 · partita,frase,Servono almeno 3 carte,,
 10-gioco-scala-40#346e1965,Scala 40 · partita,frase,Né scala né tris,,
@@ -3883,6 +3937,8 @@
 20-catalogo#cd07c838,Catalogo · Rubamazzo,nome,Rubamazzo,,
 20-catalogo#f21a73ff,Catalogo · Rubamazzo,frase del gioco,"Si prende la carta uguale a quella giocata, oppure si ruba il mazzetto a un altro giocatore.",,
 20-catalogo#8d74f6af,Catalogo · Rubamazzo,frase,da 2 a 4,,compare 2 volte
+20-catalogo#b9f09bde,Catalogo · Ramino,nome,Ramino,,
+20-catalogo#8ac19df8,Catalogo · Ramino,frase del gioco,"Ognuno ha 10 carte. Si pesca, si calano scale e tris, si attacca ai giochi di tutti e si scarta.",,
 20-catalogo#1fae6750,Catalogo · Tombola,nome,Tombola,,
 20-catalogo#f664faf6,Catalogo · Tombola,frase del gioco,Il tabellone è sulla TV e le cartelle sono sul telefono. I numeri usciti si segnano da soli.,,
 20-catalogo#76796d5d,Catalogo · Tombola,frase,da 2 a 30,,compare 2 volte
@@ -3924,9 +3980,6 @@
 20-catalogo#732dbd34,Catalogo · Backgammon,frase del gioco,"Si lanciano due dadi e si portano le 15 pedine nella propria casa. Poi si fanno uscire tutte, prima dell’avversario.",,
 20-catalogo#c3f614ea,Catalogo · Diecimila,nome,Diecimila,,
 20-catalogo#d0a9a1ce,Catalogo · Diecimila,frase del gioco,"Si lanciano i sei dadi, si tengono quelli che danno punti e si decide se rilanciare gli altri. Se un lancio non dà punti, si perde il turno.",,
-20-catalogo#b9f09bde,Catalogo · ramino,nome,Ramino,,
-20-catalogo#8bb68357,Catalogo · ramino,etichetta,Carte,,
-20-catalogo#6ca9f99f,Catalogo · ramino,frase del gioco,"Si pesca una carta, si calano scale e tris, poi si scarta. Si usa il mazzo francese.",,
 20-catalogo#abbe75ad,Catalogo · durataTesto,etichetta,circa {1} minuti,,Lascia {1}: il programma ci mette un valore. {1} = n
 30-regole-asino#145d599b,Regole · Asino,regola da ricordare,"La carta del vicino si pesca coperta: non si sceglie, si prende quella che capita.",,
 30-regole-asino#b9ee9b72,Regole · Asino,riga dell’esempio,Scarti i due sette. Restano il re e il 4.,,"una riga sola, al massimo 12 parole"
@@ -4537,6 +4590,64 @@
 30-regole-quiz#e555ad6a,Regole · Quiz delle feste,parola del gioco,Chiudere la domanda,,
 30-regole-quiz#2d596810,Regole · Quiz delle feste,parola del gioco,il capotavola scopre la risposta giusta senza aspettare chi manca.,,
 30-regole-quiz#25c86f6a,Regole · Quiz delle feste,regola,Quiz,,regola: circa 20 parole al massimo
+30-regole-ramino#bd054efc,Regole · Ramino,regola da ricordare,Non c’è un minimo di punti: si cala e si attacca ai giochi di tutti fin dal primo turno.,,
+30-regole-ramino#ae0665f1,Regole · Ramino,riga dell’esempio,Un tris di sette vale 21 punti: si cala lo stesso.,,"una riga sola, al massimo 12 parole"
+30-regole-ramino#afa413e0,Regole · Ramino,nome nell’esempio,Tris,,
+30-regole-ramino#f58cc0d3,Regole · Ramino,passo con l’icona,Ognuno ha 10 carte.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-ramino#5fa05ab3,Regole · Ramino,passo con l’icona,Si pesca dal tallone o si prende l’ultima carta del pozzo.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-ramino#2fc0fd13,Regole · Ramino,passo con l’icona,Si calano scale e tris e si attaccano carte ai giochi di tutti.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-ramino#e03f3157,Regole · Ramino,passo con l’icona,Si scarta una carta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-ramino#9d73187b,Regole · Ramino,passo con l’icona,Chi scarta l’ultima carta chiude.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-ramino#27877261,Regole · Ramino,voce della tabellina,Carte rimaste in mano,,poche parole: sta sotto un disegno piccolo
+30-regole-ramino#ddd3bf52,Regole · Ramino,voce della tabellina,Jolly,,poche parole: sta sotto un disegno piccolo
+30-regole-ramino#b47040f3,Regole · Ramino,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-ramino#1f20e66b,Regole · Ramino,voce della tabellina,Figure,,poche parole: sta sotto un disegno piccolo
+30-regole-ramino#f0b6cb08,Regole · Ramino,voce della tabellina,Le altre,,poche parole: sta sotto un disegno piccolo
+30-regole-ramino#f3057b7e,Regole · Ramino,valore nella tabellina,il numero,,
+30-regole-ramino#7ae271eb,Regole · Ramino,regola,Chi chiude prende 0. Chi arriva a 101 di solito esce: vince l’ultimo rimasto.,,regola: circa 20 parole al massimo
+30-regole-ramino#a2657330,Regole · Ramino,regola,Si gioca con 2 mazzi francesi e 4 jolly. Ognuno ha 10 carte.,,regola: circa 20 parole al massimo
+30-regole-ramino#11ddc6e3,Regole · Ramino,regola,"Al suo turno ogni giocatore pesca dal tallone o prende l’ultima carta del pozzo, cala scale e tris o attacca carte ai giochi di tutti, poi scarta.",,regola: circa 20 parole al massimo
+30-regole-ramino#8928dba2,Regole · Ramino,regola,Chi scarta l’ultima carta chiude e gli altri contano le carte che hanno in mano. Chi arriva a 101 punti esce: vince l’ultimo rimasto.,,regola: circa 20 parole al massimo
+30-regole-ramino#d884b8cc,Regole · Ramino,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-ramino#27f10188,Regole · Ramino,regola,"Possono giocare da 2 a 6 persone, ognuno per sé.",,regola: circa 20 parole al massimo
+30-regole-ramino#9e458061,Regole · Ramino,regola,Si gioca con 108 carte: 2 mazzi francesi e 4 jolly. Ognuno riceve 10 carte.,,regola: circa 20 parole al massimo
+30-regole-ramino#38f467de,Regole · Ramino,regola,"Si scopre una carta, che apre il pozzo. Le altre carte coperte sono il tallone.",,regola: circa 20 parole al massimo
+30-regole-ramino#cfff5a54,Regole · Ramino,titolo di regola,Il turno,,titolo: da 1 a 3 parole
+30-regole-ramino#f52d0578,Regole · Ramino,regola,"Si pesca la prima carta del tallone, oppure si prende l’ultima carta del pozzo.",,regola: circa 20 parole al massimo
+30-regole-ramino#9d60b838,Regole · Ramino,regola,"Si calano giochi o si attaccano carte, se si vuole.",,regola: circa 20 parole al massimo
+30-regole-ramino#88e31d07,Regole · Ramino,regola,Si scarta una carta. La carta presa dal pozzo non si scarta nello stesso turno.,,regola: circa 20 parole al massimo
+30-regole-ramino#4368e5ec,Regole · Ramino,titolo di regola,I giochi,,titolo: da 1 a 3 parole
+30-regole-ramino#c17a5979,Regole · Ramino,regola,"Scala: almeno 3 carte dello stesso seme, in fila. L’asso va prima del 2 o dopo il re, mai in mezzo.",,regola: circa 20 parole al massimo
+30-regole-ramino#6592b036,Regole · Ramino,regola,Tris: 3 o 4 carte dello stesso valore e di semi diversi.,,regola: circa 20 parole al massimo
+30-regole-ramino#1b0f6e60,Regole · Ramino,regola,Di solito non serve un minimo di punti: si cala anche al primo turno.,,regola: circa 20 parole al massimo
+30-regole-ramino#bf63e646,Regole · Ramino,regola,Si attaccano carte anche ai giochi degli altri giocatori.,,regola: circa 20 parole al massimo
+30-regole-ramino#fe75d96d,Regole · Ramino,titolo di regola,Il jolly,,titolo: da 1 a 3 parole
+30-regole-ramino#898eebbc,Regole · Ramino,regola,Ogni gioco può avere al massimo un jolly. Chi lo cala dice quale carta sostituisce.,,regola: circa 20 parole al massimo
+30-regole-ramino#43bb5dce,Regole · Ramino,regola,"Chi ha la carta vera può prendere il jolly da un gioco in tavola, ma deve calarlo subito, nello stesso turno.",,regola: circa 20 parole al massimo
+30-regole-ramino#075abc06,Regole · Ramino,regola,In un tris di 3 carte con il jolly di solito servono le due carte che mancano: il tris diventa di 4 carte.,,regola: circa 20 parole al massimo
+30-regole-ramino#c32a8438,Regole · Ramino,regola,In tavola c’è un tris di sette con il jolly. Metti il sette di fiori e il sette di picche e prendi il jolly.,,regola: circa 20 parole al massimo
+30-regole-ramino#419bf851,Regole · Ramino,nome nell’esempio,In tavola,,
+30-regole-ramino#b44892b7,Regole · Ramino,nome nell’esempio,Tu,,
+30-regole-ramino#ca956c1d,Regole · Ramino,titolo di regola,Chiusura,,titolo: da 1 a 3 parole
+30-regole-ramino#5ea9f63f,Regole · Ramino,regola,Di solito si chiude scartando l’ultima carta.,,regola: circa 20 parole al massimo
+30-regole-ramino#25d5f817,Regole · Ramino,regola,"Chi chiude calando tutte le carte in un turno solo, senza aver calato prima, fa ramino in mano: di solito gli altri contano doppio.",,regola: circa 20 parole al massimo
+30-regole-ramino#5e37fdad,Regole · Ramino,regola,Il ramino in mano di solito si può fare anche al primo giro.,,regola: circa 20 parole al massimo
+30-regole-ramino#b6213418,Regole · Ramino,titolo di regola,Punti e fine,,titolo: da 1 a 3 parole
+30-regole-ramino#7adb0f67,Regole · Ramino,regola,"A fine mano gli altri contano le carte che hanno in mano: il jolly vale 25, l’asso 11, le figure 10, le altre il loro numero. Chi chiude prende 0.",,regola: circa 20 parole al massimo
+30-regole-ramino#1d3c1b78,Regole · Ramino,regola,Chi arriva a 101 punti di solito esce. Vince l’ultimo rimasto.,,regola: circa 20 parole al massimo
+30-regole-ramino#7200f176,Regole · Ramino,regola,"Finito il tallone, gli scarti si rimescolano, tranne l’ultimo.",,regola: circa 20 parole al massimo
+30-regole-ramino#c10a20d4,Regole · Ramino,regola,"Se succede due volte di fila e nessuno cala o attacca, alla terza la mano finisce: ognuno conta le carte in mano.",,regola: circa 20 parole al massimo
+30-regole-ramino#9e1a7999,Regole · Ramino,parola del gioco,Attaccare,,
+30-regole-ramino#b4119b3d,Regole · Ramino,parola del gioco,"aggiungere carte a un gioco già calato, anche di un altro giocatore.",,
+30-regole-ramino#8a8c84bd,Regole · Ramino,parola del gioco,Pozzo,,
+30-regole-ramino#26caf17b,Regole · Ramino,parola del gioco,la pila degli scarti. Si prende solo la carta in cima.,,
+30-regole-ramino#bf2301da,Regole · Ramino,parola del gioco,Tallone,,
+30-regole-ramino#b2d4d3b2,Regole · Ramino,parola del gioco,le carte coperte da cui si pesca.,,
+30-regole-ramino#28411dce,Regole · Ramino,parola del gioco,Ramino in mano,,
+30-regole-ramino#fcc96dd6,Regole · Ramino,parola del gioco,"chiudere calando tutte le carte in un turno solo, senza aver calato prima.",,
+30-regole-ramino#b9f09bde,Regole · Ramino,regola,Ramino,,regola: circa 20 parole al massimo
+30-regole-ramino#bb178c41,Regole · Ramino,fonte,Treccani · Ramino,,
+30-regole-ramino#9bad763e,Regole · Ramino,regola,Rummy,,regola: circa 20 parole al massimo
 30-regole-rubamazzo#069b25d5,Regole · Rubamazzo,regola da ricordare,"Qui non si prende per somma, solo la carta uguale. Se si può prendere dalla tavola, si deve fare una presa.",,
 30-regole-rubamazzo#c0e1a551,Regole · Rubamazzo,riga dell’esempio,Prendi il 5. Il 2 e il 3 restano.,,"una riga sola, al massimo 12 parole"
 30-regole-rubamazzo#2a821d85,Regole · Rubamazzo,nome nell’esempio,Giochi,,compare 3 volte
@@ -5081,6 +5192,12 @@
 35-prova-quiz#3656554c,Giro di prova · Quiz delle feste,frase,Scegli una risposta. Poi non si cambia.,,
 35-prova-quiz#920a987d,Giro di prova · Quiz delle feste,frase,Gli altri vedono solo che hai risposto. Ora rispondono loro.,,
 35-prova-quiz#84926491,Giro di prova · Quiz delle feste,frase,Quando hanno risposto tutti si scopre la risposta giusta. Ogni risposta giusta vale 1 punto e vince chi ha più punti.,,
+35-prova-ramino#21b87b08,Giro di prova · Ramino,frase,Hai 10 carte. Devi fare scale dello stesso seme e tris.,,
+35-prova-ramino#4a48a0ce,Giro di prova · Ramino,frase,Ogni turno comincia pescando. Pesca dal tallone.,,
+35-prova-ramino#eafb1ca5,Giro di prova · Ramino,frase,"Hai 3 carte di fila dello stesso seme: è una scala. Puoi calarla subito, senza un minimo di punti. Toccale, poi il «+».",,
+35-prova-ramino#f32c27c3,Giro di prova · Ramino,frase,"Il turno finisce con uno scarto. Tocca {1}, poi il pozzo.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-ramino#ffe2b895,Giro di prova · Ramino,frase,"Giocano gli altri: pescano, calano o attaccano carte anche ai tuoi giochi, poi scartano.",,
+35-prova-ramino#6f4d0996,Giro di prova · Ramino,frase,Chi scarta l’ultima carta chiude. Gli altri contano le carte rimaste in mano: chi arriva a 101 punti esce.,,
 35-prova-rubamazzo#6d4fed18,Giro di prova · Rubamazzo,frase,In tavola ci sono 4 carte scoperte.,,
 35-prova-rubamazzo#65ec3094,Giro di prova · Rubamazzo,frase,Hai 3 carte. Prendi solo la carta uguale alla tua.,,
 35-prova-rubamazzo#ec96a35d,Giro di prova · Rubamazzo,frase,Con {1} prendi {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(a.card) · {2} = elenco(a.take) | compare 2 volte"

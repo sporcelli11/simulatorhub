@@ -34,6 +34,8 @@ import asinoUI from '../../../games/asino/ui.js';
 import '../../../games/asino/style.css';
 import scala40UI from '../../../games/scala-40/ui.js';
 import '../../../games/scala-40/style.css';
+import raminoUI from '../../../games/ramino/ui.js';
+import '../../../games/ramino/style.css';
 import trentunoUI from '../../../games/trentuno/ui.js';
 import '../../../games/trentuno/style.css';
 import burracoUI from '../../../games/burraco/ui.js';
@@ -93,7 +95,7 @@ import { dato } from './dati.js';
 import { connettiProva, CODICE_PROVA } from './prova.js';
 import { PROVE } from '../../../games/prove.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI, 'briscola-chiamata': briscolaChiamataUI, dama: damaUI, scacchi: scacchiUI, backgammon: backgammonUI, domino: dominoUI, diecimila: diecimilaUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, ramino: raminoUI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI, 'briscola-chiamata': briscolaChiamataUI, dama: damaUI, scacchi: scacchiUI, backgammon: backgammonUI, domino: dominoUI, diecimila: diecimilaUI };
 // la guardia del tavolo (guardia.js): tocca a te vuol dire il nastro «Tocca a te» nella mano, come al tavolo (turno.js)
 installaInfo();
 const guardia = creaGuardia({

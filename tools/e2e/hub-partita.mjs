@@ -36,13 +36,13 @@ const SEME_VISTE = '00000000000000000000000000000005';
 const PUNTI = {
   briscola: ['.bt-nome', '.bt-prese'], scopa: ['.sc-nome', '.sc-punti'], scopone: ['.sn-nome', '.sn-coppia-conti .conta'],
   rubamazzo: ['.rm-nome', '.rm-conta'], tressette: ['.ts-nome, .ts-parte-nome', '.ts-parte b'], 'sette-e-mezzo': ['.sm-nome', '.sm-gettoni'],
-  cucu: ['.cu-nome', '.cu-vite'], 'mercante-in-rete': ['.mr-nome', '.mr-gettoni'], 'scala-40': ['.s4-nome', '.s4-punti'], burraco: ['.bu-nome', '.bu-punti'], asino: ['.as-nome', '.as-quante'], quiz: ['.qz-nome', '.qz-punti'],
+  cucu: ['.cu-nome', '.cu-vite'], 'mercante-in-rete': ['.mr-nome', '.mr-gettoni'], 'scala-40': ['.s4-nome', '.s4-punti'], ramino: ['.s4-nome', '.s4-punti'], burraco: ['.bu-nome', '.bu-punti'], asino: ['.as-nome', '.as-quante'], quiz: ['.qz-nome', '.qz-punti'],
   trentuno: ['.tr-nome', '.tr-vite'],
 };
 const GIOCHI = {
   briscola: { n: 2 }, scopa: { n: 2 }, scopone: { n: 4 }, rubamazzo: { n: 2 }, tressette: { n: 2, options: { punti: 21 } },
   'sette-e-mezzo': { n: 3, options: { mani: 10, monete: 10 } }, cucu: { n: 3 }, 'mercante-in-rete': { n: 3, options: { monete: 30 } },
-  'scala-40': { n: 2, options: { uscita: 'una mano sola' } }, burraco: { n: 4, options: { punti: 0 } }, tombola: { n: 2, options: { cartelle: 1 } }, asino: { n: 3, mosse: 6 }, oca: { n: 3 },
+  'scala-40': { n: 2, options: { uscita: 'una mano sola' } }, ramino: { n: 2, options: { uscita: 'una mano sola' } }, burraco: { n: 4, options: { punti: 0 } }, tombola: { n: 2, options: { cartelle: 1 } }, asino: { n: 3, mosse: 6 }, oca: { n: 3 },
   trentuno: { n: 3 },
   quiz: { n: 3 },
 };

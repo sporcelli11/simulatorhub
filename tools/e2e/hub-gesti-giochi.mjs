@@ -21,6 +21,8 @@ import { WebSocket } from 'ws';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import scala40 from '../../games/scala-40/ui.js';
 import { chooseMove as botScala40 } from '../../games/scala-40/bot.js';
+import raminoUI from '../../games/ramino/ui.js';
+import { chooseMove as botRamino } from '../../games/ramino/bot.js';
 import { avvia } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
@@ -65,6 +67,18 @@ const GIOCHI = {
       return (rnd() < 0.85 && l.find((a) => bot && stessa(a, bot))) || l[Math.floor(rnd() * l.length)];
     },
     almeno: { varianti: 1 }, volte: 5 },
+  // Ramino: lo stesso tavolo della Scala 40 (stampo creaUI), con l'apertura a 50 perché ha più gesti: preparare giochi,
+  // attacchi e riprese del jolly, riprenderli, aprire; poi calare, attaccare, prendere il jolly anche con due carte
+  // (tris di 3), scartare. Anna fa di solito la mossa del computer «bravo», a volte una rara, a volte una a caso.
+  ramino: { n: 2, options: { uscita: 'una mano sola', apertura: 50 }, gesto: (a) => a.type !== 'avanti', aiutoSu: 's4-pila',
+    altri: (st, l, rnd) => botRamino(st.view, l, { level: 'bravo', rnd }),
+    scegli: (l, rnd, st) => {
+      const rare = l.filter((a) => ['sostituisci', 'togli', 'attacca'].includes(a.type) || a.da === 'pozzo' || varianteScala40(a, st));
+      if (rare.length && rnd() < 0.35) return rare[Math.floor(rnd() * rare.length)];
+      const bot = botRamino(st.view, st.legal, { level: 'bravo', rnd });
+      return (rnd() < 0.85 && l.find((a) => bot && stessa(a, bot))) || l[Math.floor(rnd() * l.length)];
+    },
+    volte: 4 },
   // Burraco: il tallone e gli scarti sulla mano; le carte alzate con un tocco ciascuna, poi una di loro portata sul «+»
   // (calata) o su un gioco (attacco); una carta sola sul monte degli scarti. Calate e attacchi si preferiscono (sono i
   // gesti con più carte). La mano disegnata parte solo dalle carte (data-play): la prima mossa è pescare, quindi può non
@@ -104,16 +118,17 @@ function presa(m, rnd, carte){
 function varianteScala40(a, st){
   const { carte, su } = doveScala40(a);
   if (!su) return null;
-  const res = scala40.lascia(st, carte, su, null);
+  const ui = st?.table?.game === 'ramino' ? raminoUI : scala40;              // il Ramino usa lo stesso tavolo (creaUI)
+  const res = ui.lascia(st, carte, su, null);
   if (!res || res.action) return null;
-  return scala40.bersagli(st, carte).filter((k) => k.startsWith(`${su}:`))
-    .find((k) => { const r = scala40.lascia(st, carte, k, res.sel); return r?.action && stessa(r.action, a); }) ?? null;
+  return ui.bersagli(st, carte).filter((k) => k.startsWith(`${su}:`))
+    .find((k) => { const r = ui.lascia(st, carte, k, res.sel); return r?.action && stessa(r.action, a); }) ?? null;
 }
 /** Scala 40: le carte da alzare e il punto d'arrivo di una mossa con le carte (gioco nuovo, attacco, jolly, scarto). */
 function doveScala40(a){
   if (a.type === 'prepara' || a.type === 'cala') return { carte: a.cards, su: 'nuovo' };
   if (a.type === 'attacca') return { carte: [a.card], su: `m:${a.meld}` };
-  if (a.type === 'sostituisci') return { carte: [a.card], su: `j:${a.meld}` };
+  if (a.type === 'sostituisci') return { carte: [a.card, ...(a.altra ? [a.altra] : [])], su: `j:${a.meld}` };   // Ramino: tris di 3, due carte
   if (a.type === 'scarta') return { carte: [a.card], su: 'pozzo' };
   return { carte: [], su: null };
 }
@@ -147,6 +162,7 @@ const PIANI = {
   // il mazzo e lo scarto sulle tue carte; i giochi preparati sulle carte (riprenderli) o i punti dell'apertura sul «+»;
   // le carte alzate (un tocco ciascuna) sul «+», su un gioco, sul suo jolly o sul pozzo, poi sulla variante se serve.
   // Il jolly in un gioco è coperto per metà dalla carta dopo: si tocca la sua striscia a sinistra (punto)
+  ramino: (m, rnd, carte, st) => PIANI['scala-40'](m, rnd, carte, st),
   'scala-40': (m, rnd, carte, st) => {
     if (m.type === 'pesca') return { trascina: [{ sorgente: m.da === 'tallone' ? 'mazzo' : 'pozzo', su: 'mano' }], tocca: [{ act: m.da }] };
     if (m.type === 'togli') return { trascina: [{ sorgente: `prep:${m.i}`, su: 'mano' }], tocca: [{ act: `togli|${m.i}` }] };
@@ -532,14 +548,14 @@ async function partita(game, modo){
           if (lancia) conti.lanci++;
           if (i < passi.length - 1){ conti.doppie++; await p.waitForSelector(passi[i + 1].act != null ? `.tel [data-act="${passi[i + 1].act}"]` : `[data-drop="${passi[i + 1].su}"]`, { timeout: 3000 }); }
           if (passi[i].su?.startsWith('g:')) conti.gruppi++;
-          if (/:\d+$/.test(passi[i].su) && game === 'scala-40') conti.varianti++;
+          if (/:\d+$/.test(passi[i].su) && (game === 'scala-40' || game === 'ramino')) conti.varianti++;
         }
       } else {
         for (const passo of come.tocca){
           // il tocco di prima ha già giocato: la mossa è partita
           if (p.mandate.length > prima) break;
           if (typeof passo === 'string' && passo.startsWith('g:')) conti.gruppi++;
-          if (/:\d+$/.test(passo.drop ?? '') && game === 'scala-40') conti.varianti++;
+          if (/:\d+$/.test(passo.drop ?? '') && (game === 'scala-40' || game === 'ramino')) conti.varianti++;
           if (process.env.DEBUG) console.error('  [prova] tocco', toccato(passo, m));
           await tocca(p, toccato(passo, m), passo.punto);
           await sleep(120);

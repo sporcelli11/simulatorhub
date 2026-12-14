@@ -76,7 +76,6 @@
 01-inizio-e-menu#a4dfeabb,Inizio e menu,voce per lettore di schermo,Filtra i giochi,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4cebdba0,Inizio e menu,frase,Non ci sono giochi con questi filtri.,,
 01-inizio-e-menu#9a2ae0c8,Inizio e menu,etichetta,Scegli il gioco,,compare 2 volte
-01-inizio-e-menu#b9f09bde,Inizio e menu,etichetta,Ramino,,
 01-inizio-e-menu#a91fc0cd,Inizio e menu,voce per lettore di schermo,Gioca a {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 01-inizio-e-menu#a4af3cf0,Inizio e menu,etichetta,Come si gioca,,
 01-inizio-e-menu#0ddcaff4,Inizio e menu,voce per lettore di schermo,Tutte le regole di {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
@@ -91,7 +90,7 @@
 01-inizio-e-menu#07a29336,Inizio e menu,frase,Il codice del tavolo,,
 01-inizio-e-menu#20c8e5a2,Inizio e menu,etichetta,Il tuo mazzo,,compare 2 volte
 01-inizio-e-menu#0ff41ab4,Inizio e menu,etichetta,Che carte vedi,,compare 2 volte
-01-inizio-e-menu#449670c3,Inizio e menu,frase,Questa scelta vale solo su questo telefono. Burraco e Scala 40 si giocano sempre con il mazzo francese.,,
+01-inizio-e-menu#9f6dad58,Inizio e menu,frase,"Questa scelta vale solo su questo telefono. Burraco, Scala 40 e Ramino si giocano sempre con il mazzo francese.",,
 01-inizio-e-menu#97a6ecfa,Inizio e menu,frase,Con gli amici o contro il computer,,
 01-inizio-e-menu#6aeea4c3,Inizio e menu,etichetta,Invita,,
 01-inizio-e-menu#5359b1ef,Inizio e menu,domanda,Chi è il capotavola?,,

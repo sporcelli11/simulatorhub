@@ -96,6 +96,11 @@ export const CATALOG = Object.freeze([
     tagline: 'Si prende la carta uguale a quella giocata, oppure si ruba il mazzetto a un altro giocatore.',
     giocatori: 'da 2 a 4', durata: [5, 15], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 2, scelte: [2, 3, 4] }, emblema: ['B10', 'C10'] },
+  // Ramino (14/12/2026): le regole da fonti accertate in docs/gaming-hub/ricerca/regole-da-fonti-accertate.md §1
+  { id: 'ramino', name: 'Ramino', categoria: 'classici', famiglia: 'scale', ordine: 8, stato: 'gioca', seme: 'C',
+    tagline: 'Ognuno ha 10 carte. Si pesca, si calano scale e tris, si attacca ai giochi di tutti e si scarta.',
+    giocatori: 'da 2 a 6', durata: [20, 40], difficolta: 'media', mazzo: 'francese2',
+    computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: ['F7', 'Q7', 'H7', 'J2'] },
   // ---- Giochi di Natale (sempre dopo i Classici) ----
   { id: 'tombola', name: 'Tombola', categoria: 'natale', famiglia: 'tutti', ordine: 1, stato: 'gioca', seme: 'D',
     tagline: 'Il tabellone è sulla TV e le cartelle sono sul telefono. I numeri usciti si segnano da soli.',
@@ -140,14 +145,14 @@ export const CATALOG = Object.freeze([
     giocatori: 'da 4 a 20', durata: [15, 40], difficolta: 'facile', mazzo: 'parole',
     computer: false, emblema: { figure: ['maschere', 'mani'] } },
   // Briscola chiamata (fase 7): durata, un giro di 5 smazzate da 5-8 minuti (stima della ricerca, non misurata)
-  { id: 'briscola-chiamata', name: 'Briscola chiamata', categoria: 'classici', famiglia: 'prese', ordine: 8, stato: 'gioca', seme: 'C',
+  { id: 'briscola-chiamata', name: 'Briscola chiamata', categoria: 'classici', famiglia: 'prese', ordine: 9, stato: 'gioca', seme: 'C',
     tagline: 'Si gioca in cinque. Chi vince l’asta chiama una carta: chi ce l’ha è il suo compagno segreto.',
     giocatori: '5', durata: [30, 45], difficolta: 'impegnativa', mazzo: 'napoletano',
     computer: { posti: 5, scelte: [5] }, emblema: ['S10', 'S3'] },
   // ---- Da soli (fase 6) ----
   // solo: si gioca in una persona. Il tocco sul gioco apre subito il tavolo, senza chiedere «con chi» e senza codice
   // (come contro il computer: funziona anche senza rete). durata: stima, non misurata.
-  { id: 'solitario', name: 'Solitario', categoria: 'classici', famiglia: 'soli', ordine: 9, stato: 'gioca', seme: 'C',
+  { id: 'solitario', name: 'Solitario', categoria: 'classici', famiglia: 'soli', ordine: 10, stato: 'gioca', seme: 'C',
     tagline: 'Si spostano le carte tra le sette colonne e si porta ogni seme sulla sua base, dall’asso al re.',
     giocatori: '1', durata: [10, 15], difficolta: 'media', mazzo: 'francese1',
     computer: false, solo: true, emblema: ['H1', 'P13'] },
@@ -172,9 +177,8 @@ export const CATALOG = Object.freeze([
     tagline: 'Si lanciano i sei dadi, si tengono quelli che danno punti e si decide se rilanciare gli altri. Se un lancio non dà punti, si perde il turno.',
     giocatori: 'da 2 a 8', durata: [15, 30], difficolta: 'facile', mazzo: 'seidadi',
     computer: { posti: 3, scelte: [2, 3, 4] }, emblema: { segno: '10k' } },
-  // ---- In arrivo ----
-  { id: 'ramino', name: 'Ramino', categoria: 'presto', gruppo: 'Carte', ordine: 1, stato: 'presto', seme: 'C',
-    tagline: 'Si pesca una carta, si calano scale e tris, poi si scarta. Si usa il mazzo francese.', giocatori: 'da 2 a 6', durata: [20, 30] },
+  // ---- In arrivo: per ora nessuno (il Ramino è arrivato il 14/12/2026). Un gioco in arrivo ha categoria 'presto',
+  // stato 'presto', un gruppo ('Carte', 'Tavolo'…), il nome, la frase, i giocatori e la durata. ----
 ]);
 
 export const gameInfo = (id) => CATALOG.find((g) => g.id === id) || null;

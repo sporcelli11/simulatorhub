@@ -61,6 +61,8 @@
 20-catalogo#cd07c838,Catalogo · Rubamazzo,nome,Rubamazzo,,
 20-catalogo#f21a73ff,Catalogo · Rubamazzo,frase del gioco,"Si prende la carta uguale a quella giocata, oppure si ruba il mazzetto a un altro giocatore.",,
 20-catalogo#8d74f6af,Catalogo · Rubamazzo,frase,da 2 a 4,,compare 2 volte
+20-catalogo#b9f09bde,Catalogo · Ramino,nome,Ramino,,
+20-catalogo#8ac19df8,Catalogo · Ramino,frase del gioco,"Ognuno ha 10 carte. Si pesca, si calano scale e tris, si attacca ai giochi di tutti e si scarta.",,
 20-catalogo#1fae6750,Catalogo · Tombola,nome,Tombola,,
 20-catalogo#f664faf6,Catalogo · Tombola,frase del gioco,Il tabellone è sulla TV e le cartelle sono sul telefono. I numeri usciti si segnano da soli.,,
 20-catalogo#76796d5d,Catalogo · Tombola,frase,da 2 a 30,,compare 2 volte
@@ -102,7 +104,4 @@
 20-catalogo#732dbd34,Catalogo · Backgammon,frase del gioco,"Si lanciano due dadi e si portano le 15 pedine nella propria casa. Poi si fanno uscire tutte, prima dell’avversario.",,
 20-catalogo#c3f614ea,Catalogo · Diecimila,nome,Diecimila,,
 20-catalogo#d0a9a1ce,Catalogo · Diecimila,frase del gioco,"Si lanciano i sei dadi, si tengono quelli che danno punti e si decide se rilanciare gli altri. Se un lancio non dà punti, si perde il turno.",,
-20-catalogo#b9f09bde,Catalogo · ramino,nome,Ramino,,
-20-catalogo#8bb68357,Catalogo · ramino,etichetta,Carte,,
-20-catalogo#6ca9f99f,Catalogo · ramino,frase del gioco,"Si pesca una carta, si calano scale e tris, poi si scarta. Si usa il mazzo francese.",,
 20-catalogo#abbe75ad,Catalogo · durataTesto,etichetta,circa {1} minuti,,Lascia {1}: il programma ci mette un valore. {1} = n

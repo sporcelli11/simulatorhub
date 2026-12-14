@@ -166,6 +166,22 @@ const scala40 = {
   ],
 };
 
+// ---- Ramino: un turno con una scala, senza minimo di punti ----
+const ramino = {
+  posti: 3, seme: 'ramino-2',
+  passi: [
+    { dice: 'Hai 10 carte. Devi fare scale dello stesso seme e tris.', mostra: '.tel-mano' },
+    { dice: 'Ogni turno comincia pescando. Pesca dal tallone.', mossa: (st) => (st.legal || []).find((a) => a.type === 'pesca' && a.da === 'tallone') || null, mostra: '[data-act="tallone"]' },
+    { dice: 'Hai 3 carte di fila dello stesso seme: è una scala. Puoi calarla subito, senza un minimo di punti. Toccale, poi il «+».',
+      mossa: (st) => mosse(st, 'cala').filter((a) => a.cards.length === 3 && !a.jolly)[0] || null },
+    { dice: (st, a) => `Il turno finisce con uno scarto. Tocca ${la(a.card)}, poi il pozzo.`,
+      // la carta più alta che non sta in nessun gioco possibile
+      mossa: (st) => { const sc = mosse(st, 'scarta'); const usate = new Set([...mosse(st, 'cala'), ...mosse(st, 'attacca')].flatMap((a) => a.cards || [a.card])); return sc.filter((a) => !usate.has(a.card) && suitOf(a.card) !== 'J').sort((x, y) => rankOf(y.card.split('#')[0]) - rankOf(x.card.split('#')[0]))[0] || sc[0] || null; } },
+    { dice: 'Giocano gli altri: pescano, calano o attaccano carte anche ai tuoi giochi, poi scartano.', aspetta: true },
+    { dice: 'Chi scarta l’ultima carta chiude. Gli altri contano le carte rimaste in mano: chi arriva a 101 punti esce.', fine: true },
+  ],
+};
+
 // ---- Burraco: un turno con una scala ----
 const naturale = (a) => a.cards.every((c) => suitOf(c) !== 'J' && rankOf(c.split('#')[0]) !== 2) && new Set(a.cards.map(suitOf)).size === 1;
 const burraco = {
@@ -391,6 +407,6 @@ const backgammon = {
   ],
 };
 
-export const PROVE = Object.freeze({ briscola, scopa, burraco, 'scala-40': scala40, tressette, scopone, rubamazzo, tombola, cucu, 'sette-e-mezzo': setteEMezzo, 'mercante-in-rete': mercante,
+export const PROVE = Object.freeze({ briscola, scopa, burraco, 'scala-40': scala40, ramino, tressette, scopone, rubamazzo, tombola, cucu, 'sette-e-mezzo': setteEMezzo, 'mercante-in-rete': mercante,
   asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi, solitario, 'briscola-chiamata': briscolaChiamata, dama, scacchi, backgammon, domino, diecimila });
 export const haProva = (id) => !!PROVE[id];

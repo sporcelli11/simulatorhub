@@ -1,0 +1,7 @@
+﻿id,dove,tipo,testo,nuovo,note
+35-prova-ramino#21b87b08,Giro di prova · Ramino,frase,Hai 10 carte. Devi fare scale dello stesso seme e tris.,,
+35-prova-ramino#4a48a0ce,Giro di prova · Ramino,frase,Ogni turno comincia pescando. Pesca dal tallone.,,
+35-prova-ramino#eafb1ca5,Giro di prova · Ramino,frase,"Hai 3 carte di fila dello stesso seme: è una scala. Puoi calarla subito, senza un minimo di punti. Toccale, poi il «+».",,
+35-prova-ramino#f32c27c3,Giro di prova · Ramino,frase,"Il turno finisce con uno scarto. Tocca {1}, poi il pozzo.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-ramino#ffe2b895,Giro di prova · Ramino,frase,"Giocano gli altri: pescano, calano o attaccano carte anche ai tuoi giochi, poi scartano.",,
+35-prova-ramino#6f4d0996,Giro di prova · Ramino,frase,Chi scarta l’ultima carta chiude. Gli altri contano le carte rimaste in mano: chi arriva a 101 punti esce.,,

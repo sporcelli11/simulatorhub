@@ -1,0 +1,59 @@
+﻿id,dove,tipo,testo,nuovo,note
+30-regole-ramino#bd054efc,Regole · Ramino,regola da ricordare,Non c’è un minimo di punti: si cala e si attacca ai giochi di tutti fin dal primo turno.,,
+30-regole-ramino#ae0665f1,Regole · Ramino,riga dell’esempio,Un tris di sette vale 21 punti: si cala lo stesso.,,"una riga sola, al massimo 12 parole"
+30-regole-ramino#afa413e0,Regole · Ramino,nome nell’esempio,Tris,,
+30-regole-ramino#f58cc0d3,Regole · Ramino,passo con l’icona,Ognuno ha 10 carte.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-ramino#5fa05ab3,Regole · Ramino,passo con l’icona,Si pesca dal tallone o si prende l’ultima carta del pozzo.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-ramino#2fc0fd13,Regole · Ramino,passo con l’icona,Si calano scale e tris e si attaccano carte ai giochi di tutti.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-ramino#e03f3157,Regole · Ramino,passo con l’icona,Si scarta una carta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-ramino#9d73187b,Regole · Ramino,passo con l’icona,Chi scarta l’ultima carta chiude.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-ramino#27877261,Regole · Ramino,voce della tabellina,Carte rimaste in mano,,poche parole: sta sotto un disegno piccolo
+30-regole-ramino#ddd3bf52,Regole · Ramino,voce della tabellina,Jolly,,poche parole: sta sotto un disegno piccolo
+30-regole-ramino#b47040f3,Regole · Ramino,voce della tabellina,Asso,,poche parole: sta sotto un disegno piccolo
+30-regole-ramino#1f20e66b,Regole · Ramino,voce della tabellina,Figure,,poche parole: sta sotto un disegno piccolo
+30-regole-ramino#f0b6cb08,Regole · Ramino,voce della tabellina,Le altre,,poche parole: sta sotto un disegno piccolo
+30-regole-ramino#f3057b7e,Regole · Ramino,valore nella tabellina,il numero,,
+30-regole-ramino#7ae271eb,Regole · Ramino,regola,Chi chiude prende 0. Chi arriva a 101 di solito esce: vince l’ultimo rimasto.,,regola: circa 20 parole al massimo
+30-regole-ramino#a2657330,Regole · Ramino,regola,Si gioca con 2 mazzi francesi e 4 jolly. Ognuno ha 10 carte.,,regola: circa 20 parole al massimo
+30-regole-ramino#11ddc6e3,Regole · Ramino,regola,"Al suo turno ogni giocatore pesca dal tallone o prende l’ultima carta del pozzo, cala scale e tris o attacca carte ai giochi di tutti, poi scarta.",,regola: circa 20 parole al massimo
+30-regole-ramino#8928dba2,Regole · Ramino,regola,Chi scarta l’ultima carta chiude e gli altri contano le carte che hanno in mano. Chi arriva a 101 punti esce: vince l’ultimo rimasto.,,regola: circa 20 parole al massimo
+30-regole-ramino#d884b8cc,Regole · Ramino,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-ramino#27f10188,Regole · Ramino,regola,"Possono giocare da 2 a 6 persone, ognuno per sé.",,regola: circa 20 parole al massimo
+30-regole-ramino#9e458061,Regole · Ramino,regola,Si gioca con 108 carte: 2 mazzi francesi e 4 jolly. Ognuno riceve 10 carte.,,regola: circa 20 parole al massimo
+30-regole-ramino#38f467de,Regole · Ramino,regola,"Si scopre una carta, che apre il pozzo. Le altre carte coperte sono il tallone.",,regola: circa 20 parole al massimo
+30-regole-ramino#cfff5a54,Regole · Ramino,titolo di regola,Il turno,,titolo: da 1 a 3 parole
+30-regole-ramino#f52d0578,Regole · Ramino,regola,"Si pesca la prima carta del tallone, oppure si prende l’ultima carta del pozzo.",,regola: circa 20 parole al massimo
+30-regole-ramino#9d60b838,Regole · Ramino,regola,"Si calano giochi o si attaccano carte, se si vuole.",,regola: circa 20 parole al massimo
+30-regole-ramino#88e31d07,Regole · Ramino,regola,Si scarta una carta. La carta presa dal pozzo non si scarta nello stesso turno.,,regola: circa 20 parole al massimo
+30-regole-ramino#4368e5ec,Regole · Ramino,titolo di regola,I giochi,,titolo: da 1 a 3 parole
+30-regole-ramino#c17a5979,Regole · Ramino,regola,"Scala: almeno 3 carte dello stesso seme, in fila. L’asso va prima del 2 o dopo il re, mai in mezzo.",,regola: circa 20 parole al massimo
+30-regole-ramino#6592b036,Regole · Ramino,regola,Tris: 3 o 4 carte dello stesso valore e di semi diversi.,,regola: circa 20 parole al massimo
+30-regole-ramino#1b0f6e60,Regole · Ramino,regola,Di solito non serve un minimo di punti: si cala anche al primo turno.,,regola: circa 20 parole al massimo
+30-regole-ramino#bf63e646,Regole · Ramino,regola,Si attaccano carte anche ai giochi degli altri giocatori.,,regola: circa 20 parole al massimo
+30-regole-ramino#fe75d96d,Regole · Ramino,titolo di regola,Il jolly,,titolo: da 1 a 3 parole
+30-regole-ramino#898eebbc,Regole · Ramino,regola,Ogni gioco può avere al massimo un jolly. Chi lo cala dice quale carta sostituisce.,,regola: circa 20 parole al massimo
+30-regole-ramino#43bb5dce,Regole · Ramino,regola,"Chi ha la carta vera può prendere il jolly da un gioco in tavola, ma deve calarlo subito, nello stesso turno.",,regola: circa 20 parole al massimo
+30-regole-ramino#075abc06,Regole · Ramino,regola,In un tris di 3 carte con il jolly di solito servono le due carte che mancano: il tris diventa di 4 carte.,,regola: circa 20 parole al massimo
+30-regole-ramino#c32a8438,Regole · Ramino,regola,In tavola c’è un tris di sette con il jolly. Metti il sette di fiori e il sette di picche e prendi il jolly.,,regola: circa 20 parole al massimo
+30-regole-ramino#419bf851,Regole · Ramino,nome nell’esempio,In tavola,,
+30-regole-ramino#b44892b7,Regole · Ramino,nome nell’esempio,Tu,,
+30-regole-ramino#ca956c1d,Regole · Ramino,titolo di regola,Chiusura,,titolo: da 1 a 3 parole
+30-regole-ramino#5ea9f63f,Regole · Ramino,regola,Di solito si chiude scartando l’ultima carta.,,regola: circa 20 parole al massimo
+30-regole-ramino#25d5f817,Regole · Ramino,regola,"Chi chiude calando tutte le carte in un turno solo, senza aver calato prima, fa ramino in mano: di solito gli altri contano doppio.",,regola: circa 20 parole al massimo
+30-regole-ramino#5e37fdad,Regole · Ramino,regola,Il ramino in mano di solito si può fare anche al primo giro.,,regola: circa 20 parole al massimo
+30-regole-ramino#b6213418,Regole · Ramino,titolo di regola,Punti e fine,,titolo: da 1 a 3 parole
+30-regole-ramino#7adb0f67,Regole · Ramino,regola,"A fine mano gli altri contano le carte che hanno in mano: il jolly vale 25, l’asso 11, le figure 10, le altre il loro numero. Chi chiude prende 0.",,regola: circa 20 parole al massimo
+30-regole-ramino#1d3c1b78,Regole · Ramino,regola,Chi arriva a 101 punti di solito esce. Vince l’ultimo rimasto.,,regola: circa 20 parole al massimo
+30-regole-ramino#7200f176,Regole · Ramino,regola,"Finito il tallone, gli scarti si rimescolano, tranne l’ultimo.",,regola: circa 20 parole al massimo
+30-regole-ramino#c10a20d4,Regole · Ramino,regola,"Se succede due volte di fila e nessuno cala o attacca, alla terza la mano finisce: ognuno conta le carte in mano.",,regola: circa 20 parole al massimo
+30-regole-ramino#9e1a7999,Regole · Ramino,parola del gioco,Attaccare,,
+30-regole-ramino#b4119b3d,Regole · Ramino,parola del gioco,"aggiungere carte a un gioco già calato, anche di un altro giocatore.",,
+30-regole-ramino#8a8c84bd,Regole · Ramino,parola del gioco,Pozzo,,
+30-regole-ramino#26caf17b,Regole · Ramino,parola del gioco,la pila degli scarti. Si prende solo la carta in cima.,,
+30-regole-ramino#bf2301da,Regole · Ramino,parola del gioco,Tallone,,
+30-regole-ramino#b2d4d3b2,Regole · Ramino,parola del gioco,le carte coperte da cui si pesca.,,
+30-regole-ramino#28411dce,Regole · Ramino,parola del gioco,Ramino in mano,,
+30-regole-ramino#fcc96dd6,Regole · Ramino,parola del gioco,"chiudere calando tutte le carte in un turno solo, senza aver calato prima.",,
+30-regole-ramino#b9f09bde,Regole · Ramino,regola,Ramino,,regola: circa 20 parole al massimo
+30-regole-ramino#bb178c41,Regole · Ramino,fonte,Treccani · Ramino,,
+30-regole-ramino#9bad763e,Regole · Ramino,regola,Rummy,,regola: circa 20 parole al massimo

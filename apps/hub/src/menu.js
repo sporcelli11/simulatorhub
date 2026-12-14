@@ -47,12 +47,12 @@ export function emblemaHTML(g){
 
 /** Due carte vere per la scheda del catalogo (09 §4: il gioco è il suo mazzo, −9° e +8°). Senza carte (Tombola,
  *  Mercante in fiera) l'emblema. */
-const MAZZETTO = { briscola: ['B1', 'D3'], scopa: ['D7', 'C1'], burraco: ['J1', 'H13'], 'scala-40': ['P1', 'Q12'], tressette: ['S1', 'B3'],
+const MAZZETTO = { briscola: ['B1', 'D3'], scopa: ['D7', 'C1'], burraco: ['J1', 'H13'], 'scala-40': ['P1', 'Q12'], ramino: ['Q7', 'J2'], tressette: ['S1', 'B3'],
   scopone: ['D7', 'S7'], rubamazzo: ['B10', 'C10'], cucu: ['B10', 'C5'], 'sette-e-mezzo': ['D10', 'C7'], asino: ['S9', 'C9'], trentuno: ['C1', 'C10'], solitario: ['H1', 'P13'], 'briscola-chiamata': ['S10', 'S3'] };
 /** La carta che riconosce il gioco negli elenchi piccoli (il chip del tavolo, le righe del foglio dei giochi, le leghe):
  *  una per gioco, mai la stessa di un altro (Scopa e Scopone, Rubamazzo e Cucù avevano la stessa prima carta). */
 const CARTA_GIOCO = { briscola: 'B1', scopa: 'D7', scopone: 'S7', rubamazzo: 'B10', cucu: 'C5', tressette: 'S1', 'sette-e-mezzo': 'D10',
-  burraco: 'J1', 'scala-40': 'P1', asino: 'S9', trentuno: 'C1', solitario: 'H1', 'briscola-chiamata': 'S10' };
+  burraco: 'J1', 'scala-40': 'P1', ramino: 'Q7', asino: 'S9', trentuno: 'C1', solitario: 'H1', 'briscola-chiamata': 'S10' };
 /** Senza carte, il segno dell'emblema su una carta piccola: il numero della tombola, la figura del mercante. */
 const SEGNO_GIOCO = { tombola: ['90', 'gm-numero'], 'mercante-in-rete': ['🎁', 'gm-figura'], oca: ['🎲', 'gm-figura'], quiz: ['?', 'gm-numero'], 'nomi-cose-citta': ['A', 'gm-numero'], mimi: ['🎭', 'gm-figura'], dama: ['⚫', 'gm-figura'], scacchi: ['♞', 'gm-figura'], backgammon: ['⚪', 'gm-figura'], domino: ['6·6', 'gm-numero'], diecimila: ['🎲', 'gm-figura'] };
 /** La carta del gioco, piccola, accanto al suo nome (solo per l'occhio: il nome è scritto). Senza carta, niente. */
@@ -110,6 +110,7 @@ function scaffale(id, feste){
 /** In arrivo: per ogni gruppo un titolo e i giochi, ognuno con il nome e le sue persone e i minuti (come le schede). */
 function presto(){
   const s = scaffaleDi('presto'), list = giochiDi('presto');
+  if (!list.length) return '';                                       // nessun gioco in arrivo: niente scaffale
   const gruppi = [...new Set(list.map((g) => g.gruppo))];
   const gioco = (g) => `<li class="presto-gioco"><b>${esc(g.name)}</b>${datiHTML([giocatori(g), durata(g)])}</li>`;
   return `<section class="scaffale presto" data-scaffale="presto" aria-labelledby="sc-presto"><h2 id="sc-presto">${s.name}</h2><p class="nota">${s.nota}</p>
@@ -209,7 +210,7 @@ function menuCategoria(id){
       <div class="griglia">${list.filter((g) => g.famiglia === f).map((g) => tile(g)).join('')}</div></section>`).join('');
   };
   const parte = (cat, titolo) => { const s = scaffaleDi(cat); return `${titolo ? `<h2 class="titolo-scaffale">${s.name}</h2>` : ''}${famiglie(cat)}
-    ${cat === 'classici' ? `<p class="nota presto-riga">${stato('in-arrivo')}<span>Ramino</span></p>` : ''}${s.piede ? `<p class="nota">${s.piede}</p>` : ''}`; };
+    ${s.piede ? `<p class="nota">${s.piede}</p>` : ''}`; };
   if (!id) return `<div class="pagina categoria">${testa('Tutti i giochi')}<main class="contenuto">${SCAFFALI_PRONTI.map((c) => parte(c, true)).join('')}${presto()}</main></div>`;
   return `<div class="pagina categoria" data-categoria="${id}">${testa(scaffaleDi(id).name)}<main class="contenuto">${parte(id, false)}</main></div>`;
 }
@@ -268,7 +269,7 @@ function menuMazzo(){
   // giochi francesi come nota in fondo
   return `<div class="pagina mazzo">${testa('Il tuo mazzo')}<main class="contenuto">
     ${sezioneHTML('mazzo-carte', 'Che carte vedi', `<div class="scelta-mazzo">${deckPickerHTML()}</div>
-    `, { nota: puntoInfo('Questa scelta vale solo su questo telefono. Burraco e Scala 40 si giocano sempre con il mazzo francese.', { di: 'Che carte vedi' }) })}</main></div>`;
+    `, { nota: puntoInfo('Questa scelta vale solo su questo telefono. Burraco, Scala 40 e Ramino si giocano sempre con il mazzo francese.', { di: 'Che carte vedi' }) })}</main></div>`;
 }
 // Come funziona (scelta D9, passi della Home ripensata del 07/12): tre passi con icone, poi le domande vere (revisione UX del 06/12)
 const PASSI = [

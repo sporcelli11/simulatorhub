@@ -23,7 +23,7 @@ test('i Classici vengono prima del Natale, e Briscola è la prima', () => {
   const primoNatale = g.findIndex((x) => x.categoria === 'natale');
   assert.equal(g[0].id, 'briscola');
   assert.ok(ultimoClassico < primoNatale, 'nessun gioco di Natale prima di un classico');
-  assert.deepEqual(giochiDi('classici').map((x) => x.id), ['briscola', 'scopa', 'burraco', 'scala-40', 'tressette', 'scopone', 'rubamazzo', 'briscola-chiamata', 'solitario']);
+  assert.deepEqual(giochiDi('classici').map((x) => x.id), ['briscola', 'scopa', 'burraco', 'scala-40', 'tressette', 'scopone', 'rubamazzo', 'ramino', 'briscola-chiamata', 'solitario']);
 });
 
 for (const oggi of ['2026-12-04T10:00:00', '2026-06-15T10:00:00', '2027-01-05T10:00:00']){
@@ -91,12 +91,12 @@ test('inizio sul telefono: sopra i giochi al massimo 25 parole; «Usa come tavol
   assert.equal(w.includes('Gratis'), false, 'nessuna promessa «Gratis» sotto il marchio');
 });
 
-test('«Scegli il gioco»: tutti i 24 giochi pronti, nessuno sparisce; il tocco apre il foglio «Come giocate a …?» (data-apri)', () => {
+test('«Scegli il gioco»: tutti i 25 giochi pronti, nessuno sparisce; il tocco apre il foglio «Come giocate a …?» (data-apri)', () => {
   const html = menuScreen({ view: 'gioca' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
   const ids = [...html.matchAll(/data-game="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(ids.length, 24);
+  assert.equal(ids.length, 25);
   assert.ok(ids.includes('tombola') && ids.includes('mercante-in-rete'));
-  assert.equal((html.match(/data-apri="/g) || []).length, 24);
+  assert.equal((html.match(/data-apri="/g) || []).length, 25);
   assert.ok(!/chip-modo/.test(html), 'niente chip del modo');
   assert.match(html, /<h1 class="barra-titolo">Scegli il gioco<\/h1>/);
 });
@@ -132,8 +132,8 @@ test('ogni gioco del catalogo ha i campi nuovi; chi si gioca ha un motore e la g
       assert.ok(seatsAllowed(GAMES[g.id].rules, g.computer.posti), `${g.id}: ${g.computer.posti} posti ammessi`);
     }
   }
-  assert.equal(giocabili().length, 24);
-  assert.equal(Object.keys(GUIDE).length, 24);
+  assert.equal(giocabili().length, 25);
+  assert.equal(Object.keys(GUIDE).length, 25);
   assert.equal(gameInfo('scopone').computer.posti, 4);
   assert.equal(gameInfo('cucu').computer.posti, 5);
 });
@@ -252,14 +252,12 @@ test('informazioni come entità nel menu (14): «di solito», In arrivo', () => 
   const pill = opzioniHTML(GAMES.briscola.rules, {}, { seats: 3 });
   assert.match(pill, /<span class="carta[^"]*carta-scelta[^"]*"[^>]*aria-hidden="true"[\s\S]*?<span>Il due di coppe<\/span><small class="di-solito">di solito<\/small><\/button>/);
   assert.ok(!/\(di solito\)/.test(pill + regoleHTML('briscola')), 'niente parentesi');
-  // In arrivo: l'etichetta di stato nella pagina di un gioco che non c'è ancora, e tra i Classici
-  assert.match(menuScreen({ view: 'gioco', id: 'ramino' }).html, /<aside class="modi-pannello"><p class="modo-nota"><span class="stato-etichetta tono-spento" data-stato="in-arrivo">/);
+  // In arrivo: il Ramino è arrivato il 14/12/2026 e ora si gioca; senza giochi in arrivo non c'è lo scaffale né la riga
+  // «in arrivo» tra i Classici (la forma dei gruppi resta in menu.js, presto(), per i prossimi)
+  assert.match(menuScreen({ view: 'gioco', id: 'ramino' }).html, /data-act="scegli-modo" data-id="ramino"/);
   const tutti = menuScreen({ view: 'giochi' }).html;
-  assert.match(tutti, /<p class="nota presto-riga"><span class="stato-etichetta[^"]*" data-stato="in-arrivo">[\s\S]*?<\/span><span>Ramino<\/span><\/p>/);
-  // i gruppi di In arrivo: un titolo e un elenco, ogni gioco con le persone (cifre per l'occhio, parole per la voce)
-  assert.match(tutti, /<h3 class="presto-gruppo" id="presto-0">Carte<\/h3><ul class="presto-giochi" aria-labelledby="presto-0"><li class="presto-gioco"><b>Ramino<\/b><span class="dati-riga"><span class="dato"><svg[^>]*data-ico="persone"[\s\S]*?<span aria-hidden="true">2-6<\/span><span class="solo-voce">da 2 a 6 giocatori<\/span>/);
-  assert.ok(!/<b>Carte:<\/b>/.test(tutti), 'niente «Carte: Ramino · Solitario»');
-  assert.ok(!/ · /.test(solo(tutti.slice(tutti.indexOf('data-scaffale="presto"')))), 'In arrivo senza file di nomi separate da punti');
+  assert.ok(!/data-stato="in-arrivo"/.test(tutti) && !/data-scaffale="presto"/.test(tutti), 'nessun gioco in arrivo: niente scaffale');
+  assert.ok(!/ · /.test(solo(tutti)), 'niente file di nomi separate da punti');
 });
 
 test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora vivo', () => {

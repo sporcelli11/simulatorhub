@@ -110,7 +110,9 @@ l'azione, avvio della mano, scene in fila che non coprono ciò che serve, mai ca
 `data-evita`) e si guarda nel film della TV (`FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs <id>`). Prima della prova
 vera, le prove nel browser possono mettere i telefoni in WebKit come un iPhone e la TV in Chromium 94
 (`WEBKIT`, `TV_CHROMIUM`: `docs/qa/prova-su-telefoni-e-tv.md`, «Simulare iPhone e TV»). Nel suo CSS ogni regola di disposizione porta il nome del gioco
-(`.tel.gioco-<id>.compatto`, mai `.tel.compatto` da solo: spostava i tavoli degli altri giochi).
+(`.tel.gioco-<id>.compatto`, mai `.tel.compatto` da solo: spostava i tavoli degli altri giochi). Un gioco che usa
+l'interfaccia di un parente (il Ramino con `creaUI` di `games/scala-40/ui.js`) copia quelle regole con il proprio nome,
+e una prova controlla che le copie restino tutte (`test/games/ramino.test.mjs`).
 
 I testi italiani dell'app sono anche in `testi/` (CSV per l'utente, che scrive nella colonna `nuovo`): dopo aver
 cambiato un testo visibile si rilancia `npm run testi:estrai`; i testi nuovi dell'utente entrano con

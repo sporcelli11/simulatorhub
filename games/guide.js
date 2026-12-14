@@ -303,6 +303,75 @@ export const GUIDE = Object.freeze({
     fonti: [{ nome: 'F.I.S.C.A. · regolamento della Scala 40', url: 'https://www.fisca.it/regolamento_scala.html' }, PG('rummy/scala40.html', 'Scala 40'), WP('Scala_40')],
   },
 
+  // Ramino: non ha un regolamento ufficiale. Base e varianti da fonti accertate (docs/gaming-hub/ricerca/
+  // regole-da-fonti-accertate.md §1, games/ramino/rules.js): qui si citano solo le fonti non commerciali.
+  ramino: {
+    chiave: 'Non c’è un minimo di punti: si cala e si attacca ai giochi di tutti fin dal primo turno.',
+    esempio: { riga: 'Un tris di sette vale 21 punti: si cala lo stesso.',
+      carte: [{ chi: 'Tris', carte: ['F7', 'Q7', 'H7'] }] },
+    breve: [
+      { ico: 'mazziere', testo: 'Ognuno ha 10 carte.' },
+      { ico: 'mazzo', testo: 'Si pesca dal tallone o si prende l’ultima carta del pozzo.' },
+      { ico: 'cala', testo: 'Si calano scale e tris e si attaccano carte ai giochi di tutti.' },
+      { ico: 'scarta', testo: 'Si scarta una carta.' },
+      { ico: 'traguardo', testo: 'Chi scarta l’ultima carta chiude.' },
+    ],
+    punti: [{ nome: 'Carte rimaste in mano', voci: [
+      { carte: ['J1'], nome: 'Jolly', valore: '25' }, { carte: ['P1'], nome: 'Asso', valore: '11' },
+      { carte: ['P13', 'P12', 'P11'], nome: 'Figure', valore: '10' }, { carte: ['P9', 'P6', 'P3'], nome: 'Le altre', valore: 'il numero' },
+    ] }],
+    puntiNota: 'Chi chiude prende 0. Chi arriva a 101 di solito esce: vince l’ultimo rimasto.',
+    passi: [
+      'Si gioca con 2 mazzi francesi e 4 jolly. Ognuno ha 10 carte.',
+      'Al suo turno ogni giocatore pesca dal tallone o prende l’ultima carta del pozzo, cala scale e tris o attacca carte ai giochi di tutti, poi scarta.',
+      'Chi scarta l’ultima carta chiude e gli altri contano le carte che hanno in mano. Chi arriva a 101 punti esce: vince l’ultimo rimasto.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Possono giocare da 2 a 6 persone, ognuno per sé.',
+        'Si gioca con 108 carte: 2 mazzi francesi e 4 jolly. Ognuno riceve 10 carte.',
+        'Si scopre una carta, che apre il pozzo. Le altre carte coperte sono il tallone.',
+      ] },
+      { titolo: 'Il turno', passi: [
+        'Si pesca la prima carta del tallone, oppure si prende l’ultima carta del pozzo.',
+        'Si calano giochi o si attaccano carte, se si vuole.',
+        'Si scarta una carta. La carta presa dal pozzo non si scarta nello stesso turno.',
+      ] },
+      { titolo: 'I giochi', punti: [
+        'Scala: almeno 3 carte dello stesso seme, in fila. L’asso va prima del 2 o dopo il re, mai in mezzo.',
+        'Tris: 3 o 4 carte dello stesso valore e di semi diversi.',
+        'Di solito non serve un minimo di punti: si cala anche al primo turno.',
+        'Si attaccano carte anche ai giochi degli altri giocatori.',
+      ] },
+      { titolo: 'Il jolly', punti: [
+        'Ogni gioco può avere al massimo un jolly. Chi lo cala dice quale carta sostituisce.',
+        'Chi ha la carta vera può prendere il jolly da un gioco in tavola, ma deve calarlo subito, nello stesso turno.',
+        'In un tris di 3 carte con il jolly di solito servono le due carte che mancano: il tris diventa di 4 carte.',
+      ], esempio: {
+        testo: 'In tavola c’è un tris di sette con il jolly. Metti il sette di fiori e il sette di picche e prendi il jolly.',
+        carte: [{ chi: 'In tavola', carte: ['H7', 'Q7', 'J1'] }, { chi: 'Tu', carte: ['F7', 'P7'] }],
+      } },
+      { titolo: 'Chiusura', punti: [
+        'Di solito si chiude scartando l’ultima carta.',
+        'Chi chiude calando tutte le carte in un turno solo, senza aver calato prima, fa ramino in mano: di solito gli altri contano doppio.',
+        'Il ramino in mano di solito si può fare anche al primo giro.',
+      ] },
+      { titolo: 'Punti e fine', punti: [
+        'A fine mano gli altri contano le carte che hanno in mano: il jolly vale 25, l’asso 11, le figure 10, le altre il loro numero. Chi chiude prende 0.',
+        'Chi arriva a 101 punti di solito esce. Vince l’ultimo rimasto.',
+        'Finito il tallone, gli scarti si rimescolano, tranne l’ultimo.',
+        'Se succede due volte di fila e nessuno cala o attacca, alla terza la mano finisce: ognuno conta le carte in mano.',
+      ] },
+    ],
+    parole: [
+      ['Attaccare', 'aggiungere carte a un gioco già calato, anche di un altro giocatore.'],
+      ['Pozzo', 'la pila degli scarti. Si prende solo la carta in cima.'],
+      ['Tallone', 'le carte coperte da cui si pesca.'],
+      ['Ramino in mano', 'chiudere calando tutte le carte in un turno solo, senza aver calato prima.'],
+    ],
+    fonti: [WP('Ramino'), { nome: 'Treccani · Ramino', url: 'https://www.treccani.it/enciclopedia/ramino/' }, PG('rummy/rummy.html', 'Rummy')],
+  },
+
   tressette: {
     chiave: 'Si deve rispondere al seme. Chi non ce l’ha gioca la carta che vuole, ma non prende.',
     esempio: { riga: 'Non hai spade: il tre di coppe non prende.',
