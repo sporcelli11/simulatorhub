@@ -129,7 +129,7 @@
 10-gioco-burraco#530cec17,Burraco · partita,etichetta,Seme,,
 10-gioco-burraco#36a6d826,Burraco · partita,etichetta,Valore,,
 10-gioco-burraco#c94ffa32,Burraco · partita,voce per lettore di schermo,Abbassa le {1} carte alzate,,"Lascia {1}: il programma ci mette un valore. {1} = cards.length | si sente, non si vede: parole intere, niente sigle"
-10-gioco-burraco#0bc3e169,Burraco · partita,pulsante,Abbassa {1},,Lascia {1}: il programma ci mette un valore. {1} = cards.length | pulsante: al massimo 2 parole
+10-gioco-burraco#c81b424a,Burraco · partita,etichetta,Abbassa,,
 10-gioco-burraco#4f15dd78,Burraco · partita,etichetta,{1} in mano,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.handCounts[me], 'carta', 'carte')"
 10-gioco-burraco#d052f6b1,Burraco · partita,titolo,Pari,,titolo: al massimo 3 parole
 10-gioco-burraco#3d07f021,Burraco · partita,titolo,Avete vinto,,titolo: al massimo 3 parole

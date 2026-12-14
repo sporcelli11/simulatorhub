@@ -296,7 +296,7 @@ function menuCome(){
     ${sezioneHTML('come-passi', 'In tre passi', `<ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>`)}
     ${sezioneHTML('come-domande', 'Domande', `<div class="domande">${dom.map(([q, a], i) => apribile(`dom-${i}`, q, `<p>${a}</p>`)).join('')}</div>`)}
     ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${link('#/testi/privacy', 'occhio', 'Informativa sui dati')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button></div>
-      <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita rivedi come si trascinano le carte.</span></p>`)}
+      <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.</span></p>`)}
     <div class="azione-schermo"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a></div>
   </main></div>`;
 }

@@ -235,7 +235,7 @@ svg.animale { display: block; width: 100%; height: 100%; pointer-events: none; }
   border-left: .375rem solid var(--attenzione); font-size: var(--fs-2); font-weight: var(--peso-forte); margin: 0 0 var(--sp-2); }
 .avviso.errore { border-left-color: var(--errore); color: var(--testo); }
 .avviso.ok { border-left-color: var(--ok); }
-.toast { position: fixed; left: 50%; bottom: calc(var(--sp-5) + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); width: max-content; max-width: calc(100% - 2rem); margin: 0;
+.toast { position: fixed; pointer-events: none; left: 50%; bottom: calc(var(--sp-5) + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); width: max-content; max-width: calc(100% - 2rem); margin: 0;
   padding: var(--sp-3) var(--sp-5); border-radius: var(--r-pillola); background: var(--inchiostro-900); color: var(--crema-50); font-weight: var(--peso-forte); box-shadow: var(--ombra-2); }
 /* la striscia di chi è seduto in partita e guarda un'altra schermata (guardia.js): in basso, sopra la pagina; quando
    tocca a lui diventa d'oro. Lo stato a sinistra, «Torna al tavolo» a destra come un pulsante. Sopra l'avviso breve. */

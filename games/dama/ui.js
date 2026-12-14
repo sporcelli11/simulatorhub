@@ -53,7 +53,7 @@ function giocatore(st, seat){
   // poi le pedine
   const dame = Math.min(v.presiDame?.[seat] || 0, v.presi[seat]), altro = seat === 0 ? 'n' : 'b';
   const presi = v.presi[seat] ? `<span class="dm-presi" aria-hidden="true">${pezzoHTML(altro.toUpperCase(), ' dm-preso').repeat(dame)}${pezzoHTML(altro, ' dm-preso').repeat(v.presi[seat] - dame)}</span>` : '';
-  return `<div class="dm-chi${turno ? ' turno' : ''}" data-k="dm-chi-${seat}">
+  return `<div class="dm-chi${turno ? ' turno' : ''}${st.me?.seat === seat ? ' mio' : ''}" data-k="dm-chi-${seat}">
     <span class="chi">${pedina(st, seat)}<span class="chi-nome">${esc(nomeDi(st, seat))}</span></span>
     ${pezzoHTML(seat === 0 ? 'b' : 'n', ' dm-segno')}
     ${conta('prese', v.presi[seat], `${v.presi[seat]} ${v.presi[seat] === 1 ? 'pezzo preso' : 'pezzi presi'}`, { piccola: true, parola: v.presi[seat] === 1 ? 'preso' : 'presi' })}

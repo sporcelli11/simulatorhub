@@ -18,6 +18,7 @@ import { pedinaHTML, soloVoce } from './dati.js';
 import { esc, cardHTML } from './cards.js';
 import { PULSANTE_PRESE } from './prese.js';
 import { scena, chiaveScena } from './scena.js';
+import { postiAperti } from './posti.js';
 
 /** Il modo scelto per il tavolo all'apertura (08 §8.2): 'tv', 'telefoni' o 'computer'; null se non si sa. */
 export function modoTavolo(code){
@@ -215,7 +216,7 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
       <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${esito}${festa}${prese}${serataHTML(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
-  return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}${ess ? ' essenziale' : ''}${compatto(st, ui) ? ' compatto' : ''}">${bars}
+  return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}${ess ? ' essenziale' : ''}${compatto(st, ui) ? ' compatto' : ''}${postiAperti() ? ' posti-aperti' : ''}">${bars}
     <header class="tel-barra">
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo ${r.code}" aria-haspopup="dialog">${ICON.altro}</button>
       <span class="tel-gioco${g.name.length > 12 ? ' lungo' : ''}">${g.name}</span>${!over && seduto && !ess && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}

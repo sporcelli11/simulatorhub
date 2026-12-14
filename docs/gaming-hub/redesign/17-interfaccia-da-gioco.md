@@ -160,6 +160,24 @@ di una lega (`SEGNI_FORMULA`, `SEGNI_FORMATO` in `leghe.js`; le frasi restano in
 - **Dati di un gioco**: etichette incassate con icona e cifre.
 - **Righe che si aprono** (`apribile` di `regole.js`): la domanda in vista, la risposta al tocco.
 
+### 4.5 Posti compatti sul telefono (G22, 14/12/2026)
+
+Sul telefono, e sul tavolo del computer di un giocatore (`.tel`), il posto di un avversario mostra la pedina, il nome e
+lo stato che cambia la mossa («Chiama», «Passo», il mazziere, le carte in mano). I conti (prese, punti, gettoni, vite,
+scope, traguardo) si aprono toccando un nome qualsiasi, per tutti i posti insieme, e si chiudono con un altro tocco. La
+scelta resta sul telefono (`desco.posti`). La TV mostra sempre tutto.
+
+- I conti si disegnano con `conta()` di `frasi.js` (`data-k="conta-<icona>"`): la regola di `partita.css` li riconosce
+  da soli se stanno in un posto con «posto» nella classe (`.t-posto`, `.bc-posto`, `.sc-posto`…) o in un `.chi`.
+- Il nome si tocca se è un `.chi` dentro `.tel-tavolo` (`nomeToccato` di `posti.js`) e non sta in un pulsante o in una
+  mossa del gioco (`button`, `[data-play]`, `[data-act]`: lì il tocco fa la mossa). Il proprio posto porta `mio` e resta
+  aperto. L'avviso «Tocca un nome…» compare la prima volta che ci sono conti chiusi e non prende il tocco.
+- Un gioco con classi diverse (la Dama ha `.dm-chi`) aggiunge nel suo CSS la stessa regola con il proprio nome,
+  nascondendo con `clip` e mai con `display: none`: il lettore di schermo deve leggere i conti anche chiusi.
+- Un conto che è lo stato della mano (i punti del Sette e mezzo, il mucchio del Rubamazzo, le carte in mano) non si
+  disegna con le icone nascoste (`NASCOSTI` di `posti.js`), oppure resta fuori da un posto.
+- Prova: `node tools/e2e/hub-partita.mjs B-13` (Briscola chiamata in cinque: chiusi, tocco, aperti, ricordati, TV).
+
 ## 5. Stati (uguali ovunque)
 
 | Stato | Come si vede |
@@ -180,7 +198,8 @@ di una lega (`SEGNI_FORMULA`, `SEGNI_FORMATO` in `leghe.js`; le frasi restano in
 2. Prima di scrivere una frase: può essere un disegno, un'etichetta, una tacca, un colore di stato? Se spiega e
    basta: `puntoInfo`.
 3. Sì/no: `interruttore`. Due-quattro scelte con spiegazione: tessere. Scelte corte: pillole.
-4. `node tools/qa/parole.mjs` dopo la build: il primo schermo non deve crescere. Poi `npm run e2e:design`.
+4. Nei posti al tavolo del telefono: pedina, nome e stato; i conti con `conta()`, che si aprono con un tocco (§4.5).
+5. `node tools/qa/parole.mjs` dopo la build: il primo schermo non deve crescere. Poi `npm run e2e:design`.
 
 ## 7. Che cosa resta
 

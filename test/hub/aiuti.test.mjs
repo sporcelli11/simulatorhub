@@ -1,6 +1,7 @@
 // «Rivedi i suggerimenti» (Come funziona) azzera i ricordi che gli aiuti leggono davvero
 // (docs/gaming-hub/concorrenza/01-voce-degli-utenti.md §5.2): prima azzerava desco.guida.*, che nessuno scrive.
-// Oggi l'unico aiuto con un ricordo è la mano disegnata (gesti.js, desco.aiuto.trascina).
+// Oggi gli aiuti con un ricordo sono la mano disegnata (gesti.js, desco.aiuto.trascina) e l'avviso dei posti compatti
+// (posti.js, desco.aiuto.posti: «Tocca un nome per vedere i conti di tutti.», una volta sola).
 // Che la mano torni nella stessa pagina, senza ricaricare, lo prova tools/e2e/hub-tavolo.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +22,8 @@ const aiuto = (k) => AIUTI.some((p) => k.startsWith(p));
 // (desco.silenzioso: «Silenzioso» nel menu «⋯», niente vibrazione quando tocca a te; store.js, turno.js)
 const NON_AIUTI = ['desco.chiave', 'desco.nome', 'desco.seduto.', 'desco.mazzo', 'desco.indici', 'desco.conferma',
   'desco.silenzioso', 'desco.modo', 'desco.contro.', 'desco.tavoli', 'desco.computer.', 'desco.leghe', 'desco.tv.',
-  'desco.sigillo', 'desco.animale', 'desco.colore', 'desco.cammino', 'desco.reazioni', 'desco.ospite-unito.', 'desco.casa'];   // desco.casa: il tavolo di casa, contro il computer senza rete (net.js)
+  'desco.sigillo', 'desco.animale', 'desco.colore', 'desco.cammino', 'desco.reazioni', 'desco.ospite-unito.', 'desco.casa',   // desco.casa: il tavolo di casa, contro il computer senza rete (net.js)
+  'desco.posti'];   // desco.posti: i conti degli altri in vista o con un tocco (posti compatti, G22; posti.js)
 // scritti e letti da nessuno: main.js li scrive alla fine della prima partita, per gli aiuti della prima partita che
 // oggi non ci sono (01-voce-degli-utenti.md P15). Non sono aiuti, quindi il pulsante non li tocca; se un aiuto torna a
 // leggerli, la prova qui sotto fallisce e la chiave va spostata sotto desco.aiuto.
@@ -163,13 +165,14 @@ test('il pulsante «Rivedi i suggerimenti» usa rivediAiuti() e nessun altro pre
   assert.doesNotMatch(main, /desco\.guida/);
 });
 
-test('la conferma dice che cosa torna: la mano che mostra come trascinare le carte, non «i suggerimenti»', () => {
+test('la conferma dice che cosa torna: la mano che mostra come trascinare le carte e l\'avviso dei conti, non «i suggerimenti»', () => {
   const menu = sorgenti.find(([f]) => f === 'menu.js')[1];
   // il testo della nota, senza l'icona della spunta che lo accompagna (14 §1: l'icona accanto alla parola)
   const nota = /data-k="aiuti-ok"[^>]*>([\s\S]*?)<\/p>/.exec(menu)?.[1].replace(/\$\{[^}]*\}/g, '').replace(/<[^>]*>/g, '').trim();
   assert.ok(nota, 'la nota dopo il pulsante (menu.js)');
   const letti = new Set(tutti.filter((u) => u.uso === 'legge' && aiuto(u.k)).map((u) => u.k));
-  assert.deepEqual([...letti], [AIUTO], 'un solo aiuto con un ricordo: se ne arriva un altro, la conferma va riscritta');
+  assert.deepEqual([...letti].sort(), [AIUTO, 'desco.aiuto.posti'].sort(), 'due aiuti con un ricordo: se ne arriva un altro, la conferma va riscritta');
   assert.match(nota, /trascinano le carte/);
+  assert.match(nota, /conti degli altri/);
   assert.doesNotMatch(nota, /suggerimenti/);
 });

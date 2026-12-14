@@ -161,10 +161,11 @@ async function tavolo(game, { n, options = {}, seed = 7, seme = null, nomi = nul
 
 /** Apre il telefono del giocatore i (stessa chiave) o la TV. conferma: 'due' per il doppio tocco. modo: il modo del
  *  tavolo scritto dall'Inizio (sessionStorage desco.modo.<CODICE>, 08 §8.2). */
-async function apri(T, { i = 0, tv = false, viewport, conferma = null, modo = null, movimento = 'reduce' } = {}){
+async function apri(T, { i = 0, tv = false, viewport, conferma = null, modo = null, movimento = 'reduce', suggerimento = false } = {}){
   const ctx = await browser.newContext({ viewport: viewport || (tv ? TV : TEL[0]), deviceScaleFactor: tv ? 1 : 2, hasTouch: !tv, reducedMotion: movimento });
   const g = T.gs[i];
-  await ctx.addInitScript(([k, nm, c, code, modo]) => { try { localStorage.setItem('desco.chiave', k); localStorage.setItem('desco.nome', nm); localStorage.setItem('desco.intro', '1'); if (c) localStorage.setItem('desco.conferma', c); if (modo) sessionStorage.setItem(`desco.modo.${code}`, modo); } catch { /* */ } }, [g.key, g.name, conferma, T.code, modo]);
+  // il suggerimento dei posti compatti («Tocca un nome…», una volta sola) si dà per già visto, tranne in B-13
+  await ctx.addInitScript(([k, nm, c, code, modo, sug]) => { try { localStorage.setItem('desco.chiave', k); localStorage.setItem('desco.nome', nm); localStorage.setItem('desco.intro', '1'); if (!sug) localStorage.setItem('desco.aiuto.posti', '1'); if (c) localStorage.setItem('desco.conferma', c); if (modo) sessionStorage.setItem(`desco.modo.${code}`, modo); } catch { /* */ } }, [g.key, g.name, conferma, T.code, modo, suggerimento]);
   const p = await ctx.newPage();
   p.errori = []; p.on('pageerror', (e) => p.errori.push(e.message));
   await p.goto(`${srv.url}/#/${tv ? 'tv' : 't'}/${T.code}`);
@@ -868,6 +869,44 @@ async function foglioFermo(T, p, label){
 // ---------- B-10: Sette e mezzo, «Chiudi la partita» con la conferma ----------
 // Si arriva al riepilogo di una mano (non l'ultima) dove Anna, capotavola, può chiudere. Il primo tocco apre la conferma
 // e non manda nulla (la partita resta al riepilogo); «Continua» la richiude; «Chiudi» chiude la partita per tutti.
+// ---------- B-13: posti compatti (G22). Nei posti degli altri i conti si vedono con un tocco su un nome ----------
+async function provaPosti(){
+  if (!giochi.includes('briscola-chiamata')) return;
+  const T = await tavolo('briscola-chiamata', { n: 5, seed: 5 });
+  await T.avanza((t) => t.mosse >= 14 && t.st.table.phase === 'partita', { ms: 60000 });
+  const conti = (p, sel) => p.evaluate((q) => [...document.querySelectorAll(q)].map((e) => Math.round(e.getBoundingClientRect().width)), sel);
+  const CONTI = '.tel-tavolo .bc-conti-posto .conta';
+  try {
+    const p = await apri(T, { suggerimento: true });
+    const prima = await conti(p, CONTI);
+    check('B-13', 'posti compatti: i conti degli altri non si vedono', prima.length > 0 && prima.every((w) => w <= 1), JSON.stringify(prima));
+    const voce = await p.evaluate((q) => [...document.querySelectorAll(q)].every((e) => e.getAttribute('aria-label')), CONTI);
+    check('B-13', 'posti compatti: i conti nascosti restano per la voce (aria-label)', voce);
+    const toast = await p.evaluate(() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent : ''; });
+    check('B-13', 'posti compatti: la prima volta l’avviso «Tocca un nome…»', toast === 'Tocca un nome per vedere i conti di tutti.', toast);
+    await p.locator('.tel-tavolo .bc-posto .chi').first().click();
+    await p.waitForTimeout(150);
+    const dopo = await conti(p, CONTI);
+    const aperti = await p.evaluate(() => [document.querySelector('.tel').classList.contains('posti-aperti'), localStorage.getItem('desco.posti')]);
+    check('B-13', 'posti compatti: un tocco sul nome apre i conti di tutti i posti', aperti[0] && aperti[1] === 'aperti' && dopo.length === prima.length && dopo.every((w) => w > 20), JSON.stringify({ aperti, dopo }));
+    await shot(p, 'posti-aperti');
+    await p.reload(); await p.waitForSelector('.tel-barra'); await p.waitForTimeout(400);
+    const ricarica = await p.evaluate(() => [document.querySelector('.tel').classList.contains('posti-aperti'), (() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent : ''; })()]);
+    check('B-13', 'posti compatti: la scelta resta dopo aver ricaricato, l’avviso non torna', ricarica[0] && !ricarica[1], JSON.stringify(ricarica));
+    await p.locator('.tel-tavolo .bc-posto .chi').nth(1).click();
+    await p.waitForTimeout(150);
+    const chiusi = await p.evaluate(() => [document.querySelector('.tel').classList.contains('posti-aperti'), localStorage.getItem('desco.posti')]);
+    const ancora = await conti(p, CONTI);
+    check('B-13', 'posti compatti: un altro tocco li richiude', !chiusi[0] && chiusi[1] == null && ancora.every((w) => w <= 1), JSON.stringify({ chiusi, ancora }));
+    if (p.errori.length) check('B-13', 'posti compatti: nessun errore nella pagina', false, p.errori.join(' | '));
+    await p.ctx.close();
+    const tv = await apri(T, { tv: true });
+    const sullaTV = await conti(tv, '.tv-tavolo .bc-conti-posto .conta');
+    check('B-13', 'posti compatti: sulla TV i conti restano in vista', sullaTV.length > 0 && sullaTV.every((w) => w > 20), JSON.stringify(sullaTV));
+    await tv.ctx.close();
+  } finally { T.chiudi(); }
+}
+
 async function provaChiudi(){
   const T = await tavolo('sette-e-mezzo', { n: 3, options: { mani: 10, monete: 10 }, seed: 4 });
   try {
@@ -1312,6 +1351,7 @@ try {
   if (want('M')) await provaMovimento();
   if (want('CU') && giochi.includes('cucu')) await provaCucuGirata();
   if (want('S21')) await provaTVScollegata();
+  if (want('B-13')) await provaPosti();
   if (want('B-10')) await provaChiudi();
   if (want('B-11')) await provaPrese();
   if (want('B-4')) await provaTocchi();

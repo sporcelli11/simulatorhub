@@ -292,11 +292,14 @@
   .tel.gioco-burraco.compatto .tel-mano { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; overflow: hidden; padding: 2px 12px 0; }
   .tel.gioco-burraco.compatto .tel-mano > * { grid-column: 1 / -1; }
   .tel.gioco-burraco.compatto .tel-mano > .momento { grid-column: 1; justify-content: flex-start; min-height: 2.75rem; margin: 0; text-align: left; }
-  .tel.gioco-burraco.compatto .tel-mano > .momento .nastro { margin: 0; padding: .3rem .85rem; font-size: 1rem; border-radius: 999px; }
+  .tel.gioco-burraco.compatto .tel-mano > .momento .nastro { margin: 0; padding: .3rem .85rem; font-size: 1rem; border-radius: 999px; max-width: 100%; }
   .tel.gioco-burraco.compatto .tel-mano > .momento .nastro::before, .tel.gioco-burraco.compatto .tel-mano > .momento .nastro::after { display: none; }
   .tel.gioco-burraco.compatto .tel-mano > .bu-ordina { grid-column: 2; flex-wrap: nowrap; gap: 6px; }
   .tel.gioco-burraco.compatto .tel-mano > .bu-ordina > .conta { display: none; }
   .tel.gioco-burraco.compatto .bu-via { min-height: 2.75rem; padding: 0 10px 0 8px; font-size: .9375rem; }
+  /* con «Abbassa» la riga non ci stava a 360 px: il momento si stringeva a 66 px e «Tocca a te» usciva dalla pillola;
+     la pillola non tiene i 28 px delle code del nastro (max-width qui sopra), che qui non ci sono */
+  .tel.gioco-burraco.compatto .bu-via-parola { display: none; }
   /* la mano: una fila sola, carte grandi; il passo si stringe con tante carte perché la fila stia nello schermo
      (--nm, ui.js); il bordo in basso taglia le carte, che restano leggibili dall'indice grande */
   .tel.gioco-burraco.compatto .bu-mano { --cw: max(66.7px, min(96px, calc((100vw - 24px) / (1.25 + (var(--nm, 11) - 1) * .42))));

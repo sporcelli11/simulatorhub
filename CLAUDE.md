@@ -109,7 +109,10 @@ l'azione, avvio della mano, scene in fila che non coprono ciò che serve, mai ca
 `docs/gaming-hub/redesign/13-movimento-e-feedback.md` §12; i pezzi, i dadi e i numeri che servono portano
 `data-evita`) e si guarda nel film della TV (`FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs <id>`). Prima della prova
 vera, le prove nel browser possono mettere i telefoni in WebKit come un iPhone e la TV in Chromium 94
-(`WEBKIT`, `TV_CHROMIUM`: `docs/qa/prova-su-telefoni-e-tv.md`, «Simulare iPhone e TV»). Nel suo CSS ogni regola di disposizione porta il nome del gioco
+(`WEBKIT`, `TV_CHROMIUM`: `docs/qa/prova-su-telefoni-e-tv.md`, «Simulare iPhone e TV»). Sul telefono i posti degli
+avversari mostrano pedina, nome e stato; prese, punti, gettoni e vite si disegnano con `conta()` e si aprono toccando un
+nome (G22, `docs/gaming-hub/redesign/17-interfaccia-da-gioco.md` §4.5): un gioco con classi dei posti diverse aggiunge la
+sua regola, come la Dama. Nel suo CSS ogni regola di disposizione porta il nome del gioco
 (`.tel.gioco-<id>.compatto`, mai `.tel.compatto` da solo: spostava i tavoli degli altri giochi). Le classi del gioco
 hanno un prefisso che nessun altro gioco usa: prima di sceglierlo, `grep` in `games/*/style.css` (il Trentuno ha `tr-`, il
 Traversone `trv-`: con lo stesso prefisso le regole dell'uno avrebbero spostato il tavolo dell'altro). Un gioco che usa

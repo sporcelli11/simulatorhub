@@ -31,8 +31,9 @@ export const ricordo = {
   },
 };
 
-/** I ricordi degli aiuti che si vedono una volta sola, come prefissi di chiave. Oggi l'unico aiuto che legge un
- *  ricordo è la mano disegnata, desco.aiuto.trascina (gesti.js, AIUTO); un aiuto nuovo usa desco.aiuto.<nome>.
+/** I ricordi degli aiuti che si vedono una volta sola, come prefissi di chiave. Oggi gli aiuti che leggono un
+ *  ricordo sono la mano disegnata, desco.aiuto.trascina (gesti.js, AIUTO), e l'avviso dei posti compatti,
+ *  desco.aiuto.posti (posti.js); un aiuto nuovo usa desco.aiuto.<nome>.
  *  desco.intro e desco.giocato.<id> non sono aiuti: main.js li scrive alla fine della prima partita, ma nessun
  *  aiuto li legge (01-voce-degli-utenti.md P15), quindi qui non stanno. Prova: test/hub/aiuti.test.mjs. */
 export const AIUTI = ['desco.aiuto.'];

@@ -467,3 +467,25 @@ mia esplicita autorizzazione.»
 - **Decisione**: **A**. Restano le 40 figure disegnate da zero del passo 63 (`games/mercante-in-rete/disegni/`). Resta
   la regola «carte e figure si disegnano da zero»: niente foto sulle carte.
 - La prova (ramo locale `prova/foto-mercante`) non è mai stata pubblicata ed è stata cancellata.
+
+
+## G22 · 14/12/2026 · Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (decisioni dell'utente)
+
+- **Il caso**: sul telefono la fascia dei posti mostrava per ogni avversario prese, punti, gettoni, vite e scope. Sui
+  telefoni bassi (360×640) quella fascia spingeva le carte giocate fuori dal tavolo. L'utente ha proposto di nascondere
+  queste informazioni e di scoprirle toccando il nome, «con visualizzazione dinamica» e «su tutte le schermate».
+- **Scelte dell'utente** (schermate di oggi e delle due proposte, mostrate in chat):
+  1. **Nome e stato**: restano in vista la pedina, il nome e lo stato che cambia la mossa («Chiama», «Compagno»,
+     «Passo», «Busso», il mazziere, le carte in mano, il mucchio del Rubamazzo). Prese, punti, gettoni, vite, scope e
+     traguardo si vedono con un tocco.
+  2. **Tutti i posti**: un tocco su qualsiasi nome apre i conti di tutti; un altro tocco li chiude. La scelta resta sul
+     telefono (`desco.posti`), anche nelle partite dopo.
+  3. **TV con tutto**: la TV e il computer usato come tavolo restano come prima. La regola vale per i telefoni e per il
+     tavolo sul computer di un giocatore (`.tel`).
+- **Dove**: `apps/hub/src/posti.js` (selettore, scelta ricordata, suggerimento una volta sola «Tocca un nome per vedere
+  i conti di tutti.»), regola in `apps/hub/src/partita.css`, tocco in `apps/hub/src/main.js`; la Dama ha la sua regola
+  (`games/dama/style.css`). I conti nascosti restano leggibili per il lettore di schermo (testo nascosto con `clip`,
+  non `display: none`).
+- **Restano in vista di proposito**: i propri conti (`.mio`), la riga «Tu · avversario» della Briscola, i conti delle
+  coppie dello Scopone e del Tressette, i punti del Sette e mezzo (sono lo stato della mano).
+- Regole per chi aggiunge un gioco: `docs/gaming-hub/redesign/17-interfaccia-da-gioco.md` §4.5.

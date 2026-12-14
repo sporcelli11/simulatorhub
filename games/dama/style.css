@@ -27,6 +27,9 @@ button.dm-c { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dm-chi .pedina.avatar { flex: none; width: 1.9em; height: 1.9em; font-size: .95em; box-shadow: 0 0 0 2px var(--avorio); }
 .dm-chi .chi { display: flex; align-items: center; gap: .4em; min-width: 0; flex: 1 1 auto; }
 .dm-chi .chi-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* posti compatti (G22, partita.css): i pezzi presi dell'altro si vedono con un tocco su un nome; i tuoi restano (sono
+   anche nella barra). Qui il posto è .dm-chi, che la regola comune non riconosce */
+.tel.gioco-dama:not(.posti-aperti) > .tel-tavolo .dm-chi:not(.mio) .conta[data-k="conta-prese"] { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dm-chi.turno { box-shadow: 0 0 0 3px var(--anello); }
 .dm-colore { display: flex; align-items: center; justify-content: center; gap: .5em; margin: .3em 0; font-size: var(--fs-2); color: var(--testo-2); }
 .fine-nota { margin: 0 0 .6em; text-align: center; color: var(--testo-2); }

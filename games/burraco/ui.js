@@ -386,10 +386,11 @@ export default {
         tag: 'button', extra: `${chosen.has(c) ? 'scelta' : ''} ${fresh.has(c) ? 'bu-nuova' : ''} ${gaps.has(c) ? 'bu-stacco' : ''}`,
         attrs: `type="button" data-play="${c}" aria-pressed="${chosen.has(c)}"`,
       })).join('')}</div>`).join(''))(rowsOf(hand, s.o));
-    // con due carte alzate o più, al posto del conto delle carte: abbassale tutte (una croce e il numero, senza parole)
+    // con due carte alzate o più, al posto del conto delle carte: abbassale tutte («Abbassa 2»; sui telefoni compatti
+    // la croce e il numero, perché accanto a «Seme | Valore» e al momento la parola non ci sta)
     const tools = `<div class="mano-strumenti bu-ordina" role="group" aria-label="Ordina le carte">
       <span class="bu-scambio">${['seme', 'valore'].map((o) => `<button type="button" class="bu-ord ${s.o === o ? 'attiva' : ''}" data-play="o:${o}" aria-pressed="${s.o === o}"><span>${o === 'seme' ? 'Seme' : 'Valore'}</span></button>`).join('')}</span>
-      ${cards.length >= 2 ? `<button type="button" class="bu-pillola bu-via" data-play="via" aria-label="Abbassa le ${cards.length} carte alzate">${icona('chiudi')}Abbassa ${cards.length}</button>` : conta('carte', v.handCounts[me], `${count(v.handCounts[me], 'carta', 'carte')} in mano`, { piccola: true })}</div>`;
+      ${cards.length >= 2 ? `<button type="button" class="bu-pillola bu-via" data-play="via" aria-label="Abbassa le ${cards.length} carte alzate">${icona('chiudi')}<span class="bu-via-parola">Abbassa</span> ${cards.length}</button>` : conta('carte', v.handCounts[me], `${count(v.handCounts[me], 'carta', 'carte')} in mano`, { piccola: true })}</div>`;
     return `${momento(hint, { turno: go, alto: true })}${tools}
       <div class="mano-scorre bu-mano ${hand.length > 16 ? 'bu-tante' : ''} ${hand.length > MANO_UNA_FILA ? 'bu-righe' : hand.length === MANO_UNA_FILA ? 'bu-11' : ''}" style="--nm:${v.covered[me] ? Math.min(v.handCounts[me], 11) : hand.length};--nx:${piuLunga}"${pesca ? ` data-drop="${MANO}"` : ''}>${rows}</div>`;
   },

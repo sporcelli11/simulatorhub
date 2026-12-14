@@ -109,7 +109,7 @@
 01-inizio-e-menu#f4467cd1,Inizio e menu,etichetta,Domande,,
 01-inizio-e-menu#ef204ead,Inizio e menu,etichetta,Altro,,
 01-inizio-e-menu#b9e834bc,Inizio e menu,etichetta,Rivedi i suggerimenti,,
-01-inizio-e-menu#d2024ac8,Inizio e menu,frase,Fatto. Alla prossima partita rivedi come si trascinano le carte.,,
+01-inizio-e-menu#fe91f096,Inizio e menu,frase,Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.,,
 01-inizio-e-menu#651f0f8d,Inizio e menu,etichetta,I tuoi progressi,,
 01-inizio-e-menu#998e7d67,Inizio e menu,frase,Tutti i giochi e le regole,,
 01-inizio-e-menu#08bcb7c1,Inizio e menu,etichetta,Informativa sui dati,,
@@ -1035,6 +1035,7 @@
 09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,
 09-altre-schermate#9e67d322,Altro · info,etichetta,Spiega: {1},,Lascia {1}: il programma ci mette un valore. {1} = di
 09-altre-schermate#85c0cbda,Altro · info,etichetta,Spiega,,
+09-altre-schermate#0b4a5e63,Altro · posti,frase,Tocca un nome per vedere i conti di tutti.,,
 09-altre-schermate#b44892b7,Altro · prova-tavolo,nome,Tu,,compare 2 volte
 09-altre-schermate#636e6cf3,Altro · prova-tavolo,errore,giro di prova: {1},,Lascia {1}: il programma ci mette un valore. {1} = msg.t | DA CONTROLLARE: forse non è un testo che si vede
 09-altre-schermate#34bc51ea,Altro · prova-tavolo,etichetta,Nonna Ada,,
@@ -1455,7 +1456,7 @@
 10-gioco-burraco#530cec17,Burraco · partita,etichetta,Seme,,
 10-gioco-burraco#36a6d826,Burraco · partita,etichetta,Valore,,
 10-gioco-burraco#c94ffa32,Burraco · partita,voce per lettore di schermo,Abbassa le {1} carte alzate,,"Lascia {1}: il programma ci mette un valore. {1} = cards.length | si sente, non si vede: parole intere, niente sigle"
-10-gioco-burraco#0bc3e169,Burraco · partita,pulsante,Abbassa {1},,Lascia {1}: il programma ci mette un valore. {1} = cards.length | pulsante: al massimo 2 parole
+10-gioco-burraco#c81b424a,Burraco · partita,etichetta,Abbassa,,
 10-gioco-burraco#4f15dd78,Burraco · partita,etichetta,{1} in mano,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.handCounts[me], 'carta', 'carte')"
 10-gioco-burraco#d052f6b1,Burraco · partita,titolo,Pari,,titolo: al massimo 3 parole
 10-gioco-burraco#3d07f021,Burraco · partita,titolo,Avete vinto,,titolo: al massimo 3 parole

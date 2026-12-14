@@ -72,6 +72,7 @@ import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
 import { creaCoda, fattoreRitmo } from './coda.js';
 import { avviso } from './avviso.js';   // avviso breve (toast) in basso
+import { cambiaPosti, nomeToccato, suggerisciPosti } from './posti.js';   // posti compatti (G22)
 import { connectTable, connectCasa, azzeraCasa, senzaRete, CODICE_CASA, createTableOnline, savedName, saveName, guestKey, AVVISI_RETE, savedAnimale, saveAnimale, savedColore, saveColore } from './net.js';
 import { segnaScelta } from './giocatore.js';
 import { mostraReazioni } from './nuvolette.js';
@@ -502,6 +503,7 @@ function renderPhone(r, st){
     return paint('salotto', lobbyHTML(r, st, g, { bars, modo: modoTavolo(r.code, st), contro: controTavolo(r.code), livello: livelloComputer(st.table.game), lega: rigaLegaHTML(st), tondoLega: haLeghe(), scambio }));
   }
   paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st), festa: r.prova ? '' : festaHTML(registraCammino(st, ricordo)) + descoinFineHTML(st) }), true);
+  if (!r.prova) suggerisciPosti(app, avviso);   // posti compatti (G22): la prima volta, «Tocca un nome…»
 }
 
 /** Dove si vede il tavolo (studio «Dove e contro chi»): 'tv' se il capotavola l'ha scelto in «Dove si vede il tavolo»
@@ -666,7 +668,8 @@ document.addEventListener('click', (e) => {
   const op = e.target.closest('[data-opt]');
   if (op && !op.disabled) return sceltaRegola(op.dataset.opt, JSON.parse(op.dataset.val));
   const a = e.target.closest('[data-act]');
-  if (!a) return;
+  // posti compatti (G22): il tocco su un nome del tavolo apre o chiude i conti di tutti i posti
+  if (!a){ if (shown && nomeToccato(e.target)) cambiaPosti(); return; }
   const act = a.dataset.act, id = a.dataset.id, r = route();
   if (act.startsWith('lega-') && azioneLeghe(act, a, { route, go, avviso, openTable, conn, shown, modo: null })) return;
   if (act.startsWith('conto-') && azioneConto(act)) return;

@@ -35,6 +35,14 @@
    ordine: lì si imparano. Chi non vede le icone sente il conto intero (aria-label della pillola). */
 .tel-tavolo .conti-riga .conta-parola { display: none; }
 .tel-tavolo .conti-riga .conta.piccola { height: 1.75rem; padding: 0 .5rem; gap: .25rem; }
+/* posti compatti (G22, scelta dell'utente del 14/12/2026; redesign/17 §4.5, posti.js): nei posti degli altri, sul
+   telefono e sul tavolo del computer di chi gioca, restano pedina, nome e stato; prese, punti, gettoni, vite e scope si
+   vedono con un tocco su un nome (.posti-aperti sul .tel, per tutti i posti). Nascosti alla vista, non alla voce. Il
+   selettore è lo stesso di posti.js (SELETTORE); la TV (.tv) non cambia. Un gioco con un contenitore che resta vuoto
+   lo chiude nel suo CSS (.tel.gioco-<id>:not(.posti-aperti)). */
+.tel:not(.posti-aperti) > .tel-tavolo :is([class*="posto"], .chi):not(.mio) .conta:is([data-k="conta-punti"], [data-k="conta-prese"], [data-k="conta-gettone"], [data-k="conta-vita"], [data-k="conta-scopa"], [data-k="conta-traguardo"]) {
+  position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tel > .tel-tavolo .chi { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* chi è al tavolo: pedina e nome (Atkinson 700, 15 px) in una riga; il nome si accorcia con i puntini */
 .chi { display: inline-flex; align-items: center; gap: .625rem; max-width: 100%; min-width: 0; }
 .chi-nome { display: inline-flex; align-items: center; gap: .375rem; min-width: 0; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -432,7 +432,7 @@ Le zone vanno dall'alto in basso. Sono uguali in tutti i giochi.
 | **Tavolo** | `ui.table(st, sel)` | Almeno il 32% dell'altezza. Se serve scorre dentro la sua zona. Non copre mai momento e mano. |
 | **Ultima mossa** (P1) | una riga da `ui.last?(st)`: «Bruno ha preso il 7 con il 7» | Se il gioco non la dà, non compare |
 | **Momento** | `.momento` con una sola frase, `aria-live="polite"` | Sempre allo stesso posto, sopra la mano, almeno `--fs-3`. Nel tuo turno è una pillola oro: «Tocca a te: scegli una carta». |
-| **Mano** (`.cassetto`, panno scuro) | carte della mano | Spazio riservato per la carta alzata. Ogni carta resta visibile per almeno 28 px. Al massimo 3 file; oltre, la mano scorre dentro il cassetto, mai la pagina. Con 7 o più carte: «Seme» / «Valore» (P1, ricordato). |
+| **Mano** (`.cassetto`, panno scuro) | carte della mano | Spazio riservato per la carta alzata. Ogni carta resta visibile per almeno 28 px, anche accanto a una carta alzata: nelle mani fitte la carta scelta si alza ma resta al suo posto nella fila (nel Burraco copriva la gemella, 14/12/2026). Al massimo 3 file; oltre, la mano scorre dentro il cassetto, mai la pagina. Con 7 o più carte: «Seme» / «Valore» (P1, ricordato). |
 | **Azioni** (`.barra-azioni`) | al massimo 2 pulsanti, più «Altro…» se ce ne sono di più | Altezza riservata anche quando è vuota (niente salti). Le azioni impossibili non si mostrano. |
 | **Fine** | pannello che scorre (`overflow:auto`) con il piede fisso | Capotavola: «Un'altra partita» (`ancora`) e «Cambia gioco o regole» (`salotto`). Ospite: «Regole» (`regole`) e «Lascia il tavolo» (`esci`). |
 

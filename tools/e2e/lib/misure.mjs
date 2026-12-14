@@ -77,8 +77,10 @@ export function pageAudit(){
         if (fuoriX || fuoriY){ tagliati.push({ el: path(el), testo: own.slice(0, 40) }); break; }
       }
     }
-    // per le sovrapposizioni: i testi fuori dalle carte (le carte a ventaglio si coprono apposta)
-    if (!el.closest('.carta') && op > 0.05){
+    // per le sovrapposizioni: i testi fuori dalle carte (le carte a ventaglio si coprono apposta) e fuori dai testi solo
+    // per il lettore di schermo (1 px con clip: i conti chiusi dei posti compatti, G22), il cui rettangolo resta lungo
+    const soloVoce = () => { for (let e = el, k = 0; e && e !== document.body && k < 4; e = e.parentElement, k++){ if (/rect\(/.test(getComputedStyle(e).clip) && e.getBoundingClientRect().width <= 2) return true; } return false; };
+    if (!el.closest('.carta, .solo-voce') && op > 0.05 && !soloVoce()){
       const range = document.createRange(); range.selectNodeContents(el);
       const r = range.getBoundingClientRect();
       if (r.width >= 1 && r.height >= 1) boxes.push({ el, label: own.slice(0, 30), r });
