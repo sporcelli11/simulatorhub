@@ -374,7 +374,7 @@ const diecimila = {
       mossa: (st) => { const m = (st.view.mosse || []).slice().sort((x, y) => y.punti - x.punti || y.dadi.length - x.dadi.length)[0]; return m ? mosse(st, 'tieni').find((a) => a.dadi.join() === m.dadi.join()) || null : null; },
       mostra: (st, a) => (a ? [...a.dadi.map((i) => `[data-play="${i}"]`), '[data-act="tieni"]'] : null) },
     { dice: (st) => `Hai ${st.view.puntiTurno} punti nel turno. Se rilanci i dadi rimasti e non fai punti, li perdi tutti. Tocca «Mi fermo» per segnarli.`, mossa: (st) => mosse(st, 'fermati')[0] || null },
-    { dice: 'Ora lancia l’altro. Vince chi arriva per primo a 10 000 punti.', fine: true },
+    { dice: 'Ora lancia l’altro. Chi arriva a 10 000 punti apre l’ultimo giro, poi vince chi ha più punti.', fine: true },
   ],
 };
 

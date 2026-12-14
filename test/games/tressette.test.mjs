@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import ts, { thirdsOf, trickWinner, playable, combos, comboCards, scoreDeal, STRENGTH } from '../../games/tressette/rules.js';
+import ts, { thirdsOf, trickWinner, playable, combos, comboCards, scoreDeal, STRENGTH, manoPovera } from '../../games/tressette/rules.js';
 import { chooseMove } from '../../games/tressette/bot.js';
 import ui, { accusaText, parseCombo, sortHand } from '../../games/tressette/ui.js';
 import { createMatch, replay, resolveOptions, RuleError } from '../../packages/engine/src/match.js';
@@ -86,7 +86,7 @@ test('tressette: distribuzione in quattro e in due, comincia chi segue il mazzie
   }
   assert.throws(() => createMatch(ts, { seats: 3, seed: SEED }), RuleError);
   assert.throws(() => createMatch(ts, { seats: 4, seed: SEED, options: { punti: 25 } }), RuleError);
-  assert.throws(() => createMatch(ts, { seats: 4, seed: SEED, options: { cappotto: true } }), RuleError);
+  assert.throws(() => createMatch(ts, { seats: 4, seed: SEED, options: { cappotto: 'doppio' } }), RuleError);
 });
 
 test('tressette: obbligo di rispondere al seme; chi non ha il seme gioca quello che vuole', () => {
@@ -232,18 +232,63 @@ test('tressette: fine smazzata — riepilogo, «avanti» da qualunque posto, il 
   assert.equal(under.phase, 'smazzata', 'nessuno al punteggio');
 });
 
+test('tressette: mano povera (variante, Modiano) — sotto un punto in mano le carte si ridanno, solo in quattro', () => {
+  assert.equal(manoPovera(['D4', 'D5', 'D6', 'D7', 'C4', 'C5', 'C6', 'C7', 'S2', 'S10']), true, 'due terzi: meno di un punto');
+  assert.equal(manoPovera(['D4', 'D5', 'D6', 'D7', 'C4', 'C5', 'C6', 'S3', 'S2', 'S10']), false, 'tre terzi fanno un punto');
+  assert.equal(manoPovera(['D1', 'D5', 'D6', 'D7', 'C4', 'C5', 'C6', 'C7', 'S4', 'S5']), false, 'l’asso da solo fa un punto');
+  let ridate = 0;
+  for (let k = 0; k < 400; k++){
+    const s = createMatch(ts, { seats: 4, seed: seedOf(k), options: { manoPovera: true } }).state();
+    assert.ok(!s.hands.some(manoPovera), 'nessuna mano sotto un punto');
+    assert.equal(new Set(s.hands.flat()).size, 40);
+    ridate += s.ridate;
+    assert.equal(ts.view(s, null).ridate, s.ridate);
+    if (s.ridate){
+      // la stessa partita senza la variante comincia con una mano povera; il mazziere non cambia
+      const base = createMatch(ts, { seats: 4, seed: seedOf(k) }).state();
+      assert.ok(base.hands.some(manoPovera)); assert.equal(s.dealer, base.dealer); assert.equal(base.ridate, 0);
+      const html = ui.table(uiState(s, null));
+      assert.ok(segni(html).some((x) => x.titolo === 'Smazzata 1' && /^Carte ridate · Comincia /.test(x.sotto)), 'la TV dice che le carte sono state ridate');
+    }
+  }
+  assert.ok(ridate > 0, 'in 400 smazzate capita');
+  // in due non vale (la variante non si offre: when.seats = [4])
+  assert.deepEqual(ts.options.manoPovera.when, { seats: [4] });
+  for (let k = 0; k < 200; k++) assert.equal(createMatch(ts, { seats: 2, seed: seedOf(k), options: { manoPovera: true } }).state().ridate, 0);
+});
+
+test('tressette: cappotto (variante, Bibbia del tressette) — chi finisce senza punti di carte non segna le accuse', () => {
+  // ultima presa: la coppia 0 (posti 0 e 2) ha già preso tutte le altre carte; la coppia 1 ha accusato tre tre (3 punti)
+  const ultime = ['D1', 'D5', 'D2', 'D4'];
+  for (const cappotto of [false, true]){
+    let s = crafted(4, ultime.map((c) => [c]), { options: { cappotto } });
+    s = { ...s, turn: 0, leader: 0, trickNo: 9, trick: [], acc: [0, 1, 2, 3].map(() => ({ open: false, need: null, done: [] })),
+      won: [deck40().filter((c) => !ultime.includes(c)), []], tricks: [9, 0],
+      accuse: [{ seat: 1, team: 1, kind: 'tre', rank: 3, suit: 'B', points: 3, trick: 0 }] };
+    for (const seat of [0, 1, 2, 3]) s = ts.apply(s, seat, { type: 'gioca', card: ultime[seat] });
+    assert.equal(s.phase, 'smazzata');
+    assert.deepEqual(s.summary.cards, [11, 0], 'il due prende l’ultima presa: tutto alla coppia 0');
+    assert.deepEqual(s.summary.accuse, cappotto ? [0, 0] : [0, 3]);
+    assert.deepEqual(s.summary.points, cappotto ? [11, 0] : [11, 3]);
+    assert.deepEqual(s.summary.cappotto, cappotto ? [1] : undefined);
+    assert.equal(/perse, cappotto/.test(ui.table(uiState(s, null))), cappotto);
+  }
+});
+
 test('tressette: partite complete casuali in due e in quattro, con tutte le varianti', () => {
   let games = 0;
   for (const n of [2, 4]) for (const accuse of ['obbligatorie', 'facoltative', 'no']) for (const segnali of ['busso, striscio, volo', 'nessuno']) for (let k = 0; k < 4; k++){
     const seed = seedOf(k + n * 10 + games);
     const rng = createRng(seed);
-    const m = createMatch(ts, { seats: n, seed, options: { accuse, segnali, punti: 21 } });
+    const varianti = n === 4 && games % 3 === 0 ? { manoPovera: true, cappotto: true } : games % 3 === 1 ? { cappotto: true } : {};
+    const m = createMatch(ts, { seats: n, seed, options: { accuse, segnali, punti: 21, ...varianti } });
     const { result, deals } = playOut(m, random(rng));
     for (const d of deals){
       assert.equal(d.thirds.reduce((a, b) => a + b, 0), 32);
       assert.equal(d.points.reduce((a, b) => a + b, 0), 11 + d.accuse.reduce((a, b) => a + b, 0), 'in tutto 11 più le accuse');
       assert.equal(d.tricks.reduce((a, b) => a + b, 0), 40 / n);
       if (accuse === 'no') assert.deepEqual(d.accuse, [0, 0]);
+      for (const t of d.cappotto || []) assert.ok(d.cards[t] === 0 && d.accuse[t] === 0, 'cappotto: niente accuse a chi non fa punti');
     }
     const totals = deals.reduce((acc, d) => acc.map((x, i) => x + d.points[i]), [0, 0]);
     assert.deepEqual(result.points, totals, 'il punteggio è la somma delle smazzate');

@@ -1,9 +1,11 @@
 ﻿id,dove,tipo,testo,nuovo,note
+10-gioco-dama#f8e91816,Dama · regole del motore,frase,La patta è già stata proposta.,,
+10-gioco-dama#c7b226e2,Dama · regole del motore,frase,Hai già proposto la patta: la puoi riproporre dopo che l’ha proposta l’altro.,,
+10-gioco-dama#382e9863,Dama · regole del motore,frase,La patta si propone quando ognuno ha al massimo {1} pezzi.,,Lascia {1}: il programma ci mette un valore. {1} = PEZZI_PROPOSTA
 10-gioco-dama#95b39d80,Dama · regole del motore,nome,Dama,,
 10-gioco-dama#c1c2b9f9,Dama · regole del motore,errore,La partita è finita.,,
-10-gioco-dama#06eb61b0,Dama · regole del motore,errore,Nessuno ha offerto la patta.,,
 10-gioco-dama#4e2a74be,Dama · regole del motore,errore,Non tocca a te.,,
-10-gioco-dama#0ef47ef0,Dama · regole del motore,errore,Hai già offerto la patta da poco.,,
+10-gioco-dama#06eb61b0,Dama · regole del motore,errore,Nessuno ha offerto la patta.,,
 10-gioco-dama#e51dd98f,Dama · regole del motore,errore,Questa mossa non vale.,,
 10-gioco-dama#a5ff501b,Dama · regole del motore,errore,Devi prendere: la presa è obbligatoria.,,
 10-gioco-dama#08835a97,Dama · regole del motore,errore,Questa mossa non si può fare.,,

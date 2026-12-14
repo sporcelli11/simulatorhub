@@ -107,7 +107,8 @@ const presaInVista = (v) => (v.showWinner != null ? v.trickNo : v.trickNo + 1);
 function scenaAvvio(st){
   const v = st.view;
   if (v.phase !== 'play' || v.trickNo || v.trick.length || v.accuse.length || v.showWinner != null || v.leader == null) return '';
-  return scena({ livello: 2, titolo: `Smazzata ${v.deal}`, sotto: cominciaChi(st, v.leader), chiave: `tressette-avvio-${v.deal}` });
+  // con la variante `manoPovera` le carte ridate si dicono qui: «Carte ridate · Comincia Bruno»
+  return scena({ livello: 2, titolo: `Smazzata ${v.deal}`, sotto: `${v.ridate ? 'Carte ridate · ' : ''}${cominciaChi(st, v.leader)}`, chiave: `tressette-avvio-${v.deal}` });
 }
 
 /** Il segnale di chi esce (13 §5, livello 2), al suo posto: finché la sua carta è l'unica in tavola. Il nome sotto,
@@ -170,7 +171,7 @@ function summaryHTML(st, { title = true } = {}){
     row('Prese', (t) => s.tricks[t]),
     row('Carte', (t) => fmtThirds(s.thirds[t])),
     row('Ultima presa', (t) => (s.last === t ? '+1' : '—')),
-    row('Accuse', (t) => (s.accuse[t] ? `+${s.accuse[t]}` : '—')),
+    row('Accuse', (t) => ((s.cappotto || []).includes(t) ? 'perse, cappotto' : s.accuse[t] ? `+${s.accuse[t]}` : '—')),
     row('Smazzata', (t) => s.points[t], 'ts-somma'),
     // alla fine della partita il totale sta già nelle righe della classifica (sulla TV nella fascia della fine, sopra la
     // tabella): qui non si ripete (ogni dato una volta)

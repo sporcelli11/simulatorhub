@@ -1,50 +1,52 @@
 // Diecimila · gioco di dadi tradizionale a rischio progressivo: sei dadi, da 2 a 8 giocatori. A ogni lancio si mette
 // da parte qualcosa che fa punti e si decide: fermarsi e segnare, o rilanciare i dadi rimasti e rischiare tutto.
 //
-// FONTI (11/12/2026)
-// - https://en.wikipedia.org/wiki/Dice_10000 e la voce tedesca: NON RILETTE. Da questo ambiente Wikipedia non si
-//   apre (indirizzo fuori dalla rete permessa alla sessione; provato l'11/12/2026, pagina e testo sorgente).
-// - Riletta l'11/12/2026 la ricerca del progetto, docs/gaming-hub/ricerca/internazionali-e-tavolo.md §C22 (scritta
-//   il 03/12/2026 su quella voce): è l'unica fonte di ciò che sta sotto «REGOLE». Dice anche che le varianti sono
-//   «molte e non uniformi» e che il profilo va scelto sulla fonte: QUESTO RESTA DA FARE (vedi «DA RILEGGERE»).
+// FONTI lette il 14/12/2026 (citazioni e decisioni in docs/gaming-hub/ricerca/regole-da-fonti-accertate.md §3):
+// - https://en.wikipedia.org/wiki/Farkle (la voce «Dice_10000» oggi rimanda qui; letta dal testo sorgente) e
+//   https://de.wikipedia.org/wiki/Zehntausend_(Spiel) («ein freies Würfelspiel»; senza note);
+// - Busche & Neller, «Optimal Play of the Farkle Dice Game», ACG 2017 (https://cs.gettysburg.edu/~tneller/papers/acg2017.pdf):
+//   il regolamento «più semplice delle prime descrizioni» e, nel «Future Work», le varianti con il libro di ognuna
+//   (Knizia 1999, Jacobs 1993, Mohr 1997, Arnold 1985, Keller);
+// - il foglio delle regole del gioco in scatola (Patch Products, 2007) e https://www.spielefreun.de (varianti tedesche).
+// Nessuna fonte italiana affidabile: la voce italiana non c'è. Il nome del gioco in scatola è un marchio (non si usa).
 //
-// REGOLE (ricerca §C22: profilo di base)
+// REGOLE (confermate da tutte le fonti lette)
 // - Ogni 1 vale 100, ogni 5 vale 50. Tre dadi uguali valgono cento volte il numero; tre 1 valgono 1000.
 // - A ogni lancio si deve mettere da parte almeno un dado a punti (o una combinazione). Poi si sceglie: fermarsi e
 //   segnare i punti del turno, oppure rilanciare i dadi rimasti.
-// - Se tutti e sei i dadi hanno fatto punti si rilanciano tutti e sei (qui «mano piena»), e i punti del turno restano.
+// - Se tutti e sei i dadi hanno fatto punti si possono rilanciare tutti e sei (qui «mano piena») tenendo i punti del
+//   turno; ci si può anche fermare (rilanciare per forza è una variante, Arnold 2000).
 // - Un lancio senza punti azzera i punti del turno e passa la mano.
-// - Vince chi arriva a 10 000.
-//
-// DOVE LA FONTE TACE O NON È STATA RILETTA (la scelta fatta)
-// - Combinazioni oltre il tris: la ricerca le dà come varianti senza valori. Opzione `combinazioni`: 'base' (solo 1, 5
-//   e tris) è la regola di base; 'ricche' aggiunge scala 1-6 = 1500, tre coppie = 1500, quattro uguali = il doppio
-//   del tris, cinque = quattro volte, sei = otto volte. I VALORI DI 'ricche' NON SONO RILETTI SU UNA FONTE: sono
-//   quelli che chi scrive ricorda come più diffusi. Vanno controllati sulla voce prima di accendere l'opzione.
-// - Soglia d'entrata: variante (ricerca). Opzione `entrata`: 0 (base), 350, 500, 1000. I tre valori sono quelli del
-//   compito, non riletti. Chi non è entrato segna solo se in un turno fa almeno la soglia; fino ad allora, messi da
-//   parte i dadi, può solo rilanciare.
-// - «Arriva a 10 000»: qui basta raggiungerli (10 000 o più); la ricerca scrive «supera». Non riletto. Opzione
-//   `traguardo`: 5000 o 10 000 (partita corta: scelta del tavolo, nessuna fonte).
-// - Ultimo turno per gli altri: variante (ricerca). Opzione `ultimoGiro`: 'no' (base: la partita finisce quando uno
-//   si ferma con i punti del traguardo) o 'si' (gli altri giocano ancora un turno a testa, poi vince chi ha più
-//   punti; a pari punti vincono insieme: la fonte tace sugli spareggi).
 // - I dadi fanno combinazione solo dentro lo stesso lancio: un 1 messo da parte prima non fa tris con due 1 dopo.
+// - Vince chi RAGGIUNGE 10 000 (10 000 o più: «erreicht» nella voce tedesca, «10,000 or more» nel foglio del gioco). I
+//   10 000 esatti sono una variante senza fonte («welfare», voce inglese).
+// - ULTIMO GIRO: quando uno arriva al traguardo, gli altri hanno un ultimo turno a testa; poi vince chi ha più punti
+//   («each other player has one last turn», voce inglese da Arnold 2000; così anche il foglio del gioco, la voce tedesca,
+//   Jacobs e Arnold 1985). Solo il profilo a due di Busche & Neller finisce subito: opzione `ultimoGiro` «No».
+//
+// VARIANTI (`options`, ognuna con la sua fonte)
+// - `combinazioni`: 'base' (solo 1, 5 e tris: il regolamento più semplice delle prime descrizioni, Busche & Neller) o
+//   'ricche': scala 1-6 = 1500 e tre coppie = 1500 (i valori più documentati, circa quattro fonti ciascuno), quattro
+//   uguali = il doppio del tris, cinque = quattro volte, sei = otto volte (Arnold 2000 nella voce inglese, voce
+//   tedesca, Spielefreun). Il gioco in scatola usa valori fissi (1000/2000/3000): non realizzato.
+// - `entrata`: 0 (base), 500 (il valore più comune: Jacobs, gioco in scatola) o 1000 (Mohr; «500 or 1000» nella voce
+//   inglese). Chi non è entrato segna solo se in un turno fa almeno la soglia; fino ad allora, messi da parte i dadi,
+//   può solo rilanciare. I 350 NON sono una soglia d'entrata nelle fonti: sono il minimo di OGNI turno (sotto).
+// - `minimo`: 0 (base) o 350 punti per potersi fermare in ogni turno (Knizia, Jacobs, «Verschärft» della voce tedesca,
+//   Spielefreun; «300 or 350» nella voce inglese).
+// - `traguardo`: 10 000 o 5000 (partita corta: Knizia, Mohr, Keller, citati da Busche & Neller).
+//
+// DOVE LE FONTI TACCIONO (la scelta fatta)
 // - In 'base' quattro o cinque dadi uguali valgono un tris più i dadi in più, se sono 1 o 5 (quattro 1 = 1100);
 //   il quarto 2, 3, 4 o 6 non fa punti e non si mette da parte. Sei dadi uguali sono due tris.
 // - In 'ricche' tre coppie vuol dire tre coppie di numeri diversi (quattro uguali più una coppia non lo sono). Se un
 //   insieme si può contare in più modi vale il conto più alto.
+// - Pari dopo l'ultimo giro: nessuna fonte dice come si spareggia; vincono insieme.
 // - Si mette da parte una volta per lancio: tutti i dadi scelti insieme, poi si rilancia o ci si ferma.
 // - Chi comincia: lo decide la sorte (il `rng` di setup), poi si gira in ordine di posto.
-// NON REALIZZATO (dichiarato): la penalità per tre lanci senza punti di fila, dover fare 10 000 esatti, il tris fatto
-// in due lanci, ogni altra variante di casa. Nessuna posta.
-// CONTROLLO DELL'11/12/2026 CON LA RICERCA SUL WEB (riassunti, non la pagina): le fonti trovate confermano 1 = 100,
-// 5 = 50, tris = cento volte il numero, tre 1 = 1000; dicono che la scala vale «di solito 1500» (altrove 1000, 1200,
-// 2000, 2500), le tre coppie da 500 a 1500 (la voce di Wikipedia dà 1000 in un profilo e 1500 in un altro), i dadi
-// uguali oltre il tris con il raddoppio a ogni dado in più in alcune case e con valori fissi in altre, la soglia
-// d'entrata a 350, 400, 500 o 1000. Quindi i valori di 'ricche' sono UNO dei profili riconosciuti, non l'unico.
-// DA RILEGGERE su https://en.wikipedia.org/wiki/Dice_10000 appena si apre: i valori di 'ricche', i valori della
-// soglia d'entrata, raggiungere o superare, se l'ultimo turno è regola di base.
+// NON REALIZZATO (dichiarato): la penalità per tre lanci senza punti di fila (−500 o −1000 secondo le fonti), i 10 000
+// esatti, il minimo più alto del turno di chi gioca prima, i valori fissi del gioco in scatola, il tris fatto in due
+// lanci, ogni altra variante di casa. Nessuna posta.
 //
 // IL CASO: i dadi di tutta la partita si tirano in setup con il `rng` del tavolo e stanno nello stato (s.dadi), mai
 // nella vista prima del lancio: la partita si rifà dal numero di partenza e dalle mosse (mazzo sigillato, sigillo.js).
@@ -136,8 +138,11 @@ export function insiemi(lancio, options){
   return out.sort((a, b) => b.punti - a.punti || a.dadi.length - b.dadi.length || (a.dadi.join() < b.dadi.join() ? -1 : 1));
 }
 
-/** Chi non è entrato deve fare la soglia in un turno solo: quanti punti del turno servono per potersi fermare. */
-const servono = (s, seat) => (s.entrati[seat] ? 0 : s.options.entrata || 0);
+/** Quanti punti del turno servono per potersi fermare: chi non è entrato deve fare la soglia in un turno solo; con
+ *  l'opzione `minimo` ogni turno deve arrivare almeno a quei punti. */
+const servono = (s, seat) => Math.max(s.entrati[seat] ? 0 : s.options.entrata || 0, s.options.minimo || 0);
+/** Perché servono quei punti: 'entrare' (la soglia d'entrata) o 'segnare' (il minimo di ogni turno). */
+const servonoPer = (s, seat) => (!s.entrati[seat] && (s.options.entrata || 0) >= servono(s, seat) ? 'entrare' : 'segnare');
 const puoFermarsi = (s) => s.phase === 'scelta' && s.puntiTurno >= servono(s, s.turn);
 
 function passa(s, seat){
@@ -160,11 +165,14 @@ export default {
     combinazioni: { default: 'base', values: ['base', 'ricche'], label: 'Quali combinazioni fanno punti?', advanced: false,
       names: { base: 'Solo 1, 5 e tris (di solito)', ricche: 'Anche scala, tre coppie e quattro uguali' },
       help: 'Di solito ogni 1 vale 100 punti e ogni 5 ne vale 50. Tre dadi uguali valgono 100 volte il numero (tre 1 valgono 1.000). La scala da 1 a 6 e le tre coppie valgono 1.500. Quattro dadi uguali valgono il doppio del tris, cinque il quadruplo e sei otto volte il tris.' },
-    entrata: { default: 0, values: [0, 350, 500, 1000], label: 'Quanti punti servono per entrare?', advanced: true,
-      names: { 0: 'Nessuno (di solito)', 350: '350', 500: '500', 1000: '1000' },
+    entrata: { default: 0, values: [0, 500, 1000], label: 'Quanti punti servono per entrare?', advanced: true,
+      names: { 0: 'Nessuno (di solito)', 500: '500', 1000: '1000' },
       help: 'Per segnare i primi punti devi arrivare a questi punti in un solo turno. Finché non ci riesci, dopo aver messo da parte i dadi puoi solo rilanciare.' },
-    ultimoGiro: { default: 'no', values: ['no', 'si'], label: 'Ultimo turno per gli altri?', advanced: true,
-      names: { no: 'No: vince il primo che arriva (di solito)', si: 'Sì: un turno a testa per superarlo' },
+    minimo: { default: 0, values: [0, 350], label: 'Punti minimi in ogni turno?', advanced: true,
+      names: { 0: 'Nessuno (di solito)', 350: '350' },
+      help: 'Per fermarti e segnare devi avere almeno questi punti nel turno, ogni volta. Finché non ci arrivi, puoi solo rilanciare.' },
+    ultimoGiro: { default: 'si', values: ['si', 'no'], label: 'Ultimo turno per gli altri?', advanced: true,
+      names: { si: 'Sì: un turno a testa per superarlo (di solito)', no: 'No: vince il primo che arriva' },
       help: 'Quando uno arriva ai punti della partita, gli altri fanno ancora un turno a testa. Poi vince chi ha più punti.' },
   },
 
@@ -233,7 +241,7 @@ export default {
     }
 
     const soglia = servono(s, seat);
-    if (s.puntiTurno < soglia) throw new RuleError(`Per entrare servono ${soglia} punti in un turno: ne hai ${s.puntiTurno}. Rilancia.`);
+    if (s.puntiTurno < soglia) throw new RuleError(`Per ${servonoPer(s, seat)} servono ${soglia} punti in un turno: ne hai ${s.puntiTurno}. Rilancia.`);
     const punti = s.puntiTurno, entrato = !s.entrati[seat];
     s.punti[seat] += punti;
     s.entrati[seat] = true;
@@ -259,7 +267,7 @@ export default {
       mano: s.mano, puntiTurno: s.puntiTurno,
       daLanciare: over ? 0 : s.liberi,
       manoPiena: s.phase === 'scelta' && s.liberi === DADI,
-      servono: over ? 0 : servono(s, s.turn),
+      servono: over ? 0 : servono(s, s.turn), servonoPer: over ? null : servonoPer(s, s.turn), minimo: s.options.minimo || 0,
       puoFermarsi: puoFermarsi(s),
       mosse: s.phase === 'tieni' ? insiemi(s.lancio, s.options) : [],
       ultimoGiro: !!s.finale, finale: s.finale ? { da: s.finale.da } : null,

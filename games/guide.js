@@ -1061,7 +1061,13 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Fine', punti: [
         'Perde chi resta senza pezzi o non può più muovere.',
-        'È patta se i due sono d’accordo, se la stessa posizione torna tre volte, o dopo 40 mosse a testa senza prese e senza muovere pedine.',
+        'È patta se la stessa posizione torna tre volte con lo stesso giocatore di turno.',
+        'È patta anche dopo 40 mosse di dama a testa, senza prese e senza muovere pedine.',
+      ] },
+      { titolo: 'Proporre la patta', punti: [
+        'Si può proporre la patta quando ognuno ha al massimo 6 pezzi. La proposta si fa insieme alla propria mossa.',
+        'L’altro la accetta oppure continua a giocare, e così la rifiuta.',
+        'Dopo un rifiuto la si può riproporre solo dopo che l’ha proposta l’altro.',
       ] },
     ],
     parole: [
@@ -1069,7 +1075,8 @@ export const GUIDE = Object.freeze({
       ['Dama', 'la pedina arrivata in fondo: va anche indietro.'],
       ['Patta', 'la partita finisce pari.'],
     ],
-    fonti: [{ nome: 'Wikipedia in inglese · Italian draughts', url: 'https://en.wikipedia.org/wiki/Italian_draughts' }],
+    fonti: [{ nome: 'F.I.D. · Regolamento tecnico 2025 (cap. 1 e 2)', url: 'https://www.federdama.org/cms/index.php/federazione-1/statuti-e-regolamenti/regolamento-tecnico' },
+      { nome: 'Wikipedia in inglese · Italian draughts', url: 'https://en.wikipedia.org/wiki/Italian_draughts' }],
   },
   // Scacchi: regole FIDE (games/scacchi/rules.js dice che cosa è stato riletto e che cosa no)
   scacchi: {
@@ -1160,14 +1167,28 @@ export const GUIDE = Object.freeze({
         'Gammon: l’altro non ha fatto uscire nessuna pedina. Vale 2 punti.',
         'Backgammon: l’altro non ha fatto uscire pedine e ne ha una sulla barra o nella casa di chi vince. Vale 3 punti.',
       ] },
+      { titolo: 'Il raddoppio', punti: [
+        'Nelle partite a 3 e a 5 punti si gioca con il dado del raddoppio. All’inizio vale 1 e sta in mezzo.',
+        'Prima di lanciare, chi è di turno può raddoppiare: la partita vale il doppio.',
+        'Chi riceve il raddoppio accetta e prende il dado, oppure rifiuta e perde la partita al valore di prima.',
+        'Solo chi ha il dado può raddoppiare di nuovo. Nessuno raddoppia due volte di fila.',
+        'Il dado moltiplica i punti: un gammon con il dado a 2 vale 4 punti.',
+        'Quando uno arriva a un punto dalla fine, la partita dopo si gioca senza raddoppio (regola di Crawford). Dopo il dado torna.',
+        'Chi vincerebbe l’incontro anche senza raddoppiare non raddoppia.',
+      ] },
     ],
     parole: [
       ['Punta', 'uno dei 24 triangoli del tavoliere.'],
       ['Casa', 'le ultime 6 punte del tuo percorso.'],
       ['Barra', 'la striscia in mezzo: lì aspettano le pedine colpite.'],
       ['Passi', 'quanti punti di dado ti mancano per far uscire tutte le pedine.'],
+      ['Raddoppio', 'la proposta di far valere la partita il doppio: l’altro accetta o perde subito.'],
+      ['Partita di Crawford', 'la partita dopo che uno è arrivato a un punto dalla fine: si gioca senza raddoppio.'],
     ],
     fonti: [{ nome: 'Backgammon Galore · Rules of Backgammon', url: 'https://www.bkgm.com/rules.html' },
+      { nome: 'WBGF · Tournament Rules, edizione 2.1', url: 'https://wbgf.info/tournament-rules' },
+      { nome: 'USBGF · Tournament Rules 2025', url: 'https://usbgf.org/wp-content/uploads/2024/06/USBGF-rules-2025.pdf' },
+      { nome: 'Wikipedia · Regole del backgammon', url: 'https://it.wikipedia.org/wiki/Regole_del_backgammon' },
       { nome: 'Wikipedia in inglese · Backgammon', url: 'https://en.wikipedia.org/wiki/Backgammon' }],
   },
   // Domino: pagat (games/domino/rules.js dice che cosa è stato riletto e che cosa è una scelta nostra)
@@ -1227,7 +1248,7 @@ export const GUIDE = Object.freeze({
       { ico: 'dado', testo: 'Si lanciano sei dadi.' },
       { ico: 'spunta', testo: 'Si tengono i dadi che fanno punti: 1, 5 e tris.' },
       { ico: 'ferma', testo: 'Ci si ferma e si segna, o si rilanciano gli altri dadi.' },
-      { ico: 'traguardo', testo: 'Vince chi arriva a 10 000.' },
+      { ico: 'traguardo', testo: 'Chi arriva a 10 000 apre l’ultimo giro.' },
     ],
     punti: [{ voci: [
       { ico: 'dado', nome: 'Ogni 1', valore: '100' }, { ico: 'dado', nome: 'Ogni 5', valore: '50' },
@@ -1237,7 +1258,7 @@ export const GUIDE = Object.freeze({
     passi: [
       'Al suo turno ogni giocatore lancia sei dadi e mette da parte almeno un dado che fa punti.',
       'Il giocatore si ferma e segna i punti del turno, o rilancia i dadi rimasti. Se un lancio non fa punti, perde quelli del turno.',
-      'Vince chi arriva per primo a 10 000 punti.',
+      'Chi arriva a 10 000 punti apre l’ultimo giro: gli altri fanno ancora un turno a testa. Poi vince chi ha più punti.',
     ],
     sezioni: [
       { titolo: 'I punti', punti: [
@@ -1249,11 +1270,12 @@ export const GUIDE = Object.freeze({
       { titolo: 'Il turno', punti: [
         'Dopo ogni lancio si deve mettere da parte almeno un dado che fa punti.',
         'I dadi messi da parte non si rilanciano.',
-        'Mano piena: se tutti e sei i dadi hanno fatto punti, si rilanciano tutti e sei e i punti del turno restano.',
+        'Mano piena: se tutti e sei i dadi hanno fatto punti, si possono rilanciare tutti e sei e i punti del turno restano.',
         'I dadi fanno tris solo nello stesso lancio.',
       ] },
       { titolo: 'Fine', punti: [
-        'Vince chi si ferma con 10 000 punti o più.',
+        'Chi si ferma con 10 000 punti o più apre l’ultimo giro: ognuno degli altri fa ancora un turno.',
+        'Dopo l’ultimo giro vince chi ha più punti. Se sono pari, vincono insieme.',
       ] },
     ],
     parole: [
@@ -1261,7 +1283,9 @@ export const GUIDE = Object.freeze({
       ['Mano piena', 'tutti e sei i dadi hanno fatto punti: si rilanciano tutti.'],
       ['Traguardo', 'i punti che servono per vincere.'],
     ],
-    fonti: [{ nome: 'Wikipedia in inglese · Dice 10000', url: 'https://en.wikipedia.org/wiki/Dice_10000' }],
+    fonti: [{ nome: 'Wikipedia in tedesco · Zehntausend', url: 'https://de.wikipedia.org/wiki/Zehntausend_(Spiel)' },
+      { nome: 'Wikipedia in inglese · voce sul gioco', url: 'https://en.wikipedia.org/wiki/Farkle' },
+      { nome: 'Busche e Neller · studio sul gioco (2017)', url: 'https://cs.gettysburg.edu/~tneller/papers/acg2017.pdf' }],
   },
   // Briscola chiamata: pagat (games/briscola-chiamata/rules.js dice che cosa è confermato e che cosa è una scelta nostra)
   'briscola-chiamata': {

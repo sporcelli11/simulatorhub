@@ -1,15 +1,25 @@
 ﻿id,dove,tipo,testo,nuovo,note
+10-gioco-backgammon#dcbd00de,Backgammon · regole del motore,frase,In questa partita non c’è il dado del raddoppio.,,
+10-gioco-backgammon#acfb9d75,Backgammon · regole del motore,frase,"Si raddoppia solo all’inizio del proprio turno, prima di lanciare.",,
+10-gioco-backgammon#2d8af13d,Backgammon · regole del motore,frase,Questa è la partita di Crawford: si gioca senza raddoppio.,,
+10-gioco-backgammon#a02773f2,Backgammon · regole del motore,frase,Il dado del raddoppio è dell’altro: solo lui può raddoppiare.,,
+10-gioco-backgammon#e64546a4,Backgammon · regole del motore,frase,Vinci l’incontro anche senza raddoppiare: il raddoppio non serve.,,
 10-gioco-backgammon#b1f8ca33,Backgammon · regole del motore,nome,Backgammon,,
 10-gioco-backgammon#53afa037,Backgammon · scelte prima del via,opzione (domanda),A quanti punti?,,domanda breve
 10-gioco-backgammon#43e0193b,Backgammon · scelte prima del via,opzione (scelta),Una partita,,
 10-gioco-backgammon#ea5dd830,Backgammon · scelte prima del via,opzione (scelta),Ai 3 punti,,
 10-gioco-backgammon#5ac1b3db,Backgammon · scelte prima del via,opzione (scelta),Ai 5 punti,,
-10-gioco-backgammon#c7aa6333,Backgammon · scelte prima del via,opzione (spiegazione),Una partita vale 1 punto. Ne vale 2 se chi perde non ha tolto pedine (gammon) e 3 se ha ancora una pedina sulla barra o nella casa dell’avversario (backgammon). Si gioca senza il dado del raddoppio.,,
+10-gioco-backgammon#22e4e882,Backgammon · scelte prima del via,opzione (spiegazione),Una partita vale 1 punto. Ne vale 2 se chi perde non ha tolto pedine (gammon) e 3 se ha ancora una pedina sulla barra o nella casa dell’avversario (backgammon).,,
+10-gioco-backgammon#ecc284b1,Backgammon · scelte prima del via,opzione (domanda),Si gioca con il dado del raddoppio?,,domanda breve
+10-gioco-backgammon#cf379fc1,Backgammon · scelte prima del via,opzione (scelta),Sì (di solito),,
+10-gioco-backgammon#816c52fd,Backgammon · scelte prima del via,opzione (scelta),No,,
+10-gioco-backgammon#59e7cdab,Backgammon · scelte prima del via,opzione (spiegazione),"Vale nelle partite a 3 e a 5 punti. Prima di lanciare puoi raddoppiare il valore della partita: l’altro accetta o perde subito. Chi accetta tiene il dado, e solo lui potrà raddoppiare di nuovo. Quando uno arriva a un punto dalla fine, la partita dopo si gioca senza raddoppio.",,
 10-gioco-backgammon#c1c2b9f9,Backgammon · regole del motore,errore,La partita è finita.,,
 10-gioco-backgammon#8b939f46,Backgammon · regole del motore,errore,Questo posto non c’è al tavolo.,,
 10-gioco-backgammon#382d94f2,Backgammon · regole del motore,errore,La partita è finita: ora si rimettono le pedine al via.,,
 10-gioco-backgammon#a4018cde,Backgammon · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-backgammon#c6fc39bd,Backgammon · regole del motore,errore,Si comincia lanciando un dado a testa.,,
+10-gioco-backgammon#b163d49c,Backgammon · regole del motore,errore,Accetta il raddoppio o rifiutalo.,,
 10-gioco-backgammon#d66dd1cb,Backgammon · regole del motore,errore,Prima si lanciano i dadi.,,
 10-gioco-backgammon#6028a173,Backgammon · regole del motore,errore,"Puoi ancora muovere: i dadi si usano tutti, se si può.",,
 10-gioco-backgammon#3b565533,Backgammon · regole del motore,errore,Ora si muove una pedina.,,
@@ -28,12 +38,22 @@
 10-gioco-backgammon#65da118c,Backgammon · partita,etichetta,Partita semplice,,
 10-gioco-backgammon#ea2bc24b,Backgammon · partita,etichetta,Gammon: vale doppio,,
 10-gioco-backgammon#398a0af9,Backgammon · partita,etichetta,Backgammon: vale triplo,,
+10-gioco-backgammon#57cbcee7,Backgammon · partita,etichetta,Raddoppio rifiutato,,
+10-gioco-backgammon#bebceb73,Backgammon · partita,etichetta,· dado a {1},,Lascia {1}: il programma ci mette un valore. {1} = e.cubo
 10-gioco-backgammon#85ba51ae,Backgammon · partita,etichetta,1 punto,,
 10-gioco-backgammon#f7327cac,Backgammon · partita,titolo,Non può muovere,,titolo: al massimo 3 parole
+10-gioco-backgammon#68b880f2,Backgammon · partita,titolo,Rifiuta,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-backgammon#2ab07035,Backgammon · partita,titolo,Gammon!,,titolo: al massimo 3 parole
 10-gioco-backgammon#8bd6b5ae,Backgammon · partita,titolo,Backgammon!,,titolo: al massimo 3 parole
 10-gioco-backgammon#4c0c387d,Backgammon · partita,titolo,Doppio {1},,Lascia {1}: il programma ci mette un valore. {1} = l.dadi[0] | titolo: al massimo 3 parole
 10-gioco-backgammon#61f8a889,Backgammon · partita,titolo,Colpita!,,titolo: al massimo 3 parole
+10-gioco-backgammon#fa96838f,Backgammon · partita,titolo,Raddoppia,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-backgammon#ab8585e7,Backgammon · partita,titolo,Accetta,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-backgammon#ba486a15,Backgammon · partita,frase,Partita di Crawford: si gioca senza raddoppio,,compare 2 volte
+10-gioco-backgammon#a06b2b03,Backgammon · partita,frase,{1} raddoppia: la partita varrebbe {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeDi(st, di) · {2} = valore"
+10-gioco-backgammon#9a8be813,Backgammon · partita,frase,Dado del raddoppio a {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = valore · {2} = di != null ? `, di ${nomeDi(st, di)}` : ', al centro'"
+10-gioco-backgammon#23fde3cb,Backgammon · partita,etichetta,", di {1}",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, di)"
+10-gioco-backgammon#df084214,Backgammon · partita,etichetta,", al centro",,
 10-gioco-backgammon#fc742c23,Backgammon · partita,voce per lettore di schermo,Mancano {1} passi,,"Lascia {1}: il programma ci mette un valore. {1} = v.pip[seat] | si sente, non si vede: parole intere, niente sigle"
 10-gioco-backgammon#c1c12f6b,Backgammon · partita,etichetta,passi,,compare 2 volte
 10-gioco-backgammon#498ed013,Backgammon · partita,etichetta,Uscite {1} di 15,,Lascia {1}: il programma ci mette un valore. {1} = fuori
@@ -51,6 +71,7 @@
 10-gioco-backgammon#11acc8f7,Backgammon · partita,etichetta,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, v.esito.vincitore)) | compare 2 volte"
 10-gioco-backgammon#b161f727,Backgammon · partita,frase,Si lancia un dado a testa,,
 10-gioco-backgammon#d8c51c1c,Backgammon · partita,etichetta,{1} <small>lancia i dadi</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-backgammon#65be419f,Backgammon · partita,etichetta,{1} <small>risponde al raddoppio</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-backgammon#7cb10146,Backgammon · partita,etichetta,{1} <small>non può muovere</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-backgammon#a99025b7,Backgammon · partita,etichetta,rientra dalla barra,,
 10-gioco-backgammon#65ae5ef3,Backgammon · partita,etichetta,muove,,
@@ -63,6 +84,9 @@
 10-gioco-backgammon#eaa8ba95,Backgammon · partita,etichetta,Giochi con il {1},,Lascia {1}: il programma ci mette un valore. {1} = COLORE[io]
 10-gioco-backgammon#85542469,Backgammon · partita,etichetta,Hai vinto: {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiN(e.valore)
 10-gioco-backgammon#5d6a4e0f,Backgammon · partita,pulsante,Avanti,,pulsante: al massimo 2 parole
+10-gioco-backgammon#97180d43,Backgammon · partita,etichetta,Hai raddoppiato a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.cubo.valore * 2
+10-gioco-backgammon#c98838b4,Backgammon · partita,etichetta,"Se rifiuti, {1} vince {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(chi) · {2} = puntiN(v.cubo.valore)"
+10-gioco-backgammon#38420ae3,Backgammon · partita,etichetta,{1} raddoppia a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(chi) · {2} = v.cubo.valore * 2"
 10-gioco-backgammon#3f4e1fbd,Backgammon · partita,frase,Lancia: chi fa di più comincia,,
 10-gioco-backgammon#475fbfbf,Backgammon · partita,etichetta,Tocca a te,,
 10-gioco-backgammon#3da07577,Backgammon · partita,pulsante,Lancia,,pulsante: al massimo 2 parole

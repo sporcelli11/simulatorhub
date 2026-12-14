@@ -3,13 +3,17 @@
 // barra in mezzo e le pedine uscite a destra; sopra e sotto i due giocatori con i dadi e la distanza che manca.
 // Sul telefono di chi muove le punte si toccano (data-play = numero della punta, «barra», «fuori»): un tocco sulla
 // pedina la muove se c'è un solo dado buono, altrimenti accende gli arrivi e il secondo tocco sceglie.
-// hand(): «Lancia», «Passo», «Avanti».
+// hand(): «Lancia» (e «Raddoppia»), «Accetta» e «Rifiuta», «Passo», «Avanti».
 // Regia del tavolo (13 §5): il momento dice che cosa si aspetta («Si lancia un dado a testa», «lancia i dadi»,
 // «rientra dalla barra», «muove»). I dadi entrano una volta a ogni lancio; quelli del turno appena finito restano spenti
 // fino al lancio dopo (view.ultimoTurno), con le mosse segnate sul tavoliere. Etichette (livello 2) al riquadro di chi
 // le fa, finché l'evento è l'ultima cosa successa (chiave view.last.n): «Comincia Anna» dopo l'apertura, «Doppio 4»,
 // «Colpita!»; «Non può muovere» appena i dadi lasciano chi è di turno senza mosse (view.bloccato), prima di «Passo».
 // Nel riepilogo di un incontro che continua, «Gammon!» o «Backgammon!» (livello 3).
+// Il dado del raddoppio (negli incontri a punti, view.cubo): «×2», in mezzo alla barra finché è al centro, poi nel
+// riquadro di chi lo tiene; mentre l'altro risponde, nel riquadro di chi raddoppia con il valore nuovo. Sul telefono
+// «Raddoppia» accanto a «Lancia», «Accetta» e «Rifiuta» per chi risponde; etichette «Raddoppia», «Accetta», «Rifiuta» al
+// riquadro di chi lo fa. Nella partita di Crawford il dado è spento e all'apertura la nota lo dice.
 // Sulla TV i giocatori stanno ai lati del tavoliere, più largo, con i dadi grandi, «Uscite 7 di 15», i passi con la
 // parola e la nota (style.css). Nessuna scena per una mossa normale.
 import { esc } from '../../apps/hub/src/cards.js';
@@ -21,7 +25,9 @@ const PUNTINI = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5,
 const dadoHTML = (n, extra = '') => `<span class="bg-dado${extra}" role="img" aria-label="${n}">${(PUNTINI[n] || []).map((p) => `<i class="bg-p bg-p${p}"></i>`).join('')}</span>`;
 const ped = (posto, extra = '') => `<i class="bg-ped bg-${posto === 0 ? 'b' : 'n'}${extra}"></i>`;
 const COLORE = ['Bianco', 'Nero'];
-const TIPO = { semplice: 'Partita semplice', gammon: 'Gammon: vale doppio', backgammon: 'Backgammon: vale triplo' };
+const TIPO = { semplice: 'Partita semplice', gammon: 'Gammon: vale doppio', backgammon: 'Backgammon: vale triplo', rifiuto: 'Raddoppio rifiutato' };
+/** Come è finita la partita, con il dado del raddoppio se valeva più di 1: «Gammon: vale doppio · dado a 2». */
+const tipoTesto = (e) => `${TIPO[e.tipo] || ''}${e.cubo > 1 ? ` · dado a ${e.cubo}` : ''}`;
 const muovi = (st) => (st?.legal || []).filter((a) => a.type === 'muovi');
 const ha = (st, tipo) => (st?.legal || []).some((a) => a.type === tipo);
 const scelta = (sel) => (sel && typeof sel === 'object' && sel.da != null ? sel.da : null);
@@ -68,13 +74,15 @@ function scenePosto(st, seat){
   return fattoPosto(st, seat) + fermo;
 }
 
-/** L'ultima cosa successa al posto (scenePosto): «Comincia Anna», «Doppio 4», «Colpita!», «Gammon!». */
+/** L'ultima cosa successa al posto (scenePosto): «Comincia Anna», «Doppio 4», «Colpita!», «Raddoppia», «Accetta»,
+ *  «Rifiuta», «Gammon!». */
 function fattoPosto(st, seat){
   const v = st.view, l = v.last;
   const sotto = st.me?.seat === seat ? '' : nomeDi(st, seat);
   if (v.phase === 'riepilogo'){
     const e = v.esito;
-    return e && e.vincitore === seat && e.tipo !== 'semplice'
+    if (e?.tipo === 'rifiuto') return l?.type === 'rifiuta' && l.posto === seat ? scena({ livello: 2, titolo: 'Rifiuta', sotto, chiave: `bg-${l.n}-rifiuta` }) : '';
+    return e && e.vincitore === seat && (e.tipo === 'gammon' || e.tipo === 'backgammon')
       ? scena({ livello: 3, titolo: e.tipo === 'gammon' ? 'Gammon!' : 'Backgammon!', sotto, chiave: `bg-esito-${v.partita}` }) : '';
   }
   if (!l || v.phase === 'over') return '';
@@ -82,7 +90,26 @@ function fattoPosto(st, seat){
   if (l.posto !== seat) return '';
   if (l.type === 'lancia' && !l.apertura && l.dadi[0] === l.dadi[1]) return scena({ livello: 2, titolo: `Doppio ${l.dadi[0]}`, sotto, chiave: `bg-${l.n}-doppio` });
   if (l.type === 'muovi' && l.colpita) return scena({ livello: 2, titolo: 'Colpita!', sotto, chiave: `bg-${l.n}-colpita` });
+  if (l.type === 'raddoppia') return scena({ livello: 2, titolo: 'Raddoppia', sotto, chiave: `bg-${l.n}-raddoppia` });
+  if (l.type === 'accetta') return scena({ livello: 2, titolo: 'Accetta', sotto, chiave: `bg-${l.n}-accetta` });
   return '';
+}
+
+/**
+ * Il dado del raddoppio, «×2» (dove: 'centro' o il posto). Al centro sta in mezzo alla barra; poi nel riquadro di chi
+ * lo tiene; mentre l'altro risponde, in quello di chi raddoppia, con il valore offerto. Spento nella partita di Crawford.
+ */
+function cubo(st, dove){
+  const v = st.view, c = v.cubo;
+  if (!c) return '';
+  const offerto = v.phase === 'raddoppio' && v.offerta != null;
+  const di = offerto ? v.offerta : c.di;
+  if (dove === 'centro' ? di != null : di !== dove) return '';
+  const valore = offerto ? c.valore * 2 : c.valore;
+  const voce = v.crawford ? 'Partita di Crawford: si gioca senza raddoppio'
+    : offerto ? `${nomeDi(st, di)} raddoppia: la partita varrebbe ${valore}`
+    : `Dado del raddoppio a ${valore}${di != null ? `, di ${nomeDi(st, di)}` : ', al centro'}`;
+  return `<span class="bg-cubo${dove === 'centro' ? ' bg-al-centro' : ''}${offerto ? ' bg-offerto' : ''}${v.crawford ? ' bg-spento' : ''}" role="img" aria-label="${esc(voce)}" data-evita>×${valore}</span>`;
 }
 
 /** Il riquadro di un giocatore. nota: la nota del tavolo, che sulla TV sta nel riquadro di chi è di turno. */
@@ -92,7 +119,7 @@ function giocatore(st, seat, nota = ''){
   return `<div class="bg-chi${turno ? ' turno' : ''}" data-k="bg-chi-${seat}">
     <span class="chi">${pedina(st, seat)}<span class="chi-nome">${esc(nomeDi(st, seat))}</span></span>
     ${ped(seat, ' bg-segno')}
-    <span class="bg-dadi" data-evita>${dadiDi(v, seat)}</span>
+    <span class="bg-dadi" data-evita>${dadiDi(v, seat)}</span>${cubo(st, seat)}
     ${v.punti > 1 ? conta('punti', v.punteggio[seat], `${puntiN(v.punteggio[seat])} su ${v.punti}`, { piccola: true }) : ''}
     <span class="bg-pip" role="img" aria-label="Mancano ${v.pip[seat]} passi"><b>${v.pip[seat]}</b><span class="bg-parola"> passi</span></span>
     ${fuori ? `<span class="bg-esce">Uscite ${fuori} di 15</span>` : ''}${nota}${scenePosto(st, seat)}
@@ -142,11 +169,11 @@ function tavola(st, sel, tocchi){
       : cella('fuori', 'bg-fuori bg-giu', fuoriDentro, `Pedine uscite: ${v.fuori[chi]}`);
     return `${c.slice(0, 6).join('')}${barra}${c.slice(6).join('')}${fuori}`;
   };
-  return `<div class="bg-tavola" role="group" aria-label="Tavoliere">${riga(alto, true)}${riga(basso, false)}</div>`;
+  return `<div class="bg-tavola" role="group" aria-label="Tavoliere">${riga(alto, true)}${riga(basso, false)}${cubo(st, 'centro')}</div>`;
 }
 
 export default {
-  /** Sulla TV, per fase: l'apertura; chi lancia i dadi; chi non può muovere (deve dire «Passo»); chi muove (o rientra
+  /** Sulla TV, per fase: l'apertura; chi lancia i dadi; chi risponde al raddoppio; chi non può muovere (deve dire «Passo»); chi muove (o rientra
    *  dalla barra); chi ha vinto la partita. */
   moment(st){
     const v = st.view;
@@ -154,6 +181,7 @@ export default {
     if (v.turn == null || v.phase === 'over') return '';
     if (v.phase === 'apertura') return 'Si lancia un dado a testa';
     if (v.phase === 'lancio') return `${tocca(st, v.turn)} <small>lancia i dadi</small>`;
+    if (v.phase === 'raddoppio') return `${tocca(st, v.turn)} <small>risponde al raddoppio</small>`;
     if (v.bloccato) return `${tocca(st, v.turn)} <small>non può muovere</small>`;
     return `${tocca(st, v.turn)} <small>${v.barra[v.turn] ? 'rientra dalla barra' : 'muove'}</small>`;
   },
@@ -173,8 +201,9 @@ export default {
   table(st, sel){
     const v = st.view, io = st.me?.seat, sopra = io === 1 ? 0 : 1;
     const tocchi = io != null && v.phase === 'mossa' && v.turn === io;
-    const nota = v.phase === 'riepilogo' && v.esito ? `<p class="bg-nota"><b>${TIPO[v.esito.tipo]}</b></p>`
-      : v.phase === 'apertura' && v.apertura.pari ? '<p class="bg-nota">Pari: si rilancia</p>' : '';
+    const nota = v.phase === 'riepilogo' && v.esito ? `<p class="bg-nota"><b>${tipoTesto(v.esito)}</b></p>`
+      : v.phase === 'apertura' && v.apertura.pari ? '<p class="bg-nota">Pari: si rilancia</p>'
+      : v.phase === 'apertura' && v.crawford ? '<p class="bg-nota">Partita di Crawford: si gioca senza raddoppio</p>' : '';
     // sul telefono la nota sta sotto il tavoliere; sulla TV nel riquadro di chi è di turno (chi rilancia, chi ha vinto)
     const tv = io == null, notaDi = (seat) => (tv && seat === v.turn ? nota : '');
     return `<div class="bg${io != null ? ' da-telefono' : ''}">
@@ -194,9 +223,18 @@ export default {
         ha(st, 'avanti') ? `<button class="btn" type="button" data-act="avanti">Avanti</button>` : ''])}`;
     }
     const mio = v.turn === io;
-    if (!mio) return `${momento(tocca(st, v.turn))}${colore}`;
+    if (!mio){
+      const attesa = v.phase === 'raddoppio' && v.offerta === io ? `<p class="bg-colore">Hai raddoppiato a ${v.cubo.valore * 2}</p>` : colore;
+      return `${momento(tocca(st, v.turn))}${attesa}`;
+    }
+    if (ha(st, 'accetta')){
+      const chi = nomeDi(st, v.offerta);
+      return `${momento(`${esc(chi)} raddoppia a ${v.cubo.valore * 2}`, { turno: true, nastro: true })}<p class="bg-colore">Se rifiuti, ${esc(chi)} vince ${puntiN(v.cubo.valore)}</p>${azioni([
+        `<button class="btn" type="button" data-act="accetta">Accetta</button>`, `<button class="btn secondario" type="button" data-act="rifiuta">Rifiuta</button>`])}`;
+    }
     if (ha(st, 'lancia')){
-      return `${momento(v.phase === 'apertura' ? 'Lancia: chi fa di più comincia' : 'Tocca a te', { turno: true, nastro: true })}${colore}${azioni([`<button class="btn" type="button" data-act="lancia">Lancia</button>`])}`;
+      return `${momento(v.phase === 'apertura' ? 'Lancia: chi fa di più comincia' : 'Tocca a te', { turno: true, nastro: true })}${colore}${azioni([`<button class="btn" type="button" data-act="lancia">Lancia</button>`,
+        ha(st, 'raddoppia') ? `<button class="btn secondario" type="button" data-act="raddoppia">Raddoppia</button>` : ''])}`;
     }
     if (ha(st, 'passa')){
       return `${momento('Non puoi muovere', { turno: true })}${colore}${azioni([`<button class="btn" type="button" data-act="passa">Passo</button>`])}`;
@@ -223,7 +261,7 @@ export default {
   alzate(sel){ const da = scelta(sel); return da != null ? [String(da)] : []; },
 
   act(st, name){
-    if (['lancia', 'passa', 'avanti'].includes(name) && ha(st, name)) return { action: { type: name }, sel: null };
+    if (['lancia', 'raddoppia', 'accetta', 'rifiuta', 'passa', 'avanti'].includes(name) && ha(st, name)) return { action: { type: name }, sel: null };
     return null;
   },
 
@@ -231,6 +269,6 @@ export default {
     const r = st.status.result, io = st.me?.seat, w = r.winners[0];
     const titolo = io === w ? 'Hai vinto' : `Vince ${esc(nomeDi(st, w))}`;
     const ordine = w === 1 ? [1, 0] : [0, 1];
-    return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2><p class="fine-nota">${TIPO[r.tipo] || ''}</p><ol class="fine-punti">${ordine.map((p) => `<li${rigaFine({ vince: p === w, mio: p === io })} aria-label="${voceChi(st, [p])}: ${puntiN(r.points[p])}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(r.points[p])}</li>`).join('')}</ol>`;
+    return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2><p class="fine-nota">${tipoTesto(r)}</p><ol class="fine-punti">${ordine.map((p) => `<li${rigaFine({ vince: p === w, mio: p === io })} aria-label="${voceChi(st, [p])}: ${puntiN(r.points[p])}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(r.points[p])}</li>`).join('')}</ol>`;
   },
 };

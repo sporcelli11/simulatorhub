@@ -1,46 +1,55 @@
 // Dama italiana · due giocatori, damiera 8×8, 12 pedine a testa.
-// FONTI rilette l'11/12/2026 (con la ricerca in rete: le pagine non si aprono da qui, lette nei risultati):
-// - https://en.wikipedia.org/wiki/Italian_draughts (prima mossa al Bianco; «the rightmost square on both sides of the
-//   board is black»; le pedine non prendono le dame; la gerarchia delle prese);
-// - https://www.studenti.it/come-si-gioca-a-dama-ecco-le-regole-base-spiegate-in-1-minuto.html e
-//   https://www.ildolomiti.it/societa/dama-le-curiosita-di-un-gioco-che-risale-al-1300 (12 pedine per parte, «ogni
-//   giocatore abbia in basso alla propria destra una casella nera»; presa obbligatoria; il «soffio» abolito dalla
-//   Federazione nel 1934; la pedina muove in avanti di una casella, la dama in tutte le direzioni);
-// - docs/gaming-hub/ricerca/internazionali-e-tavolo.md §C2.
-// Il regolamento tecnico della Federazione Italiana Dama NON è stato riletto (pagina non raggiunta).
+// FONTI: Federazione Italiana Dama, «Regolamento Tecnico - Gennaio 2025 – V.1.0», cap. 1 «Regole di gioco» §1.1
+// (dama italiana, pp. 16-30) e cap. 2 «Modalità di gioco» §2.1, letti per intero il 14/12/2026 dai PDF di
+// https://www.federdama.org/cms/index.php/federazione-1/statuti-e-regolamenti/regolamento-tecnico; prima
+// https://en.wikipedia.org/wiki/Italian_draughts e docs/gaming-hub/ricerca/internazionali-e-tavolo.md §C2. Le citazioni
+// e le decisioni sono in docs/gaming-hub/ricerca/regole-da-fonti-accertate.md §2.
 //
-// REGOLE:
-// - Si gioca sulle caselle scure. Ognuno ha in basso a destra una casella scura. Muove per primo il Bianco.
-// - La pedina muove di una casella in diagonale, solo in avanti. Arrivata sull'ultima riga diventa dama.
-// - La dama muove di una casella in diagonale, avanti e indietro (non è «volante»).
+// REGOLE (FID, articolo per articolo):
+// - Si gioca sulle caselle scure. Ognuno ha in basso a destra una casella scura. Muove per primo il Bianco (1.1.2.2,
+//   1.1.2.3, 1.1.3.4).
+// - La pedina muove di una casella in diagonale, solo in avanti. Arrivata sull'ultima riga diventa dama (1.1.4.1-2).
+// - La dama muove di una casella in diagonale, avanti e indietro: non è «volante» (1.1.4.8).
 // - Si prende saltando un pezzo avversario vicino, con la casella dietro libera; dalla casella d'arrivo si continua a
-//   prendere finché si può. La pedina prende solo in avanti e NON prende la dama. La dama prende in tutte le direzioni.
-// - Prendere è obbligatorio. Se le prese possibili sono più d'una si deve, nell'ordine:
+//   prendere finché si può. La pedina prende solo in avanti e NON prende la dama. La dama prende in tutte le direzioni
+//   (1.1.5.3, 1.1.5.7, 1.1.5.9).
+// - Prendere è obbligatorio (1.1.6.1). Se le prese possibili sono più d'una si deve, nell'ordine (1.1.6.6-1.1.6.9):
 //   1. prendere il maggior numero di pezzi; 2. a parità, prendere con la dama; 3. a parità, prendere più dame;
-//   4. a parità, la presa in cui la dama avversaria si incontra per prima.
-// - Il «soffio» non c'è (abolito nel 1934): il gioco propone solo le prese dovute.
-// - Perde chi resta senza pezzi o non può muovere.
-//
-// DOVE LE FONTI TACCIONO (scelta fatta, da rileggere sul regolamento federale):
-// - La pedina che arriva sull'ultima riga prendendo: la mossa finisce lì (prende solo in avanti: non avrebbe altro).
-// - I pezzi presi si tolgono a mossa finita; lo stesso pezzo non si salta due volte.
-// - Patta: d'accordo («offri-patta», «accetta-patta»); da sola alla terza volta della stessa posizione con lo stesso
-//   giocatore di turno, e dopo 40 mosse a testa senza prese e senza mosse di pedina. I numeri sono quelli che
-//   ricordiamo del regolamento federale: NON riletti su una fonte.
-// - Un'offerta di patta per giocatore ogni 10 mosse sue (scelta nostra, perché non diventi un disturbo).
-// NON REALIZZATO: l'orologio, le aperture sorteggiate dei tornei, la notazione numerata delle caselle.
+//   4. a parità, la presa in cui la dama avversaria si incontra per prima. A parità di tutto si sceglie (1.1.6.10).
+// - La pedina che arriva sull'ultima riga prendendo si ferma: «deve attendere la mossa successiva prima di operare come
+//   dama» (1.1.6.5). Qui viene da sé: la pedina prende solo in avanti e in fondo non ha altri salti.
+// - I pezzi presi si tolgono a presa finita (1.1.5.12); la stessa casella vuota si può ripassare, ma lo stesso pezzo
+//   avversario non si salta due volte (1.1.6.4).
+// - Il «soffio» non c'è: oggi la presa mancata è un'irregolarità che decide l'avversario (1.1.8.1-2); qui il gioco
+//   propone solo le prese dovute, quindi non può nascere.
+// - Perde chi resta senza pezzi o non può muovere (1.1.9.2, anche quando tutti i suoi pezzi sono bloccati).
+// - Patta (1.1.9.3, 1.1.10): d'accordo; alla terza volta della stessa posizione con lo stesso giocatore al tratto; dopo
+//   «40 mosse di dama da parte di ciascun giocatore» senza mosse di pedina e con lo stesso numero di pezzi. Il tavolo fa
+//   da arbitro e la chiude da sé («imposta dall'arbitro»).
+// - Proposta di patta (2.1.19): si può fare solo se ognuno ha al massimo sei pezzi; si fa con la propria mossa e resta
+//   valida finché l'altro risponde; chi continua a giocare la rifiuta; dopo un rifiuto lo stesso giocatore non la
+//   ripropone finché non l'ha proposta l'avversario. Qui chi è di turno tocca «Offri patta» e poi muove: l'altro può
+//   accettarla solo dopo quella mossa, al suo turno, oppure muovere (e allora l'ha rifiutata).
+// - CASO NON RISOLTO DALLE FONTI: due prese con lo stesso numero di dame e la prima dama nello stesso punto (D-p-D contro
+//   D-D-p). Qui conta solo la prima dama e si sceglie; il testo FID («si presentano prima i pezzi di maggior valore») si
+//   può leggere anche pezzo per pezzo. Nessun esempio ufficiale trovato.
+// NON REALIZZATO: l'orologio (1.1.14, facoltativo), le aperture sorteggiate dei tornei (2.1.17, §2.2), le partite con
+// handicap o a 11 pedine (1.1.15.1), la notazione numerata delle caselle; il colore sorteggiato e poi alternato (1.1.2.9)
+// lo decide il tavolo.
 //
 // LO STATO: board = 64 caselle, indice = riga * 8 + colonna; la riga 0 è quella del Bianco (posto 0), la colonna 0 è
 // alla sua sinistra. Scure le caselle con (riga + colonna) dispari: la (0,7), in basso a destra del Bianco, è scura.
 // 'b' pedina bianca, 'B' dama bianca, 'n' pedina nera, 'N' dama nera, null vuota.
 // MOSSE: { type: 'muovi', path: [da, a] } oppure, per una presa, tutte le caselle toccate [da, a1, a2, …];
 // { type: 'offri-patta' } · { type: 'accetta-patta' } · { type: 'abbandona' }.
+// s.offerta: chi ha proposto la patta (ancora senza risposta) · s.rifiutata[posto]: la sua proposta è stata rifiutata e
+// l'avversario non ne ha fatte altre (2.1.19.2).
 import { RuleError } from '../../packages/engine/src/match.js';
 
 export const LATO = 8;
 const DIREZIONI = [[1, -1], [1, 1], [-1, -1], [-1, 1]];
 const MOSSE_PATTA = 80;      // 40 a testa
-const OGNI_OFFERTA = 10;
+const PEZZI_PROPOSTA = 6;     // FID 2.1.19.1: per proporre la patta ognuno ha al massimo sei pezzi
 
 export const coloreDi = (p) => (p == null ? null : p === 'b' || p === 'B' ? 0 : 1);
 export const eDama = (p) => p === 'B' || p === 'N';
@@ -132,6 +141,18 @@ const uguali = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const chiave = (board, turn) => `${turn}${board.map((p) => p || '.').join('')}`;
 const conta = (board, posto) => board.reduce((n, p) => n + (coloreDi(p) === posto ? 1 : 0), 0);
 
+/** Chi è di turno può proporre la patta (FID 2.1.19)? Al massimo sei pezzi a testa, nessuna proposta in sospeso, e la
+ *  sua ultima proposta non è stata rifiutata (o dopo il rifiuto l'ha proposta l'avversario). */
+function puoProporre(s, seat){
+  return s.offerta == null && !(s.rifiutata || [])[seat]
+    && conta(s.board, 0) <= PEZZI_PROPOSTA && conta(s.board, 1) <= PEZZI_PROPOSTA;
+}
+function perchePatta(s, seat){
+  if (s.offerta != null) return 'La patta è già stata proposta.';
+  if ((s.rifiutata || [])[seat]) return 'Hai già proposto la patta: la puoi riproporre dopo che l’ha proposta l’altro.';
+  return `La patta si propone quando ognuno ha al massimo ${PEZZI_PROPOSTA} pezzi.`;
+}
+
 function chiudi(s, motivo, vince){
   s.phase = 'over'; s.turn = null; s.offerta = null;
   s.esito = { motivo, vince };
@@ -147,17 +168,14 @@ export default {
   setup(){
     const board = inizio();
     return { phase: 'play', turn: 0, board, n: 0, quiete: 0, viste: { [chiave(board, 0)]: 1 }, last: null, presi: [0, 0],
-      presiDame: [0, 0], offerta: null, offerte: [null, null], esito: null };
+      presiDame: [0, 0], offerta: null, rifiutata: [false, false], esito: null };
   },
 
   legal(s, seat){
-    if (s.phase !== 'play') return [];
-    if (s.offerta != null && seat === 1 - s.offerta && seat !== s.turn) return [{ type: 'accetta-patta' }];
-    if (seat !== s.turn) return [];
+    if (s.phase !== 'play' || seat !== s.turn) return [];
     const out = mosse(s.board, seat).map((m) => ({ type: 'muovi', path: m.path }));
     if (s.offerta != null && s.offerta !== seat) out.push({ type: 'accetta-patta' });
-    const ultima = s.offerte[seat];
-    if (s.offerta == null && (ultima == null || s.n - ultima >= OGNI_OFFERTA * 2)) out.push({ type: 'offri-patta' });
+    if (puoProporre(s, seat)) out.push({ type: 'offri-patta' });
     out.push({ type: 'abbandona' });
     return out;
   },
@@ -165,16 +183,16 @@ export default {
   apply(state, seat, action){
     if (state.phase !== 'play') throw new RuleError('La partita è finita.');
     const s = structuredClone(state);
+    if (seat !== s.turn) throw new RuleError('Non tocca a te.');
     if (action?.type === 'accetta-patta'){
       if (s.offerta == null || s.offerta === seat) throw new RuleError('Nessuno ha offerto la patta.');
       return chiudi(s, 'accordo', null);
     }
-    if (seat !== s.turn) throw new RuleError('Non tocca a te.');
     if (action?.type === 'abbandona') return chiudi(s, 'abbandono', 1 - seat);
     if (action?.type === 'offri-patta'){
-      const ultima = s.offerte[seat];
-      if (s.offerta != null || (ultima != null && s.n - ultima < OGNI_OFFERTA * 2)) throw new RuleError('Hai già offerto la patta da poco.');
-      s.offerta = seat; s.offerte[seat] = s.n;
+      if (!puoProporre(s, seat)) throw new RuleError(perchePatta(s, seat));
+      s.rifiutata = s.rifiutata || [false, false];
+      s.offerta = seat; s.rifiutata[1 - seat] = false;                    // ora l'altro può riproporla (2.1.19.2)
       return s;
     }
     if (action?.type !== 'muovi' || !Array.isArray(action.path)) throw new RuleError('Questa mossa non vale.');
@@ -194,7 +212,10 @@ export default {
     s.presiDame[seat] += presiDama.filter(Boolean).length;
     s.quiete = m.presi.length || !eDama(pezzo) ? 0 : s.quiete + 1;
     s.last = { seat, path: m.path, presi: m.presi, presiDama, dama: r.dama };
-    if (s.offerta != null && s.offerta !== seat) s.offerta = null;      // chi muove rifiuta l'offerta
+    if (s.offerta != null && s.offerta !== seat){                        // chi continua a giocare rifiuta (2.1.19.2)
+      s.rifiutata = s.rifiutata || [false, false];
+      s.rifiutata[s.offerta] = true; s.offerta = null;
+    }
     s.n++;
     const altro = 1 - seat;
     if (conta(s.board, altro) === 0) return chiudi(s, 'pezzi', seat);

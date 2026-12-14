@@ -169,6 +169,25 @@ test('diecimila: mano piena: se tutti e sei i dadi hanno fatto punti si rilancia
   assert.equal(t.puntiTurno, 1500); assert.equal(t.liberi, DADI);
 });
 
+test('diecimila: minimo di ogni turno (opzione, 350: Knizia, Jacobs, voce tedesca): sotto non ci si ferma, anche dopo essere entrati', () => {
+  assert.throws(() => createMatch(diecimila, { seats: 2, seed: seedOf(3), options: { entrata: 350 } }), RuleError, 'i 350 non sono una soglia d’entrata');
+  let s = stato({ options: { minimo: 350 }, punti: [2000, 0], entrati: [true, false], dadi: [1, 1, 5, 2, 3, 4, /* tre */ 1, 5, 2] });
+  s = gioca(s, 0, LANCIA, tieni(0, 1, 2));
+  assert.equal(s.puntiTurno, 250);
+  assert.deepEqual(diecimila.legal(s, 0), [LANCIA], 'chi è già entrato sotto il minimo rilancia');
+  assert.throws(() => diecimila.apply(s, 0, FERMATI), /Per segnare servono 350 punti/);
+  const v = diecimila.view(s, 0);
+  assert.equal(v.servono, 350); assert.equal(v.servonoPer, 'segnare'); assert.equal(v.minimo, 350);
+  assert.match(ui.moment(uiState(s)), /deve rilanciare: per segnare servono 350<\/small>$/);
+  s = gioca(s, 0, LANCIA, tieni(0, 1));
+  assert.equal(s.puntiTurno, 400);
+  s = gioca(s, 0, FERMATI);
+  assert.deepEqual(s.punti, [2400, 0]);
+  // con la soglia d'entrata più alta, chi non è entrato vede la soglia d'entrata
+  const t = stato({ options: { minimo: 350, entrata: 500 } });
+  assert.equal(diecimila.view(t, 0).servonoPer, 'entrare'); assert.equal(diecimila.view(t, 0).servono, 500);
+});
+
 test('diecimila: soglia d’entrata: i primi punti si segnano solo con un turno da almeno la soglia', () => {
   let s = stato({ options: { entrata: 500 }, punti: [0, 800], entrati: [false, true], dadi: [1, 1, 5, 5, 3, 4, /* due */ 1, 5, /* sei */ 5, 2, 3, 3, 4, 6] });
   s = gioca(s, 0, LANCIA, tieni(0, 1, 2, 3));
@@ -197,7 +216,7 @@ test('diecimila: soglia d’entrata: i primi punti si segnano solo con un turno 
 });
 
 test('diecimila: fine partita: vince chi si ferma con i punti del traguardo (basta raggiungerli)', () => {
-  let s = stato({ n: 3, turn: 1, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] });
+  let s = stato({ n: 3, turn: 1, options: { ultimoGiro: 'no' }, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] });
   s = gioca(s, 1, LANCIA, tieni(0));
   assert.deepEqual(diecimila.status(s), { over: false, turn: 1 }, 'i punti del turno non bastano: bisogna fermarsi');
   s = gioca(s, 1, FERMATI);
@@ -209,7 +228,7 @@ test('diecimila: fine partita: vince chi si ferma con i punti del traguardo (bas
   const v = diecimila.view(s, null);
   assert.deepEqual(v.chiVince, [1]); assert.equal(v.phase, 'over'); assert.equal(v.ultimoGiro, false);
   // traguardo a 5000
-  let t = stato({ options: { traguardo: 5000 }, punti: [4950, 0], entrati: [true, false], dadi: [5, 2, 3, 4, 6, 6] });
+  let t = stato({ options: { traguardo: 5000, ultimoGiro: 'no' }, punti: [4950, 0], entrati: [true, false], dadi: [5, 2, 3, 4, 6, 6] });
   t = gioca(t, 0, LANCIA, tieni(0), FERMATI);
   assert.equal(t.phase, 'over'); assert.deepEqual(diecimila.status(t).result.winners, [0]);
   assert.equal(diecimila.view(stato()).traguardo, 10000);
@@ -240,8 +259,8 @@ test('diecimila: ultimo giro (opzione): gli altri giocano ancora un turno a test
 });
 
 test('diecimila: i dadi futuri non stanno mai nella vista; la vista è uguale per tutti', () => {
-  const CAMPI = ['chiVince', 'daLanciare', 'entrata', 'entrati', 'finale', 'lancio', 'last', 'mano', 'manoPiena', 'mosse', 'options', 'parte', 'phase',
-    'presi', 'punti', 'puntiTurno', 'puoFermarsi', 'seats', 'servono', 'traguardo', 'turn', 'ultimoGiro'];
+  const CAMPI = ['chiVince', 'daLanciare', 'entrata', 'entrati', 'finale', 'lancio', 'last', 'mano', 'manoPiena', 'minimo', 'mosse', 'options', 'parte', 'phase',
+    'presi', 'punti', 'puntiTurno', 'puoFermarsi', 'seats', 'servono', 'servonoPer', 'traguardo', 'turn', 'ultimoGiro'];
   const m = createMatch(diecimila, { seats: 4, seed: seedOf(11) });
   let k = 0;
   for (let i = 0; i < 300 && !m.status().over; i++){
@@ -295,7 +314,7 @@ test('diecimila: stesso numero di partenza, stessa partita; lo stato è solo JSO
 
 test('diecimila: il motore accetta solo le mosse di legal e le opzioni previste', () => {
   const m = createMatch(diecimila, { seats: 2, seed: seedOf(3) });
-  assert.deepEqual(m.options, { traguardo: 10000, combinazioni: 'base', entrata: 0, ultimoGiro: 'no' });
+  assert.deepEqual(m.options, { traguardo: 10000, combinazioni: 'base', entrata: 0, minimo: 0, ultimoGiro: 'si' });
   const t = m.status().turn;
   assert.throws(() => m.act(1 - t, LANCIA), RuleError);
   assert.throws(() => m.act(t, FERMATI), RuleError);
@@ -329,7 +348,7 @@ test('diecimila: il computer: i livelli scelgono in modo diverso e sempre tra le
   for (const level of ['facile', 'normale', 'bravo']) assert.deepEqual(chooseMove(diecimila.view(s, 0), diecimila.legal(s, 0), { level, rnd }), LANCIA, level);
   assert.deepEqual(chooseMove(diecimila.view(s, 0), diecimila.legal(s, 0), { level: 'facile', rnd: () => 0.1 }), FERMATI, 'facile si ferma anche presto, a caso');
   // chi arriva al traguardo si ferma
-  s = gioca(stato({ punti: [9900, 0], entrati: [true, false], dadi: [1, 2, 2, 3, 4, 6] }), 0, LANCIA, tieni(0));
+  s = gioca(stato({ options: { ultimoGiro: 'no' }, punti: [9900, 0], entrati: [true, false], dadi: [1, 2, 2, 3, 4, 6] }), 0, LANCIA, tieni(0));
   for (const level of ['facile', 'normale', 'bravo']) assert.deepEqual(chooseMove(diecimila.view(s, 0), diecimila.legal(s, 0), { level, rnd }), FERMATI, level);
   // nell'ultimo giro, sotto il primo non ci si ferma
   s = stato({ options: { ultimoGiro: 'si' }, punti: [9000, 10200], entrati: [true, true], dadi: [1, 1, 1, 5, 3, 4] });
@@ -345,11 +364,11 @@ test('diecimila: il computer: i livelli scelgono in modo diverso e sempre tra le
 
 test('diecimila: 200 partite intere computer contro computer finiscono sempre, con un risultato coerente', () => {
   const LIVELLI = ['facile', 'normale', 'bravo'], TETTO = 30000;
-  const ENTRATE = [0, 350, 500, 1000];
+  const ENTRATE = [0, 500, 1000, 0];
   let lento = 0, mosseTot = 0;
   for (let k = 0; k < 200; k++){
     const seats = 2 + k % 7;
-    const options = { combinazioni: k % 2 ? 'ricche' : 'base', entrata: ENTRATE[k % 4], traguardo: k % 3 ? 10000 : 5000, ultimoGiro: k % 5 < 2 ? 'si' : 'no' };
+    const options = { combinazioni: k % 2 ? 'ricche' : 'base', entrata: ENTRATE[k % 4], minimo: k % 7 < 3 ? 350 : 0, traguardo: k % 3 ? 10000 : 5000, ultimoGiro: k % 5 < 2 ? 'si' : 'no' };
     const seed = seedOf(k + 100), rnd = createRng(seedOf(k + 7)).next;
     const m = createMatch(diecimila, { seats, options, seed });
     let n = 0, prima = m.view(null).punti;
@@ -426,7 +445,7 @@ test('diecimila regia: la frase della TV dice di chi è il turno e che cosa deve
   t = stato({ options: { entrata: 1000 }, turn: 1, punti: [0, 0], entrati: [false, false], dadi: [5, 2, 3, 4, 6, 6] });
   assert.match(ui.moment(uiState(gioca(t, 1, LANCIA, tieni(0)))), /Tocca a Bruno.* <small>deve rilanciare: per entrare servono 1000<\/small>$/);
   // a partita finita niente frase
-  const fine = gioca(stato({ n: 3, turn: 1, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] }), 1, LANCIA, tieni(0), FERMATI);
+  const fine = gioca(stato({ n: 3, turn: 1, options: { ultimoGiro: 'no' }, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] }), 1, LANCIA, tieni(0), FERMATI);
   assert.equal(ui.moment(uiState(fine)), '');
 });
 
@@ -459,7 +478,7 @@ test('diecimila regia: «Nel turno» sta fisso accanto ai dadi finché c’è un
   s = gioca(s, 0, LANCIA, tieni(0, 1));
   assert.match(ui.table(uiState(s)), /aria-label="150 punti in questo turno"><span>Nel turno<\/span> <b>150<\/b>/);
   assert.match(ui.table(uiState(s)), /<div class="dc-centro"><div class="dc-gioco">.*<\/div><p class="dc-turno"/s);
-  const fine = gioca(stato({ n: 3, turn: 1, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] }), 1, LANCIA, tieni(0), FERMATI);
+  const fine = gioca(stato({ n: 3, turn: 1, options: { ultimoGiro: 'no' }, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] }), 1, LANCIA, tieni(0), FERMATI);
   assert.ok(!ui.table(uiState(fine)).includes('dc-turno'), 'a partita finita non c’è più un turno');
 });
 
@@ -505,7 +524,7 @@ test('diecimila regia: le scene del turno («Niente punti», «+350», «Anna en
   assert.deepEqual(segni(posto(tv, 1)), [{ k: 'scena-diecimila-3-ferma', livello: '2', titolo: '+100', sotto: 'Bruno' }]);
   assert.deepEqual(segni(centroDi(tv)), [{ k: 'scena-diecimila-3-giro', livello: '3', titolo: 'Ultimo giro', sotto: 'Bruno' }]);
   // a partita finita nessuna scena: c'è la fine
-  const fine = gioca(stato({ n: 3, turn: 1, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] }), 1, LANCIA, tieni(0), FERMATI);
+  const fine = gioca(stato({ n: 3, turn: 1, options: { ultimoGiro: 'no' }, punti: [9000, 9900, 4000], entrati: [true, true, true], dadi: [1, 2, 3, 4, 6, 6] }), 1, LANCIA, tieni(0), FERMATI);
   assert.deepEqual(segni(ui.table(uiState(fine))), []);
   // nessuna scena per le mosse di tutti i giorni: lanciare e mettere da parte
   const solito = gioca(stato({ dadi: [1, 5, 2, 3, 4, 6] }), 0, LANCIA);

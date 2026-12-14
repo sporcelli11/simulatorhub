@@ -36,13 +36,35 @@
 //   nessuna; backgammon (3) se non ne ha tolta nessuna e ha ancora una pedina sulla barra o nella casa di chi vince.
 //
 // DOVE LE FONTI DIVERGONO O TACCIONO (la scelta fatta)
-// - Incontro a punti senza dado del raddoppio: opzione `punti` (1, 3, 5). Gammon e backgammon valgono 2 e 3 punti anche
-//   senza il dado (così si conta negli incontri); con `punti` 1 l'incontro è una partita sola e il tipo di vittoria
-//   resta solo come notizia. Ogni partita dell'incontro comincia con un nuovo lancio d'apertura.
+// - Incontro a punti: opzione `punti` (1, 3, 5: nessuna fonte fissa le lunghezze, un incontro si gioca «a un numero
+//   stabilito di punti»). Gammon e backgammon valgono 2 e 3 punti, moltiplicati per il dado del raddoppio (USBGF 4.6.2);
+//   con `punti` 1 l'incontro è una partita sola e il tipo di vittoria resta solo come notizia. Ogni partita
+//   dell'incontro comincia con un nuovo lancio d'apertura.
+// - DADO DEL RADDOPPIO (fonti lette il 14/12/2026: regolamento WBGF 2.1, agosto 2023, e la traduzione italiana del CNB;
+//   USBGF Tournament Rules 2025 e Ruling Guide 2025-01; https://www.bkgm.com/rules.html e la FAQ del gioco a punti;
+//   decisioni in docs/gaming-hub/ricerca/regole-da-fonti-accertate.md §4). Opzione `raddoppio`: «Sì» (predefinito:
+//   negli incontri il dado c'è sempre, WBGF «The Crawford rule applies to all matches», bkgm «a standard part of match
+//   play») o «No» (variante dichiarata: la voce inglese di Wikipedia chiama il dado «optional»). Con `punti` 1 il dado
+//   non serve mai (sarebbe sempre «morto»): non si offre.
+//   · Il dado parte al centro, a 1; il primo raddoppio lo può fare chiunque. Si raddoppia solo all'inizio del proprio
+//     turno, prima di lanciare (USBGF 4.4.4: lanciati i dadi, niente raddoppio in quel turno); quindi chi comincia non
+//     raddoppia prima della sua prima mossa (il lancio d'apertura è già fatto).
+//   · Chi riceve il raddoppio accetta (la partita vale il doppio e il dado passa a lui: solo lui potrà raddoppiare la
+//     volta dopo) o rifiuta: la partita finisce e chi ha raddoppiato vince il valore di prima, sempre come partita
+//     semplice (USBGF: chi rifiuta «salva» sempre il gammon). Nessuno raddoppia due volte di fila. Nessun limite (il dado
+//     arriva a 64, i valori oltre si contano lo stesso).
+//   · REGOLA DI CRAWFORD (WBGF 4.4(iv), USBGF, bkgm, Wikipedia in italiano): la prima partita dopo che uno dei due è
+//     arrivato a un punto dalla fine si gioca senza dado; solo quella. Dopo il dado torna.
+//   · DADO MORTO (WBGF (vii), USBGF 4.4.9): non raddoppia chi vincerebbe l'incontro vincendo la partita al valore che ha
+//     ora (anche con il dado al centro: dopo la partita di Crawford chi è avanti non raddoppia).
+//   · Le regole del gioco «libero» (beaver, raccoon, Jacoby, raddoppi automatici) NON valgono negli incontri (WBGF
+//     4.4(viii): «strictly money game concepts only… not permitted in tournament backgammon»): qui non ci sono.
 // - Forma del lancio d'apertura: lancia prima il posto 0, poi il posto 1 (un dado a testa; l'ordine non cambia
 //   niente). Con il pari si ricomincia dal posto 0. Nessun «raddoppio automatico» con il pari (non c'è il dado).
 // - Chi non può muovere lo dice con «passa» (unica mossa valida): così i dadi lanciati si vedono prima che il turno
 //   cambi. Chi ha usato tutti i dadi non deve fare niente: il turno passa da solo.
+// - Il raddoppio è una mossa di chi è di turno nella fase 'lancio' (`raddoppia`); poi la fase è 'raddoppio' e il turno
+//   è di chi deve rispondere (`accetta`, `rifiuta`); dopo «accetta» il turno torna a chi ha raddoppiato, che lancia.
 // - Tra una partita e l'altra dell'incontro il tavolo mostra il conto (fase 'riepilogo'); «avanti» (di chiunque dei
 //   due) rimette le pedine al via.
 // - Per la regia del tavolo (nessuna regola): s.ultimoTurno è la copia del turno appena finito ({ posto, dadi, mosse,
@@ -52,8 +74,8 @@
 //   dal tavoliere e dai dadi, che tutti vedono già: serve a TV e telefoni per dirlo appena i dadi si fermano, non dopo
 //   «Passo».
 //
-// NON REALIZZATO (dichiarato): il dado del raddoppio (quindi niente regola di Crawford, niente Jacoby, niente
-// «beaver»), il raddoppio automatico al pari d'apertura, l'orologio, le varianti (acey-deucey, nackgammon, hypergammon).
+// NON REALIZZATO (dichiarato): le partite libere fuori da un incontro, e con loro Jacoby, beaver, raccoon e i raddoppi
+// automatici; l'orologio; le varianti (acey-deucey, nackgammon, hypergammon).
 //
 // NUMERI DELLE PUNTE (unici per tutti e due, nello stato e nella vista): da 1 a 24 DAL PUNTO DI VISTA DEL POSTO 0.
 // - Il posto 0 muove in senso DECRESCENTE (24 → 1): la sua casa sono le punte 1-6, rientra dalla barra sulle 19-24
@@ -77,10 +99,14 @@ export const VIA = Object.freeze([
   Object.freeze([[1, 2], [12, 5], [17, 3], [19, 5]]),
 ]);
 export const TIPI = Object.freeze({ 1: 'semplice', 2: 'gammon', 3: 'backgammon' });
+/** La partita chiusa da un raddoppio rifiutato (esito.tipo): vale il dado di prima, come partita semplice. */
+export const RIFIUTO = 'rifiuto';
 const DADI_PRONTI = 6000;
 /** Per quanto telefoni e TV mostrano ancora l'ultima mossa (rules.pausa e ui.frames: stessi numeri). */
 export const LANCIO_MS = 900;
 export const MOSSA_MS = 500;
+/** Dopo un raddoppio o un raddoppio accettato: il tempo di leggerlo prima che il computer risponda o lanci. */
+export const RADDOPPIO_MS = 1200;
 
 const altro = (posto) => 1 - posto;
 /** Da numero comune a numero «proprio» del posto (quanti passi mancano per uscire) e ritorno: è la stessa formula. */
@@ -265,7 +291,27 @@ function tavoliereAlVia(){
   VIA.forEach((lista, posto) => { for (const [punta, n] of lista) punte[punta - 1] = { posto, n }; });
   return punte;
 }
+/** C'è il dado del raddoppio in questo incontro? (opzione `raddoppio`, e solo negli incontri a più punti) */
+export const conDado = (o) => o.raddoppio !== 'no' && o.punti > 1;
+/** Quanto vale il dado ora (1 se non c'è, anche negli stati salvati prima del dado). */
+const valoreCubo = (s) => s.cubo?.valore || 1;
+
+/** Il posto può raddoppiare adesso? Fase 'lancio' del suo turno, dado al centro o suo, non nella partita di Crawford e
+ *  non se il dado per lui è «morto» (vincerebbe l'incontro anche senza raddoppiare). */
+export function puoRaddoppiare(s, posto){
+  if (s.phase !== 'lancio' || s.turn !== posto || !conDado(s.options) || s.crawford) return false;
+  const c = s.cubo || { valore: 1, di: null };
+  if (c.di != null && c.di !== posto) return false;
+  return s.punteggio[posto] + c.valore < s.options.punti;
+}
+
 function nuovaPartita(s){
+  // Crawford: la prima partita dopo che uno dei due è arrivato a un punto dalla fine, una volta sola
+  const unoDallaFine = s.punteggio.some((p) => p === s.options.punti - 1);
+  s.crawford = conDado(s.options) && unoDallaFine && !s.crawfordFatta;
+  if (s.crawford) s.crawfordFatta = true;
+  s.cubo = { valore: 1, di: null };
+  s.offerta = null;
   s.punte = tavoliereAlVia();
   s.barra = [0, 0]; s.fuori = [0, 0];
   s.phase = 'apertura'; s.turn = 0;
@@ -284,6 +330,27 @@ function passaIlTurno(s, posto, passa = false){
   s.turn = altro(posto); s.phase = 'lancio'; s.lancio = null; s.resto = []; s.mosse = [];
 }
 
+/** Fine di una partita: chi vince prende `valore` punti (tipo × dado; con il rifiuto il dado di prima). base: 1, 2 o 3. */
+function chiudiPartita(s, vincitore, valore, tipo, base){
+  const cubo = valoreCubo(s);
+  s.esito = { vincitore, valore, tipo, base, cubo };
+  s.punteggio[vincitore] += valore;
+  s.storia.push({ partita: s.partita, vincitore, valore, tipo, cubo });
+  s.turn = vincitore;
+  s.phase = s.punteggio[vincitore] >= s.options.punti ? 'over' : 'riepilogo';
+  if (s.phase === 'over') s.turn = null;
+  return s;
+}
+
+/** Perché ora non si può raddoppiare, in una frase. */
+function perNoRaddoppio(s, posto){
+  if (!conDado(s.options)) return 'In questa partita non c’è il dado del raddoppio.';
+  if (s.phase !== 'lancio') return 'Si raddoppia solo all’inizio del proprio turno, prima di lanciare.';
+  if (s.crawford) return 'Questa è la partita di Crawford: si gioca senza raddoppio.';
+  if (s.cubo?.di != null && s.cubo.di !== posto) return 'Il dado del raddoppio è dell’altro: solo lui può raddoppiare.';
+  return 'Vinci l’incontro anche senza raddoppiare: il raddoppio non serve.';
+}
+
 export default {
   id: 'backgammon',
   name: 'Backgammon',
@@ -291,13 +358,16 @@ export default {
   options: {
     punti: { default: 1, values: [1, 3, 5], advanced: false,
       label: 'A quanti punti?', names: { 1: 'Una partita', 3: 'Ai 3 punti', 5: 'Ai 5 punti' },
-      help: 'Una partita vale 1 punto. Ne vale 2 se chi perde non ha tolto pedine (gammon) e 3 se ha ancora una pedina sulla barra o nella casa dell’avversario (backgammon). Si gioca senza il dado del raddoppio.' },
+      help: 'Una partita vale 1 punto. Ne vale 2 se chi perde non ha tolto pedine (gammon) e 3 se ha ancora una pedina sulla barra o nella casa dell’avversario (backgammon).' },
+    raddoppio: { default: 'si', values: ['si', 'no'], advanced: true,
+      label: 'Si gioca con il dado del raddoppio?', names: { si: 'Sì (di solito)', no: 'No' },
+      help: 'Vale nelle partite a 3 e a 5 punti. Prima di lanciare puoi raddoppiare il valore della partita: l’altro accetta o perde subito. Chi accetta tiene il dado, e solo lui potrà raddoppiare di nuovo. Quando uno arriva a un punto dalla fine, la partita dopo si gioca senza raddoppio.' },
   },
 
   setup({ options, rng }){
     let dadi = '';
     for (let k = 0; k < DADI_PRONTI; k++) dadi += rng.int(6) + 1;
-    const s = { n: 2, options, dadi, i: 0, partita: 0, punteggio: [0, 0], storia: [], last: null };
+    const s = { n: 2, options, dadi, i: 0, partita: 0, punteggio: [0, 0], storia: [], last: null, crawfordFatta: false };
     nuovaPartita(s);
     return s;
   },
@@ -306,7 +376,9 @@ export default {
     if (seat !== 0 && seat !== 1) return [];
     if (s.phase === 'riepilogo') return [{ type: 'avanti' }];
     if (s.phase === 'over' || s.turn !== seat) return [];
-    if (s.phase === 'apertura' || s.phase === 'lancio') return [{ type: 'lancia' }];
+    if (s.phase === 'raddoppio') return [{ type: 'accetta' }, { type: 'rifiuta' }];
+    if (s.phase === 'lancio') return puoRaddoppiare(s, seat) ? [{ type: 'lancia' }, { type: 'raddoppia' }] : [{ type: 'lancia' }];
+    if (s.phase === 'apertura') return [{ type: 'lancia' }];
     const mosse = mosseValide(s, seat);
     return mosse.length ? mosse : [{ type: 'passa' }];
   },
@@ -343,6 +415,29 @@ export default {
       s.turn = d0 > d1 ? 0 : 1;
       s.last.comincia = s.turn;
       s.phase = 'mossa'; s.lancio = [d0, d1]; s.resto = [d0, d1]; s.mosse = [];
+      return s;
+    }
+
+    if (s.phase === 'raddoppio'){
+      const chi = s.offerta;
+      if (tipo === 'accetta'){
+        s.cubo = { valore: valoreCubo(s) * 2, di: seat };
+        s.offerta = null; s.phase = 'lancio'; s.turn = chi;
+        s.last = { type: 'accetta', posto: seat, valore: s.cubo.valore, n: prossimo(s) };
+        return s;
+      }
+      if (tipo !== 'rifiuta') throw new RuleError('Accetta il raddoppio o rifiutalo.');
+      // chi rifiuta perde la partita al valore di prima, come partita semplice
+      const valore = valoreCubo(s);
+      s.offerta = null;
+      s.last = { type: 'rifiuta', posto: seat, valore, n: prossimo(s) };
+      return chiudiPartita(s, chi, valore, RIFIUTO, 1);
+    }
+
+    if (s.phase === 'lancio' && tipo === 'raddoppia'){
+      if (!puoRaddoppiare(s, seat)) throw new RuleError(perNoRaddoppio(s, seat));
+      s.offerta = seat; s.phase = 'raddoppio'; s.turn = altro(seat);
+      s.last = { type: 'raddoppia', posto: seat, valore: valoreCubo(s) * 2, n: prossimo(s) };
       return s;
     }
 
@@ -386,15 +481,9 @@ export default {
     s.mosse.push({ da, a, dado: d, colpita });
 
     if (s.fuori[seat] === PEDINE){
-      const valore = valoreVittoria(s, seat);
-      s.esito = { vincitore: seat, valore, tipo: TIPI[valore] };
-      s.punteggio[seat] += valore;
-      s.storia.push({ partita: s.partita, vincitore: seat, valore, tipo: TIPI[valore] });
+      const tipo = valoreVittoria(s, seat);
       s.resto = [];
-      s.turn = seat;
-      s.phase = s.punteggio[seat] >= s.options.punti ? 'over' : 'riepilogo';
-      if (s.phase === 'over') s.turn = null;
-      return s;
+      return chiudiPartita(s, seat, tipo * valoreCubo(s), TIPI[tipo], tipo);
     }
     if (!s.resto.length) passaIlTurno(s, seat);
     return s;
@@ -413,6 +502,10 @@ export default {
       pip: [pip(s, 0), pip(s, 1)],
       punti: s.options.punti, punteggio: s.punteggio.slice(), partita: s.partita,
       esito: s.esito ? { ...s.esito } : null,
+      // il dado del raddoppio (null se non c'è): valore, di chi è (null al centro), chi ha appena raddoppiato; se questa
+      // è la partita di Crawford; se chi è di turno può raddoppiare ora
+      cubo: conDado(s.options) ? { valore: valoreCubo(s), di: s.cubo?.di ?? null } : null, offerta: s.offerta ?? null,
+      crawford: !!s.crawford, puoRaddoppiare: s.turn != null && puoRaddoppiare(s, s.turn),
       storia: s.storia.map((x) => ({ ...x })),
       // il turno appena finito (dadi e mosse), per mostrarlo fino al lancio dopo: una copia, niente di nascosto
       ultimoTurno: s.ultimoTurno ? { posto: s.ultimoTurno.posto, dadi: s.ultimoTurno.dadi.slice(), mosse: s.ultimoTurno.mosse.map((m) => ({ ...m })), passa: s.ultimoTurno.passa } : null,
@@ -429,6 +522,7 @@ export default {
     if (s.phase === 'over' || !s.last) return 0;
     if (s.last.type === 'lancia') return LANCIO_MS;
     if (s.last.type === 'muovi' || s.last.type === 'passa') return MOSSA_MS;
+    if (s.last.type === 'raddoppia' || s.last.type === 'accetta') return RADDOPPIO_MS;
     return 0;
   },
 
@@ -436,7 +530,7 @@ export default {
   status(s){
     if (s.phase !== 'over') return { over: false, turn: s.turn };
     const w = s.esito.vincitore;
-    return { over: true, turn: null, result: { points: s.punteggio.slice(), winners: [w], draw: false, tipo: s.esito.tipo, valore: s.esito.valore, partite: s.partita, storia: s.storia.map((x) => ({ ...x })) } };
+    return { over: true, turn: null, result: { points: s.punteggio.slice(), winners: [w], draw: false, tipo: s.esito.tipo, valore: s.esito.valore, cubo: s.esito.cubo || 1, partite: s.partita, storia: s.storia.map((x) => ({ ...x })) } };
   },
 };
 

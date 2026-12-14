@@ -24,11 +24,17 @@
 30-regole-dama#38ea1434,Regole · Dama,regola,"A parità, si deve fare la presa dove si incontra prima una dama.",,regola: circa 20 parole al massimo
 30-regole-dama#226d7ec9,Regole · Dama,titolo di regola,Fine,,titolo: da 1 a 3 parole
 30-regole-dama#89af6cd7,Regole · Dama,regola,Perde chi resta senza pezzi o non può più muovere.,,regola: circa 20 parole al massimo
-30-regole-dama#47ceb7c4,Regole · Dama,regola,"È patta se i due sono d’accordo, se la stessa posizione torna tre volte, o dopo 40 mosse a testa senza prese e senza muovere pedine.",,regola: circa 20 parole al massimo
+30-regole-dama#f91361e4,Regole · Dama,regola,È patta se la stessa posizione torna tre volte con lo stesso giocatore di turno.,,regola: circa 20 parole al massimo
+30-regole-dama#1be0b0a0,Regole · Dama,regola,"È patta anche dopo 40 mosse di dama a testa, senza prese e senza muovere pedine.",,regola: circa 20 parole al massimo
+30-regole-dama#e024541e,Regole · Dama,titolo di regola,Proporre la patta,,titolo: da 1 a 3 parole
+30-regole-dama#327d6742,Regole · Dama,regola,Si può proporre la patta quando ognuno ha al massimo 6 pezzi. La proposta si fa insieme alla propria mossa.,,regola: circa 20 parole al massimo
+30-regole-dama#2e030dd0,Regole · Dama,regola,"L’altro la accetta oppure continua a giocare, e così la rifiuta.",,regola: circa 20 parole al massimo
+30-regole-dama#691a560f,Regole · Dama,regola,Dopo un rifiuto la si può riproporre solo dopo che l’ha proposta l’altro.,,regola: circa 20 parole al massimo
 30-regole-dama#6818f7d4,Regole · Dama,parola del gioco,Pedina,,
 30-regole-dama#1c1de51d,Regole · Dama,parola del gioco,il pezzo semplice: va solo in avanti.,,
 30-regole-dama#95b39d80,Regole · Dama,parola del gioco,Dama,,
 30-regole-dama#03a91910,Regole · Dama,parola del gioco,la pedina arrivata in fondo: va anche indietro.,,
 30-regole-dama#347149bb,Regole · Dama,parola del gioco,Patta,,
 30-regole-dama#a448348d,Regole · Dama,parola del gioco,la partita finisce pari.,,
+30-regole-dama#1522a122,Regole · Dama,fonte,F.I.D. · Regolamento tecnico 2025 (cap. 1 e 2),,
 30-regole-dama#e6dcf7f8,Regole · Dama,fonte,Wikipedia in inglese · Italian draughts,,

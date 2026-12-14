@@ -1109,17 +1109,27 @@
 10-gioco-asino#e00291a1,Asino · partita,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-asino#c32b9526,Asino · partita,etichetta,asino,,
 10-gioco-asino#7af5c96b,Asino · partita,etichetta,salvo,,
+10-gioco-backgammon#dcbd00de,Backgammon · regole del motore,frase,In questa partita non c’è il dado del raddoppio.,,
+10-gioco-backgammon#acfb9d75,Backgammon · regole del motore,frase,"Si raddoppia solo all’inizio del proprio turno, prima di lanciare.",,
+10-gioco-backgammon#2d8af13d,Backgammon · regole del motore,frase,Questa è la partita di Crawford: si gioca senza raddoppio.,,
+10-gioco-backgammon#a02773f2,Backgammon · regole del motore,frase,Il dado del raddoppio è dell’altro: solo lui può raddoppiare.,,
+10-gioco-backgammon#e64546a4,Backgammon · regole del motore,frase,Vinci l’incontro anche senza raddoppiare: il raddoppio non serve.,,
 10-gioco-backgammon#b1f8ca33,Backgammon · regole del motore,nome,Backgammon,,
 10-gioco-backgammon#53afa037,Backgammon · scelte prima del via,opzione (domanda),A quanti punti?,,domanda breve
 10-gioco-backgammon#43e0193b,Backgammon · scelte prima del via,opzione (scelta),Una partita,,
 10-gioco-backgammon#ea5dd830,Backgammon · scelte prima del via,opzione (scelta),Ai 3 punti,,
 10-gioco-backgammon#5ac1b3db,Backgammon · scelte prima del via,opzione (scelta),Ai 5 punti,,
-10-gioco-backgammon#c7aa6333,Backgammon · scelte prima del via,opzione (spiegazione),Una partita vale 1 punto. Ne vale 2 se chi perde non ha tolto pedine (gammon) e 3 se ha ancora una pedina sulla barra o nella casa dell’avversario (backgammon). Si gioca senza il dado del raddoppio.,,
+10-gioco-backgammon#22e4e882,Backgammon · scelte prima del via,opzione (spiegazione),Una partita vale 1 punto. Ne vale 2 se chi perde non ha tolto pedine (gammon) e 3 se ha ancora una pedina sulla barra o nella casa dell’avversario (backgammon).,,
+10-gioco-backgammon#ecc284b1,Backgammon · scelte prima del via,opzione (domanda),Si gioca con il dado del raddoppio?,,domanda breve
+10-gioco-backgammon#cf379fc1,Backgammon · scelte prima del via,opzione (scelta),Sì (di solito),,
+10-gioco-backgammon#816c52fd,Backgammon · scelte prima del via,opzione (scelta),No,,
+10-gioco-backgammon#59e7cdab,Backgammon · scelte prima del via,opzione (spiegazione),"Vale nelle partite a 3 e a 5 punti. Prima di lanciare puoi raddoppiare il valore della partita: l’altro accetta o perde subito. Chi accetta tiene il dado, e solo lui potrà raddoppiare di nuovo. Quando uno arriva a un punto dalla fine, la partita dopo si gioca senza raddoppio.",,
 10-gioco-backgammon#c1c2b9f9,Backgammon · regole del motore,errore,La partita è finita.,,
 10-gioco-backgammon#8b939f46,Backgammon · regole del motore,errore,Questo posto non c’è al tavolo.,,
 10-gioco-backgammon#382d94f2,Backgammon · regole del motore,errore,La partita è finita: ora si rimettono le pedine al via.,,
 10-gioco-backgammon#a4018cde,Backgammon · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-backgammon#c6fc39bd,Backgammon · regole del motore,errore,Si comincia lanciando un dado a testa.,,
+10-gioco-backgammon#b163d49c,Backgammon · regole del motore,errore,Accetta il raddoppio o rifiutalo.,,
 10-gioco-backgammon#d66dd1cb,Backgammon · regole del motore,errore,Prima si lanciano i dadi.,,
 10-gioco-backgammon#6028a173,Backgammon · regole del motore,errore,"Puoi ancora muovere: i dadi si usano tutti, se si può.",,
 10-gioco-backgammon#3b565533,Backgammon · regole del motore,errore,Ora si muove una pedina.,,
@@ -1138,12 +1148,22 @@
 10-gioco-backgammon#65da118c,Backgammon · partita,etichetta,Partita semplice,,
 10-gioco-backgammon#ea2bc24b,Backgammon · partita,etichetta,Gammon: vale doppio,,
 10-gioco-backgammon#398a0af9,Backgammon · partita,etichetta,Backgammon: vale triplo,,
+10-gioco-backgammon#57cbcee7,Backgammon · partita,etichetta,Raddoppio rifiutato,,
+10-gioco-backgammon#bebceb73,Backgammon · partita,etichetta,· dado a {1},,Lascia {1}: il programma ci mette un valore. {1} = e.cubo
 10-gioco-backgammon#85ba51ae,Backgammon · partita,etichetta,1 punto,,
 10-gioco-backgammon#f7327cac,Backgammon · partita,titolo,Non può muovere,,titolo: al massimo 3 parole
+10-gioco-backgammon#68b880f2,Backgammon · partita,titolo,Rifiuta,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-backgammon#2ab07035,Backgammon · partita,titolo,Gammon!,,titolo: al massimo 3 parole
 10-gioco-backgammon#8bd6b5ae,Backgammon · partita,titolo,Backgammon!,,titolo: al massimo 3 parole
 10-gioco-backgammon#4c0c387d,Backgammon · partita,titolo,Doppio {1},,Lascia {1}: il programma ci mette un valore. {1} = l.dadi[0] | titolo: al massimo 3 parole
 10-gioco-backgammon#61f8a889,Backgammon · partita,titolo,Colpita!,,titolo: al massimo 3 parole
+10-gioco-backgammon#fa96838f,Backgammon · partita,titolo,Raddoppia,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-backgammon#ab8585e7,Backgammon · partita,titolo,Accetta,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-backgammon#ba486a15,Backgammon · partita,frase,Partita di Crawford: si gioca senza raddoppio,,compare 2 volte
+10-gioco-backgammon#a06b2b03,Backgammon · partita,frase,{1} raddoppia: la partita varrebbe {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeDi(st, di) · {2} = valore"
+10-gioco-backgammon#9a8be813,Backgammon · partita,frase,Dado del raddoppio a {1}{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = valore · {2} = di != null ? `, di ${nomeDi(st, di)}` : ', al centro'"
+10-gioco-backgammon#23fde3cb,Backgammon · partita,etichetta,", di {1}",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, di)"
+10-gioco-backgammon#df084214,Backgammon · partita,etichetta,", al centro",,
 10-gioco-backgammon#fc742c23,Backgammon · partita,voce per lettore di schermo,Mancano {1} passi,,"Lascia {1}: il programma ci mette un valore. {1} = v.pip[seat] | si sente, non si vede: parole intere, niente sigle"
 10-gioco-backgammon#c1c12f6b,Backgammon · partita,etichetta,passi,,compare 2 volte
 10-gioco-backgammon#498ed013,Backgammon · partita,etichetta,Uscite {1} di 15,,Lascia {1}: il programma ci mette un valore. {1} = fuori
@@ -1161,6 +1181,7 @@
 10-gioco-backgammon#11acc8f7,Backgammon · partita,etichetta,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, v.esito.vincitore)) | compare 2 volte"
 10-gioco-backgammon#b161f727,Backgammon · partita,frase,Si lancia un dado a testa,,
 10-gioco-backgammon#d8c51c1c,Backgammon · partita,etichetta,{1} <small>lancia i dadi</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-backgammon#65be419f,Backgammon · partita,etichetta,{1} <small>risponde al raddoppio</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-backgammon#7cb10146,Backgammon · partita,etichetta,{1} <small>non può muovere</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-backgammon#a99025b7,Backgammon · partita,etichetta,rientra dalla barra,,
 10-gioco-backgammon#65ae5ef3,Backgammon · partita,etichetta,muove,,
@@ -1173,6 +1194,9 @@
 10-gioco-backgammon#eaa8ba95,Backgammon · partita,etichetta,Giochi con il {1},,Lascia {1}: il programma ci mette un valore. {1} = COLORE[io]
 10-gioco-backgammon#85542469,Backgammon · partita,etichetta,Hai vinto: {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiN(e.valore)
 10-gioco-backgammon#5d6a4e0f,Backgammon · partita,pulsante,Avanti,,pulsante: al massimo 2 parole
+10-gioco-backgammon#97180d43,Backgammon · partita,etichetta,Hai raddoppiato a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.cubo.valore * 2
+10-gioco-backgammon#c98838b4,Backgammon · partita,etichetta,"Se rifiuti, {1} vince {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(chi) · {2} = puntiN(v.cubo.valore)"
+10-gioco-backgammon#38420ae3,Backgammon · partita,etichetta,{1} raddoppia a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(chi) · {2} = v.cubo.valore * 2"
 10-gioco-backgammon#3f4e1fbd,Backgammon · partita,frase,Lancia: chi fa di più comincia,,
 10-gioco-backgammon#475fbfbf,Backgammon · partita,etichetta,Tocca a te,,
 10-gioco-backgammon#3da07577,Backgammon · partita,pulsante,Lancia,,pulsante: al massimo 2 parole
@@ -1598,11 +1622,13 @@
 10-gioco-cucu#f8c8ab8c,Cucù · partita,etichetta,ultima vita,,compare 2 volte
 10-gioco-cucu#d71616b5,Cucù · partita,etichetta,Dopo {1},,Lascia {1}: il programma ci mette un valore. {1} = r.hands === 1 ? 'una mano' : `${r.hands} mani`
 10-gioco-cucu#93c7131b,Cucù · partita,etichetta,una mano,,
+10-gioco-dama#f8e91816,Dama · regole del motore,frase,La patta è già stata proposta.,,
+10-gioco-dama#c7b226e2,Dama · regole del motore,frase,Hai già proposto la patta: la puoi riproporre dopo che l’ha proposta l’altro.,,
+10-gioco-dama#382e9863,Dama · regole del motore,frase,La patta si propone quando ognuno ha al massimo {1} pezzi.,,Lascia {1}: il programma ci mette un valore. {1} = PEZZI_PROPOSTA
 10-gioco-dama#95b39d80,Dama · regole del motore,nome,Dama,,
 10-gioco-dama#c1c2b9f9,Dama · regole del motore,errore,La partita è finita.,,
-10-gioco-dama#06eb61b0,Dama · regole del motore,errore,Nessuno ha offerto la patta.,,
 10-gioco-dama#4e2a74be,Dama · regole del motore,errore,Non tocca a te.,,
-10-gioco-dama#0ef47ef0,Dama · regole del motore,errore,Hai già offerto la patta da poco.,,
+10-gioco-dama#06eb61b0,Dama · regole del motore,errore,Nessuno ha offerto la patta.,,
 10-gioco-dama#e51dd98f,Dama · regole del motore,errore,Questa mossa non vale.,,
 10-gioco-dama#a5ff501b,Dama · regole del motore,errore,Devi prendere: la presa è obbligatoria.,,
 10-gioco-dama#08835a97,Dama · regole del motore,errore,Questa mossa non si può fare.,,
@@ -1657,11 +1683,13 @@
 10-gioco-diecimila#9f8a8901,Diecimila · scelte prima del via,opzione (scelta),"Anche scala, tre coppie e quattro uguali",,
 10-gioco-diecimila#a64bcd11,Diecimila · scelte prima del via,opzione (spiegazione),"Di solito ogni 1 vale 100 punti e ogni 5 ne vale 50. Tre dadi uguali valgono 100 volte il numero (tre 1 valgono 1.000). La scala da 1 a 6 e le tre coppie valgono 1.500. Quattro dadi uguali valgono il doppio del tris, cinque il quadruplo e sei otto volte il tris.",,
 10-gioco-diecimila#9d1b8115,Diecimila · scelte prima del via,opzione (domanda),Quanti punti servono per entrare?,,domanda breve
-10-gioco-diecimila#97cbdc9b,Diecimila · scelte prima del via,opzione (scelta),Nessuno (di solito),,
+10-gioco-diecimila#97cbdc9b,Diecimila · scelte prima del via,opzione (scelta),Nessuno (di solito),,compare 2 volte
 10-gioco-diecimila#fbc074ab,Diecimila · scelte prima del via,opzione (spiegazione),"Per segnare i primi punti devi arrivare a questi punti in un solo turno. Finché non ci riesci, dopo aver messo da parte i dadi puoi solo rilanciare.",,
+10-gioco-diecimila#54a5bee9,Diecimila · scelte prima del via,opzione (domanda),Punti minimi in ogni turno?,,domanda breve
+10-gioco-diecimila#aed2ea67,Diecimila · scelte prima del via,opzione (spiegazione),"Per fermarti e segnare devi avere almeno questi punti nel turno, ogni volta. Finché non ci arrivi, puoi solo rilanciare.",,
 10-gioco-diecimila#3b2eb6d0,Diecimila · scelte prima del via,opzione (domanda),Ultimo turno per gli altri?,,domanda breve
-10-gioco-diecimila#5a272127,Diecimila · scelte prima del via,opzione (scelta),No: vince il primo che arriva (di solito),,
-10-gioco-diecimila#88ccd8f6,Diecimila · scelte prima del via,opzione (scelta),Sì: un turno a testa per superarlo,,
+10-gioco-diecimila#f8c2c97f,Diecimila · scelte prima del via,opzione (scelta),Sì: un turno a testa per superarlo (di solito),,
+10-gioco-diecimila#8682aa44,Diecimila · scelte prima del via,opzione (scelta),No: vince il primo che arriva,,
 10-gioco-diecimila#a10fd8d3,Diecimila · scelte prima del via,opzione (spiegazione),"Quando uno arriva ai punti della partita, gli altri fanno ancora un turno a testa. Poi vince chi ha più punti.",,
 10-gioco-diecimila#c1c2b9f9,Diecimila · regole del motore,errore,La partita è finita.,,
 10-gioco-diecimila#a4018cde,Diecimila · regole del motore,errore,Non è il tuo turno.,,
@@ -1672,7 +1700,7 @@
 10-gioco-diecimila#5f3502c5,Diecimila · regole del motore,errore,Scegli i dadi da mettere da parte tra quelli del lancio.,,
 10-gioco-diecimila#744bf51e,Diecimila · regole del motore,errore,"Puoi mettere da parte solo i dadi che fanno punti: gli 1, i 5 e le combinazioni.",,
 10-gioco-diecimila#8b619421,Diecimila · regole del motore,errore,Tra due dadi uguali metti da parte quello più a sinistra.,,
-10-gioco-diecimila#cc459614,Diecimila · regole del motore,errore,Per entrare servono {1} punti in un turno: ne hai {2}. Rilancia.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = soglia · {2} = s.puntiTurno"
+10-gioco-diecimila#ff23fb73,Diecimila · regole del motore,errore,Per {1} servono {2} punti in un turno: ne hai {3}. Rilancia.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = servonoPer(s, seat) · {2} = soglia · {3} = s.puntiTurno"
 10-gioco-diecimila#85ba51ae,Diecimila · partita,etichetta,1 punto,,
 10-gioco-diecimila#aca3f403,Diecimila · partita,etichetta,<b>Niente punti</b>{1},,"Lascia {1}: il programma ci mette un valore. {1} = l.persi ? chiFa(chiDi(st, l.seat), { testo: `${esc(nomeDi(st, l.seat)… | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-diecimila#f4af9343,Diecimila · partita,etichetta,{1} perde {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeDi(st, l.seat)) · {2} = l.persi | compare 2 volte"
@@ -1686,7 +1714,7 @@
 10-gioco-diecimila#a9ddafd6,Diecimila · partita,titolo,{1} entra,,Lascia {1}: il programma ci mette un valore. {1} = nome | titolo: al massimo 3 parole
 10-gioco-diecimila#31588b6e,Diecimila · partita,etichetta,sceglie i dadi,,
 10-gioco-diecimila#a3a6ec05,Diecimila · partita,frase,rilancia o si ferma,,
-10-gioco-diecimila#1dbab578,Diecimila · partita,frase,deve rilanciare: per entrare servono {1},,Lascia {1}: il programma ci mette un valore. {1} = v.servono
+10-gioco-diecimila#77b73941,Diecimila · partita,frase,deve rilanciare: per {1} servono {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.servonoPer || 'entrare' · {2} = v.servono"
 10-gioco-diecimila#e3cf20f1,Diecimila · partita,etichetta,si vince a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.traguardo
 10-gioco-diecimila#d4470756,Diecimila · partita,etichetta,ultimo giro,,
 10-gioco-diecimila#a25abcda,Diecimila · partita,voce per lettore di schermo,{1} in questo turno,,"Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.puntiTurno) | si sente, non si vede: parole intere, niente sigle"
@@ -1699,7 +1727,7 @@
 10-gioco-diecimila#c1830d8f,Diecimila · partita,frase,Così non fanno punti,,
 10-gioco-diecimila#99a0424a,Diecimila · partita,voce per lettore di schermo,I dadi del lancio,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-diecimila#d38275f8,Diecimila · partita,pulsante,Tieni,,pulsante: al massimo 2 parole
-10-gioco-diecimila#2589a4dc,Diecimila · partita,etichetta,Per entrare servono {1},,Lascia {1}: il programma ci mette un valore. {1} = v.servono
+10-gioco-diecimila#99871dd3,Diecimila · partita,etichetta,Per {1} servono {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.servonoPer || 'entrare' · {2} = v.servono"
 10-gioco-diecimila#adf080c3,Diecimila · partita,etichetta,{1} nel turno,,Lascia {1}: il programma ci mette un valore. {1} = v.puntiTurno
 10-gioco-diecimila#e27063f3,Diecimila · partita,pulsante,Mi fermo,,pulsante: al massimo 2 parole
 10-gioco-diecimila#e11338e0,Diecimila · partita,pulsante,Rilancia,,pulsante: al massimo 2 parole
@@ -3714,6 +3742,12 @@
 10-gioco-tressette#816c52fd,Tressette · scelte prima del via,opzione (scelta),No,,
 10-gioco-tressette#5fb7a0c6,Tressette · scelte prima del via,opzione (scelta),"Sì, quando sei di mano",,
 10-gioco-tressette#5e31a1b8,Tressette · scelte prima del via,opzione (spiegazione),"Quando sei di mano puoi dire che hai già i punti per vincere (in 4, che li ha la tua coppia). Contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.",,
+10-gioco-tressette#d51788e9,Tressette · scelte prima del via,opzione (domanda),Si ridanno le carte se una mano non vale un punto?,,domanda breve
+10-gioco-tressette#de75ee22,Tressette · scelte prima del via,opzione (scelta),No (di solito),,compare 2 volte
+10-gioco-tressette#13ba2ac2,Tressette · scelte prima del via,opzione (scelta),Sì,,compare 2 volte
+10-gioco-tressette#8a8f92b5,Tressette · scelte prima del via,opzione (spiegazione),"Se qualcuno ha meno di un punto in mano (nessun asso e al massimo due carte fra tre, due e figure), le carte si rimescolano e lo stesso mazziere le ridà.",,
+10-gioco-tressette#ce090f6e,Tressette · scelte prima del via,opzione (domanda),Chi non fa punti perde le accuse?,,domanda breve
+10-gioco-tressette#4a445b59,Tressette · scelte prima del via,opzione (spiegazione),"Se una parte finisce la smazzata senza punti di carte, ha subito cappotto: non segna nemmeno le sue accuse.",,
 10-gioco-tressette#b685ab0c,Tressette · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-tressette#a4018cde,Tressette · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-tressette#4a0b49ec,Tressette · regole del motore,errore,In questa partita le accuse non si dichiarano.,,
@@ -3750,6 +3784,7 @@
 10-gioco-tressette#86de891c,Tressette · partita,etichetta,Ultima presa,,compare 3 volte
 10-gioco-tressette#7800ce9a,Tressette · partita,frase,Ha fatto l’ultima presa: un punto in più,,
 10-gioco-tressette#d87678dd,Tressette · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole | compare 3 volte
+10-gioco-tressette#7f781c29,Tressette · partita,etichetta,Carte ridate ·,,
 10-gioco-tressette#9fa5ee97,Tressette · partita,titolo,Monte finito,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-tressette#bc7fe780,Tressette · partita,frase,Ultima presa: 1 punto,,
 10-gioco-tressette#b0e07e1b,Tressette · partita,titolo,Smazzata pari,,titolo: al massimo 3 parole
@@ -3758,6 +3793,7 @@
 10-gioco-tressette#314392d2,Tressette · partita,etichetta,Prese,,
 10-gioco-tressette#8bb68357,Tressette · partita,etichetta,Carte,,
 10-gioco-tressette#e5f22602,Tressette · partita,etichetta,Accuse,,compare 2 volte
+10-gioco-tressette#bc401420,Tressette · partita,etichetta,"perse, cappotto",,
 10-gioco-tressette#1ba14fa2,Tressette · partita,etichetta,Smazzata,,
 10-gioco-tressette#8d5e796a,Tressette · partita,etichetta,Totale (a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-tressette#00a86f37,Tressette · partita,frase,{1} Le carte ancora in mano non contano.,,Lascia {1}: il programma ci mette un valore. {1} = esc(fuoriText(st))
@@ -3956,6 +3992,14 @@
 30-regole-backgammon#1e2610bc,Regole · Backgammon,regola,La partita semplice vale 1 punto.,,regola: circa 20 parole al massimo
 30-regole-backgammon#1371c20b,Regole · Backgammon,regola,Gammon: l’altro non ha fatto uscire nessuna pedina. Vale 2 punti.,,regola: circa 20 parole al massimo
 30-regole-backgammon#e4465698,Regole · Backgammon,regola,Backgammon: l’altro non ha fatto uscire pedine e ne ha una sulla barra o nella casa di chi vince. Vale 3 punti.,,regola: circa 20 parole al massimo
+30-regole-backgammon#c438bc9e,Regole · Backgammon,titolo di regola,Il raddoppio,,titolo: da 1 a 3 parole
+30-regole-backgammon#21e7f025,Regole · Backgammon,regola,Nelle partite a 3 e a 5 punti si gioca con il dado del raddoppio. All’inizio vale 1 e sta in mezzo.,,regola: circa 20 parole al massimo
+30-regole-backgammon#b52fd193,Regole · Backgammon,regola,"Prima di lanciare, chi è di turno può raddoppiare: la partita vale il doppio.",,regola: circa 20 parole al massimo
+30-regole-backgammon#8846f746,Regole · Backgammon,regola,"Chi riceve il raddoppio accetta e prende il dado, oppure rifiuta e perde la partita al valore di prima.",,regola: circa 20 parole al massimo
+30-regole-backgammon#fb0b9b4d,Regole · Backgammon,regola,Solo chi ha il dado può raddoppiare di nuovo. Nessuno raddoppia due volte di fila.,,regola: circa 20 parole al massimo
+30-regole-backgammon#12ca3157,Regole · Backgammon,regola,Il dado moltiplica i punti: un gammon con il dado a 2 vale 4 punti.,,regola: circa 20 parole al massimo
+30-regole-backgammon#8a39a7ee,Regole · Backgammon,regola,"Quando uno arriva a un punto dalla fine, la partita dopo si gioca senza raddoppio (regola di Crawford). Dopo il dado torna.",,regola: circa 20 parole al massimo
+30-regole-backgammon#1e4e2523,Regole · Backgammon,regola,Chi vincerebbe l’incontro anche senza raddoppiare non raddoppia.,,regola: circa 20 parole al massimo
 30-regole-backgammon#2596648e,Regole · Backgammon,parola del gioco,Punta,,
 30-regole-backgammon#fe1867e0,Regole · Backgammon,parola del gioco,uno dei 24 triangoli del tavoliere.,,
 30-regole-backgammon#9ea949c3,Regole · Backgammon,parola del gioco,Casa,,
@@ -3964,7 +4008,14 @@
 30-regole-backgammon#f073cfde,Regole · Backgammon,parola del gioco,la striscia in mezzo: lì aspettano le pedine colpite.,,
 30-regole-backgammon#13e5eae6,Regole · Backgammon,parola del gioco,Passi,,
 30-regole-backgammon#8868d382,Regole · Backgammon,parola del gioco,quanti punti di dado ti mancano per far uscire tutte le pedine.,,
+30-regole-backgammon#9b0e2ec0,Regole · Backgammon,parola del gioco,Raddoppio,,
+30-regole-backgammon#cc0dae9b,Regole · Backgammon,parola del gioco,la proposta di far valere la partita il doppio: l’altro accetta o perde subito.,,
+30-regole-backgammon#df3b628b,Regole · Backgammon,parola del gioco,Partita di Crawford,,
+30-regole-backgammon#fbbfd071,Regole · Backgammon,parola del gioco,la partita dopo che uno è arrivato a un punto dalla fine: si gioca senza raddoppio.,,
 30-regole-backgammon#dc1ceda5,Regole · Backgammon,fonte,Backgammon Galore · Rules of Backgammon,,
+30-regole-backgammon#150acdce,Regole · Backgammon,fonte,"WBGF · Tournament Rules, edizione 2.1",,
+30-regole-backgammon#591de259,Regole · Backgammon,fonte,USBGF · Tournament Rules 2025,,
+30-regole-backgammon#8dc14923,Regole · Backgammon,fonte,Wikipedia · Regole del backgammon,,
 30-regole-backgammon#f47e15f8,Regole · Backgammon,fonte,Wikipedia in inglese · Backgammon,,
 30-regole-briscola#1e386b03,Regole · Briscola,regola da ricordare,Rispondere al seme non è obbligatorio: ognuno gioca la carta che vuole.,,
 30-regole-briscola#7450a54c,Regole · Briscola,riga dell’esempio,La briscola è bastoni: il due batte l’asso di coppe.,,"una riga sola, al massimo 12 parole"
@@ -4200,20 +4251,26 @@
 30-regole-dama#38ea1434,Regole · Dama,regola,"A parità, si deve fare la presa dove si incontra prima una dama.",,regola: circa 20 parole al massimo
 30-regole-dama#226d7ec9,Regole · Dama,titolo di regola,Fine,,titolo: da 1 a 3 parole
 30-regole-dama#89af6cd7,Regole · Dama,regola,Perde chi resta senza pezzi o non può più muovere.,,regola: circa 20 parole al massimo
-30-regole-dama#47ceb7c4,Regole · Dama,regola,"È patta se i due sono d’accordo, se la stessa posizione torna tre volte, o dopo 40 mosse a testa senza prese e senza muovere pedine.",,regola: circa 20 parole al massimo
+30-regole-dama#f91361e4,Regole · Dama,regola,È patta se la stessa posizione torna tre volte con lo stesso giocatore di turno.,,regola: circa 20 parole al massimo
+30-regole-dama#1be0b0a0,Regole · Dama,regola,"È patta anche dopo 40 mosse di dama a testa, senza prese e senza muovere pedine.",,regola: circa 20 parole al massimo
+30-regole-dama#e024541e,Regole · Dama,titolo di regola,Proporre la patta,,titolo: da 1 a 3 parole
+30-regole-dama#327d6742,Regole · Dama,regola,Si può proporre la patta quando ognuno ha al massimo 6 pezzi. La proposta si fa insieme alla propria mossa.,,regola: circa 20 parole al massimo
+30-regole-dama#2e030dd0,Regole · Dama,regola,"L’altro la accetta oppure continua a giocare, e così la rifiuta.",,regola: circa 20 parole al massimo
+30-regole-dama#691a560f,Regole · Dama,regola,Dopo un rifiuto la si può riproporre solo dopo che l’ha proposta l’altro.,,regola: circa 20 parole al massimo
 30-regole-dama#6818f7d4,Regole · Dama,parola del gioco,Pedina,,
 30-regole-dama#1c1de51d,Regole · Dama,parola del gioco,il pezzo semplice: va solo in avanti.,,
 30-regole-dama#95b39d80,Regole · Dama,parola del gioco,Dama,,
 30-regole-dama#03a91910,Regole · Dama,parola del gioco,la pedina arrivata in fondo: va anche indietro.,,
 30-regole-dama#347149bb,Regole · Dama,parola del gioco,Patta,,
 30-regole-dama#a448348d,Regole · Dama,parola del gioco,la partita finisce pari.,,
+30-regole-dama#1522a122,Regole · Dama,fonte,F.I.D. · Regolamento tecnico 2025 (cap. 1 e 2),,
 30-regole-dama#e6dcf7f8,Regole · Dama,fonte,Wikipedia in inglese · Italian draughts,,
 30-regole-diecimila#e1e96431,Regole · Diecimila,regola da ricordare,Un lancio senza punti fa perdere tutti i punti del turno.,,
 30-regole-diecimila#a5f86440,Regole · Diecimila,passo con l’icona,"Si gioca da 2 a 8, ognuno per sé.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-diecimila#caf2c29a,Regole · Diecimila,passo con l’icona,Si lanciano sei dadi.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-diecimila#dc1755de,Regole · Diecimila,passo con l’icona,"Si tengono i dadi che fanno punti: 1, 5 e tris.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-diecimila#b7b4e238,Regole · Diecimila,passo con l’icona,"Ci si ferma e si segna, o si rilanciano gli altri dadi.",,"passo in vista: una riga, al massimo 13 parole"
-30-regole-diecimila#5604649b,Regole · Diecimila,passo con l’icona,Vince chi arriva a 10 000.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-diecimila#e04b151f,Regole · Diecimila,passo con l’icona,Chi arriva a 10 000 apre l’ultimo giro.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-diecimila#f2d32030,Regole · Diecimila,voce della tabellina,Ogni 1,,poche parole: sta sotto un disegno piccolo
 30-regole-diecimila#a555aa86,Regole · Diecimila,voce della tabellina,Ogni 5,,poche parole: sta sotto un disegno piccolo
 30-regole-diecimila#bd2e77c2,Regole · Diecimila,voce della tabellina,Tre 1,,poche parole: sta sotto un disegno piccolo
@@ -4221,7 +4278,7 @@
 30-regole-diecimila#914a00f3,Regole · Diecimila,regola,"Tre 4 valgono 400, tre 6 valgono 600.",,regola: circa 20 parole al massimo
 30-regole-diecimila#9ea77a09,Regole · Diecimila,regola,Al suo turno ogni giocatore lancia sei dadi e mette da parte almeno un dado che fa punti.,,regola: circa 20 parole al massimo
 30-regole-diecimila#0fe5151d,Regole · Diecimila,regola,"Il giocatore si ferma e segna i punti del turno, o rilancia i dadi rimasti. Se un lancio non fa punti, perde quelli del turno.",,regola: circa 20 parole al massimo
-30-regole-diecimila#d458fb4d,Regole · Diecimila,regola,Vince chi arriva per primo a 10 000 punti.,,regola: circa 20 parole al massimo
+30-regole-diecimila#20d830ff,Regole · Diecimila,regola,Chi arriva a 10 000 punti apre l’ultimo giro: gli altri fanno ancora un turno a testa. Poi vince chi ha più punti.,,regola: circa 20 parole al massimo
 30-regole-diecimila#2ebc56fd,Regole · Diecimila,titolo di regola,I punti,,titolo: da 1 a 3 parole
 30-regole-diecimila#30575235,Regole · Diecimila,regola,Ogni 1 vale 100. Ogni 5 vale 50.,,regola: circa 20 parole al massimo
 30-regole-diecimila#ea431105,Regole · Diecimila,regola,Tre dadi uguali nello stesso lancio valgono 100 volte il loro numero: tre 4 valgono 400.,,regola: circa 20 parole al massimo
@@ -4230,17 +4287,20 @@
 30-regole-diecimila#cfff5a54,Regole · Diecimila,titolo di regola,Il turno,,titolo: da 1 a 3 parole
 30-regole-diecimila#dbf8dd21,Regole · Diecimila,regola,Dopo ogni lancio si deve mettere da parte almeno un dado che fa punti.,,regola: circa 20 parole al massimo
 30-regole-diecimila#a90f9e09,Regole · Diecimila,regola,I dadi messi da parte non si rilanciano.,,regola: circa 20 parole al massimo
-30-regole-diecimila#91341264,Regole · Diecimila,regola,"Mano piena: se tutti e sei i dadi hanno fatto punti, si rilanciano tutti e sei e i punti del turno restano.",,regola: circa 20 parole al massimo
+30-regole-diecimila#1eecfaf4,Regole · Diecimila,regola,"Mano piena: se tutti e sei i dadi hanno fatto punti, si possono rilanciare tutti e sei e i punti del turno restano.",,regola: circa 20 parole al massimo
 30-regole-diecimila#c25d1759,Regole · Diecimila,regola,I dadi fanno tris solo nello stesso lancio.,,regola: circa 20 parole al massimo
 30-regole-diecimila#226d7ec9,Regole · Diecimila,titolo di regola,Fine,,titolo: da 1 a 3 parole
-30-regole-diecimila#4cb4ed4e,Regole · Diecimila,regola,Vince chi si ferma con 10 000 punti o più.,,regola: circa 20 parole al massimo
+30-regole-diecimila#dd6521e6,Regole · Diecimila,regola,Chi si ferma con 10 000 punti o più apre l’ultimo giro: ognuno degli altri fa ancora un turno.,,regola: circa 20 parole al massimo
+30-regole-diecimila#95e50927,Regole · Diecimila,regola,"Dopo l’ultimo giro vince chi ha più punti. Se sono pari, vincono insieme.",,regola: circa 20 parole al massimo
 30-regole-diecimila#afa413e0,Regole · Diecimila,parola del gioco,Tris,,
 30-regole-diecimila#ffede215,Regole · Diecimila,parola del gioco,tre dadi uguali nello stesso lancio.,,
 30-regole-diecimila#0bead7ee,Regole · Diecimila,parola del gioco,Mano piena,,
 30-regole-diecimila#28b3a31c,Regole · Diecimila,parola del gioco,tutti e sei i dadi hanno fatto punti: si rilanciano tutti.,,
 30-regole-diecimila#61848ad0,Regole · Diecimila,parola del gioco,Traguardo,,
 30-regole-diecimila#cf5b8c1d,Regole · Diecimila,parola del gioco,i punti che servono per vincere.,,
-30-regole-diecimila#2efd5199,Regole · Diecimila,fonte,Wikipedia in inglese · Dice 10000,,
+30-regole-diecimila#e41e512e,Regole · Diecimila,fonte,Wikipedia in tedesco · Zehntausend,,
+30-regole-diecimila#82e422d5,Regole · Diecimila,fonte,Wikipedia in inglese · voce sul gioco,,
+30-regole-diecimila#6c06e98d,Regole · Diecimila,fonte,Busche e Neller · studio sul gioco (2017),,
 30-regole-domino#cce28324,Regole · Domino,regola da ricordare,Si attacca solo una tessera con il numero uguale a un estremo della fila.,,
 30-regole-domino#e6fc72e9,Regole · Domino,passo con l’icona,"Si gioca da 2 a 4, ognuno per sé.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-domino#d586c232,Regole · Domino,passo con l’icona,"In due si prendono 7 tessere, in tre o in quattro 5.",,"passo in vista: una riga, al massimo 13 parole"
@@ -5002,7 +5062,7 @@
 35-prova-diecimila#d1676569,Giro di prova · Diecimila,frase,Hai 6 dadi. Tocca «Lancia».,,
 35-prova-diecimila#156d9b2b,Giro di prova · Diecimila,frase,"Ogni 1 vale 100 punti, ogni 5 vale 50 e tre dadi uguali valgono 100 volte il numero. Tocca i dadi che fanno punti, poi «Tieni».",,
 35-prova-diecimila#eb84b40c,Giro di prova · Diecimila,frase,"Hai {1} punti nel turno. Se rilanci i dadi rimasti e non fai punti, li perdi tutti. Tocca «Mi fermo» per segnarli.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.puntiTurno
-35-prova-diecimila#4262477f,Giro di prova · Diecimila,frase,Ora lancia l’altro. Vince chi arriva per primo a 10 000 punti.,,
+35-prova-diecimila#b9aad27d,Giro di prova · Diecimila,frase,"Ora lancia l’altro. Chi arriva a 10 000 punti apre l’ultimo giro, poi vince chi ha più punti.",,
 35-prova-domino#8ed698b3,Giro di prova · Domino,frase,Hai 7 tessere. Le altre stanno coperte nel mucchio.,,
 35-prova-domino#cda2284b,Giro di prova · Domino,frase,Cominci tu: tocca una tessera per metterla in tavola.,,
 35-prova-domino#af3a9b3d,Giro di prova · Domino,frase,Ora gioca {1}: attacca una tessera che ha un numero uguale a uno dei due estremi della fila.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)

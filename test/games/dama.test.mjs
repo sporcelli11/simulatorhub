@@ -84,18 +84,38 @@ test('dama: la pedina in fondo diventa dama; chi non ha pezzi o non può muovere
   assert.deepEqual(dama.status(k).result.winners, [0]);
 });
 
-test('dama: patta d’accordo, per ripetizione e dopo 40 mosse a testa di sole dame; abbandono', () => {
-  let s = dama.setup();
+test('dama: patta d’accordo (FID 2.1.19: al massimo sei pezzi a testa, con la propria mossa, chi gioca rifiuta), per ripetizione e dopo 40 mosse a testa di sole dame; abbandono', () => {
+  // all'inizio (12 pezzi a testa) la patta non si propone
+  assert.ok(!dama.legal(dama.setup(), 0).some((a) => a.type === 'offri-patta'));
+  assert.throws(() => dama.apply(dama.setup(), 0, { type: 'offri-patta' }), /al massimo 6 pezzi/);
+  // sei pezzi a testa: il Bianco propone e muove; il Nero può accettare solo dopo la mossa, al suo turno
+  const sei = { '0,1': 'b', '0,3': 'b', '0,5': 'b', '0,7': 'b', '1,0': 'b', '1,2': 'b',
+    '7,0': 'n', '7,2': 'n', '7,4': 'n', '7,6': 'n', '6,7': 'n', '6,5': 'n' };
+  let s = stato(damiera(sei));
+  assert.ok(dama.legal(s, 0).some((a) => a.type === 'offri-patta'));
   s = dama.apply(s, 0, { type: 'offri-patta' });
+  assert.equal(s.offerta, 0);
+  assert.deepEqual(dama.legal(s, 1), [], 'prima della mossa del Bianco il Nero non risponde');
+  assert.ok(!dama.legal(s, 0).some((a) => a.type === 'offri-patta' || a.type === 'accetta-patta'));
+  s = dama.apply(s, 0, dama.legal(s, 0).find((a) => a.type === 'muovi'));
   assert.ok(dama.legal(s, 1).some((a) => a.type === 'accetta-patta'));
-  assert.ok(!dama.legal(s, 0).some((a) => a.type === 'offri-patta'));
   const p = dama.apply(s, 1, { type: 'accetta-patta' });
   assert.deepEqual(dama.status(p).result, { points: [0, 0], winners: [0, 1], draw: true, motivo: 'accordo' });
-  // chi muove rifiuta
-  let q = dama.apply(s, 0, dama.legal(s, 0)[0]);
-  q = dama.apply(q, 1, dama.legal(q, 1).find((a) => a.type === 'muovi'));
+  // chi continua a giocare rifiuta; dopo il rifiuto il Bianco non ripropone finché non l'ha proposta il Nero
+  let q = dama.apply(s, 1, dama.legal(s, 1).find((a) => a.type === 'muovi'));
   assert.equal(q.offerta, null);
-  assert.throws(() => dama.apply(q, 0, { type: 'offri-patta' }), RuleError, 'non subito un’altra');
+  assert.deepEqual(q.rifiutata, [true, false]);
+  assert.ok(!dama.legal(q, 0).some((a) => a.type === 'offri-patta'));
+  assert.throws(() => dama.apply(q, 0, { type: 'offri-patta' }), /dopo che l’ha proposta l’altro/);
+  q = dama.apply(q, 0, dama.legal(q, 0).find((a) => a.type === 'muovi'));
+  q = dama.apply(q, 1, { type: 'offri-patta' });
+  assert.deepEqual(q.rifiutata, [false, false], 'la proposta del Nero rimette in gioco quella del Bianco');
+  q = dama.apply(q, 1, dama.legal(q, 1).find((a) => a.type === 'muovi'));
+  q = dama.apply(q, 0, dama.legal(q, 0).find((a) => a.type === 'muovi'));
+  assert.deepEqual(q.rifiutata, [false, true]);
+  assert.ok(dama.legal(q, 1).every((a) => a.type !== 'offri-patta'));
+  q = dama.apply(q, 1, dama.legal(q, 1).find((a) => a.type === 'muovi'));
+  assert.ok(dama.legal(q, 0).some((a) => a.type === 'offri-patta'));
   assert.equal(dama.status(dama.apply(dama.setup(), 0, { type: 'abbandona' })).result.winners[0], 1);
   // ripetizione: due dame lontane che vanno avanti e indietro
   let r = stato(damiera({ '0,1': 'B', '7,6': 'N' }));

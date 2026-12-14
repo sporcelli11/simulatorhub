@@ -71,3 +71,13 @@ button.bg-punta, button.bg-barra, button.bg-fuori { cursor: pointer; -webkit-tap
 .tv-tavolo .bg-esce { display: block; color: var(--panno-testo-2); font-size: var(--fs-3); font-weight: 700; }
 .tv-tavolo .bg-uscite b { display: none; }
 .tv-tavolo .bg-chi .bg-nota b { font-size: var(--fs-3); }
+
+/* Il dado del raddoppio (negli incontri a punti): «×2». Al centro sta in mezzo alla barra, tra le due metà del
+   tavoliere (la colonna 7 di 14); poi nel riquadro di chi lo tiene. Mentre l'altro risponde ha l'anello; nella
+   partita di Crawford è spento. */
+.bg-tavola { position: relative; }
+.bg-cubo { flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 1.8em; height: 1.8em; border: 2px solid var(--oro-400); border-radius: 18%; background: var(--avorio); color: var(--inchiostro-900); font-weight: 800; font-size: .9em; line-height: 1; font-variant-numeric: tabular-nums; }
+.bg-al-centro { position: absolute; left: calc(100% * 6.5 / 14); top: 50%; z-index: 1; width: calc(var(--bg-u) * 1); height: calc(var(--bg-u) * 1); font-size: calc(var(--bg-u) * .42); -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); }
+.bg-offerto { box-shadow: 0 0 0 3px var(--anello); }
+.bg-spento { opacity: .45; border-color: var(--inchiostro-900); }
+.tv-tavolo .bg-chi .bg-cubo { width: 2.6em; height: 2.6em; font-size: 1.15em; }

@@ -1828,8 +1828,9 @@ diventa un vero vantaggio solo per il **pubblico**: gli altri in salotto seguono
 - **Complessità**: G 1 · M 2 (tabella delle combinazioni) · AI 2.
 - **Regole**: ogni 1 vale 100 e ogni 5 vale 50; tre uguali valgono cento volte il numero (tre 1 = 1000); a ogni
   lancio si deve mettere da parte almeno un dado a punti e si può fermarsi incassando o rilanciare i restanti;
-  se tutti e sei danno punti si rilanciano tutti; un lancio senza punti perde tutto il turno; vince chi supera
-  10 000.
+  se tutti e sei danno punti si rilanciano tutti; un lancio senza punti perde tutto il turno; vince chi arriva a
+  10 000 o più (correzione del 14/12/2026: nessuna fonte chiede di superarli; entrata, minimo di ogni turno e ultimo
+  giro in `regole-da-fonti-accertate.md` §3).
 - **Varianti selezionabili** (molte e non uniformi): soglia per «entrare» in partita; valore di scala e tre coppie;
   quattro, cinque e sei uguali; turno finale per gli altri. **Scegliere un profilo dalla fonte.**
 - **Modalità**: S, L, O.

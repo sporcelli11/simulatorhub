@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import backgammon, { destinazione, mosseValide, sequenze, pip, valoreVittoria, propria, VIA, PEDINE, LANCIO_MS, MOSSA_MS } from '../../games/backgammon/rules.js';
-import { chooseMove, voto } from '../../games/backgammon/bot.js';
+import backgammon, { destinazione, mosseValide, sequenze, pip, valoreVittoria, propria, VIA, PEDINE, LANCIO_MS, MOSSA_MS, RADDOPPIO_MS, puoRaddoppiare } from '../../games/backgammon/rules.js';
+import { chooseMove, voto, probabilita, vuoleRaddoppiare, accettaRaddoppio } from '../../games/backgammon/bot.js';
 import { createMatch, replay, RuleError } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 
@@ -234,8 +234,8 @@ test('backgammon: fine partita semplice (1), gammon (2), backgammon (3)', () => 
   const fine = (p1, extra = {}) => backgammon.apply(stato({ p0: { 1: 1 }, p1, resto: [1], ...extra }), 0, muovi(1, 1));
   // semplice: chi perde ha già tolto almeno una pedina
   let s = fine({ 20: 14 });
-  assert.equal(s.phase, 'over'); assert.deepEqual(s.esito, { vincitore: 0, valore: 1, tipo: 'semplice' });
-  assert.deepEqual(backgammon.status(s), { over: true, turn: null, result: { points: [1, 0], winners: [0], draw: false, tipo: 'semplice', valore: 1, partite: 1, storia: [{ partita: 1, vincitore: 0, valore: 1, tipo: 'semplice' }] } });
+  assert.equal(s.phase, 'over'); assert.deepEqual(s.esito, { vincitore: 0, valore: 1, tipo: 'semplice', base: 1, cubo: 1 });
+  assert.deepEqual(backgammon.status(s), { over: true, turn: null, result: { points: [1, 0], winners: [0], draw: false, tipo: 'semplice', valore: 1, cubo: 1, partite: 1, storia: [{ partita: 1, vincitore: 0, valore: 1, tipo: 'semplice', cubo: 1 }] } });
   assert.deepEqual(backgammon.legal(s, 0), []); assert.deepEqual(backgammon.legal(s, 1), []);
   assert.throws(() => backgammon.apply(s, 1, LANCIA), RuleError);
   // gammon: nessuna pedina tolta, nessuna sulla barra né nella casa di chi vince (1-6 per il posto 0)
@@ -268,7 +268,7 @@ test('backgammon: incontro a punti; tra una partita e l’altra «avanti» (di c
   assert.deepEqual(backgammon.legal(s, 0), [AVANTI]); assert.deepEqual(backgammon.legal(s, 1), [AVANTI]);
   assert.throws(() => backgammon.apply(s, 0, LANCIA), RuleError);
   const v = backgammon.view(s, 1);
-  assert.equal(v.phase, 'riepilogo'); assert.deepEqual(v.esito, { vincitore: 0, valore: 1, tipo: 'semplice' }); assert.equal(v.punti, 3);
+  assert.equal(v.phase, 'riepilogo'); assert.deepEqual(v.esito, { vincitore: 0, valore: 1, tipo: 'semplice', base: 1, cubo: 1 }); assert.equal(v.punti, 3);
   s = backgammon.apply(s, 1, AVANTI);
   assert.equal(s.phase, 'apertura'); assert.equal(s.partita, 2); assert.equal(s.esito, null); assert.deepEqual(s.punteggio, [1, 0]);
   assert.deepEqual([pip(s, 0), pip(s, 1)], [167, 167]); assert.deepEqual(s.fuori, [0, 0]);
@@ -290,12 +290,127 @@ test('backgammon: incontro a punti; tra una partita e l’altra «avanti» (di c
   assert.throws(() => createMatch(backgammon, { seats: 3, seed: seedOf(1) }), RuleError);
 });
 
+const RADDOPPIA = { type: 'raddoppia' }, ACCETTA = { type: 'accetta' }, RIFIUTA = { type: 'rifiuta' };
+/** Uno stato a metà partita con il dado del raddoppio: Anna (0) deve lanciare. */
+const conCubo = (extra = {}, cubo = { valore: 1, di: null }) => ({
+  ...stato({ p0: { 13: 5, 8: 3, 6: 5, 24: 2 }, p1: { 1: 2, 12: 5, 17: 3, 19: 5 }, phase: 'lancio', punti: 5, dadi: [3, 1, 4, 2], ...extra }),
+  cubo, offerta: null, crawford: false, crawfordFatta: false,
+});
+
+test('backgammon: dado del raddoppio: si raddoppia prima di lanciare, l’altro accetta (e tiene il dado) o rifiuta', () => {
+  let s = conCubo();
+  assert.deepEqual(backgammon.legal(s, 0), [LANCIA, RADDOPPIA]); assert.deepEqual(backgammon.legal(s, 1), []);
+  assert.deepEqual(backgammon.view(s, null).cubo, { valore: 1, di: null });
+  assert.equal(backgammon.view(s, null).puoRaddoppiare, true);
+  s = backgammon.apply(s, 0, RADDOPPIA);
+  assert.equal(s.phase, 'raddoppio'); assert.equal(s.turn, 1); assert.equal(s.offerta, 0);
+  assert.deepEqual(s.last, { type: 'raddoppia', posto: 0, valore: 2, n: 1 });
+  assert.equal(backgammon.pausa(s), RADDOPPIO_MS);
+  assert.deepEqual(backgammon.legal(s, 1), [ACCETTA, RIFIUTA]); assert.deepEqual(backgammon.legal(s, 0), []);
+  assert.equal(backgammon.view(s, 0).offerta, 0);
+  assert.deepEqual(backgammon.status(s), { over: false, turn: 1 });
+  assert.throws(() => backgammon.apply(s, 1, LANCIA), RuleError);
+  assert.throws(() => backgammon.apply(s, 0, ACCETTA), RuleError, 'non accetta chi ha raddoppiato');
+  // accetta: la partita vale 2, il dado è di Bruno e il turno torna ad Anna, che lancia (e non può raddoppiare)
+  const accettato = backgammon.apply(s, 1, ACCETTA);
+  assert.deepEqual(accettato.cubo, { valore: 2, di: 1 });
+  assert.equal(accettato.phase, 'lancio'); assert.equal(accettato.turn, 0); assert.equal(accettato.offerta, null);
+  assert.deepEqual(accettato.last, { type: 'accetta', posto: 1, valore: 2, n: 2 });
+  assert.equal(backgammon.pausa(accettato), RADDOPPIO_MS);
+  assert.deepEqual(backgammon.legal(accettato, 0), [LANCIA]);
+  assert.throws(() => backgammon.apply(accettato, 0, RADDOPPIA), /dell’altro/);
+  assert.equal(backgammon.apply(accettato, 0, LANCIA).phase, 'mossa');
+  // quando tocca a Bruno può raddoppiare lui: 4
+  let b = backgammon.apply({ ...accettato, turn: 1 }, 1, RADDOPPIA);
+  assert.equal(b.last.valore, 4); assert.equal(b.turn, 0);
+  // Anna rifiuta: Bruno vince la partita al valore di prima (2), come partita semplice
+  b = backgammon.apply(b, 0, RIFIUTA);
+  assert.equal(b.phase, 'riepilogo'); assert.deepEqual(b.punteggio, [0, 2]);
+  assert.deepEqual(b.esito, { vincitore: 1, valore: 2, tipo: 'rifiuto', base: 1, cubo: 2 });
+  assert.deepEqual(b.storia, [{ partita: 1, vincitore: 1, valore: 2, tipo: 'rifiuto', cubo: 2 }]);
+  assert.deepEqual(b.last, { type: 'rifiuta', posto: 0, valore: 2, n: 4 });
+  // rifiutato al primo raddoppio: 1 punto. Un rifiuto non chiude mai l'incontro: chi lo vincerebbe così non raddoppia
+  const fine = backgammon.apply(backgammon.apply(conCubo({ punteggio: [3, 3] }), 0, RADDOPPIA), 1, RIFIUTA);
+  assert.equal(fine.phase, 'riepilogo'); assert.deepEqual(fine.punteggio, [4, 3]); assert.equal(fine.esito.valore, 1);
+});
+
+test('backgammon: il dado moltiplica gammon e backgammon; Crawford una volta sola; dado morto; senza dado a 1 punto o con «No»', () => {
+  // gammon con il dado a 2: 4 punti
+  let s = backgammon.apply({ ...stato({ p0: { 1: 1 }, p1: { 20: 10, 7: 5 }, resto: [1], punti: 5 }), cubo: { valore: 2, di: 0 } }, 0, muovi(1, 1));
+  assert.deepEqual(s.esito, { vincitore: 0, valore: 4, tipo: 'gammon', base: 2, cubo: 2 }); assert.deepEqual(s.punteggio, [4, 0]);
+  assert.equal(backgammon.status(backgammon.apply({ ...stato({ p0: { 1: 1 }, p1: { 20: 14 }, resto: [1], punti: 3 }), cubo: { valore: 4, di: 1 } }, 0, muovi(1, 1))).result.cubo, 4);
+  // dado morto: chi vince l'incontro con una partita al valore di ora non raddoppia
+  assert.equal(puoRaddoppiare(conCubo({ punteggio: [3, 0] }), 0), true, '3 + 1 < 5');
+  assert.equal(puoRaddoppiare(conCubo({ punteggio: [4, 0] }), 0), false, '4 + 1 = 5');
+  assert.equal(puoRaddoppiare(conCubo({ punteggio: [3, 0] }, { valore: 2, di: 0 }), 0), false, '3 + 2 = 5');
+  assert.equal(puoRaddoppiare(conCubo({ punteggio: [0, 4] }), 0), true, 'chi è indietro sì');
+  assert.throws(() => backgammon.apply(conCubo({ punteggio: [4, 0] }), 0, RADDOPPIA), /anche senza raddoppiare/);
+  // niente raddoppio in apertura né dopo aver lanciato
+  assert.equal(puoRaddoppiare({ ...conCubo(), phase: 'apertura' }, 0), false);
+  assert.throws(() => backgammon.apply(backgammon.apply(conCubo(), 0, LANCIA), 0, RADDOPPIA), RuleError);
+  // Crawford: Anna arriva a 4 su 5; la partita dopo si gioca senza dado
+  s = backgammon.apply(stato({ p0: { 1: 1 }, p1: { 20: 14 }, resto: [1], punti: 5, punteggio: [3, 2] }), 0, muovi(1, 1));
+  assert.deepEqual(s.punteggio, [4, 2]);
+  s = backgammon.apply(s, 1, AVANTI);
+  assert.equal(s.crawford, true); assert.equal(backgammon.view(s, null).crawford, true);
+  assert.equal(puoRaddoppiare({ ...s, phase: 'lancio', turn: 1 }, 1), false);
+  assert.deepEqual(backgammon.legal({ ...s, phase: 'lancio', turn: 1 }, 1), [LANCIA]);
+  assert.throws(() => backgammon.apply({ ...s, phase: 'lancio', turn: 1 }, 1, RADDOPPIA), /Crawford/);
+  // Bruno vince la partita di Crawford: la partita dopo il dado torna, e solo Bruno (indietro) può raddoppiare
+  s = backgammon.apply({ ...s, ...stato({ p0: { 20: 14 }, p1: { 24: 1 }, turn: 1, resto: [1], punti: 5, punteggio: [4, 2] }), crawford: true, crawfordFatta: true, cubo: { valore: 1, di: null } }, 1, muovi(24, 1));
+  assert.deepEqual(s.punteggio, [4, 3]); assert.equal(s.phase, 'riepilogo');
+  s = backgammon.apply(s, 0, AVANTI);
+  assert.equal(s.crawford, false, 'Crawford una volta sola'); assert.deepEqual(s.cubo, { valore: 1, di: null });
+  assert.equal(puoRaddoppiare({ ...s, phase: 'lancio', turn: 1 }, 1), true);
+  assert.equal(puoRaddoppiare({ ...s, phase: 'lancio', turn: 0 }, 0), false, 'ad Anna basta una partita: dado morto');
+  // a 1 punto il dado non c'è; con «No» nemmeno a 5
+  for (const options of [{ punti: 1 }, { punti: 5, raddoppio: 'no' }, { punti: 3, raddoppio: 'no' }]){
+    const t = { ...conCubo(), options };
+    assert.deepEqual(backgammon.legal(t, 0), [LANCIA], JSON.stringify(options));
+    assert.equal(backgammon.view(t, null).cubo, null);
+    assert.throws(() => backgammon.apply(t, 0, RADDOPPIA), /non c’è il dado/);
+  }
+  const m = createMatch(backgammon, { seats: 2, options: { punti: 3 }, seed: seedOf(4) });
+  assert.deepEqual(m.view(null).cubo, { valore: 1, di: null }); assert.equal(m.view(null).crawford, false);
+  assert.equal(backgammon.options.raddoppio.default, 'si'); assert.deepEqual(backgammon.options.raddoppio.values, ['si', 'no']);
+  assert.throws(() => createMatch(backgammon, { seats: 2, options: { punti: 3, raddoppio: 'sempre' }, seed: seedOf(1) }));
+});
+
+test('backgammon computer e raddoppio: raddoppia avanti nella corsa, accetta se ha ancora possibilità, dopo Crawford raddoppia subito', () => {
+  // corsa pari a 100 passi: chi lancia ha un po' più della metà
+  const corsa = (p0, p1, extra = {}) => backgammon.view(conCubo({ p0, p1, ...extra }), null);
+  const pari = corsa({ 6: 5, 5: 5, 4: 5 }, { 19: 5, 20: 5, 21: 5 });
+  assert.equal(pip(pari, 0), pip(pari, 1));
+  const p = probabilita(pari, 0);
+  assert.ok(p > 0.5 && p < 0.65, `corsa pari: ${p}`);
+  // 20 passi avanti su 75: raddoppia, e l'altro rifiuta; 2 passi indietro: non raddoppia
+  const avanti = corsa({ 3: 5, 2: 5, 1: 5 }, { 19: 5, 20: 5, 22: 5 });
+  assert.ok(pip(avanti, 1) - pip(avanti, 0) >= 20);
+  for (const level of ['normale', 'bravo']){
+    assert.equal(vuoleRaddoppiare(avanti, 0, level), true, level);
+    assert.equal(vuoleRaddoppiare(pari, 0, level), false, level);
+    assert.equal(accettaRaddoppio({ ...avanti, offerta: 0 }, 1, level), false, `${level}: troppo indietro, rifiuta`);
+    assert.equal(accettaRaddoppio({ ...pari, offerta: 0 }, 1, level), true, `${level}: corsa pari, accetta`);
+  }
+  assert.equal(vuoleRaddoppiare(avanti, 0, 'facile'), false, 'il facile non raddoppia');
+  // se rifiutare fa perdere l'incontro, accetta sempre
+  assert.equal(accettaRaddoppio({ ...avanti, offerta: 0, punteggio: [4, 0] }, 1, 'bravo'), true);
+  // dopo Crawford chi è indietro raddoppia anche in una posizione pari
+  assert.equal(vuoleRaddoppiare({ ...pari, punteggio: [0, 4] }, 0, 'normale'), true);
+  // chooseMove sceglie tra lancia e raddoppia, accetta e rifiuta (sempre mosse valide)
+  const s = conCubo({ p0: { 3: 5, 2: 5, 1: 5 }, p1: { 19: 5, 20: 5, 22: 5 } });
+  assert.deepEqual(chooseMove(backgammon.view(s, 0), backgammon.legal(s, 0), { level: 'normale' }), RADDOPPIA);
+  assert.deepEqual(chooseMove(backgammon.view(s, 0), backgammon.legal(s, 0), { level: 'facile' }), LANCIA);
+  const offerto = backgammon.apply(s, 0, RADDOPPIA);
+  assert.deepEqual(chooseMove(backgammon.view(offerto, 1), backgammon.legal(offerto, 1), { level: 'normale' }), RIFIUTA);
+});
+
 test('backgammon: la vista ha tutto per disegnare e mai i dadi futuri; apply rifiuta le mosse fuori da legal', () => {
   const m = createMatch(backgammon, { seats: 2, seed: seedOf(3) });
   const controlla = () => {
     for (const posto of [null, 0, 1]){
       const v = m.view(posto);
-      assert.deepEqual(Object.keys(v).sort(), ['apertura', 'barra', 'bloccato', 'dadi', 'esito', 'fuori', 'last', 'mosse', 'partita', 'phase', 'pip', 'punteggio', 'punte', 'punti', 'resto', 'seats', 'storia', 'turn', 'ultimoTurno', ...(posto == null ? [] : ['seat'])].sort());
+      assert.deepEqual(Object.keys(v).sort(), ['apertura', 'barra', 'bloccato', 'crawford', 'cubo', 'dadi', 'esito', 'fuori', 'last', 'mosse', 'offerta', 'partita', 'phase', 'pip', 'puoRaddoppiare', 'punteggio', 'punte', 'punti', 'resto', 'seats', 'storia', 'turn', 'ultimoTurno', ...(posto == null ? [] : ['seat'])].sort());
       assert.ok(v.dadi === null || v.dadi.length === 2, 'solo i due dadi lanciati');
       assert.ok(v.resto.length <= 4);
       assert.equal(v.punte.length, 24);
@@ -381,8 +496,8 @@ function primeMosseAttese(s, posto){
 
 test('backgammon: 200 partite intere computer contro computer, tutti i livelli; legal come il conto a forza bruta; si rifanno dal registro', () => {
   const LIVELLI = ['facile', 'normale', 'bravo'];
-  const tipi = { semplice: 0, gammon: 0, backgammon: 0 };
-  let mosse = 0, passi = 0, primi = [0, 0], lento = 0, confronti = 0;
+  const tipi = { semplice: 0, gammon: 0, backgammon: 0, rifiuto: 0 };
+  let mosse = 0, passi = 0, primi = [0, 0], lento = 0, confronti = 0, raddoppi = 0, conCubo = 0;
   for (let k = 1; k <= 200; k++){
     const seed = seedOf(k), punti = [1, 1, 3, 5][k % 4], options = { punti };
     const livelli = [LIVELLI[k % 3], LIVELLI[Math.floor(k / 3) % 3]];
@@ -397,6 +512,7 @@ test('backgammon: 200 partite intere computer contro computer, tutti i livelli; 
       else assert.deepEqual(m.legal(1 - t), [], 'chi non è di turno non ha mosse');
       const valide = m.legal(t);
       assert.ok(valide.length > 0, 'chi è di turno ha sempre una mossa');
+      if (valide.some((x) => x.type === 'raddoppia')){ assert.ok(punti > 1 && !s.crawford, 'il dado c’è solo a punti, mai nella partita di Crawford'); raddoppi++; }
       if (s.phase === 'mossa'){
         if (!cominciato){ primi[t]++; cominciato = true; }
         const muove = valide.filter((x) => x.type === 'muovi');
@@ -429,17 +545,24 @@ test('backgammon: 200 partite intere computer contro computer, tutti i livelli; 
     const st = m.status(), r = st.result, fin = m.state();
     assert.equal(st.turn, null); assert.equal(r.winners.length, 1); assert.equal(r.draw, false);
     const w = r.winners[0];
-    assert.equal(fin.fuori[w], 15, 'chi vince ha tolto tutte le pedine');
+    if (r.tipo !== 'rifiuto') assert.equal(fin.fuori[w], 15, 'chi vince ha tolto tutte le pedine');
     assert.ok(r.points[w] >= punti && r.points[1 - w] < punti);
     assert.deepEqual(r.points, [0, 1].map((p) => r.storia.reduce((a, x) => a + (x.vincitore === p ? x.valore : 0), 0)));
     assert.equal(r.storia.length, r.partite);
-    for (const x of r.storia){ assert.equal(x.tipo, ['semplice', 'gammon', 'backgammon'][x.valore - 1]); tipi[x.tipo]++; }
+    for (const x of r.storia){
+      // il valore è il tipo per il dado; il raddoppio rifiutato vale il dado di prima
+      assert.equal(x.valore, x.tipo === 'rifiuto' ? x.cubo : (['semplice', 'gammon', 'backgammon'].indexOf(x.tipo) + 1) * x.cubo);
+      if (punti === 1) assert.equal(x.cubo, 1);
+      if (x.cubo > 1) conCubo++;
+      tipi[x.tipo]++;
+    }
     assert.equal(r.tipo, r.storia.at(-1).tipo);
-    assert.equal(r.tipo === 'semplice', fin.fuori[1 - w] > 0);
+    if (r.tipo !== 'rifiuto') assert.equal(r.tipo === 'semplice', fin.fuori[1 - w] > 0);
     assert.deepEqual(replay(backgammon, { seats: 2, options, seed, log: m.log() }).state(), fin);
   }
   assert.ok(primi[0] > 60 && primi[1] > 60, `chi comincia lo decide il lancio d’apertura: ${primi}`);
-  assert.ok(tipi.semplice > 100 && tipi.gammon > 0, JSON.stringify(tipi));
+  assert.ok(tipi.semplice > 100 && tipi.gammon > 0 && tipi.rifiuto > 0, JSON.stringify(tipi));
+  assert.ok(raddoppi > 20 && conCubo > 10, `raddoppi possibili ${raddoppi}, partite con il dado oltre 1: ${conCubo}`);
   assert.ok(passi > 0 && confronti > 3000);
   assert.ok(lento < 300, `la mossa più lenta del computer: ${Math.round(lento)} ms`);
   assert.ok(mosse > 20000);
@@ -615,6 +738,55 @@ test('backgammon regia: nel riepilogo «Gammon!» o «Backgammon!» (livello 3) 
   // il pari dell'apertura: sulla TV la nota nel riquadro di chi rilancia (il posto 0)
   const pari = backgammon.apply(backgammon.apply(conDadi([4, 4]), 0, LANCIA), 1, LANCIA);
   assert.match(riquadro(ui.table(uiState(pari)), 0), /<p class="bg-nota">Pari: si rilancia<\/p>/);
+});
+
+test('backgammon regia: il dado del raddoppio al centro, poi da chi lo tiene; «Raddoppia», «Accetta», «Rifiuta»; Crawford', () => {
+  let s = conCubo();
+  let tv = ui.table(uiState(s));
+  const dado = (html) => [...html.matchAll(/<span class="bg-cubo([^"]*)" role="img" aria-label="([^"]*)" data-evita>×(\d+)<\/span>/g)].map(([, c, voce, n]) => ({ c: c.trim(), voce, n: +n }));
+  assert.deepEqual(dado(tv), [{ c: 'bg-al-centro', voce: 'Dado del raddoppio a 1, al centro', n: 1 }]);
+  assert.deepEqual(dado(riquadro(tv, 0)), []);
+  // sul telefono di Anna «Lancia» e «Raddoppia»; i pulsanti mandano la mossa
+  let h = ui.hand(uiState(s, 0));
+  assert.match(h, /data-act="lancia">Lancia<\/button><button class="btn secondario" type="button" data-act="raddoppia">Raddoppia<\/button>/);
+  assert.deepEqual(ui.act(uiState(s, 0), 'raddoppia'), { action: RADDOPPIA, sel: null });
+  assert.equal(ui.act(uiState(s, 1), 'raddoppia'), null);
+  assert.doesNotMatch(ui.hand(uiState({ ...s, options: { punti: 1 } }, 0)), /Raddoppia/);
+  // Anna raddoppia: il dado va nel suo riquadro con il valore offerto; etichetta «Raddoppia»; Bruno risponde
+  s = backgammon.apply(s, 0, RADDOPPIA);
+  tv = ui.table(uiState(s));
+  assert.deepEqual(dado(riquadro(tv, 0)), [{ c: 'bg-offerto', voce: 'Anna raddoppia: la partita varrebbe 2', n: 2 }]);
+  assert.equal(dado(tv).length, 1, 'un dado solo');
+  assert.deepEqual(segni(riquadro(tv, 0)), [{ k: 'scena-bg-1-raddoppia', livello: '2', titolo: 'Raddoppia', sotto: 'Anna' }]);
+  assert.match(ui.moment(uiState(s)), /Tocca a Bruno<\/span><\/span> <small>risponde al raddoppio<\/small>$/);
+  h = ui.hand(uiState(s, 1));
+  assert.match(h, /Anna raddoppia a 2/); assert.match(h, /Se rifiuti, Anna vince 1 punto/);
+  assert.match(h, /data-act="accetta">Accetta<\/button><button class="btn secondario" type="button" data-act="rifiuta">Rifiuta<\/button>/);
+  assert.match(ui.hand(uiState(s, 0)), /Hai raddoppiato a 2/);
+  assert.deepEqual(ui.act(uiState(s, 1), 'accetta'), { action: ACCETTA, sel: null });
+  // Bruno accetta: il dado a 2 nel riquadro di Bruno, etichetta «Accetta»
+  const acc = backgammon.apply(s, 1, ACCETTA);
+  tv = ui.table(uiState(acc));
+  assert.deepEqual(dado(riquadro(tv, 1)), [{ c: '', voce: 'Dado del raddoppio a 2, di Bruno', n: 2 }]);
+  assert.deepEqual(segni(riquadro(tv, 1)), [{ k: 'scena-bg-2-accetta', livello: '2', titolo: 'Accetta', sotto: 'Bruno' }]);
+  assert.doesNotMatch(ui.hand(uiState(acc, 0)), /Raddoppia/, 'il dado è di Bruno');
+  // Bruno rifiuta: etichetta «Rifiuta» a Bruno, la nota «Raddoppio rifiutato», niente «Gammon!»
+  const rif = backgammon.apply(s, 1, RIFIUTA);
+  tv = ui.table(uiState(rif));
+  assert.deepEqual(segni(tv), [{ k: 'scena-bg-2-rifiuta', livello: '2', titolo: 'Rifiuta', sotto: 'Bruno' }]);
+  assert.match(riquadro(tv, 0), /<p class="bg-nota"><b>Raddoppio rifiutato<\/b><\/p>/);
+  // un gammon con il dado a 2: la nota lo dice, e così la fine
+  const g = backgammon.apply({ ...stato({ p0: { 1: 1 }, p1: { 20: 10, 7: 5 }, resto: [1], punti: 5 }), cubo: { valore: 2, di: 0 } }, 0, muovi(1, 1));
+  assert.match(ui.table(uiState(g)), /<b>Gammon: vale doppio · dado a 2<\/b>/);
+  const over = backgammon.apply({ ...stato({ p0: { 1: 1 }, p1: { 20: 10, 7: 5 }, resto: [1], punti: 3 }), cubo: { valore: 2, di: 0 } }, 0, muovi(1, 1));
+  assert.match(ui.result(uiState(over)), /<p class="fine-nota">Gammon: vale doppio · dado a 2<\/p>/);
+  // la partita di Crawford: il dado spento, la nota all'apertura
+  const cr = backgammon.apply(backgammon.apply(stato({ p0: { 1: 1 }, p1: { 20: 14 }, resto: [1], punti: 5, punteggio: [3, 2] }), 0, muovi(1, 1)), 1, AVANTI);
+  tv = ui.table(uiState(cr));
+  assert.deepEqual(dado(tv), [{ c: 'bg-al-centro bg-spento', voce: 'Partita di Crawford: si gioca senza raddoppio', n: 1 }]);
+  assert.match(tv, /<p class="bg-nota">Partita di Crawford: si gioca senza raddoppio<\/p>/);
+  // senza dado (a 1 punto) niente dado sul tavoliere
+  assert.deepEqual(dado(ui.table(uiState(conDadi([3, 5])))), []);
 });
 
 test('backgammon regia: nel riquadro «Uscite 14 di 15» e i passi con la parola; sulla TV i giocatori ai lati', () => {

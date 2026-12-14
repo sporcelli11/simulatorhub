@@ -784,6 +784,11 @@ il fante vale 3 e la donna 2): è una **variante di ordinamento** da rendere sel
   solo come preimpostazione di scala 40.
 - **Natale**: medio (assorbito da scala 40).
 - **Fonti e stato**: https://it.wikipedia.org/wiki/Ramino — **PARZIALE**.
+- **Aggiornamento del 14/12/2026**: riletto su più fonti in `regole-da-fonti-accertate.md` §1. La forma italiana di
+  oggi non è quella di Wikipedia: 108 carte, 10 a testa, apertura libera, scarto per chiudere, chiusura in mano che
+  raddoppia, 101 a eliminazione; l'apertura a 50 e le 8 carte di Wikipedia sono opzioni. Non è una preimpostazione
+  della Scala 40: le regole proprie della Scala 40 (13 carte, apertura a 40, pozzo e attacchi solo dopo aver aperto,
+  niente scarto che attacca, 100 a chi non ha aperto) non valgono nel Ramino.
 
 ### 32. Pinnacola (Pinnacolo, Pinella)
 

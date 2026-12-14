@@ -22,6 +22,12 @@
 10-gioco-tressette#816c52fd,Tressette · scelte prima del via,opzione (scelta),No,,
 10-gioco-tressette#5fb7a0c6,Tressette · scelte prima del via,opzione (scelta),"Sì, quando sei di mano",,
 10-gioco-tressette#5e31a1b8,Tressette · scelte prima del via,opzione (spiegazione),"Quando sei di mano puoi dire che hai già i punti per vincere (in 4, che li ha la tua coppia). Contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.",,
+10-gioco-tressette#d51788e9,Tressette · scelte prima del via,opzione (domanda),Si ridanno le carte se una mano non vale un punto?,,domanda breve
+10-gioco-tressette#de75ee22,Tressette · scelte prima del via,opzione (scelta),No (di solito),,compare 2 volte
+10-gioco-tressette#13ba2ac2,Tressette · scelte prima del via,opzione (scelta),Sì,,compare 2 volte
+10-gioco-tressette#8a8f92b5,Tressette · scelte prima del via,opzione (spiegazione),"Se qualcuno ha meno di un punto in mano (nessun asso e al massimo due carte fra tre, due e figure), le carte si rimescolano e lo stesso mazziere le ridà.",,
+10-gioco-tressette#ce090f6e,Tressette · scelte prima del via,opzione (domanda),Chi non fa punti perde le accuse?,,domanda breve
+10-gioco-tressette#4a445b59,Tressette · scelte prima del via,opzione (spiegazione),"Se una parte finisce la smazzata senza punti di carte, ha subito cappotto: non segna nemmeno le sue accuse.",,
 10-gioco-tressette#b685ab0c,Tressette · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-tressette#a4018cde,Tressette · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-tressette#4a0b49ec,Tressette · regole del motore,errore,In questa partita le accuse non si dichiarano.,,
@@ -58,6 +64,7 @@
 10-gioco-tressette#86de891c,Tressette · partita,etichetta,Ultima presa,,compare 3 volte
 10-gioco-tressette#7800ce9a,Tressette · partita,frase,Ha fatto l’ultima presa: un punto in più,,
 10-gioco-tressette#d87678dd,Tressette · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole | compare 3 volte
+10-gioco-tressette#7f781c29,Tressette · partita,etichetta,Carte ridate ·,,
 10-gioco-tressette#9fa5ee97,Tressette · partita,titolo,Monte finito,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-tressette#bc7fe780,Tressette · partita,frase,Ultima presa: 1 punto,,
 10-gioco-tressette#b0e07e1b,Tressette · partita,titolo,Smazzata pari,,titolo: al massimo 3 parole
@@ -66,6 +73,7 @@
 10-gioco-tressette#314392d2,Tressette · partita,etichetta,Prese,,
 10-gioco-tressette#8bb68357,Tressette · partita,etichetta,Carte,,
 10-gioco-tressette#e5f22602,Tressette · partita,etichetta,Accuse,,compare 2 volte
+10-gioco-tressette#bc401420,Tressette · partita,etichetta,"perse, cappotto",,
 10-gioco-tressette#1ba14fa2,Tressette · partita,etichetta,Smazzata,,
 10-gioco-tressette#8d5e796a,Tressette · partita,etichetta,Totale (a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-tressette#00a86f37,Tressette · partita,frase,{1} Le carte ancora in mano non contano.,,Lascia {1}: il programma ci mette un valore. {1} = esc(fuoriText(st))

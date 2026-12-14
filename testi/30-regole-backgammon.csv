@@ -31,6 +31,14 @@
 30-regole-backgammon#1e2610bc,Regole · Backgammon,regola,La partita semplice vale 1 punto.,,regola: circa 20 parole al massimo
 30-regole-backgammon#1371c20b,Regole · Backgammon,regola,Gammon: l’altro non ha fatto uscire nessuna pedina. Vale 2 punti.,,regola: circa 20 parole al massimo
 30-regole-backgammon#e4465698,Regole · Backgammon,regola,Backgammon: l’altro non ha fatto uscire pedine e ne ha una sulla barra o nella casa di chi vince. Vale 3 punti.,,regola: circa 20 parole al massimo
+30-regole-backgammon#c438bc9e,Regole · Backgammon,titolo di regola,Il raddoppio,,titolo: da 1 a 3 parole
+30-regole-backgammon#21e7f025,Regole · Backgammon,regola,Nelle partite a 3 e a 5 punti si gioca con il dado del raddoppio. All’inizio vale 1 e sta in mezzo.,,regola: circa 20 parole al massimo
+30-regole-backgammon#b52fd193,Regole · Backgammon,regola,"Prima di lanciare, chi è di turno può raddoppiare: la partita vale il doppio.",,regola: circa 20 parole al massimo
+30-regole-backgammon#8846f746,Regole · Backgammon,regola,"Chi riceve il raddoppio accetta e prende il dado, oppure rifiuta e perde la partita al valore di prima.",,regola: circa 20 parole al massimo
+30-regole-backgammon#fb0b9b4d,Regole · Backgammon,regola,Solo chi ha il dado può raddoppiare di nuovo. Nessuno raddoppia due volte di fila.,,regola: circa 20 parole al massimo
+30-regole-backgammon#12ca3157,Regole · Backgammon,regola,Il dado moltiplica i punti: un gammon con il dado a 2 vale 4 punti.,,regola: circa 20 parole al massimo
+30-regole-backgammon#8a39a7ee,Regole · Backgammon,regola,"Quando uno arriva a un punto dalla fine, la partita dopo si gioca senza raddoppio (regola di Crawford). Dopo il dado torna.",,regola: circa 20 parole al massimo
+30-regole-backgammon#1e4e2523,Regole · Backgammon,regola,Chi vincerebbe l’incontro anche senza raddoppiare non raddoppia.,,regola: circa 20 parole al massimo
 30-regole-backgammon#2596648e,Regole · Backgammon,parola del gioco,Punta,,
 30-regole-backgammon#fe1867e0,Regole · Backgammon,parola del gioco,uno dei 24 triangoli del tavoliere.,,
 30-regole-backgammon#9ea949c3,Regole · Backgammon,parola del gioco,Casa,,
@@ -39,5 +47,12 @@
 30-regole-backgammon#f073cfde,Regole · Backgammon,parola del gioco,la striscia in mezzo: lì aspettano le pedine colpite.,,
 30-regole-backgammon#13e5eae6,Regole · Backgammon,parola del gioco,Passi,,
 30-regole-backgammon#8868d382,Regole · Backgammon,parola del gioco,quanti punti di dado ti mancano per far uscire tutte le pedine.,,
+30-regole-backgammon#9b0e2ec0,Regole · Backgammon,parola del gioco,Raddoppio,,
+30-regole-backgammon#cc0dae9b,Regole · Backgammon,parola del gioco,la proposta di far valere la partita il doppio: l’altro accetta o perde subito.,,
+30-regole-backgammon#df3b628b,Regole · Backgammon,parola del gioco,Partita di Crawford,,
+30-regole-backgammon#fbbfd071,Regole · Backgammon,parola del gioco,la partita dopo che uno è arrivato a un punto dalla fine: si gioca senza raddoppio.,,
 30-regole-backgammon#dc1ceda5,Regole · Backgammon,fonte,Backgammon Galore · Rules of Backgammon,,
+30-regole-backgammon#150acdce,Regole · Backgammon,fonte,"WBGF · Tournament Rules, edizione 2.1",,
+30-regole-backgammon#591de259,Regole · Backgammon,fonte,USBGF · Tournament Rules 2025,,
+30-regole-backgammon#8dc14923,Regole · Backgammon,fonte,Wikipedia · Regole del backgammon,,
 30-regole-backgammon#f47e15f8,Regole · Backgammon,fonte,Wikipedia in inglese · Backgammon,,

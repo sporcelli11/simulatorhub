@@ -94,7 +94,7 @@ export default {
     const v = st.view;
     if (v.turn == null) return '';
     const fa = v.phase === 'lancio' ? 'lancia' : v.phase === 'tieni' ? 'sceglie i dadi'
-      : v.puoFermarsi ? 'rilancia o si ferma' : `deve rilanciare: per entrare servono ${v.servono}`;
+      : v.puoFermarsi ? 'rilancia o si ferma' : `deve rilanciare: per ${v.servonoPer || 'entrare'} servono ${v.servono}`;
     return `${tocca(st, v.turn)} <small>${fa}</small>`;
   },
 
@@ -144,7 +144,7 @@ export default {
       return `${momento(frase, { turno: true })}<div class="dc-mano" role="group" aria-label="I dadi del lancio">${dadi}</div>${azioni([
         `<button class="btn" type="button" data-act="tieni"${s?.mossa ? '' : ' disabled'}>Tieni</button>`])}`;
     }
-    const frase = v.servono > v.puntiTurno ? `Per entrare servono ${v.servono}` : `${v.puntiTurno} nel turno`;
+    const frase = v.servono > v.puntiTurno ? `Per ${v.servonoPer || 'entrare'} servono ${v.servono}` : `${v.puntiTurno} nel turno`;
     return `${momento(frase, { turno: true })}${azioni([
       ha(st, 'fermati') ? `<button class="btn" type="button" data-act="fermati">Mi fermo</button>` : '',
       `<button class="btn${ha(st, 'fermati') ? ' chiaro' : ''}" type="button" data-act="lancia">Rilancia</button>`])}`;

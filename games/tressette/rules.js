@@ -67,12 +67,30 @@
 //   La partita finisce subito: vince la parte di chi si chiama fuori se il conto arriva al punteggio, altrimenti
 //   l'altra. Nella vista c'è soltanto quello che è successo (chi, con quanti punti, se bastano), a cose fatte.
 //
-// NON REALIZZATO (varianti o regole che le fonti descrivono, non fatte qui):
-// cappotto, stramazzo e simili (P: valgono più partite; W: cappotto 17 punti, «senza fonte»: le fonti divergono);
-// 4 punti se il compagno ha l'asso che manca al tris [W, «alcune varianti»]; annullare la smazzata con una mano
-// povera [W, formulazione ambigua]; codice alternativo di segnali (ribusso, «la meglio», «tutto fuori») [P];
-// tressette a 36 carte piemontese [W]; tressette in due «a pizzichino» con i pacchetti scoperti [PS]; tressette in
-// tre (col morto), terziglio, a perdere: altri giochi.
+// - Mano povera, variante `manoPovera` (solo in quattro) [MOD] Modiano, «Regole del tressette» (testo Centauria 2020,
+//   https://www.modiano.it, letto il 14/12/2026): «Nel caso in cui uno o più giocatori abbiano in mano un valore globale
+//   inferiore a 1 punto, tutte le carte vengono ritirate, rimescolate e distribuite di nuovo dallo stesso mazziere… È
+//   opportuno che il giocatore privo del punto necessario denunci la situazione prima dell'inizio della prima battuta.»
+//   Meno di un punto vuol dire nessun asso e al massimo due carte fra tre, due e figure (meno di 3 terzi). Qui il tavolo
+//   se ne accorge da sé e ridà subito (s.ridate conta quante volte, per la regia); nessuno vede le carte di prima.
+//   Predefinito «No»: P e PS non la citano, W la scrive in modo ambiguo. In due no: nessuna fonte la descrive e la mano
+//   cambia a ogni pescata.
+// - Cappotto, variante `cappotto` [BIB]: «Se una coppia subisce un cappotto (non fa punti) non guadagna neanche
+//   eventuali punti di buongioco»; lo stesso BetFlag (https://www.betflag.it, letto il 14/12/2026). Qui: la parte che
+//   finisce la smazzata con 0 punti di carte (ultima presa compresa) non segna le sue accuse (summary.cappotto).
+//   Predefinito «No»: P e W non la citano. Non vale per chi si chiama fuori (la smazzata non è finita).
+//
+// NON REALIZZATO (varianti o regole che le fonti descrivono, non fatte qui; decisioni del 14/12/2026 in
+// docs/gaming-hub/ricerca/regole-da-fonti-accertate.md §5):
+// i VALORI di cappotto, stramazzo e simili (P: valgono 2, 3, 6, 8 partite «per una bottiglia di vino»; W: cappotto 17
+// punti, «senza fonte»; BetFlag: una partita in più, «mai applicato nei tornei»; BIB: nessun premio): le fonti non
+// concordano e contano partite o poste, che qui non ci sono; 4 punti se il compagno ha l'asso che manca al tris (solo W,
+// «in altre varianti regionali», senza nota: P, BIB, Modiano e BetFlag tengono l'accusa nella mano di uno solo); codice
+// alternativo di segnali (ribusso, «la meglio», «tutto fuori»: solo P per intero); tressette a 36 carte piemontese
+// (solo W, senza note: è un altro mazzo); tressette in due «a pizzichino» con i pacchetti scoperti (un altro gioco: PS
+// da Lozupone 1981); tressette in tre (col morto: nessuna fonte dice come si contano i punti di ognuno), terziglio, a
+// perdere: altri giochi. Modiano dà anche un'altra penalità per chi si chiama fuori a torto (11 punti agli altri e il
+// suo punteggio azzerato): qui si segue P (perde).
 import { deck40, rankOf, suitOf, IT_SUITS, IT_SUIT_NAMES, perSeme } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
@@ -181,11 +199,21 @@ export function contoPrese(won, sum){
 }
 
 /** Nuova smazzata: cinque carte alla volta a cominciare da chi segue il mazziere. */
+/** Meno di un punto in mano (variante `manoPovera`): meno di 3 terzi, cioè nessun asso e al massimo due fra tre, due e figure. */
+export const manoPovera = (hand) => hand.reduce((t, c) => t + thirdsOf(c), 0) < 3;
+
 function newDeal(s, rng){
-  const stock = shuffle(deck40(), rng);
   const first = (s.dealer + 1) % s.n;
-  s.hands = Array.from({ length: s.n }, () => []);
-  for (let round = 0; round < 2; round++) for (let k = 0; k < s.n; k++) s.hands[(first + k) % s.n].push(...stock.splice(0, 5));
+  let stock;
+  s.ridate = 0;
+  for (;;){
+    stock = shuffle(deck40(), rng);
+    s.hands = Array.from({ length: s.n }, () => []);
+    for (let round = 0; round < 2; round++) for (let k = 0; k < s.n; k++) s.hands[(first + k) % s.n].push(...stock.splice(0, 5));
+    // [MOD] una mano sotto un punto: le carte si rimescolano e lo stesso mazziere le ridà (solo in quattro)
+    if (!(s.n === 4 && s.options.manoPovera && s.hands.some(manoPovera))) break;
+    s.ridate++;
+  }
   s.stock = stock;                                          // in quattro è vuoto, in due sono le 20 carte del monte
   s.trick = []; s.trickNo = 0; s.played = []; s.draws = []; s.accuse = []; s.lastTrick = null; s.summary = null;
   s.won = Array.from({ length: teams(s.n) }, () => []);
@@ -220,9 +248,12 @@ function finishTrick(s){
 function finishDeal(s, lastWinner){
   const acc = Array(teams(s.n)).fill(0);
   for (const a of s.accuse) acc[a.team] += a.points;
-  const sum = scoreDeal({ won: s.won, lastTeam: teamOf(s.n, lastWinner), accuse: acc });
+  let sum = scoreDeal({ won: s.won, lastTeam: teamOf(s.n, lastWinner), accuse: acc });
+  // [BIB] variante `cappotto`: chi non fa punti di carte non segna le accuse
+  const cappotto = s.options.cappotto ? sum.cards.flatMap((p, t) => (p === 0 && acc[t] ? [t] : [])) : [];
+  if (cappotto.length) sum = scoreDeal({ won: s.won, lastTeam: teamOf(s.n, lastWinner), accuse: acc.map((p, t) => (cappotto.includes(t) ? 0 : p)) });
   s.scores = s.scores.map((p, i) => p + sum.points[i]);
-  s.summary = { ...sum, deal: s.dealNo, tricks: s.tricks.slice() };
+  s.summary = { ...sum, deal: s.dealNo, tricks: s.tricks.slice(), ...(cappotto.length ? { cappotto } : {}) };
   s.turn = null;
   const top = Math.max(...s.scores);
   const first = s.scores.filter((p) => p === top).length;
@@ -264,6 +295,12 @@ export default {
       label: 'Ci si può chiamare fuori?',
       names: { [FUORI.no]: 'No', [FUORI.mano]: 'Sì, quando sei di mano' },
       help: 'Quando sei di mano puoi dire che hai già i punti per vincere (in 4, che li ha la tua coppia). Contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.' },
+    manoPovera: { default: false, values: [false, true], advanced: true, when: { seats: [4] },
+      label: 'Si ridanno le carte se una mano non vale un punto?', names: { false: 'No (di solito)', true: 'Sì' },
+      help: 'Se qualcuno ha meno di un punto in mano (nessun asso e al massimo due carte fra tre, due e figure), le carte si rimescolano e lo stesso mazziere le ridà.' },
+    cappotto: { default: false, values: [false, true], advanced: true,
+      label: 'Chi non fa punti perde le accuse?', names: { false: 'No (di solito)', true: 'Sì' },
+      help: 'Se una parte finisce la smazzata senza punti di carte, ha subito cappotto: non segna nemmeno le sue accuse.' },
   },
 
   setup({ seats, options, rng }){
@@ -337,7 +374,7 @@ export default {
    */
   view(s, seat){
     const v = {
-      phase: s.phase, turn: s.turn, leader: s.leader, dealer: s.dealer, seats: s.n, deal: s.dealNo,
+      phase: s.phase, turn: s.turn, leader: s.leader, dealer: s.dealer, seats: s.n, deal: s.dealNo, ridate: s.ridate || 0,
       trick: s.trick, lastTrick: s.lastTrick, trickNo: s.trickNo, tricksPerDeal: 40 / s.n,
       handCounts: s.hands.map((h) => h.length), stockCount: s.stock.length,
       tricks: s.tricks, played: s.played, draws: s.draws, accuse: s.accuse,
