@@ -430,7 +430,7 @@ const presaCirulla = (st) => {
 const cirulla = {
   posti: 2, seme: 'cirulla-22',
   passi: [
-    { dice: 'In tavola ci sono 4 carte. Si prende la carta uguale, la somma, oppure le carte che con la tua fanno 15.', mostra: '.sc-tavola' },
+    { dice: 'In tavola ci sono 4 carte. Con una carta prendi quella uguale, la somma, oppure le carte che con lei fanno 15.', mostra: '.sc-tavola' },
     { dice: (st) => `Le tue 3 carte sommano ${(st.view.hand || []).reduce((t, c) => t + rankOf(c), 0)}: con 9 o meno bussi e fai 3 scope. Le carte restano scoperte.`,
       mossa: (st) => mosse(st, 'bussa').find((a) => a.valore == null) || null, mostra: '[data-act="bussa"]' },
     { dice: (st, a) => (rankOf(a.card) === 1 && a.take?.length > 1 ? 'Se in tavola non c’è un asso, l’asso prende tutte le carte: è scopa.' : dice15(st, a)), mossa: presaCirulla },

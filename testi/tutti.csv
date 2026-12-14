@@ -5388,7 +5388,7 @@
 35-prova-burraco#120edbbb,Giro di prova · Burraco,frase,"Il turno finisce con uno scarto. Tocca {1}, poi gli scarti.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-burraco#8de31357,Giro di prova · Burraco,frase,Giocano gli altri tre.,,
 35-prova-burraco#6f04595a,Giro di prova · Burraco,frase,Un gioco di almeno 7 carte è un burraco. Per chiudere devi aver preso il pozzetto e fatto almeno un burraco. Si gioca fino a {1} punti.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
-35-prova-cirulla#3fffb133,Giro di prova · Cirulla,frase,"In tavola ci sono 4 carte. Si prende la carta uguale, la somma, oppure le carte che con la tua fanno 15.",,
+35-prova-cirulla#e2d2c3f7,Giro di prova · Cirulla,frase,"In tavola ci sono 4 carte. Con una carta prendi quella uguale, la somma, oppure le carte che con lei fanno 15.",,
 35-prova-cirulla#adf8d5b7,Giro di prova · Cirulla,frase,Le tue 3 carte sommano {1}: con 9 o meno bussi e fai 3 scope. Le carte restano scoperte.,,"Lascia {1}: il programma ci mette un valore. {1} = (st.view.hand || []).reduce((t, c) => t + rankOf(c), 0)"
 35-prova-cirulla#9a4cfa12,Giro di prova · Cirulla,frase,"Se in tavola non c’è un asso, l’asso prende tutte le carte: è scopa.",,
 35-prova-cirulla#535ed8f5,Giro di prova · Cirulla,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
