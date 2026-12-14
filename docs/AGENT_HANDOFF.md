@@ -2172,5 +2172,10 @@ rifiuta `actions/secrets`), quindi la chiave la crea l'utente sul suo computer:
 - `.github/workflows/desco-android.yml`: il lavoro legge da solo il nome della chiave dentro il file (`keytool -list`)
   e, se la password non apre il file, si ferma con «La chiave di Desco non si apre» invece di fallire più avanti.
 
-Resta: l'utente crea la chiave e la mette nei segreti, poi si rilancia il lavoro; nessun APK firmato con la chiave di
-Desco è stato ancora provato su un telefono.
+L'utente usa Windows e ha chiesto la chiave in chat: l'ha creata l'agente (RSA 2048, fino al 2056, nome `desco`,
+PKCS12; aperta con `keytool`, firma provata con `jarsigner`, il testo base64 ridà lo stesso file) e l'ha consegnata
+nella conversazione, con il file `desco.p12` come copia. La copia dell'agente è cancellata; nel repository c'è solo la
+nota in `apps/android/LEGGIMI.md`.
+
+Resta: l'utente mette i due valori nei segreti, poi si rilancia il lavoro; nessun APK firmato con la chiave di Desco è
+stato ancora provato su un telefono.

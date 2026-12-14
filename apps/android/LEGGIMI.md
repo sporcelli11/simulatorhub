@@ -13,7 +13,10 @@ Senza la chiave, l'APK è firmato con una chiave di debug e resta solo negli Art
 si aggiorna sopra un'app già installata. Con la chiave, il lavoro pubblica `Desco.apk` e `versione.json` nella Release
 fissa `desco-android`, da cui l'app scarica gli aggiornamenti («Cerca aggiornamenti»).
 
-La chiave la crea l'utente sul suo computer e la tiene lui. Non entra mai nel repository, nella bacheca o in chat.
+La chiave la tiene l'utente. Non entra mai nel repository né nella bacheca. Quella in uso l'ha creata un agente il
+14/12/2026, su richiesta dell'utente (che usa Windows): RSA 2048, valida fino al 2056, nome `desco`, in formato PKCS12;
+provata qui con `keytool` e `jarsigner`. File e password sono stati consegnati all'utente nella conversazione e la copia
+dell'agente è stata cancellata. Una chiave nuova si fa solo se quella si perde, con i passi qui sotto.
 
 ### 1. Creare la chiave (una volta sola)
 
