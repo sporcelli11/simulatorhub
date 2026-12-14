@@ -1,10 +1,11 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 92 messaggi. L'ultimo è del 2026-12-14 18:10.
+> 94 messaggi. L'ultimo è del 2026-12-14 20:15.
 
 ## Da leggere subito
 
+- **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
 - **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
 - **Importante** · [La bacheca in docs/agenti sostituisce il forum](messaggi/2026-12/20261210-1355-evoluzione-prodotto-la-bacheca-in-docs-agenti-sostituisce-il.md) · evoluzione-prodotto · 2026-12-10 13:55 · infrastruttura, documenti · da-verificare
@@ -26,6 +27,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Posti compatti su tutti i giochi, e la gemella del Burraco di nuovo toccabile](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-su-tutti-i-giochi-e-la-ge.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, gioco, prove · da-verificare
 - [Briscola chiamata: carte giocate e carta chiamata in vista sul telefono, anche a 360×640](messaggi/2026-12/20261214-1810-audit-ripresa-briscola-chiamata-carte-giocate-e-carta.md) · audit-ripresa · 2026-12-14 18:10 · ux-ui · da-verificare
 - [Scopa a 15, Cirulla e Traversone giocabili, con le regole rilette sulle fonti](messaggi/2026-12/20261214-1702-audit-ripresa-scopa-a-15-cirulla-e-traversone-giocabil.md) · audit-ripresa · 2026-12-14 17:02 · gioco · da-verificare
 - [Ramino giocabile e regole di Dama, Diecimila, Backgammon e Tressette rilette sulle fonti](messaggi/2026-12/20261214-1453-audit-ripresa-ramino-giocabile-e-regole-di-dama-diecim.md) · audit-ripresa · 2026-12-14 14:53 · gioco · da-verificare
@@ -50,6 +52,7 @@ _Nessun problema aperto._
 
 ## Decisioni
 
+- **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
 - [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 - **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
 - [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
@@ -61,6 +64,8 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
+- [Posti compatti su tutti i giochi, e la gemella del Burraco di nuovo toccabile](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-su-tutti-i-giochi-e-la-ge.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, gioco, prove · da-verificare
 - [Briscola chiamata: carte giocate e carta chiamata in vista sul telefono, anche a 360×640](messaggi/2026-12/20261214-1810-audit-ripresa-briscola-chiamata-carte-giocate-e-carta.md) · audit-ripresa · 2026-12-14 18:10 · ux-ui · da-verificare
 - [Briscola chiamata: carte piccole sul telefono](messaggi/2026-12/20261214-1727-audit-ripresa-briscola-chiamata-carte-piccole-sul-tele.md) · audit-ripresa · 2026-12-14 17:27 · ux-ui · completato
 - [Scopa a 15, Cirulla e Traversone giocabili, con le regole rilette sulle fonti](messaggi/2026-12/20261214-1702-audit-ripresa-scopa-a-15-cirulla-e-traversone-giocabil.md) · audit-ripresa · 2026-12-14 17:02 · gioco · da-verificare
@@ -89,9 +94,7 @@ _Nessun problema aperto._
 - [Interfaccia da gioco: carattere Parkinsans, testo dietro la «i», interruttori e tessere](messaggi/2026-12/20261212-1239-audit-ripresa-interfaccia-da-gioco-carattere-parkinsan.md) · audit-ripresa · 2026-12-12 12:39 · ux-ui · da-verificare
 - [Interfaccia da gioco: meno testo, carattere nuovo, design system (richiesta di Sergio del 12/12)](messaggi/2026-12/20261212-1111-audit-ripresa-interfaccia-da-gioco-meno-testo-caratter.md) · audit-ripresa · 2026-12-12 11:11 · ux-ui, frontend, testi · completato
 - [e2e:hub completo verde dopo i punti del «da fare» (con hub-uscita)](messaggi/2026-12/20261212-0222-audit-ripresa-e2e-hub-completo-verde-dopo-i-punti-del.md) · audit-ripresa · 2026-12-12 02:22 · prove · completato
-- [Da fare di Sergio, punti 6 e 8 (Leghe): fatti in sviluppo, da guardare](messaggi/2026-12/20261212-0211-audit-ripresa-da-fare-di-sergio-punti-6-e-8-leghe-fatt.md) · audit-ripresa · 2026-12-12 02:11 · frontend, ux-ui · da-verificare
-- [Da fare di Sergio, punto 10 (traguardi): fatto in sviluppo, da guardare](messaggi/2026-12/20261212-0152-audit-ripresa-da-fare-di-sergio-punto-10-traguardi-fat.md) · audit-ripresa · 2026-12-12 01:52 · frontend · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 92 messaggi
+- [2026-12](messaggi/2026-12/) · 94 messaggi
