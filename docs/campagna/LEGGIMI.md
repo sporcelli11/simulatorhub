@@ -1,14 +1,17 @@
 # Campagna di lancio di Desco
 
-Piano della campagna social di lancio per Natale (Reels, TikTok, Stories), preparato il 06/12/2026 per Sergio.
-È un piano: **nessun contenuto è stato ancora generato** e nessun credito Higgsfield è stato speso per questa campagna.
+Piano della campagna social di lancio per Natale (Reels, TikTok, Stories), preparato il 06/12/2026 per Sergio e
+**aggiornato il 15/12/2026** sul Desco di oggi: schermate rifatte, funzioni e limiti allineati al codice, calendario nuovo
+come proposta. È un piano: **nessun contenuto è stato ancora generato** e nessun credito Higgsfield è stato speso per
+questa campagna. Strategia, piano ridotto e regola dei crediti sono decisioni di Sergio e non sono cambiati.
 
 | File | Che cosa c'è |
 |---|---|
-| [`pagina/index.html`](pagina/index.html) | La pagina completa, con le schermate vere: audit delle funzioni, pain point, classifica, idee, storyboard, prompt, costi. Si apre nel browser (scaricare la cartella `pagina/` intera). Copia privata: https://claude.ai/artifact/RsPM7TgKFWJVM4VJkzVJ9k |
+| [`pagina/index.html`](pagina/index.html) | La pagina completa, con le schermate vere: audit delle funzioni, pain point, classifica, idee, storyboard, prompt, costi. Si apre nel browser (scaricare la cartella `pagina/` intera). La copia privata https://claude.ai/artifact/RsPM7TgKFWJVM4VJkzVJ9k è ferma al 06/12: vale quella del repository |
 | [`contenuti.md`](contenuti.md) | 18 Reels/TikTok, 5 UGC, 3 cinematici, trailer, calendario: gancio, scene, didascalia, invito, clip usate |
 | [`prompt-higgsfield.md`](prompt-higgsfield.md) | Stile comune, 11 personaggi e 34 clip (fotogramma + movimento), in inglese |
 | [`prompt-ricerca-nome.md`](prompt-ricerca-nome.md) | Prompt per un altro agente sulla ricerca del nome (marchi, domini). Il nome scelto poi è Desco |
+| [`../../tools/campagna/schermate.mjs`](../../tools/campagna/schermate.mjs) | Rifà le schermate di `pagina/img` dal Desco di oggi (sotto, «Schermate») |
 
 ## Strategia in breve
 
@@ -43,7 +46,10 @@ I 14 contenuti del piano ridotto, in ordine: 1 POV: in 8 con un mazzo · 2 I fag
 11 Manca il quarto: Nonna Ada · 12 Organizzare una partita nel 2026 · 13 Il cugino che non torna · 14 Montaggio finale
 e reazione vera.
 
-Il calendario della pagina (11-24 dicembre) è quello iniziale: va rifatto sulle date nuove prima di partire.
+Il calendario del 06/12 (11-24 dicembre) è superato. La pagina e `contenuti.md` hanno una **proposta del 15/12, da
+approvare**: dal 19 dicembre al 6 gennaio, con i 14 contenuti del piano ridotto nello stesso ordine (i due nuovi sulla
+distanza vanno ancora scritti). Regge solo se casting e pilota partono entro il 17/12. La stima dei crediti della pagina
+resta quella del 06/12, fatta sul calendario di allora.
 
 ## Regola dei crediti Higgsfield
 
@@ -55,6 +61,43 @@ Il calendario della pagina (11-24 dicembre) è quello iniziale: va rifatto sulle
 
 ## Prima di pubblicare
 
-- Rifare le schermate: in `pagina/img/` l'app mostra ancora il vecchio nome «Tavolata» e l'aspetto precedente.
-- Marchio e dominio «Desco» da verificare (UIBM/EUIPO, classi 9, 28, 41).
-- Provare il prodotto su telefoni e TV veri, e il gioco a distanza su reti vere.
+- Marchio e dominio «Desco» da verificare (UIBM/EUIPO, classi 9, 28, 41). La TV del tavolo mostra l'indirizzo del sito:
+  se il dominio cambia, le schermate si rifanno con `SITO=<nuovo dominio>` (sotto).
+- Prove vere: il 14/12 Sergio ha visto il tavolo su una TV vera («si vede bene»). Il Chromecast diceva «Browser troppo
+  vecchio»: corretto il 14/12 e provato con il Chromium del Chromecast, **non ancora su un Chromecast vero**. Da provare:
+  AirPlay, iPhone (DA VERIFICARE SU IPHONE), la TV Samsung, una serata con un gruppo vero, il gioco da case diverse su
+  reti vere.
+- Le registrazioni dello schermo da montare nei video sono ancora da fare (sezione «Produzione» della pagina): l'aspetto
+  è quello definitivo, si possono fare adesso.
+- «Gratis» solo con il via di Sergio: oggi Desco è gratuito come scelta di lancio, non come promessa (G19). Mai «gratis
+  per sempre», «senza pubblicità», «niente acquisti».
+
+## Novità di Desco dal 06/12 che la campagna può usare (da decidere)
+
+Proposte, non cambi al piano: le sceglie Sergio.
+
+- **28 giochi invece di 11**, tra cui **Quiz delle feste** (da 2 a 30, domande di Natale), Mimi, Nomi, cose, città e
+  il Gioco dell'oca per i gruppi grandi; Dama, Scacchi, Domino, Backgammon e Diecimila non sono più «in arrivo».
+- **La TV legge ad alta voce i numeri della Tombola**: risponde al «nonno che non sente il numero» di R13. Non ancora
+  provato su TV vere.
+- **Il computer c'è anche nella Tombola**.
+- **«Fai un giro di prova»** in ogni gioco: una partita guidata che insegna le regole giocando (U5 «Ti insegno la scopa in
+  30 secondi»).
+- **Nessuno bara**: a fine partita il tavolo manda a tutti la prova del mazzo sigillato (R2 e R7, chi sbircia).
+- **Cucù con il re e il cavallo scoperti** (G23): il re blocca lo scambio, il cavallo lo fa saltare.
+- **Regia sulla TV**: la frase del momento e gli annunci (Ambo, Scopa, Cucù) si vedono bene anche da lontano.
+
+## Schermate
+
+`pagina/img/` ha 22 schermate rifatte il 15/12 (TV 1600×900, telefono 600×1290), 4 nuove: `tombola-tv-ambo`,
+`quiz-tv-partita`, `quiz-tel1-partita`, `p-tavolo-invita`. Si rifanno con:
+
+```sh
+npm run build
+node tools/campagna/schermate.mjs            # tutte; oppure: pagine tombola cucu scopa sm quiz solo
+```
+
+Lo strumento apre partite di prova sul server di sviluppo con mosse a caso, quindi ogni giro dà momenti diversi: le
+didascalie della pagina sono scritte per valere comunque. Le immagini si guardano prima di metterle nel repository.
+Sulla TV si legge l'indirizzo del sito pubblicato (il browser lo vede sul computer locale, con un ponte https sulla
+porta 443: servono openssl e i permessi per quella porta); senza, si legge 127.0.0.1 e lo strumento lo dice.

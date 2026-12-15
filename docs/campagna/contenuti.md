@@ -1,8 +1,32 @@
 # Contenuti della campagna
 
-Generato dalla pagina `pagina/index.html`. Le sigle A.. e C.. sono le clip in `prompt-higgsfield.md`.
+Generato dalla pagina `pagina/index.html`. Le sigle A.. e C.. sono le clip in `prompt-higgsfield.md`. Aggiornato il
+15/12/2026: calendario nuovo (proposta), frasi dell'app come sono oggi.
 
-## Calendario (11-24 dicembre)
+## Calendario (proposta del 15/12, da approvare)
+
+Dal 19 dicembre all'Epifania, con i 14 contenuti del piano ridotto nello stesso ordine. Regge solo se casting e pilota
+partono entro il 17/12. I due contenuti sulla distanza sono ancora da scrivere.
+
+| Giorno | Contenuto | Storie | Obiettivo |
+|---|---|---|---|
+| sab 19 dic | R1 POV: in 8 con un mazzo | Sondaggio «40 carte?» | Riconoscimento |
+| dom 20 dic | R14 I fagioli della tombola | Quiz «il 90?» | Condivisione |
+| lun 21 dic | Trailer «A Natale c'è posto per tutti» | Come si comincia, 3 schermate | Lancio |
+| mar 22 dic | R6 L'amico che non vede | Quiz «chi sbircia?» | Spiegare il prodotto |
+| mer 23 dic | «Quest'anno non scendo» (distanza, da scrivere) | Box «chi gioca da lontano?» | Emozione |
+| gio 24 dic | R13 Tombola col nonno | «Stasera tenete pronta la TV» | Prova la sera stessa |
+| ven 25 dic | Niente video: auguri | Repost di chi gioca | Presenza |
+| sab 26 dic | R11 Da noi si fa così | Box regole regionali | Commenti |
+| dom 27 dic | R4 Il tavolo troppo piccolo | Repost | Riconoscimento |
+| lun 28 dic | «La nonna in Puglia, il nipote a Berlino» (distanza, da scrivere) | Sondaggio «giocate con qualcuno lontano?» | Emozione |
+| mar 29 dic | R15 Manca il quarto: Nonna Ada | Sondaggio «battereste Nonna Ada?» | Prova contro il computer |
+| mer 30 dic | R10 Organizzare una partita nel 2026 | Come si comincia (di nuovo) | Salvataggi per Capodanno |
+| gio 31 dic | R16 Il cugino che non torna | Auguri di fine anno | Emozione |
+| sab 2 gen | W1 E se a Natale sparissero le carte? | Sondaggio | Condivisione |
+| mer 6 gen | R18 Montaggio + R17 reazione vera | L'ultima tombola delle feste | Prova all'Epifania |
+
+## Calendario del 06/12 (superato)
 
 | Giorno | Contenuto | Storie | Obiettivo |
 |---|---|---|---|
@@ -129,7 +153,7 @@ Generato dalla pagina `pagina/index.html`. Le sigle A.. e C.. sono le clip in `p
 - Scene:
   - A07 Sofia sbircia, Davide si chiude
   - Testo: «Sulla TV non c'è la mano di nessuno. Nemmeno per sbaglio.»
-  - TV vera del salotto: «Le carte restano sui telefoni»
+  - TV vera della Scopa: solo la tavola, la mano di nessuno
 - Didascalia: Le carte non passano dalla TV né dagli altri telefoni.
 - Invito: Tagga lo sbirciatore.
 - Clip AI: A07
@@ -230,7 +254,7 @@ Generato dalla pagina `pagina/index.html`. Le sigle A.. e C.. sono le clip in `p
 - Scene:
   - A27 tre amici e il gatto sulla sedia vuota
   - Testo: «Al quarto posto c'è Nonna Ada.»
-  - Salotto vero: Nonna Ada e Zio Pino, computer
+  - Tavolo vero sul telefono: Nonna Ada e Zio Pino, computer
   - Testo: «È il computer. E non perdona.»
 - Didascalia: Il computer prende i posti che mancano. Si chiama Nonna Ada.
 - Invito: Sfida Nonna Ada: link in bio.
@@ -329,9 +353,9 @@ Generato dalla pagina `pagina/index.html`. Le sigle A.. e C.. sono le clip in `p
 - Gancio: Il mio ragazzo non ha mai giocato a scopa.
 - Scene:
   - A30 lui confuso
-  - Regole vere in breve: «Se puoi prendere, devi prendere»
+  - Regole vere: «Se si può prendere, si deve prendere», poi «Fai un giro di prova»
   - Partita contro il computer, poi con lei
-- Didascalia: Regole in breve sul telefono e solo mosse valide: impara giocando.
+- Didascalia: Regole in breve, un giro di prova guidato e solo mosse valide: impara giocando.
 - Invito: Salva per chi deve imparare.
 - Clip AI: A30
 
