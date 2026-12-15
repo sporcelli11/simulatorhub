@@ -7,7 +7,7 @@
 // Il browser parte senza le variabili del proxy dell'ambiente: con il proxy andava al sito vero.
 // Le mosse sono a caso (come tools/e2e/hub-giochi.mjs): ogni giro dà partite diverse; si guardano le immagini prima di
 // metterle nel repository. Gli aiuti della prima volta sono già «visti», per non coprire il tavolo.
-// Uso: node tools/campagna/schermate.mjs [pagine tombola cucu scopa sm quiz solo]   (senza nomi: tutte)
+// Uso: node tools/campagna/schermate.mjs [pagine tombola cucu scopa sm quiz solo tv]   (senza nomi: tutte)
 //      OUT=<cartella> per scrivere altrove (di base docs/campagna/pagina/img). SITO=<nome> per un altro indirizzo.
 import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -241,6 +241,23 @@ const SCENE = {
     for (let k = 0; k < 25 && !(await mie.count()); k++) await p.waitForTimeout(400);
     await p.waitForTimeout(800);
     await foto(p, 'solo-briscola');
+  },
+  // come si mette il tavolo sulla TV (cast.js): su iPhone il browser non manda una pagina sola alla TV, quindi «TV»
+  // apre l'aiuto con AirPlay; sul computer collegato alla TV, «Usa questo schermo come TV» e poi «Come si fa»
+  async tv(){
+    const ip = await pagina({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true, userAgent: pw.devices['iPhone 13'].userAgent }, 'iPhone');
+    await ip.context().addInitScript(() => { try { delete window.PresentationRequest; } catch { /* */ } });
+    await apriTavolo(ip, 'scopa');
+    await ip.click('[data-act="dove"][data-val="tv"]');
+    await ip.waitForSelector('#aiuto-tv[open]'); await ip.waitForTimeout(600);
+    await foto(ip, 'tv-tel-aiuto');
+    const tv = await tvPagina();
+    await tv.goto(`${base}/`); await tv.click('[data-act="schermo-tavolo"]');
+    await tv.waitForSelector('.tv-salotto'); await tv.waitForTimeout(1500);
+    await foto(tv, 'tv-tv-schermo');
+    await tv.click('[data-act="come-tv"]');
+    await tv.waitForSelector('#aiuto-tv[open]'); await tv.waitForTimeout(600);
+    await foto(tv, 'tv-tv-come');
   },
 };
 

@@ -10,6 +10,7 @@ questa campagna. Strategia, piano ridotto e regola dei crediti sono decisioni di
 | [`pagina/index.html`](pagina/index.html) | La pagina completa, con le schermate vere: audit delle funzioni, pain point, classifica, idee, storyboard, prompt, costi. Si apre nel browser (scaricare la cartella `pagina/` intera). La copia privata https://claude.ai/artifact/RsPM7TgKFWJVM4VJkzVJ9k è ferma al 06/12: vale quella del repository |
 | [`contenuti.md`](contenuti.md) | 18 Reels/TikTok, 5 UGC, 3 cinematici, trailer, calendario: gancio, scene, didascalia, invito, clip usate |
 | [`prompt-higgsfield.md`](prompt-higgsfield.md) | Stile comune, 11 personaggi e 34 clip (fotogramma + movimento), in inglese |
+| [`piano-800-crediti.md`](piano-800-crediti.md) | Proposta del 15/12 per gli 800 crediti messi a disposizione da Sergio: prezzi verificati, voce nei video, il tavolo sulla TV, piano per fasi |
 | [`prompt-ricerca-nome.md`](prompt-ricerca-nome.md) | Prompt per un altro agente sulla ricerca del nome (marchi, domini). Il nome scelto poi è Desco |
 | [`../../tools/campagna/schermate.mjs`](../../tools/campagna/schermate.mjs) | Rifà le schermate di `pagina/img` dal Desco di oggi (sotto, «Schermate») |
 
@@ -53,11 +54,13 @@ resta quella del 06/12, fatta sul calendario di allora.
 
 ## Regola dei crediti Higgsfield
 
-- **Tetto massimo: 1.200 crediti per tutta la campagna** (Sergio, 06/12).
+- **Tetto massimo: 1.200 crediti per tutta la campagna** (Sergio, 06/12). Il 15/12 Sergio ha messo a disposizione
+  **800 crediti**: proposta di piano, prezzi verificati quel giorno e voci in [`piano-800-crediti.md`](piano-800-crediti.md).
 - **Nessuna generazione senza il via esplicito di Sergio.** Primo via da chiedere: casting + video pilota R1
-  (circa 230 crediti), poi si mostra il risultato e il costo vero prima di andare avanti.
+  (circa 230 crediti con le stime del 06/12, circa 190 con quelle del 15/12), poi si mostra il risultato e il costo vero prima di andare avanti.
 - Prezzi visti il 06/12 (cambiano: ricontrollare): MAGI-2 1080p 2,5 cr/s; Seedance 2.0 720p 4,5 cr/s; Seedance 2.5
-  720p 7 cr/s; Cinema Studio 3.0 720p 5 cr/s; immagine gpt_image_2_6 0,75; Marketing Studio 15 s 75.
+  720p 7 cr/s; Cinema Studio 3.0 720p 5 cr/s; immagine gpt_image_2_6 0,75; Marketing Studio 15 s 75. Il 15/12 erano
+  uguali, tranne l'immagine (1 credito).
 
 ## Prima di pubblicare
 

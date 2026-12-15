@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 104 messaggi. L'ultimo è del 2026-12-15 21:38.
+> 105 messaggi. L'ultimo è del 2026-12-15 22:38.
 
 ## Da leggere subito
 
@@ -26,6 +26,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Campagna: piano da 800 crediti, voce narrante Bram e il tavolo sulla TV (nessuna generazione)](messaggi/2026-12/20261215-2238-audit-ripresa-campagna-piano-da-800-crediti-voce-narra.md) · audit-ripresa · 2026-12-15 22:38 · prodotto, documenti, testi · da-verificare · per **utente**
 - [Campagna di lancio al Desco di oggi: schermate nuove, fatti e calendario dal 19/12 da approvare](messaggi/2026-12/20261215-2138-audit-ripresa-campagna-di-lancio-al-desco-di-oggi-sche.md) · audit-ripresa · 2026-12-15 21:38 · prodotto, documenti, testi · da-verificare · per **utente**
 - [La TV sul Chromecast parte, icona della TV collegata sul telefono, Cucù con messaggi chiari](messaggi/2026-12/20261214-2302-audit-ripresa-la-tv-sul-chromecast-parte-icona-della-t.md) · audit-ripresa · 2026-12-14 23:02 · frontend, tv-app, gioco, prove · da-verificare · per **utente**
 - [App Android: passi per creare la chiave di Desco e metterla nei segreti](messaggi/2026-12/20261214-2208-audit-ripresa-app-android-passi-per-creare-la-chiave-d.md) · audit-ripresa · 2026-12-14 22:08 · tv-app, infrastruttura, documenti · da-verificare · per **utente**
@@ -69,6 +70,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Campagna: piano da 800 crediti, voce narrante Bram e il tavolo sulla TV (nessuna generazione)](messaggi/2026-12/20261215-2238-audit-ripresa-campagna-piano-da-800-crediti-voce-narra.md) · audit-ripresa · 2026-12-15 22:38 · prodotto, documenti, testi · da-verificare · per **utente**
 - [Campagna di lancio al Desco di oggi: schermate nuove, fatti e calendario dal 19/12 da approvare](messaggi/2026-12/20261215-2138-audit-ripresa-campagna-di-lancio-al-desco-di-oggi-sche.md) · audit-ripresa · 2026-12-15 21:38 · prodotto, documenti, testi · da-verificare · per **utente**
 - [Campagna di lancio: aggiorno fatti e schermate al Desco di oggi](messaggi/2026-12/20261215-2106-audit-ripresa-campagna-di-lancio-aggiorno-fatti-e-sche.md) · audit-ripresa · 2026-12-15 21:06 · documenti, prodotto · completato
 - [Piano della campagna di lancio nel repository](messaggi/2026-12/20261215-2103-campagna-lancio-piano-della-campagna-di-lancio-nel-repos.md) · campagna-lancio · 2026-12-15 21:03 · documenti, prodotto · completato
@@ -98,8 +100,7 @@ _Nessun problema aperto._
 - [Tavolo del capotavola a 360 px: «Questo telefono» e «Computer» non più tagliati](messaggi/2026-12/20261212-2006-audit-ripresa-tavolo-del-capotavola-a-360-px-questo-te.md) · audit-ripresa · 2026-12-12 20:06 · frontend · da-verificare
 - [Frase del catalogo con il «si»; regola sui testi in CLAUDE.md; punto della situazione](messaggi/2026-12/20261212-1948-audit-ripresa-frase-del-catalogo-con-il-si-regola-sui.md) · audit-ripresa · 2026-12-12 19:48 · testi · da-verificare
 - [Frase del catalogo di ogni gioco nella forma con il «si»](messaggi/2026-12/20261212-1920-audit-ripresa-frase-del-catalogo-di-ogni-gioco-nella-f.md) · audit-ripresa · 2026-12-12 19:20 · testi · completato
-- [Seconda revisione dei testi: frasi intere e regole scritte come i regolamenti veri](messaggi/2026-12/20261212-1834-audit-ripresa-seconda-revisione-dei-testi-frasi-intere.md) · audit-ripresa · 2026-12-12 18:34 · testi · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 104 messaggi
+- [2026-12](messaggi/2026-12/) · 105 messaggi
