@@ -2224,3 +2224,28 @@ interrompevano la partita).
 
 Resta: provare con il Chromecast vero che la pagina parta; a 360×640, con la riga accesa e «Carla ha il re», l'ultima
 riga sotto la carta si legge scorrendo.
+
+### Passo 94 · 15/12/2026 · sveglia del tavolo in loop (limite delle scritture di Cloudflare) · agente `sveglia-tavolo`
+
+Il 15/12/2026, tra le 03:00 e le 04:35 UTC circa, un solo tavolo (Durable Object `Table`) ha fatto suonare l'allarme
+ogni 39 ms circa, con una scrittura SQLite a giro: superato il limite gratuito di 100.000 righe scritte al giorno.
+
+**Causa** (`services/table/src/durable.js`, prima della correzione): `save()` metteva la sveglia a
+`min(wakeAt, retry, touchedAt + idleTtlMs)`. Un tavolo con un collegamento ancora aperto (una TV lasciata accesa: i
+ping hanno la risposta automatica e non toccano `touchedAt`) superava le 6 ore di inattività e la chiusura finiva nel
+passato; `alarm()` non chiudeva il tavolo (`isExpired` vuole zero collegamenti), chiamava `save()`, che scriveva lo
+stato e rimetteva la sveglia alla stessa ora passata: allarme subito, all'infinito. La data fissa nei registri è con
+ogni probabilità l'ora della sveglia, sempre la stessa perché `touchedAt` non cambiava. Nel nostro codice non c'era un
+`console.log` a ogni giro.
+
+**Correzione**:
+- `prossimaSveglia()` in `services/table/src/table.js`: mai prima di `now + SVEGLIA.minMs` (1 secondo); con la
+  chiusura già passata si ricontrolla dopo 30 minuti; `wakeAt` conta `botAt` solo in partita.
+- `durable.js`: scrive il tavolo solo se è cambiato e rimette la sveglia solo se l'ora è diversa; rete di sicurezza
+  (più di 120 sveglie in 60 secondi senza messaggi → `deleteAlarm`, un solo `console.warn`, riparte al primo messaggio
+  o collegamento); senza tavolo l'allarme si cancella.
+- Prova: `test/table/sveglia.test.mjs`. Lo stesso scenario sul codice vecchio: 138.462 giri e 138.462 scritture in 90
+  minuti; ora al più 4 giri e al più una scrittura.
+
+Non verificato in produzione (L0 soltanto). Da guardare: anche la `Lega` (`services/lega/src/durable.js`) mette la
+sveglia con `Math.min(l.fine, scadenzaDati(l))` senza un minimo nel futuro; in produzione il suo traffico era normale.

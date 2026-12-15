@@ -6,7 +6,10 @@
 // INTESTAZIONE_SESSIONE (impronta della sessione) lette dalla sessione (services/api/src/sessione-tavolo.js); il
 // Worker toglie sempre quelle mandate dal browser e il Durable Object non è raggiungibile direttamente dai browser.
 // A fine partita di lega il tavolo consegna il rapporto alla lega (leghePoi, services/lega/src/lega.js).
-import { createTable, handle, stateFor, tick, presence, wakeAt, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, TABLE_LIMITS, PENDING } from './table.js';
+// Ogni scrittura nello storage conta nel limite giornaliero di Cloudflare: il tavolo scrive solo ciò che è cambiato,
+// la sveglia è sempre nel futuro (prossimaSveglia, table.js) e, se suona troppo spesso senza che nessuno scriva,
+// smette di riprogrammarsi (SVEGLIA.maxPerFinestra, incidente del 15/12/2026).
+import { createTable, handle, stateFor, tick, presence, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, SVEGLIA, PENDING } from './table.js';
 import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
 
@@ -22,21 +25,28 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 export class Table {
   constructor(ctx, env){
     this.ctx = ctx; this.env = env; this.table = undefined; this.queue = Promise.resolve(); this.leghe = legheDa(env); this.scrivendo = null;
+    // ultimo stato scritto e ultima sveglia messa (per non riscriverli uguali); allarmi recenti e rete di sicurezza
+    this.salvato = undefined; this.sveglia = undefined; this.allarmi = []; this.fermo = false;
     if (typeof ctx.setWebSocketAutoResponse === 'function' && typeof globalThis.WebSocketRequestResponsePair === 'function')
       ctx.setWebSocketAutoResponse(new globalThis.WebSocketRequestResponsePair(PING, PONG));
   }
   serial(fn){ const run = this.queue.then(fn, fn); this.queue = run.catch(() => {}); return run; }
-  async load(){ if (this.table === undefined) this.table = (await this.ctx.storage.get('table')) || null; return this.table; }
+  async load(){
+    if (this.table === undefined){ this.table = (await this.ctx.storage.get('table')) || null; this.salvato = this.table ? JSON.stringify(this.table) : undefined; }
+    return this.table;
+  }
+  /** Arriva qualcosa da un telefono o da una TV: la rete di sicurezza della sveglia riparte da zero. */
+  attivo(){ this.allarmi = []; this.fermo = false; }
   async save(){
-    await this.ctx.storage.put('table', this.table);
-    const idle = this.table.touchedAt + TABLE_LIMITS.idleTtlMs;
+    const ora = JSON.stringify(this.table);
+    if (ora !== this.salvato){ await this.ctx.storage.put('table', this.table); this.salvato = ora; }
     const now = Date.now();
-    const wake = wakeAt(this.table, now);          // mossa del computer, oppure il capotavola scollegato da troppo
-    // partite da scrivere: subito, oppure (dopo un errore del database) a scriviDopo; l'allarme fa da riserva
-    const pending = this.table.daScrivere?.length > 0, dopo = this.table.scriviDopo ?? 0;
-    const retry = pending ? (dopo > now ? dopo : now + PENDING.retryMs) : null;
-    await this.ctx.storage.setAlarm(Math.min(...[wake, retry, idle].filter((x) => x != null)));
-    if (pending && dopo <= now) this.scriviPartite();
+    // mossa del computer, scadenze, partite da scrivere (l'allarme fa da riserva) e chiusura: sempre nel futuro
+    if (!this.fermo){
+      const quando = prossimaSveglia(this.table, now);
+      if (quando !== this.sveglia){ await this.ctx.storage.setAlarm(quando); this.sveglia = quando; }
+    }
+    if (this.table.daScrivere?.length > 0 && (this.table.scriviDopo ?? 0) <= now) this.scriviPartite();
   }
   /** Scrive le partite in coda (fuori dalla coda dei messaggi: il tavolo non aspetta il database). */
   scriviPartite(){
@@ -83,6 +93,7 @@ export class Table {
   }
   async fetch(request){
     const url = new URL(request.url);
+    this.attivo();
     if (url.pathname.endsWith('/crea')) return this.serial(async () => {
       if (await this.load()) return json({ error: 'occupato' }, 409);
       this.table = createTable(url.searchParams.get('code'));
@@ -115,6 +126,7 @@ export class Table {
   async webSocketMessage(ws, message){
     if (typeof message !== 'string' || message.length > 4096){ ws.close(4000, 'messaggio non valido'); return; }
     if (message === PING){ ws.send(PONG); return; }
+    this.attivo();
     return this.serial(async () => {
       if (!(await this.load())) return;
       let msg; try { msg = JSON.parse(message); } catch { return; }
@@ -129,6 +141,7 @@ export class Table {
     });
   }
   async webSocketClose(ws){
+    this.attivo();
     try { ws.serializeAttachment({ ...(ws.deserializeAttachment() || {}), gone: true }); } catch { /* */ }
     try { ws.close(1000, 'chiuso'); } catch { /* già chiuso */ }
     return this.serial(async () => {
@@ -141,9 +154,18 @@ export class Table {
   async webSocketError(ws){ return this.webSocketClose(ws); }
   async alarm(){
     return this.serial(async () => {
-      if (!(await this.load())) return;
+      this.sveglia = undefined;                      // la sveglia è suonata: non ce n'è più una in programma
+      if (!(await this.load())){ await this.ctx.storage.deleteAlarm(); return; }
       const now = Date.now();
-      if (isExpired(this.table, now, this.sockets().length) && !this.table.daScrivere?.length){ await this.ctx.storage.deleteAll(); this.table = null; return; }
+      if (isExpired(this.table, now, this.sockets().length) && !this.table.daScrivere?.length){ await this.ctx.storage.deleteAll(); this.table = null; this.salvato = undefined; return; }
+      // rete di sicurezza: troppe sveglie in poco tempo senza messaggi dai collegamenti → il tavolo si ferma
+      this.allarmi = this.allarmi.filter((t) => now - t < SVEGLIA.finestraMs);
+      this.allarmi.push(now);
+      if (!this.fermo && this.allarmi.length > SVEGLIA.maxPerFinestra){
+        this.fermo = true;
+        console.warn(`tavolo ${this.table.code}: ${this.allarmi.length} sveglie in ${SVEGLIA.finestraMs / 1000} secondi, la sveglia si ferma fino al prossimo messaggio`);
+        await this.ctx.storage.deleteAlarm();
+      }
       const changed = tick(this.table, { games: GAMES, now });
       const moved = presence(this.table, this.online(), now);
       await this.save();

@@ -261,7 +261,8 @@ export function wakeAt(table, now = Date.now()){
   const sostAt = table.sostAttivo && table.phase === 'partita'
     ? Object.entries(table.assenti || {}).filter(([id]) => !(table.sostituiti || []).includes(id)).map(([, t]) => t + TABLE_LIMITS.sostitutoMs).filter((t) => t > now)
     : [];
-  const due = [table.mescola?.fino ?? null, table.botAt, table.phase === 'partita' ? table.scade?.at ?? null : null, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
+  // botAt conta solo in partita: tick() lo usa solo lì, e fuori partita una sveglia vecchia ripartirebbe all'infinito
+  const due = [table.mescola?.fino ?? null, table.phase === 'partita' ? table.botAt : null, table.phase === 'partita' ? table.scade?.at ?? null : null, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
   return due.length ? Math.min(...due) : null;
 }
 
@@ -951,3 +952,24 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
 }
 
 export const isExpired = (table, now, live) => live === 0 && now - table.touchedAt > TABLE_LIMITS.idleTtlMs;
+
+/** Le regole della sveglia del tavolo (Durable Object «Table», durable.js). minMs: la sveglia non parte mai prima di
+ *  così (una scadenza già passata non la fa ripartire subito, all'infinito); ricontrolloMs: con il tavolo fermo da più
+ *  di idleTtlMs ma ancora collegato (una TV lasciata accesa) si ricontrolla dopo questo tempo; maxPerFinestra allarmi
+ *  in finestraMs: oltre, il tavolo smette di riprogrammarsi finché non arriva un messaggio (rete di sicurezza). Il
+ *  computer gioca al più ogni TABLE_LIMITS.botDelayMs, cioè circa 55 volte al minuto. */
+export const SVEGLIA = Object.freeze({ minMs: 1000, ricontrolloMs: 30 * 60 * 1000, finestraMs: 60 * 1000, maxPerFinestra: 120 });
+
+/** Quando richiamare il tavolo: la prima tra la mossa o la scadenza (wakeAt), il nuovo tentativo di scrivere le
+ *  partite e la chiusura per inattività; mai prima di now + SVEGLIA.minMs. Il 15/12/2026 un tavolo con una TV
+ *  collegata da più di 6 ore aveva la chiusura (touchedAt + idleTtlMs) nel passato: l'allarme ripartiva ogni 39 ms,
+ *  per un'ora e mezza, e ogni giro scriveva nello storage (oltre 100.000 scritture in un giorno). */
+export function prossimaSveglia(table, now = Date.now()){
+  const wake = wakeAt(table, now);
+  const pending = table.daScrivere?.length > 0, dopo = table.scriviDopo ?? 0;
+  const retry = pending ? (dopo > now ? dopo : now + PENDING.retryMs) : null;
+  // chiusura già passata: il tavolo è ancora collegato (o ha partite da scrivere), si guarda di nuovo più tardi
+  const idle = (table.touchedAt || 0) + TABLE_LIMITS.idleTtlMs;
+  const chiusura = idle > now ? idle : now + SVEGLIA.ricontrolloMs;
+  return Math.max(Math.min(...[wake, retry, chiusura].filter((x) => x != null)), now + SVEGLIA.minMs);
+}
