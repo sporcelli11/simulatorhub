@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desco: campagna di lancio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  piano di lavoro per l'utente: deciso, ordinato, con prove (schermate vere) e numeri controllati
+   IDEA   la tovaglia delle feste (rosso) per il problema, il panno verde di Desco per la soluzione: come nel prodotto
+   PICTURE la TV vera della Tombola con il telefono davanti, schermate rifatte oggi dal ramo pubblicato
+   COLOUR tovaglia delle feste #C8362F, panno #0E5A4F, carta #FDFDFB, inchiostro #15202B, oro #F2B33D per ciò che conta
+   TYPE   Bricolage Grotesque (carattere del marchio Desco) + Atkinson Hyperlegible
+   LAYOUT fascia rossa con titolo, numeri e TV; poi sezioni a tutta larghezza; sul telefono tutto in colonna */
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfb,#10161d);--ink:light-dark(#15202b,#eef2ee);--soft:light-dark(#5b6670,#a9b4bb);--line:light-dark(#e3e0d8,#2a343d);--card:light-dark(#fff,#18212a);--red:#c8362f;--redd:#86211a;--green:#0e5a4f;--greend:#0a463d;--gold:#f2b33d;--tint:light-dark(#fbf3e2,#1d2620)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.08;letter-spacing:-.015em;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:21px}h4{font-size:17px}
+p{margin:0 0 .8em;max-width:72ch}
+a{color:inherit}
+img{max-width:100%;display:block}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--red);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{font-size:18px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 0}
+.fg{background:var(--redd);border-radius:14px;padding:12px 14px}
+.fg b{display:block;font:800 clamp(26px,3vw,34px)/1 "Bricolage Grotesque",sans-serif;color:var(--gold)}
+.fg span{font-size:14px}
+.stage{position:relative;padding-bottom:18px}
+.tv{background:#0b0f12;border-radius:14px;padding:10px 10px 14px;box-shadow:0 10px 0 #5e1712}
+.tv img{border-radius:6px}
+.ph{position:absolute;right:-6px;bottom:-4px;width:27%;background:#0b0f12;border-radius:20px;padding:6px;box-shadow:0 8px 0 #5e1712}
+.ph img{border-radius:14px}
+.cap{font-size:13px;color:var(--soft);margin-top:6px}
+.hero .cap{color:#ffd9d3;padding-right:31%;margin-top:14px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--ink);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav.scroll a{flex:none;color:var(--bg);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:8px;min-height:36px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:#ffffff22;outline:none}
+.alert{background:var(--tint);border-left:6px solid var(--gold);border-radius:10px;padding:16px 18px;margin:0 0 6px}
+.alert ol{margin:.3em 0 0;padding-left:1.2em}
+.green{background:var(--green);color:#fdfdfb}
+.green .cap,.green .soft{color:#cfe3da}
+.soft{color:var(--soft)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft);font-weight:700;background:var(--tint)}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.t-ok{background:#d8f0e2;color:#14532d}.t-mid{background:#fdecc8;color:#7a4b00}.t-no{background:#f9d6d3;color:#86211a}.t-plus{background:#d9e6fb;color:#1d3f8a}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin-bottom:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.hook{font:700 18px/1.3 "Bricolage Grotesque",sans-serif;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:10px;margin:0 0 10px}
+.card ol{padding-left:1.2em;margin:.2em 0 .8em}.card li{margin:.15em 0}
+.kv{font-size:15px;margin:0 0 6px}.kv b{color:var(--soft);font-weight:700}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{height:84px;width:auto;border-radius:6px;border:1px solid var(--line)}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal figure{flex:none;margin:0;scroll-snap-align:start}
+.gal .w img{height:300px;width:auto;border-radius:10px}
+.gal .n img{height:300px;width:auto;border-radius:14px}
+.gal figcaption{font-size:13px;max-width:34ch;margin-top:6px}
+.rank{display:grid;gap:8px}
+.rk{display:grid;grid-template-columns:2.2em minmax(0,15em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rk .n{font:800 22px "Bricolage Grotesque",sans-serif;color:var(--red)}
+.bars{display:grid;gap:3px}
+.bar{height:8px;border-radius:4px;background:var(--line);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.rk .tot{font:800 20px "Bricolage Grotesque",sans-serif;text-align:right;white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:0 0 10px}.legend i{display:inline-block;width:12px;height:8px;border-radius:3px;margin-right:5px}
+pre{background:#0b1210;color:#e6efe9;border-radius:10px;padding:12px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.copy{float:right;font-size:13px;border:1px solid #ffffff44;background:transparent;color:inherit;border-radius:6px;padding:4px 8px;cursor:pointer;min-height:30px}
+details{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 10px}
+summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:44px}
+details>div{padding:0 16px 14px}
+.cost{font:800 clamp(40px,6vw,68px)/1 "Bricolage Grotesque",sans-serif;color:var(--gold)}
+.ph-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin:14px 0}
+.ph-row .card{background:#ffffff12;border-color:#ffffff30;color:inherit}
+.ph-row b.c{font:800 30px "Bricolage Grotesque",sans-serif;color:var(--gold);display:block}
+.ask{display:grid;gap:10px;counter-reset:a}
+.ask li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 56px;position:relative}
+.ask li::before{counter-increment:a;content:counter(a);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center}
+footer{font-size:14px}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:1fr}.rk{grid-template-columns:2em minmax(0,1fr) 3em}.rk .bars{grid-column:2/4}.gal .w img{height:190px}.gal .n img{height:260px}table{font-size:13px}th,td{padding:7px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 8px}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--soft);font-weight:700}}
+@media(prefers-reduced-motion:no-preference){.ph{animation:lift 1.2s ease-out both}@keyframes lift{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero" id="sintesi">
+ <div class="wrap">
+  <div>
+   <h1>Campagna di lancio: prima il problema di Natale, poi la TV</h1>
+   <p>Non vendiamo una TV con le carte. Raccontiamo le serate che tutti conoscono (il mazzo con 38 carte, il tavolino da quattro, il nonno che non sente il numero) e mostriamo Desco come la cosa più naturale da fare dopo cena. Ogni promessa qui sotto è controllata sul codice pubblicato. Ogni schermata è vera, rifatta oggi.</p>
+   <div class="figs" id="figs"></div>
+  </div>
+  <div class="stage">
+   <div class="tv"><img src="img/tombola-tv-partita.jpg" alt="Tombola sulla TV: numero 90 grande, tabellone e premi"></div>
+   <div class="ph"><img src="img/tombola-tel0-partita.jpg" alt="Cartelle della tombola sul telefono, ambo segnato"></div>
+   <p class="cap">Schermate vere: Tombola con 8 persone, TV e telefono di Anna (ramo pubblicato, 6 dicembre).</p>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="Sezioni">
+ <a href="#prima">Prima di lanciare</a><a href="#audit">Audit</a><a href="#matrice">Matrice</a><a href="#gerarchia">Gerarchia</a><a href="#schermate">Schermate vere</a><a href="#reels">Reels</a><a href="#ugc">UGC</a><a href="#cinema">Cinema</a><a href="#trailer">Trailer</a><a href="#storyboard">Storyboard</a><a href="#stories">Stories</a><a href="#calendario">14 giorni</a><a href="#studi">Studi Higgsfield</a><a href="#higgsfield">Crediti e prompt</a><a href="#produzione">Produzione</a><a href="#approva">Da approvare</a>
+</nav>
+
+<section class="band" id="prima"><div class="wrap">
+ <h2>Tre cose da sistemare prima del primo video</h2>
+ <div class="alert"><ol>
+  <li><b>Il nome.</b> Il nome scelto è «Desco» (06/12): marchio e dominio non sono ancora verificati (03-strategia.md). Il sito oggi è un indirizzo workers.dev. Una campagna che porta persone su un nome che poi cambia butta il lavoro.</li>
+  <li><b>Nessuna prova su telefoni e TV veri, né con un gruppo vero.</b> Tutto è provato solo nel browser (L1): niente Android vero, niente TV, Chromecast o AirPlay, iPhone «da verificare». Il momento WOW della campagna è proprio quello mai provato dal vivo.</li>
+  <li><b>L'aspetto sta cambiando con pen.dev.</b> Le schermate di oggi servono per decidere. Le registrazioni dello schermo da montare nei video vanno fatte sul nuovo aspetto, insieme ai tre difetti noti: come si aggiungono i posti, la presa che «sembra mancare qualcosa», il test automatico dei giochi che oggi si ferma nell'aggiungere il computer.</li>
+ </ol>
+ <p style="margin:.6em 0 0">Proposta: la prima serata di prova con 6-8 amici veri diventa anche il set per le riprese vere della soluzione. L'AI fa i problemi, le persone vere fanno il WOW.</p></div>
+</div></section>
+
+<section class="band" id="audit" style="background:var(--tint)"><div class="wrap">
+ <h2>Che cosa Desco fa davvero oggi</h2>
+ <p>Letto su codice e documenti del ramo pubblicato (<code>games/catalog.js</code>, <code>games/*/rules.js</code>, <code>services/table/src/table.js</code>, <code>docs/DECISIONI.md</code> fino a G13) e visto nel browser.</p>
+ <div class="tbl"><table class="stack"><thead><tr><th>Funzionalità</th><th>Che cosa fa</th><th>Dove si vede</th><th>Provato</th></tr></thead><tbody id="audit-t"></tbody></table></div>
+</div></section>
+
+<section class="band" id="matrice"><div class="wrap">
+ <h2>Matrice: pain point, situazione, soluzione, funzionalità</h2>
+ <p>I cinque del brief più sette trovati nel progetto. <span class="tag t-ok">Risolto</span> <span class="tag t-mid">In parte</span> <span class="tag t-no">Non ancora</span> <span class="tag t-plus">Vantaggio in più</span></p>
+ <div class="tbl"><table class="stack"><thead><tr><th>Pain point</th><th>Situazione reale</th><th>Soluzione Desco</th><th>Funzionalità concreta</th><th>Potenziale creativo</th><th>Stato</th></tr></thead><tbody id="mat-t"></tbody></table></div>
+ <h3 style="margin-top:28px">Che cosa Desco non risolve (e la campagna non deve promettere)</h3>
+ <div class="grid2" id="nonris"></div>
+</div></section>
+
+<section class="band" id="gerarchia" style="background:var(--tint)"><div class="wrap">
+ <h2>Gerarchia: la Tombola apre, il mazzo che manca segue</h2>
+ <p>Voti da 1 a 5 su rilevanza (quanto pesa davvero), riconoscibilità («è successo anche a me») e potenziale virale. Un pain point che Desco risolve solo in parte scende di un punto: non si costruisce una campagna su una mezza promessa.</p>
+ <div class="legend"><span><i style="background:var(--red)"></i>Rilevanza</span><span><i style="background:var(--gold)"></i>Riconoscibilità</span><span><i style="background:var(--green)"></i>Virale</span></div>
+ <div class="rank" id="rank"></div>
+</div></section>
+
+<section class="band green" id="schermate"><div class="wrap">
+ <h2>Le schermate vere da usare nei video</h2>
+ <p class="soft">Rifatte oggi dal ramo pubblicato con il server di prova: TV a 1600×900, telefono a 400 px. Sulla TV del salotto si legge l'indirizzo del computer di prova: nel sito vero c'è quello pubblico. Scorri di lato.</p>
+ <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="band" id="reels"><div class="wrap">
+ <h2>18 idee di Reels e TikTok</h2>
+ <p>Struttura di base: problema, «è successo anche a me», qualcuno tira fuori il telefono, la soluzione, il WOW sulla TV, l'invito. Non tutte la seguono: alcune sono sketch che reggono da soli e nominano Desco solo alla fine. Le sigle A.. e C.. sono le clip AI della libreria (sezione Higgsfield).</p>
+ <div class="grid2" id="reel-g"></div>
+</div></section>
+
+<section class="band" id="ugc" style="background:var(--tint)"><div class="wrap">
+ <h2>5 concept UGC</h2>
+ <p>Dove c'è una persona che parla in camera consiglio un creator vero: il labiale italiano generato è il punto debole dell'AI e un volto vero rende credibile il resto.</p>
+ <div class="grid3" id="ugc-g"></div>
+</div></section>
+
+<section class="band" id="cinema"><div class="wrap">
+ <h2>3 concept cinematografici</h2>
+ <div class="grid3" id="cine-g"></div>
+</div></section>
+
+<section class="band green" id="trailer"><div class="wrap">
+ <h2>Trailer: «A Natale c'è posto per tutti»</h2>
+ <p class="soft">50 secondi, 16:9 per YouTube e 9:16 per Reels. Costruito sul pain point più forte per numero di persone: siete in tanti, il tavolo e il mazzo no. Ultima battuta: «Il tavolo è la TV. Le carte sono sul telefono.»</p>
+ <div class="tbl" style="color:var(--ink)"><table class="stack"><thead><tr><th>#</th><th>Tempo</th><th>Immagine</th><th>Testo / voce</th><th>Audio</th><th>Fonte</th></tr></thead><tbody id="tr-t"></tbody></table></div>
+</div></section>
+
+<section class="band" id="storyboard"><div class="wrap">
+ <h2>Storyboard dettagliati dei tre video pilota</h2>
+ <p>R1, R13 e R6: un pain point a testa (mazzo, Tombola, vista). Sono i primi da produrre, per vedere qualità e costo reali prima del resto.</p>
+ <div id="sb"></div>
+</div></section>
+
+<section class="band" id="stories" style="background:var(--tint)"><div class="wrap">
+ <h2>Instagram Stories: far rispondere, non solo guardare</h2>
+ <div class="grid3" id="st-g"></div>
+</div></section>
+
+<section class="band" id="calendario"><div class="wrap">
+ <h2>Piano editoriale: 14 giorni fino alla Vigilia</h2>
+ <p>Proposta dall'11 al 24 dicembre (da confermare: dipende dal nome e dalla prova vera). Un contenuto principale al giorno su Reels e TikTok, Stories ogni giorno. Il resto delle idee è la riserva per Santo Stefano e fino all'Epifania.</p>
+ <div class="tbl"><table class="stack"><thead><tr><th>Giorno</th><th>Contenuto principale</th><th>Stories</th><th>Obiettivo</th></tr></thead><tbody id="cal-t"></tbody></table></div>
+</div></section>
+
+<section class="band" id="studi"><div class="wrap">
+ <h2>Gli studi di Higgsfield: quale per che cosa</h2>
+ <p>Tutti gli strumenti della tua schermata, più quelli che servono a far girare un contenuto (effetti virali, previsione della viralità, suoni, montaggio). Per ognuno: che cosa farei per Desco e quanto costa. I prezzi sono preventivi di oggi; dove Higgsfield non dà un preventivo senza partire, lo mostra il suo pannello prima di generare.</p>
+ <div class="tbl"><table class="stack"><thead><tr><th>Studio</th><th>Che cosa fa</th><th>Per Desco</th><th>Costo stimato</th><th>Uso</th></tr></thead><tbody id="studi-t"></tbody></table></div>
+ <h3 style="margin-top:26px">Idee nuove nate dagli studi</h3>
+ <div class="grid3" id="studi-g"></div>
+ <h3 style="margin-top:26px">Effetti virali (Viral Hub) da provare sulle clip</h3>
+ <p>Si applicano a un fotogramma o a una clip dei nostri personaggi. Il prezzo lo mostra il pannello dell'effetto: non si può chiedere un preventivo da qui.</p>
+ <div class="grid3" id="fx-g"></div>
+</div></section>
+
+<section class="band green" id="higgsfield"><div class="wrap">
+ <h2>Higgsfield: stima dei crediti</h2>
+ <p class="soft">Preventivi chiesti oggi a Higgsfield, senza generare niente. Saldo del tuo conto: 1.483 crediti (piano Ultra). Ogni passo parte solo con il tuo via.</p>
+ <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end"><div><span class="cost" id="tot"></span><div class="soft">crediti stimati fino alla Vigilia (fasi 0-2 più studi); la riserva per dopo il 24 è a parte</div></div><div><span class="cost" id="pil" style="font-size:clamp(30px,4vw,44px)"></span><div class="soft">per casting e pilota (il primo via)</div></div></div>
+ <div class="ph-row" id="phases"></div>
+ <div class="tbl" style="color:var(--ink);margin-bottom:18px"><table><thead><tr><th>Modello</th><th>Uso</th><th>Prezzo</th><th>Tentativi previsti</th></tr></thead><tbody id="rates"></tbody></table></div>
+ <h3>Come si lavora</h3>
+ <ol>
+  <li><b>Casting</b>: 7 personaggi e 4 ambienti in immagini (gpt_image_2_6), 4 pose per personaggio, con il flusso «character sheet». I personaggi scelti si salvano come <b>Elements</b> e si richiamano per nome in ogni prompt: è il modo di Higgsfield per tenere gli stessi volti.</li>
+  <li><b>Fotogramma iniziale</b> di ogni clip con i riferimenti, 2 varianti: scegli tu.</li>
+  <li><b>Video</b>: MAGI-2 a 1080p dal fotogramma per le clip UGC (il più economico, con audio d'ambiente); Seedance 2.0 a 720p per le 6 clip WOW, con i personaggi salvati come Elements (stessi volti in ogni scena); Cinema Studio 3.0 a 720p per le 4 clip cinematografiche.</li>
+  <li><b>Schermi verdi</b>: TV e telefoni nelle scene sono verdi pieni. Le schermate vere di Desco si montano dopo (CapCut o After Effects). L'AI non disegna mai l'interfaccia.</li>
+  <li><b>Niente dialoghi generati</b>: testo a schermo e voce registrata. Il labiale in italiano non è affidabile.</li>
+ </ol>
+ <h3 style="margin-top:22px">Cast e ambienti (da ripetere identici in ogni prompt)</h3>
+ <div id="cast"></div>
+ <h3 style="margin-top:22px">Prompt per ogni clip</h3>
+ <p class="soft">In inglese, perché i modelli rispondono meglio. Fotogramma = immagine iniziale; Movimento = video. Lo stile comune va in testa a ogni prompt.</p>
+ <pre id="style"></pre>
+ <div id="prompts" style="color:var(--ink)"></div>
+</div></section>
+
+<section class="band" id="produzione"><div class="wrap">
+ <h2>Produzione modulare: 34 clip per 26 contenuti</h2>
+ <p>Ogni clip si gira una volta e si usa in più video. La tabella dice dove torna ciascuna. Le schermate vere si registrano una volta sola, sul nuovo aspetto.</p>
+ <div class="tbl"><table class="stack"><thead><tr><th>Clip</th><th>Scena</th><th>Tipo</th><th>Usata in</th><th>Fase</th></tr></thead><tbody id="mod-t"></tbody></table></div>
+ <h3 style="margin-top:26px">Registrazioni vere dello schermo da fare</h3>
+ <div class="grid2" id="rec"></div>
+ <h3 style="margin-top:26px">Regole per tutti i testi</h3>
+ <ul>
+  <li>Mai «soldi», «scommessa», «vincita». Nel Sette e mezzo e nel Mercante in rete solo «gettoni di gioco senza valore».</li>
+  <li>Sette e mezzo e Mercante in rete fuori dalle inserzioni a pagamento: con i gettoni rischiano di essere letti come gioco d'azzardo dalle regole pubblicitarie, e il prodotto è aperto anche ai ragazzi. Nei contenuti organici solo con la frase sui gettoni.</li>
+  <li>Niente numeri non misurati: nessun «in 10 secondi» o «metà del tempo». Si dice «un QR e il tuo nome».</li>
+  <li>«Gratis» solo se lo confermi: il modello di sostegno è una decisione ancora aperta.</li>
+  <li>Niente schermate o nomi di altre app. Carte e figure sono le nostre, disegnate da zero.</li>
+  <li>Testi a schermo con la voce di Desco (skill scrittura-tavolata): tu, frasi brevi, una parola per cosa.</li>
+ </ul>
+</div></section>
+
+<section class="band" id="approva" style="background:var(--tint)"><div class="wrap">
+ <h2>Che cosa ti chiedo di approvare</h2>
+ <ol class="ask">
+  <li><b>La strategia</b>: prima il problema, la Tombola in testa, il trailer «A Natale c'è posto per tutti».</li>
+  <li><b>Il primo via ai crediti</b>: solo casting e pilota (<span id="pil2"></span> crediti). Dopo il pilota ti mostro le clip e il costo vero, e solo allora si decide il resto.</li>
+  <li><b>La serata di prova vera</b> con 6-8 persone, che fa anche da set per le riprese del WOW e per la reazione di R17 e U2.</li>
+  <li><b>Il nome</b>: verificare marchio e dominio di «Desco» prima di pubblicare qualunque video.</li>
+ </ol>
+</div></section>
+<footer class="band"><div class="wrap soft">Pagina privata preparata il 6 dicembre 2026. Fonti: ramo pubblicato <code>claude/vibrant-cerf-nvguw5</code>, documenti in <code>docs/</code>, preventivi Higgsfield del giorno. Nessun credito consumato.</div></footer>
+
+<script>
+{
+const $=(s)=>document.querySelector(s);
+const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TAG={ok:['t-ok','Risolto'],mid:['t-mid','In parte'],no:['t-no','Non ancora'],plus:['t-plus','In più']};
+const tag=(k)=>`<span class="tag ${TAG[k][0]}">${TAG[k][1]}</span>`;
+
+const SHOTS={
+ 'tombola-tv-salotto':['w','TV del salotto: QR, codice di 5 lettere, 8 persone sedute, «Le carte restano sui telefoni».'],
+ 'tombola-tv-partita':['w','Tombola sulla TV: «È uscito il 90», tabellone, premi, chi è più vicino.'],
+ 'tombola-tel0-partita':['n','Cartelle sul telefono: i numeri si segnano da soli, «Hai fatto ambo».'],
+ 'cucu-tv-partita':['w','Cucù in 8 sulla TV: vite, chi tiene e chi scambia, due posti al computer.'],
+ 'cucu-tel0-partita':['n','Cucù sul telefono: la tua carta, solo tua.'],
+ 'scopa-tv-partita':['w','Scopa a 4: sulla TV solo la tavola, scope, carte prese e punti contati.'],
+ 'scopa-tel0-partita':['n','Scopa: la mano sul telefono, «Tocca a te».'],
+ 'scopa-tel-salotto':['n','Salotto della Scopa: Noi e Loro, Nonna Ada e Zio Pino sono computer.'],
+ 'sm-tv-partita':['w','Sette e mezzo: banco e gettoni di gioco senza valore.'],
+ 'sm-tel0-partita':['n','Sette e mezzo sul telefono di chi tiene il banco.'],
+ 'p-home':['n','Inizio: «Come giocate?» TV, Telefoni, Da solo; «Hai un codice?».'],
+ 'p-catalogo':['n','Tutti i giochi, con numero di giocatori e durata.'],
+ 'p-come':['n','Come funziona: scegliete come giocare, fate entrare gli altri, giocate.'],
+ 'p-regole-scopa':['n','Regole della Scopa in breve, con la regola da ricordare.'],
+ 'p-scheda-tombola':['n','Scheda della Tombola: da 2 a 30, «i numeri si segnano da soli».'],
+ 'tombola-tel-salotto':['n','Salotto sul telefono: QR, Invita, chi c\'è.'],
+ 'solo-prep':['n','Da solo: giocatori, livello del computer, ritmo, regole.'],
+ 'solo-briscola':['n','Briscola contro Nonna Ada, il computer.']
+};
+const img=(k,cls='')=>`<img loading="lazy" src="img/${k}.jpg" alt="${esc(SHOTS[k][1])}">`;
+
+const AUDIT=[
+ ['11 giochi','Briscola, Scopa, Burraco, Scala 40, Tressette, Scopone, Rubamazzo; per Natale Tombola, Cucù, Sette e mezzo, Mercante in rete. Dama, scacchi, domino, ramino, solitario sono «in arrivo».','Catalogo','Browser (L1)'],
+ ['Tanti giocatori','Tombola da 2 a 30, Cucù e Mercante da 3 a 20, Sette e mezzo fino a 12, Scala 40 fino a 6. Briscola, Scopa e Tressette fino a 4.','Scheda del gioco','Regole con prove automatiche'],
+ ['Il mazzo non manca mai','Mescola e distribuzione sul server; Burraco e Scala 40 con 2 mazzi francesi e 4 jolly già pronti. Carte disegnate da zero.','Ogni partita','Prove automatiche'],
+ ['Carte private','Lo stato completo vive solo sul server: ogni telefono riceve la sua mano, la TV solo la tavola. Ogni gioco ha prove che cercano le carte altrui nella vista.','«Le carte restano sui telefoni»','Prove automatiche'],
+ ['Entrare al tavolo','QR o codice di 5 lettere, poi solo il nome. Niente app, niente account.','Salotto TV e telefono','Browser (L1)'],
+ ['TV come tavolo','Trasmissione con Chromecast o AirPlay, oppure «Usa questo schermo come tavolo» su un computer.','Inizio, salotto','Mai provato su TV vere'],
+ ['Tre modi','Con la TV, ognuno dal suo telefono (anche da case diverse), da solo contro il computer.','«Come giocate?»','Browser (L1)'],
+ ['Computer al tavolo','Riempie i posti che mancano (Nonna Ada, Zio Pino, Lella...). Tre livelli. Non c\'è in Tombola e Mercante.','Salotto, «Computer»','Prove automatiche'],
+ ['Computer al posto di chi manca','Opzione del tavolo: dopo 1 minuto di assenza gioca il computer, il posto torna a chi rientra. Con il codice del posto si rientra.','Salotto','Prove automatiche e browser'],
+ ['Conto automatico','Punti, scope, carte prese, primiera; foglio «Le prese» a fine smazzata; premi della Tombola assegnati da soli.','TV e telefono','Prove automatiche'],
+ ['Solo mosse valide','L\'interfaccia chiede al tavolo le mosse valide e disegna solo quelle.','In partita','Prove automatiche'],
+ ['Regole a portata','Regole in breve, «da ricordare», regole per esteso con le fonti, dal telefono anche al tavolo.','«Regole»','Browser (L1)'],
+ ['Varianti regionali','Al più 2 per gioco, scelte prima della partita, di base quella con le fonti più sicure (es. Scopa re bello e napola, Briscola al meglio di 3).','Salotto, preparazione','Prove automatiche'],
+ ['Ritmo calmo','Pause più lunghe tra le mosse, per chi gioca con calma.','Preparazione','Browser (L1)'],
+ ['Leghe tra amici','Classifiche con date e ore, formati diversi, senza account.','Leghe','Browser (L1)'],
+ ['Gettoni senza valore','Nel Sette e mezzo e nel Mercante: non si comprano e non si vincono.','In partita','Prove automatiche']
+];
+$('#audit-t').innerHTML=AUDIT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+const MAT=[
+ ['P1 Le carte non bastano','Un mazzo da 40 con 38 carte, i francesi senza jolly, il cassetto dei mazzi spaiati.','Il mazzo è sempre intero e mescolato dal tavolo; Burraco e Scala 40 hanno già 2 mazzi e 4 jolly.','Mazzo digitale sul server, carte disegnate da zero','Alto: il cassetto, la conta, il jolly fatto con un post-it','ok'],
+ ['P1b In 8 con un gioco da 4','Volete tutti giocare a Briscola, ma la Briscola è da 2 a 4.','Per tanti ci sono Cucù (fino a 20), Mercante (20), Sette e mezzo (12), Tombola (30). La Briscola resta da 4.','Numero di giocatori per gioco','Medio: va detto bene, non è «tutti a Briscola»','mid'],
+ ['P2 Il tavolo è piccolo','Sette persone attorno a un tavolino, uno sul bracciolo, carte tra il panettone.','Le carte di tutti stanno sulla TV, ognuno tiene la sua mano sul telefono: ci si siede dove si vuole.','TV come tavolo, mano sul telefono','Altissimo: immagine fortissima, il passaggio dal tavolino al divano','ok'],
+ ['P3 Non tutti vedono le carte','Chi è lontano si sporge, chiede di girare le carte e così le vedono tutti.','La tavola è grande come la TV; la propria mano è sul telefono.','Vista della TV e vista del telefono','Alto: lo sporgersi è comico','ok'],
+ ['P3b Chi sbircia, il dorso piegato','Il vicino sbircia; nel mazzo di casa il settebello ha l\'angolo piegato.','Le carte non passano dalla TV né dagli altri telefoni: lo garantisce il server.','Informazioni private sul server, prove dedicate','Alto: «lo sbirciatore» è un tipo','ok'],
+ ['P4 Chi aspetta si annoia','Uno dorme sul divano, un altro scrolla il telefono.','Niente tempi morti per mescolare, dare e contare; giochi dove giocano tutti insieme (Tombola, Cucù). I turni restano turni.','Distribuzione e conto automatici, catalogo con durate','Medio: il telefono a tavola diventa il gioco','mid'],
+ ['P4b Chi non sa le regole','Il cugino non ha mai giocato a Scopa e nessuno ha voglia di spiegare.','Regole in breve sul telefono, solo mosse valide, partita di prova contro il computer.','Regole, mosse valide, Da solo','Medio: «ti insegno la scopa in 30 secondi»','mid'],
+ ['P5 Organizzare è complicato','Trovare carte, spostare il tavolo, spiegare, contare, decidere chi dà le carte.','Un QR e il nome; carte date e punti contati dal tavolo. Resta da collegare la TV.','Ingresso con QR, conto automatico, trasmissione','Alto: lista di 2026 contro «QR, nome, Via!»','mid'],
+ ['P6 La Tombola di Natale','Fagioli sparsi, cartelle perse, il nonno che non sente il numero, chi controlla l\'ambo.','Numero enorme sulla TV, cartelle sul telefono che si segnano da sole, premi assegnati dal tavolo.','Tombola da 2 a 30','Altissimo: il rito di Natale italiano per eccellenza','ok'],
+ ['P7 Litigi sulle regole regionali','«Da noi re bello vale!», «per somma non si prende!».','Le varianti si scelgono prima della partita, poi vale quella.','Opzioni del gioco (al più 2 per gioco; Burraco senza)','Alto: ogni famiglia ha la sua zia','mid'],
+ ['P8 Chi tiene il conto','Il foglio con i conti cancellati, la primiera contestata.','Punti, scope e prese contati e mostrati a fine smazzata.','Conto automatico, foglio «Le prese»','Alto: il foglietto è un\'icona','ok'],
+ ['P9 Manca il quarto','In tre per lo scopone, il quarto è andato a dormire.','Il computer prende il posto che manca, con un nome: Nonna Ada, Zio Pino.','Computer al tavolo, 3 livelli','Altissimo: «al quarto posto c\'è Nonna Ada»','ok'],
+ ['P10 Chi se ne va a metà','Uno deve andare via, la partita si ferma.','Opzione: dopo 1 minuto gioca il computer; chi torna riprende il posto con il codice.','Computer al posto di chi manca, codice del posto','Medio','ok'],
+ ['P11 Lontani a Natale','Il cugino a Milano, la nonna in un\'altra città.','Ognuno gioca dal suo telefono, da case diverse. Per parlarsi serve una videochiamata a parte.','Modo «Telefoni»','Alto ma con nota: niente voce dentro Desco','mid'],
+ ['Vantaggi in più','Niente da comprare o installare; carte grandi e Ritmo calmo per i nonni; gettoni senza valore al posto delle poste; leghe tra amici.','Si comunicano come prove, non come promesse vaghe.','Browser, Ritmo calmo, gettoni, leghe','Medio','plus']
+];
+$('#mat-t').innerHTML=MAT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${tag(r[5])}</td></tr>`).join('');
+
+const NON=[
+ ['Serve un telefono a testa','Chi non ha lo smartphone (spesso il nonno) non ha la sua mano. Nella Tombola il capotavola fa il banco, ma ogni giocatore ha bisogno del suo telefono.'],
+ ['La TV va collegata','Chromecast, AirPlay o un computer: mai provati su TV vere. In un video va mostrato senza nascondere il passaggio.'],
+ ['I turni restano turni','La Briscola dura come una Briscola. Non si promette che nessuno aspetti.'],
+ ['Niente voce o chat','A distanza serve una videochiamata a parte.'],
+ ['Come si aggiungono i posti','Lo schermo oggi non lo spiega («da 2 a 30»: dove sono le sedie?). Da sistemare prima delle riprese.'],
+ ['Giochi da tavolo veri e propri','Dama, scacchi, backgammon, domino sono «in arrivo». Oggi solo carte, Tombola e Mercante.'],
+ ['Audio','Nessun suono e nessun numero letto a voce nella Tombola: la musica e le voci si aggiungono in montaggio.'],
+ ['Rete e Internet','Serve la rete per collegarsi; mai provato sulla rete di casa con un gruppo vero.']
+];
+$('#nonris').innerHTML=NON.map(r=>`<div class="card"><h4>${r[0]}</h4><p style="margin:0">${r[1]}</p></div>`).join('');
+
+const RANK=[['P6 La Tombola di Natale',5,5,5,0],['P9 Manca il quarto (Nonna Ada)',4,4,5,0],['P2 Il tavolo è piccolo',5,5,4,0],['P1 Le carte non bastano',4,5,4,0],['P3 Chi non vede, chi sbircia',4,5,4,0],['P8 Chi tiene il conto',4,5,3,0],['P7 Regole regionali',4,4,5,1],['P5 Organizzare è complicato',5,4,3,1],['P4 Chi aspetta si annoia',4,5,4,1],['P11 Lontani a Natale',4,4,3,1],['P10 Chi se ne va a metà',3,3,2,0],['P1b In 8 con un gioco da 4',3,4,3,1]];
+RANK.forEach(r=>r.push(r[1]+r[2]+r[3]-r[4]));RANK.sort((a,b)=>b[5]-a[5]);
+const col=['var(--red)','var(--gold)','var(--green)'];
+$('#rank').innerHTML=RANK.map((r,i)=>`<div class="rk"><span class="n">${i+1}</span><b>${r[0]}${r[4]?' <span class="tag t-mid">In parte</span>':''}</b><div class="bars">${[1,2,3].map(k=>`<div class="bar" title="${r[k]} su 5"><i style="width:${r[k]*20}%;background:${col[k-1]}"></i></div>`).join('')}</div><span class="tot">${r[5]}/15</span></div>`).join('');
+
+$('#gal').innerHTML=Object.keys(SHOTS).map(k=>`<figure class="${SHOTS[k][0]}">${img(k)}<figcaption>${esc(SHOTS[k][1])}</figcaption></figure>`).join('');
+
+// ----- libreria delle clip AI -----
+const CLIP={
+ A01:['Cassetto dei mazzi spaiati','ugc','Close-up of hands rummaging through a cluttered wooden sideboard drawer in an Italian home: a rubber-banded old Italian regional card deck, a French deck missing cards, batteries, a lighter, tangled ribbon, a takeaway menu.','Hands dig through the drawer, pull out two mismatched card decks, hold them up to camera in disbelief. Handheld, quick.'],
+ A02:['Giulia conta le carte','ugc','GIULIA sits at a low round coffee table in SET-SALOTTO, counting a small stack of old Italian playing cards, brow furrowed, friends blurred behind her.','She counts the last cards, stops, looks up to camera with a deadpan expression, slowly lowers the cards. Slight push-in.'],
+ A03:['Otto amici e un mazzo','ugc','Eight friends (GIULIA, MATTEO, SOFIA, DAVIDE and four friends) crammed around the low coffee table in SET-SALOTTO, all staring at a single small card deck lying in the middle, plates of panettone and mandarins around.','Awkward silence, they look at each other, someone scratches their head, someone laughs nervously. Static camera at table height.'],
+ A04:['Tavolino troppo piccolo','ugc','Seven adults squeezed around the tiny round coffee table in SET-SALOTTO: DAVIDE perched on the sofa armrest, SOFIA kneeling on the floor, MATTEO standing behind, elbows touching, cards fanned in hands, Christmas tree glowing.','Elbows bump, someone shifts and knocks a neighbour, a glass wobbles. Handheld, slow pan across the cramped group.'],
+ A05:['Carte tra il panettone','ugc','Top-down close-up of the crowded coffee table: playing cards slipping off the edge between a panettone, mandarin peels, wine glasses and a tombola board covered in dried beans.','A card slides off the table edge and falls to the floor, a hand tries to catch it and knocks a mandarin. Slow motion feel.'],
+ A06:['Matteo si sporge','ugc','MATTEO leaning far over the table from the back of the group, squinting through thick black glasses at cards on the table, others leaning back annoyed.','He leans further and further, nearly tipping, ZIA CARMELA pushes him back with one hand. Comic timing, handheld.'],
+ A07:['Lo sbirciatore','ugc','Two friends side by side on the sofa holding cards; DAVIDE holds his fan of cards low on his lap, SOFIA beside him is obviously peeking with sideways eyes.','Sofia slowly tilts her head to peek, Davide notices, pulls the cards to his chest, glares. Close two-shot.'],
+ A08:['Davide si addormenta','ugc','Late night in SET-SALOTTO: DAVIDE asleep on the sofa, head back, mouth open, cards still in his hand, Christmas sweater, others still playing in soft focus in the foreground.','A card slips from his fingers, he snores softly, a friend gently takes a photo of him. Static, warm low light.'],
+ A09:['Sofia scrolla annoiata','ugc','SOFIA at the dinner table in SET-PRANZO, bored, scrolling her phone under the table, NONNO ENZO across the table giving her a disapproving look over his glasses.','Sofia keeps scrolling, glances up, meets the grandfather\'s stare, slowly puts the phone face down. Medium shot.'],
+ A10:['Da noi si fa così','ugc','ZIA CARMELA and MATTEO arguing across the table in SET-PRANZO, she counts on her fingers explaining a rule with very expressive hands, he holds up a card in protest, others watch like a tennis match.','Fast back-and-forth gestures, heads of the others turn left and right. Handheld, playful.'],
+ A11:['Il foglio dei punti','ugc','Close-up of a crumpled paper score sheet on the table, columns of numbers crossed out and rewritten in different pens, a hand tapping a pencil on it.','Two hands point at different numbers at the same time, the paper is pulled back and forth. Insert shot.'],
+ A12:['Il gatto e i fagioli','ugc','A tabby cat on a dining table in SET-PRANZO next to traditional paper tombola cards covered with dried beans and mandarin peels as markers, family hands around.','The cat jumps onto the cards, beans scatter everywhere, everyone gasps and raises hands. Handheld, fast.'],
+ A13:['Il nonno: «che numero?»','ugc','NONNO ENZO at the head of the table in SET-PRANZO, hand cupped behind his ear, leaning toward ZIA CARMELA who is shouting a number with both hands around her mouth.','He frowns, shakes his head, she shouts again louder, the grandchild LEO laughs. Medium shot, warm light.'],
+ A14:['Giulia: «aspettate»','ugc','GIULIA stands up in the middle of the chaotic group in SET-SALOTTO, raising one hand to stop everyone, holding her phone in the other hand, the phone screen solid chroma green.','She says «wait» with a confident half-smile, everyone freezes and looks at her. Push-in on her face.'],
+ A15:['Tutti inquadrano il QR','hero','Over-the-shoulder shot of six friends in SET-SALOTTO holding up their phones toward the wall TV at the same time, all phone screens and the TV screen solid chroma green, Christmas lights in the background.','Phones rise one after another, little nods and smiles as each one connects. Smooth slow dolly from behind the sofa.'],
+ A16:['La TV si accende','hero','The group in SET-SALOTTO seen from the TV point of view, faces lit by a soft green glow coming from the TV, eyes widening, the room dim and warm.','The green light blooms on their faces, MATTEO says «oh», LEO jumps on the sofa. Slow push-in, the WOW moment.'],
+ A17:['Tutti comodi davanti alla TV','hero','Wide shot from behind the sofa in SET-SALOTTO: the whole group relaxed and spread out, two on the sofa, NONNO ENZO in the armchair, SOFIA and LEO on floor cushions, everyone holding a phone with a solid chroma green screen, the wall TV screen solid chroma green, the tiny coffee table now empty except panettone.','People lean back comfortably, someone stretches their legs, laughter. Slow crane-like rise.'],
+ A18:['Il dito sulla carta','ugc','Extreme close-up of a thumb over a smartphone held in one hand, the phone screen solid chroma green, cozy blurred Christmas lights behind.','The thumb taps and drags across the screen decisively. Insert shot, shallow depth of field.'],
+ A19:['Il nonno fa ambo','hero','NONNO ENZO in the armchair holding a large smartphone with a solid chroma green screen, looking up at the wall TV (solid chroma green screen) through his glasses, family around him.','His eyes go from the phone to the TV, he raises a fist and shouts «Ambo!», the family cheers. Medium close-up.'],
+ A20:['Esultanza per la scopa','hero','The group on the sofa in SET-SALOTTO, DAVIDE jumping up from the sofa with his phone (solid chroma green screen) raised like a trophy, friends laughing and protesting.','He celebrates, high-fives, SOFIA throws a cushion at him. Handheld, energetic.'],
+ A21:['Leo e la nonna','ugc','LEO on the carpet next to his grandmother on the sofa, both holding phones with solid chroma green screens, grandmother wearing reading glasses, Christmas tree behind.','Leo giggles and covers his phone so she can\'t see, she pretends to peek, both laugh. Warm close two-shot.'],
+ A22:['Il cugino a Milano','ugc','SET-REMOTO: a young man alone on a sofa in a modern small Milan apartment at night, Christmas lights in the window, holding a phone with a solid chroma green screen, a laptop open on a video call (screen also green).','He leans forward, taps the phone, grins and waves at the laptop. Static medium shot.'],
+ A23:['La fine della serata','hero','SET-SALOTTO late at night, warm Christmas tree lights, the group laughing together on the sofa, empty plates, wrapping paper on the floor, the TV glowing softly green.','Gentle laughter, someone rests their head on a shoulder, the camera pulls back slowly to a wide shot. Closing shot.'],
+ A24:['Dall\'alto, il caos','ugc','Top-down view of the crowded coffee table: playing cards scattered, beans, glasses, phones face down, hands reaching in from all sides.','Hands reach and swap cards chaotically, then everything freezes. Top-down static, for a match-cut.'],
+ A25:['Il dorso piegato','ugc','Macro shot of the back of an old worn Italian playing card with one clearly bent corner, in a fan of cards held by a hand.','The bent card is slowly drawn out of the fan, the camera racks focus to a suspicious face behind. Macro.'],
+ A26:['Il Tetris del salotto','ugc','SET-SALOTTO: friends carrying chairs from the balcony, a folding camping chair, a pouf and a piano stool toward the tiny coffee table.','Time-lapse feel: furniture shuffles in, out and back in, people bump into each other. Wide static.'],
+ A27:['La sedia vuota','ugc','Three friends (MATTEO, SOFIA, GIULIA) at a square card table in SET-SALOTTO with one empty chair, cards ready, all three slowly turning to look at a cat sitting on the empty chair.','They stare at the cat, the cat stares back, beat of silence. Static, deadpan.'],
+ A28:['Giulia in cucina, selfie','ugc','GIULIA in a small Italian kitchen holding the phone in selfie mode, pans and a panettone box behind her, apron over her burgundy sweater.','She talks to camera, rolling her eyes, counts on her fingers. Selfie handheld. (Voice recorded separately.)'],
+ A29:['La scatola vuota','ugc','Hands opening a red gift box under the Christmas tree, tissue paper inside, the box is empty.','The hands lift the tissue, find nothing, then pick up a phone lying next to the box (solid chroma green screen). Insert.'],
+ A30:['Lui non ha mai giocato','ugc','SOFIA and her boyfriend on the sofa, he holds a phone (solid chroma green screen) with a confused expression, she points at the screen explaining.','He frowns, taps, his face lights up with surprise, she nods proudly. Two-shot.'],
+ C1:['Il condominio sotto la neve','cine','Cinematic exterior at blue hour: an Italian apartment building with warm lit windows, light snow falling, one window with a Christmas tree and silhouettes of many people.','Slow push-in toward the lit window, snowflakes drifting. Anamorphic look, shallow depth.'],
+ C2:['Le carte che volano','cine','Cinematic slow motion: dozens of old Italian playing cards flying up from a small crowded coffee table, warm Christmas lights, blurred faces around.','Cards spin in the air in extreme slow motion, then freeze. 120fps feel.'],
+ C3:['Il mazzo nei decenni','cine','Cinematic macro of an old Italian card deck on a wooden table, the box worn, the light changing from 1990s warm film to modern daylight.','Over time the deck gets thinner, one card goes missing, then the deck rests in a drawer that slowly closes. Match-cut feel.'],
+ C4:['La tavola lunga dall\'alto','cine','Cinematic top-down shot of a long Italian Christmas dinner table for twelve, plates, glasses, panettone, many hands; at the end of the table a phone lies screen-up with a solid chroma green screen.','The camera glides along the table from above as dinner plates are cleared and replaced by phones held in hands. Slow, elegant.']
+};
+const CAST=[
+ ['GIULIA','Italian woman, 29, warm olive skin, dark brown wavy shoulder-length hair, small gold hoop earrings, burgundy knit sweater, expressive eyebrows. La padrona di casa.'],
+ ['MATTEO','Italian man, 31, short curly black hair, thick black-rimmed glasses, light stubble, navy crewneck over a white shirt collar. Quello che non vede le carte.'],
+ ['SOFIA','Italian woman, 26, straight auburn hair in a low ponytail, freckles, oversized cream hoodie. Quella che sbircia e scrolla.'],
+ ['DAVIDE','Italian man, 30, broad build, buzz-cut brown hair, short beard, green Christmas sweater with a reindeer pattern. Quello che si addormenta.'],
+ ['ZIA CARMELA','Italian woman, 62, short silver-blonde bob, red reading glasses on a chain, red cardigan, pearl necklace, very expressive hands. «Da noi si fa così».'],
+ ['NONNO ENZO','Italian man, 80, bald with white hair on the sides, bushy white eyebrows, brown wool vest over a checked shirt, small hearing aid. Il re della Tombola.'],
+ ['LEO','Italian boy, 9, messy light-brown hair, gap-toothed smile, red pyjama top with small stars.'],
+ ['SET-SALOTTO','Small Italian apartment living room in the evening, warm tungsten light, decorated Christmas tree with warm lights in the corner, a low round coffee table about 70 cm wide, grey three-seat sofa, one armchair, mismatched chairs, wall-mounted 55-inch TV, terracotta floor tiles, bookshelf, string lights.'],
+ ['SET-PRANZO','Italian family dining room after Christmas dinner, a long table extended with a second smaller table of a different height, white tablecloth with red runner, leftover panettone, mandarin peels, wine glasses, mismatched chairs, evening light.'],
+ ['SET-CASSETTO','Old wooden sideboard drawer, close-up, warm light.'],
+ ['SET-REMOTO','Small modern Milan studio apartment at night, sofa, Christmas lights in the window, laptop on a coffee table.']
+];
+const STYLE=`UGC  : Vertical 9:16 handheld smartphone video, candid authentic UGC look, natural warm indoor light, realistic skin texture, slight camera shake, Italian home at Christmas. No on-screen text, no logos, no brand names.
+SCREEN: Every TV and phone screen is a flat solid chroma-green (#00B140) surface with no interface, for later compositing of the real app.
+TABLE : No cash, no coins, no poker chips, no casino props. Playing cards are plain Italian-style regional cards with no readable brand.
+CINE : Cinematic 35 mm look, shallow depth of field, warm practical lights, subtle film grain (replaces UGC line for C1-C4).`;
+$('#style').innerHTML='<button class="copy" type="button" data-copy="style">Copia</button>'+esc(STYLE);
+$('#cast').innerHTML=`<div class="tbl" style="color:var(--ink)"><table class="stack"><thead><tr><th>Nome nel prompt</th><th>Descrizione da incollare</th></tr></thead><tbody>${CAST.map(c=>`<tr><td><b>${c[0]}</b></td><td>${esc(c[1])}</td></tr>`).join('')}</tbody></table></div>`;
+
+const REELS=[
+ {id:'R1',t:'POV: siete in 8 e c\'è un mazzo solo',pp:'P1',f:'POV a testo, 25 s',hook:'POV: siete in 8, è Natale e c\'è un mazzo solo.',b:['A03 il silenzio davanti al mazzo','A01 il cassetto: «Piano B»','A02 «38. Ne mancano 2. Da anni.»','A14 Giulia: «Giochiamo a cucù. Fino a 20.»','A15 e A16, poi la TV vera del Cucù in 8'],cap:'Il mazzo di casa ha 38 carte da almeno tre Natali. Quest\'anno il tavolo è la TV e le carte stanno sui telefoni.',cta:'Link in bio: si gioca dal browser, senza scaricare niente.',clip:['A03','A01','A02','A14','A15','A16'],sc:['tombola-tv-salotto','cucu-tv-partita','cucu-tel0-partita'],n:'In 8 si gioca a Cucù, Sette e mezzo, Mercante o Tombola, non a Briscola.'},
+ {id:'R2',t:'Il settebello con l\'angolo piegato',pp:'P3b',f:'Sketch, 15 s',hook:'Nel mazzo di casa tutti sanno chi ha il settebello.',b:['A25 la carta con l\'angolo piegato','A07 lo sguardo di chi ha capito','Testo: «Quest\'anno no.»','Schermate vere: la mano sul telefono, la TV con la sola tavola'],cap:'Le carte di casa si riconoscono dal dorso. Su Desco la tua mano sta solo sul tuo telefono: la TV mostra la tavola, mai le carte di qualcuno.',cta:'Sfida la zia. Link in bio.',clip:['A25','A07','A18'],sc:['scopa-tel0-partita','scopa-tv-partita']},
+ {id:'R3',t:'Burraco: servono 2 mazzi e 4 jolly',pp:'P1',f:'Sketch, 18 s',hook:'Burraco: 2 mazzi e 4 jolly. Ne avete trovati 3. Il quarto è un post-it.',b:['A01 il cassetto dei francesi','A02 la conta, il post-it con scritto «JOLLY»','A14 il telefono','Schermata vera del Burraco (da registrare sul nuovo aspetto)'],cap:'Due mazzi francesi e quattro jolly, sempre tutti. Il Burraco a coppie, con il computer se manca qualcuno.',cta:'Link in bio.',clip:['A01','A02','A14'],sc:['p-catalogo'],n:'Schermata del Burraco in partita da rifare.'},
+ {id:'R4',t:'Quando il tavolo è troppo piccolo per tutti',pp:'P2',f:'Prima e dopo, 20 s',hook:'Quando il tavolo è troppo piccolo per tutti.',b:['A04 sette attorno al tavolino','A05 le carte cadono tra il panettone','A14 «aspettate»','A17 tutti comodi, chi sul divano chi per terra','TV vera della Tombola'],cap:'Il tavolino resta per il panettone. Le carte di tutti stanno sulla TV, la tua mano sul tuo telefono.',cta:'Provalo stasera: link in bio.',clip:['A04','A05','A14','A17'],sc:['tombola-tv-partita','tombola-tel0-partita']},
+ {id:'R5',t:'Il Tetris del salotto',pp:'P2',f:'Timelapse comico, 15 s',hook:'Livello 1 del Natale: far stare 9 persone attorno a un tavolino.',b:['A26 sedie dal balcone, la sdraio, il pouf','Testo: «Livello 2: rinunciare»','A17 il salotto com\'è, tutti comodi','TV vera'],cap:'Non serve spostare i mobili. Serve un QR.',cta:'Link in bio.',clip:['A26','A17'],sc:['tombola-tv-salotto']},
+ {id:'R6',t:'L\'amico che non vede mai le carte',pp:'P3',f:'Sketch, 20 s',hook:'Ogni gruppo ha un amico che non vede le carte.',b:['A06 Matteo si sporge, la zia lo spinge indietro','«Girale verso di me!» e così le vedono tutti','A14 il telefono','A18 la mano sul telefono, TV vera della Scopa'],cap:'La tavola è grande come la TV. La tua mano è sul tuo telefono. Matteo ringrazia.',cta:'Tagga il tuo Matteo.',clip:['A06','A14','A18','A16'],sc:['scopa-tv-partita','scopa-tel0-partita']},
+ {id:'R7',t:'Tipi di giocatori: lo sbirciatore',pp:'P3b',f:'Serie «Tipi di giocatori», 12 s',hook:'Tipi di giocatori, numero 1: lo sbirciatore.',b:['A07 Sofia sbircia, Davide si chiude','Testo: «Sulla TV non c\'è la mano di nessuno. Nemmeno per sbaglio.»','TV vera del salotto: «Le carte restano sui telefoni»'],cap:'Le carte non passano dalla TV né dagli altri telefoni.',cta:'Tagga lo sbirciatore.',clip:['A07'],sc:['tombola-tv-salotto','scopa-tv-partita']},
+ {id:'R8',t:'Quando la partita dura così tanto che qualcuno si addormenta',pp:'P4',f:'Sketch, 15 s',hook:'Terza smazzata. È l\'una. Davide è andato.',b:['A08 Davide dorme con le carte in mano','Testo: «Carte date e punti contati da soli»','Catalogo vero con la durata di ogni gioco','Testo: «E la durata la sai prima.»'],cap:'Niente pause per mescolare, dare e contare. E ogni gioco dice quanto dura prima di cominciare.',cta:'Link in bio.',clip:['A08','A24'],sc:['p-catalogo','scopa-tv-partita'],n:'Non promettere partite più corte: si promette meno tempo morto.'},
+ {id:'R9',t:'Finalmente un motivo per stare al telefono a cena',pp:'P4',f:'Ribaltamento, 15 s',hook:'Nonno, sto giocando. Giuro.',b:['A09 Sofia scrolla, il nonno la fulmina','Taglio: tutti al telefono, ma giocano insieme','A19 il nonno: «Ambo!»'],cap:'L\'unica volta che il telefono a tavola mette d\'accordo tutti.',cta:'Link in bio.',clip:['A09','A19'],sc:['tombola-tel0-partita','tombola-tv-partita']},
+ {id:'R10',t:'Organizzare una partita a carte nel 2026',pp:'P5',f:'Lista veloce, 25 s',hook:'Organizzare una partita a carte nel 2026: una lista.',b:['1 trovare il mazzo (A01)','2 contare le carte (A02)','3 spostare i mobili (A26)','4 spiegare le regole (A10)','5 chi tiene il conto (A11)','Oppure: registrazione vera QR, nome, «Via!»'],cap:'Un QR, il tuo nome, Via. Carte date e punti contati dal tavolo.',cta:'Salva per la Vigilia.',clip:['A01','A02','A26','A10','A11'],sc:['p-home','tombola-tel-salotto','tombola-tv-salotto']},
+ {id:'R11',t:'«Da noi si fa così»',pp:'P7',f:'Sketch con dialetti, 20 s',hook:'Ogni famiglia ha le sue regole. E ognuna è convinta di avere ragione.',b:['A10 la zia contro Matteo: «Re bello vale!»','Schermi divisi: «Per somma no!», «Napola sì!»','Schermata vera della preparazione con le regole','Testo: «Le varianti si scelgono prima. Poi non si discute.»'],cap:'Re bello, napola, Briscola al meglio di 3: si sceglie prima di giocare.',cta:'Da voi come si fa? Scrivilo nei commenti.',clip:['A10'],sc:['solo-prep','p-regole-scopa'],n:'Al più 2 varianti per gioco; il Burraco oggi non ne ha.'},
+ {id:'R12',t:'Chi tiene il conto?',pp:'P8',f:'Insert, 12 s',hook:'La primiera chi l\'ha fatta?',b:['A11 il foglio dei punti conteso','Taglio netto: TV vera della Scopa con scope, prese e punti'],cap:'Il conto lo tiene il tavolo.',cta:'Link in bio.',clip:['A11'],sc:['scopa-tv-partita']},
+ {id:'R13',t:'Tombola col nonno: «che numero?»',pp:'P6',f:'Problema e soluzione, 22 s',hook:'Tombola di Natale. Il nonno ha sentito «trenta».',b:['A13 la zia urla «NOVANTA!»','A12 fagioli ovunque','A14 il telefono','A19 il nonno guarda la TV: «Ambo!»'],cap:'Il numero è grande come la TV. Le cartelle si segnano da sole. Da 2 a 30 giocatori.',cta:'Porta la Tombola sulla TV: link in bio.',clip:['A13','A12','A14','A16','A19'],sc:['tombola-tv-partita','tombola-tel0-partita','p-scheda-tombola']},
+ {id:'R14',t:'I fagioli della tombola',pp:'P6',f:'Fail comico, 10 s',hook:'Chi aveva il 47?',b:['A12 il gatto salta sulle cartelle','Testo: «Quest\'anno niente fagioli. Il gatto ringrazia.»','Telefono vero con le cartelle'],cap:'Le cartelle sul telefono non si rovesciano.',cta:'Link in bio.',clip:['A12'],sc:['tombola-tel0-partita']},
+ {id:'R15',t:'Manca il quarto per lo scopone',pp:'P9',f:'Battuta, 12 s',hook:'Siete in 3 per lo scopone.',b:['A27 tre amici e il gatto sulla sedia vuota','Testo: «Al quarto posto c\'è Nonna Ada.»','Salotto vero: Nonna Ada e Zio Pino, computer','Testo: «È il computer. E non perdona.»'],cap:'Il computer prende i posti che mancano. Si chiama Nonna Ada.',cta:'Sfida Nonna Ada: link in bio.',clip:['A27'],sc:['scopa-tel-salotto','solo-briscola']},
+ {id:'R16',t:'Il cugino che quest\'anno non torna',pp:'P11',f:'Emozionale, 20 s',hook:'Quest\'anno Luca resta a Milano.',b:['A22 Luca da solo sul divano','Casa: tutti davanti alla TV (A17)','Luca tocca il telefono: gioca con loro','Testo: «Lui da Milano. Voi dal divano.»'],cap:'Ognuno dal suo telefono, anche da un\'altra città. La videochiamata accendetela voi.',cta:'Link in bio.',clip:['A22','A17'],sc:['scopa-tel0-partita'],n:'Dire che per parlarsi serve una videochiamata.'},
+ {id:'R17',t:'Quando scopri che puoi giocare sulla TV',pp:'WOW',f:'Reazione vera, 15 s',hook:'Aspetta, si gioca sulla TV?',b:['Creator veri alla prima serata di prova','Il primo QR, la TV che si accende, le facce'],cap:'Nessun attore, nessuna AI: la prima volta di un gruppo vero.',cta:'Link in bio.',clip:[],sc:['tombola-tv-salotto'],n:'Si gira alla serata di prova. Zero crediti.'},
+ {id:'R18',t:'Il prossimo game night non sarà più lo stesso',pp:'Tutti',f:'Montaggio, 15 s',hook:'Il prossimo Natale non giocate come l\'anno scorso.',b:['I momenti migliori della libreria','Le schermate vere in fila','Logo e CTA'],cap:'Più tempo per giocare, meno per organizzare.',cta:'Link in bio.',clip:['A23','A20','A19','A17'],sc:['tombola-tv-partita','scopa-tv-partita']}
+];
+const UGC=[
+ {id:'U1',t:'Il diario della padrona di casa',f:'Serie di 3 episodi, selfie',hook:'Stasera siamo in 9. Ho un tavolino da 4 e un mazzo da 38. Vi aggiorno.',b:['Ep. 1: la cucina, la lista degli invitati (A28)','Ep. 2: la crisi, dal vivo (A04, A05)','Ep. 3: «com\'è finita»: tutti sul divano (A17), schermate vere'],cap:'Diario di una cena di Natale in 9.',cta:'Segui per l\'episodio 3.',clip:['A28','A04','A05','A17'],n:'Meglio una creator vera: voce e labiale.'},
+ {id:'U2',t:'Nonno contro la TV',f:'Ripresa vera del nipote',hook:'Ho dato il telefono al nonno per la tombola.',b:['Il nonno vero con il telefono','La prima cartella segnata da sola','La sua faccia sull\'ambo'],cap:'90 anni, prima tombola sulla TV.',cta:'Link in bio.',clip:[],n:'Solo con persone vere e con il loro consenso scritto.'},
+ {id:'U3',t:'Unboxing di niente',f:'Parodia, 15 s',hook:'Unboxing del gioco di Natale di quest\'anno.',b:['A29 la scatola sotto l\'albero è vuota','«Niente mazzi, niente cartelle, niente da installare.»','Il telefono, il QR, la TV vera'],cap:'Il gioco più leggero sotto l\'albero.',cta:'Link in bio.',clip:['A29'],n:'Non dire «gratis» finché non lo decidi.'},
+ {id:'U4',t:'Classifica delle serate di Natale',f:'Creator su schermo verde',hook:'Classifica delle serate di gioco di Natale, da F a S.',b:['F: il mazzo da 38 (A02)','D: il foglio dei punti conteso (A11)','B: tombola con i fagioli (A12)','S: tutti sul divano con la TV (A17)'],cap:'Voi dove siete?',cta:'Commenta con la tua lettera.',clip:['A02','A11','A12','A17']},
+ {id:'U5',t:'Ti insegno la scopa in 30 secondi',f:'Coppia sul divano',hook:'Il mio ragazzo non ha mai giocato a scopa.',b:['A30 lui confuso','Regole vere in breve: «Se puoi prendere, devi prendere»','Partita contro il computer, poi con lei'],cap:'Regole in breve sul telefono e solo mosse valide: impara giocando.',cta:'Salva per chi deve imparare.',clip:['A30'],sc:['p-regole-scopa','solo-prep']}
+];
+const CINE=[
+ {id:'CA',t:'Il silenzio dopo cena',f:'Piano sequenza, 40 s',hook:'Dopo il panettone c\'è sempre un momento: «e adesso?»',b:['C1 il condominio sotto la neve','Dentro: la tavola sparecchiata, il mazzo incompleto','Silenzio, un orologio','La TV accende la stanza di verde (A16)'],cap:'Il momento in cui la serata può finire o cominciare.',cta:'Desco. Il tavolo è la TV.',clip:['C1','A16','A23']},
+ {id:'CB',t:'Il mazzo',f:'Racconto di un oggetto, 45 s',hook:'Questo mazzo ha visto trent\'anni di Natali.',b:['C3 il mazzo invecchia, perde una carta','La famiglia cresce, il tavolo resta quello','Il mazzo torna nel cassetto','Tutti sul divano con i telefoni (A17)'],cap:'Al mazzo di famiglia vogliamo bene. Ma ha 38 carte.',cta:'Desco.',clip:['C3','A17']},
+ {id:'CC',t:'La tavola lunga',f:'Dall\'alto, 30 s',hook:'Una tavola da dodici.',b:['C4 la tavola lunga dall\'alto','I piatti lasciano il posto ai telefoni','Stacco sulla TV vera della Tombola'],cap:'A Natale c\'è posto per tutti.',cta:'Desco.',clip:['C4','A19']}
+];
+const card=(r)=>`<article class="card"><div class="meta"><span class="tag t-plus">${r.id}</span>${r.pp?`<span class="tag t-mid">${r.pp}</span>`:''}<span class="tag" style="background:var(--tint)">${esc(r.f)}</span></div><h3>${esc(r.t)}</h3><p class="hook">${esc(r.hook)}</p><ol>${r.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="kv"><b>Copy</b> ${esc(r.cap)}</p><p class="kv"><b>CTA</b> ${esc(r.cta)}</p><p class="kv"><b>Clip AI</b> ${r.clip.length?r.clip.join(', '):'nessuna'}</p>${r.n?`<p class="kv"><b>Attenzione</b> ${esc(r.n)}</p>`:''}${r.sc?`<div class="thumbs">${r.sc.map(k=>img(k)).join('')}</div>`:''}</article>`;
+$('#reel-g').innerHTML=REELS.map(card).join('');
+const STUDI=[
+ ['Cinema Studio','Video cinematografici (modello Cinema Studio 3.0), regia di camera e generi.','Trailer e i 3 concept cinematografici (C1-C4).','5 crediti/s a 720p, 13 a 1080p','Sì'],
+ ['Short Drama','Un episodio da 3 minuti al massimo: personaggi con foto e costume, luoghi, clip parlate, musica. Prima un piano con prezzo, poi le immagini, poi la bozza a 480p.','Mini serie «Natale in 9» (S1): 3 episodi da circa 50 s con Giulia e gli altri. Parte dal diario U1.','Il flusso dà il prezzo dopo il piano; ordine di grandezza 150-450 per episodio (bozza 480p e finale 720p)','Sì, 1 episodio pilota'],
+ ['Shorts Studio','Reel con un presentatore AI che parla in camera, sottotitoli, grafica, musica.','«Giulia ti spiega» (SH1): la padrona di casa racconta i 5 disastri del gioco di Natale; R10 in versione parlata.','Con Wan 720p circa 2,75 crediti/s (45 s ≈ 125); con Seedance 1080p circa 16 crediti/s','Sì, versione Wan'],
+ ['Ads Studio','Inserzioni per Meta (immagini e video) da un marchio e un prodotto.','Varianti di inserzione per i pain point migliori, quando nome e sito sono decisi.','Preventivo solo dopo aver creato il marchio «Desco» nello studio: lo faccio solo con il tuo via','Dopo il nome'],
+ ['Marketing Studio','Modelli UGC, prodotto, poster, 12-15 s, con avatar e una foto del prodotto.','UGC brevi per le inserzioni: un avatar con il telefono e la schermata vera come «prodotto».','75 crediti per 15 s a 720p','Sì, 2 varianti'],
+ ['Editing Room','Montaggio, tagli, e ritocchi sulle clip: luce, movimento di camera, modifica.','Montaggio delle 26 uscite; luce più calda o un movimento di camera su una clip riuscita invece di rigenerarla.','Modifica 7,5 crediti/s a 720p; luce e camera 7/s; il montaggio in sé non è una generazione','Sì'],
+ ['Content Factory','Corti «E se...?» di 60 s disegnati in codice, con voce narrante. L\'unica spesa è la voce.','W1 «E se a Natale sparissero le carte da gioco?» e W2 «E se 30 parenti giocassero a tombola con un mazzo solo?», stile Sitcom Mini.','Circa 2-5 crediti a video (solo la voce)','Sì, subito: costa quasi niente'],
+ ['Faceless Studio','Video narrati senza volto, animati.','F1 «La tombola in 60 secondi»: da dove viene, il 90 la paura, perché si gioca a Natale. Desco solo alla fine.','Immagini e voce: il flusso dà il prezzo prima di partire','Sì'],
+ ['Property Studio','Video di immobili.','Non serve.','—','No'],
+ ['Viral Hub (effetti)','Effetti già pronti che girano sui social: tempo fermo, bullet time, mondo che si inclina, cloni.','Il momento del caos (vedi sotto).','Prezzo nel pannello dell\'effetto','Sì, 3 effetti'],
+ ['Genjutsu e Genjutsu Styles','Trasferire un movimento da un video, o ridisegnare un video vero in uno stile (lana, plastilina...).','La serata di prova vera ridisegnata «a maglia» per Natale, con lo stesso movimento: le persone vere restano riconoscibili solo se lo vogliono.','Genjutsu 7 crediti/s a 720p','Facoltativo'],
+ ['Katana','Monta un girato vero secondo una richiesta, o rifà il montaggio di un video di riferimento.','Le riprese vere della serata di prova diventano R17 e U2.','Prezzo dopo l\'esame del girato','Dopo la serata'],
+ ['Virality Predictor','Prevede aggancio, attenzione e rischio di abbandono di un video, con un pannello.','Ogni montaggio passa di qui prima di uscire; si provano 2-3 aggancio diversi per i video del calendario.','Prezzo al lancio dell\'analisi','Sì, su ogni uscita'],
+ ['Suoni ed Epidemic Sound','Effetti sonori da libreria con licenza o generati, mixati al volume giusto per le piattaforme.','Suono delle carte, fagioli, «Ambo!», musica natalizia originale.','Musica originale 60 s: circa 9 crediti','Sì'],
+ ['Elements e character sheet','Personaggi salvati e richiamati per nome nei prompt.','I 7 personaggi e il salotto, sempre uguali.','Foglio personaggio: 0,75-2 crediti a immagine','Sì, fase 0'],
+ ['TikTok (collegamento)','Musica di tendenza con licenza commerciale e pubblicazione.','Si valuta quando c\'è l\'account di Desco: niente pubblicazioni senza il tuo via.','Gratis','Più avanti']
+];
+$('#studi-t').innerHTML=STUDI.map(r=>`<tr><td><b>${r[0]}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('');
+const NEW=[
+ {id:'W1',t:'E se a Natale sparissero le carte da gioco?',f:'Content Factory, 60 s',hook:'E se stasera, in tutta Italia, sparissero le carte da gioco?',b:['Il cassetto vuoto in milioni di case','I nonni che inventano un mazzo con i biglietti dei regali','Le famiglie che si guardano: e adesso?','Ultimi 5 s: «Per fortuna c\'è un tavolo che non perde le carte»'],cap:'Un «e se» di Natale. Il tavolo che non perde le carte: link in bio.',cta:'Link in bio.',clip:[],n:'Video disegnato in codice: niente AI per le persone, niente crediti video. Costo: la voce.'},
+ {id:'W2',t:'E se 30 parenti giocassero a tombola con un mazzo solo?',f:'Content Factory, 60 s',hook:'30 parenti, una tombola, un sacchetto di fagioli.',b:['Conto alla rovescia: quanti fagioli cadono in un\'ora','Il numero che nessuno sente','Il conto finale dei litigi','Chiusura: la tombola da 2 a 30 sulla TV'],cap:'Statistiche (inventate e dichiarate tali) di una tombola di Natale.',cta:'Link in bio.',clip:[],n:'I numeri della storia sono di fantasia e il video lo dice: non sono dati.'},
+ {id:'F1',t:'La tombola in 60 secondi',f:'Faceless Studio, narrato',hook:'Perché a Natale si gioca a tombola?',b:['Da dove viene, in breve','Il 90 la paura, il 47 il morto che parla','Chi tiene il banco e chi segna','Chiusura: «Quest\'anno il tabellone è la TV»'],cap:'La tombola raccontata in un minuto.',cta:'Salva per la Vigilia.',clip:[],n:'Ogni fatto storico e ogni numero della smorfia va controllato su una fonte a stampa prima di uscire.'},
+ {id:'S1',t:'Natale in 9 (mini serie)',f:'Short Drama, 3 episodi da 50 s',hook:'Ep. 1: «Siamo in nove. Il tavolino è da quattro.»',b:['Ep. 1 Gli inviti: Giulia scopre quanti sono','Ep. 2 La cena: mazzo da 38, nonno che non sente, Matteo che si sporge','Ep. 3 Il colpo di scena: la TV, tutti sul divano'],cap:'Una serie di Natale in tre puntate.',cta:'Segui per la puntata dopo.',clip:[],n:'Il flusso Short Drama fa piano, immagini e bozza: si approva ogni passo con il suo prezzo.'},
+ {id:'SH1',t:'Giulia ti spiega: i 5 disastri del gioco di Natale',f:'Shorts Studio, 45 s',hook:'I 5 disastri di ogni partita a carte di Natale. Il terzo è tua zia.',b:['1 il mazzo da 38','2 il tavolino','3 la zia e le sue regole','4 il conto dei punti','5 chi si addormenta','Chiusura con le schermate vere'],cap:'Ti ritrovi? Commenta con il numero.',cta:'Link in bio.',clip:[],n:'Presentatore AI con voce in italiano: da ascoltare bene prima di pubblicare.'},
+ {id:'M1',t:'Inserzioni UGC di 15 s',f:'Marketing Studio, 2 varianti',hook:'Avete un mazzo per 9 persone? Io no.',b:['Una persona con il telefono in mano','La schermata vera come «prodotto»','Una frase sul problema, una sulla soluzione'],cap:'Per le inserzioni a pagamento, solo con Tombola, Scopa, Briscola o Cucù.',cta:'Gioca dal browser.',clip:[],n:'Il sito e il nome devono essere quelli definitivi.'}
+];
+$('#studi-g').innerHTML=NEW.map(card).join('');
+const FX=[['Act natural','Tutto si ferma a mezz\'aria mentre il mondo intorno continua: le carte che volano dal tavolino si bloccano. È il «fermi tutti» prima di Giulia (A14).'],['Bullet time','Piatti e carte in volo con giro della camera a 360 gradi: il caos della cena in un secondo, poi tutto torna a posto. Al posto di C2.'],['Incline','Il mondo si inclina e gli oggetti scivolano via: il tavolino si inclina e mazzo, bicchieri e panettone scivolano giù (P2).'],['Clones','Cloni della stessa persona nella scena: Giulia moltiplicata per fare tutto da sola (contare, spiegare, segnare).'],['High flip','La camera sale, si capovolge e scopre un\'altra scena: dal tavolino nel caos al divano con la TV.'],['Topdown dive','Dall\'alto al primo piano: dal tavolo pieno di carte (A24) al telefono in mano.']];
+$('#fx-g').innerHTML=FX.map(f=>`<div class="card"><h4>${f[0]}</h4><p style="margin:0">${esc(f[1])}</p></div>`).join('');
+
+$('#ugc-g').innerHTML=UGC.map(card).join('');
+$('#cine-g').innerHTML=CINE.map(card).join('');
+
+const TR=[
+ ['0-4 s','C1 il condominio sotto la neve, una finestra piena di gente','«A Natale arrivano tutti.»','Pianoforte, neve','AI'],
+ ['4-8 s','A04 sette attorno al tavolino','«Il tavolo no.»','Brusio','AI'],
+ ['8-11 s','A03 un mazzo solo al centro','«Le carte nemmeno.»','Silenzio','AI'],
+ ['11-14 s','A06 Matteo si sporge','—','Risata','AI'],
+ ['14-17 s','A13 il nonno: «che numero?»','—','La zia: «NOVANTA!» (voce vera)','AI'],
+ ['17-19 s','A08 Davide dorme','—','Russare','AI'],
+ ['19-22 s','C2 le carte volano al rallentatore, poi si fermano','—','La musica si ferma','AI'],
+ ['22-25 s','A14 Giulia: «aspettate»','«Aspettate.»','Un respiro','AI'],
+ ['25-29 s','A16 la TV accende i volti di verde','—','Colpo di musica','AI + schermata vera'],
+ ['29-33 s','A15 tutti inquadrano il QR','«Un QR e il tuo nome.»','Musica che parte','AI + registrazione vera'],
+ ['33-38 s','Scopa sulla TV e mano sul telefono','«La tavola sulla TV. La tua mano sul telefono.»','Suono delle carte','Registrazione vera'],
+ ['38-42 s','A17 tutti comodi; A19 «Ambo!»','—','Applauso','AI + schermata vera'],
+ ['42-46 s','A20 l\'esultanza per la scopa','—','Risate','AI'],
+ ['46-50 s','Logo su panno verde','«Il tavolo è la TV. Le carte sono sul telefono. Desco.» CTA: «Gioca dal browser.»','Chiusura musicale','Grafica']
+];
+$('#tr-t').innerHTML=TR.map((r,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap">${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('');
+
+const SB={
+ R1:[['0-2,5 s','A03: otto amici fissano il mazzo. Camera ferma all\'altezza del tavolo.','POV: siete in 8, è Natale e c\'è un mazzo solo.','Brusio che si spegne'],['2,5-6 s','A01: mani nel cassetto, due mazzi spaiati alzati verso la camera.','Piano B: il cassetto.','Cassetto che si apre'],['6-9 s','A02: Giulia conta, si ferma, guarda in camera.','38. Ne mancano 2. Da anni.','Silenzio comico'],['9-12 s','A14: Giulia si alza con il telefono.','«Giochiamo a cucù. Fino a 20.»','Voce di Giulia registrata'],['12-15 s','A15: tutti alzano il telefono verso la TV; nel verde si monta il salotto vero (QR, 8 posti).','Un QR e il tuo nome.','Musica che parte'],['15-21 s','A16 poi TV vera del Cucù in 8; inserto del telefono con la carta.','Il mazzo è sempre intero.','Suono della carta'],['21-25 s','Logo su panno verde.','Desco. Link in bio.','Chiusura']],
+ R13:[['0-3 s','A13: il nonno con la mano all\'orecchio.','Tombola di Natale. Il nonno ha sentito «trenta».','«NOVANTA!» (voce vera)'],['3-6 s','A12: il gatto salta sulle cartelle, fagioli ovunque.','Chi aveva il 47?','Fagioli che cadono'],['6-9 s','A14: Giulia: «aspettate».','—','Respiro'],['9-13 s','A16: la TV accende i volti; nel verde la Tombola vera: «È uscito il 90».','Il numero è grande come la TV.','Colpo di musica'],['13-17 s','Telefono vero: la cartella si segna da sola, «Hai fatto ambo».','La cartella si segna da sola.','Tocco'],['17-20 s','A19: il nonno alza il pugno: «Ambo!».','—','Applauso'],['20-22 s','Logo e CTA.','Da 2 a 30 giocatori. Link in bio.','Chiusura']],
+ R6:[['0-3 s','A06: Matteo si sporge sopra il tavolo.','Ogni gruppo ha un amico che non vede le carte.','Brusio'],['3-7 s','A06: la zia lo spinge indietro, lui chiede di girare le carte, le vedono tutti.','«Girale verso di me!»','Proteste'],['7-10 s','A14: il telefono.','—','Respiro'],['10-14 s','A16 e TV vera della Scopa: la tavola grande, scope e punti.','La tavola è grande come la TV.','Musica'],['14-18 s','A18 e telefono vero: la mano di Matteo, «Tocca a te».','La tua mano è sul tuo telefono.','Tocco'],['18-20 s','Logo e CTA.','Tagga il tuo Matteo.','Chiusura']]
+};
+$('#sb').innerHTML=Object.entries(SB).map(([k,rows])=>{const r=REELS.find(x=>x.id===k);return `<h3 style="margin-top:20px">${k} · ${esc(r.t)}</h3><div class="tbl"><table class="stack"><thead><tr><th>Tempo</th><th>Immagine</th><th>Testo a schermo</th><th>Audio</th></tr></thead><tbody>${rows.map(x=>`<tr><td style="white-space:nowrap">${x[0]}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td></tr>`).join('')}</tbody></table></div><div class="thumbs">${r.sc.map(s=>img(s)).join('')}</div>`}).join('');
+
+const ST=[
+ ['Sondaggi che fanno ridere','«Il mazzo di casa vostra ha 40 carte?» Sì / Non ci giurerei. «Quanti sarete a Natale?» cursore da 2 a 30. Ogni risposta riporta a un pain point.'],
+ ['Quiz sulle regole','«Nella Scopa, se puoi prendere devi prendere?» «Il 90 nella smorfia?» La risposta arriva il giorno dopo con la schermata vera delle regole.'],
+ ['«Da noi si fa così»','Box domande sulle regole regionali. Le risposte migliori diventano un Reel (R11) e un\'idea per le varianti.'],
+ ['Come si comincia, in 3 schermate','1 apri il tavolo, 2 inquadra il QR, 3 scrivi il tuo nome e Via. Solo schermate vere. In evidenza fissa.'],
+ ['Dietro le quinte','Le carte disegnate da zero, i nomi dei computer (Nonna Ada, Zio Pino), come si tengono private le carte.'],
+ ['Conto alla rovescia e repost','Adesivo «conto alla rovescia» per la Vigilia; repost delle storie di chi prova. Evidenze: Come si gioca, Giochi di Natale, Regole, Voi.']
+];
+$('#st-g').innerHTML=ST.map(s=>`<div class="card"><h4>${s[0]}</h4><p style="margin:0">${s[1]}</p></div>`).join('');
+
+const CAL=[
+ ['ven 11','R1 POV: in 8 con un mazzo','Sondaggio «40 carte?»','Riconoscimento',['R1']],
+ ['sab 12','R14 I fagioli della tombola','Quiz «il 90?»','Condivisione',['R14']],
+ ['dom 13','Trailer «A Natale c\'è posto per tutti»','Conto alla rovescia','Lancio',['TR']],
+ ['lun 14','R6 L\'amico che non vede','Come si comincia, 3 schermate','Spiegare il prodotto',['R6']],
+ ['mar 15','U1 Diario, ep. 1','Box «quanti sarete?»','Seguito',['U1']],
+ ['mer 16','R11 Da noi si fa così','Box regole regionali','Commenti',['R11']],
+ ['gio 17','R2 Il settebello piegato','Quiz «chi sbircia?»','Condivisione',['R2']],
+ ['ven 18','R4 Il tavolo troppo piccolo + U1 ep. 2','Repost','Riconoscimento',['R4']],
+ ['sab 19','R13 Tombola col nonno','Repost di chi prova','Prova del prodotto',['R13']],
+ ['dom 20','CA Il silenzio dopo cena','Dietro le quinte: le carte','Emozione',['CA']],
+ ['lun 21','R15 Manca il quarto: Nonna Ada','Sondaggio «battereste Nonna Ada?»','Prova contro il computer',['R15']],
+ ['mar 22','R10 Organizzare nel 2026 + U1 ep. 3','Come si comincia (di nuovo)','Salvataggi',['R10']],
+ ['mer 23','R16 Il cugino a Milano','«Stasera tenete pronta la TV»','Emozione',['R16']],
+ ['gio 24','R18 Montaggio + R17 reazione vera','Auguri e come si comincia','Prova la sera stessa',['R18','R17']]
+];
+$('#cal-t').innerHTML=CAL.map(r=>`<tr><td style="white-space:nowrap"><b>${r[0]} dic</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+
+// ----- fasi e crediti -----
+const RATE={ugc:{m:'MAGI-2 1080p, 5 s',p:'12,5 crediti',t:'2 tentativi',c:25},hero:{m:'Seedance 2.0 720p con Elements, 5 s',p:'22,5 crediti',t:'2 tentativi',c:45},cine:{m:'Cinema Studio 3.0 720p, 8 s',p:'40 crediti',t:'2 tentativi',c:80}};
+const IMG=0.75, KF=2, CASTING=40;
+const used={};
+const add=(id,list)=>list.forEach(c=>(used[c]=used[c]||[]).push(id));
+REELS.forEach(r=>add(r.id,r.clip));UGC.forEach(r=>add(r.id,r.clip));CINE.forEach(r=>add(r.id,r.clip));
+const TRC=['C1','A04','A03','A06','A13','A08','C2','A14','A16','A15','A17','A19','A20'];add('Trailer',TRC);
+const plan=new Set();CAL.forEach(r=>r[4].forEach(id=>{const x=[...REELS,...UGC,...CINE].find(y=>y.id===id);(x?x.clip:id==='TR'?TRC:[]).forEach(c=>plan.add(c))}));
+UGC[0].clip.forEach(c=>plan.add(c));
+const PIL=new Set(REELS[0].clip);
+const phaseOf=(c)=>PIL.has(c)?1:plan.has(c)?2:3;
+const costClip=(c)=>RATE[CLIP[c][1]].c+KF*IMG;
+const ph=[0,0,0,0],cnt=[0,0,0,0];ph[0]=CASTING*IMG;
+Object.keys(CLIP).forEach(c=>{const p=phaseOf(c);ph[p]+=costClip(c);cnt[p]++});
+const fmt=(n)=>Math.round(n).toLocaleString('it-IT');
+const lib=ph.reduce((a,b)=>a+b,0);const total=ph[0]+ph[1]+ph[2]+480;const all=lib+480;
+$('#tot').textContent=fmt(total);$('#pil').textContent=fmt(ph[0]+ph[1]);$('#pil2').textContent=fmt(ph[0]+ph[1]);
+const EXTRA=[['Studi in più (stima)','Content Factory W1-W2 (circa 10), Shorts Studio SH1 con Wan (circa 140), Marketing Studio M1 (150), Short Drama S1 episodio 1 in bozza (circa 150), musica (circa 30).',480]];
+const PN=[['Fase 0 · Casting',`${CASTING} immagini: 7 personaggi in 4 pose, 4 ambienti in 3 versioni.`],['Fase 1 · Pilota',`${cnt[1]} clip del video R1, poi ti mostro il risultato e il costo vero.`],['Fase 2 · I 14 giorni',`${cnt[2]} clip che servono al calendario e al trailer.`],['Fase 3 · Riserva',`${cnt[3]} clip per i contenuti dopo la Vigilia.`]];
+$('#phases').innerHTML=PN.map((p,i)=>`<div class="card"><b class="c">${fmt(ph[i])}</b><b>${p[0]}</b><p class="soft" style="margin:0">${p[1]}</p></div>`).join('')+EXTRA.map(p=>`<div class="card"><b class="c">${fmt(p[2])}</b><b>${p[0]}</b><p class="soft" style="margin:0">${p[1]}</p></div>`).join('');
+$('#rates').innerHTML=Object.entries(RATE).map(([k,r])=>`<tr><td>${r.m}</td><td>${k==='ugc'?'Clip UGC':k==='hero'?'Clip WOW':'Clip cinematografiche'}</td><td>${r.p}</td><td>${r.t} = ${fmt(r.c)} a clip</td></tr>`).join('')+`<tr><td>gpt_image_2_6</td><td>Casting e fotogrammi</td><td>0,75 a immagine</td><td>${KF} fotogrammi a clip</td></tr><tr><td colspan="4">Saldo 1.483 crediti. Fasi 0-2 più studi: ${fmt(total)}, margine ${fmt(1483-total)} crediti. Con la riserva (fase 3) si arriva a ${fmt(all)}: oltre il saldo di ${fmt(all-1483)} crediti, quindi la fase 3 si fa solo con una ricarica o togliendo qualcosa. Con le clip cinematografiche a 1080p (13 crediti al secondo) si salirebbe di circa ${fmt(4*2*(104-40))} crediti: si decide dopo il pilota.</td></tr>`;
+
+$('#prompts').innerHTML=Object.entries(CLIP).map(([k,c])=>`<details><summary>${k} · ${esc(c[0])} <span class="tag ${c[1]==='hero'?'t-ok':c[1]==='cine'?'t-plus':'t-mid'}">${c[1]==='hero'?'WOW':c[1]==='cine'?'Cinema':'UGC'}</span> <span class="soft" style="font-weight:400">fase ${phaseOf(k)}</span></summary><div><p class="kv"><b>Fotogramma</b></p><pre><button class="copy" type="button" data-copy="${k}f">Copia</button>${esc(c[2])}</pre><p class="kv"><b>Movimento</b></p><pre><button class="copy" type="button" data-copy="${k}m">Copia</button>${esc(c[3])}</pre><p class="kv"><b>Usata in</b> ${(used[k]||['nessuno']).join(', ')}</p></div></details>`).join('');
+$('#mod-t').innerHTML=Object.entries(CLIP).map(([k,c])=>`<tr><td><b>${k}</b></td><td>${esc(c[0])}</td><td>${c[1]==='hero'?'WOW':c[1]==='cine'?'Cinema':'UGC'}</td><td>${(used[k]||[]).join(', ')||'—'}</td><td>${phaseOf(k)}</td></tr>`).join('');
+const nCont=REELS.length+UGC.length+CINE.length+1;
+document.querySelector('#produzione h2').textContent=`Produzione modulare: ${Object.keys(CLIP).length} clip per ${nCont} contenuti`;
+const REC=[['Ingresso','Inizio «Come giocate?», TV con QR, il nome sul telefono, «Via!». Tre telefoni veri e una TV vera.'],['Tombola in 8','Il numero sulla TV, la cartella che si segna, l\'ambo.'],['Scopa a 4','La tavola sulla TV, la mano sul telefono, una scopa, il foglio «Le prese».'],['Cucù in 8','La carta tenuta o scambiata, le vite.'],['Contro il computer','Briscola contro Nonna Ada, con il livello scelto.'],['Varianti','La scelta delle regole prima della partita.']];
+$('#rec').innerHTML=REC.map(r=>`<div class="card"><h4>${r[0]}</h4><p style="margin:0">${r[1]}</p></div>`).join('');
+
+$('#figs').innerHTML=[[MAT.length-1,'pain point analizzati'],[REELS.length,'idee di Reels'],[UGC.length+CINE.length,'concept UGC e cinema'],[fmt(total),'crediti fino alla Vigilia, saldo 1.483']].map(f=>`<div class="fg"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+
+const TXT={style:STYLE};Object.entries(CLIP).forEach(([k,c])=>{TXT[k+'f']=c[2];TXT[k+'m']=c[3]});
+document.addEventListener('click',(e)=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=TXT[b.dataset.copy];navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copiato'},()=>{b.textContent='Non copiato'})});
+}
+</script>
+</body>
+</html>

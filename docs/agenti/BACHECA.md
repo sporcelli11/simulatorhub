@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 101 messaggi. L'ultimo è del 2026-12-15 09:42.
+> 102 messaggi. L'ultimo è del 2026-12-15 21:03.
 
 ## Da leggere subito
 
@@ -68,6 +68,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Piano della campagna di lancio nel repository](messaggi/2026-12/20261215-2103-campagna-lancio-piano-della-campagna-di-lancio-nel-repos.md) · campagna-lancio · 2026-12-15 21:03 · documenti, prodotto · completato
 - **Importante** · [Tavolo: la sveglia non riparte più all'infinito (limite delle scritture di Cloudflare)](messaggi/2026-12/20261215-0942-sveglia-tavolo-tavolo-la-sveglia-non-riparte-piu-all-in.md) · sveglia-tavolo · 2026-12-15 09:42 · backend, infrastruttura · completato
 - [La TV sul Chromecast parte, icona della TV collegata sul telefono, Cucù con messaggi chiari](messaggi/2026-12/20261214-2302-audit-ripresa-la-tv-sul-chromecast-parte-icona-della-t.md) · audit-ripresa · 2026-12-14 23:02 · frontend, tv-app, gioco, prove · da-verificare · per **utente**
 - [Cucù: il cavallo salta, il re blocca, e tutti e due stanno scoperti (G23)](messaggi/2026-12/20261214-2302-audit-ripresa-cucu-il-cavallo-salta-il-re-blocca-e-tut.md) · audit-ripresa · 2026-12-14 23:02 · gioco, prodotto · completato
@@ -97,8 +98,7 @@ _Nessun problema aperto._
 - [Seconda revisione dei testi: frasi intere e regole scritte come i regolamenti veri](messaggi/2026-12/20261212-1834-audit-ripresa-seconda-revisione-dei-testi-frasi-intere.md) · audit-ripresa · 2026-12-12 18:34 · testi · da-verificare
 - [Seconda revisione dei testi (richiesta di Sergio): frasi intere, niente tono artificiale](messaggi/2026-12/20261212-1730-audit-ripresa-seconda-revisione-dei-testi-richiesta-di.md) · audit-ripresa · 2026-12-12 17:30 · testi · completato
 - [Testi riscritti da Sergio applicati (357) e giri completi nel browser verdi](messaggi/2026-12/20261212-1718-audit-ripresa-testi-riscritti-da-sergio-applicati-357.md) · audit-ripresa · 2026-12-12 17:18 · testi · da-verificare
-- [Testi riscritti da Sergio (12/12): applicazione e giri completi nel browser](messaggi/2026-12/20261212-1641-audit-ripresa-testi-riscritti-da-sergio-12-12-applicaz.md) · audit-ripresa · 2026-12-12 16:41 · testi · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 101 messaggi
+- [2026-12](messaggi/2026-12/) · 102 messaggi
