@@ -79,6 +79,8 @@ partono entro il 17/12. I due contenuti sulla distanza sono ancora da scrivere.
 - Didascalia: Il mazzo di casa ha 38 carte da almeno tre Natali. Quest'anno il tavolo è la TV e le carte stanno sui telefoni.
 - Invito: Link in bio: si gioca dal browser, senza scaricare niente.
 - Clip AI: A03, A01, A02, A14, A15, A16
+- Pilota: prima versione montata il 15/12 (casting di 2 immagini e 6 clip Seedance 2.0 Mini, 32 crediti; 27 s con le
+  schermate vere del Cucù e Bram in chiusura). Da guardare con Sergio: la battuta di Giulia va sentita.
 
 ### R2 · Il settebello con l'angolo piegato
 
@@ -295,6 +297,19 @@ partono entro il 17/12. I due contenuti sulla distanza sono ancora da scrivere.
 - Didascalia: Più tempo per giocare, meno per organizzare.
 - Invito: Link in bio.
 - Clip AI: A23, A20, A19, A17
+
+### R19 · Tocchi la carta, la TV la mette in tavola
+
+- Formato: Registrazione vera dello schermo, 17 s
+- Gancio: Tocchi la carta sul telefono, la TV la mette in tavola.
+- Scene:
+  - La TV sopra, il telefono sotto, nella stessa partita di Scopa contro Nonna Ada
+  - Il dito tocca una carta: un attimo dopo la carta è sulla tavola della TV, e Nonna Ada risponde
+  - Logo e «Desco. Gioca dal browser.» con la voce di Bram
+- Didascalia: Le tue carte restano sul telefono. Sulla TV c'è solo la tavola.
+- Invito: Link in bio: si gioca dal browser, senza scaricare niente.
+- Clip AI: nessuna. Idea di Sergio del 15/12 («far vedere mentre scorre il telefono come si muove anche la schermata
+  sulla tv»). Si registra con `OUT=<cartella fuori dal repository> node tools/campagna/schermate.mjs sincro`.
 
 ## UGC
 

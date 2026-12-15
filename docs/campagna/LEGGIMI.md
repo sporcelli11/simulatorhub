@@ -10,7 +10,7 @@ questa campagna. Strategia, piano ridotto e regola dei crediti sono decisioni di
 | [`pagina/index.html`](pagina/index.html) | La pagina completa, con le schermate vere: audit delle funzioni, pain point, classifica, idee, storyboard, prompt, costi. Si apre nel browser (scaricare la cartella `pagina/` intera). La copia privata https://claude.ai/artifact/RsPM7TgKFWJVM4VJkzVJ9k è ferma al 06/12: vale quella del repository |
 | [`contenuti.md`](contenuti.md) | 18 Reels/TikTok, 5 UGC, 3 cinematici, trailer, calendario: gancio, scene, didascalia, invito, clip usate |
 | [`prompt-higgsfield.md`](prompt-higgsfield.md) | Stile comune, 11 personaggi e 34 clip (fotogramma + movimento), in inglese |
-| [`piano-800-crediti.md`](piano-800-crediti.md) | Proposta del 15/12 per gli 800 crediti messi a disposizione da Sergio: prezzi verificati, voce nei video, il tavolo sulla TV, piano per fasi |
+| [`piano-800-crediti.md`](piano-800-crediti.md) | Gli 800 crediti messi a disposizione da Sergio il 15/12: prove a basso costo fatte (Fase 0, 84,6 crediti), che cosa si è imparato, prezzi verificati, voce nei video, il tavolo sulla TV, piano con Seedance 2.0 Mini e priorità a Instagram |
 | [`prompt-ricerca-nome.md`](prompt-ricerca-nome.md) | Prompt per un altro agente sulla ricerca del nome (marchi, domini). Il nome scelto poi è Desco |
 | [`../../tools/campagna/schermate.mjs`](../../tools/campagna/schermate.mjs) | Rifà le schermate di `pagina/img` dal Desco di oggi (sotto, «Schermate») |
 
@@ -56,8 +56,11 @@ resta quella del 06/12, fatta sul calendario di allora.
 
 - **Tetto massimo: 1.200 crediti per tutta la campagna** (Sergio, 06/12). Il 15/12 Sergio ha messo a disposizione
   **800 crediti**: proposta di piano, prezzi verificati quel giorno e voci in [`piano-800-crediti.md`](piano-800-crediti.md).
-- **Nessuna generazione senza il via esplicito di Sergio.** Primo via da chiedere: casting + video pilota R1
-  (circa 230 crediti con le stime del 06/12, circa 190 con quelle del 15/12), poi si mostra il risultato e il costo vero prima di andare avanti.
+- **Nessuna generazione senza il via esplicito di Sergio.** Il 15/12 Sergio ha dato il via alle prove a basso costo e,
+  visto lo stile, al pilota R1 («Lo stile mi piace, vai avanti»): fatti per 84,6 crediti in tutto (Fase 0 in
+  [`piano-800-crediti.md`](piano-800-crediti.md)). Prima di ogni fase successiva si mostra il risultato e il costo vero.
+- **Priorità a Instagram** (Sergio, 15/12). Le clip si fanno con Seedance 2.0 Mini (1 credito al secondo, audio compreso)
+  e due immagini di casting come riferimento. Marketing Studio non fa parlare in italiano: accenti sbagliati.
 - Prezzi visti il 06/12 (cambiano: ricontrollare): MAGI-2 1080p 2,5 cr/s; Seedance 2.0 720p 4,5 cr/s; Seedance 2.5
   720p 7 cr/s; Cinema Studio 3.0 720p 5 cr/s; immagine gpt_image_2_6 0,75; Marketing Studio 15 s 75. Il 15/12 erano
   uguali, tranne l'immagine (1 credito).

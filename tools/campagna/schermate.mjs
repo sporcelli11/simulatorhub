@@ -7,10 +7,12 @@
 // Il browser parte senza le variabili del proxy dell'ambiente: con il proxy andava al sito vero.
 // Le mosse sono a caso (come tools/e2e/hub-giochi.mjs): ogni giro dà partite diverse; si guardano le immagini prima di
 // metterle nel repository. Gli aiuti della prima volta sono già «visti», per non coprire il tavolo.
-// Uso: node tools/campagna/schermate.mjs [pagine tombola cucu scopa sm quiz solo tv]   (senza nomi: tutte)
+// Uso: node tools/campagna/schermate.mjs [pagine tombola cucu scopa sm quiz solo tv sincro]   (senza nomi: tutte tranne sincro)
 //      OUT=<cartella> per scrivere altrove (di base docs/campagna/pagina/img). SITO=<nome> per un altro indirizzo.
+//      sincro registra due video (sincro-tel.webm, sincro-tv.webm) e sincro.json con l'istante in cui parte ciascuno: si
+//      lancia con OUT fuori dal repository, perché i video non entrano in docs/campagna/pagina/img.
 import { createRequire } from 'node:module';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,7 +26,7 @@ const SITO = process.env.SITO || 'simulatorhub.s-porcelli.workers.dev';
 const OUT = process.env.OUT || new URL('../../docs/campagna/pagina/img/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const voluti = process.argv.slice(2);
-const vuoi = (k) => !voluti.length || voluti.includes(k);
+const vuoi = (k) => voluti.includes(k) || (!voluti.length && k !== 'sincro');
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Gino', 'Ivo'];
 
 // ---------- server di prova, ponte TLS, browser ----------
@@ -258,6 +260,46 @@ const SCENE = {
     await tv.click('[data-act="come-tv"]');
     await tv.waitForSelector('#aiuto-tv[open]'); await tv.waitForTimeout(600);
     await foto(tv, 'tv-tv-come');
+  },
+  // telefono e TV nella stessa partita di Scopa contro il computer, registrati insieme: la carta toccata sul telefono
+  // (con un cerchio dove tocca il dito) arriva sulla tavola della TV. Per il video «telefono e TV in sincronia».
+  async sincro(){
+    const reg = (width, height) => ({ recordVideo: { dir: OUT, size: { width, height } } });
+    const t = {};
+    const a = await pagina({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true,
+      userAgent: pw.devices['Pixel 7'].userAgent, ...reg(600, 1290) }, 'Anna');
+    t.tel = Date.now();
+    await a.addInitScript(() => addEventListener('pointerdown', (e) => {
+      const d = document.createElement('div');
+      d.style.cssText = `position:fixed;left:${e.clientX - 24}px;top:${e.clientY - 24}px;width:48px;height:48px;border-radius:50%;` +
+        'background:rgba(255,248,234,.6);border:3px solid rgba(16,35,29,.55);pointer-events:none;z-index:2147483647;transition:transform .5s,opacity .5s';
+      document.documentElement.appendChild(d);
+      requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = 'scale(1.7)'; d.style.opacity = '0'; }));
+      setTimeout(() => d.remove(), 600);
+    }, true));
+    const code = await apriTavolo(a, 'scopa');
+    const tv = await pagina({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1, ...reg(1600, 900) }, 'TV');
+    t.tv = Date.now();
+    await tv.goto(`${base}/#/tv/${code}`);
+    await computer(a);
+    await a.waitForTimeout(1500);
+    await via(a, tv);
+    const mie = a.locator('.tel-mano [data-play]:not([aria-disabled="true"])');
+    t.mosse = [];
+    for (let k = 0; k < 9; k++){
+      for (let i = 0; i < 40 && !(await mie.count()); i++) await a.waitForTimeout(250);
+      if (!(await mie.count())) break;
+      await a.waitForTimeout(1300);
+      t.mosse.push(Date.now() - t.tel);
+      await mossa(a);
+      await a.waitForTimeout(2600);
+    }
+    await a.waitForTimeout(1500);
+    const va = a.video(), vt = tv.video();
+    await a.context().close(); await tv.context().close();
+    await va.saveAs(`${OUT}sincro-tel.webm`); await vt.saveAs(`${OUT}sincro-tv.webm`);
+    await va.delete(); await vt.delete();
+    writeFileSync(`${OUT}sincro.json`, JSON.stringify({ ritardoTv: t.tv - t.tel, mosse: t.mosse }, null, 1));
   },
 };
 

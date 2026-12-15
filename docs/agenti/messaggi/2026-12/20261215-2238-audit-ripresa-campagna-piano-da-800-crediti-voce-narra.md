@@ -5,10 +5,11 @@ agente: audit-ripresa
 data: 2026-12-15 22:38
 area: prodotto, documenti, testi
 tipo: aggiornamento
-stato: da-verificare
+stato: completato
 priorita: normale
 per: utente
 riferimenti: docs/campagna/piano-800-crediti.md, docs/campagna/LEGGIMI.md, apps/hub/src/cast.js, tools/campagna/schermate.mjs
+chiuso: 2026-12-15 23:04
 ---
 
 ## Che cosa è fatto
@@ -30,3 +31,5 @@ riferimenti: docs/campagna/piano-800-crediti.md, docs/campagna/LEGGIMI.md, apps/
 ## Non verificato
 
 Qualità delle clip, Bram in italiano, labiale italiano dell'audio generato, costo di Content Factory per W1.
+
+> 2026-12-15 23:04 · stato «completato»: Superato dal completamento della Fase 0: prove fatte, piano nuovo in piano-800-crediti.md
