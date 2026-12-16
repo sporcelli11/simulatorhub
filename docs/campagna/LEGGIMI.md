@@ -10,6 +10,7 @@ questa campagna. Strategia, piano ridotto e regola dei crediti sono decisioni di
 | [`pagina/index.html`](pagina/index.html) | La pagina completa, con le schermate vere: audit delle funzioni, pain point, classifica, idee, storyboard, prompt, costi. Si apre nel browser (scaricare la cartella `pagina/` intera). La copia privata https://claude.ai/artifact/RsPM7TgKFWJVM4VJkzVJ9k è ferma al 06/12: vale quella del repository |
 | [`contenuti.md`](contenuti.md) | 18 Reels/TikTok, 5 UGC, 3 cinematici, trailer, calendario: gancio, scene, didascalia, invito, clip usate |
 | [`prompt-higgsfield.md`](prompt-higgsfield.md) | Stile comune, 11 personaggi e 34 clip (fotogramma + movimento), in inglese |
+| [`direzione-creativa.md`](direzione-creativa.md) | **Vale dal 16/12.** Direzione creativa e piano di produzione: che cosa resta delle prove, aspetto, TV vera in scena, telefoni, 15 inquadrature, modelli scelti, voce vera, canali, consegne, budget da 800 crediti, controllo di ogni pezzo |
 | [`piano-800-crediti.md`](piano-800-crediti.md) | Gli 800 crediti messi a disposizione da Sergio il 15/12: prove a basso costo fatte (Fase 0, 84,6 crediti), che cosa si è imparato, prezzi verificati, voce nei video, il tavolo sulla TV, piano con Seedance 2.0 Mini e priorità a Instagram |
 | [`prompt-ricerca-nome.md`](prompt-ricerca-nome.md) | Prompt per un altro agente sulla ricerca del nome (marchi, domini). Il nome scelto poi è Desco |
 | [`../../tools/campagna/schermate.mjs`](../../tools/campagna/schermate.mjs) | Rifà le schermate di `pagina/img` dal Desco di oggi (sotto, «Schermate») |
@@ -24,6 +25,9 @@ questa campagna. Strategia, piano ridotto e regola dei crediti sono decisioni di
   il gioco a distanza non è ancora stato provato su reti vere.
 - Tono natalizio, aspetto UGC (girato col telefono), schermate vere del prodotto. L'AI non disegna mai l'interfaccia:
   TV e telefoni nelle clip sono verdi, le schermate vere si montano dopo.
+- **Dal 16/12 vale [`direzione-creativa.md`](direzione-creativa.md)**: reportage domestico e non spot, persone comuni in
+  case vissute, la TV sempre in scena con la partita vera montata sopra, telefoni con lo schermo verso chi gioca, Natale
+  leggero (nessun albero in campo), voce registrata da una persona vera, motto «Desco. Il tuo tavolo da gioco.».
 - Regole: mai «soldi», «scommessa», «vincita»; niente schermate di concorrenti; Sette e mezzo e Mercante fuori dalle
   inserzioni a pagamento. I nomi dei computer al tavolo (Nonna Ada, Zio Pino, Lella, Tonino, Rosa, Gigi) non si usano
   per personaggi umani.
