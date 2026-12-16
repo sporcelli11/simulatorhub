@@ -165,3 +165,8 @@ Consegna a Sergio in chat, un Reel alla volta appena pronto, poi Stories e immag
 | 16/12 | Prova dei tre modelli video sulla 1.1 (Kling 18,75, MiniMax 10, Seedance 35) | 63,75 | 839,89 |
 | 16/12 | Tre voci di prova | 0,9 | 838,99 |
 | 16/12 | Sosta: Sergio sceglie modello e voce | 0 | 838,99 |
+| 16/12 | Scelte di Sergio: Seedance 2.5 per i video; voce Leo, calma, con le pause (frasi registrate una per una e unite al montaggio) | 0 | 838,99 |
+| 16/12 | Voce Leo: prove energiche (5) e calme (6), Eleven v4 | 3,22 | 835,77 |
+| 16/12 | Fotogrammi delle 14 inquadrature, 3 varianti ciascuna (42 immagini) | 84 | 751,77 |
+| 16/12 | Video delle 14 inquadrature, Seedance 2.5 720p 5 s | 490 | 261,77 |
+| 16/12 | Musica A e B, 60 s, ElevenLabs Music v2.5 | 17,44 | 244,33 |

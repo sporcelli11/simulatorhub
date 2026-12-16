@@ -2396,3 +2396,14 @@ ereditano: chi aggiunge un binding o una variabile al livello principale la ripe
 `test/api/ambienti.test.mjs`). Controllato con Wrangler 4.174.0: la configurazione si legge, `ensurePreviewsConfig`
 non chiede più il blocco, il `deploy --dry-run` della produzione ha gli stessi binding di prima. Le scritture delle
 anteprime contano nello stesso limite giornaliero dell'account.
+
+### Passo 101 · 16/12/2026 · campagna: produzione dei contenuti · agente `produzione-campagna`
+
+Sergio ha dato il via con 800 crediti e saldo mai sotto 160. Ha scelto Seedance 2.5 per i video e la voce Leo, calma e
+con le pause. Spesi 713,31 crediti, saldo 244,33 (registro in `docs/campagna/passaggio-produzione.md`).
+
+- Fatti 5 Reel, 6 Stories e 5 immagini 4:5, tutti con la partita vera di Desco sulla TV. Media fuori dal repository.
+- Stato e scelte in `docs/campagna/direzione-creativa.md` §11.
+
+**Per chi continua**: i Reel «Da soli» e «Lontani» si possono montare senza crediti dalle clip già fatte. Non verificato
+il caricamento vero sui social.

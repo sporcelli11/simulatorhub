@@ -19,7 +19,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Produzione della campagna di lancio](messaggi/2026-12/20261216-1548-produzione-campagna-produzione-della-campagna-di-lancio.md) · produzione-campagna · 2026-12-16 15:48 · documenti, prodotto · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -27,6 +27,7 @@ _Nessun problema aperto._
 
 ## Da verificare
 
+- [Produzione della campagna di lancio](messaggi/2026-12/20261216-1548-produzione-campagna-produzione-della-campagna-di-lancio.md) · produzione-campagna · 2026-12-16 15:48 · documenti, prodotto · da-verificare
 - [Campagna di lancio al Desco di oggi: schermate nuove, fatti e calendario dal 19/12 da approvare](messaggi/2026-12/20261215-2138-audit-ripresa-campagna-di-lancio-al-desco-di-oggi-sche.md) · audit-ripresa · 2026-12-15 21:38 · prodotto, documenti, testi · da-verificare · per **utente**
 - [La TV sul Chromecast parte, icona della TV collegata sul telefono, Cucù con messaggi chiari](messaggi/2026-12/20261214-2302-audit-ripresa-la-tv-sul-chromecast-parte-icona-della-t.md) · audit-ripresa · 2026-12-14 23:02 · frontend, tv-app, gioco, prove · da-verificare · per **utente**
 - [App Android: passi per creare la chiave di Desco e metterla nei segreti](messaggi/2026-12/20261214-2208-audit-ripresa-app-android-passi-per-creare-la-chiave-d.md) · audit-ripresa · 2026-12-14 22:08 · tv-app, infrastruttura, documenti · da-verificare · per **utente**
@@ -73,7 +74,7 @@ _Nessun problema aperto._
 ## Ultimi messaggi
 
 - [Anteprime di Cloudflare: blocco previews in wrangler.jsonc, con Durable Object propri](messaggi/2026-12/20261216-1551-sveglia-tavolo-anteprime-di-cloudflare-blocco-previews.md) · sveglia-tavolo · 2026-12-16 15:51 · infrastruttura · completato
-- [Produzione della campagna di lancio](messaggi/2026-12/20261216-1548-produzione-campagna-produzione-della-campagna-di-lancio.md) · produzione-campagna · 2026-12-16 15:48 · documenti, prodotto · in-corso
+- [Produzione della campagna di lancio](messaggi/2026-12/20261216-1548-produzione-campagna-produzione-della-campagna-di-lancio.md) · produzione-campagna · 2026-12-16 15:48 · documenti, prodotto · da-verificare
 - [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
 - [Lega: sveglia sempre nel futuro, niente scritture uguali e rete di sicurezza, come il tavolo](messaggi/2026-12/20261216-1440-sveglia-tavolo-lega-sveglia-sempre-nel-futuro-niente-sc.md) · sveglia-tavolo · 2026-12-16 14:40 · backend, infrastruttura · completato
 - [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · completato · per **utente**

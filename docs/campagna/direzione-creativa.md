@@ -183,6 +183,21 @@ Dopo gli 800 restano circa 160 crediti sull'account.
 - **Testi**: aggiunti al montaggio, nella fascia sicura del canale, secondo la skill `scrittura-desco`.
 - **Suono**: nessun parlato italiano finto.
 
+## 11. Stato della produzione (16/12)
+
+- **Scelte di Sergio**: video con Seedance 2.5 (720p, 5 s); voce Leo di Eleven v4, letta calma, con le pause. Ogni frase
+  è registrata da sola e le pause si mettono al montaggio. «Brian» non si può usare: su Higgsfield esiste solo dentro lo
+  strumento che crea giochi e siti.
+- **Fatti**: 14 inquadrature (manca la 5.1, vedi sotto), tutte con la partita vera di Desco sulla TV verde; 5 Reel
+  (manifesto 20 s, coppia, nonna, amici 12 s, telefono e TV 17 s); 6 Stories da 5-6 s; 5 immagini 4:5. I file stanno
+  fuori dal repository e Sergio li ha in chat.
+- **Inquadratura 5.1** (la figlia a Milano): Seedance ha reso verde la finestra, perché la scena non ha una TV. Per il
+  Reel «Lontani» si usa il fotogramma fermo con un leggero zoom.
+- **Montaggio**: musica a -14 LUFS, abbassata sotto la voce; scritte e chiusura fatte con `tools/campagna/grafica.mjs`
+  (corpo 54 nel 9:16, a capo scelti a mano dove la frase si spezzava male).
+- **Non verificato**: come rendono i Reel caricati davvero su Instagram e TikTok; la voce in italiano ha un accento
+  leggero.
+
 ## Non verificato
 
 - La resa di Kling 4.0, MiniMax H3 e Seedance 2.5 su queste scene: la decide la prova di resa.
