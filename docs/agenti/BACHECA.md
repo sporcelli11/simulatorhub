@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 107 messaggi. L'ultimo è del 2026-12-16 14:37.
+> 108 messaggi. L'ultimo è del 2026-12-16 14:53.
 
 ## Da leggere subito
 
@@ -12,6 +12,7 @@
 
 ## Richieste aperte
 
+- [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
 - [Prova sulla TV Samsung UE32J6300 e sui telefoni veri (anche iPhone)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-sulla-tv-samsung-ue32j6300-e-sui-t.md) · evoluzione-prodotto · 2026-12-10 13:55 · tv-app · da-verificare · per **utente**
 - [Prima di accendere gli account: migrazioni 0003, 0004 e 0005 e il segreto SFIDA_SEGRETO](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prima-di-accendere-gli-account-migrazion.md) · evoluzione-prodotto · 2026-12-10 13:55 · database, backend · aperto
@@ -26,7 +27,6 @@ _Nessun problema aperto._
 
 ## Da verificare
 
-- [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · da-verificare · per **utente**
 - [Campagna di lancio al Desco di oggi: schermate nuove, fatti e calendario dal 19/12 da approvare](messaggi/2026-12/20261215-2138-audit-ripresa-campagna-di-lancio-al-desco-di-oggi-sche.md) · audit-ripresa · 2026-12-15 21:38 · prodotto, documenti, testi · da-verificare · per **utente**
 - [La TV sul Chromecast parte, icona della TV collegata sul telefono, Cucù con messaggi chiari](messaggi/2026-12/20261214-2302-audit-ripresa-la-tv-sul-chromecast-parte-icona-della-t.md) · audit-ripresa · 2026-12-14 23:02 · frontend, tv-app, gioco, prove · da-verificare · per **utente**
 - [App Android: passi per creare la chiave di Desco e metterla nei segreti](messaggi/2026-12/20261214-2208-audit-ripresa-app-android-passi-per-creare-la-chiave-d.md) · audit-ripresa · 2026-12-14 22:08 · tv-app, infrastruttura, documenti · da-verificare · per **utente**
@@ -56,7 +56,7 @@ _Nessun problema aperto._
 
 ## Decisioni
 
-- [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · da-verificare · per **utente**
+- [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · completato · per **utente**
 - [Cucù: il cavallo salta, il re blocca, e tutti e due stanno scoperti (G23)](messaggi/2026-12/20261214-2302-audit-ripresa-cucu-il-cavallo-salta-il-re-blocca-e-tut.md) · audit-ripresa · 2026-12-14 23:02 · gioco, prodotto · completato
 - [Scopa a 15: la regola di base è «Solo a 15», con la presa a scelta](messaggi/2026-12/20261214-2118-audit-ripresa-scopa-a-15-la-regola-di-base-e-solo-a-15.md) · audit-ripresa · 2026-12-14 21:18 · gioco, documenti · completato
 - **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
@@ -71,7 +71,8 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
-- [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · da-verificare · per **utente**
+- [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
+- [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · completato · per **utente**
 - [Campagna: prove a basso costo (84,6 crediti), pilota R1 per Instagram e telefono con la TV in sincronia](messaggi/2026-12/20261215-2304-audit-ripresa-campagna-prove-a-basso-costo-84-6-credit.md) · audit-ripresa · 2026-12-15 23:04 · prodotto, documenti · completato · per **utente**
 - [Campagna: piano da 800 crediti, voce narrante Bram e il tavolo sulla TV (nessuna generazione)](messaggi/2026-12/20261215-2238-audit-ripresa-campagna-piano-da-800-crediti-voce-narra.md) · audit-ripresa · 2026-12-15 22:38 · prodotto, documenti, testi · completato · per **utente**
 - [Campagna di lancio al Desco di oggi: schermate nuove, fatti e calendario dal 19/12 da approvare](messaggi/2026-12/20261215-2138-audit-ripresa-campagna-di-lancio-al-desco-di-oggi-sche.md) · audit-ripresa · 2026-12-15 21:38 · prodotto, documenti, testi · da-verificare · per **utente**
@@ -100,8 +101,7 @@ _Nessun problema aperto._
 - [Spazi, punteggiatura e posizioni: primo giro di correzioni su telefoni, computer e TV](messaggi/2026-12/20261213-0411-audit-ripresa-spazi-punteggiatura-e-posizioni-primo-gi.md) · audit-ripresa · 2026-12-13 04:11 · ux-ui · da-verificare
 - [Controllo di spazi, punteggiatura e posizione degli elementi su tutte le schermate e i formati](messaggi/2026-12/20261213-0226-audit-ripresa-controllo-di-spazi-punteggiatura-e-posiz.md) · audit-ripresa · 2026-12-13 02:26 · frontend · completato
 - [Barra del tavolo: il nome del gioco non si taglia più, va a capo su due righe](messaggi/2026-12/20261213-0226-audit-ripresa-barra-del-tavolo-il-nome-del-gioco-non-s.md) · audit-ripresa · 2026-12-13 02:26 · frontend · da-verificare
-- [Tavolo del capotavola a 360 px: «Questo telefono» e «Computer» non più tagliati](messaggi/2026-12/20261212-2006-audit-ripresa-tavolo-del-capotavola-a-360-px-questo-te.md) · audit-ripresa · 2026-12-12 20:06 · frontend · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 107 messaggi
+- [2026-12](messaggi/2026-12/) · 108 messaggi

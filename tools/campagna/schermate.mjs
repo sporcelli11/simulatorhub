@@ -11,6 +11,8 @@
 //      OUT=<cartella> per scrivere altrove (di base docs/campagna/pagina/img). SITO=<nome> per un altro indirizzo.
 //      sincro registra due video (sincro-tel.webm, sincro-tv.webm) e sincro.json con l'istante in cui parte ciascuno: si
 //      lancia con OUT fuori dal repository, perché i video non entrano in docs/campagna/pagina/img.
+//      GIOCO=<id> registra un altro gioco al posto della Scopa (file <id>-tel.webm, <id>-tv.webm, <id>.json); COMPUTER=<n>
+//      quanti computer al tavolo (di base 1, 3 per il Cucù); MOSSE=<n> quante mosse del telefono (di base 9).
 import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -27,6 +29,10 @@ const OUT = process.env.OUT || new URL('../../docs/campagna/pagina/img/', import
 mkdirSync(OUT, { recursive: true });
 const voluti = process.argv.slice(2);
 const vuoi = (k) => voluti.includes(k) || (!voluti.length && k !== 'sincro');
+const GIOCO = process.env.GIOCO || 'scopa';
+const PRE = process.env.GIOCO ? GIOCO : 'sincro';
+const NBOT = Number(process.env.COMPUTER || (GIOCO === 'cucu' ? 3 : 1));
+const NMOSSE = Number(process.env.MOSSE || 9);
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Gino', 'Ivo'];
 
 // ---------- server di prova, ponte TLS, browser ----------
@@ -277,29 +283,31 @@ const SCENE = {
       requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = 'scale(1.7)'; d.style.opacity = '0'; }));
       setTimeout(() => d.remove(), 600);
     }, true));
-    const code = await apriTavolo(a, 'scopa');
+    const code = await apriTavolo(a, GIOCO);
     const tv = await pagina({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1, ...reg(1600, 900) }, 'TV');
     t.tv = Date.now();
     await tv.goto(`${base}/#/tv/${code}`);
-    await computer(a);
+    for (let i = 0; i < NBOT; i++) await computer(a);
     await a.waitForTimeout(1500);
     await via(a, tv);
     const mie = a.locator('.tel-mano [data-play]:not([aria-disabled="true"])');
     t.mosse = [];
-    for (let k = 0; k < 9; k++){
-      for (let i = 0; i < 40 && !(await mie.count()); i++) await a.waitForTimeout(250);
-      if (!(await mie.count())) break;
+    let carte = false;
+    for (let k = 0; k < NMOSSE; k++){
+      // nei giochi senza carte da toccare (Cucù, Tombola) dopo la prima mossa non si aspettano più le carte
+      for (let i = 0; i < (carte || !k ? 40 : 4) && !(await mie.count()); i++) await a.waitForTimeout(250);
+      if (await mie.count()) carte = true;
       await a.waitForTimeout(1300);
-      t.mosse.push(Date.now() - t.tel);
-      await mossa(a);
+      const quando = Date.now() - t.tel;
+      if (await mossa(a)) t.mosse.push(quando); else if (!(await mie.count())) break;
       await a.waitForTimeout(2600);
     }
     await a.waitForTimeout(1500);
     const va = a.video(), vt = tv.video();
     await a.context().close(); await tv.context().close();
-    await va.saveAs(`${OUT}sincro-tel.webm`); await vt.saveAs(`${OUT}sincro-tv.webm`);
+    await va.saveAs(`${OUT}${PRE}-tel.webm`); await vt.saveAs(`${OUT}${PRE}-tv.webm`);
     await va.delete(); await vt.delete();
-    writeFileSync(`${OUT}sincro.json`, JSON.stringify({ ritardoTv: t.tv - t.tel, mosse: t.mosse }, null, 1));
+    writeFileSync(`${OUT}${PRE}.json`, JSON.stringify({ gioco: GIOCO, ritardoTv: t.tv - t.tel, mosse: t.mosse }, null, 1));
   },
 };
 

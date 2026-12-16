@@ -11,9 +11,13 @@ questa campagna. Strategia, piano ridotto e regola dei crediti sono decisioni di
 | [`contenuti.md`](contenuti.md) | 18 Reels/TikTok, 5 UGC, 3 cinematici, trailer, calendario: gancio, scene, didascalia, invito, clip usate |
 | [`prompt-higgsfield.md`](prompt-higgsfield.md) | Stile comune, 11 personaggi e 34 clip (fotogramma + movimento), in inglese |
 | [`direzione-creativa.md`](direzione-creativa.md) | **Vale dal 16/12.** Direzione creativa e piano di produzione: che cosa resta delle prove, aspetto, TV vera in scena, telefoni, 15 inquadrature, modelli scelti, voce vera, canali, consegne, budget da 800 crediti, controllo di ogni pezzo |
+| [`passaggio-produzione.md`](passaggio-produzione.md) | Per l'agente che produce i contenuti: regole, strumenti, ordine di lavoro, comandi, montaggio dei Reel, consegna, registro dei crediti |
+| [`prompt-produzione.md`](prompt-produzione.md) | Prompt in inglese della produzione del 16/12: blocchi comuni, 6 ambienti, 6 casting, 15 inquadrature con il movimento, prove di voce, musica |
 | [`piano-800-crediti.md`](piano-800-crediti.md) | Gli 800 crediti messi a disposizione da Sergio il 15/12: prove a basso costo fatte (Fase 0, 84,6 crediti), che cosa si è imparato, prezzi verificati, voce nei video, il tavolo sulla TV, piano con Seedance 2.0 Mini e priorità a Instagram |
 | [`prompt-ricerca-nome.md`](prompt-ricerca-nome.md) | Prompt per un altro agente sulla ricerca del nome (marchi, domini). Il nome scelto poi è Desco |
 | [`../../tools/campagna/schermate.mjs`](../../tools/campagna/schermate.mjs) | Rifà le schermate di `pagina/img` dal Desco di oggi (sotto, «Schermate») |
+| [`../../tools/campagna/schermo.py`](../../tools/campagna/schermo.py) | Monta la partita vera sullo schermo verde di una TV o di un telefono in una clip generata, anche con la camera che si muove (OpenCV) |
+| [`../../tools/campagna/grafica.mjs`](../../tools/campagna/grafica.mjs) | Scritte e cartelli della campagna con il carattere e il logo di Desco (9:16, 4:5, 16:9) |
 
 ## Strategia in breve
 

@@ -5,10 +5,11 @@ agente: audit-ripresa
 data: 2026-12-16 14:37
 area: documenti, prodotto
 tipo: decisione
-stato: da-verificare
+stato: completato
 priorita: normale
 per: utente
 riferimenti: docs/campagna/direzione-creativa.md, docs/campagna/piano-800-crediti.md
+chiuso: 2026-12-16 14:53
 ---
 
 Sergio ha chiesto il 16/12 contenuti che non sembrino fatti con l'AI: TV vera in scena, telefoni usati come li usa la
@@ -26,3 +27,5 @@ Fatto (0 crediti):
 
 Per chi viene dopo: il piano con Seedance 2.0 Mini di `piano-800-crediti.md` è superato. Nessuna generazione senza il via
 di Sergio su `direzione-creativa.md`. Le schermate sulla TV e sui telefoni nei video sono sempre registrazioni vere.
+
+> 2026-12-16 14:53 · stato «completato»: Piano passato a un altro agente il 16/12: istruzioni in passaggio-produzione.md

@@ -6,6 +6,10 @@ i telefoni si usano come li usa la gente e le voci italiane sono vere. Il budget
 oggi, e **nessun credito si spende prima del via di Sergio su questo piano**. Questo documento supera il piano con
 Seedance 2.0 Mini di [`piano-800-crediti.md`](piano-800-crediti.md) (le sue tabelle dei prezzi restano valide).
 
+**16/12, più tardi: Sergio passa l'esecuzione a un altro agente.** Istruzioni passo per passo in
+[`passaggio-produzione.md`](passaggio-produzione.md), prompt in [`prompt-produzione.md`](prompt-produzione.md). Per la voce
+Sergio ha scelto di provare tre voci AI (§5).
+
 ## 1. Che cosa resta del materiale fatto (esame del 16/12)
 
 Fotogrammi esaminati: le 6 clip del pilota R1, la famiglia A16, il nonno R13, la pubblicità Marketing Studio, i due
@@ -104,9 +108,10 @@ per questo livello), Cinema Studio 4.0 (80 crediti per 5 s, niente in più per s
 
 Su Higgsfield nessuna voce è indicata come italiana madrelingua: tutte sono voci inglesi che parlano anche italiano.
 
-- **Proposta**: la voce la registra una persona vera (Sergio o qualcuno del gruppo) con il telefono, in una stanza
+- **Proposta del 16/12**: la voce la registra una persona vera (Sergio o qualcuno del gruppo) con il telefono, in una stanza
   silenziosa: 6 frasi brevi. Zero crediti; la pulisco io (rumore, equalizzazione, volume a -14 LUFS).
-- In alternativa provo tre voci AI su una frase (meno di 3 crediti) e Sergio sceglie a orecchio.
+- In alternativa si provano tre voci AI su una frase (meno di 3 crediti) e Sergio sceglie a orecchio. **Scelta di
+  Sergio del 16/12: si provano le tre voci AI** (testo e voci in `prompt-produzione.md`).
 - Nelle scene nessuno parla in sincrono con la bocca. Si sentono ambiente, risate e musica. Le grida del gioco
   («Scopa!») solo con voci vere.
 - I Reel funzionano anche senza audio: il messaggio sta nelle frasi scritte al montaggio.
