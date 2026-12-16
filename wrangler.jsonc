@@ -34,6 +34,19 @@
   "observability": { "enabled": true },
   "vars": { "APP_ENV": "produzione", "ACCOUNTS": "spenti" },
 
+  // Anteprime (Workers Builds sui rami che non sono quello di produzione: npx wrangler preview). Senza questo blocco
+  // ogni anteprima falliva («needs a `previews` block»). Le variabili e i binding dei Durable Object qui NON si
+  // ereditano dal livello principale: si ripetono. Le classi sono di questo Worker e senza script_name, quindi ogni
+  // anteprima ha Durable Object e storage suoi, separati dalla produzione, cancellati con l'anteprima
+  // (https://developers.cloudflare.com/workers/previews/resources/#durable-objects). Account spenti come in
+  // produzione: niente database né segreti nelle anteprime. Prova: test/api/ambienti.test.mjs.
+  "previews": {
+    "vars": { "APP_ENV": "staging", "ACCOUNTS": "spenti" },
+    "durable_objects": {
+      "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
+    }
+  },
+
   "env": {
     "staging": {
       "vars": { "APP_ENV": "staging", "ACCOUNTS": "spenti", "TAVOLI_GIURISDIZIONE": "eu" },

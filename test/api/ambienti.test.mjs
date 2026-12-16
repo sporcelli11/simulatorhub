@@ -37,6 +37,16 @@ test('staging e sviluppo ripetono tutti i Durable Object (nomi e classi) e non r
   }
 });
 
+test('anteprime (wrangler preview): ripetono tutti i Durable Object, propri e non quelli della produzione, con gli account spenti', () => {
+  const p = conf.previews;
+  assert.ok(p, 'manca il blocco previews: wrangler preview fallisce sui rami che non sono quello di produzione');
+  assert.deepEqual(p.durable_objects, conf.durable_objects, 'previews: i binding dei Durable Object non si ereditano');
+  assert.ok(p.durable_objects.bindings.every((b) => !b.script_name), 'senza script_name ogni anteprima ha Durable Object suoi');
+  assert.ok(['staging', 'prova'].includes(p.vars?.APP_ENV), 'un\'anteprima non si dichiara produzione');
+  assert.equal(p.vars?.ACCOUNTS, 'spenti', 'niente database né segreti nelle anteprime');
+  assert.ok(!p.hyperdrive && !p.migrations, 'nelle anteprime niente database e niente migrazioni diverse');
+});
+
 test('produzione: nessun binding a risorse da creare nell’account (il deploy automatico non può fallire)', () => {
   // Hyperdrive, database, code, bucket, email e limiti di frequenza arrivano con gli account, prima sullo staging
   for (const k of ['hyperdrive', 'd1_databases', 'kv_namespaces', 'r2_buckets', 'queues', 'send_email', 'services', 'ratelimits', 'vectorize', 'analytics_engine_datasets'])

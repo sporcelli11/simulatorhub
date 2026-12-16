@@ -2388,3 +2388,11 @@ piano») e, per la voce, «Prova tre voci AI». Spesi 0 crediti.
 
 **Per chi continua**: leggere `docs/campagna/passaggio-produzione.md`. Non verificato: `schermo.py` su una clip generata
 vera, la resa dei modelli video, le voci in italiano.
+
+**Anteprime di Cloudflare accese (16/12).** `wrangler.jsonc` ha ora il blocco `previews`: `APP_ENV=staging`,
+`ACCOUNTS=spenti` e gli stessi tre Durable Object (`ROOMS`, `TABLES`, `LEGHE`), senza `script_name`, quindi ogni
+anteprima ha Durable Object e storage suoi, cancellati con l'anteprima. Nel blocco le variabili e i binding non si
+ereditano: chi aggiunge un binding o una variabile al livello principale la ripete anche qui (prova in
+`test/api/ambienti.test.mjs`). Controllato con Wrangler 4.174.0: la configurazione si legge, `ensurePreviewsConfig`
+non chiede più il blocco, il `deploy --dry-run` della produzione ha gli stessi binding di prima. Le scritture delle
+anteprime contano nello stesso limite giornaliero dell'account.

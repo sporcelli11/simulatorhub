@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 109 messaggi. L'ultimo è del 2026-12-16 14:53.
+> 110 messaggi. L'ultimo è del 2026-12-16 15:51.
 
 ## Da leggere subito
 
@@ -56,6 +56,7 @@ _Nessun problema aperto._
 
 ## Decisioni
 
+- [Anteprime di Cloudflare: blocco previews in wrangler.jsonc, con Durable Object propri](messaggi/2026-12/20261216-1551-sveglia-tavolo-anteprime-di-cloudflare-blocco-previews.md) · sveglia-tavolo · 2026-12-16 15:51 · infrastruttura · completato
 - [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · completato · per **utente**
 - [Cucù: il cavallo salta, il re blocca, e tutti e due stanno scoperti (G23)](messaggi/2026-12/20261214-2302-audit-ripresa-cucu-il-cavallo-salta-il-re-blocca-e-tut.md) · audit-ripresa · 2026-12-14 23:02 · gioco, prodotto · completato
 - [Scopa a 15: la regola di base è «Solo a 15», con la presa a scelta](messaggi/2026-12/20261214-2118-audit-ripresa-scopa-a-15-la-regola-di-base-e-solo-a-15.md) · audit-ripresa · 2026-12-14 21:18 · gioco, documenti · completato
@@ -71,6 +72,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Anteprime di Cloudflare: blocco previews in wrangler.jsonc, con Durable Object propri](messaggi/2026-12/20261216-1551-sveglia-tavolo-anteprime-di-cloudflare-blocco-previews.md) · sveglia-tavolo · 2026-12-16 15:51 · infrastruttura · completato
 - [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
 - [Lega: sveglia sempre nel futuro, niente scritture uguali e rete di sicurezza, come il tavolo](messaggi/2026-12/20261216-1440-sveglia-tavolo-lega-sveglia-sempre-nel-futuro-niente-sc.md) · sveglia-tavolo · 2026-12-16 14:40 · backend, infrastruttura · completato
 - [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · completato · per **utente**
@@ -100,8 +102,7 @@ _Nessun problema aperto._
 - [Difetti rimasti delle schermate e regia visiva del tavolo su TV e computer, gioco per gioco](messaggi/2026-12/20261213-1102-audit-ripresa-difetti-rimasti-delle-schermate-e-regia.md) · audit-ripresa · 2026-12-13 11:02 · ux-ui · completato
 - [Spazi e posizioni, secondo giro: figura di fine partita sulla TV, guida del giro di prova, Scala 40 e Cucù](messaggi/2026-12/20261213-0441-audit-ripresa-spazi-e-posizioni-secondo-giro-figura-di.md) · audit-ripresa · 2026-12-13 04:41 · ux-ui · da-verificare
 - [Spazi, punteggiatura e posizioni: primo giro di correzioni su telefoni, computer e TV](messaggi/2026-12/20261213-0411-audit-ripresa-spazi-punteggiatura-e-posizioni-primo-gi.md) · audit-ripresa · 2026-12-13 04:11 · ux-ui · da-verificare
-- [Controllo di spazi, punteggiatura e posizione degli elementi su tutte le schermate e i formati](messaggi/2026-12/20261213-0226-audit-ripresa-controllo-di-spazi-punteggiatura-e-posiz.md) · audit-ripresa · 2026-12-13 02:26 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 109 messaggi
+- [2026-12](messaggi/2026-12/) · 110 messaggi
