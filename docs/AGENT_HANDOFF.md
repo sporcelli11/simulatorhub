@@ -2356,3 +2356,11 @@ stesse protezioni: `svegliaLega` mette la sveglia almeno 1 secondo nel futuro e 
 valida (prima `setAlarm(NaN)` lanciava); la lega si scrive solo se è cambiata e `setAlarm` si chiama solo se l'ora
 cambia; oltre 20 sveglie in 60 secondi senza richieste la lega smette di riprogrammarsi e scrive un solo avviso
 (`SVEGLIA_LEGA`). Prova: `test/leghe/sveglia.test.mjs`. Non verificato in produzione.
+
+**Build di Cloudflare sugli altri rami (16/12).** Workers Builds ha due collegamenti: il ramo di produzione
+`claude/vibrant-cerf-nvguw5` fa `npx wrangler deploy`; gli altri rami fanno `npx wrangler preview`, che fallisce sempre
+perché `wrangler.jsonc` non ha un blocco `previews` (e le anteprime avrebbero bisogno di Durable Object propri). Quella
+«failure» su GitHub non tocca il sito. Attenzione: se lo stesso commit arriva insieme su un ramo di lavoro e sul ramo di
+produzione, Cloudflare può costruirlo una volta sola, come anteprima, e la produzione resta indietro. Il 16/12 la
+correzione della Lega (`96357eb`) non era andata online per questo motivo. Si spinge prima il ramo di produzione e si
+aspetta la sua build.
