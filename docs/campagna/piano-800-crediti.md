@@ -5,6 +5,10 @@ video c'è la voce che serve e se qualche contenuto fa vedere come si mette il t
 prova a basso costo («PROVIAMO ORA»), con la priorità a Instagram. Il saldo del conto era di 1.044,24 crediti prima delle
 prove e di 959,64 dopo: **spesi 84,6 crediti, dei 800 ne restano circa 715**.
 
+**16/12: il piano con Seedance 2.0 Mini è superato** da [`direzione-creativa.md`](direzione-creativa.md): Sergio ha
+chiesto contenuti che non sembrino fatti con l'AI, la TV in scena e voci italiane vere, con circa 800 crediti da spendere
+il 16/12. Le tabelle dei prezzi e le lezioni della Fase 0 qui sotto restano valide.
+
 ## Fase 0: prove a basso costo (15/12, fatte)
 
 | Prova | Modello | Crediti | Esito |

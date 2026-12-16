@@ -5,10 +5,11 @@ agente: audit-ripresa
 data: 2026-12-15 23:04
 area: prodotto, documenti
 tipo: completamento
-stato: da-verificare
+stato: completato
 priorita: normale
 per: utente
 riferimenti: docs/campagna/piano-800-crediti.md, docs/campagna/contenuti.md, tools/campagna/schermate.mjs
+chiuso: 2026-12-16 14:37
 ---
 
 Sergio ha chiesto una fase di prova a basso costo su Higgsfield con la priorità a Instagram, poi «Lo stile mi piace, vai avanti». Spesi 84,6 crediti (saldo da 1.044,24 a 959,64): degli 800 ne restano circa 715.
@@ -25,3 +26,5 @@ Come si prova: `OUT=<cartella fuori dal repository> node tools/campagna/schermat
 
 Da decidere con Sergio: il parlato italiano di Mini (Giulia in R1, «Ambo!»), Bram, il piano nuovo, il calendario dal 19/12.
 Non verificato: audio dei video sentito da una persona; Chromecast e iPhone veri.
+
+> 2026-12-16 14:37 · stato «completato»: Superato dal piano del 16/12 (direzione-creativa.md)
