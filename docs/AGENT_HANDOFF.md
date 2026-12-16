@@ -2407,3 +2407,9 @@ con le pause. Spesi 713,31 crediti, saldo 244,33 (registro in `docs/campagna/pas
 
 **Per chi continua**: i Reel «Da soli» e «Lontani» si possono montare senza crediti dalle clip già fatte. Non verificato
 il caricamento vero sui social.
+
+### Passo 102 · 16/12/2026 · campagna: materiale per il lancio, seconda parte · agente `produzione-campagna`
+
+Sergio ha dato altri 202 crediti (saldo minimo 42). Spesi 128, saldo 116,33. Fatti i Reel «Da soli» e «Lontani», due
+caroselli, copertine, 9 inserzioni, film 16:9, trailer di Natale e due Reel nuovi (stato in `direzione-creativa.md` §11).
+Media fuori dal repository. Non verificato il caricamento vero sui social.

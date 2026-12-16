@@ -197,6 +197,12 @@ Dopo gli 800 restano circa 160 crediti sull'account.
   (corpo 54 nel 9:16, a capo scelti a mano dove la frase si spezzava male).
 - **Non verificato**: come rendono i Reel caricati davvero su Instagram e TikTok; la voce in italiano ha un accento
   leggero.
+- **Seconda parte** (Sergio: altri 202 crediti, saldo minimo 42): Reel «Da soli» e «Lontani» montati senza crediti;
+  caroselli «Come si entra» e «I giochi» con le schermate vere; copertine; 9 immagini per le inserzioni (5 in 4:5, 4 in
+  1:1); film 16:9 per YouTube e la TV; trailer «A Natale c'è posto per tutti» (28 s) e i Reel «Sbirciatore» e «Tombola
+  col nonno», con MiniMax H3. Spesi 128 crediti, saldo 116,33.
+- **Asset**: tutti i file stanno in due archivi su Higgsfield (finali; video, audio e registrazioni), copiati anche nella
+  cartella dei file del progetto, così Sergio può cancellare le generazioni da Higgsfield.
 
 ## Non verificato
 

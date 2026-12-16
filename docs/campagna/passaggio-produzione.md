@@ -170,3 +170,7 @@ Consegna a Sergio in chat, un Reel alla volta appena pronto, poi Stories e immag
 | 16/12 | Fotogrammi delle 14 inquadrature, 3 varianti ciascuna (42 immagini) | 84 | 751,77 |
 | 16/12 | Video delle 14 inquadrature, Seedance 2.5 720p 5 s | 490 | 261,77 |
 | 16/12 | Musica A e B, 60 s, ElevenLabs Music v2.5 | 17,44 | 244,33 |
+| 16/12 | Sergio: altri 202 crediti per il go-to-market, saldo minimo 42 | 0 | 244,33 |
+| 16/12 | Fotogrammi di trailer di Natale, sbirciatore e tombola (9 immagini) | 18 | 226,33 |
+| 16/12 | Immagini per le inserzioni (10, una scartata: schermo del telefono verso la camera) | 20 | 206,33 |
+| 16/12 | Video delle 9 inquadrature nuove, MiniMax H3 5 s | 90 | 116,33 |
