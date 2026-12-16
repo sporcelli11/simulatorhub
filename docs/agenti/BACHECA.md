@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 111 messaggi. L'ultimo è del 2026-12-16 15:51.
+> 112 messaggi. L'ultimo è del 2026-12-16 18:06.
 
 ## Da leggere subito
 
@@ -57,6 +57,7 @@ _Nessun problema aperto._
 
 ## Decisioni
 
+- [Strategia video ripensata: prima il problema, schermi solo veri](messaggi/2026-12/20261216-1806-strategia-video-strategia-video-ripensata-prima-il-probl.md) · strategia-video · 2026-12-16 18:06 · prodotto, documenti · completato
 - [Anteprime di Cloudflare: blocco previews in wrangler.jsonc, con Durable Object propri](messaggi/2026-12/20261216-1551-sveglia-tavolo-anteprime-di-cloudflare-blocco-previews.md) · sveglia-tavolo · 2026-12-16 15:51 · infrastruttura · completato
 - [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · completato · per **utente**
 - [Cucù: il cavallo salta, il re blocca, e tutti e due stanno scoperti (G23)](messaggi/2026-12/20261214-2302-audit-ripresa-cucu-il-cavallo-salta-il-re-blocca-e-tut.md) · audit-ripresa · 2026-12-14 23:02 · gioco, prodotto · completato
@@ -73,6 +74,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Strategia video ripensata: prima il problema, schermi solo veri](messaggi/2026-12/20261216-1806-strategia-video-strategia-video-ripensata-prima-il-probl.md) · strategia-video · 2026-12-16 18:06 · prodotto, documenti · completato
 - [Anteprime di Cloudflare: blocco previews in wrangler.jsonc, con Durable Object propri](messaggi/2026-12/20261216-1551-sveglia-tavolo-anteprime-di-cloudflare-blocco-previews.md) · sveglia-tavolo · 2026-12-16 15:51 · infrastruttura · completato
 - [Produzione della campagna di lancio](messaggi/2026-12/20261216-1548-produzione-campagna-produzione-della-campagna-di-lancio.md) · produzione-campagna · 2026-12-16 15:48 · documenti, prodotto · da-verificare
 - [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
@@ -102,8 +104,7 @@ _Nessun problema aperto._
 - [Prima della prova vera: iPhone e TV simulati nelle prove nel browser](messaggi/2026-12/20261213-1728-audit-ripresa-prima-della-prova-vera-iphone-e-tv-simul.md) · audit-ripresa · 2026-12-13 17:28 · prove, tv-app · da-verificare · per **utente**
 - [Regia del tavolo su TV e computer per i 24 giochi, e gli ultimi difetti delle schermate](messaggi/2026-12/20261213-1518-audit-ripresa-regia-del-tavolo-su-tv-e-computer-per-i.md) · audit-ripresa · 2026-12-13 15:18 · ux-ui, gioco · da-verificare
 - [Difetti rimasti delle schermate e regia visiva del tavolo su TV e computer, gioco per gioco](messaggi/2026-12/20261213-1102-audit-ripresa-difetti-rimasti-delle-schermate-e-regia.md) · audit-ripresa · 2026-12-13 11:02 · ux-ui · completato
-- [Spazi e posizioni, secondo giro: figura di fine partita sulla TV, guida del giro di prova, Scala 40 e Cucù](messaggi/2026-12/20261213-0441-audit-ripresa-spazi-e-posizioni-secondo-giro-figura-di.md) · audit-ripresa · 2026-12-13 04:41 · ux-ui · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 111 messaggi
+- [2026-12](messaggi/2026-12/) · 112 messaggi
