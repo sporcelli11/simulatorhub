@@ -2325,3 +2325,10 @@ per oggetto, 17 righe scritte fino alle 12:00 UTC. Lo stesso loop c'era già sta
 (`2b8f31bc…10383d`): 79.885 righe scritte, sotto il limite e quindi senza blocco. È lo stesso difetto della classe, non
 un oggetto rotto. La storia del repository parte dal 12/12, quindi il codice del 5/12 non si può rileggere. Prima del 3/12
 Cloudflare non ha dati.
+
+**Lega, 16/12.** La `Lega` (`services/lega/src/durable.js`) non aveva il percorso del loop del tavolo: all'allarme
+`aggiorna` sposta la fine all'edizione dopo, oppure la lega si cancella. Aveva però gli stessi punti deboli, e ora ha le
+stesse protezioni: `svegliaLega` mette la sveglia almeno 1 secondo nel futuro e la toglie se la lega non ha un'ora
+valida (prima `setAlarm(NaN)` lanciava); la lega si scrive solo se è cambiata e `setAlarm` si chiama solo se l'ora
+cambia; oltre 20 sveglie in 60 secondi senza richieste la lega smette di riprogrammarsi e scrive un solo avviso
+(`SVEGLIA_LEGA`). Prova: `test/leghe/sveglia.test.mjs`. Non verificato in produzione.

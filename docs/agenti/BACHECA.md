@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 106 messaggi. L'ultimo è del 2026-12-15 23:04.
+> 107 messaggi. L'ultimo è del 2026-12-16 14:40.
 
 ## Da leggere subito
 
@@ -70,6 +70,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Lega: sveglia sempre nel futuro, niente scritture uguali e rete di sicurezza, come il tavolo](messaggi/2026-12/20261216-1440-sveglia-tavolo-lega-sveglia-sempre-nel-futuro-niente-sc.md) · sveglia-tavolo · 2026-12-16 14:40 · backend, infrastruttura · completato
 - [Campagna: prove a basso costo (84,6 crediti), pilota R1 per Instagram e telefono con la TV in sincronia](messaggi/2026-12/20261215-2304-audit-ripresa-campagna-prove-a-basso-costo-84-6-credit.md) · audit-ripresa · 2026-12-15 23:04 · prodotto, documenti · da-verificare · per **utente**
 - [Campagna: piano da 800 crediti, voce narrante Bram e il tavolo sulla TV (nessuna generazione)](messaggi/2026-12/20261215-2238-audit-ripresa-campagna-piano-da-800-crediti-voce-narra.md) · audit-ripresa · 2026-12-15 22:38 · prodotto, documenti, testi · completato · per **utente**
 - [Campagna di lancio al Desco di oggi: schermate nuove, fatti e calendario dal 19/12 da approvare](messaggi/2026-12/20261215-2138-audit-ripresa-campagna-di-lancio-al-desco-di-oggi-sche.md) · audit-ripresa · 2026-12-15 21:38 · prodotto, documenti, testi · da-verificare · per **utente**
@@ -99,8 +100,7 @@ _Nessun problema aperto._
 - [Controllo di spazi, punteggiatura e posizione degli elementi su tutte le schermate e i formati](messaggi/2026-12/20261213-0226-audit-ripresa-controllo-di-spazi-punteggiatura-e-posiz.md) · audit-ripresa · 2026-12-13 02:26 · frontend · completato
 - [Barra del tavolo: il nome del gioco non si taglia più, va a capo su due righe](messaggi/2026-12/20261213-0226-audit-ripresa-barra-del-tavolo-il-nome-del-gioco-non-s.md) · audit-ripresa · 2026-12-13 02:26 · frontend · da-verificare
 - [Tavolo del capotavola a 360 px: «Questo telefono» e «Computer» non più tagliati](messaggi/2026-12/20261212-2006-audit-ripresa-tavolo-del-capotavola-a-360-px-questo-te.md) · audit-ripresa · 2026-12-12 20:06 · frontend · da-verificare
-- [Frase del catalogo con il «si»; regola sui testi in CLAUDE.md; punto della situazione](messaggi/2026-12/20261212-1948-audit-ripresa-frase-del-catalogo-con-il-si-regola-sui.md) · audit-ripresa · 2026-12-12 19:48 · testi · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 106 messaggi
+- [2026-12](messaggi/2026-12/) · 107 messaggi
