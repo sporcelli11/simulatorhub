@@ -2362,5 +2362,6 @@ cambia; oltre 20 sveglie in 60 secondi senza richieste la lega smette di riprogr
 perché `wrangler.jsonc` non ha un blocco `previews` (e le anteprime avrebbero bisogno di Durable Object propri). Quella
 «failure» su GitHub non tocca il sito. Attenzione: se lo stesso commit arriva insieme su un ramo di lavoro e sul ramo di
 produzione, Cloudflare può costruirlo una volta sola, come anteprima, e la produzione resta indietro. Il 16/12 la
-correzione della Lega (`96357eb`) non era andata online per questo motivo. Si spinge prima il ramo di produzione e si
-aspetta la sua build.
+correzione della Lega (`96357eb`) non era andata online per questo motivo. Vale anche per `main`, che per Cloudflare è un ramo
+qualunque. Si spinge **prima solo** il ramo di produzione, si aspetta che la sua build «Workers Builds» sia verde, e
+solo dopo si porta `main` (e il proprio ramo) allo stesso commit.
