@@ -34,3 +34,11 @@ definitivo.
 A 0 crediti: tutorial «Come si comincia» (scheda 9), «Le tue carte le vedi solo tu» (7), «Da lontano con un link» (10).
 Pilota a crediti: «Dove le metto le carte?» (scheda 1), circa 62 crediti. Il resto (schede 2-6, 8) circa 245 crediti,
 350 con un giro di correzioni. Alternativa più credibile: girare le scene con persone vere.
+
+## Video a 0 crediti (16/12, sera)
+
+Fatti con partite vere, senza generazioni: `tools/campagna/registra.mjs` registra TV e telefoni insieme (scene
+`ingresso` e `link`), `tools/campagna/monta.mjs` li mette nelle cornici sul panno con una scritta per passo, i suoni
+di Epidemic e la chiusura. L'indirizzo provvisorio del sito si sfoca con `copri` nel piano. Video e piani in
+`/mnt/project-files/campagna/asset/video-zero-crediti/`: scheda 9 (29 s), scheda 7 (11 s), scheda 10 (16 s).
+Non verificato: ascolto in cuffia, resa su un telefono vero.
