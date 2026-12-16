@@ -2319,6 +2319,12 @@ visto lo stile, «vai avanti». Spesi **84,6 crediti** (saldo da 1.044,24 a 959,
 **Da decidere con l'utente**: se il parlato di Mini in italiano regge (Giulia in R1, «Ambo!»), il giudizio su Bram, il
 piano nuovo e il calendario dal 19/12. Non verificato: audio dei video sentito da una persona, Chromecast e iPhone veri.
 
+Verifica del 16/12 (metriche di Cloudflare lette dall'utente con l'assistente della dashboard): oggi al più 3 allarmi
+per oggetto, 17 righe scritte fino alle 12:00 UTC. Lo stesso loop c'era già stato il **5/12** su un altro oggetto
+(`2b8f31bc…10383d`): 79.885 righe scritte, sotto il limite e quindi senza blocco. È lo stesso difetto della classe, non
+un oggetto rotto. La storia del repository parte dal 12/12, quindi il codice del 5/12 non si può rileggere. Prima del 3/12
+Cloudflare non ha dati.
+
 ### Passo 98 · 16/12/2026 · campagna: direzione creativa nuova e piano di produzione · agente `audit-ripresa`
 
 Sergio ha chiesto un salto di qualità («Revisione direzione creativa e produzione contenuti AI»): contenuti che non
