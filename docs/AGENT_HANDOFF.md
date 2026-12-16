@@ -2413,3 +2413,7 @@ il caricamento vero sui social.
 Sergio ha dato altri 202 crediti (saldo minimo 42). Spesi 128, saldo 116,33. Fatti i Reel «Da soli» e «Lontani», due
 caroselli, copertine, 9 inserzioni, film 16:9, trailer di Natale e due Reel nuovi (stato in `direzione-creativa.md` §11).
 Media fuori dal repository. Non verificato il caricamento vero sui social.
+
+### 16/12/2026 · strategia-video
+Sergio ha bocciato i video della campagna. Nuova strategia (ricerca su 7 video social, guide Higgsfield, 10 schede,
+tutorial con schermate vere): `docs/campagna/strategia-video.md`. Nessun credito speso. In attesa del via sul pilota.
