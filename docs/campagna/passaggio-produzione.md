@@ -159,3 +159,9 @@ Consegna a Sergio in chat, un Reel alla volta appena pronto, poi Stories e immag
 | Data e ora | Passo | Spesi | Saldo |
 |---|---|---|---|
 | 16/12 | Partenza (dopo le prove del 15/12) | 0 | 959,64 |
+| 16/12 | Saldo letto davvero alla partenza | 2 (spesi prima) | 957,64 |
+| 16/12 | Ambienti L1-L6 e casting C1-C6 (24 immagini) | 48 | 909,64 |
+| 16/12 | Fotogramma 1.1, tre varianti | 6 | 903,64 |
+| 16/12 | Prova dei tre modelli video sulla 1.1 (Kling 18,75, MiniMax 10, Seedance 35) | 63,75 | 839,89 |
+| 16/12 | Tre voci di prova | 0,9 | 838,99 |
+| 16/12 | Sosta: Sergio sceglie modello e voce | 0 | 838,99 |
