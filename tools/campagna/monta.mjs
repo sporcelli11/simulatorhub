@@ -6,6 +6,7 @@
 // { "cartella": "/percorso/registrazioni", "scena": "ingresso",          // file <scena>-<chi>.webm e <scena>.json
 //   "segmenti": [ { "da": 0.5, "a": 3.6, "schema": "tv", "tel": [], "numero": "1", "titolo": "…", "sotto": "…" }, … ],
 //   "copri": [ { "video": "tv", "x": 340, "y": 462, "w": 200, "h": 44, "da": 0, "fino": 23 } ],   // tempi della scena; sul telefono x e y sono della pagina 400×860
+//   "apertura": { "durata": 2.8, "righe": ["Carte e giochi da tavolo <b>sulla TV</b>.", "…"] },   // scheda di sole parole, prima
 //   "fine": { "durata": 2.6, "testo": "Il tuo tavolo da gioco.", "invito": "…" },
 //   "audio": { "musica": "file.mp3", "volume": 0.18, "effetti": [ { "t": 3.25, "file": "clic.mp3", "volume": 0.8 } ] } }
 // schema: tv (TV sola, grande) · tv+1 (TV e un telefono) · tv+2 (TV e due telefoni) · 1 (un telefono solo, grande)
@@ -53,11 +54,17 @@ const CSS = `@font-face { font-family: P; src: url(${font}) format('woff2-variat
 * { box-sizing: border-box; margin: 0; } html, body { width: ${W}px; height: ${H}px; overflow: hidden; font-family: P, sans-serif; }
 body.panno { background: radial-gradient(ellipse at 50% 42%, #137064 0%, #0E5A4F 48%, #0A463D 100%); color: #FFF8EA; }
 body.vuoto { background: transparent; }
-.cap { position: absolute; left: 70px; right: 70px; top: 150px; text-align: center; }
-.num { display: inline-block; width: 74px; height: 74px; line-height: 74px; border-radius: 50%; background: #FFC83D; color: #10231d;
-  font-weight: 800; font-size: 44px; margin-bottom: 18px; }
-.tit { font-weight: 750; font-size: 62px; line-height: 1.12; letter-spacing: -0.5px; }
-.sot { font-weight: 500; font-size: 36px; line-height: 1.3; margin-top: 14px; color: #CFE7DF; }
+.cap { position: absolute; left: 56px; right: 56px; top: 120px; text-align: center; }
+.num { display: inline-block; width: 80px; height: 80px; line-height: 80px; border-radius: 50%; background: #FFC83D; color: #10231d;
+  font-weight: 800; font-size: 50px; margin-right: 20px; vertical-align: 8px; letter-spacing: 0; }
+.tit { font-weight: 780; font-size: 84px; line-height: 1.1; letter-spacing: -1px; }
+.sot { font-weight: 550; font-size: 44px; line-height: 1.25; margin-top: 14px; color: #CFE7DF; }
+.apre { font-weight: 780; font-size: 104px; line-height: 1.1; letter-spacing: -1.5px; padding: 0 70px; }
+.apre b { color: #FFC83D; font-weight: 780; }
+.apre + .apre { margin-top: 56px; }
+.testa { position: absolute; left: 0; right: 0; top: 170px; display: flex; justify-content: center; align-items: center; font-weight: 800; font-size: 64px; }
+.testa svg { width: 100px; height: 100px; margin-right: 20px; position: static; }
+.tit, .apre { text-wrap: balance; }
 .cornice { position: absolute; border-style: solid; border-color: #111; box-shadow: 0 0 0 9999px transparent; }
 .ombra { position: absolute; background: #111; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
 .centro { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; }
@@ -97,12 +104,20 @@ async function png(nome, corpo, classe){
 
 const ff = (args) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args], { stdio: ['ignore', 'inherit', 'inherit'] });
 const pezzi = [];
-let inizioMontaggio = 0; const mappa = []; // per spostare gli effetti: [da, a, tMontaggio]
+let inizioMontaggio = 0; const mappa = [];
+// apertura: una scheda di sole parole prima delle registrazioni ("righe": una o due frasi; <b> per il giallo)
+if (piano.apertura){
+  const ap = piano.apertura, d = ap.durata || 2.8;
+  const img = await png('apertura', `<div class="testa">${logo}Desco</div><div class="centro">${ap.righe.map((r) => `<div class="apre">${r}</div>`).join('')}</div>`, 'panno');
+  const out = join(TMP, 'apertura.mp4');
+  ff(['-loop', '1', '-t', String(d), '-i', img, '-vf', `fps=${FPS},format=yuv420p`, '-c:v', 'libx264', '-crf', '17', out]);
+  pezzi.push(out); inizioMontaggio += d;
+} // per spostare gli effetti: [da, a, tMontaggio]
 for (const [i, s] of piano.segmenti.entries()){
   const sc = schermi(s.schema), dur = +(s.a - s.da).toFixed(3);
   const tels = s.tel || [];
   const ombre = (sc.tv ? ombra(sc.tv, 'tv') : '') + sc.tel.map((r) => ombra(r, 'tel')).join('');
-  const cap = `<div class="cap">${s.numero ? `<div class="num">${s.numero}</div>` : ''}<div class="tit">${s.titolo || ''}</div>
+  const cap = `<div class="cap"><div class="tit">${s.numero ? `<span class="num">${s.numero}</span>` : ''}${s.titolo || ''}</div>
     ${s.sotto ? `<div class="sot">${s.sotto}</div>` : ''}</div>`;
   const fondo = await png(`s${i}-fondo`, ombre + cap, 'panno');
   const sopra = await png(`s${i}-sopra`, (sc.tv ? cornice(sc.tv, 'tv') : '') + sc.tel.map((r) => cornice(r, 'tel')).join(''), 'vuoto');

@@ -108,14 +108,14 @@
       "titolo": "Rimontare i tre video con le registrazioni vere",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "da-fare",
+      "stato": "attesa-approvazione",
       "scadenza": "2026-12-19",
       "chi": "Montatore e grafico in movimento",
       "dipende": [
         "PRD-1"
       ],
       "risultato": "",
-      "nota": "È il prossimo lavoro del Visual (G25). Titoli grandi, la frase d'apertura, volume del terzo video; indirizzo desco.games quando il dominio è collegato."
+      "nota": "Rimontati il 17/12 e mandati a Sergio in chat (32 s, 17 s, 23 s; 0 crediti): scheda d'apertura con la frase di Desco, titoli a 84 px, suoni di Desco (apps/hub/src/suoni.js) al posto di quelli di Epidemic, volume tra -17 e -18 LUFS. Manca l'indirizzo nella chiusura (oggi «Gioca dal browser») e gli indirizzi di prova sono sfocati: si rifà quando c'è il dominio. Non ascoltati in cuffia, non visti su un telefono vero."
     },
     {
       "id": "VIS-8",

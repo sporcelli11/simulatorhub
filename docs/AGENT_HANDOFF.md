@@ -2538,3 +2538,9 @@ Sergio ha fatto la ricerca a mano e ha mandato l'esportazione. In Italia e nell'
 nelle classi 9, 28, 41, 42. Da far rileggere a un consulente prima del deposito: AL DESCO (Italia, classe 42) e
 SOEDESCO (UE, videogiochi). Esito in `docs/organizzazione/consegne/legale/ricerca-marchio-desco.md` §6; COORD-5 e
 LEG-9 chiuse. Non verificato: le liste di prodotti e servizi delle singole schede; classi 35 e 38.
+
+### Passo 109 (17/12/2026) · I tre video con le registrazioni vere, rimontati
+
+`tools/campagna/monta.mjs` ha la scheda d'apertura (`apertura`) e titoli più grandi. I tre video sono stati
+registrati e montati di nuovo (0 crediti, suoni di Desco) e mandati a Sergio in chat: VIS-7 aspetta il suo parere e
+il dominio per la chiusura. Dettagli in `docs/campagna/stato-strategia-video.md` §9.

@@ -227,3 +227,26 @@ Claude in Chrome con l'elenco di ciò che va cancellato a mano dalla libreria.
    (`docs/organizzazione/consegne/legale/controllo-materiali.md`). Il film 1 oggi ha un bambino e una ragazza.
 3. Stima per il film 1 con MAGI‑2: circa 8 inquadrature da 5 secondi, due tentativi a testa, più le correzioni dei
    fotogrammi: **circa 220 crediti**. Senza un nuovo via non si genera niente.
+
+## 9. I tre video rimontati (17/12/2026, 0 crediti)
+
+Sergio ha dato il via al nuovo montaggio. Le registrazioni e i piani del 16/12 non c'erano più (erano fuori dal
+repository), quindi TV e telefoni sono stati registrati di nuovo con `tools/campagna/registra.mjs`.
+
+| File | Durata | Che cosa cambia |
+|---|---|---|
+| `09-come-si-comincia.mp4` | 32 s | Sei passi numerati, titoli grandi |
+| `07-le-tue-carte.mp4` | 17 s | «La TV è il tavolo», «Il telefono è la tua mano», «Tocchi una carta e va sul tavolo» |
+| `10-da-lontano.mp4` | 23 s | «Un amico è lontano? Mandagli il link», la Tombola insieme; tolto «da Berlino» |
+
+- Tutti cominciano con una scheda di 3 secondi: «Carte e giochi da tavolo sulla TV. Le tue carte sul telefono.»
+  (`apertura` nel piano di `monta.mjs`).
+- Titoli a 84 px (prima 62), numero accanto al titolo, righe bilanciate.
+- Suoni: quelli veri di Desco (`apps/hub/src/suoni.js`: carta, turno, fine) rifatti come file, al posto di quelli di
+  Epidemic Sound. Così non resta il dubbio di LEG sulla licenza. Nessuna musica: si aggiunge su Instagram.
+- Volume misurato: -16,8, -18,3 e -17,4 LUFS (il limitatore tiene i picchi sotto -1,5 dB).
+- Chiusura: «Gioca dal browser», «Non installi niente.». L'indirizzo entra quando c'è il dominio; fino ad allora gli
+  indirizzi di prova sulla TV e nel foglio «Invita» sono sfocati (`copri`).
+
+Non verificato: ascolto in cuffia, resa su un telefono vero, zone coperte dai pulsanti di Instagram e TikTok. Niente
+è stato generato né caricato su Higgsfield: non c'è niente da cancellare dalla libreria.
