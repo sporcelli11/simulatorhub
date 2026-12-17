@@ -7,7 +7,7 @@
 //   fetch     la pagina: prima la rete (così un sito aggiornato arriva subito), senza rete quella messa da parte;
 //             i file con l'impronta nel nome (/assets/): prima quelli messi da parte, che non cambiano mai;
 //             il resto (icone, immagini): prima la rete, senza rete quello che c'è
-// Che cosa non tocca mai: /api/ (tavoli, leghe, account: sempre la rete), le altre pagine (/screen/, /controller/),
+// Che cosa non tocca mai: /api/ (tavoli, leghe, account: sempre la rete), gli indirizzi che non sono della pagina,
 // le richieste che non sono GET, gli altri siti.
 const VERSIONE = '__VERSIONE__';
 const FILE = __FILE__;

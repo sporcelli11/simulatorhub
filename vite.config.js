@@ -1,13 +1,14 @@
-// Build delle due pagine: schermo (apps/screen → /screen/, anche pagina principale) e controller del telefono
-// (apps/controller → /controller/). Uscita in dist/, servita dal Worker di Cloudflare o dal server di sviluppo.
+// Build della pagina di Desco (apps/hub → /hub/, che il Worker serve anche su «/»). Uscita in dist/, servita dal
+// Worker di Cloudflare o dal server di sviluppo. Le pagine del vecchio progetto sportivo (apps/screen, apps/controller)
+// restano nel repository come archivio e non si costruiscono più: non finiscono in dist/ né sul sito
+// (prova: test/hub/csp-pagine.test.mjs). Solo la prova d'archivio `npm run e2e` le costruisce, in locale, con ARCHIVIO=1.
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 /** I file che servono alla pagina dell'hub: da dist/hub/index.html, seguendo i nomi dei file di dist/assets citati
- *  dentro script e stili (pezzi caricati dopo, caratteri), più le icone. Le pagine vecchie (/screen/, /controller/)
- *  restano fuori. → elenco di indirizzi, in ordine. */
+ *  dentro script e stili (pezzi caricati dopo, caratteri), più le icone. → elenco di indirizzi, in ordine. */
 export function fileDellaPagina(dist){
   const assets = readdirSync(resolve(dist, 'assets'));
   const visti = new Set();
@@ -33,6 +34,12 @@ function swDesco(){
   };
 }
 
+/** Le pagine dell'archivio sportivo: solo con ARCHIVIO=1, mai nel build che va sul sito (`npm run build`). */
+const ARCHIVIO = process.env.ARCHIVIO === '1' ? {
+  screen: resolve(import.meta.dirname, 'apps/screen/index.html'),
+  controller: resolve(import.meta.dirname, 'apps/controller/index.html'),
+} : {};
+
 export default defineConfig({
   root: 'apps',
   publicDir: 'public',
@@ -43,8 +50,7 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       input: {
-        screen: resolve(import.meta.dirname, 'apps/screen/index.html'),
-        controller: resolve(import.meta.dirname, 'apps/controller/index.html'),
+        ...ARCHIVIO,
         hub: resolve(import.meta.dirname, 'apps/hub/index.html'),
       },
     },

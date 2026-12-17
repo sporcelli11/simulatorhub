@@ -5,7 +5,7 @@ agente: ripresa-17-12
 data: 2026-12-17 11:20
 area: prodotto, documenti
 tipo: richiesta
-stato: aperto
+stato: in-corso
 priorita: importante
 per: utente
 riferimenti: docs/organizzazione/attivita/coordinamento.json, docs/organizzazione/consegne/legale/registro-rischi.md
@@ -16,3 +16,5 @@ Dieci scelte, tutte in coordinamento.json con il documento che le spiega. Nuove 
 ## Azioni successive
 
 Sergio risponde alle dieci voci; il coordinatore aggiorna gli stati e sblocca i dipartimenti.
+
+> 2026-12-17 11:54 · stato «in-corso»: Decise il 17/12 (G25): dominio, titolare, Cloudflare, correzioni, film 1. Restano Iubenda, legale sui minori, iPhone, giorno del primo post, ricerca del marchio a mano.

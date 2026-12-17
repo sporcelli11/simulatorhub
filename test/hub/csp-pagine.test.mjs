@@ -23,12 +23,29 @@ test('la CSP: script solo dal sito, senza eccezioni per script nella pagina o ev
   assert.deepEqual(direttiva('frame-ancestors'), ["'none'"]);
 });
 
-test('le pagine (hub, schermo e telefono dell’archivio) non hanno script scritti dentro né gestori on…=', () => {
-  for (const p of ['apps/hub/index.html', 'apps/screen/index.html', 'apps/controller/index.html']){
+test('la pagina dell’hub non ha script scritti dentro né gestori on…=', () => {
+  for (const p of ['apps/hub/index.html']){
     const html = leggi(p);
     for (const [, attr] of html.matchAll(/<script\b([^>]*)>/gi)) assert.match(attr, /\bsrc=/, `${p}: <script${attr}> senza src`);
     assert.doesNotMatch(html, /\son[a-z]+\s*=/i, `${p}: un gestore on…= nella pagina`);
   }
+});
+
+// Le pagine del vecchio progetto sportivo (/screen/, /controller/: three.js, WebRTC con un server STUN esterno) restano
+// nel repository come archivio ma non vanno sul sito (piano di lancio B8, PRD-4): il build pubblica solo l'hub.
+test('il build che va sul sito costruisce solo la pagina dell’hub: l’archivio sportivo resta fuori', async () => {
+  const prima = process.env.ARCHIVIO;
+  delete process.env.ARCHIVIO;
+  try {
+    const { default: config } = await import(`../../vite.config.js?sito=${Date.now()}`);
+    const pagine = config.build.rollupOptions.input;
+    assert.deepEqual(Object.keys(pagine), ['hub']);
+    assert.match(pagine.hub, /apps[\\/]hub[\\/]index\.html$/);
+  } finally { if (prima !== undefined) process.env.ARCHIVIO = prima; }
+  // e nessun comando del sito accende l'archivio: solo la prova d'archivio «e2e»
+  const comandi = JSON.parse(leggi('package.json')).scripts;
+  for (const [nome, c] of Object.entries(comandi)) if (nome !== 'e2e') assert.doesNotMatch(c, /ARCHIVIO/, nome);
+  assert.doesNotMatch(leggi('wrangler.jsonc'), /ARCHIVIO/);
 });
 
 /** I file .js che finiscono nelle pagine: sorgenti dell'hub, giochi, pacchetti, file pubblici. */

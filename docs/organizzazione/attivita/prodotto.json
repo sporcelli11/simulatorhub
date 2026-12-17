@@ -68,29 +68,29 @@
       "titolo": "Pagine vecchie /screen/ e /controller/ fuori dal build",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "da-fare",
+      "stato": "fatta",
       "scadenza": "2026-12-18",
       "chi": "Architetto e sviluppatore",
       "dipende": [
         "COORD-10"
       ],
-      "risultato": "",
-      "nota": "2 ore. vite.config.js, test/hub/csp-pagine.test.mjs, tools/sicurezza/csp-prova.mjs, via /ws/ del Worker. Aspetta il via del coordinatore: in questo giro niente modifiche al codice."
+      "risultato": "vite.config.js",
+      "nota": "Fatto e pubblicato il 17/12: il build costruisce solo l'hub; in locale /screen/ e /controller/ rispondono 404. Le pagine d'archivio si costruiscono solo con ARCHIVIO=1 per la prova vecchia."
     },
     {
       "id": "PRD-5",
       "titolo": "Bozza dell'informativa nell'app sostituita con un riassunto vero",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "da-fare",
+      "stato": "fatta",
       "scadenza": "2026-12-19",
       "chi": "Architetto e sviluppatore",
       "dipende": [
         "LEG-3",
         "COORD-10"
       ],
-      "risultato": "",
-      "nota": "1,5 ore. apps/hub/src/conto.js, TESTI.privacy e TESTI.termini. Serve il testo di LEG (il coordinatore aggiunge l'id). Approva LEG."
+      "risultato": "apps/hub/src/conto.js",
+      "nota": "Fatto e pubblicato il 17/12: informativa e termini veri per chi gioca senza account, ogni frase verificata nel codice. Le righe dell'account restano una bozza per quando si accendono. LEG deve ancora rileggerli."
     },
     {
       "id": "PRD-6",

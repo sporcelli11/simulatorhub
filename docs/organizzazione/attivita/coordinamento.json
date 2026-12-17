@@ -30,38 +30,38 @@
       "titolo": "Scelta del dominio",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "attesa-approvazione",
+      "stato": "in-corso",
       "scadenza": "2026-12-18",
       "chi": "Sergio",
       "dipende": [
         "COORD-5"
       ],
       "risultato": "docs/lancio/piano-di-lancio.md",
-      "nota": "Aspetta Sergio. Proposta: desco.games, con giocadesco.it che rimanda. Ferma dominio, profili, video con l'indirizzo, Cast."
+      "nota": "Deciso (G25): desco.games, con giocadesco.it che rimanda. Sergio lo compra e lo collega al Worker; meglio dopo l'esito della ricerca del marchio."
     },
     {
       "id": "COORD-2",
       "titolo": "Chi è il titolare del trattamento e quale email di contatto",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "attesa-approvazione",
+      "stato": "fatta",
       "scadenza": "2026-12-18",
       "chi": "Sergio",
       "dipende": [],
-      "risultato": "docs/organizzazione/consegne/legale/dati-per-iubenda.md",
-      "nota": "Aspetta Sergio. Senza, Iubenda non genera l'informativa. I dati si danno solo a Iubenda."
+      "risultato": "docs/DECISIONI.md",
+      "nota": "Deciso (G25): Sergio come persona. I dati vanno solo in Iubenda. Manca l'email di contatto sul dominio."
     },
     {
       "id": "COORD-3",
       "titolo": "Piano di Cloudflare: a pagamento o gratuito",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "attesa-approvazione",
+      "stato": "in-corso",
       "scadenza": "2026-12-18",
       "chi": "Sergio",
       "dipende": [],
       "risultato": "docs/organizzazione/consegne/prodotto/rischi-tecnici.md",
-      "nota": "Aspetta Sergio. Stima di PRD: il piano gratuito regge circa 450 partite di Briscola al giorno, e il limite è in comune con il simulatore di tennis."
+      "nota": "Deciso (G25): piano a pagamento. Lo attiva Sergio nel pannello di Cloudflare."
     },
     {
       "id": "COORD-4",
@@ -86,8 +86,8 @@
       "scadenza": "2026-12-18",
       "chi": "Sergio",
       "dipende": [],
-      "risultato": "docs/organizzazione/consegne/legale/registro-rischi.md",
-      "nota": "Aspetta Sergio: va fatta a mano su EUIPO, TMview e UIBM prima di comprare il dominio. Nessuno l'ha mai fatta."
+      "risultato": "docs/organizzazione/consegne/legale/ricerca-marchio-desco.md",
+      "nota": "Aspetta Sergio. Le quattro banche dati ufficiali hanno rifiutato la ricerca automatica. Da una fonte non ufficiale: nessun «DESCO» nelle classi dei giochi (28, 41, 42), due marchi registrati per sanitari e mobili. Serve la conferma a mano su TMview."
     },
     {
       "id": "COORD-6",
@@ -132,24 +132,36 @@
       "titolo": "Regola per le persone generate con l'AI nei video",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "attesa-approvazione",
+      "stato": "fatta",
       "scadenza": "2026-12-19",
       "chi": "Sergio",
       "dipende": [],
-      "risultato": "docs/organizzazione/consegne/legale/controllo-materiali.md",
-      "nota": "Aspetta Sergio. LEG propone: etichetta AI, niente finte testimonianze, niente bambini generati. Il film 1 oggi ha un bambino e una ragazza."
+      "risultato": "docs/DECISIONI.md",
+      "nota": "Deciso (G25): il film 1 tiene il bambino e la ragazza; prima di pubblicarlo si sente un legale. Etichetta AI ancora da confermare con il legale."
     },
     {
       "id": "COORD-10",
       "titolo": "Via a PRD per togliere le pagine vecchie e correggere l'informativa nell'app",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "attesa-approvazione",
+      "stato": "fatta",
       "scadenza": "2026-12-18",
       "chi": "Sergio",
       "dipende": [],
-      "risultato": "docs/organizzazione/consegne/prodotto/pronti-al-lancio.md",
-      "nota": "Aspetta Sergio. PRD-4 e PRD-5 non dipendono dal dominio: circa 3 ore e mezza, con prove verdi prima di pubblicare."
+      "risultato": "docs/DECISIONI.md",
+      "nota": "Via dato il 17/12 (G25). Il lavoro è PRD-4 e PRD-5."
+    },
+    {
+      "id": "COORD-11",
+      "titolo": "Produzione del film 1: quando partire",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "fatta",
+      "scadenza": "2026-12-17",
+      "chi": "Sergio",
+      "dipende": [],
+      "risultato": "docs/DECISIONI.md",
+      "nota": "Deciso (G25): aspetta. Prima escono i tre video con le registrazioni vere."
     }
   ]
 }

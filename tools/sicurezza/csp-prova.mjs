@@ -4,7 +4,7 @@
 // le intestazioni vere e la prova aggiunge comunque la CSP di apps/public/_headers.
 // Serve le pagine con il server di sviluppo e aggiunge a ogni pagina la CSP scritta in apps/public/_headers (il
 // server di sviluppo non legge _headers). Percorre inizio, catalogo, regole, leghe (crea una lega), tavolo, TV, due
-// telefoni, una partita con la TV, una contro il computer e l'archivio, e raccoglie ogni violazione (evento
+// telefoni, una partita con la TV e una contro il computer, e raccoglie ogni violazione (evento
 // securitypolicyviolation); controlla anche che l'avviso dei browser vecchi non scatti (data-vecchio). Con --applica la
 // CSP è applicata davvero (Content-Security-Policy) invece che solo segnalata: serve a decidere se si può passare
 // dalla sola segnalazione all'applicazione. Esce con 1 se trova violazioni, con 2 se un passo non è riuscito (la CSP
@@ -130,8 +130,6 @@ try {
     await tel.waitForSelector('.tel-mano [data-play]', { timeout: 8000 });
     await giocaCarte(tel, 4, 600);
   });
-  await passo(tel, 'archivio /screen/', async () => { await tel.goto(`${srv.url}/screen/`); await tel.waitForTimeout(800); });
-  await passo(tel, 'archivio /controller/', async () => { await tel.goto(`${srv.url}/controller/`); await tel.waitForTimeout(500); });
 } finally { await browser.close(); await srv.close(); }
 
 console.log(`sito: ${urlFuori || 'server di sviluppo'}`);

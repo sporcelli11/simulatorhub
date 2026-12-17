@@ -524,3 +524,19 @@ mia esplicita autorizzazione.»
   dominio (proposta desco.games, più giocadesco.it che rimanda), il titolare dei dati, il piano di Cloudflare (proposta
   Workers Paid), il piano di Iubenda (proposta Essentials), il giorno del primo post (proposta domenica 20/12).
 - **Dove**: `docs/lancio/piano-di-lancio.md`; `apps/hub/src/salotto.js` (`doveHTML`), `salotto.css`, `cast.js`.
+
+## G25 · 17/12/2026 · Dominio, titolare, Cloudflare, correzioni al sito, film 1 (decisioni dell'utente)
+
+- **Contesto**: le scelte che fermavano il lancio, chieste a Sergio in chat dopo il primo giro dei dipartimenti
+  (`docs/organizzazione/attivita/coordinamento.json`).
+- **Decisioni**:
+  1. **Dominio `desco.games`**, con `giocadesco.it` che rimanda. Lo compra e lo collega Sergio.
+  2. **Titolare del trattamento: Sergio come persona.** I suoi dati vanno solo in Iubenda, mai nel repository.
+  3. **Cloudflare a pagamento** (Workers Paid). Lo attiva Sergio; il prezzo va letto sul sito di Cloudflare.
+  4. **Via a PRD-4 e PRD-5**: pagine vecchie fuori dal build e informativa nell'app corretta.
+  5. **Il film 1 tiene il bambino e la ragazza**; prima di pubblicarlo si sente un legale sulle persone generate con
+     l'AI. **La produzione del film 1 aspetta**: prima escono i tre video con le registrazioni vere.
+  6. **La ricerca del marchio «Desco» la prova l'agente**; ciò che le banche dati non lasciano vedere resta a Sergio.
+- **Ancora da decidere**: abbonamento a Iubenda, sentire un legale prima del lancio (minori), persona con un iPhone
+  per la prova, giorno del primo post.
+- **Dove**: `docs/organizzazione/roadmap-lancio.md`, `docs/organizzazione/attivita/*.json`.

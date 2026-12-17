@@ -225,7 +225,7 @@
 02-tavolo-prima-del-via#4419de8c,Tavolo prima del via · telefono,etichetta,Facile,,
 02-tavolo-prima-del-via#f8b83dde,Tavolo prima del via · telefono,etichetta,Bravo,,
 02-tavolo-prima-del-via#8c194563,Tavolo prima del via · telefono,frase,Dove si vede il tavolo,,
-02-tavolo-prima-del-via#56ab49a5,Tavolo prima del via · telefono,etichetta,TV,,
+02-tavolo-prima-del-via#5756e467,Tavolo prima del via · telefono,etichetta,Collega la TV,,
 02-tavolo-prima-del-via#91676dad,Tavolo prima del via · telefono,frase,": non collegata, tocca per collegarla",,
 02-tavolo-prima-del-via#1db863d7,Tavolo prima del via · telefono,pulsante,Scambia,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#9c98feae,Tavolo prima del via · telefono,etichetta,Noi,,
@@ -963,18 +963,29 @@
 06-leghe#56d5801b,Leghe · rating,nome,Maestro,,
 06-leghe#0daca1d0,Leghe · rating,nome,Principiante,,
 07-account#15ebb885,Account,titolo,Informativa,,titolo: al massimo 3 parole
-07-account#2f8c3d11,Account,frase,"Senza account, il nome e l’animale che scegli restano salvati solo sul tuo telefono.",,
-07-account#d62b4210,Account,frase,"Con l’account conserviamo il tuo indirizzo email, il nome utente, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.",,
-07-account#35798dc9,Account,frase,"Se giochi come ospite con altre persone, conserviamo un codice anonimo del telefono, il nome e l’animale che hai scelto e i risultati. Dopo 12 mesi senza giocare, cancelliamo questi dati.",,
-07-account#0864770d,Account,frase,"Non conserviamo il tuo indirizzo IP né la tua posizione. Della password conserviamo solo un’impronta, non la password in chiaro.",,
-07-account#72ca9d06,Account,frase,"Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.",,
-07-account#5f480ffd,Account,frase,I dati stanno in Europa. Non li vendiamo.,,
+07-account#505c926b,Account,frase,"Queste righe dicono che cosa succede oggi, quando giochi senza account.",,
+07-account#7f0fae09,Account,frase,"Per giocare scegli un nome e un animale. Restano salvati sul tuo telefono, insieme al mazzo che preferisci e ai tuoi progressi.",,
+07-account#b8b6253b,Account,frase,"Quando ti siedi a un tavolo, il nome e l’animale arrivano al tavolo e li vedono gli altri giocatori.",,
+07-account#9f41544e,Account,frase,"Il tavolo riconosce il tuo telefono da un codice a caso, che nasce sul telefono. Ne tiene solo un’impronta, per ridarti il posto se esci e rientri.",,
+07-account#d67efc9b,Account,frase,"Il tavolo si cancella dal server, con tutto quello che contiene, quando nessuno è più collegato e da 6 ore nessuno fa niente.",,
+07-account#e17a4f99,Account,frase,"Se entri in una lega tra amici, la lega tiene il tuo nome, i tuoi punti e la stessa impronta, e gli altri della lega vedono nome e punti. La lega si cancella al più tardi 30 giorni dopo la fine. Una lega sempre aperta si cancella dopo 90 giorni senza partite.",,
+07-account#b81c9ab6,Account,frase,"Desco è ospitato da Cloudflare. A ogni richiesta Cloudflare registra alcuni dati tecnici, tra cui il tuo indirizzo IP, e li tiene al massimo 7 giorni. I suoi server possono trovarsi anche fuori dall’Unione europea.",,
+07-account#7cabcaf9,Account,frase,"Se colleghi la TV con Chromecast da un telefono Android, il telefono e la TV scaricano un programma di Google. Google vede il loro indirizzo IP.",,
 07-account#b7cf918a,Account,titolo,Termini,,titolo: al massimo 3 parole
+07-account#c6c60873,Account,frase,"Queste righe valgono per come si gioca oggi, senza account.",,
+07-account#ee097134,Account,frase,Per giocare su Desco scegli un nome e un animale. Non serve un account.,,
+07-account#935ede85,Account,frase,"Su Desco non si gioca con denaro. Dove un gioco vuole una posta si usano gettoni senza valore, che finiscono con la partita.",,
+07-account#9c1a9024,Account,frase,Scegli un nome che non offende nessuno. Il capotavola può cambiare un nome che non va o togliere un posto dal tavolo.,,
+07-account#8a2c3c66,Account,frase,"Se hai meno di 14 anni, gioca insieme a un adulto di casa.",,
+07-account#12954aea,Account,frase,Le regole sono quelle della tradizione e le trovi nelle pagine delle regole. A fine partita puoi toccare «Controlla» per rivedere come è andata.,,
+07-account#d62b4210,Account,frase,"Con l’account conserviamo il tuo indirizzo email, il nome utente, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.",,
+07-account#ec55d18d,Account,frase,"Della password conserviamo solo un’impronta, non la password in chiaro.",,
+07-account#72ca9d06,Account,frase,"Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.",,
 07-account#f5e928f5,Account,frase,L’account è facoltativo. Servono almeno 14 anni.,,
-07-account#4b01416c,Account,frase,Su Desco non si gioca con denaro reale. I Descoin si ottengono giocando e non possono essere convertiti in denaro.,,
+07-account#055dfd92,Account,frase,I Descoin si ottengono giocando e non possono essere convertiti in denaro.,,
 07-account#6c00e6f5,Account,frase,Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.,,
 07-account#7124bcf0,Account,frase,"Se usi nomi offensivi o ti comporti male, possiamo chiudere il tuo account.",,
-07-account#335db32f,Account,frase,Le pagine delle regole spiegano le regole tradizionali dei giochi.,,
+07-account#730f4745,Account,frase,Bozza: da rivedere con un legale prima che gli account si accendano.,,
 07-account#83c96810,Account,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle"
 07-account#84add5b2,Account,etichetta,Email,,
 07-account#37e79cca,Account,pulsante,Mandami il codice,,pulsante: al massimo 2 parole
@@ -995,7 +1006,6 @@
 07-account#08ccecb3,Account,pulsante,Continua,,pulsante: al massimo 2 parole
 07-account#0f701479,Account,pulsante,Esci,,pulsante: al massimo 2 parole | compare 2 volte
 07-account#fe4b23f6,Account,etichetta,Sei entrato come <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nome) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-07-account#730f4745,Account,frase,Bozza: da rivedere con un legale prima che gli account si accendano.,,
 07-account#85dfa32c,Account,etichetta,Account,,compare 4 volte
 07-account#452a5b78,Account,frase,Un momento…,,compare 2 volte
 07-account#0bd5e35b,Account,frase,Gli account arrivano presto. Intanto si gioca senza.,,
@@ -1028,7 +1038,7 @@
 08-tv-e-trasmissione#7ab7c3b4,Collega la TV,etichetta,il tavolo,,compare 2 volte
 08-tv-e-trasmissione#be1c126f,Collega la TV,frase,le tue carte qui,,compare 2 volte
 08-tv-e-trasmissione#79a858d0,Collega la TV,frase,"La TV mostra il tavolo, mentre le tue carte restano sul telefono.",,compare 2 volte
-08-tv-e-trasmissione#7229352b,Collega la TV,frase,Al tavolo scegli «TV» e poi la tua TV.,,
+08-tv-e-trasmissione#43e9edd8,Collega la TV,frase,Al tavolo tocca «Collega la TV» e scegli la tua TV.,,
 08-tv-e-trasmissione#008fc59e,Collega la TV,etichetta,Chrome su Android,,
 08-tv-e-trasmissione#3cfb7ea7,Collega la TV,frase,Questo browser non sa trasmettere una pagina sola. Apri il tavolo con Chrome.,,
 08-tv-e-trasmissione#08bce2d9,Collega la TV,etichetta,Mac,,

@@ -11,26 +11,60 @@ import { guestKey, savedName, savedAnimale } from './net.js';
 
 export const VISTE_CONTO = new Set(['account', 'testi']);
 
-/** Informativa e termini in parole semplici (#/testi/privacy, #/testi/termini). BOZZA: vanno scritti o rivisti da un
- *  legale prima di accendere gli account (docs/piattaforma/09-passi-dell-utente.md §7); la versione dei consensi resta
- *  «2026-12-bozza» finché non lo sono. Il contenuto viene da docs/piattaforma/07-dati-personali.md. */
+/** Informativa e termini in parole semplici (#/testi/privacy, #/testi/termini), per come si gioca oggi: da ospiti,
+ *  con gli account spenti. Ogni frase dice una cosa che il codice fa davvero; se il codice cambia, cambia la frase:
+ *    - nome, animale, mazzo e progressi sul telefono: net.js (desco.nome, desco.animale), cards.js, cammino.js;
+ *    - che cosa va al tavolo e agli altri: il saluto «ciao» di net.js e services/table/src/table.js;
+ *    - l'impronta del codice del telefono: guestKey() in net.js, hashKey() in table.js (la stessa nelle leghe);
+ *    - le 6 ore: TABLE_LIMITS.idleTtlMs e isExpired() in table.js, deleteAll() in services/table/src/durable.js;
+ *    - le leghe: LEGA_LIMITI.datiDopoFine (30 giorni), datiFermi (90) e scadenzaDati() in packages/leghe/src/privata.js;
+ *    - Cloudflare: wrangler.jsonc (observability accesa, nessuna giurisdizione in produzione); i 7 giorni sono il tetto
+ *      dei Workers Logs (https://developers.cloudflare.com/workers/observability/logs/workers-logs/, letta il 17/12/2026);
+ *    - Google Cast: cast.js (cast_sender.js su Chrome per Android, cast_receiver_framework.js sulla TV).
+ *  Non nominano il titolare né un indirizzo per scrivergli: arrivano con l'informativa completa e il dominio
+ *  (docs/organizzazione/consegne/legale/dati-per-iubenda.md §6, condizioni-uso-traccia.md §3). */
 export const TESTI = Object.freeze({
-  privacy: { titolo: 'Informativa', punti: [
-    'Senza account, il nome e l’animale che scegli restano salvati solo sul tuo telefono.',
-    'Con l’account conserviamo il tuo indirizzo email, il nome utente, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.',
-    'Se giochi come ospite con altre persone, conserviamo un codice anonimo del telefono, il nome e l’animale che hai scelto e i risultati. Dopo 12 mesi senza giocare, cancelliamo questi dati.',
-    'Non conserviamo il tuo indirizzo IP né la tua posizione. Della password conserviamo solo un’impronta, non la password in chiaro.',
-    'Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.',
-    'I dati stanno in Europa. Non li vendiamo.',
+  privacy: { titolo: 'Informativa', nota: 'Queste righe dicono che cosa succede oggi, quando giochi senza account.', punti: [
+    'Per giocare scegli un nome e un animale. Restano salvati sul tuo telefono, insieme al mazzo che preferisci e ai tuoi progressi.',
+    'Quando ti siedi a un tavolo, il nome e l’animale arrivano al tavolo e li vedono gli altri giocatori.',
+    'Il tavolo riconosce il tuo telefono da un codice a caso, che nasce sul telefono. Ne tiene solo un’impronta, per ridarti il posto se esci e rientri.',
+    'Il tavolo si cancella dal server, con tutto quello che contiene, quando nessuno è più collegato e da 6 ore nessuno fa niente.',
+    'Se entri in una lega tra amici, la lega tiene il tuo nome, i tuoi punti e la stessa impronta, e gli altri della lega vedono nome e punti. La lega si cancella al più tardi 30 giorni dopo la fine. Una lega sempre aperta si cancella dopo 90 giorni senza partite.',
+    'Desco è ospitato da Cloudflare. A ogni richiesta Cloudflare registra alcuni dati tecnici, tra cui il tuo indirizzo IP, e li tiene al massimo 7 giorni. I suoi server possono trovarsi anche fuori dall’Unione europea.',
+    'Se colleghi la TV con Chromecast da un telefono Android, il telefono e la TV scaricano un programma di Google. Google vede il loro indirizzo IP.',
   ] },
-  termini: { titolo: 'Termini', punti: [
-    'L’account è facoltativo. Servono almeno 14 anni.',
-    'Su Desco non si gioca con denaro reale. I Descoin si ottengono giocando e non possono essere convertiti in denaro.',
-    'Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.',
-    'Se usi nomi offensivi o ti comporti male, possiamo chiudere il tuo account.',
-    'Le pagine delle regole spiegano le regole tradizionali dei giochi.',
+  termini: { titolo: 'Termini', nota: 'Queste righe valgono per come si gioca oggi, senza account.', punti: [
+    'Per giocare su Desco scegli un nome e un animale. Non serve un account.',
+    'Su Desco non si gioca con denaro. Dove un gioco vuole una posta si usano gettoni senza valore, che finiscono con la partita.',
+    'Scegli un nome che non offende nessuno. Il capotavola può cambiare un nome che non va o togliere un posto dal tavolo.',
+    'Se hai meno di 14 anni, gioca insieme a un adulto di casa.',
+    'Le regole sono quelle della tradizione e le trovi nelle pagine delle regole. A fine partita puoi toccare «Controlla» per rivedere come è andata.',
   ] },
 });
+/** Le righe in più quando gli account sono accesi (oggi solo in sviluppo e nelle prove: in produzione ACCOUNTS=spenti).
+ *  BOZZA: vanno scritte o riviste da un legale prima di accendere gli account
+ *  (docs/piattaforma/09-passi-dell-utente.md §7); la versione dei consensi resta «2026-12-bozza» finché non lo sono, e
+ *  la pagina lo dice. Vengono da docs/piattaforma/07-dati-personali.md. */
+export const TESTI_ACCOUNT = Object.freeze({
+  privacy: [
+    'Con l’account conserviamo il tuo indirizzo email, il nome utente, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.',
+    'Della password conserviamo solo un’impronta, non la password in chiaro.',
+    'Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.',
+  ],
+  termini: [
+    'L’account è facoltativo. Servono almeno 14 anni.',
+    'I Descoin si ottengono giocando e non possono essere convertiti in denaro.',
+    'Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.',
+    'Se usi nomi offensivi o ti comporti male, possiamo chiudere il tuo account.',
+  ],
+});
+/** Il testo da mostrare: quello di oggi; con gli account accesi la nota diventa l'avviso di bozza e si aggiungono le
+ *  righe dell'account. → { titolo, nota, bozza, punti } */
+export function testoPer(id, account = statoAccount()){
+  const chiave = Object.hasOwn(TESTI, id) ? id : 'privacy', t = TESTI[chiave];
+  if (account !== 'accesi') return { ...t, bozza: false };
+  return { titolo: t.titolo, bozza: true, nota: 'Bozza: da rivedere con un legale prima che gli account si accendano.', punti: [...t.punti, ...TESTI_ACCOUNT[chiave]] };
+}
 
 let ridisegna = () => {};
 export const impostaRidisegnoConto = (fn) => { ridisegna = fn; };
@@ -119,9 +153,9 @@ function dentroHTML(io){
 /** La schermata #/account o #/testi/<id> → { key, html }. */
 export function schermoConto(r = {}){
   if (r.view === 'testi'){
-    const t = TESTI[r.id] || TESTI.privacy;
+    const t = testoPer(r.id);
     return { key: `menu:testi:${r.id}`, html: `<div class="pagina conto">${testa(t.titolo).replace('href="#/cammino"', `href="${statoAccount() === 'accesi' ? '#/account' : '#/come'}"`)}<main class="contenuto stretto">
-      <p class="nota conto-bozza">Bozza: da rivedere con un legale prima che gli account si accendano.</p>
+      <p class="nota${t.bozza ? ' conto-bozza' : ''}">${esc(t.nota)}</p>
       <ul class="conto-testo">${t.punti.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></main></div>` };
   }
   const a = statoAccount();

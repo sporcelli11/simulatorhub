@@ -115,22 +115,22 @@
         "PRD-1"
       ],
       "risultato": "",
-      "nota": "Titoli grandi, la frase d'apertura, volume del terzo video; indirizzo definitivo quando c'è il dominio."
+      "nota": "È il prossimo lavoro del Visual (G25). Titoli grandi, la frase d'apertura, volume del terzo video; indirizzo desco.games quando il dominio è collegato."
     },
     {
       "id": "VIS-8",
       "titolo": "Produzione del film 1",
-      "fase": "lancio",
+      "fase": "dopo",
       "priorita": "media",
-      "stato": "attesa-approvazione",
+      "stato": "bloccata",
       "scadenza": "2026-12-20",
       "chi": "Direttore creativo",
       "dipende": [
         "VIS-6",
-        "COORD-9"
+        "VIS-7"
       ],
       "risultato": "",
-      "nota": "Serve un nuovo via di Sergio con la stima dei crediti, e la sua scelta sulle persone generate (COORD-9)."
+      "nota": "Sergio ha deciso di aspettare (G25): prima i tre video con le registrazioni vere. Poi serve il suo via con la stima (circa 220 crediti) e il parere di un legale sulle persone generate."
     },
     {
       "id": "VIS-9",
