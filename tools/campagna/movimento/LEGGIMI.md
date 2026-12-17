@@ -7,7 +7,8 @@ sono solo gli script: schermate, video e suoni non entrano nel repository.
 
 - `cattura.mjs <cartella>`: gioca una Briscola in quattro sul sito in locale e salva le schermate vere della TV e dei
   telefoni prima e dopo ogni carta, con la posizione delle carte (`meta.json`). `cattura3.mjs <cartella>`: Briscola in
-  due solo con i telefoni, con l'invito («Manda il link»). Tutte e due nascondono la riga con l'indirizzo del server
+  due solo con i telefoni, con l'invito («Manda il link»). `cattura4.mjs <cartella>`: il tavolo aperto dal telefono, «Collega la TV»,
+  «Invita», gli altri che entrano, «Via!» (per «Come si comincia»; le sue immagini vanno in `web/d`). Tutte e due nascondono la riga con l'indirizzo del server
   di prova (sulla TV «oppure apri …», nel foglio «Invita» sotto il codice): quando c'è il dominio si toglie quella
   regola e si cattura di nuovo.
 - `prepara.py <cartella di lavoro>`: dalle catture (`cap/`, `cap1/`, `cap3/`) alle immagini delle scene (`web/a`,
@@ -20,6 +21,7 @@ sono solo gli script: schermate, video e suoni non entrano nel repository.
 - `suono.py <eventi.json> <uscita.wav>`: sintetizza la colonna sonora dagli eventi della scena (i suoni di Desco di
   `apps/hub/src/suoni.js`, più colpi sulle parole e fruscii nei passaggi).
 - `fai.sh <pagina> <nome>`: tutto in fila (60 fotogrammi, poi 30 con `tmix` per la scia, suono, volume a -16 LUFS).
+  Con `MUSICA=<file>` la musica va sotto i suoni; con `SOLO_SUONO=1` si rifà solo l'audio.
 - `foglio.sh <cartella> <uscita.jpg> <colonne>`: i fermi in un solo foglio, per controllarli.
 
 ## Come si prepara la cartella di lavoro

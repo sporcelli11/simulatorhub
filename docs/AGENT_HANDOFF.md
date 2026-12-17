@@ -2560,3 +2560,10 @@ dispositivi rifiniti) e fatti i tre video nel linguaggio nuovo, «Come si cominc
 «Da lontano» (17 s l'uno, 0 crediti, mandati in chat). Base comune e scene in `tools/campagna/movimento/`; scelte e
 cose non verificate in `docs/campagna/stato-strategia-video.md` §11. VIS-7 aspetta il parere di Sergio, il dominio per
 la chiusura e la decisione sulla musica.
+
+### Passo 112 (17/12/2026) · Campagna: si parte dal telefono; musica vera nei quattro video
+
+Correzione di Sergio: nei materiali non si dice «Apri Desco sulla TV», si parte sempre dal telefono e la TV si collega
+da lì. «Come si comincia» è rifatto così (catture nuove con `tools/campagna/movimento/cattura4.mjs`). Musica generata
+con Higgsfield (6,4 crediti, via di Sergio) e messa sotto i suoni dei quattro video. Dettagli in
+`docs/campagna/stato-strategia-video.md` §12.

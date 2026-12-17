@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 129 messaggi. L'ultimo è del 2026-12-17 20:34.
+> 130 messaggi. L'ultimo è del 2026-12-17 21:34.
 
 ## Da leggere subito
 
@@ -67,6 +67,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Decisioni
 
+- [Campagna: si parte sempre dal telefono, la TV si collega da lì; musica nei quattro video (6,4 crediti)](messaggi/2026-12/20261217-2134-ripresa-17-12-campagna-si-parte-sempre-dal-telefono-la.md) · ripresa-17-12 · 2026-12-17 21:34 · prodotto · in-corso
 - [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · completato
 - **Importante** · [Organizzazione in cinque dipartimenti verso il lancio: schede, sottoagenti, attività e cruscotto](messaggi/2026-12/20261217-1120-ripresa-17-12-organizzazione-in-cinque-dipartimenti-ve.md) · ripresa-17-12 · 2026-12-17 11:20 · documenti, prodotto · completato
 - **Importante** · [Campagna: pilota scartato, metodo con riferimenti e controllo al 200%, nessuna generazione senza il via](messaggi/2026-12/20261217-1051-ripresa-17-12-campagna-pilota-scartato-metodo-con-rife.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · in-corso
@@ -88,6 +89,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Campagna: si parte sempre dal telefono, la TV si collega da lì; musica nei quattro video (6,4 crediti)](messaggi/2026-12/20261217-2134-ripresa-17-12-campagna-si-parte-sempre-dal-telefono-la.md) · ripresa-17-12 · 2026-12-17 21:34 · prodotto · in-corso
 - [Campagna: sequenza corretta e tre video in grafica animata mandati a Sergio (0 crediti)](messaggi/2026-12/20261217-2034-ripresa-17-12-campagna-sequenza-corretta-e-tre-video-i.md) · ripresa-17-12 · 2026-12-17 20:34 · prodotto · da-verificare
 - [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · completato
 - [Campagna: i tre video con le registrazioni vere rimontati (0 crediti), aspettano Sergio e il dominio](messaggi/2026-12/20261217-1520-ripresa-17-12-campagna-i-tre-video-con-le-registrazion.md) · ripresa-17-12 · 2026-12-17 15:20 · prodotto · completato
@@ -117,8 +119,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Campagna di lancio: aggiorno fatti e schermate al Desco di oggi](messaggi/2026-12/20261215-2106-audit-ripresa-campagna-di-lancio-aggiorno-fatti-e-sche.md) · audit-ripresa · 2026-12-15 21:06 · documenti, prodotto · completato
 - [Piano della campagna di lancio nel repository](messaggi/2026-12/20261215-2103-campagna-lancio-piano-della-campagna-di-lancio-nel-repos.md) · campagna-lancio · 2026-12-15 21:03 · documenti, prodotto · completato
 - **Importante** · [Tavolo: la sveglia non riparte più all'infinito (limite delle scritture di Cloudflare)](messaggi/2026-12/20261215-0942-sveglia-tavolo-tavolo-la-sveglia-non-riparte-piu-all-in.md) · sveglia-tavolo · 2026-12-15 09:42 · backend, infrastruttura · completato
-- [La TV sul Chromecast parte, icona della TV collegata sul telefono, Cucù con messaggi chiari](messaggi/2026-12/20261214-2302-audit-ripresa-la-tv-sul-chromecast-parte-icona-della-t.md) · audit-ripresa · 2026-12-14 23:02 · frontend, tv-app, gioco, prove · da-verificare · per **utente**
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 129 messaggi
+- [2026-12](messaggi/2026-12/) · 130 messaggi

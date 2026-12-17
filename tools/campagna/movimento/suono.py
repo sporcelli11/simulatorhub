@@ -38,7 +38,8 @@ for e in J['suoni']:
         for f, dt, d in ((523, 0, 0.16), (659, 0.16, 0.16), (784, 0.32, 0.45), (1047, 0.32, 0.45)): add(t + dt, nota(f, d, 'sine', 0.2))
         add(t, colpo(0.5, 65))
     else: raise SystemExit('suono sconosciuto: ' + k)
-for i in range(N):
+import os
+for i in range(N if not os.environ.get('SENZA_LETTO') else 0):
     t = i / SR; e = min(1, t / 2) * min(1, (D - t) / 1.5) * 0.018
     v = e * (math.sin(2 * math.pi * 98 * t) + 0.6 * math.sin(2 * math.pi * 147 * t) + 0.4 * math.sin(2 * math.pi * 196 * t) * (0.5 + 0.5 * math.sin(t * 0.9)))
     L[i] += v; Rr[i] += v

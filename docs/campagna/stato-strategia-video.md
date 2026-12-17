@@ -328,3 +328,27 @@ non è stato ascoltato (solo misurato); l'angolo della carta sul telefono in «D
 ancora il dominio nella chiusura e la musica (il suono è sintetico).
 
 **Strumenti:** `tools/campagna/movimento/` (leggere il suo `LEGGIMI.md`).
+
+## 12. «Come si comincia» dal telefono e musica (17/12/2026, 6,4 crediti)
+
+**Correzione di Sergio.** «Apri Desco sulla TV» non è giusto: non c'è un'app per le TV, quindi nessuno parte dalla
+TV. **Si parte sempre dal telefono**: si sceglie il gioco, si tocca «Collega la TV» e il tavolo va sulla TV, poi si
+invitano gli altri. Vale per tutti i materiali della campagna.
+
+**Il video rifatto** (`desco-come-si-comincia.mp4`, 18,3 s): «Stasera si gioca. Niente da installare.», poi
+1. «Scegli il gioco dal telefono» (elenco dei giochi, «Con gli amici», «Come ti chiami?», salotto);
+2. «Colleghi la TV» (tocco su «Collega la TV», la TV scende con «Siediti al tavolo», la pillola diventa «TV collegata»);
+3. «Inviti gli altri» (foglio «Invita» con QR e «Manda il link», arrivano tre telefoni, sulla TV tutti «Pronto»);
+4. «Dai il via» (tocco su «Via!», il tavolo della Briscola sulla TV, le mani sui telefoni).
+
+Fra il tocco su «Collega la TV» e la TV accesa c'è l'elenco delle TV del telefono (Chromecast): non è una schermata
+di Desco e non si disegna. Nel browser di prova quel tocco apre il foglio d'aiuto «Trasmetti il tavolo sulla TV», che
+nel video non si vede.
+
+**Musica.** Sergio ha dato il via senza chiedere di nuovo per i crediti della musica. Generate con Higgsfield
+(ElevenLabs Music v2.5, solo strumentale, 22 s, mandolino e chitarra) due varianti: 6,4 crediti. Nei quattro video c'è
+la prima, a metà volume sotto i suoni; il letto sintetico è tolto. Volume fra -15,7 e -16,3 LUFS, picchi sotto -0,5
+dBFS. I due file sono stati mandati a Sergio in chat e non sono nel repository. **Non ascoltata**: solo misurata.
+
+**Resta da fare.** Parere di Sergio sui quattro video; il dominio nella chiusura; cancellare a mano i due file audio
+dalla libreria di Higgsfield (messaggio per Claude in Chrome dato in chat).
