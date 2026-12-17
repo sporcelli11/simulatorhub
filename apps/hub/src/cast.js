@@ -170,7 +170,7 @@ export function castHelp(code, why = ''){
       ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo, mentre le tue carte restano sul telefono.')}</div>`
     : `<div class="passo-tv"><h3>${ICON.tv} Chromecast o Google TV</h3>
       ${dispositivi(conSdk() ? ['Chrome su Android'] : ['Chrome sul computer'])}
-      <p>Al tavolo scegli «TV» e poi la tua TV.</p>
+      <p>Al tavolo tocca «Collega la TV» e scegli la tua TV.</p>
       ${schema([['tv', 'il tavolo'], ['carte', 'le tue carte qui']], 'La TV mostra il tavolo, mentre le tue carte restano sul telefono.')}
       ${castSupported() ? '' : '<p class="nota">Questo browser non sa trasmettere una pagina sola. Apri il tavolo con Chrome.</p>'}</div>`}
     <div class="passo-tv"><h3>${ICON.specchio} AirPlay o «Duplica schermo»</h3>

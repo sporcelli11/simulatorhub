@@ -159,13 +159,13 @@ export function elencoPosti(st, { posti, code = '', contro = 'amici', livello = 
 /** Il livello del computer, come si scrive sul suo posto. */
 const LIVELLO = { facile: 'Facile', normale: 'Normale', bravo: 'Bravo' };
 /** «Dove si vede il tavolo» (studio «Dove e contro chi»): su questo telefono o sulla TV, per il capotavola nel salotto.
- *  «TV» prova subito a collegarla (main.js, dove); finché la TV non c'è la pillola è tratteggiata e un altro tocco
- *  riprova; con la TV collegata, «TV collegata». tv: la TV scelta; tvOk: una TV è collegata al tavolo. */
+ *  «Collega la TV» prova subito a collegarla (main.js, dove); finché la TV non c'è la pillola è tratteggiata e un altro
+ *  tocco riprova; con la TV collegata, «TV collegata» (scelta dell'utente del 17/12: prima «TV»). tv: la TV scelta; tvOk: una TV è collegata al tavolo. */
 export function doveHTML({ tv = false, tvOk = false } = {}){
   const su = tv || tvOk, attesa = tv && !tvOk;
   return sezioneHTML('dove', 'Dove si vede il tavolo', `<div class="pillole" role="radiogroup" aria-labelledby="sz-dove">
       <button type="button" class="pillola" role="radio" aria-checked="${!su}" data-act="dove" data-val="telefono">${ICON.telefono}<span>Questo telefono</span></button>
-      <button type="button" class="pillola${attesa ? ' da-collegare' : ''}" role="radio" aria-checked="${su}" data-act="dove" data-val="tv">${ICON.tv}<span>${tvOk ? 'TV collegata' : 'TV'}</span>${attesa ? soloVoce(': non collegata, tocca per collegarla') : ''}</button></div>`, { classe: 'dove-tavolo' });
+      <button type="button" class="pillola${attesa ? ' da-collegare' : ''}" role="radio" aria-checked="${su}" data-act="dove" data-val="tv">${ICON.tv}<span>${tvOk ? 'TV collegata' : 'Collega la TV'}</span>${attesa ? soloVoce(': non collegata, tocca per collegarla') : ''}</button></div>`, { classe: 'dove-tavolo' });
 }
 /** Le due coppie viste da chi guarda (backlog 3): «Noi» è la coppia di chi guarda (se non è in una coppia, la prima),
  *  «Loro» l'altra. coppie: st.table.coppie del tavolo (table.js, coppieOf). → { noi: [id, id], loro: [id, id] } */

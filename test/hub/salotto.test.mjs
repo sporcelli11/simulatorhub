@@ -23,11 +23,11 @@ const visibile = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<s
 /** Le parole (09 §2): pezzi con almeno una lettera; «2», «4» e «!» non sono parole. */
 const parole = (html) => visibile(html).split(/\s+/).filter((t) => /\p{L}/u.test(t));
 
-test('dove si vede il tavolo (studio «Dove e contro chi»): questo telefono o la TV; «TV» tratteggiata finché non c\'è, poi «TV collegata»', () => {
+test('dove si vede il tavolo (studio «Dove e contro chi»): questo telefono o la TV; «Collega la TV» tratteggiata finché non c\'è, poi «TV collegata»', () => {
   const tel = salotto({ n: 1 }, 'telefoni');
   assert.match(tel, /<section class="sezione dove-tavolo" aria-labelledby="sz-dove"><div class="sezione-testa"><h2 class="sezione-titolo" id="sz-dove">Dove si vede il tavolo<\/h2>/, 'una sezione con il suo titolo (ordine delle schermate, 09/12)');
   assert.match(tel, /class="pillola" role="radio" aria-checked="true" data-act="dove" data-val="telefono">[\s\S]*?<span>Questo telefono<\/span>/);
-  assert.match(tel, /class="pillola" role="radio" aria-checked="false" data-act="dove" data-val="tv">[\s\S]*?<span>TV<\/span>/);
+  assert.match(tel, /class="pillola" role="radio" aria-checked="false" data-act="dove" data-val="tv">[\s\S]*?<span>Collega la TV<\/span>/);
   assert.ok(!/tel-tv|btn-tv|data-act="cast"/.test(tel), 'niente «Collega la TV» a parte: la TV si sceglie qui');
   const attesa = salotto({ n: 1 }, 'tv');
   assert.match(attesa, /class="pillola da-collegare" role="radio" aria-checked="true" data-act="dove" data-val="tv">[\s\S]*?<span class="solo-voce">: non collegata, tocca per collegarla<\/span>/, 'scelta ma non collegata: un altro tocco riprova');

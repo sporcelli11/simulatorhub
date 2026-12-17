@@ -279,9 +279,9 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 .sezione .riga-lega, .sezione > p { border-top: 1px solid var(--linea); padding: .5rem 0; }
 /* dove si vede il tavolo: le due pillole sotto il titolo */
 .sezione.dove-tavolo { padding-bottom: 1rem; }
-.sezione.dove-tavolo .pillole { flex-wrap: nowrap; }
+.sezione.dove-tavolo .pillole { flex-wrap: wrap; }   /* se non stanno in una riga (caratteri grandi) vanno a capo, mai fuori dal riquadro */
 .sezione.dove-tavolo .pillola { padding: 0 .75rem; white-space: nowrap; }
-/* la larghezza segue il testo: «Questo telefono» è più lungo di «TV» e a 360 px in due metà uguali veniva tagliato */
+/* la larghezza segue il testo: «Questo telefono» e «Collega la TV» hanno lunghezze diverse e a 360 px in due metà uguali veniva tagliato */
 .sezione.dove-tavolo .pillola { flex: 1 1 auto; }
 /* telefoni bassi (360×640): le tre sezioni e «Via!» stanno nel primo schermo */
 @media (max-height: 700px) {
@@ -299,6 +299,10 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 .azione-schermo .stato { font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
 @media (max-width: 380px) {
   .sezione.dove-tavolo .pillola { gap: .375rem; padding: 0 .5rem; }
+}
+/* «Collega la TV» (17/12) è più lungo di «TV»: fino a 410 px con le icone la seconda pillola non stava nella riga */
+@media (max-width: 410px) {
+  .sezione.dove-tavolo .pillola .ico { display: none; }
 }
 /* nei fogli il titolo della sezione resta al livello 2 (dialog.dialogo h2 è il titolo del foglio) */
 dialog.dialogo h2.sezione-titolo { margin: 0; font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); }

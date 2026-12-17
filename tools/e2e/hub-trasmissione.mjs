@@ -1,6 +1,6 @@
 // Prova nel browser della trasmissione sulla TV (L1), con una Presentation API finta: Chromium senza Chromecast non
 // trova schermi, quindi qui si sostituisce PresentationRequest con un oggetto che «si collega» subito.
-// Controlla: dal tavolo «TV» in «Dove si vede il tavolo» apre la pagina giusta (#/tv/CODE); quando la TV è collegata
+// Controlla: dal tavolo «Collega la TV» in «Dove si vede il tavolo» apre la pagina giusta (#/tv/CODE); quando la TV è collegata
 // «TV collegata» (08 S10-S11, studio «Dove e contro chi»); durante la partita la mano resta sul telefono e la TV non mostra mani; se la barra della
 // partita ha ancora il pulsante TV (prima di B2) «In onda» e «Ferma»; la pagina ricevente
 // (navigator.presentation.receiver) non mostra i comandi di duplicazione; «Usa questo schermo come tavolo» con due
@@ -125,10 +125,12 @@ try {
   await anna.screenshot({ path: `${OUT}tx-02-mano-in-onda.png` });
 
   if (await anna.locator('.tel-tv').count()){
-    console.log('· barra della partita con il pulsante TV (prima di B2): «In onda», poi «Ferma» chiude la trasmissione');
-    await anna.waitForSelector('.tel-tv.acceso');
-    await anna.click('.tel-tv.acceso');
-    await anna.waitForSelector('.tel-tv:not(.acceso)');
+    // il tondo della TV (passo 93, 14/12): apre il foglio «TV collegata»; «Scollega la TV» chiude la trasmissione
+    console.log('· barra della partita con il tondo della TV: foglio «TV collegata», «Scollega la TV» chiude la trasmissione');
+    await anna.click('.tel-tv[data-act="foglio-tv"]');
+    await anna.waitForSelector('#foglio-tv[open] [data-act="ferma-tv"]');
+    await anna.click('#foglio-tv [data-act="ferma-tv"]');
+    await anna.waitForFunction(() => !document.querySelector('#foglio-tv[open]'));
   } else console.log('· barra della partita senza pulsante TV (08 S20, B2)');
 
   console.log('· senza Presentation API (iPhone, Firefox) il pulsante apre l\'aiuto con la duplicazione dello schermo');
