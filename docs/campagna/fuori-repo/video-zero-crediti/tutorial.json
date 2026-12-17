@@ -1,0 +1,162 @@
+{
+ "cartella": "../reg",
+ "scena": "ingresso",
+ "segmenti": [
+  {
+   "da": 0.6,
+   "a": 3.6,
+   "schema": "tv",
+   "numero": "1",
+   "titolo": "Sulla TV apri Desco",
+   "sotto": "e scegli «Usa questo schermo come TV»"
+  },
+  {
+   "da": 3.7,
+   "a": 7.3,
+   "schema": "tv",
+   "numero": "2",
+   "titolo": "Inquadra il QR<br>con il telefono",
+   "sotto": "oppure scrivi il codice"
+  },
+  {
+   "da": 7.4,
+   "a": 10.3,
+   "schema": "tv+1",
+   "tel": [
+    "giulia"
+   ],
+   "numero": "3",
+   "titolo": "Scrivi il tuo nome"
+  },
+  {
+   "da": 11.0,
+   "a": 15.6,
+   "schema": "tv+1",
+   "tel": [
+    "giulia"
+   ],
+   "numero": "4",
+   "titolo": "Chi entra per primo<br>sceglie il gioco"
+  },
+  {
+   "da": 15.7,
+   "a": 22.4,
+   "schema": "tv+2",
+   "tel": [
+    "giulia",
+    "marco"
+   ],
+   "numero": "5",
+   "titolo": "Entrano gli altri.<br>Poi «Via!»"
+  },
+  {
+   "da": 24.6,
+   "a": 30.2,
+   "schema": "tv+2",
+   "tel": [
+    "giulia",
+    "marco"
+   ],
+   "numero": "6",
+   "titolo": "Ognuno vede<br>solo le sue carte",
+   "sotto": "La TV mostra il tavolo"
+  }
+ ],
+ "copri": [
+  {
+   "video": "tv",
+   "x": 340,
+   "y": 462,
+   "w": 200,
+   "h": 44,
+   "fino": 23
+  }
+ ],
+ "fine": {
+  "durata": 2.8,
+  "testo": "Il tuo tavolo da gioco.",
+  "invito": "Prova adesso",
+  "nota": "Dal browser, senza installare niente"
+ },
+ "audio": {
+  "musica": "/mnt/project-files/campagna/asset/consegna-1/audio/musica-A-acustica.mp3",
+  "volume": 0.16,
+  "effetti": [
+   {
+    "t": 3.25,
+    "file": "../sfx/v9-click.mp3",
+    "volume": 0.7
+   },
+   {
+    "t": 9.504,
+    "file": "../sfx/v9-click.mp3",
+    "volume": 0.7
+   },
+   {
+    "t": 12.917,
+    "file": "../sfx/v9-click.mp3",
+    "volume": 0.7
+   },
+   {
+    "t": 14.461,
+    "file": "../sfx/v9-click.mp3",
+    "volume": 0.7
+   },
+   {
+    "t": 17.76,
+    "file": "../sfx/v9-click.mp3",
+    "volume": 0.7
+   },
+   {
+    "t": 18.994,
+    "file": "../sfx/v9-click.mp3",
+    "volume": 0.7
+   },
+   {
+    "t": 21.232,
+    "file": "../sfx/v9-click.mp3",
+    "volume": 0.7
+   },
+   {
+    "t": 25.285,
+    "file": "../sfx/v7-card4.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 28.495,
+    "file": "../sfx/v7-card3.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 31.714,
+    "file": "../sfx/v7-card4.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 34.93,
+    "file": "../sfx/v7-card3.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 38.135,
+    "file": "../sfx/v7-card4.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 41.358,
+    "file": "../sfx/v7-card3.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 44.583,
+    "file": "../sfx/v7-card4.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 47.762,
+    "file": "../sfx/v7-card3.mp3",
+    "volume": 0.9
+   }
+  ]
+ }
+}

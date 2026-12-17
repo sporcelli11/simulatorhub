@@ -2,7 +2,7 @@
 
 Vale dal 17/12/2026. Sostituisce la sezione «Prima di pubblicare» di `docs/campagna/LEGGIMI.md` per tutto ciò che non
 è la produzione dei video (per quella valgono ancora `docs/campagna/strategia-video.md` e `direzione-creativa.md`).
-Pagina privata con le scelte da fare, in forma visiva: vedi il diario di `docs/AGENT_HANDOFF.md`, passo 103.
+Pagina privata con le scelte da fare, in forma visiva: vedi il diario di `docs/AGENT_HANDOFF.md`, passo 104.
 
 ## 1. La scelta di fondo: si lancia il sito, non le app
 

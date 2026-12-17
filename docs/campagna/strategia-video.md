@@ -42,3 +42,9 @@ Fatti con partite vere, senza generazioni: `tools/campagna/registra.mjs` registr
 di Epidemic e la chiusura. L'indirizzo provvisorio del sito si sfoca con `copri` nel piano. Video e piani in
 `/mnt/project-files/campagna/asset/video-zero-crediti/`: scheda 9 (29 s), scheda 7 (11 s), scheda 10 (16 s).
 Non verificato: ascolto in cuffia, resa su un telefono vero.
+
+## Stato e passaggio (17/12)
+
+Lavoro fermato da Sergio per il passaggio a un altro account: stato completo, crediti, fotogrammi del pilota con la
+scelta aperta, indicazione nuova sui testi (spiegare che cos'è Desco, video di esempio) e Muse Video 2 da provare in
+`docs/campagna/stato-strategia-video.md`.
