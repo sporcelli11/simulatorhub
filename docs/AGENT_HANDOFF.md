@@ -2531,3 +2531,10 @@ Non verificato: le due pagine su telefoni veri; che cosa scrive davvero Workers 
 `tools/sicurezza/csp-prova.mjs` dopo la modifica. Aperto: LEG rilegge i due testi; la via `/ws/` delle vecchie stanze
 nel Worker resta aperta; `Permissions-Policy` lascia ancora accelerometro e giroscopio. Prossimo passo: i tre video
 rimontati (VIS-7) e, quando Sergio ha il dominio, PRD-1, PRD-3, PRD-6, PRD-7.
+
+### Passo 108 (17/12/2026) · Marchio «Desco»: esito della ricerca su TMview
+
+Sergio ha fatto la ricerca a mano e ha mandato l'esportazione. In Italia e nell'Unione Europea nessun «Desco» vivo
+nelle classi 9, 28, 41, 42. Da far rileggere a un consulente prima del deposito: AL DESCO (Italia, classe 42) e
+SOEDESCO (UE, videogiochi). Esito in `docs/organizzazione/consegne/legale/ricerca-marchio-desco.md` §6; COORD-5 e
+LEG-9 chiuse. Non verificato: le liste di prodotti e servizi delle singole schede; classi 35 e 38.

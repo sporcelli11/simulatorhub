@@ -82,12 +82,12 @@
       "titolo": "Ricerca del nome «Desco» nelle banche dati dei marchi",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "attesa-approvazione",
+      "stato": "fatta",
       "scadenza": "2026-12-18",
       "chi": "Sergio",
       "dipende": [],
       "risultato": "docs/organizzazione/consegne/legale/ricerca-marchio-desco.md",
-      "nota": "Aspetta Sergio. Le quattro banche dati ufficiali hanno rifiutato la ricerca automatica. Da una fonte non ufficiale: nessun «DESCO» nelle classi dei giochi (28, 41, 42), due marchi registrati per sanitari e mobili. Serve la conferma a mano su TMview."
+      "nota": "Fatta il 17/12: Sergio ha cercato su TMview (150 righe, classi 9, 28, 41, 42, tutta Europa). In Italia e nell'Unione Europea nessun «Desco» vivo in quelle classi. Da far rileggere a un consulente prima del deposito: AL DESCO (Italia, classe 42, 1993) e SOEDESCO (UE, videogiochi). Esito al §6 del documento."
     },
     {
       "id": "COORD-6",

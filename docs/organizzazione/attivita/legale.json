@@ -133,14 +133,14 @@
       "titolo": "Ricerca del nome «Desco» nelle banche dati dei marchi (EUIPO, TMview, UIBM; classi 9, 28, 41, 42)",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "bloccata",
+      "stato": "fatta",
       "scadenza": "2026-12-18",
       "chi": "Sergio",
       "dipende": [
         "COORD-5"
       ],
-      "risultato": "",
-      "nota": "Bloccata: la fa Sergio a mano dal browser (10 minuti), prima di comprare il dominio. Le banche dati rifiutano le richieste automatiche. Se esce un marchio vivo serve un consulente."
+      "risultato": "docs/organizzazione/consegne/legale/ricerca-marchio-desco.md",
+      "nota": "Fatta il 17/12 con l'esportazione di TMview mandata da Sergio: nessun «Desco» vivo in Italia e nell'Unione Europea nelle classi 9, 28, 41, 42. Restano da leggere le schede di AL DESCO (Italia, classe 42) e SOEDESCO (UE, classi 9, 28, 42) prima del deposito. Non è un parere legale."
     },
     {
       "id": "LEG-10",

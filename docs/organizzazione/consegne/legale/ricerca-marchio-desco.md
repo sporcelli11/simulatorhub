@@ -132,3 +132,40 @@ italiani.
 
 I nomi dei pulsanti qui sopra sono scritti a memoria: l'agente non ha potuto aprire TMview per controllarli, quindi
 possono essere leggermente diversi sullo schermo.
+
+## 6. Esito della ricerca su TMview (17/12/2026, esportazione di Sergio)
+
+Sergio ha fatto la ricerca a mano su TMview e ha mandato l'esportazione in Excel (non è nel repository: contiene nomi
+di persone). Criteri scritti nel file: nome «DESCO», territori dell'Unione Europea e del resto d'Europa (Italia
+compresa), uffici nazionali, EUIPO (EM) e WIPO (WO), classi 9, 28, 41 o 42. Sono 150 righe: 76 registrati, 57
+scaduti, 15 terminati, 2 depositati. La ricerca ha restituito anche i nomi che contengono «desco» (Cidesco, Codesco,
+Fidesco…).
+
+**Marchi che si chiamano proprio «Desco» e sono ancora vivi (3 su 16):**
+
+| Marchio | Ufficio e numero | Dove vale | Classi | Titolare | Per Desco |
+|---|---|---|---|---|---|
+| DESCO (figurativo) | WIPO 980201 | Paesi fuori dall'Italia; nell'UE solo la Croazia | 9, 11, 20, 21 | ILSA S.p.A. | Non vale in Italia. La lista dei prodotti della classe 9 non è stata letta. |
+| DESCO (con disegno) | Polonia R.223851 | Polonia | 1, 9, 11, 35, 37, 40, 42 | società polacca di progettazione | Solo Polonia, altro settore. |
+| Desco Europe | Regno Unito UK00003218212 | Regno Unito | 2, 9, 17, 35, 39 | Charleswater Ltd | Solo Regno Unito, altro settore. |
+
+Gli altri 13 «Desco» sono scaduti o terminati (materiale elettrico portoghese, tedesco e danese; un marchio tedesco
+con la classe 28 scaduto; il marchio dell'Unione Europea 000355727, classe 9, scaduto).
+
+**In Italia e nell'Unione Europea, nelle classi 9, 28, 41 e 42, non c'è nessun marchio vivo che si chiama «Desco».**
+
+**Nomi vicini da far vedere a chi depositerà il marchio:**
+
+- **AL DESCO**, Italia, registrazione 0000671852, domanda del 1993, classe 42, titolare una persona fisica, stato
+  «Registered». Nel 1993 la classe 42 comprendeva anche ristoranti e alberghi: è probabile che sia un locale, ma la
+  lista dei servizi non è stata letta. Da aprire la scheda.
+- **SOEDESCO**, Unione Europea 015553101, classi 9, 28 e 42, registrato: è un editore olandese di videogiochi. Stesso
+  settore, nome diverso (otto lettere, «desco» in fondo). Il rischio sembra basso, ma è una valutazione da consulente.
+- IDESCO, DESCON, DESCOPE, CODESCO (Unione Europea, classi 9 e 42): nomi diversi, altri settori (accessi, software).
+
+**Che cosa non copre questa ricerca:** le classi 35 e 38; i marchi usati e mai registrati, le insegne, le ditte e i
+nomi a dominio; i due marchi dell'Unione Europea del §2 (sanitari e mobili), che non compaiono qui perché sono in altre
+classi. Non è un parere legale.
+
+**Lettura:** niente in questa ricerca ferma il nome o il dominio. Prima di depositare «Desco» come marchio (LEG, dopo
+il lancio) un consulente rilegge AL DESCO e SOEDESCO.
