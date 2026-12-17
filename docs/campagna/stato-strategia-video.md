@@ -250,3 +250,46 @@ repository), quindi TV e telefoni sono stati registrati di nuovo con `tools/camp
 
 Non verificato: ascolto in cuffia, resa su un telefono vero, zone coperte dai pulsanti di Instagram e TikTok. Niente
 è stato generato né caricato su Higgsfield: non c'è niente da cancellare dalla libreria.
+
+## 10. Linguaggio nuovo in grafica animata (17/12/2026, 0 crediti)
+
+**Che cosa ha detto Sergio.** I tre video del §9 non lo convincono: sembrano contenuti generici, e i dispositivi finti
+non sono accettabili. Vuole scritte che si muovono, animazione 2D e 3D, carte, telefoni, TV e interfacce animati, il
+testo come parte del racconto, e solo schermate vere del prodotto. Ha chiesto di valutare Higgsfield contro la
+produzione in locale e di vedere una sequenza di 15-20 secondi prima di rifare la campagna.
+
+**Che cosa non andava nei tre video.** Erano registrazioni dello schermo con un titolo sopra: chi guarda vede
+un'interfaccia, non capisce l'idea. Niente ritmo, niente gerarchia, i primi due secondi non fermano nessuno.
+
+**Le cinque regole del linguaggio nuovo.**
+1. Una frase per volta, grande, che entra parola per parola e fa parte della scena.
+2. Si parte dal problema al tavolo (manca una carta, non c'è posto, qualcuno sbircia) e si arriva a Desco.
+3. TV e telefoni sono oggetti in 3D semplici e puliti; dentro ci sono solo schermate vere, catturate da una partita vera.
+4. Il gesto che spiega il prodotto è uno: la carta parte dal telefono e arriva sulla TV, nel punto esatto in cui la
+   mette il gioco.
+5. Ogni movimento spiega qualcosa. Niente effetti messi per bellezza.
+
+**La sequenza dimostrativa** (`desco-dimostrazione-v1.mp4`, 20 s, 1080×1920, 30 fotogrammi, audio a -16,5 LUFS; mandata
+a Sergio in chat, non nel repository): tre frasi sul problema (0-3,3 s), le carte formano la TV (3,3-5,2 s), «La TV è
+il tavolo.», «Il telefono è la tua mano.», «Le tue carte le vedi solo tu.» con gli altri telefoni che si girano, quattro
+giocate vere di una Briscola (Giulia, Sara, Marco, Paolo) con la carta che vola dal telefono alla TV, i nomi di nove
+giochi, la chiusura con logo e «Il tuo tavolo da gioco.». Pagina della proposta per Sergio (privata):
+https://claude.ai/artifact/PhCNXh5YqBLCfHbieYLGzo
+
+**Strumento per scena.** After Effects e Blender qui non ci sono; Three.js è già in `node_modules`. Scritte, dispositivi,
+schermate e volo della carta si fanno in locale (`tools/campagna/movimento/`): il risultato è esatto, si corregge al
+fotogramma e non costa crediti. Higgsfield non sa tenere ferme scritte e interfacce: resta solo per un'eventuale
+apertura con persone vere e per la musica, sempre con il via di Sergio e la stima dei crediti.
+
+**Riferimenti.** Letti (non guardati) articoli su Apple «Don't Blink», Buck, il video di Figma sulle trasformazioni
+3D, ManvsMachine, Ordinary Folk, le indicazioni di TikTok per gli annunci, Jackbox e AirConsole. Con Apify, su
+richiesta di Sergio, 99 pin di Pinterest e 45 progetti di Behance (solo titoli e link, immagini non guardate; spesa
+stimata 0,25 $, non misurata). I dati grezzi non sono nel repository.
+
+**Che cosa non va ancora.** Il telefono mostra la carta sul suo tavolo un attimo prima che arrivi sulla TV; la TV è
+ferma tra 5 e 7 s; il suono è sintetico (i suoni di Desco più colpi e soffi), senza musica; i modelli dei dispositivi
+sono semplici; nella chiusura manca il dominio. **Non verificato:** su un telefono vero, dentro Instagram e TikTok,
+zone sicure (testo tenuto tra x 120-960 e y 270-1250 secondo misure di terzi).
+
+**Che cosa si aspetta.** Il parere di Sergio: se questo è il linguaggio della campagna e che cosa correggere. Poi si
+sistema la sequenza e si rifanno i tre video così. I tre video del §9 non si pubblicano.

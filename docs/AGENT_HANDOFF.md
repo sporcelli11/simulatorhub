@@ -2544,3 +2544,11 @@ LEG-9 chiuse. Non verificato: le liste di prodotti e servizi delle singole sched
 `tools/campagna/monta.mjs` ha la scheda d'apertura (`apertura`) e titoli più grandi. I tre video sono stati
 registrati e montati di nuovo (0 crediti, suoni di Desco) e mandati a Sergio in chat: VIS-7 aspetta il suo parere e
 il dominio per la chiusura. Dettagli in `docs/campagna/stato-strategia-video.md` §9.
+
+### Passo 110 (17/12/2026) · Campagna: i tre video scartati, linguaggio nuovo in grafica animata
+
+Sergio ha scartato i tre video rimontati (troppo generici, dispositivi finti). Fatta in locale, senza crediti, una
+sequenza dimostrativa di 20 s in grafica animata: scritte che si muovono, TV e telefoni in 3D con le sole schermate
+vere di una Briscola, la carta che vola dal telefono alla TV. Mandata a Sergio con la pagina della proposta; VIS-7
+torna «in corso» e aspetta il suo parere. Strumenti in `tools/campagna/movimento/`, tutto il resto in
+`docs/campagna/stato-strategia-video.md` §10. Non vista su un telefono vero.
