@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 128 messaggi. L'ultimo è del 2026-12-17 15:57.
+> 129 messaggi. L'ultimo è del 2026-12-17 20:34.
 
 ## Da leggere subito
 
@@ -33,6 +33,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Da verificare
 
+- [Campagna: sequenza corretta e tre video in grafica animata mandati a Sergio (0 crediti)](messaggi/2026-12/20261217-2034-ripresa-17-12-campagna-sequenza-corretta-e-tre-video-i.md) · ripresa-17-12 · 2026-12-17 20:34 · prodotto · da-verificare
 - [Informativa e termini veri per chi gioca senza account; /screen/ e /controller/ fuori dal sito](messaggi/2026-12/20261217-1154-ripresa-17-12-informativa-e-termini-veri-per-chi-gioca.md) · ripresa-17-12 · 2026-12-17 11:54 · frontend, testi, infrastruttura · da-verificare
 - [Campagna: sei fotogrammi chiave e confronto dei modelli video consegnati (106,75 crediti)](messaggi/2026-12/20261217-1128-ripresa-17-12-campagna-sei-fotogrammi-chiave-e-confron.md) · ripresa-17-12 · 2026-12-17 11:28 · prodotto · da-verificare · per **utente**
 - [Piano di lancio nuovo, dominio, privacy; al tavolo «Collega la TV»](messaggi/2026-12/20261217-1036-ripresa-17-12-piano-di-lancio-nuovo-dominio-privacy-al.md) · ripresa-17-12 · 2026-12-17 10:36 · frontend, prodotto, documenti · da-verificare · per **utente**
@@ -66,7 +67,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Decisioni
 
-- [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · in-corso
+- [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · completato
 - **Importante** · [Organizzazione in cinque dipartimenti verso il lancio: schede, sottoagenti, attività e cruscotto](messaggi/2026-12/20261217-1120-ripresa-17-12-organizzazione-in-cinque-dipartimenti-ve.md) · ripresa-17-12 · 2026-12-17 11:20 · documenti, prodotto · completato
 - **Importante** · [Campagna: pilota scartato, metodo con riferimenti e controllo al 200%, nessuna generazione senza il via](messaggi/2026-12/20261217-1051-ripresa-17-12-campagna-pilota-scartato-metodo-con-rife.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · in-corso
 - **Importante** · [Si lancia solo il sito, senza app negli store; privacy e cookie con Iubenda (G24)](messaggi/2026-12/20261217-1036-ripresa-17-12-si-lancia-solo-il-sito-senza-app-negli-s.md) · ripresa-17-12 · 2026-12-17 10:36 · prodotto, infrastruttura, documenti · in-corso
@@ -87,7 +88,8 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
-- [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · in-corso
+- [Campagna: sequenza corretta e tre video in grafica animata mandati a Sergio (0 crediti)](messaggi/2026-12/20261217-2034-ripresa-17-12-campagna-sequenza-corretta-e-tre-video-i.md) · ripresa-17-12 · 2026-12-17 20:34 · prodotto · da-verificare
+- [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · completato
 - [Campagna: i tre video con le registrazioni vere rimontati (0 crediti), aspettano Sergio e il dominio](messaggi/2026-12/20261217-1520-ripresa-17-12-campagna-i-tre-video-con-le-registrazion.md) · ripresa-17-12 · 2026-12-17 15:20 · prodotto · completato
 - [Marchio «Desco»: ricerca su TMview fatta, nessun marchio vivo in Italia e UE nelle classi dei giochi](messaggi/2026-12/20261217-1216-ripresa-17-12-marchio-desco-ricerca-su-tmview-fatta-ne.md) · ripresa-17-12 · 2026-12-17 12:16 · documenti · completato
 - [Informativa e termini veri per chi gioca senza account; /screen/ e /controller/ fuori dal sito](messaggi/2026-12/20261217-1154-ripresa-17-12-informativa-e-termini-veri-per-chi-gioca.md) · ripresa-17-12 · 2026-12-17 11:54 · frontend, testi, infrastruttura · da-verificare
@@ -116,8 +118,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Piano della campagna di lancio nel repository](messaggi/2026-12/20261215-2103-campagna-lancio-piano-della-campagna-di-lancio-nel-repos.md) · campagna-lancio · 2026-12-15 21:03 · documenti, prodotto · completato
 - **Importante** · [Tavolo: la sveglia non riparte più all'infinito (limite delle scritture di Cloudflare)](messaggi/2026-12/20261215-0942-sveglia-tavolo-tavolo-la-sveglia-non-riparte-piu-all-in.md) · sveglia-tavolo · 2026-12-15 09:42 · backend, infrastruttura · completato
 - [La TV sul Chromecast parte, icona della TV collegata sul telefono, Cucù con messaggi chiari](messaggi/2026-12/20261214-2302-audit-ripresa-la-tv-sul-chromecast-parte-icona-della-t.md) · audit-ripresa · 2026-12-14 23:02 · frontend, tv-app, gioco, prove · da-verificare · per **utente**
-- [Cucù: il cavallo salta, il re blocca, e tutti e due stanno scoperti (G23)](messaggi/2026-12/20261214-2302-audit-ripresa-cucu-il-cavallo-salta-il-re-blocca-e-tut.md) · audit-ripresa · 2026-12-14 23:02 · gioco, prodotto · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 128 messaggi
+- [2026-12](messaggi/2026-12/) · 129 messaggi

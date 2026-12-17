@@ -1,15 +1,38 @@
-# Video in grafica animata (prova del 17/12/2026)
+# Video in grafica animata (17/12/2026)
 
-Gli strumenti della sequenza dimostrativa di 20 secondi (`docs/campagna/stato-strategia-video.md` §10). Qui ci sono solo
-gli script: schermate, video e suoni non entrano nel repository.
+Gli strumenti dei video della campagna nel linguaggio nuovo (`docs/campagna/stato-strategia-video.md` §10 e §11). Qui ci
+sono solo gli script: schermate, video e suoni non entrano nel repository.
 
-1. `cattura.mjs` gioca una Briscola in quattro sul sito in locale (`npm run dev`) e salva le schermate vere della TV e
-   dei telefoni prima e dopo ogni carta, con la posizione delle carte (`meta.json`).
-2. `scena.html` è la scena in Three.js: si apre da una cartella servita in locale che contiene `index.html` (questo
-   file), `a/` (le schermate preparate, `giocate.json`, `logo.svg`), `three/` (collegamento a `node_modules/three`) e
-   `p.woff2` (il carattere Parkinsans). La pagina espone `window.frame(t)` e `window.DURATA`.
-3. `rendi.mjs <uscita.mp4> [fps] [da] [a]` apre la scena in Chromium senza scheda grafica, fotografa ogni fotogramma e
-   lo passa a FFmpeg. Si rende a 60 fotogrammi e si porta a 30 con `tmix=frames=2` per la scia del movimento.
+## I file
 
-Le posizioni di partenza e di arrivo delle carte vengono dalla pagina vera: se cambia il tavolo della Briscola si
-rifà la cattura. Nessuna schermata si disegna a mano.
+- `cattura.mjs <cartella>`: gioca una Briscola in quattro sul sito in locale e salva le schermate vere della TV e dei
+  telefoni prima e dopo ogni carta, con la posizione delle carte (`meta.json`). `cattura3.mjs <cartella>`: Briscola in
+  due solo con i telefoni, con l'invito («Manda il link»). Tutte e due nascondono la riga con l'indirizzo del server
+  di prova (sulla TV «oppure apri …», nel foglio «Invita» sotto il codice): quando c'è il dominio si toglie quella
+  regola e si cattura di nuovo.
+- `prepara.py <cartella di lavoro>`: dalle catture (`cap/`, `cap1/`, `cap3/`) alle immagini delle scene (`web/a`,
+  `web/b`, `web/c`), con lo strato «misto» (la carta è partita dalla mano e non è ancora sul tavolo).
+- `lib.js`: i pezzi comuni (scena, luci, carte, TV, telefono, parole, chiusura, eventi dei suoni).
+- `scena.html` (sequenza dimostrativa, 20 s), `v1.html` («Come si comincia»), `v2.html` («Le tue carte le vedi solo
+  tu»), `v3.html` («Da lontano»). Ogni pagina espone `window.frame(t)`, `window.DURATA` e `window.SUONI`.
+- `rendi.mjs <uscita.mp4|cartella> [fps] [da] [a] [tempi dei fermi]`, con `PAGINA=v1.html`: apre la scena in Chromium
+  senza scheda grafica, fotografa ogni fotogramma e lo passa a FFmpeg. Con l'elenco dei tempi salva solo dei fermi.
+- `suono.py <eventi.json> <uscita.wav>`: sintetizza la colonna sonora dagli eventi della scena (i suoni di Desco di
+  `apps/hub/src/suoni.js`, più colpi sulle parole e fruscii nei passaggi).
+- `fai.sh <pagina> <nome>`: tutto in fila (60 fotogrammi, poi 30 con `tmix` per la scia, suono, volume a -16 LUFS).
+- `foglio.sh <cartella> <uscita.jpg> <colonne>`: i fermi in un solo foglio, per controllarli.
+
+## Come si prepara la cartella di lavoro
+
+Fuori dal repository: `web/` con `lib.js`, le pagine (`scena.html` si chiama `index.html`), `three/` (collegamento a
+`node_modules/three`), `p.woff2` (Parkinsans da `node_modules/@fontsource-variable/parkinsans`), `a/logo.svg` (da
+`apps/hub/src/icons.js`), e accanto `src/` con gli script. In `web/` gira `python3 -m http.server 8123`.
+
+## Regole
+
+- Nessuna schermata si disegna o si ritocca a mano: dentro TV e telefoni ci sono solo catture del sito.
+- Le posizioni di partenza e di arrivo delle carte vengono dalla pagina vera (`meta.json`). Alcune sono scritte nelle
+  scene (`POSTI` in `v2.html` e `scena.html`, il punto d'arrivo in `v3.html`, i pulsanti toccati): se cambia la
+  disposizione del tavolo o del salotto si rifà la cattura e si aggiornano.
+- Una carta che chiude la presa fa ripescare subito: sul telefono di chi l'ha giocata non esiste la mano con una
+  carta in meno. Per questo in «Da lontano» si vede una sola giocata.

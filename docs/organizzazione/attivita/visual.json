@@ -108,14 +108,14 @@
       "titolo": "Rimontare i tre video con le registrazioni vere",
       "fase": "lancio",
       "priorita": "alta",
-      "stato": "in-corso",
+      "stato": "attesa-approvazione",
       "scadenza": "2026-12-19",
       "chi": "Montatore e grafico in movimento",
       "dipende": [
         "PRD-1"
       ],
       "risultato": "",
-      "nota": "Il 17/12 Sergio ha scartato i tre video rimontati: troppo generici, dispositivi finti non accettabili. Linguaggio nuovo in grafica animata (scritte che si muovono, TV e telefoni in 3D con le sole schermate vere, carta che vola dal telefono alla TV), fatto in locale con Three.js e FFmpeg, 0 crediti. Sequenza dimostrativa di 20 s mandata a Sergio con la pagina della proposta: si aspetta il suo parere prima di rifare i tre video. Strumenti in tools/campagna/movimento/. Non vista su un telefono vero né dentro Instagram e TikTok."
+      "nota": "Il 17/12 Sergio ha scartato i tre video rimontati e ha approvato il linguaggio in grafica animata. Fatti in locale (0 crediti) e mandati in chat: sequenza dimostrativa corretta (20 s) e i tre video «Come si comincia», «Le tue carte le vedi solo tu», «Da lontano» (17 s l'uno), con sole schermate vere. Aspettano il suo parere; mancano il dominio nella chiusura e la musica (suono sintetico). Non visti su un telefono vero né dentro Instagram e TikTok. Strumenti in tools/campagna/movimento/."
     },
     {
       "id": "VIS-8",

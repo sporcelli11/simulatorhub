@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "./three/build/three.module.js" } }</script></head><body><script type="module">
+import * as D from './lib.js';
+const { THREE, PI, ORO, lerp, io, out, inn, back, seg, kf, rnd, suono, SLOT, PW, PH, suTel, suTv } = D;
+// «Da lontano»: un tavolo aperto dal telefono, un link, e si gioca in due senza essere nella stessa stanza.
+const N = ['g-tavolo', 'g-invita', 'g-pronti', 't0-pre1', 't0-misto1', 't0-post1', 'l-nome', 'l-seduto', 'l-pronto', 't1-pre1', 't1-post1', 'carta1'];
+const T = await D.carica('c', N); const Tb = await D.carica('b', ['dorso']);
+await D.pronto();
+const FINE = 14.0, CHIUDE = 14.6, P1 = 11.4, A1 = 12.1;
+const g = D.creaTelefono(['g-tavolo', 'g-invita', 'g-pronti', 't0-pre1', 't0-misto1', 't0-post1'].map((n) => T[n]));
+const l = D.creaTelefono([D.NERO, ...['l-nome', 'l-seduto', 'l-pronto', 't1-pre1', 't1-post1'].map((n) => T[n])]);
+const c1 = D.carta(T.carta1, Tb.dorso);
+const muro = D.creaLinea();
+const link = new THREE.Mesh(D.piano(.2, .09, .045), new THREE.MeshBasicMaterial({ color: 0xFFC83D, transparent: true, depthTest: false })); link.renderOrder = 56; D.scene.add(link);
+const scia = D.creaLinea();
+// quando è attivo chi: [da, a]
+const ATT = { g: [[2.6, 5.6], [9.35, 9.95], [10.8, 12.0]], l: [[6.0, 9.3], [12.3, 13.9]] };
+const att = (r, t) => r.reduce((m, [a, b]) => Math.max(m, io(seg(t, a, a + .4)) * (1 - io(seg(t, b, b + .4)))), 0);
+
+D.blocco([[['Non'], ['siete']], [['nella'], ['stessa']], [['stanza.', ORO]]], { y: 1.2, misura: .4, da: .12, a: 1.3 });
+D.blocco([[['Si'], ['gioca']], [['lo'], ['stesso.', ORO]]], { y: 1.3, misura: .46, da: 1.42, a: 2.5 });
+D.blocco([[['qui']]], { x: -.8, y: .62, misura: .17, da: 2.6, a: FINE - .4, muto: true });
+D.blocco([[['lontano']]], { x: .8, y: .62, misura: .17, da: 2.7, a: FINE - .4, muto: true });
+D.blocco([[['Apri']], [['un'], ['tavolo.', ORO]]], { y: 1.83, misura: .32, da: 2.75, a: 4.6 });
+D.blocco([[['Mandi']], [['il'], ['link.', ORO]]], { y: 1.83, misura: .32, da: 4.8, a: 6.9 });
+D.blocco([[['Chi'], ['è'], ['lontano']], [['entra'], ['dal'], ['link.', ORO]]], { y: 1.83, misura: .30, da: 7.1, a: 9.2 });
+D.blocco([[['Via!', ORO]]], { y: 1.83, misura: .56, da: 9.5, a: 10.55 });
+D.blocco([[['Giochi']], [['una'], ['carta.', ORO]]], { y: 1.83, misura: .32, da: 10.75, a: 12.25 });
+D.blocco([[['La'], ['vede']], [['sul'], ['suo'], ['telefono.', ORO]]], { y: 1.83, misura: .30, da: 12.3, a: 13.85 });
+suono(.3, 'fruscio', { d: .7, f0: 1800, f1: 400, vol: .18 }); suono(2.3, 'fruscio', { d: .5, f0: 500, f1: 2000, vol: .16 });
+for (const t of [3.5, 5.4, 7.5, 8.2, 9.7, P1 - .05]) suono(t, 'tocco');
+suono(5.45, 'fruscio', { d: .7, f0: 900, f1: 3600, vol: .2 }); suono(6.15, 'turno'); suono(8.25, 'nota', { f: 784, d: .2, vol: .12 });
+suono(9.8, 'colpo', { vol: .5, f: 70 }); suono(9.8, 'accordo');
+suono(P1, 'fruscio', { d: A1 - P1, f0: 700, f1: 3200, vol: .22, pan: -.3 }); suono(A1, 'arrivo', { f: 659 });
+suono(FINE - .1, 'fruscio', { d: .6, f0: 3000, f1: 300, vol: .25 }); suono(CHIUDE, 'fine');
+
+const CARTA = [86, 755.6];
+D.pagina((t) => {
+  D.camera(t, [9.8, A1]);
+  const apre = io(seg(t, .25, 1.0)), gira = 1 - io(seg(t, 2.3, 2.85));
+  [[g, -1, ATT.g], [l, 1, ATT.l]].forEach(([p, lato, r], i) => {
+    const su = back(seg(t, .0, .5)), giu = inn(seg(t, FINE - .25 + i * .06, FINE + .35 + i * .06)), a = att(r, t), inizio = 1 - io(seg(t, 2.3, 2.9));
+    p.g.visible = t < FINE + .5; p.an.material.opacity = 0;
+    p.g.position.set(lato * lerp(.14, .82, apre) * (1 - a * .06), lerp(-4.6, lerp(-.95, -.75, inizio), su) - giu * 5, .35 + a * .3 - (1 - apre) * i * .1);
+    p.g.rotation.set(-.1 + (1 - su) * .8, gira * PI + lato * -.06 * (1 - a) * (1 - gira) + Math.sin(t * .9 + i) * .03 * (1 - gira), lato * -.03 * (1 - apre) * 3); p.g.scale.setScalar(lerp(2.62, 2.85, a));
+  });
+  D.mostra(g.schermi, t, [3.6, 8.3, 9.8, P1 + .04, A1]);
+  D.mostra(l.schermi, t, [6.2, 7.6, 8.25, 9.8, A1]);
+  D.tocco(g.an, t, 3.5, ...suTel(146, 229)); D.tocco(g.an, t, 5.4, ...suTel(200, 805)); D.tocco(g.an, t, 9.7, ...suTel(200, 781)); D.tocco(g.an, t, P1 - .02, ...suTel(...CARTA));
+  D.tocco(l.an, t, 7.5, ...suTel(200, 800)); D.tocco(l.an, t, 8.2, ...suTel(200, 781));
+  D.luce(l.rif, seg(t, 6.15, 6.8), .12);
+  // la linea che divide le due stanze
+  { const k = out(seg(t, .5, 1.2)), sp = 1 - seg(t, FINE - .4, FINE); D.tendi(muro, new THREE.Vector3(0, .8, .3), new THREE.Vector3(0, -2.9, .3), k, t > .5 ? .35 * sp : 0, .008); }
+  // il link che parte
+  { const k = seg(t, 5.45, 6.15); link.visible = k > 0 && k < 1;
+    if (link.visible){ const a = D.nelMondo(g.g, ...suTel(200, 805)), b = D.nelMondo(l.g, 0, 0), e = io(k); link.position.lerpVectors(a, b, e); link.position.y += Math.sin(e * PI) * .5; link.position.z = 1.6; link.rotation.z = Math.sin(e * PI) * -.5; link.scale.setScalar(1 + Math.sin(e * PI) * .8); link.material.opacity = Math.min(1, (1 - k) * 6); } }
+  scia.visible = false;
+  // le due carte: dalla mano di uno al tavolo dell'altro
+  [[c1, g, l, P1, A1, 337.3, .5]].forEach(([c, da, a, parte, arriva, y, lato]) => {
+    c.visible = t >= parte && t < arriva + .1; if (!c.visible) return;
+    const pa = D.posaSu(da.g, ...suTel(...CARTA), 104 / 400 * PW, 0, .008), pb = D.posaSu(a.g, ...suTel(291.2, y), 76 / 400 * PW, -4, .008);
+    D.vola(c, pa, pb, io(seg(t, parte, arriva)), 0, 1.3); c.position.y += Math.sin(io(seg(t, parte, arriva)) * PI) * .5;
+  });
+  D.chiusura(t, CHIUDE);
+}, 17.2);
+</script></body></html>

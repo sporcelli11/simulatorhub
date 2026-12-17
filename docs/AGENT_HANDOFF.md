@@ -2552,3 +2552,11 @@ sequenza dimostrativa di 20 s in grafica animata: scritte che si muovono, TV e t
 vere di una Briscola, la carta che vola dal telefono alla TV. Mandata a Sergio con la pagina della proposta; VIS-7
 torna «in corso» e aspetta il suo parere. Strumenti in `tools/campagna/movimento/`, tutto il resto in
 `docs/campagna/stato-strategia-video.md` §10. Non vista su un telefono vero.
+
+### Passo 111 (17/12/2026) · Campagna: sequenza corretta e tre video in grafica animata
+
+Con il via di Sergio: corretta la sequenza dimostrativa (carta sul telefono solo all'arrivo, TV viva fra 5 e 7 s,
+dispositivi rifiniti) e fatti i tre video nel linguaggio nuovo, «Come si comincia», «Le tue carte le vedi solo tu»,
+«Da lontano» (17 s l'uno, 0 crediti, mandati in chat). Base comune e scene in `tools/campagna/movimento/`; scelte e
+cose non verificate in `docs/campagna/stato-strategia-video.md` §11. VIS-7 aspetta il parere di Sergio, il dominio per
+la chiusura e la decisione sulla musica.

@@ -51,7 +51,7 @@ const tex = (f) => new Promise((ok, no) => L.load('a/' + f, (t) => { t.colorSpac
 const giocate = await (await fetch('a/giocate.json')).json();
 const SEGNO = [-1, -1, -1, 1]; // verso della carta sul tavolo: orario negativo
 const T = {};
-const nomi = ['tv-pre1', 'tv-post1', 'tv-post2', 'tv-post3', 'tv-post4', 'dorso', ...[0, 1, 2, 3].flatMap((i) => [`tel${i}-a`, `tel${i}-b`, `tel${i}-c`]), ...[1, 2, 3, 4].map((n) => `carta${n}`), ...Array.from({ length: 12 }, (_, i) => `f${i}`)];
+const nomi = ['tv-pre1', 'tv-post1', 'tv-post2', 'tv-post3', 'tv-post4', 'dorso', ...[0, 1, 2, 3].flatMap((i) => [`tel${i}-a`, `tel${i}-b`, `tel${i}-m`, `tel${i}-c`]), ...[1, 2, 3, 4].map((n) => `carta${n}`), ...Array.from({ length: 12 }, (_, i) => `f${i}`)];
 await Promise.all(nomi.map(async (n) => { T[n] = await tex(n + '.jpg'); }));
 await document.fonts.load('800 100px P'); await document.fonts.ready;
 document.getElementById('logo').innerHTML = await (await fetch('a/logo.svg')).text();
@@ -109,8 +109,11 @@ const scocca = new THREE.Group(); tv.add(scocca);
 const nero = new THREE.MeshStandardMaterial({ color: 0x0c0d0f, roughness: .32, metalness: .7 });
 const cTv = corpo(TVW + .07, TVH + .07, .035, .07, nero); cTv.position.z = -.012; scocca.add(cTv);
 const piede = new THREE.Group(); tv.add(piede);
-{ const collo = new THREE.Mesh(new THREE.BoxGeometry(.3, .26, .05), nero); collo.position.set(0, -TVH / 2 - .16, -.07); collo.castShadow = true;
-  const base = new THREE.Mesh(new THREE.BoxGeometry(1.0, .028, .36), nero); base.castShadow = true; base.position.set(0, -TVH / 2 - .3, .02); piede.add(collo, base); }
+for (const s of [-1, 1]){ const gamba = new THREE.Mesh(new THREE.BoxGeometry(.035, .2, .035), nero); gamba.position.set(s * .98, -TVH / 2 - .105, -.04); gamba.rotation.z = s * .32; gamba.castShadow = true;
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(.06, .02, .42), nero); pad.position.set(s * 1.012, -TVH / 2 - .2, -.02); pad.castShadow = true; piede.add(gamba, pad); }
+// un riflesso che attraversa il vetro della TV
+const rifTv = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d'); const g = x.createLinearGradient(200, 0, 312, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 512, 64);
+  const t = new THREE.CanvasTexture(c); t.repeat.set(.3, 1); const m = new THREE.Mesh(new THREE.PlaneGeometry(TVW, TVH), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); m.position.z = .013; m.renderOrder = 12; tv.add(m); return m; })();
 const schermi = ['tv-pre1', 'tv-post1', 'tv-post2', 'tv-post3', 'tv-post4'].map((n, i) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(TVW, TVH), new THREE.MeshBasicMaterial({ map: T[n], transparent: i > 0, opacity: i ? 0 : 1 }));
   m.position.z = .008 + i * .0006; m.renderOrder = i; tv.add(m); return m; });
@@ -124,6 +127,8 @@ for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++){
 }
 const anello = (col = 0xFFC83D) => { const m = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 64), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthTest: false })); m.renderOrder = 50; return m; };
 const anTv = giocate.map(() => { const a = anello(); tv.add(a); return a; });
+const POSTI = [[851, 721], [1376, 440], [855, 153], [224, 440]];
+const anPosti = POSTI.map(() => { const a = anello(); tv.add(a); return a; });
 
 // ---------- telefoni ----------
 const PW = .40, PH = .86;
@@ -131,8 +136,9 @@ const grafite = new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: .28
 const telefoni = [0, 1, 2, 3].map((i) => {
   const g = new THREE.Group();
   const c = corpo(PW + .026, PH + .026, .062, .036, grafite); c.position.z = -.006; g.add(c);
+  for (const [x, y, h] of [[1, .17, .12], [1, .02, .065], [-1, .15, .05]]){ const b = new THREE.Mesh(new THREE.BoxGeometry(.012, h, .012), grafite); b.position.set(x * (PW / 2 + .02), y, -.024); g.add(b); }
   const vetro = new THREE.Mesh(piano(PW + .02, PH + .02, .058), new THREE.MeshStandardMaterial({ color: 0x050506, roughness: .15, metalness: .4 })); vetro.position.z = .0035; g.add(vetro);
-  const strati = ['a', 'b', 'c'].map((k, j) => { const m = new THREE.Mesh(piano(PW, PH, .05), new THREE.MeshBasicMaterial({ map: T[`tel${i}-${k}`], transparent: j > 0, opacity: j ? 0 : 1 })); m.position.z = .0045 + j * .0005; m.renderOrder = j; g.add(m); return m; });
+  const strati = ['a', 'b', 'm', 'c'].map((k, j) => { const m = new THREE.Mesh(piano(PW, PH, .05), new THREE.MeshBasicMaterial({ map: T[`tel${i}-${k}`], transparent: j > 0, opacity: j ? 0 : 1 })); m.position.z = .0045 + j * .0005; m.renderOrder = j; g.add(m); return m; });
   const dietro = new THREE.Mesh(piano(PW + .012, PH + .012, .058), new THREE.MeshStandardMaterial({ color: 0x34383e, roughness: .5, metalness: .6 })); dietro.rotation.y = PI; dietro.position.z = -.0525; g.add(dietro);
   const isola = corpo(.17, .17, .045, .012, new THREE.MeshStandardMaterial({ color: 0x24272b, roughness: .35, metalness: .8 })); isola.rotation.y = PI; isola.position.set(.085, PH / 2 - .125, -.056); g.add(isola);
   for (const [x, y] of [[.05, .04], [.12, .04], [.085, -.035]]){ const l = new THREE.Mesh(new THREE.CylinderGeometry(.026, .026, .012, 32), new THREE.MeshStandardMaterial({ color: 0x08090a, roughness: .1, metalness: .9 })); l.rotation.x = PI / 2; l.position.set(x, PH / 2 - .125 + y - .0, -.072); g.add(l); }
@@ -239,7 +245,9 @@ window.frame = (t) => {
   tv.visible = tvIn && t < FINE_SCENA + .5;
   const ty = kf(t, [[0, TV_A.y], [6.7, TV_A.y], [7.5, TV_B.y], [FINE_SCENA, TV_B.y], [FINE_SCENA + .5, 1.2]], inn), ts = kf(t, [[0, TV_A.s], [5.2, TV_A.s], [6.7, TV_A.s * 1.07, (k) => k], [7.5, TV_B.s], [FINE_SCENA, TV_B.s], [FINE_SCENA + .5, .2]], inn);
   tv.position.set(0, ty, kf(t, [[FINE_SCENA, 0], [FINE_SCENA + .5, -6]], inn)); tv.scale.setScalar(ts);
-  tv.rotation.set(kf(t, [[4.2, -.22], [5.2, 0]], out), Math.sin(t * .6) * .035 + kf(t, [[4.2, .35], [5.3, 0]], out), 0);
+  tv.rotation.set(kf(t, [[4.2, -.22], [5.2, 0], [5.9, .05], [6.9, 0]], out), Math.sin(t * .6) * .035 + kf(t, [[4.2, .35], [5.3, 0], [6.1, -.16], [7.2, 0]]), 0);
+  { const k = seg(t, 5.35, 6.35); rifTv.material.map.offset.x = lerp(.6, .1, k); rifTv.material.opacity = k > 0 && k < 1 ? Math.sin(k * PI) * .17 : 0; }
+  anPosti.forEach((a, i) => { const k = seg(t, 5.75 + i * .2, 6.25 + i * .2); a.position.set((POSTI[i][0] / 1600 - .5) * TVW, (.5 - POSTI[i][1] / 900) * TVH, .02); a.scale.setScalar(lerp(.02, .13, out(k))); a.material.opacity = k > 0 && k < 1 ? 1 - k : 0; });
   tessere.forEach((g, i) => { const { c, r } = g.userData; const k = io(seg(t, 4.22 + c * .07 + r * .05, 4.62 + c * .07 + r * .05)); g.visible = t >= 4.25 - .0 && t < 5.25; g.rotation.y = PI * k; g.position.z = .012 + Math.sin(k * PI) * .28; });
   if (t < 4.25) tessere.forEach((g) => { g.visible = false; g.rotation.y = 0; g.position.z = .012; });
   schermi[0].visible = t >= 5.25; schermi.forEach((m, j) => { if (j){ m.visible = t >= 5.25; m.material.opacity = seg(t, TEMPI[j - 1][2] - .02, TEMPI[j - 1][2] + .08); } });
@@ -258,7 +266,7 @@ window.frame = (t) => {
     p.rotation.set(lerp(-.22, -.06, attivo) + (1 - su) * .8, gira * PI + Math.sin(t * .9 + i) * .04 * (1 - gira), (1 - su) * (i - 1.5) * .25 + (i - 1.5) * -.03 * (1 - attivo));
     p.scale.setScalar(lerp(1.5, 1.95, attivo));
     const { strati, an } = p.userData;
-    strati[1].material.opacity = seg(t, av - .05, av + .1); strati[2].material.opacity = seg(t, parte + .02, parte + .1);
+    strati[1].material.opacity = seg(t, av - .05, av + .1); strati[2].material.opacity = seg(t, parte + .02, parte + .1); strati[3].material.opacity = seg(t, arriva - .03, arriva + .06);
     const g = giocate[j], k = seg(t, parte - .28, parte + .12);
     an.position.set(((g.tel.x + g.tel.width / 2) / 400 - .5) * PW, (.5 - (g.tel.y + g.tel.height / 2) / 860) * PH, .012); an.scale.setScalar(lerp(.02, .11, out(k))); an.material.opacity = k > 0 && k < 1 ? (1 - k) : 0;
   });

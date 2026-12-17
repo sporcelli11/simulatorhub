@@ -293,3 +293,38 @@ zone sicure (testo tenuto tra x 120-960 e y 270-1250 secondo misure di terzi).
 
 **Che cosa si aspetta.** Il parere di Sergio: se questo è il linguaggio della campagna e che cosa correggere. Poi si
 sistema la sequenza e si rifanno i tre video così. I tre video del §9 non si pubblicano.
+
+## 11. Sequenza corretta e tre video nel linguaggio nuovo (17/12/2026, 0 crediti)
+
+Sergio ha visto la sequenza del §10 («così mi piace molto di più») e ha dato il via alle correzioni e ai tre video.
+
+**Correzioni alla sequenza** (`desco-dimostrazione-v2.mp4`, 20 s):
+- il telefono non mostra più la carta sul suo tavolo prima che arrivi sulla TV: fra la partenza e l'arrivo c'è uno
+  strato «misto» (il tavolo di prima, la mano di dopo), fatto con due catture vere;
+- fra 5 e 7 secondi la TV si gira piano, un riflesso attraversa il vetro e quattro anelli segnano i posti dei giocatori;
+- la TV ha due piedi al posto del blocco centrale, i telefoni hanno i tasti sul fianco.
+
+**I tre video** (1080×1920, 30 fotogrammi, mandati a Sergio in chat, non nel repository):
+
+| Video | Durata | Che cosa racconta | Schermate vere usate |
+|---|---|---|---|
+| `desco-come-si-comincia.mp4` | 17 s | «Stasera si gioca. Niente da installare.» Poi quattro passi: apri Desco sulla TV, inquadri il codice, scegli il gioco, dai il via | TV con codice e QR, «Come ti chiami?», «Cambia gioco», salotto con «Via!», tavolo della Briscola |
+| `desco-le-tue-carte.mp4` | 16,8 s | «A carte c'è chi sbircia. Qui no.» La mano entra nel telefono, ognuno vede solo le sue, sulla TV c'è solo il tavolo, la carta si vede quando la giochi | le quattro mani, il tavolo sulla TV prima e dopo la giocata |
+| `desco-da-lontano.mp4` | 17,2 s | «Non siete nella stessa stanza. Si gioca lo stesso.» Apri un tavolo, mandi il link, chi è lontano entra, giochi una carta e la vede sul suo telefono | salotto, foglio «Invita», «Come ti chiami?», «Sono pronto», la Briscola in due sui telefoni |
+
+Volume: -18,8, -16,5 e -16,5 LUFS (la sequenza -16,4). Picchi fra -0,6 e -1,5 dBFS.
+
+**Scelte da sapere.**
+- Nelle catture è nascosta la riga con l'indirizzo del server di prova (sulla TV «oppure apri …», nel foglio «Invita»
+  sotto il codice). È l'unico intervento sulle schermate; quando c'è il dominio si cattura di nuovo con la riga.
+- In «Da lontano» si vede una sola giocata: la carta che chiude la presa fa ripescare subito, e sul telefono di chi
+  l'ha giocata non esiste la mano con una carta in meno.
+- In «Come si comincia» il telefono è spento finché non inquadra il codice: la fotocamera non è una schermata di
+  Desco e non si disegna. Dopo «Siediti» si passa a «Cambia gioco» senza mostrare il salotto.
+- Le etichette «qui» e «lontano» riprendono le parole del foglio «Invita» («Chi è qui», «Chi è lontano»).
+
+**Non verificato.** Nessuno dei quattro video è stato visto su un telefono vero né dentro Instagram e TikTok; il suono
+non è stato ascoltato (solo misurato); l'angolo della carta sul telefono in «Da lontano» è stimato a 4 gradi. Manca
+ancora il dominio nella chiusura e la musica (il suono è sintetico).
+
+**Strumenti:** `tools/campagna/movimento/` (leggere il suo `LEGGIMI.md`).

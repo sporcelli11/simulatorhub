@@ -1,0 +1,72 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "./three/build/three.module.js" } }</script></head><body><script type="module">
+import * as D from './lib.js';
+const { THREE, PI, ORO, lerp, io, out, inn, back, seg, kf, rnd, suono, SLOT, PW, PH, suTel, suTv } = D;
+// «Le tue carte le vedi solo tu»: la mano è sul telefono, sulla TV c'è solo il tavolo.
+const T = await D.carica('b', ['tv-pre1', 'tv-post1', 'tel0-0', 'tel1-0', 'tel2-0', 'tel3-0', 'tel0-pre', 'tel0-misto', 'tel0-post', 'carta1', 'dorso', 'f0', 'f1', 'f2']);
+await D.pronto();
+const G = await (await fetch('b/giocata.json')).json();
+const FINE = 13.6, CHIUDE = 14.2, PARTE = 11.75, ARRIVA = 12.45;
+const tv = D.creaTv([T['tv-pre1'], T['tv-post1']]);
+const tel = [0, 1, 2, 3].map((i) => D.creaTelefono(i ? [T[`tel${i}-0`]] : [T['tel0-0'], T['tel0-pre'], T['tel0-misto'], T['tel0-post']]));
+const mano = [0, 1, 2].map((i) => D.carta(T['f' + i], T.dorso));
+const volo = D.carta(T.carta1, T.dorso);
+const anTv = [0, 1, 2, 3].map(() => { const a = D.anello(); tv.g.add(a); return a; });
+const R = rnd(5);
+const fuori = mano.map(() => D.posa(lerp(-2, 2, R()), -4.6, 1, R() - .5, R() * 3, R() * 3, .6));
+const ventaglio = mano.map((_, i) => { const a = (i - 1) * .26; return D.posa(Math.sin(a) * 2.2, -.9 + Math.cos(a) * 2.2 - 2.2, .5 + i * .03, -.1, 0, -a, 1.0); });
+const POSTI = [[851, 721], [1376, 440], [855, 153], [224, 440]];   // i dorsi delle carte dei quattro giocatori sulla TV
+
+D.blocco([[['A'], ['carte']], [['c’è'], ['chi'], ['sbircia.', ORO]]], { y: 1.25, misura: .4, da: .12, a: 1.45 });
+D.blocco([[['Qui'], ['no.', ORO]]], { y: 1.5, misura: .62, da: 1.6, a: 2.5 });
+D.blocco([[['Le'], ['tue'], ['carte']], [['sono'], ['sul'], ['telefono.', ORO]]], { y: 1.83, misura: .30, da: 2.75, a: 4.9 });
+D.blocco([[['Ognuno'], ['vede']], [['solo'], ['le'], ['sue.', ORO]]], { y: 1.83, misura: .30, da: 5.1, a: 7.9 });
+D.blocco([[['Sulla'], ['TV', ORO]], [['c’è'], ['solo'], ['il'], ['tavolo.']]], { y: 1.83, misura: .30, da: 8.2, a: 10.9 });
+D.blocco([[['La'], ['vedono']], [['quando'], ['la'], ['giochi.', ORO]]], { y: 1.83, misura: .30, da: 11.1, a: 13.45 });
+mano.forEach((_, i) => suono(.1 + i * .08, 'carta', { v: .35, pan: (i - 1) / 3 }));
+suono(.95, 'fruscio', { d: .35, f0: 800, f1: 2600, vol: .14 }); suono(1.7, 'fruscio', { d: .5, f0: 400, f1: 2000, vol: .16 });
+mano.forEach((_, i) => suono(2.45 + i * .08, 'carta', { v: .6, pan: (i - 1) / 3 }));
+[1, 2, 3].forEach((i) => { suono(5.0 + i * .12, 'fruscio', { d: .3, f0: 400, f1: 1800, vol: .12, pan: (i - 1.5) / 2 }); suono(6.5 + i * .25, 'fruscio', { d: .3, f0: 1500, f1: 500, vol: .1, pan: (i - 1.5) / 2 }); });
+suono(8.0, 'fruscio', { d: .7, f0: 300, f1: 3500, vol: .22 }); suono(8.65, 'colpo', { vol: .5, f: 70 }); suono(8.65, 'accordo');
+POSTI.forEach((_, i) => suono(9.3 + i * .22, 'nota', { f: 660 + i * 110, d: .12, vol: .1 }));
+suono(PARTE - .05, 'tocco'); suono(PARTE, 'fruscio', { d: ARRIVA - PARTE, f0: 700, f1: 3200, vol: .22 }); suono(ARRIVA, 'arrivo', { f: 659 });
+suono(FINE - .1, 'fruscio', { d: .6, f0: 3000, f1: 300, vol: .25 }); suono(CHIUDE, 'fine');
+
+D.pagina((t) => {
+  D.camera(t, [2.6, 8.65, ARRIVA]);
+  // la TV scende dall'alto
+  const e = seg(t, 8.0, 8.7), u = inn(seg(t, FINE, FINE + .5));
+  tv.g.visible = t >= 8.0 && t < FINE + .5;
+  tv.g.position.set(0, lerp(4.4, .66, out(e)) + u * .6, -u * 6); tv.g.scale.setScalar(1 - u * .8);
+  tv.g.rotation.set((1 - out(e)) * .5, Math.sin(t * .6) * .035, 0);
+  D.mostra(tv.schermi, t, [ARRIVA]); D.luce(tv.rif, seg(t, 8.7, 9.5));
+  anTv.forEach((a, i) => { a.material.opacity = 0; D.tocco(a, t, 9.55 + i * .22, ...suTv(...POSTI[i]), .13); });
+  // telefoni
+  const grande = io(seg(t, 1.7, 2.3)) * (1 - io(seg(t, 4.9, 5.5))), gioca = io(seg(t, 11.1, 11.5)) * (1 - io(seg(t, ARRIVA + .25, ARRIVA + .65)));
+  tel.forEach((p, i) => {
+    const giu = inn(seg(t, FINE - .25 + i * .04, FINE + .35 + i * .04)), scende = io(seg(t, 8.0, 8.6)); p.an.material.opacity = 0;
+    if (i === 0){
+      const su = back(seg(t, 1.7, 2.3)), att = Math.max(grande, gioca);
+      p.g.visible = t >= 1.7 && t < FINE + .5;
+      p.g.position.set(lerp(SLOT[0], 0, att), lerp(-4.6, lerp(-.8, -1.35, scende), su) - grande * .0 - gioca * .15 - giu * 4, .35 + att);
+      p.g.rotation.set(lerp(-.22, -.06, att) + (1 - su) * .8, Math.sin(t * .9) * .04 + (1 - att) * -.1 * (1 - scende), (1 - att) * .045); p.g.scale.setScalar(lerp(1.62, 2.5, grande) + gioca * .55);
+      D.mostra(p.schermi, t, [10.9, PARTE + .04, ARRIVA]);
+      D.tocco(p.an, t, PARTE - .02, ...suTel(G.tel.x + 52, G.tel.y + 88)); D.luce(p.rif, seg(t, 2.6, 3.3), .1);
+    } else {
+      const su = back(seg(t, 5.0 + i * .12, 5.55 + i * .12)), gira = io(seg(t, 6.5 + i * .25, 7.05 + i * .25));
+      p.g.visible = t >= 5.0 && t < FINE + .5;
+      p.g.position.set(SLOT[i], lerp(-4.6, lerp(-.8, -1.35, scende), su) - giu * 4, .35);
+      p.g.rotation.set(-.22 + (1 - su) * .8, gira * PI + (1 - gira) * (i - 1.5) * .0 + Math.sin(t * .9 + i) * .04 * (1 - gira), (i - 1.5) * -.03); p.g.scale.setScalar(1.62);
+    }
+  });
+  // la mano: un ventaglio, si nasconde, poi entra nel telefono
+  mano.forEach((c, i) => {
+    c.visible = t < 2.62; if (!c.visible) return;
+    if (t < 1.7){ D.mix(c, fuori[i], ventaglio[i], back(seg(t, .05 + i * .08, .5 + i * .08)), 0, .4); c.rotateY(PI * io(seg(t, .95, 1.3))); c.rotateZ(Math.sin(t * 30) * .02 * seg(t, .95, 1.1) * (1 - seg(t, 1.3, 1.5))); }
+    else { const b = D.posaSu(tel[0].g, ...suTel(34 + i * 114 + 52, G.tel.y + 88.4), 104 / 400 * PW, 0, .008); const k = io(seg(t, 1.95 + i * .08, 2.5 + i * .08)); D.mix(c, ventaglio[i], b, k, 0, .9); c.rotateY(PI * (1 - io(seg(t, 1.75, 2.2)))); }
+  });
+  // la carta giocata
+  volo.visible = t >= PARTE && t < ARRIVA + .1;
+  if (volo.visible){ const a = D.posaSu(tel[0].g, ...suTel(G.tel.x + 52, G.tel.y + 88.4), 104 / 400 * PW, 0, .008), b = D.posaSu(tv.g, ...suTv(G.tv.cx, G.tv.cy), 153 / 1600 * D.TVW, -G.tv.ang, .014); D.vola(volo, a, b, io(seg(t, PARTE, ARRIVA)), -.35); }
+  D.chiusura(t, CHIUDE);
+}, 16.8);
+</script></body></html>

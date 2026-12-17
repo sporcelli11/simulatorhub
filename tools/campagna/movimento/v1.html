@@ -1,0 +1,72 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "./three/build/three.module.js" } }</script></head><body><script type="module">
+import * as D from './lib.js';
+const { THREE, PI, ORO, lerp, io, out, inn, back, seg, kf, rnd, suono, SLOT, PW, PH, suTel, suTv } = D;
+// «Come si comincia»: quattro passi dal divano alla prima carta.
+const T = await D.carica('b', ['tv-codice', 'tv-pronti', 'tv-0', 'tel-nome-vuoto', 'tel-nome', 'tel-giochi', 'tel-via', 'tel0-0', 'tel1-0', 'tel2-0', 'tel3-0', 'dorso', ...Array.from({ length: 7 }, (_, i) => 'f' + i)]);
+await D.pronto();
+const FINE = 13.7, CHIUDE = 14.3;
+const tv = D.creaTv([T['tv-codice'], T['tv-pronti'], T['tv-0']]);
+const tel = [0, 1, 2, 3].map((i) => D.creaTelefono(i ? [T[`tel${i}-0`]] : [D.NERO, T['tel-nome-vuoto'], T['tel-nome'], T['tel-giochi'], T['tel-via'], T['tel0-0']]));
+const carte = Array.from({ length: 7 }, (_, i) => D.carta(T['f' + i], T.dorso));
+const R = rnd(11);
+const fuori = carte.map(() => D.posa(lerp(-2.2, 2.2, R()), -4.6 - R(), 1 + R(), R() - .5, R() * 3, R() * 3, .6));
+const ventaglio = carte.map((_, i) => { const a = (i - 3) * .2; return D.posa(Math.sin(a) * 2.6, -1.0 + Math.cos(a) * 2.6 - 2.6, .3 + i * .02, -.1, 0, -a, .7); });
+const mazzo = carte.map((_, i) => D.posa((R() - .5) * .05, -.75, .3 + i * .03, -.45, 0, (R() - .5) * .12, .82));
+const lati = carte.map((_, i) => D.posa((i % 2 ? 1 : -1) * (3 + R()), lerp(-2.5, 1, R()), .8, 0, R() * 4, R() * 3, .6));
+const raggio = D.creaLinea();
+
+D.blocco([[['Stasera']], [['si'], ['gioca.', ORO]]], { y: 1.2, misura: .5, da: .12, a: 1.25 });
+D.blocco([[['Niente']], [['da'], ['installare.', ORO]]], { y: 1.2, misura: .36, da: 1.38, a: 2.4 });
+D.blocco([[['1.', ORO], ['Apri'], ['Desco']], [['sulla'], ['TV.']]], { y: 1.83, misura: .30, da: 2.75, a: 5.0 });
+D.blocco([[['2.', ORO], ['Inquadri']], [['il'], ['codice.']]], { y: 1.83, misura: .30, da: 5.2, a: 7.4 });
+D.blocco([[['3.', ORO], ['Scegli']], [['il'], ['gioco.']]], { y: 1.83, misura: .30, da: 7.6, a: 9.6 });
+D.blocco([[['4.', ORO], ['Dai']], [['il'], ['via.']]], { y: 1.83, misura: .30, da: 9.8, a: 11.3 });
+D.blocco([[['Si'], ['gioca.', ORO]]], { y: 1.83, misura: .44, da: 11.6, a: 13.55 });
+carte.forEach((_, i) => suono(.1 + i * .07, 'carta', { v: .3, pan: (i - 3) / 5 }));
+suono(1.35, 'fruscio', { d: .5, f0: 500, f1: 2400, vol: .16 }); suono(2.4, 'fruscio', { d: .8, f0: 300, f1: 4000, vol: .26 }); suono(3.1, 'colpo', { vol: .5, f: 70 }); suono(3.1, 'accordo');
+suono(5.0, 'fruscio', { d: .4, f0: 400, f1: 1800, vol: .14 }); suono(5.6, 'fruscio', { d: .45, f0: 1500, f1: 3500, vol: .12 }); suono(6.1, 'turno');
+for (const t of [7.25, 8.6, 11.0]) suono(t, 'tocco');
+[1, 2, 3].forEach((i) => suono(9.0 + i * .12, 'fruscio', { d: .3, f0: 400, f1: 1800, vol: .12, pan: (i - 1.5) / 2 }));
+suono(11.1, 'arrivo', { f: 784 }); suono(11.25, 'fruscio', { d: .5, f0: 600, f1: 1500, vol: .14 }); suono(FINE - .1, 'fruscio', { d: .6, f0: 3000, f1: 300, vol: .25 }); suono(CHIUDE, 'fine');
+
+D.pagina((t) => {
+  D.camera(t, [3.1, 11.1]);
+  carte.forEach((c, i) => {
+    c.visible = t < 3.1; if (!c.visible) return;
+    if (t < 1.35) D.mix(c, fuori[i], ventaglio[i], back(seg(t, .05 + i * .07, .5 + i * .07)), 0, .4);
+    else if (t < 2.4) D.mix(c, ventaglio[i], mazzo[i], io(seg(t, 1.35 + i * .03, 1.85 + i * .03)), i % 2 ? 2 * PI : 0, .6);
+    else D.mix(c, mazzo[i], lati[i], inn(seg(t, 2.4 + i * .03, 2.95 + i * .03)), 0, .5);
+  });
+  // TV
+  const e = seg(t, 2.45, 3.2), u = inn(seg(t, FINE, FINE + .5));
+  tv.g.visible = t >= 2.45 && t < FINE + .5;
+  const colpo = t >= 11.1 ? Math.exp(-(t - 11.1) * 7) * .05 : 0;
+  tv.g.position.set(0, .66 + u * .6, lerp(-6, 0, out(e)) - u * 6); tv.g.scale.setScalar(lerp(.3, 1, back(e)) * (1 + colpo) * (1 - u * .8));
+  tv.g.rotation.set((1 - out(e)) * -.5, Math.sin(t * .6) * .035 + (1 - out(e)) * .7, 0);
+  D.mostra(tv.schermi, t, [9.4, 11.1]);
+  const l1 = seg(t, 3.15, 4.1), l2 = seg(t, 11.15, 11.95); D.luce(tv.rif, l1 > 0 && l1 < 1 ? l1 : l2);
+  tv.an.material.opacity = 0; D.tocco(tv.an, t, 5.85, ...suTv(888, 352), .24);
+  // telefoni
+  tel.forEach((p, i) => {
+    const giu = inn(seg(t, FINE - .25 + i * .04, FINE + .35 + i * .04)); p.an.material.opacity = 0;
+    if (i === 0){
+      const su = back(seg(t, 5.0, 5.6)), att = io(seg(t, 5.0, 5.5)) * (1 - io(seg(t, 11.2, 11.65)));
+      p.g.visible = t >= 5.0 && t < FINE + .5;
+      p.g.position.set(lerp(SLOT[0], 0, att), lerp(-4.6, -1.35, su) - giu * 4 - att * .2, .35 + att);
+      p.g.rotation.set(lerp(-.22, -.06, att) + (1 - su) * .8, Math.sin(t * .9) * .04, (1 - att) * .045); p.g.scale.setScalar(lerp(1.62, 2.2, att));
+      D.mostra(p.schermi, t, [6.1, 6.75, 7.6, 8.9, 11.2]);
+      D.tocco(p.an, t, 7.25, ...suTel(200, 673)); D.tocco(p.an, t, 8.6, ...suTel(200, 166)); D.tocco(p.an, t, 11.0, ...suTel(200, 784));
+      D.luce(p.rif, seg(t, 6.1, 6.7), .12);
+    } else {
+      const su = back(seg(t, 9.0 + i * .12, 9.55 + i * .12)), gira = 1 - io(seg(t, 11.25 + i * .07, 11.8 + i * .07));
+      p.g.visible = t >= 9.0 && t < FINE + .5;
+      p.g.position.set(SLOT[i], lerp(-4.6, -1.35, su) - giu * 4, .35);
+      p.g.rotation.set(-.22 + (1 - su) * .8, gira * PI + Math.sin(t * .9 + i) * .04 * (1 - gira), (i - 1.5) * -.03); p.g.scale.setScalar(1.62);
+    }
+  });
+  // il raggio dal codice al telefono
+  { const k = seg(t, 5.55, 6.0), sp = 1 - seg(t, 6.05, 6.4);
+    if (t >= 5.5 && t < 6.45){ const a = D.nelMondo(tv.g, ...suTv(888, 352)), b = D.nelMondo(tel[0].g, 0, PH / 2 - .04); a.z = b.z = 1.4; D.tendi(raggio, a, b, out(k), sp * .9); } else raggio.visible = false; }
+  D.chiusura(t, CHIUDE);
+}, 17);
+</script></body></html>

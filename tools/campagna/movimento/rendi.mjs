@@ -8,8 +8,9 @@ const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/pro
 const b = await pw.chromium.launch({ env, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
 p.on('console', (m) => { if (m.type() === 'error') console.log('ERR', m.text()); }); p.on('pageerror', (e) => console.log('PAGEERR', e.message));
-await p.goto('http://127.0.0.1:8123/index.html'); await p.waitForFunction('window.PRONTO', null, { timeout: 120000 });
+await p.goto('http://127.0.0.1:8123/' + (process.env.PAGINA || 'index.html')); await p.waitForFunction('window.PRONTO', null, { timeout: 120000 });
 const D = await p.evaluate('window.DURATA');
+if (!fermi && /\.mp4$/.test(uscita)) writeFileSync(uscita.replace(/\.mp4$/, '.suoni.json'), JSON.stringify({ durata: D, suoni: await p.evaluate('window.SUONI || []') }));
 if (fermi){ for (const t of fermi.split(',').map(Number)){ await p.evaluate((t) => window.frame(t), t); writeFileSync(`${uscita}/f-${t.toFixed(2)}.jpg`, await p.screenshot({ type: 'jpeg', quality: 88 })); } await b.close(); process.exit(0); }
 const F = +fps, t0 = +da, t1 = a ? +a : D;
 const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(F), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', '-r', String(F), uscita], { stdio: ['pipe', 'inherit', 'inherit'] });
