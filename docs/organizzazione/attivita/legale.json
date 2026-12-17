@@ -1,0 +1,384 @@
+{
+  "dipartimento": "Legale e conformità",
+  "sigla": "LEG",
+  "responsabile": "Responsabile della conformità",
+  "specialisti": [
+    {
+      "ruolo": "Specialista di privacy e dati",
+      "competenze": "GDPR e Codice privacy, linee guida del Garante sui cookie, minori e soglia dei 14 anni, fornitori e trasferimenti fuori dall'UE; legge il codice per sapere quali dati si trattano davvero."
+    },
+    {
+      "ruolo": "Specialista di proprietà intellettuale e licenze",
+      "competenze": "Marchi e nomi dei giochi, disegni delle carte, licenze dei caratteri e del software, diritti su musica, suoni, voci e materiali generati con l'AI, condizioni d'uso di Higgsfield e di Google Cast."
+    },
+    {
+      "ruolo": "Revisore delle comunicazioni commerciali",
+      "competenze": "Frasi vietate da CLAUDE.md, promesse che non si possono fare, trasparenza su pubblicità e contenuti generati con l'AI, minori nelle immagini, limiti sui giochi con posta."
+    }
+  ],
+  "attivita": [
+    {
+      "id": "LEG-1",
+      "titolo": "Scheda del dipartimento, elenco delle attività e definizione del sottoagente",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-17",
+      "chi": "Responsabile della conformità",
+      "dipende": [],
+      "risultato": "docs/organizzazione/dipartimenti/legale.md",
+      "nota": "Scritti anche attivita/legale.json e .claude/agents/desco-legale.md. Li controlla il coordinatore."
+    },
+    {
+      "id": "LEG-2",
+      "titolo": "Registro dei rischi legali con gravità, azioni prima del lancio e fonti",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-17",
+      "chi": "Responsabile della conformità",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/legale/registro-rischi.md",
+      "nota": "22 rischi. Lo leggono il coordinatore e Sergio; le righe «serve un parere» aspettano un legale."
+    },
+    {
+      "id": "LEG-3",
+      "titolo": "Inventario dei dati dal codice e dati da inserire in Iubenda",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-17",
+      "chi": "Specialista di privacy e dati",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/legale/dati-per-iubenda.md",
+      "nota": "Verificato nel codice il 17/12. Resta da confermare nel pannello che cosa c'è in Workers Logs (PRD-20)."
+    },
+    {
+      "id": "LEG-4",
+      "titolo": "Richiesta a PRD: correggere le frasi non vere di TESTI.privacy (righe 19, 21, 24 e la riga 22 sull'IP)",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-18",
+      "chi": "Specialista di privacy e dati",
+      "dipende": [
+        "PRD-5"
+      ],
+      "risultato": "docs/organizzazione/consegne/legale/dati-per-iubenda.md",
+      "nota": "Testi proposti al §6. La richiesta va messa in bacheca dal coordinatore; LEG rilegge il testo prima che PRD lo pubblichi."
+    },
+    {
+      "id": "LEG-5",
+      "titolo": "Dati del titolare del trattamento ed email di contatto sul dominio",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio",
+      "dipende": [
+        "PRD-1",
+        "COORD-2"
+      ],
+      "risultato": "",
+      "nota": "Bloccata: aspetta Sergio. Deve dire chi è il titolare (persona o impresa) e dare i dati solo a Iubenda, mai nel repository. L'email aspetta il dominio."
+    },
+    {
+      "id": "LEG-6",
+      "titolo": "Abbonamento a Iubenda e generazione di informativa privacy e cookie policy",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Sergio, con lo specialista di privacy e dati",
+      "dipende": [
+        "LEG-3",
+        "LEG-5",
+        "LEG-8",
+        "PRD-1",
+        "COORD-4"
+      ],
+      "risultato": "",
+      "nota": "Bloccata: servono l'abbonamento (spesa di Sergio), i dati del titolare e il dominio. Niente banner: solo strumenti tecnici."
+    },
+    {
+      "id": "LEG-7",
+      "titolo": "Rilettura dei testi generati da Iubenda contro il codice e indirizzi dei testi a PRD",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Specialista di privacy e dati",
+      "dipende": [
+        "LEG-6"
+      ],
+      "risultato": "",
+      "nota": "Bloccata da LEG-6. Si controlla che non compaiano «dati in Europa», «nessun IP», promesse su prezzo e pubblicità."
+    },
+    {
+      "id": "LEG-8",
+      "titolo": "Decidere con PRD e Sergio i log delle chiamate di Cloudflare (spegnerli o dichiarare l'IP per 7 giorni) e controllare Web Analytics e Zaraz",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-18",
+      "chi": "Specialista di privacy e dati",
+      "dipende": [
+        "PRD-20"
+      ],
+      "risultato": "",
+      "nota": "Proposta di LEG: spegnere i log delle chiamate. Serve che Sergio guardi il pannello."
+    },
+    {
+      "id": "LEG-9",
+      "titolo": "Ricerca del nome «Desco» nelle banche dati dei marchi (EUIPO, TMview, UIBM; classi 9, 28, 41, 42)",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio",
+      "dipende": [
+        "COORD-5"
+      ],
+      "risultato": "",
+      "nota": "Bloccata: la fa Sergio a mano dal browser (10 minuti), prima di comprare il dominio. Le banche dati rifiutano le richieste automatiche. Se esce un marchio vivo serve un consulente."
+    },
+    {
+      "id": "LEG-10",
+      "titolo": "Traccia delle condizioni d'uso e versione corta per la pagina «Termini»",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Responsabile della conformità",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/legale/condizioni-uso-traccia.md",
+      "nota": "I punti segnati [LEGALE] li scrive o rivede un legale. Sergio decide se pubblicare la versione corta al lancio."
+    },
+    {
+      "id": "LEG-11",
+      "titolo": "Lista di controllo dei materiali ed esito su quelli che esistono",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-17",
+      "chi": "Revisore delle comunicazioni commerciali",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/legale/controllo-materiali.md",
+      "nota": "Esito dato dai documenti: LEG non ha visto i video né ascoltato l'audio."
+    },
+    {
+      "id": "LEG-12",
+      "titolo": "Controllo dei messaggi del posizionamento di MKT",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Revisore delle comunicazioni commerciali",
+      "dipende": [
+        "MKT-5"
+      ],
+      "risultato": "",
+      "nota": "Aspetta che MKT mandi le frasi."
+    },
+    {
+      "id": "LEG-13",
+      "titolo": "Controllo del primo post e dei tre video rimontati, guardando i file",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Revisore delle comunicazioni commerciali",
+      "dipende": [
+        "SOC-9",
+        "VIS-7",
+        "LEG-14"
+      ],
+      "risultato": "",
+      "nota": "Bloccata: i video si rimontano con il dominio nuovo (VIS-7) e manca la licenza dei suoni (LEG-14)."
+    },
+    {
+      "id": "LEG-14",
+      "titolo": "Registro delle risorse della campagna: origine e licenza di ogni suono, voce, immagine e job di Higgsfield",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Specialista di proprietà intellettuale e licenze",
+      "dipende": [
+        "VIS-7"
+      ],
+      "risultato": "",
+      "nota": "VIS deve chiedere a Higgsfield per iscritto quale licenza copre i suoni di Epidemic Sound nei post e nelle inserzioni. Fino alla risposta si usano solo suoni nostri."
+    },
+    {
+      "id": "LEG-15",
+      "titolo": "Regola per le persone generate con l'AI: etichetta, frase nella descrizione, niente finte testimonianze, niente bambini generati",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-19",
+      "chi": "Revisore delle comunicazioni commerciali",
+      "dipende": [
+        "VIS-8"
+      ],
+      "risultato": "docs/organizzazione/consegne/legale/controllo-materiali.md",
+      "nota": "Scelta prudente di LEG (sezioni C e D). La approva Sergio; l'obbligo vero va chiesto a un legale. SOC rilegge le regole di TikTok, Instagram e YouTube."
+    },
+    {
+      "id": "LEG-16",
+      "titolo": "Controllo della pagina del ricevitore rispetto alle condizioni di Google Cast prima di «Publish»",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2026-12-18",
+      "chi": "Specialista di proprietà intellettuale e licenze",
+      "dipende": [
+        "PRD-3"
+      ],
+      "risultato": "",
+      "nota": "PRD verifica: pulsante Cast ufficiale e in primo piano, niente salvataggi permanenti sul ricevitore, niente nomi nei log della console."
+    },
+    {
+      "id": "LEG-17",
+      "titolo": "Conferma che /screen/ e /controller/ sono fuori dalla build",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2026-12-18",
+      "chi": "Specialista di privacy e dati",
+      "dipende": [
+        "PRD-4"
+      ],
+      "risultato": "",
+      "nota": "Usano il server STUN di Cloudflare, che l'informativa non descrive."
+    },
+    {
+      "id": "LEG-18",
+      "titolo": "Elenco delle domande per un legale e scelta di Sergio se sentirlo prima del lancio",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Sergio",
+      "dipende": [
+        "LEG-2",
+        "COORD-6"
+      ],
+      "risultato": "docs/organizzazione/consegne/legale/registro-rischi.md",
+      "nota": "Bloccata: le domande sono pronte nel registro; decide Sergio se e chi sentire (è una spesa). Il punto più urgente sono i minori (R7)."
+    },
+    {
+      "id": "LEG-19",
+      "titolo": "File con gli avvisi di copyright e la licenza dei quattro caratteri nella build",
+      "fase": "dopo",
+      "priorita": "bassa",
+      "stato": "da-fare",
+      "scadenza": "2027-01-08",
+      "chi": "Specialista di proprietà intellettuale e licenze",
+      "dipende": [],
+      "risultato": "",
+      "nota": "Richiesta a PRD: la licenza SIL Open Font License 1.1 chiede che ogni copia porti avviso e licenza."
+    },
+    {
+      "id": "LEG-20",
+      "titolo": "Sì di LEG ai contatori anonimi del server prima che si accendano",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2026-12-22",
+      "chi": "Specialista di privacy e dati",
+      "dipende": [
+        "MKT-6",
+        "PRD-16"
+      ],
+      "risultato": "",
+      "nota": "Devono essere nostri, aggregati e senza riconoscere nessuno; altrimenti serve il banner."
+    },
+    {
+      "id": "LEG-21",
+      "titolo": "Rifare a mano su TMview i nomi INCERTI dei giochi (Mercante in fiera, Tombola, Reversi, Forza 4)",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "bloccata",
+      "scadenza": "2027-01-15",
+      "chi": "Sergio o un consulente in marchi",
+      "dipende": [
+        "LEG-9"
+      ],
+      "risultato": "",
+      "nota": "Bloccata: va fatta dal browser da una persona. Intanto vale la regola B2 e B3 della lista di controllo."
+    },
+    {
+      "id": "LEG-22",
+      "titolo": "Canale delle segnalazioni: come si gestisce una richiesta sui dati o una contestazione di diritti",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-08",
+      "chi": "Responsabile della conformità",
+      "dipende": [
+        "PRD-17",
+        "LEG-5"
+      ],
+      "risultato": "",
+      "nota": "Una pagina con i passi: chi risponde, entro quanto, che cosa si cancella."
+    },
+    {
+      "id": "LEG-23",
+      "titolo": "Controllo legale della prima prova di inserzioni a pagamento",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-02-15",
+      "chi": "Revisore delle comunicazioni commerciali",
+      "dipende": [
+        "SOC-22",
+        "LEG-18"
+      ],
+      "risultato": "",
+      "nota": "Pubblico dai 18 anni, niente Sette e mezzo né Mercante in fiera, regole delle piattaforme sui giochi di carte ancora da leggere."
+    },
+    {
+      "id": "LEG-24",
+      "titolo": "Pacchetto legale per accendere account, classifiche e Descoin",
+      "fase": "futuro",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2027-03-31",
+      "chi": "Responsabile della conformità",
+      "dipende": [
+        "LEG-18"
+      ],
+      "risultato": "",
+      "nota": "Informativa e condizioni riviste da un legale, soglia dei 14 anni, fornitori nuovi, giurisdizione UE dei tavoli. La data segue la decisione di Sergio."
+    },
+    {
+      "id": "LEG-25",
+      "titolo": "Pacchetto legale per la monetizzazione (negozio, abbonamenti, pubblicità, eventi)",
+      "fase": "futuro",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-06-30",
+      "chi": "Responsabile della conformità",
+      "dipende": [
+        "LEG-24"
+      ],
+      "risultato": "",
+      "nota": "Obbligatorio un legale prima di muovere denaro vero (G19). Che cosa si accende lo decide Sergio."
+    },
+    {
+      "id": "LEG-26",
+      "titolo": "Deposito del marchio «Desco»",
+      "fase": "futuro",
+      "priorita": "media",
+      "stato": "bloccata",
+      "scadenza": "2027-01-31",
+      "chi": "Sergio",
+      "dipende": [
+        "LEG-9"
+      ],
+      "risultato": "",
+      "nota": "Bloccata: è una spesa e una decisione di Sergio, dopo la ricerca e con un consulente."
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "dipartimento": "Visual e creatività",
+  "sigla": "VIS",
+  "responsabile": "Direttore creativo",
+  "specialisti": [
+    {
+      "ruolo": "Direttore della fotografia e del casting",
+      "competenze": "Personaggi, ambienti, luce, continuità tra le inquadrature"
+    },
+    {
+      "ruolo": "Supervisore del controllo qualità",
+      "competenze": "Mani, carte, gesti, oggetti, numero delle persone; ogni fotogramma al 200%"
+    },
+    {
+      "ruolo": "Montatore e grafico in movimento",
+      "competenze": "Montaggio, titoli, schermate vere sugli schermi, suono"
+    },
+    {
+      "ruolo": "Custode dell'identità",
+      "competenze": "Colori, caratteri e tono delle immagini di Desco"
+    }
+  ],
+  "attivita": [
+    {
+      "id": "VIS-1",
+      "titolo": "Revisione dei quattro fotogrammi del pilota e metodo nuovo",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "fatta",
+      "scadenza": "2026-12-17",
+      "chi": "Direttore creativo",
+      "dipende": [],
+      "risultato": "docs/campagna/stato-strategia-video.md",
+      "nota": "Tutti e quattro scartati, con i motivi (§7)."
+    },
+    {
+      "id": "VIS-2",
+      "titolo": "Prova di mani e carte su quattro modelli di immagine",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "fatta",
+      "scadenza": "2026-12-17",
+      "chi": "Supervisore del controllo qualità",
+      "dipende": [
+        "VIS-1"
+      ],
+      "risultato": "docs/campagna/stato-strategia-video.md",
+      "nota": "Vince Nano Banana 3: presa naturale, dorso e facce delle carte di Desco fedeli."
+    },
+    {
+      "id": "VIS-3",
+      "titolo": "Schede dei personaggi e ambienti del film 1",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "fatta",
+      "scadenza": "2026-12-17",
+      "chi": "Direttore della fotografia e del casting",
+      "dipende": [
+        "VIS-2"
+      ],
+      "risultato": "docs/campagna/stato-strategia-video.md",
+      "nota": "Sei persone, sala e divano. Consegnati a Sergio il 17/12."
+    },
+    {
+      "id": "VIS-4",
+      "titolo": "Sei fotogrammi chiave del film 1 «Dove le metto le carte?»",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-17",
+      "chi": "Direttore creativo",
+      "dipende": [
+        "VIS-3"
+      ],
+      "risultato": "docs/campagna/stato-strategia-video.md",
+      "nota": "Sei fotogrammi approvati dal controllo qualità (due corretti, tre scarti con il motivo). Aspetta il sì di Sergio."
+    },
+    {
+      "id": "VIS-5",
+      "titolo": "Confronto dei modelli video sullo stesso fotogramma",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-17",
+      "chi": "Supervisore del controllo qualità",
+      "dipende": [
+        "VIS-4"
+      ],
+      "risultato": "docs/campagna/stato-strategia-video.md",
+      "nota": "MAGI‑2 promosso (12,5 crediti, 1080p), Muse per le bozze, Seedance buono ma caro, Kling scartato: piega la carta. Aspetta il sì di Sergio. Marketing Studio non provato: vedi §8."
+    },
+    {
+      "id": "VIS-6",
+      "titolo": "Consegna a Sergio dei passi 1 e 2 e pulizia di Higgsfield",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "in-corso",
+      "scadenza": "2026-12-17",
+      "chi": "Direttore creativo",
+      "dipende": [
+        "VIS-5"
+      ],
+      "risultato": "",
+      "nota": "File consegnati in chat il 17/12; progetto cancellato, ma le generazioni restano nella libreria: le toglie Sergio a mano dagli Assets."
+    },
+    {
+      "id": "VIS-7",
+      "titolo": "Rimontare i tre video con le registrazioni vere",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Montatore e grafico in movimento",
+      "dipende": [
+        "PRD-1"
+      ],
+      "risultato": "",
+      "nota": "Titoli grandi, la frase d'apertura, volume del terzo video; indirizzo definitivo quando c'è il dominio."
+    },
+    {
+      "id": "VIS-8",
+      "titolo": "Produzione del film 1",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-20",
+      "chi": "Direttore creativo",
+      "dipende": [
+        "VIS-6",
+        "COORD-9"
+      ],
+      "risultato": "",
+      "nota": "Serve un nuovo via di Sergio con la stima dei crediti, e la sua scelta sulle persone generate (COORD-9)."
+    },
+    {
+      "id": "VIS-9",
+      "titolo": "Immagine del profilo e copertine per i canali",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Custode dell'identità",
+      "dipende": [
+        "SOC-1"
+      ],
+      "risultato": "",
+      "nota": "Dal marchio e dalle schermate vere, senza generazioni."
+    },
+    {
+      "id": "VIS-10",
+      "titolo": "Film 2, 3 e 4 della campagna",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-06",
+      "chi": "Direttore creativo",
+      "dipende": [
+        "VIS-8"
+      ],
+      "risultato": "",
+      "nota": "Dopo aver visto come va il film 1."
+    },
+    {
+      "id": "VIS-11",
+      "titolo": "Immagine di anteprima dei link, 1200 × 630",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Custode dell'identità",
+      "dipende": [],
+      "risultato": "",
+      "nota": "Marchio, motto e una schermata vera. La chiedono SOC e PRD: senza, i link mandati su WhatsApp escono senza immagine."
+    },
+    {
+      "id": "VIS-12",
+      "titolo": "Registro delle risorse della campagna: origine e licenza di suoni, voci e immagini",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Montatore e grafico in movimento",
+      "dipende": [],
+      "risultato": "",
+      "nota": "Lo chiede LEG (LEG-14). Finché la licenza dei suoni della libreria non è scritta, si usano solo suoni nostri."
+    },
+    {
+      "id": "VIS-13",
+      "titolo": "Cartelli dei caroselli del 23, 26 e 30 dicembre e storia di auguri",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2026-12-22",
+      "chi": "Custode dell'identità",
+      "dipende": [
+        "SOC-3"
+      ],
+      "risultato": "",
+      "nota": "Testi in consegne/social/testi-primi-post.md; solo schermate vere."
+    }
+  ]
+}

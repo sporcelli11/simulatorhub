@@ -1,0 +1,18 @@
+---
+id: 20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m
+titolo: Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate
+agente: ripresa-17-12
+data: 2026-12-17 11:20
+area: prodotto, documenti
+tipo: richiesta
+stato: aperto
+priorita: importante
+per: utente
+riferimenti: docs/organizzazione/attivita/coordinamento.json, docs/organizzazione/consegne/legale/registro-rischi.md
+---
+
+Dieci scelte, tutte in coordinamento.json con il documento che le spiega. Nuove rispetto al piano di lancio: nessuno ha mai cercato «Desco» nelle banche dati dei marchi (va fatto a mano prima di comprare il dominio); LEG propone di non usare bambini generati con l'AI né finte testimonianze e di mettere l'etichetta AI (il film 1 oggi ha un bambino e una ragazza); c'è da decidere se sentire un legale prima del lancio, soprattutto sui minori che giocano da ospiti.
+
+## Azioni successive
+
+Sergio risponde alle dieci voci; il coordinatore aggiorna gli stati e sblocca i dipartimenti.

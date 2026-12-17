@@ -171,3 +171,59 @@ In parallelo, a 0 crediti: rimontare i tre video con titoli grandi e l'apertura 
 d'esempio non ha voce (solo musica): controllato con una trascrizione automatica. Il file arrivato da WhatsApp è lo
 stesso video. Le cartelle `/mnt/project-files/…` di §2 in questa sessione non esistono: i quattro fotogrammi si
 riscaricano da Higgsfield con i job di §3.
+
+## 8. Passi 1 e 2 fatti il 17/12 (via di Sergio, tetto 170 crediti)
+
+**Spesi 106,75 crediti** (saldo da 5.995 a 5.888,25): immagini circa 24, video 83,75.
+
+### Passo 1 · pre-produzione del film 1 «Dove le metto le carte?»
+
+- **Modello di immagine**: Nano Banana 3 (0,75 crediti a 2k). Nella prova delle mani tiene tre carte con una presa
+  naturale e, con le carte di Desco come riferimento, rifà dorso e facce fedeli. Nano Banana Pro ha inventato facce
+  e messo carte francesi in tavola; GPT Image e Seedream sono accettabili ma più cari.
+- **Schede**: sei persone (Luca, Marta, nonno, zia, ragazza, bambino) e due ambienti (sala con la tavola, divano
+  visto dalla TV), usati come riferimento in ogni fotogramma.
+- **Sei fotogrammi chiave approvati dal controllo qualità**: K1 tavola piena, K2 carta sul bordo del piatto, K3 Marta
+  indica la TV, K4 la famiglia sul divano con i telefoni, K5 da dietro il divano con la TV verde, K6 nonno e bambino.
+- **Scarti e motivi**: K3 prima versione (pollice all'indietro verso il lato sbagliato, non verso la TV); K5 prima
+  versione (mancava la ragazza: errore del mio copione, non del modello); K5 seconda (entrata la ragazza, sparita la
+  zia). Corretti rigenerando dal fotogramma con un'istruzione sola per volta.
+- **Riserve da sapere**: il dorso delle carte cambia un poco tra K1 e K2; la parete e la finestra di K4 non sono
+  uguali a quelle di K1 (è il controcampo, ma va tenuto d'occhio); in K4 la macchina da presa sta dove sta la TV,
+  quindi chi guarda la TV guarda in camera: l'inquadratura va spostata di lato.
+
+### Passo 2 · confronto dei modelli video (stesso fotogramma K2, 5 secondi, stessa istruzione)
+
+| Modello | Crediti | Uscita | Esito |
+|---|---|---|---|
+| MAGI‑2 | 12,5 | 1080p | **Promosso.** Parte dal fotogramma esatto, la mano alza la carta, cerca posto e la posa; carta rigida, cinque dita in ogni fotogramma guardato. |
+| Muse Video 2.0 | 5 | 720p | Buono per le bozze. La carta scivola invece di alzarsi e l'inquadratura non parte dal fotogramma esatto (l'immagine è solo un riferimento). |
+| Seedance 2.5 | 35 | 720p | Buono quanto MAGI‑2, ma costa quasi il triplo a risoluzione più bassa. |
+| Kling 4.0 | 18,75 | 1080p | **Scartato.** La carta si piega come gomma e diventa una striscia mentre la mano la alza. |
+
+Seconda prova con MAGI‑2 sulla scena di gruppo (K4): sei persone, visi e vestiti stabili per 5 secondi, gesti
+piccoli e credibili. Con riserva: il nonno guarda in camera (vedi sopra) e il telefono del bambino a terra mostra un
+riflesso che sembra uno schermo acceso.
+
+**Marketing Studio non provato**, per scelta: il video costa almeno 60 crediti, dura almeno 12 secondi e ridisegna
+schermi e scritte, cioè proprio quello che la campagna vieta (gli schermi vengono solo dalle registrazioni vere). I
+suoi modelli pronti si scelgono da una galleria: se Sergio vuole vederne uno, lo sceglie lì e si prova con un via a
+parte.
+
+### Consegna e pulizia
+
+File consegnati a Sergio in chat (sei fotogrammi, cinque video, uno zip con schede, ambienti, prove e scarti). Il
+progetto «Desco film 1 prove 17-12» è cancellato da Higgsfield. **Le generazioni però restano nella libreria**:
+verificato subito dopo, i file rispondono ancora. Le toglie Sergio a mano dagli Assets, insieme ai quattro fotogrammi
+del pilota del 16/12 e ai due riferimenti caricati (le carte di Desco). Nel repository non entra nessun file generato.
+
+**Regola da ora** (Sergio, 17/12): a ogni consegna di materiale generato si scrive anche il messaggio pronto per
+Claude in Chrome con l'elenco di ciò che va cancellato a mano dalla libreria.
+
+### Che cosa serve per andare avanti
+
+1. Il sì di Sergio ai sei fotogrammi e al modello (MAGI‑2).
+2. La sua scelta sulla proposta di LEG: etichetta AI, niente bambini generati, niente finte testimonianze
+   (`docs/organizzazione/consegne/legale/controllo-materiali.md`). Il film 1 oggi ha un bambino e una ragazza.
+3. Stima per il film 1 con MAGI‑2: circa 8 inquadrature da 5 secondi, due tentativi a testa, più le correzioni dei
+   fotogrammi: **circa 220 crediti**. Senza un nuovo via non si genera niente.

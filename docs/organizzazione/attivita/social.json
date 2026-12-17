@@ -1,0 +1,345 @@
+{
+  "dipartimento": "Social e comunicazione digitale",
+  "sigla": "SOC",
+  "responsabile": "Responsabile dei canali",
+  "specialisti": [
+    {
+      "ruolo": "Responsabile dei canali",
+      "competenze": "Instagram, TikTok, YouTube Shorts e Facebook: formati, misure, orari, post fissati in alto, lettura dei numeri di ogni canale"
+    },
+    {
+      "ruolo": "Redattore dei contenuti",
+      "competenze": "Didascalie, titoli, testi sopra i video e descrizione dei profili, scritti con la skill scrittura-desco e con le regole dei testi di CLAUDE.md"
+    },
+    {
+      "ruolo": "Responsabile della comunità",
+      "competenze": "Risposte ai commenti e ai messaggi, regole di moderazione, raccolta delle segnalazioni e passaggio a PRD e a LEG"
+    },
+    {
+      "ruolo": "Specialista di ricerca e inserzioni",
+      "competenze": "Titolo e descrizione del sito per i motori di ricerca, parole cercate, anteprima dei link, dati strutturati, schema delle inserzioni con i loro limiti"
+    }
+  ],
+  "attivita": [
+    {
+      "id": "SOC-1",
+      "titolo": "Che cosa serve per aprire i profili: nomi da provare, immagine, descrizione, link, risposte pronte e regole per rispondere",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Responsabile dei canali",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/social/apertura-canali.md",
+      "nota": "Scritto il 17/12. Aspetta il sì di LEG e di Sergio. La disponibilità dei nomi non è verificata."
+    },
+    {
+      "id": "SOC-2",
+      "titolo": "Piano editoriale dal 20 dicembre al 6 gennaio per Instagram, TikTok, YouTube Shorts e Facebook",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Responsabile dei canali",
+      "dipende": [
+        "MKT-3"
+      ],
+      "risultato": "docs/organizzazione/consegne/social/piano-editoriale.md",
+      "nota": "9 uscite con materiale vero. Aspetta il sì di MKT, di LEG e di Sergio."
+    },
+    {
+      "id": "SOC-3",
+      "titolo": "Didascalie dei primi 5 post e descrizione del profilo",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Redattore dei contenuti",
+      "dipende": [
+        "MKT-5"
+      ],
+      "risultato": "docs/organizzazione/consegne/social/testi-primi-post.md",
+      "nota": "Con [dominio] al posto dell'indirizzo. Aspetta il sì di LEG e di Sergio."
+    },
+    {
+      "id": "SOC-4",
+      "titolo": "Titolo e descrizione del sito, parole cercate, richieste a PRD, schema delle inserzioni",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Specialista di ricerca e inserzioni",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/social/ricerca-e-sito.md",
+      "nota": "Titolo e descrizione aspettano il sì di MKT, LEG e Sergio. Volumi di ricerca non verificati."
+    },
+    {
+      "id": "SOC-5",
+      "titolo": "Scheda del dipartimento, elenco delle attività e definizione del sottoagente",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-17",
+      "chi": "Responsabile dei canali",
+      "dipende": [],
+      "risultato": "docs/organizzazione/dipartimenti/social.md",
+      "nota": "Li controlla il coordinatore. Sottoagente in .claude/agents/desco-social.md."
+    },
+    {
+      "id": "SOC-6",
+      "titolo": "Scegliere il nome dei profili e verificarlo sui quattro canali",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Sergio, con il responsabile dei canali",
+      "dipende": [
+        "PRD-1",
+        "SOC-1"
+      ],
+      "risultato": "",
+      "nota": "Bloccata dal dominio: il nome segue il dominio. La verifica la fa Sergio, perché serve il modulo di iscrizione."
+    },
+    {
+      "id": "SOC-7",
+      "titolo": "Aprire i quattro profili con immagine, descrizione e link",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Sergio, con il responsabile dei canali",
+      "dipende": [
+        "SOC-6",
+        "SOC-3",
+        "VIS-9",
+        "PRD-1",
+        "COORD-1"
+      ],
+      "risultato": "",
+      "nota": "Bloccata dal dominio, dal nome e dall'immagine del profilo di VIS. I profili li apre Sergio con una casella dedicata."
+    },
+    {
+      "id": "SOC-8",
+      "titolo": "Sostituire [dominio] in tutti i testi e ricontrollare le schermate usate nei post",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Redattore dei contenuti",
+      "dipende": [
+        "PRD-1",
+        "SOC-3"
+      ],
+      "risultato": "",
+      "nota": "Bloccata dal dominio. In nessuna schermata si deve leggere l'indirizzo provvisorio."
+    },
+    {
+      "id": "SOC-9",
+      "titolo": "Mandare a LEG calendario e testi definitivi, almeno un giorno prima di ogni uscita",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Responsabile dei canali",
+      "dipende": [
+        "SOC-2",
+        "SOC-3"
+      ],
+      "risultato": "",
+      "nota": "Lo chiede la scheda di LEG. Comprende i suoni e le musiche dei video."
+    },
+    {
+      "id": "SOC-10",
+      "titolo": "Primo post «Come si comincia» sui quattro canali, fissato in alto",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-20",
+      "chi": "Responsabile dei canali",
+      "dipende": [
+        "SOC-7",
+        "SOC-8",
+        "SOC-9",
+        "VIS-7",
+        "LEG-13",
+        "COORD-8"
+      ],
+      "risultato": "",
+      "nota": "Bloccata dal video rimontato (VIS-7), dal dominio e dai profili. Serve il sì di Sergio."
+    },
+    {
+      "id": "SOC-11",
+      "titolo": "Uscite 2, 3 e 4 del piano: «Le tue carte», «Tre giochi per la Vigilia», «Da lontano»",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-24",
+      "chi": "Responsabile dei canali",
+      "dipende": [
+        "SOC-10",
+        "VIS-7"
+      ],
+      "risultato": "",
+      "nota": "Bloccata dai video rimontati e dai cartelli di VIS. «Da lontano» esce solo dopo la prova del gioco da case diverse (PRD)."
+    },
+    {
+      "id": "SOC-12",
+      "titolo": "Uscite da 5 a 9 del piano, dal 26 dicembre al 5 gennaio",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "bloccata",
+      "scadenza": "2027-01-05",
+      "chi": "Responsabile dei canali",
+      "dipende": [
+        "SOC-10",
+        "VIS-7"
+      ],
+      "risultato": "",
+      "nota": "Bloccata dalle registrazioni nuove di VIS («Tocchi la carta», «Da solo contro il computer») e dalla schermata della preparazione. Le didascalie sono ancora da scrivere."
+    },
+    {
+      "id": "SOC-13",
+      "titolo": "Didascalie delle uscite da 6 a 9 e testi delle storie",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2026-12-23",
+      "chi": "Redattore dei contenuti",
+      "dipende": [
+        "SOC-3"
+      ],
+      "risultato": "",
+      "nota": "Si scrivono dopo il sì ai primi cinque, con la stessa voce."
+    },
+    {
+      "id": "SOC-14",
+      "titolo": "Rispondere ai commenti ogni giorno e passare le segnalazioni a PRD e a LEG",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2027-01-06",
+      "chi": "Responsabile della comunità",
+      "dipende": [
+        "SOC-7",
+        "SOC-1"
+      ],
+      "risultato": "",
+      "nota": "Bloccata finché i profili non sono aperti. Le risposte su iPhone e Chromecast aspettano le prove di PRD."
+    },
+    {
+      "id": "SOC-15",
+      "titolo": "Numeri dei post ogni giorno per il foglio delle misure di MKT",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "bloccata",
+      "scadenza": "2027-01-06",
+      "chi": "Responsabile dei canali",
+      "dipende": [
+        "SOC-10",
+        "MKT-8"
+      ],
+      "risultato": "",
+      "nota": "Bloccata finché non c'è un post. I numeri si leggono dai pannelli delle piattaforme."
+    },
+    {
+      "id": "SOC-16",
+      "titolo": "Chiedere a PRD anteprima dei link, titolo, descrizione, indirizzo ufficiale e dati strutturati",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-18",
+      "chi": "Specialista di ricerca e inserzioni",
+      "dipende": [
+        "SOC-4",
+        "PRD-1"
+      ],
+      "risultato": "",
+      "nota": "Richiesta da mettere in bacheca (la mette il coordinatore). L'immagine dell'anteprima la disegna VIS."
+    },
+    {
+      "id": "SOC-17",
+      "titolo": "Mettere in calendario il film «Dove le metto le carte?» quando è pronto e approvato",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "bloccata",
+      "scadenza": "2026-12-28",
+      "chi": "Responsabile dei canali",
+      "dipende": [
+        "VIS-8"
+      ],
+      "risultato": "",
+      "nota": "Bloccata: il film è in pre-produzione e aspetta il via di Sergio. Se non c'è, il 28 esce «Tocchi la carta»."
+    },
+    {
+      "id": "SOC-18",
+      "titolo": "Resoconto delle feste: uscite, domande della gente, che cosa cambia nel piano",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-09",
+      "chi": "Responsabile dei canali",
+      "dipende": [
+        "SOC-12",
+        "MKT-12"
+      ],
+      "risultato": "",
+      "nota": "Serve a MKT per il bilancio delle feste."
+    },
+    {
+      "id": "SOC-19",
+      "titolo": "Proposta a PRD: una pagina con il suo indirizzo per ogni gioco e una per i giochi di Natale",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-15",
+      "chi": "Specialista di ricerca e inserzioni",
+      "dipende": [
+        "SOC-4"
+      ],
+      "risultato": "",
+      "nota": "Oggi i motori vedono una pagina sola. Titoli e testi li prepara SOC, la pagina la fa PRD."
+    },
+    {
+      "id": "SOC-20",
+      "titolo": "Iscrivere il dominio agli strumenti dei motori di ricerca",
+      "fase": "dopo",
+      "priorita": "bassa",
+      "stato": "bloccata",
+      "scadenza": "2027-01-15",
+      "chi": "Sergio, con lo specialista di ricerca e inserzioni",
+      "dipende": [
+        "PRD-1"
+      ],
+      "risultato": "",
+      "nota": "Bloccata dal dominio. Serve l'account di Sergio e una riga nel DNS."
+    },
+    {
+      "id": "SOC-21",
+      "titolo": "Contenuti con persone vere che giocano, con il loro permesso scritto",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-31",
+      "chi": "Responsabile della comunità",
+      "dipende": [
+        "MKT-9"
+      ],
+      "risultato": "",
+      "nota": "Serve il modulo di consenso di LEG e una serata di prova vera. Nessun contatto senza il sì di Sergio."
+    },
+    {
+      "id": "SOC-22",
+      "titolo": "Prima prova di inserzioni a pagamento",
+      "fase": "futuro",
+      "priorita": "bassa",
+      "stato": "attesa-approvazione",
+      "scadenza": "2027-02-28",
+      "chi": "Specialista di ricerca e inserzioni",
+      "dipende": [
+        "SOC-4"
+      ],
+      "risultato": "docs/organizzazione/consegne/social/ricerca-e-sito.md",
+      "nota": "C'è solo lo schema. Nessuna spesa: servono la lettura delle regole delle piattaforme da parte di LEG e una cifra scritta da Sergio."
+    }
+  ]
+}

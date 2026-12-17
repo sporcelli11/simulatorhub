@@ -1,0 +1,230 @@
+{
+  "dipartimento": "Marketing e crescita",
+  "sigla": "MKT",
+  "responsabile": "Responsabile marketing",
+  "specialisti": [
+    {
+      "ruolo": "Responsabile marketing",
+      "competenze": "Messaggio, canali e tempi del lancio; priorità del dipartimento; controllo che ogni frase pubblica dica una cosa vera e già decisa."
+    },
+    {
+      "ruolo": "Stratega di posizionamento",
+      "competenze": "Proposta di valore, profili di pubblico, confronto con i concorrenti, messaggi da usare e da non usare."
+    },
+    {
+      "ruolo": "Analista di crescita e metriche",
+      "competenze": "Percorso dal primo video alla prima partita, scelta dei numeri che si leggono senza tracciare le persone, lettura settimanale."
+    },
+    {
+      "ruolo": "Responsabile di partnership",
+      "competenze": "Ricerca di circoli, creator e pagine di giochi tradizionali; proposte di collaborazione senza contatti finché Sergio non dice sì."
+    }
+  ],
+  "attivita": [
+    {
+      "id": "MKT-1",
+      "titolo": "Scheda del dipartimento Marketing e crescita",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-17",
+      "chi": "Responsabile marketing",
+      "dipende": [],
+      "risultato": "docs/organizzazione/dipartimenti/marketing.md",
+      "nota": "Scritta il 17/12. Aspetta il sì di Sergio."
+    },
+    {
+      "id": "MKT-2",
+      "titolo": "Posizionamento: proposta di valore, tre profili di pubblico, differenze dai concorrenti, messaggi",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Stratega di posizionamento",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/marketing/posizionamento.md",
+      "nota": "Scritto il 17/12. Aspetta il sì di Sergio; le frasi pubbliche passano prima da LEG (MKT-5)."
+    },
+    {
+      "id": "MKT-3",
+      "titolo": "Piano delle tre settimane di lancio, percorso della persona e misure",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Analista di crescita e metriche",
+      "dipende": [
+        "MKT-2"
+      ],
+      "risultato": "docs/organizzazione/consegne/marketing/lancio-e-misure.md",
+      "nota": "Scritto il 17/12. Aspetta il sì di Sergio. Il calendario dei post resta di SOC."
+    },
+    {
+      "id": "MKT-4",
+      "titolo": "Riassunto delle opzioni di monetizzazione con pro, contro e richieste a LEG",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Responsabile marketing",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/marketing/monetizzazione-opzioni.md",
+      "nota": "Scritto il 17/12. Non contiene decisioni: decide Sergio (G19)."
+    },
+    {
+      "id": "MKT-5",
+      "titolo": "Far controllare a LEG i messaggi «da usare» del posizionamento",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Responsabile marketing",
+      "dipende": [
+        "MKT-2"
+      ],
+      "risultato": "",
+      "nota": "Serve una richiesta in bacheca a LEG; l'id dell'attività di LEG lo mette il coordinatore. In dubbio: «Oggi si gioca gratis» e il nome «Mercante in fiera» (G5)."
+    },
+    {
+      "id": "MKT-6",
+      "titolo": "Chiedere a PRD i contatori anonimi del server e a LEG il sì prima di accenderli",
+      "fase": "dopo",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-22",
+      "chi": "Analista di crescita e metriche",
+      "dipende": [
+        "MKT-3"
+      ],
+      "risultato": "",
+      "nota": "Elenco dei numeri in lancio-e-misure.md §3.3 e §3.4. Non blocca il lancio, ma senza questi numeri le feste passano senza dati. Gli id di PRD e LEG li mette il coordinatore."
+    },
+    {
+      "id": "MKT-7",
+      "titolo": "Chiedere a PRD che cosa vede chi apre il sito dal telefono per la prima volta, da solo",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Analista di crescita e metriche",
+      "dipende": [
+        "MKT-3",
+        "PRD-13"
+      ],
+      "risultato": "",
+      "nota": "È il passo 4 del percorso: chi tocca il link nella bio non ha una TV davanti. Non verificato da MKT."
+    },
+    {
+      "id": "MKT-8",
+      "titolo": "Foglio delle misure giornaliere (richieste ed errori dal pannello, numeri dei post)",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2026-12-20",
+      "chi": "Analista di crescita e metriche",
+      "dipende": [
+        "MKT-3"
+      ],
+      "risultato": "",
+      "nota": "I numeri del pannello di Cloudflare li legge chi ha l'accesso (Sergio); quelli dei canali li dà SOC."
+    },
+    {
+      "id": "MKT-9",
+      "titolo": "Elenco con i nomi delle collaborazioni possibili (circoli, creator, pagine di giochi tradizionali)",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-08",
+      "chi": "Responsabile di partnership",
+      "dipende": [
+        "MKT-2",
+        "LEG-18"
+      ],
+      "risultato": "",
+      "nota": "Solo proposte da mostrare a Sergio. Nessun contatto e nessun compenso senza il suo sì; LEG dà le regole sulla trasparenza."
+    },
+    {
+      "id": "MKT-10",
+      "titolo": "Lettura dei numeri della prima settimana e obiettivi in cifre per la seconda",
+      "fase": "dopo",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-28",
+      "chi": "Analista di crescita e metriche",
+      "dipende": [
+        "MKT-8"
+      ],
+      "risultato": "",
+      "nota": "Comprende la proposta sì o no sulle inserzioni a pagamento, con la cifra da far approvare a Sergio."
+    },
+    {
+      "id": "MKT-11",
+      "titolo": "Lettura dei numeri della seconda settimana",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-04",
+      "chi": "Analista di crescita e metriche",
+      "dipende": [
+        "MKT-10"
+      ],
+      "risultato": "",
+      "nota": ""
+    },
+    {
+      "id": "MKT-12",
+      "titolo": "Bilancio delle feste e piano dei messaggi dopo l'Epifania",
+      "fase": "dopo",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2027-01-11",
+      "chi": "Responsabile marketing",
+      "dipende": [
+        "MKT-11"
+      ],
+      "risultato": "",
+      "nota": "Dal 7 gennaio i temi di Natale escono: serata tra amici, partita da soli, gioco a distanza."
+    },
+    {
+      "id": "MKT-13",
+      "titolo": "Aggiornare 03-strategia.md: nome non più «di lavoro», titolo «Niente denaro, mai» da rendere coerente con G19",
+      "fase": "dopo",
+      "priorita": "bassa",
+      "stato": "da-fare",
+      "scadenza": "2027-01-08",
+      "chi": "Stratega di posizionamento",
+      "dipende": [
+        "MKT-2"
+      ],
+      "risultato": "",
+      "nota": "Il file è fuori dai file che MKT può toccare oggi: passa dal coordinatore."
+    },
+    {
+      "id": "MKT-14",
+      "titolo": "Pagina visiva per Sergio sulle opzioni di monetizzazione, con esempi delle altre piattaforme",
+      "fase": "futuro",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-31",
+      "chi": "Responsabile marketing",
+      "dipende": [
+        "MKT-4",
+        "MKT-12"
+      ],
+      "risultato": "",
+      "nota": "Serve il parere di LEG sulle opzioni e, se ci sono, i numeri delle feste. Solo quando Sergio la chiede."
+    },
+    {
+      "id": "MKT-15",
+      "titolo": "Rilanciare il controllo sui concorrenti (che cosa promettono oggi i siti nuovi)",
+      "fase": "futuro",
+      "priorita": "bassa",
+      "stato": "da-fare",
+      "scadenza": "2027-02-15",
+      "chi": "Stratega di posizionamento",
+      "dipende": [],
+      "risultato": "",
+      "nota": "La ricerca che usiamo è del 05/12/2026; vedi il suo §9.2."
+    }
+  ]
+}

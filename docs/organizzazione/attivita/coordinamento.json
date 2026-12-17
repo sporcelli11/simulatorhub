@@ -1,0 +1,155 @@
+{
+  "dipartimento": "Coordinamento e scelte di Sergio",
+  "sigla": "COORD",
+  "responsabile": "Coordinatore di programma",
+  "specialisti": [
+    {
+      "ruolo": "Coordinatore di programma",
+      "competenze": "Assegna, controlla e unisce il lavoro dei dipartimenti; tiene bacheca, cruscotto e roadmap"
+    },
+    {
+      "ruolo": "Sergio",
+      "competenze": "Decide prodotto, spese e tutto ciò che esce a nome di Desco"
+    }
+  ],
+  "attivita": [
+    {
+      "id": "COORD-0",
+      "titolo": "Organizzazione in cinque dipartimenti avviata: schede, sottoagenti, attività, cruscotto",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "fatta",
+      "scadenza": "2026-12-17",
+      "chi": "Coordinatore di programma",
+      "dipende": [],
+      "risultato": "docs/organizzazione/LEGGIMI.md",
+      "nota": "Primo giro di lavoro consegnato da tutti i dipartimenti il 17/12."
+    },
+    {
+      "id": "COORD-1",
+      "titolo": "Scelta del dominio",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio",
+      "dipende": [
+        "COORD-5"
+      ],
+      "risultato": "docs/lancio/piano-di-lancio.md",
+      "nota": "Aspetta Sergio. Proposta: desco.games, con giocadesco.it che rimanda. Ferma dominio, profili, video con l'indirizzo, Cast."
+    },
+    {
+      "id": "COORD-2",
+      "titolo": "Chi è il titolare del trattamento e quale email di contatto",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/legale/dati-per-iubenda.md",
+      "nota": "Aspetta Sergio. Senza, Iubenda non genera l'informativa. I dati si danno solo a Iubenda."
+    },
+    {
+      "id": "COORD-3",
+      "titolo": "Piano di Cloudflare: a pagamento o gratuito",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/prodotto/rischi-tecnici.md",
+      "nota": "Aspetta Sergio. Stima di PRD: il piano gratuito regge circa 450 partite di Briscola al giorno, e il limite è in comune con il simulatore di tennis."
+    },
+    {
+      "id": "COORD-4",
+      "titolo": "Abbonamento a Iubenda",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio",
+      "dipende": [
+        "COORD-2"
+      ],
+      "risultato": "docs/organizzazione/consegne/legale/dati-per-iubenda.md",
+      "nota": "Aspetta Sergio. Serve privacy e cookie policy; il banner oggi non serve (lettura di LEG, non un parere legale)."
+    },
+    {
+      "id": "COORD-5",
+      "titolo": "Ricerca del nome «Desco» nelle banche dati dei marchi",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/legale/registro-rischi.md",
+      "nota": "Aspetta Sergio: va fatta a mano su EUIPO, TMview e UIBM prima di comprare il dominio. Nessuno l'ha mai fatta."
+    },
+    {
+      "id": "COORD-6",
+      "titolo": "Sentire un legale prima del lancio, sì o no",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-19",
+      "chi": "Sergio",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/legale/registro-rischi.md",
+      "nota": "Aspetta Sergio. Sei domande pronte; la più urgente riguarda i minori che giocano da ospiti."
+    },
+    {
+      "id": "COORD-7",
+      "titolo": "Una persona con un iPhone per la prova",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-19",
+      "chi": "Sergio",
+      "dipende": [],
+      "risultato": "",
+      "nota": "Aspetta Sergio. Senza la prova si lancia lo stesso, ma nessun materiale nomina l'iPhone."
+    },
+    {
+      "id": "COORD-8",
+      "titolo": "Giorno del primo post",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-19",
+      "chi": "Sergio",
+      "dipende": [
+        "COORD-1"
+      ],
+      "risultato": "docs/organizzazione/consegne/social/piano-editoriale.md",
+      "nota": "Aspetta Sergio. Proposta: domenica 20/12, se dominio, profili e video rimontati sono pronti."
+    },
+    {
+      "id": "COORD-9",
+      "titolo": "Regola per le persone generate con l'AI nei video",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-19",
+      "chi": "Sergio",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/legale/controllo-materiali.md",
+      "nota": "Aspetta Sergio. LEG propone: etichetta AI, niente finte testimonianze, niente bambini generati. Il film 1 oggi ha un bambino e una ragazza."
+    },
+    {
+      "id": "COORD-10",
+      "titolo": "Via a PRD per togliere le pagine vecchie e correggere l'informativa nell'app",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/prodotto/pronti-al-lancio.md",
+      "nota": "Aspetta Sergio. PRD-4 e PRD-5 non dipendono dal dominio: circa 3 ore e mezza, con prove verdi prima di pubblicare."
+    }
+  ]
+}

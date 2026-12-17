@@ -1,0 +1,354 @@
+{
+  "dipartimento": "Prodotto, ingegneria e IT",
+  "sigla": "PRD",
+  "responsabile": "Responsabile di prodotto",
+  "specialisti": [
+    {
+      "ruolo": "Responsabile di prodotto",
+      "competenze": "Priorità, roadmap, regole di prodotto, raccolta e ordinamento delle segnalazioni, criteri di accettazione"
+    },
+    {
+      "ruolo": "Architetto e sviluppatore del sito e del server",
+      "competenze": "Pagine Vite dell'hub, motori dei giochi, tavolo autorevole, Worker e Durable Object di Cloudflare, Cast, service worker"
+    },
+    {
+      "ruolo": "Responsabile delle prove e della qualità",
+      "competenze": "Prove automatiche, prove nel browser, partite simulate, prove su telefoni e TV veri, livelli L0-L5"
+    },
+    {
+      "ruolo": "Responsabile di infrastruttura, sicurezza e monitoraggio",
+      "competenze": "Dominio e DNS, limiti e costi di Cloudflare, intestazioni di sicurezza, limiti di frequenza, log, controllo del sito, procedura per i guasti"
+    }
+  ],
+  "attivita": [
+    {
+      "id": "PRD-1",
+      "titolo": "Dominio nuovo comprato e collegato al Worker",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio, poi responsabile di infrastruttura",
+      "dipende": [
+        "COORD-1"
+      ],
+      "risultato": "",
+      "nota": "Aspetta la scelta di Sergio sul dominio (proposta desco.games). Nel codice non cambia niente; dopo, mezz'ora per controllare e aggiornare i documenti."
+    },
+    {
+      "id": "PRD-2",
+      "titolo": "Piano di Cloudflare deciso prima del primo post",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio",
+      "dipende": [
+        "COORD-3"
+      ],
+      "risultato": "",
+      "nota": "Aspetta la scelta e la spesa di Sergio (proposta Workers Paid). Sul piano gratuito i tavoli si fermano oltre 100.000 righe scritte al giorno, stima circa 450 partite di Briscola."
+    },
+    {
+      "id": "PRD-3",
+      "titolo": "Ricevitore Cast con l'indirizzo nuovo, pubblicato da Google",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Sergio, poi responsabile delle prove",
+      "dipende": [
+        "PRD-1"
+      ],
+      "risultato": "",
+      "nota": "Aspetta il dominio e l'account Google di Sergio. Il tempo di pubblicazione di Google non è noto. Ripiego: i primi contenuti non mostrano «Collega la TV» dal telefono."
+    },
+    {
+      "id": "PRD-4",
+      "titolo": "Pagine vecchie /screen/ e /controller/ fuori dal build",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-18",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "COORD-10"
+      ],
+      "risultato": "",
+      "nota": "2 ore. vite.config.js, test/hub/csp-pagine.test.mjs, tools/sicurezza/csp-prova.mjs, via /ws/ del Worker. Aspetta il via del coordinatore: in questo giro niente modifiche al codice."
+    },
+    {
+      "id": "PRD-5",
+      "titolo": "Bozza dell'informativa nell'app sostituita con un riassunto vero",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "LEG-3",
+        "COORD-10"
+      ],
+      "risultato": "",
+      "nota": "1,5 ore. apps/hub/src/conto.js, TESTI.privacy e TESTI.termini. Serve il testo di LEG (il coordinatore aggiunge l'id). Approva LEG."
+    },
+    {
+      "id": "PRD-6",
+      "titolo": "Link a privacy, cookie e condizioni nell'app",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-5",
+        "LEG-7"
+      ],
+      "risultato": "",
+      "nota": "2 ore. Aspetta gli indirizzi delle pagine di Iubenda da LEG, che aspetta da Sergio il titolare e il piano di Iubenda (il coordinatore aggiunge l'id di LEG)."
+    },
+    {
+      "id": "PRD-7",
+      "titolo": "Anteprima dei link e dati per i motori di ricerca",
+      "fase": "lancio",
+      "priorita": "media",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-1",
+        "VIS-11",
+        "SOC-4"
+      ],
+      "risultato": "",
+      "nota": "2 ore. Mancano og:image, og:url, indirizzo canonico, robots.txt, sitemap.xml. Aspetta il dominio, l'immagine 1200 × 630 di VIS e la frase di MKT (il coordinatore aggiunge gli id)."
+    },
+    {
+      "id": "PRD-8",
+      "titolo": "Monitoraggio e procedura per il giorno del lancio",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Responsabile di infrastruttura",
+      "dipende": [
+        "PRD-1"
+      ],
+      "risultato": "",
+      "nota": "2 ore dell'agente, mezz'ora di Sergio. Comando di controllo che apre un tavolo, controllo esterno su /health, procedura per tornare alla versione di prima. SOC prepara la frase per un guasto."
+    },
+    {
+      "id": "PRD-9",
+      "titolo": "Prova su telefoni e TV veri con il dominio nuovo",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Sergio, con il responsabile delle prove",
+      "dipende": [
+        "PRD-1",
+        "PRD-3"
+      ],
+      "risultato": "",
+      "nota": "Un'ora di Sergio. Aspetta dominio e ricevitore. Chromecast vero, reti diverse e una serata con altre persone non sono mai stati provati."
+    },
+    {
+      "id": "PRD-10",
+      "titolo": "Prova su un iPhone vero",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-19",
+      "chi": "Una persona con un iPhone, trovata da Sergio",
+      "dipende": [
+        "PRD-1",
+        "COORD-7"
+      ],
+      "risultato": "",
+      "nota": "DA VERIFICARE SU IPHONE: non c'è un dispositivo. Finché manca, MKT e SOC non promettono l'iPhone."
+    },
+    {
+      "id": "PRD-11",
+      "titolo": "Contro il computer nel browser quando il server non apre il tavolo",
+      "fase": "dopo",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-23",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-2"
+      ],
+      "risultato": "",
+      "nota": "2 ore. Oggi anche chi gioca da solo passa dal server. Diventa di fase lancio se Sergio resta sul piano gratuito."
+    },
+    {
+      "id": "PRD-12",
+      "titolo": "Prove automatiche del 17/12 sul commit pubblicato",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "fatta",
+      "scadenza": "2026-12-17",
+      "chi": "Responsabile delle prove",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/prodotto/pronti-al-lancio.md",
+      "nota": "1.783 prove, 1.782 passate, 0 fallite, 1 segnata da fare, sul commit 4e356a6 (uguale al ramo di produzione e a main). Le prove nel browser non sono state lanciate."
+    },
+    {
+      "id": "PRD-13",
+      "titolo": "Analisi tecnica del lancio: lista di controllo, rischi, priorità",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-17",
+      "chi": "Responsabile di prodotto",
+      "dipende": [],
+      "risultato": "docs/organizzazione/consegne/prodotto/",
+      "nota": "Scritta il 17/12. La deve leggere il coordinatore; le scelte dentro sono di Sergio."
+    },
+    {
+      "id": "PRD-14",
+      "titolo": "Limite di frequenza sull'apertura dei tavoli",
+      "fase": "dopo",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-24",
+      "chi": "Responsabile di infrastruttura",
+      "dipende": [
+        "PRD-1"
+      ],
+      "risultato": "",
+      "nota": "2 ore. In produzione POST /api/tavoli non ha un limite: un programma può consumare le scritture del giorno."
+    },
+    {
+      "id": "PRD-15",
+      "titolo": "Reindirizzamento dal vecchio indirizzo al dominio nuovo",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "bloccata",
+      "scadenza": "2026-12-30",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-1",
+        "PRD-3"
+      ],
+      "risultato": "",
+      "nota": "2 ore. Aspetta il ricevitore pubblicato. Chi ha giocato sul vecchio indirizzo perde nome, cammino e leghe salvati sul telefono: serve il parere di LEG e la scelta di Sergio."
+    },
+    {
+      "id": "PRD-16",
+      "titolo": "Numeri aggregati delle partite senza tracciare le persone",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2026-12-30",
+      "chi": "Responsabile di infrastruttura",
+      "dipende": [],
+      "risultato": "",
+      "nota": "3 ore. Gioco, posti, computer, TV, durata; niente codici, nomi, chiavi né IP. Non si accende niente senza il sì di LEG (il coordinatore aggiunge l'id)."
+    },
+    {
+      "id": "PRD-17",
+      "titolo": "Canale delle segnalazioni: casella sul dominio, voce «Scrivici», elenco unico",
+      "fase": "dopo",
+      "priorita": "alta",
+      "stato": "bloccata",
+      "scadenza": "2026-12-22",
+      "chi": "Responsabile di prodotto",
+      "dipende": [
+        "PRD-1"
+      ],
+      "risultato": "",
+      "nota": "1,5 ore. Aspetta il dominio e la casella aperta da Sergio. Fino ad allora le segnalazioni le raccoglie SOC dai canali."
+    },
+    {
+      "id": "PRD-18",
+      "titolo": "Ramo di produzione fermo dal 19/12 sera e commit leggibile dal sito",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-19",
+      "chi": "Responsabile di prodotto, con il coordinatore",
+      "dipende": [],
+      "risultato": "",
+      "nota": "Mezz'ora. Dal 19/12 sera al 22/12 solo correzioni con prove verdi. La regola la comunica il coordinatore a tutti gli agenti."
+    },
+    {
+      "id": "PRD-19",
+      "titolo": "Appunti di Sergio dell'11/12 e completamenti del 12-14/12 da guardare",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-23",
+      "chi": "Sergio",
+      "dipende": [
+        "PRD-9"
+      ],
+      "risultato": "docs/agenti/BACHECA.md",
+      "nota": "Fatti in sviluppo, in bacheca come «da verificare». Sergio li guarda durante la prova sui dispositivi veri."
+    },
+    {
+      "id": "PRD-20",
+      "titolo": "Controlli nel pannello di Cloudflare: statistiche spente, log, DPA, casella di contatto",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-18",
+      "chi": "Sergio",
+      "dipende": [
+        "PRD-1"
+      ],
+      "risultato": "",
+      "nota": "Mezz'ora di Sergio. Serve a LEG per l'informativa: che Web Analytics e Zaraz siano spenti e che cosa scrivono i log. Non verificabile dal repository."
+    },
+    {
+      "id": "PRD-21",
+      "titolo": "Pagine per gioco che i motori di ricerca possono leggere",
+      "fase": "futuro",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-31",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-7"
+      ],
+      "risultato": "",
+      "nota": "Oggi il sito è una pagina sola: le regole dei giochi non si trovano con una ricerca. Lavoro di alcuni giorni, da decidere con MKT."
+    },
+    {
+      "id": "PRD-22",
+      "titolo": "Peso della pagina: script dell'hub diviso per gioco",
+      "fase": "futuro",
+      "priorita": "bassa",
+      "stato": "da-fare",
+      "scadenza": "2027-01-31",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [],
+      "risultato": "",
+      "nota": "Oggi 1,19 MB di script in un file e 476 KB di stile. Si fa prima se le segnalazioni dicono che il primo avvio è lento su TV o reti deboli."
+    },
+    {
+      "id": "PRD-23",
+      "titolo": "Giurisdizione UE dei tavoli e Content-Security-Policy applicata",
+      "fase": "futuro",
+      "priorita": "bassa",
+      "stato": "da-fare",
+      "scadenza": "2027-02-28",
+      "chi": "Responsabile di infrastruttura",
+      "dipende": [],
+      "risultato": "",
+      "nota": "La giurisdizione è prevista insieme agli account e chiude i tavoli aperti in quel momento. La CSP oggi è in sola segnalazione."
+    },
+    {
+      "id": "PRD-24",
+      "titolo": "Sveglia del tavolo che non consuma le scritture di Cloudflare",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "fatta",
+      "scadenza": "2026-12-15",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [],
+      "risultato": "services/table/src/durable.js",
+      "nota": "Pubblicata il 15/12 dopo l'incidente delle 100.000 scritture. La sua prova (test/table/sveglia.test.mjs) è verde il 17/12. In produzione non è stata misurata da PRD."
+    }
+  ]
+}
