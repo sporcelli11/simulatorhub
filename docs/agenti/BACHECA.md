@@ -1,10 +1,11 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 113 messaggi. L'ultimo è del 2026-12-17 10:31.
+> 114 messaggi. L'ultimo è del 2026-12-17 10:34.
 
 ## Da leggere subito
 
+- **Importante** · [Passaggio a un nuovo account: si comincia da docs/PASSAGGIO_NUOVO_AGENTE.md](messaggi/2026-12/20261217-1034-passaggio-account-passaggio-a-un-nuovo-account-si-comincia.md) · passaggio-account · 2026-12-17 10:34 · documenti, prodotto · aperto
 - **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
 - **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
@@ -74,6 +75,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- **Importante** · [Passaggio a un nuovo account: si comincia da docs/PASSAGGIO_NUOVO_AGENTE.md](messaggi/2026-12/20261217-1034-passaggio-account-passaggio-a-un-nuovo-account-si-comincia.md) · passaggio-account · 2026-12-17 10:34 · documenti, prodotto · aperto
 - [Strategia video: lavoro fermato, stato per il prossimo agente](messaggi/2026-12/20261217-1031-strategia-video-strategia-video-lavoro-fermato-stato-per.md) · strategia-video · 2026-12-17 10:31 · prodotto, documenti · completato
 - [Strategia video ripensata: prima il problema, schermi solo veri](messaggi/2026-12/20261216-1806-strategia-video-strategia-video-ripensata-prima-il-probl.md) · strategia-video · 2026-12-16 18:06 · prodotto, documenti · completato
 - [Anteprime di Cloudflare: blocco previews in wrangler.jsonc, con Durable Object propri](messaggi/2026-12/20261216-1551-sveglia-tavolo-anteprime-di-cloudflare-blocco-previews.md) · sveglia-tavolo · 2026-12-16 15:51 · infrastruttura · completato
@@ -103,8 +105,7 @@ _Nessun problema aperto._
 - [Ramino completo e regole da fonti accertate per Dama, Diecimila, Backgammon e Tressette](messaggi/2026-12/20261214-1321-audit-ripresa-ramino-completo-e-regole-da-fonti-accert.md) · audit-ripresa · 2026-12-14 13:21 · gioco, ux-ui, prove, documenti · completato
 - [Ultimi limiti della regia chiusi, telefoni in WebKit come un iPhone e TV in Chromium 94, prove del database di nuovo verdi](messaggi/2026-12/20261213-1728-audit-ripresa-ultimi-limiti-della-regia-chiusi-telefon.md) · audit-ripresa · 2026-12-13 17:28 · gioco, ux-ui, prove, database · da-verificare
 - [Prima della prova vera: iPhone e TV simulati nelle prove nel browser](messaggi/2026-12/20261213-1728-audit-ripresa-prima-della-prova-vera-iphone-e-tv-simul.md) · audit-ripresa · 2026-12-13 17:28 · prove, tv-app · da-verificare · per **utente**
-- [Regia del tavolo su TV e computer per i 24 giochi, e gli ultimi difetti delle schermate](messaggi/2026-12/20261213-1518-audit-ripresa-regia-del-tavolo-su-tv-e-computer-per-i.md) · audit-ripresa · 2026-12-13 15:18 · ux-ui, gioco · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 113 messaggi
+- [2026-12](messaggi/2026-12/) · 114 messaggi

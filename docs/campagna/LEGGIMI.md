@@ -1,5 +1,9 @@
 # Campagna di lancio di Desco
 
+> **17/12/2026**: stato e prossimi passi in [`stato-strategia-video.md`](stato-strategia-video.md); passaggio al nuovo
+> account in [`../PASSAGGIO_NUOVO_AGENTE.md`](../PASSAGGIO_NUOVO_AGENTE.md); copie dei testi rimasti fuori in
+> [`fuori-repo/`](fuori-repo/LEGGIMI.md).
+
 Piano della campagna social di lancio per Natale (Reels, TikTok, Stories), preparato il 06/12/2026 per Sergio e
 **aggiornato il 15/12/2026** sul Desco di oggi: schermate rifatte, funzioni e limiti allineati al codice, calendario nuovo
 come proposta. È un piano: **nessun contenuto è stato ancora generato** e nessun credito Higgsfield è stato speso per

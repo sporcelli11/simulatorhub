@@ -6,6 +6,8 @@ descrivono il vecchio concept sportivo e restano come storia; lo stato vero è i
 
 ## 0. Stato del Gaming Hub e passaggio di consegne (aggiornare a ogni passo)
 
+**17/12/2026: passaggio a un nuovo account. Chi riprende comincia da `docs/PASSAGGIO_NUOVO_AGENTE.md`.**
+
 **Checkpoint dell'11/12/2026 (chi riprende comincia da qui): `docs/handoff/CHECKPOINT-2026-12-11.md`**: stato, rami, lavoro aperto, regole dell'utente.
 
 **Per ripartire: `docs/RIPARTENZA_AGENTI.md`** (lavori in corso, rami salvati nel pacchetto `docs/handoff/rami-locali/ondate-06-12.bundle`, istruzioni degli agenti in `docs/handoff/flussi/`, Registro da aggiornare a ogni passo).
@@ -2417,3 +2419,21 @@ Media fuori dal repository. Non verificato il caricamento vero sui social.
 ### 16/12/2026 · strategia-video
 Sergio ha bocciato i video della campagna. Nuova strategia (ricerca su 7 video social, guide Higgsfield, 10 schede,
 tutorial con schermate vere): `docs/campagna/strategia-video.md`. Nessun credito speso. In attesa del via sul pilota.
+
+### Passo 103 · 17/12/2026 · passaggio a un nuovo account · agente `passaggio-account`
+
+Sergio sposta Desco in un nuovo account Claude: memoria del progetto, file condivisi e pagine private non passano.
+Nessun cambio al codice, nessuna generazione.
+
+- `docs/PASSAGGIO_NUOVO_AGENTE.md` (nuovo): punto d'ingresso unico con stato del prodotto e della campagna, che cosa non
+  passa al nuovo account, prossimi passi in ordine, pagine private, regole di Sergio. Linkato in cima a
+  `RIPARTENZA_AGENTI.md`, a questo file e in bacheca.
+- Indicazione nuova di Sergio: **i testi non spiegano mai che cos'è Desco**. Il video d'esempio che ha indicato è
+  descritto nel §5 del file (visti solo 23 fotogrammi, audio non sentito). Supera la scelta del 09/12 di una Home
+  senza frasi che spiegano (`apps/hub/src/menu.js`).
+- `docs/campagna/fuori-repo/` (nuovo): copia dei testi rimasti nei file del progetto (indice ed elenco degli asset,
+  brief, piani dei video a 0 crediti) e delle pagine della strategia e della revisione. Media e dati Apify restano
+  fuori (pesanti, o con nomi e contatti di altre persone): Sergio li scarica dal vecchio progetto.
+- Saldo Higgsfield letto il 17/12: 5.995 crediti (piano Ultra). Nessuna spesa senza un via di Sergio con il tetto.
+
+**Per chi continua**: leggere `docs/PASSAGGIO_NUOVO_AGENTE.md` §8.

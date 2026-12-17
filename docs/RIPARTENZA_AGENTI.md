@@ -1,5 +1,9 @@
 # Ripartenza per gli agenti · Desco
 
+> **17/12/2026: Desco passa a un nuovo account Claude. Si comincia da [`PASSAGGIO_NUOVO_AGENTE.md`](PASSAGGIO_NUOVO_AGENTE.md)**
+> (stato, prossimi passi in ordine, dove sono le cose, che cosa non passa al nuovo account). Questo file resta per i
+> rami salvati (§1) e il modo di lavorare (§6); il suo Registro (§8) è fermo: lo sostituisce la bacheca `docs/agenti/`.
+
 Salvataggio del coordinatore del **06/12/2026, mattina** (sessione vicina al limite d'uso). Questo file dice:
 - che cosa è fatto e che cosa è in corso;
 - da dove ripartire e in che ordine;

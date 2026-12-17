@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desco: nuova strategia video</title>
+<meta name="claude:search" content="Strategia creativa per i video social di Desco, giochi di carte sulla TV con il telefono in mano: ricerca sui video che funzionano, regole per usare Higgsfield, cinque filoni narrativi, dieci schede di contenuto con storyboard, audio e crediti, tutorial con schermate vere e controllo qualità. Pagina in verde panno da gioco.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ea,#0b1d18);--ink:light-dark(#16211d,#edf2ee);--soft:light-dark(#56625d,#a7b7b0);--card:light-dark(#fff,#11302a);--line:light-dark(#e2dccd,#22453c);--g:#0f5a49;--y:#f2b632;--r:#c8413a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Poppins,sans-serif;line-height:1.1;margin:0}
+.w{max-width:1180px;margin:0 auto;padding:0 18px}
+header{background:var(--g);color:#fff;padding:34px 0 0}
+header h1{font-size:clamp(30px,5vw,50px);font-weight:800;max-width:19ch}
+header p{color:#d6ebe3;max-width:66ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
+.duo{display:flex;gap:12px;align-items:flex-end;padding-top:10px}
+.duo img{display:block;border-radius:14px 14px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+.duo .tv{width:68%}.duo .tel{width:22%}
+.lab{font-size:13px;color:#bfe0d4;margin:6px 0 18px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .w{display:flex;gap:18px;overflow-x:auto;padding-block:10px;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;flex:none}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:14px;max-width:30ch}
+.lead{max-width:70ch;color:var(--soft)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.c h3{font-size:18px;margin-bottom:6px}
+.c p{margin:0;color:var(--soft);font-size:15px}
+.n{font:800 30px Poppins,sans-serif;color:var(--y)}
+.vid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.vid .c b{display:block;font-family:Poppins;font-size:16px}
+.vid .meta{font-size:13px;color:var(--soft);margin:2px 0 8px}
+.vid .c a{color:var(--g);font-weight:600}
+:root[data-theme=dark] .vid .c a{color:var(--y)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vid .c a{color:var(--y)}}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--soft);font-weight:600}
+.pat{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.pat div{background:var(--card);border-left:5px solid var(--y);border-radius:10px;padding:14px 16px}
+.pat b{font-family:Poppins}
+.pat span{display:block;color:var(--soft);font-size:15px;margin-top:4px}
+.fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fil div{border-radius:14px;padding:16px;color:#fff}
+.fil b{font:800 22px Poppins;display:block}
+.fil span{font-size:14px;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:18px 0;overflow:hidden}
+.card>header{all:unset;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;padding:16px 18px;border-bottom:1px solid var(--line)}
+.card h3{font-size:22px}
+.tag{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;color:#fff}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0}
+.facts{padding:16px 18px;border-right:1px solid var(--line)}
+.facts dl{margin:0;display:grid;gap:8px}
+.facts dt{font-size:13px;color:var(--soft)}
+.facts dd{margin:0;font-size:15px}
+.sb{padding:16px 18px}
+.sb h4{font-size:15px;margin:0 0 8px}
+.shots{display:grid;gap:8px}
+.shot{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;font-size:15px}
+.shot i{font-style:normal;font-weight:600;color:var(--g);font-size:13px;padding-top:2px}
+:root[data-theme=dark] .shot i{color:var(--y)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .shot i{color:var(--y)}}
+.shot small{display:block;color:var(--soft);font-size:13px}
+.real{display:inline-block;background:var(--y);color:#2a1d00;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700}
+.ai{display:inline-block;background:#2f6fd6;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700}
+.prompt{margin-top:12px;background:light-dark(#f2efe6,#0c241f);border-radius:10px;padding:12px;font-size:14px}
+.prompt summary{cursor:pointer;font-weight:600}
+.prompt p{margin:8px 0 0;font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre-wrap}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.step .img{background:#0b1714;display:flex;gap:6px;justify-content:center;align-items:center;height:230px;padding:8px}
+.step img{max-height:100%;max-width:100%;object-fit:contain;border-radius:8px}
+.step p{margin:0;padding:12px 14px;font-size:15px}
+.step b{font-family:Poppins;color:var(--g)}
+:root[data-theme=dark] .step b{color:var(--y)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .step b{color:var(--y)}}
+.qc{columns:2 320px;gap:24px;margin:0;padding-left:20px}
+.qc li{margin-bottom:8px;break-inside:avoid}
+.bars{display:grid;gap:8px;max-width:760px}
+.bar{display:grid;grid-template-columns:200px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:15px}
+.bar div{height:18px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--g)}
+.note{font-size:14px;color:var(--soft)}
+.ask{background:var(--y);color:#2a1d00;border-radius:18px;padding:22px}
+.ask h2{color:#2a1d00}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.body{grid-template-columns:1fr}.facts{border-right:0;border-bottom:1px solid var(--line)}.bar{grid-template-columns:120px minmax(0,1fr) 56px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-size:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="w hero">
+<div>
+<h1>Prima il problema, poi Desco. E gli schermi solo veri.</h1>
+<p>I video di oggi mostravano il prodotto senza una ragione. Questa strategia riparte da serate che tutti conoscono: le carte che non entrano sul tavolo, il mazzo dimenticato, lo zio che sbircia. Desco arriva dentro la storia, con le sue schermate vere. Nessun credito Higgsfield è stato speso: il saldo è 116.</p>
+<p class="lab">A destra, la stessa partita di Briscola presa oggi dal sito: la TV mostra il tavolo, il telefono di Giulia mostra solo le sue carte.</p>
+</div>
+<div class="duo"><img class="tv" src="img/t8-tv-tavolo.jpg" alt="La TV con il tavolo della Briscola"><img class="tel" src="img/t8-tel-mano.jpg" alt="Il telefono con le tre carte di Giulia"></div>
+</div></header>
+<nav><div class="w"><a href="#perche">Perché non funzionava</a><a href="#ricerca">Ricerca</a><a href="#higgsfield">Higgsfield</a><a href="#filoni">Filoni</a><a href="#schede">Le 10 schede</a><a href="#tutorial">Tutorial</a><a href="#qualita">Controllo</a><a href="#proposta">Proposta</a></div></nav>
+
+<section id="perche"><div class="w">
+<h2>Perché i video di oggi sembrano finti</h2>
+<div class="g3" id="cause"></div>
+</div></section>
+
+<section id="ricerca"><div class="w">
+<h2>Che cosa funziona davvero sui social</h2>
+<p class="lead">Ho guardato sette video interi, un fotogramma ogni pochi secondi, scelti tra quelli con più visualizzazioni sui giochi a tavola, le serate in famiglia e i giochi con il telefono in mano. Li ho studiati per capire come sono costruiti, non per copiarli.</p>
+<div class="vid" id="video"></div>
+<p class="note">Che cosa non ho potuto guardare: TikTok e Instagram chiedono di accedere (la pagina di TikTok si ferma al login, il Creative Center non mostra le inserzioni senza account) e Apify non si collega per un errore del proxy. Ho visto i video senza audio: musica e voci le ho dedotte dai sottotitoli automatici. I numeri sulle prime tre secondi e sulle scritte vengono da guide di settore, citate in fondo.</p>
+<h3 style="margin:28px 0 12px;font-size:22px">Otto regole che tornano in tutti</h3>
+<div class="pat" id="pattern"></div>
+</div></section>
+
+<section id="higgsfield"><div class="w">
+<h2>Come si usa Higgsfield per sembrare veri</h2>
+<p class="lead">Ho letto le guide di produzione di Higgsfield (UGC, schede dei personaggi, inserti di schermate, effetti sonori) e i modelli disponibili oggi. La regola più importante l'ho trovata nella loro guida dei video UGC: il telefono non deve mai comparire nell'inquadratura generata, perché l'AI lo disegna male. Desco è tutto telefono e TV: per questo i video di oggi tradivano l'AI.</p>
+<table class="stack" style="margin-top:14px"><thead><tr><th>Regola di produzione</th><th>Perché</th></tr></thead><tbody id="regole"></tbody></table>
+<h3 style="margin:28px 0 12px;font-size:22px">Uno strumento diverso per ogni tipo di scena</h3>
+<table class="stack"><thead><tr><th>Tipo di scena</th><th>Strumento</th><th>Prezzo letto oggi</th></tr></thead><tbody id="strumenti"></tbody></table>
+<p class="note">Prezzi da estimate_video_cost di oggi per clip verticali; il costo per finalizzare in 1080p una bozza Seedance è da verificare prima di usarlo.</p>
+</div></section>
+
+<section id="filoni"><div class="w">
+<h2>Cinque filoni, dieci contenuti diversi tra loro</h2>
+<p class="lead">Ogni contenuto ha un formato, un ritmo e un suono suoi. In nessuno il narratore descrive le immagini, e lo slogan compare solo alla fine, scritto.</p>
+<div class="fil" id="filoniBox"></div>
+</div></section>
+
+<section id="schede"><div class="w">
+<h2>Le schede dei contenuti</h2>
+<p class="lead"><span class="ai">AI</span> vuol dire inquadratura generata con Higgsfield, <span class="real">VERO</span> vuol dire schermata o registrazione vera di Desco, montata sopra. I crediti sono stime con i prezzi di oggi.</p>
+<div id="cards"></div>
+</div></section>
+
+<section id="tutorial"><div class="w">
+<h2>Il tutorial: come si comincia, passo per passo</h2>
+<p class="lead">Queste sono le schermate vere, prese oggi da una partita di prova. Il passo 1 dice la verità sul prodotto: la TV mostra Desco se apri il sito sul browser della TV, su un computer collegato alla TV, oppure se trasmetti il telefono (Chromecast con Android, AirPlay con iPhone). Il tutorial lo dice in una riga, senza promettere altro. Nelle immagini l'indirizzo di prova è sfocato.</p>
+<div class="steps" id="passi"></div>
+<p class="note">Da sistemare prima di girarlo: l'indirizzo che la TV mostra oggi è quello provvisorio del sito. Il tutorial va registrato con il dominio definitivo, altrimenti va coperto come qui.</p>
+</div></section>
+
+<section id="qualita"><div class="w">
+<h2>Il controllo prima di pubblicare</h2>
+<p class="lead">Ogni clip passa queste domande. Una clip che non le passa si rigenera o si scarta, non si salva con il montaggio.</p>
+<ol class="qc" id="qc"></ol>
+</div></section>
+
+<section id="proposta"><div class="w">
+<div class="ask">
+<h2>La proposta</h2>
+<p><b>Subito, a 0 crediti:</b> il tutorial (scheda 9), «Le tue carte le vedi solo tu» (scheda 7) e «Da lontano con un link» (scheda 10), tutti con registrazioni vere di Desco.</p>
+<p><b>Il pilota a crediti:</b> «Dove le metto le carte?» (scheda 1), circa 62 crediti su 74 spendibili prima del saldo minimo di 42. Serve a provare il metodo nuovo: personaggi fissati, primo fotogramma approvato, bozza, controllo, poi la versione finale. Se il pilota non passa il controllo, si ferma lì.</p>
+<p><b>Il resto della libreria</b> (schede 2-6 e 8) costa circa 245 crediti con i prezzi di oggi, circa 350 con un giro di correzioni: serve un nuovo via quando il pilota è approvato.</p>
+<p><b>L'alternativa più credibile di tutte:</b> le scene con le persone girate davvero, con amici o parenti e un telefono su un treppiede, una sera. Le schede valgono uguali: cambia solo chi recita.</p>
+</div>
+<div class="bars" style="margin-top:22px" id="budget"></div>
+<h3 style="margin:28px 0 10px;font-size:20px">Fonti</h3>
+<ul class="note" id="fonti"></ul>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cause=[
+['1','Partivano dal prodotto','Persone che sorridono e poi compare l\'app. Non c\'era un problema da riconoscere, quindi non c\'era una storia.'],
+['2','L\'AI disegnava telefoni e schermi','Telefoni rivolti verso la camera con interfacce inventate, cartelle della Tombola con simboli al posto dei numeri. È proprio ciò che le guide di Higgsfield dicono di non generare.'],
+['3','Un solo formato e una sola voce','Stessa struttura, stesso narratore, stesse frasi in ogni video. Sui social sembra uno spot automatico e si scorre via.']];
+$('cause').innerHTML=cause.map(([n,t,p])=>`<div class="c"><span class="n">${n}</span><h3>${t}</h3><p>${p}</p></div>`).join('');
+
+const video=[
+['«POV: amici diversi durante la serata giochi»','@TheJohnsonBrothers · YouTube Shorts · 10 milioni · 59 s','https://www.youtube.com/shorts/Aswtnm7AK4I','Tipi di amici, uno per scena, con un titolo enorme sopra («THE HOST»). Camera a mano, casa vera, tavolo vero, amici veri. Ogni tipo dura 4-6 secondi e si chiude con la foto di gruppo.','Per Desco: «Tipi di giocatori a Scopa» (scheda 4).'],
+['«L\'amico che rovina le serate gioco»','@zachthebold · YouTube Shorts · 2,7 milioni · 2 min','https://www.youtube.com/shorts/ZRPiAsI9wTQ','Un solo attore in primo piano, dialogo che sale di tono. La scritta in alto dice la situazione dal primo fotogramma. A metà la luce cambia per la battuta.','Per Desco: il personaggio fisso che si riconosce (lo zio che sbircia, scheda 3).'],
+['«La tombola in famiglia»','@DanieleCondotta · YouTube Shorts · 3,8 milioni · 60 s','https://www.youtube.com/shorts/AJXByt5GDao','Sala da pranzo vera, maglione di Natale, cartelle vere, il sacchetto dei numeri. Camera all\'altezza di chi è seduto. La battuta finale arriva dal padre, che non recita.','Per Desco: il Natale si racconta con oggetti veri e con i parenti, non con le luci.'],
+['«Come diventano gli amici quando giocano a Jackbox»','@Jefferyong · YouTube Shorts · 162 mila · 39 s','https://www.youtube.com/shorts/Y3PWIgtkEcY','La camera sta dove c\'è la TV: si vedono gli amici sul divano, con il telefono in mano, che reagiscono. Lo schermo non si vede mai.','Per Desco: la «vista dalla TV», che evita di generare lo schermo (schede 1 e 5).'],
+['«Come si gioca a Jackbox», tutorial ufficiale','Jackbox Games · YouTube · 276 mila · 2 min 33','https://www.youtube.com/watch?v=OQywlWZd4qc','Disegno di una TV e di un telefono, una frase per passo, il codice della stanza cerchiato sulla TV.','Per Desco: un passo per schermata, il codice evidenziato, ma in 30 secondi e non in due minuti.'],
+['«Quando giochi a cucù in famiglia»','@GiuseppeMandrakeNinno · YouTube Shorts · 3,9 milioni','https://www.youtube.com/shorts/n2BTs84tnIU','Il titolo è la situazione, in dialetto, e il gioco è uno della tradizione. Il pubblico italiano si riconosce nei giochi di casa.','Per Desco: i nomi dei giochi veri (Cucù, Briscola, Tombola) nel titolo.'],
+['«When your friend peeked at every card»','YouTube Shorts · 1.100 in 6 giorni','https://www.youtube.com/shorts/hBq5H9wcHYQ','Lo sbirciatore è un tema che torna anche all\'estero, ancora nuovo.','Per Desco: conferma l\'idea più forte della revisione, lo sbirciatore.']];
+$('video').innerHTML=video.map(([t,m,u,d,x])=>`<div class="c"><b>${t}</b><div class="meta">${m}</div><p>${d}</p><p style="margin-top:8px"><b style="display:inline;font-size:15px">${x}</b></p><p style="margin-top:8px"><a href="${u}">Apri il video</a></p></div>`).join('');
+
+const pattern=[
+['Si capisce senza audio in 2 secondi','Una scritta grande dice la situazione dal primo fotogramma. Nei clip che diventano virali la scritta c\'è quasi sempre.'],
+['Si apre a metà dell\'azione','La carta sta già scivolando, lo zio sta già sbirciando. Mai una persona ferma che aspetta di parlare.'],
+['Il problema lo vivono i personaggi','Nessuno lo spiega. Lo vediamo succedere, e chi guarda pensa «a casa mia è uguale».'],
+['Persone vere, case vere','Camera a mano o appoggiata, luce di casa, oggetti veri. La pubblicità patinata si scorre via.'],
+['Personaggi che si riconoscono','Il padrone di casa, lo sbirciatore, quello che conta i punti. Un tipo per scena, scritto sullo schermo.'],
+['Il prodotto risolve una cosa sola','Ogni video dimostra un vantaggio: le carte sul telefono, il mazzo che non serve, chi è lontano che entra.'],
+['La reazione vale più dello schermo','Si mostra chi gioca e reagisce. Lo schermo compare poco e intero, ben leggibile.'],
+['Si chiude su una battuta, non su uno slogan','Prima la battuta finale, poi il logo e «Il tuo tavolo da gioco.» per un secondo e mezzo.']];
+$('pattern').innerHTML=pattern.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+
+const regole=[
+['Nessun telefono acceso nell\'inquadratura generata','La guida UGC di Higgsfield lo vieta: l\'AI inventa schermi e mani. I telefoni si vedono di dorso o tenuti bassi; lo schermo arriva in montaggio, dalla registrazione vera.'],
+['Nessuna TV accesa generata','La TV generata resta di spalle, fuori fuoco o spenta. Il tavolo di Desco si vede in un controcampo a pieno schermo, preso dalla partita vera.'],
+['Nessuna scritta generata','Carte, cartelle e libri generati hanno scritte storpiate. Si inquadrano di dorso o lontani; le cartelle della Tombola si vedono solo nella registrazione vera.'],
+['Personaggi e luoghi fissati prima','Una scheda per personaggio (faccia e abiti) e una foto per ogni stanza. Ogni clip le usa come riferimento, così le persone restano le stesse da una scena all\'altra.'],
+['Prima il fotogramma, poi il video','Si genera e si approva il primo fotogramma (costa meno di un credito), poi si anima. È lì che si correggono mani, sguardi e posizione della TV.'],
+['Una clip per inquadratura, 4-5 secondi','Clip corte e separate tengono meglio corpi e mani. Il montaggio le unisce con tagli secchi, come nei video veri.'],
+['Camera ferma quando si può','La camera appoggiata è la più credibile per l\'AI e sembra un telefono sul mobile. Movimenti solo voluti e lenti.'],
+['Al massimo due mani per persona, un\'azione per volta','Regola della guida: chi ha in mano carte e bicchiere insieme fa nascere una terza mano.'],
+['Bozza a 480p, finale solo se passa','Seedance 2.5 fa bozze a 3 crediti al secondo: si guarda la recitazione e solo dopo si paga la versione finale.'],
+['Voci italiane vere o di ElevenLabs, battute brevi','Le voci generate dentro il video sbagliano l\'accento. Le battute si dicono fuori campo o di spalle; un solo primo piano parlato con la sincronia labiale.'],
+['Suoni dalla libreria Epidemic','Higgsfield dà accesso alla libreria Epidemic Sound senza crediti: carte, bicchieri, sedie, risate, rumore di stanza. Musica solo dove serve.']];
+$('regole').innerHTML=regole.map(([a,b])=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('');
+
+const strumenti=[
+['Scena con persone, camera ferma o lenta','Kling 4.0 da primo fotogramma, oppure Seedance 2.5 con riferimenti','Kling 4.0 720p: 2,5 cr/s · Seedance 2.5: bozza 3 cr/s, 720p 7 cr/s'],
+['Stesse persone in più scene','Schede personaggio (Soul 2 per la faccia, GPT Image 2.6 per la scheda) + foto della stanza','Meno di 1 credito per immagine con GPT Image 2.6'],
+['Primo piano che parla','Clip muta + voce italiana + Sync Lipsync 3','Da provare su una clip sola'],
+['Creator che racconta con le schermate sopra','Flusso UGC «review» con inserti di schermate vere (solo ffmpeg, nessuna generazione per gli inserti)','Come una scena con persone'],
+['Dimostrazione del prodotto e tutorial','Registrazione vera di Desco con Playwright, telefoni e TV disegnati intorno, montaggio ffmpeg nella sandbox','0 crediti'],
+['Effetti sonori e musica','Flusso sfx: ogni carta, bicchiere e risata al suo fotogramma, volume per i social','0 crediti con Epidemic'],
+['Montaggio, scritte, sottotitoli','Flusso video-montage nella sandbox Higgsfield','0 crediti']];
+$('strumenti').innerHTML=strumenti.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`).join('');
+
+const filoni=[
+['A','Il problema','Quando vuoi giocare a carte, ma…','#c8413a'],
+['B','La scoperta','Uno lo propone, la TV si accende, tutti entrano','#b26b00'],
+['C','Il divertimento','Prese in giro, rivincite, chi esulta','#2f6fd6'],
+['D','Il prodotto','Una funzione per video, dimostrata','#0f5a49'],
+['E','Il tutorial','Come si comincia, senza chiedere a nessuno','#5b3fa8']];
+$('filoniBox').innerHTML=filoni.map(([l,t,s,c])=>`<div style="background:${c}"><b>${l} · ${t}</b><span>${s}</span></div>`).join('');
+
+const cards=[
+{n:1,t:'Dove le metto le carte?',f:'A + B',col:'#c8413a',fmt:'Sketch verticale, 20 s',obj:'Far riconoscere il problema del tavolo pieno e mostrare la TV come soluzione naturale.',pub:'Famiglie e trentenni che passano le feste a casa dei genitori.',hook:'Primo piano: una carta di Briscola scivola nel piatto del sugo. Scritta: «Natale. Tavola piena. Qualcuno dice: facciamo una Briscola?»',audio:'Nessun narratore. Rumore di pranzo, forchette, una risata. Tre battute fuori campo. Niente musica fino all\'ultimo taglio.',cta:'«Il tuo tavolo da gioco.» e Desco, 1,5 s.',wf:'5 clip Kling 4.0 da primi fotogrammi approvati + 2 controcampi veri. 3 schede personaggio, 1 foto della sala. La sincronia labiale è da prezzare prima.',cr:'≈ 62',
+shots:[
+['0-3 s','AI','Primo piano dall\'alto: tavola di Natale piena, la mano di Marco posa il mazzo tra i piatti, una carta scivola nel sugo.','Camera ferma, 35 mm. Carte di dorso: nessuna figura generata.'],
+['3-7 s','AI','Piano medio: la zia sposta la zuppiera, il nonno alza il bicchiere per fare posto, le carte restano in bilico.','Fuori campo, la zia: «E le carte dove le mettiamo, sotto il panettone?»'],
+['7-10 s','AI','Marta, 30 anni, guarda la TV in fondo alla stanza, poi gli altri: «Aspetta. La mettiamo lì.»','Telefono in tasca, non si vede. Unica battuta in campo: voce + sincronia labiale.'],
+['10-12 s','VERO','Controcampo a pieno schermo: la TV con «Siediti al tavolo», il codice e il QR.','Registrazione vera, indirizzo definitivo.'],
+['12-16 s','AI','Vista dalla TV: la famiglia sul divano e sulle sedie, telefoni tenuti bassi, il nonno strizza gli occhi verso la TV.','Camera ferma all\'altezza della TV. Schermi dei telefoni verso le persone.'],
+['16-18 s','VERO','Doppio schermo: il telefono del nonno con le sue tre carte e la TV con la carta giocata.','Registrazione sincronizzata della Briscola.'],
+['18-20 s','AI','Il nonno batte la mano sul bracciolo e ride: «Carico!» Tutti si girano verso di lui.','Battuta fuori campo sulla reazione; logo.']],
+prompt:'Static locked-off camera at seated eye level, 35mm, soft window light from the left and warm table lamps, Italian dining room with mismatched chairs and a radiator. A crowded Christmas lunch table seen from slightly above: plates of pasta with tomato sauce, glasses, bread, a panettone. A man\'s right hand sets down a deck of playing cards face down between two plates; the top card slides off and lands in the red sauce. His left hand rests on the tablecloth. Cards are only seen from the back. Natural skin texture, slight film grain, no phone, no TV on, no text anywhere.'},
+{n:2,t:'Chi ha portato le carte?',f:'A',col:'#c8413a',fmt:'Una sola ripresa con scritte, 12 s',obj:'Ricordare che il mazzo non serve: ognuno ce l\'ha già in tasca.',pub:'Gruppi di amici tra i 25 e i 40 anni.',hook:'Quattro amici guardano il tavolo vuoto. Scritta: «Quando ognuno pensava che le carte le portasse un altro.»',audio:'Silenzio imbarazzato, un cane che abbaia fuori, poi uno schiocco di dita. Suono originale, adatto a essere riusato.',cta:'«Il mazzo ce l\'avete in tasca.» Logo.',wf:'1 clip Kling 4.0 da 8 s, camera ferma + 1 inserto vero (quattro telefoni con quattro mani diverse).',cr:'≈ 22',
+shots:[
+['0-5 s','AI','Quattro amici in piedi intorno a un tavolino vuoto, si guardano tra loro. Uno allarga le braccia.','Camera ferma dall\'angolo della stanza.'],
+['5-8 s','AI','Giorgia tira fuori il telefono dalla tasca e lo tiene basso, gli altri capiscono e lo imitano.','Schermi mai verso la camera.'],
+['8-12 s','VERO','Quattro telefoni affiancati, ognuno con le sue carte di Scopa, e la TV con il tavolo.','Registrazione vera con quattro giocatori.']],
+prompt:'Static wide shot from a room corner, evening, warm floor lamp, small Italian living room with a coffee table, bookshelf and a drying rack in the corner. Four friends in their early thirties stand around the empty coffee table and look at each other, puzzled; one opens his arms. Casual home clothes. Natural movement, no one looks at the camera, no phones visible, no TV visible, no text.'},
+{n:3,t:'Lo zio che sbircia',f:'A + C',col:'#c8413a',fmt:'Personaggio fisso, 15 s',obj:'Mostrare il vantaggio più chiaro: le tue carte le vedi solo tu.',pub:'Tutti; ottimo come inserzione.',hook:'Primo piano degli occhi dello zio che scivolano di lato verso le carte della nipote. Scritta: «In ogni famiglia ce n\'è uno.»',audio:'Musica da film di spie per 6 secondi, poi si ferma di colpo. Battuta della nipote, risata del tavolo.',cta:'«Le tue carte le vedi solo tu.» Logo.',wf:'3 clip Kling 4.0 + 1 controcampo vero. Riprende l\'idea più forte della revisione con un personaggio fisso.',cr:'≈ 40',
+shots:[
+['0-3 s','AI','Primo piano: lo zio fa finta di bere, gli occhi vanno a destra.','Musica da spia.'],
+['3-6 s','AI','Prima: la nipote tiene le carte a ventaglio, lo zio si sporge sopra la sua spalla.','Carte di dorso verso la camera.'],
+['6-10 s','AI','Con Desco: lo zio si sporge di nuovo, la nipote gira il telefono verso di sé e lo guarda con un sorriso.','Il telefono si vede solo di dorso.'],
+['10-15 s','VERO','I due telefoni affiancati, con mani diverse; sotto la TV con il tavolo, senza carte private.','Partita vera, due giocatori.']],
+prompt:'Close-up, static camera, warm evening light, a man in his late fifties with a grey sweater sits at a family table; he lifts a glass as if drinking while his eyes slide to the right, sneaky and amused. Real skin with pores and wrinkles, natural expression, no exaggerated face, no text, no phone visible.'},
+{n:4,t:'Tipi di giocatori a Scopa',f:'C',col:'#2f6fd6',fmt:'Galleria di personaggi, 30 s',obj:'Divertire e farsi condividere: chi guarda tagga l\'amico.',pub:'Chi gioca a carte con gli amici, 20-45 anni.',hook:'Titolo enorme sul primo tipo: «QUELLO CHE CONTA I PUNTI AD ALTA VOCE».',audio:'Base musicale leggera da Epidemic, un suono a ogni titolo, una battuta per tipo.',cta:'«E tu che tipo sei?» Logo.',wf:'5 clip da 4 s nella stessa stanza, stessi 4 amici. Kling 4.0. Una clip di chiusura vera (la Scopa sulla TV).',cr:'≈ 55',
+shots:[
+['0-4 s','AI','Quello che conta i punti ad alta voce, con le dita.','Battuta: «Sette, settebello, primiera…»'],
+['4-8 s','AI','Quella che dice «io non so giocare» e poi fa scopa.','Esulta sul divano.'],
+['8-12 s','AI','Quello che vuole sempre mescolare, e non c\'è più niente da mescolare.','Guarda le mani vuote.'],
+['12-16 s','AI','Quello che chiede la rivincita prima della fine.','Alza un dito.'],
+['16-22 s','VERO','La TV con la Scopa e la scritta della presa; un telefono con la mano.','Partita vera.'],
+['22-30 s','AI','Foto di gruppo: tutti e quattro sul divano che ridono, uno indica la camera.','Titolo «La squadra».']],
+prompt:'Medium shot, static camera at seated eye level, small Italian living room at night, warm lamp light. A woman in her late twenties on a sofa throws her arms up and laughs, celebrating; the friend next to her covers his face in mock despair. Natural candid movement, real skin texture, no phones in hands, no TV visible, no text.'},
+{n:5,t:'Vista dalla TV',f:'C',col:'#2f6fd6',fmt:'Camera fissa, 15 s',obj:'Mostrare la serata vera: la famiglia davanti alla TV, ognuno con il suo telefono.',pub:'Famiglie, coppie con i genitori.',hook:'Scritta: «Che cosa vede la TV quando esce il 90.»',audio:'Solo la stanza: il numero letto, un urlo «Ambo!», risate. Nessuna musica.',cta:'Logo, nessuna frase.',wf:'2 clip Kling 4.0 a camera fissa + 1 controcampo vero (Tombola con l\'ambo).',cr:'≈ 28',
+shots:[
+['0-6 s','AI','Vista dalla TV: nonna, figlia, nipote e genero sul divano, telefoni bassi, tutti fissano la camera come si fissa uno schermo.','Nessuno guarda in camera negli occhi: lo sguardo va un po\' sopra.'],
+['6-9 s','VERO','La TV della Tombola: il numero uscito e «Ambo» con il nome.','Registrazione vera.'],
+['9-15 s','AI','La nonna alza il braccio e urla «Ambo!», il genero si mette le mani nei capelli.','Camera ferma.']],
+prompt:'Locked-off static camera placed exactly where a television would be, looking at a sofa. An Italian family of four sits on the sofa in the evening: a grandmother in her seventies, her daughter, a teenage grandson and the son-in-law. They hold phones low on their laps with the screens facing them and look slightly above the lens, as at a screen. Warm lamp light, a crocheted blanket, a bowl of tangerines. Natural small movements, no text, phone screens not visible.'},
+{n:6,t:'Me l\'ha fatto vedere mio cugino',f:'B',col:'#b26b00',fmt:'Creator che racconta, 25 s',obj:'Far scoprire Desco come lo scopre un amico: con un racconto in prima persona.',pub:'Chi non conosce Desco; adatto alle inserzioni.',hook:'«Natale, eravamo in undici e c\'era un mazzo solo.»',audio:'Voce del creator con rumore di stanza; nessuna musica sotto la voce.',cta:'«Il link ce l\'ho nella bio.»',wf:'Flusso UGC «review»: 3 clip da 8 s dello stesso creator, voce italiana + sincronia labiale, inserti di schermate vere sopra la faccia per 1,4 s.',cr:'≈ 70',
+shots:[
+['0-8 s','AI','Selfie in cucina: racconta il problema degli undici con un mazzo.','Nessun telefono nell\'inquadratura: la camera è il telefono.'],
+['8-16 s','VERO','Sopra la sua faccia: il codice sulla TV, poi «Come ti chiami?» sul telefono.','Inserti da 1,4 s, con spazio pulito tra uno e l\'altro.'],
+['16-25 s','AI','«Mia zia ha vinto due Tombole di fila. Non l\'ha ancora superata.»','Chiusura con il sorriso, link nella bio.']],
+prompt:'(Si scrive con le regole del flusso UGC review: monologo verbatim in italiano, Cut 1 già in movimento, una sola persona, nessun telefono in campo.)'},
+{n:7,t:'Le tue carte le vedi solo tu',f:'D',col:'#0f5a49',fmt:'Dimostrazione, 10 s',obj:'Spiegare in un colpo d\'occhio come funziona: TV comune, telefono privato.',pub:'Tutti; video di riferimento per profilo e inserzioni.',hook:'La TV con il tavolo, poi due telefoni che entrano dai lati con carte diverse.',audio:'Suoni delle carte giocate presi dalla partita, un «tic» quando la carta arriva sulla TV.',cta:'«La TV è il tavolo. Il telefono è la tua mano.»',wf:'Registrazione vera sincronizzata (strumento già pronto nel repository) + montaggio. Nessuna generazione.',cr:'0',
+shots:[
+['0-3 s','VERO','La TV con il tavolo della Briscola.','Partita vera.'],
+['3-7 s','VERO','I telefoni di Giulia e Marco entrano dai lati: tre carte diverse ciascuno.','Si vede che le mani non coincidono.'],
+['7-10 s','VERO','Giulia gioca il tre di coppe: sparisce dal suo telefono e compare sulla TV.','Frase finale.']],prompt:''},
+{n:8,t:'Il tavolo del balcone',f:'D',col:'#0f5a49',fmt:'Prima e dopo, 12 s',obj:'Far vedere che si gioca anche dove il tavolo non c\'è.',pub:'Coppie e studenti in case piccole.',hook:'Scritta: «Casa di 40 metri. Il tavolo è questo.» Un tavolino da balcone con due tazze.',audio:'Rumore di città dalla finestra, una carta che cade a terra. Nel dopo, la musica parte con il taglio.',cta:'«Il tavolo è la TV.» Logo.',wf:'2 clip Kling 4.0 + 1 controcampo vero.',cr:'≈ 28',
+shots:[
+['0-5 s','AI','Prima: una coppia prova a giocare su un tavolino minuscolo, una carta cade per terra, lui si china a prenderla.','Carte di dorso.'],
+['5-8 s','VERO','La TV del soggiorno con la partita a due.','Partita vera.'],
+['8-12 s','AI','Dopo: la coppia sul divano, coperta sulle gambe, telefoni in mano, lei ride per una giocata.','Schermi verso di loro.']],
+prompt:'Static camera, small city apartment at dusk, a tiny balcony bistro table by a window with two mugs. A couple in their late twenties tries to play cards on it; one card falls to the floor and he bends down to pick it up while she laughs. Cards only seen from the back, real skin texture, natural light from the window, no phone, no TV, no text.'},
+{n:9,t:'Come si comincia, in 30 secondi',f:'E',col:'#5b3fa8',fmt:'Tutorial, 30 s',obj:'Chi scopre Desco deve saper cominciare una partita senza chiedere aiuto.',pub:'Chi ha visto un altro video e prova per la prima volta; da fissare in cima al profilo.',hook:'«Una partita a carte sulla TV, in quattro passi.»',audio:'Base calma; una voce che dice solo il numero del passo e quattro parole. Un clic per ogni tocco.',cta:'«Prova adesso. Non devi installare niente.»',wf:'Schermate e registrazioni vere della sezione «Tutorial» qui sotto, telefono e TV disegnati intorno, un cerchio giallo sul punto da toccare. Nessuna generazione.',cr:'0',
+shots:[
+['0-5 s','VERO','Passo 1: sulla TV apri Desco e tocca «Usa questo schermo come TV».','Riga piccola: browser della TV, computer collegato o telefono trasmesso.'],
+['5-10 s','VERO','Passo 2: inquadra il QR con il telefono.','Cerchio sul QR e sul codice.'],
+['10-16 s','VERO','Passo 3: scrivi il tuo nome. Chi entra per primo sceglie il gioco.','Telefono in primo piano.'],
+['16-22 s','VERO','Passo 4: gli altri entrano allo stesso modo, il capotavola tocca «Via!».','TV con i nomi, «Pronti».'],
+['22-30 s','VERO','Le carte arrivano sul telefono, il tavolo sulla TV. «Tocca a te.»','Prima carta giocata.']],prompt:''},
+{n:10,t:'Da lontano, con un link',f:'E + B',col:'#5b3fa8',fmt:'Tutorial breve, 15 s',obj:'Far sapere che chi non è a casa può giocare lo stesso.',pub:'Chi a Natale è lontano dalla famiglia.',hook:'«Tuo fratello è a Berlino. Gioca lo stesso.»',audio:'Suoneria di un messaggio, poi i rumori della partita.',cta:'«Invita, Manda il link.»',wf:'Registrazione vera: menu «Invita», «Manda il link», un telefono che entra dal link. Da registrare. Nessuna generazione.',cr:'0',
+shots:[
+['0-4 s','VERO','Il capotavola apre «Invita» e tocca «Manda il link».','Telefono in primo piano.'],
+['4-9 s','VERO','Il telefono del fratello apre il link e scrive il nome.','Scritta piccola: «Berlino».'],
+['9-15 s','VERO','La TV di casa mostra il suo nome tra i giocatori; parte la Tombola.','Partita vera.']],prompt:''}];
+const tag=k=>k==='VERO'?'<span class="real">VERO</span>':'<span class="ai">AI</span>';
+$('cards').innerHTML=cards.map(c=>`<article class="card"><header><span class="tag" style="background:${c.col}">${c.n} · ${c.f}</span><h3>${c.t}</h3><span class="note">${c.fmt} · crediti ${c.cr}</span></header>
+<div class="body"><div class="facts"><dl>
+<dt>Obiettivo</dt><dd>${c.obj}</dd><dt>Pubblico</dt><dd>${c.pub}</dd><dt>Hook</dt><dd>${c.hook}</dd><dt>Audio</dt><dd>${c.audio}</dd><dt>Produzione</dt><dd>${c.wf}</dd><dt>Chiusura</dt><dd>${c.cta}</dd></dl></div>
+<div class="sb"><h4>Storyboard e inquadrature</h4><div class="shots">${c.shots.map(([t,k,d,s])=>`<div class="shot"><i>${t}</i><div>${tag(k)} ${d}<small>${s}</small></div></div>`).join('')}</div>
+${c.prompt?`<details class="prompt"><summary>Prompt Higgsfield del primo fotogramma</summary><p>${c.prompt}</p></details>`:''}</div></div></article>`).join('');
+
+const passi=[
+[['t1-tv-home'],'1. Apri Desco sulla TV','Sul browser della TV, su un computer collegato o trasmettendo il telefono. In fondo alla pagina tocca «Usa questo schermo come TV».'],
+[['t2-tv-codice'],'2. La TV mostra il codice e il QR','«Siediti al tavolo», cinque lettere e un QR. Nessuno ha ancora scelto il gioco.'],
+[['t3-tel-nome'],'3. Inquadra il QR con il telefono','Si apre «Come ti chiami?»: scrivi il nome, scegli un animale, tocca «Siediti». Niente da installare.'],
+[['t4-tel-capotavola','t5-tel-scegli'],'4. Chi entra per primo sceglie il gioco','È il capotavola: tocca «Scegli il gioco» e prende, per esempio, la Briscola.'],
+[['t7-tv-pronti','t7-tel2'],'5. Gli altri entrano allo stesso modo','La TV mostra i nomi al tavolo. Chi è entrato tocca «Sono pronto».'],
+[['t7-tel-pronti'],'6. Il capotavola tocca «Via!»','Si possono anche aggiungere i computer al posto di chi manca.'],
+[['t8-tel-mano','t8-tel2-mano'],'7. Ognuno vede solo le sue carte','Giulia e Marco hanno tre carte diverse. Sul telefono di chi deve giocare compare «Tocca a te».'],
+[['t10-tv-presa'],'8. La TV mostra il tavolo','Le carte giocate, chi prende, quante carte restano. Le carte in mano non ci sono mai.']];
+$('passi').innerHTML=passi.map(([imgs,t,p])=>`<div class="step"><div class="img">${imgs.map(i=>`<img src="img/${i}.jpg" alt="${t}" loading="lazy">`).join('')}</div><p><b>${t}</b><br>${p}</p></div>`).join('');
+
+const qc=['La situazione iniziale si riconosce senza audio?','Nei primi 2 secondi succede qualcosa?','C\'è una storia con un inizio, un intoppo e una fine?','Il problema si capisce senza spiegarlo?','Desco entra perché qualcuno lo propone, non perché compare?','Si capisce che cosa fa Desco di utile, una cosa sola?','Le persone sembrano persone: pelle, mani, sguardi tra loro, nessuno che fissa la camera?','Corpi girati verso la TV o il tavolo, telefoni tenuti come li tiene la gente?','Stessi vestiti, stessa stanza, stessa luce da una clip all\'altra?','Nessun telefono, TV o scritta generati? Tutti gli schermi sono veri?','L\'audio ha un\'identità sua, senza frasi ripetute?','Il video interessa anche chi non conosce Desco?','Nessuna parola vietata, nessun gioco escluso dalle inserzioni (Sette e mezzo, Mercante in fiera)?','Volume per i social misurato, sottotitoli leggibili fuori dalla fascia bassa?'];
+$('qc').innerHTML=qc.map(q=>`<li>${q}</li>`).join('');
+
+const budget=[['Saldo oggi',116.33],['Spendibili fino a 42',74.33],['Pilota (scheda 1)',62],['Schede 7, 9, 10',0]];
+$('budget').innerHTML=budget.map(([l,v])=>`<div class="bar"><span>${l}</span><div><i style="width:${v/116.33*100}%"></i></div><b>${v.toLocaleString('it-IT')}</b></div>`).join('');
+
+const fonti=[
+['Guida UGC di Higgsfield (get_preset_instructions /ugc-video, ugc-clip, boards, screen-broll-and-composite, sfx, character-sheet), letta il 16/12/2026',''],
+['OpusClip, «Anatomy of a viral TikTok in 2026»','https://www.opus.pro/blog/anatomy-of-a-viral-tiktok-2026'],
+['Selzee, «TikTok ads best practices 2026»','https://selzee.com/blog/tiktok-ads-best-practices'],
+['UnrealUGC, «TikTok ad creative best practices»','https://unrealugc.com/blog/tiktok-ad-creative-best-practices'],
+['Motion, «Problem agitation ad format»','https://motionapp.com/library/formats/problem-agitation'],
+['RE/UGC, «UGC ads: examples, scripts and costs»','https://reugc.com/blog/ugc-ads'],
+['Built In Chicago, i principi di design di Jackbox','https://www.builtinchicago.org/articles/jackbox-games-design-party-pack']];
+$('fonti').innerHTML=fonti.map(([t,u])=>`<li>${u?`<a href="${u}">${t}</a>`:t}</li>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+{
+ "cartella": "../reg",
+ "scena": "ingresso",
+ "segmenti": [
+  {
+   "da": 25.4,
+   "a": 28.0,
+   "schema": "tv",
+   "titolo": "La TV è il tavolo."
+  },
+  {
+   "da": 28.4,
+   "a": 31.0,
+   "schema": "2",
+   "tel": [
+    "giulia",
+    "marco"
+   ],
+   "titolo": "Il telefono è la tua mano."
+  },
+  {
+   "da": 31.0,
+   "a": 34.4,
+   "schema": "tv+2",
+   "tel": [
+    "giulia",
+    "marco"
+   ],
+   "titolo": "Tocchi la carta<br>e va sul tavolo."
+  }
+ ],
+ "fine": {
+  "durata": 2.2,
+  "testo": "Le tue carte le vedi solo tu.",
+  "invito": "Prova adesso"
+ },
+ "audio": {
+  "effetti": [
+   {
+    "t": 25.285,
+    "file": "../sfx/v7-card4.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 28.495,
+    "file": "../sfx/v7-card3.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 31.714,
+    "file": "../sfx/v7-card4.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 34.93,
+    "file": "../sfx/v7-card3.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 38.135,
+    "file": "../sfx/v7-card4.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 41.358,
+    "file": "../sfx/v7-card3.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 44.583,
+    "file": "../sfx/v7-card4.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 47.762,
+    "file": "../sfx/v7-card3.mp3",
+    "volume": 0.9
+   },
+   {
+    "t": 25.5,
+    "montaggio": 0,
+    "file": "../sfx/v7-room.mp3",
+    "volume": 0.9
+   }
+  ]
+ }
+}

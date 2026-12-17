@@ -1,0 +1,120 @@
+{
+ "cartella": "../reg",
+ "scena": "link",
+ "segmenti": [
+  {
+   "da": 6.6,
+   "a": 9.8,
+   "schema": "1",
+   "tel": [
+    "giulia"
+   ],
+   "titolo": "Tuo fratello è lontano?",
+   "sotto": "Tocca «Invita», poi «Manda il link»"
+  },
+  {
+   "da": 10.6,
+   "a": 13.6,
+   "schema": "1",
+   "tel": [
+    "luca"
+   ],
+   "titolo": "Lui apre il link<br>e scrive il nome",
+   "sotto": "da Berlino"
+  },
+  {
+   "da": 13.8,
+   "a": 17.6,
+   "schema": "tv+2",
+   "tel": [
+    "giulia",
+    "luca"
+   ],
+   "titolo": "Sulla TV di casa<br>c’è anche lui"
+  },
+  {
+   "da": 19.8,
+   "a": 23.6,
+   "schema": "tv+2",
+   "tel": [
+    "giulia",
+    "luca"
+   ],
+   "titolo": "E si gioca insieme."
+  }
+ ],
+ "copri": [
+  {
+   "video": "tv",
+   "x": 340,
+   "y": 462,
+   "w": 200,
+   "h": 44,
+   "fino": 19
+  },
+  {
+   "video": "giulia",
+   "x": 128,
+   "y": 664,
+   "w": 144,
+   "h": 26,
+   "da": 7.6,
+   "fino": 9.6
+  }
+ ],
+ "fine": {
+  "durata": 2.4,
+  "testo": "Lontani, allo stesso tavolo.",
+  "invito": "Prova adesso"
+ },
+ "audio": {
+  "effetti": [
+   {
+    "t": 7.375,
+    "file": "../sfx/v10-click.mp3",
+    "volume": 0.8
+   },
+   {
+    "t": 8.911,
+    "file": "../sfx/v10-click.mp3",
+    "volume": 0.8
+   },
+   {
+    "t": 12.804,
+    "file": "../sfx/v10-click.mp3",
+    "volume": 0.8
+   },
+   {
+    "t": 14.369,
+    "file": "../sfx/v10-click.mp3",
+    "volume": 0.8
+   },
+   {
+    "t": 16.925,
+    "file": "../sfx/v10-click.mp3",
+    "volume": 0.8
+   },
+   {
+    "t": 20.253,
+    "file": "../sfx/v10-click.mp3",
+    "volume": 0.8
+   },
+   {
+    "t": 22.906,
+    "file": "../sfx/v10-click.mp3",
+    "volume": 0.8
+   },
+   {
+    "t": 11.0,
+    "file": "../sfx/v10-notifica.mp3",
+    "volume": 0.7
+   },
+   {
+    "t": 6.7,
+    "montaggio": 0,
+    "file": "../sfx/v10-room.mp3",
+    "volume": 0.9
+   }
+  ]
+ }
+}
