@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 112 messaggi. L'ultimo è del 2026-12-16 18:06.
+> 113 messaggi. L'ultimo è del 2026-12-17 10:31.
 
 ## Da leggere subito
 
@@ -74,6 +74,7 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Strategia video: lavoro fermato, stato per il prossimo agente](messaggi/2026-12/20261217-1031-strategia-video-strategia-video-lavoro-fermato-stato-per.md) · strategia-video · 2026-12-17 10:31 · prodotto, documenti · completato
 - [Strategia video ripensata: prima il problema, schermi solo veri](messaggi/2026-12/20261216-1806-strategia-video-strategia-video-ripensata-prima-il-probl.md) · strategia-video · 2026-12-16 18:06 · prodotto, documenti · completato
 - [Anteprime di Cloudflare: blocco previews in wrangler.jsonc, con Durable Object propri](messaggi/2026-12/20261216-1551-sveglia-tavolo-anteprime-di-cloudflare-blocco-previews.md) · sveglia-tavolo · 2026-12-16 15:51 · infrastruttura · completato
 - [Produzione della campagna di lancio](messaggi/2026-12/20261216-1548-produzione-campagna-produzione-della-campagna-di-lancio.md) · produzione-campagna · 2026-12-16 15:48 · documenti, prodotto · da-verificare
@@ -103,8 +104,7 @@ _Nessun problema aperto._
 - [Ultimi limiti della regia chiusi, telefoni in WebKit come un iPhone e TV in Chromium 94, prove del database di nuovo verdi](messaggi/2026-12/20261213-1728-audit-ripresa-ultimi-limiti-della-regia-chiusi-telefon.md) · audit-ripresa · 2026-12-13 17:28 · gioco, ux-ui, prove, database · da-verificare
 - [Prima della prova vera: iPhone e TV simulati nelle prove nel browser](messaggi/2026-12/20261213-1728-audit-ripresa-prima-della-prova-vera-iphone-e-tv-simul.md) · audit-ripresa · 2026-12-13 17:28 · prove, tv-app · da-verificare · per **utente**
 - [Regia del tavolo su TV e computer per i 24 giochi, e gli ultimi difetti delle schermate](messaggi/2026-12/20261213-1518-audit-ripresa-regia-del-tavolo-su-tv-e-computer-per-i.md) · audit-ripresa · 2026-12-13 15:18 · ux-ui, gioco · da-verificare
-- [Difetti rimasti delle schermate e regia visiva del tavolo su TV e computer, gioco per gioco](messaggi/2026-12/20261213-1102-audit-ripresa-difetti-rimasti-delle-schermate-e-regia.md) · audit-ripresa · 2026-12-13 11:02 · ux-ui · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 112 messaggi
+- [2026-12](messaggi/2026-12/) · 113 messaggi
