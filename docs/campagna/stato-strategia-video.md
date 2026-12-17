@@ -121,3 +121,53 @@ Mai «soldi», «scommessa», «vincita»; mai «gratis per sempre», «senza pu
 Mercante in fiera fuori dalle inserzioni a pagamento; niente copie di video altrui; niente trattino lungo nei testi;
 niente nomi dei giocatori-computer (Nonna Ada, Zio Pino, Lella, Tonino, Rosa, Gigi) per persone; indirizzo del sito
 sempre coperto; decisioni di Sergio sempre mostrate con immagini vere; nessun credito senza il suo via.
+
+## 7. Revisione del 17/12 (dopo il passaggio): pilota scartato, metodo nuovo, piano in attesa del via
+
+Sergio ha guardato A1 e A2 e li ha bocciati: le carte sono tenute in modo irreale. Chiede supervisione vera (direttore
+creativo e controllo qualità prima di approvare), Higgsfield Marketing Studio come primo riferimento, tutti i modelli
+video valutati, e **nessuna generazione senza la sua approvazione con la stima dei crediti**.
+Pagina privata con revisione, piano e prezzi: https://claude.ai/artifact/RqLCNSjtJsd9nr8mhBUuLN
+
+**Esito della revisione: A1, A2, B e C si scartano tutti.** Errori trovati guardando i fotogrammi:
+- A1: mano che schiaccia un mazzetto sul tavolo con le dita aperte; carte corte con dorso da poker; albero in campo
+  (escluso dalla direzione creativa); la carta nel sugo non si vede; tutti ridono a bocca aperta.
+- A2: carta pizzicata a mezz'aria che non tocca il sugo; due mani con maniche diverse da direzioni impossibili;
+  ventaglio tenuto dal basso con le facce verso il tavolo; lo stesso uomo con la barba due volte; vestito della zia
+  diverso da A1.
+- B: mano corretta ma gesto «fermi» invece di indicare la TV; nonno nella stessa posa in tutte le immagini.
+- C: quattro telefoni tenuti allo stesso modo; uomo su un bracciolo che non regge; nonno con gli occhiali solo qui; a
+  tavola sette persone, sul divano quattro.
+Causa: immagini nate da un testo solo, senza riferimenti, e controllo fermo a «cinque dita».
+
+**Metodo nuovo.** Riferimenti veri per mani e carte (chieste a Sergio 4-5 foto di mani con carte italiane, senza visi);
+carte di Desco come riferimento per dorso e formato; scena di Briscola con tre carte in mano; scheda per ogni
+personaggio e foto per ogni stanza prima delle scene; azione scritta per ciascuno; controllo al 200% con 12 domande
+(mani, presa, carte, gesto, visi, vestiti, stanza, telefoni, TV, oggetti, video ogni mezzo secondo, storia senza
+audio); correzione a zona con maschera; a Sergio arrivano i promossi con accanto gli scartati e il motivo.
+
+**Film previsti** (problema → proposta → schermi veri → si gioca → chiusura): 1 «Dove le metto le carte?» (tavola
+piena, TV sul mobile), 2 «Non sbirciare» (divano, TV al muro), 3 «Manca una carta» (cucina, TV piccola), 4 «Siamo in
+troppi» (tavolino, portatile collegato alla TV). Prima il film 1 fino in fondo.
+
+**Higgsfield, verificato il 17/12 senza generare** (prezzi per 5 s, 9:16, salvo dove indicato):
+- Marketing Studio: 649 modelli pronti in tre gruppi (movimento grafico, foto di prodotto, effetti); il video in un
+  colpo solo dura 12-15 s e costa 60 crediti (720p, 12 s) o 195 (1080p, 15 s). Non ha una funzione che organizza una
+  campagna a scene con gli stessi personaggi. Uso previsto: movimento grafico per il video che spiega e le chiusure.
+- Ads Studio: inserzioni ferme con testo a partire da una marca letta dal sito. Chiede di creare prima la marca; si
+  aspetta il dominio nuovo (non gli si dà l'indirizzo provvisorio con il cognome).
+- Video: Muse Video 2.0 5 crediti (solo 720p, il fotogramma è un riferimento e non il primo fotogramma esatto);
+  MAGI-2 12,5 (1080p); Kling 4.0 18,75 (1080p); Seedance 2.5 35 (720p) o 80 (1080p); FLUX 3 Video 40; Grok Video 1.5
+  40; Cinema Studio 3.0 65.
+- Immagini: Nano Banana 3 0,75 (2k, maschera per correggere una zona); Seedream 5.5 1,5 (schede dei personaggi);
+  Nano Banana Pro 2; GPT Image 2.6 alta qualità 2.
+
+**Via chiesto a Sergio: passi 1 e 2, tetto 170 crediti.** Passo 1 (80): prova «mani e carte» su tre modelli, 6 schede,
+2 stanze, 6 fotogrammi chiave con due varianti. Passo 2 (90): lo stesso fotogramma animato con Muse 2.0, MAGI-2,
+Kling 4.0 e Seedance 2.5, più una prova di Marketing Studio. Il film 1 completo (50-320 crediti secondo il modello) si
+chiede dopo il passo 2. **Finché Sergio non risponde, niente si genera.**
+
+In parallelo, a 0 crediti: rimontare i tre video con titoli grandi e l'apertura che dice che cos'è Desco. Il video
+d'esempio non ha voce (solo musica): controllato con una trascrizione automatica. Il file arrivato da WhatsApp è lo
+stesso video. Le cartelle `/mnt/project-files/…` di §2 in questa sessione non esistono: i quattro fotogrammi si
+riscaricano da Higgsfield con i job di §3.

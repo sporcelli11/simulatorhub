@@ -1,10 +1,11 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 116 messaggi. L'ultimo è del 2026-12-17 10:36.
+> 118 messaggi. L'ultimo è del 2026-12-17 10:51.
 
 ## Da leggere subito
 
+- **Importante** · [Campagna: pilota scartato, metodo con riferimenti e controllo al 200%, nessuna generazione senza il via](messaggi/2026-12/20261217-1051-ripresa-17-12-campagna-pilota-scartato-metodo-con-rife.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · in-corso
 - **Importante** · [Si lancia solo il sito, senza app negli store; privacy e cookie con Iubenda (G24)](messaggi/2026-12/20261217-1036-ripresa-17-12-si-lancia-solo-il-sito-senza-app-negli-s.md) · ripresa-17-12 · 2026-12-17 10:36 · prodotto, infrastruttura, documenti · in-corso
 - **Importante** · [Passaggio a un nuovo account: si comincia da docs/PASSAGGIO_NUOVO_AGENTE.md](messaggi/2026-12/20261217-1034-passaggio-account-passaggio-a-un-nuovo-account-si-comincia.md) · passaggio-account · 2026-12-17 10:34 · documenti, prodotto · aperto
 - **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
@@ -14,6 +15,7 @@
 
 ## Richieste aperte
 
+- [Via per i passi 1 e 2 della produzione (tetto 170 crediti) e foto di mani con le carte](messaggi/2026-12/20261217-1051-ripresa-17-12-via-per-i-passi-1-e-2-della-produzione-t.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · aperto · per **utente**
 - [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
 - [Prova sulla TV Samsung UE32J6300 e sui telefoni veri (anche iPhone)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-sulla-tv-samsung-ue32j6300-e-sui-t.md) · evoluzione-prodotto · 2026-12-10 13:55 · tv-app · da-verificare · per **utente**
@@ -60,6 +62,7 @@ _Nessun problema aperto._
 
 ## Decisioni
 
+- **Importante** · [Campagna: pilota scartato, metodo con riferimenti e controllo al 200%, nessuna generazione senza il via](messaggi/2026-12/20261217-1051-ripresa-17-12-campagna-pilota-scartato-metodo-con-rife.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · in-corso
 - **Importante** · [Si lancia solo il sito, senza app negli store; privacy e cookie con Iubenda (G24)](messaggi/2026-12/20261217-1036-ripresa-17-12-si-lancia-solo-il-sito-senza-app-negli-s.md) · ripresa-17-12 · 2026-12-17 10:36 · prodotto, infrastruttura, documenti · in-corso
 - [Strategia video ripensata: prima il problema, schermi solo veri](messaggi/2026-12/20261216-1806-strategia-video-strategia-video-ripensata-prima-il-probl.md) · strategia-video · 2026-12-16 18:06 · prodotto, documenti · completato
 - [Anteprime di Cloudflare: blocco previews in wrangler.jsonc, con Durable Object propri](messaggi/2026-12/20261216-1551-sveglia-tavolo-anteprime-di-cloudflare-blocco-previews.md) · sveglia-tavolo · 2026-12-16 15:51 · infrastruttura · completato
@@ -78,6 +81,8 @@ _Nessun problema aperto._
 
 ## Ultimi messaggi
 
+- [Via per i passi 1 e 2 della produzione (tetto 170 crediti) e foto di mani con le carte](messaggi/2026-12/20261217-1051-ripresa-17-12-via-per-i-passi-1-e-2-della-produzione-t.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · aperto · per **utente**
+- **Importante** · [Campagna: pilota scartato, metodo con riferimenti e controllo al 200%, nessuna generazione senza il via](messaggi/2026-12/20261217-1051-ripresa-17-12-campagna-pilota-scartato-metodo-con-rife.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · in-corso
 - **Importante** · [Si lancia solo il sito, senza app negli store; privacy e cookie con Iubenda (G24)](messaggi/2026-12/20261217-1036-ripresa-17-12-si-lancia-solo-il-sito-senza-app-negli-s.md) · ripresa-17-12 · 2026-12-17 10:36 · prodotto, infrastruttura, documenti · in-corso
 - [Piano di lancio nuovo, dominio, privacy; al tavolo «Collega la TV»](messaggi/2026-12/20261217-1036-ripresa-17-12-piano-di-lancio-nuovo-dominio-privacy-al.md) · ripresa-17-12 · 2026-12-17 10:36 · frontend, prodotto, documenti · da-verificare · per **utente**
 - **Importante** · [Passaggio a un nuovo account: si comincia da docs/PASSAGGIO_NUOVO_AGENTE.md](messaggi/2026-12/20261217-1034-passaggio-account-passaggio-a-un-nuovo-account-si-comincia.md) · passaggio-account · 2026-12-17 10:34 · documenti, prodotto · aperto
@@ -106,9 +111,7 @@ _Nessun problema aperto._
 - [Briscola chiamata: carte piccole sul telefono](messaggi/2026-12/20261214-1727-audit-ripresa-briscola-chiamata-carte-piccole-sul-tele.md) · audit-ripresa · 2026-12-14 17:27 · ux-ui · completato
 - [Scopa a 15, Cirulla e Traversone giocabili, con le regole rilette sulle fonti](messaggi/2026-12/20261214-1702-audit-ripresa-scopa-a-15-cirulla-e-traversone-giocabil.md) · audit-ripresa · 2026-12-14 17:02 · gioco · da-verificare
 - [Cirulla, Scopa a 15 e Traversone: regole sulle fonti, motori, computer, interfaccia](messaggi/2026-12/20261214-1545-audit-ripresa-cirulla-scopa-a-15-e-traversone-regole-s.md) · audit-ripresa · 2026-12-14 15:45 · gioco · completato
-- [Ramino giocabile e regole di Dama, Diecimila, Backgammon e Tressette rilette sulle fonti](messaggi/2026-12/20261214-1453-audit-ripresa-ramino-giocabile-e-regole-di-dama-diecim.md) · audit-ripresa · 2026-12-14 14:53 · gioco · da-verificare
-- [Ramino completo e regole da fonti accertate per Dama, Diecimila, Backgammon e Tressette](messaggi/2026-12/20261214-1321-audit-ripresa-ramino-completo-e-regole-da-fonti-accert.md) · audit-ripresa · 2026-12-14 13:21 · gioco, ux-ui, prove, documenti · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 116 messaggi
+- [2026-12](messaggi/2026-12/) · 118 messaggi
