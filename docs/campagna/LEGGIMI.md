@@ -75,6 +75,10 @@ resta quella del 06/12, fatta sul calendario di allora.
 
 ## Prima di pubblicare
 
+**Dal 17/12 vale [`../lancio/piano-di-lancio.md`](../lancio/piano-di-lancio.md)**: si lancia solo il sito (niente app
+negli store, G24), dominio, ricevitore Cast da pubblicare, privacy e cookie con Iubenda, calendario dal 17 al 21/12.
+Nei testi: «apri il sito dal browser», mai «scarica l'app».
+
 - Marchio e dominio «Desco» da verificare (UIBM/EUIPO, classi 9, 28, 41). La TV del tavolo mostra l'indirizzo del sito:
   se il dominio cambia, le schermate si rifanno con `SITO=<nuovo dominio>` (sotto).
 - Prove vere: il 14/12 Sergio ha visto il tavolo su una TV vera («si vede bene»). Il Chromecast diceva «Browser troppo

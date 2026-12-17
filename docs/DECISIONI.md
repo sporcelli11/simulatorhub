@@ -508,3 +508,19 @@ mia esplicita autorizzazione.»
   ha preso il 7 e ti ha dato il 3»), con la riga accesa e la carta nuova che fa un salto.
 - **Dove**: `games/cucu/rules.js` (opzioni, `scopri`, `inutile`, `ceduta`), `games/cucu/ui.js` (`rigaTua`,
   `fattoPerMe`), `games/guide.js`, `games/prove.js`, prove in `test/games/cucu.test.mjs`.
+
+## G24 · 17/12/2026 · Lancio solo come sito; «Collega la TV»; privacy e cookie con Iubenda (decisioni dell'utente)
+
+- **Il caso**: l'utente ha chiesto che cosa restava da fare e ha risposto: «non ho tempo per far pubblicare l'app»,
+  «dobbiamo prevedere la pubblicazione su un sito online che […] può trasmettere alla TV se aperto da browser»,
+  privacy policy e cookie policy GDPR «con Iubenda», e una ricerca sul dominio da usare.
+- **Decisioni**:
+  1. **Desco si lancia solo come sito**, aperto dal browser. Niente Play Store né App Store: `apps/android` e
+     `apps/tv-samsung` restano ferme nel repository e la campagna non ne parla («apri il sito», mai «scarica l'app»).
+  2. **La pillola della TV al tavolo** dice «Collega la TV» finché la TV non è collegata, poi «TV collegata» (prima
+     «TV»). Fino a 410 px le due pillole di «Dove si vede il tavolo» non hanno l'icona.
+  3. **Informativa privacy e cookie policy con Iubenda**, collegate dall'app con un link (nessuno script di Iubenda).
+- **Da decidere** (pagina privata «Desco, piano di lancio», https://claude.ai/artifact/P4EKmKReGrVvVCNGjnNdKg): il
+  dominio (proposta desco.games, più giocadesco.it che rimanda), il titolare dei dati, il piano di Cloudflare (proposta
+  Workers Paid), il piano di Iubenda (proposta Essentials), il giorno del primo post (proposta domenica 20/12).
+- **Dove**: `docs/lancio/piano-di-lancio.md`; `apps/hub/src/salotto.js` (`doveHTML`), `salotto.css`, `cast.js`.
