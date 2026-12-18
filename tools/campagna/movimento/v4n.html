@@ -1,0 +1,312 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "./three/build/three.module.js" } }</script>
+<style>
+#seg { position: absolute; left: 0; right: 0; top: 0; padding: 26px 30px; font: 600 30px P, sans-serif; color: #fff; background: rgba(150, 20, 20, .78); display: none; z-index: 5; }
+#ai { position: absolute; left: 34px; bottom: 40px; font: 500 26px P, sans-serif; color: rgba(255,255,255,.78); text-shadow: 0 1px 4px rgba(0,0,0,.6); display: none; z-index: 5; letter-spacing: .3px; }
+</style></head><body><div id="seg"></div><div id="ai">Persone generate con l’AI</div><script type="module">
+// V4 «Ne manca una», storyboard animato: segnaposto per le scene con le persone, distribuzione vera della Scopa
+// (posti, carte e ordine del motore di Desco), riprese vere di TV e telefono della stessa partita, parole in rilievo
+// senza riquadri. Tempi in secondi del video.
+import * as D from './lib.js';
+const { THREE, PI, ORO, PANNA, lerp, io, out, inn, back, seg, rnd, suono, clamp, cam, scene, TVW, TVH, PW, PH, nelMondo } = D;
+const DIST = await (await fetch('v4n.json')).json();
+await D.pronto();
+document.getElementById('motto').textContent = 'Il tuo mazzo di carte.';
+document.getElementById('invito').textContent = 'desco.games';
+scene.add(cam);
+
+// ---------- strati che cambiano immagine a ogni fotogramma ----------
+const IMG = new Map();
+function immagine(url){ if (!IMG.has(url)){ const im = new Image(); im.src = url; IMG.set(url, im.decode().then(() => im)); if (IMG.size > 400) IMG.delete(IMG.keys().next().value); } return IMG.get(url); }
+function sequenza(){ const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; let cur = ''; return { t, async metti(url){ if (url === cur) return; const im = await immagine(url); t.image = im; t.needsUpdate = true; cur = url; } }; }
+const f5 = (n) => String(n).padStart(5, '0'), f4 = (n) => String(n).padStart(4, '0');
+const telUrl = (s) => `r/tel/${f5(Math.round(s * 30))}.jpg`;   // s: secondi della registrazione
+const tvUrl = (s) => `r/tv/${f5(Math.round(s * 30))}.jpg`;
+
+// ---------- fondo «dal vivo» (segnaposto) attaccato alla camera ----------
+const vivo = sequenza();
+const HV = 2 * 40 * Math.tan(15 * PI / 180), WV = HV * 1080 / 1920;
+const piano = new THREE.Mesh(new THREE.PlaneGeometry(WV, HV), new THREE.MeshBasicMaterial({ map: vivo.t, transparent: true, depthTest: true, depthWrite: false }));
+piano.position.z = -40; piano.renderOrder = -10; cam.add(piano);
+const muro = scene.children.find((m) => m.isMesh && m.geometry?.parameters?.width === 9), ombra = scene.children.find((m) => m.isMesh && m.geometry?.parameters?.width === 14);
+scene.background = new THREE.Color('#0E5A4F');
+
+// ---------- parole in rilievo (senza riquadro) ----------
+const SCURO = '#06302A';
+function testo(str, col = PANNA, px = 190, contorno = false){
+  const c = document.createElement('canvas'), x = c.getContext('2d'); x.font = `800 ${px}px P`;
+  const w = Math.ceil(x.measureText(str).width) + 40; c.width = w; c.height = Math.round(px * 1.3);
+  const y = c.getContext('2d'); y.font = `800 ${px}px P`; y.textBaseline = 'alphabetic';
+  if (contorno){ y.setLineDash([26, 14]); y.lineWidth = 15; y.strokeStyle = col; y.strokeText(str, 20, px * .98); } else { y.fillStyle = col; y.fillText(str, 20, px * .98); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w / c.height, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false }));
+  m.userData.w = (w - 40) / c.height; m.renderOrder = 60; return m;
+}
+function spessa(str, col = PANNA, o = {}){
+  const g = new THREE.Group(), strati = o.contorno ? 0 : 6;
+  for (let k = strati; k >= 0; k--){ const m = testo(str, k ? SCURO : col, 190, o.contorno); m.scale.multiplyScalar(.86); m.position.z = -k * .018; m.renderOrder = 60 + (6 - k); g.add(m); }
+  g.userData.w = g.children[0].userData.w * .86; (o.padre || scene).add(g); g.visible = false; return g;
+}
+const opac = (g, o) => g.traverse((m) => { if (m.material) m.material.opacity = o; });
+// entra di pugno (grande e inclinata) e poi si posa; esce salendo
+function pugno(g, t, t0, t1, x, y, z, s, rot = 0){
+  const k = seg(t, t0, t0 + .38), u = io(seg(t, t1, t1 + .4)); g.visible = t >= t0 && t < t1 + .4; if (!g.visible) return;
+  g.position.set(x, y + u * .3, z + (1 - out(k)) * 2.2 - u * .5); g.scale.setScalar(s * lerp(1.7, 1, back(k)) * (1 - u * .15));
+  g.rotation.set((1 - out(k)) * -.6 - u * .25, (1 - out(k)) * .5, rot * (1 - out(k))); opac(g, clamp(k * 3) * (1 - u));
+}
+
+// ---------- scintille ----------
+const tPunto = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,240,190,1)'); r.addColorStop(.35, 'rgba(255,200,61,.9)'); r.addColorStop(1, 'rgba(255,200,61,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const SCOPPI = [];
+function scoppio(t0, o, n = 70, forza = 1.2, durata = 1, seme = 1){
+  const R = rnd(seme), v = [];
+  for (let i = 0; i < n; i++){ const a = R() * PI * 2, b = (R() - .5) * PI, s = forza * (.35 + R() * .9); v.push([Math.cos(a) * Math.cos(b) * s, Math.sin(b) * s * .8 + .3, Math.sin(a) * Math.cos(b) * s * .6, .5 + R() * .8]); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: tPunto, size: .08, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, color: 0xffd98a }));
+  pts.renderOrder = 70; scene.add(pts); SCOPPI.push({ t0, o, v, pts, durata });
+}
+function muoviScoppi(t){
+  for (const s of SCOPPI){
+    const dt = t - s.t0; s.pts.visible = dt > 0 && dt < s.durata; if (!s.pts.visible) continue;
+    const p = s.pts.geometry.attributes.position, o = typeof s.o === 'function' ? s.o() : s.o, e = 1 - Math.exp(-dt * 4);
+    s.v.forEach(([x, y, z, k], i) => p.setXYZ(i, o.x + x * e * k, o.y + y * e * k - dt * dt * .9, o.z + z * e * k));
+    p.needsUpdate = true; s.pts.material.opacity = 1 - seg(dt, s.durata * .4, s.durata);
+  }
+}
+
+// ---------- tempi ----------
+const A0 = 0, B0 = 5.7, D0 = 8.58, VIA = 10.98, E0 = 11.18, F0 = 15.6, G0 = 20.0, H0 = 22.62, DUR = 25.8;
+const SEG = [[A0, B0, 'SEGNAPOSTO · scena 1 da generare: primo piano delle mani che contano, la camera si avvicina'],
+  [B0, D0, 'SEGNAPOSTO · scene 2 e 3 da generare: gli altri cercano la carta, Marta prende il telefono'],
+  [G0, H0, 'SEGNAPOSTO · scena 7 da generare: quattro amici giocano, la TV con il tavolo vero, «Scopa!»']];
+
+// ---------- A: i numeri del conteggio posati sul tavolo ----------
+const NUM = { 37: spessa('37', PANNA, { padre: cam }), 38: spessa('38', PANNA, { padre: cam }), 39: spessa('39', PANNA, { padre: cam }) };
+const barra = spessa('/', ORO, { padre: cam }), quaranta = spessa('40', ORO, { padre: cam, contorno: true });
+const T_NUM = [[37, .55], [38, 1.6], [39, 2.25]], T_MANCA = 3.75;
+for (const [, t0] of T_NUM) suono(t0, 'nota', { f: 520, d: .08, onda: 'triangle', vol: .08 });
+suono(T_MANCA + .05, 'colpo', { vol: .3, f: 70 });
+function conteggio(t){
+  // il punto del tavolo vicino alle mani, nel sistema della camera (z = -4)
+  const H4 = 2 * 4 * Math.tan(15 * PI / 180), W4 = H4 * 1080 / 1920, px = (u, v) => [(u - .5) * W4, (.5 - v) * H4];
+  const [bx, by] = px(.56, .66);
+  for (const [n, t0] of T_NUM){
+    const g = NUM[n], t1 = (T_NUM.find(([m]) => m === n + 1) || [0, T_MANCA + 1.4])[1];
+    const k = seg(t, t0, t0 + .3), u = seg(t, t1, t1 + .3);
+    g.visible = t >= t0 && t < t1 + .3 && t < B0; if (!g.visible) continue;
+    g.position.set(bx - (n === 39 && t > T_MANCA ? io(seg(t, T_MANCA, T_MANCA + .3)) * .12 : 0), by + (1 - out(k)) * .25 + out(u) * .22, -4);
+    g.rotation.set(-.75 * out(k) + (1 - out(k)) * -.2, 0, -.12); g.scale.setScalar(.27 * lerp(1.5, 1, back(k))); opac(g, clamp(k * 3) * (1 - u));
+  }
+  // «/40»: il 40 è solo un contorno tratteggiato, trema e cade
+  const k = seg(t, T_MANCA, T_MANCA + .3), cade = seg(t, T_MANCA + .75, T_MANCA + 1.25);
+  for (const [g, dx] of [[barra, .15], [quaranta, .36]]){
+    g.visible = t >= T_MANCA && t < B0; if (!g.visible) continue;
+    const trema = g === quaranta && t > T_MANCA + .35 && t < T_MANCA + .75 ? Math.sin(t * 90) * .006 : 0;
+    g.position.set(bx + dx + trema, by - (g === quaranta ? inn(cade) * .5 : 0), -4); g.rotation.set(-.75, 0, -.12 + (g === quaranta ? cade * .6 : 0));
+    g.scale.setScalar(.27 * lerp(1.4, 1, back(k))); opac(g, clamp(k * 3) * (g === quaranta ? 1 - cade : 1));
+  }
+}
+
+// ---------- TV, tavolo disegnato, telefono ----------
+const panno = (() => { const c = document.createElement('canvas'); c.width = 1600; c.height = 900; const x = c.getContext('2d');
+  const g = x.createRadialGradient(800, 450, 60, 800, 450, 900); g.addColorStop(0, '#1B7462'); g.addColorStop(1, '#0B4639'); x.fillStyle = g; x.fillRect(0, 0, 1600, 900);
+  x.lineWidth = 14; x.strokeStyle = '#7A4A2A'; x.beginPath(); x.roundRect(14, 34, 1572, 790, 34); x.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const vtv = sequenza(), vtel = sequenza();
+const tv = D.creaTv([panno, vtv.t]); const TS = .82, TVY = 1.2, TELP = [0, -1.02, .6, 2.4];
+tv.g.scale.setScalar(TS); tv.g.visible = false;
+const tel = D.creaTelefono([vtel.t]); tel.g.visible = false;
+const LT = (x, y, z = .03) => new THREE.Vector3((x / 1600 - .5) * TVW, (.5 - y / 900) * TVH, z);   // punto della TV (pixel 1600×900) nel sistema della TV
+// posti e posizioni misurati sulla TV vera (cattura con SEME=2)
+const POSTO = [[907, 720], [1407, 493], [907, 240], [183, 493]];      // Marta, Giulia, Luca, Paolo: il dorso piccolo accanto al nome
+const SLOT = [470.5, 641.5, 812.5, 983.5].map((x) => [x, 468.5]), CW = 149 / 1600 * TVW, MINI = 60 / 1600 * TVW, MAZZO = [1167, 480];
+const T = await D.carica('n', ['dorso', ...new Set([...DIST.table, ...DIST.hands[0]])]);
+const trasparente = (c) => { c.traverse((m) => { if (m.material) m.material.transparent = true; }); return c; };
+const nuovaCarta = (id) => { const c = trasparente(D.carta(id ? T[id] : T.dorso, T.dorso)); scene.remove(c); tv.g.add(c); c.visible = false; return c; };
+const mazzo = Array.from({ length: 40 }, () => nuovaCarta(null));
+const mano = DIST.hands.map((h, s) => h.map((id) => nuovaCarta(s === 0 ? id : null)));
+const tavola = DIST.table.map((id) => nuovaCarta(id));
+const ORDINE = []; for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++){ const s = (DIST.dealer + 1 + k) % 4; ORDINE.push([s, r]); }
+const MANO_VERA = 13.55, TD0 = 11.95, PASSO = .14, VOLO = .36, TT0 = TD0 + 12 * PASSO + .2, PT = .17, VT = .42;
+ORDINE.forEach(([s], i) => suono(TD0 + i * PASSO + VOLO, 'carta', { v: .45, pan: [0, .5, 0, -.5][s] }));
+DIST.table.forEach((_, j) => suono(TT0 + j * PT + VT, 'carta', { v: .6 }));
+const NOMI = ['Marta', 'Giulia', 'Luca', 'Paolo'].map((n) => spessa(n, PANNA, { padre: tv.g }));
+// contatore delle carte nel mazzo: numeri in rilievo, uno per valore
+const CONTA = {}; for (let n = 24; n <= 40; n++) CONTA[n] = spessa(String(n), ORO, { padre: tv.g });
+const nelMazzo = spessa('carte nel mazzo', PANNA, { padre: tv.g });
+function quante(t){ let n = 40; ORDINE.forEach((_, i) => { if (t >= TD0 + i * PASSO) n--; }); DIST.table.forEach((_, j) => { if (t >= TT0 + j * PT) n--; }); return n; }
+
+function distribuzione(t){
+  // il mazzo esce dal telefono e si posa al centro del tavolo
+  const k0 = seg(t, VIA + .05, TD0 - .1), centro = LT(MAZZO[0], MAZZO[1], .04);
+  const daTel = (() => { tel.g.updateWorldMatrix(true, false); const w = new THREE.Vector3(0, 0, .05).applyMatrix4(tel.g.matrixWorld); return tv.g.worldToLocal(w); })();
+  const dealt = (i) => t >= TD0 + i * PASSO;
+  let usati = 0;
+  mazzo.forEach((c, i) => {
+    // le carte in cima al mazzo sono quelle che partono per prime: l'indice 39 è la cima
+    const via = 39 - i; c.visible = t > VIA && t < F0 + .1 && !(via < 16 && t >= (via < 12 ? TD0 + via * PASSO : TT0 + (via - 12) * PT));
+    if (!c.visible) return;
+    const p = new THREE.Vector3().lerpVectors(daTel, centro, out(k0)); p.z += Math.sin(k0 * PI) * .6 + i * .0035;
+    p.x += Math.sin(k0 * PI) * (i - 20) * .004;
+    c.position.copy(p); c.rotation.set(0, PI, lerp(-.6, 0, out(k0)) + (i % 3 - 1) * .01); c.scale.setScalar(CW * lerp(.6, 1, out(k0)));
+    // il mazzo rimasto va al posto del contatore della TV e sparisce dentro
+    const m = seg(t, 14.5, 15.0); if (m > 0){ c.scale.setScalar(CW * lerp(1, .35, io(m))); opac(c, 1 - seg(t, 14.75, 15.0)); }
+  });
+  ORDINE.forEach(([s, r], i) => {
+    const c = mano[s][r], t0 = TD0 + i * PASSO, k = seg(t, t0, t0 + VOLO);
+    c.visible = t >= t0 && t < (s === 0 ? MANO_VERA + .15 : 15.15); if (!c.visible) return;
+    const a = LT(MAZZO[0], MAZZO[1], .1 + .14), [px, py] = POSTO[s];
+    // le carte di Marta vanno dritte nel suo telefono, scoperte; le altre al posto di ognuno, coperte
+    const b = s === 0 ? tv.g.worldToLocal(nelMondo(tel.g, ...D.suTel([86, 206, 316][r], 760), .03)) : LT(px + r * 9 - 9, py - r * 4, .05 + r * .004);
+    c.position.lerpVectors(a, b, s === 0 ? io(k) : out(k)); c.position.z += Math.sin(k * PI) * (s === 0 ? .7 : .45);
+    c.rotation.set(0, s === 0 ? lerp(PI, 0, io(seg(k, .35, 1))) : PI, (s === 0 ? 0 : (s % 2 ? PI / 2 : 0) * out(k)) + Math.sin(k * PI) * .8 + (r - 1) * .08);
+    c.scale.setScalar(lerp(CW, s === 0 ? .24 / tv.g.scale.x : MINI * 1.15, out(k)));
+    // quando arriva la TV vera i dorsi dei posti lasciano il posto ai suoi (le carte di Marta restano per volare nel telefono)
+    if (s !== 0) opac(c, 1 - seg(t, 14.95, 15.15)); else opac(c, 1 - seg(t, MANO_VERA, MANO_VERA + .15));
+  });
+  DIST.table.forEach((id, j) => {
+    const c = tavola[j], t0 = TT0 + j * PT, k = seg(t, t0, t0 + VT);
+    c.visible = t >= t0 && t < 15.25; if (!c.visible) return;
+    const a = LT(MAZZO[0], MAZZO[1], .25), b = LT(SLOT[j][0], SLOT[j][1], .05);
+    c.position.lerpVectors(a, b, out(k)); c.position.z += Math.sin(k * PI) * .5;
+    c.rotation.set(Math.sin(k * PI) * -.4, lerp(PI, 0, io(k)), 0); c.scale.setScalar(CW * (1 + Math.sin(k * PI) * .25));
+    opac(c, 1 - seg(t, 15.05, 15.25));
+  });
+  // nomi dei posti, in rilievo, mentre le carte arrivano
+  NOMI.forEach((g, s) => {
+    const t0 = TD0 + s * PASSO - .05, [px, py] = POSTO[s], k = seg(t, t0, t0 + .3), u = seg(t, 14.55, 14.85);
+    g.visible = t >= t0 && t < 14.85; if (!g.visible) return;
+    const off = [[0, 95], [-10, 105], [0, -95], [10, 105]][s];
+    g.position.copy(LT(px + off[0] - 60, py + off[1], .2)); g.scale.setScalar(.15 * lerp(1.5, 1, back(k))); g.rotation.set(0, 0, 0); opac(g, clamp(k * 3) * (1 - u));
+  });
+  // contatore sopra il tavolo; alla fine scende sul numero della TV
+  const n = quante(t);
+  for (let v = 24; v <= 40; v++){
+    const g = CONTA[v]; g.visible = v === n && t > E0 + .25 && t < 15.05; if (!g.visible) continue;
+    const ent = seg(t, E0 + .25, E0 + .6), giu = io(seg(t, 14.5, 15.0)), colpo = Math.exp(-Math.max(0, t - (v === 40 ? E0 + .25 : (ORDINE.findIndex((_, i) => 40 - i - 1 === v) >= 0 ? TD0 + (39 - v) * PASSO : TT0 + (27 - v) * PT))) * 10);
+    const su = LT(700, -150, .3), giuP = LT(MAZZO[0] - 22, MAZZO[1], .1);
+    g.position.lerpVectors(su, giuP, giu); g.scale.setScalar(lerp(.62, .14, giu) * (1 + colpo * .12) * lerp(1.4, 1, back(ent))); g.rotation.set(0, 0, 0);
+    opac(g, clamp(ent * 3) * (1 - seg(t, 14.85, 15.05)));
+  }
+  { const g = nelMazzo, k = seg(t, TT0 + 4 * PT + .1, TT0 + 4 * PT + .45), u = seg(t, 14.45, 14.7); g.visible = k > 0 && u < 1;
+    if (g.visible){ g.position.copy(LT(1080, -130, .3)); g.scale.setScalar(.13 * lerp(1.4, 1, back(k))); g.rotation.set(0, 0, 0); opac(g, clamp(k * 3) * (1 - u)); } }
+}
+
+// ---------- parole dei passaggi ----------
+const W = {
+  scopa: spessa('Scopa', ORO), via: spessa('Via!', ORO),
+  tavolo1: spessa('La TV', PANNA), tavolo2: spessa('è il tavolo di tutti', ORO),
+  tue1: spessa('Le tue carte', PANNA), tue2: spessa('le vedi solo tu', ORO),
+  mai1: spessa('Non ne manca', PANNA), mai2: spessa('mai una.', ORO),
+};
+suono(9.55, 'parola'); suono(VIA, 'parola'); suono(15.15, 'parola'); suono(15.9, 'parola'); suono(H0 + .35, 'parola');
+const T_SCOPA = 9.53;                       // tocco su «Scopa» (registrazione 8,45 s)
+suono(T_SCOPA, 'tocco'); suono(MANO_VERA, 'turno'); suono(VIA - .02, 'tocco');
+// mappa del telefono: secondi del video → secondi della registrazione del telefono
+function tempoTel(t){
+  if (t < 9.08) return 8.0;
+  if (t < 9.83) return 8.0 + (t - 9.08);           // l'elenco e il tocco su Scopa (8,45)
+  if (t < 10.23) return 9.0 + (t - 9.83);           // il tavolo con la Scopa
+  if (t < E0 + .5) return Math.min(21.7, 20.75 + (t - 10.23));      // tutti seduti, «Via!» (21,5), il tavolo vuoto
+  if (t < MANO_VERA) return 21.7;
+  if (t < 17.0) return 22.6;                         // la mano appena data, con «Mazzo sigillato»
+  return Math.min(29.0, 26.6 + (t - 17.0));         // il trascinamento del sette (26,8 → 27,5)
+}
+// la TV vera: dal mazzo sigillato al settebello e alla scopa di Giulia (la TV è 0,2 s dopo il telefono)
+function tempoTv(t){ if (t < 17.0) return 22.6 + Math.max(0, t - 15.0) * .3; return Math.min(34.5, 26.8 + (t - 17.0)); }
+const RILASCIO = 17.0 + (27.5 - 26.6), ARRIVO = 17.0 + (28.35 - 26.8);
+suono(RILASCIO, 'fruscio', { d: .6, f0: 400, f1: 2400, vol: .16 }); suono(ARRIVO, 'arrivo', { f: 784 });
+scoppio(ARRIVO + .05, () => nelMondo(tv.g, ...LT(330, 790).toArray().slice(0, 2), .1), 80, 1.0, 1.1, 3);
+scoppio(VIA + .02, () => nelMondo(tel.g, 0, -.36, .05), 60, 1.0, .9, 5);
+const volo = trasparente(D.carta(T[DIST.hands[0][1]], T.dorso)); volo.visible = false;   // il sette di spade che va dal telefono alla TV
+const scendono = DIST.hands[0].map((id) => trasparente(D.carta(T[id], T.dorso))); scendono.forEach((c) => (c.visible = false));
+
+suono(H0, 'fruscio', { d: .5, f0: 300, f1: 3000, vol: .18 }); D.suonoChiusura(H0 + 1.55);
+
+// ---------- fotogramma ----------
+async function frame(t){
+  // segnaposto e scritta sull'AI
+  const s = SEG.find(([a, b]) => t >= a && t < b);
+  const el = document.getElementById('seg'); el.style.display = s ? 'block' : 'none'; if (s) el.textContent = s[2];
+  document.getElementById('ai').style.display = s ? 'block' : 'none';
+  // fondo: dal vivo nelle scene con le persone, sfocato nel passaggio al telefono, poi il verde di Desco
+  let op = 1;
+  if (t < B0) await vivo.metti(`g/a${f4(Math.min(170, Math.floor(t * 30)))}.jpg`);
+  else if (t < D0) await vivo.metti(`g/b${f4(Math.min(85, Math.floor((t - B0) * 30)))}.jpg`);
+  else if (t < E0 + .5){ await vivo.metti('g/fondo.jpg'); op = 1 - seg(t, E0, E0 + .5); }
+  else if (t >= G0 && t < H0){ await vivo.metti(`g/c${f4(Math.min(78, Math.floor((t - G0) * 30)))}.jpg`); }
+  else op = 0;
+  // passaggio dentro la TV della scena 7 e poi la chiusura
+  if (t >= H0 - .35 && t < H0 + .3){ await vivo.metti(`g/c${f4(78)}.jpg`); op = 1 - seg(t, H0, H0 + .3); }
+  piano.material.opacity = op; piano.visible = op > 0; muro.visible = ombra.visible = op <= 0;
+  const zoom = t >= D0 && t < E0 + .5 ? 1 + (t - D0) * .03 : t >= H0 - .35 && t < H0 + .3 ? 1 + io(seg(t, H0 - .35, H0 + .3)) * 1.8 : 1;
+  piano.scale.setScalar(zoom); { const fin = t >= H0 - .35 && t < H0 + .3, k = fin ? io(seg(t, H0 - .35, H0 + .3)) : 0; piano.position.set(-(.59 - .5) * WV * zoom * k, -(.5 - .40) * HV * zoom * k, -40); }
+
+  // camera
+  if (t < E0) cam.position.set(0, 0, 11);
+  else if (t < G0) cam.position.set(Math.sin(t * .5) * .04, lerp(0, .1, io(seg(t, VIA, E0 + .7))), lerp(11, 9, io(seg(t, VIA, E0 + .7))));
+  else cam.position.set(0, 0, 11);
+  cam.lookAt(cam.position.x * .3, cam.position.y, 0);
+
+  conteggio(t);
+
+  // telefono di Marta
+  tel.g.visible = t >= D0 && t < G0;
+  
+  if (tel.g.visible){
+    await vtel.metti(telUrl(tempoTel(t)));
+    const k = seg(t, D0, D0 + .5), via = io(seg(t, VIA + .1, E0 + .7));
+    let x = lerp(-.5, 0, out(k)), y = lerp(-3.4, -.12, out(k)), z = 2, s = 3.3, rx = lerp(-.9, -.05, out(k)), rz = lerp(.35, -.03, out(k));
+    if (t >= VIA){ x = lerp(0, TELP[0], via); y = lerp(-.12, TELP[1], via); z = lerp(2, TELP[2], via); s = lerp(3.3, TELP[3], via); rx = lerp(-.05, -.08, via); rz = lerp(-.03, 0, via); }
+    tel.g.position.set(x, y, z); tel.g.rotation.set(rx, Math.sin(t * .6) * .04, rz); tel.g.scale.setScalar(s);
+    D.luce(tel.rif, seg(t, D0 + .2, D0 + .9));
+    tel.an.material.opacity = 0;
+    D.tocco(tel.an, t, T_SCOPA, ...D.suTel(110, 230), .07); D.tocco(tel.an, t, VIA, ...D.suTel(200, 784), .1);
+  }
+  // TV: prima il tavolo disegnato, poi la TV vera intorno
+  tv.g.visible = t >= VIA && t < G0;
+  if (tv.g.visible){
+    await vtv.metti(tvUrl(tempoTv(t)));
+    const k = seg(t, VIA + .1, E0 + .6);
+    tv.g.position.set(0, TVY, 0); tv.g.scale.setScalar(TS * lerp(.85, 1, out(k)));
+    tv.g.rotation.set(lerp(-.5, 0, out(k)), 0, 0);
+    const vera = seg(t, 14.9, 15.25);
+    tv.schermi[0].material.opacity = 1; tv.schermi[0].material.transparent = true; tv.schermi[0].material.opacity = clamp(k * 2);
+    tv.schermi[1].material.opacity = vera;
+    tv.scocca.visible = tv.piede.visible = vera > 0; tv.scocca.scale.setScalar(lerp(1.08, 1, out(vera))); tv.piede.visible = false;
+    tv.scocca.traverse((m) => { if (m.material){ m.material.transparent = true; m.material.opacity = vera; } });
+    D.luce(tv.rif, seg(t, 15.0, 15.7));
+  }
+  distribuzione(t);
+  // le tre carte di Marta: dal suo posto sulla TV al telefono
+  if (false) scendono.forEach((c, i) => {
+    const t0 = F0 + .2 + i * .08, k = seg(t, t0, t0 + .55); c.visible = k > 0 && k < 1; if (!c.visible) return;
+    const a = nelMondo(tv.g, ...LT(POSTO[0][0], POSTO[0][1]).toArray().slice(0, 2), .06);
+    const xs = [104, 200, 296][i], b = nelMondo(tel.g, ...D.suTel(xs, 776), .02);
+    c.position.lerpVectors(a, b, io(k)); c.position.z += Math.sin(k * PI) * .4;
+    c.rotation.set(0, lerp(PI, 0, io(seg(k, .3, 1))), Math.sin(k * PI) * .4); c.scale.setScalar(lerp(.07, .23, io(k)));
+    opac(c, 1 - seg(k, .85, 1));
+  });
+  // il sette di spade lasciato sul telefono vola nella TV, sul sette di denari
+  { const k = seg(t, RILASCIO, ARRIVO); volo.visible = k > 0 && k < 1;
+    if (volo.visible){ const a = nelMondo(tel.g, ...D.suTel(200, 300), .03), b = nelMondo(tv.g, ...LT(SLOT[1][0], SLOT[1][1]).toArray().slice(0, 2), .06);
+      volo.position.lerpVectors(a, b, io(k)); volo.position.z += Math.sin(k * PI) * .7; volo.position.x += Math.sin(k * PI) * .25;
+      volo.rotation.set(Math.sin(k * PI) * -.5, 0, Math.sin(k * PI) * -.3); volo.scale.setScalar(lerp(.32, CW * TS, io(k)) * (1 + Math.sin(k * PI) * .3)); opac(volo, 1 - seg(k, .9, 1)); } }
+
+  // parole
+  pugno(W.scopa, t, T_SCOPA + .03, VIA - .35, .78, .75, 2.2, .3, -.15);
+  pugno(W.via, t, VIA, E0 + .45, 0, -1.6, 2.6, .45, .1);
+  pugno(W.tavolo1, t, 15.15, G0 - .2, -.68, 2.12, .3, .19, 0); pugno(W.tavolo2, t, 15.25, G0 - .2, 0, 2.12, .3, .19, 0);
+  pugno(W.tue1, t, 15.9, G0 - .2, -.75, .3, .9, .16, 0); pugno(W.tue2, t, 16.0, G0 - .2, .5, .3, .9, .16, 0);
+  pugno(W.mai1, t, H0 + .35, DUR, 0, 1.1, 1, .42, 0); pugno(W.mai2, t, H0 + .5, DUR, 0, .45, 1, .42, 0);
+  for (const g of [W.mai1, W.mai2]) if (g.visible){ g.position.z += (t - H0) * .35; g.rotation.y += Math.sin((t - H0) * 1.3) * .05; }
+  // allineo le coppie di parole sulla stessa riga
+  for (const [a, b] of [[W.tavolo1, W.tavolo2], [W.tue1, W.tue2]]) if (a.visible && b.visible){ const s = a.scale.x, wa = a.userData.w * s, wb = b.userData.w * b.scale.x, tot = wa + wb + .06; a.position.x = -tot / 2 + wa / 2; b.position.x = tot / 2 - wb / 2; b.position.y = a.position.y; }
+  if (t > H0 + 1.4){ const u = io(seg(t, H0 + 1.4, H0 + 1.75)); for (const g of [W.mai1, W.mai2]){ g.position.y += u * 1.6; opac(g, 1 - u); } }
+  muoviScoppi(t);
+  D.chiusura(t, H0 + 1.55);
+  document.getElementById('fine').style.scale = String(1 + Math.max(0, t - (H0 + 1.55)) * .025);
+  
+  D.renderer.render(scene, cam);
+}
+window.DURATA = DUR; window.SUONI = D.SUONI; window.frame = frame; await frame(0); window.PRONTO = true;
+</script></body></html>

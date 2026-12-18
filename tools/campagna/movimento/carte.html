@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- Le carte napoletane di Desco una per una, con il disegno e il CSS dell'app, per le animazioni della campagna
+     (carte.mjs le fotografa in PNG con lo sfondo trasparente). -->
+<html lang="it"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../../apps/hub/src/tokens.css">
+<link rel="stylesheet" href="../../../apps/hub/src/base.css">
+<link rel="stylesheet" href="../../../apps/hub/src/cards.css">
+<style>html,body{background:transparent;margin:0} #m{display:flex;flex-wrap:wrap;gap:40px;padding:40px} .carta{--cw:400px;box-shadow:none}</style>
+</head><body><div id="m"></div>
+<script type="module">
+import { installCardSymbols, cardHTML, backHTML, setIndici } from '../../../apps/hub/src/cards.js';
+installCardSymbols();
+try { setIndici('no'); } catch {}
+const semi = ['D', 'C', 'B', 'S'];
+let h = backHTML({ deck: 'napoletano', extra: 'id-dorso' }).replace('class="', 'data-card="dorso" class="');
+for (const s of semi) for (let r = 1; r <= 10; r++) h += cardHTML(`${s}${r}`, { deck: 'napoletano' });
+document.getElementById('m').innerHTML = h;
+window.pronte = true;
+</script></body></html>

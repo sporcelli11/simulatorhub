@@ -54,3 +54,20 @@ da un gesto (il mazzo che si apre, il tocco, la carta che arriva sulla TV), cont
 etichette agganciate («Collega la TV», «il tavolo», «la tua mano»), le carte che si mettono in fila e diventano la
 TV, il tuffo nella TV e i nomi dei giochi che vengono incontro. Solo schermate vere. Si rifà con
 `MUSICA=<mp3> src/fai.sh demo2.html desco-demo-nuovo-livello`.
+
+## V4 «Ne manca una» rifatto: partita vera e storyboard (18/12/2026)
+
+- `carte.html` e `carte.mjs <cartella>`: le 40 carte napoletane e il dorso disegnati dall'app, in PNG con lo sfondo
+  trasparente (400×680), per le animazioni delle carte.
+- `cattura7.mjs <cartella> [gioco]`: una partita vera dall'inizio con TV e 4 telefoni. Ogni schermo scelto con
+  `FILMA=tv,tel0` è filmato con lo screencast di Chromium, in pixel veri (TV 1920×1080, telefono 1200×2580). In
+  `meta.json` finisce la distribuzione vera fatta dal motore (mani, tavola, mazzo, mazziere). Le mosse di Marta si
+  fanno con il dito sul suo telefono; quelle degli altri le sceglie il computer. Con `SEME=<n>` carte e mosse sono
+  sempre le stesse, così si filma uno schermo per giro e si hanno più fotogrammi al secondo. Per il V4: `SEME=2`
+  (Marta prende il settebello con il sette di spade, poi Giulia fa scopa con il re di denari).
+- `fotogrammi.py <cartella> <schermo> <uscita.mp4>`: dai fotogrammi dello screencast a un video a 30 fps.
+- `v4n.html`: lo storyboard animato del V4. Contiene la distribuzione vera della Scopa da 40 a 24 carte, le carte di
+  Marta che entrano nel suo telefono, il tavolo disegnato che diventa la TV vera, il sette che vola dal telefono alla
+  TV e le parole in rilievo senza riquadro. Le scene con le persone sono segnaposto. La pagina legge dalla cartella di
+  lavoro `v4n.json` (la distribuzione), `n/` (le carte in JPG), `r/tv` e `r/tel` (le registrazioni a 30 fps,
+  numerate in fotogrammi dall'inizio della cattura) e `g/` (i segnaposto).

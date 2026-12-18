@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 134 messaggi. L'ultimo è del 2026-12-18 13:27.
+> 135 messaggi. L'ultimo è del 2026-12-18 14:09.
 
 ## Da leggere subito
 
@@ -33,6 +33,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Da verificare
 
+- [Campagna: V4 rifatto da capo, storyboard animato con la partita vera e stima dei crediti](messaggi/2026-12/20261218-1409-ripresa-17-12-campagna-v4-rifatto-da-capo-storyboard-a.md) · ripresa-17-12 · 2026-12-18 14:09 · prodotto · da-verificare
 - [Campagna: catture vere di Burraco e Scopa con le mosse del computer; dominio desco.games attivo su Cloudflare](messaggi/2026-12/20261218-1327-ripresa-17-12-campagna-catture-vere-di-burraco-e-scopa.md) · ripresa-17-12 · 2026-12-18 13:27 · prodotto · da-verificare
 - [Campagna: quattro prove con Marketing Studio mandate a Sergio (circa 195 crediti)](messaggi/2026-12/20261218-1240-ripresa-17-12-campagna-quattro-prove-con-marketing-stu.md) · ripresa-17-12 · 2026-12-18 12:40 · prodotto · da-verificare
 - [Campagna: demo del nuovo livello e musiche su misura per gli annunci](messaggi/2026-12/20261218-1124-ripresa-17-12-campagna-demo-del-nuovo-livello-e-musich.md) · ripresa-17-12 · 2026-12-18 11:24 · prodotto · da-verificare
@@ -93,6 +94,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Campagna: V4 rifatto da capo, storyboard animato con la partita vera e stima dei crediti](messaggi/2026-12/20261218-1409-ripresa-17-12-campagna-v4-rifatto-da-capo-storyboard-a.md) · ripresa-17-12 · 2026-12-18 14:09 · prodotto · da-verificare
 - [Campagna: catture vere di Burraco e Scopa con le mosse del computer; dominio desco.games attivo su Cloudflare](messaggi/2026-12/20261218-1327-ripresa-17-12-campagna-catture-vere-di-burraco-e-scopa.md) · ripresa-17-12 · 2026-12-18 13:27 · prodotto · da-verificare
 - [Campagna: quattro prove con Marketing Studio mandate a Sergio (circa 195 crediti)](messaggi/2026-12/20261218-1240-ripresa-17-12-campagna-quattro-prove-con-marketing-stu.md) · ripresa-17-12 · 2026-12-18 12:40 · prodotto · da-verificare
 - [Campagna: demo del nuovo livello e musiche su misura per gli annunci](messaggi/2026-12/20261218-1124-ripresa-17-12-campagna-demo-del-nuovo-livello-e-musich.md) · ripresa-17-12 · 2026-12-18 11:24 · prodotto · da-verificare
@@ -122,8 +124,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Lega: sveglia sempre nel futuro, niente scritture uguali e rete di sicurezza, come il tavolo](messaggi/2026-12/20261216-1440-sveglia-tavolo-lega-sveglia-sempre-nel-futuro-niente-sc.md) · sveglia-tavolo · 2026-12-16 14:40 · backend, infrastruttura · completato
 - [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · completato · per **utente**
 - [Campagna: prove a basso costo (84,6 crediti), pilota R1 per Instagram e telefono con la TV in sincronia](messaggi/2026-12/20261215-2304-audit-ripresa-campagna-prove-a-basso-costo-84-6-credit.md) · audit-ripresa · 2026-12-15 23:04 · prodotto, documenti · completato · per **utente**
-- [Campagna: piano da 800 crediti, voce narrante Bram e il tavolo sulla TV (nessuna generazione)](messaggi/2026-12/20261215-2238-audit-ripresa-campagna-piano-da-800-crediti-voce-narra.md) · audit-ripresa · 2026-12-15 22:38 · prodotto, documenti, testi · completato · per **utente**
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 134 messaggi
+- [2026-12](messaggi/2026-12/) · 135 messaggi
