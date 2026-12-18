@@ -2650,4 +2650,19 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
 - Da fare: prove dei 12 percorsi con account veri (in corso), pagina visiva per Sergio con le scelte (da soli senza
   account, accessi al lancio, quando accendere), rilettura LEG dei testi dell'account, marchi di Google e Apple sui
   pulsanti. Non verificato: Cloudflare vero con gli account, Turnstile, Google e Apple veri, iPhone, TV Chromium 94.
+- Passo 118 (18/12, pomeriggio). **G26 provato nel browser sul server vero**: i 12 percorsi di
+  `docs/piattaforma/10-account-e-tavoli.md` §9 passano (17 controlli, `tools/e2e/hub-account-vero.mjs`, Postgres
+  temporaneo, Google e Apple finti). Due errori corretti (`fd3abb1`): un account nuovo si sedeva come «Giocatore»;
+  l'animale dell'ospite non passava all'account. Restano aperti: il nome scritto al tavolo non va nel profilo se il
+  profilo è ancora «Giocatore»; il limite `sensibile` (10 al minuto per indirizzo) può fermare famiglie sullo stesso
+  Wi-Fi e reti mobili (decisione di Sergio); `08-api.md` §5 scrive ancora `x-tavolata-*` al posto di `x-desco-*`;
+  Apple con `Origin: null` da verificare su iPhone e Safari. Pubblicato con gli account spenti (`3419a12`).
+- Passo 119 (18/12). **Campagna V5, direzione creativa ripresa in mano dall'agente**: i video dell'agente di
+  Higgsfield mostravano solo il problema (carte di carta anche dopo Desco, TV spenta, due nonne diverse, monete,
+  «Cinquantacinque!» con il 57 sulla TV). Piano: tre film con lo stesso giro (prima la carta, la TV si accende,
+  telefoni in mano e partita vera sulla TV, la battuta rifatta), 13 scene nuove con Seedance 2.6 a 1080p partendo da
+  fotogrammi delle scene di Sergio, schermi verdi e partita vera montata sopra (`tools/campagna/schermo.py`, prova con
+  tracciamento sulla TV di Natale). Sergio ha dato il via «scena per scena»: fatti 8 fotogrammi e le 4 scene del film
+  1 (circa 272 crediti). Le registrazioni della Scopa si rifanno in tre (Marta, Luca, Nonno) per tornare con il tavolo.
+  Iubenda: piano Essentials perché il Free non dà il link diretto (`docs/lancio/piano-di-lancio.md` §B.2).
 

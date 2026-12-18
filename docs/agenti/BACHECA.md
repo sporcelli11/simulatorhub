@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 139 messaggi. L'ultimo è del 2026-12-18 16:01.
+> 141 messaggi. L'ultimo è del 2026-12-18 16:32.
 
 ## Da leggere subito
 
@@ -33,6 +33,7 @@
 
 ## Da verificare
 
+- [G26: i 12 percorsi con account veri passano nel browser; due errori corretti](messaggi/2026-12/20261218-1632-ripresa-17-12-g26-i-12-percorsi-con-account-veri-passa.md) · ripresa-17-12 · 2026-12-18 16:32 · prove · da-verificare
 - [G26: server e pagine degli account per aprire un tavolo pubblicati (account ancora spenti)](messaggi/2026-12/20261218-1601-ripresa-17-12-g26-server-e-pagine-degli-account-per-ap.md) · ripresa-17-12 · 2026-12-18 16:01 · backend · da-verificare
 - [Profili Instagram e TikTok @desco.games aperti; V4 con voce a tempo e occhiolino di Desco](messaggi/2026-12/20261218-1503-ripresa-17-12-profili-instagram-e-tiktok-desco-games-a.md) · ripresa-17-12 · 2026-12-18 15:03 · prodotto · da-verificare
 - [Dominio desco.games collegato al sito, www rimanda a desco.games](messaggi/2026-12/20261218-1450-ripresa-17-12-dominio-desco-games-collegato-al-sito-ww.md) · ripresa-17-12 · 2026-12-18 14:50 · prodotto · da-verificare
@@ -75,6 +76,7 @@
 
 ## Decisioni
 
+- [Campagna V5: le scene nuove si generano qui, con Desco vero montato su TV e telefoni](messaggi/2026-12/20261218-1632-ripresa-17-12-campagna-v5-le-scene-nuove-si-generano-q.md) · ripresa-17-12 · 2026-12-18 16:32 · prodotto · in-corso
 - [Campagna: si parte sempre dal telefono, la TV si collega da lì; musica nei quattro video (6,4 crediti)](messaggi/2026-12/20261217-2134-ripresa-17-12-campagna-si-parte-sempre-dal-telefono-la.md) · ripresa-17-12 · 2026-12-17 21:34 · prodotto · in-corso
 - [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · completato
 - **Importante** · [Organizzazione in cinque dipartimenti verso il lancio: schede, sottoagenti, attività e cruscotto](messaggi/2026-12/20261217-1120-ripresa-17-12-organizzazione-in-cinque-dipartimenti-ve.md) · ripresa-17-12 · 2026-12-17 11:20 · documenti, prodotto · completato
@@ -97,6 +99,8 @@
 
 ## Ultimi messaggi
 
+- [G26: i 12 percorsi con account veri passano nel browser; due errori corretti](messaggi/2026-12/20261218-1632-ripresa-17-12-g26-i-12-percorsi-con-account-veri-passa.md) · ripresa-17-12 · 2026-12-18 16:32 · prove · da-verificare
+- [Campagna V5: le scene nuove si generano qui, con Desco vero montato su TV e telefoni](messaggi/2026-12/20261218-1632-ripresa-17-12-campagna-v5-le-scene-nuove-si-generano-q.md) · ripresa-17-12 · 2026-12-18 16:32 · prodotto · in-corso
 - [G26: server e pagine degli account per aprire un tavolo pubblicati (account ancora spenti)](messaggi/2026-12/20261218-1601-ripresa-17-12-g26-server-e-pagine-degli-account-per-ap.md) · ripresa-17-12 · 2026-12-18 16:01 · backend · da-verificare
 - [Profili Instagram e TikTok @desco.games aperti; V4 con voce a tempo e occhiolino di Desco](messaggi/2026-12/20261218-1503-ripresa-17-12-profili-instagram-e-tiktok-desco-games-a.md) · ripresa-17-12 · 2026-12-18 15:03 · prodotto · da-verificare
 - [Prendo: account per aprire un tavolo (G26), legame tavolo-account, limiti sui codici, schermate dell'account](messaggi/2026-12/20261218-1503-ripresa-17-12-prendo-account-per-aprire-un-tavolo-g26.md) · ripresa-17-12 · 2026-12-18 15:03 · backend · in-corso
@@ -125,9 +129,7 @@
 - **Importante** · [Passaggio a un nuovo account: si comincia da docs/PASSAGGIO_NUOVO_AGENTE.md](messaggi/2026-12/20261217-1034-passaggio-account-passaggio-a-un-nuovo-account-si-comincia.md) · passaggio-account · 2026-12-17 10:34 · documenti, prodotto · aperto
 - [Strategia video: lavoro fermato, stato per il prossimo agente](messaggi/2026-12/20261217-1031-strategia-video-strategia-video-lavoro-fermato-stato-per.md) · strategia-video · 2026-12-17 10:31 · prodotto, documenti · completato
 - [Strategia video ripensata: prima il problema, schermi solo veri](messaggi/2026-12/20261216-1806-strategia-video-strategia-video-ripensata-prima-il-probl.md) · strategia-video · 2026-12-16 18:06 · prodotto, documenti · completato
-- [Anteprime di Cloudflare: blocco previews in wrangler.jsonc, con Durable Object propri](messaggi/2026-12/20261216-1551-sveglia-tavolo-anteprime-di-cloudflare-blocco-previews.md) · sveglia-tavolo · 2026-12-16 15:51 · infrastruttura · completato
-- [Produzione della campagna di lancio](messaggi/2026-12/20261216-1548-produzione-campagna-produzione-della-campagna-di-lancio.md) · produzione-campagna · 2026-12-16 15:48 · documenti, prodotto · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 139 messaggi
+- [2026-12](messaggi/2026-12/) · 141 messaggi

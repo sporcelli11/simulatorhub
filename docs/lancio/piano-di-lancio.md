@@ -92,8 +92,17 @@ Decisione di Sergio del 17/12: informativa privacy e cookie policy si fanno con 
 1. **Chi è il titolare del trattamento** (persona fisica o società o ente, con nome, indirizzo ed email): senza questo
    Iubenda non genera niente. Se è un'impresa, nel sito vanno anche partita IVA e i dati dell'art. 7 del D.Lgs.
    70/2003 (nome, indirizzo, email).
-2. **Piano di Iubenda**: Free solo sotto le 5.000 visite al mese; Essentials (circa 6 € al mese) per il lancio;
-   Advanced (circa 22 € al mese) se si vogliono anche i Termini generati da Iubenda. Prezzi del listino da ricontrollare.
+2. **Piano di Iubenda: Essentials** (circa 5-6 € al mese, 25.000 pagine viste, fino a 20 servizi, prova di 14 giorni).
+   Il piano Free non basta: non dà il «link diretto» alla privacy policy (solo il pulsante con la finestra di Iubenda,
+   cioè uno script nel sito), tiene al massimo 3 servizi e porta il marchio di Iubenda. Advanced (circa 20-22 € al
+   mese) serve solo per i Termini generati da Iubenda. Letto sulle guide di Iubenda il 18/12/2026
+   (help 1087 «Integrazione della privacy policy via link diretto», 604 «Limitazioni del piano Free», pagina prezzi).
+   **Passi per Sergio** (nomi dei pulsanti dalle guide; le schermate per aggiungere il sito e il campo del titolare
+   non sono state viste): «Inizia gratis» e account → «Inizia la generazione» (Desco, `https://desco.games`,
+   italiano) → piano Essentials → «Modifica» sulla privacy policy: dati del titolare ed email → servizi: Cloudflare
+   (e Google Cast se c'è nell'elenco; se no il testo lo scrive l'agente) → riquadro Cookie Policy: «Attiva cookie
+   policy», solo cookie tecnici, «Salva le modifiche», **nessun banner** → «Integra» → «Link diretto» su privacy e
+   cookie policy → i due indirizzi all'agente, che li mette nell'app.
 3. **Che cosa dichiarare a Iubenda** (inventario fatto sul codice il 17/12, con gli account spenti):
    - **Hosting e rete: Cloudflare** (Workers, Durable Objects, log di Workers Logs). Cloudflare è responsabile del
      trattamento: il suo DPA si accetta dal pannello. I dati possono passare fuori dall'UE (Cloudflare aderisce al Data
