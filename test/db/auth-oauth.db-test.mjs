@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'kysely';
 import { databaseDiProva } from './aiuto.mjs';
-import { servizioEsterni, envProva, apiDiProva, Browser, ultimoCodice, consensi, GETTONE_PROVA, entraCon, erroreDi } from './aiuto-api.mjs';
+import { servizioEsterni, envProva, apiDiProva, Browser, consensi, entraCon, erroreDi, registraConLink } from './aiuto-api.mjs';
 
 let t, esterni, prova, env;
 test.before(async () => {
@@ -24,26 +24,27 @@ const RELAY = 'x7k2m9q4@privaterelay.appleid.com';
 
 const entra = (b, provider, profilo, o) => entraCon(b, esterni, provider, profilo, o);
 
-async function conPassword(email, username, { verifica = true } = {}){
+/** Un account con email e password (G27), confermato con il link se verifica. → il browser, dentro */
+async function conPassword(email, nome, { verifica = true } = {}){
   const b = nuovo();
-  const r = await b.json('/api/auth/sign-up/email', { metodo: 'POST', corpo: { email, password: 'una frase lunga e mia', username, consensi, turnstile: GETTONE_PROVA } });
-  assert.equal(r.status, 200, JSON.stringify(r.corpo));
-  if (verifica) assert.equal((await b.json('/api/auth/email-otp/verify-email', { metodo: 'POST', corpo: { email, otp: ultimoCodice(email) } })).status, 200);
+  await registraConLink(b, email, { nome, conferma: verifica });
   return b;
 }
 
-test('Google, utente nuovo: solo il nome di battesimo, niente foto né token; consensi al primo accesso', async () => {
+test('Google, utente nuovo: solo il nome di battesimo, niente foto né token; consensi e dati al primo accesso', async () => {
   const b = nuovo();
   const r = await entra(b, 'google', { sub: 'g-anna', email: 'anna@gmail.example', email_verified: true, given_name: 'Anna', name: 'Anna Maria Rossi', picture: 'https://foto.example/anna.jpg' });
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('location'), '/');
-  const [u] = await righe(sql`SELECT id, name, image, email_verified, username FROM users WHERE email = 'anna@gmail.example'`);
-  assert.deepEqual({ name: u.name, image: u.image, email_verified: u.email_verified, username: u.username }, { name: 'Anna', image: null, email_verified: true, username: null });
+  const [u] = await righe(sql`SELECT id, name, last_name, image, email_verified FROM users WHERE email = 'anna@gmail.example'`);
+  assert.deepEqual({ name: u.name, last_name: u.last_name, image: u.image, email_verified: u.email_verified }, { name: 'Anna', last_name: null, image: null, email_verified: true });
   const [a] = await righe(sql`SELECT provider_id, account_id, access_token, refresh_token, id_token, password FROM auth_accounts WHERE user_id = ${u.id}`);
   assert.deepEqual(a, { provider_id: 'google', account_id: 'g-anna', access_token: null, refresh_token: null, id_token: null, password: null });
   const io = await b.json('/api/io');
   assert.equal(io.status, 200);
-  assert.deepEqual(io.corpo.consensiMancanti, ['privacy', 'termini', 'eta_minima']);
+  assert.deepEqual(io.corpo.consensiMancanti, ['privacy', 'termini']);
+  // da Google solo il nome: cognome, data di nascita (i 14 anni), nazionalità e città si chiedono dopo (Completa i tuoi dati)
+  assert.deepEqual(io.corpo.datiMancanti, ['cognome', 'nascita', 'nazionalita', 'citta']);
   assert.deepEqual(io.corpo.accessi, ['google']);
   assert.equal(io.corpo.profilo.nome, 'Anna');
   assert.equal((await b.json('/api/io/consensi', { metodo: 'POST', corpo: consensi })).status, 200);
@@ -55,7 +56,7 @@ test('Google, utente nuovo: solo il nome di battesimo, niente foto né token; co
 });
 
 test('Google con la stessa email di un account verificato: collegamento automatico', async () => {
-  await conPassword('bea@esempio.it', 'bea');
+  await conPassword('bea@esempio.it', 'Bea');
   const b = nuovo();
   const r = await entra(b, 'google', { sub: 'g-bea', email: 'bea@esempio.it', email_verified: true, given_name: 'Bea' });
   assert.equal(r.status, 302);
@@ -64,7 +65,7 @@ test('Google con la stessa email di un account verificato: collegamento automati
 });
 
 test('Apple con l\'email vera, verificata da tutte e due le parti: collegamento automatico (solo l\'email nascosta no)', async () => {
-  await conPassword('ugo@esempio.it', 'ugo');
+  await conPassword('ugo@esempio.it', 'Ugo');
   const b = nuovo();
   const r = await entra(b, 'apple', { sub: 'a-ugo', email: 'ugo@esempio.it', email_verified: 'true', is_private_email: 'false' });
   assert.equal(r.headers.get('location'), '/', `errore: ${erroreDi(r)}`);
@@ -72,14 +73,14 @@ test('Apple con l\'email vera, verificata da tutte e due le parti: collegamento 
 });
 
 test('Google con l\'email NON verificata dal provider: niente collegamento automatico', async () => {
-  await conPassword('dino@esempio.it', 'dino');
+  await conPassword('dino@esempio.it', 'Dino');
   const r = await entra(nuovo(), 'google', { sub: 'g-dino', email: 'dino@esempio.it', email_verified: false, given_name: 'Dino' });
   assert.equal(erroreDi(r), 'account_not_linked');
 });
 
 test('Apple con l\'email nascosta: MAI collegata da sola a un account che c\'è già', async () => {
   // un account (verificato) con l'indirizzo «relay» di Apple: per esempio registrato con quell'indirizzo
-  await conPassword(RELAY, 'ellie');
+  await conPassword(RELAY, 'Ellie');
   const r = await entra(nuovo(), 'apple', { sub: 'a-ellie', email: RELAY, email_verified: 'true', is_private_email: 'true' });
   assert.equal(erroreDi(r), 'collega_dal_profilo');
   assert.deepEqual((await righe(sql`SELECT a.provider_id FROM auth_accounts a JOIN users u ON u.id = a.user_id WHERE u.email = ${RELAY}`)).map((x) => x.provider_id), ['credential']);
@@ -87,7 +88,7 @@ test('Apple con l\'email nascosta: MAI collegata da sola a un account che c\'è 
 });
 
 test('Apple con l\'email nascosta: dal profilo, da entrati, il collegamento si fa (anche con un\'email diversa)', async () => {
-  const b = await conPassword('fede@esempio.it', 'fede');
+  const b = await conPassword('fede@esempio.it', 'Fede');
   const r = await entra(b, 'apple', { sub: 'a-fede', email: 'q1w2e3r4@privaterelay.appleid.com', email_verified: 'true', is_private_email: 'true' }, { collega: true });
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('location'), '/', `errore: ${erroreDi(r)}`);

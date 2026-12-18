@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'kysely';
 import { databaseDiProva } from './aiuto.mjs';
-import { servizioEsterni, envProva, apiDiProva, Browser, ultimoCodice, consensi, GETTONE_PROVA, entraCon } from './aiuto-api.mjs';
+import { servizioEsterni, envProva, apiDiProva, Browser, consensi, datiRegistrazione, registraConLink, entraCon } from './aiuto-api.mjs';
 import { sincronizzaGiochi } from '../../services/db/src/giochi.js';
 import { scriviPartita, ErrorePartita } from '../../services/api/src/partite.js';
 import { VERSIONI_TESTI } from '../../services/api/src/consensi.js';
@@ -37,8 +37,7 @@ const cookieDi = (b) => [...b.cookie].map(([k, v]) => `${k}=${v}`).join('; ');
 
 async function registra(email, username, { conferma = true } = {}){
   const b = nuovo();
-  assert.equal((await b.json('/api/auth/sign-up/email', { metodo: 'POST', corpo: { email, password: 'una frase lunga e mia', username, consensi, turnstile: GETTONE_PROVA } })).status, 200);
-  if (conferma) assert.equal((await b.json('/api/auth/email-otp/verify-email', { metodo: 'POST', corpo: { email, otp: ultimoCodice(email) } })).status, 200);
+  await registraConLink(b, email, { nome: username, conferma });
   const [{ id }] = await righe(sql`SELECT id FROM users WHERE email = ${email}`);
   return { id, b };
 }
@@ -75,7 +74,7 @@ test('non esiste una rotta per mandare risultati: le partite le scrive solo il t
   assert.deepEqual(ROTTE.filter((r) => /partit|risultat|match|statistic/i.test(r.percorso)), []);
 });
 
-test('apertura del WebSocket: l\'utente lo dice la sessione, mai il client; solo account confermati', async () => {
+test('apertura del WebSocket: l\'utente lo dice la sessione, mai il client; anche un account non confermato (G27)', async () => {
   utenti.anna = await registra('anna@esempio.it', 'anna');
   utenti.bea = await registra('bea@esempio.it', 'bea');
   const ws = (h) => new Request('http://localhost:8787/api/tavoli/ABCDE/ws?role=p', { headers: { origin: 'http://localhost:8787', upgrade: 'websocket', ...h } });
@@ -94,12 +93,13 @@ test('apertura del WebSocket: l\'utente lo dice la sessione, mai il client; solo
   assert.deepEqual([senza.headers.get(INTESTAZIONE_UTENTE), senza.headers.get(INTESTAZIONE_SESSIONE)], [null, null]);
   assert.equal(await utenteDelTavolo(ws({ cookie: 'tavolata.session_token=falso.falso' }), env, { runtime: 'node' }), null);
   assert.equal(await utenteDelTavolo(ws({ cookie: cookieDi(utenti.anna.b) }), { ...env, ACCOUNTS: 'spenti' }, { runtime: 'node' }), null);
-  // un account NON confermato con una sessione (Google con l'email non verificata): gioca da ospite
+  // un account NON confermato con una sessione (G27: appena registrato, o Google con l'email non verificata): al tavolo
+  // è lui (può aprire un tavolo), ma le sue partite non contano finché non conferma (D5, test qui sotto)
   const g = nuovo();
   assert.equal((await entraCon(g, esterni, 'google', { sub: 'g-nc', email: 'nc@esempio.it', email_verified: false, given_name: 'Nc' })).headers.get('location'), '/');
   assert.equal((await g.json('/api/io')).status, 200, 'ha una sessione');
-  assert.equal(await utenteDelTavolo(ws({ cookie: cookieDi(g) }), env, { runtime: 'node' }), null);
   [{ id: utenti.nc }] = await righe(sql`SELECT id FROM users WHERE email = 'nc@esempio.it'`);
+  assert.equal((await utenteDelTavolo(ws({ cookie: cookieDi(g) }), env, { runtime: 'node' }))?.id, utenti.nc);
 });
 
 test('partita con un utente, un ospite e il computer: rigiocata e scritta; posti, esiti e statistiche; due volte = una', async () => {
@@ -164,7 +164,7 @@ test('solo account confermati; lo stesso utente in due posti conta una volta; so
   assert.equal(await scriviPartita(t.dbApp, soloBea, { games }), 'scritta', 'con la sessione aperta conta');
 });
 
-test('senza i consensi dei testi di oggi (primo accesso con Google, Apple o il codice; testi cambiati) si gioca da ospite', async () => {
+test('senza i consensi dei testi di oggi (primo accesso con Google o Apple, account ripreso, testi cambiati) si gioca da ospite', async () => {
   const { id } = await registra('ugo@esempio.it', 'ugo');
   const giocate = async () => (await righe(sql`SELECT count(*)::int AS n FROM match_players WHERE user_id = ${id}`))[0].n;
   // consensi ritirati: niente partite per l'account
@@ -176,11 +176,11 @@ test('senza i consensi dei testi di oggi (primo accesso con Google, Apple o il c
   assert.equal(await scriviPartita(t.dbApp, (await partita('briscola', [id], { bot: 'facile' })).p, { games }), 'senza-utenti');
   // ne manca uno solo: idem
   await righe(sql`DELETE FROM consents WHERE user_id = ${id}`);
-  await righe(sql`INSERT INTO consents (user_id, kind, version) SELECT ${id}, k, v FROM (VALUES ('privacy', ${VERSIONI_TESTI.privacy}), ('termini', ${VERSIONI_TESTI.termini})) AS x (k, v)`);
+  await righe(sql`INSERT INTO consents (user_id, kind, version) VALUES (${id}, 'privacy', ${VERSIONI_TESTI.privacy})`);
   assert.equal(await scriviPartita(t.dbApp, (await partita('briscola', [id], { bot: 'facile' })).p, { games }), 'senza-utenti');
   assert.equal(await giocate(), 0);
   // dati i consensi di oggi (POST /api/io/consensi), conta
-  await righe(sql`INSERT INTO consents (user_id, kind, version) VALUES (${id}, 'eta_minima', ${VERSIONI_TESTI.eta_minima})`);
+  await righe(sql`INSERT INTO consents (user_id, kind, version) VALUES (${id}, 'termini', ${VERSIONI_TESTI.termini})`);
   assert.equal(await scriviPartita(t.dbApp, (await partita('briscola', [id], { bot: 'facile' })).p, { games }), 'scritta');
   assert.equal(await giocate(), 1);
 });
@@ -312,15 +312,15 @@ test('server di sviluppo con gli account: registrazione, WebSocket con il cookie
       for (const c of r.headers.getSetCookie()){ const [kv] = c.split(';'); const i = kv.indexOf('='); jar.set(kv.slice(0, i), kv.slice(i + 1)); }
       return r;
     };
-    assert.equal((await chiedi('/api/auth/sign-up/email', { email: 'dora@esempio.it', password: 'una frase lunga e mia', username: 'dora', consensi })).status, 200);
+    const { turnstile: _t, ...dati } = datiRegistrazione({ email: 'dora@esempio.it', nome: 'Dora' });
+    assert.equal((await chiedi('/api/auth/sign-up/email', dati)).status, 200);
     // l'email parte dopo la risposta (in sottofondo, come waitUntil sul Worker): la si aspetta
-    const codiceDi = async (tipo, dopo = 0) => {
+    const linkDi = async (tipo, pagina, dopo = 0) => {
       let posta;
       for (let i = 0; i < 100 && !(posta = postaInviata.findLast((m) => m.a === 'dora@esempio.it' && m.tipo === tipo && m.quando >= dopo)); i++) await new Promise((ok) => setTimeout(ok, 20));
-      return posta.testo.match(/\b(\d{6})\b/)[1];
+      return posta.testo.match(new RegExp(`#/${pagina}/([A-Za-z0-9._-]+)`))[1];
     };
-    const codice = await codiceDi('email-verification');
-    assert.equal((await chiedi('/api/auth/email-otp/verify-email', { email: 'dora@esempio.it', otp: codice })).status, 200);
+    assert.equal((await chiedi(`/api/auth/verify-email?token=${await linkDi('conferma-email', 'conferma-email')}`)).status, 200);
     const [{ id }] = await righe(sql`SELECT id FROM users WHERE email = 'dora@esempio.it'`);
     // con gli account accesi per aprire un tavolo con gli amici serve entrare (G26, TAVOLI_APERTURA=account)
     const { code } = await (await chiedi('/api/tavoli', {})).json();
@@ -367,8 +367,8 @@ test('server di sviluppo con gli account: registrazione, WebSocket con il cookie
     await gioca(6);
     assert.equal(tavolo.table.phase, 'partita');
     const quando = Date.now();
-    assert.equal((await chiedi('/api/auth/email-otp/request-password-reset', { email: 'dora@esempio.it' })).status, 200);
-    assert.equal((await chiedi('/api/auth/email-otp/reset-password', { email: 'dora@esempio.it', otp: await codiceDi('forget-password', quando), password: 'un\'altra frase lunga' })).status, 200);
+    assert.equal((await chiedi('/api/auth/request-password-reset', { email: 'dora@esempio.it' })).status, 200);
+    assert.equal((await chiedi('/api/auth/reset-password', { token: await linkDi('nuova-password', 'nuova-password', quando), newPassword: 'un\'altra frase lunga' })).status, 200);
     assert.equal((await righe(sql`SELECT count(*)::int AS n FROM sessions WHERE user_id = ${id}`))[0].n, 0, 'sessioni chiuse');
     await gioca();
     await scritto();

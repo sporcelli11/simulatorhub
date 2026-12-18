@@ -59,7 +59,7 @@ export function servizioEsterni(){
 export function envProva(urlApp, extra = {}){
   return {
     APP_ENV: 'prova', ACCOUNTS: 'accesi', AUTH_URL: SITO, AUTH_SECRET: SEGRETO, CANCELLAZIONI_CHIAVE: CHIAVE_CANCELLAZIONI, DATABASE_URL: urlApp,
-    EMAIL_PROVIDER: 'registro', ACCESSI: 'password,codice,google,apple',
+    EMAIL_PROVIDER: 'registro', ACCESSI: 'password,google,apple',
     GOOGLE_CLIENT_ID: 'google-id', GOOGLE_CLIENT_SECRET: 'google-segreto', APPLE_CLIENT_ID: 'apple-id', APPLE_CLIENT_SECRET: 'apple-segreto',
     TURNSTILE: 'acceso', TURNSTILE_SITE_KEY: TURNSTILE_PROVA.sito, TURNSTILE_SECRET_KEY: TURNSTILE_PROVA.segreto, HIBP: 'acceso',
     ...extra,
@@ -101,13 +101,20 @@ export class Browser {
   async json(percorso, opzioni){ const r = await this.chiedi(percorso, opzioni); return { status: r.status, corpo: await r.json().catch(() => null), r }; }
 }
 
-/** L'ultimo codice di 6 cifre mandato a un indirizzo (modo «registro»). */
-export function ultimoCodice(email){
-  const m = [...postaInviata].reverse().find((x) => x.a === email);
-  return m?.testo.match(/\b(\d{6})\b/)?.[1] ?? null;
+/** L'ultima email mandata a un indirizzo (modo «registro»), se c'è. */
+export const ultimaEmail = (email, tipo) => [...postaInviata].reverse().find((x) => x.a === email && (!tipo || x.tipo === tipo)) || null;
+/** Il gettone dell'ultimo link mandato a un indirizzo: «conferma-email» (anche per il nuovo indirizzo) o «nuova-password». */
+export function ultimoLink(email, pagina = 'conferma-email'){
+  const m = [...postaInviata].reverse().find((x) => x.a === email && x.testo.includes(`#/${pagina}/`));
+  return m?.testo.match(new RegExp(`#/${pagina}/([A-Za-z0-9._-]+)`))?.[1] ?? null;
 }
 
-export const consensi = { privacy: true, termini: true, eta: true };
+export const consensi = { privacy: true, termini: true };
+/** I dati di una registrazione che va bene (G27): si cambia solo quello che serve alla prova. */
+export const datiRegistrazione = (extra = {}) => ({
+  nome: 'Anna Maria', cognome: 'Rossi', nascita: '1990-05-12', nazionalita: 'IT', citta: 'Bologna',
+  email: 'anna@esempio.it', password: 'una frase lunga e mia', consensi, turnstile: GETTONE_PROVA, ...extra,
+});
 
 /**
  * Il giro completo con Google o Apple: avvio dal sito → (provider finto) → ritorno. Restituisce la risposta finale
@@ -130,3 +137,15 @@ export async function entraCon(b, esterni, provider, profilo, { collega = false,
   return b.chiedi(`/api/auth/callback/${provider}?code=codice-google&state=${encodeURIComponent(state)}`);
 }
 export const erroreDi = (r) => new URL(r.headers.get('location'), SITO).searchParams.get('error');
+
+/** Registra un account con i dati di datiRegistrazione (nome al tavolo = nome) e, se conferma, tocca il link
+ *  dell'email. Il browser resta dentro (dopo la registrazione si è già entrati, G27). → il corpo della registrazione */
+export async function registraConLink(b, email, { nome = 'Anna', conferma = true, ...extra } = {}){
+  const r = await b.json('/api/auth/sign-up/email', { metodo: 'POST', corpo: datiRegistrazione({ email, nome, ...extra }) });
+  assert.equal(r.status, 200, JSON.stringify(r.corpo));
+  if (conferma){
+    const c = await b.json(`/api/auth/verify-email?token=${ultimoLink(email)}`);
+    assert.equal(c.status, 200, JSON.stringify(c.corpo));
+  }
+  return r.corpo;
+}

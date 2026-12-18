@@ -151,8 +151,9 @@ test('leggiFileVariabili: formato di .dev.vars; l\'esempio nel repository ha sol
 
 test('config: modi di entrare accesi uno per uno; Google e Apple solo con le credenziali', () => {
   const svil = { ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://localhost:8787' };
-  assert.deepEqual([...leggiConfig(svil).auth.accessi], ['password', 'codice']);          // predefinito
-  assert.deepEqual([...leggiConfig({ ...svil, ACCESSI: 'codice' }).auth.accessi], ['codice']);
+  assert.deepEqual([...leggiConfig(svil).auth.accessi], ['password']);                    // predefinito (G27)
+  assert.match(problemi({ ...svil, ACCESSI: 'password,codice' }).join(), /codice via email è stato tolto con G27/);
+  assert.match(problemi({ ...svil, ACCESSI: 'google', GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' }).join(), /deve comprendere password/);
   assert.match(problemi({ ...svil, ACCESSI: 'password,facebook' }).join(), /facebook/);
   assert.match(problemi({ ...svil, ACCESSI: 'google' }).join(), /GOOGLE_CLIENT_ID/);
   assert.match(problemi({ ...svil, ACCESSI: 'apple' }).join(), /APPLE_CLIENT_ID/);

@@ -5,10 +5,11 @@ import { sql } from 'kysely';
 export const CONSERVAZIONE = Object.freeze({
   eventiSicurezzaGiorni: 90,
   tentativiAccessoGiorni: 1,
-  // registrati con la password che non hanno mai confermato l'email: dopo un giorno l'account sparisce (si può rifare;
-  // e chi registra l'email di un altro non tiene occupato quell'indirizzo)
-  nonConfermatiGiorni: 1,
-  // entrati con Google, Apple o il codice che non hanno mai dato i consensi: dopo una settimana l'account sparisce
+  // registrati che non hanno mai confermato l'email: dopo 7 giorni l'account sparisce (G27: dopo la registrazione si
+  // gioca subito, il link vale 3 giorni e si può chiedere di nuovo; chi registra l'email di un altro non tiene occupato
+  // quell'indirizzo per sempre). Lo dice l'email di conferma
+  nonConfermatiGiorni: 7,
+  // entrati con Google o Apple che non hanno mai dato i consensi: dopo una settimana l'account sparisce
   senzaConsensiGiorni: 7,
   // registro delle cancellazioni: serve finché può esistere un backup di prima della cancellazione (30 giorni) più un
   // margine

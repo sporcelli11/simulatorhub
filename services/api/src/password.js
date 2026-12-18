@@ -9,14 +9,17 @@
 // Formato salvato: scrypt$N$r$p$sale$chiave (sale e chiave in base64url). I parametri stanno nella stringa: se un
 // giorno cambiano, le impronte vecchie restano leggibili.
 //
-// Regole (NIST SP 800-63B revisione 4, per una password usata da sola, senza secondo fattore): minimo 15 caratteri,
-// massimo 128, nessuna regola di composizione (niente «una maiuscola e un numero»); la password si normalizza in NFKC;
-// si rifiutano quelle già uscite in violazioni note (Have I Been Pwned). Il codice via email resta la strada facile.
+// Regole (G27, 18/12/2026: «come ci si aspetta da qualsiasi piattaforma»): minimo 8 caratteri e massimo 128, come
+// chiede OWASP ASVS 5.0 (6.2.1, 6.2.9), nessuna regola di composizione (niente «una maiuscola e un numero»); la
+// password si normalizza in NFKC; si rifiutano quelle già uscite in violazioni note (Have I Been Pwned), e dopo 10
+// tentativi sbagliati l'account si ferma per 15 minuti (blocco-accessi.js). Prima di G27 il minimo era 15 (NIST SP
+// 800-63B rev. 4 per una password senza secondo fattore): Sergio ha chiesto la registrazione che le persone conoscono.
+// I limiti stanno in packages/giocatore/src/anagrafica.js, gli stessi del modulo nel telefono.
 import { scrypt, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
+import { PASSWORD_MIN, PASSWORD_MAX } from '../../../packages/giocatore/src/anagrafica.js';
 
+export { PASSWORD_MIN, PASSWORD_MAX };
 export const PROFILO_SCRYPT = Object.freeze({ N: 2 ** 14, r: 8, p: 5, lunghezza: 32, sale: 16 });
-export const PASSWORD_MIN = 15;
-export const PASSWORD_MAX = 128;
 
 const b64 = (buf) => Buffer.from(buf).toString('base64url');
 const memoria = (N, r) => 128 * N * r + 1024 * 1024;

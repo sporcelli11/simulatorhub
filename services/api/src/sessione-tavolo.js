@@ -3,10 +3,12 @@
 // con quello che legge qui: l'id dell'utente e l'impronta (SHA-256) dell'id della sessione, mai il token. Il client non
 // può dire chi è. A fine partita la scrittura conta il posto per l'utente solo se quella sessione è ancora aperta
 // (services/api/src/partite.js): uscita, cancellazione, nuova password con il codice chiudono anche i tavoli aperti.
-// Solo gli account confermati (email verificata); senza account, con gli account spenti o con qualunque errore si
-// gioca come ospite (il gioco non si ferma mai per gli account).
+// Ogni account entrato, anche con l'email ancora da confermare (G27: dopo la registrazione si gioca subito; le partite
+// contano nelle statistiche solo da confermati, partite.js); senza account, con gli account spenti o con qualunque
+// errore si gioca come ospite (il gioco non si ferma mai per gli account).
 // Per APRIRE un tavolo con gli amici (G26, POST /api/tavoli con TAVOLI_APERTURA=account) servono anche i consensi di
-// oggi (opzione consensi): chi deve ancora accettare informativa e termini non apre tavoli.
+// oggi e la data di nascita (opzione consensi): chi deve ancora accettare informativa e termini, o completare i dati
+// (account preso in possesso), non apre tavoli.
 import { statoConfig } from './config.js';
 import { creaRegistro } from './registro.js';
 import { creaServizi } from './servizi.js';
@@ -29,7 +31,7 @@ export const haCookieDiSessione = (headers) => /(?:^|;\s*)(?:__Secure-)?tavolata
 /**
  * @param {Request} request la richiesta di apertura del WebSocket
  * @param {{ runtime?: string, consensi?: boolean }} [opzioni] consensi: chiede anche i consensi di oggi (apertura di un tavolo)
- * @returns {Promise<{ id: string, sessione: string }|null>} utente confermato e impronta della sessione, oppure null (ospite)
+ * @returns {Promise<{ id: string, sessione: string }|null>} utente entrato e impronta della sessione, oppure null (ospite)
  */
 export async function utenteDelTavolo(request, env, { runtime = 'worker', scrivi, fetch, consensi = false } = {}){
   if (!haCookieDiSessione(request.headers)) return null;
@@ -40,10 +42,12 @@ export async function utenteDelTavolo(request, env, { runtime = 'worker', scrivi
   try {
     servizi = await creaServizi({ ...(fetch ? { fetch } : {}) })({ config: s.config, env, request, log, ctx: {}, ip: null });
     const x = await servizi.sessione();
-    if (!x?.utente?.emailVerified || !ID_UTENTE.test(x.utente.id) || !x.sessione?.id) return null;
+    if (!x?.utente?.id || !ID_UTENTE.test(x.utente.id) || !x.sessione?.id) return null;
     if (consensi){
       const r = await sql`SELECT kind, version, accepted_at, withdrawn_at FROM consents WHERE user_id = ${x.utente.id}`.execute(servizi.db);
       if (consensiMancanti(r.rows).length) return null;
+      const d = await sql`SELECT birth_date FROM users WHERE id = ${x.utente.id}`.execute(servizi.db);
+      if (!d.rows[0]?.birth_date) return null;
     }
     return { id: x.utente.id, sessione: await improntaSessione(x.sessione.id) };
   } catch (e){

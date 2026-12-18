@@ -2,40 +2,42 @@
 // Ogni rotta passa prima dal router (limiti per IP, Origin, tipo e dimensione del corpo, sessione e permesso) e poi
 // dai controlli di questa tabella:
 //   modo       · il modo di entrare deve essere acceso (ACCESSI), altrimenti 404
-//   turnstile  · registrazione e richieste di codici: verifica lato server del gettone del widget
-//   prima/dopo · contatori per account (blocco dopo troppe password sbagliate, codici per email all'ora),
-//                password compromesse (Have I Been Pwned), consensi della registrazione, eventi di sicurezza
-// Il corpo che arriva a Better Auth è quello del client senza i nostri campi (turnstile, consensi).
-// Contratto per l'interfaccia: docs/piattaforma/08-api.md.
+//   turnstile  · registrazione e «Password dimenticata?»: verifica lato server del gettone del widget
+//   prima/dopo · dati della registrazione (anagrafica.js), contatori per account (blocco dopo troppe password
+//                sbagliate, link per email all'ora), password compromesse (Have I Been Pwned), consensi, eventi
+// Il corpo che arriva a Better Auth è quello del client senza i nostri campi (turnstile, consensi, dati personali).
+// Accesso come nelle piattaforme comuni (G27): Accedi con email e password, Registrati con un modulo solo, link per
+// confermare l'email e per la password nuova. Contratto per l'interfaccia: docs/piattaforma/08-api.md.
 import { z } from 'zod';
-import { generateRandomString } from 'better-auth/crypto';
+import { sql } from 'kysely';
 import { PUBBLICO } from './permessi.js';
-import { errore, tipoDi, json } from './http.js';
+import { errore, tipoDi } from './http.js';
 import { schemaConsensi } from './consensi.js';
 import { verificaTurnstile } from './turnstile.js';
 import { volteCompromessa } from './password.js';
 import { chiaveConto, bloccato, segnaErrore, azzera, contaUso } from './blocco-accessi.js';
-import { prendiPossesso, contoDaEmail, sessioneFresca, DURATE, idCodiceCambio, improntaCodice, cambiaEmailTogliendoNonConfermato } from './auth.js';
-import { emailCambiata, emailCodice } from './email.js';
+import { prendiPossesso, contoDaLinkPassword, passwordGiusta } from './auth.js';
+import { emailCambiata, leggiGettoneEmail } from './email.js';
+import { anagraficaPulita, erroriAnagrafica, erroreCampo, EMAIL_MAX, PASSWORD_MAX } from '../../../packages/giocatore/src/anagrafica.js';
 
 const BASE = '/api/auth';
 const PROVIDER = z.enum(['google', 'apple']);
 const testoCorto = (max) => z.string().max(max);
+const indirizzo = () => z.string().trim().toLowerCase().max(EMAIL_MAX);
+/** Dove tornare dopo il link (solo una pagina di Desco: niente indirizzi di altri siti). */
+const ritorno = z.string().max(200).regex(/^\/(?!\/)[^\s]*$/).optional();
 
-const schemaRegistrazione = z.looseObject({
-  email: testoCorto(254), password: testoCorto(256), username: z.string().min(3).max(20),
-  name: testoCorto(64).optional(), consensi: schemaConsensi, turnstile: testoCorto(2048).optional(),
+const schemaRegistrazione = z.strictObject({
+  nome: testoCorto(100), cognome: testoCorto(100), nascita: testoCorto(10), nazionalita: testoCorto(2), citta: testoCorto(160),
+  email: indirizzo(), password: testoCorto(PASSWORD_MAX * 4), consensi: schemaConsensi, turnstile: testoCorto(2048).optional(),
 });
-const schemaEntraEmail = z.looseObject({ email: testoCorto(254), password: testoCorto(256) });
-const schemaEntraNome = z.looseObject({ username: testoCorto(40), password: testoCorto(256) });
-const schemaCodice = z.looseObject({ email: testoCorto(254), type: z.enum(['sign-in', 'email-verification', 'forget-password']), turnstile: testoCorto(2048).optional() });
-const schemaEmailTurnstile = z.looseObject({ email: testoCorto(254), turnstile: testoCorto(2048).optional() });
+const schemaEntra = z.strictObject({ email: indirizzo(), password: testoCorto(PASSWORD_MAX * 4), rememberMe: z.boolean().optional() });
+const schemaRimanda = z.strictObject({ email: indirizzo().optional(), callbackURL: ritorno });
+const schemaDimenticata = z.strictObject({ email: indirizzo(), turnstile: testoCorto(2048).optional() });
+const schemaReimposta = z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/), newPassword: testoCorto(PASSWORD_MAX * 4) });
+const schemaCambiaPassword = z.strictObject({ currentPassword: testoCorto(PASSWORD_MAX * 4), newPassword: testoCorto(PASSWORD_MAX * 4), revokeOtherSessions: z.boolean().optional() });
+const schemaCambiaEmail = z.strictObject({ newEmail: indirizzo(), password: testoCorto(PASSWORD_MAX * 4).optional(), callbackURL: ritorno });
 const schemaSocial = z.looseObject({ provider: PROVIDER });
-const schemaNuovaPassword = z.looseObject({ newPassword: testoCorto(256) });
-const schemaReimposta = z.looseObject({ email: testoCorto(254), password: testoCorto(256) });
-const schemaEntraCodice = z.looseObject({ email: testoCorto(254), otp: testoCorto(12) });
-const schemaChiediEmail = z.looseObject({ newEmail: testoCorto(254), turnstile: testoCorto(2048).optional() });
-const schemaCambiaEmail = z.looseObject({ newEmail: testoCorto(254), otp: testoCorto(12) });
 
 const modoAcceso = (config, modo) => config.auth.accessi.includes(modo);
 
@@ -46,7 +48,8 @@ async function inoltra(c){
   let body;
   if (c.metodo !== 'GET'){
     if (!c.testo || tipoDi(c.request) === 'application/json'){
-      const { turnstile: _t, consensi: _c, ...resto } = c.corpo || {};
+      // i nostri campi restano qui: Better Auth riceve solo i suoi
+      const { turnstile: _t, consensi: _c, nome: _n, cognome: _co, nascita: _na, nazionalita: _nz, citta: _ci, ...resto } = c.corpo || {};
       body = JSON.stringify(resto);
       h.set('content-type', 'application/json');
     } else body = c.testo;                                    // modulo (ritorno di Apple in form_post)
@@ -59,8 +62,7 @@ async function inoltra(c){
  * @param {{ permesso?: string, limite?: 'api'|'sensibile', modo?: string|((c: object) => string|null), corpo?: object,
  *           turnstile?: boolean, prima?: (c: object) => Promise<any>, dopo?: (c: object, r: Response, x: any) => Promise<Response|void>,
  *           tipi?: string[], origini?: string[] }} [o]
- * dopo può restituire un'altra risposta al posto di quella di Better Auth (cambio dell'email verso un account non
- * confermato).
+ * dopo può restituire un'altra risposta al posto di quella di Better Auth.
  */
 function rotta(metodo, sotto, o = {}){
   return {
@@ -86,12 +88,14 @@ function rotta(metodo, sotto, o = {}){
 /** Password già uscita in violazioni note (k-anonimità: esce solo l'inizio dello SHA-1). Se il servizio non
  * risponde si va avanti (lo si scrive nel registro): non deve impedire di registrarsi. */
 const controllaPassword = (campo) => async (c) => {
+  const regola = erroreCampo('password', c.corpo[campo]);
+  if (regola) throw errore('dati-non-validi', { campi: [{ campo, messaggio: regola }] }, regola);
   if (!c.config.passwordCompromesse) return;
   let volte = 0;
   try { volte = await volteCompromessa(c.corpo[campo], { fetch: c.servizi.fetch }); }
   catch (e){ c.log.avviso('pwned-passwords-non-raggiungibile', { nome: e?.name }); }
   if (volte > 0) throw errore('dati-non-validi', { campi: [{ campo, messaggio: 'compromessa' }] },
-    'Questa password compare in violazioni di altri siti: scegline un’altra.');
+    'Questa password compare tra quelle rubate ad altri siti: scegline un’altra.');
 };
 
 /** Account bloccato dopo troppe password sbagliate (vale anche per email inesistenti: non si capisce chi c'è). */
@@ -105,17 +109,10 @@ async function contaEsito(c, r, chiave){
   else if (r.ok) await azzera(c.servizi.db, chiave);
 }
 
-/** Al più 5 codici all'ora per la stessa email (per il cambio dell'email: il nuovo indirizzo). */
-async function limiteCodici(c, campo = 'email'){
-  const chiave = await chiaveConto('codici', c.corpo[campo], c.config.auth.segreto);
-  if (!(await contaUso(c.servizi.db, chiave))){ c.log.avviso('codici-troppi'); throw errore('troppe-richieste', { riprovaTra: 3600 }); }
-}
-
-/** Cambio dell'email, primo passo: sessione fresca (come per cancellare l'account: chi trova un telefono sbloccato
- * non si porta via l'account cambiandone l'email), poi gli stessi limiti degli altri codici. */
-async function chiediCambioEmail(c){
-  if (!sessioneFresca(c.sessione)) throw errore('riverifica', { minuti: DURATE.frescaMinuti });
-  await limiteCodici(c, 'newEmail');
+/** Al più 5 email all'ora per lo stesso indirizzo (conferma, password nuova, nuovo indirizzo). */
+async function limiteEmail(c, email){
+  const chiave = await chiaveConto('codici', email, c.config.auth.segreto);
+  if (!(await contaUso(c.servizi.db, chiave))){ c.log.avviso('email-troppe'); throw errore('troppe-richieste', { riprovaTra: 3600 }); }
 }
 
 /** Un'email che parte in sottofondo (nel Worker con waitUntil); se non parte lo si scrive nel registro, senza
@@ -125,105 +122,130 @@ async function spedisci(c, messaggio, cosa){
   if (c.servizi.inSottofondo) c.servizi.inSottofondo(invio); else await invio;
 }
 
-/** Cambio dell'email, primo passo fatto. La risposta resta sempre quella di Better Auth ({ success: true }), in tutti
- * e tre i casi: indirizzo libero (Better Auth manda il codice), di un account confermato (nessun codice), di un
- * account NON confermato. In quest'ultimo caso Better Auth non manda il codice: lo si manda qui, salvato come i suoi
- * (stesso identificativo, impronta, scadenza, tentativi), perché nessuno ha dimostrato di avere quell'email (come per
- * la presa di possesso). Con il codice giusto quell'account se ne va (cambioEmailFatto). */
-async function codiceCambioEmail(c, r){
-  if (!r.ok) return;
-  c.servizi.evento('cambio_email_chiesto', c.utente.id);
-  const nuova = c.corpo.newEmail.toLowerCase();
-  const conto = await contoDaEmail(c.servizi.db, nuova);
-  if (!conto || conto.confermato || conto.id === c.utente.id) return;
-  const codice = generateRandomString(6, '0-9');
-  const { internalAdapter } = await c.servizi.auth.$context;
-  await internalAdapter.createVerificationValue({
-    identifier: idCodiceCambio(c.utente.id, nuova), value: `${await improntaCodice(codice)}:0`,
-    expiresAt: new Date(Date.now() + DURATE.codiceMinuti * 60_000),
-  });
-  await spedisci(c, { a: nuova, tipo: 'change-email', ...emailCodice('change-email', codice) }, 'codice-cambio-email-non-inviato');
-}
-
-/** Cambio dell'email, secondo passo. Se il nuovo indirizzo ha un altro account, Better Auth controlla il codice e,
- * se è giusto, risponde «Email already in use» senza cambiare niente: se quell'account NON è confermato, qui se ne va
- * (in una transazione con il cambio: cambiaEmailTogliendoNonConfermato) e la risposta diventa quella di un cambio
- * riuscito. Un codice sbagliato ha la risposta di sempre e non tocca niente. Poi, se il cambio è fatto: evento e
- * avviso al VECCHIO indirizzo (se non è stato il titolare, lo sa subito). */
-async function cambioEmailFatto(c, r, vecchia){
-  let risposta = r;
-  if (r.status === 400 && (await r.clone().json().catch(() => null))?.message === 'Email already in use'){
-    const fatto = await cambiaEmailTogliendoNonConfermato(c.servizi.db, c.utente.id, c.corpo.newEmail.toLowerCase());
-    if (fatto){
-      if (fatto.tolto) c.servizi.evento('non_confermato_tolto', c.utente.id, { modo: 'cambio-email' });
-      risposta = json({ success: true });
-    }
-  }
-  if (!risposta.ok) return;
-  c.servizi.evento('email_cambiata', c.utente.id);
-  await spedisci(c, { a: vecchia, tipo: 'email-cambiata', ...emailCambiata(c.corpo.newEmail.toLowerCase()) }, 'avviso-email-cambiata-non-inviato');
-  return risposta === r ? undefined : risposta;
-}
-
 const evento = (kind) => async (c, r) => {
   if (!r.ok) return;
   const s = await c.servizi.sessione().catch(() => null);
   c.servizi.evento(kind, s?.utente?.id ?? null);
 };
 
-/** Presa di possesso (vedi prendiPossesso in auth.js): prima si guarda se l'account c'è e non è confermato (solo una
- * lettura: con un codice sbagliato non cambia nulla), dopo il codice giusto lo si tratta come un account nuovo. */
-const guardaConto = async (c) => contoDaEmail(c.servizi.db, c.corpo.email);
-const possesso = (modo, opzioni) => async (c, r, conto) => {
-  if (!r.ok || !conto || conto.confermato) return;
-  await prendiPossesso(c.servizi.db, conto.id, opzioni);
-  c.servizi.evento('presa_di_possesso', conto.id, { modo });
-};
-
+/** Registrazione: tutti i campi controllati qui (le stesse regole del modulo, anagrafica.js), poi la password. I dati
+ * personali e i consensi vanno all'hook che crea l'utente (auth.js), il nome a Better Auth. */
 async function registrazione(c){
+  const a = anagraficaPulita(c.corpo), errori = erroriAnagrafica(a);
+  const email = erroreCampo('email', c.corpo.email);
+  if (email) errori.email = email;
+  const campi = Object.entries(errori).map(([campo, messaggio]) => ({ campo, messaggio }));
+  if (campi.length) throw errore('dati-non-validi', { campi }, campi[0].messaggio);
   await controllaPassword('password')(c);
-  c.corpo.name ??= '';                                    // il nome non serve per registrarsi (Better Auth lo vuole)
-  c.servizi.stato.consensi = true;                        // l'hook che crea l'utente scrive consensi e profilo
+  c.corpo.name = a.nome;
+  c.servizi.stato.anagrafica = a;
+  c.servizi.stato.consensi = { marketing: c.corpo.consensi.marketing === true };
+}
+
+/** Accedi: un'email scritta male non arriva nemmeno al database. */
+async function accesso(c){
+  const e = erroreCampo('email', c.corpo.email);
+  if (e) throw errore('dati-non-validi', { campi: [{ campo: 'email', messaggio: e }] }, e);
+  return controllaBlocco('email')(c);
+}
+
+/** «Manda di nuovo» il link per confermare l'email: per chi è dentro, al suo indirizzo (non a uno scritto nel corpo). */
+async function rimanda(c){
+  if (c.utente.emailVerified) throw errore('dati-non-validi', {}, 'La tua email è già confermata.');
+  c.corpo.email = c.utente.email;
+  await limiteEmail(c, c.utente.email);
+}
+
+/** Password dimenticata: al più 5 link all'ora per indirizzo (la risposta è la stessa se l'account non c'è). */
+async function dimenticata(c){
+  const e = erroreCampo('email', c.corpo.email);
+  if (e) throw errore('dati-non-validi', { campi: [{ campo: 'email', messaggio: e }] }, e);
+  await limiteEmail(c, c.corpo.email);
+}
+
+/** Password nuova con il link: si guarda prima di chi è il link (solo una lettura: con un link sbagliato non cambia
+ * niente). Dopo: se l'account NON era confermato, chi ha il link ha dimostrato di avere l'email e ne prende possesso
+ * come di un account nuovo, tenendo solo la password appena scelta (auth.js, prendiPossesso); se era confermato,
+ * l'email resta confermata e le sessioni sono già chiuse da Better Auth. */
+async function primaDelLink(c){
+  await controllaPassword('newPassword')(c);
+  return contoDaLinkPassword(c.servizi.db, c.corpo.token);
+}
+async function dopoIlLink(c, r, conto){
+  if (!r.ok || !conto) return;
+  c.servizi.evento('password_reimpostata', conto.id);
+  if (!conto.confermato){
+    await prendiPossesso(c.servizi.db, conto.id, { tieniPassword: true });
+    c.servizi.evento('presa_di_possesso', conto.id, { modo: 'nuova-password' });
+  }
+}
+
+/** Il link per confermare l'email (o il nuovo indirizzo). Prima si legge che cosa porta (solo per sapere dopo se era un
+ * cambio d'indirizzo: lo controlla Better Auth); dopo, se l'indirizzo è cambiato, è confermato (chi ha toccato il link
+ * l'ha dimostrato) e il vecchio indirizzo riceve l'avviso. */
+async function primaDellaConferma(c){
+  const g = leggiGettoneEmail(c.url.searchParams.get('token'));
+  if (!(g?.updateTo && g.requestType === 'change-email-verification' && g.userId)) return null;
+  const cambio = { vecchia: String(g.email), nuova: String(g.updateTo).toLowerCase(), id: String(g.userId) };
+  // Il link non è nel database (è firmato) e Better Auth non chiede di essere dentro: un link chiesto PRIMA di una presa
+  // di possesso o di una password nuova non vale più. Senza questo, chi aveva registrato l'email di un altro poteva
+  // chiedere il cambio verso un suo indirizzo, aspettare che il vero titolare riprendesse l'account e poi toccare il link.
+  // (iat è al secondo: un evento nello stesso secondo del link non si sa se viene prima o dopo, e non lo ferma)
+  if (Number.isFinite(g.iat)){
+    const dopo = await sql`SELECT 1 FROM security_events WHERE user_id = ${cambio.id} AND occurred_at >= to_timestamp(${g.iat + 1})
+      AND kind IN ('presa_di_possesso', 'password_reimpostata', 'password_cambiata') LIMIT 1`.execute(c.servizi.db);
+    if (dopo.rows.length) throw errore('link-scaduto');
+  }
+  return cambio;
+}
+async function dopoLaConferma(c, r, cambio){
+  if (!r.ok) return;
+  if (!cambio){ c.servizi.evento('email_confermata'); return; }
+  await c.servizi.db.updateTable('users').set({ email_verified: true }).where('id', '=', cambio.id).where('email', '=', cambio.nuova).execute();
+  c.servizi.evento('email_cambiata', cambio.id);
+  await spedisci(c, { a: cambio.vecchia, tipo: 'email-cambiata', ...emailCambiata(cambio.nuova) }, 'avviso-email-cambiata-non-inviato');
+}
+
+/** Cambio dell'email (art. 16 GDPR, rettifica): si scrive la password, come per ogni cambio importante. Un account
+ * senza password (Google, Apple) deve essere entrato da poco (sessione fresca, controllata da Better Auth). Al più 5
+ * link all'ora per indirizzo nuovo. */
+async function passwordPerEmail(c){
+  const giusta = await passwordGiusta(c.servizi.db, c.utente.id, c.corpo.password);
+  if (giusta === false) throw errore('password-sbagliata');
+  const e = erroreCampo('email', c.corpo.newEmail);
+  if (e) throw errore('dati-non-validi', { campi: [{ campo: 'newEmail', messaggio: e }] }, e);
+  await limiteEmail(c, c.corpo.newEmail);
+  delete c.corpo.password;                                 // a Better Auth non serve
 }
 
 export const ROTTE_AUTH = Object.freeze([
   rotta('GET', '/get-session', { limite: 'api' }),
   rotta('POST', '/sign-out', { limite: 'api' }),
-  // email + nome utente + password (l'email si conferma con il codice di 6 cifre)
-  rotta('POST', '/sign-up/email', { modo: 'password', corpo: schemaRegistrazione, turnstile: true, prima: registrazione }),
-  rotta('POST', '/sign-in/email', { modo: 'password', corpo: schemaEntraEmail, prima: controllaBlocco('email'), dopo: contaEsito }),
-  rotta('POST', '/sign-in/username', { modo: 'password', corpo: schemaEntraNome, prima: controllaBlocco('username'), dopo: contaEsito }),
-  rotta('POST', '/is-username-available', { modo: 'password', corpo: z.looseObject({ username: testoCorto(40) }) }),
-  rotta('POST', '/change-password', { modo: 'password', permesso: 'io:modifica', corpo: schemaNuovaPassword, prima: controllaPassword('newPassword'), dopo: evento('password_cambiata') }),
-  // cambio dell'email (art. 16 GDPR, rettifica): codice al nuovo indirizzo, poi avviso al vecchio. Vale con qualunque
-  // modo di entrare: è un diritto, non un modo di entrare
-  rotta('POST', '/email-otp/request-email-change', { permesso: 'io:modifica', corpo: schemaChiediEmail, turnstile: true, prima: chiediCambioEmail, dopo: codiceCambioEmail }),
-  rotta('POST', '/email-otp/change-email', { permesso: 'io:modifica', corpo: schemaCambiaEmail, prima: (c) => c.utente.email, dopo: cambioEmailFatto }),
-  // codici di 6 cifre via email: entrare senza password, confermare l'email, scegliere una nuova password
-  rotta('POST', '/email-otp/send-verification-otp', { corpo: schemaCodice, turnstile: true, prima: limiteCodici,
-    modo: (c) => (c.corpo.type === 'sign-in' ? 'codice' : c.corpo.type === 'forget-password' ? 'password' : null) }),
-  rotta('POST', '/email-otp/verify-email'),
-  // codice giusto su un account non confermato: Better Auth toglie già modi di entrare e sessioni vecchie (e apre quella
-  // del titolare); qui si azzera il resto
-  rotta('POST', '/sign-in/email-otp', { modo: 'codice', corpo: schemaEntraCodice, prima: guardaConto, dopo: possesso('codice', { chiudiSessioni: false }) }),
-  rotta('POST', '/email-otp/request-password-reset', { modo: 'password', corpo: schemaEmailTurnstile, turnstile: true, prima: limiteCodici }),
-  // nuova password con il codice: su un account non confermato resta solo la password appena scelta dal titolare
-  rotta('POST', '/email-otp/reset-password', { modo: 'password', corpo: schemaReimposta,
-    prima: async (c) => { await controllaPassword('password')(c); return guardaConto(c); },
-    dopo: async (c, r, conto) => { if (r.ok) c.servizi.evento('password_reimpostata', conto?.id ?? null); await possesso('nuova-password', { tieniPassword: true })(c, r, conto); } }),
-  // Google e Apple
+  // Registrati: un modulo solo; dopo si è dentro, e il link per confermare l'email parte da solo
+  rotta('POST', '/sign-up/email', { modo: 'password', corpo: schemaRegistrazione, turnstile: true, prima: registrazione, dopo: evento('registrato') }),
+  // Accedi: email e password (blocco dopo 10 password sbagliate in 15 minuti)
+  rotta('POST', '/sign-in/email', { modo: 'password', corpo: schemaEntra, prima: accesso, dopo: contaEsito }),
+  // conferma dell'email: il link porta a #/conferma-email/<gettone>, la pagina chiama questa rotta
+  rotta('GET', '/verify-email', { prima: primaDellaConferma, dopo: dopoLaConferma }),
+  rotta('POST', '/send-verification-email', { permesso: 'io:modifica', corpo: schemaRimanda, prima: rimanda }),
+  // Password dimenticata?: un link per email; la pagina della password nuova manda il gettone con la password
+  rotta('POST', '/request-password-reset', { modo: 'password', corpo: schemaDimenticata, turnstile: true, prima: dimenticata }),
+  rotta('POST', '/reset-password', { modo: 'password', corpo: schemaReimposta, prima: primaDelLink, dopo: dopoIlLink }),
+  // dal profilo: password e email
+  rotta('POST', '/change-password', { modo: 'password', permesso: 'io:modifica', corpo: schemaCambiaPassword, prima: controllaPassword('newPassword'), dopo: evento('password_cambiata') }),
+  rotta('POST', '/change-email', { permesso: 'io:modifica', corpo: schemaCambiaEmail, prima: passwordPerEmail, dopo: evento('cambio_email_chiesto') }),
+  // Google e Apple (spenti finché ACCESSI non li accende: strade in più, mai le sole)
   rotta('POST', '/sign-in/social', { modo: (c) => c.corpo.provider, corpo: schemaSocial }),
   rotta('GET', '/callback/:id', { modo: (c) => (PROVIDER.safeParse(c.params.id).success ? c.params.id : 'nessuno') }),
   // Apple torna con un modulo in POST da appleid.apple.com (form_post); Better Auth lo rigira in GET
   rotta('POST', '/callback/:id', { modo: (c) => (c.params.id === 'apple' ? 'apple' : 'nessuno'), tipi: ['application/x-www-form-urlencoded'], origini: ['https://appleid.apple.com'] }),
-  // dal profilo: collegare un altro modo di entrare, vedere e chiudere le sessioni
   rotta('POST', '/link-social', { modo: (c) => c.corpo.provider, corpo: schemaSocial, permesso: 'io:modifica', dopo: evento('collegamento_avviato') }),
   rotta('GET', '/list-accounts', { permesso: 'io:leggi', limite: 'api' }),
   rotta('POST', '/unlink-account', { permesso: 'io:modifica', dopo: evento('collegamento_tolto') }),
+  // dispositivi collegati: vederli e chiuderli
   rotta('GET', '/list-sessions', { permesso: 'io:leggi', limite: 'api' }),
   rotta('POST', '/revoke-session', { permesso: 'io:modifica' }),
   rotta('POST', '/revoke-other-sessions', { permesso: 'io:modifica' }),
-  // «Esci da tutti i dispositivi» (G26, 10-account-e-tavoli.md §6): chiude tutte le sessioni, anche questa (better-auth
-  // 1.7: deleteUserSessions e cookie tolto). I tavoli aperti restano; le partite dopo contano da ospite
+  // «Esci da tutti i dispositivi» (G26, 10-account-e-tavoli.md §6): chiude tutte le sessioni, anche questa
   rotta('POST', '/revoke-sessions', { permesso: 'io:modifica' }),
 ]);
