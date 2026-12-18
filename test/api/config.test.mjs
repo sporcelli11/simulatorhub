@@ -119,7 +119,12 @@ test('wrangler.jsonc: la produzione resta senza Hyperdrive e con gli account spe
   assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'spenti' });
   assert.ok(conf.compatibility_flags.includes('nodejs_compat'));
   assert.equal(conf.env.staging.vars.APP_ENV, 'staging');
-  assert.equal(conf.env.staging.hyperdrive, undefined);   // si aggiunge quando l'utente crea il database di staging
+  // lo staging ha il suo database (ramo Neon «staging», 18/12/2026): un solo binding HYPERDRIVE con un id vero, non quello
+  // finto dello sviluppo
+  assert.equal(conf.env.staging.hyperdrive.length, 1);
+  assert.equal(conf.env.staging.hyperdrive[0].binding, 'HYPERDRIVE');
+  assert.match(conf.env.staging.hyperdrive[0].id, /^[0-9a-f]{32}$/);
+  assert.notEqual(conf.env.staging.hyperdrive[0].id, conf.env.sviluppo.hyperdrive[0].id);
   assert.equal(leggiConfig({ ...conf.vars }).account.attivi, false);
   // gli ambienti ripetono i Durable Object (non si ereditano)
   for (const e of ['staging', 'sviluppo']) assert.deepEqual(conf.env[e].durable_objects, conf.durable_objects);

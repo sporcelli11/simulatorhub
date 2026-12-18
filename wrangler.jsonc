@@ -53,7 +53,11 @@
 
   "env": {
     "staging": {
-      "vars": { "APP_ENV": "staging", "ACCOUNTS": "spenti", "TAVOLI_GIURISDIZIONE": "eu" },
+      // AUTH_URL: l'indirizzo dello staging (non si pubblicizza); TURNSTILE_SITE_KEY: il widget «Desco staging» (chiave
+      // pubblica; la segreta è un segreto del Worker di staging)
+      "vars": { "APP_ENV": "staging", "ACCOUNTS": "spenti", "TAVOLI_GIURISDIZIONE": "eu",
+        "AUTH_URL": "https://simulatorhub-staging.s-porcelli.workers.dev", "TURNSTILE_SITE_KEY": "0x4AAAAAAG2e882txF3VB4M4",
+        "EMAIL_PROVIDER": "cloudflare", "EMAIL_FROM": "Desco <noreply@desco.games>" },
       "durable_objects": {
         "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
       },
@@ -61,14 +65,15 @@
       "ratelimits": [
         { "name": "RL_SENSIBILE", "namespace_id": "4101", "simple": { "limit": 10, "period": 60 } },
         { "name": "RL_API", "namespace_id": "4102", "simple": { "limit": 120, "period": 60 } }
-      ]
-      // Quando l'utente ha creato il database di staging e la sua configurazione Hyperdrive SENZA cache
-      // (npx wrangler hyperdrive create tavolata-staging --caching-disabled --connection-string="postgres://…"; controllo:
-      // node tools/db/controlla-hyperdrive.mjs), togliere il commento. HYPERDRIVE è il solo binding per sessioni, account e
-      // statistiche; una cache, se servirà per le classifiche, avrà un binding suo (HYPERDRIVE_CLASSIFICHE).
-      // , "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<id restituito da wrangler hyperdrive create>" }]
-      // Email (Cloudflare Email Service, Workers Paid; dominio del mittente verificato), con EMAIL_PROVIDER=cloudflare:
-      // , "send_email": [{ "name": "EMAIL" }]
+      ],
+      // database di staging: ramo «staging» del progetto Neon «desco.games» (Francoforte), database tavolata, ruolo
+      // tavolata_app_login; configurazione Hyperdrive «tavolata-staging» SENZA cache (18/12/2026; controllo:
+      // node tools/db/controlla-hyperdrive.mjs). HYPERDRIVE è il solo binding per sessioni, account e statistiche; una
+      // cache, se servirà per le classifiche, avrà un binding suo (HYPERDRIVE_CLASSIFICHE).
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "69353ce922ce4ec7b1f5072fcb648dba" }],
+      // Email (Cloudflare Email Service, Workers Paid): il dominio del mittente (desco.games) si attiva nel pannello,
+      // Compute › Email Service › Email Sending › Onboard Domain; finché non è attivo l'invio non parte
+      "send_email": [{ "name": "EMAIL" }]
     },
     "sviluppo": {
       "vars": { "APP_ENV": "sviluppo", "ACCOUNTS": "spenti" },
