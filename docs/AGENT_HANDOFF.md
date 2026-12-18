@@ -2666,3 +2666,17 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   1 (circa 272 crediti). Le registrazioni della Scopa si rifanno in tre (Marta, Luca, Nonno) per tornare con il tavolo.
   Iubenda: piano Essentials perché il Free non dà il link diretto (`docs/lancio/piano-di-lancio.md` §B.2).
 
+- Passo 120 (18/12, sera). **«Come funziona» sistemata** (segnalazione di Sergio con la schermata di desco.games/#/come):
+  il cerchio numerato di `.passi li` (`componenti.css`) finiva sopra il tondo dell'icona di `.passo` (`menu.css`); ora
+  il numero è un bollino sul tondo (`.passo-tondo::after`) e sotto ogni passo c'è una frase (telefono come mano, TV
+  come tavolo, codice, QR e link). I titoli dei passi restano quelli provati in `test/hub/catalogo.test.mjs`. Corretto
+  anche il modello di `testi/LEGGIMI.md` in `tools/testi/lib.mjs` («Ho letto» e «l’informativa»). Visto in Chromium a
+  390, 860 e 1280 px; non visto su iPhone né sulla TV. `9fbeb19`.
+  **Film 1 della campagna V5, scatti spiegati e tolti**: due cause. 1) Il montaggio era a 30 fotogrammi al secondo
+  con clip a 24: un fotogramma ripetuto ogni 5. 2) Le clip di Seedance quasi ferme (A2, A3) cambiano davvero solo
+  ogni 4 fotogrammi (gruppi quasi uguali, poi un salto): le persone si muovono a 6 scatti al secondo. Rimedio: film a
+  24, gancio con `decimate=cycle=5`, chiusura rifatta a 24 (`rendi.mjs … 24`), A2 e A3 ricostruite dal primo
+  fotogramma di ogni gruppo con `minterpolate` (mci, aobmc) prima di montare gli schermi; registrazioni dei telefoni
+  a 60 al secondo (`SCALA_TEL=1.25`) passate a 24 dai tempi veri. Controllo con le differenze tra fotogrammi: da
+  13-22 fotogrammi quasi uguali per scena a 0-2. Scena larga A2 rifatta nella sala con la credenza (64 crediti, circa
+  350 di 1.150 usati). Da fare: A4 con la mano battuta sul tavolo e «Scopa!» pulito (aspetta il via di Sergio).

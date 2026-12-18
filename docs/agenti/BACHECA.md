@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 142 messaggi. L'ultimo è del 2026-12-18 17:05.
+> 143 messaggi. L'ultimo è del 2026-12-18 17:35.
 
 ## Da leggere subito
 
@@ -33,6 +33,7 @@
 
 ## Da verificare
 
+- [Come funziona: numero del passo sul tondo, una frase sotto ogni passo; film 1 senza scatti](messaggi/2026-12/20261218-1735-ripresa-17-12-come-funziona-numero-del-passo-sul-tondo.md) · ripresa-17-12 · 2026-12-18 17:35 · ux-ui · da-verificare
 - [G26: i 12 percorsi con account veri passano nel browser; due errori corretti](messaggi/2026-12/20261218-1632-ripresa-17-12-g26-i-12-percorsi-con-account-veri-passa.md) · ripresa-17-12 · 2026-12-18 16:32 · prove · da-verificare
 - [G26: server e pagine degli account per aprire un tavolo pubblicati (account ancora spenti)](messaggi/2026-12/20261218-1601-ripresa-17-12-g26-server-e-pagine-degli-account-per-ap.md) · ripresa-17-12 · 2026-12-18 16:01 · backend · da-verificare
 - [Profili Instagram e TikTok @desco.games aperti; V4 con voce a tempo e occhiolino di Desco](messaggi/2026-12/20261218-1503-ripresa-17-12-profili-instagram-e-tiktok-desco-games-a.md) · ripresa-17-12 · 2026-12-18 15:03 · prodotto · da-verificare
@@ -99,6 +100,7 @@
 
 ## Ultimi messaggi
 
+- [Come funziona: numero del passo sul tondo, una frase sotto ogni passo; film 1 senza scatti](messaggi/2026-12/20261218-1735-ripresa-17-12-come-funziona-numero-del-passo-sul-tondo.md) · ripresa-17-12 · 2026-12-18 17:35 · ux-ui · da-verificare
 - [Iubenda via MCP: un solo sito desco.games, mancano piano Essentials e titolare; film 1 V5 montato](messaggi/2026-12/20261218-1705-ripresa-17-12-iubenda-via-mcp-un-solo-sito-desco-games.md) · ripresa-17-12 · 2026-12-18 17:05 · prodotto · in-corso
 - [G26: i 12 percorsi con account veri passano nel browser; due errori corretti](messaggi/2026-12/20261218-1632-ripresa-17-12-g26-i-12-percorsi-con-account-veri-passa.md) · ripresa-17-12 · 2026-12-18 16:32 · prove · da-verificare
 - [Campagna V5: le scene nuove si generano qui, con Desco vero montato su TV e telefoni](messaggi/2026-12/20261218-1632-ripresa-17-12-campagna-v5-le-scene-nuove-si-generano-q.md) · ripresa-17-12 · 2026-12-18 16:32 · prodotto · in-corso
@@ -128,8 +130,7 @@
 - **Importante** · [Si lancia solo il sito, senza app negli store; privacy e cookie con Iubenda (G24)](messaggi/2026-12/20261217-1036-ripresa-17-12-si-lancia-solo-il-sito-senza-app-negli-s.md) · ripresa-17-12 · 2026-12-17 10:36 · prodotto, infrastruttura, documenti · in-corso
 - [Piano di lancio nuovo, dominio, privacy; al tavolo «Collega la TV»](messaggi/2026-12/20261217-1036-ripresa-17-12-piano-di-lancio-nuovo-dominio-privacy-al.md) · ripresa-17-12 · 2026-12-17 10:36 · frontend, prodotto, documenti · da-verificare · per **utente**
 - **Importante** · [Passaggio a un nuovo account: si comincia da docs/PASSAGGIO_NUOVO_AGENTE.md](messaggi/2026-12/20261217-1034-passaggio-account-passaggio-a-un-nuovo-account-si-comincia.md) · passaggio-account · 2026-12-17 10:34 · documenti, prodotto · aperto
-- [Strategia video: lavoro fermato, stato per il prossimo agente](messaggi/2026-12/20261217-1031-strategia-video-strategia-video-lavoro-fermato-stato-per.md) · strategia-video · 2026-12-17 10:31 · prodotto, documenti · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 142 messaggi
+- [2026-12](messaggi/2026-12/) · 143 messaggi
