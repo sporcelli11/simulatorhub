@@ -71,7 +71,7 @@ Non si fa dalla sessione cloud: `npx wrangler deploy` (il caricamento delle pagi
 il proxy sostituirebbe con il token) e l'API di Workers Builds (vuole un token personale, non dell'account). Restano a
 Sergio, nel pannello: **collegare `simulatorhub-staging` a GitHub** (Workers & Pages › simulatorhub-staging › Settings ›
 Builds › Connect; ramo `claude/vibrant-cerf-nvguw5`, build `npm run build`, deploy `npx wrangler deploy --env staging`,
-niente build per gli altri rami) e **attivare l'invio delle email** (Compute › Email Service › Email Sending › Onboard
+niente build per gli altri rami; **fatto da Sergio il 18/12 sera**) e **attivare l'invio delle email** (Compute › Email Service › Email Sending › Onboard
 Domain › desco.games). Poi l'agente mette `ACCOUNTS=accesi` solo nello staging e si prova (B11).
 
 - ☐ **B1.** Piano **Workers Paid** (5 $ al mese) e **gestore di password** (§0).

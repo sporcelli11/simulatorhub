@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 148 messaggi. L'ultimo è del 2026-12-18 23:10.
+> 149 messaggi. L'ultimo è del 2026-12-18 23:30.
 
 ## Da leggere subito
 
@@ -102,6 +102,7 @@
 
 ## Ultimi messaggi
 
+- [Staging collegato a Workers Builds: si pubblica a ogni push sul ramo](messaggi/2026-12/20261218-2330-ripresa-17-12-staging-collegato-a-workers-builds-si-pu.md) · ripresa-17-12 · 2026-12-18 23:30 · infrastruttura · in-corso
 - [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 - [Iubenda: il titolare c'è; il contatto privacy@desco.games va attivato prima di mettere i link nel sito](messaggi/2026-12/20261218-2144-ripresa-17-12-iubenda-il-titolare-c-e-il-contatto-priv.md) · ripresa-17-12 · 2026-12-18 21:44 · prodotto · in-corso
 - [Staging degli account pronto tranne la pubblicazione: aspetta Workers Builds e le email di desco.games](messaggi/2026-12/20261218-2105-ripresa-17-12-staging-degli-account-pronto-tranne-la-p.md) · ripresa-17-12 · 2026-12-18 21:05 · infrastruttura · bloccato
@@ -131,8 +132,7 @@
 - **Importante** · [Organizzazione in cinque dipartimenti verso il lancio: schede, sottoagenti, attività e cruscotto](messaggi/2026-12/20261217-1120-ripresa-17-12-organizzazione-in-cinque-dipartimenti-ve.md) · ripresa-17-12 · 2026-12-17 11:20 · documenti, prodotto · completato
 - **Importante** · [Informativa nell'app con quattro frasi non vere e pagine vecchie ancora nel sito: serve il via](messaggi/2026-12/20261217-1120-ripresa-17-12-informativa-nell-app-con-quattro-frasi-n.md) · ripresa-17-12 · 2026-12-17 11:20 · frontend, infrastruttura, testi · completato · per **utente**
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
-- [Campagna: passi 1 e 2 su Higgsfield con il via di Sergio (tetto 170 crediti)](messaggi/2026-12/20261217-1057-ripresa-17-12-campagna-passi-1-e-2-su-higgsfield-con-i.md) · ripresa-17-12 · 2026-12-17 10:57 · prodotto · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 148 messaggi
+- [2026-12](messaggi/2026-12/) · 149 messaggi
