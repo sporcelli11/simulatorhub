@@ -27,9 +27,33 @@ TV_T.slice(0, 5).forEach((t, j) => suono(t, 'colpo', { vol: .3, f: 140 + j * 15 
 suono(FINE_T, 'accordo'); suono(FINE_T, 'colpo', { vol: .5, f: 80 });
 suono(FINE - .1, 'fruscio', { d: .5, f0: 3000, f1: 300, vol: .22 }); suono(CHIUDE, 'fine');
 const ESTRAI = [200, 600];
+// decorazioni di Natale (senza albero): neve leggera, filo di lucine in alto, stelline che brillano
+const tex = (f, w = 64, h = 64) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const tNeve = tex((x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const tLuce = tex((x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.95)'); g.addColorStop(.35, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const tStella = tex((x) => { x.translate(32, 32); x.beginPath(); for (let i = 0; i < 10; i++){ const r = i % 2 ? 11 : 28, a = -PI / 2 + i * PI / 5; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fillStyle = '#FFC83D'; x.shadowColor = 'rgba(255,220,120,.9)'; x.shadowBlur = 6; x.fill(); });
+const piano = (t, s, col, add = true) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: t, color: col, transparent: true, depthWrite: false, depthTest: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); D.scene.add(m); return m; };
+const RN = rnd(21);
+const neve = Array.from({ length: 70 }, () => ({ m: piano(tNeve, .035 + RN() * .05, 0xffffff, false), x: (RN() - .5) * 3.6, o: RN() * 6.5, v: .35 + RN() * .35, f: RN() * 6, z: -1 + RN() * .8 }));
+neve.forEach((n) => { n.m.renderOrder = 1; });
+const LX = 1.75, LY = 2.55, NL = 13, COLL = [0xFFC83D, 0xE5484D, 0x6FCF7F, 0xFFF1C9];
+const filo = (x) => LY - .22 * (1 - (x / LX) ** 2) * 1 - .1 * Math.abs(Math.sin(x * 2.2));
+const pts = []; for (let i = 0; i <= 60; i++){ const x = -LX + 2 * LX * i / 60; pts.push(new THREE.Vector3(x, filo(x), .3)); }
+const linea = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x0B2A23, transparent: true, depthTest: false })); linea.renderOrder = 90; D.scene.add(linea);
+const lucine = Array.from({ length: NL }, (_, i) => { const x = -LX + 2 * LX * (i + .5) / NL, m = piano(tLuce, .34, COLL[i % 4]); m.position.set(x, filo(x) - .05, .3); m.renderOrder = 91; return { m, f: RN() * 6 }; });
+const stelle = [[-1.25, 1.05], [1.3, 1.2], [-1.15, -.3], [1.2, -.15], [.95, 2.05], [-.9, 2.1]].map(([x, y], i) => { const m = piano(tStella, .22, 0xffffff, false); m.position.set(x, y, .2); m.renderOrder = 89; return { m, f: i * 1.7 }; });
+function decora(t){
+  const acc = seg(t, 0, .6);
+  neve.forEach((n) => { const y = 2.9 - ((t * n.v + n.o) % 6.2); n.m.position.set(n.x + Math.sin(t * .8 + n.f) * .12, y, n.z); n.m.material.opacity = .55 * acc; });
+  linea.material.opacity = acc; lucine.forEach((l, i) => { const k = seg(t, .1 + i * .04, .3 + i * .04); l.m.material.opacity = k * (.65 + .35 * Math.sin(t * 5 + l.f)); l.m.scale.setScalar(.8 + .25 * Math.sin(t * 5 + l.f)); });
+  const sv = t > 2.6 && t < 8.6 ? 1 : 0;
+  stelle.forEach((s) => { const tw = .5 + .5 * Math.sin(t * 3.2 + s.f); s.m.material.opacity = sv * (.35 + .65 * tw); s.m.rotation.z = t * .4 + s.f; s.m.scale.setScalar(.7 + .4 * tw); });
+}
+
 
 D.pagina((t) => {
   D.camera(t, [3.2, E1, E2, FINE_T]);
+  decora(t);
   nums.forEach((m, i) => {
     m.visible = t < 2.3; if (!m.visible) return;
     const [x, y, z, r] = casa[i], k = back(seg(t, .05 + i * .07, .5 + i * .07)), via = inn(seg(t, 1.3 + i * .04, 1.95 + i * .04));

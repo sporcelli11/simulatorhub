@@ -420,3 +420,14 @@ maiuscolo (fatto nella demo). I video che parlano di Natale, di tombola o dei gi
 natalizia (nuova musica n-4766, 1 traccia, sotto l'annuncio della Tombola). Propone anche dei presentatori generati
 («pseudo influencer») che presentano Desco: entrano nel piano di Marketing Studio, con l'etichetta di contenuto
 generato con l'AI, senza somigliare a persone reali e senza mai mostrare uno schermo inventato.
+
+**Altre correzioni di Sergio (18/12).** Le scritte si leggono poco sullo sfondo verde: ora ogni parola sta su una card
+scura con il bordo d'oro, tranne i nomi che volano nel tunnel. «Le carte di casa» diventa «Il tuo mazzo di carte».
+Nell'annuncio della Tombola ci sono decorazioni di Natale senza albero: neve leggera, un filo di lucine in alto,
+stelline che brillano accanto alla TV.
+
+**Piano con Marketing Studio (prezzi letti il 18/12).** Un video Marketing Studio di 15 s in verticale costa 195
+crediti a 1080p e 52,5 a 480p (prova). Formati proposti: presentatore generato che parla in camera (UGC) con le
+schermate vere montate sopra; schermo diviso con il tavolo vero sopra e le persone generate sotto; oggetti e lettere
+in 3D (motion) come sfondo. Ogni presentatore generato porta l'etichetta di contenuto creato con l'AI, non somiglia a
+persone reali e non mostra mai uno schermo inventato. Niente si genera senza il via di Sergio.
