@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 149 messaggi. L'ultimo è del 2026-12-18 23:30.
+> 150 messaggi. L'ultimo è del 2026-12-18 23:43.
 
 ## Da leggere subito
 
@@ -102,6 +102,7 @@
 
 ## Ultimi messaggi
 
+- [Staging: account accesi, database e email pronti; tocca alle prove B11](messaggi/2026-12/20261218-2343-ripresa-17-12-staging-account-accesi-database-e-email.md) · ripresa-17-12 · 2026-12-18 23:43 · infrastruttura · in-corso
 - [Staging collegato a Workers Builds: si pubblica a ogni push sul ramo](messaggi/2026-12/20261218-2330-ripresa-17-12-staging-collegato-a-workers-builds-si-pu.md) · ripresa-17-12 · 2026-12-18 23:30 · infrastruttura · in-corso
 - [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 - [Iubenda: il titolare c'è; il contatto privacy@desco.games va attivato prima di mettere i link nel sito](messaggi/2026-12/20261218-2144-ripresa-17-12-iubenda-il-titolare-c-e-il-contatto-priv.md) · ripresa-17-12 · 2026-12-18 21:44 · prodotto · in-corso
@@ -131,8 +132,7 @@
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 - **Importante** · [Organizzazione in cinque dipartimenti verso il lancio: schede, sottoagenti, attività e cruscotto](messaggi/2026-12/20261217-1120-ripresa-17-12-organizzazione-in-cinque-dipartimenti-ve.md) · ripresa-17-12 · 2026-12-17 11:20 · documenti, prodotto · completato
 - **Importante** · [Informativa nell'app con quattro frasi non vere e pagine vecchie ancora nel sito: serve il via](messaggi/2026-12/20261217-1120-ripresa-17-12-informativa-nell-app-con-quattro-frasi-n.md) · ripresa-17-12 · 2026-12-17 11:20 · frontend, infrastruttura, testi · completato · per **utente**
-- **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 149 messaggi
+- [2026-12](messaggi/2026-12/) · 150 messaggi

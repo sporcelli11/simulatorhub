@@ -2706,3 +2706,12 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   parole). Il nome del titolare resta solo nell'informativa di Iubenda. Prova in `test/hub/conto.test.mjs`. Visto in
   Chromium a 390 e 1280 px e controllato sul sito pubblicato; non visto su iPhone né sulla TV. `feacb50`.
   Film 1 v8 approvato da Sergio («ora va bene»): la scena della scopa (A4) non si rifà.
+
+- Passo 123 (18/12, notte). **Staging con gli account accesi.** Sergio ha collegato `simulatorhub-staging` a Workers
+  Builds e ha attivato l'invio delle email di desco.games (Email Sending: Enabled, DNS Configured). In `wrangler.jsonc`
+  `env.staging` ha `ACCOUNTS=accesi`; produzione e sviluppo restano spenti (prove in `test/api/ambienti.test.mjs` e
+  `test/api/config.test.mjs`). Sullo staging `/api/stato` dice account accesi, tavoli con l'account, accesso con password
+  e codice, Turnstile; `/api/classifiche` risponde dal database Neon (righe vuote). Da fare: le prove B11 con Sergio
+  (registrazione con il codice via email, accesso, tavolo con gli amici, cambio email, cancellazione), poi la produzione.
+  Errore mio: il commit `3c30d8e` è partito con una prova rossa (la guardia «account spenti ovunque»), corretta subito in
+  `fa964a2`; le pubblicazioni di quel commit sono andate a buon fine e la produzione non è cambiata.
