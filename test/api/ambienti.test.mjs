@@ -57,9 +57,12 @@ test('produzione: nessun binding a risorse da creare nell’account (il deploy a
   assert.equal(conf.assets.directory, './dist');
 });
 
-test('ogni ambiente: con ACCOUNTS=accesi serve il database (Hyperdrive); oggi sono tutti spenti', () => {
+test('ogni ambiente: con ACCOUNTS=accesi serve il database (Hyperdrive); accesi solo nello staging', () => {
+  // lo staging li ha accesi dal 18/12/2026, dopo i passi B1-B10 di Sergio (09-passi-dell-utente.md); la produzione e lo
+  // sviluppo restano spenti finché le prove B11 non passano e Sergio non dà il via
+  const ATTESI = { produzione: 'spenti', staging: 'accesi', sviluppo: 'spenti' };
   for (const [nome, c] of [['produzione', conf], ...AMBIENTI.map((e) => [e, conf.env[e]])]){
-    assert.equal(c.vars?.ACCOUNTS, 'spenti', `${nome}: gli account si accendono solo dopo i passi dell’utente (09-passi-dell-utente.md)`);
+    assert.equal(c.vars?.ACCOUNTS, ATTESI[nome] ?? 'spenti', `${nome}: gli account si accendono solo dopo i passi dell’utente (09-passi-dell-utente.md)`);
     if (c.vars?.ACCOUNTS === 'accesi') assert.ok(c.hyperdrive?.some((h) => h.binding === 'HYPERDRIVE'), `${nome}: account accesi senza database`);
   }
   assert.equal(conf.env.staging.vars.APP_ENV, 'staging');
