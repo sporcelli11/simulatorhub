@@ -2632,4 +2632,22 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
 - Cambia una regola di `CLAUDE.md` (account facoltativo, G10): registrato in `docs/DECISIONI.md` G26. Per accendere
   gli account nel sito servono i passi di Sergio in `docs/piattaforma/09-passi-dell-utente.md` (Neon, Hyperdrive,
   segreti, Email Service, Turnstile, Google, Apple a 99 $ l'anno, Workers Paid).
+- Fatto lo stesso giorno (agenti PRD in parallelo, uniti e pubblicati con gli account ancora spenti):
+  - server: `TAVOLI_APERTURA` (`liberi|account`, `account` di base con gli account accesi), `POST /api/tavoli` con
+    `{ modo }` (401 `serve-account` per «Con gli amici» senza account), tavoli da soli per gli ospiti contro il
+    computer (`table.solo`), proprietario del tavolo che torna capotavola e riprende il posto da un altro dispositivo con
+    lo stesso account, limiti per indirizzo su tavoli e WebSocket, `revoke-sessions` (esci da tutti i dispositivi),
+    abbinamento della TV con un codice di 4 lettere (nuovo Durable Object `Schermo`, binding `SCHERMI`, migrazione v4);
+    `services/table/src/apertura.js`, `schermo.js`; prove in `test/table/account-tavoli.test.mjs` e
+    `test/db/tavoli.db-test.mjs`;
+  - pagine: foglio «Per aprire un tavolo con gli amici serve un account» (`#/account/tavolo`), Google e Apple,
+    registrazione con password, password dimenticata e cambio, dispositivi collegati, profilo, dati, cancellazione,
+    «Esci da tutti i dispositivi», TV «Collega questa TV» con il codice e il QR (`#/abbina`, `apps/hub/src/abbina.js`),
+    «Scrivi il codice della TV» nel foglio «Collega la TV», `#/collega/CODICE`, invito all'account per gli ospiti a fine
+    partita; prove in `test/hub/account-tavoli.test.mjs`, `tools/e2e/hub-account.mjs`;
+  - nel sito pubblicato non cambia niente finché `ACCOUNTS=spenti` (provato su desco.games: `tavoli: liberi`, TV e
+    telefono allo stesso tavolo).
+- Da fare: prove dei 12 percorsi con account veri (in corso), pagina visiva per Sergio con le scelte (da soli senza
+  account, accessi al lancio, quando accendere), rilettura LEG dei testi dell'account, marchi di Google e Apple sui
+  pulsanti. Non verificato: Cloudflare vero con gli account, Turnstile, Google e Apple veri, iPhone, TV Chromium 94.
 
