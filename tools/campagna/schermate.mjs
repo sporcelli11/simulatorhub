@@ -1,8 +1,8 @@
 // Schermate vere per la campagna di lancio (docs/campagna/pagina/img): TV a 1600×900 e telefoni a 600×1290, prese da
 // partite di prova sul server di sviluppo, con il Desco di oggi (dist/: prima `npm run build`).
 // Sulla TV del tavolo si legge l'indirizzo da aprire: per avere quello del sito pubblicato e non 127.0.0.1, il browser
-// vede il nome del sito (SITO) sul computer locale. Il dominio .dev è sempre in https (HSTS precaricato), quindi un ponte
-// TLS sulla porta 443 con un certificato fatto al momento passa i byte al server di prova. Servono openssl e il permesso di
+// vede il nome del sito (SITO, di base desco.games) sul computer locale. Il sito è in https, quindi un ponte TLS sulla
+// porta 443 con un certificato fatto al momento passa i byte al server di prova. Servono openssl e il permesso di
 // aprire la porta 443 (root, come nel contenitore delle prove); senza, le schermate si fanno su 127.0.0.1 e lo si dice.
 // Il browser parte senza le variabili del proxy dell'ambiente: con il proxy andava al sito vero.
 // Le mosse sono a caso (come tools/e2e/hub-giochi.mjs): ogni giro dà partite diverse; si guardano le immagini prima di
@@ -24,7 +24,7 @@ import { startDevServer } from '../../services/signal/src/dev-server.js';
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
-const SITO = process.env.SITO || 'simulatorhub.s-porcelli.workers.dev';
+const SITO = process.env.SITO || 'desco.games';
 const OUT = process.env.OUT || new URL('../../docs/campagna/pagina/img/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const voluti = process.argv.slice(2);

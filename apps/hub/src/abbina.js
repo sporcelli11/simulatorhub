@@ -16,6 +16,7 @@ import { ICON, LOGO } from './icons.js';
 import { qrSvg } from './salotto.js';
 import { soloVoce } from './dati.js';
 import { segno } from './net.js';
+import { indirizzoSito } from './indirizzo.js';
 
 /** Il codice della TV: 4 lettere maiuscole (quali lettere lo decide il server). */
 export const CODICE_TV_RE = /^[A-Z]{4}$/;
@@ -25,7 +26,7 @@ export const VITA_CODICE_MS = 10 * 60_000;
 /** Ogni quanto la TV che aspetta dice di esserci ('ping'). */
 const BATTITO_MS = 30_000;
 /** L'indirizzo del QR della TV: il telefono che lo inquadra apre #/collega/CODICE. */
-export const collegaUrl = (codice) => `${location.origin}${location.pathname}#/collega/${codice}`;
+export const collegaUrl = (codice) => indirizzoSito(`#/collega/${codice}`);
 
 // ---------- telefono ----------
 /** Il messaggio che abbina la TV, sul collegamento del tavolo del capotavola. L'esito buono è { t: 'tv-collegata' }

@@ -18,7 +18,7 @@ Sergio, 17/12: «non ho tempo per far pubblicare l'app». **Desco si lancia solo
 | Browser della TV (smart TV): si apre il sito e si tocca «Usa questo schermo come TV» | una TV con il browser | provato da Sergio su una TV vera il 14/12 («si vede bene») |
 | Computer collegato alla TV (cavo HDMI) | un computer | come sopra, è la stessa pagina |
 | Chromecast o Google TV da **Chrome sul computer** | Chrome, stessa rete Wi‑Fi | funziona con qualsiasi pagina (Presentation API); provato solo con una TV finta nelle prove |
-| Chromecast o Google TV da **Chrome su Android**: al tavolo si tocca «Collega la TV» | il ricevitore «Desco» registrato da Google (`CAST_APP_ID` 6FCB88E9, G16) | **oggi funziona solo sui dispositivi registrati come prova**: il ricevitore non è pubblicato e punta all'indirizzo workers.dev (§3) |
+| Chromecast o Google TV da **Chrome su Android**: al tavolo si tocca «Collega la TV» | il ricevitore «Desco» registrato da Google (`CAST_APP_ID` 6FCB88E9, G16) | **oggi funziona solo sui dispositivi registrati come prova**: il ricevitore non è pubblicato e punta ancora all'indirizzo workers.dev (§3, passo A3). Dal 18/12 la TV scrive comunque «apri desco.games» e il suo QR porta lì |
 | iPhone e iPad: AirPlay, «Duplica schermo» | una Apple TV o una TV con AirPlay | quel telefono diventa il tavolo; le carte stanno sugli altri telefoni. DA VERIFICARE SU IPHONE |
 
 Senza il ricevitore pubblicato, chi ha un telefono Android e un Chromecast (il caso più comune in Italia) non riesce a
@@ -56,9 +56,23 @@ banche dati ufficiali (EUIPO eSearch, UIBM, classi 9, 28, 41 e 42) non è stata 
 dati rifiutano le richieste automatiche. Sergio la fa in 5 minuti su https://euipo.europa.eu/eSearch e
 https://uibm.mise.gov.it/bancadati, oppure la chiede a un consulente insieme al deposito.
 
-**Che cosa cambia nel codice con il dominio nuovo**: niente. L'app usa l'indirizzo da cui è aperta (nessun
-`workers.dev` scritto nel codice). Cambiano fuori dal codice: il ricevitore Cast (§3), le schermate e i video della
-campagna (`SITO=<dominio> node tools/campagna/schermate.mjs`), il QR delle grafiche.
+**Che cosa è cambiato nel codice con il dominio nuovo** (18/12, dopo la foto della TV di Sergio: la TV diceva ancora
+«apri simulatorhub…» e il QR portava lì, perché il ricevitore Cast apre la pagina dal vecchio indirizzo):
+
+- il Worker rimanda con un 301 a `https://desco.games` le pagine chieste sul vecchio indirizzo `*.workers.dev`, con lo
+  stesso percorso, la stessa query e lo stesso `#/t/CODICE`: i link e i QR già mandati portano sul dominio. Vale solo in
+  produzione (variabile `INDIRIZZO_PUBBLICO` in `wrangler.jsonc`); staging, anteprime e sviluppo non cambiano. Restano
+  sul vecchio indirizzo l'API, i WebSocket, i file della pagina, il ricevitore Cast (`/?ricevitore=cast`: non è
+  verificato che il Chromecast segua un 301) e l'app Android già installata (`services/signal/src/worker.js`,
+  `versoIlDominio`; prove in `test/signal/dominio.test.mjs`);
+- le pagine danno agli altri sempre `desco.games`: QR della TV e di «Invita», link d'invito, link delle leghe, QR
+  dell'abbinamento della TV, frasi «apri …», anche quando la pagina è aperta dal vecchio indirizzo (ricevitore Cast,
+  pagina dal service worker). In sviluppo il QR porta ancora al server locale (`apps/hub/src/indirizzo.js`; prove in
+  `test/hub/indirizzo.test.mjs`);
+- l'app Android (ferma) apre `https://desco.games/` dalla prossima build; le schermate della campagna escono con
+  `desco.games` sulla TV senza scrivere `SITO`.
+
+Cambiano fuori dal codice: il ricevitore Cast (§3, passo A3), il QR delle grafiche.
 
 ## 3. I passi prima del primo post
 
@@ -73,11 +87,33 @@ repository.
    con un record DNS `CNAME www → desco.games` (proxied) e la regola **Rules → Templates → Redirect from WWW to root**,
    che manda `www.desco.games/…` su `desco.games/…` con un 301. Provato il 18/12: TV e telefono si siedono allo stesso
    tavolo su https://desco.games, e la TV scrive «apri desco.games». Il vecchio indirizzo workers.dev resta acceso,
-   così i link già mandati funzionano, ma non si usa in pubblico.
-3. **Ricevitore Cast**: Google Cast SDK Developer Console → l'app «Desco» → cambiare l'indirizzo del ricevitore in
-   `https://<dominio>/?ricevitore=cast`, completare le informazioni dell'app e premere **Publish**. Secondo la guida di
-   Google, solo pubblicandola l'app funziona su tutti i dispositivi Cast; le modifiche valgono solo dopo la
-   pubblicazione. Google non dice quanto tempo serve: va fatto per primo.
+   così i link già mandati funzionano, ma non si usa in pubblico; dal 18/12 le sue pagine passano da sole su
+   desco.games (§2).
+3. **Ricevitore Cast** (Sergio, circa 15 minuti, più l'attesa di Google che nessuno dichiara: va fatto per primo).
+   Oggi il ricevitore «Desco» apre la pagina dal vecchio indirizzo workers.dev. Dal 18/12 la TV scrive comunque
+   «apri desco.games» e il QR porta lì, ma il ricevitore va spostato sul dominio e pubblicato: solo un'app pubblicata
+   funziona su tutti i Chromecast, non solo su quelli registrati come prova. I passi, in ordine:
+   1. Apri https://cast.google.com/publish con l'account Google con cui hai registrato «Desco» l'08/12.
+   2. Nella pagina **Overview** (o **Applications**) tocca l'**Application ID** di «Desco», `6FCB88E9`, oppure
+      **Edit** sulla sua riga.
+   3. Nel campo **URL** cancella l'indirizzo vecchio e scrivi `https://desco.games/?ricevitore=cast`. Il pezzo
+      `?ricevitore=cast` serve: senza, la TV apre la pagina normale e non riceve il tavolo dal telefono.
+   4. Completa le informazioni che servono per pubblicare: in **Sender Details** il **Web site URL**
+      `https://desco.games`; in **Listing Details** la **Category** (per esempio Games) e i paesi (**All countries**,
+      oppure **Only in selected countries** con l'Italia); il **Title** (al massimo 50 caratteri: «Desco»); la
+      **Description** (al massimo 80 caratteri, proposta: «I giochi di carte di sempre: le carte sul telefono, il
+      tavolo sulla TV.»); in **Graphics** l'icona da 512 × 512 pixel (`apps/public/icon-512.png`). Mettere l'app
+      nell'elenco di Google (chromecast.com/apps) è una scelta tua: per far funzionare «Collega la TV» non serve.
+   5. Tocca **Save**.
+   6. Torna su **Overview** e tocca **Publish** sulla riga di «Desco». Se manca qualcosa, la pagina dice che cosa:
+      tocca **Edit**, completa, **Save** e di nuovo **Publish**. Nell'anteprima tocca **Publish**.
+   7. Prova: Chrome su Android, apri https://desco.games, apri un tavolo, tocca «Collega la TV» e scegli la TV. La TV
+      mostra il tavolo con «apri desco.games». Se dopo qualche ora la TV non si collega, dillo all'agente.
+
+   Nomi dei campi e dei pulsanti dalla guida di Google «Registration» (riletta il 18/12/2026, link in fondo); le
+   schermate della console non le ha viste nessun agente, quindi possono avere parole un po' diverse. Secondo la
+   guida le modifiche valgono solo dopo **Publish** (o una nuova pubblicazione), e Google non dice quanto tempo serve.
+   Non è verificato se un dispositivo registrato come prova vede l'indirizzo nuovo prima della pubblicazione.
 4. **Piano di Cloudflare**: con il piano gratuito il sito regge 100.000 richieste al giorno, e i tavoli 100.000 righe
    scritte al giorno. Oltre, le operazioni dei tavoli possono fallire fino alla mezzanotte UTC (pagina dei prezzi dei
    Durable Objects, letta il 17/12). Un lancio che va bene ci arriva. **Proposta: Workers Paid (5 $ al mese) prima del
@@ -170,14 +206,16 @@ TV» dal telefono Android: mostrano la TV con il browser o il computer.
 - Prezzi dei domini (listino di terzi) e di Iubenda (pagine del listino lette il 17/12): si vedono al momento
   dell'acquisto.
 - Marchio «Desco» nelle banche dati ufficiali.
-- Tempi di pubblicazione del ricevitore Cast.
+- Tempi di pubblicazione del ricevitore Cast, e se il Chromecast segue un 301 quando apre il ricevitore (per questo
+  il Worker non rimanda `/?ricevitore=cast` al dominio).
 - Che cosa registra Cloudflare nei log e se Web Analytics o Zaraz sono accesi.
 - Dove stanno davvero i tavoli e le leghe (senza giurisdizione: Cloudflare li crea vicino a chi apre).
 - Tutto il resto del «Non verificato» di `docs/AGENT_HANDOFF.md`: iPhone, Chromecast vero, reti diverse.
 
 ## Fonti (lette il 17/12/2026)
 
-- Google Cast, registrazione e pubblicazione: https://developers.google.com/cast/docs/registration
+- Google Cast, registrazione e pubblicazione (riletta il 18/12/2026 per i passi A3):
+  https://developers.google.com/cast/docs/registration
 - Cloudflare, limiti del piano gratuito dei Durable Objects: https://developers.cloudflare.com/durable-objects/platform/pricing/
 - Cloudflare Registrar, estensioni vendute: https://www.cloudflare.com/tld-policies/ ; prezzi (listino di terzi):
   https://cfdomainpricing.com/

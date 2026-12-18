@@ -14,8 +14,10 @@ android {
     targetSdk 34
     versionCode appCode
     versionName appVersion
-    // il sito che l'app apre (lo stesso del browser): si cambia qui quando ci sarà il dominio di Desco
-    buildConfigField 'String', 'SITO', '"https://simulatorhub.s-porcelli.workers.dev/"'
+    // il sito che l'app apre (lo stesso del browser): il dominio di Desco dal 18/12/2026. Le app già installate aprono
+    // ancora il vecchio indirizzo workers.dev, e il Worker non le rimanda al dominio (DescoApp nello user agent): la
+    // WebView aprirebbe nel browser ogni indirizzo che non comincia con SITO
+    buildConfigField 'String', 'SITO', '"https://desco.games/"'
     buildConfigField 'String', 'CAST_APP_ID', '"6FCB88E9"'
     // «Cerca aggiornamenti»: la Release fissa «desco-android» del repository (pubblico) ha versione.json e Desco.apk
     buildConfigField 'String', 'AGGIORNAMENTI', '"https://github.com/sporcelli11/simulatorhub/releases/download/desco-android/"'

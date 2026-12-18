@@ -6,6 +6,7 @@
 import { ICON } from './icons.js';
 import { memo } from './store.js';
 import { soloVoce } from './dati.js';
+import { indirizzoSito } from './indirizzo.js';
 
 let cast = null, castCode = null, castState = '';
 let changed = () => {};
@@ -101,8 +102,10 @@ function castConSdk(code){
     castHelp(code, err === 'receiver_unavailable' ? 'nessuna' : '');
   })).catch(() => castHelp(code));
 }
-export const tvUrl = (code) => `${location.origin}${location.pathname}#/tv/${code}`;
-export const joinUrl = (code) => `${location.origin}${location.pathname}#/t/${code}`;
+/** Gli indirizzi del tavolo per la TV e per chi entra: sul dominio pubblico (indirizzo.js), anche se la pagina è
+ *  aperta dal vecchio indirizzo. */
+export const tvUrl = (code) => indirizzoSito(`#/tv/${code}`);
+export const joinUrl = (code) => indirizzoSito(`#/t/${code}`);
 
 function attachCast(c, code){
   cast = c; castCode = code; castState = c.state;

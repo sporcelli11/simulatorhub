@@ -35,6 +35,8 @@ const DISEGNI = {
   piu: '<path d="M12 5v14M5 12h14"/>',
   // schermo intero: i quattro angoli dello schermo (la TV in attesa, sul computer che fa da tavolo)
   'schermo-intero': '<path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/>',
+  // uscire dallo schermo intero: gli stessi quattro angoli girati verso il centro (schermo-intero.js, sul telefono)
+  'schermo-normale': '<path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4M20 9h-3.5A1.5 1.5 0 0 1 15 7.5V4M15 20v-3.5a1.5 1.5 0 0 1 1.5-1.5H20M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20"/>',
   // persone e ruoli
   persone: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.7c1.6.6 2.7 2.1 3 4.8"/>',
   // chi è al tavolo senza far parte della lega: la persona tratteggiata
@@ -145,6 +147,7 @@ export const SIGNIFICATI = Object.freeze({
   entra: 'entrare, sedersi al tavolo',
   piu: 'aggiungere',
   'schermo-intero': 'mettere la pagina a schermo intero',
+  'schermo-normale': 'uscire dallo schermo intero',
   persone: 'quante persone: giocatori, iscritti',
   ospite: 'chi gioca ma non è nella lega',
   corona: 'chi decide: il capotavola, chi organizza la lega',
