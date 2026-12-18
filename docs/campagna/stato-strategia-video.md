@@ -414,3 +414,9 @@ costa circa 300-400 crediti; si fa solo con il via di Sergio.
 **Musica e voce.** Quattro musiche fatte su misura (7,56 crediti, permesso di Sergio per la musica): a-7f90 sotto
 «mazzo», «lontano» e la demo, a-9738 sotto «Natale con la Tombola». La voce (elevenlabs v4, voce di catalogo, mai le
 voci personalizzate dello spazio di lavoro) costa circa 0,7 crediti a ripresa: si aspetta il via di Sergio.
+
+**Correzioni di Sergio (18/12, dopo la demo).** La demo gli piace. Le parole si scrivono tutte in stampatello
+maiuscolo (fatto nella demo). I video che parlano di Natale, di tombola o dei giochi delle feste hanno una musica
+natalizia (nuova musica n-4766, 1 traccia, sotto l'annuncio della Tombola). Propone anche dei presentatori generati
+(«pseudo influencer») che presentano Desco: entrano nel piano di Marketing Studio, con l'etichetta di contenuto
+generato con l'AI, senza somigliare a persone reali e senza mai mostrare uno schermo inventato.

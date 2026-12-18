@@ -14,7 +14,7 @@ const SCURO = '#06302A';
 // parola «spessa»: la faccia e sei strati scuri dietro, così ha profondità quando gira
 function spessa(str, col = PANNA){
   const g = new THREE.Group();
-  for (let k = 6; k >= 0; k--){ const m = D.parola(str, k ? SCURO : col); m.position.z = -k * .018; m.renderOrder = 60 + (6 - k); m.material.depthTest = false; g.add(m); }
+  for (let k = 6; k >= 0; k--){ const m = D.parola(str.toLocaleUpperCase("it"), k ? SCURO : col); m.scale.multiplyScalar(.86); m.position.z = -k * .018; m.renderOrder = 60 + (6 - k); m.material.depthTest = false; g.add(m); }
   g.userData.w = g.children[0].userData.w; scene.add(g); g.visible = false; return g;
 }
 const opac = (g, o) => g.traverse((m) => { if (m.material) m.material.opacity = o; });
@@ -77,8 +77,9 @@ const W = {
   n28: spessa('28', ORO), giochi28: spessa('giochi della tradizione'),
 };
 const lab = { tv: etichetta('il tavolo', ORO), mano: etichetta('la tua mano', ORO), collega: etichetta('Collega la TV') };
+[W.n28, W.giochi28].forEach(g => g.children.forEach(m => m.renderOrder += 40));
 const NOMI = ['Briscola', 'Scopa', 'Burraco', 'Scala 40', 'Tressette', 'Scopone', 'Rubamazzo', 'Ramino', 'Tombola', 'Cucù', 'Sette e mezzo', 'Mercante in fiera', 'Asino', 'Trentuno', 'Gioco dell’oca', 'Cirulla', 'Dama', 'Scacchi', 'Domino', 'Backgammon'];
-const tunnel = NOMI.map((s, i) => { const g = spessa(s, i % 3 === 0 ? ORO : PANNA); const a = i * 2.4; return { g, x: Math.cos(a) * 2.3, y: Math.sin(a) * 3.6, z0: -8 - i * 1.25, r: (R() - .5) * .5 }; });
+const tunnel = NOMI.map((s, i) => { const g = spessa(s, i % 3 === 0 ? ORO : PANNA); const a = i * 2.4; return { g, x: Math.cos(a) * 2.3, y: Math.sign(Math.sin(a) || 1) * Math.max(Math.abs(Math.sin(a)), .55) * 3.6, z0: -8 - i * 1.25, r: (R() - .5) * .5 }; });
 
 // scoppi
 scoppio(T_SCOPPIO, new THREE.Vector3(0, 0, 1.6), 160, 2.4, 1.6, 3);
