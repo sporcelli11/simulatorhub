@@ -191,6 +191,7 @@ test('Durable Object Table: proprietario e «da solo» solo dalle intestazioni d
   assert.deepEqual(b.last((m) => m.t === 'errore'), { t: 'errore', code: 'tavolo-solo', msg: 'A questo tavolo si gioca da soli contro il computer: non si siede nessun altro.' });
   assert.equal(tv.last().table.solo, true);
   assert.equal(tv.last().table.members.length, 1);
+  assert.equal(tv.last().table.entrando || 0, 0, 'chi è stato rifiutato non «sta entrando»');
   assert.ok(![...a.sent, ...b.sent, ...tv.sent].some((m) => JSON.stringify(m).includes('utenteAnna0001')));
   // un id storto non vale; senza intestazioni il tavolo è come prima
   const ctx2 = fakeCtx(), obj2 = new Table(ctx2, {});
@@ -450,7 +451,9 @@ test('server di sviluppo con TAVOLI_APERTURA=account: con gli amici serve l’ac
     const e = await b.until((m) => m.t === 'errore');
     assert.equal(e.code, 'tavolo-solo');
     a.send({ t: 'gioco', game: 'scopa' }); a.send({ t: 'bot' });
-    assert.equal((await tv.until((m) => m.table?.members.length === 2)).table.solo, true, 'il computer si siede, la TV guarda');
+    const vista = await tv.until((m) => m.table?.members.length === 2);
+    assert.equal(vista.table.solo, true, 'il computer si siede, la TV guarda');
+    assert.equal(vista.table.entrando || 0, 0, 'chi è stato rifiutato non «sta entrando»');
     assert.equal((await fetch(`${srv.url}/api/tavoli`, { method: 'POST', body: '{"modo":"boh"}' })).status, 400);
     for (const c of [a, b, tv]) c.ws.terminate();
   } finally { await srv.close(); }

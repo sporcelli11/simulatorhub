@@ -93,7 +93,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   const tables = new Map();         // codice → { table, conns: Set, queue, timer }
   const onlineOf = (t) => new Set([...t.conns].map((c) => c.att.id).filter(Boolean));
   const tvsOf = (t) => [...t.conns].filter((c) => c.att.role === 'tv').length;
-  const entrandoOf = (t) => [...t.conns].filter((c) => c.att.role === 'p' && !c.att.id).length;   // collegati, senza nome
+  const entrandoOf = (t) => (t.table.solo ? 0 : [...t.conns].filter((c) => c.att.role === 'p' && !c.att.id).length);   // collegati, senza nome; al tavolo da soli nessuno entra (G26)
   /** Come il Durable Object: chi entra con questo ruolo, i collegamenti di cui prende il posto (la stessa pagina della
    *  TV che si ricollega) e il rifiuto ('troppe-tv', 'troppi' o null). */
   const ingresso = (t, url) => {
