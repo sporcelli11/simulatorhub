@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import burraco, {
   groupInfo, seqInfo, meldInfo, burracoType, cardPoints, canonMove, deck108, sortCards, meldOptions, attachOptions, baseOf,
+  STALL_WARN, STALL_ROUNDS,
 } from '../../games/burraco/rules.js';
 import { chooseMove } from '../../games/burraco/bot.js';
 import ui from '../../games/burraco/ui.js';
@@ -366,20 +367,91 @@ test('burraco: fine del tallone — chi pesca la terzultima finisce il turno, po
   checkCards(c);
 });
 
-test('burraco: stallo — se tutti cambiano soltanto la carta del monte, la mano finisce', () => {
-  let s = state({ drawn: false, hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['P9#1'] });
-  s = burraco.apply(s, 0, { type: 'raccogli' });
-  s = burraco.apply(s, 0, { type: 'scarta', card: 'F11#1' });
-  assert.equal(s.stall, 1);
-  s = burraco.apply(s, 1, { type: 'raccogli' });
-  s = burraco.apply(s, 1, { type: 'scarta', card: 'Q12#2' });
+/** Un «cambio carta»: chi è di turno prende il monte di una carta e scarta la prima carta che può (mai quella presa). */
+function cambio(s){
+  const seat = s.turn;
+  assert.equal(s.pile.length, 1, 'il monte ha una carta sola');
+  const a = burraco.apply(s, seat, { type: 'raccogli' });
+  const card = burraco.legal(a, seat).find((m) => m.type === 'scarta').card;
+  return burraco.apply(a, seat, { type: 'scarta', card });
+}
+const MANI_LUNGHE = [['H5#1', 'H8#1', 'Q3#1', 'Q6#1', 'Q10#1', 'F4#1', 'F11#1', 'P1#1', 'P7#1', 'P12#1', 'H12#1'],
+  ['Q13#2', 'Q8#2', 'H3#2', 'H6#2', 'H10#2', 'F7#2', 'F13#2', 'P4#2', 'P9#2', 'H1#2', 'F1#2']];
+
+// Segnalazione del 18/12/2026 (Sergio, a due): Kle prende lo scarto e scarta, Sergio prende lo scarto e scarta, e la
+// mano finiva per «stallo». Prendere la carta scartata e scartarne un'altra è una mossa normale (rules.js, «Stallo»).
+test('burraco: a due, prendere gli scarti e scartare per più giri di fila non ferma la mano', () => {
+  let s = state({ drawn: false, hands: MANI_LUNGHE.map((h) => h.slice()), pile: ['P13#1'], stock: deck108().slice(0, 40).filter((c) => !c.startsWith('J')) });
+  s = cambio(cambio(s));                                         // il caso di Sergio: un giro, tutti e due
+  assert.equal(s.phase, 'play', 'dopo un giro di cambi la mano va avanti');
+  assert.equal(s.summary, null);
+  assert.equal(s.stall, 2);
+  for (let k = 2; k < STALL_WARN * 2 - 1; k++) s = cambio(s);   // fino a un turno prima dell'avviso
+  assert.equal(s.phase, 'play');
+  assert.equal(burraco.view(s, null).stallWarn, null, 'nessun avviso prima di tre giri interi');
+  s = cambio(s);                                                 // tre giri interi: l'avviso, la mano va avanti
+  assert.equal(s.phase, 'play');
+  const avviso = burraco.view(s, null).stallWarn;
+  assert.equal(avviso, s.last.n, 'l’avviso porta il numero della mossa che l’ha acceso');
+  assert.deepEqual([burraco.view(s, 0).stallWarn, burraco.view(s, 1).stallWarn], [avviso, avviso], 'lo vedono tutti');
+  s = cambio(s);
+  assert.equal(s.phase, 'play');
+  assert.equal(burraco.view(s, null).stallWarn, avviso, 'l’avviso resta per il giro dopo');
+});
+
+test('burraco: dopo l’avviso pescare, calare o attaccare ferma il conto; un altro giro di soli cambi chiude la mano', () => {
+  const avvio = () => {
+    let s = state({ drawn: false, hands: MANI_LUNGHE.map((h) => h.slice()), pile: ['P13#1'], stock: ['Q2#1', 'F5#1', 'F6#1', 'F8#1', 'F9#1', 'F10#1'] });
+    for (let k = 0; k < STALL_WARN * 2; k++) s = cambio(s);
+    assert.notEqual(s.stallWarn, null);
+    return s;
+  };
+  // chi pesca rompe lo stallo: subito, prima ancora di scartare
+  const p = burraco.apply(avvio(), 0, { type: 'pesca' });
+  assert.equal(p.stall, 0);
+  assert.equal(burraco.view(p, null).stallWarn, null);
+  const p2 = burraco.apply(p, 0, burraco.legal(p, 0).find((a) => a.type === 'scarta'));
+  assert.equal(p2.phase, 'play');
+  assert.equal(p2.stall, 0);
+  // chi prende lo scarto e cala rompe lo stallo
+  let c = avvio();
+  c = { ...c, hands: [['H5#1', 'H6#1', 'Q3#1', 'Q6#1'], c.hands[1]], pile: ['H7#1'] };
+  c = burraco.apply(c, 0, { type: 'raccogli' });
+  c = burraco.apply(c, 0, { type: 'cala', cards: ['H5#1', 'H6#1', 'H7#1'] });
+  assert.equal(c.stall, 0);
+  assert.equal(burraco.view(c, null).stallWarn, null);
+  c = burraco.apply(c, 0, { type: 'scarta', card: 'Q3#1' });
+  assert.equal(c.phase, 'play');
+  // nessuno pesca per un altro giro intero: la mano finisce e si conta, senza premio di chiusura
+  let s = avvio();
+  s = cambio(s);
+  assert.equal(s.phase, 'play', 'manca un turno al giro intero');
+  s = cambio(s);
+  assert.equal(s.phase, 'smazzata');
   assert.equal(s.summary.reason, 'stallo');
-  // una pesca dal tallone azzera il conto
-  let t = state({ drawn: false, hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['P9#1'] });
-  t = burraco.apply(burraco.apply(t, 0, { type: 'raccogli' }), 0, { type: 'scarta', card: 'F11#1' });
-  t = burraco.apply(burraco.apply(t, 1, { type: 'pesca' }), 1, { type: 'scarta', card: 'Q12#2' });
-  assert.equal(t.stall, 0);
-  assert.equal(t.phase, 'play');
+  assert.equal(s.dealNo, 1);
+  assert.ok(s.summary.teams.every((r) => r.close === 0));
+  assert.equal(s.stall, STALL_ROUNDS * 2);
+  assert.equal(burraco.view(s, null).stallWarn, null, 'a mano finita l’avviso non c’è più');
+});
+
+test('burraco: in quattro l’avviso arriva dopo tre giri interi (12 cambi) e la mano finisce dopo quattro (16)', () => {
+  const m = createMatch(burraco, { seats: 4, seed: seedOf(11) });
+  let s = structuredClone(m.state());
+  // tutti con carte che non fanno giochi: si scambiano solo la carta degli scarti
+  s.hands = [
+    ['H3#1', 'H7#1', 'H11#1', 'Q4#1', 'Q8#1', 'Q12#1', 'F5#1', 'F9#1', 'F13#1', 'P6#1', 'P10#1'],
+    ['H4#1', 'H8#1', 'H12#1', 'Q5#1', 'Q9#1', 'Q13#1', 'F6#1', 'F10#1', 'P3#1', 'P7#1', 'P11#1'],
+    ['H5#1', 'H9#1', 'H13#1', 'Q6#1', 'Q10#1', 'Q3#1', 'F7#1', 'F11#1', 'P4#1', 'P8#1', 'P12#1'],
+    ['H6#1', 'H10#1', 'H1#1', 'Q7#1', 'Q11#1', 'Q1#1', 'F8#1', 'F12#1', 'P5#1', 'P9#1', 'P13#1'],
+  ];
+  s.pile = ['F4#1'];
+  for (let k = 1; k < STALL_WARN * 4; k++){ s = cambio(s); assert.equal(s.stallWarn, null, `cambio ${k}`); }
+  s = cambio(s);
+  assert.notEqual(s.stallWarn, null, 'tre giri interi: l’avviso');
+  for (let k = 0; k < 3; k++){ s = cambio(s); assert.equal(s.phase, 'play'); }
+  s = cambio(s);
+  assert.equal(s.summary.reason, 'stallo');
 });
 
 test('burraco: conto della mano — carte calate, burrachi, chiusura, carte in mano, pozzetto non preso', () => {
@@ -683,7 +755,7 @@ test('burraco ui: «Prende gli scarti» con quante carte, al monte degli scarti,
   assert.doesNotMatch(ui.table(vista(burraco.apply(s0, 0, { type: 'pesca' }), null)), /scena-bu-1-scarti/, 'pescare dal tallone non è prendere gli scarti');
 });
 
-test('burraco ui: «Ultimo giro» al tallone dopo la pescata, poi «Tallone finito» o «Stallo» sul riepilogo (13 §5)', () => {
+test('burraco ui: «Ultimo giro» al tallone dopo la pescata, poi «Tallone finito» o «Nessuno ha pescato» sul riepilogo (13 §5)', () => {
   const s = state({ drawn: false, stock: ['Q3#2', 'Q4#2', 'Q5#2'], hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']] });
   assert.doesNotMatch(ui.table(vista(s, null)), /scena-bu-1-ultimo-giro/);
   const a = burraco.apply(s, 0, { type: 'pesca' });
@@ -702,14 +774,37 @@ test('burraco ui: «Ultimo giro» al tallone dopo la pescata, poi «Tallone fini
   const over = burraco.apply({ ...a, options: { punti: 0, premi: 'base' } }, 0, { type: 'scarta', card: 'F11#1' });
   assert.equal(over.phase, 'over');
   assert.doesNotMatch(ui.table(vista(over, null)), /scena-bu-1-tallone/);
-  // lo stallo
-  let t = state({ drawn: false, hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']], pile: ['P9#1'] });
-  t = burraco.apply(burraco.apply(t, 0, { type: 'raccogli' }), 0, { type: 'scarta', card: 'F11#1' });
-  t = burraco.apply(burraco.apply(t, 1, { type: 'raccogli' }), 1, { type: 'scarta', card: 'Q12#2' });
+  // lo stallo (rules.js): quattro giri di soli cambi carta. La parola «stallo» non si scrive: si dice che cosa è successo
+  let t = state({ drawn: false, hands: MANI_LUNGHE.map((h) => h.slice()), pile: ['P13#1'] });
+  for (let k = 0; k < STALL_ROUNDS * 2; k++) t = cambio(t);
   assert.equal(t.summary.reason, 'stallo');
   const st = ui.table(vista(t, 1));
-  assert.deepEqual(segno(st, 'bu-1-stallo'), { livello: 2, titolo: 'Stallo', sotto: '' });
+  assert.deepEqual(segno(st, 'bu-1-stallo'), { livello: 2, titolo: 'Nessuno ha pescato', sotto: 'per 4 giri' });
   assert.doesNotMatch(st, /scena-bu-1-tallone/);
+  assert.match(st, /<p class="bu-nota">Per 4 giri di fila nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra\. Quando succede, la mano finisce e si contano i punti\.<\/p>/);
+  assert.doesNotMatch(st.replace(/data-k="[^"]*"/g, ''), /[Ss]tallo/, 'la parola del regolamento non si vede (resta solo nella chiave della scena)');
+});
+
+test('burraco ui: «Nessuno pesca» al tallone quando lo stallo si avvicina, finché qualcuno non pesca', () => {
+  let s = state({ drawn: false, hands: MANI_LUNGHE.map((h) => h.slice()), pile: ['P13#1'] });
+  for (let k = 0; k < STALL_WARN * 2 - 1; k++){
+    s = cambio(s);
+    assert.doesNotMatch(ui.table(vista(s, null)), /bu-nessuno-pesca|scena-bu-1-nessuno-pesca/, `nessun avviso dopo ${k + 1} cambi`);
+  }
+  s = cambio(s);
+  const k = `bu-1-nessuno-pesca-${s.last.n}`;
+  for (const seat of [null, 0, 1]){
+    const html = ui.table(vista(s, seat));
+    assert.deepEqual(segno(html, k), { livello: 2, titolo: 'Nessuno pesca', sotto: 'Un altro giro così e la mano finisce' });
+    const tallone = pezzo(html, 'bu-mucchio bu-tallone', 'bu-mucchio bu-pozzetti');
+    assert.ok(segno(tallone, k), 'la scena sta al tallone');
+    assert.match(tallone, /bu-nessuno-pesca"><span aria-hidden="true">Nessuno pesca<\/span>/, 'e la targhetta ferma');
+  }
+  const dopo = burraco.apply(s, s.turn, { type: 'raccogli' });
+  assert.equal(segno(ui.table(vista(dopo, null)), k), null, 'la mossa dopo: la scena non c’è più');
+  assert.match(ui.table(vista(dopo, null)), /bu-nessuno-pesca/, 'la targhetta resta');
+  const pesca = burraco.apply(s, s.turn, { type: 'pesca' });
+  assert.doesNotMatch(ui.table(vista(pesca, null)), /bu-nessuno-pesca/, 'chi pesca toglie l’avviso');
 });
 
 test('burraco ui: «Pozzetto» con chi e come, al volo o con lo scarto, sulla parte di chi l’ha preso (13 §5)', () => {

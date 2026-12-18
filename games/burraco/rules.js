@@ -5,10 +5,12 @@
 //  [W] https://it.wikipedia.org/wiki/Burraco
 //  [F] Codice di gara FITAB in vigore dal 01/01/2017 (Federazione Italiana Associate Burraco), PDF scansionato letto
 //      pagina per pagina: https://cru.unitn.it/sites/cru.unitn.it/files/6517/fitab_codice_gara_burraco_2017_.pdf
+//      (definizioni e art. 16 riletti il 18/12/2026).
 //  [B] https://www.burraconline.com/en/how-to-play/ — regolamento di un sito di gioco, solo per confronto.
 //  [FB] Codice di gara F.I.Bur. in vigore dal 1° marzo 2019 (aggiornato al 15/05/2019), PDF letto per il redesign del
 //      04/12/2026 (docs/gaming-hub/redesign/02-benchmark-regole.md §1.1 e §3.5):
-//      https://www.burraconetwork.com/file/fibur/upload_documenti/MVA4bGMxdFhcPjpcYHVHOzcoRV4I.pdf
+//      https://www.burraconetwork.com/file/fibur/upload_documenti/MVA4bGMxdFhcPjpcYHVHOzcoRV4I.pdf (definizioni, art. 16
+//      e 17 riletti il 18/12/2026).
 //  [PIU] https://www.burracopiu.it/regole-del-gioco-del-burraco — regole di un'app italiana molto usata (02 §1.1).
 //  Prima del 04/12/2026 il codice FIBur non si trovava: dove sotto è scritto «FIBUR» senza [FB] vale ciò che ne riporta [P].
 //
@@ -57,8 +59,23 @@
 // - Fine del tallone: quando nel tallone restano 2 carte, chi ha pescato la terzultima finisce il turno con lo scarto e
 //   la mano finisce senza premio di chiusura [P][F art. 17][W][B] (se in quel turno chiude davvero, il premio c'è). [W]
 //   aggiunge che se nessuno ha preso il pozzetto la mano si ridà: non è in [P] né in [F], non adottato.
-// - Stallo: se tutti, uno dopo l'altro, raccolgono il monte di una carta e scartano senza fare altro, la mano finisce e
-//   si conta [P][F art. 16]. La variante di [P] (dopo lo stallo si pesca per forza) non è fatta.
+// - Stallo (fonti rilette il 18/12/2026, dopo la segnalazione di una mano a due finita dopo un solo giro di scarti
+//   presi): il «cambio carta» è prendere il monte di una carta sola e scartarne un'altra senza calare né attaccare. È una
+//   mossa normale e un giro di cambi non ferma la mano. [P] dice che se tutti, uno dopo l'altro, fanno solo il cambio
+//   carta «no progress can be made» e «the play ends and the hand is scored». I due codici di gara chiedono di più. Lo
+//   stallo è una «situazione prolungata» in cui tutti fanno solo il cambio carta «senza mai pescare» [F definizioni],
+//   «senza mai pescare, aprire nuovi giochi e legare carte a giochi esistenti» [FB definizioni]. L'arbitro, chiamato al
+//   tavolo, non tiene conto di quello che è successo prima, invita il giocatore di turno a giocare e dichiara lo stallo
+//   solo se tutti, in sua presenza, fanno il solo cambio carta: allora interrompe la smazzata [FB art. 16]. [F art. 16]:
+//   «Lo stallo si verifica solo e se, chiamato l'Arbitro, questi accerti, per almeno un giro completo, la volontà dei
+//   quattro giocatori di continuare a non pescare». Qui non c'è l'arbitro e il tavolo fa la sua parte: dopo STALL_WARN
+//   giri completi di soli cambi (la situazione prolungata, quando al tavolo vero si chiama l'arbitro) avvisa tutti
+//   (view.stallWarn); se anche il giro dopo è fatto di soli cambi (STALL_ROUNDS giri in tutto) la mano finisce e si
+//   conta come a tallone finito, senza premio di chiusura [P]. Pescare, calare o attaccare azzera il conto e l'avviso.
+//   NON VERIFICATO su una fonte: quanti giri fanno una «situazione prolungata» (le fonti non danno un numero: tre giri
+//   prima dell'avviso sono una scelta di progetto, la lettura stretta, perché a due giocatori un giro sono due turni) e
+//   lo stallo a due giocatori (i codici parlano dei quattro giocatori; [P] dice che a due si gioca come a quattro). La
+//   variante di [P] (dopo lo stallo si pesca per forza) non è fatta.
 // - Valori: jolly 30, pinella 20, asso 15, dal re all'8 10, dal 7 al 3 5 [P][W][B][FB art. 1]. DIVERGENZA: la tabella
 //   di [F art. 1] dà 5 punti al 2; non adottata (tutte le altre fonti, compreso [FB], dicono 20).
 // - Conto di ogni parte: carte calate + premi dei burrachi + 100 per la chiusura − carte rimaste in mano − 100 se non ha
@@ -94,6 +111,9 @@ export const CLOSING_BONUS = 100;
 export const NO_POZZETTO = 100;
 export const HAND_SIZE = 11;
 export const POZZETTO_SIZE = 11;
+/** Stallo (vedi in testa): dopo STALL_WARN giri completi di soli cambi carta l'avviso, dopo STALL_ROUNDS la mano finisce. */
+export const STALL_WARN = 3;
+export const STALL_ROUNDS = 4;
 
 // ---------- carte ----------
 export const isJoker = (c) => c[0] === 'J';
@@ -456,7 +476,7 @@ function newDeal(s, rng){
   s.pozzetto = Array(teamCount(s.n)).fill(null);
   s.covered = Array(s.n).fill(false);
   s.turn = first; s.turnNo = 0; s.drawn = false; s.blocked = null; s.took1 = false; s.melded = false;
-  s.stall = 0; s.lastTurn = false; s.fresh = []; s.last = null; s.summary = null;
+  s.stall = 0; s.stallWarn = null; s.lastTurn = false; s.fresh = []; s.last = null; s.summary = null;
   s.phase = 'play';
   s.dealNo++;
   s.rng = rng.state();
@@ -496,6 +516,7 @@ const isCardList = (x) => Array.isArray(x) && x.length > 0 && x.every((c) => typ
 function afterMeld(s, seat, last){
   const team = teamOf(s, seat);
   s.melded = true;
+  s.stall = 0; s.stallWarn = null;          // chi cala o attacca non fa il cambio carta: niente stallo
   if (!s.hands[seat].length){
     s.hands[seat] = sortCards(s.pozzetti.shift());
     s.pozzetto[team] = 'volo';
@@ -562,6 +583,7 @@ export default {
         const c = s.stock.shift();
         s.hands[seat] = sortCards([...s.hands[seat], c]);
         s.drawn = true; s.fresh = [c];
+        s.stall = 0; s.stallWarn = null;                      // chi pesca rompe lo stallo
         if (s.stock.length <= 2) s.lastTurn = true;          // ha pescato la terzultima: ultimo turno
         s.moveNo++; s.last = { seat, type: 'pesca', n: s.moveNo };
         return s;
@@ -631,10 +653,14 @@ export default {
         } else { closed = true; last.close = true; }
       }
       s.last = last;
+      // stallo (vedi in testa): conta i turni di fila fatti solo di cambio carta; dopo STALL_WARN giri l'avviso (il
+      // numero della mossa che l'ha acceso), dopo STALL_ROUNDS giri la mano finisce
       if (!closed) s.stall = s.took1 && !s.melded ? s.stall + 1 : 0;
+      if (!s.stall) s.stallWarn = null;
+      else if (s.stall === STALL_WARN * s.n) s.stallWarn = s.moveNo;
       if (closed) finishHand(s, 'chiusura', seat);
       else if (s.lastTurn) finishHand(s, 'tallone', null);
-      else if (s.stall >= s.n) finishHand(s, 'stallo', null);
+      else if (s.stall >= STALL_ROUNDS * s.n) finishHand(s, 'stallo', null);
       else endTurn(s, seat);
       return s;
     }
@@ -652,6 +678,9 @@ export default {
       pile: s.pile, blocked: s.blocked, melds: s.melds,
       handCounts: s.hands.map((h) => h.length),
       lastTurn: s.lastTurn, stall: s.stall, closingRound: closingRound(s),
+      // l'avviso dello stallo: null, oppure il numero della mossa che l'ha acceso (resta finché qualcuno non pesca, cala
+      // o attacca; a mano finita non c'è più)
+      stallWarn: s.phase === 'play' ? s.stallWarn ?? null : null,
       last: s.last, summary: s.phase === 'play' ? null : s.summary,
       vincolo: seat != null ? vincoloOf(s, seat) : null,
     };
