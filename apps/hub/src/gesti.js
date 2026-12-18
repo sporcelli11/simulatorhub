@@ -145,6 +145,37 @@ export function ventaglio(i, n){
 /** Il gioco sa fare i gesti? (bersagli e lascia). Senza, resta il tocco. */
 export const conGesti = (ui) => !!ui && typeof ui.bersagli === 'function' && typeof ui.lascia === 'function';
 
+/** Le carte che una mossa porta via dalla mano: quelle che dice il gioco (res.carte, il Burraco), altrimenti quelle
+ *  scritte nella mossa (cards, card, altra). Possono esserci anche carte che non sono in mano (le prese della Scopa):
+ *  gemelle() guarda solo le copie delle carte toccate. */
+export function carteDellaMossa(res){
+  if (Array.isArray(res?.carte)) return res.carte.filter((c) => typeof c === 'string');
+  const a = res?.action || {};
+  return [...(Array.isArray(a.cards) ? a.cards : []), a.card, a.altra].filter((c) => typeof c === 'string');
+}
+
+/** Il disegno di una carta senza la copia: 'H13#2' → 'H13' (con due mazzi la stessa carta c'è due volte, cards.js);
+ *  i jolly 'J1'…'J4' sono tutti jolly. */
+const disegnoDi = (k) => (/^J\d+$/.test(k) ? 'J' : String(k).split('#')[0]);
+
+/**
+ * Le gemelle (due mazzi: Burraco, Scala 40, Ramino). Fra due copie della stessa carta il tavolo vuole quella della forma
+ * canonica (la copia con il numero più basso, canonMove), che può non essere quella toccata o trascinata. Segnalazione
+ * del 18/12/2026: «se ho due carte uguali e ne scarto una, mi fa vedere la partenza di entrambe e poi una torna nella
+ * mia mano» (volava la copia della carta toccata, e la gemella partiva dal suo posto in mano). toccate: le carte del
+ * gesto; vere: carteDellaMossa(). → [[toccata, vera]]: le coppie di copie da scambiare, perché parta quella toccata.
+ */
+export function gemelle(toccate, vere){
+  const libere = vere.filter((v) => !toccate.includes(v));
+  const out = [];
+  for (const k of toccate){
+    if (vere.includes(k)) continue;
+    const j = libere.findIndex((v) => disegnoDi(v) === disegnoDi(k));
+    if (j >= 0) out.push([k, libere.splice(j, 1)[0]]);
+  }
+  return out;
+}
+
 // ---------- nella pagina ----------
 
 const MANO_SVG = '<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M13.5 24V6.5a4 4 0 0 1 8 0V19l1.6-.3a3.6 3.6 0 0 1 4.2 3l.1.7 1.3-.2a3.6 3.6 0 0 1 4.1 3.1l.1.7.6-.1a3.4 3.4 0 0 1 3.9 3.4V34c0 7.2-5.3 12.5-12.4 12.5h-2.6a12 12 0 0 1-10-5.4L5.8 34a3.4 3.4 0 0 1 5.4-4.1l2.3 2.7z" fill="#FFF8EA" stroke="#1F1A16" stroke-width="2.2" stroke-linejoin="round"/><path d="M21.5 19v8M28.5 22v6M34.5 25.5v4" fill="none" stroke="#1F1A16" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -195,6 +226,30 @@ export function installaGesti(ctx){
     resi.clear();
   }
   function nascondi(k){ nascoste.add(k); carta(k)?.classList.add('in-volo'); }
+  /**
+   * Fra due gemelle il tavolo vuole l'altra copia (gemelle()): le due carte della mano si scambiano il nome (data-play,
+   * data-card). Sono uguali alla vista, quindi non si vede niente; ma ora l'elemento toccato, con la sua copia in volo, è
+   * la carta che lascia la mano, e motion.js fa volare lui; l'altra resta ferma in mano. Il disegno dopo rimette a
+   * ognuna il suo HTML. → le carte del gesto con i nomi giusti, nello stesso ordine (le copie in volo restano quelle).
+   */
+  function scambiaGemelle(carte, res){
+    const coppie = gemelle(carte, carteDellaMossa(res));
+    if (!coppie.length) return carte;
+    const out = carte.slice();
+    for (const [k, v] of coppie){
+      const a = carta(k), b = radice.querySelector(`[data-play="${CSS.escape(v)}"]`);
+      if (!a || !b || a === b) continue;
+      for (const nome of ['data-play', 'data-card']){
+        const x = a.getAttribute(nome), y = b.getAttribute(nome);
+        if (x != null && y != null){ a.setAttribute(nome, y); b.setAttribute(nome, x); }
+      }
+      const ka = nascoste.delete(k), kb = nascoste.delete(v);
+      if (ka) nascoste.add(v);
+      if (kb) nascoste.add(k);
+      out[out.indexOf(k)] = v;
+    }
+    return out;
+  }
   function mostra(k){ nascoste.delete(k); partenza(k, null); carta(k)?.classList.remove('in-volo'); }
   /** Accende i punti d'arrivo con queste chiavi. solo(d), se c'è, sceglie quali (durante il trascinamento: quelli che si vedono). */
   function accendi(chiavi, solo = null){
@@ -284,7 +339,8 @@ export function installaGesti(ctx){
    * con il movimento ridotto ci vanno senza volare), poi aspettano il tavolo come quelle lasciate dal dito. Quando
    * arriva lo stato nuovo motion.js le fa partire da dove sono in quel momento (partenza, letta all'istantanea).
    */
-  function vola(carte, d){
+  function vola(toccate, d, res){
+    const carte = scambiaGemelle(toccate, res);   // fra due gemelle parte quella toccata (anche senza volo)
     const els = carte.map(carta);
     const b = d && visibile(d);
     if (!b || !els.length || !els.every(Boolean)) return false;
@@ -420,11 +476,12 @@ export function installaGesti(ctx){
     const res = u && chiave ? prova(() => u.lascia(ctx.ultimo() || ctx.stato(), g.carte, chiave, ctx.sel()), null) : null;
     if (res?.action){
       chiudiAttesa(false);
-      for (let i = 0; i < g.carte.length; i++){
+      const carte = scambiaGemelle(g.carte, res);   // fra due gemelle parte quella trascinata
+      for (let i = 0; i < carte.length; i++){
         const r = g.volo.copie[i]?.getBoundingClientRect();
-        if (r) partenza(g.carte[i], { left: r.left, top: r.top, width: r.width, height: r.height });
+        if (r) partenza(carte[i], { left: r.left, top: r.top, width: r.width, height: r.height });
       }
-      attesa = { carte: g.carte, volo: g.volo, timer: setTimeout(() => chiudiAttesa(true), ATTESA_TAVOLO) };
+      attesa = { carte, volo: g.volo, timer: setTimeout(() => chiudiAttesa(true), ATTESA_TAVOLO) };
       ricordo.set(AIUTO, '1');
       ctx.esegui(res);
     } else {
@@ -476,7 +533,7 @@ export function installaGesti(ctx){
     if (!d || !radice.contains(d)) return false;
     const res = prova(() => u.lascia(st, carte, d.dataset.drop, ctx.sel()), null);
     if (!res) return false;
-    if (res.action) vola(carte, d);
+    if (res.action) vola(carte, d, res);
     ctx.esegui(res);
     return true;
   }
@@ -488,7 +545,7 @@ export function installaGesti(ctx){
   function toccata(k, res){
     const u = ui();
     if (!u || !res?.action || !nellaMano(k) || gesto?.fase === 'trascina') return false;
-    return vola([k], arrivoDi(u, ctx.stato(), [k], res.action));
+    return vola([k], arrivoDi(u, ctx.stato(), [k], res.action), res);
   }
 
   // ---- la mano disegnata, una volta sola (10 §1.5) ----

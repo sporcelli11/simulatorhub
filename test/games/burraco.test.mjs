@@ -8,6 +8,7 @@ import { chooseMove } from '../../games/burraco/bot.js';
 import ui from '../../games/burraco/ui.js';
 import { createMatch, replay, RuleError, resolveOptions } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
+import { gemelle, carteDellaMossa } from '../../apps/hub/src/gesti.js';
 
 const seedOf = (k) => k.toString(16).padStart(32, '0');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -667,6 +668,35 @@ test('burraco ui: carte alzate, calata, attacco e scarto nella forma che il tavo
   assert.doesNotMatch(html, /data-play="(cala|scarta|m:\d+)"/, 'niente pulsanti per le mosse delle carte (G11)');
   assert.match(ui.table(st), /data-drop="nuovo"/, 'il posto «+» per un gioco nuovo');
   assert.match(ui.table(st), /data-drop="m:1"/);
+});
+
+// Segnalazione del 18/12/2026: «se ho due carte uguali e ne scarto una, mi fa vedere la partenza di entrambe e poi una
+// torna nella mia mano». Il tavolo vuole la copia di canonMove; lascia dice quale (carte) e gesti.js fa partire quella
+// toccata scambiando il nome delle due copie (gemelle): in mano ne resta una sola, ferma.
+test('burraco ui: due carte uguali, se ne scarta una e parte solo quella toccata', () => {
+  const s = state({ hands: [['H13#1', 'H13#2', 'Q9#1', 'F4#1'], ['Q13#2', 'Q12#2']] });
+  const st = { table: { members: members(2) }, me: { seat: 0 }, view: burraco.view(s, 0), legal: burraco.legal(s, 0), status: burraco.status(s) };
+  const res = ui.lascia(st, ['H13#2'], 'pozzo', null);
+  assert.deepEqual(res.action, { type: 'scarta', card: 'H13#1' }, 'il tavolo vuole la prima copia');
+  assert.deepEqual(res.carte, ['H13#1']);
+  assert.deepEqual(carteDellaMossa(res), ['H13#1']);
+  assert.deepEqual(gemelle(['H13#2'], carteDellaMossa(res)), [['H13#2', 'H13#1']], 'l’elemento toccato prende il nome della carta che parte');
+  const dopo = burraco.apply(structuredClone(s), 0, res.action);
+  assert.equal(dopo.hands[0].filter((c) => baseOf(c) === 'H13').length, 1, 'in mano resta un re di cuori');
+  assert.deepEqual(dopo.pile.slice(-1), ['H13#1']);
+  // la copia giusta toccata: niente da scambiare
+  assert.deepEqual(gemelle(['H13#1'], carteDellaMossa(ui.lascia(st, ['H13#1'], 'pozzo', null))), []);
+  // la carta appena presa dagli scarti non si scarta subito: il tavolo vuole l'altra copia, e parte sempre quella toccata
+  const b = state({ hands: [['H13#1', 'H13#2', 'Q9#1', 'F4#1'], ['Q13#2', 'Q12#2']], blocked: 'H13#1', took1: true });
+  const stb = { table: { members: members(2) }, me: { seat: 0 }, view: burraco.view(b, 0), legal: burraco.legal(b, 0), status: burraco.status(b) };
+  const rb = ui.lascia(stb, ['H13#1'], 'pozzo', null);
+  assert.deepEqual(rb.action, { type: 'scarta', card: 'H13#2' });
+  assert.deepEqual(gemelle(['H13#1'], carteDellaMossa(rb)), [['H13#1', 'H13#2']]);
+  // in una calata si scambia solo la gemella, le altre carte partono con il loro nome
+  const c = state({ hands: [['H5#1', 'H5#2', 'H6#1', 'H7#1', 'Q9#1'], ['Q13#2', 'Q12#2']] });
+  const stc = { table: { members: members(2) }, me: { seat: 0 }, view: burraco.view(c, 0), legal: burraco.legal(c, 0), status: burraco.status(c) };
+  const rc = ui.lascia(stc, ['H7#1', 'H5#2', 'H6#1'], 'nuovo', { c: ['H7#1', 'H5#2', 'H6#1'], o: 'seme' });
+  assert.deepEqual(gemelle(['H7#1', 'H5#2', 'H6#1'], carteDellaMossa(rc)), [['H5#2', 'H5#1']]);
 });
 
 test('burraco ui: pulsanti pesca, raccogli, avanti; disegno di tavolo e mano in tutte le fasi', () => {

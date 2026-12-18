@@ -5,6 +5,7 @@ import { chooseMove } from '../../games/scala-40/bot.js';
 import ui, { parseSel, shortName } from '../../games/scala-40/ui.js';
 import { createMatch, replay, RuleError, resolveOptions } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
+import { gemelle, carteDellaMossa } from '../../apps/hub/src/gesti.js';
 
 const SEED = '0123456789abcdef0123456789abcdef';
 const seedOf = (k) => (k * 7919 + 13).toString(16).padStart(32, '0');
@@ -561,6 +562,19 @@ test('scala 40: interfaccia — ogni mossa valida si fa con un gesto (o un tocco
       assert.ok(!res.includes('undefined'));
     }
   }
+});
+
+// Segnalazione del 18/12/2026 (Burraco, lo stesso vale qui con due mazzi): fra due carte uguali il tavolo vuole la prima
+// copia; gesti.js scambia il nome delle due copie in mano (gemelle), così parte quella toccata e l'altra resta ferma.
+test('scala 40: due carte uguali, se ne scarta una e parte solo quella toccata', () => {
+  const s = rigged({ hands: [['H9#1', 'H9#2', 'Q2#1', 'F4#1'], ['F13#1', 'Q4#2'], ['F2#2', 'Q6#2']] });
+  const st = stOf(s, 0);
+  const res = ui.lascia(st, ['H9#2'], 'pozzo', null);
+  assert.deepEqual(res.action, { type: 'scarta', card: 'H9#1' }, 'il tavolo vuole la prima copia');
+  assert.deepEqual(gemelle(['H9#2'], carteDellaMossa(res)), [['H9#2', 'H9#1']], 'l’elemento toccato prende il nome della carta che parte');
+  assert.deepEqual(gemelle(['H9#1'], carteDellaMossa(ui.lascia(st, ['H9#1'], 'pozzo', null))), [], 'la copia giusta: niente da scambiare');
+  const dopo = game.apply(structuredClone(s), 0, res.action);
+  assert.equal(dopo.hands[0].filter((c) => face(c) === 'H9').length, 1, 'in mano resta un nove di cuori');
 });
 
 test('scala 40: interfaccia — carte alzate, il «+» per preparare e aprire, attaccare, scartare, pescare con i gesti', () => {

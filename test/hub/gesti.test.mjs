@@ -2,7 +2,7 @@
 // pagina (il dito, la copia in volo, i punti d'arrivo, il ritorno, il lancio) lo prova tools/e2e/hub-gesti.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avvio, bersaglioSotto, ritaglia, velocita, lancio, carteDi, daTrascinare, ventaglio, misuraSopra, conGesti, SOGLIA, LANCIO, LANCIO_SALITA, FERMO, MARGINE, RITORNO, TAVOLO } from '../../apps/hub/src/gesti.js';
+import { avvio, bersaglioSotto, ritaglia, velocita, lancio, carteDi, daTrascinare, ventaglio, misuraSopra, conGesti, carteDellaMossa, gemelle, SOGLIA, LANCIO, LANCIO_SALITA, FERMO, MARGINE, RITORNO, TAVOLO } from '../../apps/hub/src/gesti.js';
 import { snapshot, partenza } from '../../apps/hub/src/motion.js';
 
 test('soglia: sotto gli 8 px non parte niente, né per tocco né per trascinamento', () => {
@@ -170,4 +170,29 @@ test('motion.js: la partenza può essere una funzione, letta all\'istantanea (la
     assert.equal(snapshot(radice).has('B5'), false);
     partenza('B5', null);
   } finally { Object.assign(g, prima); }
+});
+
+// Segnalazione del 18/12/2026 (Burraco): «se ho due carte uguali e ne scarto una, mi fa vedere la partenza di entrambe e poi
+// una torna nella mia mano». Il tavolo vuole la copia della forma canonica, che può non essere quella toccata: gesti.js
+// scambia il nome delle due copie in mano, così parte quella toccata e la gemella resta ferma.
+test('carteDellaMossa: le carte che il gioco dice (carte), altrimenti quelle della mossa', () => {
+  assert.deepEqual(carteDellaMossa({ action: { type: 'scarta', card: 'H13#2' }, carte: ['H13#1'] }), ['H13#1'], 'vale quello che dice il gioco');
+  assert.deepEqual(carteDellaMossa({ action: { type: 'scarta', card: 'H13#1' } }), ['H13#1']);
+  assert.deepEqual(carteDellaMossa({ action: { type: 'cala', cards: ['H5#1', 'H6#1', 'H7#1'] } }), ['H5#1', 'H6#1', 'H7#1']);
+  assert.deepEqual(carteDellaMossa({ action: { type: 'gioca', card: 'D7', altra: 'C7' } }), ['D7', 'C7']);
+  assert.deepEqual(carteDellaMossa({ action: { type: 'pesca' } }), []);
+  assert.deepEqual(carteDellaMossa(null), []);
+  assert.deepEqual(carteDellaMossa({ action: { type: 'gioca', card: 3, cards: [null, 'B1'] } }), ['B1'], 'solo i nomi delle carte');
+});
+
+test('gemelle: fra due copie della stessa carta parte quella toccata, anche se il tavolo vuole l’altra', () => {
+  assert.deepEqual(gemelle(['H13#2'], ['H13#1']), [['H13#2', 'H13#1']], 'il re di cuori: tocchi la seconda copia, il tavolo vuole la prima');
+  assert.deepEqual(gemelle(['H13#1'], ['H13#1']), [], 'la copia giusta: niente da scambiare');
+  assert.deepEqual(gemelle(['D7'], ['D7']), [], 'un mazzo solo: niente da scambiare');
+  assert.deepEqual(gemelle(['J3'], ['J1']), [['J3', 'J1']], 'i jolly sono tutti uguali');
+  assert.deepEqual(gemelle(['H2#2'], ['J1']), [], 'una matta non è un jolly');
+  assert.deepEqual(gemelle(['H7#1', 'H5#2', 'H6#1'], ['H5#1', 'H6#1', 'H7#1']), [['H5#2', 'H5#1']], 'in una calata si scambia solo la gemella');
+  assert.deepEqual(gemelle(['H5#2', 'H5#1'], ['H5#1', 'H5#2']), [], 'tutte e due le copie partono');
+  assert.deepEqual(gemelle(['Q9#2', 'F9#2'], ['F9#1', 'Q9#1']), [['Q9#2', 'Q9#1'], ['F9#2', 'F9#1']], 'ogni carta con la sua gemella');
+  assert.deepEqual(gemelle(['B7'], ['D3', 'C4']), [], 'le carte prese in tavola (la Scopa) non sono gemelle');
 });

@@ -8,6 +8,7 @@ import { NUOVO, POZZO, suGioco, sulJolly, variante } from '../../apps/hub/src/ar
 import { face } from '../../games/scala-40/rules.js';
 import { createMatch, RuleError, resolveOptions } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
+import { gemelle, carteDellaMossa } from '../../apps/hub/src/gesti.js';
 
 const SEED = '0123456789abcdef0123456789abcdef';
 const seedOf = (k) => (k * 7919 + 13).toString(16).padStart(32, '0');
@@ -306,6 +307,21 @@ test('ramino, interfaccia: con l’apertura libera niente «Aperto» né «Prepa
   for (const t of ['cala', 'attacca', 'sostituisci', 'scarta']) assert.ok(legal.some((a) => a.type === t), t);
   assert.ok(legal.some((a) => a.type === 'sostituisci' && a.altra), 'il jolly del tris con le due carte che mancano');
   for (const a of legal) assert.deepEqual(gesto(mio, a), a, `gesto per ${JSON.stringify(a)}`);
+});
+
+// Segnalazione del 18/12/2026 (Burraco): fra due carte uguali parte solo quella toccata (gesti.js, gemelle). Qui la carta
+// presa dal pozzo non si riscarta: toccandola si scarta la gemella, e l'elemento toccato prende il suo nome.
+test('ramino, interfaccia: due carte uguali, la presa dal pozzo non si riscarta e parte quella toccata', () => {
+  let s = rigged({ seats: 2, turns: [0, 0], phase: 'pesca', pozzo: ['H5#1'],
+    hands: [['H5#2', 'Q9#1', 'F13#1', 'P7#1'], ['Q5#1', 'Q6#1', 'F8#1']] });
+  s = act(s, 0, { type: 'pesca', da: 'pozzo' });
+  const st = stOf(s, 0);
+  const res = ui.lascia(st, ['H5#1'], POZZO, null);
+  assert.deepEqual(res.action, { type: 'scarta', card: 'H5#2' }, 'la gemella, non la carta appena presa');
+  assert.deepEqual(gemelle(['H5#1'], carteDellaMossa(res)), [['H5#1', 'H5#2']]);
+  assert.deepEqual(gemelle(['H5#2'], carteDellaMossa(ui.lascia(st, ['H5#2'], POZZO, null))), [], 'la copia giusta: niente da scambiare');
+  const dopo = game.apply(structuredClone(s), 0, res.action);
+  assert.deepEqual(dopo.hands[0].filter((c) => face(c) === 'H5'), ['H5#1'], 'in mano resta la carta presa');
 });
 
 test('ramino, interfaccia: l’apertura a 50 si prepara sul telefono, con le carte al loro posto; la TV non la vede', () => {
