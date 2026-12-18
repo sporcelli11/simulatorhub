@@ -435,3 +435,12 @@ persone reali e non mostra mai uno schermo inventato. Niente si genera senza il 
 **Demo, terza correzione (18/12).** La Tombola con le decorazioni va bene. Nella demo la musica si fermava a metà
 (a-7f90 finisce verso i 10 s) e le scritte sparivano di colpo lasciando vuoti: nuova musica continua di 38 s (p-f4ff,
 si usano i primi 18,6 s), ogni frase resta finché entra la successiva ed esce in mezzo secondo senza girarsi.
+
+**Quattro prove con Marketing Studio (18/12, via di Sergio, circa 195 crediti).** 1) Presentatore generato
+(Marketing Studio, modo UGC, avatar di catalogo «Niko»); 2) amici sul divano (Seedance 2.5) sotto, TV vera sopra;
+3) Natale con la Tombola (Marketing Studio UGC, avatar «Sofia», lucine e ghirlanda, niente albero); 4) sfondo 3D di
+carte, dadi, domino e scacchi (Seedance 2.5) con il telefono vero al centro. Tutte a 480p, 15 s più la chiusura,
+con «Contenuto creato con l’AI» in basso. Trascrizione automatica: 1 e 3 parlano italiano (lingua riconosciuta al
+97-98%); nella 2 le voci degli amici sono parole inventate, quindi sono abbassate fino al «Scopa!». Nella 3 il
+telefono della presentatrice mostrava per un attimo uno schermo inventato: è coperto dal telefono con la cartella
+vera. Pronuncia di «Desco», «briscola», «burraco», «tombola» da ascoltare.
