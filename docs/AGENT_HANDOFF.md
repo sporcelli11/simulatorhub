@@ -2680,3 +2680,18 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   a 60 al secondo (`SCALA_TEL=1.25`) passate a 24 dai tempi veri. Controllo con le differenze tra fotogrammi: da
   13-22 fotogrammi quasi uguali per scena a 0-2. Scena larga A2 rifatta nella sala con la credenza (64 crediti, circa
   350 di 1.150 usati). Da fare: A4 con la mano battuta sul tavolo e «Scopa!» pulito (aspetta il via di Sergio).
+- Passo 121 (18/12, notte). **Account: Neon e staging preparati** (Sergio: «Metti in produzione la modifica degli
+  account… Vai avanti con database neon»; ha attivato Workers Paid e dato le chiavi di Neon e di Cloudflare con il
+  modulo sicuro dell'ambiente cloud, mai in chat). Progetto Neon «desco.games» (Francoforte, Postgres 18): database
+  `tavolata` su `production` (vuoto) e ramo `staging` con migrazioni 0001-0005, giochi e `tavolata_app_login`;
+  Hyperdrive `tavolata-staging` senza cache; Worker `simulatorhub-staging` segnaposto con i quattro segreti; Turnstile
+  «Desco staging»; `env.staging` completo in `wrangler.jsonc` con gli account ancora spenti (`bfeeeae`). Strumento
+  nuovo `tools/db/neon-http.mjs` (migrazioni e Hyperdrive su HTTPS, perché dalla sessione cloud il TCP verso Postgres
+  non passa). Bloccato da qui: `wrangler deploy` (il proxy sostituisce la chiave temporanea del caricamento delle
+  pagine) e l'API di Workers Builds (vuole un token personale). Aspetta Sergio: collegare `simulatorhub-staging` a
+  GitHub in Workers Builds e attivare Email Sending per desco.games (passi in `docs/piattaforma/09-passi-dell-utente.md`
+  §B). Poi: `ACCOUNTS=accesi` solo nello staging, prove B11, `PG_VERSIONE=18` e backup, produzione dopo l'informativa
+  con il titolare. Il token Cloudflare non legge il DNS della zona (errore di autenticazione): per ora non serve.
+  **Film 1 v8**: tocchi allineati. A1 rimontata con un solo tocco (fotogrammi 19-46 e 61-89 con 3 di passaggio) sul
+  pulsante «Gioca» della pagina della Scopa, premuto sotto il dito; A3 con il sette di denari trascinato sotto il
+  pollice fino al sette di coppe (presa valida, «Settebello»), TV registrata di nuovo con la stessa partita.

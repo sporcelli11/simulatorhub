@@ -51,6 +51,29 @@ Serve a vedere che il sito gira uguale anche come Worker separato, con i tavoli 
 
 Solo dopo A. In quest'ordine; i dettagli sono nei paragrafi indicati.
 
+**A che punto siamo (18/12/2026).** Sergio ha attivato Workers Paid, il dominio è desco.games e ha creato su Neon il
+progetto «desco.games» (Francoforte, **Postgres 18**: per i backup la variabile `PG_VERSIONE=18`). Le chiavi API di
+Neon e di Cloudflare stanno nell'ambiente cloud delle sessioni degli agenti (modulo sicuro, il valore non passa
+dall'agente), così B3, B4, B5 e B7 li ha fatti l'agente, con password e segreti generati negli script e mandati solo
+a Neon e a Cloudflare:
+- Neon: database `tavolata` sul ramo `production` (ancora senza migrazioni) e ramo `staging` con le migrazioni
+  0001-0005, il catalogo dei giochi e il ruolo `tavolata_app_login` (membro di `tavolata_app`). Le migrazioni sono
+  girate con `tools/db/neon-http.mjs`: da una sessione cloud il TCP verso Postgres non passa, l'HTTPS sì (vedi le
+  avvertenze in testa allo strumento: niente transazioni, solo su database nuovi o allineati).
+- Hyperdrive `tavolata-staging` senza cache (id in `wrangler.jsonc`, controllo `tools/db/controlla-hyperdrive.mjs`).
+- Worker `simulatorhub-staging` creato come segnaposto, con i segreti `AUTH_SECRET`, `CANCELLAZIONI_CHIAVE`,
+  `SFIDA_SEGRETO`, `TURNSTILE_SECRET_KEY` (widget Turnstile «Desco staging»). La `CANCELLAZIONI_CHIAVE` dello
+  staging non è conservata: lo staging non ha dati da ripristinare. Quella della produzione la conserva Sergio.
+- `env.staging` in `wrangler.jsonc`: Hyperdrive, `AUTH_URL`, chiave del sito di Turnstile, `EMAIL_PROVIDER`,
+  `EMAIL_FROM` (`Desco <noreply@desco.games>`) e il binding `send_email`; `ACCOUNTS` ancora `spenti`.
+
+Non si fa dalla sessione cloud: `npx wrangler deploy` (il caricamento delle pagine usa una chiave temporanea propria che
+il proxy sostituirebbe con il token) e l'API di Workers Builds (vuole un token personale, non dell'account). Restano a
+Sergio, nel pannello: **collegare `simulatorhub-staging` a GitHub** (Workers & Pages › simulatorhub-staging › Settings ›
+Builds › Connect; ramo `claude/vibrant-cerf-nvguw5`, build `npm run build`, deploy `npx wrangler deploy --env staging`,
+niente build per gli altri rami) e **attivare l'invio delle email** (Compute › Email Service › Email Sending › Onboard
+Domain › desco.games). Poi l'agente mette `ACCOUNTS=accesi` solo nello staging e si prova (B11).
+
 - ☐ **B1.** Piano **Workers Paid** (5 $ al mese) e **gestore di password** (§0).
 - ☐ **B2.** **Nome definitivo** e **dominio** (§0): servono per le email (il mittente usa il dominio). → All'agente: il
   dominio.
