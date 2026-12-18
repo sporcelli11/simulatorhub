@@ -67,9 +67,13 @@ repository.
 
 ### A. Sito e TV (Sergio, circa un'ora)
 
-1. **Comprare il dominio** su Cloudflare (Domain Registration → Register Domains).
-2. **Collegarlo al Worker**: Workers & Pages → `simulatorhub` → Settings → Domains & Routes → Add → Custom domain.
-   Il vecchio indirizzo workers.dev resta acceso: i link già mandati funzionano.
+1. **Comprare il dominio**: fatto il 18/12. desco.games è comprato su Sav.com, con i nameserver di Cloudflare.
+2. **Collegarlo al Worker**: fatto il 18/12. Workers & Pages → `simulatorhub` → **Domains** → **+ Add Domain** →
+   `desco.games`. Il www non si aggiunge lì, perché il pannello lo prende per un dominio nuovo («Onboard domain»): si fa
+   con un record DNS `CNAME www → desco.games` (proxied) e la regola **Rules → Templates → Redirect from WWW to root**,
+   che manda `www.desco.games/…` su `desco.games/…` con un 301. Provato il 18/12: TV e telefono si siedono allo stesso
+   tavolo su https://desco.games, e la TV scrive «apri desco.games». Il vecchio indirizzo workers.dev resta acceso,
+   così i link già mandati funzionano, ma non si usa in pubblico.
 3. **Ricevitore Cast**: Google Cast SDK Developer Console → l'app «Desco» → cambiare l'indirizzo del ricevitore in
    `https://<dominio>/?ricevitore=cast`, completare le informazioni dell'app e premere **Publish**. Secondo la guida di
    Google, solo pubblicandola l'app funziona su tutti i dispositivi Cast; le modifiche valgono solo dopo la
