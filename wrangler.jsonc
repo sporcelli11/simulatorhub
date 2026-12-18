@@ -54,8 +54,9 @@
   "env": {
     "staging": {
       // AUTH_URL: l'indirizzo dello staging (non si pubblicizza); TURNSTILE_SITE_KEY: il widget «Desco staging» (chiave
-      // pubblica; la segreta è un segreto del Worker di staging)
-      "vars": { "APP_ENV": "staging", "ACCOUNTS": "spenti", "TAVOLI_GIURISDIZIONE": "eu",
+      // pubblica; la segreta è un segreto del Worker di staging). ACCOUNTS accesi solo qui dal 18/12/2026 (prove B11):
+      // la produzione resta spenta finché le prove non passano e Sergio non dà il via
+      "vars": { "APP_ENV": "staging", "ACCOUNTS": "accesi", "TAVOLI_GIURISDIZIONE": "eu",
         "AUTH_URL": "https://simulatorhub-staging.s-porcelli.workers.dev", "TURNSTILE_SITE_KEY": "0x4AAAAAAG2e882txF3VB4M4",
         "EMAIL_PROVIDER": "cloudflare", "EMAIL_FROM": "Desco <noreply@desco.games>" },
       "durable_objects": {

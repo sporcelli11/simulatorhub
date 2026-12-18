@@ -119,6 +119,11 @@ test('wrangler.jsonc: la produzione resta senza Hyperdrive e con gli account spe
   assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'spenti' });
   assert.ok(conf.compatibility_flags.includes('nodejs_compat'));
   assert.equal(conf.env.staging.vars.APP_ENV, 'staging');
+  // account accesi solo nello staging (18/12/2026), con tutto quello che servono: indirizzo, mittente, Turnstile, database
+  assert.equal(conf.env.staging.vars.ACCOUNTS, 'accesi');
+  assert.equal(conf.env.staging.vars.TAVOLI_GIURISDIZIONE, 'eu');
+  for (const k of ['AUTH_URL', 'TURNSTILE_SITE_KEY', 'EMAIL_PROVIDER', 'EMAIL_FROM']) assert.ok(conf.env.staging.vars[k], k);
+  assert.deepEqual(conf.env.staging.send_email, [{ name: 'EMAIL' }]);
   // lo staging ha il suo database (ramo Neon «staging», 18/12/2026): un solo binding HYPERDRIVE con un id vero, non quello
   // finto dello sviluppo
   assert.equal(conf.env.staging.hyperdrive.length, 1);
