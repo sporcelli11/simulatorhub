@@ -33,7 +33,7 @@ canvas { position: absolute; left: 0; top: 0; }
 #invito { margin-top: 80px; background: #FFC83D; color: #10231d; font-weight: 780; font-size: 54px; padding: 24px 62px 28px; border-radius: 999px; }
 #vign { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.28) 100%); pointer-events: none; }
 </style>`);
-document.body.insertAdjacentHTML('beforeend', '<canvas id="c" width="1080" height="1920"></canvas><div id="vign"></div><div id="fine"><div id="logo"></div><div id="nome">Desco</div><div id="motto">Il tuo tavolo da gioco.</div><div id="invito">Gioca dal browser</div></div>');
+document.body.insertAdjacentHTML('beforeend', '<canvas id="c" width="1080" height="1920"></canvas><div id="vign"></div><div id="fine"><div id="logo"></div><div id="nome">Desco</div><div id="motto">Il tuo tavolo da gioco.</div><div id="invito">desco.games</div></div>');
 
 export const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
