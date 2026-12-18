@@ -2567,3 +2567,10 @@ Correzione di Sergio: nei materiali non si dice «Apri Desco sulla TV», si part
 da lì. «Come si comincia» è rifatto così (catture nuove con `tools/campagna/movimento/cattura4.mjs`). Musica generata
 con Higgsfield (6,4 crediti, via di Sergio) e messa sotto i suoni dei quattro video. Dettagli in
 `docs/campagna/stato-strategia-video.md` §12.
+
+### Passo 113 (18/12/2026) · Campagna: tre annunci reel e un carosello di spiegazione
+
+Su richiesta di Sergio: tre annunci reel corti (due attacchi sullo stesso corpo, più «da lontano») e un carosello di 7
+schede, tutti con schermate vere e 0 crediti, mandati in chat. Pagine in `tools/campagna/movimento/`. Restano i video
+virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna/stato-strategia-video.md` §13.
+

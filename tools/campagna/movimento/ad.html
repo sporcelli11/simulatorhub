@@ -1,0 +1,63 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "./three/build/three.module.js" } }</script></head><body><script type="module">
+import * as D from './lib.js';
+const { THREE, PI, ORO, lerp, io, out, inn, back, seg, kf, rnd, suono, SLOT, PW, PH, suTel, suTv } = D;
+// Annuncio breve (reel): due righe d'attacco, il prodotto in tre secondi, i giochi, la chiusura. ?v=a oppure ?v=b
+const V = new URLSearchParams(location.search).get('v') || 'a';
+const ATTACCO = { a: [[[['Il'], ['mazzo']], [['è'], ['rimasto']], [['a'], ['casa.', ORO]]], [[['Le'], ['carte']], [['sono'], ['già'], ['qui.', ORO]]]],
+                  b: [[[['A'], ['Natale']], [['si'], ['gioca']], [['a'], ['carte.', ORO]]], [[['Quest’anno']], [['sulla'], ['TV.', ORO]]]] }[V];
+const giocate = (await (await fetch('a/giocate.json')).json()).slice(0, 2);
+const T = await D.carica('a', ['tv-pre1', 'tv-post1', 'tv-post2', 'dorso', 'carta1', 'carta2', ...[0, 1, 2, 3].flatMap((i) => ['a', 'b', 'm', 'c'].map((k) => `tel${i}-${k}`)), ...Array.from({ length: 5 }, (_, i) => 'f' + i)]);
+await D.pronto();
+const FINE = 7.5, CORSA = 7.95, CHIUDE = 9.1;
+const TEMPI = [[4.7, 5.3, 5.95, 6.0], [6.0, 6.45, 7.05, 7.1]];
+const tv = D.creaTv([T['tv-pre1'], T['tv-post1'], T['tv-post2']]);
+const tel = [0, 1, 2, 3].map((i) => D.creaTelefono(['a', 'b', 'm', 'c'].map((k) => T[`tel${i}-${k}`])));
+const volo = giocate.map((g) => D.carta(T['carta' + g.n], T.dorso));
+const anTv = giocate.map(() => { const a = D.anello(); tv.g.add(a); return a; });
+const carte = Array.from({ length: 5 }, (_, i) => D.carta(T['f' + i], T.dorso));
+const R = rnd(V === 'a' ? 4 : 9);
+const fuori = carte.map(() => D.posa(lerp(-2.2, 2.2, R()), -4.6 - R(), 1 + R(), R() - .5, R() * 3, R() * 3, .6));
+const ventaglio = carte.map((_, i) => { const a = (i - 2) * .24; return D.posa(Math.sin(a) * 2.4, -1.1 + Math.cos(a) * 2.4 - 2.4, .3 + i * .02, -.1, 0, -a, .82); });
+const lati = carte.map((_, i) => D.posa((i % 2 ? 1 : -1) * (3 + R()), lerp(-2.5, 1.5, R()), .8, 0, R() * 4, R() * 3, .6));
+const SEGNO = [-1, -1];
+D.blocco(ATTACCO[0], { y: 1.15, misura: .46, da: .1, a: 1.3 });
+D.blocco(ATTACCO[1], { y: 1.2, misura: .46, da: 1.42, a: 2.5 });
+D.blocco([[['La'], ['TV', ORO]], [['è'], ['il'], ['tavolo.']]], { y: 1.83, misura: .34, da: 3.15, a: 4.65 });
+D.blocco([[['Il'], ['telefono', ORO]], [['è'], ['la'], ['tua'], ['mano.']]], { y: 1.83, misura: .30, da: 4.8, a: 7.4 });
+const GIOCHI = ['Briscola', 'Scopa', 'Burraco', 'Tressette', 'Scala 40', 'Tombola'];
+const corsa = GIOCHI.map((s, i) => { const m = D.parola(s, i % 2 ? ORO : D.PANNA); D.scene.add(m); suono(CORSA + i * .17, 'colpo', { vol: .34, f: 110 }); return m; });
+carte.forEach((_, i) => suono(.08 + i * .06, 'carta', { v: .3, pan: (i - 2) / 4 }));
+suono(1.3, 'fruscio', { d: .5, f0: 2500, f1: 500, vol: .18 }); suono(2.5, 'fruscio', { d: .7, f0: 300, f1: 3500, vol: .24 }); suono(3.2, 'colpo', { vol: .5, f: 70 }); suono(3.2, 'accordo');
+TEMPI.forEach(([, p, a], j) => { suono(p - .05, 'tocco'); suono(p, 'fruscio', { d: a - p, f0: 700, f1: 3200, vol: .22 }); suono(a, 'arrivo', { f: [659, 784][j] }); });
+suono(FINE - .1, 'fruscio', { d: .5, f0: 3000, f1: 300, vol: .22 }); suono(CHIUDE, 'fine');
+
+D.pagina((t) => {
+  D.camera(t, [3.2, TEMPI[0][2], TEMPI[1][2]]);
+  carte.forEach((c, i) => {
+    c.visible = t < 2.2; if (!c.visible) return;
+    if (t < 1.3) D.mix(c, fuori[i], ventaglio[i], back(seg(t, .04 + i * .06, .45 + i * .06)), 0, .4);
+    else D.mix(c, ventaglio[i], lati[i], inn(seg(t, 1.3 + i * .04, 1.9 + i * .04)), 0, .5);
+  });
+  const e = seg(t, 2.5, 3.2), u = inn(seg(t, FINE, FINE + .45));
+  tv.g.visible = t >= 2.5 && t < FINE + .45;
+  tv.g.position.set(0, lerp(4.4, .66, out(e)) + u * .6, -u * 6); tv.g.scale.setScalar(1 - u * .8); tv.g.rotation.set((1 - out(e)) * .5, Math.sin(t * .6) * .035, 0);
+  D.mostra(tv.schermi, t, [TEMPI[0][2], TEMPI[1][2]]); D.luce(tv.rif, seg(t, 3.2, 4.0));
+  anTv.forEach((a, j) => { a.material.opacity = 0; const g = giocate[j], k = seg(t, TEMPI[j][2], TEMPI[j][2] + .45); if (k > 0 && k < 1){ a.position.set(...suTv(g.tv.cx, g.tv.cy), .02); a.scale.setScalar(lerp(.1, .4, out(k))); a.material.opacity = (1 - k) * .9; } });
+  tel.forEach((p, i) => {
+    const j = giocate.findIndex((g) => g.chi === i), [av, parte, arriva, torna] = j < 0 ? [99, 99, 99, 99] : TEMPI[j];
+    const su = back(seg(t, 2.7 + i * .08, 3.25 + i * .08)), giu = inn(seg(t, FINE - .2 + i * .04, FINE + .35 + i * .04)), att = io(seg(t, av, av + .35)) * (1 - io(seg(t, torna, torna + .35)));
+    p.g.visible = t >= 2.7 && t < FINE + .5; p.an.material.opacity = 0;
+    p.g.position.set(lerp(SLOT[i], SLOT[i] * .3, att), lerp(-4.6, -1.35, su) - giu * 4 - att * .2, .35 + att);
+    p.g.rotation.set(lerp(-.22, -.06, att) + (1 - su) * .8, Math.sin(t * .9 + i) * .04, (i - 1.5) * -.03 * (1 - att)); p.g.scale.setScalar(lerp(1.62, 2.1, att));
+    D.mostra(p.schermi, t, [av, parte + .04, arriva]);
+    if (j >= 0) D.tocco(p.an, t, parte - .02, ...suTel(giocate[j].tel.x + 52, giocate[j].tel.y + 88));
+  });
+  volo.forEach((c, j) => {
+    const g = giocate[j], [, parte, arriva] = TEMPI[j]; c.visible = t >= parte && t < arriva + .1; if (!c.visible) return;
+    const a = D.posaSu(tel[g.chi].g, ...suTel(g.tel.x + 52, g.tel.y + 88.4), 104 / 400 * PW, 0, .008), b = D.posaSu(tv.g, ...suTv(g.tv.cx, g.tv.cy), 153 / 1600 * D.TVW, SEGNO[j] * g.tv.ang, .014);
+    D.vola(c, a, b, io(seg(t, parte, arriva)), j % 2 ? .35 : -.35);
+  });
+  corsa.forEach((m, i) => { const t0 = CORSA + i * .17, k = seg(t, t0, t0 + .17); m.visible = t >= t0 && t < t0 + .17; m.position.set(0, .35, 1.5); m.scale.setScalar(Math.min(.62, 2.7 / m.userData.w) * lerp(1.18, 1, out(k))); });
+  D.chiusura(t, CHIUDE);
+}, 11.6);
+</script></body></html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "./three/build/three.module.js" } }</script></head><body><script type="module">
+import * as D from './lib.js';
+const { THREE, PI, ORO, lerp, io, out, inn, back, seg, kf, rnd, suono, SLOT, PW, PH, suTel, suTv } = D;
+// Annuncio breve (reel) «da lontano»: due telefoni, un link, una carta che arriva.
+const T = await D.carica('c', ['t0-pre1', 't0-misto1', 't0-post1', 't1-pre1', 't1-post1', 'carta1']); const Tb = await D.carica('b', ['dorso']);
+await D.pronto();
+const FINE = 5.9, CORSA = 6.3, CHIUDE = 7.45, P1 = 4.1, A1 = 4.8, CARTA = [86, 755.6];
+const g = D.creaTelefono(['t0-pre1', 't0-misto1', 't0-post1'].map((n) => T[n])), l = D.creaTelefono(['t1-pre1', 't1-post1'].map((n) => T[n]));
+const c1 = D.carta(T.carta1, Tb.dorso), muro = D.creaLinea();
+D.blocco([[['Chi'], ['è'], ['lontano']], [['gioca'], ['lo'], ['stesso.', ORO]]], { y: 1.83, misura: .34, da: .1, a: 1.75 });
+D.blocco([[['qui']]], { x: -.8, y: .62, misura: .17, da: 1.2, a: FINE - .4, muto: true });
+D.blocco([[['lontano']]], { x: .8, y: .62, misura: .17, da: 1.3, a: FINE - .4, muto: true });
+D.blocco([[['Mandi']], [['un'], ['link.', ORO]]], { y: 1.83, misura: .34, da: 1.9, a: 3.35 });
+D.blocco([[['E'], ['giocate']], [['dal'], ['telefono.', ORO]]], { y: 1.83, misura: .32, da: 3.5, a: 5.75 });
+const GIOCHI = ['Briscola', 'Scopa', 'Burraco', 'Tressette', 'Scala 40', 'Tombola'];
+const corsa = GIOCHI.map((s, i) => { const m = D.parola(s, i % 2 ? ORO : D.PANNA); D.scene.add(m); suono(CORSA + i * .17, 'colpo', { vol: .34, f: 110 }); return m; });
+suono(.2, 'fruscio', { d: .6, f0: 1800, f1: 400, vol: .18 }); suono(1.0, 'fruscio', { d: .5, f0: 500, f1: 2000, vol: .16 }); suono(1.5, 'turno');
+suono(P1 - .05, 'tocco'); suono(P1, 'fruscio', { d: A1 - P1, f0: 700, f1: 3200, vol: .22 }); suono(A1, 'arrivo', { f: 784 }); suono(FINE - .1, 'fruscio', { d: .5, f0: 3000, f1: 300, vol: .22 }); suono(CHIUDE, 'fine');
+const att = (a, b, t) => io(seg(t, a, a + .4)) * (1 - io(seg(t, b, b + .4)));
+D.pagina((t) => {
+  D.camera(t, [A1]);
+  const apre = io(seg(t, .15, .85)), gira = 1 - io(seg(t, 1.0, 1.5));
+  [[g, -1, att(3.5, 4.3, t)], [l, 1, att(4.5, 5.6, t)]].forEach(([p, lato, a], i) => {
+    const su = back(seg(t, 0, .45)), giu = inn(seg(t, FINE - .25 + i * .06, FINE + .3 + i * .06));
+    p.g.visible = t < FINE + .5; p.an.material.opacity = 0;
+    p.g.position.set(lato * lerp(.14, .82, apre) * (1 - a * .06), lerp(-4.6, -.95, su) - giu * 5, .35 + a * .3 - (1 - apre) * i * .1);
+    p.g.rotation.set(-.1 + (1 - su) * .8, gira * PI + lato * -.06 * (1 - a) * (1 - gira) + Math.sin(t * .9 + i) * .03 * (1 - gira), 0); p.g.scale.setScalar(lerp(2.62, 2.85, a));
+  });
+  D.mostra(g.schermi, t, [P1 + .04, A1]); D.mostra(l.schermi, t, [A1]); D.tocco(g.an, t, P1 - .02, ...suTel(...CARTA));
+  { const k = out(seg(t, .4, 1.1)), sp = 1 - seg(t, FINE - .4, FINE); D.tendi(muro, new THREE.Vector3(0, .8, .3), new THREE.Vector3(0, -2.9, .3), k, t > .4 ? .35 * sp : 0, .008); }
+  c1.visible = t >= P1 && t < A1 + .1;
+  if (c1.visible){ const pa = D.posaSu(g.g, ...suTel(...CARTA), 104 / 400 * PW, 0, .008), pb = D.posaSu(l.g, ...suTel(291.2, 337.3), 76 / 400 * PW, -4, .008), k = io(seg(t, P1, A1)); D.vola(c1, pa, pb, k, 0, 1.3); c1.position.y += Math.sin(k * PI) * .5; }
+  corsa.forEach((m, i) => { const t0 = CORSA + i * .17, k = seg(t, t0, t0 + .17); m.visible = t >= t0 && t < t0 + .17; m.position.set(0, .35, 1.5); m.scale.setScalar(Math.min(.62, 2.7 / m.userData.w) * lerp(1.18, 1, out(k))); });
+  D.chiusura(t, CHIUDE);
+}, 9.9);
+</script></body></html>

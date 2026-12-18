@@ -16,6 +16,11 @@ sono solo gli script: schermate, video e suoni non entrano nel repository.
 - `lib.js`: i pezzi comuni (scena, luci, carte, TV, telefono, parole, chiusura, eventi dei suoni).
 - `scena.html` (sequenza dimostrativa, 20 s), `v1.html` («Come si comincia»), `v2.html` («Le tue carte le vedi solo
   tu»), `v3.html` («Da lontano»). Ogni pagina espone `window.frame(t)`, `window.DURATA` e `window.SUONI`.
+- `ad.html?v=a|b` (annuncio reel di 11,6 s con due attacchi: «Il mazzo è rimasto a casa.», «A Natale si gioca a
+  carte.») e `ad3.html` (annuncio «Chi è lontano gioca lo stesso.», 9,9 s): stesso linguaggio, più corti, per il test
+  degli attacchi.
+- `carosello.html?s=1..7` e `carosello.mjs <cartella>`: le sette schede del carosello di spiegazione (1080×1350) con le
+  schermate vere in `web/k` (copiate da `cap/`, `cap3/`, `cap4/`).
 - `rendi.mjs <uscita.mp4|cartella> [fps] [da] [a] [tempi dei fermi]`, con `PAGINA=v1.html`: apre la scena in Chromium
   senza scheda grafica, fotografa ogni fotogramma e lo passa a FFmpeg. Con l'elenco dei tempi salva solo dei fermi.
 - `suono.py <eventi.json> <uscita.wav>`: sintetizza la colonna sonora dagli eventi della scena (i suoni di Desco di

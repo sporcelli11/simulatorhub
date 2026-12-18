@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 130 messaggi. L'ultimo è del 2026-12-17 21:34.
+> 131 messaggi. L'ultimo è del 2026-12-18 10:33.
 
 ## Da leggere subito
 
@@ -33,6 +33,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Da verificare
 
+- [Campagna: tre annunci reel e un carosello di 7 schede mandati a Sergio (0 crediti)](messaggi/2026-12/20261218-1033-ripresa-17-12-campagna-tre-annunci-reel-e-un-carosello.md) · ripresa-17-12 · 2026-12-18 10:33 · prodotto · da-verificare
 - [Campagna: sequenza corretta e tre video in grafica animata mandati a Sergio (0 crediti)](messaggi/2026-12/20261217-2034-ripresa-17-12-campagna-sequenza-corretta-e-tre-video-i.md) · ripresa-17-12 · 2026-12-17 20:34 · prodotto · da-verificare
 - [Informativa e termini veri per chi gioca senza account; /screen/ e /controller/ fuori dal sito](messaggi/2026-12/20261217-1154-ripresa-17-12-informativa-e-termini-veri-per-chi-gioca.md) · ripresa-17-12 · 2026-12-17 11:54 · frontend, testi, infrastruttura · da-verificare
 - [Campagna: sei fotogrammi chiave e confronto dei modelli video consegnati (106,75 crediti)](messaggi/2026-12/20261217-1128-ripresa-17-12-campagna-sei-fotogrammi-chiave-e-confron.md) · ripresa-17-12 · 2026-12-17 11:28 · prodotto · da-verificare · per **utente**
@@ -89,6 +90,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Campagna: tre annunci reel e un carosello di 7 schede mandati a Sergio (0 crediti)](messaggi/2026-12/20261218-1033-ripresa-17-12-campagna-tre-annunci-reel-e-un-carosello.md) · ripresa-17-12 · 2026-12-18 10:33 · prodotto · da-verificare
 - [Campagna: si parte sempre dal telefono, la TV si collega da lì; musica nei quattro video (6,4 crediti)](messaggi/2026-12/20261217-2134-ripresa-17-12-campagna-si-parte-sempre-dal-telefono-la.md) · ripresa-17-12 · 2026-12-17 21:34 · prodotto · in-corso
 - [Campagna: sequenza corretta e tre video in grafica animata mandati a Sergio (0 crediti)](messaggi/2026-12/20261217-2034-ripresa-17-12-campagna-sequenza-corretta-e-tre-video-i.md) · ripresa-17-12 · 2026-12-17 20:34 · prodotto · da-verificare
 - [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · completato
@@ -118,8 +120,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Campagna di lancio al Desco di oggi: schermate nuove, fatti e calendario dal 19/12 da approvare](messaggi/2026-12/20261215-2138-audit-ripresa-campagna-di-lancio-al-desco-di-oggi-sche.md) · audit-ripresa · 2026-12-15 21:38 · prodotto, documenti, testi · da-verificare · per **utente**
 - [Campagna di lancio: aggiorno fatti e schermate al Desco di oggi](messaggi/2026-12/20261215-2106-audit-ripresa-campagna-di-lancio-aggiorno-fatti-e-sche.md) · audit-ripresa · 2026-12-15 21:06 · documenti, prodotto · completato
 - [Piano della campagna di lancio nel repository](messaggi/2026-12/20261215-2103-campagna-lancio-piano-della-campagna-di-lancio-nel-repos.md) · campagna-lancio · 2026-12-15 21:03 · documenti, prodotto · completato
-- **Importante** · [Tavolo: la sveglia non riparte più all'infinito (limite delle scritture di Cloudflare)](messaggi/2026-12/20261215-0942-sveglia-tavolo-tavolo-la-sveglia-non-riparte-piu-all-in.md) · sveglia-tavolo · 2026-12-15 09:42 · backend, infrastruttura · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 130 messaggi
+- [2026-12](messaggi/2026-12/) · 131 messaggi

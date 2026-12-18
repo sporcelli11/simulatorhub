@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><style>
+@font-face { font-family: P; src: url(p.woff2) format('woff2-variations'); font-weight: 300 800; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; font-family: P, sans-serif; color: #FFF6E6; }
+body { background: radial-gradient(120% 80% at 50% 30%, #13715f 0%, #0A463D 70%); position: relative; }
+.s { position: absolute; inset: 0; display: none; }
+.num { position: absolute; top: 56px; right: 64px; font-weight: 700; font-size: 30px; opacity: .55; }
+h1 { position: absolute; left: 80px; right: 80px; top: 110px; font-weight: 800; font-size: 92px; line-height: 1.02; letter-spacing: -1.5px; }
+h1 b, .oro { color: #FFC83D; }
+p.sotto { position: absolute; left: 80px; right: 80px; font-weight: 600; font-size: 42px; line-height: 1.22; opacity: .92; }
+.tv { position: absolute; background: #111; border-radius: 22px; padding: 16px; box-shadow: 0 40px 80px rgba(0,0,0,.45), inset 0 0 0 2px #2a2a2a; }
+.tv img { display: block; width: 100%; border-radius: 6px; }
+.tv::after { content: ''; position: absolute; left: 50%; bottom: -38px; width: 34%; height: 22px; transform: translateX(-50%); background: #1a1a1a; border-radius: 0 0 10px 10px; }
+.tel { position: absolute; background: #121212; border-radius: 58px; padding: 14px; box-shadow: 0 36px 70px rgba(0,0,0,.5), inset 0 0 0 2px #2c2c2c; }
+.tel img { display: block; width: 100%; border-radius: 46px; }
+.passo { position: absolute; text-align: center; font-weight: 700; font-size: 34px; line-height: 1.15; }
+.passo i { display: inline-block; font-style: normal; width: 58px; height: 58px; line-height: 58px; border-radius: 50%; background: #FFC83D; color: #10231d; font-weight: 800; margin-bottom: 14px; }
+.etic { position: absolute; font-weight: 700; font-size: 34px; opacity: .8; text-align: center; }
+.linea { position: absolute; left: 540px; top: 470px; bottom: 120px; width: 3px; background: rgba(255,246,230,.25); }
+.giochi { position: absolute; left: 80px; right: 80px; top: 360px; display: flex; flex-wrap: wrap; gap: 14px 14px; }
+.giochi span { font-weight: 700; font-size: 32px; padding: 12px 24px 14px; border-radius: 999px; border: 3px solid rgba(255,246,230,.35); }
+.giochi span.c { background: #FFC83D; border-color: #FFC83D; color: #10231d; }
+#fine { text-align: center; }
+#fine .logo svg { width: 300px; height: auto; }
+#fine .nome { font-weight: 800; font-size: 160px; letter-spacing: -3px; line-height: 1; }
+#fine .motto { font-weight: 600; font-size: 56px; margin-top: 16px; }
+#fine .bott { display: inline-block; margin-top: 60px; background: #FFC83D; color: #10231d; font-weight: 780; font-size: 50px; padding: 22px 58px 26px; border-radius: 999px; }
+#fine .righe { margin-top: 56px; font-weight: 600; font-size: 38px; line-height: 1.5; opacity: .9; }
+.freccia { position: absolute; right: 64px; bottom: 56px; font-weight: 700; font-size: 32px; opacity: .7; }
+</style></head><body>
+
+<div class="s" id="s1">
+  <h1>Le carte di casa,<br>sulla <b>TV.</b></h1>
+  <p class="sotto" style="top:340px">Briscola, Scopa, Burraco e altri giochi italiani. Si gioca dal browser.</p>
+  <div class="tv" style="left:60px; top:560px; width:820px"><img src="k/tv-post2.png"></div>
+  <div class="tel" style="left:780px; top:700px; width:250px; transform: rotate(4deg)"><img src="k/tel0-pre1.png"></div>
+  <div class="freccia" style="left:80px; right:auto">Scorri →</div>
+</div>
+
+<div class="s" id="s2">
+  <div class="num">2/7</div>
+  <h1>La <b>TV</b> è il tavolo.</h1>
+  <p class="sotto" style="top:250px">Tutti vedono le carte giocate, i punti e a chi tocca.</p>
+  <div class="tv" style="left:50px; top:600px; width:980px"><img src="k/tv-post2.png"></div>
+</div>
+
+<div class="s" id="s3">
+  <div class="num">3/7</div>
+  <h1>Il <b>telefono</b><br>è la tua mano.</h1>
+  <p class="sotto" style="top:350px">Le tue carte le vedi solo tu.<br>Tocchi una carta e la giochi.</p>
+  <div class="tel" style="left:130px; top:560px; width:360px; transform: rotate(-4deg)"><img src="k/tel0-pre1.png"></div>
+  <div class="tel" style="left:590px; top:600px; width:360px; transform: rotate(4deg)"><img src="k/t1-post1.png"></div>
+</div>
+
+<div class="s" id="s4">
+  <div class="num">4/7</div>
+  <h1>Si comincia<br>dal <b>telefono.</b></h1>
+  <div class="tel" style="left:35px; top:400px; width:320px"><img src="k/g-giochi.png"></div>
+  <div class="tel" style="left:380px; top:400px; width:320px"><img src="k/g-collegata.png"></div>
+  <div class="tel" style="left:725px; top:400px; width:320px"><img src="k/g-invita.png"></div>
+  <div class="passo" style="left:35px; width:320px; top:1150px"><i>1</i><br>Scegli il gioco</div>
+  <div class="passo" style="left:380px; width:320px; top:1150px"><i>2</i><br>Colleghi la TV</div>
+  <div class="passo" style="left:725px; width:320px; top:1150px"><i>3</i><br>Inviti gli altri</div>
+</div>
+
+<div class="s" id="s5">
+  <div class="num">5/7</div>
+  <h1>Anche da <b>lontano.</b></h1>
+  <p class="sotto" style="top:250px">Mandi il link e ognuno gioca dal suo telefono, da casa sua.</p>
+  <div class="etic" style="left:80px; width:380px; top:470px">qui</div>
+  <div class="etic" style="left:620px; width:380px; top:470px">lontano</div>
+  <div class="linea"></div>
+  <div class="tel" style="left:105px; top:560px; width:330px"><img src="k/t0-pre1.png"></div>
+  <div class="tel" style="left:645px; top:560px; width:330px"><img src="k/t1-post1.png"></div>
+</div>
+
+<div class="s" id="s6">
+  <div class="num">6/7</div>
+  <h1><b>28</b> giochi<br>della tradizione.</h1>
+  <div class="giochi" id="giochi"></div>
+  <p class="sotto" style="top:1225px; font-size:38px">In due, in tanti o da solo contro il computer.</p>
+</div>
+
+<div class="s" id="fine" style="padding-top:250px">
+  <div class="num" style="text-align:right">7/7</div>
+  <div class="logo"></div>
+  <div class="nome">Desco</div>
+  <div class="motto">Il tuo tavolo da gioco.</div>
+  <div class="righe">Non si installa niente.<br>Ti serve solo il telefono.</div>
+  <div class="bott">Gioca dal browser</div>
+</div>
+
+<script type="module">
+const G = ['Briscola','Scopa','Burraco','Scala 40','Tressette','Scopone','Rubamazzo','Ramino','Tombola','Cucù','Sette e mezzo','Mercante in fiera','Asino','Trentuno','Gioco dell’oca','Quiz delle feste','Nomi, cose, città','Mimi','Briscola chiamata','Cirulla','Scopa a 15','Traversone','Solitario','Dama','Scacchi','Domino','Backgammon','Diecimila'];
+document.getElementById('giochi').innerHTML = G.map((g, i) => `<span class="${i < 4 ? 'c' : ''}">${g}</span>`).join('');
+document.querySelector('#fine .logo').innerHTML = await (await fetch('a/logo.svg')).text();
+const s = new URLSearchParams(location.search).get('s') || '1';
+document.getElementById(s === '7' ? 'fine' : 's' + s).style.display = 'block';
+await document.fonts.load('800 100px P'); await document.fonts.load('600 100px P'); await document.fonts.ready;
+await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+window.PRONTO = true;
+</script></body></html>

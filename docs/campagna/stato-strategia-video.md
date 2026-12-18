@@ -352,3 +352,29 @@ dBFS. I due file sono stati mandati a Sergio in chat e non sono nel repository. 
 
 **Resta da fare.** Parere di Sergio sui quattro video; il dominio nella chiusura; cancellare a mano i due file audio
 dalla libreria di Higgsfield (messaggio per Claude in Chrome dato in chat).
+
+## 13. Annunci reel e carosello (18/12/2026, 0 crediti)
+
+Sergio ha chiesto i materiali che mancano: annunci per Instagram e TikTok (la priorità), caroselli di spiegazione con
+immagini ferme e video virali. Tutto nel linguaggio approvato, solo schermate vere, in locale.
+
+**Tre annunci reel** (1080×1920, 30 fotogrammi, musica approvata, volume -16 LUFS, picchi sotto -1,8 dBFS):
+- `desco-annuncio-mazzo.mp4` (11,6 s): «Il mazzo è rimasto a casa.» / «Le carte sono già qui.»;
+- `desco-annuncio-natale.mp4` (11,6 s): «A Natale si gioca a carte.» / «Quest’anno sulla TV.»;
+- `desco-annuncio-lontano.mp4` (9,9 s): «Chi è lontano gioca lo stesso.», «Mandi un link.», «E giocate dal telefono.».
+
+I primi due hanno lo stesso corpo (la TV scende, quattro telefoni, «La TV è il tavolo.», «Il telefono è la tua
+mano.», due giocate vere, sei nomi di giochi, chiusura) e cambiano solo l'attacco: servono a provare quale ferma di
+più chi scorre. Pagine `tools/campagna/movimento/ad.html` e `ad3.html`.
+
+**Carosello di spiegazione** (7 schede 1080×1350, formato 4:5): copertina «Le carte di casa, sulla TV.»; «La TV è il
+tavolo.»; «Il telefono è la tua mano.»; «Si comincia dal telefono.» (scegli il gioco, colleghi la TV, inviti gli
+altri); «Anche da lontano.»; «28 giochi della tradizione.»; chiusura con «Gioca dal browser». Pagina
+`tools/campagna/movimento/carosello.html`.
+
+**Video virali**: non fatti. Servono idee da far scegliere a Sergio; quelli con persone vere passano da Higgsfield e
+chiedono prima il suo via con la stima dei crediti.
+
+**Non verificato**: nessuno dei materiali è stato visto su un telefono vero o dentro Instagram e TikTok; il QR nella
+scheda 4 e nell'annuncio porta all'indirizzo di prova e va rifatto quando c'è il dominio.
+
