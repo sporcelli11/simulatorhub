@@ -54,8 +54,8 @@ function aggancia(e, da, a, k, op, misura){
 }
 // parola che arriva «di pugno»: grande e inclinata, poi al suo posto
 function pugno(g, t, t0, t1, x, y, z, s, rot = 0){
-  const k = seg(t, t0, t0 + .32), u = seg(t, t1, t1 + .25); g.visible = t >= t0 && t < t1 + .25; if (!g.visible) return;
-  g.position.set(x, y + inn(u) * .6, z + (1 - out(k)) * 2.5); g.scale.setScalar(s * lerp(1.9, 1, back(k)) * (1 - u * .3)); g.rotation.set((1 - out(k)) * -.6 - u * .8, (1 - out(k)) * .5, rot * (1 - out(k))); opac(g, clamp(k * 3) * (1 - u));
+  const k = seg(t, t0, t0 + .4), u = io(seg(t, t1, t1 + .45)); g.visible = t >= t0 && t < t1 + .45; if (!g.visible) return;
+  g.position.set(x, y + u * .35, z + (1 - out(k)) * 2.5 - u * .6); g.scale.setScalar(s * lerp(1.7, 1, back(k)) * (1 - u * .15)); g.rotation.set((1 - out(k)) * -.6 - u * .25, (1 - out(k)) * .5, rot * (1 - out(k))); opac(g, clamp(k * 3) * (1 - u));
 }
 
 // ---------- oggetti ----------
@@ -130,7 +130,7 @@ D.pagina((t) => {
     c.scale.setScalar(lerp(lerp(.7, .55, k), .5, io(j)));
     c.traverse((m) => { if (m.material){ m.material.transparent = true; m.material.opacity = 1 - seg(t, T_TV + .7, T_TV + 1.0); } });
   });
-  pugno(W.le, t, .45, 1.85, -.05, .78, 2.4, .32, -.08); pugno(W.casa, t, .75, 1.85, .15, .22, 3.0, .36, .08);
+  pugno(W.le, t, .45, 2.0, -.05, .78, 2.4, .32, -.08); pugno(W.casa, t, .75, 2.0, .15, .22, 3.0, .36, .08);
 
   // 2. si parte dal telefono: «Collega la TV»
   { const su = back(seg(t, T_SET, T_SET + .55)), via = inn(seg(t, T_TV + .2, T_TV + .7)), gira = 1 - out(seg(t, T_SET, T_SET + .7));
@@ -141,7 +141,7 @@ D.pagina((t) => {
     const p = nelMondo(set.g, ...D.suTel(289, 568), .05), sop = (1 - seg(t, T_TOCCO + .15, T_TOCCO + .4));
     aggancia(lab.collega, p, p.clone().add(new THREE.Vector3(.25, .55, .4)), seg(t, 2.9, 3.35), t > 2.9 ? sop : 0, .14);
     const kf2 = seg(t, T_TOCCO + .1, T_TOCCO + .45); tendi(fascio, p, new THREE.Vector3(0, 2.6, .2), out(kf2), kf2 > 0 ? 1 - seg(t, T_TV, T_TV + .3) : 0, .02);
-    pugno(W.parte, t, 2.25, 3.45, -.15, 1.55, 1.5, .34, -.1); pugno(W.tel, t, 2.5, 3.45, .1, 1.05, 1.9, .36, .1);
+    pugno(W.parte, t, 2.25, T_TV + .5, -.15, 1.55, 1.5, .34, -.1); pugno(W.tel, t, 2.5, T_TV + .5, .1, 1.05, 1.9, .36, .1);
   }
 
   // 3. la TV nasce dalle carte
@@ -156,7 +156,7 @@ D.pagina((t) => {
     const kT = seg(t, T_TV + .9, T_TV + 1.4); tracciaTv(kT, kT > 0 ? 1 - seg(t, T_TV + 1.6, T_TV + 1.9) : 0);
     const angolo = nelMondo(tv.g, TVW / 2 - .55, TVH / 2 - .45, .05);
     aggancia(lab.tv, angolo, angolo.clone().add(new THREE.Vector3(.05, .75, .5)), seg(t, T_TV + 1.3, T_TV + 1.8), t > T_TV + 1.3 ? 1 - seg(t, T_MANO - .3, T_MANO) : 0, .16);
-    pugno(W.tv1, t, T_TV + .85, T_MANO - .3, -.35, -.75, 1.6, .46, -.1); pugno(W.tv2, t, T_TV + 1.1, T_MANO - .3, 0, -1.3, 1.6, .3, .08);
+    pugno(W.tv1, t, T_TV + .75, T_MANO + .25, -.35, -.75, 1.6, .46, -.1); pugno(W.tv2, t, T_TV + .95, T_MANO + .25, 0, -1.3, 1.6, .3, .08);
   }
 
   // 4. la mano: il telefono di Giulia, poi gli altri
@@ -174,7 +174,7 @@ D.pagina((t) => {
   { const kT = seg(t, T_MANO + .7, T_MANO + 1.15); tracciaTel(kT, kT > 0 ? 1 - seg(t, T_MANO + 1.3, T_MANO + 1.6) : 0);
     const bordo = nelMondo(tel[0].g, -D.PW / 2, -.2, .05);
     aggancia(lab.mano, bordo, bordo.clone().add(new THREE.Vector3(-.3, .3, .4)), seg(t, T_MANO + 1.0, T_MANO + 1.5), t > T_MANO + 1.0 ? 1 - seg(t, P1 - .5, P1 - .2) : 0, .15);
-    pugno(W.tue, t, T_MANO + .5, P1 - .4, -.05, .62, 2.6, .28, -.08); pugno(W.solo, t, T_MANO + .75, P1 - .4, .05, .28, 2.8, .25, .08);
+    pugno(W.tue, t, T_MANO + .55, P1 - .2, -.05, .62, 2.6, .28, -.08); pugno(W.solo, t, T_MANO + .75, P1 - .2, .05, .28, 2.8, .25, .08);
   }
   volo.forEach((c, j) => {
     const g = giocate[j], [parte, arriva] = j ? [P2, A2] : [P1, A1]; c.visible = t >= parte && t < arriva + .1; if (!c.visible) return;

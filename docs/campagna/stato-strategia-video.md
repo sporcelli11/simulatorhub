@@ -431,3 +431,7 @@ crediti a 1080p e 52,5 a 480p (prova). Formati proposti: presentatore generato c
 schermate vere montate sopra; schermo diviso con il tavolo vero sopra e le persone generate sotto; oggetti e lettere
 in 3D (motion) come sfondo. Ogni presentatore generato porta l'etichetta di contenuto creato con l'AI, non somiglia a
 persone reali e non mostra mai uno schermo inventato. Niente si genera senza il via di Sergio.
+
+**Demo, terza correzione (18/12).** La Tombola con le decorazioni va bene. Nella demo la musica si fermava a metà
+(a-7f90 finisce verso i 10 s) e le scritte sparivano di colpo lasciando vuoti: nuova musica continua di 38 s (p-f4ff,
+si usano i primi 18,6 s), ogni frase resta finché entra la successiva ed esce in mezzo secondo senza girarsi.
