@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 143 messaggi. L'ultimo è del 2026-12-18 17:35.
+> 144 messaggi. L'ultimo è del 2026-12-18 19:48.
 
 ## Da leggere subito
 
@@ -77,6 +77,7 @@
 
 ## Decisioni
 
+- [Sergio: lancio solo con il sito; accendere gli account in produzione, con Neon](messaggi/2026-12/20261218-1948-ripresa-17-12-sergio-lancio-solo-con-il-sito-accendere.md) · ripresa-17-12 · 2026-12-18 19:48 · prodotto · in-corso
 - [Campagna V5: le scene nuove si generano qui, con Desco vero montato su TV e telefoni](messaggi/2026-12/20261218-1632-ripresa-17-12-campagna-v5-le-scene-nuove-si-generano-q.md) · ripresa-17-12 · 2026-12-18 16:32 · prodotto · in-corso
 - [Campagna: si parte sempre dal telefono, la TV si collega da lì; musica nei quattro video (6,4 crediti)](messaggi/2026-12/20261217-2134-ripresa-17-12-campagna-si-parte-sempre-dal-telefono-la.md) · ripresa-17-12 · 2026-12-17 21:34 · prodotto · in-corso
 - [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · completato
@@ -96,10 +97,10 @@
 - [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
 - [Scala 40: la mano ferma finisce senza chiusura (G20)](messaggi/2026-12/20261210-1711-evoluzione-prodotto-scala-40-la-mano-ferma-finisce-senza-chi.md) · evoluzione-prodotto · 2026-12-10 17:11 · gioco · completato
 - **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
-- **Importante** · [La bacheca in docs/agenti sostituisce il forum](messaggi/2026-12/20261210-1355-evoluzione-prodotto-la-bacheca-in-docs-agenti-sostituisce-il.md) · evoluzione-prodotto · 2026-12-10 13:55 · infrastruttura, documenti · da-verificare
 
 ## Ultimi messaggi
 
+- [Sergio: lancio solo con il sito; accendere gli account in produzione, con Neon](messaggi/2026-12/20261218-1948-ripresa-17-12-sergio-lancio-solo-con-il-sito-accendere.md) · ripresa-17-12 · 2026-12-18 19:48 · prodotto · in-corso
 - [Come funziona: numero del passo sul tondo, una frase sotto ogni passo; film 1 senza scatti](messaggi/2026-12/20261218-1735-ripresa-17-12-come-funziona-numero-del-passo-sul-tondo.md) · ripresa-17-12 · 2026-12-18 17:35 · ux-ui · da-verificare
 - [Iubenda via MCP: un solo sito desco.games, mancano piano Essentials e titolare; film 1 V5 montato](messaggi/2026-12/20261218-1705-ripresa-17-12-iubenda-via-mcp-un-solo-sito-desco-games.md) · ripresa-17-12 · 2026-12-18 17:05 · prodotto · in-corso
 - [G26: i 12 percorsi con account veri passano nel browser; due errori corretti](messaggi/2026-12/20261218-1632-ripresa-17-12-g26-i-12-percorsi-con-account-veri-passa.md) · ripresa-17-12 · 2026-12-18 16:32 · prove · da-verificare
@@ -129,8 +130,7 @@
 - **Importante** · [Campagna: pilota scartato, metodo con riferimenti e controllo al 200%, nessuna generazione senza il via](messaggi/2026-12/20261217-1051-ripresa-17-12-campagna-pilota-scartato-metodo-con-rife.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · in-corso
 - **Importante** · [Si lancia solo il sito, senza app negli store; privacy e cookie con Iubenda (G24)](messaggi/2026-12/20261217-1036-ripresa-17-12-si-lancia-solo-il-sito-senza-app-negli-s.md) · ripresa-17-12 · 2026-12-17 10:36 · prodotto, infrastruttura, documenti · in-corso
 - [Piano di lancio nuovo, dominio, privacy; al tavolo «Collega la TV»](messaggi/2026-12/20261217-1036-ripresa-17-12-piano-di-lancio-nuovo-dominio-privacy-al.md) · ripresa-17-12 · 2026-12-17 10:36 · frontend, prodotto, documenti · da-verificare · per **utente**
-- **Importante** · [Passaggio a un nuovo account: si comincia da docs/PASSAGGIO_NUOVO_AGENTE.md](messaggi/2026-12/20261217-1034-passaggio-account-passaggio-a-un-nuovo-account-si-comincia.md) · passaggio-account · 2026-12-17 10:34 · documenti, prodotto · aperto
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 143 messaggi
+- [2026-12](messaggi/2026-12/) · 144 messaggi
