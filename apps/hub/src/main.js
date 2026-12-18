@@ -82,6 +82,8 @@ import { VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoCo
 import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA } from './abbina.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
+import { hostSito } from './indirizzo.js';
+import { cambiaSchermoIntero } from './schermo-intero.js';
 import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello } from './menu.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
@@ -679,7 +681,7 @@ async function condividi(code){
   const g = gameInfo(shown?.table.game), url = joinUrl(code);
   const text = testoInvito(code, url, g?.name, shown?.me?.name || savedName());
   try { if (navigator.share){ await navigator.share({ title: 'Desco', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato'); } catch { avviso(`Scrivi il codice ${code} su ${location.host}.`); }
+  try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato'); } catch { avviso(`Scrivi il codice ${code} su ${hostSito()}.`); }
 }
 
 // ---------- gesti sulle carte (10, gesti.js) ----------
@@ -791,6 +793,7 @@ document.addEventListener('click', (e) => {
     case 'ferma-tv': return stopCast();
     case 'specchio': return specchio(a.dataset.code);
     case 'pieno': return void document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+    case 'schermo-intero': return void cambiaSchermoIntero();   // telefono e tablet (schermo-intero.js)
     case 'ho-capito': ricordo.set('desco.intro', '1'); return refresh();
     case 'rivedi-aiuti': rivediAiuti(); app.querySelector('[data-k="aiuti-ok"]')?.removeAttribute('hidden'); return;
     // con «calmo» il computer aspetta un tocco dopo una presa

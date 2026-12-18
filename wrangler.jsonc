@@ -36,7 +36,9 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }, { "tag": "v3", "new_sqlite_classes": ["Lega"] }, { "tag": "v4", "new_sqlite_classes": ["Schermo"] }],
   "observability": { "enabled": true },
-  "vars": { "APP_ENV": "produzione", "ACCOUNTS": "spenti" },
+  // INDIRIZZO_PUBBLICO solo qui (mai nello staging, nelle anteprime e in sviluppo): le pagine chieste sul vecchio
+  // indirizzo *.workers.dev ricevono un 301 verso il dominio (services/signal/src/worker.js, versoIlDominio)
+  "vars": { "APP_ENV": "produzione", "ACCOUNTS": "spenti", "INDIRIZZO_PUBBLICO": "https://desco.games" },
 
   // Anteprime (Workers Builds sui rami che non sono quello di produzione: npx wrangler preview). Senza questo blocco
   // ogni anteprima falliva («needs a `previews` block»). Le variabili e i binding dei Durable Object qui NON si

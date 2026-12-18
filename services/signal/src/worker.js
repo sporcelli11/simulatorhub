@@ -37,6 +37,8 @@ export default {
   async fetch(request, env, ctx){
     const r = await instrada(request, env, ctx);
     if (r) return protetta(r, request);
+    const via = versoIlDominio(request, env);
+    if (via) return protetta(via, request);
     // le pagine: intestazioni da apps/public/_headers, anche per «/» (verificato con wrangler dev e in produzione).
     // Il Worker non le tocca: una 304 senza intestazioni riceverebbe la CSP dell'API e romperebbe la pagina in cache.
     const url = new URL(request.url);
@@ -51,6 +53,43 @@ export default {
 function protetta(r, request){
   if (!(r instanceof Response) || r.status === 101 || r.webSocket || r.headers.has('x-content-type-options')) return r;
   return conIntestazioni(r, { https: request.url.startsWith('https:') });
+}
+
+/** Una pagina del sito (non un file, non l'API, non i WebSocket): «/», «/hub/», «/index.html». I file (script, stili,
+ *  icone, sw.js, manifest) hanno un punto nell'ultimo pezzo del percorso, tranne le pagine .html. */
+export function paginaDelSito(pathname){
+  if (/^\/(?:api|ws)(?:\/|$)/.test(pathname) || pathname === '/health' || pathname.includes('/.')) return false;
+  const ultimo = pathname.slice(pathname.lastIndexOf('/') + 1);
+  return !ultimo.includes('.') || ultimo.endsWith('.html');
+}
+
+/**
+ * Il dominio pubblico (richiesta di Sergio del 18/12/2026: il QR della TV portava ancora al vecchio indirizzo). Con
+ * INDIRIZZO_PUBBLICO (solo nelle vars della produzione, wrangler.jsonc) le PAGINE chieste su un indirizzo *.workers.dev
+ * di questo Worker ricevono un 301 verso lo stesso percorso e la stessa query sul dominio; il frammento (#/t/CODICE) lo
+ * tiene il browser. Così i link e i QR già mandati con il vecchio indirizzo portano su desco.games.
+ * Restano dove sono, e la risposta è null:
+ *  - lo staging, le anteprime e lo sviluppo (non hanno la variabile), il dominio stesso, gli altri host (localhost);
+ *  - tutto ciò che non è GET o HEAD, i WebSocket, l'API, /ws/, /health e i file (paginaDelSito): una pagina rimasta sul
+ *    vecchio indirizzo (il service worker, il ricevitore Cast) carica ancora i suoi script da lì, e un modulo rimandato
+ *    a un'altra origine senza CORS non parte; il service worker non si aggiorna se sw.js è rimandato;
+ *  - il ricevitore Cast (/?ricevitore=cast): Google lo apre all'indirizzo registrato nella console di Google Cast e non
+ *    è verificato che il Chromecast segua un 301; resta lì finché Sergio non cambia l'indirizzo (piano-di-lancio.md §3).
+ *    QR e frasi sulla TV dicono comunque desco.games (apps/hub/src/indirizzo.js);
+ *  - l'app Android (DescoApp nello user agent): apre nel browser ogni indirizzo che non è il suo.
+ */
+export function versoIlDominio(request, env = {}){
+  const pubblico = String(env.INDIRIZZO_PUBBLICO || '').trim();
+  if (!pubblico || (request.method !== 'GET' && request.method !== 'HEAD')) return null;
+  let dominio;
+  try { dominio = new URL(pubblico); } catch { return null; }
+  const url = new URL(request.url);
+  if (url.host === dominio.host || !url.hostname.endsWith('.workers.dev')) return null;
+  if (request.headers.get('upgrade') || !paginaDelSito(url.pathname)) return null;
+  if (url.searchParams.get('ricevitore') === 'cast' || /\bDescoApp\//.test(request.headers.get('user-agent') || '')) return null;
+  // con le intestazioni del Worker (protetta) il 301 ha cache-control no-store: i browser non lo tengono, e se il
+  // rimando si deve togliere basta un rilascio
+  return new Response(null, { status: 301, headers: { location: `${dominio.origin}${url.pathname}${url.search}` } });
 }
 
 /** Le richieste che il Worker serve da sé; null per le pagine (static assets). */

@@ -43,7 +43,7 @@
 01-inizio-e-menu#c75e7e5e,Inizio e menu,etichetta,esci,,
 01-inizio-e-menu#a1e16026,Inizio e menu,frase,Connessione persa. Riprova tra poco.,,
 01-inizio-e-menu#129b42c9,Inizio e menu,avviso,Link copiato,,
-01-inizio-e-menu#4d8cee2d,Inizio e menu,avviso,Scrivi il codice {1} su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = location.host"
+01-inizio-e-menu#4d8cee2d,Inizio e menu,avviso,Scrivi il codice {1} su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = hostSito()"
 01-inizio-e-menu#6ac01692,Inizio e menu,titolo,Interrompi la partita?,,titolo: al massimo 3 parole | compare 2 volte
 01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,compare 2 volte
 01-inizio-e-menu#08ccecb3,Inizio e menu,etichetta,Continua,,compare 2 volte
@@ -151,7 +151,7 @@
 02-tavolo-prima-del-via#e5a2d5ad,Tavolo · fogli e menu «⋯»,etichetta,Scrivi il codice della TV,,
 02-tavolo-prima-del-via#4b370fdf,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,"Codice della TV, quattro lettere",,"si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#2671bbd8,Tavolo · fogli e menu «⋯»,etichetta,Collega,,
-02-tavolo-prima-del-via#842b5c30,Tavolo · fogli e menu «⋯»,frase,Sulla TV apri {1} e tocca «Usa questo schermo come TV».,,Lascia {1}: il programma ci mette un valore. {1} = esc(location.host)
+02-tavolo-prima-del-via#842b5c30,Tavolo · fogli e menu «⋯»,frase,Sulla TV apri {1} e tocca «Usa questo schermo come TV».,,Lascia {1}: il programma ci mette un valore. {1} = esc(hostSito())
 02-tavolo-prima-del-via#7c322019,Tavolo · fogli e menu «⋯»,pulsante,Chromecast o AirPlay,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#0528ff96,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Se cambi telefono, usa questo codice per riprendere il tuo…"
 02-tavolo-prima-del-via#b8bd6b2d,Tavolo · fogli e menu «⋯»,frase,"Se cambi telefono, usa questo codice per riprendere il tuo posto al tavolo.",,
@@ -199,7 +199,7 @@
 02-tavolo-prima-del-via#55717126,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Codice QR per entrare al tavolo,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 02-tavolo-prima-del-via#b4a1db90,Tavolo · fogli e menu «⋯»,titolo,Chi è lontano,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#741be3a1,Tavolo · fogli e menu «⋯»,etichetta,Manda il link,,
-02-tavolo-prima-del-via#4739bd6e,Tavolo · fogli e menu «⋯»,frase,Codice del tavolo: {1}. Apri {2} per entrare.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = [...code].join(' ') · {2} = location.host"
+02-tavolo-prima-del-via#4739bd6e,Tavolo · fogli e menu «⋯»,frase,Codice del tavolo: {1}. Apri {2} per entrare.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = [...code].join(' ') · {2} = hostSito()"
 02-tavolo-prima-del-via#80c4291a,Tavolo · fogli e menu «⋯»,etichetta,{1} {2}. {3} · codice {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = chi ? `${chi} ti aspetta` : 'Ti aspettano' · {2} = nome ? `a ${nome}` : 'al tavolo' · {3} = url · {4} = code"
 02-tavolo-prima-del-via#0a74426f,Tavolo · fogli e menu «⋯»,etichetta,{1} ti aspetta,,Lascia {1}: il programma ci mette un valore. {1} = chi
 02-tavolo-prima-del-via#58e5126b,Tavolo · fogli e menu «⋯»,etichetta,Ti aspettano,,
@@ -329,7 +329,7 @@
 02-tavolo-prima-del-via#37287f7b,Tavolo prima del via · TV,frase,Il capotavola dà il via dal telefono,,
 02-tavolo-prima-del-via#fd01c2c2,Tavolo prima del via · TV,frase,Inquadra il codice QR<small>oppure apri <b>{1}</b> e scrivi il codice</small>,,"Lascia {1}: il programma ci mette un valore. {1} = host | Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#249b093a,Tavolo prima del via · TV,frase,Scrivi il tuo nome,,
-02-tavolo-prima-del-via#f03e620e,Tavolo prima del via · TV,frase,Inquadra il codice QR oppure apri {1} e scrivi il codice.,,Lascia {1}: il programma ci mette un valore. {1} = location.host
+02-tavolo-prima-del-via#f03e620e,Tavolo prima del via · TV,frase,Inquadra il codice QR oppure apri {1} e scrivi il codice.,,Lascia {1}: il programma ci mette un valore. {1} = hostSito()
 02-tavolo-prima-del-via#f8547fa4,Tavolo prima del via · TV,etichetta,<b>{1}</b> sceglie il gioco,,"Lascia {1}: il programma ci mette un valore. {1} = esc(capo.name) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#b083826c,Tavolo prima del via · TV,frase,Chi entra per primo diventa capotavola e sceglie il gioco.,,
 02-tavolo-prima-del-via#fb54dfec,Tavolo prima del via · TV,etichetta,Desco,,
@@ -1198,6 +1198,8 @@
 09-altre-schermate#78269bfb,Altro · prova,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.i + 1 · {2} = p.n"
 09-altre-schermate#3aff263a,Altro · prova,voce per lettore di schermo,Ricomincia il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#e99fbe4d,Altro · prova,voce per lettore di schermo,Chiudi il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#7a41bc27,Altro · schermo-intero,etichetta,Schermo intero,,
+09-altre-schermate#66fdde0f,Altro · schermo-intero,frase,Esci dallo schermo intero,,
 09-altre-schermate#53848d73,Altro · tovaglie,etichetta,Tovaglia,,compare 3 volte
 09-altre-schermate#3efd4a8c,Altro · tovaglie,frase,"La vedono tutti, anche sulla TV.",,
 10-gioco-asino#3c3bbd72,Asino · regole del motore,etichetta,a caso,,

@@ -18,6 +18,7 @@ import { dato, datiHTML, sezioneHTML, codice, soloVoce, iscritti, scadenzaLega, 
 import { ricordo } from './store.js';
 import { guestKey, savedName, saveName } from './net.js';
 import { qrSvg } from './salotto.js';
+import { indirizzoSito } from './indirizzo.js';
 import { tondoBarra, cartaGioco } from './menu.js';
 import { esitoLegaTV, righeEsitoLega } from './tv.js';
 import { chiediConferma } from './menu-tavolo.js';
@@ -537,7 +538,7 @@ function legaHTML(l){
   </main></div>`;
 }
 
-const linkLega = (code) => `${location.origin}${location.pathname}#/lega/${code}`;
+const linkLega = (code) => indirizzoSito(`#/lega/${code}`);
 
 /** La schermata di una rotta delle leghe. rid: come ridisegnare quando arrivano i dati. → { key, html } */
 export function schermoLeghe(r, { rid } = {}){

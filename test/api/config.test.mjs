@@ -116,7 +116,8 @@ test('wrangler.jsonc: la produzione resta senza Hyperdrive e con gli account spe
   const conf = JSON.parse(testo.split(/\r?\n/).map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
   assert.equal(conf.name, 'simulatorhub');
   assert.equal(conf.hyperdrive, undefined);
-  assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'spenti' });
+  // INDIRIZZO_PUBBLICO: le pagine chieste sul vecchio indirizzo workers.dev vanno su desco.games (test/signal/dominio.test.mjs)
+  assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'spenti', INDIRIZZO_PUBBLICO: 'https://desco.games' });
   assert.ok(conf.compatibility_flags.includes('nodejs_compat'));
   assert.equal(conf.env.staging.vars.APP_ENV, 'staging');
   // account accesi solo nello staging (18/12/2026), con tutto quello che servono: indirizzo, mittente, Turnstile, database
