@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 146 messaggi. L'ultimo è del 2026-12-18 21:05.
+> 147 messaggi. L'ultimo è del 2026-12-18 21:44.
 
 ## Da leggere subito
 
@@ -101,6 +101,7 @@
 
 ## Ultimi messaggi
 
+- [Iubenda: il titolare c'è; il contatto privacy@desco.games va attivato prima di mettere i link nel sito](messaggi/2026-12/20261218-2144-ripresa-17-12-iubenda-il-titolare-c-e-il-contatto-priv.md) · ripresa-17-12 · 2026-12-18 21:44 · prodotto · in-corso
 - [Staging degli account pronto tranne la pubblicazione: aspetta Workers Builds e le email di desco.games](messaggi/2026-12/20261218-2105-ripresa-17-12-staging-degli-account-pronto-tranne-la-p.md) · ripresa-17-12 · 2026-12-18 21:05 · infrastruttura · bloccato
 - [Neon: database tavolata e ramo staging con lo schema; si aspetta la chiave di Cloudflare](messaggi/2026-12/20261218-2049-ripresa-17-12-neon-database-tavolata-e-ramo-staging-co.md) · ripresa-17-12 · 2026-12-18 20:49 · database · in-corso
 - [Sergio: lancio solo con il sito; accendere gli account in produzione, con Neon](messaggi/2026-12/20261218-1948-ripresa-17-12-sergio-lancio-solo-con-il-sito-accendere.md) · ripresa-17-12 · 2026-12-18 19:48 · prodotto · in-corso
@@ -130,8 +131,7 @@
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
 - [Campagna: passi 1 e 2 su Higgsfield con il via di Sergio (tetto 170 crediti)](messaggi/2026-12/20261217-1057-ripresa-17-12-campagna-passi-1-e-2-su-higgsfield-con-i.md) · ripresa-17-12 · 2026-12-17 10:57 · prodotto · completato
 - [Via per i passi 1 e 2 della produzione (tetto 170 crediti) e foto di mani con le carte](messaggi/2026-12/20261217-1051-ripresa-17-12-via-per-i-passi-1-e-2-della-produzione-t.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · completato · per **utente**
-- **Importante** · [Campagna: pilota scartato, metodo con riferimenti e controllo al 200%, nessuna generazione senza il via](messaggi/2026-12/20261217-1051-ripresa-17-12-campagna-pilota-scartato-metodo-con-rife.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · in-corso
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 146 messaggi
+- [2026-12](messaggi/2026-12/) · 147 messaggi
