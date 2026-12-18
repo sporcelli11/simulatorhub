@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 133 messaggi. L'ultimo è del 2026-12-18 12:40.
+> 134 messaggi. L'ultimo è del 2026-12-18 13:27.
 
 ## Da leggere subito
 
@@ -33,6 +33,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Da verificare
 
+- [Campagna: catture vere di Burraco e Scopa con le mosse del computer; dominio desco.games attivo su Cloudflare](messaggi/2026-12/20261218-1327-ripresa-17-12-campagna-catture-vere-di-burraco-e-scopa.md) · ripresa-17-12 · 2026-12-18 13:27 · prodotto · da-verificare
 - [Campagna: quattro prove con Marketing Studio mandate a Sergio (circa 195 crediti)](messaggi/2026-12/20261218-1240-ripresa-17-12-campagna-quattro-prove-con-marketing-stu.md) · ripresa-17-12 · 2026-12-18 12:40 · prodotto · da-verificare
 - [Campagna: demo del nuovo livello e musiche su misura per gli annunci](messaggi/2026-12/20261218-1124-ripresa-17-12-campagna-demo-del-nuovo-livello-e-musich.md) · ripresa-17-12 · 2026-12-18 11:24 · prodotto · da-verificare
 - [Campagna: tre annunci reel e un carosello di 7 schede mandati a Sergio (0 crediti)](messaggi/2026-12/20261218-1033-ripresa-17-12-campagna-tre-annunci-reel-e-un-carosello.md) · ripresa-17-12 · 2026-12-18 10:33 · prodotto · da-verificare
@@ -92,6 +93,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Campagna: catture vere di Burraco e Scopa con le mosse del computer; dominio desco.games attivo su Cloudflare](messaggi/2026-12/20261218-1327-ripresa-17-12-campagna-catture-vere-di-burraco-e-scopa.md) · ripresa-17-12 · 2026-12-18 13:27 · prodotto · da-verificare
 - [Campagna: quattro prove con Marketing Studio mandate a Sergio (circa 195 crediti)](messaggi/2026-12/20261218-1240-ripresa-17-12-campagna-quattro-prove-con-marketing-stu.md) · ripresa-17-12 · 2026-12-18 12:40 · prodotto · da-verificare
 - [Campagna: demo del nuovo livello e musiche su misura per gli annunci](messaggi/2026-12/20261218-1124-ripresa-17-12-campagna-demo-del-nuovo-livello-e-musich.md) · ripresa-17-12 · 2026-12-18 11:24 · prodotto · da-verificare
 - [Campagna: tre annunci reel e un carosello di 7 schede mandati a Sergio (0 crediti)](messaggi/2026-12/20261218-1033-ripresa-17-12-campagna-tre-annunci-reel-e-un-carosello.md) · ripresa-17-12 · 2026-12-18 10:33 · prodotto · da-verificare
@@ -121,8 +123,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Campagna: direzione creativa nuova e piano di produzione da 800 crediti, in attesa del via](messaggi/2026-12/20261216-1437-audit-ripresa-campagna-direzione-creativa-nuova-e-pian.md) · audit-ripresa · 2026-12-16 14:37 · documenti, prodotto · completato · per **utente**
 - [Campagna: prove a basso costo (84,6 crediti), pilota R1 per Instagram e telefono con la TV in sincronia](messaggi/2026-12/20261215-2304-audit-ripresa-campagna-prove-a-basso-costo-84-6-credit.md) · audit-ripresa · 2026-12-15 23:04 · prodotto, documenti · completato · per **utente**
 - [Campagna: piano da 800 crediti, voce narrante Bram e il tavolo sulla TV (nessuna generazione)](messaggi/2026-12/20261215-2238-audit-ripresa-campagna-piano-da-800-crediti-voce-narra.md) · audit-ripresa · 2026-12-15 22:38 · prodotto, documenti, testi · completato · per **utente**
-- [Campagna di lancio al Desco di oggi: schermate nuove, fatti e calendario dal 19/12 da approvare](messaggi/2026-12/20261215-2138-audit-ripresa-campagna-di-lancio-al-desco-di-oggi-sche.md) · audit-ripresa · 2026-12-15 21:38 · prodotto, documenti, testi · da-verificare · per **utente**
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 133 messaggi
+- [2026-12](messaggi/2026-12/) · 134 messaggi
