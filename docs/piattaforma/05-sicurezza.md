@@ -198,8 +198,8 @@ accesa e va controllato che giri (una volta a mano con «Run workflow»).
 - Li scrive **solo il tavolo** (Durable Object `Table`; in sviluppo il server Node): non esiste una rotta per mandare
   risultati (prova in `test/db/partite.db-test.mjs`).
 - **Chi è il giocatore** lo dice la sessione, letta dal Worker quando il telefono apre il WebSocket del tavolo
-  (`services/api/src/sessione-tavolo.js`). Il Worker toglie **sempre** le intestazioni `x-tavolata-utente` e
-  `x-tavolata-sessione` mandate dal browser e le rimette solo con quello che legge dalla sessione: l'id dell'utente e
+  (`services/api/src/sessione-tavolo.js`). Il Worker toglie **sempre** le intestazioni `x-desco-utente` e
+  `x-desco-sessione` (e le altre `x-desco-*`) mandate dal browser e le rimette solo con quello che legge dalla sessione: l'id dell'utente e
   l'**impronta** (SHA-256) dell'id della sessione, mai il token. Il Durable Object non è raggiungibile dai browser.
   Solo account **confermati**; senza cookie, con gli account spenti o con un errore si gioca da ospite (il gioco non si
   ferma mai per gli account; senza cookie l'API non si carica nemmeno).

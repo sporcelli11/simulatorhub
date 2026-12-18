@@ -1009,8 +1009,8 @@
 07-account#ebcb1f49,Account,frase,Non è andata: riprova.,,compare 2 volte
 07-account#83c96810,Account,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle"
 07-account#5bbbb99d,Account,frase,Almeno {1} caratteri: vanno bene tre o quattro parole.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
-07-account#01fddbea,Account,etichetta,Ho letto l’,,
-07-account#b63b8fdf,Account,etichetta,informativa,,
+07-account#f53d8853,Account,etichetta,Ho letto,,
+07-account#a16e8f0c,Account,etichetta,l’informativa,,
 07-account#88e8328f,Account,etichetta,Accetto i,,
 07-account#2c7c410a,Account,etichetta,termini,,
 07-account#569f5f62,Account,etichetta,Ho almeno 14 anni,,
@@ -1077,6 +1077,7 @@
 07-account#5f853a79,Account,titolo,Nuova password,,titolo: al massimo 3 parole
 07-account#0f0c4f7f,Account,frase,Il server non risponde. Riprova tra poco.,,compare 2 volte
 07-account#0000bab6,Account,frase,Tieni i tuoi risultati: entra con un account,,
+07-account#3e6608b3,Account,etichetta,Giocatore,,
 07-account#57883ac7,Account,frase,Troppi tentativi: riprova più tardi.,,
 07-account#7902a321,Account,frase,Il codice è scaduto: chiedine un altro.,,
 07-account#4527315e,Account,frase,Troppi tentativi con questo codice: chiedine un altro.,,

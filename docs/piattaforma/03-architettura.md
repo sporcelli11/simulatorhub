@@ -34,7 +34,7 @@ il perché sono in `02-scelte.md`; tabelle in `04-modello-dati.md`; contratto pe
 
 | Cartella | Che cosa | Gira in |
 |---|---|---|
-| `services/signal/src/worker.js` | punto d'ingresso del Worker: pagine, tavoli, `/api/…`, intestazioni di sicurezza; toglie sempre le intestazioni interne `x-tavolata-*` mandate dal browser | Worker |
+| `services/signal/src/worker.js` | punto d'ingresso del Worker: pagine, tavoli, `/api/…`, intestazioni di sicurezza; toglie sempre le intestazioni interne `x-desco-*` mandate dal browser | Worker |
 | `services/signal/src/dev-server.js` | lo stesso in Node, per `npm run dev` e le prove | Node |
 | `services/table/src/` | tavolo: logica pura (`table.js`) e Durable Object (`durable.js`); coda delle partite da scrivere, tentativi con l'allarme | Worker, Node |
 | `services/api/src/router.js`, `http.js`, `index.js` | router dell'API: controlli in ordine fisso, errori JSON, intestazioni | Worker, Node |

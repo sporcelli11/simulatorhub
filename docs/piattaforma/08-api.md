@@ -298,7 +298,8 @@ Non c'è niente da chiamare: le partite le scrive **solo il tavolo**, e non esis
 
 - Il telefono apre il WebSocket del tavolo come oggi (`/api/tavoli/<CODICE>/ws`): il browser manda da solo il cookie
   (stessa origine). Il server legge la sessione **all'apertura**; il client non può dire chi è (le intestazioni
-  `x-tavolata-utente` e `x-tavolata-sessione` mandate dal browser si tolgono sempre).
+  `x-desco-utente`, `x-desco-sessione`, `x-desco-proprietario` e `x-desco-solo` mandate dal browser si tolgono sempre:
+  le scrive solo il Worker, `services/table/src/durable.js`).
 - A fine partita il posto conta per l'account se: email confermata, consensi di oggi dati, la sessione con cui ha
   aperto il tavolo è ancora aperta. Altrimenti è un ospite (il gioco non cambia).
 - Chi entra a partita già aperta deve **riaprire il collegamento** (ricaricare la pagina del telefono) perché la

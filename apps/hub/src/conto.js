@@ -193,7 +193,7 @@ const errore = '<p class="errore" role="alert" hidden></p>';
 const avvisoHTML = () => (s.avviso ? `<p class="conto-avviso" role="status">${esc(s.avviso)}</p>` : '');
 const suggerimento = `<p class="nota" id="pw-regola">Almeno ${PASSWORD_MIN} caratteri: vanno bene tre o quattro parole.</p>`;
 const link = (act, testo) => `<button class="link" type="button" data-act="${act}">${testo}</button>`;
-const consensi = () => `<label class="spunta"><input type="checkbox" name="privacy" required> <span>Ho letto l’<a class="link" href="#/testi/privacy" data-nav>informativa</a></span></label>
+const consensi = () => `<label class="spunta"><input type="checkbox" name="privacy" required> <span>Ho letto <a class="link" href="#/testi/privacy" data-nav>l’informativa</a></span></label>
     <label class="spunta"><input type="checkbox" name="termini" required> <span>Accetto i <a class="link" href="#/testi/termini" data-nav>termini</a></span></label>
     <label class="spunta"><input type="checkbox" name="eta" required> Ho almeno 14 anni</label>`;
 
