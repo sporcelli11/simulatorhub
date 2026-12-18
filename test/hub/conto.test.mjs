@@ -234,3 +234,48 @@ test('G26: il ritorno da Google o Apple con un errore dice che cosa fare', async
   assert.match(testoErroreOAuth('collega_dal_profilo'), /collega Apple/);
   assert.equal(testoErroreOAuth('state_mismatch'), 'Non è andata: riprova.');
 });
+
+test('G26: un account nuovo ha il nome di base «Giocatore»: il telefono senza nome non lo prende e il tavolo chiede il nome', async () => {
+  const { savedName } = await import('../../apps/hub/src/net.js');
+  const prima = globalThis.fetch;
+  let io = null;
+  globalThis.fetch = async (url) => ({ ok: true, status: 200, json: async () => (url === '/api/io' ? io : url === '/api/io/ospite' ? { partite: 0 } : {}) });
+  try {
+    _imposta({ account: 'accesi', tavoli: 'account' });
+    // la prova nel browser con il server vero (tools/e2e/hub-account-vero.mjs) ha trovato Anna seduta come «Giocatore»
+    for (const [nome, atteso] of [['Giocatore', ''], ['Anna', 'Anna']]){
+      globalThis.localStorage = deposito();   // un telefono senza nome
+      io = { utente: { id: `u-${nome}` }, profilo: { nome, avatar: 'volpe' }, consensiMancanti: [] };
+      _impostaConto({ io: 'fuori', fase: 'codice', email: 'anna@esempio.it' });
+      const modulo = { dataset: { form: 'conto-codice' }, elements: { otp: { value: '123456' } }, querySelector: () => null };
+      assert.ok(moduloConto(modulo, () => {}));
+      for (let i = 0; i < 10; i++) await new Promise((ok) => setImmediate(ok));
+      assert.equal(savedName(), atteso, `profilo «${nome}»`);
+    }
+  } finally { globalThis.fetch = prima; _imposta({ account: 'spenti' }); }
+});
+
+test('G26: l\'ospite che entra porta sull\'account il nome e l\'animale del telefono (il database dà «pedina-rossa», che non è un animale)', async () => {
+  const prima = globalThis.fetch;
+  const corpi = [];
+  let io = null;
+  globalThis.fetch = async (url, init = {}) => {
+    if (init.method && url !== '/api/io') corpi.push([init.method, url, JSON.parse(init.body || 'null')]);
+    return { ok: true, status: 200, json: async () => (url === '/api/io' ? io : url === '/api/io/ospite' ? { partite: 1 } : {}) };
+  };
+  try {
+    _imposta({ account: 'accesi', tavoli: 'account' });
+    // la prova nel browser con il server vero ha trovato l'account di Carla con «pedina-rossa» invece del suo gufo
+    for (const [profilo, atteso] of [[{ nome: 'Giocatore', avatar: 'pedina-rossa' }, { nome: 'Carla', avatar: 'gufo' }], [{ nome: 'Carla', avatar: 'volpe' }, null]]){
+      globalThis.localStorage = deposito();
+      localStorage.setItem('desco.nome', 'Carla'); localStorage.setItem('desco.animale', 'gufo'); localStorage.setItem('desco.chiave', 'c'.repeat(32));
+      corpi.length = 0;
+      io = { utente: { id: `u-${profilo.avatar}` }, profilo, consensiMancanti: [] };
+      _impostaConto({ io: 'fuori', fase: 'codice', email: 'carla@esempio.it' });
+      assert.ok(moduloConto({ dataset: { form: 'conto-codice' }, elements: { otp: { value: '123456' } }, querySelector: () => null }, () => {}));
+      for (let i = 0; i < 10; i++) await new Promise((ok) => setImmediate(ok));
+      assert.deepEqual(corpi.find(([, u]) => u === '/api/io/profilo')?.[2] ?? null, atteso, `profilo ${JSON.stringify(profilo)}`);
+      assert.deepEqual(corpi.find(([, u]) => u === '/api/io/ospite'), ['POST', '/api/io/ospite', { chiave: 'c'.repeat(32) }], 'le partite da ospite passano all\'account');
+    }
+  } finally { globalThis.fetch = prima; _imposta({ account: 'spenti' }); }
+});
