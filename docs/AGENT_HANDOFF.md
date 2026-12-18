@@ -2574,3 +2574,12 @@ Su richiesta di Sergio: tre annunci reel corti (due attacchi sullo stesso corpo,
 schede, tutti con schermate vere e 0 crediti, mandati in chat. Pagine in `tools/campagna/movimento/`. Restano i video
 virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna/stato-strategia-video.md` §13.
 
+
+### Passo 114 (18/12/2026) · Campagna: demo del nuovo livello, riferimenti, musica
+
+- Analizzati i cinque reel di riferimento di Sergio; nuova direzione in `docs/campagna/stato-strategia-video.md` §14.
+- Demo di 18,6 s `tools/campagna/movimento/demo2.html` (tipografia in rilievo, scintille, contorni, etichette, tuffo
+  nella TV), mandata a Sergio. `fai.sh` accetta `MUSICA_DA`.
+- Quattro musiche su misura (7,56 crediti) sotto i tre annunci, mandati a Sergio.
+- Da fare: via di Sergio sulla voce (circa 10 crediti) e sul pilota con persone generate; cancellare le musiche da
+  Higgsfield dopo la conferma. Non verificato su telefono né sui social.

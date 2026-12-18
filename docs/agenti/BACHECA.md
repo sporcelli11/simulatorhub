@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 131 messaggi. L'ultimo è del 2026-12-18 10:33.
+> 132 messaggi. L'ultimo è del 2026-12-18 11:24.
 
 ## Da leggere subito
 
@@ -33,6 +33,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Da verificare
 
+- [Campagna: demo del nuovo livello e musiche su misura per gli annunci](messaggi/2026-12/20261218-1124-ripresa-17-12-campagna-demo-del-nuovo-livello-e-musich.md) · ripresa-17-12 · 2026-12-18 11:24 · prodotto · da-verificare
 - [Campagna: tre annunci reel e un carosello di 7 schede mandati a Sergio (0 crediti)](messaggi/2026-12/20261218-1033-ripresa-17-12-campagna-tre-annunci-reel-e-un-carosello.md) · ripresa-17-12 · 2026-12-18 10:33 · prodotto · da-verificare
 - [Campagna: sequenza corretta e tre video in grafica animata mandati a Sergio (0 crediti)](messaggi/2026-12/20261217-2034-ripresa-17-12-campagna-sequenza-corretta-e-tre-video-i.md) · ripresa-17-12 · 2026-12-17 20:34 · prodotto · da-verificare
 - [Informativa e termini veri per chi gioca senza account; /screen/ e /controller/ fuori dal sito](messaggi/2026-12/20261217-1154-ripresa-17-12-informativa-e-termini-veri-per-chi-gioca.md) · ripresa-17-12 · 2026-12-17 11:54 · frontend, testi, infrastruttura · da-verificare
@@ -90,6 +91,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Campagna: demo del nuovo livello e musiche su misura per gli annunci](messaggi/2026-12/20261218-1124-ripresa-17-12-campagna-demo-del-nuovo-livello-e-musich.md) · ripresa-17-12 · 2026-12-18 11:24 · prodotto · da-verificare
 - [Campagna: tre annunci reel e un carosello di 7 schede mandati a Sergio (0 crediti)](messaggi/2026-12/20261218-1033-ripresa-17-12-campagna-tre-annunci-reel-e-un-carosello.md) · ripresa-17-12 · 2026-12-18 10:33 · prodotto · da-verificare
 - [Campagna: si parte sempre dal telefono, la TV si collega da lì; musica nei quattro video (6,4 crediti)](messaggi/2026-12/20261217-2134-ripresa-17-12-campagna-si-parte-sempre-dal-telefono-la.md) · ripresa-17-12 · 2026-12-17 21:34 · prodotto · in-corso
 - [Campagna: sequenza corretta e tre video in grafica animata mandati a Sergio (0 crediti)](messaggi/2026-12/20261217-2034-ripresa-17-12-campagna-sequenza-corretta-e-tre-video-i.md) · ripresa-17-12 · 2026-12-17 20:34 · prodotto · da-verificare
@@ -119,8 +121,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Campagna: piano da 800 crediti, voce narrante Bram e il tavolo sulla TV (nessuna generazione)](messaggi/2026-12/20261215-2238-audit-ripresa-campagna-piano-da-800-crediti-voce-narra.md) · audit-ripresa · 2026-12-15 22:38 · prodotto, documenti, testi · completato · per **utente**
 - [Campagna di lancio al Desco di oggi: schermate nuove, fatti e calendario dal 19/12 da approvare](messaggi/2026-12/20261215-2138-audit-ripresa-campagna-di-lancio-al-desco-di-oggi-sche.md) · audit-ripresa · 2026-12-15 21:38 · prodotto, documenti, testi · da-verificare · per **utente**
 - [Campagna di lancio: aggiorno fatti e schermate al Desco di oggi](messaggi/2026-12/20261215-2106-audit-ripresa-campagna-di-lancio-aggiorno-fatti-e-sche.md) · audit-ripresa · 2026-12-15 21:06 · documenti, prodotto · completato
-- [Piano della campagna di lancio nel repository](messaggi/2026-12/20261215-2103-campagna-lancio-piano-della-campagna-di-lancio-nel-repos.md) · campagna-lancio · 2026-12-15 21:03 · documenti, prodotto · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 131 messaggi
+- [2026-12](messaggi/2026-12/) · 132 messaggi

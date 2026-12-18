@@ -28,7 +28,8 @@ sono solo gli script: schermate, video e suoni non entrano nel repository.
 - `suono.py <eventi.json> <uscita.wav>`: sintetizza la colonna sonora dagli eventi della scena (i suoni di Desco di
   `apps/hub/src/suoni.js`, più colpi sulle parole e fruscii nei passaggi).
 - `fai.sh <pagina> <nome>`: tutto in fila (60 fotogrammi, poi 30 con `tmix` per la scia, suono, volume a -16 LUFS).
-  Con `MUSICA=<file>` la musica va sotto i suoni; con `SOLO_SUONO=1` si rifà solo l'audio.
+  Con `MUSICA=<file>` la musica va sotto i suoni (`MUSICA_DA=<secondi>` la fa partire più avanti); con `SOLO_SUONO=1`
+  si rifà solo l'audio.
 - `foglio.sh <cartella> <uscita.jpg> <colonne>`: i fermi in un solo foglio, per controllarli.
 
 ## Come si prepara la cartella di lavoro
@@ -45,3 +46,11 @@ Fuori dal repository: `web/` con `lib.js`, le pagine (`scena.html` si chiama `in
   disposizione del tavolo o del salotto si rifà la cattura e si aggiornano.
 - Una carta che chiude la presa fa ripescare subito: sul telefono di chi l'ha giocata non esiste la mano con una
   carta in meno. Per questo in «Da lontano» si vede una sola giocata.
+
+## Demo del nuovo livello (18/12/2026)
+
+`demo2.html`, 18,6 s: tipografia in rilievo che entra a colpi e cambia posto a ogni scena, scintille d'oro che nascono
+da un gesto (il mazzo che si apre, il tocco, la carta che arriva sulla TV), contorno che segue il telefono e la TV,
+etichette agganciate («Collega la TV», «il tavolo», «la tua mano»), le carte che si mettono in fila e diventano la
+TV, il tuffo nella TV e i nomi dei giochi che vengono incontro. Solo schermate vere. Si rifà con
+`MUSICA=<mp3> src/fai.sh demo2.html desco-demo-nuovo-livello`.

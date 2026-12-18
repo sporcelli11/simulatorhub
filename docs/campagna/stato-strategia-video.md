@@ -389,3 +389,28 @@ girate con l'AI solo per le persone e l'emozione (mai schermi leggibili: telefon
 prodotto sempre con le schermate vere montate in locale. Prezzi letti il 18/12: immagine chiave 1 credito, prova 5 s a
 480p 15 crediti, 5 s a 1080p 80 crediti (Seedance 2.5). Si aspetta il via di Sergio sul pilota.
 
+
+## 14. Nuova direzione: riferimenti, tipografia in movimento, musica e voce (18/12/2026)
+
+**I cinque reel di riferimento di Sergio** (rjmclok, motions.games) sono quasi tutti contenuti di persone vere con la
+prova del gioco, non effetti pesanti: una persona che parla in camera con oggetti in 3D che spuntano sopra la testa a
+tempo con la voce; contorni che seguono i corpi; etichette a pillola con il nome del gioco; riquadri con il gioco vero;
+schermo diviso a metà (gioco sopra, persone sotto) con le parole che si accendono una per volta sulla linea di
+mezzo e la parola chiave in giallo; tagli circa ogni secondo; l'indirizzo in una pillola alla fine. Per Desco si
+prendono: parole sincronizzate con la voce, contorni e etichette agganciati ai dispositivi, schermo diviso con il
+tavolo vero e le persone, e sempre la prova vera. I file dei riferimenti restano fuori dal repository.
+
+**Demo del nuovo livello** (`tools/campagna/movimento/demo2.html`, 18,6 s, 0 crediti): parole in rilievo che entrano
+a colpi e cambiano posto, scintille che nascono da un gesto, contorni e etichette agganciati, le carte che diventano
+la TV, il tuffo nella TV con i nomi dei giochi. Controllata fotogramma per fotogramma (sovrapposizioni tolte), −16 LUFS,
+picchi −1,7 dBFS. Non vista su un telefono vero né dentro Instagram o TikTok.
+
+**Lavoro ibrido.** Higgsfield (Marketing Studio, preset hypermotion e mixed media; Seedance 2.5) solo per persone,
+oggetti, lettere in 3D e sfondi: i preset ridisegnano il prodotto, quindi le schermate vere si montano sempre in
+locale (three.js, tipografia, contorni, scintille, montaggio). Supercomputer di Higgsfield è un agente sul loro sito
+(piano a pagamento), non un calcolatore: con il connettore si usano gli stessi modelli. Un reel con persone generate
+costa circa 300-400 crediti; si fa solo con il via di Sergio.
+
+**Musica e voce.** Quattro musiche fatte su misura (7,56 crediti, permesso di Sergio per la musica): a-7f90 sotto
+«mazzo», «lontano» e la demo, a-9738 sotto «Natale con la Tombola». La voce (elevenlabs v4, voce di catalogo, mai le
+voci personalizzate dello spazio di lavoro) costa circa 0,7 crediti a ripresa: si aspetta il via di Sergio.
