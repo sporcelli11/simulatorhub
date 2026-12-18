@@ -106,9 +106,9 @@ test('rotte di Better Auth: solo un elenco chiuso; quelle che toccano l\'account
     'POST /email-otp/send-verification-otp', 'POST /email-otp/verify-email',
     'POST /sign-in/email-otp', 'POST /email-otp/request-password-reset', 'POST /email-otp/reset-password', 'POST /sign-in/social',
     'GET /callback/:id', 'POST /callback/:id', 'POST /link-social', 'GET /list-accounts', 'POST /unlink-account',
-    'GET /list-sessions', 'POST /revoke-session', 'POST /revoke-other-sessions',
+    'GET /list-sessions', 'POST /revoke-session', 'POST /revoke-other-sessions', 'POST /revoke-sessions',
   ]);
-  const conSessione = ['/change-password', '/email-otp/request-email-change', '/email-otp/change-email', '/link-social', '/list-accounts', '/unlink-account', '/list-sessions', '/revoke-session', '/revoke-other-sessions'];
+  const conSessione = ['/change-password', '/email-otp/request-email-change', '/email-otp/change-email', '/link-social', '/list-accounts', '/unlink-account', '/list-sessions', '/revoke-session', '/revoke-other-sessions', '/revoke-sessions'];
   for (const r of ROTTE_AUTH){
     assert.equal(r.account, true);
     assert.equal(r.permesso !== 'pubblico', conSessione.includes(r.percorso.replace('/api/auth', '')), r.percorso);

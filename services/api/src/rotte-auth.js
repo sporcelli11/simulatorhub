@@ -223,4 +223,7 @@ export const ROTTE_AUTH = Object.freeze([
   rotta('GET', '/list-sessions', { permesso: 'io:leggi', limite: 'api' }),
   rotta('POST', '/revoke-session', { permesso: 'io:modifica' }),
   rotta('POST', '/revoke-other-sessions', { permesso: 'io:modifica' }),
+  // «Esci da tutti i dispositivi» (G26, 10-account-e-tavoli.md §6): chiude tutte le sessioni, anche questa (better-auth
+  // 1.7: deleteUserSessions e cookie tolto). I tavoli aperti restano; le partite dopo contano da ospite
+  rotta('POST', '/revoke-sessions', { permesso: 'io:modifica' }),
 ]);
