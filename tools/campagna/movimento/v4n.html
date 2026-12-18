@@ -74,7 +74,7 @@ function muoviScoppi(t){
 }
 
 // ---------- tempi ----------
-const A0 = 0, B0 = 5.7, D0 = 8.58, VIA = 10.98, E0 = 11.18, F0 = 15.6, G0 = 20.0, H0 = 22.62, DUR = 25.8;
+const A1 = 4.58, A0 = 0, B0 = 5.7, D0 = 8.58, VIA = 10.98, E0 = 11.18, F0 = 15.6, G0 = 20.0, H0 = 22.62, DUR = 25.8;
 const SEG = [[A0, B0, 'SEGNAPOSTO · scena 1 da generare: primo piano delle mani che contano, la camera si avvicina'],
   [B0, D0, 'SEGNAPOSTO · scene 2 e 3 da generare: gli altri cercano la carta, Marta prende il telefono'],
   [G0, H0, 'SEGNAPOSTO · scena 7 da generare: quattro amici giocano, la TV con il tavolo vero, «Scopa!»']];
@@ -83,8 +83,6 @@ const SEG = [[A0, B0, 'SEGNAPOSTO · scena 1 da generare: primo piano delle mani
 const NUM = { 37: spessa('37', PANNA, { padre: cam }), 38: spessa('38', PANNA, { padre: cam }), 39: spessa('39', PANNA, { padre: cam }) };
 const barra = spessa('/', ORO, { padre: cam }), quaranta = spessa('40', ORO, { padre: cam, contorno: true });
 const T_NUM = [[37, .55], [38, 1.6], [39, 2.25]], T_MANCA = 3.75;
-for (const [, t0] of T_NUM) suono(t0, 'nota', { f: 520, d: .08, onda: 'triangle', vol: .08 });
-suono(T_MANCA + .05, 'colpo', { vol: .3, f: 70 });
 function conteggio(t){
   // il punto del tavolo vicino alle mani, nel sistema della camera (z = -4)
   const H4 = 2 * 4 * Math.tan(15 * PI / 180), W4 = H4 * 1080 / 1920, px = (u, v) => [(u - .5) * W4, (.5 - v) * H4];
@@ -226,12 +224,11 @@ suono(H0, 'fruscio', { d: .5, f0: 300, f1: 3000, vol: .18 }); D.suonoChiusura(H0
 async function frame(t){
   // segnaposto e scritta sull'AI
   const s = SEG.find(([a, b]) => t >= a && t < b);
-  const el = document.getElementById('seg'); el.style.display = s ? 'block' : 'none'; if (s) el.textContent = s[2];
-  document.getElementById('ai').style.display = s ? 'block' : 'none';
+  void s;
   // fondo: dal vivo nelle scene con le persone, sfocato nel passaggio al telefono, poi il verde di Desco
   let op = 1;
-  if (t < B0) await vivo.metti(`g/a${f4(Math.min(170, Math.floor(t * 30)))}.jpg`);
-  else if (t < D0) await vivo.metti(`g/b${f4(Math.min(85, Math.floor((t - B0) * 30)))}.jpg`);
+  if (t < A1) await vivo.metti(`g/a${f4(Math.min(170, Math.floor((t + 1.12) * 30)))}.jpg`);
+  else if (t < D0) await vivo.metti(`g/b${f4(Math.min(85, Math.floor((t - A1 + 1.0) * 30)))}.jpg`);
   else if (t < E0 + .5){ await vivo.metti('g/fondo.jpg'); op = 1 - seg(t, E0, E0 + .5); }
   else if (t >= G0 && t < H0){ await vivo.metti(`g/c${f4(Math.min(78, Math.floor((t - G0) * 30)))}.jpg`); }
   else op = 0;
@@ -247,7 +244,6 @@ async function frame(t){
   else cam.position.set(0, 0, 11);
   cam.lookAt(cam.position.x * .3, cam.position.y, 0);
 
-  conteggio(t);
 
   // telefono di Marta
   tel.g.visible = t >= D0 && t < G0;
@@ -308,5 +304,7 @@ async function frame(t){
   
   D.renderer.render(scene, cam);
 }
-window.DURATA = DUR; window.SUONI = D.SUONI; window.frame = frame; await frame(0); window.PRONTO = true;
+const TAGLIO_DA = 6.46, TAGLIO = D0 - TAGLIO_DA;
+const SUONI_V = D.SUONI.filter((e) => e.t >= D0).map((e) => ({ ...e, t: e.t - TAGLIO }));
+window.DURATA = DUR - TAGLIO; window.SUONI = SUONI_V; window.frame = (T) => frame(T < TAGLIO_DA ? T : T + TAGLIO); await window.frame(0); window.PRONTO = true;
 </script></body></html>

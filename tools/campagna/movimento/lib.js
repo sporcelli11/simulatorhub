@@ -221,11 +221,33 @@ export function muoviBlocchi(t){
 }
 
 // ---------- chiusura ----------
-export function chiusura(t, t0){
-  const F = [['logo', 0], ['nome', .12], ['motto', .34], ['invito', .62]];
-  for (const [id, d] of F){ const e = document.getElementById(id), k = seg(t, t0 + d, t0 + d + .42); e.style.opacity = clamp(k * 2.5); e.style.transform = `translateY(${(1 - back(k)) * 70}px) scale(${lerp(.82, 1, back(k))})`; }
+// Il personaggio di Desco entra, fa l'occhiolino (l'occhio destro si chiude in un arco e si riapre), e solo dopo
+// compaiono sotto di lui il nome, il claim e l'invito (richiesta di Sergio del 18/12/2026, per tutte le grafiche).
+let occhio = null;
+function preparaOcchio(){
+  const svg = document.querySelector('#logo svg'); if (!svg) return null;
+  const el = svg.querySelectorAll('ellipse'), ci = svg.querySelectorAll('circle');
+  const dx = el[2], luce = ci[ci.length - 1], bocca = svg.querySelector('path');
+  const arco = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  arco.setAttribute('d', 'M65.2 68.6q4.8 3.6 9.6 0'); arco.setAttribute('fill', 'none'); arco.setAttribute('stroke', '#10231d');
+  arco.setAttribute('stroke-width', '2.6'); arco.setAttribute('stroke-linecap', 'round'); arco.style.opacity = '0'; svg.appendChild(arco);
+  return { dx, luce, arco, bocca, svg };
 }
-export const suonoChiusura = (t0) => suono(t0, 'fine');
+export const OCCHIOLINO = [.5, .82];   // da quando a quando (secondi dopo l'inizio della chiusura)
+export function chiusura(t, t0){
+  const F = [['logo', 0], ['nome', .86], ['motto', 1.0], ['invito', 1.2]];
+  for (const [id, d] of F){ const e = document.getElementById(id), k = seg(t, t0 + d, t0 + d + .42); e.style.opacity = clamp(k * 2.5); e.style.transform = `translateY(${(1 - back(k)) * 70}px) scale(${lerp(.82, 1, back(k))})`; }
+  occhio = occhio || preparaOcchio(); if (!occhio) return;
+  // chiusura dell'occhio: 0 aperto, 1 chiuso (si chiude in fretta, resta un attimo, si riapre)
+  const [a, b] = OCCHIOLINO, u = t - t0;
+  const c = u < a || u > b ? 0 : u < a + .08 ? (u - a) / .08 : u > b - .1 ? (b - u) / .1 : 1;
+  occhio.dx.setAttribute('ry', String(lerp(5, .4, c))); occhio.dx.style.opacity = String(1 - clamp((c - .6) * 3));
+  occhio.luce.style.opacity = String(1 - c); occhio.arco.style.opacity = String(clamp((c - .5) * 3));
+  // con l'occhiolino il sorriso si allarga e il tavolino si piega appena
+  occhio.bocca.setAttribute('d', `M${(53 - c).toFixed(2)} 75.5q${(7 + c).toFixed(2)} ${(5 + 1.6 * c).toFixed(2)} ${(14 + 2 * c).toFixed(2)} 0`);
+  occhio.svg.style.transform = `rotate(${Math.sin(clamp((u - a) / (b - a + .2)) * Math.PI) * -4}deg)`;
+}
+export const suonoChiusura = (t0) => { suono(t0, 'fine'); suono(t0 + OCCHIOLINO[0], 'nota', { f: 1568, d: .09, onda: 'sine', vol: .07 }); suono(t0 + OCCHIOLINO[0] + .07, 'nota', { f: 2093, d: .12, onda: 'sine', vol: .06 }); };
 // camera di base: una deriva lenta, un colpo agli istanti dati
 export function camera(t, colpi = [], z = 11, guarda = 0){
   let urto = 0; for (const a of colpi) if (t >= a) urto += Math.exp(-(t - a) * 9);
