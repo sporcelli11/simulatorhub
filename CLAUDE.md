@@ -70,7 +70,8 @@ dei commit: dice il contesto, i motivi, i problemi e che cosa serve agli altri.
 - Si gioca senza account e senza installare niente: l'ospite sceglie un nome e un animale (ricordati sul suo telefono) e
   non dà altri dati. Il suo cammino (livello, traguardi) resta sul telefono e non entra in classifica. Quando le
   classifiche saranno accese (G14) il server terrà dell'ospite solo un codice anonimo, il nome e i risultati, e li
-  cancellerà dopo 12 mesi senza giocare. L'account è **facoltativo** (G10): dai 14 anni, solo email, nome utente, nome
+  cancellerà dopo 12 mesi senza giocare. Per giocare l'account è **facoltativo** (G10); per aprire un tavolo con gli
+  amici servirà un account (G26, in progettazione, vale solo quando gli account sono accesi). L'account: dai 14 anni, solo email, nome utente, nome
   visibile, statistiche e consensi; risultati, statistiche e Descoin li scrive solo il server (il tavolo), mai il client.
 - **Testi scritti come li scrive una persona** (richiesta dell'utente del 12/12/2026): frasi intere con soggetto,
   verbo, complemento e articoli, parole che si dicono a voce. Regole dei giochi e frase del catalogo con «si» o un

@@ -45,7 +45,8 @@ che aspetta il dominio, i profili o i video, `fatta` solo se il risultato esiste
 
 ## Regole
 
-1. **Non apri profili, non pubblichi, non contatti nessuno, non spendi.** I profili li apre Sergio. Le inserzioni
+1. **Non apri profili, non pubblichi, non contatti nessuno, non spendi.** I profili li apre Sergio: dal 18/12/2026
+   esistono **Instagram @desco.games** e **TikTok @desco.games** (YouTube e Facebook non ancora). Le inserzioni
    restano uno schema finché Sergio non scrive una cifra e LEG non ha letto le regole delle piattaforme.
 2. **Chi approva**: calendario e inserzioni passano da MKT (messaggio), LEG e poi Sergio; ogni frase che promette
    qualcosa passa da LEG e poi da Sergio. A LEG i testi definitivi arrivano almeno un giorno prima dell'uscita.

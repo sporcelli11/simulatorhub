@@ -304,7 +304,7 @@ async function frame(t){
   
   D.renderer.render(scene, cam);
 }
-const TAGLIO_DA = 6.46, TAGLIO = D0 - TAGLIO_DA;
+const TAGLIO_DA = 5.75, TAGLIO = D0 - TAGLIO_DA;
 const SUONI_V = D.SUONI.filter((e) => e.t >= D0).map((e) => ({ ...e, t: e.t - TAGLIO }));
 window.DURATA = DUR - TAGLIO; window.SUONI = SUONI_V; window.frame = (T) => frame(T < TAGLIO_DA ? T : T + TAGLIO); await window.frame(0); window.PRONTO = true;
 </script></body></html>

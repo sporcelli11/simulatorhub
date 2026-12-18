@@ -540,3 +540,23 @@ mia esplicita autorizzazione.»
 - **Ancora da decidere**: abbonamento a Iubenda, sentire un legale prima del lancio (minori), persona con un iPhone
   per la prova, giorno del primo post.
 - **Dove**: `docs/organizzazione/roadmap-lancio.md`, `docs/organizzazione/attivita/*.json`.
+
+
+## G26 · 18/12/2026 · Per aprire un tavolo con gli amici serve un account (richiesta dell'utente, in progettazione)
+
+Richiesta: «La registrazione deve essere richiesta per chi vuole creare e gestire una nuova partita»; chi vuole solo
+partecipare entra da ospite, senza moduli e senza dati, con codice, link o QR. Account e tavolo sono due cose distinte:
+il tavolo ha un suo ciclo di vita, il capotavola resta chi l'ha aperto, la TV mostra solo ciò che è di tutti.
+
+- **Cambia G10 e la regola di `CLAUDE.md`** («l'account è facoltativo»): l'account resta facoltativo per giocare, serve
+  per aprire un tavolo con gli amici. L'ospite resta senza dati personali e può diventare account senza perdere nome,
+  animale e risultati.
+- **Si accende solo con gli account**: finché nel sito `ACCOUNTS=spenti`, aprire un tavolo resta libero, altrimenti il
+  sito si fermerebbe. L'obbligo è una impostazione del server, non un controllo della pagina.
+- **Da confermare con Sergio, in forma visiva** (proposte dell'agente): giocare da soli contro il computer e il giro di
+  prova restano senza account; la TV non apre più tavoli da sola, mostra come collegarsi a quello aperto dal telefono;
+  accessi al lancio: codice via email (il più semplice), password, Google; Apple quando c'è l'iscrizione da 99 $ l'anno.
+- Limiti dei 14 anni (G10): chi ha meno di 14 anni entra ai tavoli da ospite ma non ne apre.
+- Analisi e piano: `docs/AGENT_HANDOFF.md` passo 117; documento tecnico in `docs/piattaforma/10-account-e-tavoli.md`
+  (in scrittura).
+
