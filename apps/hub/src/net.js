@@ -34,14 +34,26 @@ export const saveColore = (c) => store.set('desco.colore', String(coloreValido(N
 const ciao = (name) => ({ t: 'ciao', name, key: guestKey(), animale: savedAnimale(), ...(savedColore() ? { colore: savedColore() } : {}) });
 
 /** Il segno della pagina della TV (services/table/src/table.js, schermoDi): 16 cifre esadecimali a caso. */
-function segno(){
+export function segno(){
   const b = new Uint8Array(8); crypto.getRandomValues(b);
   return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 }
 
-export async function createTableOnline(){
-  const r = await fetch('/api/tavoli', { method: 'POST' });
-  if (!r.ok) throw new Error('Non riesco ad aprire il tavolo. Riprova tra poco.');
+/** Un tavolo da soli (G26): aperto da un ospite contro il computer, il server non fa sedere altre persone. La vista lo
+ *  dice con table.solo: true (services/table/src/table.js, stateFor). Niente «Invita» né QR. */
+export const tavoloSolo = (st) => st?.table?.solo === true;
+/** Apre un tavolo nuovo sul server → il codice. modo: 'amici' o 'computer' (G26, docs/piattaforma/10-account-e-tavoli.md:
+ *  con l'apertura per account, «amici» chiede un account entrato). Il server risponde 201 { code }, 401 { error:
+ *  'serve-account' }, 429 { error: 'troppe-richieste' } (retry-after: 60), 400 o 413 per un corpo sbagliato. Gli errori
+ *  hanno .codice quando la pagina deve fare qualcosa: 'serve-account' (401: il foglio dell'account), 'troppe-richieste'. */
+export async function createTableOnline(modo = 'amici'){
+  const r = await fetch('/api/tavoli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ modo: modo === 'computer' ? 'computer' : 'amici' }) });
+  if (!r.ok){
+    const d = await r.json().catch(() => null), codice = d?.error || '';
+    if (r.status === 401 && codice === 'serve-account') throw Object.assign(new Error('Per aprire un tavolo con gli amici serve un account.'), { codice });
+    if (r.status === 429) throw Object.assign(new Error('Hai aperto tanti tavoli di fila. Riprova tra un minuto.'), { codice: 'troppe-richieste' });
+    throw new Error('Non riesco ad aprire il tavolo. Riprova tra poco.');
+  }
   return (await r.json()).code;
 }
 
@@ -85,7 +97,7 @@ export const AVVISI_RETE = Object.freeze({
  * Al collegamento il tavolo manda subito uno stato senza «me» (non sa ancora chi sei): dopo il saluto quello stato
  * aspetta la risposta (fino a 3 s), così chi è seduto non vede «Partita in corso» per un attimo.
  */
-export function connectTable({ code, role, name, onState, onError, onLink }){
+export function connectTable({ code, role, name, onState, onError, onLink, onAltro }){
   let ws = null;            // il collegamento di adesso, in apertura o aperto; null tra un tentativo e l'altro
   let closed = false;       // la pagina l'ha chiuso, oppure il tavolo non c'è: niente più tentativi
   let fails = 0;            // tentativi falliti di fila: l'attesa cresce con questi
@@ -131,6 +143,7 @@ export function connectTable({ code, role, name, onState, onError, onLink }){
         if (m.me) store.set(`desco.seduto.${code}`, '1');
         onState?.(m);
       } else if (m.t === 'errore'){ risposto(); onError?.(m); }
+      else if (typeof m.t === 'string') onAltro?.(m);   // le risposte a una sola richiesta (G26: { t: 'tv-collegata' })
     };
     sock.onclose = () => { if (sock === ws) perso(); };
   }

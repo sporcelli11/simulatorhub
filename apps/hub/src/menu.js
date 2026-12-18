@@ -15,7 +15,8 @@ import { regoleHTML, comeSiGiocaHTML, provaInvitoHTML, apribile } from './regole
 import { puntoInfo } from './info.js';
 import { camminoHTML, leggi as leggiCammino, livelloDi } from './cammino.js';
 import { animaleSVG } from './animali.js';
-import { riquadroCamminoHTML } from './premi.js';
+import { riquadroCamminoHTML, statoAccount } from './premi.js';
+import { contoIo } from './conto.js';
 
 /** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
 /** Un codice di tavolo vero (senza I e O): il tavolo di casa, contro il computer senza rete, non ha un codice da mostrare. */
@@ -141,6 +142,14 @@ function tondoProfilo(){
   const dentro = animale && animaleSVG(animale) ? `<span class="profilo-pedina g${((colore - 1) % 8) + 1}">${animaleSVG(animale)}</span>` : `<span class="tondo-ico">${ICON.medaglia}</span>`;
   return `<a class="tondo tondo-barra tondo-profilo" href="#/cammino" aria-label="I tuoi progressi: livello ${lv}" data-nav>${dentro}<b class="profilo-livello" aria-hidden="true">${lv}</b></a>`;
 }
+/** G26: con gli account accesi, «Account» in alto accanto al tuo animale (che resta il cammino): porta a «Entra» o,
+ *  da entrati, alla pagina dell'account. Senza icona: la freccia è già di «Entra» nel codice del tavolo, qui sotto.
+ *  Con gli account spenti, niente. */
+function entraAccount(){
+  if (statoAccount() !== 'accesi') return '';
+  contoIo();   // chi è entrato si chiede adesso: la pagina dell'account è pronta al tocco
+  return '<a class="chip chip-entra" href="#/account" data-nav>Account</a>';
+}
 /** Chi sei nella pagina del cammino: la pedina con il tuo animale (se l'hai scelto) e il nome di questo telefono. */
 function chiSono(){
   const animale = ricordo.get('desco.animale'), colore = Number(ricordo.get('desco.colore')) || 1, nome = ricordo.get('desco.nome') || '';
@@ -169,7 +178,7 @@ function menuInizio(oggi){
   return `<div class="pagina inizio">
   <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d’inizio"><span class="marchio-tondo">${LOGO}</span></a>
     ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : ''}torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}${CODE_VERO.test(torna.codice) ? `<b>${torna.codice}</b>` : ''}</a>` : ''}
-    <span class="barra-tondi">${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
+    <span class="barra-tondi">${entraAccount()}${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
   <main class="contenuto inizio-corpo benvenuto">
     ${SCENA}
     <h1 class="titolo-schermo nome-benvenuto">Desco</h1>
@@ -295,7 +304,7 @@ function menuCome(){
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
     ${sezioneHTML('come-passi', 'In tre passi', `<ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>`)}
     ${sezioneHTML('come-domande', 'Domande', `<div class="domande">${dom.map(([q, a], i) => apribile(`dom-${i}`, q, `<p>${a}</p>`)).join('')}</div>`)}
-    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${link('#/testi/privacy', 'occhio', 'Informativa sui dati')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button></div>
+    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${statoAccount() === 'accesi' ? link('#/account', 'entra', 'Account') : ''}${link('#/testi/privacy', 'occhio', 'Informativa sui dati')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button></div>
       <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.</span></p>`)}
     <div class="azione-schermo"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a></div>
   </main></div>`;

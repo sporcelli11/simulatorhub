@@ -23,40 +23,112 @@
 07-account#6c00e6f5,Account,frase,Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.,,
 07-account#7124bcf0,Account,frase,"Se usi nomi offensivi o ti comporti male, possiamo chiudere il tuo account.",,
 07-account#730f4745,Account,frase,Bozza: da rivedere con un legale prima che gli account si accendano.,,
+07-account#8e07f921,Account,frase,"Entra con il modo che usi di solito, poi collega Google dalla pagina dell’account.",,
+07-account#368cc69f,Account,frase,Entra come al solito e collega Apple dalla pagina dell’account.,,
+07-account#ebcb1f49,Account,frase,Non è andata: riprova.,,compare 2 volte
 07-account#83c96810,Account,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle"
-07-account#84add5b2,Account,etichetta,Email,,
-07-account#37e79cca,Account,pulsante,Mandami il codice,,pulsante: al massimo 2 parole
-07-account#86f97804,Account,frase,Ti mandiamo un codice di 6 cifre. La prima volta crea anche l’account.,,
-07-account#a5d1a819,Account,pulsante,Entra con la password,,pulsante: al massimo 2 parole
-07-account#d7319798,Account,etichetta,Codice mandato a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(s.email)
-07-account#d74a4f34,Account,pulsante,Entra,,pulsante: al massimo 2 parole | compare 3 volte
-07-account#2301a0ac,Account,pulsante,Cambia email,,pulsante: al massimo 2 parole
-07-account#ab48e0aa,Account,etichetta,Email o nome utente,,
-07-account#8be3c943,Account,etichetta,Password,,
-07-account#ee5eafe7,Account,pulsante,Entra con un codice,,pulsante: al massimo 2 parole
-07-account#fec0d254,Account,frase,Prima di usare l’account:,,
+07-account#5bbbb99d,Account,frase,Almeno {1} caratteri: vanno bene tre o quattro parole.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
 07-account#01fddbea,Account,etichetta,Ho letto l’,,
 07-account#b63b8fdf,Account,etichetta,informativa,,
 07-account#88e8328f,Account,etichetta,Accetto i,,
 07-account#2c7c410a,Account,etichetta,termini,,
 07-account#569f5f62,Account,etichetta,Ho almeno 14 anni,,
+07-account#2b681c0a,Account,etichetta,Google,,
+07-account#476432a3,Account,etichetta,Apple,,
+07-account#c6d34ac2,Account,etichetta,Entra con {1},,Lascia {1}: il programma ci mette un valore. {1} = nome
+07-account#84add5b2,Account,etichetta,Email,,compare 3 volte
+07-account#37e79cca,Account,pulsante,Mandami il codice,,pulsante: al massimo 2 parole | compare 2 volte
+07-account#86f97804,Account,frase,Ti mandiamo un codice di 6 cifre. La prima volta crea anche l’account.,,
+07-account#0b40c6da,Account,frase,Ho già una password,,
+07-account#d7319798,Account,etichetta,Codice mandato a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(s.email) | compare 2 volte
+07-account#d74a4f34,Account,pulsante,Entra,,pulsante: al massimo 2 parole | compare 3 volte
+07-account#2301a0ac,Account,etichetta,Cambia email,,
+07-account#ab48e0aa,Account,etichetta,Email o nome utente,,
+07-account#8be3c943,Account,etichetta,Password,,compare 2 volte
+07-account#7d1de72c,Account,etichetta,Password dimenticata,,
+07-account#9e1afef4,Account,etichetta,Crea un account,,
+07-account#ee5eafe7,Account,frase,Entra con un codice,,
+07-account#1f5ce64f,Account,etichetta,Nome utente,,
+07-account#1b651e8d,Account,pulsante,Crea l’account,,pulsante: al massimo 2 parole
+07-account#4285d3fb,Account,frase,Ho già un account,,
+07-account#da990283,Account,frase,Con il codice scegli una password nuova.,,
+07-account#3a339e77,Account,etichetta,Torna indietro,,
+07-account#b07767a5,Account,etichetta,Password nuova,,compare 2 volte
+07-account#c5965db5,Account,pulsante,Salva,,pulsante: al massimo 2 parole | compare 3 volte
+07-account#c1ea204d,Account,etichetta,Rimanda il codice,,
+07-account#fec0d254,Account,frase,Prima di usare l’account:,,
 07-account#08ccecb3,Account,pulsante,Continua,,pulsante: al massimo 2 parole
-07-account#0f701479,Account,pulsante,Esci,,pulsante: al massimo 2 parole | compare 2 volte
-07-account#fe4b23f6,Account,etichetta,Sei entrato come <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nome) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#0f701479,Account,etichetta,Esci,,compare 2 volte
+07-account#d051dd80,Account,frase,<b>Per aprire un tavolo con gli amici serve un account.</b> Per sederti al tavolo di un altro non serve.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#6483737c,Account,frase,Gioca contro il computer,,
+07-account#fe4b23f6,Account,etichetta,Sei entrato come <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(io)) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#029b5295,Account,voce per lettore di schermo,Cambia nome e animale,,"si sente, non si vede: parole intere, niente sigle"
+07-account#68f742ab,Account,etichetta,Cambia,,
+07-account#353f54ed,Account,etichetta,Dispositivi collegati,,compare 2 volte
+07-account#d504c3f4,Account,etichetta,Cambia la password,,compare 2 volte
+07-account#829f69fa,Account,frase,Scarica i tuoi dati,,
+07-account#100e89df,Account,etichetta,Cancella l’account,,
+07-account#ff2ae212,Account,frase,Esci da tutti i dispositivi,,compare 2 volte
+07-account#a5ca3482,Account,etichetta,Il tuo nome al tavolo,,
+07-account#c1b71085,Account,etichetta,Il tuo animale,,
+07-account#da8abd74,Account,etichetta,Samsung Internet,,
+07-account#08bce2d9,Account,etichetta,Mac,,
+07-account#3f728f8e,Account,etichetta,Chromebook,,
+07-account#bf8bd2d1,Account,etichetta,Dispositivo,,
+07-account#386a0d2b,Account,frase,L’elenco non arriva. Riprova tra poco.,,
+07-account#452a5b78,Account,frase,Un momento…,,compare 3 volte
+07-account#a5e4d639,Account,etichetta,Questo dispositivo,,
+07-account#6e55452a,Account,etichetta,Entrato {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(quando(Date.parse(x.createdAt)))
+07-account#48ce68e1,Account,voce per lettore di schermo,Scollega {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nome) | si sente, non si vede: parole intere, niente sigle"
+07-account#4e29a685,Account,pulsante,Scollega,,pulsante: al massimo 2 parole
+07-account#54fb2913,Account,etichetta,Password di adesso,,
+07-account#d83ee89d,Account,frase,"Perdi i Descoin, i traguardi e le statistiche. I risultati delle partite restano, ma senza il tuo nome.",,
+07-account#b35537ac,Account,etichetta,Per confermare scrivi CANCELLA,,
+07-account#5e9fdfc5,Account,pulsante,Cancella,,pulsante: al massimo 2 parole
+07-account#6c3de538,Account,etichetta,Annulla,,
+07-account#df0d2ae7,Account,frase,"Per sicurezza entra di nuovo, poi riprova.",,
+07-account#c2d7d232,Account,etichetta,Entra di nuovo,,
 07-account#85dfa32c,Account,etichetta,Account,,compare 4 volte
-07-account#452a5b78,Account,frase,Un momento…,,compare 2 volte
 07-account#0bd5e35b,Account,frase,Gli account arrivano presto. Intanto si gioca senza.,,
-07-account#0f0c4f7f,Account,frase,Il server non risponde. Riprova tra poco.,,compare 5 volte
-07-account#cb35c82a,Account,errore,"Scrivi un’email, come nome@esempio.it.",,
-07-account#8d707a4f,Account,errore,"Aspetta la verifica qui sopra, poi riprova.",,
+07-account#29a8e10f,Account,etichetta,Nome e animale,,
+07-account#9afa53ff,Account,domanda,Cancelli l’account?,,
+07-account#5081a0df,Account,titolo,Nuovo account,,titolo: al massimo 3 parole
+07-account#5f853a79,Account,titolo,Nuova password,,titolo: al massimo 3 parole
+07-account#0f0c4f7f,Account,frase,Il server non risponde. Riprova tra poco.,,compare 2 volte
+07-account#0000bab6,Account,frase,Tieni i tuoi risultati: entra con un account,,
+07-account#57883ac7,Account,frase,Troppi tentativi: riprova più tardi.,,
+07-account#7902a321,Account,frase,Il codice è scaduto: chiedine un altro.,,
+07-account#4527315e,Account,frase,Troppi tentativi con questo codice: chiedine un altro.,,
+07-account#592e585d,Account,frase,Codice sbagliato o scaduto.,,
+07-account#cb35c82a,Account,frase,"Scrivi un’email, come nome@esempio.it.",,compare 2 volte
+07-account#8d707a4f,Account,frase,"Aspetta la verifica qui sopra, poi riprova.",,compare 2 volte
 07-account#fead2f70,Account,errore,Troppi codici: riprova tra un’ora.,,
 07-account#bcb9b80d,Account,frase,Il codice non è partito. Riprova.,,
-07-account#999d8808,Account,errore,Il codice ha 6 cifre.,,
-07-account#57883ac7,Account,errore,Troppi tentativi: riprova più tardi.,,
-07-account#592e585d,Account,frase,Codice sbagliato o scaduto.,,
-07-account#fb3558a6,Account,errore,Scrivi l’email (o il nome utente) e la password.,,
+07-account#999d8808,Account,frase,Il codice ha 6 cifre.,,compare 2 volte
+07-account#fb3558a6,Account,frase,Scrivi l’email (o il nome utente) e la password.,,
+07-account#af9cd9e3,Account,frase,Prima conferma l’email: ti abbiamo mandato un codice.,,
 07-account#a1e43d22,Account,errore,"Email, nome utente o password sbagliati.",,
+07-account#c8e6bfa8,Account,errore,Troppi tentativi sbagliati: riprova tra 15 minuti.,,
 07-account#8a8a29f2,Account,frase,Prima conferma l’email: entra con un codice.,,
 07-account#17905faa,Account,frase,Non sei entrato. Riprova.,,
-07-account#ed5b1dda,Account,errore,Servono tutte e tre le spunte.,,
-07-account#9b01a5c1,Account,frase,Non è andata. Riprova.,,
+07-account#a50ae7cf,Account,frase,"Il nome utente ha da 3 a 20 caratteri: lettere, numeri, punto o trattino basso.",,
+07-account#0254496a,Account,frase,La password ha almeno {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN | compare 2 volte
+07-account#ed5b1dda,Account,frase,Servono tutte e tre le spunte.,,compare 2 volte
+07-account#1a45e4df,Account,frase,Ti abbiamo mandato un codice per confermare l’email.,,
+07-account#626df7ce,Account,errore,Questo nome utente c’è già: scegline un altro.,,
+07-account#61ccf7c5,Account,errore,Troppe richieste: riprova tra un minuto.,,compare 2 volte
+07-account#269fae15,Account,frase,L’account non è nato. Riprova.,,
+07-account#fa2e1f5b,Account,frase,Password cambiata. Entra con quella nuova.,,
+07-account#9b01a5c1,Account,frase,Non è andata. Riprova.,,compare 6 volte
+07-account#61c9e402,Account,frase,Scrivi il tuo nome.,,
+07-account#374c6f37,Account,frase,"Il nome ha al massimo 16 caratteri, senza < e >.",,
+07-account#4b7120ce,Account,frase,Nome e animale salvati.,,
+07-account#0fbc63c6,Account,frase,Scrivi la password di adesso.,,
+07-account#6e38c2d2,Account,frase,La password nuova ha almeno {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
+07-account#478c5882,Account,frase,Password cambiata.,,
+07-account#98da779c,Account,errore,La password di adesso è sbagliata.,,
+07-account#c46a92ca,Account,frase,"Scrivi CANCELLA, tutto maiuscolo.",,
+07-account#bd2c83ae,Account,frase,Account cancellato.,,
+07-account#4fd49da7,Account,avviso,Il file non arriva. Riprova tra poco.,,
+07-account#8abf3eb8,Account,frase,Sei uscito da tutti i dispositivi.,,
+07-account#84baa121,Account,avviso,Dispositivo scollegato,,

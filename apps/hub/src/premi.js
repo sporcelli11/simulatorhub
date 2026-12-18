@@ -16,14 +16,15 @@ let ridisegna = () => {};
 export const impostaRidisegno = (fn) => { ridisegna = fn; };
 
 // ---------- dati dal server ----------
-const stato = { account: undefined, turnstile: null, progressi: undefined, classifiche: new Map(), inCorso: new Set() };
+const stato = { account: undefined, turnstile: null, tavoli: 'liberi', accessi: [], progressi: undefined, classifiche: new Map(), inCorso: new Set(), pronto: null };
 /** Per le prove: dati finti al posto della rete. */
-export function _imposta({ account, progressi, classifiche } = {}){
+export function _imposta({ account, progressi, classifiche, tavoli = 'liberi', accessi = [], turnstile = null } = {}){
   stato.account = account; stato.progressi = progressi; stato.classifiche = new Map(Object.entries(classifiche || {})); stato.inCorso.clear();
+  stato.tavoli = tavoli; stato.accessi = accessi; stato.turnstile = turnstile; stato.pronto = null;
 }
 
 async function leggi(chiave, url, salva){
-  if (stato.inCorso.has(chiave)) return;
+  if (stato.inCorso.has(chiave)) return undefined;
   stato.inCorso.add(chiave);
   try {
     const r = await fetch(url, { headers: { accept: 'application/json' } });
@@ -32,14 +33,33 @@ async function leggi(chiave, url, salva){
   stato.inCorso.delete(chiave);
   ridisegna();
 }
+/** GET /api/stato, una volta: account accesi o spenti, i modi di entrare, Turnstile e, con G26, chi apre i tavoli
+ *  («account»: con gli amici serve un account; «liberi» o niente: come oggi). → Promise che finisce quando lo sa. */
+function chiediStato(){
+  if (stato.account !== undefined) return Promise.resolve(stato.account);
+  stato.pronto ||= leggi('stato', '/api/stato', (d) => {
+    stato.account = d?.account === 'accesi' ? 'accesi' : 'spenti';
+    stato.turnstile = d?.turnstile?.chiaveSito || null;
+    stato.accessi = Array.isArray(d?.accessi) ? d.accessi : [];
+    stato.tavoli = stato.account === 'accesi' && d?.tavoli === 'account' ? 'account' : 'liberi';
+  }).then(() => stato.account);
+  return stato.pronto;
+}
 /** «accesi», «spenti» o undefined (ancora da chiedere: si chiede adesso). */
 function account(){
-  if (stato.account === undefined) leggi('stato', '/api/stato', (d) => { stato.account = d?.account === 'accesi' ? 'accesi' : 'spenti'; stato.turnstile = d?.turnstile?.chiaveSito || null; });
+  if (stato.account === undefined) chiediStato();
   return stato.account;
 }
 /** Per le pagine dell'account (conto.js): account accesi o spenti, la chiave del widget Turnstile (o null). */
 export const statoAccount = () => account();
 export const chiaveTurnstile = () => stato.turnstile;
+/** Aspetta la risposta di /api/stato (per una scelta che non può indovinare: la TV con o senza abbinamento). */
+export const statoPronto = () => chiediStato();
+/** G26 (docs/piattaforma/10-account-e-tavoli.md): per aprire un tavolo con gli amici serve un account. Solo con gli
+ *  account accesi e il server che lo dice (tavoli: 'account'); senza risposta, o con «liberi», tutto come oggi. */
+export const tavoliConAccount = () => account() === 'accesi' && stato.tavoli === 'account';
+/** Un modo di entrare acceso sul server (codice, password, google, apple). Senza elenco valgono codice e password. */
+export const accessoAcceso = (modo) => (stato.accessi.length ? stato.accessi.includes(modo) : modo === 'codice' || modo === 'password');
 /** Dopo un'entrata o un'uscita: progressi e classifiche degli amici da chiedere di nuovo. */
 export function dimenticaProgressi(){ stato.progressi = undefined; for (const k of [...stato.classifiche.keys()]) if (k.startsWith('amici:')) stato.classifiche.delete(k); }
 /** I progressi dell'utente entrato: oggetto, «fuori» (non è entrato), «errore» o undefined (in arrivo). */

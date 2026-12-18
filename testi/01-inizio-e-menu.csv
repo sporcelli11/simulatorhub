@@ -7,6 +7,14 @@
 01-inizio-e-menu#433dde75,Inizio e menu,avviso,{1} ha lasciato: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.nome · {2} = l.interrotta ? 'partita finita' : 'gioca il computer'"
 01-inizio-e-menu#ef1cc4bc,Inizio e menu,avviso,partita finita,,
 01-inizio-e-menu#054e1e66,Inizio e menu,avviso,gioca il computer,,
+01-inizio-e-menu#41c3ca6d,Inizio e menu,frase,Solo chi ha aperto il tavolo collega la TV.,,compare 2 volte
+01-inizio-e-menu#b190d61b,Inizio e menu,avviso,TV collegata,,
+01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 9 volte
+01-inizio-e-menu#452a5b78,Inizio e menu,frase,Un momento…,,
+01-inizio-e-menu#83c96810,Inizio e menu,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+01-inizio-e-menu#5756e467,Inizio e menu,titolo,Collega la TV,,titolo: al massimo 3 parole
+01-inizio-e-menu#edc9dc1f,Inizio e menu,frase,<b>Apri prima un tavolo.</b> Poi tocca «Collega la TV» e scrivi il codice {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = schermo | Lascia i segni fra < e > come sono (grassetto, a capo)"
+01-inizio-e-menu#d139555f,Inizio e menu,etichetta,Gioca,,compare 4 volte
 01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
 01-inizio-e-menu#795cc3f6,Inizio e menu,frase,Sul telefono nuovo c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome
 01-inizio-e-menu#a439e3e4,Inizio e menu,titolo,Passi il posto di {1} al telefono nuovo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
@@ -15,8 +23,10 @@
 01-inizio-e-menu#6c3de538,Inizio e menu,etichetta,Annulla,,
 01-inizio-e-menu#b44892b7,Inizio e menu,nome,Tu,,
 01-inizio-e-menu#d192449b,Inizio e menu,frase,Ora non si può.,,compare 2 volte
-01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 8 volte
+01-inizio-e-menu#01565d0d,Inizio e menu,frase,A questo tavolo si gioca da soli contro il computer.,,
 01-inizio-e-menu#4a0065e3,Inizio e menu,frase,Collegamento…,,
+01-inizio-e-menu#e0280393,Inizio e menu,titolo,Tavolo da soli,,titolo: al massimo 3 parole
+01-inizio-e-menu#2750c7a5,Inizio e menu,etichetta,Torna all’inizio,,
 01-inizio-e-menu#35e33f9d,Inizio e menu,frase,Ti siedi al tavolo {1} come <b>{2}</b>…,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = codiceInFrase(r.code) · {2} = savedName().replace(/[<>&]/g, '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
 01-inizio-e-menu#0e3a2db0,Inizio e menu,titolo,Esci dalla partita?,,titolo: al massimo 3 parole
 01-inizio-e-menu#173e1bc4,Inizio e menu,frase,"Il posto resta tuo. Quando tocca a te, gli altri ti aspettano. Rientri con il codice {1} o dalla pagina d’inizio.",,Lascia {1}: il programma ci mette un valore. {1} = r.code
@@ -37,12 +47,12 @@
 01-inizio-e-menu#6ac01692,Inizio e menu,titolo,Interrompi la partita?,,titolo: al massimo 3 parole | compare 2 volte
 01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,compare 2 volte
 01-inizio-e-menu#08ccecb3,Inizio e menu,etichetta,Continua,,compare 2 volte
+01-inizio-e-menu#f60ff56d,Inizio e menu,errore,Il codice della TV ha 4 lettere.,,
 01-inizio-e-menu#e5ae960f,Inizio e menu,errore,Nei codici non c’è la lettera O. Forse è una Q?,,
 01-inizio-e-menu#93adc8e6,Inizio e menu,errore,Nei codici non c’è la lettera I. Forse è una J o una L?,,
 01-inizio-e-menu#9aa7c609,Inizio e menu,errore,"Il codice ha 5 lettere, per esempio ABCDE.",,
 01-inizio-e-menu#61c9e402,Inizio e menu,errore,Scrivi il tuo nome.,,compare 2 volte
 01-inizio-e-menu#24549bca,Inizio e menu,errore,Il codice del posto ha 4 cifre.,,
-01-inizio-e-menu#83c96810,Inizio e menu,etichetta,Indietro,,
 01-inizio-e-menu#55f9e89b,Inizio e menu,nome,Con gli amici,,
 01-inizio-e-menu#d81c901b,Inizio e menu,etichetta,Qui o lontani,,
 01-inizio-e-menu#5571cf57,Inizio e menu,nome,Contro il computer,,
@@ -58,10 +68,10 @@
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
 01-inizio-e-menu#9e26e074,Inizio e menu,voce per lettore di schermo,I tuoi progressi: livello {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv | si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#85dfa32c,Inizio e menu,etichetta,Account,,compare 2 volte
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
 01-inizio-e-menu#6125bae0,Inizio e menu,etichetta,Tutti i giochi,,compare 3 volte
 01-inizio-e-menu#50b307c4,Inizio e menu,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#d139555f,Inizio e menu,etichetta,Gioca,,compare 3 volte
 01-inizio-e-menu#b7584daa,Inizio e menu,frase,Usa questo schermo come TV,,
 01-inizio-e-menu#71b16808,Inizio e menu,voce per lettore di schermo,{1}{2}torna al tavolo,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tg ? `${tg.name} ` : '' · {2} = CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : '' | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4ea83533,Inizio e menu,etichetta,Leghe tra amici,,

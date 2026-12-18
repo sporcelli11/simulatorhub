@@ -17,7 +17,7 @@
 //     (controlla.js); nel menu «⋯» l'impronta del mazzo, in partita e alla fine.
 // Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
 // data-act e li gestisce main.js, come tutti gli altri.
-import { CODICE_CASA } from './net.js';
+import { CODICE_CASA, tavoloSolo } from './net.js';
 import { gameInfo, giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
@@ -54,7 +54,7 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-collega', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
@@ -76,6 +76,19 @@ export function foglioTvHTML({ st, air }){
     </div>`;
 }
 export function apriFoglioTv(ctx){ const d = finestra('foglio-tv', 'menu-tavolo'); d.innerHTML = foglioTvHTML(ctx); apri(d); }
+
+/** «Collega la TV» con il codice della TV (G26, abbina.js): per il capotavola, quando la TV mostra un codice di 4
+ *  lettere invece di aprire un tavolo. Sotto, la strada di prima (Chromecast, AirPlay) per chi trasmette. */
+export const collegaTvHTML = (code) => `<header class="foglio-testa"><h2 id="foglio-collega-titolo" class="titolo-tavolo">${ICON.tv}<span>Collega la TV</span></h2>${chiudiX}</header>
+    <form class="codice codice-collega" data-form="collega-tv" data-code="${code}" novalidate>
+      <label class="codice-etichetta" for="collega-campo">Scrivi il codice della TV</label>
+      <div class="codice-riga"><div class="caselle caselle-4"><input id="collega-campo" name="schermo" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" aria-label="Codice della TV, quattro lettere" required>${[0, 1, 2, 3].map((i) => `<span class="casella${i ? '' : ' attiva'}" aria-hidden="true"></span>`).join('')}</div>
+        <button class="bt rosso" type="submit">${ICON.tv}<span>Collega</span></button></div>
+      <p class="errore" role="alert" hidden></p>
+    </form>
+    <p class="nota">Sulla TV apri ${esc(location.host)} e tocca «Usa questo schermo come TV».</p>
+    <p class="altri-link"><button class="link" type="button" data-act="cast" data-code="${code}">${ICON.specchio}Chromecast o AirPlay</button></p>`;
+export function apriCollegaTv(code){ const d = finestra('foglio-collega', 'foglio-collega'); d.innerHTML = collegaTvHTML(code); apri(d); setTimeout(() => d.querySelector('input')?.focus(), 50); }
 
 /** Il codice del tuo posto (backlog 11): 4 cifre, solo tue e solo in partita (table.js lo manda solo a te). Da un
  *  altro telefono, con questo codice riprendi il posto mentre questo è scollegato. Le cifre una per una all'orecchio. */
@@ -103,7 +116,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
   // «Vai all'inizio» (il posto resta, guardia.js avvisa quando tocca a te) e «Lascia la partita» (si esce davvero)
   const tavolo = [
     g && st?.table.phase !== 'salotto' ? voce('regole', 'regole', 'Regole') : '',
-    code === CODICE_CASA ? '' : voce('invita', 'condividi', 'Invita', `data-code="${code}"`),   // al tavolo di casa (senza rete) non si invita nessuno
+    code === CODICE_CASA || tavoloSolo(st) ? '' : voce('invita', 'condividi', 'Invita', `data-code="${code}"`),   // al tavolo di casa (senza rete) e a un tavolo da soli (G26) non si invita nessuno
     st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Manda una reazione') : '',
     capo ? interruttore({ act: 'reazioni-si', acceso: st.table.reazioni !== false, val: st.table.reazioni !== false ? 'no' : 'si', icona: ICON.reazione, nome: 'Reazioni sulla TV', classe: 'voce-reazioni' }) : '',
     capo ? tovagliaHTML(st.table.tovaglia, oggi) : '',

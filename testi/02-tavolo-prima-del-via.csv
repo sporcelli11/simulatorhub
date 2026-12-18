@@ -5,6 +5,12 @@
 02-tavolo-prima-del-via#c37449b8,Tavolo · fogli e menu «⋯»,frase,La TV mostra di nuovo il QR del tavolo e il gioco si sceglie da capo.,,
 02-tavolo-prima-del-via#e798c170,Tavolo · fogli e menu «⋯»,etichetta,Scollega la TV,,compare 2 volte
 02-tavolo-prima-del-via#a883f1f5,Tavolo · fogli e menu «⋯»,frase,La TV smette di mostrare il tavolo. La partita continua sui telefoni.,,
+02-tavolo-prima-del-via#5756e467,Tavolo · fogli e menu «⋯»,etichetta,Collega la TV,,compare 2 volte
+02-tavolo-prima-del-via#e5a2d5ad,Tavolo · fogli e menu «⋯»,etichetta,Scrivi il codice della TV,,
+02-tavolo-prima-del-via#4b370fdf,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,"Codice della TV, quattro lettere",,"si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#2671bbd8,Tavolo · fogli e menu «⋯»,etichetta,Collega,,
+02-tavolo-prima-del-via#842b5c30,Tavolo · fogli e menu «⋯»,frase,Sulla TV apri {1} e tocca «Usa questo schermo come TV».,,Lascia {1}: il programma ci mette un valore. {1} = esc(location.host)
+02-tavolo-prima-del-via#7c322019,Tavolo · fogli e menu «⋯»,pulsante,Chromecast o AirPlay,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#0528ff96,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Se cambi telefono, usa questo codice per riprendere il tuo…"
 02-tavolo-prima-del-via#b8bd6b2d,Tavolo · fogli e menu «⋯»,frase,"Se cambi telefono, usa questo codice per riprendere il tuo posto al tavolo.",,
 02-tavolo-prima-del-via#16890ef9,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto,,compare 2 volte
@@ -61,6 +67,8 @@
 02-tavolo-prima-del-via#f4956fe9,Tavolo · fogli e menu «⋯»,frase,Questa partita non si può controllare.,,
 02-tavolo-prima-del-via#d853370d,Tavolo · fogli e menu «⋯»,titolo,Controlla la partita,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#6a7b17bf,Tavolo · fogli e menu «⋯»,titolo,Le prese,,titolo: al massimo 3 parole
+02-tavolo-prima-del-via#f6bae2d2,Tavolo · collegamento,errore,Per aprire un tavolo con gli amici serve un account.,,
+02-tavolo-prima-del-via#891cc0be,Tavolo · collegamento,errore,Hai aperto tanti tavoli di fila. Riprova tra un minuto.,,
 02-tavolo-prima-del-via#4fb9ef9b,Tavolo · collegamento,errore,Non riesco ad aprire il tavolo. Riprova tra poco.,,
 02-tavolo-prima-del-via#f11a9291,Tavolo · collegamento,frase,Non c’è connessione. Riprovo appena torna.,,
 02-tavolo-prima-del-via#9c4dd311,Tavolo · collegamento,frase,Connessione persa. Mi sto ricollegando…,,
@@ -100,7 +108,6 @@
 02-tavolo-prima-del-via#4419de8c,Tavolo prima del via · telefono,etichetta,Facile,,
 02-tavolo-prima-del-via#f8b83dde,Tavolo prima del via · telefono,etichetta,Bravo,,
 02-tavolo-prima-del-via#8c194563,Tavolo prima del via · telefono,frase,Dove si vede il tavolo,,
-02-tavolo-prima-del-via#5756e467,Tavolo prima del via · telefono,etichetta,Collega la TV,,
 02-tavolo-prima-del-via#91676dad,Tavolo prima del via · telefono,frase,": non collegata, tocca per collegarla",,
 02-tavolo-prima-del-via#1db863d7,Tavolo prima del via · telefono,pulsante,Scambia,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#9c98feae,Tavolo prima del via · telefono,etichetta,Noi,,
@@ -184,6 +191,7 @@
 02-tavolo-prima-del-via#f8547fa4,Tavolo prima del via · TV,etichetta,<b>{1}</b> sceglie il gioco,,"Lascia {1}: il programma ci mette un valore. {1} = esc(capo.name) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#b083826c,Tavolo prima del via · TV,frase,Chi entra per primo diventa capotavola e sceglie il gioco.,,
 02-tavolo-prima-del-via#fb54dfec,Tavolo prima del via · TV,etichetta,Desco,,
+02-tavolo-prima-del-via#5571cf57,Tavolo prima del via · TV,titolo,Contro il computer,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#29632b98,Tavolo prima del via · TV,titolo,Siediti al tavolo,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#4657d948,Tavolo prima del via · TV,frase,<b>Questo schermo mostra il tavolo:</b> trasmetti lo schermo alla TV.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#f8c71943,Tavolo prima del via · TV,frase,Ognuno vede le sue carte sul telefono.,,
