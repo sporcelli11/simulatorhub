@@ -781,7 +781,7 @@ test('burraco ui: «Ultimo giro» al tallone dopo la pescata, poi «Tallone fini
   const st = ui.table(vista(t, 1));
   assert.deepEqual(segno(st, 'bu-1-stallo'), { livello: 2, titolo: 'Nessuno ha pescato', sotto: 'per 4 giri' });
   assert.doesNotMatch(st, /scena-bu-1-tallone/);
-  assert.match(st, /<p class="bu-nota">Per 4 giri di fila nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra\. Quando succede, la mano finisce e si contano i punti\.<\/p>/);
+  assert.match(st, /<p class="bu-nota">Per 4 giri di fila nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra\. Per questo la mano è finita\.<\/p>/);
   assert.doesNotMatch(st.replace(/data-k="[^"]*"/g, ''), /[Ss]tallo/, 'la parola del regolamento non si vede (resta solo nella chiave della scena)');
 });
 
@@ -833,4 +833,29 @@ test('burraco ui: «1 carta» sul posto di chi ne ha una sola e, in quattro, il 
   const quattro = ui.table(stOf(m, null));
   for (const [nome, b] of [['Ada', ''], ['Pino', ' b'], ['Lella', ''], ['Gigi', ' b']]) assert.match(postoDi(quattro, nome), new RegExp(`<span class="bu-nome chi-nome"><span class="squadra${b}"`), nome);
   assert.match(postoDi(ui.table(stOf(m, 0)), 'Lella'), /<span class="squadra"/, 'anche sul telefono, accanto al compagno');
+});
+
+// Foto di Sergio del 18/12/2026 (TV a 1920×1080, fine della mano): il riepilogo era più alto del tavolo, la riga «Partita»
+// finiva sotto la fascia del momento, l'impronta copriva i totali e «mano 1» c'era due volte. A fine mano la radice ha
+// bu-conto-mano e sulla TV il conto va a destra, alto quanto il tavolo (misurato nel browser a 1920×1080 e 1280×720, in
+// Chromium 94: nessuna sovrapposizione con la fascia e con l'impronta). Qui: la classe, e che le regole restino.
+test('burraco ui: a fine mano la TV mette il conto a destra, senza titolo né traguardo ripetuti (bu-conto-mano)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../games/burraco/style.css', import.meta.url), 'utf8');
+  let s = state({ drawn: false, hands: MANI_LUNGHE.map((h) => h.slice()), pile: ['P13#1'], options: { punti: 2005, premi: 'base' } });
+  assert.doesNotMatch(ui.table(vista(s, null)), /bu-conto-mano/, 'in partita no');
+  for (let k = 0; k < STALL_ROUNDS * 2; k++) s = cambio(s);
+  assert.equal(s.phase, 'smazzata');
+  for (const seat of [null, 0]){
+    const html = ui.table(vista(s, seat));
+    assert.match(html, /^<div class="bu n2[^"]* bu-conto-mano">/);
+    assert.match(html, /<th scope="row">Partita <span class="bu-traguardo">\(si vince a 2005\)<\/span><\/th>/, 'il traguardo resta scritto (sul telefono si vede)');
+  }
+  for (const regola of [
+    /\.tv-tavolo \.bu\.bu-conto-mano \{ grid-template-columns: minmax\(0, 1fr\) auto; grid-template-rows: minmax\(0, 1fr\) minmax\(0, 1fr\); \}/,
+    /\.tv-tavolo \.bu\.bu-conto-mano > \.bu-centro \{ grid-column: 2; grid-row: 1 \/ span 2;/,
+    /\.tv-tavolo \.bu-conto-mano \.bu-titolo \{ display: none; \}/,
+    /\.tv-tavolo \.bu-conto-mano \.bu-traguardo \{ display: none; \}/,
+  ]) assert.match(css, regola);
+  assert.doesNotMatch(css, /:has\(|color-mix\(|&\s*[.:{]/, 'niente CSS che Chromium 94 non conosce');
 });

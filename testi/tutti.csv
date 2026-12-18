@@ -1526,11 +1526,11 @@
 10-gioco-burraco#26492add,Burraco · partita,etichetta,Pozzetto,,compare 2 volte
 10-gioco-burraco#d38925dc,Burraco · partita,etichetta,{1}<small>non preso</small>,,"Lascia {1}: il programma ci mette un valore. {1} = signed(r.pozzetto) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-burraco#7d475f06,Burraco · partita,etichetta,Punti della mano,,
-10-gioco-burraco#aee69a97,Burraco · partita,frase,Partita (si vince a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
-10-gioco-burraco#9dd86599,Burraco · partita,etichetta,Partita,,
+10-gioco-burraco#9dd86599,Burraco · partita,etichetta,Partita,,compare 2 volte
+10-gioco-burraco#957be819,Burraco · partita,etichetta,(si vince a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-burraco#b702e6f8,Burraco · partita,frase,{1} ha chiuso.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer))"
 10-gioco-burraco#2be94768,Burraco · partita,frase,Il tallone è finito: nessuno ha chiuso.,,
-10-gioco-burraco#9cd03269,Burraco · partita,frase,"Per {1} giri di fila nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Quando succede, la mano finisce e si contano i punti.",,Lascia {1}: il programma ci mette un valore. {1} = STALL_ROUNDS
+10-gioco-burraco#0aa4938c,Burraco · partita,frase,"Per {1} giri di fila nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Per questo la mano è finita.",,Lascia {1}: il programma ci mette un valore. {1} = STALL_ROUNDS
 10-gioco-burraco#74ec83fd,Burraco · partita,frase,I primi sono pari: si gioca un’altra mano.,,
 10-gioco-burraco#67a5cdce,Burraco · partita,titolo,Tallone finito,,titolo: al massimo 3 parole
 10-gioco-burraco#524eb95a,Burraco · partita,titolo,Nessuno ha pescato,,titolo: al massimo 3 parole

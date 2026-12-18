@@ -113,6 +113,31 @@
 .tv-tavolo .bu-mucchio > .bu-nome-mucchio + .conta { align-self: start; }
 .tv-tavolo .bu-mucchio > :first-child + .conta, .tv-tavolo .bu-mucchio > :first-child + .targhetta { grid-row: 1 / span 2; }
 .tv-tavolo .bu-centro .bu-riepilogo { font-size: 1.2em; padding: 2vh 2vw; }
+/* TV, fine della mano (foto di Sergio del 18/12/2026, TV a 1920×1080: il riepilogo era più alto del tavolo, la riga
+   «Partita» finiva sotto la fascia del momento, l'impronta copriva i totali e la tua parte usciva in basso). Il conto
+   della mano sta a destra, alto quanto il tavolo; le due parti a sinistra, una sopra l'altra, con i loro giochi (servono
+   a controllare il conto). Il titolo «Fine della mano 1» non c'è: «mano 1» è nella barra e «Fine della mano» nella
+   fascia in basso. Il secondo dato di una casella («19 carte», «non preso») sta accanto al numero, sulla stessa riga. */
+.tv-tavolo .bu.bu-conto-mano { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.tv-tavolo .bu.bu-conto-mano > .bu-loro { grid-column: 1; grid-row: 1; }
+.tv-tavolo .bu.bu-conto-mano > .bu-nostri { grid-column: 1; grid-row: 2; }
+.tv-tavolo .bu.bu-conto-mano > .bu-centro { grid-column: 2; grid-row: 1 / span 2; min-height: 0; }
+.tv-tavolo .bu-conto-mano .bu-riepilogo { width: 50vw; max-width: none; max-height: 100%; font-size: 1em; padding: 1.8vh 1.6vw; gap: 1.6vh; }
+.tv-tavolo .bu-conto-mano .bu-titolo { display: none; }
+.tv-tavolo .bu-conto-mano .bu-conti th, .tv-tavolo .bu-conto-mano .bu-conti td { padding: .5vh .6vw; }
+.tv-tavolo .bu-conto-mano .bu-conti td, .tv-tavolo .bu-conto-mano .bu-conti tbody th { white-space: nowrap; }
+.tv-tavolo .bu-conto-mano .bu-nota { margin: 0; }
+.tv-tavolo .bu-conto-mano .bu-conti td small { display: inline; margin-left: .35em; }
+.tv-tavolo .bu-conto-mano .bu-traguardo { display: none; }
+/* i punti della mano di ognuno, in alto: uno accanto all'altro (sono due, una persona o una coppia), il nome sopra e i
+   punti sotto, così anche «Anna e Carla» ci sta */
+.tv-tavolo .bu-conto-mano .bu-smazzata { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spazio-1) var(--spazio-2); }
+.tv-tavolo .bu-conto-mano .bu-smazzata li { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: .35em; min-width: 0; }
+.tv-tavolo .bu-conto-mano .bu-smazzata .fine-chi { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* le due parti a sinistra sono larghe la metà: i giochi un po' più piccoli, perché due righe stiano nella parte */
+.tv-tavolo .bu-conto-mano .bu-giochi { --cw: 5.8vh; }
+.tv-tavolo .bu-conto-mano .bu-fitto .bu-giochi { --cw: 4.6vh; }
+.tv-tavolo .bu-conto-mano .bu-pieno .bu-giochi { --cw: 4vh; }
 .tel-tavolo .bu { font-size: 1rem; grid-template-rows: auto auto auto; align-content: start; overflow-y: auto; gap: 6px; }
 .tel-tavolo .bu-lato { padding: 6px 8px; gap: 4px; }
 .tel-tavolo .bu-giochi { --cw: max(40px, min(8.6vw, 5.2vh)); overflow: visible; }   /* giochi calati: facce piccole, mai sotto 40 px */

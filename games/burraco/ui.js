@@ -172,10 +172,11 @@ function summaryHTML(st, { title = true } = {}){
     row('Pozzetto', (r) => (r.pozzetto ? `${signed(r.pozzetto)}<small>non preso</small>` : 'preso')),
     row('Punti della mano', (r) => signed(r.total), 'bu-somma'),
     // alla fine della partita il totale sta già nelle righe della classifica: qui non si ripete (ogni dato una volta)
-    title && row(v.target ? `Partita (si vince a ${v.target})` : 'Partita', (_, t) => v.scores[t], 'bu-partita'),
+    // il traguardo fra parentesi: sulla TV è già nella barra, lì non si ripete (style.css, bu-conto-mano)
+    title && row(v.target ? `Partita <span class="bu-traguardo">(si vince a ${v.target})</span>` : 'Partita', (_, t) => v.scores[t], 'bu-partita'),
   ].filter(Boolean).join('');
   const why = s.reason === 'chiusura' ? `${esc(nameOf(st, s.closer))} ha chiuso.` : s.reason === 'tallone' ? 'Il tallone è finito: nessuno ha chiuso.'
-    : `Per ${STALL_ROUNDS} giri di fila nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Quando succede, la mano finisce e si contano i punti.`;
+    : `Per ${STALL_ROUNDS} giri di fila nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Per questo la mano è finita.`;
   const top = Math.max(...v.scores);
   const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">I primi sono pari: si gioca un’altra mano.</p>' : '';
   // in vista i punti della mano di ognuno; il conto voce per voce nei dettagli (aperti sulla TV)
@@ -346,9 +347,11 @@ export default {
     const top = others.map((t) => sideHTML(st, t, { where: 'loro' })).join('');
     const bottom = sideHTML(st, mine, { where: 'nostri', drops: giocate });
     const centre = centreHTML(st, { pesca: myTurn && legal.some((a) => a.type === 'pesca'), raccogli: myTurn && legal.some((a) => a.type === 'raccogli'), scarta: giocate });
-    // una parte con più di otto giochi va su due righe sulla TV: la radice lo dice al CSS (bu-folla, bu-folla-2)
+    // una parte con più di otto giochi va su due righe sulla TV: la radice lo dice al CSS (bu-folla, bu-folla-2); a fine
+    // mano il centro è il conto della mano (bu-conto-mano: sulla TV va a destra, alto quanto il tavolo, style.css)
     const fitte = [0, 1].filter((t) => v.melds.filter((m) => m.team === t).length > 8).length;
-    return `<div class="bu n${v.seats}${fitte ? ' bu-folla' : ''}${fitte > 1 ? ' bu-folla-2' : ''}">${top}${centre}${bottom}</div>`;
+    const conto = v.summary && v.phase !== 'play' ? ' bu-conto-mano' : '';
+    return `<div class="bu n${v.seats}${fitte ? ' bu-folla' : ''}${fitte > 1 ? ' bu-folla-2' : ''}${conto}">${top}${centre}${bottom}</div>`;
   },
 
   hand(st, sel){
