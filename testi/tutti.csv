@@ -7,6 +7,14 @@
 01-inizio-e-menu#433dde75,Inizio e menu,avviso,{1} ha lasciato: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.nome · {2} = l.interrotta ? 'partita finita' : 'gioca il computer'"
 01-inizio-e-menu#ef1cc4bc,Inizio e menu,avviso,partita finita,,
 01-inizio-e-menu#054e1e66,Inizio e menu,avviso,gioca il computer,,
+01-inizio-e-menu#41c3ca6d,Inizio e menu,frase,Solo chi ha aperto il tavolo collega la TV.,,compare 2 volte
+01-inizio-e-menu#b190d61b,Inizio e menu,avviso,TV collegata,,
+01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 9 volte
+01-inizio-e-menu#452a5b78,Inizio e menu,frase,Un momento…,,
+01-inizio-e-menu#83c96810,Inizio e menu,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+01-inizio-e-menu#5756e467,Inizio e menu,titolo,Collega la TV,,titolo: al massimo 3 parole
+01-inizio-e-menu#edc9dc1f,Inizio e menu,frase,<b>Apri prima un tavolo.</b> Poi tocca «Collega la TV» e scrivi il codice {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = schermo | Lascia i segni fra < e > come sono (grassetto, a capo)"
+01-inizio-e-menu#d139555f,Inizio e menu,etichetta,Gioca,,compare 4 volte
 01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
 01-inizio-e-menu#795cc3f6,Inizio e menu,frase,Sul telefono nuovo c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome
 01-inizio-e-menu#a439e3e4,Inizio e menu,titolo,Passi il posto di {1} al telefono nuovo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
@@ -15,8 +23,10 @@
 01-inizio-e-menu#6c3de538,Inizio e menu,etichetta,Annulla,,
 01-inizio-e-menu#b44892b7,Inizio e menu,nome,Tu,,
 01-inizio-e-menu#d192449b,Inizio e menu,frase,Ora non si può.,,compare 2 volte
-01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 8 volte
+01-inizio-e-menu#01565d0d,Inizio e menu,frase,A questo tavolo si gioca da soli contro il computer.,,
 01-inizio-e-menu#4a0065e3,Inizio e menu,frase,Collegamento…,,
+01-inizio-e-menu#e0280393,Inizio e menu,titolo,Tavolo da soli,,titolo: al massimo 3 parole
+01-inizio-e-menu#2750c7a5,Inizio e menu,etichetta,Torna all’inizio,,
 01-inizio-e-menu#35e33f9d,Inizio e menu,frase,Ti siedi al tavolo {1} come <b>{2}</b>…,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = codiceInFrase(r.code) · {2} = savedName().replace(/[<>&]/g, '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
 01-inizio-e-menu#0e3a2db0,Inizio e menu,titolo,Esci dalla partita?,,titolo: al massimo 3 parole
 01-inizio-e-menu#173e1bc4,Inizio e menu,frase,"Il posto resta tuo. Quando tocca a te, gli altri ti aspettano. Rientri con il codice {1} o dalla pagina d’inizio.",,Lascia {1}: il programma ci mette un valore. {1} = r.code
@@ -37,12 +47,12 @@
 01-inizio-e-menu#6ac01692,Inizio e menu,titolo,Interrompi la partita?,,titolo: al massimo 3 parole | compare 2 volte
 01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,compare 2 volte
 01-inizio-e-menu#08ccecb3,Inizio e menu,etichetta,Continua,,compare 2 volte
+01-inizio-e-menu#f60ff56d,Inizio e menu,errore,Il codice della TV ha 4 lettere.,,
 01-inizio-e-menu#e5ae960f,Inizio e menu,errore,Nei codici non c’è la lettera O. Forse è una Q?,,
 01-inizio-e-menu#93adc8e6,Inizio e menu,errore,Nei codici non c’è la lettera I. Forse è una J o una L?,,
 01-inizio-e-menu#9aa7c609,Inizio e menu,errore,"Il codice ha 5 lettere, per esempio ABCDE.",,
 01-inizio-e-menu#61c9e402,Inizio e menu,errore,Scrivi il tuo nome.,,compare 2 volte
 01-inizio-e-menu#24549bca,Inizio e menu,errore,Il codice del posto ha 4 cifre.,,
-01-inizio-e-menu#83c96810,Inizio e menu,etichetta,Indietro,,
 01-inizio-e-menu#55f9e89b,Inizio e menu,nome,Con gli amici,,
 01-inizio-e-menu#d81c901b,Inizio e menu,etichetta,Qui o lontani,,
 01-inizio-e-menu#5571cf57,Inizio e menu,nome,Contro il computer,,
@@ -58,10 +68,10 @@
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
 01-inizio-e-menu#9e26e074,Inizio e menu,voce per lettore di schermo,I tuoi progressi: livello {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv | si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#85dfa32c,Inizio e menu,etichetta,Account,,compare 2 volte
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
 01-inizio-e-menu#6125bae0,Inizio e menu,etichetta,Tutti i giochi,,compare 3 volte
 01-inizio-e-menu#50b307c4,Inizio e menu,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#d139555f,Inizio e menu,etichetta,Gioca,,compare 3 volte
 01-inizio-e-menu#b7584daa,Inizio e menu,frase,Usa questo schermo come TV,,
 01-inizio-e-menu#71b16808,Inizio e menu,voce per lettore di schermo,{1}{2}torna al tavolo,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tg ? `${tg.name} ` : '' · {2} = CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : '' | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4ea83533,Inizio e menu,etichetta,Leghe tra amici,,
@@ -130,6 +140,12 @@
 02-tavolo-prima-del-via#c37449b8,Tavolo · fogli e menu «⋯»,frase,La TV mostra di nuovo il QR del tavolo e il gioco si sceglie da capo.,,
 02-tavolo-prima-del-via#e798c170,Tavolo · fogli e menu «⋯»,etichetta,Scollega la TV,,compare 2 volte
 02-tavolo-prima-del-via#a883f1f5,Tavolo · fogli e menu «⋯»,frase,La TV smette di mostrare il tavolo. La partita continua sui telefoni.,,
+02-tavolo-prima-del-via#5756e467,Tavolo · fogli e menu «⋯»,etichetta,Collega la TV,,compare 2 volte
+02-tavolo-prima-del-via#e5a2d5ad,Tavolo · fogli e menu «⋯»,etichetta,Scrivi il codice della TV,,
+02-tavolo-prima-del-via#4b370fdf,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,"Codice della TV, quattro lettere",,"si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#2671bbd8,Tavolo · fogli e menu «⋯»,etichetta,Collega,,
+02-tavolo-prima-del-via#842b5c30,Tavolo · fogli e menu «⋯»,frase,Sulla TV apri {1} e tocca «Usa questo schermo come TV».,,Lascia {1}: il programma ci mette un valore. {1} = esc(location.host)
+02-tavolo-prima-del-via#7c322019,Tavolo · fogli e menu «⋯»,pulsante,Chromecast o AirPlay,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#0528ff96,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Se cambi telefono, usa questo codice per riprendere il tuo…"
 02-tavolo-prima-del-via#b8bd6b2d,Tavolo · fogli e menu «⋯»,frase,"Se cambi telefono, usa questo codice per riprendere il tuo posto al tavolo.",,
 02-tavolo-prima-del-via#16890ef9,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto,,compare 2 volte
@@ -186,6 +202,8 @@
 02-tavolo-prima-del-via#f4956fe9,Tavolo · fogli e menu «⋯»,frase,Questa partita non si può controllare.,,
 02-tavolo-prima-del-via#d853370d,Tavolo · fogli e menu «⋯»,titolo,Controlla la partita,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#6a7b17bf,Tavolo · fogli e menu «⋯»,titolo,Le prese,,titolo: al massimo 3 parole
+02-tavolo-prima-del-via#f6bae2d2,Tavolo · collegamento,errore,Per aprire un tavolo con gli amici serve un account.,,
+02-tavolo-prima-del-via#891cc0be,Tavolo · collegamento,errore,Hai aperto tanti tavoli di fila. Riprova tra un minuto.,,
 02-tavolo-prima-del-via#4fb9ef9b,Tavolo · collegamento,errore,Non riesco ad aprire il tavolo. Riprova tra poco.,,
 02-tavolo-prima-del-via#f11a9291,Tavolo · collegamento,frase,Non c’è connessione. Riprovo appena torna.,,
 02-tavolo-prima-del-via#9c4dd311,Tavolo · collegamento,frase,Connessione persa. Mi sto ricollegando…,,
@@ -225,7 +243,6 @@
 02-tavolo-prima-del-via#4419de8c,Tavolo prima del via · telefono,etichetta,Facile,,
 02-tavolo-prima-del-via#f8b83dde,Tavolo prima del via · telefono,etichetta,Bravo,,
 02-tavolo-prima-del-via#8c194563,Tavolo prima del via · telefono,frase,Dove si vede il tavolo,,
-02-tavolo-prima-del-via#5756e467,Tavolo prima del via · telefono,etichetta,Collega la TV,,
 02-tavolo-prima-del-via#91676dad,Tavolo prima del via · telefono,frase,": non collegata, tocca per collegarla",,
 02-tavolo-prima-del-via#1db863d7,Tavolo prima del via · telefono,pulsante,Scambia,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#9c98feae,Tavolo prima del via · telefono,etichetta,Noi,,
@@ -309,6 +326,7 @@
 02-tavolo-prima-del-via#f8547fa4,Tavolo prima del via · TV,etichetta,<b>{1}</b> sceglie il gioco,,"Lascia {1}: il programma ci mette un valore. {1} = esc(capo.name) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#b083826c,Tavolo prima del via · TV,frase,Chi entra per primo diventa capotavola e sceglie il gioco.,,
 02-tavolo-prima-del-via#fb54dfec,Tavolo prima del via · TV,etichetta,Desco,,
+02-tavolo-prima-del-via#5571cf57,Tavolo prima del via · TV,titolo,Contro il computer,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#29632b98,Tavolo prima del via · TV,titolo,Siediti al tavolo,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#4657d948,Tavolo prima del via · TV,frase,<b>Questo schermo mostra il tavolo:</b> trasmetti lo schermo alla TV.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#f8c71943,Tavolo prima del via · TV,frase,Ognuno vede le sue carte sul telefono.,,
@@ -986,43 +1004,115 @@
 07-account#6c00e6f5,Account,frase,Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.,,
 07-account#7124bcf0,Account,frase,"Se usi nomi offensivi o ti comporti male, possiamo chiudere il tuo account.",,
 07-account#730f4745,Account,frase,Bozza: da rivedere con un legale prima che gli account si accendano.,,
+07-account#8e07f921,Account,frase,"Entra con il modo che usi di solito, poi collega Google dalla pagina dell’account.",,
+07-account#368cc69f,Account,frase,Entra come al solito e collega Apple dalla pagina dell’account.,,
+07-account#ebcb1f49,Account,frase,Non è andata: riprova.,,compare 2 volte
 07-account#83c96810,Account,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle"
-07-account#84add5b2,Account,etichetta,Email,,
-07-account#37e79cca,Account,pulsante,Mandami il codice,,pulsante: al massimo 2 parole
-07-account#86f97804,Account,frase,Ti mandiamo un codice di 6 cifre. La prima volta crea anche l’account.,,
-07-account#a5d1a819,Account,pulsante,Entra con la password,,pulsante: al massimo 2 parole
-07-account#d7319798,Account,etichetta,Codice mandato a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(s.email)
-07-account#d74a4f34,Account,pulsante,Entra,,pulsante: al massimo 2 parole | compare 3 volte
-07-account#2301a0ac,Account,pulsante,Cambia email,,pulsante: al massimo 2 parole
-07-account#ab48e0aa,Account,etichetta,Email o nome utente,,
-07-account#8be3c943,Account,etichetta,Password,,
-07-account#ee5eafe7,Account,pulsante,Entra con un codice,,pulsante: al massimo 2 parole
-07-account#fec0d254,Account,frase,Prima di usare l’account:,,
+07-account#5bbbb99d,Account,frase,Almeno {1} caratteri: vanno bene tre o quattro parole.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
 07-account#01fddbea,Account,etichetta,Ho letto l’,,
 07-account#b63b8fdf,Account,etichetta,informativa,,
 07-account#88e8328f,Account,etichetta,Accetto i,,
 07-account#2c7c410a,Account,etichetta,termini,,
 07-account#569f5f62,Account,etichetta,Ho almeno 14 anni,,
+07-account#2b681c0a,Account,etichetta,Google,,
+07-account#476432a3,Account,etichetta,Apple,,
+07-account#c6d34ac2,Account,etichetta,Entra con {1},,Lascia {1}: il programma ci mette un valore. {1} = nome
+07-account#84add5b2,Account,etichetta,Email,,compare 3 volte
+07-account#37e79cca,Account,pulsante,Mandami il codice,,pulsante: al massimo 2 parole | compare 2 volte
+07-account#86f97804,Account,frase,Ti mandiamo un codice di 6 cifre. La prima volta crea anche l’account.,,
+07-account#0b40c6da,Account,frase,Ho già una password,,
+07-account#d7319798,Account,etichetta,Codice mandato a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(s.email) | compare 2 volte
+07-account#d74a4f34,Account,pulsante,Entra,,pulsante: al massimo 2 parole | compare 3 volte
+07-account#2301a0ac,Account,etichetta,Cambia email,,
+07-account#ab48e0aa,Account,etichetta,Email o nome utente,,
+07-account#8be3c943,Account,etichetta,Password,,compare 2 volte
+07-account#7d1de72c,Account,etichetta,Password dimenticata,,
+07-account#9e1afef4,Account,etichetta,Crea un account,,
+07-account#ee5eafe7,Account,frase,Entra con un codice,,
+07-account#1f5ce64f,Account,etichetta,Nome utente,,
+07-account#1b651e8d,Account,pulsante,Crea l’account,,pulsante: al massimo 2 parole
+07-account#4285d3fb,Account,frase,Ho già un account,,
+07-account#da990283,Account,frase,Con il codice scegli una password nuova.,,
+07-account#3a339e77,Account,etichetta,Torna indietro,,
+07-account#b07767a5,Account,etichetta,Password nuova,,compare 2 volte
+07-account#c5965db5,Account,pulsante,Salva,,pulsante: al massimo 2 parole | compare 3 volte
+07-account#c1ea204d,Account,etichetta,Rimanda il codice,,
+07-account#fec0d254,Account,frase,Prima di usare l’account:,,
 07-account#08ccecb3,Account,pulsante,Continua,,pulsante: al massimo 2 parole
-07-account#0f701479,Account,pulsante,Esci,,pulsante: al massimo 2 parole | compare 2 volte
-07-account#fe4b23f6,Account,etichetta,Sei entrato come <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nome) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#0f701479,Account,etichetta,Esci,,compare 2 volte
+07-account#d051dd80,Account,frase,<b>Per aprire un tavolo con gli amici serve un account.</b> Per sederti al tavolo di un altro non serve.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#6483737c,Account,frase,Gioca contro il computer,,
+07-account#fe4b23f6,Account,etichetta,Sei entrato come <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(io)) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#029b5295,Account,voce per lettore di schermo,Cambia nome e animale,,"si sente, non si vede: parole intere, niente sigle"
+07-account#68f742ab,Account,etichetta,Cambia,,
+07-account#353f54ed,Account,etichetta,Dispositivi collegati,,compare 2 volte
+07-account#d504c3f4,Account,etichetta,Cambia la password,,compare 2 volte
+07-account#829f69fa,Account,frase,Scarica i tuoi dati,,
+07-account#100e89df,Account,etichetta,Cancella l’account,,
+07-account#ff2ae212,Account,frase,Esci da tutti i dispositivi,,compare 2 volte
+07-account#a5ca3482,Account,etichetta,Il tuo nome al tavolo,,
+07-account#c1b71085,Account,etichetta,Il tuo animale,,
+07-account#da8abd74,Account,etichetta,Samsung Internet,,
+07-account#08bce2d9,Account,etichetta,Mac,,
+07-account#3f728f8e,Account,etichetta,Chromebook,,
+07-account#bf8bd2d1,Account,etichetta,Dispositivo,,
+07-account#386a0d2b,Account,frase,L’elenco non arriva. Riprova tra poco.,,
+07-account#452a5b78,Account,frase,Un momento…,,compare 3 volte
+07-account#a5e4d639,Account,etichetta,Questo dispositivo,,
+07-account#6e55452a,Account,etichetta,Entrato {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(quando(Date.parse(x.createdAt)))
+07-account#48ce68e1,Account,voce per lettore di schermo,Scollega {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nome) | si sente, non si vede: parole intere, niente sigle"
+07-account#4e29a685,Account,pulsante,Scollega,,pulsante: al massimo 2 parole
+07-account#54fb2913,Account,etichetta,Password di adesso,,
+07-account#d83ee89d,Account,frase,"Perdi i Descoin, i traguardi e le statistiche. I risultati delle partite restano, ma senza il tuo nome.",,
+07-account#b35537ac,Account,etichetta,Per confermare scrivi CANCELLA,,
+07-account#5e9fdfc5,Account,pulsante,Cancella,,pulsante: al massimo 2 parole
+07-account#6c3de538,Account,etichetta,Annulla,,
+07-account#df0d2ae7,Account,frase,"Per sicurezza entra di nuovo, poi riprova.",,
+07-account#c2d7d232,Account,etichetta,Entra di nuovo,,
 07-account#85dfa32c,Account,etichetta,Account,,compare 4 volte
-07-account#452a5b78,Account,frase,Un momento…,,compare 2 volte
 07-account#0bd5e35b,Account,frase,Gli account arrivano presto. Intanto si gioca senza.,,
-07-account#0f0c4f7f,Account,frase,Il server non risponde. Riprova tra poco.,,compare 5 volte
-07-account#cb35c82a,Account,errore,"Scrivi un’email, come nome@esempio.it.",,
-07-account#8d707a4f,Account,errore,"Aspetta la verifica qui sopra, poi riprova.",,
+07-account#29a8e10f,Account,etichetta,Nome e animale,,
+07-account#9afa53ff,Account,domanda,Cancelli l’account?,,
+07-account#5081a0df,Account,titolo,Nuovo account,,titolo: al massimo 3 parole
+07-account#5f853a79,Account,titolo,Nuova password,,titolo: al massimo 3 parole
+07-account#0f0c4f7f,Account,frase,Il server non risponde. Riprova tra poco.,,compare 2 volte
+07-account#0000bab6,Account,frase,Tieni i tuoi risultati: entra con un account,,
+07-account#57883ac7,Account,frase,Troppi tentativi: riprova più tardi.,,
+07-account#7902a321,Account,frase,Il codice è scaduto: chiedine un altro.,,
+07-account#4527315e,Account,frase,Troppi tentativi con questo codice: chiedine un altro.,,
+07-account#592e585d,Account,frase,Codice sbagliato o scaduto.,,
+07-account#cb35c82a,Account,frase,"Scrivi un’email, come nome@esempio.it.",,compare 2 volte
+07-account#8d707a4f,Account,frase,"Aspetta la verifica qui sopra, poi riprova.",,compare 2 volte
 07-account#fead2f70,Account,errore,Troppi codici: riprova tra un’ora.,,
 07-account#bcb9b80d,Account,frase,Il codice non è partito. Riprova.,,
-07-account#999d8808,Account,errore,Il codice ha 6 cifre.,,
-07-account#57883ac7,Account,errore,Troppi tentativi: riprova più tardi.,,
-07-account#592e585d,Account,frase,Codice sbagliato o scaduto.,,
-07-account#fb3558a6,Account,errore,Scrivi l’email (o il nome utente) e la password.,,
+07-account#999d8808,Account,frase,Il codice ha 6 cifre.,,compare 2 volte
+07-account#fb3558a6,Account,frase,Scrivi l’email (o il nome utente) e la password.,,
+07-account#af9cd9e3,Account,frase,Prima conferma l’email: ti abbiamo mandato un codice.,,
 07-account#a1e43d22,Account,errore,"Email, nome utente o password sbagliati.",,
+07-account#c8e6bfa8,Account,errore,Troppi tentativi sbagliati: riprova tra 15 minuti.,,
 07-account#8a8a29f2,Account,frase,Prima conferma l’email: entra con un codice.,,
 07-account#17905faa,Account,frase,Non sei entrato. Riprova.,,
-07-account#ed5b1dda,Account,errore,Servono tutte e tre le spunte.,,
-07-account#9b01a5c1,Account,frase,Non è andata. Riprova.,,
+07-account#a50ae7cf,Account,frase,"Il nome utente ha da 3 a 20 caratteri: lettere, numeri, punto o trattino basso.",,
+07-account#0254496a,Account,frase,La password ha almeno {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN | compare 2 volte
+07-account#ed5b1dda,Account,frase,Servono tutte e tre le spunte.,,compare 2 volte
+07-account#1a45e4df,Account,frase,Ti abbiamo mandato un codice per confermare l’email.,,
+07-account#626df7ce,Account,errore,Questo nome utente c’è già: scegline un altro.,,
+07-account#61ccf7c5,Account,errore,Troppe richieste: riprova tra un minuto.,,compare 2 volte
+07-account#269fae15,Account,frase,L’account non è nato. Riprova.,,
+07-account#fa2e1f5b,Account,frase,Password cambiata. Entra con quella nuova.,,
+07-account#9b01a5c1,Account,frase,Non è andata. Riprova.,,compare 6 volte
+07-account#61c9e402,Account,frase,Scrivi il tuo nome.,,
+07-account#374c6f37,Account,frase,"Il nome ha al massimo 16 caratteri, senza < e >.",,
+07-account#4b7120ce,Account,frase,Nome e animale salvati.,,
+07-account#0fbc63c6,Account,frase,Scrivi la password di adesso.,,
+07-account#6e38c2d2,Account,frase,La password nuova ha almeno {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
+07-account#478c5882,Account,frase,Password cambiata.,,
+07-account#98da779c,Account,errore,La password di adesso è sbagliata.,,
+07-account#c46a92ca,Account,frase,"Scrivi CANCELLA, tutto maiuscolo.",,
+07-account#bd2c83ae,Account,frase,Account cancellato.,,
+07-account#4fd49da7,Account,avviso,Il file non arriva. Riprova tra poco.,,
+07-account#8abf3eb8,Account,frase,Sei uscito da tutti i dispositivi.,,
+07-account#84baa121,Account,avviso,Dispositivo scollegato,,
 08-tv-e-trasmissione#a3be8a9a,Collega la TV,voce per lettore di schermo,Chiudi,,"si sente, non si vede: parole intere, niente sigle"
 08-tv-e-trasmissione#b684b482,Collega la TV,titolo,Trasmetti il tavolo sulla TV,,titolo: al massimo 3 parole
 08-tv-e-trasmissione#a40953d1,Collega la TV,titolo,AirPlay o «Duplica schermo»,,titolo: al massimo 3 parole
@@ -1048,6 +1138,24 @@
 08-tv-e-trasmissione#d8ddc2b5,Collega la TV,pulsante,Prima finisci la partita,,pulsante: al massimo 2 parole
 08-tv-e-trasmissione#f3b6ab47,Collega la TV,frase,"Hai già un posto in questa partita. Quando finisce, puoi usare questo schermo come tavolo.",,
 08-tv-e-trasmissione#101ddf4b,Collega la TV,pulsante,Usa questo schermo come tavolo,,pulsante: al massimo 2 parole
+09-altre-schermate#41c3ca6d,Altro · abbina,frase,Solo chi ha aperto il tavolo collega la TV.,,
+09-altre-schermate#74092e33,Altro · abbina,frase,Il codice è sbagliato o è scaduto. Guarda quello che mostra la TV adesso.,,
+09-altre-schermate#9c8cc5f9,Altro · abbina,frase,La TV non è più collegata. Apri di nuovo Desco sulla TV e scrivi qui il codice nuovo.,,
+09-altre-schermate#377c0cb9,Altro · abbina,frase,La TV non risponde. Riprova tra poco.,,
+09-altre-schermate#8fe7f09c,Altro · abbina,frase,Troppi codici sbagliati. Sulla TV scrivi il codice del tavolo.,,
+09-altre-schermate#396de39b,Altro · abbina,frase,Qui la TV si collega con il codice del tavolo.,,
+09-altre-schermate#6ae25b5d,Altro · abbina,frase,La TV non si è collegata. Riprova.,,
+09-altre-schermate#7a42e7d6,Altro · abbina,frase,Troppi codici di fila. Riprovo tra un minuto.,,
+09-altre-schermate#62297484,Altro · abbina,frase,Il codice non arriva. Riprovo tra poco.,,
+09-altre-schermate#01e6e476,Altro · abbina,etichetta,Codice della TV: {1},,Lascia {1}: il programma ci mette un valore. {1} = c.split('').join(' ')
+09-altre-schermate#30ec6684,Altro · abbina,frase,Il codice arriva tra un momento.,,
+09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,
+09-altre-schermate#cf375f17,Altro · abbina,titolo,Collega questa TV,,titolo: al massimo 3 parole
+09-altre-schermate#f1df0979,Altro · abbina,frase,Sul telefono di chi ha aperto il tavolo tocca «Collega la TV» e scrivi questo codice.,,
+09-altre-schermate#e31c5723,Altro · abbina,voce per lettore di schermo,Codice QR per collegare la TV,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#c5a5648b,Altro · abbina,etichetta,Hai il codice del tavolo?,,
+09-altre-schermate#e98328b8,Altro · abbina,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#d74a4f34,Altro · abbina,etichetta,Entra,,
 09-altre-schermate#475fbfbf,Altro · guardia,etichetta,Tocca a te,,compare 2 volte
 09-altre-schermate#ace4488a,Altro · guardia,etichetta,Partita in corso,,
 09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,

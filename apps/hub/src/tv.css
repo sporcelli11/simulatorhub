@@ -239,3 +239,17 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
    («Manca un numero ad Anna, Nonna Ada e Zio Pino» e sotto «per la cinquina»), centrata; con due righe gli angoli
    restano tondi senza diventare una pillola schiacciata */
 .tv .tv-momento > span { max-width: 60vw; box-sizing: border-box; flex-wrap: wrap; justify-content: center; text-align: center; border-radius: 1.2em; }
+
+/* G26 · la TV che aspetta il capotavola (abbina.js): a sinistra il codice di 4 lettere grande e la riga che dice che
+   cosa fare, a destra il QR grande; sotto, piccolo, il codice del tavolo per chi lo scrive a mano */
+.tv-salotto.tv-abbina { grid-template-columns: 1.3fr 1fr; grid-template-areas: "invito qr" "altro altro"; }
+.tv-abbina .tv-invito { grid-area: invito; }
+.tv-abbina .tv-qr { grid-area: qr; width: 100%; max-width: 46vh; justify-self: center; }
+.tv-abbina .tv-abbina-altro { grid-area: altro; justify-self: end; }
+.tv-abbina .tv-codice-abbina { letter-spacing: .14em; }
+.tv-abbina .tv-codice-abbina.attesa { opacity: .4; }
+.tv-abbina .tv-abbina-errore { margin: 0 0 1.5vh; font-weight: var(--peso-forte); color: var(--oro-400); }
+.tv-abbina .tv-abbina-passo { display: flex; align-items: center; gap: 1vw; max-width: 32ch; font-size: 1.15em; }
+.tv-abbina .tv-abbina-passo .ico { width: 1.5em; height: 1.5em; flex: none; color: var(--oro-400); }
+.tv-abbina .codice-tv .codice-etichetta { font-size: 1.1em; }
+.tv-qr.tv-qr-vuoto { visibility: hidden; }

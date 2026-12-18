@@ -1,4 +1,22 @@
 ﻿id,dove,tipo,testo,nuovo,note
+09-altre-schermate#41c3ca6d,Altro · abbina,frase,Solo chi ha aperto il tavolo collega la TV.,,
+09-altre-schermate#74092e33,Altro · abbina,frase,Il codice è sbagliato o è scaduto. Guarda quello che mostra la TV adesso.,,
+09-altre-schermate#9c8cc5f9,Altro · abbina,frase,La TV non è più collegata. Apri di nuovo Desco sulla TV e scrivi qui il codice nuovo.,,
+09-altre-schermate#377c0cb9,Altro · abbina,frase,La TV non risponde. Riprova tra poco.,,
+09-altre-schermate#8fe7f09c,Altro · abbina,frase,Troppi codici sbagliati. Sulla TV scrivi il codice del tavolo.,,
+09-altre-schermate#396de39b,Altro · abbina,frase,Qui la TV si collega con il codice del tavolo.,,
+09-altre-schermate#6ae25b5d,Altro · abbina,frase,La TV non si è collegata. Riprova.,,
+09-altre-schermate#7a42e7d6,Altro · abbina,frase,Troppi codici di fila. Riprovo tra un minuto.,,
+09-altre-schermate#62297484,Altro · abbina,frase,Il codice non arriva. Riprovo tra poco.,,
+09-altre-schermate#01e6e476,Altro · abbina,etichetta,Codice della TV: {1},,Lascia {1}: il programma ci mette un valore. {1} = c.split('').join(' ')
+09-altre-schermate#30ec6684,Altro · abbina,frase,Il codice arriva tra un momento.,,
+09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,
+09-altre-schermate#cf375f17,Altro · abbina,titolo,Collega questa TV,,titolo: al massimo 3 parole
+09-altre-schermate#f1df0979,Altro · abbina,frase,Sul telefono di chi ha aperto il tavolo tocca «Collega la TV» e scrivi questo codice.,,
+09-altre-schermate#e31c5723,Altro · abbina,voce per lettore di schermo,Codice QR per collegare la TV,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#c5a5648b,Altro · abbina,etichetta,Hai il codice del tavolo?,,
+09-altre-schermate#e98328b8,Altro · abbina,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#d74a4f34,Altro · abbina,etichetta,Entra,,
 09-altre-schermate#475fbfbf,Altro · guardia,etichetta,Tocca a te,,compare 2 volte
 09-altre-schermate#ace4488a,Altro · guardia,etichetta,Partita in corso,,
 09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,

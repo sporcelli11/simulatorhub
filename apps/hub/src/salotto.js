@@ -18,6 +18,7 @@ export { sezioneHTML };
 import { testoVisibile } from './frasi.js';
 import { miaPedina } from './giocatore.js';
 import { onAir } from './cast.js';
+import { tavoloSolo } from './net.js';
 
 export function qrSvg(text){
   const q = qrcode(0, 'M'); q.addData(text); q.make();
@@ -235,7 +236,9 @@ function proposteHTML(st, parole = TETTO_TAVOLO){
  *    «Dove si vede il tavolo» (questo telefono o la TV), Regole (S13: il foglio con le scelte), «Via!». Con gli amici il
  *    codice piccolo in alto; il QR e il link stanno nel foglio «Invita».
  *  - Gli altri: i posti, chi dà il via, «Sono pronto», Invita e Regole. */
-export function lobbyHTML(r, st, g, { bars = '', modo = null, contro = 'amici', livello = 'normale', lega = '', tondoLega = false, scambio = null } = {}){
+export function lobbyHTML(r, st, g, { bars = '', modo = null, contro: controChiesto = 'amici', livello = 'normale', lega = '', tondoLega = false, scambio = null } = {}){
+  // un tavolo da soli (G26, net.js tavoloSolo): come contro il computer, niente codice e niente «Invita»
+  const contro = tavoloSolo(st) ? 'computer' : controChiesto;
   const capo = st.me.capo;
   const rules = g ? GAMES[g.id].rules : null;
   const n = st.table.members.length;

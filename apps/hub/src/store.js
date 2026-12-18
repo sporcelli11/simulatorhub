@@ -6,6 +6,8 @@
 //     a te, turno.js), desco.intro, desco.giocato.<id>, desco.aiuto.*,
 //     desco.tavoli (ultimi tavoli aperti, per «Torna al tavolo»), desco.computer.<id> (posti, livello, regole)
 //   (net.js e cards.js tengono le loro: desco.chiave, desco.nome, desco.animale e desco.colore (G14), desco.seduto.<CODICE>, desco.mazzo, desco.indici)
+//   (conto.js, G26: desco.dopo-accesso in localStorage, il tavolo da aprire dopo l'entrata, 30 minuti; desco.oauth in
+//     sessionStorage, il giro da Google o Apple in corso)
 // desco.mondo non c'è più: nessuna pagina si apre da sola su Natale.
 
 /** Memoria della scheda del browser (sessionStorage): finisce quando si chiude la scheda. */

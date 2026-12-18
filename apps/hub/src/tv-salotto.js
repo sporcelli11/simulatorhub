@@ -11,6 +11,7 @@ import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
 import { ICON, LOGO } from './icons.js';
 import { isReceiver, joinUrl } from './cast.js';
+import { tavoloSolo } from './net.js';
 import { seated } from './store.js';
 import { qrSvg, mancano as mancanoTesto } from './salotto.js';
 import { emblemaHTML } from './menu.js';
@@ -85,6 +86,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
   const g = gameInfo(st.table.game);
   const rules = g ? GAMES[g.id]?.rules : null;
   const ms = st.table.members;
+  const solo = tavoloSolo(st);   // un tavolo da soli (G26): nessuno entra, niente codice né QR
   const iCapo = ms.findIndex((m) => m.capo), capo = ms[iCapo] || null;
   const rt = ritmoTavolo(st.table.ritmo);   // il ritmo scelto dal capotavola (backlog 28), un dato: solo «Ritmo calmo»
   const fascia = g ? `<div class="tv-gioco-fascia" data-famiglia="${g.categoria === 'natale' ? 'natale' : g.famiglia}"><span aria-hidden="true">${emblemaHTML(g)}</span>
@@ -96,11 +98,11 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
   return `<div class="tv tv-salotto">${bars}${giraHTML()}
       <div class="tv-invito">
         <p class="marchio">${LOGO}Desco</p>
-        <h1>Siediti al tavolo</h1>
+        ${solo ? `<h1>Contro il computer</h1>` : `<h1>Siediti al tavolo</h1>
         <p class="tv-codice" aria-hidden="true">${r.code}</p>${soloVoce(`Codice del tavolo: ${r.code.split('').join(' ')}`)}
-        ${passi(capo, iCapo)}
+        ${passi(capo, iCapo)}`}
       </div>
-      <div class="tv-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(r.code))}</div>
+      ${solo ? '<div class="tv-qr tv-qr-vuoto" aria-hidden="true"></div>' : `<div class="tv-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(r.code))}</div>`}
       <div class="tv-seduti">${fascia}${legaTV(st, g)}
         <h2>Al tavolo</h2>${coppieTV(st) || `<ul class="membri tv-membri">${ms.map(seduto).join('')}${entrando(st.table.entrando)}</ul>`}
         ${g ? statoTavolo(g.id, rules, ms.length) : sceglie}${rt ? `<p class="tv-stato-tavolo tv-ritmo">${dato(rt)}</p>` : ''}</div>
