@@ -31,6 +31,9 @@ resta in memoria per l'isolato; nel server di sviluppo avviene all'avvio.
   in Node), `EMAIL_PROVIDER`, e in staging/produzione anche i limiti di frequenza (`RL_SENSIBILE`, `RL_API`). Se una
   cosa manca o è sbagliata la configurazione non è valida: l'API risponde 503 `configurazione` **senza dire che cosa
   manca** a chi chiama; il dettaglio (mai i valori dei segreti) va nel registro del Worker.
+- Tavoli (G26): con `ACCOUNTS=accesi` anche l'apertura dei tavoli con gli amici chiede l'account
+  (`TAVOLI_APERTURA`, §3). Il Worker la legge da sola, senza caricare l'API: con gli account spenti, un errore nel resto
+  della configurazione non cambia i tavoli.
 - Controllo da terminale: `npm run config:controlla -- --file .dev.vars --worker` (o senza `--file` per le variabili
   dell'ambiente). Esce con 1 se non è valida: si può usare nella CI.
 
@@ -46,6 +49,7 @@ deploy e l'altro. I segreti di GitHub servono solo alla CI e ai backup.
 | `APP_ENV` | variabile | tutti | già nel repository | `wrangler.jsonc` (`produzione`, `staging`, `sviluppo`) |
 | `ACCOUNTS` | variabile | tutti | utente (con l'agente) quando l'ambiente è pronto | `wrangler.jsonc`: da `spenti` ad `accesi` con un commit |
 | `ALLOWED_ORIGINS` | variabile | facoltativa | agente | `wrangler.jsonc`, solo se servono altre origini |
+| `TAVOLI_APERTURA` | variabile | facoltativa | **utente** decide, agente scrive | G26: `liberi` (chiunque apre un tavolo con gli amici) o `account` (serve entrare; da ospite solo «Contro il computer»). Se manca vale `account` con `ACCOUNTS=accesi` e `liberi` altrimenti: oggi non si scrive. `account` con gli account spenti è un errore di configurazione. Per accendere gli account senza cambiare i tavoli: `liberi` in `wrangler.jsonc` |
 | `TAVOLI_GIURISDIZIONE` | variabile | staging e produzione | agente | `wrangler.jsonc`: `eu` nello staging; in produzione nello stesso commit che mette `ACCOUNTS=accesi` (§4); mai in sviluppo |
 | `AUTH_URL` | variabile | account accesi | agente, quando c'è il dominio | `wrangler.jsonc` (`vars` dell'ambiente) |
 | `AUTH_SECRET` | **segreto** | account accesi | **utente** | `openssl rand -base64 48`, poi `npx wrangler secret put AUTH_SECRET [--env staging]`; diverso per staging e produzione |
@@ -86,9 +90,11 @@ deploy e l'altro. I segreti di GitHub servono solo alla CI e ai backup.
   dell'API e di Better Auth; il valore aggiornato è al §6). Dopo l'unione nella linea pubblicata (06/12/2026, wrangler
   4.171.0): tutti e tre si costruiscono, **3.231,58 KiB, 564,44 KiB compresso** (3.245,73 KiB, 568,11 KiB compresso
   dopo l'unione della quarta ondata); binding della produzione `ROOMS`,
-  `TABLES`, `LEGHE`, `ASSETS`, `APP_ENV=produzione`, `ACCOUNTS=spenti` e niente altro; lo staging ripete i tre Durable
-  Object e ha in più `RL_SENSIBILE`, `RL_API` e `TAVOLI_GIURISDIZIONE=eu`. Le migrazioni (v1 `Room`, v2 `Table`, v3
-  `Lega`) si ereditano dal livello principale; i binding no (`test/api/ambienti.test.mjs`).
+  `TABLES`, `LEGHE`, `SCHERMI` (dal 18/12/2026, G26), `ASSETS`, `APP_ENV=produzione`, `ACCOUNTS=spenti` e niente
+  altro; lo staging ripete i quattro Durable Object e ha in più `RL_SENSIBILE`, `RL_API` e `TAVOLI_GIURISDIZIONE=eu`.
+  Le migrazioni (v1 `Room`, v2 `Table`, v3 `Lega`, v4 `Schermo`) si ereditano dal livello principale; i binding no
+  (`test/api/ambienti.test.mjs`). La v4 crea solo una classe nuova: nessun dato esistente cambia (provato con
+  `wrangler deploy --dry-run` e `wrangler dev`, non ancora pubblicata).
 - **Tavoli in UE, una volta sola** (`07-dati-personali.md` §6): nello **stesso rilascio** che mette `ACCOUNTS=accesi`
   in produzione si aggiunge `"TAVOLI_GIURISDIZIONE": "eu"` alle `vars` del livello principale (una prova di
   `test/api/config.test.mjs` non lascia accendere l'uno senza l'altro). Che cosa succede: i tavoli aperti in quel

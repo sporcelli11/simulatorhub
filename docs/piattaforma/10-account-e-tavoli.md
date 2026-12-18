@@ -1,6 +1,6 @@
 # Piattaforma online · 10 · Account e tavoli (G26)
 
-Stato: 18/12/2026, in lavorazione. Richiesta di Sergio: chi vuole **giocare** entra da ospite, senza moduli; chi vuole
+Stato: 18/12/2026, in lavorazione (server fatto, §8; pagine da fare). Richiesta di Sergio: chi vuole **giocare** entra da ospite, senza moduli; chi vuole
 **aprire e gestire un tavolo con gli amici** ha un account. Il tavolo e l'account sono due cose diverse. Questo
 documento parte da ciò che c'è già (01-09 e l'analisi del 18/12 nel diario, passo 117) e dice che cosa cambia.
 
@@ -82,7 +82,7 @@ cambia.
 - Le mani restano nelle viste di ciascun posto; le prove che cercano le carte altrui restano tutte (`test/games`,
   `test/table`).
 - Uscita: «Esci» chiude la sessione del dispositivo; «Esci da tutti i dispositivi» chiude anche le altre
-  (`revoke-other-sessions` più `sign-out`); l'elenco dei dispositivi permette di chiuderne uno.
+  (`/api/auth/revoke-sessions`, che chiude anche la sessione di chi chiama: c'è in Better Auth 1.7); l'elenco dei dispositivi permette di chiuderne uno.
 
 ## 7. Costi e servizi
 
@@ -93,8 +93,14 @@ principale; i link magici restano scartati (02-scelte.md).
 
 ## 8. Piano
 
-1. Server: `TAVOLI_APERTURA`, `POST /api/tavoli` con modo e account, tavoli da soli, proprietario e capotavola, ripresa
-   da un altro dispositivo, limiti, `GET /api/stato` con `tavoli`, abbinamento della TV. Prove in `test/table`, `test/api`.
+1. **Server: fatto il 18/12/2026** (non pubblicato). `TAVOLI_APERTURA` (`config.js`), `POST /api/tavoli` con modo e
+   account (`services/table/src/apertura.js`), tavoli da soli, proprietario e capotavola, ripresa da un altro
+   dispositivo con lo stesso account (`table.js`), limiti per indirizzo (`limitatoriDi`), `GET /api/stato` con
+   `tavoli`, abbinamento della TV (Durable Object «Schermo», `services/table/src/schermo.js`, migrazione v4),
+   `/api/auth/revoke-sessions` per uscire da tutti i dispositivi. Contratto per le pagine in `08-api.md` §5. Prove:
+   `test/table/account-tavoli.test.mjs`, `test/db/tavoli.db-test.mjs`, elenco delle rotte in `test/api`. Provato anche
+   su `wrangler dev` (workerd in locale). Resta aperto: §3 punto 3 (tavoli da soli senza account) è ancora «proposta da
+   confermare con Sergio»; il QR della TV e la pagina `#/collega/CODICE` sono delle pagine (punto 2).
 2. Pagine: foglio «serve un account», accesso con Google e Apple, registrazione con password, recupero e cambio,
    dispositivi collegati, profilo, uscita ovunque, schermata della TV con il codice di abbinamento, «Collega la TV» con
    il codice. Prove in `test/hub`.

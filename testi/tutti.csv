@@ -5697,6 +5697,7 @@
 90-errori-del-tavolo#e9135774,Tavolo (server) · errori e nomi,errore,Solo i giocatori possono presentarsi al tavolo.,,
 90-errori-del-tavolo#7625ba4b,Tavolo (server) · errori e nomi,errore,Questo nome non va bene: scegline un altro.,,compare 2 volte
 90-errori-del-tavolo#948c85c8,Tavolo (server) · errori e nomi,errore,Questo tavolo è una sfida del giorno: si gioca da soli.,,
+90-errori-del-tavolo#a17a9746,Tavolo (server) · errori e nomi,errore,A questo tavolo si gioca da soli contro il computer: non si siede nessun altro.,,
 90-errori-del-tavolo#c9dffb05,Tavolo (server) · errori e nomi,errore,La partita è già iniziata: ti siedi appena finisce.,,
 90-errori-del-tavolo#1f47cbe4,Tavolo (server) · errori e nomi,errore,Il tavolo è pieno: ci sono già {1} giocatori.,,Lascia {1}: il programma ci mette un valore. {1} = TABLE_LIMITS.members
 90-errori-del-tavolo#61c9e402,Tavolo (server) · errori e nomi,errore,Scrivi il tuo nome.,,
@@ -5726,6 +5727,12 @@
 90-errori-del-tavolo#c82957c1,Tavolo (server) · errori e nomi,errore,La lega non risponde: riprova tra poco.,,
 90-errori-del-tavolo#0a8b88d9,Tavolo (server) · errori e nomi,errore,"Non sei in questa lega, oppure il codice è sbagliato.",,
 90-errori-del-tavolo#14fd369f,Tavolo (server) · errori e nomi,errore,Questa lega è finita.,,
+90-errori-del-tavolo#4635ced1,Tavolo (server) · errori e nomi,errore,Solo il capotavola collega la TV.,,
+90-errori-del-tavolo#396de39b,Tavolo (server) · errori e nomi,errore,Qui la TV si collega con il codice del tavolo.,,
+90-errori-del-tavolo#3bb8359d,Tavolo (server) · errori e nomi,errore,Troppi codici sbagliati: sulla TV scrivi il codice del tavolo.,,
+90-errori-del-tavolo#038da900,Tavolo (server) · errori e nomi,errore,La TV non risponde: riprova tra poco.,,
+90-errori-del-tavolo#9c8cc5f9,Tavolo (server) · errori e nomi,errore,La TV non è più collegata. Apri di nuovo Desco sulla TV e scrivi qui il codice nuovo.,,
+90-errori-del-tavolo#74092e33,Tavolo (server) · errori e nomi,errore,Il codice è sbagliato o è scaduto. Guarda quello che mostra la TV adesso.,,
 90-errori-del-tavolo#a77e0ec0,Tavolo (server) · errori e nomi,errore,Scegli «Aspettiamo» o «Gioca il computer».,,
 90-errori-del-tavolo#ce1723bc,Tavolo (server) · errori e nomi,errore,"Scegli «Senza fretta», «30 secondi» o «1 minuto».",,
 90-errori-del-tavolo#60f6906e,Tavolo (server) · errori e nomi,errore,Scegli «Normale» o «Calmo».,,

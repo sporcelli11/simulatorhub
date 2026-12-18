@@ -792,7 +792,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
         try { esito = await schermi.collega(codice, table.code); } catch { return fail('tv-non-risponde', 'La TV non risponde: riprova tra poco.'); }
       }
       if (esito === 'fatto') return { ok: true, changed: false, risposta: { t: 'tv-collegata' } };
-      if (esito === 'nessuna-tv') return fail('tv-assente', 'La TV non è più collegata. Riapri Desco sulla TV e scrivi il codice nuovo.');
+      if (esito === 'nessuna-tv') return fail('tv-assente', 'La TV non è più collegata. Apri di nuovo Desco sulla TV e scrivi qui il codice nuovo.');
       table.sbagliTv = (table.sbagliTv || 0) + 1;      // non esce nelle viste; chi ospita lo salva con il tavolo
       return fail('tv-codice', 'Il codice è sbagliato o è scaduto. Guarda quello che mostra la TV adesso.');
     }

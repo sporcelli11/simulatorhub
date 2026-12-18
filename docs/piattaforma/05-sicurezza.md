@@ -44,6 +44,11 @@ misurata.
 - **Limiti di frequenza** per IP (gruppo «sensibile» 10 al minuto, «api» 120 al minuto) e, dopo la sessione, anche per
   utente. In staging e produzione con il binding Rate Limiting dei Workers; dove manca, un limitatore in memoria per
   isolate (debole: accettabile solo con gli account spenti).
+- **Tavoli e TV** (G26): per indirizzo, nel Worker, prima di toccare un Durable Object: `POST /api/tavoli` e
+  `POST /api/schermi` nel gruppo sensibile (10 al minuto), `GET /api/tavoli/CODICE` e le aperture dei WebSocket dei
+  tavoli e degli schermi nel gruppo api (120 al minuto). Gli stessi binding, con chiavi proprie (`tavoli:<ip>`,
+  `schermi:<ip>`): aprire tavoli non consuma i tentativi di accesso. L'indirizzo è `CF-Connecting-IP`. Oggi la
+  produzione non ha i binding: memoria per isolate.
 
 ## 3. Sessioni
 
@@ -110,7 +115,7 @@ accesa e va controllato che giri (una volta a mano con «Run workflow»).
 - Ordine dei controlli del router: rotta e metodo → configurazione valida → interruttore degli account → limite per IP
   → `Origin` → tipo del corpo (solo JSON, salvo il modulo di Apple) → dimensione (16 KiB) → sessione e permesso →
   limite per utente → convalida con zod → gestore.
-- Di Better Auth sono esposte **solo 23 rotte** (elenco in `services/api/src/rotte-auth.js` e nella prova
+- Di Better Auth sono esposte **solo 24 rotte** (elenco in `services/api/src/rotte-auth.js` e nella prova
   `test/api/account.test.mjs`): amministrazione, organizzazioni, utenti anonimi, cancellazione e cambio email con il
   link di Better Auth rispondono 404. Ogni modo di entrare si accende da `ACCESSI`.
 - **Cambio dell'email** (rettifica, art. 16; 04/12/2026), con il codice del plugin `emailOTP`:
@@ -140,6 +145,24 @@ accesa e va controllato che giri (una volta a mano con «Run workflow»).
 - Esportazione dei dati (`GET /api/io/dati`): niente impronte delle password, niente token, niente impronte degli IP.
 - Dei provider teniamo solo l'identificativo e l'email: **nessun token di Google o Apple salvato**, niente foto, solo il
   nome di battesimo.
+
+### 5.1 Tavoli e account (G26)
+
+- **Aprire un tavolo con gli amici** con `TAVOLI_APERTURA=account` chiede un account confermato con i consensi di
+  oggi: il controllo è nel Worker (`POST /api/tavoli`, 401 `serve-account`), mai solo nella pagina. Un valore sbagliato
+  di `TAVOLI_APERTURA`, o `account` con gli account spenti, fallisce chiuso (vale `account`) ed è un errore di
+  configurazione (`config:controlla`, `/api/stato` 503).
+- **Proprietario e tavolo da solo** li dice al Durable Object solo il Worker, con `x-desco-proprietario` e
+  `x-desco-solo` sulla richiesta `/crea` che costruisce lui; le stesse intestazioni mandate dal browser si tolgono
+  sempre (`INTESTAZIONI_DEL_SERVER`). Il proprietario non esce mai nelle viste né nella prova del mazzo.
+- **Tavolo da solo**: il server rifiuta la seconda persona (`tavolo-solo`); computer e TV (sola vista comune) sì.
+- **Stesso account su un altro dispositivo**: riprende il posto solo se il telefono di prima non è collegato e solo
+  per un utente letto dalla sessione; mai per gli ospiti, mai senza sapere chi è collegato.
+- **Abbinamento della TV**: solo il capotavola; codice di 4 lettere (331.776 possibili), valido 10 minuti, una volta
+  sola; al più 2 collegamenti per codice (un estraneo che lo indovina mentre la TV aspetta resta fuori); al più 10
+  codici sbagliati per tavolo; creazione dei codici nel gruppo sensibile. `/collega` lo raggiunge solo il tavolo.
+- **Uscire da tutti i dispositivi**: `POST /api/auth/revoke-sessions` chiude tutte le sessioni, anche quella di chi
+  chiama. I WebSocket già aperti restano, ma le partite dopo non contano per l'account (§8).
 
 ## 6. Intestazioni e CSP
 
@@ -252,6 +275,19 @@ può alleggerire.
 - Trovati rileggendo per D7 (dettagli in `07-dati-personali.md` §6): Workers Logs aggiunge da sé i dati delle richieste
   (da controllare nel pannello, passo dell'utente). Durable Object dei tavoli in UE: deciso, con un interruttore per
   ambiente; **non provato su Cloudflare** (workerd in locale non ha le giurisdizioni), si prova sullo staging.
+
+- **G26, tavoli e account** (18/12/2026): provati con Node (`test/table/account-tavoli.test.mjs`, server di sviluppo e
+  Durable Object finti), con Postgres (`test/db/tavoli.db-test.mjs`) e su `wrangler dev` (workerd in locale: codice della
+  TV, attesa, `collega-tv` sbagliato e giusto, `vai` alla TV, codice usato una volta; 429 dopo 10 tavoli al minuto;
+  `ACCOUNTS=accesi`: 401 `serve-account`, tavolo da solo, seconda persona rifiutata). Non provati su Cloudflare vero:
+  i binding Rate Limiting sulle nuove chiavi, la migrazione v4 alla prima pubblicazione.
+- **Indirizzi condivisi**: con le reti mobili molte persone escono dallo stesso indirizzo (CGNAT). Il limite di 10 tavoli
+  e 120 aperture al minuto vale per indirizzo e per luogo di Cloudflare: con tanti giocatori sulla stessa rete mobile
+  potrebbe fermare qualcuno che non ha colpe. Da guardare nei registri dopo il lancio (`limite-superato` non c'è ancora
+  per i tavoli: oggi si vede solo il 429).
+- **Codice della TV indovinato**: con 4 lettere e i limiti sopra, chi prova a caso abbina al suo tavolo la TV di un
+  altro solo se quella TV aspetta in quel momento; vedrebbe il tavolo di uno sconosciuto (vista comune, nomi filtrati).
+  Rischio basso, accettato con il codice corto che si scrive sul telecomando.
 
 ## 11. Dipendenze e controlli automatici
 

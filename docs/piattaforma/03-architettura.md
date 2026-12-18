@@ -40,7 +40,7 @@ il perché sono in `02-scelte.md`; tabelle in `04-modello-dati.md`; contratto pe
 | `services/api/src/router.js`, `http.js`, `index.js` | router dell'API: controlli in ordine fisso, errori JSON, intestazioni | Worker, Node |
 | `services/api/src/config.js` | configurazione letta e convalidata tutta insieme; fallisce chiusa | Worker, Node |
 | `services/api/src/servizi.js` | per ogni richiesta: client Postgres (una connessione, chiusa alla fine), Better Auth, sessione, eventi | Worker, Node |
-| `services/api/src/auth.js`, `rotte-auth.js` | Better Auth (password, codice, Google, Apple), le 23 rotte aperte, presa di possesso, cambio dell'email | Worker, Node |
+| `services/api/src/auth.js`, `rotte-auth.js` | Better Auth (password, codice, Google, Apple), le 24 rotte aperte, presa di possesso, cambio dell'email | Worker, Node |
 | `services/api/src/rotte-io.js`, `consensi.js`, `registro-cancellazioni.js` | profilo, consensi, esportazione, cancellazione con il registro | Worker, Node |
 | `services/api/src/password.js`, `blocco-accessi.js`, `limiti.js`, `turnstile.js`, `ip.js` | impronte delle password, password compromesse, blocchi per account, limiti di frequenza, Turnstile, impronte degli IP | Worker, Node |
 | `services/api/src/sessione-tavolo.js`, `partite.js`, `partite-tavolo.js` | chi apre il tavolo (dalla sessione), scrittura dei risultati dal tavolo | Worker, Node |
@@ -73,6 +73,21 @@ solo da dove arrivano database e limiti (Hyperdrive e binding nel Worker, string
    rigioca, poi in una transazione controlla per ogni posto account confermato, consensi di oggi e sessione ancora
    aperta, e scrive `matches`, `match_players`, `user_game_stats`. Se il database non risponde riprova con l'allarme
    (fino a circa 7 ore).
+
+### 4.1 Aprire un tavolo e collegare la TV (G26, `10-account-e-tavoli.md`)
+
+1. `POST /api/tavoli { modo }`: il Worker legge `TAVOLI_APERTURA` (solo `ACCOUNTS` e quella variabile, senza caricare
+   l'API) e, se c'è il cookie, la sessione con i consensi (`sessione-tavolo.js`). Decide (`services/table/src/apertura.js`)
+   e crea il Durable Object con le intestazioni sue: `x-desco-proprietario` (id dell'utente) e `x-desco-solo`. Il
+   tavolo le scrive in `table.proprietario` e `table.solo`; il proprietario non esce mai nelle viste.
+2. Al tavolo da solo `ciao` di una seconda persona → `tavolo-solo`. Il proprietario che si presenta torna capotavola;
+   lo stesso account da un altro dispositivo riprende il posto se quello di prima è scollegato (`table.js`, `ciao`).
+3. TV: Durable Object **«Schermo»** per codice di abbinamento (`services/table/src/schermo.js`, binding `SCHERMI`,
+   migrazione v4). La TV aspetta sul suo WebSocket; il tavolo, al `collega-tv` del capotavola, chiama `/collega` e lo
+   schermo manda alla TV il codice del tavolo. Un oggetto a parte perché il codice nasce prima del tavolo, vive 10
+   minuti e non ha dati personali.
+4. Limiti per indirizzo nel Worker (`limitatoriDi` in `services/api/src/limiti.js`): gli stessi binding dell'API, con
+   chiavi proprie.
 
 ## 5. Dove stanno i dati
 

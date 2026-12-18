@@ -72,6 +72,7 @@ Sempre disponibile, anche con gli account spenti. Dice all'interfaccia che cosa 
 ```json
 {
   "account": "accesi",
+  "tavoli": "account",
   "accessi": ["password", "codice", "google", "apple"],
   "turnstile": { "chiaveSito": "0x4AAA…" },
   "consensi": { "versioni": { "privacy": "2026-12-bozza", "termini": "2026-12-bozza", "eta_minima": "14" }, "etaMinima": 14 },
@@ -80,6 +81,9 @@ Sempre disponibile, anche con gli account spenti. Dice all'interfaccia che cosa 
 ```
 
 - `account`: `"accesi"` o `"spenti"`; con `"spenti"` `accessi` è vuoto e `turnstile` è `null`.
+- `tavoli` (G26): `"liberi"` (chiunque apre un tavolo con gli amici, come prima) o `"account"` (per aprirlo serve
+  entrare; da ospite solo «Contro il computer»). È `TAVOLI_APERTURA` (`06-ambienti-e-rilascio.md` §3). Il controllo vero
+  è nel server: anche se la pagina sbaglia, `POST /api/tavoli` risponde 401 `serve-account` (§5).
 - `accessi`: i pulsanti da mostrare. `password` = email + nome utente + password; `codice` = codice di 6 cifre via
   email; `google`, `apple`. Ordine deciso dall'utente (G10): Google, email (codice o password), Apple.
 - `turnstile`: se non è `null`, il widget di Turnstile va mostrato su **registrazione** e **richiesta dei codici**, e
@@ -93,7 +97,7 @@ Sempre disponibile, anche con gli account spenti. Dice all'interfaccia che cosa 
 
 ## 3. Entrare e uscire · `/api/auth/*`
 
-Solo queste 23 rotte di Better Auth sono aperte (elenco in `services/api/src/rotte-auth.js`, prova in
+Solo queste 24 rotte di Better Auth sono aperte (elenco in `services/api/src/rotte-auth.js`, prova in
 `test/api/account.test.mjs`); tutte le altre rispondono 404. Una rotta di un modo di entrare spento risponde 404.
 
 | Rotta | Modo | Corpo | Note |
@@ -120,6 +124,7 @@ Solo queste 23 rotte di Better Auth sono aperte (elenco in `services/api/src/rot
 | `GET /api/auth/list-sessions` | | | sessioni aperte (telefoni, computer) |
 | `POST /api/auth/revoke-session` | | `{ token }` | chiude una sessione dell'elenco |
 | `POST /api/auth/revoke-other-sessions` | | `{}` | chiude tutte le altre |
+| `POST /api/auth/revoke-sessions` | | `{}` | «Esci da tutti i dispositivi» (G26): chiude tutte le sessioni, **anche questa**, e toglie il cookie. Risposta `{ status: true }` |
 
 Il gettone `turnstile` serve solo se `/api/stato` ha `turnstile` non `null`; altrimenti si può omettere.
 I campi nostri (`turnstile`, `consensi`) si tolgono prima di passare il corpo a Better Auth.
@@ -234,6 +239,61 @@ Corpo `{ "conferma": "CANCELLA" }`. Serve essere **entrati da meno di 10 minuti*
 
 ## 5. Tavoli e partite
 
+Le rotte dei tavoli e degli schermi le serve il Worker prima dell'API (`services/signal/src/worker.js`, uguale nel
+server di sviluppo) e funzionano anche con gli account spenti. I loro errori hanno la forma breve `{ "error": "…" }`
+(codici, non testi da mostrare); gli errori sul WebSocket del tavolo hanno `{ t: 'errore', code, msg }` con `msg` già in
+italiano. Limiti per indirizzo: 429 `{ "error": "troppe-richieste" }` con `retry-after: 60`.
+
+### `POST /api/tavoli` (G26)
+
+Corpo facoltativo `{ "modo": "amici" | "computer" }` (vuoto vale `amici`: le pagine di prima non mandano niente). Il
+cookie di sessione va da solo (stessa origine). Risposta 201 `{ "code": "ABCDE" }`.
+
+| Stato | `error` | Quando |
+|---|---|---|
+| 401 | `serve-account` | `tavoli: "account"`, modo `amici`, e manca un account **confermato con i consensi di oggi** |
+| 400 | `modo`, `json` | modo sconosciuto, corpo che non è un oggetto JSON |
+| 413 | `troppo-grande` | corpo oltre 1 KiB |
+| 403 | (testo) | richiesta da un altro sito (`Origin`) |
+| 429 | `troppe-richieste` | più di 10 tavoli al minuto dallo stesso indirizzo (gruppo sensibile) |
+
+- Con `tavoli: "account"` e modo `computer` da ospite il tavolo nasce **da solo**: la vista dice `table.solo: true`,
+  la pagina non mostra «Invita», il server non fa sedere una seconda persona (sotto). Con un account il tavolo non è da
+  solo, in tutti e due i modi.
+- Con un account confermato (in tutti e due i casi) il tavolo ha un **proprietario**: l'id dell'utente, che resta nel
+  Durable Object e non esce mai nelle viste. Quando il suo telefono si presenta (`ciao`) è lui il capotavola; se resta
+  scollegato più di 60 secondi il ruolo passa a un altro, come prima, e torna a lui quando rientra.
+
+### `GET /api/tavoli/CODICE` e il WebSocket `/api/tavoli/CODICE/ws?role=tv|p`
+
+Come prima; in più il limite per indirizzo del gruppo api (120 al minuto, GET e aperture del WebSocket insieme).
+
+Messaggi nuovi sul WebSocket del tavolo:
+
+| Da chi | Messaggio | Risposta |
+|---|---|---|
+| telefono, al tavolo da solo | `ciao` di una persona nuova | `{ t: 'errore', code: 'tavolo-solo', msg: 'A questo tavolo si gioca da soli contro il computer: non si siede nessun altro.' }` |
+| telefono con lo stesso account del posto, il cui telefono di prima **non** è collegato | `ciao` (chiave nuova) | riprende quel posto, senza codice del posto (mai per gli ospiti) |
+| capotavola | `{ t: 'collega-tv', schermo: 'WXYZ' }` | `{ t: 'tv-collegata' }`, e la TV va al tavolo |
+| | | errori `code`: `capotavola` (non sei il capotavola), `tv-codice` (sbagliato, scaduto o già usato), `tv-assente` (la TV non aspetta più), `tv-non-risponde`, `tv-tentativi` (10 codici sbagliati a questo tavolo: da qui la TV si collega solo con il codice del tavolo), `tv-online` (gioco nel browser, senza server) |
+
+Nella vista (`stato`): `table.solo: true` solo al tavolo da solo.
+
+### Collegare la TV · `POST /api/schermi` e `/api/schermi/CODICE/ws` (G26, `10-account-e-tavoli.md` §5)
+
+1. La TV chiama `POST /api/schermi` (senza corpo): 201 `{ "codice": "WXYZ", "scadeTra": 600 }` (secondi). 4 lettere
+   senza I e O. Gruppo sensibile (10 al minuto per indirizzo).
+2. La TV apre il WebSocket `/api/schermi/WXYZ/ws?schermo=<segno della pagina>` (lo stesso segno dei tavoli: la stessa
+   pagina che si ricollega prende il posto del collegamento di prima). Riceve `{ t: 'attesa', codice, scadeTra }`
+   (millisecondi che restano). Codice che non c'è o scaduto: 404. Al più 2 collegamenti per codice (429). Battito
+   `ping` → `pong` come al tavolo.
+3. La TV mostra il codice e il QR (`https://desco.games/#/collega/WXYZ`); il capotavola manda `collega-tv`.
+4. La TV riceve `{ t: 'vai', tavolo: 'ABCDE' }` e il collegamento si chiude: apre `#/tv/ABCDE` come ogni TV. Il codice
+   vale una volta sola.
+5. Passati 10 minuti senza abbinamento: `{ t: 'scaduto' }` e chiusura. La TV chiede un codice nuovo.
+
+### Partite
+
 Non c'è niente da chiamare: le partite le scrive **solo il tavolo**, e non esiste una rotta per mandare risultati.
 
 - Il telefono apre il WebSocket del tavolo come oggi (`/api/tavoli/<CODICE>/ws`): il browser manda da solo il cookie
@@ -289,7 +349,8 @@ registro va solo un riassunto senza dati personali. L'interfaccia non la chiama.
 | Sessione «fresca» per cancellare l'account o cambiarne l'email | 10 minuti |
 | Codice via email | 6 cifre, 10 minuti, 5 tentativi; al più 5 codici all'ora per email (per il cambio: per il nuovo indirizzo) |
 | Password | da 15 a 128 caratteri, nessuna regola di composizione; 10 errori in 15 minuti → 15 minuti di blocco |
-| Limiti di frequenza | sensibile 10/minuto, api 120/minuto, per IP e per utente |
+| Limiti di frequenza | sensibile 10/minuto, api 120/minuto, per IP e per utente; tavoli: apertura e codici della TV sensibile, GET e WebSocket api, per IP |
+| Codice di abbinamento della TV | 4 lettere, 10 minuti, una volta sola; al più 10 codici sbagliati per tavolo |
 | Corpo | 16 KiB (CSP 8 KiB) |
 | Account non confermato | cancellato dopo 1 giorno, o prima se il titolare dell'indirizzo lo usa per il suo account (cambio dell'email) |
 | Account senza consensi | cancellato dopo 7 giorni |
