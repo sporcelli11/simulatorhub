@@ -16,6 +16,7 @@ import { sceltaGiocatoreHTML } from './giocatore.js';
 import { pedinaHTML } from './dati.js';
 import { quando } from './formati.js';
 import { gameInfo } from '../../../games/catalog.js';
+import { animaleValido } from '../../../packages/giocatore/src/avatar.js';
 
 export const VISTE_CONTO = new Set(['account', 'testi']);
 /** Le pagine dentro #/account/<id>: il foglio di G26 (fuori) e le pagine dell'account (dentro). */
@@ -283,12 +284,15 @@ function perche(){
 
 // ---------- dentro ----------
 const nomeDi = (io) => io.profilo?.nome || io.utente?.nomeUtente || io.utente?.email || '';
+/** L'animale del profilo, se è uno degli animali (G14): un account nuovo ha «pedina-rossa», il valore di base del
+ *  database (profiles.avatar), che non è un animale. Altrimenti quello del telefono. */
+const animaleDi = (io) => animaleValido(io?.profilo?.avatar) || savedAnimale();
 function dentroHTML(io){
   // l'esito dell'ultimo passo (password cambiata, nome salvato) resta 8 secondi, poi ai disegni dopo non c'è più
   s.avvisoDa ||= s.avviso ? Date.now() : 0;
   if (s.avviso && Date.now() - s.avvisoDa > 8000){ s.avviso = ''; s.avvisoDa = 0; }
   const esito = avvisoHTML();
-  const pedina = pedinaHTML({ nome: nomeDi(io), animale: io.profilo?.avatar || savedAnimale(), colore: savedColore() || 1, classe: 'conto-pedina' });
+  const pedina = pedinaHTML({ nome: nomeDi(io), animale: animaleDi(io), colore: savedColore() || 1, classe: 'conto-pedina' });
   const voce = (href, ico, testo, extra = '') => (href ? `<a class="voce-link" href="${href}" data-nav>${ICON[ico]}<span>${testo}</span></a>` : `<button class="voce-link" type="button" ${extra}>${ICON[ico]}<span>${testo}</span></button>`);
   const password = (io.accessi || []).includes('password');
   return `${esito}<p class="conto-chi">${pedina}<span>Sei entrato come <b>${esc(nomeDi(io))}</b></span><a class="link" href="#/account/profilo" data-nav aria-label="Cambia nome e animale">Cambia</a></p>
@@ -297,7 +301,7 @@ function dentroHTML(io){
     <p class="altri-link conto-uscite">${link('conto-esci', 'Esci')}${link('conto-esci-tutti', 'Esci da tutti i dispositivi')}</p>`;
 }
 function profiloHTML(io){
-  const animale = io.profilo?.avatar || savedAnimale();
+  const animale = animaleDi(io);
   return `<form class="conto-modulo" data-form="conto-profilo" novalidate>
     <label for="conto-nome">Il tuo nome al tavolo</label>
     <input id="conto-nome" name="nome" autocomplete="nickname" maxlength="16" required value="${esc(io.profilo?.nome || savedName())}">
@@ -389,21 +393,25 @@ export function invitoAccountHTML(st){
 }
 
 // ---------- dopo l'entrata ----------
+/** Il nome che il server dà a un account nuovo senza nome (services/api/src/auth.js, nomeAlTavolo): non è un nome scelto. */
+const NOME_DI_BASE = 'Giocatore';
 /** Nome e animale del telefono sull'account (se non ne ha già), partite da ospite sull'account. Una volta per account. */
 async function dopoEntrata(io){
   dimenticaProgressi();
   if (!io?.utente?.id || io.consensiMancanti?.length) return;
   const segno = `desco.ospite-unito.${io.utente.id}`;
   try {
-    // il nome e l'animale scelti sul telefono, se l'account ha ancora quelli di base
+    // il nome e l'animale scelti sul telefono, se l'account ha ancora quelli di base («Giocatore» e «pedina-rossa»:
+    // prima l'animale non passava mai, perché il database dà sempre un avatar)
     const nome = savedName(), avatar = savedAnimale();
-    const cambia = { ...(nome && (!io.profilo?.nome || io.profilo.nome === 'Giocatore') ? { nome } : {}), ...(avatar && !io.profilo?.avatar ? { avatar } : {}) };
+    const cambia = { ...(nome && (!io.profilo?.nome || io.profilo.nome === NOME_DI_BASE) ? { nome } : {}), ...(avatar && !animaleValido(io.profilo?.avatar) ? { avatar } : {}) };
     if (Object.keys(cambia).length){
       const r = await chiama('/api/io/profilo', cambia, 'PATCH');
       if (r.status === 200 && r.d?.profilo) io.profilo = r.d.profilo;
     }
-    // un telefono senza nome prende quello del profilo: al tavolo ci si siede senza scriverlo (10-account-e-tavoli §4)
-    if (!nome && io.profilo?.nome) saveName(io.profilo.nome);
+    // un telefono senza nome prende quello del profilo: al tavolo ci si siede senza scriverlo (10-account-e-tavoli §4).
+    // Il nome di base di un account nuovo no: il tavolo chiede il nome (prima si sedeva come «Giocatore»)
+    if (!nome && io.profilo?.nome && io.profilo.nome !== NOME_DI_BASE) saveName(io.profilo.nome);
     if (!localStorage.getItem(segno)){
       const r = await chiama('/api/io/ospite', { chiave: guestKey() });
       if (r.status === 200) localStorage.setItem(segno, '1');
