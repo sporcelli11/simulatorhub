@@ -90,6 +90,9 @@ header.barra-inizio { flex-wrap: nowrap; }
 .striscia .tutti-giochi { display: inline-flex; align-items: center; gap: .125rem; min-height: var(--bersaglio); padding: 0 0 0 var(--spazio-1); flex: none;
   color: var(--testo); font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); text-decoration: none; white-space: nowrap; }
 .striscia .tutti-giochi .ico { width: 1.125rem; height: 1.125rem; }
+/* in fondo all'inizio: privacy, cookie e termini in piccolo (Privacy e Cookie aprono Iubenda in un'altra scheda) */
+.piede-inizio { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--spazio-3); margin: var(--spazio-2) 0 0; }
+.piede-inizio a { display: inline-flex; align-items: center; min-height: var(--bersaglio); color: var(--testo-2); font: var(--peso-testo) var(--fs-1)/1 var(--font-testi); text-decoration: underline; text-underline-offset: .2em; }
 .striscia .tutti-giochi:hover { text-decoration: underline; }
 .modo-tondo[data-modo="amici"] { background: var(--gioco-verde); }
 a.bt.gioca-home { align-self: stretch; min-height: var(--bersaglio-grande); font-size: var(--fs-pulsante); }
@@ -533,6 +536,8 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 
 .conto-testo { padding-left: 1.25rem; line-height: 1.5; }
 .conto-testo li { margin: .5rem 0; }
+.conto-contatto { margin-top: var(--spazio-3); }
+.conto-contatto a { color: var(--testo); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
 .conto-bozza { padding: .5rem .75rem; border-radius: .75rem; background: rgba(242, 179, 61, .15); }
 /* G26 (conto.js): perché serve l'account, l'esito dell'ultimo passo, Google e Apple, la pedina, i dispositivi */
 .conto-perche { margin: 1rem 0; line-height: 1.45; }

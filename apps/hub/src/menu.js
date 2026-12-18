@@ -16,7 +16,7 @@ import { puntoInfo } from './info.js';
 import { camminoHTML, leggi as leggiCammino, livelloDi } from './cammino.js';
 import { animaleSVG } from './animali.js';
 import { riquadroCamminoHTML, statoAccount } from './premi.js';
-import { contoIo } from './conto.js';
+import { contoIo, INFORMATIVA, voceEsterna } from './conto.js';
 
 /** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
 /** Un codice di tavolo vero (senza I e O): il tavolo di casa, contro il computer senza rete, non ha un codice da mostrare. */
@@ -187,6 +187,7 @@ function menuInizio(oggi){
     ${moduloCodice('Hai un codice?')}
     <button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo">${ICON.tv}<span>Usa questo schermo come TV</span></button>
     ${striscia()}
+    <p class="piede-inizio"><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p>
   </main></div>`;
 }
 /** «Hai un codice?»: cinque caselle incassate (un campo solo sotto, le lettere le copia main.js) e il tasto rosso. */
@@ -304,7 +305,7 @@ function menuCome(){
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
     ${sezioneHTML('come-passi', 'In tre passi', `<ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>`)}
     ${sezioneHTML('come-domande', 'Domande', `<div class="domande">${dom.map(([q, a], i) => apribile(`dom-${i}`, q, `<p>${a}</p>`)).join('')}</div>`)}
-    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${statoAccount() === 'accesi' ? link('#/account', 'entra', 'Account') : ''}${link('#/testi/privacy', 'occhio', 'Informativa sui dati')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button></div>
+    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${statoAccount() === 'accesi' ? link('#/account', 'entra', 'Account') : ''}${link('#/testi/privacy', 'occhio', 'I tuoi dati in breve')}${voceEsterna(INFORMATIVA.completa, 'regole', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button></div>
       <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.</span></p>`)}
     <div class="azione-schermo"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a></div>
   </main></div>`;

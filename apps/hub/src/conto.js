@@ -34,8 +34,14 @@ export const PASSWORD_MIN = 15;
  *    - Cloudflare: wrangler.jsonc (observability accesa, nessuna giurisdizione in produzione); i 7 giorni sono il tetto
  *      dei Workers Logs (https://developers.cloudflare.com/workers/observability/logs/workers-logs/, letta il 17/12/2026);
  *    - Google Cast: cast.js (cast_sender.js su Chrome per Android, cast_receiver_framework.js sulla TV).
- *  Non nominano il titolare né un indirizzo per scrivergli: arrivano con l'informativa completa e il dominio
+ *  Non nominano il titolare: il suo nome sta nell'informativa completa su Iubenda (INFORMATIVA, sito 4806632, titolare
+ *  messo il 18/12/2026). Qui restano solo l'indirizzo per scrivere e i link ai due testi completi
  *  (docs/organizzazione/consegne/legale/dati-per-iubenda.md §6, condizioni-uso-traccia.md §3). */
+export const INFORMATIVA = Object.freeze({
+  completa: 'https://www.iubenda.com/privacy-policy/88262218',
+  cookie: 'https://www.iubenda.com/privacy-policy/88262218/cookie-policy',
+  indirizzo: 'privacy@desco.games',
+});
 export const TESTI = Object.freeze({
   privacy: { titolo: 'Informativa', nota: 'Queste righe dicono che cosa succede oggi, quando giochi senza account.', punti: [
     'Per giocare scegli un nome e un animale. Restano salvati sul tuo telefono, insieme al mazzo che preferisci e ai tuoi progressi.',
@@ -354,13 +360,20 @@ const cancellaHTML = () => `${s.rientra ? `<p class="conto-avviso" role="alert">
     ${errore}<button class="btn pericolo" type="submit">Cancella</button></form>
     <p class="altri-link"><a class="link" href="#/account" data-nav>Annulla</a></p>`;
 
+/** Un collegamento a un testo fuori da Desco (l'informativa su Iubenda): si apre in un'altra scheda, così la partita
+ *  resta dov'è. Stessa forma delle voci di «Come funziona» (.voce-link). */
+export const voceEsterna = (href, ico, testo) => `<a class="voce-link" href="${href}" target="_blank" rel="noopener">${ICON[ico]}<span>${testo}</span></a>`;
+/** Sotto l'informativa in breve: a chi si scrive e i due testi completi. */
+const informativaCompleta = () => `<p class="nota conto-contatto">Per domande sui tuoi dati scrivi a <a href="mailto:${INFORMATIVA.indirizzo}">${INFORMATIVA.indirizzo}</a>.</p>
+      <div class="voci-link conto-completa">${voceEsterna(INFORMATIVA.completa, 'occhio', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}</div>`;
+
 /** La schermata #/account[/pagina] o #/testi/<id> → { key, html }. */
 export function schermoConto(r = {}){
   if (r.view === 'testi'){
-    const t = testoPer(r.id);
+    const t = testoPer(r.id), privacy = !Object.hasOwn(TESTI, r.id) || r.id === 'privacy';
     return { key: `menu:testi:${r.id}`, html: `<div class="pagina conto">${testa(t.titolo, statoAccount() === 'accesi' ? '#/account' : '#/come')}<main class="contenuto stretto">
       <p class="nota${t.bozza ? ' conto-bozza' : ''}">${esc(t.nota)}</p>
-      <ul class="conto-testo">${t.punti.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></main></div>` };
+      <ul class="conto-testo">${t.punti.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${privacy ? informativaCompleta() : ''}</main></div>` };
   }
   const a = statoAccount();
   if (a !== 'accesi') return { key: 'menu:account:spenti', html: pagina('Account', `<p class="nota">${a === undefined ? 'Un momento…' : 'Gli account arrivano presto. Intanto si gioca senza.'}</p>`) };

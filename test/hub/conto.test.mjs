@@ -81,6 +81,34 @@ test('informativa e termini da ospite: niente account, niente bozza, i numeri so
   assert.equal(testoPer('constructor', 'spenti').titolo, 'Informativa');
 });
 
+test('informativa: sotto le righe in breve, l’indirizzo per scrivere e i due testi completi su Iubenda', async () => {
+  const { INFORMATIVA } = await import('../../apps/hub/src/conto.js');
+  const { menuScreen } = await import('../../apps/hub/src/menu.js');
+  assert.equal(INFORMATIVA.indirizzo, 'privacy@desco.games');
+  for (const u of [INFORMATIVA.completa, INFORMATIVA.cookie]) assert.match(u, /^https:\/\/www\.iubenda\.com\/privacy-policy\/\d+(\/cookie-policy)?$/);
+  const esterno = (html, u) => html.includes(`href="${u}" target="_blank" rel="noopener"`);
+  for (const account of ['spenti', 'accesi']){
+    _imposta({ account }); _impostaConto();
+    const p = schermoConto({ view: 'testi', id: 'privacy' }).html;
+    assert.ok(p.includes(`href="mailto:${INFORMATIVA.indirizzo}"`), account);
+    assert.ok(esterno(p, INFORMATIVA.completa) && esterno(p, INFORMATIVA.cookie), account);
+    assert.ok(p.indexOf('class="conto-testo"') < p.indexOf('mailto:'), 'prima le righe in breve, poi il contatto');
+    assert.equal(schermoConto({ view: 'testi', id: 'termini' }).html.includes('iubenda'), false, 'i termini non rimandano all’informativa');
+  }
+  _imposta({ account: 'spenti' });
+  // in «Come funziona» › Altro e in fondo alla pagina d'inizio, sopra nessun numero di parole (dopo «I più giocati»)
+  const come = menuScreen({ view: 'come' }, { oggi: new Date('2026-12-18T10:00:00') }).html;
+  assert.ok(esterno(come, INFORMATIVA.completa) && esterno(come, INFORMATIVA.cookie));
+  assert.match(come, /href="#\/testi\/privacy" data-nav>[\s\S]*?<span>I tuoi dati in breve<\/span>/);
+  const inizio = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-18T10:00:00') }).html;
+  const piede = inizio.slice(inizio.indexOf('class="piede-inizio"'));
+  assert.ok(inizio.indexOf('<section class="striscia"') < inizio.indexOf('class="piede-inizio"'), 'il piede viene dopo «I più giocati»');
+  assert.ok(esterno(piede, INFORMATIVA.completa) && esterno(piede, INFORMATIVA.cookie));
+  assert.match(piede, /href="#\/testi\/termini" data-nav>Termini</);
+  // il nome del titolare sta solo nell'informativa completa, non nel sito
+  assert.doesNotMatch(come + inizio + schermoConto({ view: 'testi', id: 'privacy' }).html, /titolare/i);
+});
+
 test('informativa e termini con gli account accesi: avviso di bozza e righe dell’account in più', async () => {
   const { TESTI, TESTI_ACCOUNT } = await import('../../apps/hub/src/conto.js');
   _imposta({ account: 'accesi' }); _impostaConto();
