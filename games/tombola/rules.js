@@ -13,6 +13,12 @@
 // è di tutta la cartella e non cambia. Per questo ogni vincitore di ambo, terno, quaterna e cinquina porta la riga
 // (row, da 0 a 2): è un dato pubblico, come al tavolo dove chi grida il premio legge i suoi numeri.
 // Fonti: docs/gaming-hub/ricerca/varianti-regionali.md §2.10 e §4.1 n. 11.
+// La tombola è della prima cartella piena, anche quando un premio di riga è ancora in palio: con «No» succede (lo stesso
+// numero può chiudere la riga della cinquina e la cartella, oppure la cartella sulla riga della quaterna, che per la
+// cinquina non vale). Allora con quel numero si fanno i due premi; se la cinquina è ancora in palio quando esce la
+// tombola, resta senza nessuno: dopo la tombola si gioca solo per il tombolino. Con la regola di base non succede mai
+// (una riga arriva a cinque numeri prima che la cartella arrivi a quindici). Audit del 18/12/2026,
+// docs/qa/audit-giochi/feste.md.
 // Chi tiene il banco estrae i numeri (posto 0); gli altri segnano. Lo stato tiene l'ordine di estrazione deciso alla
 // mescolata: nessuno può sapere il prossimo numero tranne chi detiene lo stato (server o dispositivo-tavolo).
 import { shuffle } from '../../packages/engine/src/rng.js';
@@ -20,6 +26,13 @@ import { RuleError } from '../../packages/engine/src/match.js';
 
 export const PRIZES = Object.freeze(['ambo', 'terno', 'quaterna', 'cinquina', 'tombola']);
 const NEED = { ambo: 2, terno: 3, quaterna: 4, cinquina: 5 };
+/** Il premio in palio: il primo premio di riga non ancora fatto finché non c'è la tombola; poi la tombola; dopo la
+ *  tombola solo il tombolino (se si gioca), anche se un premio di riga è rimasto senza nessuno (variante «No»). */
+function inPalio(s){
+  const done = s.prizes.map((p) => p.prize);
+  if (done.includes('tombola')) return s.options.tombolino && !done.includes('tombolino') ? 'tombolino' : null;
+  return PRIZES.find((p) => !done.includes(p));
+}
 const colOf = (n) => (n === 90 ? 8 : Math.floor(n / 10));
 
 /** Quanti numeri riceve ogni cartella della serie in ogni colonna: 6×9, somma 15 per cartella, da 1 a 3 per casella. */
@@ -163,15 +176,13 @@ export default {
     const s = structuredClone(state);
     const last = s.bag[s.drawnCount++];
     const drawn = new Set(s.bag.slice(0, s.drawnCount));
-    const done = s.prizes.map((p) => p.prize);
-    const next = PRIZES.find((p) => !done.includes(p)) || (s.options.tombolino && !done.includes('tombolino') ? 'tombolino' : null);
-    if (next){
-      let win = winnersOf(next === 'tombolino' ? 'tombola' : next, s, drawn, last, bloccate(s, next));
-      if (next === 'tombolino'){                       // il tombolino non va a una cartella che ha già fatto tombola
-        const first = s.prizes.find((p) => p.prize === 'tombola').winners;
-        win = win.filter((w) => !first.some((f) => f.seat === w.seat && f.card === w.card));
-      }
-      if (win.length) s.prizes.push({ prize: next, number: last, draw: s.drawnCount, winners: win });
+    const next = inPalio(s);
+    const premio = (prize, win) => { if (win.length) s.prizes.push({ prize, number: last, draw: s.drawnCount, winners: win }); };
+    if (next && next !== 'tombola' && next !== 'tombolino') premio(next, winnersOf(next, s, drawn, last, bloccate(s, next)));
+    if (next && next !== 'tombolino') premio('tombola', winnersOf('tombola', s, drawn, last));      // la prima cartella piena, sempre
+    if (next === 'tombolino'){                         // il tombolino non va a una cartella che ha già fatto tombola
+      const first = s.prizes.find((p) => p.prize === 'tombola').winners;
+      premio('tombolino', winnersOf('tombola', s, drawn, last).filter((w) => !first.some((f) => f.seat === w.seat && f.card === w.card)));
     }
     const closing = s.options.tombolino ? 'tombolino' : 'tombola';
     if (s.prizes.some((p) => p.prize === closing) || s.drawnCount === 90) s.phase = 'over';
@@ -182,8 +193,7 @@ export default {
   view(s, seat){
     const drawnList = s.bag.slice(0, s.drawnCount);
     const drawn = new Set(drawnList);
-    const done = s.prizes.map((p) => p.prize);
-    const nextPrize = PRIZES.find((p) => !done.includes(p)) || (s.options.tombolino && !done.includes('tombolino') ? 'tombolino' : null);
+    const nextPrize = inPalio(s);
     const v = {
       phase: s.phase, seats: s.n, banco: s.banco,
       drawn: drawnList, last: drawnList.at(-1) ?? null, left: 90 - s.drawnCount,

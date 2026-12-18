@@ -76,7 +76,8 @@ export default {
     // il premio fatto con l'ultimo numero si annuncia una volta (13 §5) accanto al disco del numero, non sopra l'elenco
     // dei premi: la tombola di livello 3, gli altri di livello 2. Il segno c'è solo finché quel numero è l'ultimo uscito;
     // il premio che chiude la partita lo dice già la fine (livello 4)
-    const ora = v.last != null && st.table.phase !== 'fine' ? v.prizes.find((x) => x.number === v.last) : null;
+    // con lo stesso numero si possono fare due premi (cinquina e tombola, variante «No»): si annuncia il più alto
+    const ora = v.last != null && st.table.phase !== 'fine' ? v.prizes.filter((x) => x.number === v.last).at(-1) : null;
     const annuncio = ora ? scena({ livello: ora.prize === 'tombola' ? 3 : 2, titolo: PRIZE_NAMES[ora.prize], figura: ora.prize === 'tombola' ? 'coppa' : 'palline',
       sotto: seatsOf(ora).map((s) => nameOf(st, s)).join(', '), chiave: `tb-${ora.prize}-${ora.number}` }) : '';
     // sul telefono, sotto il numero, solo il premio in palio: una targhetta piatta, senza anello (valutazione 15)
