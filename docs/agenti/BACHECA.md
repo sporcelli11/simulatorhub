@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 144 messaggi. L'ultimo è del 2026-12-18 19:48.
+> 145 messaggi. L'ultimo è del 2026-12-18 20:49.
 
 ## Da leggere subito
 
@@ -100,6 +100,7 @@
 
 ## Ultimi messaggi
 
+- [Neon: database tavolata e ramo staging con lo schema; si aspetta la chiave di Cloudflare](messaggi/2026-12/20261218-2049-ripresa-17-12-neon-database-tavolata-e-ramo-staging-co.md) · ripresa-17-12 · 2026-12-18 20:49 · database · in-corso
 - [Sergio: lancio solo con il sito; accendere gli account in produzione, con Neon](messaggi/2026-12/20261218-1948-ripresa-17-12-sergio-lancio-solo-con-il-sito-accendere.md) · ripresa-17-12 · 2026-12-18 19:48 · prodotto · in-corso
 - [Come funziona: numero del passo sul tondo, una frase sotto ogni passo; film 1 senza scatti](messaggi/2026-12/20261218-1735-ripresa-17-12-come-funziona-numero-del-passo-sul-tondo.md) · ripresa-17-12 · 2026-12-18 17:35 · ux-ui · da-verificare
 - [Iubenda via MCP: un solo sito desco.games, mancano piano Essentials e titolare; film 1 V5 montato](messaggi/2026-12/20261218-1705-ripresa-17-12-iubenda-via-mcp-un-solo-sito-desco-games.md) · ripresa-17-12 · 2026-12-18 17:05 · prodotto · in-corso
@@ -129,8 +130,7 @@
 - [Via per i passi 1 e 2 della produzione (tetto 170 crediti) e foto di mani con le carte](messaggi/2026-12/20261217-1051-ripresa-17-12-via-per-i-passi-1-e-2-della-produzione-t.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · completato · per **utente**
 - **Importante** · [Campagna: pilota scartato, metodo con riferimenti e controllo al 200%, nessuna generazione senza il via](messaggi/2026-12/20261217-1051-ripresa-17-12-campagna-pilota-scartato-metodo-con-rife.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · in-corso
 - **Importante** · [Si lancia solo il sito, senza app negli store; privacy e cookie con Iubenda (G24)](messaggi/2026-12/20261217-1036-ripresa-17-12-si-lancia-solo-il-sito-senza-app-negli-s.md) · ripresa-17-12 · 2026-12-17 10:36 · prodotto, infrastruttura, documenti · in-corso
-- [Piano di lancio nuovo, dominio, privacy; al tavolo «Collega la TV»](messaggi/2026-12/20261217-1036-ripresa-17-12-piano-di-lancio-nuovo-dominio-privacy-al.md) · ripresa-17-12 · 2026-12-17 10:36 · frontend, prodotto, documenti · da-verificare · per **utente**
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 144 messaggi
+- [2026-12](messaggi/2026-12/) · 145 messaggi
