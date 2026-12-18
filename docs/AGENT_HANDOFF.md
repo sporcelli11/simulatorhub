@@ -2695,3 +2695,14 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   **Film 1 v8**: tocchi allineati. A1 rimontata con un solo tocco (fotogrammi 19-46 e 61-89 con 3 di passaggio) sul
   pulsante «Gioca» della pagina della Scopa, premuto sotto il dito; A3 con il sette di denari trascinato sotto il
   pollice fino al sette di coppe (presa valida, «Settebello»), TV registrata di nuovo con la stessa partita.
+
+- Passo 122 (18/12, notte). **Informativa completa nel sito.** Sergio ha attivato privacy@desco.games (inoltro di
+  Cloudflare Email Routing verso la sua casella: l'indirizzo personale non si scrive da nessuna parte). In
+  `apps/hub/src/conto.js` la costante `INFORMATIVA` (i due indirizzi di Iubenda del sito 4806632 e privacy@desco.games)
+  e `voceEsterna()`; sotto l'informativa in breve (`#/testi/privacy`) una riga «Per domande sui tuoi dati scrivi a
+  privacy@desco.games.» e i link «Informativa completa» e «Informativa sui cookie» (in un'altra scheda). In «Come
+  funziona» › Altro la voce «I tuoi dati in breve» (era «Informativa sui dati») e i due link; in fondo alla pagina
+  d'inizio, dopo «I più giocati», «Privacy», «Cookie», «Termini» in piccolo (`.piede-inizio`, fuori dal conto delle 25
+  parole). Il nome del titolare resta solo nell'informativa di Iubenda. Prova in `test/hub/conto.test.mjs`. Visto in
+  Chromium a 390 e 1280 px e controllato sul sito pubblicato; non visto su iPhone né sulla TV. `feacb50`.
+  Film 1 v8 approvato da Sergio («ora va bene»): la scena della scopa (A4) non si rifà.

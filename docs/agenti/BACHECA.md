@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 147 messaggi. L'ultimo è del 2026-12-18 21:44.
+> 148 messaggi. L'ultimo è del 2026-12-18 23:10.
 
 ## Da leggere subito
 
@@ -34,6 +34,7 @@
 
 ## Da verificare
 
+- [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 - [Come funziona: numero del passo sul tondo, una frase sotto ogni passo; film 1 senza scatti](messaggi/2026-12/20261218-1735-ripresa-17-12-come-funziona-numero-del-passo-sul-tondo.md) · ripresa-17-12 · 2026-12-18 17:35 · ux-ui · da-verificare
 - [G26: i 12 percorsi con account veri passano nel browser; due errori corretti](messaggi/2026-12/20261218-1632-ripresa-17-12-g26-i-12-percorsi-con-account-veri-passa.md) · ripresa-17-12 · 2026-12-18 16:32 · prove · da-verificare
 - [G26: server e pagine degli account per aprire un tavolo pubblicati (account ancora spenti)](messaggi/2026-12/20261218-1601-ripresa-17-12-g26-server-e-pagine-degli-account-per-ap.md) · ripresa-17-12 · 2026-12-18 16:01 · backend · da-verificare
@@ -101,6 +102,7 @@
 
 ## Ultimi messaggi
 
+- [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 - [Iubenda: il titolare c'è; il contatto privacy@desco.games va attivato prima di mettere i link nel sito](messaggi/2026-12/20261218-2144-ripresa-17-12-iubenda-il-titolare-c-e-il-contatto-priv.md) · ripresa-17-12 · 2026-12-18 21:44 · prodotto · in-corso
 - [Staging degli account pronto tranne la pubblicazione: aspetta Workers Builds e le email di desco.games](messaggi/2026-12/20261218-2105-ripresa-17-12-staging-degli-account-pronto-tranne-la-p.md) · ripresa-17-12 · 2026-12-18 21:05 · infrastruttura · bloccato
 - [Neon: database tavolata e ramo staging con lo schema; si aspetta la chiave di Cloudflare](messaggi/2026-12/20261218-2049-ripresa-17-12-neon-database-tavolata-e-ramo-staging-co.md) · ripresa-17-12 · 2026-12-18 20:49 · database · in-corso
@@ -130,8 +132,7 @@
 - **Importante** · [Informativa nell'app con quattro frasi non vere e pagine vecchie ancora nel sito: serve il via](messaggi/2026-12/20261217-1120-ripresa-17-12-informativa-nell-app-con-quattro-frasi-n.md) · ripresa-17-12 · 2026-12-17 11:20 · frontend, infrastruttura, testi · completato · per **utente**
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
 - [Campagna: passi 1 e 2 su Higgsfield con il via di Sergio (tetto 170 crediti)](messaggi/2026-12/20261217-1057-ripresa-17-12-campagna-passi-1-e-2-su-higgsfield-con-i.md) · ripresa-17-12 · 2026-12-17 10:57 · prodotto · completato
-- [Via per i passi 1 e 2 della produzione (tetto 170 crediti) e foto di mani con le carte](messaggi/2026-12/20261217-1051-ripresa-17-12-via-per-i-passi-1-e-2-della-produzione-t.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · completato · per **utente**
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 147 messaggi
+- [2026-12](messaggi/2026-12/) · 148 messaggi

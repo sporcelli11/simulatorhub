@@ -122,7 +122,7 @@
       "titolo": "Produzione del film 1",
       "fase": "dopo",
       "priorita": "media",
-      "stato": "bloccata",
+      "stato": "fatta",
       "scadenza": "2026-12-20",
       "chi": "Direttore creativo",
       "dipende": [
@@ -130,7 +130,7 @@
         "VIS-7"
       ],
       "risultato": "",
-      "nota": "Sergio ha deciso di aspettare (G25): prima i tre video con le registrazioni vere. Poi serve il suo via con la stima (circa 220 crediti) e il parere di un legale sulle persone generate."
+      "nota": "Film 1 «Ne manca una» v8 (18/12): scene di Higgsfield con il telefono e la TV di Desco montati sopra, tocchi allineati ai pulsanti veri. Approvato da Sergio il 18/12. File fuori dal repository."
     },
     {
       "id": "VIS-9",
@@ -151,14 +151,14 @@
       "titolo": "Film 2, 3 e 4 della campagna",
       "fase": "dopo",
       "priorita": "media",
-      "stato": "da-fare",
+      "stato": "attesa-approvazione",
       "scadenza": "2027-01-06",
       "chi": "Direttore creativo",
       "dipende": [
         "VIS-8"
       ],
       "risultato": "",
-      "nota": "Dopo aver visto come va il film 1."
+      "nota": "Film 1 approvato il 18/12. Proposti a Sergio: film 3 «Il tabellone» (Tombola, 5 scene, circa 335 crediti) prima del film 2 «Non si guarda» (4 scene, circa 270), perché il primo vale solo fino al 6 gennaio. Nessuna generazione senza il suo sì."
     },
     {
       "id": "VIS-11",
