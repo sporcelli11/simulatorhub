@@ -19,6 +19,8 @@ sono solo gli script: schermate, video e suoni non entrano nel repository.
 - `ad.html?v=a|b` (annuncio reel di 11,6 s con due attacchi: «Il mazzo è rimasto a casa.», «A Natale si gioca a
   carte.») e `ad3.html` (annuncio «Chi è lontano gioca lo stesso.», 9,9 s): stesso linguaggio, più corti, per il test
   degli attacchi.
+- `cattura5.mjs <cartella>` (Tombola in quattro: il banco estrae dal telefono, fermi a 1, 2, 3, 6… estrazioni e alla
+  fine) e `adt.html` (annuncio di Natale con la Tombola, 12,5 s, immagini in `web/t`).
 - `carosello.html?s=1..7` e `carosello.mjs <cartella>`: le sette schede del carosello di spiegazione (1080×1350) con le
   schermate vere in `web/k` (copiate da `cap/`, `cap3/`, `cap4/`).
 - `rendi.mjs <uscita.mp4|cartella> [fps] [da] [a] [tempi dei fermi]`, con `PAGINA=v1.html`: apre la scena in Chromium

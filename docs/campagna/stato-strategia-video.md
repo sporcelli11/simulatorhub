@@ -378,3 +378,14 @@ chiedono prima il suo via con la stima dei crediti.
 **Non verificato**: nessuno dei materiali è stato visto su un telefono vero o dentro Instagram e TikTok; il QR nella
 scheda 4 e nell'annuncio porta all'indirizzo di prova e va rifatto quando c'è il dominio.
 
+**Correzione di Sergio (18/12).** L'annuncio di Natale deve far vedere la Tombola, non la Briscola. Rifatto:
+`desco-annuncio-natale-tombola.mp4` (12,5 s) con catture vere della Tombola (`cattura5.mjs`): «A Natale si gioca a
+tombola.», «Quest’anno sulla TV.», «La TV è il tabellone.», «Il telefono è la tua cartella.» (il banco tocca «Estrai»
+due volte), «Tombola!» con «Tombola di Paolo» sulla TV, poi i giochi delle feste. Regola che ne viene: **ogni annuncio
+mostra il gioco di cui parla**.
+
+**Annunci con Higgsfield.** Sergio vuole annunci virali fatti con Higgsfield nello stesso concetto. Proposta: scene
+girate con l'AI solo per le persone e l'emozione (mai schermi leggibili: telefoni di spalle o fuori fuoco), e il
+prodotto sempre con le schermate vere montate in locale. Prezzi letti il 18/12: immagine chiave 1 credito, prova 5 s a
+480p 15 crediti, 5 s a 1080p 80 crediti (Seedance 2.5). Si aspetta il via di Sergio sul pilota.
+

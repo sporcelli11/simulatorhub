@@ -1,0 +1,55 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "./three/build/three.module.js" } }</script></head><body><script type="module">
+import * as D from './lib.js';
+const { THREE, PI, ORO, lerp, io, out, inn, back, seg, kf, rnd, suono, SLOT, PW, PH, suTel, suTv } = D;
+// Annuncio di Natale con la Tombola vera: tabellone sulla TV, cartelle sui telefoni, il banco estrae dal telefono.
+const TVN = ['1', '2', '3', '6', '10', '15', '20', '30', 'fine'], TELN = ['1', '6', '15', '20', '30', 'fine'];
+const T = await D.carica('t', [...TVN.map((n) => 'tv-' + n), ...[0, 1, 2, 3].flatMap((i) => TELN.map((n) => `tel${i}-${n}`))]);
+await D.pronto();
+const E1 = 5.45, E2 = 6.35, FINE_T = 7.4, FINE = 8.5, CORSA = 8.9, CHIUDE = 10.05;
+const TV_T = [3.55, 3.8, 4.05, 4.3, 4.55, E1, E2, FINE_T], TEL_T = [4.3, 4.55, E1, E2, FINE_T];
+const tv = D.creaTv(TVN.map((n) => T['tv-' + n]));
+const tel = [0, 1, 2, 3].map((i) => D.creaTelefono(TELN.map((n) => T[`tel${i}-${n}`])));
+const R = rnd(5);
+const NUM = ['90', '7', '33', '47', '22', '61', '13'];
+const nums = NUM.map((s, i) => { const m = D.parola(s, i % 2 ? D.PANNA : ORO); D.scene.add(m); return m; });
+const casa = NUM.map((_, i) => [lerp(-1.25, 1.25, (i + .5) / NUM.length) + (R() - .5) * .15, -1.1 + (i % 2 ? -.55 : .25) + (R() - .5) * .3, .4 + R() * .6, (R() - .5) * .5]);
+D.blocco([[['A'], ['Natale']], [['si'], ['gioca']], [['a'], ['tombola.', ORO]]], { y: 1.15, misura: .46, da: .1, a: 1.3 });
+D.blocco([[['Quest’anno']], [['sulla'], ['TV.', ORO]]], { y: 1.2, misura: .46, da: 1.42, a: 2.5 });
+D.blocco([[['La'], ['TV', ORO]], [['è'], ['il'], ['tabellone.']]], { y: 1.83, misura: .32, da: 3.15, a: 4.75 });
+D.blocco([[['Il'], ['telefono', ORO]], [['è'], ['la'], ['tua'], ['cartella.']]], { y: 1.83, misura: .29, da: 4.85, a: 7.25 });
+D.blocco([[['Tombola!', ORO]]], { y: 1.75, misura: .5, da: 7.4, a: 8.35 });
+const GIOCHI = ['Tombola', 'Mercante in fiera', 'Sette e mezzo', 'Quiz delle feste', 'Briscola', 'Scopa'];
+const corsa = GIOCHI.map((s, i) => { const m = D.parola(s, i % 2 ? ORO : D.PANNA); D.scene.add(m); suono(CORSA + i * .17, 'colpo', { vol: .34, f: 110 }); return m; });
+NUM.forEach((_, i) => suono(.1 + i * .07, 'tocco'));
+suono(1.3, 'fruscio', { d: .5, f0: 2500, f1: 500, vol: .18 }); suono(2.5, 'fruscio', { d: .7, f0: 300, f1: 3500, vol: .24 }); suono(3.2, 'colpo', { vol: .5, f: 70 }); suono(3.2, 'accordo');
+TV_T.slice(0, 5).forEach((t, j) => suono(t, 'colpo', { vol: .3, f: 140 + j * 15 }));
+[E1, E2].forEach((t, j) => { suono(t - .08, 'tocco'); suono(t, 'arrivo', { f: [659, 784][j] }); });
+suono(FINE_T, 'accordo'); suono(FINE_T, 'colpo', { vol: .5, f: 80 });
+suono(FINE - .1, 'fruscio', { d: .5, f0: 3000, f1: 300, vol: .22 }); suono(CHIUDE, 'fine');
+const ESTRAI = [200, 600];
+
+D.pagina((t) => {
+  D.camera(t, [3.2, E1, E2, FINE_T]);
+  nums.forEach((m, i) => {
+    m.visible = t < 2.3; if (!m.visible) return;
+    const [x, y, z, r] = casa[i], k = back(seg(t, .05 + i * .07, .5 + i * .07)), via = inn(seg(t, 1.3 + i * .04, 1.95 + i * .04));
+    m.position.set(x + via * x * 1.5, lerp(-4.5, y, k) - via * 4, z); m.rotation.set(0, 0, r * (1 - k * .6));
+    m.scale.setScalar(Math.min(.8, 1.9 / m.userData.w) * (.9 + .1 * Math.sin(t * 3 + i)));
+  });
+  const e = seg(t, 2.5, 3.2), u = inn(seg(t, FINE, FINE + .45));
+  tv.g.visible = t >= 2.5 && t < FINE + .45;
+  tv.g.position.set(0, lerp(4.4, .66, out(e)) + u * .6, -u * 6); tv.g.scale.setScalar((1 - u * .8) * (1 + .04 * io(seg(t, FINE_T, FINE_T + .3)))); tv.g.rotation.set((1 - out(e)) * .5, Math.sin(t * .6) * .035, 0);
+  D.mostra(tv.schermi, t, TV_T); D.luce(tv.rif, seg(t, 3.2, 4.0));
+  tel.forEach((p, i) => {
+    const su = back(seg(t, 2.7 + i * .08, 3.25 + i * .08)), giu = inn(seg(t, FINE - .2 + i * .04, FINE + .35 + i * .04));
+    const att = i === 0 ? io(seg(t, 4.9, 5.25)) * (1 - io(seg(t, 6.6, 6.95))) : i === 3 ? io(seg(t, 7.0, 7.35)) * (1 - io(seg(t, 8.1, 8.4))) : 0;
+    p.g.visible = t >= 2.7 && t < FINE + .5; p.an.material.opacity = 0;
+    p.g.position.set(lerp(SLOT[i], SLOT[i] * .3, att), lerp(-4.6, -1.35, su) - giu * 4 - att * .2, .35 + att);
+    p.g.rotation.set(lerp(-.22, -.06, att) + (1 - su) * .8, Math.sin(t * .9 + i) * .04, (i - 1.5) * -.03 * (1 - att)); p.g.scale.setScalar(lerp(1.62, 2.1, att));
+    D.mostra(p.schermi, t, TEL_T);
+    if (i === 0) { D.tocco(p.an, t, E1 - .1, ...suTel(...ESTRAI)); if (t > E2 - .3) D.tocco(p.an, t, E2 - .1, ...suTel(...ESTRAI)); }
+  });
+  corsa.forEach((m, i) => { const t0 = CORSA + i * .17, k = seg(t, t0, t0 + .17); m.visible = t >= t0 && t < t0 + .17; m.position.set(0, .35, 1.5); m.scale.setScalar(Math.min(.62, 2.7 / m.userData.w) * lerp(1.18, 1, out(k))); });
+  D.chiusura(t, CHIUDE);
+}, 12.5);
+</script></body></html>
