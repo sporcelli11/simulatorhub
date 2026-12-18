@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 150 messaggi. L'ultimo è del 2026-12-18 23:43.
+> 151 messaggi. L'ultimo è del 2026-12-19 00:17.
 
 ## Da leggere subito
 
@@ -34,6 +34,7 @@
 
 ## Da verificare
 
+- [QR e scritte portano a desco.games; «Schermo intero» su telefono e tablet](messaggi/2026-12/20261219-0017-ripresa-17-12-qr-e-scritte-portano-a-desco-games-scher.md) · ripresa-17-12 · 2026-12-19 00:17 · prodotto · da-verificare
 - [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 - [Come funziona: numero del passo sul tondo, una frase sotto ogni passo; film 1 senza scatti](messaggi/2026-12/20261218-1735-ripresa-17-12-come-funziona-numero-del-passo-sul-tondo.md) · ripresa-17-12 · 2026-12-18 17:35 · ux-ui · da-verificare
 - [G26: i 12 percorsi con account veri passano nel browser; due errori corretti](messaggi/2026-12/20261218-1632-ripresa-17-12-g26-i-12-percorsi-con-account-veri-passa.md) · ripresa-17-12 · 2026-12-18 16:32 · prove · da-verificare
@@ -102,6 +103,7 @@
 
 ## Ultimi messaggi
 
+- [QR e scritte portano a desco.games; «Schermo intero» su telefono e tablet](messaggi/2026-12/20261219-0017-ripresa-17-12-qr-e-scritte-portano-a-desco-games-scher.md) · ripresa-17-12 · 2026-12-19 00:17 · prodotto · da-verificare
 - [Staging: account accesi, database e email pronti; tocca alle prove B11](messaggi/2026-12/20261218-2343-ripresa-17-12-staging-account-accesi-database-e-email.md) · ripresa-17-12 · 2026-12-18 23:43 · infrastruttura · in-corso
 - [Staging collegato a Workers Builds: si pubblica a ogni push sul ramo](messaggi/2026-12/20261218-2330-ripresa-17-12-staging-collegato-a-workers-builds-si-pu.md) · ripresa-17-12 · 2026-12-18 23:30 · infrastruttura · in-corso
 - [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
@@ -131,8 +133,7 @@
 - [Campagna: sei fotogrammi chiave e confronto dei modelli video consegnati (106,75 crediti)](messaggi/2026-12/20261217-1128-ripresa-17-12-campagna-sei-fotogrammi-chiave-e-confron.md) · ripresa-17-12 · 2026-12-17 11:28 · prodotto · da-verificare · per **utente**
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 - **Importante** · [Organizzazione in cinque dipartimenti verso il lancio: schede, sottoagenti, attività e cruscotto](messaggi/2026-12/20261217-1120-ripresa-17-12-organizzazione-in-cinque-dipartimenti-ve.md) · ripresa-17-12 · 2026-12-17 11:20 · documenti, prodotto · completato
-- **Importante** · [Informativa nell'app con quattro frasi non vere e pagine vecchie ancora nel sito: serve il via](messaggi/2026-12/20261217-1120-ripresa-17-12-informativa-nell-app-con-quattro-frasi-n.md) · ripresa-17-12 · 2026-12-17 11:20 · frontend, infrastruttura, testi · completato · per **utente**
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 150 messaggi
+- [2026-12](messaggi/2026-12/) · 151 messaggi

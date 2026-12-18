@@ -2715,3 +2715,14 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   (registrazione con il codice via email, accesso, tavolo con gli amici, cambio email, cancellazione), poi la produzione.
   Errore mio: il commit `3c30d8e` è partito con una prova rossa (la guardia «account spenti ovunque»), corretta subito in
   `fa964a2`; le pubblicazioni di quel commit sono andate a buon fine e la produzione non è cambiata.
+
+- Passo 124 (18/12, notte). **QR e scritte su desco.games, «Schermo intero».** Sergio ha visto sulla TV «oppure apri
+  simulatorhub….workers.dev» e un QR verso il vecchio indirizzo. Lavoro di un agente PRD in un worktree (`f24e3d9`),
+  unito e pubblicato qui. Il Worker rimanda con un 301 le pagine chieste sul vecchio indirizzo della produzione verso
+  https://desco.games (variabile `INDIRIZZO_PUBBLICO` solo nelle `vars` della produzione; restano fuori API, WebSocket,
+  file, ricevitore Cast e app Android). Le pagine danno desco.games in QR, inviti, leghe, abbinamento della TV e frasi
+  «apri …» (`apps/hub/src/indirizzo.js`). Voce «Schermo intero» / «Esci dallo schermo intero» nel menu ⋯ del tavolo e in
+  «Come funziona › Altro», solo su telefoni e tablet con la Fullscreen API, mai su TV, app e iPhone
+  (`apps/hub/src/schermo-intero.js`). Da Sergio: l'indirizzo del ricevitore nella console di Google Cast (passi A3 di
+  `docs/lancio/piano-di-lancio.md` §3). Effetto: chi passa dal vecchio indirizzo perde sul nuovo il nome, l'animale e il
+  cammino salvati sul telefono. Non verificati: il 301 sul Worker vero, iPhone, Safari su iPad, Chromium 94 delle TV.
