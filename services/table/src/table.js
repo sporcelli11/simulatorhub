@@ -10,7 +10,7 @@
 //   coppie { coppie: [[id, id], [id, id]] } · conferma-posto { id, si } · ritmo { ritmo: 'normale' | 'calmo' } · continua {} (con «calmo», dopo una presa); da un
 //   sostituto { si } (computer al posto di chi manca) · tempo { tempo: 0 | 30 | 60 } (secondi per mossa) · da un
 //   telefono che non è al tavolo, durante la partita: posto { id, key, name } (chiede il posto scollegato id) · codice
-//   { codice, key } (il codice del posto)
+//   { codice, key } (il codice del posto) · collega-tv { schermo } (il capotavola abbina la TV con il suo codice di 4 lettere)
 // Risposta: handle() → { ok, error?, changed } ; poi chi ospita manda a ogni collegamento stateFor(table, att).
 // Chi ospita sa chi è collegato (online: insieme degli id dei giocatori) e lo passa a handle e stateFor; quando i
 // collegamenti cambiano chiama presence(), e punta la sveglia su wakeAt() (mossa del computer, capotavola assente).
@@ -26,6 +26,17 @@
 // Le mosse «di servizio» (avanti: ridare le carte; chiudi: chiudere la partita) che le regole danno a più posti le fa
 // uno solo, come al tavolo vero dove le carte le dà uno: il capotavola se è collegato, altrimenti il primo giocatore
 // vero collegato. Se le regole le danno a un posto solo (il banco del Sette e mezzo), restano a quel posto.
+//
+// Account e tavoli (G26, docs/piattaforma/10-account-e-tavoli.md): chi ospita può creare il tavolo con un proprietario
+// (table.proprietario, l'id dell'utente che l'ha aperto, letto dal server) e «da solo» (table.solo: aperto da un ospite
+// quando per i tavoli con gli amici serve l'account). Il proprietario non esce mai nelle viste. Quando il suo telefono
+// si presenta (ciao) torna capotavola; se manca, il passaggio dopo capoAwayMs resta come prima. Lo stesso account su
+// un altro dispositivo riprende il suo posto se quello di prima non è collegato (mai per gli ospiti: att.utente lo mette
+// solo il server). Al tavolo da solo il server non fa sedere una seconda persona; computer e TV sì.
+// Collegare la TV (§5): il capotavola manda collega-tv { schermo } con il codice che la TV mostra; chi ospita passa
+// schermi = { collega(codice, tavolo) } → 'fatto' | 'non-trovato' | 'nessuna-tv' (online il Durable Object «Schermo»,
+// services/table/src/schermo.js; in sviluppo la mappa in memoria). Dopo TABLE_LIMITS.collegaTentativi codici sbagliati il
+// tavolo non ne prova altri: la TV si collega con il codice del tavolo.
 //
 // Leghe tra amici (docs/gaming-hub/leghe/01-progetto.md §4): il capotavola che è in una lega può far giocare il tavolo
 // per quella lega. Chi ospita passa leghe = { info(code, keyHash), registra(code, rapporto) } (online i Durable Object
@@ -74,7 +85,7 @@ import { reazioneValida, REAZIONE_MS, REAZIONE_OGNI_MS } from '../../../packages
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000,
-  numeriMs: 1500, dopoPausaMs: 500 });
+  numeriMs: 1500, dopoPausaMs: 500, collegaTentativi: 10 });
 /** Il ritmo del tavolo (01-voce-degli-utenti.md §6.1, voce 28; schema P12): lo sceglie il capotavola prima della
  *  partita e lo vedono tutti. Il numero moltiplica le attese del computer (qui) e, sui telefoni e sulla TV, le pause
  *  dei fotogrammi e il tempo in vista delle scene (apps/hub/src/coda.js, FATTORE_RITMO: la prova controlla che siano
@@ -103,11 +114,17 @@ export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';          // senza I e O
 export const CODE_LENGTH = 5;
 export const isCode = (c) => typeof c === 'string' && c.length === CODE_LENGTH && [...c].every((x) => CODE_ALPHABET.includes(x));
 
-export function newCode(randomInt = (n) => { const b = new Uint32Array(1); globalThis.crypto.getRandomValues(b); return b[0] % n; }){
+export function newCode(randomInt = (n) => { const b = new Uint32Array(1); globalThis.crypto.getRandomValues(b); return b[0] % n; }, n = CODE_LENGTH){
   let out = '';
-  for (let i = 0; i < CODE_LENGTH; i++) out += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+  for (let i = 0; i < n; i++) out += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
   return out;
 }
+/** Il codice di abbinamento della TV (G26, 10-account-e-tavoli.md §5): 4 lettere dello stesso alfabeto, valido
+ *  SCHERMO_DURATA_MS. Diverso per lunghezza dal codice del tavolo, così non si confondono. */
+export const SCHERMO_LENGTH = 4;
+export const SCHERMO_DURATA_MS = 10 * 60 * 1000;
+export const isCodiceSchermo = (c) => typeof c === 'string' && c.length === SCHERMO_LENGTH && [...c].every((x) => CODE_ALPHABET.includes(x));
+export const nuovoCodiceSchermo = (randomInt) => newCode(randomInt, SCHERMO_LENGTH);
 
 const sha256 = async (s) => Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (x) => x.toString(16).padStart(2, '0')).join('');
 export const hashKey = (key) => sha256(`tavolo:${key}`);
@@ -140,6 +157,11 @@ const humans = (t) => t.members.filter((m) => !m.bot);
 // t.capo manca nei tavoli salvati prima del passaggio del ruolo, ed è vecchio se il capotavola è uscito: allora vale
 // il primo giocatore vero, come sempre.
 export const capoOf = (t) => humans(t).find((m) => m.id === t.capo) || humans(t)[0] || null;
+/** Il posto del proprietario del tavolo (G26) che si presenta torna capotavola, se non lo è già un suo posto. */
+function proprietarioTorna(t, me){
+  if (!t.proprietario || me.utente !== t.proprietario || capoOf(t)?.utente === t.proprietario) return;
+  t.capo = me.id; t.away = null;
+}
 /** Chi ha lasciato la partita («lascia») resta al suo posto come computer con il suo nome fino alla fine. Dalla
  *  partita dopo è un computer come gli altri, con un nome da computer: il capotavola lo può togliere. */
 function sistemaLasciati(t){
@@ -541,7 +563,7 @@ function iniziaPartita(table, games, now){
 
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
  *  online: id dei giocatori collegati (per le mosse di servizio); senza, le mosse di servizio sono del capotavola. */
-export async function handle(table, att, msg, { games, now = Date.now(), online, leghe = null, segretoSfida = '' } = {}){
+export async function handle(table, att, msg, { games, now = Date.now(), online, leghe = null, schermi = null, segretoSfida = '' } = {}){
   if (!msg || typeof msg !== 'object') return fail('messaggio', 'Messaggio non valido.');
   table.touchedAt = now;
   if (msg.t === 'ciao'){
@@ -552,8 +574,16 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     const name = cleanName(msg.name);
     // G14: il filtro delle parole offensive (packages/giocatore/src/nomi.js); il nome lo vedono tutti, anche sulla TV
     if (name && nomeOffensivo(name)) return fail('nome', 'Questo nome non va bene: scegline un altro.');
+    // G26: lo stesso account da un altro dispositivo riprende il suo posto, se quello di prima non è collegato (senza
+    // codice del posto: la persona l'ha dimostrata il server con la sessione). Mai per gli ospiti; e solo se chi ospita
+    // dice chi è collegato (senza online, come per «Eri seduto qui?», nessun posto si riprende).
+    if (!me && att.utente && online){
+      const suo = table.members.find((m) => !m.bot && m.utente === att.utente && !online.has(m.id));
+      if (suo){ passaPosto(table, suo, keyHash); me = suo; }
+    }
     if (!me){
       if (table.sfida) return fail('sfida', 'Questo tavolo è una sfida del giorno: si gioca da soli.');
+      if (table.solo && humans(table).length >= 1) return fail('tavolo-solo', 'A questo tavolo si gioca da soli contro il computer: non si siede nessun altro.');
       // chi arriva tardi: durante la partita aspetta; a partita finita entra e si siede alla prossima («ancora»)
       if (table.phase === 'partita' || table.mescola) return fail('iniziata', 'La partita è già iniziata: ti siedi appena finisce.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} giocatori.`);
@@ -578,6 +608,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     // rientrato a partita in corso con un'altra sessione dello stesso account: per il suo posto vale quella nuova
     const seat = table.phase === 'partita' ? table.seats.indexOf(me.id) : -1;
     if (seat >= 0 && me.utente && table.posti?.[seat]?.utente === me.utente) table.posti[seat] = { ...table.posti[seat], sessione: me.sessione };
+    proprietarioTorna(table, me);
     att.id = me.id; delete att.chiede;
     return done();
   }
@@ -749,6 +780,22 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       table.lega = { code: info.code, nome: info.nome, giochi: info.giochi, fine: typeof info.fine === 'number' ? info.fine : null, inizio: typeof info.inizio === 'number' ? info.inizio : null, formula: typeof info.formula === 'string' ? info.formula : 'punti' };
       return done();
     }
+    // G26: la TV mostra un codice di 4 lettere; il capotavola lo scrive e il tavolo le dice dove andare. Risposta solo a
+    // chi l'ha chiesto (risposta: { t: 'tv-collegata' }); dopo la TV arriva come ogni TV (table.tv)
+    case 'collega-tv': {
+      if (!capo) return fail('capotavola', 'Solo il capotavola collega la TV.');
+      if (!schermi) return fail('tv-online', 'Qui la TV si collega con il codice del tavolo.');
+      if ((table.sbagliTv || 0) >= TABLE_LIMITS.collegaTentativi) return fail('tv-tentativi', 'Troppi codici sbagliati: sulla TV scrivi il codice del tavolo.');
+      const codice = typeof msg.schermo === 'string' ? msg.schermo.trim().toUpperCase() : '';
+      let esito = 'non-trovato';
+      if (isCodiceSchermo(codice)){
+        try { esito = await schermi.collega(codice, table.code); } catch { return fail('tv-non-risponde', 'La TV non risponde: riprova tra poco.'); }
+      }
+      if (esito === 'fatto') return { ok: true, changed: false, risposta: { t: 'tv-collegata' } };
+      if (esito === 'nessuna-tv') return fail('tv-assente', 'La TV non è più collegata. Riapri Desco sulla TV e scrivi il codice nuovo.');
+      table.sbagliTv = (table.sbagliTv || 0) + 1;      // non esce nelle viste; chi ospita lo salva con il tavolo
+      return fail('tv-codice', 'Il codice è sbagliato o è scaduto. Guarda quello che mostra la TV adesso.');
+    }
     case 'sostituto': {
       if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
@@ -903,6 +950,8 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   // orologi dei telefoni non sono quello del tavolo); l'ultima mossa fatta dal computer a tempo scaduto (n le conta)
   if (table.phase === 'partita' && table.scade) out.table.scade = { seat: table.scade.seat, restano: Math.max(0, table.scade.at - now) };
   if (table.phase === 'partita' && table.scaduto) out.table.scaduto = table.scaduto;
+  // G26: al tavolo da solo non si invita nessuno (la pagina non mostra «Invita»); il proprietario non esce mai
+  if (table.solo) out.table.solo = true;
   // chi ha lasciato la partita per ultimo (n li conta): i telefoni e la TV lo dicono una volta
   if (table.lasciato) out.table.lasciato = table.lasciato;
   // le reazioni ancora da mostrare (G14): il numero n dice alla TV quali ha già visto

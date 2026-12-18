@@ -1,0 +1,29 @@
+// Apertura di un tavolo (G26, docs/piattaforma/10-account-e-tavoli.md §3): che cosa decide POST /api/tavoli. La stessa
+// logica nel Worker (services/signal/src/worker.js) e nel server di sviluppo (dev-server.js). Senza import: il Worker
+// la usa anche per gli ospiti, che non caricano l'API.
+//
+// Corpo facoltativo { modo: 'amici' | 'computer' } (vuoto, come mandano le pagine di prima: 'amici').
+// - apertura 'liberi' (oggi): come prima; se c'è un account confermato con i consensi è il proprietario.
+// - apertura 'account': 'amici' chiede un account (401 serve-account); 'computer' da ospite apre un tavolo da solo.
+
+export const MODI_TAVOLO = Object.freeze(['amici', 'computer']);
+export const CORPO_TAVOLO_MAX = 1024;
+
+/** Il modo dal corpo della richiesta. → { modo } oppure { status, error } */
+export function leggiModo(testo){
+  if (testo == null || !String(testo).trim()) return { modo: 'amici' };
+  if (String(testo).length > CORPO_TAVOLO_MAX) return { status: 413, error: 'troppo-grande' };
+  let corpo; try { corpo = JSON.parse(testo); } catch { return { status: 400, error: 'json' }; }
+  if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) return { status: 400, error: 'json' };
+  const modo = corpo.modo ?? 'amici';
+  return MODI_TAVOLO.includes(modo) ? { modo } : { status: 400, error: 'modo' };
+}
+
+/**
+ * Che tavolo nasce. utente: l'id dell'account confermato con i consensi di oggi, letto dal server, oppure null.
+ * → { proprietario, solo } oppure { status: 401, error: 'serve-account' }
+ */
+export function decidiTavolo({ apertura, modo, utente }){
+  if (apertura === 'account' && modo === 'amici' && !utente) return { status: 401, error: 'serve-account' };
+  return { proprietario: utente || null, solo: apertura === 'account' && !utente };
+}

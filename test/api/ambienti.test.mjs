@@ -16,8 +16,8 @@ const AMBIENTI = ['staging', 'sviluppo'];
 /** Le classi che il Worker esporta per Cloudflare: i suoi Durable Object. */
 const classi = Object.entries(worker).filter(([nome, v]) => nome !== 'default' && typeof v === 'function' && /^class\b/.test(Function.prototype.toString.call(v))).map(([nome]) => nome).sort();
 
-test('il Worker esporta Room, Table e Lega: ognuna ha il suo binding e la sua migrazione al livello principale', () => {
-  assert.deepEqual(classi, ['Lega', 'Room', 'Table']);
+test('il Worker esporta Room, Table, Lega e Schermo: ognuna ha il suo binding e la sua migrazione al livello principale', () => {
+  assert.deepEqual(classi, ['Lega', 'Room', 'Schermo', 'Table']);
   const legate = conf.durable_objects.bindings.map((b) => b.class_name).sort();
   assert.deepEqual(legate, classi, 'ogni classe esportata ha un binding, e nessun binding punta a una classe che non c’è');
   const tag = conf.migrations.map((m) => m.tag);

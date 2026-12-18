@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { leggiConfig, statoConfig, ConfigError, segretoBuono, leggiFileVariabili, leggiMittente, TURNSTILE_PROVA } from '../../services/api/src/config.js';
+import { leggiConfig, statoConfig, ConfigError, segretoBuono, leggiFileVariabili, leggiMittente, TURNSTILE_PROVA, aperturaTavoli } from '../../services/api/src/config.js';
 
 const SEGRETO = 'q7Vb9kLm2Xr4Tz8Wn5Pc3Hd6Jf1Gs0Ya';
 const rl = { limit: async () => ({ success: true }) };
@@ -43,6 +43,23 @@ test('config: in produzione niente email «registro», niente http; con tutto a 
   assert.equal(svil.limiti.veri, false);              // in sviluppo i limiti in memoria vanno bene
   assert.equal(svil.auth.url, 'http://localhost:8787');
   assert.match(problemi({ ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://desco.example' }).join(), /localhost/);
+});
+
+test('config: TAVOLI_APERTURA (G26) vale «account» con gli account accesi e «liberi» senza; «account» senza account è un errore', () => {
+  const svil = { ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://localhost:8787', EMAIL_PROVIDER: 'registro' };
+  assert.equal(leggiConfig({ APP_ENV: 'produzione' }).tavoli.apertura, 'liberi', 'oggi: account spenti, tavoli come prima');
+  assert.equal(leggiConfig(svil).tavoli.apertura, 'account');
+  assert.equal(leggiConfig({ ...svil, TAVOLI_APERTURA: 'liberi' }).tavoli.apertura, 'liberi', '«liberi» si può sempre forzare');
+  assert.equal(leggiConfig({ APP_ENV: 'produzione', TAVOLI_APERTURA: 'liberi' }).tavoli.apertura, 'liberi');
+  assert.equal(leggiConfig({ ...svil, TAVOLI_APERTURA: 'account' }).tavoli.apertura, 'account');
+  assert.match(problemi({ APP_ENV: 'produzione', TAVOLI_APERTURA: 'account' }).join(), /TAVOLI_APERTURA=account chiede ACCOUNTS=accesi/);
+  assert.match(problemi({ APP_ENV: 'produzione', TAVOLI_APERTURA: 'aperti' }).join(), /TAVOLI_APERTURA/);
+  // la lettura leggera del Worker: fallisce chiusa (account) e dice il problema
+  assert.deepEqual(aperturaTavoli({}), { apertura: 'liberi', problema: null });
+  assert.deepEqual(aperturaTavoli({ ACCOUNTS: 'accesi' }), { apertura: 'account', problema: null });
+  assert.equal(aperturaTavoli({ TAVOLI_APERTURA: 'account' }).apertura, 'account');
+  assert.ok(aperturaTavoli({ TAVOLI_APERTURA: 'account' }).problema);
+  assert.equal(aperturaTavoli({ ACCOUNTS: 'accesi', TAVOLI_APERTURA: 'boh' }).apertura, 'account');
 });
 
 test('config: segreti deboli rifiutati; i messaggi non contengono mai il valore', () => {

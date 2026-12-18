@@ -1,7 +1,8 @@
 // Pubblicazione su Cloudflare (opzione A, docs/DECISIONI.md): un Worker che serve le pagine costruite (dist/), le
 // stanze della segnalazione e dell'archivio sportivo (Durable Object «Room», uno per stanza, con storage SQLite), i
 // tavoli di gioco («Table», uno per tavolo), le leghe tra amici («Lega», una per lega,
-// docs/gaming-hub/leghe/01-progetto.md) e l'API della piattaforma (/api/, services/api).
+// docs/gaming-hub/leghe/01-progetto.md), i codici di abbinamento della TV («Schermo», uno per codice, G26:
+// docs/piattaforma/10-account-e-tavoli.md §5) e l'API della piattaforma (/api/, services/api).
 // Comando di build: npm ci && npm run build · comando di deploy: npx wrangler deploy
 //
 // Ambienti (docs/piattaforma/06-ambienti-e-rilascio.md):
@@ -13,7 +14,10 @@
 // - env.sviluppo = SOLO per `wrangler dev --env sviluppo` sul proprio computer (Hyperdrive verso il Postgres locale):
 //   non si pubblica (l'id di Hyperdrive è finto apposta).
 // I binding (durable_objects, hyperdrive, ratelimits) e le variabili (vars) NON si ereditano: ogni ambiente li ripete
-// (ROOMS, TABLES e LEGHE: test/api/ambienti.test.mjs). Le migrazioni (v1-v3) invece si ereditano dal livello principale.
+// (ROOMS, TABLES, LEGHE e SCHERMI: test/api/ambienti.test.mjs). Le migrazioni (v1-v4) invece si ereditano dal livello
+// principale.
+// TAVOLI_APERTURA (G26): «liberi» o «account»; se manca vale «account» con ACCOUNTS=accesi e «liberi» altrimenti, quindi
+// oggi, con gli account spenti, i tavoli si aprono come prima senza scriverla (06-ambienti-e-rilascio.md §3).
 // TAVOLI_GIURISDIZIONE = «eu»: i tavoli nuovi nascono e restano in UE (services/signal/src/worker.js). In produzione
 // si aggiunge UNA volta, nello stesso rilascio che mette ACCOUNTS=accesi (06-ambienti-e-rilascio.md §4): i tavoli
 // aperti in quel momento finiscono. In sviluppo no: workerd in locale non ha le giurisdizioni.
@@ -28,9 +32,9 @@
     "binding": "ASSETS"
   },
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }, { "tag": "v3", "new_sqlite_classes": ["Lega"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }, { "tag": "v3", "new_sqlite_classes": ["Lega"] }, { "tag": "v4", "new_sqlite_classes": ["Schermo"] }],
   "observability": { "enabled": true },
   "vars": { "APP_ENV": "produzione", "ACCOUNTS": "spenti" },
 
@@ -43,7 +47,7 @@
   "previews": {
     "vars": { "APP_ENV": "staging", "ACCOUNTS": "spenti" },
     "durable_objects": {
-      "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
+      "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
     }
   },
 
@@ -51,7 +55,7 @@
     "staging": {
       "vars": { "APP_ENV": "staging", "ACCOUNTS": "spenti", "TAVOLI_GIURISDIZIONE": "eu" },
       "durable_objects": {
-        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
+        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
       },
       // limiti di frequenza (binding «Rate Limiting» dei Workers; namespace_id: numero scelto da noi, unico nell'account)
       "ratelimits": [
@@ -69,7 +73,7 @@
     "sviluppo": {
       "vars": { "APP_ENV": "sviluppo", "ACCOUNTS": "spenti" },
       "durable_objects": {
-        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }]
+        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
       },
       "ratelimits": [
         { "name": "RL_SENSIBILE", "namespace_id": "4901", "simple": { "limit": 10, "period": 60 } },

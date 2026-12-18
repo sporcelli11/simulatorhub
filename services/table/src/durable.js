@@ -6,6 +6,10 @@
 // INTESTAZIONE_SESSIONE (impronta della sessione) lette dalla sessione (services/api/src/sessione-tavolo.js); il
 // Worker toglie sempre quelle mandate dal browser e il Durable Object non è raggiungibile direttamente dai browser.
 // A fine partita di lega il tavolo consegna il rapporto alla lega (leghePoi, services/lega/src/lega.js).
+// G26: alla nascita (/crea) il Worker dice chi è il proprietario (INTESTAZIONE_PROPRIETARIO, l'id dell'utente letto dalla
+// sessione) e se il tavolo è «da solo» (INTESTAZIONE_SOLO); la richiesta /crea la scrive solo il Worker, e le stesse
+// intestazioni mandate dal browser si tolgono sempre. Per collegare la TV il tavolo chiama l'oggetto «Schermo» del
+// codice di abbinamento (env.SCHERMI, services/table/src/schermo.js).
 // Ogni scrittura nello storage conta nel limite giornaliero di Cloudflare: il tavolo scrive solo ciò che è cambiato,
 // la sveglia è sempre nel futuro (prossimaSveglia, table.js) e, se suona troppo spesso senza che nessuno scriva,
 // smette di riprogrammarsi (SVEGLIA.maxPerFinestra, incidente del 15/12/2026).
@@ -15,8 +19,32 @@ import { GAMES } from '../../../games/index.js';
 
 export const INTESTAZIONE_UTENTE = 'x-desco-utente';
 export const INTESTAZIONE_SESSIONE = 'x-desco-sessione';
+export const INTESTAZIONE_PROPRIETARIO = 'x-desco-proprietario';
+export const INTESTAZIONE_SOLO = 'x-desco-solo';
 /** Le intestazioni che mette solo il server: il Worker le toglie sempre dalla richiesta del browser. */
-export const INTESTAZIONI_DEL_SERVER = Object.freeze([INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE]);
+export const INTESTAZIONI_DEL_SERVER = Object.freeze([INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO]);
+
+/** Il tavolo appena nato con proprietario e «da solo» dalle intestazioni del Worker (G26). Un id storto non vale. */
+export function nascita(table, headers){
+  const proprietario = headers?.get?.(INTESTAZIONE_PROPRIETARIO);
+  if (ID_UTENTE.test(proprietario || '')) table.proprietario = proprietario;
+  if (headers?.get?.(INTESTAZIONE_SOLO) === '1') table.solo = true;
+  return table;
+}
+
+/** Gli schermi in attesa di abbinamento, per il tavolo: l'oggetto «Schermo» del codice (G26). */
+export function schermiDa(env){
+  if (!env?.SCHERMI) return null;
+  return {
+    async collega(codice, tavolo){
+      const r = await env.SCHERMI.get(env.SCHERMI.idFromName(codice)).fetch(new Request('https://schermo.interno/collega', { method: 'POST', body: JSON.stringify({ tavolo }) }));
+      if (r.status === 200) return 'fatto';
+      if (r.status === 404) return 'non-trovato';
+      if (r.status === 409) return 'nessuna-tv';
+      throw new Error(`schermo: ${r.status}`);
+    },
+  };
+}
 const ID_UTENTE = /^[A-Za-z0-9_-]{8,64}$/, IMPRONTA = /^[0-9a-f]{64}$/;
 
 const PING = 'ping', PONG = 'pong';
@@ -24,7 +52,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 
 export class Table {
   constructor(ctx, env){
-    this.ctx = ctx; this.env = env; this.table = undefined; this.queue = Promise.resolve(); this.leghe = legheDa(env); this.scrivendo = null;
+    this.ctx = ctx; this.env = env; this.table = undefined; this.queue = Promise.resolve(); this.leghe = legheDa(env); this.schermi = schermiDa(env); this.scrivendo = null;
     // ultimo stato scritto e ultima sveglia messa (per non riscriverli uguali); allarmi recenti e rete di sicurezza
     this.salvato = undefined; this.sveglia = undefined; this.allarmi = []; this.fermo = false;
     if (typeof ctx.setWebSocketAutoResponse === 'function' && typeof globalThis.WebSocketRequestResponsePair === 'function')
@@ -96,7 +124,7 @@ export class Table {
     this.attivo();
     if (url.pathname.endsWith('/crea')) return this.serial(async () => {
       if (await this.load()) return json({ error: 'occupato' }, 409);
-      this.table = createTable(url.searchParams.get('code'));
+      this.table = nascita(createTable(url.searchParams.get('code')), request.headers);
       await this.save();
       return json({ code: this.table.code }, 201);
     });
@@ -131,9 +159,10 @@ export class Table {
       if (!(await this.load())) return;
       let msg; try { msg = JSON.parse(message); } catch { return; }
       const att = ws.deserializeAttachment() || {};
-      const r = await handle(this.table, att, msg, { games: GAMES, online: this.online(), leghe: this.leghe, segretoSfida: this.env?.SFIDA_SEGRETO || '' });
+      const r = await handle(this.table, att, msg, { games: GAMES, online: this.online(), leghe: this.leghe, schermi: this.schermi, segretoSfida: this.env?.SFIDA_SEGRETO || '' });
       ws.serializeAttachment(att);
       if (!r.ok){ try { ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg })); } catch { /* */ } }
+      if (r.risposta){ try { ws.send(JSON.stringify(r.risposta)); } catch { /* */ } }
       const moved = presence(this.table, this.online(), Date.now());   // chi rientra ferma l'orologio del capotavola
       await this.save();
       if (r.changed || moved) this.broadcast();

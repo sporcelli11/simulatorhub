@@ -9,6 +9,7 @@ async function stato(c){
   const a = c.config.account.attivi;
   return json({
     account: a ? 'accesi' : 'spenti',
+    tavoli: c.config.tavoli.apertura,                             // 'account': per aprire un tavolo con gli amici serve entrare (G26)
     accessi: a ? [...c.config.auth.accessi] : [],
     turnstile: a && c.config.turnstile.attivo ? { chiaveSito: c.config.turnstile.sito } : null,
     consensi: { versioni: VERSIONI_TESTI, etaMinima: ETA_MINIMA },

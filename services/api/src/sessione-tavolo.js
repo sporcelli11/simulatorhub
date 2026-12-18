@@ -5,9 +5,13 @@
 // (services/api/src/partite.js): uscita, cancellazione, nuova password con il codice chiudono anche i tavoli aperti.
 // Solo gli account confermati (email verificata); senza account, con gli account spenti o con qualunque errore si
 // gioca come ospite (il gioco non si ferma mai per gli account).
+// Per APRIRE un tavolo con gli amici (G26, POST /api/tavoli con TAVOLI_APERTURA=account) servono anche i consensi di
+// oggi (opzione consensi): chi deve ancora accettare informativa e termini non apre tavoli.
 import { statoConfig } from './config.js';
 import { creaRegistro } from './registro.js';
 import { creaServizi } from './servizi.js';
+import { consensiMancanti } from './consensi.js';
+import { sql } from 'kysely';
 import { INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE, INTESTAZIONI_DEL_SERVER } from '../../table/src/durable.js';
 
 export { INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE, INTESTAZIONI_DEL_SERVER };
@@ -24,9 +28,10 @@ export const haCookieDiSessione = (headers) => /(?:^|;\s*)(?:__Secure-)?tavolata
 
 /**
  * @param {Request} request la richiesta di apertura del WebSocket
+ * @param {{ runtime?: string, consensi?: boolean }} [opzioni] consensi: chiede anche i consensi di oggi (apertura di un tavolo)
  * @returns {Promise<{ id: string, sessione: string }|null>} utente confermato e impronta della sessione, oppure null (ospite)
  */
-export async function utenteDelTavolo(request, env, { runtime = 'worker', scrivi, fetch } = {}){
+export async function utenteDelTavolo(request, env, { runtime = 'worker', scrivi, fetch, consensi = false } = {}){
   if (!haCookieDiSessione(request.headers)) return null;
   const s = statoConfig(env, { runtime });
   if (!s.ok || !s.config.account.attivi) return null;
@@ -36,6 +41,10 @@ export async function utenteDelTavolo(request, env, { runtime = 'worker', scrivi
     servizi = await creaServizi({ ...(fetch ? { fetch } : {}) })({ config: s.config, env, request, log, ctx: {}, ip: null });
     const x = await servizi.sessione();
     if (!x?.utente?.emailVerified || !ID_UTENTE.test(x.utente.id) || !x.sessione?.id) return null;
+    if (consensi){
+      const r = await sql`SELECT kind, version, accepted_at, withdrawn_at FROM consents WHERE user_id = ${x.utente.id}`.execute(servizi.db);
+      if (consensiMancanti(r.rows).length) return null;
+    }
     return { id: x.utente.id, sessione: await improntaSessione(x.sessione.id) };
   } catch (e){
     log.avviso('sessione-tavolo-non-letta', { nome: e?.name });

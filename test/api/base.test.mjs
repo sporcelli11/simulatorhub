@@ -19,6 +19,7 @@ test('GET /api/stato: account spenti, nessun modo di entrare, versioni dei testi
   assert.equal(r.status, 200);
   const j = await r.json();
   assert.equal(j.account, 'spenti');
+  assert.equal(j.tavoli, 'liberi', 'G26: con gli account spenti i tavoli si aprono come prima');
   assert.deepEqual(j.accessi, []);
   assert.equal(j.consensi.etaMinima, 14);
   assert.deepEqual(j.password, { min: 15, max: 128 }, 'NIST SP 800-63B rev. 4: almeno 15 per una password usata da sola');

@@ -7,15 +7,31 @@
 
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
-import { isCode, newCode } from '../../table/src/table.js';
+import { isCode, newCode, isCodiceSchermo, nuovoCodiceSchermo } from '../../table/src/table.js';
+import { leggiModo, decidiTavolo, CORPO_TAVOLO_MAX } from '../../table/src/apertura.js';
+import { aperturaTavoli } from '../../api/src/config.js';
+import { limitatoriDi } from '../../api/src/limiti.js';
 import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { CORPO_MAX } from '../../lega/src/lega.js';
 import { conIntestazioni } from '../../api/src/http.js';
 export { Table } from '../../table/src/durable.js';
 export { Lega } from '../../lega/src/durable.js';
-import { INTESTAZIONI_DEL_SERVER } from '../../table/src/durable.js';
+export { Schermo } from '../../table/src/schermo.js';
+import { INTESTAZIONI_DEL_SERVER, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO } from '../../table/src/durable.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
+const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+const risposta = (data, status) => new Response(JSON.stringify(data), { status, headers: JSON_H });
+
+/** Limite di frequenza per indirizzo (G26): POST /api/tavoli e /api/schermi nel gruppo sensibile, GET /api/tavoli/CODICE
+ *  e l'apertura dei WebSocket nel gruppo api (services/api/src/limiti.js, limitatoriDi). null se si può; altrimenti la
+ *  risposta 429. L'indirizzo è quello che scrive Cloudflare (CF-Connecting-IP), mai uno mandato dal client. */
+async function limite(request, env, gruppo, nome){
+  const ip = request.headers.get('cf-connecting-ip') || 'sconosciuto';
+  if (await limitatoriDi(env)[gruppo].prova(`${nome}:${ip}`)) return null;
+  return new Response(JSON.stringify({ error: 'troppe-richieste' }), { status: 429, headers: { ...JSON_H, 'retry-after': '60' } });
+}
+const haCookieSessione = (request) => /tavolata\.session_token=/.test(request.headers.get('cookie') || '');
 
 export default {
   async fetch(request, env, ctx){
@@ -51,12 +67,29 @@ async function instrada(request, env, ctx){
     return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(request);
   }
   // Gaming Hub: tavoli di gioco (uno per Durable Object «Table»)
+  // G26 (docs/piattaforma/10-account-e-tavoli.md): corpo facoltativo { modo: 'amici'|'computer' }. Con
+  // TAVOLI_APERTURA=account un tavolo con gli amici chiede un account confermato con i consensi (401 serve-account); da
+  // ospite «computer» apre un tavolo da solo. Il proprietario e «da solo» li dice al tavolo solo il Worker, sulla
+  // richiesta /crea che costruisce lui (nessuna intestazione del browser ci arriva).
   if (url.pathname === '/api/tavoli' && request.method === 'POST'){
     if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    const fermo = await limite(request, env, 'sensibile', 'tavoli');
+    if (fermo) return fermo;
+    if (Number(request.headers.get('content-length') || 0) > CORPO_TAVOLO_MAX) return risposta({ error: 'troppo-grande' }, 413);
+    const m = leggiModo(await request.text());
+    if (m.error) return risposta({ error: m.error }, m.status);
+    const { apertura } = aperturaTavoli(env);
+    // senza cookie di sessione non si carica nemmeno l'API (gli ospiti non pagano niente)
+    const chi = haCookieSessione(request) ? await (await import('../../api/src/sessione-tavolo.js')).utenteDelTavolo(request, env, { consensi: true }) : null;
+    const d = decidiTavolo({ apertura, modo: m.modo, utente: chi?.id || null });
+    if (d.error) return risposta({ error: d.error }, d.status);
+    const headers = new Headers();
+    if (d.proprietario) headers.set(INTESTAZIONE_PROPRIETARIO, d.proprietario);
+    if (d.solo) headers.set(INTESTAZIONE_SOLO, '1');
     const ns = tavoli(env);
     for (let i = 0; i < 6; i++){
       const code = newCode();
-      const r = await ns.get(ns.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST' }));
+      const r = await ns.get(ns.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST', headers }));
       if (r.status === 201) return r;
     }
     return new Response('nessun codice libero', { status: 503 });
@@ -66,6 +99,8 @@ async function instrada(request, env, ctx){
   // collegamento nuovo resterebbe fuori. Dice solo questo, come già il WebSocket: niente nomi né carte.
   const tg = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})$/);
   if (tg && request.method === 'GET'){
+    const fermo = await limite(request, env, 'api', 'tavoli');
+    if (fermo) return fermo;
     if (!isCode(tg[1])) return new Response(JSON.stringify({ error: 'non-trovato' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
     const ns = tavoli(env);                        // dove è nato il tavolo (in UE con TAVOLI_GIURISDIZIONE)
     return ns.get(ns.idFromName(tg[1])).fetch(new Request(new URL(`/esiste${url.search}`, url)));
@@ -75,9 +110,35 @@ async function instrada(request, env, ctx){
     if (!isCode(tm[1])) return new Response('codice non valido', { status: 400 });
     if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
     if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    const fermo = await limite(request, env, 'api', 'tavoli');
+    if (fermo) return fermo;
     // chi è il giocatore (account facoltativi): lo dice la sessione letta qui, mai un'intestazione del client
     const ns = tavoli(env);
     return ns.get(ns.idFromName(tm[1])).fetch(await perIlTavolo(request, env));
+  }
+  // Abbinamento della TV (G26, 10-account-e-tavoli.md §5): la TV chiede un codice di 4 lettere e aspetta sul suo
+  // WebSocket; il tavolo le dice dove andare (services/table/src/schermo.js). /collega lo chiama solo il tavolo.
+  if (url.pathname === '/api/schermi' && request.method === 'POST'){
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    const fermo = await limite(request, env, 'sensibile', 'schermi');
+    if (fermo) return fermo;
+    if (!env.SCHERMI) return risposta({ error: 'schermi-spenti' }, 503);
+    for (let i = 0; i < 6; i++){
+      const codice = nuovoCodiceSchermo();
+      const r = await env.SCHERMI.get(env.SCHERMI.idFromName(codice)).fetch(new Request(new URL(`/crea?codice=${codice}`, url), { method: 'POST' }));
+      if (r.status === 201) return r;
+    }
+    return new Response('nessun codice libero', { status: 503 });
+  }
+  const sw = url.pathname.match(/^\/api\/schermi\/([A-Z]{4})\/ws$/);
+  if (sw){
+    if (!isCodiceSchermo(sw[1])) return new Response('codice non valido', { status: 400 });
+    if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    const fermo = await limite(request, env, 'api', 'schermi');
+    if (fermo) return fermo;
+    if (!env.SCHERMI) return risposta({ error: 'schermi-spenti' }, 503);
+    return env.SCHERMI.get(env.SCHERMI.idFromName(sw[1])).fetch(request);
   }
   // Leghe tra amici (una per Durable Object «Lega»): da fuori solo crea e azione; info e risultato li chiede il tavolo
   if (url.pathname === '/api/leghe' || /^\/api\/leghe\/[A-Z0-9]{6}$/.test(url.pathname)){

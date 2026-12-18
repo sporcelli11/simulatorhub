@@ -41,3 +41,17 @@ export function limitatori(config, { adesso } = {}){
   };
   return { sensibile: scegli('sensibile', config.limiti.sensibile), api: scegli('api', config.limiti.api) };
 }
+
+/**
+ * I limiti dei tavoli e degli schermi (services/signal/src/worker.js: POST /api/tavoli e /api/schermi nel gruppo
+ * sensibile, GET /api/tavoli/CODICE e l'apertura dei WebSocket nel gruppo api). Gli stessi binding dell'API, con chiavi
+ * proprie (`tavoli:<ip>`…), così aprire tavoli non consuma i tentativi di accesso. Senza binding: memoria per oggetto
+ * env (nel Worker è lo stesso per tutto l'isolato; nelle prove ognuna ha la sua). Non legge la configurazione: chi
+ * gioca da ospite non carica l'API.
+ */
+const perEnv = new WeakMap();
+export function limitatoriDi(env = {}){
+  if (!env || typeof env !== 'object') return limitatori({ ambiente: 'tavoli', limiti: {} }, { adesso: () => Date.now() });
+  if (!perEnv.has(env)) perEnv.set(env, limitatori({ ambiente: 'tavoli', limiti: { sensibile: env.RL_SENSIBILE || null, api: env.RL_API || null } }, { adesso: () => Date.now() }));
+  return perEnv.get(env);
+}

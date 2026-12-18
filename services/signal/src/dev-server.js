@@ -14,7 +14,11 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
-import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, TABLE_LIMITS } from '../../table/src/table.js';
+import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, isCodiceSchermo, nuovoCodiceSchermo, SCHERMO_DURATA_MS, TABLE_LIMITS } from '../../table/src/table.js';
+import { leggiModo, decidiTavolo, CORPO_TAVOLO_MAX } from '../../table/src/apertura.js';
+import { SCHERMO_TV } from '../../table/src/schermo.js';
+import { aperturaTavoli } from '../../api/src/config.js';
+import { limitatori } from '../../api/src/limiti.js';
 import { crea as legaCrea, azione as legaAzione, info as legaInfo, risultato as legaRisultato, CORPO_MAX } from '../../lega/src/lega.js';
 import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { GAMES } from '../../../games/index.js';
@@ -40,7 +44,34 @@ export function leggiIntestazioni(testo){
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
-export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(ROOT, 'dist'), log = () => {}, roomOpts = {}, apiEnv = process.env, csp = process.env.DESCO_CSP } = {}){
+/**
+ * limiti: i limiti di frequenza dei tavoli e degli schermi come online (worker.js). true = in memoria, con i numeri del
+ * Worker; { sensibile, api } = limitatori dati (le prove); false = nessuno. Di base spenti (accesi con
+ * DESCO_LIMITI=accesi): le prove nel browser aprono decine di tavoli al minuto dallo stesso indirizzo.
+ */
+export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(ROOT, 'dist'), log = () => {}, roomOpts = {}, apiEnv = process.env, csp = process.env.DESCO_CSP, limiti = process.env.DESCO_LIMITI === 'accesi' } = {}){
+  const lim = limiti === true ? limitatori({ ambiente: 'sviluppo', limiti: {} }, { adesso: () => Date.now() }) : limiti || null;
+  /** true se si può; altrimenti si risponde 429 { error: 'troppe-richieste' }, come online */
+  const entro = async (req, gruppo, nome) => !lim || await lim[gruppo].prova(`${nome}:${req.socket.remoteAddress || 'sconosciuto'}`);
+  const troppe = (res) => { res.writeHead(429, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '60' }); res.end(JSON.stringify({ error: 'troppe-richieste' })); };
+  const troppeWs = (socket) => { const b = JSON.stringify({ error: 'troppe-richieste' }); socket.write(`HTTP/1.1 429 Too Many Requests\r\ncontent-type: application/json; charset=utf-8\r\nretry-after: 60\r\ncontent-length: ${b.length}\r\n\r\n${b}`); socket.destroy(); };
+  const cookieSessione = (headers) => /tavolata\.session_token=/.test(headers.cookie || '');
+  // abbinamento della TV (G26), come il Durable Object «Schermo» (services/table/src/schermo.js)
+  const schermi = new Map();        // codice → { codice, scade, conns: Set, timer }
+  const chiudiSchermo = (codice, msg, why) => {
+    const s = schermi.get(codice); if (!s) return;
+    schermi.delete(codice); clearTimeout(s.timer);
+    for (const c of s.conns){ try { c.ws.send(JSON.stringify(msg)); c.ws.close(1000, why); } catch { /* caduto */ } }
+  };
+  const schermiTavolo = {
+    async collega(codice, tavolo){
+      const s = schermi.get(codice);
+      if (!s || s.scade <= Date.now()) return 'non-trovato';
+      if (!s.conns.size) return 'nessuna-tv';
+      chiudiSchermo(codice, { t: 'vai', tavolo }, 'abbinato');
+      return 'fatto';
+    },
+  };
   // API della piattaforma (services/api) sotto /api/, tranne i tavoli qui sotto. Configurazione controllata all'avvio:
   // se non è valida l'API risponde 503 (fallisce chiusa) e il resto del server funziona come prima.
   const api = import('../../api/src/index.js').then((m) => m.apiPer('node'));
@@ -113,15 +144,42 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://x');
+      const sendJson = (status, data) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(data)); };
+      // G26: come online (worker.js), con il modo, l'apertura (TAVOLI_APERTURA), il proprietario e il tavolo da solo
       if (url.pathname === '/api/tavoli' && req.method === 'POST'){
+        if (!(await entro(req, 'sensibile', 'tavoli'))) return troppe(res);
+        let text = '';
+        for await (const chunk of req){ text += chunk; if (text.length > CORPO_TAVOLO_MAX) return sendJson(413, { error: 'troppo-grande' }); }
+        const m = leggiModo(text);
+        if (m.error) return sendJson(m.status, { error: m.error });
+        const { apertura } = aperturaTavoli(apiEnv);
+        const chi = cookieSessione(req.headers)
+          ? await import('../../api/src/sessione-tavolo.js').then((x) => x.utenteDelTavolo(new Request(`http://${req.headers.host}${req.url}`, { headers: new Headers(Object.entries(req.headers).filter(([, v]) => typeof v === 'string')) }), apiEnv, { runtime: 'node', consensi: true })).catch(() => null)
+          : null;
+        const d = decidiTavolo({ apertura, modo: m.modo, utente: chi?.id || null });
+        if (d.error) return sendJson(d.status, { error: d.error });
         let code; do { code = newCode(); } while (tables.has(code));
-        tables.set(code, { table: createTable(code), conns: new Set(), queue: Promise.resolve(), timer: null });
-        res.writeHead(201, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ code }));
+        const table = createTable(code);
+        if (d.proprietario) table.proprietario = d.proprietario;
+        if (d.solo) table.solo = true;
+        tables.set(code, { table, conns: new Set(), queue: Promise.resolve(), timer: null });
+        return sendJson(201, { code });
+      }
+      if (url.pathname === '/api/schermi' && req.method === 'POST'){
+        const origin = req.headers.origin;
+        if (!origin || new URL(origin).host !== req.headers.host) return sendJson(403, { error: 'origine' });
+        if (!(await entro(req, 'sensibile', 'schermi'))) return troppe(res);
+        let codice; do { codice = nuovoCodiceSchermo(); } while (schermi.has(codice));
+        const s = { codice, scade: Date.now() + SCHERMO_DURATA_MS, conns: new Set(), timer: null };
+        s.timer = setTimeout(() => chiudiSchermo(codice, { t: 'scaduto' }, 'scaduto'), SCHERMO_DURATA_MS); s.timer.unref?.();
+        schermi.set(codice, s);
+        return sendJson(201, { codice, scadeTra: Math.round(SCHERMO_DURATA_MS / 1000) });
       }
       // il tavolo c'è ancora? come online (worker.js): 200 { code } (con { pieno } se un collegamento nuovo di quel
       // ruolo resterebbe fuori) oppure 404 { error: 'non-trovato' }
       const tg = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})$/);
       if (tg && req.method === 'GET'){
+        if (!(await entro(req, 'api', 'tavoli'))) return troppe(res);
         const t = isCode(tg[1]) && tables.get(tg[1]);
         const pieno = t && ingresso(t, url).pieno;
         res.writeHead(t ? 200 : 404, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
@@ -148,7 +206,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         if (r.cancella) leghe.delete(code);
         return send(r.status, r.data);
       }
-      if (url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/tavoli/')){
+      if (url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/tavoli/') && !url.pathname.startsWith('/api/schermi/')){
         const { serviConApi } = await import('../../api/src/node.js');
         return await serviConApi(await api, req, res, apiEnv);
       }
@@ -168,13 +226,35 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   });
 
   const wss = new WebSocketServer({ noServer: true, maxPayload: 64*1024 });
-  server.on('upgrade', (req, socket, head) => {
+  server.on('upgrade', async (req, socket, head) => {
     const url = new URL(req.url, 'http://x');
+    const sw = url.pathname.match(/^\/api\/schermi\/([A-Z]{4})\/ws$/);
+    if (sw){
+      const origin = req.headers.origin;
+      if (!origin || new URL(origin).host !== req.headers.host){ socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
+      if (!(await entro(req, 'api', 'schermi'))) return troppeWs(socket);
+      const s = isCodiceSchermo(sw[1]) && schermi.get(sw[1]);
+      if (!s || s.scade <= Date.now()){ socket.write('HTTP/1.1 404 Not Found\r\n\r\n'); socket.destroy(); return; }
+      const segno = schermoDi('tv', url.searchParams.get('schermo'));
+      const vecchi = segno ? [...s.conns].filter((c) => c.segno === segno) : [];
+      if (s.conns.size - vecchi.length >= SCHERMO_TV){ socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n'); socket.destroy(); return; }
+      for (const c of vecchi){ s.conns.delete(c); c.ws.terminate(); }
+      wss.handleUpgrade(req, socket, head, (ws) => {
+        const conn = { ws, segno };
+        s.conns.add(conn);
+        ws.on('error', (e) => log('errore del WebSocket', e.code || e.message));
+        ws.on('message', (d) => { if (d.toString() === 'ping') ws.send('pong'); });
+        ws.on('close', () => s.conns.delete(conn));
+        ws.send(JSON.stringify({ t: 'attesa', codice: s.codice, scadeTra: Math.max(0, s.scade - Date.now()) }));
+      });
+      return;
+    }
     const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
     if (tm){
       const t = isCode(tm[1]) && tables.get(tm[1]);
       const origin = req.headers.origin;
       if (!origin || new URL(origin).host !== req.headers.host){ socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
+      if (!(await entro(req, 'api', 'tavoli'))) return troppeWs(socket);
       if (!t){ socket.write('HTTP/1.1 404 Not Found\r\n\r\n'); socket.destroy(); return; }
       const { role, schermo, vecchi, pieno } = ingresso(t, url);   // come il Durable Object: al più 4 TV
       if (pieno){ socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n'); socket.destroy(); return; }
@@ -195,8 +275,9 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
           if (text === 'ping'){ ws.send('pong'); return; }
           t.queue = t.queue.then(async () => {
             let msg; try { msg = JSON.parse(text); } catch { return; }
-            const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t), leghe: legheTavolo, segretoSfida: apiEnv?.SFIDA_SEGRETO || '' });
+            const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t), leghe: legheTavolo, schermi: schermiTavolo, segretoSfida: apiEnv?.SFIDA_SEGRETO || '' });
             if (!r.ok) ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg }));
+            if (r.risposta) ws.send(JSON.stringify(r.risposta));
             if (r.changed){ tableSend(t); tableWake(t); tableWrite(t); }
             await leghePoi(t);
           }).catch((e) => log('errore', e));
@@ -255,8 +336,8 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
 
   return new Promise(ok => server.listen(port, host, () => {
     const a = server.address();
-    ok({ url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${a.port}`, rooms, tables, leghe,
-      close: () => new Promise(done => { clearInterval(sweep); for (const t of tables.values()) clearTimeout(t.timer); for (const c of wss.clients) c.terminate(); wss.close(); server.close(() => done()); }) });
+    ok({ url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${a.port}`, rooms, tables, leghe, schermi,
+      close: () => new Promise(done => { clearInterval(sweep); for (const t of tables.values()) clearTimeout(t.timer); for (const s of schermi.values()) clearTimeout(s.timer); for (const c of wss.clients) c.terminate(); wss.close(); server.close(() => done()); }) });
   }));
 }
 

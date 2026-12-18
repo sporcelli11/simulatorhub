@@ -8,6 +8,10 @@
 // fornitore delle email; se manca qualcosa la configurazione è NON valida e l'API risponde 503 senza dire perché a chi
 // chiama (il perché va nel registro). Non esiste un «ripiego»: o tutto è a posto, o gli account restano chiusi.
 //
+// Apertura dei tavoli (G26, docs/piattaforma/10-account-e-tavoli.md §3): TAVOLI_APERTURA=liberi (chiunque apre un
+// tavolo con gli amici, come prima) o account (per aprirlo serve un account confermato; da ospite solo «da soli»).
+// Predefinito: account con ACCOUNTS=accesi, liberi altrimenti. «account» con gli account spenti è un errore.
+//
 // Elenco completo delle variabili, di chi le imposta e dove: docs/piattaforma/06-ambienti-e-rilascio.md §3.
 
 export const AMBIENTI = Object.freeze(['sviluppo', 'prova', 'staging', 'produzione']);
@@ -32,6 +36,22 @@ const testo = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String
 const locale = (u) => LOCALI.has(u.hostname) || u.hostname.endsWith('.localhost');
 
 function url(v){ try { return new URL(v); } catch { return null; } }
+
+export const APERTURE_TAVOLI = Object.freeze(['liberi', 'account']);
+/**
+ * Chi può aprire un tavolo con gli amici: legge solo ACCOUNTS e TAVOLI_APERTURA, così il Worker la sa senza convalidare
+ * tutta la configurazione (un errore altrove negli account non deve cambiare i tavoli quando gli account sono spenti).
+ * Un valore sbagliato fallisce chiuso: vale «account» (il cancello non si apre per sbaglio) e c'è un problema da
+ * segnalare, che leggiConfig mette fra i suoi. → { apertura: 'liberi'|'account', problema: string|null }
+ */
+export function aperturaTavoli(env = {}){
+  const accesi = testo(env.ACCOUNTS) === 'accesi';
+  const v = testo(env.TAVOLI_APERTURA);
+  if (!v) return { apertura: accesi ? 'account' : 'liberi', problema: null };
+  if (!APERTURE_TAVOLI.includes(v)) return { apertura: 'account', problema: `TAVOLI_APERTURA deve essere «liberi» o «account» (non «${v}»)` };
+  if (v === 'account' && !accesi) return { apertura: 'account', problema: 'TAVOLI_APERTURA=account chiede ACCOUNTS=accesi: senza account nessuno potrebbe aprire un tavolo con gli amici' };
+  return { apertura: v, problema: null };
+}
 
 /** Un segreto vero: abbastanza lungo, non un esempio da copiare, non una ripetizione. */
 export function segretoBuono(s){
@@ -75,6 +95,8 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
   const accesi = interruttore === 'accesi';
 
   const origini = leggiOrigini(env.ALLOWED_ORIGINS, problemi, { soloHttps: pubblico });
+  const tavoli = aperturaTavoli(env);
+  if (tavoli.problema) problemi.push(tavoli.problema);
 
   // limiti di frequenza: binding dei Workers dove ci sono, altrimenti in memoria (sviluppo e prove)
   const limiti = { sensibile: env.RL_SENSIBILE || null, api: env.RL_API || null };
@@ -165,6 +187,7 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
   return Object.freeze({
     ambiente, pubblico, runtime,
     account: Object.freeze({ attivi: accesi }),
+    tavoli: Object.freeze({ apertura: tavoli.apertura }),
     origini: Object.freeze(origini),
     limiti: Object.freeze({ ...limiti, veri: limitiVeri }),
     auth, db, email, turnstile, passwordCompromesse,

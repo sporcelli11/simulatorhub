@@ -322,7 +322,8 @@ test('server di sviluppo con gli account: registrazione, WebSocket con il cookie
     const codice = await codiceDi('email-verification');
     assert.equal((await chiedi('/api/auth/email-otp/verify-email', { email: 'dora@esempio.it', otp: codice })).status, 200);
     const [{ id }] = await righe(sql`SELECT id FROM users WHERE email = 'dora@esempio.it'`);
-    const { code } = await (await fetchVero(`${sito}/api/tavoli`, { method: 'POST', headers: { origin: sito } })).json();
+    // con gli account accesi per aprire un tavolo con gli amici serve entrare (G26, TAVOLI_APERTURA=account)
+    const { code } = await (await chiedi('/api/tavoli', {})).json();
     // il telefono apre il tavolo con il cookie e prova anche a farsi passare per Anna (account confermato): conta solo il cookie
     const partiteAnna = async () => (await righe(sql`SELECT count(*)::int AS n FROM match_players WHERE user_id = ${utenti.anna.id}`))[0].n;
     const primaAnna = await partiteAnna();
