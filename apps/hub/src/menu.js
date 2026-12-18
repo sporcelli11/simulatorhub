@@ -284,9 +284,9 @@ function menuMazzo(){
 }
 // Come funziona (scelta D9, passi della Home ripensata del 07/12): tre passi con icone, poi le domande vere (revisione UX del 06/12)
 const PASSI = [
-  ['carte', 'Scegli il gioco', ''],
-  ['persone', 'Con gli amici o contro il computer', ''],
-  ['condividi', 'Invita', ''],
+  ['carte', 'Scegli il gioco', 'Dopo «Gioca» ci sono tutti i giochi, ognuno con le sue regole.'],
+  ['persone', 'Con gli amici o contro il computer', 'Ognuno ha le sue carte sul telefono. Il tavolo si vede anche sulla TV.'],
+  ['condividi', 'Invita', 'Chi è qui entra con il codice o il QR, chi è lontano con il link.'],
 ];
 function menuCome(){
   const dom = [

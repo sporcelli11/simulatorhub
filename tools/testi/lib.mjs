@@ -927,7 +927,7 @@ Scrivi all'agente il testo di oggi e quello che vuoi al suo posto. Vale anche un
 - Le parole dei conti hanno due righe, singolare e plurale: «carta» e «carte», «punto» e «punti».
 - Una riga con la nota «DA CONTROLLARE» forse non è un testo che si vede: nel dubbio lasciala vuota.
 - Il tipo «etichetta» vuol dire poche parole: spesso è un pulsante o un dato. Tienile corte come sono.
-- Alcune frasi sono in pezzi, perché in mezzo c'è un link o un nome: «Ho letto l’» e «informativa» sono due righe.
+- Alcune frasi sono in pezzi, perché in mezzo c'è un link o un nome: «Ho letto» e «l’informativa» sono due righe.
 - I pulsanti hanno poco spazio: al massimo due parole. I titoli al massimo tre.
 - L'apostrofo giusto è ’ (quello curvo). Se scrivi ' viene corretto da solo.
 
