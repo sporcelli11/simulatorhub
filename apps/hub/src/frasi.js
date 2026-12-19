@@ -90,7 +90,7 @@ export const chi = (st, seat) => ({ nome: nomeDi(st, seat), colore: coloreDi(st,
  *  segnoPersona() (dati.js, 14 §2): la stessa forma e lo stesso colore della TV in attesa e dell'ovale; il lettore di
  *  schermo lo legge dopo il nome. HTML sicuro, '' se non c'è niente. */
 export function segniPosto(st, seat){
-  if (computerDi(st, seat)) return segnoPersona('bot', 'computer', { classe: 'segno-posto' });
+  if (computerDi(st, seat)) return segnoPersona('bot', 'computer', { classe: 'segno-posto segno-computer' });
   if (sostituitoDi(st, seat)) return segnoPersona('bot', 'gioca il computer', { classe: 'segno-posto' });
   if (scollegatoDi(st, seat)) return segnoPersona('assente', 'scollegato', { classe: 'segno-posto' });
   return '';

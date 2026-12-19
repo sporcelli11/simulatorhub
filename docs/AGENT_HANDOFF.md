@@ -3009,3 +3009,14 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   `ripartenza-19-12.md` §3 e in bacheca). Archivio completato con i 45 file che l'agente aveva caricato su Higgsfield
   (`campagna/archivio-17-19-12/caricati-su-higgsfield/`: i tre film del 18/12 pomeriggio, prima della v8; la v8 finale
   del film 1 non c'è da nessuna parte).
+- Passo 141 (19/12, notte). **TV della Tombola rifatta e niente «Computer» sulla TV** (Sergio ha visto le arene: «il
+  tabellone è troppo piccolo; numeri grandi, l'ultimo estratto idem; i partecipanti in secondo piano; poco testo»).
+  - Tombola sulla TV (`games/tombola/style.css`, sezione «TV, rivista il 19/12»): il tabellone prende il centro, caselle
+    larghe e distanziate, numeri a 1,75rem; a sinistra il disco e la carta della Smorfia; a destra, stretti, i premi con le
+    sole pedine e i tre più vicini alla tombola (pedina e numero; i nomi restano per il lettore di schermo). Tolto «nel
+    sacchetto» (è nella barra).
+  - Sulla TV la parola «Computer» accanto al nome non si vede più (classe `segno-computer` di `segniPosto`, `tv.css`): il
+    robot nella pedina basta; il lettore di schermo la legge ancora. Cucù: sulla TV niente «Ultima vita» (c'è il cuore con 1).
+  - Regola per le prossime TV: poco testo, numeri e carte grandi, le persone con la pedina.
+  - Prove 1954 verdi, `hub-giochi` verde per Tombola, Cucù, Cavadduzzu. Non ancora pubblicato: aspetta Sergio.
+

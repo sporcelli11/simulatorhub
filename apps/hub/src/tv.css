@@ -192,6 +192,9 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv .tb-ultimo { flex-direction: column; text-align: center; } .tv .tb-numero { font-size: 11em; } .tv .tb-etichetta { font-size: 1.6em; } .tv .tb-restano { margin: 0; font-size: 1em; }
 .tv .tb-tabellone { gap: .7vh; } .tv .tb-n { font-size: 1.25em; }
 .tv .tb-lato h3 { font-size: 1.2em; }
+/* sulla TV il computer lo dice già il robot nella pedina: la parola «Computer» resta solo per il lettore di schermo
+   (richiesta di Sergio del 19/12: sulla TV poco testo, solo l'essenziale). «Gioca il computer» per chi è scollegato resta. */
+.tv-gioco .segno-posto.segno-computer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* sulla TV il premio in palio è già nella lista dei premi (targhetta «In palio»): sotto il numero non si ripete */
 .tv .tb-ultimo .tb-in-palio { display: none; }
 /* B7 · minimi della TV a 1920 (radice 30 px): nessun testo che informa sotto .9375rem (28 px, 14 §1 regola 9; prima la

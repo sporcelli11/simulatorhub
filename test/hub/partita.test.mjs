@@ -321,7 +321,7 @@ test('fine: il computer ha «Computer» nella riga e «(computer)» nel nome del
     assert.ok(sue.length, `${id}: la riga di Bruno`);
     for (const [, nome, corpo] of sue){
       assert.match(nome, /Bruno \(computer\)/, `${id}: il nome della riga dice che è il computer («${nome}»)`);
-      assert.match(corpo, /<span class="persona-segno segno-bot segno-posto"><span>Computer<\/span><\/span>/, `${id}: «Computer» scritto`);
+      assert.match(corpo, /<span class="persona-segno segno-bot segno-posto segno-computer"><span>Computer<\/span><\/span>/, `${id}: «Computer» scritto`);
     }
   }
 });

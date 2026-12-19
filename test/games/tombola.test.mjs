@@ -257,10 +257,10 @@ test('tombola, TV: chi è a un numero dalla tombola ha la riga accesa e «Manca 
   const vicini = ui.table(vista(s)).match(/<ol class="tb-vicini">([\s\S]*?)<\/ol>/)[1];
   const riga = vicini.match(/<li class="tb-manca-uno">([\s\S]*?)<\/li>/);
   assert.ok(riga, 'la riga di Anna');
-  assert.match(riga[1], /^<span>Anna<\/span><span class="anima-una au-salta" data-anima="tb-manca1-0"/);
+  assert.match(riga[1], /^<span class="tb-chi"><span class="pedina[^]*?<span class="tb-nome">Anna<\/span><\/span><span class="anima-una au-salta" data-anima="tb-manca1-0"/);
   assert.match(riga[1], /<span aria-hidden="true">Manca 1<\/span><span class="solo-voce">manca un numero alla tombola<\/span>/);
   assert.equal((vicini.match(/tb-manca-uno/g) || []).length, 1, 'Bruno no: gliene mancano di più');
-  assert.match(vicini, /<li><span>Bruno<\/span><b>15<\/b><\/li>/);
+  assert.match(vicini, /<li><span class="tb-chi"><span class="pedina[^]*?<span class="tb-nome">Bruno<\/span><\/span><b>15<\/b><\/li>/);
   assert.equal(ui.moment(vista(s)), 'Manca un numero ad Anna <small>per la tombola</small>');
 });
 

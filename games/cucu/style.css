@@ -249,3 +249,6 @@
 @media (max-width: 899px) and (max-height: 700px) {
   .tel.gioco-cucu .cu-tua { font-size: var(--fs-2); margin: 2px 0; }
 }
+
+/* TV (Sergio, 19/12: «sulla TV poco testo»): con una vita sola lo dice già il cuore con l'1; la scritta resta sul telefono */
+.tv.gioco-cucu .cu-ultima-vita { display: none; }

@@ -6,7 +6,7 @@
 // finché quel numero è l'ultimo uscito; nei più vicini alla tombola chi è a un numero ha «Manca 1»; nella barra
 // «12 di 90». Niente scena a ogni numero, niente cartelle sulla TV.
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, contaParola, conta, tuoTurno, scena, targhetta, persone, chiFa, voceChi, aNome, chi as chiDi } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, contaParola, conta, tuoTurno, scena, targhetta, persone, chiFa, voceChi, aNome, chi as chiDi, pedina } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { unaVolta, figuraFine } from '../../apps/hub/src/figurine.js';
 import { ricordo } from '../../apps/hub/src/store.js';
@@ -144,8 +144,8 @@ export default {
     // i più vicini alla tombola; chi è a un numero ha la riga accesa e «Manca 1», che salta una volta quando ci arriva
     const close = st.table.members.filter((m) => m.seat != null).map((m) => ({ seat: m.seat, name: m.name, miss: v.missing[m.seat] })).sort((a, b) => a.miss - b.miss).slice(0, 5)
       .map((x) => (x.miss === 1
-        ? `<li class="tb-manca-uno"><span>${esc(x.name)}</span>${unaVolta(targhetta('Manca 1', { tono: 'attenzione', voce: 'manca un numero alla tombola' }), `tb-manca1-${x.seat}`, { classe: 'au-salta' })}</li>`
-        : `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : x.miss}</b></li>`)).join('');
+        ? `<li class="tb-manca-uno"><span class="tb-chi">${pedina(st, x.seat)}<span class="tb-nome">${esc(x.name)}</span></span>${unaVolta(targhetta('Manca 1', { tono: 'attenzione', voce: 'manca un numero alla tombola' }), `tb-manca1-${x.seat}`, { classe: 'au-salta' })}</li>`
+        : `<li><span class="tb-chi">${pedina(st, x.seat)}<span class="tb-nome">${esc(x.name)}</span></span><b>${x.miss === 0 ? 'tombola' : x.miss}</b></li>`)).join('');
     const fig = figuraUscita(st);
     return `<div class="tb${fig ? ' con-figura' : ''}">
       <div class="tb-ultimo" data-evita><span class="tb-etichetta${v.last == null ? ' tb-inizio' : ''}">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last == null ? '·' : unaVolta(String(v.last), `tb-n-${v.last}`, { classe: 'au-palla' })}</span>${fig ? cartaFigura(st, fig) : ''}${st.me ? '' : prima(v)}<span class="tb-restano">${v.left} nel sacchetto</span>${fig ? '<span class="tb-a-capo" aria-hidden="true"></span>' : ''}${inPalio}${annuncio}</div>
