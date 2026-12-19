@@ -389,7 +389,7 @@ const WHY = Object.freeze({
   matta: 'Non si chiude scartando una matta.',
   scarto: 'Per chiudere devi tenere una carta da scartare.',
   raccolta: 'Non puoi scartare la carta appena presa dagli scarti.',
-  stallo: 'Per un giro ognuno ha preso la carta scartata: ora peschi dal tallone.',
+  stallo: 'Per un giro ognuno ha preso la carta scartata: ora peschi dal mazzo.',
 });
 /** Dopo un giro di soli cambi carta chi è di turno, prima di pescare, deve pescare dal tallone (vedi in testa). */
 const mustDrawNow = (s) => s.phase === 'play' && !s.drawn && s.mustDraw != null && s.stock.length > 2;
@@ -544,8 +544,8 @@ export default {
       help: 'Il burraco pulito è senza matte, quello sporco ha una matta. Il semipulito ha la matta, ma anche almeno 7 carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.' },
     stallo: { default: 'pesca', values: ['pesca', 'fine'], advanced: true,
       label: 'Se per un giro nessuno pesca',
-      names: { pesca: 'Il prossimo pesca dal tallone', fine: 'La mano finisce' },
-      help: 'Succede quando ognuno, a turno, prende l’unica carta degli scarti e ne scarta un’altra, senza calare né attaccare. Con «Il prossimo pesca dal tallone» la mano va avanti.' },
+      names: { pesca: 'Il prossimo pesca dal mazzo', fine: 'La mano finisce' },
+      help: 'Succede quando ognuno, a turno, prende l’unica carta degli scarti e ne scarta un’altra, senza calare né attaccare. Con «Il prossimo pesca dal mazzo» la mano va avanti.' },
   },
 
   setup({ seats, options, rng }){
@@ -585,7 +585,7 @@ export default {
     const type = action?.type;
     if (!state.drawn){
       if (type === 'pesca'){
-        if (state.stock.length <= 2) throw new RuleError('Il tallone è finito.');
+        if (state.stock.length <= 2) throw new RuleError('Il mazzo è finito.');
         const s = structuredClone(state);
         const c = s.stock.shift();
         s.hands[seat] = sortCards([...s.hands[seat], c]);

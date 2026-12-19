@@ -224,7 +224,7 @@ test('applica: segnaposto spostati sì; nei template, negli attributi, nelle reg
     const prima = impronte(dir);
     const r = applica({ radice: dir, files: [csv(dir, [
       conNuovo(riga(dati, '{1} carte nel mazzo', '10-gioco-briscola'), 'Nel mazzo: {1} carte'),
-      conNuovo(riga(dati, 'I tuoi progressi: livello {1}'), 'Livello {1} del tuo "cammino"'),
+      conNuovo(riga(dati, 'Tutte le regole di {1}'), 'Le "regole" di {1} per intero'),
       conNuovo(riga(dati, 'Rispondere al seme non è obbligatorio: ognuno gioca la carta che vuole.'), 'Gioca la carta che vuoi.'),
       conNuovo(riga(dati, 'Per chiudere serve almeno un burraco.', '10-gioco-burraco'), 'Senza burraco non chiudi.'),
       conNuovo(riga(dati, 'Per giocare devi attivare JavaScript nel browser.'), 'Attiva JavaScript per giocare.'),
@@ -234,7 +234,7 @@ test('applica: segnaposto spostati sì; nei template, negli attributi, nelle reg
     assert.deepEqual(cambiati(prima, dir).sort(), ['apps/hub/index.html', 'apps/hub/src/menu.js', 'games/briscola/ui.js', 'games/burraco/rules.js', 'games/burraco/ui.js', 'games/guide.js']);
     for (const f of cambiati(prima, dir).filter((x) => x.endsWith('.js'))) parseAst(fs.readFileSync(path.join(dir, f), 'utf8'));
     assert.ok(fs.readFileSync(path.join(dir, 'games/briscola/ui.js'), 'utf8').includes('`Nel mazzo: ${v.stockCount} carte`'));
-    assert.ok(fs.readFileSync(path.join(dir, 'apps/hub/src/menu.js'), 'utf8').includes('aria-label="Livello ${lv} del tuo &quot;cammino&quot;"'));
+    assert.ok(fs.readFileSync(path.join(dir, 'apps/hub/src/menu.js'), 'utf8').includes('aria-label="Le &quot;regole&quot; di ${g.name} per intero"'));
     // la frase del motore e la stessa frase usata come chiave nell'interfaccia cambiano insieme
     assert.ok(fs.readFileSync(path.join(dir, 'games/burraco/ui.js'), 'utf8').includes("'Senza burraco non chiudi.':"));
     assert.ok(fs.readFileSync(path.join(dir, 'apps/hub/index.html'), 'utf8').includes('<noscript>Attiva JavaScript per giocare.</noscript>'));

@@ -188,7 +188,7 @@ const burraco = {
   posti: 4, seme: 'burraco-1',
   passi: [
     { dice: (st) => `Giochi in coppia con ${nomeDi(st, 2)}. Hai 11 carte e da parte ci sono 2 pozzetti.`, mostra: '.tel-mano' },
-    { dice: 'Ogni turno comincia pescando. Pesca dal tallone.', mossa: (st) => mosse(st, 'pesca')[0] || null },
+    { dice: 'Ogni turno comincia pescando. Pesca dal mazzo.', mossa: (st) => mosse(st, 'pesca')[0] || null },
     { dice: (st, a) => `Hai 3 carte di fila dello stesso seme: è una scala. Toccale una alla volta, poi cala.`,
       mossa: (st) => mosse(st, 'cala').filter((a) => a.cards.length === 3 && naturale(a))[0] || null },
     { dice: (st, a) => `Il turno finisce con uno scarto. Tocca ${la(a.card)}, poi gli scarti.`,

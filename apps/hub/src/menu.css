@@ -70,13 +70,8 @@ header.barra-inizio { flex-wrap: nowrap; }
 .nome-benvenuto { margin: 0; font-size: 3.5rem; line-height: 1; }
 .motto { margin: calc(var(--spazio-1) - var(--spazio-3)) 0 0; text-align: center; color: var(--oro-300); font: var(--peso-titolo) var(--fs-nome-gioco)/1.25 var(--font-titoli); }
 .motto span { display: inline-block; white-space: nowrap; }
-/* chi sei, nella barra: l'animale nel suo colore e il livello in un bollino */
-.tondo.tondo-profilo { position: relative; width: var(--tondo-barra); height: var(--tondo-barra); min-width: 0; max-width: var(--tondo-barra); flex: none; padding: 0; border-radius: 50%; }
-.profilo-pedina { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
-.profilo-pedina.g1 { background: var(--giocatore-1); } .profilo-pedina.g2 { background: var(--giocatore-2); } .profilo-pedina.g3 { background: var(--giocatore-3); } .profilo-pedina.g4 { background: var(--giocatore-4); } .profilo-pedina.g5 { background: var(--giocatore-5); } .profilo-pedina.g6 { background: var(--giocatore-6); } .profilo-pedina.g7 { background: var(--giocatore-7); } .profilo-pedina.g8 { background: var(--giocatore-8); } 
-.profilo-pedina .animale { width: 2.375rem; height: 2.375rem; }
-.profilo-livello { position: absolute; right: -.25rem; bottom: -.25rem; min-width: 1.25rem; height: 1.25rem; padding: 0 .25rem; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900, #1F1A16);
-  font: var(--peso-titolo) .8125rem/1.25rem var(--font-titoli); text-align: center; box-shadow: 0 2px 0 var(--oro-spessore); }
+/* il profilo, nella barra: un tondo come gli altri (l'animale arriverà più avanti) */
+.tondo.tondo-profilo { width: var(--tondo-barra); height: var(--tondo-barra); min-width: 0; max-width: var(--tondo-barra); flex: none; padding: 0; border-radius: 50%; }
 /* i giochi già in Home: una fila che scorre di lato, l'ultima scheda si vede a metà e dice che ce ne sono altre */
 .striscia { margin: var(--spazio-2) calc(-1 * var(--margine-pagina)) 0; }
 .striscia-testa { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); margin: 0 var(--margine-pagina) var(--spazio-2); }
@@ -557,8 +552,6 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-disp-nome small { color: var(--testo-2); }
 .conto-modulo .scelta-giocatore { margin: .25rem 0 .5rem; }
 .btn.pericolo { background: var(--errore); border-color: var(--errore); color: var(--crema-50); }
-.chip.chip-entra { text-decoration: none; background: rgba(255, 255, 255, .1); color: var(--testo); }
-.chip.chip-entra .ico { width: 1.125rem; height: 1.125rem; }
 .conto-invito .chip { text-decoration: none; }
 .conto-invito .chip .ico { width: 1.125rem; height: 1.125rem; flex: none; }
 /* G27 (conto.js): Accedi, Registrati, Profilo come in ogni piattaforma. Un campo è etichetta sopra, casella, nota e
@@ -587,7 +580,6 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-chi-nome { display: grid; min-width: 0; }
 .conto-chi-nome b, .conto-chi-nome small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conto-chi-nome small { color: var(--testo-2); }
-.chip.chip-entra { display: inline-flex; align-items: center; gap: .375rem; }
 /* «Collega la TV» con il codice della TV (menu-tavolo.js, collegaTvHTML): quattro caselle */
 .codice-collega { margin: 1rem 0 .5rem; }
 .codice-collega .codice-riga { flex-wrap: wrap; justify-content: center; }

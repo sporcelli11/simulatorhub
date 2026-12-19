@@ -48,7 +48,7 @@ test('inizio (Home del 09/12, G18): il disegno, la frase che spiega, «Gioca», 
   assert.equal(MOTTO, 'Il tuo tavolo da gioco.', 'il motto dell\'utente (09/12)');
   assert.deepEqual([...html.matchAll(/<span class="(sb-tv|sb-pc|sb-tel)">/g)].map((m) => m[1]), ['sb-tv', 'sb-pc', 'sb-tel'], 'tre schermi diversi: TV, portatile, telefono');
   for (const f of ['scena-tv.webp', 'scena-tel.webp']){ assert.ok(html.includes(`src="/${f}"`), f); assert.ok(readFileSync(new URL(`../../apps/public/${f}`, import.meta.url)).length < 40000, `${f}: una schermata vera, leggera`); }
-  assert.match(html, /class="tondo tondo-barra tondo-profilo" href="#\/cammino" aria-label="I tuoi progressi: livello 1"/, 'chi sei, in alto');
+  assert.match(html, /class="tondo tondo-barra tondo-profilo" href="#\/cammino" aria-label="I tuoi progressi"/, 'in alto il profilo: con gli account spenti porta ai progressi');
   assert.match(html, /class="scena-benvenuto" aria-hidden="true"/, 'il disegno della serata');
   assert.ok(!/modi-icone|data-modo=/.test(html), 'niente icone dei modi (studio «Dove e contro chi»)');
   assert.match(html, /class="bt gioca-home" href="#\/gioca"[^>]*>[\s\S]*?<span>Gioca<\/span>/);

@@ -407,23 +407,26 @@ test('le strade di prima (#/account/…) portano alle pagine nuove', () => {
   assert.deepEqual(rottaVecchiaAccount('boh'), { page: 'menu', view: 'profilo', id: null });
 });
 
-test('in alto «Accedi» da fuori e «Profilo» da dentro; sulla TV nessuno dei due', async () => {
+test('in alto un\'icona sola, il profilo: porta ad «Accedi» da fuori e al «Profilo» da dentro; sulla TV ai progressi', async () => {
   const { menuScreen } = await import('../../apps/hub/src/menu.js');
   const oggi = { oggi: new Date('2026-12-18T10:00:00') };
   _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
   let h = menuScreen({ view: 'inizio' }, oggi).html;
-  assert.match(h, /<a class="chip chip-entra" href="#\/accedi" data-nav><svg[\s\S]*?<\/svg><span>Accedi<\/span><\/a>/);
-  assert.doesNotMatch(h, /href="#\/profilo"/);
+  assert.match(h, /<a class="tondo tondo-barra tondo-profilo" href="#\/accedi" aria-label="Accedi" data-nav><span class="tondo-ico"><svg[\s\S]*?<\/svg><\/span><\/a>/);
+  assert.equal(h.match(/tondo-profilo/g).length, 1, 'un\'icona sola, niente animale accanto');
+  assert.doesNotMatch(h, /href="#\/profilo"|href="#\/cammino"|chip-entra|profilo-livello/);
   assert.match(menuScreen({ view: 'come' }, oggi).html, /href="#\/accedi" data-nav>[\s\S]*?<span>Accedi<\/span>/);
   _impostaConto({ io: IO() });
   h = menuScreen({ view: 'inizio' }, oggi).html;
-  assert.match(h, /href="#\/profilo" data-nav><svg[\s\S]*?<\/svg><span>Profilo<\/span><\/a>/);
+  assert.match(h, /class="tondo tondo-barra tondo-profilo" href="#\/profilo" aria-label="Profilo" data-nav>/);
   assert.doesNotMatch(h, /href="#\/accedi"/);
   const prima = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV)' }, configurable: true });
   try {
     _impostaConto({ io: 'fuori' });
-    assert.doesNotMatch(menuScreen({ view: 'inizio' }, oggi).html, /chip-entra|href="#\/accedi"|href="#\/profilo"/);
+    const tv = menuScreen({ view: 'inizio' }, oggi).html;
+    assert.doesNotMatch(tv, /href="#\/accedi"|href="#\/profilo"/);
+    assert.match(tv, /class="tondo tondo-barra tondo-profilo" href="#\/cammino" aria-label="I tuoi progressi"/);
   } finally { if (prima) Object.defineProperty(globalThis, 'navigator', prima); else delete globalThis.navigator; spegni(); }
 });
 

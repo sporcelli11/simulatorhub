@@ -171,7 +171,7 @@ export const GUIDE = Object.freeze({
       carte: [{ chi: 'Burraco', carte: ['H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'] }] },
     breve: [
       { ico: 'mazziere', testo: 'Ognuno ha 11 carte. Da parte ci sono 2 pozzetti da 11.' },
-      { ico: 'mazzo', testo: 'Si pesca dal tallone, o si prendono tutti gli scarti.' },
+      { ico: 'mazzo', testo: 'Si pesca dal mazzo, o si prendono tutti gli scarti.' },
       { ico: 'cala', testo: 'Chi vuole cala giochi o attacca carte.' },
       { ico: 'scarta', testo: 'Si scarta una carta.' },
       { ico: 'pozzetto', testo: 'Chi finisce le carte prende il pozzetto e continua.' },
@@ -186,7 +186,7 @@ export const GUIDE = Object.freeze({
     puntiNota: 'Vince chi arriva a 1005.',
     passi: [
       'Si gioca con 2 mazzi francesi e 4 jolly. Ognuno ha 11 carte e da parte ci sono 2 pozzetti da 11.',
-      'Al suo turno ogni giocatore pesca dal tallone o prende tutti gli scarti. Poi cala o attacca, se vuole, e scarta una carta.',
+      'Al suo turno ogni giocatore pesca dal mazzo o prende tutti gli scarti. Poi cala o attacca, se vuole, e scarta una carta.',
       'Chi finisce le carte prende il pozzetto e continua. Per chiudere servono il pozzetto e almeno un burraco. Si gioca fino a 1005.',
     ],
     sezioni: [
@@ -196,7 +196,7 @@ export const GUIDE = Object.freeze({
         'Ognuno riceve 11 carte. Da parte ci sono 2 pozzetti da 11 carte.',
       ] },
       { titolo: 'Il turno', passi: [
-        'Si pesca una carta dal tallone, oppure si prendono tutti gli scarti.',
+        'Si pesca una carta dal mazzo, oppure si prendono tutti gli scarti.',
         'Chi vuole cala nuovi giochi o attacca carte ai giochi suoi o della sua coppia.',
         'Si scarta una carta.',
       ] },
@@ -229,7 +229,7 @@ export const GUIDE = Object.freeze({
       ['Pozzetto', 'le 11 carte da parte che prende chi finisce le carte in mano.'],
       ['Matta', 'jolly o due, che prende il posto di un’altra carta.'],
       ['Burraco', 'un gioco di almeno 7 carte.'],
-      ['Tallone', 'le carte coperte da cui si pesca.'],
+      ['Mazzo', 'le carte coperte da cui si pesca.'],
     ],
     fonti: [{ nome: 'Codice di gara F.I.Bur. 2019 (art. 13 e 18)', url: 'https://www.burraconetwork.com/file/fibur/upload_documenti/MVA4bGMxdFhcPjpcYHVHOzcoRV4I.pdf' },
       PG('rummy/burraco.html', 'Burraco'), WP('Burraco')],

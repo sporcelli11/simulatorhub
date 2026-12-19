@@ -13,7 +13,7 @@ import { minuti } from './formati.js';
 import { ricordo, ultimoTavolo } from './store.js';
 import { regoleHTML, comeSiGiocaHTML, provaInvitoHTML, apribile } from './regole.js';
 import { puntoInfo } from './info.js';
-import { camminoHTML, leggi as leggiCammino, livelloDi } from './cammino.js';
+import { camminoHTML, leggi as leggiCammino } from './cammino.js';
 import { animaleSVG } from './animali.js';
 import { riquadroCamminoHTML, statoAccount } from './premi.js';
 import { contoIo, INFORMATIVA, voceEsterna, schermoTV } from './conto.js';
@@ -136,22 +136,14 @@ const SCENA = `<div class="scena-benvenuto" aria-hidden="true"><span class="sb-t
 export const provaInvito = (id) => provaInvitoHTML(id);
 
 export const MOTTO = 'Il tuo tavolo da gioco.';
-/** Chi sei, in alto: il tuo animale e il livello di questo telefono; porta al cammino. Senza animale, la medaglia. */
+/** In alto un'icona sola, quella del profilo (Sergio, 19/12/2026): con gli account accesi porta ad «Accedi», e al
+ *  «Profilo» da entrati, come in ogni piattaforma. Con gli account spenti, e sempre sulla TV (che non mostra mai le
+ *  pagine per entrare), porta ai tuoi progressi. L'animale al posto dell'icona arriverà più avanti. */
 function tondoProfilo(){
-  const animale = ricordo.get('desco.animale'), colore = Number(ricordo.get('desco.colore')) || 1;
-  const lv = livelloDi(leggiCammino(ricordo).xp).livello;
-  const dentro = animale && animaleSVG(animale) ? `<span class="profilo-pedina g${((colore - 1) % 8) + 1}">${animaleSVG(animale)}</span>` : `<span class="tondo-ico">${ICON.medaglia}</span>`;
-  return `<a class="tondo tondo-barra tondo-profilo" href="#/cammino" aria-label="I tuoi progressi: livello ${lv}" data-nav>${dentro}<b class="profilo-livello" aria-hidden="true">${lv}</b></a>`;
-}
-/** G27: con gli account accesi, in alto accanto al tuo animale (che resta il cammino) c'è «Accedi» finché non sei
- *  entrato e «Profilo» dopo, come in ogni piattaforma. Mai sulla TV: la TV mostra il tavolo e si entra dal telefono.
- *  Con gli account spenti, niente. */
-function entraAccount(){
-  if (statoAccount() !== 'accesi' || schermoTV()) return '';
-  const io = contoIo();   // chi è entrato si chiede adesso: la pagina è pronta al tocco
-  return io && typeof io === 'object'
-    ? `<a class="chip chip-entra chip-profilo" href="#/profilo" data-nav>${ICON.account}<span>Profilo</span></a>`
-    : `<a class="chip chip-entra" href="#/accedi" data-nav>${ICON.account}<span>Accedi</span></a>`;
+  const accesi = statoAccount() === 'accesi' && !schermoTV();
+  const io = accesi ? contoIo() : null;   // chi è entrato si chiede adesso: la pagina è pronta al tocco
+  const [href, nome] = !accesi ? ['#/cammino', 'I tuoi progressi'] : io && typeof io === 'object' ? ['#/profilo', 'Profilo'] : ['#/accedi', 'Accedi'];
+  return `<a class="tondo tondo-barra tondo-profilo" href="${href}" aria-label="${nome}" data-nav><span class="tondo-ico">${ICON.account}</span></a>`;
 }
 /** Chi sei nella pagina del cammino: la pedina con il tuo animale (se l'hai scelto) e il nome di questo telefono. */
 function chiSono(){
@@ -181,7 +173,7 @@ function menuInizio(oggi){
   return `<div class="pagina inizio">
   <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d’inizio"><span class="marchio-tondo">${LOGO}</span></a>
     ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : ''}torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}${CODE_VERO.test(torna.codice) ? `<b>${torna.codice}</b>` : ''}</a>` : ''}
-    <span class="barra-tondi">${entraAccount()}${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
+    <span class="barra-tondi">${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
   <main class="contenuto inizio-corpo benvenuto">
     ${SCENA}
     <h1 class="titolo-schermo nome-benvenuto">Desco</h1>

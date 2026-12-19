@@ -56,7 +56,7 @@ const BREVE = {
   'Non si chiude scartando una matta.': 'La matta non chiude',
   'Per chiudere devi tenere una carta da scartare.': 'Tieni una carta da scartare',
   'Non puoi scartare la carta appena presa dagli scarti.': 'Non scartare la carta presa',
-  'Per un giro ognuno ha preso la carta scartata: ora peschi dal tallone.': 'Ora peschi dal tallone',
+  'Per un giro ognuno ha preso la carta scartata: ora peschi dal mazzo.': 'Ora peschi dal mazzo',
 };
 export const vincoloBreve = (v) => (v ? BREVE[v] || v : '');
 /** Perché qualcosa è fermo, in breve (HTML sicuro). */
@@ -178,7 +178,7 @@ function summaryHTML(st, { title = true } = {}){
     // il traguardo fra parentesi: sulla TV è già nella barra, lì non si ripete (style.css, bu-conto-mano)
     title && row(v.target ? `Partita <span class="bu-traguardo">(si vince a ${v.target})</span>` : 'Partita', (_, t) => v.scores[t], 'bu-partita'),
   ].filter(Boolean).join('');
-  const why = s.reason === 'chiusura' ? `${esc(nameOf(st, s.closer))} ha chiuso.` : s.reason === 'tallone' ? 'Il tallone è finito: nessuno ha chiuso.'
+  const why = s.reason === 'chiusura' ? `${esc(nameOf(st, s.closer))} ha chiuso.` : s.reason === 'tallone' ? 'Il mazzo è finito: nessuno ha chiuso.'
     : 'Per un giro intero nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Per questo la mano è finita.';
   const top = Math.max(...v.scores);
   const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">I primi sono pari: si gioca un’altra mano.</p>' : '';
@@ -190,7 +190,7 @@ function summaryHTML(st, { title = true } = {}){
   // l'opzione `stallo: 'fine'` (rules.js, summary.reason), detto con che cosa è successo. A partita finita c'è il
   // pannello della fine
   const senza = title && v.phase === 'smazzata' && (s.reason === 'tallone' || s.reason === 'stallo')
-    ? scena(s.reason === 'tallone' ? { livello: 2, titolo: 'Tallone finito', chiave: `bu-${s.deal}-tallone` }
+    ? scena(s.reason === 'tallone' ? { livello: 2, titolo: 'Mazzo finito', chiave: `bu-${s.deal}-tallone` }
       : { livello: 2, titolo: 'Nessuno ha pescato', sotto: 'per un giro', chiave: `bu-${s.deal}-stallo` }) : '';
   const chi = title ? `${chiude}${senza}<ul class="bu-smazzata">${cols.map((t) => `<li aria-label="${voceChi(st, seatsOf(v, t))}: ${signed(s.teams[t].total)} punti nella mano"><span class="fine-chi" aria-hidden="true">${v.seats === 4 ? squadra(t) : ''}${chiRiga(st, seatsOf(v, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`, { nascosta: true, tono: tonoDi(s.teams[t].total) })}</li>`).join('')}</ul>` : '';
   // la mano è un contatore (14 §2), come nella barra: il giro e «mano 3»
@@ -270,10 +270,10 @@ function scenaUltimoGiro(v){
  *  resta sul tallone finché chi è di turno non pesca. */
 function scenaSiPesca(v){
   if (v.phase !== 'play' || v.mustDraw == null || v.last?.n !== v.mustDraw) return '';
-  return scena({ livello: 2, titolo: 'Nessuno ha pescato', sotto: 'Ora si pesca dal tallone', chiave: `bu-${v.deal}-si-pesca-${v.mustDraw}` });
+  return scena({ livello: 2, titolo: 'Nessuno ha pescato', sotto: 'Ora si pesca dal mazzo', chiave: `bu-${v.deal}-si-pesca-${v.mustDraw}` });
 }
 const siPesca = (v) => (v.phase === 'play' && v.mustDraw != null
-  ? targhetta('Ora si pesca', { tono: 'attenzione', classe: 'bu-si-pesca', voce: 'Per un giro nessuno ha pescato: ora si pesca dal tallone' }) : '');
+  ? targhetta('Ora si pesca', { tono: 'attenzione', classe: 'bu-si-pesca', voce: 'Per un giro nessuno ha pescato: ora si pesca dal mazzo' }) : '');
 
 /** Il centro: tallone, pozzetti, monte degli scarti. Nel tuo turno (telefono) tallone e scarti sono le sorgenti dei
  *  gesti quando si può pescare o raccogliere (pesca, raccogli), e il monte degli scarti è il punto d'arrivo dello
@@ -285,7 +285,7 @@ function centreHTML(st, { pesca = false, raccogli = false, scarta = false } = {}
   const cima = v.pile.length ? `, in cima ${label(v.pile[v.pile.length - 1])}` : '';
   // il tallone: il dorso, il nome e il conto a pillola (come il mazzo di Scopa e Briscola); finito, la targhetta
   // «Ultimo giro». Dentro il pulsante la pillola è solo per l'occhio: il nome intero è quello del pulsante
-  const tallone = `${v.stockCount ? backHTML(FR52) : ''}${v.lastTurn ? targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il tallone è finito' }) : `<span class="bu-nome-mucchio">Tallone</span>${conta('mazzo', v.stockCount, `Tallone: ${count(v.stockCount, 'carta', 'carte')}`, { piccola: true, nascosta: pesca })}`}${siPesca(v)}${scenaUltimoGiro(v)}${scenaSiPesca(v)}`;
+  const tallone = `${v.stockCount ? backHTML(FR52) : ''}${v.lastTurn ? targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il mazzo è finito' }) : `<span class="bu-nome-mucchio">Mazzo</span>${conta('mazzo', v.stockCount, `Mazzo: ${count(v.stockCount, 'carta', 'carte')}`, { piccola: true, nascosta: pesca })}`}${siPesca(v)}${scenaUltimoGiro(v)}${scenaSiPesca(v)}`;
   // --n: quante carte ha il monte (sul telefono si stringono per stare in una fila con tallone e pozzetti, style.css)
   // le tre pile hanno la stessa forma (valutazione 47): il disegno, il nome, quante sono con la parola; vuoto, il monte
   // degli scarti è un posto tratteggiato (niente «vuoto» scritto). I pozzetti hanno il nome nella pillola, «2 pozzetti»
@@ -293,7 +293,7 @@ function centreHTML(st, { pesca = false, raccogli = false, scarta = false } = {}
   const scarti = `<span class="bu-fila-scarti" style="--n:${v.pile.length}"${raccogli ? '' : ` role="group" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${cima}"`}>${pile || '<span class="bu-posto" aria-hidden="true"></span>'}</span><span class="bu-nome-mucchio">Scarti</span>${conta('carte', v.pile.length, `Scarti: ${count(v.pile.length, 'carta', 'carte')}`, { piccola: true, nascosta: true, classe: 'bu-scarti-n' })}${scenaScarti(v)}`;
   const cls = `bu-mucchio bu-scarti ${v.pile.length > 9 ? 'bu-fitti' : ''}`;
   return `<div class="bu-centro">
-    ${pesca ? `<button type="button" class="bu-mucchio bu-tallone" data-trascina="${MAZZO}" data-act="pesca" aria-label="Tallone, ${count(v.stockCount, 'carta', 'carte')}: pesca">${tallone}</button>` : `<div class="bu-mucchio bu-tallone">${tallone}</div>`}
+    ${pesca ? `<button type="button" class="bu-mucchio bu-tallone" data-trascina="${MAZZO}" data-act="pesca" aria-label="Mazzo, ${count(v.stockCount, 'carta', 'carte')}: pesca">${tallone}</button>` : `<div class="bu-mucchio bu-tallone">${tallone}</div>`}
     <div class="bu-mucchio bu-pozzetti" role="group" aria-label="Pozzetti da prendere: ${v.pozzettiLeft}"><span class="bu-pila">${backHTML(FR52).repeat(v.pozzettiLeft) || '<span class="bu-posto" aria-hidden="true"></span>'}</span>${contaParola(v.pozzettiLeft, v.pozzettiLeft === 1 ? 'pozzetto' : 'pozzetti', '', { piccola: true, nascosta: true, classe: 'bu-pozzetti-n' })}</div>
     ${raccogli ? `<button type="button" class="${cls}" data-trascina="${POZZO}" data-act="raccogli" aria-label="Scarti, prendili: ${count(v.pile.length, 'carta', 'carte')}${cima}">${scarti}</button>`
     : `<div class="${cls}"${scarta ? ` data-drop="${POZZO}"` : ''}>${scarti}</div>`}
@@ -336,7 +336,7 @@ export default {
   moment(st){
     const v = st.view;
     if (v.summary && v.phase !== 'play') return `Fine della mano <small>${daLeCarte(st)}</small>`;
-    const fa = v.drawn ? 'cala o scarta' : v.mustDraw != null ? 'pesca dal tallone' : 'pesca o prende gli scarti';
+    const fa = v.drawn ? 'cala o scarta' : v.mustDraw != null ? 'pesca dal mazzo' : 'pesca o prende gli scarti';
     return v.turn != null ? `${tocca(st, v.turn)} <small>${fa}</small>` : '';
   },
 

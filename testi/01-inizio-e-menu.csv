@@ -67,7 +67,7 @@
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
-01-inizio-e-menu#9e26e074,Inizio e menu,voce per lettore di schermo,I tuoi progressi: livello {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv | si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#651f0f8d,Inizio e menu,etichetta,I tuoi progressi,,compare 2 volte
 01-inizio-e-menu#afedc6c9,Inizio e menu,etichetta,Profilo,,compare 2 volte
 01-inizio-e-menu#98745f5d,Inizio e menu,etichetta,Accedi,,compare 2 volte
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
@@ -127,7 +127,6 @@
 01-inizio-e-menu#ef204ead,Inizio e menu,etichetta,Altro,,
 01-inizio-e-menu#b9e834bc,Inizio e menu,etichetta,Rivedi i suggerimenti,,
 01-inizio-e-menu#fe91f096,Inizio e menu,frase,Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.,,
-01-inizio-e-menu#651f0f8d,Inizio e menu,etichetta,I tuoi progressi,,
 01-inizio-e-menu#998e7d67,Inizio e menu,frase,Tutti i giochi e le regole,,
 01-inizio-e-menu#bc80a119,Inizio e menu,frase,I tuoi dati in breve,,
 01-inizio-e-menu#4251a788,Inizio e menu,etichetta,Informativa completa,,

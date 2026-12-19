@@ -4,7 +4,7 @@
 10-gioco-burraco#e8eb682c,Burraco · regole del motore,frase,Non si chiude scartando una matta.,,compare 2 volte
 10-gioco-burraco#ac9be0af,Burraco · regole del motore,frase,Per chiudere devi tenere una carta da scartare.,,compare 2 volte
 10-gioco-burraco#771c8794,Burraco · regole del motore,frase,Non puoi scartare la carta appena presa dagli scarti.,,compare 3 volte
-10-gioco-burraco#6bcec5a9,Burraco · regole del motore,frase,Per un giro ognuno ha preso la carta scartata: ora peschi dal tallone.,,compare 2 volte
+10-gioco-burraco#7b6c41dd,Burraco · regole del motore,frase,Per un giro ognuno ha preso la carta scartata: ora peschi dal mazzo.,,compare 2 volte
 10-gioco-burraco#d5b472f4,Burraco · regole del motore,nome,Burraco,,
 10-gioco-burraco#c0df26b8,Burraco · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
 10-gioco-burraco#1d412a40,Burraco · scelte prima del via,opzione (scelta),505 punti,,
@@ -19,12 +19,12 @@
 10-gioco-burraco#e95b9e08,Burraco · scelte prima del via,opzione (scelta),Anche super burraco 250 e burraco reale 300,,
 10-gioco-burraco#ec05be11,Burraco · scelte prima del via,opzione (spiegazione),"Il burraco pulito è senza matte, quello sporco ha una matta. Il semipulito ha la matta, ma anche almeno 7 carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.",,
 10-gioco-burraco#908b219a,Burraco · scelte prima del via,opzione (domanda),Se per un giro nessuno pesca,,domanda breve
-10-gioco-burraco#4058bd44,Burraco · scelte prima del via,opzione (scelta),Il prossimo pesca dal tallone,,
+10-gioco-burraco#2b9504f7,Burraco · scelte prima del via,opzione (scelta),Il prossimo pesca dal mazzo,,
 10-gioco-burraco#26616f8b,Burraco · scelte prima del via,opzione (scelta),La mano finisce,,
-10-gioco-burraco#d17ef4a0,Burraco · scelte prima del via,opzione (spiegazione),"Succede quando ognuno, a turno, prende l’unica carta degli scarti e ne scarta un’altra, senza calare né attaccare. Con «Il prossimo pesca dal tallone» la mano va avanti.",,
+10-gioco-burraco#87922e73,Burraco · scelte prima del via,opzione (spiegazione),"Succede quando ognuno, a turno, prende l’unica carta degli scarti e ne scarta un’altra, senza calare né attaccare. Con «Il prossimo pesca dal mazzo» la mano va avanti.",,
 10-gioco-burraco#b685ab0c,Burraco · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-burraco#a4018cde,Burraco · regole del motore,errore,Non è il tuo turno.,,
-10-gioco-burraco#4ac7e746,Burraco · regole del motore,errore,Il tallone è finito.,,
+10-gioco-burraco#7ae855bd,Burraco · regole del motore,errore,Il mazzo è finito.,,
 10-gioco-burraco#df4d8192,Burraco · regole del motore,errore,Non ci sono scarti da prendere.,,
 10-gioco-burraco#9afdab93,Burraco · regole del motore,errore,Prima pesca una carta o prendi gli scarti.,,
 10-gioco-burraco#c5399427,Burraco · regole del motore,errore,Non hai in mano tutte queste carte.,,compare 2 volte
@@ -47,7 +47,7 @@
 10-gioco-burraco#34ee9888,Burraco · partita,frase,La matta non chiude,,
 10-gioco-burraco#2e3e7cb0,Burraco · partita,frase,Tieni una carta da scartare,,
 10-gioco-burraco#ffc1dc83,Burraco · partita,frase,Non scartare la carta presa,,
-10-gioco-burraco#0a48b5f9,Burraco · partita,frase,Ora peschi dal tallone,,
+10-gioco-burraco#a3750d12,Burraco · partita,frase,Ora peschi dal mazzo,,
 10-gioco-burraco#c6c4b38b,Burraco · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-burraco#e715356f,Burraco · partita,etichetta,Gruppo di {1},,Lascia {1}: il programma ci mette un valore. {1} = RANKS[m.rank]
 10-gioco-burraco#bd076eff,Burraco · partita,etichetta,Scala di {1},,Lascia {1}: il programma ci mette un valore. {1} = SUIT_NAME[m.suit]
@@ -71,10 +71,10 @@
 10-gioco-burraco#9dd86599,Burraco · partita,etichetta,Partita,,compare 2 volte
 10-gioco-burraco#957be819,Burraco · partita,etichetta,(si vince a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-burraco#b702e6f8,Burraco · partita,frase,{1} ha chiuso.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer))"
-10-gioco-burraco#2be94768,Burraco · partita,frase,Il tallone è finito: nessuno ha chiuso.,,
+10-gioco-burraco#0df956b4,Burraco · partita,frase,Il mazzo è finito: nessuno ha chiuso.,,
 10-gioco-burraco#e0c78630,Burraco · partita,frase,"Per un giro intero nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Per questo la mano è finita.",,
 10-gioco-burraco#74ec83fd,Burraco · partita,frase,I primi sono pari: si gioca un’altra mano.,,
-10-gioco-burraco#67a5cdce,Burraco · partita,titolo,Tallone finito,,titolo: al massimo 3 parole
+10-gioco-burraco#ec6369d3,Burraco · partita,titolo,Mazzo finito,,titolo: al massimo 3 parole
 10-gioco-burraco#524eb95a,Burraco · partita,titolo,Nessuno ha pescato,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-burraco#59b981fa,Burraco · partita,etichetta,per un giro,,
 10-gioco-burraco#baafb818,Burraco · partita,voce per lettore di schermo,{1}: {2} punti nella mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, seatsOf(v, t)) · {2} = signed(s.teams[t].total) | si sente, non si vede: parole intere, niente sigle"
@@ -99,24 +99,24 @@
 10-gioco-burraco#36876535,Burraco · partita,titolo,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole
 10-gioco-burraco#4556037d,Burraco · partita,titolo,Prende gli scarti,,titolo: al massimo 3 parole
 10-gioco-burraco#ea4e3058,Burraco · partita,titolo,Ultimo giro,,titolo: al massimo 3 parole | compare 2 volte
-10-gioco-burraco#5725403f,Burraco · partita,frase,Ora si pesca dal tallone,,
+10-gioco-burraco#36a11911,Burraco · partita,frase,Ora si pesca dal mazzo,,
 10-gioco-burraco#a0bff0d6,Burraco · partita,etichetta,Ora si pesca,,
-10-gioco-burraco#fd983688,Burraco · partita,frase,Per un giro nessuno ha pescato: ora si pesca dal tallone,,
+10-gioco-burraco#bc73b67b,Burraco · partita,frase,Per un giro nessuno ha pescato: ora si pesca dal mazzo,,
 10-gioco-burraco#4922d39d,Burraco · partita,etichetta,", in cima {1}",,Lascia {1}: il programma ci mette un valore. {1} = label(v.pile[v.pile.length - 1])
-10-gioco-burraco#e71f88e5,Burraco · partita,frase,Ultimo giro: il tallone è finito,,
-10-gioco-burraco#bf2301da,Burraco · partita,etichetta,Tallone,,
-10-gioco-burraco#8182f504,Burraco · partita,etichetta,Tallone: {1},,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
+10-gioco-burraco#fa95b43a,Burraco · partita,frase,Ultimo giro: il mazzo è finito,,
+10-gioco-burraco#73d8a9f7,Burraco · partita,etichetta,Mazzo,,
+10-gioco-burraco#89293a87,Burraco · partita,etichetta,Mazzo: {1},,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
 10-gioco-burraco#02007674,Burraco · partita,etichetta,Scarti,,
 10-gioco-burraco#634d0c01,Burraco · partita,voce per lettore di schermo,"Monte degli scarti, {1}{2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte') · {2} = cima | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#108fc3bb,Burraco · partita,etichetta,Scarti: {1},,"Lascia {1}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte')"
 10-gioco-burraco#cf1844c7,Burraco · partita,voce per lettore di schermo,Pozzetti da prendere: {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.pozzettiLeft | si sente, non si vede: parole intere, niente sigle"
-10-gioco-burraco#7b45fbd4,Burraco · partita,voce per lettore di schermo,"Tallone, {1}: pesca",,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte') | si sente, non si vede: parole intere, niente sigle"
+10-gioco-burraco#0262cc39,Burraco · partita,voce per lettore di schermo,"Mazzo, {1}: pesca",,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte') | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#919a9415,Burraco · partita,etichetta,pozzetto,,
 10-gioco-burraco#d4498f63,Burraco · partita,etichetta,pozzetti,,
 10-gioco-burraco#4a60161b,Burraco · partita,voce per lettore di schermo,"Scarti, prendili: {1}{2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte') · {2} = cima | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#76bb51f3,Burraco · partita,etichetta,Fine della mano <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-burraco#c9ee828c,Burraco · partita,etichetta,cala o scarta,,
-10-gioco-burraco#f24348f5,Burraco · partita,etichetta,pesca dal tallone,,
+10-gioco-burraco#5a553841,Burraco · partita,etichetta,pesca dal mazzo,,
 10-gioco-burraco#fc5bb4c2,Burraco · partita,frase,pesca o prende gli scarti,,
 10-gioco-burraco#62c8c49b,Burraco · partita,frase,{1} {2} punti in questa mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.seats === 4 ? 'Fate' : 'Fai' · {2} = signed(r.total)"
 10-gioco-burraco#3a7f70bd,Burraco · partita,etichetta,Fate,,

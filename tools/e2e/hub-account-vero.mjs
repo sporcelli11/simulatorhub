@@ -333,9 +333,8 @@ try {
 
   await percorso('11a', 'Non autorizzati: un ospite tocca «Con gli amici» (foglio dell\'account) e POST /api/tavoli senza account', async () => {
     await anna.goto(SITO);
-    await anna.waitForSelector('.chip-entra');
-    assert.equal((await anna.textContent('.chip-entra')).trim(), 'Accedi', 'in alto «Accedi» finché non si entra');
-    assert.equal(await anna.getAttribute('.chip-entra', 'href'), '#/accedi');
+    await anna.waitForSelector('.tondo-profilo[href="#/accedi"]');
+    assert.equal(await anna.getAttribute('.tondo-profilo', 'aria-label'), 'Accedi', 'in alto l\'icona del profilo porta ad «Accedi» finché non si entra');
     await foto(anna, '00-anna-inizio-ospite');
     await anna.click('.inizio .gioca-home');
     await anna.click('.catalogo [data-apri="scopa"]');
@@ -808,9 +807,9 @@ try {
   await percorso('D', 'G27 6 · Profilo: i dati e le preferenze (Anna dal tablet)', async () => {
     if (tablet.isClosed()) tablet = await pagina(tabletCtx);   // il percorso 9 chiude la pagina del tablet, non il suo contesto
     await tablet.goto(`${SITO}/#/`);
-    await tablet.waitForSelector('.chip-entra');
-    assert.equal((await tablet.textContent('.chip-entra')).trim(), 'Profilo', 'da entrati, in alto «Profilo»');
-    await tablet.click('.chip-entra');
+    await tablet.waitForSelector('.tondo-profilo[href="#/profilo"]');
+    assert.equal(await tablet.getAttribute('.tondo-profilo', 'aria-label'), 'Profilo', 'da entrati, l\'icona porta al «Profilo»');
+    await tablet.click('.tondo-profilo');
     await tablet.waitForURL(/#\/profilo$/);
     await tablet.waitForSelector('.conto-chi');
     assert.match(await tablet.textContent('.conto-chi'), /Anna Rossi[\s\S]*anna@esempio\.it/);
@@ -848,7 +847,7 @@ try {
     await tablet.waitForSelector('[data-act="conto-esci"]');
     await tablet.click('[data-act="conto-esci"]');
     await tablet.waitForURL(/#\/$/);
-    await tablet.waitForFunction(() => document.querySelector('.chip-entra')?.textContent.trim() === 'Accedi');
+    await tablet.waitForFunction(() => document.querySelector('.tondo-profilo')?.getAttribute('href') === '#/accedi');
     await foto(tablet, 'F1-uscita');
     const io = await tablet.evaluate(async () => (await fetch('/api/io')).status);
     assert.equal(io, 401, 'fuori davvero');
@@ -859,7 +858,7 @@ try {
     await accedi(tablet, 'anna@esempio.it');
     await tablet.waitForURL(/#\/gioco\/scopa$/, { timeout: 10000 });
     await tablet.goto(`${SITO}/#/`);
-    await tablet.waitForFunction(() => document.querySelector('.chip-entra')?.textContent.trim() === 'Profilo');
+    await tablet.waitForFunction(() => document.querySelector('.tondo-profilo')?.getAttribute('href') === '#/profilo');
     await foto(tablet, 'F2-di-nuovo-dentro');
   });
 
@@ -894,7 +893,7 @@ try {
     await accedi(c2, 'anna@esempio.it', PASSWORD);
     await c2.waitForSelector('[data-form="conto-accedi"] .errore:not([hidden])');
     await accedi(c2, 'anna@esempio.it', 'la mia password nuova');
-    await c2.waitForFunction(() => document.querySelector('.chip-entra')?.textContent.trim() === 'Profilo', null, { timeout: 10000 });
+    await c2.waitForFunction(() => document.querySelector('.tondo-profilo')?.getAttribute('href') === '#/profilo', null, { timeout: 10000 });
     const [u] = await righe(sql`SELECT last_name, city, email_verified FROM users WHERE id = ${annaId}`);
     assert.deepEqual(u, { last_name: 'Rossi', city: 'Lecce', email_verified: true }, 'email confermata: la password nuova non tocca i dati');
     // il link si usa una volta sola
@@ -913,7 +912,7 @@ try {
     const t2Ctx = await contesto(TV, 'tv3'); const t2 = await pagina(t2Ctx);
     await t2.goto(SITO);
     await t2.waitForSelector('.inizio');
-    assert.equal(await t2.locator('.chip-entra').count(), 0, 'in alto niente «Accedi»');
+    assert.equal(await t2.getAttribute('.tondo-profilo', 'href'), '#/cammino', 'sulla TV l\'icona del profilo non porta ad «Accedi»');
     await foto(t2, 'T1-tv-inizio');
     for (const via of ['accedi', 'registrati', 'profilo', 'password-dimenticata', 'account']){
       await t2.goto(`${SITO}/#/${via}`);

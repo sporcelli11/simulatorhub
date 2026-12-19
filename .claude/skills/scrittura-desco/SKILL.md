@@ -176,8 +176,8 @@ un italiano non userebbe a voce. Da allora vale questo, prima di ogni altra rego
 | mano | 1) le carte che hai in mano; 2) nei giochi dove la tradizione dice così (Burraco, Scala 40, Sette e mezzo, Cucù) un giro di carte fino al conto | round |
 | presa | le carte che prendi in un colpo; «fare la presa» | trick |
 | tavola | le carte scoperte al centro (Scopa, Scopone, Rubamazzo): «in tavola» | campo, banco |
-| mazzo | 1) le carte coperte da cui si pesca nei giochi italiani; 2) il disegno delle carte che scegli («Il tuo mazzo») | deck |
-| tallone | le carte da cui si pesca nel Burraco e nella Scala 40 | mazzo (lì) |
+| mazzo | 1) le carte coperte da cui si pesca nei giochi italiani e nel Burraco («pesca dal mazzo», scelta di Sergio del 19/12/2026); 2) il disegno delle carte che scegli («Il tuo mazzo») | deck, tallone (nel Burraco) |
+| tallone | le carte da cui si pesca nella Scala 40 e nel Ramino (nel Burraco si dice «mazzo») | mazzo (lì) |
 | pozzo | nella Scala 40, la pila degli scarti | — |
 | scarti | nel Burraco, la pila degli scarti («prendi gli scarti») | pozzo (lì) |
 | pozzetto | nel Burraco, le 11 carte da parte | — |

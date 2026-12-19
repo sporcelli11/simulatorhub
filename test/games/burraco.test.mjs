@@ -407,7 +407,7 @@ test('burraco: a due, dopo un giro di soli cambi carta chi segue pesca dal tallo
   const obbligo = burraco.view(s, null).mustDraw;
   assert.equal(obbligo, s.last.n, 'l’obbligo porta il numero dello scarto che ha finito il giro');
   assert.deepEqual([burraco.view(s, 0).mustDraw, burraco.view(s, 1).mustDraw], [obbligo, obbligo], 'lo vedono tutti');
-  assert.equal(burraco.view(s, 0).vincolo, 'Per un giro ognuno ha preso la carta scartata: ora peschi dal tallone.');
+  assert.equal(burraco.view(s, 0).vincolo, 'Per un giro ognuno ha preso la carta scartata: ora peschi dal mazzo.');
   assert.ok(!burraco.view(s, 1).vincolo, 'l’altro non ha vincoli');
   s = burraco.apply(s, 0, { type: 'pesca' });
   assert.equal(s.stall, 0);
@@ -827,7 +827,7 @@ test('burraco ui: «Prende gli scarti» con quante carte, al monte degli scarti,
   assert.doesNotMatch(ui.table(vista(burraco.apply(s0, 0, { type: 'pesca' }), null)), /scena-bu-1-scarti/, 'pescare dal tallone non è prendere gli scarti');
 });
 
-test('burraco ui: «Ultimo giro» al tallone dopo la pescata, poi «Tallone finito» o «Nessuno ha pescato» sul riepilogo (13 §5)', () => {
+test('burraco ui: «Ultimo giro» al tallone dopo la pescata, poi «Mazzo finito» o «Nessuno ha pescato» sul riepilogo (13 §5)', () => {
   const s = state({ drawn: false, stock: ['Q3#2', 'Q4#2', 'Q5#2'], hands: [['H5#1', 'F11#1'], ['Q13#2', 'Q12#2']] });
   assert.doesNotMatch(ui.table(vista(s, null)), /scena-bu-1-ultimo-giro/);
   const a = burraco.apply(s, 0, { type: 'pesca' });
@@ -841,7 +841,7 @@ test('burraco ui: «Ultimo giro» al tallone dopo la pescata, poi «Tallone fini
   assert.equal(b.phase, 'smazzata');
   const html = ui.table(vista(b, null));
   assert.doesNotMatch(html, /scena-bu-1-ultimo-giro/, 'la mano è finita: il segno dell’ultimo giro non c’è più');
-  assert.deepEqual(segno(html, 'bu-1-tallone'), { livello: 2, titolo: 'Tallone finito', sotto: '' });
+  assert.deepEqual(segno(html, 'bu-1-tallone'), { livello: 2, titolo: 'Mazzo finito', sotto: '' });
   // a partita finita c'è il pannello della fine: nessuna scena
   const over = burraco.apply({ ...a, options: { punti: 0, premi: 'base' } }, 0, { type: 'scarta', card: 'F11#1' });
   assert.equal(over.phase, 'over');
@@ -865,20 +865,20 @@ test('burraco ui: dopo un giro senza pescare «Nessuno ha pescato» al tallone e
   const k = `bu-1-si-pesca-${s.last.n}`;
   for (const seat of [null, 0, 1]){
     const html = ui.table(vista(s, seat));
-    assert.deepEqual(segno(html, k), { livello: 2, titolo: 'Nessuno ha pescato', sotto: 'Ora si pesca dal tallone' });
+    assert.deepEqual(segno(html, k), { livello: 2, titolo: 'Nessuno ha pescato', sotto: 'Ora si pesca dal mazzo' });
     const tallone = pezzo(html, 'bu-mucchio bu-tallone', 'bu-mucchio bu-pozzetti');
     assert.ok(segno(tallone, k), 'la scena sta al tallone');
     assert.match(tallone, /bu-si-pesca"><span aria-hidden="true">Ora si pesca<\/span>/, 'e la targhetta ferma');
     assert.doesNotMatch(html.replace(/data-k="[^"]*"/g, ''), /[Ss]tallo/, 'la parola del regolamento non si vede');
   }
-  assert.match(ui.moment(vista(s, null)), /<small>pesca dal tallone<\/small>/, 'il momento della TV dice solo «pesca»');
+  assert.match(ui.moment(vista(s, null)), /<small>pesca dal mazzo<\/small>/, 'il momento della TV dice solo «pesca»');
   // sul telefono di chi deve pescare: il perché in breve, il tallone si tocca, gli scarti no
   const tel = vista(s, 0);
-  assert.match(ui.hand(tel, null), /Ora peschi dal tallone/);
+  assert.match(ui.hand(tel, null), /Ora peschi dal mazzo/);
   const tavolo = ui.table(tel);
   assert.match(tavolo, /data-act="pesca"/);
   assert.doesNotMatch(tavolo, /data-act="raccogli"/, 'gli scarti non si prendono');
-  assert.doesNotMatch(ui.hand(vista(s, 1), null), /Ora peschi dal tallone/, 'l’altro non lo legge');
+  assert.doesNotMatch(ui.hand(vista(s, 1), null), /Ora peschi dal mazzo/, 'l’altro non lo legge');
   const pesca = burraco.apply(s, 0, { type: 'pesca' });
   assert.equal(segno(ui.table(vista(pesca, null)), k), null, 'la mossa dopo: la scena non c’è più');
   assert.doesNotMatch(ui.table(vista(pesca, null)), /bu-si-pesca/, 'chi pesca toglie la targhetta');
