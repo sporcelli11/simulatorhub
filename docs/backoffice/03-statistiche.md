@@ -61,8 +61,8 @@ Senza token la sezione mostra solo i numeri del database e dice perché.
 
 ## 5. Non verificato
 
-- La lettura vera da Analytics Engine: provata solo con risposte finte (forma delle domande uguale a
-  `npm run statistiche`). Si controlla in produzione dopo il token.
+- La lettura vera da Analytics Engine: verificata da Sergio il 19/12 alle 19:56 sul telefono (migrazione 0009 e
+  token messi, le visite compaiono in «Statistiche»). I singoli numeri non sono stati confrontati con `npm run statistiche`.
 - Il riconoscimento della TV dallo user agent: provato su stringhe note (Tizen, webOS, Fire TV, Bravia), non sulla TV
   Samsung vera.
 - La pagina su telefono: pensata per il computer; sotto 900 px la barra va sopra, i grafici si stringono.
