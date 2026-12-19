@@ -485,6 +485,22 @@ test('scacchi: il computer «bravo» sceglie in meno di 300 ms in una posizione 
   assert.ok(peggiore < 300, `la mossa più lenta: ${peggiore.toFixed(0)} ms`);
 });
 
+test('scacchi: il computer «bravo» dà matto con donna e re contro il re solo prima delle 50 mosse (audit del 18/12/2026)', () => {
+  // Nelle partite simulate il «bravo» con una donna in più arrivava alle 50 mosse senza dare matto (una partita su sei
+  // tra due «bravo»). Un campione dà questo matto in meno di 10 mosse. Il re solo lo muove anche lui il «bravo».
+  const posizioni = ['8/8/8/4k3/6q1/8/7K/8 b - - 0 1', '8/8/8/4K3/8/8/5Q2/2k5 w - - 0 1', '5K2/1q6/8/8/4k3/8/8/8 b - - 0 1',
+    '8/8/8/3k4/8/8/8/4K2Q w - - 0 1'];
+  for (const fen of posizioni) for (const seme of [1, 2, 3]){
+    let s = statoDaFen(fen), r = seme;
+    const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+    while (s.phase !== 'over' && s.mezze < 100){
+      const pezzi = scacchi.legal(s, s.turn).filter((a) => a.type === 'muovi');
+      s = scacchi.apply(s, s.turn, chooseMove(scacchi.view(s, s.turn), pezzi, { level: 'bravo', rnd }));
+    }
+    assert.equal(s.esito?.motivo, 'matto', `${fen} (seme ${seme}): ${s.esito?.motivo || 'nessun matto'} dopo ${s.mosse.length} mezze mosse`);
+  }
+});
+
 test('scacchi: 200 partite intere computer contro computer finiscono sempre con un risultato coerente; replay le rifà uguali', () => {
   const LIVELLI = ['facile', 'normale', 'bravo'];
   const TETTO = 1500;                                       // mosse (mezze mosse) al più

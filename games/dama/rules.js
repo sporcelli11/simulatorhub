@@ -153,6 +153,23 @@ function perchePatta(s, seat){
   return `La patta si propone quando ognuno ha al massimo ${PEZZI_PROPOSTA} pezzi.`;
 }
 
+/** Le posizioni già viste che possono ancora tornare (stesse pedine sulle stesse caselle e stesso numero di pezzi:
+ *  dopo una mossa di pedina o una presa le altre non tornano più), con quante volte sono comparse. Tutto pubblico: serve
+ *  al computer per non andare da solo verso la patta per ripetizione quando è avanti. → { chiave: volte } */
+function ripetibili(s){
+  const ora = s.board, n = ora.filter(Boolean).length, out = {};
+  for (const [k, volte] of Object.entries(s.viste || {})){
+    let pezzi = 0, uguale = true;
+    for (let i = 0; i < 64 && uguale; i++){
+      const p = k[i + 1];
+      if (p !== '.') pezzi++;
+      if ((p === 'b' || p === 'n' || ora[i] === 'b' || ora[i] === 'n') && p !== (ora[i] || '.')) uguale = false;
+    }
+    if (uguale && pezzi === n) out[k] = volte;
+  }
+  return out;
+}
+
 function chiudi(s, motivo, vince){
   s.phase = 'over'; s.turn = null; s.offerta = null;
   s.esito = { motivo, vince };
@@ -232,7 +249,7 @@ export default {
   view(s){
     return { phase: s.phase, turn: s.turn, board: s.board, n: s.n, last: s.last, presi: s.presi,
       presiDame: s.presiDame || [0, 0], quiete: s.quiete,
-      pezzi: [conta(s.board, 0), conta(s.board, 1)], offerta: s.offerta, esito: s.esito,
+      pezzi: [conta(s.board, 0), conta(s.board, 1)], offerta: s.offerta, esito: s.esito, viste: ripetibili(s),
       devePrendere: s.phase === 'play' && mosse(s.board, s.turn)[0]?.presi.length > 0 };
   },
 
