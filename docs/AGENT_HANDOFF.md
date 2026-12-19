@@ -2873,3 +2873,36 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
     pubblicato.
   - Resta a Sergio: «migra» dal flusso Database, segreto `BACKOFFICE_CHIAVE` in Cloudflare, prima passkey su
     desco.games/admin/. Prossimo: fase 2 (eventi propri e statistiche).
+
+- Passo 133 (19/12, sera). **Statistiche senza dati personali, informative, link brevi, anteprima dei link, pacchetto
+  del primo post del 20/12.** Richiesta di Sergio: controllare dati raccolti, strumenti di analisi, informative,
+  consenso e sicurezza, rendere utili le statistiche senza dati inutili, e preparare il lancio sui social (strategia,
+  calendario di 14 giorni, pacchetto, misure) senza pubblicare niente sui profili e senza toccare account esterni in
+  modo irreversibile.
+  - Prima, l'animale del profilo si cambia toccandolo (commit `6501bca`, pubblicato) e cinque skill di marketing di
+    Anthropic copiate senza modifiche in `.claude/skills/` (fonte in `.claude/skills/_fonti/anthropic-marketing/`).
+  - Statistiche (`docs/piattaforma/11-statistiche.md`): Workers Analytics Engine, dataset `desco_statistiche` (staging
+    `desco_statistiche_staging`), funzione unica `conta()` in `services/api/src/statistiche.js`. Eventi: visita
+    (`presto.js` → `/api/stato?v=1`, solo se la pagina non è ricaricata), tavolo (`worker.js`), partita, fine e prima
+    partita (`durable.js`, `eventiStatistiche`), registrazione e conferma (`servizi.js`). Niente IP, user agent,
+    id o codici; la campagna dai link `utm_*` resta nella memoria della pagina e si toglie dalla barra. Lettura:
+    `npm run statistiche` (con `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=…` da qui). Link brevi `/ig /tt /fb /yt /wa`.
+  - Informativa (`conto.js`): conteggi e Cloudflare Web Analytics dichiarati; Iubenda: servizio «Cloudflare Web
+    Analytics» aggiunto (USA, «sale» no). CSP (sempre Report-Only) con `static.cloudflareinsights.com`. Workers Logs con
+    `redact_query_string`. Anteprima dei link `apps/public/anteprima.jpg` (og:image). Nessun banner: oggi solo cookie
+    tecnici. CSP obbligatoria non fatta (rischio TV e Cast).
+  - Per il legale, tutto in un file: `docs/legale/punti-per-il-legale.md` (20 punti: consenso per Web Analytics,
+    anonimato dei conteggi, registro con l'IP, banner, minori, DSA, clausole, DPA, bambino generato, «gratis»).
+  - Social: `docs/campagna/social/lancio-20-12.md` (scritto con SOC, rivisto e aggiornato con quello che è pubblicato).
+    Pagina privata per Sergio (artifact «Lancio di Desco del 20 dicembre»): approvazioni in ordine, testi da copiare,
+    calendario, misure, stime di Higgsfield (H1 6, H2 6, H3 2, H5 80 crediti; niente generato).
+  - Prove: 1915 di unità, 0 fallite; 65 del database dopo il merge del backoffice (serve `npm ci`: dipendenze nuove);
+    `wrangler deploy --dry-run` vede il binding in produzione e staging. Commit `71eed74`, merge `d82990a`, pubblicato
+    (build riuscite). Sul sito: `/ig` … `/wa` rispondono 302; `anteprima.jpg` 200; una visita da un link utm compare in
+    `npm run statistiche` dopo un minuto, la barra resta pulita e niente si salva nel browser. Due visite di prova con
+    campagna `prova-agente`.
+  - Non verificato: tavolo, partita, fine e registrazione nei conteggi sul sito vero (solo prove automatiche); Web
+    Analytics nel pannello; tutto il percorso con la TV vera e il browser di Instagram e TikTok.
+  - Coordinamento: la fase 2 del backoffice prevede «eventi propri» in Postgres; richiesta in bacheca di partire da
+    `conta()` e dai punti già scritti invece di una raccolta parallela, e di aggiornare informativa e file del legale se
+    arriva il banner del consenso (B2).

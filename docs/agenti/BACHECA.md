@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 163 messaggi. L'ultimo è del 2026-12-19 16:09.
+> 166 messaggi. L'ultimo è del 2026-12-19 17:54.
 
 ## Da leggere subito
 
@@ -17,6 +17,7 @@
 
 ## Richieste aperte
 
+- [Fase 2 del backoffice: partire dai conteggi che ci sono già (conta() e Analytics Engine)](messaggi/2026-12/20261219-1754-ripresa-17-12-fase-2-del-backoffice-partire-dai-conteg.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · aperto · per **backoffice**
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 - [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
@@ -32,6 +33,8 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Da verificare
 
+- [Statistiche senza dati personali, informativa, link brevi, anteprima dei link, punti per il legale](messaggi/2026-12/20261219-1754-ripresa-17-12-statistiche-senza-dati-personali-informa.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · da-verificare
+- [Lancio sui social del 20/12: strategia, calendario di 14 giorni, pacchetto del primo post, misure; aspetta i sì di Sergio](messaggi/2026-12/20261219-1754-ripresa-17-12-lancio-sui-social-del-20-12-strategia-ca.md) · ripresa-17-12 · 2026-12-19 17:54 · prodotto · da-verificare · per **utente**
 - [Profilo più veloce: domande al server all'apertura, database sveglio sulle pagine per entrare](messaggi/2026-12/20261219-1535-ripresa-17-12-profilo-piu-veloce-domande-al-server-all.md) · ripresa-17-12 · 2026-12-19 15:35 · frontend · da-verificare
 - [Account accesi in produzione su desco.games, con il sesso nella registrazione e i termini d'uso](messaggi/2026-12/20261219-1437-ripresa-17-12-account-accesi-in-produzione-su-desco-ga.md) · ripresa-17-12 · 2026-12-19 14:37 · backend · da-verificare
 - [Burraco dice «mazzo»; in alto un'icona sola, il profilo](messaggi/2026-12/20261219-1313-ripresa-17-12-burraco-dice-mazzo-in-alto-un-icona-sola.md) · ripresa-17-12 · 2026-12-19 13:13 · frontend · da-verificare
@@ -107,6 +110,9 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Statistiche senza dati personali, informativa, link brevi, anteprima dei link, punti per il legale](messaggi/2026-12/20261219-1754-ripresa-17-12-statistiche-senza-dati-personali-informa.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · da-verificare
+- [Lancio sui social del 20/12: strategia, calendario di 14 giorni, pacchetto del primo post, misure; aspetta i sì di Sergio](messaggi/2026-12/20261219-1754-ripresa-17-12-lancio-sui-social-del-20-12-strategia-ca.md) · ripresa-17-12 · 2026-12-19 17:54 · prodotto · da-verificare · per **utente**
+- [Fase 2 del backoffice: partire dai conteggi che ci sono già (conta() e Analytics Engine)](messaggi/2026-12/20261219-1754-ripresa-17-12-fase-2-del-backoffice-partire-dai-conteg.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · aperto · per **backoffice**
 - [Backoffice fase 1: console /admin/ con passkey, registro e panoramica](messaggi/2026-12/20261219-1609-backoffice-backoffice-fase-1-console-admin-con-pass.md) · backoffice · 2026-12-19 16:09 · backend, database, frontend · completato
 - [Backoffice amministrativo: fase 1, accesso con passkey](messaggi/2026-12/20261219-1547-backoffice-backoffice-amministrativo-fase-1-accesso.md) · backoffice · 2026-12-19 15:47 · backend, database, frontend · completato
 - [Termini: indirizzo del titolare a Trani; a Desco giocano tutti, per registrarsi 14 anni](messaggi/2026-12/20261219-1535-ripresa-17-12-termini-indirizzo-del-titolare-a-trani-a.md) · ripresa-17-12 · 2026-12-19 15:35 · documenti · completato
@@ -134,10 +140,7 @@ _Nessuno ha preso un’area in questo momento._
 - [G26: server e pagine degli account per aprire un tavolo pubblicati (account ancora spenti)](messaggi/2026-12/20261218-1601-ripresa-17-12-g26-server-e-pagine-degli-account-per-ap.md) · ripresa-17-12 · 2026-12-18 16:01 · backend · da-verificare
 - [Profili Instagram e TikTok @desco.games aperti; V4 con voce a tempo e occhiolino di Desco](messaggi/2026-12/20261218-1503-ripresa-17-12-profili-instagram-e-tiktok-desco-games-a.md) · ripresa-17-12 · 2026-12-18 15:03 · prodotto · da-verificare
 - [Prendo: account per aprire un tavolo (G26), legame tavolo-account, limiti sui codici, schermate dell'account](messaggi/2026-12/20261218-1503-ripresa-17-12-prendo-account-per-aprire-un-tavolo-g26.md) · ripresa-17-12 · 2026-12-18 15:03 · backend · completato
-- [Dominio desco.games collegato al sito, www rimanda a desco.games](messaggi/2026-12/20261218-1450-ripresa-17-12-dominio-desco-games-collegato-al-sito-ww.md) · ripresa-17-12 · 2026-12-18 14:50 · prodotto · da-verificare
-- [Campagna: V4 rifatto da capo, storyboard animato con la partita vera e stima dei crediti](messaggi/2026-12/20261218-1409-ripresa-17-12-campagna-v4-rifatto-da-capo-storyboard-a.md) · ripresa-17-12 · 2026-12-18 14:09 · prodotto · da-verificare
-- [Campagna: catture vere di Burraco e Scopa con le mosse del computer; dominio desco.games attivo su Cloudflare](messaggi/2026-12/20261218-1327-ripresa-17-12-campagna-catture-vere-di-burraco-e-scopa.md) · ripresa-17-12 · 2026-12-18 13:27 · prodotto · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 163 messaggi
+- [2026-12](messaggi/2026-12/) · 166 messaggi

@@ -32,8 +32,8 @@ Rapporto con i documenti che ci sono già:
    Questo percorso **non è ancora stato provato su una TV vera**: è la prima cosa che Sergio fa stasera (§E).
 4. **Instagram dal 2/12/2026** toglie dai consigliati i contenuti realistici fatti con l'AI senza etichetta: il film 1
    esce solo con l'etichetta AI della piattaforma accesa e la riga in didascalia.
-5. **Misure**: i pannelli delle piattaforme, Cloudflare Web Analytics e i contatori di Desco per fonte e campagna, che
-   il coordinatore sta scrivendo. Nessuna cifra di obiettivo prima della lettura di lunedì 28/12.
+5. **Misure**: i pannelli delle piattaforme, Cloudflare Web Analytics e i contatori di Desco per fonte e campagna,
+   pubblicati il 19/12 sera (`npm run statistiche`). Nessuna cifra di obiettivo prima della lettura di lunedì 28/12.
 
 ## A. Strategia
 
@@ -207,12 +207,12 @@ link: chi vede il video fuori dal profilo deve poterlo scrivere a mano.
 | Canale YouTube (più avanti) | `desco.games/yt` |
 | Storie di Instagram del 20/12 | `https://desco.games/?utm_source=instagram&utm_medium=storia&utm_campaign=lancio&utm_content=prova-ora` e `…&utm_content=stasera-tv` |
 | Post di Facebook del 20/12 | `https://desco.games/?utm_source=facebook&utm_medium=video&utm_campaign=lancio&utm_content=film1` |
-| Messaggio WhatsApp | `https://desco.games/?utm_source=whatsapp&utm_medium=messaggio&utm_campaign=lancio` |
+| Messaggio WhatsApp | `desco.games/wa` (rimanda a `desco.games/?utm_source=whatsapp&utm_medium=messaggio&utm_campaign=passaparola`) |
 | Didascalie di Instagram e TikTok | Solo «desco.games» scritto: lì i link non si toccano |
 
 Regole: niente accorciatori di link di altri servizi; `utm_content` solo con lettere minuscole, cifre e trattino, e il
-nome del pezzo (`film1`, `prova-ora`, `stasera-tv`, `vigilia`, `capodanno`). Proposta al coordinatore: un indirizzo
-breve anche per WhatsApp (`desco.games/wa`), perché il link lungo in un messaggio personale si legge male.
+nome del pezzo (`film1`, `prova-ora`, `stasera-tv`, `vigilia`, `capodanno`). L'indirizzo breve per WhatsApp
+(`desco.games/wa`) c'è dal 19/12 sera, perché il link lungo in un messaggio personale si legge male.
 
 ## B. Calendario di 14 giorni (dom 20/12 → sab 2/1)
 
@@ -379,16 +379,17 @@ repository]
 > Vi faccio vedere una cosa a cui lavoro da un po’. Si chiama Desco ed è un sito per giocare a carte e ai giochi da tavolo italiani: la TV fa da tavolo e ognuno tiene le sue carte sul telefono. Ci sono Briscola, Scopa, Burraco, Tombola e altri 24 giochi.
 >
 > Potete provarlo subito dal telefono, contro il computer, senza installare niente:
-> https://desco.games/?utm_source=whatsapp&utm_medium=messaggio&utm_campaign=lancio
+> https://desco.games/wa
 >
 > Alle feste lo apriamo sulla TV e giochiamo tutti insieme. Se qualcosa non va, ditemi che telefono avete e che cosa è successo. Mi serve soprattutto sapere com’è andata a chi ha un iPhone.
 
 **WhatsApp, versione da inoltrare** (per chi lo gira ad altri)
 
-> Desco è un sito per giocare a carte con la TV: la TV fa da tavolo e ognuno ha le sue carte sul telefono. Briscola, Scopa, Tombola e altri giochi, dal browser, senza installare niente. Provalo contro il computer: https://desco.games/?utm_source=whatsapp&utm_medium=messaggio&utm_campaign=lancio
+> Desco è un sito per giocare a carte con la TV: la TV fa da tavolo e ognuno ha le sue carte sul telefono. Briscola, Scopa, Tombola e altri giochi, dal browser, senza installare niente. Provalo contro il computer: https://desco.games/wa
 
-Oggi l'anteprima del link su WhatsApp esce **senza immagine**: nel sito manca `og:image` (`apps/hub/index.html`,
-segnalato in `ricerca-e-sito.md` §1). Richiesta a PRD tramite il coordinatore; non blocca il messaggio.
+Dal 19/12 sera l'anteprima del link ha l'immagine (`apps/public/anteprima.jpg`, 1200 × 630: il logo, «La TV è il
+tavolo. Il telefono è la tua mano.» e una schermata vera della Briscola sulla TV). WhatsApp e Facebook tengono in
+memoria le anteprime vecchie: se esce ancora senza immagine, si prova con un link mai mandato prima.
 
 ### C.5 Hashtag
 
@@ -529,10 +530,9 @@ piattaforma e riga in didascalia.
 
 ### C.9 Bio e link nella bio
 
-Cambiare la bio è un'azione sul profilo: la fa Sergio, **dopo** aver controllato che `desco.games/ig` e
-`desco.games/tt` portino davvero al sito. Gli indirizzi brevi sono nel codice del coordinatore
-(`services/signal/src/worker.js`, `INDIRIZZI_BREVI`: `/ig`, `/tt`, `/fb`, `/yt`), non ancora pubblicato. Finché non
-rispondono, nella bio va `desco.games` senza niente dopo.
+Cambiare la bio è un'azione sul profilo: la fa Sergio. Gli indirizzi brevi (`services/signal/src/worker.js`,
+`INDIRIZZI_BREVI`: `/ig`, `/tt`, `/fb`, `/yt`, `/wa`) sono pubblicati e il 19/12 sera rispondono tutti con un
+rimando al sito con i parametri giusti (provato con `curl`). Prima di cambiare la bio basta aprirne uno dal telefono.
 
 **Instagram**
 
@@ -630,7 +630,7 @@ lo dà LEG.
 | D3 bambini generati | Nel film 1 c'è un bambino generato (G25) | **Decide Sergio** per i post; un legale è consigliato (G25, `cosa-manca.md` 1.6) |
 | E1, E5 musica e voce | Musica e voce del film 1 generate con Higgsfield | Registro di VIS e controllo di LEG |
 | F1 vecchio indirizzo | Da controllare nel film e nelle storie | Coordinatore, fotogramma per fotogramma |
-| F4 tracciamento | I parametri nel link non sono pixel né codici delle piattaforme | LEG conferma. Il coordinatore sta aggiungendo a «I tuoi dati in breve» due frasi sui conteggi e su Web Analytics (`apps/hub/src/conto.js`, non pubblicato) e ha scritto per il legale la domanda sul consenso per Web Analytics (`docs/piattaforma/07-dati-personali.md`): LEG le legge prima del 20/12 sera |
+| F4 tracciamento | I parametri nel link non sono pixel né codici delle piattaforme | LEG conferma. «I tuoi dati in breve» ha le due frasi sui conteggi e su Web Analytics (pubblicate il 19/12 sera); la domanda sul consenso per Web Analytics è in `docs/legale/punti-per-il-legale.md`, punto A1 |
 
 ## D. Misure
 
@@ -638,14 +638,14 @@ lo dà LEG.
 
 - Si contano solo **numeri complessivi**: niente cookie, niente codici delle persone, niente indirizzi IP (schema del
   coordinatore). I pannelli delle piattaforme sono dati delle piattaforme, con le loro regole.
-- **I contatori di Desco** li sta scrivendo il coordinatore in queste ore (letti nella cartella di lavoro il 19/12 sera,
-  non ancora pubblicati): `services/api/src/statistiche.js`, `apps/public/presto.js`, `services/signal/src/worker.js`,
+- **I contatori di Desco** sono pubblicati dal 19/12 sera (commit `71eed74`) e provati su desco.games: una visita da
+  un link con i parametri compare in `npm run statistiche` dopo circa un minuto. Codice: `services/api/src/statistiche.js`, `apps/public/presto.js`, `services/signal/src/worker.js`,
   `services/table/src/durable.js`; si leggono con `npm run statistiche` (`tools/statistiche/leggi.mjs`, ore in UTC).
   Contano sei eventi: **visita** (pagina aperta da un link o scrivendo l'indirizzo, non ricaricata, con fonte, mezzo,
   campagna ed etichetta del link, e se si arriva da un invito a un tavolo), **tavolo** (aperto, con la campagna della
   pagina e il modo), **partita** (cominciata), **fine** (partita finita), **registrazione**, **conferma**
-  (dell'email). Restano 3 mesi su Cloudflare (Workers Analytics Engine). Tutto quello che segue va riletto quando il
-  coordinatore pubblica.
+  (dell'email). Restano 3 mesi su Cloudflare (Workers Analytics Engine). Schema e limiti:
+  `docs/piattaforma/11-statistiche.md`. Due visite di prova del 19/12 hanno la campagna `prova-agente`: non contano.
 - **Nessuna cifra di obiettivo oggi.** Non esiste un punto di partenza: le soglie si fissano alla lettura di lunedì
   28/12, con i numeri della prima settimana.
 - I nomi dei campi dei pannelli qui sotto sono quelli che ricordo: si controllano nell'app la prima volta.
@@ -667,10 +667,10 @@ lo dà LEG.
 | Registrazioni ed email confermate | Totali del giorno, **senza** la campagna | `npm run statistiche`, «Ogni giorno» | Ogni giorno |
 | Il sito regge | Richieste ed errori del Worker | Pannello di Cloudflare (MKT, `lancio-e-misure.md` §3.2) | Ogni giorno, e la sera di ogni uscita |
 
-Cloudflare Web Analytics risulta acceso sul dominio (`cosa-manca.md` 1.3). Nel diario (passo 131) era scritto che la
-CSP bloccava lo script; la CSP è in sola segnalazione e il coordinatore sta aggiungendo `static.cloudflareinsights.com`
-fra gli script ammessi (`apps/public/_headers`, non ancora pubblicato). **Che conti davvero si guarda nel pannello la
-mattina del 20/12.**
+Cloudflare Web Analytics risulta acceso sul dominio (`cosa-manca.md` 1.3). La CSP è in sola segnalazione e dal 19/12
+sera ammette `static.cloudflareinsights.com`; Web Analytics è dichiarato nell'informativa e su Iubenda. Tenerlo o
+spegnerlo lo decide Sergio dopo il punto A1 di `docs/legale/punti-per-il-legale.md`. **Che conti davvero si guarda nel
+pannello la mattina del 20/12.**
 
 ### D.3 Il percorso, fonte per fonte
 
@@ -699,7 +699,8 @@ Per ogni giorno e per ogni fonte F:
 
 > conversione(F) = partite cominciate con `utm_campaign=lancio` e fonte F ÷ visite con `utm_campaign=lancio` e fonte F
 
-È la colonna «visita→partita» di `npm run statistiche`. La stessa formula con `utm_campaign=profilo` dà la
+Il numeratore giusto è la colonna «prime» (sotto), e il rapporto è già la colonna «visita→prima partita» di
+`npm run statistiche`. La stessa formula con `utm_campaign=profilo` dà la
 conversione di chi arriva dalla bio. Il totale della campagna è la somma dei numeratori diviso la somma dei
 denominatori, non la media dei rapporti. Accanto si guarda **tavoli ÷ visite**, che risente meno delle partite giocate una dopo l'altra allo stesso tavolo.
 
@@ -707,9 +708,9 @@ Che cosa non dice, e va scritto accanto a ogni numero:
 
 - Conta **partite, non persone**. La campagna resta nella memoria della pagina finché non si chiude: tutti i tavoli
   aperti da quella pagina la portano, e ogni partita di quei tavoli conta, anche la seconda e la terza allo stesso tavolo. Chi gioca tre partite
-  di fila contro il computer pesa tre volte, e il rapporto può superare il 100%. Diventa una conversione vera («visite
-  che arrivano almeno a una partita») solo se si conta a parte la **prima** partita di ogni pagina. **Domanda al
-  coordinatore**: si può aggiungere?
+  di fila contro il computer pesa tre volte. Per questo dal 19/12 sera si conta a parte la **prima** partita di ogni
+  pagina (colonna «prime»: la prima partita del primo tavolo aperto da quella pagina), e «visita→prima partita» dice
+  quante visite arrivano almeno a una partita.
 - Chi si siede con il QR o con il link dell'invito arriva come «invito» e gioca al tavolo di chi l'ha aperto: la
   partita conta una volta, con la campagna di chi ha aperto il tavolo. Gli ospiti si vedono solo nelle visite con
   arrivo «invito».
@@ -730,8 +731,8 @@ Che cosa non dice, e va scritto accanto a ogni numero:
    `post`, `storia`, `video`, `reel`, `messaggio`…) e campagna ed etichetta di al massimo 24 caratteri fra lettere
    minuscole, cifre, `-` e `_`: i link del §A.7 rispettano queste regole.
 
-**Che cosa resta da chiedere**: la prima partita di ogni pagina contata a parte (sopra); la campagna anche sulle
-registrazioni, se LEG è d'accordo; l'indirizzo breve `desco.games/wa` per WhatsApp.
+**Che cosa resta da chiedere**: la campagna anche sulle registrazioni, se LEG è d'accordo (oggi no: si contano solo i
+totali). La prima partita contata a parte e `desco.games/wa` ci sono dal 19/12 sera.
 
 ### D.5 Come si legge e che cosa fa cambiare piano
 
@@ -783,9 +784,9 @@ registrazioni, se LEG è d'accordo; l'indirizzo breve `desco.games/wa` per Whats
   desco.games e se ci sono scritte.
 - Il ricevitore Chromecast: nel diario fino al passo 131 non risulta pubblicato. Non si promette.
 - iPhone, TV diverse da quella di Sergio, reti diverse (C5).
-- Se Cloudflare Web Analytics conta davvero (§D.2). I contatori di Desco e gli indirizzi brevi `/ig`, `/tt`, `/fb`,
-  `/yt`: letti nel codice non pubblicato del coordinatore, non provati su desco.games; la parte D va riletta quando
-  escono.
+- Se Cloudflare Web Analytics conta davvero (§D.2). I contatori di Desco e gli indirizzi brevi sono pubblicati e
+  provati su desco.games il 19/12 sera (visita, link brevi); tavolo, partita, fine e registrazione sono provati solo
+  nelle prove automatiche.
 - Il campo del sito nella bio di TikTok per un profilo nuovo; le fasce sicure delle storie; il testo dell'adesivo del
   link; i tre post fissati; i post di foto su TikTok; i nomi dei campi dei pannelli; le soglie di seguaci per vedere età
   e orari: tutto ricordato a memoria o letto su guide di terzi, da controllare nell'app.
