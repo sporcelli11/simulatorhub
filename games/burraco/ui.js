@@ -19,18 +19,20 @@
 //
 // Regia del tavolo (13 §5): all'inizio di ogni mano «Mano 2, comincia Carla» (livello 2, al centro); «Prende gli
 // scarti, 7 carte» (livello 2, agli scarti) quando qualcuno li prende; «Ultimo giro» (livello 2, al tallone) quando chi
-// pesca lascia nel tallone le ultime due carte; «Pozzetto», con chi e come («al volo», «con lo scarto»); «Nessuno pesca»
-// (livello 2, al tallone) quando lo stallo si avvicina (view.stallWarn, rules.js) e, finché dura, la targhetta ferma
-// «Nessuno pesca» sul tallone; a fine mano senza chiusura, se la partita va avanti, «Tallone finito» o «Nessuno ha
-// pescato» (lo stallo, livello 2). Ognuna una volta sola e solo finché è l'ultima cosa successa. Ai posti la targhetta
-// «1 carta» e, in quattro, il segno della coppia accanto al nome. La parola «stallo» del regolamento non si scrive: si
-// dice che cosa è successo (richiesta di Sergio del 18/12/2026, «non capisco cosa significhi stallo»).
+// pesca lascia nel tallone le ultime due carte; «Pozzetto», con chi e come («al volo», «con lo scarto»); «Nessuno ha
+// pescato · Ora si pesca dal tallone» (livello 2, al tallone) quando per un giro ognuno ha preso la carta scartata
+// (lo stallo, view.mustDraw, rules.js) e, finché chi è di turno non pesca, la targhetta ferma «Ora si pesca» sul
+// tallone; a fine mano senza chiusura, se la partita va avanti, «Tallone finito» o, con l'opzione `stallo: 'fine'`,
+// «Nessuno ha pescato · per un giro» (livello 2). Ognuna una volta sola e solo finché è l'ultima cosa successa. Ai
+// posti la targhetta «1 carta» e, in quattro, il segno della coppia accanto al nome. La parola «stallo» del
+// regolamento non si scrive: si dice che cosa è successo (richiesta di Sergio del 18/12/2026, «non capisco cosa
+// significhi stallo»).
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, tocca, daLeCarte, scena, rigaFine, conta, pedina, dettagli, tuoTurno, FERMA, unAttimo, GUARDI, targhetta, valoreFine, tonoDi, chiFa, chi as chiDi, chiRiga, vinceChi, manoN, siVinceA, squadra, contaParola, segniPosto, conSegno, voceChi, comincia as cominciaChi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 const FR52 = { deck: 'fr52' }; // dorso del mazzo francese da 52 (proporzione e colore francesi)
 import { cardName } from '../../packages/engine/src/cards.js';
-import { canonMove, meldInfo, isWild, isJoker, rankOf, cmpCards, baseOf, SUITS, STALL_WARN, STALL_ROUNDS } from './rules.js';
+import { canonMove, meldInfo, isWild, isJoker, rankOf, cmpCards, baseOf, SUITS } from './rules.js';
 import { coppaFine } from '../../apps/hub/src/figurine.js';
 
 const SUIT_NAME = { H: 'cuori', Q: 'quadri', F: 'fiori', P: 'picche' };
@@ -54,6 +56,7 @@ const BREVE = {
   'Non si chiude scartando una matta.': 'La matta non chiude',
   'Per chiudere devi tenere una carta da scartare.': 'Tieni una carta da scartare',
   'Non puoi scartare la carta appena presa dagli scarti.': 'Non scartare la carta presa',
+  'Per un giro ognuno ha preso la carta scartata: ora peschi dal tallone.': 'Ora peschi dal tallone',
 };
 export const vincoloBreve = (v) => (v ? BREVE[v] || v : '');
 /** Perché qualcosa è fermo, in breve (HTML sicuro). */
@@ -176,18 +179,19 @@ function summaryHTML(st, { title = true } = {}){
     title && row(v.target ? `Partita <span class="bu-traguardo">(si vince a ${v.target})</span>` : 'Partita', (_, t) => v.scores[t], 'bu-partita'),
   ].filter(Boolean).join('');
   const why = s.reason === 'chiusura' ? `${esc(nameOf(st, s.closer))} ha chiuso.` : s.reason === 'tallone' ? 'Il tallone è finito: nessuno ha chiuso.'
-    : `Per ${STALL_ROUNDS} giri di fila nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Per questo la mano è finita.`;
+    : 'Per un giro intero nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Per questo la mano è finita.';
   const top = Math.max(...v.scores);
   const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">I primi sono pari: si gioca un’altra mano.</p>' : '';
   // in vista i punti della mano di ognuno; il conto voce per voce nei dettagli (aperti sulla TV)
   // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita (fase 'over') c'è già il
   // pannello della fine (livello 4): nessuna scena sopra
   const chiude = title && v.phase !== 'over' && s.reason === 'chiusura' && s.closer != null ? scena({ livello: 3, titolo: 'Chiusura', figura: 'stelle', sotto: st.me?.seat === s.closer ? '' : nameOf(st, s.closer), chiave: `bu-${s.deal}-chiusura` }) : '';
-  // la mano finita senza chiusura (livello 2), se la partita va avanti: il tallone è finito, oppure lo stallo (rules.js,
-  // summary.reason), detto con che cosa è successo. A partita finita c'è il pannello della fine
+  // la mano finita senza chiusura (livello 2), se la partita va avanti: il tallone è finito, oppure lo stallo con
+  // l'opzione `stallo: 'fine'` (rules.js, summary.reason), detto con che cosa è successo. A partita finita c'è il
+  // pannello della fine
   const senza = title && v.phase === 'smazzata' && (s.reason === 'tallone' || s.reason === 'stallo')
     ? scena(s.reason === 'tallone' ? { livello: 2, titolo: 'Tallone finito', chiave: `bu-${s.deal}-tallone` }
-      : { livello: 2, titolo: 'Nessuno ha pescato', sotto: `per ${STALL_ROUNDS} giri`, chiave: `bu-${s.deal}-stallo` }) : '';
+      : { livello: 2, titolo: 'Nessuno ha pescato', sotto: 'per un giro', chiave: `bu-${s.deal}-stallo` }) : '';
   const chi = title ? `${chiude}${senza}<ul class="bu-smazzata">${cols.map((t) => `<li aria-label="${voceChi(st, seatsOf(v, t))}: ${signed(s.teams[t].total)} punti nella mano"><span class="fine-chi" aria-hidden="true">${v.seats === 4 ? squadra(t) : ''}${chiRiga(st, seatsOf(v, t))}</span>${conta('punti', signed(s.teams[t].total), `${signed(s.teams[t].total)} punti nella mano`, { nascosta: true, tono: tonoDi(s.teams[t].total) })}</li>`).join('')}</ul>` : '';
   // la mano è un contatore (14 §2), come nella barra: il giro e «mano 3»
   return `<div class="bu-riepilogo">${title ? `<h3 class="bu-titolo">${conta('giro', s.deal, `Fine della mano ${s.deal}`, { parola: 'mano', prima: true })}</h3>` : ''}${chi}
@@ -260,16 +264,16 @@ function scenaUltimoGiro(v){
   return scena({ livello: 2, titolo: 'Ultimo giro', chiave: `bu-${v.deal}-ultimo-giro` });
 }
 
-/** «Nessuno pesca» (livello 2, al tallone): lo stallo si avvicina (view.stallWarn, rules.js). Per STALL_WARN giri
- *  nessuno ha pescato, calato o attaccato; se anche il giro dopo va così, la mano finisce. Come l'arbitro del codice di
- *  gara, che invita a giocare prima di dichiarare lo stallo. La scena una volta, finché la mossa che l'ha acceso è
- *  l'ultima; la targhetta ferma resta sul tallone finché qualcuno non pesca, cala o attacca. */
-function scenaNessunoPesca(v){
-  if (v.phase !== 'play' || v.stallWarn == null || v.last?.n !== v.stallWarn) return '';
-  return scena({ livello: 2, titolo: 'Nessuno pesca', sotto: 'Un altro giro così e la mano finisce', chiave: `bu-${v.deal}-nessuno-pesca-${v.stallWarn}` });
+/** «Nessuno ha pescato · Ora si pesca dal tallone» (livello 2, al tallone): per un giro ognuno ha preso la carta
+ *  scartata e ne ha scartata un'altra, e chi è di turno deve pescare dal tallone (lo stallo, view.mustDraw, rules.js).
+ *  La scena una volta, finché lo scarto che ha finito il giro è l'ultima mossa; la targhetta ferma «Ora si pesca»
+ *  resta sul tallone finché chi è di turno non pesca. */
+function scenaSiPesca(v){
+  if (v.phase !== 'play' || v.mustDraw == null || v.last?.n !== v.mustDraw) return '';
+  return scena({ livello: 2, titolo: 'Nessuno ha pescato', sotto: 'Ora si pesca dal tallone', chiave: `bu-${v.deal}-si-pesca-${v.mustDraw}` });
 }
-const nessunoPesca = (v) => (v.phase === 'play' && v.stallWarn != null
-  ? targhetta('Nessuno pesca', { tono: 'attenzione', classe: 'bu-nessuno-pesca', voce: `Da ${STALL_WARN} giri nessuno pesca: se nessuno pesca, cala o attacca in questo giro, la mano finisce` }) : '');
+const siPesca = (v) => (v.phase === 'play' && v.mustDraw != null
+  ? targhetta('Ora si pesca', { tono: 'attenzione', classe: 'bu-si-pesca', voce: 'Per un giro nessuno ha pescato: ora si pesca dal tallone' }) : '');
 
 /** Il centro: tallone, pozzetti, monte degli scarti. Nel tuo turno (telefono) tallone e scarti sono le sorgenti dei
  *  gesti quando si può pescare o raccogliere (pesca, raccogli), e il monte degli scarti è il punto d'arrivo dello
@@ -281,7 +285,7 @@ function centreHTML(st, { pesca = false, raccogli = false, scarta = false } = {}
   const cima = v.pile.length ? `, in cima ${label(v.pile[v.pile.length - 1])}` : '';
   // il tallone: il dorso, il nome e il conto a pillola (come il mazzo di Scopa e Briscola); finito, la targhetta
   // «Ultimo giro». Dentro il pulsante la pillola è solo per l'occhio: il nome intero è quello del pulsante
-  const tallone = `${v.stockCount ? backHTML(FR52) : ''}${v.lastTurn ? targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il tallone è finito' }) : `<span class="bu-nome-mucchio">Tallone</span>${conta('mazzo', v.stockCount, `Tallone: ${count(v.stockCount, 'carta', 'carte')}`, { piccola: true, nascosta: pesca })}`}${nessunoPesca(v)}${scenaUltimoGiro(v)}${scenaNessunoPesca(v)}`;
+  const tallone = `${v.stockCount ? backHTML(FR52) : ''}${v.lastTurn ? targhetta('Ultimo giro', { tono: 'attenzione', voce: 'Ultimo giro: il tallone è finito' }) : `<span class="bu-nome-mucchio">Tallone</span>${conta('mazzo', v.stockCount, `Tallone: ${count(v.stockCount, 'carta', 'carte')}`, { piccola: true, nascosta: pesca })}`}${siPesca(v)}${scenaUltimoGiro(v)}${scenaSiPesca(v)}`;
   // --n: quante carte ha il monte (sul telefono si stringono per stare in una fila con tallone e pozzetti, style.css)
   // le tre pile hanno la stessa forma (valutazione 47): il disegno, il nome, quante sono con la parola; vuoto, il monte
   // degli scarti è un posto tratteggiato (niente «vuoto» scritto). I pozzetti hanno il nome nella pillola, «2 pozzetti»
@@ -380,7 +384,8 @@ export default {
       hint = v.turn != null ? tocca(st, v.turn) : unAttimo();
     } else if (!v.drawn){
       go = true;
-      hint = tuoTurno();   // il tallone o gli scarti sulla mano, o toccati
+      // il tallone o gli scarti sulla mano, o toccati; dopo un giro senza pescare solo il tallone (view.vincolo)
+      hint = v.vincolo ? fermo(st) : tuoTurno();
     } else {
       go = true;
       // le carte alzate: che cosa si può fare (i punti d'arrivo si accendono, gesti.js); perché una carta o un gioco è

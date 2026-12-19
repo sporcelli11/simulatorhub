@@ -1468,6 +1468,7 @@
 10-gioco-burraco#e8eb682c,Burraco · regole del motore,frase,Non si chiude scartando una matta.,,compare 2 volte
 10-gioco-burraco#ac9be0af,Burraco · regole del motore,frase,Per chiudere devi tenere una carta da scartare.,,compare 2 volte
 10-gioco-burraco#771c8794,Burraco · regole del motore,frase,Non puoi scartare la carta appena presa dagli scarti.,,compare 3 volte
+10-gioco-burraco#6bcec5a9,Burraco · regole del motore,frase,Per un giro ognuno ha preso la carta scartata: ora peschi dal tallone.,,compare 2 volte
 10-gioco-burraco#d5b472f4,Burraco · regole del motore,nome,Burraco,,
 10-gioco-burraco#c0df26b8,Burraco · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
 10-gioco-burraco#1d412a40,Burraco · scelte prima del via,opzione (scelta),505 punti,,
@@ -1481,6 +1482,10 @@
 10-gioco-burraco#f7dae296,Burraco · scelte prima del via,opzione (scelta),"Pulito 200, semipulito 150, sporco 100",,
 10-gioco-burraco#e95b9e08,Burraco · scelte prima del via,opzione (scelta),Anche super burraco 250 e burraco reale 300,,
 10-gioco-burraco#ec05be11,Burraco · scelte prima del via,opzione (spiegazione),"Il burraco pulito è senza matte, quello sporco ha una matta. Il semipulito ha la matta, ma anche almeno 7 carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.",,
+10-gioco-burraco#908b219a,Burraco · scelte prima del via,opzione (domanda),Se per un giro nessuno pesca,,domanda breve
+10-gioco-burraco#4058bd44,Burraco · scelte prima del via,opzione (scelta),Il prossimo pesca dal tallone,,
+10-gioco-burraco#26616f8b,Burraco · scelte prima del via,opzione (scelta),La mano finisce,,
+10-gioco-burraco#d17ef4a0,Burraco · scelte prima del via,opzione (spiegazione),"Succede quando ognuno, a turno, prende l’unica carta degli scarti e ne scarta un’altra, senza calare né attaccare. Con «Il prossimo pesca dal tallone» la mano va avanti.",,
 10-gioco-burraco#b685ab0c,Burraco · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-burraco#a4018cde,Burraco · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-burraco#4ac7e746,Burraco · regole del motore,errore,Il tallone è finito.,,
@@ -1506,6 +1511,7 @@
 10-gioco-burraco#34ee9888,Burraco · partita,frase,La matta non chiude,,
 10-gioco-burraco#2e3e7cb0,Burraco · partita,frase,Tieni una carta da scartare,,
 10-gioco-burraco#ffc1dc83,Burraco · partita,frase,Non scartare la carta presa,,
+10-gioco-burraco#0a48b5f9,Burraco · partita,frase,Ora peschi dal tallone,,
 10-gioco-burraco#c6c4b38b,Burraco · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-burraco#e715356f,Burraco · partita,etichetta,Gruppo di {1},,Lascia {1}: il programma ci mette un valore. {1} = RANKS[m.rank]
 10-gioco-burraco#bd076eff,Burraco · partita,etichetta,Scala di {1},,Lascia {1}: il programma ci mette un valore. {1} = SUIT_NAME[m.suit]
@@ -1530,11 +1536,11 @@
 10-gioco-burraco#957be819,Burraco · partita,etichetta,(si vince a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-burraco#b702e6f8,Burraco · partita,frase,{1} ha chiuso.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer))"
 10-gioco-burraco#2be94768,Burraco · partita,frase,Il tallone è finito: nessuno ha chiuso.,,
-10-gioco-burraco#0aa4938c,Burraco · partita,frase,"Per {1} giri di fila nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Per questo la mano è finita.",,Lascia {1}: il programma ci mette un valore. {1} = STALL_ROUNDS
+10-gioco-burraco#e0c78630,Burraco · partita,frase,"Per un giro intero nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Per questo la mano è finita.",,
 10-gioco-burraco#74ec83fd,Burraco · partita,frase,I primi sono pari: si gioca un’altra mano.,,
 10-gioco-burraco#67a5cdce,Burraco · partita,titolo,Tallone finito,,titolo: al massimo 3 parole
-10-gioco-burraco#524eb95a,Burraco · partita,titolo,Nessuno ha pescato,,titolo: al massimo 3 parole
-10-gioco-burraco#c6dd36a0,Burraco · partita,etichetta,per {1} giri,,Lascia {1}: il programma ci mette un valore. {1} = STALL_ROUNDS
+10-gioco-burraco#524eb95a,Burraco · partita,titolo,Nessuno ha pescato,,titolo: al massimo 3 parole | compare 2 volte
+10-gioco-burraco#59b981fa,Burraco · partita,etichetta,per un giro,,
 10-gioco-burraco#baafb818,Burraco · partita,voce per lettore di schermo,{1}: {2} punti nella mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = voceChi(st, seatsOf(v, t)) · {2} = signed(s.teams[t].total) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#f569382b,Burraco · partita,etichetta,{1} punti nella mano,,Lascia {1}: il programma ci mette un valore. {1} = signed(s.teams[t].total)
 10-gioco-burraco#f9f76b28,Burraco · partita,etichetta,Fine della mano {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal
@@ -1557,9 +1563,9 @@
 10-gioco-burraco#36876535,Burraco · partita,titolo,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.deal | titolo: al massimo 3 parole
 10-gioco-burraco#4556037d,Burraco · partita,titolo,Prende gli scarti,,titolo: al massimo 3 parole
 10-gioco-burraco#ea4e3058,Burraco · partita,titolo,Ultimo giro,,titolo: al massimo 3 parole | compare 2 volte
-10-gioco-burraco#6a99b37e,Burraco · partita,titolo,Nessuno pesca,,titolo: al massimo 3 parole | compare 2 volte
-10-gioco-burraco#013fe0c3,Burraco · partita,frase,Un altro giro così e la mano finisce,,
-10-gioco-burraco#f961b419,Burraco · partita,frase,"Da {1} giri nessuno pesca: se nessuno pesca, cala o attacca in questo giro, la mano finisce",,Lascia {1}: il programma ci mette un valore. {1} = STALL_WARN
+10-gioco-burraco#5725403f,Burraco · partita,frase,Ora si pesca dal tallone,,
+10-gioco-burraco#a0bff0d6,Burraco · partita,etichetta,Ora si pesca,,
+10-gioco-burraco#fd983688,Burraco · partita,frase,Per un giro nessuno ha pescato: ora si pesca dal tallone,,
 10-gioco-burraco#4922d39d,Burraco · partita,etichetta,", in cima {1}",,Lascia {1}: il programma ci mette un valore. {1} = label(v.pile[v.pile.length - 1])
 10-gioco-burraco#e71f88e5,Burraco · partita,frase,Ultimo giro: il tallone è finito,,
 10-gioco-burraco#bf2301da,Burraco · partita,etichetta,Tallone,,

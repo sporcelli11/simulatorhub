@@ -59,23 +59,21 @@
 // - Fine del tallone: quando nel tallone restano 2 carte, chi ha pescato la terzultima finisce il turno con lo scarto e
 //   la mano finisce senza premio di chiusura [P][F art. 17][W][B] (se in quel turno chiude davvero, il premio c'è). [W]
 //   aggiunge che se nessuno ha preso il pozzetto la mano si ridà: non è in [P] né in [F], non adottato.
-// - Stallo (fonti rilette il 18/12/2026, dopo la segnalazione di una mano a due finita dopo un solo giro di scarti
-//   presi): il «cambio carta» è prendere il monte di una carta sola e scartarne un'altra senza calare né attaccare. È una
-//   mossa normale e un giro di cambi non ferma la mano. [P] dice che se tutti, uno dopo l'altro, fanno solo il cambio
-//   carta «no progress can be made» e «the play ends and the hand is scored». I due codici di gara chiedono di più. Lo
-//   stallo è una «situazione prolungata» in cui tutti fanno solo il cambio carta «senza mai pescare» [F definizioni],
-//   «senza mai pescare, aprire nuovi giochi e legare carte a giochi esistenti» [FB definizioni]. L'arbitro, chiamato al
-//   tavolo, non tiene conto di quello che è successo prima, invita il giocatore di turno a giocare e dichiara lo stallo
-//   solo se tutti, in sua presenza, fanno il solo cambio carta: allora interrompe la smazzata [FB art. 16]. [F art. 16]:
-//   «Lo stallo si verifica solo e se, chiamato l'Arbitro, questi accerti, per almeno un giro completo, la volontà dei
-//   quattro giocatori di continuare a non pescare». Qui non c'è l'arbitro e il tavolo fa la sua parte: dopo STALL_WARN
-//   giri completi di soli cambi (la situazione prolungata, quando al tavolo vero si chiama l'arbitro) avvisa tutti
-//   (view.stallWarn); se anche il giro dopo è fatto di soli cambi (STALL_ROUNDS giri in tutto) la mano finisce e si
-//   conta come a tallone finito, senza premio di chiusura [P]. Pescare, calare o attaccare azzera il conto e l'avviso.
-//   NON VERIFICATO su una fonte: quanti giri fanno una «situazione prolungata» (le fonti non danno un numero: tre giri
-//   prima dell'avviso sono una scelta di progetto, la lettura stretta, perché a due giocatori un giro sono due turni) e
-//   lo stallo a due giocatori (i codici parlano dei quattro giocatori; [P] dice che a due si gioca come a quattro). La
-//   variante di [P] (dopo lo stallo si pesca per forza) non è fatta.
+// - Stallo (fonti rilette il 18/12/2026 e il 19/12/2026, dopo la segnalazione di una mano a due finita dopo un solo
+//   giro di scarti presi; audit docs/qa/audit-giochi/pesca-e-scarto.md §3.6): il «cambio carta» è prendere il monte di
+//   una carta sola e scartarne un'altra senza calare né attaccare. [P] «Stalemate»: se gli scarti hanno una carta sola e
+//   tutti, a turno, la prendono e ne scartano un'altra, «no progress can be made» e «When this happens the play ends and
+//   the hand is scored», senza premio di chiusura. È scritta per quattro; a due [P] dice solo «The play and scoring are
+//   exactly as in the four-player game», e così la mano finiva dopo due turni. Fra le varianti [P]: «Some play that in
+//   case of a stalemate, after all four players in turn have done nothing but take a single card from the discard pile
+//   and discard, the play does not end. Instead, the next player in turn must end the stalemate by drawing a card from
+//   the draw pile». Qui l'opzione `stallo`: di base la variante (dopo un giro intero di soli cambi, in due o in quattro,
+//   chi è di turno deve pescare dal tallone e la mano va avanti): è quello che si aspettava chi ha segnalato la mano
+//   finita, e anche i codici di gara non chiudono la mano dopo un giro (lo stallo è una «situazione prolungata» [F
+//   definizioni][FB definizioni] che dichiara l'arbitro [F art. 16][FB art. 16], e qui l'arbitro non c'è). Con
+//   `stallo: 'fine'` vale la regola principale di [P]: la mano finisce e si conta come a tallone finito. Pescare,
+//   calare o attaccare azzera il conto dei cambi. Se il tallone ha solo 2 carte non si può pescare: lì la mano finisce
+//   comunque all'ultimo scarto ([P] «draw pile is reduced to two cards»), e l'obbligo non si accende.
 // - Valori: jolly 30, pinella 20, asso 15, dal re all'8 10, dal 7 al 3 5 [P][W][B][FB art. 1]. DIVERGENZA: la tabella
 //   di [F art. 1] dà 5 punti al 2; non adottata (tutte le altre fonti, compreso [FB], dicono 20).
 // - Conto di ogni parte: carte calate + premi dei burrachi + 100 per la chiusura − carte rimaste in mano − 100 se non ha
@@ -89,7 +87,7 @@
 //
 // NON realizzato: 3, 5 e 6 giocatori; burraco internazionale, «Revolution» e altri codici; irregolarità e penalità del
 // codice di gara (servono al tavolo vero: qui le mosse non valide non si possono fare); tempi di gioco, time-out e
-// victory points; la mano ridata se nessuno ha preso il pozzetto ([W]); la variante dello stallo.
+// victory points; la mano ridata se nessuno ha preso il pozzetto ([W]).
 //
 // Mosse (forma canonica, confrontata in JSON da match.act):
 //   { type: 'pesca' } · { type: 'raccogli' } · { type: 'cala', cards } · { type: 'attacca', meld, cards }
@@ -111,9 +109,10 @@ export const CLOSING_BONUS = 100;
 export const NO_POZZETTO = 100;
 export const HAND_SIZE = 11;
 export const POZZETTO_SIZE = 11;
-/** Stallo (vedi in testa): dopo STALL_WARN giri completi di soli cambi carta l'avviso, dopo STALL_ROUNDS la mano finisce. */
-export const STALL_WARN = 3;
-export const STALL_ROUNDS = 4;
+/** Stallo (vedi in testa): un giro intero di soli cambi carta, cioè tanti turni di fila quanti i giocatori. Poi, con
+ *  l'opzione `stallo` di base ('pesca'), chi è di turno deve pescare dal tallone; con 'fine' la mano finisce [P]. */
+export const stallTurns = (s) => s.n;
+const stallEnds = (s) => s.options.stallo === 'fine';
 
 // ---------- carte ----------
 export const isJoker = (c) => c[0] === 'J';
@@ -390,7 +389,10 @@ const WHY = Object.freeze({
   matta: 'Non si chiude scartando una matta.',
   scarto: 'Per chiudere devi tenere una carta da scartare.',
   raccolta: 'Non puoi scartare la carta appena presa dagli scarti.',
+  stallo: 'Per un giro ognuno ha preso la carta scartata: ora peschi dal tallone.',
 });
+/** Dopo un giro di soli cambi carta chi è di turno, prima di pescare, deve pescare dal tallone (vedi in testa). */
+const mustDrawNow = (s) => s.phase === 'play' && !s.drawn && s.mustDraw != null && s.stock.length > 2;
 
 /** Dopo aver calato o attaccato cards (al gioco meld, o nuovo), al giocatore resta una mossa valida? null se sì,
  *  altrimenti il motivo (una frase di WHY). */
@@ -455,6 +457,7 @@ function meldMoves(s, seat, by){
  * carta da scartare), poi la carta appena raccolta dagli scarti. null se non c'è niente di fermo.
  */
 function vincoloOf(s, seat){
+  if (s.phase === 'play' && s.turn === seat && mustDrawNow(s)) return WHY.stallo;
   if (s.phase !== 'play' || s.turn !== seat || !s.drawn || s.covered[seat]) return null;
   const by = poolOf(s.hands[seat], s.blocked);
   const why = new Set(meldMoves(s, seat, by).map((c) => afterWhy(s, seat, c.cards, c.meld)));
@@ -476,7 +479,7 @@ function newDeal(s, rng){
   s.pozzetto = Array(teamCount(s.n)).fill(null);
   s.covered = Array(s.n).fill(false);
   s.turn = first; s.turnNo = 0; s.drawn = false; s.blocked = null; s.took1 = false; s.melded = false;
-  s.stall = 0; s.stallWarn = null; s.lastTurn = false; s.fresh = []; s.last = null; s.summary = null;
+  s.stall = 0; s.mustDraw = null; s.lastTurn = false; s.fresh = []; s.last = null; s.summary = null;
   s.phase = 'play';
   s.dealNo++;
   s.rng = rng.state();
@@ -516,7 +519,7 @@ const isCardList = (x) => Array.isArray(x) && x.length > 0 && x.every((c) => typ
 function afterMeld(s, seat, last){
   const team = teamOf(s, seat);
   s.melded = true;
-  s.stall = 0; s.stallWarn = null;          // chi cala o attacca non fa il cambio carta: niente stallo
+  s.stall = 0;                              // chi cala o attacca non fa il cambio carta: niente stallo
   if (!s.hands[seat].length){
     s.hands[seat] = sortCards(s.pozzetti.shift());
     s.pozzetto[team] = 'volo';
@@ -539,6 +542,10 @@ export default {
       label: 'Quanto valgono i burrachi?',
       names: { base: 'Pulito 200, sporco 100', semipulito: 'Pulito 200, semipulito 150, sporco 100', completi: 'Anche super burraco 250 e burraco reale 300' },
       help: 'Il burraco pulito è senza matte, quello sporco ha una matta. Il semipulito ha la matta, ma anche almeno 7 carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.' },
+    stallo: { default: 'pesca', values: ['pesca', 'fine'], advanced: true,
+      label: 'Se per un giro nessuno pesca',
+      names: { pesca: 'Il prossimo pesca dal tallone', fine: 'La mano finisce' },
+      help: 'Succede quando ognuno, a turno, prende l’unica carta degli scarti e ne scarta un’altra, senza calare né attaccare. Con «Il prossimo pesca dal tallone» la mano va avanti.' },
   },
 
   setup({ seats, options, rng }){
@@ -554,7 +561,7 @@ export default {
     if (!s.drawn){
       const out = [];
       if (s.stock.length > 2) out.push({ type: 'pesca' });
-      if (s.pile.length) out.push({ type: 'raccogli' });
+      if (s.pile.length && !mustDrawNow(s)) out.push({ type: 'raccogli' });
       return out;
     }
     const by = poolOf(s.hands[seat], s.blocked);
@@ -583,13 +590,14 @@ export default {
         const c = s.stock.shift();
         s.hands[seat] = sortCards([...s.hands[seat], c]);
         s.drawn = true; s.fresh = [c];
-        s.stall = 0; s.stallWarn = null;                      // chi pesca rompe lo stallo
+        s.stall = 0; s.mustDraw = null;                       // chi pesca rompe lo stallo
         if (s.stock.length <= 2) s.lastTurn = true;          // ha pescato la terzultima: ultimo turno
         s.moveNo++; s.last = { seat, type: 'pesca', n: s.moveNo };
         return s;
       }
       if (type === 'raccogli'){
         if (!state.pile.length) throw new RuleError('Non ci sono scarti da prendere.');
+        if (mustDrawNow(state)) throw new RuleError(WHY.stallo);
         const s = structuredClone(state);
         const taken = s.pile;
         s.hands[seat] = sortCards([...s.hands[seat], ...taken]);
@@ -653,15 +661,17 @@ export default {
         } else { closed = true; last.close = true; }
       }
       s.last = last;
-      // stallo (vedi in testa): conta i turni di fila fatti solo di cambio carta; dopo STALL_WARN giri l'avviso (il
-      // numero della mossa che l'ha acceso), dopo STALL_ROUNDS giri la mano finisce
+      // stallo (vedi in testa): conta i turni di fila fatti solo di cambio carta; dopo un giro intero chi segue pesca
+      // dal tallone (mustDraw: il numero della mossa che ha finito il giro), oppure, con `stallo: 'fine'`, la mano finisce
       if (!closed) s.stall = s.took1 && !s.melded ? s.stall + 1 : 0;
-      if (!s.stall) s.stallWarn = null;
-      else if (s.stall === STALL_WARN * s.n) s.stallWarn = s.moveNo;
+      const giro = s.stall >= stallTurns(s);
       if (closed) finishHand(s, 'chiusura', seat);
       else if (s.lastTurn) finishHand(s, 'tallone', null);
-      else if (s.stall >= STALL_ROUNDS * s.n) finishHand(s, 'stallo', null);
-      else endTurn(s, seat);
+      else if (giro && stallEnds(s)) finishHand(s, 'stallo', null);
+      else {
+        endTurn(s, seat);
+        if (giro && s.stock.length > 2) s.mustDraw = s.moveNo;
+      }
       return s;
     }
     throw new RuleError('Questa mossa non esiste nel Burraco.');
@@ -678,9 +688,9 @@ export default {
       pile: s.pile, blocked: s.blocked, melds: s.melds,
       handCounts: s.hands.map((h) => h.length),
       lastTurn: s.lastTurn, stall: s.stall, closingRound: closingRound(s),
-      // l'avviso dello stallo: null, oppure il numero della mossa che l'ha acceso (resta finché qualcuno non pesca, cala
-      // o attacca; a mano finita non c'è più)
-      stallWarn: s.phase === 'play' ? s.stallWarn ?? null : null,
+      // dopo un giro di soli cambi chi è di turno pesca dal tallone: null, oppure il numero della mossa che ha finito il
+      // giro (finché non pesca; a mano finita non c'è più)
+      mustDraw: s.phase === 'play' ? s.mustDraw ?? null : null,
       last: s.last, summary: s.phase === 'play' ? null : s.summary,
       vincolo: seat != null ? vincoloOf(s, seat) : null,
     };
