@@ -2906,6 +2906,28 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   - Coordinamento: la fase 2 del backoffice prevede «eventi propri» in Postgres; richiesta in bacheca di partire da
     `conta()` e dai punti già scritti invece di una raccolta parallela, e di aggiornare informativa e file del legale se
     arriva il banner del consenso (B2).
+- Passo 135 (19/12, sera). **Tombole regionali: ricerca e sei proposte.** Sergio vuole versioni locali della Tombola (e
+  degli altri giochi dove serve) con un'identità vera, non solo un'altra grafica. Ricerca con le fonti in
+  `docs/gaming-hub/ricerca/tombole-regionali.md`: Smorfia napoletana e siciliana (trapanese), il Morto di Bari (Cucù
+  in cui chi parla con un eliminato gli cede una vita), il Cucù di Campli con il suo mazzo, il Cavadduzzu siciliano
+  (corsa dei cavalli), la Smorfia di casa; riserve Ti vitti, Piattino, Smorfie barese e romana. Pagina privata per
+  Sergio con schermate vere di oggi e disegni: https://claude.ai/artifact/S7r2cU7hAK4WGnd5uEGdJo. Proposta: prima Napoli,
+  Sicilia e il Morto. Nessun codice cambiato: si aspetta la scelta di Sergio. Ramo `claude/project-thread-2qhy95`.
+- Passo 136 (19/12, sera). **Smorfia nella Tombola, il Morto e il Mamone nel Cucù** (proposta consigliata del passo 135,
+  in attesa della scelta di Sergio; solo sul ramo `claude/project-thread-2qhy95`, niente sul sito).
+  - Tombola: opzione del tavolo `smorfia` (napoletana predefinita, siciliana, solo il numero; `regola: false`).
+    `games/tombola/smorfie.js` (le due Smorfie, numeri in lettere, effetti: al 90 la carta trema, al 25 nevica) e
+    `figure-smorfia.js` (69 figure disegnate in SVG, piatte, da zero). Sulla TV esce la carta con la figura e il nome
+    nel dialetto e in italiano; sul telefono di chi estrae «Leggi agli altri: Novanta: ’a paura!». Smorfia di famiglia:
+    senza nome le figure volgari, di morte violenta, di malattia o di denaro (prova in
+    `test/games/tombola-smorfie.test.mjs`). Le grafie vengono da Wikipedia: da rileggere su un libro prima del lancio.
+  - Cucù: `mamone` (il 3 di bastoni fa perdere una vita, una fonte) e `morto` (Bari): chi è fuori è un «Fantasma», chiama
+    un vivo con una frase (3 per mano) o dice «mi ha risposto»; il vivo risponde dal telefono o conferma, e cede una
+    vita; con l'ultima vita cede anche carta e posto nel giro. Mazziere escluso, con due vivi non vale. Il computer non
+    chiama e non conferma. Entrambe spente di base.
+  - Prove: 1928 verdi; e2e di Tombola e Cucù verdi; il Morto visto nel browser solo sulla TV (targhetta «Fantasma»):
+    il telefono del fantasma e del vivo chiamato sono provati solo nelle prove automatiche. Non verificato: telefoni
+    veri, iPhone, TV vera.
 - Passo 134 (19/12, sera). **Backoffice, fase 2: statistiche nella console.** Sergio ha acceso la console in produzione
   (migrazione, `BACKOFFICE_CHIAVE`, passkey dal telefono Android). Sezione «Statistiche» (`/admin/#/statistiche`):
   legge i contatori del sito già esistenti (Analytics Engine, `conta()`) con l'API SQL di Cloudflare, senza una seconda
@@ -2918,3 +2940,43 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   - Serve da Sergio: dopo la pubblicazione, «migra» (0009) e il segreto `CF_STATISTICHE_TOKEN` (Account Analytics: Read).
   - Non verificato: la lettura vera da Analytics Engine (da qui `api.cloudflare.com` non è raggiungibile: provata con
     risposte finte); il dispositivo sulla TV vera.
+- Passo 138 (19/12, sera). **Smorfia di casa e Cavadduzzu** (Sergio: «vai avanti» dopo aver visto la Smorfia sul sito).
+  - Tombola, Smorfia di casa: chiunque al tavolo scrive dal telefono un nome per un numero (mossa libera `casa`, voci
+    «22 Zio Peppe», filtro `nomeOffensivo`); quando il numero esce il nome di casa vale al posto della Smorfia. Il
+    telefono lo ricorda per la volta dopo (`desco.smorfia`, aggiunto a NON_AIUTI di `test/hub/aiuti.test.mjs`).
+  - Gioco nuovo **Cavadduzzu** (`games/cavadduzzu/`, prefisso CSS `cv-`): la corsa dei quattro cavalli della Sicilia
+    secondo SiciliaPreziosa (7 stazioni coperte, ognuno sceglie un cavallo, il mazziere = posto 0 scopre, avanza il
+    cavallo del seme). Le 10 stazioni di Balarm non si fanno: con 26 carte nessun seme arriva a 10 (scritto in testa a
+    rules.js). Niente posta: vince chi ha scelto il cavallo arrivato, anche insieme o nessuno. Registrato in index,
+    catalogo (Natale, ordine 11), main.js, guida, giro di prova, sigillo; conteggi dei giochi portati a 29 nelle prove;
+    `fonti.test.mjs` lo esenta dalla fonte Wikipedia/pagat (non esiste una voce).
+  - Prove 1945 verdi; e2e del Cavadduzzu e della Tombola verdi. `hub-prova.mjs` qui dà 503 su una risorsa per tutti i
+    giochi (anche la Tombola): il giro di prova del Cavadduzzu non è visto nel browser. Non verificato su telefoni e TV
+    veri.
+- Passo 137 (19/12, sera). **G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro
+  dei fornitori e piano di spegnimento.** Risposte di Sergio (legale, film 1, crediti, Facebook): `docs/DECISIONI.md` G28.
+  - Pubblicato prima (2df9b38): CSP applicata solo per gli script (Cloudflare Web Analytics non parte più), registro
+    delle richieste con l'IP spento (`invocation_logs: false`), informativa e documenti. Visto online: il beacon è
+    bloccato, 0 righe con l'IP nei log dopo la pubblicazione. Servizio «Cloudflare Web Analytics» tolto da Iubenda.
+  - Banner del consenso (`apps/hub/src/consenso.js`): «Accetta» e «Rifiuta» uguali, scelta in `desco.consenso` sul
+    dispositivo, «Cambia la scelta» nella pagina della privacy. Senza «Accetta» la visita e il link d'arrivo non si
+    contano (`presto.js`, `net.js`): da ora i numeri contano solo chi accetta. Sulla TV e sul ricevitore niente banner.
+    Le prove nel browser partono con la scelta già fatta (`conScelta` in `tools/e2e/lib/motori.mjs`); il banner ha la
+    sua prova (`tools/e2e/hub-consenso.mjs`, nella catena di `e2e:hub`).
+  - Ospiti mai tracciati (anche sotto i 14 anni): il tavolo non manda più un codice dell'ospite, una partita senza
+    account confermati non si scrive, `guest_players` si svuota ogni notte (`pulizia.js`, `ospitiGiorni: 0`).
+    Classifiche e amici solo con gli account. Il B2 del backoffice (ospiti come persone) è superato.
+  - Registro dei fornitori e piano di spegnimento: `docs/piattaforma/12-fornitori-e-spegnimento.md` (si esegue solo se
+    Sergio lo chiede in modo esplicito); regola in CLAUDE.md: ogni servizio nuovo entra nel registro.
+  - Server di prova: in HTTP il caricatore di Google Cast prende i file da `http://www.gstatic.com` e la CSP applicata li
+    bloccava solo in locale (`hub-tavolo.mjs` falliva). Nel server di prova le fonti `https://host` della CSP diventano
+    `host`; il file `_headers` della produzione non cambia (prova in `test/signal/intestazioni.test.mjs`).
+  - Facebook: valutazione di MKT in `docs/campagna/social/facebook-valutazione.md` (proposta: aprire la pagina dopo la
+    lettura del 28/12, se la TV vera si collega). Decide Sergio.
+  - Higgsfield: 94 crediti (H1 6, H2 6, H3 2, H5 80), scelte e scarti nella pagina del lancio.
+  - Prove: 1941 di unità, 0 fallite; 66 del database; `e2e:hub` verde dopo la correzione del server di prova.
+  - Visto online dopo la pubblicazione (6a93606): il banner c'è sul telefono e sul computer, non sulla TV; senza
+    «Accetta» `/api/stato` parte senza il link d'arrivo. Il beacon di Web Analytics lo aggiunge ancora Cloudflare (la CSP
+    lo blocca): sparisce quando Sergio lo spegne nel pannello.
+  - Non verificato: dove Cloudflare tiene i contatori di Analytics Engine (non è documentato); il banner su iPhone e
+    sulla TV vera; il testo del banner non l'ha ancora riletto un legale.

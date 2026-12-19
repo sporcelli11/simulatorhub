@@ -15,6 +15,8 @@ import rubamazzo from './rubamazzo/rules.js';
 import { chooseMove as rubamazzoBot } from './rubamazzo/bot.js';
 import tressette from './tressette/rules.js';
 import { chooseMove as tressetteBot } from './tressette/bot.js';
+import cavadduzzu from './cavadduzzu/rules.js';
+import { chooseMove as cavadduzzuBot } from './cavadduzzu/bot.js';
 import cucu from './cucu/rules.js';
 import { chooseMove as cucuBot } from './cucu/bot.js';
 import scala40 from './scala-40/rules.js';
@@ -55,6 +57,7 @@ import { chooseMove as traversoneBot } from './traversone/bot.js';
 export const GAMES = Object.freeze({
   briscola: { rules: briscola, bot: briscolaBot },
   tombola: { rules: tombola, bot: tombolaBot },
+  cavadduzzu: { rules: cavadduzzu, bot: cavadduzzuBot },
   scopa: { rules: scopa, bot: scopaBot },
   'sette-e-mezzo': { rules: setteEMezzo, bot: setteEMezzoBot },
   'mercante-in-rete': { rules: mercanteInRete, bot: null },

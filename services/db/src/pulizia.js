@@ -14,8 +14,9 @@ export const CONSERVAZIONE = Object.freeze({
   // registro delle cancellazioni: serve finché può esistere un backup di prima della cancellazione (30 giorni) più un
   // margine
   registroCancellazioniGiorni: 35,
-  // ospiti nelle classifiche (G14): dopo 12 mesi senza giocare spariscono codice, nome e animale
-  ospitiGiorni: 365,
+  // ospiti nelle classifiche (G14, 365 giorni): dal 19/12/2026 l'ospite non si traccia (G28) e le righe di prima si
+  // cancellano tutte alla prima pulizia (0 giorni). I posti delle partite restano «ospite», senza codice
+  ospitiGiorni: 0,
   // console di amministrazione (docs/backoffice/): sessioni finite tenute 30 giorni (elenco «Sessioni»), registro 24 mesi
   sessioniConsoleGiorni: 30,
   registroConsoleGiorni: 730,

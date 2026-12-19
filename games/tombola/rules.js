@@ -23,6 +23,13 @@
 // mescolata: nessuno può sapere il prossimo numero tranne chi detiene lo stato (server o dispositivo-tavolo).
 import { shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
+import { nomeOffensivo } from '../../packages/giocatore/src/nomi.js';
+
+// SMORFIA DI CASA (docs/gaming-hub/ricerca/tombole-regionali.md §3.6): non è una regola. Ogni famiglia ha i suoi nomi
+// per qualche numero («il 22 è zio Peppe»): chiunque sia al tavolo li scrive durante la partita (mossa libera 'casa',
+// voci «22 Zio Peppe»; con il nome vuoto il numero torna come prima). Il nome di casa vale al posto di quello della
+// Smorfia scelta. Li vedono tutti al tavolo (anche la TV), quindi passano dal filtro dei nomi offensivi.
+export const CASA_MAX = 30;
 
 export const PRIZES = Object.freeze(['ambo', 'terno', 'quaterna', 'cinquina', 'tombola']);
 const NEED = { ambo: 2, terno: 3, quaterna: 4, cinquina: 5 };
@@ -137,11 +144,25 @@ function viciniAl(s, prize, drawn){
   return out;
 }
 
+/** Le voci della mossa 'casa' → [[numero, nome]] (nome '' = togli); RuleError se una voce non va. */
+function vociCasa(nomi){
+  if (!Array.isArray(nomi) || !nomi.length) throw new RuleError('Scrivi un numero e il suo nome.');
+  return nomi.map((x) => {
+    const m = /^\s*(\d{1,2})\s*(.*)$/s.exec(String(x));
+    const n = m ? Number(m[1]) : 0, nome = m ? m[2].replace(/\s+/g, ' ').trim() : '';
+    if (!(n >= 1 && n <= 90)) throw new RuleError('Il numero va da 1 a 90.');
+    if (nome.length > CASA_MAX) throw new RuleError(`Il nome può avere al massimo ${CASA_MAX} lettere.`);
+    if (nome && nomeOffensivo(nome)) throw new RuleError('Questo nome non va bene: scegline un altro.');
+    return [n, nome];
+  });
+}
+
 export default {
   id: 'tombola',
   name: 'Tombola',
   players: { min: 2, max: 30 },
   rotateDeal: false,          // il banco resta a chi apre la partita (il capotavola)
+  libere: { casa: { campo: 'nomi', max: 40, voci: 90 } },
   options: {
     // Quante cartelle: «La Tombola!» da una a tre [da fonte], Wikipedia numero variabile (02-benchmark-regole.md §3.8).
     cartelle: { default: 2, values: [1, 2, 3, 4, 6], advanced: false,
@@ -152,6 +173,12 @@ export default {
     tombolino: { default: false, values: [false, true], advanced: false,
       label: 'Dopo la tombola', names: { false: 'Si finisce', true: 'Si continua per il tombolino' },
       help: 'Con il tombolino si gioca ancora per una seconda tombola.' },
+    // Come si chiama il numero: con la Smorfia napoletana o siciliana (versione di famiglia), o solo il numero. Non cambia
+    // le regole (regola: false): cambia l'annuncio sulla TV e la frase che legge chi estrae. games/tombola/smorfie.js,
+    // ricerca in docs/gaming-hub/ricerca/tombole-regionali.md (richiesta di Sergio del 19/12/2026).
+    smorfia: { default: 'napoletana', values: ['napoletana', 'siciliana', 'numeri'], advanced: false, regola: false,
+      label: 'Come si chiamano i numeri?', names: { napoletana: 'Smorfia napoletana', siciliana: 'Smorfia siciliana', numeri: 'Solo il numero' },
+      help: 'Con la Smorfia ogni numero ha la sua figura, come nelle tombole di casa. È la versione per famiglie.' },
     stessaRiga: { default: true, values: [true, false], advanced: true,
       label: 'Premi sulla stessa riga?', names: { true: 'Sì, tutti', false: 'No, il premio dopo su un’altra riga' },
       help: 'No: se fai un premio su una riga, il premio dopo non puoi farlo sulla stessa riga di quella cartella.' },
@@ -172,6 +199,13 @@ export default {
 
   apply(state, seat, action){
     if (state.phase !== 'play') throw new RuleError('La partita è finita.', 'finita');
+    if (action?.type === 'casa'){
+      const voci = vociCasa(action.nomi);
+      const s = structuredClone(state);
+      s.casa = { ...(s.casa || {}) };
+      for (const [n, nome] of voci) if (nome) s.casa[n] = nome; else delete s.casa[n];
+      return s;
+    }
     if (seat !== state.banco || action?.type !== 'estrai') throw new RuleError('I numeri li estrae solo chi tiene il banco.', 'turno');
     const s = structuredClone(state);
     const last = s.bag[s.drawnCount++];
@@ -202,6 +236,7 @@ export default {
       missing: s.cards.map((cards) => Math.min(...cards.map((c) => 15 - cardHits(c, drawn)))),
       // chi è a un numero dal premio in palio (la regia della TV: «Manca un numero a Bruno»)
       vicini: s.phase === 'play' ? viciniAl(s, nextPrize, drawn) : [],
+      casa: { ...(s.casa || {}) },
     };
     if (seat != null){ v.seat = seat; v.cards = s.cards[seat]; }
     return v;

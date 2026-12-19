@@ -57,6 +57,7 @@ test('produzione: solo i binding delle risorse che esistono (il deploy automatic
   assert.deepEqual(conf.env.staging.analytics_engine_datasets, [{ binding: 'STATISTICHE', dataset: 'desco_statistiche_staging' }]);
   assert.equal(conf.env.sviluppo.analytics_engine_datasets, undefined);
   assert.equal(conf.observability.redact_query_string, true, 'Workers Logs senza i valori della query');
+  assert.equal(conf.observability.logs?.invocation_logs, false, 'niente registro delle chiamate con IP e città (G28)');
   assert.deepEqual(conf.hyperdrive.map((h) => h.binding), ['HYPERDRIVE']);
   assert.match(conf.hyperdrive[0].id, /^[0-9a-f]{32}$/);
   assert.notEqual(conf.hyperdrive[0].id, conf.env.staging.hyperdrive[0].id, 'produzione e staging hanno database diversi');

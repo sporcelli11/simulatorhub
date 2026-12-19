@@ -128,7 +128,7 @@ export const nuovoCodiceSchermo = (randomInt) => newCode(randomInt, SCHERMO_LENG
 
 const sha256 = async (s) => Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (x) => x.toString(16).padStart(2, '0')).join('');
 export const hashKey = (key) => sha256(`tavolo:${key}`);
-// il codice anonimo dell'ospite per le classifiche (G14): packages/giocatore/src/sfida.js
+// il codice anonimo dell'ospite (G14): dal 19/12/2026 il tavolo non lo usa più (G28); resta per POST /api/io/ospite
 export { hashOspite };
 
 export function createTable(code, now = Date.now()){
@@ -463,13 +463,12 @@ function sfidaValida(t, games, now){
   return humans(t).length === 1 && bots.length === 1 && bots[0].bot === LIVELLO_SFIDA
     && JSON.stringify(t.options) === JSON.stringify(resolveOptions(g.rules, {}));
 }
-/** A fine partita, se al tavolo c'era almeno un utente, o almeno due ospiti senza computer (le classifiche degli ospiti
- *  contano solo le partite fra persone, G14): seme, varianti, mosse e posti, da rigiocare e scrivere. Il posto in cui
+/** A fine partita, se al tavolo c'era almeno un utente: seme, varianti, mosse e posti, da rigiocare e scrivere. Una
+ *  partita di soli ospiti non si scrive (G28, 19/12/2026: l'ospite, che può avere meno di 14 anni, non si traccia). Il posto in cui
  *  il computer ha giocato per uno scollegato porta «lasciato» (niente punti né Descoin); «serata» è il numero di
  *  partite fatte a questo tavolo (per il traguardo della serata). */
 function queueResult(t, now){
-  const fraPersone = !t.posti?.some((p) => p.bot) && t.posti?.filter((p) => p.ospite).length >= 2;
-  if (!t.posti?.some((p) => p.utente) && !fraPersone) return;
+  if (!t.posti?.some((p) => p.utente)) return;
   const { seed, options, seats, log } = t.match;
   const id = t.idPartita || newMatchId();
   const posti = t.posti.map((p, i) => (t.sostituitiPartita?.includes(t.seats[i]) && !p.bot ? { ...p, lasciato: true } : p));
@@ -547,8 +546,8 @@ function iniziaPartita(table, games, now){
   table.idPartita = newMatchId();
   table.posti = table.seats.map((id) => {
     const x = table.members.find((y) => y.id === id);
-    return x.bot ? { bot: x.bot } : x.utente ? { utente: x.utente, sessione: x.sessione || null }
-      : { utente: null, ...(x.ospite ? { ospite: x.ospite, nome: x.name, ...(x.animale ? { animale: x.animale } : {}) } : {}) };
+    // l'ospite resta senza codice, nome e animale per il server (G28: chi gioca senza account non si traccia)
+    return x.bot ? { bot: x.bot } : x.utente ? { utente: x.utente, sessione: x.sessione || null } : { utente: null };
   });
   // il codice di ogni posto di persona, nuovo a ogni partita; niente richieste e tentativi della partita di prima
   for (const x of table.members) delete x.codice;
@@ -602,7 +601,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.richieste?.length) table.richieste = table.richieste.filter((r) => r.id !== me.id);
     }
     me.animale = animaleValido(msg.animale) || me.animale || null;   // l'animale scelto sul telefono (G14)
-    me.ospite = hashOspite(msg.key);             // per le classifiche, se gioca da ospite (G14)
+    delete me.ospite;                            // G28: l'ospite non si traccia, il tavolo non tiene un suo codice per il server
     me.utente = att.utente || null;             // l'account di questo collegamento (o nessuno): lo decide chi ospita
     me.sessione = me.utente ? att.sessione || null : null;
     // rientrato a partita in corso con un'altra sessione dello stesso account: per il suo posto vale quella nuova

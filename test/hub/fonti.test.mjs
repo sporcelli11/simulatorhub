@@ -55,8 +55,12 @@ test('la pagina delle regole non apre siti commerciali, fuori e dentro il tavolo
   }
 });
 
+// Giochi popolari che non hanno una voce su Wikipedia né su pagat (ricerca del 19/12/2026): la fonte è la pagina che
+// descrive le regole, non commerciale (docs/gaming-hub/ricerca/tombole-regionali.md §3.5).
+const SENZA_VOCE_LIBERA = new Set(['cavadduzzu']);
 test('ogni gioco tiene almeno una fonte libera: Wikipedia o pagat', () => {
   for (const g of conRegole){
+    if (SENZA_VOCE_LIBERA.has(g.id)) continue;
     const h = guida(g.id).fonti.map((f) => host(f.url));
     assert.ok(h.some((x) => x.endsWith('wikipedia.org') || x === 'pagat.com'), `${g.id}: ${h.join(', ')}`);
   }

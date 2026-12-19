@@ -95,8 +95,23 @@
 // - Lo scambio che finirebbe su un re già scoperto non si offre (legal) e non si accetta (apply): avrebbe lo stesso
 //   risultato di «tengo», e con il re in vista nessuno lo chiede. Succede quasi sempre con «Si vedono subito»; con «Si
 //   mostrano allo scambio» solo dopo un salto di cavalli che ha fatto mostrare il re a chi viene dopo.
-// NON REALIZZATE (dichiarate): «bussata» e «morto» (regole di comportamento al tavolo), dieci di denari che blocca tutti gli scambi,
-// «Mamone» (3 di bastoni), il cucù di Campli con il mazzo dedicato, il rientro a pagamento.
+// - `mamone` (provincia di Bari, Wikipedia: «chi gira il 3 di bastoni (detto Mamone) perde istantaneamente una vita»;
+//   UNA FONTE, docs/gaming-hub/ricerca/varianti-regionali.md): a fine mano chi ha il 3 di bastoni perde una vita in più
+//   di quelle che perde come carta più bassa (di solito non lo è, e allora ne perde solo una).
+// - `morto` (Bari, «il gioco del morto», docs/gaming-hub/ricerca/tombole-regionali.md §3.3). Studentville: «se chi è
+//   ancora in gioco, mazziere escluso, parla e interagisce con un giocatore eliminato, deve cedergli una delle proprie
+//   puntate; se è l'ultima, deve cedere anche la carta e il nuovo "resuscitato" continua il giro partecipando con la
+//   stessa carta vinta… All'ultimo giro, quando restano solo due concorrenti, la variante del "morto" non viene più
+//   applicata»; LeoVegas e Repubblica Bari: chi risponde a un morto gli cede una vita. Le «puntate» qui sono le vite.
+//   Come si fa qui (il tavolo non sente le voci): durante il giro chi è fuori può «chiamare» un vivo con una frase
+//   (al più CHIAMATE_MAX per mano); il vivo che risponde dal telefono (mossa 'rispondi') gli cede una vita. Al tavolo
+//   vero si parla a voce: il morto dice «Ti ho sentito!» (mossa 'sentito') e il vivo conferma o no ('conferma', si:
+//   true/false): il tavolo decide a voce come sempre, il telefono lo segna. Il mazziere non si può chiamare. Con due
+//   vivi la regola si spegne. Se il vivo cede l'ultima vita, il morto prende il suo posto nel giro con la sua carta
+//   (anche il turno, se toccava a lui); altrimenti il morto torna vivo e riceve la carta alla mano dopo. L'obbligo del
+//   mazziere di «chiamare i morti» non serve: le carte le dà il tavolo, mai a chi è fuori.
+// NON REALIZZATE (dichiarate): «bussata» (regola di comportamento al tavolo), dieci di denari che blocca tutti gli
+// scambi, il cucù di Campli con il mazzo dedicato, il rientro a pagamento.
 //
 // Posti in ordine di gioco (0, 1, 2…): dal vivo si gira in senso antiorario, cominciando alla destra del mazziere.
 import { deck40, rankOf } from '../../packages/engine/src/cards.js';
@@ -108,6 +123,18 @@ export const KING = 10;
 export const CAVALLO = 9;
 export const ASSO_DENARI = 'D1';
 export const DIECI_DENARI = 'D10';
+export const MAMONE = 'B3';
+/** Le frasi con cui un morto chiama un vivo (variante `morto`): esche per farlo rispondere, senza dire carte vere. */
+export const FRASI_MORTO = Object.freeze([
+  'Psst… mi passi il panettone?',
+  'Buon Natale! Non mi saluti?',
+  'Ti dico io che carta ha il vicino.',
+  'Hai sentito anche tu quel rumore?',
+  'Che carta hai? A me lo puoi dire.',
+  'Guarda che stai vincendo, sai?',
+]);
+/** Quante volte un morto può chiamare in una mano. */
+export const CHIAMATE_MAX = 3;
 export const OPT = Object.freeze({ rigioca: 'si rigioca', insieme: 'vincono insieme' });
 /** I valori dell'opzione `girata` (chi gira le carte a fine mano: una scelta del tavolo, non una variante). */
 export const GIRATA = Object.freeze({ sole: 'da sole', ognuno: 'ognuno la sua' });
@@ -160,6 +187,7 @@ function deal(s){
   s.acts = Array(s.n).fill(null);
   s.ceduta = Array(s.n).fill(null);
   s.cut = null; s.summary = null; s.last = null;
+  s.chiamate = []; s.sentiti = []; s.parlate = Array(s.n).fill(0); s.voce = null;
   s.phase = 'giro'; s.turn = s.order[0];
   scopri(s);
   if (s.options.mazziereRe && isKing(s.cards[s.dealer])){
@@ -186,6 +214,8 @@ function settle(s){
   const losers = alive.filter((p) => rankOf(s.cards[p]) === low);
   const delta = Array(s.n).fill(0);
   for (const p of losers) delta[p] = -(s.options.assoDenari && s.cards[p] === ASSO_DENARI ? 2 : 1);
+  const mamone = s.options.mamone ? alive.find((p) => s.cards[p] === MAMONE) ?? null : null;
+  if (mamone != null) delta[mamone] -= 1;
   if (s.options.dieciDenari){
     const p = alive.find((x) => s.cards[x] === DIECI_DENARI);
     if (p != null && !losers.includes(p) && s.lives[p] < s.options.vite) delta[p] = 1;
@@ -203,7 +233,7 @@ function settle(s){
   const left = aliveSeats(s);
   s.final = left.length <= 1 || together;
   s.summary = { hand: s.hand, cards: s.cards.slice(), low, losers, delta, out, replay, together,
-    winners: s.final ? (left.length ? left : out) : null, before };
+    winners: s.final ? (left.length ? left : out) : null, before, mamone };
   s.phase = 'scoperta'; s.turn = null;
 }
 
@@ -211,6 +241,44 @@ function next(s, seat){
   const i = s.order.indexOf(seat);
   if (i < s.order.length - 1) s.turn = s.order[i + 1];
   else fineGiro(s);
+}
+
+/** Variante `morto`: vale durante il giro finché i vivi sono più di due. */
+const mortoAttivo = (s) => !!s.options.morto && s.phase === 'giro' && aliveSeats(s).length > 2;
+/** Un morto: fuori, senza carta in questa mano. */
+const morto = (s, p) => s.lives[p] <= 0 && s.cards[p] == null;
+/** I vivi che un morto può chiamare: in gioco in questa mano, tranne il mazziere. */
+const chiamabili = (s) => s.order.filter((p) => p !== s.dealer && s.lives[p] > 0);
+
+/** Le mosse del morto (chi è fuori) e del vivo chiamato: fuori dal turno, solo nel giro. */
+function mosseMorto(s, seat){
+  if (!mortoAttivo(s)) return [];
+  if (morto(s, seat)){
+    const out = [];
+    if (s.parlate[seat] < CHIAMATE_MAX) for (const a of chiamabili(s)) FRASI_MORTO.forEach((_, frase) => out.push({ type: 'chiama', a, frase }));
+    if (!s.sentiti.some((x) => x.da === seat)) for (const a of chiamabili(s)) out.push({ type: 'sentito', a });
+    return out;
+  }
+  if (!chiamabili(s).includes(seat)) return [];
+  const da = [...new Set(s.chiamate.filter((c) => c.a === seat).map((c) => c.da))];
+  return [...da.map((d) => ({ type: 'rispondi', da: d })),
+    ...s.sentiti.filter((x) => x.a === seat).flatMap((x) => [{ type: 'conferma', da: x.da, si: true }, { type: 'conferma', da: x.da, si: false }])];
+}
+
+/** Il vivo ha parlato con il morto: gli cede una vita; se era l'ultima, anche la carta e il posto nel giro. */
+function cedi(s, vivo, m){
+  s.lives[vivo] -= 1; s.lives[m] += 1;
+  s.chiamate = s.chiamate.filter((c) => c.da !== m && c.a !== vivo && c.da !== vivo);
+  s.sentiti = s.sentiti.filter((x) => x.da !== m && x.a !== vivo && x.da !== vivo);
+  const ultima = s.lives[vivo] <= 0;
+  if (ultima){
+    const i = s.order.indexOf(vivo);
+    s.order[i] = m;
+    for (const k of ['cards', 'shown', 'girate', 'acts', 'ceduta']) if (s[k]){ s[k][m] = s[k][vivo]; s[k][vivo] = k === 'cards' || k === 'acts' || k === 'ceduta' ? null : false; }
+    if (s.turn === vivo) s.turn = m;
+    s.outOrder.push([vivo]);
+  }
+  s.voce = { n: ++s.moveNo, type: 'cede', da: vivo, a: m, ultima };
 }
 
 /** Le vite che il tavolo può scegliere. */
@@ -242,6 +310,12 @@ export default {
     scoperte: { default: SCOPERTE.subito, values: [SCOPERTE.subito, SCOPERTE.scambio], advanced: true,
       label: 'Il re e il cavallo', names: { [SCOPERTE.subito]: 'Si vedono subito', [SCOPERTE.scambio]: 'Si mostrano allo scambio' },
       help: 'Con «Si vedono subito», chi ha il re lo tiene scoperto dall’inizio della mano, e così il cavallo quando fa saltare lo scambio: tutti sanno chi non si può toccare. Con «Si mostrano allo scambio», si girano solo quando qualcuno chiede di scambiare.' },
+    mamone: { default: false, values: [false, true], advanced: true,
+      label: 'Tre di bastoni', names: { false: 'Come le altre carte', true: 'Fa perdere una vita' },
+      help: 'Si gioca così in provincia di Bari: chi finisce la mano con il tre di bastoni, detto Mamone, perde una vita, anche se la sua carta non è la più bassa.' },
+    morto: { default: false, values: [false, true], advanced: true,
+      label: 'Il gioco del morto', names: { false: 'No', true: 'Sì' },
+      help: 'Si gioca così a Bari: chi è fuori può parlare a chi è ancora in gioco. Se un vivo gli risponde, gli cede una vita, e se era l’ultima gli cede anche la carta. Il mazziere non si può chiamare, e con due giocatori rimasti la regola non vale più.' },
     ultimaParita: { default: OPT.rigioca, values: [OPT.rigioca, OPT.insieme], advanced: true,
       label: 'Se tutti perdono l’ultima vita insieme', names: { [OPT.rigioca]: 'Si rigioca la mano', [OPT.insieme]: 'Vincono insieme' },
       help: 'Capita alla fine, quando restano in pochi.' },
@@ -263,9 +337,10 @@ export default {
     if (s.phase === 'scoperta') return [{ type: 'avanti' }];
     // girata: la propria carta, se è ancora coperta; «giratutte» (le gira tutte) a tutti, il tavolo la lascia a uno solo
     if (s.phase === 'girata') return [...(daGirare(s).includes(seat) ? [{ type: 'gira' }] : []), { type: 'giratutte' }];
-    if (s.phase !== 'giro' || s.turn !== seat) return [];
-    if (seat === s.dealer) return s.stock.length ? [{ type: 'tengo' }, { type: 'mazzo' }] : [{ type: 'tengo' }];
-    return inutile(s, seat) ? [{ type: 'tengo' }] : [{ type: 'tengo' }, { type: 'scambio' }];
+    const extra = mosseMorto(s, seat);
+    if (s.phase !== 'giro' || s.turn !== seat) return extra;
+    if (seat === s.dealer) return [...(s.stock.length ? [{ type: 'tengo' }, { type: 'mazzo' }] : [{ type: 'tengo' }]), ...extra];
+    return [...(inutile(s, seat) ? [{ type: 'tengo' }] : [{ type: 'tengo' }, { type: 'scambio' }]), ...extra];
   },
 
   apply(state, seat, action){
@@ -286,6 +361,24 @@ export default {
         s.girate[seat] = true;
       } else for (const p of daGirare(s)) s.girate[p] = true;
       if (!daGirare(s).length) settle(s);
+      return s;
+    }
+    if (['chiama', 'sentito', 'rispondi', 'conferma'].includes(type)){
+      const ok = mosseMorto(s, seat).some((a) => a.type === type && Object.keys(a).every((k) => a[k] === action[k]));
+      if (!ok) throw new RuleError(mortoAttivo(s) ? 'Questa mossa adesso non si può fare.' : 'Il gioco del morto adesso non vale.');
+      if (type === 'chiama'){
+        s.parlate[seat]++;
+        s.chiamate = s.chiamate.filter((c) => c.da !== seat).concat({ da: seat, a: action.a, frase: action.frase });
+        s.voce = { n: ++s.moveNo, type: 'chiama', da: seat, a: action.a, frase: action.frase };
+      } else if (type === 'sentito'){
+        s.sentiti.push({ da: seat, a: action.a });
+        s.voce = { n: ++s.moveNo, type: 'sentito', da: seat, a: action.a };
+      } else if (type === 'rispondi') cedi(s, seat, action.da);
+      else if (action.si) cedi(s, seat, action.da);
+      else {
+        s.sentiti = s.sentiti.filter((x) => !(x.da === action.da && x.a === seat));
+        s.voce = { n: ++s.moveNo, type: 'nega', da: seat, a: action.da };
+      }
       return s;
     }
     if (s.phase !== 'giro' || s.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
@@ -362,6 +455,8 @@ export default {
       cut: s.cut, last: s.last, summary: open ? s.summary : null, final: open ? s.final : false,
       next: s.phase === 'giro' && s.turn != null && s.turn !== s.dealer ? s.order[s.order.indexOf(s.turn) + 1] : null,
       daGirare: s.phase === 'girata' ? daGirare(s) : [],
+      // variante `morto`: le chiamate sono dette ad alta voce, le vede tutto il tavolo
+      morto: mortoAttivo(s), chiamate: (s.chiamate || []).slice(), sentiti: (s.sentiti || []).slice(), voce: s.voce || null,
     };
     if (seat != null){
       v.seat = seat;

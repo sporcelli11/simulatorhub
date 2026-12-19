@@ -81,7 +81,11 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   }).catch((e) => log('errore', e));
   // intestazioni delle pagine (dist/_headers); senza il file, nessuna (le prove con una cartella finta)
   const applica = (r) => ({ ...r, intestazioni: r.intestazioni.map(([n, v]) => [/^content-security-policy-report-only$/i.test(n) ? 'Content-Security-Policy' : n, v]) });
-  const intestazioni = readFile(join(dist, '_headers'), 'utf8').then(leggiIntestazioni, () => []).then((rr) => (csp === 'applica' ? rr.map(applica) : rr));
+  // Qui le pagine sono in HTTP e il caricatore di Google Cast prende i suoi file con lo schema della pagina
+  // (http://www.gstatic.com/…): «https://www.gstatic.com» li bloccherebbe solo in locale. Nella CSP del server di prova
+  // le fonti «https://host» diventano «host», che su una pagina HTTP vale per http e https e su HTTPS solo per https.
+  const suHttp = (r) => ({ ...r, intestazioni: r.intestazioni.map(([n, v]) => [n, /^content-security-policy/i.test(n) ? v.replace(/(^|\s)https:\/\/(?=[a-z0-9.-]+(\s|;|$))/gi, '$1') : v]) });
+  const intestazioni = readFile(join(dist, '_headers'), 'utf8').then(leggiIntestazioni, () => []).then((rr) => (csp === 'applica' ? rr.map(applica) : rr).map(suHttp));
   const rooms = new Map();          // id → { room, conns: Set, serial }
   const roomOf = id => {
     let r = rooms.get(id);

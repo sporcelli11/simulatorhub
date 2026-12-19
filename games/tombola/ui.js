@@ -9,6 +9,10 @@ import { esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, rigaFine, contaParola, conta, tuoTurno, scena, targhetta, persone, chiFa, voceChi, aNome, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { unaVolta, figuraFine } from '../../apps/hub/src/figurine.js';
+import { ricordo } from '../../apps/hub/src/store.js';
+import { CASA_MAX } from './rules.js';
+import { figuraDi, inLettere, EFFETTI } from './smorfie.js';
+import { figuraSVG } from './figure-smorfia.js';
 
 const PRIZE_NAMES = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola', tombolino: 'Tombolino' };
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -35,6 +39,54 @@ function prima(v){
   if (!nums.length) return '';
   // gli spazi fra i pezzi non contano nella fila (flex), ma tengono separati i numeri se il foglio non c'è
   return `<span class="tb-prima" role="img" aria-label="Prima: ${nums.join(', ')}"><span class="tb-prima-parola" aria-hidden="true">Prima</span> ${nums.map((n) => `<span class="tb-prima-n" aria-hidden="true">${n}</span>`).join(' ')}</span>`;
+}
+
+/** La figura della Smorfia del numero uscito (opzione `smorfia`), o null: solo il numero, o un numero che la Smorfia di
+ *  famiglia lascia senza nome. Le partite salvate prima dell'opzione non l'hanno: valgono come «Smorfia napoletana». */
+const figuraUscita = (st) => {
+  const n = st.view.last;
+  if (n == null) return null;
+  // la Smorfia di casa (scritta al tavolo) vale al posto di quella scelta
+  const casa = st.view.casa?.[n];
+  return casa ? { dial: casa, it: 'Smorfia di casa', fig: '' } : figuraDi(st.table.options?.smorfia ?? 'napoletana', n);
+};
+
+// ---- Smorfia di casa: i nomi di famiglia per qualche numero, scritti dal telefono e ricordati sul telefono ----
+const CHIAVE_CASA = 'desco.smorfia';
+/** I nomi di casa salvati su questo telefono l'ultima volta: { numero: nome }. */
+function ricordati(){
+  const x = ricordo.json(CHIAVE_CASA, {});
+  return x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+}
+function ricorda(voci){
+  const x = ricordati();
+  for (const v of voci){ const m = /^(\d{1,2})\s*(.*)$/.exec(v); if (!m) continue; if (m[2].trim()) x[m[1]] = m[2].trim(); else delete x[m[1]]; }
+  ricordo.set(CHIAVE_CASA, JSON.stringify(x));
+}
+/** Il riquadro «Smorfia di casa» sul telefono: i nomi già scritti, un numero e un nome da aggiungere. */
+function smorfiaCasa(st){
+  const v = st.view;
+  if (v.phase !== 'play') return '';
+  const casa = Object.entries(v.casa || {}).sort((a, b) => a[0] - b[0]);
+  const vecchi = Object.entries(ricordati()).filter(([n, nome]) => v.casa?.[n] !== nome);
+  const elenco = casa.length ? `<ul class="tb-casa-elenco">${casa.map(([n, nome]) => `<li><b>${n}</b> ${esc(nome)} <button class="tb-casa-via" type="button" data-act="casa-via:${n}" aria-label="Togli il nome del ${n}">×</button></li>`).join('')}</ul>` : '<p class="tb-casa-nota">Ogni famiglia ha i suoi numeri. Scrivi il nome che date voi a un numero: quando esce, lo leggono tutti.</p>';
+  return `<details class="tb-casa"><summary>Smorfia di casa${casa.length ? ` <small>${casa.length}</small>` : ''}</summary>${elenco}
+    <div class="tb-casa-riga"><input id="tb-casa-n" type="number" inputmode="numeric" min="1" max="90" placeholder="22" aria-label="Numero">
+    <input id="tb-casa-nome" type="text" maxlength="${CASA_MAX}" autocomplete="off" placeholder="Zio Peppe" aria-label="Nome del numero">
+    <button class="btn chiaro" type="button" data-act="casa-scrivi">Scrivi</button></div>
+    ${vecchi.length ? `<button class="btn chiaro" type="button" data-act="casa-ricorda">Rimetti i nomi dell’altra volta (${vecchi.length})</button>` : ''}</details>`;
+}
+/** La frase che legge chi estrae: «Novanta: ’a paura!»; senza figura, solo il numero. */
+const chiamata = (n, fig) => (fig ? `${inLettere(n)}: ${fig.dial.replace(/^(’?)([AEIOU]) /, (m, ap, a) => `${ap}${a.toLowerCase()} `)}!` : `${inLettere(n)}!`);
+/** La carta della figura sotto il numero (TV e telefoni): il disegno, il nome nel dialetto e in italiano. Entra una volta;
+ *  la paura fa tremare la carta, Natale fa nevicare (EFFETTI). */
+function cartaFigura(st, fig){
+  const n = st.view.last, eff = EFFETTI[n];
+  const disegno = figuraSVG(fig.fig);
+  const it = fig.it.toLowerCase() === fig.dial.replace(/^[’']/, '').toLowerCase() ? '' : `<span class="tb-fig-it">${esc(fig.it)}</span>`;
+  const neve = eff === 'neve' ? `<span class="tb-neve" aria-hidden="true">${'<i></i>'.repeat(12)}</span>` : '';
+  const carta = `<span class="tb-figura${disegno ? '' : ' senza-disegno'}${eff ? ` eff-${eff}` : ''}" role="img" aria-label="${n}: ${esc(fig.dial)}, ${esc(fig.it)}">${neve}${disegno}<b class="tb-fig-nome" aria-hidden="true">${esc(fig.dial)}</b>${it ? it.replace('<span', '<span aria-hidden="true"') : ''}</span>`;
+  return unaVolta(carta, `tb-fig-${n}`, { classe: 'au-carta' });
 }
 
 export default {
@@ -87,8 +139,9 @@ export default {
       .map((x) => (x.miss === 1
         ? `<li class="tb-manca-uno"><span>${esc(x.name)}</span>${unaVolta(targhetta('Manca 1', { tono: 'attenzione', voce: 'manca un numero alla tombola' }), `tb-manca1-${x.seat}`, { classe: 'au-salta' })}</li>`
         : `<li><span>${esc(x.name)}</span><b>${x.miss === 0 ? 'tombola' : x.miss}</b></li>`)).join('');
-    return `<div class="tb">
-      <div class="tb-ultimo" data-evita><span class="tb-etichetta${v.last == null ? ' tb-inizio' : ''}">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last == null ? '·' : unaVolta(String(v.last), `tb-n-${v.last}`, { classe: 'au-palla' })}</span>${st.me ? '' : prima(v)}<span class="tb-restano">${v.left} nel sacchetto</span>${inPalio}${annuncio}</div>
+    const fig = figuraUscita(st);
+    return `<div class="tb${fig ? ' con-figura' : ''}">
+      <div class="tb-ultimo" data-evita><span class="tb-etichetta${v.last == null ? ' tb-inizio' : ''}">${v.last == null ? 'Si comincia' : `È uscito ${ilNumero(v.last).replace(/\d+$/, '').trim()}`}</span><span class="tb-numero">${v.last == null ? '·' : unaVolta(String(v.last), `tb-n-${v.last}`, { classe: 'au-palla' })}</span>${fig ? cartaFigura(st, fig) : ''}${st.me ? '' : prima(v)}<span class="tb-restano">${v.left} nel sacchetto</span>${fig ? '<span class="tb-a-capo" aria-hidden="true"></span>' : ''}${inPalio}${annuncio}</div>
       <div class="tb-tabellone" data-evita role="img" aria-label="Tabellone: ${v.drawn.length} numeri usciti">${cells}</div>
       <div class="tb-lato"><h3>Premi</h3><ul class="tb-premi">${prizes}</ul><h3>Mancano alla tombola</h3><ol class="tb-vicini">${close}</ol></div>
     </div>`;
@@ -104,14 +157,32 @@ export default {
     const mine = v.prizes.filter((p) => p.winners.some((w) => w.seat === st.me?.seat)).map((p) => PRIZE_NAMES[p.prize]);
     const draw = banco && st.legal.length ? `<button class="btn" type="button" data-act="estrai" aria-label="Estrai un numero">${icona('gioca')}Estrai</button>` : '';
     // i numeri si segnano da soli (lo dicono le regole): il momento dice solo il numero uscito, o chi estrae
+    // chi estrae è il tombolaro: il telefono gli dà la frase da leggere ad alta voce («Novanta: ’a paura!»)
+    const fig = figuraUscita(st);
+    const leggi = banco && v.last != null && fig ? `<p class="tb-leggi"><span>Leggi agli altri</span> «${esc(chiamata(v.last, fig))}»</p>` : '';
     const hint = v.last == null ? (draw ? tuoTurno() : chiFa(chiDi(st, v.banco), { testo: `Estrae ${esc(nameOf(st, v.banco))}` })) : `È uscito ${ilNumero(v.last)}`;
     // i premi che hai fatto: targhette con la spunta (una parola ciascuna)
     const fatti = mine.map((x) => targhetta(x, { ico: 'spunta', tono: 'ok' })).join('');
-    return `${momento(`${hint}${mine.length ? ` <small>Hai fatto ${fatti}</small>` : ''}`, { turno: !!draw })}<div class="mano-scorre cartelle">${cards}</div>${azioni([draw])}`;
+    return `${momento(`${hint}${mine.length ? ` <small>Hai fatto ${fatti}</small>` : ''}`, { turno: !!draw })}${leggi}<div class="mano-scorre cartelle">${cards}${smorfiaCasa(st)}</div>${azioni([draw])}`;
   },
 
   tap(){ return { sel: null }; },
-  act(st, act){ return act === 'estrai' ? { type: 'estrai' } : null; },
+  act(st, act, sel, radice){
+    if (act === 'estrai') return { type: 'estrai' };
+    const casa = (nomi) => { ricorda(nomi); return { type: 'casa', nomi }; };
+    if (act === 'casa-scrivi'){
+      const n = Number(radice?.querySelector?.('#tb-casa-n')?.value), el = radice?.querySelector?.('#tb-casa-nome'), nome = (el?.value || '').trim();
+      if (!(n >= 1 && n <= 90) || !nome) return null;
+      el.value = ''; radice.querySelector('#tb-casa-n').value = '';
+      return casa([`${n} ${nome}`]);
+    }
+    if (String(act).startsWith('casa-via:')) return casa([String(act).slice(9)]);
+    if (act === 'casa-ricorda'){
+      const voci = Object.entries(ricordati()).filter(([n, nome]) => st.view.casa?.[n] !== nome).slice(0, 90).map(([n, nome]) => `${n} ${nome}`.slice(0, 40));
+      return voci.length ? { type: 'casa', nomi: voci } : null;
+    }
+    return null;
+  },
 
   result(st){
     const prizes = st.status.result.prizes;

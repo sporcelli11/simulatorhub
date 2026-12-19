@@ -50,6 +50,21 @@ test('server di sviluppo con csp «applica» (DESCO_CSP=applica): la stessa CSP,
   } finally { await srv.close(); await rm(dist, { recursive: true }); }
 });
 
+test('server di sviluppo in HTTP: le fonti «https://host» della CSP valgono anche in http (Google Cast in locale)', async () => {
+  const dist = await mkdtemp(join(tmpdir(), 'simhub-http-'));
+  await mkdir(join(dist, 'hub')); await writeFile(join(dist, 'hub', 'index.html'), '<h1>tavolo</h1>');
+  const headers = await readFile(new URL('../../apps/public/_headers', import.meta.url), 'utf8');
+  assert.match(headers, /script-src 'self' https:\/\/www\.gstatic\.com/, 'nel file (la produzione, in HTTPS) restano con https://');
+  await writeFile(join(dist, '_headers'), headers);
+  const srv = await startDevServer({ port: 0, dist, csp: '' });
+  try {
+    const r = await fetch(srv.url + '/');
+    const csp = r.headers.get('content-security-policy') || '';
+    assert.match(csp, /script-src 'self' www\.gstatic\.com challenges\.cloudflare\.com ajax\.googleapis\.com;/);
+    assert.ok(!/https:\/\//.test(csp));
+  } finally { await srv.close(); await rm(dist, { recursive: true }); }
+});
+
 test('server di sviluppo: senza dist/_headers le pagine si servono come prima', async () => {
   const dist = await mkdtemp(join(tmpdir(), 'simhub-senza-'));
   await mkdir(join(dist, 'hub')); await writeFile(join(dist, 'hub', 'index.html'), '<h1>tavolo</h1>');

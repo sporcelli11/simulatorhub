@@ -34,8 +34,10 @@
     "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }, { "tag": "v3", "new_sqlite_classes": ["Lega"] }, { "tag": "v4", "new_sqlite_classes": ["Schermo"] }],
-  // Workers Logs (7 giorni): i valori nella parte «?…» degli indirizzi non si registrano (redact_query_string)
-  "observability": { "enabled": true, "redact_query_string": true },
+  // Workers Logs (7 giorni): solo le righe scritte dal codice, che non hanno dati personali. Il registro di ogni chiamata
+  // («invocation log», con IP, città e user agent) è spento perché i dati non vadano negli USA (G28, 19/12/2026); i valori
+  // nella parte «?…» degli indirizzi non si registrano (redact_query_string)
+  "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": false } },
   // statistiche del lancio: numeri complessivi senza dati personali, per 3 mesi (services/api/src/statistiche.js,
   // docs/piattaforma/11-statistiche.md). Le legge `npm run statistiche`. Il binding non si eredita: lo staging ha il suo.
   "analytics_engine_datasets": [{ "binding": "STATISTICHE", "dataset": "desco_statistiche" }],

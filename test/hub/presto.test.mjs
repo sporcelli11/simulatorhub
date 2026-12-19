@@ -10,10 +10,12 @@ const leggi = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'
 const PRESTO = leggi('apps/public/presto.js');
 
 /** Fa girare presto.js come nella pagina, con una rete finta. tipo: come si è aperta la pagina (Navigation Timing). */
-function gira({ search = '', hash = '', fetch = true, tipo = 'navigate', storia = true } = {}){
+function gira({ search = '', hash = '', fetch = true, tipo = 'navigate', storia = true, consenso = 'si' } = {}){
   const chiamate = [], barra = [];
-  const finestra = { location: { search, hash, pathname: '/' }, Date,
+  const finestra = { location: { search, hash, pathname: '/' }, Date, JSON,
     performance: { getEntriesByType: (t) => (t === 'navigation' ? [{ type: tipo }] : []) } };
+  // la scelta del riquadro «Cookie e statistiche» (G28, consenso.js); null: nessuna scelta
+  if (consenso !== 'assente') finestra.localStorage = { getItem: (k) => (k === 'desco.consenso' && consenso ? JSON.stringify({ v: 1, scelta: consenso, giorno: '2026-12-19' }) : null) };
   if (storia) finestra.history = { state: null, replaceState: (st, titolo, url) => barra.push(url) };
   if (fetch) finestra.fetch = (url, o) => { chiamate.push([url, o]); return Promise.resolve({ status: 401 }); };
   finestra.window = finestra;
@@ -65,7 +67,7 @@ test('presto.js: la campagna del link va con /api/stato in forma breve, resta in
   assert.equal(chiamate[0][0], '/api/stato?v=1&a=campagna&s=instagram&m=storia&c=lancio');
   assert.equal(finestra.__descoCampagna, 's=instagram&m=storia&c=lancio', 'solo nella memoria della pagina: la manda net.js all’apertura di un tavolo');
   assert.deepEqual(barra, ['/?t=1#/gioca'], 'gli altri parametri e la rotta restano');
-  assert.equal(finestra.localStorage, undefined, 'niente sul telefono');
+  assert.equal(finestra.localStorage.setItem, undefined, 'niente sul telefono: presto.js legge solo la scelta');
 });
 
 test('presto.js: un link a un tavolo è un invito; una pagina ricaricata o tornata indietro non è una visita nuova', () => {
@@ -102,4 +104,23 @@ test('anteprima del link (WhatsApp, Facebook): og:image intera verso desco.games
     i += 2 + lung;
   }
   assert.deepEqual(dim, [1200, 630]);
+});
+
+// ---------- consenso (G28, apps/hub/src/consenso.js) ----------
+
+test('presto.js: senza «Accetta» la visita non parte e resta solo nella memoria della pagina', () => {
+  for (const consenso of [null, 'no', 'assente']){
+    const { finestra, chiamate } = gira({ search: '?utm_source=instagram&utm_campaign=lancio', consenso });
+    assert.deepEqual(chiamate.map(([u]) => u), ['/api/stato', '/api/io'], `consenso ${consenso}`);
+    assert.equal(finestra.__descoVisita, '?v=1&a=campagna&s=instagram&c=lancio');
+  }
+  const si = gira({ search: '?utm_source=instagram', consenso: 'si' });
+  assert.equal(si.chiamate[0][0], '/api/stato?v=1&a=campagna&s=instagram');
+  assert.equal(si.finestra.__descoVisita, '');
+  // una scelta di un'altra versione del riquadro non vale
+  const vecchia = { location: { search: '', hash: '', pathname: '/' }, Date, JSON, fetch: (u) => { vecchia.url = vecchia.url || u; return Promise.resolve({}); },
+    localStorage: { getItem: () => JSON.stringify({ v: 0, scelta: 'si' }) } };
+  vecchia.window = vecchia;
+  vm.runInNewContext(PRESTO, vecchia);
+  assert.equal(vecchia.url, '/api/stato');
 });

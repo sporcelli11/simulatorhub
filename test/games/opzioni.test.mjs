@@ -10,8 +10,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi|paga/i;
 const textsOf = (o) => [o.label, o.help, ...Object.values(o.names || {})];
 
-test('opzioni: nei 28 giochi ogni variante ha domanda, nome di ogni valore, frase e livello', () => {
-  assert.equal(Object.keys(GAMES).length, 28);
+test('opzioni: nei 29 giochi ogni variante ha domanda, nome di ogni valore, frase e livello', () => {
+  assert.equal(Object.keys(GAMES).length, 29);
   let count = 0;
   for (const [id, { rules }] of Object.entries(GAMES)){
     for (const [k, o] of Object.entries(rules.options || {})){
