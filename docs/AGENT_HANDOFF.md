@@ -3019,4 +3019,7 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
     robot nella pedina basta; il lettore di schermo la legge ancora. Cucù: sulla TV niente «Ultima vita» (c'è il cuore con 1).
   - Regola per le prossime TV: poco testo, numeri e carte grandi, le persone con la pedina.
   - Prove 1954 verdi, `hub-giochi` verde per Tombola, Cucù, Cavadduzzu. Non ancora pubblicato: aspetta Sergio.
+  - Poi (Sergio: «le caselle ancora troppo strette, un nonno miope non le vede»): tabellone ancora più grande (numeri a
+    2,3rem, colonne laterali strette) e tre proposte di colore con schermate vere; Sergio ha scelto «spenti e accesi»
+    (da estrarre color legno spento, usciti in rosso acceso, l'ultimo giallo). Variabili `--tb-no*`/`--tb-si*`.
 

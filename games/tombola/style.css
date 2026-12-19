@@ -89,7 +89,7 @@
 .tv.gioco-tombola .tb-fig-it { font-size: .9375rem; }
 .tv.gioco-tombola .tb-prima { margin: 0; }
 .tv.gioco-tombola .tb-tabellone { align-self: stretch; grid-template-rows: repeat(9, minmax(0, 1fr)); gap: .9vh .4vw; min-height: 0;
-  /* i colori delle caselle: chi non è uscito e chi è uscito (tre proposte a Sergio, 19/12; la scelta sotto) */
+  /* i colori delle caselle (scelta di Sergio del 19/12, «spenti e accesi»): i numeri da estrarre spenti color legno, quelli usciti accesi in rosso */
   --tb-no: rgba(20, 8, 2, .35); --tb-no-testo: #B89A72; --tb-si: #B3261E; --tb-si-testo: #FFFDF6; }
 .tv.gioco-tombola .tb-n { aspect-ratio: auto; border-radius: .5rem; font-size: 2.3rem; line-height: 1; background: var(--tb-no); color: var(--tb-no-testo); font-weight: 900; }
 .tv.gioco-tombola .tb-n.uscito { background: var(--tb-si); color: var(--tb-si-testo); }
