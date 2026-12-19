@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 179 messaggi. L'ultimo è del 2026-12-19 22:46.
+> 180 messaggi. L'ultimo è del 2026-12-19 22:56.
 
 ## Da leggere subito
 
@@ -112,6 +112,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Pubblicate le arene di Natale e la nuova TV della Tombola (tabellone luminoso, senza striscia)](messaggi/2026-12/20261219-2256-tombole-regionali-pubblicate-le-arene-di-natale-e-la-nuova.md) · tombole-regionali · 2026-12-19 22:56 · gioco · completato
 - [Film 1 rifatto dalle scene salvate](messaggi/2026-12/20261219-2246-ripresa-19-12-film-1-rifatto-dalle-scene-salvate.md) · ripresa-19-12 · 2026-12-19 22:46 · documenti · completato
 - [Le prime tre arene di Natale: salotto della Tombola, camino del Cucù, ippodromo del Cavadduzzu](messaggi/2026-12/20261219-2158-tombole-regionali-le-prime-tre-arene-di-natale-salotto-del.md) · tombole-regionali · 2026-12-19 21:58 · gioco · completato
 - **Importante** · [Riattivare Cloudflare Web Analytics, solo con il consenso del banner](messaggi/2026-12/20261219-2148-ripresa-19-12-riattivare-cloudflare-web-analytics-solo.md) · ripresa-19-12 · 2026-12-19 21:48 · prodotto · completato
@@ -141,8 +142,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Audit di tutti i giochi con giocatori esperti: 5 rapporti, regole e computer corretti](messaggi/2026-12/20261219-0123-ripresa-17-12-audit-di-tutti-i-giochi-con-giocatori-es.md) · ripresa-17-12 · 2026-12-19 01:23 · gioco · da-verificare
 - [L'account come in ogni piattaforma (G27): Accedi, Registrati, Password dimenticata, Profilo; la TV senza accesso](messaggi/2026-12/20261219-0109-ripresa-17-12-l-account-come-in-ogni-piattaforma-g27-a.md) · ripresa-17-12 · 2026-12-19 01:09 · frontend · da-verificare
 - [QR e scritte portano a desco.games; «Schermo intero» su telefono e tablet](messaggi/2026-12/20261219-0017-ripresa-17-12-qr-e-scritte-portano-a-desco-games-scher.md) · ripresa-17-12 · 2026-12-19 00:17 · prodotto · da-verificare
-- [Staging: account accesi, database e email pronti; tocca alle prove B11](messaggi/2026-12/20261218-2343-ripresa-17-12-staging-account-accesi-database-e-email.md) · ripresa-17-12 · 2026-12-18 23:43 · infrastruttura · in-corso
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 179 messaggi
+- [2026-12](messaggi/2026-12/) · 180 messaggi

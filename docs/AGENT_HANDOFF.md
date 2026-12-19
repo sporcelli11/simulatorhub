@@ -3038,3 +3038,11 @@ quattro scene di Higgsfield (`5543c8b8`, `69f6044f`, `710f3789`, `b4ed8708`) con
 telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, voce `d86a51fc` sulla chiusura, -15 LUFS,
 21,6 s, nessun verde rimasto (controllato fotogramma per fotogramma). File privato in
 `/mnt/project-files/campagna/film1-rifatto-19-12/`. Non verificato: lo deve guardare Sergio; trascrizione non fatta.
+- Passo 142 (19/12, notte). **Tombola sulla TV: tabellone luminoso e niente striscia in basso; pubblicate le arene.**
+  Sergio ha letto «spenti e accesi» al contrario: come i tabelloni elettronici del bingo, ora i numeri da estrarre sono
+  spenti e quelli usciti accesi in bianco caldo con l'alone, l'ultimo giallo. Poi («queste info non devi mostrarle»):
+  sulla TV della Tombola, dopo il primo numero, niente frase del momento («Manca un numero a…») e niente impronta in
+  basso; il tabellone prende anche quello spazio. Sergio: «Sì, pubblica tutto» (arene, TV della Tombola, niente
+  «Computer» sulla TV). Prove 1955 verdi, `hub-giochi` verde per i tre giochi.
+  - Non verificato: TV vera, Chromium 94, iPhone; il sito dopo la pubblicazione (da qui non si apre).
+

@@ -113,3 +113,7 @@
 .tv.gioco-tombola .tb-vicini li:nth-child(n+4) { display: none; }
 .tv.gioco-tombola .tb-vicini .tb-chi { display: inline-flex; align-items: center; }
 .tv.gioco-tombola .tb-vicini li.tb-manca-uno .stato-etichetta { white-space: nowrap; }
+/* sulla TV, a partita avviata, niente striscia del momento e niente impronta del mazzo in basso (Sergio, 19/12: «queste
+   info non devi mostrarle»); l'impronta resta nel menu «⋯» dei telefoni e nella prova a fine partita */
+.tv.gioco-tombola .tv-momento > span:empty { display: none; }
+.tv.gioco-tombola > .tv-impronta { display: none; }

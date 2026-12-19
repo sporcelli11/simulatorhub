@@ -6,7 +6,7 @@
 // finché quel numero è l'ultimo uscito; nei più vicini alla tombola chi è a un numero ha «Manca 1»; nella barra
 // «12 di 90». Niente scena a ogni numero, niente cartelle sulla TV.
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, contaParola, conta, tuoTurno, scena, targhetta, persone, chiFa, voceChi, aNome, chi as chiDi, pedina } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, contaParola, conta, tuoTurno, scena, targhetta, persone, chiFa, voceChi, chi as chiDi, pedina } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { unaVolta, figuraFine } from '../../apps/hub/src/figurine.js';
 import { ricordo } from '../../apps/hub/src/store.js';
@@ -23,16 +23,6 @@ const seatsOf = (p) => [...new Set(p.winners.map((w) => w.seat))];
 const who = (st, p) => [...new Set(p.winners.map((w) => w.seat))].map((s) => esc(nameOf(st, s))).join(', ');
 /** Chi ha fatto il premio per il lettore di schermo: i computer con «(computer)» (backlog #13). */
 const whoVoce = (st, p) => voceChi(st, [...new Set(p.winners.map((w) => w.seat))]);
-/** Il premio con l'articolo: «l’ambo», «il terno», «la quaterna». */
-const ARTICOLO = { ambo: 'l’ambo', terno: 'il terno', quaterna: 'la quaterna', cinquina: 'la cinquina', tombola: 'la tombola', tombolino: 'il tombolino' };
-/** I nomi di un elenco, al più 3, poi quanti altri: «Bruno», «Bruno e Carla», «Bruno, Carla, Dario e altri 2»
- *  («Carla ed Elena»: la d eufonica davanti alla stessa vocale). */
-function nomiCorti(nomi){
-  const e = (nome) => (/^[eèé]/i.test(nome) ? 'ed' : 'e');
-  if (nomi.length <= 3) return nomi.length > 1 ? `${nomi.slice(0, -1).join(', ')} ${e(nomi.at(-1))} ${nomi.at(-1)}` : nomi[0] || '';
-  const altri = nomi.length - 3;
-  return `${nomi.slice(0, 3).join(', ')} e ${altri === 1 ? 'un altro' : `altri ${altri}`}`;
-}
 /** I 4 numeri usciti prima di quello nel disco, dal più recente (solo sulla TV: chi si è distratto vede che cosa è
  *  uscito prima). Prima del secondo numero non c'è. */
 function prima(v){
@@ -100,10 +90,9 @@ export default {
     const v = st.view;
     if (v.phase !== 'play' || !v.nextPrize) return '';
     if (v.last == null) return chiFa(chiDi(st, v.banco), { testo: `Estrae ${esc(nameOf(st, v.banco))}` });
-    const vicini = (v.vicini || []).map((s) => nameOf(st, s));
-    if (!vicini.length) return `Si gioca per ${ARTICOLO[v.nextPrize]}`;
-    const nomi = nomiCorti(vicini);
-    return `Manca un numero ${esc(aNome(nomi))} <small>per ${ARTICOLO[v.nextPrize]}</small>`;
+    // dopo il primo numero la TV non scrive altro (Sergio, 19/12: «queste info non devi mostrarle»): il premio in palio
+    // è acceso nella lista dei premi, chi è vicino alla tombola sta a destra con la pedina
+    return '';
   },
 
   /** A che punto è la partita, nella barra della TV: quanti numeri sono usciti («12 di 90»). */
