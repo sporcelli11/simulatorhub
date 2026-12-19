@@ -1,11 +1,30 @@
 # Punti per il legale (elenco unico)
 
-Ultimo aggiornamento: 19/12/2026. Questo file raccoglie in un posto solo le domande che un avvocato deve guardare.
+Ultimo aggiornamento: 19/12/2026 sera (G28). Questo file raccoglie in un posto solo le domande che un avvocato deve guardare.
 Non è un parere: chi lo ha scritto non è un avvocato. Ogni punto dice che cosa fa Desco oggi (verificato nel codice o
 sul sito pubblicato), che cosa chiedere e dove sono i dettagli.
 
 Stato: il 19/12/2026 un amico legale di Sergio ha letto informativa e termini e ha detto che **per ora vanno bene
 così** (a voce, non per iscritto). Le domande qui sotto restano aperte per una rilettura vera.
+
+**Risposte del legale riportate da Sergio la sera del 19/12/2026 (G28 in `docs/DECISIONI.md`)**, a voce:
+
+- **Punti 1 e 4**: per gli strumenti che tracciano le visite serve il consenso, e il banner dei cookie ci vuole sempre.
+  Il banner deve dire con quali strumenti e come si contano le visite. In lavorazione: banner fatto da Desco, senza
+  script esterni, con «Accetta» e «Rifiuta»; senza consenso il sito non manda la visita e la campagna.
+- **Punti 1 e 3, niente dati negli USA**: Web Analytics è bloccato dal 19/12 sera (CSP obbligatoria per gli script,
+  `apps/public/_headers`; resta da spegnere nel pannello di Cloudflare, lo fa Sergio) e il registro delle richieste con
+  IP e posizione è spento (`invocation_logs: false` in `wrangler.jsonc`). Restano Cloudflare come rete e server (società
+  USA, server anche fuori dall'UE: inevitabile finché il sito sta su Cloudflare) e i servizi elencati in
+  `docs/piattaforma/12-fornitori-e-spegnimento.md`.
+- **Punto 7, minori**: chi ha meno di 14 anni gioca come ospite e **non si traccia**. Dal 19/12 sera l'ospite non lascia
+  sul server nessun codice che lo riconosce (G28.7).
+- **Punti 14-16, fornitori e documenti**: per ora non servono, ma ogni fornitore va tenuto in un elenco con il modo di
+  spegnerlo: `docs/piattaforma/12-fornitori-e-spegnimento.md`.
+- **Punto 17**: il film 1 esce **senza** etichetta AI; per Sergio non c'è problema con il bambino e con le persone
+  generate. Rischio scritto nel pacchetto del 20/12 (§0 e §C.11): le regole di TikTok e Meta chiedono l'etichetta e le
+  piattaforme possono metterla da sole o togliere il video.
+- **Punto 18**: la frase «Oggi si gioca gratis.» non si usa (non piace a Sergio).
 
 ## A. Statistiche, cookie e strumenti di misura (nuovi del 19/12/2026)
 
@@ -112,6 +131,7 @@ Dettagli in `docs/campagna/social/lancio-20-12.md` §C.11 e in
 
 - Nessuna clausola nuova inventata: i testi aggiunti il 19/12 descrivono solo quello che fa il codice.
 - Nessuna certificazione o garanzia di conformità è scritta da nessuna parte.
-- La Content Security Policy resta in prova (`Report-Only`): renderla obbligatoria è una scelta di sicurezza, non
-  legale, e va provata prima sulla TV e su Cast.
-- Web Analytics resta acceso finché Sergio (sentito il legale, punto 1) non decide.
+- La Content Security Policy completa resta in prova (`Report-Only`); dal 19/12 sera è obbligatoria la parte sugli
+  script (`script-src`, `object-src`, `base-uri`), che ferma Web Analytics. Il resto va provato prima sulla TV e su Cast.
+- Web Analytics è bloccato dalla CSP; lo spegnimento nel pannello di Cloudflare è un clic di Sergio (il permesso
+  dell'API non basta).

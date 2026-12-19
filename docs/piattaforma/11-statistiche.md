@@ -14,7 +14,7 @@ Tre fonti, ognuna con il suo compito.
 | Fonte | Che cosa dice | Dati personali | Dove si legge |
 |---|---|---|---|
 | **Contatori di Desco** (Workers Analytics Engine, dataset `desco_statistiche`; staging `desco_statistiche_staging`) | Visite per fonte, mezzo e campagna; arrivi con un invito; tavoli aperti; partite cominciate, finite e prime partite; gioco e modo; registrazioni ed email confermate | Nessuno (§2) | `npm run statistiche` |
-| **Cloudflare Web Analytics** (aggiunto da Cloudflare alle pagine, attivo dal 18/12/2026) | Pagine viste, siti di provenienza, paesi, dispositivi e browser, velocità della pagina | Secondo Cloudflare nessuno; non mette cookie e non scrive nel telefono (controllato su desco.games il 19/12/2026) | Pannello di Cloudflare › Web Analytics |
+| ~~Cloudflare Web Analytics~~ (aggiunto da Cloudflare il 18/12/2026, **bloccato dal 19/12 sera**, G28: manda i dati negli USA) | Pagine viste, siti di provenienza, paesi, dispositivi e browser, velocità della pagina | Non si usa più | Pannello di Cloudflare › Web Analytics (da spegnere, Sergio) |
 | **Pannelli delle piattaforme** (Instagram, TikTok, Facebook) | Copertura, visualizzazioni, completamento dei video, interazioni, tocchi sul link | Dati delle piattaforme, con le loro regole | App delle piattaforme |
 
 Che cosa i contatori di Desco **non** tengono mai: indirizzo IP, user agent, cookie, la chiave dell'ospite o un altro
@@ -101,11 +101,12 @@ Le tabelle: eventi per giorno; da dove arrivano le visite; campagne dalla visita
 - Base: numeri complessivi senza identificativi; nessuna lettura di dati già salvati sul telefono per le statistiche
   (la campagna viene dal link che la persona ha aperto). Informativa in breve: due righe in `TESTI.privacy` e una in
   `TESTI_ACCOUNT.privacy` (`apps/hub/src/conto.js`).
-- **Web Analytics** esegue nella pagina uno script di Cloudflare (`static.cloudflareinsights.com`) che legge i tempi del
-  browser e manda le visite a `/cdn-cgi/rum`. Non scrive cookie né altro nel telefono. Se per questo serva il consenso
-  (art. 122 del Codice privacy, linee guida del Garante del 10/06/2021, linee guida EDPB 2/2023 sull'art. 5(3)
-  ePrivacy) lo dice il legale. Per spegnerlo: pannello di Cloudflare › Web Analytics › desco.games › Disable
-  (reversibile; c'è anche «Enable, excluding visitor data in the EU», che però escluderebbe proprio l'Italia).
+- **Web Analytics** (G28, 19/12/2026 sera): **bloccato**. Lo script di Cloudflare (`static.cloudflareinsights.com`)
+  manderebbe le visite negli USA; la CSP obbligatoria per gli script in `apps/public/_headers` non lo lascia partire
+  (prova in `test/api/base.test.mjs`). Lo spegnimento nel pannello (Cloudflare › Web Analytics › desco.games › Manage
+  site › Disable) lo fa Sergio: il permesso dell'API non basta («Authentication error» il 19/12).
+- **Consenso** (G28): il legale chiede il banner dei cookie sempre. Senza consenso il sito non manda la visita né la
+  campagna; i conteggi dei tavoli e delle partite li fa il server senza leggere niente dal telefono.
 - Elenco completo per il legale: `docs/legale/punti-per-il-legale.md`.
 
 ## 6. Non verificato

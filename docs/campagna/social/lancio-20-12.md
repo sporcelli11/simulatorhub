@@ -30,8 +30,9 @@ Rapporto con i documenti che ci sono già:
 3. **Il vincolo nuovo**: dal 19/12 gli account sono accesi. Chi apre un tavolo con gli amici deve avere un account;
    chi gioca da solo o si siede al tavolo di un altro no. La TV con il browser si collega con un codice di 4 lettere.
    Questo percorso **non è ancora stato provato su una TV vera**: è la prima cosa che Sergio fa stasera (§E).
-4. **Instagram dal 2/12/2026** toglie dai consigliati i contenuti realistici fatti con l'AI senza etichetta: il film 1
-   esce solo con l'etichetta AI della piattaforma accesa e la riga in didascalia.
+4. **Film 1 senza etichetta AI** (Sergio, 19/12 sera, G28): niente riga in didascalia e niente interruttore delle
+   piattaforme. Rischio accettato: Instagram dal 2/12/2026 toglie dai consigliati i contenuti realistici fatti con l'AI
+   senza etichetta, TikTok la chiede e può togliere il video, Meta può metterla da sola.
 5. **Misure**: i pannelli delle piattaforme, Cloudflare Web Analytics e i contatori di Desco per fonte e campagna,
    pubblicati il 19/12 sera (`npm run statistiche`). Nessuna cifra di obiettivo prima della lettura di lunedì 28/12.
 
@@ -223,7 +224,7 @@ riempiono. Le ore sono ipotesi (§A.4).
 
 | Giorno | Ora | Piattaforma | Formato | Pezzo | Materiale |
 |---|---|---|---|---|---|
-| **dom 20/12** | 18:30 | Instagram | Reel 20 s, fissato in alto | Film 1 «Ne manca una», testi del §C | **Pronto** (v8 approvato il 18/12); **aspetta Sergio**: sì con l'etichetta AI e il bambino generato (§E punto 3) |
+| **dom 20/12** | 18:30 | Instagram | Reel 20 s, fissato in alto | Film 1 «Ne manca una», testi del §C | **Pronto** (v8 approvato il 18/12); sì di Sergio senza etichetta AI (G28); testi da rileggere da Sergio |
 | | 18:30-19:00 | Instagram | 6 storie | «Che cos'è Desco» (§C.6) | **Da produrre** (schermate vere); la 6 solo dopo la prova della TV |
 | | 18:45 | TikTok | Video 20 s, fissato in alto | Film 1 | Come sopra |
 | | 19:00 | Facebook | Video e testo | Film 1 | **Aspetta Sergio** (la pagina) |
@@ -291,7 +292,7 @@ perché serve.
 **Perché non il carosello domani**: va prodotto (schermate su desco.games, foto o piano grafico), i suoi testi devono
 arrivare a LEG un giorno prima, e il cartello «Si comincia» dipende dalla prova della TV di stasera. Esce martedì.
 
-**Piano B**, se Sergio non vuole il film 1 domani (bambino generato, voce generata, parere di un legale): il Reel
+**Piano B**, se il film 1 non si può caricare o una piattaforma lo toglie: il Reel
 dell'annuncio «mazzo» (11,6 s, solo grafica e schermate vere, nessuna persona generata), **rifatto** con la chiusura
 che scrive desco.games (era del 18/12 mattina, prima del cambio di `lib.js`: va controllato anche il QR). Stessa
 didascalia senza la riga sull'AI. Serve il giudizio di Sergio sul video stasera.
@@ -326,12 +327,9 @@ testo da pubblicare.
 >
 > Salva il video e mandalo a chi apparecchia la tavola delle feste.
 >
-> Scene create con l’AI. Le schermate di Desco sono vere.
->
 > #giochidicarte #briscola #scopa #tombola #giochidatavolo
 
-Al momento di pubblicare: **etichetta AI di Instagram accesa** (in «Impostazioni avanzate», ricordato a memoria);
-copertina del §C.7; testo alternativo: «Una famiglia gioca a carte in salotto: sulla TV c’è il tavolo della Scopa, ognuno
+Al momento di pubblicare: etichetta AI spenta (G28); copertina del §C.7; testo alternativo: «Una famiglia gioca a carte in salotto: sulla TV c’è il tavolo della Scopa, ognuno
 ha le sue carte sul telefono.» [da adattare al film: SOC non l'ha visto].
 
 **Instagram, primo commento** di Desco, da fissare [solo dopo la prova della TV di stasera]
@@ -346,13 +344,11 @@ Se la prova della TV non riesce, il primo commento diventa:
 
 > Desco è un sito per giocare a carte italiane: la TV fa da tavolo, il telefono tiene le tue carte. Si apre dal browser e non installi niente. Prova una partita contro il computer su desco.games (link nel profilo).
 >
-> Scene create con l’AI. Le schermate di Desco sono vere.
->
 > #giochidicarte #briscola #scopa #tombola #giochidatavolo
 
 Se nella bio di TikTok il link non c'è (§C.9), «(link nel profilo)» diventa «(scrivilo nel browser)». Al momento di
-pubblicare: **«Contenuto generato dall’AI» acceso** (TikTok chiede l'etichetta sui contenuti realistici fatti con l'AI e
-può togliere quelli senza: pagina di aiuto di TikTok, letta oggi).
+pubblicare: «Contenuto generato dall’AI» spento (G28). TikTok chiede l'etichetta sui contenuti realistici fatti con
+l'AI e può togliere quelli senza (pagina di aiuto di TikTok, letta oggi): rischio accettato da Sergio.
 
 **Facebook, post con il video** [solo se Sergio apre la pagina; niente hashtag]
 
@@ -368,10 +364,8 @@ può togliere quelli senza: pagina di aiuto di TikTok, letta oggi).
 > Per le feste aprilo sulla TV o su un computer collegato alla TV. Per aprire il tavolo con gli amici serve un account, per sedersi bastano un nome e un animale.
 >
 > Se in famiglia c’è chi organizza la tombola, mandaglielo.
->
-> Scene create con l’AI. Le schermate di Desco sono vere.
 
-Anche qui l'etichetta AI di Meta accesa.
+Etichetta AI spenta (G28).
 
 **WhatsApp, messaggio di Sergio** alle persone che conosce [in prima persona, lo manda lui se vuole; nessun nome nel
 repository]
@@ -525,8 +519,7 @@ whole shot and nobody passes in front of it. Phone screens stay facing their own
 ```
 
 Ogni immagine e ogni clip passa il controllo del §10 di `direzione-creativa.md` (mani, telefoni, TV, sguardi, volti)
-e le righe C, D ed E di `consegne/legale/controllo-materiali.md`. Sulle foto con persone generate: etichetta AI della
-piattaforma e riga in didascalia.
+e le righe C, D ed E di `consegne/legale/controllo-materiali.md`. Etichetta AI: nessuna (G28).
 
 ### C.9 Bio e link nella bio
 
@@ -574,7 +567,7 @@ Punti di partenza: chi risponde li adatta alla domanda, con le stesse parole. As
 | Serve un’app? | No. Apri desco.games dal browser, sul telefono e sulla TV o sul computer. Non installi niente. |
 | Come si gioca con la TV? | Serve una TV con il browser oppure un computer collegato alla TV. Sulla TV apri desco.games e tocca «Usa questo schermo come TV»: compare un codice. Chi apre il tavolo lo scrive sul telefono in «Collega la TV». Poi gli altri inquadrano il QR e si siedono. [solo dopo la prova della TV] |
 | E con il Chromecast? | Oggi il modo provato è una TV con il browser, o un computer collegato alla TV con il cavo. Con il Chromecast lo stiamo ancora provando. |
-| Quanto costa? | «Oggi si gioca gratis.» [**solo con il sì di LEG e di Sergio**, al presente, senza aggiungere niente sul futuro]. Finché il sì non c'è: «Apri desco.games e provalo: contro il computer giochi subito, senza account.» |
+| Quanto costa? | «Apri desco.games e provalo: contro il computer giochi subito, senza account.» [«Oggi si gioca gratis.» non si usa: Sergio, G28] |
 | Quali giochi ci sono? | Oggi sono 28: Briscola, Scopa, Scopone, Tressette, Burraco, Scala 40, Ramino, Tombola, Cucù, Dama, Scacchi e altri. Se il tuo manca, dicci quale: ce lo segniamo. |
 | Funziona su iPhone? | Desco si apre dal browser del telefono. Su iPhone lo stiamo ancora provando: se qualcosa non va, scrivici il modello e che cosa succede. |
 | Serve registrarsi? | Per giocare no: contro il computer giochi subito, e per sederti al tavolo di un altro bastano un nome e un animale. Per aprire un tavolo con gli amici serve un account, e per crearlo devi avere almeno 14 anni. |
@@ -618,16 +611,16 @@ lo dà LEG.
 | Riga | Esito di SOC | Che cosa resta a LEG o a Sergio |
 |---|---|---|
 | A1 parole del denaro | Nessuna | |
-| A2, A3 prezzo | Nessun «gratis» nei post; solo nella risposta «Quanto costa?», marcata | Sì o no alla frase |
+| A2, A3 prezzo | Nessun «gratis», nemmeno nelle risposte (G28) | |
 | A4 «apri il sito» | Sì, mai «scarica» | |
 | A5 vero oggi | 28 giochi, «non installi niente», «non serve un account» solo per chi gioca da solo e chi si siede | Il percorso della TV con il codice va provato stasera |
 | A6 TV | Solo TV con il browser o computer collegato; niente Chromecast, niente iPhone | |
 | A7 sicurezza e dati | «Le tue carte le vedi solo tu»; «Al tavolo entra chi ha il codice o il link che mandi tu» | LEG controlla le due frasi |
 | A8 confronti | Nessuno | |
 | B2 Sette e mezzo, Mercante | Fuori da testi e schermate | Controllo del tunnel dei giochi nei video |
-| C1 etichetta AI | Riga in didascalia ed etichetta della piattaforma nel film 1 | |
+| C1 etichetta AI | Nessuna, per scelta di Sergio (G28) | Rischio accettato: regole di TikTok e Meta; AI Act art. 50 nella lista per il legale |
 | C2 finte testimonianze | Il film 1 non le ha, per quanto se ne sa | SOC non ha visto il film |
-| D3 bambini generati | Nel film 1 c'è un bambino generato (G25) | **Decide Sergio** per i post; un legale è consigliato (G25, `cosa-manca.md` 1.6) |
+| D3 bambini generati | Nel film 1 c'è un bambino generato (G25) | Sergio e il suo legale: nessun problema (G28) |
 | E1, E5 musica e voce | Musica e voce del film 1 generate con Higgsfield | Registro di VIS e controllo di LEG |
 | F1 vecchio indirizzo | Da controllare nel film e nelle storie | Coordinatore, fotogramma per fotogramma |
 | F4 tracciamento | I parametri nel link non sono pixel né codici delle piattaforme | LEG conferma. «I tuoi dati in breve» ha le due frasi sui conteggi e su Web Analytics (pubblicate il 19/12 sera); la domanda sul consenso per Web Analytics è in `docs/legale/punti-per-il-legale.md`, punto A1 |
@@ -759,20 +752,17 @@ totali). La prima partita contata a parte e `desco.games/wa` ci sono dal 19/12 s
    partita contro il computer. Se la TV non si collega, domani non escono la storia 6 e il primo commento con i passi.
 2. **Dentro Instagram e TikTok**: tocca il link della bio dal telefono e gioca una mano contro il computer nel browser
    interno dell'app. Non l'ha mai provato nessuno.
-3. **Film 1 domani: sì o no.** Esce solo con l'etichetta AI di Instagram, TikTok e Facebook accesa e la riga in
-   didascalia. Contiene un bambino generato: per i post decidi tu (LEG D3); un legale è consigliato (G25). Se no, piano
-   B: l'annuncio «mazzo» rifatto con desco.games (guardalo stasera).
-4. **Testi**: didascalie, primo commento, storie, bio e messaggio WhatsApp, dopo la lettura di LEG stasera.
-5. **Prezzo**: sì o no a «Oggi si gioca gratis.», solo nelle risposte ai commenti.
+3. **Film 1**: sì, senza etichetta AI (deciso il 19/12 sera, G28).
+4. **Testi**: didascalie, primo commento, storie, bio e messaggio WhatsApp: li rivede Sergio (G28).
+5. **Prezzo**: «Oggi si gioca gratis.» non si usa (G28).
 6. **Bio e link**: li cambi tu, dopo che `desco.games/ig` e `/tt` rispondono. Su TikTok guarda se c'è il campo del
    sito.
-7. **Facebook**: apri la pagina o no (che cosa serve in §C.9).
-8. **Pubblicazione**: la fai tu, alle 18:30, con l'etichetta AI accesa e il primo commento fissato.
+7. **Facebook**: si valuta sul pubblico (G28); per ora la pagina non si apre (che cosa serve in §C.9).
+8. **Pubblicazione**: la fai tu, alle 18:30, con il primo commento fissato.
 9. **WhatsApp**: se mandare il messaggio e a chi.
 10. **Il resto del calendario** (dal 21/12 al 2/1) e il giudizio sui video che aspettano: annunci «mazzo» e
     «natale-tombola», «Le tue carte».
-11. **Crediti** per le foto del carosello di martedì (H1, H2, H4; facoltativi H3 e H5), con la stima del coordinatore.
-    Se no, il carosello esce nella versione grafica a 0 crediti.
+11. **Crediti** per le foto del carosello di martedì: sì a H1, H2, H3 e H5, 94 crediti (G28). H4 no.
 
 ## F. Che cosa non è verificato
 

@@ -57,9 +57,9 @@ sicurezza come interesse legittimo, art. 6.1.f; email con le novità solo con il
 | Tentativi di accesso sbagliati ed email con un link mandate: impronta con chiave dell'email, numero, blocco | `login_throttle` | fermare chi prova le password (10 errori in 15 minuti); al più 5 email con un link all'ora per indirizzo | **1 giorno** dopo l'ultimo; cancellati con l'account |
 | Account cancellati: impronta HMAC con chiave dell'id, contrassegno della chiave, data | `deletion_log` | non far tornare gli account cancellati se si ripristina un backup (§4) | **35 giorni** |
 | Tutto quanto sopra, cifrato | backup in Cloudflare R2 (UE) | ripristino in caso di guasto | **30 giorni** |
-| Registro del Worker: eventi tecnici **senza** email, password, token, cookie, IP (oscurati). Cloudflare aggiunge a ogni richiesta il suo registro («invocation log»): **indirizzo IP** (intestazioni `cf-connecting-ip`, `x-real-ip`), paese, regione, città, CAP e coordinate approssimate, rete (ASN), user agent, metodo, indirizzo e stato della risposta (controllato con l'API di Workers Logs il 19/12/2026). Dal 19/12/2026 i valori della query sono oscurati (`redact_query_string`, `wrangler.jsonc`) | Workers Logs | capire gli errori e gli abusi | al più 7 giorni (Cloudflare) |
+| Registro del Worker: eventi tecnici **senza** email, password, token, cookie, IP (oscurati). Fino al 19/12/2026 Cloudflare aggiungeva a ogni richiesta il suo registro («invocation log») con **indirizzo IP**, paese, città, coordinate approssimate, rete, user agent e indirizzo: **spento dal 19/12/2026 sera** (`invocation_logs: false` in `wrangler.jsonc`, G28: niente dati negli USA); restano solo le nostre righe. I valori della query sono oscurati (`redact_query_string`) | Workers Logs | capire gli errori | al più 7 giorni (Cloudflare) |
 | Statistiche: conteggi di visite (con fonte, mezzo e nome della campagna del link, e se si arriva da un invito), tavoli, partite cominciate e finite (gioco, modo, quante persone e quanti computer), registrazioni ed email confermate. **Nessun** IP, user agent, cookie, codice del telefono, id dell'account, codice del tavolo, nome | Workers Analytics Engine (dataset `desco_statistiche`) | capire da dove arrivano le persone e se giocano (`11-statistiche.md`) | **3 mesi** (Cloudflare) |
-| Cloudflare Web Analytics, aggiunto da Cloudflare alle pagine (impostazione dell'account, attiva dal 18/12/2026): pagine viste, sito di provenienza, paese, tipo di dispositivo, browser e sistema, tempi della pagina. Non mette cookie e non scrive nel telefono (controllato su desco.games il 19/12/2026); secondo Cloudflare non registra la query degli indirizzi | Cloudflare | statistiche delle pagine e della velocità | 7 giorni completi, poi riassunti per 6 mesi nel pannello (FAQ di Cloudflare) |
+| ~~Cloudflare Web Analytics~~: acceso da Cloudflare il 18/12/2026, **bloccato dal 19/12/2026 sera** con la CSP obbligatoria per gli script (G28: manda i dati negli USA); da spegnere anche nel pannello (Sergio) | Cloudflare | non si usa | non si raccoglie |
 | Stato del tavolo: nomi scelti per il tavolo, impronte delle chiavi degli ospiti, per gli utenti id e impronta della sessione | Durable Object del tavolo | giocare | si cancella **6 ore** dopo l'ultimo collegamento |
 | Nel browser: cookie di sessione (`HttpOnly`), chiave dell'ospite e preferenze di gioco (`localStorage`) | telefono o computer | restare entrati, ritrovare il posto | il cookie 30 giorni; il resto finché l'utente non lo cancella |
 
@@ -108,7 +108,7 @@ Con ognuno serve il contratto di trattamento (DPA). Da elencare nell'informativa
 
 | Fornitore | Che cosa fa | Quali dati | Dove |
 |---|---|---|---|
-| **Cloudflare** | Worker, Durable Object, Hyperdrive, R2 (backup), Email Service, Turnstile, Workers Logs, Workers Analytics Engine (statistiche), Web Analytics | tutto ciò che passa dal sito; le email di servizio con i link (conferma dell'email, password nuova, nuovo indirizzo) e l'avviso del cambio d'indirizzo; per Turnstile i segnali del browser | rete mondiale; R2 con giurisdizione UE; Durable Object dei tavoli in UE dal rilascio che accende gli account (§6) |
+| **Cloudflare** | Worker, Durable Object, Hyperdrive, R2 (backup), Email Service, Turnstile, Workers Logs (solo le nostre righe), Workers Analytics Engine (statistiche) | tutto ciò che passa dal sito; le email di servizio con i link (conferma dell'email, password nuova, nuovo indirizzo) e l'avviso del cambio d'indirizzo; per Turnstile i segnali del browser | rete mondiale; R2 con giurisdizione UE; Durable Object dei tavoli in UE dal rilascio che accende gli account (§6) |
 | **Neon** | database PostgreSQL | tutte le tabelle | Francoforte (UE) |
 | **GitHub** (Microsoft) | CI e flusso notturno: backup e pulizia girano su una macchina di GitHub | durante il backup il dump passa **in memoria** dalla macchina di GitHub e si cifra mentre passa: in chiaro non tocca il disco; la pulizia manda solo comandi SQL | macchine di GitHub (regione non scelta da noi) |
 | **Google**, **Apple** | accesso, solo per chi lo sceglie (oggi spenti) | identificativo, email, nome di battesimo | loro (sono titolari autonomi del loro accesso) |
@@ -126,14 +126,11 @@ Con ognuno serve il contratto di trattamento (DPA). Da elencare nell'informativa
 - **DPA** da firmare o accettare: Cloudflare, Neon, GitHub; Google e Apple secondo le loro condizioni per gli
   sviluppatori.
 - **Registro dei trattamenti** (art. 30): da scrivere con questa tabella.
-- **Statistiche e registro delle richieste** (19/12/2026, da far vedere al legale): i conteggi di Analytics Engine non
-  hanno dati personali e non leggono niente dal telefono (la campagna viene dal link che la persona ha aperto); Web
-  Analytics esegue uno script di Cloudflare nella pagina che legge i tempi del browser senza cookie. Il legale dice se
-  per Web Analytics serve il consenso (art. 122 del Codice privacy e linee guida del Garante del 10/06/2021 sui cookie e
-  gli altri strumenti di tracciamento; linee guida EDPB 2/2023 sull'art. 5(3) della direttiva ePrivacy) o se basta
-  l'informativa, come per le statistiche senza identificativi. Workers Logs tiene per 7 giorni IP e posizione
-  approssimata di ogni richiesta: base giuridica (interesse legittimo alla sicurezza) e trasferimento fuori dall'UE
-  (Cloudflare, DPA e clausole) da confermare. Elenco completo: `docs/legale/punti-per-il-legale.md`.
+- **Statistiche e registro delle richieste** (G28, 19/12/2026 sera, risposte del legale riportate da Sergio): serve il
+  consenso per gli strumenti che contano le visite e il banner dei cookie c'è sempre; niente dati negli USA. Fatto:
+  Web Analytics bloccato, registro delle richieste con IP spento. In lavorazione: banner con «Accetta» e «Rifiuta»
+  (senza consenso niente visita e niente campagna). Restano Cloudflare come rete e server (società USA) e gli altri fornitori di
+  `docs/piattaforma/12-fornitori-e-spegnimento.md`. Elenco completo: `docs/legale/punti-per-il-legale.md`.
 - **Backup su GitHub** (risolto il 04/12/2026): il dump va da `pg_dump` ad age in un flusso e in chiaro non tocca il
   disco della macchina di GitHub; passa solo dalla sua memoria mentre si cifra. GitHub resta fra i fornitori (§5,
   DPA). Se il legale volesse che neanche la memoria sia fuori dall'UE: una macchina nostra in UE (runner self-hosted).
@@ -169,7 +166,6 @@ Con ognuno serve il contratto di trattamento (DPA). Da elencare nell'informativa
     produzione la riceve con gli account, che chiedono già Workers Paid); quanto rallenta le mosse per chi gioca
     fuori dall'Europa (non misurato).
 - **Workers Logs** (`observability` acceso in `wrangler.jsonc`): le nostre righe non contengono email, IP, token né
-  id degli utenti, ma Cloudflare aggiunge da sé i dati di ogni richiesta (indirizzo della pagina, paese e altri
-  dettagli della rete). Da controllare nel pannello quali sono davvero (non verificato; passo dell'utente sullo
-  staging, 09 §8) e, se servisse, spegnere i log delle richieste e tenere solo le nostre righe. Conservazione secondo
-  il piano (al più 7 giorni). Informativa, indirizzo di contatto, DPA e registro dei trattamenti: 09 §7.
+  id degli utenti. Il registro che Cloudflare aggiungeva a ogni richiesta (IP, posizione, rete) è spento dal 19/12/2026
+  sera (`invocation_logs: false`, G28). Conservazione secondo il piano (al più 7 giorni). Informativa, indirizzo di
+  contatto, DPA e registro dei trattamenti: 09 §7.

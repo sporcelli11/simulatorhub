@@ -59,9 +59,8 @@ export const TESTI = Object.freeze({
     'Il tavolo riconosce il tuo telefono da un codice a caso, che nasce sul telefono. Ne tiene solo un’impronta, per ridarti il posto se esci e rientri.',
     'Il tavolo si cancella dal server, con tutto quello che contiene, quando nessuno è più collegato e da 6 ore nessuno fa niente.',
     'Se entri in una lega tra amici, la lega tiene il tuo nome, i tuoi punti e la stessa impronta, e gli altri della lega vedono nome e punti. La lega si cancella al più tardi 30 giorni dopo la fine. Una lega sempre aperta si cancella dopo 90 giorni senza partite.',
-    'Desco è ospitato da Cloudflare. A ogni richiesta Cloudflare registra alcuni dati tecnici, tra cui il tuo indirizzo IP, e li tiene al massimo 7 giorni. I suoi server possono trovarsi anche fuori dall’Unione europea.',
+    'Desco è ospitato da Cloudflare, che vede il tuo indirizzo IP per farti arrivare le pagine e per difendere il sito dagli abusi. Desco non tiene un registro delle richieste con il tuo indirizzo IP. I server di Cloudflare possono trovarsi anche fuori dall’Unione europea.',
     'Per capire quante persone arrivano e quante partite si giocano, Desco tiene dei conteggi: le visite, il social o l’invito da cui arrivano, i tavoli aperti, le partite cominciate e finite, con il gioco e quanti giocano. Sono solo numeri totali, senza il tuo nome, senza il tuo indirizzo IP e senza un codice che ti riconosce, e per farli non si salva niente sul telefono. Restano 3 mesi su Cloudflare.',
-    'Il sito usa anche Cloudflare Web Analytics, che conta le pagine viste, il sito da cui arrivi, il paese e il tipo di dispositivo e di browser, e misura quanto è veloce la pagina. Non usa cookie e non salva niente sul telefono.',
     'Se colleghi la TV con Chromecast da un telefono Android, il telefono e la TV scaricano un programma di Google. Google vede il loro indirizzo IP.',
   ] },
 });

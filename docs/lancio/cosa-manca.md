@@ -35,7 +35,7 @@ Nel codice non manca niente di bloccante. Mancano questi passi:
 |---|---|---|---|---|
 | 1.1 | Sergio | Prove sui dispositivi veri (piano §3 C): TV con il browser e QR, due telefoni, un iPhone, un invito da un'altra rete | 30 min | Sì |
 | 1.2 | Sergio | Ricevitore Cast: indirizzo `https://desco.games/?ricevitore=cast` e «Publish» nella console di Google Cast (piano §3 A3) | 15 min più l'attesa di Google | No: senza, i video mostrano la TV con il browser |
-| 1.3 | Sergio | Cloudflare Web Analytics è acceso (dal 18/12) ed è dichiarato il 19/12 nell'informativa, su Iubenda e nella CSP. Decidere se tenerlo o spegnerlo (pannello Cloudflare › Web Analytics › Manage site › Disable) dopo il punto A1 di `docs/legale/punti-per-il-legale.md`. Workers Logs tiene l'IP 7 giorni: dichiarato, la query è nascosta | 5 min | No |
+| 1.3 | Sergio | Web Analytics è bloccato dal sito dal 19/12 sera (G28: niente dati negli USA) e il registro delle richieste con l'IP è spento. Resta un clic: pannello Cloudflare › Web Analytics › desco.games › Manage site › Disable | 1 min | No |
 | 1.4 | Sergio | Giorno del primo post e via alla campagna | una scelta | Sì |
 | 1.5 | Agente, poi Sergio | Strategia social e carosello di lancio (in corso), stima dei crediti di Higgsfield da approvare | | Sì |
 | 1.6 | Sergio | Sentire un legale sulle persone generate con l'AI nei film (G25). Minori: deciso il 19/12, giocano tutti, per registrarsi 14 anni | | Consigliato prima dei film con persone generate |

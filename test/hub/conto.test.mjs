@@ -450,8 +450,10 @@ test('informativa da ospite: niente account, i numeri sono quelli del codice', a
   assert.ok(informativa.includes(`da ${ore} ore nessuno fa niente`), 'le ore del tavolo fermo');
   assert.ok(informativa.includes(`${LEGA_LIMITI.datiDopoFine / GIORNO} giorni dopo la fine`), 'i giorni dopo la fine della lega');
   assert.ok(informativa.includes(`dopo ${LEGA_LIMITI.datiFermi / GIORNO} giorni senza partite`), 'i giorni della lega ferma');
-  // le statistiche (docs/piattaforma/11-statistiche.md): conteggi totali per 3 mesi (Analytics Engine) e Web Analytics
-  assert.ok(informativa.includes('Restano 3 mesi su Cloudflare') && informativa.includes('Cloudflare Web Analytics'), 'le statistiche sono dette');
+  // le statistiche (docs/piattaforma/11-statistiche.md): conteggi totali per 3 mesi (Analytics Engine). Niente Web
+  // Analytics e niente registro delle richieste con l'IP (G28: niente dati negli USA)
+  assert.ok(informativa.includes('Restano 3 mesi su Cloudflare'), 'le statistiche sono dette');
+  assert.ok(!informativa.includes('Web Analytics') && informativa.includes('non tiene un registro delle richieste'), 'G28');
   assert.equal(testoPer('boh', 'spenti').titolo, 'Informativa', 'un indirizzo sbagliato mostra l’informativa');
   assert.equal(testoPer('constructor', 'spenti').titolo, 'Informativa');
   assert.equal(schermoConto({ view: 'testi', id: 'constructor' }).key, 'menu:testi:privacy');
