@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 152 messaggi. L'ultimo è del 2026-12-19 01:09.
+> 153 messaggi. L'ultimo è del 2026-12-19 01:23.
 
 ## Da leggere subito
 
@@ -34,6 +34,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Da verificare
 
+- [Audit di tutti i giochi con giocatori esperti: 5 rapporti, regole e computer corretti](messaggi/2026-12/20261219-0123-ripresa-17-12-audit-di-tutti-i-giochi-con-giocatori-es.md) · ripresa-17-12 · 2026-12-19 01:23 · gioco · da-verificare
 - [L'account come in ogni piattaforma (G27): Accedi, Registrati, Password dimenticata, Profilo; la TV senza accesso](messaggi/2026-12/20261219-0109-ripresa-17-12-l-account-come-in-ogni-piattaforma-g27-a.md) · ripresa-17-12 · 2026-12-19 01:09 · frontend · da-verificare
 - [QR e scritte portano a desco.games; «Schermo intero» su telefono e tablet](messaggi/2026-12/20261219-0017-ripresa-17-12-qr-e-scritte-portano-a-desco-games-scher.md) · ripresa-17-12 · 2026-12-19 00:17 · prodotto · da-verificare
 - [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
@@ -104,6 +105,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Audit di tutti i giochi con giocatori esperti: 5 rapporti, regole e computer corretti](messaggi/2026-12/20261219-0123-ripresa-17-12-audit-di-tutti-i-giochi-con-giocatori-es.md) · ripresa-17-12 · 2026-12-19 01:23 · gioco · da-verificare
 - [L'account come in ogni piattaforma (G27): Accedi, Registrati, Password dimenticata, Profilo; la TV senza accesso](messaggi/2026-12/20261219-0109-ripresa-17-12-l-account-come-in-ogni-piattaforma-g27-a.md) · ripresa-17-12 · 2026-12-19 01:09 · frontend · da-verificare
 - [QR e scritte portano a desco.games; «Schermo intero» su telefono e tablet](messaggi/2026-12/20261219-0017-ripresa-17-12-qr-e-scritte-portano-a-desco-games-scher.md) · ripresa-17-12 · 2026-12-19 00:17 · prodotto · da-verificare
 - [Staging: account accesi, database e email pronti; tocca alle prove B11](messaggi/2026-12/20261218-2343-ripresa-17-12-staging-account-accesi-database-e-email.md) · ripresa-17-12 · 2026-12-18 23:43 · infrastruttura · in-corso
@@ -133,8 +135,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Marchio «Desco»: ricerca su TMview fatta, nessun marchio vivo in Italia e UE nelle classi dei giochi](messaggi/2026-12/20261217-1216-ripresa-17-12-marchio-desco-ricerca-su-tmview-fatta-ne.md) · ripresa-17-12 · 2026-12-17 12:16 · documenti · completato
 - [Informativa e termini veri per chi gioca senza account; /screen/ e /controller/ fuori dal sito](messaggi/2026-12/20261217-1154-ripresa-17-12-informativa-e-termini-veri-per-chi-gioca.md) · ripresa-17-12 · 2026-12-17 11:54 · frontend, testi, infrastruttura · da-verificare
 - [Campagna: sei fotogrammi chiave e confronto dei modelli video consegnati (106,75 crediti)](messaggi/2026-12/20261217-1128-ripresa-17-12-campagna-sei-fotogrammi-chiave-e-confron.md) · ripresa-17-12 · 2026-12-17 11:28 · prodotto · da-verificare · per **utente**
-- **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 152 messaggi
+- [2026-12](messaggi/2026-12/) · 153 messaggi

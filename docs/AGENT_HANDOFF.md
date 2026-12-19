@@ -2753,3 +2753,19 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   recente; «Completa i dati» lo chiede la pagina e il server controlla solo la data di nascita per aprire un tavolo; la
   registrazione con un'email già usata lo dice (422), come in ogni piattaforma; le colonne del vecchio nome utente
   restano nel database; `02-scelte.md`, `04-modello-dati.md`, `05-sicurezza.md`, `06`, `09` parlano ancora dei codici.
+
+- Passo 126 (19/12, notte). **Audit di tutti i giochi con giocatori esperti.** Dopo lo stallo del Burraco visto da Sergio,
+  cinque agenti hanno giocato migliaia di partite intere sui motori (computer, giocatori «da campione» scritti per
+  l'audit, casi estremi), uno per famiglia: prese (`docs/qa/audit-giochi/prese.md`), prese a turno
+  (`prese-a-turno.md`), pesca e scarto (`pesca-e-scarto.md`), tavoliere e dadi (`tavoliere.md`), feste (`feste.md`);
+  gli strumenti sono in `tools/qa/audit-giochi/` e ogni partita si rifà con il suo seme. Corretti nelle regole: Domino
+  con la pesca dà 7 tessere in tre e 6 in quattro; negli Scacchi chi abbandona contro il solo re dell'altro pareggia;
+  Tombola con la variante «No»: la tombola va alla prima cartella piena. Corretti nel computer: Dama e Scacchi non
+  pareggiano più le partite vinte; Briscola e Briscola chiamata non regalano carichi; Ramino senza scambio infinito
+  degli scarti fra due computer; Scala 40 e Ramino chiudono quando possono e non scartano la carta che fa chiudere chi
+  ha poche carte; Cucù non cambia la carta quando sa di essere salvo. Nessun'altra fine di mano come lo stallo del
+  Burraco: la sua causa è la regola «Stalemate» di pagat, scritta per quattro e applicata in due dopo due turni (§3.6
+  di `pesca-e-scarto.md`); pagat ha anche la variante in cui si continua pescando dal tallone, passata all'agente del
+  Burraco. Restano i dubbi per Sergio, elencati in ogni rapporto (il più importante: la matta della Cirulla come asso
+  quando si bussa); vanno mostrati in una pagina visiva. Proposti e non fatti: testi di `games/guide.js` per Domino e
+  Scacchi. Prove: `node --test` 1868, 0 fallite. Non verificati: telefoni, TV, iPhone.
