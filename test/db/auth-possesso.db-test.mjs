@@ -81,7 +81,7 @@ test('pre-dirottamento con Google: la vittima entra con Google, dell\'attaccante
   const io = await vittima.json('/api/io');
   assert.equal(io.status, 200);
   assert.deepEqual(io.corpo.consensiMancanti, ['privacy', 'termini']);
-  assert.deepEqual(io.corpo.datiMancanti, ['cognome', 'nascita', 'nazionalita', 'citta']);
+  assert.deepEqual(io.corpo.datiMancanti, ['cognome', 'nascita', 'sesso', 'nazionalita', 'citta']);
   assert.deepEqual(io.corpo.accessi, ['google']);
   assert.equal(io.corpo.profilo.nome, 'Carlo');
   await porteChiuse('carlo@esempio.it', ladro);
@@ -120,11 +120,11 @@ test('pre-dirottamento con «Password dimenticata?»: il link riporta l\'account
   assert.equal((await b.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'nora@esempio.it', password: 'la frase di nora' } })).status, 200);
   const io = (await b.json('/api/io')).corpo;
   assert.deepEqual(io.consensiMancanti, ['privacy', 'termini']);
-  assert.deepEqual(io.datiMancanti, ['nome', 'cognome', 'nascita', 'nazionalita', 'citta']);
+  assert.deepEqual(io.datiMancanti, ['nome', 'cognome', 'nascita', 'sesso', 'nazionalita', 'citta']);
   // prima di completare consensi e dati l'account non apre tavoli e non cambia il profilo
   assert.equal((await b.json('/api/io/profilo', { metodo: 'PATCH', corpo: { nome: 'Nora' } })).status, 403);
   assert.equal((await b.json('/api/io/consensi', { metodo: 'POST', corpo: consensi })).status, 200);
-  assert.equal((await b.json('/api/io/anagrafica', { metodo: 'PATCH', corpo: { nome: 'Nora', cognome: 'Bianchi', nascita: '1985-02-03', nazionalita: 'IT', citta: 'Torino' } })).status, 200);
+  assert.equal((await b.json('/api/io/anagrafica', { metodo: 'PATCH', corpo: { nome: 'Nora', cognome: 'Bianchi', nascita: '1985-02-03', sesso: 'femmina', nazionalita: 'IT', citta: 'Torino' } })).status, 200);
   assert.deepEqual((await b.json('/api/io')).corpo.datiMancanti, []);
 });
 

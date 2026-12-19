@@ -44,7 +44,9 @@ test('produzione su workers.dev: le pagine ricevono un 301 verso lo stesso perco
 });
 
 test('produzione su workers.dev: API, /health, WebSocket, file, ricevitore Cast e app Android restano sul vecchio indirizzo', async () => {
-  const { env, pagine } = finto({ ...conf.vars });
+  // qui conta la strada, non gli account: con ACCOUNTS=accesi e senza i segreti veri l'API risponderebbe 503 (i controlli
+  // della configurazione accesa sono in test/api/config.test.mjs e test/api/ambienti.test.mjs)
+  const { env, pagine } = finto({ ...conf.vars, ACCOUNTS: 'spenti' });
   const stato = await worker.fetch(req(PROD + '/api/stato'), env, {});
   assert.equal(stato.status, 200, '/api/ resta all’API');
   assert.equal((await stato.json()).account, 'spenti');

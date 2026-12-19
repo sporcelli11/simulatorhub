@@ -6,9 +6,8 @@
 // Comando di build: npm ci && npm run build · comando di deploy: npx wrangler deploy
 //
 // Ambienti (docs/piattaforma/06-ambienti-e-rilascio.md):
-// - livello principale = PRODUZIONE, il Worker «simulatorhub» che Workers Builds pubblica a ogni push. Deve restare
-//   pubblicabile senza risorse che non esistono ancora: niente Hyperdrive qui finché l'utente non crea il database;
-//   ACCOUNTS=spenti → l'API degli account risponde 503 «account non ancora attivi».
+// - livello principale = PRODUZIONE, il Worker «simulatorhub» che Workers Builds pubblica a ogni push. Dal 19/12/2026
+//   con gli account accesi: Hyperdrive verso Neon, email, limiti di frequenza e i quattro segreti del Worker.
 // - env.staging = Worker separato «simulatorhub-staging» (npx wrangler deploy --env staging), con i suoi Durable
 //   Object e, quando esistono, database e segreti propri.
 // - env.sviluppo = SOLO per `wrangler dev --env sviluppo` sul proprio computer (Hyperdrive verso il Postgres locale):
@@ -37,8 +36,23 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }, { "tag": "v3", "new_sqlite_classes": ["Lega"] }, { "tag": "v4", "new_sqlite_classes": ["Schermo"] }],
   "observability": { "enabled": true },
   // INDIRIZZO_PUBBLICO solo qui (mai nello staging, nelle anteprime e in sviluppo): le pagine chieste sul vecchio
-  // indirizzo *.workers.dev ricevono un 301 verso il dominio (services/signal/src/worker.js, versoIlDominio)
-  "vars": { "APP_ENV": "produzione", "ACCOUNTS": "spenti", "INDIRIZZO_PUBBLICO": "https://desco.games" },
+  // indirizzo *.workers.dev ricevono un 301 verso il dominio (services/signal/src/worker.js, versoIlDominio).
+  // ACCOUNTS accesi in produzione dal 19/12/2026 (Sergio: «il lancio del sito oggi deve avere gli account in
+  // produzione»), insieme ai tavoli in UE (TAVOLI_GIURISDIZIONE, un cambio solo). TURNSTILE_SITE_KEY: il widget «Desco»
+  // (chiave pubblica; la segreta e gli altri tre segreti sono segreti del Worker, mai nel repository).
+  "vars": { "APP_ENV": "produzione", "ACCOUNTS": "accesi", "INDIRIZZO_PUBBLICO": "https://desco.games", "TAVOLI_GIURISDIZIONE": "eu",
+    "AUTH_URL": "https://desco.games", "TURNSTILE_SITE_KEY": "0x4AAAAAAG3fO2neQpqqDMig",
+    "EMAIL_PROVIDER": "cloudflare", "EMAIL_FROM": "Desco <noreply@desco.games>" },
+  // limiti di frequenza (namespace_id: numeri scelti da noi, unici nell'account; staging 4101-4102, sviluppo 4901-4902)
+  "ratelimits": [
+    { "name": "RL_SENSIBILE", "namespace_id": "4001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_API", "namespace_id": "4002", "simple": { "limit": 120, "period": 60 } }
+  ],
+  // database di produzione: ramo «production» del progetto Neon «desco.games» (Francoforte, Postgres 18), database
+  // tavolata, ruolo tavolata_app_login; configurazione Hyperdrive «tavolata-produzione» SENZA cache (19/12/2026)
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "ae13ca3c9f47429fab3b482bb03f7a6a" }],
+  // email da noreply@desco.games (Cloudflare Email Service, dominio attivo dal 18/12/2026)
+  "send_email": [{ "name": "EMAIL" }],
 
   // Anteprime (Workers Builds sui rami che non sono quello di produzione: npx wrangler preview). Senza questo blocco
   // ogni anteprima falliva («needs a `previews` block»). Le variabili e i binding dei Durable Object qui NON si

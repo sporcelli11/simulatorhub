@@ -81,7 +81,7 @@ export async function prendiPossesso(db, userId, { chiudiSessioni = true, tieniP
     await togliCodici(t, userId);
     if (chiudiSessioni) await sql`DELETE FROM sessions WHERE user_id = ${userId}`.execute(t);
     await sql`DELETE FROM auth_accounts WHERE user_id = ${userId} AND (${!tieniPassword} OR provider_id <> 'credential')`.execute(t);
-    await sql`UPDATE users SET username = NULL, display_username = NULL, name = ${nomeVero}, image = NULL, last_name = NULL, birth_date = NULL,
+    await sql`UPDATE users SET username = NULL, display_username = NULL, name = ${nomeVero}, image = NULL, last_name = NULL, birth_date = NULL, sex = NULL,
               nationality = NULL, city = NULL, email_verified = true, updated_at = now(),
               created_at = now() WHERE id = ${userId}`.execute(t);   // un account nuovo: la pulizia conta da qui (7 giorni per i consensi)
     await sql`DELETE FROM consents WHERE user_id = ${userId}`.execute(t);
@@ -239,7 +239,7 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
         async after(user, ctx){
           // i dati della registrazione (rotte-auth.js li ha già controllati e li passa qui in stato.anagrafica)
           const a = stato.anagrafica;
-          if (a) await sql`UPDATE users SET last_name = ${a.cognome}, birth_date = ${a.nascita}::date, nationality = ${a.nazionalita}, city = ${a.citta}
+          if (a) await sql`UPDATE users SET last_name = ${a.cognome}, birth_date = ${a.nascita}::date, sex = ${a.sesso}, nationality = ${a.nazionalita}, city = ${a.citta}
                            WHERE id = ${user.id}`.execute(db);
           await db.insertInto('profiles').values({ user_id: user.id, display_name: nomeAlTavolo(user.name) })
             .onConflict((oc) => oc.column('user_id').doNothing()).execute();

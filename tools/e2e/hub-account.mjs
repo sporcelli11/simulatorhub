@@ -62,7 +62,7 @@ try {
 
   // ---------- 2. account accesi (finti) con l'apertura per account ----------
   const finto = { dentro: false };
-  const IO = { utente: { id: 'u1', email: 'anna@esempio.it', emailVerificata: true, nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', nazionalita: 'IT', citta: 'Bari' }, profilo: { nome: 'Anna', avatar: 'volpe', lingua: 'it', preferenze: {} },
+  const IO = { utente: { id: 'u1', email: 'anna@esempio.it', emailVerificata: true, nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', sesso: 'femmina', nazionalita: 'IT', citta: 'Bari' }, profilo: { nome: 'Anna', avatar: 'volpe', lingua: 'it', preferenze: {} },
     consensiMancanti: [], datiMancanti: [], accessi: ['password', 'google'], ruoli: [], sessione: { scade: '2027-01-17T10:00:00.000Z' } };
   async function accesi(ctx){
     await ctx.route('**/api/stato', (r) => json(r, 200, { account: 'accesi', tavoli: 'account', accessi: ['password', 'google', 'apple'], turnstile: null, password: { min: 8, max: 128 } }));

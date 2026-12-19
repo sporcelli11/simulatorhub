@@ -31,7 +31,7 @@ function rete(rispondi){
   return chiamate;
 }
 const spegni = () => { globalThis.fetch = () => new Promise(() => {}); _imposta({ account: 'spenti' }); };
-const DATI = { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', nazionalita: 'IT', citta: 'Bari' };
+const DATI = { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', sesso: 'femmina', nazionalita: 'IT', citta: 'Bari' };
 const IO = (x = {}) => ({ utente: { id: 'u1', email: 'anna@esempio.it', emailVerificata: true, ...DATI }, profilo: { nome: 'Anna', avatar: 'volpe' }, consensiMancanti: [], datiMancanti: [], accessi: ['password'], novita: false, ...x });
 
 test('account spenti: la pagina dice che arrivano, niente moduli', () => {
@@ -83,12 +83,13 @@ test('Registrati: un modulo solo con i dati, la data con il calendario, la nazio
   const h = schermoConto({ view: 'registrati' }).html;
   assert.match(h, /<h1 class="barra-titolo">Registrati<\/h1>/);
   const etichette = [...h.matchAll(/<label for="conto-([a-z]+)">([^<]+)<\/label>/g)].map((m) => `${m[1]}:${m[2]}`);
-  assert.deepEqual(etichette, ['nome:Nome', 'cognome:Cognome', 'nascita:Data di nascita', 'nazionalita:Nazionalità', 'citta:Città', 'email:Email', 'password:Password', 'conferma:Conferma password']);
+  assert.deepEqual(etichette, ['nome:Nome', 'cognome:Cognome', 'nascita:Data di nascita', 'sesso:Sesso', 'nazionalita:Nazionalità', 'citta:Città', 'email:Email', 'password:Password', 'conferma:Conferma password']);
   assert.match(h, /<div class="conto-riga"><div class="conto-campo" data-campo="nome">[\s\S]*data-campo="cognome"/, 'nome e cognome affiancati');
   assert.match(h, new RegExp(`name="nascita" type="date" autocomplete="bday" min="1900-01-01" max="${nascitaMassima()}" required`));
   assert.match(h, /Servono almeno 14 anni\./);
   assert.match(h, /<select id="conto-nazionalita" name="nazionalita" required[^>]*><option value="" selected>Scegli<\/option><option value="IT">Italia<\/option><option disabled>/);
   assert.match(h, /<option value="FR">Francia<\/option>/);
+  assert.match(h, /<select id="conto-sesso" name="sesso" required[^>]*><option value="" selected>Scegli<\/option><option value="maschio">Maschio<\/option><option value="femmina">Femmina<\/option><option value="non_dichiarato">Preferisco non dichiararlo<\/option><\/select>/);
   assert.match(h, new RegExp(`Almeno ${PASSWORD_MIN} caratteri\\. Va bene anche una frase\\.`));
   assert.equal((h.match(/type="password"/g) || []).length, 2);
   assert.match(h, /name="termini" required> <span>Accetto i <a class="link" href="#\/testi\/termini" target="_blank" rel="noopener">termini/);
@@ -178,11 +179,11 @@ test('Registrati: il corpo che va al server, poi dentro con l’avviso e il prof
     if (url === '/api/io') return [200, IO({ utente: { ...IO().utente, emailVerificata: false } })];
     return [200, {}];
   });
-  const f = () => modulo('conto-registrati', { nome: ' Anna ', cognome: 'Rossi', nascita: '1990-05-04', nazionalita: 'IT', citta: 'Bari', email: 'Anna@Esempio.it', password: 'una frase lunga', conferma: 'una frase lunga', termini: true, privacy: true, marketing: true });
+  const f = () => modulo('conto-registrati', { nome: ' Anna ', cognome: 'Rossi', nascita: '1990-05-04', sesso: 'non_dichiarato', nazionalita: 'IT', citta: 'Bari', email: 'Anna@Esempio.it', password: 'una frase lunga', conferma: 'una frase lunga', termini: true, privacy: true, marketing: true });
   const errori = [];
   moduloConto(f(), (t) => errori.push(t));
   await attendi();
-  assert.deepEqual(chiamate[0], ['POST', '/api/auth/sign-up/email', { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', nazionalita: 'IT', citta: 'Bari', email: 'anna@esempio.it', password: 'una frase lunga', consensi: { privacy: true, termini: true, marketing: true } }]);
+  assert.deepEqual(chiamate[0], ['POST', '/api/auth/sign-up/email', { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', sesso: 'non_dichiarato', nazionalita: 'IT', citta: 'Bari', email: 'anna@esempio.it', password: 'una frase lunga', consensi: { privacy: true, termini: true, marketing: true } }]);
   assert.deepEqual(errori, []);
   const p = schermoConto({ view: 'profilo' }).html;
   assert.match(p, /Account creato\. Ti abbiamo mandato un link per confermare l’email\./);
@@ -312,7 +313,7 @@ test('Completa i dati: un account senza i dati (o senza consensi) li chiede prim
   globalThis.localStorage = deposito();
   const fatte = [];
   impostaDopoAccesso((a) => fatte.push(a));
-  let io = IO({ consensiMancanti: ['privacy', 'termini'], datiMancanti: ['cognome', 'nascita', 'nazionalita', 'citta'], utente: { id: 'u2', email: 'bea@esempio.it', emailVerificata: true, nome: 'Bea' } });
+  let io = IO({ consensiMancanti: ['privacy', 'termini'], datiMancanti: ['cognome', 'nascita', 'sesso', 'nazionalita', 'citta'], utente: { id: 'u2', email: 'bea@esempio.it', emailVerificata: true, nome: 'Bea' } });
   _imposta({ account: 'accesi', tavoli: 'account' }); _impostaConto({ io });
   chiediAccount({ tipo: 'apri', extra: { game: 'scopa', contro: 'amici' } });
   _impostaConto({ io });
@@ -430,22 +431,20 @@ test('in alto un\'icona sola, il profilo: porta ad «Accedi» da fuori e al «Pr
   } finally { if (prima) Object.defineProperty(globalThis, 'navigator', prima); else delete globalThis.navigator; spegni(); }
 });
 
-// PRD-5 · l'informativa e i termini dicono lo stato di oggi (ospiti, account spenti) e solo cose che il codice fa
-test('informativa e termini da ospite: niente account, niente bozza, i numeri sono quelli del codice', async () => {
+// PRD-5 · l'informativa in breve dice lo stato di oggi (ospiti, account spenti) e solo cose che il codice fa
+test('informativa da ospite: niente account, i numeri sono quelli del codice', async () => {
   const { TESTI, testoPer } = await import('../../apps/hub/src/conto.js');
   const { TABLE_LIMITS } = await import('../../services/table/src/table.js');
   const { LEGA_LIMITI } = await import('../../packages/leghe/src/privata.js');
   _imposta({ account: 'spenti' }); _impostaConto();
-  for (const id of ['privacy', 'termini']){
-    const r = schermoConto({ view: 'testi', id });
-    assert.equal(r.key, `menu:testi:${id}`);
-    assert.doesNotMatch(r.html, /Bozza|conto-bozza/, id);
-    assert.doesNotMatch(r.html, /password|Descoin|email|12 mesi|in Europa|Non conserviamo il tuo indirizzo IP|solo sul tuo telefono/i, id);
-    // parole che Desco non usa e promesse che non fa (CLAUDE.md, G19)
-    assert.doesNotMatch(r.html, /soldi|scommess|vincit|per sempre|senza pubblicità|niente acquisti|\bmai\b|—|–/i, id);
-    assert.match(r.html, /href="#\/come"/, 'si torna a «Come funziona»');
-    for (const p of TESTI[id].punti) assert.ok(r.html.includes(p.replace(/&/g, '&amp;')), p);
-  }
+  const r = schermoConto({ view: 'testi', id: 'privacy' });
+  assert.equal(r.key, 'menu:testi:privacy');
+  assert.doesNotMatch(r.html, /Bozza|conto-bozza/);
+  assert.doesNotMatch(r.html, /password|Descoin|12 mesi|in Europa|Non conserviamo il tuo indirizzo IP|solo sul tuo telefono/i);
+  // parole che Desco non usa e promesse che non fa (CLAUDE.md, G19)
+  assert.doesNotMatch(r.html, /soldi|scommess|vincit|per sempre|senza pubblicità|niente acquisti|\bmai\b|—|–/i);
+  assert.match(r.html, /href="#\/come"/, 'si torna a «Come funziona»');
+  for (const p of TESTI.privacy.punti) assert.ok(r.html.includes(p.replace(/&/g, '&amp;')), p);
   const ore = TABLE_LIMITS.idleTtlMs / 3600000, GIORNO = 86400000;
   const informativa = TESTI.privacy.punti.join(' ');
   assert.ok(informativa.includes(`da ${ore} ore nessuno fa niente`), 'le ore del tavolo fermo');
@@ -453,6 +452,34 @@ test('informativa e termini da ospite: niente account, niente bozza, i numeri so
   assert.ok(informativa.includes(`dopo ${LEGA_LIMITI.datiFermi / GIORNO} giorni senza partite`), 'i giorni della lega ferma');
   assert.equal(testoPer('boh', 'spenti').titolo, 'Informativa', 'un indirizzo sbagliato mostra l’informativa');
   assert.equal(testoPer('constructor', 'spenti').titolo, 'Informativa');
+  assert.equal(schermoConto({ view: 'testi', id: 'constructor' }).key, 'menu:testi:privacy');
+});
+
+// I termini d'uso (LEG, 19/12/2026): lo stesso testo con e senza account, la data, le sezioni, la versione uguale a
+// quella dei consensi (chi ha un account li riaccetta quando cambiano), solo cose che il codice fa
+test('termini d’uso: sezioni di TERMINI, data, versione dei consensi, parole che Desco non usa', async () => {
+  const { TERMINI } = await import('../../apps/hub/src/termini.js');
+  const { VERSIONI_TESTI } = await import('../../services/api/src/consensi.js');
+  const { TABLE_LIMITS } = await import('../../services/table/src/table.js');
+  assert.equal(VERSIONI_TESTI.termini, TERMINI.versione, 'la versione accettata è quella del testo');
+  assert.ok(TERMINI.sezioni.length >= 10);
+  const tutto = TERMINI.sezioni.flatMap((x) => x.punti).join(' ');
+  assert.ok(tutto.includes(`da ${TABLE_LIMITS.idleTtlMs / 3600000} ore nessuno fa niente`), 'le ore del tavolo fermo');
+  assert.ok(tutto.includes('almeno 14 anni') && tutto.includes('entro 7 giorni'));
+  assert.doesNotMatch(tutto, /Porcelli|Sergio|@gmail/i, 'il nome del titolare sta nell’informativa');
+  for (const account of ['spenti', 'accesi']){
+    _imposta({ account }); _impostaConto();
+    const h = schermoConto({ view: 'testi', id: 'termini' }).html;
+    assert.match(h, /<h1[^>]*>Termini d’uso<\/h1>/, account);
+    assert.ok(h.includes(`Aggiornati il ${TERMINI.aggiornati}.`), account);
+    for (const x of TERMINI.sezioni){
+      assert.ok(h.includes(`<h2 class="conto-sezione">${x.titolo}</h2>`), x.titolo);
+      for (const p of x.punti) assert.ok(h.includes(p), p);
+    }
+    assert.doesNotMatch(h, /Bozza|conto-bozza/, account);
+    assert.doesNotMatch(h, /soldi|scommess|vincit|per sempre|senza pubblicità|niente acquisti|—|–/i, account);
+  }
+  _imposta({ account: 'spenti' });
 });
 
 test('informativa: sotto le righe in breve, l’indirizzo per scrivere e i due testi completi su Iubenda', async () => {
@@ -467,7 +494,8 @@ test('informativa: sotto le righe in breve, l’indirizzo per scrivere e i due t
     assert.ok(p.includes(`href="mailto:${INFORMATIVA.indirizzo}"`), account);
     assert.ok(esterno(p, INFORMATIVA.completa) && esterno(p, INFORMATIVA.cookie), account);
     assert.ok(p.indexOf('class="conto-testo"') < p.indexOf('mailto:'), 'prima le righe in breve, poi il contatto');
-    assert.equal(schermoConto({ view: 'testi', id: 'termini' }).html.includes('iubenda'), false, 'i termini non rimandano all’informativa');
+    const t = schermoConto({ view: 'testi', id: 'termini' }).html;
+    assert.ok(esterno(t, INFORMATIVA.completa) && esterno(t, INFORMATIVA.cookie), 'in fondo ai termini, l’informativa e la cookie policy');
   }
   _imposta({ account: 'spenti' });
   // in «Come funziona» › Altro e in fondo alla pagina d'inizio, sopra nessun numero di parole (dopo «I più giocati»)
@@ -483,19 +511,17 @@ test('informativa: sotto le righe in breve, l’indirizzo per scrivere e i due t
   assert.doesNotMatch(come + inizio + schermoConto({ view: 'testi', id: 'privacy' }).html, /titolare/i);
 });
 
-test('informativa e termini con gli account accesi: avviso di bozza, i dati della registrazione con il loro scopo', async () => {
+test('informativa con gli account accesi: senza bozza, i dati della registrazione con il loro scopo e i servizi', async () => {
   const { TESTI, TESTI_ACCOUNT } = await import('../../apps/hub/src/conto.js');
   _imposta({ account: 'accesi' }); _impostaConto();
-  for (const id of ['privacy', 'termini']){
-    const h = schermoConto({ view: 'testi', id }).html;
-    assert.match(h, /class="nota conto-bozza">Bozza: da rivedere con un legale/, id);
-    assert.match(h, /href="#\/profilo"/);
-    for (const p of [...TESTI[id].punti, ...TESTI_ACCOUNT[id]]) assert.ok(h.includes(p), p);
-    assert.doesNotMatch(h, /in Europa|Non conserviamo il tuo indirizzo IP|solo sul tuo telefono|nome utente/, id);
-    assert.doesNotMatch(h, /soldi|scommess|vincit|per sempre|senza pubblicità|niente acquisti|—|–/i, id);
-  }
+  const h = schermoConto({ view: 'testi', id: 'privacy' }).html;
+  assert.doesNotMatch(h, /Bozza|conto-bozza/);
+  assert.match(h, /href="#\/profilo"/);
+  for (const p of [...TESTI.privacy.punti, ...TESTI_ACCOUNT.privacy]) assert.ok(h.includes(p), p);
+  assert.doesNotMatch(h, /in Europa|Non conserviamo il tuo indirizzo IP|solo sul tuo telefono|nome utente/);
+  assert.doesNotMatch(h, /soldi|scommess|vincit|per sempre|senza pubblicità|niente acquisti|—|–/i);
   const privacy = TESTI_ACCOUNT.privacy.join(' ');
-  for (const dato of ['il nome e il cognome', 'la data di nascita', 'la nazionalità e la città', '7 giorni', 'almeno 14 anni']) assert.ok(privacy.includes(dato), dato);
+  for (const dato of ['il nome e il cognome', 'la data di nascita', 'il sesso', 'Preferisco non dichiararlo', 'la nazionalità e la città', '7 giorni', 'almeno 14 anni', 'Neon', 'Francoforte', 'Cloudflare Turnstile', 'Have I Been Pwned']) assert.ok(privacy.includes(dato), dato);
   _imposta({ account: 'spenti' });
 });
 

@@ -4,7 +4,7 @@
 // apre da solo (l'azione in sospeso, anche dopo il giro da Google o Apple).
 // Le pagine, con i nomi che usano tutti:
 //   #/accedi                   email e password, «Password dimenticata?», «Non hai ancora un account? Registrati»
-//   #/registrati               un modulo solo: nome, cognome, data di nascita, nazionalità, città, email, password due
+//   #/registrati               un modulo solo: nome, cognome, data di nascita, sesso, nazionalità, città, email, password due
 //                              volte, termini, informativa, novità via email (facoltative). Dopo si è dentro.
 //   #/password-dimenticata     l'email; arriva un link (un'ora, una volta sola)
 //   #/nuova-password/<gettone> la password nuova, due volte
@@ -23,7 +23,8 @@ import { pedinaHTML } from './dati.js';
 import { quando } from './formati.js';
 import { gameInfo } from '../../../games/catalog.js';
 import { animaleValido } from '../../../packages/giocatore/src/avatar.js';
-import { PAESI, PASSWORD_MIN, PASSWORD_MAX, NOME_MAX, CITTA_MAX, EMAIL_MAX, NASCITA_MINIMA, ETA_MINIMA, nascitaMassima, oggiRoma, erroreCampo, CAMPI_ANAGRAFICA } from '../../../packages/giocatore/src/anagrafica.js';
+import { PAESI, PASSWORD_MIN, PASSWORD_MAX, NOME_MAX, CITTA_MAX, EMAIL_MAX, NASCITA_MINIMA, ETA_MINIMA, nascitaMassima, oggiRoma, erroreCampo, CAMPI_ANAGRAFICA, SESSI } from '../../../packages/giocatore/src/anagrafica.js';
+import { TERMINI } from './termini.js';
 
 export { PASSWORD_MIN };
 /** Le pagine dell'account (main.js le manda qui). */
@@ -60,42 +61,33 @@ export const TESTI = Object.freeze({
     'Desco è ospitato da Cloudflare. A ogni richiesta Cloudflare registra alcuni dati tecnici, tra cui il tuo indirizzo IP, e li tiene al massimo 7 giorni. I suoi server possono trovarsi anche fuori dall’Unione europea.',
     'Se colleghi la TV con Chromecast da un telefono Android, il telefono e la TV scaricano un programma di Google. Google vede il loro indirizzo IP.',
   ] },
-  termini: { titolo: 'Termini', nota: 'Queste righe valgono per come si gioca oggi, senza account.', punti: [
-    'Per giocare su Desco scegli un nome e un animale. Non serve un account.',
-    'Su Desco non si gioca con denaro. Dove un gioco vuole una posta si usano gettoni senza valore, che finiscono con la partita.',
-    'Scegli un nome che non offende nessuno. Il capotavola può cambiare un nome che non va o togliere un posto dal tavolo.',
-    'Se hai meno di 14 anni, gioca insieme a un adulto di casa.',
-    'Le regole sono quelle della tradizione e le trovi nelle pagine delle regole. A fine partita puoi toccare «Controlla» per rivedere come è andata.',
-  ] },
 });
-/** Le righe in più quando gli account sono accesi (oggi solo nello staging, in sviluppo e nelle prove: in produzione
- *  ACCOUNTS=spenti). BOZZA: vanno scritte o riviste da un legale prima di accendere gli account in produzione
- *  (docs/piattaforma/09-passi-dell-utente.md §7), e la pagina lo dice. Vengono da docs/piattaforma/07-dati-personali.md
- *  e dicono i dati della registrazione di G27 con il loro scopo (packages/giocatore/src/anagrafica.js). */
+/** Le righe in più dell'informativa quando gli account sono accesi (in produzione dal 19/12/2026, G27). Vengono da
+ *  docs/piattaforma/07-dati-personali.md e dicono i dati della registrazione con il loro scopo
+ *  (packages/giocatore/src/anagrafica.js) e i servizi che li trattano; il testo completo è quello di Iubenda. I termini
+ *  d'uso sono in termini.js (TERMINI, scritti da LEG: docs/legale/termini-d-uso.md). */
 export const TESTI_ACCOUNT = Object.freeze({
   privacy: [
-    'Con l’account conserviamo l’email, il nome e il cognome, la data di nascita, la nazionalità e la città, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.',
-    'La data di nascita serve a controllare che tu abbia almeno 14 anni. Il nome e il cognome servono a riconoscerti quando chiedi i tuoi dati o la cancellazione. La nazionalità e la città servono per statistiche senza nomi e, quando ci saranno, per le classifiche per paese e per città.',
-    'Al tavolo e nelle classifiche gli altri vedono solo il nome al tavolo e l’animale. Il cognome, la data di nascita, la città e l’email non li vede nessun altro.',
+    'Con l’account conserviamo l’email, il nome e il cognome, la data di nascita, il sesso, la nazionalità e la città, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.',
+    'La data di nascita serve a controllare che tu abbia almeno 14 anni. Il nome e il cognome servono a riconoscerti quando chiedi i tuoi dati o la cancellazione. La nazionalità e la città servono per statistiche senza nomi e, quando ci saranno, per le classifiche per paese e per città. Il sesso serve solo per contare quanti uomini e quante donne giocano, senza nomi, e puoi rispondere «Preferisco non dichiararlo».',
+    'Al tavolo e nelle classifiche gli altri vedono solo il nome al tavolo e l’animale. Il cognome, la data di nascita, il sesso, la città e l’email non li vede nessun altro.',
     'Della password conserviamo solo un’impronta, non la password in chiaro.',
     'Le email con le novità di Desco arrivano solo se le chiedi, e dal profilo puoi smettere quando vuoi.',
     'Un account che non conferma l’email entro 7 giorni si cancella da solo.',
     'Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.',
-  ],
-  termini: [
-    'L’account è facoltativo per giocare: serve per aprire un tavolo con gli amici. Servono almeno 14 anni.',
-    'Le partite entrano nelle statistiche e nelle classifiche dopo che hai confermato l’email.',
-    'I Descoin si ottengono giocando e non possono essere convertiti in denaro.',
-    'Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.',
-    'Se usi nomi offensivi o ti comporti male, possiamo chiudere il tuo account.',
+    'I dati dell’account stanno in un database di Neon, su server a Francoforte, in Germania.',
+    'Le email per confermare l’indirizzo e per cambiare la password le manda Cloudflare.',
+    'Nei moduli per entrare e per registrarti Cloudflare Turnstile controlla che a scrivere sia una persona e non un programma.',
+    'Quando scegli una password controlliamo che non sia tra quelle già finite in rete, con il servizio Have I Been Pwned: gli mandiamo solo i primi 5 caratteri di un’impronta della password, mai la password.',
   ],
 });
-/** Il testo da mostrare: quello di oggi; con gli account accesi la nota diventa l'avviso di bozza e si aggiungono le
- *  righe dell'account. → { titolo, nota, bozza, punti } */
+/** Il testo da mostrare. «termini»: i termini d'uso di TERMINI (uguali con e senza account) → { titolo, nota, sezioni }.
+ *  Ogni altro id: l'informativa in breve, con le righe dell'account se sono accesi → { titolo, nota, punti }. */
 export function testoPer(id, account = statoAccount()){
-  const chiave = Object.hasOwn(TESTI, id) ? id : 'privacy', t = TESTI[chiave];
-  if (account !== 'accesi') return { ...t, bozza: false };
-  return { titolo: t.titolo, bozza: true, nota: 'Bozza: da rivedere con un legale prima che gli account si accendano.', punti: [...t.punti, ...TESTI_ACCOUNT[chiave]] };
+  if (id === 'termini') return { titolo: 'Termini d’uso', nota: `Aggiornati il ${TERMINI.aggiornati}.`, sezioni: TERMINI.sezioni };
+  const t = TESTI.privacy;
+  if (account !== 'accesi') return { ...t };
+  return { titolo: t.titolo, nota: 'Queste righe dicono in breve che cosa succede ai tuoi dati, con l’account o senza. Il testo completo è nell’informativa qui sotto.', punti: [...t.punti, ...TESTI_ACCOUNT.privacy] };
 }
 
 
@@ -253,10 +245,13 @@ function sceltaPaese(valore = ''){
   const tutti = nomiPaesi(), italia = tutti.find(([c]) => c === 'IT');
   return `<select id="conto-nazionalita" name="nazionalita" required ${descritto('nazionalita')}><option value=""${v ? '' : ' selected'}>Scegli</option>${italia ? opz(italia) : ''}<option disabled>──────────</option>${tutti.filter(([c]) => c !== 'IT').map(opz).join('')}</select>`;
 }
-/** I cinque dati personali (registrazione, «I tuoi dati», «Completa i dati»), con i valori di adesso. */
+/** Il sesso: tre risposte, la terza per chi non lo vuole dire (Sergio, 19/12/2026). */
+const sceltaSesso = (valore = '') => `<select id="conto-sesso" name="sesso" required ${descritto('sesso')}><option value=""${valore ? '' : ' selected'}>Scegli</option>${SESSI.map(([v, n]) => `<option value="${v}"${v === valore ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+/** I sei dati personali (registrazione, «I tuoi dati», «Completa i dati»), con i valori di adesso. */
 function campiAnagrafica(u = {}){
   return `<div class="conto-riga">${campo('nome', 'Nome', testo('nome', u.nome, { ac: 'given-name', max: NOME_MAX }))}${campo('cognome', 'Cognome', testo('cognome', u.cognome, { ac: 'family-name', max: NOME_MAX }))}</div>
     ${campo('nascita', 'Data di nascita', `<input id="conto-nascita" name="nascita" type="date" autocomplete="bday" min="${NASCITA_MINIMA}" max="${nascitaMassima(oggiRoma())}" required value="${esc(u.nascita || '')}" ${descritto('nascita', true)}>`, `<p class="nota" id="conto-nascita-nota">Servono almeno ${ETA_MINIMA} anni.</p>`)}
+    ${campo('sesso', 'Sesso', sceltaSesso(u.sesso))}
     ${campo('nazionalita', 'Nazionalità', sceltaPaese(u.nazionalita))}
     ${campo('citta', 'Città', testo('citta', u.citta, { ac: 'address-level2', max: CITTA_MAX }))}`;
 }
@@ -473,10 +468,12 @@ function giaDentro(io){
 /** La schermata di una pagina dell'account o dei testi → { key, html }. */
 export function schermoConto(r = {}){
   if (r.view === 'testi'){
-    const t = testoPer(r.id), privacy = !Object.hasOwn(TESTI, r.id) || r.id === 'privacy';
-    return { key: `menu:testi:${r.id}`, html: `<div class="pagina conto">${testa(t.titolo, statoAccount() === 'accesi' && !schermoTV() ? '#/profilo' : '#/come')}<main class="contenuto stretto">
-      <p class="nota${t.bozza ? ' conto-bozza' : ''}">${esc(t.nota)}</p>
-      <ul class="conto-testo">${t.punti.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${privacy ? informativaCompleta() : ''}</main></div>` };
+    const id = r.id === 'termini' ? 'termini' : 'privacy', t = testoPer(id);
+    const lista = (punti) => `<ul class="conto-testo">${punti.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const corpo = t.sezioni ? t.sezioni.map((x) => `<h2 class="conto-sezione">${esc(x.titolo)}</h2>${lista(x.punti)}`).join('') : lista(t.punti);
+    return { key: `menu:testi:${id}`, html: `<div class="pagina conto">${testa(t.titolo, statoAccount() === 'accesi' && !schermoTV() ? '#/profilo' : '#/come')}<main class="contenuto stretto">
+      <p class="nota">${esc(t.nota)}</p>
+      ${corpo}${informativaCompleta()}</main></div>` };
   }
   const titolo = TITOLI[r.view] || 'Profilo';
   // la TV mostra il tavolo, mai le pagine per entrare (si entra dal telefono)

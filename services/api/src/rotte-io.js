@@ -23,7 +23,7 @@ const schemaProfilo = z.strictObject({
 }).refine((o) => Object.keys(o).length > 0, 'Niente da cambiare.');
 
 /** Dati personali: si mandano tutti insieme, come nel modulo del profilo; le regole sono quelle della registrazione. */
-const schemaAnagrafica = z.strictObject({ nome: z.string().max(100), cognome: z.string().max(100), nascita: z.string().max(10), nazionalita: z.string().max(2), citta: z.string().max(160) });
+const schemaAnagrafica = z.strictObject({ nome: z.string().max(100), cognome: z.string().max(100), nascita: z.string().max(10), sesso: z.string().max(20), nazionalita: z.string().max(2), citta: z.string().max(160) });
 const schemaNovita = z.strictObject({ marketing: z.boolean() });
 /** Cancellazione: la password (come ovunque); chi non ha una password (Google, Apple) scrive CANCELLA ed è entrato da poco. */
 const schemaCancella = z.strictObject({ password: z.string().max(PASSWORD_MAX * 4).optional(), conferma: z.literal('CANCELLA').optional() })
@@ -36,9 +36,9 @@ async function consensiDi(db, userId){
 
 /** I dati personali dell'utente (users). La data di nascita come «AAAA-MM-GG», senza fuso orario. */
 async function anagraficaDi(db, userId){
-  const r = await sql`SELECT name, last_name, to_char(birth_date, 'YYYY-MM-DD') AS nascita, nationality, city FROM users WHERE id = ${userId}`.execute(db);
+  const r = await sql`SELECT name, last_name, to_char(birth_date, 'YYYY-MM-DD') AS nascita, sex, nationality, city FROM users WHERE id = ${userId}`.execute(db);
   const u = r.rows[0] || {};
-  return { nome: u.name || '', cognome: u.last_name || '', nascita: u.nascita || '', nazionalita: u.nationality || '', citta: u.city || '' };
+  return { nome: u.name || '', cognome: u.last_name || '', nascita: u.nascita || '', sesso: u.sex || '', nazionalita: u.nationality || '', citta: u.city || '' };
 }
 /** Quali dati personali mancano (account di prima di G27, o di cui il titolare ha appena preso possesso). */
 const datiMancanti = (a) => CAMPI_ANAGRAFICA.filter((k) => !a[k]);
@@ -74,14 +74,14 @@ async function io(c){
   });
 }
 
-/** PATCH /api/io/anagrafica · nome, cognome, data di nascita, nazionalità, città (con le regole della registrazione:
+/** PATCH /api/io/anagrafica · nome, cognome, data di nascita, sesso, nazionalità, città (con le regole della registrazione:
  * anche qui servono almeno 14 anni). */
 async function modificaAnagrafica(c){
   await servonoConsensi(c);
   const a = anagraficaPulita(c.corpo), errori = erroriAnagrafica(a);
   const campi = Object.entries(errori).map(([campo, messaggio]) => ({ campo, messaggio }));
   if (campi.length) throw errore('dati-non-validi', { campi }, campi[0].messaggio);
-  await sql`UPDATE users SET name = ${a.nome}, last_name = ${a.cognome}, birth_date = ${a.nascita}::date, nationality = ${a.nazionalita}, city = ${a.citta},
+  await sql`UPDATE users SET name = ${a.nome}, last_name = ${a.cognome}, birth_date = ${a.nascita}::date, sex = ${a.sesso}, nationality = ${a.nazionalita}, city = ${a.citta},
             updated_at = now() WHERE id = ${c.utente.id}`.execute(c.servizi.db);
   c.servizi.evento('dati_cambiati', c.utente.id);
   return json({ utente: { ...(await anagraficaDi(c.servizi.db, c.utente.id)) }, datiMancanti: [] });
@@ -129,7 +129,7 @@ async function esporta(c){
   const { db } = c.servizi, id = c.utente.id;
   const q = (s) => s.execute(db).then((r) => r.rows);
   const [utente, accessi, sessioni, profilo, consensi, ruoli, statistiche, partite, eventi, progressi, descoin, traguardi, diritti] = await Promise.all([
-    q(sql`SELECT email, email_verified, name, last_name, to_char(birth_date, 'YYYY-MM-DD') AS birth_date, nationality, city, username, display_username, created_at, updated_at FROM users WHERE id = ${id}`),
+    q(sql`SELECT email, email_verified, name, last_name, to_char(birth_date, 'YYYY-MM-DD') AS birth_date, sex, nationality, city, username, display_username, created_at, updated_at FROM users WHERE id = ${id}`),
     q(sql`SELECT provider_id, created_at FROM auth_accounts WHERE user_id = ${id} ORDER BY created_at`),
     q(sql`SELECT created_at, expires_at, user_agent FROM sessions WHERE user_id = ${id} ORDER BY created_at`),
     q(sql`SELECT display_name, avatar, language, preferences, created_at, updated_at FROM profiles WHERE user_id = ${id}`),

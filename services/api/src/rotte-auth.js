@@ -28,7 +28,7 @@ const indirizzo = () => z.string().trim().toLowerCase().max(EMAIL_MAX);
 const ritorno = z.string().max(200).regex(/^\/(?!\/)[^\s]*$/).optional();
 
 const schemaRegistrazione = z.strictObject({
-  nome: testoCorto(100), cognome: testoCorto(100), nascita: testoCorto(10), nazionalita: testoCorto(2), citta: testoCorto(160),
+  nome: testoCorto(100), cognome: testoCorto(100), nascita: testoCorto(10), sesso: testoCorto(20), nazionalita: testoCorto(2), citta: testoCorto(160),
   email: indirizzo(), password: testoCorto(PASSWORD_MAX * 4), consensi: schemaConsensi, turnstile: testoCorto(2048).optional(),
 });
 const schemaEntra = z.strictObject({ email: indirizzo(), password: testoCorto(PASSWORD_MAX * 4), rememberMe: z.boolean().optional() });
@@ -49,7 +49,7 @@ async function inoltra(c){
   if (c.metodo !== 'GET'){
     if (!c.testo || tipoDi(c.request) === 'application/json'){
       // i nostri campi restano qui: Better Auth riceve solo i suoi
-      const { turnstile: _t, consensi: _c, nome: _n, cognome: _co, nascita: _na, nazionalita: _nz, citta: _ci, ...resto } = c.corpo || {};
+      const { turnstile: _t, consensi: _c, nome: _n, cognome: _co, nascita: _na, sesso: _se, nazionalita: _nz, citta: _ci, ...resto } = c.corpo || {};
       body = JSON.stringify(resto);
       h.set('content-type', 'application/json');
     } else body = c.testo;                                    // modulo (ritorno di Apple in form_post)

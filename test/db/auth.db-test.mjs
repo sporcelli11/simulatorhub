@@ -29,9 +29,9 @@ const campiSbagliati = (r) => (r.corpo?.campi || []).map((c) => c.campo).sort();
 
 test('Registrati: ogni campo controllato dal server, con le parole del modulo', async () => {
   const b = nuovo();
-  const vuoto = await registra(b, { nome: '', cognome: '  ', nascita: '', nazionalita: '', citta: '' });
+  const vuoto = await registra(b, { nome: '', cognome: '  ', nascita: '', sesso: '', nazionalita: '', citta: '' });
   assert.equal(vuoto.status, 400);
-  assert.deepEqual(campiSbagliati(vuoto), ['citta', 'cognome', 'nascita', 'nazionalita', 'nome']);
+  assert.deepEqual(campiSbagliati(vuoto), ['citta', 'cognome', 'nascita', 'nazionalita', 'nome', 'sesso']);
   assert.match(vuoto.corpo.campi.find((c) => c.campo === 'cognome').messaggio, /Scrivi il cognome/);
   // meno di 14 anni (oggi, a Roma): niente account, si gioca da ospite
   const [a, m, g] = oggiRoma().split('-');
@@ -42,6 +42,7 @@ test('Registrati: ogni campo controllato dal server, con le parole del modulo', 
   assert.equal((await registra(nuovo(), { nascita: `${Number(a) - ETA_MINIMA}-${m}-${g}`, email: 'compie14@esempio.it', turnstile: 'gettone-falso' })).status, 403, 'il giorno dei 14 anni va bene (si ferma a Turnstile)');
   assert.deepEqual(campiSbagliati(await registra(nuovo(), { nascita: '2001-02-30' })), ['nascita'], 'il 30 febbraio non esiste');
   assert.deepEqual(campiSbagliati(await registra(nuovo(), { nazionalita: 'XX' })), ['nazionalita']);
+  assert.deepEqual(campiSbagliati(await registra(nuovo(), { sesso: 'altro' })), ['sesso'], 'solo le tre risposte del modulo');
   assert.deepEqual(campiSbagliati(await registra(nuovo(), { email: 'anna@' })), ['email']);
   assert.deepEqual(campiSbagliati(await registra(nuovo(), { nome: '<b>Anna</b>' })), ['nome']);
   assert.equal((await registra(nuovo(), { password: 'corta' })).corpo.campi[0].campo, 'password');
@@ -67,13 +68,13 @@ test('Registrati: un modulo solo, poi si è già dentro; i dati personali sono s
   assert.deepEqual({ ...u, id: undefined }, { id: undefined, email: 'anna@esempio.it', name: 'Anna Maria', last_name: 'D’Angelo', nascita: '1990-05-12', nationality: 'IT', city: 'Reggio nell’Emilia', email_verified: false, username: null });
   assert.deepEqual((await righe(sql`SELECT display_name FROM profiles WHERE user_id = ${u.id}`))[0], { display_name: 'Anna Maria' });
   assert.deepEqual((await righe(sql`SELECT kind, version FROM consents WHERE user_id = ${u.id} ORDER BY kind`)), [
-    { kind: 'marketing', version: '2026-12-v1' }, { kind: 'privacy', version: '2026-12-v2' }, { kind: 'termini', version: '2026-12-v2' }]);
+    { kind: 'marketing', version: '2026-12-v1' }, { kind: 'privacy', version: '2026-12-19' }, { kind: 'termini', version: '2026-12-19' }]);
   const [acc] = await righe(sql`SELECT provider_id, password FROM auth_accounts WHERE user_id = ${u.id}`);
   assert.equal(acc.provider_id, 'credential');
   assert.match(acc.password, /^scrypt\$16384\$8\$5\$/);
   const io = await b.json('/api/io');
   assert.equal(io.status, 200);
-  assert.deepEqual(io.corpo.utente, { id: u.id, email: 'anna@esempio.it', emailVerificata: false, nome: 'Anna Maria', cognome: 'D’Angelo', nascita: '1990-05-12', nazionalita: 'IT', citta: 'Reggio nell’Emilia', creato: io.corpo.utente.creato });
+  assert.deepEqual(io.corpo.utente, { id: u.id, email: 'anna@esempio.it', emailVerificata: false, nome: 'Anna Maria', cognome: 'D’Angelo', nascita: '1990-05-12', sesso: 'femmina', nazionalita: 'IT', citta: 'Reggio nell’Emilia', creato: io.corpo.utente.creato });
   assert.deepEqual(io.corpo.consensiMancanti, []);
   assert.deepEqual(io.corpo.datiMancanti, []);
   assert.equal(io.corpo.novita, true);
@@ -152,7 +153,7 @@ test('Password dimenticata?: il link vale una volta, chiude tutte le sessioni; p
 test('profilo: dati personali con le regole della registrazione, email con le novità, nome al tavolo', async () => {
   const b = nuovo();
   await entra(b, 'anna@esempio.it', 'una password nuova');
-  const dati = { nome: 'Anna', cognome: 'Rossi Bianchi', nascita: '1991-01-31', nazionalita: 'SM', citta: 'San Marino' };
+  const dati = { nome: 'Anna', cognome: 'Rossi Bianchi', nascita: '1991-01-31', sesso: 'maschio', nazionalita: 'SM', citta: 'San Marino' };
   const r = await b.json('/api/io/anagrafica', { metodo: 'PATCH', corpo: dati });
   assert.equal(r.status, 200, JSON.stringify(r.corpo));
   assert.deepEqual(r.corpo.utente, dati);
@@ -210,7 +211,7 @@ test('esportazione dei dati: anche i dati personali, niente impronte né token',
   const r = await b.chiedi('/api/io/dati');
   assert.equal(r.status, 200);
   const d = await r.json();
-  assert.deepEqual({ ...d.utente, created_at: undefined, updated_at: undefined }, { email: 'anna.nuova@esempio.it', email_verified: true, name: 'Anna', last_name: 'Rossi Bianchi', birth_date: '1991-01-31', nationality: 'SM', city: 'San Marino', username: null, display_username: null, created_at: undefined, updated_at: undefined });
+  assert.deepEqual({ ...d.utente, created_at: undefined, updated_at: undefined }, { email: 'anna.nuova@esempio.it', email_verified: true, name: 'Anna', last_name: 'Rossi Bianchi', birth_date: '1991-01-31', sex: 'maschio', nationality: 'SM', city: 'San Marino', username: null, display_username: null, created_at: undefined, updated_at: undefined });
   assert.ok(!/scrypt\$|password"|token|ip_hash/.test(JSON.stringify(d)));
 });
 

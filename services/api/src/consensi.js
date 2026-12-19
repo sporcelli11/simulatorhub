@@ -7,8 +7,10 @@ import { z } from 'zod';
 import { ETA_MINIMA } from '../../../packages/giocatore/src/anagrafica.js';
 
 export { ETA_MINIMA };
-/** Quelli che servono per usare l'account. 2026-12-v2: i testi con i dati della registrazione nuova (G27). */
-export const VERSIONI_TESTI = Object.freeze({ privacy: '2026-12-v2', termini: '2026-12-v2' });
+/** Quelli che servono per usare l'account. 2026-12-v2: i testi con i dati della registrazione nuova (G27).
+ *  2026-12-19: i termini d'uso completi (apps/hub/src/termini.js, TERMINI.versione) e l'informativa con il sesso e i
+ *  servizi dell'account; chi ha accettato la versione prima li riaccetta. */
+export const VERSIONI_TESTI = Object.freeze({ privacy: '2026-12-19', termini: '2026-12-19' });
 export const TIPI = Object.freeze(Object.keys(VERSIONI_TESTI));
 /** Il sì facoltativo alle email con le novità di Desco. */
 export const VERSIONE_MARKETING = '2026-12-v1';

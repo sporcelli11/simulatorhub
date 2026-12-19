@@ -1,12 +1,13 @@
 // I dati della registrazione (G27, docs/DECISIONI.md, richiesta di Sergio del 18/12/2026): nome, cognome, data di
-// nascita, nazionalità, città, email e password. Le stesse regole valgono nel modulo del telefono (apps/hub/src/conto.js,
+// nascita, sesso (dal 19/12/2026: maschio, femmina o «preferisco non dichiararlo»), nazionalità, città, email e password. Le stesse regole valgono nel modulo del telefono (apps/hub/src/conto.js,
 // per dire subito che cosa non va) e nel server (services/api/src/rotte-auth.js e rotte-io.js, che decide): un posto
 // solo, così le due parti non si contraddicono.
 //
 // Perché ogni dato (07-dati-personali.md §1, minimizzazione): la data di nascita serve a controllare i 14 anni (G10:
 // sotto i 14 anni si gioca da ospite, senza account); nome e cognome per riconoscere il titolare dell'account quando
 // scrive (diritti sui dati, recupero); nazionalità e città per le classifiche per Paese e per città e per i numeri
-// complessivi di chi gioca, mai mostrati con il nome. Nessuno di questi dati va al tavolo o agli altri giocatori: al
+// complessivi di chi gioca, mai mostrati con il nome; il sesso solo per i numeri complessivi di chi gioca, e si può non
+// dichiararlo. Nessuno di questi dati va al tavolo o agli altri giocatori: al
 // tavolo vanno solo il nome al tavolo e l'animale (profiles).
 
 /** Si crea un account solo dai 14 anni (G10; art. 2-quinquies del Codice privacy). */
@@ -18,6 +19,10 @@ export const PASSWORD_MAX = 128;
 export const NOME_MAX = 50;
 export const CITTA_MAX = 80;
 export const EMAIL_MAX = 254;
+/** Il sesso (Sergio, 19/12/2026): le tre risposte, con il valore che si salva e la parola del modulo. */
+export const SESSI = Object.freeze([['maschio', 'Maschio'], ['femmina', 'Femmina'], ['non_dichiarato', 'Preferisco non dichiararlo']]);
+const SESSI_SET = new Set(SESSI.map(([v]) => v));
+export const sessoValido = (v) => SESSI_SET.has(String(v || ''));
 
 /** I Paesi (ISO 3166-1 alfa-2, i 249 codici assegnati più XK, Kosovo). Il nome in italiano lo dà il browser
  *  (Intl.DisplayNames): qui solo i codici, che sono quello che si salva. */
@@ -85,6 +90,7 @@ export function erroreCampo(campo, valore, { oggi = oggiRoma() } = {}){
       if (!leggiData(v) || v < NASCITA_MINIMA || v > oggi) return 'Questa data non va: controlla giorno, mese e anno.';
       return etaIl(v, oggi) < ETA_MINIMA ? `Per creare un account servono almeno ${ETA_MINIMA} anni. Puoi giocare lo stesso come ospite.` : '';
     }
+    case 'sesso': return sessoValido(v) ? '' : 'Scegli una delle tre risposte.';
     case 'nazionalita': return paeseValido(v) ? '' : 'Scegli la nazionalità.';
     case 'citta': return !v ? 'Scrivi la città.' : CITTA_RE.test(v) ? '' : `La città ha al massimo ${CITTA_MAX} caratteri.`;
     case 'email': return !v ? 'Scrivi l’email.' : v.length <= EMAIL_MAX && EMAIL_RE.test(v) ? '' : 'Scrivi un’email intera, come nome@esempio.it.';
@@ -94,9 +100,9 @@ export function erroreCampo(campo, valore, { oggi = oggiRoma() } = {}){
 }
 
 /** I dati personali di un account, ripuliti (quelli che il server salva). */
-export const CAMPI_ANAGRAFICA = Object.freeze(['nome', 'cognome', 'nascita', 'nazionalita', 'citta']);
+export const CAMPI_ANAGRAFICA = Object.freeze(['nome', 'cognome', 'nascita', 'sesso', 'nazionalita', 'citta']);
 export function anagraficaPulita(x = {}){
-  return { nome: pulisci(x.nome), cognome: pulisci(x.cognome), nascita: pulisci(x.nascita), nazionalita: pulisci(x.nazionalita).toUpperCase(), citta: pulisci(x.citta) };
+  return { nome: pulisci(x.nome), cognome: pulisci(x.cognome), nascita: pulisci(x.nascita), sesso: pulisci(x.sesso).toLowerCase(), nazionalita: pulisci(x.nazionalita).toUpperCase(), citta: pulisci(x.citta) };
 }
 /** Tutti gli errori dei dati personali. → { campo: messaggio } (vuoto se va tutto bene) */
 export function erroriAnagrafica(x, opzioni){

@@ -8,26 +8,20 @@
 07-account#e17a4f99,Account,frase,"Se entri in una lega tra amici, la lega tiene il tuo nome, i tuoi punti e la stessa impronta, e gli altri della lega vedono nome e punti. La lega si cancella al più tardi 30 giorni dopo la fine. Una lega sempre aperta si cancella dopo 90 giorni senza partite.",,
 07-account#b81c9ab6,Account,frase,"Desco è ospitato da Cloudflare. A ogni richiesta Cloudflare registra alcuni dati tecnici, tra cui il tuo indirizzo IP, e li tiene al massimo 7 giorni. I suoi server possono trovarsi anche fuori dall’Unione europea.",,
 07-account#7cabcaf9,Account,frase,"Se colleghi la TV con Chromecast da un telefono Android, il telefono e la TV scaricano un programma di Google. Google vede il loro indirizzo IP.",,
-07-account#b7cf918a,Account,titolo,Termini,,titolo: al massimo 3 parole
-07-account#c6c60873,Account,frase,"Queste righe valgono per come si gioca oggi, senza account.",,
-07-account#ee097134,Account,frase,Per giocare su Desco scegli un nome e un animale. Non serve un account.,,
-07-account#935ede85,Account,frase,"Su Desco non si gioca con denaro. Dove un gioco vuole una posta si usano gettoni senza valore, che finiscono con la partita.",,
-07-account#9c1a9024,Account,frase,Scegli un nome che non offende nessuno. Il capotavola può cambiare un nome che non va o togliere un posto dal tavolo.,,
-07-account#8a2c3c66,Account,frase,"Se hai meno di 14 anni, gioca insieme a un adulto di casa.",,
-07-account#12954aea,Account,frase,Le regole sono quelle della tradizione e le trovi nelle pagine delle regole. A fine partita puoi toccare «Controlla» per rivedere come è andata.,,
-07-account#f17e399a,Account,frase,"Con l’account conserviamo l’email, il nome e il cognome, la data di nascita, la nazionalità e la città, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.",,
-07-account#03920f17,Account,frase,"La data di nascita serve a controllare che tu abbia almeno 14 anni. Il nome e il cognome servono a riconoscerti quando chiedi i tuoi dati o la cancellazione. La nazionalità e la città servono per statistiche senza nomi e, quando ci saranno, per le classifiche per paese e per città.",,
-07-account#6951a226,Account,frase,"Al tavolo e nelle classifiche gli altri vedono solo il nome al tavolo e l’animale. Il cognome, la data di nascita, la città e l’email non li vede nessun altro.",,
+07-account#a4d19f56,Account,frase,"Con l’account conserviamo l’email, il nome e il cognome, la data di nascita, il sesso, la nazionalità e la città, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.",,
+07-account#672d514e,Account,frase,"La data di nascita serve a controllare che tu abbia almeno 14 anni. Il nome e il cognome servono a riconoscerti quando chiedi i tuoi dati o la cancellazione. La nazionalità e la città servono per statistiche senza nomi e, quando ci saranno, per le classifiche per paese e per città. Il sesso serve solo per contare quanti uomini e quante donne giocano, senza nomi, e puoi rispondere «Preferisco non dichiararlo».",,
+07-account#c011263b,Account,frase,"Al tavolo e nelle classifiche gli altri vedono solo il nome al tavolo e l’animale. Il cognome, la data di nascita, il sesso, la città e l’email non li vede nessun altro.",,
 07-account#ec55d18d,Account,frase,"Della password conserviamo solo un’impronta, non la password in chiaro.",,
 07-account#ff535efc,Account,frase,"Le email con le novità di Desco arrivano solo se le chiedi, e dal profilo puoi smettere quando vuoi.",,
 07-account#0e9d5a2d,Account,frase,Un account che non conferma l’email entro 7 giorni si cancella da solo.,,
 07-account#72ca9d06,Account,frase,"Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.",,
-07-account#43a7040a,Account,frase,L’account è facoltativo per giocare: serve per aprire un tavolo con gli amici. Servono almeno 14 anni.,,
-07-account#ed22a901,Account,frase,Le partite entrano nelle statistiche e nelle classifiche dopo che hai confermato l’email.,,
-07-account#055dfd92,Account,frase,I Descoin si ottengono giocando e non possono essere convertiti in denaro.,,
-07-account#6c00e6f5,Account,frase,Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.,,
-07-account#7124bcf0,Account,frase,"Se usi nomi offensivi o ti comporti male, possiamo chiudere il tuo account.",,
-07-account#730f4745,Account,frase,Bozza: da rivedere con un legale prima che gli account si accendano.,,
+07-account#39936013,Account,frase,"I dati dell’account stanno in un database di Neon, su server a Francoforte, in Germania.",,
+07-account#9934fe87,Account,frase,Le email per confermare l’indirizzo e per cambiare la password le manda Cloudflare.,,
+07-account#865abec2,Account,frase,Nei moduli per entrare e per registrarti Cloudflare Turnstile controlla che a scrivere sia una persona e non un programma.,,
+07-account#f4a77e6b,Account,frase,"Quando scegli una password controlliamo che non sia tra quelle già finite in rete, con il servizio Have I Been Pwned: gli mandiamo solo i primi 5 caratteri di un’impronta della password, mai la password.",,
+07-account#e1b5da3a,Account,titolo,Termini d’uso,,titolo: al massimo 3 parole
+07-account#29b78f85,Account,frase,Aggiornati il {1}.,,Lascia {1}: il programma ci mette un valore. {1} = TERMINI.aggiornati
+07-account#df6792b5,Account,frase,"Queste righe dicono in breve che cosa succede ai tuoi dati, con l’account o senza. Il testo completo è nell’informativa qui sotto.",,
 07-account#18a5eeeb,Account,frase,"Accedi con email e password, poi collega Google dal profilo.",,
 07-account#31b37104,Account,frase,Accedi con email e password e collega Apple dal profilo.,,
 07-account#ebcb1f49,Account,frase,Non è andata: riprova.,,compare 2 volte
@@ -36,11 +30,12 @@
 07-account#22ebe69d,Account,voce per lettore di schermo,Mostra la password,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 07-account#ded224a8,Account,pulsante,Mostra,,pulsante: al massimo 2 parole | compare 2 volte
 07-account#353523ae,Account,frase,Almeno {1} caratteri. Va bene anche una frase.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
-07-account#2c855caa,Account,etichetta,Scegli,,
+07-account#2c855caa,Account,etichetta,Scegli,,compare 2 volte
 07-account#13030dd9,Account,etichetta,Nome,,
 07-account#4f8ad7da,Account,etichetta,Cognome,,
 07-account#67034ee4,Account,etichetta,Data di nascita,,
 07-account#43f521a1,Account,frase,Servono almeno {1} anni.,,Lascia {1}: il programma ci mette un valore. {1} = ETA_MINIMA
+07-account#a92a685e,Account,etichetta,Sesso,,
 07-account#45aff340,Account,etichetta,Nazionalità,,
 07-account#ac8c15cb,Account,etichetta,Città,,
 07-account#88e8328f,Account,etichetta,Accetto i,,

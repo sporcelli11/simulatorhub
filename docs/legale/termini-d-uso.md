@@ -62,7 +62,7 @@ Lo stesso testo di `apps/hub/src/termini.js`, versione `2026-12-19`.
 - Ogni persona può avere un solo account. L’account è tuo e di nessun altro: non lo prestare, non lo vendere e non lo passare ad altri.
 - Scegli una password che non usi su altri siti e non dirla a nessuno. Se pensi che qualcuno l’abbia scoperta, cambiala dal profilo e scrivici.
 - Ti mandiamo un link per confermare l’email. Le tue partite entrano nelle statistiche, e nelle classifiche quando ci saranno, solo dopo la conferma. Un account che non conferma l’email entro 7 giorni si cancella da solo.
-- Al tavolo gli altri vedono solo il tuo nome al tavolo e l’animale. Il cognome, la data di nascita, la città e l’email non li vede nessun altro giocatore.
+- Al tavolo gli altri vedono solo il tuo nome al tavolo e l’animale. Il cognome, la data di nascita, il sesso, la città e l’email non li vede nessun altro giocatore.
 
 ### Come ci si comporta
 
@@ -91,7 +91,7 @@ Lo stesso testo di `apps/hub/src/termini.js`, versione `2026-12-19`.
 
 - Le regole sono quelle della tradizione. Le varianti si scelgono prima del «Via!» e le trovi in «Tutte le regole» di ogni gioco.
 - Le carte le dà il tavolo e i punti li conta il tavolo. Il telefono ti mostra le mosse che puoi fare.
-- Se qualcuno si scollega, dopo un minuto il computer gioca al suo posto e il posto resta suo. Se finisce il tempo per una mossa, la mossa la fa il computer.
+- Se il capotavola lo sceglie prima del «Via!», chi resta scollegato per più di un minuto viene sostituito dal computer, e il posto resta suo. Se il tavolo ha un tempo per mossa e il tempo finisce, la mossa la fa il computer.
 - A partita finita puoi aprire «Controlla la partita» e vedere il mazzo sigillato, con le mosse e le carte di tutti: così controlli che nessuno abbia cambiato le carte durante la partita.
 - Se pensi che una regola sia sbagliata, scrivici e la controlliamo sulle fonti. Il risultato di una partita già finita resta com’è.
 

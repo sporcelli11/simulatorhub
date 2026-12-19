@@ -110,14 +110,18 @@ test('statoConfig: un solo controllo per env; problemi restituiti invece di lanc
   assert.equal(statoConfig({ APP_ENV: 'produzione' }).ok, true);
 });
 
-test('wrangler.jsonc: la produzione resta senza Hyperdrive e con gli account spenti; staging separato', () => {
+test('wrangler.jsonc: produzione e staging con gli account accesi, ognuno con il suo database', () => {
   const testo = readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
   // via i commenti di riga (le stringhe di questo file non contengono «//» dopo uno spazio)
   const conf = JSON.parse(testo.split(/\r?\n/).map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
   assert.equal(conf.name, 'simulatorhub');
-  assert.equal(conf.hyperdrive, undefined);
-  // INDIRIZZO_PUBBLICO: le pagine chieste sul vecchio indirizzo workers.dev vanno su desco.games (test/signal/dominio.test.mjs)
-  assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'spenti', INDIRIZZO_PUBBLICO: 'https://desco.games' });
+  assert.equal(conf.hyperdrive.length, 1);
+  // INDIRIZZO_PUBBLICO: le pagine chieste sul vecchio indirizzo workers.dev vanno su desco.games (test/signal/dominio.test.mjs);
+  // account accesi dal 19/12/2026, con l'indirizzo del sito, il widget Turnstile «Desco» e il mittente delle email
+  assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'accesi', INDIRIZZO_PUBBLICO: 'https://desco.games', TAVOLI_GIURISDIZIONE: 'eu',
+    AUTH_URL: 'https://desco.games', TURNSTILE_SITE_KEY: conf.vars.TURNSTILE_SITE_KEY, EMAIL_PROVIDER: 'cloudflare', EMAIL_FROM: 'Desco <noreply@desco.games>' });
+  assert.match(conf.vars.TURNSTILE_SITE_KEY, /^0x4/);
+  assert.notEqual(conf.vars.TURNSTILE_SITE_KEY, conf.env.staging.vars.TURNSTILE_SITE_KEY, 'il widget di produzione non è quello dello staging');
   assert.ok(conf.compatibility_flags.includes('nodejs_compat'));
   assert.equal(conf.env.staging.vars.APP_ENV, 'staging');
   // account accesi solo nello staging (18/12/2026), con tutto quello che servono: indirizzo, mittente, Turnstile, database
@@ -131,7 +135,8 @@ test('wrangler.jsonc: la produzione resta senza Hyperdrive e con gli account spe
   assert.equal(conf.env.staging.hyperdrive[0].binding, 'HYPERDRIVE');
   assert.match(conf.env.staging.hyperdrive[0].id, /^[0-9a-f]{32}$/);
   assert.notEqual(conf.env.staging.hyperdrive[0].id, conf.env.sviluppo.hyperdrive[0].id);
-  assert.equal(leggiConfig({ ...conf.vars }).account.attivi, false);
+  // senza i segreti (che stanno solo nel Worker) la configurazione di produzione dice che cosa manca, e non parte a metà
+  assert.match(problemi({ ...conf.vars }).join(), /AUTH_SECRET/);
   // gli ambienti ripetono i Durable Object (non si ereditano)
   for (const e of ['staging', 'sviluppo']) assert.deepEqual(conf.env[e].durable_objects, conf.durable_objects);
   // tavoli in UE: sullo staging sì; in produzione insieme agli account (un cambio solo, nello stesso rilascio); in

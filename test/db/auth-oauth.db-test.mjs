@@ -44,7 +44,7 @@ test('Google, utente nuovo: solo il nome di battesimo, niente foto né token; co
   assert.equal(io.status, 200);
   assert.deepEqual(io.corpo.consensiMancanti, ['privacy', 'termini']);
   // da Google solo il nome: cognome, data di nascita (i 14 anni), nazionalità e città si chiedono dopo (Completa i tuoi dati)
-  assert.deepEqual(io.corpo.datiMancanti, ['cognome', 'nascita', 'nazionalita', 'citta']);
+  assert.deepEqual(io.corpo.datiMancanti, ['cognome', 'nascita', 'sesso', 'nazionalita', 'citta']);
   assert.deepEqual(io.corpo.accessi, ['google']);
   assert.equal(io.corpo.profilo.nome, 'Anna');
   assert.equal((await b.json('/api/io/consensi', { metodo: 'POST', corpo: consensi })).status, 200);

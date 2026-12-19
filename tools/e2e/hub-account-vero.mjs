@@ -191,10 +191,11 @@ async function linkMandatoA(email, prima, via){
   throw new Error(`nessun link ${via} per ${email}`);
 }
 const MODULO_R = '[data-form="conto-registrati"]';
-/** I cinque dati personali in un modulo (Registrati, I tuoi dati, Completa i dati). */
+/** I sei dati personali in un modulo (Registrati, I tuoi dati, Completa i dati). */
 async function scriviDati(p, f, d){
   for (const k of ['nome', 'cognome', 'citta']) await p.fill(`${f} #conto-${k}`, d[k]);
   await p.fill(`${f} #conto-nascita`, d.nascita);
+  await p.selectOption(`${f} #conto-sesso`, d.sesso || 'non_dichiarato');
   await p.selectOption(`${f} #conto-nazionalita`, d.nazionalita);
 }
 /** «Registrati»: il modulo intero, poi «Crea l'account». Dopo si è dentro: il tavolo in sospeso si apre, o il profilo. */
@@ -225,8 +226,8 @@ async function completa(p, d, { prefisso = null } = {}){
   for (const n of ['termini', 'privacy']) if (await p.locator(`${f} input[name="${n}"]`).count()) await p.check(`${f} input[name="${n}"]`);
   await p.click(`${f} button[type="submit"]`);
 }
-const ANNA = { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', nazionalita: 'IT', citta: 'Bari', email: 'anna@esempio.it' };
-const CARLA = { nome: 'Carla', cognome: 'Verdi', nascita: '1985-11-23', nazionalita: 'IT', citta: 'Torino', email: 'carla@esempio.it' };
+const ANNA = { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', sesso: 'femmina', nazionalita: 'IT', citta: 'Bari', email: 'anna@esempio.it' };
+const CARLA = { nome: 'Carla', cognome: 'Verdi', nascita: '1985-11-23', sesso: 'non_dichiarato', nazionalita: 'IT', citta: 'Torino', email: 'carla@esempio.it' };
 const idDi = async (email) => (await righe(sql`SELECT id FROM users WHERE email = ${email}`))[0]?.id;
 /** Il nome, se la pagina lo chiede (telefono senza nome salvato); animale: scelto nel foglio «Il tuo animale». */
 async function siediti(p, nome, { animale } = {}){

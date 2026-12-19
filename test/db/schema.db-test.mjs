@@ -22,15 +22,21 @@ test('migrazioni: su, giù e di nuovo su danno lo stesso schema; Postgres 16 o p
   const t = await databaseDiProva({ migrato: false });
   try {
     assert.ok(await versioneServer(t.dbProprietario) >= 160000);
-    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [false, false, false, false, false, false]);
+    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [false, false, false, false, false, false, false]);
     const primo = await migraTutto(t.dbProprietario);
-    assert.deepEqual(primo.passi.map((p) => p.stato), ['Success', 'Success', 'Success', 'Success', 'Success', 'Success']);
+    assert.deepEqual(primo.passi.map((p) => p.stato), ['Success', 'Success', 'Success', 'Success', 'Success', 'Success', 'Success']);
     assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
     const dopo = await migraTutto(t.dbProprietario);           // seconda volta: niente da fare
     assert.equal(dopo.passi.length, 0);
     // 0006: solo colonne nuove in users (cognome, nascita, nazionalità, città), nessuna tabella
     const colonne = async () => (await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'users' AND column_name IN ('last_name', 'birth_date', 'nationality', 'city') ORDER BY 1`.execute(t.dbProprietario)).rows.map((r) => r.column_name);
     assert.deepEqual(await colonne(), ['birth_date', 'city', 'last_name', 'nationality']);
+    // 0007: la colonna del sesso, con le sole tre risposte del modulo
+    const sesso = async () => (await sql`SELECT count(*)::int AS n FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'sex'`.execute(t.dbProprietario)).rows[0].n;
+    assert.equal(await sesso(), 1);
+    await assert.rejects(sql`INSERT INTO users (id, email, name, sex) VALUES ('prova-sesso', 'sesso@esempio.it', 'Prova', 'altro')`.execute(t.dbProprietario), /check/i);
+    assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0007_sesso']);
+    assert.equal(await sesso(), 0);
     assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0006_registrazione_completa']);
     assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
     assert.deepEqual(await colonne(), []);
@@ -46,7 +52,7 @@ test('migrazioni: su, giù e di nuovo su danno lo stesso schema; Postgres 16 o p
     assert.deepEqual(await tabelle(t.dbProprietario), []);
     await migraTutto(t.dbProprietario);
     assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
-    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [true, true, true, true, true, true]);
+    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [true, true, true, true, true, true, true]);
     // il registro delle cancellazioni: solo impronta, contrassegno della chiave e data (nessun dato personale)
     const registro = (await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'deletion_log' ORDER BY ordinal_position`.execute(t.dbProprietario)).rows.map((r) => r.column_name);
     assert.deepEqual(registro, ['user_hmac', 'key_id', 'deleted_at']);

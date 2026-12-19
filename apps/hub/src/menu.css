@@ -533,7 +533,7 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-testo li { margin: .5rem 0; }
 .conto-contatto { margin-top: var(--spazio-3); }
 .conto-contatto a { color: var(--testo); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
-.conto-bozza { padding: .5rem .75rem; border-radius: .75rem; background: rgba(242, 179, 61, .15); }
+.conto-sezione { margin: 1.5rem 0 .25rem; font-size: 1.05rem; }
 /* G26 (conto.js): perché serve l'account, l'esito dell'ultimo passo, Google e Apple, la pedina, i dispositivi */
 .conto-perche { margin: 1rem 0; line-height: 1.45; }
 .conto-perche b { display: block; margin-bottom: .25rem; }

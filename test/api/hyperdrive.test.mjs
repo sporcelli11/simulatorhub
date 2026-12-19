@@ -12,7 +12,11 @@ const sorgenti = (cartella) => readdirSync(new URL(cartella, radice), { recursiv
 test('Hyperdrive: in wrangler.jsonc solo HYPERDRIVE (senza cache) ed eventualmente HYPERDRIVE_CLASSIFICHE', () => {
   const b = bindingHyperdrive(readFileSync(new URL('wrangler.jsonc', radice), 'utf8'));
   for (const x of b) assert.ok(['HYPERDRIVE', 'HYPERDRIVE_CLASSIFICHE'].includes(x.binding), `${x.ambiente}: binding «${x.binding}»`);
-  assert.ok(!b.some((x) => x.ambiente === 'produzione'), 'in produzione ancora nessun database');
+  // dal 19/12/2026 la produzione ha il suo database (Hyperdrive «tavolata-produzione», account accesi), diverso dallo staging
+  const prod = b.filter((x) => x.ambiente === 'produzione');
+  assert.deepEqual(prod.map((x) => x.binding), ['HYPERDRIVE'], 'in produzione un database solo');
+  const staging = b.filter((x) => x.ambiente === 'staging');
+  for (const x of staging) assert.notEqual(x.id, prod[0].id, 'staging e produzione non condividono il database');
 });
 
 test('Hyperdrive: solo config.js legge i binding; il binding con cache non arriva mai a sessioni, account, statistiche', () => {

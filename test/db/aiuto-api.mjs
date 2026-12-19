@@ -112,7 +112,7 @@ export function ultimoLink(email, pagina = 'conferma-email'){
 export const consensi = { privacy: true, termini: true };
 /** I dati di una registrazione che va bene (G27): si cambia solo quello che serve alla prova. */
 export const datiRegistrazione = (extra = {}) => ({
-  nome: 'Anna Maria', cognome: 'Rossi', nascita: '1990-05-12', nazionalita: 'IT', citta: 'Bologna',
+  nome: 'Anna Maria', cognome: 'Rossi', nascita: '1990-05-12', sesso: 'femmina', nazionalita: 'IT', citta: 'Bologna',
   email: 'anna@esempio.it', password: 'una frase lunga e mia', consensi, turnstile: GETTONE_PROVA, ...extra,
 });
 
