@@ -167,6 +167,22 @@ test('briscola: il computer non spreca il carico quando non può prendere', () =
   assert.equal(chooseMove(view, legal).card, 'S4');
 });
 
+test('briscola: il computer non regala il tre sul liscio dell’avversario se può prendere con una briscola piccola', () => {
+  // audit del 18/12/2026 (docs/qa/audit-giochi/prese-a-turno.md): le sole carte che non prendevano erano carichi e il
+  // computer buttava il carico (10 punti agli altri) invece di prendere con la briscola che costa meno
+  const gioca = (hand) => hand.map((card) => ({ type: 'gioca', card }));
+  for (const level of ['normale', 'bravo']){
+    const due = { seats: 2, seat: 1, teams: [0, 1], briscola: 'C7', stockCount: 12, played: [], handCounts: [2, 3], hand: ['C9', 'S3', 'C4'], trick: [{ seat: 0, card: 'B5' }] };
+    assert.equal(chooseMove(due, gioca(due.hand), { level, rnd: () => 0.9 }).card, 'C4', `${level}, in due`);
+    const quattro = { seats: 4, seat: 3, teams: [0, 1, 0, 1], briscola: 'C7', stockCount: 12, played: [], handCounts: [2, 2, 2, 3], hand: ['C9', 'S3', 'C3'],
+      trick: [{ seat: 0, card: 'B5' }, { seat: 1, card: 'D10' }, { seat: 2, card: 'B4' }] };
+    assert.equal(chooseMove(quattro, gioca(quattro.hand), { level, rnd: () => 0.9 }).card, 'C9', `${level}, in quattro da ultimo`);
+  }
+  // l'asso di briscola invece costa più del tre: resta in mano
+  const asso = { seats: 2, seat: 1, teams: [0, 1], briscola: 'C7', stockCount: 12, played: [], handCounts: [2, 3], hand: ['C1', 'S3', 'D3'], trick: [{ seat: 0, card: 'B5' }] };
+  assert.notEqual(chooseMove(asso, gioca(asso.hand), { rnd: () => 0.9 }).card, 'C1');
+});
+
 // ---------- vista con le carte uscite (view.played) e compagno con le convenzioni (backlog 8, P14) ----------
 
 test('briscola: la vista ha le carte delle prese chiuse e mai le mani degli altri né il mazzo, in 2, 3 e 4', () => {
