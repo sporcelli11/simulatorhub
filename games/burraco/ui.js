@@ -395,14 +395,13 @@ export default {
       else if (cards.length < 3) hint = 'Servono almeno 3 carte';
       else hint = 'Né scala né tris';
     }
-    const fresh = new Set(v.fresh || []);
     const chosen = new Set(cards);
     // --nx: quante carte ha la fila più lunga (lo stile ne ricava la misura delle carte: ognuna mostra almeno 28 px)
     let piuLunga = 1;
     const rows = v.covered[me]
       ? `<div class="bu-fila">${backHTML(FR52).repeat(Math.min(v.handCounts[me], 11))}</div>`
       : (({ rows: lines, gaps }) => (piuLunga = Math.max(1, ...lines.map((row) => row.length)), lines).map((row) => `<div class="bu-fila ${row.length > 6 ? 'bu-stretta' : row.length > 4 ? 'bu-media' : ''}" style="--nr:${row.length}">${row.map((c) => cardHTML(c, {
-        tag: 'button', extra: `${chosen.has(c) ? 'scelta' : ''} ${fresh.has(c) ? 'bu-nuova' : ''} ${gaps.has(c) ? 'bu-stacco' : ''}`,
+        tag: 'button', extra: `${chosen.has(c) ? 'scelta' : ''} ${gaps.has(c) ? 'bu-stacco' : ''}`,
         attrs: `type="button" data-play="${c}" aria-pressed="${chosen.has(c)}"`,
       })).join('')}</div>`).join(''))(rowsOf(hand, s.o));
     // con due carte alzate o più, al posto del conto delle carte: abbassale tutte («Abbassa 2»; sui telefoni compatti

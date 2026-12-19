@@ -76,6 +76,13 @@ html[data-schermo="tv"] { --indice-min: 26px; }
    dopo. Nel Burraco (due mazzi) la sua gemella non si poteva più toccare; con due tocchi, nelle mani fitte, per cambiare
    carta si rischiava di ritoccare quella alzata, e di giocarla */
 .tel-mano .carta.scelta { z-index: auto; }
+/* M6 (motion.js, segnalazione del 18/12/2026): la carta appena presa o pescata resta in vista nella mano fino alla tua
+   mossa: un poco più alta e con l'alone d'oro, senza scritte sulla carta e senza animazione (con meno movimento è
+   uguale). Si alza con top, non con transform: la carta scelta e le mani a ventaglio hanno già il loro transform.
+   Scelta, tiene l'anello della scelta e l'alone. */
+.tel-mano .carta.appena-presa { top: min(-4px, calc(var(--cw) * var(--carta-rapporto) * -.06));
+  box-shadow: var(--ombra-carta), 0 0 0 var(--bordo-2) var(--oro-200), 0 0 calc(var(--cw) * .2) calc(var(--cw) * .05) var(--oro-400); }
+.tel-mano .carta.appena-presa.scelta { box-shadow: var(--ombra-carta-alzata), 0 0 0 var(--bordo-3) var(--attenzione), 0 0 calc(var(--cw) * .2) calc(var(--cw) * .05) var(--oro-400); }
 .carta.ferma::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; background: rgba(7, 30, 24, .42); pointer-events: none; }
 .carta.ferma.scelta { transform: none; animation: scuoti var(--dur-ampio) var(--curva-arrivo); }
 @keyframes scuoti { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } 100% { transform: none; } }

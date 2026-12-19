@@ -9,7 +9,7 @@ import { createMatch, resolveOptions } from '../../packages/engine/src/match.js'
 
 const ROOT = new URL('../../', import.meta.url);
 const css = (f) => readFileSync(new URL(f, ROOT), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const { durata, snapshot, play } = await import('../../apps/hub/src/motion.js');
+const { durata, snapshot, play, leggiMano, carteAppena, APPENA } = await import('../../apps/hub/src/motion.js');
 
 /** Finge il browser: i token che il CSS darebbe e la preferenza «meno movimento». */
 function finto({ tokens = {}, meno = false } = {}){
@@ -31,7 +31,8 @@ test('movimento: i tempi si leggono dai token, in ms o in s (la build scrive .32
 });
 
 test('meno movimento: snapshot e play non toccano la pagina (nessuna animazione)', () => {
-  const pagina = { querySelectorAll(){ throw new Error('con meno movimento la pagina non si misura'); }, querySelector(){ return null; } };
+  // si leggono solo i nomi delle carte della mano (M6, l'evidenza della carta appena presa resta ferma), senza misure
+  const pagina = { querySelectorAll(sel){ if (sel === '.tel-mano [data-card]') return []; throw new Error('con meno movimento la pagina non si misura'); }, querySelector(){ return null; } };
   finto({ tokens: { '--dur-3': '0ms' }, meno: true });
   try {
     const prima = snapshot(pagina);
@@ -129,3 +130,89 @@ for (const [id, n] of Object.entries(SEATS)){
     assert.ok(visti > 0, 'almeno una presa vista');
   });
 }
+
+// M6 · la carta appena presa (segnalazione di Sergio del 18/12/2026: «quando uno prende o pesca una carta e questa va in
+// mano, si deve rendere più evidente tra le altre»). La logica è in carteAppena; leggiMano legge la pagina; play mette la
+// classe. Le partite vere nel browser (Burraco, Scala 40, Ramino, Briscola e gli altri) sono state guardate a parte.
+const mano = (carte, { mie = [], tocca = true } = {}) => ({ mano: new Set(carte), mie: new Set([...carte, ...mie]), tocca });
+const lista = (s) => [...s].sort();
+
+test('M6: la carta pescata o presa si evidenzia, sola, finché non fai la tua mossa', () => {
+  const pesca = carteAppena(mano(['H5#1', 'Q9#1', 'F4#1']), mano(['H5#1', 'Q9#1', 'F4#1', 'P7#2']));
+  assert.deepEqual(lista(pesca), ['P7#2'], 'la carta pescata');
+  assert.deepEqual(lista(carteAppena(mano(['H13#1', 'Q5#1']), mano(['H13#1', 'H13#2', 'Q5#1']))), ['H13#2'], 'con due mazzi: solo la copia arrivata, non la gemella');
+  assert.deepEqual(lista(carteAppena(mano(['H5#1', 'Q9#1']), mano(['H5#1', 'Q9#1', 'F2#1', 'P8#2', 'J1']))), ['F2#1', 'J1', 'P8#2'], 'gli scarti presi tutti insieme');
+  assert.deepEqual(lista(carteAppena(mano(['B1', 'C3', 'D7']), mano(['C3', 'D7', 'S5']))), ['S5'], 'Briscola: giocata e pescata nello stesso disegno');
+  const ora = mano(['H5#1', 'Q9#1', 'F4#1', 'P7#2']);
+  assert.deepEqual(lista(carteAppena(ora, ora, new Set(['P7#2']))), ['P7#2'], 'resta a ogni disegno (scegli una carta, riordini la mano)');
+  assert.deepEqual(lista(carteAppena(ora, mano(['P7#2', 'F4#1', 'Q9#1', 'H5#1']), new Set(['P7#2']))), ['P7#2'], 'riordinare non la spegne');
+  assert.equal(carteAppena(ora, mano(['H5#1', 'Q9#1', 'P7#2']), new Set(['P7#2'])).size, 0, 'scarti, giochi o cali una carta: si spegne');
+  assert.equal(carteAppena(ora, mano(['H5#1', 'Q9#1', 'F4#1', 'P7#2'], { tocca: false }), new Set(['P7#2'])).size, 0, 'il tuo turno finisce: si spegne');
+  assert.deepEqual(lista(carteAppena(mano(['P7#2'], { tocca: false }), mano(['P7#2']), new Set(['P7#2']))), ['P7#2'], 'non è il tuo turno e non cambia niente: resta (Briscola)');
+});
+
+test('M6: niente evidenza sulla distribuzione, su una mano tutta nuova e sulle carte tue che tornano in mano', () => {
+  assert.equal(carteAppena(null, mano(['B1', 'C3', 'D7'])).size, 0, 'schermata nuova, partita che comincia');
+  assert.equal(carteAppena(mano([]), mano(['B1', 'C3', 'D7'])).size, 0, 'Scopa, Rubamazzo: tre carte nuove a mano vuota');
+  assert.equal(carteAppena(mano(['F3#1']), mano(['H1#1', 'H2#1', 'Q4#2', 'Q7#1', 'F8#1', 'F9#2', 'P1#1', 'P5#2', 'P6#1', 'P12#2', 'J3'])).size, 0, 'Burraco: il pozzetto al volo');
+  const vecchia = ['H13#1', 'H2#1', 'Q4#2', 'Q7#1', 'F8#1', 'F9#2', 'P1#1', 'P5#2', 'P6#1', 'P12#2', 'J3'];
+  const nuova = ['H13#1', 'H3#2', 'Q5#2', 'Q8#1', 'F10#1', 'F11#2', 'P2#1', 'P7#2', 'P9#1', 'P13#2', 'J1'];
+  assert.equal(carteAppena(mano(vecchia), mano(nuova)).size, 0, 'una smazzata nuova con una carta uguale alla vecchia (due mazzi)');
+  assert.equal(carteAppena(mano(['C5']), mano(['S4'])).size, 0, 'Cucù: lo scambio della carta sola');
+  // Scala 40: i giochi preparati per l'apertura tornano in mano; la carta del pozzo, nella zona della mano, sì che è presa
+  const preparati = mano(['H5#1', 'F9#1'], { mie: ['Q2#1', 'Q3#1', 'Q4#1'] });
+  assert.equal(carteAppena(preparati, mano(['H5#1', 'F9#1', 'Q2#1', 'Q3#1', 'Q4#1'])).size, 0, 'riprendere i giochi preparati non è prendere');
+  assert.deepEqual(lista(carteAppena(mano(['H5#1', 'F9#1']), mano(['H5#1', 'F9#1', 'F12#2']))), ['F12#2'], 'la carta presa dal pozzo');
+});
+
+/** Un elemento finto: dentro = i selettori dei contenitori in cui sta (closest), classi vere. */
+function cartaFinta(k, dentro = []){
+  const cls = new Set(['carta']);
+  return { k, getAttribute: (a) => (a === 'data-card' ? k : null), closest: (sel) => (sel.split(',').some((s) => dentro.includes(s.trim())) ? {} : null),
+    classList: { contains: (c) => cls.has(c), toggle: (c, si) => (si ? cls.add(c) : cls.delete(c)), add: (c) => cls.add(c), remove: (c) => cls.delete(c) }, cls };
+}
+
+test('M6: leggiMano tiene fuori le pile (mazzo, pozzo) e le carte preparate, e sa se tocca a te', () => {
+  const carte = [cartaFinta('H5#1'), cartaFinta('F9#1'), cartaFinta('F12#2', ['[data-trascina="pozzo"]', '[data-trascina]']), cartaFinta('Q2#1', ['[data-trascina]']), cartaFinta('P1#1', ['[data-play="pozzo"]'])];
+  const pagina = { querySelectorAll: (sel) => (sel === '.tel-mano [data-card]' ? carte : []), querySelector: (sel) => (sel === '.tel-mano .momento.tocca' ? {} : null) };
+  const m = leggiMano(pagina);
+  assert.deepEqual(lista(m.mano), ['F9#1', 'H5#1']);
+  assert.deepEqual(lista(m.mie), ['F9#1', 'H5#1', 'Q2#1'], 'le carte preparate sono tue, le pile no');
+  assert.equal(m.tocca, true);
+});
+
+test('M6: play mette la classe alla carta arrivata e la toglie alla tua mossa, anche con meno movimento', () => {
+  let carte = ['H5#1', 'Q9#1', 'F4#1'].map((k) => cartaFinta(k));
+  const pagina = { querySelectorAll: (sel) => (sel === '.tel-mano [data-card]' ? carte : []), querySelector: (sel) => (sel === '.tel-mano .momento.tocca' ? {} : null) };
+  finto({ tokens: { '--dur-3': '0ms' }, meno: true });
+  try {
+    play(pagina, null, { deal: true });
+    let prima = snapshot(pagina);
+    carte = [...carte, cartaFinta('P7#2')];                // hai pescato
+    play(pagina, prima);
+    assert.deepEqual(carte.filter((c) => c.cls.has(APPENA)).map((c) => c.k), ['P7#2']);
+    prima = snapshot(pagina);
+    carte = carte.map((c) => cartaFinta(c.k));             // il disegno nuovo (morph) non ha la classe
+    play(pagina, prima);
+    assert.deepEqual(carte.filter((c) => c.cls.has(APPENA)).map((c) => c.k), ['P7#2'], 'rimessa dopo il disegno');
+    prima = snapshot(pagina);
+    carte = carte.filter((c) => c.k !== 'Q9#1');           // hai scartato
+    play(pagina, prima);
+    assert.deepEqual(carte.filter((c) => c.cls.has(APPENA)).map((c) => c.k), [], 'la tua mossa la spegne');
+    play(pagina, null, { deal: true });
+  } finally { via(); }
+});
+
+test('M6: lo stile della carta appena presa usa i token, non si anima e regge i browser delle TV', () => {
+  const c = css('apps/hub/src/cards.css');
+  const regole = [...c.matchAll(/([^{}]*\.appena-presa[^{}]*)\{([^}]*)\}/g)];
+  assert.ok(regole.length >= 2, 'la carta appena presa e la carta appena presa scelta');
+  for (const [, sel, corpo] of regole){
+    assert.match(sel, /\.tel-mano /, 'solo nella mano del telefono');
+    assert.doesNotMatch(corpo, /animation|transition|transform/, 'ferma: niente animazione, niente transform (la carta scelta ha il suo)');
+    assert.match(corpo, /var\(--oro-|var\(--attenzione\)/, 'l’oro dei token');
+  }
+  assert.match(regole[0][2], /top\s*:/, 'più alta di qualche pixel');
+  assert.doesNotMatch(c, /:has\(|color-mix\(/);
+  assert.doesNotMatch(readFileSync(new URL('games/burraco/ui.js', ROOT), 'utf8'), /bu-nuova/, 'il Burraco non ha più l’anello azzurro: vale l’evidenza di tutti');
+});

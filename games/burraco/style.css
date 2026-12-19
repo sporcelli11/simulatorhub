@@ -90,7 +90,8 @@
 .bu-fila .carta + .carta { margin-left: calc(var(--cw) * -.06); }
 .bu-fila.bu-media .carta + .carta { margin-left: calc(var(--cw) * -.3); }
 .bu-fila.bu-stretta .carta + .carta { margin-left: calc(var(--cw) * -.48); }
-.bu-fila .carta.bu-nuova { box-shadow: 0 0 0 3px var(--azzurro-300); }
+/* la carta appena pescata o presa: l'alone d'oro di tutti i giochi (cards.css, .appena-presa, M6 di motion.js); prima
+   qui c'era un anello azzurro (.bu-nuova) che si vedeva poco e restava su tutte le carte del pozzetto */
 
 /* ---- misure per contenitore ---- */
 .tv-tavolo .bu { gap: 1.4vh; }

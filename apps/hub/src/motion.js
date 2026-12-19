@@ -18,6 +18,8 @@
 //       «tocca a te», fa un solo impulso;
 //    L1 i segni sul posto (13 §5, livello 1): un conto che cresce fa un salto (--dur-ampio, curva d'enfasi), un pulsante
 //       nuovo nella barra delle azioni sale al suo posto (--dur-base).
+//    M6 la carta appena presa o pescata resta in vista nella mano (più alta, con l'alone d'oro) fino alla tua mossa
+//       (segnaAppena, più sotto).
 //    M5 e M10 sono transizioni e animazioni CSS (cards.css, partita.css); le scene degli eventi (M9) sono in scena.js.
 // Regole (13 §8): solo transform e opacity; al massimo 12 elementi in movimento per aggiornamento; niente animazioni
 // infinite; tempi dai token di tokens.css (sulla TV ×1,25, tv.css). Con prefers-reduced-motion i token valgono 0 e qui
@@ -74,6 +76,7 @@ export function morph(root, html){
   const tpl = document.createElement('template');
   tpl.innerHTML = html;
   patchChildren(root, tpl.content);
+  if (appena.size) rimettiAppena(root);   // M6: il disegno nuovo non sa quale carta è appena arrivata
 }
 
 /** Un token di durata (es. '--dur-3') in millisecondi, letto dal CSS: 0 se manca o con meno movimento. */
@@ -104,8 +107,72 @@ const partenze = new Map();
 /** La carta k parte da r ({ left, top, width, height }, coordinate dello schermo; oppure una funzione che lo dà
  *  all'istantanea, per una copia ancora in volo: null se non c'è più); r null toglie la partenza. */
 export function partenza(k, r){ if (r) partenze.set(k, r); else partenze.delete(k); }
+// M6 · la carta appena presa. Segnalazione di Sergio del 18/12/2026: «quando uno prende o pesca una carta e questa va in
+// mano, si deve rendere più evidente tra le altre». La carta che entra nella mano (dal mazzo, dagli scarti, dal pozzo, da
+// un altro giocatore) resta un poco più alta e con l'alone d'oro (cards.css, .appena-presa) finché chi la tiene non fa la
+// sua mossa (una carta lascia la mano: gioca, scarta, cala, prepara) o finisce il suo turno: non a tempo. Non si accende
+// quando la mano è tutta nuova (la distribuzione, la smazzata nuova, il pozzetto preso a mano vuota) né quando si
+// riordina. Le carte si riconoscono per identità (data-card: con due mazzi 'H13#1' e 'H13#2' sono carte diverse, e si
+// evidenzia solo la copia arrivata). morph toglie la classe, perché il disegno nuovo non la sa: la si rimette a ogni
+// disegno, come le partenze. Con meno movimento l'evidenza resta uguale: è ferma, non si anima.
+export const APPENA = 'appena-presa';
+const appena = new Set();   // le carte appena arrivate in mano (data-card)
+let manoPrima = null;       // leggiMano() all'ultima istantanea
+// le pile da cui si pesca o si prende quando stanno nella zona della mano (Scala 40, Ramino, Trentuno, Sette e mezzo): le
+// loro carte non sono ancora tue. Le altre sorgenti che si trascinano (i giochi preparati per l'apertura, le carte in
+// vendita) sono carte tue fuori dalla mano: tornando in mano non sono «appena prese»
+const PILE = '[data-trascina="mazzo"], [data-trascina="pozzo"], [data-play="pozzo"]';
+const FUORI = '[data-trascina], [data-play="pozzo"]';
+
+/** La mano disegnata in root: { mano: le carte della mano (zona .tel-mano, fuori dalle sorgenti che si trascinano),
+ *  mie: anche le tue carte preparate o in vendita in quella zona (non le pile), tocca: il momento dice «tocca a te» }. */
+export function leggiMano(root){
+  const mano = new Set(), mie = new Set();
+  for (const el of root.querySelectorAll('.tel-mano [data-card]')){
+    if (el.closest(PILE)) continue;
+    const k = el.getAttribute('data-card');
+    mie.add(k);
+    if (!el.closest(FUORI)) mano.add(k);
+  }
+  return { mano, mie, tocca: !!root.querySelector('.tel-mano .momento.tocca') };
+}
+
+/**
+ * Quali carte della mano evidenziare dopo un disegno (M6). prima, ora: leggiMano() prima e dopo (prima null: una
+ * schermata nuova, una partita che comincia). attuali: le carte evidenziate finora. → Set delle carte da evidenziare.
+ */
+export function carteAppena(prima, ora, attuali = new Set()){
+  if (!prima) return new Set();
+  const nuove = [...ora.mano].filter((k) => !prima.mie.has(k));
+  const restano = [...ora.mano].filter((k) => prima.mano.has(k)).length;
+  const uscite = [...prima.mano].filter((k) => !ora.mano.has(k)).length;
+  // carte pescate o prese, accanto a quelle che c'erano (anche se nello stesso disegno ne hai giocata una: la Briscola
+  // pesca dopo la presa): solo queste. Una mano tutta nuova, o cambiata quasi tutta (una smazzata nuova con qualche carta
+  // uguale alla vecchia, con due mazzi), è una distribuzione: niente
+  if (nuove.length && restano > uscite) return new Set(nuove);
+  // la tua mossa (una carta ha lasciato la mano), il tuo turno finito, una mano nuova: l'evidenza si spegne
+  if (nuove.length || uscite || (prima.tocca && !ora.tocca)) return new Set();
+  return new Set([...attuali].filter((k) => ora.mano.has(k)));   // altrimenti resta (anche se riordini la mano)
+}
+
+/** Rimette la classe alle carte appena arrivate e la toglie alle altre (dopo morph, che non la sa). */
+function rimettiAppena(root){
+  for (const el of root.querySelectorAll('.tel-mano [data-card]')){
+    const si = appena.has(el.getAttribute('data-card')) && !el.closest(FUORI);
+    if (si !== el.classList.contains(APPENA)) el.classList.toggle(APPENA, si);
+  }
+}
+/** Dopo un disegno: le carte appena arrivate in mano rispetto all'ultima istantanea (prima null: si azzera). */
+function segnaAppena(root, prima){
+  const nuove = carteAppena(prima, leggiMano(root), appena);
+  appena.clear();
+  for (const k of nuove) appena.add(k);
+  rimettiAppena(root);
+}
+
 /** Dove stanno adesso le carte (per identità), chi doveva giocare, chi prende e che cosa dice il momento. */
 export function snapshot(root){
+  manoPrima = leggiMano(root);               // M6, anche con meno movimento
   const at = new Map();
   if (reduce() || !durata('--dur-3')) return at;
   for (const el of root.querySelectorAll('[data-card]')){
@@ -183,6 +250,7 @@ function vaVia(o, verso, d4){
  * deal: true quando la schermata è nuova (inizio di una partita): le carte entrano a ondate dal mazzo (M3).
  */
 export function play(root, before, { deal = false } = {}){
+  segnaAppena(root, deal || !before ? null : manoPrima);   // M6, anche con meno movimento
   if (reduce() || !Element.prototype.animate) return;
   const d2 = durata('--dur-2'), d3 = durata('--dur-3'), d4 = durata('--dur-4');   // alias di base, ampio, lungo
   if (!d3) return;   // token a 0: niente movimento
