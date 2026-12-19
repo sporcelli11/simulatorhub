@@ -60,6 +60,8 @@ export const TESTI = Object.freeze({
     'Il tavolo si cancella dal server, con tutto quello che contiene, quando nessuno è più collegato e da 6 ore nessuno fa niente.',
     'Se entri in una lega tra amici, la lega tiene il tuo nome, i tuoi punti e la stessa impronta, e gli altri della lega vedono nome e punti. La lega si cancella al più tardi 30 giorni dopo la fine. Una lega sempre aperta si cancella dopo 90 giorni senza partite.',
     'Desco è ospitato da Cloudflare. A ogni richiesta Cloudflare registra alcuni dati tecnici, tra cui il tuo indirizzo IP, e li tiene al massimo 7 giorni. I suoi server possono trovarsi anche fuori dall’Unione europea.',
+    'Per capire quante persone arrivano e quante partite si giocano, Desco tiene dei conteggi: le visite, il social o l’invito da cui arrivano, i tavoli aperti, le partite cominciate e finite, con il gioco e quanti giocano. Sono solo numeri totali, senza il tuo nome, senza il tuo indirizzo IP e senza un codice che ti riconosce, e per farli non si salva niente sul telefono. Restano 3 mesi su Cloudflare.',
+    'Il sito usa anche Cloudflare Web Analytics, che conta le pagine viste, il sito da cui arrivi, il paese e il tipo di dispositivo e di browser, e misura quanto è veloce la pagina. Non usa cookie e non salva niente sul telefono.',
     'Se colleghi la TV con Chromecast da un telefono Android, il telefono e la TV scaricano un programma di Google. Google vede il loro indirizzo IP.',
   ] },
 });
@@ -75,6 +77,7 @@ export const TESTI_ACCOUNT = Object.freeze({
     'Della password conserviamo solo un’impronta, non la password in chiaro.',
     'Le email con le novità di Desco arrivano solo se le chiedi, e dal profilo puoi smettere quando vuoi.',
     'Un account che non conferma l’email entro 7 giorni si cancella da solo.',
+    'Anche le registrazioni e le email confermate si contano solo come numeri totali, senza sapere di chi sono.',
     'Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.',
     'I dati dell’account stanno in un database di Neon, su server a Francoforte, in Germania.',
     'Le email per confermare l’indirizzo e per cambiare la password le manda Cloudflare.',

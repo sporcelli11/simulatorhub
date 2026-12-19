@@ -32,6 +32,7 @@
     "db:indietro": "node services/db/src/cli.js indietro",
     "db:locale": "tools/db/pg-locale.sh",
     "testi:estrai": "node tools/testi/estrai.mjs",
+    "statistiche": "node tools/statistiche/leggi.mjs",
     "agenti:leggi": "node tools/agenti/hub.mjs leggi",
     "agenti:nuovo": "node tools/agenti/hub.mjs nuovo",
     "agenti:stato": "node tools/agenti/hub.mjs stato",

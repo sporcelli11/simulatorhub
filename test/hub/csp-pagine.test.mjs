@@ -16,7 +16,9 @@ const direttiva = (nome) => CSP.split(';').map((d) => d.trim().split(/\s+/)).fin
 test('la CSP: script solo dal sito, senza eccezioni per script nella pagina o eval', () => {
   // più solo gli script di Google Cast (cast.js: mittente su Android e ricevitore sulla TV) e di Turnstile, la verifica
   // che dall'altra parte ci sia una persona quando si chiede il codice per entrare (conto.js, solo con gli account accesi)
-  assert.deepEqual(direttiva('script-src'), ["'self'", 'https://www.gstatic.com', 'https://challenges.cloudflare.com']);
+  // gstatic: Google Cast; challenges: Turnstile; cloudflareinsights: Cloudflare Web Analytics, che Cloudflare aggiunge da
+  // sé alle pagine (statistiche, docs/piattaforma/11-statistiche.md; era l'unica violazione segnalata, 19/12/2026)
+  assert.deepEqual(direttiva('script-src'), ["'self'", 'https://www.gstatic.com', 'https://challenges.cloudflare.com', 'https://static.cloudflareinsights.com']);
   assert.deepEqual(direttiva('frame-src'), ['https://challenges.cloudflare.com']);
   assert.deepEqual(direttiva('default-src'), ["'self'"]);
   assert.deepEqual(direttiva('object-src'), ["'none'"]);

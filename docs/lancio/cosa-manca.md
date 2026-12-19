@@ -35,10 +35,12 @@ Nel codice non manca niente di bloccante. Mancano questi passi:
 |---|---|---|---|---|
 | 1.1 | Sergio | Prove sui dispositivi veri (piano §3 C): TV con il browser e QR, due telefoni, un iPhone, un invito da un'altra rete | 30 min | Sì |
 | 1.2 | Sergio | Ricevitore Cast: indirizzo `https://desco.games/?ricevitore=cast` e «Publish» nella console di Google Cast (piano §3 A3) | 15 min più l'attesa di Google | No: senza, i video mostrano la TV con il browser |
-| 1.3 | Sergio | Pannello Cloudflare: Web Analytics e Zaraz spenti sul dominio; che cosa scrive Workers Logs (c'è l'IP?). Il 19/12 lo script di Web Analytics arriva nella pagina (la CSP lo blocca): Web Analytics è acceso | 5 min | Sì, per l'informativa |
+| 1.3 | Sergio | Cloudflare Web Analytics è acceso (dal 18/12) ed è dichiarato il 19/12 nell'informativa, su Iubenda e nella CSP. Decidere se tenerlo o spegnerlo (pannello Cloudflare › Web Analytics › Manage site › Disable) dopo il punto A1 di `docs/legale/punti-per-il-legale.md`. Workers Logs tiene l'IP 7 giorni: dichiarato, la query è nascosta | 5 min | No |
 | 1.4 | Sergio | Giorno del primo post e via alla campagna | una scelta | Sì |
 | 1.5 | Agente, poi Sergio | Strategia social e carosello di lancio (in corso), stima dei crediti di Higgsfield da approvare | | Sì |
 | 1.6 | Sergio | Sentire un legale sulle persone generate con l'AI nei film (G25). Minori: deciso il 19/12, giocano tutti, per registrarsi 14 anni | | Consigliato prima dei film con persone generate |
+| 1.7 | Agente | Statistiche senza dati personali (`docs/piattaforma/11-statistiche.md`, `npm run statistiche`), link brevi `desco.games/ig`, `/tt`, `/fb`, `/yt`, `/wa`, anteprima dei link (`anteprima.jpg`), elenco unico per il legale (`docs/legale/punti-per-il-legale.md`) | Fatto il 19/12 | No |
+| 1.8 | Sergio | Pacchetto del primo post (`docs/campagna/social/lancio-20-12.md`, §E: le approvazioni in ordine) | | Sì |
 
 ## 2. Account accesi in produzione (accesi il 19/12/2026)
 

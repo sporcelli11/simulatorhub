@@ -1,0 +1,108 @@
+# Punti per il legale (elenco unico)
+
+Ultimo aggiornamento: 19/12/2026. Questo file raccoglie in un posto solo le domande che un avvocato deve guardare.
+Non è un parere: chi lo ha scritto non è un avvocato. Ogni punto dice che cosa fa Desco oggi (verificato nel codice o
+sul sito pubblicato), che cosa chiedere e dove sono i dettagli.
+
+Stato: il 19/12/2026 un amico legale di Sergio ha letto informativa e termini e ha detto che **per ora vanno bene
+così** (a voce, non per iscritto). Le domande qui sotto restano aperte per una rilettura vera.
+
+## A. Statistiche, cookie e strumenti di misura (nuovi del 19/12/2026)
+
+1. **Cloudflare Web Analytics: serve il consenso?**
+   - Che cosa fa: Cloudflare lo ha acceso da solo sul dominio dal 18/12/2026. Una riga di script
+     (`static.cloudflareinsights.com/beacon.min.js`) gira nella pagina, legge i tempi di caricamento del browser e manda
+     a `desco.games/cdn-cgi/rum` le pagine viste, il sito di provenienza, il paese, il tipo di dispositivo e di browser.
+   - Verificato sul sito il 19/12: non scrive cookie, localStorage, sessionStorage né IndexedDB. Cloudflare dichiara
+     che non raccoglie dati personali dei visitatori e che non registra la parte dell'indirizzo dopo il «?»
+     (documentazione di Cloudflare, non verificabile da qui).
+   - Oggi è dichiarato nell'informativa dell'app («I tuoi dati in breve») e su Iubenda (servizio «Cloudflare Web
+     Analytics», luogo del trattamento USA).
+   - **Domanda**: basta l'informativa (strumento di misura senza identificativi, come le statistiche aggregate delle
+     linee guida del Garante del 10/06/2021) o serve un consenso prima di caricarlo (art. 122 del Codice privacy;
+     linee guida EDPB 2/2023 sull'art. 5(3) della direttiva ePrivacy, che considerano anche gli script che leggono dati
+     dal dispositivo)? Se serve il consenso, la scelta più semplice è spegnerlo (pannello di Cloudflare, un clic, si può
+     riaccendere): i conteggi del punto 2 bastano per la campagna.
+2. **Conteggi di Desco (Workers Analytics Engine): sono davvero fuori dal GDPR?**
+   - Che cosa fa: il server conta visite, social o invito da cui si arriva, tavoli aperti, partite cominciate e finite,
+     gioco, numero di persone e di computer al tavolo, registrazioni ed email confermate. Ogni conteggio è un punto con
+     parole fisse e numeri; **niente** IP, user agent, nome, id dell'account, codice del tavolo o identificativo della
+     persona. Restano 3 mesi su Cloudflare. Sul telefono non si salva niente: la campagna arriva dal link (`utm_*`) e
+     resta nella memoria della pagina finché è aperta.
+   - Dettagli: `docs/piattaforma/11-statistiche.md` §2 e §5, codice in `services/api/src/statistiche.js`.
+   - **Domanda**: con questi campi i dati sono anonimi (considerando 26 del GDPR) anche quando i numeri sono piccoli
+     (per esempio una sola registrazione in un giorno da un certo link)? Serve dirlo nell'informativa come oggi o basta
+     meno?
+3. **Registro delle richieste (Workers Logs, 7 giorni): base giuridica e trasferimento.**
+   - Che cosa fa: Cloudflare tiene per 7 giorni ogni richiesta al server con indirizzo IP, città e coordinate
+     approssimate, rete (ASN), user agent e indirizzo. Dal 19/12/2026 la parte dopo il «?» degli indirizzi è nascosta
+     (`redact_query_string`). Serve per trovare errori e abusi. È nell'informativa dell'app.
+   - **Domande**: va bene l'interesse legittimo alla sicurezza (art. 6.1.f) per 7 giorni? Il trasferimento negli USA è
+     coperto dal DPA di Cloudflare e dal Data Privacy Framework (da verificare: Cloudflare risulta certificata, non
+     controllato da qui)? Va scritto altro nell'informativa?
+4. **Banner dei cookie: serve?**
+   - Oggi Desco **non ha** un banner: i cookie sono solo quelli tecnici dell'account (`tavolata.session_token`, HttpOnly,
+     Secure, SameSite=Lax); nella pagina per registrarsi gira Turnstile di Cloudflare contro i robot (che cosa scrive nel
+     browser non è controllato); sul telefono restano nome, animale, preferenze e cammino, tutto per far funzionare il
+     gioco. Iubenda ha la «cookie solution» ma non è installata sul sito.
+   - **Domanda**: con quello che c'è oggi (e con Web Analytics, punto 1) basta l'informativa estesa senza banner?
+5. **Link brevi per i profili social** (`desco.games/ig`, `/tt`, `/fb`, `/yt`, `/wa`): rimandano alla pagina con la
+   campagna nel link e non scrivono niente. **Domanda**: nessuna nuova, salvo il punto 2.
+
+## B. Account, minori e termini d'uso
+
+Già scritti per esteso in `docs/legale/termini-d-uso.md` §5 (P1, P2, P3). In breve:
+
+6. **Indirizzo del titolare** (art. 7 D.Lgs. 70/2003, art. 13 GDPR): oggi è piazza della Repubblica, 76125 Trani (BT),
+   senza numero civico. Va bene così o serve l'indirizzo completo o un domicilio eletto?
+7. **Minori**: giocano tutti, per registrarsi servono almeno 14 anni (art. 2-quinquies del Codice privacy). Un minore
+   di 18 anni può accettare da solo i termini? L'ospite di ogni età senza account va bene così?
+8. **DSA**: Desco ospita nomi al tavolo, nomi delle leghe e parole scritte da chi gioca. Bastano l'email come punto di
+   contatto e la procedura «Segnalazioni e decisioni» dei termini?
+9. **Clausole verso i consumatori** (art. 33 del Codice del consumo): responsabilità, modifiche e chiusura del servizio,
+   sospensione dell'account, nuova accettazione quando cambiano i termini.
+10. **Contratto di servizi digitali pagato con i dati** (D.Lgs. 173/2021, non letto): che cosa cambia nei termini?
+11. **Gettoni e Descoin**: il testo tiene Desco fuori dal gioco con vincita in denaro? Che cosa va aggiunto prima di
+    vendere qualcosa (G19: qualsiasi cosa che muove denaro passa prima da un legale)?
+12. **Risoluzione delle controversie** dopo la fine della piattaforma ODR.
+13. **Iubenda**: con il piano di oggi (Essentials) non si possono generare i termini (serve Advanced) né aggiungere
+    servizi personalizzati (Neon, email di Cloudflare, controllo delle password su HIBP), che oggi sono scritti solo
+    nell'informativa dell'app. **Domanda**: basta così o serve il piano superiore?
+
+## C. Fornitori e documenti del titolare
+
+14. **Contratti con i fornitori (art. 28 GDPR)**: Cloudflare (sito, server, tavoli in UE, email, Turnstile, statistiche,
+    registro), Neon (database in UE), GitHub (backup cifrati, pulizia notturna). Sergio deve accettare o scaricare i
+    loro DPA? Elenco in `docs/piattaforma/07-dati-personali.md` §5.
+15. **Registro dei trattamenti (art. 30)**: per una persona sola senza dipendenti serve? Il file
+    `docs/piattaforma/07-dati-personali.md` può fare da base.
+16. **Valutazione d'impatto**: non sembra necessaria (niente dati particolari, niente profilazione, niente decisioni
+    automatiche), ma va confermato, anche per i minori dai 14 anni.
+
+## D. Campagna social (primo post previsto domenica 20/12/2026)
+
+Dettagli in `docs/campagna/social/lancio-20-12.md` §C.11 e in
+`docs/organizzazione/consegne/legale/controllo-materiali.md`.
+
+17. **Persone generate con l'AI nei video** (G25): il film 1 «Ne manca una» ha adulti e un bambino generati, voce e
+    musica generate. Esce con l'etichetta AI della piattaforma e la riga «Scene create con l’AI. Le schermate di Desco
+    sono vere.». **Domande**: va bene il bambino generato in un video promozionale? L'etichetta e la riga bastano
+    (AI Act, art. 50, obblighi di trasparenza in vigore dal 2/8/2026, da verificare sul testo; regole delle
+    piattaforme)? Per i materiali nuovi è già deciso: solo adulti generati.
+18. **«Oggi si gioca gratis.»**: la frase è ammessa solo nella risposta al commento «Quanto costa?» e solo con il sì di
+    un legale e di Sergio. Con la monetizzazione prevista (G19), al presente e senza promesse sul futuro, è corretta
+    verso i consumatori (pratiche commerciali, art. 20-23 del Codice del consumo; l'elenco nero vieta «gratuito» se poi
+    si paga per l'essenziale)?
+19. **Risposte ai commenti** su sicurezza e dati: «Le tue carte le vedi solo tu», «Al tavolo entra chi ha il codice o
+    il link che mandi tu». Sono vere (controllate nel codice e nelle prove), ma vanno lette come affermazioni
+    pubblicitarie.
+20. **Musica e voce generate** con Higgsfield: licenza d'uso commerciale secondo i termini di Higgsfield (registro di
+    VIS). Da confermare con il piano di Sergio.
+
+## E. Che cosa NON è stato fatto (e perché)
+
+- Nessuna clausola nuova inventata: i testi aggiunti il 19/12 descrivono solo quello che fa il codice.
+- Nessuna certificazione o garanzia di conformità è scritta da nessuna parte.
+- La Content Security Policy resta in prova (`Report-Only`): renderla obbligatoria è una scelta di sicurezza, non
+  legale, e va provata prima sulla TV e su Cast.
+- Web Analytics resta acceso finché Sergio (sentito il legale, punto 1) non decide.

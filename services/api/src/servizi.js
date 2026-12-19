@@ -2,6 +2,7 @@
 // Better Auth sopra quel client, la sessione letta una volta sola, gli eventi di sicurezza da scrivere.
 // Nel Worker la stringa di connessione viene da Hyperdrive (binding HYPERDRIVE, senza cache); niente pool globale
 // fra richieste: Hyperdrive tiene già le connessioni calde verso Postgres.
+import { conta } from './statistiche.js';
 import { sql } from 'kysely';
 import { creaDb } from '../../db/src/connessione.js';
 import { creaAuth, ruoliDi } from './auth.js';
@@ -41,6 +42,11 @@ export function creaServizi({ fetch = globalThis.fetch } = {}){
       async chiudi(){
         try {
           while (lavori.length) await Promise.all(lavori.splice(0));
+          // statistiche: solo quante registrazioni e quante email confermate, senza chi (statistiche.js)
+          for (const e of stato.eventi){
+            if (e.kind === 'registrazione') conta(c.env, 'registrazione', { modo: e.detail?.modo });
+            else if (e.kind === 'email_confermata') conta(c.env, 'conferma');
+          }
           if (stato.eventi.length){
             const ipHash = await improntaIp(c.ip, c.config.auth.segreto);
             for (const e of stato.eventi){

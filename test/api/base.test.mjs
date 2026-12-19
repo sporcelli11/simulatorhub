@@ -145,7 +145,9 @@ test('pagine: _headers con CSP (in sola segnalazione, raccolta su /api/csp), HST
   const csp = righe['content-security-policy-report-only'];
   assert.ok(csp, 'CSP in sola segnalazione');
   const dir = Object.fromEntries(csp.split(';').map((d) => d.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
-  assert.deepEqual(dir['script-src'], ["'self'", 'https://www.gstatic.com', 'https://challenges.cloudflare.com']);   // Google Cast (cast.js) e Turnstile (conto.js, solo con gli account accesi)
+  // Google Cast (cast.js), Turnstile (conto.js, solo con gli account accesi) e Cloudflare Web Analytics (lo aggiunge
+  // Cloudflare alle pagine: docs/piattaforma/11-statistiche.md)
+  assert.deepEqual(dir['script-src'], ["'self'", 'https://www.gstatic.com', 'https://challenges.cloudflare.com', 'https://static.cloudflareinsights.com']);
   assert.deepEqual(dir['object-src'], ["'none'"]);
   assert.deepEqual(dir['frame-ancestors'], ["'none'"]);
   assert.deepEqual(dir['report-uri'], ['/api/csp']);

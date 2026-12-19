@@ -12,18 +12,67 @@ cambia: gli account stanno per accendersi).
 Le prove sono «L0» quando le dice il codice e le prove automatiche, «L2» quando sono state viste su telefoni e TV veri
 di Sergio. Nulla qui è provato su iPhone (L4).
 
-## 1. Lo stato del sito oggi (19/12/2026)
+## 1. Lo stato del sito oggi (19/12/2026 sera, HEAD `6501bca`)
+
+Riscritto da SOC il 19/12/2026 sera leggendo il ramo `claude/zealous-cannon-z8icw1` (HEAD `6501bca`) e il diario fino
+al passo 131. **Da stamattina è cambiata una cosa grossa: gli account sono accesi in produzione.** Le sezioni sotto
+sono del mattino: dove dicono il contrario vale questa sezione (tabella «Che cosa cambia nelle sezioni sotto»).
 
 | Fatto | Prova | Livello |
 |---|---|---|
 | Il sito è `desco.games`; `www.desco.games` rimanda lì. Il vecchio indirizzo provvisorio rimanda le pagine a `desco.games` e non va mai mostrato. | `wrangler.jsonc` (`INDIRIZZO_PUBBLICO`), `docs/AGENT_HANDOFF.md` passi 116 e 124 | L2 |
 | Si lancia solo il sito, senza app negli store (G24). | `docs/DECISIONI.md` G24 | decisione |
-| In produzione **gli account sono spenti** (`ACCOUNTS: spenti`); sono accesi solo nella prova (staging). | `wrangler.jsonc`, ambiente di produzione e `env.staging` | L0 |
-| Con gli account spenti chiunque apre un tavolo, anche con gli amici, senza registrarsi. | `services/table/src/apertura.js` (`decidiTavolo`, apertura «liberi» quando gli account sono spenti) | L0 |
-| Sergio vuole accendere gli account presto (bacheca del 18/12): da quel momento **chi apre un tavolo con gli amici deve avere un account** (G26); chi gioca da solo o entra con un codice no. | `docs/DECISIONI.md` G26, `apertura.js` (`modo 'amici'` senza account → `serve-account`) | decisione, non ancora acceso |
+| **Dal 19/12 gli account sono accesi in produzione** (`ACCOUNTS: accesi`, accesso su `https://desco.games`, Turnstile, email da `noreply@desco.games`). | `wrangler.jsonc`, `vars` di produzione; `docs/AGENT_HANDOFF.md` passo 130 (commit `6209320`) | L0; il percorso vero su telefoni veri **non è provato** (`docs/lancio/cosa-manca.md` 2.1, «Da fare») |
+| **Chi apre un tavolo «Con gli amici» deve avere un account** (G26). Senza, il server risponde «serve un account» e il telefono apre il foglio con «Accedi» e «Registrati». `TAVOLI_APERTURA` non è impostato, quindi vale «account». | `services/table/src/apertura.js` (`decidiTavolo`, righe 29-30), commento in `wrangler.jsonc` riga 18; `apps/hub/src/net.js` (`serve-account`) | L0 |
+| **Chi gioca contro il computer senza account** gioca subito: il server gli apre un tavolo da solo. | `apertura.js` (`solo: apertura === 'account' && !utente`), `apps/hub/src/main.js` (`createTableOnline('computer')`, e il tavolo in casa se la rete manca) | L0 |
+| **Chi si siede al tavolo di un altro non ha bisogno dell'account**: codice, QR o link, poi nome e animale. Anche il giro di prova si fa senza account. | `apps/hub/src/conto.js` riga 291 («Per aprire un tavolo con gli amici serve un account. Per sederti al tavolo di un altro non serve.»), `apps/hub/src/termini.js` riga 29 | L0 |
+| L'account si crea dai 14 anni; a Desco possono giocare tutti, a ogni età. | `apps/hub/src/termini.js` righe 32 e 36 | L0 |
+| La conferma dell'email non ferma niente: si aprono tavoli subito. Le partite entrano nelle statistiche dell'account solo con l'email confermata; un account che non conferma entro 7 giorni si cancella. | `CLAUDE.md` (account), `apps/hub/src/conto.js` (`TESTI_ACCOUNT`) | L0 |
+| In alto nella Home c'è un'icona sola: «Accedi» o, da dentro, «Profilo». Toccando l'animale nel profilo si apre «Il tuo animale». | `apps/hub/src/menu.js` (`tondoProfilo`), commit `6501bca`; diario passo 128 | L0 |
+| **La TV con il browser si collega con un codice.** Sulla TV si apre `desco.games` e si tocca «Usa questo schermo come TV» (il pulsante non compare sotto i 600 pixel). La TV mostra «Collega questa TV», un codice di 4 lettere valido 10 minuti, un QR e «Hai il codice del tavolo?». | `apps/hub/src/abbina.js` (righe 3, 141, 149), `apps/hub/src/menu.js`, `apps/hub/src/main.js` (`#/abbina` con gli account accesi) | L0 e L1 (`tools/e2e/hub-account-vero.mjs`, con una TV Samsung simulata); **non provato su una TV vera con gli account accesi** |
+| Sul telefono di chi ha aperto il tavolo, «Collega la TV» chiede «Scrivi il codice della TV» e ricorda «Sulla TV apri desco.games e tocca «Usa questo schermo come TV».»; sotto c'è il link «Chromecast o AirPlay». | `apps/hub/src/menu-tavolo.js` (`collegaTvHTML`, righe 86-92) | L0, L1 |
+| Il ricevitore Chromecast **non risulta pubblicato**: nel diario fino al passo 131 non c'è, e in `cosa-manca.md` la pubblicazione è ancora un compito di Sergio (1.2). Non si promette. | `apps/hub/src/cast.js` (`CAST_APP_ID` 6FCB88E9), `docs/lancio/cosa-manca.md` 1.2 | non pubblicato |
+| Cloudflare Web Analytics risulta acceso sul dominio (pagine viste, provenienza, dispositivo; senza cookie). Se conta davvero non l'ho visto. | `docs/lancio/cosa-manca.md` 1.3, diario passo 131; `apps/public/_headers` (CSP in sola segnalazione) | da controllare nel pannello |
+| I contatori di Desco per campagna (visite, tavoli, partite cominciate e finite, registrazioni, conferme) e gli indirizzi brevi `desco.games/ig`, `/tt`, `/fb`, `/yt` li sta scrivendo il coordinatore: **non sono pubblicati**. | Cartella di lavoro del 19/12 sera: `services/api/src/statistiche.js`, `services/signal/src/worker.js` (`INDIRIZZI_BREVI`), `apps/public/presto.js` | non pubblicato |
+| Nella pagina del sito mancano l'immagine per l'anteprima dei link (`og:image`) e l'indirizzo canonico: su WhatsApp il link esce senza immagine. | `apps/hub/index.html` | L0 |
 
-Conseguenza per i testi: «senza account» si può scrivere solo per **chi entra al tavolo** e per **chi gioca da solo**,
-non per chi apre il tavolo, perché fra pochi giorni non sarà più vero per lui.
+**Il percorso vero per giocare insieme con la TV, oggi** (L0 e L1, da provare su dispositivi veri prima di
+scriverlo in un post):
+
+1. Sul telefono scegli il gioco e tocchi «Con gli amici». Se non sei dentro, «Accedi» o «Registrati».
+2. Sulla TV o sul computer collegato alla TV apri `desco.games` e tocchi «Usa questo schermo come TV»: compare il
+   codice.
+3. Sul tuo telefono tocchi «Collega la TV» e scrivi il codice.
+4. Gli altri inquadrano il QR sulla TV, scrivono il nome, scelgono l'animale e si siedono.
+5. Il capotavola tocca «Via!».
+
+**Conseguenza per i testi.**
+
+- «Senza account» si scrive solo per **chi gioca contro il computer**, per **chi si siede al tavolo di un altro** e per
+  il giro di prova. Per chi apre il tavolo con gli amici si scrive, in una riga: «Per aprire il tavolo con gli amici
+  serve un account, per sedersi bastano un nome e un animale.»
+- «Non ti registri» e «non serve un account», detti a tutti, **non sono più veri**: valgono come errore anche nei testi
+  già scritti (`consegne/social/testi-primi-post.md`, `apertura-canali.md`, `strategia-instagram.md` §8 cartello 5,
+  `consegne/marketing/posizionamento.md` §1 e §4).
+- I passi con il codice della TV si scrivono **solo dopo** che Sergio li ha fatti su una TV vera con gli account
+  accesi.
+- Niente Chromecast, niente iPhone, niente AirPlay, niente gioco fra reti diverse: come prima.
+- I giorni del lancio e i testi pronti sono in `docs/campagna/social/lancio-20-12.md`.
+
+**Che cosa cambia nelle sezioni sotto** (scritte stamattina con gli account spenti; non le riscrivo qui, vale questa
+tabella):
+
+| Sezione | Che cosa dice | Che cosa è vero oggi |
+|---|---|---|
+| §3 «Oggi, con gli account spenti» | La TV apre il tavolo e mostra «Siediti al tavolo»; chiunque apre un tavolo | Con gli account accesi la TV con il browser mostra «Collega questa TV» e il codice; il tavolo lo apre dal telefono chi ha l'account (percorso qui sopra). Il percorso del mattino era stato provato da Sergio il 14/12 e il 18/12; quello di oggi **no** |
+| §3 «Dal telefono verso la TV» | L'abbinamento con il codice «esiste solo con gli account accesi» | Adesso esiste in produzione (L0, L1). Chromecast e AirPlay restano non pubblicati o non provati |
+| §5, ultima riga | «Se qualcuno si scollega, dopo 60 secondi il computer gioca al suo posto» | È un'**opzione del tavolo, spenta all'inizio**: in «Se qualcuno si scollega» è scelto «Aspettiamo»; il capotavola può scegliere «Dopo un minuto gioca il computer», e solo allora il computer gioca al posto di chi manca. Si dice così, o non si dice. Prova: `services/table/src/table.js` (righe 62-64, `table.sostituto`), `apps/hub/src/regole.js` (righe 130-136) |
+| §10 «L'ospite dà solo un nome e sceglie un animale» | Vale per tutti | Vale per l'ospite. Chi si registra compila il modulo dell'account (nome, cognome, data di nascita, sesso, nazionalità, città, email, password, consensi; G27) |
+| §11 «L'account (quando sarà acceso)» | Spento in produzione, non si nomina | **È acceso.** Nei post si nomina in una riga sola, come sopra, senza promettere niente su ciò che dà (classifiche, Descoin e leghe con l'account restano spente o «in arrivo») |
+| §13, prima riga | L'abbinamento c'è solo con gli account accesi | L'abbinamento c'è; «colleghi la TV dal telefono» resta da non scrivere finché il percorso non è provato su una TV vera. «Trasmetti con Chromecast» resta vietato |
+| §13, riga «Senza account» | Già giusta | Resta |
+| §14 «Verificato» | «account spenti in produzione, apertura libera dei tavoli» | Superato: account accesi, apertura con l'account (L0). «Sostituzione dopo 60 secondi» va letta come opzione spenta all'inizio |
+| §14 «Non verificato» | Manca il percorso con gli account | Si aggiungono: registrazione con Turnstile ed email di conferma su telefoni veri, apertura del tavolo con l'account, abbinamento della TV con il codice su una TV vera, ospite che entra con il QR, Desco dentro il browser di Instagram e di TikTok, Web Analytics e contatori di Desco |
 
 ## 2. Che cos'è e dove si apre
 

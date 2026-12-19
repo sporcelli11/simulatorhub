@@ -23,7 +23,9 @@ test('aprire un tavolo: POST /api/tavoli con { modo }; 401 serve-account e 429 h
   assert.equal(await createTableOnline('computer'), 'ABCDE');
   assert.equal(chiamate[0][0], '/api/tavoli');
   assert.equal(chiamate[0][1].method, 'POST');
-  assert.deepEqual(JSON.parse(chiamate[0][1].body), { modo: 'computer' });
+  const { primo, ...corpo } = JSON.parse(chiamate[0][1].body);
+  assert.deepEqual(corpo, { modo: 'computer' });
+  assert.ok(primo === true || primo === undefined, 'primo: true solo sul primo tavolo della pagina (statistiche)');
   await assert.rejects(createTableOnline(), (e) => e.codice === 'serve-account');
   assert.deepEqual(JSON.parse(chiamate[1][1].body), { modo: 'amici' }, 'di base con gli amici');
   await assert.rejects(createTableOnline('amici'), (e) => e.codice === 'troppe-richieste' && /Riprova tra un minuto/.test(e.message));

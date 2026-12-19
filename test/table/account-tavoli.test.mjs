@@ -21,8 +21,10 @@ const ciao = (t, att, name, key, online) => handle(t, att, { t: 'ciao', name, ke
 test('apertura: il modo dal corpo (vuoto = amici) e la decisione per liberi e account', () => {
   assert.deepEqual(leggiModo(''), { modo: 'amici' }, 'le pagine di prima non mandano niente');
   assert.deepEqual(leggiModo(undefined), { modo: 'amici' });
-  assert.deepEqual(leggiModo('{"modo":"computer"}'), { modo: 'computer' });
-  assert.deepEqual(leggiModo('{}'), { modo: 'amici' });
+  assert.deepEqual(leggiModo('{"modo":"computer"}'), { modo: 'computer', campagna: '', primo: false });
+  assert.deepEqual(leggiModo('{}'), { modo: 'amici', campagna: '', primo: false });
+  assert.deepEqual(leggiModo('{"modo":"amici","campagna":"s=instagram&c=lancio","primo":true}'), { modo: 'amici', campagna: 's=instagram&c=lancio', primo: true }, 'la campagna delle statistiche passa (la pulisce il Worker)');
+  assert.deepEqual(leggiModo('{"campagna":42,"primo":"si"}'), { modo: 'amici', campagna: '', primo: false });
   assert.deepEqual(leggiModo('{"modo":"tutti"}'), { status: 400, error: 'modo' });
   assert.deepEqual(leggiModo('[1]'), { status: 400, error: 'json' });
   assert.deepEqual(leggiModo('{'), { status: 400, error: 'json' });

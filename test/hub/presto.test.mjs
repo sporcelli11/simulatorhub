@@ -9,19 +9,21 @@ import vm from 'node:vm';
 const leggi = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const PRESTO = leggi('apps/public/presto.js');
 
-/** Fa girare presto.js come nella pagina, con una rete finta. */
-function gira({ search = '', fetch = true } = {}){
-  const chiamate = [];
-  const finestra = { location: { search }, Date };
+/** Fa girare presto.js come nella pagina, con una rete finta. tipo: come si è aperta la pagina (Navigation Timing). */
+function gira({ search = '', hash = '', fetch = true, tipo = 'navigate', storia = true } = {}){
+  const chiamate = [], barra = [];
+  const finestra = { location: { search, hash, pathname: '/' }, Date,
+    performance: { getEntriesByType: (t) => (t === 'navigation' ? [{ type: tipo }] : []) } };
+  if (storia) finestra.history = { state: null, replaceState: (st, titolo, url) => barra.push(url) };
   if (fetch) finestra.fetch = (url, o) => { chiamate.push([url, o]); return Promise.resolve({ status: 401 }); };
   finestra.window = finestra;
   vm.runInNewContext(PRESTO, finestra);
-  return { finestra, chiamate };
+  return { finestra, chiamate, barra };
 }
 
 test('presto.js: /api/stato e /api/io partono subito, con i cookie del sito e la risposta in JSON', () => {
   const { finestra, chiamate } = gira();
-  assert.deepEqual(chiamate.map(([u]) => u), ['/api/stato', '/api/io']);
+  assert.deepEqual(chiamate.map(([u]) => u), ['/api/stato?v=1&a=diretto', '/api/io']);
   for (const [, o] of chiamate){ assert.equal(o.credentials, 'same-origin'); assert.equal(o.headers.accept, 'application/json'); }
   const p = finestra.__descoPresto;
   assert.ok(p.stato && p.io && typeof p.quando === 'number');
@@ -54,4 +56,50 @@ test('_headers: i file con l’impronta nel nome restano un anno nella cache del
   const i = righe.findIndex((r) => r.trim() === '/assets/*');
   assert.ok(i >= 0, 'una regola per /assets/*');
   assert.equal(righe[i + 1].trim(), 'Cache-Control: public, max-age=31536000, immutable');
+});
+
+// ---------- statistiche (docs/piattaforma/11-statistiche.md) ----------
+
+test('presto.js: la campagna del link va con /api/stato in forma breve, resta in memoria e si toglie dalla barra', () => {
+  const { finestra, chiamate, barra } = gira({ search: '?utm_source=instagram&utm_medium=storia&utm_campaign=lancio&t=1', hash: '#/gioca' });
+  assert.equal(chiamate[0][0], '/api/stato?v=1&a=campagna&s=instagram&m=storia&c=lancio');
+  assert.equal(finestra.__descoCampagna, 's=instagram&m=storia&c=lancio', 'solo nella memoria della pagina: la manda net.js all’apertura di un tavolo');
+  assert.deepEqual(barra, ['/?t=1#/gioca'], 'gli altri parametri e la rotta restano');
+  assert.equal(finestra.localStorage, undefined, 'niente sul telefono');
+});
+
+test('presto.js: un link a un tavolo è un invito; una pagina ricaricata o tornata indietro non è una visita nuova', () => {
+  assert.equal(gira({ hash: '#/t/ABCDE' }).chiamate[0][0], '/api/stato?v=1&a=invito');
+  assert.equal(gira({ tipo: 'reload' }).chiamate[0][0], '/api/stato');
+  assert.equal(gira({ tipo: 'back_forward', search: '?utm_source=tiktok' }).chiamate[0][0], '/api/stato');
+  const senza = gira({ search: '?x=1' });
+  assert.deepEqual(senza.barra, [], 'senza utm la barra non si tocca');
+  assert.equal(senza.finestra.__descoCampagna, '');
+});
+
+test('presto.js: valori lunghi o strani si accorciano e si codificano; senza history la pagina va avanti lo stesso', () => {
+  const { chiamate } = gira({ search: `?utm_campaign=${'a'.repeat(80)}&utm_source=a%26b%3Dc`, storia: false });
+  const q = new URLSearchParams(chiamate[0][0].split('?')[1]);
+  assert.equal(q.get('c').length, 40);
+  assert.equal(q.get('s'), 'a&b=c', 'un & nel valore non apre un parametro nuovo');
+  assert.equal(gira({ search: '?utm_source=%E0%A4%A' }).chiamate[0][0], '/api/stato?v=1&a=diretto', 'un valore rotto si lascia');
+});
+
+test('anteprima del link (WhatsApp, Facebook): og:image intera verso desco.games, file JPEG leggero 1200 × 630', () => {
+  const html = leggi('apps/hub/index.html');
+  assert.match(html, /<meta property="og:image" content="https:\/\/desco\.games\/anteprima\.jpg">/);
+  assert.match(html, /<meta property="og:image:width" content="1200">/);
+  assert.match(html, /<meta property="og:image:height" content="630">/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+  const img = readFileSync(new URL('../../apps/public/anteprima.jpg', import.meta.url));
+  assert.equal(img.readUInt16BE(0), 0xffd8, 'JPEG');
+  assert.ok(img.length < 300_000, 'WhatsApp non mostra le anteprime troppo pesanti');
+  // dimensioni dal segmento SOF0/SOF2 del JPEG
+  let i = 2, dim = null;
+  while (i < img.length && !dim){
+    const marcatore = img.readUInt16BE(i), lung = img.readUInt16BE(i + 2);
+    if (marcatore === 0xffc0 || marcatore === 0xffc2) dim = [img.readUInt16BE(i + 7), img.readUInt16BE(i + 5)];
+    i += 2 + lung;
+  }
+  assert.deepEqual(dim, [1200, 630]);
 });

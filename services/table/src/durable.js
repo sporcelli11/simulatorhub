@@ -16,21 +16,44 @@
 import { createTable, handle, stateFor, tick, presence, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, SVEGLIA, PENDING } from './table.js';
 import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
+import { conta, campagnaDa, testoCampagna } from '../../api/src/statistiche.js';
 
 export const INTESTAZIONE_UTENTE = 'x-desco-utente';
 export const INTESTAZIONE_SESSIONE = 'x-desco-sessione';
 export const INTESTAZIONE_PROPRIETARIO = 'x-desco-proprietario';
 export const INTESTAZIONE_SOLO = 'x-desco-solo';
+/** La campagna da cui è arrivata la pagina di chi apre il tavolo (statistiche, services/api/src/statistiche.js). */
+export const INTESTAZIONE_CAMPAGNA = 'x-desco-campagna';
 /** Le intestazioni che mette solo il server: il Worker le toglie sempre dalla richiesta del browser. */
-export const INTESTAZIONI_DEL_SERVER = Object.freeze([INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO]);
+export const INTESTAZIONI_DEL_SERVER = Object.freeze([INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA]);
 
 /** Il tavolo appena nato con proprietario e «da solo» dalle intestazioni del Worker (G26). Un id storto non vale. */
 export function nascita(table, headers){
   const proprietario = headers?.get?.(INTESTAZIONE_PROPRIETARIO);
   if (ID_UTENTE.test(proprietario || '')) table.proprietario = proprietario;
   if (headers?.get?.(INTESTAZIONE_SOLO) === '1') table.solo = true;
+  const campagna = testoCampagna(campagnaDa(headers?.get?.(INTESTAZIONE_CAMPAGNA) || ''));
+  if (campagna) table.campagna = campagna;
   return table;
 }
+
+/** Statistiche (services/api/src/statistiche.js): una partita comincia quando il tavolo passa a 'partita', finisce
+ *  quando cresce il numero delle partite giocate. prima: { fase, giocate } dell'ultimo stato visto. tvs: le TV
+ *  collegate. → gli eventi da contare, [{ evento, dati }] (nessun nome, nessun codice: gioco, modo, quanti).
+ *  dati.prima: la prima partita del primo tavolo aperto dalla pagina (campagna con p=1), una volta sola
+ *  (table.primaContata, la segna osserva). */
+export function eventiStatistiche(prima, table, { tvs = 0 } = {}){
+  if (!prima || !table) return [];
+  const umani = (table.members || []).filter((m) => !m.bot).length;
+  const computer = (table.members || []).filter((m) => m.bot).length;
+  const dati = { campagna: campagnaDa(table.campagna || ''), gioco: table.game || '', umani, computer,
+    modo: umani <= 1 ? 'da-soli' : tvs > 0 ? 'tv' : 'telefoni', account: !!table.proprietario };
+  const out = [];
+  if (table.phase === 'partita' && prima.fase !== 'partita') out.push({ evento: 'partita', dati: { ...dati, prima: dati.campagna.primo && !table.primaContata } });
+  if ((table.played || 0) > (prima.giocate || 0)) out.push({ evento: 'fine', dati: { ...dati, prima: false } });
+  return out;
+}
+const fotografia = (t) => (t ? { fase: t.phase, giocate: t.played || 0 } : undefined);
 
 /** Gli schermi in attesa di abbinamento, per il tavolo: l'oggetto «Schermo» del codice (G26). */
 export function schermiDa(env){
@@ -60,12 +83,13 @@ export class Table {
   }
   serial(fn){ const run = this.queue.then(fn, fn); this.queue = run.catch(() => {}); return run; }
   async load(){
-    if (this.table === undefined){ this.table = (await this.ctx.storage.get('table')) || null; this.salvato = this.table ? JSON.stringify(this.table) : undefined; }
+    if (this.table === undefined){ this.table = (await this.ctx.storage.get('table')) || null; this.salvato = this.table ? JSON.stringify(this.table) : undefined; this.visto = fotografia(this.table); }
     return this.table;
   }
   /** Arriva qualcosa da un telefono o da una TV: la rete di sicurezza della sveglia riparte da zero. */
   attivo(){ this.allarmi = []; this.fermo = false; }
   async save(){
+    this.osserva();
     const ora = JSON.stringify(this.table);
     if (ora !== this.salvato){ await this.ctx.storage.put('table', this.table); this.salvato = ora; }
     const now = Date.now();
@@ -75,6 +99,20 @@ export class Table {
       if (quando !== this.sveglia){ await this.ctx.storage.setAlarm(quando); this.sveglia = quando; }
     }
     if (this.table.daScrivere?.length > 0 && (this.table.scriviDopo ?? 0) <= now) this.scriviPartite();
+  }
+  /** Statistiche: partite cominciate e finite dall'ultimo salvataggio (mai un errore che ferma il tavolo). */
+  osserva(){
+    try {
+      const prima = this.visto ?? fotografia(this.table);
+      if (this.env?.STATISTICHE){
+        const tvs = eventiStatistiche(prima, this.table).length ? this.sockets().filter((c) => c.att.role === 'tv').length : 0;
+        for (const e of eventiStatistiche(prima, this.table, { tvs })){
+          conta(this.env, e.evento, e.dati);
+          if (e.dati.prima) this.table.primaContata = true;
+        }
+      }
+    } catch { /* una statistica persa non ferma il tavolo */ }
+    this.visto = fotografia(this.table);
   }
   /** Scrive le partite in coda (fuori dalla coda dei messaggi: il tavolo non aspetta il database). */
   scriviPartite(){

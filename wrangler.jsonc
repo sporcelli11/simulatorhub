@@ -34,7 +34,11 @@
     "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }, { "tag": "v3", "new_sqlite_classes": ["Lega"] }, { "tag": "v4", "new_sqlite_classes": ["Schermo"] }],
-  "observability": { "enabled": true },
+  // Workers Logs (7 giorni): i valori nella parte «?…» degli indirizzi non si registrano (redact_query_string)
+  "observability": { "enabled": true, "redact_query_string": true },
+  // statistiche del lancio: numeri complessivi senza dati personali, per 3 mesi (services/api/src/statistiche.js,
+  // docs/piattaforma/11-statistiche.md). Le legge `npm run statistiche`. Il binding non si eredita: lo staging ha il suo.
+  "analytics_engine_datasets": [{ "binding": "STATISTICHE", "dataset": "desco_statistiche" }],
   // INDIRIZZO_PUBBLICO solo qui (mai nello staging, nelle anteprime e in sviluppo): le pagine chieste sul vecchio
   // indirizzo *.workers.dev ricevono un 301 verso il dominio (services/signal/src/worker.js, versoIlDominio).
   // ACCOUNTS accesi in produzione dal 19/12/2026 (Sergio: «il lancio del sito oggi deve avere gli account in
@@ -90,7 +94,8 @@
       "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "69353ce922ce4ec7b1f5072fcb648dba" }],
       // Email (Cloudflare Email Service, Workers Paid): il dominio del mittente (desco.games) si attiva nel pannello,
       // Compute › Email Service › Email Sending › Onboard Domain; finché non è attivo l'invio non parte
-      "send_email": [{ "name": "EMAIL" }]
+      "send_email": [{ "name": "EMAIL" }],
+      "analytics_engine_datasets": [{ "binding": "STATISTICHE", "dataset": "desco_statistiche_staging" }]
     },
     "sviluppo": {
       "vars": { "APP_ENV": "sviluppo", "ACCOUNTS": "spenti" },

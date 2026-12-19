@@ -46,14 +46,19 @@ export const tavoloSolo = (st) => st?.table?.solo === true;
  *  con l'apertura per account, «amici» chiede un account entrato). Il server risponde 201 { code }, 401 { error:
  *  'serve-account' }, 429 { error: 'troppe-richieste' } (retry-after: 60), 400 o 413 per un corpo sbagliato. Gli errori
  *  hanno .codice quando la pagina deve fare qualcosa: 'serve-account' (401: il foglio dell'account), 'troppe-richieste'. */
+let tavoliAperti = 0;   // da questa pagina: il primo porta primo: true (statistiche, la prima partita di ogni visita)
 export async function createTableOnline(modo = 'amici'){
-  const r = await fetch('/api/tavoli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ modo: modo === 'computer' ? 'computer' : 'amici' }) });
+  // campagna: da quale link è arrivata questa pagina (presto.js, solo in memoria), per le statistiche del tavolo
+  const campagna = typeof globalThis.__descoCampagna === 'string' && globalThis.__descoCampagna ? globalThis.__descoCampagna : undefined;
+  const primo = tavoliAperti === 0 || undefined;
+  const r = await fetch('/api/tavoli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ modo: modo === 'computer' ? 'computer' : 'amici', campagna, primo }) });
   if (!r.ok){
     const d = await r.json().catch(() => null), codice = d?.error || '';
     if (r.status === 401 && codice === 'serve-account') throw Object.assign(new Error('Per aprire un tavolo con gli amici serve un account.'), { codice });
     if (r.status === 429) throw Object.assign(new Error('Hai aperto tanti tavoli di fila. Riprova tra un minuto.'), { codice: 'troppe-richieste' });
     throw new Error('Non riesco ad aprire il tavolo. Riprova tra poco.');
   }
+  tavoliAperti++;
   return (await r.json()).code;
 }
 

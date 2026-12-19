@@ -16,7 +16,10 @@ export function leggiModo(testo){
   let corpo; try { corpo = JSON.parse(testo); } catch { return { status: 400, error: 'json' }; }
   if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) return { status: 400, error: 'json' };
   const modo = corpo.modo ?? 'amici';
-  return MODI_TAVOLO.includes(modo) ? { modo } : { status: 400, error: 'modo' };
+  // campagna: il testo breve delle statistiche (s=…&m=…&c=…), lo pulisce chi lo usa (services/api/src/statistiche.js)
+  // primo: il primo tavolo aperto da quella pagina (per contare la prima partita di ogni visita)
+  const campagna = typeof corpo.campagna === 'string' ? corpo.campagna.slice(0, 300) : '';
+  return MODI_TAVOLO.includes(modo) ? { modo, campagna, primo: corpo.primo === true } : { status: 400, error: 'modo' };
 }
 
 /**

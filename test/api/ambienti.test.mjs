@@ -49,8 +49,14 @@ test('anteprime (wrangler preview): ripetono tutti i Durable Object, propri e no
 
 test('produzione: solo i binding delle risorse che esistono (il deploy automatico non può fallire)', () => {
   // dal 19/12/2026 gli account sono accesi: Hyperdrive, email e limiti di frequenza; niente altro
-  for (const k of ['d1_databases', 'kv_namespaces', 'r2_buckets', 'queues', 'services', 'vectorize', 'analytics_engine_datasets'])
+  for (const k of ['d1_databases', 'kv_namespaces', 'r2_buckets', 'queues', 'services', 'vectorize'])
     assert.equal(conf[k], undefined, `livello principale: ${k} non va qui finché la risorsa non esiste`);
+  // Analytics Engine (statistiche, dal 19/12/2026): il dataset nasce da sé alla prima scrittura, niente da creare prima.
+  // Produzione e staging contano in dataset diversi; sviluppo e anteprime non contano niente.
+  assert.deepEqual(conf.analytics_engine_datasets, [{ binding: 'STATISTICHE', dataset: 'desco_statistiche' }]);
+  assert.deepEqual(conf.env.staging.analytics_engine_datasets, [{ binding: 'STATISTICHE', dataset: 'desco_statistiche_staging' }]);
+  assert.equal(conf.env.sviluppo.analytics_engine_datasets, undefined);
+  assert.equal(conf.observability.redact_query_string, true, 'Workers Logs senza i valori della query');
   assert.deepEqual(conf.hyperdrive.map((h) => h.binding), ['HYPERDRIVE']);
   assert.match(conf.hyperdrive[0].id, /^[0-9a-f]{32}$/);
   assert.notEqual(conf.hyperdrive[0].id, conf.env.staging.hyperdrive[0].id, 'produzione e staging hanno database diversi');

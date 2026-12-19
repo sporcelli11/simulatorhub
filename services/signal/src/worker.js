@@ -17,7 +17,8 @@ import { conIntestazioni } from '../../api/src/http.js';
 export { Table } from '../../table/src/durable.js';
 export { Lega } from '../../lega/src/durable.js';
 export { Schermo } from '../../table/src/schermo.js';
-import { INTESTAZIONI_DEL_SERVER, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO } from '../../table/src/durable.js';
+import { INTESTAZIONI_DEL_SERVER, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA } from '../../table/src/durable.js';
+import { conta, campagnaDa, testoCampagna, arrivoDa } from '../../api/src/statistiche.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
 const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
@@ -94,8 +95,26 @@ export function versoIlDominio(request, env = {}){
 
 /** Le richieste che il Worker serve da sé; null per le pagine (static assets). */
 
+/** Gli indirizzi brevi per le bio dei social (desco.games/ig…): portano alla pagina d'inizio con la campagna nel link,
+ *  che presto.js legge e toglie dalla barra (docs/piattaforma/11-statistiche.md). */
+export const INDIRIZZI_BREVI = Object.freeze({
+  '/ig': 'utm_source=instagram&utm_medium=bio&utm_campaign=profilo',
+  '/tt': 'utm_source=tiktok&utm_medium=bio&utm_campaign=profilo',
+  '/fb': 'utm_source=facebook&utm_medium=bio&utm_campaign=profilo',
+  '/yt': 'utm_source=youtube&utm_medium=bio&utm_campaign=profilo',
+  '/wa': 'utm_source=whatsapp&utm_medium=messaggio&utm_campaign=passaparola',   // da mandare a mano, più corto del link intero
+});
+
 async function instrada(request, env, ctx){
   const url = new URL(request.url);
+  const breve = INDIRIZZI_BREVI[url.pathname.replace(/\/$/, '').toLowerCase()];
+  if (breve && (request.method === 'GET' || request.method === 'HEAD')){
+    const verso = new URL(`/?${breve}`, String(env.INDIRIZZO_PUBBLICO || '').trim() || url.origin);
+    return new Response(null, { status: 302, headers: { location: verso.href, 'cache-control': 'public, max-age=300' } });
+  }
+  // una pagina aperta da un link o da sé (non ricaricata): presto.js chiede /api/stato?v=1 con la campagna in breve
+  if (url.pathname === '/api/stato' && url.searchParams.get('v') === '1')
+    conta(env, 'visita', { campagna: campagnaDa(url.searchParams), modo: arrivoDa(url.searchParams.get('a')) });
   const m = url.pathname.match(WS_PATH);
   if (m){
     if (!isRoomId(m[1])) return new Response('stanza non valida', { status: 400 });
@@ -125,11 +144,14 @@ async function instrada(request, env, ctx){
     const headers = new Headers();
     if (d.proprietario) headers.set(INTESTAZIONE_PROPRIETARIO, d.proprietario);
     if (d.solo) headers.set(INTESTAZIONE_SOLO, '1');
+    // la campagna da cui è arrivata la pagina (statistiche): il tavolo la tiene per contare le sue partite
+    const campagna = { ...campagnaDa(m.campagna), primo: m.primo };
+    if (testoCampagna(campagna)) headers.set(INTESTAZIONE_CAMPAGNA, testoCampagna(campagna));
     const ns = tavoli(env);
     for (let i = 0; i < 6; i++){
       const code = newCode();
       const r = await ns.get(ns.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST', headers }));
-      if (r.status === 201) return r;
+      if (r.status === 201){ conta(env, 'tavolo', { campagna, modo: d.solo ? 'da-soli' : m.modo, account: !!d.proprietario, prima: m.primo }); return r; }
     }
     return new Response('nessun codice libero', { status: 503 });
   }
