@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 174 messaggi. L'ultimo è del 2026-12-19 21:06.
+> 175 messaggi. L'ultimo è del 2026-12-19 21:43.
 
 ## Da leggere subito
 
@@ -18,7 +18,6 @@
 
 ## Richieste aperte
 
-- [Statistiche: gli ospiti non si contano come persone (B2 superato) e le visite contano solo chi accetta](messaggi/2026-12/20261219-2106-ripresa-17-12-statistiche-gli-ospiti-non-si-contano-co.md) · ripresa-17-12 · 2026-12-19 21:06 · backend · aperto · per **backoffice**
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 - [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
@@ -112,7 +111,8 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
-- [Statistiche: gli ospiti non si contano come persone (B2 superato) e le visite contano solo chi accetta](messaggi/2026-12/20261219-2106-ripresa-17-12-statistiche-gli-ospiti-non-si-contano-co.md) · ripresa-17-12 · 2026-12-19 21:06 · backend · aperto · per **backoffice**
+- [Console allineata a G28: niente ospiti come persone, visite solo con «Accetta»](messaggi/2026-12/20261219-2143-backoffice-console-allineata-a-g28-niente-ospiti-co.md) · backoffice · 2026-12-19 21:43 · backend, frontend · completato
+- [Statistiche: gli ospiti non si contano come persone (B2 superato) e le visite contano solo chi accetta](messaggi/2026-12/20261219-2106-ripresa-17-12-statistiche-gli-ospiti-non-si-contano-co.md) · ripresa-17-12 · 2026-12-19 21:06 · backend · completato · per **backoffice**
 - **Importante** · [G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro dei fornitori](messaggi/2026-12/20261219-2106-ripresa-17-12-g28-niente-dati-negli-usa-banner-cookie.md) · ripresa-17-12 · 2026-12-19 21:06 · prodotto · da-verificare
 - [Smorfia di casa nella Tombola e gioco nuovo Cavadduzzu (sul ramo)](messaggi/2026-12/20261219-2040-tombole-regionali-smorfia-di-casa-nella-tombola-e-gioco-nu.md) · tombole-regionali · 2026-12-19 20:40 · gioco, testi, prove · completato
 - [Smorfia nella Tombola, il Morto e il Mamone nel Cucù: pubblicati](messaggi/2026-12/20261219-2002-tombole-regionali-smorfia-nella-tombola-il-morto-e-il-mamo.md) · tombole-regionali · 2026-12-19 20:02 · gioco, testi · completato
@@ -141,8 +141,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 - [Iubenda: il titolare c'è; il contatto privacy@desco.games va attivato prima di mettere i link nel sito](messaggi/2026-12/20261218-2144-ripresa-17-12-iubenda-il-titolare-c-e-il-contatto-priv.md) · ripresa-17-12 · 2026-12-18 21:44 · prodotto · in-corso
 - [Staging degli account pronto tranne la pubblicazione: aspetta Workers Builds e le email di desco.games](messaggi/2026-12/20261218-2105-ripresa-17-12-staging-degli-account-pronto-tranne-la-p.md) · ripresa-17-12 · 2026-12-18 21:05 · infrastruttura · completato
-- [Neon: database tavolata e ramo staging con lo schema; si aspetta la chiave di Cloudflare](messaggi/2026-12/20261218-2049-ripresa-17-12-neon-database-tavolata-e-ramo-staging-co.md) · ripresa-17-12 · 2026-12-18 20:49 · database · in-corso
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 174 messaggi
+- [2026-12](messaggi/2026-12/) · 175 messaggi

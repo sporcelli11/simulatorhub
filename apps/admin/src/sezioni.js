@@ -33,8 +33,7 @@ async function panoramica(){
     testa('Panoramica', 'Numeri letti adesso dal database.'),
     el('div.tessere', {},
       tessera('Account', p.utenti.totali, [['confermati', p.utenti.confermati], ['nuovi oggi', p.utenti.nuovi1], ['nuovi in 7 giorni', p.utenti.nuovi7], ['nuovi in 30 giorni', p.utenti.nuovi30]]),
-      tessera('Partite scritte', p.partite.totali, [['ultime 24 ore', p.partite.ultime1], ['ultimi 7 giorni', p.partite.ultime7], ['ultimi 30 giorni', p.partite.ultime30]]),
-      tessera('Ospiti in classifica', p.ospiti.totali, [['giocato negli ultimi 30 giorni', p.ospiti.attivi30]])),
+      tessera('Partite scritte', p.partite.totali, [['ultime 24 ore', p.partite.ultime1], ['ultimi 7 giorni', p.partite.ultime7], ['ultimi 30 giorni', p.partite.ultime30]])),
     el('section.riquadro', {}, el('h2', {}, 'Giochi negli ultimi 30 giorni'),
       barre(p.giochi), el('p.nota', {}, p.note.partite)),
     el('section.riquadro', {}, el('h2', {}, 'Sicurezza degli account, ultimi 7 giorni'),
@@ -159,7 +158,7 @@ async function statistiche(){
           { nome: 'Partite cominciate', classe: 's2', valori: c.giorni.map((g) => g.partita) },
           { nome: 'Partite finite', classe: 's3', valori: c.giorni.map((g) => g.fine) },
         ], 'Visite e partite per giorno'),
-        el('p.nota', {}, 'Giorni in ora UTC (in Italia, d’inverno, un’ora in più). «Abbandonate» sono le partite cominciate e non finite: una partita lasciata a metà o ancora in corso.')));
+        el('p.nota', {}, 'Le visite e la loro provenienza contano solo chi ha toccato «Accetta» nel banner «Cookie e statistiche»; tavoli e partite contano tutti, senza dati personali. Giorni in ora UTC (in Italia, d’inverno, un’ora in più). «Abbandonate» sono le partite cominciate e non finite: una partita lasciata a metà o ancora in corso.')));
       parti.push(el('div.due', {},
         el('section.riquadro', {}, el('h2', {}, 'Da dove arrivano le visite'),
           barreSemplici(c.fonti.map((f) => ({ nome: NOMI_FONTI[f.fonte] || f.fonte, valore: f.visite })), 'Nessuna visita nel periodo.')),
@@ -213,10 +212,9 @@ async function statistiche(){
           { titolo: 'Posti in media', valore: (g) => String(g.posti).replace('.', ','), classe: 'num' },
           { titolo: 'Minuti in media', valore: (g) => String(g.minuti).replace('.', ','), classe: 'num' },
         ], d.giochi, { vuota: 'Nessuna partita scritta nel periodo.' }),
-        el('p.nota', {}, `Il tavolo scrive le partite con almeno un account confermato, o fra almeno due ospiti con il codice.${c.acceso ? ' Tutte le partite, anche le altre, sono in «Giochi e modi» qui sopra.' : ''}`)));
+        el('p.nota', {}, `Il tavolo scrive solo le partite con almeno un account confermato.${c.acceso ? ' Tutte le partite, anche le altre, sono in «Giochi e modi» qui sopra.' : ''}`)));
     }
-    parti.push(el('section.riquadro.spento', {}, el('h2', {}, 'Ospiti come persone diverse'),
-      el('p', {}, 'Quanti ospiti diversi giocano e quanti tornano si conta solo con il loro consenso alle statistiche, come hai scelto. Il banner del consenso sul sito non c’è ancora: per questo qui non c’è nessun numero. Gli ospiti sono comunque contati nelle visite e nelle partite.')));
+    parti.push(el('p.nota', {}, 'Gli ospiti non si contano come persone (scelta del 19/12): ci sono solo nelle visite, se accettano il banner, e nelle partite cominciate e finite, senza sapere chi sono.'));
     return parti;
   }
 

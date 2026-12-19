@@ -76,11 +76,10 @@ così** (a voce, non per iscritto). Le domande qui sotto restano aperte per una 
    - Che cosa fa: (a) ai conteggi del punto 2 si aggiunge una parola sul tipo di dispositivo della visita (telefono,
      tablet, computer, TV), ricavata dallo user agent, che non si salva; (b) per gli **account** il database tiene i
      giorni in cui l'account ha aperto Desco (id dell'account e data, nient'altro), per contare gli attivi e quanti
-     tornano. Si cancellano con l'account e dopo 13 mesi. Gli ospiti come persone non si contano finché non c'è un
-     consenso (scelta di Sergio del 19/12).
+     tornano. Si cancellano con l'account e dopo 13 mesi. Gli ospiti come persone non si contano mai (G28); il
+     dispositivo si aggiunge solo alle visite, che si contano solo con «Accetta» nel banner.
    - **Domande**: per (b) basta l'interesse legittimo (statistiche interne del servizio) con una riga nell'informativa
-     degli account? 13 mesi vanno bene? Per contare gli ospiti con un codice anonimo sul telefono serve il banner del
-     consenso (punto 4)?
+     degli account? 13 mesi vanno bene?
 
 ## B. Account, minori e termini d'uso
 

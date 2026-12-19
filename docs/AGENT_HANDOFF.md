@@ -2980,3 +2980,9 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
     lo blocca): sparisce quando Sergio lo spegne nel pannello.
   - Non verificato: dove Cloudflare tiene i contatori di Analytics Engine (non è documentato); il banner su iPhone e
     sulla TV vera; il testo del banner non l'ha ancora riletto un legale.
+- Passo 138 (19/12, notte). **Console allineata a G28.** Sergio ha verificato le Statistiche in produzione (migrazione
+  0009 e `CF_STATISTICHE_TOKEN` messi, le visite si vedono). Dopo G28 (ospiti mai tracciati, visite solo con «Accetta»):
+  tolto dalla console il riquadro «Ospiti come persone» e la tessera «Ospiti in classifica»; sotto il grafico la riga
+  che le visite contano solo chi accetta il banner; note sulle partite scritte (solo con un account confermato). B2
+  segnata come superata in `docs/backoffice/01-analisi-e-piano.md` e `03-statistiche.md`; punto A6 del legale
+  aggiornato. Prove: 1951 unità, 66 database, e2e della console passano.

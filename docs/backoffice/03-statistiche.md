@@ -20,7 +20,7 @@ Nessun evento nuovo in parallelo (richiesta in bacheca `20261219-1754`): la cons
 | Account attivi oggi, in 7 e in 30 giorni; attivi nel periodo | Database: `user_activity_days` più le partite scritte | Solo account |
 | Account nuovi e confermati | Database: `users` | |
 | Ritorno dopo 1, 7, 30 giorni | Database | Fra gli account nati negli ultimi 90 giorni, quanti sono attivi esattamente quel giorno dopo |
-| Partite scritte per gioco | Database: `matches` | Solo le partite che il tavolo scrive (un account confermato o due ospiti con il codice) |
+| Partite scritte per gioco | Database: `matches` | Solo le partite che il tavolo scrive (almeno un account confermato) |
 
 Periodi: 7, 30 o 90 giorni, ognuno confrontato con il periodo uguale prima. Giorni in UTC. CSV: giorno per giorno,
 campagne, giochi e modi, partite scritte; ogni esportazione va nel registro.
@@ -33,9 +33,13 @@ basso per costruzione.
 
 ## 2. Che cosa resta fuori, e perché
 
-- **Ospiti come persone diverse** (quanti, quanti tornano): solo con il consenso alle statistiche (B2). Il banner del
-  consenso non c'è ancora: la pagina lo dice e non mostra numeri. Quando arriva, si aggiunge il codice anonimo dentro
-  `conta()` (mai una seconda raccolta) e si aggiornano informativa e `docs/legale/punti-per-il-legale.md` (A4).
+- **Ospiti come persone diverse**: mai. Sergio il 19/12 sera (G28): gli ospiti, anche sotto i 14 anni, non si
+  tracciano; la scelta B2 è superata. Gli ospiti ci sono solo nei contatori senza codici (visite, se accettano il
+  banner; tavoli e partite).
+- **Visite e provenienza**: dal 19/12 sera (banner «Cookie e statistiche», `apps/hub/src/consenso.js`) si contano solo
+  per chi tocca «Accetta». La pagina della console lo scrive sotto il grafico. I numeri delle visite quindi sono più
+  bassi delle visite vere; il rapporto «visita → prima partita» può superare il vero.
+- **Partite scritte**: solo quelle con almeno un account confermato (G28).
 - **Durata delle visite e delle sessioni**: richiederebbe un codice per pagina o per persona; non c'è.
 - **Imbuto completo** (visita → tavolo → partita → fine): c'è per campagna, con numeri complessivi; non segue persone.
 - Partite al tavolo di casa senza rete: girano solo nella pagina, non si contano.
