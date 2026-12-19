@@ -48,6 +48,15 @@ così** (a voce, non per iscritto). Le domande qui sotto restano aperte per una 
    - **Domanda**: con quello che c'è oggi (e con Web Analytics, punto 1) basta l'informativa estesa senza banner?
 5. **Link brevi per i profili social** (`desco.games/ig`, `/tt`, `/fb`, `/yt`, `/wa`): rimandano alla pagina con la
    campagna nel link e non scrivono niente. **Domanda**: nessuna nuova, salvo il punto 2.
+6. **Statistiche della console di amministrazione** (nuove del 19/12 sera, `docs/backoffice/03-statistiche.md`).
+   - Che cosa fa: (a) ai conteggi del punto 2 si aggiunge una parola sul tipo di dispositivo della visita (telefono,
+     tablet, computer, TV), ricavata dallo user agent, che non si salva; (b) per gli **account** il database tiene i
+     giorni in cui l'account ha aperto Desco (id dell'account e data, nient'altro), per contare gli attivi e quanti
+     tornano. Si cancellano con l'account e dopo 13 mesi. Gli ospiti come persone non si contano finché non c'è un
+     consenso (scelta di Sergio del 19/12).
+   - **Domande**: per (b) basta l'interesse legittimo (statistiche interne del servizio) con una riga nell'informativa
+     degli account? 13 mesi vanno bene? Per contare gli ospiti con un codice anonimo sul telefono serve il banner del
+     consenso (punto 4)?
 
 ## B. Account, minori e termini d'uso
 

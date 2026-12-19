@@ -53,8 +53,23 @@ export function testoCampagna(c){
 }
 export const arrivoDa = (v) => (ARRIVI.includes(v) ? v : '');
 
+export const DISPOSITIVI = Object.freeze(['telefono', 'tablet', 'computer', 'tv']);
 /**
- * Conta un evento. env: quello del Worker o del Durable Object. dati: { campagna, gioco, modo, umani, computer, account, prima }.
+ * Il tipo di dispositivo dallo user agent (solo per «visita», fase 2 della console): telefono, tablet, computer, tv o ''.
+ * Si tiene la parola, mai lo user agent.
+ */
+export function dispositivoDa(ua){
+  const t = String(ua || '').slice(0, 512);
+  if (!t) return '';
+  if (/smart-?tv|smarttv|tizen|web0s|webos|hbbtv|netcast|viera|bravia|aft[a-z]|crkey|googletv|android tv|roku|appletv/i.test(t)) return 'tv';
+  if (/ipad|tablet|kindle|silk|playbook|(android(?!.*mobile))/i.test(t)) return 'tablet';
+  if (/mobi|iphone|ipod|android|windows phone/i.test(t)) return 'telefono';
+  if (/windows nt|macintosh|x11|cros|linux/i.test(t)) return 'computer';
+  return '';
+}
+
+/**
+ * Conta un evento. env: quello del Worker o del Durable Object. dati: { campagna, gioco, modo, dispositivo, umani, computer, account, prima }.
  * Non aspetta niente (writeDataPoint non ha risposta) e non lancia mai: una statistica persa non ferma una richiesta.
  * → true se il punto è partito.
  */
@@ -65,7 +80,8 @@ export function conta(env, evento, dati = {}){
   try {
     ds.writeDataPoint({
       indexes: [evento],
-      blobs: [evento, dallElenco(c.fonte, FONTI), dallElenco(c.mezzo, MEZZI), parola(c.campagna), parola(c.contenuto), parola(dati.gioco), parola(dati.modo)],
+      blobs: [evento, dallElenco(c.fonte, FONTI), dallElenco(c.mezzo, MEZZI), parola(c.campagna), parola(c.contenuto), parola(dati.gioco), parola(dati.modo),
+        DISPOSITIVI.includes(dati.dispositivo) ? dati.dispositivo : ''],
       doubles: [1, numero(dati.umani), numero(dati.computer), dati.account ? 1 : 0, dati.prima ? 1 : 0],
     });
     return true;

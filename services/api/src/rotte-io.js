@@ -61,6 +61,8 @@ async function io(c){
     consensiDi(db, id),
     sql`SELECT provider_id FROM auth_accounts WHERE user_id = ${id} ORDER BY created_at`.execute(db),
     anagraficaDi(db, id),
+    // un giorno di uso dell'account (solo il giorno: statistiche della console, migrazione 0009). Non ferma la risposta
+    sql`INSERT INTO user_activity_days (user_id, day) VALUES (${id}, (now() AT TIME ZONE 'UTC')::date) ON CONFLICT DO NOTHING`.execute(db).catch(() => {}),
   ]);
   return json({
     utente: { id, email: c.utente.email, emailVerificata: !!c.utente.emailVerified, ...anagrafica, creato: c.utente.createdAt },

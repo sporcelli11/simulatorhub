@@ -9,6 +9,7 @@ import { PUBBLICO, AMMINISTRAZIONE } from '../permessi.js';
 import { segretoBuono } from '../config.js';
 import { ADMIN_ID, cookieSessione, cookieVia, uguali, tentativi } from './sessione.js';
 import { csv, rispostaCsv } from './csv.js';
+import { PERIODI, leggiContatori, leggiDatabase } from './statistiche.js';
 
 const passkey = () => import('./passkey.js');
 const NOME = z.string().trim().min(1).max(40).regex(/^[^\x00-\x1f\x7f<>]+$/);
@@ -242,6 +243,43 @@ async function panoramica(c){
   });
 }
 
+const FILTRO_STATISTICHE = z.object({
+  giorni: z.coerce.number().int().refine((n) => PERIODI.includes(n)).default(30),
+  formato: z.enum(['csv']).optional(),
+  tabella: z.enum(['giorni', 'campagne', 'giochi', 'partite']).optional(),
+}).strict();
+
+/**
+ * GET /api/admin/statistiche · contatori del sito (Analytics Engine) e numeri del database per 7, 30 o 90 giorni, con
+ * il periodo prima per il confronto. Con formato=csv e tabella, una tabella da scaricare. (services/api/src/admin/statistiche.js)
+ */
+async function statistiche(c){
+  const f = FILTRO_STATISTICHE.safeParse(Object.fromEntries(c.url.searchParams));
+  if (!f.success) throw errore('dati-non-validi');
+  const { giorni, formato, tabella } = f.data;
+  const [contatori, database] = await Promise.all([
+    leggiContatori(c.env, giorni),
+    leggiDatabase(c.servizi.db, giorni).catch(() => null),
+  ]);
+  if (formato === 'csv'){
+    const t = tabella || 'giorni';
+    c.servizi.admin.audit('statistiche.esportate', { tipo: 'statistiche', id: t }, 'ok', { giorni });
+    if (t === 'giorni'){
+      const perGiorno = new Map((database?.giorni || []).map((g) => [g.giorno, g]));
+      const giorniC = contatori.acceso ? contatori.giorni : (database?.giorni || []).map((g) => ({ giorno: g.giorno }));
+      return rispostaCsv(`statistiche-${giorni}g.csv`, csv(['giorno', 'visite', 'tavoli', 'partite_cominciate', 'partite_finite', 'registrazioni', 'conferme', 'account_attivi', 'account_nuovi', 'partite_scritte'],
+        giorniC.map((g) => { const d = perGiorno.get(g.giorno) || {}; return [g.giorno, g.visita ?? '', g.tavolo ?? '', g.partita ?? '', g.fine ?? '', g.registrazione ?? '', g.conferma ?? '', d.attivi ?? '', d.registrati ?? '', d.partite ?? '']; })));
+    }
+    if (t === 'campagne') return rispostaCsv(`campagne-${giorni}g.csv`, csv(['fonte', 'campagna', 'visite', 'tavoli', 'partite', 'prime_partite', 'finite'],
+      (contatori.campagne || []).map((r) => [r.fonte, r.campagna, r.visita, r.tavolo, r.partita, r.prime, r.fine])));
+    if (t === 'giochi') return rispostaCsv(`giochi-${giorni}g.csv`, csv(['gioco', 'modo', 'cominciate', 'finite', 'persone', 'computer'],
+      (contatori.giochi || []).map((r) => [r.gioco, r.modo, r.partita, r.fine, r.persone, r.computer])));
+    return rispostaCsv(`partite-scritte-${giorni}g.csv`, csv(['gioco', 'nome', 'partite', 'posti_medi', 'minuti_medi', 'con_account'],
+      (database?.giochi || []).map((r) => [r.gioco, r.nome, r.partite, r.posti, r.minuti, r.conAccount])));
+  }
+  return json({ giorni, contatori, database });
+}
+
 const sic = { account: true, limite: 'sensibile' };
 const adm = { permesso: AMMINISTRAZIONE, account: true, limite: 'api' };
 
@@ -264,4 +302,5 @@ export const ROTTE_ADMIN = Object.freeze([
   { metodo: 'DELETE', percorso: '/api/admin/passkey/:id', ...adm, gestore: passkeyRevoca },
   { metodo: 'GET', percorso: '/api/admin/registro', ...adm, gestore: registro },
   { metodo: 'GET', percorso: '/api/admin/panoramica', ...adm, gestore: panoramica },
+  { metodo: 'GET', percorso: '/api/admin/statistiche', ...adm, gestore: statistiche },
 ]);

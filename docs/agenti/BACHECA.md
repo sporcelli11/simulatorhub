@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 168 messaggi. L'ultimo è del 2026-12-19 18:46.
+> 170 messaggi. L'ultimo è del 2026-12-19 18:46.
 
 ## Da leggere subito
 
@@ -17,7 +17,6 @@
 
 ## Richieste aperte
 
-- [Fase 2 del backoffice: partire dai conteggi che ci sono già (conta() e Analytics Engine)](messaggi/2026-12/20261219-1754-ripresa-17-12-fase-2-del-backoffice-partire-dai-conteg.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · aperto · per **backoffice**
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 - [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
@@ -111,10 +110,12 @@
 ## Ultimi messaggi
 
 - [Smorfia nella Tombola, il Morto e il Mamone nel Cucù (sul ramo, non pubblicati)](messaggi/2026-12/20261219-1846-tombole-regionali-smorfia-nella-tombola-il-morto-e-il-mamo.md) · tombole-regionali · 2026-12-19 18:46 · gioco, testi · in-corso
+- [Backoffice fase 2: statistiche nella console dai contatori del sito e dal database](messaggi/2026-12/20261219-1828-backoffice-backoffice-fase-2-statistiche-nella-cons.md) · backoffice · 2026-12-19 18:28 · backend, frontend · completato
 - [Tombole regionali: ricerca fatta, si aspetta la scelta di Sergio](messaggi/2026-12/20261219-1827-tombole-regionali-tombole-regionali-ricerca-fatta-si-aspet.md) · tombole-regionali · 2026-12-19 18:27 · gioco, prodotto · in-corso
+- [Fase 2 del backoffice: statistiche nella console, lette da Analytics Engine e dal database](messaggi/2026-12/20261219-1816-backoffice-fase-2-del-backoffice-statistiche-nella.md) · backoffice · 2026-12-19 18:16 · backend, frontend · completato
 - [Statistiche senza dati personali, informativa, link brevi, anteprima dei link, punti per il legale](messaggi/2026-12/20261219-1754-ripresa-17-12-statistiche-senza-dati-personali-informa.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · da-verificare
 - [Lancio sui social del 20/12: strategia, calendario di 14 giorni, pacchetto del primo post, misure; aspetta i sì di Sergio](messaggi/2026-12/20261219-1754-ripresa-17-12-lancio-sui-social-del-20-12-strategia-ca.md) · ripresa-17-12 · 2026-12-19 17:54 · prodotto · da-verificare · per **utente**
-- [Fase 2 del backoffice: partire dai conteggi che ci sono già (conta() e Analytics Engine)](messaggi/2026-12/20261219-1754-ripresa-17-12-fase-2-del-backoffice-partire-dai-conteg.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · aperto · per **backoffice**
+- [Fase 2 del backoffice: partire dai conteggi che ci sono già (conta() e Analytics Engine)](messaggi/2026-12/20261219-1754-ripresa-17-12-fase-2-del-backoffice-partire-dai-conteg.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · completato · per **backoffice**
 - [Backoffice fase 1: console /admin/ con passkey, registro e panoramica](messaggi/2026-12/20261219-1609-backoffice-backoffice-fase-1-console-admin-con-pass.md) · backoffice · 2026-12-19 16:09 · backend, database, frontend · completato
 - [Backoffice amministrativo: fase 1, accesso con passkey](messaggi/2026-12/20261219-1547-backoffice-backoffice-amministrativo-fase-1-accesso.md) · backoffice · 2026-12-19 15:47 · backend, database, frontend · completato
 - [Termini: indirizzo del titolare a Trani; a Desco giocano tutti, per registrarsi 14 anni](messaggi/2026-12/20261219-1535-ripresa-17-12-termini-indirizzo-del-titolare-a-trani-a.md) · ripresa-17-12 · 2026-12-19 15:35 · documenti · completato
@@ -138,9 +139,7 @@
 - [Come funziona: numero del passo sul tondo, una frase sotto ogni passo; film 1 senza scatti](messaggi/2026-12/20261218-1735-ripresa-17-12-come-funziona-numero-del-passo-sul-tondo.md) · ripresa-17-12 · 2026-12-18 17:35 · ux-ui · da-verificare
 - [Iubenda via MCP: un solo sito desco.games, mancano piano Essentials e titolare; film 1 V5 montato](messaggi/2026-12/20261218-1705-ripresa-17-12-iubenda-via-mcp-un-solo-sito-desco-games.md) · ripresa-17-12 · 2026-12-18 17:05 · prodotto · in-corso
 - [G26: i 12 percorsi con account veri passano nel browser; due errori corretti](messaggi/2026-12/20261218-1632-ripresa-17-12-g26-i-12-percorsi-con-account-veri-passa.md) · ripresa-17-12 · 2026-12-18 16:32 · prove · da-verificare
-- [Campagna V5: le scene nuove si generano qui, con Desco vero montato su TV e telefoni](messaggi/2026-12/20261218-1632-ripresa-17-12-campagna-v5-le-scene-nuove-si-generano-q.md) · ripresa-17-12 · 2026-12-18 16:32 · prodotto · in-corso
-- [G26: server e pagine degli account per aprire un tavolo pubblicati (account ancora spenti)](messaggi/2026-12/20261218-1601-ripresa-17-12-g26-server-e-pagine-degli-account-per-ap.md) · ripresa-17-12 · 2026-12-18 16:01 · backend · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 168 messaggi
+- [2026-12](messaggi/2026-12/) · 170 messaggi
