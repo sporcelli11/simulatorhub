@@ -152,6 +152,12 @@ export default {
     tombolino: { default: false, values: [false, true], advanced: false,
       label: 'Dopo la tombola', names: { false: 'Si finisce', true: 'Si continua per il tombolino' },
       help: 'Con il tombolino si gioca ancora per una seconda tombola.' },
+    // Come si chiama il numero: con la Smorfia napoletana o siciliana (versione di famiglia), o solo il numero. Non cambia
+    // le regole (regola: false): cambia l'annuncio sulla TV e la frase che legge chi estrae. games/tombola/smorfie.js,
+    // ricerca in docs/gaming-hub/ricerca/tombole-regionali.md (richiesta di Sergio del 19/12/2026).
+    smorfia: { default: 'napoletana', values: ['napoletana', 'siciliana', 'numeri'], advanced: false, regola: false,
+      label: 'Come si chiamano i numeri?', names: { napoletana: 'Smorfia napoletana', siciliana: 'Smorfia siciliana', numeri: 'Solo il numero' },
+      help: 'Con la Smorfia ogni numero ha la sua figura, come nelle tombole di casa. È la versione per famiglie.' },
     stessaRiga: { default: true, values: [true, false], advanced: true,
       label: 'Premi sulla stessa riga?', names: { true: 'Sì, tutti', false: 'No, il premio dopo su un’altra riga' },
       help: 'No: se fai un premio su una riga, il premio dopo non puoi farlo sulla stessa riga di quella cartella.' },
