@@ -17,8 +17,8 @@ test('la CSP: script solo dal sito, senza eccezioni per script nella pagina o ev
   // più solo gli script di Google Cast (cast.js: mittente su Android e ricevitore sulla TV) e di Turnstile, la verifica
   // che dall'altra parte ci sia una persona quando si chiede il codice per entrare (conto.js, solo con gli account accesi)
   // gstatic e ajax.googleapis: Google Cast (il ricevitore carica da ajax.googleapis, violazione del 14/12); challenges:
-  // Turnstile. Cloudflare Web Analytics resta fuori: manda i dati negli USA (G28)
-  assert.deepEqual(direttiva('script-src'), ["'self'", 'https://www.gstatic.com', 'https://challenges.cloudflare.com', 'https://ajax.googleapis.com']);
+  // Turnstile; static.cloudflareinsights.com: Web Analytics, solo dopo «Accetta» (consenso.js, 19/12 sera)
+  assert.deepEqual(direttiva('script-src'), ["'self'", 'https://www.gstatic.com', 'https://challenges.cloudflare.com', 'https://ajax.googleapis.com', 'https://static.cloudflareinsights.com']);
   assert.deepEqual(direttiva('frame-src'), ['https://challenges.cloudflare.com']);
   assert.deepEqual(direttiva('default-src'), ["'self'"]);
   assert.deepEqual(direttiva('object-src'), ["'none'"]);

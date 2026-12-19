@@ -28,7 +28,7 @@ const diTelefono = (o = {}) => !!(o.isMobile || o.hasTouch || (o.viewport && o.v
 /** La scelta del riquadro dei cookie già fatta, se la prova non chiede il riquadro (vedi sopra). → il contesto. */
 export async function conScelta(ctx, consenso = 'no'){
   if (consenso === 'chiedi') return ctx;
-  const valore = JSON.stringify({ v: 1, scelta: consenso === 'si' ? 'si' : 'no', giorno: '2026-12-19' });
+  const valore = JSON.stringify({ v: 2, scelta: consenso === 'si' ? 'si' : 'no', giorno: '2026-12-19' });
   await ctx.addInitScript((v) => { try { if (!localStorage.getItem('desco.consenso')) localStorage.setItem('desco.consenso', v); } catch { /* pagina senza memoria */ } }, valore);
   return ctx;
 }

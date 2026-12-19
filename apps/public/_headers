@@ -1,6 +1,6 @@
 # Due CSP (G28, 19/12/2026): quella applicata vale solo per gli script e lascia girare solo quelli del sito, di Google
-# Cast (gstatic, ajax.googleapis per il ricevitore) e di Turnstile, così Cloudflare Web Analytics, che Cloudflare
-# aggiunge da sé alle pagine e manda i dati negli USA, non parte; quella in sola segnalazione raccoglie il resto.
+# Cast (gstatic, ajax.googleapis per il ricevitore), di Turnstile e di Cloudflare Web Analytics (riattivato la sera del
+# 19/12: lo aggiunge consenso.js solo dopo «Accetta»); quella in sola segnalazione raccoglie il resto.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
@@ -9,8 +9,8 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Resource-Policy: same-origin
   Reporting-Endpoints: csp="/api/csp"
-  Content-Security-Policy: script-src 'self' https://www.gstatic.com https://challenges.cloudflare.com https://ajax.googleapis.com; object-src 'none'; base-uri 'self'
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://www.gstatic.com https://challenges.cloudflare.com https://ajax.googleapis.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp; report-to csp
+  Content-Security-Policy: script-src 'self' https://www.gstatic.com https://challenges.cloudflare.com https://ajax.googleapis.com https://static.cloudflareinsights.com; object-src 'none'; base-uri 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://www.gstatic.com https://challenges.cloudflare.com https://ajax.googleapis.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp; report-to csp
 
 # il service worker si ricontrolla a ogni visita: una versione nuova del sito arriva subito
 /sw.js

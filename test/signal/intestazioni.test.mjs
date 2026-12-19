@@ -60,7 +60,7 @@ test('server di sviluppo in HTTP: le fonti «https://host» della CSP valgono an
   try {
     const r = await fetch(srv.url + '/');
     const csp = r.headers.get('content-security-policy') || '';
-    assert.match(csp, /script-src 'self' www\.gstatic\.com challenges\.cloudflare\.com ajax\.googleapis\.com;/);
+    assert.match(csp, /script-src 'self' www\.gstatic\.com challenges\.cloudflare\.com ajax\.googleapis\.com static\.cloudflareinsights\.com;/);
     assert.ok(!/https:\/\//.test(csp));
   } finally { await srv.close(); await rm(dist, { recursive: true }); }
 });

@@ -47,7 +47,7 @@ aspettano (annunci «mazzo» e «natale-tombola», «Le tue carte»).
 - Campagna: carosello di martedì 22/12 con le foto H1, H2, H3, H5 già pagate (94 crediti); calendario dal 21/12 al 2/1
   dopo il sì di Sergio; segnare come superati `docs/organizzazione/consegne/social/piano-editoriale.md` e
   `testi-primi-post.md` quando Sergio approva `lancio-20-12.md`.
-- **Riattivare Web Analytics di Cloudflare** (Sergio, 19/12 alle 21:47: «li avevamo spenti ma ho cambiato idea»).
+- **Riattivare Web Analytics di Cloudflare** (G29; codice fatto sul ramo `claude/project-thread-iotnt8`, non pubblicato: aspetta il token e il pannello in modalità snippet). (Sergio, 19/12 alle 21:47: «li avevamo spenti ma ho cambiato idea»).
   Oggi lo bloccano la CSP applicata (`_headers`, dal commit 2df9b38) e il servizio è stato tolto da Iubenda (G28).
   Da fare, coerente con il banner «Cookie e statistiche»: lo script parte solo dopo «Accetta» (come `conta()` in
   `presto.js` e `net.js`), CSP aperta solo per `static.cloudflareinsights.com` e `cloudflareinsights.com`, servizio di

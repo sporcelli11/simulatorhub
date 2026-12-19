@@ -15,7 +15,7 @@ function gira({ search = '', hash = '', fetch = true, tipo = 'navigate', storia 
   const finestra = { location: { search, hash, pathname: '/' }, Date, JSON,
     performance: { getEntriesByType: (t) => (t === 'navigation' ? [{ type: tipo }] : []) } };
   // la scelta del riquadro «Cookie e statistiche» (G28, consenso.js); null: nessuna scelta
-  if (consenso !== 'assente') finestra.localStorage = { getItem: (k) => (k === 'desco.consenso' && consenso ? JSON.stringify({ v: 1, scelta: consenso, giorno: '2026-12-19' }) : null) };
+  if (consenso !== 'assente') finestra.localStorage = { getItem: (k) => (k === 'desco.consenso' && consenso ? JSON.stringify({ v: 2, scelta: consenso, giorno: '2026-12-19' }) : null) };
   if (storia) finestra.history = { state: null, replaceState: (st, titolo, url) => barra.push(url) };
   if (fetch) finestra.fetch = (url, o) => { chiamate.push([url, o]); return Promise.resolve({ status: 401 }); };
   finestra.window = finestra;

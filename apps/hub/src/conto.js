@@ -62,6 +62,7 @@ export const TESTI = Object.freeze({
     'Se entri in una lega tra amici, la lega tiene il tuo nome, i tuoi punti e la stessa impronta, e gli altri della lega vedono nome e punti. La lega si cancella al più tardi 30 giorni dopo la fine. Una lega sempre aperta si cancella dopo 90 giorni senza partite.',
     'Desco è ospitato da Cloudflare, che vede il tuo indirizzo IP per farti arrivare le pagine e per difendere il sito dagli abusi. Desco non tiene un registro delle richieste con il tuo indirizzo IP. I server di Cloudflare possono trovarsi anche fuori dall’Unione europea.',
     'Per capire quante persone arrivano e quante partite si giocano, Desco tiene dei conteggi: le visite, il social o l’invito da cui arrivano, i tavoli aperti, le partite cominciate e finite, con il gioco e quanti giocano. Sono solo numeri totali, senza il tuo nome, senza il tuo indirizzo IP e senza un codice che ti riconosce, e per farli non si salva niente sul telefono. La visita e il link da cui arrivi si contano solo se accetti nel riquadro «Cookie e statistiche». Restano 3 mesi su Cloudflare.',
+    'Se accetti, la pagina carica anche Cloudflare Web Analytics, che conta le pagine viste e il tempo di caricamento senza cookie e senza un codice che ti riconosce. Questi dati possono andare negli Stati Uniti. Sulla TV non parte.',
     'Se colleghi la TV con Chromecast da un telefono Android, il telefono e la TV scaricano un programma di Google. Google vede il loro indirizzo IP.',
   ] },
 });
