@@ -3002,3 +3002,12 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   gli Stati Uniti, consenso alla versione 2 (il riquadro torna a tutti), `cattura.mjs` dei film con la scelta già fatta.
   Prove 1952 verdi, le 9 prove di `e2e:hub` verdi (`hub-consenso` controlla lo script). Visto su desco.games: senza
   scelta niente script né richieste; con «Accetta» parte e manda a `/cdn-cgi/rum`. Resta: Iubenda e il legale. `45e90bb`.
+
+### Passo 142 · 19/12/2026 sera · Film 1 «Ne manca una» rifatto dalle scene salvate (ripresa-19-12)
+
+La v8 era persa. Rifatto con 0 crediti: apertura con le carte e chiusura con il logo presi dal film del 18/12 15:37, le
+quattro scene di Higgsfield (`5543c8b8`, `69f6044f`, `710f3789`, `b4ed8708`) con dentro una Scopa vera registrata con
+`cattura.mjs` (SEME=11, Marta, Luca, Nonno): Nonno gioca dal telefono, la TV mostra la mano, Marta prende dal suo
+telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, voce `d86a51fc` sulla chiusura, -15 LUFS,
+21,6 s, nessun verde rimasto (controllato fotogramma per fotogramma). File privato in
+`/mnt/project-files/campagna/film1-rifatto-19-12/`. Non verificato: lo deve guardare Sergio; trascrizione non fatta.

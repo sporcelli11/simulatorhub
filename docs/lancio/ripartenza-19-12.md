@@ -63,4 +63,4 @@ aspettano (annunci «mazzo» e «natale-tombola», «Le tue carte»).
 
 Il percorso con gli account su dispositivi veri; Desco dentro il browser di Instagram e TikTok; il banner su iPhone e
 sulla TV vera; il testo del banner letto da un legale; dove Cloudflare tiene i contatori di Analytics Engine; il
-ricevitore Chromecast (non pubblicato); reti diverse. Il film 1 v8 nessun agente di questo account l'ha visto.
+ricevitore Chromecast (non pubblicato); reti diverse. Il film 1 v8 nessun agente di questo account l'ha visto. Il 19/12 sera il film 1 è stato rifatto dalle scene salvate (0 crediti), con una partita vera di Scopa: `/mnt/project-files/campagna/film1-rifatto-19-12/` (file privato, non nel repository). Lo deve guardare Sergio.

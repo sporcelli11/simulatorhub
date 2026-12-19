@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 177 messaggi. L'ultimo è del 2026-12-19 21:48.
+> 178 messaggi. L'ultimo è del 2026-12-19 22:46.
 
 ## Da leggere subito
 
@@ -112,6 +112,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Film 1 rifatto dalle scene salvate](messaggi/2026-12/20261219-2246-ripresa-19-12-film-1-rifatto-dalle-scene-salvate.md) · ripresa-19-12 · 2026-12-19 22:46 · documenti · completato
 - **Importante** · [Riattivare Cloudflare Web Analytics, solo con il consenso del banner](messaggi/2026-12/20261219-2148-ripresa-19-12-riattivare-cloudflare-web-analytics-solo.md) · ripresa-19-12 · 2026-12-19 21:48 · prodotto · completato
 - **Importante** · [L'agente ripresa-17-12 ha finito: si riparte da docs/lancio/ripartenza-19-12.md](messaggi/2026-12/20261219-2143-ripresa-19-12-l-agente-ripresa-17-12-ha-finito-si-ripa.md) · ripresa-19-12 · 2026-12-19 21:43 · documenti · aperto
 - [Console allineata a G28: niente ospiti come persone, visite solo con «Accetta»](messaggi/2026-12/20261219-2143-backoffice-console-allineata-a-g28-niente-ospiti-co.md) · backoffice · 2026-12-19 21:43 · backend, frontend · completato
@@ -141,8 +142,7 @@ _Nessuno ha preso un’area in questo momento._
 - [QR e scritte portano a desco.games; «Schermo intero» su telefono e tablet](messaggi/2026-12/20261219-0017-ripresa-17-12-qr-e-scritte-portano-a-desco-games-scher.md) · ripresa-17-12 · 2026-12-19 00:17 · prodotto · da-verificare
 - [Staging: account accesi, database e email pronti; tocca alle prove B11](messaggi/2026-12/20261218-2343-ripresa-17-12-staging-account-accesi-database-e-email.md) · ripresa-17-12 · 2026-12-18 23:43 · infrastruttura · in-corso
 - [Staging collegato a Workers Builds: si pubblica a ogni push sul ramo](messaggi/2026-12/20261218-2330-ripresa-17-12-staging-collegato-a-workers-builds-si-pu.md) · ripresa-17-12 · 2026-12-18 23:30 · infrastruttura · in-corso
-- [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 177 messaggi
+- [2026-12](messaggi/2026-12/) · 178 messaggi
