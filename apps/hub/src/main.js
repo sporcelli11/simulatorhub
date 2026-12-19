@@ -78,6 +78,7 @@ import { segnaScelta } from './giocatore.js';
 import { mostraReazioni } from './nuvolette.js';
 import { registra as registraCammino, festaHTML, traguardoHTML, leggi as leggiCammino } from './cammino.js';
 import { VISTE_PREMI, schermoPremi, descoinFineHTML, impostaRidisegno, tavoliConAccount, statoPronto } from './premi.js';
+import { avviaConsenso } from './consenso.js';
 import { VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto, chiediAccount, impostaDopoAccesso, ritornoAccesso, invitoAccountHTML, contoIo, dimenticaAzione, rottaVecchiaAccount, ricordaPagina, schermoTV, PAGINE_PROFILO } from './conto.js';
 import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA } from './abbina.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
@@ -240,6 +241,9 @@ impostaDopoAccesso((a) => {
   if (a?.tipo === 'apri') return openTable(a.extra || { contro: 'amici' });
   if (a?.tipo === 'vai' && typeof a.hash === 'string' && a.hash.startsWith('#/')) return go(a.hash);
 });
+// G28: il riquadro «Cookie e statistiche» se manca la scelta (non sulla TV né sul ricevitore); «Cambia la scelta»
+// nell'informativa ridisegna la pagina
+avviaConsenso({ tv: schermoTV() || /[?&]ricevitore=/.test(location.search), dopo: () => refresh() });
 initCast({ refresh, route: () => ({ ...route(), inPartita: inPartita() }) });
 avviaRicevitoreCast();   // solo sulla TV che apre /?ricevitore=cast (Chromecast, ricevitore registrato)
 

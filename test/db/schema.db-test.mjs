@@ -210,7 +210,7 @@ test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi 
     await db.insertInto('deletion_log').values([{ user_hmac: 'c'.repeat(64), key_id: 'd'.repeat(16), deleted_at: giorniFa(36) },
       { user_hmac: 'e'.repeat(64), key_id: 'd'.repeat(16), deleted_at: giorniFa(34) }]).execute();
     await db.insertInto('guest_players').values([{ id: '1'.repeat(64), display_name: 'Nonna', last_seen: giorniFa(366) },
-      { id: '2'.repeat(64), display_name: 'Zio', last_seen: giorniFa(300) }]).execute();      // ospiti: via dopo 12 mesi senza giocare
+      { id: '2'.repeat(64), display_name: 'Zio', last_seen: giorniFa(300) }]).execute();      // ospiti: via tutti (G28, prima 12 mesi)
     // console: sfida scaduta, sessione finita da più di 30 giorni (una recente resta), registro oltre 24 mesi
     await db.insertInto('admin_users').values({ id: 'amministratore', name: 'Sergio' }).execute();
     await db.insertInto('admin_challenges').values({ id: 'x'.repeat(24), kind: 'accesso', challenge: 'y'.repeat(43), expires_at: giorniFa(1) }).execute();
@@ -220,8 +220,8 @@ test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi 
     await db.insertInto('admin_audit').values([{ action: 'accesso', outcome: 'ok', occurred_at: giorniFa(800) }, { action: 'accesso', outcome: 'ok', occurred_at: giorniFa(10) }]).execute();
     // giorni di uso degli account: via dopo 13 mesi
     await db.insertInto('user_activity_days').values([{ user_id: 'tutto-a-posto', day: giorniFa(401) }, { user_id: 'tutto-a-posto', day: giorniFa(399) }]).execute();
-    assert.deepEqual(await pulizia(db), { sessioni: 1, verifiche: 1, eventi: 1, tentativi: 1, nonConfermati: 1, senzaConsensi: 1, registroCancellazioni: 1, ospiti: 1, sfideConsole: 1, sessioniConsole: 1, registroConsole: 1, giorniAttivi: 1 });
-    assert.deepEqual((await db.selectFrom('guest_players').select('display_name').execute()).map((r) => r.display_name), ['Zio']);
+    assert.deepEqual(await pulizia(db), { sessioni: 1, verifiche: 1, eventi: 1, tentativi: 1, nonConfermati: 1, senzaConsensi: 1, registroCancellazioni: 1, ospiti: 2, sfideConsole: 1, sessioniConsole: 1, registroConsole: 1, giorniAttivi: 1 });
+    assert.deepEqual((await db.selectFrom('guest_players').select('display_name').execute()).map((r) => r.display_name), [], 'G28: nessun ospite resta');
     assert.deepEqual((await db.selectFrom('users').select('id').orderBy('id').execute()).map((u) => u.id), ['appena-registrato', 'tutto-a-posto', 'utente-pul01']);
     assert.deepEqual(await pulizia(db), { sessioni: 0, verifiche: 0, eventi: 0, tentativi: 0, nonConfermati: 0, senzaConsensi: 0, registroCancellazioni: 0, ospiti: 0, sfideConsole: 0, sessioniConsole: 0, registroConsole: 0, giorniAttivi: 0 });
     assert.deepEqual((await db.selectFrom('deletion_log').select('user_hmac').execute()).map((r) => r.user_hmac), ['e'.repeat(64)]);

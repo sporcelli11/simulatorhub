@@ -22,6 +22,7 @@ import { createServer } from 'node:net';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
+import { conScelta } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
@@ -128,7 +129,7 @@ function spia(p, chi){
   });
 }
 async function contesto(opts, chi){
-  const ctx = await browser.newContext(opts);
+  const ctx = await conScelta(await browser.newContext(opts));   // riquadro dei cookie già scelto (G28, lib/motori.mjs)
   await ctx.addInitScript(SPIA_WS);
   ctx.chi = chi;
   return ctx;

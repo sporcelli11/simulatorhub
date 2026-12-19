@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
+import { conScelta } from './lib/motori.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
@@ -22,7 +23,7 @@ const errori = [];
 const TELEFONO = { viewport: { width: 400, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const TV = { viewport: { width: 1600, height: 900 } };
 async function pagina(opts, nome){
-  const ctx = await browser.newContext(opts);
+  const ctx = await conScelta(await browser.newContext(opts));   // riquadro dei cookie già scelto (G28, lib/motori.mjs)
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errori.push(`${nome}: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errori.push(`${nome}: ${m.text()}`); });

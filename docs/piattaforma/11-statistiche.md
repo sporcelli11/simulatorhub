@@ -105,8 +105,15 @@ Le tabelle: eventi per giorno; da dove arrivano le visite; campagne dalla visita
   manderebbe le visite negli USA; la CSP obbligatoria per gli script in `apps/public/_headers` non lo lascia partire
   (prova in `test/api/base.test.mjs`). Lo spegnimento nel pannello (Cloudflare › Web Analytics › desco.games › Manage
   site › Disable) lo fa Sergio: il permesso dell'API non basta («Authentication error» il 19/12).
-- **Consenso** (G28): il legale chiede il banner dei cookie sempre. Senza consenso il sito non manda la visita né la
-  campagna; i conteggi dei tavoli e delle partite li fa il server senza leggere niente dal telefono.
+- **Consenso** (G28): il legale chiede il banner dei cookie sempre. Riquadro «Cookie e statistiche»
+  (`apps/hub/src/consenso.js`): senza «Accetta» il sito non manda la visita né la campagna (presto.js tiene la visita
+  in memoria, `window.__descoVisita`, e la manda solo se la persona accetta); i conteggi dei tavoli e delle partite li
+  fa il server senza leggere niente dal telefono, senza campagna. **Conseguenza per i numeri**: da sera del 19/12 le
+  visite e le campagne contano solo chi accetta; i tavoli e le partite contano tutti. Prova nel browser:
+  `node tools/e2e/hub-consenso.mjs` (in `npm run e2e:hub`).
+- **Dove stanno i conteggi**: Cloudflare non dice in che paese tiene Analytics Engine (non verificato). Sono numeri
+  senza dati personali; se Sergio vuole anche questi fuori dagli USA, l'alternativa è contarli in Postgres su Neon a
+  Francoforte (fase 2 del backoffice, `docs/backoffice/03-statistiche.md`).
 - Elenco completo per il legale: `docs/legale/punti-per-il-legale.md`.
 
 ## 6. Non verificato

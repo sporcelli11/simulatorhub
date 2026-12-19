@@ -15,10 +15,10 @@
 // account non confermato non eredita partite né statistiche, e dopo un'uscita, una cancellazione o una nuova password
 // con il codice (che chiude tutte le sessioni) un tavolo rimasto aperto non aggiunge più partite a quell'account
 // (05-sicurezza.md §4 e §8).
-// G14 («Poi»): per ogni utente confermato anche punti esperienza, Descoin e traguardi (progressi.js). Gli ospiti
-// entrano nelle classifiche con il codice anonimo del telefono (guest_players: codice, nome, animale): una partita di
-// soli ospiti si scrive solo se è fra persone (niente computer) e con almeno due ospiti con il codice; altrimenti, senza
-// utenti, non si scrive niente.
+// G14 («Poi»): per ogni utente confermato anche punti esperienza, Descoin e traguardi (progressi.js).
+// G28 (19/12/2026, parere del legale riportato da Sergio): l'ospite non si traccia. Il suo posto si scrive come
+// «ospite» senza codice, nome né animale (guest_players non riceve più righe; la pulizia notturna cancella quelle di
+// prima) e una partita senza utenti confermati non si scrive.
 import { sql } from 'kysely';
 import { VERSIONI_TESTI } from './consensi.js';
 import { replay, resolveOptions } from '../../../packages/engine/src/match.js';
@@ -36,9 +36,6 @@ const ID_UTENTE = /^[A-Za-z0-9_-]{8,64}$/, IMPRONTA = /^[0-9a-f]{64}$/, ID_PARTI
 const PUNTI_NON_SOMMABILI = new Set(['scala-40', 'ramino', 'traversone']);
 const LIVELLI = new Set(['facile', 'normale', 'bravo']);
 const ORDINE_LIVELLI = ['facile', 'normale', 'bravo'];
-const ANIMALE = /^[a-z0-9-]{1,32}$/;
-/** Il nome dell'ospite come lo accetta il database (lo pulisce già il tavolo: qui si ricontrolla). */
-const nomeOspite = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Ospite';
 
 /**
  * Esito di ogni posto dal risultato del gioco. I vincitori e i punti sono per posto, oppure per squadra nei giochi a
@@ -89,12 +86,8 @@ export async function scriviPartita(db, p, { games, segretoSfida = '' }){
   const visti = new Set();
   const candidati = p.posti.map((x) => (!x?.bot && ID_UTENTE.test(x?.utente || '') && IMPRONTA.test(x?.sessione || '') && !visti.has(x.utente) && visti.add(x.utente) ? x.utente : null));
   const ids = candidati.filter(Boolean);
-  // gli ospiti con il codice anonimo (G14, classifiche): una volta sola per partita
-  const vistiO = new Set();
-  const ospiti = p.posti.map((x) => (!x?.bot && !x?.utente && IMPRONTA.test(x?.ospite || '') && !vistiO.has(x.ospite) && vistiO.add(x.ospite) ? x.ospite : null));
-  // una partita di soli ospiti si scrive solo se è fra persone (niente computer) e gli ospiti con il codice sono almeno due
-  const fraOspiti = !p.posti.some((x) => x?.bot) && ospiti.filter(Boolean).length >= 2;
-  if (!ids.length && !fraOspiti) return 'senza-utenti';
+  // G28: niente codici degli ospiti, anche se una coda vecchia (di prima del 19/12/2026) li porta ancora
+  if (!ids.length) return 'senza-utenti';
   const impronte = ids.map((u) => p.posti[candidati.indexOf(u)].sessione);
   const bots = p.posti.filter((x) => x?.bot).map((x) => (LIVELLI.has(x.bot) ? x.bot : 'normale'));
   const persone = p.posti.length - bots.length;
@@ -118,7 +111,7 @@ export async function scriviPartita(db, p, { games, segretoSfida = '' }){
       AND NOT EXISTS (SELECT 1 FROM unnest(${TIPI_CONSENSI}::text[], ${VERSIONI_CONSENSI}::text[]) AS v (kind, version)
         WHERE NOT EXISTS (SELECT 1 FROM consents k WHERE k.user_id = c.id AND k.kind = v.kind AND k.version = v.version
           AND k.withdrawn_at IS NULL))`.execute(t)).rows.map((r) => r.id));
-    if (!confermati.size && !fraOspiti) return 'senza-utenti';
+    if (!confermati.size) return 'senza-utenti';
     const nuova = await sql`INSERT INTO matches (id, game_id, options, seats, moves, ranked, started_at, ended_at)
       VALUES (${id}, ${p.game}, ${JSON.stringify(m.options || {})}::jsonb, ${p.seats}, ${p.log.length}, false, ${inizio}, ${fine})
       ON CONFLICT (id) DO NOTHING RETURNING id`.execute(t);
@@ -128,15 +121,8 @@ export async function scriviPartita(db, p, { games, segretoSfida = '' }){
       const x = p.posti[e.seat], utente = confermati.has(candidati[e.seat]) ? candidati[e.seat] : null;
       const kind = x?.bot ? 'computer' : utente ? 'utente' : 'ospite';
       const livello = kind === 'computer' ? (LIVELLI.has(x.bot) ? x.bot : 'normale') : null;
-      const ospite = kind === 'ospite' ? ospiti[e.seat] : null;
-      if (ospite){
-        const animale = ANIMALE.test(x.animale || '') ? x.animale : null;
-        await sql`INSERT INTO guest_players AS g (id, display_name, avatar, first_seen, last_seen) VALUES (${ospite}, ${nomeOspite(x.nome)}, ${animale}, ${fine}, ${fine})
-          ON CONFLICT (id) DO UPDATE SET display_name = EXCLUDED.display_name, avatar = coalesce(EXCLUDED.avatar, g.avatar),
-            last_seen = GREATEST(g.last_seen, EXCLUDED.last_seen)`.execute(t);
-      }
-      await sql`INSERT INTO match_players (match_id, seat, kind, user_id, guest_id, bot_level, team, outcome, points)
-        VALUES (${id}, ${e.seat}, ${kind}, ${utente}, ${ospite}, ${livello}, ${e.team}, ${e.outcome}, ${e.points})`.execute(t);
+      await sql`INSERT INTO match_players (match_id, seat, kind, user_id, bot_level, team, outcome, points)
+        VALUES (${id}, ${e.seat}, ${kind}, ${utente}, ${livello}, ${e.team}, ${e.outcome}, ${e.points})`.execute(t);
       if (!utente) continue;
       daAggiornare.push({ utente, vinto: e.outcome === 'vinto', lasciato: !!x?.lasciato });
       const v = e.outcome === 'vinto' ? 1 : 0, l = e.outcome === 'perso' ? 1 : 0, d = e.outcome === 'pari' ? 1 : 0;
@@ -147,8 +133,7 @@ export async function scriviPartita(db, p, { games, segretoSfida = '' }){
           last_played_at = GREATEST(s.last_played_at, EXCLUDED.last_played_at)`.execute(t);
     }
     // punti esperienza, Descoin e traguardi (G14): dopo tutti i posti, così il gruppo della partita è completo
-    const gruppo = esiti.map((e) => (confermati.has(candidati[e.seat]) ? `u:${candidati[e.seat]}` : ospiti[e.seat] && !p.posti[e.seat]?.bot ? `o:${ospiti[e.seat]}` : null))
-      .filter(Boolean).sort().join(',');
+    const gruppo = esiti.map((e) => (confermati.has(candidati[e.seat]) ? `u:${candidati[e.seat]}` : null)).filter(Boolean).sort().join(',');
     const durata = durataGioco(gameInfo(p.game));
     const serata = Number.isInteger(p.serata) && p.serata > 0 ? p.serata : 1;
     for (const u of daAggiornare) await applicaPartita(t, { ...u, partita: id, gioco: p.game, durata, computer, bravura, serata, gruppo, fine });

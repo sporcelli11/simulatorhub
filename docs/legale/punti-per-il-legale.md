@@ -10,8 +10,13 @@ così** (a voce, non per iscritto). Le domande qui sotto restano aperte per una 
 **Risposte del legale riportate da Sergio la sera del 19/12/2026 (G28 in `docs/DECISIONI.md`)**, a voce:
 
 - **Punti 1 e 4**: per gli strumenti che tracciano le visite serve il consenso, e il banner dei cookie ci vuole sempre.
-  Il banner deve dire con quali strumenti e come si contano le visite. In lavorazione: banner fatto da Desco, senza
-  script esterni, con «Accetta» e «Rifiuta»; senza consenso il sito non manda la visita e la campagna.
+  Il banner deve dire con quali strumenti e come si contano le visite. Fatto il 19/12 sera: riquadro «Cookie e
+  statistiche» di Desco, senza script esterni, con «Rifiuta» e «Accetta» grandi uguali e il link all'informativa sui
+  cookie di Iubenda; nomina lo strumento (Workers Analytics Engine di Cloudflare) e che cosa conta (visita, tipo di
+  dispositivo, link da cui si arriva). Senza «Accetta» il sito non manda niente di tutto questo. Da far rileggere: il
+  testo del riquadro (`apps/hub/src/consenso.js`, TESTI_CONSENSO) e il fatto che sulla TV, dove niente si conta, il
+  riquadro non c'è. L'informativa sui cookie di Iubenda non elenca Analytics Engine (il piano Essentials non permette
+  servizi personalizzati, punto 13).
 - **Punti 1 e 3, niente dati negli USA**: Web Analytics è bloccato dal 19/12 sera (CSP obbligatoria per gli script,
   `apps/public/_headers`; resta da spegnere nel pannello di Cloudflare, lo fa Sergio) e il registro delle richieste con
   IP e posizione è spento (`invocation_logs: false` in `wrangler.jsonc`). Restano Cloudflare come rete e server (società
@@ -19,12 +24,12 @@ così** (a voce, non per iscritto). Le domande qui sotto restano aperte per una 
   `docs/piattaforma/12-fornitori-e-spegnimento.md`.
 - **Punto 7, minori**: chi ha meno di 14 anni gioca come ospite e **non si traccia**. Dal 19/12 sera l'ospite non lascia
   sul server nessun codice che lo riconosce (G28.7).
-- **Punti 14-16, fornitori e documenti**: per ora non servono, ma ogni fornitore va tenuto in un elenco con il modo di
+- **Punti 14-17, fornitori e documenti**: per ora non servono, ma ogni fornitore va tenuto in un elenco con il modo di
   spegnerlo: `docs/piattaforma/12-fornitori-e-spegnimento.md`.
-- **Punto 17**: il film 1 esce **senza** etichetta AI; per Sergio non c'è problema con il bambino e con le persone
+- **Punto 18**: il film 1 esce **senza** etichetta AI; per Sergio non c'è problema con il bambino e con le persone
   generate. Rischio scritto nel pacchetto del 20/12 (§0 e §C.11): le regole di TikTok e Meta chiedono l'etichetta e le
   piattaforme possono metterla da sole o togliere il video.
-- **Punto 18**: la frase «Oggi si gioca gratis.» non si usa (non piace a Sergio).
+- **Punto 19**: la frase «Oggi si gioca gratis.» non si usa (non piace a Sergio).
 
 ## A. Statistiche, cookie e strumenti di misura (nuovi del 19/12/2026)
 
@@ -104,7 +109,10 @@ Già scritti per esteso in `docs/legale/termini-d-uso.md` §5 (P1, P2, P3). In b
     loro DPA? Elenco in `docs/piattaforma/07-dati-personali.md` §5.
 15. **Registro dei trattamenti (art. 30)**: per una persona sola senza dipendenti serve? Il file
     `docs/piattaforma/07-dati-personali.md` può fare da base.
-16. **Valutazione d'impatto**: non sembra necessaria (niente dati particolari, niente profilazione, niente decisioni
+16. **Spegnimento di Desco**: sette domande (preavviso di 30 giorni promesso dai termini, email agli iscritti, che cosa
+    tenere e per quanto, quanto restano informativa e privacy@, DPA, registro, profili social) in
+    `docs/piattaforma/12-fornitori-e-spegnimento.md` §3.
+17. **Valutazione d'impatto**: non sembra necessaria (niente dati particolari, niente profilazione, niente decisioni
     automatiche), ma va confermato, anche per i minori dai 14 anni.
 
 ## D. Campagna social (primo post previsto domenica 20/12/2026)
@@ -112,19 +120,19 @@ Già scritti per esteso in `docs/legale/termini-d-uso.md` §5 (P1, P2, P3). In b
 Dettagli in `docs/campagna/social/lancio-20-12.md` §C.11 e in
 `docs/organizzazione/consegne/legale/controllo-materiali.md`.
 
-17. **Persone generate con l'AI nei video** (G25): il film 1 «Ne manca una» ha adulti e un bambino generati, voce e
+18. **Persone generate con l'AI nei video** (G25): il film 1 «Ne manca una» ha adulti e un bambino generati, voce e
     musica generate. Esce con l'etichetta AI della piattaforma e la riga «Scene create con l’AI. Le schermate di Desco
     sono vere.». **Domande**: va bene il bambino generato in un video promozionale? L'etichetta e la riga bastano
     (AI Act, art. 50, obblighi di trasparenza in vigore dal 2/8/2026, da verificare sul testo; regole delle
     piattaforme)? Per i materiali nuovi è già deciso: solo adulti generati.
-18. **«Oggi si gioca gratis.»**: la frase è ammessa solo nella risposta al commento «Quanto costa?» e solo con il sì di
+19. **«Oggi si gioca gratis.»**: la frase è ammessa solo nella risposta al commento «Quanto costa?» e solo con il sì di
     un legale e di Sergio. Con la monetizzazione prevista (G19), al presente e senza promesse sul futuro, è corretta
     verso i consumatori (pratiche commerciali, art. 20-23 del Codice del consumo; l'elenco nero vieta «gratuito» se poi
     si paga per l'essenziale)?
-19. **Risposte ai commenti** su sicurezza e dati: «Le tue carte le vedi solo tu», «Al tavolo entra chi ha il codice o
+20. **Risposte ai commenti** su sicurezza e dati: «Le tue carte le vedi solo tu», «Al tavolo entra chi ha il codice o
     il link che mandi tu». Sono vere (controllate nel codice e nelle prove), ma vanno lette come affermazioni
     pubblicitarie.
-20. **Musica e voce generate** con Higgsfield: licenza d'uso commerciale secondo i termini di Higgsfield (registro di
+21. **Musica e voce generate** con Higgsfield: licenza d'uso commerciale secondo i termini di Higgsfield (registro di
     VIS). Da confermare con il piano di Sergio.
 
 ## E. Che cosa NON è stato fatto (e perché)

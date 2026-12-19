@@ -2,6 +2,7 @@
 // «ospite»: una chiave casuale salvata sul telefono lo fa ritrovare al suo posto se la pagina si ricarica.
 // Prove: test/hub/rete.test.mjs (ripresa con orologio finto), tools/e2e/hub-rete.mjs (rete tolta nel browser).
 import { ANIMALI, animaleValido, coloreValido } from '../../../packages/giocatore/src/avatar.js';
+import { consenso } from './consenso.js';
 import { createTable, handle, tick, stateFor, presence, wakeAt } from '../../../services/table/src/table.js';
 
 const store = {
@@ -48,8 +49,9 @@ export const tavoloSolo = (st) => st?.table?.solo === true;
  *  hanno .codice quando la pagina deve fare qualcosa: 'serve-account' (401: il foglio dell'account), 'troppe-richieste'. */
 let tavoliAperti = 0;   // da questa pagina: il primo porta primo: true (statistiche, la prima partita di ogni visita)
 export async function createTableOnline(modo = 'amici'){
-  // campagna: da quale link è arrivata questa pagina (presto.js, solo in memoria), per le statistiche del tavolo
-  const campagna = typeof globalThis.__descoCampagna === 'string' && globalThis.__descoCampagna ? globalThis.__descoCampagna : undefined;
+  // campagna: da quale link è arrivata questa pagina (presto.js, solo in memoria), per le statistiche del tavolo; solo
+  // con «Accetta» nel riquadro «Cookie e statistiche» (G28, consenso.js)
+  const campagna = consenso() === 'si' && typeof globalThis.__descoCampagna === 'string' && globalThis.__descoCampagna ? globalThis.__descoCampagna : undefined;
   const primo = tavoliAperti === 0 || undefined;
   const r = await fetch('/api/tavoli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ modo: modo === 'computer' ? 'computer' : 'amici', campagna, primo }) });
   if (!r.ok){

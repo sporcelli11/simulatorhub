@@ -9,6 +9,9 @@
 // - TV_SCHERMO=1280x720: la TV è grande 1280×720 invece di 1920×1080 (le TV HD, e l'immagine che il telefono disegna per
 //   le Samsung del 2015-2017, G17).
 // Uso nelle prove: `const browser = await avvia(pw)` al posto di `chromium.launch()`; poi newContext e close come prima.
+// Il riquadro «Cookie e statistiche» (G28, apps/hub/src/consenso.js) starebbe in basso sopra i pulsanti: ogni contesto
+// parte con la scelta già fatta («Rifiuta», così le prove non contano visite). Una prova che vuole il riquadro passa
+// `consenso: 'chiedi'` a newContext (o 'si' per partire con «Accetta»).
 
 const IPHONE = 'iPhone 13';
 
@@ -21,6 +24,14 @@ function comeIphone(pw, opts = {}){
 }
 
 const diTelefono = (o = {}) => !!(o.isMobile || o.hasTouch || (o.viewport && o.viewport.width < 700));
+
+/** La scelta del riquadro dei cookie già fatta, se la prova non chiede il riquadro (vedi sopra). → il contesto. */
+export async function conScelta(ctx, consenso = 'no'){
+  if (consenso === 'chiedi') return ctx;
+  const valore = JSON.stringify({ v: 1, scelta: consenso === 'si' ? 'si' : 'no', giorno: '2026-12-19' });
+  await ctx.addInitScript((v) => { try { if (!localStorage.getItem('desco.consenso')) localStorage.setItem('desco.consenso', v); } catch { /* pagina senza memoria */ } }, valore);
+  return ctx;
+}
 const diTv = (o = {}) => !diTelefono(o) && !!(o.viewport && o.viewport.width >= 1600);
 
 /**
@@ -34,16 +45,16 @@ export async function avvia(pw, launch = {}){
   const [w, h] = (process.env.TV_SCHERMO || '').split('x').map(Number);
   const aperti = [base, web, tv].filter(Boolean);
   const browser = {
-    async newContext({ android = false, ...opts } = {}){
+    async newContext({ android = false, consenso = 'no', ...opts } = {}){
       // android: un telefono che è Android per forza (Chrome con il Cast, l'app Desco per Android, Samsung Internet):
       // resta nel Chromium di base con la sua firma anche con WEBKIT
-      if (android) return base.newContext(opts);
-      if (web && diTelefono(opts)) return web.newContext(comeIphone(pw, opts));
+      if (android) return conScelta(await base.newContext(opts), consenso);
+      if (web && diTelefono(opts)) return conScelta(await web.newContext(comeIphone(pw, opts)), consenso);
       if (diTv(opts)){
         const o = w && h ? { ...opts, viewport: { width: w, height: h } } : opts;
-        return (tv || base).newContext(o);
+        return conScelta(await (tv || base).newContext(o), consenso);
       }
-      return base.newContext(opts);
+      return conScelta(await base.newContext(opts), consenso);
     },
     async close(){ for (const b of aperti) await b.close().catch(() => {}); },
     descrizione: [`telefoni: ${web ? `WebKit ${web.version()} come ${IPHONE}` : `Chromium ${base.version()}`}`,
