@@ -143,7 +143,8 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
   attivazione come segreto del Worker. Alternativa scartata: ruolo `amministratore` sugli account Better Auth (una
   password rubata o un difetto degli account aprirebbe la console).
 - B2 (Sergio, 19/12, scheda di decisione): «Codice anonimo solo con consenso». Eventi sempre senza codice; il codice
-  anonimo dell'ospite solo con il consenso alle statistiche dato nel banner di Iubenda (§4.1).
+  anonimo dell'ospite solo con il consenso alle statistiche dato nel banner di Iubenda (§4.1). **Superata la sera del
+  19/12 da G28** (`docs/DECISIONI.md`): gli ospiti non si tracciano mai, le visite si contano solo con «Accetta».
 
 ## 7. Stato
 

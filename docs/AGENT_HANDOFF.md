@@ -2993,3 +2993,19 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   - Non verificato: TV vera e Chromium 94 (`TV_CHROMIUM`), iPhone, il sipario e il fuoco in una partita vera fino in fondo
     (visti in una pagina di prova con lo stesso CSS).
 
+- Passo 138 (19/12, notte). **Console allineata a G28.** Sergio ha verificato le Statistiche in produzione (migrazione
+  0009 e `CF_STATISTICHE_TOKEN` messi, le visite si vedono). Dopo G28 (ospiti mai tracciati, visite solo con «Accetta»):
+  tolto dalla console il riquadro «Ospiti come persone» e la tessera «Ospiti in classifica»; sotto il grafico la riga
+  che le visite contano solo chi accetta il banner; note sulle partite scritte (solo con un account confermato). B2
+  segnata come superata in `docs/backoffice/01-analisi-e-piano.md` e `03-statistiche.md`; punto A6 del legale
+  aggiornato. Prove: 1951 unità, 66 database, e2e della console passano.
+- Passo 140 (19/12, sera). **Punto di ripartenza dopo l'agente «ripresa-17-12»** (finito i crediti mentre salvava).
+  Stato raccolto in `docs/lancio/ripartenza-19-12.md`: dov'è il lavoro, i passi di Sergio in ordine, che cosa resta
+  agli agenti, che cosa non è verificato. Le 97 generazioni di Higgsfield dal 17 al 19/12 (193 MB) copiate nei file
+  privati del progetto, `campagna/archivio-17-19-12/` (`index.html`, `INDICE.md`); i montaggi finiti (film 1 v8,
+  film 3, animazioni, caroselli) non c'erano: erano nel computer dell'agente. Nessun credito speso, nessun file
+  cancellato su Higgsfield. Solo documenti: nessuna prova cambiata.
+  Aggiunta (19/12, 21:50): Sergio ha cambiato idea su Web Analytics, va riattivato con il consenso del banner (task in
+  `ripartenza-19-12.md` §3 e in bacheca). Archivio completato con i 45 file che l'agente aveva caricato su Higgsfield
+  (`campagna/archivio-17-19-12/caricati-su-higgsfield/`: i tre film del 18/12 pomeriggio, prima della v8; la v8 finale
+  del film 1 non c'è da nessuna parte).
