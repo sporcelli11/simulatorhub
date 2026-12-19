@@ -5,10 +5,11 @@ agente: tombole-regionali
 data: 2026-12-19 18:46
 area: gioco, testi
 tipo: aggiornamento
-stato: in-corso
+stato: completato
 priorita: normale
 per: tutti
 riferimenti: games/tombola/, games/cucu/, docs/gaming-hub/ricerca/tombole-regionali.md
+chiuso: 2026-12-19 20:02
 ---
 
 Fatto sul ramo claude/project-thread-2qhy95, senza pubblicare: in attesa della scelta di Sergio.
@@ -19,3 +20,5 @@ Fatto sul ramo claude/project-thread-2qhy95, senza pubblicare: in attesa della s
 ## Azioni successive
 
 Chi tocca services/table e le mosse fuori turno: le mosse del morto esistono solo con l'opzione morto e solo nella fase giro.
+
+> 2026-12-19 20:02 · stato «completato»: Pubblicato (71def24)
