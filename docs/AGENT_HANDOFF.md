@@ -2706,3 +2706,66 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   parole). Il nome del titolare resta solo nell'informativa di Iubenda. Prova in `test/hub/conto.test.mjs`. Visto in
   Chromium a 390 e 1280 px e controllato sul sito pubblicato; non visto su iPhone né sulla TV. `feacb50`.
   Film 1 v8 approvato da Sergio («ora va bene»): la scena della scopa (A4) non si rifà.
+
+- Passo 123 (18/12, notte). **Staging con gli account accesi.** Sergio ha collegato `simulatorhub-staging` a Workers
+  Builds e ha attivato l'invio delle email di desco.games (Email Sending: Enabled, DNS Configured). In `wrangler.jsonc`
+  `env.staging` ha `ACCOUNTS=accesi`; produzione e sviluppo restano spenti (prove in `test/api/ambienti.test.mjs` e
+  `test/api/config.test.mjs`). Sullo staging `/api/stato` dice account accesi, tavoli con l'account, accesso con password
+  e codice, Turnstile; `/api/classifiche` risponde dal database Neon (righe vuote). Da fare: le prove B11 con Sergio
+  (registrazione con il codice via email, accesso, tavolo con gli amici, cambio email, cancellazione), poi la produzione.
+  Errore mio: il commit `3c30d8e` è partito con una prova rossa (la guardia «account spenti ovunque»), corretta subito in
+  `fa964a2`; le pubblicazioni di quel commit sono andate a buon fine e la produzione non è cambiata.
+
+- Passo 124 (18/12, notte). **QR e scritte su desco.games, «Schermo intero».** Sergio ha visto sulla TV «oppure apri
+  simulatorhub….workers.dev» e un QR verso il vecchio indirizzo. Lavoro di un agente PRD in un worktree (`f24e3d9`),
+  unito e pubblicato qui. Il Worker rimanda con un 301 le pagine chieste sul vecchio indirizzo della produzione verso
+  https://desco.games (variabile `INDIRIZZO_PUBBLICO` solo nelle `vars` della produzione; restano fuori API, WebSocket,
+  file, ricevitore Cast e app Android). Le pagine danno desco.games in QR, inviti, leghe, abbinamento della TV e frasi
+  «apri …» (`apps/hub/src/indirizzo.js`). Voce «Schermo intero» / «Esci dallo schermo intero» nel menu ⋯ del tavolo e in
+  «Come funziona › Altro», solo su telefoni e tablet con la Fullscreen API, mai su TV, app e iPhone
+  (`apps/hub/src/schermo-intero.js`). Da Sergio: l'indirizzo del ricevitore nella console di Google Cast (passi A3 di
+  `docs/lancio/piano-di-lancio.md` §3). Effetto: chi passa dal vecchio indirizzo perde sul nuovo il nome, l'animale e il
+  cammino salvati sul telefono. Non verificati: il 301 sul Worker vero, iPhone, Safari su iPad, Chromium 94 delle TV.
+
+- Passo 125 (19/12, notte). **L'account come in ogni piattaforma (G27).** Sergio ha chiesto di abbandonare il codice di 6
+  cifre e il nome utente: «Accedi» in alto (email, password con «Mostra», «Password dimenticata?», «Non hai ancora un
+  account? Registrati», «Gioca come ospite»), «Registrati» in un modulo solo (nome, cognome, data di nascita, nazionalità,
+  città, email, password due volte, termini, informativa, novità facoltative) e subito dentro, «Profilo» al posto di
+  «Accedi» da entrati (i tuoi dati, email, password, preferenze, dispositivi, scarica, cancella, Esci). Server
+  (`13be3b3`): migrazione `0006_registrazione_completa` (cognome, nascita, nazionalità, città), regole dei campi in
+  `packages/giocatore/src/anagrafica.js`, link via email per conferma (3 giorni, non blocca: le partite contano dopo la
+  conferma; mai confermato = cancellato dopo 7 giorni), password dimenticata (un'ora, una volta) e cambio dell'email
+  (con la password); presa di possesso e il rifiuto dei link di cambio email più vecchi di una presa o di un cambio di
+  password (`link-scaduto`). Pagine: `apps/hub/src/conto.js` riscritto, rotte `#/accedi`, `#/registrati`,
+  `#/password-dimenticata`, `#/nuova-password/…`, `#/conferma-email/…`, `#/profilo[/…]` (le vecchie `#/account/…`
+  rimandano lì); errori sotto il campo con `aria-invalid` e il fuoco sul primo; la TV non mostra mai queste pagine
+  (`schermoTV()`: ricevitore Cast o nome della TV nel browser) e «Con gli amici» sulla TV porta all'abbinamento. Icone
+  nuove `account` e `busta`. Migrazione 0006 fatta sullo staging di Neon (`tools/db/neon-http.mjs migra staging`).
+  Prove: `test/hub/conto.test.mjs` (29), `npm run test:db` (56), `tools/e2e/hub-account.mjs` e
+  `tools/e2e/hub-account-vero.mjs` (i 10 percorsi di Sergio sul server vero, più i percorsi di G26). Visto: in un
+  collegamento nuovo del tavolo dopo l'entrata il telefono riceve per un attimo la vista senza posto e poi quella con il
+  posto (prova del percorso 5). Non verificati: iPhone, Safari, la TV vera, le email vere dello staging. Documenti:
+  G27 in `docs/DECISIONI.md`, regola in `CLAUDE.md`, `docs/piattaforma/07`, `08`, `10`.
+  Corretti dopo la rilettura dei documenti: la password rubata si spiega sotto il campo con la frase intera (era
+  «compromessa»), il limite di 5 email all'ora non dice più «riprova tra un minuto», la presa di possesso riparte da
+  zero anche con la data di nascita dell'account (`created_at`), così la pulizia dei 7 giorni non lo cancella la notte
+  dopo. Restano aperti: il cambio dell'email per gli account senza password (solo Google o Apple) non chiede un accesso
+  recente; «Completa i dati» lo chiede la pagina e il server controlla solo la data di nascita per aprire un tavolo; la
+  registrazione con un'email già usata lo dice (422), come in ogni piattaforma; le colonne del vecchio nome utente
+  restano nel database; `02-scelte.md`, `04-modello-dati.md`, `05-sicurezza.md`, `06`, `09` parlano ancora dei codici.
+
+- Passo 126 (19/12, notte). **Audit di tutti i giochi con giocatori esperti.** Dopo lo stallo del Burraco visto da Sergio,
+  cinque agenti hanno giocato migliaia di partite intere sui motori (computer, giocatori «da campione» scritti per
+  l'audit, casi estremi), uno per famiglia: prese (`docs/qa/audit-giochi/prese.md`), prese a turno
+  (`prese-a-turno.md`), pesca e scarto (`pesca-e-scarto.md`), tavoliere e dadi (`tavoliere.md`), feste (`feste.md`);
+  gli strumenti sono in `tools/qa/audit-giochi/` e ogni partita si rifà con il suo seme. Corretti nelle regole: Domino
+  con la pesca dà 7 tessere in tre e 6 in quattro; negli Scacchi chi abbandona contro il solo re dell'altro pareggia;
+  Tombola con la variante «No»: la tombola va alla prima cartella piena. Corretti nel computer: Dama e Scacchi non
+  pareggiano più le partite vinte; Briscola e Briscola chiamata non regalano carichi; Ramino senza scambio infinito
+  degli scarti fra due computer; Scala 40 e Ramino chiudono quando possono e non scartano la carta che fa chiudere chi
+  ha poche carte; Cucù non cambia la carta quando sa di essere salvo. Nessun'altra fine di mano come lo stallo del
+  Burraco: la sua causa è la regola «Stalemate» di pagat, scritta per quattro e applicata in due dopo due turni (§3.6
+  di `pesca-e-scarto.md`); pagat ha anche la variante in cui si continua pescando dal tallone, passata all'agente del
+  Burraco. Restano i dubbi per Sergio, elencati in ogni rapporto (il più importante: la matta della Cirulla come asso
+  quando si bussa); vanno mostrati in una pagina visiva. Proposti e non fatti: testi di `games/guide.js` per Domino e
+  Scacchi. Prove: `node --test` 1868, 0 fallite. Non verificati: telefoni, TV, iPhone.

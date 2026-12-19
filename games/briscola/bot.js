@@ -1,7 +1,8 @@
 // Briscola · avversario del computer. Vede soltanto la propria vista (view), mai lo stato completo: non può barare.
 // «facile» quasi una volta su due (45%) gioca una carta a caso; le altre usa le regole pratiche (regolePratiche): non
 // sprecare carichi e briscole, prendere quando sul tavolo c'è abbastanza, caricare il compagno che prende quando gioca
-// per ultimo. «normale» e «bravo» usano le stesse regole pratiche (finché c'è il mazzo il «bravo» prende con la briscola
+// per ultimo, non regalare un carico agli avversari se si può prendere con una briscola piccola (audit del 18/12/2026).
+// «normale» e «bravo» usano le stesse regole pratiche (finché c'è il mazzo il «bravo» prende con la briscola
 // già da 7 punti sul tavolo, gli altri da 10) e in quattro, con almeno una carta sul tavolo, le convenzioni della coppia
 // (coppia). Le carte delle prese chiuse (view.played) servono in due punti. In coppia, per sapere se qualcuno può ancora
 // battere la carta del compagno: il «normale» ricorda le briscole e i carichi (assi e tre), il «bravo» tutte. In finale,
@@ -65,9 +66,12 @@ function regolePratiche(view, cards, level){
     const need = view.stockCount === 0 ? 3 : level === 'bravo' ? 7 : 10;
     if (onTable >= need) return cheapest(wins, bs);
   }
-  // non prendo: scarto la carta che vale meno
+  // non prendo: scarto la carta che vale meno. Se le sole carte che non prendono sono carichi (asso o tre), il carico
+  // non si regala: si prende con la carta che costa meno, se costa meno del carico (una briscola piccola, non l'asso)
   const losers = cards.filter((c) => !wins.includes(c));
-  return cheapest(losers.length ? losers : cards, bs);
+  const discard = cheapest(losers.length ? losers : cards, bs);
+  if (wins.length && cardPoints(discard) >= 10){ const take = cheapest(wins, bs); if (cost(take, bs) < cost(discard, bs)) return take; }
+  return discard;
 }
 
 /** Le carte che per quanto ricordo possono essere in mano agli altri o nel mazzo: tutte tranne le mie, quelle sul

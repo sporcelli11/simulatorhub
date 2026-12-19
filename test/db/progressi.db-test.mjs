@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'kysely';
 import { databaseDiProva } from './aiuto.mjs';
-import { servizioEsterni, envProva, apiDiProva, Browser, ultimoCodice, consensi, GETTONE_PROVA } from './aiuto-api.mjs';
+import { servizioEsterni, envProva, apiDiProva, Browser, consensi, datiRegistrazione, registraConLink } from './aiuto-api.mjs';
 import { sincronizzaGiochi } from '../../services/db/src/giochi.js';
 import { scriviPartita } from '../../services/api/src/partite.js';
 import { assicuraProgressi } from '../../services/api/src/progressi.js';
@@ -30,8 +30,7 @@ async function registra(email, username){
   prova.avanti();
   const b = new Browser(prova.api, env);
   browser[username] = b;
-  assert.equal((await b.json('/api/auth/sign-up/email', { metodo: 'POST', corpo: { email, password: 'una frase lunga e mia', username, consensi, turnstile: GETTONE_PROVA } })).status, 200);
-  assert.equal((await b.json('/api/auth/email-otp/verify-email', { metodo: 'POST', corpo: { email, otp: ultimoCodice(email) } })).status, 200);
+  await registraConLink(b, email, { nome: username });
   return (await righe(sql`SELECT id FROM users WHERE email = ${email}`))[0].id;
 }
 const sessioneDi = async (u) => improntaSessione((await righe(sql`SELECT id FROM sessions WHERE user_id = ${u} ORDER BY created_at DESC LIMIT 1`))[0].id);

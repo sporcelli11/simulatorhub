@@ -1,13 +1,16 @@
-// Prove degli account con email, nome utente, password e codici via email, su Postgres vero (npm run test:db):
-// registrazione con consensi e Turnstile, conferma dell'email con il codice, accesso, blocco dopo troppe password
-// sbagliate, password compromesse, entrare con il codice, nuova password, profilo, esportazione, cancellazione.
+// Prove dell'accesso come nelle piattaforme comuni (G27), su Postgres vero (npm run test:db): «Registrati» con un
+// modulo solo (nome, cognome, data di nascita, email, nazionalità, città, password, consensi) e si è dentro subito;
+// conferma dell'email con il link; «Accedi» con email e password, credenziali sbagliate e blocco; «Password
+// dimenticata?» con il link; profilo (dati personali, email con le novità, nome al tavolo), cambio della password e
+// dell'email, uscita, esportazione, cancellazione con la password.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'kysely';
 import { databaseDiProva } from './aiuto.mjs';
-import { servizioEsterni, envProva, apiDiProva, Browser, ultimoCodice, consensi, GETTONE_PROVA, PASSWORD_COMPROMESSA, CHIAVE_CANCELLAZIONI } from './aiuto-api.mjs';
+import { servizioEsterni, envProva, apiDiProva, Browser, consensi, datiRegistrazione, ultimoLink, ultimaEmail, GETTONE_PROVA, PASSWORD_COMPROMESSA, CHIAVE_CANCELLAZIONI } from './aiuto-api.mjs';
 import { rigaRegistro } from '../../services/api/src/registro-cancellazioni.js';
 import { postaInviata } from '../../services/api/src/email.js';
+import { oggiRoma, ETA_MINIMA } from '../../packages/giocatore/src/anagrafica.js';
 
 let t, esterni, prova, env;
 test.before(async () => {
@@ -19,218 +22,233 @@ test.before(async () => {
 test.after(async () => { prova?.ripristina(); await t?.chiudi(); });
 
 const righe = async (q) => (await q.execute(t.dbApp)).rows;
-const nuovo = () => new Browser(prova.api, env);
+const nuovo = () => { prova.avanti(); return new Browser(prova.api, env); };
+const registra = (b, extra) => b.json('/api/auth/sign-up/email', { metodo: 'POST', corpo: datiRegistrazione(extra) });
+const entra = (b, email, password) => b.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email, password } });
+const campiSbagliati = (r) => (r.corpo?.campi || []).map((c) => c.campo).sort();
 
-async function registra(b, { email, username, password = 'una frase lunga e mia' }){
-  return b.json('/api/auth/sign-up/email', { metodo: 'POST', corpo: { email, password, username, name: 'Anna Maria Rossi', consensi, turnstile: GETTONE_PROVA } });
-}
-
-test('registrazione: consensi e Turnstile obbligatori; utente, profilo e tre consensi; email da confermare con il codice', async () => {
+test('Registrati: ogni campo controllato dal server, con le parole del modulo', async () => {
   const b = nuovo();
-  const senzaConsensi = await b.json('/api/auth/sign-up/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'una frase lunga e mia', username: 'anna', turnstile: GETTONE_PROVA } });
+  const vuoto = await registra(b, { nome: '', cognome: '  ', nascita: '', nazionalita: '', citta: '' });
+  assert.equal(vuoto.status, 400);
+  assert.deepEqual(campiSbagliati(vuoto), ['citta', 'cognome', 'nascita', 'nazionalita', 'nome']);
+  assert.match(vuoto.corpo.campi.find((c) => c.campo === 'cognome').messaggio, /Scrivi il cognome/);
+  // meno di 14 anni (oggi, a Roma): niente account, si gioca da ospite
+  const [a, m, g] = oggiRoma().split('-');
+  const piccolo = await registra(nuovo(), { nascita: `${Number(a) - ETA_MINIMA + 1}-${m}-${g}` });
+  assert.equal(piccolo.status, 400);
+  assert.match(piccolo.corpo.messaggio, /almeno 14 anni/);
+  // (un browser nuovo ogni tanto: 10 richieste al minuto per indirizzo sulle rotte sensibili)
+  assert.equal((await registra(nuovo(), { nascita: `${Number(a) - ETA_MINIMA}-${m}-${g}`, email: 'compie14@esempio.it', turnstile: 'gettone-falso' })).status, 403, 'il giorno dei 14 anni va bene (si ferma a Turnstile)');
+  assert.deepEqual(campiSbagliati(await registra(nuovo(), { nascita: '2001-02-30' })), ['nascita'], 'il 30 febbraio non esiste');
+  assert.deepEqual(campiSbagliati(await registra(nuovo(), { nazionalita: 'XX' })), ['nazionalita']);
+  assert.deepEqual(campiSbagliati(await registra(nuovo(), { email: 'anna@' })), ['email']);
+  assert.deepEqual(campiSbagliati(await registra(nuovo(), { nome: '<b>Anna</b>' })), ['nome']);
+  assert.equal((await registra(nuovo(), { password: 'corta' })).corpo.campi[0].campo, 'password');
+  const comp = await registra(nuovo(), { password: PASSWORD_COMPROMESSA });
+  assert.equal(comp.status, 400);
+  assert.match(comp.corpo.messaggio, /rubate/);
+  const senzaConsensi = await registra(nuovo(), { consensi: { privacy: true } });
   assert.equal(senzaConsensi.status, 400);
-  assert.equal(senzaConsensi.corpo.errore, 'dati-non-validi');
-  const senzaTurnstile = await b.json('/api/auth/sign-up/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'una frase lunga e mia', username: 'anna', consensi, turnstile: 'gettone-falso' } });
+  const senzaTurnstile = await registra(nuovo(), { turnstile: 'gettone-falso' });
   assert.equal(senzaTurnstile.status, 403);
   assert.equal(senzaTurnstile.corpo.errore, 'verifica-umana');
+  const altri = await registra(nuovo(), { username: 'anna' });
+  assert.equal(altri.status, 400, 'campi che il modulo non ha: no');
   assert.equal((await righe(sql`SELECT count(*)::int AS n FROM users`))[0].n, 0);
+});
 
-  const r = await registra(b, { email: 'Anna@Esempio.it', username: 'Anna.R' });
+test('Registrati: un modulo solo, poi si è già dentro; i dati personali sono salvati; il link per confermare l’email parte', async () => {
+  const b = nuovo();
+  const r = await registra(b, { email: '  Anna@Esempio.it ', nome: '  Anna   Maria ', cognome: 'D’Angelo', citta: 'Reggio nell’Emilia', consensi: { ...consensi, marketing: true } });
   assert.equal(r.status, 200, JSON.stringify(r.corpo));
-  assert.equal(r.corpo.token, null, 'niente sessione prima di confermare l\'email');
-  const [u] = await righe(sql`SELECT id, email, name, username, display_username, email_verified, image FROM users`);
-  assert.deepEqual({ ...u, id: undefined }, { id: undefined, email: 'anna@esempio.it', name: 'Anna', username: 'anna.r', display_username: 'Anna.R', email_verified: false, image: null });
-  assert.deepEqual((await righe(sql`SELECT display_name FROM profiles WHERE user_id = ${u.id}`))[0], { display_name: 'Anna.R' });
-  assert.deepEqual((await righe(sql`SELECT kind FROM consents WHERE user_id = ${u.id} ORDER BY kind`)).map((x) => x.kind), ['eta_minima', 'privacy', 'termini']);
+  assert.ok(r.corpo.token, 'sessione aperta subito');
+  const [u] = await righe(sql`SELECT id, email, name, last_name, to_char(birth_date, 'YYYY-MM-DD') AS nascita, nationality, city, email_verified, username FROM users`);
+  assert.deepEqual({ ...u, id: undefined }, { id: undefined, email: 'anna@esempio.it', name: 'Anna Maria', last_name: 'D’Angelo', nascita: '1990-05-12', nationality: 'IT', city: 'Reggio nell’Emilia', email_verified: false, username: null });
+  assert.deepEqual((await righe(sql`SELECT display_name FROM profiles WHERE user_id = ${u.id}`))[0], { display_name: 'Anna Maria' });
+  assert.deepEqual((await righe(sql`SELECT kind, version FROM consents WHERE user_id = ${u.id} ORDER BY kind`)), [
+    { kind: 'marketing', version: '2026-12-v1' }, { kind: 'privacy', version: '2026-12-v2' }, { kind: 'termini', version: '2026-12-v2' }]);
   const [acc] = await righe(sql`SELECT provider_id, password FROM auth_accounts WHERE user_id = ${u.id}`);
   assert.equal(acc.provider_id, 'credential');
   assert.match(acc.password, /^scrypt\$16384\$8\$5\$/);
-  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM sessions`))[0].n, 0);
-
-  // senza conferma non si entra
-  const prima = await b.json('/api/auth/sign-in/username', { metodo: 'POST', corpo: { username: 'anna.r', password: 'una frase lunga e mia' } });
-  assert.equal(prima.status, 403);
-  const codice = ultimoCodice('anna@esempio.it');
-  assert.match(codice, /^\d{6}$/);
-  const [v] = await righe(sql`SELECT value FROM verifications WHERE identifier = 'email-verification-otp-anna@esempio.it'`);
-  assert.ok(v && !v.value.includes(codice), 'il codice nel database non è in chiaro');
-  const conf = await b.json('/api/auth/email-otp/verify-email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', otp: codice } });
-  assert.equal(conf.status, 200, JSON.stringify(conf.corpo));
-  assert.equal((await righe(sql`SELECT email_verified FROM users`))[0].email_verified, true);
   const io = await b.json('/api/io');
-  assert.equal(io.status, 200, JSON.stringify(io.corpo));
-  assert.equal(io.corpo.utente.email, 'anna@esempio.it');
+  assert.equal(io.status, 200);
+  assert.deepEqual(io.corpo.utente, { id: u.id, email: 'anna@esempio.it', emailVerificata: false, nome: 'Anna Maria', cognome: 'D’Angelo', nascita: '1990-05-12', nazionalita: 'IT', citta: 'Reggio nell’Emilia', creato: io.corpo.utente.creato });
   assert.deepEqual(io.corpo.consensiMancanti, []);
-  assert.deepEqual(io.corpo.accessi, ['password']);
+  assert.deepEqual(io.corpo.datiMancanti, []);
+  assert.equal(io.corpo.novita, true);
+  // l'email: un link alla pagina di Desco, niente codici
+  const posta = ultimaEmail('anna@esempio.it', 'conferma-email');
+  assert.ok(posta);
+  assert.match(posta.testo, /^Ciao Anna,/);
+  assert.match(posta.testo, /http:\/\/localhost:8787\/#\/conferma-email\/[A-Za-z0-9._-]+/);
+  assert.ok(!/\b\d{6}\b/.test(posta.testo.replace(/conferma-email\/\S+/, '')), 'nessun codice di 6 cifre');
+  // la stessa email non fa un secondo account
+  const doppio = await registra(nuovo(), { email: 'anna@esempio.it' });
+  assert.equal(doppio.status, 422);
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM users`))[0].n, 1);
 });
 
-test('registrazione: email già usata → stessa risposta di una nuova (non si scopre chi è iscritto); password compromessa rifiutata', async () => {
+test('conferma dell’email con il link: una volta basta; un link falso no; «Manda di nuovo» solo a chi non ha confermato', async () => {
   const b = nuovo();
-  const doppia = await registra(b, { email: 'anna@esempio.it', username: 'altra_anna' });
-  assert.equal(doppia.status, 200);
-  assert.equal(doppia.corpo.token, null);
-  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM users WHERE username = 'altra_anna'`))[0].n, 0);
-  const comp = await registra(b, { email: 'bruno@esempio.it', username: 'bruno', password: PASSWORD_COMPROMESSA });
-  assert.equal(comp.status, 400);
-  assert.match(comp.corpo.messaggio, /violazioni/);
-  assert.ok(esterni.chiamate.some((x) => /^api\.pwnedpasswords\.com\/range\/[0-9A-F]{5}$/.test(x)), 'esce solo l\'inizio dello SHA-1');
-  // almeno 15 caratteri, nessuna regola di composizione: 14 no, 15 tutte minuscole con gli spazi sì
-  const corta = await registra(b, { email: 'bruno@esempio.it', username: 'bruno', password: 'tre parole qui' });
-  assert.equal(corta.status, 400);
-  assert.equal(corta.corpo.code, 'PASSWORD_TOO_SHORT');
-  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM users WHERE username = 'bruno'`))[0].n, 0);
-  const giusta = await registra(b, { email: 'bruno@esempio.it', username: 'bruno', password: 'tre parole qua!' });
-  assert.equal(giusta.status, 200, JSON.stringify(giusta.corpo));
-  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM users WHERE username = 'bruno'`))[0].n, 1);
-});
-
-test('accesso: nome utente o email; dopo 10 password sbagliate in 15 minuti l\'account si blocca per 15 minuti', async () => {
-  const b = nuovo();
-  const ok = await b.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'una frase lunga e mia' } });
-  assert.equal(ok.status, 200, JSON.stringify(ok.corpo));
-  assert.equal((await b.json('/api/io')).status, 200);
-  // le prove di blocco da IP diversi (il limite per IP è un'altra difesa)
-  let ultimo;
-  for (let i = 0; i < 10; i++){
-    const x = nuovo();
-    ultimo = await x.json('/api/auth/sign-in/username', { metodo: 'POST', corpo: { username: 'anna.r', password: `sbagliata-${i}-lunga` } });
-  }
-  assert.equal(ultimo.status, 401);
-  const bloccata = await nuovo().json('/api/auth/sign-in/username', { metodo: 'POST', corpo: { username: 'anna.r', password: 'una frase lunga e mia' } });
-  assert.equal(bloccata.status, 429);
-  assert.equal(bloccata.corpo.errore, 'bloccato');
-  const ev = await righe(sql`SELECT kind, ip_hash FROM security_events WHERE kind IN ('blocco_account', 'accesso_bloccato') ORDER BY id`);
-  assert.deepEqual(ev.map((e) => e.kind), ['blocco_account', 'accesso_bloccato']);
-  assert.match(ev[0].ip_hash, /^[0-9a-f]{32}$/);
-  const chiavi = await righe(sql`SELECT key_hash FROM login_throttle`);
-  assert.ok(chiavi.every((k) => /^[0-9a-f]{64}$/.test(k.key_hash)), 'nel database solo impronte, mai l\'email o il nome');
-  await t.admin(`UPDATE login_throttle SET locked_until = now() - interval '1 second'`);
-});
-
-test('codice via email: entrare senza password (anche un account nuovo, senza consensi finché non li dà), al più 5 codici all\'ora', async () => {
-  const b = nuovo();
-  const chiedi = (email) => b.json('/api/auth/email-otp/send-verification-otp', { metodo: 'POST', corpo: { email, type: 'sign-in', turnstile: GETTONE_PROVA } });
-  assert.equal((await b.json('/api/auth/email-otp/send-verification-otp', { metodo: 'POST', corpo: { email: 'carla@esempio.it', type: 'sign-in' } })).status, 403, 'senza Turnstile');
-  assert.equal((await chiedi('carla@esempio.it')).status, 200);
-  const sbagliato = await b.json('/api/auth/sign-in/email-otp', { metodo: 'POST', corpo: { email: 'carla@esempio.it', otp: '000000' } });
-  assert.notEqual(sbagliato.status, 200);
-  const r = await b.json('/api/auth/sign-in/email-otp', { metodo: 'POST', corpo: { email: 'carla@esempio.it', otp: ultimoCodice('carla@esempio.it') } });
-  assert.equal(r.status, 200, JSON.stringify(r.corpo));
-  const io = await b.json('/api/io');
-  assert.deepEqual(io.corpo.consensiMancanti, ['privacy', 'termini', 'eta_minima']);
-  assert.equal(io.corpo.profilo.nome, 'Giocatore');
-  const vietato = await b.json('/api/io/profilo', { metodo: 'PATCH', corpo: { nome: 'Carla' } });
-  assert.equal(vietato.status, 403);
-  assert.equal(vietato.corpo.errore, 'consensi-mancanti');
-  assert.equal((await b.json('/api/io/consensi', { metodo: 'POST', corpo: { privacy: true, termini: true } })).status, 400);
-  assert.deepEqual((await b.json('/api/io/consensi', { metodo: 'POST', corpo: consensi })).corpo.consensiMancanti, []);
-  const p = await b.json('/api/io/profilo', { metodo: 'PATCH', corpo: { nome: 'Carla', avatar: 'pedina-blu', preferenze: { suoni: false } } });
-  assert.equal(p.status, 200, JSON.stringify(p.corpo));
-  assert.deepEqual(p.corpo.profilo, { nome: 'Carla', avatar: 'pedina-blu', lingua: 'it', preferenze: { suoni: false } });
-  assert.equal((await b.json('/api/io/profilo', { metodo: 'PATCH', corpo: { nome: '<script>' } })).status, 400);
-  // limite per email: 5 all'ora (da browser diversi)
-  let n = 0;
-  for (let i = 0; i < 6; i++){ const x = nuovo(); const s = await x.json('/api/auth/email-otp/send-verification-otp', { metodo: 'POST', corpo: { email: 'dario@esempio.it', type: 'sign-in', turnstile: GETTONE_PROVA } }); if (s.status === 200) n++; else assert.equal(s.status, 429); }
-  assert.equal(n, 5, 'al più 5 codici all\'ora per la stessa email');
-});
-
-test('blocco: vale anche per un nome che non esiste (la risposta non dice chi è iscritto)', async () => {
-  for (let i = 0; i < 10; i++) assert.equal((await nuovo().json('/api/auth/sign-in/username', { metodo: 'POST', corpo: { username: 'nessuno_qui', password: `sbagliata-${i}-lunga` } })).status, 401);
-  assert.equal((await nuovo().json('/api/auth/sign-in/username', { metodo: 'POST', corpo: { username: 'nessuno_qui', password: 'qualunque-lunga' } })).status, 429);
-});
-
-test('nuova password con il codice su un account confermato: TUTTE le sessioni si chiudono (chi l\'ha persa riprende il controllo); la password compromessa non si può scegliere', async () => {
-  assert.equal((await righe(sql`SELECT email_verified FROM users WHERE email = 'anna@esempio.it'`))[0].email_verified, true);
-  // due sessioni aperte altrove (per esempio da chi si è fatto dare un codice): con la password e con il codice
-  const aperta = nuovo();
-  assert.equal((await aperta.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'una frase lunga e mia' } })).status, 200);
-  const aperta2 = nuovo();
-  assert.equal((await aperta2.json('/api/auth/email-otp/send-verification-otp', { metodo: 'POST', corpo: { email: 'anna@esempio.it', type: 'sign-in', turnstile: GETTONE_PROVA } })).status, 200);
-  assert.equal((await aperta2.json('/api/auth/sign-in/email-otp', { metodo: 'POST', corpo: { email: 'anna@esempio.it', otp: ultimoCodice('anna@esempio.it') } })).status, 200);
-  assert.equal((await aperta2.json('/api/io')).status, 200);
-  const sessioni = async () => (await righe(sql`SELECT count(*)::int AS n FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.email = 'anna@esempio.it'`))[0].n;
-  assert.ok(await sessioni() >= 2);
-  const b = nuovo();
-  assert.equal((await b.json('/api/auth/email-otp/request-password-reset', { metodo: 'POST', corpo: { email: 'anna@esempio.it', turnstile: GETTONE_PROVA } })).status, 200);
-  const codice = ultimoCodice('anna@esempio.it');
-  const comp = await b.json('/api/auth/email-otp/reset-password', { metodo: 'POST', corpo: { email: 'anna@esempio.it', otp: codice, password: PASSWORD_COMPROMESSA } });
-  assert.equal(comp.status, 400);
-  const r = await b.json('/api/auth/email-otp/reset-password', { metodo: 'POST', corpo: { email: 'anna@esempio.it', otp: codice, password: 'un altra frase lunga' } });
-  assert.equal(r.status, 200, JSON.stringify(r.corpo));
-  assert.equal((await aperta.json('/api/io')).status, 401, 'la sessione aperta con la password non vale più');
-  assert.equal((await aperta2.json('/api/io')).status, 401, 'nemmeno quella aperta con il codice');
-  assert.equal(await sessioni(), 0, 'nessuna sessione rimasta nel database');
-  assert.equal((await b.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'un altra frase lunga' } })).status, 200);
-  // per un'email che non esiste: stessa risposta, nessuna email
+  assert.equal((await entra(b, 'anna@esempio.it', 'una frase lunga e mia')).status, 200, 'si entra anche prima di confermare');
   const prima = postaInviata.length;
-  assert.equal((await nuovo().json('/api/auth/email-otp/request-password-reset', { metodo: 'POST', corpo: { email: 'nessuno@esempio.it', turnstile: GETTONE_PROVA } })).status, 200);
-  assert.equal(postaInviata.length, prima);
+  const rimanda = await b.json('/api/auth/send-verification-email', { metodo: 'POST', corpo: { email: 'altro@esempio.it' } });
+  assert.equal(rimanda.status, 200, JSON.stringify(rimanda.corpo));
+  assert.equal(postaInviata.length, prima + 1);
+  assert.equal(postaInviata.at(-1).a, 'anna@esempio.it', 'il link va all’indirizzo dell’account, non a uno scritto nella richiesta');
+  assert.equal((await nuovo().json('/api/auth/send-verification-email', { metodo: 'POST', corpo: { email: 'anna@esempio.it' } })).status, 401, 'solo da entrati');
+  assert.equal((await nuovo().json('/api/auth/verify-email?token=non.un.gettone')).status, 401);
+  const altroTelefono = nuovo();                                 // il link si apre spesso su un altro dispositivo
+  const c = await altroTelefono.json(`/api/auth/verify-email?token=${ultimoLink('anna@esempio.it')}`);
+  assert.equal(c.status, 200, JSON.stringify(c.corpo));
+  assert.equal((await righe(sql`SELECT email_verified FROM users`))[0].email_verified, true);
+  assert.equal((await altroTelefono.json('/api/io')).status, 200, 'chi tocca il link è dentro');
+  assert.equal((await b.json('/api/io')).corpo.utente.emailVerificata, true);
+  assert.equal((await b.json('/api/auth/send-verification-email', { metodo: 'POST', corpo: {} })).status, 400, 'già confermata');
 });
 
-test('cambio password da entrati, sessioni, rotte di Better Auth fuori elenco chiuse, limite per utente', async () => {
+test('Accedi: credenziali sbagliate con un messaggio solo, email scritta male, blocco dopo 10 errori', async () => {
+  assert.equal((await entra(nuovo(), 'anna@esempio.it', 'una frase sbagliata')).status, 401);
+  assert.equal((await entra(nuovo(), 'nessuno@esempio.it', 'una frase lunga e mia')).status, 401, 'stessa risposta se l’account non c’è');
+  const male = await entra(nuovo(), 'anna@', 'x');
+  assert.equal(male.status, 400);
+  assert.deepEqual(campiSbagliati(male), ['email']);
+  assert.equal((await nuovo().json('/api/auth/sign-in/username', { metodo: 'POST', corpo: { username: 'anna', password: 'x' } })).status, 404, 'niente più nome utente');
   const b = nuovo();
-  assert.equal((await b.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'un altra frase lunga' } })).status, 200);
-  assert.equal((await nuovo().json('/api/auth/change-password', { metodo: 'POST', corpo: { currentPassword: 'x', newPassword: 'y' } })).status, 401);
-  const comp = await b.json('/api/auth/change-password', { metodo: 'POST', corpo: { currentPassword: 'un altra frase lunga', newPassword: PASSWORD_COMPROMESSA } });
-  assert.equal(comp.status, 400);
-  const ok = await b.json('/api/auth/change-password', { metodo: 'POST', corpo: { currentPassword: 'un altra frase lunga', newPassword: 'la terza frase lunga' } });
+  const stati = [];
+  for (let i = 0; i < 11; i++){ b.ip = `203.0.113.${100 + i}`; stati.push((await entra(b, 'bloccata@esempio.it', `sbagliata ${i}`)).status); prova.avanti(7_000); }
+  assert.deepEqual(stati, [...Array(10).fill(401), 429]);
+  const ok = nuovo();
+  assert.equal((await entra(ok, 'Anna@Esempio.it', 'una frase lunga e mia')).status, 200, 'l’email si scrive come si vuole');
+  assert.equal((await ok.json('/api/io')).status, 200);
+});
+
+test('Password dimenticata?: il link vale una volta, chiude tutte le sessioni; per un’email che non c’è stessa risposta', async () => {
+  const aperta = nuovo();
+  assert.equal((await entra(aperta, 'anna@esempio.it', 'una frase lunga e mia')).status, 200);
+  const b = nuovo();
+  assert.equal((await b.json('/api/auth/request-password-reset', { metodo: 'POST', corpo: { email: 'anna@esempio.it' } })).status, 403, 'serve Turnstile');
+  assert.equal((await b.json('/api/auth/request-password-reset', { metodo: 'POST', corpo: { email: 'anna@esempio.it', turnstile: GETTONE_PROVA } })).status, 200);
+  const posta = ultimaEmail('anna@esempio.it', 'nuova-password');
+  assert.match(posta.testo, /#\/nuova-password\/[A-Za-z0-9_-]+/);
+  assert.match(posta.testo, /vale un’ora/);
+  const gettone = ultimoLink('anna@esempio.it', 'nuova-password');
+  assert.equal((await b.json('/api/auth/reset-password', { metodo: 'POST', corpo: { token: 'sbagliato1234', newPassword: 'una password nuova' } })).status, 400);
+  assert.equal((await b.json('/api/auth/reset-password', { metodo: 'POST', corpo: { token: gettone, newPassword: PASSWORD_COMPROMESSA } })).status, 400);
+  assert.equal((await b.json('/api/auth/reset-password', { metodo: 'POST', corpo: { token: gettone, newPassword: 'corta' } })).status, 400);
+  const r = await b.json('/api/auth/reset-password', { metodo: 'POST', corpo: { token: gettone, newPassword: 'una password nuova' } });
+  assert.equal(r.status, 200, JSON.stringify(r.corpo));
+  assert.equal((await aperta.json('/api/io')).status, 401, 'la sessione di prima non vale più');
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM sessions`))[0].n, 0);
+  assert.equal((await b.json('/api/auth/reset-password', { metodo: 'POST', corpo: { token: gettone, newPassword: 'un altra password' } })).status, 400, 'una volta sola');
+  assert.equal((await entra(nuovo(), 'anna@esempio.it', 'una frase lunga e mia')).status, 401, 'la vecchia no');
+  assert.equal((await entra(nuovo(), 'anna@esempio.it', 'una password nuova')).status, 200, 'la nuova sì');
+  const prima = postaInviata.length;
+  assert.equal((await nuovo().json('/api/auth/request-password-reset', { metodo: 'POST', corpo: { email: 'nessuno@esempio.it', turnstile: GETTONE_PROVA } })).status, 200);
+  assert.equal(postaInviata.length, prima, 'nessuna email');
+});
+
+test('profilo: dati personali con le regole della registrazione, email con le novità, nome al tavolo', async () => {
+  const b = nuovo();
+  await entra(b, 'anna@esempio.it', 'una password nuova');
+  const dati = { nome: 'Anna', cognome: 'Rossi Bianchi', nascita: '1991-01-31', nazionalita: 'SM', citta: 'San Marino' };
+  const r = await b.json('/api/io/anagrafica', { metodo: 'PATCH', corpo: dati });
+  assert.equal(r.status, 200, JSON.stringify(r.corpo));
+  assert.deepEqual(r.corpo.utente, dati);
+  assert.deepEqual((await b.json('/api/io')).corpo.utente.cognome, 'Rossi Bianchi');
+  const [a] = oggiRoma().split('-');
+  assert.equal((await b.json('/api/io/anagrafica', { metodo: 'PATCH', corpo: { ...dati, nascita: `${Number(a) - 3}-01-01` } })).status, 400, 'anche qui almeno 14 anni');
+  assert.equal((await b.json('/api/io/anagrafica', { metodo: 'PATCH', corpo: { ...dati, email: 'x@y.it' } })).status, 400, 'l’email no: ha la sua strada');
+  assert.equal((await b.json('/api/io/novita', { metodo: 'PATCH', corpo: { marketing: false } })).status, 200);
+  assert.equal((await b.json('/api/io')).corpo.novita, false);
+  assert.ok((await righe(sql`SELECT withdrawn_at FROM consents WHERE kind = 'marketing'`))[0].withdrawn_at);
+  assert.equal((await b.json('/api/io/novita', { metodo: 'PATCH', corpo: { marketing: true } })).status, 200);
+  assert.equal((await b.json('/api/io')).corpo.novita, true);
+  const p = await b.json('/api/io/profilo', { metodo: 'PATCH', corpo: { nome: 'Annina', avatar: 'gatto' } });
+  assert.equal(p.status, 200);
+  assert.equal(p.corpo.profilo.nome, 'Annina');
+  assert.equal((await nuovo().json('/api/io/anagrafica', { metodo: 'PATCH', corpo: dati })).status, 401);
+});
+
+test('cambio della password e dell’email dal profilo: la password giusta, il link al nuovo indirizzo, l’avviso al vecchio', async () => {
+  const b = nuovo();
+  await entra(b, 'anna@esempio.it', 'una password nuova');
+  const altrove = nuovo();
+  await entra(altrove, 'anna@esempio.it', 'una password nuova');
+  assert.equal((await b.json('/api/auth/change-password', { metodo: 'POST', corpo: { currentPassword: 'sbagliata', newPassword: 'la terza password' } })).status, 400);
+  assert.equal((await b.json('/api/auth/change-password', { metodo: 'POST', corpo: { currentPassword: 'una password nuova', newPassword: PASSWORD_COMPROMESSA } })).status, 400);
+  const ok = await b.json('/api/auth/change-password', { metodo: 'POST', corpo: { currentPassword: 'una password nuova', newPassword: 'la terza password', revokeOtherSessions: true } });
   assert.equal(ok.status, 200, JSON.stringify(ok.corpo));
-  assert.ok((await b.json('/api/auth/list-sessions')).corpo.length >= 1);
-  for (const p of ['/api/auth/delete-user', '/api/auth/update-user', '/api/auth/admin/list-users', '/api/auth/sign-in/anonymous', '/api/auth/request-password-reset'])
-    assert.equal((await b.chiedi(p, { metodo: 'POST', corpo: {} })).status, 404, p);
-  const fuori = await b.chiedi('/api/io/profilo', { metodo: 'PATCH', corpo: { nome: 'X' }, origine: 'https://altro.example' });
-  assert.equal(fuori.status, 403, 'Origin di un altro sito');
-  // stesso utente da tre reti diverse: il limite «sensibile» (10 al minuto) vale anche per l'utente
-  let stati = [];
-  for (let i = 0; i < 12; i++){ b.ip = `203.0.113.${i}`; stati.push((await b.chiedi('/api/io/dati')).status); }
-  // 10 al minuto per l'utente: due li hanno già usati i cambi di password qui sopra
-  assert.deepEqual(stati, [...Array(8).fill(200), 429, 429, 429, 429]);
+  assert.equal((await b.json('/api/io')).status, 200, 'questo dispositivo resta dentro');
+  assert.equal((await altrove.json('/api/io')).status, 401, 'gli altri escono');
+
+  const sbagliata = await b.json('/api/auth/change-email', { metodo: 'POST', corpo: { newEmail: 'anna.nuova@esempio.it', password: 'non è lei' } });
+  assert.equal(sbagliata.status, 403);
+  assert.equal(sbagliata.corpo.errore, 'password-sbagliata');
+  const chiesto = await b.json('/api/auth/change-email', { metodo: 'POST', corpo: { newEmail: 'Anna.Nuova@esempio.it', password: 'la terza password' } });
+  assert.equal(chiesto.status, 200, JSON.stringify(chiesto.corpo));
+  assert.equal((await righe(sql`SELECT email FROM users`))[0].email, 'anna@esempio.it', 'non cambia finché non si tocca il link');
+  const posta = ultimaEmail('anna.nuova@esempio.it', 'nuovo-indirizzo');
+  assert.ok(posta, 'il link va al nuovo indirizzo');
+  assert.match(posta.oggetto, /nuovo indirizzo/);
+  const c = await b.json(`/api/auth/verify-email?token=${ultimoLink('anna.nuova@esempio.it')}`);
+  assert.equal(c.status, 200, JSON.stringify(c.corpo));
+  assert.deepEqual((await righe(sql`SELECT email, email_verified FROM users`))[0], { email: 'anna.nuova@esempio.it', email_verified: true });
+  assert.match(ultimaEmail('anna@esempio.it', 'email-cambiata').testo, /a•••@esempio\.it/, 'il vecchio indirizzo lo sa, senza il nuovo per intero');
+  assert.equal((await entra(nuovo(), 'anna.nuova@esempio.it', 'la terza password')).status, 200);
+  // un indirizzo già di un altro account: stessa risposta, nessun link (non si scopre chi è iscritto)
+  await registra(nuovo(), { email: 'bea@esempio.it', nome: 'Bea' });
+  const prima = postaInviata.filter((m) => m.tipo === 'nuovo-indirizzo').length;
+  assert.equal((await b.json('/api/auth/change-email', { metodo: 'POST', corpo: { newEmail: 'bea@esempio.it', password: 'la terza password' } })).status, 200);
+  assert.equal(postaInviata.filter((m) => m.tipo === 'nuovo-indirizzo').length, prima);
 });
 
-test('esportazione dei dati: tutto ciò che c\'è, niente impronte né token', async () => {
-  prova.avanti();                        // un minuto dopo: i limiti della prova di prima non contano più
+test('esportazione dei dati: anche i dati personali, niente impronte né token', async () => {
   const b = nuovo();
-  await b.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'la terza frase lunga' } });
+  await entra(b, 'anna.nuova@esempio.it', 'la terza password');
   const r = await b.chiedi('/api/io/dati');
   assert.equal(r.status, 200);
-  assert.match(r.headers.get('content-disposition'), /attachment/);
   const d = await r.json();
-  assert.equal(d.utente.email, 'anna@esempio.it');
-  assert.deepEqual(d.accessi.map((a) => a.provider_id), ['credential']);
-  assert.equal(d.consensi.length, 3);
-  const testo = JSON.stringify(d);
-  assert.ok(!/scrypt\$|password"|token|ip_hash/.test(testo), 'niente impronte delle password, token o impronte degli IP');
+  assert.deepEqual({ ...d.utente, created_at: undefined, updated_at: undefined }, { email: 'anna.nuova@esempio.it', email_verified: true, name: 'Anna', last_name: 'Rossi Bianchi', birth_date: '1991-01-31', nationality: 'SM', city: 'San Marino', username: null, display_username: null, created_at: undefined, updated_at: undefined });
+  assert.ok(!/scrypt\$|password"|token|ip_hash/.test(JSON.stringify(d)));
 });
 
-test('cancellazione: serve la parola CANCELLA e una sessione fresca; poi niente più dati, partite anonime', async () => {
+test('Esci e cancellazione: serve la password; poi niente più dati, partite anonime', async () => {
   const b = nuovo();
-  await b.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'la terza frase lunga' } });
-  const [{ id }] = await righe(sql`SELECT id FROM users WHERE email = 'anna@esempio.it'`);
+  await entra(b, 'anna.nuova@esempio.it', 'la terza password');
+  assert.equal((await b.json('/api/auth/sign-out', { metodo: 'POST', corpo: {} })).status, 200);
+  assert.equal((await b.json('/api/io')).status, 401);
+  await entra(b, 'anna.nuova@esempio.it', 'la terza password');
+  const [{ id }] = await righe(sql`SELECT id FROM users WHERE email = 'anna.nuova@esempio.it'`);
   await t.admin(`INSERT INTO matches (id, game_id, seats, moves, started_at, ended_at) VALUES ($1, 'briscola', 2, 40, now() - interval '5 minutes', now())`, ['a'.repeat(32)]);
   await t.admin(`INSERT INTO match_players (match_id, seat, kind, user_id, bot_level) VALUES ($1, 0, 'utente', $2, NULL), ($1, 1, 'computer', NULL, 'facile')`, ['a'.repeat(32), id]);
-  assert.equal((await b.json('/api/io', { metodo: 'DELETE', corpo: { conferma: 'si' } })).status, 400);
-  await t.admin(`UPDATE sessions SET created_at = now() - interval '11 minutes' WHERE user_id = $1`, [id]);
-  const vecchia = await b.json('/api/io', { metodo: 'DELETE', corpo: { conferma: 'CANCELLA' } });
-  assert.equal(vecchia.status, 403);
-  assert.equal(vecchia.corpo.errore, 'riverifica');
-  await b.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'la terza frase lunga' } });
-  const r = await b.chiedi('/api/io', { metodo: 'DELETE', corpo: { conferma: 'CANCELLA' } });
+  assert.equal((await b.json('/api/io', { metodo: 'DELETE', corpo: {} })).status, 400);
+  const no = await b.json('/api/io', { metodo: 'DELETE', corpo: { password: 'non è lei' } });
+  assert.equal(no.status, 403);
+  assert.equal(no.corpo.errore, 'password-sbagliata');
+  const r = await b.chiedi('/api/io', { metodo: 'DELETE', corpo: { password: 'la terza password' } });
   assert.equal(r.status, 200);
   assert.ok(r.headers.getSetCookie().some((c) => /session_token=;.*Max-Age=0/i.test(c)));
   for (const tab of ['users', 'sessions', 'auth_accounts', 'profiles', 'consents'])
     assert.equal((await righe(sql`SELECT count(*)::int AS n FROM ${sql.table(tab)} WHERE ${sql.ref(tab === 'users' ? 'id' : 'user_id')} = ${id}`))[0].n, 0, tab);
-  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM verifications WHERE identifier LIKE '%anna@esempio.it'`))[0].n, 0);
   assert.deepEqual(await righe(sql`SELECT seat, kind, user_id FROM match_players ORDER BY seat`), [{ seat: 0, kind: 'utente', user_id: null }, { seat: 1, kind: 'computer', user_id: null }]);
-  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM security_events WHERE kind = 'account_cancellato' AND user_id IS NULL`))[0].n, 1);
-  // nel registro delle cancellazioni solo l'impronta con chiave dell'id, il contrassegno della chiave e la data
-  assert.deepEqual((await t.admin('SELECT user_hmac, key_id FROM deletion_log')).rows, [await rigaRegistro(id, CHIAVE_CANCELLAZIONI)]);   // l'app non lo legge
+  assert.deepEqual((await t.admin('SELECT user_hmac, key_id FROM deletion_log')).rows, [await rigaRegistro(id, CHIAVE_CANCELLAZIONI)]);
   assert.equal((await b.json('/api/io')).status, 401);
 });
 
-test('registro del server: nessuna email, nessun codice, nessuna password in tutte le prove qui sopra', () => {
+test('rotte di Better Auth fuori elenco chiuse, Origin di un altro sito rifiutata', async () => {
+  const b = nuovo();
+  await entra(b, 'bea@esempio.it', 'una frase lunga e mia');
+  for (const p of ['/api/auth/delete-user', '/api/auth/update-user', '/api/auth/sign-in/email-otp', '/api/auth/email-otp/send-verification-otp', '/api/auth/is-username-available', '/api/auth/admin/list-users', '/api/auth/sign-in/anonymous', '/api/auth/forget-password'])
+    assert.equal((await b.chiedi(p, { metodo: 'POST', corpo: {} })).status, 404, p);
+  assert.equal((await b.chiedi('/api/io/profilo', { metodo: 'PATCH', corpo: { nome: 'X' }, origine: 'https://altro.example' })).status, 403);
+});
+
+test('registro del server: nessuna email, nessun link, nessuna password', () => {
   const testo = JSON.stringify(prova.registro);
   assert.ok(prova.registro.length > 0);
   assert.ok(!/@esempio\.it/.test(testo), 'email nel registro');
-  assert.ok(!/frase lunga/.test(testo), 'password nel registro');
-  for (const m of postaInviata) { const codice = m.testo.match(/\b\d{6}\b/)?.[0]; if (codice) assert.ok(!testo.includes(`"${codice}"`) && !testo.includes(` ${codice} `), 'codice nel registro'); }
+  assert.ok(!/frase lunga|password nuova|terza password/.test(testo), 'password nel registro');
+  for (const m of postaInviata){ const g = m.testo.match(/#\/(?:conferma-email|nuova-password)\/(\S+)/)?.[1]; if (g) assert.ok(!testo.includes(g), 'gettone nel registro'); }
 });

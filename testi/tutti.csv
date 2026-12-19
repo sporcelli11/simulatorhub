@@ -43,7 +43,7 @@
 01-inizio-e-menu#c75e7e5e,Inizio e menu,etichetta,esci,,
 01-inizio-e-menu#a1e16026,Inizio e menu,frase,Connessione persa. Riprova tra poco.,,
 01-inizio-e-menu#129b42c9,Inizio e menu,avviso,Link copiato,,
-01-inizio-e-menu#4d8cee2d,Inizio e menu,avviso,Scrivi il codice {1} su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = location.host"
+01-inizio-e-menu#4d8cee2d,Inizio e menu,avviso,Scrivi il codice {1} su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = hostSito()"
 01-inizio-e-menu#6ac01692,Inizio e menu,titolo,Interrompi la partita?,,titolo: al massimo 3 parole | compare 2 volte
 01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,compare 2 volte
 01-inizio-e-menu#08ccecb3,Inizio e menu,etichetta,Continua,,compare 2 volte
@@ -68,7 +68,8 @@
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
 01-inizio-e-menu#9e26e074,Inizio e menu,voce per lettore di schermo,I tuoi progressi: livello {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv | si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#85dfa32c,Inizio e menu,etichetta,Account,,compare 2 volte
+01-inizio-e-menu#afedc6c9,Inizio e menu,etichetta,Profilo,,compare 2 volte
+01-inizio-e-menu#98745f5d,Inizio e menu,etichetta,Accedi,,compare 2 volte
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
 01-inizio-e-menu#6125bae0,Inizio e menu,etichetta,Tutti i giochi,,compare 3 volte
 01-inizio-e-menu#50b307c4,Inizio e menu,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
@@ -151,7 +152,7 @@
 02-tavolo-prima-del-via#e5a2d5ad,Tavolo · fogli e menu «⋯»,etichetta,Scrivi il codice della TV,,
 02-tavolo-prima-del-via#4b370fdf,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,"Codice della TV, quattro lettere",,"si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#2671bbd8,Tavolo · fogli e menu «⋯»,etichetta,Collega,,
-02-tavolo-prima-del-via#842b5c30,Tavolo · fogli e menu «⋯»,frase,Sulla TV apri {1} e tocca «Usa questo schermo come TV».,,Lascia {1}: il programma ci mette un valore. {1} = esc(location.host)
+02-tavolo-prima-del-via#842b5c30,Tavolo · fogli e menu «⋯»,frase,Sulla TV apri {1} e tocca «Usa questo schermo come TV».,,Lascia {1}: il programma ci mette un valore. {1} = esc(hostSito())
 02-tavolo-prima-del-via#7c322019,Tavolo · fogli e menu «⋯»,pulsante,Chromecast o AirPlay,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#0528ff96,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Se cambi telefono, usa questo codice per riprendere il tuo…"
 02-tavolo-prima-del-via#b8bd6b2d,Tavolo · fogli e menu «⋯»,frase,"Se cambi telefono, usa questo codice per riprendere il tuo posto al tavolo.",,
@@ -199,7 +200,7 @@
 02-tavolo-prima-del-via#55717126,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Codice QR per entrare al tavolo,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 02-tavolo-prima-del-via#b4a1db90,Tavolo · fogli e menu «⋯»,titolo,Chi è lontano,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#741be3a1,Tavolo · fogli e menu «⋯»,etichetta,Manda il link,,
-02-tavolo-prima-del-via#4739bd6e,Tavolo · fogli e menu «⋯»,frase,Codice del tavolo: {1}. Apri {2} per entrare.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = [...code].join(' ') · {2} = location.host"
+02-tavolo-prima-del-via#4739bd6e,Tavolo · fogli e menu «⋯»,frase,Codice del tavolo: {1}. Apri {2} per entrare.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = [...code].join(' ') · {2} = hostSito()"
 02-tavolo-prima-del-via#80c4291a,Tavolo · fogli e menu «⋯»,etichetta,{1} {2}. {3} · codice {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = chi ? `${chi} ti aspetta` : 'Ti aspettano' · {2} = nome ? `a ${nome}` : 'al tavolo' · {3} = url · {4} = code"
 02-tavolo-prima-del-via#0a74426f,Tavolo · fogli e menu «⋯»,etichetta,{1} ti aspetta,,Lascia {1}: il programma ci mette un valore. {1} = chi
 02-tavolo-prima-del-via#58e5126b,Tavolo · fogli e menu «⋯»,etichetta,Ti aspettano,,
@@ -329,7 +330,7 @@
 02-tavolo-prima-del-via#37287f7b,Tavolo prima del via · TV,frase,Il capotavola dà il via dal telefono,,
 02-tavolo-prima-del-via#fd01c2c2,Tavolo prima del via · TV,frase,Inquadra il codice QR<small>oppure apri <b>{1}</b> e scrivi il codice</small>,,"Lascia {1}: il programma ci mette un valore. {1} = host | Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#249b093a,Tavolo prima del via · TV,frase,Scrivi il tuo nome,,
-02-tavolo-prima-del-via#f03e620e,Tavolo prima del via · TV,frase,Inquadra il codice QR oppure apri {1} e scrivi il codice.,,Lascia {1}: il programma ci mette un valore. {1} = location.host
+02-tavolo-prima-del-via#f03e620e,Tavolo prima del via · TV,frase,Inquadra il codice QR oppure apri {1} e scrivi il codice.,,Lascia {1}: il programma ci mette un valore. {1} = hostSito()
 02-tavolo-prima-del-via#f8547fa4,Tavolo prima del via · TV,etichetta,<b>{1}</b> sceglie il gioco,,"Lascia {1}: il programma ci mette un valore. {1} = esc(capo.name) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#b083826c,Tavolo prima del via · TV,frase,Chi entra per primo diventa capotavola e sceglie il gioco.,,
 02-tavolo-prima-del-via#fb54dfec,Tavolo prima del via · TV,etichetta,Desco,,
@@ -587,7 +588,7 @@
 04-fine-partita-e-cammino#958d73da,Fine partita · «Controlla la partita»,etichetta,le carte,,
 04-fine-partita-e-cammino#2e27096a,Fine partita · «Controlla la partita»,etichetta,Numero di partenza,,
 04-fine-partita-e-cammino#51e95fb1,"Descoin, livello e classifiche",frase,Con l’account ricevi Descoin giocando ed entri nelle classifiche.,,
-04-fine-partita-e-cammino#d74a4f34,"Descoin, livello e classifiche",etichetta,Entra,,
+04-fine-partita-e-cammino#98745f5d,"Descoin, livello e classifiche",etichetta,Accedi,,
 04-fine-partita-e-cammino#89e269e5,"Descoin, livello e classifiche",etichetta,Sfida di oggi: {1},,Lascia {1}: il programma ci mette un valore. {1} = sf.esito === 'vinto' ? 'vinta' : sf.esito === 'pari' ? 'pari' : 'pers…
 04-fine-partita-e-cammino#7169581c,"Descoin, livello e classifiche",etichetta,vinta,,
 04-fine-partita-e-cammino#c8e3c46f,"Descoin, livello e classifiche",etichetta,pari,,
@@ -598,7 +599,7 @@
 04-fine-partita-e-cammino#72801416,"Descoin, livello e classifiche",etichetta,Livello {1} con l’account,,Lascia {1}: il programma ci mette un valore. {1} = p.livello.livello
 04-fine-partita-e-cammino#4fe7265d,"Descoin, livello e classifiche",etichetta,Classifiche,,compare 3 volte
 04-fine-partita-e-cammino#84258ada,"Descoin, livello e classifiche",etichetta,Bottega: in arrivo,,
-04-fine-partita-e-cammino#85dfa32c,"Descoin, livello e classifiche",etichetta,Account,,
+04-fine-partita-e-cammino#afedc6c9,"Descoin, livello e classifiche",etichetta,Profilo,,
 04-fine-partita-e-cammino#d420aecb,"Descoin, livello e classifiche",etichetta,Hai ricevuto <b>{1}</b> Descoin,,"Lascia {1}: il programma ci mette un valore. {1} = u.descoin | Lascia i segni fra < e > come sono (grassetto, a capo)"
 04-fine-partita-e-cammino#15943292,"Descoin, livello e classifiche",etichetta,Classifica della sfida,,
 04-fine-partita-e-cammino#7195e99d,"Descoin, livello e classifiche",etichetta,Settimana,,
@@ -1003,127 +1004,171 @@
 07-account#9c1a9024,Account,frase,Scegli un nome che non offende nessuno. Il capotavola può cambiare un nome che non va o togliere un posto dal tavolo.,,
 07-account#8a2c3c66,Account,frase,"Se hai meno di 14 anni, gioca insieme a un adulto di casa.",,
 07-account#12954aea,Account,frase,Le regole sono quelle della tradizione e le trovi nelle pagine delle regole. A fine partita puoi toccare «Controlla» per rivedere come è andata.,,
-07-account#d62b4210,Account,frase,"Con l’account conserviamo il tuo indirizzo email, il nome utente, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.",,
+07-account#f17e399a,Account,frase,"Con l’account conserviamo l’email, il nome e il cognome, la data di nascita, la nazionalità e la città, il nome che usi al tavolo, l’animale scelto, i consensi, le partite, le statistiche, i punti, i Descoin e i traguardi.",,
+07-account#03920f17,Account,frase,"La data di nascita serve a controllare che tu abbia almeno 14 anni. Il nome e il cognome servono a riconoscerti quando chiedi i tuoi dati o la cancellazione. La nazionalità e la città servono per statistiche senza nomi e, quando ci saranno, per le classifiche per paese e per città.",,
+07-account#6951a226,Account,frase,"Al tavolo e nelle classifiche gli altri vedono solo il nome al tavolo e l’animale. Il cognome, la data di nascita, la città e l’email non li vede nessun altro.",,
 07-account#ec55d18d,Account,frase,"Della password conserviamo solo un’impronta, non la password in chiaro.",,
+07-account#ff535efc,Account,frase,"Le email con le novità di Desco arrivano solo se le chiedi, e dal profilo puoi smettere quando vuoi.",,
+07-account#0e9d5a2d,Account,frase,Un account che non conferma l’email entro 7 giorni si cancella da solo.,,
 07-account#72ca9d06,Account,frase,"Puoi scaricare i tuoi dati e cancellare il tuo account quando vuoi. I risultati delle partite restano, ma senza il tuo nome.",,
-07-account#f5e928f5,Account,frase,L’account è facoltativo. Servono almeno 14 anni.,,
+07-account#43a7040a,Account,frase,L’account è facoltativo per giocare: serve per aprire un tavolo con gli amici. Servono almeno 14 anni.,,
+07-account#ed22a901,Account,frase,Le partite entrano nelle statistiche e nelle classifiche dopo che hai confermato l’email.,,
 07-account#055dfd92,Account,frase,I Descoin si ottengono giocando e non possono essere convertiti in denaro.,,
 07-account#6c00e6f5,Account,frase,Ogni persona può avere un solo account. Chi ne usa più di uno o si accorda con altri per vincere viene escluso dalle classifiche.,,
 07-account#7124bcf0,Account,frase,"Se usi nomi offensivi o ti comporti male, possiamo chiudere il tuo account.",,
 07-account#730f4745,Account,frase,Bozza: da rivedere con un legale prima che gli account si accendano.,,
-07-account#8e07f921,Account,frase,"Entra con il modo che usi di solito, poi collega Google dalla pagina dell’account.",,
-07-account#368cc69f,Account,frase,Entra come al solito e collega Apple dalla pagina dell’account.,,
+07-account#18a5eeeb,Account,frase,"Accedi con email e password, poi collega Google dal profilo.",,
+07-account#31b37104,Account,frase,Accedi con email e password e collega Apple dal profilo.,,
 07-account#ebcb1f49,Account,frase,Non è andata: riprova.,,compare 2 volte
 07-account#83c96810,Account,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle"
-07-account#5bbbb99d,Account,frase,Almeno {1} caratteri: vanno bene tre o quattro parole.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
-07-account#f53d8853,Account,etichetta,Ho letto,,
-07-account#a16e8f0c,Account,etichetta,l’informativa,,
+07-account#452a5b78,Account,frase,Un momento…,,compare 4 volte
+07-account#22ebe69d,Account,voce per lettore di schermo,Mostra la password,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+07-account#ded224a8,Account,pulsante,Mostra,,pulsante: al massimo 2 parole | compare 2 volte
+07-account#353523ae,Account,frase,Almeno {1} caratteri. Va bene anche una frase.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
+07-account#2c855caa,Account,etichetta,Scegli,,
+07-account#13030dd9,Account,etichetta,Nome,,
+07-account#4f8ad7da,Account,etichetta,Cognome,,
+07-account#67034ee4,Account,etichetta,Data di nascita,,
+07-account#43f521a1,Account,frase,Servono almeno {1} anni.,,Lascia {1}: il programma ci mette un valore. {1} = ETA_MINIMA
+07-account#45aff340,Account,etichetta,Nazionalità,,
+07-account#ac8c15cb,Account,etichetta,Città,,
 07-account#88e8328f,Account,etichetta,Accetto i,,
 07-account#2c7c410a,Account,etichetta,termini,,
-07-account#569f5f62,Account,etichetta,Ho almeno 14 anni,,
+07-account#f53d8853,Account,etichetta,Ho letto,,
+07-account#d7cf4272,Account,etichetta,l’informativa sulla privacy,,
+07-account#8be78cf9,Account,frase,Voglio ricevere via email le novità di Desco (facoltativo),,
 07-account#2b681c0a,Account,etichetta,Google,,
 07-account#476432a3,Account,etichetta,Apple,,
-07-account#c6d34ac2,Account,etichetta,Entra con {1},,Lascia {1}: il programma ci mette un valore. {1} = nome
-07-account#84add5b2,Account,etichetta,Email,,compare 3 volte
-07-account#37e79cca,Account,pulsante,Mandami il codice,,pulsante: al massimo 2 parole | compare 2 volte
-07-account#86f97804,Account,frase,Ti mandiamo un codice di 6 cifre. La prima volta crea anche l’account.,,
-07-account#0b40c6da,Account,frase,Ho già una password,,
-07-account#d7319798,Account,etichetta,Codice mandato a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(s.email) | compare 2 volte
-07-account#d74a4f34,Account,pulsante,Entra,,pulsante: al massimo 2 parole | compare 3 volte
-07-account#2301a0ac,Account,etichetta,Cambia email,,
-07-account#ab48e0aa,Account,etichetta,Email o nome utente,,
-07-account#8be3c943,Account,etichetta,Password,,compare 2 volte
-07-account#7d1de72c,Account,etichetta,Password dimenticata,,
-07-account#9e1afef4,Account,etichetta,Crea un account,,
-07-account#ee5eafe7,Account,frase,Entra con un codice,,
-07-account#1f5ce64f,Account,etichetta,Nome utente,,
-07-account#1b651e8d,Account,pulsante,Crea l’account,,pulsante: al massimo 2 parole
-07-account#4285d3fb,Account,frase,Ho già un account,,
-07-account#da990283,Account,frase,Con il codice scegli una password nuova.,,
-07-account#3a339e77,Account,etichetta,Torna indietro,,
-07-account#b07767a5,Account,etichetta,Password nuova,,compare 2 volte
-07-account#c5965db5,Account,pulsante,Salva,,pulsante: al massimo 2 parole | compare 3 volte
-07-account#c1ea204d,Account,etichetta,Rimanda il codice,,
-07-account#fec0d254,Account,frase,Prima di usare l’account:,,
-07-account#08ccecb3,Account,pulsante,Continua,,pulsante: al massimo 2 parole
-07-account#0f701479,Account,etichetta,Esci,,compare 2 volte
+07-account#c46ad23e,Account,etichetta,oppure,,
+07-account#1474c64c,Account,etichetta,Accedi con {1},,Lascia {1}: il programma ci mette un valore. {1} = nome
 07-account#d051dd80,Account,frase,<b>Per aprire un tavolo con gli amici serve un account.</b> Per sederti al tavolo di un altro non serve.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 07-account#6483737c,Account,frase,Gioca contro il computer,,
-07-account#fe4b23f6,Account,etichetta,Sei entrato come <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(io)) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-07-account#029b5295,Account,voce per lettore di schermo,Cambia nome e animale,,"si sente, non si vede: parole intere, niente sigle"
-07-account#68f742ab,Account,etichetta,Cambia,,
+07-account#98745f5d,Account,etichetta,Accedi,,compare 5 volte
+07-account#bdeced85,Account,domanda,Password dimenticata?,,
+07-account#7a1d16c1,Account,domanda,Non hai ancora un account?,,
+07-account#42303f6b,Account,etichetta,Registrati,,compare 3 volte
+07-account#50b7db94,Account,etichetta,Gioca come ospite,,
+07-account#0f0c4f7f,Account,frase,Il server non risponde. Riprova tra poco.,,compare 2 volte
+07-account#84add5b2,Account,etichetta,Email,,compare 5 volte
+07-account#8be3c943,Account,etichetta,Password,,compare 5 volte
+07-account#1b651e8d,Account,pulsante,Crea l’account,,pulsante: al massimo 2 parole
+07-account#b335d82e,Account,domanda,Hai già un account?,,
+07-account#a5c98294,Account,etichetta,Conferma password,,compare 2 volte
+07-account#7d1de72c,Account,etichetta,Password dimenticata,,compare 3 volte
+07-account#197082b8,Account,frase,"Se c’è un account con {1}, tra poco ti arriva un’email con un link per scegliere la password nuova. Il link vale un’ora.",,Lascia {1}: il programma ci mette un valore. {1} = esc(s.mandata)
+07-account#c1e69046,Account,frase,Non arriva? Guarda anche nella posta indesiderata.,,
+07-account#6b234c9a,Account,etichetta,Torna ad Accedi,,compare 2 volte
+07-account#620842d9,Account,etichetta,Manda di nuovo,,compare 2 volte
+07-account#d80d4c0d,Account,frase,Scrivi l’email del tuo account: ti mandiamo un link per scegliere una password nuova.,,
+07-account#741be3a1,Account,pulsante,Manda il link,,pulsante: al massimo 2 parole
+07-account#5f853a79,Account,etichetta,Nuova password,,compare 2 volte
+07-account#6f22fdc7,Account,pulsante,Salva la password,,pulsante: al massimo 2 parole
+07-account#c814425f,Account,frase,"Quando salvi, esci da tutti i dispositivi.",,
+07-account#9e8a8725,Account,frase,Chiedi un link nuovo,,
+07-account#b07767a5,Account,etichetta,Password nuova,,compare 2 volte
+07-account#8c106545,Account,etichetta,Conferma email,,compare 3 volte
+07-account#cf4de01d,Account,etichetta,Vai al profilo,,
+07-account#f8169be3,Account,frase,Email confermata. Da adesso le tue partite entrano nelle statistiche.,,
+07-account#da9d8cdd,Account,frase,Email cambiata. Da adesso accedi con l’indirizzo nuovo.,,
+07-account#9db8993b,Account,frase,Il link è scaduto: vale {1} giorni.,,Lascia {1}: il programma ci mette un valore. {1} = 3
+07-account#c8515a39,Account,frase,Chiedine uno nuovo qui sotto.,,
+07-account#15dc5d51,Account,frase,Accedi e chiedine uno nuovo dal profilo.,,
+07-account#2b56263a,Account,frase,Manda un link nuovo,,
+07-account#ed2eb3ee,Account,frase,Questo link non vale più.,,
+07-account#d495fe65,Account,frase,"Forse l’hai già usato, o ne hai chiesto uno più nuovo.",,
+07-account#f27d6a4d,Account,frase,Il server non risponde.,,
+07-account#f360775c,Account,etichetta,Riprova,,
+07-account#a51a8793,Account,frase,"<b>Conferma la tua email.</b> Ti abbiamo mandato un link a {1}. Finché non la confermi, le partite non entrano nelle statistiche.",,"Lascia {1}: il programma ci mette un valore. {1} = esc(io.utente.email || '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#d91bed8a,Account,etichetta,I tuoi dati,,compare 2 volte
+07-account#b96737ee,Account,etichetta,Preferenze,,compare 2 volte
 07-account#353f54ed,Account,etichetta,Dispositivi collegati,,compare 2 volte
-07-account#d504c3f4,Account,etichetta,Cambia la password,,compare 2 volte
 07-account#829f69fa,Account,frase,Scarica i tuoi dati,,
 07-account#100e89df,Account,etichetta,Cancella l’account,,
+07-account#0f701479,Account,etichetta,Esci,,compare 2 volte
 07-account#ff2ae212,Account,frase,Esci da tutti i dispositivi,,compare 2 volte
-07-account#a5ca3482,Account,etichetta,Il tuo nome al tavolo,,
+07-account#4741731c,Account,frase,Gli altri vedono solo il nome al tavolo e l’animale (in Preferenze).,,
+07-account#c5965db5,Account,pulsante,Salva,,pulsante: al massimo 2 parole | compare 3 volte
+07-account#3e803c6f,Account,frase,L’email di adesso è <b>{1}</b>.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(io.utente?.email || '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#57ecaf04,Account,pulsante,Cambia l’email,,pulsante: al massimo 2 parole
+07-account#104bc15d,Account,frase,Ti mandiamo un link all’email nuova: l’email cambia quando lo tocchi. Il vecchio indirizzo riceve un avviso.,,
+07-account#9550570d,Account,etichetta,Email nuova,,
+07-account#0ac85966,Account,frase,Esci dagli altri dispositivi,,
+07-account#54fb2913,Account,etichetta,Password di adesso,,
+07-account#499d2240,Account,etichetta,Conferma password nuova,,
 07-account#c1b71085,Account,etichetta,Il tuo animale,,
-07-account#da8abd74,Account,etichetta,Samsung Internet,,
-07-account#08bce2d9,Account,etichetta,Mac,,
-07-account#3f728f8e,Account,etichetta,Chromebook,,
-07-account#bf8bd2d1,Account,etichetta,Dispositivo,,
+07-account#a45eebfc,Account,frase,Voglio ricevere via email le novità di Desco,,
+07-account#a5ca3482,Account,frase,Il tuo nome al tavolo,,
 07-account#386a0d2b,Account,frase,L’elenco non arriva. Riprova tra poco.,,
-07-account#452a5b78,Account,frase,Un momento…,,compare 3 volte
 07-account#a5e4d639,Account,etichetta,Questo dispositivo,,
 07-account#6e55452a,Account,etichetta,Entrato {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(quando(Date.parse(x.createdAt)))
 07-account#48ce68e1,Account,voce per lettore di schermo,Scollega {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nome) | si sente, non si vede: parole intere, niente sigle"
 07-account#4e29a685,Account,pulsante,Scollega,,pulsante: al massimo 2 parole
-07-account#54fb2913,Account,etichetta,Password di adesso,,
 07-account#d83ee89d,Account,frase,"Perdi i Descoin, i traguardi e le statistiche. I risultati delle partite restano, ma senza il tuo nome.",,
-07-account#b35537ac,Account,etichetta,Per confermare scrivi CANCELLA,,
 07-account#5e9fdfc5,Account,pulsante,Cancella,,pulsante: al massimo 2 parole
 07-account#6c3de538,Account,etichetta,Annulla,,
-07-account#df0d2ae7,Account,frase,"Per sicurezza entra di nuovo, poi riprova.",,
-07-account#c2d7d232,Account,etichetta,Entra di nuovo,,
+07-account#af963f9a,Account,frase,"Per sicurezza accedi di nuovo, poi riprova.",,
+07-account#7b5bb393,Account,etichetta,Accedi di nuovo,,
+07-account#1467dc13,Account,frase,Per confermare scrivi la password,,
+07-account#b35537ac,Account,frase,Per confermare scrivi CANCELLA,,
+07-account#08ccecb3,Account,pulsante,Continua,,pulsante: al massimo 2 parole
+07-account#94f1876e,Account,frase,Prima di usare l’account completa i tuoi dati.,,
+07-account#d847e35b,Account,frase,I termini e l’informativa sono cambiati: leggili e accettali per continuare.,,
 07-account#a66590de,Account,frase,Per domande sui tuoi dati scrivi a,,
 07-account#4251a788,Account,etichetta,Informativa completa,,
 07-account#04a3ad42,Account,etichetta,Informativa sui cookie,,
-07-account#85dfa32c,Account,etichetta,Account,,compare 4 volte
-07-account#0bd5e35b,Account,frase,Gli account arrivano presto. Intanto si gioca senza.,,
-07-account#29a8e10f,Account,etichetta,Nome e animale,,
+07-account#afedc6c9,Account,etichetta,Profilo,,compare 5 volte
 07-account#9afa53ff,Account,domanda,Cancelli l’account?,,
-07-account#5081a0df,Account,titolo,Nuovo account,,titolo: al massimo 3 parole
-07-account#5f853a79,Account,titolo,Nuova password,,titolo: al massimo 3 parole
-07-account#0f0c4f7f,Account,frase,Il server non risponde. Riprova tra poco.,,compare 2 volte
-07-account#0000bab6,Account,frase,Tieni i tuoi risultati: entra con un account,,
+07-account#74c1f1f7,Account,etichetta,Completa i dati,,
+07-account#82d274c5,Account,etichetta,Prima di continuare,,
+07-account#a481454e,Account,frase,<b>Sulla TV non serve un account.</b> Accedi dal telefono: la TV mostra il tavolo.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#2750c7a5,Account,etichetta,Torna all’inizio,,
+07-account#0bd5e35b,Account,frase,Gli account arrivano presto. Intanto si gioca senza.,,
+07-account#4bc788e1,Account,frase,Tieni i tuoi risultati: crea un account,,
 07-account#3e6608b3,Account,etichetta,Giocatore,,
-07-account#57883ac7,Account,frase,Troppi tentativi: riprova più tardi.,,
-07-account#7902a321,Account,frase,Il codice è scaduto: chiedine un altro.,,
-07-account#4527315e,Account,frase,Troppi tentativi con questo codice: chiedine un altro.,,
-07-account#592e585d,Account,frase,Codice sbagliato o scaduto.,,
-07-account#cb35c82a,Account,frase,"Scrivi un’email, come nome@esempio.it.",,compare 2 volte
-07-account#8d707a4f,Account,frase,"Aspetta la verifica qui sopra, poi riprova.",,compare 2 volte
-07-account#fead2f70,Account,errore,Troppi codici: riprova tra un’ora.,,
-07-account#bcb9b80d,Account,frase,Il codice non è partito. Riprova.,,
-07-account#999d8808,Account,frase,Il codice ha 6 cifre.,,compare 2 volte
-07-account#fb3558a6,Account,frase,Scrivi l’email (o il nome utente) e la password.,,
-07-account#af9cd9e3,Account,frase,Prima conferma l’email: ti abbiamo mandato un codice.,,
-07-account#a1e43d22,Account,errore,"Email, nome utente o password sbagliati.",,
-07-account#c8e6bfa8,Account,errore,Troppi tentativi sbagliati: riprova tra 15 minuti.,,
-07-account#8a8a29f2,Account,frase,Prima conferma l’email: entra con un codice.,,
+07-account#de4da44e,Account,nome,nome,,
+07-account#aa5ab242,Account,errore,Correggi i campi segnati.,,
+07-account#688a4998,Account,frase,Troppi tentativi: riprova tra un minuto.,,
+07-account#15ff22ed,Account,frase,Scrivi la password.,,compare 3 volte
+07-account#a9248436,Account,frase,Email o password sbagliate.,,
 07-account#17905faa,Account,frase,Non sei entrato. Riprova.,,
-07-account#a50ae7cf,Account,frase,"Il nome utente ha da 3 a 20 caratteri: lettere, numeri, punto o trattino basso.",,
-07-account#0254496a,Account,frase,La password ha almeno {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN | compare 2 volte
-07-account#ed5b1dda,Account,frase,Servono tutte e tre le spunte.,,compare 2 volte
-07-account#1a45e4df,Account,frase,Ti abbiamo mandato un codice per confermare l’email.,,
-07-account#626df7ce,Account,errore,Questo nome utente c’è già: scegline un altro.,,
-07-account#61ccf7c5,Account,errore,Troppe richieste: riprova tra un minuto.,,compare 2 volte
+07-account#f7aadfb0,Account,frase,Le due password non sono uguali.,,compare 3 volte
+07-account#be7065d9,Account,frase,Per creare l’account accetta i termini e conferma di aver letto l’informativa.,,
+07-account#8d707a4f,Account,frase,"Aspetta la verifica qui sopra, poi riprova.",,compare 2 volte
+07-account#49ca77fe,Account,frase,Account creato. Ti abbiamo mandato un link per confermare l’email.,,
+07-account#90e81d12,Account,frase,"Con questa email c’è già un account. Accedi, o usa «Password dimenticata?».",,
 07-account#269fae15,Account,frase,L’account non è nato. Riprova.,,
-07-account#fa2e1f5b,Account,frase,Password cambiata. Entra con quella nuova.,,
-07-account#9b01a5c1,Account,frase,Non è andata. Riprova.,,compare 6 volte
-07-account#61c9e402,Account,frase,Scrivi il tuo nome.,,
-07-account#374c6f37,Account,frase,"Il nome ha al massimo 16 caratteri, senza < e >.",,
-07-account#4b7120ce,Account,frase,Nome e animale salvati.,,
+07-account#7bce1657,Account,frase,Il link non è partito. Riprova.,,
+07-account#78726be0,Account,frase,Password salvata. Ora accedi con quella nuova.,,
+07-account#ff7d9503,Account,frase,Il link non vale più: dura un’ora e si usa una volta sola. Chiedine uno nuovo.,,
+07-account#9b01a5c1,Account,frase,Non è andata. Riprova.,,compare 10 volte
+07-account#29321a57,Account,frase,Per continuare accetta i termini e conferma di aver letto l’informativa.,,
+07-account#2816816d,Account,frase,Dati salvati.,,
+07-account#53e18b88,Account,frase,È già la tua email.,,
+07-account#857d38fe,Account,frase,Ti abbiamo mandato un link a {1}: l’email cambia quando lo tocchi.,,Lascia {1}: il programma ci mette un valore. {1} = email
+07-account#c2e68a72,Account,frase,La password è sbagliata.,,compare 2 volte
+07-account#6c343cda,Account,frase,"Per sicurezza esci e accedi di nuovo, poi riprova.",,
 07-account#0fbc63c6,Account,frase,Scrivi la password di adesso.,,
-07-account#6e38c2d2,Account,frase,La password nuova ha almeno {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
 07-account#478c5882,Account,frase,Password cambiata.,,
-07-account#98da779c,Account,errore,La password di adesso è sbagliata.,,
+07-account#98da779c,Account,frase,La password di adesso è sbagliata.,,
+07-account#4f0ab01c,Account,frase,Scrivi il tuo nome al tavolo.,,
+07-account#b0a53fa3,Account,frase,"Il nome al tavolo ha al massimo 16 caratteri, senza < e >.",,
+07-account#8cecca30,Account,frase,Le preferenze sulle email non sono salvate. Riprova.,,
+07-account#461a3d6f,Account,frase,Preferenze salvate.,,
 07-account#c46a92ca,Account,frase,"Scrivi CANCELLA, tutto maiuscolo.",,
 07-account#bd2c83ae,Account,frase,Account cancellato.,,
 07-account#4fd49da7,Account,avviso,Il file non arriva. Riprova tra poco.,,
+07-account#61ccf7c5,Account,avviso,Troppe richieste: riprova tra un minuto.,,
+07-account#f6ef7782,Account,etichetta,Nascondi,,
+07-account#c3cb1fc7,Account,etichetta,Nascondi la password,,
+07-account#4c0e714f,Account,avviso,Link mandato: guarda la posta,,
+07-account#23e95d74,Account,avviso,Troppi link: riprova tra un’ora,,
+07-account#dfc29817,Account,avviso,Sei uscito,,
 07-account#8abf3eb8,Account,frase,Sei uscito da tutti i dispositivi.,,
 07-account#84baa121,Account,avviso,Dispositivo scollegato,,
+07-account#da8abd74,Account,etichetta,Samsung Internet,,
+07-account#08bce2d9,Account,etichetta,Mac,,
+07-account#3f728f8e,Account,etichetta,Chromebook,,
+07-account#bf8bd2d1,Account,etichetta,Dispositivo,,
 08-tv-e-trasmissione#a3be8a9a,Collega la TV,voce per lettore di schermo,Chiudi,,"si sente, non si vede: parole intere, niente sigle"
 08-tv-e-trasmissione#b684b482,Collega la TV,titolo,Trasmetti il tavolo sulla TV,,titolo: al massimo 3 parole
 08-tv-e-trasmissione#a40953d1,Collega la TV,titolo,AirPlay o «Duplica schermo»,,titolo: al massimo 3 parole
@@ -1198,6 +1243,8 @@
 09-altre-schermate#78269bfb,Altro · prova,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.i + 1 · {2} = p.n"
 09-altre-schermate#3aff263a,Altro · prova,voce per lettore di schermo,Ricomincia il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#e99fbe4d,Altro · prova,voce per lettore di schermo,Chiudi il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#7a41bc27,Altro · schermo-intero,etichetta,Schermo intero,,
+09-altre-schermate#66fdde0f,Altro · schermo-intero,frase,Esci dallo schermo intero,,
 09-altre-schermate#53848d73,Altro · tovaglie,etichetta,Tovaglia,,compare 3 volte
 09-altre-schermate#3efd4a8c,Altro · tovaglie,frase,"La vedono tutti, anche sulla TV.",,
 10-gioco-asino#3c3bbd72,Asino · regole del motore,etichetta,a caso,,
@@ -3331,6 +3378,7 @@
 10-gioco-scacchi#6e4a6ce0,Scacchi · partita,etichetta,Patta d’accordo,,
 10-gioco-scacchi#f8a23875,Scacchi · partita,frase,La stessa posizione tre volte,,
 10-gioco-scacchi#ef8c3e14,Scacchi · partita,frase,50 mosse senza prese e senza muovere pedoni,,
+10-gioco-scacchi#2ebcb90d,Scacchi · partita,frase,Chi ha abbandonato pareggia: l’altro ha solo il re e non può dare matto,,
 10-gioco-scacchi#ea34a0ce,Scacchi · partita,etichetta,la torre,,
 10-gioco-scacchi#1476d93e,Scacchi · partita,etichetta,la donna,,
 10-gioco-scacchi#1d1e1b2f,Scacchi · partita,etichetta,Arrocco corto,,
@@ -5717,6 +5765,28 @@
 35-prova-tressette#3acd05a9,Giro di prova · Tressette,etichetta,Hai preso tu,,
 35-prova-tressette#e60e1e71,Giro di prova · Tressette,etichetta,Ha preso {1},,Lascia {1}: il programma ci mette un valore. {1} = chi
 35-prova-tressette#85167812,Giro di prova · Tressette,frase,Contano anche l’ultima presa e le accuse. Vince la coppia che arriva a {1}.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
+40-giocatore#963c766e,Giocatore · anagrafica,frase,"AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS
+  BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM
+  FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP
+  KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV
+  MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD
+  SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC
+  VE VG VI VN VU WF WS XK YE YT ZA ZM ZW",,
+40-giocatore#68bdf4da,Giocatore · anagrafica,frase,Scrivi il nome.,,
+40-giocatore#7a3aea9c,Giocatore · anagrafica,frase,"Il nome ha al massimo {1} caratteri: lettere, spazi, apostrofo o trattino.",,Lascia {1}: il programma ci mette un valore. {1} = NOME_MAX
+40-giocatore#0e5911fc,Giocatore · anagrafica,frase,Scrivi il cognome.,,
+40-giocatore#5d83a594,Giocatore · anagrafica,frase,"Il cognome ha al massimo {1} caratteri: lettere, spazi, apostrofo o trattino.",,Lascia {1}: il programma ci mette un valore. {1} = NOME_MAX
+40-giocatore#9b0cc760,Giocatore · anagrafica,frase,Scegli la data di nascita.,,
+40-giocatore#4631dbca,Giocatore · anagrafica,frase,"Questa data non va: controlla giorno, mese e anno.",,
+40-giocatore#bfab307b,Giocatore · anagrafica,frase,Per creare un account servono almeno {1} anni. Puoi giocare lo stesso come ospite.,,Lascia {1}: il programma ci mette un valore. {1} = ETA_MINIMA
+40-giocatore#93415ecd,Giocatore · anagrafica,frase,Scegli la nazionalità.,,
+40-giocatore#4eef802d,Giocatore · anagrafica,frase,Scrivi la città.,,
+40-giocatore#daea5531,Giocatore · anagrafica,frase,La città ha al massimo {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = CITTA_MAX
+40-giocatore#b156667d,Giocatore · anagrafica,frase,Scrivi l’email.,,
+40-giocatore#d05e367b,Giocatore · anagrafica,frase,"Scrivi un’email intera, come nome@esempio.it.",,
+40-giocatore#15ff22ed,Giocatore · anagrafica,frase,Scrivi la password.,,
+40-giocatore#0254496a,Giocatore · anagrafica,frase,La password ha almeno {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
+40-giocatore#24a30fb3,Giocatore · anagrafica,frase,La password ha al massimo {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MAX
 40-giocatore#0e3ba829,Giocatore · avatar,etichetta,Volpe,,
 40-giocatore#add13876,Giocatore · avatar,etichetta,Gatto,,
 40-giocatore#c154f7de,Giocatore · avatar,etichetta,Orso,,

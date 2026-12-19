@@ -35,9 +35,12 @@ export const ERRORI = Object.freeze({
   'dati-non-validi': [400, 'Dati non validi.'],
   'non-autenticato': [401, 'Serve l’accesso.'],
   'vietato': [403, 'Non hai il permesso per farlo.'],
-  'consensi-mancanti': [403, 'Prima accetta informativa e termini.'],
+  'consensi-mancanti': [403, 'Prima accetta l’informativa e i termini.'],
   'bloccato': [429, 'Troppi tentativi sbagliati: riprova più tardi.'],
   'riverifica': [403, 'Per sicurezza conferma di nuovo chi sei.'],
+  'password-sbagliata': [403, 'La password è sbagliata.'],
+  'dati-mancanti': [403, 'Prima completa i tuoi dati.'],
+  'link-scaduto': [400, 'Questo link non vale più: chiedine uno nuovo.'],
   'verifica-umana': [403, 'Verifica non riuscita: riprova.'],
   'errore-interno': [500, 'Qualcosa è andato storto. Riprova.'],
 });

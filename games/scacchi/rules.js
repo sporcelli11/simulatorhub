@@ -2,12 +2,17 @@
 // per i due posti e per la TV.
 //
 // FONTI (11/12/2026)
-// - Regole FIDE degli Scacchi, in vigore dal 1° gennaio 2023: https://handbook.fide.com/chapter/E012023
+// - Regole FIDE degli Scacchi, in vigore dal 1° gennaio 2023: https://handbook.fide.com/chapter/E012023 (aperta e
+//   riletta il 18/12/2026 per l'audit docs/qa/audit-giochi/tavoliere.md: articoli 3.7-3.10, 5, 9.1-9.6 e 11.5)
 // - https://it.wikipedia.org/wiki/Regole_degli_scacchi · https://en.wikipedia.org/wiki/Rules_of_chess
 // NON RILETTO SU UNA FONTE: l'11/12/2026 nessuno dei tre indirizzi si apre da questo ambiente (la rete della sessione
 // non li lascia passare). Le regole qui sotto sono scritte a memoria dagli articoli FIDE citati tra parentesi e vanno
 // riconfrontate con il testo prima di dirle «verificate». La generazione delle mosse però è controllata con i conteggi
 // noti («perft»): posizione iniziale 20, 400, 8902; «Kiwipete» 48, 2039 (test/games/scacchi.test.mjs).
+// RILETTURA DEL 18/12/2026: il testo FIDE si apre e gli articoli citati qui sotto sono stati riconfrontati uno per
+// uno. Combaciano, tranne due punti: l'abbandono contro il solo re (5.1.2, corretto) e la patta d'accordo prima che
+// tutti e due abbiano mosso (5.2.3, non corretto: vedi «Offerta di patta» qui sotto e il rapporto dell'audit). Il
+// conteggio delle mosse («perft») è stato rifatto su sette posizioni note, fino a 5 mezze mosse: tutto uguale.
 //
 // REGOLE (articoli FIDE)
 // - Movimento (art. 3): alfiere in diagonale, torre in riga e colonna, donna in tutti e due i modi, senza saltare;
@@ -23,7 +28,10 @@
 //   attaccata.)
 // - Scacco (3.9): nessuna mossa può lasciare o mettere il proprio re sotto scacco.
 // - Scacco matto (5.1.1): re sotto scacco e nessuna mossa valida: vince chi ha dato matto. Abbandono (5.1.2): vince
-//   l'altro.
+//   l'altro, «unless the position is such that the opponent cannot checkmate the player's king by any possible series
+//   of legal moves. In this case the result of the game is a draw» (riletto il 18/12/2026). Qui la patta vale nel caso
+//   certo: l'altro ha solo il re (esito.soloRe). Con un pezzo in più il matto con l'aiuto dei pezzi di chi abbandona
+//   è possibile, e l'abbandono resta una sconfitta.
 // - Patta: stallo (5.2.1: nessuna mossa valida e re non sotto scacco); posizione morta (5.2.2: nessuno dei due può più
 //   dare matto con nessuna serie di mosse); accordo (5.2.3 e 9.1); stessa posizione per la terza volta, su richiesta
 //   di chi è di turno (9.2); 50 mosse a testa senza muovere un pedone e senza prese, su richiesta (9.3); stessa
@@ -44,7 +52,9 @@
 // - Offerta di patta (9.1.2.1): per la FIDE si offre dopo aver mosso e prima di premere l'orologio. Qui l'orologio non
 //   c'è: chi è di turno offre (`offri-patta`) e poi fa la sua mossa; l'altro al suo turno può accettare
 //   (`accetta-patta`) o muovere, e muovendo rifiuta. L'offerta non si ritira. SCELTA NOSTRA, non della fonte: al
-//   massimo un'offerta per giocatore ogni 10 mosse (per non disturbare).
+//   massimo un'offerta per giocatore ogni 10 mosse (per non disturbare). SCOSTAMENTO NOTO (audit del 18/12/2026): la
+//   FIDE 5.2.3 vuole la patta d'accordo solo «provided both players have made at least one move»; qui il Bianco può
+//   offrirla prima della sua prima mossa e il Nero accettarla prima di muovere. Resta così finché non decide l'utente.
 // - Punti: 1 a chi vince, 0 a chi perde, mezzo punto a testa con la patta (uso dei tornei).
 // - Notazione: algebrica italiana corta (R re, D donna, T torre, A alfiere, C cavallo; x presa; 0-0 e 0-0-0; =D
 //   promozione; + scacco; # matto). La presa al varco si scrive come una presa di pedone, senza «e.p.».
@@ -427,10 +437,14 @@ function apply(stato, posto, mossa){
   if (!mossa || typeof mossa !== 'object') throw new RuleError('Questa mossa non si capisce.');
   const s = clona(stato);
   switch (mossa.type){
-    case 'abbandona':
+    case 'abbandona': {
       if (!uguali(mossa, { type: 'abbandona' })) throw new RuleError('Questa mossa non si capisce.');
-      chiudi(s, 'abbandono', 1 - posto);
+      // FIDE 5.1.2: se l'altro ha solo il re non può dare matto in nessun modo, e l'abbandono dà la patta
+      const altro = COLORI[1 - posto];
+      if (!s.scacchiera.some((x) => x && x[0] === altro && x[1] !== 'R')) chiudi(s, 'abbandono', null, { soloRe: true });
+      else chiudi(s, 'abbandono', 1 - posto);
       return s;
+    }
     case 'patta': {
       const motivo = pattaDisponibile(s);
       if (!motivo || !uguali(mossa, { type: 'patta' })) throw new RuleError('Ora non puoi chiedere la patta. La chiedi solo se la stessa posizione è tornata tre volte, o dopo 50 mosse senza prese e senza muovere pedoni.');

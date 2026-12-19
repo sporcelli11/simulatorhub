@@ -3,14 +3,68 @@
 // - pesca dal pozzo quando la regola lo permette (la carta si può usare subito per costruzione); «facile» solo a volte;
 // - per aprire cerca giochi che arrivino a 40 punti (findOpening delle regole) e li prepara uno alla volta, poi apre;
 //   con la variante `inManoSotto40` prima prova a calare tutto tranne lo scarto (closeInHandPlan) e chiudere in mano;
-// - aperto, cala i giochi più lunghi («bravo»: quelli che tolgono più punti dalla mano), attacca le carte che si
+// - aperto, prima di tutto chiude se può («normale» e «bravo»): cerca una fila di calate e attacchi, jolly compreso,
+//   che lascia in mano solo la carta da scartare (pianoChiusura; audit del 18/12/2026: con il jolly e una carta il
+//   computer teneva il jolly e non chiudeva, e preferiva un gioco che vale di più a quelli che chiudono);
+// - poi cala i giochi più lunghi («bravo»: quelli che tolgono più punti dalla mano), attacca le carte che si
 //   attaccano (il jolly solo se deve), sostituisce i jolly;
-// - scarta la carta che serve meno: la più alta tra quelle senza compagne vicine («facile» scarta a caso).
+// - scarta la carta che serve meno: la più alta tra quelle senza compagne vicine («facile» scarta a caso); se un altro
+//   ha 3 carte o meno, non quella che si attacca in tavola (gliela darebbe per chiudere).
 // Non si blocca mai: se un piano non riesce più, scarta (e i giochi preparati tornano in mano).
-import { face, isJolly, findOpening, closeInHandPlan, meldPoints, cardPoints, hasJolly } from './rules.js';
+import { face, isJolly, findOpening, closeInHandPlan, meldPoints, cardPoints, hasJolly, meldsFrom, attachOptions, canonical } from './rules.js';
 
 const of = (legal, type) => legal.filter((a) => a.type === type);
-const facesKey = (ids) => ids.map((id) => (isJolly(id) ? 'J' : face(id))).sort().join(',');
+const keyOf = (id) => (isJolly(id) ? 'J' : face(id));
+const facesKey = (ids) => ids.map(keyOf).sort().join(',');
+
+/**
+ * Chiudere in questo turno: una fila di calate e attacchi (jolly compreso) con le carte di pool sui giochi melds che
+ * lascia in mano `keep` carte: una da scartare (keep 1) o nessuna (keep 0, il Ramino che chiude anche senza scarto, dove
+ * basta anche lasciarne una). vietata: la carta che non si può scartare (Ramino: quella presa dal pozzo). deve: la carta
+ * da usare subito (il jolly appena sostituito, la carta del pozzo): il primo passo la usa. Non sostituisce jolly.
+ * → [passi] ({ type: 'cala', cards, jolly } o { type: 'attacca', meld, card, as }; il primo passo usa solo giochi già in
+ * tavola), [] se pool è già a posto, null se non trova (anche quando la ricerca, limitata, si ferma).
+ */
+export function pianoChiusura(pool, melds, { keep = 1, vietata = null, deve = null, budget = 400 } = {}){
+  if (keep > 1) return null;
+  let nodi = 0;
+  const fatto = (p) => (p.length === 1 ? p[0] !== vietata : p.length === 0 && keep === 0);
+  const walk = (p, ms, primo = false) => {
+    if (fatto(p) && !(primo && deve)) return [];
+    if (++nodi > budget || p.length <= keep) return null;
+    const usa = (ids) => !(primo && deve) || ids.some((id) => keyOf(id) === keyOf(deve));
+    for (const m of meldsFrom(p)){
+      if (p.length - m.cards.length < keep) continue;
+      const usate = m.cards.map((c) => c.id);
+      if (!usa(usate)) continue;
+      const nuovo = { id: `piano${nodi}`, kind: m.kind, ...(m.kind === 'tris' ? { rank: m.rank } : { suit: m.suit }), cards: m.cards };
+      const r = walk(p.filter((id) => !usate.includes(id)), [...ms, nuovo]);
+      if (r) return [{ type: 'cala', cards: usate, jolly: m.cards.find((c) => isJolly(c.id))?.as || null }, ...r];
+      if (nodi > budget) return null;
+    }
+    if (p.length - 1 < keep) return null;
+    for (const c of canonical(p)){
+      if (!usa([c])) continue;
+      for (const m of ms){
+        for (const as of attachOptions(m, c)){
+          const entry = { id: c, as };
+          const cards = m.kind === 'scala' && Number(as.slice(1)) < Number(m.cards[0].as.slice(1)) ? [entry, ...m.cards] : [...m.cards, entry];
+          const r = walk(p.filter((id) => id !== c), ms.map((x) => (x === m ? { ...m, cards } : x)));
+          if (r) return [{ type: 'attacca', meld: m.id, card: c, as }, ...r];
+          if (nodi > budget) return null;
+        }
+      }
+    }
+    return null;
+  };
+  return walk(pool.slice(), melds, true);
+}
+/** La mossa valida che fa un passo di un piano (stesse facce, stesso jolly; stesso gioco e posto). */
+export function mossaDelPiano(legal, passo){
+  if (passo.type === 'attacca') return legal.find((a) => a.type === 'attacca' && a.meld === passo.meld && a.as === passo.as && keyOf(a.card) === keyOf(passo.card)) || null;
+  const k = facesKey(passo.cards);
+  return legal.find((a) => (a.type === 'cala' || a.type === 'prepara') && facesKey(a.cards) === k && a.jolly === passo.jolly) || null;
+}
 const suit = (id) => face(id)[0];
 const rank = (id) => Number(face(id).slice(1));
 
@@ -31,11 +85,18 @@ function usefulness(id, hand){
   return u;
 }
 
-function bestDiscard(legal, hand, level, rnd){
+/** C'è un altro, ancora in gioco, con 3 carte o meno che può prendere lo scarto (per attaccarlo e magari chiudere)? */
+const qualcunoVicino = (view) => (view.handCounts || []).some((n, p) => p !== view.seat && !view.out?.[p] && n > 0 && n <= 3 && view.opened?.[p]);
+/** Lo scarto: la carta più alta tra quelle senza compagne vicine, mai il jolly («facile» spesso a caso). Se un altro è
+ *  vicino a chiudere, non la carta che si attacca a un gioco in tavola: dal pozzo gliela regalerebbe (audit del
+ *  18/12/2026). */
+function bestDiscard(legal, hand, level, rnd, view = {}){
   const list = of(legal, 'scarta');
   if (!list.length) return null;
   if (level === 'facile' && rnd() < 0.6) return list[Math.floor(rnd() * list.length)];
-  const score = (a) => cardPoints(a.card) - usefulness(a.card, hand) * 6 - (isJolly(a.card) ? 1000 : 0);
+  const vicino = qualcunoVicino(view);
+  const regalo = (c) => vicino && (view.melds || []).some((m) => attachOptions(m, c).length > 0);
+  const score = (a) => cardPoints(a.card) - usefulness(a.card, hand) * 6 - (isJolly(a.card) ? 1000 : 0) - (regalo(a.card) ? 40 : 0);
   return list.reduce((best, a) => (score(a) > score(best) ? a : best), list[0]);
 }
 
@@ -75,9 +136,14 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
       }
       if (must) return prepara[Math.floor(rnd() * prepara.length)];   // deve usare la carta del pozzo: prova
     }
-    return bestDiscard(legal, pool, level, rnd) || legal[Math.floor(rnd() * legal.length)];
+    return bestDiscard(legal, pool, level, rnd, view) || legal[Math.floor(rnd() * legal.length)];
   }
 
+  if (level !== 'facile' && view.minKeep === 1 && pool.length <= 8){
+    const piano = pianoChiusura(pool, view.melds || [], { deve: view.must || null });
+    const mv = piano?.length ? mossaDelPiano(legal, piano[0]) : null;
+    if (mv) return mv;
+  }
   const cala = of(legal, 'cala');
   if (cala.length && level === 'bravo'){
     // «bravo» toglie dalla mano più punti possibile (meno da pagare se chiude un altro), il jolly solo se conviene
@@ -96,5 +162,5 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
   if (attacca.length && (view.must || !of(legal, 'scarta').length)) return attacca[0];
   const sost = of(legal, 'sostituisci');
   if (sost.length && level !== 'facile') return sost[0];
-  return bestDiscard(legal, pool, level, rnd) || legal[0];
+  return bestDiscard(legal, pool, level, rnd, view) || legal[0];
 }

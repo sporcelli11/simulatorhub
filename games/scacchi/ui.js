@@ -35,7 +35,9 @@ const ha = (st, tipo) => (st?.legal || []).some((a) => a.type === tipo);
 const scelta = (sel) => (sel && typeof sel === 'object' && sel.da ? sel : null);
 
 const MOTIVO = { matto: 'Scacco matto', abbandono: 'L’altro ha abbandonato', stallo: 'Stallo: chi deve muovere non ha mosse', materiale: 'Nessuno può più dare matto',
-  accordo: 'Patta d’accordo', ripetizione: 'La stessa posizione tre volte', '50-mosse': '50 mosse senza prese e senza muovere pedoni' };
+  accordo: 'Patta d’accordo', ripetizione: 'La stessa posizione tre volte', '50-mosse': '50 mosse senza prese e senza muovere pedoni',
+  // FIDE 5.1.2: chi abbandona pareggia se l'altro ha solo il re (rules.js)
+  'abbandono-patta': 'Chi ha abbandonato pareggia: l’altro ha solo il re e non può dare matto' };
 
 /** Il pezzo con l'articolo, per le frasi: «il cavallo», «l’alfiere», «la torre». */
 const conArticolo = (lettera) => ({ A: 'l’alfiere', T: 'la torre', D: 'la donna' }[lettera] || `il ${NOMI_PEZZI[lettera]}`);
@@ -198,6 +200,6 @@ export default {
     const riga = (p) => `<li${rigaFine({ vince: p === w, mio: p === io })} aria-label="${voceChi(st, [p])}: ${r.points[p] === 0.5 ? 'mezzo punto' : `${r.points[p]} ${r.points[p] === 1 ? 'punto' : 'punti'}`}"><span class="fine-chi">${chiRiga(st, [p])}</span><b class="fine-valore"><span class="fine-n">${punto(p)}</span></b></li>`;
     const ordine = w === 1 ? [1, 0] : [0, 1];
     // il motivo («Scacco matto», «Stallo») si legge quanto il titolo: è il fatto della partita (style.css, .sk-motivo)
-    return `${r.draw ? '' : coppaFine()}<h2 class="fine-titolo">${titolo}</h2><p class="fine-nota sk-motivo">${MOTIVO[r.motivo] || ''}</p><ol class="fine-punti">${ordine.map(riga).join('')}</ol>`;
+    return `${r.draw ? '' : coppaFine()}<h2 class="fine-titolo">${titolo}</h2><p class="fine-nota sk-motivo">${MOTIVO[r.draw && r.motivo === 'abbandono' ? 'abbandono-patta' : r.motivo] || ''}</p><ol class="fine-punti">${ordine.map(riga).join('')}</ol>`;
   },
 };

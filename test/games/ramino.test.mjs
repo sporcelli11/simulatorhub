@@ -249,6 +249,79 @@ test('ramino: finito il tallone si rimescolano gli scarti tranne l’ultimo', ()
   assert.ok(s.last.rimescola);
 });
 
+test('ramino: il computer chiude quando può — attacca anche il jolly, e preferisce chiudere ai giochi che valgono di più (audit del 18/12/2026)', () => {
+  const turno = (s, level) => {
+    for (let k = 0; k < 12 && s.turn === 0 && s.phase === 'gioca'; k++) s = act(s, 0, chooseMove(game.view(s, 0), game.legal(s, 0), { level, rnd: () => 0.5 }));
+    return s;
+  };
+  // con due carte, il jolly che si attacca e una carta da scartare: un esperto attacca il jolly e chiude
+  const scala = meld('m1', 1, 'scala', 'H', [['H5#1'], ['H6#1'], ['H7#1']]);
+  for (const level of ['normale', 'bravo']){
+    const s = turno(rigged({ hands: [['F2#1', 'J1'], ['Q3#1', 'Q4#1'], ['P3#1', 'P4#1']], melds: [scala], opened: [true, true, true] }), level);
+    assert.equal(s.summary?.closer, 0, `${level}: ha chiuso il computer`);
+  }
+  // il tris dei 6 con il jolly lascia due carte che non si usano; la scala con il jolly, l'attacco del 6 di quadri e lo
+  // scarto del 6 di picche chiudono la mano
+  const quadri = meld('m1', 1, 'scala', 'Q', [['Q7#1'], ['Q8#1'], ['Q9#1'], ['Q10#1']]);
+  for (const level of ['normale', 'bravo']){
+    const s = turno(rigged({ hands: [['P6#2', 'F2#1', 'Q6#1', 'F3#1', 'J3'], ['H3#1', 'H4#1'], ['P3#1', 'P4#1']], melds: [quadri], opened: [true, true, true] }), level);
+    assert.equal(s.summary?.closer, 0, `${level}: ha chiuso il computer`);
+  }
+  // la carta presa dal pozzo non si riscarta: con il jolly e quella carta, il jolly si attacca solo se poi si può scartare
+  const v = rigged({ hands: [['F2#1', 'J1'], ['Q3#1', 'Q4#1'], ['P3#1', 'P4#1']], melds: [scala], opened: [true, true, true] });
+  v.vietata = 'F2#1';
+  const a = chooseMove(game.view(v, 0), game.legal(v, 0), { level: 'bravo', rnd: () => 0.5 });
+  assert.ok(game.legal(v, 0).some((x) => same(x, a)), 'una mossa valida');
+});
+
+test('ramino: il computer usa per chiudere il jolly appena sostituito, che va usato subito (audit del 18/12/2026)', () => {
+  // ha appena sostituito un jolly e lo deve usare in questo turno. Attaccarlo ai picche (6 o 2) non porta a niente;
+  // attaccarlo ai fiori come 3 lascia attaccare il 2 di fiori e scartare il 6: la mano si chiude
+  const picche = meld('m1', 1, 'scala', 'P', [['P3#1'], ['P4#1'], ['P5#1']]);
+  const fiori = meld('m2', 1, 'scala', 'F', [['F4#2'], ['F5#1'], ['F6#2']]);
+  for (const level of ['normale', 'bravo']){
+    let s = rigged({ hands: [['F6#1', 'F2#1', 'J1'], ['Q3#1', 'Q4#1'], ['H3#1', 'H4#1']], melds: [picche, fiori], opened: [true, true, true] });
+    s.must = 'J1';
+    for (let k = 0; k < 12 && s.turn === 0 && s.phase === 'gioca'; k++) s = act(s, 0, chooseMove(game.view(s, 0), game.legal(s, 0), { level, rnd: () => 0.5 }));
+    assert.equal(s.summary?.closer, 0, `${level}: ha chiuso il computer`);
+  }
+});
+
+test('ramino: due computer non si passano lo scarto per sempre — la carta del pozzo si prende solo se si può usare (audit del 18/12/2026)', () => {
+  // ognuno ha un jolly o un 3 e un altro 3: il 3 nel pozzo farebbe un tris, ma calarlo lascerebbe senza carte da scartare.
+  // Prima il computer lo prendeva lo stesso, scartava l'altro 3 e l'avversario faceva uguale: la mano non finiva più
+  // (partita ramino:computer-2, seme b-8 dello strumento tools/qa/audit-giochi/pesca-e-scarto.mjs)
+  const base = () => rigged({ seats: 2, phase: 'pesca', hands: [['J4', 'H3#2'], ['Q3#2', 'P3#1']], opened: [true, true],
+    tallone: ['H9#1', 'F12#1', 'P7#2', 'Q10#1', 'H13#2', 'F6#2', 'P11#1', 'Q8#2'], pozzo: ['H5#1', 'F3#1'] });
+  for (const level of ['normale', 'bravo']){
+    assert.deepEqual(chooseMove(game.view(base(), 0), game.legal(base(), 0), { level, rnd: () => 0.5 }), { type: 'pesca', da: 'tallone' }, level);
+    let s = base(), k = 0;
+    for (; k < 400 && s.phase !== 'riepilogo' && s.phase !== 'over'; k++){
+      const seat = s.turn;
+      s = act(s, seat, chooseMove(game.view(s, seat), game.legal(s, seat), { level, rnd: () => 0.5 }));
+    }
+    assert.ok(k < 400, `${level}: la mano finisce (${k} mosse, fase ${s.phase})`);
+  }
+  // con la chiusura senza scarto il tris si cala tutto e chiude: lì il 3 del pozzo serve
+  const libera = rigged({ seats: 2, phase: 'pesca', options: { chiusura: 'libera' }, hands: [['J4', 'H3#2'], ['Q3#2', 'P3#1']], opened: [true, true],
+    tallone: ['H9#1', 'F12#1', 'P7#2'], pozzo: ['H5#1', 'F3#1'] });
+  assert.deepEqual(chooseMove(game.view(libera, 0), game.legal(libera, 0), { level: 'bravo', rnd: () => 0.5 }), { type: 'pesca', da: 'pozzo' });
+});
+
+test('ramino: il computer non scarta la carta che si attacca quando un altro ha poche carte (audit del 18/12/2026)', () => {
+  // apertura a 50, il computer non ha aperto e non può attaccare; l'altro ha una carta sola: il 10 di cuori nel pozzo gli
+  // basterebbe per attaccarlo e chiudere. Un esperto scarta il 9 di fiori, che vale quasi lo stesso
+  const scala = meld('m1', 1, 'scala', 'H', [['H7#1'], ['H8#1'], ['H9#1']]);
+  for (const level of ['normale', 'bravo']){
+    const s = rigged({ seats: 2, options: { apertura: 50 }, hands: [['H10#2', 'Q2#1', 'F5#1', 'P3#1', 'F9#1'], ['P6#1']], melds: [scala], opened: [false, true] });
+    const a = chooseMove(game.view(s, 0), game.legal(s, 0), { level, rnd: () => 0.5 });
+    assert.deepEqual(a, { type: 'scarta', card: 'F9#1' }, level);
+  }
+  // senza nessuno vicino alla chiusura scarta come prima, la carta che vale di più
+  const s = rigged({ seats: 2, options: { apertura: 50 }, hands: [['H10#2', 'Q2#1', 'F5#1', 'P3#1', 'F9#1'], ['P6#1', 'P7#1', 'Q8#1', 'Q11#1']], melds: [scala], opened: [false, true] });
+  assert.deepEqual(chooseMove(game.view(s, 0), game.legal(s, 0), { level: 'bravo', rnd: () => 0.5 }), { type: 'scarta', card: 'H10#2' });
+});
+
 test('ramino: partite a caso con il computer, tutte le varianti: finiscono, valide e senza carte altrui nelle viste', () => {
   const OPTS = [{}, { apertura: 50 }, { chiusura: 'libera', jollyTris: 'una' }, { primoGiro: false, fine: 'rientra' }, { fine: 'stop', carte: 13 }, { carte: 7, mazzo: 106, apertura: 50 }];
   const rng = createRng(SEED, 'bot');

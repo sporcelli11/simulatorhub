@@ -3,17 +3,26 @@
 Stato: D7, 04/12/2026, ramo `infra/fondamenta`. Quali dati personali tratta la piattaforma, perché, dove e per quanto
 tempo; come si esercitano i diritti; chi tratta i dati per noi; che cosa resta da fare. **Non è un parere legale**:
 è la base tecnica per l'informativa e il registro dei trattamenti, che vanno scritti o rivisti da un legale prima di
-accendere gli account (decisione dell'utente G10). Fonti normative in `ricerca-2026-12-04.md` §7.
+accendere gli account (decisione dell'utente G10). Fonti normative in `ricerca-2026-12-04.md` §7. Aggiornato il
+18/12/2026 per **G27** (`docs/DECISIONI.md`): la registrazione chiede nome, cognome, data di nascita, nazionalità e
+città; niente più nome utente né codici via email, i link per email li sostituiscono.
 
 ## 1. Principi
 
 - **Si gioca senza account**, a qualunque età: l'ospite dà solo il nome scelto per il tavolo, che resta nel tavolo e
   non va nel database. Nessuna riga nel database per gli ospiti.
-- **L'account è facoltativo, dai 14 anni** (art. 2-quinquies del Codice privacy; G10). Si registra solo la
-  dichiarazione «ho almeno 14 anni», **mai la data di nascita**.
-- **Dati minimi**: email, nome utente, nome visibile al tavolo, statistiche, consensi. Niente telefono, indirizzo,
-  foto, data di nascita. Dei provider (Google, Apple) solo l'identificativo, l'email e il nome di battesimo; **nessun
-  token salvato**.
+- **L'account è facoltativo per giocare, dai 14 anni** (art. 2-quinquies del Codice privacy; G10). Serve per aprire
+  un tavolo con gli amici (G26). I 14 anni li dice la **data di nascita** scritta alla registrazione e controllata dal
+  server (G27): sotto i 14 anni l'account non nasce e si gioca da ospite.
+- **Dati della registrazione, ognuno con il suo scopo** (G27, minimizzazione, §2): l'email per entrare e ricevere i
+  link; nome e cognome per riconoscere il titolare quando chiede i suoi dati o la cancellazione; la data di nascita per
+  i 14 anni; nazionalità e città per statistiche senza nomi e, quando ci saranno, classifiche per paese e per città.
+  Poi il nome al tavolo, l'animale, le statistiche e i consensi. Niente telefono, indirizzo di casa, foto, nome utente.
+- **Agli altri solo il nome al tavolo e l'animale**: al tavolo e nelle classifiche non si vedono cognome, data di
+  nascita, nazionalità, città ed email. Alla registrazione il nome al tavolo è il nome (al più 16 caratteri) e si
+  cambia dal profilo.
+- Dei fornitori (Google, Apple) solo l'identificativo, l'email e il nome di battesimo; **nessun token salvato**. Gli
+  altri dati si chiedono al primo accesso con «Completa i dati».
 - **IP mai in chiaro** nel database: niente IP nelle sessioni; negli eventi di sicurezza solo un'impronta con chiave
   della rete ridotta (/24 per IPv4, /48 per IPv6), che serve a riconoscere una raffica dalla stessa rete, non a sapere
   chi è.
@@ -23,24 +32,28 @@ accendere gli account (decisione dell'utente G10). Fonti normative in `ricerca-2
 ## 2. Che cosa teniamo, perché, per quanto
 
 Base giuridica: **proposta da verificare con il legale** (l'account come servizio chiesto dall'utente, art. 6.1.b;
-sicurezza come interesse legittimo, art. 6.1.f).
+sicurezza come interesse legittimo, art. 6.1.f; email con le novità solo con il consenso, art. 6.1.a).
 
 | Dati | Dove | Perché | Per quanto |
 |---|---|---|---|
-| Email, email confermata sì/no, nome utente, nome (facoltativo; dal provider solo il nome di battesimo), date di creazione e modifica | `users` | entrare, mandare i codici, riconoscere l'account | finché l'account esiste. Mai confermato: **1 giorno**. Senza consensi: **7 giorni** |
+| Email, email confermata sì/no, date di creazione e modifica | `users` | entrare, mandare i link (conferma dell'email, password nuova, nuovo indirizzo) e gli avvisi di sicurezza; le novità solo a chi le ha chieste | finché l'account esiste. Mai confermato: **7 giorni** dalla registrazione. Senza nessun consenso: **7 giorni** dalla nascita dell'account |
+| Nome di battesimo e cognome | `users` (`name`, `last_name`) | riconoscere il titolare quando scrive (diritti sui dati, cancellazione, aiuto); il nome è anche il primo nome al tavolo | come l'account; si correggono in «I tuoi dati»; si azzerano con una presa di possesso |
+| Data di nascita | `users` (`birth_date`) | controllare i 14 anni, alla registrazione e a ogni correzione; mai mostrata ad altri | come l'account; si azzera con una presa di possesso |
+| Nazionalità (codice ISO del Paese) e città | `users` (`nationality`, `city`) | statistiche senza nomi su chi gioca e, quando ci saranno, classifiche per paese e per città (dove si vede solo il nome al tavolo) | come l'account; si azzerano con una presa di possesso |
+| Nome utente (solo negli account nati prima di G27: la colonna resta, non si chiede più) | `users` (`username`) | nessuno, oggi | come l'account; si toglie con una presa di possesso |
 | Modi di entrare: identificativo del provider; per la password solo l'impronta scrypt | `auth_accounts` | entrare | finché l'account esiste (o finché si stacca quel modo) |
 | Sessioni: token, scadenza, user agent del browser (per l'elenco «dove sei entrato»), **nessun IP** | `sessions` | restare entrati | 30 giorni dall'ultimo rinnovo; le scadute si cancellano ogni giorno |
-| Codici via email (impronta; per il cambio dell'email anche il nuovo indirizzo), stati del giro con Google e Apple | `verifications` | confermare l'email, entrare, nuova password, cambiare l'email | 10 minuti; cancellati ogni giorno e con l'account |
-| Nome al tavolo, avatar (da una lista), lingua, preferenze | `profiles` | mostrarli al tavolo e nel profilo | finché l'account esiste |
-| Consensi: tipo (informativa, termini, età), versione del testo, data, eventuale ritiro | `consents` | dimostrare che sono stati dati | finché l'account esiste |
+| Link della password nuova (il gettone e l'id dell'account), stati del giro con Google e Apple. I link per confermare l'email o il nuovo indirizzo **non** sono nel database: sono firmati e scadono da soli (3 giorni) | `verifications` | scegliere una password nuova, entrare con Google e Apple | un'ora, e il link si cancella quando si usa; quelli scaduti si cancellano ogni giorno; tutti con l'account e con una presa di possesso |
+| Nome al tavolo, avatar (l'animale, da una lista), lingua, preferenze | `profiles` | mostrare nome e animale al tavolo e nelle classifiche; le preferenze | finché l'account esiste |
+| Consensi: informativa letta e termini accettati (obbligatori), email con le novità (facoltativo), versione del testo, data, eventuale ritiro; negli account di prima di G27 anche la vecchia dichiarazione dei 14 anni (`eta_minima`) | `consents` | dimostrare che sono stati dati; mandare le novità solo a chi le ha chieste | finché l'account esiste; il ritiro delle novità resta con la sua data. Una presa di possesso li cancella (si chiedono di nuovo) |
 | Ruoli (moderatore, amministratore) | `user_roles` | permessi | finché l'account esiste |
 | Partite finite: gioco, varianti, mosse, durata (nessun dato personale) e per ogni posto utente/ospite/computer, esito, punti | `matches`, `match_players` | statistiche e, in futuro, classifiche | le partite restano; alla cancellazione dell'account il suo posto diventa **anonimo** |
 | Statistiche per gioco | `user_game_stats` | profilo | finché l'account esiste |
 | Cammino dell'account: punti, livello, Descoin (movimenti con motivo e data), traguardi, sfide del giorno fatte | `user_progress`, `descoin_ledger`, `user_achievements`, `daily_challenges` | livello, Descoin, traguardi, classifica della sfida (G14) | finché l'account esiste |
 | Diritti sui prodotti riservati: quale prodotto, da dove viene il diritto, da quando e fino a quando (oggi nessuno: tutto è libero) | `entitlements` (i prodotti stanno in `products`, senza dati personali) | sapere che cosa l'account può usare (G19) | finché l'account esiste; nell'esportazione dei dati |
 | Ospiti in classifica: codice anonimo (impronta della chiave del telefono), nome e animale scelti, ultima partita | `guest_players` (+ `match_players.guest_id`) | classifiche fra persone (G14) | **12 mesi** senza giocare; se l'ospite crea l'account le sue partite passano all'account e la riga si cancella |
-| Eventi di sicurezza: tipo (registrazione, blocco, collegamento, password cambiata, cancellazione…), utente, impronta della rete, dettagli brevi | `security_events` | sicurezza degli account | **90 giorni**; alla cancellazione dell'account restano senza utente |
-| Tentativi di accesso sbagliati: impronta con chiave dell'email o del nome utente, numero, blocco | `login_throttle` | fermare chi prova le password | **1 giorno** dopo l'ultimo; cancellati con l'account |
+| Eventi di sicurezza: tipo (registrazione, blocco, collegamento, email confermata o cambiata, password cambiata o reimpostata, presa di possesso, dati cambiati, cancellazione…), utente, impronta della rete, dettagli brevi | `security_events` | sicurezza degli account; un link per il nuovo indirizzo chiesto prima di una presa di possesso o di una password nuova non vale più | **90 giorni**; alla cancellazione dell'account restano senza utente |
+| Tentativi di accesso sbagliati ed email con un link mandate: impronta con chiave dell'email, numero, blocco | `login_throttle` | fermare chi prova le password (10 errori in 15 minuti); al più 5 email con un link all'ora per indirizzo | **1 giorno** dopo l'ultimo; cancellati con l'account |
 | Account cancellati: impronta HMAC con chiave dell'id, contrassegno della chiave, data | `deletion_log` | non far tornare gli account cancellati se si ripristina un backup (§4) | **35 giorni** |
 | Tutto quanto sopra, cifrato | backup in Cloudflare R2 (UE) | ripristino in caso di guasto | **30 giorni** |
 | Registro del Worker: eventi tecnici **senza** email, password, token, cookie, IP (oscurati); Cloudflare aggiunge i dati della richiesta (§6) | Workers Logs | capire gli errori | al più 7 giorni (Cloudflare) |
@@ -54,23 +67,25 @@ Codice: `services/db/migrations/` (tabelle e commenti), `services/db/src/pulizia
 
 `npm run db:pulizia`, lanciata ogni notte da `.github/workflows/database.yml` (spenta finché la variabile
 `PULIZIA_ATTIVA` non vale `si`: si accende **prima** degli account, `09-passi-dell-utente.md`). Cancella: account mai
-confermati dopo 1 giorno (o subito, se il titolare dell'indirizzo lo usa per il suo account con il cambio dell'email:
-`05-sicurezza.md` §5), account senza consensi dopo 7, sessioni e codici scaduti, tentativi di accesso dopo 1
-giorno, eventi di sicurezza dopo 90 giorni, registro delle cancellazioni dopo 35 giorni. L'email di conferma promette
-«senza codice l'account si cancella da solo dopo un giorno»: la promessa vale solo con la pulizia accesa.
+confermati 7 giorni dopo la registrazione (G27: intanto si gioca, e il link vale 3 giorni e si può chiedere di nuovo),
+account senza nessun consenso 7 giorni dopo la loro nascita (primo accesso con Google o Apple, presa di possesso non
+completata), sessioni e link scaduti, tentativi di accesso dopo 1 giorno, eventi di sicurezza dopo 90 giorni, registro
+delle cancellazioni dopo 35 giorni, ospiti in classifica dopo 12 mesi senza giocare. L'email di conferma promette «senza
+conferma l'account si cancella da solo dopo 7 giorni»: la promessa vale solo con la pulizia accesa.
 
 ## 4. Diritti dell'utente
 
 | Diritto | Come | Stato |
 |---|---|---|
-| Accesso e portabilità (art. 15, 20) | «Scarica i miei dati»: `GET /api/io/dati`, un file JSON con utente, modi di entrare, sessioni, profilo, consensi, ruoli, statistiche, partite, eventi di sicurezza | fatto (API); manca la schermata |
-| Rettifica (art. 16) | nome al tavolo, avatar, lingua, preferenze: `PATCH /api/io/profilo`; password: `change-password`; **email**: `request-email-change` e `change-email`, con il codice al nuovo indirizzo e l'avviso al vecchio | fatto (API); manca la schermata |
-| Cancellazione (art. 17) | «Cancella il mio account»: `DELETE /api/io` (sessione di meno di 10 minuti e la parola CANCELLA) | fatto (API); manca la schermata |
-| Ritiro del consenso | i consensi registrati sono la presa visione dell'informativa, i termini e la dichiarazione dell'età, che servono per avere l'account: si «ritirano» cancellando l'account | da confermare con il legale |
+| Accesso e portabilità (art. 15, 20) | «Scarica i tuoi dati» nel profilo: `GET /api/io/dati`, un file JSON con utente e dati personali, modi di entrare, sessioni, profilo, consensi, ruoli, statistiche, partite, eventi di sicurezza, progressi, Descoin, traguardi, diritti | fatto (API e pagina «Profilo», `apps/hub/src/conto.js`) |
+| Rettifica (art. 16) | «I tuoi dati» (nome, cognome, data di nascita, nazionalità, città): `PATCH /api/io/anagrafica`, con le regole della registrazione; nome al tavolo, animale, lingua, preferenze: `PATCH /api/io/profilo`; password: `change-password`; **email**: `change-email` con la password, il link al nuovo indirizzo e l'avviso al vecchio | fatto (API e pagine del profilo) |
+| Cancellazione (art. 17) | «Cancella l'account»: `DELETE /api/io` con la password; un account senza password (Google, Apple) scrive CANCELLA e deve essere entrato da meno di 10 minuti | fatto (API e pagina del profilo) |
+| Ritiro del consenso | le email con le novità si tolgono dal profilo quando si vuole (`PATCH /api/io/novita`); informativa e termini servono per avere l'account: si «ritirano» cancellando l'account | novità: fatto; il resto da confermare con il legale |
 | Opposizione, limitazione | per ora con una richiesta al contatto (§6) | da organizzare |
 
-**Che cosa fa la cancellazione**, in una transazione: via l'utente e in cascata sessioni, modi di entrare, profilo,
-consensi, ruoli, statistiche, tentativi di accesso, codici in sospeso; i suoi posti nelle partite restano **anonimi**
+**Che cosa fa la cancellazione**, in una transazione: via l'utente con i suoi dati personali e in cascata sessioni,
+modi di entrare, profilo, consensi, ruoli, statistiche, tentativi di accesso, link in sospeso; i suoi posti nelle
+partite restano **anonimi**
 (le partite degli altri non cambiano); gli eventi di sicurezza restano senza utente e se ne vanno entro 90 giorni.
 Resta solo una riga nel **registro delle cancellazioni** con l'impronta con chiave dell'id (senza la chiave non dice
 di chi è) e la data, per 35 giorni.
@@ -81,9 +96,8 @@ si cancellano di nuovo nella stessa transazione del ripristino, leggendo il regi
 in uso; con una chiave sbagliata il ripristino si rifiuta (`06-ambienti-e-rilascio.md` §7.3, prova in
 `test/db/backup.db-test.mjs`). Rischio residuo: se il database in uso è perso del tutto e anche il ripristino di Neon
 non riesce, le cancellazioni delle ultime ore (meno di 24) possono tornare e vanno rifatte a mano dalle richieste
-ricevute (`05-sicurezza.md` §10). Gli account tolti dalla pulizia (mai confermati, senza consensi) e quelli mai
-confermati tolti dal cambio dell'email non sono nel registro: se un ripristino li riporta, la pulizia del giorno dopo
-li toglie di nuovo.
+ricevute (`05-sicurezza.md` §10). Gli account tolti dalla pulizia (mai confermati, senza consensi) non sono nel
+registro: se un ripristino li riporta, la pulizia del giorno dopo li toglie di nuovo.
 
 ## 5. Chi tratta i dati per noi (art. 28)
 
@@ -91,17 +105,19 @@ Con ognuno serve il contratto di trattamento (DPA). Da elencare nell'informativa
 
 | Fornitore | Che cosa fa | Quali dati | Dove |
 |---|---|---|---|
-| **Cloudflare** | Worker, Durable Object, Hyperdrive, R2 (backup), Email Service, Turnstile, Workers Logs | tutto ciò che passa dal sito; le email con i codici; per Turnstile i segnali del browser | rete mondiale; R2 con giurisdizione UE; Durable Object dei tavoli in UE dal rilascio che accende gli account (§6) |
+| **Cloudflare** | Worker, Durable Object, Hyperdrive, R2 (backup), Email Service, Turnstile, Workers Logs | tutto ciò che passa dal sito; le email di servizio con i link (conferma dell'email, password nuova, nuovo indirizzo) e l'avviso del cambio d'indirizzo; per Turnstile i segnali del browser | rete mondiale; R2 con giurisdizione UE; Durable Object dei tavoli in UE dal rilascio che accende gli account (§6) |
 | **Neon** | database PostgreSQL | tutte le tabelle | Francoforte (UE) |
 | **GitHub** (Microsoft) | CI e flusso notturno: backup e pulizia girano su una macchina di GitHub | durante il backup il dump passa **in memoria** dalla macchina di GitHub e si cifra mentre passa: in chiaro non tocca il disco; la pulizia manda solo comandi SQL | macchine di GitHub (regione non scelta da noi) |
-| **Google**, **Apple** | accesso, solo per chi lo sceglie | identificativo, email, nome | loro (sono titolari autonomi del loro accesso) |
+| **Google**, **Apple** | accesso, solo per chi lo sceglie (oggi spenti) | identificativo, email, nome di battesimo | loro (sono titolari autonomi del loro accesso) |
 | **Have I Been Pwned** | controllo delle password compromesse | solo i primi 5 caratteri dell'impronta SHA-1 della password (k-anonimità): non è un dato personale | |
 
 ## 6. Punti aperti
 
-- **Informativa e termini**: oggi le versioni sono «2026-12-bozza». Vanno scritti (con linguaggio adatto anche ai
-  14-17enni) e rivisti da un legale, insieme alla base giuridica e all'età minima; poi si cambia la versione in
-  `services/api/src/consensi.js` e chi ha accettato la bozza li riaccetta.
+- **Informativa e termini**: oggi le versioni sono «2026-12-v2» (le bozze con i dati della registrazione di G27; il sì
+  alle novità è «2026-12-v1»), in breve in `apps/hub/src/conto.js` (`TESTI_ACCOUNT`). Vanno scritti (con linguaggio
+  adatto anche ai 14-17enni) e rivisti da un legale, insieme alla base giuridica, all'età minima e allo scopo di ogni
+  dato della registrazione; poi si cambia la versione in `services/api/src/consensi.js` e chi ha accettato la bozza li
+  riaccetta.
 - **Contatto per i dati personali**: un indirizzo email (arriva con il dominio, G10) per richieste, cancellazioni
   fatte a mano e problemi. Serve anche alla procedura di ripristino (06 §7.3).
 - **DPA** da firmare o accettare: Cloudflare, Neon, GitHub; Google e Apple secondo le loro condizioni per gli

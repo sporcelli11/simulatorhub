@@ -274,6 +274,23 @@ test('cucù: il computer non chiede lo scambio a chi ha mostrato il re e tiene i
   assert.equal(chooseMove(game.view(low, 1), [], {}), null);
 });
 
+test('cucù: il computer tiene la carta quando sa di essere salvo — chi gli ha appena preso la sua ne ha una più bassa (audit del 18/12/2026)', () => {
+  // il posto 0 ha il 4 e lo cambia con il 2 del posto 1: ora il posto 0 tiene il 2 e il suo turno è passato, quindi il
+  // posto 1, con il 4, non può avere la carta più bassa. Cambiarla di nuovo vorrebbe dire rischiare senza motivo.
+  let s = rigged({ cards: ['C4', 'S2', 'B9', 'D6'] });
+  s = game.apply(s, 0, { type: 'scambio' });
+  assert.equal(game.view(s, 1).card, 'C4');
+  assert.equal(game.view(s, 1).ceduta, 'S2');
+  for (const level of ['normale', 'bravo'])
+    assert.deepEqual(chooseMove(game.view(s, 1), game.legal(s, 1), { level, rnd: () => 0.5 }), { type: 'tengo' }, level);
+  // il contrario: ha ricevuto una carta più bassa di quella che ha dato, e la cambia come prima
+  let t = rigged({ cards: ['C2', 'S6', 'B9', 'D6'] });
+  t = game.apply(t, 0, { type: 'scambio' });
+  assert.equal(game.view(t, 1).ceduta, 'S6');
+  for (const level of ['normale', 'bravo'])
+    assert.deepEqual(chooseMove(game.view(t, 1), game.legal(t, 1), { level, rnd: () => 0.5 }), { type: 'scambio' }, level);
+});
+
 // ---------- le carte a fine mano: «Si girano da sole» (predefinita) o «Ognuno gira la sua» ----------
 const OGNUNO = { girata: GIRATA.ognuno };
 const tutti = (s) => seatsOf(s.n);

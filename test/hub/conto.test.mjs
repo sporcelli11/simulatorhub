@@ -1,59 +1,430 @@
-// G10/G14 · entrare con l'account dal telefono (apps/hub/src/conto.js): con gli account spenti solo «arrivano presto»;
-// fuori: email e codice (o password); la prima volta i tre consensi; dentro: nome, Descoin, «Esci».
-// G26 (10-account-e-tavoli.md): il foglio «serve un account» e l'azione in sospeso, registrazione e password
-// dimenticata, profilo, dispositivi collegati, cancellazione con il rientro, l'invito a fine partita.
+// G27 · l'account come in ogni piattaforma (apps/hub/src/conto.js): «Accedi» con email e password, «Registrati» in un
+// modulo solo, «Password dimenticata?» con un link, il link che conferma l'email, il «Profilo» con le sue pagine.
+// La TV non mostra mai queste pagine. G26 (10-account-e-tavoli.md): l'azione in sospeso, il perché sopra «Accedi»,
+// l'invito a fine partita. PRD-5: l'informativa e i termini.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { schermoConto, _impostaConto, moduloConto } from '../../apps/hub/src/conto.js';
+import { schermoConto, _impostaConto, moduloConto, azioneConto, rottaVecchiaAccount, schermoTV, ricordaPagina } from '../../apps/hub/src/conto.js';
 import { _imposta } from '../../apps/hub/src/premi.js';
+import { erroreCampo, nascitaMassima, PASSWORD_MIN } from '../../packages/giocatore/src/anagrafica.js';
 
 globalThis.fetch = () => new Promise(() => {});   // niente rete: le risposte non arrivano mai
 globalThis.setTimeout = ((orig) => (fn, ms) => orig(() => {}, 0))(globalThis.setTimeout);
 
+/** Un modulo finto: le stringhe sono caselle (value), i booleani spunte (checked). */
+const modulo = (tipo, valori = {}, dataset = {}) => ({
+  dataset: { form: tipo, ...dataset },
+  elements: Object.fromEntries(Object.entries(valori).map(([k, v]) => [k, typeof v === 'boolean' ? { checked: v } : { value: v }])),
+  querySelector: () => null, querySelectorAll: () => [],
+});
+/** Un localStorage finto, per l'azione in sospeso. */
+function deposito(){ const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m }; }
+const attendi = async (n = 12) => { for (let i = 0; i < n; i++) await new Promise((ok) => setImmediate(ok)); };
+/** Una rete finta: rispondi(url, init) → [status, corpo]. Le chiamate restano in «chiamate». */
+function rete(rispondi){
+  const chiamate = [];
+  globalThis.fetch = async (url, init = {}) => {
+    chiamate.push([init.method || 'GET', url, init.body ? JSON.parse(init.body) : null]);
+    const [status, corpo] = rispondi(url, init) || [200, {}];
+    return { ok: status >= 200 && status < 300, status, json: async () => corpo };
+  };
+  return chiamate;
+}
+const spegni = () => { globalThis.fetch = () => new Promise(() => {}); _imposta({ account: 'spenti' }); };
+const DATI = { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', nazionalita: 'IT', citta: 'Bari' };
+const IO = (x = {}) => ({ utente: { id: 'u1', email: 'anna@esempio.it', emailVerificata: true, ...DATI }, profilo: { nome: 'Anna', avatar: 'volpe' }, consensiMancanti: [], datiMancanti: [], accessi: ['password'], novita: false, ...x });
+
 test('account spenti: la pagina dice che arrivano, niente moduli', () => {
   _imposta({ account: 'spenti' }); _impostaConto();
-  const h = schermoConto().html;
-  assert.match(h, /arrivano presto/);
-  assert.doesNotMatch(h, /<form/);
+  for (const view of ['accedi', 'registrati', 'profilo']){
+    const h = schermoConto({ view }).html;
+    assert.match(h, /arrivano presto/);
+    assert.doesNotMatch(h, /<form/);
+  }
 });
 
-test('fuori: email e codice; poi il codice; con la password; consensi la prima volta; dentro', () => {
-  _imposta({ account: 'accesi' });
-  _impostaConto({ io: 'fuori' });
-  let r = schermoConto();
-  assert.match(r.html, /data-form="conto-email"/);
-  assert.match(r.html, /Mandami il codice/);
-  assert.doesNotMatch(r.html, /conto-umano/, 'senza Turnstile in sviluppo');
-  assert.equal(r.key, 'fermo:account:email');
-  _impostaConto({ io: 'fuori', fase: 'codice', email: 'anna@esempio.it' });
-  r = schermoConto();
-  assert.match(r.html, /Codice mandato a anna@esempio\.it/);
-  assert.match(r.html, /autocomplete="one-time-code"/);
-  _impostaConto({ io: 'fuori', fase: 'password' });
-  assert.match(schermoConto().html, /type="password"/);
-  _impostaConto({ io: { utente: { id: 'u1' }, profilo: null, consensiMancanti: ['privacy'] } });
-  r = schermoConto();
-  assert.match(r.html, /data-form="conto-consensi"/);
-  assert.equal((r.html.match(/type="checkbox"/g) || []).length, 3);
-  _imposta({ account: 'accesi', progressi: { descoin: 500, livello: { livello: 1 }, sfida: { gioco: 'scopa', fatta: false } } });
-  _impostaConto({ io: { utente: { id: 'u1' }, profilo: { nome: 'Anna <b>' }, consensiMancanti: [] } });
-  r = schermoConto();
-  assert.match(r.html, /Sei entrato come <b>Anna &lt;b&gt;<\/b>/);
-  assert.match(r.html, /<b>500<\/b> Descoin/);
-  assert.match(r.html, /data-act="sfida-gioca" data-gioco="scopa"/);
-  assert.match(r.html, /data-act="conto-esci"/);
-  assert.doesNotMatch(r.html, /href="#\/account"/, 'sulla pagina dell\'account niente link a sé stessa');
-});
-
-test('moduli: un\'email sbagliata e un codice corto si fermano prima della rete', () => {
+test('Accedi: email, password con «Mostra», «Password dimenticata?», «Registrati», «Gioca come ospite»; niente codici', () => {
   _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  const r = schermoConto({ view: 'accedi' });
+  assert.equal(r.key, 'fermo:accedi');
+  assert.match(r.html, /<h1 class="barra-titolo">Accedi<\/h1>/);
+  assert.match(r.html, /data-form="conto-accedi"/);
+  assert.match(r.html, /<label for="conto-email">Email<\/label><input id="conto-email" name="email" type="email" autocomplete="email"/);
+  assert.match(r.html, /<label for="conto-password">Password<\/label><div class="campo-password"><input id="conto-password" name="password" type="password" autocomplete="current-password"/);
+  assert.match(r.html, /data-act="conto-mostra" aria-controls="conto-password" aria-pressed="false" aria-label="Mostra la password">Mostra</);
+  assert.match(r.html, /href="#\/password-dimenticata" data-nav>Password dimenticata\?</);
+  assert.match(r.html, /<button class="btn" type="submit">Accedi<\/button>/);
+  assert.match(r.html, /Non hai ancora un account\? <a class="link" href="#\/registrati" data-nav>Registrati<\/a>/);
+  assert.match(r.html, /href="#\/entra" data-nav>[\s\S]*Gioca come ospite/);
+  assert.doesNotMatch(r.html, /one-time-code|codice|nome utente|username/i);
+  assert.doesNotMatch(r.html, /conto-umano/, 'Accedi non chiede Turnstile');
+  assert.doesNotMatch(r.html, /conto-google|conto-apple|oppure/, 'Google e Apple spenti: niente pulsanti');
+  _imposta({ account: 'accesi', accessi: ['password', 'google'] });
+  const g = schermoConto({ view: 'accedi' }).html;
+  assert.match(g, /oppure[\s\S]*data-act="conto-google"[\s\S]*Accedi con Google/);
+  assert.doesNotMatch(g, /conto-apple/);
+  // si torna da dove si è venuti (l'indietro e la pagina dopo l'entrata)
+  ricordaPagina('#/gioco/scopa'); ricordaPagina('#/registrati'); ricordaPagina('#/testi/privacy');
+  assert.match(schermoConto({ view: 'accedi' }).html, /href="#\/gioco\/scopa" data-nav aria-label="Indietro"/);
+  spegni();
+});
+
+test('«Mostra» cambia solo la casella della password, avanti e indietro', () => {
+  const input = { type: 'password' }, attr = {};
+  const bt = { textContent: 'Mostra', setAttribute: (k, v) => { attr[k] = v; }, closest: () => ({ querySelector: () => input }) };
+  assert.ok(azioneConto('conto-mostra', bt));
+  assert.deepEqual([input.type, bt.textContent, attr['aria-pressed'], attr['aria-label']], ['text', 'Nascondi', 'true', 'Nascondi la password']);
+  azioneConto('conto-mostra', bt);
+  assert.deepEqual([input.type, bt.textContent, attr['aria-pressed'], attr['aria-label']], ['password', 'Mostra', 'false', 'Mostra la password']);
+});
+
+test('Registrati: un modulo solo con i dati, la data con il calendario, la nazionalità con l’Italia in cima, i consensi', () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  const h = schermoConto({ view: 'registrati' }).html;
+  assert.match(h, /<h1 class="barra-titolo">Registrati<\/h1>/);
+  const etichette = [...h.matchAll(/<label for="conto-([a-z]+)">([^<]+)<\/label>/g)].map((m) => `${m[1]}:${m[2]}`);
+  assert.deepEqual(etichette, ['nome:Nome', 'cognome:Cognome', 'nascita:Data di nascita', 'nazionalita:Nazionalità', 'citta:Città', 'email:Email', 'password:Password', 'conferma:Conferma password']);
+  assert.match(h, /<div class="conto-riga"><div class="conto-campo" data-campo="nome">[\s\S]*data-campo="cognome"/, 'nome e cognome affiancati');
+  assert.match(h, new RegExp(`name="nascita" type="date" autocomplete="bday" min="1900-01-01" max="${nascitaMassima()}" required`));
+  assert.match(h, /Servono almeno 14 anni\./);
+  assert.match(h, /<select id="conto-nazionalita" name="nazionalita" required[^>]*><option value="" selected>Scegli<\/option><option value="IT">Italia<\/option><option disabled>/);
+  assert.match(h, /<option value="FR">Francia<\/option>/);
+  assert.match(h, new RegExp(`Almeno ${PASSWORD_MIN} caratteri\\. Va bene anche una frase\\.`));
+  assert.equal((h.match(/type="password"/g) || []).length, 2);
+  assert.match(h, /name="termini" required> <span>Accetto i <a class="link" href="#\/testi\/termini" target="_blank" rel="noopener">termini/);
+  assert.match(h, /name="privacy" required> <span>Ho letto <a class="link" href="#\/testi\/privacy" target="_blank"/);
+  assert.match(h, /name="marketing"> <span>Voglio ricevere via email le novità di Desco \(facoltativo\)/);
+  assert.equal((h.match(/type="checkbox"/g) || []).length, 3);
+  assert.match(h, /<button class="btn" type="submit">Crea l’account<\/button>/);
+  assert.match(h, /Hai già un account\? <a class="link" href="#\/accedi" data-nav>Accedi<\/a>/);
+  assert.doesNotMatch(h, /username|nome utente|one-time-code/i);
+  // con Turnstile acceso (staging e produzione) c'è la casella della verifica
+  _imposta({ account: 'accesi', turnstile: '1x00000000000000000000AA' });
+  assert.match(schermoConto({ view: 'registrati' }).html, /<div class="conto-umano"><\/div>/);
+  spegni();
+});
+
+test('i moduli si fermano prima della rete, con l’errore sotto il campo giusto', () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  const chiamate = rete(() => [500, {}]);
   const errori = [];
-  const modulo = (tipo, campi) => ({ dataset: { form: tipo }, elements: campi, querySelector: () => null });
-  assert.ok(moduloConto(modulo('conto-email', { email: { value: 'non-una-email' } }), (t) => errori.push(t)));
-  assert.ok(moduloConto(modulo('conto-codice', { otp: { value: '123' } }), (t) => errori.push(t)));
-  assert.ok(moduloConto(modulo('conto-consensi', { privacy: { checked: true }, termini: { checked: false }, eta: { checked: true } }), (t) => errori.push(t)));
-  assert.deepEqual(errori, ['Scrivi un’email, come nome@esempio.it.', 'Il codice ha 6 cifre.', 'Servono tutte e tre le spunte.']);
-  assert.equal(moduloConto(modulo('lega-nuova', {}), () => {}), false);
+  const prova = (f) => { assert.ok(moduloConto(f, (t) => errori.push(t))); };
+  const reg = (x = {}) => modulo('conto-registrati', { ...DATI, email: 'anna@esempio.it', password: 'una frase lunga', conferma: 'una frase lunga', termini: true, privacy: true, marketing: false, ...x });
+  prova(modulo('conto-accedi', { email: 'anna', password: 'x' }));
+  prova(modulo('conto-accedi', { email: 'anna@esempio.it', password: '' }));
+  prova(reg({ password: 'corta', conferma: 'corta' }));
+  prova(reg({ conferma: 'un’altra frase' }));
+  prova(reg({ nascita: '2020-01-01' }));
+  prova(reg({ termini: false }));
+  prova(reg({ nome: '', citta: '' }));
+  prova(modulo('conto-dimenticata', { email: '' }));
+  prova(modulo('conto-nuova', { password: 'una frase lunga', conferma: 'diversa' }, { gettone: 'abcdefgh' }));
+  prova(modulo('conto-cancella', { conferma: 'cancella' }));
+  assert.deepEqual(errori, [
+    erroreCampo('email', 'anna'), 'Scrivi la password.',
+    `La password ha almeno ${PASSWORD_MIN} caratteri.`, 'Le due password non sono uguali.',
+    'Per creare un account servono almeno 14 anni. Puoi giocare lo stesso come ospite.',
+    'Per creare l’account accetta i termini e conferma di aver letto l’informativa.',
+    'Correggi i campi segnati.', 'Scrivi l’email.', 'Le due password non sono uguali.', 'Scrivi CANCELLA, tutto maiuscolo.']);
+  assert.deepEqual(chiamate, [], 'nessuna chiamata al server');
+  assert.equal(moduloConto(modulo('lega-nuova'), () => {}), false);
+  spegni();
+});
+
+test('un errore del server con i campi si scrive sotto i campi: aria-invalid, il messaggio, il fuoco sul primo', async () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  rete((url) => (url === '/api/auth/sign-up/email' ? [400, { errore: 'dati-non-validi', messaggio: 'Controlla i dati.', campi: [{ campo: 'citta', messaggio: 'La città ha al massimo 80 caratteri.' }] }] : [500, {}]));
+  const caselle = {}, attr = {};
+  const campo = (nome) => {
+    const box = { hidden: true, textContent: '' }, el = { setAttribute: (k, v) => { attr[nome] = v; }, focus: () => { attr.fuoco = nome; } };
+    caselle[nome] = box;
+    return { querySelector: (s) => (s === '.errore-campo' ? box : el) };
+  };
+  const f = modulo('conto-registrati', { ...DATI, email: 'anna@esempio.it', password: 'una frase lunga', conferma: 'una frase lunga', termini: true, privacy: true });
+  const citta = campo('citta');
+  f.querySelector = (s) => (s === '[data-campo="citta"]' ? citta : null);
+  f.querySelectorAll = (s) => (s === '.errore-campo' ? Object.values(caselle) : []);
+  const errori = [];
+  moduloConto(f, (t) => errori.push(t));
+  await attendi();
+  assert.deepEqual(errori, ['La città ha al massimo 80 caratteri.']);
+  assert.deepEqual([caselle.citta.hidden, caselle.citta.textContent, attr.citta, attr.fuoco], [false, 'La città ha al massimo 80 caratteri.', 'true', 'citta']);
+  spegni();
+});
+
+test('Accedi: credenziali sbagliate, troppi tentativi, server muto', async () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  let risposta = [401, { code: 'INVALID_EMAIL_OR_PASSWORD', message: 'Invalid email or password' }];
+  const chiamate = rete(() => risposta);
+  const errori = [];
+  const entra = async () => { moduloConto(modulo('conto-accedi', { email: ' Anna@Esempio.it ', password: 'sbagliata' }), (t) => errori.push(t)); await attendi(); };
+  await entra();
+  assert.deepEqual(chiamate[0], ['POST', '/api/auth/sign-in/email', { email: 'anna@esempio.it', password: 'sbagliata' }]);
+  risposta = [429, {}]; await entra();
+  risposta = [403, { errore: 'bloccato', messaggio: 'Troppi tentativi con questa email: riprova tra 15 minuti.' }]; await entra();
+  globalThis.fetch = async () => { throw new TypeError('rete'); }; await entra();
+  assert.deepEqual(errori, ['Email o password sbagliate.', 'Troppi tentativi: riprova tra un minuto.', 'Troppi tentativi con questa email: riprova tra 15 minuti.', 'Il server non risponde. Riprova tra poco.']);
+  // l'email scritta resta tra Accedi, Registrati e Password dimenticata
+  assert.match(schermoConto({ view: 'password-dimenticata' }).html, /value="anna@esempio\.it"/);
+  spegni();
+});
+
+test('Registrati: il corpo che va al server, poi dentro con l’avviso e il profilo; l’email già usata sotto il campo', async () => {
+  globalThis.localStorage = deposito();
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  let firmato = false;
+  const chiamate = rete((url) => {
+    if (url === '/api/auth/sign-up/email') return firmato ? [422, { code: 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' }] : ((firmato = true), [200, { token: null }]);
+    if (url === '/api/io') return [200, IO({ utente: { ...IO().utente, emailVerificata: false } })];
+    return [200, {}];
+  });
+  const f = () => modulo('conto-registrati', { nome: ' Anna ', cognome: 'Rossi', nascita: '1990-05-04', nazionalita: 'IT', citta: 'Bari', email: 'Anna@Esempio.it', password: 'una frase lunga', conferma: 'una frase lunga', termini: true, privacy: true, marketing: true });
+  const errori = [];
+  moduloConto(f(), (t) => errori.push(t));
+  await attendi();
+  assert.deepEqual(chiamate[0], ['POST', '/api/auth/sign-up/email', { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', nazionalita: 'IT', citta: 'Bari', email: 'anna@esempio.it', password: 'una frase lunga', consensi: { privacy: true, termini: true, marketing: true } }]);
+  assert.deepEqual(errori, []);
+  const p = schermoConto({ view: 'profilo' }).html;
+  assert.match(p, /Account creato\. Ti abbiamo mandato un link per confermare l’email\./);
+  assert.match(p, /<b>Conferma la tua email\.<\/b> Ti abbiamo mandato un link a anna@esempio\.it\.[\s\S]*data-act="conto-rimanda">Manda di nuovo/);
+  _impostaConto({ io: 'fuori' });
+  moduloConto(f(), (t) => errori.push(t));
+  await attendi();
+  assert.deepEqual(errori, ['Con questa email c’è già un account. Accedi, o usa «Password dimenticata?».']);
+  spegni();
+});
+
+test('Password dimenticata: il link parte, la pagina lo dice; «Manda di nuovo» riapre il modulo', async () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  let h = schermoConto({ view: 'password-dimenticata' }).html;
+  assert.match(h, /<h1 class="barra-titolo">Password dimenticata<\/h1>/);
+  assert.match(h, /data-form="conto-dimenticata"[\s\S]*Manda il link/);
+  const chiamate = rete(() => [200, { status: true }]);
+  moduloConto(modulo('conto-dimenticata', { email: 'anna@esempio.it' }), () => {});
+  await attendi();
+  assert.deepEqual(chiamate[0], ['POST', '/api/auth/request-password-reset', { email: 'anna@esempio.it' }]);
+  h = schermoConto({ view: 'password-dimenticata' }).html;
+  assert.match(h, /Se c’è un account con anna@esempio\.it, tra poco ti arriva un’email con un link per scegliere la password nuova\. Il link vale un’ora\./);
+  assert.match(h, /data-act="conto-dimenticata-ancora">Manda di nuovo[\s\S]*href="#\/accedi" data-nav>Torna ad Accedi/);
+  azioneConto('conto-dimenticata-ancora');
+  assert.match(schermoConto({ view: 'password-dimenticata' }).html, /data-form="conto-dimenticata"/);
+  spegni();
+});
+
+test('Nuova password dal link: salvata porta ad Accedi con l’avviso; un link usato o scaduto lo dice', async () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  const h = schermoConto({ view: 'nuova-password', id: 'Gettone_123' }).html;
+  assert.match(h, /data-form="conto-nuova" data-gettone="Gettone_123"/);
+  assert.equal((h.match(/autocomplete="new-password"/g) || []).length, 2);
+  assert.match(h, /Quando salvi, esci da tutti i dispositivi\./);
+  let risposta = [400, { code: 'INVALID_TOKEN', message: 'Invalid token' }];
+  const chiamate = rete(() => risposta);
+  const errori = [];
+  const salva = async () => { moduloConto(modulo('conto-nuova', { password: 'una frase lunga', conferma: 'una frase lunga' }, { gettone: 'Gettone_123' }), (t) => errori.push(t)); await attendi(); };
+  await salva();
+  assert.deepEqual(chiamate[0], ['POST', '/api/auth/reset-password', { token: 'Gettone_123', newPassword: 'una frase lunga' }]);
+  assert.deepEqual(errori, ['Il link non vale più: dura un’ora e si usa una volta sola. Chiedine uno nuovo.']);
+  risposta = [200, { status: true }]; await salva();
+  assert.match(schermoConto({ view: 'accedi' }).html, /<p class="conto-avviso" role="status">Password salvata\. Ora accedi con quella nuova\.<\/p>/);
+  spegni();
+});
+
+test('il link che conferma l’email: confermata, email cambiata, scaduto, non vale più', async () => {
+  _imposta({ account: 'accesi' });
+  for (const [risposta, atteso] of [
+    [[200, { status: true, user: null }], /Email confermata\. Da adesso le tue partite entrano nelle statistiche\./],
+    [[200, { status: true, user: { id: 'u1' } }], /Email cambiata\. Da adesso accedi con l’indirizzo nuovo\./],
+    [[401, { code: 'TOKEN_EXPIRED' }], /Il link è scaduto: vale 3 giorni\./],
+    [[401, { code: 'INVALID_TOKEN' }], /Questo link non vale più\./],
+  ]){
+    _impostaConto({ io: 'fuori' });
+    const chiamate = rete((url) => (url.startsWith('/api/auth/verify-email') ? risposta : url === '/api/io' ? [200, IO()] : [200, {}]));
+    assert.match(schermoConto({ view: 'conferma-email', id: 'abc.def' }).html, /Un momento/);
+    await attendi();
+    assert.equal(chiamate[0][1], '/api/auth/verify-email?token=abc.def');
+    const h = schermoConto({ view: 'conferma-email', id: 'abc.def' }).html;
+    assert.match(h, atteso);
+    assert.equal(chiamate.filter(([, u]) => u.startsWith('/api/auth/verify-email')).length, 1, 'il link si usa una volta');
+  }
+  spegni();
+});
+
+test('Profilo: chi sei, le voci, Esci; la password solo se c’è; il banner solo se l’email non è confermata', () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: IO() });
+  let r = schermoConto({ view: 'profilo' });
+  assert.equal(r.key, 'menu:profilo');
+  assert.match(r.html, /<h1 class="barra-titolo">Profilo<\/h1>/);
+  assert.match(r.html, /<b>Anna Rossi<\/b><small>anna@esempio\.it<\/small>/);
+  const voci = [...r.html.matchAll(/class="voce-link"[^>]*>(?:<svg[\s\S]*?<\/svg>)<span>([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(voci, ['I tuoi dati', 'Email', 'Password', 'Preferenze', 'Dispositivi collegati', 'Scarica i tuoi dati', 'Cancella l’account']);
+  assert.match(r.html, /data-act="conto-esci">Esci<[\s\S]*data-act="conto-esci-tutti">Esci da tutti i dispositivi/);
+  assert.doesNotMatch(r.html, /conto-banner/);
+  _impostaConto({ io: IO({ accessi: ['google'], utente: { ...IO().utente, emailVerificata: false } }) });
+  r = schermoConto({ view: 'profilo' });
+  assert.doesNotMatch(r.html, /href="#\/profilo\/password"/, 'solo Google: niente password da cambiare');
+  assert.match(r.html, /class="conto-banner"/);
+  // fuori, il profilo porta ad Accedi (e dopo l'entrata si torna qui)
+  _impostaConto({ io: 'fuori' });
+  r = schermoConto({ view: 'profilo', id: 'dati' });
+  assert.match(r.html, /data-form="conto-accedi"/);
+  spegni();
+});
+
+test('Profilo: i tuoi dati, l’email, la password, le preferenze', () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: IO({ novita: true }) });
+  let h = schermoConto({ view: 'profilo', id: 'dati' }).html;
+  assert.match(h, /<h1 class="barra-titolo">I tuoi dati<\/h1>/);
+  assert.match(h, /name="nome"[^>]*value="Anna"[\s\S]*name="cognome"[^>]*value="Rossi"[\s\S]*name="nascita"[^>]*value="1990-05-04"[\s\S]*<option value="IT" selected>Italia<[\s\S]*name="citta"[^>]*value="Bari"/);
+  assert.match(h, /href="#\/profilo" data-nav aria-label="Indietro"/);
+  h = schermoConto({ view: 'profilo', id: 'email' }).html;
+  assert.match(h, /L’email di adesso è <b>anna@esempio\.it<\/b>\.[\s\S]*Email nuova[\s\S]*autocomplete="current-password"[\s\S]*Cambia l’email/);
+  h = schermoConto({ view: 'profilo', id: 'password' }).html;
+  assert.match(h, /Password di adesso[\s\S]*Password nuova[\s\S]*Conferma password nuova[\s\S]*name="altri" checked> <span>Esci dagli altri dispositivi/);
+  h = schermoConto({ view: 'profilo', id: 'preferenze' }).html;
+  assert.match(h, /Il tuo nome al tavolo[\s\S]*name="alTavolo"[^>]*maxlength="16"[^>]*value="Anna"/);
+  assert.match(h, /data-act="animale" data-id="volpe" aria-checked="true"/);
+  assert.match(h, /name="marketing" checked> <span>Voglio ricevere via email le novità di Desco/);
+  spegni();
+});
+
+test('Profilo: salvare dati, email e password manda le rotte giuste e torna al profilo con l’esito', async () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: IO() });
+  const chiamate = rete((url) => (url === '/api/auth/change-password' ? [400, { code: 'INVALID_PASSWORD' }] : url === '/api/auth/change-email' ? [200, { status: true }] : url === '/api/io/anagrafica' ? [200, { utente: { ...DATI, citta: 'Lecce' } }] : [404, {}]));
+  const errori = [];
+  moduloConto(modulo('conto-dati', { ...DATI, citta: 'Lecce' }), (t) => errori.push(t));
+  await attendi();
+  assert.deepEqual(chiamate.at(-1), ['PATCH', '/api/io/anagrafica', { ...DATI, citta: 'Lecce' }]);
+  assert.match(schermoConto({ view: 'profilo' }).html, /Dati salvati\./);
+  moduloConto(modulo('conto-email', { email: 'anna@esempio.it', password: 'x' }), (t) => errori.push(t));
+  moduloConto(modulo('conto-email', { email: 'nuova@esempio.it', password: 'una frase lunga' }), (t) => errori.push(t));
+  await attendi();
+  assert.deepEqual(chiamate.at(-1), ['POST', '/api/auth/change-email', { newEmail: 'nuova@esempio.it', password: 'una frase lunga' }]);
+  assert.match(schermoConto({ view: 'profilo' }).html, /Ti abbiamo mandato un link a nuova@esempio\.it: l’email cambia quando lo tocchi\./);
+  moduloConto(modulo('conto-cambia', { attuale: 'sbagliata', password: 'una frase lunga', conferma: 'una frase lunga', altri: true }), (t) => errori.push(t));
+  await attendi();
+  assert.deepEqual(chiamate.at(-1), ['POST', '/api/auth/change-password', { currentPassword: 'sbagliata', newPassword: 'una frase lunga', revokeOtherSessions: true }]);
+  assert.deepEqual(errori, ['È già la tua email.', 'La password di adesso è sbagliata.']);
+  spegni();
+});
+
+test('Completa i dati: un account senza i dati (o senza consensi) li chiede prima di tutto, poi riprende l’azione', async () => {
+  const { chiediAccount, impostaDopoAccesso, azioneInSospeso } = await import('../../apps/hub/src/conto.js');
+  globalThis.localStorage = deposito();
+  const fatte = [];
+  impostaDopoAccesso((a) => fatte.push(a));
+  let io = IO({ consensiMancanti: ['privacy', 'termini'], datiMancanti: ['cognome', 'nascita', 'nazionalita', 'citta'], utente: { id: 'u2', email: 'bea@esempio.it', emailVerificata: true, nome: 'Bea' } });
+  _imposta({ account: 'accesi', tavoli: 'account' }); _impostaConto({ io });
+  chiediAccount({ tipo: 'apri', extra: { game: 'scopa', contro: 'amici' } });
+  _impostaConto({ io });
+  for (const view of ['accedi', 'registrati', 'profilo']){
+    const r = schermoConto({ view });
+    assert.equal(r.key, 'fermo:account:completa', view);
+    assert.match(r.html, /<h1 class="barra-titolo">Completa i dati<\/h1>[\s\S]*data-form="conto-completa" data-consensi="true" data-dati="true"/);
+    assert.match(r.html, /name="nome"[^>]*value="Bea"[\s\S]*name="termini"[\s\S]*name="privacy"/);
+  }
+  const chiamate = rete((url) => (url === '/api/io' ? [200, io] : [200, {}]));
+  io = IO({ utente: { id: 'u2', email: 'bea@esempio.it', emailVerificata: true, ...DATI, nome: 'Bea' } });
+  moduloConto(modulo('conto-completa', { ...DATI, nome: 'Bea', termini: true, privacy: true, marketing: false }, { consensi: 'true', dati: 'true' }), () => {});
+  await attendi(20);
+  assert.deepEqual(chiamate.slice(0, 2).map(([m, u]) => `${m} ${u}`), ['POST /api/io/consensi', 'PATCH /api/io/anagrafica']);
+  assert.deepEqual(chiamate[0][2], { privacy: true, termini: true });
+  assert.deepEqual(fatte.map((a) => a.extra), [{ game: 'scopa', contro: 'amici' }], 'il tavolo si apre dopo i dati');
+  assert.equal(azioneInSospeso(), null);
+  spegni();
+});
+
+test('Dispositivi collegati e cancellazione dell’account', async () => {
+  const { nomeDispositivo } = await import('../../apps/hub/src/conto.js');
+  _imposta({ account: 'accesi' });
+  _impostaConto({ io: IO(), mia: 's2', sessioni: [
+    { id: 's1', token: 't1', createdAt: '2026-12-12T20:31:00.000Z', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15' },
+    { id: 's2', token: 't2', createdAt: '2026-12-18T09:00:00.000Z', userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' }] });
+  const d = schermoConto({ view: 'profilo', id: 'dispositivi' });
+  assert.equal(d.key, 'menu:profilo:dispositivi');
+  assert.match(d.html, /<b>Chrome su Android<\/b><small>Questo dispositivo<\/small>[\s\S]*<b>Safari su Mac<\/b><small>Entrato 12 dic, 21:31<\/small>/);
+  assert.equal((d.html.match(/data-act="conto-scollega"/g) || []).length, 1);
+  assert.match(d.html, /data-token="t1" aria-label="Scollega Safari su Mac">Scollega/);
+  assert.equal(nomeDispositivo('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'), 'Safari su iPhone');
+  assert.equal(nomeDispositivo(''), 'Dispositivo');
+  // cancellazione: domanda, conseguenze, la password (o CANCELLA senza password), «Annulla»
+  let h = schermoConto({ view: 'profilo', id: 'cancella' }).html;
+  assert.match(h, /<h1 class="barra-titolo">Cancelli l’account\?<\/h1>/);
+  assert.match(h, /I risultati delle partite restano, ma senza il tuo nome\./);
+  assert.match(h, /Per confermare scrivi la password[\s\S]*class="btn pericolo" type="submit">Cancella<[\s\S]*>Annulla</);
+  _impostaConto({ io: IO({ accessi: ['google'] }), rientra: true });
+  h = schermoConto({ view: 'profilo', id: 'cancella' }).html;
+  assert.match(h, /Per confermare scrivi CANCELLA/);
+  assert.match(h, /Per sicurezza accedi di nuovo, poi riprova\.[\s\S]*data-act="conto-rientra">Accedi di nuovo/);
+  // con la password sbagliata l'errore va sotto il campo
+  _impostaConto({ io: IO() });
+  const chiamate = rete(() => [403, { errore: 'password-sbagliata', messaggio: 'La password è sbagliata.' }]);
+  const errori = [];
+  moduloConto(modulo('conto-cancella', { password: 'sbagliata' }), (t) => errori.push(t));
+  await attendi();
+  assert.deepEqual(chiamate[0], ['DELETE', '/api/io', { password: 'sbagliata' }]);
+  assert.deepEqual(errori, ['La password è sbagliata.']);
+  spegni();
+});
+
+test('Esci: il server chiude la sessione e la pagina sa che sei fuori', async () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: IO() });
+  const chiamate = rete(() => [200, { success: true }]);
+  const avvisi = [];
+  azioneConto('conto-esci', null, { avviso: (t) => avvisi.push(t) });
+  await attendi();
+  assert.deepEqual(chiamate[0], ['POST', '/api/auth/sign-out', {}]);
+  assert.deepEqual(avvisi, ['Sei uscito']);
+  assert.match(schermoConto({ view: 'accedi' }).html, /data-form="conto-accedi"/);
+  spegni();
+});
+
+test('la TV non mostra mai le pagine per entrare o registrarsi', () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  for (const ua of ['Mozilla/5.0 (SMART-TV; LINUX; Tizen 2.3) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.3 TV Safari/538.1',
+    'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0 Safari/537.36',
+    'Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0 Safari/537.36 CrKey/1.56.500000',
+    'Mozilla/5.0 (Linux; Android 9; AFTMM) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0 Mobile Safari/537.36']) assert.ok(schermoTV(ua), ua);
+  for (const ua of ['Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15']) assert.equal(schermoTV(ua), false, ua);
+  const prima = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 (SMART-TV; LINUX; Tizen 2.3)' }, configurable: true });
+  try {
+    for (const view of ['accedi', 'registrati', 'password-dimenticata', 'profilo']){
+      const r = schermoConto({ view });
+      assert.equal(r.key, 'menu:account:tv', view);
+      assert.match(r.html, /Sulla TV non serve un account\.<\/b> Accedi dal telefono: la TV mostra il tavolo\./);
+      assert.doesNotMatch(r.html, /<form|type="password"/);
+    }
+  } finally { if (prima) Object.defineProperty(globalThis, 'navigator', prima); else delete globalThis.navigator; spegni(); }
+});
+
+test('le strade di prima (#/account/…) portano alle pagine nuove', () => {
+  assert.deepEqual(rottaVecchiaAccount(null), { page: 'menu', view: 'profilo', id: null });
+  assert.deepEqual(rottaVecchiaAccount('tavolo'), { page: 'menu', view: 'accedi' });
+  assert.deepEqual(rottaVecchiaAccount('profilo'), { page: 'menu', view: 'profilo', id: 'preferenze' });
+  assert.deepEqual(rottaVecchiaAccount('dispositivi'), { page: 'menu', view: 'profilo', id: 'dispositivi' });
+  assert.deepEqual(rottaVecchiaAccount('boh'), { page: 'menu', view: 'profilo', id: null });
+});
+
+test('in alto «Accedi» da fuori e «Profilo» da dentro; sulla TV nessuno dei due', async () => {
+  const { menuScreen } = await import('../../apps/hub/src/menu.js');
+  const oggi = { oggi: new Date('2026-12-18T10:00:00') };
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  let h = menuScreen({ view: 'inizio' }, oggi).html;
+  assert.match(h, /<a class="chip chip-entra" href="#\/accedi" data-nav><svg[\s\S]*?<\/svg><span>Accedi<\/span><\/a>/);
+  assert.doesNotMatch(h, /href="#\/profilo"/);
+  assert.match(menuScreen({ view: 'come' }, oggi).html, /href="#\/accedi" data-nav>[\s\S]*?<span>Accedi<\/span>/);
+  _impostaConto({ io: IO() });
+  h = menuScreen({ view: 'inizio' }, oggi).html;
+  assert.match(h, /href="#\/profilo" data-nav><svg[\s\S]*?<\/svg><span>Profilo<\/span><\/a>/);
+  assert.doesNotMatch(h, /href="#\/accedi"/);
+  const prima = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV)' }, configurable: true });
+  try {
+    _impostaConto({ io: 'fuori' });
+    assert.doesNotMatch(menuScreen({ view: 'inizio' }, oggi).html, /chip-entra|href="#\/accedi"|href="#\/profilo"/);
+  } finally { if (prima) Object.defineProperty(globalThis, 'navigator', prima); else delete globalThis.navigator; spegni(); }
 });
 
 // PRD-5 · l'informativa e i termini dicono lo stato di oggi (ospiti, account spenti) e solo cose che il codice fa
@@ -109,148 +480,63 @@ test('informativa: sotto le righe in breve, l’indirizzo per scrivere e i due t
   assert.doesNotMatch(come + inizio + schermoConto({ view: 'testi', id: 'privacy' }).html, /titolare/i);
 });
 
-test('informativa e termini con gli account accesi: avviso di bozza e righe dell’account in più', async () => {
+test('informativa e termini con gli account accesi: avviso di bozza, i dati della registrazione con il loro scopo', async () => {
   const { TESTI, TESTI_ACCOUNT } = await import('../../apps/hub/src/conto.js');
   _imposta({ account: 'accesi' }); _impostaConto();
   for (const id of ['privacy', 'termini']){
     const h = schermoConto({ view: 'testi', id }).html;
     assert.match(h, /class="nota conto-bozza">Bozza: da rivedere con un legale/, id);
-    assert.match(h, /href="#\/account"/);
+    assert.match(h, /href="#\/profilo"/);
     for (const p of [...TESTI[id].punti, ...TESTI_ACCOUNT[id]]) assert.ok(h.includes(p), p);
-    assert.doesNotMatch(h, /in Europa|Non conserviamo il tuo indirizzo IP|solo sul tuo telefono/, id);
+    assert.doesNotMatch(h, /in Europa|Non conserviamo il tuo indirizzo IP|solo sul tuo telefono|nome utente/, id);
+    assert.doesNotMatch(h, /soldi|scommess|vincit|per sempre|senza pubblicità|niente acquisti|—|–/i, id);
   }
+  const privacy = TESTI_ACCOUNT.privacy.join(' ');
+  for (const dato of ['il nome e il cognome', 'la data di nascita', 'la nazionalità e la città', '7 giorni', 'almeno 14 anni']) assert.ok(privacy.includes(dato), dato);
   _imposta({ account: 'spenti' });
 });
 
-// ---------- G26 (docs/piattaforma/10-account-e-tavoli.md) ----------
-/** Un localStorage finto, per l'azione in sospeso. */
-function deposito(){ const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m }; }
-
-test('G26: il foglio «serve un account» con l\'azione in sospeso, Google e Apple solo se accesi, la strada contro il computer', async () => {
+test('G26: «Accedi» con un tavolo da aprire dice perché, e la strada contro il computer', async () => {
   const { chiediAccount, azioneInSospeso, dimenticaAzione } = await import('../../apps/hub/src/conto.js');
   globalThis.localStorage = deposito();
   chiediAccount({ tipo: 'apri', extra: { game: 'briscola', contro: 'amici' } });
   assert.deepEqual({ ...azioneInSospeso(), quando: 0 }, { tipo: 'apri', extra: { game: 'briscola', contro: 'amici' }, quando: 0 });
-  _imposta({ account: 'accesi', tavoli: 'account', accessi: ['codice', 'password', 'google'] }); _impostaConto({ io: 'fuori' });
-  const r = schermoConto({ view: 'account', id: 'tavolo' });
-  assert.equal(r.key, 'fermo:account:email:tavolo');
+  _imposta({ account: 'accesi', tavoli: 'account' }); _impostaConto({ io: 'fuori' });
+  const r = schermoConto({ view: 'accedi' });
+  assert.equal(r.key, 'fermo:accedi:tavolo');
   assert.match(r.html, /<b>Per aprire un tavolo con gli amici serve un account\.<\/b> Per sederti al tavolo di un altro non serve\./);
   assert.match(r.html, /href="#\/gioco\/briscola\/computer"[^>]*>[\s\S]*Gioca contro il computer/);
-  assert.match(r.html, /data-act="conto-google"[\s\S]*Entra con Google/);
-  assert.doesNotMatch(r.html, /conto-apple/, 'Apple spento: niente pulsante');
-  assert.match(r.html, /Ho già una password/);
-  assert.match(r.html, /href="#\/gioca"/, 'indietro si torna ai giochi');
-  // fuori dal foglio (#/account) la frase non c'è
-  assert.doesNotMatch(schermoConto({ view: 'account' }).html, /conto-perche/);
-  // vecchia di più di 30 minuti: non vale più
-  assert.equal(azioneInSospeso(Date.now() + 31 * 60_000), null);
+  assert.match(schermoConto({ view: 'registrati' }).html, /conto-perche/, 'anche in Registrati');
+  assert.equal(azioneInSospeso(Date.now() + 31 * 60_000), null, 'dopo 30 minuti non vale più');
   chiediAccount({ tipo: 'apri', extra: {} }); dimenticaAzione();
   assert.equal(azioneInSospeso(), null);
-  _imposta({ account: 'spenti' });
+  assert.doesNotMatch(schermoConto({ view: 'accedi' }).html, /conto-perche/);
+  spegni();
 });
 
-test('G26: entrati con il codice, l\'azione in sospeso si fa da sola (una volta); senza consensi prima i consensi', async () => {
+test('G26: entrati con email e password, l’azione in sospeso si fa da sola, una volta', async () => {
   const { chiediAccount, impostaDopoAccesso, azioneInSospeso } = await import('../../apps/hub/src/conto.js');
   globalThis.localStorage = deposito();
   const fatte = [];
   impostaDopoAccesso((a) => fatte.push(a));
-  let io = { utente: { id: 'u9' }, profilo: { nome: 'Anna', avatar: 'volpe' }, consensiMancanti: ['privacy'] };
-  const prima = globalThis.fetch;
-  globalThis.fetch = async (url) => ({ ok: true, status: 200, json: async () => (url === '/api/io' ? io : {}) });
-  try {
-    _imposta({ account: 'accesi', tavoli: 'account' }); _impostaConto({ io: 'fuori', fase: 'codice', email: 'anna@esempio.it' });
-    chiediAccount({ tipo: 'apri', extra: { game: 'scopa', contro: 'amici' } });
-    const modulo = { dataset: { form: 'conto-codice' }, elements: { otp: { value: '123456' } }, querySelector: () => null };
-    assert.ok(moduloConto(modulo, () => {}));
-    for (let i = 0; i < 10; i++) await new Promise((ok) => setImmediate(ok));
-    assert.deepEqual(fatte, [], 'mancano i consensi: niente tavolo');
-    assert.ok(azioneInSospeso(), 'l\'azione aspetta');
-    assert.match(schermoConto({ view: 'account' }).html, /data-form="conto-consensi"/);
-    io = { ...io, consensiMancanti: [] };
-    const consensi = { dataset: { form: 'conto-consensi' }, elements: { privacy: { checked: true }, termini: { checked: true }, eta: { checked: true } }, querySelector: () => null };
-    assert.ok(moduloConto(consensi, () => {}));
-    for (let i = 0; i < 10; i++) await new Promise((ok) => setImmediate(ok));
-    assert.deepEqual(fatte.map((a) => a.extra), [{ game: 'scopa', contro: 'amici' }]);
-    assert.equal(azioneInSospeso(), null, 'fatta una volta');
-  } finally { globalThis.fetch = prima; _imposta({ account: 'spenti' }); }
+  rete((url) => (url === '/api/io' ? [200, IO()] : [200, {}]));
+  _imposta({ account: 'accesi', tavoli: 'account' }); _impostaConto({ io: 'fuori' });
+  chiediAccount({ tipo: 'apri', extra: { game: 'scopa', contro: 'amici' } });
+  assert.ok(moduloConto(modulo('conto-accedi', { email: 'anna@esempio.it', password: 'una frase lunga' }), () => {}));
+  await attendi();
+  assert.deepEqual(fatte.map((a) => a.extra), [{ game: 'scopa', contro: 'amici' }]);
+  assert.equal(azioneInSospeso(), null, 'fatta una volta');
+  spegni();
 });
 
-test('G26: registrazione con la password, password dimenticata, errori prima della rete', () => {
-  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori', fase: 'registra' });
-  let h = schermoConto({ view: 'account' }).html;
-  assert.match(h, /<h1 class="barra-titolo">Nuovo account<\/h1>/);
-  for (const re of [/name="username"/, /type="email"/, /autocomplete="new-password" minlength="15"/, /Almeno 15 caratteri: vanno bene tre o quattro parole\./, /Ho almeno 14 anni/, /Crea l’account/]) assert.match(h, re);
-  assert.equal((h.match(/type="checkbox"/g) || []).length, 3);
-  _impostaConto({ io: 'fuori', fase: 'password' });
-  h = schermoConto({ view: 'account' }).html;
-  assert.match(h, /data-act="conto-dimenticata">Password dimenticata/);
-  assert.match(h, /data-act="conto-registra">Crea un account/);
-  _impostaConto({ io: 'fuori', fase: 'nuova', email: 'anna@esempio.it' });
-  h = schermoConto({ view: 'account' }).html;
-  assert.match(h, /<h1 class="barra-titolo">Nuova password<\/h1>/);
-  assert.match(h, /Codice mandato a anna@esempio\.it[\s\S]*Password nuova/);
-  const errori = [];
-  const modulo = (tipo, campi) => ({ dataset: { form: tipo }, elements: campi, querySelector: () => null });
-  const campi = (x = {}) => ({ username: { value: 'anna' }, email: { value: 'anna@esempio.it' }, password: { value: 'tre parole lunghe davvero' }, privacy: { checked: true }, termini: { checked: true }, eta: { checked: true }, ...x });
-  moduloConto(modulo('conto-registra', campi({ username: { value: 'a!' } })), (t) => errori.push(t));
-  moduloConto(modulo('conto-registra', campi({ password: { value: 'corta' } })), (t) => errori.push(t));
-  moduloConto(modulo('conto-registra', campi({ eta: { checked: false } })), (t) => errori.push(t));
-  moduloConto(modulo('conto-nuova', { otp: { value: '12' }, password: { value: '' } }), (t) => errori.push(t));
-  moduloConto(modulo('conto-cancella', { conferma: { value: 'cancella' } }), (t) => errori.push(t));
-  assert.deepEqual(errori, ['Il nome utente ha da 3 a 20 caratteri: lettere, numeri, punto o trattino basso.', 'La password ha almeno 15 caratteri.',
-    'Servono tutte e tre le spunte.', 'Il codice ha 6 cifre.', 'Scrivi CANCELLA, tutto maiuscolo.']);
-});
-
-test('G26: dentro, il profilo, i dispositivi collegati, la cancellazione che chiede di rientrare', async () => {
-  const { nomeDispositivo, PASSWORD_MIN } = await import('../../apps/hub/src/conto.js');
-  assert.equal(PASSWORD_MIN, 15);
-  const io = { utente: { id: 'u1', nomeUtente: 'anna' }, profilo: { nome: 'Anna', avatar: 'volpe' }, consensiMancanti: [], accessi: ['google'] };
-  _imposta({ account: 'accesi' }); _impostaConto({ io });
-  let h = schermoConto({ view: 'account' }).html;
-  assert.match(h, /href="#\/account\/profilo"[^>]*>Cambia/);
-  assert.match(h, /href="#\/account\/dispositivi"[\s\S]*Dispositivi collegati/);
-  assert.doesNotMatch(h, /Cambia la password/, 'senza password (solo Google) niente cambio');
-  assert.match(h, /data-act="conto-dati"[\s\S]*Scarica i tuoi dati/);
-  assert.match(h, /href="#\/account\/cancella"[\s\S]*Cancella l’account/);
-  assert.match(h, /data-act="conto-esci">Esci<[\s\S]*data-act="conto-esci-tutti">Esci da tutti i dispositivi/);
-  _impostaConto({ io: { ...io, accessi: ['password'] } });
-  assert.match(schermoConto({ view: 'account' }).html, /href="#\/account\/password"[\s\S]*Cambia la password/);
-  // profilo: nome e animale (la griglia degli animali di giocatore.js)
-  h = schermoConto({ view: 'account', id: 'profilo' }).html;
-  assert.match(h, /<h1 class="barra-titolo">Nome e animale<\/h1>/);
-  assert.match(h, /name="nome"[^>]*maxlength="16"[^>]*value="Anna"/);
-  assert.match(h, /data-act="animale" data-id="volpe" aria-checked="true"/);
-  // dispositivi: questo per primo, gli altri con «Scollega»
-  _impostaConto({ io, mia: 's2', sessioni: [
-    { id: 's1', token: 't1', createdAt: '2026-12-12T20:31:00.000Z', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15' },
-    { id: 's2', token: 't2', createdAt: '2026-12-18T09:00:00.000Z', userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' }] });
-  const d = schermoConto({ view: 'account', id: 'dispositivi' });
-  assert.equal(d.key, 'menu:account:dispositivi');
-  assert.match(d.html, /<b>Chrome su Android<\/b><small>Questo dispositivo<\/small>[\s\S]*<b>Safari su Mac<\/b><small>Entrato 12 dic, 21:31<\/small>/);
-  assert.equal((d.html.match(/data-act="conto-scollega"/g) || []).length, 1);
-  assert.match(d.html, /data-token="t1" aria-label="Scollega Safari su Mac">Scollega/);
-  assert.equal(nomeDispositivo('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'), 'Safari su iPhone');
-  assert.equal(nomeDispositivo(''), 'Dispositivo');
-  // cancellazione: domanda, conseguenze, CANCELLA, «Annulla»; dopo 403 riverifica, «Entra di nuovo»
-  _impostaConto({ io });
-  h = schermoConto({ view: 'account', id: 'cancella' }).html;
-  assert.match(h, /<h1 class="barra-titolo">Cancelli l’account\?<\/h1>/);
-  assert.match(h, /I risultati delle partite restano, ma senza il tuo nome\./);
-  assert.match(h, /Per confermare scrivi CANCELLA[\s\S]*class="btn pericolo" type="submit">Cancella<[\s\S]*>Annulla</);
-  assert.doesNotMatch(h, /conto-rientra/);
-  _impostaConto({ io, rientra: true });
-  assert.match(schermoConto({ view: 'account', id: 'cancella' }).html, /Per sicurezza entra di nuovo, poi riprova\.[\s\S]*data-act="conto-rientra">Entra di nuovo/);
-  _imposta({ account: 'spenti' });
-});
-
-test('G26: a fine partita, da ospite e con gli account accesi, l\'invito a tenere i risultati (mai altrimenti)', async () => {
+test('G26: a fine partita, da ospite e con gli account accesi, l’invito a creare un account (mai altrimenti)', async () => {
   const { invitoAccountHTML } = await import('../../apps/hub/src/conto.js');
   const st = (phase = 'fine', seat = 0) => ({ table: { phase, code: 'ABCDE', played: 1 }, me: { seat } });
   _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
-  assert.match(invitoAccountHTML(st()), /href="#\/account"[\s\S]*Tieni i tuoi risultati: entra con un account/);
+  assert.match(invitoAccountHTML(st()), /href="#\/registrati"[\s\S]*Tieni i tuoi risultati: crea un account/);
   assert.equal(invitoAccountHTML(st('partita')), '');
   assert.equal(invitoAccountHTML(st('fine', null)), '', 'chi guarda senza posto no');
-  _impostaConto({ io: { utente: { id: 'u1' }, consensiMancanti: [] } });
+  _impostaConto({ io: IO() });
   assert.equal(invitoAccountHTML(st()), '', 'già entrato');
   _imposta({ account: 'spenti' }); _impostaConto({ io: 'fuori' });
   assert.equal(invitoAccountHTML(st()), '', 'account spenti: come oggi');
@@ -265,45 +551,39 @@ test('G26: il ritorno da Google o Apple con un errore dice che cosa fare', async
 
 test('G26: un account nuovo ha il nome di base «Giocatore»: il telefono senza nome non lo prende e il tavolo chiede il nome', async () => {
   const { savedName } = await import('../../apps/hub/src/net.js');
-  const prima = globalThis.fetch;
   let io = null;
-  globalThis.fetch = async (url) => ({ ok: true, status: 200, json: async () => (url === '/api/io' ? io : url === '/api/io/ospite' ? { partite: 0 } : {}) });
-  try {
-    _imposta({ account: 'accesi', tavoli: 'account' });
-    // la prova nel browser con il server vero (tools/e2e/hub-account-vero.mjs) ha trovato Anna seduta come «Giocatore»
-    for (const [nome, atteso] of [['Giocatore', ''], ['Anna', 'Anna']]){
-      globalThis.localStorage = deposito();   // un telefono senza nome
-      io = { utente: { id: `u-${nome}` }, profilo: { nome, avatar: 'volpe' }, consensiMancanti: [] };
-      _impostaConto({ io: 'fuori', fase: 'codice', email: 'anna@esempio.it' });
-      const modulo = { dataset: { form: 'conto-codice' }, elements: { otp: { value: '123456' } }, querySelector: () => null };
-      assert.ok(moduloConto(modulo, () => {}));
-      for (let i = 0; i < 10; i++) await new Promise((ok) => setImmediate(ok));
-      assert.equal(savedName(), atteso, `profilo «${nome}»`);
-    }
-  } finally { globalThis.fetch = prima; _imposta({ account: 'spenti' }); }
+  rete((url) => [200, url === '/api/io' ? io : url === '/api/io/ospite' ? { partite: 0 } : {}]);
+  _imposta({ account: 'accesi', tavoli: 'account' });
+  // la prova nel browser con il server vero (tools/e2e/hub-account-vero.mjs) ha trovato Anna seduta come «Giocatore»
+  for (const [nome, atteso] of [['Giocatore', ''], ['Anna', 'Anna']]){
+    globalThis.localStorage = deposito();   // un telefono senza nome
+    io = IO({ utente: { ...IO().utente, id: `u-${nome}` }, profilo: { nome, avatar: 'volpe' } });
+    _impostaConto({ io: 'fuori' });
+    assert.ok(moduloConto(modulo('conto-accedi', { email: 'anna@esempio.it', password: 'una frase lunga' }), () => {}));
+    await attendi();
+    assert.equal(savedName(), atteso, `profilo «${nome}»`);
+  }
+  spegni();
 });
 
-test('G26: l\'ospite che entra porta sull\'account il nome e l\'animale del telefono (il database dà «pedina-rossa», che non è un animale)', async () => {
-  const prima = globalThis.fetch;
+test('G26: chi entra porta sull’account il nome e l’animale del telefono (il database dà «pedina-rossa», che non è un animale)', async () => {
   const corpi = [];
   let io = null;
   globalThis.fetch = async (url, init = {}) => {
-    if (init.method && url !== '/api/io') corpi.push([init.method, url, JSON.parse(init.body || 'null')]);
+    if (init.method && url !== '/api/io' && !url.startsWith('/api/auth/')) corpi.push([init.method, url, JSON.parse(init.body || 'null')]);
     return { ok: true, status: 200, json: async () => (url === '/api/io' ? io : url === '/api/io/ospite' ? { partite: 1 } : {}) };
   };
-  try {
-    _imposta({ account: 'accesi', tavoli: 'account' });
-    // la prova nel browser con il server vero ha trovato l'account di Carla con «pedina-rossa» invece del suo gufo
-    for (const [profilo, atteso] of [[{ nome: 'Giocatore', avatar: 'pedina-rossa' }, { nome: 'Carla', avatar: 'gufo' }], [{ nome: 'Carla', avatar: 'volpe' }, null]]){
-      globalThis.localStorage = deposito();
-      localStorage.setItem('desco.nome', 'Carla'); localStorage.setItem('desco.animale', 'gufo'); localStorage.setItem('desco.chiave', 'c'.repeat(32));
-      corpi.length = 0;
-      io = { utente: { id: `u-${profilo.avatar}` }, profilo, consensiMancanti: [] };
-      _impostaConto({ io: 'fuori', fase: 'codice', email: 'carla@esempio.it' });
-      assert.ok(moduloConto({ dataset: { form: 'conto-codice' }, elements: { otp: { value: '123456' } }, querySelector: () => null }, () => {}));
-      for (let i = 0; i < 10; i++) await new Promise((ok) => setImmediate(ok));
-      assert.deepEqual(corpi.find(([, u]) => u === '/api/io/profilo')?.[2] ?? null, atteso, `profilo ${JSON.stringify(profilo)}`);
-      assert.deepEqual(corpi.find(([, u]) => u === '/api/io/ospite'), ['POST', '/api/io/ospite', { chiave: 'c'.repeat(32) }], 'le partite da ospite passano all\'account');
-    }
-  } finally { globalThis.fetch = prima; _imposta({ account: 'spenti' }); }
+  _imposta({ account: 'accesi', tavoli: 'account' });
+  for (const [profilo, atteso] of [[{ nome: 'Giocatore', avatar: 'pedina-rossa' }, { nome: 'Carla', avatar: 'gufo' }], [{ nome: 'Carla', avatar: 'volpe' }, null]]){
+    globalThis.localStorage = deposito();
+    localStorage.setItem('desco.nome', 'Carla'); localStorage.setItem('desco.animale', 'gufo'); localStorage.setItem('desco.chiave', 'c'.repeat(32));
+    corpi.length = 0;
+    io = IO({ utente: { ...IO().utente, id: `u-${profilo.avatar}` }, profilo });
+    _impostaConto({ io: 'fuori' });
+    assert.ok(moduloConto(modulo('conto-accedi', { email: 'carla@esempio.it', password: 'una frase lunga' }), () => {}));
+    await attendi();
+    assert.deepEqual(corpi.find(([, u]) => u === '/api/io/profilo')?.[2] ?? null, atteso, `profilo ${JSON.stringify(profilo)}`);
+    assert.deepEqual(corpi.find(([, u]) => u === '/api/io/ospite'), ['POST', '/api/io/ospite', { chiave: 'c'.repeat(32) }], 'le partite da ospite passano all’account');
+  }
+  spegni();
 });

@@ -116,7 +116,8 @@ test('wrangler.jsonc: la produzione resta senza Hyperdrive e con gli account spe
   const conf = JSON.parse(testo.split(/\r?\n/).map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
   assert.equal(conf.name, 'simulatorhub');
   assert.equal(conf.hyperdrive, undefined);
-  assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'spenti' });
+  // INDIRIZZO_PUBBLICO: le pagine chieste sul vecchio indirizzo workers.dev vanno su desco.games (test/signal/dominio.test.mjs)
+  assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'spenti', INDIRIZZO_PUBBLICO: 'https://desco.games' });
   assert.ok(conf.compatibility_flags.includes('nodejs_compat'));
   assert.equal(conf.env.staging.vars.APP_ENV, 'staging');
   // account accesi solo nello staging (18/12/2026), con tutto quello che servono: indirizzo, mittente, Turnstile, database
@@ -151,8 +152,9 @@ test('leggiFileVariabili: formato di .dev.vars; l\'esempio nel repository ha sol
 
 test('config: modi di entrare accesi uno per uno; Google e Apple solo con le credenziali', () => {
   const svil = { ...base, APP_ENV: 'sviluppo', AUTH_URL: 'http://localhost:8787' };
-  assert.deepEqual([...leggiConfig(svil).auth.accessi], ['password', 'codice']);          // predefinito
-  assert.deepEqual([...leggiConfig({ ...svil, ACCESSI: 'codice' }).auth.accessi], ['codice']);
+  assert.deepEqual([...leggiConfig(svil).auth.accessi], ['password']);                    // predefinito (G27)
+  assert.match(problemi({ ...svil, ACCESSI: 'password,codice' }).join(), /codice via email è stato tolto con G27/);
+  assert.match(problemi({ ...svil, ACCESSI: 'google', GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' }).join(), /deve comprendere password/);
   assert.match(problemi({ ...svil, ACCESSI: 'password,facebook' }).join(), /facebook/);
   assert.match(problemi({ ...svil, ACCESSI: 'google' }).join(), /GOOGLE_CLIENT_ID/);
   assert.match(problemi({ ...svil, ACCESSI: 'apple' }).join(), /APPLE_CLIENT_ID/);

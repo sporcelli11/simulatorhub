@@ -31,6 +31,8 @@ import { qrSvg, mancano, sezioneHTML } from './salotto.js';
 import { strisciaTV } from './partita.js';
 import { dato, datiHTML, giocatori, durata, codice, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
+import { hostSito } from './indirizzo.js';
+import { voceSchermoInteroHTML } from './schermo-intero.js';
 import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
 import { controllaHTML } from './controlla.js';
 import { sceltaGiocatoreHTML } from './giocatore.js';
@@ -86,7 +88,7 @@ export const collegaTvHTML = (code) => `<header class="foglio-testa"><h2 id="fog
         <button class="bt rosso" type="submit">${ICON.tv}<span>Collega</span></button></div>
       <p class="errore" role="alert" hidden></p>
     </form>
-    <p class="nota">Sulla TV apri ${esc(location.host)} e tocca «Usa questo schermo come TV».</p>
+    <p class="nota">Sulla TV apri ${esc(hostSito())} e tocca «Usa questo schermo come TV».</p>
     <p class="altri-link"><button class="link" type="button" data-act="cast" data-code="${code}">${ICON.specchio}Chromecast o AirPlay</button></p>`;
 export function apriCollegaTv(code){ const d = finestra('foglio-collega', 'foglio-collega'); d.innerHTML = collegaTvHTML(code); apri(d); setTimeout(() => d.querySelector('input')?.focus(), 50); }
 
@@ -131,6 +133,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
           <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div></fieldset>
       ${interruttore({ act: 'suoni', acceso: conSuoni, val: conSuoni ? 'no' : 'si', icona: ICON.suono, nome: 'Suoni', classe: 'voce-suoni' })}
       ${vibra ? interruttore({ act: 'silenzioso', acceso: !zitto, val: zitto ? 'no' : 'si', icona: ICON.vibra, nome: 'Vibra al tuo turno', classe: 'voce-turno' }) : ''}
+      ${voceSchermoInteroHTML('voce')}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>`;
   return `<header class="foglio-testa"><h2 id="menu-tavolo-titolo" class="titolo-tavolo">${titolo}${dato(codice(code))}</h2>${chiudiX}</header>
     <div class="voci">
@@ -292,7 +295,7 @@ export function apriCambiaGioco(ctx){
 export const invitaHTML = (code) => `${chiudiX}<h2 id="foglio-invita-titolo">Invita</h2>
     <section class="invita-parte" aria-labelledby="invita-qui"><h3 id="invita-qui">Chi è qui</h3>
       <div class="invita-corpo"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
-      <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(location.host)}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}. Apri ${location.host} per entrare.`)}</p></div></section>
+      <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(hostSito())}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}. Apri ${hostSito()} per entrare.`)}</p></div></section>
     <section class="invita-parte" aria-labelledby="invita-lontano"><h3 id="invita-lontano">Chi è lontano</h3>
       <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
 /** Il messaggio che parte con «Manda il link» (main.js, condividi): chi aspetta, il gioco, il link e il codice per chi

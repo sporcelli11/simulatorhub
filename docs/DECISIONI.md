@@ -560,3 +560,34 @@ il tavolo ha un suo ciclo di vita, il capotavola resta chi l'ha aperto, la TV mo
 - Analisi e piano: `docs/AGENT_HANDOFF.md` passo 117; documento tecnico in `docs/piattaforma/10-account-e-tavoli.md`
   (in scrittura).
 
+
+## G27 · 18/12/2026 · L'account come in ogni piattaforma: «Accedi», «Registrati», «Profilo» (richiesta dell'utente)
+
+Richiesta di Sergio: «Abbandona l'attuale implementazione e porta concretamente tutto il prodotto verso questo
+modello». L'account si usa come sui siti che tutti conoscono, senza codici e senza passi in mezzo.
+
+- **Accedi** (voce in alto, con questo nome): email e password, «Mostra» sulla password, «Password dimenticata?»,
+  «Non hai ancora un account? Registrati», «Gioca come ospite». Dopo l'entrata si torna alla pagina di prima (o si apre il
+  tavolo che si voleva aprire, G26). Google e Apple restano strade in più sotto il modulo, mai le sole.
+- **Registrati** in un modulo solo: nome, cognome, data di nascita (calendario), nazionalità (elenco), città, email,
+  password e conferma, termini e informativa (obbligatori), novità via email (facoltative, a parte). Dopo si è dentro
+  subito. L'email si conferma con un link (3 giorni) che non ferma niente: le partite entrano nelle statistiche e nelle
+  classifiche dopo la conferma (D5); un account mai confermato si cancella dopo 7 giorni; intanto può aprire tavoli.
+- **Niente codici di 6 cifre e niente nome utente**: la password dimenticata e il cambio dell'email passano da un link
+  (un'ora per la password, una volta sola). Il cambio dell'email e la cancellazione chiedono la password. Password di
+  almeno 8 caratteri, con il controllo delle password rubate (HIBP) e il blocco dopo troppi tentativi.
+- **Profilo** al posto di «Accedi» quando si è dentro (mai insieme): i tuoi dati, email, password, preferenze (nome al
+  tavolo, animale, novità), dispositivi collegati, scarica i dati, cancella l'account, «Esci», «Esci da tutti i
+  dispositivi». Il banner «Conferma la tua email» finché manca la conferma.
+- **Perché ogni dato** (informativa): la data di nascita per i 14 anni; nome e cognome per riconoscere chi chiede i suoi
+  dati o la cancellazione; nazionalità e città per statistiche senza nomi e, quando ci saranno, classifiche per paese e
+  per città. Al tavolo e nelle classifiche gli altri vedono solo il nome al tavolo e l'animale.
+- **La TV non mostra mai** «Accedi», «Registrati» o il profilo: la riconosce la pagina (ricevitore Cast o nome della TV
+  nel browser) e manda a «Accedi dal telefono»; se si tocca «Con gli amici» sulla TV si va all'abbinamento con il codice.
+- **Ospiti come prima** (G26): per sedersi al tavolo di un altro non serve niente; l'account serve per aprirlo.
+- Rischio accettato: chi registra un account con l'email di un altro lo vede cancellato dopo 7 giorni se il padrone
+  dell'email non conferma; se il padrone usa «Password dimenticata?» o Google, l'account passa a lui e tutto ciò che
+  c'era si azzera (presa di possesso, `services/api/src/rotte-auth.js`).
+- Codice: `packages/giocatore/src/anagrafica.js` (regole dei campi, uguali sul server e nella pagina), migrazione
+  `0006_registrazione_completa`, `services/api/src/{auth,rotte-auth,rotte-io,email}.js`, `apps/hub/src/conto.js`. Prove:
+  `test/hub/conto.test.mjs`, `test/db/auth*.db-test.mjs`, `tools/e2e/hub-account-vero.mjs` (i 10 percorsi di Sergio).

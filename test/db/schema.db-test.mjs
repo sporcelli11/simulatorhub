@@ -22,12 +22,18 @@ test('migrazioni: su, giù e di nuovo su danno lo stesso schema; Postgres 16 o p
   const t = await databaseDiProva({ migrato: false });
   try {
     assert.ok(await versioneServer(t.dbProprietario) >= 160000);
-    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [false, false, false, false, false]);
+    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [false, false, false, false, false, false]);
     const primo = await migraTutto(t.dbProprietario);
-    assert.deepEqual(primo.passi.map((p) => p.stato), ['Success', 'Success', 'Success', 'Success', 'Success']);
+    assert.deepEqual(primo.passi.map((p) => p.stato), ['Success', 'Success', 'Success', 'Success', 'Success', 'Success']);
     assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
     const dopo = await migraTutto(t.dbProprietario);           // seconda volta: niente da fare
     assert.equal(dopo.passi.length, 0);
+    // 0006: solo colonne nuove in users (cognome, nascita, nazionalità, città), nessuna tabella
+    const colonne = async () => (await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'users' AND column_name IN ('last_name', 'birth_date', 'nationality', 'city') ORDER BY 1`.execute(t.dbProprietario)).rows.map((r) => r.column_name);
+    assert.deepEqual(await colonne(), ['birth_date', 'city', 'last_name', 'nationality']);
+    assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0006_registrazione_completa']);
+    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
+    assert.deepEqual(await colonne(), []);
     assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0005_registro_prodotti_diritti']);
     assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => !DELLA_0005.includes(x)));
     assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0004_sfida_unione_ospite']);
@@ -40,10 +46,10 @@ test('migrazioni: su, giù e di nuovo su danno lo stesso schema; Postgres 16 o p
     assert.deepEqual(await tabelle(t.dbProprietario), []);
     await migraTutto(t.dbProprietario);
     assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
-    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [true, true, true, true, true]);
+    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [true, true, true, true, true, true]);
     // il registro delle cancellazioni: solo impronta, contrassegno della chiave e data (nessun dato personale)
-    const colonne = (await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'deletion_log' ORDER BY ordinal_position`.execute(t.dbProprietario)).rows.map((r) => r.column_name);
-    assert.deepEqual(colonne, ['user_hmac', 'key_id', 'deleted_at']);
+    const registro = (await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'deletion_log' ORDER BY ordinal_position`.execute(t.dbProprietario)).rows.map((r) => r.column_name);
+    assert.deepEqual(registro, ['user_hmac', 'key_id', 'deleted_at']);
   } finally { await t.chiudi(); }
 });
 
@@ -182,7 +188,9 @@ test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi 
     await db.insertInto('security_events').values([{ kind: 'vecchio', occurred_at: new Date(Date.now() - 91 * 86400_000) }, { kind: 'nuovo' }]).execute();
     await db.insertInto('login_throttle').values([{ key_hash: 'a'.repeat(64), failures: 3, window_started_at: new Date(Date.now() - 3 * 86400_000) }, { key_hash: 'b'.repeat(64), failures: 1 }]).execute();
     const giorniFa = (n) => new Date(Date.now() - n * 86400_000);
-    await utente(db, 'mai-confermato', { created_at: giorniFa(2) });                          // via dopo un giorno
+    await utente(db, 'mai-confermato', { created_at: giorniFa(8) });                          // via dopo 7 giorni (G27)
+    await utente(db, 'appena-registrato', { created_at: giorniFa(6) });                       // ancora in tempo per confermare
+    await db.insertInto('consents').values({ user_id: 'appena-registrato', kind: 'privacy', version: 'v1' }).execute();
     await utente(db, 'senza-consensi', { email_verified: true, created_at: giorniFa(8) });   // via dopo una settimana
     await utente(db, 'tutto-a-posto', { email_verified: true, created_at: giorniFa(30) });
     await db.insertInto('consents').values({ user_id: 'tutto-a-posto', kind: 'privacy', version: 'v1' }).execute();
@@ -192,7 +200,7 @@ test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi 
       { id: '2'.repeat(64), display_name: 'Zio', last_seen: giorniFa(300) }]).execute();      // ospiti: via dopo 12 mesi senza giocare
     assert.deepEqual(await pulizia(db), { sessioni: 1, verifiche: 1, eventi: 1, tentativi: 1, nonConfermati: 1, senzaConsensi: 1, registroCancellazioni: 1, ospiti: 1 });
     assert.deepEqual((await db.selectFrom('guest_players').select('display_name').execute()).map((r) => r.display_name), ['Zio']);
-    assert.deepEqual((await db.selectFrom('users').select('id').orderBy('id').execute()).map((u) => u.id), ['tutto-a-posto', 'utente-pul01']);
+    assert.deepEqual((await db.selectFrom('users').select('id').orderBy('id').execute()).map((u) => u.id), ['appena-registrato', 'tutto-a-posto', 'utente-pul01']);
     assert.deepEqual(await pulizia(db), { sessioni: 0, verifiche: 0, eventi: 0, tentativi: 0, nonConfermati: 0, senzaConsensi: 0, registroCancellazioni: 0, ospiti: 0 });
     assert.deepEqual((await db.selectFrom('deletion_log').select('user_hmac').execute()).map((r) => r.user_hmac), ['e'.repeat(64)]);
   } finally { await t.chiudi(); }

@@ -58,8 +58,9 @@ export const statoPronto = () => chiediStato();
 /** G26 (docs/piattaforma/10-account-e-tavoli.md): per aprire un tavolo con gli amici serve un account. Solo con gli
  *  account accesi e il server che lo dice (tavoli: 'account'); senza risposta, o con «liberi», tutto come oggi. */
 export const tavoliConAccount = () => account() === 'accesi' && stato.tavoli === 'account';
-/** Un modo di entrare acceso sul server (codice, password, google, apple). Senza elenco valgono codice e password. */
-export const accessoAcceso = (modo) => (stato.accessi.length ? stato.accessi.includes(modo) : modo === 'codice' || modo === 'password');
+/** Un modo di entrare acceso sul server (password, google, apple). Senza elenco vale la password (G27: email e
+ *  password, come in ogni piattaforma). */
+export const accessoAcceso = (modo) => (stato.accessi.length ? stato.accessi.includes(modo) : modo === 'password');
 /** Dopo un'entrata o un'uscita: progressi e classifiche degli amici da chiedere di nuovo. */
 export function dimenticaProgressi(){ stato.progressi = undefined; for (const k of [...stato.classifiche.keys()]) if (k.startsWith('amici:')) stato.classifiche.delete(k); }
 /** I progressi dell'utente entrato: oggetto, «fuori» (non è entrato), «errore» o undefined (in arrivo). */
@@ -75,7 +76,7 @@ export function riquadroCamminoHTML({ suAccount = false } = {}){
   if (account() !== 'accesi') return '';
   const p = progressi();
   if (p === 'fuori') return `<section class="premi-invito"><p>Con l’account ricevi Descoin giocando ed entri nelle classifiche.</p>
-    <p class="altri-link"><a class="link" href="#/account" data-nav>${ICON.entra}Entra</a></p></section>`;
+    <p class="altri-link"><a class="link" href="#/accedi" data-nav>${ICON.account}Accedi</a></p></section>`;
   if (!p || p === 'errore') return '';
   const sf = p.sfida;
   const sfida = !sf ? '' : sf.fatta
@@ -85,7 +86,7 @@ export function riquadroCamminoHTML({ suAccount = false } = {}){
     <p class="premi-descoin"><b>${p.descoin}</b> Descoin</p>
     <p class="nota">Livello ${p.livello.livello} con l’account</p>
     ${sfida ? `<p class="premi-sfida">${sfida}</p>` : ''}
-    <p class="altri-link"><a class="link" href="#/classifiche" data-nav>${ICON.medaglia}Classifiche</a>${suAccount ? '' : '<a class="link" href="#/account" data-nav>Account</a>'}<span class="link spento">Bottega: in arrivo</span></p>
+    <p class="altri-link"><a class="link" href="#/classifiche" data-nav>${ICON.medaglia}Classifiche</a>${suAccount ? '' : '<a class="link" href="#/profilo" data-nav>Profilo</a>'}<span class="link spento">Bottega: in arrivo</span></p>
   </section>`;
 }
 

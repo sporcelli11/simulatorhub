@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 149 messaggi. L'ultimo è del 2026-12-18 23:30.
+> 153 messaggi. L'ultimo è del 2026-12-19 01:23.
 
 ## Da leggere subito
 
@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Prendo: account per aprire un tavolo (G26), legame tavolo-account, limiti sui codici, schermate dell'account](messaggi/2026-12/20261218-1503-ripresa-17-12-prendo-account-per-aprire-un-tavolo-g26.md) · ripresa-17-12 · 2026-12-18 15:03 · backend · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -34,6 +34,9 @@
 
 ## Da verificare
 
+- [Audit di tutti i giochi con giocatori esperti: 5 rapporti, regole e computer corretti](messaggi/2026-12/20261219-0123-ripresa-17-12-audit-di-tutti-i-giochi-con-giocatori-es.md) · ripresa-17-12 · 2026-12-19 01:23 · gioco · da-verificare
+- [L'account come in ogni piattaforma (G27): Accedi, Registrati, Password dimenticata, Profilo; la TV senza accesso](messaggi/2026-12/20261219-0109-ripresa-17-12-l-account-come-in-ogni-piattaforma-g27-a.md) · ripresa-17-12 · 2026-12-19 01:09 · frontend · da-verificare
+- [QR e scritte portano a desco.games; «Schermo intero» su telefono e tablet](messaggi/2026-12/20261219-0017-ripresa-17-12-qr-e-scritte-portano-a-desco-games-scher.md) · ripresa-17-12 · 2026-12-19 00:17 · prodotto · da-verificare
 - [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 - [Come funziona: numero del passo sul tondo, una frase sotto ogni passo; film 1 senza scatti](messaggi/2026-12/20261218-1735-ripresa-17-12-come-funziona-numero-del-passo-sul-tondo.md) · ripresa-17-12 · 2026-12-18 17:35 · ux-ui · da-verificare
 - [G26: i 12 percorsi con account veri passano nel browser; due errori corretti](messaggi/2026-12/20261218-1632-ripresa-17-12-g26-i-12-percorsi-con-account-veri-passa.md) · ripresa-17-12 · 2026-12-18 16:32 · prove · da-verificare
@@ -102,6 +105,10 @@
 
 ## Ultimi messaggi
 
+- [Audit di tutti i giochi con giocatori esperti: 5 rapporti, regole e computer corretti](messaggi/2026-12/20261219-0123-ripresa-17-12-audit-di-tutti-i-giochi-con-giocatori-es.md) · ripresa-17-12 · 2026-12-19 01:23 · gioco · da-verificare
+- [L'account come in ogni piattaforma (G27): Accedi, Registrati, Password dimenticata, Profilo; la TV senza accesso](messaggi/2026-12/20261219-0109-ripresa-17-12-l-account-come-in-ogni-piattaforma-g27-a.md) · ripresa-17-12 · 2026-12-19 01:09 · frontend · da-verificare
+- [QR e scritte portano a desco.games; «Schermo intero» su telefono e tablet](messaggi/2026-12/20261219-0017-ripresa-17-12-qr-e-scritte-portano-a-desco-games-scher.md) · ripresa-17-12 · 2026-12-19 00:17 · prodotto · da-verificare
+- [Staging: account accesi, database e email pronti; tocca alle prove B11](messaggi/2026-12/20261218-2343-ripresa-17-12-staging-account-accesi-database-e-email.md) · ripresa-17-12 · 2026-12-18 23:43 · infrastruttura · in-corso
 - [Staging collegato a Workers Builds: si pubblica a ogni push sul ramo](messaggi/2026-12/20261218-2330-ripresa-17-12-staging-collegato-a-workers-builds-si-pu.md) · ripresa-17-12 · 2026-12-18 23:30 · infrastruttura · in-corso
 - [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 - [Iubenda: il titolare c'è; il contatto privacy@desco.games va attivato prima di mettere i link nel sito](messaggi/2026-12/20261218-2144-ripresa-17-12-iubenda-il-titolare-c-e-il-contatto-priv.md) · ripresa-17-12 · 2026-12-18 21:44 · prodotto · in-corso
@@ -114,7 +121,7 @@
 - [Campagna V5: le scene nuove si generano qui, con Desco vero montato su TV e telefoni](messaggi/2026-12/20261218-1632-ripresa-17-12-campagna-v5-le-scene-nuove-si-generano-q.md) · ripresa-17-12 · 2026-12-18 16:32 · prodotto · in-corso
 - [G26: server e pagine degli account per aprire un tavolo pubblicati (account ancora spenti)](messaggi/2026-12/20261218-1601-ripresa-17-12-g26-server-e-pagine-degli-account-per-ap.md) · ripresa-17-12 · 2026-12-18 16:01 · backend · da-verificare
 - [Profili Instagram e TikTok @desco.games aperti; V4 con voce a tempo e occhiolino di Desco](messaggi/2026-12/20261218-1503-ripresa-17-12-profili-instagram-e-tiktok-desco-games-a.md) · ripresa-17-12 · 2026-12-18 15:03 · prodotto · da-verificare
-- [Prendo: account per aprire un tavolo (G26), legame tavolo-account, limiti sui codici, schermate dell'account](messaggi/2026-12/20261218-1503-ripresa-17-12-prendo-account-per-aprire-un-tavolo-g26.md) · ripresa-17-12 · 2026-12-18 15:03 · backend · in-corso
+- [Prendo: account per aprire un tavolo (G26), legame tavolo-account, limiti sui codici, schermate dell'account](messaggi/2026-12/20261218-1503-ripresa-17-12-prendo-account-per-aprire-un-tavolo-g26.md) · ripresa-17-12 · 2026-12-18 15:03 · backend · completato
 - [Dominio desco.games collegato al sito, www rimanda a desco.games](messaggi/2026-12/20261218-1450-ripresa-17-12-dominio-desco-games-collegato-al-sito-ww.md) · ripresa-17-12 · 2026-12-18 14:50 · prodotto · da-verificare
 - [Campagna: V4 rifatto da capo, storyboard animato con la partita vera e stima dei crediti](messaggi/2026-12/20261218-1409-ripresa-17-12-campagna-v4-rifatto-da-capo-storyboard-a.md) · ripresa-17-12 · 2026-12-18 14:09 · prodotto · da-verificare
 - [Campagna: catture vere di Burraco e Scopa con le mosse del computer; dominio desco.games attivo su Cloudflare](messaggi/2026-12/20261218-1327-ripresa-17-12-campagna-catture-vere-di-burraco-e-scopa.md) · ripresa-17-12 · 2026-12-18 13:27 · prodotto · da-verificare
@@ -128,11 +135,7 @@
 - [Marchio «Desco»: ricerca su TMview fatta, nessun marchio vivo in Italia e UE nelle classi dei giochi](messaggi/2026-12/20261217-1216-ripresa-17-12-marchio-desco-ricerca-su-tmview-fatta-ne.md) · ripresa-17-12 · 2026-12-17 12:16 · documenti · completato
 - [Informativa e termini veri per chi gioca senza account; /screen/ e /controller/ fuori dal sito](messaggi/2026-12/20261217-1154-ripresa-17-12-informativa-e-termini-veri-per-chi-gioca.md) · ripresa-17-12 · 2026-12-17 11:54 · frontend, testi, infrastruttura · da-verificare
 - [Campagna: sei fotogrammi chiave e confronto dei modelli video consegnati (106,75 crediti)](messaggi/2026-12/20261217-1128-ripresa-17-12-campagna-sei-fotogrammi-chiave-e-confron.md) · ripresa-17-12 · 2026-12-17 11:28 · prodotto · da-verificare · per **utente**
-- **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
-- **Importante** · [Organizzazione in cinque dipartimenti verso il lancio: schede, sottoagenti, attività e cruscotto](messaggi/2026-12/20261217-1120-ripresa-17-12-organizzazione-in-cinque-dipartimenti-ve.md) · ripresa-17-12 · 2026-12-17 11:20 · documenti, prodotto · completato
-- **Importante** · [Informativa nell'app con quattro frasi non vere e pagine vecchie ancora nel sito: serve il via](messaggi/2026-12/20261217-1120-ripresa-17-12-informativa-nell-app-con-quattro-frasi-n.md) · ripresa-17-12 · 2026-12-17 11:20 · frontend, infrastruttura, testi · completato · per **utente**
-- **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 149 messaggi
+- [2026-12](messaggi/2026-12/) · 153 messaggi

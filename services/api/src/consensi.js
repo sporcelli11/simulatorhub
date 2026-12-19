@@ -1,26 +1,36 @@
-// Consensi chiesti a chi crea un account: informativa letta, termini accettati, età dichiarata.
-// Le versioni dei testi cambiano quando cambiano i testi (che scriverà/rivedrà un legale: oggi sono bozze); chi ha
+// Consensi di chi crea un account (G27): informativa letta e termini accettati, obbligatori; le email con le novità,
+// facoltative e separate (si possono togliere dal profilo). I 14 anni non sono più una spunta: li dice la data di
+// nascita (packages/giocatore/src/anagrafica.js, ETA_MINIMA), controllata dal server.
+// Le versioni dei testi cambiano quando cambiano i testi (che scriverà o rivedrà un legale: oggi sono bozze); chi ha
 // accettato una versione vecchia la riaccetta (GET /api/io dice quali mancano).
-// Età: in Italia si dà da soli il consenso ai servizi online dai 14 anni (art. 2-quinquies del Codice privacy);
-// registriamo solo la dichiarazione «ho almeno 14 anni», mai la data di nascita. Da verificare con un legale.
 import { z } from 'zod';
+import { ETA_MINIMA } from '../../../packages/giocatore/src/anagrafica.js';
 
-export const ETA_MINIMA = 14;
-export const VERSIONI_TESTI = Object.freeze({ privacy: '2026-12-bozza', termini: '2026-12-bozza', eta_minima: String(ETA_MINIMA) });
+export { ETA_MINIMA };
+/** Quelli che servono per usare l'account. 2026-12-v2: i testi con i dati della registrazione nuova (G27). */
+export const VERSIONI_TESTI = Object.freeze({ privacy: '2026-12-v2', termini: '2026-12-v2' });
 export const TIPI = Object.freeze(Object.keys(VERSIONI_TESTI));
+/** Il sì facoltativo alle email con le novità di Desco. */
+export const VERSIONE_MARKETING = '2026-12-v1';
 
-/** Nel corpo della registrazione e di POST /api/io/consensi: tre sì espliciti. */
+/** Nel corpo della registrazione e di POST /api/io/consensi: due sì espliciti, il terzo facoltativo. */
 export const schemaConsensi = z.object({
   privacy: z.literal(true, { error: 'Serve aver letto l’informativa.' }),
   termini: z.literal(true, { error: 'Servono i termini accettati.' }),
-  eta: z.literal(true, { error: `Serve avere almeno ${ETA_MINIMA} anni.` }),
+  marketing: z.boolean().optional(),
 }).strict();
 
-/** Righe da scrivere in consents per un utente che ha detto sì a tutto. */
-export const righeConsensi = (userId) => TIPI.map((kind) => ({ user_id: userId, kind, version: VERSIONI_TESTI[kind] }));
+/** Righe da scrivere in consents per un utente che ha detto sì (con le novità solo se le ha chieste). */
+export const righeConsensi = (userId, { marketing = false } = {}) => [
+  ...TIPI.map((kind) => ({ user_id: userId, kind, version: VERSIONI_TESTI[kind] })),
+  ...(marketing ? [{ user_id: userId, kind: 'marketing', version: VERSIONE_MARKETING }] : []),
+];
 
-/** Quali tipi mancano (o sono di una versione vecchia) tra le righe valide dell'utente. */
+/** Quali tipi obbligatori mancano (o sono di una versione vecchia) tra le righe valide dell'utente. */
 export function consensiMancanti(righe){
   const validi = new Set(righe.filter((r) => !r.withdrawn_at).map((r) => `${r.kind}@${r.version}`));
   return TIPI.filter((k) => !validi.has(`${k}@${VERSIONI_TESTI[k]}`));
 }
+
+/** Ha detto sì alle email con le novità (e non l'ha ritirato)? */
+export const vuoleNovita = (righe) => righe.some((r) => r.kind === 'marketing' && !r.withdrawn_at);

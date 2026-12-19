@@ -133,7 +133,9 @@ function viciniVeri(s){
   for (const n of s.bag.slice(s.drawnCount)){
     const bag = [...s.bag.slice(0, s.drawnCount), n, ...s.bag.slice(s.drawnCount).filter((x) => x !== n)];
     const dopo = tombola.apply({ ...s, bag }, 0, { type: 'estrai' });
-    if (dopo.prizes.length > s.prizes.length) for (const w of dopo.prizes.at(-1).winners) out.add(w.seat);
+    // solo il premio in palio (con «No» lo stesso numero può dare anche la tombola: non è il premio in palio)
+    const inPalio = tombola.view(s, null).nextPrize;
+    for (const p of dopo.prizes.slice(s.prizes.length)) if (p.prize === inPalio) for (const w of p.winners) out.add(w.seat);
   }
   return [...out].sort((a, b) => a - b);
 }
@@ -260,4 +262,45 @@ test('tombola, TV: chi è a un numero dalla tombola ha la riga accesa e «Manca 
   assert.equal((vicini.match(/tb-manca-uno/g) || []).length, 1, 'Bruno no: gliene mancano di più');
   assert.match(vicini, /<li><span>Bruno<\/span><b>15<\/b><\/li>/);
   assert.equal(ui.moment(vista(s)), 'Manca un numero ad Anna <small>per la tombola</small>');
+});
+
+// ---- audit del 18/12/2026 (docs/qa/audit-giochi/feste.md, tools/qa/audit-giochi/feste.mjs) ----
+// Con la variante «No» la cinquina può restare in palio a lungo, e lo stesso numero può chiudere la riga della cinquina
+// e la cartella. Il motore guardava un premio per estrazione: dava la cinquina e non la tombola, che poi andava a una
+// cartella piena più tardi (seme dell'audit «audit-tombola-riga-844»: tombola al 90 a una cartella, l'altra era piena
+// dall'83); con il tombolino la partita finiva al 90 senza tombolino. Ogni premio va al primo che lo fa: la tombola è
+// della prima cartella piena.
+const premiIn = (s) => s.prizes.map((p) => `${p.prize}@${p.number}:${p.winners.map((w) => `${w.seat}.${w.row ?? '-'}`).join()}`);
+
+test('tombola stessaRiga «No»: la cartella che si riempie con la cinquina fa anche tombola, con lo stesso numero', () => {
+  // la prima riga fa il terno, la seconda l'ambo e poi la cinquina con il 41, la terza la quaterna: il 41 chiude tutto
+  const ordine = [2, 11, 1, 10, 20, 30, 40, 3, 12, 22, 32, 21, 31, 42, 41];
+  const s = estrai(partita(ordine, { stessaRiga: false }), ordine.length);
+  assert.deepEqual(premiIn(s), ['ambo@11:0.1', 'terno@20:0.0', 'quaterna@32:0.2', 'cinquina@41:0.1', 'tombola@41:0.-']);
+  assert.equal(s.phase, 'over');
+  assert.deepEqual(tombola.status(s).result.winners, [0]);
+  // con il tombolino si continua, e il tombolino lo fa Bruno
+  let t = estrai(partita(ordine, { stessaRiga: false, tombolino: true }), ordine.length);
+  assert.equal(t.phase, 'play');
+  assert.equal(tombola.view(t, null).nextPrize, 'tombolino');
+  // la TV annuncia la tombola, non la cinquina fatta con lo stesso numero
+  assert.match(ui.table(vista(t)), /data-k="scena-tb-tombola-41" data-livello="3" data-titolo="Tombola"/);
+  while (t.phase === 'play') t = tombola.apply(t, 0, { type: 'estrai' });
+  assert.equal(t.prizes.at(-1).prize, 'tombolino');
+  assert.deepEqual(t.prizes.at(-1).winners, [{ seat: 1, card: 0 }]);
+  // la regola di base non cambia: un premio per estrazione e la cinquina prima della tombola
+  const base = estrai(partita(ordine), ordine.length);
+  assert.deepEqual(premiIn(base), ['ambo@11:0.1', 'terno@20:0.0', 'quaterna@30:0.0', 'cinquina@40:0.0', 'tombola@41:0.-']);
+});
+
+test('tombola stessaRiga «No»: se la cartella si riempie sulla riga della quaterna è tombola lo stesso', () => {
+  // la seconda riga (l'ambo) si riempie mentre è in palio il terno; la prima fa il terno; la terza fa la quaterna con il
+  // 32 e chiude la cartella con il 42: con «No» quella riga non vale per la cinquina, ma la cartella è piena
+  const ordine = [2, 11, 21, 31, 41, 1, 10, 20, 30, 40, 3, 12, 22, 32, 42];
+  const s = estrai(partita(ordine, { stessaRiga: false }), ordine.length);
+  // la cinquina resta senza nessuno: la tombola chiude la partita (dubbio per Sergio nel rapporto dell'audit)
+  assert.deepEqual(premiIn(s), ['ambo@11:0.1', 'terno@20:0.0', 'quaterna@32:0.2', 'tombola@42:0.-']);
+  assert.equal(s.phase, 'over');
+  assert.deepEqual(tombola.status(s).result.winners, [0]);
+  assert.equal(tombola.view(s, null).nextPrize, null);
 });

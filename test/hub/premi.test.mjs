@@ -74,8 +74,8 @@ test('classifica degli amici solo da entrati; sfida del giorno nel riquadro e #/
   assert.match(s, /vinta · <b>71<\/b>/);
   _imposta({ account: 'accesi', progressi: { ...progressi, sfida: { gioco: 'briscola', fatta: true, esito: 'perso' } } });
   assert.match(riquadroCamminoHTML(), /Sfida di oggi: persa/);
-  // fuori: niente «Amici» e l'invito porta a #/account
+  // fuori: niente «Amici» e l'invito porta ad «Accedi» (G27)
   _imposta({ account: 'accesi', progressi: 'fuori', classifiche: { 'scopa:settimana': { minimo: 10, righe: [] } } });
   assert.doesNotMatch(schermoPremi({ view: 'classifiche', id: 'scopa' }).html, />Amici</);
-  assert.match(riquadroCamminoHTML(), /href="#\/account"/);
+  assert.match(riquadroCamminoHTML(), /href="#\/accedi"[^>]*>[\s\S]*Accedi<\/a>/);
 });

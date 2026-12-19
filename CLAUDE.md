@@ -71,8 +71,12 @@ dei commit: dice il contesto, i motivi, i problemi e che cosa serve agli altri.
   non dà altri dati. Il suo cammino (livello, traguardi) resta sul telefono e non entra in classifica. Quando le
   classifiche saranno accese (G14) il server terrà dell'ospite solo un codice anonimo, il nome e i risultati, e li
   cancellerà dopo 12 mesi senza giocare. Per giocare l'account è **facoltativo** (G10); per aprire un tavolo con gli
-  amici servirà un account (G26, in progettazione, vale solo quando gli account sono accesi). L'account: dai 14 anni, solo email, nome utente, nome
-  visibile, statistiche e consensi; risultati, statistiche e Descoin li scrive solo il server (il tavolo), mai il client.
+  amici serve un account (G26, vale solo quando gli account sono accesi). L'account è come in ogni piattaforma (G27):
+  «Accedi» con email e password, «Registrati» in un modulo solo (nome, cognome, data di nascita, nazionalità, città,
+  email, password, consensi), «Password dimenticata?» e conferma dell'email con un link, «Profilo» al posto di «Accedi»
+  quando si è dentro; niente codici e niente nome utente; dai 14 anni. La TV non mostra mai le pagine per entrare. Al
+  tavolo gli altri vedono solo il nome al tavolo e l'animale. Risultati, statistiche e Descoin li scrive solo il server
+  (il tavolo), mai il client, e contano solo con l'email confermata.
 - **Testi scritti come li scrive una persona** (richiesta dell'utente del 12/12/2026): frasi intere con soggetto,
   verbo, complemento e articoli, parole che si dicono a voce. Regole dei giochi e frase del catalogo con «si» o un
   ruolo («Si danno 3 carte a testa», «Ognuno ha 3 carte»); il «tu» nel resto dell'app, negli esempi e nei giri di

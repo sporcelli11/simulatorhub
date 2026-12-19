@@ -7,7 +7,7 @@ import { sql } from 'kysely';
 import { WebSocket } from 'ws';
 import { createServer } from 'node:net';
 import { databaseDiProva } from './aiuto.mjs';
-import { servizioEsterni, envProva, apiDiProva, Browser, ultimoCodice, consensi, GETTONE_PROVA } from './aiuto-api.mjs';
+import { servizioEsterni, envProva, apiDiProva, Browser, consensi, datiRegistrazione, registraConLink } from './aiuto-api.mjs';
 import { utenteDelTavolo } from '../../services/api/src/sessione-tavolo.js';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { postaInviata } from '../../services/api/src/email.js';
@@ -28,8 +28,7 @@ const cookieDi = (b) => [...b.cookie].map(([k, v]) => `${k}=${v}`).join('; ');
 async function registra(email, username){
   prova.avanti();
   const b = new Browser(prova.api, env);
-  assert.equal((await b.json('/api/auth/sign-up/email', { metodo: 'POST', corpo: { email, password: 'una frase lunga e mia', username, consensi, turnstile: GETTONE_PROVA } })).status, 200);
-  assert.equal((await b.json('/api/auth/email-otp/verify-email', { metodo: 'POST', corpo: { email, otp: ultimoCodice(email) } })).status, 200);
+  await registraConLink(b, email, { nome: username });
   const [{ id }] = await righe(sql`SELECT id FROM users WHERE email = ${email}`);
   return { id, b };
 }
@@ -75,12 +74,12 @@ test('server di sviluppo con TAVOLI_APERTURA=account: Dora apre un tavolo con gl
     // ospite: con gli amici no, contro il computer sì (da solo)
     const ospite = await fetchVero(`${sito}/api/tavoli`, { method: 'POST', headers: { origin: sito } });
     assert.equal(ospite.status, 401); assert.deepEqual(await ospite.json(), { error: 'serve-account' });
-    assert.equal((await chiedi('/api/auth/sign-up/email', { email: 'dora@esempio.it', password: 'una frase lunga e mia', username: 'dora', consensi })).status, 200);
+    const { turnstile: _t, ...dati } = datiRegistrazione({ email: 'dora@esempio.it', nome: 'Dora' });
+    assert.equal((await chiedi('/api/auth/sign-up/email', dati)).status, 200);
     let posta;
-    for (let i = 0; i < 100 && !(posta = postaInviata.findLast((m) => m.a === 'dora@esempio.it' && m.tipo === 'email-verification')); i++) await new Promise((ok) => setTimeout(ok, 20));
-    // non ancora confermata: niente tavolo con gli amici
-    assert.equal((await chiedi('/api/tavoli', {})).status, 401);
-    assert.equal((await chiedi('/api/auth/email-otp/verify-email', { email: 'dora@esempio.it', otp: posta.testo.match(/\b(\d{6})\b/)[1] })).status, 200);
+    for (let i = 0; i < 100 && !(posta = postaInviata.findLast((m) => m.a === 'dora@esempio.it' && m.tipo === 'conferma-email')); i++) await new Promise((ok) => setTimeout(ok, 20));
+    assert.ok(posta, 'il link per confermare l’email parte da solo');
+    // G27: dopo la registrazione si è dentro e si apre subito un tavolo con gli amici, anche con l'email da confermare
     const [{ id }] = await righe(sql`SELECT id FROM users WHERE email = 'dora@esempio.it'`);
     const r = await chiedi('/api/tavoli', { modo: 'amici' });
     assert.equal(r.status, 201);

@@ -11,6 +11,7 @@ import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
 import { ICON, LOGO } from './icons.js';
 import { isReceiver, joinUrl } from './cast.js';
+import { hostSito } from './indirizzo.js';
 import { tavoloSolo } from './net.js';
 import { seated } from './store.js';
 import { qrSvg, mancano as mancanoTesto } from './salotto.js';
@@ -71,12 +72,12 @@ function legaTV(st, g){
  *  primo ha la freccia di «entra», che punta al QR (il telefono somiglia troppo allo specchio della striscia sotto); il
  *  secondo la matita in un posto vuoto tratteggiato (valutazione 14/48: il «?» nella pedina non diceva «scrivi»). */
 function passi(capo, iCapo){
-  const host = esc(location.host);
+  const host = esc(hostSito());
   const via = capo
     ? `${pedinaHTML({ nome: capo.name, colore: coloreMembro(capo, iCapo), animale: capo.animale })}<span aria-hidden="true"><b>${esc(capo.name)}</b> dà il via</span>${soloVoce(`${capo.name} dà il via dal suo telefono.`)}`
     : `${ICON.corona}<span aria-hidden="true">Il capotavola dà il via.</span>${soloVoce('Il capotavola dà il via dal telefono')}`;
   return `<ol class="tv-passi tv-passi-lista">
-          <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il codice QR<small>oppure apri <b>${host}</b> e scrivi il codice</small></span>${soloVoce(`Inquadra il codice QR oppure apri ${location.host} e scrivi il codice.`)}</li>
+          <li>${ICON.entra}<span class="tv-passo" aria-hidden="true">Inquadra il codice QR<small>oppure apri <b>${host}</b> e scrivi il codice</small></span>${soloVoce(`Inquadra il codice QR oppure apri ${hostSito()} e scrivi il codice.`)}</li>
           <li><span class="tv-posto-nuovo" aria-hidden="true">${ICON.matita}</span><span>Scrivi il tuo nome</span></li>
           <li>${via}</li></ol>`;
 }

@@ -35,6 +35,8 @@ const DISEGNI = {
   piu: '<path d="M12 5v14M5 12h14"/>',
   // schermo intero: i quattro angoli dello schermo (la TV in attesa, sul computer che fa da tavolo)
   'schermo-intero': '<path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/>',
+  // uscire dallo schermo intero: gli stessi quattro angoli girati verso il centro (schermo-intero.js, sul telefono)
+  'schermo-normale': '<path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4M20 9h-3.5A1.5 1.5 0 0 1 15 7.5V4M15 20v-3.5a1.5 1.5 0 0 1 1.5-1.5H20M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20"/>',
   // persone e ruoli
   persone: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.7c1.6.6 2.7 2.1 3 4.8"/>',
   // chi è al tavolo senza far parte della lega: la persona tratteggiata
@@ -47,6 +49,8 @@ const DISEGNI = {
   // stati (sempre con la parola dello stato)
   spunta: '<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>',
   lucchetto: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2"/>',
+  account: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>',
+  busta: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.8 7 8.2 6 8.2-6"/>',
   'lucchetto-aperto': '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.6M12 14.5v2"/>',
   traguardo: '<path d="M5.5 21V3.5"/><path d="M5.5 4.5h12l-2.6 4 2.6 4h-12"/>',
   // leghe e feste
@@ -145,6 +149,7 @@ export const SIGNIFICATI = Object.freeze({
   entra: 'entrare, sedersi al tavolo',
   piu: 'aggiungere',
   'schermo-intero': 'mettere la pagina a schermo intero',
+  'schermo-normale': 'uscire dallo schermo intero',
   persone: 'quante persone: giocatori, iscritti',
   ospite: 'chi gioca ma non è nella lega',
   corona: 'chi decide: il capotavola, chi organizza la lega',
@@ -152,7 +157,9 @@ export const SIGNIFICATI = Object.freeze({
   calendario: 'un giorno: data, scadenza, mese della classifica',
   clessidra: 'in attesa, in arrivo, alla prossima',
   spunta: 'fatto, va bene, conta',
-  lucchetto: 'chiuso: iscrizioni chiuse',
+  lucchetto: 'chiuso: iscrizioni chiuse; la password dell’account',
+  account: 'l’account: «Accedi» e «Profilo»',
+  busta: 'l’email dell’account',
   'lucchetto-aperto': 'aperto: iscrizioni aperte',
   traguardo: 'la fine: lega finita, punti per vincere',
   coppa: 'le leghe tra amici',
