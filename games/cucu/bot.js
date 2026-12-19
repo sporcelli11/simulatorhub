@@ -1,7 +1,9 @@
 // Cucù · giocatore del computer. Vede soltanto la propria vista: la sua carta, i re già mostrati, le vite. Non conosce
 // le carte degli altri né il mazzo. «facile» scambia a caso sotto una soglia che cambia ogni volta; «normale» scambia
 // le carte dal 5 in giù; «bravo» tiene conto di quanti giocatori sono rimasti (in tanti la carta più bassa è più bassa).
-// Non chiede mai lo scambio a chi ha già mostrato il re: sarebbe bloccato.
+// Non chiede mai lo scambio a chi ha già mostrato il re: sarebbe bloccato. «normale» e «bravo» tengono la carta quando
+// sanno di essere salvi: chi ha appena preso la loro carta (ceduta) ha giocato e la tiene fino alla fine, e se è più
+// bassa della loro non possono avere la carta più bassa (audit del 18/12/2026: cambiavano lo stesso, rischiando).
 import { rankOf } from '../../packages/engine/src/cards.js';
 import { KING } from './rules.js';
 
@@ -27,5 +29,6 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
   // ha mostrato il re: lo scambio non passa. Un cavallo mostrato (variante `ponte`) non blocca: si scambia con chi viene dopo
   const next = view.next != null ? view.players[view.next] : null;
   if (swap.type === 'scambio' && next?.shown && (next.card == null || rankOf(next.card) === KING)) return keep;
+  if (level !== 'facile' && view.ceduta && rankOf(view.ceduta) < r) return keep;
   return r <= threshold(view, level, rnd) ? swap : keep;
 }

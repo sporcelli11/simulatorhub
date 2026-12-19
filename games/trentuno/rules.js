@@ -51,7 +51,10 @@
 // il 31 «alla prima e alla seconda mano» che fa ridare le carte (Wikipedia); 3 e 5 dello stesso seme = 30 e mezzo
 // (Wikipedia: solo a Servigliano); tre carte uguali = 30 e mezzo, punteggio minimo per bussare, giocare ancora a zero
 // vite (pagat, varianti americane); la vita persa da chi tocca le carte prima del segnale del mazziere (Wikipedia: è
-// una regola di comportamento al tavolo).
+// una regola di comportamento al tavolo); la versione italiana descritta in una nota di pagat (riletta il 18/12/2026:
+// tre carte uguali battono il 31, i tris si confrontano dall'asso in giù, e chi ha 31 non chiude la mano ma bussa come
+// gli altri). Wikipedia, che descrive il gioco italiano, non la conosce: resta una scelta per l'utente
+// (docs/qa/audit-giochi/pesca-e-scarto.md).
 //
 // Posti in ordine di gioco (0, 1, 2…): dal vivo si gira in senso antiorario, cominciando alla destra del mazziere.
 import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';

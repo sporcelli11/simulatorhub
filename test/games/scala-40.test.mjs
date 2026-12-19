@@ -474,6 +474,42 @@ test('scala 40: il computer apre quando può, usa la carta del pozzo e non si bl
   assert.equal(chooseMove(game.view(d, 1), [], {}), null);
 });
 
+/** Il computer gioca il suo turno fino allo scarto; → lo stato dopo. */
+function turnoDelComputer(s, seat, level){
+  for (let k = 0; k < 12 && s.turn === seat && s.phase === 'gioca'; k++) s = act(s, seat, chooseMove(game.view(s, seat), game.legal(s, seat), { level, rnd: () => 0.5 }));
+  return s;
+}
+
+test('scala 40: il computer chiude quando può — attacca anche il jolly, e preferisce chiudere ai giochi che valgono di più (audit del 18/12/2026)', () => {
+  // con due carte, il jolly che si attacca e una carta da scartare: un esperto attacca il jolly e chiude
+  const scala = meld('m1', 1, 'scala', 'H', [['H5#1'], ['H6#1'], ['H7#1']]);
+  for (const level of ['normale', 'bravo']){
+    const s = turnoDelComputer(rigged({ hands: [['F2#1', 'J1'], ['Q3#1', 'Q4#1'], ['P3#1', 'P4#1']], melds: [scala], opened: [true, true, true] }), 0, level);
+    assert.equal(s.phase, 'riepilogo', `${level}: la mano è finita`);
+    assert.equal(s.summary.closer, 0, `${level}: ha chiuso il computer`);
+  }
+  // il tris dei 6 con il jolly toglie più punti, ma lascia due carte che non si usano: la scala con il jolly, l'attacco
+  // del 6 di quadri e lo scarto del 6 di picche chiudono la mano
+  const quadri = meld('m1', 1, 'scala', 'Q', [['Q7#1'], ['Q8#1'], ['Q9#1'], ['Q10#1']]);
+  for (const level of ['normale', 'bravo']){
+    const s = turnoDelComputer(rigged({ hands: [['P6#2', 'F2#1', 'Q6#1', 'F3#1', 'J3'], ['H3#1', 'H4#1'], ['P3#1', 'P4#1']], melds: [quadri], opened: [true, true, true] }), 0, level);
+    assert.equal(s.summary?.closer, 0, `${level}: ha chiuso il computer`);
+  }
+});
+
+test('scala 40: il computer usa per chiudere il jolly appena sostituito, che va usato subito (audit del 18/12/2026)', () => {
+  // ha appena sostituito un jolly e lo deve usare in questo turno. Attaccarlo ai picche (6 o 2) non porta a niente;
+  // attaccarlo ai fiori come 3 lascia attaccare il 2 di fiori e scartare il 6: la mano si chiude
+  const picche = meld('m1', 1, 'scala', 'P', [['P3#1'], ['P4#1'], ['P5#1']]);
+  const fiori = meld('m2', 1, 'scala', 'F', [['F4#2'], ['F5#1'], ['F6#2']]);
+  for (const level of ['normale', 'bravo']){
+    let s = rigged({ hands: [['F6#1', 'F2#1', 'J1'], ['Q3#1', 'Q4#1'], ['H3#1', 'H4#1']], melds: [picche, fiori], opened: [true, true, true] });
+    s.must = 'J1';
+    s = turnoDelComputer(s, 0, level);
+    assert.equal(s.summary?.closer, 0, `${level}: ha chiuso il computer`);
+  }
+});
+
 // ---------- interfaccia ----------
 const membersOf = (n) => seatsOf(n).map((seat) => ({ id: `g${seat}`, name: seat === 1 ? '<b>Pino' : `Gioc ${seat}`, seat, bot: null }));
 const stOf = (state, seat, n = state.n) => ({ table: { members: membersOf(n), options: state.options, game: 'scala-40' }, me: seat == null ? null : { seat, id: `g${seat}` },
