@@ -71,7 +71,8 @@ async function partita(gioco, posti, { bot } = {}){
 }
 
 test('non esiste una rotta per mandare risultati: le partite le scrive solo il tavolo', () => {
-  assert.deepEqual(ROTTE.filter((r) => /partit|risultat|match|statistic/i.test(r.percorso)), []);
+  // le statistiche della console si leggono soltanto (GET, solo con la passkey)
+  assert.deepEqual(ROTTE.filter((r) => /partit|risultat|match|statistic/i.test(r.percorso) && !(r.metodo === 'GET' && r.percorso.startsWith('/api/admin/'))), []);
 });
 
 test('apertura del WebSocket: l\'utente lo dice la sessione, mai il client; anche un account non confermato (G27)', async () => {

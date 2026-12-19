@@ -21,7 +21,7 @@ Questo documento è il punto di partenza di ogni agente che lavora al backoffice
 | Tavoli (stanze) | un Durable Object per tavolo (codice di 5 lettere), in UE; stato completo solo lì. **Nessun elenco centrale dei tavoli**: il Worker non sa quali esistono | `services/table/src/` |
 | Giochi | catalogo **statico nel codice**: `games/catalog.js` (testi, ordine, scaffali, stato `gioca`/`presto`), `games/index.js` (regole), copiato nella tabella `games` con `npm run db:giochi` | `games/` |
 | Valute e prodotti | `user_progress` (punti, Descoin), `descoin_ledger` (entrate e uscite con motivo), `products`, `entitlements` (diritti, con origine e scadenza): la base della monetizzazione esiste, spenta | `0003`, `0005` |
-| Analisi | solo Cloudflare Web Analytics (aggiunto da Cloudflare, oggi **bloccato dalla CSP**). **Nessun evento proprio** | - |
+| Analisi | Cloudflare Web Analytics (attivo, la CSP lo permette dal 19/12) e, dal 19/12 sera, i **contatori del sito** senza codici in Workers Analytics Engine (`services/api/src/statistiche.js`, `docs/piattaforma/11-statistiche.md`) | - |
 | Log | registro JSON su console (osservabilità dei Workers), report CSP su `/api/csp` | `registro.js` |
 | File e immagini | nessun archivio di file collegato al Worker (R2 c'è solo per i backup, dal flusso di GitHub) | - |
 | Manutenzione | backup cifrato su R2 (spento finché manca `BACKUP_ATTIVO`) e pulizia giornaliera (accesa) | `.github/workflows/database.yml` |
@@ -76,9 +76,11 @@ Legenda: **R** si riusa · **N** nuovo · **L** limite (si fa con una condizione
 
 ### 3.2 Dati
 
-- Tabelle operative (già esistenti) e **dati di analisi separati**: `analytics_events` (eventi grezzi, 13 mesi) e
-  `analytics_daily` (somme per giorno, gioco, dispositivo: restano dopo la cancellazione dei grezzi). Indici su
-  (tempo), (nome, tempo), (gioco, tempo). Partizionare per mese quando gli eventi superano qualche milione di righe.
+- Tabelle operative (già esistenti) e **dati di analisi separati**. Cambiato il 19/12 sera: al posto di
+  `analytics_events` e `analytics_daily` si usano i contatori del sito che un altro agente ha aggiunto lo stesso giorno
+  (Workers Analytics Engine, 3 mesi, nessun codice), letti dalla console con l'API SQL di Cloudflare; nel database solo
+  `user_activity_days` (giorni di uso degli account, 13 mesi) per attivi e ritorno. Dettaglio in
+  [`03-statistiche.md`](03-statistiche.md).
 - Ruolo del database: le rotte amministrative usano un ruolo nuovo `tavolata_admin` con i permessi che servono (anche
   cancellare). Prima fase: stesso collegamento Hyperdrive con `SET LOCAL ROLE` dentro le transazioni amministrative
   (§4.5).
@@ -126,7 +128,7 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
 | Fase | Contenuto | Serve da Sergio |
 |---|---|---|
 | 1 | Accesso a passkey, sessioni, revoca, registro, guscio della console (barra laterale, pagina iniziale con dati veri di `users` e `matches`) | creare il segreto `BACKOFFICE_CHIAVE` in Cloudflare |
-| 2 | Eventi propri (sito e tavolo), somme giornaliere, dashboard con grafici, filtri, confronti, CSV | la scelta sul consenso (§4.1) |
+| 2 | Statistiche: contatori del sito (Analytics Engine) e database, grafici, periodi, confronti, CSV ([`03-statistiche.md`](03-statistiche.md)) | la scelta sul consenso (§4.1, fatta); il token di Cloudflare `CF_STATISTICHE_TOKEN` |
 | 3 | Gestione dei giochi con catalogo dinamico e blocco dei tavoli nuovi | - |
 | 4 | Utenti: elenco, ricerca, scheda, esporta, sospendi, anonimizza, cancella; ospiti a parte | - |
 | 5 | Tavoli e partite: elenco, stati, chiusura, pulizia | - |
@@ -147,3 +149,6 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
 
 - 19/12: analisi e piano (questo documento).
 - 19/12: fase 1 fatta (accesso con passkey, registro, panoramica con i numeri che esistono): [`02-accesso.md`](02-accesso.md).
+  Pubblicata il 19/12; Sergio ha lanciato la migrazione, messo `BACKOFFICE_CHIAVE` e creato la passkey dal telefono
+  Android (L2 fatto su Android; iPhone e computer non provati).
+- 19/12: fase 2 fatta (statistiche): [`03-statistiche.md`](03-statistiche.md).

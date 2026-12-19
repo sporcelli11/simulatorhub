@@ -2906,3 +2906,15 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   - Coordinamento: la fase 2 del backoffice prevede «eventi propri» in Postgres; richiesta in bacheca di partire da
     `conta()` e dai punti già scritti invece di una raccolta parallela, e di aggiornare informativa e file del legale se
     arriva il banner del consenso (B2).
+- Passo 134 (19/12, sera). **Backoffice, fase 2: statistiche nella console.** Sergio ha acceso la console in produzione
+  (migrazione, `BACKOFFICE_CHIAVE`, passkey dal telefono Android). Sezione «Statistiche» (`/admin/#/statistiche`):
+  legge i contatori del sito già esistenti (Analytics Engine, `conta()`) con l'API SQL di Cloudflare, senza una seconda
+  raccolta (risposta alla richiesta in bacheca `20261219-1754`), e dal database account attivi, nuovi, ritorno dopo 1, 7
+  e 30 giorni, partite scritte. Periodi 7, 30, 90 giorni con confronto; quattro CSV, ogni esportazione nel registro.
+  Nuovo: `blob8` dispositivo della visita (`dispositivoDa`, lo user agent non si salva); migrazione 0009
+  `user_activity_days` (un giorno per account quando apre l'app, 13 mesi in pulizia). Ospiti come persone: spenti finché
+  non c'è il banner del consenso (B2). Documento `docs/backoffice/03-statistiche.md`; punto A6 per il legale.
+  - Prove: 1922 di unità, 0 fallite; 66 del database; e2e della console passa (schermata `06-statistiche.png`).
+  - Serve da Sergio: dopo la pubblicazione, «migra» (0009) e il segreto `CF_STATISTICHE_TOKEN` (Account Analytics: Read).
+  - Non verificato: la lettura vera da Analytics Engine (da qui `api.cloudflare.com` non è raggiungibile: provata con
+    risposte finte); il dispositivo sulla TV vera.
