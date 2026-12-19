@@ -36,7 +36,10 @@ Stato: fatta sul ramo `claude/project-thread-9crsjx` (19/12/2026), da unire con 
 
 ## Come si accende in produzione (passi di Sergio)
 
-1. GitHub › Actions › «Database» › Run workflow › azione **migra** (porta il database alla 0008).
+0. Il ramo si unisce al ramo pubblicato (il sito si aggiorna da solo). Finché la migrazione 0008 non c'è, `/admin/`
+   risponde con un errore e il resto del sito non cambia; la pulizia notturna salta le tabelle che mancano.
+1. GitHub › Actions › «Database» › Run workflow › azione **migra** (porta il database alla 0008). L'azione esiste
+   solo dopo che il flusso aggiornato è arrivato su `main`.
 2. Cloudflare › Workers › `simulatorhub` › Impostazioni › Variabili e segreti › aggiungi il segreto
    **`BACKOFFICE_CHIAVE`** (almeno 32 caratteri a caso; tienilo in un posto sicuro).
 3. Apri `https://desco.games/admin/`, scrivi la chiave, crea la passkey (impronta, volto o PIN). Poi aggiungi una
