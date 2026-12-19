@@ -173,6 +173,25 @@ test('dama: il computer «bravo» risponde in fretta e prende quando può vincer
   assert.deepEqual(inizio(), s.board);
 });
 
+test('dama: il computer avanti non ripete la stessa posizione per la terza volta (audit del 18/12/2026)', () => {
+  // Due dame bianche contro una dama nera. Senza sapere delle posizioni già viste il computer «normale» sceglieva solo
+  // 4,3 → 5,2; qui quella posizione è già comparsa due volte, e la terza chiuderebbe la partita in patta (FID 1.1.10).
+  const board = damiera({ '3,2': 'B', '4,3': 'B', '7,0': 'N' });
+  const dopo = esegui(board, mosse(board, 0).find((m) => m.path.join() === `${i(4, 3)},${i(5, 2)}`)).board;
+  const k = `1${dopo.map((p) => p || '.').join('')}`;
+  const s = { ...stato(board), quiete: 10, viste: { [`0${board.map((p) => p || '.').join('')}`]: 1, [k]: 2 } };
+  // la vista dice quali posizioni possono tornare (pubbliche: le vede anche la TV), non quelle che non tornano più
+  const altra = `0${damiera({ '2,1': 'b', '3,2': 'B', '4,3': 'B', '7,0': 'N' }).map((p) => p || '.').join('')}`;
+  const v = dama.view({ ...s, viste: { ...s.viste, [altra]: 2 } }, 0);
+  assert.equal(v.viste[k], 2);
+  assert.equal(v.viste[altra], undefined);
+  for (const x of [0, 0.5, 0.999]){
+    const m = chooseMove(dama.view(s, 0), dama.legal(s, 0), { level: 'normale', rnd: () => x });
+    assert.equal(m.type, 'muovi');
+    assert.notEqual(m.path.join(), `${i(4, 3)},${i(5, 2)}`, 'la mossa che ripete la posizione per la terza volta');
+  }
+});
+
 // ---------- regia del tavolo (13 §5): il momento, le prese, la dama, la TV ----------
 const { default: ui, titoloPresa, pezzoHTML } = await import('../../games/dama/ui.js');
 /** Lo stato come lo manda il tavolo a chi siede al posto seat (null: la TV). */

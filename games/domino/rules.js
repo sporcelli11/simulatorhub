@@ -21,6 +21,9 @@
 // - Si gioca a 100 punti in due (o a coppie), a 61 in tre o in quattro.
 // - Variante riconosciuta: comincia chi ha il doppio più alto, e lo deve giocare (opzione `apertura`: 'doppio').
 // REGOLE (pagat, Draw): come sopra, ma
+// - tessere a testa: «2 players get 7 tiles each, 3 players get 7 tiles each, 4 players get 6 tiles each» (riletto
+//   sulla pagina il 18/12/2026; prima qui erano 5 in tre e in quattro come nel blocco, senza fonte). Nel mucchio ne
+//   restano 14, 7 o 4.
 // - chi non può o non vuole giocare pesca dal mucchio, e continua a pescare finché gioca una tessera o nel mucchio ne
 //   restano due. Le ultime due tessere del mucchio non si pescano: con due sole tessere chi non può giocare passa.
 // - È permesso pescare anche avendo una tessera buona, e pescare ancora dopo averne trovata una.
@@ -32,7 +35,6 @@
 // - Quale gioco di base: quale dei due sia il più comune i riassunti riletti non lo dicono (non riletto). Qui il
 //   predefinito è `gioco` 'pesca' (il mucchio da cui si pesca è il domino che si gioca di solito in casa: scelta del
 //   tavolo, NON confermata da una fonte); 'blocco' è l'altro.
-// - Tessere a testa nel gioco con la pesca: non riletto. Qui come nel blocco (7 in due, 5 in tre o in quattro).
 // - Punti del gioco bloccato con la pesca: la fonte dice «vari modi». Qui come nel blocco: chi ha meno punti segna la
 //   somma degli altri meno i suoi; a pari per il minimo nessuno segna. Le tessere rimaste nel mucchio non contano
 //   (non riletto: la fonte parla solo delle tessere in mano).
@@ -63,8 +65,8 @@ const ZERO_SEED = '0'.repeat(32);
 export const TESSERE = Object.freeze(Array.from({ length: 7 }, (_, a) => Array.from({ length: 7 - a }, (_, k) => `${a}-${a + k}`)).flat());
 /** Le ultime tessere del mucchio che non si pescano (gioco con la pesca). */
 export const RISERVA = 2;
-/** Tessere a testa. */
-export const aTesta = (n) => (n === 2 ? 7 : 5);
+/** Tessere a testa (pagat): a blocco 7 in due, 5 in tre o in quattro; con la pesca 7 in due o in tre, 6 in quattro. */
+export const aTesta = (n, gioco = 'blocco') => (gioco === 'pesca' ? (n === 4 ? 6 : 7) : (n === 2 ? 7 : 5));
 /** I due numeri di una tessera. */
 export const numeri = (t) => [Number(t[0]), Number(t[2])];
 export const punti = (t) => Number(t[0]) + Number(t[2]);
@@ -93,7 +95,7 @@ export function tesseraDiApertura(mani){
 }
 
 function nuovaMano(s, rng){
-  const sacco = shuffle(TESSERE, rng), k = aTesta(s.n);
+  const sacco = shuffle(TESSERE, rng), k = aTesta(s.n, s.options.gioco);
   s.mani = Array.from({ length: s.n }, (_, p) => sacco.slice(p * k, (p + 1) * k));
   s.mucchio = sacco.slice(s.n * k);
   s.rng = rng.state();

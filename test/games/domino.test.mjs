@@ -26,9 +26,9 @@ test('domino: 28 tessere tutte diverse, 168 punti, sette doppi', () => {
   assert.equal(punti('3-5'), 8);
 });
 
-test('domino: distribuzione, sette a testa in due, cinque in tre e in quattro; il resto nel mucchio', () => {
-  assert.deepEqual([2, 3, 4].map(aTesta), [7, 5, 5]);
-  for (const [n, k, resto] of [[2, 7, 14], [3, 5, 13], [4, 5, 8]]) for (const gioco of ['pesca', 'blocco']){
+test('domino: distribuzione (pagat): a blocco sette a testa in due, cinque in tre e in quattro; il resto nel mucchio', () => {
+  assert.deepEqual([2, 3, 4].map((n) => aTesta(n, 'blocco')), [7, 5, 5]);
+  for (const [n, k, resto, gioco] of [[2, 7, 14, 'pesca'], [3, 7, 7, 'pesca'], [4, 6, 4, 'pesca'], [2, 7, 14, 'blocco'], [3, 5, 13, 'blocco'], [4, 5, 8, 'blocco']]){
     const s = domino.setup({ seats: n, options: { gioco, punti: 100, apertura: 'sorte' }, rng: createRng(seedOf(n)) });
     assert.equal(s.mani.length, n);
     assert.ok(s.mani.every((m) => m.length === k));
@@ -41,6 +41,17 @@ test('domino: distribuzione, sette a testa in due, cinque in tre e in quattro; i
   assert.throws(() => createMatch(domino, { seats: 5, seed: seedOf(1) }), RuleError);
   assert.throws(() => createMatch(domino, { seats: 2, seed: seedOf(1), options: { punti: 75 } }), RuleError);
   assert.deepEqual(createMatch(domino, { seats: 2, seed: seedOf(1) }).options, { gioco: 'pesca', punti: 100, apertura: 'sorte' });
+});
+
+test('domino con la pesca (pagat, Draw Dominoes): sette tessere a testa in due e in tre, sei in quattro', () => {
+  // audit del 18/12/2026: con la pesca il motore dava 5 tessere in tre e in quattro, come nel gioco a blocco
+  assert.deepEqual([2, 3, 4].map((n) => aTesta(n, 'pesca')), [7, 7, 6]);
+  for (const [n, k] of [[2, 7], [3, 7], [4, 6]]){
+    const m = createMatch(domino, { seats: n, seed: seedOf(40 + n), options: { gioco: 'pesca' } });
+    assert.deepEqual(m.state().mani.map((x) => x.length), Array(n).fill(k));
+    assert.equal(m.view(null).mucchio, 28 - n * k);
+    assert.equal(m.view(0).pescabili, 28 - n * k - RISERVA);
+  }
 });
 
 test('domino: chi comincia a sorte gioca la tessera che vuole, da un lato solo; non pesca e non passa', () => {
@@ -317,7 +328,7 @@ test('domino: 240 partite intere computer contro computer, tutti i livelli, semp
       if (s.phase === 'gioco'){
         for (let p = 0; p < n; p++) if (p !== t) assert.deepEqual(m.legal(p), []);
         assert.ok(m.legal(t).length > 0);
-        if (s.options.gioco === 'blocco') assert.equal(s.mucchio.length, 28 - n * aTesta(n));
+        if (s.options.gioco === 'blocco') assert.equal(s.mucchio.length, 28 - n * aTesta(n, 'blocco'));
         else assert.ok(s.mucchio.length >= RISERVA);
       } else {
         if (s.smazzata !== vista){
