@@ -2913,3 +2913,18 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   (corsa dei cavalli), la Smorfia di casa; riserve Ti vitti, Piattino, Smorfie barese e romana. Pagina privata per
   Sergio con schermate vere di oggi e disegni: https://claude.ai/artifact/S7r2cU7hAK4WGnd5uEGdJo. Proposta: prima Napoli,
   Sicilia e il Morto. Nessun codice cambiato: si aspetta la scelta di Sergio. Ramo `claude/project-thread-2qhy95`.
+- Passo 135 (19/12, sera). **Smorfia nella Tombola, il Morto e il Mamone nel Cucù** (proposta consigliata del passo 134,
+  in attesa della scelta di Sergio; solo sul ramo `claude/project-thread-2qhy95`, niente sul sito).
+  - Tombola: opzione del tavolo `smorfia` (napoletana predefinita, siciliana, solo il numero; `regola: false`).
+    `games/tombola/smorfie.js` (le due Smorfie, numeri in lettere, effetti: al 90 la carta trema, al 25 nevica) e
+    `figure-smorfia.js` (69 figure disegnate in SVG, piatte, da zero). Sulla TV esce la carta con la figura e il nome
+    nel dialetto e in italiano; sul telefono di chi estrae «Leggi agli altri: Novanta: ’a paura!». Smorfia di famiglia:
+    senza nome le figure volgari, di morte violenta, di malattia o di denaro (prova in
+    `test/games/tombola-smorfie.test.mjs`). Le grafie vengono da Wikipedia: da rileggere su un libro prima del lancio.
+  - Cucù: `mamone` (il 3 di bastoni fa perdere una vita, una fonte) e `morto` (Bari): chi è fuori è un «Fantasma», chiama
+    un vivo con una frase (3 per mano) o dice «mi ha risposto»; il vivo risponde dal telefono o conferma, e cede una
+    vita; con l'ultima vita cede anche carta e posto nel giro. Mazziere escluso, con due vivi non vale. Il computer non
+    chiama e non conferma. Entrambe spente di base.
+  - Prove: 1928 verdi; e2e di Tombola e Cucù verdi; il Morto visto nel browser solo sulla TV (targhetta «Fantasma»):
+    il telefono del fantasma e del vivo chiamato sono provati solo nelle prove automatiche. Non verificato: telefoni
+    veri, iPhone, TV vera.

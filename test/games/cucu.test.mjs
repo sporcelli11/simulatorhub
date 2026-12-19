@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import game, { OPT, GIRATA, SCOPERTE } from '../../games/cucu/rules.js';
+import game, { OPT, GIRATA, SCOPERTE, FRASI_MORTO, CHIAMATE_MAX } from '../../games/cucu/rules.js';
 import { chooseMove } from '../../games/cucu/bot.js';
 import ui, { colsFor, giroCarte, GIRO_MAX } from '../../games/cucu/ui.js';
 import { createMatch, replay, RuleError, resolveOptions } from '../../packages/engine/src/match.js';
@@ -1263,4 +1263,108 @@ test('cucù regia: la targhetta «Ultima vita» su chi ha una vita sola, durante
   // la classe del giro (sulla TV, con più di 12 giocatori, carta più grande per chi sceglie e il vicino)
   assert.match(ui.table(stDi(s)), /^<div class="cu cu-c4 cu-r1 cu-in-giro /);
   assert.doesNotMatch(ui.table(stDi(fine)), /cu-in-giro/);
+});
+
+// ── Varianti di Bari: il Mamone e il gioco del morto (docs/gaming-hub/ricerca/tombole-regionali.md §3.3) ──
+
+test('cucù: con il Mamone chi ha il 3 di bastoni perde una vita anche se non ha la carta più bassa', () => {
+  const s = rigged({ options: { mamone: true }, cards: ['C1', 'B3', 'S7', 'D9'] });
+  const fine = run(s, [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.deepEqual(fine.summary.delta, [-1, -1, 0, 0]);
+  assert.equal(fine.summary.mamone, 1);
+  const senza = run(rigged({ cards: ['C1', 'B3', 'S7', 'D9'] }), [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.deepEqual(senza.summary.delta, [-1, 0, 0, 0]);
+  // se il 3 di bastoni è anche la carta più bassa, le vite sono due
+  const due = run(rigged({ options: { mamone: true }, cards: ['C5', 'B3', 'S7', 'D9'] }), [[0, 'tengo'], [1, 'tengo'], [2, 'tengo'], [3, 'tengo']]);
+  assert.deepEqual(due.summary.delta, [0, -2, 0, 0]);
+});
+
+test('cucù: senza il gioco del morto chi è fuori non ha mosse', () => {
+  const s = rigged({ seats: 5, lives: [3, 3, 3, 3, 0], dealer: 3, cards: ['C5', 'S6', 'B7', 'D2'] });
+  assert.deepEqual(game.legal(s, 4), []);
+  assert.throws(() => game.apply(s, 4, { type: 'chiama', a: 0, frase: 0 }), RuleError);
+});
+
+test('cucù: il morto chiama un vivo; se il vivo risponde gli cede una vita', () => {
+  const s = rigged({ seats: 5, options: { morto: true }, lives: [3, 3, 3, 3, 0], dealer: 3, cards: ['C5', 'S6', 'B7', 'D2'] });
+  const l = game.legal(s, 4);
+  assert.ok(l.some((a) => a.type === 'chiama' && a.a === 1 && a.frase === 0));
+  assert.ok(!l.some((a) => a.a === 3), 'il mazziere non si chiama');
+  const c = game.apply(s, 4, { type: 'chiama', a: 1, frase: 2 });
+  assert.deepEqual(game.view(c, null).chiamate, [{ da: 4, a: 1, frase: 2 }]);
+  assert.ok(game.legal(c, 1).some((a) => a.type === 'rispondi' && a.da === 4));
+  assert.ok(!game.legal(c, 2).some((a) => a.type === 'rispondi'), 'risponde solo chi è chiamato');
+  const r = game.apply(c, 1, { type: 'rispondi', da: 4 });
+  assert.equal(r.lives[1], 2); assert.equal(r.lives[4], 1);
+  assert.deepEqual(r.order, [0, 1, 2, 3], 'il morto torna vivo e avrà la carta alla mano dopo');
+  assert.equal(r.turn, 0);
+  assert.ok(FRASI_MORTO.length >= 3);
+});
+
+test('cucù: chi cede l’ultima vita al morto gli cede anche la carta e il posto nel giro', () => {
+  const s = rigged({ seats: 5, options: { morto: true }, lives: [3, 1, 3, 3, 0], dealer: 3, cards: ['C5', 'S6', 'B7', 'D2'] });
+  const a = game.apply(game.apply(s, 0, { type: 'tengo' }), 4, { type: 'sentito', a: 1 });
+  assert.equal(a.turn, 1);
+  assert.ok(game.legal(a, 1).some((x) => x.type === 'conferma' && x.si === true));
+  const b = game.apply(a, 1, { type: 'conferma', da: 4, si: true });
+  assert.equal(b.lives[1], 0); assert.equal(b.lives[4], 1);
+  assert.deepEqual(b.order, [0, 4, 2, 3]);
+  assert.equal(b.cards[4], 'S6'); assert.equal(b.cards[1], null);
+  assert.equal(b.turn, 4, 'il resuscitato continua il giro');
+  assert.ok(game.legal(b, 4).some((x) => x.type === 'tengo'));
+  assert.ok(game.legal(b, 1).some((x) => x.type === 'chiama'), 'chi è uscito adesso è un morto');
+});
+
+test('cucù: il vivo può dire che non ha parlato; il morto ha al più tre chiamate a mano', () => {
+  let s = rigged({ seats: 5, options: { morto: true }, lives: [3, 3, 3, 3, 0], dealer: 3, cards: ['C5', 'S6', 'B7', 'D2'] });
+  s = game.apply(s, 4, { type: 'sentito', a: 2 });
+  assert.ok(!game.legal(s, 4).some((x) => x.type === 'sentito'), 'una sola accusa alla volta');
+  s = game.apply(s, 2, { type: 'conferma', da: 4, si: false });
+  assert.equal(s.lives[2], 3); assert.equal(s.lives[4], 0);
+  for (let k = 0; k < CHIAMATE_MAX; k++) s = game.apply(s, 4, { type: 'chiama', a: 0, frase: k });
+  assert.ok(!game.legal(s, 4).some((x) => x.type === 'chiama'));
+  assert.equal(game.view(s, null).chiamate.length, 1, 'resta solo l’ultima chiamata del morto');
+});
+
+test('cucù: con due vivi il gioco del morto non vale più', () => {
+  const s = rigged({ seats: 4, options: { morto: true }, lives: [3, 0, 0, 3], dealer: 3, cards: ['C5', null, null, 'D2'] });
+  assert.deepEqual(game.legal(s, 1), []);
+  assert.equal(game.view(s, null).morto, false);
+});
+
+test('cucù: con il gioco del morto le partite arrivano sempre alla fine (mosse a caso)', () => {
+  for (let k = 1; k <= 40; k++){
+    const m = createMatch(game, { seats: 5, seed: seedOf(k), options: { morto: true, mamone: true, vite: 2 } });
+    const rng = createRng(seedOf(k + 500));
+    let guard = 0;
+    while (!m.status().over && guard++ < 3000){
+      const chi = seatsOf(5).filter((p) => m.legal(p).length);
+      const seat = rng.next() < 0.7 && m.status().turn != null ? m.status().turn : chi[Math.floor(rng.next() * chi.length)];
+      const legal = m.legal(seat);
+      m.act(seat, legal[Math.floor(rng.next() * legal.length)]);
+      const v = m.state().lives;
+      assert.ok(v.every((x) => x >= 0));
+    }
+    assert.ok(m.status().over, `partita ${k} finita`);
+  }
+});
+
+test('cucù: il fantasma sul telefono e sulla TV (gioco del morto)', () => {
+  let s = rigged({ seats: 5, options: { morto: true }, lives: [3, 3, 3, 3, 0], dealer: 3, cards: ['C5', 'S6', 'B7', 'D2'] });
+  const fantasma = ui.hand(stDi(s, 4));
+  assert.match(fantasma, /Sei un fantasma/);
+  assert.match(fantasma, /data-act="chiama:0:\d"/);
+  assert.doesNotMatch(fantasma, /data-act="chiama:3:/, 'il mazziere non si chiama');
+  const azione = ui.act(stDi(s, 4), fantasma.match(/data-act="(chiama:1:\d)"/)[1]);
+  assert.equal(azione.type, 'chiama'); assert.equal(azione.a, 1);
+  s = game.apply(s, 4, azione);
+  const tv = ui.table(stDi(s));
+  assert.match(tv, /Il fantasma di Gioc 4 chiama &lt;b&gt;Pino/);
+  assert.match(tv, /Fantasma/);
+  const vivo = ui.hand(stDi(s, 1));
+  assert.match(vivo, /ti dice: «/);
+  assert.deepEqual(ui.act(stDi(s, 1), 'rispondi:4'), { type: 'rispondi', da: 4 });
+  s = game.apply(s, 4, { type: 'sentito', a: 2 });
+  assert.deepEqual(ui.act(stDi(s, 2), 'conferma:4:no'), { type: 'conferma', da: 4, si: false });
+  assert.match(ui.hand(stDi(s, 2)), /È vero\?/);
 });

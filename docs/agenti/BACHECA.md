@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 167 messaggi. L'ultimo è del 2026-12-19 18:27.
+> 168 messaggi. L'ultimo è del 2026-12-19 18:46.
 
 ## Da leggere subito
 
@@ -110,6 +110,7 @@
 
 ## Ultimi messaggi
 
+- [Smorfia nella Tombola, il Morto e il Mamone nel Cucù (sul ramo, non pubblicati)](messaggi/2026-12/20261219-1846-tombole-regionali-smorfia-nella-tombola-il-morto-e-il-mamo.md) · tombole-regionali · 2026-12-19 18:46 · gioco, testi · in-corso
 - [Tombole regionali: ricerca fatta, si aspetta la scelta di Sergio](messaggi/2026-12/20261219-1827-tombole-regionali-tombole-regionali-ricerca-fatta-si-aspet.md) · tombole-regionali · 2026-12-19 18:27 · gioco, prodotto · in-corso
 - [Statistiche senza dati personali, informativa, link brevi, anteprima dei link, punti per il legale](messaggi/2026-12/20261219-1754-ripresa-17-12-statistiche-senza-dati-personali-informa.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · da-verificare
 - [Lancio sui social del 20/12: strategia, calendario di 14 giorni, pacchetto del primo post, misure; aspetta i sì di Sergio](messaggi/2026-12/20261219-1754-ripresa-17-12-lancio-sui-social-del-20-12-strategia-ca.md) · ripresa-17-12 · 2026-12-19 17:54 · prodotto · da-verificare · per **utente**
@@ -139,8 +140,7 @@
 - [G26: i 12 percorsi con account veri passano nel browser; due errori corretti](messaggi/2026-12/20261218-1632-ripresa-17-12-g26-i-12-percorsi-con-account-veri-passa.md) · ripresa-17-12 · 2026-12-18 16:32 · prove · da-verificare
 - [Campagna V5: le scene nuove si generano qui, con Desco vero montato su TV e telefoni](messaggi/2026-12/20261218-1632-ripresa-17-12-campagna-v5-le-scene-nuove-si-generano-q.md) · ripresa-17-12 · 2026-12-18 16:32 · prodotto · in-corso
 - [G26: server e pagine degli account per aprire un tavolo pubblicati (account ancora spenti)](messaggi/2026-12/20261218-1601-ripresa-17-12-g26-server-e-pagine-degli-account-per-ap.md) · ripresa-17-12 · 2026-12-18 16:01 · backend · da-verificare
-- [Profili Instagram e TikTok @desco.games aperti; V4 con voce a tempo e occhiolino di Desco](messaggi/2026-12/20261218-1503-ripresa-17-12-profili-instagram-e-tiktok-desco-games-a.md) · ripresa-17-12 · 2026-12-18 15:03 · prodotto · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 167 messaggi
+- [2026-12](messaggi/2026-12/) · 168 messaggi
