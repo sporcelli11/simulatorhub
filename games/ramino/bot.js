@@ -4,13 +4,17 @@
 //   solo a volte); con l'apertura a 50 la prende quando la regola lo permette (si può usare subito per costruzione);
 // - per l'apertura a 50 cerca giochi e attacchi che arrivino ai punti (cercaApertura delle regole) e li prepara uno alla
 //   volta, poi apre;
-// - se con le carte che ha può calare tutto tranne lo scarto, lo fa e chiude (closeInHandPlan della Scala 40);
+// - se può chiudere in questo turno lo fa: con poche carte cerca una fila di calate e attacchi, jolly compreso
+//   (pianoChiusura del computer della Scala 40; audit del 18/12/2026); con tante, se può calare tutto tranne lo scarto
+//   (closeInHandPlan della Scala 40);
 // - poi cala i giochi più lunghi («bravo»: quelli che tolgono più punti dalla mano), attacca le carte che si attaccano
 //   (il jolly solo se deve), riprende i jolly;
-// - scarta la carta che serve meno: la più alta tra quelle senza compagne vicine («facile» scarta spesso a caso).
+// - scarta la carta che serve meno: la più alta tra quelle senza compagne vicine («facile» scarta spesso a caso); se un
+//   altro ha 3 carte o meno, non quella che si attacca in tavola (gliela darebbe per chiudere).
 // Non si blocca mai: se un piano non riesce più, scarta; se deve usare la carta del pozzo per aprire, rifà il piano da
 // capo (riprende in mano ciò che ha preparato).
 import { face, isJolly, cardPoints, closeInHandPlan, meldsFrom, attachOptions } from '../scala-40/rules.js';
+import { pianoChiusura } from '../scala-40/bot.js';
 import { cercaApertura } from './rules.js';
 
 const of = (legal, type) => legal.filter((a) => a.type === type);
@@ -35,11 +39,18 @@ function usefulness(id, hand){
   return u;
 }
 
-function bestDiscard(legal, hand, level, rnd){
+/** C'è un altro, ancora in gioco, con 3 carte o meno che può prendere lo scarto (per attaccarlo e magari chiudere)? */
+const qualcunoVicino = (view) => (view.handCounts || []).some((n, p) => p !== view.seat && !view.out?.[p] && n > 0 && n <= 3 && (view.opened?.[p] || !(view.soglia > 0)));
+/** Lo scarto: la carta più alta tra quelle senza compagne vicine, mai il jolly («facile» spesso a caso). Se un altro è
+ *  vicino a chiudere, non la carta che si attacca a un gioco in tavola: dal pozzo gliela regalerebbe (audit del
+ *  18/12/2026). */
+function bestDiscard(legal, hand, level, rnd, view = {}){
   const list = of(legal, 'scarta');
   if (!list.length) return null;
   if (level === 'facile' && rnd() < 0.6) return list[Math.floor(rnd() * list.length)];
-  const score = (a) => cardPoints(a.card) - usefulness(a.card, hand) * 6 - (isJolly(a.card) ? 1000 : 0);
+  const vicino = qualcunoVicino(view);
+  const regalo = (c) => vicino && (view.melds || []).some((m) => attachOptions(m, c).length > 0);
+  const score = (a) => cardPoints(a.card) - usefulness(a.card, hand) * 6 - (isJolly(a.card) ? 1000 : 0) - (regalo(a.card) ? 40 : 0);
   return list.reduce((best, a) => (score(a) > score(best) ? a : best), list[0]);
 }
 
@@ -58,7 +69,7 @@ function preparaApertura(view, legal, level, rnd){
   const plan = cercaApertura(pool, view.melds, opzioni) || (of(legal, 'scarta').length ? null : cercaApertura(pool, view.melds, { ...opzioni, budget: 50000 }));
   const mv = plan?.length ? mossaDi(legal, plan[0]) : null;
   if (mv) return mv;
-  const scarta = bestDiscard(legal, pool, level, rnd);
+  const scarta = bestDiscard(legal, pool, level, rnd, view);
   if (scarta) return scarta;
   // deve aprire con la carta del pozzo e il piano preparato non arriva più ai punti: si riprende tutto e si ricomincia
   return legal.find((a) => a.type === 'togli' && a.i === 0) || legal[0];
@@ -77,9 +88,11 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
     const tallone = draws.find((a) => a.da === 'tallone');
     if (pozzo && (level !== 'facile' || rnd() < 0.5)){
       if (view.soglia > 0 || !tallone) return pozzo;
-      // apertura libera: la carta del pozzo serve se fa un gioco con la mano o si attacca in tavola
-      const top = view.pozzo, con = [...hand, top];
-      const fa = meldsFrom(con, top).some((m) => m.cards.some((c) => c.id === top));
+      // apertura libera: la carta del pozzo serve se fa un gioco con la mano che si può calare lasciando la carta da
+      // scartare (minKeep), o se si attacca in tavola. Senza il conto delle carte che restano due computer con un tris
+      // possibile in tre carte si passavano lo scarto per sempre (audit del 18/12/2026)
+      const top = view.pozzo, con = [...hand, top], keep = view.minKeep ?? 1;
+      const fa = meldsFrom(con, top).some((m) => m.cards.some((c) => c.id === top) && con.length - m.cards.length >= keep);
       const attacca = (view.melds || []).some((m) => attachOptions(m, top).length);
       if (fa || (attacca && !isJolly(top))) return pozzo;
     }
@@ -90,6 +103,12 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
   if (apri) return apri;
   if (view.soglia > 0 && !view.opened[view.seat]) return preparaApertura(view, legal, level, rnd);
 
+  // chiudere in questo turno, se si può: con poche carte anche attaccando (il jolly compreso)
+  if (level !== 'facile' && (view.minKeep ?? 1) <= 1 && hand.length <= 8){
+    const piano = pianoChiusura(hand, view.melds || [], { keep: view.minKeep ?? 1, vietata: view.vietata || null, deve: view.must || null });
+    const mv = piano?.length ? mossaDi(legal, piano[0]) : null;
+    if (mv) return mv;
+  }
   // calare tutto tranne lo scarto e chiudere, se si può
   const cala = of(legal, 'cala');
   if (cala.length && level !== 'facile' && !view.must && (view.minKeep ?? 1) <= 1){
@@ -115,5 +134,5 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
   const sost = of(legal, 'sostituisci');
   if (sost.length && level !== 'facile') return sost[0];
   if (cala.length) return cala[0];
-  return bestDiscard(legal, hand, level, rnd) || legal[0];
+  return bestDiscard(legal, hand, level, rnd, view) || legal[0];
 }
