@@ -14,6 +14,7 @@
 90-errori-del-tavolo#c61a9a47,Tavolo (server) · errori e nomi,errore,Troppi codici sbagliati: chiedi al capotavola.,,
 90-errori-del-tavolo#ccf88071,Tavolo (server) · errori e nomi,errore,"Il codice è sbagliato, oppure il posto è ancora collegato a un altro telefono.",,
 90-errori-del-tavolo#d6e64348,Tavolo (server) · errori e nomi,errore,Questo posto è già collegato a un telefono: non puoi prenderlo.,,
+90-errori-del-tavolo#56e88f4e,Tavolo (server) · errori e nomi,frase,Questo gioco adesso è in pausa. Scegline un altro.,,
 90-errori-del-tavolo#96d13c0f,Tavolo (server) · errori e nomi,errore,Messaggio non valido.,,
 90-errori-del-tavolo#e9135774,Tavolo (server) · errori e nomi,errore,Solo i giocatori possono presentarsi al tavolo.,,
 90-errori-del-tavolo#7625ba4b,Tavolo (server) · errori e nomi,errore,Questo nome non va bene: scegline un altro.,,compare 2 volte
@@ -28,6 +29,7 @@
 90-errori-del-tavolo#faa3763f,Tavolo (server) · errori e nomi,errore,Questo gioco non c’è.,,compare 2 volte
 90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 14 volte
 90-errori-del-tavolo#b558a286,Tavolo (server) · errori e nomi,errore,La sfida del giorno si gioca da soli contro il computer.,,
+90-errori-del-tavolo#4f5633ff,Tavolo (server) · errori e nomi,errore,La sfida di oggi è in pausa. Gioca una partita normale.,,
 90-errori-del-tavolo#05e3732d,Tavolo (server) · errori e nomi,errore,In questo gioco non c’è il computer.,,
 90-errori-del-tavolo#46899954,Tavolo (server) · errori e nomi,errore,Il tavolo è pieno.,,
 90-errori-del-tavolo#18ff39fd,Tavolo (server) · errori e nomi,errore,Questo computer non è al tavolo.,,compare 2 volte

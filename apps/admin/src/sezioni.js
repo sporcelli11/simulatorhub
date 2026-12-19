@@ -7,7 +7,8 @@ export const SEZIONI = [
   { id: 'panoramica', titolo: 'Panoramica', segno: '◆', attiva: true, disegna: panoramica },
   { id: 'statistiche', titolo: 'Statistiche', segno: '▤', attiva: true, disegna: statistiche,
     operazioni: [{ testo: 'Scarica le statistiche (CSV)' }, { testo: 'Campagne e provenienza' }, { testo: 'Account attivi e ritorno' }] },
-  { id: 'giochi', titolo: 'Giochi', segno: '♠', fase: 3 },
+  { id: 'giochi', titolo: 'Giochi', segno: '♠', attiva: true, disegna: giochi,
+    operazioni: [{ testo: 'Metti in pausa un gioco' }, { testo: 'Nascondi un gioco' }, { testo: 'Cambia nome o frase di un gioco' }] },
   { id: 'account', titolo: 'Account e ospiti', segno: '☺', fase: 4 },
   { id: 'tavoli', titolo: 'Tavoli e partite', segno: '▣', fase: 5 },
   { id: 'impostazioni', titolo: 'Impostazioni', segno: '⚙', fase: 6 },
@@ -222,6 +223,89 @@ async function statistiche(){
   return el('div.blocco', {},
     testa('Statistiche', 'Contatori del sito senza dati personali e numeri del database.', scelte, csvMenu),
     corpo);
+}
+
+// --- Giochi -----------------------------------------------------------------------------------------------------------
+
+const STATI_GIOCO = [['acceso', 'Acceso'], ['nascosto', 'Nascosto'], ['pausa', 'In pausa']];
+const ETICHETTE_GIOCO = [['', 'Nessuna'], ['nuovo', 'Nuovo'], ['consigliato', 'Consigliato'], ['stagione', 'Di stagione']];
+const SPIEGA_STATO = {
+  acceso: 'Si vede nel catalogo e si gioca.',
+  nascosto: 'Non si vede nel catalogo. I tavoli aperti e i link continuano.',
+  pausa: 'Non si vede e non si comincia nessuna partita nuova. Le partite in corso finiscono.',
+};
+
+async function giochi(){
+  const corpo = el('div');
+  let elenco = [];
+  const cambia = async (g, cambio, messaggio) => {
+    try {
+      await api(`/api/admin/giochi/${encodeURIComponent(g.id)}`, { metodo: 'PATCH', corpo: cambio });
+      avviso(messaggio);
+    } catch (e){ avviso(testoErrore(e), 'errore'); }
+    await carica();
+  };
+  async function scegliStato(g, nuovo, select){
+    if (nuovo === g.stato) return;
+    const nome = g.nome || g.codice.nome;
+    if (nuovo === 'pausa'){
+      const ok = await conferma({ titolo: `Mettere in pausa ${nome}?`, testo: `${SPIEGA_STATO.pausa} Lo riaccendi quando vuoi.`, azione: 'Metti in pausa' });
+      if (!ok){ select.value = g.stato; return; }
+    }
+    await cambia(g, { stato: nuovo }, nuovo === 'acceso' ? `${nome} è di nuovo acceso.` : nuovo === 'pausa' ? `${nome} è in pausa.` : `${nome} è nascosto.`);
+  }
+  function modifica(g){
+    const nome = el('input.campo', { type: 'text', maxLength: 40, value: g.nome || g.codice.nome });
+    const frase = el('textarea.campo.area', { maxLength: 200, rows: 3 }, g.frase || g.codice.frase);
+    const ordine = el('input.campo', { type: 'number', min: 1, max: 999, value: g.ordine ?? g.codice.ordine });
+    const salva = el('button.btn', { type: 'button' }, 'Salva');
+    const no = el('button.btn.secondario', { type: 'button' }, 'Annulla');
+    const torna = el('button.btn.secondario', { type: 'button' }, 'Torna come nel codice');
+    const d = el('dialog.dialogo', {}, el('h2', {}, `Cambia ${g.codice.nome}`),
+      el('label.etichetta', {}, 'Nome', nome), el('p.nota', {}, `Nel codice: ${g.codice.nome}`),
+      el('label.etichetta', {}, 'Frase del catalogo', frase), el('p.nota', {}, 'Si scrive con «si» o un ruolo: «Ognuno ha 3 carte».'),
+      el('label.etichetta', {}, `Posto nello scaffale ${g.scaffale}`, ordine), el('p.nota', {}, `Nel codice: ${g.codice.ordine}. Numeri più bassi vengono prima.`),
+      el('div.azioni', {}, torna, no, salva));
+    const chiudi = () => { d.close(); d.remove(); };
+    no.addEventListener('click', chiudi);
+    d.addEventListener('cancel', (e) => { e.preventDefault(); chiudi(); });
+    salva.addEventListener('click', async () => {
+      const n = Number(ordine.value);
+      if (!nome.value.trim() || !frase.value.trim() || !Number.isInteger(n) || n < 1 || n > 999){ avviso('Controlla nome, frase e posto: nessuno può restare vuoto.', 'errore'); return; }
+      chiudi();
+      await cambia(g, { nome: nome.value.trim(), frase: frase.value.trim(), ordine: n }, 'Salvato. Sul sito si vede entro un minuto.');
+    });
+    torna.addEventListener('click', async () => { chiudi(); await cambia(g, { nome: null, frase: null, ordine: null }, 'Tornato come nel codice.'); });
+    document.body.append(d);
+    d.showModal();
+    nome.focus();
+  }
+  async function carica(){
+    try { elenco = (await api('/api/admin/giochi')).giochi; }
+    catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); return; }
+    const SCAFFALI_ORDINE = ['classici', 'natale', 'tavolo'];
+    const pronti = elenco.filter((g) => g.prontoNelCodice)
+      .sort((a, b) => SCAFFALI_ORDINE.indexOf(a.categoria) - SCAFFALI_ORDINE.indexOf(b.categoria) || (a.ordine ?? a.codice.ordine) - (b.ordine ?? b.codice.ordine));
+    const spenti = pronti.filter((g) => g.stato !== 'acceso').length;
+    corpo.replaceChildren(
+      el('div.tessere', {},
+        tessera('Giochi', pronti.length, [['accesi', pronti.length - spenti], ['nascosti o in pausa', spenti]]),
+        tessera('Partite scritte in 30 giorni', pronti.reduce((s, g) => s + g.partite30, 0))),
+      el('section.riquadro', {},
+        tabella([
+          { titolo: 'Gioco', valore: (g) => el('div', {}, el('strong', {}, g.nome || g.codice.nome), g.nome ? el('div.tenue', {}, `nel codice: ${g.codice.nome}`) : null, g.frase ? el('div.tenue', {}, 'frase cambiata') : null) },
+          { titolo: 'Scaffale', valore: (g) => g.scaffale },
+          { titolo: 'Posto', valore: (g) => numero(g.ordine ?? g.codice.ordine), classe: 'num' },
+          { titolo: 'Stato', valore: (g) => { const sel = el('select.campo', { 'aria-label': `Stato di ${g.codice.nome}`, title: SPIEGA_STATO[g.stato] }, STATI_GIOCO.map(([v, t]) => el('option', { value: v, selected: v === g.stato }, t))); sel.addEventListener('change', () => scegliStato(g, sel.value, sel)); return sel; } },
+          { titolo: 'Etichetta', valore: (g) => { const sel = el('select.campo', { 'aria-label': `Etichetta di ${g.codice.nome}` }, ETICHETTE_GIOCO.map(([v, t]) => el('option', { value: v, selected: v === (g.etichetta || '') }, t))); sel.addEventListener('change', () => cambia(g, { etichetta: sel.value || null }, 'Etichetta salvata.')); return sel; } },
+          { titolo: 'Partite (30 g)', valore: (g) => numero(g.partite30), classe: 'num' },
+          { titolo: 'Minuti medi', valore: (g) => (g.minuti30 == null ? '–' : String(g.minuti30).replace('.', ',')), classe: 'num' },
+          { titolo: '', valore: (g) => el('button.btn.piccolo.secondario', { type: 'button', on: { click: () => modifica(g) } }, 'Cambia') },
+        ], pronti, { vuota: 'Nessun gioco.' }),
+        el('p.nota', {}, 'Acceso: ', SPIEGA_STATO.acceso, ' Nascosto: ', SPIEGA_STATO.nascosto, ' In pausa: ', SPIEGA_STATO.pausa, ' I cambi arrivano sul sito entro un minuto. Regole, varianti e disegni restano nel codice.')));
+  }
+  await carica();
+  return el('div.blocco', {}, testa('Giochi', 'Che cosa si vede nel catalogo di Desco e che cosa si gioca.'), corpo);
 }
 
 // --- Registro --------------------------------------------------------------------------------------------------------

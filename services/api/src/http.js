@@ -64,8 +64,11 @@ export function rispostaErrore(e, rif){
 export function conIntestazioni(risposta, { https = false } = {}){
   // le risposte di fetch possono avere intestazioni immutabili: se serve si ricopia
   let r = risposta;
-  try { for (const [k, v] of Object.entries(INTESTAZIONI_API)) r.headers.set(k, v); }
-  catch { r = new Response(risposta.body, risposta); for (const [k, v] of Object.entries(INTESTAZIONI_API)) r.headers.set(k, v); }
+  // una risposta pubblica uguale per tutti (GET /api/catalogo) tiene la sua cache: mai una risposta con dati di qualcuno
+  const pubblica = /^public,/.test(risposta.headers.get('cache-control') || '') && !risposta.headers.has('set-cookie');
+  const metti = (x) => { for (const [k, v] of Object.entries(INTESTAZIONI_API)) if (!(pubblica && k === 'cache-control')) x.headers.set(k, v); };
+  try { metti(r); }
+  catch { r = new Response(risposta.body, risposta); metti(r); }
   if (https) r.headers.set('strict-transport-security', HSTS);
   return r;
 }

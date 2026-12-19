@@ -3061,3 +3061,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   computer-asino, telefono-trentuno).
 - Non verificato: TV vera, Chromium 94, iPhone. Prossimo: il sì di Sergio per pubblicare; poi Quiz, Mimi, Nomi cose
   città, Gioco dell'oca; Cucù di Campli e mazzi regionali.
+- Passo 139 (20/12, notte). **Backoffice, fase 3: giochi dalla console.** Sezione «Giochi»: stato (acceso, nascosto,
+  in pausa), nome, frase, posto nello scaffale, etichetta (Nuovo, Consigliato, Di stagione). Migrazione 0010
+  `game_settings`; `GET /api/catalogo` pubblica con un minuto di cache; l'hub applica i cambi (`catalogo-vivo.js`,
+  `applicaImpostazioni` in `games/catalog.js`); il tavolo rifiuta partite nuove di un gioco in pausa e lascia finire
+  quelle in corso. Documento `docs/backoffice/04-giochi.md`. Prove: unità verdi, 67 del database, e2e della console con
+  il catalogo del sito. Serve «migra» dopo la pubblicazione. Non verificato sul sito vero.

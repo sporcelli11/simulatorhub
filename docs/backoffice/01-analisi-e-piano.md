@@ -152,4 +152,6 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
 - 19/12: fase 1 fatta (accesso con passkey, registro, panoramica con i numeri che esistono): [`02-accesso.md`](02-accesso.md).
   Pubblicata il 19/12; Sergio ha lanciato la migrazione, messo `BACKOFFICE_CHIAVE` e creato la passkey dal telefono
   Android (L2 fatto su Android; iPhone e computer non provati).
-- 19/12: fase 2 fatta (statistiche): [`03-statistiche.md`](03-statistiche.md).
+- 19/12: fase 2 fatta (statistiche): [`03-statistiche.md`](03-statistiche.md). Pubblicata; Sergio ha messo la
+  migrazione e il token e vede le visite.
+- 19/12: fase 3 fatta (giochi: pausa, nascosto, nome, frase, posto, etichetta): [`04-giochi.md`](04-giochi.md).

@@ -5,7 +5,7 @@
 // «Entra con un codice», «Il tuo mazzo», «Come funziona». Solo HTML: gli eventi sono in main.js. I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE, in ogni data (richiesta dell'utente, 04/12/2026): la
 // stagione delle feste cambia solo le decorazioni (stellina sul logo e accanto a «Natale»).
 // Testi (09 §2): un'azione = icona + una o due parole, i numeri con l'icona, niente paragrafi sugli schermi.
-import { CATALOG, SCAFFALI, SCAFFALI_PRONTI, FAMIGLIE, MAZZI, gameInfo, giochiDi, tintaDi, durataTesto } from '../../../games/catalog.js';
+import { CATALOG, SCAFFALI, SCAFFALI_PRONTI, FAMIGLIE, MAZZI, ETICHETTE, gameInfo, giochiDi, tintaDi, durataTesto } from '../../../games/catalog.js';
 import { cardHTML, backHTML, deckPickerHTML, esc } from './cards.js';
 import { ICON, LOGO } from './icons.js';
 import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato, sezioneHTML } from './dati.js';
@@ -95,9 +95,11 @@ function tile(g, apre = false){
   const mio = leggiCammino(ricordo), giocate = mio.giochi[g.id] || 0, vinte = mio.vinteGiochi?.[g.id] || 0;
   const timbro = giocate ? `<span class="timbro${vinte ? ' timbro-vinto' : ''}" aria-hidden="true">${vinte ? `${ICON.coppa}<b>${vinte}</b>` : ICON.spunta}</span>` : '';
   const mioTesto = giocate ? `. ${vinte ? `Vinto ${vinte} ${vinte === 1 ? 'volta' : 'volte'}` : 'Già giocato'}` : '';
-  return `<a class="gioco" href="#/gioco/${g.id}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${numeri}${apri} data-nav aria-label="${g.name}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}${mioTesto}">
+  // l'etichetta messa dalla console (Nuovo, Consigliato, Di stagione): solo nel catalogo
+  const etichetta = g.stato === 'gioca' && ETICHETTE[g.etichetta] ? `<span class="gioco-etichetta" data-etichetta="${g.etichetta}">${ETICHETTE[g.etichetta]}</span>` : '';
+  return `<a class="gioco" href="#/gioco/${g.id}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${numeri}${apri} data-nav aria-label="${g.name}${etichetta ? `, ${ETICHETTE[g.etichetta].toLowerCase()}` : ''}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}${mioTesto}">
     <span class="gioco-fascia" aria-hidden="true">${mazzettoHTML(g)}</span>${timbro}
-    <span class="gioco-nome">${g.name}</span>${dati}${livello}
+    <span class="gioco-nome">${g.name}</span>${etichetta}${dati}${livello}
   </a>`;
 }
 const scaffaleDi = (id) => SCAFFALI.find((s) => s.id === id);
