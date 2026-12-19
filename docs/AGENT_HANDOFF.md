@@ -2980,3 +2980,9 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
     lo blocca): sparisce quando Sergio lo spegne nel pannello.
   - Non verificato: dove Cloudflare tiene i contatori di Analytics Engine (non è documentato); il banner su iPhone e
     sulla TV vera; il testo del banner non l'ha ancora riletto un legale.
+- Passo 139 (19/12, sera). **Punto di ripartenza dopo l'agente «ripresa-17-12»** (finito i crediti mentre salvava).
+  Stato raccolto in `docs/lancio/ripartenza-19-12.md`: dov'è il lavoro, i passi di Sergio in ordine, che cosa resta
+  agli agenti, che cosa non è verificato. Le 97 generazioni di Higgsfield dal 17 al 19/12 (193 MB) copiate nei file
+  privati del progetto, `campagna/archivio-17-19-12/` (`index.html`, `INDICE.md`); i montaggi finiti (film 1 v8,
+  film 3, animazioni, caroselli) non c'erano: erano nel computer dell'agente. Nessun credito speso, nessun file
+  cancellato su Higgsfield. Solo documenti: nessuna prova cambiata.

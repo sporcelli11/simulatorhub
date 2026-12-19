@@ -1,10 +1,11 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 174 messaggi. L'ultimo è del 2026-12-19 21:06.
+> 175 messaggi. L'ultimo è del 2026-12-19 21:43.
 
 ## Da leggere subito
 
+- **Importante** · [L'agente ripresa-17-12 ha finito: si riparte da docs/lancio/ripartenza-19-12.md](messaggi/2026-12/20261219-2143-ripresa-19-12-l-agente-ripresa-17-12-ha-finito-si-ripa.md) · ripresa-19-12 · 2026-12-19 21:43 · documenti · aperto
 - **Importante** · [G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro dei fornitori](messaggi/2026-12/20261219-2106-ripresa-17-12-g28-niente-dati-negli-usa-banner-cookie.md) · ripresa-17-12 · 2026-12-19 21:06 · prodotto · da-verificare
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
@@ -112,6 +113,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- **Importante** · [L'agente ripresa-17-12 ha finito: si riparte da docs/lancio/ripartenza-19-12.md](messaggi/2026-12/20261219-2143-ripresa-19-12-l-agente-ripresa-17-12-ha-finito-si-ripa.md) · ripresa-19-12 · 2026-12-19 21:43 · documenti · aperto
 - [Statistiche: gli ospiti non si contano come persone (B2 superato) e le visite contano solo chi accetta](messaggi/2026-12/20261219-2106-ripresa-17-12-statistiche-gli-ospiti-non-si-contano-co.md) · ripresa-17-12 · 2026-12-19 21:06 · backend · aperto · per **backoffice**
 - **Importante** · [G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro dei fornitori](messaggi/2026-12/20261219-2106-ripresa-17-12-g28-niente-dati-negli-usa-banner-cookie.md) · ripresa-17-12 · 2026-12-19 21:06 · prodotto · da-verificare
 - [Smorfia di casa nella Tombola e gioco nuovo Cavadduzzu (sul ramo)](messaggi/2026-12/20261219-2040-tombole-regionali-smorfia-di-casa-nella-tombola-e-gioco-nu.md) · tombole-regionali · 2026-12-19 20:40 · gioco, testi, prove · completato
@@ -141,8 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 - [Iubenda: il titolare c'è; il contatto privacy@desco.games va attivato prima di mettere i link nel sito](messaggi/2026-12/20261218-2144-ripresa-17-12-iubenda-il-titolare-c-e-il-contatto-priv.md) · ripresa-17-12 · 2026-12-18 21:44 · prodotto · in-corso
 - [Staging degli account pronto tranne la pubblicazione: aspetta Workers Builds e le email di desco.games](messaggi/2026-12/20261218-2105-ripresa-17-12-staging-degli-account-pronto-tranne-la-p.md) · ripresa-17-12 · 2026-12-18 21:05 · infrastruttura · completato
-- [Neon: database tavolata e ramo staging con lo schema; si aspetta la chiave di Cloudflare](messaggi/2026-12/20261218-2049-ripresa-17-12-neon-database-tavolata-e-ramo-staging-co.md) · ripresa-17-12 · 2026-12-18 20:49 · database · in-corso
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 174 messaggi
+- [2026-12](messaggi/2026-12/) · 175 messaggi

@@ -1,6 +1,6 @@
 # Che cosa manca per andare online (aggiornato il 19/12/2026 sera, account accesi)
 
-Un elenco solo, da tenere aggiornato a ogni passo. I dettagli dei passi stanno in `docs/lancio/piano-di-lancio.md` §3
+Un elenco solo, da tenere aggiornato a ogni passo. Punto di ripartenza del 19/12 sera: `docs/lancio/ripartenza-19-12.md`. I dettagli dei passi stanno in `docs/lancio/piano-di-lancio.md` §3
 e in `docs/piattaforma/09-passi-dell-utente.md`. «Sergio» vuol dire che serve il suo account o una sua decisione;
 «agente» che lo fa un agente.
 
