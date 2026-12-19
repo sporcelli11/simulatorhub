@@ -2784,3 +2784,12 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   verificati: TV vera, Chromecast, telefoni veri, iPhone, la targhetta in Chromium 94. Caso raro: una partita in corso
   al momento della pubblicazione con una mano già chiusa dalla regola vecchia non supera il controllo del mazzo
   sigillato.
+- Passo 128 (19/12, giorno). **Burraco «mazzo» e un'icona sola in alto.** Sergio ha confermato la regola di base dello
+  stallo e ha chiesto «togli tallone, metti peschi dal mazzo»: nel Burraco tutti i testi visibili dicono «mazzo»
+  («Ora peschi dal mazzo», «Mazzo finito», l'opzione «Il prossimo pesca dal mazzo», guida, giro di prova); il glossario
+  della skill `scrittura-desco` lo dice. Scala 40 e Ramino dicono ancora «tallone»; gli identificatori interni
+  (`'tallone'`, `bu-tallone`) restano. In alto c'è un solo tondo, il profilo (`tondoProfilo` in `apps/hub/src/menu.js`):
+  «Accedi» con gli account accesi, «Profilo» da entrati, «I tuoi progressi» con gli account spenti e sulla TV. Niente
+  animale né livello: l'animale arriverà più avanti (Sergio). Prova `test/tools/testi.test.mjs` aggiornata (usava il
+  testo del vecchio tondo). Commit `cdb309c`. Prove: 1884, 0 fallite; `tools/e2e/hub-account.mjs` passa. Non
+  verificati: TV vera, telefoni veri, iPhone. Fuori dal repository: film 3 con le cinque battute montato e mandato.

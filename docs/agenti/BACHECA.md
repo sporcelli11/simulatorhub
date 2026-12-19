@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 154 messaggi. L'ultimo è del 2026-12-19 01:32.
+> 155 messaggi. L'ultimo è del 2026-12-19 13:13.
 
 ## Da leggere subito
 
@@ -34,6 +34,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Da verificare
 
+- [Burraco dice «mazzo»; in alto un'icona sola, il profilo](messaggi/2026-12/20261219-1313-ripresa-17-12-burraco-dice-mazzo-in-alto-un-icona-sola.md) · ripresa-17-12 · 2026-12-19 13:13 · frontend · da-verificare
 - [Burraco: la mano non finisce più dopo due turni; fine mano sulla TV, carte uguali e carta pescata in vista](messaggi/2026-12/20261219-0132-ripresa-17-12-burraco-la-mano-non-finisce-piu-dopo-due.md) · ripresa-17-12 · 2026-12-19 01:32 · gioco · da-verificare
 - [Audit di tutti i giochi con giocatori esperti: 5 rapporti, regole e computer corretti](messaggi/2026-12/20261219-0123-ripresa-17-12-audit-di-tutti-i-giochi-con-giocatori-es.md) · ripresa-17-12 · 2026-12-19 01:23 · gioco · da-verificare
 - [L'account come in ogni piattaforma (G27): Accedi, Registrati, Password dimenticata, Profilo; la TV senza accesso](messaggi/2026-12/20261219-0109-ripresa-17-12-l-account-come-in-ogni-piattaforma-g27-a.md) · ripresa-17-12 · 2026-12-19 01:09 · frontend · da-verificare
@@ -106,6 +107,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Burraco dice «mazzo»; in alto un'icona sola, il profilo](messaggi/2026-12/20261219-1313-ripresa-17-12-burraco-dice-mazzo-in-alto-un-icona-sola.md) · ripresa-17-12 · 2026-12-19 13:13 · frontend · da-verificare
 - [Burraco: la mano non finisce più dopo due turni; fine mano sulla TV, carte uguali e carta pescata in vista](messaggi/2026-12/20261219-0132-ripresa-17-12-burraco-la-mano-non-finisce-piu-dopo-due.md) · ripresa-17-12 · 2026-12-19 01:32 · gioco · da-verificare
 - [Audit di tutti i giochi con giocatori esperti: 5 rapporti, regole e computer corretti](messaggi/2026-12/20261219-0123-ripresa-17-12-audit-di-tutti-i-giochi-con-giocatori-es.md) · ripresa-17-12 · 2026-12-19 01:23 · gioco · da-verificare
 - [L'account come in ogni piattaforma (G27): Accedi, Registrati, Password dimenticata, Profilo; la TV senza accesso](messaggi/2026-12/20261219-0109-ripresa-17-12-l-account-come-in-ogni-piattaforma-g27-a.md) · ripresa-17-12 · 2026-12-19 01:09 · frontend · da-verificare
@@ -135,8 +137,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · completato
 - [Campagna: i tre video con le registrazioni vere rimontati (0 crediti), aspettano Sergio e il dominio](messaggi/2026-12/20261217-1520-ripresa-17-12-campagna-i-tre-video-con-le-registrazion.md) · ripresa-17-12 · 2026-12-17 15:20 · prodotto · completato
 - [Marchio «Desco»: ricerca su TMview fatta, nessun marchio vivo in Italia e UE nelle classi dei giochi](messaggi/2026-12/20261217-1216-ripresa-17-12-marchio-desco-ricerca-su-tmview-fatta-ne.md) · ripresa-17-12 · 2026-12-17 12:16 · documenti · completato
-- [Informativa e termini veri per chi gioca senza account; /screen/ e /controller/ fuori dal sito](messaggi/2026-12/20261217-1154-ripresa-17-12-informativa-e-termini-veri-per-chi-gioca.md) · ripresa-17-12 · 2026-12-17 11:54 · frontend, testi, infrastruttura · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 154 messaggi
+- [2026-12](messaggi/2026-12/) · 155 messaggi
