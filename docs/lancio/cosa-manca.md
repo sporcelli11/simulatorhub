@@ -1,4 +1,4 @@
-# Che cosa manca per andare online (aggiornato il 19/12/2026, account accesi)
+# Che cosa manca per andare online (aggiornato il 19/12/2026 sera, account accesi)
 
 Un elenco solo, da tenere aggiornato a ogni passo. I dettagli dei passi stanno in `docs/lancio/piano-di-lancio.md` §3
 e in `docs/piattaforma/09-passi-dell-utente.md`. «Sergio» vuol dire che serve il suo account o una sua decisione;
@@ -9,7 +9,7 @@ Si va online in due tempi:
 1. **Lancio del sito con gli account spenti**, come è oggi desco.games: si gioca da ospite, il tavolo si apre dalla
    TV o dal computer e i telefoni entrano con il codice o il QR.
 2. **Account accesi in produzione** (G26, G27): «Accedi», «Registrati», il tavolo con gli amici aperto da chi ha un
-   account. Oggi gli account sono accesi solo sullo staging.
+   account. Accesi su desco.games dal 19/12/2026: i due tempi sono diventati uno.
 
 ## Già fatto
 
@@ -35,10 +35,10 @@ Nel codice non manca niente di bloccante. Mancano questi passi:
 |---|---|---|---|---|
 | 1.1 | Sergio | Prove sui dispositivi veri (piano §3 C): TV con il browser e QR, due telefoni, un iPhone, un invito da un'altra rete | 30 min | Sì |
 | 1.2 | Sergio | Ricevitore Cast: indirizzo `https://desco.games/?ricevitore=cast` e «Publish» nella console di Google Cast (piano §3 A3) | 15 min più l'attesa di Google | No: senza, i video mostrano la TV con il browser |
-| 1.3 | Sergio | Pannello Cloudflare: Web Analytics e Zaraz spenti sul dominio; che cosa scrive Workers Logs (c'è l'IP?) | 5 min | Sì, per l'informativa |
+| 1.3 | Sergio | Pannello Cloudflare: Web Analytics e Zaraz spenti sul dominio; che cosa scrive Workers Logs (c'è l'IP?). Il 19/12 lo script di Web Analytics arriva nella pagina (la CSP lo blocca): Web Analytics è acceso | 5 min | Sì, per l'informativa |
 | 1.4 | Sergio | Giorno del primo post e via alla campagna | una scelta | Sì |
 | 1.5 | Agente, poi Sergio | Strategia social e carosello di lancio (in corso), stima dei crediti di Higgsfield da approvare | | Sì |
-| 1.6 | Sergio | Sentire un legale sui minori che giocano da ospiti e sulle persone generate con l'AI nei film (G25) | | Consigliato prima del lancio pubblico |
+| 1.6 | Sergio | Sentire un legale sulle persone generate con l'AI nei film (G25). Minori: deciso il 19/12, giocano tutti, per registrarsi 14 anni | | Consigliato prima dei film con persone generate |
 
 ## 2. Account accesi in produzione (accesi il 19/12/2026)
 
@@ -50,17 +50,15 @@ B11 sullo staging e prima della rilettura di un legale: i due rischi restano ape
 | 2.1 | Sergio | Prova con un telefono vero, **ora su desco.games**: registrazione, conferma dell'email, accesso, «Password dimenticata?», tavolo con gli amici, cambio dell'email, cancellazione dell'account | Da fare |
 | 2.2 | Agente | Neon `production`: migrazioni 0001-0007 (la 0007 è il sesso), ruolo dell'app con la password generata nello script, 28 giochi e 65 prodotti; Hyperdrive «tavolata-produzione» senza cache | Fatto |
 | 2.3 | Agente | Segreti del Worker di produzione (AUTH_SECRET, CANCELLAZIONI_CHIAVE, SFIDA_SEGRETO, TURNSTILE_SECRET_KEY), widget Turnstile «Desco», email da noreply@desco.games | Fatto |
-| 2.3b | Sergio | Backup e pulizia di notte (`.github/workflows/database.yml`): su GitHub l'ambiente «produzione» con il segreto `MIGRATION_DATABASE_URL` e la variabile `PULIZIA_ATTIVA=si`. Senza, un account non confermato non si cancella dopo 7 giorni, come invece dicono informativa e termini. L'agente non può: l'API di GitHub gli risponde 403 | Da fare |
+| 2.3b | Sergio | Backup e pulizia di notte (`.github/workflows/database.yml`): su GitHub l'ambiente «produzione» con il segreto `MIGRATION_DATABASE_URL` e la variabile `PULIZIA_ATTIVA=si`. Senza, un account non confermato non si cancella dopo 7 giorni, come invece dicono informativa e termini | Fatto il 19/12: pulizia provata (run 50496860024). Backup ancora spento (`BACKUP_ATTIVO`, R2) |
 | 2.4 | Agente | Iubenda: Turnstile, «Registrazione diretta» con email, password, nome, cognome, data di nascita, sesso, nazione, città, dati di utilizzo. Neon, email di Cloudflare e HIBP non si possono aggiungere con il piano di oggi (servizi personalizzati: piano superiore); sono scritti in «I tuoi dati in breve» | Fatto, con questo limite |
-| 2.5 | LEG, poi un legale | Termini d'uso completi (`apps/hub/src/termini.js`, `docs/legale/termini-d-uso.md` con le fonti e i punti da far rileggere); i termini di Iubenda chiedono il piano Advanced | Testo fatto; rilettura di un legale da fare |
+| 2.5 | LEG, poi un legale | Termini d'uso completi (`apps/hub/src/termini.js`, `docs/legale/termini-d-uso.md` con le fonti e i punti da far rileggere); i termini di Iubenda chiedono il piano Advanced | Testo fatto; il 19/12 un amico legale di Sergio dice che per ora va bene (a voce). Aggiunti l'indirizzo del titolare (Trani) e «giocano tutti, per registrarsi 14 anni» |
 | 2.6 | Sergio | Il via | Dato il 19/12 |
 | 2.7 | Agente | `ACCOUNTS=accesi` e `TAVOLI_GIURISDIZIONE=eu` in produzione, prove sul sito pubblicato (`/api/stato` dice «accesi», registrazione con il sesso, termini senza «Bozza») | Fatto (commit `6209320`) |
 | 2.8 | Agente | Documenti della piattaforma che parlano ancora dei codici al posto della password (02, 04, 05, 06, 09) | Da fare |
 
-Rischi aperti: nessuna prova con un telefono vero sul sito pubblicato; termini e informativa non riletti da un legale
-(indirizzo del titolare, art. 7 del D.Lgs. 70/2003; minori tra 14 e 18 anni; il campo «sesso» e il principio dei dati
-minimi); pulizia di notte spenta finché Sergio non fa il passo 2.3b; nessuno strumento per sospendere un account
-(oggi si farebbe a mano sul database).
+Rischi aperti: nessuna prova con un telefono vero sul sito pubblicato; termini e informativa con un parere solo a voce;
+backup del database spento; nessuno strumento per sospendere un account (oggi si farebbe a mano sul database).
 
 ## Non verificato
 
