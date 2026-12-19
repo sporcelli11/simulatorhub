@@ -408,6 +408,10 @@ button.bt.entra-codice { width: auto; padding: 0 var(--spazio-2); gap: .5rem; }
 .gioco-livello { position: absolute; top: .5rem; right: .5rem; padding: .125rem .5rem; border-radius: var(--r-pillola); background: rgba(10, 70, 61, .85); color: var(--avorio); font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); }
 .gioco-livello[data-livello="facile"] { color: var(--ok); }
 .gioco { position: relative; }
+/* etichetta dalla console (backoffice, fase 3): Nuovo, Consigliato, Di stagione */
+.gioco-etichetta { position: absolute; top: .5rem; left: .5rem; padding: .125rem .5rem; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-1)/1.3 var(--font-testi); }
+.gioco-etichetta[data-etichetta="stagione"] { background: var(--avorio); }
+.timbro ~ .gioco-etichetta { left: 2.5rem; }
 .senza-computer { margin-top: var(--spazio-2); text-align: center; color: var(--testo-2); }
 /* scheda contro il computer (scelta D8): «Inizia» resta in vista in fondo allo schermo */
 .prepara-computer > .bt[type="submit"] { position: sticky; bottom: calc(var(--spazio-2) + env(safe-area-inset-bottom)); z-index: 2; }

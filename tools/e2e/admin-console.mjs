@@ -108,6 +108,25 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll('.tabella tbody tr')].length === 1);
   await page.screenshot({ path: `${OUT}03-registro.png`, fullPage: true });
 
+  passo('giochi: Scopa in pausa, etichetta «Nuovo» alla Briscola; nel catalogo del sito si vede');
+  await page.click('a.voce[data-id="giochi"]');
+  await page.getByRole('heading', { name: 'Giochi', level: 1 }).waitFor();
+  page.once('dialog', () => {});
+  await page.selectOption('select[aria-label="Stato di Scopa"]', 'pausa');
+  await page.getByRole('button', { name: 'Metti in pausa' }).click();
+  await page.getByText('Scopa è in pausa.').waitFor();
+  await page.selectOption('select[aria-label="Etichetta di Briscola"]', 'nuovo');
+  await page.getByText('Etichetta salvata.').waitFor();
+  await page.screenshot({ path: `${OUT}07-giochi.png`, fullPage: true });
+  const hub = await ctx.newPage();
+  await hub.goto(`${SITO}/#/giochi`);
+  await hub.locator('a.gioco[data-game="briscola"] .gioco-etichetta', { hasText: 'Nuovo' }).waitFor({ timeout: 8000 });
+  assert.equal(await hub.locator('a.gioco[data-game="scopa"]').count(), 0, 'Scopa in pausa non si vede');
+  await hub.screenshot({ path: `${OUT}08-catalogo-del-sito.png` });
+  await hub.close();
+  await page.selectOption('select[aria-label="Stato di Scopa"]', 'acceso');
+  await page.getByText('Scopa è di nuovo acceso.').waitFor();
+
   passo('sicurezza: accesso aperto e passkey');
   await page.click('a.voce[data-id="sicurezza"]');
   await page.getByRole('heading', { name: 'Sicurezza' }).waitFor();

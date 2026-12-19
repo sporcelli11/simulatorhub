@@ -273,3 +273,41 @@ test('statistiche: account attivi dall’app aperta e dalle partite, ritorno, pa
     assert.deepEqual(reg.map((v) => [v.azione, v.idOggetto]), [['statistiche.esportate', 'giorni']]);
   } finally { await a.chiudi(); }
 });
+
+test('giochi: pausa, nascosto, nome, frase, ordine ed etichetta dalla console; /api/catalogo pubblica; il tavolo legge la pausa; registro', async () => {
+  const a = await ambiente();
+  try {
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await b.json('/api/admin/giochi')).status, 401);
+    assert.equal((await attiva(b, aut)).status, 200);
+    const lista = (await b.json('/api/admin/giochi')).corpo.giochi;
+    const scopa = lista.find((g) => g.id === 'scopa');
+    assert.deepEqual([scopa.stato, scopa.nome, scopa.codice.nome], ['acceso', null, 'Scopa']);
+    const cambia = (id, corpo, extra = {}) => b.json(`/api/admin/giochi/${id}`, { metodo: 'PATCH', corpo, intestazioni: { ...ADMIN, ...extra } });
+    assert.equal((await b.json('/api/admin/giochi/scopa', { metodo: 'PATCH', corpo: { stato: 'pausa' } })).status, 403, 'senza l’intestazione della console no');
+    assert.equal((await cambia('scopa', { stato: 'spento' })).status, 400);
+    assert.equal((await cambia('scopa', { nome: '<script>' })).status, 400);
+    assert.equal((await cambia('non-esiste', { stato: 'pausa' })).status, 404);
+    assert.equal((await cambia('scopa', { stato: 'pausa' })).status, 200);
+    assert.equal((await cambia('briscola', { nome: 'Briscola dei nonni', etichetta: 'consigliato', ordine: 1 })).status, 200);
+    assert.equal((await cambia('burraco', { stato: 'nascosto' })).status, 200);
+    // pubblica, senza entrare, uguale per tutti e con la cache di un minuto
+    const pub = await a.browser().json('/api/catalogo');
+    assert.equal(pub.status, 200);
+    assert.equal(pub.r.headers.get('cache-control'), 'public, max-age=60');
+    assert.deepEqual(pub.corpo.giochi, { briscola: { stato: 'acceso', nome: 'Briscola dei nonni', etichetta: 'consigliato' }, burraco: { stato: 'nascosto' }, scopa: { stato: 'pausa' } }, 'ordine 1 è quello del codice: non è un cambio');
+    // il tavolo
+    const { giochiInPausa, dimenticaPausa } = await import('../../services/api/src/catalogo.js');
+    dimenticaPausa();
+    assert.deepEqual([...await giochiInPausa(a.env, { runtime: 'node' })], ['scopa']);
+    // si torna come nel codice: la riga sparisce
+    assert.equal((await cambia('burraco', { stato: 'acceso' })).status, 200);
+    assert.equal((await a.t.admin(`SELECT count(*)::int AS n FROM game_settings WHERE game_id = 'burraco'`)).rows[0].n, 0);
+    assert.equal((await cambia('briscola', { nome: null, etichetta: null })).status, 200);
+    assert.equal((await a.t.admin(`SELECT count(*)::int AS n FROM game_settings WHERE game_id = 'briscola'`)).rows[0].n, 0);
+    const reg = (await b.json('/api/admin/registro?azione=gioco')).corpo.voci.map((v) => [v.azione, v.idOggetto]).reverse();
+    assert.deepEqual(reg, [['gioco.pausa', 'scopa'], ['gioco.modificato', 'briscola'], ['gioco.nascosto', 'burraco'], ['gioco.acceso', 'burraco'], ['gioco.modificato', 'briscola']]);
+    const voce = (await b.json('/api/admin/registro?azione=gioco.pausa')).corpo.voci[0];
+    assert.deepEqual(voce.dettaglio, { campi: ['state'], prima: { state: 'acceso' }, dopo: { state: 'pausa' } });
+  } finally { await a.chiudi(); }
+});

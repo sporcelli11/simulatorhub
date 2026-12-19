@@ -16,6 +16,8 @@
 import { createTable, handle, stateFor, tick, presence, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, SVEGLIA, PENDING } from './table.js';
 import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
+
+const PAUSA_SERVE = new Set(['gioco', 'via', 'ancora', 'sfida']);
 import { conta, campagnaDa, testoCampagna } from '../../api/src/statistiche.js';
 
 export const INTESTAZIONE_UTENTE = 'x-desco-utente';
@@ -198,7 +200,9 @@ export class Table {
       if (!(await this.load())) return;
       let msg; try { msg = JSON.parse(message); } catch { return; }
       const att = ws.deserializeAttachment() || {};
-      const r = await handle(this.table, att, msg, { games: GAMES, online: this.online(), leghe: this.leghe, schermi: this.schermi, segretoSfida: this.env?.SFIDA_SEGRETO || '' });
+      // giochi in pausa dalla console (backoffice, fase 3): si leggono solo quando si sceglie un gioco o si dà il via
+      const pausa = PAUSA_SERVE.has(msg?.t) ? await (await import('../../api/src/catalogo.js')).giochiInPausa(this.env).catch(() => null) : null;
+      const r = await handle(this.table, att, msg, { games: GAMES, online: this.online(), leghe: this.leghe, schermi: this.schermi, segretoSfida: this.env?.SFIDA_SEGRETO || '', pausa });
       ws.serializeAttachment(att);
       if (!r.ok){ try { ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg })); } catch { /* */ } }
       if (r.risposta){ try { ws.send(JSON.stringify(r.risposta)); } catch { /* */ } }

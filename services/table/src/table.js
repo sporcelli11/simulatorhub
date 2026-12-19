@@ -562,7 +562,9 @@ function iniziaPartita(table, games, now){
 
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
  *  online: id dei giocatori collegati (per le mosse di servizio); senza, le mosse di servizio sono del capotavola. */
-export async function handle(table, att, msg, { games, now = Date.now(), online, leghe = null, schermi = null, segretoSfida = '' } = {}){
+/** Un gioco messo in pausa dalla console (backoffice, fase 3): niente partite nuove; quelle in corso finiscono. */
+export const IN_PAUSA = 'Questo gioco adesso è in pausa. Scegline un altro.';
+export async function handle(table, att, msg, { games, now = Date.now(), online, leghe = null, schermi = null, segretoSfida = '', pausa = null } = {}){
   if (!msg || typeof msg !== 'object') return fail('messaggio', 'Messaggio non valido.');
   table.touchedAt = now;
   if (msg.t === 'ciao'){
@@ -636,6 +638,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       const g = games[msg.game];
       if (!g) return fail('gioco', 'Questo gioco non c’è.');
+      if (pausa?.has(msg.game)) return fail('pausa', IN_PAUSA);
       try { table.options = resolveOptions(g.rules, msg.options || {}); } catch (e){ return fail('variante', e.message); }
       table.game = msg.game; table.phase = 'salotto'; table.match = null;
       if (!g.bot) table.members = table.members.filter((m) => !m.bot);
@@ -648,6 +651,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (humans(table).length !== 1) return fail('sfida', 'La sfida del giorno si gioca da soli contro il computer.');
       const giorno = giornoDi(now), game = giocoSfida(giorno);
       if (!games[game]?.bot) return fail('gioco', 'Questo gioco non c’è.');
+      if (pausa?.has(game)) return fail('pausa', 'La sfida di oggi è in pausa. Gioca una partita normale.');
       table.game = game; table.options = resolveOptions(games[game].rules, {}); table.phase = 'salotto'; table.match = null;
       table.members = table.members.filter((m) => !m.bot);
       const name = BOT_NAMES.find((n) => nomeLibero(table, n) === n) || nomeLibero(table, 'Computer');
@@ -731,6 +735,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.phase === 'partita') return fail('iniziata', 'C’è già una partita in corso.');
       const g = games[table.game];
       if (!g) return fail('gioco', 'Scegli prima un gioco.');
+      if (pausa?.has(table.game)) return fail('pausa', IN_PAUSA);
       const n = table.members.length;
       if (!seatsAllowed(g.rules, n)) return fail('giocatori', seatsMessage(g.rules, n));
       if (table.mescola) return { ok: true, changed: false };   // il via c'è già: si aspettano i numeri

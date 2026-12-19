@@ -113,4 +113,7 @@
 20-catalogo#732dbd34,Catalogo · Backgammon,frase del gioco,"Si lanciano due dadi e si portano le 15 pedine nella propria casa. Poi si fanno uscire tutte, prima dell’avversario.",,
 20-catalogo#c3f614ea,Catalogo · Diecimila,nome,Diecimila,,
 20-catalogo#d0a9a1ce,Catalogo · Diecimila,frase del gioco,"Si lanciano i sei dadi, si tengono quelli che danno punti e si decide se rilanciare gli altri. Se un lancio non dà punti, si perde il turno.",,
+20-catalogo#77d84de8,Catalogo · ETICHETTE,etichetta,Nuovo,,
+20-catalogo#de822f3c,Catalogo · ETICHETTE,etichetta,Consigliato,,
+20-catalogo#3ff07ddf,Catalogo · ETICHETTE,etichetta,Di stagione,,
 20-catalogo#abbe75ad,Catalogo · durataTesto,etichetta,circa {1} minuti,,Lascia {1}: il programma ci mette un valore. {1} = n

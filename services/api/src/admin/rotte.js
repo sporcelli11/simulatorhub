@@ -10,6 +10,7 @@ import { segretoBuono } from '../config.js';
 import { ADMIN_ID, cookieSessione, cookieVia, uguali, tentativi } from './sessione.js';
 import { csv, rispostaCsv } from './csv.js';
 import { PERIODI, leggiContatori, leggiDatabase } from './statistiche.js';
+import { elencoGiochi, cambiaGioco, CAMBIO_GIOCO } from './giochi.js';
 
 const passkey = () => import('./passkey.js');
 const NOME = z.string().trim().min(1).max(40).regex(/^[^\x00-\x1f\x7f<>]+$/);
@@ -303,4 +304,6 @@ export const ROTTE_ADMIN = Object.freeze([
   { metodo: 'GET', percorso: '/api/admin/registro', ...adm, gestore: registro },
   { metodo: 'GET', percorso: '/api/admin/panoramica', ...adm, gestore: panoramica },
   { metodo: 'GET', percorso: '/api/admin/statistiche', ...adm, gestore: statistiche },
+  { metodo: 'GET', percorso: '/api/admin/giochi', ...adm, gestore: elencoGiochi },
+  { metodo: 'PATCH', percorso: '/api/admin/giochi/:id', ...adm, corpo: CAMBIO_GIOCO, gestore: cambiaGioco },
 ]);

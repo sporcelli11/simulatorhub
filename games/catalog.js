@@ -201,8 +201,30 @@ export const CATALOG = Object.freeze([
 
 export const gameInfo = (id) => CATALOG.find((g) => g.id === id) || null;
 
-/** I giochi di uno scaffale, nell'ordine dello scaffale. */
-export const giochiDi = (categoria) => CATALOG.filter((g) => g.categoria === categoria).sort((a, b) => a.ordine - b.ordine);
+/** I giochi di uno scaffale, nell'ordine dello scaffale. Senza quelli nascosti o in pausa dalla console. */
+export const giochiDi = (categoria) => CATALOG.filter((g) => g.categoria === categoria && !g.nascosto).sort((a, b) => a.ordine - b.ordine);
+
+// ---- Cambi dalla console (backoffice, fase 3; docs/backoffice/04-giochi.md) ----
+// GET /api/catalogo dà solo ciò che l'amministratore ha cambiato: { id: { stato, nome, frase, ordine, etichetta } }.
+// stato: 'acceso' | 'nascosto' (fuori dal catalogo, i link e i tavoli continuano) | 'pausa' (fuori e niente partite
+// nuove: lo rifiuta il tavolo). Un campo che manca torna al valore del codice. Le regole non cambiano mai da qui.
+export const ETICHETTE = Object.freeze({ nuovo: 'Nuovo', consigliato: 'Consigliato', stagione: 'Di stagione' });
+const ORIGINALI = new Map(CATALOG.map((g) => [g.id, { name: g.name, tagline: g.tagline, ordine: g.ordine }]));
+const testoBuono = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max && !/[\x00-\x1f\x7f<>]/.test(v);
+export function applicaImpostazioni(cambi){
+  const c = cambi && typeof cambi === 'object' ? cambi : {};
+  for (const g of CATALOG){
+    const o = ORIGINALI.get(g.id), x = c[g.id] && typeof c[g.id] === 'object' ? c[g.id] : {};
+    g.name = testoBuono(x.nome, 40) ? x.nome.trim() : o.name;
+    g.tagline = testoBuono(x.frase, 200) ? x.frase.trim() : o.tagline;
+    g.ordine = Number.isInteger(x.ordine) && x.ordine >= 1 && x.ordine <= 999 ? x.ordine : o.ordine;
+    g.etichetta = ETICHETTE[x.etichetta] ? x.etichetta : null;
+    g.nascosto = x.stato === 'nascosto' || x.stato === 'pausa';
+    g.pausa = x.stato === 'pausa';
+  }
+}
+/** I valori del codice (la console li mostra accanto a quelli cambiati). */
+export const originaleDi = (id) => ORIGINALI.get(id) || null;
 
 /** Tutti i giochi che si giocano, Classici prima e Natale dopo (l'ordine di ogni elenco dell'hub). */
 /** Gli scaffali dei giochi che si giocano, nell'ordine del menu. */

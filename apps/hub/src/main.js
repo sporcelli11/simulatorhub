@@ -10,6 +10,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import { installaInfo } from './info.js';
 import './cards.css';
 import { gameInfo } from '../../../games/catalog.js';
+import { avviaCatalogo } from './catalogo-vivo.js';
 import { GAMES } from '../../../games/index.js';
 import briscolaUI from '../../../games/briscola/ui.js';
 import tombolaUI from '../../../games/tombola/ui.js';
@@ -122,6 +123,8 @@ const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 // la stagione delle feste cambia solo le decorazioni (bordo, stellina, nastrino): MAI l'ordine, Classici sempre prima
 if (stagioneFeste()) document.documentElement.dataset.stagione = 'feste';
 installCardSymbols();
+// i cambi del catalogo dalla console, prima del primo disegno (catalogo-vivo.js); refresh è più sotto (dichiarata)
+avviaCatalogo(() => refresh());
 
 let conn = null;            // collegamento al tavolo corrente
 let shown = null;           // ultimo stato disegnato
