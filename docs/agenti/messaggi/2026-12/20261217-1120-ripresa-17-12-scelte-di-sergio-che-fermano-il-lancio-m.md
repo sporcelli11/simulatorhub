@@ -18,3 +18,5 @@ Dieci scelte, tutte in coordinamento.json con il documento che le spiega. Nuove 
 Sergio risponde alle dieci voci; il coordinatore aggiorna gli stati e sblocca i dipartimenti.
 
 > 2026-12-17 11:54 · stato «in-corso»: Decise il 17/12 (G25): dominio, titolare, Cloudflare, correzioni, film 1. Restano Iubenda, legale sui minori, iPhone, giorno del primo post, ricerca del marchio a mano.
+
+> 2026-12-19 13:18 · stato «in-corso»: 19/12: fatti Iubenda, marchio (TMview), dominio, Cloudflare Paid. Restano: legale (minori, persone generate, termini prima degli account), iPhone per la prova, giorno del primo post. Elenco unico: docs/lancio/cosa-manca.md.

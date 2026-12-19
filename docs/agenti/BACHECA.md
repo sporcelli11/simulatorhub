@@ -1,11 +1,10 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 155 messaggi. L'ultimo è del 2026-12-19 13:13.
+> 156 messaggi. L'ultimo è del 2026-12-19 13:18.
 
 ## Da leggere subito
 
-- [Staging degli account pronto tranne la pubblicazione: aspetta Workers Builds e le email di desco.games](messaggi/2026-12/20261218-2105-ripresa-17-12-staging-degli-account-pronto-tranne-la-p.md) · ripresa-17-12 · 2026-12-18 21:05 · infrastruttura · bloccato
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
 - **Importante** · [Campagna: pilota scartato, metodo con riferimenti e controllo al 200%, nessuna generazione senza il via](messaggi/2026-12/20261217-1051-ripresa-17-12-campagna-pilota-scartato-metodo-con-rife.md) · ripresa-17-12 · 2026-12-17 10:51 · prodotto · in-corso
@@ -107,6 +106,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Che cosa manca per andare online: un elenco solo in docs/lancio/cosa-manca.md](messaggi/2026-12/20261219-1318-ripresa-17-12-che-cosa-manca-per-andare-online-un-elen.md) · ripresa-17-12 · 2026-12-19 13:18 · documenti · aperto
 - [Burraco dice «mazzo»; in alto un'icona sola, il profilo](messaggi/2026-12/20261219-1313-ripresa-17-12-burraco-dice-mazzo-in-alto-un-icona-sola.md) · ripresa-17-12 · 2026-12-19 13:13 · frontend · da-verificare
 - [Burraco: la mano non finisce più dopo due turni; fine mano sulla TV, carte uguali e carta pescata in vista](messaggi/2026-12/20261219-0132-ripresa-17-12-burraco-la-mano-non-finisce-piu-dopo-due.md) · ripresa-17-12 · 2026-12-19 01:32 · gioco · da-verificare
 - [Audit di tutti i giochi con giocatori esperti: 5 rapporti, regole e computer corretti](messaggi/2026-12/20261219-0123-ripresa-17-12-audit-di-tutti-i-giochi-con-giocatori-es.md) · ripresa-17-12 · 2026-12-19 01:23 · gioco · da-verificare
@@ -116,7 +116,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Staging collegato a Workers Builds: si pubblica a ogni push sul ramo](messaggi/2026-12/20261218-2330-ripresa-17-12-staging-collegato-a-workers-builds-si-pu.md) · ripresa-17-12 · 2026-12-18 23:30 · infrastruttura · in-corso
 - [Informativa completa e cookie di Iubenda nel sito; contatto privacy attivo](messaggi/2026-12/20261218-2310-ripresa-17-12-informativa-completa-e-cookie-di-iubenda.md) · ripresa-17-12 · 2026-12-18 23:10 · prodotto · da-verificare
 - [Iubenda: il titolare c'è; il contatto privacy@desco.games va attivato prima di mettere i link nel sito](messaggi/2026-12/20261218-2144-ripresa-17-12-iubenda-il-titolare-c-e-il-contatto-priv.md) · ripresa-17-12 · 2026-12-18 21:44 · prodotto · in-corso
-- [Staging degli account pronto tranne la pubblicazione: aspetta Workers Builds e le email di desco.games](messaggi/2026-12/20261218-2105-ripresa-17-12-staging-degli-account-pronto-tranne-la-p.md) · ripresa-17-12 · 2026-12-18 21:05 · infrastruttura · bloccato
+- [Staging degli account pronto tranne la pubblicazione: aspetta Workers Builds e le email di desco.games](messaggi/2026-12/20261218-2105-ripresa-17-12-staging-degli-account-pronto-tranne-la-p.md) · ripresa-17-12 · 2026-12-18 21:05 · infrastruttura · completato
 - [Neon: database tavolata e ramo staging con lo schema; si aspetta la chiave di Cloudflare](messaggi/2026-12/20261218-2049-ripresa-17-12-neon-database-tavolata-e-ramo-staging-co.md) · ripresa-17-12 · 2026-12-18 20:49 · database · in-corso
 - [Sergio: lancio solo con il sito; accendere gli account in produzione, con Neon](messaggi/2026-12/20261218-1948-ripresa-17-12-sergio-lancio-solo-con-il-sito-accendere.md) · ripresa-17-12 · 2026-12-18 19:48 · prodotto · in-corso
 - [Come funziona: numero del passo sul tondo, una frase sotto ogni passo; film 1 senza scatti](messaggi/2026-12/20261218-1735-ripresa-17-12-come-funziona-numero-del-passo-sul-tondo.md) · ripresa-17-12 · 2026-12-18 17:35 · ux-ui · da-verificare
@@ -136,8 +136,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Campagna: sequenza corretta e tre video in grafica animata mandati a Sergio (0 crediti)](messaggi/2026-12/20261217-2034-ripresa-17-12-campagna-sequenza-corretta-e-tre-video-i.md) · ripresa-17-12 · 2026-12-17 20:34 · prodotto · da-verificare
 - [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · completato
 - [Campagna: i tre video con le registrazioni vere rimontati (0 crediti), aspettano Sergio e il dominio](messaggi/2026-12/20261217-1520-ripresa-17-12-campagna-i-tre-video-con-le-registrazion.md) · ripresa-17-12 · 2026-12-17 15:20 · prodotto · completato
-- [Marchio «Desco»: ricerca su TMview fatta, nessun marchio vivo in Italia e UE nelle classi dei giochi](messaggi/2026-12/20261217-1216-ripresa-17-12-marchio-desco-ricerca-su-tmview-fatta-ne.md) · ripresa-17-12 · 2026-12-17 12:16 · documenti · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 155 messaggi
+- [2026-12](messaggi/2026-12/) · 156 messaggi
