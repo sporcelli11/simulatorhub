@@ -4,7 +4,7 @@ Stato: D7, 04/12/2026, ramo `infra/fondamenta`. Quali dati personali tratta la p
 tempo; come si esercitano i diritti; chi tratta i dati per noi; che cosa resta da fare. **Non è un parere legale**:
 è la base tecnica per l'informativa e il registro dei trattamenti, che vanno scritti o rivisti da un legale prima di
 accendere gli account (decisione dell'utente G10). Fonti normative in `ricerca-2026-12-04.md` §7. Aggiornato il
-18/12/2026 per **G27** (`docs/DECISIONI.md`): la registrazione chiede nome, cognome, data di nascita, nazionalità e
+18/12/2026 per **G27** (`docs/DECISIONI.md`): la registrazione chiede nome, cognome, data di nascita, sesso (dal 19/12/2026), nazionalità e
 città; niente più nome utente né codici via email, i link per email li sostituiscono.
 
 ## 1. Principi
@@ -39,6 +39,7 @@ sicurezza come interesse legittimo, art. 6.1.f; email con le novità solo con il
 | Email, email confermata sì/no, date di creazione e modifica | `users` | entrare, mandare i link (conferma dell'email, password nuova, nuovo indirizzo) e gli avvisi di sicurezza; le novità solo a chi le ha chieste | finché l'account esiste. Mai confermato: **7 giorni** dalla registrazione. Senza nessun consenso: **7 giorni** dalla nascita dell'account |
 | Nome di battesimo e cognome | `users` (`name`, `last_name`) | riconoscere il titolare quando scrive (diritti sui dati, cancellazione, aiuto); il nome è anche il primo nome al tavolo | come l'account; si correggono in «I tuoi dati»; si azzerano con una presa di possesso |
 | Data di nascita | `users` (`birth_date`) | controllare i 14 anni, alla registrazione e a ogni correzione; mai mostrata ad altri | come l'account; si azzera con una presa di possesso |
+| Sesso (`maschio`, `femmina` o `non_dichiarato`, dal 19/12/2026, migrazione 0007; si può rispondere «Preferisco non dichiararlo») | `users` (`sex`) | contare quanti uomini e quante donne giocano, senza nomi; mai mostrato ad altri | come l'account; si corregge in «I tuoi dati»; si azzera con una presa di possesso |
 | Nazionalità (codice ISO del Paese) e città | `users` (`nationality`, `city`) | statistiche senza nomi su chi gioca e, quando ci saranno, classifiche per paese e per città (dove si vede solo il nome al tavolo) | come l'account; si azzerano con una presa di possesso |
 | Nome utente (solo negli account nati prima di G27: la colonna resta, non si chiede più) | `users` (`username`) | nessuno, oggi | come l'account; si toglie con una presa di possesso |
 | Modi di entrare: identificativo del provider; per la password solo l'impronta scrypt | `auth_accounts` | entrare | finché l'account esiste (o finché si stacca quel modo) |

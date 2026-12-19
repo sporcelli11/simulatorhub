@@ -87,6 +87,20 @@ dei commit: dice il contesto, i motivi, i problemi e che cosa serve agli altri.
 - Testi in italiano semplice; documenti in italiano. Niente dipendenze pesanti. Il CSS dell'hub deve reggere i
   browser delle TV (Chromium 94-108): niente nesting, `:has`, `color-mix`.
 
+## Salvataggio a fine lavoro («checkpoint», richiesta di Sergio del 19/12/2026)
+
+Ogni volta che Sergio scrive, alla fine del lavoro si salva il punto raggiunto, come nei videogiochi, così una sessione
+nuova riparte da lì:
+
+- **Da solo**: l'hook «Stop» di `.claude/settings.json` lancia `tools/agenti/salva.mjs` alla fine di ogni risposta. Se
+  c'è lavoro non salvato fa un commit «Salvataggio: …» e lo manda sul ramo di sviluppo `claude/*` su cui si lavora
+  (mai `--force`; se il ramo remoto è andato avanti, prima unisce). **Mai** sul ramo che pubblica
+  (`claude/vibrant-cerf-nvguw5`) né su `main`: lì si va solo a mano, con le prove verdi. Lascia fuori i file che sembrano
+  segreti, video, audio e file sopra 5 MB, e lo dice. Non lancia le prove. A mano: `npm run salva`.
+- **A mano, prima di rispondere a Sergio** (il salvataggio automatico non lo sa fare): il passo nel diario di
+  `docs/AGENT_HANDOFF.md`, il messaggio in bacheca (`completamento` o `aggiornamento`: che cosa è fatto, che cosa resta,
+  che cosa non è verificato) e, se il lavoro è finito e le prove sono verdi, la pubblicazione come al solito.
+
 ## Durante il lavoro
 
 - Passi piccoli: prove verdi (`npm test`) → commit descrittivo → push → `docs/AGENT_HANDOFF.md` aggiornato (diario in

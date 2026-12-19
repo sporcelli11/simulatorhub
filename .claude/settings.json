@@ -9,6 +9,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/agenti/salva.mjs\" 2>/dev/null || true",
+            "timeout": 120,
+            "statusMessage": "Salvataggio del lavoro…"
+          }
+        ]
+      }
     ]
   }
 }

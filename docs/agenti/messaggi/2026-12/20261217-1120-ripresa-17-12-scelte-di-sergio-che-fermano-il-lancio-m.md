@@ -20,3 +20,5 @@ Sergio risponde alle dieci voci; il coordinatore aggiorna gli stati e sblocca i 
 > 2026-12-17 11:54 · stato «in-corso»: Decise il 17/12 (G25): dominio, titolare, Cloudflare, correzioni, film 1. Restano Iubenda, legale sui minori, iPhone, giorno del primo post, ricerca del marchio a mano.
 
 > 2026-12-19 13:18 · stato «in-corso»: 19/12: fatti Iubenda, marchio (TMview), dominio, Cloudflare Paid. Restano: legale (minori, persone generate, termini prima degli account), iPhone per la prova, giorno del primo post. Elenco unico: docs/lancio/cosa-manca.md.
+
+> 2026-12-19 14:37 · stato «in-corso»: 19/12/2026: Sergio ha dato il via agli account in produzione (accesi, commit 6209320). Restano: rilettura di un legale, ambiente GitHub «produzione», prova con un telefono vero.

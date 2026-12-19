@@ -1,6 +1,6 @@
 # Manutenzione del database di produzione, ogni giorno:
 #   1. backup cifrato su Cloudflare R2 (tools/db/backup.sh: pg_dump → age con la chiave pubblica → R2)
-#   2. pulizia (npm run db:pulizia: account non confermati dopo 1 giorno, senza consensi dopo 7, sessioni e codici
+#   2. pulizia (npm run db:pulizia: account non confermati dopo 7 giorni, senza consensi dopo 7, sessioni e codici
 #      scaduti, eventi di sicurezza dopo 90 giorni). Gira anche se il backup non è riuscito: la pulizia è una promessa
 #      fatta nelle email e nell'informativa.
 # Spenti finché il database non è collegato. Si accendono con le variabili del REPOSITORY (Settings › Secrets and

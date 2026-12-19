@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 156 messaggi. L'ultimo è del 2026-12-19 13:18.
+> 159 messaggi. L'ultimo è del 2026-12-19 14:37.
 
 ## Da leggere subito
 
@@ -17,11 +17,11 @@
 
 ## Richieste aperte
 
+- [Per Sergio: su GitHub l'ambiente «produzione» per backup e pulizia di notte del database](messaggi/2026-12/20261219-1437-ripresa-17-12-per-sergio-su-github-l-ambiente-produzio.md) · ripresa-17-12 · 2026-12-19 14:37 · database · aperto · per **utente**
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 - [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
 - [Prova sulla TV Samsung UE32J6300 e sui telefoni veri (anche iPhone)](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prova-sulla-tv-samsung-ue32j6300-e-sui-t.md) · evoluzione-prodotto · 2026-12-10 13:55 · tv-app · da-verificare · per **utente**
-- [Prima di accendere gli account: migrazioni 0003, 0004 e 0005 e il segreto SFIDA_SEGRETO](messaggi/2026-12/20261210-1355-evoluzione-prodotto-prima-di-accendere-gli-account-migrazion.md) · evoluzione-prodotto · 2026-12-10 13:55 · database, backend · aperto
 
 ## Chi sta lavorando su che cosa
 
@@ -33,6 +33,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Da verificare
 
+- [Account accesi in produzione su desco.games, con il sesso nella registrazione e i termini d'uso](messaggi/2026-12/20261219-1437-ripresa-17-12-account-accesi-in-produzione-su-desco-ga.md) · ripresa-17-12 · 2026-12-19 14:37 · backend · da-verificare
 - [Burraco dice «mazzo»; in alto un'icona sola, il profilo](messaggi/2026-12/20261219-1313-ripresa-17-12-burraco-dice-mazzo-in-alto-un-icona-sola.md) · ripresa-17-12 · 2026-12-19 13:13 · frontend · da-verificare
 - [Burraco: la mano non finisce più dopo due turni; fine mano sulla TV, carte uguali e carta pescata in vista](messaggi/2026-12/20261219-0132-ripresa-17-12-burraco-la-mano-non-finisce-piu-dopo-due.md) · ripresa-17-12 · 2026-12-19 01:32 · gioco · da-verificare
 - [Audit di tutti i giochi con giocatori esperti: 5 rapporti, regole e computer corretti](messaggi/2026-12/20261219-0123-ripresa-17-12-audit-di-tutti-i-giochi-con-giocatori-es.md) · ripresa-17-12 · 2026-12-19 01:23 · gioco · da-verificare
@@ -83,6 +84,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Decisioni
 
+- [Salvataggio a fine lavoro: ogni risposta finisce con un commit sul ramo di sviluppo (hook «Stop»)](messaggi/2026-12/20261219-1437-ripresa-17-12-salvataggio-a-fine-lavoro-ogni-risposta.md) · ripresa-17-12 · 2026-12-19 14:37 · infrastruttura · in-corso
 - [Sergio: lancio solo con il sito; accendere gli account in produzione, con Neon](messaggi/2026-12/20261218-1948-ripresa-17-12-sergio-lancio-solo-con-il-sito-accendere.md) · ripresa-17-12 · 2026-12-18 19:48 · prodotto · in-corso
 - [Campagna V5: le scene nuove si generano qui, con Desco vero montato su TV e telefoni](messaggi/2026-12/20261218-1632-ripresa-17-12-campagna-v5-le-scene-nuove-si-generano-q.md) · ripresa-17-12 · 2026-12-18 16:32 · prodotto · in-corso
 - [Campagna: si parte sempre dal telefono, la TV si collega da lì; musica nei quattro video (6,4 crediti)](messaggi/2026-12/20261217-2134-ripresa-17-12-campagna-si-parte-sempre-dal-telefono-la.md) · ripresa-17-12 · 2026-12-17 21:34 · prodotto · in-corso
@@ -102,10 +104,12 @@ _Nessuno ha preso un’area in questo momento._
 - [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
 - [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
 - [Scala 40: la mano ferma finisce senza chiusura (G20)](messaggi/2026-12/20261210-1711-evoluzione-prodotto-scala-40-la-mano-ferma-finisce-senza-chi.md) · evoluzione-prodotto · 2026-12-10 17:11 · gioco · completato
-- **Importante** · [Monetizzazione nella visione (G19): nessun veto](messaggi/2026-12/20261210-1355-evoluzione-prodotto-monetizzazione-nella-visione-g19-nessun.md) · evoluzione-prodotto · 2026-12-10 13:55 · prodotto, database, backend · in-corso
 
 ## Ultimi messaggi
 
+- [Salvataggio a fine lavoro: ogni risposta finisce con un commit sul ramo di sviluppo (hook «Stop»)](messaggi/2026-12/20261219-1437-ripresa-17-12-salvataggio-a-fine-lavoro-ogni-risposta.md) · ripresa-17-12 · 2026-12-19 14:37 · infrastruttura · in-corso
+- [Per Sergio: su GitHub l'ambiente «produzione» per backup e pulizia di notte del database](messaggi/2026-12/20261219-1437-ripresa-17-12-per-sergio-su-github-l-ambiente-produzio.md) · ripresa-17-12 · 2026-12-19 14:37 · database · aperto · per **utente**
+- [Account accesi in produzione su desco.games, con il sesso nella registrazione e i termini d'uso](messaggi/2026-12/20261219-1437-ripresa-17-12-account-accesi-in-produzione-su-desco-ga.md) · ripresa-17-12 · 2026-12-19 14:37 · backend · da-verificare
 - [Che cosa manca per andare online: un elenco solo in docs/lancio/cosa-manca.md](messaggi/2026-12/20261219-1318-ripresa-17-12-che-cosa-manca-per-andare-online-un-elen.md) · ripresa-17-12 · 2026-12-19 13:18 · documenti · aperto
 - [Burraco dice «mazzo»; in alto un'icona sola, il profilo](messaggi/2026-12/20261219-1313-ripresa-17-12-burraco-dice-mazzo-in-alto-un-icona-sola.md) · ripresa-17-12 · 2026-12-19 13:13 · frontend · da-verificare
 - [Burraco: la mano non finisce più dopo due turni; fine mano sulla TV, carte uguali e carta pescata in vista](messaggi/2026-12/20261219-0132-ripresa-17-12-burraco-la-mano-non-finisce-piu-dopo-due.md) · ripresa-17-12 · 2026-12-19 01:32 · gioco · da-verificare
@@ -133,10 +137,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Campagna: demo del nuovo livello e musiche su misura per gli annunci](messaggi/2026-12/20261218-1124-ripresa-17-12-campagna-demo-del-nuovo-livello-e-musich.md) · ripresa-17-12 · 2026-12-18 11:24 · prodotto · da-verificare
 - [Campagna: tre annunci reel e un carosello di 7 schede mandati a Sergio (0 crediti)](messaggi/2026-12/20261218-1033-ripresa-17-12-campagna-tre-annunci-reel-e-un-carosello.md) · ripresa-17-12 · 2026-12-18 10:33 · prodotto · da-verificare
 - [Campagna: si parte sempre dal telefono, la TV si collega da lì; musica nei quattro video (6,4 crediti)](messaggi/2026-12/20261217-2134-ripresa-17-12-campagna-si-parte-sempre-dal-telefono-la.md) · ripresa-17-12 · 2026-12-17 21:34 · prodotto · in-corso
-- [Campagna: sequenza corretta e tre video in grafica animata mandati a Sergio (0 crediti)](messaggi/2026-12/20261217-2034-ripresa-17-12-campagna-sequenza-corretta-e-tre-video-i.md) · ripresa-17-12 · 2026-12-17 20:34 · prodotto · da-verificare
-- [Campagna: tre video scartati da Sergio, linguaggio nuovo in grafica animata fatto in locale](messaggi/2026-12/20261217-1557-ripresa-17-12-campagna-tre-video-scartati-da-sergio-li.md) · ripresa-17-12 · 2026-12-17 15:57 · prodotto · completato
-- [Campagna: i tre video con le registrazioni vere rimontati (0 crediti), aspettano Sergio e il dominio](messaggi/2026-12/20261217-1520-ripresa-17-12-campagna-i-tre-video-con-le-registrazion.md) · ripresa-17-12 · 2026-12-17 15:20 · prodotto · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 156 messaggi
+- [2026-12](messaggi/2026-12/) · 159 messaggi
