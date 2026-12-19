@@ -8,6 +8,7 @@ import { creaDb } from '../../db/src/connessione.js';
 import { creaAuth, ruoliDi } from './auth.js';
 import { creaPostino } from './email.js';
 import { improntaIp } from './ip.js';
+import { creaAdmin } from './admin/sessione.js';
 
 /**
  * @param {{ fetch?: typeof fetch }} [opzioni] fetch: per Pwned Passwords, Turnstile e i provider (le prove lo sostituiscono)
@@ -22,10 +23,12 @@ export function creaServizi({ fetch = globalThis.fetch } = {}){
     // been destroyed») e il codice non partiva: con better-auth 1.7.29, che fa una lettura in più, succedeva sempre.
     const lavori = [];
     const inSottofondo = c.ctx?.waitUntil ? (p) => { lavori.push(Promise.resolve(p).catch(() => {})); c.ctx.waitUntil(p); } : undefined;
-    let auth = null, sessione, postino = null;
+    let auth = null, sessione, postino = null, admin = null;
     const s = {
       db, stato, fetch, inSottofondo,
       get postino(){ return (postino ??= creaPostino({ config: c.config, env: c.env, log: c.log })); },
+      /** Console di amministrazione (sessione a passkey, registro): services/api/src/admin/sessione.js */
+      get admin(){ return (admin ??= creaAdmin(c, db)); },
       get auth(){
         auth ??= creaAuth({ config: c.config, db, postino: s.postino, log: c.log, stato, inSottofondo });
         return auth;
@@ -42,6 +45,7 @@ export function creaServizi({ fetch = globalThis.fetch } = {}){
       async chiudi(){
         try {
           while (lavori.length) await Promise.all(lavori.splice(0));
+          if (admin) await admin.scriviRegistro();
           // statistiche: solo quante registrazioni e quante email confermate, senza chi (statistiche.js)
           for (const e of stato.eventi){
             if (e.kind === 'registrazione') conta(c.env, 'registrazione', { modo: e.detail?.modo });

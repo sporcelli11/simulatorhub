@@ -8,12 +8,13 @@ import { migraTutto, indietroDiUna, statoMigrazioni, versioneServer } from '../.
 import { sincronizzaGiochi, giochiDelCatalogo } from '../../services/db/src/giochi.js';
 import { pulizia } from '../../services/db/src/pulizia.js';
 
-const TABELLE = ['auth_accounts', 'consents', 'daily_challenges', 'deletion_log', 'descoin_ledger', 'entitlements', 'games', 'guest_players', 'login_throttle', 'match_players',
+const TABELLE = ['admin_audit', 'admin_challenges', 'admin_passkeys', 'admin_sessions', 'admin_users', 'auth_accounts', 'consents', 'daily_challenges', 'deletion_log', 'descoin_ledger', 'entitlements', 'games', 'guest_players', 'login_throttle', 'match_players',
   'matches', 'products', 'profiles', 'roles', 'security_events', 'sessions', 'user_achievements', 'user_game_stats', 'user_progress', 'user_roles', 'users',
   'verifications'];
 const DELLA_0003 = ['descoin_ledger', 'guest_players', 'user_achievements', 'user_progress'];
 const DELLA_0004 = ['daily_challenges'];
 const DELLA_0005 = ['entitlements', 'products'];
+const DELLA_0008 = ['admin_audit', 'admin_challenges', 'admin_passkeys', 'admin_sessions', 'admin_users'];
 const tabelle = async (db) => (await sql`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE 'kysely_%' ORDER BY 1`.execute(db)).rows.map((r) => r.tablename);
 
 const utente = (db, id, extra = {}) => db.insertInto('users').values({ id, name: 'Anna', email: `${id}@esempio.it`, ...extra }).execute();
@@ -22,9 +23,9 @@ test('migrazioni: su, giù e di nuovo su danno lo stesso schema; Postgres 16 o p
   const t = await databaseDiProva({ migrato: false });
   try {
     assert.ok(await versioneServer(t.dbProprietario) >= 160000);
-    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [false, false, false, false, false, false, false]);
+    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [false, false, false, false, false, false, false, false]);
     const primo = await migraTutto(t.dbProprietario);
-    assert.deepEqual(primo.passi.map((p) => p.stato), ['Success', 'Success', 'Success', 'Success', 'Success', 'Success', 'Success']);
+    assert.deepEqual(primo.passi.map((p) => p.stato), ['Success', 'Success', 'Success', 'Success', 'Success', 'Success', 'Success', 'Success']);
     assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
     const dopo = await migraTutto(t.dbProprietario);           // seconda volta: niente da fare
     assert.equal(dopo.passi.length, 0);
@@ -35,24 +36,27 @@ test('migrazioni: su, giù e di nuovo su danno lo stesso schema; Postgres 16 o p
     const sesso = async () => (await sql`SELECT count(*)::int AS n FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'sex'`.execute(t.dbProprietario)).rows[0].n;
     assert.equal(await sesso(), 1);
     await assert.rejects(sql`INSERT INTO users (id, email, name, sex) VALUES ('prova-sesso', 'sesso@esempio.it', 'Prova', 'altro')`.execute(t.dbProprietario), /check/i);
+    // 0008: le tabelle della console; giù le toglie tutte e lascia il resto
+    assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0008_backoffice']);
+    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => !DELLA_0008.includes(x)));
     assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0007_sesso']);
     assert.equal(await sesso(), 0);
     assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0006_registrazione_completa']);
-    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
+    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => !DELLA_0008.includes(x)));
     assert.deepEqual(await colonne(), []);
     assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0005_registro_prodotti_diritti']);
-    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => !DELLA_0005.includes(x)));
+    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => !DELLA_0005.includes(x) && !DELLA_0008.includes(x)));
     assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0004_sfida_unione_ospite']);
-    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => !DELLA_0004.includes(x)).filter((x) => !DELLA_0005.includes(x)));
+    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => !DELLA_0004.includes(x)).filter((x) => !DELLA_0005.includes(x) && !DELLA_0008.includes(x)));
     assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0003_progressi_descoin']);
-    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => !DELLA_0003.includes(x) && !DELLA_0004.includes(x)).filter((x) => !DELLA_0005.includes(x)));
+    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => !DELLA_0003.includes(x) && !DELLA_0004.includes(x)).filter((x) => !DELLA_0005.includes(x) && !DELLA_0008.includes(x)));
     assert.deepEqual((await indietroDiUna(t.dbProprietario)).map((p) => p.nome), ['0002_registro_cancellazioni']);
-    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => x !== 'deletion_log' && !DELLA_0003.includes(x) && !DELLA_0004.includes(x)).filter((x) => !DELLA_0005.includes(x)));
+    assert.deepEqual(await tabelle(t.dbProprietario), TABELLE.filter((x) => x !== 'deletion_log' && !DELLA_0003.includes(x) && !DELLA_0004.includes(x)).filter((x) => !DELLA_0005.includes(x) && !DELLA_0008.includes(x)));
     await indietroDiUna(t.dbProprietario);
     assert.deepEqual(await tabelle(t.dbProprietario), []);
     await migraTutto(t.dbProprietario);
     assert.deepEqual(await tabelle(t.dbProprietario), TABELLE);
-    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [true, true, true, true, true, true, true]);
+    assert.deepEqual((await statoMigrazioni(t.dbProprietario)).map((m) => m.eseguita), [true, true, true, true, true, true, true, true]);
     // il registro delle cancellazioni: solo impronta, contrassegno della chiave e data (nessun dato personale)
     const registro = (await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'deletion_log' ORDER BY ordinal_position`.execute(t.dbProprietario)).rows.map((r) => r.column_name);
     assert.deepEqual(registro, ['user_hmac', 'key_id', 'deleted_at']);
@@ -204,10 +208,17 @@ test('pulizia: via sessioni e codici scaduti, eventi oltre 90 giorni, tentativi 
       { user_hmac: 'e'.repeat(64), key_id: 'd'.repeat(16), deleted_at: giorniFa(34) }]).execute();
     await db.insertInto('guest_players').values([{ id: '1'.repeat(64), display_name: 'Nonna', last_seen: giorniFa(366) },
       { id: '2'.repeat(64), display_name: 'Zio', last_seen: giorniFa(300) }]).execute();      // ospiti: via dopo 12 mesi senza giocare
-    assert.deepEqual(await pulizia(db), { sessioni: 1, verifiche: 1, eventi: 1, tentativi: 1, nonConfermati: 1, senzaConsensi: 1, registroCancellazioni: 1, ospiti: 1 });
+    // console: sfida scaduta, sessione finita da più di 30 giorni (una recente resta), registro oltre 24 mesi
+    await db.insertInto('admin_users').values({ id: 'amministratore', name: 'Sergio' }).execute();
+    await db.insertInto('admin_challenges').values({ id: 'x'.repeat(24), kind: 'accesso', challenge: 'y'.repeat(43), expires_at: giorniFa(1) }).execute();
+    await db.insertInto('admin_sessions').values([
+      { id: 's'.repeat(22), token_hash: 'a'.repeat(64), admin_id: 'amministratore', ua_hash: 'b'.repeat(64), created_at: giorniFa(40), last_seen_at: giorniFa(40), confirmed_at: giorniFa(40), expires_at: giorniFa(39) },
+      { id: 't'.repeat(22), token_hash: 'c'.repeat(64), admin_id: 'amministratore', ua_hash: 'b'.repeat(64), created_at: giorniFa(2), last_seen_at: giorniFa(2), confirmed_at: giorniFa(2), expires_at: giorniFa(1) }]).execute();
+    await db.insertInto('admin_audit').values([{ action: 'accesso', outcome: 'ok', occurred_at: giorniFa(800) }, { action: 'accesso', outcome: 'ok', occurred_at: giorniFa(10) }]).execute();
+    assert.deepEqual(await pulizia(db), { sessioni: 1, verifiche: 1, eventi: 1, tentativi: 1, nonConfermati: 1, senzaConsensi: 1, registroCancellazioni: 1, ospiti: 1, sfideConsole: 1, sessioniConsole: 1, registroConsole: 1 });
     assert.deepEqual((await db.selectFrom('guest_players').select('display_name').execute()).map((r) => r.display_name), ['Zio']);
     assert.deepEqual((await db.selectFrom('users').select('id').orderBy('id').execute()).map((u) => u.id), ['appena-registrato', 'tutto-a-posto', 'utente-pul01']);
-    assert.deepEqual(await pulizia(db), { sessioni: 0, verifiche: 0, eventi: 0, tentativi: 0, nonConfermati: 0, senzaConsensi: 0, registroCancellazioni: 0, ospiti: 0 });
+    assert.deepEqual(await pulizia(db), { sessioni: 0, verifiche: 0, eventi: 0, tentativi: 0, nonConfermati: 0, senzaConsensi: 0, registroCancellazioni: 0, ospiti: 0, sfideConsole: 0, sessioniConsole: 0, registroConsole: 0 });
     assert.deepEqual((await db.selectFrom('deletion_log').select('user_hmac').execute()).map((r) => r.user_hmac), ['e'.repeat(64)]);
   } finally { await t.chiudi(); }
 });

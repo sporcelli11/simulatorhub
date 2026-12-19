@@ -1,0 +1,131 @@
+// Prova nel browser (L1) della console di amministrazione sul server VERO (docs/backoffice/): Postgres con le
+// migrazioni, server di sviluppo con gli account accesi e BACKOFFICE_CHIAVE, Chromium con un autenticatore WebAuthn
+// virtuale (protocollo del DevTools: è la passkey «del dispositivo», con verifica dell'utente).
+// Percorsi: attivazione con chiave sbagliata e giusta, panoramica con i numeri del database, registro con il filtro,
+// sicurezza (accessi e passkey), uscita, nuovo accesso con la passkey, nessuna violazione della CSP.
+//
+// Uso: npm run build, poi
+//   TEST_DATABASE_URL=postgres://postgres:sviluppo@127.0.0.1:54329/postgres OUT=/una/cartella node tools/e2e/admin-console.mjs
+import { createRequire } from 'node:module';
+import { mkdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createServer } from 'node:net';
+import assert from 'node:assert/strict';
+
+const require = createRequire(import.meta.url);
+let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const { chromium } = playwright;
+if (!process.env.TEST_DATABASE_URL){ console.error('manca TEST_DATABASE_URL (vedi npm run test:db)'); process.exit(1); }
+
+const OUT = (process.env.OUT || join(tmpdir(), 'desco-console')).replace(/\/?$/, '/');
+await mkdir(OUT, { recursive: true });
+const SCALA = Number(process.env.SCALA || 1);
+const passo = (t) => console.log('·', t);
+const portaLibera = () => new Promise((ok) => { const s = createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
+
+const { databaseDiProva } = await import('../../test/db/aiuto.mjs');
+const { startDevServer } = await import('../../services/signal/src/dev-server.js');
+const db = await databaseDiProva();
+const CHIAVE = 'Kq8Wz3Lm5Xt1Vb7Nc2Hd9Jf4Gs6Ya0PeRr';
+const porta = await portaLibera();
+// «localhost» e non 127.0.0.1: un indirizzo IP non può essere l'RP ID di una passkey
+const SITO = `http://localhost:${porta}`;
+const apiEnv = {
+  APP_ENV: 'sviluppo', ACCOUNTS: 'accesi', AUTH_URL: SITO,
+  AUTH_SECRET: 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe', CANCELLAZIONI_CHIAVE: 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz',
+  DATABASE_URL: db.urlApp, EMAIL_PROVIDER: 'registro', HIBP: 'spento', TURNSTILE: 'spento', BACKOFFICE_CHIAVE: CHIAVE,
+};
+const registroServer = [];
+const srv = await startDevServer({ port: porta, apiEnv, csp: 'applica', log: (...a) => registroServer.push(a.join(' ')) });
+const browser = await chromium.launch();
+const errori = [];
+
+try {
+  // dati veri nel database: due account (uno confermato), tre partite
+  await db.admin(`INSERT INTO users (id, name, email, email_verified, created_at) VALUES ('utente-e2e-1', 'Anna', 'anna@esempio.it', true, now() - interval '3 days'), ('utente-e2e-2', 'Bruno', 'bruno@esempio.it', false, now())`);
+  await db.admin(`INSERT INTO matches (id, game_id, seats, moves, started_at, ended_at) VALUES
+    ('${'1'.repeat(32)}', 'briscola', 2, 40, now() - interval '20 minutes', now() - interval '5 minutes'),
+    ('${'2'.repeat(32)}', 'briscola', 4, 40, now() - interval '2 days 15 minutes', now() - interval '2 days'),
+    ('${'3'.repeat(32)}', 'scopa', 2, 36, now() - interval '30 minutes', now() - interval '10 minutes')`);
+
+  const ctx = await browser.newContext({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: SCALA, locale: 'it-IT' });
+  const page = await ctx.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') errori.push(m.text()); });
+  page.on('pageerror', (e) => errori.push(String(e)));
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', { options: {
+    protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+
+  passo('attivazione: chiave sbagliata, poi giusta');
+  await page.goto(`${SITO}/admin/`);
+  await page.getByRole('heading', { name: 'Attiva la console' }).waitFor();
+  await page.screenshot({ path: `${OUT}01-attivazione.png` });
+  await page.fill('#chiave', 'una chiave che non va bene');
+  await page.getByRole('button', { name: 'Crea la passkey' }).click();
+  await page.getByText('La chiave di attivazione non è giusta.').waitFor();
+  await page.fill('#chiave', CHIAVE);
+  await page.fill('#dispositivo', 'Computer di casa');
+  await page.getByRole('button', { name: 'Crea la passkey' }).click();
+  await page.getByRole('heading', { name: 'Panoramica' }).waitFor();
+  const { credentials } = await cdp.send('WebAuthn.getCredentials', { authenticatorId });
+  assert.equal(credentials.length, 1, 'una passkey nel dispositivo');
+  assert.equal(credentials[0].rpId, 'localhost');
+
+  passo('panoramica: i numeri del database');
+  const tessera = async (t) => (await page.locator('.tessera', { hasText: t }).locator('.tessera-valore').textContent()).trim();
+  assert.equal(await tessera('Account'), '2');
+  assert.equal(await tessera('Partite scritte'), '3');
+  await page.locator('figure.grafico').waitFor();
+  assert.ok(await page.locator('.g-etichetta', { hasText: 'Briscola' }).count());
+  await page.screenshot({ path: `${OUT}02-panoramica.png`, fullPage: true });
+
+  passo('ricerca: Ctrl K porta al registro');
+  await page.keyboard.press('Control+k');
+  await page.locator('dialog.ricerca input').fill('regis');
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'Registro' }).waitFor();
+  await page.locator('.tabella').waitFor();
+  const azioni = await page.locator('.tabella tbody td:nth-child(2)').allTextContents();
+  for (const a of ['accesso', 'passkey.aggiunta', 'attivazione.avviata', 'attivazione.chiave-sbagliata']) assert.ok(azioni.includes(a), a);
+  await page.selectOption('select[aria-label="esito"]', 'rifiutato');
+  await page.waitForFunction(() => [...document.querySelectorAll('.tabella tbody tr')].length === 1);
+  await page.screenshot({ path: `${OUT}03-registro.png`, fullPage: true });
+
+  passo('sicurezza: accesso aperto e passkey');
+  await page.click('a.voce[data-id="sicurezza"]');
+  await page.getByRole('heading', { name: 'Sicurezza' }).waitFor();
+  await page.getByText('Computer di casa').waitFor();
+  assert.equal(await page.locator('.etichetta-qui').count(), 1);
+  await page.screenshot({ path: `${OUT}04-sicurezza.png`, fullPage: true });
+
+  passo('esci e rientra con la passkey');
+  await page.getByRole('button', { name: 'Esci' }).click();
+  await page.getByRole('button', { name: 'Entra con la passkey' }).waitFor();
+  const io = await page.evaluate(async () => (await fetch('/api/admin/io')).status);
+  assert.equal(io, 401);
+  await page.screenshot({ path: `${OUT}05-entra.png` });
+  await page.getByRole('button', { name: 'Entra con la passkey' }).click();
+  await page.getByRole('heading', { name: 'Sicurezza' }).waitFor();          // si torna dove si era (#/sicurezza)
+  assert.equal(await page.locator('.tabella tbody tr', { hasText: 'Aperto' }).count(), 1, 'l’accesso di prima è chiuso, questo è aperto');
+
+  passo('un altro browser senza passkey non entra');
+  const ctx2 = await browser.newContext({ locale: 'it-IT' });
+  const p2 = await ctx2.newPage();
+  const r = await p2.goto(`${SITO}/api/admin/panoramica`);
+  assert.equal(r.status(), 401);
+  await ctx2.close();
+
+  const csp = errori.filter((e) => /Content Security Policy|Refused/i.test(e));
+  assert.deepEqual(csp, [], 'nessuna violazione della CSP');
+  console.log(`\nPASSA · schermate in ${OUT}`);
+} catch (e){
+  console.error((await db.admin('SELECT action, outcome, detail FROM admin_audit ORDER BY id')).rows);
+  console.error('NON PASSA', e, errori, registroServer.filter((r) => /avviso|errore/.test(r)).slice(-10));
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  await srv.close?.();
+  await db.chiudi();
+}

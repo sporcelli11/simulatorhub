@@ -1,0 +1,234 @@
+// Prove della console di amministrazione (npm run test:db): accesso solo con passkey, chiave di prima attivazione,
+// sessioni (scadenza, browser diverso, revoca), conferma per le operazioni irreversibili, registro, permessi del
+// database, panoramica con i numeri veri. Passkey vere (firme ES256) da un autenticatore finto.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { sql } from 'kysely';
+import { databaseDiProva, codiceErrore } from './aiuto.mjs';
+import { servizioEsterni, envProva, apiDiProva, Browser, SITO, registraConLink } from './aiuto-api.mjs';
+import { AutenticatoreProva } from './autenticatore-prova.mjs';
+import { COOKIE, INATTIVITA_MS } from '../../services/api/src/admin/sessione.js';
+
+const CHIAVE = 'Kq8Wz3Lm5Xt1Vb7Nc2Hd9Jf4Gs6Ya0PeRr';
+const ADMIN = { 'x-desco-admin': '1' };
+
+async function ambiente(extra = {}){
+  const t = await databaseDiProva();
+  const esterni = servizioEsterni();
+  const p = apiDiProva(esterni);
+  const env = envProva(t.urlApp, { BACKOFFICE_CHIAVE: CHIAVE, ...extra });
+  return { t, p, env, browser: () => new Browser(p.api, env), async chiudi(){ p.ripristina(); await t.chiudi(); } };
+}
+
+/** Attiva la console con la chiave e una passkey nuova; il browser resta dentro. */
+async function attiva(b, aut, { chiave = CHIAVE } = {}){
+  const o = await b.json('/api/admin/attivazione/opzioni', { metodo: 'POST', corpo: { chiave, nome: 'Sergio' } });
+  if (o.status !== 200) return o;
+  return b.json('/api/admin/attivazione', { metodo: 'POST', corpo: { id: o.corpo.id, risposta: aut.crea(o.corpo.opzioni, SITO), nomePasskey: 'Telefono' } });
+}
+
+async function entra(b, aut, opz){
+  const o = await b.json('/api/admin/accesso/opzioni', { metodo: 'POST', corpo: {} });
+  assert.equal(o.status, 200, JSON.stringify(o.corpo));
+  return b.json('/api/admin/accesso', { metodo: 'POST', corpo: { id: o.corpo.id, risposta: aut.firma(o.corpo.opzioni, SITO, opz) } });
+}
+
+async function conferma(b, aut){
+  const o = await b.json('/api/admin/conferma/opzioni', { metodo: 'POST', corpo: {}, intestazioni: ADMIN });
+  assert.equal(o.status, 200, JSON.stringify(o.corpo));
+  return b.json('/api/admin/conferma', { metodo: 'POST', corpo: { id: o.corpo.id, risposta: aut.firma(o.corpo.opzioni, SITO) }, intestazioni: ADMIN });
+}
+
+const registro = async (t) => (await sql`SELECT action, outcome FROM admin_audit ORDER BY id`.execute(t.dbProprietario)).rows.map((r) => `${r.action}:${r.outcome}`);
+
+test('attivazione: solo con la chiave giusta, poi la passkey apre la console; niente cookie dei giocatori', async () => {
+  const a = await ambiente();
+  try {
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.deepEqual((await b.json('/api/admin/stato')).corpo, { attiva: false, chiave: true, entrato: false });
+    assert.equal((await b.json('/api/admin/io')).status, 401);
+    const sbagliata = await attiva(b, aut, { chiave: 'una chiave che non è quella giusta' });
+    assert.equal(sbagliata.status, 403);
+    const r = await attiva(b, aut);
+    assert.equal(r.status, 200, JSON.stringify(r.corpo));
+    const set = r.r.headers.get('set-cookie');
+    assert.match(set, new RegExp(`^${COOKIE}=[A-Za-z0-9_-]{43}; Path=/; HttpOnly; Secure; SameSite=Strict`));
+    assert.ok(![...b.cookie.keys()].some((k) => k.startsWith('tavolata')), 'nessun cookie degli account dei giocatori');
+    const io = await b.json('/api/admin/io');
+    assert.equal(io.status, 200);
+    assert.equal(io.corpo.nome, 'Sergio');
+    // nel database solo l'impronta del token e la chiave pubblica
+    const s = (await sql`SELECT token_hash FROM admin_sessions`.execute(a.t.dbProprietario)).rows;
+    assert.equal(s.length, 1);
+    assert.notEqual(s[0].token_hash, b.cookie.get(COOKIE));
+    assert.deepEqual(await registro(a.t), ['attivazione.chiave-sbagliata:rifiutato', 'attivazione.avviata:ok', 'passkey.aggiunta:ok', 'accesso:ok']);
+    assert.equal((await b.json('/api/admin/stato')).corpo.attiva, true);
+  } finally { await a.chiudi(); }
+});
+
+test('attivazione: senza BACKOFFICE_CHIAVE (o con una chiave debole) non si attiva niente; troppi tentativi bloccano la rete', async () => {
+  const a = await ambiente({ BACKOFFICE_CHIAVE: 'corta' });
+  try {
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await b.json('/api/admin/stato')).corpo.chiave, false);
+    for (let i = 0; i < 5; i++) assert.equal((await attiva(b, aut, { chiave: 'corta' })).status, 403);
+    assert.equal((await attiva(b, aut, { chiave: 'corta' })).status, 429, 'dopo 5 errori in un\'ora la rete aspetta');
+    assert.equal((await sql`SELECT count(*)::int AS n FROM admin_passkeys`.execute(a.t.dbProprietario)).rows[0].n, 0);
+  } finally { await a.chiudi(); }
+});
+
+test('accesso: la passkey giusta entra; una sfida riusata, una firma su un\'altra sfida o senza verifica dell\'utente no', async () => {
+  const a = await ambiente();
+  try {
+    const aut = new AutenticatoreProva();
+    assert.equal((await attiva(a.browser(), aut)).status, 200);
+    const b = a.browser();
+    const ok = await entra(b, aut);
+    assert.equal(ok.status, 200, JSON.stringify(ok.corpo));
+    assert.equal((await b.json('/api/admin/io')).status, 200);
+
+    // la stessa sfida una seconda volta: no (si cancella quando si usa)
+    const c = a.browser();
+    const o = await c.json('/api/admin/accesso/opzioni', { metodo: 'POST', corpo: {} });
+    const firma = aut.firma(o.corpo.opzioni, SITO);
+    assert.equal((await c.json('/api/admin/accesso', { metodo: 'POST', corpo: { id: o.corpo.id, risposta: firma } })).status, 200);
+    assert.equal((await c.json('/api/admin/accesso', { metodo: 'POST', corpo: { id: o.corpo.id, risposta: firma } })).status, 403);
+
+    // firma su una sfida diversa da quella data dal server
+    const d = a.browser();
+    const o2 = await d.json('/api/admin/accesso/opzioni', { metodo: 'POST', corpo: {} });
+    assert.equal((await d.json('/api/admin/accesso', { metodo: 'POST', corpo: { id: o2.corpo.id, risposta: aut.firma(o2.corpo.opzioni, SITO, { sfida: 'c2ZpZGEtaW52ZW50YXRhLWRhbC1icm93c2Vy' }) } })).status, 403);
+    // firma fatta per un altro sito (origine diversa)
+    const o3 = await d.json('/api/admin/accesso/opzioni', { metodo: 'POST', corpo: {} });
+    assert.equal((await d.json('/api/admin/accesso', { metodo: 'POST', corpo: { id: o3.corpo.id, risposta: aut.firma(o3.corpo.opzioni, 'https://desco-falso.example') } })).status, 403);
+    // contatore che torna indietro: passkey clonata
+    const o4 = await d.json('/api/admin/accesso/opzioni', { metodo: 'POST', corpo: {} });
+    const [idPk] = aut.chiavi.keys();
+    aut.indietro(idPk, 3);
+    assert.equal((await d.json('/api/admin/accesso', { metodo: 'POST', corpo: { id: o4.corpo.id, risposta: aut.firma(o4.corpo.opzioni, SITO) } })).status, 403);
+    assert.equal((await d.json('/api/admin/io')).status, 401);
+
+    // un dispositivo senza verifica dell'utente (niente impronta né PIN) non entra
+    aut.uv = false;
+    aut.indietro(idPk, -10);
+    assert.equal((await entra(a.browser(), aut)).status, 403);
+    // una passkey che il server non conosce
+    assert.equal((await entra(a.browser(), new AutenticatoreProva(), { rpID: 'localhost' }).catch(() => ({ status: 'nessuna' }))).status, 'nessuna');
+  } finally { await a.chiudi(); }
+});
+
+test('sessione: scade per inattività, non vale su un altro browser, si chiude con «Esci» e dall\'elenco', async () => {
+  const a = await ambiente();
+  try {
+    const aut = new AutenticatoreProva();
+    const b = a.browser();
+    assert.equal((await attiva(b, aut)).status, 200);
+    // lo stesso cookie da un browser diverso (altro user agent): no
+    const ladro = a.browser();
+    ladro.cookie.set(COOKIE, b.cookie.get(COOKIE));
+    assert.equal((await ladro.json('/api/admin/io', { intestazioni: { 'user-agent': 'Altro browser/1.0' } })).status, 401);
+    // metodi che cambiano qualcosa senza l'intestazione della console: no
+    assert.equal((await b.json('/api/admin/esci', { metodo: 'POST', corpo: {} })).status, 403);
+    // da un altro sito: no
+    assert.equal((await b.json('/api/admin/esci', { metodo: 'POST', corpo: {}, intestazioni: ADMIN, origine: 'https://altro.example' })).status, 403);
+
+    const c = a.browser();
+    assert.equal((await entra(c, aut)).status, 200);
+    const el = await b.json('/api/admin/sessioni');
+    assert.equal(el.corpo.sessioni.filter((s) => s.stato === 'attiva').length, 2);
+    const altra = el.corpo.sessioni.find((s) => !s.corrente);
+    assert.equal((await b.json(`/api/admin/sessioni/${altra.id}`, { metodo: 'DELETE', intestazioni: ADMIN })).status, 200);
+    assert.equal((await c.json('/api/admin/io')).status, 401, 'la sessione chiusa dall\'elenco non vale più');
+
+    assert.equal((await b.json('/api/admin/esci', { metodo: 'POST', corpo: {}, intestazioni: ADMIN })).status, 200);
+    assert.equal(b.cookie.has(COOKIE), false);
+    assert.equal((await b.json('/api/admin/io')).status, 401);
+
+    // inattività: l'ultimo uso più vecchio di 30 minuti
+    const d = a.browser();
+    assert.equal((await entra(d, aut)).status, 200);
+    await sql`UPDATE admin_sessions SET last_seen_at = now() - ${`${INATTIVITA_MS / 1000 + 5} seconds`}::interval WHERE revoked_at IS NULL`.execute(a.t.dbProprietario);
+    assert.equal((await d.json('/api/admin/io')).status, 401);
+    const azioni = await registro(a.t);
+    for (const x of ['sessione.browser-diverso:rifiutato', 'sessione.chiusa:ok', 'uscita:ok']) assert.ok(azioni.includes(x), x);
+  } finally { await a.chiudi(); }
+});
+
+test('passkey: aggiungerne e toglierne una chiede la conferma; l\'ultima non si toglie', async () => {
+  const a = await ambiente();
+  try {
+    const aut = new AutenticatoreProva(), aut2 = new AutenticatoreProva();
+    const b = a.browser();
+    assert.equal((await attiva(b, aut)).status, 200);
+    // appena entrato la conferma è fresca; dopo 6 minuti no
+    await sql`UPDATE admin_sessions SET confirmed_at = now() - interval '6 minutes'`.execute(a.t.dbProprietario);
+    assert.equal((await b.json('/api/admin/passkey/opzioni', { metodo: 'POST', corpo: {}, intestazioni: ADMIN })).corpo.errore, 'riverifica');
+    assert.equal((await conferma(b, aut)).status, 200);
+    const o = await b.json('/api/admin/passkey/opzioni', { metodo: 'POST', corpo: {}, intestazioni: ADMIN });
+    assert.equal(o.status, 200, JSON.stringify(o.corpo));
+    assert.equal(o.corpo.opzioni.excludeCredentials.length, 1, 'la passkey che c\'è già non si registra due volte');
+    const agg = await b.json('/api/admin/passkey', { metodo: 'POST', corpo: { id: o.corpo.id, risposta: aut2.crea(o.corpo.opzioni, SITO), nomePasskey: 'Computer' }, intestazioni: ADMIN });
+    assert.equal(agg.status, 200, JSON.stringify(agg.corpo));
+    const elenco = (await b.json('/api/admin/passkey')).corpo.passkey;
+    assert.equal(elenco.length, 2);
+    // la seconda passkey entra
+    assert.equal((await entra(a.browser(), aut2)).status, 200);
+    // togliere la prima: sì (ce n'è un'altra); poi la seconda è l'ultima e non si toglie
+    const prima = elenco.find((p) => p.nome === 'Telefono');
+    assert.equal((await b.json(`/api/admin/passkey/${prima.id}`, { metodo: 'DELETE', intestazioni: ADMIN })).status, 200);
+    assert.equal((await entra(a.browser(), aut)).status, 403, 'una passkey revocata non apre più');
+    const seconda = elenco.find((p) => p.nome === 'Computer');
+    assert.equal((await b.json(`/api/admin/passkey/${seconda.id}`, { metodo: 'DELETE', intestazioni: ADMIN })).status, 403);
+  } finally { await a.chiudi(); }
+});
+
+test('account dei giocatori: nemmeno con il ruolo «amministratore» si entra nella console', async () => {
+  const a = await ambiente();
+  try {
+    const g = a.browser();
+    const u = await registraConLink(g, 'anna@esempio.it');
+    await a.t.admin(`INSERT INTO user_roles (user_id, role_id) VALUES ($1, 'amministratore')`, [u.user.id]);
+    assert.equal((await g.json('/api/io')).status, 200);
+    for (const p of ['/api/admin/io', '/api/admin/panoramica', '/api/admin/registro', '/api/admin/sessioni']) assert.equal((await g.json(p)).status, 401, p);
+  } finally { await a.chiudi(); }
+});
+
+test('registro: si aggiunge e basta (l\'app non cambia né cancella), filtri e CSV senza formule', async () => {
+  const a = await ambiente();
+  try {
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await attiva(b, aut, { chiave: '=CMD()' })).status, 403);
+    assert.equal((await attiva(b, aut)).status, 200);
+    assert.equal(await codiceErrore(sql`UPDATE admin_audit SET outcome = 'ok'`.execute(a.t.dbApp)), '42501');
+    assert.equal(await codiceErrore(sql`DELETE FROM admin_audit`.execute(a.t.dbApp)), '42501');
+    const r = await b.json('/api/admin/registro?esito=rifiutato');
+    assert.deepEqual(r.corpo.voci.map((v) => v.azione), ['attivazione.chiave-sbagliata']);
+    assert.equal((await b.json('/api/admin/registro?esito=forse')).status, 400);
+    const f = await b.chiedi('/api/admin/registro?formato=csv');
+    assert.match(f.headers.get('content-type'), /^text\/csv/);
+    const byte = new Uint8Array(await f.arrayBuffer());
+    assert.deepEqual([...byte.slice(0, 3)], [0xef, 0xbb, 0xbf], 'BOM: Excel legge gli accenti');
+    const testo = new TextDecoder().decode(byte);
+    assert.match(testo, /^quando;azione;oggetto/);
+    assert.match(testo, /attivazione\.chiave-sbagliata/);
+  } finally { await a.chiudi(); }
+});
+
+test('panoramica: numeri veri dal database (account, partite, giochi)', async () => {
+  const a = await ambiente();
+  try {
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await attiva(b, aut)).status, 200);
+    const vuota = (await b.json('/api/admin/panoramica')).corpo;
+    assert.equal(vuota.utenti.totali, 0);
+    assert.equal(vuota.partite.totali, 0);
+    await registraConLink(a.browser(), 'bruno@esempio.it', { nome: 'Bruno' });
+    await a.t.admin(`INSERT INTO matches (id, game_id, seats, moves, started_at, ended_at) VALUES ('${'a'.repeat(32)}', 'briscola', 2, 40, now() - interval '12 minutes', now())`);
+    const p = (await b.json('/api/admin/panoramica')).corpo;
+    assert.equal(p.utenti.totali, 1);
+    assert.equal(p.utenti.confermati, 1);
+    assert.equal(p.utenti.nuovi1, 1);
+    assert.equal(p.partite.totali, 1);
+    assert.deepEqual(p.giochi.map((g) => [g.game_id, g.partite, g.posti, g.minuti]), [['briscola', 1, 2, 12]]);
+  } finally { await a.chiudi(); }
+});

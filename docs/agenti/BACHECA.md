@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 161 messaggi. L'ultimo è del 2026-12-19 15:35.
+> 163 messaggi. L'ultimo è del 2026-12-19 16:09.
 
 ## Da leggere subito
 
@@ -107,6 +107,8 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Backoffice fase 1: console /admin/ con passkey, registro e panoramica](messaggi/2026-12/20261219-1609-backoffice-backoffice-fase-1-console-admin-con-pass.md) · backoffice · 2026-12-19 16:09 · backend, database, frontend · completato
+- [Backoffice amministrativo: fase 1, accesso con passkey](messaggi/2026-12/20261219-1547-backoffice-backoffice-amministrativo-fase-1-accesso.md) · backoffice · 2026-12-19 15:47 · backend, database, frontend · completato
 - [Termini: indirizzo del titolare a Trani; a Desco giocano tutti, per registrarsi 14 anni](messaggi/2026-12/20261219-1535-ripresa-17-12-termini-indirizzo-del-titolare-a-trani-a.md) · ripresa-17-12 · 2026-12-19 15:35 · documenti · completato
 - [Profilo più veloce: domande al server all'apertura, database sveglio sulle pagine per entrare](messaggi/2026-12/20261219-1535-ripresa-17-12-profilo-piu-veloce-domande-al-server-all.md) · ripresa-17-12 · 2026-12-19 15:35 · frontend · da-verificare
 - [Salvataggio a fine lavoro: ogni risposta finisce con un commit sul ramo di sviluppo (hook «Stop»)](messaggi/2026-12/20261219-1437-ripresa-17-12-salvataggio-a-fine-lavoro-ogni-risposta.md) · ripresa-17-12 · 2026-12-19 14:37 · infrastruttura · in-corso
@@ -135,9 +137,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Dominio desco.games collegato al sito, www rimanda a desco.games](messaggi/2026-12/20261218-1450-ripresa-17-12-dominio-desco-games-collegato-al-sito-ww.md) · ripresa-17-12 · 2026-12-18 14:50 · prodotto · da-verificare
 - [Campagna: V4 rifatto da capo, storyboard animato con la partita vera e stima dei crediti](messaggi/2026-12/20261218-1409-ripresa-17-12-campagna-v4-rifatto-da-capo-storyboard-a.md) · ripresa-17-12 · 2026-12-18 14:09 · prodotto · da-verificare
 - [Campagna: catture vere di Burraco e Scopa con le mosse del computer; dominio desco.games attivo su Cloudflare](messaggi/2026-12/20261218-1327-ripresa-17-12-campagna-catture-vere-di-burraco-e-scopa.md) · ripresa-17-12 · 2026-12-18 13:27 · prodotto · da-verificare
-- [Campagna: quattro prove con Marketing Studio mandate a Sergio (circa 195 crediti)](messaggi/2026-12/20261218-1240-ripresa-17-12-campagna-quattro-prove-con-marketing-stu.md) · ripresa-17-12 · 2026-12-18 12:40 · prodotto · da-verificare
-- [Campagna: demo del nuovo livello e musiche su misura per gli annunci](messaggi/2026-12/20261218-1124-ripresa-17-12-campagna-demo-del-nuovo-livello-e-musich.md) · ripresa-17-12 · 2026-12-18 11:24 · prodotto · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 161 messaggi
+- [2026-12](messaggi/2026-12/) · 163 messaggi

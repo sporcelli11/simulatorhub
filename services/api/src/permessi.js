@@ -4,6 +4,9 @@
 // L'autenticazione (chi sei: la sessione) è di Better Auth; l'autorizzazione (che cosa puoi fare) è questa tabella.
 
 export const PUBBLICO = 'pubblico';
+/** Solo la console di amministrazione: sessione della console aperta con una passkey (services/api/src/admin/). Nessun
+ *  ruolo degli account dei giocatori la dà (non è in RUOLI): il router la controlla a parte. */
+export const AMMINISTRAZIONE = 'amministrazione';
 
 export const PERMESSI = Object.freeze({
   [PUBBLICO]: 'chiunque, anche senza account',
@@ -12,6 +15,7 @@ export const PERMESSI = Object.freeze({
   'io:cancella': 'cancellare il proprio account',
   'segnalazioni:leggi': 'leggere le segnalazioni (moderazione, futura)',
   'ruoli:gestisci': 'dare e togliere ruoli (futura)',
+  [AMMINISTRAZIONE]: 'console di amministrazione (passkey; docs/backoffice/)',
 });
 
 export const RUOLI = Object.freeze({
@@ -23,5 +27,6 @@ export const RUOLI = Object.freeze({
 /** ruoli: quelli in più dell'utente (il ruolo «utente» c'è sempre per chi ha una sessione). */
 export function haPermesso(ruoli, permesso){
   if (permesso === PUBBLICO) return true;
+  if (permesso === AMMINISTRAZIONE) return false;   // mai da un ruolo dei giocatori
   return ['utente', ...(ruoli || [])].some((r) => RUOLI[r]?.includes(permesso));
 }

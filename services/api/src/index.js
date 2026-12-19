@@ -5,9 +5,10 @@ import { ROTTE_BASE } from './rotte-base.js';
 import { ROTTE_AUTH } from './rotte-auth.js';
 import { ROTTE_IO } from './rotte-io.js';
 import { ROTTE_PROGRESSI } from './rotte-progressi.js';
+import { ROTTE_ADMIN } from './admin/rotte.js';
 import { creaServizi } from './servizi.js';
 
-export const ROTTE = Object.freeze([...ROTTE_BASE, ...ROTTE_AUTH, ...ROTTE_IO, ...ROTTE_PROGRESSI]);
+export const ROTTE = Object.freeze([...ROTTE_BASE, ...ROTTE_AUTH, ...ROTTE_IO, ...ROTTE_PROGRESSI, ...ROTTE_ADMIN]);
 
 const istanze = new Map();
 /** Un router per runtime ('worker' usa i binding; 'node' DATABASE_URL e limiti in memoria). */
