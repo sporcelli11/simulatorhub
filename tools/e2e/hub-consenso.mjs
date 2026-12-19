@@ -38,7 +38,8 @@ try {
     assert.equal(visite(richieste).length, 0, `${nome}: senza scelta la visita non parte`);
     assert.ok(!page.url().includes('utm_'), `${nome}: i parametri utm si tolgono dalla barra`);
     const testo = await page.textContent('#consenso');
-    assert.match(testo, /Workers Analytics Engine di Cloudflare/);
+    assert.match(testo, /Workers Analytics Engine e Web Analytics/);
+    assert.equal(await page.$('#cf-web-analytics'), null, `${nome}: senza scelta Web Analytics non parte`);
     const [r, a] = await page.$$eval('#consenso button', (bs) => bs.map((b) => { const q = b.getBoundingClientRect(); return { t: b.textContent, w: Math.round(q.width), h: Math.round(q.height) }; }));
     assert.deepEqual([r.t, a.t], ['Rifiuta', 'Accetta']);
     assert.ok(Math.abs(r.w - a.w) <= 2 && r.h === a.h, `${nome}: i due pulsanti sono grandi uguali`);
@@ -47,6 +48,7 @@ try {
     await page.click('#consenso [data-consenso="si"]');
     await page.waitForTimeout(500);
     assert.equal(await page.$('#consenso'), null, `${nome}: il riquadro sparisce`);
+    assert.ok(await page.$('#cf-web-analytics'), `${nome}: con «Accetta» parte Web Analytics`);
     assert.deepEqual(visite(richieste), ['/api/stato?v=1&a=campagna&s=instagram&m=post&c=prova'], `${nome}: la visita parte con «Accetta»`);
     // la visita dopo: presto.js la manda da sé, niente riquadro
     richieste.length = 0;
@@ -68,6 +70,7 @@ try {
     await page.waitForTimeout(600);
     assert.equal(await page.$('#consenso'), null, 'dopo «Rifiuta» il riquadro non torna');
     assert.equal(visite(richieste).length, 0, 'dopo «Rifiuta» niente visita');
+    assert.equal(await page.$('#cf-web-analytics'), null, 'dopo «Rifiuta» niente Web Analytics');
     await ctx.close();
     console.log(`✓ ${nome}: riquadro, Accetta, Rifiuta, Cambia la scelta`);
   }
@@ -78,6 +81,7 @@ try {
     await page.waitForTimeout(800);
     assert.equal(await page.$('#consenso'), null, `${nome}: niente riquadro`);
     assert.equal(visite(richieste).length, 0, `${nome}: niente visita`);
+    assert.equal(await page.$('#cf-web-analytics'), null, `${nome}: niente Web Analytics`);
     if (nome === 'smart TV') await page.screenshot({ path: new URL('consenso-tv.png', OUT).pathname });
     await ctx.close();
     console.log(`✓ ${nome}: niente riquadro, niente visita`);
