@@ -1,6 +1,7 @@
 // TV · la pagina del tavolo, quella che si trasmette: prima l'attesa (tv-salotto.js), poi il tavolo comune
 // (mai le carte di nessuno: la TV riceve solo la vista pubblica), poi la fine. Pelle «Sul tavolo» (09): il panno, Lilita
 // One, le pedine dei giochi, misure in rem (la radice cresce con lo schermo, tv.css). Solo HTML.
+import { arenaDi, idArena } from './arene.js';
 import { gameInfo } from '../../../games/catalog.js';
 import { tvSalottoHTML, mineLink, giraHTML } from './tv-salotto.js';
 import { LOGO, ICON } from './icons.js';
@@ -107,7 +108,9 @@ export function tvScreen(r, st, ui, { bars = '', esito = '' } = {}){
   const tavolo = aperti(ui.table(st));
   // a fine partita, se il tavolo mostra il conto dell'ultima smazzata (con-prese), la fine è una fascia (fineTV)
   const fascia = over && tavolo.includes('con-prese');
-  return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}${fascia ? ' con-fascia' : ''}">${bars}${giraHTML()}
+  // l'arena dei giochi di Natale (arene.js): il fondale intorno al panno, come primo figlio, dietro a tutto
+  const ar = arenaDi(ui, st), idA = idArena(ar);
+  return { key: 'tv-gioco', moving: true, html: `<div class="tv tv-gioco gioco-${st.table.game}${fascia ? ' con-fascia' : ''}${idA ? ` con-arena con-arena-${idA}` : ''}">${ar}${bars}${giraHTML()}
     <header class="tv-barra"><span class="marchio">${LOGO}Desco</span><span class="tv-nome-gioco">${g.name}</span>${avanza.length ? `<span class="tv-avanza">${avanza.join('')}</span>` : ''}<span class="tv-codice-barra"><span class="tv-codice-parola" aria-hidden="true">Tavolo</span>${dato({ ...codice(r.code), classe: 'dato-codice tv-codicino' })}</span></header>
     <main class="tv-tavolo">${!over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code, st.table.played) }) : ''}${tavolo}</main>
     ${!over && ui.moment ? `<p class="momento tv-momento" aria-live="polite"><span>${chi != null ? pedina(st, chi, { classe: 'tv-momento-pedina' }) : ''}${frase}${tempoMossa(st, { voce: false })}</span></p>` : ''}

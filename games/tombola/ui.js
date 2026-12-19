@@ -13,6 +13,7 @@ import { ricordo } from '../../apps/hub/src/store.js';
 import { CASA_MAX } from './rules.js';
 import { figuraDi, inLettere, EFFETTI } from './smorfie.js';
 import { figuraSVG } from './figure-smorfia.js';
+import { arena } from '../../apps/hub/src/arene.js';
 
 const PRIZE_NAMES = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola', tombolino: 'Tombolino' };
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -114,6 +115,12 @@ export default {
   /** I tuoi conti nella barra (09 §4): quanti numeri restano nel sacchetto («76 nel sacchetto»; senza l'icona del mazzo,
    *  che è delle carte). */
   conti(st){ return contaParola(st.view.left, 'nel sacchetto', `${st.view.left} ${st.view.left === 1 ? 'numero' : 'numeri'} nel sacchetto`); },
+
+  /** L'arena (arene.js): il salotto della tombolata. Il panariello si scuote a ogni numero; alla tombola si apre il sipario. */
+  arena(st){
+    const v = st.view, t = v.prizes.find((x) => x.prize === 'tombola');
+    return arena('salotto', { mossa: v.last, grande: t ? t.number : null });
+  },
 
   table(st){
     const v = st.view, drawn = new Set(v.drawn);

@@ -33,3 +33,18 @@
 .tel.gioco-cavadduzzu .cv-corsia { grid-template-columns: 4.5em minmax(0, 1fr); padding: .2em .5em; }
 .tel.gioco-cavadduzzu .cv-tifosi { display: none; }
 .tel.gioco-cavadduzzu .cv-cronaca { font-size: 1em; }
+
+/* l'arena dell'ippodromo (apps/hub/src/arene.css): sulla TV e sul computer il panno diventa il prato tagliato a strisce
+   e ogni corsia ha lo steccato bianco sul bordo */
+.tv.gioco-cavadduzzu.con-arena .tv-tavolo { background:
+  repeating-linear-gradient(90deg, rgba(255, 255, 255, .045) 0 5vw, rgba(0, 0, 0, .06) 5vw 10vw),
+  radial-gradient(120% 90% at 50% 38%, #2F8A4E 0%, #23713F 58%, #185530 100%); }
+.tv.gioco-cavadduzzu.con-arena .cv-corsia { background: rgba(8, 40, 20, .32); box-shadow: inset 0 -.2rem 0 rgba(244, 235, 214, .7); }
+.tv.gioco-cavadduzzu.con-arena .cv-corsia.cv-mia { box-shadow: inset 0 -.2rem 0 rgba(244, 235, 214, .7), inset 0 0 0 var(--bordo-2) var(--oro-400); }
+.tv.gioco-cavadduzzu.con-arena .cv-tifosi .anima-una { display: inline-flex; gap: 4px; }
+/* computer: il tuo cavallo non prende metà dello schermo, così le corsie restano larghe */
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.gioco-cavadduzzu:not(.essenziale) > .tel-tavolo { min-height: 44%; }
+  .tel.gioco-cavadduzzu .cv-mio { --cw: min(30vw, 15vh); }
+  .tel.gioco-cavadduzzu .cv-scelte { --cw: min(28vw, 16vh); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

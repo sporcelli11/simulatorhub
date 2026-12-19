@@ -130,7 +130,9 @@ nuova riparte da lì:
 `apps/hub/src/prova.js`). Modello: `games/briscola/`. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
 l'azione, avvio della mano, scene in fila che non coprono ciò che serve, mai carte private: regole e strumenti in
 `docs/gaming-hub/redesign/13-movimento-e-feedback.md` §12; i pezzi, i dadi e i numeri che servono portano
-`data-evita`) e si guarda nel film della TV (`FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs <id>`). Prima della prova
+`data-evita`) e si guarda nel film della TV (`FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs <id>`). Un gioco di Natale può avere la sua **arena** intorno
+al panno (`ui.arena(st)`, `apps/hub/src/arene.js`: un oggetto che si muove a ogni mossa e un momento grande; regole in
+`docs/gaming-hub/redesign/18-arene.md`). Prima della prova
 vera, le prove nel browser possono mettere i telefoni in WebKit come un iPhone e la TV in Chromium 94
 (`WEBKIT`, `TV_CHROMIUM`: `docs/qa/prova-su-telefoni-e-tv.md`, «Simulare iPhone e TV»). Sul telefono i posti degli
 avversari mostrano pedina, nome e stato; prese, punti, gettoni e vite si disegnano con `conta()` e si aprono toccando un

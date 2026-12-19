@@ -1,0 +1,129 @@
+/* Desco · le arene dei giochi di Natale (arene.js; docs/gaming-hub/redesign/18-arene.md). L'arena è il posto intorno al
+   panno: il fondale va dietro a tutto (z-index -1 dentro la schermata, che per questo isola i suoi livelli), il panno
+   resta al centro e si legge come prima. Un oggetto si muove una volta a ogni mossa (.anima-una non ancora vista), il
+   momento grande passa sopra a tutto senza toccare. Con meno movimento, o in un ridisegno, tutto resta fermo nella
+   posizione di riposo: sportello chiuso, pallina nel cesto, sipario aperto.
+   Classi con il prefisso ar-. Solo transform e opacity, tempi dai token, niente animazioni infinite.
+   CSS per i browser delle TV (Chromium 94-108): niente CSS annidato, :has, color-mix. */
+
+/* ---------- 1. Il sistema comune ---------- */
+.tv-gioco.con-arena, .tel.con-arena { position: relative; isolation: isolate; }
+.tv-gioco.con-arena { background: none; }
+.arena { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.arena > span, .arena > svg, .arena .ar-divampa > span, .arena .ar-divampa > svg { position: absolute; display: block; }
+.arena .ar-divampa { display: contents; }
+/* l'oggetto che si muove: in alto a sinistra, accanto al marchio, alto quanto la barra */
+.arena .ar-oggetto { top: .35rem; left: 10.25rem; height: 3.4rem; display: block; }
+.arena .ar-oggetto svg { display: block; height: 100%; width: auto; overflow: visible; filter: drop-shadow(0 .2rem .25rem rgba(0, 0, 0, .45)); }
+.arena svg g { transform-box: fill-box; }
+/* il momento grande: sopra al tavolo e alla fine, mai sotto le dita */
+.ar-grande { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: var(--z-avviso); display: block; overflow: hidden; pointer-events: none; }
+
+/* ---------- 2. Il salotto della tombolata (Tombola) ----------
+   Carta da parati a righe con un rombo d'oro, lo zoccolo di legno in basso, le tende di velluto ai lati e la mantovana
+   in alto. Si muove il panariello; alla tombola si apre il sipario. */
+.arena-salotto {
+  background:
+    radial-gradient(ellipse 70% 62% at 50% 46%, rgba(30, 6, 10, 0) 55%, rgba(30, 6, 10, .55) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 12 L24 20 L20 28 L16 20Z' fill='%23E2AE62' opacity='.22'/%3E%3Ccircle cx='0' cy='0' r='1.6' fill='%23E2AE62' opacity='.18'/%3E%3Ccircle cx='40' cy='40' r='1.6' fill='%23E2AE62' opacity='.18'/%3E%3C/svg%3E") 0 0 / 2.6rem 2.6rem,
+    repeating-linear-gradient(90deg, #64192A 0 1.3rem, #6F1F31 1.3rem 2.6rem);
+}
+.arena-salotto .ar-zoccolo { left: 0; right: 0; bottom: 0; height: 13vh;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 9vw, rgba(0, 0, 0, .18) 9vw 9.25vw), linear-gradient(#5E3517, #3B200E);
+  box-shadow: inset 0 .35rem 0 #8A5520, inset 0 .55rem 0 #3B200E; }
+.arena-salotto .ar-mantovana { left: 0; right: 0; top: 0; height: 1.15rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H60 V14 Q45 26 30 14 Q15 26 0 14Z' fill='%238E1B22'/%3E%3Cpath d='M0 14 Q15 26 30 14 Q45 26 60 14' fill='none' stroke='%23E2AE62' stroke-width='2.4'/%3E%3C/svg%3E") 0 0 / 3.2rem 100% repeat-x; }
+.arena-salotto .ar-tenda { top: 0; bottom: 0; width: 3.4vw;
+  background: repeating-linear-gradient(90deg, #7A141B 0 .45vw, #A8242C .45vw .85vw, #8E1B22 .85vw 1.2vw); box-shadow: 0 0 1.2rem rgba(0, 0, 0, .5); }
+.arena-salotto .ar-tenda.ar-sx { left: 0; } .arena-salotto .ar-tenda.ar-dx { right: 0; }
+/* il cordone d'oro che tiene la tenda */
+.arena-salotto .ar-tenda::after { content: ""; position: absolute; left: 0; right: 0; top: 60%; height: .7rem; border-radius: .35rem; background: linear-gradient(#F2C463, #B98222); box-shadow: 0 .15rem .3rem rgba(0, 0, 0, .4); }
+/* il panariello si scuote e la pallina salta fuori; da fermo la pallina resta nel cesto */
+.arena-salotto .ar-pallina { opacity: 0; }
+.arena-salotto .ar-oggetto:not(.vista) .ar-cesto { transform-origin: 50% 90%; animation: ar-scuoti var(--dur-etichetta) var(--curva-arrivo) both; }
+.arena-salotto .ar-oggetto:not(.vista) .ar-pallina { animation: ar-pallina var(--dur-etichetta) var(--curva-arrivo) both; }
+@keyframes ar-scuoti { 0% { transform: rotate(0); } 12% { transform: rotate(-8deg); } 26% { transform: rotate(7deg); } 40% { transform: rotate(-5deg); } 54% { transform: rotate(3deg); } 70%, 100% { transform: rotate(0); } }
+@keyframes ar-pallina { 0%, 30% { transform: translateY(1.2rem); opacity: 0; } 50% { transform: translateY(-1.1rem); opacity: 1; } 80% { transform: translateY(-.9rem); opacity: 1; } 100% { transform: translateY(-.6rem); opacity: 0; } }
+/* il sipario: chiuso per un attimo, poi si apre sulla fine; da fermo è già aperto (fuori dallo schermo) */
+.ar-grande-salotto .ar-telo { position: absolute; top: 0; bottom: 0; width: 51%; display: block;
+  background: repeating-linear-gradient(90deg, #6E1018 0 2.2vw, #A8242C 2.2vw 4vw, #861A22 4vw 5.6vw); box-shadow: 0 0 2rem rgba(0, 0, 0, .6); }
+.ar-grande-salotto .ar-telo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.2rem;
+  background: repeating-linear-gradient(90deg, #F2C463 0 .3rem, #B98222 .3rem .5rem); }
+.ar-grande-salotto .ar-telo.ar-sx { left: 0; transform: translateX(-101%); }
+.ar-grande-salotto .ar-telo.ar-dx { right: 0; transform: translateX(101%); }
+.ar-grande-salotto:not(.vista) .ar-telo.ar-sx { animation: ar-apri-sx var(--dur-scena) var(--curva-arrivo) both; }
+.ar-grande-salotto:not(.vista) .ar-telo.ar-dx { animation: ar-apri-dx var(--dur-scena) var(--curva-arrivo) both; }
+@keyframes ar-apri-sx { 0%, 30% { transform: translateX(0); } 100% { transform: translateX(-101%); } }
+@keyframes ar-apri-dx { 0%, 30% { transform: translateX(0); } 100% { transform: translateX(101%); } }
+
+/* ---------- 3. La veglia davanti al camino (Cucù) ----------
+   La sera di Natale: la parete blu di notte, la trave di legno in alto, il pavimento di pietra e il camino acceso in
+   basso a sinistra, dietro al tavolo. Si muove l'orologio a cucù; alla carta più bassa il fuoco divampa. */
+.arena-camino {
+  background:
+    radial-gradient(ellipse 42% 52% at 11% 100%, rgba(242, 140, 60, .42), rgba(242, 140, 60, 0) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0 4.6rem, rgba(255, 255, 255, .03) 4.6rem 4.75rem),
+    linear-gradient(#121A31, #1C2645 55%, #251F36);
+}
+.arena-camino .ar-trave { left: 0; right: 0; top: 0; height: .9rem; background: linear-gradient(#5A3218, #3B200E); box-shadow: 0 .25rem .5rem rgba(0, 0, 0, .45); }
+.arena-camino .ar-pavimento { left: 0; right: 0; bottom: 0; height: 12vh;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 7vw, rgba(0, 0, 0, .28) 7vw 7.2vw), linear-gradient(#4A4152, #2E2836);
+  box-shadow: inset 0 .25rem 0 #615670; }
+.arena-camino .ar-camino { left: .8vw; bottom: 0; height: 21vh; width: auto; overflow: visible; }
+.arena-camino .ar-fuoco { transform-origin: 50% 100%; }
+/* il bagliore del fuoco che divampa: la stanza si scalda per un attimo */
+.arena-camino .ar-bagliore { top: 0; right: 0; bottom: 0; left: 0; opacity: 0; background: radial-gradient(ellipse 65% 80% at 8% 100%, rgba(255, 170, 70, .6), rgba(255, 170, 70, 0) 75%); }
+.arena-camino .ar-divampa:not(.vista) .ar-bagliore { animation: ar-bagliore var(--dur-scena) var(--curva-arrivo) both; }
+@keyframes ar-bagliore { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+.arena-camino .ar-faville { opacity: 0; }
+.arena-camino .ar-divampa:not(.vista) .ar-fuoco { animation: ar-divampa var(--dur-scena) var(--curva-enfasi) both; }
+.arena-camino .ar-divampa:not(.vista) .ar-faville { animation: ar-faville var(--dur-scena) var(--curva-arrivo) both; }
+@keyframes ar-divampa { 0% { transform: scale(1); } 22% { transform: scale(1.4, 1.6); } 55% { transform: scale(1.15, 1.25); } 100% { transform: scale(1); } }
+@keyframes ar-faville { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-3rem); opacity: 0; } }
+/* l'orologio a cucù: da fermo lo sportello è chiuso e l'uccellino dentro */
+.arena-camino .ar-uccello { opacity: 0; }
+.arena-camino .ar-oggetto:not(.vista) .ar-sportello { transform-origin: 0 50%; animation: ar-sportello var(--dur-scena) var(--curva-arrivo) both; }
+.arena-camino .ar-oggetto:not(.vista) .ar-uccello { transform-origin: 100% 50%; animation: ar-uccello var(--dur-scena) var(--curva-enfasi) both; }
+@keyframes ar-sportello { 0% { transform: scaleX(1); } 15%, 80% { transform: scaleX(.1); } 100% { transform: scaleX(1); } }
+@keyframes ar-uccello { 0%, 12% { transform: translateX(0) scale(.6); opacity: 0; } 30% { transform: translateX(-.45rem) scale(1.25); opacity: 1; } 72% { transform: translateX(-.45rem) scale(1.15); opacity: 1; } 82%, 100% { transform: translateX(0) scale(.6); opacity: 0; } }
+
+/* ---------- 4. L'ippodromo di paese (Cavadduzzu) ----------
+   Il cielo della sera, la tenda a righe della tribuna in alto, la pista di sabbia con lo steccato bianco in basso;
+   il prato a strisce sta nel panno (games/cavadduzzu/style.css). Sventola la bandiera del giudice a ogni carta;
+   all'arrivo, il lampo del fotofinish. */
+.arena-ippodromo { background: linear-gradient(#16294A, #22406B 45%, #2F4F72 80%, #3B5670); }
+.arena-ippodromo .ar-tribuna { left: 0; right: 0; top: 0; height: 1.15rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H30 V14 Q22.5 24 15 14 Q7.5 24 0 14Z' fill='%23B3261E'/%3E%3Cpath d='M30 0 H60 V14 Q52.5 24 45 14 Q37.5 24 30 14Z' fill='%23FFF4DC'/%3E%3C/svg%3E") 0 0 / 3.2rem 100% repeat-x;
+  filter: drop-shadow(0 .2rem .25rem rgba(0, 0, 0, .4)); }
+.arena-ippodromo .ar-cielo { left: 0; right: 0; top: 0; height: 30vh;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Cg fill='%23FFF4DC'%3E%3Ccircle cx='18' cy='22' r='1.2' opacity='.6'/%3E%3Ccircle cx='74' cy='10' r='.9' opacity='.5'/%3E%3Ccircle cx='132' cy='30' r='1.1' opacity='.55'/%3E%3Ccircle cx='178' cy='14' r='.8' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 22rem auto repeat-x; }
+.arena-ippodromo .ar-sabbia { left: 0; right: 0; bottom: 0; height: 13vh;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 1.4rem, rgba(0, 0, 0, .07) 1.4rem 1.55rem), linear-gradient(#A8763F, #7C5128);
+  box-shadow: inset 0 .3rem 0 #F4EBD6, inset 0 .45rem 0 rgba(0, 0, 0, .3); }
+/* lo steccato bianco ai lati, nei due margini accanto al panno */
+.arena-ippodromo .ar-steccato { top: 9vh; bottom: 13vh; width: 2.6vw; background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 3.4vh, #F4EBD6 3.4vh 4.1vh); }
+.arena-ippodromo .ar-steccato.ar-sx { left: 0; } .arena-ippodromo .ar-steccato.ar-dx { right: 0; }
+.arena-ippodromo .ar-oggetto:not(.vista) .ar-drappo { transform-origin: 0 50%; animation: ar-sventola var(--dur-etichetta) var(--curva-arrivo) both; }
+@keyframes ar-sventola { 0% { transform: scaleX(1) skewY(0); } 20% { transform: scaleX(.78) skewY(-8deg); } 45% { transform: scaleX(1.06) skewY(6deg); } 70% { transform: scaleX(.92) skewY(-3deg); } 100% { transform: scaleX(1) skewY(0); } }
+.ar-grande-ippodromo .ar-lampo { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; background: #FFFDF6; opacity: 0; }
+.ar-grande-ippodromo:not(.vista) .ar-lampo { animation: ar-lampo var(--dur-etichetta) var(--curva-uscita) both; }
+@keyframes ar-lampo { 0% { opacity: 0; } 8% { opacity: .85; } 100% { opacity: 0; } }
+
+/* ---------- 5. Sul telefono e sul computer ----------
+   Telefono: i colori dell'arena solo nella striscia in alto, dietro alla barra; il resto è il tavolo di sempre.
+   Computer: l'arena intera intorno al panno, l'oggetto accanto al nome del gioco. */
+.tel.con-arena > .arena { bottom: auto; height: calc(var(--tondo-barra) + 1.6rem); }
+.tel.con-arena > .arena > :not(.ar-mantovana):not(.ar-tribuna):not(.ar-trave),
+.tel.con-arena > .arena .ar-divampa > *, .tel.con-arena > .ar-grande { display: none; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .tel.con-arena:not(.essenziale) > .arena { bottom: 0; height: auto; }
+  .tel.con-arena:not(.essenziale) > .arena > :not(.ar-mantovana):not(.ar-tribuna):not(.ar-trave),
+  .tel.con-arena:not(.essenziale) > .arena .ar-divampa > *, .tel.con-arena:not(.essenziale) > .ar-grande { display: block; }
+  .tel.con-arena:not(.essenziale) > .arena .ar-oggetto { left: auto; right: 1.25rem; top: auto; bottom: 1rem; height: 4.5rem; }
+  /* sul computer i margini sono larghi: lo steccato a lato sembrerebbe un righello */
+  .tel.con-arena:not(.essenziale) > .arena > .ar-steccato:not(.ar-mantovana):not(.ar-tribuna):not(.ar-trave) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena *, .ar-grande * { animation: none !important; }
+}

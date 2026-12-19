@@ -32,6 +32,7 @@ import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 import { rankOf, cardName } from '../../packages/engine/src/cards.js';
 import { FRASI_MORTO } from './rules.js';
+import { arena } from '../../apps/hub/src/arene.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 const names = (st, seats) => seats.map((s) => esc(nameOf(st, s))).join(', ');
@@ -370,6 +371,14 @@ export default {
   /** A che punto è la partita, sulla TV (tv.js): la mano. Il mazziere ha la sua targhetta al posto. */
   avanza(st){
     return [manoN(st.view.hand)];
+  },
+
+  /** L'arena (arene.js): la veglia davanti al camino. L'orologio fa cucù quando qualcuno mostra il re; quando si
+   *  scopre la carta più bassa il fuoco divampa (una volta per mano). */
+  arena(st){
+    const v = st.view, s = v.summary;
+    const cucu = (v.players || []).map((p, seat) => (p.shown && !cavallo(p) ? seat : null)).filter((x) => x != null);
+    return arena('camino', { mossa: cucu.length ? `${v.hand}-${cucu.join('-')}` : null, grande: s && !s.replay ? s.hand : null });
   },
 
   table(st){

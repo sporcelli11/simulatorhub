@@ -76,7 +76,7 @@ test('meno movimento: i token valgono 0 anche sulla TV; sulla TV con il moviment
 });
 
 test('movimento: nessun tempo scritto a mano nei CSS (solo token), nessuna curva «ease» generica', () => {
-  const files = ['apps/hub/src/partita.css', 'apps/hub/src/cards.css', 'apps/hub/src/tv.css', 'apps/hub/src/componenti.css', 'apps/hub/src/menu.css', 'apps/hub/src/scena.css', 'apps/hub/src/trasmissione.css',
+  const files = ['apps/hub/src/partita.css', 'apps/hub/src/cards.css', 'apps/hub/src/tv.css', 'apps/hub/src/arene.css', 'apps/hub/src/componenti.css', 'apps/hub/src/menu.css', 'apps/hub/src/scena.css', 'apps/hub/src/trasmissione.css',
     ...Object.keys(GAMES).map((id) => `games/${id}/style.css`).filter((f) => existsSync(new URL(f, ROOT)))];
   for (const f of files){
     const c = css(f);
@@ -91,7 +91,7 @@ test('movimento: nessun tempo scritto a mano nei CSS (solo token), nessuna curva
 });
 
 test('movimento: niente animazioni infinite, «batte» tolta, keyframes solo con transform e opacity', () => {
-  const files = ['apps/hub/src/partita.css', 'apps/hub/src/cards.css', 'apps/hub/src/tv.css', ...Object.keys(GAMES).map((id) => `games/${id}/style.css`).filter((f) => existsSync(new URL(f, ROOT)))];
+  const files = ['apps/hub/src/partita.css', 'apps/hub/src/cards.css', 'apps/hub/src/tv.css', 'apps/hub/src/arene.css', ...Object.keys(GAMES).map((id) => `games/${id}/style.css`).filter((f) => existsSync(new URL(f, ROOT)))];
   for (const f of files){
     const c = css(f);
     assert.doesNotMatch(c, /\binfinite\b/, `${f}: animazione infinita`);

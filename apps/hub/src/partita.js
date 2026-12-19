@@ -10,6 +10,7 @@
 //   tavolo non c'è più: la partita è finita. In modo TV, con la TV collegata, il telefono mostra solo il tuo risultato
 //   in una riga e le azioni: la classifica è sulla TV (S28)
 // Il contenuto di tavolo e mano lo disegna games/<id>/ui.js. Solo HTML: i gestori di data-act sono in main.js.
+import { arenaDi, idArena } from './arene.js';
 import { gameInfo } from '../../../games/catalog.js';
 import { ICON } from './icons.js';
 import { onAir } from './cast.js';
@@ -224,7 +225,9 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
       <div class="tel-fine-corpo fine">${striscia}${ui.result(st)}${esito}${festa}${prese}${serataHTML(st)}${st.me?.capo ? '' : decide(st, seduto)}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
     </section>` : '';
-  return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}${ess ? ' essenziale' : ''}${compatto(st, ui) ? ' compatto' : ''}${postiAperti() ? ' posti-aperti' : ''}">${bars}
+  // l'arena dei giochi di Natale (arene.js): sul telefono solo la striscia in alto, sul computer intera (arene.css)
+  const ar = arenaDi(ui, st), idA = idArena(ar);
+  return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}${ess ? ' essenziale' : ''}${compatto(st, ui) ? ' compatto' : ''}${postiAperti() ? ' posti-aperti' : ''}${idA ? ` con-arena con-arena-${idA}` : ''}">${ar}${bars}
     <header class="tel-barra">
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo ${r.code}" aria-haspopup="dialog">${ICON.altro}</button>
       <span class="tel-gioco${g.name.length > 12 ? ' lungo' : ''}">${g.name}</span>${!over && seduto && !ess && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}${tondoTv(r, st)}

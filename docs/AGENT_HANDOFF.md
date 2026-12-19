@@ -2980,3 +2980,16 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
     lo blocca): sparisce quando Sergio lo spegne nel pannello.
   - Non verificato: dove Cloudflare tiene i contatori di Analytics Engine (non è documentato); il banner su iPhone e
     sulla TV vera; il testo del banner non l'ha ancora riletto un legale.
+- Passo 139 (19/12, sera). **Le prime tre arene di Natale** (Sergio: «Sì, parti con le prime tre» sulla scheda, dopo il
+  piano con i disegni). Regole e come se ne aggiunge una: `docs/gaming-hub/redesign/18-arene.md`.
+  - Sistema comune in `apps/hub/src/arene.js` e `arene.css` (prefisso `ar-`): il fondale dietro al panno, un oggetto che si
+    muove a ogni mossa, un momento grande; il gioco dà le chiavi con `ui.arena(st)`. TV e computer: arena intera;
+    telefono: solo la striscia in alto. La radice della schermata ha `con-arena con-arena-<nome>` (non `arena-<nome>`,
+    che è la classe del fondale e dipingeva tutto il telefono).
+  - Tombola: il salotto (panariello, sipario alla tombola, tabellone di legno). Cucù: il camino (orologio a cucù, fuoco
+    che divampa alla carta più bassa). Cavadduzzu: l'ippodromo (bandiera, tifosi che saltano, lampo del fotofinish,
+    prato a strisce); sul computer il cavallo in mano è più piccolo e le corsie hanno più posto.
+  - Prove: 1954 di unità, 0 fallite (nuova `test/hub/arene.test.mjs`); `hub-giochi` verde per i tre giochi.
+  - Non verificato: TV vera e Chromium 94 (`TV_CHROMIUM`), iPhone, il sipario e il fuoco in una partita vera fino in fondo
+    (visti in una pagina di prova con lo stesso CSS).
+

@@ -6,10 +6,11 @@
 // cavallo e a che stazione è; chi tiene il mazzo ha «Scopri». Niente posta: vince chi ha scelto il cavallo che arriva.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, tuoTurno, chiFa, chi as chiDi, pedina, targhetta, scena, rigaFine, chiRiga, voceChi } from '../../apps/hub/src/frasi.js';
-import { coppaFine } from '../../apps/hub/src/figurine.js';
+import { coppaFine, unaVolta } from '../../apps/hub/src/figurine.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { suitOf } from '../../packages/engine/src/cards.js';
 import { SEMI, CAVALLO } from './rules.js';
+import { arena } from '../../apps/hub/src/arene.js';
 
 const NOMI = { D: 'denari', C: 'coppe', S: 'spade', B: 'bastoni' };
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -32,15 +33,18 @@ function cronaca(v){
 
 function corsie(st){
   const v = st.view, me = st.me?.seat;
+  const avanza = v.ultima ? suitOf(v.ultima) : null;
   return SEMI.map((seme) => {
     const pos = v.pos[seme], chi = v.scelte.flatMap((x, i) => (x === seme ? [i] : []));
+    // chi ha scelto il cavallo che è appena avanzato salta in tribuna, una volta per carta
+    const tifo = (html) => (html && seme === avanza ? unaVolta(html, `cv-tifo-${v.uscite.length}`, { classe: 'au-salta' }) : html);
     const vince = v.vince === seme;
     const stazioni = Array.from({ length: v.stazioni }, (_, k) => `<span class="cv-stazione${k < pos ? ' passata' : ''}">${backHTML()}</span>`).join('');
     return `<div class="cv-corsia${vince ? ' cv-vince' : ''}${me != null && v.mio === seme ? ' cv-mia' : ''}" role="group" aria-label="Cavallo di ${NOMI[seme]}: stazione ${pos} di ${v.stazioni}">
       <span class="cv-nome">${NOMI[seme]}</span>
       <div class="cv-pista" style="--cv-n: ${v.stazioni}">${stazioni}<span class="cv-traguardo" aria-hidden="true"></span>
         <span class="cv-cavallo" style="--cv-pos: ${pos}">${cavallo(seme, { extra: 'cv-carta' })}</span></div>
-      <span class="cv-tifosi">${chi.map((p) => pedina(st, p)).join('')}</span>
+      <span class="cv-tifosi">${tifo(chi.map((p) => pedina(st, p)).join(''))}</span>
     </div>`;
   }).join('');
 }
@@ -66,6 +70,13 @@ export default {
   avanza(st){ return []; },
 
   conti(st){ return ''; },
+
+  /** L'arena (arene.js): l'ippodromo di paese. La bandiera del giudice sventola a ogni carta scoperta; all'arrivo,
+   *  il lampo del fotofinish. */
+  arena(st){
+    const v = st.view;
+    return arena('ippodromo', { mossa: v.uscite.length || null, grande: v.phase === 'over' ? v.vince : null });
+  },
 
   table(st){
     const v = st.view;
