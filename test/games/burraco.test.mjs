@@ -871,6 +871,7 @@ test('burraco ui: dopo un giro senza pescare «Nessuno ha pescato» al tallone e
     assert.match(tallone, /bu-si-pesca"><span aria-hidden="true">Ora si pesca<\/span>/, 'e la targhetta ferma');
     assert.doesNotMatch(html.replace(/data-k="[^"]*"/g, ''), /[Ss]tallo/, 'la parola del regolamento non si vede');
   }
+  assert.match(ui.moment(vista(s, null)), /<small>pesca dal tallone<\/small>/, 'il momento della TV dice solo «pesca»');
   // sul telefono di chi deve pescare: il perché in breve, il tallone si tocca, gli scarti no
   const tel = vista(s, 0);
   assert.match(ui.hand(tel, null), /Ora peschi dal tallone/);
@@ -881,6 +882,7 @@ test('burraco ui: dopo un giro senza pescare «Nessuno ha pescato» al tallone e
   const pesca = burraco.apply(s, 0, { type: 'pesca' });
   assert.equal(segno(ui.table(vista(pesca, null)), k), null, 'la mossa dopo: la scena non c’è più');
   assert.doesNotMatch(ui.table(vista(pesca, null)), /bu-si-pesca/, 'chi pesca toglie la targhetta');
+  assert.match(ui.moment(vista(cambio(state({ drawn: false, hands: MANI_LUNGHE.map((h) => h.slice()), pile: ['P13#1'] })), null)), /<small>pesca o prende gli scarti<\/small>/);
 });
 
 test('burraco ui: «Pozzetto» con chi e come, al volo o con lo scarto, sulla parte di chi l’ha preso (13 §5)', () => {

@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **5940 testi** in **94 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **5941 testi** in **94 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -93,7 +93,7 @@ applicati restano al loro posto.
 | [`10-gioco-backgammon.csv`](10-gioco-backgammon.csv) | Backgammon: partita, scelte prima del via, errori di mossa | 97 |
 | [`10-gioco-briscola.csv`](10-gioco-briscola.csv) | Briscola: partita, scelte prima del via, errori di mossa | 55 |
 | [`10-gioco-briscola-chiamata.csv`](10-gioco-briscola-chiamata.csv) | Briscola chiamata: partita, scelte prima del via, errori di mossa | 65 |
-| [`10-gioco-burraco.csv`](10-gioco-burraco.csv) | Burraco: partita, scelte prima del via, errori di mossa | 147 |
+| [`10-gioco-burraco.csv`](10-gioco-burraco.csv) | Burraco: partita, scelte prima del via, errori di mossa | 148 |
 | [`10-gioco-cirulla.csv`](10-gioco-cirulla.csv) | Cirulla: partita, scelte prima del via, errori di mossa | 47 |
 | [`10-gioco-cucu.csv`](10-gioco-cucu.csv) | Cucù: partita, scelte prima del via, errori di mossa | 173 |
 | [`10-gioco-dama.csv`](10-gioco-dama.csv) | Dama: partita, scelte prima del via, errori di mossa | 52 |
@@ -174,4 +174,4 @@ applicati restano al loro posto.
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 68 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 5940 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 5941 |

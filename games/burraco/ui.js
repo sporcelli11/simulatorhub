@@ -332,11 +332,12 @@ export default {
   },
 
   /** Il momento della TV (tv.js): di chi è il turno e che cosa deve fare (prima pescare o prendere gli scarti, poi
-   *  calare o scartare: view.drawn); la fine della smazzata. */
+   *  calare o scartare: view.drawn; dopo un giro senza pescare, solo pescare: view.mustDraw); la fine della smazzata. */
   moment(st){
     const v = st.view;
     if (v.summary && v.phase !== 'play') return `Fine della mano <small>${daLeCarte(st)}</small>`;
-    return v.turn != null ? `${tocca(st, v.turn)} <small>${v.drawn ? 'cala o scarta' : 'pesca o prende gli scarti'}</small>` : '';
+    const fa = v.drawn ? 'cala o scarta' : v.mustDraw != null ? 'pesca dal tallone' : 'pesca o prende gli scarti';
+    return v.turn != null ? `${tocca(st, v.turn)} <small>${fa}</small>` : '';
   },
 
   /** Sul telefono, nel tuo turno: le sorgenti e i punti d'arrivo dei gesti (tallone, scarti, i tuoi giochi, «+»). Quali

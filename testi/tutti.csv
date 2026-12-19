@@ -1627,6 +1627,7 @@
 10-gioco-burraco#4a60161b,Burraco · partita,voce per lettore di schermo,"Scarti, prendili: {1}{2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = count(v.pile.length, 'carta', 'carte') · {2} = cima | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#76bb51f3,Burraco · partita,etichetta,Fine della mano <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = daLeCarte(st) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-burraco#c9ee828c,Burraco · partita,etichetta,cala o scarta,,
+10-gioco-burraco#f24348f5,Burraco · partita,etichetta,pesca dal tallone,,
 10-gioco-burraco#fc5bb4c2,Burraco · partita,frase,pesca o prende gli scarti,,
 10-gioco-burraco#62c8c49b,Burraco · partita,frase,{1} {2} punti in questa mano,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.seats === 4 ? 'Fate' : 'Fai' · {2} = signed(r.total)"
 10-gioco-burraco#3a7f70bd,Burraco · partita,etichetta,Fate,,
