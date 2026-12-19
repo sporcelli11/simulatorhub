@@ -566,7 +566,7 @@ test('G26: a fine partita, da ospite e con gli account accesi, l’invito a crea
   const { invitoAccountHTML } = await import('../../apps/hub/src/conto.js');
   const st = (phase = 'fine', seat = 0) => ({ table: { phase, code: 'ABCDE', played: 1 }, me: { seat } });
   _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
-  assert.match(invitoAccountHTML(st()), /href="#\/registrati"[\s\S]*Tieni i tuoi risultati: crea un account/);
+  assert.match(invitoAccountHTML(st()), /href="#\/registrati"[\s\S]*Crea un account: da ora i risultati restano/);
   assert.equal(invitoAccountHTML(st('partita')), '');
   assert.equal(invitoAccountHTML(st('fine', null)), '', 'chi guarda senza posto no');
   _impostaConto({ io: IO() });

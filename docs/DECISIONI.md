@@ -280,7 +280,7 @@ Pagina privata «Desco più videogioco» (https://claude.ai/artifact/S15SQ5x9Xdf
 - **Logo**: B, il Desco con gli occhi (tavolino corallo che sorride).
 - **Ospiti in classifica** (con l'account acceso, «Poi»): il telefono dell'ospite riceve un codice anonimo; il server
   tiene solo quel codice, il nome scelto e i risultati, niente email. Dopo 12 mesi senza giocare si cancella tutto. Con
-  l'account il codice si unisce al profilo. Sostituisce la regola «l'ospite non crea righe nel database».
+  l'account il codice si unisce al profilo. Sostituisce la regola «l'ospite non crea righe nel database». **Superato da G28 (19/12/2026): l'ospite non si traccia.**
 - **Descoin** («Poi», con l'account): 500 all'inizio, si ricevono giocando (10-25 a partita, il doppio a chi vince),
   tetto di 1.500 a settimana (500 contro il computer, tetto a parte). Non servono per entrare nelle partite, non si
   regalano, non si cambiano in premi veri. Solo con l'account: l'ospite vede l'invito a crearlo.

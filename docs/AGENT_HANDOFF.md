@@ -2940,7 +2940,7 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   - Serve da Sergio: dopo la pubblicazione, «migra» (0009) e il segreto `CF_STATISTICHE_TOKEN` (Account Analytics: Read).
   - Non verificato: la lettura vera da Analytics Engine (da qui `api.cloudflare.com` non è raggiungibile: provata con
     risposte finte); il dispositivo sulla TV vera.
-- Passo 137 (19/12, sera). **Smorfia di casa e Cavadduzzu** (Sergio: «vai avanti» dopo aver visto la Smorfia sul sito).
+- Passo 138 (19/12, sera). **Smorfia di casa e Cavadduzzu** (Sergio: «vai avanti» dopo aver visto la Smorfia sul sito).
   - Tombola, Smorfia di casa: chiunque al tavolo scrive dal telefono un nome per un numero (mossa libera `casa`, voci
     «22 Zio Peppe», filtro `nomeOffensivo`); quando il numero esce il nome di casa vale al posto della Smorfia. Il
     telefono lo ricorda per la volta dopo (`desco.smorfia`, aggiunto a NON_AIUTI di `test/hub/aiuti.test.mjs`).
@@ -2953,3 +2953,27 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   - Prove 1945 verdi; e2e del Cavadduzzu e della Tombola verdi. `hub-prova.mjs` qui dà 503 su una risorsa per tutti i
     giochi (anche la Tombola): il giro di prova del Cavadduzzu non è visto nel browser. Non verificato su telefoni e TV
     veri.
+- Passo 137 (19/12, sera). **G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro
+  dei fornitori e piano di spegnimento.** Risposte di Sergio (legale, film 1, crediti, Facebook): `docs/DECISIONI.md` G28.
+  - Pubblicato prima (2df9b38): CSP applicata solo per gli script (Cloudflare Web Analytics non parte più), registro
+    delle richieste con l'IP spento (`invocation_logs: false`), informativa e documenti. Visto online: il beacon è
+    bloccato, 0 righe con l'IP nei log dopo la pubblicazione. Servizio «Cloudflare Web Analytics» tolto da Iubenda.
+  - Banner del consenso (`apps/hub/src/consenso.js`): «Accetta» e «Rifiuta» uguali, scelta in `desco.consenso` sul
+    dispositivo, «Cambia la scelta» nella pagina della privacy. Senza «Accetta» la visita e il link d'arrivo non si
+    contano (`presto.js`, `net.js`): da ora i numeri contano solo chi accetta. Sulla TV e sul ricevitore niente banner.
+    Le prove nel browser partono con la scelta già fatta (`conScelta` in `tools/e2e/lib/motori.mjs`); il banner ha la
+    sua prova (`tools/e2e/hub-consenso.mjs`, nella catena di `e2e:hub`).
+  - Ospiti mai tracciati (anche sotto i 14 anni): il tavolo non manda più un codice dell'ospite, una partita senza
+    account confermati non si scrive, `guest_players` si svuota ogni notte (`pulizia.js`, `ospitiGiorni: 0`).
+    Classifiche e amici solo con gli account. Il B2 del backoffice (ospiti come persone) è superato.
+  - Registro dei fornitori e piano di spegnimento: `docs/piattaforma/12-fornitori-e-spegnimento.md` (si esegue solo se
+    Sergio lo chiede in modo esplicito); regola in CLAUDE.md: ogni servizio nuovo entra nel registro.
+  - Server di prova: in HTTP il caricatore di Google Cast prende i file da `http://www.gstatic.com` e la CSP applicata li
+    bloccava solo in locale (`hub-tavolo.mjs` falliva). Nel server di prova le fonti `https://host` della CSP diventano
+    `host`; il file `_headers` della produzione non cambia (prova in `test/signal/intestazioni.test.mjs`).
+  - Facebook: valutazione di MKT in `docs/campagna/social/facebook-valutazione.md` (proposta: aprire la pagina dopo la
+    lettura del 28/12, se la TV vera si collega). Decide Sergio.
+  - Higgsfield: 94 crediti (H1 6, H2 6, H3 2, H5 80), scelte e scarti nella pagina del lancio.
+  - Prove: 1941 di unità, 0 fallite; 66 del database; `e2e:hub` verde dopo la correzione del server di prova.
+  - Non verificato: dove Cloudflare tiene i contatori di Analytics Engine (non è documentato); il banner su iPhone e
+    sulla TV vera; il testo del banner non l'ha ancora riletto un legale.

@@ -26,6 +26,8 @@ schermata di accesso è fatta: c'è il contratto per farle (`08-api.md`).
 | 07 | [`07-dati-personali.md`](07-dati-personali.md) | utente, legale | che dati, perché, per quanto; diritti; fornitori; punti aperti |
 | 08 | [`08-api.md`](08-api.md) | chi fa le pagine | contratto dell'API: rotte, corpi, risposte, errori, giri di accesso |
 | 09 | [`09-passi-dell-utente.md`](09-passi-dell-utente.md) | utente | che cosa deve fare l'utente per accendere gli account, passo per passo |
+| 11 | [`11-statistiche.md`](11-statistiche.md) | utente, chi fa le pagine | che cosa si conta, senza dati personali; come si leggono i numeri |
+| 12 | [`12-fornitori-e-spegnimento.md`](12-fornitori-e-spegnimento.md) | utente, coordinatore | **registro dei fornitori** (una riga per servizio e risorsa) e **piano di spegnimento**, da eseguire solo se Sergio chiede di spegnere Desco (G28). Chi aggiunge un fornitore aggiunge la sua riga nello stesso commit |
 | | [`ricerca-2026-12-04.md`](ricerca-2026-12-04.md) | tutti | ricerca con le fonti: accessi, autenticazione, database, sicurezza, email, GDPR |
 | | [`diario-pl-d.md`](diario-pl-d.md) | coordinatore | una riga per passo: che cosa, prove con i numeri, che cosa non è verificato |
 

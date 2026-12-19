@@ -1,4 +1,4 @@
-// Punti esperienza, Descoin, traguardi e ospiti nelle classifiche (G14, «Poi») su Postgres vero (npm run test:db).
+// Punti esperienza, Descoin, traguardi e classifiche (G14, «Poi»); gli ospiti non si tracciano (G28) su Postgres vero (npm run test:db).
 // Li scrive solo il tavolo, nella transazione della partita: qui si gioca una partita al tavolo (logica pura), la si
 // scrive con scriviPartita e si guardano le righe. Le regole sono in packages/giocatore/src/progressi.js.
 import test from 'node:test';
@@ -113,27 +113,24 @@ test('tetto della settimana contro il computer: oltre il tetto, 2 Descoin a part
   assert.deepEqual((await registro(carlo, p.id)).filter((v) => v.reason !== 'traguardo'), [{ reason: 'partita', detail: null, vs_computer: true, amount: DESCOIN.oltre }]);
 });
 
-test('ospiti: in una partita fra persone hanno il codice anonimo, il nome e l\'animale; con il computer e da soli niente', async () => {
-  const p = await partita('briscola', [null, null]);
-  assert.ok(p, 'due ospiti senza computer: in coda');
-  assert.ok(p.posti.every((x) => /^[0-9a-f]{64}$/.test(x.ospite) && x.nome && x.animale === 'gatto'));
-  assert.equal(await scriviPartita(t.dbApp, p, { games }), 'scritta');
-  const ospiti = await righe(sql`SELECT g.id, g.display_name, g.avatar FROM match_players x JOIN guest_players g ON g.id = x.guest_id WHERE x.match_id = ${p.id} ORDER BY x.seat`);
-  assert.equal(ospiti.length, 2);
-  assert.deepEqual(ospiti.map((g) => g.avatar), ['gatto', 'gatto']);
-  // di un ospite il server tiene solo codice, nome, animale e quando ha giocato
-  const colonne = (await righe(sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'guest_players' ORDER BY ordinal_position`)).map((r) => r.column_name);
-  assert.deepEqual(colonne, ['id', 'display_name', 'avatar', 'first_seen', 'last_seen']);
-  // lo stesso telefono, un'altra partita: lo stesso codice (si somma in classifica)
-  const q = await partita('briscola', [null, null]);
-  assert.deepEqual(q.posti.map((x) => x.ospite), p.posti.map((x) => x.ospite));
-  assert.equal(await scriviPartita(t.dbApp, q, { games }), 'scritta');
-  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM guest_players`))[0].n, 2);
-  // con il computer (o da solo) l'ospite non va in coda
+test('ospiti (G28): niente codice, nome né animale verso il server; soli ospiti non vanno in coda; con un utente il posto è «ospite» senza codice', async () => {
+  // due ospiti senza computer, un ospite con il computer: niente in coda
+  assert.equal(await partita('briscola', [null, null]), null);
   assert.equal(await partita('briscola', [null], { bot: 'facile' }), null);
-  // una coda manomessa con un ospite e un computer non si scrive
-  const conBot = { ...p, id: 'f'.repeat(32), posti: [p.posti[0], { bot: 'facile' }] };
-  assert.equal(await scriviPartita(t.dbApp, conBot, { games }), 'senza-utenti');
+  // un utente e un ospite: in coda, ma il posto dell'ospite non porta niente che lo riconosca
+  const flavia = await registra('flavia@esempio.it', 'flavia');
+  const p = await partita('briscola', [flavia, null]);
+  assert.deepEqual(p.posti[1], { utente: null });
+  assert.equal(await scriviPartita(t.dbApp, p, { games }), 'scritta');
+  const posti = await righe(sql`SELECT kind, user_id, guest_id FROM match_players WHERE match_id = ${p.id} ORDER BY seat`);
+  assert.deepEqual(posti.map((x) => [x.kind, x.guest_id]), [['utente', null], ['ospite', null]]);
+  // una coda vecchia (di prima del 19/12/2026) con i codici degli ospiti: i codici non si scrivono
+  const vecchia = { ...p, id: 'e'.repeat(32), posti: [p.posti[0], { utente: null, ospite: '3'.repeat(64), nome: 'Nonna', animale: 'gatto' }] };
+  assert.equal(await scriviPartita(t.dbApp, vecchia, { games }), 'scritta');
+  const soliOspiti = { ...vecchia, id: 'd'.repeat(32), posti: [{ utente: null, ospite: '4'.repeat(64) }, { utente: null, ospite: '3'.repeat(64) }] };
+  assert.equal(await scriviPartita(t.dbApp, soliOspiti, { games }), 'senza-utenti');
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM guest_players`))[0].n, 0);
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM match_players WHERE guest_id IS NOT NULL`))[0].n, 0);
 });
 
 test('stesso gruppo di persone: dalla 7ª partita in 24 ore la vittoria vale metà', async () => {
@@ -183,9 +180,10 @@ test('GET /api/io/progressi: livello, Descoin, traguardi, ultima partita; senza 
   assert.equal((await new Browser(prova.api, env).json('/api/io/progressi')).status, 401);
 });
 
-test('GET /api/classifiche: partite fra persone della settimana, almeno 10, ospiti con il nome scelto; niente id', async () => {
-  // gli ospiti 0 e 1 hanno già 2 partite fra persone (prova degli ospiti): se ne giocano altre 8
-  for (let i = 0; i < 8; i++){ const p = await partita('briscola', [null, null]); assert.equal(await scriviPartita(t.dbApp, p, { games }), 'scritta'); }
+test('GET /api/classifiche: partite fra persone della settimana, almeno 10, con il nome al tavolo; niente id né ospiti', async () => {
+  // due account giocano 10 partite fra loro (gli ospiti non entrano più: G28)
+  const gino = await registra('gino@esempio.it', 'gino'), ugo = await registra('ugo@esempio.it', 'ugo');
+  for (let i = 0; i < 10; i++){ const p = await partita('briscola', [gino, ugo]); assert.equal(await scriviPartita(t.dbApp, p, { games }), 'scritta'); }
   // il tavolo di prova gioca nel 1970 (orologio finto): le partite si portano a oggi
   await righe(sql`UPDATE matches SET ended_at = now() - interval '1 minute' WHERE ended_at < '2000-01-01'`, t.dbProprietario);
   prova.avanti();
@@ -193,11 +191,11 @@ test('GET /api/classifiche: partite fra persone della settimana, almeno 10, ospi
   const r = await b.json('/api/classifiche?gioco=briscola&periodo=settimana');
   assert.equal(r.status, 200);
   assert.equal(r.corpo.minimo, 10);
-  // Dario ed Elena hanno 7 partite: non entrano; i due ospiti sì, con 10 partite
-  assert.deepEqual(r.corpo.righe.map((x) => [x.nome, x.ospite, x.partite]).sort(), [['Ospite 0', true, 10], ['Ospite 1', true, 10]]);
+  // Dario ed Elena hanno 7 partite: non entrano; Gino e Ugo sì, con 10 partite. Gli ospiti mai
+  assert.deepEqual(r.corpo.righe.map((x) => [x.nome, !!x.ospite, x.partite]).sort(), [['gino', false, 10], ['ugo', false, 10]]);
   assert.deepEqual(r.corpo.righe.map((x) => x.posto), [1, 2]);
   assert.ok(r.corpo.righe[0].vinte >= r.corpo.righe[1].vinte);
-  assert.ok(!/[0-9a-f]{64}|@/.test(JSON.stringify(r.corpo)), 'né codici degli ospiti né email');
+  assert.ok(!/[0-9a-f]{64}|@/.test(JSON.stringify(r.corpo)) && !JSON.stringify(r.corpo).includes(gino), 'né codici, né email, né id');
   assert.equal((await b.json('/api/classifiche?gioco=briscola&periodo=mese')).corpo.righe.length, 2);
   assert.equal((await b.json('/api/classifiche?gioco=scopa&periodo=settimana')).corpo.righe.length, 0, 'contro il computer non conta');
   assert.equal((await b.json('/api/classifiche?gioco=niente')).status, 400);
@@ -212,8 +210,8 @@ test('GET /api/io/amici: tu e chi ha giocato con te, con una partita basta; senz
   assert.equal(r.corpo.minimo, 1);
   assert.deepEqual(r.corpo.righe.map((x) => [x.nome, x.partite, !!x.io]).sort(), [['dario', 7, true], ['elena', 7, false]]);
   assert.ok(!JSON.stringify(r.corpo).includes(dario));
-  // gli ospiti 0 e 1 non hanno mai giocato con Dario: non ci sono
-  assert.ok(!r.corpo.righe.some((x) => x.ospite));
+  // Gino e Ugo non hanno mai giocato con Dario: non ci sono; ospiti mai
+  assert.ok(!r.corpo.righe.some((x) => x.ospite || x.nome === 'gino'));
   prova.avanti();
   assert.equal((await new Browser(prova.api, env).json('/api/io/amici?gioco=briscola')).status, 401);
 });
@@ -253,21 +251,16 @@ test('sfida del giorno: stesso mazzo per tutti, conta la prima del giorno, class
   assert.equal((await browser.gaia.json('/api/sfida?giorno=ieri')).status, 400);
 });
 
-test('POST /api/io/ospite: l\'ospite che crea l\'account si porta le sue partite e le statistiche, niente Descoin; rifarlo non cambia niente', async () => {
+test('POST /api/io/ospite: dal 19/12/2026 gli ospiti non hanno partite sul server (G28), quindi non si porta niente', async () => {
   const chiave = 'ab'.repeat(16), altra = 'cd'.repeat(16);
-  for (let i = 0; i < 2; i++){ const p = await partita('scopa', [null, null], { chiavi: [chiave, altra] }); assert.equal(await scriviPartita(t.dbApp, p, { games }), 'scritta'); }
+  assert.equal(await partita('scopa', [null, null], { chiavi: [chiave, altra] }), null, 'soli ospiti: niente in coda');
   const luca = await registra('luca@esempio.it', 'luca');
   const b = browser.luca;
   const prima = await progressi(luca);
-  let r = await b.json('/api/io/ospite', { metodo: 'POST', corpo: { chiave } });
+  const r = await b.json('/api/io/ospite', { metodo: 'POST', corpo: { chiave } });
   assert.equal(r.status, 200);
-  assert.equal(r.corpo.partite, 2);
-  assert.equal((await righe(sql`SELECT played FROM user_game_stats WHERE user_id = ${luca} AND game_id = 'scopa'`))[0].played, 2);
-  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM match_players WHERE user_id = ${luca} AND kind = 'utente'`))[0].n, 2);
-  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM guest_players WHERE display_name = 'Ospite 0'`))[0].n >= 0, true);
-  assert.deepEqual(await progressi(luca), prima, 'niente Descoin né punti per le partite da ospite');
-  r = await b.json('/api/io/ospite', { metodo: 'POST', corpo: { chiave } });
   assert.equal(r.corpo.partite, 0);
-  assert.equal((await righe(sql`SELECT played FROM user_game_stats WHERE user_id = ${luca} AND game_id = 'scopa'`))[0].played, 2);
+  assert.equal((await righe(sql`SELECT count(*)::int AS n FROM user_game_stats WHERE user_id = ${luca}`))[0].n, 0);
+  assert.deepEqual(await progressi(luca), prima);
   assert.equal((await b.json('/api/io/ospite', { metodo: 'POST', corpo: { chiave: 'non-una-chiave' } })).status, 400);
 });

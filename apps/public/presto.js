@@ -9,6 +9,9 @@
 // /api/stato porta v=1, come è arrivata (a: invito, campagna, diretto) e la campagna del link (utm_* → s, m, c, x).
 // La campagna resta solo nella memoria della pagina (window.__descoCampagna, la manda net.js quando si apre un tavolo):
 // niente cookie, niente sul telefono. I parametri utm_* si tolgono dalla barra, così un link copiato non li porta con sé.
+// Consenso (G28, apps/hub/src/consenso.js): la visita parte con /api/stato solo se sul telefono c'è «Accetta» (versione 1
+// del riquadro «Cookie e statistiche»). Altrimenti resta nella memoria della pagina (window.__descoVisita) e la manda
+// consenso.js se la persona accetta; con «Rifiuta» o senza scelta non parte mai.
 (function () {
   var BREVE = { utm_source: 's', utm_medium: 'm', utm_campaign: 'c', utm_content: 'x' };
   function tipo() {
@@ -18,6 +21,12 @@
       if (performance.navigation) return ['navigate', 'reload', 'back_forward'][performance.navigation.type] || 'navigate';
     } catch (e) { /* browser senza Navigation Timing */ }
     return 'navigate';
+  }
+  function consenso() {
+    try {
+      var v = JSON.parse(window.localStorage.getItem('desco.consenso') || 'null');
+      return !!v && v.v === 1 && v.scelta === 'si';
+    } catch (e) { return false; }
   }
   function campagna() {
     var cerca = location.search.slice(1), presi = [], resto = [], coppie = cerca ? cerca.split('&') : [];
@@ -39,8 +48,10 @@
     if (!window.fetch) return;
     var arrivo = /^#\/t\/[A-Za-z]{5}/.test(location.hash) ? 'invito' : c ? 'campagna' : 'diretto';
     var t = tipo(), q = t === 'reload' || t === 'back_forward' ? '' : '?v=1&a=' + arrivo + (c ? '&' + c : '');
+    var si = consenso();
+    window.__descoVisita = si ? '' : q;
     var o = { headers: { accept: 'application/json' }, credentials: 'same-origin' };
-    var p = { stato: fetch('/api/stato' + q, o), io: fetch('/api/io', o), quando: Date.now() };
+    var p = { stato: fetch('/api/stato' + (si ? q : ''), o), io: fetch('/api/io', o), quando: Date.now() };
     p.stato['catch'](function () {});
     p.io['catch'](function () {});
     window.__descoPresto = p;

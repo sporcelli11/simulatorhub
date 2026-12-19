@@ -26,6 +26,7 @@ import { gameInfo } from '../../../games/catalog.js';
 import { animaleValido } from '../../../packages/giocatore/src/avatar.js';
 import { PAESI, PASSWORD_MIN, PASSWORD_MAX, NOME_MAX, CITTA_MAX, EMAIL_MAX, NASCITA_MINIMA, ETA_MINIMA, nascitaMassima, oggiRoma, erroreCampo, CAMPI_ANAGRAFICA, SESSI } from '../../../packages/giocatore/src/anagrafica.js';
 import { TERMINI } from './termini.js';
+import { sceltaHTML } from './consenso.js';
 
 export { PASSWORD_MIN };
 /** Le pagine dell'account (main.js le manda qui). */
@@ -60,7 +61,7 @@ export const TESTI = Object.freeze({
     'Il tavolo si cancella dal server, con tutto quello che contiene, quando nessuno è più collegato e da 6 ore nessuno fa niente.',
     'Se entri in una lega tra amici, la lega tiene il tuo nome, i tuoi punti e la stessa impronta, e gli altri della lega vedono nome e punti. La lega si cancella al più tardi 30 giorni dopo la fine. Una lega sempre aperta si cancella dopo 90 giorni senza partite.',
     'Desco è ospitato da Cloudflare, che vede il tuo indirizzo IP per farti arrivare le pagine e per difendere il sito dagli abusi. Desco non tiene un registro delle richieste con il tuo indirizzo IP. I server di Cloudflare possono trovarsi anche fuori dall’Unione europea.',
-    'Per capire quante persone arrivano e quante partite si giocano, Desco tiene dei conteggi: le visite, il social o l’invito da cui arrivano, i tavoli aperti, le partite cominciate e finite, con il gioco e quanti giocano. Sono solo numeri totali, senza il tuo nome, senza il tuo indirizzo IP e senza un codice che ti riconosce, e per farli non si salva niente sul telefono. Restano 3 mesi su Cloudflare.',
+    'Per capire quante persone arrivano e quante partite si giocano, Desco tiene dei conteggi: le visite, il social o l’invito da cui arrivano, i tavoli aperti, le partite cominciate e finite, con il gioco e quanti giocano. Sono solo numeri totali, senza il tuo nome, senza il tuo indirizzo IP e senza un codice che ti riconosce, e per farli non si salva niente sul telefono. La visita e il link da cui arrivi si contano solo se accetti nel riquadro «Cookie e statistiche». Restano 3 mesi su Cloudflare.',
     'Se colleghi la TV con Chromecast da un telefono Android, il telefono e la TV scaricano un programma di Google. Google vede il loro indirizzo IP.',
   ] },
 });
@@ -490,7 +491,7 @@ export function schermoConto(r = {}){
     const corpo = t.sezioni ? t.sezioni.map((x) => `<h2 class="conto-sezione">${esc(x.titolo)}</h2>${lista(x.punti)}`).join('') : lista(t.punti);
     return { key: `menu:testi:${id}`, html: `<div class="pagina conto">${testa(t.titolo, statoAccount() === 'accesi' && !schermoTV() ? '#/profilo' : '#/come')}<main class="contenuto stretto">
       <p class="nota">${esc(t.nota)}</p>
-      ${corpo}${informativaCompleta()}</main></div>` };
+      ${corpo}${id === 'privacy' && !schermoTV() ? sceltaHTML() : ''}${informativaCompleta()}</main></div>` };
   }
   const titolo = TITOLI[r.view] || 'Profilo';
   // la TV mostra il tavolo, mai le pagine per entrare (si entra dal telefono)
@@ -523,18 +524,20 @@ export function schermoConto(r = {}){
   return { key: 'menu:profilo', html: pagina('Profilo', profiloHTML(io), s.daDove || '#/') };
 }
 
-/** A fine partita, solo per chi gioca da ospite e solo con gli account accesi: l'invito a tenere i risultati. Non
- *  ferma niente: è un link verso «Registrati» (l'unione delle partite da ospite parte dopo l'entrata, dopoEntrata). */
+/** A fine partita, solo per chi gioca da ospite e solo con gli account accesi: l'invito a tenere i risultati delle
+ *  partite che verranno. Le partite da ospite non sono sul server (G28, 19/12/2026): «da ora». Non ferma niente: è un
+ *  link verso «Registrati». */
 export function invitoAccountHTML(st){
   if (st?.table?.phase !== 'fine' || st.me?.seat == null || statoAccount() !== 'accesi' || schermoTV()) return '';
   if (contoIo() !== 'fuori') return '';
-  return `<p class="premi-fine conto-invito"><a class="chip" href="#/registrati" data-nav>${ICON.entra}<span>Tieni i tuoi risultati: crea un account</span></a></p>`;
+  return `<p class="premi-fine conto-invito"><a class="chip" href="#/registrati" data-nav>${ICON.entra}<span>Crea un account: da ora i risultati restano</span></a></p>`;
 }
 
 // ---------- dopo l'entrata ----------
 /** Il nome che il server dà a un account senza nome (services/api/src/auth.js, nomeAlTavolo): non è un nome scelto. */
 const NOME_DI_BASE = 'Giocatore';
-/** Nome e animale del telefono sull'account (se non ne ha già), partite da ospite sull'account. Una volta per account. */
+/** Nome e animale del telefono sull'account (se non ne ha già), partite da ospite sull'account (dal 19/12/2026 non ce
+ *  ne sono più sul server, G28: la richiesta resta per quelle di prima, che la pulizia cancella). Una volta per account. */
 async function dopoEntrata(io){
   dimenticaProgressi();
   if (!io?.utente?.id || manca(io)) return;
