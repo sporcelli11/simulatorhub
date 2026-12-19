@@ -214,8 +214,8 @@ async function registro(c){
 }
 
 /**
- * GET /api/admin/panoramica · numeri veri dalle tabelle che esistono oggi (account, ospiti con il codice, partite
- * scritte, eventi di sicurezza). Le statistiche di uso (attivi, sessioni, tavoli) arrivano con gli eventi (fase 2).
+ * GET /api/admin/panoramica · numeri veri dalle tabelle che esistono oggi (account, partite scritte, eventi di
+ * sicurezza). Le statistiche di uso sono in GET /api/admin/statistiche.
  */
 async function panoramica(c){
   const db = c.servizi.db;
@@ -237,8 +237,8 @@ async function panoramica(c){
   return json({
     utenti: u.rows[0], ospiti: o.rows[0], partite: p.rows[0], giochi: g.rows, sicurezza: s.rows,
     note: {
-      partite: 'Partite finite e scritte dal tavolo: quelle con almeno un account confermato, o fra almeno due ospiti con il codice. Le altre non sono ancora contate (fase 2).',
-      ospiti: 'Ospiti con il codice delle classifiche: non sono tutti gli ospiti.',
+      partite: 'Partite finite e scritte dal tavolo: solo quelle con almeno un account confermato. Tutte le partite sono contate in Statistiche.',
+      ospiti: 'Gli ospiti non si tracciano (G28): questa tabella si svuota ogni notte.',
     },
   });
 }
