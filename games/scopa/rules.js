@@ -16,7 +16,10 @@
 // - PRIMIERA: serve almeno una carta per ogni seme; chi non ha un seme non può fare la primiera (pagat e Wikipedia).
 //   In parità, o se nessuno ha i quattro semi, il punto non si assegna.
 // - CARTE e DENARI: il punto va a chi ne ha più di tutti; in parità tra i primi non si assegna. In tre giocatori si
-//   segue pagat (il maggior numero); Wikipedia scrive «almeno 14 in tre»: DUBBIO, non adottato.
+//   segue pagat (il maggior numero); Wikipedia scrive «almeno 14 in tre» e, in due, «almeno 21» carte e «almeno 6»
+//   denari: l'esito è lo stesso, perché chi ne ha più di tutti da solo ne ha per forza almeno tante (con 40 carte in tre
+//   almeno 14, in due almeno 21; con 10 denari in due almeno 6). Dubbio chiuso dall'audit del 18/12/2026
+//   (docs/qa/audit-giochi/prese.md).
 // - FINE PARTITA: vince chi a fine smazzata ha raggiunto il punteggio e ne ha più degli altri; se i primi sono
 //   pari si gioca un'altra smazzata. Non c'è il «chiamarsi fuori» a metà smazzata (variante, non fatta).
 // - TRE O QUATTRO RE in tavola alla distribuzione: si ridanno le carte (entrambe le fonti); è una variante
