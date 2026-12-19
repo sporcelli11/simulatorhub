@@ -89,10 +89,11 @@
 .tv.gioco-tombola .tb-fig-it { font-size: .9375rem; }
 .tv.gioco-tombola .tb-prima { margin: 0; }
 .tv.gioco-tombola .tb-tabellone { align-self: stretch; grid-template-rows: repeat(9, minmax(0, 1fr)); gap: .9vh .4vw; min-height: 0;
-  /* i colori delle caselle (scelta di Sergio del 19/12, «spenti e accesi»): i numeri da estrarre spenti color legno, quelli usciti accesi in rosso */
-  --tb-no: rgba(20, 8, 2, .35); --tb-no-testo: #B89A72; --tb-si: #B3261E; --tb-si-testo: #FFFDF6; }
+  /* i colori delle caselle: come i tabelloni luminosi del bingo, i numeri da estrarre spenti e quelli usciti accesi (luce
+     calda con l'alone); l'ultimo uscito è giallo, più grande, con il bordo bianco */
+  --tb-no: rgba(20, 8, 2, .45); --tb-no-testo: #9C8062; --tb-si: #FFF3C9; --tb-si-testo: #2A1710; }
 .tv.gioco-tombola .tb-n { aspect-ratio: auto; border-radius: .5rem; font-size: 2.3rem; line-height: 1; background: var(--tb-no); color: var(--tb-no-testo); font-weight: 900; }
-.tv.gioco-tombola .tb-n.uscito { background: var(--tb-si); color: var(--tb-si-testo); }
+.tv.gioco-tombola .tb-n.uscito { background: var(--tb-si); color: var(--tb-si-testo); box-shadow: 0 0 .7rem rgba(255, 214, 110, .75), inset 0 0 .4rem rgba(255, 190, 60, .45); }
 .tv.gioco-tombola .tb-n.ultimo { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 0 0 .2rem #FFFDF6, 0 .3rem .8rem rgba(0, 0, 0, .5); position: relative; z-index: 1; }
 .tv.gioco-tombola .tb-n.ultimo { outline: none; transform: scale(1.12); }
 /* a destra: i premi con le pedine e senza nomi (dicono chi le pedine, i nomi li legge il lettore di schermo) */
