@@ -202,6 +202,27 @@ test('briscola chiamata: il computer gioca solo mosse valide, a ogni livello, e 
   }
 });
 
+test('briscola chiamata: il computer non regala un carico al chiamante avversario se può prendere con una briscola piccola', () => {
+  // audit del 18/12/2026 (docs/qa/audit-giochi/prese-a-turno.md): da ultimo, con in mano solo un tre e una briscola
+  // piccola, il computer dava il tre alla presa del chiamante (che è contro di lui) invece di prendere con la briscola
+  const view = { phase: 'play', seats: 5, seat: 4, chiamante: 0, socio: null, rivelato: false, briscola: 'C', chiamata: 'C1',
+    hand: ['D3', 'C6'], played: [], trick: [{ seat: 0, card: 'B7' }, { seat: 1, card: 'B5' }, { seat: 2, card: 'S7' }, { seat: 3, card: 'B4' }] };
+  const legal = view.hand.map((card) => ({ type: 'gioca', card }));
+  for (const level of ['normale', 'bravo']) assert.equal(chooseMove(view, legal, { level, rnd: () => 0.9 }).card, 'C6', level);
+});
+
+test('briscola chiamata: nell’asta il computer passa invece di chiamare una carta che ha, se la mano non è fortissima', () => {
+  // audit del 18/12/2026: arrivato al suo limite (il fante) con il fante del suo seme in mano, il computer lo chiamava e
+  // giocava da solo contro quattro con una mano media (in 1.500 smazzate: 147 da solo, 111 perse)
+  const view = { phase: 'asta', seats: 5, seat: 2, hand: ['D1', 'D8', 'D5', 'D4', 'C4', 'S6', 'B7', 'C2'],
+    asta: { dentro: [true, true, true, false, true], offerta: { seat: 1, rank: 9, punti: 61 }, storia: [] } };
+  const legal = [{ type: 'passo' }, ...chiamateValide(view.asta.offerta)];
+  for (const level of ['normale', 'bravo']) assert.deepEqual(chooseMove(view, legal, { level, rnd: () => 0.5 }), { type: 'passo' }, level);
+  // rimasto l'ultimo, senza chiamate degli altri, chiama lo stesso: altrimenti si ridanno le carte
+  const ultimo = { ...view, asta: { dentro: [false, false, true, false, false], offerta: null, storia: [] }, hand: ['D1', 'D3', 'D5', 'D4', 'C4', 'S6', 'B7', 'C2'] };
+  assert.equal(chooseMove(ultimo, [{ type: 'passo' }, ...chiamateValide(null)], { level: 'normale', rnd: () => 0.5 }).type, 'chiama');
+});
+
 // ---- Regia del tavolo (13 §5): chiamata al centro, «Passano tutti», «Chiama Bruno», fascia della parte, esito ----
 
 /** I segni delle scene (scena.js) in un pezzo di HTML: { k, livello, titolo, sotto, carte }. */

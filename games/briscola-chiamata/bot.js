@@ -1,8 +1,10 @@
 // Briscola chiamata · il computer. Vede soltanto la propria vista (view), mai lo stato completo: non può barare.
 // Nell'asta guarda il suo seme migliore (quante carte e quanti punti): con poco passa, con di più scende fino a un
-// valore che dipende da quanto è forte, e preferisce chiamare una carta che non ha (così ha un compagno). Sceglie come
-// briscola il suo seme migliore. Nel gioco usa le regole pratiche della briscola: non spreca carichi e briscole, prende
-// quando in tavola c'è abbastanza, carica chi sa essere dalla sua parte quando gioca per ultimo.
+// valore che dipende da quanto è forte, e preferisce chiamare una carta che non ha (così ha un compagno): se restano
+// solo carte che ha, passa invece di restare da solo, salvo con una mano fortissima. Sceglie come briscola il suo seme
+// migliore. Nel gioco usa le regole pratiche della briscola: non spreca carichi e briscole, prende quando in tavola
+// c'è abbastanza, carica chi sa essere dalla sua parte quando gioca per ultimo, non regala un carico agli avversari se
+// può prendere con una briscola piccola.
 // Chi sta con chi: il chiamante conosce il compagno solo quando la carta chiamata è uscita; chi ha la carta chiamata
 // sa di stare con il chiamante; gli altri stanno contro il chiamante e, finché il compagno non si vede, trattano da
 // amici tutti quelli che non sono il chiamante.
@@ -53,7 +55,11 @@ function asta(view, legal, level){
   }
   // la chiamata più debole che basta, su una carta che non ho nel mio seme
   const senza = chiamate.filter((a) => !view.hand.includes(`${suit}${a.rank}`));
-  return (senza.length ? senza : chiamate)[0];
+  if (senza.length) return senza[0];
+  // le sole chiamate che restano sono carte che ho io: si resterebbe da soli contro quattro. Lo fa solo chi ha una
+  // mano fortissima, o chi è rimasto l'ultimo e altrimenti si ridà (audit del 18/12/2026)
+  if (ultimoRimasto || semeMigliore(view.hand).forza >= 24) return chiamate[0];
+  return passo;
 }
 
 function gioca(view, cards){
@@ -87,8 +93,11 @@ function gioca(view, cards){
     }
     if (inTavola >= (ultimo ? 4 : 10)) return menoCara(vinco, bs);
   }
+  // se le sole carte che non prendono sono carichi, il carico non si regala: si prende con la carta che costa meno
   const perdo = cards.filter((c) => !vinco.includes(c));
-  return menoCara(perdo.length ? perdo : cards, bs);
+  const scarto = menoCara(perdo.length ? perdo : cards, bs);
+  if (vinco.length && cardPoints(scarto) >= 10){ const presa = menoCara(vinco, bs); if (costo(presa, bs) < costo(scarto, bs)) return presa; }
+  return scarto;
 }
 
 /** Sceglie una mossa. rnd: funzione che dà un numero in [0, 1). */
