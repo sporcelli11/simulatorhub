@@ -22,8 +22,8 @@ nessuno può muovere.
   lascia scope facili da 9 a 90 volte più spesso del campione. Il campione lo batte fra il 60 e il 69 per cento delle
   partite. Non l'ho corretto, perché la correzione non costa poco: il computer riceve solo la vista, che non porta le
   carte uscite.
-- **Sette dubbi per Sergio**, tutti su varianti in cui le fonti non sono d'accordo. Il più importante riguarda la
-  Cirulla: la matta dichiarata asso bussando prende tutta la tavola come un asso? Nelle partite simulate succede in
+- **Otto dubbi per Sergio**, su varianti in cui le fonti non sono d'accordo o non dicono niente. Il più importante
+  riguarda la Cirulla: la matta dichiarata asso bussando prende tutta la tavola come un asso? Nelle partite simulate succede in
   una smazzata su tredici.
 
 ## Come è fatto l'audit
