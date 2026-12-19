@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { creaApi, controllaRotte, compila } from '../../services/api/src/router.js';
 import { json, INTESTAZIONI_API, CORPO_MAX } from '../../services/api/src/http.js';
 import { ROTTE } from '../../services/api/src/index.js';
-import { PERMESSI, RUOLI, haPermesso, PUBBLICO } from '../../services/api/src/permessi.js';
+import { PERMESSI, RUOLI, haPermesso, PUBBLICO, AMMINISTRAZIONE } from '../../services/api/src/permessi.js';
 
 const SITO = 'https://desco.example';
 const ENV = { APP_ENV: 'prova' };
@@ -148,7 +148,11 @@ test('rotte: ogni rotta dichiara metodo, percorso sotto /api/, un permesso noto 
   assert.throws(() => controllaRotte([{ metodo: 'GET', percorso: '/api/x', permesso: PUBBLICO, gestore: g }]), /limite/);
   assert.throws(() => controllaRotte([{ metodo: 'GET', percorso: '/x', permesso: PUBBLICO, limite: 'api', gestore: g }]), /\/api\//);
   // ogni permesso usato da una rotta lo ha almeno un ruolo; il ruolo base non ha permessi di moderazione
-  for (const r of ROTTE) if (r.permesso !== PUBBLICO) assert.ok(Object.values(RUOLI).some((l) => l.includes(r.permesso)));
+  // (la console di amministrazione no: nessun ruolo dei giocatori la dà, nemmeno «amministratore»)
+  for (const r of ROTTE) if (r.permesso !== PUBBLICO && r.permesso !== AMMINISTRAZIONE) assert.ok(Object.values(RUOLI).some((l) => l.includes(r.permesso)));
+  for (const r of ROTTE) if (r.permesso === AMMINISTRAZIONE) assert.match(r.percorso, /^\/api\/admin\//);
+  for (const ruoli of [[], ['amministratore'], ['moderatore', 'amministratore']]) assert.equal(haPermesso(ruoli, AMMINISTRAZIONE), false);
+  assert.ok(!Object.values(RUOLI).some((l) => l.includes(AMMINISTRAZIONE)));
   assert.equal(haPermesso([], 'segnalazioni:leggi'), false);
   assert.equal(haPermesso(['sconosciuto'], 'ruoli:gestisci'), false);
 });

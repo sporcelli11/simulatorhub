@@ -57,3 +57,7 @@ CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://tavolata_app
 
 # Altre origini ammesse per le pagine (es. anteprime), separate da virgole, senza barra finale
 # ALLOWED_ORIGINS=
+
+# Console di amministrazione /admin/ (docs/backoffice/02-accesso.md): chiave di prima attivazione della passkey.
+# Almeno 32 caratteri casuali:  openssl rand -base64 48
+BACKOFFICE_CHIAVE=

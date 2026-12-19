@@ -16,6 +16,9 @@ export const CONSERVAZIONE = Object.freeze({
   registroCancellazioniGiorni: 35,
   // ospiti nelle classifiche (G14): dopo 12 mesi senza giocare spariscono codice, nome e animale
   ospitiGiorni: 365,
+  // console di amministrazione (docs/backoffice/): sessioni finite tenute 30 giorni (elenco «Sessioni»), registro 24 mesi
+  sessioniConsoleGiorni: 30,
+  registroConsoleGiorni: 730,
 });
 
 export async function pulizia(db, adesso = new Date()){
@@ -35,5 +38,12 @@ export async function pulizia(db, adesso = new Date()){
     registroCancellazioni: conta(await db.deleteFrom('deletion_log')
       .where('deleted_at', '<', giorni(CONSERVAZIONE.registroCancellazioniGiorni)).executeTakeFirst()),
     ospiti: conta(await db.deleteFrom('guest_players').where('last_seen', '<', giorni(CONSERVAZIONE.ospitiGiorni)).executeTakeFirst()),
+    // la console (migrazione 0008): se la pulizia gira prima che la migrazione arrivi in produzione, si salta
+    ...((await sql`SELECT to_regclass('public.admin_audit') IS NOT NULL AS c`.execute(db)).rows[0].c ? {
+      sfideConsole: conta(await db.deleteFrom('admin_challenges').where('expires_at', '<', adesso).executeTakeFirst()),
+      sessioniConsole: conta(await db.deleteFrom('admin_sessions')
+        .where(sql`least(expires_at, coalesce(revoked_at, expires_at))`, '<', giorni(CONSERVAZIONE.sessioniConsoleGiorni)).executeTakeFirst()),
+      registroConsole: conta(await db.deleteFrom('admin_audit').where('occurred_at', '<', giorni(CONSERVAZIONE.registroConsoleGiorni)).executeTakeFirst()),
+    } : {}),
   };
 }

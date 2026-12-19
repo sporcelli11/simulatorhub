@@ -13,6 +13,12 @@ on:
   schedule:
     - cron: '17 2 * * *'                       # ogni giorno alle 02:17 UTC (03:17 o 04:17 in Italia)
   workflow_dispatch:
+    inputs:
+      azione:
+        description: 'manutenzione = backup e pulizia; migra = porta lo schema all’ultima migrazione (npm run db:migrate)'
+        type: choice
+        options: [manutenzione, migra]
+        default: manutenzione
 permissions:
   contents: read
 concurrency:
@@ -20,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   backup:
-    if: vars.BACKUP_ATTIVO == 'si'
+    if: vars.BACKUP_ATTIVO == 'si' && inputs.azione != 'migra'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: produzione
@@ -48,7 +54,7 @@ jobs:
 
   pulizia:
     needs: backup
-    if: ${{ !cancelled() && vars.PULIZIA_ATTIVA == 'si' }}
+    if: ${{ !cancelled() && vars.PULIZIA_ATTIVA == 'si' && inputs.azione != 'migra' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: produzione
@@ -61,5 +67,24 @@ jobs:
       - run: npm ci --omit=dev --ignore-scripts
       - name: pulizia
         run: npm run db:pulizia
+        env:
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+
+  # migrazioni dello schema in produzione, solo a mano (Run workflow › azione: migra). Le migrazioni sono in
+  # services/db/migrations/; prima di unire una PR che ne aggiunge una si lancia questo (docs/backoffice/02-accesso.md)
+  migra:
+    if: inputs.azione == 'migra'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: produzione
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: migrazioni
+        run: npm run db:migrate && npm run db:status
         env:
           MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}

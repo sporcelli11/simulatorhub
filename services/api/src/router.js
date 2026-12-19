@@ -14,7 +14,7 @@ import { statoConfig } from './config.js';
 import { json, errore, ErroreApi, rispostaErrore, conIntestazioni, tipoDi, leggiTesto, daJson, CORPO_MAX } from './http.js';
 import { limitatori } from './limiti.js';
 import { creaRegistro, perRegistro } from './registro.js';
-import { haPermesso, PUBBLICO, PERMESSI } from './permessi.js';
+import { haPermesso, PUBBLICO, PERMESSI, AMMINISTRAZIONE } from './permessi.js';
 import { ipDi } from './ip.js';
 
 export const METODI = Object.freeze(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
@@ -97,10 +97,18 @@ export function creaApi({ rotte, servizi = null, scrivi, adesso, runtime = 'work
       }
     }
 
-    const c = { request, url, params, config, env, ctx, ip, rif, log, testo, corpo, metodo, rotta, sessione: null, utente: null, ruoli: [], servizi: null };
+    const c = { request, url, params, config, env, ctx, ip, rif, log, testo, corpo, metodo, rotta, sessione: null, utente: null, ruoli: [], servizi: null, admin: null };
     try {
       if (rotta.account && servizi) c.servizi = await servizi(c);
-      if (rotta.permesso !== PUBBLICO){
+      if (rotta.permesso === AMMINISTRAZIONE){
+        // console di amministrazione: sessione sua (passkey), mai quella dei giocatori; chi cambia qualcosa manda
+        // anche «x-desco-admin: 1» (difesa in più contro i moduli di altri siti, oltre all'origine e a SameSite=Strict)
+        const a = c.servizi?.admin ? await c.servizi.admin.sessione() : null;
+        if (!a) throw errore('non-autenticato');
+        if (cambia && request.headers.get('x-desco-admin') !== '1'){ log.avviso('admin-senza-intestazione', { rotta: rotta.percorso }); throw errore('origine'); }
+        c.admin = a;
+        if (!(await limitiPerConfig.get(config)[rotta.limite].prova(`${rotta.limite}:a:${a.adminId}`))) throw errore('troppe-richieste', { riprovaTra: 60 });
+      } else if (rotta.permesso !== PUBBLICO){
         const s = c.servizi ? await c.servizi.sessione() : null;
         if (!s) throw errore('non-autenticato');
         Object.assign(c, { sessione: s.sessione, utente: s.utente, ruoli: s.ruoli || [] });

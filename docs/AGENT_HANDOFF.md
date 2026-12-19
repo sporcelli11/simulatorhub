@@ -2858,3 +2858,18 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   - Prove: 1897 di unità, 0 fallite; 57 del database; `hub-account-vero.mjs` tutto passa. Commit `c4fcc61` pubblicato
     (build riuscite), poi la correzione di presto.js senza async.
 
+- Passo 132 (19/12, sera). **Backoffice, fase 1: console privata con passkey.** Sergio vuole una console di
+  amministrazione completa, solo per lui, con passkey (WebAuthn), dati veri e niente pulsanti finti. Analisi, mappa,
+  architettura, limiti e piano in 9 fasi: `docs/backoffice/01-analisi-e-piano.md`. Scelta di Sergio (B2): gli ospiti
+  si contano come persone solo con il consenso alle statistiche del banner.
+  - Fatto (fase 1, `docs/backoffice/02-accesso.md`): migrazione 0008 (`admin_*`), rotte `/api/admin/*` con il permesso
+    `amministrazione` (mai dato da un ruolo dei giocatori), sessione separata con cookie `__Host-desco-admin`, prima
+    passkey solo con il segreto `BACKOFFICE_CHIAVE`, conferma con la passkey per le operazioni irreversibili, registro
+    `admin_audit` in sola aggiunta, pagina `/admin/` (Panoramica con i numeri del database, Registro con filtri e CSV,
+    Sicurezza con accessi e passkey, ricerca Ctrl K), CSP applicata su `/admin/*`, pulizia, comando «migra» nel flusso
+    Database.
+  - Prove: 1903 di unità; 65 del database (8 nuove); `tools/e2e/admin-console.mjs` passa (passkey virtuale di Chromium);
+    giro completo dentro workerd con `wrangler dev`. Non verificati: passkey vere sui dispositivi di Sergio, Worker
+    pubblicato.
+  - Resta a Sergio: «migra» dal flusso Database, segreto `BACKOFFICE_CHIAVE` in Cloudflare, prima passkey su
+    desco.games/admin/. Prossimo: fase 2 (eventi propri e statistiche).

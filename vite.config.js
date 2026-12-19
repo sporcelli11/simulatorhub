@@ -52,6 +52,8 @@ export default defineConfig({
       input: {
         ...ARCHIVIO,
         hub: resolve(import.meta.dirname, 'apps/hub/index.html'),
+        // console di amministrazione (docs/backoffice/): pagina pubblica, dati solo con la passkey (controllo sul server)
+        admin: resolve(import.meta.dirname, 'apps/admin/index.html'),
       },
     },
   },

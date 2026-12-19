@@ -24,7 +24,7 @@ test('la CSP: script solo dal sito, senza eccezioni per script nella pagina o ev
 });
 
 test('la pagina dell’hub non ha script scritti dentro né gestori on…=', () => {
-  for (const p of ['apps/hub/index.html']){
+  for (const p of ['apps/hub/index.html', 'apps/admin/index.html']){
     const html = leggi(p);
     for (const [, attr] of html.matchAll(/<script\b([^>]*)>/gi)) assert.match(attr, /\bsrc=/, `${p}: <script${attr}> senza src`);
     assert.doesNotMatch(html, /\son[a-z]+\s*=/i, `${p}: un gestore on…= nella pagina`);
@@ -33,14 +33,15 @@ test('la pagina dell’hub non ha script scritti dentro né gestori on…=', () 
 
 // Le pagine del vecchio progetto sportivo (/screen/, /controller/: three.js, WebRTC con un server STUN esterno) restano
 // nel repository come archivio ma non vanno sul sito (piano di lancio B8, PRD-4): il build pubblica solo l'hub.
-test('il build che va sul sito costruisce solo la pagina dell’hub: l’archivio sportivo resta fuori', async () => {
+test('il build che va sul sito costruisce solo l’hub e la console: l’archivio sportivo resta fuori', async () => {
   const prima = process.env.ARCHIVIO;
   delete process.env.ARCHIVIO;
   try {
     const { default: config } = await import(`../../vite.config.js?sito=${Date.now()}`);
     const pagine = config.build.rollupOptions.input;
-    assert.deepEqual(Object.keys(pagine), ['hub']);
+    assert.deepEqual(Object.keys(pagine), ['hub', 'admin']);
     assert.match(pagine.hub, /apps[\\/]hub[\\/]index\.html$/);
+    assert.match(pagine.admin, /apps[\\/]admin[\\/]index\.html$/);
   } finally { if (prima !== undefined) process.env.ARCHIVIO = prima; }
   // e nessun comando del sito accende l'archivio: solo la prova d'archivio «e2e»
   const comandi = JSON.parse(leggi('package.json')).scripts;
@@ -66,4 +67,20 @@ test('nel codice delle pagine niente eval, new Function o setTimeout con una str
     const codice = leggi(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');   // senza commenti
     assert.doesNotMatch(codice, /\beval\s*\(|\bnew\s+(?:\w+\.)*Function\s*\(|\bFunction\s*\(\s*['"`]|set(?:Timeout|Interval)\s*\(\s*['"`]/, p);
   }
+});
+
+// La console di amministrazione (docs/backoffice/): CSP applicata davvero (non solo segnalata), più stretta di quella del
+// sito (niente stili in linea, niente script esterni), fuori dai motori di ricerca e senza cache.
+test('la console ha la sua CSP applicata, noindex e no-store', () => {
+  const righe = leggi('apps/public/_headers').split('\n');
+  const i = righe.findIndex((r) => r.trim() === '/admin/*');
+  assert.ok(i > 0, 'manca la regola /admin/*');
+  const blocco = righe.slice(i + 1, i + 6).map((r) => r.trim());
+  const csp = blocco.find((r) => r.startsWith('Content-Security-Policy:'));
+  assert.ok(csp, 'CSP applicata');
+  assert.match(csp, /script-src 'self';/);
+  assert.match(csp, /style-src 'self';/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.ok(blocco.includes('X-Robots-Tag: noindex, nofollow'));
+  assert.ok(blocco.includes('Cache-Control: no-store'));
 });

@@ -140,8 +140,10 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
 - B1 (tecnica, 19/12): area amministrativa separata dagli account dei giocatori, solo passkey, chiave di prima
   attivazione come segreto del Worker. Alternativa scartata: ruolo `amministratore` sugli account Better Auth (una
   password rubata o un difetto degli account aprirebbe la console).
-- B2 (da Sergio): consenso per le statistiche degli ospiti (§4.1).
+- B2 (Sergio, 19/12, scheda di decisione): «Codice anonimo solo con consenso». Eventi sempre senza codice; il codice
+  anonimo dell'ospite solo con il consenso alle statistiche dato nel banner di Iubenda (§4.1).
 
 ## 7. Stato
 
-- 19/12: analisi e piano (questo documento). Fase 1 in corso.
+- 19/12: analisi e piano (questo documento).
+- 19/12: fase 1 fatta (accesso con passkey, registro, panoramica con i numeri che esistono): [`02-accesso.md`](02-accesso.md).
