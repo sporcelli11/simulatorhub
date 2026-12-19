@@ -2906,14 +2906,14 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   - Coordinamento: la fase 2 del backoffice prevede «eventi propri» in Postgres; richiesta in bacheca di partire da
     `conta()` e dai punti già scritti invece di una raccolta parallela, e di aggiornare informativa e file del legale se
     arriva il banner del consenso (B2).
-- Passo 134 (19/12, sera). **Tombole regionali: ricerca e sei proposte.** Sergio vuole versioni locali della Tombola (e
+- Passo 135 (19/12, sera). **Tombole regionali: ricerca e sei proposte.** Sergio vuole versioni locali della Tombola (e
   degli altri giochi dove serve) con un'identità vera, non solo un'altra grafica. Ricerca con le fonti in
   `docs/gaming-hub/ricerca/tombole-regionali.md`: Smorfia napoletana e siciliana (trapanese), il Morto di Bari (Cucù
   in cui chi parla con un eliminato gli cede una vita), il Cucù di Campli con il suo mazzo, il Cavadduzzu siciliano
   (corsa dei cavalli), la Smorfia di casa; riserve Ti vitti, Piattino, Smorfie barese e romana. Pagina privata per
   Sergio con schermate vere di oggi e disegni: https://claude.ai/artifact/S7r2cU7hAK4WGnd5uEGdJo. Proposta: prima Napoli,
   Sicilia e il Morto. Nessun codice cambiato: si aspetta la scelta di Sergio. Ramo `claude/project-thread-2qhy95`.
-- Passo 135 (19/12, sera). **Smorfia nella Tombola, il Morto e il Mamone nel Cucù** (proposta consigliata del passo 134,
+- Passo 136 (19/12, sera). **Smorfia nella Tombola, il Morto e il Mamone nel Cucù** (proposta consigliata del passo 135,
   in attesa della scelta di Sergio; solo sul ramo `claude/project-thread-2qhy95`, niente sul sito).
   - Tombola: opzione del tavolo `smorfia` (napoletana predefinita, siciliana, solo il numero; `regola: false`).
     `games/tombola/smorfie.js` (le due Smorfie, numeri in lettere, effetti: al 90 la carta trema, al 25 nevica) e
