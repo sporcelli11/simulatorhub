@@ -13,6 +13,8 @@ import { gameInfo } from '../../../games/catalog.js';
 import { GAMES } from '../../../games/index.js';
 import briscolaUI from '../../../games/briscola/ui.js';
 import tombolaUI from '../../../games/tombola/ui.js';
+import cavadduzzuUI from '../../../games/cavadduzzu/ui.js';
+import '../../../games/cavadduzzu/style.css';
 import '../../../games/tombola/style.css';
 import scopaUI from '../../../games/scopa/ui.js';
 import '../../../games/scopa/style.css';
@@ -106,7 +108,7 @@ import { dato } from './dati.js';
 import { connettiProva, CODICE_PROVA } from './prova.js';
 import { PROVE } from '../../../games/prove.js';
 
-const UI = { briscola: briscolaUI, tombola: tombolaUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, ramino: raminoUI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI, 'briscola-chiamata': briscolaChiamataUI, dama: damaUI, scacchi: scacchiUI, backgammon: backgammonUI, domino: dominoUI, diecimila: diecimilaUI, 'scopa-15': scopa15UI, cirulla: cirullaUI, traversone: traversoneUI };
+const UI = { briscola: briscolaUI, tombola: tombolaUI, cavadduzzu: cavadduzzuUI, scopa: scopaUI, 'sette-e-mezzo': setteEMezzoUI, 'mercante-in-rete': mercanteUI, scopone: scoponeUI, rubamazzo: rubamazzoUI, tressette: tressetteUI, cucu: cucuUI, asino: asinoUI, 'scala-40': scala40UI, ramino: raminoUI, burraco: burracoUI, trentuno: trentunoUI, oca: ocaUI, quiz: quizUI, 'nomi-cose-citta': nomiCoseCittaUI, mimi: mimiUI, solitario: solitarioUI, 'briscola-chiamata': briscolaChiamataUI, dama: damaUI, scacchi: scacchiUI, backgammon: backgammonUI, domino: dominoUI, diecimila: diecimilaUI, 'scopa-15': scopa15UI, cirulla: cirullaUI, traversone: traversoneUI };
 // la guardia del tavolo (guardia.js): tocca a te vuol dire il nastro «Tocca a te» nella mano, come al tavolo (turno.js)
 installaInfo();
 const guardia = creaGuardia({

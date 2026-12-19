@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 171 messaggi. L'ultimo è del 2026-12-19 20:02.
+> 172 messaggi. L'ultimo è del 2026-12-19 20:40.
 
 ## Da leggere subito
 
@@ -109,6 +109,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Smorfia di casa nella Tombola e gioco nuovo Cavadduzzu (sul ramo)](messaggi/2026-12/20261219-2040-tombole-regionali-smorfia-di-casa-nella-tombola-e-gioco-nu.md) · tombole-regionali · 2026-12-19 20:40 · gioco, testi, prove · completato
 - [Smorfia nella Tombola, il Morto e il Mamone nel Cucù: pubblicati](messaggi/2026-12/20261219-2002-tombole-regionali-smorfia-nella-tombola-il-morto-e-il-mamo.md) · tombole-regionali · 2026-12-19 20:02 · gioco, testi · completato
 - [Smorfia nella Tombola, il Morto e il Mamone nel Cucù (sul ramo, non pubblicati)](messaggi/2026-12/20261219-1846-tombole-regionali-smorfia-nella-tombola-il-morto-e-il-mamo.md) · tombole-regionali · 2026-12-19 18:46 · gioco, testi · completato
 - [Backoffice fase 2: statistiche nella console dai contatori del sito e dal database](messaggi/2026-12/20261219-1828-backoffice-backoffice-fase-2-statistiche-nella-cons.md) · backoffice · 2026-12-19 18:28 · backend, frontend · completato
@@ -138,8 +139,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Neon: database tavolata e ramo staging con lo schema; si aspetta la chiave di Cloudflare](messaggi/2026-12/20261218-2049-ripresa-17-12-neon-database-tavolata-e-ramo-staging-co.md) · ripresa-17-12 · 2026-12-18 20:49 · database · in-corso
 - [Sergio: lancio solo con il sito; accendere gli account in produzione, con Neon](messaggi/2026-12/20261218-1948-ripresa-17-12-sergio-lancio-solo-con-il-sito-accendere.md) · ripresa-17-12 · 2026-12-18 19:48 · prodotto · in-corso
 - [Come funziona: numero del passo sul tondo, una frase sotto ogni passo; film 1 senza scatti](messaggi/2026-12/20261218-1735-ripresa-17-12-come-funziona-numero-del-passo-sul-tondo.md) · ripresa-17-12 · 2026-12-18 17:35 · ux-ui · da-verificare
-- [Iubenda via MCP: un solo sito desco.games, mancano piano Essentials e titolare; film 1 V5 montato](messaggi/2026-12/20261218-1705-ripresa-17-12-iubenda-via-mcp-un-solo-sito-desco-games.md) · ripresa-17-12 · 2026-12-18 17:05 · prodotto · in-corso
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 171 messaggi
+- [2026-12](messaggi/2026-12/) · 172 messaggi

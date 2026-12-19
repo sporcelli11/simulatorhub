@@ -670,6 +670,43 @@ export const GUIDE = Object.freeze({
     ],
     fonti: [WP('Trentuno_(gioco)', 'Trentuno'), PG('draw/scat.html', 'Thirty-One (Scat)')],
   },
+  cavadduzzu: {
+    chiave: 'Conta solo il seme della carta scoperta, non il numero: ogni carta fa avanzare di una stazione il cavallo del suo seme.',
+    esempio: { riga: 'Esce il 5 di coppe: avanza il cavallo di coppe.', carte: [{ chi: 'Carta scoperta', carte: ['C5'] }] },
+    breve: [
+      { ico: 'telefono', testo: 'Ognuno sceglie un cavallo dal telefono.' },
+      { ico: 'corona', testo: 'Il capotavola tiene il mazzo e scopre le carte.' },
+      { ico: 'giro', testo: 'Il cavallo del seme uscito avanza di una stazione.' },
+      { ico: 'traguardo', testo: 'Vince chi ha scelto il cavallo che arriva per primo.' },
+    ],
+    passi: [
+      'Si tolgono dal mazzo i quattro cavalli. Ognuno sceglie il suo, e anche più persone possono scegliere lo stesso.',
+      'Il capotavola scopre le carte una alla volta. Il cavallo del seme uscito avanza di una stazione.',
+      'Vince chi ha scelto il cavallo che arriva per primo in fondo alle sette stazioni.',
+    ],
+    sezioni: [
+      { titolo: 'Preparazione', punti: [
+        'Possono giocare da 2 a 20 persone.',
+        'Si tolgono i quattro cavalli dal mazzo: uno di denari, uno di coppe, uno di spade e uno di bastoni.',
+        'Si mescolano le altre carte e se ne mettono sette coperte in fila: sono le stazioni.',
+      ] },
+      { titolo: 'La corsa', punti: [
+        'Prima di partire ognuno sceglie il suo cavallo, anche chi tiene il mazzo.',
+        'Il mazziere scopre le carte una alla volta. Conta solo il seme: il cavallo di quel seme avanza di una stazione.',
+        'Non c’è niente da decidere durante la corsa: si tifa.',
+      ] },
+      { titolo: 'Fine', punti: [
+        'Vince chi ha scelto il cavallo che arriva per primo all’ultima stazione.',
+        'Se più persone hanno scelto quel cavallo, vincono insieme. Non si punta niente.',
+      ] },
+    ],
+    parole: [
+      ['Stazioni', 'le sette carte coperte che segnano la strada dei cavalli.'],
+      ['Cavadduzzu', 'cavallino, in siciliano.'],
+    ],
+    fonti: [{ nome: 'SiciliaPreziosa · Come si gioca a cavadduzzu', url: 'https://www.siciliapreziosa.it/curiosita/come-si-gioca-a-cavadduzzu-gioco-di-carte-siciliano/' }],
+  },
+
   cucu: {
     chiave: 'Il re blocca lo scambio e il cavallo lo fa saltare: tutti e due stanno scoperti.',
     esempio: { riga: 'Ha un re: lo scambio non si fa.',

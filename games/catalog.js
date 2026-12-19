@@ -131,6 +131,10 @@ export const CATALOG = Object.freeze([
     giocatori: 'da 2 a 8', durata: [15, 30], difficolta: 'facile', mazzo: 'dadi',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: { figure: ['dadi', 'dadi'] } },
   // durata: stima, circa un minuto a domanda (10, 15 o 20 domande); non misurata
+  { id: 'cavadduzzu', name: 'Cavadduzzu', categoria: 'natale', famiglia: 'tutti', ordine: 11, stato: 'gioca', seme: 'C',
+    tagline: 'La corsa dei quattro cavalli, dalla Sicilia. Ognuno sceglie un cavallo e si scoprono le carte: il cavallo del seme uscito avanza di una stazione.',
+    giocatori: 'da 2 a 20', durata: [5, 10], difficolta: 'facile', mazzo: 'napoletano',
+    computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C9', 'B9'] },
   { id: 'quiz', name: 'Quiz delle feste', categoria: 'natale', famiglia: 'tutti', ordine: 10, stato: 'gioca', seme: 'C',
     tagline: 'La domanda esce sulla TV e si risponde dal telefono. Ogni risposta giusta vale 1 punto.',
     giocatori: 'da 2 a 30', durata: [10, 20], difficolta: 'facile', mazzo: 'domande',

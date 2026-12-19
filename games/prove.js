@@ -105,6 +105,18 @@ const tressette = {
 };
 
 // ---- Cucù: un giro ----
+// ---- Cavadduzzu: si sceglie il cavallo e si scoprono le carte ----
+const cavadduzzu = {
+  posti: 4, seme: 'cavadduzzu-1',
+  passi: [
+    { dice: 'Ci sono quattro cavalli, uno per seme. Scegli il tuo: per esempio quello di coppe.', mossa: (st) => mosse(st, 'punta').find((a) => a.seme === 'C') || null, mostra: '[data-act="punta:C"]' },
+    { dice: 'Gli altri scelgono il loro cavallo. Anche più persone possono scegliere lo stesso.', aspetta: true },
+    { dice: 'Tieni tu il mazzo: scopri una carta. Il cavallo del seme uscito avanza di una stazione.', mossa: (st) => mosse(st, 'scopri')[0] || null },
+    { dice: 'Scopri ancora.', mossa: (st) => mosse(st, 'scopri')[0] || null },
+    { dice: 'Vince chi ha scelto il cavallo che arriva per primo in fondo alle sette stazioni.', fine: true },
+  ],
+};
+
 const cucu = {
   posti: 5, seme: 'cucu-1',
   passi: [
@@ -457,7 +469,7 @@ const traversone = {
   ],
 };
 
-export const PROVE = Object.freeze({ briscola, scopa, burraco, 'scala-40': scala40, ramino, tressette, scopone, rubamazzo, tombola, cucu, 'sette-e-mezzo': setteEMezzo, 'mercante-in-rete': mercante,
+export const PROVE = Object.freeze({ briscola, scopa, burraco, 'scala-40': scala40, ramino, tressette, scopone, rubamazzo, tombola, cavadduzzu, cucu, 'sette-e-mezzo': setteEMezzo, 'mercante-in-rete': mercante,
   asino, trentuno, oca, quiz, 'nomi-cose-citta': nomiCoseCitta, mimi, solitario, 'briscola-chiamata': briscolaChiamata, dama, scacchi, backgammon, domino, diecimila,
   'scopa-15': scopa15, cirulla, traversone });
 export const haProva = (id) => !!PROVE[id];

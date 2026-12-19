@@ -2940,3 +2940,16 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   - Serve da Sergio: dopo la pubblicazione, «migra» (0009) e il segreto `CF_STATISTICHE_TOKEN` (Account Analytics: Read).
   - Non verificato: la lettura vera da Analytics Engine (da qui `api.cloudflare.com` non è raggiungibile: provata con
     risposte finte); il dispositivo sulla TV vera.
+- Passo 137 (19/12, sera). **Smorfia di casa e Cavadduzzu** (Sergio: «vai avanti» dopo aver visto la Smorfia sul sito).
+  - Tombola, Smorfia di casa: chiunque al tavolo scrive dal telefono un nome per un numero (mossa libera `casa`, voci
+    «22 Zio Peppe», filtro `nomeOffensivo`); quando il numero esce il nome di casa vale al posto della Smorfia. Il
+    telefono lo ricorda per la volta dopo (`desco.smorfia`, aggiunto a NON_AIUTI di `test/hub/aiuti.test.mjs`).
+  - Gioco nuovo **Cavadduzzu** (`games/cavadduzzu/`, prefisso CSS `cv-`): la corsa dei quattro cavalli della Sicilia
+    secondo SiciliaPreziosa (7 stazioni coperte, ognuno sceglie un cavallo, il mazziere = posto 0 scopre, avanza il
+    cavallo del seme). Le 10 stazioni di Balarm non si fanno: con 26 carte nessun seme arriva a 10 (scritto in testa a
+    rules.js). Niente posta: vince chi ha scelto il cavallo arrivato, anche insieme o nessuno. Registrato in index,
+    catalogo (Natale, ordine 11), main.js, guida, giro di prova, sigillo; conteggi dei giochi portati a 29 nelle prove;
+    `fonti.test.mjs` lo esenta dalla fonte Wikipedia/pagat (non esiste una voce).
+  - Prove 1945 verdi; e2e del Cavadduzzu e della Tombola verdi. `hub-prova.mjs` qui dà 503 su una risorsa per tutti i
+    giochi (anche la Tombola): il giro di prova del Cavadduzzu non è visto nel browser. Non verificato su telefoni e TV
+    veri.

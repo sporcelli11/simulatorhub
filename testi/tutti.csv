@@ -1740,6 +1740,47 @@
 10-gioco-burraco#4cd5624d,Burraco · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-burraco#f499e33c,Burraco · partita,titolo,Avete perso,,titolo: al massimo 3 parole
 10-gioco-burraco#6d9ba3b1,Burraco · partita,titolo,Hai perso,,titolo: al massimo 3 parole
+10-gioco-cavadduzzu#8e65cc75,Cavadduzzu · regole del motore,nome,Cavadduzzu,,
+10-gioco-cavadduzzu#448e351c,Cavadduzzu · regole del motore,errore,La corsa è finita.,,
+10-gioco-cavadduzzu#30ca3232,Cavadduzzu · regole del motore,errore,La corsa è già partita.,,
+10-gioco-cavadduzzu#e783c0b5,Cavadduzzu · regole del motore,errore,Hai già scelto il tuo cavallo.,,
+10-gioco-cavadduzzu#81157520,Cavadduzzu · regole del motore,errore,Quel cavallo non c’è.,,
+10-gioco-cavadduzzu#2b5c5cc1,Cavadduzzu · regole del motore,errore,Le carte le scopre il mazziere.,,
+10-gioco-cavadduzzu#7ae855bd,Cavadduzzu · regole del motore,errore,Il mazzo è finito.,,
+10-gioco-cavadduzzu#8e27a5c6,Cavadduzzu · regole del motore,errore,Questa mossa non esiste nel Cavadduzzu.,,
+10-gioco-cavadduzzu#c6c4b38b,Cavadduzzu · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
+10-gioco-cavadduzzu#bfb0c2eb,Cavadduzzu · partita,frase,I cavalli sono ai nastri di partenza.,,
+10-gioco-cavadduzzu#f5d9d1a2,Cavadduzzu · partita,frase,Ha vinto il cavallo di {1}!,,Lascia {1}: il programma ci mette un valore. {1} = NOMI[v.vince]
+10-gioco-cavadduzzu#4ac3c78f,Cavadduzzu · partita,frase,Pronti… si parte!,,
+10-gioco-cavadduzzu#fa7a946e,Cavadduzzu · partita,frase,"Curri, curri! {1} a una stazione dal traguardo!",,Lascia {1}: il programma ci mette un valore. {1} = elenco(testa.map((s) => NOMI[s]))
+10-gioco-cavadduzzu#fd9ceb5b,Cavadduzzu · partita,frase,Avanza {1}. Testa a testa tra {2}!,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = uscito · {2} = elenco(testa.map((s) => NOMI[s]))"
+10-gioco-cavadduzzu#70828890,Cavadduzzu · partita,frase,Avanza {1}. In testa c’è il cavallo di {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = uscito · {2} = NOMI[testa[0]]"
+10-gioco-cavadduzzu#9d3f9a12,Cavadduzzu · partita,voce per lettore di schermo,Cavallo di {1}: stazione {2} di {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = NOMI[seme] · {2} = pos · {3} = v.stazioni | si sente, non si vede: parole intere, niente sigle"
+10-gioco-cavadduzzu#3dec97ab,Cavadduzzu · partita,titolo,Vince {1}!,,Lascia {1}: il programma ci mette un valore. {1} = NOMI[v.vince] | titolo: al massimo 3 parole
+10-gioco-cavadduzzu#bd2ed187,Cavadduzzu · partita,titolo,Curri!,,titolo: al massimo 3 parole
+10-gioco-cavadduzzu#23bed56c,Cavadduzzu · partita,frase,Si scelgono i cavalli <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = v.chiAspetta.length === 1 ? 'manca uno' : `mancano ${v.chiAspetta.len… | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-cavadduzzu#9a244b25,Cavadduzzu · partita,etichetta,manca uno,,
+10-gioco-cavadduzzu#bf3d4f08,Cavadduzzu · partita,etichetta,mancano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.chiAspetta.length
+10-gioco-cavadduzzu#3f492a0c,Cavadduzzu · partita,etichetta,Scopre {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.mazziere)) | compare 2 volte"
+10-gioco-cavadduzzu#fabc05e4,Cavadduzzu · partita,etichetta,Avanza {1},,Lascia {1}: il programma ci mette un valore. {1} = NOMI[suitOf(v.ultima)]
+10-gioco-cavadduzzu#e3a6f8c5,Cavadduzzu · partita,etichetta,{1} carte,,Lascia {1}: il programma ci mette un valore. {1} = v.restano
+10-gioco-cavadduzzu#e2055123,Cavadduzzu · partita,voce per lettore di schermo,Scegli il cavallo di {1},,"Lascia {1}: il programma ci mette un valore. {1} = NOMI[s] | si sente, non si vede: parole intere, niente sigle"
+10-gioco-cavadduzzu#6a8035ef,Cavadduzzu · partita,frase,Scegli il tuo cavallo,,
+10-gioco-cavadduzzu#96457781,Cavadduzzu · partita,etichetta,Hai scelto {1},,Lascia {1}: il programma ci mette un valore. {1} = NOMI[v.mio]
+10-gioco-cavadduzzu#63f9518b,Cavadduzzu · partita,frase,Aspetti {1}.,,Lascia {1}: il programma ci mette un valore. {1} = elenco(altri)
+10-gioco-cavadduzzu#cbd1998e,Cavadduzzu · partita,frase,Si parte!,,
+10-gioco-cavadduzzu#232c24d0,Cavadduzzu · partita,frase,Il tuo cavallo ha vinto!,,
+10-gioco-cavadduzzu#2f970822,Cavadduzzu · partita,frase,Ha vinto {1}. Il tuo è arrivato alla stazione {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = NOMI[v.vince] · {2} = pos"
+10-gioco-cavadduzzu#688a95ee,Cavadduzzu · partita,frase,Curri! Al tuo cavallo manca una stazione.,,
+10-gioco-cavadduzzu#1d95c8ba,Cavadduzzu · partita,frase,Il tuo cavallo è ancora alla partenza.,,
+10-gioco-cavadduzzu#7e6014a6,Cavadduzzu · partita,frase,Il tuo cavallo è alla stazione {1} di {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = pos · {2} = v.stazioni"
+10-gioco-cavadduzzu#93a649cb,Cavadduzzu · partita,voce per lettore di schermo,Scopri una carta,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-cavadduzzu#b4aad9f0,Cavadduzzu · partita,pulsante,Scopri,,pulsante: al massimo 2 parole
+10-gioco-cavadduzzu#4cd5624d,Cavadduzzu · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
+10-gioco-cavadduzzu#11acc8f7,Cavadduzzu · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
+10-gioco-cavadduzzu#166b24f9,Cavadduzzu · partita,titolo,Vincono insieme {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.winners.map((p) => esc(nameOf(st, p))).join(', ') | titolo: al massimo 3 parole"
+10-gioco-cavadduzzu#05f53a6e,Cavadduzzu · partita,titolo,Nessuno aveva scelto il vincitore,,titolo: al massimo 3 parole
+10-gioco-cavadduzzu#1bbd4154,Cavadduzzu · partita,frase,{1} Ha vinto il cavallo di {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = cavallo(r.vince, { tag: 'span', extra: 'mini-faccia' }) · {2} = NOMI[r.vince]"
 10-gioco-cirulla#5539b308,Cirulla · regole del motore,nome,Cirulla,,
 10-gioco-cirulla#c0df26b8,Cirulla · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
 10-gioco-cirulla#d826604d,Cirulla · scelte prima del via,opzione (scelta),51 punti,,
@@ -4708,11 +4749,13 @@
 20-catalogo#c089318a,Catalogo · Trentuno,frase del gioco,Ognuno ha 3 carte e cerca di arrivare a 31 con quelle dello stesso seme. Quando uno bussa il giro finisce: chi ha meno punti perde una vita.,,
 20-catalogo#f0c7c036,Catalogo · Gioco dell’oca,nome,Gioco dell’oca,,
 20-catalogo#9ff4a44a,Catalogo · Gioco dell’oca,frase del gioco,"Si lanciano due dadi e si avanza sulle 63 caselle. Il tabellone è sulla TV, i dadi si lanciano dal telefono.",,
+20-catalogo#8e65cc75,Catalogo · Cavadduzzu,nome,Cavadduzzu,,
+20-catalogo#4280ef71,Catalogo · Cavadduzzu,frase del gioco,"La corsa dei quattro cavalli, dalla Sicilia. Ognuno sceglie un cavallo e si scoprono le carte: il cavallo del seme uscito avanza di una stazione.",,
+20-catalogo#708e527b,Catalogo · Cavadduzzu,frase,da 2 a 20,,compare 2 volte
 20-catalogo#4ecc4e0c,Catalogo · Quiz delle feste,nome,Quiz delle feste,,
 20-catalogo#7de916e9,Catalogo · Quiz delle feste,frase del gioco,La domanda esce sulla TV e si risponde dal telefono. Ogni risposta giusta vale 1 punto.,,
 20-catalogo#cee55fff,"Catalogo · Nomi, cose, città",nome,"Nomi, cose, città",,
 20-catalogo#a02b8a98,"Catalogo · Nomi, cose, città",frase del gioco,"Esce una lettera e ognuno scrive una parola per ogni categoria, prima degli altri.",,
-20-catalogo#708e527b,"Catalogo · Nomi, cose, città",frase,da 2 a 20,,
 20-catalogo#65a46369,Catalogo · Mimi,nome,Mimi,,
 20-catalogo#afd30292,Catalogo · Mimi,frase del gioco,Uno mima la parola che vede sul telefono. La sua squadra la indovina a voce.,,
 20-catalogo#6ecc9d9b,Catalogo · Mimi,frase,da 4 a 20,,
@@ -4988,6 +5031,32 @@
 30-regole-burraco#73d8a9f7,Regole · Burraco,parola del gioco,Mazzo,,
 30-regole-burraco#b2d4d3b2,Regole · Burraco,parola del gioco,le carte coperte da cui si pesca.,,
 30-regole-burraco#b18e2618,Regole · Burraco,fonte,Codice di gara F.I.Bur. 2019 (art. 13 e 18),,
+30-regole-cavadduzzu#72132095,Regole · Cavadduzzu,regola da ricordare,"Conta solo il seme della carta scoperta, non il numero: ogni carta fa avanzare di una stazione il cavallo del suo seme.",,
+30-regole-cavadduzzu#4af9f5b8,Regole · Cavadduzzu,riga dell’esempio,Esce il 5 di coppe: avanza il cavallo di coppe.,,"una riga sola, al massimo 12 parole"
+30-regole-cavadduzzu#2727ef6a,Regole · Cavadduzzu,nome nell’esempio,Carta scoperta,,
+30-regole-cavadduzzu#a28d73d7,Regole · Cavadduzzu,passo con l’icona,Ognuno sceglie un cavallo dal telefono.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cavadduzzu#4e2286d5,Regole · Cavadduzzu,passo con l’icona,Il capotavola tiene il mazzo e scopre le carte.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cavadduzzu#ff77294a,Regole · Cavadduzzu,passo con l’icona,Il cavallo del seme uscito avanza di una stazione.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cavadduzzu#863595b9,Regole · Cavadduzzu,passo con l’icona,Vince chi ha scelto il cavallo che arriva per primo.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cavadduzzu#d8383ea5,Regole · Cavadduzzu,regola,"Si tolgono dal mazzo i quattro cavalli. Ognuno sceglie il suo, e anche più persone possono scegliere lo stesso.",,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#697f0a16,Regole · Cavadduzzu,regola,Il capotavola scopre le carte una alla volta. Il cavallo del seme uscito avanza di una stazione.,,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#d131ed46,Regole · Cavadduzzu,regola,Vince chi ha scelto il cavallo che arriva per primo in fondo alle sette stazioni.,,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#d884b8cc,Regole · Cavadduzzu,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
+30-regole-cavadduzzu#9b84f2a8,Regole · Cavadduzzu,regola,Possono giocare da 2 a 20 persone.,,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#75d01330,Regole · Cavadduzzu,regola,"Si tolgono i quattro cavalli dal mazzo: uno di denari, uno di coppe, uno di spade e uno di bastoni.",,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#da61c3cb,Regole · Cavadduzzu,regola,Si mescolano le altre carte e se ne mettono sette coperte in fila: sono le stazioni.,,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#4e74f7cb,Regole · Cavadduzzu,titolo di regola,La corsa,,titolo: da 1 a 3 parole
+30-regole-cavadduzzu#3f1734bc,Regole · Cavadduzzu,regola,"Prima di partire ognuno sceglie il suo cavallo, anche chi tiene il mazzo.",,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#452fb250,Regole · Cavadduzzu,regola,Il mazziere scopre le carte una alla volta. Conta solo il seme: il cavallo di quel seme avanza di una stazione.,,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#b40b232b,Regole · Cavadduzzu,regola,Non c’è niente da decidere durante la corsa: si tifa.,,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#226d7ec9,Regole · Cavadduzzu,titolo di regola,Fine,,titolo: da 1 a 3 parole
+30-regole-cavadduzzu#5ef69211,Regole · Cavadduzzu,regola,Vince chi ha scelto il cavallo che arriva per primo all’ultima stazione.,,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#a1df5a1b,Regole · Cavadduzzu,regola,"Se più persone hanno scelto quel cavallo, vincono insieme. Non si punta niente.",,regola: circa 20 parole al massimo
+30-regole-cavadduzzu#498773e1,Regole · Cavadduzzu,parola del gioco,Stazioni,,
+30-regole-cavadduzzu#4960af03,Regole · Cavadduzzu,parola del gioco,le sette carte coperte che segnano la strada dei cavalli.,,
+30-regole-cavadduzzu#8e65cc75,Regole · Cavadduzzu,parola del gioco,Cavadduzzu,,
+30-regole-cavadduzzu#235e64c2,Regole · Cavadduzzu,parola del gioco,"cavallino, in siciliano.",,
+30-regole-cavadduzzu#836d4376,Regole · Cavadduzzu,fonte,SiciliaPreziosa · Come si gioca a cavadduzzu,,
 30-regole-cirulla#d6b7b48f,Regole · Cirulla,regola da ricordare,"Si prende anche a 15. L’asso prende tutto, se in tavola non ci sono assi. Fra le prese si sceglie.",,
 30-regole-cirulla#77b8d2a3,Regole · Cirulla,riga dell’esempio,Il 5 prende il re: 5 + 10 fa 15.,,"una riga sola, al massimo 12 parole"
 30-regole-cirulla#2a821d85,Regole · Cirulla,nome nell’esempio,Giochi,,compare 2 volte
@@ -6007,6 +6076,11 @@
 35-prova-burraco#120edbbb,Giro di prova · Burraco,frase,"Il turno finisce con uno scarto. Tocca {1}, poi gli scarti.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-burraco#8de31357,Giro di prova · Burraco,frase,Giocano gli altri tre.,,
 35-prova-burraco#6f04595a,Giro di prova · Burraco,frase,Un gioco di almeno 7 carte è un burraco. Per chiudere devi aver preso il pozzetto e fatto almeno un burraco. Si gioca fino a {1} punti.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
+35-prova-cavadduzzu#203e137b,Giro di prova · Cavadduzzu,frase,"Ci sono quattro cavalli, uno per seme. Scegli il tuo: per esempio quello di coppe.",,
+35-prova-cavadduzzu#656d58e7,Giro di prova · Cavadduzzu,frase,Gli altri scelgono il loro cavallo. Anche più persone possono scegliere lo stesso.,,
+35-prova-cavadduzzu#2aeeeeee,Giro di prova · Cavadduzzu,frase,Tieni tu il mazzo: scopri una carta. Il cavallo del seme uscito avanza di una stazione.,,
+35-prova-cavadduzzu#368ef0d9,Giro di prova · Cavadduzzu,frase,Scopri ancora.,,
+35-prova-cavadduzzu#d131ed46,Giro di prova · Cavadduzzu,frase,Vince chi ha scelto il cavallo che arriva per primo in fondo alle sette stazioni.,,
 35-prova-cirulla#e2d2c3f7,Giro di prova · Cirulla,frase,"In tavola ci sono 4 carte. Con una carta prendi quella uguale, la somma, oppure le carte che con lei fanno 15.",,
 35-prova-cirulla#adf8d5b7,Giro di prova · Cirulla,frase,Le tue 3 carte sommano {1}: con 9 o meno bussi e fai 3 scope. Le carte restano scoperte.,,"Lascia {1}: il programma ci mette un valore. {1} = (st.view.hand || []).reduce((t, c) => t + rankOf(c), 0)"
 35-prova-cirulla#9a4cfa12,Giro di prova · Cirulla,frase,"Se in tavola non c’è un asso, l’asso prende tutte le carte: è scopa.",,
