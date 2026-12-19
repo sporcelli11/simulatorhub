@@ -7,7 +7,7 @@
 // L'arena è solo decorazione: aria-hidden, nessun tocco, nessuna informazione che non sia già sul tavolo.
 import { unaVolta } from './figurine.js';
 
-export const ARENE = ['salotto', 'camino', 'ippodromo'];
+export const ARENE = ['salotto', 'camino', 'ippodromo', 'banco', 'fiera', 'stalla', 'osteria'];
 
 const INK = '#2A1710';
 
@@ -36,12 +36,37 @@ const OGGETTI = {
       <g class="ar-drappo"><path d="M16 12 Q36 4 50 12 Q62 18 74 12 L74 46 Q62 52 50 46 Q36 38 16 46Z" fill="#FFF4DC" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
       <path d="M16 12 Q26 8 33 10 L33 27 Q26 25 16 29Z M50 12 Q56 15 62 16 L62 33 Q56 32 50 29Z M33 27 Q42 29 50 29 L50 46 Q42 42 33 43Z M62 33 Q68 32 74 29 L74 46 Q68 49 62 50Z" fill="#B3261E"/></g>
       <circle cx="14" cy="8" r="5" fill="#F2B33D" stroke="${INK}" stroke-width="1.6"/></svg>`,
+  // la lampada del banco, appesa sopra il tavolo: dondola a ogni carta data
+  banco: `<svg class="ar-lampadario" viewBox="0 0 80 96"><g class="ar-lampada">
+      <path d="M40 0 L40 34" stroke="${INK}" stroke-width="2.5"/><rect x="35" y="30" width="10" height="8" rx="2" fill="#B98222" stroke="${INK}" stroke-width="1.8"/>
+      <path d="M14 66 L28 38 L52 38 L66 66Z" fill="#2E6B4E" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M22 60 L31 42 M58 60 L49 42" stroke="#4E9A72" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M12 66 H68" stroke="#F2C463" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="40" cy="70" rx="9" ry="6" fill="#FFF0B8" stroke="${INK}" stroke-width="1.8"/></g></svg>`,
+  // il martelletto del banditore: batte a ogni offerta e a ogni carta estratta
+  fiera: `<svg class="ar-martelletto" viewBox="0 0 96 80"><rect x="8" y="64" width="44" height="10" rx="3" fill="#6B3A1E" stroke="${INK}" stroke-width="2.2"/>
+      <g class="ar-martello"><path d="M44 52 L86 18" stroke="#8A5520" stroke-width="6" stroke-linecap="round"/><path d="M44 52 L86 18" stroke="${INK}" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+      <g transform="rotate(-39 34 52)"><rect x="16" y="42" width="36" height="20" rx="5" fill="#B8743A" stroke="${INK}" stroke-width="2.4"/>
+      <rect x="22" y="42" width="5" height="20" fill="#F2C463" stroke="${INK}" stroke-width="1.2"/><rect x="41" y="42" width="5" height="20" fill="#F2C463" stroke="${INK}" stroke-width="1.2"/></g></g></svg>`,
+  // la stella cometa sopra la stalla: brilla quando qualcuno resta senza carte
+  stalla: `<svg class="ar-cometa" viewBox="0 0 110 80"><path d="M44 36 Q72 30 108 8 Q80 40 46 44Z" fill="#F2C463" opacity=".55"/>
+      <path d="M44 38 Q70 38 104 26 Q78 46 46 44Z" fill="#FFF0B8" opacity=".7"/>
+      <circle class="ar-alone" cx="38" cy="40" r="22" fill="#FFF0B8" opacity=".35"/>
+      <path class="ar-stella" d="M38 18 L43.5 33 L59 33 L46.5 42.5 L51 58 L38 48.5 L25 58 L29.5 42.5 L17 33 L32.5 33Z" fill="#F2C463" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+  // il fiasco sul tavolo dell'osteria: trema quando qualcuno bussa; al trentuno salta il tappo
+  osteria: `<svg class="ar-fiasco" viewBox="0 0 80 96"><g class="ar-bottiglia">
+      <rect class="ar-tappo" x="34" y="2" width="12" height="11" rx="2.5" fill="#C98A3E" stroke="${INK}" stroke-width="2"/>
+      <path d="M35 12 H45 V34 Q66 42 66 66 Q66 92 40 92 Q14 92 14 66 Q14 42 35 34Z" fill="#3E7A3A" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M38 16 V34" stroke="#8CC47E" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+      <path d="M15.5 60 Q40 52 64.5 60 L65 70 Q64 92 40 92 Q16 92 15 70Z" fill="#E2B865" stroke="${INK}" stroke-width="2.2"/>
+      <path d="M20 64 L24 88 M28 61 L30 91 M36 59 L37 92 M44 59 L43 92 M52 61 L50 91 M60 64 L56 88" stroke="#A8762E" stroke-width="2"/>
+      <path d="M16 72 Q40 64 64 72 M18 82 Q40 75 62 82" fill="none" stroke="#A8762E" stroke-width="2"/></g></svg>`,
 };
 
 /** I pezzi fermi di ogni arena (sopra il fondale disegnato dal CSS). */
 const FONDALI = {
-  salotto: '<span class="ar-tenda ar-sx"></span><span class="ar-tenda ar-dx"></span><span class="ar-mantovana"></span><span class="ar-zoccolo"></span>',
-  camino: `<span class="ar-trave"></span><span class="ar-pavimento"></span><span class="ar-bagliore"></span>
+  salotto: '<span class="ar-tenda ar-sx"></span><span class="ar-tenda ar-dx"></span><span class="ar-mantovana ar-cima"></span><span class="ar-zoccolo"></span>',
+  camino: `<span class="ar-trave ar-cima"></span><span class="ar-pavimento"></span><span class="ar-bagliore"></span>
     <svg class="ar-camino" viewBox="0 0 220 150"><rect x="6" y="6" width="208" height="20" rx="3" fill="#6B3A1E" stroke="${INK}" stroke-width="3"/>
       <path d="M22 26 H198 V150 H22Z" fill="#8E4B2A" stroke="${INK}" stroke-width="3"/>
       <g fill="none" stroke="#6E3519" stroke-width="2"><path d="M22 52 H198 M22 78 H198 M22 104 H198 M22 130 H198"/><path d="M60 26 V52 M120 26 V52 M170 26 V52 M44 52 V78 M96 52 V78 M150 52 V78 M184 52 V78 M40 78 V104 M178 78 V104 M48 104 V130 M172 104 V130 M64 130 V150 M156 130 V150"/></g>
@@ -51,14 +76,31 @@ const FONDALI = {
       <path d="M104 150 Q106 140 114 134 Q116 142 122 144 Q122 148 120 150Z" fill="#FFF0B8"/></g>
       <g class="ar-faville" fill="#F2B33D"><circle cx="100" cy="96" r="2.5"/><circle cx="122" cy="88" r="2"/><circle cx="134" cy="100" r="2.4"/><circle cx="112" cy="80" r="1.8"/></g>
       <rect x="70" y="140" width="80" height="10" rx="4" fill="#4A2A16" stroke="${INK}" stroke-width="2"/></svg>`,
-  ippodromo: '<span class="ar-cielo"></span><span class="ar-tribuna"></span><span class="ar-steccato ar-sx"></span><span class="ar-steccato ar-dx"></span><span class="ar-sabbia"></span>',
+  ippodromo: '<span class="ar-cielo"></span><span class="ar-tribuna ar-cima"></span><span class="ar-steccato ar-sx"></span><span class="ar-steccato ar-dx"></span><span class="ar-sabbia"></span>',
+  banco: '<span class="ar-cornice ar-cima"></span><span class="ar-boiserie"></span>',
+  fiera: '<span class="ar-cielo"></span><span class="ar-luminarie ar-cima"></span><span class="ar-tendone ar-sx"></span><span class="ar-tendone ar-dx"></span><span class="ar-banchi"></span>',
+  stalla: '<span class="ar-cielo"></span><span class="ar-trave ar-cima"></span><span class="ar-assi ar-sx"></span><span class="ar-assi ar-dx"></span><span class="ar-paglia"></span>',
+  osteria: '<span class="ar-travi ar-cima"></span><span class="ar-tovaglia"></span>',
 };
 
 /** Il momento grande, sopra a tutto ma senza toccare: il sipario che si apre, il fuoco che divampa, il lampo del
- *  fotofinish. Il camino ha il suo momento dentro il fondale (il fuoco è lì). */
+ *  fotofinish, la luce della lampada, la festa della fiera, l'asinello che si affaccia. Il camino ha il suo momento
+ *  dentro il fondale (il fuoco è lì), l'osteria dentro l'oggetto (il tappo del fiasco). */
 const GRANDI = {
   salotto: '<span class="ar-sipario"><span class="ar-telo ar-sx"></span><span class="ar-telo ar-dx"></span></span>',
   ippodromo: '<span class="ar-lampo"></span>',
+  banco: '<span class="ar-luce"></span>',
+  fiera: '<span class="ar-festa"></span>',
+  // l'asinello che si affaccia dal bordo, a fine partita
+  stalla: `<svg class="ar-asinello" viewBox="0 0 120 140"><path d="M40 30 L30 2 Q46 8 52 30Z M74 30 L86 2 Q70 8 64 30Z" fill="#8E8478" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M37 26 L33 10 Q43 14 47 28Z M77 26 L82 10 Q73 14 69 28Z" fill="#D9A3A0"/>
+      <path d="M28 54 Q28 24 58 24 Q88 24 88 54 L92 100 Q94 132 58 134 Q22 132 24 100Z" fill="#A49A8E" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M50 24 Q58 12 66 24 Q60 34 50 24Z" fill="#4A4038"/>
+      <ellipse cx="58" cy="110" rx="30" ry="22" fill="#E6DDD0" stroke="${INK}" stroke-width="2.5"/>
+      <ellipse cx="48" cy="108" rx="4" ry="6" fill="${INK}"/><ellipse cx="68" cy="108" rx="4" ry="6" fill="${INK}"/>
+      <path d="M48 122 Q58 128 68 122" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="44" cy="64" r="6" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="72" cy="64" r="6" fill="#fff" stroke="${INK}" stroke-width="2"/>
+      <circle cx="45" cy="65" r="3" fill="${INK}"/><circle cx="71" cy="65" r="3" fill="${INK}"/></svg>`,
 };
 
 /**
@@ -68,7 +110,10 @@ const GRANDI = {
  */
 export function arena(id, { mossa = null, grande = null } = {}){
   if (!ARENE.includes(id)) return '';
-  const oggetto = mossa == null ? `<span class="ar-oggetto ar-fermo">${OGGETTI[id]}</span>` : unaVolta(OGGETTI[id], `ar-${id}-${mossa}`, { classe: 'ar-oggetto' });
+  // nell'osteria il momento grande è il tappo che salta dal fiasco: la chiave va sull'oggetto stesso
+  const botto = id === 'osteria' && grande != null;
+  const oggetto = botto ? unaVolta(OGGETTI[id], `ar-botto-${grande}`, { classe: 'ar-oggetto ar-botto' })
+    : mossa == null ? `<span class="ar-oggetto ar-fermo">${OGGETTI[id]}</span>` : unaVolta(OGGETTI[id], `ar-${id}-${mossa}`, { classe: 'ar-oggetto' });
   // nel camino il fuoco divampa dentro il fondale: la chiave va sul fondale stesso (data-k nuovo → disegno nuovo)
   const fondale = id === 'camino' && grande != null ? unaVolta(FONDALI[id], `ar-fuoco-${grande}`, { classe: 'ar-divampa' }) : FONDALI[id];
   const sopra = grande != null && GRANDI[id] ? unaVolta(GRANDI[id], `ar-grande-${id}-${grande}`, { classe: `ar-grande ar-grande-${id}` }) : '';

@@ -2,7 +2,8 @@
 
 Richiesta di Sergio del 19/12/2026: per i giochi di Natale, che sono giochi a tema, il tavolo diventa un'arena, come
 l'ippodromo del Cavadduzzu. Piano con i disegni nella pagina privata «Le arene dei giochi di Natale»; Sergio ha scelto
-«Sì, parti con le prime tre» (Tombola, Cucù, Cavadduzzu).
+«Sì, parti con le prime tre» (Tombola, Cucù, Cavadduzzu), pubblicate il 19/12; poi «vai avanti» per le quattro
+successive (Sette e mezzo, Mercante in fiera, Asino, Trentuno), fatte la sera del 19/12 e da mostrargli prima di pubblicarle.
 
 ## Regole
 
@@ -19,13 +20,21 @@ l'ippodromo del Cavadduzzu. Piano con i disegni nella pagina privata «Le arene 
 - Disegni fatti da zero in SVG e CSS, niente immagini generate. CSS per le TV (Chromium 94-108), tempi dai token,
   keyframes solo con transform e opacity (`test/hub/arene.test.mjs`, `test/hub/movimento.test.mjs`).
 
-## Le tre arene fatte
+## Le arene fatte
 
 | Gioco | Arena | Si muove (mossa) | Momento grande |
 |---|---|---|---|
 | Tombola | Il salotto della tombolata: carta da parati, zoccolo di legno, tende di velluto, mantovana; il tabellone è una tavola di legno | il panariello si scuote e fa saltare una pallina a ogni numero (`view.last`) | alla tombola il sipario si chiude e si apre sulla fine |
 | Cucù | La veglia davanti al camino: parete blu di notte, trave, pavimento di pietra, camino acceso in basso a sinistra | l'orologio a cucù apre lo sportello quando qualcuno mostra il re | quando si scopre la carta più bassa il fuoco divampa e la stanza si scalda |
 | Cavadduzzu | L'ippodromo di paese: cielo della sera, tenda a righe della tribuna, steccato, pista di sabbia; il panno è il prato a strisce | la bandiera del giudice sventola a ogni carta; i tifosi del cavallo che avanza saltano | il lampo del fotofinish all'arrivo |
+| Sette e mezzo | Il banco: sala del circolo, parete verde a doghe, boiserie di noce, cornice d'ottone | la lampada appesa dondola a ogni carta data | a fine mano, se qualcuno ha fatto sette e mezzo, la luce si accende piena |
+| Mercante in fiera | La fiera: cielo di sera, luminarie in alto, tendoni a righe ai lati, banchi in basso | il martelletto del banditore batte a ogni offerta e a ogni carta estratta | quando si scopre un premio, festa di luci |
+| Asino | La stalla del presepe: cielo stellato, trave, assi di legno ai lati, paglia | la stella cometa brilla quando qualcuno resta senza carte (`view.safe`) | a fine partita l'asinello si affaccia dal bordo in basso a destra |
+| Trentuno | L'osteria: muro d'intonaco, travi scure, tovaglia a quadri in ombra | il fiasco trema quando qualcuno bussa | al trentuno il fiasco salta e il tappo vola (il momento è dentro l'oggetto, `ar-botto`) |
+
+Il pezzo in alto di ogni arena porta la classe `ar-cima`: è l'unico che si vede anche sul telefono. Dentro gli SVG le
+misure di `transform` sono unità del disegno (il viewBox), non rem: un `translate(2rem)` su un pezzo dell'SVG porta il
+pezzo fuori dallo schermo.
 
 ## Come si aggiunge un'arena
 
@@ -37,5 +46,4 @@ l'ippodromo del Cavadduzzu. Piano con i disegni nella pagina privata «Le arene 
    `.tv.gioco-<id>.con-arena`.
 4. Prove: una riga in `test/hub/arene.test.mjs`; il film della TV (`FILM=6 node tools/e2e/hub-giochi.mjs <id>`).
 
-Prossime (piano): Sette e mezzo «Il banco», Mercante in fiera «La fiera», Asino «La stalla del presepe», Trentuno
-«L'osteria»; poi Quiz, Mimi, Nomi cose città, Gioco dell'oca.
+Prossime (piano): Quiz, Mimi, Nomi cose città, Gioco dell'oca.

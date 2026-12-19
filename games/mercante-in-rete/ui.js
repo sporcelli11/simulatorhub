@@ -22,6 +22,7 @@ import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { figura, nomeFigura, disegnoFigura } from './figure.js';
 import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { arena } from '../../apps/hub/src/arene.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
@@ -173,6 +174,14 @@ export default {
   conti(st){
     const v = st.view, n = v.hands[st.me.seat].length;
     return conta('gettone', v.chips[st.me.seat], coinsText(v.chips[st.me.seat])) + (n ? conta('carte', n, `${cardsText(n)} in gioco`) : '');
+  },
+
+  /** L'arena (arene.js): la fiera. Il martelletto batte a ogni offerta e a ogni carta estratta; quando si scopre un
+   *  premio, festa di luci. */
+  arena(st){
+    const v = st.view, aperti = v.prizes.filter((p) => p.open).length;
+    const mossa = v.phase === 'asta' ? (v.lot && v.lot.by != null ? `a${v.auctionLeft}-${v.lot.bid}` : null) : v.drawn.length ? `e${v.drawn.length}` : null;
+    return arena('fiera', { mossa, grande: aperti || null });
   },
 
   table(st){

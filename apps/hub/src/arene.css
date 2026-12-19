@@ -3,7 +3,7 @@
    resta al centro e si legge come prima. Un oggetto si muove una volta a ogni mossa (.anima-una non ancora vista), il
    momento grande passa sopra a tutto senza toccare. Con meno movimento, o in un ridisegno, tutto resta fermo nella
    posizione di riposo: sportello chiuso, pallina nel cesto, sipario aperto.
-   Classi con il prefisso ar-. Solo transform e opacity, tempi dai token, niente animazioni infinite.
+   Classi con il prefisso ar-; il pezzo in alto (.ar-cima) è l'unico che si vede anche sul telefono. Solo transform e opacity, tempi dai token, niente animazioni infinite.
    CSS per i browser delle TV (Chromium 94-108): niente CSS annidato, :has, color-mix. */
 
 /* ---------- 1. Il sistema comune ---------- */
@@ -109,19 +109,124 @@
 .ar-grande-ippodromo:not(.vista) .ar-lampo { animation: ar-lampo var(--dur-etichetta) var(--curva-uscita) both; }
 @keyframes ar-lampo { 0% { opacity: 0; } 8% { opacity: .85; } 100% { opacity: 0; } }
 
-/* ---------- 5. Sul telefono e sul computer ----------
+/* ---------- 5. Il banco (Sette e mezzo) ----------
+   La sala del circolo la sera: parete verde bottiglia a doghe, la boiserie di noce in basso, la cornice d'ottone in alto
+   e la luce calda della lampada sul tavolo. La lampada dondola a ogni carta; al sette e mezzo si accende piena. */
+.arena-banco {
+  background:
+    radial-gradient(ellipse 46% 60% at 50% 38%, rgba(255, 214, 140, .22), rgba(255, 214, 140, 0) 100%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 3.2rem, rgba(0, 0, 0, .22) 3.2rem 3.3rem, rgba(255, 255, 255, .03) 3.3rem 3.4rem),
+    linear-gradient(#0F2620, #173A30 60%, #12291F);
+}
+.arena-banco .ar-cornice { left: 0; right: 0; top: 0; height: .9rem; background: linear-gradient(#F2C463, #B98222 55%, #6B4A12); box-shadow: 0 .25rem .5rem rgba(0, 0, 0, .5); }
+.arena-banco .ar-boiserie { left: 0; right: 0; bottom: 0; height: 13vh;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 11vw, rgba(0, 0, 0, .3) 11vw 11.2vw, rgba(255, 220, 160, .08) 11.2vw 11.4vw), linear-gradient(#5A3218, #33190A);
+  box-shadow: inset 0 .3rem 0 #B98222, inset 0 .5rem 0 #33190A; }
+.arena-banco .ar-oggetto { top: 0; }
+/* gli oggetti delle arene nuove sono più larghi: un po' più bassi, per non finire sotto il panno */
+.arena-fiera .ar-oggetto, .arena-stalla .ar-oggetto, .arena-osteria .ar-oggetto { top: .2rem; height: 3rem; }
+.arena-banco .ar-oggetto:not(.vista) .ar-lampada { transform-origin: 50% 0; animation: ar-dondola var(--dur-scena) var(--curva-arrivo) both; }
+@keyframes ar-dondola { 0% { transform: rotate(0); } 18% { transform: rotate(11deg); } 40% { transform: rotate(-8deg); } 62% { transform: rotate(5deg); } 82% { transform: rotate(-2deg); } 100% { transform: rotate(0); } }
+.ar-grande-banco .ar-luce { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; opacity: 0;
+  background: radial-gradient(ellipse 60% 75% at 50% 30%, rgba(255, 226, 150, .55), rgba(255, 226, 150, 0) 70%); }
+.ar-grande-banco:not(.vista) .ar-luce { animation: ar-luce var(--dur-scena) var(--curva-arrivo) both; }
+@keyframes ar-luce { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- 6. La fiera (Mercante in fiera) ----------
+   La piazza della fiera di sera: il cielo blu, le luminarie appese in alto, i tendoni a righe ai lati e i banchi in
+   basso. Il martelletto del banditore batte a ogni offerta e a ogni carta estratta; quando si scopre un premio, festa
+   di luci. */
+.arena-fiera { background: linear-gradient(#0E1838, #1B2650 55%, #33284A); }
+.arena-fiera .ar-cielo { left: 0; right: 0; top: 0; height: 30vh;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Cg fill='%23FFF4DC'%3E%3Ccircle cx='30' cy='30' r='1.1' opacity='.55'/%3E%3Ccircle cx='96' cy='14' r='.9' opacity='.5'/%3E%3Ccircle cx='150' cy='38' r='1' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 22rem auto repeat-x; }
+.arena-fiera .ar-luminarie { left: 0; right: 0; top: 0; height: 1.7rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 28'%3E%3Cpath d='M0 4 Q20 20 40 4 Q60 20 80 4' fill='none' stroke='%232A1710' stroke-width='1.6'/%3E%3Ccircle cx='10' cy='10' r='4' fill='%23F2C463'/%3E%3Ccircle cx='30' cy='10' r='4' fill='%23E0662E'/%3E%3Ccircle cx='50' cy='10' r='4' fill='%23FFF4DC'/%3E%3Ccircle cx='70' cy='10' r='4' fill='%234E9A72'/%3E%3C/svg%3E") 0 0 / 5rem 100% repeat-x;
+  filter: drop-shadow(0 0 .35rem rgba(242, 196, 99, .55)); }
+.arena-fiera .ar-tendone { top: 1.2rem; bottom: 13vh; width: 3.4vw;
+  background: repeating-linear-gradient(90deg, #B3261E 0 .6vw, #FFF4DC .6vw 1.2vw); box-shadow: 0 0 1rem rgba(0, 0, 0, .5); }
+.arena-fiera .ar-tendone.ar-sx { left: 0; } .arena-fiera .ar-tendone.ar-dx { right: 0; }
+.arena-fiera .ar-banchi { left: 0; right: 0; bottom: 0; height: 13vh;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0) 2.2vh, rgba(0, 0, 0, .35) 2.2vh 2.6vh, rgba(0, 0, 0, 0) 2.6vh),
+    repeating-linear-gradient(90deg, #B3261E 0 2vw, #FFF4DC 2vw 4vw) 0 0 / 100% 2.2vh no-repeat,
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 16vw, rgba(0, 0, 0, .3) 16vw 16.3vw), linear-gradient(#7A4A22, #4A2A12); }
+.arena-fiera .ar-oggetto:not(.vista) .ar-martello { transform-origin: 90% 22%; animation: ar-batti var(--dur-etichetta) var(--curva-arrivo) both; }
+@keyframes ar-batti { 0% { transform: rotate(0); } 30% { transform: rotate(-24deg); } 52% { transform: rotate(9deg); } 70% { transform: rotate(-3deg); } 100% { transform: rotate(0); } }
+.ar-grande-fiera .ar-festa { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; opacity: 0;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(242, 196, 99, .7) 0 .5rem, rgba(242, 196, 99, 0) 3rem),
+    radial-gradient(circle at 82% 18%, rgba(224, 102, 46, .7) 0 .5rem, rgba(224, 102, 46, 0) 3rem),
+    radial-gradient(circle at 30% 80%, rgba(78, 154, 114, .7) 0 .5rem, rgba(78, 154, 114, 0) 3rem),
+    radial-gradient(circle at 72% 76%, rgba(255, 244, 220, .7) 0 .5rem, rgba(255, 244, 220, 0) 3rem),
+    radial-gradient(ellipse 70% 60% at 50% 40%, rgba(242, 196, 99, .28), rgba(242, 196, 99, 0) 80%); }
+.ar-grande-fiera:not(.vista) .ar-festa { animation: ar-festa var(--dur-scena) var(--curva-arrivo) both; }
+@keyframes ar-festa { 0% { opacity: 0; transform: scale(.9); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06); } }
+
+/* ---------- 7. La stalla del presepe (Asino) ----------
+   La notte di Natale: il cielo stellato, la trave in alto, le assi di legno ai lati e la paglia in basso. La stella
+   cometa brilla quando qualcuno resta senza carte; a fine partita l'asinello si affaccia dal bordo. */
+.arena-stalla { background: radial-gradient(ellipse 50% 40% at 16% 0, rgba(255, 240, 184, .18), rgba(255, 240, 184, 0) 100%), linear-gradient(#0C1430, #18224A 60%, #2A2440); }
+.arena-stalla .ar-cielo { left: 0; right: 0; top: 0; height: 40vh;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cg fill='%23FFF4DC'%3E%3Ccircle cx='14' cy='40' r='1.2' opacity='.65'/%3E%3Ccircle cx='60' cy='18' r='.9' opacity='.5'/%3E%3Ccircle cx='112' cy='52' r='1.1' opacity='.6'/%3E%3Ccircle cx='160' cy='24' r='1.3' opacity='.6'/%3E%3Ccircle cx='190' cy='64' r='.8' opacity='.45'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 20rem auto repeat-x; }
+.arena-stalla .ar-trave { left: 0; right: 0; top: 0; height: .9rem; background: linear-gradient(#6B4424, #3B230F); box-shadow: 0 .25rem .5rem rgba(0, 0, 0, .45); }
+.arena-stalla .ar-assi { top: 0; bottom: 0; width: 3.4vw;
+  background: repeating-linear-gradient(90deg, #5E3B1E 0 1.05vw, #3B230F 1.05vw 1.15vw, #6E4626 1.15vw 2.2vw, #3B230F 2.2vw 2.3vw); box-shadow: 0 0 1.2rem rgba(0, 0, 0, .5); }
+.arena-stalla .ar-assi.ar-sx { left: 0; } .arena-stalla .ar-assi.ar-dx { right: 0; }
+.arena-stalla .ar-paglia { left: 0; right: 0; bottom: 0; height: 12vh;
+  background: linear-gradient(rgba(42, 23, 16, .45), rgba(42, 23, 16, .45)), repeating-linear-gradient(62deg, rgba(0, 0, 0, 0) 0 .5rem, rgba(140, 96, 30, .5) .5rem .62rem),
+    repeating-linear-gradient(-58deg, rgba(0, 0, 0, 0) 0 .7rem, rgba(255, 230, 150, .35) .7rem .8rem), linear-gradient(#C99A48, #8E6424);
+  box-shadow: inset 0 .25rem 0 rgba(255, 230, 150, .5); }
+.arena-stalla .ar-alone { opacity: 0; }
+.arena-stalla .ar-oggetto:not(.vista) .ar-stella { transform-origin: 50% 50%; animation: ar-brilla var(--dur-scena) var(--curva-enfasi) both; }
+.arena-stalla .ar-oggetto:not(.vista) .ar-alone { animation: ar-alone var(--dur-scena) var(--curva-arrivo) both; }
+@keyframes ar-brilla { 0% { transform: scale(1) rotate(0); } 30% { transform: scale(1.45) rotate(18deg); } 60% { transform: scale(1.2) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes ar-alone { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0; transform: scale(1); } }
+/* l'asinello: da fermo è fuori dallo schermo, sotto il bordo in basso a destra */
+.ar-grande-stalla .ar-asinello { position: absolute; right: 4vw; bottom: 0; height: 30vh; width: auto; display: block;
+  transform: translateY(105%); filter: drop-shadow(0 .3rem .5rem rgba(0, 0, 0, .5)); }
+.ar-grande-stalla:not(.vista) .ar-asinello { animation: ar-affaccia calc(var(--dur-scena) * 2) var(--curva-arrivo) both; }
+@keyframes ar-affaccia { 0% { transform: translateY(105%) rotate(0); } 22% { transform: translateY(8%) rotate(-4deg); } 40% { transform: translateY(10%) rotate(5deg); } 60% { transform: translateY(8%) rotate(-3deg); } 78% { transform: translateY(10%) rotate(0); } 100% { transform: translateY(105%) rotate(0); } }
+
+/* ---------- 8. L'osteria (Trentuno) ----------
+   Il muro d'intonaco caldo, le travi scure in alto, il bordo del tavolo con la tovaglia a quadri in basso. Il fiasco
+   trema quando qualcuno bussa; al trentuno il tappo salta. */
+.arena-osteria {
+  background:
+    radial-gradient(ellipse 40% 30% at 24% 30%, rgba(255, 236, 200, .07), rgba(255, 236, 200, 0) 100%),
+    radial-gradient(ellipse 30% 26% at 78% 58%, rgba(0, 0, 0, .12), rgba(0, 0, 0, 0) 100%),
+    radial-gradient(ellipse 70% 62% at 50% 46%, rgba(30, 14, 4, 0) 55%, rgba(30, 14, 4, .55) 100%),
+    linear-gradient(#7A5432, #5E3E22 60%, #4A2F18);
+}
+.arena-osteria .ar-travi { left: 0; right: 0; top: 0; height: 1.1rem;
+  background: repeating-linear-gradient(90deg, #3B230F 0 14vw, #2A1708 14vw 14.4vw), linear-gradient(#4A2C14, #2A1708); box-shadow: 0 .3rem .6rem rgba(0, 0, 0, .5); }
+.arena-osteria .ar-tovaglia { left: 0; right: 0; bottom: 0; height: 12vh;
+  background:
+    linear-gradient(rgba(42, 23, 16, .62), rgba(42, 23, 16, .62)),
+    repeating-linear-gradient(90deg, rgba(179, 38, 30, .78) 0 1.2rem, rgba(179, 38, 30, 0) 1.2rem 2.4rem),
+    repeating-linear-gradient(0deg, rgba(179, 38, 30, .78) 0 1.2rem, rgba(179, 38, 30, 0) 1.2rem 2.4rem), #F4EBD6;
+  /* la tovaglia sta in ombra sotto il tavolo: così le scritte in basso si leggono */
+  box-shadow: inset 0 .35rem .5rem rgba(0, 0, 0, .35); }
+.arena-osteria .ar-oggetto:not(.vista) .ar-bottiglia { transform-origin: 50% 100%; animation: ar-trema var(--dur-etichetta) var(--curva-arrivo) both; }
+@keyframes ar-trema { 0% { transform: translate(0) rotate(0); } 15% { transform: translate(-.15rem, -.2rem) rotate(-7deg); } 32% { transform: translate(.15rem, 0) rotate(6deg); } 50% { transform: translate(-.1rem, -.1rem) rotate(-4deg); } 70% { transform: rotate(2deg); } 100% { transform: translate(0) rotate(0); } }
+.arena-osteria .ar-botto:not(.vista) .ar-tappo { transform-origin: 50% 50%; animation: ar-tappo var(--dur-scena) var(--curva-arrivo) both; }
+/* dentro l'SVG le misure di transform sono unità del disegno (viewBox 80×96), non rem */
+@keyframes ar-tappo { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 30% { transform: translate(22px, -2px) rotate(180deg) scale(1.5); opacity: 1; } 65% { transform: translate(44px, 18px) rotate(320deg) scale(1.4); opacity: 1; } 80% { transform: translate(50px, 30px) rotate(350deg) scale(1.3); opacity: 0; } 81% { transform: translate(0, 0) rotate(0); opacity: 0; } 100% { transform: translate(0, 0) rotate(0); opacity: 1; } }
+.arena-osteria .ar-botto:not(.vista) .ar-bottiglia { transform-origin: 50% 100%; animation: ar-salta var(--dur-scena) var(--curva-enfasi) both; }
+@keyframes ar-salta { 0% { transform: scale(1) rotate(0); } 18% { transform: scale(1.2, .85) rotate(0); } 38% { transform: scale(.92, 1.15) rotate(-6deg); } 60% { transform: scale(1.05) rotate(4deg); } 100% { transform: scale(1) rotate(0); } }
+
+/* ---------- 9. Sul telefono e sul computer ----------
    Telefono: i colori dell'arena solo nella striscia in alto, dietro alla barra; il resto è il tavolo di sempre.
    Computer: l'arena intera intorno al panno, l'oggetto accanto al nome del gioco. */
 .tel.con-arena > .arena { bottom: auto; height: calc(var(--tondo-barra) + 1.6rem); }
-.tel.con-arena > .arena > :not(.ar-mantovana):not(.ar-tribuna):not(.ar-trave),
+.tel.con-arena > .arena > :not(.ar-cima),
 .tel.con-arena > .arena .ar-divampa > *, .tel.con-arena > .ar-grande { display: none; }
 @media (min-width: 900px) and (min-height: 560px) {
   .tel.con-arena:not(.essenziale) > .arena { bottom: 0; height: auto; }
-  .tel.con-arena:not(.essenziale) > .arena > :not(.ar-mantovana):not(.ar-tribuna):not(.ar-trave),
+  .tel.con-arena:not(.essenziale) > .arena > :not(.ar-cima),
   .tel.con-arena:not(.essenziale) > .arena .ar-divampa > *, .tel.con-arena:not(.essenziale) > .ar-grande { display: block; }
   .tel.con-arena:not(.essenziale) > .arena .ar-oggetto { left: auto; right: 1.25rem; top: auto; bottom: 1rem; height: 4.5rem; }
   /* sul computer i margini sono larghi: lo steccato a lato sembrerebbe un righello */
-  .tel.con-arena:not(.essenziale) > .arena > .ar-steccato:not(.ar-mantovana):not(.ar-tribuna):not(.ar-trave) { display: none; }
+  .tel.con-arena:not(.essenziale) > .arena > .ar-steccato:not(.ar-cima) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

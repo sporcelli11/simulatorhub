@@ -15,6 +15,7 @@ import { icona } from '../../apps/hub/src/icone-partita.js';
 import { cardName } from '../../packages/engine/src/cards.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
 import { figurinaUnaVolta, figuraFine } from '../../apps/hub/src/figurine.js';
+import { arena } from '../../apps/hub/src/arene.js';
 import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 
 const nome = (st, seat) => esc(nomeDi(st, seat));
@@ -106,6 +107,13 @@ export default {
   conti(st){
     const v = st.view, me = st.me.seat;
     return conta('carte', v.counts[me], `${carteN(v.counts[me])} in mano`) + coppie(v.pairs[me].length);
+  },
+
+  /** L'arena (arene.js): la stalla del presepe. La stella cometa brilla quando qualcuno resta senza carte; a fine
+   *  partita l'asinello si affaccia. */
+  arena(st){
+    const v = st.view;
+    return arena('stalla', { mossa: v.safe.length || null, grande: v.phase === 'over' && v.asino ? v.asino.seat : null });
   },
 
   table(st){
