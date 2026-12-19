@@ -808,11 +808,25 @@ try {
   await percorso('D', 'G27 6 · Profilo: i dati e le preferenze (Anna dal tablet)', async () => {
     if (tablet.isClosed()) tablet = await pagina(tabletCtx);   // il percorso 9 chiude la pagina del tablet, non il suo contesto
     await tablet.goto(`${SITO}/#/`);
+    // velocità (Sergio, 19/12/2026: il profilo ci metteva 3 secondi): a pagina riaperta /api/stato e /api/io partono una
+    // volta sola, da apps/public/presto.js, e i progressi arrivano prima che si tocchi il profilo
+    const chieste = [];
+    const ascolta = (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/api/')) chieste.push(u.pathname); };
+    tablet.on('request', ascolta);
+    await tablet.reload();
     await tablet.waitForSelector('.tondo-profilo[href="#/profilo"]');
+    for (let i = 0; i < 50 && !chieste.includes('/api/io/progressi'); i++) await tablet.waitForTimeout(100);
+    tablet.off('request', ascolta);
+    chieste.splice(0, chieste.indexOf('/api/stato'));   // prima ci può essere una domanda della pagina che si chiude
+    assert.deepEqual(['/api/stato', '/api/io', '/api/io/progressi'].map((x) => chieste.filter((y) => y === x).length), [1, 1, 1], `una domanda per tipo: ${chieste.join(' ')}`);
     assert.equal(await tablet.getAttribute('.tondo-profilo', 'aria-label'), 'Profilo', 'da entrati, l\'icona porta al «Profilo»');
+    const t0 = Date.now();
     await tablet.click('.tondo-profilo');
     await tablet.waitForURL(/#\/profilo$/);
     await tablet.waitForSelector('.conto-chi');
+    const ms = Date.now() - t0;
+    assert.ok(ms < 1000, `il profilo si apre subito (${ms} ms)`);
+    console.log(`   profilo aperto in ${ms} ms; domande all'apertura: ${chieste.join(' ')}`);
     assert.match(await tablet.textContent('.conto-chi'), /Anna Rossi[\s\S]*anna@esempio\.it/);
     assert.equal(await tablet.locator('.conto-banner').count(), 0, 'email confermata: niente promemoria');
     await foto(tablet, 'D1-profilo', { intera: true });

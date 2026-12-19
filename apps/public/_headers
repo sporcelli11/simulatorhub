@@ -11,3 +11,8 @@
 # il service worker si ricontrolla a ogni visita: una versione nuova del sito arriva subito
 /sw.js
   Cache-Control: no-cache
+
+# i file con l'impronta nel nome (main.js, stili, caratteri) non cambiano mai: il browser li tiene un anno senza
+# richiedere. Prima tornava a chiederli a ogni visita (max-age=0) sui browser senza service worker.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

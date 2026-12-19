@@ -15,7 +15,7 @@ errori. Le pagine sono in `apps/hub/src/conto.js`. Codice: `services/api/src/` (
 - **Uscita**: sempre JSON con `cache-control: no-store` e le intestazioni di sicurezza.
 - **Origin**: ogni richiesta che cambia qualcosa (POST, PATCH, DELETE) deve venire dal sito: i browser mandano
   `Origin` da soli. Da un altro sito: 403 `origine`.
-- **Account spenti** (`ACCOUNTS=spenti`, oggi nel sito pubblicato): tutte le rotte di questo documento rispondono
+- **Account spenti** (`ACCOUNTS=spenti`; nel sito pubblicato sono accesi dal 19/12/2026): tutte le rotte di questo documento rispondono
   **503 `account-spenti`**, tranne `GET /api/stato` e `POST /api/csp`. L'interfaccia guarda prima `/api/stato` e
   non mostra niente degli account se sono spenti.
 - **Limiti di frequenza** per indirizzo IP e, da entrati, anche per utente: gruppo **sensibile** 10 richieste al
@@ -106,6 +106,17 @@ Sempre disponibile, anche con gli account spenti. Dice all'interfaccia che cosa 
 - `password`: da 8 a 128 caratteri (OWASP ASVS 5.0, 6.2.1 e 6.2.9), senza regole di composizione (maiuscole, numeri,
   simboli) e senza misuratore che le suggerisca; il server rifiuta le password già uscite in violazioni note (Have I
   Been Pwned). Il modulo lo dice **prima**, sotto il campo: «Almeno 8 caratteri. Va bene anche una frase.».
+
+### 2.1 Sveglia del database · `GET /api/sveglia`
+
+Pubblica, senza corpo, gruppo **api**. Fa una domanda vuota al database (`SELECT 1`) e risponde **204**. La pagina la
+chiama quando si aprono «Accedi», «Registrati» e «Password dimenticata?», al massimo una volta ogni 4 minuti
+(`apps/hub/src/conto.js`, `sveglia`): il database del piano gratuito di Neon si ferma dopo 5 minuti senza domande e la
+prima domanda dopo aspetta circa un secondo in più (19/12/2026: 1,1 s da fermo, 0,13 s da sveglio). Così si sveglia
+mentre si scrive. Con gli account spenti: 503 `account-spenti`.
+
+Sempre per la velocità, `GET /api/stato` e `GET /api/io` partono appena la pagina si apre, prima del programma
+(`apps/public/presto.js`); la pagina usa quelle risposte una volta sola, entro 20 secondi (`apps/hub/src/presto.js`).
 
 ## 3. Entrare e uscire · `/api/auth/*`
 

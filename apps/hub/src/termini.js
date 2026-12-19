@@ -2,7 +2,10 @@
 // Il testo è lo stesso di docs/legale/termini-d-uso.md, che dice anche le fonti lette, le scelte fatte, che cosa non è
 // verificato e che cosa deve rileggere un avvocato. NON è un parere legale: è un testo di buona pratica da far
 // rileggere. Il nome del titolare non sta qui: è nell'informativa di Iubenda (INFORMATIVA in conto.js), e la pagina
-// che mostra questi termini deve avere in fondo i link all'informativa e alla cookie policy.
+// che mostra questi termini deve avere in fondo i link all'informativa e alla cookie policy. L'indirizzo e la frase
+// «possono giocare tutti, per registrarsi almeno 14 anni» li ha dati Sergio il 19/12/2026, dopo che un amico legale ha
+// detto che per ora i testi vanno bene: aggiunte dello stesso giorno, che non cambiano che cosa si accetta, quindi la
+// versione resta quella.
 // Quando il testo cambia: nuova `versione` (la data) e lo stesso valore in services/api/src/consensi.js
 // (VERSIONI_TESTI.termini), così chi ha un account li riaccetta.
 export const TERMINI = Object.freeze({
@@ -11,6 +14,7 @@ export const TERMINI = Object.freeze({
   sezioni: Object.freeze([
     { titolo: 'Chi gestisce Desco', punti: [
       'Desco è il sito desco.games. Lo gestisce una persona: il titolare indicato nell’informativa sulla privacy, che trovi in fondo a questa pagina.',
+      'L’indirizzo del titolare è piazza della Repubblica, 76125 Trani (BT), Italia.',
       'In questi termini «noi» è chi gestisce Desco e «tu» sei chi usa Desco, con un account o da ospite.',
       'Per una domanda, una segnalazione o una richiesta sui tuoi dati scrivi a privacy@desco.games. Le email le legge una persona, che ti risponde.',
     ] },
@@ -25,7 +29,7 @@ export const TERMINI = Object.freeze({
       'Per sederti al tavolo di un altro, per giocare da solo e per fare un giro di prova non serve un account: scegli un nome e un animale.',
       'Il nome, l’animale e il tuo cammino restano sul tuo telefono. Se cancelli i dati del browser o cambi telefono, li perdi.',
       'Al tavolo gli altri giocatori vedono il nome e l’animale che hai scelto.',
-      'Se hai meno di 14 anni, gioca insieme a un adulto di casa.',
+      'A Desco possono giocare tutti, a ogni età. Per registrarti, cioè per creare un account, devi avere almeno 14 anni.',
     ] },
     { titolo: 'L’account', punti: [
       'L’account serve per aprire un tavolo con gli amici. Per entrare al tavolo di un altro e per giocare da solo non serve.',

@@ -25,6 +25,14 @@ test('GET /api/stato: account spenti, nessun modo di entrare, versioni dei testi
   assert.deepEqual(j.password, { min: 8, max: 128 }, 'G27: almeno 8 (OWASP ASVS 5.0 6.2.1), con il controllo delle password rubate e il blocco dopo 10 errori');
 });
 
+test('GET /api/sveglia: rotta pubblica che usa il database (sveglia Neon); con gli account spenti 503 come le altre', async () => {
+  const r = ROTTE_BASE.find((x) => x.percorso === '/api/sveglia');
+  assert.deepEqual([r.metodo, r.permesso, r.limite, r.account], ['GET', 'pubblico', 'api', true]);
+  const spenti = await apiPer('worker').fetch(new Request(`${SITO}/api/sveglia`), { APP_ENV: 'produzione', ACCOUNTS: 'spenti' });
+  assert.equal(spenti.status, 503);
+  assert.equal((await spenti.json()).errore, 'account-spenti');
+});
+
 test('POST /api/csp: accetta i due formati dei browser senza Origin, registra un riassunto senza dati personali', async () => {
   const righe = [];
   const api = creaApi({ rotte: ROTTE_BASE, scrivi: (r) => righe.push(JSON.parse(r)) });

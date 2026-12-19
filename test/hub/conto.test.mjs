@@ -616,3 +616,81 @@ test('G26: chi entra porta sull’account il nome e l’animale del telefono (il
   }
   spegni();
 });
+
+// Velocità (Sergio, 19/12/2026: «quando clicco su icona del profilo il sito ci mette circa 3 secondi»): /api/stato e
+// /api/io partono all'apertura della pagina (apps/public/presto.js), i progressi appena si sa chi è entrato, e le
+// pagine per entrare svegliano il database mentre si scrive.
+test('velocità: la prima risposta di /api/io è quella partita all’apertura; entrati, i progressi si chiedono subito', async () => {
+  _imposta({ account: 'accesi' }); _impostaConto();
+  const chiamate = rete((url) => (url === '/api/io/progressi' ? [200, { livello: 2, descoin: 10 }] : [500, {}]));
+  globalThis.__descoPresto = { io: Promise.resolve({ ok: true, status: 200, json: async () => IO() }), quando: Date.now() };
+  try {
+    assert.match(schermoConto({ view: 'profilo' }).html, /Un momento…/);
+    await attendi();
+    assert.ok(!chiamate.some(([, u]) => u === '/api/io'), 'nessuna seconda domanda a /api/io');
+    assert.equal(globalThis.__descoPresto.io, null, 'la risposta si prende una volta sola');
+    assert.ok(chiamate.some(([, u]) => u === '/api/io/progressi'), 'i progressi partono prima che il profilo li chieda');
+    assert.match(schermoConto({ view: 'profilo' }).html, /anna@esempio\.it/);
+  } finally { delete globalThis.__descoPresto; spegni(); }
+});
+
+test('velocità: una risposta partita più di 20 secondi fa non vale (chi è entrato può essere cambiato)', async () => {
+  const { prendiPresto, VITA_PRESTO } = await import('../../apps/hub/src/presto.js');
+  const risposta = Promise.resolve('x');
+  globalThis.__descoPresto = { io: risposta, stato: risposta, quando: 1000 };
+  try {
+    assert.equal(prendiPresto('io', 1000 + VITA_PRESTO), null);
+    assert.equal(globalThis.__descoPresto.io, null);
+    assert.equal(prendiPresto('stato', 1000 + VITA_PRESTO - 1), risposta);
+    assert.equal(prendiPresto('stato', 1001), null, 'una volta sola');
+    assert.equal(prendiPresto('altro', 1001), null);
+    delete globalThis.__descoPresto;
+    assert.equal(prendiPresto('io'), null, 'senza presto.js si chiede alla rete');
+  } finally { delete globalThis.__descoPresto; }
+});
+
+test('velocità: /api/stato prende la risposta partita all’apertura, senza chiederla di nuovo', async () => {
+  const { statoAccount, chiaveTurnstile } = await import('../../apps/hub/src/premi.js');
+  _imposta({ account: undefined });
+  const chiamate = rete(() => [500, {}]);
+  globalThis.__descoPresto = { stato: Promise.resolve({ ok: true, status: 200, json: async () => ({ account: 'accesi', turnstile: { chiaveSito: '0xPROVA' } }) }), quando: Date.now() };
+  try {
+    assert.equal(statoAccount(), undefined);
+    await attendi();
+    assert.equal(statoAccount(), 'accesi');
+    assert.equal(chiaveTurnstile(), '0xPROVA');
+    assert.deepEqual(chiamate, []);
+  } finally { delete globalThis.__descoPresto; spegni(); }
+});
+
+test('velocità: Accedi, Registrati e Password dimenticata svegliano il database, al massimo una volta ogni 4 minuti', async () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  const chiamate = rete(() => [204, null]);
+  const sveglie = () => chiamate.filter(([m, u]) => m === 'GET' && u === '/api/sveglia').length;
+  const spento = globalThis.setTimeout;
+  globalThis.setTimeout = (fn) => { fn(); return 0; };   // qui i lavori «dopo» si fanno subito (in questo file sono spenti)
+  try {
+    schermoConto({ view: 'accedi' });
+    assert.equal(sveglie(), 1);
+    schermoConto({ view: 'registrati' }); schermoConto({ view: 'password-dimenticata' }); schermoConto({ view: 'accedi' });
+    assert.equal(sveglie(), 1, 'una volta basta: il database si ferma dopo 5 minuti senza domande');
+    _impostaConto({ io: 'fuori', svegliato: Date.now() - 4 * 60_000 - 1 });
+    schermoConto({ view: 'registrati' });
+    assert.equal(sveglie(), 2);
+    _impostaConto({ io: IO() });
+    schermoConto({ view: 'profilo' });
+    assert.equal(sveglie(), 2, 'da entrati il database è già sveglio');
+  } finally { globalThis.setTimeout = spento; spegni(); }
+});
+
+test('termini e Registrati: a Desco possono giocare tutti, per registrarsi servono 14 anni; l’indirizzo del titolare', async () => {
+  const { TERMINI } = await import('../../apps/hub/src/termini.js');
+  const righe = TERMINI.sezioni.flatMap((x) => x.punti);
+  assert.ok(righe.includes('L’indirizzo del titolare è piazza della Repubblica, 76125 Trani (BT), Italia.'));
+  assert.ok(righe.some((r) => r.startsWith('A Desco possono giocare tutti') && r.includes('almeno 14 anni')));
+  assert.ok(!righe.some((r) => /adulto di casa/.test(r)), 'Sergio, 19/12/2026: per giocare non c’è un’età');
+  _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
+  try {
+    assert.match(schermoConto({ view: 'registrati' }).html, /<p class="nota conto-eta">A Desco possono giocare tutti, anche senza account\. Per registrarti devi avere almeno 14 anni\.<\/p>/);
+  } finally { spegni(); }
+});

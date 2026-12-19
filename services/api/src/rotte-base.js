@@ -1,4 +1,6 @@
-// Rotte dell'API che non riguardano gli account: stato del servizio e raccolta delle violazioni della CSP.
+// Rotte dell'API che non riguardano un account: stato del servizio, sveglia del database, raccolta delle violazioni
+// della CSP.
+import { sql } from 'kysely';
 import { json } from './http.js';
 import { PUBBLICO } from './permessi.js';
 import { VERSIONI_TESTI, ETA_MINIMA } from './consensi.js';
@@ -15,6 +17,17 @@ async function stato(c){
     consensi: { versioni: VERSIONI_TESTI, etaMinima: ETA_MINIMA },
     password: { min: PASSWORD_MIN, max: PASSWORD_MAX },          // il modulo lo dice prima di mandare (08-api.md)
   });
+}
+
+/**
+ * GET /api/sveglia · la pagina la chiama quando si apre «Accedi», «Registrati» o «Password dimenticata?». Il database
+ * del piano gratuito di Neon si ferma dopo 5 minuti senza domande e la prima domanda dopo aspetta circa un secondo in
+ * più (misurato il 19/12/2026: 1,1 s da fermo, 0,13 s da sveglio): così si sveglia mentre si scrive, e «Accedi» non
+ * aspetta. Non legge e non scrive dati di nessuno (SELECT 1); con gli account spenti risponde 503 come le altre.
+ */
+async function sveglia(c){
+  await sql`SELECT 1`.execute(c.servizi.db);
+  return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
 }
 
 /**
@@ -36,6 +49,7 @@ async function csp(c){
 
 export const ROTTE_BASE = Object.freeze([
   { metodo: 'GET', percorso: '/api/stato', permesso: PUBBLICO, limite: 'api', gestore: stato },
+  { metodo: 'GET', percorso: '/api/sveglia', permesso: PUBBLICO, limite: 'api', account: true, gestore: sveglia },
   { metodo: 'POST', percorso: '/api/csp', permesso: PUBBLICO, limite: 'api', origine: false, corpoMax: 8192,
     tipi: ['application/csp-report', 'application/reports+json', 'application/json'], gestore: csp },
 ]);

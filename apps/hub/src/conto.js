@@ -16,7 +16,8 @@
 // docs/piattaforma/08-api.md. Prove: test/hub/conto.test.mjs.
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
-import { statoAccount, chiaveTurnstile, dimenticaProgressi, riquadroCamminoHTML, accessoAcceso } from './premi.js';
+import { statoAccount, chiaveTurnstile, dimenticaProgressi, riquadroCamminoHTML, accessoAcceso, preparaProgressi } from './premi.js';
+import { prendiPresto } from './presto.js';
 import { guestKey, savedName, savedAnimale, savedColore, saveName, saveAnimale } from './net.js';
 import { sceltaGiocatoreHTML } from './giocatore.js';
 import { pedinaHTML } from './dati.js';
@@ -98,7 +99,7 @@ export const impostaRidisegnoConto = (fn) => { ridisegna = fn; };
 // dell'ultimo passo). email: l'ultima scritta (resta tra Accedi, Registrati e Password dimenticata). daDove: la pagina da
 // cui si è arrivati ad Accedi (ci si torna dopo l'entrata). mandata: l'email a cui è partito il link della password.
 // conferme: gettone → esito del link dell'email. sessioni: GET /api/auth/list-sessions; mia: l'id di questa sessione.
-const VUOTO = { io: undefined, inCorso: false, gettone: '', avviso: '', avvisoDa: 0, email: '', daDove: '', mandata: '', sessioni: undefined, mia: null, rientra: false };
+const VUOTO = { io: undefined, inCorso: false, gettone: '', avviso: '', avvisoDa: 0, email: '', daDove: '', mandata: '', sessioni: undefined, mia: null, rientra: false, svegliato: 0 };
 const s = { ...VUOTO, conferme: new Map() };
 /** Per le prove. */
 export function _impostaConto(x = {}){ Object.assign(s, VUOTO, { conferme: new Map() }, x); }
@@ -116,10 +117,17 @@ async function chiama(url, corpo, metodo = 'POST'){
 function leggiIo(){
   if (s.inCorso) return;
   s.inCorso = true;
-  fetch('/api/io', { headers: { accept: 'application/json' } })
+  (prendiPresto('io') || fetch('/api/io', { headers: { accept: 'application/json' } }))   // la prima: già partita (presto.js)
     .then(async (r) => { s.io = r.status === 401 ? 'fuori' : r.ok ? await r.json() : 'errore'; })
     .catch(() => { s.io = 'errore'; })
-    .finally(() => { s.inCorso = false; ridisegna(); });
+    .finally(() => { s.inCorso = false; if (dentro()) preparaProgressi(); ridisegna(); });
+}
+/** «Accedi», «Registrati», «Password dimenticata?»: il database si sveglia mentre si scrive (GET /api/sveglia,
+ *  services/api/src/rotte-base.js). Al massimo una volta ogni 4 minuti: si ferma dopo 5 senza domande. */
+function sveglia(){
+  if (Date.now() - s.svegliato < 4 * 60_000) return;
+  s.svegliato = Date.now();
+  fetch('/api/sveglia', { headers: { accept: 'application/json' } }).catch(() => {});
 }
 const vai = (hash, { sostituisci = false } = {}) => {
   if (typeof location === 'undefined') return;
@@ -283,6 +291,7 @@ function perche(){
 
 // ---------- fuori: Accedi, Registrati, Password dimenticata, Nuova password ----------
 function schermoAccedi({ server = true } = {}){
+  setTimeout(sveglia, 0);
   const g26 = perche();
   return { key: `fermo:accedi${g26 ? ':tavolo' : ''}${s.avviso ? `:${s.avviso}` : ''}`, html: pagina('Accedi', `${server && s.io === 'errore' ? '<p class="nota">Il server non risponde. Riprova tra poco.</p>' : ''}${g26}${avvisoHTML()}
     <form class="conto-modulo" data-form="conto-accedi" novalidate>
@@ -295,8 +304,9 @@ function schermoAccedi({ server = true } = {}){
     <p class="altri-link conto-ospite"><a class="link" href="#/entra" data-nav>${ICON.entra}Gioca come ospite</a></p>`, s.daDove || '#/') };
 }
 function schermoRegistrati(){
-  setTimeout(widgetTurnstile, 0);
+  setTimeout(widgetTurnstile, 0); setTimeout(sveglia, 0);
   return { key: `fermo:registrati${s.avviso ? `:${s.avviso}` : ''}`, html: pagina('Registrati', `${perche()}${avvisoHTML()}
+    <p class="nota conto-eta">A Desco possono giocare tutti, anche senza account. Per registrarti devi avere almeno ${ETA_MINIMA} anni.</p>
     <form class="conto-modulo" data-form="conto-registrati" novalidate>
     ${campiAnagrafica()}
     ${campo('email', 'Email', emailInput())}
@@ -311,7 +321,7 @@ function schermoDimenticata(){
   if (s.mandata) return { key: `fermo:dimenticata:mandata:${s.mandata}`, html: pagina('Password dimenticata', `<p class="conto-avviso" role="status">Se c’è un account con ${esc(s.mandata)}, tra poco ti arriva un’email con un link per scegliere la password nuova. Il link vale un’ora.</p>
     <p class="nota">Non arriva? Guarda anche nella posta indesiderata.</p>
     <p class="altri-link">${link('conto-dimenticata-ancora', 'Manda di nuovo')}<a class="link" href="#/accedi" data-nav>Torna ad Accedi</a></p>`, '#/accedi') };
-  setTimeout(widgetTurnstile, 0);
+  setTimeout(widgetTurnstile, 0); setTimeout(sveglia, 0);
   return { key: 'fermo:dimenticata', html: pagina('Password dimenticata', `<p class="nota">Scrivi l’email del tuo account: ti mandiamo un link per scegliere una password nuova.</p>
     <form class="conto-modulo" data-form="conto-dimenticata" novalidate>
     ${campo('email', 'Email', emailInput())}
@@ -542,6 +552,7 @@ async function dopoEntrata(io){
  *  l'azione in sospeso (se i dati sono completi), altrimenti si va a «verso» (o a «Completa i dati» se mancano). */
 async function entrato({ verso = '', ridisegna: ri = true } = {}){
   s.io = undefined; s.sessioni = undefined; s.rientra = false;
+  prendiPresto('io');   // la risposta chiesta all'apertura della pagina è di prima dell'entrata: non vale più
   const r = await fetch('/api/io', { headers: { accept: 'application/json' } }).catch(() => null);
   s.io = r?.ok ? await r.json() : r?.status === 401 ? 'fuori' : 'errore';
   await dopoEntrata(s.io);

@@ -1045,6 +1045,7 @@
 07-account#0f0c4f7f,Account,frase,Il server non risponde. Riprova tra poco.,,compare 2 volte
 07-account#84add5b2,Account,etichetta,Email,,compare 5 volte
 07-account#8be3c943,Account,etichetta,Password,,compare 5 volte
+07-account#e90b85a6,Account,frase,"A Desco possono giocare tutti, anche senza account. Per registrarti devi avere almeno {1} anni.",,Lascia {1}: il programma ci mette un valore. {1} = ETA_MINIMA
 07-account#1b651e8d,Account,pulsante,Crea l’account,,pulsante: al massimo 2 parole
 07-account#b335d82e,Account,domanda,Hai già un account?,,
 07-account#a5c98294,Account,etichetta,Conferma password,,compare 2 volte
@@ -1242,6 +1243,7 @@
 09-altre-schermate#6c326dc0,Altro · termini,etichetta,19 dicembre 2026,,
 09-altre-schermate#4020a628,Altro · termini,titolo,Chi gestisce Desco,,titolo: al massimo 3 parole
 09-altre-schermate#cb096a50,Altro · termini,frase,"Desco è il sito desco.games. Lo gestisce una persona: il titolare indicato nell’informativa sulla privacy, che trovi in fondo a questa pagina.",,
+09-altre-schermate#384cb0a4,Altro · termini,frase,"L’indirizzo del titolare è piazza della Repubblica, 76125 Trani (BT), Italia.",,
 09-altre-schermate#e55de543,Altro · termini,frase,"In questi termini «noi» è chi gestisce Desco e «tu» sei chi usa Desco, con un account o da ospite.",,
 09-altre-schermate#35f938e1,Altro · termini,frase,"Per una domanda, una segnalazione o una richiesta sui tuoi dati scrivi a privacy@desco.games. Le email le legge una persona, che ti risponde.",,
 09-altre-schermate#9420d400,Altro · termini,titolo,Che cos’è Desco,,titolo: al massimo 3 parole
@@ -1254,7 +1256,7 @@
 09-altre-schermate#9ba9ad26,Altro · termini,frase,"Per sederti al tavolo di un altro, per giocare da solo e per fare un giro di prova non serve un account: scegli un nome e un animale.",,
 09-altre-schermate#cd99f178,Altro · termini,frase,"Il nome, l’animale e il tuo cammino restano sul tuo telefono. Se cancelli i dati del browser o cambi telefono, li perdi.",,
 09-altre-schermate#2a9e043d,Altro · termini,frase,Al tavolo gli altri giocatori vedono il nome e l’animale che hai scelto.,,
-09-altre-schermate#8a2c3c66,Altro · termini,frase,"Se hai meno di 14 anni, gioca insieme a un adulto di casa.",,
+09-altre-schermate#43062721,Altro · termini,frase,"A Desco possono giocare tutti, a ogni età. Per registrarti, cioè per creare un account, devi avere almeno 14 anni.",,
 09-altre-schermate#9e684332,Altro · termini,titolo,L’account,,titolo: al massimo 3 parole
 09-altre-schermate#4eecdb81,Altro · termini,frase,L’account serve per aprire un tavolo con gli amici. Per entrare al tavolo di un altro e per giocare da solo non serve.,,
 09-altre-schermate#846a4d49,Altro · termini,frase,"Per creare un account devi avere almeno 14 anni. Se hai meno di 18 anni, leggi questi termini insieme a un genitore.",,

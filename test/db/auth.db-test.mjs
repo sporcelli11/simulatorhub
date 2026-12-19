@@ -253,3 +253,12 @@ test('registro del server: nessuna email, nessun link, nessuna password', () => 
   assert.ok(!/frase lunga|password nuova|terza password/.test(testo), 'password nel registro');
   for (const m of postaInviata){ const g = m.testo.match(/#\/(?:conferma-email|nuova-password)\/(\S+)/)?.[1]; if (g) assert.ok(!testo.includes(g), 'gettone nel registro'); }
 });
+
+test('GET /api/sveglia: risponde 204 senza account e senza toccare i dati (sveglia il database prima di «Accedi»)', async () => {
+  const contaUtenti = async () => Number((await righe(sql`SELECT count(*)::int AS n FROM users`))[0].n);
+  const prima = await contaUtenti();
+  const r = await nuovo().chiedi('/api/sveglia');
+  assert.equal(r.status, 204);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(await contaUtenti(), prima);
+});

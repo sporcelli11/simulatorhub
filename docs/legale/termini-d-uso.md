@@ -36,6 +36,7 @@ Lo stesso testo di `apps/hub/src/termini.js`, versione `2026-12-19`.
 ### Chi gestisce Desco
 
 - Desco è il sito desco.games. Lo gestisce una persona: il titolare indicato nell’informativa sulla privacy, che trovi in fondo a questa pagina.
+- L’indirizzo del titolare è piazza della Repubblica, 76125 Trani (BT), Italia.
 - In questi termini «noi» è chi gestisce Desco e «tu» sei chi usa Desco, con un account o da ospite.
 - Per una domanda, una segnalazione o una richiesta sui tuoi dati scrivi a privacy@desco.games. Le email le legge una persona, che ti risponde.
 
@@ -52,7 +53,7 @@ Lo stesso testo di `apps/hub/src/termini.js`, versione `2026-12-19`.
 - Per sederti al tavolo di un altro, per giocare da solo e per fare un giro di prova non serve un account: scegli un nome e un animale.
 - Il nome, l’animale e il tuo cammino restano sul tuo telefono. Se cancelli i dati del browser o cambi telefono, li perdi.
 - Al tavolo gli altri giocatori vedono il nome e l’animale che hai scelto.
-- Se hai meno di 14 anni, gioca insieme a un adulto di casa.
+- A Desco possono giocare tutti, a ogni età. Per registrarti, cioè per creare un account, devi avere almeno 14 anni.
 
 ### L’account
 
@@ -198,6 +199,14 @@ Lo stesso testo di `apps/hub/src/termini.js`, versione `2026-12-19`.
 ## 5. Che cosa deve rileggere un avvocato (con priorità)
 
 **P1 · prima possibile (idealmente prima o subito dopo l'accensione)**
+
+> **Aggiornamento del 19/12/2026, sera.** Sergio ha fatto leggere i testi a un amico legale, che ha detto che **per ora
+> vanno bene così** (non è un parere scritto). Sergio ha deciso due cose, già nel testo e su Iubenda:
+> l'**indirizzo del titolare** è piazza della Repubblica, 76125 Trani (BT) (punto 1: c'è, senza numero civico, che
+> Sergio non ha dato); **a Desco possono giocare tutti, per registrarsi servono almeno 14 anni** (punto 2: la riga
+> «Se hai meno di 14 anni, gioca insieme a un adulto di casa» è tolta). La versione dei termini resta `2026-12-19`:
+> sono aggiunte dello stesso giorno che non cambiano che cosa si accetta. Le domande qui sotto restano valide per una
+> rilettura vera, quando ci sarà.
 
 1. **SERVE UN PARERE: l'indirizzo del titolare.** L'art. 7 del D.Lgs. 70/2003 chiede il «domicilio o sede legale» di
    chi presta il servizio, accessibile in modo diretto e permanente. Domande: una persona fisica che gestisce un sito

@@ -6,6 +6,7 @@ import { esc } from './cards.js';
 import { ICON } from './icons.js';
 import { animaleSVG } from './animali.js';
 import { gameInfo } from '../../../games/catalog.js';
+import { prendiPresto } from './presto.js';
 
 /** I giochi con le classifiche: quelli in cui si vince per posto o per coppia (come la serata del tavolo). */
 export const GIOCHI_CLASSIFICA = Object.freeze(['briscola', 'scopa', 'scopone', 'tressette', 'rubamazzo', 'burraco', 'scala-40']);
@@ -27,7 +28,7 @@ async function leggi(chiave, url, salva){
   if (stato.inCorso.has(chiave)) return undefined;
   stato.inCorso.add(chiave);
   try {
-    const r = await fetch(url, { headers: { accept: 'application/json' } });
+    const r = await (prendiPresto(chiave) || fetch(url, { headers: { accept: 'application/json' } }));   // 'stato': già partita
     salva(r.status === 401 ? 'fuori' : r.ok ? await r.json() : 'errore');
   } catch { salva('errore'); }
   stato.inCorso.delete(chiave);
@@ -61,6 +62,11 @@ export const tavoliConAccount = () => account() === 'accesi' && stato.tavoli ===
 /** Un modo di entrare acceso sul server (password, google, apple). Senza elenco vale la password (G27: email e
  *  password, come in ogni piattaforma). */
 export const accessoAcceso = (modo) => (stato.accessi.length ? stato.accessi.includes(modo) : modo === 'password');
+/** conto.js, appena sa che si è entrati: i progressi si chiedono subito, così il profilo li ha già quando si apre (prima
+ *  partivano solo dopo, una domanda dopo l'altra). */
+export function preparaProgressi(){
+  chiediStato().then((a) => { if (a === 'accesi' && stato.progressi === undefined) progressi(); }).catch(() => {});
+}
 /** Dopo un'entrata o un'uscita: progressi e classifiche degli amici da chiedere di nuovo. */
 export function dimenticaProgressi(){ stato.progressi = undefined; for (const k of [...stato.classifiche.keys()]) if (k.startsWith('amici:')) stato.classifiche.delete(k); }
 /** I progressi dell'utente entrato: oggetto, «fuori» (non è entrato), «errore» o undefined (in arrivo). */
