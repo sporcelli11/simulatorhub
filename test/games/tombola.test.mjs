@@ -179,28 +179,14 @@ function vista(s, seat = null, n = s.n){
     me: seat == null ? null : { id: `g${seat}`, seat }, view: tombola.view(s, seat), legal: seat == null ? [] : tombola.legal(s, seat), status };
 }
 
-test('tombola, TV: il momento dice chi estrae, il premio in palio e chi è a un numero', () => {
+test('tombola, TV: il momento dice solo chi estrae, prima del primo numero; poi la TV non scrive altro', () => {
   let s = partita([5, 1, 50, 10, 7]);
   assert.match(testoVisibile(ui.moment(vista(s))), /Estrae Anna$/, 'prima del primo numero: il banco');
   assert.match(ui.moment(vista(s)), /class="pedina/, 'con la pedina di chi estrae');
-  s = estrai(s);                                                         // il 5 non è di nessuno
-  assert.deepEqual(tombola.view(s, null).vicini, []);
-  assert.equal(ui.moment(vista(s)), 'Si gioca per l’ambo');
-  s = estrai(s);                                                         // l'1: ad Anna ne manca uno sulla prima riga
-  assert.equal(ui.moment(vista(s)), 'Manca un numero ad Anna <small>per l’ambo</small>');
-  s = estrai(s);                                                         // il 50: anche a Bruno
-  assert.equal(ui.moment(vista(s)), 'Manca un numero ad Anna e Bruno <small>per l’ambo</small>');
-  s = estrai(s);                                                         // il 10: ambo di Anna, ora il terno
-  assert.equal(s.prizes[0].prize, 'ambo');
-  assert.equal(ui.moment(vista(s)), 'Manca un numero ad Anna <small>per il terno</small>');
-  // al più tre nomi, poi quanti altri; «ed» davanti a Elena
-  const sei = vista(s, null, 6);
-  const con = (vicini) => ui.moment({ ...sei, view: { ...sei.view, vicini } });
-  assert.equal(con([2, 4]), 'Manca un numero a Carla ed Elena <small>per il terno</small>');
-  assert.equal(con([1, 2, 3, 5]), 'Manca un numero a Bruno, Carla, Dario e un altro <small>per il terno</small>');
-  assert.equal(con([0, 1, 2, 3, 4, 5]), 'Manca un numero ad Anna, Bruno, Carla e altri 3 <small>per il terno</small>');
-  // il «tocca a» non c'è: la TV non mette la pedina del turno davanti a queste frasi
-  for (const f of [ui.moment(vista(s)), con([2, 4])]) assert.doesNotMatch(f, /^Tocca/);
+  s = estrai(s);
+  assert.equal(ui.moment(vista(s)), '', 'dopo: il premio in palio è nella lista, i vicini a destra (Sergio, 19/12)');
+  s = estrai(estrai(s));
+  assert.equal(ui.moment(vista(s)), '');
 });
 
 test('tombola, TV: nella barra quanti numeri sono usciti («12 di 90»), niente prima del primo', () => {
@@ -261,7 +247,7 @@ test('tombola, TV: chi è a un numero dalla tombola ha la riga accesa e «Manca 
   assert.match(riga[1], /<span aria-hidden="true">Manca 1<\/span><span class="solo-voce">manca un numero alla tombola<\/span>/);
   assert.equal((vicini.match(/tb-manca-uno/g) || []).length, 1, 'Bruno no: gliene mancano di più');
   assert.match(vicini, /<li><span class="tb-chi"><span class="pedina[^]*?<span class="tb-nome">Bruno<\/span><\/span><b>15<\/b><\/li>/);
-  assert.equal(ui.moment(vista(s)), 'Manca un numero ad Anna <small>per la tombola</small>');
+  assert.equal(ui.moment(vista(s)), '');
 });
 
 // ---- audit del 18/12/2026 (docs/qa/audit-giochi/feste.md, tools/qa/audit-giochi/feste.mjs) ----
