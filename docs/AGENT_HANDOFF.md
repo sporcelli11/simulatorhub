@@ -2769,3 +2769,18 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   Burraco. Restano i dubbi per Sergio, elencati in ogni rapporto (il più importante: la matta della Cirulla come asso
   quando si bussa); vanno mostrati in una pagina visiva. Proposti e non fatti: testi di `games/guide.js` per Domino e
   Scacchi. Prove: `node --test` 1868, 0 fallite. Non verificati: telefoni, TV, iPhone.
+
+- Passo 127 (19/12, notte). **Burraco: i quattro problemi visti da Sergio.** (1) La mano finiva dopo due turni in due
+  giocatori: la regola «Stalemate» di pagat è scritta per quattro. Ora di base vale la variante della stessa pagina:
+  dopo un giro intero in cui ognuno ha solo preso la carta degli scarti e ne ha scartata un'altra, chi tocca può solo
+  pescare dal tallone (il motore rifiuta «prendi gli scarti» e il telefono spiega perché); pescare, calare o attaccare
+  azzera il conto. Opzione avanzata «Se per un giro nessuno pesca»: «Il prossimo pesca dal tallone» (di base) o «La mano
+  finisce». Sulla TV la scena «Nessuno ha pescato · Ora si pesca dal tallone», la targhetta «Ora si pesca» sul tallone,
+  la fascia «pesca dal tallone»; mai la parola «stallo». (2) Sulla TV il conto della fine mano sta tutto dentro il
+  tavolo, a destra. (3) Fra due carte uguali parte solo quella toccata (Burraco, Scala 40, Ramino). (4) La carta appena
+  presa o pescata resta alzata con il bordo d'oro fino alla mossa, in tutti i giochi dove si pesca o si prende.
+  Commit `3938585`…`d37a277` (merge `8b82e55`). Prove: 1884, 0 fallite (Burraco 45). Pagina per Sergio con le
+  schermate prima e dopo (artifact «Desco · Burraco corretto»). Da Sergio: confermare la regola di base. Non
+  verificati: TV vera, Chromecast, telefoni veri, iPhone, la targhetta in Chromium 94. Caso raro: una partita in corso
+  al momento della pubblicazione con una mano già chiusa dalla regola vecchia non supera il controllo del mazzo
+  sigillato.
