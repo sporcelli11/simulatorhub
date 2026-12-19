@@ -5,7 +5,8 @@ import { api, aggiungiPasskey, scarica, testoErrore } from './api.js';
 
 export const SEZIONI = [
   { id: 'panoramica', titolo: 'Panoramica', segno: '◆', attiva: true, disegna: panoramica },
-  { id: 'statistiche', titolo: 'Statistiche', segno: '▤', fase: 2 },
+  { id: 'statistiche', titolo: 'Statistiche', segno: '▤', attiva: true, disegna: statistiche,
+    operazioni: [{ testo: 'Scarica le statistiche (CSV)' }, { testo: 'Campagne e provenienza' }, { testo: 'Account attivi e ritorno' }] },
   { id: 'giochi', titolo: 'Giochi', segno: '♠', fase: 3 },
   { id: 'account', titolo: 'Account e ospiti', segno: '☺', fase: 4 },
   { id: 'tavoli', titolo: 'Tavoli e partite', segno: '▣', fase: 5 },
@@ -38,8 +39,7 @@ async function panoramica(){
       barre(p.giochi), el('p.nota', {}, p.note.partite)),
     el('section.riquadro', {}, el('h2', {}, 'Sicurezza degli account, ultimi 7 giorni'),
       tabella([{ titolo: 'Evento', valore: (r) => r.kind.replace(/_/g, ' ') }, { titolo: 'Quante volte', valore: (r) => numero(r.n), classe: 'num' }], p.sicurezza, { vuota: 'Nessun evento.' })),
-    el('section.riquadro.spento', {}, el('h2', {}, 'In arrivo con la fase 2'),
-      el('p', {}, 'Attivi al giorno, alla settimana e al mese, ritorno, durata delle visite, tavoli aperti, partite abbandonate, dispositivi e provenienza. Servono gli eventi raccolti dal sito e dal tavolo, che oggi non ci sono: per questo qui non c’è nessun numero.')));
+    el('p.nota', {}, 'Visite, tavoli, partite cominciate e abbandonate, account attivi e ritorno sono in ', el('a', { href: '#/statistiche' }, 'Statistiche'), '.'));
 }
 
 /** Barre orizzontali: una per gioco, con partite, posti medi e minuti medi. */
@@ -60,6 +60,170 @@ function barre(giochi){
       { titolo: 'Posti in media', valore: (g) => String(g.posti).replace('.', ','), classe: 'num' },
       { titolo: 'Minuti in media', valore: (g) => String(g.minuti).replace('.', ','), classe: 'num' },
     ], giochi));
+}
+
+// --- Statistiche -----------------------------------------------------------------------------------------------------
+
+const PERCHE_SPENTI = {
+  token: 'I contatori del sito non sono ancora collegati alla console: manca il token di Cloudflare. Qui sotto ci sono solo i numeri del database.',
+  'token-rifiutato': 'Cloudflare ha rifiutato il token delle statistiche: va rifatto con il permesso «Account Analytics: Read». Qui sotto ci sono solo i numeri del database.',
+  vuoto: 'Il sito non ha ancora contato nessuna visita.',
+  ambiente: 'In questo ambiente i contatori del sito non ci sono (solo in produzione e nello staging).',
+  errore: 'Adesso non riesco a leggere i contatori del sito da Cloudflare. Riprova fra poco.',
+};
+const NOMI_FONTI = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', youtube: 'YouTube', whatsapp: 'WhatsApp', telegram: 'Telegram',
+  google: 'Google', qr: 'QR', email: 'Email', altro: 'Altro', invito: 'Invito a un tavolo', diretto: 'Diretto (senza link)' };
+const NOMI_DISPOSITIVI = { telefono: 'Telefono', tablet: 'Tablet', computer: 'Computer', tv: 'TV', 'non noto': 'Non noto' };
+const NOMI_MODI = { 'da-soli': 'da solo', tv: 'con la TV', telefoni: 'solo telefoni', amici: 'amici', computer: 'contro il computer' };
+const percento = (a, b) => (b > 0 ? `${Math.round((100 * a) / b)}%` : '–');
+
+/** «+12% sul periodo prima», «uguale», «prima: 0» */
+function confronto(ora, prima){
+  if (prima == null) return null;
+  if (!prima) return el('span.confronto', {}, ora ? 'prima: 0' : 'uguale');
+  const d = Math.round(((ora - prima) / prima) * 100);
+  return el(`span.confronto.${d > 0 ? 'su' : d < 0 ? 'giu' : 'pari'}`, { title: `Periodo prima: ${numero(prima)}` }, d === 0 ? 'uguale' : `${d > 0 ? '+' : ''}${d}% sul periodo prima`);
+}
+const tesseraC = (titolo, valore, prima, righe = []) => {
+  const t = tessera(titolo, valore, righe);
+  const c = confronto(valore, prima);
+  if (c) t.insertBefore(c, t.children[2] || null);
+  return t;
+};
+
+/** Linee per giorno. serie: [{ nome, classe, valori: [n…] }]; giorni: ['AAAA-MM-GG'…] */
+function linee(giorni, serie, etichetta){
+  const larg = 760, alt = 220, sx = 44, dx = 12, su = 12, giu = 28;
+  const max = Math.max(1, ...serie.flatMap((s) => s.valori));
+  const passo = (larg - sx - dx) / Math.max(1, giorni.length - 1);
+  const x = (i) => sx + i * passo, y = (v) => su + (alt - su - giu) * (1 - v / max);
+  const tacche = [0, Math.round(max / 2), max];
+  const ogni = Math.max(1, Math.ceil(giorni.length / 8));
+  const dataBreve = (g) => `${Number(g.slice(8))}/${Number(g.slice(5, 7))}`;
+  return el('figure.grafico', {},
+    svg('svg', { viewBox: `0 0 ${larg} ${alt}`, role: 'img', 'aria-label': etichetta },
+      tacche.map((t) => svg('g', {}, svg('line', { x1: sx, x2: larg - dx, y1: y(t), y2: y(t), class: 'g-griglia' }),
+        svg('text', { x: sx - 8, y: y(t), 'text-anchor': 'end', 'dominant-baseline': 'middle', class: 'g-valore' }, numero(t)))),
+      giorni.map((g, i) => (i % ogni === 0 || i === giorni.length - 1) ? svg('text', { x: x(i), y: alt - 8, 'text-anchor': i === giorni.length - 1 ? 'end' : i === 0 ? 'start' : 'middle', class: 'g-valore' }, dataBreve(g)) : null),
+      serie.map((s) => svg('g', { class: s.classe },
+        svg('polyline', { points: s.valori.map((v, i) => `${x(i)},${y(v)}`).join(' '), class: 'g-linea' }),
+        s.valori.map((v, i) => svg('circle', { cx: x(i), cy: y(v), r: giorni.length > 40 ? 2 : 3.5, class: 'g-punto' }, svg('title', {}, `${dataBreve(giorni[i])}: ${numero(v)} ${s.nome.toLowerCase()}`)))))),
+    el('figcaption.legenda', {}, serie.map((s) => el(`span.voce-legenda.${s.classe}`, {}, s.nome))));
+}
+
+/** Barre orizzontali semplici: righe [{ nome, valore, titolo? }] */
+function barreSemplici(righe, vuota){
+  if (!righe.length) return el('p.vuoto', {}, vuota);
+  const max = Math.max(1, ...righe.map((r) => r.valore)), tot = righe.reduce((s, r) => s + r.valore, 0);
+  const alt = 28, larg = 640, etichetta = 170, w = larg - etichetta - 90;
+  return svg('svg', { viewBox: `0 0 ${larg} ${righe.length * alt}`, role: 'img', class: 'g-barre' },
+    righe.map((r, i) => svg('g', { transform: `translate(0 ${i * alt})` },
+      svg('text', { x: etichetta - 10, y: alt / 2, 'text-anchor': 'end', 'dominant-baseline': 'middle', class: 'g-etichetta' }, r.nome),
+      svg('rect', { x: etichetta, y: 5, width: Math.max(2, (r.valore / max) * w), height: alt - 10, rx: 4, class: 'g-barra' }),
+      svg('text', { x: etichetta + Math.max(2, (r.valore / max) * w) + 8, y: alt / 2, 'dominant-baseline': 'middle', class: 'g-valore' }, `${numero(r.valore)} · ${percento(r.valore, tot)}`))));
+}
+
+async function statistiche(){
+  let giorni = Number(new URLSearchParams(location.hash.split('?')[1] || '').get('giorni')) || 30;
+  const corpo = el('div.blocco');
+  const scelte = el('div.scelte', { role: 'group', 'aria-label': 'Periodo' });
+  const csvMenu = el('select.campo', { 'aria-label': 'Scarica CSV', on: { change: (e) => {
+    const t = e.target.value; e.target.value = '';
+    if (t) scarica(`/api/admin/statistiche?giorni=${giorni}&formato=csv&tabella=${t}`, `${t}-${giorni}g.csv`).catch((er) => avviso(testoErrore(er), 'errore'));
+  } } }, el('option', { value: '' }, 'Scarica CSV…'), el('option', { value: 'giorni' }, 'Giorno per giorno'), el('option', { value: 'campagne' }, 'Campagne'),
+    el('option', { value: 'giochi' }, 'Giochi e modi'), el('option', { value: 'partite' }, 'Partite scritte per gioco'));
+  const disegnaScelte = () => scelte.replaceChildren(...[7, 30, 90].map((n) => el('button.btn.piccolo.secondario', { type: 'button', 'aria-pressed': String(n === giorni), on: { click: () => { giorni = n; disegnaScelte(); carica(); } } }, `${n} giorni`)));
+  disegnaScelte();
+
+  async function carica(){
+    corpo.replaceChildren(el('p.carica', {}, 'Leggo i numeri…'));
+    try {
+      const r = await api(`/api/admin/statistiche?giorni=${giorni}`);
+      corpo.replaceChildren(...vista(r));
+    } catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+
+  function vista({ contatori: c, database: d }){
+    const parti = [];
+    if (!c.acceso) parti.push(el('div.banda', { role: 'note' }, PERCHE_SPENTI[c.motivo] || PERCHE_SPENTI.errore));
+    if (c.acceso){
+      const abbandonate = Math.max(0, c.totali.partita - c.totali.fine), abbPrima = Math.max(0, c.precedenti.partita - c.precedenti.fine);
+      parti.push(el('div.tessere', {},
+        tesseraC('Visite', c.totali.visita, c.precedenti.visita, [['arrivate con un invito', c.arrivi.filter((a) => a.arrivo === 'invito').reduce((s, a) => s + a.visite, 0)]]),
+        tesseraC('Tavoli aperti', c.totali.tavolo, c.precedenti.tavolo, [['tavoli per 100 visite', c.totali.visita ? Math.round((100 * c.totali.tavolo) / c.totali.visita) : null]]),
+        tesseraC('Partite cominciate', c.totali.partita, c.precedenti.partita, [['finite', c.totali.fine], ['abbandonate', abbandonate], ['abbandonate nel periodo prima', abbPrima]]),
+        tesseraC('Registrazioni', c.totali.registrazione, c.precedenti.registrazione, [['email confermate', c.totali.conferma]])));
+      parti.push(el('section.riquadro', {}, el('h2', {}, 'Giorno per giorno'),
+        linee(c.giorni.map((g) => g.giorno), [
+          { nome: 'Visite', classe: 's1', valori: c.giorni.map((g) => g.visita) },
+          { nome: 'Partite cominciate', classe: 's2', valori: c.giorni.map((g) => g.partita) },
+          { nome: 'Partite finite', classe: 's3', valori: c.giorni.map((g) => g.fine) },
+        ], 'Visite e partite per giorno'),
+        el('p.nota', {}, 'Giorni in ora UTC (in Italia, d’inverno, un’ora in più). «Abbandonate» sono le partite cominciate e non finite: una partita lasciata a metà o ancora in corso.')));
+      parti.push(el('div.due', {},
+        el('section.riquadro', {}, el('h2', {}, 'Da dove arrivano le visite'),
+          barreSemplici(c.fonti.map((f) => ({ nome: NOMI_FONTI[f.fonte] || f.fonte, valore: f.visite })), 'Nessuna visita nel periodo.')),
+        el('section.riquadro', {}, el('h2', {}, 'Dispositivi'),
+          barreSemplici(c.dispositivi.filter((x) => x.visite > 0).map((x) => ({ nome: NOMI_DISPOSITIVI[x.dispositivo] || x.dispositivo, valore: x.visite })), 'Ancora nessuna visita con il dispositivo.'),
+          el('p.nota', {}, 'Dal tipo di browser, senza salvarlo. Le visite contate prima del 20/12 sono «Non noto».'))));
+      parti.push(el('section.riquadro', {}, el('h2', {}, 'Campagne: dalla visita alla partita'),
+        tabella([
+          { titolo: 'Fonte', valore: (r) => NOMI_FONTI[r.fonte] || r.fonte || '–' },
+          { titolo: 'Campagna', valore: (r) => r.campagna || '–' },
+          { titolo: 'Visite', valore: (r) => numero(r.visita), classe: 'num' },
+          { titolo: 'Tavoli', valore: (r) => numero(r.tavolo), classe: 'num' },
+          { titolo: 'Partite', valore: (r) => numero(r.partita), classe: 'num' },
+          { titolo: 'Visita → prima partita', valore: (r) => percento(r.prime, r.visita), classe: 'num' },
+          { titolo: 'Finite', valore: (r) => percento(r.fine, r.partita), classe: 'num' },
+        ], c.campagne.filter((r) => r.visita || r.tavolo || r.partita), { vuota: 'Nessuna campagna nel periodo.' }),
+        el('p.nota', {}, '«Visita → prima partita»: quante visite arrivano almeno a una partita (la prima partita del primo tavolo aperto dalla pagina).')));
+      parti.push(el('section.riquadro', {}, el('h2', {}, 'Giochi e modi'),
+        tabella([
+          { titolo: 'Gioco', valore: (r) => r.gioco || '–' },
+          { titolo: 'Modo', valore: (r) => NOMI_MODI[r.modo] || r.modo || '–' },
+          { titolo: 'Cominciate', valore: (r) => numero(r.partita), classe: 'num' },
+          { titolo: 'Finite', valore: (r) => `${numero(r.fine)} (${percento(r.fine, r.partita)})`, classe: 'num' },
+          { titolo: 'Persone per partita', valore: (r) => (r.partita ? String(Math.round((10 * r.persone) / r.partita) / 10).replace('.', ',') : '–'), classe: 'num' },
+          { titolo: 'Computer per partita', valore: (r) => (r.partita ? String(Math.round((10 * r.computer) / r.partita) / 10).replace('.', ',') : '–'), classe: 'num' },
+        ], c.giochi, { vuota: 'Nessuna partita nel periodo.' })));
+    }
+    if (!d) parti.push(el('div.banda', { role: 'note' }, 'Adesso non riesco a leggere il database.'));
+    else {
+      const rit = (n) => d.ritorno.find((x) => x.dopo === n);
+      parti.push(el('h2.titolo-parte', {}, 'Account'));
+      parti.push(el('div.tessere', {},
+        tessera('Account attivi oggi', d.attivi.oggi, [['negli ultimi 7 giorni', d.attivi.settimana], ['negli ultimi 30 giorni', d.attivi.mese]]),
+        tesseraC(`Attivi nei ${giorni} giorni`, d.totali.attivi, d.precedenti.attivi),
+        tesseraC('Account nuovi', d.totali.registrati, d.precedenti.registrati, [['con l’email confermata', d.totali.confermati]]),
+        el('div.tessera', {}, el('span.tessera-titolo', {}, 'Ritorno'),
+          el('dl.tessera-righe.larghe', {}, [1, 7, 30].flatMap((n) => { const x = rit(n); return [el('dt', {}, `dopo ${n} ${n === 1 ? 'giorno' : 'giorni'}`), el('dd', { title: x ? `${x.tornati} su ${x.coorte}` : '' }, x?.coorte ? `${percento(x.tornati, x.coorte)} di ${numero(x.coorte)}` : '–')]; })),
+          el('span.nota', {}, 'Account nati negli ultimi 90 giorni, attivi esattamente quel giorno dopo.'))));
+      parti.push(el('section.riquadro', {}, el('h2', {}, 'Account e partite scritte, giorno per giorno'),
+        linee(d.giorni.map((g) => g.giorno), [
+          { nome: 'Account attivi', classe: 's1', valori: d.giorni.map((g) => g.attivi) },
+          { nome: 'Account nuovi', classe: 's2', valori: d.giorni.map((g) => g.registrati) },
+          { nome: 'Partite scritte', classe: 's3', valori: d.giorni.map((g) => g.partite) },
+        ], 'Account e partite per giorno'),
+        el('p.nota', {}, 'Un account è attivo in un giorno se apre Desco con l’accesso fatto o gioca una partita. I giorni di uso si contano dal 20/12/2026.')));
+      parti.push(el('section.riquadro', {}, el('h2', {}, 'Partite scritte per gioco'),
+        tabella([
+          { titolo: 'Gioco', valore: (g) => g.nome },
+          { titolo: 'Partite', valore: (g) => numero(g.partite), classe: 'num' },
+          { titolo: 'Con almeno un account', valore: (g) => numero(g.conAccount), classe: 'num' },
+          { titolo: 'Posti in media', valore: (g) => String(g.posti).replace('.', ','), classe: 'num' },
+          { titolo: 'Minuti in media', valore: (g) => String(g.minuti).replace('.', ','), classe: 'num' },
+        ], d.giochi, { vuota: 'Nessuna partita scritta nel periodo.' }),
+        el('p.nota', {}, `Il tavolo scrive le partite con almeno un account confermato, o fra almeno due ospiti con il codice.${c.acceso ? ' Tutte le partite, anche le altre, sono in «Giochi e modi» qui sopra.' : ''}`)));
+    }
+    parti.push(el('section.riquadro.spento', {}, el('h2', {}, 'Ospiti come persone diverse'),
+      el('p', {}, 'Quanti ospiti diversi giocano e quanti tornano si conta solo con il loro consenso alle statistiche, come hai scelto. Il banner del consenso sul sito non c’è ancora: per questo qui non c’è nessun numero. Gli ospiti sono comunque contati nelle visite e nelle partite.')));
+    return parti;
+  }
+
+  carica();
+  return el('div.blocco', {},
+    testa('Statistiche', 'Contatori del sito senza dati personali e numeri del database.', scelte, csvMenu),
+    corpo);
 }
 
 // --- Registro --------------------------------------------------------------------------------------------------------

@@ -48,6 +48,8 @@ try {
     ('${'1'.repeat(32)}', 'briscola', 2, 40, now() - interval '20 minutes', now() - interval '5 minutes'),
     ('${'2'.repeat(32)}', 'briscola', 4, 40, now() - interval '2 days 15 minutes', now() - interval '2 days'),
     ('${'3'.repeat(32)}', 'scopa', 2, 36, now() - interval '30 minutes', now() - interval '10 minutes')`);
+  // giorni di uso di Anna (statistiche): il giorno in cui è nata, il giorno dopo e oggi
+  await db.admin(`INSERT INTO user_activity_days (user_id, day) VALUES ('utente-e2e-1', current_date - 3), ('utente-e2e-1', current_date - 2), ('utente-e2e-1', current_date)`);
 
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: SCALA, locale: 'it-IT' });
   const page = await ctx.newPage();
@@ -80,6 +82,19 @@ try {
   await page.locator('figure.grafico').waitFor();
   assert.ok(await page.locator('.g-etichetta', { hasText: 'Briscola' }).count());
   await page.screenshot({ path: `${OUT}02-panoramica.png`, fullPage: true });
+
+  passo('statistiche: contatori spenti in sviluppo, numeri del database');
+  await page.click('a.voce[data-id="statistiche"]');
+  await page.getByRole('heading', { name: 'Statistiche', level: 1 }).waitFor();
+  await page.locator('.banda').first().waitFor();
+  assert.match(await page.locator('.banda').first().textContent(), /contatori del sito non ci sono/);
+  assert.equal(await tessera('Account attivi oggi'), '1');
+  assert.equal(await tessera('Account nuovi'), '2');
+  await page.locator('.riquadro', { hasText: 'Account e partite scritte' }).locator('svg polyline').first().waitFor();
+  await page.getByRole('button', { name: '7 giorni' }).click();
+  await page.waitForFunction(() => document.querySelector('.scelte [aria-pressed="true"]')?.textContent === '7 giorni');
+  await page.locator('.tessera', { hasText: 'Attivi nei 7 giorni' }).waitFor();
+  await page.screenshot({ path: `${OUT}06-statistiche.png`, fullPage: true });
 
   passo('ricerca: Ctrl K porta al registro');
   await page.keyboard.press('Control+k');

@@ -19,6 +19,9 @@ export const CONSERVAZIONE = Object.freeze({
   // console di amministrazione (docs/backoffice/): sessioni finite tenute 30 giorni (elenco «Sessioni»), registro 24 mesi
   sessioniConsoleGiorni: 30,
   registroConsoleGiorni: 730,
+  // giorni in cui un account ha aperto l'app (statistiche della console, migrazione 0009): 13 mesi, per confrontare un
+  // mese con lo stesso mese dell'anno prima
+  giorniAttiviGiorni: 400,
 });
 
 export async function pulizia(db, adesso = new Date()){
@@ -44,6 +47,9 @@ export async function pulizia(db, adesso = new Date()){
       sessioniConsole: conta(await db.deleteFrom('admin_sessions')
         .where(sql`least(expires_at, coalesce(revoked_at, expires_at))`, '<', giorni(CONSERVAZIONE.sessioniConsoleGiorni)).executeTakeFirst()),
       registroConsole: conta(await db.deleteFrom('admin_audit').where('occurred_at', '<', giorni(CONSERVAZIONE.registroConsoleGiorni)).executeTakeFirst()),
+    } : {}),
+    ...((await sql`SELECT to_regclass('public.user_activity_days') IS NOT NULL AS c`.execute(db)).rows[0].c ? {
+      giorniAttivi: conta(await db.deleteFrom('user_activity_days').where('day', '<', giorni(CONSERVAZIONE.giorniAttiviGiorni)).executeTakeFirst()),
     } : {}),
   };
 }

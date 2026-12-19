@@ -41,6 +41,7 @@ const DOMANDE = {
   giorni: `SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS giorno, blob1 AS evento, SUM(_sample_interval) AS volte ${dove} GROUP BY giorno, evento ORDER BY giorno, evento`,
   arrivi: `SELECT blob7 AS arrivo, blob2 AS fonte, blob3 AS mezzo, SUM(_sample_interval) AS volte ${dove} AND blob1 = 'visita' GROUP BY arrivo, fonte, mezzo ORDER BY volte DESC`,
   campagne: `SELECT blob2 AS fonte, blob4 AS campagna, blob1 AS evento, SUM(_sample_interval) AS volte, SUM(_sample_interval * double5) AS prime ${dove} GROUP BY fonte, campagna, evento`,
+  dispositivi: `SELECT blob8 AS dispositivo, SUM(_sample_interval) AS volte ${dove} AND blob1 = 'visita' GROUP BY dispositivo ORDER BY volte DESC`,
   giochi: `SELECT blob6 AS gioco, blob7 AS modo, blob1 AS evento, SUM(_sample_interval) AS volte, SUM(_sample_interval * double2) AS persone, SUM(_sample_interval * double3) AS computer ${dove} AND blob1 IN ('partita', 'fine') GROUP BY gioco, modo, evento ORDER BY volte DESC`,
 };
 
@@ -76,5 +77,6 @@ for (const r of dati.campagne){
 tabella('Campagne: dalla visita alla partita', ['fonte', 'campagna', 'visita', 'tavolo', 'partita', 'prime', 'fine', 'visita→prima partita', 'partite finite'],
   [...campagne.values()].map((c) => ({ ...c, 'visita→prima partita': perc(c.prime || 0, c.visita || 0), 'partite finite': perc(c.fine || 0, c.partita || 0) }))
     .sort((a, b) => (b.visita || 0) - (a.visita || 0)));
+tabella('Dispositivi delle visite (dal 20/12; prima: vuoto)', ['dispositivo', 'volte'], dati.dispositivi);
 tabella('Giochi e modi', ['gioco', 'modo', 'evento', 'volte', 'persone', 'computer'], dati.giochi.map((r) => ({ ...r, persone: Math.round(r.persone), computer: Math.round(r.computer) })));
 console.log('\nNote: «prime» sono le prime partite di ogni pagina (la prima partita del primo tavolo aperto da quella pagina); «visita→prima partita» le divide per le visite arrivate con la stessa campagna: dice quante visite arrivano almeno a una partita, con numeri complessivi e senza seguire nessuna persona. «partita» conta tutte le partite, anche la seconda allo stesso tavolo. Chi entra con un invito gioca al tavolo di chi l’ha aperto e conta lì.');

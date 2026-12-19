@@ -39,9 +39,9 @@ test('conta: un punto con l’evento, la campagna, il gioco, il modo e i numeri;
   assert.equal(conta(undefined, 'visita'), false);
   assert.equal(conta({ STATISTICHE: ds }, 'clic-segreto'), false);
   assert.equal(conta({ STATISTICHE: ds }, 'partita', { campagna: campagnaDa('s=instagram&c=lancio'), gioco: 'scopa', modo: 'tv', umani: 3, computer: 1, account: true }), true);
-  assert.deepEqual(ds.punti, [{ indexes: ['partita'], blobs: ['partita', 'instagram', '', 'lancio', '', 'scopa', 'tv'], doubles: [1, 3, 1, 1, 0] }]);
+  assert.deepEqual(ds.punti, [{ indexes: ['partita'], blobs: ['partita', 'instagram', '', 'lancio', '', 'scopa', 'tv', ''], doubles: [1, 3, 1, 1, 0] }]);
   conta({ STATISTICHE: ds }, 'tavolo', { gioco: 'Nome Persona', umani: -4, computer: 'tanti' });
-  assert.deepEqual(ds.punti[1].blobs.slice(5), ['', ''], 'un testo libero storto resta fuori');
+  assert.deepEqual(ds.punti[1].blobs.slice(5), ['', '', ''], 'un testo libero storto resta fuori');
   assert.deepEqual(ds.punti[1].doubles, [1, 0, 0, 0, 0]);
   const rotto = { STATISTICHE: { writeDataPoint(){ throw new Error('pieno'); } } };
   assert.equal(conta(rotto, 'visita'), false, 'non lancia mai');
@@ -73,8 +73,8 @@ test('Worker: /api/stato?v=1 conta una visita con la campagna; senza v=1 (pagina
   await worker.fetch(new Request('https://sito.example/api/stato?v=1&a=invito'), env);
   await worker.fetch(new Request('https://sito.example/api/stato'), env);
   assert.deepEqual(ds.punti.map((p) => p.blobs), [
-    ['visita', 'instagram', 'storia', 'lancio', '', '', 'campagna'],
-    ['visita', '', '', '', '', '', 'invito'],
+    ['visita', 'instagram', 'storia', 'lancio', '', '', 'campagna', ''],
+    ['visita', '', '', '', '', '', 'invito', ''],
   ]);
 });
 
@@ -88,9 +88,9 @@ test('Worker POST /api/tavoli: conta il tavolo e passa la campagna al tavolo sol
   assert.equal((await post(JSON.stringify({ modo: 'amici', primo: true }))).status, 201);
   assert.deepEqual(create, [{ 'x-desco-campagna': 's=instagram&m=storia&c=lancio&p=1' }, {}, { 'x-desco-campagna': 'p=1' }], 'quella del browser si toglie');
   assert.deepEqual(ds.punti.map((p) => [p.blobs, p.doubles]), [
-    [['tavolo', 'instagram', 'storia', 'lancio', '', '', 'computer'], [1, 0, 0, 0, 1]],
-    [['tavolo', '', '', '', '', '', 'amici'], [1, 0, 0, 0, 0]],
-    [['tavolo', '', '', '', '', '', 'amici'], [1, 0, 0, 0, 1]],
+    [['tavolo', 'instagram', 'storia', 'lancio', '', '', 'computer', ''], [1, 0, 0, 0, 1]],
+    [['tavolo', '', '', '', '', '', 'amici', ''], [1, 0, 0, 0, 0]],
+    [['tavolo', '', '', '', '', '', 'amici', ''], [1, 0, 0, 0, 1]],
   ]);
 });
 
@@ -130,7 +130,7 @@ test('Durable Object Table: la campagna nasce con il tavolo, le partite si conta
   obj.table.phase = 'fine'; obj.table.played = 1;
   await obj.save();
   await obj.save();
-  assert.deepEqual(ds.punti.map((p) => p.blobs), [['partita', 'facebook', 'post', 'lancio', '', 'scopa', 'da-soli'], ['fine', 'facebook', 'post', 'lancio', '', 'scopa', 'da-soli']]);
+  assert.deepEqual(ds.punti.map((p) => p.blobs), [['partita', 'facebook', 'post', 'lancio', '', 'scopa', 'da-soli', ''], ['fine', 'facebook', 'post', 'lancio', '', 'scopa', 'da-soli', '']]);
   assert.deepEqual(ds.punti.map((p) => p.doubles[4]), [1, 0], 'la prima partita della pagina');
   assert.equal(store.get('table').primaContata, true);
   obj.table.phase = 'partita'; await obj.save();

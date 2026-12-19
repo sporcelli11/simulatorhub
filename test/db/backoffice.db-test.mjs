@@ -232,3 +232,44 @@ test('panoramica: numeri veri dal database (account, partite, giochi)', async ()
     assert.deepEqual(p.giochi.map((g) => [g.game_id, g.partite, g.posti, g.minuti]), [['briscola', 1, 2, 12]]);
   } finally { await a.chiudi(); }
 });
+
+test('statistiche: account attivi dall’app aperta e dalle partite, ritorno, partite per giorno; contatori spenti senza token; CSV', async () => {
+  const a = await ambiente();
+  try {
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await b.json('/api/admin/statistiche')).status, 401, 'fuori dalla console niente');
+    assert.equal((await attiva(b, aut)).status, 200);
+    assert.equal((await b.json('/api/admin/statistiche?giorni=31')).status, 400, 'solo 7, 30 o 90 giorni');
+    const g = a.browser();
+    await registraConLink(g, 'carla@esempio.it', { nome: 'Carla' });
+    const io = await g.json('/api/io');
+    assert.equal(io.status, 200, JSON.stringify(io.corpo));
+    await g.json('/api/io');                                         // due volte lo stesso giorno: una riga sola
+    const id = io.corpo.utente.id;
+    // un account nato 8 giorni fa, tornato dopo 1 e dopo 7 giorni con una partita
+    await a.t.admin(`INSERT INTO users (id, name, email, email_verified, created_at) VALUES ('vecchio-01', 'Dino', 'dino@esempio.it', true, now() - interval '8 days')`);
+    await a.t.admin(`INSERT INTO user_activity_days (user_id, day) VALUES ('vecchio-01', (now() AT TIME ZONE 'UTC')::date - 7)`);
+    await a.t.admin(`INSERT INTO matches (id, game_id, seats, moves, started_at, ended_at) VALUES ('${'b'.repeat(32)}', 'scopa', 2, 30, now() - interval '1 day' - interval '10 minutes', now() - interval '1 day')`);
+    await a.t.admin(`INSERT INTO match_players (match_id, seat, kind, user_id, bot_level) VALUES ('${'b'.repeat(32)}', 0, 'utente', 'vecchio-01', NULL), ('${'b'.repeat(32)}', 1, 'computer', NULL, 'facile')`);
+    const r = await b.json('/api/admin/statistiche?giorni=7');
+    assert.equal(r.status, 200, JSON.stringify(r.corpo));
+    const { contatori, database: d } = r.corpo;
+    assert.equal(contatori.acceso, false);
+    assert.ok(['ambiente', 'token'].includes(contatori.motivo));
+    assert.equal(d.giorni.length, 7);
+    assert.equal(d.attivi.oggi, 1, 'Carla ha aperto l’app oggi');
+    assert.equal(d.attivi.settimana, 2, 'più Dino, che ha giocato ieri');
+    assert.equal(d.totali.registrati, 1, 'Dino è nato prima del periodo');
+    assert.equal(d.totali.partite, 1);
+    assert.deepEqual(d.giochi.map((x) => [x.gioco, x.partite, x.conAccount]), [['scopa', 1, 1]]);
+    assert.deepEqual(d.ritorno.map((x) => [x.dopo, x.coorte, x.tornati]), [[1, 1, 1], [7, 1, 1]], 'Dino: attivo il giorno dopo e 7 giorni dopo; Carla è nata oggi');
+    assert.equal((await a.t.admin(`SELECT count(*)::int AS n FROM user_activity_days WHERE user_id = '${id}'`)).rows[0].n, 1);
+    const c = await b.chiedi('/api/admin/statistiche?giorni=7&formato=csv&tabella=giorni');
+    assert.equal(c.status, 200);
+    const testo = new TextDecoder('utf-8', { ignoreBOM: true }).decode(await c.arrayBuffer());
+    assert.match(testo, /^\uFEFFgiorno;visite;tavoli/);
+    assert.equal(testo.trim().split('\r\n').length, 8);
+    const reg = (await b.json('/api/admin/registro?azione=statistiche')).corpo.voci;
+    assert.deepEqual(reg.map((v) => [v.azione, v.idOggetto]), [['statistiche.esportate', 'giorni']]);
+  } finally { await a.chiudi(); }
+});

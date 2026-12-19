@@ -2906,3 +2906,37 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   - Coordinamento: la fase 2 del backoffice prevede «eventi propri» in Postgres; richiesta in bacheca di partire da
     `conta()` e dai punti già scritti invece di una raccolta parallela, e di aggiornare informativa e file del legale se
     arriva il banner del consenso (B2).
+- Passo 135 (19/12, sera). **Tombole regionali: ricerca e sei proposte.** Sergio vuole versioni locali della Tombola (e
+  degli altri giochi dove serve) con un'identità vera, non solo un'altra grafica. Ricerca con le fonti in
+  `docs/gaming-hub/ricerca/tombole-regionali.md`: Smorfia napoletana e siciliana (trapanese), il Morto di Bari (Cucù
+  in cui chi parla con un eliminato gli cede una vita), il Cucù di Campli con il suo mazzo, il Cavadduzzu siciliano
+  (corsa dei cavalli), la Smorfia di casa; riserve Ti vitti, Piattino, Smorfie barese e romana. Pagina privata per
+  Sergio con schermate vere di oggi e disegni: https://claude.ai/artifact/S7r2cU7hAK4WGnd5uEGdJo. Proposta: prima Napoli,
+  Sicilia e il Morto. Nessun codice cambiato: si aspetta la scelta di Sergio. Ramo `claude/project-thread-2qhy95`.
+- Passo 136 (19/12, sera). **Smorfia nella Tombola, il Morto e il Mamone nel Cucù** (proposta consigliata del passo 135,
+  in attesa della scelta di Sergio; solo sul ramo `claude/project-thread-2qhy95`, niente sul sito).
+  - Tombola: opzione del tavolo `smorfia` (napoletana predefinita, siciliana, solo il numero; `regola: false`).
+    `games/tombola/smorfie.js` (le due Smorfie, numeri in lettere, effetti: al 90 la carta trema, al 25 nevica) e
+    `figure-smorfia.js` (69 figure disegnate in SVG, piatte, da zero). Sulla TV esce la carta con la figura e il nome
+    nel dialetto e in italiano; sul telefono di chi estrae «Leggi agli altri: Novanta: ’a paura!». Smorfia di famiglia:
+    senza nome le figure volgari, di morte violenta, di malattia o di denaro (prova in
+    `test/games/tombola-smorfie.test.mjs`). Le grafie vengono da Wikipedia: da rileggere su un libro prima del lancio.
+  - Cucù: `mamone` (il 3 di bastoni fa perdere una vita, una fonte) e `morto` (Bari): chi è fuori è un «Fantasma», chiama
+    un vivo con una frase (3 per mano) o dice «mi ha risposto»; il vivo risponde dal telefono o conferma, e cede una
+    vita; con l'ultima vita cede anche carta e posto nel giro. Mazziere escluso, con due vivi non vale. Il computer non
+    chiama e non conferma. Entrambe spente di base.
+  - Prove: 1928 verdi; e2e di Tombola e Cucù verdi; il Morto visto nel browser solo sulla TV (targhetta «Fantasma»):
+    il telefono del fantasma e del vivo chiamato sono provati solo nelle prove automatiche. Non verificato: telefoni
+    veri, iPhone, TV vera.
+- Passo 134 (19/12, sera). **Backoffice, fase 2: statistiche nella console.** Sergio ha acceso la console in produzione
+  (migrazione, `BACKOFFICE_CHIAVE`, passkey dal telefono Android). Sezione «Statistiche» (`/admin/#/statistiche`):
+  legge i contatori del sito già esistenti (Analytics Engine, `conta()`) con l'API SQL di Cloudflare, senza una seconda
+  raccolta (risposta alla richiesta in bacheca `20261219-1754`), e dal database account attivi, nuovi, ritorno dopo 1, 7
+  e 30 giorni, partite scritte. Periodi 7, 30, 90 giorni con confronto; quattro CSV, ogni esportazione nel registro.
+  Nuovo: `blob8` dispositivo della visita (`dispositivoDa`, lo user agent non si salva); migrazione 0009
+  `user_activity_days` (un giorno per account quando apre l'app, 13 mesi in pulizia). Ospiti come persone: spenti finché
+  non c'è il banner del consenso (B2). Documento `docs/backoffice/03-statistiche.md`; punto A6 per il legale.
+  - Prove: 1922 di unità, 0 fallite; 66 del database; e2e della console passa (schermata `06-statistiche.png`).
+  - Serve da Sergio: dopo la pubblicazione, «migra» (0009) e il segreto `CF_STATISTICHE_TOKEN` (Account Analytics: Read).
+  - Non verificato: la lettura vera da Analytics Engine (da qui `api.cloudflare.com` non è raggiungibile: provata con
+    risposte finte); il dispositivo sulla TV vera.

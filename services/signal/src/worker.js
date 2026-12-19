@@ -18,7 +18,7 @@ export { Table } from '../../table/src/durable.js';
 export { Lega } from '../../lega/src/durable.js';
 export { Schermo } from '../../table/src/schermo.js';
 import { INTESTAZIONI_DEL_SERVER, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA } from '../../table/src/durable.js';
-import { conta, campagnaDa, testoCampagna, arrivoDa } from '../../api/src/statistiche.js';
+import { conta, campagnaDa, testoCampagna, arrivoDa, dispositivoDa } from '../../api/src/statistiche.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
 const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
@@ -114,7 +114,7 @@ async function instrada(request, env, ctx){
   }
   // una pagina aperta da un link o da sé (non ricaricata): presto.js chiede /api/stato?v=1 con la campagna in breve
   if (url.pathname === '/api/stato' && url.searchParams.get('v') === '1')
-    conta(env, 'visita', { campagna: campagnaDa(url.searchParams), modo: arrivoDa(url.searchParams.get('a')) });
+    conta(env, 'visita', { campagna: campagnaDa(url.searchParams), modo: arrivoDa(url.searchParams.get('a')), dispositivo: dispositivoDa(request.headers.get('user-agent')) });
   const m = url.pathname.match(WS_PATH);
   if (m){
     if (!isRoomId(m[1])) return new Response('stanza non valida', { status: 400 });
