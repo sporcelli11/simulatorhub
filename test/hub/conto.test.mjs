@@ -694,3 +694,24 @@ test('termini e Registrati: a Desco possono giocare tutti, per registrarsi servo
     assert.match(schermoConto({ view: 'registrati' }).html, /<p class="nota conto-eta">A Desco possono giocare tutti, anche senza account\. Per registrarti devi avere almeno 14 anni\.<\/p>/);
   } finally { spegni(); }
 });
+
+test('Profilo: toccando l’animale si apre «Il tuo animale»; «Salva» lo manda all’account e torna al profilo', async () => {
+  _imposta({ account: 'accesi' }); _impostaConto({ io: IO() });
+  const h = schermoConto({ view: 'profilo' }).html;
+  assert.match(h, /<div class="conto-chi"><a class="conto-cambia-animale" href="#\/profilo\/animale" data-nav aria-label="Cambia l’animale"><span class="pedina avatar[^"]*conto-pedina"[\s\S]*?<span class="conto-matita" aria-hidden="true"><svg/);
+  const r = schermoConto({ view: 'profilo', id: 'animale' });
+  assert.equal(r.key, 'fermo:profilo:animale', 'il modulo resta mentre si toccano gli animali');
+  assert.match(r.html, /<h1 class="barra-titolo">Il tuo animale<\/h1>/);
+  assert.match(r.html, /href="#\/profilo" data-nav aria-label="Indietro"/);
+  assert.match(r.html, /data-form="conto-animale"[\s\S]*data-act="animale" data-id="volpe" aria-checked="true"[\s\S]*data-act="colore"[\s\S]*<button class="btn" type="submit">Salva<\/button>/);
+  const chiamate = rete((url) => (url === '/api/io/profilo' ? [200, { profilo: { nome: 'Anna', avatar: 'gufo' } }] : [404, {}]));
+  const f = { ...modulo('conto-animale'), querySelector: (sel) => (sel === '[data-act="animale"][aria-checked="true"]' ? { dataset: { id: 'gufo' } } : null) };
+  const errori = [];
+  assert.equal(moduloConto(f, (t) => errori.push(t)), true);
+  await attendi();
+  assert.deepEqual(chiamate.at(-1), ['PATCH', '/api/io/profilo', { avatar: 'gufo' }], 'solo l’animale: il nome al tavolo resta');
+  const dopo = schermoConto({ view: 'profilo' }).html;
+  assert.match(dopo, /Animale salvato\./);
+  assert.deepEqual(errori, []);
+  spegni();
+});
