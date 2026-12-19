@@ -2992,3 +2992,7 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   privati del progetto, `campagna/archivio-17-19-12/` (`index.html`, `INDICE.md`); i montaggi finiti (film 1 v8,
   film 3, animazioni, caroselli) non c'erano: erano nel computer dell'agente. Nessun credito speso, nessun file
   cancellato su Higgsfield. Solo documenti: nessuna prova cambiata.
+  Aggiunta (19/12, 21:50): Sergio ha cambiato idea su Web Analytics, va riattivato con il consenso del banner (task in
+  `ripartenza-19-12.md` §3 e in bacheca). Archivio completato con i 45 file che l'agente aveva caricato su Higgsfield
+  (`campagna/archivio-17-19-12/caricati-su-higgsfield/`: i tre film del 18/12 pomeriggio, prima della v8; la v8 finale
+  del film 1 non c'è da nessuna parte).

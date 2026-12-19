@@ -19,9 +19,10 @@ bacheca (`npm run agenti:leggi`) e `docs/lancio/cosa-manca.md`, che resta l'elen
 - **Materiali della campagna** (immagini, video, voci, musiche): non entrano nel repository, che è pubblico. Le 97
   generazioni di Higgsfield dal 17 al 19/12 (193 MB) sono copiate nei file privati del progetto, cartella
   `campagna/archivio-17-19-12/` (`index.html` per guardarle, `INDICE.md` con data, modello e prompt).
-  **Non ci sono i montaggi finiti** (film 1 v8 «Ne manca una», film 3 con le voci, animazioni, caroselli, storie): li
-  faceva l'agente nel suo computer, che non esiste più. Se Sergio non li ha scaricati dalla chat dell'altro account, si
-  rifanno con `tools/campagna/` (`film/`, `movimento/`, `schermo.py`) partendo dalle scene archiviate, a 0 crediti.
+  Nella sottocartella `caricati-su-higgsfield/` ci sono anche i 45 file che l'agente aveva caricato lui su Higgsfield:
+  i tre film del 18/12 pomeriggio (versioni prima della v8), un film di 23 s, prove della voce, foto e tracce.
+  **Non ci sono la v8 finale del film 1** «Ne manca una», il film 3 con le voci, le animazioni, i caroselli e le storie:
+  li faceva l'agente nel suo computer, che non esiste più, e Sergio non li ha (19/12). Si rifanno con `tools/campagna/` (`film/`, `movimento/`, `schermo.py`) partendo dalle scene archiviate, a 0 crediti.
   I materiali fino al 16/12 sono in `campagna/asset/` degli stessi file privati.
 - **Higgsfield**: saldo 4.566,83 crediti il 19/12 sera. Nessuna spesa senza il via di Sergio. I 4 scarti che l'agente
   voleva far cancellare sono segnati nell'indice e **non sono stati cancellati**.
@@ -31,7 +32,9 @@ bacheca (`npm run agenti:leggi`) e `docs/lancio/cosa-manca.md`, che resta l'elen
 1. Provare desco.games sulla TV vera, su due telefoni e su un iPhone: registrazione, tavolo «Con gli amici», TV
    collegata con il codice, ospite dal QR, una mano. Senza questa prova il primo post non dice come si collega la TV.
 2. Rileggere i testi del primo post (`lancio-20-12.md` §C e §E) e decidere giorno e ora della pubblicazione.
-3. Spegnere Web Analytics nel pannello di Cloudflare (Web Analytics › desco.games › Manage site › Disable).
+
+Web Analytics **non si spegne più**: il 19/12 alle 21:47 Sergio ha cambiato idea e vuole riattivare le statistiche
+(task in §3).
 
 Poi, senza fretta: dire solo sì o no sulla chiave delle cancellazioni salvata (senza scriverla) e se accendere i backup
 (`BACKUP_ATTIVO`, oggi nessuna copia); far rileggere a un legale il testo del banner e il punto 16 di
@@ -44,6 +47,13 @@ aspettano (annunci «mazzo» e «natale-tombola», «Le tue carte»).
 - Campagna: carosello di martedì 22/12 con le foto H1, H2, H3, H5 già pagate (94 crediti); calendario dal 21/12 al 2/1
   dopo il sì di Sergio; segnare come superati `docs/organizzazione/consegne/social/piano-editoriale.md` e
   `testi-primi-post.md` quando Sergio approva `lancio-20-12.md`.
+- **Riattivare Web Analytics di Cloudflare** (Sergio, 19/12 alle 21:47: «li avevamo spenti ma ho cambiato idea»).
+  Oggi lo bloccano la CSP applicata (`_headers`, dal commit 2df9b38) e il servizio è stato tolto da Iubenda (G28).
+  Da fare, coerente con il banner «Cookie e statistiche»: lo script parte solo dopo «Accetta» (come `conta()` in
+  `presto.js` e `net.js`), CSP aperta solo per `static.cloudflareinsights.com` e `cloudflareinsights.com`, servizio di
+  nuovo in Iubenda e nel testo del banner, riga in `docs/piattaforma/12-fornitori-e-spegnimento.md` §2, nota in
+  `docs/DECISIONI.md` (cambia il punto «niente dati negli USA» di G28: Web Analytics è un servizio americano, da dire a
+  Sergio e al legale). Il registro delle richieste con l'IP resta spento. Sergio non deve spegnerlo nel pannello.
 - Prodotto: `cosa-manca.md` 2.8 (documenti della piattaforma che parlano ancora dei codici al posto della password);
   problema aperto sul piano di Cloudflare e chi gioca da solo che passa dal server (bacheca `20261217-1120`).
 - Statistiche: richiesta aperta per l'agente del backoffice (`20261219-2106`, gli ospiti non si contano come persone).
