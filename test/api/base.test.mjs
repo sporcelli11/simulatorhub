@@ -145,9 +145,16 @@ test('pagine: _headers con CSP (in sola segnalazione, raccolta su /api/csp), HST
   const csp = righe['content-security-policy-report-only'];
   assert.ok(csp, 'CSP in sola segnalazione');
   const dir = Object.fromEntries(csp.split(';').map((d) => d.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
-  // Google Cast (cast.js), Turnstile (conto.js, solo con gli account accesi) e Cloudflare Web Analytics (lo aggiunge
-  // Cloudflare alle pagine: docs/piattaforma/11-statistiche.md)
-  assert.deepEqual(dir['script-src'], ["'self'", 'https://www.gstatic.com', 'https://challenges.cloudflare.com', 'https://static.cloudflareinsights.com']);
+  // Google Cast (cast.js; ajax.googleapis per il ricevitore) e Turnstile (conto.js). Mai Cloudflare Web Analytics (G28)
+  assert.deepEqual(dir['script-src'], ["'self'", 'https://www.gstatic.com', 'https://challenges.cloudflare.com', 'https://ajax.googleapis.com']);
+  // la CSP applicata, solo per gli script: Web Analytics (static.cloudflareinsights.com) non parte
+  // (solo il blocco «/*»: più sotto /admin/* ha la sua)
+  const blocco = testo.split(/\n\s*\n/).find((b) => /^\/\*$/m.test(b));
+  const riga = blocco.split('\n').find((r) => /^\s+Content-Security-Policy:/.test(r)).split(/:(.*)/s)[1].trim();
+  const applicata = Object.fromEntries(riga.split(';').map((d) => d.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
+  assert.deepEqual(applicata['script-src'], dir['script-src']);
+  assert.deepEqual(applicata['object-src'], ["'none'"]);
+  assert.ok(!riga.includes('cloudflareinsights'));
   assert.deepEqual(dir['object-src'], ["'none'"]);
   assert.deepEqual(dir['frame-ancestors'], ["'none'"]);
   assert.deepEqual(dir['report-uri'], ['/api/csp']);

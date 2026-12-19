@@ -591,3 +591,30 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - Codice: `packages/giocatore/src/anagrafica.js` (regole dei campi, uguali sul server e nella pagina), migrazione
   `0006_registrazione_completa`, `services/api/src/{auth,rotte-auth,rotte-io,email}.js`, `apps/hub/src/conto.js`. Prove:
   `test/hub/conto.test.mjs`, `test/db/auth*.db-test.mjs`, `tools/e2e/hub-account-vero.mjs` (i 10 percorsi di Sergio).
+
+## G28 · 19/12/2026 · Lancio: film 1 senza etichetta AI, banner dei cookie, niente dati negli USA, ospiti mai tracciati, registro dei fornitori (decisioni dell'utente)
+
+- **Il caso**: Sergio ha letto la pagina del lancio («Lancio di Desco del 20 dicembre») e ha risposto punto per punto,
+  dopo aver sentito il suo legale.
+- **Decisioni**:
+  1. **Film 1 senza etichetta AI**: né la riga in didascalia né l'interruttore delle piattaforme. Nessun problema per
+     Sergio e per il suo legale con il bambino e le persone generate. Rischio scritto e accettato: TikTok e Meta nelle loro
+     regole chiedono l'etichetta sui video realistici fatti con l'AI e possono togliere il video, ridurne la diffusione o
+     mettere l'etichetta da soli. Se qualcuno lo chiede nei commenti si risponde il vero (la risposta «Il video è fatto
+     con l'AI?» resta).
+  2. **I testi della campagna li rivede Sergio** prima che escano.
+  3. **Facebook**: si valuta sul pubblico (chi organizza le serate in famiglia); per ora la pagina non si apre.
+  4. **Crediti di Higgsfield per il carosello del 22/12**: sì a H1 (6), H2 (6), H3 (2) e H5 (80), 94 in tutto. H4 no:
+     non ha una stima.
+  5. **Cookie: serve il consenso, sempre un banner** che dice con quali strumenti e come si conta chi visita. Lo dice il
+     legale di Sergio.
+  6. **Niente dati negli USA.**
+  7. **Chi ha meno di 14 anni gioca come ospite, e gli ospiti non si tracciano.** Siccome dell'ospite non si sa l'età,
+     nessun ospite ha più un codice tenuto dal server.
+  8. **Fornitori e documenti per il GDPR** (contratti, registro dei trattamenti): per ora non servono, ma ogni fornitore
+     e ogni risorsa si tiene in un registro, così se un giorno Sergio dice di spegnere Desco l'agente disattiva o cancella
+     tutto da solo, seguendo il piano (`docs/piattaforma/12-fornitori-e-spegnimento.md`). Fino a quel giorno il piano non
+     si esegue.
+  9. **«Oggi si gioca gratis.» non si usa**: a «Quanto costa?» si risponde con l'invito a provarlo.
+- **Dove**: `docs/campagna/social/lancio-20-12.md`, `docs/legale/punti-per-il-legale.md`,
+  `docs/piattaforma/07-dati-personali.md`, `docs/piattaforma/11-statistiche.md`.
