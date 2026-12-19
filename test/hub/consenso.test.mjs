@@ -41,7 +41,8 @@ test('scegli: «Accetta» manda la visita in attesa una volta; «Rifiuta» la bu
 
 test('il riquadro: dice gli strumenti e che cosa si conta, due pulsanti uguali, il link all’informativa sui cookie', () => {
   const html = bannerHTML();
-  assert.match(html, /Workers Analytics Engine di Cloudflare/);
+  assert.match(html, /due strumenti di Cloudflare, Workers Analytics Engine e Web Analytics/);
+  assert.match(html, /possono andare negli Stati Uniti/);
   assert.match(html, /la tua visita, il tipo di dispositivo e il link da cui arrivi/);
   assert.match(html, /cookie dell’account/);
   const pulsanti = [...html.matchAll(/<button class="([^"]+)" type="button" data-consenso="(si|no)">([^<]+)<\/button>/g)];
@@ -65,4 +66,17 @@ test('net.js manda la campagna solo con «Accetta»; main.js monta il riquadro, 
   const css = readFileSync(new URL('../../apps/hub/src/componenti.css', import.meta.url), 'utf8');
   const blocco = css.slice(css.indexOf('/* «Cookie e statistiche»')).replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(blocco, /:has\(|color-mix|&\s*[.:{]/);
+});
+
+test('Web Analytics: lo script parte solo con un token, una volta, con il token nel data-cf-beacon', async () => {
+  const { avviaWebAnalytics, WEB_ANALYTICS_SCRIPT } = await import('../../apps/hub/src/consenso.js');
+  const messi = [];
+  const doc = { head: { appendChild: (n) => messi.push(n) }, getElementById: (id) => messi.find((n) => n.id === id) || null,
+    createElement: () => ({ attrs: {}, setAttribute(k, v){ this.attrs[k] = v; } }) };
+  assert.equal(avviaWebAnalytics(doc, ''), false, 'senza token non parte niente');
+  assert.equal(avviaWebAnalytics(doc, 'abc'), true);
+  assert.equal(avviaWebAnalytics(doc, 'abc'), false, 'una volta sola');
+  assert.equal(messi.length, 1);
+  assert.equal(messi[0].src, WEB_ANALYTICS_SCRIPT);
+  assert.deepEqual(JSON.parse(messi[0].attrs['data-cf-beacon']), { token: 'abc', spa: true });
 });

@@ -9,7 +9,7 @@
 // /api/stato porta v=1, come è arrivata (a: invito, campagna, diretto) e la campagna del link (utm_* → s, m, c, x).
 // La campagna resta solo nella memoria della pagina (window.__descoCampagna, la manda net.js quando si apre un tavolo):
 // niente cookie, niente sul telefono. I parametri utm_* si tolgono dalla barra, così un link copiato non li porta con sé.
-// Consenso (G28, apps/hub/src/consenso.js): la visita parte con /api/stato solo se sul telefono c'è «Accetta» (versione 1
+// Consenso (G28, apps/hub/src/consenso.js): la visita parte con /api/stato solo se sul telefono c'è «Accetta» (versione 2
 // del riquadro «Cookie e statistiche»). Altrimenti resta nella memoria della pagina (window.__descoVisita) e la manda
 // consenso.js se la persona accetta; con «Rifiuta» o senza scelta non parte mai.
 (function () {
@@ -25,7 +25,7 @@
   function consenso() {
     try {
       var v = JSON.parse(window.localStorage.getItem('desco.consenso') || 'null');
-      return !!v && v.v === 1 && v.scelta === 'si';
+      return !!v && v.v === 2 && v.scelta === 'si';
     } catch (e) { return false; }
   }
   function campagna() {

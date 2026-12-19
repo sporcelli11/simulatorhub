@@ -35,7 +35,7 @@ Nel codice non manca niente di bloccante. Mancano questi passi:
 |---|---|---|---|---|
 | 1.1 | Sergio | Prove sui dispositivi veri (piano §3 C): TV con il browser e QR, due telefoni, un iPhone, un invito da un'altra rete | 30 min | Sì |
 | 1.2 | Sergio | Ricevitore Cast: indirizzo `https://desco.games/?ricevitore=cast` e «Publish» nella console di Google Cast (piano §3 A3) | 15 min più l'attesa di Google | No: senza, i video mostrano la TV con il browser |
-| 1.3 | Agente | Riattivare Web Analytics (Sergio ha cambiato idea il 19/12 alle 21:47): solo dopo «Accetta» nel banner, CSP, Iubenda, registro dei fornitori, nota in G28. Dettagli in `docs/lancio/ripartenza-19-12.md` §3. Non va spento nel pannello | | No |
+| 1.3 | Agente | Fatto il 19/12 sera (`45e90bb`), resta Iubenda. Riattivare Web Analytics (Sergio ha cambiato idea il 19/12 alle 21:47): solo dopo «Accetta» nel banner, CSP, Iubenda, registro dei fornitori, nota in G28. Dettagli in `docs/lancio/ripartenza-19-12.md` §3. Non va spento nel pannello | | No |
 | 1.4 | Sergio | Giorno del primo post e via alla campagna | una scelta | Sì |
 | 1.5 | Agente, poi Sergio | Strategia social e carosello di lancio (in corso), stima dei crediti di Higgsfield da approvare | | Sì |
 | 1.6 | Sergio | Sentire un legale sulle persone generate con l'AI nei film (G25). Minori: deciso il 19/12, giocano tutti, per registrarsi 14 anni | | Consigliato prima dei film con persone generate |

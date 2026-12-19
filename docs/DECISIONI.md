@@ -618,3 +618,16 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   9. **«Oggi si gioca gratis.» non si usa**: a «Quanto costa?» si risponde con l'invito a provarlo.
 - **Dove**: `docs/campagna/social/lancio-20-12.md`, `docs/legale/punti-per-il-legale.md`,
   `docs/piattaforma/07-dati-personali.md`, `docs/piattaforma/11-statistiche.md`.
+
+## G29 · 19/12/2026 sera · Cloudflare Web Analytics torna, solo con «Accetta» (decisione dell'utente)
+
+- **Che cosa**: Sergio, alle 21:47: «segnati una task per riattivare anche gli analytics, li avevamo spenti ma ho
+  cambiato idea»; alle 21:50, letto che Web Analytics è un servizio americano: «ok, tutto corretto, vai avanti».
+  Cambia il punto «niente dati negli USA» di G28 **solo per Web Analytics**; il resto di G28 resta.
+- **Come**: lo script lo aggiunge Desco (`avviaWebAnalytics` in `apps/hub/src/consenso.js`) solo dopo «Accetta» nel
+  riquadro «Cookie e statistiche», mai sulla TV né sul ricevitore. Nel pannello di Cloudflare il sito deve stare
+  sull'installazione con lo snippet (non quella automatica, che lo metterebbe a tutti), e il token va in
+  `WEB_ANALYTICS_TOKEN`. Il testo del riquadro e l'informativa dicono lo strumento e gli Stati Uniti; la versione del
+  consenso passa a 2, quindi il riquadro torna a chi aveva già scelto. Il registro delle richieste con l'IP resta spento.
+- **Da fare fuori dal codice**: Iubenda (rimettere «Cloudflare Web Analytics»), rilettura del legale (punto 16 di
+  `docs/legale/punti-per-il-legale.md`).

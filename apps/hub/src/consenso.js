@@ -1,6 +1,6 @@
 // Cookie e statistiche: il consenso (G28, 19/12/2026). Il legale, riportato da Sergio, chiede il consenso per gli
 // strumenti che contano le visite e un banner sempre, che dica con quali strumenti e come. Il riquadro è di Desco, senza
-// script di altri (niente dati negli USA, gira anche sui browser delle TV).
+// script di altri (gira anche sui browser delle TV). Con «Accetta» parte anche Cloudflare Web Analytics (vedi sotto).
 //
 // - Senza una scelta, o con «Rifiuta», la pagina non manda la visita né il link da cui arriva (apps/public/presto.js
 //   tiene la visita solo nella memoria della pagina, window.__descoVisita) e net.js non manda la campagna quando si apre
@@ -14,13 +14,19 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const CHIAVE_CONSENSO = 'desco.consenso';
-export const VERSIONE_CONSENSO = 1;
+export const VERSIONE_CONSENSO = 2;
+// Cloudflare Web Analytics (Sergio, 19/12/2026 sera: «li avevamo spenti ma ho cambiato idea»). Parte solo dopo
+// «Accetta», mai sulla TV: lo script lo aggiunge Desco (avviaWebAnalytics) e non Cloudflare, quindi nel pannello di
+// Cloudflare il sito deve stare su «Enable with JS Snippet installation» e il token del sito va qui. Senza token non
+// parte niente. Il token si vede nella pagina di chi accetta: non è un segreto.
+export const WEB_ANALYTICS_TOKEN = 'd440c9221d26480596c2f63917f4cc35';
+export const WEB_ANALYTICS_SCRIPT = 'https://static.cloudflareinsights.com/beacon.min.js';
 export const COOKIE_POLICY = 'https://www.iubenda.com/privacy-policy/88262218/cookie-policy';
 
 export const TESTI_CONSENSO = Object.freeze({
   titolo: 'Cookie e statistiche',
   servono: 'Il cookie dell’account e i dati che restano sul telefono (nome, animale, preferenze) servono solo per giocare.',
-  conta: 'Se accetti, Desco conta anche la tua visita, il tipo di dispositivo e il link da cui arrivi, per esempio un post su Instagram. Lo fa con Workers Analytics Engine di Cloudflare, senza cookie, senza il tuo nome e senza un codice che ti riconosce.',
+  conta: 'Se accetti, Desco conta anche la tua visita, il tipo di dispositivo e il link da cui arrivi, per esempio un post su Instagram. Lo fa con due strumenti di Cloudflare, Workers Analytics Engine e Web Analytics, senza cookie, senza il tuo nome e senza un codice che ti riconosce. I dati di Web Analytics possono andare negli Stati Uniti.',
   informativa: 'Informativa sui cookie',
   accetta: 'Accetta',
   rifiuta: 'Rifiuta',
@@ -38,6 +44,19 @@ export function consenso(st = memoria()){
     const v = JSON.parse(st?.getItem(CHIAVE_CONSENSO) || 'null');
     return v && v.v === VERSIONE_CONSENSO && (v.scelta === 'si' || v.scelta === 'no') ? v.scelta : null;
   } catch { return null; }
+}
+
+/** Lo script di Cloudflare Web Analytics, una volta per pagina, solo con un token. Chi lo chiama ha già controllato
+ * «Accetta» e che non è la TV. Se poi la persona rifiuta, lo script resta fino alla prossima apertura della pagina. */
+export function avviaWebAnalytics(doc = globalThis.document, token = WEB_ANALYTICS_TOKEN){
+  if (!doc?.head || !token || doc.getElementById('cf-web-analytics')) return false;
+  const s = doc.createElement('script');
+  s.id = 'cf-web-analytics';
+  s.type = 'module'; // come nello snippet di Cloudflare
+  s.src = WEB_ANALYTICS_SCRIPT;
+  s.setAttribute('data-cf-beacon', JSON.stringify({ token, spa: true }));
+  doc.head.appendChild(s);
+  return true;
 }
 
 /** Salva la scelta. Con 'si' parte la visita che presto.js teneva in attesa; con 'no' la visita in attesa si butta. */
@@ -87,12 +106,14 @@ export function avviaConsenso({ tv = false, doc = globalThis.document, st = memo
   tvAttiva = !!tv;
   if (!doc) return;
   if (!tvAttiva && consenso(st) === null) mostra(doc);
+  if (!tvAttiva && consenso(st) === 'si') avviaWebAnalytics(doc);
   doc.addEventListener('click', (e) => {
     const b = e.target?.closest?.('[data-consenso]');
     if (!b) return;
     const v = b.getAttribute('data-consenso');
     if (v === 'rivedi'){ try { st?.removeItem(CHIAVE_CONSENSO); } catch { /* niente */ } mostra(doc); dopo(); return; }
     scegli(v, { st });
+    if (v === 'si' && !tvAttiva) avviaWebAnalytics(doc);
     togli(doc);
     dopo();
   });

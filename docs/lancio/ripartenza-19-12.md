@@ -47,7 +47,7 @@ aspettano (annunci «mazzo» e «natale-tombola», «Le tue carte»).
 - Campagna: carosello di martedì 22/12 con le foto H1, H2, H3, H5 già pagate (94 crediti); calendario dal 21/12 al 2/1
   dopo il sì di Sergio; segnare come superati `docs/organizzazione/consegne/social/piano-editoriale.md` e
   `testi-primi-post.md` quando Sergio approva `lancio-20-12.md`.
-- **Riattivare Web Analytics di Cloudflare** (Sergio, 19/12 alle 21:47: «li avevamo spenti ma ho cambiato idea»).
+- **Riattivare Web Analytics di Cloudflare** (G29: **fatto e pubblicato** il 19/12 sera, `45e90bb`; visto su desco.games: senza scelta niente script, con «Accetta» parte e manda a `cloudflareinsights.com/cdn-cgi/rum`. Resta: rimetterlo in Iubenda). (Sergio, 19/12 alle 21:47: «li avevamo spenti ma ho cambiato idea»).
   Oggi lo bloccano la CSP applicata (`_headers`, dal commit 2df9b38) e il servizio è stato tolto da Iubenda (G28).
   Da fare, coerente con il banner «Cookie e statistiche»: lo script parte solo dopo «Accetta» (come `conta()` in
   `presto.js` e `net.js`), CSP aperta solo per `static.cloudflareinsights.com` e `cloudflareinsights.com`, servizio di
@@ -63,4 +63,4 @@ aspettano (annunci «mazzo» e «natale-tombola», «Le tue carte»).
 
 Il percorso con gli account su dispositivi veri; Desco dentro il browser di Instagram e TikTok; il banner su iPhone e
 sulla TV vera; il testo del banner letto da un legale; dove Cloudflare tiene i contatori di Analytics Engine; il
-ricevitore Chromecast (non pubblicato); reti diverse. Il film 1 v8 nessun agente di questo account l'ha visto.
+ricevitore Chromecast (non pubblicato); reti diverse. Il film 1 v8 nessun agente di questo account l'ha visto. Il 19/12 sera il film 1 è stato rifatto dalle scene salvate (0 crediti), con una partita vera di Scopa: `/mnt/project-files/campagna/film1-rifatto-19-12/` (file privato, non nel repository). Lo deve guardare Sergio.
