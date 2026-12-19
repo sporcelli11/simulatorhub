@@ -19,7 +19,7 @@ export const VERSIONE_CONSENSO = 2;
 // «Accetta», mai sulla TV: lo script lo aggiunge Desco (avviaWebAnalytics) e non Cloudflare, quindi nel pannello di
 // Cloudflare il sito deve stare su «Enable with JS Snippet installation» e il token del sito va qui. Senza token non
 // parte niente. Il token si vede nella pagina di chi accetta: non è un segreto.
-export const WEB_ANALYTICS_TOKEN = '';
+export const WEB_ANALYTICS_TOKEN = 'd440c9221d26480596c2f63917f4cc35';
 export const WEB_ANALYTICS_SCRIPT = 'https://static.cloudflareinsights.com/beacon.min.js';
 export const COOKIE_POLICY = 'https://www.iubenda.com/privacy-policy/88262218/cookie-policy';
 
@@ -52,7 +52,7 @@ export function avviaWebAnalytics(doc = globalThis.document, token = WEB_ANALYTI
   if (!doc?.head || !token || doc.getElementById('cf-web-analytics')) return false;
   const s = doc.createElement('script');
   s.id = 'cf-web-analytics';
-  s.defer = true;
+  s.type = 'module'; // come nello snippet di Cloudflare
   s.src = WEB_ANALYTICS_SCRIPT;
   s.setAttribute('data-cf-beacon', JSON.stringify({ token, spa: true }));
   doc.head.appendChild(s);
