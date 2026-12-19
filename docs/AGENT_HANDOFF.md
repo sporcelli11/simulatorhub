@@ -2996,3 +2996,9 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   `ripartenza-19-12.md` §3 e in bacheca). Archivio completato con i 45 file che l'agente aveva caricato su Higgsfield
   (`campagna/archivio-17-19-12/caricati-su-higgsfield/`: i tre film del 18/12 pomeriggio, prima della v8; la v8 finale
   del film 1 non c'è da nessuna parte).
+- Passo 141 (19/12, sera). **G29: Cloudflare Web Analytics di nuovo acceso, solo con «Accetta».** Sergio ha cambiato
+  idea e ha messo il sito sull'installazione con lo snippet. `avviaWebAnalytics` in `apps/hub/src/consenso.js` (token
+  `WEB_ANALYTICS_TOKEN`, mai sulla TV), CSP con `static.cloudflareinsights.com`, testo del riquadro e informativa con
+  gli Stati Uniti, consenso alla versione 2 (il riquadro torna a tutti), `cattura.mjs` dei film con la scelta già fatta.
+  Prove 1952 verdi, le 9 prove di `e2e:hub` verdi (`hub-consenso` controlla lo script). Visto su desco.games: senza
+  scelta niente script né richieste; con «Accetta» parte e manda a `/cdn-cgi/rum`. Resta: Iubenda e il legale. `45e90bb`.
