@@ -3998,6 +3998,10 @@
 10-gioco-solitario#6078a022,Solitario · partita,etichetta,{1} di 52,,Lascia {1}: il programma ci mette un valore. {1} = n
 10-gioco-tombola#d591f1a5,Tombola · regole del motore,errore,serie di cartelle non generata,,DA CONTROLLARE: forse non è un testo che si vede
 10-gioco-tombola#dac00f2e,Tombola · regole del motore,errore,cartella non disposta,,DA CONTROLLARE: forse non è un testo che si vede
+10-gioco-tombola#ced432a6,Tombola · regole del motore,errore,Scrivi un numero e il suo nome.,,
+10-gioco-tombola#538eb696,Tombola · regole del motore,errore,Il numero va da 1 a 90.,,
+10-gioco-tombola#47439c97,Tombola · regole del motore,errore,Il nome può avere al massimo {1} lettere.,,Lascia {1}: il programma ci mette un valore. {1} = CASA_MAX
+10-gioco-tombola#7625ba4b,Tombola · regole del motore,errore,Questo nome non va bene: scegline un altro.,,
 10-gioco-tombola#1fae6750,Tombola · regole del motore,nome,Tombola,,compare 2 volte
 10-gioco-tombola#d0fd51fb,Tombola · scelte prima del via,opzione (domanda),Cartelle a testa,,domanda breve
 10-gioco-tombola#a372ad9f,Tombola · scelte prima del via,opzione (scelta),1 cartella,,
@@ -4309,6 +4313,14 @@
 10-gioco-tombola#865ce393,Tombola · partita,etichetta,un altro,,
 10-gioco-tombola#9929f07b,Tombola · partita,voce per lettore di schermo,Prima: {1},,"Lascia {1}: il programma ci mette un valore. {1} = nums.join(', ') | si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#05f71c68,Tombola · partita,etichetta,Prima,,
+10-gioco-tombola#a52d936d,Tombola · partita,etichetta,Smorfia di casa,,compare 2 volte
+10-gioco-tombola#e4ad92f3,Tombola · partita,voce per lettore di schermo,Togli il nome del {1},,"Lascia {1}: il programma ci mette un valore. {1} = n | si sente, non si vede: parole intere, niente sigle"
+10-gioco-tombola#a1ce56f0,Tombola · partita,frase,"Ogni famiglia ha i suoi numeri. Scrivi il nome che date voi a un numero: quando esce, lo leggono tutti.",,
+10-gioco-tombola#6d069f69,Tombola · partita,voce per lettore di schermo,Numero,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-tombola#9e3f8fca,Tombola · partita,testo nel campo vuoto,Zio Peppe,,
+10-gioco-tombola#623f80c1,Tombola · partita,voce per lettore di schermo,Nome del numero,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-tombola#17dd8c4d,Tombola · partita,pulsante,Scrivi,,pulsante: al massimo 2 parole
+10-gioco-tombola#e45aa173,Tombola · partita,pulsante,Rimetti i nomi dell’altra volta ({1}),,Lascia {1}: il programma ci mette un valore. {1} = vecchi.length | pulsante: al massimo 2 parole
 10-gioco-tombola#171744e4,Tombola · partita,etichetta,Estrae {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.banco)) | compare 2 volte"
 10-gioco-tombola#9652d779,Tombola · partita,etichetta,Si gioca per {1},,Lascia {1}: il programma ci mette un valore. {1} = ARTICOLO[v.nextPrize]
 10-gioco-tombola#a43cc8e7,Tombola · partita,frase,Manca un numero {1} <small>per {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(aNome(nomi)) · {2} = ARTICOLO[v.nextPrize] | Lascia i segni fra < e > come sono (grassetto, a capo)"

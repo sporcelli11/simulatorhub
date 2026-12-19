@@ -9,6 +9,8 @@ import { esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, rigaFine, contaParola, conta, tuoTurno, scena, targhetta, persone, chiFa, voceChi, aNome, chi as chiDi } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { unaVolta, figuraFine } from '../../apps/hub/src/figurine.js';
+import { ricordo } from '../../apps/hub/src/store.js';
+import { CASA_MAX } from './rules.js';
 import { figuraDi, inLettere, EFFETTI } from './smorfie.js';
 import { figuraSVG } from './figure-smorfia.js';
 
@@ -41,7 +43,39 @@ function prima(v){
 
 /** La figura della Smorfia del numero uscito (opzione `smorfia`), o null: solo il numero, o un numero che la Smorfia di
  *  famiglia lascia senza nome. Le partite salvate prima dell'opzione non l'hanno: valgono come «Smorfia napoletana». */
-const figuraUscita = (st) => (st.view.last == null ? null : figuraDi(st.table.options?.smorfia ?? 'napoletana', st.view.last));
+const figuraUscita = (st) => {
+  const n = st.view.last;
+  if (n == null) return null;
+  // la Smorfia di casa (scritta al tavolo) vale al posto di quella scelta
+  const casa = st.view.casa?.[n];
+  return casa ? { dial: casa, it: 'Smorfia di casa', fig: '' } : figuraDi(st.table.options?.smorfia ?? 'napoletana', n);
+};
+
+// ---- Smorfia di casa: i nomi di famiglia per qualche numero, scritti dal telefono e ricordati sul telefono ----
+const CHIAVE_CASA = 'desco.smorfia';
+/** I nomi di casa salvati su questo telefono l'ultima volta: { numero: nome }. */
+function ricordati(){
+  const x = ricordo.json(CHIAVE_CASA, {});
+  return x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+}
+function ricorda(voci){
+  const x = ricordati();
+  for (const v of voci){ const m = /^(\d{1,2})\s*(.*)$/.exec(v); if (!m) continue; if (m[2].trim()) x[m[1]] = m[2].trim(); else delete x[m[1]]; }
+  ricordo.set(CHIAVE_CASA, JSON.stringify(x));
+}
+/** Il riquadro «Smorfia di casa» sul telefono: i nomi già scritti, un numero e un nome da aggiungere. */
+function smorfiaCasa(st){
+  const v = st.view;
+  if (v.phase !== 'play') return '';
+  const casa = Object.entries(v.casa || {}).sort((a, b) => a[0] - b[0]);
+  const vecchi = Object.entries(ricordati()).filter(([n, nome]) => v.casa?.[n] !== nome);
+  const elenco = casa.length ? `<ul class="tb-casa-elenco">${casa.map(([n, nome]) => `<li><b>${n}</b> ${esc(nome)} <button class="tb-casa-via" type="button" data-act="casa-via:${n}" aria-label="Togli il nome del ${n}">×</button></li>`).join('')}</ul>` : '<p class="tb-casa-nota">Ogni famiglia ha i suoi numeri. Scrivi il nome che date voi a un numero: quando esce, lo leggono tutti.</p>';
+  return `<details class="tb-casa"><summary>Smorfia di casa${casa.length ? ` <small>${casa.length}</small>` : ''}</summary>${elenco}
+    <div class="tb-casa-riga"><input id="tb-casa-n" type="number" inputmode="numeric" min="1" max="90" placeholder="22" aria-label="Numero">
+    <input id="tb-casa-nome" type="text" maxlength="${CASA_MAX}" autocomplete="off" placeholder="Zio Peppe" aria-label="Nome del numero">
+    <button class="btn chiaro" type="button" data-act="casa-scrivi">Scrivi</button></div>
+    ${vecchi.length ? `<button class="btn chiaro" type="button" data-act="casa-ricorda">Rimetti i nomi dell’altra volta (${vecchi.length})</button>` : ''}</details>`;
+}
 /** La frase che legge chi estrae: «Novanta: ’a paura!»; senza figura, solo il numero. */
 const chiamata = (n, fig) => (fig ? `${inLettere(n)}: ${fig.dial.replace(/^(’?)([AEIOU]) /, (m, ap, a) => `${ap}${a.toLowerCase()} `)}!` : `${inLettere(n)}!`);
 /** La carta della figura sotto il numero (TV e telefoni): il disegno, il nome nel dialetto e in italiano. Entra una volta;
@@ -129,11 +163,26 @@ export default {
     const hint = v.last == null ? (draw ? tuoTurno() : chiFa(chiDi(st, v.banco), { testo: `Estrae ${esc(nameOf(st, v.banco))}` })) : `È uscito ${ilNumero(v.last)}`;
     // i premi che hai fatto: targhette con la spunta (una parola ciascuna)
     const fatti = mine.map((x) => targhetta(x, { ico: 'spunta', tono: 'ok' })).join('');
-    return `${momento(`${hint}${mine.length ? ` <small>Hai fatto ${fatti}</small>` : ''}`, { turno: !!draw })}${leggi}<div class="mano-scorre cartelle">${cards}</div>${azioni([draw])}`;
+    return `${momento(`${hint}${mine.length ? ` <small>Hai fatto ${fatti}</small>` : ''}`, { turno: !!draw })}${leggi}<div class="mano-scorre cartelle">${cards}${smorfiaCasa(st)}</div>${azioni([draw])}`;
   },
 
   tap(){ return { sel: null }; },
-  act(st, act){ return act === 'estrai' ? { type: 'estrai' } : null; },
+  act(st, act, sel, radice){
+    if (act === 'estrai') return { type: 'estrai' };
+    const casa = (nomi) => { ricorda(nomi); return { type: 'casa', nomi }; };
+    if (act === 'casa-scrivi'){
+      const n = Number(radice?.querySelector?.('#tb-casa-n')?.value), el = radice?.querySelector?.('#tb-casa-nome'), nome = (el?.value || '').trim();
+      if (!(n >= 1 && n <= 90) || !nome) return null;
+      el.value = ''; radice.querySelector('#tb-casa-n').value = '';
+      return casa([`${n} ${nome}`]);
+    }
+    if (String(act).startsWith('casa-via:')) return casa([String(act).slice(9)]);
+    if (act === 'casa-ricorda'){
+      const voci = Object.entries(ricordati()).filter(([n, nome]) => st.view.casa?.[n] !== nome).slice(0, 90).map(([n, nome]) => `${n} ${nome}`.slice(0, 40));
+      return voci.length ? { type: 'casa', nomi: voci } : null;
+    }
+    return null;
+  },
 
   result(st){
     const prizes = st.status.result.prizes;

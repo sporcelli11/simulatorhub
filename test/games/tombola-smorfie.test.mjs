@@ -53,3 +53,30 @@ test('smorfie: la scelta della Smorfia è un\'opzione del tavolo, non una regola
   assert.deepEqual(o.values, ['napoletana', 'siciliana', 'numeri']);
   assert.equal(o.regola, false);
 });
+
+test('smorfia di casa: chiunque al tavolo scrive un nome per un numero; filtro dei nomi; il nome vuoto lo toglie', async () => {
+  const { createMatch, RuleError } = await import('../../packages/engine/src/match.js');
+  const m = createMatch(tombola, { seats: 3, seed: '0'.repeat(31) + '7' });
+  m.act(2, { type: 'casa', nomi: ['22 Zio Peppe', '7  la  nonna '] });
+  assert.deepEqual(m.view(null).casa, { 7: 'la nonna', 22: 'Zio Peppe' });
+  assert.throws(() => m.act(1, { type: 'casa', nomi: ['91 Troppo'] }), RuleError);
+  assert.throws(() => m.act(1, { type: 'casa', nomi: ['5 stronzo'] }), RuleError);
+  assert.throws(() => m.act(1, { type: 'casa', nomi: ['5 ' + 'x'.repeat(31)] }), RuleError);
+  m.act(0, { type: 'casa', nomi: ['22'] });
+  assert.deepEqual(m.view(1).casa, { 7: 'la nonna' });
+  assert.deepEqual(m.legal(1), [], 'la mossa non è tra quelle del computer');
+});
+
+test('smorfia di casa: sul tavolo il nome di casa vale al posto della Smorfia', async () => {
+  const ui = (await import('../../games/tombola/ui.js')).default;
+  const { createMatch } = await import('../../packages/engine/src/match.js');
+  const m = createMatch(tombola, { seats: 2, seed: '0'.repeat(31) + '3' });
+  m.act(0, { type: 'estrai' });
+  const n = m.view(null).last;
+  m.act(1, { type: 'casa', nomi: [`${n} Zio Peppe`] });
+  const st = (seat) => ({ table: { members: [{ id: 'a', name: 'Anna', seat: 0 }, { id: 'b', name: 'Bruno', seat: 1 }], options: m.options, game: 'tombola' }, me: seat == null ? null : { seat, id: 'ab'[seat] }, view: m.view(seat), legal: seat == null ? [] : m.legal(seat) });
+  assert.match(ui.table(st(null)), /Zio Peppe/);
+  assert.match(ui.hand(st(0)), /Leggi agli altri<\/span> «[^»]*: Zio Peppe!»/);
+  assert.match(ui.hand(st(1)), /Smorfia di casa/);
+  assert.deepEqual(ui.act(st(1), `casa-via:${n}`), { type: 'casa', nomi: [String(n)] });
+});

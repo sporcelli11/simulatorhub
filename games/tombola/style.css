@@ -58,3 +58,15 @@
 .tb-leggi { margin: 0 0 var(--spazio-1); padding: 10px 14px; border-radius: 14px; background: var(--crema-50); color: var(--inchiostro-900);
   font: var(--peso-titolo) 1.2rem/1.2 var(--font-titoli); font-synthesis: none; text-align: center; }
 .tb-leggi span { display: block; margin-bottom: 2px; font: 600 .8rem/1.2 var(--font-testi); color: var(--inchiostro-600); }
+/* Smorfia di casa (telefono): i nomi di famiglia per qualche numero */
+.tel.gioco-tombola .tb-casa { margin: var(--spazio-2) 0 0; padding: .6em .8em; border-radius: 14px; background: rgba(255, 253, 248, .08); border: 1px solid rgba(255, 253, 248, .18); }
+.tel.gioco-tombola .tb-casa summary { cursor: pointer; font-weight: var(--peso-titolo, 800); font-family: var(--font-titoli); padding: .2em 0; }
+.tel.gioco-tombola .tb-casa summary small { display: inline-block; min-width: 1.6em; margin-left: .3em; padding: 0 .4em; border-radius: 999px; background: var(--oro-400); color: var(--inchiostro-900); text-align: center; }
+.tel.gioco-tombola .tb-casa-nota { margin: .4em 0; font-size: .9em; opacity: .85; }
+.tel.gioco-tombola .tb-casa-elenco { list-style: none; margin: .4em 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4em; }
+.tel.gioco-tombola .tb-casa-elenco li { display: inline-flex; align-items: center; gap: .35em; padding: .2em .3em .2em .6em; border-radius: 999px; background: var(--crema-50); color: var(--inchiostro-900); }
+.tel.gioco-tombola .tb-casa-via { border: 0; background: transparent; color: var(--inchiostro-600); font-size: 1.2em; line-height: 1; min-width: 1.8em; min-height: 1.8em; cursor: pointer; }
+.tel.gioco-tombola .tb-casa-riga { display: flex; gap: .4em; margin: .5em 0; }
+.tel.gioco-tombola .tb-casa-riga input { min-width: 0; padding: .5em .6em; border-radius: 10px; border: 1px solid rgba(29, 35, 32, .25); background: var(--crema-50); color: var(--inchiostro-900); font: inherit; }
+.tel.gioco-tombola .tb-casa-riga input[type="number"] { width: 4.2em; flex: 0 0 auto; }
+.tel.gioco-tombola .tb-casa-riga input[type="text"] { flex: 1 1 auto; }
