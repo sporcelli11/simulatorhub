@@ -349,6 +349,19 @@ test('scacchi: abbandono, sempre possibile per chi è di turno', () => {
   assert.deepEqual(scacchi.legal(s, 0).at(-1), { type: 'abbandona' });
 });
 
+test('scacchi: abbandono contro il solo re: patta (FIDE 5.1.2, chi resta non può dare matto con nessuna serie di mosse)', () => {
+  // audit del 18/12/2026: il motore dava la vittoria all'altro anche quando aveva solo il re
+  // il Bianco ha donna e pedone, il Nero solo il re: se il Bianco abbandona, il Nero non può dare matto
+  let s = gioca(statoDaFen('4k3/8/8/8/8/8/4P3/Q3K3 w - - 0 1'), { type: 'abbandona' });
+  assert.deepEqual(s.esito, { motivo: 'abbandono', vince: null, soloRe: true });
+  assert.deepEqual(scacchi.status(s).result, { points: [0.5, 0.5], winners: [], draw: true, motivo: 'abbandono' });
+  // con un pezzo in più il matto è possibile (con l'aiuto dei pezzi di chi abbandona): vince l'altro, come sempre
+  s = gioca(statoDaFen('4k3/8/8/8/8/8/4P3/Q2NK3 b - - 0 1'), { type: 'abbandona' });
+  assert.deepEqual(s.esito, { motivo: 'abbandono', vince: 0 });
+  s = gioca(statoDaFen('4k3/4p3/8/8/8/8/8/4K3 w - - 0 1'), { type: 'abbandona' });
+  assert.deepEqual(s.esito, { motivo: 'abbandono', vince: 1 }, 'un pedone può ancora diventare donna');
+});
+
 test('scacchi: la vista è uguale per i due posti e per la TV, ha tutto per disegnare e non è lo stato', () => {
   const s = gioca(nuova(), 'e2e4', 'd7d5', 'e4d5', 'd8d5', 'b1c3', 'd5e5');
   const v = scacchi.view(s, 0);
@@ -574,6 +587,10 @@ test('scacchi regia: il momento sulla TV; lo scacco: «Scacco!» al riquadro di 
   assert.equal(stallo.phase, 'over');
   assert.deepEqual(segni(ui.table(uiState(stallo))), []);
   assert.match(ui.result(uiState(stallo)), /<p class="fine-nota sk-motivo">Stallo: chi deve muovere non ha mosse<\/p>/);
+  // l'abbandono contro il solo re è patta (FIDE 5.1.2): il motivo dice perché
+  const resa = gioca(statoDaFen('4k3/8/8/8/8/8/4P3/Q3K3 w - - 0 1'), { type: 'abbandona' });
+  assert.match(ui.result(uiState(resa)), /<h2 class="fine-titolo">Patta<\/h2><p class="fine-nota sk-motivo">Chi ha abbandonato pareggia: l’altro ha solo il re e non può dare matto<\/p>/);
+  assert.match(ui.result(uiState(gioca(scacchi.setup(), { type: 'abbandona' }))), /<p class="fine-nota sk-motivo">L’altro ha abbandonato<\/p>/);
 });
 
 test('scacchi regia: le mosse rare sono etichette al riquadro di chi le fa: arrocco, promozione, presa al varco', () => {

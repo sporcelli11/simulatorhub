@@ -11,6 +11,12 @@
 // toglie una pedina da una punta più bassa del dado solo se non ce ne sono su punte più alte; gammon se chi perde non
 // ha tolto nessuna pedina (vale doppio), backgammon se in più ha una pedina sulla barra o nella casa di chi vince
 // (vale triplo). «Con un solo numero giocabile si gioca il più alto»: non comparso nei riassunti, resta a memoria.
+// RILETTURA DEL 18/12/2026 (audit, docs/qa/audit-giochi/tavoliere.md): https://www.bkgm.com/rules.html si apre e l'ho
+// letta per intero. Confermati tutti i punti (*) e anche l'ultimo: «When only one number can be played, the player must
+// play that number. Or if either number can be played but not both, the player must play the larger one»; con un
+// doppio «as many numbers as he can»; rientro dalla barra prima di tutto e, se rientra solo una parte, il resto del
+// turno si perde; uscita dalla punta più alta solo se sulle più alte non c'è niente. Il motore fa così (prove nel
+// rapporto dell'audit: 510 incontri, mosse confrontate a ogni turno con un conto scritto da zero).
 //
 // REGOLE (a memoria, non rilette)
 // - Tavoliere di 24 punte in quattro quadranti da sei; 15 pedine a testa. Disposizione iniziale, vista da ognuno:
