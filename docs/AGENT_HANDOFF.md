@@ -2962,5 +2962,8 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
     lettura del 28/12, se la TV vera si collega). Decide Sergio.
   - Higgsfield: 94 crediti (H1 6, H2 6, H3 2, H5 80), scelte e scarti nella pagina del lancio.
   - Prove: 1941 di unità, 0 fallite; 66 del database; `e2e:hub` verde dopo la correzione del server di prova.
+  - Visto online dopo la pubblicazione (6a93606): il banner c'è sul telefono e sul computer, non sulla TV; senza
+    «Accetta» `/api/stato` parte senza il link d'arrivo. Il beacon di Web Analytics lo aggiunge ancora Cloudflare (la CSP
+    lo blocca): sparisce quando Sergio lo spegne nel pannello.
   - Non verificato: dove Cloudflare tiene i contatori di Analytics Engine (non è documentato); il banner su iPhone e
     sulla TV vera; il testo del banner non l'ha ancora riletto un legale.
