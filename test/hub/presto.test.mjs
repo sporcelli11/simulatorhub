@@ -41,10 +41,10 @@ test('presto.js è ES5: gira anche sui browser vecchi, prima dell’avviso di br
   assert.doesNotMatch(codice, /=>|\bconst\b|\blet\b|`|\?\.|\?\?|\.catch\(/, 'niente frecce, const, let, modelli, ?. e ?? (e .catch scritto [\'catch\'])');
 });
 
-test('la pagina carica presto.js nella testa, senza aspettarlo, prima di main.js; il service worker lo mette da parte', async () => {
+test('la pagina carica presto.js nella testa, prima di main.js e senza async; il service worker lo mette da parte', async () => {
   const html = leggi('apps/hub/index.html');
   const testa = html.slice(0, html.indexOf('</head>'));
-  assert.match(testa, /<script src="\/presto\.js" async><\/script>/);
+  assert.match(testa, /<script src="\/presto\.js"><\/script>/, 'con async alla prima visita girava dopo main.js');
   assert.ok(html.indexOf('/presto.js') < html.indexOf('./src/main.js'));
   assert.match(leggi('vite.config.js'), /'presto\.js'/);
 });
