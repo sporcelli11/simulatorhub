@@ -49,6 +49,8 @@ const DISEGNI = {
   // stati (sempre con la parola dello stato)
   spunta: '<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>',
   lucchetto: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2"/>',
+  account: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>',
+  busta: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.8 7 8.2 6 8.2-6"/>',
   'lucchetto-aperto': '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.6M12 14.5v2"/>',
   traguardo: '<path d="M5.5 21V3.5"/><path d="M5.5 4.5h12l-2.6 4 2.6 4h-12"/>',
   // leghe e feste
@@ -155,7 +157,9 @@ export const SIGNIFICATI = Object.freeze({
   calendario: 'un giorno: data, scadenza, mese della classifica',
   clessidra: 'in attesa, in arrivo, alla prossima',
   spunta: 'fatto, va bene, conta',
-  lucchetto: 'chiuso: iscrizioni chiuse',
+  lucchetto: 'chiuso: iscrizioni chiuse; la password dell’account',
+  account: 'l’account: «Accedi» e «Profilo»',
+  busta: 'l’email dell’account',
   'lucchetto-aperto': 'aperto: iscrizioni aperte',
   traguardo: 'la fine: lega finita, punti per vincere',
   coppa: 'le leghe tra amici',

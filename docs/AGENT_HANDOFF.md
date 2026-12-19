@@ -2726,3 +2726,30 @@ virali (idee a Sergio) e il QR da rifare col dominio. Dettagli in `docs/campagna
   (`apps/hub/src/schermo-intero.js`). Da Sergio: l'indirizzo del ricevitore nella console di Google Cast (passi A3 di
   `docs/lancio/piano-di-lancio.md` §3). Effetto: chi passa dal vecchio indirizzo perde sul nuovo il nome, l'animale e il
   cammino salvati sul telefono. Non verificati: il 301 sul Worker vero, iPhone, Safari su iPad, Chromium 94 delle TV.
+
+- Passo 125 (19/12, notte). **L'account come in ogni piattaforma (G27).** Sergio ha chiesto di abbandonare il codice di 6
+  cifre e il nome utente: «Accedi» in alto (email, password con «Mostra», «Password dimenticata?», «Non hai ancora un
+  account? Registrati», «Gioca come ospite»), «Registrati» in un modulo solo (nome, cognome, data di nascita, nazionalità,
+  città, email, password due volte, termini, informativa, novità facoltative) e subito dentro, «Profilo» al posto di
+  «Accedi» da entrati (i tuoi dati, email, password, preferenze, dispositivi, scarica, cancella, Esci). Server
+  (`13be3b3`): migrazione `0006_registrazione_completa` (cognome, nascita, nazionalità, città), regole dei campi in
+  `packages/giocatore/src/anagrafica.js`, link via email per conferma (3 giorni, non blocca: le partite contano dopo la
+  conferma; mai confermato = cancellato dopo 7 giorni), password dimenticata (un'ora, una volta) e cambio dell'email
+  (con la password); presa di possesso e il rifiuto dei link di cambio email più vecchi di una presa o di un cambio di
+  password (`link-scaduto`). Pagine: `apps/hub/src/conto.js` riscritto, rotte `#/accedi`, `#/registrati`,
+  `#/password-dimenticata`, `#/nuova-password/…`, `#/conferma-email/…`, `#/profilo[/…]` (le vecchie `#/account/…`
+  rimandano lì); errori sotto il campo con `aria-invalid` e il fuoco sul primo; la TV non mostra mai queste pagine
+  (`schermoTV()`: ricevitore Cast o nome della TV nel browser) e «Con gli amici» sulla TV porta all'abbinamento. Icone
+  nuove `account` e `busta`. Migrazione 0006 fatta sullo staging di Neon (`tools/db/neon-http.mjs migra staging`).
+  Prove: `test/hub/conto.test.mjs` (29), `npm run test:db` (56), `tools/e2e/hub-account.mjs` e
+  `tools/e2e/hub-account-vero.mjs` (i 10 percorsi di Sergio sul server vero, più i percorsi di G26). Visto: in un
+  collegamento nuovo del tavolo dopo l'entrata il telefono riceve per un attimo la vista senza posto e poi quella con il
+  posto (prova del percorso 5). Non verificati: iPhone, Safari, la TV vera, le email vere dello staging. Documenti:
+  G27 in `docs/DECISIONI.md`, regola in `CLAUDE.md`, `docs/piattaforma/07`, `08`, `10`.
+  Corretti dopo la rilettura dei documenti: la password rubata si spiega sotto il campo con la frase intera (era
+  «compromessa»), il limite di 5 email all'ora non dice più «riprova tra un minuto», la presa di possesso riparte da
+  zero anche con la data di nascita dell'account (`created_at`), così la pulizia dei 7 giorni non lo cancella la notte
+  dopo. Restano aperti: il cambio dell'email per gli account senza password (solo Google o Apple) non chiede un accesso
+  recente; «Completa i dati» lo chiede la pagina e il server controlla solo la data di nascita per aprire un tavolo; la
+  registrazione con un'email già usata lo dice (422), come in ogni piattaforma; le colonne del vecchio nome utente
+  restano nel database; `02-scelte.md`, `04-modello-dati.md`, `05-sicurezza.md`, `06`, `09` parlano ancora dei codici.

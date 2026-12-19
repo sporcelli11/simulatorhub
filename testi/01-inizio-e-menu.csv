@@ -68,7 +68,8 @@
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
 01-inizio-e-menu#9e26e074,Inizio e menu,voce per lettore di schermo,I tuoi progressi: livello {1},,"Lascia {1}: il programma ci mette un valore. {1} = lv | si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#85dfa32c,Inizio e menu,etichetta,Account,,compare 2 volte
+01-inizio-e-menu#afedc6c9,Inizio e menu,etichetta,Profilo,,compare 2 volte
+01-inizio-e-menu#98745f5d,Inizio e menu,etichetta,Accedi,,compare 2 volte
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
 01-inizio-e-menu#6125bae0,Inizio e menu,etichetta,Tutti i giochi,,compare 3 volte
 01-inizio-e-menu#50b307c4,Inizio e menu,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"

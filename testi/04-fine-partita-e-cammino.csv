@@ -80,7 +80,7 @@
 04-fine-partita-e-cammino#958d73da,Fine partita · «Controlla la partita»,etichetta,le carte,,
 04-fine-partita-e-cammino#2e27096a,Fine partita · «Controlla la partita»,etichetta,Numero di partenza,,
 04-fine-partita-e-cammino#51e95fb1,"Descoin, livello e classifiche",frase,Con l’account ricevi Descoin giocando ed entri nelle classifiche.,,
-04-fine-partita-e-cammino#d74a4f34,"Descoin, livello e classifiche",etichetta,Entra,,
+04-fine-partita-e-cammino#98745f5d,"Descoin, livello e classifiche",etichetta,Accedi,,
 04-fine-partita-e-cammino#89e269e5,"Descoin, livello e classifiche",etichetta,Sfida di oggi: {1},,Lascia {1}: il programma ci mette un valore. {1} = sf.esito === 'vinto' ? 'vinta' : sf.esito === 'pari' ? 'pari' : 'pers…
 04-fine-partita-e-cammino#7169581c,"Descoin, livello e classifiche",etichetta,vinta,,
 04-fine-partita-e-cammino#c8e3c46f,"Descoin, livello e classifiche",etichetta,pari,,
@@ -91,7 +91,7 @@
 04-fine-partita-e-cammino#72801416,"Descoin, livello e classifiche",etichetta,Livello {1} con l’account,,Lascia {1}: il programma ci mette un valore. {1} = p.livello.livello
 04-fine-partita-e-cammino#4fe7265d,"Descoin, livello e classifiche",etichetta,Classifiche,,compare 3 volte
 04-fine-partita-e-cammino#84258ada,"Descoin, livello e classifiche",etichetta,Bottega: in arrivo,,
-04-fine-partita-e-cammino#85dfa32c,"Descoin, livello e classifiche",etichetta,Account,,
+04-fine-partita-e-cammino#afedc6c9,"Descoin, livello e classifiche",etichetta,Profilo,,
 04-fine-partita-e-cammino#d420aecb,"Descoin, livello e classifiche",etichetta,Hai ricevuto <b>{1}</b> Descoin,,"Lascia {1}: il programma ci mette un valore. {1} = u.descoin | Lascia i segni fra < e > come sono (grassetto, a capo)"
 04-fine-partita-e-cammino#15943292,"Descoin, livello e classifiche",etichetta,Classifica della sfida,,
 04-fine-partita-e-cammino#7195e99d,"Descoin, livello e classifiche",etichetta,Settimana,,

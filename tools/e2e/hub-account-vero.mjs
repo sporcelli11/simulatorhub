@@ -1,7 +1,10 @@
-// Prova nel browser (L1) dei 12 percorsi di G26 (docs/piattaforma/10-account-e-tavoli.md §9) sul server VERO, senza
-// risposte finte: un Postgres privato con le migrazioni, il server di sviluppo con ACCOUNTS=accesi,
-// TAVOLI_APERTURA=account, EMAIL_PROVIDER=registro (i codici di 6 cifre si leggono da postaInviata, come in test/db),
-// Turnstile spento (sviluppo) e i telefoni di Anna, Bruno e Carla più una TV in Chromium.
+// Prova nel browser (L1) sul server VERO, senza risposte finte: i 10 percorsi dell'account di G27 (richiesta di Sergio
+// del 18/12/2026: registrazione con tutti i campi, accesso, credenziali sbagliate, password dimenticata, conferma
+// dell'email, modifica dei dati, uscita e nuovo accesso, ospite che entra, partita aperta con l'account, più telefoni
+// e la TV che non mostra mai le pagine per entrare) e i percorsi di G26 (docs/piattaforma/10-account-e-tavoli.md §9).
+// Un Postgres privato con le migrazioni, il server di sviluppo con ACCOUNTS=accesi, TAVOLI_APERTURA=account,
+// EMAIL_PROVIDER=registro (i link delle email si leggono da postaInviata, come in test/db), Turnstile spento (sviluppo)
+// e i telefoni di Anna, Bruno e Carla più una TV (Chromium con il nome di una TV Samsung).
 // Gli unici servizi finti sono quelli fuori dalla macchina: Google e Apple (lo scambio del codice e la loro pagina
 // d'accesso) con i fornitori finti di test/db/aiuto-api.mjs. Niente /api/stato, /api/io o /api/auth finti.
 //
@@ -90,7 +93,7 @@ const apiEnv = {
   APP_ENV: 'sviluppo', ACCOUNTS: 'accesi', TAVOLI_APERTURA: 'account', AUTH_URL: SITO,
   AUTH_SECRET: 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe', CANCELLAZIONI_CHIAVE: 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz',
   DATABASE_URL: db.urlApp, EMAIL_PROVIDER: 'registro', HIBP: 'spento', TURNSTILE: 'spento',
-  ACCESSI: 'codice,password,google,apple',
+  ACCESSI: 'password,google,apple',
   GOOGLE_CLIENT_ID: 'google-id', GOOGLE_CLIENT_SECRET: 'google-segreto', APPLE_CLIENT_ID: 'apple-id', APPLE_CLIENT_SECRET: 'apple-segreto',
 };
 const registroServer = [];
@@ -99,8 +102,9 @@ const browser = await chromium.launch();
 const errori = [];
 
 // ---------- pagine, collegamenti spiati, schermate ----------
-const TELEFONO = { viewport: { width: 400, height: 860 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
-const TV = { viewport: { width: 1600, height: 900 } };
+const TELEFONO = { viewport: { width: 400, height: 860 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'it-IT' };
+// la TV con il nome di una TV Samsung: la pagina la riconosce e non mostra mai «Accedi» né «Registrati» (G27)
+const TV = { viewport: { width: 1600, height: 900 }, userAgent: 'Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.0 TV Safari/537.36' };
 /** I messaggi ricevuti dai collegamenti del tavolo, per persona (anche attraverso pagine diverse dello stesso telefono). */
 const ricevuti = new Map();
 /** Ogni WebSocket aperto dalla pagina resta in window.__socks: la prova può mandare un messaggio come la pagina. */
@@ -138,7 +142,7 @@ async function pagina(ctx){
   return p;
 }
 const schermate = [];
-const foto = async (p, nome) => { await p.waitForTimeout(450); const f = `${OUT}${nome}.png`; await p.screenshot({ path: f }); schermate.push(f); return f; };
+const foto = async (p, nome, { intera = false } = {}) => { await p.waitForTimeout(450); const f = `${OUT}${nome}.png`; await p.screenshot({ path: f, fullPage: intera }); schermate.push(f); return f; };
 const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/(?:t|tv)\/([A-Z]{5})$/)?.[1];
 /** L'ultimo stato del tavolo code ricevuto da chi. */
 const ultimo = (chi, code, pred = () => true) => (ricevuti.get(chi) || []).filter((m) => m.d.t === 'stato' && m.url.includes(`/api/tavoli/${code}/ws`) && pred(m.d)).at(-1)?.d;
@@ -174,42 +178,55 @@ function maniServer(code){
 }
 const tavolo = (code) => srv.tables.get(code).table;
 
-// ---------- accesso dalla pagina vera ----------
-async function codiceMandatoA(email, prima){
+// ---------- l'account dalla pagina vera (G27: email e password, i link per email) ----------
+const PASSWORD = 'una frase lunga mia';
+/** Il link dell'ultima email mandata a «email» dopo «prima» che porta a #/<via>/<gettone> (postaInviata). */
+async function linkMandatoA(email, prima, via){
   for (let i = 0; i < 100; i++){
-    const m = postaInviata.slice(prima).findLast((x) => x.a === email);
-    const c = m?.testo.match(/\b(\d{6})\b/)?.[1];
-    if (c) return c;
+    const m = postaInviata.slice(prima).findLast((x) => x.a === email && x.testo.includes(`#/${via}/`));
+    const l = m?.testo.match(new RegExp(`https?://[^\\s]+#/${via}/[A-Za-z0-9._~-]+`))?.[0];
+    if (l) return l;
     await new Promise((ok) => setTimeout(ok, 50));
   }
-  throw new Error(`nessun codice per ${email}`);
+  throw new Error(`nessun link ${via} per ${email}`);
 }
-/** Dal modulo «Email» della pagina dell'account: il codice di 6 cifre, poi (la prima volta) i tre consensi. */
-async function entraConCodice(p, email, { prefisso = null } = {}){
-  await p.waitForSelector('[data-form="conto-email"]');
-  await p.fill('#conto-email', email);
-  const prima = postaInviata.length;
-  if (prefisso) await foto(p, `${prefisso}a-email`);
-  await p.click('[data-form="conto-email"] button[type="submit"]');
-  await p.waitForSelector('[data-form="conto-codice"]');
-  const otp = await codiceMandatoA(email, prima);
-  assert.match(otp, /^\d{6}$/);
-  await p.fill('#conto-codice', otp);
-  if (prefisso) await foto(p, `${prefisso}b-codice`);
-  await p.click('[data-form="conto-codice"] button[type="submit"]');
-  // la prima volta: i consensi (informativa, termini, almeno 14 anni)
-  const dopo = await Promise.race([
-    p.waitForSelector('[data-form="conto-consensi"]', { timeout: 8000 }).then(() => 'consensi'),
-    p.waitForURL(/#\/t\/[A-Z]{5}$/, { timeout: 8000 }).then(() => 'tavolo'),
-    p.waitForSelector('.conto-chi', { timeout: 8000 }).then(() => 'dentro'),
-  ]);
-  if (dopo === 'consensi'){
-    if (prefisso) await foto(p, `${prefisso}c-consensi`);
-    for (const n of ['privacy', 'termini', 'eta']) await p.check(`[data-form="conto-consensi"] input[name="${n}"]`);
-    await p.click('[data-form="conto-consensi"] button[type="submit"]');
-  }
-  return dopo;
+const MODULO_R = '[data-form="conto-registrati"]';
+/** I cinque dati personali in un modulo (Registrati, I tuoi dati, Completa i dati). */
+async function scriviDati(p, f, d){
+  for (const k of ['nome', 'cognome', 'citta']) await p.fill(`${f} #conto-${k}`, d[k]);
+  await p.fill(`${f} #conto-nascita`, d.nascita);
+  await p.selectOption(`${f} #conto-nazionalita`, d.nazionalita);
 }
+/** «Registrati»: il modulo intero, poi «Crea l'account». Dopo si è dentro: il tavolo in sospeso si apre, o il profilo. */
+async function registrati(p, d, { prefisso = null, novita = false } = {}){
+  await p.waitForSelector(MODULO_R);
+  await scriviDati(p, MODULO_R, d);
+  await p.fill(`${MODULO_R} #conto-email`, d.email);
+  await p.fill(`${MODULO_R} #conto-password`, d.password || PASSWORD);
+  await p.fill(`${MODULO_R} #conto-conferma`, d.password || PASSWORD);
+  for (const n of ['termini', 'privacy', ...(novita ? ['marketing'] : [])]) await p.check(`${MODULO_R} input[name="${n}"]`);
+  if (prefisso) await foto(p, `${prefisso}-registrati-compilato`, { intera: true });
+  await p.click(`${MODULO_R} button[type="submit"]`);
+}
+/** «Accedi» con email e password. */
+async function accedi(p, email, password = PASSWORD, { prefisso = null } = {}){
+  await p.waitForSelector('[data-form="conto-accedi"]');
+  await p.fill('[data-form="conto-accedi"] #conto-email', email);
+  await p.fill('[data-form="conto-accedi"] #conto-password', password);
+  if (prefisso) await foto(p, `${prefisso}-accedi`);
+  await p.click('[data-form="conto-accedi"] button[type="submit"]');
+}
+/** «Completa i dati» (il primo accesso con Google o Apple): i dati che mancano e i consensi. */
+async function completa(p, d, { prefisso = null } = {}){
+  const f = '[data-form="conto-completa"]';
+  await p.waitForSelector(f, { timeout: 10000 });
+  if (prefisso) await foto(p, `${prefisso}-completa-i-dati`, { intera: true });
+  await scriviDati(p, f, d);
+  for (const n of ['termini', 'privacy']) if (await p.locator(`${f} input[name="${n}"]`).count()) await p.check(`${f} input[name="${n}"]`);
+  await p.click(`${f} button[type="submit"]`);
+}
+const ANNA = { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', nazionalita: 'IT', citta: 'Bari', email: 'anna@esempio.it' };
+const CARLA = { nome: 'Carla', cognome: 'Verdi', nascita: '1985-11-23', nazionalita: 'IT', citta: 'Torino', email: 'carla@esempio.it' };
 const idDi = async (email) => (await righe(sql`SELECT id FROM users WHERE email = ${email}`))[0]?.id;
 /** Il nome, se la pagina lo chiede (telefono senza nome salvato); animale: scelto nel foglio «Il tuo animale». */
 async function siediti(p, nome, { animale } = {}){
@@ -299,14 +316,14 @@ async function giocaFinoAllaFine(code, pagine, ms = 240_000){
   return mosse;
 }
 
-let code = null, codiceTv = null, annaId = null, carlaId = null;
+let code = null, codiceTv = null, annaId = null, carlaId = null, linkAnna = null;
 const sedili = {};
 let anna, annaCtx, bruno, brunoCtx, carla, carlaCtx, tv, tvCtx, tablet, tabletCtx;
 try {
   passo(`server ${SITO} · database ${db.nome} · TABLE_LIMITS.capoAwayMs = ${TABLE_LIMITS.capoAwayMs} ms`);
   const stato = await (await fetchVero(`${SITO}/api/stato`)).json();
   assert.equal(stato.account, 'accesi'); assert.equal(stato.tavoli, 'account');
-  assert.deepEqual([...stato.accessi].sort(), ['apple', 'codice', 'google', 'password']);
+  assert.deepEqual([...stato.accessi].sort(), ['apple', 'google', 'password']);
   assert.equal(stato.turnstile, null, 'Turnstile spento in sviluppo');
 
   annaCtx = await contesto(TELEFONO, 'anna'); anna = await pagina(annaCtx);
@@ -317,12 +334,14 @@ try {
   await percorso('11a', 'Non autorizzati: un ospite tocca «Con gli amici» (foglio dell\'account) e POST /api/tavoli senza account', async () => {
     await anna.goto(SITO);
     await anna.waitForSelector('.chip-entra');
+    assert.equal((await anna.textContent('.chip-entra')).trim(), 'Accedi', 'in alto «Accedi» finché non si entra');
+    assert.equal(await anna.getAttribute('.chip-entra', 'href'), '#/accedi');
     await foto(anna, '00-anna-inizio-ospite');
     await anna.click('.inizio .gioca-home');
     await anna.click('.catalogo [data-apri="scopa"]');
     await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
-    await anna.waitForURL(/#\/account\/tavolo$/);
-    await anna.waitForSelector('[data-form="conto-email"]');
+    await anna.waitForURL(/#\/accedi$/);
+    await anna.waitForSelector('[data-form="conto-accedi"]');
     assert.match(await anna.textContent('.conto-perche'), /Per aprire un tavolo con gli amici serve un account/);
     assert.equal(await anna.locator('[data-act="conto-google"]').count(), 1);
     assert.equal(await anna.locator('.conto-computer a[href="#/gioco/scopa/computer"]').count(), 1);
@@ -334,28 +353,44 @@ try {
     assert.equal(srv.tables.size, 0, 'nessun tavolo aperto');
   });
 
-  await percorso(3, 'Nuovo utente con email e codice di 6 cifre (Anna): crea l\'account, consensi, il tavolo si apre da solo', async () => {
-    await entraConCodice(anna, 'anna@esempio.it', { prefisso: '03' });
+  await percorso(3, 'G27 1 e 9 · Registrazione con tutti i campi (Anna, da «Con gli amici»): dentro subito, il tavolo si apre da solo', async () => {
+    await anna.click('a[href="#/registrati"]');
+    await anna.waitForURL(/#\/registrati$/);
+    await anna.waitForSelector(MODULO_R);
+    assert.match(await anna.textContent('.conto-perche'), /Per aprire un tavolo con gli amici serve un account/, 'il perché anche in Registrati');
+    await foto(anna, '03a-registrati-vuoto', { intera: true });
+    // prima gli errori: tutto vuoto, poi le password diverse (si fermano nella pagina, sotto il campo)
+    await anna.click(`${MODULO_R} button[type="submit"]`);
+    await anna.waitForSelector(`${MODULO_R} [data-campo="nome"] .errore-campo:not([hidden])`);
+    assert.equal(await anna.getAttribute('#conto-nome', 'aria-invalid'), 'true');
+    assert.equal(await anna.evaluate(() => document.activeElement?.id), 'conto-nome', 'il fuoco sul primo campo da correggere');
+    await foto(anna, '03b-registrati-errori', { intera: true });
+    const prima = postaInviata.length;
+    await registrati(anna, ANNA, { prefisso: '03c', novita: true });
     await anna.waitForURL(/#\/t\/[A-Z]{5}$/, { timeout: 10000 });
     code = codiceDi(anna);
     annaId = await idDi('anna@esempio.it');
     assert.ok(annaId, 'l\'account c\'è');
-    const [u] = await righe(sql`SELECT email_verified FROM users WHERE id = ${annaId}`);
-    assert.equal(u.email_verified, true, 'email confermata dal codice');
+    const [u] = await righe(sql`SELECT name, last_name, to_char(birth_date, 'YYYY-MM-DD') AS nascita, nationality, city, email_verified FROM users WHERE id = ${annaId}`);
+    assert.deepEqual(u, { name: 'Anna', last_name: 'Rossi', nascita: '1990-05-04', nationality: 'IT', city: 'Bari', email_verified: false }, 'i dati della registrazione; l\'email aspetta il link');
     const cons = await righe(sql`SELECT kind FROM consents WHERE user_id = ${annaId} AND withdrawn_at IS NULL ORDER BY kind`);
-    assert.deepEqual(cons.map((c) => c.kind).sort(), ['eta_minima', 'privacy', 'termini'], 'i tre consensi');
+    assert.deepEqual(cons.map((c) => c.kind).sort(), ['marketing', 'privacy', 'termini'], 'termini, informativa e le novità chieste');
+    const link = linkAnna = await linkMandatoA('anna@esempio.it', prima, 'conferma-email');
+    passo(`email di conferma mandata: ${link.replace(/[^/]+$/, '…')}`);
     assert.equal(tavolo(code).proprietario, annaId, 'Anna è la proprietaria del tavolo (solo nel server)');
     assert.equal(tavolo(code).solo, undefined);
     const chiese = await siediti(anna, 'Anna', { animale: 'volpe' });
-    assert.ok(chiese, 'un account nuovo ha il nome di base: il tavolo chiede il nome (prima si sedeva come «Giocatore»)');
+    passo(`al tavolo la pagina ${chiese ? 'ha chiesto' : 'non ha chiesto'} il nome (il profilo ha il nome della registrazione)`);
     const s = await aspetta('anna', code, (x) => x.me?.capo && x.table.game, 8000, 'il gioco scelto');
     assert.equal(s.table.game, 'scopa', 'il tavolo si apre con il gioco scelto prima dell\'accesso');
+    assert.equal(s.me.name, 'Anna', 'al tavolo il nome, mai il cognome');
+    assert.ok(!(ricevuti.get('anna') || []).some((m) => m.s.includes('Rossi')), 'il cognome non esce nelle viste');
     await anna.waitForSelector('.salotto-tavolo');
     await foto(anna, '03d-tavolo-aperto');
     assert.ok(!(ricevuti.get('anna') || []).some((m) => m.s.includes(annaId)), 'l\'id dell\'account non esce nelle viste');
   });
 
-  await percorso(1, 'Ospite (Bruno) entra con il codice, nome e animale, senza account', async () => {
+  await percorso(1, 'G27 8 · Ospite (Bruno) entra con il codice, nome e animale, senza account', async () => {
     const utentiPrima = (await righe(sql`SELECT count(*)::int AS n FROM users`))[0].n;
     await entraColCodice(bruno, code);
     await siediti(bruno, 'Bruno', { animale: 'orso' });
@@ -367,6 +402,25 @@ try {
     assert.equal((await righe(sql`SELECT count(*)::int AS n FROM users`))[0].n, utentiPrima, 'nessun account nuovo');
     await bruno.waitForSelector('.salotto-tavolo');
     await foto(bruno, '01-bruno-ospite-seduto');
+  });
+
+  await percorso('E', 'G27 5 · Conferma dell\'email con il link (Anna lo apre in un\'altra scheda; il tavolo resta)', async () => {
+    assert.ok(linkAnna, 'il link della registrazione');
+    const scheda = await pagina(annaCtx);
+    await scheda.goto(linkAnna.replace(/^https?:\/\/[^/]+/, SITO));
+    await scheda.waitForSelector('.conto-avviso.con-spunta', { timeout: 10000 });
+    assert.match(await scheda.textContent('.conto-avviso'), /Email confermata\. Da adesso le tue partite entrano nelle statistiche\./);
+    await foto(scheda, 'E1-email-confermata');
+    const [u] = await righe(sql`SELECT email_verified FROM users WHERE id = ${annaId}`);
+    assert.equal(u.email_verified, true);
+    // lo stesso link una seconda volta non vale più
+    await scheda.goto(`${SITO}/#/`);
+    await scheda.goto(linkAnna.replace(/^https?:\/\/[^/]+/, SITO));
+    await scheda.reload();
+    await scheda.waitForSelector('.conto-avviso', { timeout: 10000 });
+    passo(`il link usato di nuovo: «${(await scheda.textContent('.conto-avviso')).trim()}»`);
+    await scheda.close();
+    assert.match(anna.url(), new RegExp(`#/t/${code}$`), 'il telefono di Anna è ancora al tavolo');
   });
 
   await percorso(6, 'Tre giocatori allo stesso tavolo (Carla ospite)', async () => {
@@ -529,15 +583,17 @@ try {
     for (let i = 0; i < 100 && (await righe(sql`SELECT count(*)::int AS n FROM matches`))[0].n === 0; i++) await new Promise((ok) => setTimeout(ok, 100));
   }
 
-  await percorso(5, 'Ospite che si registra dopo (Carla): nome, animale, posto e partite da ospite passano all\'account', async () => {
+  await percorso(5, 'G27 1 · Ospite che si registra dopo (Carla): nome, animale, posto e partite da ospite passano all\'account', async () => {
     const prima = ultimo('carla', code);
     const ospiti = await righe(sql`SELECT count(*)::int AS n FROM guest_players`);
     passo(`ospiti scritti dal tavolo prima dell'accesso di Carla: ${ospiti[0].n}`);
     const chiamate = [];
     carla.on('response', async (r) => { if (r.url().endsWith('/api/io/ospite')) chiamate.push({ status: r.status(), corpo: await r.json().catch(() => null) }); });
-    await carla.goto(`${SITO}/#/account`);
-    await entraConCodice(carla, 'carla@esempio.it', { prefisso: '05' });
+    await carla.goto(`${SITO}/#/registrati`);
+    await registrati(carla, CARLA, { prefisso: '05' });
+    await carla.waitForURL(/#\/profilo$/, { timeout: 10000 });
     await carla.waitForSelector('.conto-chi', { timeout: 10000 });
+    assert.match(await carla.textContent('.conto-banner'), /Conferma la tua email/, 'il promemoria della conferma, senza fermare niente');
     for (let i = 0; i < 50 && !chiamate.length; i++) await carla.waitForTimeout(100);
     assert.equal(chiamate.length, 1, 'POST /api/io/ospite');
     assert.equal(chiamate[0].status, 200);
@@ -562,19 +618,35 @@ try {
       for (let i = 0; i < 30 && !conn; i++){ await new Promise((ok) => setTimeout(ok, 100)); conn = [...srv.tables.get(code).conns].find((c) => c.att.utente === carlaId); }
     }
     assert.ok(conn, 'il collegamento di Carla porta il suo account (letto dalla sessione)');
-    assert.equal(ultimo('carla', code).me.seat, prima.me.seat, 'stesso posto anche dopo');
+    // un collegamento nuovo riceve prima la vista senza posto, poi quella con il posto: si aspetta la seconda
+    const sequenza = (ricevuti.get('carla') || []).filter((m) => m.d.t === 'stato' && m.url.includes(`/api/tavoli/${code}/ws`)).slice(-6).map((m) => (m.d.me ? `posto ${m.d.me.seat}` : 'senza posto'));
+    passo(`ultime viste di Carla: ${sequenza.join(' · ')}`);
+    await aspetta('carla', code, (x) => x.me?.seat === prima.me.seat, 8000, 'stesso posto anche dopo');
     await foto(carla, '05e-carla-al-tavolo-con-account');
   });
 
-  await percorso(2, 'Utente registrato che entra e apre un tavolo (Anna dal tablet)', async () => {
+  await percorso(2, 'G27 2, 3 e 9 · Accesso: password sbagliata, poi giusta; il tavolo si apre (Anna dal tablet)', async () => {
     tabletCtx = await contesto(TELEFONO, 'tablet'); tablet = await pagina(tabletCtx);
     await tablet.goto(SITO);
     await tablet.click('.inizio .gioca-home');
     await tablet.click('.catalogo [data-apri="briscola"]');
     await tablet.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
-    await tablet.waitForURL(/#\/account\/tavolo$/);
-    const dopo = await entraConCodice(tablet, 'anna@esempio.it', { prefisso: '02' });
-    assert.notEqual(dopo, 'consensi', 'l\'account c\'è già: niente consensi');
+    await tablet.waitForURL(/#\/accedi$/);
+    // G27 3: la password sbagliata (l'errore resta nella pagina, nessun tavolo)
+    await accedi(tablet, 'anna@esempio.it', 'una password sbagliata');
+    await tablet.waitForSelector('[data-form="conto-accedi"] .errore:not([hidden])');
+    assert.equal((await tablet.textContent('[data-form="conto-accedi"] .errore')).trim(), 'Email o password sbagliate.');
+    assert.match(tablet.url(), /#\/accedi$/);
+    await foto(tablet, '02a-accedi-password-sbagliata');
+    // «Mostra» fa vedere la password scritta
+    await tablet.fill('#conto-password', PASSWORD);
+    await tablet.click('[data-act="conto-mostra"]');
+    assert.equal(await tablet.getAttribute('#conto-password', 'type'), 'text');
+    await foto(tablet, '02b-accedi-mostra-la-password');
+    await tablet.click('[data-act="conto-mostra"]');
+    assert.equal(await tablet.getAttribute('#conto-password', 'type'), 'password');
+    // G27 2 e 9: entra e il tavolo si apre
+    await accedi(tablet, 'anna@esempio.it');
     await tablet.waitForURL(/#\/t\/[A-Z]{5}$/, { timeout: 10000 });
     const c = codiceDi(tablet);
     assert.notEqual(c, code);
@@ -733,7 +805,130 @@ try {
     await foto(anna, '11e-anna-troppi-codici');
   });
 
-  await percorso(4, 'Google e Apple (fornitori finti, solo i loro server)', async () => {
+  await percorso('D', 'G27 6 · Profilo: i dati e le preferenze (Anna dal tablet)', async () => {
+    if (tablet.isClosed()) tablet = await pagina(tabletCtx);   // il percorso 9 chiude la pagina del tablet, non il suo contesto
+    await tablet.goto(`${SITO}/#/`);
+    await tablet.waitForSelector('.chip-entra');
+    assert.equal((await tablet.textContent('.chip-entra')).trim(), 'Profilo', 'da entrati, in alto «Profilo»');
+    await tablet.click('.chip-entra');
+    await tablet.waitForURL(/#\/profilo$/);
+    await tablet.waitForSelector('.conto-chi');
+    assert.match(await tablet.textContent('.conto-chi'), /Anna Rossi[\s\S]*anna@esempio\.it/);
+    assert.equal(await tablet.locator('.conto-banner').count(), 0, 'email confermata: niente promemoria');
+    await foto(tablet, 'D1-profilo', { intera: true });
+    await tablet.click('a[href="#/profilo/dati"]');
+    await tablet.waitForSelector('[data-form="conto-dati"]');
+    assert.equal(await tablet.inputValue('#conto-citta'), 'Bari');
+    await tablet.fill('#conto-citta', 'Lecce');
+    await foto(tablet, 'D2-i-tuoi-dati', { intera: true });
+    await tablet.click('[data-form="conto-dati"] button[type="submit"]');
+    await tablet.waitForURL(/#\/profilo$/);
+    await tablet.waitForSelector('.conto-avviso');
+    assert.match(await tablet.textContent('.conto-avviso'), /Dati salvati\./);
+    assert.equal((await righe(sql`SELECT city FROM users WHERE id = ${annaId}`))[0].city, 'Lecce');
+    // preferenze: le novità via email si spengono
+    await tablet.click('a[href="#/profilo/preferenze"]');
+    await tablet.waitForSelector('[data-form="conto-profilo"]');
+    await foto(tablet, 'D3-preferenze', { intera: true });
+    await tablet.uncheck('[data-form="conto-profilo"] input[name="marketing"]');
+    await tablet.click('[data-form="conto-profilo"] button[type="submit"]');
+    await tablet.waitForURL(/#\/profilo$/);
+    const mk = await righe(sql`SELECT count(*)::int AS n FROM consents WHERE user_id = ${annaId} AND kind = 'marketing' AND withdrawn_at IS NULL`);
+    assert.equal(mk[0].n, 0, 'le novità sono spente');
+    await tablet.click('a[href="#/profilo/email"]');
+    await tablet.waitForSelector('[data-form="conto-email"]');
+    await foto(tablet, 'D4-email');
+    await tablet.goto(`${SITO}/#/profilo/password`);
+    await tablet.waitForSelector('[data-form="conto-cambia"]');
+    await foto(tablet, 'D5-password');
+  });
+
+  await percorso('F', 'G27 7 · Esci e accedi di nuovo (Anna dal tablet): si torna dove si era', async () => {
+    await tablet.goto(`${SITO}/#/profilo`);
+    await tablet.waitForSelector('[data-act="conto-esci"]');
+    await tablet.click('[data-act="conto-esci"]');
+    await tablet.waitForURL(/#\/$/);
+    await tablet.waitForFunction(() => document.querySelector('.chip-entra')?.textContent.trim() === 'Accedi');
+    await foto(tablet, 'F1-uscita');
+    const io = await tablet.evaluate(async () => (await fetch('/api/io')).status);
+    assert.equal(io, 401, 'fuori davvero');
+    // da una pagina qualunque (la scheda della Scopa) ad «Accedi»: dopo l'entrata si torna lì
+    await tablet.goto(`${SITO}/#/gioco/scopa`);
+    await tablet.waitForTimeout(300);
+    await tablet.goto(`${SITO}/#/accedi`);
+    await accedi(tablet, 'anna@esempio.it');
+    await tablet.waitForURL(/#\/gioco\/scopa$/, { timeout: 10000 });
+    await tablet.goto(`${SITO}/#/`);
+    await tablet.waitForFunction(() => document.querySelector('.chip-entra')?.textContent.trim() === 'Profilo');
+    await foto(tablet, 'F2-di-nuovo-dentro');
+  });
+
+  await percorso('P', 'G27 4 · Password dimenticata (Anna da un altro telefono, email confermata: i dati restano): il link, la password nuova, gli altri dispositivi fuori', async () => {
+    const c2Ctx = await contesto(TELEFONO, 'anna2'); const c2 = await pagina(c2Ctx);
+    await c2.goto(`${SITO}/#/accedi`);
+    await c2.click('a[href="#/password-dimenticata"]');
+    await c2.waitForSelector('[data-form="conto-dimenticata"]');
+    await c2.fill('[data-form="conto-dimenticata"] #conto-email', 'anna@esempio.it');
+    const prima = postaInviata.length;
+    await c2.click('[data-form="conto-dimenticata"] button[type="submit"]');
+    await c2.waitForSelector('[data-act="conto-dimenticata-ancora"]');
+    assert.match(await c2.textContent('.conto-avviso'), /Se c’è un account con anna@esempio\.it, tra poco ti arriva un’email/);
+    await foto(c2, 'P1-link-mandato');
+    // un'email che non ha account riceve la stessa risposta e nessuna email
+    const nessuno = await c2.evaluate(async () => (await fetch('/api/auth/request-password-reset', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'nessuno@esempio.it' }) })).status);
+    assert.equal(nessuno, 200);
+    const link = await linkMandatoA('anna@esempio.it', prima, 'nuova-password');
+    assert.ok(!postaInviata.slice(prima).some((m) => m.a === 'nessuno@esempio.it'), 'nessuna email a chi non ha un account');
+    await c2.goto(link.replace(/^https?:\/\/[^/]+/, SITO));
+    await c2.waitForSelector('[data-form="conto-nuova"]');
+    await c2.fill('[data-form="conto-nuova"] #conto-password', 'la mia password nuova');
+    await c2.fill('[data-form="conto-nuova"] #conto-conferma', 'la mia password nuova');
+    await foto(c2, 'P2-nuova-password');
+    await c2.click('[data-form="conto-nuova"] button[type="submit"]');
+    await c2.waitForURL(/#\/accedi$/);
+    assert.match(await c2.textContent('.conto-avviso'), /Password salvata\. Ora accedi con quella nuova\./);
+    await foto(c2, 'P3-password-salvata');
+    // il tablet di Anna con la sessione di prima è fuori
+    const vecchia = await tablet.evaluate(async () => (await fetch('/api/io')).status);
+    assert.equal(vecchia, 401, 'le altre sessioni sono chiuse');
+    await accedi(c2, 'anna@esempio.it', PASSWORD);
+    await c2.waitForSelector('[data-form="conto-accedi"] .errore:not([hidden])');
+    await accedi(c2, 'anna@esempio.it', 'la mia password nuova');
+    await c2.waitForFunction(() => document.querySelector('.chip-entra')?.textContent.trim() === 'Profilo', null, { timeout: 10000 });
+    const [u] = await righe(sql`SELECT last_name, city, email_verified FROM users WHERE id = ${annaId}`);
+    assert.deepEqual(u, { last_name: 'Rossi', city: 'Lecce', email_verified: true }, 'email confermata: la password nuova non tocca i dati');
+    // il link si usa una volta sola
+    await c2.goto(`${SITO}/#/`);
+    await c2.goto(link.replace(/^https?:\/\/[^/]+/, SITO));
+    await c2.waitForSelector('[data-form="conto-nuova"]');
+    await c2.fill('[data-form="conto-nuova"] #conto-password', 'un altra password ancora');
+    await c2.fill('[data-form="conto-nuova"] #conto-conferma', 'un altra password ancora');
+    await c2.click('[data-form="conto-nuova"] button[type="submit"]');
+    await c2.waitForSelector('[data-form="conto-nuova"] .errore:not([hidden])');
+    assert.match(await c2.textContent('[data-form="conto-nuova"] .errore'), /non vale più/);
+    await c2Ctx.close();
+  });
+
+  await percorso('T', 'G27 10 · La TV non mostra mai Accedi, Registrati o il Profilo', async () => {
+    const t2Ctx = await contesto(TV, 'tv3'); const t2 = await pagina(t2Ctx);
+    await t2.goto(SITO);
+    await t2.waitForSelector('.inizio');
+    assert.equal(await t2.locator('.chip-entra').count(), 0, 'in alto niente «Accedi»');
+    await foto(t2, 'T1-tv-inizio');
+    for (const via of ['accedi', 'registrati', 'profilo', 'password-dimenticata', 'account']){
+      await t2.goto(`${SITO}/#/${via}`);
+      await t2.waitForSelector('.conto-perche');
+      assert.match(await t2.textContent('.conto-perche'), /Sulla TV non serve un account\./, via);
+      assert.equal(await t2.locator('form, input[type="password"]').count(), 0, via);
+    }
+    await foto(t2, 'T2-tv-niente-accesso');
+    await t2Ctx.close();
+  });
+
+  await percorso(4, 'G27 · Google e Apple (fornitori finti, solo i loro server), con «Completa i dati»', async () => {
+    // tutte le pagine della prova escono dallo stesso indirizzo (127.0.0.1): dopo i percorsi di prima il limite delle
+    // rotte sensibili (10 al minuto per indirizzo) è pieno. Si aspetta che passi il minuto (nel sito ognuno ha il suo)
+    if (!SOLO) await new Promise((ok) => setTimeout(ok, 61_000));
     // Google: la pagina di Google è finta (torna subito al sito con code e state), lo scambio del codice anche
     const eCtx = await contesto(TELEFONO, 'elena'); const elena = await pagina(eCtx);
     await eCtx.route('https://accounts.google.com/**', (r) => {
@@ -747,10 +942,9 @@ try {
     await elena.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
     await elena.waitForSelector('[data-act="conto-google"]');
     await elena.click('[data-act="conto-google"]');
-    await elena.waitForSelector('[data-form="conto-consensi"]', { timeout: 10000 }).catch(async (e) => { await foto(elena, '04x-google-errore'); console.log('elena è su', elena.url(), (await elena.textContent('body')).slice(0, 300)); throw e; });
-    await foto(elena, '04a-google-consensi');
-    for (const n of ['privacy', 'termini', 'eta']) await elena.check(`[data-form="conto-consensi"] input[name="${n}"]`);
-    await elena.click('[data-form="conto-consensi"] button[type="submit"]');
+    await elena.waitForSelector('[data-form="conto-completa"]', { timeout: 10000 }).catch(async (e) => { await foto(elena, '04x-google-errore'); console.log('elena è su', elena.url(), (await elena.textContent('body')).slice(0, 300)); throw e; });
+    assert.equal(await elena.inputValue('[data-form="conto-completa"] #conto-nome'), 'Elena', 'il nome arriva da Google');
+    await completa(elena, { nome: 'Elena', cognome: 'Neri', nascita: '1995-02-14', nazionalita: 'IT', citta: 'Napoli' }, { prefisso: '04a-google' });
     await elena.waitForURL(/#\/t\/[A-Z]{5}$/, { timeout: 10000 });
     const ce = codiceDi(elena);
     assert.equal(tavolo(ce).proprietario, await idDi('elena@esempio.it'), 'tavolo con gli amici aperto con l\'account Google');
@@ -766,13 +960,13 @@ try {
       return r.fulfill({ status: 200, contentType: 'text/html', body: `<!doctype html><meta name="referrer" content="unsafe-url"><form id="f" method="post" action="${SITO}/api/auth/callback/apple"><input name="code" value="codice-apple"><input name="state" value="${st}"><input name="user" value='{"name":{"firstName":"Franco","lastName":"Bianchi"}}'></form><script>document.getElementById('f').submit()</script>` });
     });
     esterni.prossimo.apple = { sub: 'a-franco-1', email: 'franco@esempio.it', email_verified: 'true' };
-    await franco.goto(`${SITO}/#/account`);
+    await franco.goto(`${SITO}/#/accedi`);
     await franco.waitForSelector('[data-act="conto-apple"]');
     await franco.click('[data-act="conto-apple"]');
-    await franco.waitForSelector('[data-form="conto-consensi"]', { timeout: 10000 });
-    for (const n of ['privacy', 'termini', 'eta']) await franco.check(`[data-form="conto-consensi"] input[name="${n}"]`);
-    await franco.click('[data-form="conto-consensi"] button[type="submit"]');
+    await completa(franco, { nome: 'Franco', cognome: 'Bianchi', nascita: '1970-07-01', nazionalita: 'CH', citta: 'Lugano' });
     await franco.waitForSelector('.conto-chi', { timeout: 10000 });
+    const [fr] = await righe(sql`SELECT name, last_name FROM users WHERE email = 'franco@esempio.it'`);
+    assert.deepEqual(fr, { name: 'Franco', last_name: 'Bianchi' });
     assert.ok(await idDi('franco@esempio.it'), 'account Apple');
     await foto(franco, '04c-apple-dentro');
     await fCtx.close();

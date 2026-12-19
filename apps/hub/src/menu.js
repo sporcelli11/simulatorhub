@@ -16,7 +16,7 @@ import { puntoInfo } from './info.js';
 import { camminoHTML, leggi as leggiCammino, livelloDi } from './cammino.js';
 import { animaleSVG } from './animali.js';
 import { riquadroCamminoHTML, statoAccount } from './premi.js';
-import { contoIo, INFORMATIVA, voceEsterna } from './conto.js';
+import { contoIo, INFORMATIVA, voceEsterna, schermoTV } from './conto.js';
 import { voceSchermoInteroHTML } from './schermo-intero.js';
 
 /** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
@@ -143,13 +143,15 @@ function tondoProfilo(){
   const dentro = animale && animaleSVG(animale) ? `<span class="profilo-pedina g${((colore - 1) % 8) + 1}">${animaleSVG(animale)}</span>` : `<span class="tondo-ico">${ICON.medaglia}</span>`;
   return `<a class="tondo tondo-barra tondo-profilo" href="#/cammino" aria-label="I tuoi progressi: livello ${lv}" data-nav>${dentro}<b class="profilo-livello" aria-hidden="true">${lv}</b></a>`;
 }
-/** G26: con gli account accesi, «Account» in alto accanto al tuo animale (che resta il cammino): porta a «Entra» o,
- *  da entrati, alla pagina dell'account. Senza icona: la freccia è già di «Entra» nel codice del tavolo, qui sotto.
+/** G27: con gli account accesi, in alto accanto al tuo animale (che resta il cammino) c'è «Accedi» finché non sei
+ *  entrato e «Profilo» dopo, come in ogni piattaforma. Mai sulla TV: la TV mostra il tavolo e si entra dal telefono.
  *  Con gli account spenti, niente. */
 function entraAccount(){
-  if (statoAccount() !== 'accesi') return '';
-  contoIo();   // chi è entrato si chiede adesso: la pagina dell'account è pronta al tocco
-  return '<a class="chip chip-entra" href="#/account" data-nav>Account</a>';
+  if (statoAccount() !== 'accesi' || schermoTV()) return '';
+  const io = contoIo();   // chi è entrato si chiede adesso: la pagina è pronta al tocco
+  return io && typeof io === 'object'
+    ? `<a class="chip chip-entra chip-profilo" href="#/profilo" data-nav>${ICON.account}<span>Profilo</span></a>`
+    : `<a class="chip chip-entra" href="#/accedi" data-nav>${ICON.account}<span>Accedi</span></a>`;
 }
 /** Chi sei nella pagina del cammino: la pedina con il tuo animale (se l'hai scelto) e il nome di questo telefono. */
 function chiSono(){
@@ -306,7 +308,7 @@ function menuCome(){
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
     ${sezioneHTML('come-passi', 'In tre passi', `<ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>`)}
     ${sezioneHTML('come-domande', 'Domande', `<div class="domande">${dom.map(([q, a], i) => apribile(`dom-${i}`, q, `<p>${a}</p>`)).join('')}</div>`)}
-    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${statoAccount() === 'accesi' ? link('#/account', 'entra', 'Account') : ''}${link('#/testi/privacy', 'occhio', 'I tuoi dati in breve')}${voceEsterna(INFORMATIVA.completa, 'regole', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button>${voceSchermoInteroHTML('voce-link')}</div>
+    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${statoAccount() === 'accesi' && !schermoTV() ? (typeof contoIo() === 'object' && contoIo() ? link('#/profilo', 'account', 'Profilo') : link('#/accedi', 'account', 'Accedi')) : ''}${link('#/testi/privacy', 'occhio', 'I tuoi dati in breve')}${voceEsterna(INFORMATIVA.completa, 'regole', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button>${voceSchermoInteroHTML('voce-link')}</div>
       <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.</span></p>`)}
     <div class="azione-schermo"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a></div>
   </main></div>`;

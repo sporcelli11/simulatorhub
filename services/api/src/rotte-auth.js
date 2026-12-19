@@ -94,8 +94,8 @@ const controllaPassword = (campo) => async (c) => {
   let volte = 0;
   try { volte = await volteCompromessa(c.corpo[campo], { fetch: c.servizi.fetch }); }
   catch (e){ c.log.avviso('pwned-passwords-non-raggiungibile', { nome: e?.name }); }
-  if (volte > 0) throw errore('dati-non-validi', { campi: [{ campo, messaggio: 'compromessa' }] },
-    'Questa password compare tra quelle rubate ad altri siti: scegline un’altra.');
+  const compromessa = 'Questa password compare tra quelle rubate ad altri siti: scegline un’altra.';
+  if (volte > 0) throw errore('dati-non-validi', { campi: [{ campo, messaggio: compromessa }] }, compromessa);
 };
 
 /** Account bloccato dopo troppe password sbagliate (vale anche per email inesistenti: non si capisce chi c'è). */
@@ -112,7 +112,7 @@ async function contaEsito(c, r, chiave){
 /** Al più 5 email all'ora per lo stesso indirizzo (conferma, password nuova, nuovo indirizzo). */
 async function limiteEmail(c, email){
   const chiave = await chiaveConto('codici', email, c.config.auth.segreto);
-  if (!(await contaUso(c.servizi.db, chiave))){ c.log.avviso('email-troppe'); throw errore('troppe-richieste', { riprovaTra: 3600 }); }
+  if (!(await contaUso(c.servizi.db, chiave))){ c.log.avviso('email-troppe'); throw errore('troppe-richieste', { riprovaTra: 3600 }, 'Hai chiesto troppe email in un’ora: riprova più tardi.'); }
 }
 
 /** Un'email che parte in sottofondo (nel Worker con waitUntil); se non parte lo si scrive nel registro, senza

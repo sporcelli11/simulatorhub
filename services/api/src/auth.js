@@ -82,7 +82,8 @@ export async function prendiPossesso(db, userId, { chiudiSessioni = true, tieniP
     if (chiudiSessioni) await sql`DELETE FROM sessions WHERE user_id = ${userId}`.execute(t);
     await sql`DELETE FROM auth_accounts WHERE user_id = ${userId} AND (${!tieniPassword} OR provider_id <> 'credential')`.execute(t);
     await sql`UPDATE users SET username = NULL, display_username = NULL, name = ${nomeVero}, image = NULL, last_name = NULL, birth_date = NULL,
-              nationality = NULL, city = NULL, email_verified = true, updated_at = now() WHERE id = ${userId}`.execute(t);
+              nationality = NULL, city = NULL, email_verified = true, updated_at = now(),
+              created_at = now() WHERE id = ${userId}`.execute(t);   // un account nuovo: la pulizia conta da qui (7 giorni per i consensi)
     await sql`DELETE FROM consents WHERE user_id = ${userId}`.execute(t);
     await sql`DELETE FROM profiles WHERE user_id = ${userId}`.execute(t);
     await sql`INSERT INTO profiles (user_id, display_name) VALUES (${userId}, ${nomeAlTavolo(nomeVero)})`.execute(t);

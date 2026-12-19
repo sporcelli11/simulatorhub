@@ -1,4 +1,26 @@
 ﻿id,dove,tipo,testo,nuovo,note
+40-giocatore#963c766e,Giocatore · anagrafica,frase,"AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS
+  BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM
+  FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP
+  KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV
+  MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD
+  SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC
+  VE VG VI VN VU WF WS XK YE YT ZA ZM ZW",,
+40-giocatore#68bdf4da,Giocatore · anagrafica,frase,Scrivi il nome.,,
+40-giocatore#7a3aea9c,Giocatore · anagrafica,frase,"Il nome ha al massimo {1} caratteri: lettere, spazi, apostrofo o trattino.",,Lascia {1}: il programma ci mette un valore. {1} = NOME_MAX
+40-giocatore#0e5911fc,Giocatore · anagrafica,frase,Scrivi il cognome.,,
+40-giocatore#5d83a594,Giocatore · anagrafica,frase,"Il cognome ha al massimo {1} caratteri: lettere, spazi, apostrofo o trattino.",,Lascia {1}: il programma ci mette un valore. {1} = NOME_MAX
+40-giocatore#9b0cc760,Giocatore · anagrafica,frase,Scegli la data di nascita.,,
+40-giocatore#4631dbca,Giocatore · anagrafica,frase,"Questa data non va: controlla giorno, mese e anno.",,
+40-giocatore#bfab307b,Giocatore · anagrafica,frase,Per creare un account servono almeno {1} anni. Puoi giocare lo stesso come ospite.,,Lascia {1}: il programma ci mette un valore. {1} = ETA_MINIMA
+40-giocatore#93415ecd,Giocatore · anagrafica,frase,Scegli la nazionalità.,,
+40-giocatore#4eef802d,Giocatore · anagrafica,frase,Scrivi la città.,,
+40-giocatore#daea5531,Giocatore · anagrafica,frase,La città ha al massimo {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = CITTA_MAX
+40-giocatore#b156667d,Giocatore · anagrafica,frase,Scrivi l’email.,,
+40-giocatore#d05e367b,Giocatore · anagrafica,frase,"Scrivi un’email intera, come nome@esempio.it.",,
+40-giocatore#15ff22ed,Giocatore · anagrafica,frase,Scrivi la password.,,
+40-giocatore#0254496a,Giocatore · anagrafica,frase,La password ha almeno {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
+40-giocatore#24a30fb3,Giocatore · anagrafica,frase,La password ha al massimo {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MAX
 40-giocatore#0e3ba829,Giocatore · avatar,etichetta,Volpe,,
 40-giocatore#add13876,Giocatore · avatar,etichetta,Gatto,,
 40-giocatore#c154f7de,Giocatore · avatar,etichetta,Orso,,

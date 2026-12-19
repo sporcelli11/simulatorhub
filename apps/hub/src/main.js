@@ -78,7 +78,7 @@ import { segnaScelta } from './giocatore.js';
 import { mostraReazioni } from './nuvolette.js';
 import { registra as registraCammino, festaHTML, traguardoHTML, leggi as leggiCammino } from './cammino.js';
 import { VISTE_PREMI, schermoPremi, descoinFineHTML, impostaRidisegno, tavoliConAccount, statoPronto } from './premi.js';
-import { VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto, chiediAccount, impostaDopoAccesso, ritornoAccesso, invitoAccountHTML, contoIo, dimenticaAzione } from './conto.js';
+import { VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto, chiediAccount, impostaDopoAccesso, ritornoAccesso, invitoAccountHTML, contoIo, dimenticaAzione, rottaVecchiaAccount, ricordaPagina, schermoTV, PAGINE_PROFILO } from './conto.js';
 import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA } from './abbina.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
@@ -181,7 +181,11 @@ const route = () => {
   if (['entra', 'mazzo', 'come', 'cammino'].includes(h[0])) return { page: 'menu', view: h[0] };
   if (h[0] === 'classifiche') return { page: 'menu', view: 'classifiche', id: h[1] || null, periodo: h[2] || null, chi: h[3] || null };
   if (h[0] === 'sfida') return { page: 'menu', view: h[0] };
-  if (h[0] === 'account') return { page: 'menu', view: 'account', id: h[1] || null };
+  // l'account (G27): Accedi, Registrati, i link delle email, il Profilo; #/account[/…] è la strada di prima
+  if (['accedi', 'registrati', 'password-dimenticata'].includes(h[0])) return { page: 'menu', view: h[0] };
+  if (['nuova-password', 'conferma-email'].includes(h[0])) return { page: 'menu', view: h[0], id: h[1] || '' };
+  if (h[0] === 'profilo') return { page: 'menu', view: 'profilo', id: PAGINE_PROFILO.includes(h[1]) ? h[1] : null };
+  if (h[0] === 'account') return rottaVecchiaAccount(h[1] || null);
   // G26 (abbina.js): la TV aspetta il capotavola con un codice di 4 lettere; il telefono che inquadra il QR della TV
   if (h[0] === 'abbina') return { page: 'abbina' };
   if (h[0] === 'collega' && CODICE_TV_RE.test(h[1] || '')) return { page: 'menu', view: 'collega', code: h[1] };
@@ -259,14 +263,15 @@ async function openTable(extra, { schermo = false, abbina = true } = {}){
   if (schermo){
     // G26: con l'apertura per account la TV non apre tavoli, aspetta il capotavola con un codice (abbina.js)
     if (abbina && (await statoPronto()) === 'accesi' && tavoliConAccount()) return go('#/abbina');
-  } else if (amici && tavoliConAccount() && contoIo() === 'fuori') return chiediAccount({ tipo: 'apri', extra: { ...extra, contro: 'amici' } });
+  } else if (amici && tavoliConAccount() && contoIo() === 'fuori') return schermoTV() ? go('#/abbina') : chiediAccount({ tipo: 'apri', extra: { ...extra, contro: 'amici' } });
   aprendo = true;
   try {
     let code;
     try { code = await createTableOnline(amici || schermo ? 'amici' : 'computer'); }
     catch (e){
       // G26: il server dice che per aprire un tavolo con gli amici serve un account (lui decide, non la pagina)
-      if (e.codice === 'serve-account' && !schermo) return chiediAccount({ tipo: 'apri', extra: { ...extra, contro: 'amici' } });
+      // (la TV non mostra le pagine per entrare: aspetta il capotavola con un codice)
+      if (e.codice === 'serve-account' && !schermo) return schermoTV() ? go('#/abbina') : chiediAccount({ tipo: 'apri', extra: { ...extra, contro: 'amici' } });
       // senza rete, contro il computer, si gioca lo stesso: il tavolo gira in questa pagina (fase 6 della roadmap)
       if (schermo || extra?.contro !== 'computer' || extra.sfida || !senzaRete(e)) throw senzaRete(e) ? new Error('Senza connessione puoi giocare solo contro il computer.') : e;
       azzeraCasa(); code = CODICE_CASA;
@@ -1012,7 +1017,8 @@ function verso(){
 }
 // browser troppo vecchio (controllo in index.html): resta il suo avviso e nessun tavolo si apre
 const vecchio = document.documentElement.hasAttribute('data-vecchio');
-if (!vecchio) addEventListener('hashchange', () => { verso(); enter(route()); });
+// la pagina che si lascia: «Accedi» ci riporta lì dopo l'entrata (conto.js)
+if (!vecchio) addEventListener('hashchange', (e) => { ricordaPagina(new URL(e.oldURL || location.href).hash); verso(); enter(route()); });
 addEventListener('resize', () => { adattaBarra(); adattaColonne(app); segnaScorre(app); });   // il telefono girato: il nome del gioco si rimisura
 if (!vecchio) enter(route());
 if (!vecchio) ritornoAccesso();   // G26: di ritorno da Google o Apple (conto.js)

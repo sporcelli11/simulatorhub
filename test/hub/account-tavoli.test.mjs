@@ -56,10 +56,10 @@ test('/api/stato: l\'apertura per account vale solo con gli account accesi e tav
   assert.equal(tavoliConAccount(), false);
   _imposta({ account: 'accesi', tavoli: 'account' });
   assert.equal(tavoliConAccount(), true);
-  _imposta({ account: 'accesi', accessi: ['codice', 'google'] });
-  assert.deepEqual(['codice', 'password', 'google', 'apple'].map(accessoAcceso), [true, false, true, false]);
+  _imposta({ account: 'accesi', accessi: ['password', 'google'] });
+  assert.deepEqual(['codice', 'password', 'google', 'apple'].map(accessoAcceso), [false, true, true, false]);
   _imposta({ account: 'accesi' });
-  assert.deepEqual(['codice', 'password', 'google', 'apple'].map(accessoAcceso), [true, true, false, false], 'senza elenco: codice e password');
+  assert.deepEqual(['codice', 'password', 'google', 'apple'].map(accessoAcceso), [false, true, false, false], 'senza elenco: solo la password (G27, niente codici)');
   _imposta({ account: 'spenti' });
 });
 
