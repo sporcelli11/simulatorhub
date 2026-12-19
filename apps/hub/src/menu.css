@@ -543,6 +543,11 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-fornitori .ico { width: 1.25rem; height: 1.25rem; flex: none; }
 .conto-modulo .conto-umano { min-height: 4.0625rem; }
 .conto-chi .pedina.conto-pedina { width: 2.5rem; height: 2.5rem; flex: none; }
+/* l'animale del profilo si tocca per cambiarlo (#/profilo/animale): la matita nell'angolo dice che si può */
+.conto-cambia-animale { position: relative; display: block; flex: none; border-radius: 50%; }
+.conto-cambia-animale:focus-visible { outline: 2px solid var(--oro, #F2B33D); outline-offset: 2px; }
+.conto-chi .conto-matita { position: absolute; right: -.25rem; bottom: -.25rem; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--oro, #F2B33D); color: var(--inchiostro-900, #10231d); }
+.conto-chi .conto-matita svg { width: .75rem; height: .75rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .conto-chi .link { margin-left: auto; }
 .conto-voci { margin: 1rem 0; }
 .conto-uscite { margin-top: 1rem; }

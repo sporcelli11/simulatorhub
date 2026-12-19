@@ -830,6 +830,18 @@ try {
     assert.match(await tablet.textContent('.conto-chi'), /Anna Rossi[\s\S]*anna@esempio\.it/);
     assert.equal(await tablet.locator('.conto-banner').count(), 0, 'email confermata: niente promemoria');
     await foto(tablet, 'D1-profilo', { intera: true });
+    // toccando l'animale si cambia (Sergio, 19/12/2026): «Il tuo animale», un tocco sul gufo, «Salva», di nuovo nel profilo
+    await tablet.click('.conto-cambia-animale');
+    await tablet.waitForURL(/#\/profilo\/animale$/);
+    await tablet.waitForSelector('[data-form="conto-animale"]');
+    await tablet.click('[data-form="conto-animale"] [data-act="animale"][data-id="gufo"]');
+    await foto(tablet, 'D1b-il-tuo-animale', { intera: true });
+    await tablet.click('[data-form="conto-animale"] button[type="submit"]');
+    await tablet.waitForURL(/#\/profilo$/);
+    await tablet.waitForSelector('.conto-avviso');
+    assert.match(await tablet.textContent('.conto-avviso'), /Animale salvato\./);
+    assert.equal((await righe(sql`SELECT avatar FROM profiles WHERE user_id = ${annaId}`))[0].avatar, 'gufo');
+    await foto(tablet, 'D1c-animale-salvato');
     await tablet.click('a[href="#/profilo/dati"]');
     await tablet.waitForSelector('[data-form="conto-dati"]');
     assert.equal(await tablet.inputValue('#conto-citta'), 'Bari');

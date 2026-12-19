@@ -1074,6 +1074,7 @@
 07-account#f27d6a4d,Account,frase,Il server non risponde.,,
 07-account#f360775c,Account,etichetta,Riprova,,
 07-account#a51a8793,Account,frase,"<b>Conferma la tua email.</b> Ti abbiamo mandato un link a {1}. Finché non la confermi, le partite non entrano nelle statistiche.",,"Lascia {1}: il programma ci mette un valore. {1} = esc(io.utente.email || '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#33061a4b,Account,voce per lettore di schermo,Cambia l’animale,,"si sente, non si vede: parole intere, niente sigle"
 07-account#d91bed8a,Account,etichetta,I tuoi dati,,compare 2 volte
 07-account#b96737ee,Account,etichetta,Preferenze,,compare 2 volte
 07-account#353f54ed,Account,etichetta,Dispositivi collegati,,compare 2 volte
@@ -1082,7 +1083,7 @@
 07-account#0f701479,Account,etichetta,Esci,,compare 2 volte
 07-account#ff2ae212,Account,frase,Esci da tutti i dispositivi,,compare 2 volte
 07-account#4741731c,Account,frase,Gli altri vedono solo il nome al tavolo e l’animale (in Preferenze).,,
-07-account#c5965db5,Account,pulsante,Salva,,pulsante: al massimo 2 parole | compare 3 volte
+07-account#c5965db5,Account,pulsante,Salva,,pulsante: al massimo 2 parole | compare 4 volte
 07-account#3e803c6f,Account,frase,L’email di adesso è <b>{1}</b>.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(io.utente?.email || '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
 07-account#57ecaf04,Account,pulsante,Cambia l’email,,pulsante: al massimo 2 parole
 07-account#104bc15d,Account,frase,Ti mandiamo un link all’email nuova: l’email cambia quando lo tocchi. Il vecchio indirizzo riceve un avviso.,,
@@ -1090,7 +1091,7 @@
 07-account#0ac85966,Account,frase,Esci dagli altri dispositivi,,
 07-account#54fb2913,Account,etichetta,Password di adesso,,
 07-account#499d2240,Account,etichetta,Conferma password nuova,,
-07-account#c1b71085,Account,etichetta,Il tuo animale,,
+07-account#c1b71085,Account,etichetta,Il tuo animale,,compare 2 volte
 07-account#a45eebfc,Account,frase,Voglio ricevere via email le novità di Desco,,
 07-account#a5ca3482,Account,frase,Il tuo nome al tavolo,,
 07-account#386a0d2b,Account,frase,L’elenco non arriva. Riprova tra poco.,,
@@ -1135,7 +1136,7 @@
 07-account#7bce1657,Account,frase,Il link non è partito. Riprova.,,
 07-account#78726be0,Account,frase,Password salvata. Ora accedi con quella nuova.,,
 07-account#ff7d9503,Account,frase,Il link non vale più: dura un’ora e si usa una volta sola. Chiedine uno nuovo.,,
-07-account#9b01a5c1,Account,frase,Non è andata. Riprova.,,compare 10 volte
+07-account#9b01a5c1,Account,frase,Non è andata. Riprova.,,compare 11 volte
 07-account#29321a57,Account,frase,Per continuare accetta i termini e conferma di aver letto l’informativa.,,
 07-account#2816816d,Account,frase,Dati salvati.,,
 07-account#53e18b88,Account,frase,È già la tua email.,,
@@ -1149,6 +1150,8 @@
 07-account#b0a53fa3,Account,frase,"Il nome al tavolo ha al massimo 16 caratteri, senza < e >.",,
 07-account#8cecca30,Account,frase,Le preferenze sulle email non sono salvate. Riprova.,,
 07-account#461a3d6f,Account,frase,Preferenze salvate.,,
+07-account#548c8455,Account,frase,Tocca un animale.,,
+07-account#f3932f7b,Account,frase,Animale salvato.,,
 07-account#c46a92ca,Account,frase,"Scrivi CANCELLA, tutto maiuscolo.",,
 07-account#bd2c83ae,Account,frase,Account cancellato.,,
 07-account#4fd49da7,Account,avviso,Il file non arriva. Riprova tra poco.,,

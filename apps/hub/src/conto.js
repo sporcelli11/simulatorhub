@@ -31,7 +31,7 @@ export { PASSWORD_MIN };
 /** Le pagine dell'account (main.js le manda qui). */
 export const VISTE_CONTO = new Set(['accedi', 'registrati', 'password-dimenticata', 'nuova-password', 'conferma-email', 'profilo', 'testi']);
 /** Le pagine dentro #/profilo/<id>. */
-export const PAGINE_PROFILO = Object.freeze(['dati', 'email', 'password', 'preferenze', 'dispositivi', 'cancella']);
+export const PAGINE_PROFILO = Object.freeze(['dati', 'email', 'password', 'preferenze', 'animale', 'dispositivi', 'cancella']);
 /** La strada vecchia #/account[/id] (G26) → la rotta nuova. */
 export function rottaVecchiaAccount(id){
   if (id === 'tavolo') return { page: 'menu', view: 'accedi' };
@@ -387,7 +387,7 @@ function profiloHTML(io){
   const voce = (href, ico, testo, extra = '') => (href ? `<a class="voce-link" href="${href}" data-nav>${ICON[ico]}<span>${testo}</span></a>` : `<button class="voce-link" type="button" ${extra}>${ICON[ico]}<span>${testo}</span></button>`);
   const intero = [u.nome, u.cognome].filter(Boolean).join(' ') || nomeDi(io);
   return `${esito()}${bannerConferma(io)}
-    <div class="conto-chi">${pedina}<span class="conto-chi-nome"><b>${esc(intero)}</b><small>${esc(u.email || '')}</small></span></div>
+    <div class="conto-chi"><a class="conto-cambia-animale" href="#/profilo/animale" data-nav aria-label="Cambia l’animale">${pedina}<span class="conto-matita" aria-hidden="true">${ICON.matita}</span></a><span class="conto-chi-nome"><b>${esc(intero)}</b><small>${esc(u.email || '')}</small></span></div>
     ${riquadroCamminoHTML({ suAccount: true })}
     <div class="voci-link conto-voci">${voce('#/profilo/dati', 'account', 'I tuoi dati')}${voce('#/profilo/email', 'busta', 'Email')}${haPassword(io) ? voce('#/profilo/password', 'lucchetto', 'Password') : ''}${voce('#/profilo/preferenze', 'matita', 'Preferenze')}${voce('#/profilo/dispositivi', 'telefono', 'Dispositivi collegati')}${voce('', 'regole', 'Scarica i tuoi dati', 'data-act="conto-dati"')}${voce('#/profilo/cancella', 'chiudi', 'Cancella l’account')}</div>
     <p class="altri-link conto-uscite">${link('conto-esci', 'Esci')}${link('conto-esci-tutti', 'Esci da tutti i dispositivi')}</p>`;
@@ -416,6 +416,11 @@ function preferenzeHTML(io){
     <label class="spunta"><input type="checkbox" name="marketing"${io.novita ? ' checked' : ''}> <span>Voglio ricevere via email le novità di Desco</span></label>
     ${errore}<button class="btn" type="submit">Salva</button></form>`;
 }
+/** Toccando l'animale del profilo (Sergio, 19/12/2026): la griglia degli animali e i colori, poi «Salva». Il colore
+ *  resta sul telefono e si salva al tocco, come in Preferenze; l'animale va anche sull'account. */
+const animaleHTML = (io) => `<form class="conto-modulo" data-form="conto-animale" novalidate>
+    ${sceltaGiocatoreHTML({ animale: animaleDi(io), colore: savedColore() })}
+    ${errore}<button class="btn" type="submit">Salva</button></form>`;
 function leggiSessioni(){
   if (s.sessioni !== undefined) return;
   s.sessioni = null;
@@ -466,7 +471,7 @@ const informativaCompleta = () => `<p class="nota conto-contatto">Per domande su
       <div class="voci-link conto-completa">${voceEsterna(INFORMATIVA.completa, 'occhio', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}</div>`;
 
 const TITOLI = { accedi: 'Accedi', registrati: 'Registrati', 'password-dimenticata': 'Password dimenticata', 'nuova-password': 'Nuova password', 'conferma-email': 'Conferma email', profilo: 'Profilo' };
-const SOTTO = { dati: 'I tuoi dati', email: 'Email', password: 'Password', preferenze: 'Preferenze', dispositivi: 'Dispositivi collegati', cancella: 'Cancelli l’account?' };
+const SOTTO = { dati: 'I tuoi dati', email: 'Email', password: 'Password', preferenze: 'Preferenze', animale: 'Il tuo animale', dispositivi: 'Dispositivi collegati', cancella: 'Cancelli l’account?' };
 
 /** Da entrati, «Accedi» e «Registrati» non servono: prima i dati che mancano, poi il profilo. */
 function giaDentro(io){
@@ -510,6 +515,7 @@ export function schermoConto(r = {}){
   if (sotto === 'email') return { key: 'fermo:profilo:email', html: pagina(SOTTO.email, emailHTML(io), '#/profilo') };
   if (sotto === 'password' && haPassword(io)) return { key: 'fermo:profilo:password', html: pagina(SOTTO.password, passwordHTML(), '#/profilo') };
   if (sotto === 'preferenze') return { key: 'fermo:profilo:preferenze', html: pagina(SOTTO.preferenze, preferenzeHTML(io), '#/profilo') };
+  if (sotto === 'animale') return { key: 'fermo:profilo:animale', html: pagina(SOTTO.animale, animaleHTML(io), '#/profilo') };
   if (sotto === 'dispositivi') return { key: 'menu:profilo:dispositivi', html: pagina(SOTTO.dispositivi, dispositiviHTML(), '#/profilo') };
   if (sotto === 'cancella') return { key: `fermo:profilo:cancella:${s.rientra}`, html: pagina(SOTTO.cancella, cancellaHTML(io), '#/profilo') };
   return { key: 'menu:profilo', html: pagina('Profilo', profiloHTML(io), s.daDove || '#/') };
@@ -746,6 +752,20 @@ export function moduloConto(f, err){
       s.avviso = 'Preferenze salvate.'; s.avvisoDa = 0;
       vai('#/profilo');
     })().catch(muto);
+    return true;
+  }
+  if (tipo === 'conto-animale'){
+    const scelto = f.querySelector('[data-act="animale"][aria-checked="true"]')?.dataset.id || savedAnimale();
+    if (!scelto) return no('Tocca un animale.');
+    chiama('/api/io/profilo', { avatar: scelto }, 'PATCH').then((r) => {
+      fine();
+      if (r.status === 401) return fuori();
+      if (r.status !== 200) return dalServer(r, 'Non è andata. Riprova.');
+      saveAnimale(scelto);
+      if (dentro()) s.io.profilo = r.d?.profilo || { ...s.io.profilo, avatar: scelto };
+      s.avviso = 'Animale salvato.'; s.avvisoDa = 0;
+      vai('#/profilo');
+    }).catch(muto);
     return true;
   }
   if (tipo === 'conto-cancella'){
