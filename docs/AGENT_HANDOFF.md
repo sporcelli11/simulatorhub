@@ -3120,3 +3120,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   circolo e per motivo, livelli, traguardi, prodotti e diritti; negozio, acquisti, abbonamenti e pubblicità scritti come
   spenti. Nessun pagamento, nemmeno di prova, e nessuna rotta che cambia valute (una prova lo controlla). Documento
   `docs/backoffice/10-valute.md`. Con questa fase le nove fasi del piano sono fatte.
+
+- Passo 149 (20/12, mattina). **Opinioni a fine partita** (richiesta di Sergio). Una partita su tre, al massimo ogni tre
+  giorni, il telefono o il computer chiede «Com'è andata?» (Bene / Non bene e una frase facoltativa;
+  `apps/hub/src/opinione.js`, aggancio in `main.js` a fine partita). `POST /api/opinioni` senza dati su chi la manda,
+  frase ripulita (tabella `feedback`, migrazione 0016, 365 giorni). Sezione «Opinioni» nella console con filtri, CSV e
+  «Togli». Documento `docs/backoffice/11-opinioni.md`. Da pubblicare solo con il sì di Sergio; poi «migra».
