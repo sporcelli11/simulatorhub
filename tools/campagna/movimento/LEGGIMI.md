@@ -38,6 +38,14 @@ Fuori dal repository: `web/` con `lib.js`, le pagine (`scena.html` si chiama `in
 `node_modules/three`), `p.woff2` (Parkinsans da `node_modules/@fontsource-variable/parkinsans`), `a/logo.svg` (da
 `apps/hub/src/icons.js`), e accanto `src/` con gli script. In `web/` gira `python3 -m http.server 8123`.
 
+## Catture con il dominio (20/12/2026)
+
+`DOMINIO=1 node cattura3.mjs …` e `cattura4.mjs`: il sito in locale si apre come il vecchio indirizzo della produzione
+(`dominio.mjs`, https con un certificato fatto al momento), così il QR e il link di «Invita» portano a desco.games come
+sul sito vero. Tutte le catture mettono già la scelta nel riquadro dei cookie («Rifiuta»), se no il riquadro copre i
+pulsanti. In `adt.html` il punto di «Estrai» è misurato sulle catture del 20/12 (sotto la cartella): se la pagina del
+banco cambia, si rimisura (il tocco deve cadere sul pulsante, come nei film).
+
 ## Regole
 
 - Nessuna schermata si disegna o si ritocca a mano: dentro TV e telefoni ci sono solo catture del sito.

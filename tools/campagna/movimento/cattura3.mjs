@@ -6,14 +6,17 @@ const REPO = '/home/user/simulatorhub/';
 const { startDevServer } = await import(REPO + 'services/signal/src/dev-server.js');
 const require = createRequire(REPO + 'x.js'); const pw = require('playwright');
 const OUT = process.argv[2];
-const srv = await startDevServer({ port: 0 }); const base = srv.url;
+// DOMINIO=1: il sito in locale si apre come «simulatorhub.esempio.workers.dev» (porta 80), il vecchio indirizzo della
+// produzione: così QR e link d'invito dicono desco.games come sul sito vero (apps/hub/src/indirizzo.js)
+const DOMINIO = !!process.env.DOMINIO; const dom = await import(new URL('./dominio.mjs', import.meta.url));
+const srv = await startDevServer({ port: 0 }); const base = DOMINIO ? (await dom.apri(Number(new URL(srv.url).port))).base : srv.url;
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/proxy/i.test(k)));
-const browser = await pw.chromium.launch({ env });
+const browser = await pw.chromium.launch({ env, args: DOMINIO ? dom.argomenti() : [] });
 const att = (p, ms) => p.waitForTimeout(ms);
 const meta = { giocate: [] };
 async function pagina(){
-  const ctx = await browser.newContext({ locale: 'it-IT', reducedMotion: 'reduce', viewport: { width: 400, height: 860 }, deviceScaleFactor: 4, isMobile: true, hasTouch: true, userAgent: pw.devices['Pixel 7'].userAgent });
-  await ctx.addInitScript(() => { try { localStorage.setItem('desco.aiuto.posti', '9'); localStorage.setItem('desco.aiuto.trascina', '1'); } catch {} });
+  const ctx = await browser.newContext({ locale: 'it-IT', reducedMotion: 'reduce', ignoreHTTPSErrors: true, viewport: { width: 400, height: 860 }, deviceScaleFactor: 4, isMobile: true, hasTouch: true, userAgent: pw.devices['Pixel 7'].userAgent });
+  await ctx.addInitScript(() => { try { localStorage.setItem('desco.consenso', JSON.stringify({ v: 2, scelta: 'no', giorno: '2026-12-20' })); localStorage.setItem('desco.aiuto.posti', '9'); localStorage.setItem('desco.aiuto.trascina', '1'); } catch {} });
   await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.tv-passo small, .invita-codice span { visibility: hidden !important }'; document.head.appendChild(s); }));
   return ctx.newPage();
 }

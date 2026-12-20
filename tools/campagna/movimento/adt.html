@@ -26,7 +26,9 @@ TV_T.slice(0, 5).forEach((t, j) => suono(t, 'colpo', { vol: .3, f: 140 + j * 15 
 [E1, E2].forEach((t, j) => { suono(t - .08, 'tocco'); suono(t, 'arrivo', { f: [659, 784][j] }); });
 suono(FINE_T, 'accordo'); suono(FINE_T, 'colpo', { vol: .5, f: 80 });
 suono(FINE - .1, 'fruscio', { d: .5, f0: 3000, f1: 300, vol: .22 }); suono(CHIUDE, 'fine');
-const ESTRAI = [200, 600];
+// «Estrai» del banco, in pixel CSS del telefono (400×860), misurato sulle catture del 20/12: sotto la cartella, più in
+// basso quando c'è «Leggi agli altri». Il primo tocco cade sulla schermata dopo 15 numeri, il secondo su quella dopo 20.
+const ESTRAI = [200, 741], ESTRAI2 = [200, 809];
 // decorazioni di Natale (senza albero): neve leggera, filo di lucine in alto, stelline che brillano
 const tex = (f, w = 64, h = 64) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const tNeve = tex((x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
@@ -71,7 +73,7 @@ D.pagina((t) => {
     p.g.position.set(lerp(SLOT[i], SLOT[i] * .3, att), lerp(-4.6, -1.35, su) - giu * 4 - att * .2, .35 + att);
     p.g.rotation.set(lerp(-.22, -.06, att) + (1 - su) * .8, Math.sin(t * .9 + i) * .04, (i - 1.5) * -.03 * (1 - att)); p.g.scale.setScalar(lerp(1.62, 2.1, att));
     D.mostra(p.schermi, t, TEL_T);
-    if (i === 0) { D.tocco(p.an, t, E1 - .1, ...suTel(...ESTRAI)); if (t > E2 - .3) D.tocco(p.an, t, E2 - .1, ...suTel(...ESTRAI)); }
+    if (i === 0) { D.tocco(p.an, t, E1 - .1, ...suTel(...ESTRAI)); if (t > E2 - .3) D.tocco(p.an, t, E2 - .1, ...suTel(...ESTRAI2)); }
   });
   corsa.forEach((m, i) => { const t0 = CORSA + i * .17, k = seg(t, t0, t0 + .17); m.visible = t >= t0 && t < t0 + .17; m.position.set(0, .35, 1.5); m.scale.setScalar(Math.min(.62, 2.7 / m.userData.w) * lerp(1.18, 1, out(k))); });
   D.chiusura(t, CHIUDE);

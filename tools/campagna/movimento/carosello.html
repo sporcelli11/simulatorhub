@@ -76,7 +76,7 @@ p.sotto { position: absolute; left: 80px; right: 80px; font-weight: 600; font-si
 
 <div class="s" id="s6">
   <div class="num">6/7</div>
-  <h1><b>28</b> giochi<br>della tradizione.</h1>
+  <h1><b>29</b> giochi<br>della tradizione.</h1>
   <div class="giochi" id="giochi"></div>
   <p class="sotto" style="top:1225px; font-size:38px">In due, in tanti o da solo contro il computer.</p>
 </div>
@@ -91,7 +91,7 @@ p.sotto { position: absolute; left: 80px; right: 80px; font-weight: 600; font-si
 </div>
 
 <script type="module">
-const G = ['Briscola','Scopa','Burraco','Scala 40','Tressette','Scopone','Rubamazzo','Ramino','Tombola','Cucù','Sette e mezzo','Mercante in fiera','Asino','Trentuno','Gioco dell’oca','Quiz delle feste','Nomi, cose, città','Mimi','Briscola chiamata','Cirulla','Scopa a 15','Traversone','Solitario','Dama','Scacchi','Domino','Backgammon','Diecimila'];
+const G = ['Briscola','Scopa','Burraco','Scala 40','Tressette','Scopone','Rubamazzo','Ramino','Tombola','Cucù','Sette e mezzo','Mercante in fiera','Asino','Trentuno','Gioco dell’oca','Cavadduzzu','Quiz delle feste','Nomi, cose, città','Mimi','Briscola chiamata','Cirulla','Scopa a 15','Traversone','Solitario','Dama','Scacchi','Domino','Backgammon','Diecimila'];
 document.getElementById('giochi').innerHTML = G.map((g, i) => `<span class="${i < 4 ? 'c' : ''}">${g}</span>`).join('');
 document.querySelector('#fine .logo').innerHTML = await (await fetch('a/logo.svg')).text();
 const s = new URLSearchParams(location.search).get('s') || '1';

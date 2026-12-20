@@ -3143,3 +3143,13 @@ della scena (punti da `tocchi.py`), in due tocchi; i telefoni entrano con `scher
 Marta tolti i primi 0,75 s (telefono mosso, verde sul bordo). La scena del «Scopa!» resta quella di prima (in questa
 partita il Nonno non fa scopa). File privato: `/mnt/project-files/campagna/film1-rifatto-19-12/desco-film1-ne-manca-una-v2.mp4`.
 Non verificato: lo deve guardare Sergio.
+
+### Passo 144 · 20/12/2026 · Film 3, carosello e annunci rifatti a 0 crediti (ripresa-19-12)
+
+Sergio ha approvato il film 1 v2 e ha detto sì a rifare gli altri montaggi persi. Fatti con partite vere registrate oggi
+(sito di oggi: Tombola con il tabellone grande, 29 giochi): film 3 «Il tabellone» (scene Higgsfield del 18/12 sera, voci
+del 19/12, Chiara fa ambo con il 43); carosello di spiegazione 7 schede (29 giochi con il Cavadduzzu, QR che porta a
+desco.games con `DOMINIO=1`); annunci «mazzo», «da lontano», «Natale con la Tombola» (tocco spostato su «Estrai»).
+Non rifatto di proposito: l'annuncio «A Natale si gioca a carte» con la Briscola (Sergio il 18/12: a Natale si mostra la
+Tombola). File privati: `/mnt/project-files/campagna/film3-rifatto-20-12/` e `animazioni-rifatte-20-12/`. Da Sergio:
+il giudizio su film 3, carosello e annunci. Non verificato: telefoni veri, dentro Instagram e TikTok.
