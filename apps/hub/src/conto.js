@@ -100,7 +100,8 @@ export function testoPer(id, account = statoAccount()){
 }
 /** «Google», «Apple» o «Google o Apple» quando il server li ha accesi, altrimenti ''. */
 function fornitoriAccesi(){
-  return [['google', 'Google'], ['apple', 'Apple']].filter(([id]) => accessoAcceso(id)).map(([, n]) => n).join(' o ');
+  const n = FORNITORI.filter(([id]) => accessoAcceso(id)).map(([, x]) => x);
+  return n.length > 1 ? `${n.slice(0, -1).join(', ')} o ${n.at(-1)}` : (n[0] || '');
 }
 /** Che cosa arriva da Google e Apple (auth.js: identificativo, email, nome di battesimo; niente foto, token non salvati). */
 export function rigaFornitori(nomi){
@@ -193,8 +194,10 @@ function riprendi(io){
 }
 /** Gli errori del ritorno da Google e Apple (/?accesso=errore&error=<codice>, 08-api.md §3.1). */
 export function testoErroreOAuth(codice){
-  if (codice === 'account_not_linked') return 'Accedi con email e password, poi collega Google dal profilo.';
-  if (codice === 'collega_dal_profilo') return 'Accedi con email e password e collega Apple dal profilo.';
+  // un account con la stessa email c'è già e il fornitore non ha confermato l'email (Facebook), o è l'email nascosta
+  // di Apple: non si collega da solo. Si entra con la password (o con «Password dimenticata?»)
+  if (codice === 'account_not_linked' || codice === 'collega_dal_profilo') return 'C’è già un account con questa email. Accedi con email e password.';
+  if (codice === 'email_not_found') return 'Il tuo account non ci ha dato l’email. Registrati con email e password.';
   return 'Non è andata: riprova.';
 }
 /** All'apertura della pagina (main.js): il ritorno da Google o Apple. Con un errore «Accedi» lo dice; senza, si legge
@@ -290,14 +293,18 @@ const consensiHTML = ({ novita = true } = {}) => `<div class="conto-campo" data-
  *  e sotto il modulo con email e password, che resta sempre (G27). Lo stesso pulsante serve per entrare e per
  *  registrarsi: chi arriva la prima volta completa i dati e i consensi dopo («Completa i tuoi dati»). */
 function fornitori(){
-  const b = [['google', 'Google'], ['apple', 'Apple']].filter(([id]) => accessoAcceso(id));
+  const b = FORNITORI.filter(([id]) => accessoAcceso(id));
   return b.length ? `<div class="conto-fornitori">${b.map(([id, nome]) => `<button class="btn conto-${id}" type="button" data-act="conto-${id}">${FORNITORE[id]}<span>Continua con ${nome}</span></button>`).join('')}</div><p class="conto-oppure"><span>oppure con l’email</span></p>` : '';
 }
-// i segni dei due fornitori come chiedono le loro regole: la «G» a quattro colori su un pulsante bianco
+// nell'ordine dei pulsanti: Google, Facebook (pubblico più grande, richiesta del 20/12/2026), Apple
+const FORNITORI = [['google', 'Google'], ['facebook', 'Facebook'], ['apple', 'Apple']];
+// i segni dei fornitori come chiedono le loro regole: la «G» a quattro colori su un pulsante bianco
 // (developers.google.com/identity/branding-guidelines) e la mela bianca su un pulsante nero (Apple, Human Interface
-// Guidelines, «Sign in with Apple»); il nome è scritto accanto
+// Guidelines, «Sign in with Apple»); la «f» bianca su blu #1877F2 (Meta, linee guida del marchio Facebook); il nome è
+// scritto accanto
 const FORNITORE = {
   google: '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+  facebook: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>',
   apple: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.5 4.5 0 0 0-3.5-1.9c-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8a4.8 4.8 0 0 0-4 2.4c-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8 2.1-1.2 2.9-2.4a10 10 0 0 0 1.3-2.7 4.2 4.2 0 0 1-2.4-4zM14 5.6A4.2 4.2 0 0 0 15 2.5a4.3 4.3 0 0 0-2.8 1.5 4 4 0 0 0-1 3c1.1 0 2.1-.5 2.8-1.4z"/></svg>',
 };
 /** G26: perché serve l'account, e le strade senza: sedersi al tavolo di un altro, il computer. */

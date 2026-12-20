@@ -18,7 +18,7 @@
 // Dati minimi dei fornitori: l'identificativo (account_id) e l'email; nome = solo il nome di battesimo, niente foto;
 // i token di Google e Apple non si salvano (non chiamiamo le loro API).
 import { betterAuth } from 'better-auth';
-import { getSessionFromCtx } from 'better-auth/api';
+import { getSessionFromCtx, createEmailVerificationToken } from 'better-auth/api';
 import { sql } from 'kysely';
 import { improntaPassword, verificaPassword, PASSWORD_MIN, PASSWORD_MAX } from './password.js';
 import { emailConferma, emailNuovaPassword, leggiGettoneEmail } from './email.js';
@@ -132,6 +132,12 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
   const https = config.auth.url.startsWith('https:');
   const fidati = [config.auth.url, ...config.origini, ...(config.auth.apple ? ['https://appleid.apple.com'] : [])];
 
+  async function mandaConferma(user, token){
+    const cambio = leggiGettoneEmail(token)?.requestType === 'change-email-verification';
+    await postino.invia({ a: user.email, tipo: cambio ? 'nuovo-indirizzo' : 'conferma-email',
+      ...emailConferma(`${config.auth.url}/#/conferma-email/${token}`, { cambio, nome: user.name, giorni: DURATE.linkEmailGiorni }) });
+  }
+
   return betterAuth({
     appName: 'Desco',
     baseURL: config.auth.url,
@@ -215,16 +221,19 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
       expiresIn: DURATE.linkEmailGiorni * 86400,
       // anche qui il link porta a una pagina di Desco (#/conferma-email/<gettone>), che chiama GET /api/auth/verify-email
       // e dice com'è andata. Stesso link per la registrazione e per il nuovo indirizzo (il gettone dice quale)
-      async sendVerificationEmail({ user, token }){
-        const cambio = leggiGettoneEmail(token)?.requestType === 'change-email-verification';
-        await postino.invia({ a: user.email, tipo: cambio ? 'nuovo-indirizzo' : 'conferma-email',
-          ...emailConferma(`${config.auth.url}/#/conferma-email/${token}`, { cambio, nome: user.name, giorni: DURATE.linkEmailGiorni }) });
-      },
+      sendVerificationEmail: ({ user, token }) => mandaConferma(user, token),
     },
     socialProviders: {
       ...(config.auth.google ? { google: {
         clientId: config.auth.google.clientId, clientSecret: config.auth.google.clientSecret, prompt: 'select_account',
         mapProfileToUser: (p) => ({ name: primoNome(p.given_name || p.name), image: null }),
+      } } : {}),
+      // Facebook (richiesta di Sergio del 20/12/2026): non dice se l'email è confermata, quindi per Better Auth non lo
+      // è. L'account nuovo riceve il link di conferma come chi si registra con la password (hook qui sotto), e non si
+      // collega mai da solo a un account che c'è già con la stessa email (account_not_linked)
+      ...(config.auth.facebook ? { facebook: {
+        clientId: config.auth.facebook.clientId, clientSecret: config.auth.facebook.clientSecret, fields: ['first_name'],
+        mapProfileToUser: (p) => ({ name: primoNome(p.first_name || String(p.name || '').trim().split(/\s+/)[0]), image: null }),
       } } : {}),
       ...(config.auth.apple ? { apple: {
         clientId: config.auth.apple.clientId, clientSecret: config.auth.apple.clientSecret,
@@ -250,6 +259,13 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
           if (stato.consensi) await db.insertInto('consents').values(righeConsensi(user.id, stato.consensi))
             .onConflict((oc) => oc.columns(['user_id', 'kind', 'version']).doNothing()).execute();
           stato.eventi.push({ kind: 'registrazione', user_id: user.id, detail: { modo: modoDa(ctx?.path) } });
+          // arrivato da un fornitore che non conferma l'email (Facebook): il link di conferma, come dopo «Registrati»
+          if (!user.emailVerified && String(ctx?.path || '').startsWith('/callback/')){
+            try {
+              const gettone = await createEmailVerificationToken(ctx?.context?.secret || config.auth.segreto, user.email, undefined, DURATE.linkEmailGiorni * 86400, { userId: user.id });
+              await mandaConferma(user, gettone);
+            } catch (e){ log.avviso('conferma-email', { messaggio: String(e?.message || e).slice(0, 200) }); }
+          }
         },
       } },
       // un account sospeso dalla console non tiene sessioni nuove (password giusta, Google, Apple): la sessione appena

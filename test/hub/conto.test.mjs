@@ -579,8 +579,9 @@ test('G26: a fine partita, da ospite e con gli account accesi, l’invito a crea
 
 test('G26: il ritorno da Google o Apple con un errore dice che cosa fare', async () => {
   const { testoErroreOAuth } = await import('../../apps/hub/src/conto.js');
-  assert.match(testoErroreOAuth('account_not_linked'), /collega Google/);
-  assert.match(testoErroreOAuth('collega_dal_profilo'), /collega Apple/);
+  assert.match(testoErroreOAuth('account_not_linked'), /C’è già un account con questa email\. Accedi con email e password\./);
+  assert.match(testoErroreOAuth('collega_dal_profilo'), /C’è già un account con questa email/);
+  assert.match(testoErroreOAuth('email_not_found'), /Registrati con email e password/);
   assert.equal(testoErroreOAuth('state_mismatch'), 'Non è andata: riprova.');
 });
 
@@ -734,5 +735,12 @@ test('Google acceso: l’informativa dice che cosa arriva da Google e i termini 
   assert.ok(sez.punti.includes('Se entri con Google, valgono anche le loro condizioni.'));
   _imposta({ account: 'accesi', accessi: ['password', 'google', 'apple'] });
   assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google o Apple/);
+  _imposta({ account: 'accesi', accessi: ['password', 'google', 'facebook'] });
+  assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google o Facebook/);
+  _impostaConto({ io: 'fuori' });
+  const tre = schermoConto({ view: 'accedi' }).html;
+  assert.match(tre, /data-act="conto-google"[\s\S]*data-act="conto-facebook"[\s\S]*Continua con Facebook[\s\S]*data-form="conto-accedi"/, 'Facebook sotto Google, prima del modulo');
+  _imposta({ account: 'accesi', accessi: ['password', 'google', 'facebook', 'apple'] });
+  assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google, Facebook o Apple/);
   spegni();
 });

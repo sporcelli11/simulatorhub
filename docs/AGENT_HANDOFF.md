@@ -3130,3 +3130,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `ACCESSI: "password,google"` in `wrangler.jsonc` e la pubblicazione con il via di Sergio, e Google OAuth in Iubenda.
   Apple per ora no (99 $ l'anno, segreto da rifare ogni 6 mesi, il sito non è nell'App Store). Ramo
   `claude/project-thread-h14py5`. Non provato con Google vero.
+- Passo 150 (20/12). **«Continua con Facebook» sotto Google** (Sergio sì al consiglio del coordinatore; Discord no).
+  `facebook` in `METODI_ACCESSO`, segreti `FACEBOOK_CLIENT_ID` e `FACEBOOK_CLIENT_SECRET`, pulsante blu #1877F2.
+  Facebook non dice se l'email è confermata: l'account nuovo riceve il link di conferma (hook in `auth.js`) e non si
+  collega da solo a un account con la stessa email. Errori del ritorno riscritti («C'è già un account con questa
+  email», «Il tuo account non ci ha dato l'email»: prima rimandavano a un «collega dal profilo» che non esiste). Non
+  provato con Facebook vero né con il database (manca una prova db per Facebook).

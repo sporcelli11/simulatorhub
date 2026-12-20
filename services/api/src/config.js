@@ -18,7 +18,7 @@ export const AMBIENTI = Object.freeze(['sviluppo', 'prova', 'staging', 'produzio
 export const FORNITORI_EMAIL = Object.freeze(['registro', 'cloudflare']);
 /** Modi di entrare, accesi uno per uno con ACCESSI. G27 (18/12/2026): email e password, come in ogni piattaforma; Google
  *  e Apple solo come strade in più, se un giorno si accendono. Il codice di 6 cifre via email (G10) non c'è più. */
-export const METODI_ACCESSO = Object.freeze(['password', 'google', 'apple']);
+export const METODI_ACCESSO = Object.freeze(['password', 'google', 'facebook', 'apple']);
 /** Chiavi di prova ufficiali di Turnstile (passano sempre): solo sviluppo e prove. */
 export const TURNSTILE_PROVA = Object.freeze({ sito: '1x00000000000000000000AA', segreto: '1x0000000000000000000000000000000AA' });
 const CHIAVE_DI_PROVA = /^[123]x0{10,}[A-F]{2}$/;
@@ -130,7 +130,9 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
     if (!accessi.includes('password')) problemi.push('ACCESSI deve comprendere password: email e password sono il modo di entrare principale (G27)');
     const google = coppia(env, 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', problemi);
     const apple = coppia(env, 'APPLE_CLIENT_ID', 'APPLE_CLIENT_SECRET', problemi);
+    const facebook = coppia(env, 'FACEBOOK_CLIENT_ID', 'FACEBOOK_CLIENT_SECRET', problemi);
     if (accessi.includes('google') && !google) problemi.push('ACCESSI comprende google: servono GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET');
+    if (accessi.includes('facebook') && !facebook) problemi.push('ACCESSI comprende facebook: servono FACEBOOK_CLIENT_ID e FACEBOOK_CLIENT_SECRET');
     if (accessi.includes('apple') && !apple) problemi.push('ACCESSI comprende apple: servono APPLE_CLIENT_ID e APPLE_CLIENT_SECRET');
 
     auth = Object.freeze({
@@ -140,6 +142,7 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
       segretoSfida,
       accessi: Object.freeze(accessi.filter((m) => METODI_ACCESSO.includes(m))),
       google: accessi.includes('google') && google ? Object.freeze({ clientId: google[0], clientSecret: google[1] }) : null,
+      facebook: accessi.includes('facebook') && facebook ? Object.freeze({ clientId: facebook[0], clientSecret: facebook[1] }) : null,
       apple: accessi.includes('apple') && apple ? Object.freeze({ clientId: apple[0], clientSecret: apple[1], bundleId: testo(env.APPLE_APP_BUNDLE_ID) || null }) : null,
     });
 

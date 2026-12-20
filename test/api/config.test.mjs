@@ -91,6 +91,9 @@ test('config: in Node serve DATABASE_URL; Google e Apple solo in coppia', () => 
   const c = leggiConfig({ ...node, DATABASE_URL: 'postgres://a@b/c', ACCESSI: 'password,google', GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' }, { runtime: 'node' });
   assert.deepEqual({ ...c.auth.google }, { clientId: 'g', clientSecret: 's' });
   assert.equal(c.auth.apple, null);
+  assert.equal(c.auth.facebook, null);
+  const f = leggiConfig({ ...node, DATABASE_URL: 'postgres://a@b/c', ACCESSI: 'password,facebook', FACEBOOK_CLIENT_ID: 'f', FACEBOOK_CLIENT_SECRET: 's' }, { runtime: 'node' });
+  assert.deepEqual({ ...f.auth.facebook }, { clientId: 'f', clientSecret: 's' });
   assert.match(problemi({ ...node, DATABASE_URL: 'mysql://x' }, { runtime: 'node' }).join(), /DATABASE_URL/);
 });
 
@@ -160,9 +163,10 @@ test('config: modi di entrare accesi uno per uno; Google e Apple solo con le cre
   assert.deepEqual([...leggiConfig(svil).auth.accessi], ['password']);                    // predefinito (G27)
   assert.match(problemi({ ...svil, ACCESSI: 'password,codice' }).join(), /codice via email è stato tolto con G27/);
   assert.match(problemi({ ...svil, ACCESSI: 'google', GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' }).join(), /deve comprendere password/);
-  assert.match(problemi({ ...svil, ACCESSI: 'password,facebook' }).join(), /facebook/);
+  assert.match(problemi({ ...svil, ACCESSI: 'password,discord' }).join(), /discord/);
   assert.match(problemi({ ...svil, ACCESSI: 'google' }).join(), /GOOGLE_CLIENT_ID/);
   assert.match(problemi({ ...svil, ACCESSI: 'apple' }).join(), /APPLE_CLIENT_ID/);
+  assert.match(problemi({ ...svil, ACCESSI: 'password,facebook' }).join(), /FACEBOOK_CLIENT_ID/);
   const g = leggiConfig({ ...svil, GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' });
   assert.equal(g.auth.google, null, 'credenziali presenti ma Google non acceso');
 });
