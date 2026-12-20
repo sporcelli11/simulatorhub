@@ -37,6 +37,7 @@ export const ERRORI = Object.freeze({
   'vietato': [403, 'Non hai il permesso per farlo.'],
   'consensi-mancanti': [403, 'Prima accetta l’informativa e i termini.'],
   'bloccato': [429, 'Troppi tentativi sbagliati: riprova più tardi.'],
+  'account-sospeso': [403, 'Questo account è sospeso. Per sapere perché scrivi a privacy@desco.games.'],
   'riverifica': [403, 'Per sicurezza conferma di nuovo chi sei.'],
   'password-sbagliata': [403, 'La password è sbagliata.'],
   'dati-mancanti': [403, 'Prima completa i tuoi dati.'],

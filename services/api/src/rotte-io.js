@@ -128,7 +128,11 @@ async function daiConsensi(c){
 /** GET /api/io/dati · tutti i miei dati in un file JSON (diritto di accesso e portabilità). Niente impronte delle
  * password, niente token, niente impronte degli IP: sono dati di sicurezza, non dati che servono a chi li chiede. */
 async function esporta(c){
-  const { db } = c.servizi, id = c.utente.id;
+  return json(await datiDellUtente(c.servizi.db, c.utente.id), 200, { 'content-disposition': 'attachment; filename="desco-i-miei-dati.json"' });
+}
+
+/** Tutti i dati di un utente, come li riceve lui con «Scarica i miei dati» (li usa anche la console). */
+export async function datiDellUtente(db, id){
   const q = (s) => s.execute(db).then((r) => r.rows);
   const [utente, accessi, sessioni, profilo, consensi, ruoli, statistiche, partite, eventi, progressi, descoin, traguardi, diritti] = await Promise.all([
     q(sql`SELECT email, email_verified, name, last_name, to_char(birth_date, 'YYYY-MM-DD') AS birth_date, sex, nationality, city, username, display_username, created_at, updated_at FROM users WHERE id = ${id}`),
@@ -145,32 +149,40 @@ async function esporta(c){
     q(sql`SELECT achievement_id, match_id, achieved_at FROM user_achievements WHERE user_id = ${id} ORDER BY achieved_at`),
     q(sql`SELECT product_id, source, granted_at, expires_at FROM entitlements WHERE user_id = ${id} ORDER BY granted_at`),
   ]);
-  const dati = { esportato: new Date().toISOString(), utente: utente[0], accessi, sessioni, profilo: profilo[0] || null, consensi, ruoli, statistiche, partite, eventiDiSicurezza: eventi,
+  return { esportato: new Date().toISOString(), utente: utente[0], accessi, sessioni, profilo: profilo[0] || null, consensi, ruoli, statistiche, partite, eventiDiSicurezza: eventi,
     progressi: progressi[0] || null, descoin, traguardi, diritti };
-  return json(dati, 200, { 'content-disposition': 'attachment; filename="desco-i-miei-dati.json"' });
 }
 
-/** DELETE /api/io · cancella l'account. Serve la password (chi trova un telefono sbloccato non cancella l'account);
- * un account senza password (Google, Apple) scrive CANCELLA e deve essere entrato da meno di 10 minuti. Le partite
- * restano senza il nome (posto anonimo), tutto il resto se ne va (cascata nel database). */
-async function cancella(c){
-  const { db } = c.servizi, u = c.utente, segreto = c.config.auth.segreto;
-  const giusta = await passwordGiusta(db, u.id, c.corpo.password);
-  if (giusta === false) throw errore('password-sbagliata');
-  if (giusta === null && (c.corpo.conferma !== 'CANCELLA' || !sessioneFresca(c.sessione))) throw errore('riverifica', { minuti: DURATE.frescaMinuti });
+/** Cancella davvero un account (lo usa anche la console): blocchi e codici, l'utente con tutto ciò che è suo (cascata
+ * nel database; le partite restano con il posto anonimo) e la riga del registro delle cancellazioni.
+ * → la riga del registro (l'impronta, non l'id). */
+export async function cancellaUtente(db, u, config){
+  const segreto = config.auth.segreto;
   const chiavi = await Promise.all([
     chiaveConto('accesso', u.email, segreto), chiaveConto('codici', u.email, segreto),
     ...(u.username ? [chiaveConto('accesso', u.username, segreto)] : []),
   ]);
   // nel registro delle cancellazioni solo l'impronta con chiave dell'id: se si ripristina un backup, l'account si
   // cancella di nuovo (tools/db/ripristina.sh)
-  const registro = await rigaRegistro(u.id, c.config.auth.chiaveCancellazioni);
+  const registro = await rigaRegistro(u.id, config.auth.chiaveCancellazioni);
   await db.transaction().execute(async (t) => {
     await togliCodici(t, u.id);
     await sql`DELETE FROM login_throttle WHERE key_hash = ANY(${chiavi})`.execute(t);
     await sql`DELETE FROM users WHERE id = ${u.id}`.execute(t);
     await sql`INSERT INTO deletion_log (user_hmac, key_id) VALUES (${registro.user_hmac}, ${registro.key_id}) ON CONFLICT DO NOTHING`.execute(t);
   });
+  return registro;
+}
+
+/** DELETE /api/io · cancella l'account. Serve la password (chi trova un telefono sbloccato non cancella l'account);
+ * un account senza password (Google, Apple) scrive CANCELLA e deve essere entrato da meno di 10 minuti. Le partite
+ * restano senza il nome (posto anonimo), tutto il resto se ne va (cascata nel database). */
+async function cancella(c){
+  const { db } = c.servizi, u = c.utente;
+  const giusta = await passwordGiusta(db, u.id, c.corpo.password);
+  if (giusta === false) throw errore('password-sbagliata');
+  if (giusta === null && (c.corpo.conferma !== 'CANCELLA' || !sessioneFresca(c.sessione))) throw errore('riverifica', { minuti: DURATE.frescaMinuti });
+  await cancellaUtente(db, u, c.config);
   c.servizi.evento('account_cancellato', null);
   c.log.info('account-cancellato');
   // il cookie della sessione non vale più (la sessione è cancellata): lo si toglie anche dal browser

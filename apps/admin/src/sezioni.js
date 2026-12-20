@@ -9,7 +9,8 @@ export const SEZIONI = [
     operazioni: [{ testo: 'Scarica le statistiche (CSV)' }, { testo: 'Campagne e provenienza' }, { testo: 'Account attivi e ritorno' }] },
   { id: 'giochi', titolo: 'Giochi', segno: '♠', attiva: true, disegna: giochi,
     operazioni: [{ testo: 'Metti in pausa un gioco' }, { testo: 'Nascondi un gioco' }, { testo: 'Cambia nome o frase di un gioco' }] },
-  { id: 'account', titolo: 'Account e ospiti', segno: '☺', fase: 4 },
+  { id: 'account', titolo: 'Account', segno: '☺', attiva: true, disegna: account,
+    operazioni: [{ testo: 'Cerca un account' }, { testo: 'Sospendi un account' }, { testo: 'Scarica i dati di un account' }, { testo: 'Cancella un account' }, { testo: 'Scarica gli account (CSV)' }] },
   { id: 'tavoli', titolo: 'Tavoli e partite', segno: '▣', fase: 5 },
   { id: 'impostazioni', titolo: 'Impostazioni', segno: '⚙', fase: 6 },
   { id: 'errori', titolo: 'Errori', segno: '!', fase: 7 },
@@ -306,6 +307,144 @@ async function giochi(){
   }
   await carica();
   return el('div.blocco', {}, testa('Giochi', 'Che cosa si vede nel catalogo di Desco e che cosa si gioca.'), corpo);
+}
+
+// --- Account ---------------------------------------------------------------------------------------------------------
+
+const FILTRI_ACCOUNT = [['tutti', 'Tutti'], ['nuovi', 'Nuovi in 7 giorni'], ['da-confermare', 'Email da confermare'], ['sospesi', 'Sospesi']];
+const NOMI_CONSENSI = { privacy: 'Informativa', termini: 'Termini', marketing: 'Novità per email' };
+const NOMI_MODI_ACCESSO = { credential: 'password', google: 'Google', apple: 'Apple' };
+const ESITI = { vinto: 'vinta', perso: 'persa', pari: 'pari' };
+const giornoBreve = (v) => (v ? new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(v)) : '–');
+
+async function account(){
+  const filtri = { q: '', filtro: 'tutti', pagina: 1 };
+  const corpo = el('div'), tessere = el('div.tessere');
+  const qs = (extra = {}) => new URLSearchParams(Object.entries({ ...filtri, ...extra }).filter(([, v]) => v !== '' && v != null)).toString();
+  let attesa;
+  const cerca = el('input.campo', { type: 'search', placeholder: 'Email, nome al tavolo o codice', 'aria-label': 'Cerca un account',
+    on: { input: (e) => { clearTimeout(attesa); attesa = setTimeout(() => { filtri.q = e.target.value.trim(); filtri.pagina = 1; carica(); }, 300); } } });
+  const filtro = el('select.campo', { 'aria-label': 'Quali account', on: { change: (e) => { filtri.filtro = e.target.value; filtri.pagina = 1; carica(); } } },
+    FILTRI_ACCOUNT.map(([v, t]) => el('option', { value: v }, t)));
+
+  async function carica(){
+    try {
+      const r = await api(`/api/admin/utenti?${qs()}`);
+      tessere.replaceChildren(tessera('Account', r.totali.tutti, [['email da confermare', r.totali.daConfermare], ['sospesi', r.totali.sospesi]]));
+      corpo.replaceChildren(
+        tabella([
+          { titolo: 'Account', valore: (u) => el('div', {}, el('strong', {}, u.nome || '–'), el('div.tenue', {}, u.email)) },
+          { titolo: 'Registrato', valore: (u) => giornoBreve(u.registrato) },
+          { titolo: 'Email', valore: (u) => (u.confermato ? 'confermata' : el('span.stato.rifiutato', {}, 'da confermare')) },
+          { titolo: 'Ultimo giorno', valore: (u) => giornoBreve(u.ultimoGiorno) },
+          { titolo: 'Partite', valore: (u) => numero(u.partite), classe: 'num' },
+          { titolo: 'Stato', valore: (u) => (u.sospeso ? el('span.stato.errore', {}, 'sospeso') : el('span.stato.ok', {}, 'attivo')) },
+          { titolo: '', valore: (u) => el('button.btn.piccolo.secondario', { type: 'button', on: { click: () => scheda(u.id) } }, 'Apri') },
+        ], r.utenti, { vuota: filtri.q ? 'Nessun account con questa ricerca.' : 'Nessun account.' }),
+        el('div.pagine', {},
+          el('button.btn.secondario.piccolo', { type: 'button', disabled: filtri.pagina <= 1, on: { click: () => { filtri.pagina--; carica(); } } }, 'Indietro'),
+          el('span', {}, `Pagina ${filtri.pagina}`),
+          el('button.btn.secondario.piccolo', { type: 'button', disabled: !r.altre, on: { click: () => { filtri.pagina++; carica(); } } }, 'Avanti')));
+    } catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+
+  async function scheda(id){
+    let u;
+    try { u = await api(`/api/admin/utenti/${encodeURIComponent(id)}`); } catch (e){ avviso(testoErrore(e), 'errore'); return; }
+    const d = el('dialog.dialogo.largo', { 'aria-label': 'Scheda dell’account' });
+    const chiudi = () => { d.close(); d.remove(); };
+    const dopo = async (messaggio) => { avviso(messaggio); chiudi(); await carica(); };
+    const fai = async (f) => { try { await f(); } catch (e){ avviso(testoErrore(e), 'errore'); } };
+    const riga = (k, v) => el('div.coppia', {}, el('span.tenue', {}, k), el('span', {}, v));
+    const azioni = el('div.azioni',
+      {},
+      el('button.btn.secondario', { type: 'button', on: { click: () => fai(async () => {
+        const dati = await api(`/api/admin/utenti/${encodeURIComponent(id)}/dati`);
+        const url = URL.createObjectURL(new Blob([JSON.stringify(dati, null, 2)], { type: 'application/json' }));
+        const a = el('a', { href: url, download: `desco-dati-${id.slice(0, 8)}.json` }); document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        avviso('Dati scaricati.');
+      }) } }, 'Scarica i dati'),
+      el('button.btn.secondario', { type: 'button', disabled: !u.sessioni.attive, on: { click: () => fai(async () => {
+        if (!(await conferma({ titolo: 'Far uscire questo account da tutti i dispositivi?', testo: 'Il giocatore rientra con la sua password o con Google o Apple.', azione: 'Fai uscire', pericolo: false }))) return;
+        await api(`/api/admin/utenti/${encodeURIComponent(id)}/esci`, { metodo: 'POST', corpo: {} });
+        await dopo('Fatto: l’account è uscito da tutti i dispositivi.');
+      }) } }, 'Fai uscire'),
+      u.sospeso
+        ? el('button.btn', { type: 'button', on: { click: () => fai(async () => {
+          await api(`/api/admin/utenti/${encodeURIComponent(id)}/riattiva`, { metodo: 'POST', corpo: {} });
+          await dopo('Account riattivato.');
+        }) } }, 'Riattiva')
+        : el('button.btn.pericolo', { type: 'button', on: { click: () => sospendiConMotivo(u, dopo, fai) } }, 'Sospendi'),
+      el('button.btn.pericolo', { type: 'button', on: { click: () => fai(async () => {
+        if (!(await conferma({ titolo: 'Cancellare questo account?', testo: 'Si cancellano l’account, il profilo, i progressi e i Descoin. Le partite restano senza il nome. Non si torna indietro.', azione: 'Cancella', scrivi: u.email }))) return;
+        await api(`/api/admin/utenti/${encodeURIComponent(id)}`, { metodo: 'DELETE', corpo: { conferma: u.email } });
+        await dopo('Account cancellato.');
+      }) } }, 'Cancella'),
+      el('button.btn.secondario', { type: 'button', on: { click: chiudi } }, 'Chiudi'));
+    d.append(
+      el('h2', {}, u.profilo?.nome || 'Account senza profilo'),
+      el('p.tenue', {}, u.email),
+      u.sospeso ? el('p.banda', {}, `Sospeso ${quando(u.sospeso)}${u.motivo ? `: ${u.motivo}` : ''}.`) : null,
+      el('div.griglia-due', {},
+        el('div', {},
+          riga('Registrato', quando(u.registrato)),
+          riga('Email', u.confermato ? 'confermata' : 'da confermare'),
+          riga('Entra con', u.modi.map((m) => NOMI_MODI_ACCESSO[m] || m).join(', ') || '–'),
+          riga('Maggiorenne', u.maggiorenne == null ? 'non detto' : u.maggiorenne ? 'sì' : 'no'),
+          riga('Dispositivi collegati', numero(u.sessioni.attive)),
+          riga('Livello e Descoin', u.progressi ? `${numero(u.progressi.xp)} punti esperienza · ${numero(u.progressi.descoin)} Descoin` : '–'),
+          riga('Ruoli', u.ruoli.join(', ') || 'giocatore'),
+          riga('Codice', u.id)),
+        el('div', {},
+          el('h3', {}, 'Consensi'),
+          u.consensi.length ? u.consensi.map((x) => riga(`${NOMI_CONSENSI[x.tipo] || x.tipo} (${x.versione})`, x.ritirato ? `ritirato ${giornoBreve(x.ritirato)}` : `dato ${giornoBreve(x.dato)}`)) : el('p.tenue', {}, 'Nessuno.'))),
+      el('h3', {}, 'Giochi'),
+      tabella([
+        { titolo: 'Gioco', valore: (s) => s.nome }, { titolo: 'Giocate', valore: (s) => numero(s.giocate), classe: 'num' },
+        { titolo: 'Vinte', valore: (s) => numero(s.vinte), classe: 'num' }, { titolo: 'Ultima', valore: (s) => giornoBreve(s.ultima) },
+      ], u.statistiche, { vuota: 'Nessuna partita scritta.' }),
+      el('h3', {}, 'Ultime partite'),
+      tabella([
+        { titolo: 'Quando', valore: (p) => quando(p.finita) }, { titolo: 'Gioco', valore: (p) => p.nome },
+        { titolo: 'Posti', valore: (p) => numero(p.posti), classe: 'num' }, { titolo: 'Esito', valore: (p) => ESITI[p.esito] || '–' },
+      ], u.partite, { vuota: 'Nessuna.' }),
+      el('h3', {}, 'Eventi di sicurezza'),
+      tabella([{ titolo: 'Quando', valore: (e) => quando(e.quando) }, { titolo: 'Evento', valore: (e) => e.tipo.replace(/_/g, ' ') }], u.eventi, { vuota: 'Nessuno.' }),
+      azioni);
+    d.addEventListener('cancel', (e) => { e.preventDefault(); chiudi(); });
+    document.body.append(d);
+    d.showModal();
+  }
+
+  function sospendiConMotivo(u, dopo, fai){
+    const motivo = el('input.campo', { type: 'text', maxLength: 200, placeholder: 'Per esempio: nomi offensivi al tavolo' });
+    const si = el('button.btn.pericolo', { type: 'button' }, 'Sospendi');
+    const no = el('button.btn.secondario', { type: 'button' }, 'Annulla');
+    const d = el('dialog.dialogo', {}, el('h2', {}, 'Sospendere questo account?'),
+      el('p', {}, 'Il giocatore esce da tutti i dispositivi e non può più entrare finché non lo riattivi. I suoi dati restano.'),
+      el('label.etichetta', {}, 'Perché (lo vedi solo tu)', motivo), el('div.azioni', {}, no, si));
+    const chiudi = () => { d.close(); d.remove(); };
+    no.addEventListener('click', chiudi);
+    d.addEventListener('cancel', (e) => { e.preventDefault(); chiudi(); });
+    si.addEventListener('click', () => fai(async () => {
+      if (!motivo.value.trim()){ avviso('Scrivi il motivo.', 'errore'); return; }
+      await api(`/api/admin/utenti/${encodeURIComponent(u.id)}/sospendi`, { metodo: 'POST', corpo: { motivo: motivo.value.trim() } });
+      chiudi();
+      await dopo('Account sospeso.');
+    }));
+    document.body.append(d);
+    d.showModal();
+    motivo.focus();
+  }
+
+  await carica();
+  return el('div.blocco', {},
+    testa('Account', 'Chi ha un account su Desco. Gli ospiti non si tracciano, quindi qui non ci sono.',
+      el('button.btn.secondario', { type: 'button', on: { click: () => scarica(`/api/admin/utenti?${qs({ formato: 'csv', pagina: '' })}`, 'account.csv').catch((e) => avviso(testoErrore(e), 'errore')) } }, 'Scarica CSV')),
+    tessere,
+    el('div.filtri', {}, cerca, filtro),
+    el('section.riquadro', {}, corpo));
 }
 
 // --- Registro --------------------------------------------------------------------------------------------------------

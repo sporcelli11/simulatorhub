@@ -3052,3 +3052,11 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `applicaImpostazioni` in `games/catalog.js`); il tavolo rifiuta partite nuove di un gioco in pausa e lascia finire
   quelle in corso. Documento `docs/backoffice/04-giochi.md`. Prove: unità verdi, 67 del database, e2e della console con
   il catalogo del sito. Serve «migra» dopo la pubblicazione. Non verificato sul sito vero.
+
+- Passo 143 (20/12, notte). **Backoffice, fase 4: account dei giocatori.** Sezione «Account»: elenco con ricerca e
+  filtri, CSV, scheda con i soli dati che servono, scarica i dati (con la passkey), sospendi con motivo e riattiva, fai
+  uscire da tutti i dispositivi, cancella (email scritta per intero e passkey; stessa funzione del giocatore,
+  `cancellaUtente`). Migrazione 0011 (`users.suspended_at`, `suspended_reason`); un account sospeso non tiene sessioni
+  nuove (`auth.js`, `session.create.after`) e con la password giusta riceve «account sospeso». Documento
+  `docs/backoffice/05-utenti.md`. Prove: unità verdi, database verdi, e2e della console. Serve «migra». Non verificato
+  sul sito vero.

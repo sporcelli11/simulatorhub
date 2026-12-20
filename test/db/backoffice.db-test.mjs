@@ -311,3 +311,60 @@ test('giochi: pausa, nascosto, nome, frase, ordine ed etichetta dalla console; /
     assert.deepEqual(voce.dettaglio, { campi: ['state'], prima: { state: 'acceso' }, dopo: { state: 'pausa' } });
   } finally { await a.chiudi(); }
 });
+
+test('account: elenco, ricerca, scheda, sospensione (niente accessi nuovi), uscita, dati e cancellazione con conferma; registro', async () => {
+  const a = await ambiente();
+  try {
+    const anna = a.browser(), bruno = a.browser();
+    await registraConLink(anna, 'anna@esempio.it', { nome: 'Anna' });
+    await registraConLink(bruno, 'bruno@esempio.it', { nome: 'Bruno', conferma: false });
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await b.json('/api/admin/utenti')).status, 401);
+    assert.equal((await attiva(b, aut)).status, 200);
+    let r = (await b.json('/api/admin/utenti')).corpo;
+    assert.deepEqual(r.totali, { tutti: 2, daConfermare: 1, sospesi: 0 });
+    assert.deepEqual(r.utenti.map((u) => u.email).sort(), ['anna@esempio.it', 'bruno@esempio.it']);
+    assert.deepEqual((await b.json('/api/admin/utenti?q=ANNA')).corpo.utenti.map((u) => u.email), ['anna@esempio.it']);
+    assert.deepEqual((await b.json('/api/admin/utenti?q=%25')).corpo.utenti, [], 'il % si cerca come carattere');
+    assert.deepEqual((await b.json('/api/admin/utenti?filtro=da-confermare')).corpo.utenti.map((u) => u.email), ['bruno@esempio.it']);
+    const id = r.utenti.find((u) => u.email === 'anna@esempio.it').id;
+    const s = (await b.json(`/api/admin/utenti/${id}`)).corpo;
+    assert.equal(s.email, 'anna@esempio.it');
+    assert.equal(s.maggiorenne, true);
+    assert.equal(s.sessioni.attive, 1);
+    assert.equal('birth_date' in s || 'nascita' in s || 'citta' in s, false, 'niente dati che non servono');
+    assert.equal((await b.json('/api/admin/utenti/non-esiste')).status, 404);
+    // sospensione: fuori subito, la password giusta non riapre
+    const azione = (p, corpo = {}, metodo = 'POST') => b.json(`/api/admin/utenti/${id}${p}`, { metodo, corpo, intestazioni: ADMIN });
+    assert.equal((await azione('/sospendi', {})).status, 400, 'serve il motivo');
+    assert.equal((await azione('/sospendi', { motivo: 'Nomi offensivi' })).status, 200);
+    assert.equal((await anna.json('/api/io')).status, 401);
+    const prova = await a.browser().json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'una frase lunga e mia' } });
+    assert.equal(prova.status, 403);
+    assert.equal(prova.corpo.errore, 'account-sospeso');
+    assert.equal((await a.browser().json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'sbagliata del tutto' } })).status, 401, 'con la password sbagliata non si sa che è sospeso');
+    assert.deepEqual((await b.json('/api/admin/utenti?filtro=sospesi')).corpo.utenti.map((u) => u.email), ['anna@esempio.it']);
+    assert.equal((await azione('/riattiva')).status, 200);
+    const dentro = a.browser();
+    assert.equal((await dentro.json('/api/auth/sign-in/email', { metodo: 'POST', corpo: { email: 'anna@esempio.it', password: 'una frase lunga e mia' } })).status, 200);
+    assert.equal((await azione('/esci')).corpo.chiuse, 1);
+    assert.equal((await dentro.json('/api/io')).status, 401);
+    // dati e cancellazione: conferma con la passkey recente
+    const vecchia = Date.now() - 10 * 60_000;
+    await a.t.admin(`UPDATE admin_sessions SET confirmed_at = to_timestamp(${vecchia / 1000})`);
+    assert.equal((await b.json(`/api/admin/utenti/${id}/dati`)).corpo.errore, 'riverifica');
+    assert.equal((await conferma(b, aut)).status, 200);
+    const dati = (await b.json(`/api/admin/utenti/${id}/dati`)).corpo;
+    assert.equal(dati.utente.email, 'anna@esempio.it');
+    assert.equal((await azione('', { conferma: 'bruno@esempio.it' }, 'DELETE')).status, 400);
+    assert.equal((await azione('', { conferma: 'Anna@esempio.it' }, 'DELETE')).status, 200);
+    assert.equal((await a.t.admin(`SELECT count(*)::int AS n FROM users WHERE email = 'anna@esempio.it'`)).rows[0].n, 0);
+    assert.equal((await a.t.admin(`SELECT count(*)::int AS n FROM deletion_log`)).rows[0].n, 1);
+    const reg = (await b.json('/api/admin/registro?azione=utente')).corpo.voci;
+    const cancellato = reg.find((v) => v.azione === 'utente.cancellato');
+    assert.equal(cancellato.oggetto, 'cancellazione');
+    assert.notEqual(cancellato.idOggetto, id, 'nel registro resta l’impronta, non il codice');
+    assert.ok(reg.some((v) => v.azione === 'utente.sospeso') && reg.some((v) => v.azione === 'utente.cancellazione-rifiutata' && v.esito === 'rifiutato'));
+    assert.equal(JSON.stringify(reg).includes('anna@esempio.it'), false, 'mai l’email nel registro');
+  } finally { await a.chiudi(); }
+});

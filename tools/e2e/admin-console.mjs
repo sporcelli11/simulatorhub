@@ -127,6 +127,26 @@ try {
   await page.selectOption('select[aria-label="Stato di Scopa"]', 'acceso');
   await page.getByText('Scopa è di nuovo acceso.').waitFor();
 
+  passo('account: ricerca, scheda, sospensione e riattivazione');
+  await db.admin(`INSERT INTO profiles (user_id, display_name, avatar) VALUES ('utente-e2e-1', 'Anna', 'gatto'), ('utente-e2e-2', 'Bruno', 'cane') ON CONFLICT DO NOTHING`);
+  await page.click('a.voce[data-id="account"]');
+  await page.getByRole('heading', { name: 'Account', level: 1 }).waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('.riquadro .tabella tbody tr').length === 2);
+  await page.fill('input[aria-label="Cerca un account"]', 'anna');
+  await page.waitForFunction(() => document.querySelectorAll('.riquadro .tabella tbody tr').length === 1);
+  await page.screenshot({ path: `${OUT}09-account.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Apri' }).click();
+  await page.getByRole('heading', { name: 'Anna', level: 2 }).waitFor();
+  await page.getByRole('button', { name: 'Sospendi' }).click();
+  await page.fill('input[placeholder^="Per esempio"]', 'Prova della console');
+  await page.locator('dialog').last().getByRole('button', { name: 'Sospendi' }).click();
+  await page.getByText('Account sospeso.').waitFor();
+  await page.getByRole('button', { name: 'Apri' }).click();
+  await page.getByText('Sospeso oggi').waitFor();
+  await page.screenshot({ path: `${OUT}10-scheda-account.png` });
+  await page.getByRole('button', { name: 'Riattiva' }).click();
+  await page.getByText('Account riattivato.').waitFor();
+
   passo('sicurezza: accesso aperto e passkey');
   await page.click('a.voce[data-id="sicurezza"]');
   await page.getByRole('heading', { name: 'Sicurezza' }).waitFor();

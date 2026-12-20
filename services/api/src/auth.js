@@ -248,6 +248,14 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
           stato.eventi.push({ kind: 'registrazione', user_id: user.id, detail: { modo: modoDa(ctx?.path) } });
         },
       } },
+      // un account sospeso dalla console non tiene sessioni nuove (password giusta, Google, Apple): la sessione appena
+      // nata si cancella. «after» gira dopo la transazione di Better Auth, così la domanda non aspetta una connessione
+      // occupata. rotte-auth.js trasforma l'accesso con la password in «account sospeso». to_jsonb: la stessa domanda
+      // vale con e senza la colonna (prima della migrazione 0011 risponde «vuoto» e si entra come prima).
+      session: { create: { async after(s){
+        const r = await sql`SELECT to_jsonb(u) ->> 'suspended_at' AS sospeso FROM users u WHERE u.id = ${s.userId}`.execute(db);
+        if (r.rows[0]?.sospeso) await sql`DELETE FROM sessions WHERE id = ${s.id}`.execute(db);
+      } } },
       account: {
         create: { async before(a){ return { data: a.providerId === 'credential' ? a : senzaToken(a) }; } },
         update: { async before(a){ return { data: senzaToken(a) }; } },
