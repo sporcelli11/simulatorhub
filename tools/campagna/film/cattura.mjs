@@ -52,6 +52,10 @@ async function pagina(tel, nome){
   if (process.env.SEME) await ctx.addInitScript((k) => { let x = k >>> 0 || 7; const r = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x; };
     crypto.getRandomValues = (b) => { const u = new Uint8Array(b.buffer, b.byteOffset, b.byteLength); for (let i = 0; i < u.length; i++) u[i] = r() & 255; return b; }; Math.random = () => r() / 4294967296; }, Number(process.env.SEME) * 31 + (tel ? 1 + nPag : 0));
   nPag++;
+  // DUE=Nome,…: su quei telefoni «Conferma la carta» è «Due tocchi» (menu «⋯»): la carta si alza e si gioca toccando
+  // la carta da prendere accesa, anche quando la presa è una sola
+  const due = (process.env.DUE || '').split(','), io = (process.env.NOMI || 'Marta,Luca,Nonno').split(',')[Number(nome.slice(3))];
+  if (tel && due.includes(io)) await ctx.addInitScript(() => { try { localStorage.setItem('desco.conferma', 'due'); } catch {} });
   await ctx.addInitScript(() => { try { localStorage.setItem('desco.consenso', JSON.stringify({ v: 2, scelta: 'no', giorno: '2026-12-19' })); localStorage.setItem('desco.aiuto.posti', '9'); localStorage.setItem('desco.aiuto.trascina', '1'); } catch {} });
   await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.tv-passo small, .invita-codice span { visibility: hidden !important }'; document.head.appendChild(s); }));
   await ctx.addInitScript(() => { const W = window.WebSocket; window.WebSocket = class extends W { constructor(...a){ super(...a); if (/\/api\/tavoli\//.test(String(a[0]))) window.__tavolo = this; } }; });
@@ -108,6 +112,27 @@ async function dito(p, a){
   return true;
 }
 
+// PUNTI=Nome:x,y;Nome:x,y (pixel CSS del telefono, da tocchi.py): nelle mosse di quel giocatore si sceglie, tra le mosse valide, una presa
+// con la carta in tavola sotto il punto in cui il dito della scena tocca lo schermo, e si fa in due tocchi come in Desco
+// (la carta della mano si alza, poi si tocca la carta da prendere accesa). Così il tocco del film cade sulla carta vera.
+const PUNTI = Object.fromEntries((process.env.PUNTI || '').split(';').filter(Boolean).map((r) => { const [n, xy] = r.split(':'); return [n, xy.split(',').map(Number)]; }));
+async function sottoIlDito(p, legal, PUNTO){
+  const box = {};
+  for (const d of await p.locator('[data-drop^="t:"]').all()){ const k = (await d.getAttribute('data-drop')).slice(2); box[k] = await d.boundingBox(); }
+  evento('tavola', { box });
+  const [px, py] = PUNTO;
+  const dentro = (b) => b && px >= b.x && px <= b.x + b.width && py >= b.y && py <= b.y + b.height;
+  const unaBasta = (process.env.DUE || '').split(',').includes(nomeDi(T().match ? (T().match.state ?? T().match).turn : -1));
+  return legal.find((a) => a.take?.length && (unaBasta || legal.filter((x) => x.card === a.card).length > 1) && a.take.some((k) => dentro(box[k])));
+}
+async function dueTocchi(p, a, PUNTO){
+  await p.locator(`.mano [data-play="${a.card}"]`).first().click(); evento('alza', { card: a.card });
+  await att(p, Number(process.env.ATTESA) || 3000);
+  const [px, py] = PUNTO; const k = a.take.find(Boolean);
+  evento('tocca', { punto: PUNTO }); await p.mouse.click(px, py); await att(p, 900);
+  const g = p.locator('.sc-gruppo').first(); if (await g.count()) { await g.click(); await att(p, 600); }
+}
+
 let mosse = 0;
 while (mosse < MOSSE){
   const t = T(); if (t.phase !== 'partita' || !t.match) break;
@@ -118,8 +143,10 @@ while (mosse < MOSSE){
     let a = null; try { a = bot(m.view(s), legal, { level: LIVELLO }); } catch {}
     if (!legal.some((x) => JSON.stringify(x) === JSON.stringify(a))) a = legal[0];
     const nome = nomeDi(s), prima = JSON.stringify(t.match);
-    evento('mossa', { nome, seat: s, action: a });
-    if (nome === DITO){ await att(tv, 1200); await dito(telDi(s), a); }
+    let due = null; if (PUNTI[nome]) { due = await sottoIlDito(telDi(s), legal, PUNTI[nome]); if (due) a = due; }
+    evento('mossa', { nome, seat: s, action: a, dueTocchi: !!due });
+    if (due){ await att(tv, 600); await dueTocchi(telDi(s), a, PUNTI[nome]); }
+    else if (DITO.split(',').includes(nome)){ await att(tv, 1200); await dito(telDi(s), a); }
     if (JSON.stringify(T().match) === prima) await telDi(s).evaluate((msg) => window.__tavolo.send(JSON.stringify(msg)), { t: 'mossa', action: a });
     mosse++; fatta = true;
     await att(tv, 300); const dopo = T().match?.state;

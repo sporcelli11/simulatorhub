@@ -3134,3 +3134,12 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `apps/hub/src/opinione.js`, aggancio in `main.js` a fine partita). `POST /api/opinioni` senza dati su chi la manda,
   frase ripulita (tabella `feedback`, migrazione 0016, 365 giorni). Sezione «Opinioni» nella console con filtri, CSV e
   «Togli». Documento `docs/backoffice/11-opinioni.md`. Da pubblicare solo con il sì di Sergio; poi «migra».
+
+### Passo 143 · 20/12/2026 · Film 1 v2: telefoni con la prospettiva giusta e tocchi sulla carta vera (ripresa-19-12)
+
+Sergio ha bocciato la prima versione: schermate sbagliate nei telefoni, tocchi non giusti, schermate non adattate.
+Rifatto: `cattura.mjs` con `PUNTI` e `DUE` fa giocare al Nonno e a Marta la presa con la carta che sta sotto il dito
+della scena (punti da `tocchi.py`), in due tocchi; i telefoni entrano con `schermo3.py` (quattro angoli). Nella scena di
+Marta tolti i primi 0,75 s (telefono mosso, verde sul bordo). La scena del «Scopa!» resta quella di prima (in questa
+partita il Nonno non fa scopa). File privato: `/mnt/project-files/campagna/film1-rifatto-19-12/desco-film1-ne-manca-una-v2.mp4`.
+Non verificato: lo deve guardare Sergio.
