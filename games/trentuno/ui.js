@@ -18,6 +18,7 @@ import { icona } from '../../apps/hub/src/icone-partita.js';
 import { MANO, MAZZO, POZZO } from '../../apps/hub/src/arrivi.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
 import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { arena } from '../../apps/hub/src/arene.js';
 import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 import { durata } from '../../apps/hub/src/motion.js';
 import { IT_SUITS, IT_SUIT_NAMES } from '../../packages/engine/src/cards.js';
@@ -203,6 +204,12 @@ export default {
 
   avanza(st){
     return [manoN(st.view.hand)];
+  },
+
+  /** L'arena (arene.js): l'osteria. Il fiasco trema quando qualcuno bussa; quando qualcuno fa trentuno salta il tappo. */
+  arena(st){
+    const v = st.view, s = v.summary;
+    return arena('osteria', { mossa: v.knocker != null ? `${v.hand}` : null, grande: s && s.motivo === 'trentuno' ? s.hand : null });
   },
 
   table(st){

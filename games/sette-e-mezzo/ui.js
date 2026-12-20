@@ -18,6 +18,7 @@ import { momento, tocca, azioni, aNome, evento, scena, chiFa, chi as chiDi, riga
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 import { coppaFine } from '../../apps/hub/src/figurine.js';
+import { arena } from '../../apps/hub/src/arene.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
 const nameOf = (st, seat) => memberOf(st, seat)?.name || `Posto ${seat + 1}`;
@@ -152,6 +153,14 @@ export default {
   avanza(st){
     const v = st.view;
     return [manoN(v.hand, v.hands > 0 ? v.hands : 0), v.last ? '<span class="avanza-traguardo">Ultima mano</span>' : ''].filter(Boolean);
+  },
+
+  /** L'arena (arene.js): il banco. La lampada dondola a ogni carta data; quando qualcuno fa sette e mezzo, a fine mano,
+   *  la luce si accende piena. */
+  arena(st){
+    const v = st.view, carte = v.players.reduce((t, p) => t + (p.cards ? p.cards.length : 0), 0);
+    const sette = v.summary && v.players.some((p) => p.total === 7.5);
+    return arena('banco', { mossa: carte ? `${v.hand}-${carte}` : null, grande: sette ? v.hand : null });
   },
 
   table(st){

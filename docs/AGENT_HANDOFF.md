@@ -3046,6 +3046,21 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   «Computer» sulla TV). Prove 1955 verdi, `hub-giochi` verde per i tre giochi.
   - Non verificato: TV vera, Chromium 94, iPhone; il sito dopo la pubblicazione (da qui non si apre).
 
+
+### Passo 143 · 19/12/2026 notte · Le quattro arene successive (tombole-regionali)
+
+- Sergio: «vai avanti» dopo le prime tre arene pubblicate. Fatte sul ramo `claude/project-thread-2qhy95`, NON pubblicate:
+  Sette e mezzo «Il banco» (la lampada dondola a ogni carta, luce piena al sette e mezzo), Mercante in fiera «La fiera»
+  (martelletto a ogni offerta e carta estratta, festa di luci a ogni premio), Asino «La stalla del presepe» (la cometa
+  brilla quando qualcuno resta senza carte, a fine partita si affaccia l'asinello), Trentuno «L'osteria» (il fiasco trema
+  alla bussata, al trentuno salta il tappo). Regole e tabella in `docs/gaming-hub/redesign/18-arene.md`.
+- Il pezzo in alto di ogni arena ha la classe `ar-cima` (l'unico che si vede sul telefono). Nell'osteria la tovaglia è
+  in ombra per leggere le scritte in basso.
+- Prove 1955 verdi; `hub-giochi` verde per i quattro giochi (anche da soli). Schermate in
+  `/mnt/project-files/tombole/arene/` (tv-sette-e-mezzo, tv-mercante, tv-asino, tv-trentuno, asino-fine-asinello,
+  computer-asino, telefono-trentuno).
+- Non verificato: TV vera, Chromium 94, iPhone. Prossimo: il sì di Sergio per pubblicare; poi Quiz, Mimi, Nomi cose
+  città, Gioco dell'oca; Cucù di Campli e mazzi regionali.
 - Passo 139 (20/12, notte). **Backoffice, fase 3: giochi dalla console.** Sezione «Giochi»: stato (acceso, nascosto,
   in pausa), nome, frase, posto nello scaffale, etichetta (Nuovo, Consigliato, Di stagione). Migrazione 0010
   `game_settings`; `GET /api/catalogo` pubblica con un minuto di cache; l'hub applica i cambi (`catalogo-vivo.js`,
