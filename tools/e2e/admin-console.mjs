@@ -207,6 +207,44 @@ try {
   await page.getByRole('button', { name: 'Risolto', exact: true }).first().click();
   await page.getByText('Segnato come risolto.').waitFor();
 
+  passo('contenuti: carico un’immagine, la metto nell’annuncio con il pulsante della Tombola; il sito lo mostra');
+  const { png } = await import('../../test/helpers/immagini.mjs');
+  await page.click('a.voce[data-id="contenuti"]');
+  await page.getByRole('heading', { name: 'Contenuti', level: 1 }).waitFor();
+  await page.fill('input[aria-label="Descrizione dell’immagine"]', 'Un panno verde');
+  await page.setInputFiles('input[type="file"]', { name: 'panno-verde.png', mimeType: 'image/png', buffer: Buffer.from(png(800, 400, [18, 89, 74])) });
+  await page.getByText('Immagine caricata:').waitFor();
+  await page.locator('figure.immagine img').first().waitFor();
+  assert.ok(await page.locator('figure.immagine img').first().evaluate((i) => i.complete && i.naturalWidth > 0), 'l’immagine si vede nella libreria');
+  await page.getByLabel('Titolo', { exact: true }).fill('Stasera Tombola tutti insieme');
+  await page.getByLabel('Frase', { exact: true }).fill('Alle 21 apri un tavolo e chiama la famiglia.');
+  await page.getByLabel('Immagine', { exact: true }).selectOption({ label: 'panno-verde' });
+  await page.getByLabel('Pulsante', { exact: true }).selectOption('tombola');
+  await page.getByRole('button', { name: 'Salva l’annuncio' }).click();
+  await page.getByText('Annuncio salvato.').waitFor();
+  await page.screenshot({ path: `${OUT}15-contenuti.png`, fullPage: true });
+  const ctxAnn = await browser.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: SCALA, locale: 'it-IT' });
+  const ann = await ctxAnn.newPage();
+  await ann.goto(`${SITO}/`);
+  await ann.locator('.annuncio', { hasText: 'Stasera Tombola tutti insieme' }).waitFor({ timeout: 8000 });
+  assert.ok(await ann.locator('.annuncio img').evaluate((i) => new Promise((ok) => (i.complete ? ok(i.naturalWidth > 0) : (i.onload = () => ok(true), i.onerror = () => ok(false))))), 'l’immagine si vede sul sito');
+  assert.match(await ann.locator('.annuncio a').getAttribute('href'), /#\/gioco\/tombola/);
+  if (await ann.getByRole('button', { name: 'Rifiuta' }).count()) await ann.getByRole('button', { name: 'Rifiuta' }).click();
+  await ann.locator('.annuncio').scrollIntoViewIfNeeded();
+  await ann.screenshot({ path: `${OUT}16-annuncio-sul-sito.png` });
+  await ctxAnn.close();
+  await page.getByRole('button', { name: 'Togli', exact: true }).click();
+  await page.locator('dialog').getByRole('button', { name: 'Togli l’annuncio' }).click();
+  await page.getByText('Annuncio tolto.').waitFor();
+
+  passo('valute e negozio: numeri veri, negozio spento');
+  await page.click('a.voce[data-id="monetizzazione"]');
+  await page.getByRole('heading', { name: 'Valute e negozio', level: 1 }).waitFor();
+  await page.getByText('Descoin in circolo').waitFor();
+  await page.getByText('Spenti per ora').waitFor();
+  assert.equal(await page.getByRole('button', { name: /compra|acquista|paga/i }).count(), 0, 'nessun pulsante per pagare');
+  await page.screenshot({ path: `${OUT}17-valute.png`, fullPage: true });
+
   passo('sicurezza: accesso aperto e passkey');
   await page.click('a.voce[data-id="sicurezza"]');
   await page.getByRole('heading', { name: 'Sicurezza' }).waitFor();

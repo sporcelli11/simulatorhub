@@ -191,3 +191,14 @@ kbd { font: 600 11px var(--font); padding: 2px 6px; border-radius: 6px; backgrou
 @media (max-width: 700px){ .griglia-due { grid-template-columns: 1fr; } }
 .filtri input[aria-label="Avviso in alto sul sito"] { flex: 1; min-width: 280px; }
 .griglia-due > .riquadro { margin: 0; }
+/* contenuti (fase 8) */
+.modulo-annuncio { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 12px 0; }
+.campo-etichetta { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+.campo-etichetta .campo { width: 100%; box-sizing: border-box; }
+@media (max-width: 700px){ .modulo-annuncio { grid-template-columns: 1fr; } }
+.galleria { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+.immagine { margin: 0; border: 1px solid var(--linea, #e2dccd); border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+.immagine img { display: block; width: 100%; height: 150px; object-fit: cover; background: #efe9dc; }
+.immagine figcaption { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; font-size: 14px; }
+.immagine .azioni { display: flex; flex-wrap: wrap; gap: 6px; }
+.filtri input[aria-label="Descrizione dell’immagine"] { flex: 1; min-width: 280px; }

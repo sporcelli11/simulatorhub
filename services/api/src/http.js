@@ -40,6 +40,7 @@ export const ERRORI = Object.freeze({
   'registrazioni-chiuse': [503, 'Per qualche ora non si aprono account nuovi. Intanto puoi giocare come ospite.'],
   'manutenzione': [503, 'Desco è in manutenzione: riprova tra poco.'],
   'account-sospeso': [403, 'Questo account è sospeso. Per sapere perché scrivi a privacy@desco.games.'],
+  'in-uso': [409, 'È ancora in uso: prima toglilo da dove si vede.'],
   'riverifica': [403, 'Per sicurezza conferma di nuovo chi sei.'],
   'password-sbagliata': [403, 'La password è sbagliata.'],
   'dati-mancanti': [403, 'Prima completa i tuoi dati.'],

@@ -8,6 +8,7 @@ import { databaseDiProva, codiceErrore } from './aiuto.mjs';
 import { servizioEsterni, envProva, apiDiProva, Browser, SITO, registraConLink } from './aiuto-api.mjs';
 import { AutenticatoreProva } from './autenticatore-prova.mjs';
 import { COOKIE, INATTIVITA_MS } from '../../services/api/src/admin/sessione.js';
+import { ROTTE_ADMIN } from '../../services/api/src/admin/rotte.js';
 
 const CHIAVE = 'Kq8Wz3Lm5Xt1Vb7Nc2Hd9Jf4Gs6Ya0PeRr';
 const ADMIN = { 'x-desco-admin': '1' };
@@ -422,7 +423,7 @@ test('impostazioni: manutenzione (niente tavoli nuovi), avviso, registrazioni ch
     assert.equal((await b.json('/api/admin/impostazioni')).status, 401);
     assert.equal((await attiva(b, aut)).status, 200);
     let r = (await b.json('/api/admin/impostazioni')).corpo;
-    assert.deepEqual(r.impostazioni.map((x) => [x.chiave, x.valore]), [['manutenzione', false], ['avviso', ''], ['registrazioni', true]]);
+    assert.deepEqual(r.impostazioni.map((x) => [x.chiave, x.valore]), [['manutenzione', false], ['avviso', ''], ['registrazioni', true], ['annuncio', null]]);
     const migr = r.servizi.find((x) => x.id === 'migrazioni');
     assert.equal(migr.stato, 'ok', migr.dettaglio);
     assert.equal(r.servizi.find((x) => x.id === 'database').stato, 'ok');
@@ -434,7 +435,7 @@ test('impostazioni: manutenzione (niente tavoli nuovi), avviso, registrazioni ch
     assert.equal((await cambia('avviso', 'Stasera alle 21 si gioca a Tombola')).status, 200);
     assert.equal((await cambia('registrazioni', false)).status, 200);
     const pub = (await a.browser().json('/api/catalogo')).corpo;
-    assert.deepEqual(pub.sito, { manutenzione: true, avviso: 'Stasera alle 21 si gioca a Tombola' });
+    assert.deepEqual(pub.sito, { manutenzione: true, avviso: 'Stasera alle 21 si gioca a Tombola', annuncio: null });
     imp.dimenticaImpostazioni();
     assert.equal((await imp.impostazioniDelSito(a.env, { runtime: 'node' })).manutenzione, true, 'il Worker legge la manutenzione');
     // registrazioni chiuse: il modulo risponde prima di creare l'account
@@ -490,5 +491,75 @@ test('errori: la pagina manda l’errore ripulito, gli uguali si contano, visto 
     assert.equal(di.length, 1); assert.equal(di[0].stato, 'aperto'); assert.equal(di[0].volte, 3);
     const voci = (await b.json('/api/admin/registro')).corpo.voci.filter((v) => v.azione.startsWith('errore.'));
     assert.deepEqual(voci.map((v) => v.azione), ['errore.risolto']);
+  } finally { await a.chiudi(); }
+});
+
+test('contenuti: carico un’immagine (formato controllato dal server), la uso nell’annuncio, il sito la vede; non si cancella finché si vede; registro', async () => {
+  const a = await ambiente();
+  const imp = await import('../../services/api/src/impostazioni.js');
+  const { png } = await import('../helpers/immagini.mjs');
+  try {
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await b.json('/api/admin/media')).status, 401);
+    assert.equal((await attiva(b, aut)).status, 200);
+    const b64 = (u8) => Buffer.from(u8).toString('base64');
+    const carica = (corpo, h = ADMIN) => b.json('/api/admin/media', { metodo: 'POST', corpo, intestazioni: h });
+    assert.equal((await carica({ nome: 'x', dati: b64(png(4, 4)) }, {})).status, 403);
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg">' + ' '.repeat(60) + '</svg>').toString('base64');
+    assert.equal((await carica({ nome: 'finta', dati: svg })).status, 400, 'un SVG non passa');
+    let r = await carica({ nome: 'Tombola', alt: 'Cartelle della tombola sul tavolo', dati: b64(png(120, 60)) });
+    assert.equal(r.status, 201, JSON.stringify(r.corpo));
+    const id = r.corpo.id;
+    assert.deepEqual([r.corpo.tipo, r.corpo.larghezza, r.corpo.altezza], ['image/png', 120, 60]);
+    assert.equal((await carica({ nome: 'di nuovo', dati: b64(png(120, 60)) })).corpo.nuova, false, 'la stessa immagine non si duplica');
+    // la pagina pubblica
+    const pubblica = await a.browser().chiedi(`/api/media/${id}`);
+    assert.equal(pubblica.status, 200);
+    assert.equal(pubblica.headers.get('content-type'), 'image/png');
+    assert.match(pubblica.headers.get('cache-control'), /max-age=31536000/);
+    assert.deepEqual(new Uint8Array(await pubblica.arrayBuffer()), png(120, 60));
+    assert.equal((await a.browser().chiedi('/api/media/' + '0'.repeat(24))).status, 404);
+    // annuncio con immagine e gioco
+    const annuncio = (valore) => b.json('/api/admin/impostazioni', { metodo: 'PATCH', corpo: { chiave: 'annuncio', valore }, intestazioni: ADMIN });
+    assert.equal((await annuncio({ titolo: 'Tombola', immagine: 'f'.repeat(24) })).status, 400, 'immagine che non c’è');
+    assert.equal((await annuncio({ titolo: 'Tombola', gioco: 'non-esiste' })).status, 400, 'gioco che non c’è');
+    assert.equal((await annuncio({ titolo: 'Stasera Tombola', testo: 'Alle 21, tutti insieme', immagine: id, gioco: 'tombola', dal: '', al: '' })).status, 200);
+    imp.dimenticaImpostazioni();
+    const sito = (await a.browser().json('/api/catalogo')).corpo.sito;
+    assert.deepEqual(sito.annuncio, { titolo: 'Stasera Tombola', testo: 'Alle 21, tutti insieme', immagine: id, gioco: 'tombola', dal: '', al: '' });
+    r = (await b.json('/api/admin/media')).corpo;
+    assert.deepEqual(r.immagini.map((x) => [x.nome, x.usata]), [['Tombola', ['annuncio in Inizio']]]);
+    // non si cancella finché si vede
+    assert.equal((await b.json(`/api/admin/media/${id}`, { metodo: 'DELETE', intestazioni: ADMIN })).status, 409);
+    assert.equal((await b.json(`/api/admin/media/${id}`, { metodo: 'PATCH', corpo: { alt: 'Due cartelle' }, intestazioni: ADMIN })).status, 200);
+    assert.equal((await annuncio(null)).status, 200);
+    assert.equal((await b.json(`/api/admin/media/${id}`, { metodo: 'DELETE', intestazioni: ADMIN })).status, 200);
+    assert.equal((await a.t.admin(`SELECT count(*)::int AS n FROM media`)).rows[0].n, 0);
+    const voci = (await b.json('/api/admin/registro')).corpo.voci.filter((v) => v.oggetto === 'immagine').map((v) => [v.azione, v.esito]).reverse();
+    assert.deepEqual(voci, [['immagine.caricata', 'ok'], ['immagine.caricata', 'ok'], ['immagine.cancellata', 'rifiutato'], ['immagine.cambiata', 'ok'], ['immagine.cancellata', 'ok']]);
+  } finally { imp.dimenticaImpostazioni(); await a.chiudi(); }
+});
+
+test('valute: Descoin in circolo e per motivo, livelli, traguardi, prodotti e diritti; solo lettura; niente pagamenti', async () => {
+  const a = await ambiente();
+  try {
+    await a.t.admin(`INSERT INTO users (id, name, email, email_verified) VALUES ('utente-val1', 'Anna', 'val1@esempio.it', true), ('utente-val2', 'Bruno', 'val2@esempio.it', false)`);
+    await a.t.admin(`INSERT INTO user_progress (user_id, xp, descoin) VALUES ('utente-val1', 260, 545), ('utente-val2', 10, 500)`);
+    await a.t.admin(`INSERT INTO descoin_ledger (user_id, reason, amount) VALUES ('utente-val1', 'inizio', 500), ('utente-val1', 'traguardo', 50)`);
+    await a.t.admin(`INSERT INTO descoin_ledger (user_id, reason, amount, vs_computer, created_at) VALUES ('utente-val1', 'partita', 10, true, now() - interval '40 days')`);
+    await a.t.admin(`INSERT INTO user_achievements (user_id, achievement_id) VALUES ('utente-val1', 'prima-partita')`);
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await b.json('/api/admin/valute')).status, 401);
+    assert.equal((await attiva(b, aut)).status, 200);
+    assert.equal((await b.json('/api/admin/valute?giorni=5')).status, 400);
+    let r = (await b.json('/api/admin/valute')).corpo;
+    assert.deepEqual([r.descoin.inCircolo, r.descoin.account], [545, 1], 'solo gli account con l’email confermata');
+    assert.deepEqual(r.movimenti.map((m) => [m.motivo, m.descoin]), [['inizio', 500], ['partita', 0], ['vittoria', 0], ['traguardo', 50]]);
+    assert.equal(r.livelli.find((l) => l.livello === '3').account, 1, '260 punti: livello 3');
+    assert.equal(r.traguardi.find((t) => t.id === 'prima-partita').presi, 1);
+    assert.ok(r.prodotti.length > 20 && r.prodotti.every((p) => p.accesso === 'libero'));
+    r = (await b.json('/api/admin/valute?giorni=90')).corpo;
+    assert.equal(r.movimenti.find((m) => m.motivo === 'partita').controComputer, 10);
+    assert.equal(ROTTE_ADMIN.filter((x) => /valute|negozio|pagament|acquist/.test(x.percorso) && x.metodo !== 'GET').length, 0, 'nessuna rotta che cambia valute o fa pagare');
   } finally { await a.chiudi(); }
 });

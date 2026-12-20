@@ -8,9 +8,10 @@ import { ROTTE_PROGRESSI } from './rotte-progressi.js';
 import { ROTTE_ADMIN } from './admin/rotte.js';
 import { ROTTE_CATALOGO } from './catalogo.js';
 import { ROTTE_ERRORI } from './errori.js';
+import { ROTTE_MEDIA } from './media.js';
 import { creaServizi } from './servizi.js';
 
-export const ROTTE = Object.freeze([...ROTTE_BASE, ...ROTTE_AUTH, ...ROTTE_IO, ...ROTTE_PROGRESSI, ...ROTTE_ADMIN, ...ROTTE_CATALOGO, ...ROTTE_ERRORI]);
+export const ROTTE = Object.freeze([...ROTTE_BASE, ...ROTTE_AUTH, ...ROTTE_IO, ...ROTTE_PROGRESSI, ...ROTTE_ADMIN, ...ROTTE_CATALOGO, ...ROTTE_ERRORI, ...ROTTE_MEDIA]);
 
 const istanze = new Map();
 /** Un router per runtime ('worker' usa i binding; 'node' DATABASE_URL e limiti in memoria). */

@@ -1214,6 +1214,8 @@
 09-altre-schermate#c5a5648b,Altro · abbina,etichetta,Hai il codice del tavolo?,,
 09-altre-schermate#e98328b8,Altro · abbina,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#d74a4f34,Altro · abbina,etichetta,Entra,,
+09-altre-schermate#a91fc0cd,Altro · annuncio,etichetta,Gioca a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(g.name)
+09-altre-schermate#e600e419,Altro · annuncio,voce per lettore di schermo,Annuncio,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#8b1d0313,Altro · catalogo-vivo,frase,Desco è in manutenzione: i tavoli nuovi si aprono tra poco. Chi sta giocando continua.,,
 09-altre-schermate#36f9433d,Altro · consenso,titolo,Cookie e statistiche,,titolo: al massimo 3 parole
 09-altre-schermate#f2456716,Altro · consenso,frase,"Il cookie dell’account e i dati che restano sul telefono (nome, animale, preferenze) servono solo per giocare.",,

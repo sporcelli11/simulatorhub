@@ -134,8 +134,8 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
 | 5 | Tavoli e partite: elenco, stati, chiusura, pulizia ([`06-tavoli.md`](06-tavoli.md)) | migrazione 0012 |
 | 6 | Impostazioni: manutenzione, avviso, registrazioni; stato dei servizi ([`07-impostazioni.md`](07-impostazioni.md)) | migrazione 0013 |
 | 7 | Errori del server, delle pagine e richieste lente ([`08-errori.md`](08-errori.md)) | migrazione 0014 |
-| 8 | Contenuti e libreria delle immagini | bucket R2 |
-| 9 | Monetizzazione: viste vere su valute, prodotti, diritti; strutture spente | - |
+| 8 | Contenuti: annuncio in Inizio e libreria delle immagini ([`09-contenuti.md`](09-contenuti.md)) | migrazione 0015 (immagini nel database, R2 più avanti) |
+| 9 | Valute e negozio: Descoin, livelli, traguardi, prodotti e diritti; negozio spento ([`10-valute.md`](10-valute.md)) | - |
 
 ## 6. Decisioni
 

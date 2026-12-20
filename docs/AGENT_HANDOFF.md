@@ -3100,3 +3100,14 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   server, le richieste sopra 3 secondi e quelli delle pagine (`POST /api/errori`, `apps/hub/src/errori-pagina.js`).
   Sezione «Errori» con Visto, Risolto, Riapri; un errore risolto che torna si riapre. 90 giorni. Documento
   `docs/backoffice/08-errori.md`. Prove: unità, database, e2e. Serve «migra». Non verificato sul sito vero.
+
+- Passo 147 (20/12, notte). **Backoffice, fase 8: contenuti.** Annuncio nella pagina d'inizio (impostazione `annuncio`:
+  titolo, frase, immagine, pulsante verso un gioco, giorni; `apps/hub/src/annuncio.js`) e libreria delle immagini
+  (tabella `media`, migrazione 0015; `GET /api/media/:id` con cache di un anno). Immagini nel database e non su R2: un
+  bucket che non c'è fa fallire la pubblicazione (motivo in `docs/backoffice/09-contenuti.md`). Il server legge il
+  formato dai byte (niente SVG). Prove: unità, database, e2e (immagine vera fino al sito). Serve «migra».
+
+- Passo 148 (20/12, notte). **Backoffice, fase 9: valute e negozio.** Sezione di sola lettura con i dati veri: Descoin in
+  circolo e per motivo, livelli, traguardi, prodotti e diritti; negozio, acquisti, abbonamenti e pubblicità scritti come
+  spenti. Nessun pagamento, nemmeno di prova, e nessuna rotta che cambia valute (una prova lo controlla). Documento
+  `docs/backoffice/10-valute.md`. Con questa fase le nove fasi del piano sono fatte.

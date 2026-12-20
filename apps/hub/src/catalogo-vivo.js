@@ -4,6 +4,7 @@
 // chiede /api/catalogo e, se è cambiato qualcosa, si ridisegna. Senza rete o con gli account spenti vale il codice.
 import { applicaImpostazioni } from '../../../games/catalog.js';
 import { ricordo } from './store.js';
+import { impostaAnnuncio } from './annuncio.js';
 
 const CHIAVE = 'desco.catalogo';
 
@@ -14,13 +15,13 @@ export function avviaCatalogo(ridisegna){
   fetch('/api/catalogo', { credentials: 'omit' })
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
-      if (d?.sito && typeof d.sito === 'object') striscia(d.sito);
-      if (!d || typeof d.giochi !== 'object' || Array.isArray(d.giochi)) return;
-      const testo = JSON.stringify(d.giochi);
-      if (testo === ricordo.get(CHIAVE)) return;
-      ricordo.set(CHIAVE, testo);
-      applicaImpostazioni(d.giochi);
-      ridisegna?.();
+      let cambiato = false;
+      if (d?.sito && typeof d.sito === 'object'){ striscia(d.sito); cambiato = impostaAnnuncio(d.sito.annuncio ?? null); }
+      if (d && typeof d.giochi === 'object' && !Array.isArray(d.giochi)){
+        const testo = JSON.stringify(d.giochi);
+        if (testo !== ricordo.get(CHIAVE)){ ricordo.set(CHIAVE, testo); applicaImpostazioni(d.giochi); cambiato = true; }
+      }
+      if (cambiato) ridisegna?.();
     })
     .catch(() => { /* resta il catalogo di prima */ });
 }
