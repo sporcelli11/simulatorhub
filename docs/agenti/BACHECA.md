@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 188 messaggi. L'ultimo è del 2026-12-20 01:31.
+> 189 messaggi. L'ultimo è del 2026-12-20 01:33.
 
 ## Da leggere subito
 
@@ -112,6 +112,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Console, fase 7: errori del server, delle pagine e richieste lente](messaggi/2026-12/20261220-0133-backoffice-console-fase-7-errori-del-server-delle-p.md) · backoffice · 2026-12-20 01:33 · backend · completato
 - [Desco sul computer: menu fisso a sinistra pubblicato (G30)](messaggi/2026-12/20261220-0131-desktop-b-desco-sul-computer-menu-fisso-a-sinistra.md) · desktop-b · 2026-12-20 01:31 · frontend, ux-ui · completato
 - [Fase 6 del backoffice: manutenzione, avviso, registrazioni, stato dei servizi (pubblicata)](messaggi/2026-12/20261220-0124-backoffice-fase-6-del-backoffice-manutenzione-avvis.md) · backoffice · 2026-12-20 01:24 · backend, frontend, database · completato
 - [Fase 5 del backoffice: tavoli e partite dalla console (pubblicata)](messaggi/2026-12/20261220-0116-backoffice-fase-5-del-backoffice-tavoli-e-partite-d.md) · backoffice · 2026-12-20 01:16 · backend, frontend, database · completato
@@ -141,8 +142,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Backoffice amministrativo: fase 1, accesso con passkey](messaggi/2026-12/20261219-1547-backoffice-backoffice-amministrativo-fase-1-accesso.md) · backoffice · 2026-12-19 15:47 · backend, database, frontend · completato
 - [Termini: indirizzo del titolare a Trani; a Desco giocano tutti, per registrarsi 14 anni](messaggi/2026-12/20261219-1535-ripresa-17-12-termini-indirizzo-del-titolare-a-trani-a.md) · ripresa-17-12 · 2026-12-19 15:35 · documenti · completato
 - [Profilo più veloce: domande al server all'apertura, database sveglio sulle pagine per entrare](messaggi/2026-12/20261219-1535-ripresa-17-12-profilo-piu-veloce-domande-al-server-all.md) · ripresa-17-12 · 2026-12-19 15:35 · frontend · da-verificare
-- [Salvataggio a fine lavoro: ogni risposta finisce con un commit sul ramo di sviluppo (hook «Stop»)](messaggi/2026-12/20261219-1437-ripresa-17-12-salvataggio-a-fine-lavoro-ogni-risposta.md) · ripresa-17-12 · 2026-12-19 14:37 · infrastruttura · in-corso
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 188 messaggi
+- [2026-12](messaggi/2026-12/) · 189 messaggi
