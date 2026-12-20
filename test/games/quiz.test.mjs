@@ -3,14 +3,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createMatch, RuleError, replay } from '../../packages/engine/src/match.js';
-import quiz, { RISPOSTE } from '../../games/quiz/rules.js';
-import { DOMANDE } from '../../games/quiz/domande.js';
+import quiz, { RISPOSTE, VELOCI, SPAREGGI, TEMPI } from '../../games/quiz/rules.js';
+import { DOMANDE, CATEGORIA, CATEGORIE } from '../../games/quiz/domande.js';
+import { tempoDi, battito } from '../../games/quiz/orologio.js';
 import { chooseMove, BRAVURA, sorte } from '../../games/quiz/bot.js';
 import ui, { classifica, LETTERE, ATTESA, PEDINE, PRIMI } from '../../games/quiz/ui.js';
 import { testoVisibile } from '../../apps/hub/src/frasi.js';
 /** Il testo del momento senza le iniziali delle pedine. */
 const parole = (html) => testoVisibile(String(html).replace(/<span class="pedina[^>]*>[^<]*<\/span>/g, ''));
 
+/** Le regole di prima del 20/12/2026: un punto a ogni risposta giusta, senza spareggio e senza tempo. */
+const VECCHIE = Object.freeze({ velocita: 'no', spareggio: 'no', tempo: 0 });
 const seedOf = (k) => (k * 2654435761 + 97).toString(16).padStart(32, '0').slice(-32);
 const giustaDi = (s) => s.domande[s.q].ordine.indexOf(0);
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
@@ -62,7 +65,7 @@ test('quiz: stesso seme stessa partita; semi diversi domande e ordini diversi; l
 });
 
 test('quiz: si risponde una volta; quando hanno risposto tutti si scopre; un punto a chi ha risposto giusto', () => {
-  const m = createMatch(quiz, { seats: 3, seed: seedOf(2) });
+  const m = createMatch(quiz, { seats: 3, seed: seedOf(2), options: VECCHIE });
   const g = giustaDi(m.state());
   assert.deepEqual(m.legal(1), [0, 1, 2, 3].map((r) => ({ type: 'rispondi', r })).concat({ type: 'chiudi' }));
   assert.deepEqual(m.status(), { over: false, turn: null });
@@ -85,7 +88,7 @@ test('quiz: si risponde una volta; quando hanno risposto tutti si scopre; un pun
 });
 
 test('quiz: «chiudi» scopre la risposta anche se manca qualcuno; chi non ha risposto non prende punti', () => {
-  const m = createMatch(quiz, { seats: 4, seed: seedOf(3) });
+  const m = createMatch(quiz, { seats: 4, seed: seedOf(3), options: VECCHIE });
   const g = giustaDi(m.state());
   m.act(2, { type: 'rispondi', r: g });
   m.act(3, { type: 'chiudi' });
@@ -117,13 +120,15 @@ test('quiz: la vista non dice dov’è la risposta giusta né che cosa hanno ris
       if (s.phase === 'scoperta'){ m.act(0, { type: 'avanti' }); continue; }
       // qualcuno risponde, non tutti
       const chi = (s.q + k) % n;
-      if (s.risposte[chi] == null && s.risposte.filter((r) => r != null).length < n - 1){ m.act(chi, { type: 'rispondi', r: (s.q + chi) % 4 }); }
+      if (m.legal(chi).some((x) => x.type === 'rispondi') && s.risposte.filter((r) => r != null).length < (s.spareggio ? s.spareggio.chi.length : n) - 1){ m.act(chi, { type: 'rispondi', r: (s.q + chi) % 4 }); }
       const ora = m.state();
       for (const seat of [null, ...Array.from({ length: n }, (_, i) => i)]){
         const v = m.view(seat);
-        assert.deepEqual(Object.keys(v).sort(), ['domanda', 'giusta', 'numero', 'phase', 'punti', 'risposte', 'risposto', 'scelte', 'seats', 'tot', ...(seat == null ? [] : ['mia', 'seat'])].sort());
+        assert.deepEqual(Object.keys(v).sort(), ['categoria', 'domanda', 'giusta', 'guadagni', 'numero', 'phase', 'primo', 'punti', 'q', 'risposte', 'risposto', 'scelte', 'seats', 'spareggio', 'tempo', 'tot', 'velocita', ...(seat == null ? [] : ['mia', 'seat'])].sort());
         assert.equal(v.giusta, null);
         assert.equal(v.scelte, null);
+        assert.equal(v.guadagni, null);
+        assert.equal(v.primo, null);
         assert.deepEqual(v.risposto, ora.risposte.map((r) => r != null), 'solo il segno');
         if (seat != null) assert.equal(v.mia, ora.risposte[seat]);
         // la vista non cambia se cambia dove sta la giusta (a parità di testi mostrati) o che cosa hanno risposto gli altri
@@ -131,9 +136,9 @@ test('quiz: la vista non dice dov’è la risposta giusta né che cosa hanno ris
         altro.risposte = altro.risposte.map((r, i) => (i === seat || r == null ? r : (r + 1) % 4));
         assert.deepEqual(quiz.view(altro, seat), v, 'le risposte degli altri non entrano nella vista');
         const testo = JSON.stringify(v);
-        assert.ok(!/ordine|domande/.test(testo));
-        // nessuna domanda futura
-        for (const d of ora.domande.slice(ora.q + 1)) assert.ok(!testo.includes(JSON.stringify(DOMANDE[d.id][0])), 'una domanda che deve ancora venire');
+        assert.ok(!/ordine|domande|riserva/.test(testo));
+        // nessuna domanda futura, né dello spareggio
+        for (const d of [...ora.domande.slice(ora.q + 1), ...ora.riserva]) assert.ok(!testo.includes(JSON.stringify(DOMANDE[d.id][0])), 'una domanda che deve ancora venire');
         // la TV e i telefoni vedono lo stesso, a parte la propria risposta
         if (seat != null){ const { seat: _s, mia: _m, ...comune } = v; assert.deepEqual(comune, m.view(null)); }
       }
@@ -167,7 +172,7 @@ test('quiz: partite intere da 2 a 30 giocatori; vince chi ha più punti, i primi
       assert.ok(++passi < 5000);
       const s = m.state();
       if (s.phase === 'scoperta'){ m.act(k % n, { type: 'avanti' }); continue; }
-      const manca = s.risposte.findIndex((r) => r == null);
+      const manca = Array.from({ length: n }, (_, i) => i).find((i) => m.legal(i).some((a) => a.type === 'rispondi'));
       // ogni tanto il capotavola chiude prima
       if ((s.q + k) % 5 === 4 && manca > 0){ m.act(0, { type: 'chiudi' }); continue; }
       m.act(manca, chooseMove(m.view(manca), m.legal(manca), { level: ['facile', 'normale', 'bravo'][manca % 3] }));
@@ -175,7 +180,7 @@ test('quiz: partite intere da 2 a 30 giocatori; vince chi ha più punti, i primi
     const r = m.status().result;
     assert.equal(r.points.length, n);
     const max = Math.max(...r.points);
-    assert.ok(max <= domande);
+    assert.ok(max <= domande * VELOCI[0] + SPAREGGI);
     assert.deepEqual(r.winners, r.points.map((_, i) => i).filter((i) => r.points[i] === max));
     assert.equal(r.draw, r.winners.length > 1);
     assert.deepEqual(m.legal(0), []);
@@ -213,7 +218,7 @@ test('quiz: il computer sceglie sempre una mossa valida, in modo uguale ogni vol
 });
 
 test('quiz: il telefono ha quattro pulsanti con il testo intero; dopo la scoperta giusta o sbagliata; mai la giusta prima', () => {
-  const m = createMatch(quiz, { seats: 3, seed: seedOf(11) });
+  const m = createMatch(quiz, { seats: 3, seed: seedOf(11), options: VECCHIE });
   const g = giustaDi(m.state());
   let h = ui.hand(stDi(m, 1));
   assert.equal((h.match(/<button class="qz-btn"/g) || []).length, 4);
@@ -263,7 +268,7 @@ test('quiz: il telefono ha quattro pulsanti con il testo intero; dopo la scopert
 });
 
 test('quiz: la fine con la classifica; all’ultima domanda il pulsante dice «Classifica»', () => {
-  const m = createMatch(quiz, { seats: 3, seed: seedOf(12) });
+  const m = createMatch(quiz, { seats: 3, seed: seedOf(12), options: VECCHIE });
   while (m.state().q < 9 || m.state().phase === 'domanda'){
     const s = m.state();
     if (s.phase === 'scoperta'){ m.act(0, { type: 'avanti' }); continue; }
@@ -281,7 +286,7 @@ test('quiz: la fine con la classifica; all’ultima domanda il pulsante dice «C
   assert.match(fine, /<li class="mio" aria-label="Anna: 0 punti">/);
   assert.deepEqual(classifica([2, 5, 5, 0]), [1, 2, 0, 3]);
   // pari
-  const p = createMatch(quiz, { seats: 2, seed: seedOf(13) });
+  const p = createMatch(quiz, { seats: 2, seed: seedOf(13), options: VECCHIE });
   while (!p.status().over) p.act(0, p.legal(0).at(-1));
   assert.deepEqual(p.status().result, { points: [0, 0], winners: [0, 1], draw: true });
   assert.match(ui.result(stDi(p, 0)), /Primi pari con 0 punti/);
@@ -358,7 +363,7 @@ test('quiz: a domanda aperta il momento dice di rispondere dal telefono; quando 
 });
 
 test('quiz: alla scoperta le pedine di chi ha scelto ogni risposta (al più 8, poi «+N») e la classifica breve con «+1»', () => {
-  const m = createMatch(quiz, { seats: 14, seed: seedOf(24) });
+  const m = createMatch(quiz, { seats: 14, seed: seedOf(24), options: VECCHIE });
   const g = giustaDi(m.state());
   // in 11 sulla giusta, in 2 su un'altra, uno non risponde e il capotavola chiude
   for (let p = 0; p < 11; p++) m.act(p, { type: 'rispondi', r: g });
@@ -439,4 +444,162 @@ test('quiz: file senza marchi, senza parole vietate e senza CSS recente', () => 
   for (const [, sel] of css.matchAll(/(?:^|})\s*([^{}@]+)\{/g)){
     for (const part of sel.split(',')) assert.ok(/\.qz[-\s.:]|\.qz$|gioco-quiz/.test(part.trim()), `selettore fuori dal prefisso: ${part.trim()}`);
   }
+});
+
+// ---- dal 20/12/2026: categorie, tempo, velocità, spareggio ----
+
+/** Gioca fino alla scoperta dell'ultima domanda: ogni domanda la risponde giusta chi è in `chi` (in quell'ordine). */
+function finoAllUltima(m, chiDi){
+  while (!(m.state().q === m.state().tot - 1 && m.state().phase === 'scoperta')){
+    const s = m.state();
+    if (s.phase === 'scoperta'){ m.act(0, { type: 'avanti' }); continue; }
+    for (const p of chiDi(s.q)) m.act(p, { type: 'rispondi', r: giustaDi(s) });
+    if (m.state().phase === 'domanda') m.act(0, { type: 'chiudi' });
+  }
+}
+
+test('quiz: le categorie hanno almeno 23 domande; con una categoria escono solo le sue', () => {
+  assert.equal(CATEGORIA.length, DOMANDE.length);
+  assert.deepEqual(quiz.options.categoria.values, ['tutte', ...CATEGORIE]);
+  for (const c of quiz.options.categoria.values) assert.ok(quiz.options.categoria.names[c], c);
+  for (const c of CATEGORIE){
+    assert.ok(CATEGORIA.filter((x) => x === c).length >= 20 + SPAREGGI, c);
+    for (let k = 0; k < 10; k++){
+      const s = createMatch(quiz, { seats: 2, seed: seedOf(k + 1200), options: { categoria: c, domande: 20 } }).state();
+      assert.equal(s.domande.length, 20);
+      assert.equal(s.riserva.length, SPAREGGI);
+      const ids = [...s.domande, ...s.riserva].map((d) => d.id);
+      assert.equal(new Set(ids).size, ids.length, 'nessuna domanda due volte, spareggio compreso');
+      for (const id of ids) assert.equal(CATEGORIA[id], c);
+    }
+  }
+  assert.equal(createMatch(quiz, { seats: 2, seed: seedOf(1) }).view(null).categoria in quiz.options.categoria.names, true);
+  assert.throws(() => createMatch(quiz, { seats: 2, seed: seedOf(1), options: { categoria: 'sport' } }), RuleError);
+});
+
+test('quiz: con la velocità la prima risposta giusta vale 3, la seconda 2, le altre 1; senza, 1 a tutti', () => {
+  const m = createMatch(quiz, { seats: 5, seed: seedOf(31) });
+  assert.equal(quiz.options.velocita.default, 'si');
+  const g = giustaDi(m.state());
+  m.act(4, { type: 'rispondi', r: (g + 1) % 4 });     // il primo a rispondere sbaglia: non conta
+  m.act(2, { type: 'rispondi', r: g });
+  m.act(0, { type: 'rispondi', r: g });
+  m.act(1, { type: 'rispondi', r: g });
+  m.act(3, { type: 'rispondi', r: g });
+  assert.deepEqual(m.state().punti, [2, 1, 3, 1, 0]);
+  const v = m.view(null);
+  assert.deepEqual(v.guadagni, [2, 1, 3, 1, 0]);
+  assert.equal(v.primo, 2);
+  assert.equal(v.velocita, true);
+  // la TV: il lampo e «+3» su chi è stato più rapido
+  const tv = ui.table(stDi(m, null));
+  assert.match(tv, /qz-posto qz-su qz-rapido/);
+  assert.match(tv, /data-anima="qz-piu-1-2"[^>]*>\+3</);
+  assert.match(ui.hand(stDi(m, 2)), /Risposta giusta <span class="qz-esito-piu">\+3<\/span>/);
+  // senza velocità
+  const n = createMatch(quiz, { seats: 3, seed: seedOf(31), options: { velocita: 'no' } });
+  for (const p of [2, 0, 1]) n.act(p, { type: 'rispondi', r: giustaDi(n.state()) });
+  assert.deepEqual(n.state().punti, [1, 1, 1]);
+  assert.ok(!/qz-rapido|qz-esito-piu/.test(ui.table(stDi(n, null)) + ui.hand(stDi(n, 2))));
+});
+
+test('quiz: il computer «pensa» qualche secondo prima di rispondere, sempre uguale per la stessa partita', () => {
+  const m = createMatch(quiz, { seats: 3, seed: seedOf(32) });
+  const a = quiz.pensa(m.state());
+  assert.ok(a >= 3500 && a <= 7000, `prima risposta: ${a}`);
+  assert.equal(quiz.pensa(m.state()), a);
+  m.act(0, { type: 'rispondi', r: 0 });
+  const b = quiz.pensa(m.state());
+  assert.ok(b >= 1000 && b <= 2500, `dopo la prima: ${b}`);
+  m.act(0, { type: 'chiudi' });
+  assert.equal(quiz.pensa(m.state()), 0, 'a domanda chiusa niente');
+});
+
+test('quiz: spareggio fra i primi pari; risponde solo chi è pari, vince chi indovina per primo', () => {
+  // Anna e Bruno sempre giusti, Carla mai: pari in testa
+  const m = createMatch(quiz, { seats: 3, seed: seedOf(33), options: { velocita: 'no' } });
+  finoAllUltima(m, () => [0, 1]);
+  assert.deepEqual(m.state().punti, [10, 10, 0]);
+  assert.match(ui.hand(stDi(m, 0)), /data-act="avanti">.*Spareggio<\/button>/);
+  m.act(0, { type: 'avanti' });
+  const s = m.state();
+  assert.equal(s.phase, 'domanda');
+  assert.deepEqual(s.spareggio, { chi: [0, 1], n: 1, vince: null });
+  assert.deepEqual(m.legal(2), [{ type: 'chiudi' }], 'Carla non risponde');
+  assert.throws(() => m.act(2, { type: 'rispondi', r: 0 }), /solo i primi/);
+  const v = m.view(null);
+  assert.equal(v.numero, 10); assert.equal(v.q, 11);
+  assert.match(ui.table(stDi(m, null)), /<p class="qz-numero">Spareggio<\/p>/);
+  assert.match(ui.avanza(stDi(m, null))[0], /Spareggio/);
+  assert.equal(segni(ui.table(stDi(m, null)))[0].titolo, 'Spareggio');
+  assert.equal(ui.moment(stDi(m, null)), 'Spareggio: rispondono Anna e Bruno');
+  const carla = ui.hand(stDi(m, 2, { legal: [] }));
+  assert.match(carla, /Spareggio tra Anna e Bruno <small>Guarda la TV<\/small>/);
+  assert.ok(!/<button class="qz-btn/.test(carla));
+  assert.equal((ui.table(stDi(m, null)).match(/class="qz-posto/g) || []).length, 2, 'solo i posti dei pari');
+  // Bruno sbaglia per primo, Anna indovina: vince Anna, con un punto in più
+  const g = giustaDi(s);
+  m.act(1, { type: 'rispondi', r: (g + 1) % 4 });
+  m.act(0, { type: 'rispondi', r: g });
+  assert.equal(m.state().phase, 'scoperta', 'hanno risposto i due pari');
+  assert.equal(m.state().spareggio.vince, 0);
+  assert.equal(segni(ui.table(stDi(m, null)))[0].titolo, 'Vince Anna');
+  assert.match(ui.hand(stDi(m, 0)), /Classifica<\/button>/);
+  m.act(0, { type: 'avanti' });
+  assert.deepEqual(m.status().result, { points: [11, 10, 0], winners: [0], draw: false });
+  assert.match(ui.result(stDi(m, 1)), /Vince Anna<\/h2><p class="qz-fine-sotto">Allo spareggio<\/p>/);
+});
+
+test('quiz: spareggio senza risposte giuste: un’altra domanda, al più tre; poi vincono insieme. Spento: pari subito', () => {
+  const m = createMatch(quiz, { seats: 3, seed: seedOf(34) });
+  finoAllUltima(m, (q) => (q % 2 ? [0, 1] : [1, 0]));   // un po' prima Anna, un po' prima Bruno: pari
+  assert.equal(m.state().punti[0], m.state().punti[1]);
+  m.act(0, { type: 'avanti' });
+  for (let k = 1; k <= SPAREGGI; k++){
+    assert.equal(m.state().spareggio.n, k);
+    m.act(0, { type: 'chiudi' });
+    assert.equal(segni(ui.table(stDi(m, null)))[0].titolo, 'Nessuno!');
+    m.act(0, { type: 'avanti' });
+  }
+  const r = m.status().result;
+  assert.equal(r.draw, true);
+  assert.deepEqual(r.winners, [0, 1]);
+  // spento
+  const n = createMatch(quiz, { seats: 2, seed: seedOf(35), options: { spareggio: 'no', velocita: 'no' } });
+  assert.deepEqual(n.state().riserva, []);
+  finoAllUltima(n, () => [0, 1]);
+  assert.match(ui.hand(stDi(n, 0)), /Classifica<\/button>/);
+  n.act(0, { type: 'avanti' });
+  assert.equal(n.status().result.draw, true);
+});
+
+test('quiz: il tempo per rispondere; il pulsante nascosto per chiudere solo a chi ha «chiudi»', () => {
+  assert.deepEqual(quiz.options.tempo.values, TEMPI);
+  assert.equal(quiz.options.tempo.default, 20);
+  const m = createMatch(quiz, { seats: 3, seed: seedOf(36) });
+  assert.equal(m.view(null).tempo, 20);
+  // fuori dal browser non c'è orologio: il tempo intero, mai scaduto
+  assert.deepEqual(tempoDi(stDi(m, null)), { fine: null, resta: 20, scaduto: false });
+  assert.match(ui.table(stDi(m, null)), /<div class="qz-tempo" role="timer" aria-label="Secondi per rispondere">.*<span class="qz-tempo-n">20<\/span><\/div>/);
+  assert.match(ui.hand(stDi(m, 0)), /data-act="chiudi" data-qz-auto hidden/);
+  assert.ok(!/data-qz-auto/.test(ui.hand(stDi(m, 1, { legal: m.legal(1).filter((a) => a.type !== 'chiudi') }))));
+  // senza fretta: niente tempo e niente pulsante nascosto
+  const z = createMatch(quiz, { seats: 3, seed: seedOf(36), options: { tempo: 0 } });
+  assert.ok(!/qz-tempo|data-qz-auto/.test(ui.table(stDi(z, null)) + ui.hand(stDi(z, 0))));
+  // a domanda chiusa il tempo sparisce
+  m.act(0, { type: 'chiudi' });
+  assert.ok(!/qz-tempo/.test(ui.table(stDi(m, null))));
+  // il battito con un documento finto: allo scadere spegne i pulsanti e tocca il pulsante nascosto una volta
+  const classi = new Set(), toccato = [], btn = { disabled: false };
+  const el = { dataset: { qzFine: '1000' }, querySelector: () => ({ textContent: '' }), classList: { toggle: (c, on) => (on ? classi.add(c) : classi.delete(c)) } };
+  const mano = { classList: { add: (c) => classi.add(`mano:${c}`) } };
+  const doc = { querySelectorAll: (q) => (q === '[data-qz-fine]' ? [el] : q === '.qz-mano' ? [mano] : q === '.qz-mano button.qz-btn' ? [btn] : []),
+    querySelector: (q) => (q === '[data-act="chiudi"][data-qz-auto]' ? { click: () => toccato.push(1) } : null) };
+  battito(doc, 500);
+  assert.deepEqual(toccato, []); assert.ok(classi.has('qz-poco') && !classi.has('qz-scaduto'));
+  battito(doc, 1000); battito(doc, 1500);
+  assert.deepEqual(toccato, [1], 'una volta');
+  assert.ok(classi.has('qz-scaduto') && classi.has('mano:qz-scaduto') && btn.disabled);
+  battito(doc, 4100);
+  assert.deepEqual(toccato, [1, 1], 'riprova dopo 3 secondi se il tavolo non ha chiuso');
 });

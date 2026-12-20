@@ -347,7 +347,10 @@ function scheduleBot(t, games, now, { persona = false } = {}){
   // con «calmo», dopo la mossa di una persona che i telefoni mostrano ancora, il computer aspetta un tocco
   // («Continua», messaggio continua): ognuno guarda la presa finché vuole
   if (bm && !servizio && persona && pausa && t.ritmo === 'calmo'){ t.aspetta = true; return; }
-  if (bm) t.botAt = now + (bm.legal.every((a) => SERVICE.has(a.type)) ? TABLE_LIMITS.botServiceDelayMs : Math.max(TABLE_LIMITS.botDelayMs, pausa ? pausa + TABLE_LIMITS.dopoPausaMs : 0)) * fattoreDi(t);
+  // rules.pensa (facoltativo): quanto il computer «pensa» prima di una mossa di gioco, dove conta chi arriva prima
+  // (Quiz delle feste: senza, risponderebbe in un secondo e prenderebbe sempre i punti della velocità)
+  const pensa = servizio ? 0 : Number(games[t.game].rules.pensa?.(m.state()) || 0);
+  if (bm) t.botAt = now + (servizio ? TABLE_LIMITS.botServiceDelayMs : Math.max(TABLE_LIMITS.botDelayMs, pausa ? pausa + TABLE_LIMITS.dopoPausaMs : 0, pensa)) * fattoreDi(t);
 }
 /** Partite in coda per il database: al più max per tavolo, tries tentativi (chi ospita riprova, con attese che
  *  partono da retryMs e raddoppiano fino a 64 volte: in tutto circa 7 ore). */

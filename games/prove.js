@@ -317,13 +317,13 @@ const oca = {
 
 // ---- Quiz delle feste: una domanda ----
 const quiz = {
-  posti: 3, seme: 'quiz-1',
+  posti: 3, seme: 'quiz-1', opzioni: { tempo: 0 },   // nel giro di prova nessuna fretta: il tempo chiuderebbe la domanda mentre leggi
   passi: [
     { dice: 'C’è una domanda con 4 risposte. Una sola è giusta.' },
     { dice: 'Scegli una risposta. Poi non si cambia.', mossa: (st) => mosse(st, 'rispondi').find((a) => st.view.risposte[a.r] === 'Charles Dickens') || mosse(st, 'rispondi')[0] || null,
       mostra: (st, a) => `[data-act="rispondi:${a?.r}"]` },
     { dice: 'Gli altri vedono solo che hai risposto. Ora rispondono loro.', aspetta: (st) => st.view.phase !== 'domanda' },
-    { dice: 'Quando hanno risposto tutti si scopre la risposta giusta. Ogni risposta giusta vale 1 punto e vince chi ha più punti.', fine: true },
+    { dice: 'Quando hanno risposto tutti si scopre la risposta giusta. La prima risposta giusta vale 3 punti, la seconda 2, le altre 1. Vince chi ha più punti.', fine: true },
   ],
 };
 

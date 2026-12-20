@@ -136,7 +136,7 @@ export const CATALOG = Object.freeze([
     giocatori: 'da 2 a 20', durata: [5, 10], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C9', 'B9'] },
   { id: 'quiz', name: 'Quiz delle feste', categoria: 'natale', famiglia: 'tutti', ordine: 10, stato: 'gioca', seme: 'C',
-    tagline: 'La domanda esce sulla TV e si risponde dal telefono. Ogni risposta giusta vale 1 punto.',
+    tagline: 'La domanda esce sulla TV e si risponde dal telefono. Chi risponde giusto per primo prende più punti.',
     giocatori: 'da 2 a 30', durata: [10, 20], difficolta: 'facile', mazzo: 'domande',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: { segno: '?' } },
   { id: 'nomi-cose-citta', name: 'Nomi, cose, città', categoria: 'natale', famiglia: 'tutti', ordine: 8, stato: 'gioca', seme: 'C',
