@@ -13,6 +13,7 @@ import { PERIODI, leggiContatori, leggiDatabase } from './statistiche.js';
 import { elencoGiochi, cambiaGioco, CAMBIO_GIOCO } from './giochi.js';
 import { elencoErrori, cambiaErrore, CAMBIO_ERRORE } from './errori.js';
 import { valute } from './valute.js';
+import { elencoOpinioni, cancellaOpinione } from './opinioni.js';
 import { elencoMedia, caricaMedia, cambiaMedia, cancellaMedia, NUOVA_IMMAGINE, CAMBIO_IMMAGINE } from './media.js';
 import { impostazioni, cambiaImpostazione, CAMBIO_IMPOSTAZIONE } from './impostazioni.js';
 import { elencoTavoli, chiudiTavolo, elencoPartite } from './tavoli.js';
@@ -326,6 +327,8 @@ export const ROTTE_ADMIN = Object.freeze([
   { metodo: 'PATCH', percorso: '/api/admin/errori/:id', ...adm, corpo: CAMBIO_ERRORE, gestore: cambiaErrore },
   { metodo: 'GET', percorso: '/api/admin/media', ...adm, gestore: elencoMedia },
   { metodo: 'GET', percorso: '/api/admin/valute', ...adm, gestore: valute },
+  { metodo: 'GET', percorso: '/api/admin/opinioni', ...adm, gestore: elencoOpinioni },
+  { metodo: 'DELETE', percorso: '/api/admin/opinioni/:id', ...adm, gestore: cancellaOpinione },
   { metodo: 'POST', percorso: '/api/admin/media', ...adm, corpo: NUOVA_IMMAGINE, corpoMax: 900_000, gestore: caricaMedia },
   { metodo: 'PATCH', percorso: '/api/admin/media/:id', ...adm, corpo: CAMBIO_IMMAGINE, gestore: cambiaMedia },
   { metodo: 'DELETE', percorso: '/api/admin/media/:id', ...adm, gestore: cancellaMedia },

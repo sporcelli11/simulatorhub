@@ -12,6 +12,7 @@ import './cards.css';
 import { gameInfo } from '../../../games/catalog.js';
 import { ascoltaErrori } from './errori-pagina.js';
 import { avviaCatalogo } from './catalogo-vivo.js';
+import { daChiedere, chiediOpinione } from './opinione.js';
 import { GAMES } from '../../../games/index.js';
 import briscolaUI from '../../../games/briscola/ui.js';
 import tombolaUI from '../../../games/tombola/ui.js';
@@ -400,6 +401,11 @@ function follow(st){
     if (st.table.phase === 'fine' && lastPhase === 'partita' && st.me.seat != null){
       ricordo.set('desco.intro', '1');
       ricordo.set(`desco.giocato.${st.table.game}`, (Number(ricordo.get(`desco.giocato.${st.table.game}`)) || 0) + 1);
+      // ogni tanto «Com'è andata?» (opinione.js): dopo qualche secondo, per lasciare vedere il risultato
+      if (daChiedere({ tv: schermoTV() })){
+        const gioco = st.table.game, computer = (st.table.members || []).some((m) => m.bot);
+        setTimeout(() => { if (route().code === r.code) chiediOpinione({ gioco, computer }); }, 2500);
+      }
     }
   }
   lastPhase = st.table.phase;

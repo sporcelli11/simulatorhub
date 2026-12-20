@@ -16,6 +16,7 @@ const MIGRAZIONI = [
   ['0013_impostazioni', sql`SELECT to_regclass('public.app_settings') IS NOT NULL AS c`],
   ['0014_errori', sql`SELECT to_regclass('public.app_errors') IS NOT NULL AS c`],
   ['0015_immagini', sql`SELECT to_regclass('public.media') IS NOT NULL AS c`],
+  ['0016_opinioni', sql`SELECT to_regclass('public.feedback') IS NOT NULL AS c`],
 ];
 export const ULTIMA_MIGRAZIONE = MIGRAZIONI.at(-1)[0];
 

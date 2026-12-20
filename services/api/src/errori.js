@@ -69,7 +69,7 @@ const ERRORE_PAGINA = z.object({
   tipo: z.enum(['errore', 'promessa']).optional(),
 }).strict();
 
-const famiglia = (ua) => (/CrKey|Chromecast/i.test(ua) ? 'Chromecast' : /Web0S|Tizen|SmartTV|BRAVIA|AFT/i.test(ua) ? 'TV' : /iPhone|iPad/i.test(ua) ? 'Safari iOS'
+export const famiglia = (ua) => (/CrKey|Chromecast/i.test(ua) ? 'Chromecast' : /Web0S|Tizen|SmartTV|BRAVIA|AFT/i.test(ua) ? 'TV' : /iPhone|iPad/i.test(ua) ? 'Safari iOS'
   : /Firefox\//.test(ua) ? 'Firefox' : /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'altro');
 
 async function errorePagina(c){

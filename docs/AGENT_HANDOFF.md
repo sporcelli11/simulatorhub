@@ -3129,3 +3129,8 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   mai sulla TV. Non fatti: «Collega la TV» (#/collega, pagina del telefono) e i moduli dell'account, che restano una
   colonna come in ogni sito. Mercante in rete, Nomi cose città e Mimì non partono senza persone: non guardati in partita.
 
+- Passo 149 (20/12, mattina). **Opinioni a fine partita** (richiesta di Sergio). Una partita su tre, al massimo ogni tre
+  giorni, il telefono o il computer chiede «Com'è andata?» (Bene / Non bene e una frase facoltativa;
+  `apps/hub/src/opinione.js`, aggancio in `main.js` a fine partita). `POST /api/opinioni` senza dati su chi la manda,
+  frase ripulita (tabella `feedback`, migrazione 0016, 365 giorni). Sezione «Opinioni» nella console con filtri, CSV e
+  «Togli». Documento `docs/backoffice/11-opinioni.md`. Da pubblicare solo con il sì di Sergio; poi «migra».

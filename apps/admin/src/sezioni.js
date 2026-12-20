@@ -17,6 +17,8 @@ export const SEZIONI = [
     operazioni: [{ testo: 'Metti il sito in manutenzione' }, { testo: 'Scrivi un avviso sul sito' }, { testo: 'Chiudi le registrazioni' }, { testo: 'Stato dei servizi' }] },
   { id: 'errori', titolo: 'Errori', segno: '!', attiva: true, disegna: errori,
     operazioni: [{ testo: 'Errori del server' }, { testo: 'Errori nelle pagine' }, { testo: 'Richieste lente' }] },
+  { id: 'opinioni', titolo: 'Opinioni', segno: '✎', attiva: true, disegna: opinioni,
+    operazioni: [{ testo: 'Com’è andata la partita' }, { testo: 'Che cosa migliorerebbero' }, { testo: 'Scarica le opinioni (CSV)' }] },
   { id: 'contenuti', titolo: 'Contenuti', segno: '▧', attiva: true, disegna: contenuti,
     operazioni: [{ testo: 'Annuncio nella pagina d’inizio' }, { testo: 'Carica un’immagine' }, { testo: 'Libreria delle immagini' }] },
   { id: 'monetizzazione', titolo: 'Valute e negozio', segno: '◎', attiva: true, disegna: valute,
@@ -631,6 +633,63 @@ async function errori(){
   return el('div.blocco', {},
     testa('Errori', 'Gli errori del server, quelli che capitano nelle pagine dei giocatori e le richieste che hanno impiegato più di 3 secondi.'),
     el('div.filtri', {}, sel('tipo', [['', 'Ogni tipo'], ...Object.entries(TIPI_ERRORE)], ''), sel('stato', [['aperto', 'Da guardare'], ['visto', 'Visti'], ['risolto', 'Risolti'], ['tutti', 'Tutti']], 'aperto')),
+    corpo);
+}
+
+// --- Opinioni --------------------------------------------------------------------------------------------------------
+
+async function opinioni(){
+  const filtri = { giorni: 30, voto: '', gioco: '', frase: '', pagina: 1 };
+  const corpo = el('div');
+  const qs = (extra = {}) => new URLSearchParams(Object.entries({ ...filtri, ...extra }).filter(([, v]) => v !== '' && v != null)).toString();
+  const percento = (a, b) => (a + b ? `${Math.round((a / (a + b)) * 100)}%` : '–');
+  let giochiNoti = null;
+  const selGioco = el('select.campo', { 'aria-label': 'Gioco', on: { change: (e) => { filtri.gioco = e.target.value; filtri.pagina = 1; carica(); } } }, el('option', { value: '' }, 'Tutti i giochi'));
+  async function cancella(o){
+    if (!(await conferma({ titolo: 'Togliere questa opinione?', testo: 'Serve per le frasi offensive o di disturbo. Non si può tornare indietro.', azione: 'Togli l’opinione' }))) return;
+    try { await api(`/api/admin/opinioni/${o.id}`, { metodo: 'DELETE' }); avviso('Opinione tolta.'); } catch (e){ avviso(testoErrore(e), 'errore'); }
+    await carica();
+  }
+  async function carica(){
+    try {
+      const r = await api(`/api/admin/opinioni?${qs()}`);
+      if (!giochiNoti){ giochiNoti = (await api('/api/admin/giochi')).giochi.filter((g) => g.prontoNelCodice); selGioco.append(...giochiNoti.map((g) => el('option', { value: g.id }, g.nome || g.codice.nome))); }
+      const n = r.numeri;
+      corpo.replaceChildren(
+        el('div.tessere', {},
+          tessera('Risposte', n.su + n.giu, [['bene', n.su], ['non bene', n.giu], ['con una frase', n.frasi]]),
+          el('div.tessera', {}, el('span.tessera-titolo', {}, 'Andata bene'), el('span.tessera-valore', {}, percento(n.su, n.giu)), el('p.tenue', {}, `negli ultimi ${r.giorni} giorni`))),
+        el('section.riquadro', {}, el('h2', {}, 'Per gioco'),
+          tabella([
+            { titolo: 'Gioco', valore: (g) => g.nome },
+            { titolo: 'Bene', valore: (g) => numero(g.su), classe: 'num' },
+            { titolo: 'Non bene', valore: (g) => numero(g.giu), classe: 'num' },
+            { titolo: 'Andata bene', valore: (g) => percento(g.su, g.giu), classe: 'num' },
+          ], r.perGioco, { vuota: 'Ancora nessuna risposta.' })),
+        el('section.riquadro', {},
+          el('div.riquadro-testa', {}, el('h2', {}, 'Le risposte'),
+            el('button.btn.secondario.piccolo', { type: 'button', on: { click: () => scarica(`/api/admin/opinioni?${qs({ formato: 'csv', pagina: '' })}`, 'opinioni.csv').catch((e) => avviso(testoErrore(e), 'errore')) } }, 'Scarica CSV')),
+          tabella([
+            { titolo: 'Quando', valore: (o) => quando(o.quando) },
+            { titolo: 'Gioco', valore: (o) => o.nome || '–' },
+            { titolo: 'Com’è andata', valore: (o) => el(`span.stato.${o.voto === 'su' ? 'ok' : 'rifiutato'}`, {}, o.voto === 'su' ? 'Bene' : 'Non bene') },
+            { titolo: 'Che cosa migliorerebbe', valore: (o) => o.frase || el('span.tenue', {}, '–') },
+            { titolo: 'Dispositivo', valore: (o) => `${o.dispositivo}${o.computer ? ' · contro il computer' : ''}`, classe: 'tenue' },
+            { titolo: '', valore: (o) => el('button.btn.piccolo.secondario', { type: 'button', on: { click: () => cancella(o) } }, 'Togli') },
+          ], r.opinioni, { vuota: 'Nessuna risposta con questi filtri.' }),
+          el('div.pagine', {},
+            el('button.btn.secondario.piccolo', { type: 'button', disabled: filtri.pagina <= 1, on: { click: () => { filtri.pagina--; carica(); } } }, 'Indietro'),
+            el('span', {}, `Pagina ${filtri.pagina}`),
+            el('button.btn.secondario.piccolo', { type: 'button', disabled: !r.altre, on: { click: () => { filtri.pagina++; carica(); } } }, 'Avanti')),
+          el('p.nota', {}, 'Ogni tanto, a fine partita, il telefono o il computer chiede «Com’è andata?» (una partita su tre, al massimo una volta ogni tre giorni, mai sulla TV). Le risposte arrivano senza nome e senza account; dalla frase si tolgono email e numeri di telefono. Restano un anno.')));
+    } catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+  const sel = (nome, opzioni, valore) => el('select.campo', { 'aria-label': nome, on: { change: (e) => { filtri[nome] = e.target.value; filtri.pagina = 1; carica(); } } },
+    opzioni.map(([v, t]) => el('option', { value: v, selected: String(v) === String(valore) }, t)));
+  await carica();
+  return el('div.blocco', {}, testa('Opinioni', 'Che cosa dicono i giocatori a fine partita.'),
+    el('div.filtri', {}, sel('giorni', [[7, 'Ultimi 7 giorni'], [30, 'Ultimi 30 giorni'], [90, 'Ultimi 90 giorni'], [365, 'Ultimo anno']], 30),
+      sel('voto', [['', 'Bene e non bene'], ['su', 'Solo bene'], ['giu', 'Solo non bene']], ''), selGioco, sel('frase', [['', 'Con e senza frase'], ['si', 'Solo con una frase']], '')),
     corpo);
 }
 

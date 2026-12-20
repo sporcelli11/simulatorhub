@@ -49,6 +49,20 @@
 09-altre-schermate#6125bae0,Altro · lato,etichetta,Tutti i giochi,,
 09-altre-schermate#4ea83533,Altro · lato,etichetta,Leghe tra amici,,
 09-altre-schermate#50cba09d,Altro · lato,etichetta,Come funziona,,
+09-altre-schermate#59aedb4d,Altro · opinione,titolo,Com’è andata{1}?,,Lascia {1}: il programma ci mette un valore. {1} = g ? ` la partita a ${g.name}` : '' | titolo: al massimo 3 parole
+09-altre-schermate#f4d63dee,Altro · opinione,voce per lettore di schermo,Com’è andata,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#99fbd6db,Altro · opinione,etichetta,Bene,,
+09-altre-schermate#19d97984,Altro · opinione,etichetta,Non bene,,
+09-altre-schermate#fef5ce87,Altro · opinione,frase,"Che cosa miglioreresti? Se vuoi, scrivilo qui.",,
+09-altre-schermate#a7f08fa2,Altro · opinione,testo nel campo vuoto,Per esempio: le carte sono piccole sul mio telefono,,
+09-altre-schermate#692e1f58,Altro · opinione,frase,Non mandiamo il tuo nome. Non scrivere email o numeri di telefono.,,
+09-altre-schermate#16d2909c,Altro · opinione,etichetta,Manda,,
+09-altre-schermate#edf3b75b,Altro · opinione,pulsante,Non ora,,pulsante: al massimo 2 parole
+09-altre-schermate#7732a3a2,Altro · opinione,etichetta,la partita a {1},,Lascia {1}: il programma ci mette un valore. {1} = g.name
+09-altre-schermate#71962405,Altro · opinione,frase,Grazie!,,
+09-altre-schermate#736a845c,Altro · opinione,etichetta,Non è partita,,
+09-altre-schermate#949bbf2b,Altro · opinione,frase,Chi fa Desco legge ogni risposta.,,
+09-altre-schermate#6c4da9ca,Altro · opinione,frase,Riprova la prossima volta.,,
 09-altre-schermate#0b4a5e63,Altro · posti,frase,Tocca un nome per vedere i conti di tutti.,,
 09-altre-schermate#636e6cf3,Altro · prova-tavolo,errore,giro di prova: {1},,Lascia {1}: il programma ci mette un valore. {1} = msg.t | DA CONTROLLARE: forse non è un testo che si vede
 09-altre-schermate#34bc51ea,Altro · prova-tavolo,etichetta,Nonna Ada,,

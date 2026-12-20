@@ -327,3 +327,16 @@ body[data-pagina="telefono"] .toast { top: calc(4rem + env(safe-area-inset-top))
 .consenso-scelta { display: flex; gap: var(--sp-3); max-width: 40rem; margin: var(--sp-3) auto 0; }
 .consenso-scelta .btn { flex: 1 1 0; }
 .consenso-stato { margin-top: var(--sp-5); }
+/* «Com'è andata?» a fine partita (opinione.js): due pollici grandi, una frase facoltativa, «Manda» e «Non ora» */
+.foglio-opinione .opinione-voti { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spazio-2); margin: var(--spazio-2) 0 var(--spazio-3); }
+.foglio-opinione .opinione-voto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .375rem; min-height: 5.5rem;
+  border: 0; border-radius: var(--r-3); background: var(--crema-100); box-shadow: inset 0 0 0 2px var(--crema-300); color: var(--inchiostro-900);
+  font: var(--peso-forte) var(--fs-3)/1 var(--font-testi); }
+.foglio-opinione .opinione-voto .ico { width: 2.25rem; height: 2.25rem; }
+.foglio-opinione .opinione-voto[aria-pressed="true"] { background: var(--inchiostro-900); color: var(--crema-50); box-shadow: none; }
+.foglio-opinione .opinione-frase { display: flex; flex-direction: column; gap: .375rem; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); }
+.foglio-opinione textarea { width: 100%; box-sizing: border-box; min-height: 4.5rem; padding: .625rem .75rem; border: 0; border-radius: var(--r-2, .5rem);
+  background: var(--bianco); box-shadow: inset 0 0 0 2px var(--crema-300); color: var(--inchiostro-900); font: var(--peso-testo) var(--fs-3)/1.4 var(--font-testi); resize: vertical; }
+.foglio-opinione .nota { margin: var(--spazio-2) 0 0; font-size: var(--fs-1); }
+.foglio-opinione .opinione-azioni { display: flex; flex-direction: column; gap: var(--spazio-1); margin-top: var(--spazio-3); }
+.foglio-opinione .opinione-azioni .bt[disabled] { opacity: .5; }
