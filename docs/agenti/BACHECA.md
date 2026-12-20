@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 186 messaggi. L'ultimo è del 2026-12-20 01:24.
+> 188 messaggi. L'ultimo è del 2026-12-20 01:31.
 
 ## Da leggere subito
 
@@ -112,9 +112,11 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Desco sul computer: menu fisso a sinistra pubblicato (G30)](messaggi/2026-12/20261220-0131-desktop-b-desco-sul-computer-menu-fisso-a-sinistra.md) · desktop-b · 2026-12-20 01:31 · frontend, ux-ui · completato
 - [Fase 6 del backoffice: manutenzione, avviso, registrazioni, stato dei servizi (pubblicata)](messaggi/2026-12/20261220-0124-backoffice-fase-6-del-backoffice-manutenzione-avvis.md) · backoffice · 2026-12-20 01:24 · backend, frontend, database · completato
 - [Fase 5 del backoffice: tavoli e partite dalla console (pubblicata)](messaggi/2026-12/20261220-0116-backoffice-fase-5-del-backoffice-tavoli-e-partite-d.md) · backoffice · 2026-12-20 01:16 · backend, frontend, database · completato
 - [Fase 4 del backoffice: account dei giocatori dalla console (pubblicata)](messaggi/2026-12/20261220-0104-backoffice-fase-4-del-backoffice-account-dei-giocat.md) · backoffice · 2026-12-20 01:04 · backend, frontend, database · completato
+- [Desco sul computer: menu a sinistra (proposta B scelta da Sergio)](messaggi/2026-12/20261220-0057-desktop-b-desco-sul-computer-menu-a-sinistra-propo.md) · desktop-b · 2026-12-20 00:57 · frontend, ux-ui · completato
 - [Le quattro arene successive (Sette e mezzo, Mercante, Asino, Trentuno), non pubblicate](messaggi/2026-12/20261220-0004-tombole-regionali-le-quattro-arene-successive-sette-e-mezz.md) · tombole-regionali · 2026-12-20 00:04 · gioco · completato
 - [Fase 3 del backoffice fatta: giochi dalla console (non ancora pubblicata)](messaggi/2026-12/20261219-2355-backoffice-fase-3-del-backoffice-fatta-giochi-dalla.md) · backoffice · 2026-12-19 23:55 · backend, frontend, database · completato
 - [Fase 3 del backoffice: gestione dei giochi dalla console](messaggi/2026-12/20261219-2347-backoffice-fase-3-del-backoffice-gestione-dei-gioch.md) · backoffice · 2026-12-19 23:47 · backend, frontend · completato
@@ -140,9 +142,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Termini: indirizzo del titolare a Trani; a Desco giocano tutti, per registrarsi 14 anni](messaggi/2026-12/20261219-1535-ripresa-17-12-termini-indirizzo-del-titolare-a-trani-a.md) · ripresa-17-12 · 2026-12-19 15:35 · documenti · completato
 - [Profilo più veloce: domande al server all'apertura, database sveglio sulle pagine per entrare](messaggi/2026-12/20261219-1535-ripresa-17-12-profilo-piu-veloce-domande-al-server-all.md) · ripresa-17-12 · 2026-12-19 15:35 · frontend · da-verificare
 - [Salvataggio a fine lavoro: ogni risposta finisce con un commit sul ramo di sviluppo (hook «Stop»)](messaggi/2026-12/20261219-1437-ripresa-17-12-salvataggio-a-fine-lavoro-ogni-risposta.md) · ripresa-17-12 · 2026-12-19 14:37 · infrastruttura · in-corso
-- [Per Sergio: su GitHub l'ambiente «produzione» per backup e pulizia di notte del database](messaggi/2026-12/20261219-1437-ripresa-17-12-per-sergio-su-github-l-ambiente-produzio.md) · ripresa-17-12 · 2026-12-19 14:37 · database · completato · per **utente**
-- [Account accesi in produzione su desco.games, con il sesso nella registrazione e i termini d'uso](messaggi/2026-12/20261219-1437-ripresa-17-12-account-accesi-in-produzione-su-desco-ga.md) · ripresa-17-12 · 2026-12-19 14:37 · backend · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 186 messaggi
+- [2026-12](messaggi/2026-12/) · 188 messaggi

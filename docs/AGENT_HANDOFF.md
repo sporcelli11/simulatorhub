@@ -3088,6 +3088,13 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Stato dei servizi con le migrazioni mancanti. Ricerca della console (Ctrl K): prima ciò che comincia con le lettere
   scritte. Documento `docs/backoffice/07-impostazioni.md`. Prove: unità, database, e2e (striscia e 503). Serve «migra».
 
+- Passo 141 (20/12, notte). **Desco sul computer, proposta B (G30).** Da 1100 px in su, fuori dalla TV, menu fisso a
+  sinistra in tutte le pagine del menu (`lato.js`, `lato.css`, `conLato` in `renderMenu`); filtri come rotte
+  `#/gioca/<filtro>`; Inizio largo con banda e due scaffali di sei; catalogo senza chip; scheda con «Gioca» in un
+  pannello. Prove: `test/hub/lato.test.mjs`, unità verdi, `e2e:hub` (in `hub-trasmissione` sul largo le frecce vanno su
+  verso il pulsante della TV). Non verificato: TV vera con browser non riconosciuto come TV, iPhone/iPad in orizzontale
+  oltre 1100 px (vedono il menu), Chromium 94.
+
 - Passo 146 (20/12, notte). **Backoffice, fase 7: errori.** Tabella `app_errors` (migrazione 0014) con impronta e
   conto; `services/api/src/errori.js` ripulisce il testo (niente email, codici, parametri) e scrive gli errori del
   server, le richieste sopra 3 secondi e quelli delle pagine (`POST /api/errori`, `apps/hub/src/errori-pagina.js`).
