@@ -4,7 +4,7 @@
 // l'invito a fine partita. PRD-5: l'informativa e i termini.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { schermoConto, _impostaConto, moduloConto, azioneConto, rottaVecchiaAccount, schermoTV, ricordaPagina } from '../../apps/hub/src/conto.js';
+import { schermoConto, _impostaConto, moduloConto, azioneConto, rottaVecchiaAccount, schermoTV, ricordaPagina, testoPer } from '../../apps/hub/src/conto.js';
 import { _imposta } from '../../apps/hub/src/premi.js';
 import { erroreCampo, nascitaMassima, PASSWORD_MIN } from '../../packages/giocatore/src/anagrafica.js';
 
@@ -61,7 +61,8 @@ test('Accedi: email, password con «Mostra», «Password dimenticata?», «Regis
   assert.doesNotMatch(r.html, /conto-google|conto-apple|oppure/, 'Google e Apple spenti: niente pulsanti');
   _imposta({ account: 'accesi', accessi: ['password', 'google'] });
   const g = schermoConto({ view: 'accedi' }).html;
-  assert.match(g, /oppure[\s\S]*data-act="conto-google"[\s\S]*Accedi con Google/);
+  assert.match(g, /data-act="conto-google"[\s\S]*Continua con Google[\s\S]*oppure con l’email[\s\S]*data-form="conto-accedi"/, 'Google in cima, prima del modulo');
+  assert.match(schermoConto({ view: 'registrati' }).html, /data-act="conto-google"[\s\S]*data-form="conto-registrati"/, 'anche in Registrati');
   assert.doesNotMatch(g, /conto-apple/);
   // si torna da dove si è venuti (l'indietro e la pagina dopo l'entrata)
   ricordaPagina('#/gioco/scopa'); ricordaPagina('#/registrati'); ricordaPagina('#/testi/privacy');
@@ -718,5 +719,20 @@ test('Profilo: toccando l’animale si apre «Il tuo animale»; «Salva» lo man
   const dopo = schermoConto({ view: 'profilo' }).html;
   assert.match(dopo, /Animale salvato\./);
   assert.deepEqual(errori, []);
+  spegni();
+});
+
+test('Google acceso: l’informativa dice che cosa arriva da Google e i termini rimandano alle sue condizioni', () => {
+  _imposta({ account: 'accesi', accessi: ['password'] });
+  assert.doesNotMatch(JSON.stringify(testoPer('privacy', 'accesi')), /Google, da loro|entri con Google/);
+  assert.doesNotMatch(JSON.stringify(testoPer('termini', 'accesi')), /entri con Google/);
+  _imposta({ account: 'accesi', accessi: ['password', 'google'] });
+  const p = testoPer('privacy', 'accesi').punti.join(' ');
+  assert.match(p, /Se entri con Google, da loro riceviamo solo l’email, il nome di battesimo/);
+  assert.doesNotMatch(p, /Apple/);
+  const sez = testoPer('termini', 'accesi').sezioni.find((x) => x.titolo === 'L’account');
+  assert.ok(sez.punti.includes('Se entri con Google, valgono anche le loro condizioni.'));
+  _imposta({ account: 'accesi', accessi: ['password', 'google', 'apple'] });
+  assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google o Apple/);
   spegni();
 });

@@ -542,9 +542,12 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-perche { margin: 1rem 0; line-height: 1.45; }
 .conto-perche b { display: block; margin-bottom: .25rem; }
 .conto-avviso { margin: 1rem 0; padding: .5rem .75rem; border-radius: .75rem; background: rgba(255, 255, 255, .08); }
-.conto-fornitori { display: grid; gap: .5rem; margin: 1rem 0; }
-.conto-fornitori .btn { justify-content: center; gap: .625rem; }
+.conto-fornitori { display: grid; gap: .625rem; margin: 1.25rem 0 0; }
+.conto-fornitori .btn { width: 100%; justify-content: center; gap: .75rem; box-shadow: none; }
 .conto-fornitori .ico { width: 1.25rem; height: 1.25rem; flex: none; }
+/* colori dei pulsanti dati dalle regole di Google e di Apple, non dal tema di Desco */
+.conto-fornitori .conto-google { background: #fff; border: 1px solid #747775; color: #1f1f1f; }
+.conto-fornitori .conto-apple { background: #000; border: 1px solid #000; color: #fff; }
 .conto-modulo .conto-umano { min-height: 4.0625rem; }
 .conto-chi .pedina.conto-pedina { width: 2.5rem; height: 2.5rem; flex: none; }
 /* l'animale del profilo si tocca per cambiarlo (#/profilo/animale): la matita nell'angolo dice che si può */
@@ -579,7 +582,8 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-modulo input:not([type="checkbox"])[aria-invalid="true"], .conto-modulo select[aria-invalid="true"] { outline: 2px solid var(--errore); outline-offset: 1px; }
 .conto-dimenticata { margin: 0; text-align: right; }
 .conto-altro { margin: 1.25rem 0 .5rem; text-align: center; }
-.conto-oppure { margin: 1rem 0 0; text-align: center; color: var(--testo-2); }
+.conto-oppure { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0 .25rem; color: var(--testo-2); font-size: .9375rem; }
+.conto-oppure::before, .conto-oppure::after { content: ""; flex: 1; height: 1px; background: var(--linea, rgba(255, 255, 255, .2)); }
 .conto-ospite { justify-content: center; }
 .conto-banner { margin: 1rem 0; padding: .75rem; border-radius: .75rem; background: rgba(242, 179, 61, .15); line-height: 1.45; }
 .conto-banner p { margin: 0; }

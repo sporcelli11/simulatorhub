@@ -3120,3 +3120,13 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   circolo e per motivo, livelli, traguardi, prodotti e diritti; negozio, acquisti, abbonamenti e pubblicità scritti come
   spenti. Nessun pagamento, nemmeno di prova, e nessuna rotta che cambia valute (una prova lo controlla). Documento
   `docs/backoffice/10-valute.md`. Con questa fase le nove fasi del piano sono fatte.
+- Passo 149 (20/12, mattina). **«Continua con Google» e «Continua con Apple» in cima ad Accedi e Registrati.** Richiesta
+  di Sergio. Il server li aveva già (Better Auth, `services/api/src/auth.js`, prova `test/db/auth-oauth.db-test.mjs`),
+  spenti. Ora i pulsanti stanno sopra il modulo, con i colori chiesti da Google (G a quattro colori su bianco) e da Apple
+  (nero), e una riga «oppure con l'email»; email e password restano. Con un fornitore acceso, l'informativa in breve
+  dice che cosa arriva da lui e i termini aggiungono «Se entri con Google, valgono anche le loro condizioni» (la riga di
+  `docs/legale/termini-d-uso.md` §6). Registro dei fornitori aggiornato. **Non acceso e non pubblicato**: serve il
+  client OAuth di Google (Sergio), i segreti `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` nel Worker, poi
+  `ACCESSI: "password,google"` in `wrangler.jsonc` e la pubblicazione con il via di Sergio, e Google OAuth in Iubenda.
+  Apple per ora no (99 $ l'anno, segreto da rifare ogni 6 mesi, il sito non è nell'App Store). Ramo
+  `claude/project-thread-h14py5`. Non provato con Google vero.

@@ -89,10 +89,22 @@ export const TESTI_ACCOUNT = Object.freeze({
 /** Il testo da mostrare. «termini»: i termini d'uso di TERMINI (uguali con e senza account) → { titolo, nota, sezioni }.
  *  Ogni altro id: l'informativa in breve, con le righe dell'account se sono accesi → { titolo, nota, punti }. */
 export function testoPer(id, account = statoAccount()){
-  if (id === 'termini') return { titolo: 'Termini d’uso', nota: `Aggiornati il ${TERMINI.aggiornati}.`, sezioni: TERMINI.sezioni };
+  const nomi = fornitoriAccesi();
+  if (id === 'termini') return { titolo: 'Termini d’uso', nota: `Aggiornati il ${TERMINI.aggiornati}.`, sezioni: !nomi ? TERMINI.sezioni
+    // docs/legale/termini-d-uso.md §6: se Google o Apple si accendono, nella sezione «L'account» va questa riga
+    : TERMINI.sezioni.map((x) => (x.titolo === 'L’account' ? { ...x, punti: [...x.punti, `Se entri con ${nomi}, valgono anche le loro condizioni.`] } : x)) };
   const t = TESTI.privacy;
   if (account !== 'accesi') return { ...t };
-  return { titolo: t.titolo, nota: 'Queste righe dicono in breve che cosa succede ai tuoi dati, con l’account o senza. Il testo completo è nell’informativa qui sotto.', punti: [...t.punti, ...TESTI_ACCOUNT.privacy] };
+  return { titolo: t.titolo, nota: 'Queste righe dicono in breve che cosa succede ai tuoi dati, con l’account o senza. Il testo completo è nell’informativa qui sotto.',
+    punti: [...t.punti, ...TESTI_ACCOUNT.privacy, ...(nomi ? [rigaFornitori(nomi)] : [])] };
+}
+/** «Google», «Apple» o «Google o Apple» quando il server li ha accesi, altrimenti ''. */
+function fornitoriAccesi(){
+  return [['google', 'Google'], ['apple', 'Apple']].filter(([id]) => accessoAcceso(id)).map(([, n]) => n).join(' o ');
+}
+/** Che cosa arriva da Google e Apple (auth.js: identificativo, email, nome di battesimo; niente foto, token non salvati). */
+export function rigaFornitori(nomi){
+  return `Se entri con ${nomi}, da loro riceviamo solo l’email, il nome di battesimo e un codice che dice che sei sempre tu. Non riceviamo la tua password né la foto, e non usiamo i tuoi dati di ${nomi} per altro. ${nomi} vede che hai usato il tuo account per entrare in Desco.`;
 }
 
 
@@ -274,14 +286,18 @@ const consensiHTML = ({ novita = true } = {}) => `<div class="conto-campo" data-
       <p class="errore-campo" id="conto-consensi-errore" hidden></p></div>
     ${novita ? '<label class="spunta"><input type="checkbox" name="marketing"> <span>Voglio ricevere via email le novità di Desco (facoltativo)</span></label>' : ''}`;
 
-/** Google e Apple, se il server li ha accesi: strade in più sotto il modulo, mai le sole. */
+/** Google e Apple, se il server li ha accesi: in cima, per entrare con un tocco (richiesta di Sergio del 20/12/2026),
+ *  e sotto il modulo con email e password, che resta sempre (G27). Lo stesso pulsante serve per entrare e per
+ *  registrarsi: chi arriva la prima volta completa i dati e i consensi dopo («Completa i tuoi dati»). */
 function fornitori(){
   const b = [['google', 'Google'], ['apple', 'Apple']].filter(([id]) => accessoAcceso(id));
-  return b.length ? `<p class="conto-oppure">oppure</p><div class="conto-fornitori">${b.map(([id, nome]) => `<button class="btn secondario conto-${id}" type="button" data-act="conto-${id}">${FORNITORE[id]}<span>Accedi con ${nome}</span></button>`).join('')}</div>` : '';
+  return b.length ? `<div class="conto-fornitori">${b.map(([id, nome]) => `<button class="btn conto-${id}" type="button" data-act="conto-${id}">${FORNITORE[id]}<span>Continua con ${nome}</span></button>`).join('')}</div><p class="conto-oppure"><span>oppure con l’email</span></p>` : '';
 }
-// i segni dei due fornitori, a un colore (currentColor): solo per riconoscerli, il nome è scritto accanto
+// i segni dei due fornitori come chiedono le loro regole: la «G» a quattro colori su un pulsante bianco
+// (developers.google.com/identity/branding-guidelines) e la mela bianca su un pulsante nero (Apple, Human Interface
+// Guidelines, «Sign in with Apple»); il nome è scritto accanto
 const FORNITORE = {
-  google: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3zM12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22zM6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2zM12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 5.9 12 5.9z"/></svg>',
+  google: '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
   apple: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.5 4.5 0 0 0-3.5-1.9c-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8a4.8 4.8 0 0 0-4 2.4c-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8 2.1-1.2 2.9-2.4a10 10 0 0 0 1.3-2.7 4.2 4.2 0 0 1-2.4-4zM14 5.6A4.2 4.2 0 0 0 15 2.5a4.3 4.3 0 0 0-2.8 1.5 4 4 0 0 0-1 3c1.1 0 2.1-.5 2.8-1.4z"/></svg>',
 };
 /** G26: perché serve l'account, e le strade senza: sedersi al tavolo di un altro, il computer. */
@@ -298,12 +314,12 @@ function schermoAccedi({ server = true } = {}){
   setTimeout(sveglia, 0);
   const g26 = perche();
   return { key: `fermo:accedi${g26 ? ':tavolo' : ''}${s.avviso ? `:${s.avviso}` : ''}`, html: pagina('Accedi', `${server && s.io === 'errore' ? '<p class="nota">Il server non risponde. Riprova tra poco.</p>' : ''}${g26}${avvisoHTML()}
+    ${fornitori()}
     <form class="conto-modulo" data-form="conto-accedi" novalidate>
     ${campo('email', 'Email', emailInput())}
     ${campoPassword('password', 'Password', 'current-password')}
     <p class="conto-dimenticata"><a class="link" href="#/password-dimenticata" data-nav>Password dimenticata?</a></p>
     ${errore}<button class="btn" type="submit">Accedi</button></form>
-    ${fornitori()}
     <p class="conto-altro">Non hai ancora un account? <a class="link" href="#/registrati" data-nav>Registrati</a></p>
     <p class="altri-link conto-ospite"><a class="link" href="#/entra" data-nav>${ICON.entra}Gioca come ospite</a></p>`, s.daDove || '#/') };
 }
@@ -311,6 +327,7 @@ function schermoRegistrati(){
   setTimeout(widgetTurnstile, 0); setTimeout(sveglia, 0);
   return { key: `fermo:registrati${s.avviso ? `:${s.avviso}` : ''}`, html: pagina('Registrati', `${perche()}${avvisoHTML()}
     <p class="nota conto-eta">A Desco possono giocare tutti, anche senza account. Per registrarti devi avere almeno ${ETA_MINIMA} anni.</p>
+    ${fornitori()}
     <form class="conto-modulo" data-form="conto-registrati" novalidate>
     ${campiAnagrafica()}
     ${campo('email', 'Email', emailInput())}

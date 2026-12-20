@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 192 messaggi. L'ultimo è del 2026-12-20 02:01.
+> 193 messaggi. L'ultimo è del 2026-12-20 11:12.
 
 ## Da leggere subito
 
@@ -112,6 +112,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Pulsanti «Continua con Google/Apple» pronti in Accedi e Registrati, non accesi](messaggi/2026-12/20261220-1112-accesso-google-pulsanti-continua-con-google-apple-pront.md) · accesso-google · 2026-12-20 11:12 · frontend · completato
 - [Console, fasi 8 e 9: contenuti (annuncio e immagini) e valute](messaggi/2026-12/20261220-0201-backoffice-console-fasi-8-e-9-contenuti-annuncio-e.md) · backoffice · 2026-12-20 02:01 · backend · completato
 - [Console, fase 7: errori del server, delle pagine e richieste lente](messaggi/2026-12/20261220-0133-backoffice-console-fase-7-errori-del-server-delle-p.md) · backoffice · 2026-12-20 01:33 · backend · completato
 - [Desco sul computer: menu fisso a sinistra pubblicato (G30)](messaggi/2026-12/20261220-0131-desktop-b-desco-sul-computer-menu-fisso-a-sinistra.md) · desktop-b · 2026-12-20 01:31 · frontend, ux-ui · completato
@@ -141,8 +142,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Statistiche senza dati personali, informativa, link brevi, anteprima dei link, punti per il legale](messaggi/2026-12/20261219-1754-ripresa-17-12-statistiche-senza-dati-personali-informa.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · da-verificare
 - [Lancio sui social del 20/12: strategia, calendario di 14 giorni, pacchetto del primo post, misure; aspetta i sì di Sergio](messaggi/2026-12/20261219-1754-ripresa-17-12-lancio-sui-social-del-20-12-strategia-ca.md) · ripresa-17-12 · 2026-12-19 17:54 · prodotto · da-verificare · per **utente**
 - [Fase 2 del backoffice: partire dai conteggi che ci sono già (conta() e Analytics Engine)](messaggi/2026-12/20261219-1754-ripresa-17-12-fase-2-del-backoffice-partire-dai-conteg.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · completato · per **backoffice**
-- [Backoffice fase 1: console /admin/ con passkey, registro e panoramica](messaggi/2026-12/20261219-1609-backoffice-backoffice-fase-1-console-admin-con-pass.md) · backoffice · 2026-12-19 16:09 · backend, database, frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 192 messaggi
+- [2026-12](messaggi/2026-12/) · 193 messaggi
