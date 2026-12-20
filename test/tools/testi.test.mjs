@@ -273,7 +273,7 @@ test('applica: rifiuta segnaposto mancanti o in più, segni cambiati, id non tro
     assert.deepEqual(cambiati(prima, dir), []);
     // i testi nuovi rifiutati non si perdono: restano nella colonna «nuovo» o in 99-non-trovati.csv
     const tutti = leggiCsv(fs.readFileSync(path.join(testi, 'tutti.csv'), 'utf8'));
-    assert.equal(tutti.find((x) => x.testo === 'Gioca a {1}').nuovo, 'Gioca');
+    assert.ok(tutti.filter((x) => x.testo === 'Gioca a {1}').some((x) => x.nuovo === 'Gioca'), 'il testo nuovo resta nella sua riga');
     assert.ok(leggiCsv(fs.readFileSync(path.join(testi, '99-non-trovati.csv'), 'utf8')).some((x) => x.nuovo === 'Uno di oggi.'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

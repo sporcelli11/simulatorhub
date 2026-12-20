@@ -10,13 +10,16 @@
 09-altre-schermate#62297484,Altro · abbina,frase,Il codice non arriva. Riprovo tra poco.,,
 09-altre-schermate#01e6e476,Altro · abbina,etichetta,Codice della TV: {1},,Lascia {1}: il programma ci mette un valore. {1} = c.split('').join(' ')
 09-altre-schermate#30ec6684,Altro · abbina,frase,Il codice arriva tra un momento.,,
-09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,
+09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,compare 2 volte
 09-altre-schermate#cf375f17,Altro · abbina,titolo,Collega questa TV,,titolo: al massimo 3 parole
 09-altre-schermate#f1df0979,Altro · abbina,frase,Sul telefono di chi ha aperto il tavolo tocca «Collega la TV» e scrivi questo codice.,,
 09-altre-schermate#e31c5723,Altro · abbina,voce per lettore di schermo,Codice QR per collegare la TV,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#c5a5648b,Altro · abbina,etichetta,Hai il codice del tavolo?,,
 09-altre-schermate#e98328b8,Altro · abbina,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#d74a4f34,Altro · abbina,etichetta,Entra,,
+09-altre-schermate#a91fc0cd,Altro · annuncio,etichetta,Gioca a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(g.name)
+09-altre-schermate#e600e419,Altro · annuncio,voce per lettore di schermo,Annuncio,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#8b1d0313,Altro · catalogo-vivo,frase,Desco è in manutenzione: i tavoli nuovi si aprono tra poco. Chi sta giocando continua.,,
 09-altre-schermate#36f9433d,Altro · consenso,titolo,Cookie e statistiche,,titolo: al massimo 3 parole
 09-altre-schermate#f2456716,Altro · consenso,frase,"Il cookie dell’account e i dati che restano sul telefono (nome, animale, preferenze) servono solo per giocare.",,
 09-altre-schermate#c3d769b5,Altro · consenso,frase,"Se accetti, Desco conta anche la tua visita, il tipo di dispositivo e il link da cui arrivi, per esempio un post su Instagram. Lo fa con due strumenti di Cloudflare, Workers Analytics Engine e Web Analytics, senza cookie, senza il tuo nome e senza un codice che ti riconosce. I dati di Web Analytics possono andare negli Stati Uniti.",,
@@ -32,8 +35,21 @@
 09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,
 09-altre-schermate#9e67d322,Altro · info,etichetta,Spiega: {1},,Lascia {1}: il programma ci mette un valore. {1} = di
 09-altre-schermate#85c0cbda,Altro · info,etichetta,Spiega,,
+09-altre-schermate#7e3640ea,Altro · lato,etichetta,Natale,,
+09-altre-schermate#9e309749,Altro · lato,etichetta,In due,,
+09-altre-schermate#29321141,Altro · lato,etichetta,In tanti,,
+09-altre-schermate#7153f16c,Altro · lato,etichetta,Veloci,,
+09-altre-schermate#651f0f8d,Altro · lato,etichetta,I tuoi progressi,,
+09-altre-schermate#7a92f3b7,Altro · lato,voce per lettore di schermo,Menu di Desco,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#50b307c4,Altro · lato,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#a46c4d06,Altro · lato,voce per lettore di schermo,Pagine,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#3ad7b39e,Altro · lato,etichetta,Scegli per,,
+09-altre-schermate#b44892b7,Altro · lato,etichetta,Tu,,compare 3 volte
+09-altre-schermate#2a050b31,Altro · lato,etichetta,Inizio,,
+09-altre-schermate#6125bae0,Altro · lato,etichetta,Tutti i giochi,,
+09-altre-schermate#4ea83533,Altro · lato,etichetta,Leghe tra amici,,
+09-altre-schermate#50cba09d,Altro · lato,etichetta,Come funziona,,
 09-altre-schermate#0b4a5e63,Altro · posti,frase,Tocca un nome per vedere i conti di tutti.,,
-09-altre-schermate#b44892b7,Altro · prova-tavolo,nome,Tu,,compare 2 volte
 09-altre-schermate#636e6cf3,Altro · prova-tavolo,errore,giro di prova: {1},,Lascia {1}: il programma ci mette un valore. {1} = msg.t | DA CONTROLLARE: forse non è un testo che si vede
 09-altre-schermate#34bc51ea,Altro · prova-tavolo,etichetta,Nonna Ada,,
 09-altre-schermate#9c934e4f,Altro · prova-tavolo,etichetta,Zio Pino,,

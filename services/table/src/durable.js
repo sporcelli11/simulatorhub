@@ -30,6 +30,8 @@ export const INTESTAZIONE_CAMPAGNA = 'x-desco-campagna';
 export const INTESTAZIONI_DEL_SERVER = Object.freeze([INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA]);
 
 /** Il tavolo appena nato con proprietario e «da solo» dalle intestazioni del Worker (G26). Un id storto non vale. */
+export const CHIUSO = 'Questo tavolo è stato chiuso. Aprine uno nuovo per giocare ancora.';
+
 export function nascita(table, headers){
   const proprietario = headers?.get?.(INTESTAZIONE_PROPRIETARIO);
   if (ID_UTENTE.test(proprietario || '')) table.proprietario = proprietario;
@@ -101,6 +103,23 @@ export class Table {
       if (quando !== this.sveglia){ await this.ctx.storage.setAlarm(quando); this.sveglia = quando; }
     }
     if (this.table.daScrivere?.length > 0 && (this.table.scriviDopo ?? 0) <= now) this.scriviPartite();
+    this.registra();
+  }
+  /** Console (backoffice, fase 5): il riassunto del tavolo nel registro dei tavoli, solo quando cambia qualcosa che
+   *  conta. Fuori dalla coda dei messaggi: il tavolo non aspetta il database e un errore non lo ferma. */
+  registra(fine = null){
+    try {
+      const tvs = this.sockets().filter((c) => c.att.role === 'tv').length;
+      const p = import('../../api/src/tavoli-registro.js').then(async (m) => {
+        const r = m.riassunto(this.table, { tvs });
+        const k = m.impronta(r) + (fine || '');
+        if (!r || (!fine && (k === this.registrato || Date.now() < (this.registroDopo || 0)))) return;
+        this.registrato = k;
+        // senza database (o con gli account spenti) si riprova tra un minuto, non a ogni mossa
+        if (!(await m.segnaTavolo(this.env, r, { fine }))){ this.registrato = undefined; this.registroDopo = Date.now() + 60_000; }
+      }).catch(() => {});
+      return fine ? p : undefined;
+    } catch { return undefined; }
   }
   /** Statistiche: partite cominciate e finite dall'ultimo salvataggio (mai un errore che ferma il tavolo). */
   osserva(){
@@ -170,6 +189,15 @@ export class Table {
       return json({ code: this.table.code }, 201);
     });
     if (!(await this.load())) return json({ error: 'non-trovato' }, 404);
+    // POST /chiudi: solo dal Worker (la console, services/api/src/admin/tavoli.js); nessuna rotta pubblica porta qui
+    if (url.pathname.endsWith('/chiudi') && request.method === 'POST') return this.serial(async () => {
+      for (const c of this.sockets()){
+        try { c.ws.send(JSON.stringify({ t: 'errore', code: 'chiuso', msg: CHIUSO })); c.ws.serializeAttachment({ ...c.att, gone: true }); c.ws.close(4002, 'chiuso'); } catch { /* già chiuso */ }
+      }
+      await this.registra('chiuso');
+      await this.ctx.storage.deleteAll(); this.table = null; this.salvato = undefined; this.sveglia = undefined;
+      return json({ chiuso: true });
+    });
     const role = url.searchParams.get('role') === 'tv' ? 'tv' : 'p';
     const schermo = schermoDi(role, url.searchParams.get('schermo'));
     const all = this.sockets();
@@ -229,7 +257,7 @@ export class Table {
       this.sveglia = undefined;                      // la sveglia è suonata: non ce n'è più una in programma
       if (!(await this.load())){ await this.ctx.storage.deleteAlarm(); return; }
       const now = Date.now();
-      if (isExpired(this.table, now, this.sockets().length) && !this.table.daScrivere?.length){ await this.ctx.storage.deleteAll(); this.table = null; this.salvato = undefined; return; }
+      if (isExpired(this.table, now, this.sockets().length) && !this.table.daScrivere?.length){ await this.registra('scaduto'); await this.ctx.storage.deleteAll(); this.table = null; this.salvato = undefined; return; }
       // rete di sicurezza: troppe sveglie in poco tempo senza messaggi dai collegamenti → il tavolo si ferma
       this.allarmi = this.allarmi.filter((t) => now - t < SVEGLIA.finestraMs);
       this.allarmi.push(now);

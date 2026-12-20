@@ -34,7 +34,7 @@ const SITO = `http://localhost:${porta}`;
 const apiEnv = {
   APP_ENV: 'sviluppo', ACCOUNTS: 'accesi', AUTH_URL: SITO,
   AUTH_SECRET: 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe', CANCELLAZIONI_CHIAVE: 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz',
-  DATABASE_URL: db.urlApp, EMAIL_PROVIDER: 'registro', HIBP: 'spento', TURNSTILE: 'spento', BACKOFFICE_CHIAVE: CHIAVE,
+  DATABASE_URL: db.urlApp, EMAIL_PROVIDER: 'registro', HIBP: 'spento', TURNSTILE: 'spento', BACKOFFICE_CHIAVE: CHIAVE, TAVOLI_APERTURA: 'liberi',
 };
 const registroServer = [];
 const srv = await startDevServer({ port: porta, apiEnv, csp: 'applica', log: (...a) => registroServer.push(a.join(' ')) });
@@ -126,6 +126,124 @@ try {
   await hub.close();
   await page.selectOption('select[aria-label="Stato di Scopa"]', 'acceso');
   await page.getByText('Scopa è di nuovo acceso.').waitFor();
+
+  passo('account: ricerca, scheda, sospensione e riattivazione');
+  await db.admin(`INSERT INTO profiles (user_id, display_name, avatar) VALUES ('utente-e2e-1', 'Anna', 'gatto'), ('utente-e2e-2', 'Bruno', 'cane') ON CONFLICT DO NOTHING`);
+  await page.click('a.voce[data-id="account"]');
+  await page.getByRole('heading', { name: 'Account', level: 1 }).waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('.riquadro .tabella tbody tr').length === 2);
+  await page.fill('input[aria-label="Cerca un account"]', 'anna');
+  await page.waitForFunction(() => document.querySelectorAll('.riquadro .tabella tbody tr').length === 1);
+  await page.screenshot({ path: `${OUT}09-account.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Apri' }).click();
+  await page.getByRole('heading', { name: 'Anna', level: 2 }).waitFor();
+  await page.getByRole('button', { name: 'Sospendi' }).click();
+  await page.fill('input[placeholder^="Per esempio"]', 'Prova della console');
+  await page.locator('dialog').last().getByRole('button', { name: 'Sospendi' }).click();
+  await page.getByText('Account sospeso.').waitFor();
+  await page.getByRole('button', { name: 'Apri' }).click();
+  await page.getByText('Sospeso oggi').waitFor();
+  await page.screenshot({ path: `${OUT}10-scheda-account.png` });
+  await page.getByRole('button', { name: 'Riattiva' }).click();
+  await page.getByText('Account riattivato.').waitFor();
+
+  passo('tavoli: un tavolo vero aperto da un telefono si vede e si chiude dalla console');
+  const tel = await ctx.newPage();
+  await tel.goto(`${SITO}/`);
+  const codice = await tel.evaluate(async () => {
+    const r = await fetch('/api/tavoli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    const { code } = await r.json();
+    if (!code) throw new Error(`tavolo non aperto: ${r.status}`);
+    await new Promise((ok, no) => { const ws = new WebSocket(`${location.origin.replace('http', 'ws')}/api/tavoli/${code}/ws`); window.__ws = ws; ws.onopen = ok; setTimeout(() => no(new Error('ws')), 5000); });
+    return code;
+  });
+  await page.click('a.voce[data-id="tavoli"]');
+  await page.getByRole('heading', { name: 'Tavoli e partite', level: 1 }).waitFor();
+  for (let i = 0; i < 20 && !(await page.getByText(codice, { exact: true }).count()); i++){ await page.waitForTimeout(300); await page.getByRole('button', { name: 'Aggiorna' }).click(); }
+  await page.getByText(codice, { exact: true }).waitFor();
+  await page.screenshot({ path: `${OUT}11-tavoli.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Chiudi', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Chiudi il tavolo' }).click();
+  await page.getByText(`Tavolo ${codice} chiuso.`).waitFor();
+  assert.equal(await tel.evaluate(() => new Promise((ok) => { if (window.__ws.readyState === 3) ok(true); else window.__ws.onclose = () => ok(true); setTimeout(() => ok(window.__ws.readyState === 3), 3000); })), true, 'il telefono è stato chiuso');
+  await tel.close();
+
+  passo('impostazioni: avviso e manutenzione si vedono sul sito; stato dei servizi');
+  await page.click('a.voce[data-id="impostazioni"]');
+  await page.getByRole('heading', { name: 'Impostazioni', level: 1 }).waitFor();
+  await page.fill('input[aria-label="Avviso in alto sul sito"]', 'Stasera alle 21 si gioca a Tombola tutti insieme');
+  await page.getByRole('button', { name: 'Salva' }).click();
+  await page.getByText('Avviso salvato.').first().waitFor();
+  await page.getByRole('button', { name: 'Metti in manutenzione' }).click();
+  await page.locator('dialog').getByRole('button', { name: 'Metti in manutenzione' }).click();
+  await page.getByText('Metti in manutenzione: fatto.').waitFor();
+  await page.screenshot({ path: `${OUT}12-impostazioni.png`, fullPage: true });
+  // un browser nuovo: quello di prima ha /api/catalogo nella cache per un minuto (come un visitatore vero)
+  const ctxSito = await browser.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: SCALA, locale: 'it-IT' });
+  const sito = await ctxSito.newPage();
+  await sito.goto(`${SITO}/`);
+  await sito.locator('.striscia-sito', { hasText: 'in manutenzione' }).waitFor({ timeout: 8000 });
+  assert.match(await sito.locator('.striscia-sito').textContent(), /Stasera alle 21/);
+  assert.equal(await sito.evaluate(async () => (await fetch('/api/tavoli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status), 503, 'in manutenzione niente tavoli nuovi');
+  await sito.screenshot({ path: `${OUT}13-striscia-del-sito.png` });
+  await ctxSito.close();
+  await page.getByRole('button', { name: 'Togli la manutenzione' }).click();
+  await page.getByText('Togli la manutenzione: fatto.').waitFor();
+  await page.getByRole('button', { name: 'Togli', exact: true }).click();
+  await page.getByText('Avviso tolto.').waitFor();
+
+  passo('errori: un errore in una pagina del sito arriva nella console, ripulito; si segna come risolto');
+  const pag = await ctx.newPage();
+  await pag.goto(`${SITO}/`);
+  await pag.waitForTimeout(500);
+  await pag.evaluate(() => setTimeout(() => { throw new Error('Prova della console per anna@esempio.it'); }, 0));
+  await pag.waitForTimeout(800);
+  await pag.close();
+  await page.click('a.voce[data-id="errori"]');
+  await page.getByRole('heading', { name: 'Errori', level: 1 }).waitFor();
+  await page.getByText('Prova della console per [email]').waitFor({ timeout: 8000 });
+  assert.equal(await page.getByText('anna@esempio.it').count(), 0, 'nessuna email nella console');
+  await page.screenshot({ path: `${OUT}14-errori.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Risolto', exact: true }).first().click();
+  await page.getByText('Segnato come risolto.').waitFor();
+
+  passo('contenuti: carico un’immagine, la metto nell’annuncio con il pulsante della Tombola; il sito lo mostra');
+  const { png } = await import('../../test/helpers/immagini.mjs');
+  await page.click('a.voce[data-id="contenuti"]');
+  await page.getByRole('heading', { name: 'Contenuti', level: 1 }).waitFor();
+  await page.fill('input[aria-label="Descrizione dell’immagine"]', 'Un panno verde');
+  await page.setInputFiles('input[type="file"]', { name: 'panno-verde.png', mimeType: 'image/png', buffer: Buffer.from(png(800, 400, [18, 89, 74])) });
+  await page.getByText('Immagine caricata:').waitFor();
+  await page.locator('figure.immagine img').first().waitFor();
+  assert.ok(await page.locator('figure.immagine img').first().evaluate((i) => i.complete && i.naturalWidth > 0), 'l’immagine si vede nella libreria');
+  await page.getByLabel('Titolo', { exact: true }).fill('Stasera Tombola tutti insieme');
+  await page.getByLabel('Frase', { exact: true }).fill('Alle 21 apri un tavolo e chiama la famiglia.');
+  await page.getByLabel('Immagine', { exact: true }).selectOption({ label: 'panno-verde' });
+  await page.getByLabel('Pulsante', { exact: true }).selectOption('tombola');
+  await page.getByRole('button', { name: 'Salva l’annuncio' }).click();
+  await page.getByText('Annuncio salvato.').waitFor();
+  await page.screenshot({ path: `${OUT}15-contenuti.png`, fullPage: true });
+  const ctxAnn = await browser.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: SCALA, locale: 'it-IT' });
+  const ann = await ctxAnn.newPage();
+  await ann.goto(`${SITO}/`);
+  await ann.locator('.annuncio', { hasText: 'Stasera Tombola tutti insieme' }).waitFor({ timeout: 8000 });
+  assert.ok(await ann.locator('.annuncio img').evaluate((i) => new Promise((ok) => (i.complete ? ok(i.naturalWidth > 0) : (i.onload = () => ok(true), i.onerror = () => ok(false))))), 'l’immagine si vede sul sito');
+  assert.match(await ann.locator('.annuncio a').getAttribute('href'), /#\/gioco\/tombola/);
+  if (await ann.getByRole('button', { name: 'Rifiuta' }).count()) await ann.getByRole('button', { name: 'Rifiuta' }).click();
+  await ann.locator('.annuncio').scrollIntoViewIfNeeded();
+  await ann.screenshot({ path: `${OUT}16-annuncio-sul-sito.png` });
+  await ctxAnn.close();
+  await page.getByRole('button', { name: 'Togli', exact: true }).click();
+  await page.locator('dialog').getByRole('button', { name: 'Togli l’annuncio' }).click();
+  await page.getByText('Annuncio tolto.').waitFor();
+
+  passo('valute e negozio: numeri veri, negozio spento');
+  await page.click('a.voce[data-id="monetizzazione"]');
+  await page.getByRole('heading', { name: 'Valute e negozio', level: 1 }).waitFor();
+  await page.getByText('Descoin in circolo').waitFor();
+  await page.getByText('Spenti per ora').waitFor();
+  assert.equal(await page.getByRole('button', { name: /compra|acquista|paga/i }).count(), 0, 'nessun pulsante per pagare');
+  await page.screenshot({ path: `${OUT}17-valute.png`, fullPage: true });
 
   passo('sicurezza: accesso aperto e passkey');
   await page.click('a.voce[data-id="sicurezza"]');

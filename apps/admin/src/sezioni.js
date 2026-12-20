@@ -9,12 +9,18 @@ export const SEZIONI = [
     operazioni: [{ testo: 'Scarica le statistiche (CSV)' }, { testo: 'Campagne e provenienza' }, { testo: 'Account attivi e ritorno' }] },
   { id: 'giochi', titolo: 'Giochi', segno: '♠', attiva: true, disegna: giochi,
     operazioni: [{ testo: 'Metti in pausa un gioco' }, { testo: 'Nascondi un gioco' }, { testo: 'Cambia nome o frase di un gioco' }] },
-  { id: 'account', titolo: 'Account e ospiti', segno: '☺', fase: 4 },
-  { id: 'tavoli', titolo: 'Tavoli e partite', segno: '▣', fase: 5 },
-  { id: 'impostazioni', titolo: 'Impostazioni', segno: '⚙', fase: 6 },
-  { id: 'errori', titolo: 'Errori', segno: '!', fase: 7 },
-  { id: 'contenuti', titolo: 'Contenuti', segno: '▧', fase: 8 },
-  { id: 'monetizzazione', titolo: 'Valute e negozio', segno: '◎', fase: 9 },
+  { id: 'account', titolo: 'Account', segno: '☺', attiva: true, disegna: account,
+    operazioni: [{ testo: 'Cerca un account' }, { testo: 'Sospendi un account' }, { testo: 'Scarica i dati di un account' }, { testo: 'Cancella un account' }, { testo: 'Scarica gli account (CSV)' }] },
+  { id: 'tavoli', titolo: 'Tavoli e partite', segno: '▣', attiva: true, disegna: tavoli,
+    operazioni: [{ testo: 'Tavoli aperti adesso' }, { testo: 'Chiudi un tavolo' }, { testo: 'Scarica le partite (CSV)' }] },
+  { id: 'impostazioni', titolo: 'Impostazioni', segno: '⚙', attiva: true, disegna: impostazioniSito,
+    operazioni: [{ testo: 'Metti il sito in manutenzione' }, { testo: 'Scrivi un avviso sul sito' }, { testo: 'Chiudi le registrazioni' }, { testo: 'Stato dei servizi' }] },
+  { id: 'errori', titolo: 'Errori', segno: '!', attiva: true, disegna: errori,
+    operazioni: [{ testo: 'Errori del server' }, { testo: 'Errori nelle pagine' }, { testo: 'Richieste lente' }] },
+  { id: 'contenuti', titolo: 'Contenuti', segno: '▧', attiva: true, disegna: contenuti,
+    operazioni: [{ testo: 'Annuncio nella pagina d’inizio' }, { testo: 'Carica un’immagine' }, { testo: 'Libreria delle immagini' }] },
+  { id: 'monetizzazione', titolo: 'Valute e negozio', segno: '◎', attiva: true, disegna: valute,
+    operazioni: [{ testo: 'Descoin in circolo' }, { testo: 'Livelli e traguardi' }, { testo: 'Prodotti e diritti' }] },
   { id: 'registro', titolo: 'Registro', segno: '≡', attiva: true, disegna: registro,
     operazioni: [{ testo: 'Scarica il registro (CSV)' }, { testo: 'Accessi rifiutati' }] },
   { id: 'sicurezza', titolo: 'Sicurezza', segno: '⚿', attiva: true, disegna: sicurezza,
@@ -306,6 +312,486 @@ async function giochi(){
   }
   await carica();
   return el('div.blocco', {}, testa('Giochi', 'Che cosa si vede nel catalogo di Desco e che cosa si gioca.'), corpo);
+}
+
+// --- Account ---------------------------------------------------------------------------------------------------------
+
+const FILTRI_ACCOUNT = [['tutti', 'Tutti'], ['nuovi', 'Nuovi in 7 giorni'], ['da-confermare', 'Email da confermare'], ['sospesi', 'Sospesi']];
+const NOMI_CONSENSI = { privacy: 'Informativa', termini: 'Termini', marketing: 'Novità per email' };
+const NOMI_MODI_ACCESSO = { credential: 'password', google: 'Google', apple: 'Apple' };
+const ESITI = { vinto: 'vinta', perso: 'persa', pari: 'pari' };
+const giornoBreve = (v) => (v ? new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(v)) : '–');
+
+async function account(){
+  const filtri = { q: '', filtro: 'tutti', pagina: 1 };
+  const corpo = el('div'), tessere = el('div.tessere');
+  const qs = (extra = {}) => new URLSearchParams(Object.entries({ ...filtri, ...extra }).filter(([, v]) => v !== '' && v != null)).toString();
+  let attesa;
+  const cerca = el('input.campo', { type: 'search', placeholder: 'Email, nome al tavolo o codice', 'aria-label': 'Cerca un account',
+    on: { input: (e) => { clearTimeout(attesa); attesa = setTimeout(() => { filtri.q = e.target.value.trim(); filtri.pagina = 1; carica(); }, 300); } } });
+  const filtro = el('select.campo', { 'aria-label': 'Quali account', on: { change: (e) => { filtri.filtro = e.target.value; filtri.pagina = 1; carica(); } } },
+    FILTRI_ACCOUNT.map(([v, t]) => el('option', { value: v }, t)));
+
+  async function carica(){
+    try {
+      const r = await api(`/api/admin/utenti?${qs()}`);
+      tessere.replaceChildren(tessera('Account', r.totali.tutti, [['email da confermare', r.totali.daConfermare], ['sospesi', r.totali.sospesi]]));
+      corpo.replaceChildren(
+        tabella([
+          { titolo: 'Account', valore: (u) => el('div', {}, el('strong', {}, u.nome || '–'), el('div.tenue', {}, u.email)) },
+          { titolo: 'Registrato', valore: (u) => giornoBreve(u.registrato) },
+          { titolo: 'Email', valore: (u) => (u.confermato ? 'confermata' : el('span.stato.rifiutato', {}, 'da confermare')) },
+          { titolo: 'Ultimo giorno', valore: (u) => giornoBreve(u.ultimoGiorno) },
+          { titolo: 'Partite', valore: (u) => numero(u.partite), classe: 'num' },
+          { titolo: 'Stato', valore: (u) => (u.sospeso ? el('span.stato.errore', {}, 'sospeso') : el('span.stato.ok', {}, 'attivo')) },
+          { titolo: '', valore: (u) => el('button.btn.piccolo.secondario', { type: 'button', on: { click: () => scheda(u.id) } }, 'Apri') },
+        ], r.utenti, { vuota: filtri.q ? 'Nessun account con questa ricerca.' : 'Nessun account.' }),
+        el('div.pagine', {},
+          el('button.btn.secondario.piccolo', { type: 'button', disabled: filtri.pagina <= 1, on: { click: () => { filtri.pagina--; carica(); } } }, 'Indietro'),
+          el('span', {}, `Pagina ${filtri.pagina}`),
+          el('button.btn.secondario.piccolo', { type: 'button', disabled: !r.altre, on: { click: () => { filtri.pagina++; carica(); } } }, 'Avanti')));
+    } catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+
+  async function scheda(id){
+    let u;
+    try { u = await api(`/api/admin/utenti/${encodeURIComponent(id)}`); } catch (e){ avviso(testoErrore(e), 'errore'); return; }
+    const d = el('dialog.dialogo.largo', { 'aria-label': 'Scheda dell’account' });
+    const chiudi = () => { d.close(); d.remove(); };
+    const dopo = async (messaggio) => { avviso(messaggio); chiudi(); await carica(); };
+    const fai = async (f) => { try { await f(); } catch (e){ avviso(testoErrore(e), 'errore'); } };
+    const riga = (k, v) => el('div.coppia', {}, el('span.tenue', {}, k), el('span', {}, v));
+    const azioni = el('div.azioni',
+      {},
+      el('button.btn.secondario', { type: 'button', on: { click: () => fai(async () => {
+        const dati = await api(`/api/admin/utenti/${encodeURIComponent(id)}/dati`);
+        const url = URL.createObjectURL(new Blob([JSON.stringify(dati, null, 2)], { type: 'application/json' }));
+        const a = el('a', { href: url, download: `desco-dati-${id.slice(0, 8)}.json` }); document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        avviso('Dati scaricati.');
+      }) } }, 'Scarica i dati'),
+      el('button.btn.secondario', { type: 'button', disabled: !u.sessioni.attive, on: { click: () => fai(async () => {
+        if (!(await conferma({ titolo: 'Far uscire questo account da tutti i dispositivi?', testo: 'Il giocatore rientra con la sua password o con Google o Apple.', azione: 'Fai uscire', pericolo: false }))) return;
+        await api(`/api/admin/utenti/${encodeURIComponent(id)}/esci`, { metodo: 'POST', corpo: {} });
+        await dopo('Fatto: l’account è uscito da tutti i dispositivi.');
+      }) } }, 'Fai uscire'),
+      u.sospeso
+        ? el('button.btn', { type: 'button', on: { click: () => fai(async () => {
+          await api(`/api/admin/utenti/${encodeURIComponent(id)}/riattiva`, { metodo: 'POST', corpo: {} });
+          await dopo('Account riattivato.');
+        }) } }, 'Riattiva')
+        : el('button.btn.pericolo', { type: 'button', on: { click: () => sospendiConMotivo(u, dopo, fai) } }, 'Sospendi'),
+      el('button.btn.pericolo', { type: 'button', on: { click: () => fai(async () => {
+        if (!(await conferma({ titolo: 'Cancellare questo account?', testo: 'Si cancellano l’account, il profilo, i progressi e i Descoin. Le partite restano senza il nome. Non si torna indietro.', azione: 'Cancella', scrivi: u.email }))) return;
+        await api(`/api/admin/utenti/${encodeURIComponent(id)}`, { metodo: 'DELETE', corpo: { conferma: u.email } });
+        await dopo('Account cancellato.');
+      }) } }, 'Cancella'),
+      el('button.btn.secondario', { type: 'button', on: { click: chiudi } }, 'Chiudi'));
+    d.append(
+      el('h2', {}, u.profilo?.nome || 'Account senza profilo'),
+      el('p.tenue', {}, u.email),
+      u.sospeso ? el('p.banda', {}, `Sospeso ${quando(u.sospeso)}${u.motivo ? `: ${u.motivo}` : ''}.`) : null,
+      el('div.griglia-due', {},
+        el('div', {},
+          riga('Registrato', quando(u.registrato)),
+          riga('Email', u.confermato ? 'confermata' : 'da confermare'),
+          riga('Entra con', u.modi.map((m) => NOMI_MODI_ACCESSO[m] || m).join(', ') || '–'),
+          riga('Maggiorenne', u.maggiorenne == null ? 'non detto' : u.maggiorenne ? 'sì' : 'no'),
+          riga('Dispositivi collegati', numero(u.sessioni.attive)),
+          riga('Livello e Descoin', u.progressi ? `${numero(u.progressi.xp)} punti esperienza · ${numero(u.progressi.descoin)} Descoin` : '–'),
+          riga('Ruoli', u.ruoli.join(', ') || 'giocatore'),
+          riga('Codice', u.id)),
+        el('div', {},
+          el('h3', {}, 'Consensi'),
+          u.consensi.length ? u.consensi.map((x) => riga(`${NOMI_CONSENSI[x.tipo] || x.tipo} (${x.versione})`, x.ritirato ? `ritirato ${giornoBreve(x.ritirato)}` : `dato ${giornoBreve(x.dato)}`)) : el('p.tenue', {}, 'Nessuno.'))),
+      el('h3', {}, 'Giochi'),
+      tabella([
+        { titolo: 'Gioco', valore: (s) => s.nome }, { titolo: 'Giocate', valore: (s) => numero(s.giocate), classe: 'num' },
+        { titolo: 'Vinte', valore: (s) => numero(s.vinte), classe: 'num' }, { titolo: 'Ultima', valore: (s) => giornoBreve(s.ultima) },
+      ], u.statistiche, { vuota: 'Nessuna partita scritta.' }),
+      el('h3', {}, 'Ultime partite'),
+      tabella([
+        { titolo: 'Quando', valore: (p) => quando(p.finita) }, { titolo: 'Gioco', valore: (p) => p.nome },
+        { titolo: 'Posti', valore: (p) => numero(p.posti), classe: 'num' }, { titolo: 'Esito', valore: (p) => ESITI[p.esito] || '–' },
+      ], u.partite, { vuota: 'Nessuna.' }),
+      el('h3', {}, 'Eventi di sicurezza'),
+      tabella([{ titolo: 'Quando', valore: (e) => quando(e.quando) }, { titolo: 'Evento', valore: (e) => e.tipo.replace(/_/g, ' ') }], u.eventi, { vuota: 'Nessuno.' }),
+      azioni);
+    d.addEventListener('cancel', (e) => { e.preventDefault(); chiudi(); });
+    document.body.append(d);
+    d.showModal();
+  }
+
+  function sospendiConMotivo(u, dopo, fai){
+    const motivo = el('input.campo', { type: 'text', maxLength: 200, placeholder: 'Per esempio: nomi offensivi al tavolo' });
+    const si = el('button.btn.pericolo', { type: 'button' }, 'Sospendi');
+    const no = el('button.btn.secondario', { type: 'button' }, 'Annulla');
+    const d = el('dialog.dialogo', {}, el('h2', {}, 'Sospendere questo account?'),
+      el('p', {}, 'Il giocatore esce da tutti i dispositivi e non può più entrare finché non lo riattivi. I suoi dati restano.'),
+      el('label.etichetta', {}, 'Perché (lo vedi solo tu)', motivo), el('div.azioni', {}, no, si));
+    const chiudi = () => { d.close(); d.remove(); };
+    no.addEventListener('click', chiudi);
+    d.addEventListener('cancel', (e) => { e.preventDefault(); chiudi(); });
+    si.addEventListener('click', () => fai(async () => {
+      if (!motivo.value.trim()){ avviso('Scrivi il motivo.', 'errore'); return; }
+      await api(`/api/admin/utenti/${encodeURIComponent(u.id)}/sospendi`, { metodo: 'POST', corpo: { motivo: motivo.value.trim() } });
+      chiudi();
+      await dopo('Account sospeso.');
+    }));
+    document.body.append(d);
+    d.showModal();
+    motivo.focus();
+  }
+
+  await carica();
+  return el('div.blocco', {},
+    testa('Account', 'Chi ha un account su Desco. Gli ospiti non si tracciano, quindi qui non ci sono.',
+      el('button.btn.secondario', { type: 'button', on: { click: () => scarica(`/api/admin/utenti?${qs({ formato: 'csv', pagina: '' })}`, 'account.csv').catch((e) => avviso(testoErrore(e), 'errore')) } }, 'Scarica CSV')),
+    tessere,
+    el('div.filtri', {}, cerca, filtro),
+    el('section.riquadro', {}, corpo));
+}
+
+// --- Tavoli e partite ---------------------------------------------------------------------------------------------
+
+const FASI = { salotto: 'nel salotto', partita: 'in partita', fine: 'partita finita' };
+const PERCHE_FINE = { scaduto: 'scaduto', chiuso: 'chiuso dalla console' };
+
+async function tavoli(){
+  const vivi = el('div'), partiteBox = el('div');
+  const filtri = { giorni: 7, gioco: '', pagina: 1 };
+  const qs = (extra = {}) => new URLSearchParams(Object.entries({ ...filtri, ...extra }).filter(([, v]) => v !== '' && v != null)).toString();
+  let giochiNoti = [];
+
+  async function chiudi(t){
+    const ok = await conferma({ titolo: `Chiudere il tavolo ${t.codice}?`, testo: 'Chi è al tavolo legge «Questo tavolo è stato chiuso» e la partita in corso finisce senza risultato. Gli altri tavoli non cambiano.', azione: 'Chiudi il tavolo' });
+    if (!ok) return;
+    try {
+      const r = await api(`/api/admin/tavoli/${encodeURIComponent(t.codice)}/chiudi`, { metodo: 'POST', corpo: {} });
+      avviso(r.esito === 'chiuso' ? `Tavolo ${t.codice} chiuso.` : `Il tavolo ${t.codice} non c’era più: l’ho segnato come scaduto.`);
+    } catch (e){ avviso(testoErrore(e), 'errore'); }
+    await caricaTavoli();
+  }
+
+  async function caricaTavoli(){
+    try {
+      const r = await api('/api/admin/tavoli');
+      vivi.replaceChildren(
+        el('div.tessere', {},
+          tessera('Tavoli aperti adesso', r.adesso.tavoli, [['in partita', r.adesso.inPartita], ['persone', r.adesso.persone], ['TV collegate', r.adesso.tv]]),
+          tessera('Tavoli aperti oggi', r.oggi.aperti_oggi, [['con almeno una partita', r.oggi.con_partite], ['partite finite', r.oggi.partite], ['minuti in media', r.oggi.minuti], ['chiusi dalla console', r.oggi.chiusi]])),
+        el('section.riquadro', {},
+          el('div.riquadro-testa', {}, el('h2', {}, 'Aperti adesso'),
+            el('button.btn.secondario.piccolo', { type: 'button', on: { click: caricaTavoli } }, 'Aggiorna')),
+          tabella([
+            { titolo: 'Codice', valore: (t) => el('strong', {}, t.codice) },
+            { titolo: 'Gioco', valore: (t) => t.nome || 'non scelto' },
+            { titolo: 'Dove', valore: (t) => (t.fermo ? el('span.stato.rifiutato', {}, 'fermo da ore') : FASI[t.fase] || t.fase) },
+            { titolo: 'Persone', valore: (t) => numero(t.persone), classe: 'num' },
+            { titolo: 'Computer', valore: (t) => numero(t.computer), classe: 'num' },
+            { titolo: 'TV', valore: (t) => numero(t.tv), classe: 'num' },
+            { titolo: 'Partite', valore: (t) => numero(t.partite), classe: 'num' },
+            { titolo: 'Aperto', valore: (t) => quando(t.nato) },
+            { titolo: '', valore: (t) => el('button.btn.piccolo.pericolo', { type: 'button', on: { click: () => chiudi(t) } }, 'Chiudi') },
+          ], r.aperti, { vuota: 'Nessun tavolo aperto adesso.' }),
+          el('p.nota', {}, 'Ogni tavolo scrive qui solo numeri: niente nomi e niente carte. Un tavolo «fermo da ore» non ha più dato notizie: con «Chiudi» si toglie dall’elenco.')),
+        el('section.riquadro', {},
+          el('h2', {}, 'Finiti nelle ultime 24 ore'),
+          tabella([
+            { titolo: 'Codice', valore: (t) => t.codice }, { titolo: 'Gioco', valore: (t) => t.nome || '–' },
+            { titolo: 'Persone', valore: (t) => numero(t.persone), classe: 'num' }, { titolo: 'Partite', valore: (t) => numero(t.partite), classe: 'num' },
+            { titolo: 'Finito', valore: (t) => quando(t.finito) }, { titolo: 'Perché', valore: (t) => PERCHE_FINE[t.perche] || t.perche },
+          ], r.finiti, { vuota: 'Nessuno.' })));
+    } catch (e){ vivi.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+
+  async function caricaPartite(){
+    try {
+      if (!giochiNoti.length) giochiNoti = (await api('/api/admin/giochi')).giochi.filter((g) => g.prontoNelCodice);
+      const r = await api(`/api/admin/partite?${qs()}`);
+      partiteBox.replaceChildren(
+        tabella([
+          { titolo: 'Finita', valore: (p) => quando(p.fine) }, { titolo: 'Gioco', valore: (p) => p.nome },
+          { titolo: 'Minuti', valore: (p) => numero(p.minuti), classe: 'num' }, { titolo: 'Mosse', valore: (p) => numero(p.mosse), classe: 'num' },
+          { titolo: 'Account', valore: (p) => numero(p.account), classe: 'num' }, { titolo: 'Ospiti', valore: (p) => numero(p.ospiti), classe: 'num' },
+          { titolo: 'Computer', valore: (p) => numero(p.computer), classe: 'num' },
+        ], r.partite, { vuota: 'Nessuna partita scritta in questo periodo.' }),
+        el('div.pagine', {},
+          el('button.btn.secondario.piccolo', { type: 'button', disabled: filtri.pagina <= 1, on: { click: () => { filtri.pagina--; caricaPartite(); } } }, 'Indietro'),
+          el('span', {}, `Pagina ${filtri.pagina}`),
+          el('button.btn.secondario.piccolo', { type: 'button', disabled: !r.altre, on: { click: () => { filtri.pagina++; caricaPartite(); } } }, 'Avanti')));
+      if (!selGioco.options.length || selGioco.options.length === 1) selGioco.replaceChildren(el('option', { value: '' }, 'Tutti i giochi'), ...giochiNoti.map((g) => el('option', { value: g.id }, g.nome || g.codice.nome)));
+    } catch (e){ partiteBox.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+  const selGioco = el('select.campo', { 'aria-label': 'Gioco', on: { change: (e) => { filtri.gioco = e.target.value; filtri.pagina = 1; caricaPartite(); } } }, el('option', { value: '' }, 'Tutti i giochi'));
+  const selGiorni = el('select.campo', { 'aria-label': 'Periodo', on: { change: (e) => { filtri.giorni = Number(e.target.value); filtri.pagina = 1; caricaPartite(); } } },
+    [[1, 'Ultimo giorno'], [7, 'Ultimi 7 giorni'], [30, 'Ultimi 30 giorni'], [90, 'Ultimi 90 giorni']].map(([v, t]) => el('option', { value: v, selected: v === 7 }, t)));
+
+  await Promise.all([caricaTavoli(), caricaPartite()]);
+  return el('div.blocco', {},
+    testa('Tavoli e partite', 'I tavoli aperti in questo momento e le partite scritte dal tavolo.'),
+    vivi,
+    el('section.riquadro', {},
+      el('div.riquadro-testa', {}, el('h2', {}, 'Partite scritte'),
+        el('button.btn.secondario.piccolo', { type: 'button', on: { click: () => scarica(`/api/admin/partite?${qs({ formato: 'csv', pagina: '' })}`, 'partite.csv').catch((e) => avviso(testoErrore(e), 'errore')) } }, 'Scarica CSV')),
+      el('div.filtri', {}, selGioco, selGiorni),
+      partiteBox,
+      el('p.nota', {}, 'Si scrivono solo le partite con almeno un account confermato: le altre si contano in Statistiche, senza dettagli.')));
+}
+
+// --- Impostazioni ----------------------------------------------------------------------------------------------------
+
+const SPIEGA_IMPOSTAZIONI = {
+  manutenzione: { titolo: 'Manutenzione', testo: 'In manutenzione non si aprono tavoli nuovi e il sito mostra una striscia in alto. Chi sta giocando continua.', si: 'Metti in manutenzione', no: 'Togli la manutenzione' },
+  registrazioni: { titolo: 'Registrazioni', testo: 'Quando sono chiuse nessuno apre un account nuovo, né con il modulo né con Google o Apple. Chi ha già un account entra come sempre, e tutti possono giocare come ospiti.', si: 'Riapri le registrazioni', no: 'Chiudi le registrazioni' },
+  avviso: { titolo: 'Avviso in alto sul sito', testo: 'Una frase che vedono tutti, in alto, finché non la togli. Per esempio: «Stasera alle 21 si gioca a Tombola tutti insieme».' },
+};
+const STATI_SERVIZIO = { ok: 'Funziona', attenzione: 'Da guardare', errore: 'Non funziona', spento: 'Spento' };
+
+async function impostazioniSito(){
+  const corpo = el('div');
+  const salva = async (chiave, valore, messaggio) => {
+    try { await api('/api/admin/impostazioni', { metodo: 'PATCH', corpo: { chiave, valore } }); avviso(messaggio); }
+    catch (e){ avviso(testoErrore(e), 'errore'); }
+    await carica();
+  };
+  async function carica(){
+    let r;
+    try { r = await api('/api/admin/impostazioni'); } catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); return; }
+    const v = Object.fromEntries(r.impostazioni.map((x) => [x.chiave, x]));
+    const interruttore = (chiave) => {
+      const d = SPIEGA_IMPOSTAZIONI[chiave], acceso = v[chiave].valore === true;
+      const etichetta = chiave === 'manutenzione' ? (acceso ? 'In manutenzione' : 'Aperto') : (acceso ? 'Aperte' : 'Chiuse');
+      const azione = chiave === 'manutenzione' ? (acceso ? d.no : d.si) : (acceso ? d.no : d.si);
+      const pericolo = chiave === 'manutenzione' ? !acceso : acceso;
+      return el('section.riquadro', {},
+        el('div.riquadro-testa', {}, el('h2', {}, d.titolo), el(`span.stato.${(chiave === 'manutenzione' ? acceso : !acceso) ? 'rifiutato' : 'ok'}`, {}, etichetta)),
+        el('p', {}, d.testo),
+        el('div.azioni', {}, el(`button.btn${pericolo ? '.pericolo' : ''}`, { type: 'button', on: { click: async () => {
+          if (pericolo && !(await conferma({ titolo: `${azione}?`, testo: d.testo, azione }))) return;
+          await salva(chiave, !acceso, `${azione}: fatto. Sul sito si vede entro un minuto.`);
+        } } }, azione)));
+    };
+    const testo = el('input.campo', { type: 'text', maxLength: v.avviso.max, value: v.avviso.valore, placeholder: 'Nessun avviso', 'aria-label': 'Avviso in alto sul sito' });
+    const servizi = el('section.riquadro', {}, el('h2', {}, 'Stato dei servizi'),
+      tabella([
+        { titolo: 'Servizio', valore: (x) => el('strong', {}, x.nome) },
+        { titolo: 'Stato', valore: (x) => el(`span.stato.${x.stato === 'ok' ? 'ok' : x.stato === 'errore' ? 'errore' : 'rifiutato'}`, {}, STATI_SERVIZIO[x.stato] || x.stato) },
+        { titolo: 'Dettaglio', valore: (x) => x.dettaglio, classe: 'tenue' },
+      ], r.servizi),
+      el('p.nota', {}, 'Nessun segreto qui: solo se c’è e se funziona.'));
+    corpo.replaceChildren(
+      el('div.griglia-due', {}, interruttore('manutenzione'), interruttore('registrazioni')),
+      el('section.riquadro', {}, el('h2', {}, SPIEGA_IMPOSTAZIONI.avviso.titolo), el('p', {}, SPIEGA_IMPOSTAZIONI.avviso.testo),
+        el('div.filtri', {}, testo,
+          el('button.btn', { type: 'button', on: { click: () => salva('avviso', testo.value.trim(), testo.value.trim() ? 'Avviso salvato. Sul sito si vede entro un minuto.' : 'Avviso tolto.') } }, 'Salva'),
+          v.avviso.valore ? el('button.btn.secondario', { type: 'button', on: { click: () => salva('avviso', '', 'Avviso tolto.') } }, 'Togli') : null)),
+      servizi);
+  }
+  await carica();
+  return el('div.blocco', {}, testa('Impostazioni', 'Che cosa vale per tutto il sito, e se i servizi funzionano.'), corpo);
+}
+
+// --- Errori ----------------------------------------------------------------------------------------------------------
+
+const TIPI_ERRORE = { server: 'Errori del server', browser: 'Errori nelle pagine', lento: 'Richieste lente' };
+const STATI_ERRORE = { aperto: 'Da guardare', visto: 'Visto', risolto: 'Risolto' };
+
+async function errori(){
+  const filtri = { tipo: '', stato: 'aperto' };
+  const corpo = el('div');
+  const qs = () => new URLSearchParams(Object.entries(filtri).filter(([, v]) => v !== '')).toString();
+  async function cambia(e, stato){
+    try { await api(`/api/admin/errori/${e.id}`, { metodo: 'PATCH', corpo: { stato } }); avviso(stato === 'risolto' ? 'Segnato come risolto. Se torna, si riapre da solo.' : `Segnato come «${STATI_ERRORE[stato]}».`); }
+    catch (x){ avviso(testoErrore(x), 'errore'); }
+    await carica();
+  }
+  async function carica(){
+    try {
+      const r = await api(`/api/admin/errori?${qs()}`);
+      corpo.replaceChildren(
+        el('div.tessere', {}, ...Object.entries(TIPI_ERRORE).map(([k, t]) => tessera(t, r.numeri[k].aperti, [['da guardare', r.numeri[k].aperti], ['visti nelle ultime 24 ore', r.numeri[k].giorno], ['negli ultimi 7 giorni', r.numeri[k].settimana]]))),
+        el('section.riquadro', {},
+          tabella([
+            { titolo: 'Ultima volta', valore: (e) => quando(e.ultima) },
+            { titolo: 'Tipo', valore: (e) => TIPI_ERRORE[e.tipo] || e.tipo },
+            { titolo: 'Che cosa', valore: (e) => el('div', {}, el('strong', {}, e.messaggio), e.dove ? el('div.tenue', {}, e.dove) : null) },
+            { titolo: 'Volte', valore: (e) => numero(e.volte), classe: 'num' },
+            { titolo: 'Stato', valore: (e) => el(`span.stato.${e.stato === 'aperto' ? 'rifiutato' : 'ok'}`, {}, STATI_ERRORE[e.stato]) },
+            { titolo: '', valore: (e) => el('div.azioni', {},
+              e.stato === 'aperto' ? el('button.btn.secondario.piccolo', { type: 'button', on: { click: () => cambia(e, 'visto') } }, 'Visto') : null,
+              e.stato !== 'risolto' ? el('button.btn.piccolo', { type: 'button', on: { click: () => cambia(e, 'risolto') } }, 'Risolto') : el('button.btn.secondario.piccolo', { type: 'button', on: { click: () => cambia(e, 'aperto') } }, 'Riapri')) },
+          ], r.errori, { vuota: 'Nessun errore con questi filtri.' }),
+          el('p.nota', {}, 'Errori uguali si contano in una riga sola. Il testo si pulisce prima di salvarlo: niente email, niente codici dei tavoli, niente indirizzi completi. Le righe si cancellano dopo 90 giorni.')));
+    } catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+  const sel = (nome, opzioni, valore) => el('select.campo', { 'aria-label': nome, on: { change: (e) => { filtri[nome] = e.target.value; carica(); } } },
+    opzioni.map(([v, t]) => el('option', { value: v, selected: v === valore }, t)));
+  await carica();
+  return el('div.blocco', {},
+    testa('Errori', 'Gli errori del server, quelli che capitano nelle pagine dei giocatori e le richieste che hanno impiegato più di 3 secondi.'),
+    el('div.filtri', {}, sel('tipo', [['', 'Ogni tipo'], ...Object.entries(TIPI_ERRORE)], ''), sel('stato', [['aperto', 'Da guardare'], ['visto', 'Visti'], ['risolto', 'Risolti'], ['tutti', 'Tutti']], 'aperto')),
+    corpo);
+}
+
+// --- Contenuti -------------------------------------------------------------------------------------------------------
+
+const MAX_LATO = 1600;
+const kB = (n) => `${numero(Math.round(n / 1000))} kB`;
+const nomeFile = (n) => String(n || 'immagine').replace(/\.[a-z0-9]+$/i, '').replace(/[<>\x00-\x1f]/g, '').slice(0, 80) || 'immagine';
+
+/** Il file scelto, rimpicciolito nel browser (al massimo 1600 px per lato) e salvato in WebP (JPEG se il browser non sa
+ *  fare WebP), sotto il peso massimo. → base64 */
+async function preparaImmagine(file, max){
+  const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('file')); r.readAsDataURL(file); });
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Questo file non è un’immagine che il browser sa aprire.')); i.src = url; });
+  let lato = Math.min(MAX_LATO, Math.max(img.naturalWidth, img.naturalHeight)), qualita = 0.86;
+  for (let giro = 0; giro < 8; giro++){
+    const f = lato / Math.max(img.naturalWidth, img.naturalHeight);
+    const c = el('canvas', { width: Math.max(1, Math.round(img.naturalWidth * f)), height: Math.max(1, Math.round(img.naturalHeight * f)) });
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    let dati = c.toDataURL('image/webp', qualita);
+    if (!dati.startsWith('data:image/webp')) dati = c.toDataURL('image/jpeg', qualita);
+    const b64 = dati.slice(dati.indexOf(',') + 1);
+    if (b64.length * 0.75 <= max) return b64;
+    if (qualita > 0.6) qualita -= 0.12; else lato = Math.round(lato * 0.8);
+  }
+  throw new Error('L’immagine resta troppo pesante anche rimpicciolita.');
+}
+
+async function contenuti(){
+  const box = el('div');
+  async function carica(){
+    let m, imp, gio;
+    try { [m, imp, gio] = await Promise.all([api('/api/admin/media'), api('/api/admin/impostazioni'), api('/api/admin/giochi')]); }
+    catch (e){ box.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); return; }
+    const a = imp.impostazioni.find((x) => x.chiave === 'annuncio')?.valore || null;
+    const giochi = gio.giochi.filter((g) => g.prontoNelCodice);
+
+    // annuncio
+    const campo = (etichetta, input) => { input.setAttribute('aria-label', etichetta); return el('label.campo-etichetta', {}, el('span', { 'aria-hidden': 'true' }, etichetta), input); };
+    const titolo = el('input.campo', { type: 'text', maxLength: 60, value: a?.titolo || '', placeholder: 'Per esempio: Stasera Tombola tutti insieme' });
+    const frase = el('input.campo', { type: 'text', maxLength: 200, value: a?.testo || '', placeholder: 'Una frase, facoltativa' });
+    const immagine = el('select.campo', {}, el('option', { value: '' }, 'Nessuna immagine'), ...m.immagini.map((x) => el('option', { value: x.id, selected: a?.immagine === x.id }, x.nome)));
+    const gioco = el('select.campo', {}, el('option', { value: '' }, 'Nessun pulsante'), ...giochi.map((g) => el('option', { value: g.id, selected: a?.gioco === g.id }, `Gioca a ${g.nome || g.codice.nome}`)));
+    const dal = el('input.campo', { type: 'date', value: a?.dal || '' }), al = el('input.campo', { type: 'date', value: a?.al || '' });
+    const salvaAnnuncio = async (valore, msg) => {
+      try { await api('/api/admin/impostazioni', { metodo: 'PATCH', corpo: { chiave: 'annuncio', valore } }); avviso(msg); }
+      catch (e){ avviso(testoErrore(e), 'errore'); }
+      await carica();
+    };
+    const annuncio = el('section.riquadro', {},
+      el('div.riquadro-testa', {}, el('h2', {}, 'Annuncio nella pagina d’inizio'), el(`span.stato.${a ? 'ok' : 'rifiutato'}`, {}, a ? 'Acceso' : 'Spento')),
+      el('p', {}, 'Un riquadro sotto «Gioca», sul telefono, sul computer e sulla TV. Si vede solo fra i due giorni, se li scrivi.'),
+      el('div.modulo-annuncio', {},
+        campo('Titolo', titolo), campo('Frase', frase), campo('Immagine', immagine), campo('Pulsante', gioco), campo('Dal giorno', dal), campo('Al giorno', al)),
+      el('div.azioni', {},
+        el('button.btn', { type: 'button', on: { click: () => salvaAnnuncio({ titolo: titolo.value.trim(), testo: frase.value.trim(), immagine: immagine.value, gioco: gioco.value, dal: dal.value, al: al.value }, 'Annuncio salvato. Sul sito si vede entro un minuto.') } }, 'Salva l’annuncio'),
+        a ? el('button.btn.secondario', { type: 'button', on: { click: async () => { if (await conferma({ titolo: 'Togliere l’annuncio?', testo: 'Il riquadro sparisce dalla pagina d’inizio entro un minuto.', azione: 'Togli l’annuncio' })) await salvaAnnuncio(null, 'Annuncio tolto.'); } } }, 'Togli') : null));
+
+    // libreria
+    const file = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', 'aria-label': 'Scegli un’immagine', hidden: true });
+    const alt = el('input.campo', { type: 'text', maxLength: 150, placeholder: 'Che cosa si vede (per chi non vede l’immagine)', 'aria-label': 'Descrizione dell’immagine' });
+    file.addEventListener('change', async () => {
+      const f = file.files?.[0];
+      if (!f) return;
+      try {
+        avviso('Preparo l’immagine…');
+        const dati = await preparaImmagine(f, m.maxByte);
+        const r = await api('/api/admin/media', { metodo: 'POST', corpo: { nome: nomeFile(f.name), alt: alt.value.trim(), dati } });
+        avviso(r.nuova ? `Immagine caricata: ${r.larghezza}×${r.altezza}, ${kB(r.byte)}.` : 'Questa immagine c’era già nella libreria.');
+      } catch (e){ avviso(e?.codice ? testoErrore(e) : (e?.message || 'Caricamento non riuscito.'), 'errore'); }
+      file.value = '';
+      await carica();
+    });
+    const scheda = (x) => {
+      const descr = el('input.campo', { type: 'text', maxLength: 150, value: x.alt, 'aria-label': `Descrizione di ${x.nome}` });
+      return el('figure.immagine', {},
+        el('img', { src: `/api/media/${x.id}`, alt: x.alt, loading: 'lazy', width: x.larghezza, height: x.altezza }),
+        el('figcaption', {},
+          el('strong', {}, x.nome),
+          el('span.tenue', {}, `${x.larghezza}×${x.altezza} · ${kB(x.byte)} · ${quando(x.caricata)}`),
+          x.usata.length ? el('span.stato.ok', {}, `Si vede: ${x.usata.join(', ')}`) : null,
+          descr,
+          el('div.azioni', {},
+            el('button.btn.secondario.piccolo', { type: 'button', on: { click: async () => {
+              try { await api(`/api/admin/media/${x.id}`, { metodo: 'PATCH', corpo: { alt: descr.value.trim() } }); avviso('Descrizione salvata.'); }
+              catch (e){ avviso(testoErrore(e), 'errore'); }
+            } } }, 'Salva la descrizione'),
+            el('button.btn.piccolo.pericolo', { type: 'button', disabled: x.usata.length > 0, title: x.usata.length ? 'Prima toglila da dove si vede' : null, on: { click: async () => {
+              if (!(await conferma({ titolo: `Cancellare «${x.nome}»?`, testo: 'L’immagine sparisce dalla libreria. Non si può tornare indietro.', azione: 'Cancella l’immagine' }))) return;
+              try { await api(`/api/admin/media/${x.id}`, { metodo: 'DELETE' }); avviso('Immagine cancellata.'); }
+              catch (e){ avviso(testoErrore(e), 'errore'); }
+              await carica();
+            } } }, 'Cancella'))));
+    };
+    const libreria = el('section.riquadro', {},
+      el('div.riquadro-testa', {}, el('h2', {}, 'Libreria delle immagini'), el('span.tenue', {}, `${numero(m.immagini.length)} immagini · ${kB(m.totaleByte)}`)),
+      el('div.filtri', {}, alt, file, el('button.btn', { type: 'button', on: { click: () => file.click() } }, 'Carica un’immagine')),
+      m.immagini.length ? el('div.galleria', {}, m.immagini.map(scheda)) : el('p.tenue', {}, 'La libreria è vuota.'),
+      el('p.nota', {}, `Ogni immagine si rimpicciolisce qui nel browser (al massimo ${MAX_LATO} pixel per lato, fino a ${kB(m.maxByte)}) e il server ricontrolla il formato. Niente foto di persone riconoscibili senza il loro permesso.`));
+    box.replaceChildren(annuncio, libreria);
+  }
+  await carica();
+  return el('div.blocco', {}, testa('Contenuti', 'L’annuncio nella pagina d’inizio e le immagini che usa.'), box);
+}
+
+// --- Valute e negozio ------------------------------------------------------------------------------------------------
+
+const MOTIVI_DESCOIN = { inizio: 'Regalo dell’account nuovo', partita: 'Partite finite', vittoria: 'Vittorie', traguardo: 'Traguardi' };
+const TIPI_PRODOTTO = { gioco: 'Giochi', mazzo: 'Mazzi', tovaglia: 'Tovaglie', animale: 'Animali', colore: 'Colori' };
+
+async function valute(){
+  const box = el('div');
+  let giorni = 30;
+  async function carica(){
+    let r;
+    try { r = await api(`/api/admin/valute?giorni=${giorni}`); } catch (e){ box.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); return; }
+    const entrati = r.movimenti.reduce((a, m) => a + m.descoin, 0);
+    const perTipo = Object.keys(TIPI_PRODOTTO).map((t) => {
+      const p = r.prodotti.filter((x) => x.tipo === t);
+      return { tipo: t, tutti: p.length, riservati: p.filter((x) => x.accesso === 'riservato').length, ritirati: p.filter((x) => x.stato === 'ritirato').length, diritti: p.reduce((a, x) => a + x.diritti, 0) };
+    });
+    box.replaceChildren(
+      el('div.tessere', {},
+        tessera('Descoin in circolo', r.descoin.inCircolo, [['account con l’email confermata', r.descoin.account], ['saldo più alto', r.descoin.massimo], ['saldo a metà classifica', r.descoin.mediana]]),
+        tessera(`Descoin dati in ${giorni} giorni`, entrati, r.movimenti.map((m) => [MOTIVI_DESCOIN[m.motivo], m.descoin])),
+        tessera('Prodotti', r.prodotti.length, [['riservati', r.prodotti.filter((x) => x.accesso === 'riservato').length], ['diritti attivi', r.prodotti.reduce((a, x) => a + x.diritti, 0)]])),
+      el('section.riquadro', {}, el('h2', {}, 'Da dove arrivano i Descoin'),
+        tabella([
+          { titolo: 'Motivo', valore: (m) => MOTIVI_DESCOIN[m.motivo] },
+          { titolo: 'Volte', valore: (m) => numero(m.volte), classe: 'num' },
+          { titolo: 'Descoin', valore: (m) => numero(m.descoin), classe: 'num' },
+          { titolo: 'contro il computer', valore: (m) => numero(m.controComputer), classe: 'num' },
+        ], r.movimenti),
+        el('p.nota', {}, `Oggi i Descoin solo entrano: ${numero(r.descoin.regole.inizio)} all’account nuovo, poi partite, vittorie e traguardi, con un tetto a settimana (${numero(r.descoin.regole.tetto.persone)} con altre persone, ${numero(r.descoin.regole.tetto.computer)} contro il computer). Li scrive solo il server, e contano solo con l’email confermata.`)),
+      el('div.griglia-due', {},
+        el('section.riquadro', {}, el('h2', {}, 'Livelli degli account'),
+          tabella([{ titolo: 'Livello', valore: (l) => l.livello }, { titolo: 'Account', valore: (l) => numero(l.account), classe: 'num' }], r.livelli),
+          el('p.nota', {}, 'Il livello si ricava dai punti, come nell’app. Contano solo gli account con l’email confermata.')),
+        el('section.riquadro', {}, el('h2', {}, 'Traguardi presi'),
+          tabella([
+            { titolo: 'Traguardo', valore: (t) => t.nome },
+            { titolo: 'Descoin', valore: (t) => numero(t.premio), classe: 'num' },
+            { titolo: 'Account', valore: (t) => numero(t.presi), classe: 'num' },
+          ], r.traguardi))),
+      el('section.riquadro', {}, el('h2', {}, 'Prodotti e diritti'),
+        tabella([
+          { titolo: 'Tipo', valore: (p) => TIPI_PRODOTTO[p.tipo] },
+          { titolo: 'Prodotti', valore: (p) => numero(p.tutti), classe: 'num' },
+          { titolo: 'Riservati', valore: (p) => numero(p.riservati), classe: 'num' },
+          { titolo: 'Ritirati', valore: (p) => numero(p.ritirati), classe: 'num' },
+          { titolo: 'Diritti attivi', valore: (p) => numero(p.diritti), classe: 'num' },
+        ], perTipo),
+        el('p.nota', {}, 'Oggi ogni prodotto è libero: tutti possono usare tutti i giochi, i mazzi, le tovaglie, gli animali e i colori. Un prodotto «riservato» si usa solo con un diritto.')),
+      el('section.riquadro', {}, el('div.riquadro-testa', {}, el('h2', {}, 'Spenti per ora'), el('span.stato.rifiutato', {}, 'Spenti')),
+        el('p', {}, `${r.spenti.map((x, i) => (i ? x : x[0].toUpperCase() + x.slice(1))).join(', ')}.`),
+        el('p.nota', {}, 'Le tabelle per prodotti e diritti ci sono già. Che cosa si accende e quando lo decide Sergio; tutto ciò che muove denaro vero passa prima da un legale (G19). Niente pagamenti di prova in questa console.')));
+  }
+  const sel = el('select.campo', { 'aria-label': 'Periodo', on: { change: (e) => { giorni = Number(e.target.value); carica(); } } },
+    [[7, 'Ultimi 7 giorni'], [30, 'Ultimi 30 giorni'], [90, 'Ultimi 90 giorni']].map(([v, t]) => el('option', { value: v, selected: v === 30 }, t)));
+  await carica();
+  return el('div.blocco', {}, testa('Valute e negozio', 'Descoin, livelli, traguardi e prodotti, con i numeri veri del database.'), el('div.filtri', {}, sel), box);
 }
 
 // --- Registro --------------------------------------------------------------------------------------------------------

@@ -18,6 +18,7 @@ import { animaleSVG } from './animali.js';
 import { riquadroCamminoHTML, statoAccount } from './premi.js';
 import { contoIo, INFORMATIVA, voceEsterna, schermoTV } from './conto.js';
 import { voceSchermoInteroHTML } from './schermo-intero.js';
+import { annuncioHTML } from './annuncio.js';
 
 /** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
 /** Un codice di tavolo vero (senza I e O): il tavolo di casa, contro il computer senza rete, non ha un codice da mostrare. */
@@ -138,13 +139,20 @@ const SCENA = `<div class="scena-benvenuto" aria-hidden="true"><span class="sb-t
 export const provaInvito = (id) => provaInvitoHTML(id);
 
 export const MOTTO = 'Il tuo tavolo da gioco.';
+export const HAI_CODICE = 'Hai un codice?';
+/** «Usa questo schermo come TV»: un computer, un tablet o il browser di una TV apre un tavolo e ne è la TV. */
+export const pulsanteSchermo = () => `<button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo">${ICON.tv}<span>Usa questo schermo come TV</span></button>`;
 /** In alto un'icona sola, quella del profilo (Sergio, 19/12/2026): con gli account accesi porta ad «Accedi», e al
  *  «Profilo» da entrati, come in ogni piattaforma. Con gli account spenti, e sempre sulla TV (che non mostra mai le
  *  pagine per entrare), porta ai tuoi progressi. L'animale al posto dell'icona arriverà più avanti. */
-function tondoProfilo(){
+/** Dove porta la voce del profilo, e come si chiama: [href, nome] (anche nel menu a sinistra del computer, lato.js). */
+export function vocePropria(){
   const accesi = statoAccount() === 'accesi' && !schermoTV();
   const io = accesi ? contoIo() : null;   // chi è entrato si chiede adesso: la pagina è pronta al tocco
-  const [href, nome] = !accesi ? ['#/cammino', 'I tuoi progressi'] : io && typeof io === 'object' ? ['#/profilo', 'Profilo'] : ['#/accedi', 'Accedi'];
+  return !accesi ? ['#/cammino', 'I tuoi progressi'] : io && typeof io === 'object' ? ['#/profilo', 'Profilo'] : ['#/accedi', 'Accedi'];
+}
+function tondoProfilo(){
+  const [href, nome] = vocePropria();
   return `<a class="tondo tondo-barra tondo-profilo" href="${href}" aria-label="${nome}" data-nav><span class="tondo-ico">${ICON.account}</span></a>`;
 }
 /** Chi sei nella pagina del cammino: la pedina con il tuo animale (se l'hai scelto) e il nome di questo telefono. */
@@ -164,34 +172,61 @@ export function piuGiocati(conti = {}, n = IN_HOME){
   const list = SCAFFALI_PRONTI.flatMap(giochiDi).filter((g) => g.stato === 'gioca');
   return list.map((g, i) => ({ g, i, n: Number(conti[g.id]) || 0 })).sort((x, y) => y.n - x.n || x.i - y.i).slice(0, n).map((x) => x.g);
 }
-function striscia(){
+function striscia(n = IN_HOME){
   return `<section class="striscia" aria-labelledby="striscia-t"><div class="striscia-testa"><h2 class="striscia-titolo" id="striscia-t">I più giocati</h2>
     <a class="tutti-giochi" href="#/gioca" data-nav>Tutti i giochi${ICON.avanti}</a></div>
-    <div class="striscia-fila">${piuGiocati(leggiCammino(ricordo).giochi).map((g) => tile(g, true)).join('')}</div></section>`;
+    <div class="striscia-fila">${piuGiocati(leggiCammino(ricordo).giochi, n).map((g) => tile(g, true)).join('')}</div></section>`;
 }
-function menuInizio(oggi){
+/** Sul computer (lato.js): sotto «I più giocati» uno scaffale in più, Natale nelle feste e Da tavolo nel resto dell'anno,
+ *  con il link al catalogo già filtrato. */
+function strisciaLarga(oggi){
+  const id = stagioneFeste(oggi) ? 'natale' : 'tavolo';
+  const list = giochiDi(id).filter((g) => g.stato === 'gioca').slice(0, IN_LARGO);
+  if (!list.length) return '';
+  return `<section class="striscia" aria-labelledby="striscia-${id}"><div class="striscia-testa"><h2 class="striscia-titolo" id="striscia-${id}">${BREVE[id]}</h2>
+    <a class="tutti-giochi" href="${id === 'natale' ? '#/gioca/natale' : '#/giochi/tavolo'}" data-nav>Tutti${ICON.avanti}</a></div>
+    <div class="striscia-fila">${list.map((g) => tile(g, true)).join('')}</div></section>`;
+}
+/** Quanti giochi per scaffale sull'Inizio del computer (una riga di sei). */
+export const IN_LARGO = 6;
+function menuInizio(oggi, largo = false){
   const torna = ultimoTavolo(oggi.getTime());
   const tg = torna && gameInfo(torna.gioco);
+  const chipTorna = torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : ''}torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}${CODE_VERO.test(torna.codice) ? `<b>${torna.codice}</b>` : ''}</a>` : '';
+  const motto = `<p class="motto">${MOTTO.split(/(?<=\.) /).map((f) => `<span>${f}</span>`).join(' ')}</p>`;
+  const gioca = `<a class="bt gioca-home" href="#/gioca" data-nav>${ICON.gioca}<span>Gioca</span></a>`;
+  // sul computer (lato.js): marchio, tondi, codice e «Usa questo schermo come TV» stanno nel menu a sinistra; qui la
+  // banda con il motto, «Gioca» e il disegno, poi due scaffali di sei
+  if (largo) return `<div class="pagina inizio largo">
+  ${chipTorna ? `<header class="barra barra-inizio">${chipTorna}</header>` : ''}
+  <main class="contenuto inizio-corpo benvenuto">
+    <section class="banda-inizio"><div class="banda-testo"><h1 class="titolo-schermo nome-benvenuto">Desco</h1>${motto}${gioca}</div>${SCENA}</section>
+    ${annuncioHTML()}
+    ${striscia(IN_LARGO)}
+    ${strisciaLarga(oggi)}
+    <p class="piede-inizio"><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p>
+  </main></div>`;
   return `<div class="pagina inizio">
   <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d’inizio"><span class="marchio-tondo">${LOGO}</span></a>
-    ${torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : ''}torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}${CODE_VERO.test(torna.codice) ? `<b>${torna.codice}</b>` : ''}</a>` : ''}
+    ${chipTorna}
     <span class="barra-tondi">${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
   <main class="contenuto inizio-corpo benvenuto">
     ${SCENA}
     <h1 class="titolo-schermo nome-benvenuto">Desco</h1>
-    <p class="motto">${MOTTO.split(/(?<=\.) /).map((f) => `<span>${f}</span>`).join(' ')}</p>
-    <a class="bt gioca-home" href="#/gioca" data-nav>${ICON.gioca}<span>Gioca</span></a>
-    ${moduloCodice('Hai un codice?')}
-    <button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo">${ICON.tv}<span>Usa questo schermo come TV</span></button>
+    ${motto}
+    ${gioca}
+    ${moduloCodice(HAI_CODICE)}
+    ${pulsanteSchermo()}
+    ${annuncioHTML()}
     ${striscia()}
     <p class="piede-inizio"><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p>
   </main></div>`;
 }
 /** «Hai un codice?»: cinque caselle incassate (un campo solo sotto, le lettere le copia main.js) e il tasto rosso. */
-function moduloCodice(etichetta){
+export function moduloCodice(etichetta, id = 'codice-campo'){
   return `<form class="codice" data-form="codice" novalidate>
-      <label class="codice-etichetta" for="codice-campo">${etichetta}</label>
-      <div class="codice-riga"><div class="caselle"><input id="codice-campo" name="code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" aria-label="Codice del tavolo, cinque lettere" required>${[0, 1, 2, 3, 4].map((i) => `<span class="casella${i ? '' : ' attiva'}" aria-hidden="true"></span>`).join('')}</div>
+      <label class="codice-etichetta" for="${id}">${etichetta}</label>
+      <div class="codice-riga"><div class="caselle"><input id="${id}" name="code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" aria-label="Codice del tavolo, cinque lettere" required>${[0, 1, 2, 3, 4].map((i) => `<span class="casella${i ? '' : ' attiva'}" aria-hidden="true"></span>`).join('')}</div>
         <button class="bt rosso entra-codice" type="submit">${ICON.entra}<span>Entra</span></button></div>
       <p class="errore" role="alert" hidden></p>
     </form>`;
@@ -200,11 +235,13 @@ function moduloCodice(etichetta){
 /** «Scegli il gioco» (era «Che gioco?» fino all'08/12) (dopo «Gioca»): Classici e Natale, tutti i giochi pronti, con i filtri. Il tocco su un gioco apre il
  *  foglio «Come giocate a …?» (main.js). Gli indirizzi vecchi #/modo/<modo> portano qui. */
 const FILTRI = [['tutti', 'Tutti'], ['natale', 'Natale'], ['due', 'In due'], ['tanti', 'In tanti'], ['veloci', 'Veloci']];
-function menuCatalogo(oggi){
+function menuCatalogo(oggi, { largo = false, f = null } = {}){
   const feste = stagioneFeste(oggi);
-  return `<div class="pagina catalogo">${testa('Scegli il gioco', '#/', 'h1')}
+  const scelto = FILTRI.find(([k]) => k === f);
+  // sul computer i filtri sono voci del menu a sinistra (#/gioca/natale …): il titolo dice quello scelto
+  return `<div class="pagina catalogo${largo ? ' largo' : ''}"${scelto ? ` data-filtro="${scelto[0]}"` : ''}>${testa(largo && scelto ? scelto[1] : 'Scegli il gioco', '#/', 'h1')}
   <main class="contenuto">
-    <div class="filtri" role="group" aria-label="Filtra i giochi">${FILTRI.map(([f, t], i) => `<button type="button" class="chip" data-act="filtro" data-f="${f}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
+    ${largo ? '' : `<div class="filtri" role="group" aria-label="Filtra i giochi">${FILTRI.map(([k, t]) => `<button type="button" class="chip" data-act="filtro" data-f="${k}" aria-pressed="${k === (scelto ? scelto[0] : 'tutti')}">${t}</button>`).join('')}</div>`}
     ${SCAFFALI_PRONTI.map((c) => scaffale(c, feste)).join('\n    ')}
     <p class="nota filtro-vuoto" role="status" hidden>Non ci sono giochi con questi filtri.</p>
     <p class="altri-giochi"><a class="link" href="#/giochi" data-nav>Tutti i giochi</a></p>
@@ -309,12 +346,12 @@ function menuCome(){
 }
 
 /** Rotta del menu ({ view, cat, id }) → { key, html } da disegnare. oggi: la data (le prove la fissano). */
-export function menuScreen(r, { oggi = new Date() } = {}){
+export function menuScreen(r, { oggi = new Date(), largo = false } = {}){
   const v = r.view;
-  const html = v === 'gioca' ? menuCatalogo(oggi) : v === 'giochi' ? menuCategoria(r.cat) : v === 'gioco' ? menuGioco(r.id) : v === 'regole' ? menuRegole(r.id)
+  const html = v === 'gioca' ? menuCatalogo(oggi, { largo, f: r.f }) : v === 'inizio' ? menuInizio(oggi, largo) : v === 'giochi' ? menuCategoria(r.cat) : v === 'gioco' ? menuGioco(r.id) : v === 'regole' ? menuRegole(r.id)
     : v === 'entra' ? menuEntra() : v === 'mazzo' ? menuMazzo()
       : v === 'come' ? menuCome() : v === 'cammino' ? camminoHTML(leggiCammino(ricordo), riquadroCamminoHTML(), chiSono()) : menuInizio(oggi);
-  return { key: v === 'entra' ? 'fermo:entra' : `menu:${v}:${r.cat || r.id || ''}`, html };
+  return { key: v === 'entra' ? 'fermo:entra' : `menu:${v}:${r.cat || r.id || r.f || ''}${largo ? ':largo' : ''}`, html };
 }
 
 /** Tutti i giochi che si giocano, per il foglio «Cambia gioco»: prima i Classici, poi Natale. */

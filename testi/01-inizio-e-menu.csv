@@ -9,7 +9,7 @@
 01-inizio-e-menu#054e1e66,Inizio e menu,avviso,gioca il computer,,
 01-inizio-e-menu#41c3ca6d,Inizio e menu,frase,Solo chi ha aperto il tavolo collega la TV.,,compare 2 volte
 01-inizio-e-menu#b190d61b,Inizio e menu,avviso,TV collegata,,
-01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 9 volte
+01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 10 volte
 01-inizio-e-menu#452a5b78,Inizio e menu,frase,Un momento…,,
 01-inizio-e-menu#83c96810,Inizio e menu,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 01-inizio-e-menu#5756e467,Inizio e menu,titolo,Collega la TV,,titolo: al massimo 3 parole
@@ -67,29 +67,29 @@
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
+01-inizio-e-menu#c7073b6b,Inizio e menu,domanda,Hai un codice?,,
+01-inizio-e-menu#b7584daa,Inizio e menu,frase,Usa questo schermo come TV,,
 01-inizio-e-menu#651f0f8d,Inizio e menu,etichetta,I tuoi progressi,,compare 2 volte
 01-inizio-e-menu#afedc6c9,Inizio e menu,etichetta,Profilo,,compare 2 volte
 01-inizio-e-menu#98745f5d,Inizio e menu,etichetta,Accedi,,compare 2 volte
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
 01-inizio-e-menu#6125bae0,Inizio e menu,etichetta,Tutti i giochi,,compare 3 volte
-01-inizio-e-menu#50b307c4,Inizio e menu,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#b7584daa,Inizio e menu,frase,Usa questo schermo come TV,,
-01-inizio-e-menu#cf01481f,Inizio e menu,etichetta,Privacy,,
-01-inizio-e-menu#e4f81994,Inizio e menu,etichetta,Cookie,,
-01-inizio-e-menu#b7cf918a,Inizio e menu,etichetta,Termini,,compare 2 volte
+01-inizio-e-menu#148ba18e,Inizio e menu,etichetta,Tutti,,compare 2 volte
 01-inizio-e-menu#71b16808,Inizio e menu,voce per lettore di schermo,{1}{2}torna al tavolo,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tg ? `${tg.name} ` : '' · {2} = CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : '' | si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#cf01481f,Inizio e menu,etichetta,Privacy,,compare 2 volte
+01-inizio-e-menu#e4f81994,Inizio e menu,etichetta,Cookie,,compare 2 volte
+01-inizio-e-menu#b7cf918a,Inizio e menu,etichetta,Termini,,compare 3 volte
+01-inizio-e-menu#50b307c4,Inizio e menu,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4ea83533,Inizio e menu,etichetta,Leghe tra amici,,
 01-inizio-e-menu#50cba09d,Inizio e menu,etichetta,Come funziona,,compare 2 volte
-01-inizio-e-menu#c7073b6b,Inizio e menu,domanda,Hai un codice?,,
 01-inizio-e-menu#e98328b8,Inizio e menu,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#d74a4f34,Inizio e menu,etichetta,Entra,,
-01-inizio-e-menu#148ba18e,Inizio e menu,etichetta,Tutti,,
 01-inizio-e-menu#9e309749,Inizio e menu,etichetta,In due,,
 01-inizio-e-menu#29321141,Inizio e menu,etichetta,In tanti,,
 01-inizio-e-menu#7153f16c,Inizio e menu,etichetta,Veloci,,
-01-inizio-e-menu#a4dfeabb,Inizio e menu,voce per lettore di schermo,Filtra i giochi,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4cebdba0,Inizio e menu,frase,Non ci sono giochi con questi filtri.,,
 01-inizio-e-menu#9a2ae0c8,Inizio e menu,etichetta,Scegli il gioco,,compare 2 volte
+01-inizio-e-menu#a4dfeabb,Inizio e menu,voce per lettore di schermo,Filtra i giochi,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#a91fc0cd,Inizio e menu,voce per lettore di schermo,Gioca a {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 01-inizio-e-menu#a4af3cf0,Inizio e menu,etichetta,Come si gioca,,
 01-inizio-e-menu#0ddcaff4,Inizio e menu,voce per lettore di schermo,Tutte le regole di {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"

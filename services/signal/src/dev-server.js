@@ -106,7 +106,24 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     const vecchi = schermo ? [...t.conns].filter((c) => c.att.role === 'tv' && c.att.schermo === schermo) : [];
     return { role, schermo, vecchi, pieno: rifiutaCollegamento(role, [...t.conns].filter((c) => !vecchi.includes(c)).map((c) => c.att.role)) };
   };
+  // registro dei tavoli per la console (backoffice, fase 5), come registra() del Durable Object
+  const tableRegistra = (t, fine = null) => import('../../api/src/tavoli-registro.js').then(async (m) => {
+    const r = m.riassunto(t.table, { tvs: tvsOf(t) }), k = m.impronta(r);
+    if (!r || (!fine && k === t.registrato)) return;
+    t.registrato = k;
+    if (!(await m.segnaTavolo(apiEnv, r, { fine, runtime: 'node' }))) t.registrato = undefined;
+  }).catch(() => {});
+  // «Chiudi il tavolo» della console: in sviluppo i tavoli sono qui, non in un Durable Object
+  import('../../api/src/tavoli-registro.js').then((m) => m.chiusuraInSviluppo(async (code) => {
+    const t = tables.get(code);
+    if (!t) return false;
+    for (const c of t.conns){ try { c.ws.send(JSON.stringify({ t: 'errore', code: 'chiuso', msg: 'Questo tavolo è stato chiuso. Aprine uno nuovo per giocare ancora.' })); c.ws.close(4002, 'chiuso'); } catch { /* */ } }
+    clearTimeout(t.timer); tables.delete(code);
+    await tableRegistra(t, 'chiuso');
+    return true;
+  })).catch(() => {});
   const tableSend = (t) => {
+    tableRegistra(t);
     const online = onlineOf(t), tvs = tvsOf(t), entrando = entrandoOf(t);
     presence(t.table, online, Date.now());          // il capotavola scollegato da troppo passa il ruolo
     for (const c of t.conns){ try { c.ws.send(JSON.stringify(stateFor(t.table, c.att, { games: GAMES, online, tvs, entrando }))); } catch { /* caduto */ } }
@@ -156,6 +173,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         for await (const chunk of req){ text += chunk; if (text.length > CORPO_TAVOLO_MAX) return sendJson(413, { error: 'troppo-grande' }); }
         const m = leggiModo(text);
         if (m.error) return sendJson(m.status, { error: m.error });
+        if (String(apiEnv.ACCOUNTS || '').trim() === 'accesi' && (await import('../../api/src/impostazioni.js').then((x) => x.impostazioniDelSito(apiEnv, { runtime: 'node' })).catch(() => ({}))).manutenzione === true) return sendJson(503, { error: 'manutenzione' });
         const { apertura } = aperturaTavoli(apiEnv);
         const chi = cookieSessione(req.headers)
           ? await import('../../api/src/sessione-tavolo.js').then((x) => x.utenteDelTavolo(new Request(`http://${req.headers.host}${req.url}`, { headers: new Headers(Object.entries(req.headers).filter(([, v]) => typeof v === 'string')) }), apiEnv, { runtime: 'node', consensi: true })).catch(() => null)
@@ -334,7 +352,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   // stanze dimenticate: pulizia ogni minuto
   const sweep = setInterval(() => {
     for (const [id, r] of rooms) if (isExpired(r.room, Date.now(), r.conns.size, roomOpts)) rooms.delete(id);
-    for (const [code, t] of tables) if (tableExpired(t.table, Date.now(), t.conns.size)){ clearTimeout(t.timer); tables.delete(code); }
+    for (const [code, t] of tables) if (tableExpired(t.table, Date.now(), t.conns.size)){ clearTimeout(t.timer); tables.delete(code); tableRegistra(t, 'scaduto'); }
   }, Math.min(60e3, ROOM_DEFAULTS.idleTtlMs));
   sweep.unref();
 

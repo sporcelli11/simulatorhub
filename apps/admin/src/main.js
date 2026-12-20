@@ -130,7 +130,10 @@ function apriRicerca(){
   const d = el('dialog.dialogo.ricerca', {}, campo, elenco);
   const disegna = () => {
     const q = campo.value.trim().toLowerCase();
-    const trovate = voci.filter((v) => !q || v.testo.toLowerCase().includes(q) || v.nota.toLowerCase().includes(q)).slice(0, 12);
+    // prima ciò che comincia con le lettere scritte, poi le sezioni, poi il resto
+    const peso = (v) => (v.testo.toLowerCase().startsWith(q) ? 0 : v.nota === 'sezione' ? 1 : 2);
+    const trovate = voci.filter((v) => !q || v.testo.toLowerCase().includes(q) || v.nota.toLowerCase().includes(q))
+      .map((v, i) => [v, i]).sort((a, b) => (q ? peso(a[0]) - peso(b[0]) : 0) || a[1] - b[1]).map(([v]) => v).slice(0, 12);
     elenco.replaceChildren(...trovate.map((v, i) => el('li', {}, v.dove
       ? el('a', { href: v.dove, dataset: { primo: i === 0 ? '1' : null }, on: { click: () => d.close() } }, v.testo, el('span.nota', {}, v.nota))
       : el('span.spenta', {}, v.testo, el('span.nota', {}, v.nota)))));

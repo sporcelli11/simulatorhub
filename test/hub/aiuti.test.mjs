@@ -27,6 +27,7 @@ const NON_AIUTI = ['desco.chiave', 'desco.nome', 'desco.seduto.', 'desco.mazzo',
   'desco.dopo-accesso', 'desco.oauth',   // G26 (conto.js): il tavolo da aprire dopo l'entrata, il giro da Google o Apple
   'desco.consenso',   // G28 (consenso.js): «Accetta» o «Rifiuta» nel riquadro «Cookie e statistiche»
   'desco.catalogo',   // i cambi del catalogo dalla console, uguali per tutti (catalogo-vivo.js)
+  'desco.annuncio',   // l'annuncio della console nella pagina d'inizio, uguale per tutti (annuncio.js)
   'desco.smorfia'];   // la Smorfia di casa scritta l'ultima volta, da rimettere al tavolo (games/tombola/ui.js)
 // scritti e letti da nessuno: main.js li scrive alla fine della prima partita, per gli aiuti della prima partita che
 // oggi non ci sono (01-voce-degli-utenti.md P15). Non sono aiuti, quindi il pulsante non li tocca; se un aiuto torna a

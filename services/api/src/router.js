@@ -51,6 +51,10 @@ const segnalati = new WeakSet();
  * @param {{ rotte: object[], servizi?: (c: object) => Promise<object>, scrivi?: (riga: string) => void, adesso?: () => number, runtime?: 'worker'|'node' }} opzioni
  * servizi: crea per la richiesta ciò che serve agli account (database, Better Auth, sessione); lo dà services/api/src/servizi.js.
  */
+// sopra questo tempo una richiesta all'API finisce fra le «lente» della console (gli accessi con la password ci mettono
+// circa mezzo secondo per l'impronta; il database del piano gratuito, da fermo, circa un secondo)
+const LENTA_MS = 3000;
+
 export function creaApi({ rotte, servizi = null, scrivi, adesso, runtime = 'worker' }){
   const tabella = controllaRotte(rotte).map((r) => ({ ...r, ...compila(r.percorso) }));
   const registroBase = creaRegistro({ scrivi, base: { servizio: 'api' } });
@@ -136,12 +140,24 @@ export function creaApi({ rotte, servizi = null, scrivi, adesso, runtime = 'work
       const rif = crypto.randomUUID().slice(0, 8);
       const log = registroBase.figlio({ rif });
       const https = new URL(request.url).protocol === 'https:';
+      const inizio = Date.now(), percorso = new URL(request.url).pathname;
+      // errori e richieste lente per la console (fase 7, errori.js): dopo la risposta, mai al posto suo
+      const segna = (voce) => {
+        const p = import('./errori.js').then((m) => m.segnaErrore(env, { ...voce, dove: `${request.method} ${m.percorsoSenzaCodici(percorso)}` }, { runtime })).catch(() => {});
+        if (ctx?.waitUntil) ctx.waitUntil(p);
+      };
       let risposta;
       try { risposta = await gestisci(request, env, ctx, rif, log); }
       catch (e){
         if (e instanceof ErroreApi) risposta = rispostaErrore(e, e.status >= 500 ? rif : undefined);
-        else { log.errore('errore-interno', { ...perRegistro(e), percorso: new URL(request.url).pathname }); risposta = rispostaErrore(errore('errore-interno'), rif); }
+        else {
+          log.errore('errore-interno', { ...perRegistro(e), percorso });
+          risposta = rispostaErrore(errore('errore-interno'), rif);
+          segna({ tipo: 'server', messaggio: `${e?.name || 'Errore'}: ${e?.message || ''}`, dettaglio: { rif } });
+        }
       }
+      const ms = Date.now() - inizio;
+      if (ms > LENTA_MS && !percorso.startsWith('/api/admin/')) segna({ tipo: 'lento', messaggio: 'Richiesta lenta', dettaglio: { ms, stato: risposta.status } });
       return conIntestazioni(risposta, { https });
     },
   };

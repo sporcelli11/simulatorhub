@@ -10,6 +10,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import { installaInfo } from './info.js';
 import './cards.css';
 import { gameInfo } from '../../../games/catalog.js';
+import { ascoltaErrori } from './errori-pagina.js';
 import { avviaCatalogo } from './catalogo-vivo.js';
 import { GAMES } from '../../../games/index.js';
 import briscolaUI from '../../../games/briscola/ui.js';
@@ -88,7 +89,8 @@ import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono sedut
 import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { hostSito } from './indirizzo.js';
 import { cambiaSchermoIntero } from './schermo-intero.js';
-import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello } from './menu.js';
+import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello, vocePropria } from './menu.js';
+import { largo as schermoLargo, latoHTML, conLato, LARGO, FILTRI_LATO } from './lato.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
 import { scelteTavolo } from './regole.js';
@@ -125,6 +127,7 @@ if (stagioneFeste()) document.documentElement.dataset.stagione = 'feste';
 installCardSymbols();
 // i cambi del catalogo dalla console, prima del primo disegno (catalogo-vivo.js); refresh è più sotto (dichiarata)
 avviaCatalogo(() => refresh());
+ascoltaErrori();
 
 let conn = null;            // collegamento al tavolo corrente
 let shown = null;           // ultimo stato disegnato
@@ -175,7 +178,9 @@ const route = () => {
   // «Che gioco?» dopo «Gioca»; gli indirizzi vecchi per modo (#/modo/tv …) portano qui (Home ripensata del 07/12)
   // «Fai un giro di prova» (prova.js): il gioco vero su un tavolo che vive solo in questa pagina
   if (h[0] === 'prova' && PROVE[h[1]] && GAMES[h[1]]) return { page: 'telefono', code: CODICE_PROVA, prova: h[1] };
-  if (h[0] === 'gioca' || h[0] === 'modo') return { page: 'menu', view: 'gioca' };
+  // #/gioca/natale …: il catalogo con un filtro già scelto (le voci del menu a sinistra del computer, lato.js)
+  if (h[0] === 'gioca') return { page: 'menu', view: 'gioca', ...(FILTRI_LATO.some(([f]) => f === h[1]) ? { f: h[1] } : {}) };
+  if (h[0] === 'modo') return { page: 'menu', view: 'gioca' };
   if (h[0] === 'giochi') return { page: 'menu', view: 'giochi', cat: ['classici', 'tavolo', 'natale'].includes(h[1]) ? h[1] : null };
   if (h[0] === 'gioco' && gameInfo(h[1])){
     const g = gameInfo(h[1]);
@@ -256,9 +261,16 @@ avviaRicevitoreCast();   // solo sulla TV che apre /?ricevitore=cast (Chromecast
 function renderMenu(r){
   if (r.view === 'collega') return paint(`menu:collega:${r.code}`, collegaHTML(r.code));
   // le leghe (leghe.js) arrivano dalla rete: quando ci sono si ridisegna la stessa pagina, se è ancora quella
-  const { key, html } = VISTE_CONTO.has(r.view) ? schermoConto(r) : VISTE_PREMI.has(r.view) ? schermoPremi(r) : VISTE_LEGHE.has(r.view) ? schermoLeghe(r, { rid: () => { const q = route(); if (q.view === r.view && q.code === r.code) renderMenu(q); } }) : menuScreen(r);
-  paint(key, html);
+  // sul computer (lato.js, proposta B del 19/12): il menu a sinistra dentro ogni pagina del menu; mai sulla TV
+  const largo = schermoLargo();
+  const { key, html } = VISTE_CONTO.has(r.view) ? schermoConto(r) : VISTE_PREMI.has(r.view) ? schermoPremi(r) : VISTE_LEGHE.has(r.view) ? schermoLeghe(r, { rid: () => { const q = route(); if (q.view === r.view && q.code === r.code) renderMenu(q); } }) : menuScreen(r, { largo });
+  paint(largo && !key.endsWith(':largo') ? `${key}:largo` : key, largo ? conLato(html, latoHTML(r, { profilo: vocePropria() })) : html);
+  if (r.view === 'gioca' && r.f){ const p = app.querySelector('.pagina.catalogo'); if (p) filtra(p, r.f); }
 }
+// lo schermo che passa sopra o sotto LARGO (la finestra del computer allargata o stretta): la pagina del menu si rifà
+try {
+  matchMedia(`(min-width: ${LARGO}px)`).addEventListener?.('change', () => { const r = route(); if (r.page === 'menu'){ screenKey = ''; renderMenu(r); } });
+} catch { /* browser vecchio: resta la pagina com'era */ }
 /** Apre un tavolo nuovo e ci entra. extra: { game?, modo?: 'tv' | 'telefoni' (dove si vede il tavolo, di base questo
  *  telefono), contro?: 'amici' | 'computer', solo?: { posti, livello } (i computer da sedere subito), lega? }
  *  schermo: «Usa come tavolo» dalla pagina d'inizio, sugli schermi da 600 px in su (01-voce-degli-utenti.md §6.1,
@@ -923,8 +935,11 @@ function siediti(name){
 function filtraCatalogo(chip){
   const barra = chip.closest('.filtri'), pagina = chip.closest('.catalogo');
   if (!barra || !pagina) return;
-  const f = chip.dataset.f;
   for (const c of barra.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === chip));
+  filtra(pagina, chip.dataset.f);
+}
+/** Mostra nel catalogo solo i giochi del filtro f (anche da #/gioca/<f>, il menu a sinistra del computer). */
+function filtra(pagina, f){
   const va = (g) => {
     const min = +g.dataset.min, max = +g.dataset.max, fine = +g.dataset.fine || 999;
     return f === 'due' ? min <= 2 && max >= 2 : f === 'tanti' ? max >= 5 : f === 'veloci' ? fine <= 25 : true;
