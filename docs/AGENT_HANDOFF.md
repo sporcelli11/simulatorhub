@@ -3135,7 +3135,16 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   frase ripulita (tabella `feedback`, migrazione 0016, 365 giorni). Sezione «Opinioni» nella console con filtri, CSV e
   «Togli». Documento `docs/backoffice/11-opinioni.md`. Da pubblicare solo con il sì di Sergio; poi «migra».
 
-- Passo 150 (20/12, notte). **Quiz delle feste: categorie, tempo, velocità, spareggio** (richiesta di Sergio). Opzioni
+- Passo 150 (20/12, sera). **«Collega la TV» trasmette subito** (richiesta di Sergio: nessuno va sulla TV a scrivere
+  l'indirizzo, la TV si collega solo con la trasmissione). Al tavolo «Collega la TV» chiama sempre `castTo` (Cast SDK su
+  Chrome Android, Presentation API su Chrome del computer); il foglio con il codice di 4 lettere della TV (G26) non è
+  più la prima strada: si apre da «La TV mostra un codice? Scrivilo qui» in fondo all'aiuto alla trasmissione
+  (`cast.js`, `castHelp`, solo per il capotavola con i tavoli per account). iPhone e browser senza trasmissione: l'aiuto
+  con AirPlay / «Duplica schermo» come prima. Prova e2e `hub-account.mjs` aggiornata (e corretto il vecchio `primo: true`).
+  Serve ancora il passo di Sergio nella console di Google Cast: indirizzo `https://desco.games/?ricevitore=cast` e
+  «Publish» (`docs/lancio/cosa-manca.md` 1.2). DA VERIFICARE con un Chromecast vero e un telefono Android.
+
+- Passo 151 (20/12, notte). **Quiz delle feste: categorie, tempo, velocità, spareggio** (richiesta di Sergio). Opzioni
   nuove: «Quali domande?» (tutte o uno di cinque argomenti; `CATEGORIE` in `games/quiz/domande.js`, 17 domande nuove,
   ogni argomento almeno 23), «Quanto tempo per rispondere?» (10/20/30 s, di solito 20, o senza fretta; conto alla
   rovescia locale in `games/quiz/orologio.js`, allo scadere il telefono che ha «chiudi» la manda da sé), «Chi risponde
