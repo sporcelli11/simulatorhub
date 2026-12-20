@@ -23,6 +23,7 @@ import { sql } from 'kysely';
 import { improntaPassword, verificaPassword, PASSWORD_MIN, PASSWORD_MAX } from './password.js';
 import { emailConferma, emailNuovaPassword, leggiGettoneEmail } from './email.js';
 import { righeConsensi } from './consensi.js';
+import { leggiImpostazioni } from './impostazioni.js';
 
 /** Nomi delle tabelle e delle colonne (migrazione 0001) per i modelli di Better Auth. */
 export const SCHEMA_AUTH = Object.freeze({
@@ -237,6 +238,9 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
       user: { create: {
         async before(user){ return { data: { ...user, name: primoNome(user.name), image: null } }; },
         async after(user, ctx){
+          // registrazioni chiuse dalla console (fase 6): il modulo lo dice prima (rotte-auth.js); chi arriva la prima
+          // volta con Google o Apple non resta registrato e torna al sito senza account
+          if (!(await leggiImpostazioni(db)).registrazioni){ await sql`DELETE FROM users WHERE id = ${user.id}`.execute(db); return; }
           // i dati della registrazione (rotte-auth.js li ha già controllati e li passa qui in stato.anagrafica)
           const a = stato.anagrafica;
           if (a) await sql`UPDATE users SET last_name = ${a.cognome}, birth_date = ${a.nascita}::date, sex = ${a.sesso}, nationality = ${a.nazionalita}, city = ${a.citta}
@@ -248,6 +252,14 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
           stato.eventi.push({ kind: 'registrazione', user_id: user.id, detail: { modo: modoDa(ctx?.path) } });
         },
       } },
+      // un account sospeso dalla console non tiene sessioni nuove (password giusta, Google, Apple): la sessione appena
+      // nata si cancella. «after» gira dopo la transazione di Better Auth, così la domanda non aspetta una connessione
+      // occupata. rotte-auth.js trasforma l'accesso con la password in «account sospeso». to_jsonb: la stessa domanda
+      // vale con e senza la colonna (prima della migrazione 0011 risponde «vuoto» e si entra come prima).
+      session: { create: { async after(s){
+        const r = await sql`SELECT to_jsonb(u) ->> 'suspended_at' AS sospeso FROM users u WHERE u.id = ${s.userId}`.execute(db);
+        if (r.rows[0]?.sospeso) await sql`DELETE FROM sessions WHERE id = ${s.id}`.execute(db);
+      } } },
       account: {
         create: { async before(a){ return { data: a.providerId === 'credential' ? a : senzaToken(a) }; } },
         update: { async before(a){ return { data: senzaToken(a) }; } },

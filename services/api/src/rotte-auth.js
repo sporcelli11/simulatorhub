@@ -11,13 +11,14 @@
 import { z } from 'zod';
 import { sql } from 'kysely';
 import { PUBBLICO } from './permessi.js';
-import { errore, tipoDi } from './http.js';
+import { errore, tipoDi, rispostaErrore } from './http.js';
 import { schemaConsensi } from './consensi.js';
 import { verificaTurnstile } from './turnstile.js';
 import { volteCompromessa } from './password.js';
 import { chiaveConto, bloccato, segnaErrore, azzera, contaUso } from './blocco-accessi.js';
 import { prendiPossesso, contoDaLinkPassword, passwordGiusta } from './auth.js';
 import { emailCambiata, leggiGettoneEmail } from './email.js';
+import { leggiImpostazioni } from './impostazioni.js';
 import { anagraficaPulita, erroriAnagrafica, erroreCampo, EMAIL_MAX, PASSWORD_MAX } from '../../../packages/giocatore/src/anagrafica.js';
 
 const BASE = '/api/auth';
@@ -105,6 +106,20 @@ const controllaBlocco = (campo) => async (c) => {
   return chiave;
 };
 async function contaEsito(c, r, chiave){
+  // account sospeso dalla console (auth.js): la password era giusta, quindi non conta come tentativo sbagliato
+  if (r.ok){
+    const id = (await r.clone().json().catch(() => null))?.user?.id;
+    const x = id ? await sql`SELECT to_jsonb(u) ->> 'suspended_at' AS sospeso FROM users u WHERE u.id = ${id}`.execute(c.servizi.db) : null;
+    if (x?.rows[0]?.sospeso){
+      await sql`DELETE FROM sessions WHERE user_id = ${id}`.execute(c.servizi.db);
+      c.servizi.evento('accesso_sospeso', id);
+      const no = rispostaErrore(errore('account-sospeso'));
+      for (const nome of ['tavolata.session_token', '__Secure-tavolata.session_token', 'tavolata.session_data', '__Secure-tavolata.session_data']){
+        no.headers.append('set-cookie', `${nome}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${nome.startsWith('__Secure-') ? '; Secure' : ''}`);
+      }
+      return no;
+    }
+  }
   if (r.status === 401){ if (await segnaErrore(c.servizi.db, chiave)) c.servizi.evento('blocco_account'); }
   else if (r.ok) await azzera(c.servizi.db, chiave);
 }
@@ -131,6 +146,8 @@ const evento = (kind) => async (c, r) => {
 /** Registrazione: tutti i campi controllati qui (le stesse regole del modulo, anagrafica.js), poi la password. I dati
  * personali e i consensi vanno all'hook che crea l'utente (auth.js), il nome a Better Auth. */
 async function registrazione(c){
+  // registrazioni chiuse dalla console (backoffice, fase 6): chi ha già un account entra come sempre
+  if (!(await leggiImpostazioni(c.servizi.db)).registrazioni) throw errore('registrazioni-chiuse');
   const a = anagraficaPulita(c.corpo), errori = erroriAnagrafica(a);
   const email = erroreCampo('email', c.corpo.email);
   if (email) errori.email = email;

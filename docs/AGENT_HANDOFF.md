@@ -3067,7 +3067,27 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `applicaImpostazioni` in `games/catalog.js`); il tavolo rifiuta partite nuove di un gioco in pausa e lascia finire
   quelle in corso. Documento `docs/backoffice/04-giochi.md`. Prove: unità verdi, 67 del database, e2e della console con
   il catalogo del sito. Serve «migra» dopo la pubblicazione. Non verificato sul sito vero.
-- Passo 140 (20/12, notte). **Desco sul computer, proposta B (G30).** Da 1100 px in su, fuori dalla TV, menu fisso a
+
+- Passo 143 (20/12, notte). **Backoffice, fase 4: account dei giocatori.** Sezione «Account»: elenco con ricerca e
+  filtri, CSV, scheda con i soli dati che servono, scarica i dati (con la passkey), sospendi con motivo e riattiva, fai
+  uscire da tutti i dispositivi, cancella (email scritta per intero e passkey; stessa funzione del giocatore,
+  `cancellaUtente`). Migrazione 0011 (`users.suspended_at`, `suspended_reason`); un account sospeso non tiene sessioni
+  nuove (`auth.js`, `session.create.after`) e con la password giusta riceve «account sospeso». Documento
+  `docs/backoffice/05-utenti.md`. Prove: unità verdi, database verdi, e2e della console. Serve «migra». Non verificato
+  sul sito vero.
+
+- Passo 144 (20/12, notte). **Backoffice, fase 5: tavoli e partite.** Ogni tavolo (Durable Object e server di
+  sviluppo) scrive un riassunto di soli numeri in `table_sessions` (migrazione 0012) quando cambia fase, gioco o
+  persone, e quando scade o viene chiuso. Sezione «Tavoli e partite»: aperti adesso, numeri di oggi, finiti nelle
+  ultime 24 ore, «Chiudi» (il tavolo avvisa e si chiude), partite scritte con filtri e CSV. Documento
+  `docs/backoffice/06-tavoli.md`. Prove: unità, database, e2e con un tavolo vero. Serve «migra».
+
+- Passo 145 (20/12, notte). **Backoffice, fase 6: impostazioni e stato dei servizi.** Manutenzione (niente tavoli
+  nuovi, striscia in alto sul sito), avviso in alto sul sito, registrazioni aperte o chiuse; tabella `app_settings`
+  (migrazione 0013), `services/api/src/impostazioni.js`; `/api/catalogo` porta anche `sito` (manutenzione, avviso).
+  Stato dei servizi con le migrazioni mancanti. Ricerca della console (Ctrl K): prima ciò che comincia con le lettere
+  scritte. Documento `docs/backoffice/07-impostazioni.md`. Prove: unità, database, e2e (striscia e 503). Serve «migra».
+- Passo 141 (20/12, notte). **Desco sul computer, proposta B (G30).** Da 1100 px in su, fuori dalla TV, menu fisso a
   sinistra in tutte le pagine del menu (`lato.js`, `lato.css`, `conLato` in `renderMenu`); filtri come rotte
   `#/gioca/<filtro>`; Inizio largo con banda e due scaffali di sei; catalogo senza chip; scheda con «Gioca» in un
   pannello. Prove: `test/hub/lato.test.mjs`, unità verdi, `e2e:hub` (in `hub-trasmissione` sul largo le frecce vanno su

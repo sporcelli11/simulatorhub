@@ -211,6 +211,7 @@
 02-tavolo-prima-del-via#6a7b17bf,Tavolo · fogli e menu «⋯»,titolo,Le prese,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#f6bae2d2,Tavolo · collegamento,errore,Per aprire un tavolo con gli amici serve un account.,,
 02-tavolo-prima-del-via#891cc0be,Tavolo · collegamento,errore,Hai aperto tanti tavoli di fila. Riprova tra un minuto.,,
+02-tavolo-prima-del-via#46d08064,Tavolo · collegamento,errore,Desco è in manutenzione: i tavoli nuovi si aprono tra poco.,,
 02-tavolo-prima-del-via#4fb9ef9b,Tavolo · collegamento,errore,Non riesco ad aprire il tavolo. Riprova tra poco.,,
 02-tavolo-prima-del-via#f11a9291,Tavolo · collegamento,frase,Non c’è connessione. Riprovo appena torna.,,
 02-tavolo-prima-del-via#9c4dd311,Tavolo · collegamento,frase,Connessione persa. Mi sto ricollegando…,,
@@ -1213,6 +1214,7 @@
 09-altre-schermate#c5a5648b,Altro · abbina,etichetta,Hai il codice del tavolo?,,
 09-altre-schermate#e98328b8,Altro · abbina,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#d74a4f34,Altro · abbina,etichetta,Entra,,
+09-altre-schermate#8b1d0313,Altro · catalogo-vivo,frase,Desco è in manutenzione: i tavoli nuovi si aprono tra poco. Chi sta giocando continua.,,
 09-altre-schermate#36f9433d,Altro · consenso,titolo,Cookie e statistiche,,titolo: al massimo 3 parole
 09-altre-schermate#f2456716,Altro · consenso,frase,"Il cookie dell’account e i dati che restano sul telefono (nome, animale, preferenze) servono solo per giocare.",,
 09-altre-schermate#c3d769b5,Altro · consenso,frase,"Se accetti, Desco conta anche la tua visita, il tipo di dispositivo e il link da cui arrivi, per esempio un post su Instagram. Lo fa con due strumenti di Cloudflare, Workers Analytics Engine e Web Analytics, senza cookie, senza il tuo nome e senza un codice che ti riconosce. I dati di Web Analytics possono andare negli Stati Uniti.",,
@@ -6379,6 +6381,7 @@
 51-app-tv-samsung#e1174758,App per la TV Samsung,etichetta,Desco TV,,
 51-app-tv-samsung#fb54dfec,App per la TV Samsung,titolo,Desco,,titolo: al massimo 3 parole | compare 3 volte
 51-app-tv-samsung#de774a8b,App per la TV Samsung,frase,Sul telefono tocca «Collega la TV» e scegli questa TV.,,
+90-errori-del-tavolo#5ade8283,Tavolo (server) · errori e nomi,frase,Questo tavolo è stato chiuso. Aprine uno nuovo per giocare ancora.,,
 90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 3 volte
 90-errori-del-tavolo#34bc51ea,Tavolo (server) · errori e nomi,nome del computer,Nonna Ada,,nome di un giocatore finto
 90-errori-del-tavolo#9c934e4f,Tavolo (server) · errori e nomi,nome del computer,Zio Pino,,nome di un giocatore finto

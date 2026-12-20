@@ -5,6 +5,7 @@
 import { sql } from 'kysely';
 import { json } from './http.js';
 import { PUBBLICO } from './permessi.js';
+import { leggiImpostazioni, pubbliche } from './impostazioni.js';
 
 /** Le righe di game_settings in forma per l'hub: { id: { stato, nome?, frase?, ordine?, etichetta? } } */
 export async function cambiDelCatalogo(db){
@@ -22,9 +23,10 @@ export async function cambiDelCatalogo(db){
 }
 
 async function catalogo(c){
-  const giochi = await cambiDelCatalogo(c.servizi.db);
-  // un minuto nella cache del browser e di Cloudflare: un cambio della console arriva entro un minuto
-  return json({ giochi }, 200, { 'cache-control': 'public, max-age=60' });
+  const [giochi, impostazioni] = await Promise.all([cambiDelCatalogo(c.servizi.db), leggiImpostazioni(c.servizi.db)]);
+  // un minuto nella cache del browser e di Cloudflare: un cambio della console arriva entro un minuto.
+  // sito: manutenzione e avviso in alto (impostazioni della console, fase 6)
+  return json({ giochi, sito: pubbliche(impostazioni) }, 200, { 'cache-control': 'public, max-age=60' });
 }
 
 export const ROTTE_CATALOGO = Object.freeze([

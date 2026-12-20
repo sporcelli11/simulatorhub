@@ -136,6 +136,8 @@ async function instrada(request, env, ctx){
     if (Number(request.headers.get('content-length') || 0) > CORPO_TAVOLO_MAX) return risposta({ error: 'troppo-grande' }, 413);
     const m = leggiModo(await request.text());
     if (m.error) return risposta({ error: m.error }, m.status);
+    // manutenzione dalla console (backoffice, fase 6): niente tavoli nuovi; quelli aperti continuano
+    if (await manutenzione(env)) return risposta({ error: 'manutenzione' }, 503);
     const { apertura } = aperturaTavoli(env);
     // senza cookie di sessione non si carica nemmeno l'API (gli ospiti non pagano niente)
     const chi = haCookieSessione(request) ? await (await import('../../api/src/sessione-tavolo.js')).utenteDelTavolo(request, env, { consensi: true }) : null;
@@ -234,6 +236,13 @@ async function instrada(request, env, ctx){
  * le scrive l'allarme dell'oggetto di prima (07-dati-personali.md §6). Vuota in sviluppo: workerd in locale non ha le
  * giurisdizioni. Le stanze del vecchio progetto (ROOMS) restano globali: archivio, nessun dato personale.
  */
+/** Il sito è in manutenzione? (impostazione della console; senza account o senza database: no) */
+async function manutenzione(env){
+  if (String(env.ACCOUNTS || '').trim() !== 'accesi') return false;
+  try { return (await (await import('../../api/src/impostazioni.js')).impostazioniDelSito(env)).manutenzione === true; }
+  catch { return false; }
+}
+
 export const tavoli = (env) => (env.TAVOLI_GIURISDIZIONE ? env.TABLES.jurisdiction(env.TAVOLI_GIURISDIZIONE) : env.TABLES);
 
 /** La richiesta per il Durable Object del tavolo: le intestazioni dell'utente e della sessione le mette solo il

@@ -11,6 +11,9 @@ import { ADMIN_ID, cookieSessione, cookieVia, uguali, tentativi } from './sessio
 import { csv, rispostaCsv } from './csv.js';
 import { PERIODI, leggiContatori, leggiDatabase } from './statistiche.js';
 import { elencoGiochi, cambiaGioco, CAMBIO_GIOCO } from './giochi.js';
+import { impostazioni, cambiaImpostazione, CAMBIO_IMPOSTAZIONE } from './impostazioni.js';
+import { elencoTavoli, chiudiTavolo, elencoPartite } from './tavoli.js';
+import { elencoUtenti, schedaUtente, datiUtente, sospendi, riattiva, esciOvunque, cancellaDallaConsole, SOSPENDI, CANCELLA } from './utenti.js';
 
 const passkey = () => import('./passkey.js');
 const NOME = z.string().trim().min(1).max(40).regex(/^[^\x00-\x1f\x7f<>]+$/);
@@ -306,4 +309,16 @@ export const ROTTE_ADMIN = Object.freeze([
   { metodo: 'GET', percorso: '/api/admin/statistiche', ...adm, gestore: statistiche },
   { metodo: 'GET', percorso: '/api/admin/giochi', ...adm, gestore: elencoGiochi },
   { metodo: 'PATCH', percorso: '/api/admin/giochi/:id', ...adm, corpo: CAMBIO_GIOCO, gestore: cambiaGioco },
+  { metodo: 'GET', percorso: '/api/admin/utenti', ...adm, gestore: elencoUtenti },
+  { metodo: 'GET', percorso: '/api/admin/utenti/:id', ...adm, gestore: schedaUtente },
+  { metodo: 'GET', percorso: '/api/admin/utenti/:id/dati', ...adm, limite: 'sensibile', gestore: datiUtente },
+  { metodo: 'POST', percorso: '/api/admin/utenti/:id/sospendi', ...adm, corpo: SOSPENDI, gestore: sospendi },
+  { metodo: 'POST', percorso: '/api/admin/utenti/:id/riattiva', ...adm, gestore: riattiva },
+  { metodo: 'POST', percorso: '/api/admin/utenti/:id/esci', ...adm, gestore: esciOvunque },
+  { metodo: 'GET', percorso: '/api/admin/tavoli', ...adm, gestore: elencoTavoli },
+  { metodo: 'POST', percorso: '/api/admin/tavoli/:codice/chiudi', ...adm, gestore: chiudiTavolo },
+  { metodo: 'GET', percorso: '/api/admin/partite', ...adm, gestore: elencoPartite },
+  { metodo: 'GET', percorso: '/api/admin/impostazioni', ...adm, gestore: impostazioni },
+  { metodo: 'PATCH', percorso: '/api/admin/impostazioni', ...adm, corpo: CAMBIO_IMPOSTAZIONE, gestore: cambiaImpostazione },
+  { metodo: 'DELETE', percorso: '/api/admin/utenti/:id', ...adm, limite: 'sensibile', corpo: CANCELLA, gestore: cancellaDallaConsole },
 ]);

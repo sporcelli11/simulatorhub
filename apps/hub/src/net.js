@@ -58,6 +58,7 @@ export async function createTableOnline(modo = 'amici'){
     const d = await r.json().catch(() => null), codice = d?.error || '';
     if (r.status === 401 && codice === 'serve-account') throw Object.assign(new Error('Per aprire un tavolo con gli amici serve un account.'), { codice });
     if (r.status === 429) throw Object.assign(new Error('Hai aperto tanti tavoli di fila. Riprova tra un minuto.'), { codice: 'troppe-richieste' });
+    if (r.status === 503 && codice === 'manutenzione') throw Object.assign(new Error('Desco è in manutenzione: i tavoli nuovi si aprono tra poco.'), { codice });
     throw new Error('Non riesco ad aprire il tavolo. Riprova tra poco.');
   }
   tavoliAperti++;

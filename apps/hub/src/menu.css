@@ -627,3 +627,7 @@ ul.dati.dati-etichette li { min-height: 2rem; padding: 0 .75rem; border-radius: 
 .cammino-punti { display: inline-flex; align-items: baseline; justify-content: center; gap: .375rem; margin: 0; font: var(--peso-numeri) var(--fs-3)/1 var(--font-numeri); color: var(--testo-2); }
 .cammino-punti .ico { width: 1rem; height: 1rem; color: var(--attenzione); align-self: center; }
 .cammino-punti b { color: var(--attenzione-testo); font-size: var(--fs-4); }
+
+/* Striscia della console (backoffice, fase 6): manutenzione e avviso in alto, sopra tutto, chiudibile solo dalla console */
+.striscia-sito { position: fixed; top: 0; left: 0; right: 0; z-index: 2000; padding: 0.5rem 1rem; background: #f4d27a; color: #3a2a00;
+  font-weight: 600; font-size: 0.95rem; line-height: 1.35; text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); pointer-events: none; }
