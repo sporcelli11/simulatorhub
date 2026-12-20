@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **6464 testi** in **97 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **6468 testi** in **97 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -80,9 +80,9 @@ applicati restano al loro posto.
 
 | File | Che cosa contiene | Righe |
 |---|---|---|
-| [`01-inizio-e-menu.csv`](01-inizio-e-menu.csv) | Inizio, menu, scelta del gioco, «Come funziona» | 142 |
+| [`01-inizio-e-menu.csv`](01-inizio-e-menu.csv) | Inizio, menu, scelta del gioco, «Come funziona» | 143 |
 | [`02-tavolo-prima-del-via.csv`](02-tavolo-prima-del-via.csv) | Il tavolo prima del via: nome, posti, invito, fogli e menu «⋯» | 201 |
-| [`03-partita.csv`](03-partita.csv) | La partita: frasi comuni a tutti i giochi, conti, TV | 166 |
+| [`03-partita.csv`](03-partita.csv) | La partita: frasi comuni a tutti i giochi, conti, TV | 168 |
 | [`04-fine-partita-e-cammino.csv`](04-fine-partita-e-cammino.csv) | Fine partita, «Controlla la partita», cammino, Descoin | 116 |
 | [`05-pagina-delle-regole.csv`](05-pagina-delle-regole.csv) | La pagina delle regole (la cornice, non le regole) | 49 |
 | [`06-leghe.csv`](06-leghe.csv) | Leghe tra amici | 316 |
@@ -94,13 +94,13 @@ applicati restano al loro posto.
 | [`10-gioco-briscola.csv`](10-gioco-briscola.csv) | Briscola: partita, scelte prima del via, errori di mossa | 55 |
 | [`10-gioco-briscola-chiamata.csv`](10-gioco-briscola-chiamata.csv) | Briscola chiamata: partita, scelte prima del via, errori di mossa | 65 |
 | [`10-gioco-burraco.csv`](10-gioco-burraco.csv) | Burraco: partita, scelte prima del via, errori di mossa | 148 |
-| [`10-gioco-cavadduzzu.csv`](10-gioco-cavadduzzu.csv) | Cavadduzzu: partita, scelte prima del via, errori di mossa | 41 |
+| [`10-gioco-cavadduzzu.csv`](10-gioco-cavadduzzu.csv) | Cavadduzzu: partita, scelte prima del via, errori di mossa | 42 |
 | [`10-gioco-cirulla.csv`](10-gioco-cirulla.csv) | Cirulla: partita, scelte prima del via, errori di mossa | 47 |
 | [`10-gioco-cucu.csv`](10-gioco-cucu.csv) | Cucù: partita, scelte prima del via, errori di mossa | 204 |
 | [`10-gioco-dama.csv`](10-gioco-dama.csv) | Dama: partita, scelte prima del via, errori di mossa | 52 |
 | [`10-gioco-diecimila.csv`](10-gioco-diecimila.csv) | Diecimila: partita, scelte prima del via, errori di mossa | 60 |
 | [`10-gioco-domino.csv`](10-gioco-domino.csv) | Domino: partita, scelte prima del via, errori di mossa | 68 |
-| [`10-gioco-mercante-in-rete.csv`](10-gioco-mercante-in-rete.csv) | Mercante in fiera: partita, scelte prima del via, errori di mossa | 168 |
+| [`10-gioco-mercante-in-rete.csv`](10-gioco-mercante-in-rete.csv) | Mercante in fiera: partita, scelte prima del via, errori di mossa | 169 |
 | [`10-gioco-mimi.csv`](10-gioco-mimi.csv) | Mimi: partita, scelte prima del via, errori di mossa | 362 |
 | [`10-gioco-nomi-cose-citta.csv`](10-gioco-nomi-cose-citta.csv) | Nomi, cose, città: partita, scelte prima del via, errori di mossa | 81 |
 | [`10-gioco-oca.csv`](10-gioco-oca.csv) | Gioco dell’oca: partita, scelte prima del via, errori di mossa | 55 |
@@ -169,7 +169,7 @@ applicati restano al loro posto.
 | [`35-prova-scopa.csv`](35-prova-scopa.csv) | Giro di prova di Scopa | 5 |
 | [`35-prova-scopone.csv`](35-prova-scopone.csv) | Giro di prova di Scopone | 5 |
 | [`35-prova-solitario.csv`](35-prova-solitario.csv) | Giro di prova di Solitario | 5 |
-| [`35-prova-tombola.csv`](35-prova-tombola.csv) | Giro di prova di Tombola | 8 |
+| [`35-prova-tombola.csv`](35-prova-tombola.csv) | Giro di prova di Tombola | 7 |
 | [`35-prova-traversone.csv`](35-prova-traversone.csv) | Giro di prova di Traversone | 8 |
 | [`35-prova-trentuno.csv`](35-prova-trentuno.csv) | Giro di prova di Trentuno | 5 |
 | [`35-prova-tressette.csv`](35-prova-tressette.csv) | Giro di prova di Tressette | 8 |
@@ -177,4 +177,4 @@ applicati restano al loro posto.
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 71 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 6464 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 6468 |

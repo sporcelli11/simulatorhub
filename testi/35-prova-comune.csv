@@ -30,7 +30,7 @@
 35-prova-comune#e80ec93b,Giro di prova · comune,frase,{1} offre {2}: aggiudica la carta.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, st.view.lot?.by)) · {2} = st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`"
 35-prova-comune#ad8b5e5d,Giro di prova · comune,etichetta,1 gettone,,
 35-prova-comune#a2f7ae98,Giro di prova · comune,etichetta,{1} gettoni,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lot?.bid
-35-prova-comune#9be92a42,Giro di prova · comune,frase,Ora scopri una carta del tuo mazzo.,,
+35-prova-comune#cef55808,Giro di prova · comune,frase,"Ora le carte del tuo mazzo escono da sole, una alla volta.",,
 35-prova-comune#4cdf6c85,Giro di prova · comune,frase,È uscita la figura «{1}». {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.card · {2} = l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.s…"
 35-prova-comune#b63ee43a,Giro di prova · comune,frase,Non l’aveva nessuno.,,
 35-prova-comune#a31dacd4,Giro di prova · comune,etichetta,la perdi,,

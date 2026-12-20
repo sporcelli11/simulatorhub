@@ -61,11 +61,16 @@ export async function creaTavoloProva({ games, gioco, posti = 2, opzioni = {}, s
       const r = await handle(table, att, msg, ctx());
       return r.ok ? { ok: true } : { ok: false, msg: r.error?.msg || 'Ora non si può.' };
     },
-    /** Una mossa di un computer, se ne ha una da fare. → true se qualcosa è cambiato */
+    /** Una mossa di un computer o del tavolo (l'estrazione da sola: Tombola, Cavadduzzu, Mercante in fiera), se ce n'è
+     *  una da fare. Nel giro di prova il computer non gioca mai al posto di chi prova (niente attesa lunga). → true se
+     *  qualcosa è cambiato */
     avanza(){
-      if (comparse.length) return api.comparsa();
-      if (table.botAt == null) return false;
-      now = Math.max(now, table.botAt) + 1;
+      table.scade = null;
+      const auto = table.phase === 'partita' ? table.auto?.at ?? null : null;
+      if (comparse.length && api.comparsa()) return true;
+      const quando = [table.botAt, auto].filter((x) => x != null);
+      if (!quando.length) return false;
+      now = Math.max(now, Math.min(...quando)) + 1;
       return tick(table, { games, now, rnd: caso });
     },
     /** Una mossa di una comparsa (giochi senza computer). → true se ne ha fatta una */

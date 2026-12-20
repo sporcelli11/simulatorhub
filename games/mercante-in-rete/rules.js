@@ -139,6 +139,10 @@ export default {
     return s;
   },
 
+  /** Dopo l'asta il mercante scopre le carte da solo, una ogni 12 secondi (richiesta di Sergio del 20/12/2026: chi
+   *  estrae non preme niente): in mezzo si compra e si vende, come quando il banditore «si ferma» (Wikipedia). */
+  automatica(s){ return trading(s) ? { seat: s.mercante, action: { type: s.phase === 'estrazione' ? 'estrai' : 'scopri' }, ms: 12000 } : null; },
+
   legal(s, seat){
     const out = [];
     const boss = seat === s.mercante;

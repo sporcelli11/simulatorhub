@@ -179,9 +179,19 @@ export default {
     smorfia: { default: 'napoletana', values: ['napoletana', 'siciliana', 'numeri'], advanced: false, regola: false,
       label: 'Come si chiamano i numeri?', names: { napoletana: 'Smorfia napoletana', siciliana: 'Smorfia siciliana', numeri: 'Solo il numero' },
       help: 'Con la Smorfia ogni numero ha la sua figura, come nelle tombole di casa. È la versione per famiglie.' },
-    stessaRiga: { default: true, values: [true, false], advanced: true,
-      label: 'Premi sulla stessa riga?', names: { true: 'Sì, tutti', false: 'No, il premio dopo su un’altra riga' },
-      help: 'No: se fai un premio su una riga, il premio dopo non puoi farlo sulla stessa riga di quella cartella.' },
+    // Di base «No» (richiesta di Sergio del 20/12/2026: «solitamente non si può, lascia di default disattivato»): il
+    // capotavola può accenderla. Per Wikipedia la lettura più corretta è «Sì»: restano entrambe, cambia solo la base.
+    stessaRiga: { default: false, values: [false, true], advanced: false,
+      label: 'Più premi sulla stessa riga?', names: { false: 'No, il premio dopo su un’altra riga', true: 'Sì, tutti' },
+      help: 'Sì: sulla stessa riga puoi fare ambo, poi terno, poi quaterna. No: dopo un premio, il premio successivo va fatto su un’altra riga.' },
+  },
+
+  /** I numeri escono da soli (richiesta di Sergio del 20/12/2026: chi tiene il banco non preme «Estrai»): uno ogni 7
+   *  secondi, 10 dopo un premio (la TV lo festeggia), il primo dopo 4. Con il ritmo «calmo» il doppio (table.js). */
+  automatica(s){
+    if (s.phase !== 'play') return null;
+    const premio = s.drawnCount > 0 && s.prizes.some((p) => p.draw === s.drawnCount);
+    return { seat: s.banco, action: { type: 'estrai' }, ms: s.drawnCount === 0 ? 4000 : premio ? 10000 : 7000 };
   },
 
   setup({ seats, options, rng }){

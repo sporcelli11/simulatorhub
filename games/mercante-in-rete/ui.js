@@ -162,10 +162,11 @@ export default {
     if (v.phase === 'asta' && !v.lot) return `${chiFa(boss, { testo: `Sceglie ${capo}` })} <small>che cosa vendere</small>`;
     if (v.phase === 'asta') return v.lot.by == null ? 'Fate le offerte dal telefono'
       : `${chiFa(chiDi(st, v.lot.by), { testo: `Offre di più ${who(st, v.lot.by)}` })} <small>${coinsText(v.lot.bid)}</small>`;
-    if (v.phase === 'estrazione') return chiFa(boss, { testo: `Estrae ${capo}` });
+    // le carte e i premi escono da soli (rules.automatica)
+    if (v.phase === 'estrazione') return 'Le carte escono da sole <small>intanto si compra e si vende</small>';
     if (v.phase === 'premi'){
       const index = v.prizes.findIndex((p) => !p.open);
-      return index < 0 ? '' : chiFa(boss, { testo: `${capo} scopre il ${prizeName(v, index)}` });
+      return index < 0 ? '' : `Si scopre il ${prizeName(v, index)}`;
     }
     return '';
   },
@@ -253,7 +254,8 @@ export default {
       const card = v.drawn[v.drawn.length - 1];
       const lostNow = card && v.lost[seat].includes(card);
       // prima carta: che l'asta è finita lo dice il tavolo; qui chi estrae
-      hint = lostNow ? 'L’avevi tu, è persa' : card ? `È uscita ${nomeFigura(card)}` : boss ? tuoTurno() : chiFa(chiDi(st, v.mercante), { testo: `Estrae ${bossName}` });
+      // le carte escono da sole (rules.automatica): nessuno preme «Estrai»
+      hint = lostNow ? 'L’avevi tu, è persa' : card ? `È uscita ${nomeFigura(card)}` : can('estrai') ? tuoTurno() : 'Le carte escono da sole';
       if (can('estrai')){ go = true; btns.push(`<button class="btn mr-btn-mercante" type="button" data-act="estrai" aria-label="${card ? 'Estrai la prossima' : 'Estrai la prima carta'}">Estrai</button>`); buttons = `<p class="mr-piccolo">${conta('mazzo', v.left, `${cardsText(v.left)} ancora da estrarre`)}</p>`; }
     } else if (v.phase === 'premi'){
       const index = v.prizes.findIndex((p) => !p.open);

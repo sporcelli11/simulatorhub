@@ -34,6 +34,11 @@ export default {
   name: 'Cavadduzzu',
   players: { min: 2, max: 20 },
   options: {},
+  // Le carte le scopre il tavolo da solo, una ogni 3 secondi (richiesta di Sergio del 20/12/2026: chi tiene il mazzo
+  // non deve premere niente). Il cavallo lo sceglie ognuno; chi non sceglie per 3 minuti ne riceve uno a caso
+  // (aTempoTutti: l'attesa lunga di services/table/src/table.js).
+  aTempoTutti: true,
+  automatica(s){ return s.phase === 'corsa' ? { seat: s.mazziere, action: { type: 'scopri' }, ms: 3000 } : null; },
 
   setup({ seats, rng }){
     const resto = shuffle(deck40().filter((c) => rankOf(c) !== CAVALLO), rng);

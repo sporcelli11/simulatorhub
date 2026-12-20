@@ -48,7 +48,7 @@ test('sostituto spento: chi è scollegato da tanto non viene sostituito, il tavo
   presence(table, on(anna), 3000);
   assert.equal(presence(table, on(anna), 3000 + MIN * 5), false);
   assert.deepEqual(table.sostituiti, []);
-  assert.equal(wakeAt(table, 3000 + MIN), table.botAt ?? null, 'nessuna sveglia per i sostituti');
+  assert.equal(wakeAt(table, 3000 + MIN), table.botAt ?? table.scade?.at ?? null, 'nessuna sveglia per i sostituti (solo l\'attesa lunga di 3 minuti)');
   assert.equal(stateFor(table, anna, { games, online: on(anna) }).table.members.find((m) => m.id === bruno.id).sost, undefined);
 });
 

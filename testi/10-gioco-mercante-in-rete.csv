@@ -117,8 +117,8 @@
 10-gioco-mercante-in-rete#73ede4d5,Mercante in fiera · partita,etichetta,Sceglie {1},,Lascia {1}: il programma ci mette un valore. {1} = capo | compare 2 volte
 10-gioco-mercante-in-rete#7f477d64,Mercante in fiera · partita,frase,Fate le offerte dal telefono,,
 10-gioco-mercante-in-rete#3f78fb48,Mercante in fiera · partita,etichetta,Offre di più {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.lot.by)"
-10-gioco-mercante-in-rete#171744e4,Mercante in fiera · partita,etichetta,Estrae {1},,Lascia {1}: il programma ci mette un valore. {1} = capo | compare 2 volte
-10-gioco-mercante-in-rete#1015c73d,Mercante in fiera · partita,etichetta,{1} scopre il {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = capo · {2} = prizeName(v, index)"
+10-gioco-mercante-in-rete#84fc2b0d,Mercante in fiera · partita,frase,Le carte escono da sole <small>intanto si compra e si vende</small>,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-mercante-in-rete#0adff04a,Mercante in fiera · partita,etichetta,Si scopre il {1},,"Lascia {1}: il programma ci mette un valore. {1} = prizeName(v, index)"
 10-gioco-mercante-in-rete#ff9d2610,Mercante in fiera · partita,etichetta,{1} in gioco,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(n)
 10-gioco-mercante-in-rete#0b6ad3c7,Mercante in fiera · partita,titolo,Persa,,titolo: al massimo 3 parole
 10-gioco-mercante-in-rete#8da60455,Mercante in fiera · partita,voce per lettore di schermo,Carte di {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who(st, i) · {2} = v.hands[i].length ? names(v.hands[i]) : 'nessuna' | si sente, non si vede: parole intere, niente sigle"
@@ -143,6 +143,7 @@
 10-gioco-mercante-in-rete#bd1efdf7,Mercante in fiera · partita,pulsante,Ritira,,pulsante: al massimo 2 parole
 10-gioco-mercante-in-rete#176fbbe2,Mercante in fiera · partita,frase,"L’avevi tu, è persa",,
 10-gioco-mercante-in-rete#c251c81c,Mercante in fiera · partita,etichetta,È uscita {1},,Lascia {1}: il programma ci mette un valore. {1} = nomeFigura(card)
+10-gioco-mercante-in-rete#e707b9ce,Mercante in fiera · partita,frase,Le carte escono da sole,,
 10-gioco-mercante-in-rete#bf445c27,Mercante in fiera · partita,pulsante,Estrai,,pulsante: al massimo 2 parole
 10-gioco-mercante-in-rete#e10a8483,Mercante in fiera · partita,etichetta,Estrai la prossima,,
 10-gioco-mercante-in-rete#f3671d39,Mercante in fiera · partita,frase,Estrai la prima carta,,

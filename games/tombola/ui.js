@@ -6,7 +6,7 @@
 // finché quel numero è l'ultimo uscito; nei più vicini alla tombola chi è a un numero ha «Manca 1»; nella barra
 // «12 di 90». Niente scena a ogni numero, niente cartelle sulla TV.
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, contaParola, conta, tuoTurno, scena, targhetta, persone, chiFa, voceChi, chi as chiDi, pedina } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, contaParola, conta, tuoTurno, scena, targhetta, persone, voceChi, pedina } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { unaVolta, figuraFine } from '../../apps/hub/src/figurine.js';
 import { ricordo } from '../../apps/hub/src/store.js';
@@ -89,7 +89,8 @@ export default {
   moment(st){
     const v = st.view;
     if (v.phase !== 'play' || !v.nextPrize) return '';
-    if (v.last == null) return chiFa(chiDi(st, v.banco), { testo: `Estrae ${esc(nameOf(st, v.banco))}` });
+    // i numeri escono da soli (rules.automatica, 20/12): non c'è più nessuno che «estrae», e Sergio sulla TV della
+    // Tombola non vuole la frase del momento (19/12)
     // dopo il primo numero la TV non scrive altro (Sergio, 19/12: «queste info non devi mostrarle»): il premio in palio
     // è acceso nella lista dei premi, chi è vicino alla tombola sta a destra con la pedina
     return '';
@@ -156,7 +157,8 @@ export default {
     // chi estrae è il tombolaro: il telefono gli dà la frase da leggere ad alta voce («Novanta: ’a paura!»)
     const fig = figuraUscita(st);
     const leggi = banco && v.last != null && fig ? `<p class="tb-leggi"><span>Leggi agli altri</span> «${esc(chiamata(v.last, fig))}»</p>` : '';
-    const hint = v.last == null ? (draw ? tuoTurno() : chiFa(chiDi(st, v.banco), { testo: `Estrae ${esc(nameOf(st, v.banco))}` })) : `È uscito ${ilNumero(v.last)}`;
+    // i numeri escono da soli (rules.automatica): nessuno deve premere niente, lo si dice prima del primo numero
+    const hint = v.last == null ? (draw ? tuoTurno() : 'Il primo numero esce tra poco') : `È uscito ${ilNumero(v.last)}`;
     // i premi che hai fatto: targhette con la spunta (una parola ciascuna)
     const fatti = mine.map((x) => targhetta(x, { ico: 'spunta', tono: 'ok' })).join('');
     return `${momento(`${hint}${mine.length ? ` <small>Hai fatto ${fatti}</small>` : ''}`, { turno: !!draw })}${leggi}<div class="mano-scorre cartelle">${cards}${smorfiaCasa(st)}</div>${azioni([draw])}`;

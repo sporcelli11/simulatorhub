@@ -3,6 +3,7 @@
 01-inizio-e-menu#c1b71085,Chi sei,voce per lettore di schermo,Il tuo animale,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4bc8181d,Chi sei,voce per lettore di schermo,Il tuo colore,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#dda66744,Inizio e menu,errore,Senza connessione puoi giocare solo contro il computer.,,
+01-inizio-e-menu#196e158d,Inizio e menu,avviso,Sono passati 3 minuti: il computer ha fatto la tua mossa.,,
 01-inizio-e-menu#fd058dce,Inizio e menu,avviso,Il tempo è scaduto: il computer ha fatto la tua mossa.,,
 01-inizio-e-menu#433dde75,Inizio e menu,avviso,{1} ha lasciato: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.nome · {2} = l.interrotta ? 'partita finita' : 'gioca il computer'"
 01-inizio-e-menu#ef1cc4bc,Inizio e menu,avviso,partita finita,,
@@ -119,7 +120,7 @@
 01-inizio-e-menu#b9529b57,Inizio e menu,frase,Qualcuno si è scollegato durante la partita,,
 01-inizio-e-menu#24616ec1,Inizio e menu,frase,Il posto resta suo e può rientrare con il codice.,,
 01-inizio-e-menu#d72cc9fb,Inizio e menu,domanda,C’è un limite di tempo per ogni turno?,,
-01-inizio-e-menu#165aeb7e,Inizio e menu,frase,"No, prenditi tutto il tempo che ti serve.",,
+01-inizio-e-menu#72f68076,Inizio e menu,frase,"No, prenditi il tempo che ti serve. Nei giochi con il computer, però, dopo 3 minuti senza una mossa il computer gioca una volta al posto tuo, così gli altri non restano fermi.",,
 01-inizio-e-menu#6ae55ce0,Inizio e menu,domanda,Si gioca con il denaro?,,
 01-inizio-e-menu#2c81b736,Inizio e menu,frase,No. Anche nei giochi con puntate si usano solo gettoni senza valore: non puoi comprarli né vincerli.,,
 01-inizio-e-menu#99ebdeb5,Inizio e menu,etichetta,In tre passi,,
@@ -481,7 +482,9 @@
 03-partita#0543f9bb,Partita · telefono,etichetta,Decide il capotavola,,
 03-partita#1a5449a7,Partita · telefono,frase,Entri alla prossima mano.,,
 03-partita#86de891c,Partita · telefono,etichetta,Ultima presa,,
-03-partita#751069f4,Partita · telefono,voce per lettore di schermo,Secondi per la mossa,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#99d72c7f,Partita · telefono,etichetta,hidden,,DA CONTROLLARE: forse non è un testo che si vede
+03-partita#4a58fbf7,Partita · telefono,frase,Secondi prima che giochi il computer,,
+03-partita#751069f4,Partita · telefono,frase,Secondi per la mossa,,
 03-partita#08ccecb3,Partita · telefono,etichetta,Continua,,
 03-partita#61faf208,Partita · telefono,titolo,Mazzo sigillato,,titolo: al massimo 3 parole | compare 2 volte
 03-partita#280600be,Partita · telefono,voce per lettore di schermo,Fine della partita,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
@@ -1803,7 +1806,7 @@
 10-gioco-cavadduzzu#23bed56c,Cavadduzzu · partita,frase,Si scelgono i cavalli <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = v.chiAspetta.length === 1 ? 'manca uno' : `mancano ${v.chiAspetta.len… | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-cavadduzzu#9a244b25,Cavadduzzu · partita,etichetta,manca uno,,
 10-gioco-cavadduzzu#bf3d4f08,Cavadduzzu · partita,etichetta,mancano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.chiAspetta.length
-10-gioco-cavadduzzu#3f492a0c,Cavadduzzu · partita,etichetta,Scopre {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.mazziere)) | compare 2 volte"
+10-gioco-cavadduzzu#e707b9ce,Cavadduzzu · partita,frase,Le carte escono da sole,,
 10-gioco-cavadduzzu#fabc05e4,Cavadduzzu · partita,etichetta,Avanza {1},,Lascia {1}: il programma ci mette un valore. {1} = NOMI[suitOf(v.ultima)]
 10-gioco-cavadduzzu#e3a6f8c5,Cavadduzzu · partita,etichetta,{1} carte,,Lascia {1}: il programma ci mette un valore. {1} = v.restano
 10-gioco-cavadduzzu#e2055123,Cavadduzzu · partita,voce per lettore di schermo,Scegli il cavallo di {1},,"Lascia {1}: il programma ci mette un valore. {1} = NOMI[s] | si sente, non si vede: parole intere, niente sigle"
@@ -1818,6 +1821,7 @@
 10-gioco-cavadduzzu#7e6014a6,Cavadduzzu · partita,frase,Il tuo cavallo è alla stazione {1} di {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = pos · {2} = v.stazioni"
 10-gioco-cavadduzzu#93a649cb,Cavadduzzu · partita,voce per lettore di schermo,Scopri una carta,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-cavadduzzu#b4aad9f0,Cavadduzzu · partita,pulsante,Scopri,,pulsante: al massimo 2 parole
+10-gioco-cavadduzzu#a19f3882,Cavadduzzu · partita,frase,Guarda la corsa: le carte escono da sole,,
 10-gioco-cavadduzzu#4cd5624d,Cavadduzzu · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-cavadduzzu#11acc8f7,Cavadduzzu · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
 10-gioco-cavadduzzu#166b24f9,Cavadduzzu · partita,titolo,Vincono insieme {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.winners.map((p) => esc(nameOf(st, p))).join(', ') | titolo: al massimo 3 parole"
@@ -2372,8 +2376,8 @@
 10-gioco-mercante-in-rete#73ede4d5,Mercante in fiera · partita,etichetta,Sceglie {1},,Lascia {1}: il programma ci mette un valore. {1} = capo | compare 2 volte
 10-gioco-mercante-in-rete#7f477d64,Mercante in fiera · partita,frase,Fate le offerte dal telefono,,
 10-gioco-mercante-in-rete#3f78fb48,Mercante in fiera · partita,etichetta,Offre di più {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.lot.by)"
-10-gioco-mercante-in-rete#171744e4,Mercante in fiera · partita,etichetta,Estrae {1},,Lascia {1}: il programma ci mette un valore. {1} = capo | compare 2 volte
-10-gioco-mercante-in-rete#1015c73d,Mercante in fiera · partita,etichetta,{1} scopre il {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = capo · {2} = prizeName(v, index)"
+10-gioco-mercante-in-rete#84fc2b0d,Mercante in fiera · partita,frase,Le carte escono da sole <small>intanto si compra e si vende</small>,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-mercante-in-rete#0adff04a,Mercante in fiera · partita,etichetta,Si scopre il {1},,"Lascia {1}: il programma ci mette un valore. {1} = prizeName(v, index)"
 10-gioco-mercante-in-rete#ff9d2610,Mercante in fiera · partita,etichetta,{1} in gioco,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(n)
 10-gioco-mercante-in-rete#0b6ad3c7,Mercante in fiera · partita,titolo,Persa,,titolo: al massimo 3 parole
 10-gioco-mercante-in-rete#8da60455,Mercante in fiera · partita,voce per lettore di schermo,Carte di {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who(st, i) · {2} = v.hands[i].length ? names(v.hands[i]) : 'nessuna' | si sente, non si vede: parole intere, niente sigle"
@@ -2398,6 +2402,7 @@
 10-gioco-mercante-in-rete#bd1efdf7,Mercante in fiera · partita,pulsante,Ritira,,pulsante: al massimo 2 parole
 10-gioco-mercante-in-rete#176fbbe2,Mercante in fiera · partita,frase,"L’avevi tu, è persa",,
 10-gioco-mercante-in-rete#c251c81c,Mercante in fiera · partita,etichetta,È uscita {1},,Lascia {1}: il programma ci mette un valore. {1} = nomeFigura(card)
+10-gioco-mercante-in-rete#e707b9ce,Mercante in fiera · partita,frase,Le carte escono da sole,,
 10-gioco-mercante-in-rete#bf445c27,Mercante in fiera · partita,pulsante,Estrai,,pulsante: al massimo 2 parole
 10-gioco-mercante-in-rete#e10a8483,Mercante in fiera · partita,etichetta,Estrai la prossima,,
 10-gioco-mercante-in-rete#f3671d39,Mercante in fiera · partita,frase,Estrai la prima carta,,
@@ -4102,10 +4107,10 @@
 10-gioco-tombola#4d262a1b,Tombola · scelte prima del via,opzione (scelta),Smorfia siciliana,,
 10-gioco-tombola#8f04f298,Tombola · scelte prima del via,opzione (scelta),Solo il numero,,
 10-gioco-tombola#80d5a077,Tombola · scelte prima del via,opzione (spiegazione),"Con la Smorfia ogni numero ha la sua figura, come nelle tombole di casa. È la versione per famiglie.",,
-10-gioco-tombola#51cb1b24,Tombola · scelte prima del via,opzione (domanda),Premi sulla stessa riga?,,domanda breve
-10-gioco-tombola#8a8f04ee,Tombola · scelte prima del via,opzione (scelta),"Sì, tutti",,
+10-gioco-tombola#011ff769,Tombola · scelte prima del via,opzione (domanda),Più premi sulla stessa riga?,,domanda breve
 10-gioco-tombola#c45eff20,Tombola · scelte prima del via,opzione (scelta),"No, il premio dopo su un’altra riga",,
-10-gioco-tombola#c1cac8c6,Tombola · scelte prima del via,opzione (spiegazione),"No: se fai un premio su una riga, il premio dopo non puoi farlo sulla stessa riga di quella cartella.",,
+10-gioco-tombola#8a8f04ee,Tombola · scelte prima del via,opzione (scelta),"Sì, tutti",,
+10-gioco-tombola#eb810717,Tombola · scelte prima del via,opzione (spiegazione),"Sì: sulla stessa riga puoi fare ambo, poi terno, poi quaterna. No: dopo un premio, il premio successivo va fatto su un’altra riga.",,
 10-gioco-tombola#c1c2b9f9,Tombola · regole del motore,errore,La partita è finita.,,
 10-gioco-tombola#f2e9e906,Tombola · regole del motore,errore,I numeri li estrae solo chi tiene il banco.,,
 10-gioco-tombola#db199f83,Tombola · smorfie,etichetta,’A criatura,,
@@ -4398,7 +4403,6 @@
 10-gioco-tombola#623f80c1,Tombola · partita,voce per lettore di schermo,Nome del numero,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#17dd8c4d,Tombola · partita,pulsante,Scrivi,,pulsante: al massimo 2 parole
 10-gioco-tombola#e45aa173,Tombola · partita,pulsante,Rimetti i nomi dell’altra volta ({1}),,Lascia {1}: il programma ci mette un valore. {1} = vecchi.length | pulsante: al massimo 2 parole
-10-gioco-tombola#171744e4,Tombola · partita,etichetta,Estrae {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.banco)) | compare 2 volte"
 10-gioco-tombola#4433cf3e,Tombola · partita,etichetta,{1} {2} su 90,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = n === 1 ? 'numero uscito' : 'numeri usciti'"
 10-gioco-tombola#05e1835c,Tombola · partita,etichetta,numero uscito,,
 10-gioco-tombola#84dca95f,Tombola · partita,etichetta,numeri usciti,,
@@ -4423,6 +4427,7 @@
 10-gioco-tombola#65e5f703,Tombola · partita,voce per lettore di schermo,Estrai un numero,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#bf445c27,Tombola · partita,pulsante,Estrai,,pulsante: al massimo 2 parole
 10-gioco-tombola#da2cc1c5,Tombola · partita,etichetta,Leggi agli altri,,
+10-gioco-tombola#a6e609f6,Tombola · partita,frase,Il primo numero esce tra poco,,
 10-gioco-tombola#5631d2a3,Tombola · partita,etichetta,Hai fatto {1},,Lascia {1}: il programma ci mette un valore. {1} = fatti
 10-gioco-tombola#069cfd07,Tombola · partita,etichetta,Tombola di {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, t)"
 10-gioco-tombola#4835cc34,Tombola · partita,etichetta,Sacchetto finito,,
@@ -5932,7 +5937,7 @@
 30-regole-tombola#c01a1369,Regole · Tombola,regola,Cinquina: 5 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#50283998,Regole · Tombola,regola,Tombola: tutti i 15 numeri della cartella.,,regola: circa 20 parole al massimo
 30-regole-tombola#4c568b86,Regole · Tombola,regola,"Se lo fanno in più persone con lo stesso numero, lo dividono.",,regola: circa 20 parole al massimo
-30-regole-tombola#3013710c,Regole · Tombola,regola,"Di solito si possono fare più premi sulla stessa riga, uno dopo l’altro.",,regola: circa 20 parole al massimo
+30-regole-tombola#f803856f,Regole · Tombola,regola,"Di base, dopo un premio, il premio successivo si fa su un’altra riga. Prima della partita si può cambiare.",,regola: circa 20 parole al massimo
 30-regole-tombola#921871af,Regole · Tombola,regola,"I premi sono solo onori, senza valore.",,regola: circa 20 parole al massimo
 30-regole-tombola#33d44c63,Regole · Tombola,regola,"Sulla prima riga hai il 7, il 23 e il 61. Escono il 7 e il 61: hai fatto ambo. Su due righe diverse non varrebbe.",,regola: circa 20 parole al massimo
 30-regole-tombola#226d7ec9,Regole · Tombola,titolo di regola,Fine,,titolo: da 1 a 3 parole
@@ -6115,8 +6120,8 @@
 35-prova-burraco#6f04595a,Giro di prova · Burraco,frase,Un gioco di almeno 7 carte è un burraco. Per chiudere devi aver preso il pozzetto e fatto almeno un burraco. Si gioca fino a {1} punti.,,Lascia {1}: il programma ci mette un valore. {1} = st.view.target
 35-prova-cavadduzzu#203e137b,Giro di prova · Cavadduzzu,frase,"Ci sono quattro cavalli, uno per seme. Scegli il tuo: per esempio quello di coppe.",,
 35-prova-cavadduzzu#656d58e7,Giro di prova · Cavadduzzu,frase,Gli altri scelgono il loro cavallo. Anche più persone possono scegliere lo stesso.,,
-35-prova-cavadduzzu#2aeeeeee,Giro di prova · Cavadduzzu,frase,Tieni tu il mazzo: scopri una carta. Il cavallo del seme uscito avanza di una stazione.,,
-35-prova-cavadduzzu#368ef0d9,Giro di prova · Cavadduzzu,frase,Scopri ancora.,,
+35-prova-cavadduzzu#64aa5b92,Giro di prova · Cavadduzzu,frase,Le carte escono da sole. Il cavallo del seme uscito avanza di una stazione.,,
+35-prova-cavadduzzu#24b6d156,Giro di prova · Cavadduzzu,frase,Guarda la corsa: ogni carta fa avanzare un cavallo.,,
 35-prova-cavadduzzu#d131ed46,Giro di prova · Cavadduzzu,frase,Vince chi ha scelto il cavallo che arriva per primo in fondo alle sette stazioni.,,
 35-prova-cirulla#e2d2c3f7,Giro di prova · Cirulla,frase,"In tavola ci sono 4 carte. Con una carta prendi quella uguale, la somma, oppure le carte che con lei fanno 15.",,
 35-prova-cirulla#adf8d5b7,Giro di prova · Cirulla,frase,Le tue 3 carte sommano {1}: con 9 o meno bussi e fai 3 scope. Le carte restano scoperte.,,"Lascia {1}: il programma ci mette un valore. {1} = (st.view.hand || []).reduce((t, c) => t + rankOf(c), 0)"
@@ -6155,7 +6160,7 @@
 35-prova-comune#e80ec93b,Giro di prova · comune,frase,{1} offre {2}: aggiudica la carta.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, st.view.lot?.by)) · {2} = st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`"
 35-prova-comune#ad8b5e5d,Giro di prova · comune,etichetta,1 gettone,,
 35-prova-comune#a2f7ae98,Giro di prova · comune,etichetta,{1} gettoni,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lot?.bid
-35-prova-comune#9be92a42,Giro di prova · comune,frase,Ora scopri una carta del tuo mazzo.,,
+35-prova-comune#cef55808,Giro di prova · comune,frase,"Ora le carte del tuo mazzo escono da sole, una alla volta.",,
 35-prova-comune#4cdf6c85,Giro di prova · comune,frase,È uscita la figura «{1}». {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.card · {2} = l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.s…"
 35-prova-comune#b63ee43a,Giro di prova · comune,frase,Non l’aveva nessuno.,,
 35-prova-comune#a31dacd4,Giro di prova · comune,etichetta,la perdi,,
@@ -6254,11 +6259,10 @@
 35-prova-solitario#18380c97,Giro di prova · Solitario,frase,Puoi giocare solo la carta in cima al pozzo. Le basi cominciano dagli assi e salgono fino ai re.,,
 35-prova-solitario#335ab663,Giro di prova · Solitario,frase,In una colonna vuota puoi mettere solo un re. Il solitario riesce quando tutte le 52 carte sono sulle basi.,,
 35-prova-tombola#bd6d8c90,Giro di prova · Tombola,frase,Hai 2 cartelle. I numeri usciti si segnano da soli.,,
-35-prova-tombola#af89cb16,Giro di prova · Tombola,frase,Tieni tu il banco: estrai un numero.,,
+35-prova-tombola#fcc02601,Giro di prova · Tombola,frase,"I numeri escono da soli, uno alla volta. Non devi toccare niente.",,
 35-prova-tombola#b7a37ae9,Giro di prova · Tombola,frase,È uscito {1}{2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = [1, 8, 11].includes(st.view.last) || (st.view.last >= 80 && st.view.l… · {2} = st.view.last"
 35-prova-tombola#53c1d6af,Giro di prova · Tombola,etichetta,il,,
-35-prova-tombola#cf37912b,Giro di prova · Tombola,frase,Estrai ancora.,,
-35-prova-tombola#8ee6c87c,Giro di prova · Tombola,frase,E ancora.,,
+35-prova-tombola#5f98e810,Giro di prova · Tombola,frase,Ne escono altri.,,
 35-prova-tombola#b3767853,Giro di prova · Tombola,frase,"I premi vanno in quest’ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutti i numeri della cartella.",,
 35-prova-tombola#2772d7a1,Giro di prova · Tombola,frase,Ogni premio va al primo che lo fa.,,
 35-prova-traversone#fd308004,Giro di prova · Traversone,frase,Si gioca ognuno per sé e si cerca di prendere meno punti possibile.,,

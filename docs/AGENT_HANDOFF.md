@@ -3134,3 +3134,15 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `apps/hub/src/opinione.js`, aggancio in `main.js` a fine partita). `POST /api/opinioni` senza dati su chi la manda,
   frase ripulita (tabella `feedback`, migrazione 0016, 365 giorni). Sezione «Opinioni» nella console con filtri, CSV e
   «Togli». Documento `docs/backoffice/11-opinioni.md`. Da pubblicare solo con il sì di Sergio; poi «migra».
+
+- Passo 150 (20/12, sera). **Giochi che non si fermano** (Sergio: Cavadduzzu fermo su «Scopre…», Tombola con «Estrai»,
+  attesa infinita). Causa: nel Cavadduzzu solo il mazziere poteva scoprire e gli altri non vedevano niente da fare.
+  Nuovo aggancio delle regole `automatica(state)` → `{seat, action, ms}`: il tavolo fa da solo quella mossa
+  (`table.auto`), che sparisce dalle mosse dei telefoni e del computer. Cavadduzzu: una carta ogni 3 s. Tombola: un
+  numero ogni 7 s (4 s il primo, 10 s dopo un premio). Mercante in rete: una carta ogni 12 s, le vendite non spostano il
+  tempo. Attesa lunga: senza tempo per mossa, nei giochi con il computer, dopo 3 minuti il computer fa una mossa per chi
+  non gioca (`TABLE_LIMITS.attesaMs`; clessidra visibile nell'ultimo minuto; non scatta se tutti sono scollegati).
+  `aTempoTutti` (Cavadduzzu): allo scadere del tempo puntano tutti quelli che mancano. Tombola: «Più premi sulla stessa
+  riga?» ora spenta di base e tra le regole principali. Telefono del Cavadduzzu: la pista entra a 360 px; computer:
+  l'ultima corsia non si taglia più. Giri di prova aggiornati. Prove 1975 verdi. Non pubblicato: serve il sì di Sergio.
+  Non verificato su telefono vero.

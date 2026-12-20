@@ -329,9 +329,9 @@ function menuCome(){
     ['Ho un iPhone: posso usare la TV?', 'Sì. Con AirPlay mandi sulla TV lo schermo dell’iPhone. Gli altri giocano dai loro telefoni.'],
     ['La TV non compare nell’elenco', 'Collega la TV e il telefono alla stessa rete Wi‑Fi. Il collegamento va meglio con Chrome su Android.'],
     ['Qualcuno si è scollegato durante la partita', 'Il posto resta suo e può rientrare con il codice.'],
-    // vere nel codice (test/hub/muri.test.mjs): il tavolo non ha sveglie sul turno di una persona (table.js, wakeAt) e
-    // il capotavola toglie solo i computer (via-bot)
-    ['C’è un limite di tempo per ogni turno?', 'No, prenditi tutto il tempo che ti serve.'],
+    // vere nel codice (test/hub/muri.test.mjs): dopo 3 minuti senza mossa gioca il computer, una mossa sola
+    // (table.js, TABLE_LIMITS.attesaMs) e il capotavola toglie solo i computer (via-bot)
+    ['C’è un limite di tempo per ogni turno?', 'No, prenditi il tempo che ti serve. Nei giochi con il computer, però, dopo 3 minuti senza una mossa il computer gioca una volta al posto tuo, così gli altri non restano fermi.'],
     ['Si gioca con il denaro?', 'No. Anche nei giochi con puntate si usano solo gettoni senza valore: non puoi comprarli né vincerli.'],
   ];
   // ordine delle schermate (09/12, redesign/15): tre sezioni con il titolo, «Gioca» da solo in fondo

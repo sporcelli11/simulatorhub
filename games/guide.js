@@ -589,7 +589,7 @@ export const GUIDE = Object.freeze({
       ], punti: [
         'Ogni premio va al primo che lo fa.',
         'Se lo fanno in più persone con lo stesso numero, lo dividono.',
-        'Di solito si possono fare più premi sulla stessa riga, uno dopo l’altro.',
+        'Di base, dopo un premio, il premio successivo si fa su un’altra riga. Prima della partita si può cambiare.',
         'I premi sono solo onori, senza valore.',
       ], esempio: {
         testo: 'Sulla prima riga hai il 7, il 23 e il 61. Escono il 7 e il 61: hai fatto ambo. Su due righe diverse non varrebbe.',

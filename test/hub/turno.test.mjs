@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createTable, handle, stateFor } from '../../services/table/src/table.js';
+import { createTable, handle, stateFor, tick, wakeAt } from '../../services/table/src/table.js';
 import { GAMES } from '../../games/index.js';
 import briscolaUI from '../../games/briscola/ui.js';
 import mercanteUI from '../../games/mercante-in-rete/ui.js';
@@ -232,7 +232,9 @@ test('Mercante in fiera: nell\'estrazione e nei premi tocca al mercante, anche s
     }
   });
   manda();
-  // il mercante guida (lotti, aggiudica o ritira, estrae, scopre); gli altri offrono una volta per lotto
+  // il mercante guida l'asta (lotti, aggiudica o ritira); gli altri offrono una volta per lotto; dopo l'asta le carte e
+  // i premi escono da soli (rules.automatica): li fa uscire la sveglia del tavolo
+  let now = Date.now();
   for (let k = 0; k < 300 && t.phase === 'partita'; k++){
     const sts = stati(), v = sts[0].view;
     let mosso = false;
@@ -243,7 +245,11 @@ test('Mercante in fiera: nell\'estrazione e nei premi tocca al mercante, anche s
         || (i === v.mercante ? l.find((a) => a.type === 'ritira') : null);
       if (scelta){ await handle(t, giocatori[i], { t: 'mossa', action: scelta }, { games: GAMES, online }); mosso = true; break; }
     }
-    if (!mosso) break;
+    if (!mosso){
+      const w = wakeAt(t, now);
+      if (w == null) break;
+      now = Math.max(now, w); tick(t, { games: GAMES, now });
+    }
     manda();
   }
   assert.equal(t.phase, 'fine', 'la partita arriva alla fine');

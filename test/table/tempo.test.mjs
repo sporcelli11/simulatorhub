@@ -47,13 +47,28 @@ test('tempo: spento per base; solo il capotavola lo cambia, prima della partita,
   assert.equal((await handle(table, anna, { t: 'tempo', tempo: 0 }, { games, now: 1000 })).error, 'iniziata');
 });
 
-test('tempo spento: nessuna scadenza, il tavolo aspetta quanto serve', async () => {
+test('tempo spento: vale l\'attesa lunga, 3 minuti, poi il computer fa una mossa sola (Sergio, 20/12)', async () => {
   const { table, atts: [anna], tutti } = await tavolo(['Anna', 'Bruno'], { tempo: 0 });
-  assert.equal(table.scade, null);
-  assert.equal(stato(table, anna, 2000, tutti).table.scade, undefined);
-  assert.equal(wakeAt(table, 2000), null);
-  assert.equal(tick(table, { games, now: 2000 + 3600 * 1000 }), false);
+  const T = TABLE_LIMITS.attesaMs;
+  assert.equal(T, 3 * 60 * 1000);
+  assert.equal(table.scade.lunga, true);
+  assert.equal(stato(table, anna, 2000, tutti).table.scade.lunga, true, 'il telefono sa che è l\'attesa lunga (clessidra solo nell\'ultimo minuto)');
+  const at = table.scade.at;
+  assert.equal(wakeAt(table, 2000), at);
+  assert.equal(tick(table, { games, now: at - 1 }), false);
   assert.equal(table.match.log.length, 0);
+  assert.equal(tick(table, { games, now: at }), true);
+  assert.equal(table.match.log.length, 1, 'una mossa sola');
+  assert.equal(table.scaduto.lunga, true);
+});
+
+test('attesa lunga: con tutti scollegati il tavolo non gioca da solo', async () => {
+  const { table } = await tavolo(['Anna', 'Bruno'], { tempo: 0 });
+  presence(table, new Set(), 2000);
+  const at = table.scade.at;
+  assert.equal(tick(table, { games, now: at }), false, 'nessuno al tavolo: il computer non gioca');
+  assert.equal(table.match.log.length, 0);
+  assert.ok(table.scade.at > at, 'riguarda più tardi');
 });
 
 test('tempo: allo scadere il computer fa una mossa per chi doveva giocare, che poi gioca ancora da sé', async () => {
@@ -163,9 +178,10 @@ test('cento partite sul tavolo con cadute, rientri e tempi scaduti: nessuno stat
       }
       if (table.phase === 'partita' && table.scade){
         const st = stato(table, { role: 'tv' }, now, collegati);
-        if (!table.scade.servizio) assert.equal(table.scade.seat, st.status.turn, `${game}: scadenza di un posto che non è di turno`);
+        // (nelle fasi in cui scelgono tutti insieme, rules.aTempoTutti, il turno non è di nessuno)
+        if (!table.scade.servizio && st.status.turn != null) assert.equal(table.scade.seat, st.status.turn, `${game}: scadenza di un posto che non è di turno`);
         assert.ok(!table.members.find((x) => x.id === table.seats[table.scade.seat]).bot, `${game}: scadenza per un computer`);
-        assert.ok(table.tempoAttivo > 0);
+        assert.ok(table.tempoAttivo > 0 || table.scade.lunga, `${game}: senza tempo per mossa vale solo l'attesa lunga`);
       }
     }
     if (table.phase === 'fine'){
@@ -181,4 +197,50 @@ test('cento partite sul tavolo con cadute, rientri e tempi scaduti: nessuno stat
   }
   if (process.env.CONTA) console.log('finite', finite);
   assert.ok(finite >= 60, `la gran parte delle partite arriva in fondo (${finite} su 100)`);
+});
+
+// L'estrazione da sola (rules.automatica, richiesta di Sergio del 20/12/2026): nella Tombola, nel Cavadduzzu e nel
+// Mercante in fiera chi estrae non preme niente. La mossa non arriva al telefono tra le mosse valide.
+test('estrazione da sola: il Cavadduzzu scopre una carta ogni 3 secondi, la Tombola un numero ogni 7', async () => {
+  const { table, atts, tutti } = await tavolo(['Anna', 'Bruno'], { tempo: 0, game: 'cavadduzzu' });
+  for (const [i, a] of atts.entries()) assert.ok((await handle(table, a, { t: 'mossa', action: { type: 'punta', seme: ['D', 'C'][i] } }, { games, now: 2500, online: tutti })).ok);
+  assert.equal(table.match.state.phase, 'corsa');
+  const anna = stato(table, atts[0], 2500, tutti);
+  assert.deepEqual(anna.legal, [], 'chi tiene il mazzo non ha il pulsante «Scopri»');
+  assert.equal(table.scade, null, 'nessuna attesa lunga: non tocca a nessuno');
+  assert.equal(wakeAt(table, 2500), 5500);
+  assert.equal(tick(table, { games, now: 5499 }), false);
+  assert.equal(tick(table, { games, now: 5500 }), true);
+  assert.equal(table.match.state.uscite.length, 1);
+  assert.equal(wakeAt(table, 5500), 8500, 'la prossima tra 3 secondi');
+  // una corsa intera, solo con la sveglia
+  let now = 5500;
+  while (table.phase === 'partita'){ now = wakeAt(table, now); tick(table, { games, now }); }
+  assert.equal(table.phase, 'fine');
+
+  const t2 = await tavolo(['Anna', 'Bruno'], { tempo: 0, game: 'tombola' });
+  assert.deepEqual(stato(t2.table, t2.atts[0], 2000, t2.tutti).legal, [], 'il banco non ha «Estrai»');
+  assert.equal(wakeAt(t2.table, 2000), 6000, 'il primo numero dopo 4 secondi');
+  tick(t2.table, { games, now: 6000 });
+  assert.equal(t2.table.match.state.drawnCount, 1);
+  assert.equal(wakeAt(t2.table, 6000), 13000, 'poi uno ogni 7 secondi');
+});
+
+test('estrazione da sola: nel Mercante in fiera chi vende e compra non sposta l\'estrazione già in programma', async () => {
+  const { table, atts, tutti } = await tavolo(['Anna', 'Bruno', 'Carla'], { tempo: 0, game: 'mercante-in-rete' });
+  let now = 3000;
+  // l'asta: il mercante mette all'asta e ritira finché non c'è più niente (nessuno offre)
+  for (let k = 0; k < 60 && table.match.state.phase === 'asta'; k++){
+    const l = stato(table, atts[0], now, tutti).legal;
+    const a = l.find((x) => x.type === 'lotto' && x.n === 3) || l.find((x) => x.type === 'lotto') || l.find((x) => x.type === 'ritira');
+    assert.ok((await handle(table, atts[0], { t: 'mossa', action: a }, { games, now, online: tutti })).ok);
+  }
+  assert.equal(table.match.state.phase, 'estrazione');
+  const at = table.auto.at;
+  assert.equal(at, now + 12000);
+  const vendi = stato(table, atts[1], now, tutti).legal.find((x) => x.type === 'vendi');
+  assert.ok((await handle(table, atts[1], { t: 'mossa', action: vendi }, { games, now: now + 5000, online: tutti })).ok);
+  assert.equal(table.auto.at, at, 'la vendita non sposta l\'estrazione');
+  assert.equal(tick(table, { games, now: at }), true);
+  assert.equal(table.match.state.drawn, 1);
 });
