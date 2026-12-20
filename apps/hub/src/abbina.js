@@ -141,7 +141,7 @@ export function abbinaHTML(){
         <h1>Collega questa TV</h1>
         ${codice}
         ${s.errore ? `<p class="tv-abbina-errore" role="status">${s.errore}</p>` : ''}
-        <p class="tv-abbina-passo">${ICON.telefono}<span>Sul telefono di chi ha aperto il tavolo tocca «Collega la TV» e scrivi questo codice.</span></p>
+        <p class="tv-abbina-passo">${ICON.telefono}<span>Sul telefono di chi ha aperto il tavolo tocca «Collega la TV», poi «La TV mostra un codice?», e scrivi questo codice.</span></p>
       </div>
       <div class="tv-qr" role="img" aria-label="Codice QR per collegare la TV">${c ? qrSvg(collegaUrl(c)) : ''}</div>
       <div class="tv-seduti tv-abbina-altro">

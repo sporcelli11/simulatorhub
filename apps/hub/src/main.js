@@ -255,7 +255,7 @@ impostaDopoAccesso((a) => {
 // G28: il riquadro «Cookie e statistiche» se manca la scelta (non sulla TV né sul ricevitore); «Cambia la scelta»
 // nell'informativa ridisegna la pagina
 avviaConsenso({ tv: schermoTV() || /[?&]ricevitore=/.test(location.search), dopo: () => refresh() });
-initCast({ refresh, route: () => ({ ...route(), inPartita: inPartita() }) });
+initCast({ refresh, route: () => ({ ...route(), inPartita: inPartita(), codiceTv: abbinaTv() }) });
 avviaRicevitoreCast();   // solo sulla TV che apre /?ricevitore=cast (Chromecast, ricevitore registrato)
 
 // ---------- menu ----------
@@ -442,7 +442,7 @@ function collegaHTML(schermo){
     return `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Un momento…</p></div>`;
   }
   return `<div class="pagina entra"><header class="barra"><a class="tondo tondo-barra" href="#/" data-nav aria-label="Indietro"><span class="tondo-ico">${ICON.indietro}</span></a><h1 class="barra-titolo">Collega la TV</h1></header>
-    <main class="contenuto stretto"><p class="conto-perche"><b>Apri prima un tavolo.</b> Poi tocca «Collega la TV» e scrivi il codice ${schermo}.</p>
+    <main class="contenuto stretto"><p class="conto-perche"><b>Apri prima un tavolo.</b> Poi tocca «Collega la TV», poi «La TV mostra un codice?», e scrivi il codice ${schermo}.</p>
     <a class="bt" href="#/gioca" data-nav>${ICON.gioca}<span>Gioca</span></a></main></div>`;
 }
 /** Riprendi il tuo posto (backlog 11), sul telefono nuovo: il capotavola ha detto sì, ci si presenta con la propria
@@ -817,10 +817,11 @@ document.addEventListener('click', (e) => {
     case 'cambia-gioco': return apriCambiaGioco(ctxTavolo());
     case 'come-tv': return castHelp(r.code);
     case 'cast':
-      // dal foglio «Collega la TV» (G26) la strada di prima; dal menu «⋯» con l'abbinamento acceso, il foglio
-      if (abbinaTv() && !a.closest('#foglio-collega')) return apriCollegaTv(r.code);
+      // «Collega la TV» trasmette subito (Chromecast, richiesta dell'utente del 20/12): il codice della TV (G26) è
+      // solo una strada in più, nell'aiuto alla trasmissione («La TV mostra un codice?»)
       chiudiPiano(document.getElementById('foglio-collega'));
       return castTo(r.code);
+    case 'codice-tv': document.getElementById('aiuto-tv')?.close(); return apriCollegaTv(r.code);
     // app Desco per Android: l'app controlla la Release su GitHub e propone l'aggiornamento (apps/android, Aggiornamenti)
     case 'aggiornamenti': try { globalThis.DescoApp?.cercaAggiornamenti(); } catch { /* app vecchia */ } return;
     case 'ferma-tv': return stopCast();
@@ -840,7 +841,7 @@ document.addEventListener('click', (e) => {
     // «Dove si vede il tavolo»: la TV prova subito a collegarsi (il tocco è il gesto che il browser chiede)
     case 'dove':
       memo.set(`desco.modo.${r.code}`, a.dataset.val === 'tv' ? 'tv' : 'telefoni');
-      if (a.dataset.val === 'tv' && !(shown?.table.tv > 0)){ if (abbinaTv()) apriCollegaTv(r.code); else castTo(r.code); }
+      if (a.dataset.val === 'tv' && !(shown?.table.tv > 0)) castTo(r.code);
       return render();
     // computer al posto di chi manca (G13): lo sceglie il capotavola nel salotto
     case 'sostituto': if (conn && shown?.me?.capo) conn.send({ t: 'sostituto', si: a.dataset.val === 'si' }); return;

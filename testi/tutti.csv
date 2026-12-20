@@ -13,7 +13,7 @@
 01-inizio-e-menu#452a5b78,Inizio e menu,frase,Un momento…,,
 01-inizio-e-menu#83c96810,Inizio e menu,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 01-inizio-e-menu#5756e467,Inizio e menu,titolo,Collega la TV,,titolo: al massimo 3 parole
-01-inizio-e-menu#edc9dc1f,Inizio e menu,frase,<b>Apri prima un tavolo.</b> Poi tocca «Collega la TV» e scrivi il codice {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = schermo | Lascia i segni fra < e > come sono (grassetto, a capo)"
+01-inizio-e-menu#2ef68f72,Inizio e menu,frase,"<b>Apri prima un tavolo.</b> Poi tocca «Collega la TV», poi «La TV mostra un codice?», e scrivi il codice {1}.",,"Lascia {1}: il programma ci mette un valore. {1} = schermo | Lascia i segni fra < e > come sono (grassetto, a capo)"
 01-inizio-e-menu#d139555f,Inizio e menu,etichetta,Gioca,,compare 4 volte
 01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
 01-inizio-e-menu#795cc3f6,Inizio e menu,frase,Sul telefono nuovo c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome
@@ -1197,6 +1197,7 @@
 08-tv-e-trasmissione#d8ddc2b5,Collega la TV,pulsante,Prima finisci la partita,,pulsante: al massimo 2 parole
 08-tv-e-trasmissione#f3b6ab47,Collega la TV,frase,"Hai già un posto in questa partita. Quando finisce, puoi usare questo schermo come tavolo.",,
 08-tv-e-trasmissione#101ddf4b,Collega la TV,pulsante,Usa questo schermo come tavolo,,pulsante: al massimo 2 parole
+08-tv-e-trasmissione#ff77f9ef,Collega la TV,pulsante,La TV mostra un codice? Scrivilo qui,,pulsante: al massimo 2 parole
 09-altre-schermate#41c3ca6d,Altro · abbina,frase,Solo chi ha aperto il tavolo collega la TV.,,
 09-altre-schermate#74092e33,Altro · abbina,frase,Il codice è sbagliato o è scaduto. Guarda quello che mostra la TV adesso.,,
 09-altre-schermate#9c8cc5f9,Altro · abbina,frase,La TV non è più collegata. Apri di nuovo Desco sulla TV e scrivi qui il codice nuovo.,,
@@ -1210,7 +1211,7 @@
 09-altre-schermate#30ec6684,Altro · abbina,frase,Il codice arriva tra un momento.,,
 09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,compare 2 volte
 09-altre-schermate#cf375f17,Altro · abbina,titolo,Collega questa TV,,titolo: al massimo 3 parole
-09-altre-schermate#f1df0979,Altro · abbina,frase,Sul telefono di chi ha aperto il tavolo tocca «Collega la TV» e scrivi questo codice.,,
+09-altre-schermate#7b5a18eb,Altro · abbina,frase,"Sul telefono di chi ha aperto il tavolo tocca «Collega la TV», poi «La TV mostra un codice?», e scrivi questo codice.",,
 09-altre-schermate#e31c5723,Altro · abbina,voce per lettore di schermo,Codice QR per collegare la TV,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#c5a5648b,Altro · abbina,etichetta,Hai il codice del tavolo?,,
 09-altre-schermate#e98328b8,Altro · abbina,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
