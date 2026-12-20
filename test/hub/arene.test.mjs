@@ -13,6 +13,10 @@ import setteUI from '../../games/sette-e-mezzo/ui.js';
 import mercanteUI from '../../games/mercante-in-rete/ui.js';
 import asinoUI from '../../games/asino/ui.js';
 import trentunoUI from '../../games/trentuno/ui.js';
+import ocaUI from '../../games/oca/ui.js';
+import quizUI from '../../games/quiz/ui.js';
+import nomiUI from '../../games/nomi-cose-citta/ui.js';
+import mimiUI from '../../games/mimi/ui.js';
 
 const ROOT = new URL('../../', import.meta.url);
 
@@ -33,7 +37,7 @@ test('arene: decorazione nascosta, chiavi per la mossa e per il momento grande',
 
 test('arene: solo i giochi di Natale ne hanno una, e la chiave viene dalla vista', () => {
   const natale = new Set(CATALOG.filter((g) => g.categoria === 'natale').map((g) => g.id));
-  for (const [id, ui] of [['tombola', tombolaUI], ['cucu', cucuUI], ['cavadduzzu', cavadduzzuUI], ['sette-e-mezzo', setteUI], ['mercante-in-rete', mercanteUI], ['asino', asinoUI], ['trentuno', trentunoUI]]){
+  for (const [id, ui] of [['tombola', tombolaUI], ['cucu', cucuUI], ['cavadduzzu', cavadduzzuUI], ['sette-e-mezzo', setteUI], ['mercante-in-rete', mercanteUI], ['asino', asinoUI], ['trentuno', trentunoUI], ['oca', ocaUI], ['quiz', quizUI], ['nomi-cose-citta', nomiUI], ['mimi', mimiUI]]){
     assert.ok(natale.has(id), `${id} è un gioco di Natale`);
     assert.equal(typeof ui.arena, 'function');
   }
@@ -61,6 +65,15 @@ test('arene: solo i giochi di Natale ne hanno una, e la chiave viene dalla vista
   assert.match(trentunoUI.arena({ view: { hand: 4, knocker: 1, summary: null } }), /ar-osteria-4/);
   assert.match(trentunoUI.arena({ view: { hand: 4, knocker: null, summary: { hand: 4, motivo: 'trentuno' } } }), /ar-botto-4/);
   assert.doesNotMatch(trentunoUI.arena({ view: { hand: 4, knocker: 1, summary: { hand: 4, motivo: 'bussata' } } }), /ar-botto/);
+  // Oca, Quiz, Nomi cose città, Mimi
+  assert.match(ocaUI.arena({ view: { last: { n: 5 }, arrivato: null } }), /ar-cortile-5/);
+  assert.match(ocaUI.arena({ view: { last: { n: 9 }, arrivato: 0 } }), /ar-grande-cortile-0/);
+  assert.match(quizUI.arena({ view: { phase: 'domanda', numero: 2, risposto: [true, false] } }), /ar-studio-2-1/);
+  assert.match(quizUI.arena({ view: { phase: 'over', numero: 10, risposto: [true, true] } }), /ar-grande-studio-fine/);
+  assert.match(nomiUI.arena({ view: { manche: 2, primo: null } }), /ar-lavagna-2/);
+  assert.match(nomiUI.arena({ view: { manche: 2, primo: 1 } }), /ar-grande-lavagna-2/);
+  assert.match(mimiUI.arena({ view: { phase: 'mima', turno: 3 } }), /ar-albero-3/);
+  assert.match(mimiUI.arena({ view: { phase: 'over', turno: 8 } }), /ar-grande-albero-fine/);
 });
 
 test('arene: CSS per le TV (niente nesting, :has, color-mix) e niente animazioni infinite', () => {

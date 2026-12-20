@@ -214,7 +214,96 @@
 .arena-osteria .ar-botto:not(.vista) .ar-bottiglia { transform-origin: 50% 100%; animation: ar-salta var(--dur-scena) var(--curva-enfasi) both; }
 @keyframes ar-salta { 0% { transform: scale(1) rotate(0); } 18% { transform: scale(1.2, .85) rotate(0); } 38% { transform: scale(.92, 1.15) rotate(-6deg); } 60% { transform: scale(1.05) rotate(4deg); } 100% { transform: scale(1) rotate(0); } }
 
-/* ---------- 9. Sul telefono e sul computer ----------
+/* ---------- 9. Il cortile (Gioco dell'oca) ----------
+   La sera in campagna: il cielo del tramonto, le colline, il festone di pino con le bacche in alto e la staccionata in
+   basso. L'oca saltella e sbatte l'ala a ogni tiro; all'arrivo, una pioggia di piume. */
+.arena-cortile { background: linear-gradient(#1B2A52, #3A4A7A 45%, #8C5A6A 78%, #C9845A); }
+.arena-cortile .ar-colline { left: 0; right: 0; bottom: 0; height: 30vh;
+  background: radial-gradient(ellipse 40% 60% at 20% 100%, #2E5A3E 60%, rgba(46, 90, 62, 0) 61%), radial-gradient(ellipse 50% 70% at 75% 100%, #244A33 60%, rgba(36, 74, 51, 0) 61%); }
+.arena-cortile .ar-festone { left: 0; right: 0; top: 0; height: 1.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' preserveAspectRatio='none'%3E%3Cpath d='M0 2 Q30 26 60 2 L60 0 L0 0Z' fill='%232E6B4E'/%3E%3Cpath d='M0 2 Q30 26 60 2' fill='none' stroke='%231F4A35' stroke-width='5'/%3E%3Ccircle cx='15' cy='11' r='2.6' fill='%23B3261E'/%3E%3Ccircle cx='30' cy='15' r='2.6' fill='%23B3261E'/%3E%3Ccircle cx='45' cy='11' r='2.6' fill='%23B3261E'/%3E%3C/svg%3E") 0 0 / 4rem 100% repeat-x;
+  filter: drop-shadow(0 .2rem .25rem rgba(0, 0, 0, .4)); }
+.arena-cortile .ar-staccionata { left: 0; right: 0; bottom: 0; height: 12vh;
+  background:
+    linear-gradient(rgba(42, 23, 16, .4), rgba(42, 23, 16, .4)),
+    linear-gradient(rgba(0, 0, 0, 0) 28%, #9A6A38 28% 40%, rgba(0, 0, 0, 0) 40% 64%, #9A6A38 64% 76%, rgba(0, 0, 0, 0) 76%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 3.4rem, #B8834A 3.4rem 4.4rem, #6B4424 4.4rem 4.55rem),
+    linear-gradient(#3A5A2E, #2A4422);
+  box-shadow: inset 0 -.4rem 0 rgba(0, 0, 0, .3); }
+.arena-cortile .ar-oggetto:not(.vista) .ar-ocacorpo { transform-origin: 50% 100%; animation: ar-saltella var(--dur-etichetta) var(--curva-arrivo) both; }
+.arena-cortile .ar-oggetto:not(.vista) .ar-ala { transform-origin: 0 50%; animation: ar-ala var(--dur-etichetta) var(--curva-arrivo) both; }
+@keyframes ar-saltella { 0% { transform: translateY(0); } 30% { transform: translateY(-9px) rotate(-4deg); } 55% { transform: translateY(0) rotate(2deg); } 75% { transform: translateY(-4px); } 100% { transform: translateY(0) rotate(0); } }
+@keyframes ar-ala { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-28deg); } 50% { transform: rotate(6deg); } 75% { transform: rotate(-16deg); } }
+.ar-grande-cortile .ar-piume { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; opacity: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='%23FFF4DC' stroke='%232A1710' stroke-width='1.2'%3E%3Cpath d='M30 40 q10 -14 20 0 q-10 8 -20 0Z'/%3E%3Cpath d='M140 30 q10 -14 20 0 q-10 8 -20 0Z' transform='rotate(30 150 30)'/%3E%3Cpath d='M90 110 q10 -14 20 0 q-10 8 -20 0Z' transform='rotate(-25 100 110)'/%3E%3Cpath d='M20 160 q10 -14 20 0 q-10 8 -20 0Z' transform='rotate(50 30 160)'/%3E%3Cpath d='M160 150 q10 -14 20 0 q-10 8 -20 0Z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 22rem 22rem; }
+.ar-grande-cortile:not(.vista) .ar-piume { animation: ar-piume calc(var(--dur-scena) * 2) var(--curva-arrivo) both; }
+@keyframes ar-piume { 0% { opacity: 0; transform: translateY(-12vh); } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(10vh); } }
+
+/* ---------- 10. Lo studio del quiz (Quiz delle feste) ----------
+   Lo studio televisivo: il fondo viola con i fasci di luce, l'insegna con le lampadine in alto e il palco in basso. Il
+   campanello suona a ogni risposta; alla fine, i riflettori. */
+.arena-studio { background: radial-gradient(ellipse 60% 50% at 50% 40%, #4A2A7A, #241444 70%, #160C2C); }
+.arena-studio .ar-raggi { top: 0; right: 0; bottom: 0; left: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 0, rgba(255, 240, 200, .06) 0 6deg, rgba(255, 240, 200, 0) 6deg 18deg); }
+.arena-studio .ar-insegna { left: 0; right: 0; top: 0; height: 1.3rem;
+  background: radial-gradient(circle at 50% 50%, #FFF0B8 0 .22rem, #F2C463 .25rem .3rem, rgba(0, 0, 0, 0) .32rem) 0 0 / 1.3rem 1.3rem repeat-x, linear-gradient(#B98222, #6B4A12);
+  box-shadow: 0 .25rem .6rem rgba(242, 196, 99, .35); }
+.arena-studio .ar-palco { left: 0; right: 0; bottom: 0; height: 12vh;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 8vw, rgba(0, 0, 0, .3) 8vw 8.2vw), linear-gradient(#3A2050, #1E1030);
+  box-shadow: inset 0 .3rem 0 #F2C463, inset 0 .5rem 0 #1E1030; }
+.arena-studio .ar-onde { opacity: 0; }
+.arena-studio .ar-oggetto:not(.vista) .ar-pulsante { animation: ar-premi var(--dur-etichetta) var(--curva-arrivo) both; }
+.arena-studio .ar-oggetto:not(.vista) .ar-onde { animation: ar-onde var(--dur-etichetta) var(--curva-arrivo) both; }
+@keyframes ar-premi { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(5px); } 50% { transform: translateY(0); } }
+@keyframes ar-onde { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+.ar-grande-studio .ar-riflettori { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; opacity: 0;
+  background: linear-gradient(115deg, rgba(255, 240, 190, 0) 20%, rgba(255, 240, 190, .35) 32%, rgba(255, 240, 190, 0) 44%),
+    linear-gradient(245deg, rgba(255, 240, 190, 0) 20%, rgba(255, 240, 190, .35) 32%, rgba(255, 240, 190, 0) 44%); }
+.ar-grande-studio:not(.vista) .ar-riflettori { animation: ar-luce calc(var(--dur-scena) * 2) var(--curva-arrivo) both; }
+
+/* ---------- 11. La lavagna (Nomi, cose, città) ----------
+   La lavagna di scuola: l'ardesia con i segni del gesso, la cornice di legno in alto e la cimasa con i gessetti in basso.
+   La matita scrive a ogni lettera nuova; quando qualcuno dice stop, una nuvola di gesso. */
+.arena-lavagna { background: radial-gradient(ellipse 50% 40% at 30% 30%, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 100%), linear-gradient(#2B3436, #1E2628); }
+.arena-lavagna .ar-gessetti { top: 0; right: 0; bottom: 0; left: 0; opacity: .5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160'%3E%3Cg fill='none' stroke='%23E9E4D6' stroke-width='1.6' stroke-linecap='round' opacity='.35'%3E%3Cpath d='M20 30 q20 -14 40 0 t40 0'/%3E%3Cpath d='M150 110 l20 -20 m0 20 l-20 -20'/%3E%3Cpath d='M30 120 h40 m-20 -12 v24'/%3E%3Ccircle cx='190' cy='40' r='12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 24rem 16rem; }
+.arena-lavagna .ar-cornice { left: 0; right: 0; top: 0; height: 1rem; background: linear-gradient(#9A6A38, #5A3818); box-shadow: 0 .25rem .5rem rgba(0, 0, 0, .5); }
+.arena-lavagna .ar-cimasa { left: 0; right: 0; bottom: 0; height: 12vh;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 12%, #F4EBD6 12% 15%, rgba(0, 0, 0, 0) 15% 70%, #F2C463 70% 72.5%, rgba(0, 0, 0, 0) 72.5% 85%, #E08A9A 85% 87%, rgba(0, 0, 0, 0) 87%) 0 .6vh / 100% 1.2vh no-repeat,
+    linear-gradient(#8A5A2C, #5A3818);
+  box-shadow: inset 0 .35rem 0 #B8834A, inset 0 .5rem 0 #3B230F; }
+.arena-lavagna .ar-oggetto:not(.vista) .ar-matita { animation: ar-scrivi var(--dur-scena) var(--curva-arrivo) both; }
+.arena-lavagna .ar-oggetto:not(.vista) .ar-riga { transform-origin: 0 50%; animation: ar-riga var(--dur-scena) var(--curva-arrivo) both; }
+@keyframes ar-scrivi { 0% { transform: translate(-50px, 0); } 25% { transform: translate(-36px, -5px); } 45% { transform: translate(-24px, 3px); } 65% { transform: translate(-12px, -4px); } 85%, 100% { transform: translate(0, 0); } }
+@keyframes ar-riga { 0% { transform: scaleX(0); } 85%, 100% { transform: scaleX(1); } }
+.ar-grande-lavagna .ar-polvere { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; opacity: 0;
+  background: radial-gradient(ellipse 45% 40% at 50% 45%, rgba(233, 228, 214, .4), rgba(233, 228, 214, 0) 70%); }
+.ar-grande-lavagna:not(.vista) .ar-polvere { animation: ar-festa var(--dur-scena) var(--curva-arrivo) both; }
+
+/* ---------- 12. L'albero di Natale (Mimi) ----------
+   Il salotto la notte di Natale: la carta da parati blu con i fiocchi di neve, il filo di stelline in alto, il parquet
+   e l'albero addobbato in basso a sinistra. La clessidra si gira a ogni turno; alla fine, si accendono le luci. */
+.arena-albero { background: linear-gradient(#14204A, #1C2B5C 60%, #22305E); }
+.arena-albero .ar-fiocchi { top: 0; right: 0; bottom: 0; left: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg stroke='%23DCEAF2' stroke-width='1.4' stroke-linecap='round' opacity='.22'%3E%3Cpath d='M20 12 v16 M12 20 h16 M14 14 l12 12 M26 14 l-12 12'/%3E%3Cpath d='M60 52 v12 M54 58 h12 M56 54 l8 8 M64 54 l-8 8'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 5rem 5rem; }
+.arena-albero .ar-stelline { left: 0; right: 0; top: 0; height: 1.3rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' preserveAspectRatio='none'%3E%3Cpath d='M0 3 Q30 16 60 3' fill='none' stroke='%23B98222' stroke-width='1.6'/%3E%3Cpath d='M30 6 l2.4 5 5.4 .6 -4 3.6 1.2 5.4 -5 -2.8 -5 2.8 1.2 -5.4 -4 -3.6 5.4 -.6Z' fill='%23F2C463'/%3E%3C/svg%3E") 0 0 / 3.6rem 100% repeat-x; }
+.arena-albero .ar-parquet { left: 0; right: 0; bottom: 0; height: 12vh;
+  background: repeating-linear-gradient(90deg, #6B4424 0 5vw, #5A3818 5vw 5.15vw, #7A4E2A 5.15vw 10vw, #5A3818 10vw 10.15vw);
+  box-shadow: inset 0 .3rem 0 #3B230F; }
+.arena-albero .ar-abete { left: 1.2vw; bottom: .3vh; height: 11vh; width: auto; overflow: visible; filter: drop-shadow(0 0 .6rem rgba(242, 196, 99, .25)); }
+.arena-albero .ar-oggetto:not(.vista) .ar-vetro { transform-origin: 50% 50%; animation: ar-gira var(--dur-scena) var(--curva-arrivo) both; }
+@keyframes ar-gira { 0% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
+.ar-grande-albero .ar-accese { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; opacity: 0;
+  background: radial-gradient(ellipse 40% 55% at 6% 100%, rgba(255, 214, 120, .65), rgba(255, 214, 120, 0) 75%),
+    radial-gradient(circle at 20% 30%, rgba(242, 196, 99, .5) 0 .4rem, rgba(242, 196, 99, 0) 2rem),
+    radial-gradient(circle at 70% 20%, rgba(224, 102, 46, .5) 0 .4rem, rgba(224, 102, 46, 0) 2rem),
+    radial-gradient(circle at 85% 70%, rgba(255, 244, 220, .5) 0 .4rem, rgba(255, 244, 220, 0) 2rem); }
+.ar-grande-albero:not(.vista) .ar-accese { animation: ar-luce calc(var(--dur-scena) * 2) var(--curva-arrivo) both; }
+
+/* ---------- 13. Sul telefono e sul computer ----------
    Telefono: i colori dell'arena solo nella striscia in alto, dietro alla barra; il resto è il tavolo di sempre.
    Computer: l'arena intera intorno al panno, l'oggetto accanto al nome del gioco. */
 .tel.con-arena > .arena { bottom: auto; height: calc(var(--tondo-barra) + 1.6rem); }

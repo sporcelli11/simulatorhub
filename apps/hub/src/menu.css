@@ -631,3 +631,13 @@ ul.dati.dati-etichette li { min-height: 2rem; padding: 0 .75rem; border-radius: 
 /* Striscia della console (backoffice, fase 6): manutenzione e avviso in alto, sopra tutto, chiudibile solo dalla console */
 .striscia-sito { position: fixed; top: 0; left: 0; right: 0; z-index: 2000; padding: 0.5rem 1rem; background: #f4d27a; color: #3a2a00;
   font-weight: 600; font-size: 0.95rem; line-height: 1.35; text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); pointer-events: none; }
+/* l'annuncio della console nella pagina d'inizio (fase 8, annuncio.js): un riquadro incassato con immagine facoltativa */
+.annuncio { display: flex; flex-direction: column; gap: var(--spazio-2); width: 100%; max-width: 40rem; margin: var(--spazio-3) auto 0; padding: var(--spazio-3);
+  border-radius: 1rem; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); text-align: left; }
+.annuncio-img { display: block; width: 100%; height: auto; max-height: 14rem; object-fit: cover; border-radius: .625rem; background: var(--superficie-bassa); }
+.annuncio-titolo { margin: 0; color: var(--attenzione-testo); font: var(--peso-titolo) var(--fs-nome-gioco)/1.2 var(--font-titoli); }
+.annuncio-frase { margin: var(--spazio-1) 0 0; color: var(--testo); font: var(--peso-testo) var(--fs-2)/1.4 var(--font-testi); }
+.annuncio-vai { margin-top: var(--spazio-2); align-self: flex-start; }
+.inizio.largo .annuncio { flex-direction: row; align-items: center; max-width: none; margin: var(--spazio-3) 0 0; }
+.inizio.largo .annuncio.con-img .annuncio-img { flex: 0 0 18rem; width: 18rem; max-height: 11rem; }
+.annuncio-testo { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }

@@ -13,6 +13,7 @@ import { momento, tocca, azioni, rigaFine, contaParola, pedina, targhetta, chiFa
 import { colonneFine } from '../../apps/hub/src/fuoco.js';
 import { durata } from '../../apps/hub/src/motion.js';
 import { unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { arena } from '../../apps/hub/src/arene.js';
 import { ARRIVO, OCHE, CASELLE, percorso, durataMossa } from './rules.js';
 
 export const COLONNE = 9;
@@ -179,6 +180,12 @@ export default {
 
   /** Nella barra del telefono: la tua casella («23 di 63»). */
   conti(st){ const c = st.view.pos[st.me.seat]; return contaParola(c, 'di 63', c ? `Casella ${c} di 63` : 'Sei al via'); },
+
+  /** L'arena (arene.js): il cortile. L'oca saltella a ogni tiro di dadi; all'arrivo, una pioggia di piume. */
+  arena(st){
+    const v = st.view;
+    return arena('cortile', { mossa: v.last ? v.last.n : null, grande: v.arrivato != null ? v.arrivato : null });
+  },
 
   table(st){
     const v = st.view, l = v.last;

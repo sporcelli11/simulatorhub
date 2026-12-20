@@ -3068,6 +3068,15 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   quelle in corso. Documento `docs/backoffice/04-giochi.md`. Prove: unità verdi, 67 del database, e2e della console con
   il catalogo del sito. Serve «migra» dopo la pubblicazione. Non verificato sul sito vero.
 
+### Passo 144 · 20/12/2026 notte · Le ultime quattro arene, pubblicate (tombole-regionali)
+
+- Sergio, andando a dormire: «Domani mattina devo trovare tutto il lavoro finito… Non farmi trovare pr o altre modifiche
+  da fare». Fatte e pubblicate le arene di Gioco dell'oca (il cortile), Quiz (lo studio), Nomi cose città (la lavagna) e
+  Mimi (l'albero di Natale). Ora tutti gli 11 giochi di Natale hanno l'arena (`docs/gaming-hub/redesign/18-arene.md`).
+- Prove 1959 verdi; `hub-giochi` verde per i quattro giochi. Schermate in `/mnt/project-files/tombole/arene/`
+  (tv-oca, tv-quiz, tv-nomi-cose-citta, tv-mimi).
+- Non verificato: TV vera, Chromium 94, iPhone, il sito dopo la pubblicazione. Restano (solo se Sergio le chiede):
+  Cucù di Campli, mazzi regionali, Smorfia intera per adulti.
 - Passo 143 (20/12, notte). **Backoffice, fase 4: account dei giocatori.** Sezione «Account»: elenco con ricerca e
   filtri, CSV, scheda con i soli dati che servono, scarica i dati (con la passkey), sospendi con motivo e riattiva, fai
   uscire da tutti i dispositivi, cancella (email scritta per intero e passkey; stessa funzione del giocatore,
@@ -3087,9 +3096,27 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   (migrazione 0013), `services/api/src/impostazioni.js`; `/api/catalogo` porta anche `sito` (manutenzione, avviso).
   Stato dei servizi con le migrazioni mancanti. Ricerca della console (Ctrl K): prima ciò che comincia con le lettere
   scritte. Documento `docs/backoffice/07-impostazioni.md`. Prove: unità, database, e2e (striscia e 503). Serve «migra».
+
 - Passo 141 (20/12, notte). **Desco sul computer, proposta B (G30).** Da 1100 px in su, fuori dalla TV, menu fisso a
   sinistra in tutte le pagine del menu (`lato.js`, `lato.css`, `conLato` in `renderMenu`); filtri come rotte
   `#/gioca/<filtro>`; Inizio largo con banda e due scaffali di sei; catalogo senza chip; scheda con «Gioca» in un
   pannello. Prove: `test/hub/lato.test.mjs`, unità verdi, `e2e:hub` (in `hub-trasmissione` sul largo le frecce vanno su
   verso il pulsante della TV). Non verificato: TV vera con browser non riconosciuto come TV, iPhone/iPad in orizzontale
   oltre 1100 px (vedono il menu), Chromium 94.
+
+- Passo 146 (20/12, notte). **Backoffice, fase 7: errori.** Tabella `app_errors` (migrazione 0014) con impronta e
+  conto; `services/api/src/errori.js` ripulisce il testo (niente email, codici, parametri) e scrive gli errori del
+  server, le richieste sopra 3 secondi e quelli delle pagine (`POST /api/errori`, `apps/hub/src/errori-pagina.js`).
+  Sezione «Errori» con Visto, Risolto, Riapri; un errore risolto che torna si riapre. 90 giorni. Documento
+  `docs/backoffice/08-errori.md`. Prove: unità, database, e2e. Serve «migra». Non verificato sul sito vero.
+
+- Passo 147 (20/12, notte). **Backoffice, fase 8: contenuti.** Annuncio nella pagina d'inizio (impostazione `annuncio`:
+  titolo, frase, immagine, pulsante verso un gioco, giorni; `apps/hub/src/annuncio.js`) e libreria delle immagini
+  (tabella `media`, migrazione 0015; `GET /api/media/:id` con cache di un anno). Immagini nel database e non su R2: un
+  bucket che non c'è fa fallire la pubblicazione (motivo in `docs/backoffice/09-contenuti.md`). Il server legge il
+  formato dai byte (niente SVG). Prove: unità, database, e2e (immagine vera fino al sito). Serve «migra».
+
+- Passo 148 (20/12, notte). **Backoffice, fase 9: valute e negozio.** Sezione di sola lettura con i dati veri: Descoin in
+  circolo e per motivo, livelli, traguardi, prodotti e diritti; negozio, acquisti, abbonamenti e pubblicità scritti come
+  spenti. Nessun pagamento, nemmeno di prova, e nessuna rotta che cambia valute (una prova lo controlla). Documento
+  `docs/backoffice/10-valute.md`. Con questa fase le nove fasi del piano sono fatte.

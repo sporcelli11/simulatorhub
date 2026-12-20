@@ -18,6 +18,7 @@ import { colonneFine } from '../../apps/hub/src/fuoco.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { figurinaUnaVolta, unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { arena } from '../../apps/hub/src/arene.js';
 
 export const LETTERE = Object.freeze(['A', 'B', 'C', 'D']);
 const puntiTesto = (n) => (n === 1 ? '1 punto' : `${n} punti`);
@@ -139,6 +140,12 @@ export default {
       return fatti > 0 && via.length <= 2 ? `${manca(st, via)} ${conto}` : `Rispondete dal telefono ${conto}`;
     }
     return v.phase === 'scoperta' ? decide(st) : '';
+  },
+
+  /** L'arena (arene.js): lo studio del quiz. Il campanello suona a ogni risposta data; alla fine, i riflettori. */
+  arena(st){
+    const v = st.view, date = (v.risposto || []).filter(Boolean).length;
+    return arena('studio', { mossa: date ? `${v.numero}-${date}` : null, grande: v.phase === 'over' ? 'fine' : null });
   },
 
   table(st){

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { sql } from 'kysely';
 import { json, errore } from '../http.js';
 import { IMPOSTAZIONI, leggiImpostazioni, valoreValido, dimenticaImpostazioni } from '../impostazioni.js';
+import { CATALOG } from '../../../../games/catalog.js';
 
 // le migrazioni che si vedono dallo schema (il Worker non ha la cartella): l'ultima di ogni fase della console
 const MIGRAZIONI = [
@@ -13,6 +14,8 @@ const MIGRAZIONI = [
   ['0011_sospensioni', sql`SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'suspended_at') AS c`],
   ['0012_tavoli', sql`SELECT to_regclass('public.table_sessions') IS NOT NULL AS c`],
   ['0013_impostazioni', sql`SELECT to_regclass('public.app_settings') IS NOT NULL AS c`],
+  ['0014_errori', sql`SELECT to_regclass('public.app_errors') IS NOT NULL AS c`],
+  ['0015_immagini', sql`SELECT to_regclass('public.media') IS NOT NULL AS c`],
 ];
 export const ULTIMA_MIGRAZIONE = MIGRAZIONI.at(-1)[0];
 
@@ -47,13 +50,20 @@ export async function impostazioni(c){
   });
 }
 
-export const CAMBIO_IMPOSTAZIONE = z.object({ chiave: z.enum(Object.keys(IMPOSTAZIONI)), valore: z.union([z.boolean(), z.string().max(400)]) }).strict();
+const ANNUNCIO = z.object({ titolo: z.string().max(120), testo: z.string().max(400).optional(), immagine: z.string().max(40).optional(),
+  gioco: z.string().max(40).optional(), dal: z.string().max(10).optional(), al: z.string().max(10).optional() }).strict();
+export const CAMBIO_IMPOSTAZIONE = z.object({ chiave: z.enum(Object.keys(IMPOSTAZIONI)), valore: z.union([z.boolean(), z.string().max(400), z.null(), ANNUNCIO]) }).strict();
+const SPIEGA = { testo: (d) => `Al massimo ${d.max} caratteri, senza < e >.`, annuncio: () => 'Titolo da 1 a 60 caratteri, frase fino a 200, senza < e >; il giorno di fine non può venire prima di quello di inizio.' };
 
 /** PATCH /api/admin/impostazioni · una impostazione; uguale al codice = la riga si toglie. */
 export async function cambiaImpostazione(c){
   const db = c.servizi.db, { chiave } = c.corpo;
   const valore = valoreValido(chiave, c.corpo.valore);
-  if (valore === undefined) throw errore('dati-non-validi', undefined, IMPOSTAZIONI[chiave].tipo === 'testo' ? `Al massimo ${IMPOSTAZIONI[chiave].max} caratteri, senza < e >.` : 'Valore non valido.');
+  if (valore === undefined) throw errore('dati-non-validi', undefined, SPIEGA[IMPOSTAZIONI[chiave].tipo]?.(IMPOSTAZIONI[chiave]) || 'Valore non valido.');
+  if (chiave === 'annuncio' && valore){
+    if (valore.gioco && !CATALOG.some((g) => g.id === valore.gioco)) throw errore('dati-non-validi', undefined, 'Questo gioco non c’è nel catalogo.');
+    if (valore.immagine && !(await sql`SELECT 1 FROM media WHERE id = ${valore.immagine}`.execute(db)).rows.length) throw errore('dati-non-validi', undefined, 'Questa immagine non c’è nella libreria.');
+  }
   const prima = (await leggiImpostazioni(db))[chiave];
   if (valore === IMPOSTAZIONI[chiave].predefinito) await sql`DELETE FROM app_settings WHERE key = ${chiave}`.execute(db);
   else await sql`INSERT INTO app_settings (key, value, updated_at) VALUES (${chiave}, ${JSON.stringify(valore)}::jsonb, now())

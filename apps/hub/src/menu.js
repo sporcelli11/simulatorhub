@@ -18,6 +18,7 @@ import { animaleSVG } from './animali.js';
 import { riquadroCamminoHTML, statoAccount } from './premi.js';
 import { contoIo, INFORMATIVA, voceEsterna, schermoTV } from './conto.js';
 import { voceSchermoInteroHTML } from './schermo-intero.js';
+import { annuncioHTML } from './annuncio.js';
 
 /** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
 /** Un codice di tavolo vero (senza I e O): il tavolo di casa, contro il computer senza rete, non ha un codice da mostrare. */
@@ -200,6 +201,7 @@ function menuInizio(oggi, largo = false){
   ${chipTorna ? `<header class="barra barra-inizio">${chipTorna}</header>` : ''}
   <main class="contenuto inizio-corpo benvenuto">
     <section class="banda-inizio"><div class="banda-testo"><h1 class="titolo-schermo nome-benvenuto">Desco</h1>${motto}${gioca}</div>${SCENA}</section>
+    ${annuncioHTML()}
     ${striscia(IN_LARGO)}
     ${strisciaLarga(oggi)}
     <p class="piede-inizio"><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p>
@@ -215,6 +217,7 @@ function menuInizio(oggi, largo = false){
     ${gioca}
     ${moduloCodice(HAI_CODICE)}
     ${pulsanteSchermo()}
+    ${annuncioHTML()}
     ${striscia()}
     <p class="piede-inizio"><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p>
   </main></div>`;

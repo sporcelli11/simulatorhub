@@ -21,6 +21,7 @@ import { scena, chiaveScena } from '../../apps/hub/src/scena.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { CATEGORIE, MAX, PUNTI } from './rules.js';
 import { unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { arena } from '../../apps/hub/src/arene.js';
 
 const who = (st, seat) => esc(nomeDi(st, seat));
 const nomeCat = (id) => CATEGORIE[id] || id;
@@ -111,6 +112,13 @@ export default {
     }
     if (v.phase === 'confronto' && v.cat + 1 >= v.categorie.length) return decide(st, v.manche >= v.manches ? 'Classifica' : 'Prossima lettera');
     return 'Non vale? Toccala sul telefono';
+  },
+
+  /** L'arena (arene.js): la lavagna. La matita scrive a ogni lettera nuova; quando qualcuno dice stop, una nuvola di
+   *  gesso. */
+  arena(st){
+    const v = st.view;
+    return arena('lavagna', { mossa: v.manche || null, grande: v.primo != null ? v.manche : null });
   },
 
   table(st){

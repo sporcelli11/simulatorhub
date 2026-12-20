@@ -15,9 +15,12 @@ export const SEZIONI = [
     operazioni: [{ testo: 'Tavoli aperti adesso' }, { testo: 'Chiudi un tavolo' }, { testo: 'Scarica le partite (CSV)' }] },
   { id: 'impostazioni', titolo: 'Impostazioni', segno: '⚙', attiva: true, disegna: impostazioniSito,
     operazioni: [{ testo: 'Metti il sito in manutenzione' }, { testo: 'Scrivi un avviso sul sito' }, { testo: 'Chiudi le registrazioni' }, { testo: 'Stato dei servizi' }] },
-  { id: 'errori', titolo: 'Errori', segno: '!', fase: 7 },
-  { id: 'contenuti', titolo: 'Contenuti', segno: '▧', fase: 8 },
-  { id: 'monetizzazione', titolo: 'Valute e negozio', segno: '◎', fase: 9 },
+  { id: 'errori', titolo: 'Errori', segno: '!', attiva: true, disegna: errori,
+    operazioni: [{ testo: 'Errori del server' }, { testo: 'Errori nelle pagine' }, { testo: 'Richieste lente' }] },
+  { id: 'contenuti', titolo: 'Contenuti', segno: '▧', attiva: true, disegna: contenuti,
+    operazioni: [{ testo: 'Annuncio nella pagina d’inizio' }, { testo: 'Carica un’immagine' }, { testo: 'Libreria delle immagini' }] },
+  { id: 'monetizzazione', titolo: 'Valute e negozio', segno: '◎', attiva: true, disegna: valute,
+    operazioni: [{ testo: 'Descoin in circolo' }, { testo: 'Livelli e traguardi' }, { testo: 'Prodotti e diritti' }] },
   { id: 'registro', titolo: 'Registro', segno: '≡', attiva: true, disegna: registro,
     operazioni: [{ testo: 'Scarica il registro (CSV)' }, { testo: 'Accessi rifiutati' }] },
   { id: 'sicurezza', titolo: 'Sicurezza', segno: '⚿', attiva: true, disegna: sicurezza,
@@ -587,6 +590,208 @@ async function impostazioniSito(){
   }
   await carica();
   return el('div.blocco', {}, testa('Impostazioni', 'Che cosa vale per tutto il sito, e se i servizi funzionano.'), corpo);
+}
+
+// --- Errori ----------------------------------------------------------------------------------------------------------
+
+const TIPI_ERRORE = { server: 'Errori del server', browser: 'Errori nelle pagine', lento: 'Richieste lente' };
+const STATI_ERRORE = { aperto: 'Da guardare', visto: 'Visto', risolto: 'Risolto' };
+
+async function errori(){
+  const filtri = { tipo: '', stato: 'aperto' };
+  const corpo = el('div');
+  const qs = () => new URLSearchParams(Object.entries(filtri).filter(([, v]) => v !== '')).toString();
+  async function cambia(e, stato){
+    try { await api(`/api/admin/errori/${e.id}`, { metodo: 'PATCH', corpo: { stato } }); avviso(stato === 'risolto' ? 'Segnato come risolto. Se torna, si riapre da solo.' : `Segnato come «${STATI_ERRORE[stato]}».`); }
+    catch (x){ avviso(testoErrore(x), 'errore'); }
+    await carica();
+  }
+  async function carica(){
+    try {
+      const r = await api(`/api/admin/errori?${qs()}`);
+      corpo.replaceChildren(
+        el('div.tessere', {}, ...Object.entries(TIPI_ERRORE).map(([k, t]) => tessera(t, r.numeri[k].aperti, [['da guardare', r.numeri[k].aperti], ['visti nelle ultime 24 ore', r.numeri[k].giorno], ['negli ultimi 7 giorni', r.numeri[k].settimana]]))),
+        el('section.riquadro', {},
+          tabella([
+            { titolo: 'Ultima volta', valore: (e) => quando(e.ultima) },
+            { titolo: 'Tipo', valore: (e) => TIPI_ERRORE[e.tipo] || e.tipo },
+            { titolo: 'Che cosa', valore: (e) => el('div', {}, el('strong', {}, e.messaggio), e.dove ? el('div.tenue', {}, e.dove) : null) },
+            { titolo: 'Volte', valore: (e) => numero(e.volte), classe: 'num' },
+            { titolo: 'Stato', valore: (e) => el(`span.stato.${e.stato === 'aperto' ? 'rifiutato' : 'ok'}`, {}, STATI_ERRORE[e.stato]) },
+            { titolo: '', valore: (e) => el('div.azioni', {},
+              e.stato === 'aperto' ? el('button.btn.secondario.piccolo', { type: 'button', on: { click: () => cambia(e, 'visto') } }, 'Visto') : null,
+              e.stato !== 'risolto' ? el('button.btn.piccolo', { type: 'button', on: { click: () => cambia(e, 'risolto') } }, 'Risolto') : el('button.btn.secondario.piccolo', { type: 'button', on: { click: () => cambia(e, 'aperto') } }, 'Riapri')) },
+          ], r.errori, { vuota: 'Nessun errore con questi filtri.' }),
+          el('p.nota', {}, 'Errori uguali si contano in una riga sola. Il testo si pulisce prima di salvarlo: niente email, niente codici dei tavoli, niente indirizzi completi. Le righe si cancellano dopo 90 giorni.')));
+    } catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+  const sel = (nome, opzioni, valore) => el('select.campo', { 'aria-label': nome, on: { change: (e) => { filtri[nome] = e.target.value; carica(); } } },
+    opzioni.map(([v, t]) => el('option', { value: v, selected: v === valore }, t)));
+  await carica();
+  return el('div.blocco', {},
+    testa('Errori', 'Gli errori del server, quelli che capitano nelle pagine dei giocatori e le richieste che hanno impiegato più di 3 secondi.'),
+    el('div.filtri', {}, sel('tipo', [['', 'Ogni tipo'], ...Object.entries(TIPI_ERRORE)], ''), sel('stato', [['aperto', 'Da guardare'], ['visto', 'Visti'], ['risolto', 'Risolti'], ['tutti', 'Tutti']], 'aperto')),
+    corpo);
+}
+
+// --- Contenuti -------------------------------------------------------------------------------------------------------
+
+const MAX_LATO = 1600;
+const kB = (n) => `${numero(Math.round(n / 1000))} kB`;
+const nomeFile = (n) => String(n || 'immagine').replace(/\.[a-z0-9]+$/i, '').replace(/[<>\x00-\x1f]/g, '').slice(0, 80) || 'immagine';
+
+/** Il file scelto, rimpicciolito nel browser (al massimo 1600 px per lato) e salvato in WebP (JPEG se il browser non sa
+ *  fare WebP), sotto il peso massimo. → base64 */
+async function preparaImmagine(file, max){
+  const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('file')); r.readAsDataURL(file); });
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Questo file non è un’immagine che il browser sa aprire.')); i.src = url; });
+  let lato = Math.min(MAX_LATO, Math.max(img.naturalWidth, img.naturalHeight)), qualita = 0.86;
+  for (let giro = 0; giro < 8; giro++){
+    const f = lato / Math.max(img.naturalWidth, img.naturalHeight);
+    const c = el('canvas', { width: Math.max(1, Math.round(img.naturalWidth * f)), height: Math.max(1, Math.round(img.naturalHeight * f)) });
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    let dati = c.toDataURL('image/webp', qualita);
+    if (!dati.startsWith('data:image/webp')) dati = c.toDataURL('image/jpeg', qualita);
+    const b64 = dati.slice(dati.indexOf(',') + 1);
+    if (b64.length * 0.75 <= max) return b64;
+    if (qualita > 0.6) qualita -= 0.12; else lato = Math.round(lato * 0.8);
+  }
+  throw new Error('L’immagine resta troppo pesante anche rimpicciolita.');
+}
+
+async function contenuti(){
+  const box = el('div');
+  async function carica(){
+    let m, imp, gio;
+    try { [m, imp, gio] = await Promise.all([api('/api/admin/media'), api('/api/admin/impostazioni'), api('/api/admin/giochi')]); }
+    catch (e){ box.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); return; }
+    const a = imp.impostazioni.find((x) => x.chiave === 'annuncio')?.valore || null;
+    const giochi = gio.giochi.filter((g) => g.prontoNelCodice);
+
+    // annuncio
+    const campo = (etichetta, input) => { input.setAttribute('aria-label', etichetta); return el('label.campo-etichetta', {}, el('span', { 'aria-hidden': 'true' }, etichetta), input); };
+    const titolo = el('input.campo', { type: 'text', maxLength: 60, value: a?.titolo || '', placeholder: 'Per esempio: Stasera Tombola tutti insieme' });
+    const frase = el('input.campo', { type: 'text', maxLength: 200, value: a?.testo || '', placeholder: 'Una frase, facoltativa' });
+    const immagine = el('select.campo', {}, el('option', { value: '' }, 'Nessuna immagine'), ...m.immagini.map((x) => el('option', { value: x.id, selected: a?.immagine === x.id }, x.nome)));
+    const gioco = el('select.campo', {}, el('option', { value: '' }, 'Nessun pulsante'), ...giochi.map((g) => el('option', { value: g.id, selected: a?.gioco === g.id }, `Gioca a ${g.nome || g.codice.nome}`)));
+    const dal = el('input.campo', { type: 'date', value: a?.dal || '' }), al = el('input.campo', { type: 'date', value: a?.al || '' });
+    const salvaAnnuncio = async (valore, msg) => {
+      try { await api('/api/admin/impostazioni', { metodo: 'PATCH', corpo: { chiave: 'annuncio', valore } }); avviso(msg); }
+      catch (e){ avviso(testoErrore(e), 'errore'); }
+      await carica();
+    };
+    const annuncio = el('section.riquadro', {},
+      el('div.riquadro-testa', {}, el('h2', {}, 'Annuncio nella pagina d’inizio'), el(`span.stato.${a ? 'ok' : 'rifiutato'}`, {}, a ? 'Acceso' : 'Spento')),
+      el('p', {}, 'Un riquadro sotto «Gioca», sul telefono, sul computer e sulla TV. Si vede solo fra i due giorni, se li scrivi.'),
+      el('div.modulo-annuncio', {},
+        campo('Titolo', titolo), campo('Frase', frase), campo('Immagine', immagine), campo('Pulsante', gioco), campo('Dal giorno', dal), campo('Al giorno', al)),
+      el('div.azioni', {},
+        el('button.btn', { type: 'button', on: { click: () => salvaAnnuncio({ titolo: titolo.value.trim(), testo: frase.value.trim(), immagine: immagine.value, gioco: gioco.value, dal: dal.value, al: al.value }, 'Annuncio salvato. Sul sito si vede entro un minuto.') } }, 'Salva l’annuncio'),
+        a ? el('button.btn.secondario', { type: 'button', on: { click: async () => { if (await conferma({ titolo: 'Togliere l’annuncio?', testo: 'Il riquadro sparisce dalla pagina d’inizio entro un minuto.', azione: 'Togli l’annuncio' })) await salvaAnnuncio(null, 'Annuncio tolto.'); } } }, 'Togli') : null));
+
+    // libreria
+    const file = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', 'aria-label': 'Scegli un’immagine', hidden: true });
+    const alt = el('input.campo', { type: 'text', maxLength: 150, placeholder: 'Che cosa si vede (per chi non vede l’immagine)', 'aria-label': 'Descrizione dell’immagine' });
+    file.addEventListener('change', async () => {
+      const f = file.files?.[0];
+      if (!f) return;
+      try {
+        avviso('Preparo l’immagine…');
+        const dati = await preparaImmagine(f, m.maxByte);
+        const r = await api('/api/admin/media', { metodo: 'POST', corpo: { nome: nomeFile(f.name), alt: alt.value.trim(), dati } });
+        avviso(r.nuova ? `Immagine caricata: ${r.larghezza}×${r.altezza}, ${kB(r.byte)}.` : 'Questa immagine c’era già nella libreria.');
+      } catch (e){ avviso(e?.codice ? testoErrore(e) : (e?.message || 'Caricamento non riuscito.'), 'errore'); }
+      file.value = '';
+      await carica();
+    });
+    const scheda = (x) => {
+      const descr = el('input.campo', { type: 'text', maxLength: 150, value: x.alt, 'aria-label': `Descrizione di ${x.nome}` });
+      return el('figure.immagine', {},
+        el('img', { src: `/api/media/${x.id}`, alt: x.alt, loading: 'lazy', width: x.larghezza, height: x.altezza }),
+        el('figcaption', {},
+          el('strong', {}, x.nome),
+          el('span.tenue', {}, `${x.larghezza}×${x.altezza} · ${kB(x.byte)} · ${quando(x.caricata)}`),
+          x.usata.length ? el('span.stato.ok', {}, `Si vede: ${x.usata.join(', ')}`) : null,
+          descr,
+          el('div.azioni', {},
+            el('button.btn.secondario.piccolo', { type: 'button', on: { click: async () => {
+              try { await api(`/api/admin/media/${x.id}`, { metodo: 'PATCH', corpo: { alt: descr.value.trim() } }); avviso('Descrizione salvata.'); }
+              catch (e){ avviso(testoErrore(e), 'errore'); }
+            } } }, 'Salva la descrizione'),
+            el('button.btn.piccolo.pericolo', { type: 'button', disabled: x.usata.length > 0, title: x.usata.length ? 'Prima toglila da dove si vede' : null, on: { click: async () => {
+              if (!(await conferma({ titolo: `Cancellare «${x.nome}»?`, testo: 'L’immagine sparisce dalla libreria. Non si può tornare indietro.', azione: 'Cancella l’immagine' }))) return;
+              try { await api(`/api/admin/media/${x.id}`, { metodo: 'DELETE' }); avviso('Immagine cancellata.'); }
+              catch (e){ avviso(testoErrore(e), 'errore'); }
+              await carica();
+            } } }, 'Cancella'))));
+    };
+    const libreria = el('section.riquadro', {},
+      el('div.riquadro-testa', {}, el('h2', {}, 'Libreria delle immagini'), el('span.tenue', {}, `${numero(m.immagini.length)} immagini · ${kB(m.totaleByte)}`)),
+      el('div.filtri', {}, alt, file, el('button.btn', { type: 'button', on: { click: () => file.click() } }, 'Carica un’immagine')),
+      m.immagini.length ? el('div.galleria', {}, m.immagini.map(scheda)) : el('p.tenue', {}, 'La libreria è vuota.'),
+      el('p.nota', {}, `Ogni immagine si rimpicciolisce qui nel browser (al massimo ${MAX_LATO} pixel per lato, fino a ${kB(m.maxByte)}) e il server ricontrolla il formato. Niente foto di persone riconoscibili senza il loro permesso.`));
+    box.replaceChildren(annuncio, libreria);
+  }
+  await carica();
+  return el('div.blocco', {}, testa('Contenuti', 'L’annuncio nella pagina d’inizio e le immagini che usa.'), box);
+}
+
+// --- Valute e negozio ------------------------------------------------------------------------------------------------
+
+const MOTIVI_DESCOIN = { inizio: 'Regalo dell’account nuovo', partita: 'Partite finite', vittoria: 'Vittorie', traguardo: 'Traguardi' };
+const TIPI_PRODOTTO = { gioco: 'Giochi', mazzo: 'Mazzi', tovaglia: 'Tovaglie', animale: 'Animali', colore: 'Colori' };
+
+async function valute(){
+  const box = el('div');
+  let giorni = 30;
+  async function carica(){
+    let r;
+    try { r = await api(`/api/admin/valute?giorni=${giorni}`); } catch (e){ box.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); return; }
+    const entrati = r.movimenti.reduce((a, m) => a + m.descoin, 0);
+    const perTipo = Object.keys(TIPI_PRODOTTO).map((t) => {
+      const p = r.prodotti.filter((x) => x.tipo === t);
+      return { tipo: t, tutti: p.length, riservati: p.filter((x) => x.accesso === 'riservato').length, ritirati: p.filter((x) => x.stato === 'ritirato').length, diritti: p.reduce((a, x) => a + x.diritti, 0) };
+    });
+    box.replaceChildren(
+      el('div.tessere', {},
+        tessera('Descoin in circolo', r.descoin.inCircolo, [['account con l’email confermata', r.descoin.account], ['saldo più alto', r.descoin.massimo], ['saldo a metà classifica', r.descoin.mediana]]),
+        tessera(`Descoin dati in ${giorni} giorni`, entrati, r.movimenti.map((m) => [MOTIVI_DESCOIN[m.motivo], m.descoin])),
+        tessera('Prodotti', r.prodotti.length, [['riservati', r.prodotti.filter((x) => x.accesso === 'riservato').length], ['diritti attivi', r.prodotti.reduce((a, x) => a + x.diritti, 0)]])),
+      el('section.riquadro', {}, el('h2', {}, 'Da dove arrivano i Descoin'),
+        tabella([
+          { titolo: 'Motivo', valore: (m) => MOTIVI_DESCOIN[m.motivo] },
+          { titolo: 'Volte', valore: (m) => numero(m.volte), classe: 'num' },
+          { titolo: 'Descoin', valore: (m) => numero(m.descoin), classe: 'num' },
+          { titolo: 'contro il computer', valore: (m) => numero(m.controComputer), classe: 'num' },
+        ], r.movimenti),
+        el('p.nota', {}, `Oggi i Descoin solo entrano: ${numero(r.descoin.regole.inizio)} all’account nuovo, poi partite, vittorie e traguardi, con un tetto a settimana (${numero(r.descoin.regole.tetto.persone)} con altre persone, ${numero(r.descoin.regole.tetto.computer)} contro il computer). Li scrive solo il server, e contano solo con l’email confermata.`)),
+      el('div.griglia-due', {},
+        el('section.riquadro', {}, el('h2', {}, 'Livelli degli account'),
+          tabella([{ titolo: 'Livello', valore: (l) => l.livello }, { titolo: 'Account', valore: (l) => numero(l.account), classe: 'num' }], r.livelli),
+          el('p.nota', {}, 'Il livello si ricava dai punti, come nell’app. Contano solo gli account con l’email confermata.')),
+        el('section.riquadro', {}, el('h2', {}, 'Traguardi presi'),
+          tabella([
+            { titolo: 'Traguardo', valore: (t) => t.nome },
+            { titolo: 'Descoin', valore: (t) => numero(t.premio), classe: 'num' },
+            { titolo: 'Account', valore: (t) => numero(t.presi), classe: 'num' },
+          ], r.traguardi))),
+      el('section.riquadro', {}, el('h2', {}, 'Prodotti e diritti'),
+        tabella([
+          { titolo: 'Tipo', valore: (p) => TIPI_PRODOTTO[p.tipo] },
+          { titolo: 'Prodotti', valore: (p) => numero(p.tutti), classe: 'num' },
+          { titolo: 'Riservati', valore: (p) => numero(p.riservati), classe: 'num' },
+          { titolo: 'Ritirati', valore: (p) => numero(p.ritirati), classe: 'num' },
+          { titolo: 'Diritti attivi', valore: (p) => numero(p.diritti), classe: 'num' },
+        ], perTipo),
+        el('p.nota', {}, 'Oggi ogni prodotto è libero: tutti possono usare tutti i giochi, i mazzi, le tovaglie, gli animali e i colori. Un prodotto «riservato» si usa solo con un diritto.')),
+      el('section.riquadro', {}, el('div.riquadro-testa', {}, el('h2', {}, 'Spenti per ora'), el('span.stato.rifiutato', {}, 'Spenti')),
+        el('p', {}, `${r.spenti.map((x, i) => (i ? x : x[0].toUpperCase() + x.slice(1))).join(', ')}.`),
+        el('p.nota', {}, 'Le tabelle per prodotti e diritti ci sono già. Che cosa si accende e quando lo decide Sergio; tutto ciò che muove denaro vero passa prima da un legale (G19). Niente pagamenti di prova in questa console.')));
+  }
+  const sel = el('select.campo', { 'aria-label': 'Periodo', on: { change: (e) => { giorni = Number(e.target.value); carica(); } } },
+    [[7, 'Ultimi 7 giorni'], [30, 'Ultimi 30 giorni'], [90, 'Ultimi 90 giorni']].map(([v, t]) => el('option', { value: v, selected: v === 30 }, t)));
+  await carica();
+  return el('div.blocco', {}, testa('Valute e negozio', 'Descoin, livelli, traguardi e prodotti, con i numeri veri del database.'), el('div.filtri', {}, sel), box);
 }
 
 // --- Registro --------------------------------------------------------------------------------------------------------
