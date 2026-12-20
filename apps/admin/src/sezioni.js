@@ -15,7 +15,8 @@ export const SEZIONI = [
     operazioni: [{ testo: 'Tavoli aperti adesso' }, { testo: 'Chiudi un tavolo' }, { testo: 'Scarica le partite (CSV)' }] },
   { id: 'impostazioni', titolo: 'Impostazioni', segno: '⚙', attiva: true, disegna: impostazioniSito,
     operazioni: [{ testo: 'Metti il sito in manutenzione' }, { testo: 'Scrivi un avviso sul sito' }, { testo: 'Chiudi le registrazioni' }, { testo: 'Stato dei servizi' }] },
-  { id: 'errori', titolo: 'Errori', segno: '!', fase: 7 },
+  { id: 'errori', titolo: 'Errori', segno: '!', attiva: true, disegna: errori,
+    operazioni: [{ testo: 'Errori del server' }, { testo: 'Errori nelle pagine' }, { testo: 'Richieste lente' }] },
   { id: 'contenuti', titolo: 'Contenuti', segno: '▧', fase: 8 },
   { id: 'monetizzazione', titolo: 'Valute e negozio', segno: '◎', fase: 9 },
   { id: 'registro', titolo: 'Registro', segno: '≡', attiva: true, disegna: registro,
@@ -587,6 +588,48 @@ async function impostazioniSito(){
   }
   await carica();
   return el('div.blocco', {}, testa('Impostazioni', 'Che cosa vale per tutto il sito, e se i servizi funzionano.'), corpo);
+}
+
+// --- Errori ----------------------------------------------------------------------------------------------------------
+
+const TIPI_ERRORE = { server: 'Errori del server', browser: 'Errori nelle pagine', lento: 'Richieste lente' };
+const STATI_ERRORE = { aperto: 'Da guardare', visto: 'Visto', risolto: 'Risolto' };
+
+async function errori(){
+  const filtri = { tipo: '', stato: 'aperto' };
+  const corpo = el('div');
+  const qs = () => new URLSearchParams(Object.entries(filtri).filter(([, v]) => v !== '')).toString();
+  async function cambia(e, stato){
+    try { await api(`/api/admin/errori/${e.id}`, { metodo: 'PATCH', corpo: { stato } }); avviso(stato === 'risolto' ? 'Segnato come risolto. Se torna, si riapre da solo.' : `Segnato come «${STATI_ERRORE[stato]}».`); }
+    catch (x){ avviso(testoErrore(x), 'errore'); }
+    await carica();
+  }
+  async function carica(){
+    try {
+      const r = await api(`/api/admin/errori?${qs()}`);
+      corpo.replaceChildren(
+        el('div.tessere', {}, ...Object.entries(TIPI_ERRORE).map(([k, t]) => tessera(t, r.numeri[k].aperti, [['da guardare', r.numeri[k].aperti], ['visti nelle ultime 24 ore', r.numeri[k].giorno], ['negli ultimi 7 giorni', r.numeri[k].settimana]]))),
+        el('section.riquadro', {},
+          tabella([
+            { titolo: 'Ultima volta', valore: (e) => quando(e.ultima) },
+            { titolo: 'Tipo', valore: (e) => TIPI_ERRORE[e.tipo] || e.tipo },
+            { titolo: 'Che cosa', valore: (e) => el('div', {}, el('strong', {}, e.messaggio), e.dove ? el('div.tenue', {}, e.dove) : null) },
+            { titolo: 'Volte', valore: (e) => numero(e.volte), classe: 'num' },
+            { titolo: 'Stato', valore: (e) => el(`span.stato.${e.stato === 'aperto' ? 'rifiutato' : 'ok'}`, {}, STATI_ERRORE[e.stato]) },
+            { titolo: '', valore: (e) => el('div.azioni', {},
+              e.stato === 'aperto' ? el('button.btn.secondario.piccolo', { type: 'button', on: { click: () => cambia(e, 'visto') } }, 'Visto') : null,
+              e.stato !== 'risolto' ? el('button.btn.piccolo', { type: 'button', on: { click: () => cambia(e, 'risolto') } }, 'Risolto') : el('button.btn.secondario.piccolo', { type: 'button', on: { click: () => cambia(e, 'aperto') } }, 'Riapri')) },
+          ], r.errori, { vuota: 'Nessun errore con questi filtri.' }),
+          el('p.nota', {}, 'Errori uguali si contano in una riga sola. Il testo si pulisce prima di salvarlo: niente email, niente codici dei tavoli, niente indirizzi completi. Le righe si cancellano dopo 90 giorni.')));
+    } catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+  const sel = (nome, opzioni, valore) => el('select.campo', { 'aria-label': nome, on: { change: (e) => { filtri[nome] = e.target.value; carica(); } } },
+    opzioni.map(([v, t]) => el('option', { value: v, selected: v === valore }, t)));
+  await carica();
+  return el('div.blocco', {},
+    testa('Errori', 'Gli errori del server, quelli che capitano nelle pagine dei giocatori e le richieste che hanno impiegato più di 3 secondi.'),
+    el('div.filtri', {}, sel('tipo', [['', 'Ogni tipo'], ...Object.entries(TIPI_ERRORE)], ''), sel('stato', [['aperto', 'Da guardare'], ['visto', 'Visti'], ['risolto', 'Risolti'], ['tutti', 'Tutti']], 'aperto')),
+    corpo);
 }
 
 // --- Registro --------------------------------------------------------------------------------------------------------

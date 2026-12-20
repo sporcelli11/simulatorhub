@@ -13,6 +13,7 @@ const MIGRAZIONI = [
   ['0011_sospensioni', sql`SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'suspended_at') AS c`],
   ['0012_tavoli', sql`SELECT to_regclass('public.table_sessions') IS NOT NULL AS c`],
   ['0013_impostazioni', sql`SELECT to_regclass('public.app_settings') IS NOT NULL AS c`],
+  ['0014_errori', sql`SELECT to_regclass('public.app_errors') IS NOT NULL AS c`],
 ];
 export const ULTIMA_MIGRAZIONE = MIGRAZIONI.at(-1)[0];
 

@@ -133,7 +133,7 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
 | 4 | Utenti: elenco, ricerca, scheda, esporta, sospendi, cancella; ospiti a parte ([`05-utenti.md`](05-utenti.md)) | migrazione 0011 |
 | 5 | Tavoli e partite: elenco, stati, chiusura, pulizia ([`06-tavoli.md`](06-tavoli.md)) | migrazione 0012 |
 | 6 | Impostazioni: manutenzione, avviso, registrazioni; stato dei servizi ([`07-impostazioni.md`](07-impostazioni.md)) | migrazione 0013 |
-| 7 | Errori e prestazioni | - |
+| 7 | Errori del server, delle pagine e richieste lente ([`08-errori.md`](08-errori.md)) | migrazione 0014 |
 | 8 | Contenuti e libreria delle immagini | bucket R2 |
 | 9 | Monetizzazione: viste vere su valute, prodotti, diritti; strutture spente | - |
 

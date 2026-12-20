@@ -3087,3 +3087,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   (migrazione 0013), `services/api/src/impostazioni.js`; `/api/catalogo` porta anche `sito` (manutenzione, avviso).
   Stato dei servizi con le migrazioni mancanti. Ricerca della console (Ctrl K): prima ciò che comincia con le lettere
   scritte. Documento `docs/backoffice/07-impostazioni.md`. Prove: unità, database, e2e (striscia e 503). Serve «migra».
+
+- Passo 146 (20/12, notte). **Backoffice, fase 7: errori.** Tabella `app_errors` (migrazione 0014) con impronta e
+  conto; `services/api/src/errori.js` ripulisce il testo (niente email, codici, parametri) e scrive gli errori del
+  server, le richieste sopra 3 secondi e quelli delle pagine (`POST /api/errori`, `apps/hub/src/errori-pagina.js`).
+  Sezione «Errori» con Visto, Risolto, Riapri; un errore risolto che torna si riapre. 90 giorni. Documento
+  `docs/backoffice/08-errori.md`. Prove: unità, database, e2e. Serve «migra». Non verificato sul sito vero.

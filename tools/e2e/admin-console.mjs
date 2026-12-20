@@ -192,6 +192,21 @@ try {
   await page.getByRole('button', { name: 'Togli', exact: true }).click();
   await page.getByText('Avviso tolto.').waitFor();
 
+  passo('errori: un errore in una pagina del sito arriva nella console, ripulito; si segna come risolto');
+  const pag = await ctx.newPage();
+  await pag.goto(`${SITO}/`);
+  await pag.waitForTimeout(500);
+  await pag.evaluate(() => setTimeout(() => { throw new Error('Prova della console per anna@esempio.it'); }, 0));
+  await pag.waitForTimeout(800);
+  await pag.close();
+  await page.click('a.voce[data-id="errori"]');
+  await page.getByRole('heading', { name: 'Errori', level: 1 }).waitFor();
+  await page.getByText('Prova della console per [email]').waitFor({ timeout: 8000 });
+  assert.equal(await page.getByText('anna@esempio.it').count(), 0, 'nessuna email nella console');
+  await page.screenshot({ path: `${OUT}14-errori.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Risolto', exact: true }).first().click();
+  await page.getByText('Segnato come risolto.').waitFor();
+
   passo('sicurezza: accesso aperto e passkey');
   await page.click('a.voce[data-id="sicurezza"]');
   await page.getByRole('heading', { name: 'Sicurezza' }).waitFor();

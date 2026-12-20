@@ -10,6 +10,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import { installaInfo } from './info.js';
 import './cards.css';
 import { gameInfo } from '../../../games/catalog.js';
+import { ascoltaErrori } from './errori-pagina.js';
 import { avviaCatalogo } from './catalogo-vivo.js';
 import { GAMES } from '../../../games/index.js';
 import briscolaUI from '../../../games/briscola/ui.js';
@@ -125,6 +126,7 @@ if (stagioneFeste()) document.documentElement.dataset.stagione = 'feste';
 installCardSymbols();
 // i cambi del catalogo dalla console, prima del primo disegno (catalogo-vivo.js); refresh è più sotto (dichiarata)
 avviaCatalogo(() => refresh());
+ascoltaErrori();
 
 let conn = null;            // collegamento al tavolo corrente
 let shown = null;           // ultimo stato disegnato

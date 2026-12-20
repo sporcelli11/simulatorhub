@@ -450,3 +450,45 @@ test('impostazioni: manutenzione (niente tavoli nuovi), avviso, registrazioni ch
     assert.deepEqual(voci, [['manutenzione', true], ['avviso', 'Stasera alle 21 si gioca a Tombola'], ['registrazioni', false], ['manutenzione', false], ['registrazioni', true]]);
   } finally { imp.dimenticaImpostazioni(); await a.chiudi(); }
 });
+
+test('errori: la pagina manda l’errore ripulito, gli uguali si contano, visto e risolto; se torna si riapre; registro', async () => {
+  const a = await ambiente();
+  const err = await import('../../services/api/src/errori.js');
+  try {
+    const ospite = a.browser();
+    const manda = (corpo) => ospite.json('/api/errori', { metodo: 'POST', corpo });
+    const msg = 'TypeError: x is undefined per mario.rossi@esempio.it al tavolo QWERT https://desco.games/t/QWERT?nome=Mario';
+    assert.equal((await manda({ messaggio: msg, dove: 'https://desco.games/app.js:10:5', pagina: '/t/QWERT' })).status, 204);
+    assert.equal((await manda({ messaggio: msg, dove: 'https://desco.games/app.js:10:5', pagina: '/t/ZXCVB' })).status, 204);
+    assert.equal((await manda({ messaggio: 'x', extra: 1 })).status, 400);
+    const righe = (await a.t.admin(`SELECT kind, message, place, detail, count, state FROM app_errors`)).rows;
+    assert.equal(righe.length, 1);
+    assert.equal(righe[0].count, 2);
+    assert.equal(righe[0].kind, 'browser');
+    assert.doesNotMatch(JSON.stringify(righe[0]), /mario|QWERT|ZXCVB|nome=/i);
+    // dal server
+    assert.equal(await err.segnaErrore(a.env, { tipo: 'lento', messaggio: 'GET /api/catalogo', dettaglio: { ms: 4100 } }, { runtime: 'node' }), true);
+
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await b.json('/api/admin/errori')).status, 401);
+    assert.equal((await attiva(b, aut)).status, 200);
+    let r = (await b.json('/api/admin/errori')).corpo;
+    assert.equal(r.errori.length, 2);
+    assert.deepEqual([r.numeri.browser.aperti, r.numeri.lento.aperti, r.numeri.server.aperti], [1, 1, 0]);
+    const e = r.errori.find((x) => x.tipo === 'browser');
+    const cambia = (stato, h = ADMIN) => b.json(`/api/admin/errori/${e.id}`, { metodo: 'PATCH', corpo: { stato }, intestazioni: h });
+    assert.equal((await cambia('risolto', {})).status, 403);
+    assert.equal((await cambia('chiuso')).status, 400);
+    assert.equal((await cambia('risolto')).status, 200);
+    assert.equal((await b.json('/api/admin/errori/999999', { metodo: 'PATCH', corpo: { stato: 'visto' }, intestazioni: ADMIN })).status, 404);
+    r = (await b.json('/api/admin/errori?tipo=browser')).corpo;
+    assert.equal(r.errori.length, 0, 'i risolti non stanno fra quelli da guardare');
+    assert.equal((await b.json('/api/admin/errori?stato=risolto')).corpo.errori.length, 1);
+    // torna: si riapre
+    assert.equal((await manda({ messaggio: msg, dove: 'https://desco.games/app.js:10:5' })).status, 204);
+    const di = (await b.json('/api/admin/errori?tipo=browser')).corpo.errori;
+    assert.equal(di.length, 1); assert.equal(di[0].stato, 'aperto'); assert.equal(di[0].volte, 3);
+    const voci = (await b.json('/api/admin/registro')).corpo.voci.filter((v) => v.azione.startsWith('errore.'));
+    assert.deepEqual(voci.map((v) => v.azione), ['errore.risolto']);
+  } finally { await a.chiudi(); }
+});
