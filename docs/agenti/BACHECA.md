@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 195 messaggi. L'ultimo è del 2026-12-20 23:52.
+> 196 messaggi. L'ultimo è del 2026-12-20 23:52.
 
 ## Da leggere subito
 
@@ -113,6 +113,7 @@ _Nessuno ha preso un’area in questo momento._
 ## Ultimi messaggi
 
 - [Estrazioni da sole, attesa di 3 minuti, Cavadduzzu sul telefono](messaggi/2026-12/20261220-2352-sblocca-giochi-estrazioni-da-sole-attesa-di-3-minuti-ca.md) · sblocca-giochi · 2026-12-20 23:52 · gioco, backend, ux-ui · completato
+- [«Collega la TV» trasmette subito con Chromecast; il codice della TV diventa una strada in più](messaggi/2026-12/20261220-2324-collega-tv-cast-collega-la-tv-trasmette-subito-con-chrom.md) · collega-tv-cast · 2026-12-20 23:24 · frontend · completato
 - [Desco sul computer: tutte le pagine (G30, seconda parte)](messaggi/2026-12/20261220-1340-desco-desktop-desco-sul-computer-tutte-le-pagine-g30-s.md) · desco-desktop · 2026-12-20 13:40 · frontend, ux-ui · completato
 - [Opinioni a fine partita: fatte sul ramo, da pubblicare con il sì di Sergio](messaggi/2026-12/20261220-1131-backoffice-opinioni-a-fine-partita-fatte-sul-ramo-d.md) · backoffice · 2026-12-20 11:31 · prodotto · completato
 - [Console, fasi 8 e 9: contenuti (annuncio e immagini) e valute](messaggi/2026-12/20261220-0201-backoffice-console-fasi-8-e-9-contenuti-annuncio-e.md) · backoffice · 2026-12-20 02:01 · backend · completato
@@ -141,8 +142,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Backoffice fase 2: statistiche nella console dai contatori del sito e dal database](messaggi/2026-12/20261219-1828-backoffice-backoffice-fase-2-statistiche-nella-cons.md) · backoffice · 2026-12-19 18:28 · backend, frontend · completato
 - [Tombole regionali: ricerca fatta, si aspetta la scelta di Sergio](messaggi/2026-12/20261219-1827-tombole-regionali-tombole-regionali-ricerca-fatta-si-aspet.md) · tombole-regionali · 2026-12-19 18:27 · gioco, prodotto · completato
 - [Fase 2 del backoffice: statistiche nella console, lette da Analytics Engine e dal database](messaggi/2026-12/20261219-1816-backoffice-fase-2-del-backoffice-statistiche-nella.md) · backoffice · 2026-12-19 18:16 · backend, frontend · completato
-- [Statistiche senza dati personali, informativa, link brevi, anteprima dei link, punti per il legale](messaggi/2026-12/20261219-1754-ripresa-17-12-statistiche-senza-dati-personali-informa.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 195 messaggi
+- [2026-12](messaggi/2026-12/) · 196 messaggi

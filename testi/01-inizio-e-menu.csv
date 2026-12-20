@@ -14,7 +14,7 @@
 01-inizio-e-menu#452a5b78,Inizio e menu,frase,Un momento…,,
 01-inizio-e-menu#83c96810,Inizio e menu,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 01-inizio-e-menu#5756e467,Inizio e menu,titolo,Collega la TV,,titolo: al massimo 3 parole
-01-inizio-e-menu#edc9dc1f,Inizio e menu,frase,<b>Apri prima un tavolo.</b> Poi tocca «Collega la TV» e scrivi il codice {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = schermo | Lascia i segni fra < e > come sono (grassetto, a capo)"
+01-inizio-e-menu#2ef68f72,Inizio e menu,frase,"<b>Apri prima un tavolo.</b> Poi tocca «Collega la TV», poi «La TV mostra un codice?», e scrivi il codice {1}.",,"Lascia {1}: il programma ci mette un valore. {1} = schermo | Lascia i segni fra < e > come sono (grassetto, a capo)"
 01-inizio-e-menu#d139555f,Inizio e menu,etichetta,Gioca,,compare 4 volte
 01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
 01-inizio-e-menu#795cc3f6,Inizio e menu,frase,Sul telefono nuovo c’è scritto {1}.,,Lascia {1}: il programma ci mette un valore. {1} = x.nome

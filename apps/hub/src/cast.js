@@ -183,6 +183,7 @@ export function castHelp(code, why = ''){
       ${code && here.page !== 'tv' ? (here.inPartita
         ? '<button class="btn secondario" type="button" disabled aria-describedby="specchio-perche">Prima finisci la partita</button><p class="nota" id="specchio-perche">Hai già un posto in questa partita. Quando finisce, puoi usare questo schermo come tavolo.</p>'
         : `<button class="btn secondario" type="button" data-act="specchio" data-code="${code}">Usa questo schermo come tavolo</button>`) : ''}
-      <ul class="nota percorsi-tv"><li><span class="dispositivo">iPhone</span>Centro di Controllo › Duplica schermo</li><li><span class="dispositivo">Android</span>Impostazioni rapide › Trasmetti</li></ul></div>`;
+      <ul class="nota percorsi-tv"><li><span class="dispositivo">iPhone</span>Centro di Controllo › Duplica schermo</li><li><span class="dispositivo">Android</span>Impostazioni rapide › Trasmetti</li></ul></div>
+    ${code && here.codiceTv ? `<p class="altri-link"><button class="link" type="button" data-act="codice-tv" data-code="${code}">${ICON.tv}La TV mostra un codice? Scrivilo qui</button></p>` : ''}`;
   if (!d.open) d.showModal();
 }
