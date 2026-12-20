@@ -7,7 +7,7 @@
 // L'arena è solo decorazione: aria-hidden, nessun tocco, nessuna informazione che non sia già sul tavolo.
 import { unaVolta } from './figurine.js';
 
-export const ARENE = ['salotto', 'camino', 'ippodromo', 'banco', 'fiera', 'stalla', 'osteria'];
+export const ARENE = ['salotto', 'camino', 'ippodromo', 'banco', 'fiera', 'stalla', 'osteria', 'cortile', 'studio', 'lavagna', 'albero'];
 
 const INK = '#2A1710';
 
@@ -60,7 +60,30 @@ const OGGETTI = {
       <path d="M38 16 V34" stroke="#8CC47E" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
       <path d="M15.5 60 Q40 52 64.5 60 L65 70 Q64 92 40 92 Q16 92 15 70Z" fill="#E2B865" stroke="${INK}" stroke-width="2.2"/>
       <path d="M20 64 L24 88 M28 61 L30 91 M36 59 L37 92 M44 59 L43 92 M52 61 L50 91 M60 64 L56 88" stroke="#A8762E" stroke-width="2"/>
-      <path d="M16 72 Q40 64 64 72 M18 82 Q40 75 62 82" fill="none" stroke="#A8762E" stroke-width="2"/></g></svg>`,
+      <path d="M16 72 Q40 64 64 72 M18 82 Q40 75 62 82" fill="none" stroke="#A8762E" stroke-width="2"/></g></svg>`,  // l'oca del cortile: saltella e sbatte l'ala a ogni tiro di dadi
+  cortile: `<svg class="ar-oca" viewBox="0 0 96 80"><g class="ar-ocacorpo">
+      <path d="M20 50 Q18 70 44 72 Q72 74 80 56 Q84 44 70 44 L54 46 Q52 30 56 18 Q58 8 48 8 Q38 8 40 20 Q42 34 38 44 Q24 40 20 50Z" fill="#FFF4DC" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M39 13 L28 15 L39 19Z" fill="#F2A33D" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="46" cy="13" r="2" fill="${INK}"/>
+      <path class="ar-ala" d="M40 52 Q52 40 74 48 Q66 62 46 62Z" fill="#E6DDD0" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M40 72 L38 78 M52 73 L52 78" stroke="#F2A33D" stroke-width="3" stroke-linecap="round"/>
+      <path d="M44 24 Q50 30 56 26" fill="none" stroke="#B3261E" stroke-width="3" stroke-linecap="round"/></g></svg>`,
+  // il campanello del presentatore: suona a ogni risposta data
+  studio: `<svg class="ar-campanello" viewBox="0 0 96 80"><g class="ar-onde" fill="none" stroke="#F2C463" stroke-width="3" stroke-linecap="round"><path d="M14 30 Q8 42 14 54"/><path d="M82 30 Q88 42 82 54"/><path d="M6 24 Q-2 42 6 60"/><path d="M90 24 Q98 42 90 60"/></g>
+      <rect x="16" y="64" width="64" height="10" rx="4" fill="#6B3A1E" stroke="${INK}" stroke-width="2.2"/>
+      <path d="M22 64 Q22 32 48 30 Q74 32 74 64Z" fill="#F2C463" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M30 56 Q31 40 44 36" fill="none" stroke="#FFF0B8" stroke-width="3.5" stroke-linecap="round"/>
+      <g class="ar-pulsante"><rect x="44" y="20" width="8" height="11" fill="#B98222" stroke="${INK}" stroke-width="1.8"/><ellipse cx="48" cy="19" rx="9" ry="4" fill="#B3261E" stroke="${INK}" stroke-width="2"/></g></svg>`,
+  // la matita: scrive a ogni lettera nuova
+  lavagna: `<svg class="ar-scrittura" viewBox="0 0 96 80"><path class="ar-riga" d="M8 70 Q20 62 30 70 Q40 78 50 68 Q58 60 66 70" fill="none" stroke="#FFF4DC" stroke-width="3.5" stroke-linecap="round"/>
+      <g class="ar-matita"><path d="M56 62 L84 10 L94 16 L66 68Z" fill="#F2C463" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M84 10 L88 3 L98 9 L94 16Z" fill="#E08A9A" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M56 62 L66 68 L58 76Z" fill="#E9C99A" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M57 72 L58 76 L61 74Z" fill="${INK}"/>
+      <path d="M61 64 L88 13" stroke="#C98A1E" stroke-width="2"/></g></svg>`,
+  // la clessidra del mimo: si gira a ogni turno
+  albero: `<svg class="ar-clessidra" viewBox="0 0 70 96"><g class="ar-vetro">
+      <rect x="6" y="4" width="58" height="9" rx="3" fill="#8A5520" stroke="${INK}" stroke-width="2.2"/><rect x="6" y="83" width="58" height="9" rx="3" fill="#8A5520" stroke="${INK}" stroke-width="2.2"/>
+      <path d="M14 13 Q14 40 32 48 Q14 56 14 83 L56 83 Q56 56 38 48 Q56 40 56 13Z" fill="#DCEAF2" fill-opacity=".55" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M20 22 Q24 38 35 44 Q46 38 50 22Z" fill="#F2C463"/><path d="M35 50 L35 70" stroke="#F2C463" stroke-width="2"/><path d="M18 83 Q35 66 52 83Z" fill="#F2C463"/></g></svg>`,
 };
 
 /** I pezzi fermi di ogni arena (sopra il fondale disegnato dal CSS). */
@@ -81,6 +104,16 @@ const FONDALI = {
   fiera: '<span class="ar-cielo"></span><span class="ar-luminarie ar-cima"></span><span class="ar-tendone ar-sx"></span><span class="ar-tendone ar-dx"></span><span class="ar-banchi"></span>',
   stalla: '<span class="ar-cielo"></span><span class="ar-trave ar-cima"></span><span class="ar-assi ar-sx"></span><span class="ar-assi ar-dx"></span><span class="ar-paglia"></span>',
   osteria: '<span class="ar-travi ar-cima"></span><span class="ar-tovaglia"></span>',
+  cortile: '<span class="ar-colline"></span><span class="ar-festone ar-cima"></span><span class="ar-staccionata"></span>',
+  studio: '<span class="ar-raggi"></span><span class="ar-insegna ar-cima"></span><span class="ar-palco"></span>',
+  lavagna: '<span class="ar-gessetti"></span><span class="ar-cornice ar-cima"></span><span class="ar-cimasa"></span>',
+  albero: `<span class="ar-fiocchi"></span><span class="ar-stelline ar-cima"></span><span class="ar-parquet"></span>
+    <svg class="ar-abete" viewBox="0 0 160 200"><rect x="70" y="170" width="20" height="24" fill="#6B3A1E" stroke="${INK}" stroke-width="3"/>
+      <path d="M80 18 L128 82 L106 82 L144 132 L118 132 L156 176 L4 176 L42 132 L16 132 L54 82 L32 82Z" fill="#2E6B4E" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M44 96 Q80 112 116 92 M30 146 Q80 164 132 142" fill="none" stroke="#F2C463" stroke-width="3"/>
+      <g class="ar-lucine"><circle cx="58" cy="102" r="5" fill="#E0662E"/><circle cx="96" cy="104" r="5" fill="#F2C463"/><circle cx="80" cy="64" r="5" fill="#FFF4DC"/><circle cx="46" cy="150" r="5" fill="#F2C463"/><circle cx="84" cy="156" r="5" fill="#B3261E"/><circle cx="120" cy="148" r="5" fill="#FFF4DC"/></g>
+      <path d="M80 2 L85 14 L98 14 L88 22 L92 34 L80 27 L68 34 L72 22 L62 14 L75 14Z" fill="#F2C463" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="112" y="178" width="28" height="18" rx="2" fill="#B3261E" stroke="${INK}" stroke-width="2.4"/><path d="M126 178 V196 M112 186 H140" stroke="#F2C463" stroke-width="3"/></svg>`,
 };
 
 /** Il momento grande, sopra a tutto ma senza toccare: il sipario che si apre, il fuoco che divampa, il lampo del
@@ -100,7 +133,10 @@ const GRANDI = {
       <ellipse cx="48" cy="108" rx="4" ry="6" fill="${INK}"/><ellipse cx="68" cy="108" rx="4" ry="6" fill="${INK}"/>
       <path d="M48 122 Q58 128 68 122" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
       <circle cx="44" cy="64" r="6" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="72" cy="64" r="6" fill="#fff" stroke="${INK}" stroke-width="2"/>
-      <circle cx="45" cy="65" r="3" fill="${INK}"/><circle cx="71" cy="65" r="3" fill="${INK}"/></svg>`,
+      <circle cx="45" cy="65" r="3" fill="${INK}"/><circle cx="71" cy="65" r="3" fill="${INK}"/></svg>`,  cortile: '<span class="ar-piume"></span>',
+  studio: '<span class="ar-riflettori"></span>',
+  lavagna: '<span class="ar-polvere"></span>',
+  albero: '<span class="ar-accese"></span>',
 };
 
 /**

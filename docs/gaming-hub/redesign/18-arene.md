@@ -3,7 +3,8 @@
 Richiesta di Sergio del 19/12/2026: per i giochi di Natale, che sono giochi a tema, il tavolo diventa un'arena, come
 l'ippodromo del Cavadduzzu. Piano con i disegni nella pagina privata «Le arene dei giochi di Natale»; Sergio ha scelto
 «Sì, parti con le prime tre» (Tombola, Cucù, Cavadduzzu), pubblicate il 19/12; poi «vai avanti» per le quattro
-successive (Sette e mezzo, Mercante in fiera, Asino, Trentuno), fatte la sera del 19/12 e da mostrargli prima di pubblicarle.
+successive (Sette e mezzo, Mercante in fiera, Asino, Trentuno), pubblicate la notte del 19/12 con il suo sì; infine le ultime quattro (Gioco dell'oca, Quiz, Nomi cose città,
+Mimi), pubblicate la notte del 20/12 su sua richiesta («domani mattina devo trovare tutto il lavoro finito»).
 
 ## Regole
 
@@ -31,6 +32,10 @@ successive (Sette e mezzo, Mercante in fiera, Asino, Trentuno), fatte la sera de
 | Mercante in fiera | La fiera: cielo di sera, luminarie in alto, tendoni a righe ai lati, banchi in basso | il martelletto del banditore batte a ogni offerta e a ogni carta estratta | quando si scopre un premio, festa di luci |
 | Asino | La stalla del presepe: cielo stellato, trave, assi di legno ai lati, paglia | la stella cometa brilla quando qualcuno resta senza carte (`view.safe`) | a fine partita l'asinello si affaccia dal bordo in basso a destra |
 | Trentuno | L'osteria: muro d'intonaco, travi scure, tovaglia a quadri in ombra | il fiasco trema quando qualcuno bussa | al trentuno il fiasco salta e il tappo vola (il momento è dentro l'oggetto, `ar-botto`) |
+| Gioco dell'oca | Il cortile: cielo del tramonto, colline, festone di pino, staccionata | l'oca saltella e sbatte l'ala a ogni tiro (`view.last.n`) | all'arrivo, una pioggia di piume |
+| Quiz delle feste | Lo studio televisivo: fondo viola con i fasci di luce, insegna con le lampadine, palco | il campanello suona a ogni risposta data | alla fine, i riflettori |
+| Nomi, cose, città | La lavagna: ardesia con i segni del gesso, cornice di legno, cimasa con i gessetti | la matita scrive a ogni lettera nuova (`view.manche`) | quando qualcuno dice stop (`view.primo`), una nuvola di gesso |
+| Mimi | L'albero di Natale: carta da parati con i fiocchi di neve, stelline, parquet, albero in basso a sinistra | la clessidra si gira a ogni turno di mimo | alla fine si accendono le luci |
 
 Il pezzo in alto di ogni arena porta la classe `ar-cima`: è l'unico che si vede anche sul telefono. Dentro gli SVG le
 misure di `transform` sono unità del disegno (il viewBox), non rem: un `translate(2rem)` su un pezzo dell'SVG porta il
@@ -46,4 +51,4 @@ pezzo fuori dallo schermo.
    `.tv.gioco-<id>.con-arena`.
 4. Prove: una riga in `test/hub/arene.test.mjs`; il film della TV (`FILM=6 node tools/e2e/hub-giochi.mjs <id>`).
 
-Prossime (piano): Quiz, Mimi, Nomi cose città, Gioco dell'oca.
+Tutti gli 11 giochi di Natale hanno la loro arena.

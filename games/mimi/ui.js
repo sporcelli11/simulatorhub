@@ -16,6 +16,7 @@ import { momento, azioni, rigaFine, conta, pedina, tuoTurno, scena, GUARDI, targ
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { tempoDi, mmss, POCO } from './orologio.js';
 import { figurinaUnaVolta, unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { arena } from '../../apps/hub/src/arene.js';
 
 /** I nomi delle squadre: 0 i posti pari (il tondo giallo), 1 i dispari (il quadrato azzurro), come le coppie. */
 export const SQUADRE = Object.freeze(['Gialli', 'Azzurri']);
@@ -111,6 +112,12 @@ export default {
     if (v.phase === 'pronti') return `${tocca(st, v.mimo)} <small>dà il via dal telefono</small>`;
     if (v.phase === 'mima') return `<span class="chi-fa">${segnoMuto(v.squadra)}<span class="chi-fa-testo">Indovinano ${conArticolo(v.squadra)}</span></span> <small>a voce</small>`;
     return '';
+  },
+
+  /** L'arena (arene.js): l'albero di Natale. La clessidra si gira a ogni turno di mimo; alla fine si accendono le luci. */
+  arena(st){
+    const v = st.view;
+    return arena('albero', { mossa: v.phase === 'pronti' || v.phase === 'over' ? null : v.turno, grande: v.phase === 'over' ? 'fine' : null });
   },
 
   table(st){

@@ -3067,3 +3067,13 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `applicaImpostazioni` in `games/catalog.js`); il tavolo rifiuta partite nuove di un gioco in pausa e lascia finire
   quelle in corso. Documento `docs/backoffice/04-giochi.md`. Prove: unità verdi, 67 del database, e2e della console con
   il catalogo del sito. Serve «migra» dopo la pubblicazione. Non verificato sul sito vero.
+
+### Passo 144 · 20/12/2026 notte · Le ultime quattro arene, pubblicate (tombole-regionali)
+
+- Sergio, andando a dormire: «Domani mattina devo trovare tutto il lavoro finito… Non farmi trovare pr o altre modifiche
+  da fare». Fatte e pubblicate le arene di Gioco dell'oca (il cortile), Quiz (lo studio), Nomi cose città (la lavagna) e
+  Mimi (l'albero di Natale). Ora tutti gli 11 giochi di Natale hanno l'arena (`docs/gaming-hub/redesign/18-arene.md`).
+- Prove 1959 verdi; `hub-giochi` verde per i quattro giochi. Schermate in `/mnt/project-files/tombole/arene/`
+  (tv-oca, tv-quiz, tv-nomi-cose-citta, tv-mimi).
+- Non verificato: TV vera, Chromium 94, iPhone, il sito dopo la pubblicazione. Restano (solo se Sergio le chiede):
+  Cucù di Campli, mazzi regionali, Smorfia intera per adulti.
