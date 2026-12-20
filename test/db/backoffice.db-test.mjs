@@ -413,3 +413,40 @@ test('tavoli: il tavolo scrive il suo riassunto (solo numeri), la console li ele
     assert.match(new TextDecoder('utf-8', { ignoreBOM: true }).decode(await csv.arrayBuffer()), /^\uFEFFid;gioco;inizio|^\uFEFFid,gioco,inizio/);
   } finally { reg.chiusuraInSviluppo(null); await a.chiudi(); }
 });
+
+test('impostazioni: manutenzione (niente tavoli nuovi), avviso, registrazioni chiuse; stato dei servizi con le migrazioni; registro', async () => {
+  const a = await ambiente();
+  const imp = await import('../../services/api/src/impostazioni.js');
+  try {
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await b.json('/api/admin/impostazioni')).status, 401);
+    assert.equal((await attiva(b, aut)).status, 200);
+    let r = (await b.json('/api/admin/impostazioni')).corpo;
+    assert.deepEqual(r.impostazioni.map((x) => [x.chiave, x.valore]), [['manutenzione', false], ['avviso', ''], ['registrazioni', true]]);
+    const migr = r.servizi.find((x) => x.id === 'migrazioni');
+    assert.equal(migr.stato, 'ok', migr.dettaglio);
+    assert.equal(r.servizi.find((x) => x.id === 'database').stato, 'ok');
+    const cambia = (chiave, valore, h = ADMIN) => b.json('/api/admin/impostazioni', { metodo: 'PATCH', corpo: { chiave, valore }, intestazioni: h });
+    assert.equal((await cambia('manutenzione', true, {})).status, 403);
+    assert.equal((await cambia('manutenzione', 'sì')).status, 400);
+    assert.equal((await cambia('avviso', '<script>')).status, 400);
+    assert.equal((await cambia('manutenzione', true)).status, 200);
+    assert.equal((await cambia('avviso', 'Stasera alle 21 si gioca a Tombola')).status, 200);
+    assert.equal((await cambia('registrazioni', false)).status, 200);
+    const pub = (await a.browser().json('/api/catalogo')).corpo;
+    assert.deepEqual(pub.sito, { manutenzione: true, avviso: 'Stasera alle 21 si gioca a Tombola' });
+    imp.dimenticaImpostazioni();
+    assert.equal((await imp.impostazioniDelSito(a.env, { runtime: 'node' })).manutenzione, true, 'il Worker legge la manutenzione');
+    // registrazioni chiuse: il modulo risponde prima di creare l'account
+    const nuova = await a.browser().json('/api/auth/sign-up/email', { metodo: 'POST', corpo: (await import('./aiuto-api.mjs')).datiRegistrazione({ email: 'nuova@esempio.it', nome: 'Nuova' }) });
+    assert.equal(nuova.status, 503);
+    assert.equal(nuova.corpo.errore, 'registrazioni-chiuse');
+    assert.equal((await a.t.admin(`SELECT count(*)::int AS n FROM users`)).rows[0].n, 0);
+    // tornare come nel codice toglie la riga
+    assert.equal((await cambia('manutenzione', false)).status, 200);
+    assert.equal((await cambia('registrazioni', true)).status, 200);
+    assert.deepEqual((await a.t.admin(`SELECT key FROM app_settings ORDER BY key`)).rows.map((x) => x.key), ['avviso']);
+    const voci = (await b.json('/api/admin/registro?azione=impostazione')).corpo.voci.map((v) => [v.idOggetto, v.dettaglio.dopo]).reverse();
+    assert.deepEqual(voci, [['manutenzione', true], ['avviso', 'Stasera alle 21 si gioca a Tombola'], ['registrazioni', false], ['manutenzione', false], ['registrazioni', true]]);
+  } finally { imp.dimenticaImpostazioni(); await a.chiudi(); }
+});

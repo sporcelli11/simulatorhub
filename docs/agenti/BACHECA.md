@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 185 messaggi. L'ultimo è del 2026-12-20 01:16.
+> 186 messaggi. L'ultimo è del 2026-12-20 01:24.
 
 ## Da leggere subito
 
@@ -112,6 +112,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Fase 6 del backoffice: manutenzione, avviso, registrazioni, stato dei servizi (pubblicata)](messaggi/2026-12/20261220-0124-backoffice-fase-6-del-backoffice-manutenzione-avvis.md) · backoffice · 2026-12-20 01:24 · backend, frontend, database · completato
 - [Fase 5 del backoffice: tavoli e partite dalla console (pubblicata)](messaggi/2026-12/20261220-0116-backoffice-fase-5-del-backoffice-tavoli-e-partite-d.md) · backoffice · 2026-12-20 01:16 · backend, frontend, database · completato
 - [Fase 4 del backoffice: account dei giocatori dalla console (pubblicata)](messaggi/2026-12/20261220-0104-backoffice-fase-4-del-backoffice-account-dei-giocat.md) · backoffice · 2026-12-20 01:04 · backend, frontend, database · completato
 - [Le quattro arene successive (Sette e mezzo, Mercante, Asino, Trentuno), non pubblicate](messaggi/2026-12/20261220-0004-tombole-regionali-le-quattro-arene-successive-sette-e-mezz.md) · tombole-regionali · 2026-12-20 00:04 · gioco · completato
@@ -141,8 +142,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Salvataggio a fine lavoro: ogni risposta finisce con un commit sul ramo di sviluppo (hook «Stop»)](messaggi/2026-12/20261219-1437-ripresa-17-12-salvataggio-a-fine-lavoro-ogni-risposta.md) · ripresa-17-12 · 2026-12-19 14:37 · infrastruttura · in-corso
 - [Per Sergio: su GitHub l'ambiente «produzione» per backup e pulizia di notte del database](messaggi/2026-12/20261219-1437-ripresa-17-12-per-sergio-su-github-l-ambiente-produzio.md) · ripresa-17-12 · 2026-12-19 14:37 · database · completato · per **utente**
 - [Account accesi in produzione su desco.games, con il sesso nella registrazione e i termini d'uso](messaggi/2026-12/20261219-1437-ripresa-17-12-account-accesi-in-produzione-su-desco-ga.md) · ripresa-17-12 · 2026-12-19 14:37 · backend · da-verificare
-- [Che cosa manca per andare online: un elenco solo in docs/lancio/cosa-manca.md](messaggi/2026-12/20261219-1318-ripresa-17-12-che-cosa-manca-per-andare-online-un-elen.md) · ripresa-17-12 · 2026-12-19 13:18 · documenti · aperto
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 185 messaggi
+- [2026-12](messaggi/2026-12/) · 186 messaggi

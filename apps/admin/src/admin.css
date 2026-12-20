@@ -189,3 +189,5 @@ kbd { font: 600 11px var(--font); padding: 2px 6px; border-radius: 6px; backgrou
 .coppia > span:last-child { text-align: right; overflow-wrap: anywhere; }
 .filtri input[type="search"] { min-width: 260px; }
 @media (max-width: 700px){ .griglia-due { grid-template-columns: 1fr; } }
+.filtri input[aria-label="Avviso in alto sul sito"] { flex: 1; min-width: 280px; }
+.griglia-due > .riquadro { margin: 0; }

@@ -168,6 +168,30 @@ try {
   assert.equal(await tel.evaluate(() => new Promise((ok) => { if (window.__ws.readyState === 3) ok(true); else window.__ws.onclose = () => ok(true); setTimeout(() => ok(window.__ws.readyState === 3), 3000); })), true, 'il telefono è stato chiuso');
   await tel.close();
 
+  passo('impostazioni: avviso e manutenzione si vedono sul sito; stato dei servizi');
+  await page.click('a.voce[data-id="impostazioni"]');
+  await page.getByRole('heading', { name: 'Impostazioni', level: 1 }).waitFor();
+  await page.fill('input[aria-label="Avviso in alto sul sito"]', 'Stasera alle 21 si gioca a Tombola tutti insieme');
+  await page.getByRole('button', { name: 'Salva' }).click();
+  await page.getByText('Avviso salvato.').first().waitFor();
+  await page.getByRole('button', { name: 'Metti in manutenzione' }).click();
+  await page.locator('dialog').getByRole('button', { name: 'Metti in manutenzione' }).click();
+  await page.getByText('Metti in manutenzione: fatto.').waitFor();
+  await page.screenshot({ path: `${OUT}12-impostazioni.png`, fullPage: true });
+  // un browser nuovo: quello di prima ha /api/catalogo nella cache per un minuto (come un visitatore vero)
+  const ctxSito = await browser.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: SCALA, locale: 'it-IT' });
+  const sito = await ctxSito.newPage();
+  await sito.goto(`${SITO}/`);
+  await sito.locator('.striscia-sito', { hasText: 'in manutenzione' }).waitFor({ timeout: 8000 });
+  assert.match(await sito.locator('.striscia-sito').textContent(), /Stasera alle 21/);
+  assert.equal(await sito.evaluate(async () => (await fetch('/api/tavoli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status), 503, 'in manutenzione niente tavoli nuovi');
+  await sito.screenshot({ path: `${OUT}13-striscia-del-sito.png` });
+  await ctxSito.close();
+  await page.getByRole('button', { name: 'Togli la manutenzione' }).click();
+  await page.getByText('Togli la manutenzione: fatto.').waitFor();
+  await page.getByRole('button', { name: 'Togli', exact: true }).click();
+  await page.getByText('Avviso tolto.').waitFor();
+
   passo('sicurezza: accesso aperto e passkey');
   await page.click('a.voce[data-id="sicurezza"]');
   await page.getByRole('heading', { name: 'Sicurezza' }).waitFor();

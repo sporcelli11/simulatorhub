@@ -132,7 +132,7 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
 | 3 | Gestione dei giochi con catalogo dinamico e blocco dei tavoli nuovi | - |
 | 4 | Utenti: elenco, ricerca, scheda, esporta, sospendi, cancella; ospiti a parte ([`05-utenti.md`](05-utenti.md)) | migrazione 0011 |
 | 5 | Tavoli e partite: elenco, stati, chiusura, pulizia ([`06-tavoli.md`](06-tavoli.md)) | migrazione 0012 |
-| 6 | Impostazioni: manutenzione, interruttori graduali, limiti; stato dei servizi | - |
+| 6 | Impostazioni: manutenzione, avviso, registrazioni; stato dei servizi ([`07-impostazioni.md`](07-impostazioni.md)) | migrazione 0013 |
 | 7 | Errori e prestazioni | - |
 | 8 | Contenuti e libreria delle immagini | bucket R2 |
 | 9 | Monetizzazione: viste vere su valute, prodotti, diritti; strutture spente | - |
@@ -157,3 +157,4 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
 - 19/12: fase 3 fatta (giochi: pausa, nascosto, nome, frase, posto, etichetta): [`04-giochi.md`](04-giochi.md).
 - 20/12: fase 4 fatta (account: elenco, scheda, sospensione, uscita, dati, cancellazione): [`05-utenti.md`](05-utenti.md).
 - 20/12: fase 5 fatta (tavoli aperti, chiusura, partite scritte): [`06-tavoli.md`](06-tavoli.md).
+- 20/12: fase 6 fatta (manutenzione, avviso sul sito, registrazioni, stato dei servizi): [`07-impostazioni.md`](07-impostazioni.md).

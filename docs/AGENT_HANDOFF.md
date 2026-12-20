@@ -3081,3 +3081,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   persone, e quando scade o viene chiuso. Sezione «Tavoli e partite»: aperti adesso, numeri di oggi, finiti nelle
   ultime 24 ore, «Chiudi» (il tavolo avvisa e si chiude), partite scritte con filtri e CSV. Documento
   `docs/backoffice/06-tavoli.md`. Prove: unità, database, e2e con un tavolo vero. Serve «migra».
+
+- Passo 145 (20/12, notte). **Backoffice, fase 6: impostazioni e stato dei servizi.** Manutenzione (niente tavoli
+  nuovi, striscia in alto sul sito), avviso in alto sul sito, registrazioni aperte o chiuse; tabella `app_settings`
+  (migrazione 0013), `services/api/src/impostazioni.js`; `/api/catalogo` porta anche `sito` (manutenzione, avviso).
+  Stato dei servizi con le migrazioni mancanti. Ricerca della console (Ctrl K): prima ciò che comincia con le lettere
+  scritte. Documento `docs/backoffice/07-impostazioni.md`. Prove: unità, database, e2e (striscia e 503). Serve «migra».

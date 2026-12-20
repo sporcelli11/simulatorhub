@@ -18,6 +18,7 @@ import { volteCompromessa } from './password.js';
 import { chiaveConto, bloccato, segnaErrore, azzera, contaUso } from './blocco-accessi.js';
 import { prendiPossesso, contoDaLinkPassword, passwordGiusta } from './auth.js';
 import { emailCambiata, leggiGettoneEmail } from './email.js';
+import { leggiImpostazioni } from './impostazioni.js';
 import { anagraficaPulita, erroriAnagrafica, erroreCampo, EMAIL_MAX, PASSWORD_MAX } from '../../../packages/giocatore/src/anagrafica.js';
 
 const BASE = '/api/auth';
@@ -145,6 +146,8 @@ const evento = (kind) => async (c, r) => {
 /** Registrazione: tutti i campi controllati qui (le stesse regole del modulo, anagrafica.js), poi la password. I dati
  * personali e i consensi vanno all'hook che crea l'utente (auth.js), il nome a Better Auth. */
 async function registrazione(c){
+  // registrazioni chiuse dalla console (backoffice, fase 6): chi ha già un account entra come sempre
+  if (!(await leggiImpostazioni(c.servizi.db)).registrazioni) throw errore('registrazioni-chiuse');
   const a = anagraficaPulita(c.corpo), errori = erroriAnagrafica(a);
   const email = erroreCampo('email', c.corpo.email);
   if (email) errori.email = email;

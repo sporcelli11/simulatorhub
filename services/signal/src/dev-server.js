@@ -173,6 +173,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         for await (const chunk of req){ text += chunk; if (text.length > CORPO_TAVOLO_MAX) return sendJson(413, { error: 'troppo-grande' }); }
         const m = leggiModo(text);
         if (m.error) return sendJson(m.status, { error: m.error });
+        if (String(apiEnv.ACCOUNTS || '').trim() === 'accesi' && (await import('../../api/src/impostazioni.js').then((x) => x.impostazioniDelSito(apiEnv, { runtime: 'node' })).catch(() => ({}))).manutenzione === true) return sendJson(503, { error: 'manutenzione' });
         const { apertura } = aperturaTavoli(apiEnv);
         const chi = cookieSessione(req.headers)
           ? await import('../../api/src/sessione-tavolo.js').then((x) => x.utenteDelTavolo(new Request(`http://${req.headers.host}${req.url}`, { headers: new Headers(Object.entries(req.headers).filter(([, v]) => typeof v === 'string')) }), apiEnv, { runtime: 'node', consensi: true })).catch(() => null)

@@ -13,7 +13,8 @@ export const SEZIONI = [
     operazioni: [{ testo: 'Cerca un account' }, { testo: 'Sospendi un account' }, { testo: 'Scarica i dati di un account' }, { testo: 'Cancella un account' }, { testo: 'Scarica gli account (CSV)' }] },
   { id: 'tavoli', titolo: 'Tavoli e partite', segno: '▣', attiva: true, disegna: tavoli,
     operazioni: [{ testo: 'Tavoli aperti adesso' }, { testo: 'Chiudi un tavolo' }, { testo: 'Scarica le partite (CSV)' }] },
-  { id: 'impostazioni', titolo: 'Impostazioni', segno: '⚙', fase: 6 },
+  { id: 'impostazioni', titolo: 'Impostazioni', segno: '⚙', attiva: true, disegna: impostazioniSito,
+    operazioni: [{ testo: 'Metti il sito in manutenzione' }, { testo: 'Scrivi un avviso sul sito' }, { testo: 'Chiudi le registrazioni' }, { testo: 'Stato dei servizi' }] },
   { id: 'errori', titolo: 'Errori', segno: '!', fase: 7 },
   { id: 'contenuti', titolo: 'Contenuti', segno: '▧', fase: 8 },
   { id: 'monetizzazione', titolo: 'Valute e negozio', segno: '◎', fase: 9 },
@@ -533,6 +534,59 @@ async function tavoli(){
       el('div.filtri', {}, selGioco, selGiorni),
       partiteBox,
       el('p.nota', {}, 'Si scrivono solo le partite con almeno un account confermato: le altre si contano in Statistiche, senza dettagli.')));
+}
+
+// --- Impostazioni ----------------------------------------------------------------------------------------------------
+
+const SPIEGA_IMPOSTAZIONI = {
+  manutenzione: { titolo: 'Manutenzione', testo: 'In manutenzione non si aprono tavoli nuovi e il sito mostra una striscia in alto. Chi sta giocando continua.', si: 'Metti in manutenzione', no: 'Togli la manutenzione' },
+  registrazioni: { titolo: 'Registrazioni', testo: 'Quando sono chiuse nessuno apre un account nuovo, né con il modulo né con Google o Apple. Chi ha già un account entra come sempre, e tutti possono giocare come ospiti.', si: 'Riapri le registrazioni', no: 'Chiudi le registrazioni' },
+  avviso: { titolo: 'Avviso in alto sul sito', testo: 'Una frase che vedono tutti, in alto, finché non la togli. Per esempio: «Stasera alle 21 si gioca a Tombola tutti insieme».' },
+};
+const STATI_SERVIZIO = { ok: 'Funziona', attenzione: 'Da guardare', errore: 'Non funziona', spento: 'Spento' };
+
+async function impostazioniSito(){
+  const corpo = el('div');
+  const salva = async (chiave, valore, messaggio) => {
+    try { await api('/api/admin/impostazioni', { metodo: 'PATCH', corpo: { chiave, valore } }); avviso(messaggio); }
+    catch (e){ avviso(testoErrore(e), 'errore'); }
+    await carica();
+  };
+  async function carica(){
+    let r;
+    try { r = await api('/api/admin/impostazioni'); } catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); return; }
+    const v = Object.fromEntries(r.impostazioni.map((x) => [x.chiave, x]));
+    const interruttore = (chiave) => {
+      const d = SPIEGA_IMPOSTAZIONI[chiave], acceso = v[chiave].valore === true;
+      const etichetta = chiave === 'manutenzione' ? (acceso ? 'In manutenzione' : 'Aperto') : (acceso ? 'Aperte' : 'Chiuse');
+      const azione = chiave === 'manutenzione' ? (acceso ? d.no : d.si) : (acceso ? d.no : d.si);
+      const pericolo = chiave === 'manutenzione' ? !acceso : acceso;
+      return el('section.riquadro', {},
+        el('div.riquadro-testa', {}, el('h2', {}, d.titolo), el(`span.stato.${(chiave === 'manutenzione' ? acceso : !acceso) ? 'rifiutato' : 'ok'}`, {}, etichetta)),
+        el('p', {}, d.testo),
+        el('div.azioni', {}, el(`button.btn${pericolo ? '.pericolo' : ''}`, { type: 'button', on: { click: async () => {
+          if (pericolo && !(await conferma({ titolo: `${azione}?`, testo: d.testo, azione }))) return;
+          await salva(chiave, !acceso, `${azione}: fatto. Sul sito si vede entro un minuto.`);
+        } } }, azione)));
+    };
+    const testo = el('input.campo', { type: 'text', maxLength: v.avviso.max, value: v.avviso.valore, placeholder: 'Nessun avviso', 'aria-label': 'Avviso in alto sul sito' });
+    const servizi = el('section.riquadro', {}, el('h2', {}, 'Stato dei servizi'),
+      tabella([
+        { titolo: 'Servizio', valore: (x) => el('strong', {}, x.nome) },
+        { titolo: 'Stato', valore: (x) => el(`span.stato.${x.stato === 'ok' ? 'ok' : x.stato === 'errore' ? 'errore' : 'rifiutato'}`, {}, STATI_SERVIZIO[x.stato] || x.stato) },
+        { titolo: 'Dettaglio', valore: (x) => x.dettaglio, classe: 'tenue' },
+      ], r.servizi),
+      el('p.nota', {}, 'Nessun segreto qui: solo se c’è e se funziona.'));
+    corpo.replaceChildren(
+      el('div.griglia-due', {}, interruttore('manutenzione'), interruttore('registrazioni')),
+      el('section.riquadro', {}, el('h2', {}, SPIEGA_IMPOSTAZIONI.avviso.titolo), el('p', {}, SPIEGA_IMPOSTAZIONI.avviso.testo),
+        el('div.filtri', {}, testo,
+          el('button.btn', { type: 'button', on: { click: () => salva('avviso', testo.value.trim(), testo.value.trim() ? 'Avviso salvato. Sul sito si vede entro un minuto.' : 'Avviso tolto.') } }, 'Salva'),
+          v.avviso.valore ? el('button.btn.secondario', { type: 'button', on: { click: () => salva('avviso', '', 'Avviso tolto.') } }, 'Togli') : null)),
+      servizi);
+  }
+  await carica();
+  return el('div.blocco', {}, testa('Impostazioni', 'Che cosa vale per tutto il sito, e se i servizi funzionano.'), corpo);
 }
 
 // --- Registro --------------------------------------------------------------------------------------------------------
