@@ -18,6 +18,12 @@ export function largo(win = globalThis){
   try { return !!win.matchMedia?.(`(min-width: ${LARGO}px)`).matches; } catch { return false; }
 }
 
+/** La classe «largo» sulla radice (html): le regole larghe delle pagine fuori dal menu (il tavolo prima del «Via!»,
+ *  la partita sul computer) la usano, così un browser di TV largo non le prende mai. */
+export function segnaLargo(doc = globalThis.document){
+  doc?.documentElement?.classList.toggle('largo', largo());
+}
+
 /** Quale voce è accesa per la rotta del menu. */
 export function voceAccesa(r){
   if (r.view === 'inizio') return 'inizio';
@@ -53,6 +59,8 @@ export function latoHTML(r, { profilo = ['#/cammino', 'I tuoi progressi'] } = {}
  *  (.inizio …, .catalogo …) valgono anche per lui. Una pagina senza quel div resta com'è. */
 export function conLato(html, aside){
   const m = /<div class="pagina( [^"]*)?"[^>]*>/.exec(html);
+  // una pagina che è tutta un <main class="pagina …"> (I tuoi progressi): il menu le va intorno
+  if (!m && /^\s*<main class="pagina[ "]/.test(html)) return `<div class="pagina con-lato">${aside}<div class="lato-corpo">${html}</div></div>`;
   if (!m) return html;
   const aperto = m[0].replace('class="pagina', 'class="pagina con-lato');
   return `${html.slice(0, m.index)}${aperto}${aside}<div class="lato-corpo">${html.slice(m.index + m[0].length).replace(/<\/div>\s*$/, '')}</div></div>`;

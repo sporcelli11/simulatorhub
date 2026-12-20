@@ -26,7 +26,7 @@ const parole = (html) => visibile(html).split(/\s+/).filter((t) => /\p{L}/u.test
 test('dove si vede il tavolo (studio «Dove e contro chi»): questo telefono o la TV; «Collega la TV» tratteggiata finché non c\'è, poi «TV collegata»', () => {
   const tel = salotto({ n: 1 }, 'telefoni');
   assert.match(tel, /<section class="sezione dove-tavolo" aria-labelledby="sz-dove"><div class="sezione-testa"><h2 class="sezione-titolo" id="sz-dove">Dove si vede il tavolo<\/h2>/, 'una sezione con il suo titolo (ordine delle schermate, 09/12)');
-  assert.match(tel, /class="pillola" role="radio" aria-checked="true" data-act="dove" data-val="telefono">[\s\S]*?<span>Questo telefono<\/span>/);
+  assert.match(tel, /class="pillola" role="radio" aria-checked="true" data-act="dove" data-val="telefono">[\s\S]*?<span class="nome-telefono">Questo telefono<\/span><span class="nome-computer">Questo computer<\/span>/);
   assert.match(tel, /class="pillola" role="radio" aria-checked="false" data-act="dove" data-val="tv">[\s\S]*?<span>Collega la TV<\/span>/);
   assert.ok(!/tel-tv|btn-tv|data-act="cast"/.test(tel), 'niente «Collega la TV» a parte: la TV si sceglie qui');
   const attesa = salotto({ n: 1 }, 'tv');
@@ -265,7 +265,8 @@ function tavoloDi(n, { game = 'briscola', bot = 0, via = 0, tv = 0 } = {}){
 function paroleSenzaNomi(html, st){
   const tolti = new Set(st.table.members.flatMap((m) => [...m.name.split(' '), m.name[0]]));
   // le scelte della partita in vista (G18) sono valori («Al meglio di 3»), non contano come i numeri con l'icona
-  return parole(html.replace(/<span class="persona-segno[^"]*"[^>]*><span>[^<]*<\/span><\/span>/g, ' ').replace(/<div class="scelte-rapide[^"]*"[\s\S]*?<\/div>/g, ' ').replace(/<h2 class="sezione-titolo"[^>]*>[\s\S]*?<\/h2>/g, ' ')).filter((w) => !tolti.has(w));
+  // «Questo computer» e «Questo telefono» sono la stessa pillola: se ne vede una sola (lato.css, html.largo)
+  return parole(html.replace(/<span class="nome-computer">[^<]*<\/span>/g, ' ').replace(/<span class="persona-segno[^"]*"[^>]*><span>[^<]*<\/span><\/span>/g, ' ').replace(/<div class="scelte-rapide[^"]*"[\s\S]*?<\/div>/g, ' ').replace(/<h2 class="sezione-titolo"[^>]*>[\s\S]*?<\/h2>/g, ' ')).filter((w) => !tolti.has(w));
 }
 test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 20 parole', () => {
   for (const [n, game, modo, x] of [[5, 'briscola', 'tv'], [5, 'briscola', 'telefoni'], [7, 'briscola', 'tv'], [7, 'scopone', 'tv'], [8, 'briscola', 'tv'],

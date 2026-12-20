@@ -90,7 +90,7 @@ import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast,
 import { hostSito } from './indirizzo.js';
 import { cambiaSchermoIntero } from './schermo-intero.js';
 import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello, vocePropria } from './menu.js';
-import { largo as schermoLargo, latoHTML, conLato, LARGO, FILTRI_LATO } from './lato.js';
+import { largo as schermoLargo, latoHTML, conLato, LARGO, FILTRI_LATO, segnaLargo } from './lato.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
 import { scelteTavolo } from './regole.js';
@@ -269,7 +269,8 @@ function renderMenu(r){
 }
 // lo schermo che passa sopra o sotto LARGO (la finestra del computer allargata o stretta): la pagina del menu si rifà
 try {
-  matchMedia(`(min-width: ${LARGO}px)`).addEventListener?.('change', () => { const r = route(); if (r.page === 'menu'){ screenKey = ''; renderMenu(r); } });
+  segnaLargo();
+  matchMedia(`(min-width: ${LARGO}px)`).addEventListener?.('change', () => { segnaLargo(); const r = route(); if (r.page === 'menu'){ screenKey = ''; renderMenu(r); } });
 } catch { /* browser vecchio: resta la pagina com'era */ }
 /** Apre un tavolo nuovo e ci entra. extra: { game?, modo?: 'tv' | 'telefoni' (dove si vede il tavolo, di base questo
  *  telefono), contro?: 'amici' | 'computer', solo?: { posti, livello } (i computer da sedere subito), lega? }

@@ -646,3 +646,9 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Regola**: una pagina nuova del menu riceve il menu da sola (`conLato` in `renderMenu`); le sue regole larghe stanno
   in `@media (min-width: 1100px)` con `.con-lato` davanti. Niente doppioni: sul largo l'Inizio non disegna codice, tondi
   e pulsante della TV.
+- **Seconda parte (20/12, richiesta di Sergio: «adattare tutte le pagine e schermate di tutti i giochi»)**: sul computer
+  largo la radice ha la classe `largo` (`segnaLargo`, lato.js). Il tavolo prima del «Via!» va su due colonne (giocatori
+  a sinistra; regole, «Dove si vede il tavolo» e «Via!» a destra) e la pillola dice «Questo computer». In partita i
+  pulsanti sotto la mano stanno in 46rem al centro, non da un bordo all'altro. Regole su due colonne, Come funziona
+  con passi e domande affiancati, I tuoi progressi largo con sei traguardi per riga (il menu a sinistra anche qui), le
+  leghe al centro. Le 26 partite contro il computer sono state guardate a 1600×900: il tavolo era già largo.

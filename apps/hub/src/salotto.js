@@ -165,7 +165,7 @@ const LIVELLO = { facile: 'Facile', normale: 'Normale', bravo: 'Bravo' };
 export function doveHTML({ tv = false, tvOk = false } = {}){
   const su = tv || tvOk, attesa = tv && !tvOk;
   return sezioneHTML('dove', 'Dove si vede il tavolo', `<div class="pillole" role="radiogroup" aria-labelledby="sz-dove">
-      <button type="button" class="pillola" role="radio" aria-checked="${!su}" data-act="dove" data-val="telefono">${ICON.telefono}<span>Questo telefono</span></button>
+      <button type="button" class="pillola" role="radio" aria-checked="${!su}" data-act="dove" data-val="telefono">${ICON.telefono}<span class="nome-telefono">Questo telefono</span><span class="nome-computer">Questo computer</span></button>
       <button type="button" class="pillola${attesa ? ' da-collegare' : ''}" role="radio" aria-checked="${su}" data-act="dove" data-val="tv">${ICON.tv}<span>${tvOk ? 'TV collegata' : 'Collega la TV'}</span>${attesa ? soloVoce(': non collegata, tocca per collegarla') : ''}</button></div>`, { classe: 'dove-tavolo' });
 }
 /** Le due coppie viste da chi guarda (backlog 3): «Noi» è la coppia di chi guarda (se non è in una coppia, la prima),
@@ -196,7 +196,7 @@ const contaParole = (testo) => String(testo).split(/\s+/).filter((t) => /\p{L}/u
  *  «Regole», «Dove si vede il tavolo»: ordinano la schermata, non spiegano; ordine delle schermate, 09/12). html: un pezzo
  *  del tavolo; st: lo stato (i nomi). → numero */
 export function paroleTavolo(html, st){
-  let t = ` ${testoVisibile(String(html).replace(/<span class="persona-segno[^"]*"[^>]*>[\s\S]*?<\/span><\/span>/g, ' ').replace(/<span class="testa-codice">[\s\S]*?<\/span><\/span>/g, ' ').replace(/<div class="scelte-rapide[^"]*"[\s\S]*?<\/div>/g, ' ').replace(/<h2 class="sezione-titolo"[^>]*>[\s\S]*?<\/h2>/g, ' '))} `;
+  let t = ` ${testoVisibile(String(html).replace(/<span class="nome-computer">[^<]*<\/span>/g, ' ').replace(/<span class="persona-segno[^"]*"[^>]*>[\s\S]*?<\/span><\/span>/g, ' ').replace(/<span class="testa-codice">[\s\S]*?<\/span><\/span>/g, ' ').replace(/<div class="scelte-rapide[^"]*"[\s\S]*?<\/div>/g, ' ').replace(/<h2 class="sezione-titolo"[^>]*>[\s\S]*?<\/h2>/g, ' '))} `;
   const via = (x) => { if (x) t = t.replace(new RegExp(`(?<=\\s)${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s)`, 'g'), ' '); };
   for (const m of st.table.members){ via(esc(m.name)); via(esc((m.name[0] || '').toUpperCase())); }
   return contaParole(t);

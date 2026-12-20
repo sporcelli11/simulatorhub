@@ -3120,3 +3120,12 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   circolo e per motivo, livelli, traguardi, prodotti e diritti; negozio, acquisti, abbonamenti e pubblicità scritti come
   spenti. Nessun pagamento, nemmeno di prova, e nessuna rotta che cambia valute (una prova lo controlla). Documento
   `docs/backoffice/10-valute.md`. Con questa fase le nove fasi del piano sono fatte.
+
+- Passo 149 (20/12, giorno). **Desco sul computer, tutte le pagine (G30, seconda parte).** Sergio: la versione per il
+  computer copriva solo l'Inizio. Inventario a 1600×900 di 26 partite, del tavolo prima del «Via!» e di 16 pagine del
+  menu. Fatti: tavolo prima del «Via!» su due colonne con «Questo computer»; pulsanti della partita in 46rem; regole
+  su due colonne; Come funziona affiancato; I tuoi progressi con il menu a sinistra (`conLato` ora accetta anche una
+  pagina `<main class="pagina">`); leghe al centro. Tutto in `apps/hub/src/lato.css` sotto `@media (min-width: 1100px)`,
+  mai sulla TV. Non fatti: «Collega la TV» (#/collega, pagina del telefono) e i moduli dell'account, che restano una
+  colonna come in ogni sito. Mercante in rete, Nomi cose città e Mimì non partono senza persone: non guardati in partita.
+
