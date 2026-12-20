@@ -3134,3 +3134,13 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `apps/hub/src/opinione.js`, aggancio in `main.js` a fine partita). `POST /api/opinioni` senza dati su chi la manda,
   frase ripulita (tabella `feedback`, migrazione 0016, 365 giorni). Sezione «Opinioni» nella console con filtri, CSV e
   «Togli». Documento `docs/backoffice/11-opinioni.md`. Da pubblicare solo con il sì di Sergio; poi «migra».
+
+- Passo 150 (20/12, notte). **Quiz delle feste: categorie, tempo, velocità, spareggio** (richiesta di Sergio). Opzioni
+  nuove: «Quali domande?» (tutte o uno di cinque argomenti; `CATEGORIE` in `games/quiz/domande.js`, 17 domande nuove,
+  ogni argomento almeno 23), «Quanto tempo per rispondere?» (10/20/30 s, di solito 20, o senza fretta; conto alla
+  rovescia locale in `games/quiz/orologio.js`, allo scadere il telefono che ha «chiudi» la manda da sé), «Chi risponde
+  prima prende di più?» (3/2/1 punti per l'ordine di arrivo delle risposte giuste) e «Spareggio se i primi sono pari?»
+  (fino a 3 domande per i soli pari, vince chi indovina per primo). Il computer «pensa» 3,5-7 s (hook facoltativo
+  `rules.pensa` letto da `scheduleBot` in `services/table/src/table.js`). Idee per dopo prese da «Sapere è potere»:
+  `docs/gaming-hub/quiz/idee-dai-quiz-da-salotto.md`. Prove verdi (quiz 23); partita vera nel browser con TV e telefoni.
+  Non verificato su telefoni e TV veri. Da pubblicare solo con il sì di Sergio.

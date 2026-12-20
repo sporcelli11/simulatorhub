@@ -160,7 +160,7 @@ export default {
   },
 
   /** TV, in alto: «domanda 3 di 10»; allo spareggio, «spareggio». */
-  avanza(st){ return [st.view.spareggio ? conta('giro', 'Spareggio', 'Spareggio') : domandaN(st.view)]; },
+  avanza(st){ return [st.view.spareggio ? conta('giro', 'Spareggio', 'Spareggio', { parola: '' }) : domandaN(st.view)]; },
 
   /** TV, in basso. Domanda aperta: «Rispondete dal telefono <small>3 di 6</small>»; quando ne mancano uno o due (e
    *  qualcuno ha già risposto) chi manca: «Manca Bruno <small>5 di 6</small>». Primo tempo della scoperta: «Tutti hanno
@@ -204,7 +204,7 @@ export default {
     const scaduto = !chiusa && !v.svela && tempoDi(st).scaduto;
     const pulsanti = v.risposte.map((t, i) => {
       const m = scaduto ? null : mossa(st, 'rispondi', i);
-      const stato = chiusa ? (i === v.giusta ? ' qz-giusta' : i === mia ? ' qz-errata' : ' qz-spenta') : i === mia ? ' qz-scelta' : mia != null ? ' qz-spenta' : '';
+      const stato = chiusa ? (i === v.giusta ? ' qz-giusta' : i === mia ? ' qz-errata' : ' qz-spenta') : i === mia ? ' qz-scelta' : mia != null || fuori ? ' qz-spenta' : '';
       const segno = chiusa && i === v.giusta ? icona('spunta') : chiusa && i === mia ? icona('chiudi') : '';
       const voce = chiusa ? (i === v.giusta ? ', giusta' : i === mia ? ', la tua, sbagliata' : '') : i === mia ? ', la tua' : '';
       const dentro = `<span class="qz-lettera" aria-hidden="true">${LETTERE[i]}</span><span class="qz-btn-testo">${esc(t)}${soloVoce(voce)}</span>${segno ? `<span class="qz-btn-segno" aria-hidden="true">${segno}</span>` : ''}`;
