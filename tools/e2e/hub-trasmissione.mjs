@@ -261,7 +261,9 @@ try {
   assert.equal(await schermo.locator('.inizio .inizio-promessa').count(), 0);
   assert.equal((await schermo.innerText('.inizio [data-act="schermo-tavolo"] span:not(.solo-voce)')).trim(), 'Usa questo schermo come TV');
   await schermo.focus('.inizio .gioca-home');
-  for (let i = 0; i < 4 && !await schermo.evaluate(() => document.activeElement?.dataset.act === 'schermo-tavolo'); i++) await schermo.keyboard.press('ArrowDown');
+  // sul computer largo (lato.js) codice e pulsante stanno in fondo al menu a sinistra, subito prima di «Gioca»: su
+  const freccia = await schermo.evaluate(() => document.querySelector('.lato') ? 'ArrowUp' : 'ArrowDown');
+  for (let i = 0; i < 4 && !await schermo.evaluate(() => document.activeElement?.dataset.act === 'schermo-tavolo'); i++) await schermo.keyboard.press(freccia);
   assert.equal(await schermo.evaluate(() => document.activeElement?.dataset.act), 'schermo-tavolo', 'con le frecce del telecomando si arriva al pulsante, anche passando dal codice');
   await schermo.screenshot({ path: `${OUT}tx-05-inizio-schermo.png` });
   await schermo.keyboard.press('Enter');

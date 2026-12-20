@@ -3067,3 +3067,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `applicaImpostazioni` in `games/catalog.js`); il tavolo rifiuta partite nuove di un gioco in pausa e lascia finire
   quelle in corso. Documento `docs/backoffice/04-giochi.md`. Prove: unità verdi, 67 del database, e2e della console con
   il catalogo del sito. Serve «migra» dopo la pubblicazione. Non verificato sul sito vero.
+- Passo 140 (20/12, notte). **Desco sul computer, proposta B (G30).** Da 1100 px in su, fuori dalla TV, menu fisso a
+  sinistra in tutte le pagine del menu (`lato.js`, `lato.css`, `conLato` in `renderMenu`); filtri come rotte
+  `#/gioca/<filtro>`; Inizio largo con banda e due scaffali di sei; catalogo senza chip; scheda con «Gioca» in un
+  pannello. Prove: `test/hub/lato.test.mjs`, unità verdi, `e2e:hub` (in `hub-trasmissione` sul largo le frecce vanno su
+  verso il pulsante della TV). Non verificato: TV vera con browser non riconosciuto come TV, iPhone/iPad in orizzontale
+  oltre 1100 px (vedono il menu), Chromium 94.

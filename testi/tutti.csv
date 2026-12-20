@@ -9,7 +9,7 @@
 01-inizio-e-menu#054e1e66,Inizio e menu,avviso,gioca il computer,,
 01-inizio-e-menu#41c3ca6d,Inizio e menu,frase,Solo chi ha aperto il tavolo collega la TV.,,compare 2 volte
 01-inizio-e-menu#b190d61b,Inizio e menu,avviso,TV collegata,,
-01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 9 volte
+01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 10 volte
 01-inizio-e-menu#452a5b78,Inizio e menu,frase,Un momento…,,
 01-inizio-e-menu#83c96810,Inizio e menu,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 01-inizio-e-menu#5756e467,Inizio e menu,titolo,Collega la TV,,titolo: al massimo 3 parole
@@ -67,29 +67,29 @@
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
+01-inizio-e-menu#c7073b6b,Inizio e menu,domanda,Hai un codice?,,
+01-inizio-e-menu#b7584daa,Inizio e menu,frase,Usa questo schermo come TV,,
 01-inizio-e-menu#651f0f8d,Inizio e menu,etichetta,I tuoi progressi,,compare 2 volte
 01-inizio-e-menu#afedc6c9,Inizio e menu,etichetta,Profilo,,compare 2 volte
 01-inizio-e-menu#98745f5d,Inizio e menu,etichetta,Accedi,,compare 2 volte
 01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
 01-inizio-e-menu#6125bae0,Inizio e menu,etichetta,Tutti i giochi,,compare 3 volte
-01-inizio-e-menu#50b307c4,Inizio e menu,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#b7584daa,Inizio e menu,frase,Usa questo schermo come TV,,
-01-inizio-e-menu#cf01481f,Inizio e menu,etichetta,Privacy,,
-01-inizio-e-menu#e4f81994,Inizio e menu,etichetta,Cookie,,
-01-inizio-e-menu#b7cf918a,Inizio e menu,etichetta,Termini,,compare 2 volte
+01-inizio-e-menu#148ba18e,Inizio e menu,etichetta,Tutti,,compare 2 volte
 01-inizio-e-menu#71b16808,Inizio e menu,voce per lettore di schermo,{1}{2}torna al tavolo,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tg ? `${tg.name} ` : '' · {2} = CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : '' | si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#cf01481f,Inizio e menu,etichetta,Privacy,,compare 2 volte
+01-inizio-e-menu#e4f81994,Inizio e menu,etichetta,Cookie,,compare 2 volte
+01-inizio-e-menu#b7cf918a,Inizio e menu,etichetta,Termini,,compare 3 volte
+01-inizio-e-menu#50b307c4,Inizio e menu,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4ea83533,Inizio e menu,etichetta,Leghe tra amici,,
 01-inizio-e-menu#50cba09d,Inizio e menu,etichetta,Come funziona,,compare 2 volte
-01-inizio-e-menu#c7073b6b,Inizio e menu,domanda,Hai un codice?,,
 01-inizio-e-menu#e98328b8,Inizio e menu,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#d74a4f34,Inizio e menu,etichetta,Entra,,
-01-inizio-e-menu#148ba18e,Inizio e menu,etichetta,Tutti,,
 01-inizio-e-menu#9e309749,Inizio e menu,etichetta,In due,,
 01-inizio-e-menu#29321141,Inizio e menu,etichetta,In tanti,,
 01-inizio-e-menu#7153f16c,Inizio e menu,etichetta,Veloci,,
-01-inizio-e-menu#a4dfeabb,Inizio e menu,voce per lettore di schermo,Filtra i giochi,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4cebdba0,Inizio e menu,frase,Non ci sono giochi con questi filtri.,,
 01-inizio-e-menu#9a2ae0c8,Inizio e menu,etichetta,Scegli il gioco,,compare 2 volte
+01-inizio-e-menu#a4dfeabb,Inizio e menu,voce per lettore di schermo,Filtra i giochi,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#a91fc0cd,Inizio e menu,voce per lettore di schermo,Gioca a {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 01-inizio-e-menu#a4af3cf0,Inizio e menu,etichetta,Come si gioca,,
 01-inizio-e-menu#0ddcaff4,Inizio e menu,voce per lettore di schermo,Tutte le regole di {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
@@ -1206,7 +1206,7 @@
 09-altre-schermate#62297484,Altro · abbina,frase,Il codice non arriva. Riprovo tra poco.,,
 09-altre-schermate#01e6e476,Altro · abbina,etichetta,Codice della TV: {1},,Lascia {1}: il programma ci mette un valore. {1} = c.split('').join(' ')
 09-altre-schermate#30ec6684,Altro · abbina,frase,Il codice arriva tra un momento.,,
-09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,
+09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,compare 2 volte
 09-altre-schermate#cf375f17,Altro · abbina,titolo,Collega questa TV,,titolo: al massimo 3 parole
 09-altre-schermate#f1df0979,Altro · abbina,frase,Sul telefono di chi ha aperto il tavolo tocca «Collega la TV» e scrivi questo codice.,,
 09-altre-schermate#e31c5723,Altro · abbina,voce per lettore di schermo,Codice QR per collegare la TV,,"si sente, non si vede: parole intere, niente sigle"
@@ -1228,8 +1228,21 @@
 09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,
 09-altre-schermate#9e67d322,Altro · info,etichetta,Spiega: {1},,Lascia {1}: il programma ci mette un valore. {1} = di
 09-altre-schermate#85c0cbda,Altro · info,etichetta,Spiega,,
+09-altre-schermate#7e3640ea,Altro · lato,etichetta,Natale,,
+09-altre-schermate#9e309749,Altro · lato,etichetta,In due,,
+09-altre-schermate#29321141,Altro · lato,etichetta,In tanti,,
+09-altre-schermate#7153f16c,Altro · lato,etichetta,Veloci,,
+09-altre-schermate#651f0f8d,Altro · lato,etichetta,I tuoi progressi,,
+09-altre-schermate#7a92f3b7,Altro · lato,voce per lettore di schermo,Menu di Desco,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#50b307c4,Altro · lato,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#a46c4d06,Altro · lato,voce per lettore di schermo,Pagine,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#3ad7b39e,Altro · lato,etichetta,Scegli per,,
+09-altre-schermate#b44892b7,Altro · lato,etichetta,Tu,,compare 3 volte
+09-altre-schermate#2a050b31,Altro · lato,etichetta,Inizio,,
+09-altre-schermate#6125bae0,Altro · lato,etichetta,Tutti i giochi,,
+09-altre-schermate#4ea83533,Altro · lato,etichetta,Leghe tra amici,,
+09-altre-schermate#50cba09d,Altro · lato,etichetta,Come funziona,,
 09-altre-schermate#0b4a5e63,Altro · posti,frase,Tocca un nome per vedere i conti di tutti.,,
-09-altre-schermate#b44892b7,Altro · prova-tavolo,nome,Tu,,compare 2 volte
 09-altre-schermate#636e6cf3,Altro · prova-tavolo,errore,giro di prova: {1},,Lascia {1}: il programma ci mette un valore. {1} = msg.t | DA CONTROLLARE: forse non è un testo che si vede
 09-altre-schermate#34bc51ea,Altro · prova-tavolo,etichetta,Nonna Ada,,
 09-altre-schermate#9c934e4f,Altro · prova-tavolo,etichetta,Zio Pino,,

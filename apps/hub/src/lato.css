@@ -1,0 +1,80 @@
+/* Desco sul computer: il menu a sinistra (lato.js, proposta B scelta da Sergio il 19/12/2026). C'è solo da 1100 px in
+   su e mai sulla TV (lo decide lato.js, che non lo disegna). Sotto i 1100 px, se resta per un attimo prima che la pagina
+   si rifaccia, si nasconde. Niente nesting, :has o color-mix: lo stesso CSS va sui browser delle TV (Chromium 94). */
+.lato { display: none; }
+@media (min-width: 1100px) {
+  .pagina.con-lato { display: grid; grid-template-columns: 17rem minmax(0, 1fr); align-items: start; }
+  .lato { position: sticky; top: 0; display: flex; flex-direction: column; gap: .25rem; height: 100vh; overflow-y: auto; padding: 1.25rem 1rem;
+    background: rgba(0, 0, 0, .22); box-shadow: inset -1px 0 0 var(--linea); scrollbar-width: thin; }
+  .lato-marchio { display: flex; align-items: center; gap: .75rem; min-height: var(--bersaglio); padding: 0 .5rem 1rem; color: var(--testo); text-decoration: none; }
+  .lato-marchio .marchio-tondo { flex: none; }
+  .lato-nome { font: var(--peso-titolo) 1.75rem/1 var(--font-titoli); }
+  .lato-nav { display: flex; flex-direction: column; gap: .125rem; }
+  .lato-voce { display: flex; align-items: center; gap: .75rem; min-height: var(--bersaglio); padding: 0 .875rem; border-radius: .75rem;
+    color: var(--testo); font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); text-decoration: none; }
+  .lato-voce:hover { background: rgba(255, 248, 234, .07); }
+  .lato-voce:focus-visible { outline: 3px solid var(--fuoco); outline-offset: 2px; }
+  /* la voce della pagina in cui sei: l'oro della scelta fatta (15 §5) */
+  .lato-voce.su { background: var(--marca); color: var(--su-marca); }
+  .lato-ico { display: grid; place-items: center; width: 1.375rem; height: 1.375rem; flex: none; }
+  .lato-ico .ico, .lato-ico svg { width: 1.375rem; height: 1.375rem; }
+  .lato-voce:not(.su) .lato-ico { color: var(--oro-300); }
+  .lato-gruppo { margin: .875rem .875rem .25rem; color: var(--testo-2); font: var(--peso-testo) var(--fs-1)/1.2 var(--font-testi); }
+  /* in fondo: «Hai un codice?» e «Usa questo schermo come TV» */
+  .lato-fondo { display: flex; flex-direction: column; gap: .5rem; margin-top: auto; padding: 1rem .25rem 0; border-top: 1px solid var(--linea); }
+  .lato .codice { justify-items: stretch; padding-top: 0; }
+  .lato .codice-etichetta { text-align: left; }
+  .lato .codice-riga { flex-direction: column; align-items: stretch; }
+  .lato .caselle { justify-content: space-between; gap: .375rem; }
+  .lato .casella { width: 2.5rem; }
+  .lato .entra-codice { width: 100%; }
+  .lato .schermo-tavolo { justify-content: flex-start; padding-left: 0; padding-right: 0; text-align: left; }
+
+  /* il resto della pagina, a destra del menu */
+  .con-lato .lato-corpo { min-width: 0; }
+  .con-lato header.barra { max-width: 80rem; padding-left: 2.75rem; padding-right: 2.75rem; }
+  .con-lato .contenuto { max-width: 80rem; padding-left: 2.75rem; padding-right: 2.75rem; }
+  .con-lato .contenuto.stretto { max-width: calc(36rem + 5.5rem); }
+  .con-lato .griglia { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 1rem; }
+  .con-lato .gioco-fascia { height: 7rem; }
+
+  /* Inizio: la banda con il motto, «Gioca» e il disegno; sotto due scaffali di sei, su tutta la larghezza */
+  .inizio.largo .inizio-corpo { display: block; max-width: 80rem; padding-top: 1.75rem; }
+  .banda-inizio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: center; gap: 2rem; padding: 2.25rem 2.75rem;
+    border-radius: 1.75rem; background: radial-gradient(120% 140% at 85% 30%, var(--verde-700), var(--verde-900)); box-shadow: inset 0 0 0 1px var(--linea); }
+  .banda-testo { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+  /* il nome è già nel menu a sinistra: qui resta per chi legge con la voce, e il motto fa da titolo */
+  .banda-testo .nome-benvenuto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .banda-testo .motto { margin: 0; text-align: left; color: var(--testo); font-size: clamp(2.5rem, 3.6vw, 3.5rem); line-height: 1.05; }
+  .banda-testo .motto span { white-space: normal; }
+  .banda-testo a.bt.gioca-home { align-self: flex-start; width: 19rem; }
+  .banda-inizio .scena-benvenuto { margin: 1.75rem auto; transform: scale(1.35); }
+  .inizio.largo .striscia { width: auto; margin: 2.25rem 0 0; }
+  .inizio.largo .striscia-testa { margin: 0 0 .875rem; }
+  .inizio.largo .striscia-fila { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; overflow: visible; padding: .25rem 0 0; }
+  .inizio.largo .striscia-fila .gioco { flex: none; }
+  .inizio.largo .striscia-fila .gioco-fascia { height: 7rem; }
+  .inizio.largo .piede-inizio { justify-content: flex-start; margin-top: 2rem; }
+  .inizio.largo .barra-inizio { justify-content: flex-start; padding-top: 1rem; }
+
+  /* la scheda del gioco: a sinistra capire e «Come si gioca», a destra «Gioca» in un pannello che resta in vista */
+  .con-lato .scheda-griglia { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); column-gap: 2.5rem; }
+  .con-lato .modi-pannello { padding: 1.25rem; border-radius: 1.25rem; background: var(--incasso); }
+  .con-lato .scheda-fascia { height: 13rem; }
+}
+@media (min-width: 1100px) {
+  /* il catalogo con il filtro Natale: il titolo della pagina dice già «Natale» */
+  .catalogo.largo[data-filtro="natale"] .scaffale-titolo { display: none; }
+}
+@media (min-width: 1100px) {
+  /* le pagine strette (Come funziona, Entra …) stanno sotto il loro titolo, non in mezzo al panno */
+  .con-lato .contenuto.stretto { margin-left: 0; }
+}
+/* schermi da 1100 a 1399 px (portatili piccoli): tre giochi per riga sull'Inizio, il disegno più piccolo accanto al motto */
+@media (min-width: 1100px) and (max-width: 1399.98px) {
+  .inizio.largo .striscia-fila { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .banda-inizio { grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); padding: 2rem; }
+  .banda-inizio .scena-benvenuto { transform: none; }
+  .banda-testo .motto { font-size: 2.5rem; }
+  .banda-testo a.bt.gioca-home { width: 100%; max-width: 19rem; }
+}

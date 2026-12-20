@@ -631,3 +631,18 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   consenso passa a 2, quindi il riquadro torna a chi aveva già scelto. Il registro delle richieste con l'IP resta spento.
 - **Da fare fuori dal codice**: Iubenda (rimettere «Cloudflare Web Analytics»), rilettura del legale (punto 16 di
   `docs/legale/punti-per-il-legale.md`).
+
+## G30 · 20/12/2026 · Desco sul computer: menu fisso a sinistra (scelta dell'utente)
+
+- **Che cosa**: Sergio, il 19/12 sera: «la versione di Desco per desktop mi sembra solo adattata male». Tra tre proposte
+  con schermate vere (pagina privata «Desco sul computer: tre proposte»: A vetrina, B menu a sinistra, C il tavolo) ha
+  scelto la **B**.
+- **Come**: da 1100 px in su e mai sulla TV (`schermoTV`), ogni pagina del menu ha a sinistra un menu fisso
+  (`apps/hub/src/lato.js`, `lato.css`): Inizio, Tutti i giochi, i filtri del catalogo come voci (`#/gioca/natale`,
+  `due`, `tanti`, `veloci`), le tue pagine (profilo o progressi, leghe, come funziona) e in fondo «Hai un codice?» e
+  «Usa questo schermo come TV». L'Inizio largo ha una banda con il motto, «Gioca» e il disegno, poi due scaffali di sei
+  («I più giocati», poi Natale nelle feste e Da tavolo nel resto dell'anno). Il catalogo largo non ha i chip. La scheda
+  del gioco tiene «Gioca» in un pannello che resta in vista. Telefono, tablet in piedi e TV restano come prima.
+- **Regola**: una pagina nuova del menu riceve il menu da sola (`conLato` in `renderMenu`); le sue regole larghe stanno
+  in `@media (min-width: 1100px)` con `.con-lato` davanti. Niente doppioni: sul largo l'Inizio non disegna codice, tondi
+  e pulsante della TV.
