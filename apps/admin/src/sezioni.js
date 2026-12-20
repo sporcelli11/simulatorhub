@@ -11,7 +11,8 @@ export const SEZIONI = [
     operazioni: [{ testo: 'Metti in pausa un gioco' }, { testo: 'Nascondi un gioco' }, { testo: 'Cambia nome o frase di un gioco' }] },
   { id: 'account', titolo: 'Account', segno: '☺', attiva: true, disegna: account,
     operazioni: [{ testo: 'Cerca un account' }, { testo: 'Sospendi un account' }, { testo: 'Scarica i dati di un account' }, { testo: 'Cancella un account' }, { testo: 'Scarica gli account (CSV)' }] },
-  { id: 'tavoli', titolo: 'Tavoli e partite', segno: '▣', fase: 5 },
+  { id: 'tavoli', titolo: 'Tavoli e partite', segno: '▣', attiva: true, disegna: tavoli,
+    operazioni: [{ testo: 'Tavoli aperti adesso' }, { testo: 'Chiudi un tavolo' }, { testo: 'Scarica le partite (CSV)' }] },
   { id: 'impostazioni', titolo: 'Impostazioni', segno: '⚙', fase: 6 },
   { id: 'errori', titolo: 'Errori', segno: '!', fase: 7 },
   { id: 'contenuti', titolo: 'Contenuti', segno: '▧', fase: 8 },
@@ -445,6 +446,93 @@ async function account(){
     tessere,
     el('div.filtri', {}, cerca, filtro),
     el('section.riquadro', {}, corpo));
+}
+
+// --- Tavoli e partite ---------------------------------------------------------------------------------------------
+
+const FASI = { salotto: 'nel salotto', partita: 'in partita', fine: 'partita finita' };
+const PERCHE_FINE = { scaduto: 'scaduto', chiuso: 'chiuso dalla console' };
+
+async function tavoli(){
+  const vivi = el('div'), partiteBox = el('div');
+  const filtri = { giorni: 7, gioco: '', pagina: 1 };
+  const qs = (extra = {}) => new URLSearchParams(Object.entries({ ...filtri, ...extra }).filter(([, v]) => v !== '' && v != null)).toString();
+  let giochiNoti = [];
+
+  async function chiudi(t){
+    const ok = await conferma({ titolo: `Chiudere il tavolo ${t.codice}?`, testo: 'Chi è al tavolo legge «Questo tavolo è stato chiuso» e la partita in corso finisce senza risultato. Gli altri tavoli non cambiano.', azione: 'Chiudi il tavolo' });
+    if (!ok) return;
+    try {
+      const r = await api(`/api/admin/tavoli/${encodeURIComponent(t.codice)}/chiudi`, { metodo: 'POST', corpo: {} });
+      avviso(r.esito === 'chiuso' ? `Tavolo ${t.codice} chiuso.` : `Il tavolo ${t.codice} non c’era più: l’ho segnato come scaduto.`);
+    } catch (e){ avviso(testoErrore(e), 'errore'); }
+    await caricaTavoli();
+  }
+
+  async function caricaTavoli(){
+    try {
+      const r = await api('/api/admin/tavoli');
+      vivi.replaceChildren(
+        el('div.tessere', {},
+          tessera('Tavoli aperti adesso', r.adesso.tavoli, [['in partita', r.adesso.inPartita], ['persone', r.adesso.persone], ['TV collegate', r.adesso.tv]]),
+          tessera('Tavoli aperti oggi', r.oggi.aperti_oggi, [['con almeno una partita', r.oggi.con_partite], ['partite finite', r.oggi.partite], ['minuti in media', r.oggi.minuti], ['chiusi dalla console', r.oggi.chiusi]])),
+        el('section.riquadro', {},
+          el('div.riquadro-testa', {}, el('h2', {}, 'Aperti adesso'),
+            el('button.btn.secondario.piccolo', { type: 'button', on: { click: caricaTavoli } }, 'Aggiorna')),
+          tabella([
+            { titolo: 'Codice', valore: (t) => el('strong', {}, t.codice) },
+            { titolo: 'Gioco', valore: (t) => t.nome || 'non scelto' },
+            { titolo: 'Dove', valore: (t) => (t.fermo ? el('span.stato.rifiutato', {}, 'fermo da ore') : FASI[t.fase] || t.fase) },
+            { titolo: 'Persone', valore: (t) => numero(t.persone), classe: 'num' },
+            { titolo: 'Computer', valore: (t) => numero(t.computer), classe: 'num' },
+            { titolo: 'TV', valore: (t) => numero(t.tv), classe: 'num' },
+            { titolo: 'Partite', valore: (t) => numero(t.partite), classe: 'num' },
+            { titolo: 'Aperto', valore: (t) => quando(t.nato) },
+            { titolo: '', valore: (t) => el('button.btn.piccolo.pericolo', { type: 'button', on: { click: () => chiudi(t) } }, 'Chiudi') },
+          ], r.aperti, { vuota: 'Nessun tavolo aperto adesso.' }),
+          el('p.nota', {}, 'Ogni tavolo scrive qui solo numeri: niente nomi e niente carte. Un tavolo «fermo da ore» non ha più dato notizie: con «Chiudi» si toglie dall’elenco.')),
+        el('section.riquadro', {},
+          el('h2', {}, 'Finiti nelle ultime 24 ore'),
+          tabella([
+            { titolo: 'Codice', valore: (t) => t.codice }, { titolo: 'Gioco', valore: (t) => t.nome || '–' },
+            { titolo: 'Persone', valore: (t) => numero(t.persone), classe: 'num' }, { titolo: 'Partite', valore: (t) => numero(t.partite), classe: 'num' },
+            { titolo: 'Finito', valore: (t) => quando(t.finito) }, { titolo: 'Perché', valore: (t) => PERCHE_FINE[t.perche] || t.perche },
+          ], r.finiti, { vuota: 'Nessuno.' })));
+    } catch (e){ vivi.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+
+  async function caricaPartite(){
+    try {
+      if (!giochiNoti.length) giochiNoti = (await api('/api/admin/giochi')).giochi.filter((g) => g.prontoNelCodice);
+      const r = await api(`/api/admin/partite?${qs()}`);
+      partiteBox.replaceChildren(
+        tabella([
+          { titolo: 'Finita', valore: (p) => quando(p.fine) }, { titolo: 'Gioco', valore: (p) => p.nome },
+          { titolo: 'Minuti', valore: (p) => numero(p.minuti), classe: 'num' }, { titolo: 'Mosse', valore: (p) => numero(p.mosse), classe: 'num' },
+          { titolo: 'Account', valore: (p) => numero(p.account), classe: 'num' }, { titolo: 'Ospiti', valore: (p) => numero(p.ospiti), classe: 'num' },
+          { titolo: 'Computer', valore: (p) => numero(p.computer), classe: 'num' },
+        ], r.partite, { vuota: 'Nessuna partita scritta in questo periodo.' }),
+        el('div.pagine', {},
+          el('button.btn.secondario.piccolo', { type: 'button', disabled: filtri.pagina <= 1, on: { click: () => { filtri.pagina--; caricaPartite(); } } }, 'Indietro'),
+          el('span', {}, `Pagina ${filtri.pagina}`),
+          el('button.btn.secondario.piccolo', { type: 'button', disabled: !r.altre, on: { click: () => { filtri.pagina++; caricaPartite(); } } }, 'Avanti')));
+      if (!selGioco.options.length || selGioco.options.length === 1) selGioco.replaceChildren(el('option', { value: '' }, 'Tutti i giochi'), ...giochiNoti.map((g) => el('option', { value: g.id }, g.nome || g.codice.nome)));
+    } catch (e){ partiteBox.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); }
+  }
+  const selGioco = el('select.campo', { 'aria-label': 'Gioco', on: { change: (e) => { filtri.gioco = e.target.value; filtri.pagina = 1; caricaPartite(); } } }, el('option', { value: '' }, 'Tutti i giochi'));
+  const selGiorni = el('select.campo', { 'aria-label': 'Periodo', on: { change: (e) => { filtri.giorni = Number(e.target.value); filtri.pagina = 1; caricaPartite(); } } },
+    [[1, 'Ultimo giorno'], [7, 'Ultimi 7 giorni'], [30, 'Ultimi 30 giorni'], [90, 'Ultimi 90 giorni']].map(([v, t]) => el('option', { value: v, selected: v === 7 }, t)));
+
+  await Promise.all([caricaTavoli(), caricaPartite()]);
+  return el('div.blocco', {},
+    testa('Tavoli e partite', 'I tavoli aperti in questo momento e le partite scritte dal tavolo.'),
+    vivi,
+    el('section.riquadro', {},
+      el('div.riquadro-testa', {}, el('h2', {}, 'Partite scritte'),
+        el('button.btn.secondario.piccolo', { type: 'button', on: { click: () => scarica(`/api/admin/partite?${qs({ formato: 'csv', pagina: '' })}`, 'partite.csv').catch((e) => avviso(testoErrore(e), 'errore')) } }, 'Scarica CSV')),
+      el('div.filtri', {}, selGioco, selGiorni),
+      partiteBox,
+      el('p.nota', {}, 'Si scrivono solo le partite con almeno un account confermato: le altre si contano in Statistiche, senza dettagli.')));
 }
 
 // --- Registro --------------------------------------------------------------------------------------------------------

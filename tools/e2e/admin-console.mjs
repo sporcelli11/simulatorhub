@@ -34,7 +34,7 @@ const SITO = `http://localhost:${porta}`;
 const apiEnv = {
   APP_ENV: 'sviluppo', ACCOUNTS: 'accesi', AUTH_URL: SITO,
   AUTH_SECRET: 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe', CANCELLAZIONI_CHIAVE: 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz',
-  DATABASE_URL: db.urlApp, EMAIL_PROVIDER: 'registro', HIBP: 'spento', TURNSTILE: 'spento', BACKOFFICE_CHIAVE: CHIAVE,
+  DATABASE_URL: db.urlApp, EMAIL_PROVIDER: 'registro', HIBP: 'spento', TURNSTILE: 'spento', BACKOFFICE_CHIAVE: CHIAVE, TAVOLI_APERTURA: 'liberi',
 };
 const registroServer = [];
 const srv = await startDevServer({ port: porta, apiEnv, csp: 'applica', log: (...a) => registroServer.push(a.join(' ')) });
@@ -146,6 +146,27 @@ try {
   await page.screenshot({ path: `${OUT}10-scheda-account.png` });
   await page.getByRole('button', { name: 'Riattiva' }).click();
   await page.getByText('Account riattivato.').waitFor();
+
+  passo('tavoli: un tavolo vero aperto da un telefono si vede e si chiude dalla console');
+  const tel = await ctx.newPage();
+  await tel.goto(`${SITO}/`);
+  const codice = await tel.evaluate(async () => {
+    const r = await fetch('/api/tavoli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    const { code } = await r.json();
+    if (!code) throw new Error(`tavolo non aperto: ${r.status}`);
+    await new Promise((ok, no) => { const ws = new WebSocket(`${location.origin.replace('http', 'ws')}/api/tavoli/${code}/ws`); window.__ws = ws; ws.onopen = ok; setTimeout(() => no(new Error('ws')), 5000); });
+    return code;
+  });
+  await page.click('a.voce[data-id="tavoli"]');
+  await page.getByRole('heading', { name: 'Tavoli e partite', level: 1 }).waitFor();
+  for (let i = 0; i < 20 && !(await page.getByText(codice, { exact: true }).count()); i++){ await page.waitForTimeout(300); await page.getByRole('button', { name: 'Aggiorna' }).click(); }
+  await page.getByText(codice, { exact: true }).waitFor();
+  await page.screenshot({ path: `${OUT}11-tavoli.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Chiudi', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Chiudi il tavolo' }).click();
+  await page.getByText(`Tavolo ${codice} chiuso.`).waitFor();
+  assert.equal(await tel.evaluate(() => new Promise((ok) => { if (window.__ws.readyState === 3) ok(true); else window.__ws.onclose = () => ok(true); setTimeout(() => ok(window.__ws.readyState === 3), 3000); })), true, 'il telefono è stato chiuso');
+  await tel.close();
 
   passo('sicurezza: accesso aperto e passkey');
   await page.click('a.voce[data-id="sicurezza"]');

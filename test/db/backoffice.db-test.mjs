@@ -368,3 +368,48 @@ test('account: elenco, ricerca, scheda, sospensione (niente accessi nuovi), usci
     assert.equal(JSON.stringify(reg).includes('anna@esempio.it'), false, 'mai l’email nel registro');
   } finally { await a.chiudi(); }
 });
+
+test('tavoli: il tavolo scrive il suo riassunto (solo numeri), la console li elenca e ne chiude uno; partite scritte con CSV', async () => {
+  const a = await ambiente();
+  const reg = await import('../../services/api/src/tavoli-registro.js');
+  try {
+    const tavolo = { code: 'QWERT', createdAt: Date.now() - 60_000, phase: 'partita', game: 'briscola', played: 1,
+      members: [{ id: 1, name: 'Nonna' }, { id: 2, name: 'Zio' }, { id: 3, name: 'Robot', bot: 'facile' }] };
+    const r = reg.riassunto(tavolo, { tvs: 1 });
+    assert.equal(JSON.stringify(r).includes('Nonna'), false, 'nessun nome nel registro');
+    assert.equal(await reg.segnaTavolo(a.env, r, { runtime: 'node' }), true);
+    tavolo.played = 2;
+    assert.equal(await reg.segnaTavolo(a.env, reg.riassunto(tavolo, { tvs: 1 }), { runtime: 'node' }), true, 'la stessa riga si aggiorna');
+    assert.equal(await reg.segnaTavolo(a.env, reg.riassunto({ code: 'ZXCVB', createdAt: Date.now() - 3600_000, phase: 'fine', game: 'scopa', played: 3, members: [{ id: 1 }] }), { fine: 'scaduto', runtime: 'node' }), true);
+    assert.equal(await reg.segnaTavolo({ ...a.env, ACCOUNTS: 'spenti' }, r, { runtime: 'node' }), false, 'account spenti: niente');
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await b.json('/api/admin/tavoli')).status, 401);
+    assert.equal((await attiva(b, aut)).status, 200);
+    let t = (await b.json('/api/admin/tavoli')).corpo;
+    assert.deepEqual(t.aperti.map((x) => [x.codice, x.gioco, x.persone, x.computer, x.tv, x.partite]), [['QWERT', 'briscola', 2, 1, 1, 2]]);
+    assert.deepEqual(t.adesso, { tavoli: 1, inPartita: 1, persone: 2, tv: 1 });
+    assert.deepEqual(t.finiti.map((x) => [x.codice, x.perche]), [['ZXCVB', 'scaduto']]);
+    // chiusura: il tavolo (qui finto, in memoria) riceve la richiesta; un codice che non c'è chiude la riga come scaduta
+    const chiusi = [];
+    reg.chiusuraInSviluppo(async (codice) => { chiusi.push(codice); return codice === 'QWERT'; });
+    const chiudi = (codice, h = ADMIN) => b.json(`/api/admin/tavoli/${codice}/chiudi`, { metodo: 'POST', corpo: {}, intestazioni: h });
+    assert.equal((await chiudi('QWERT', {})).status, 403, 'senza l’intestazione della console no');
+    assert.equal((await chiudi('qwert')).status, 404);
+    assert.equal((await chiudi('QWERT')).corpo.esito, 'chiuso');
+    assert.equal((await chiudi('NONCE')).corpo.esito, 'non-trovato');
+    assert.deepEqual(chiusi, ['QWERT', 'NONCE']);
+    t = (await b.json('/api/admin/tavoli')).corpo;
+    assert.deepEqual(t.aperti, []);
+    assert.ok(t.finiti.some((x) => x.codice === 'QWERT' && x.perche === 'chiuso'));
+    const voci = (await b.json('/api/admin/registro?azione=tavolo')).corpo.voci.map((v) => [v.azione, v.idOggetto]).reverse();
+    assert.deepEqual(voci, [['tavolo.chiuso', 'QWERT'], ['tavolo.non-trovato', 'NONCE']]);
+    // partite scritte
+    await a.t.admin(`INSERT INTO matches (id, game_id, seats, moves, started_at, ended_at) VALUES ('${'a'.repeat(32)}', 'briscola', 2, 40, now() - interval '20 minutes', now() - interval '5 minutes')`);
+    await a.t.admin(`INSERT INTO match_players (match_id, seat, kind, bot_level) VALUES ('${'a'.repeat(32)}', 0, 'ospite', NULL), ('${'a'.repeat(32)}', 1, 'computer', 'facile')`);
+    const p = (await b.json('/api/admin/partite?giorni=1')).corpo.partite;
+    assert.deepEqual(p.map((x) => [x.gioco, x.minuti, x.ospiti, x.computer]), [['briscola', 15, 1, 1]]);
+    assert.deepEqual((await b.json('/api/admin/partite?gioco=scopa')).corpo.partite, []);
+    const csv = await b.chiedi('/api/admin/partite?formato=csv');
+    assert.match(new TextDecoder('utf-8', { ignoreBOM: true }).decode(await csv.arrayBuffer()), /^\uFEFFid;gioco;inizio|^\uFEFFid,gioco,inizio/);
+  } finally { reg.chiusuraInSviluppo(null); await a.chiudi(); }
+});

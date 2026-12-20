@@ -23,6 +23,8 @@ export const CONSERVAZIONE = Object.freeze({
   // giorni in cui un account ha aperto l'app (statistiche della console, migrazione 0009): 13 mesi, per confrontare un
   // mese con lo stesso mese dell'anno prima
   giorniAttiviGiorni: 400,
+  // registro dei tavoli della console (migrazione 0012): 30 giorni
+  tavoliGiorni: 30,
 });
 
 export async function pulizia(db, adesso = new Date()){
@@ -51,6 +53,9 @@ export async function pulizia(db, adesso = new Date()){
     } : {}),
     ...((await sql`SELECT to_regclass('public.user_activity_days') IS NOT NULL AS c`.execute(db)).rows[0].c ? {
       giorniAttivi: conta(await db.deleteFrom('user_activity_days').where('day', '<', giorni(CONSERVAZIONE.giorniAttiviGiorni)).executeTakeFirst()),
+    } : {}),
+    ...((await sql`SELECT to_regclass('public.table_sessions') IS NOT NULL AS c`.execute(db)).rows[0].c ? {
+      tavoli: conta(await db.deleteFrom('table_sessions').where('created_at', '<', giorni(CONSERVAZIONE.tavoliGiorni)).executeTakeFirst()),
     } : {}),
   };
 }

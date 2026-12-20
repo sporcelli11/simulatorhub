@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **6431 testi** in **97 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **6432 testi** in **97 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -176,5 +176,5 @@ applicati restano al loro posto.
 | [`40-giocatore.csv`](40-giocatore.csv) | Giocatore: traguardi, reazioni, frasi pronte | 69 |
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
-| [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 70 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 6431 |
+| [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 71 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 6432 |

@@ -131,7 +131,7 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
 | 2 | Statistiche: contatori del sito (Analytics Engine) e database, grafici, periodi, confronti, CSV ([`03-statistiche.md`](03-statistiche.md)) | la scelta sul consenso (§4.1, fatta); il token di Cloudflare `CF_STATISTICHE_TOKEN` |
 | 3 | Gestione dei giochi con catalogo dinamico e blocco dei tavoli nuovi | - |
 | 4 | Utenti: elenco, ricerca, scheda, esporta, sospendi, cancella; ospiti a parte ([`05-utenti.md`](05-utenti.md)) | migrazione 0011 |
-| 5 | Tavoli e partite: elenco, stati, chiusura, pulizia | - |
+| 5 | Tavoli e partite: elenco, stati, chiusura, pulizia ([`06-tavoli.md`](06-tavoli.md)) | migrazione 0012 |
 | 6 | Impostazioni: manutenzione, interruttori graduali, limiti; stato dei servizi | - |
 | 7 | Errori e prestazioni | - |
 | 8 | Contenuti e libreria delle immagini | bucket R2 |
@@ -156,3 +156,4 @@ Durable Object, che avvisa i presenti e si chiude. Gli altri tavoli non vengono 
   migrazione e il token e vede le visite.
 - 19/12: fase 3 fatta (giochi: pausa, nascosto, nome, frase, posto, etichetta): [`04-giochi.md`](04-giochi.md).
 - 20/12: fase 4 fatta (account: elenco, scheda, sospensione, uscita, dati, cancellazione): [`05-utenti.md`](05-utenti.md).
+- 20/12: fase 5 fatta (tavoli aperti, chiusura, partite scritte): [`06-tavoli.md`](06-tavoli.md).

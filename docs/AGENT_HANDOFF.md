@@ -3075,3 +3075,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   nuove (`auth.js`, `session.create.after`) e con la password giusta riceve «account sospeso». Documento
   `docs/backoffice/05-utenti.md`. Prove: unità verdi, database verdi, e2e della console. Serve «migra». Non verificato
   sul sito vero.
+
+- Passo 144 (20/12, notte). **Backoffice, fase 5: tavoli e partite.** Ogni tavolo (Durable Object e server di
+  sviluppo) scrive un riassunto di soli numeri in `table_sessions` (migrazione 0012) quando cambia fase, gioco o
+  persone, e quando scade o viene chiuso. Sezione «Tavoli e partite»: aperti adesso, numeri di oggi, finiti nelle
+  ultime 24 ore, «Chiudi» (il tavolo avvisa e si chiude), partite scritte con filtri e CSV. Documento
+  `docs/backoffice/06-tavoli.md`. Prove: unità, database, e2e con un tavolo vero. Serve «migra».

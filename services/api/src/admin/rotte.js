@@ -11,6 +11,7 @@ import { ADMIN_ID, cookieSessione, cookieVia, uguali, tentativi } from './sessio
 import { csv, rispostaCsv } from './csv.js';
 import { PERIODI, leggiContatori, leggiDatabase } from './statistiche.js';
 import { elencoGiochi, cambiaGioco, CAMBIO_GIOCO } from './giochi.js';
+import { elencoTavoli, chiudiTavolo, elencoPartite } from './tavoli.js';
 import { elencoUtenti, schedaUtente, datiUtente, sospendi, riattiva, esciOvunque, cancellaDallaConsole, SOSPENDI, CANCELLA } from './utenti.js';
 
 const passkey = () => import('./passkey.js');
@@ -313,5 +314,8 @@ export const ROTTE_ADMIN = Object.freeze([
   { metodo: 'POST', percorso: '/api/admin/utenti/:id/sospendi', ...adm, corpo: SOSPENDI, gestore: sospendi },
   { metodo: 'POST', percorso: '/api/admin/utenti/:id/riattiva', ...adm, gestore: riattiva },
   { metodo: 'POST', percorso: '/api/admin/utenti/:id/esci', ...adm, gestore: esciOvunque },
+  { metodo: 'GET', percorso: '/api/admin/tavoli', ...adm, gestore: elencoTavoli },
+  { metodo: 'POST', percorso: '/api/admin/tavoli/:codice/chiudi', ...adm, gestore: chiudiTavolo },
+  { metodo: 'GET', percorso: '/api/admin/partite', ...adm, gestore: elencoPartite },
   { metodo: 'DELETE', percorso: '/api/admin/utenti/:id', ...adm, limite: 'sensibile', corpo: CANCELLA, gestore: cancellaDallaConsole },
 ]);
