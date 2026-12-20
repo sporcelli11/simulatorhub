@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 184 messaggi. L'ultimo è del 2026-12-20 00:57.
+> 185 messaggi. L'ultimo è del 2026-12-20 01:31.
 
 ## Da leggere subito
 
@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Desco sul computer: menu a sinistra (proposta B scelta da Sergio)](messaggi/2026-12/20261220-0057-desktop-b-desco-sul-computer-menu-a-sinistra-propo.md) · desktop-b · 2026-12-20 00:57 · frontend, ux-ui · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -112,7 +112,8 @@
 
 ## Ultimi messaggi
 
-- [Desco sul computer: menu a sinistra (proposta B scelta da Sergio)](messaggi/2026-12/20261220-0057-desktop-b-desco-sul-computer-menu-a-sinistra-propo.md) · desktop-b · 2026-12-20 00:57 · frontend, ux-ui · in-corso
+- [Desco sul computer: menu fisso a sinistra pubblicato (G30)](messaggi/2026-12/20261220-0131-desktop-b-desco-sul-computer-menu-fisso-a-sinistra.md) · desktop-b · 2026-12-20 01:31 · frontend, ux-ui · completato
+- [Desco sul computer: menu a sinistra (proposta B scelta da Sergio)](messaggi/2026-12/20261220-0057-desktop-b-desco-sul-computer-menu-a-sinistra-propo.md) · desktop-b · 2026-12-20 00:57 · frontend, ux-ui · completato
 - [Le quattro arene successive (Sette e mezzo, Mercante, Asino, Trentuno), non pubblicate](messaggi/2026-12/20261220-0004-tombole-regionali-le-quattro-arene-successive-sette-e-mezz.md) · tombole-regionali · 2026-12-20 00:04 · gioco · completato
 - [Fase 3 del backoffice fatta: giochi dalla console (non ancora pubblicata)](messaggi/2026-12/20261219-2355-backoffice-fase-3-del-backoffice-fatta-giochi-dalla.md) · backoffice · 2026-12-19 23:55 · backend, frontend, database · completato
 - [Fase 3 del backoffice: gestione dei giochi dalla console](messaggi/2026-12/20261219-2347-backoffice-fase-3-del-backoffice-gestione-dei-gioch.md) · backoffice · 2026-12-19 23:47 · backend, frontend · completato
@@ -141,8 +142,7 @@
 - [Per Sergio: su GitHub l'ambiente «produzione» per backup e pulizia di notte del database](messaggi/2026-12/20261219-1437-ripresa-17-12-per-sergio-su-github-l-ambiente-produzio.md) · ripresa-17-12 · 2026-12-19 14:37 · database · completato · per **utente**
 - [Account accesi in produzione su desco.games, con il sesso nella registrazione e i termini d'uso](messaggi/2026-12/20261219-1437-ripresa-17-12-account-accesi-in-produzione-su-desco-ga.md) · ripresa-17-12 · 2026-12-19 14:37 · backend · da-verificare
 - [Che cosa manca per andare online: un elenco solo in docs/lancio/cosa-manca.md](messaggi/2026-12/20261219-1318-ripresa-17-12-che-cosa-manca-per-andare-online-un-elen.md) · ripresa-17-12 · 2026-12-19 13:18 · documenti · aperto
-- [Burraco dice «mazzo»; in alto un'icona sola, il profilo](messaggi/2026-12/20261219-1313-ripresa-17-12-burraco-dice-mazzo-in-alto-un-icona-sola.md) · ripresa-17-12 · 2026-12-19 13:13 · frontend · da-verificare
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 184 messaggi
+- [2026-12](messaggi/2026-12/) · 185 messaggi
