@@ -20,3 +20,6 @@ siede a giocare, e ogni battuta porta con sé una funzione vera.
 
 **Aggiornamento del 22/12 sera** (Sergio): i tre Reel hanno la voce e alla fine il tavolino di Desco fa l'occhiolino
 (`occhiolino()` in `cartone.js`). La ricerca è stata riletta: i Reel di PartyDuels sono 17, e quelli da un milione sono due.
+
+**Controllo dopo il sito nuovo** (22/12, 18:25): rigirate le registrazioni di N1, N2, N3, C4 e delle storie sul sito pubblicato oggi e confrontate con
+le vecchie. Le schermate usate sono uguali: nessun pezzo va rifatto.

@@ -31,6 +31,7 @@ TikTok: «A ogni tavolo ci sono sei animali. E uno sei tu. Per aprire il tavolo 
 > La mano è giocata su Desco con le regole vere. L'abbiamo scelta noi, mosse comprese, per raccontartela: la tavola sulla TV, le carte sul telefono.
 > Serve una TV con il browser, o un computer collegato alla TV.
 > Tu al posto del nonno che cosa avresti giocato?
+> Si gioca su desco.games/scopa.
 > Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
 > La voce è sintetica. Le schermate sono di Desco.
 > #scopa #settebello #giochidicarte
