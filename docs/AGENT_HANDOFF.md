@@ -3152,4 +3152,5 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   (fino a 3 domande per i soli pari, vince chi indovina per primo). Il computer «pensa» 3,5-7 s (hook facoltativo
   `rules.pensa` letto da `scheduleBot` in `services/table/src/table.js`). Idee per dopo prese da «Sapere è potere»:
   `docs/gaming-hub/quiz/idee-dai-quiz-da-salotto.md`. Prove verdi (quiz 23); partita vera nel browser con TV e telefoni.
-  Non verificato su telefoni e TV veri. Da pubblicare solo con il sì di Sergio.
+  Non verificato su telefoni e TV veri. Pubblicato il 22/12 con il sì di Sergio. Nello stesso passo: prova delle
+  leghe private che dipendeva dalla data di oggi (`test/leghe/privata.test.mjs`, ora con `now`).
