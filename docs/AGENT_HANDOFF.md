@@ -3197,4 +3197,11 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - Passo 157 (22/12, sera). **«Come ti chiami?»: il nome del gioco copriva la freccia per tornare indietro** (dal 20/12: la
   classe `.gioco-etichetta` è sia della locandina sia della barra del tavolo). Ora la regola della locandina vale solo con
   `data-etichetta`; prova in `tools/e2e/sito.mjs` a 320, 360, 400 e 1366 px. Segnalato dal thread del piano editoriale.
-  Pubblicazione: con il sì di Sergio.
+  Pubblicato alle 18:22 con il sì di Sergio (9a9fe3d).
+
+- Passo 158 (22/12, sera). **Il sito senza grafica dopo una pubblicazione** (Sergio ha visto solo il logo gigante alle 18:22).
+  Causa: nei secondi del cambio di versione la pagina nuova chiedeva un file che Cloudflare non aveva ancora; il 404 prendeva
+  da `_headers` «tienilo un anno», quindi il browser lo ricordava. Rimedi: il Worker manda `no-store` su ogni errore dei file;
+  `index.html` senza stili mostra «Desco si sta aggiornando»; `presto.js` rilegge i file dalla rete e ricarica (al massimo 4
+  volte in 10 minuti); il service worker richiede i file al server. Prova: `npm run e2e:pubblicazione`. Regola: dopo una
+  pubblicazione si aspetta che «Workers Builds: simulatorhub» sia finito e si apre il sito; le correzioni si raccolgono.

@@ -89,6 +89,13 @@ test('Worker: /ws/ con stanza e ruolo validi va al Durable Object; il resto alle
   assert.equal(await (await worker.fetch(req('/health', ''), env)).text(), 'ok');
 });
 
+test('Worker: un file che manca non resta nella cache del browser (pubblicazione a metà, 22/12/2026)', async () => {
+  const ASSETS = { fetch: async (r) => new Response(null, { status: /manca/.test(r.url) ? 404 : 200, headers: { 'cache-control': 'public, max-age=31536000, immutable' } }) };
+  const chiedi = async (f) => { const r = await worker.fetch(new Request(`https://sito.example/assets/${f}`), { ASSETS }); return [r.status, r.headers.get('cache-control')]; };
+  assert.deepEqual(await chiedi('hub-manca.css'), [404, 'no-store']);
+  assert.deepEqual(await chiedi('hub-vero.css'), [200, 'public, max-age=31536000, immutable']);
+});
+
 test('Durable Object: battito senza toccare la stanza; errore seguito da chiusura avvisa una sola volta; posto segnato assente', () => withFakes(async () => {
   const ctx = fakeCtx();
   const room = new Room(ctx, {});
