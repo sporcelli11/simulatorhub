@@ -428,7 +428,7 @@ test('tavolo: il capotavola scollegato da più di 60 s passa il ruolo al primo c
   assert.equal(presence(table, on(carla), 100000 + AWAY - 1), false);
   assert.equal(presence(table, on(carla), 100000 + AWAY), true);
   assert.equal(capoOf(table).id, carla.id);
-  assert.equal(wakeAt(table, 100000 + AWAY), null);
+  assert.equal(wakeAt(table, 100000 + AWAY), 100000 + TABLE_LIMITS.fuoriMs, 'solo il posto di Anna, da liberare dopo 10 minuti');
   // Anna torna: il ruolo resta a Carla, e solo Carla sceglie e dà il via
   assert.equal(presence(table, on(anna, bruno, carla), 200000), false);
   assert.equal(capoOf(table).id, carla.id);
@@ -441,7 +441,7 @@ test('tavolo: il capotavola scollegato da più di 60 s passa il ruolo al primo c
   presence(table, on(), 300000);
   assert.equal(presence(table, on(), 300000 + AWAY * 2), false);
   assert.equal(capoOf(table).id, carla.id);
-  assert.equal(wakeAt(table, 300000 + AWAY * 2), null, 'scadenza passata: non si richiama il tavolo di continuo');
+  assert.equal(wakeAt(table, 300000 + AWAY * 2), 300000 + TABLE_LIMITS.fuoriMs, 'scadenza passata: non si richiama il tavolo di continuo');
   assert.equal(presence(table, on(bruno), 300000 + AWAY * 2 + 5), true);
   assert.equal(capoOf(table).id, bruno.id);
   // chi esce dal salotto lascia il ruolo al primo giocatore vero, come prima
@@ -479,7 +479,7 @@ test('tavolo: «Usa questo schermo come tavolo» (esci prima della TV): il ruolo
   assert.equal(capoOf(table).id, carla.id);
   assert.equal(presence(table, on(carla), 2000), false);
   assert.equal(table.away, null);
-  assert.equal(wakeAt(table, 2000), null);
+  assert.equal(wakeAt(table, 2000), 2000 + TABLE_LIMITS.fuoriMs, 'solo il posto di Bruno, che manca');
   assert.deepEqual(stateFor(table, carla, { games, online: on(carla) }).table.members.map((m) => [m.name, m.capo]), [['Bruno', false], ['Carla', true]]);
   // Bruno se ne va anche lui; Carla chiama il computer e dà il via: al tavolo solo Carla e il computer
   assert.ok((await handle(table, bruno, { t: 'esci' }, { games, now: 2100, online: on(carla) })).ok);

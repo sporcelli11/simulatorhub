@@ -20,7 +20,7 @@ const PROBLEMI = [
   ['La TV non compare quando tocco «Trasmetti»', 'Controlla che il telefono e la TV siano sulla stessa rete Wi‑Fi e apri Desco con Chrome. Se la TV ha il browser, puoi aprire desco.games/tv e inquadrare il QR.'],
   ['La TV non ha il browser e non riceve la trasmissione', 'Collega un computer alla TV con il cavo HDMI, apri Desco e tocca «Usa questo schermo come TV». Oppure giocate senza TV: il tavolo si vede su ogni telefono.'],
   ['Il telefono non legge il QR', 'Pulisci la fotocamera e avvicinati alla TV. Se non basta, apri desco.games, tocca «Ho un codice» e scrivi le 5 lettere che vedi sulla TV.'],
-  ['Mi si è chiusa la pagina durante la partita', 'Il posto resta tuo. Riapri desco.games sullo stesso telefono e tocca il nome del gioco in alto, oppure scrivi il codice del tavolo.'],
+  ['Mi si è chiusa la pagina durante la partita', 'Il posto resta tuo per un minuto. Riapri subito desco.games sullo stesso telefono e tocca il nome del gioco in alto, oppure scrivi il codice del tavolo. Dopo un minuto esci dalla partita e non puoi rientrare.'],
   ['Devo cambiare telefono a metà partita', 'Tocca i tre puntini in alto e leggi il codice del posto, di 4 cifre. Chiudi Desco su questo telefono, entra al tavolo con l’altro e scrivi il codice.'],
   ['La TV si è spenta o si è scollegata', 'La partita continua sui telefoni. Quando la TV è di nuovo accesa, chi ha aperto il tavolo tocca «Ricollega».'],
   ['Un giocatore se n’è andato', 'Nei giochi con il computer, dopo 3 minuti senza una mossa il computer gioca una volta al posto suo. Chi ha aperto il tavolo può anche fermare la partita dai tre puntini.'],

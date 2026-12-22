@@ -3344,3 +3344,10 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `microsoft` in `METODI_ACCESSO` e in `ACCESSI`, segreti `MICROSOFT_CLIENT_ID` e `MICROSOFT_CLIENT_SECRET`, tenant
   «common» (account personali e di lavoro), niente foto. L'email di Microsoft spesso non risulta confermata: vale come
   Facebook (link di conferma, nessun collegamento da solo). Nascosto finché mancano le chiavi. Non provato con Microsoft vero.
+- Passo 167 (23/12 notte, ramo claude/project-thread-loxtir, **in attesa del sì di Sergio**). **Uscire dall'account o chiudere la
+  pagina lascia il tavolo.** Sergio: «dopo aver fatto logout ed essere uscito dalla pagina, mi faceva rimanere nella
+  tavolata». Ripetuto nel browser: «Esci» chiudeva solo la sessione, il posto è della chiave del telefono. Ora la pagina lo dice
+  al tavolo (`POST /api/tavoli/CODICE/uscita`); tabella dei casi in `docs/piattaforma/10-account-e-tavoli.md` §4. Cambia anche
+  chi gioca da solo contro il computer: chiusa la pagina da più di un minuto la partita non si riprende. Prove: `npm test`
+  2248 verdi e una rossa corretta e rilanciata; nel browser `hub-uscita-account` (nuova), `hub-uscita`, `hub-account`,
+  `hub-rete`, `hub-casa`. Non provato su telefoni veri né con l'accesso vero (sessione finta nella pagina).

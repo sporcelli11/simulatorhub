@@ -171,6 +171,16 @@ const locale = {
   get(k){ try { return globalThis.localStorage?.getItem(k) ?? null; } catch { return null; } },
   set(k, v){ try { if (v == null) globalThis.localStorage?.removeItem(k); else globalThis.localStorage?.setItem(k, v); } catch { /* navigazione privata */ } },
 };
+// Uscire dall'account è anche lasciare il tavolo (Sergio, 23/12/2026): il posto è del telefono, non della sessione, e
+// senza questo restava. main.js: domanda() → { titolo, testo } se il telefono è a un tavolo, altrimenti null; lascia() →
+// lascia i tavoli; conferma({ titolo, testo, si, no, onSi }): il foglio della domanda.
+let uscitaTavolo = { domanda: () => null, lascia: () => {}, conferma: (x) => x.onSi() };
+export const impostaUscitaTavolo = (x) => { uscitaTavolo = { ...uscitaTavolo, ...x }; };
+/** Prima di uscire: con un tavolo aperto lo si chiede; poi si lascia il tavolo e si esce. */
+function primaDiUscire(esci){
+  const via = () => { uscitaTavolo.lascia(); esci(); }, d = uscitaTavolo.domanda();
+  if (d) uscitaTavolo.conferma({ ...d, si: 'Esci', no: 'Resta', onSi: via }); else via();
+}
 let eseguiDopo = () => {};
 /** main.js: che cosa fare con un'azione ripresa ({ tipo: 'apri', extra } apre il tavolo; { tipo: 'vai', hash }). */
 export const impostaDopoAccesso = (fn) => { eseguiDopo = fn; };
@@ -824,7 +834,7 @@ export function moduloConto(f, err){
     if (f.elements.conferma && conferma !== 'CANCELLA') return no('', [{ campo: 'conferma', messaggio: 'Scrivi CANCELLA, tutto maiuscolo.' }]);
     chiama('/api/io', f.elements.password ? { password } : { conferma: 'CANCELLA' }, 'DELETE').then((r) => {
       fine();
-      if (r.status === 200){ locale.set(DOPO, null); fuori(); s.avviso = 'Account cancellato.'; return vai('#/accedi'); }
+      if (r.status === 200){ locale.set(DOPO, null); uscitaTavolo.lascia(); fuori(); s.avviso = 'Account cancellato.'; return vai('#/accedi'); }
       if (r.d?.errore === 'password-sbagliata') return no('', [{ campo: 'password', messaggio: 'La password è sbagliata.' }]);
       if (r.status === 403 && r.d?.errore === 'riverifica'){ s.rientra = true; return ridisegna(); }
       if (r.status === 401) return fuori();
@@ -885,13 +895,13 @@ export function azioneConto(act, el = null, { avviso = () => {} } = {}){
     return true;
   }
   if (act === 'conto-esci'){
-    chiama('/api/auth/sign-out', {}).catch(() => null).finally(() => { s.avviso = ''; fuori(); avviso('Sei uscito'); vai('#/'); });
+    primaDiUscire(() => chiama('/api/auth/sign-out', {}).catch(() => null).finally(() => { s.avviso = ''; fuori(); avviso('Sei uscito'); vai('#/'); }));
     return true;
   }
   if (act === 'conto-esci-tutti'){
     // tutte le sessioni, anche questa: il server toglie anche il cookie di questo dispositivo (10-account-e-tavoli.md §6)
-    chiama('/api/auth/revoke-sessions', {}).catch(() => null)
-      .finally(() => { s.avviso = 'Sei uscito da tutti i dispositivi.'; s.avvisoDa = 0; fuori(); vai('#/accedi'); });
+    primaDiUscire(() => chiama('/api/auth/revoke-sessions', {}).catch(() => null)
+      .finally(() => { s.avviso = 'Sei uscito da tutti i dispositivi.'; s.avvisoDa = 0; fuori(); vai('#/accedi'); }));
     return true;
   }
   if (act === 'conto-scollega'){
@@ -909,8 +919,8 @@ export function azioneConto(act, el = null, { avviso = () => {} } = {}){
   if (act === 'conto-dati'){ scaricaDati(avviso); return true; }
   if (act === 'conto-rientra'){
     // la cancellazione di un account senza password chiede di essere entrati da poco: si esce, si rientra e si torna qui
-    locale.set(DOPO, JSON.stringify({ tipo: 'vai', hash: '#/profilo/cancella', quando: Date.now() }));
-    chiama('/api/auth/sign-out', {}).catch(() => null).finally(() => { fuori(); vai('#/accedi'); });
+    const dopo = () => locale.set(DOPO, JSON.stringify({ tipo: 'vai', hash: '#/profilo/cancella', quando: Date.now() }));
+    primaDiUscire(() => { dopo(); chiama('/api/auth/sign-out', {}).catch(() => null).finally(() => { fuori(); vai('#/accedi'); }); });
     return true;
   }
   return false;

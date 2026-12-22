@@ -393,6 +393,14 @@ Messaggi nuovi sul WebSocket del tavolo:
 
 Nella vista (`stato`): `table.solo: true` solo al tavolo da solo.
 
+### `POST /api/tavoli/CODICE/uscita` (23/12/2026)
+
+Il telefono lascia il tavolo senza passare dal WebSocket. Corpo `{ "key": "<chiave del telefono>", "quando": "ora" |
+"chiusa" }`, al più 512 byte; stessa origine; gruppo api. `ora`: è uscito dall'account, il posto si lascia subito (in
+partita come «Lascia la partita»). `chiusa`: la pagina si chiude o si ricarica (`sendBeacon` su `pagehide`): il posto si
+lascia dopo 60 secondi, se il telefono non si ripresenta con `ciao`. Risposta 200 `{ "ok": true }`, anche se la chiave
+non è al tavolo; 400 `messaggio`, 403 origine, 404 `non-trovato`, 413, 429.
+
 ### Collegare la TV · `POST /api/schermi` e `/api/schermi/CODICE/ws` (G26, `10-account-e-tavoli.md` §5)
 
 1. La TV chiama `POST /api/schermi` (senza corpo): 201 `{ "codice": "WXYZ", "scadeTra": 600 }` (secondi). 4 lettere

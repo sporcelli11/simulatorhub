@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **7830 testi** in **98 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **7836 testi** in **98 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -80,13 +80,13 @@ applicati restano al loro posto.
 
 | File | Che cosa contiene | Righe |
 |---|---|---|
-| [`01-inizio-e-menu.csv`](01-inizio-e-menu.csv) | Inizio, menu, scelta del gioco, «Come funziona» | 166 |
+| [`01-inizio-e-menu.csv`](01-inizio-e-menu.csv) | Inizio, menu, scelta del gioco, «Come funziona» | 170 |
 | [`02-tavolo-prima-del-via.csv`](02-tavolo-prima-del-via.csv) | Il tavolo prima del via: nome, posti, invito, fogli e menu «⋯» | 229 |
 | [`03-partita.csv`](03-partita.csv) | La partita: frasi comuni a tutti i giochi, conti, TV | 172 |
 | [`04-fine-partita-e-cammino.csv`](04-fine-partita-e-cammino.csv) | Fine partita, «Controlla la partita», cammino, Descoin | 116 |
 | [`05-pagina-delle-regole.csv`](05-pagina-delle-regole.csv) | La pagina delle regole (la cornice, non le regole) | 54 |
 | [`06-leghe.csv`](06-leghe.csv) | Leghe tra amici | 316 |
-| [`07-account.csv`](07-account.csv) | Account | 189 |
+| [`07-account.csv`](07-account.csv) | Account | 191 |
 | [`08-tv-e-trasmissione.csv`](08-tv-e-trasmissione.csv) | Collega la TV | 26 |
 | [`09-altre-schermate.csv`](09-altre-schermate.csv) | Altre schermate | 365 |
 | [`10-gioco-asino.csv`](10-gioco-asino.csv) | Asino: partita, scelte prima del via, errori di mossa | 105 |
@@ -178,4 +178,4 @@ applicati restano al loro posto.
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 77 |
 | [`95-altro.csv`](95-altro.csv) | Altro | 1 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 7830 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 7836 |

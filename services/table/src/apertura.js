@@ -8,6 +8,8 @@
 
 export const MODI_TAVOLO = Object.freeze(['amici', 'computer']);
 export const CORPO_TAVOLO_MAX = 1024;
+/** POST /api/tavoli/CODICE/uscita: { key, quando } (table.js, uscita). */
+export const CORPO_USCITA_MAX = 512;
 
 /** Il modo dal corpo della richiesta. → { modo } oppure { status, error } */
 export function leggiModo(testo){

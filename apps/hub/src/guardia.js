@@ -21,10 +21,10 @@ export const daGuardare = (st) => !!(st?.me && st.me.seat != null && st.table?.p
  * connetti({ code, onState, onLink }) → { close() }: il collegamento al tavolo (main.js passa connectTable);
  * tocca(st): tocca a chi guarda? (main.js lo chiede all'interfaccia del gioco, come il nastro «Tocca a te»);
  * silenzioso(): la vibrazione è spenta. doc e nav si passano nelle prove.
- * → { apri(code), chiudi(), codice() }
+ * → { apri(code), chiudi(), codice(), stato() }
  */
 export function creaGuardia({ connetti, tocca, silenzioso = () => false, doc = globalThis.document, nav = globalThis.navigator, vibra = puoVibrare } = {}){
-  let conn = null, code = null, mio = null;
+  let conn = null, code = null, mio = null, ultimo = null;
   const togli = () => { doc?.getElementById('torna-tavolo')?.remove(); };
   function disegna(si){
     togli();
@@ -33,13 +33,14 @@ export function creaGuardia({ connetti, tocca, silenzioso = () => false, doc = g
   }
   function chiudi(){
     if (!code) return;
-    conn?.close(); conn = null; code = null; mio = null;
+    conn?.close(); conn = null; code = null; mio = null; ultimo = null;
     togli();
     if (doc) doc.title = TITOLO;
   }
   function stato(st){
     if (!code) return;
     if (!daGuardare(st)) return chiudi();
+    ultimo = st;
     let si = false;
     try { si = !!tocca(st); } catch { si = false; }
     // vibra solo sul passaggio del turno, mai sul primo stato (chi ha appena cambiato schermata sa già a chi tocca)
@@ -50,5 +51,7 @@ export function creaGuardia({ connetti, tocca, silenzioso = () => false, doc = g
     apri(c){ chiudi(); code = c; mio = null; conn = connetti({ code: c, onState: stato, onLink: (s) => { if (s === 'assente') chiudi(); } }); },
     chiudi,
     codice: () => code,
+    /** L'ultimo stato della partita che si sta guardando, o null. */
+    stato: () => ultimo,
   };
 }

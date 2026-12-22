@@ -12,6 +12,7 @@
 //   sostituto { si } (computer al posto di chi manca) · tempo { tempo: 0 | 30 | 60 } (secondi per mossa) · da un
 //   telefono che non è al tavolo, durante la partita: posto { id, key, name } (chiede il posto scollegato id) · codice
 //   { codice, key } (il codice del posto) · collega-tv { schermo } (il capotavola abbina la TV con il suo codice di 4 lettere)
+// Fuori dal WebSocket: la pagina che si chiude e chi esce dall'account (uscita, liberaPosti).
 // Risposta: handle() → { ok, error?, changed } ; poi chi ospita manda a ogni collegamento stateFor(table, att).
 // Chi ospita sa chi è collegato (online: insieme degli id dei giocatori) e lo passa a handle e stateFor; quando i
 // collegamenti cambiano chiama presence(), e punta la sveglia su wakeAt() (mossa del computer, capotavola assente).
@@ -90,6 +91,9 @@ export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, id
   numeriMs: 1500, dopoPausaMs: 500, collegaTentativi: 10, attesaMs: 3 * 60 * 1000, attesaVistaMs: 60 * 1000,
   // nessun telefono collegato: ogni quanto riguarda un gioco con la mossa da sola, e quanto aspetta quando torna qualcuno
   nessunoMs: 10 * 60 * 1000, ripresaMs: 3000,
+  // chi ha chiuso la pagina ha questo tempo per tornare (una ricarica, una chiusura per sbaglio), poi lascia il tavolo;
+  // chi manca dal salotto senza averla chiusa (telefono in tasca, scheda tolta dal telefono) ne ha di più
+  chiusaMs: 60 * 1000, fuoriMs: 10 * 60 * 1000,
   // un cambio del tempo tra i numeri non ne fa uscire uno di colpo; una prova della voce per volta
   ritoccoMs: 1000, provaVoceMs: 1500 });
 /** L'attesa lunga (richiesta di Sergio del 20/12/2026: «dopo circa 3 minuti di assenza intervenga in autonomia»): nei
@@ -256,7 +260,65 @@ const hashLega = (m) => m?.legaHash || m?.keyHash || null;
  */
 export function presence(table, online, now = Date.now()){
   const sost = sostituzioni(table, online, now);
+  segnaFuori(table, online, now);
   return capoPresente(table, online, now) || sost;
+}
+
+// ---------- chi se ne va dalla pagina (Sergio, 23/12/2026) ----------
+// Il posto è della chiave del telefono, non della pagina né dell'account: senza un segno il tavolo non sa distinguere
+// chi se n'è andato da chi ha il telefono in tasca. Il segno lo manda la pagina (POST /api/tavoli/CODICE/uscita):
+// - quando: 'ora' (è uscito dall'account): il posto si lascia subito;
+// - quando: 'chiusa' (la pagina si chiude o si ricarica, le due cose non si distinguono): dopo TABLE_LIMITS.chiusaMs,
+//   se nel frattempo il telefono non si è ripresentato (ciao).
+// Un telefono bloccato o senza rete non manda niente: in partita resta seduto (dopo 3 minuti il computer fa la sua mossa),
+// fuori dalla partita dopo TABLE_LIMITS.fuoriMs libera il posto, se al tavolo c'è un'altra persona; quando torna si
+// risiede da solo con il saluto.
+/** Fuori dalla partita: da quando ogni persona è scollegata (table.fuori: id → quando). */
+function segnaFuori(table, online, now){
+  const fuori = {};
+  if (table.phase !== 'partita') for (const m of humans(table)) if (!online.has(m.id)) fuori[m.id] = table.fuori?.[m.id] ?? now;
+  if (Object.keys(fuori).length) table.fuori = fuori; else delete table.fuori;
+}
+/** Chi deve lasciare il tavolo e quando: [[id, ora]]. */
+function partenze(table){
+  const persone = humans(table), x = [];
+  for (const m of persone){
+    if (table.chiuse?.[m.id] != null) x.push([m.id, table.chiuse[m.id] + TABLE_LIMITS.chiusaMs]);
+    else if (table.phase !== 'partita' && table.fuori?.[m.id] != null && persone.length > 1) x.push([m.id, table.fuori[m.id] + TABLE_LIMITS.fuoriMs]);
+  }
+  return x;
+}
+/** Libera i posti di chi se n'è andato (alla sveglia, dopo tick e presence). → gli id di chi non è più al tavolo:
+ *  chi ospita toglie l'id dai loro collegamenti, se ce ne sono. null se non è cambiato niente. */
+export function liberaPosti(table, { games, online, now = Date.now() } = {}){
+  const via = [];
+  for (const [id, quando] of partenze(table)){
+    if (quando > now) continue;
+    if (table.chiuse) delete table.chiuse[id];
+    const me = table.members.find((m) => m.id === id);
+    // il segno della chiusura può arrivare dopo il ritorno, o da una di due schede: chi è collegato resta
+    if (!me || online?.has(id)) continue;
+    lasciaIlTavolo(table, me, { games, online, now });
+    via.push(id);
+  }
+  return via.length ? via : null;
+}
+/** Il segno della pagina, da chi ospita: { key, quando: 'ora' | 'chiusa' }. → { ok, changed, id } (id: chi è uscito
+ *  adesso). Una chiave che non è al tavolo non cambia niente. */
+export async function uscita(table, msg, { games, online, now = Date.now() } = {}){
+  if (!msg || typeof msg.key !== 'string' || msg.key.length < 16 || msg.key.length > 128 || !['ora', 'chiusa'].includes(msg.quando)) return fail('messaggio', 'Messaggio non valido.');
+  const keyHash = await hashKey(msg.key), me = humans(table).find((m) => m.keyHash === keyHash);
+  if (!me) return { ok: true, changed: false };
+  if (msg.quando === 'chiusa'){ table.chiuse = { ...table.chiuse, [me.id]: now }; return { ok: true, changed: false, segnato: true }; }
+  const id = me.id;
+  lasciaIlTavolo(table, me, { games, online, now });
+  return { ok: true, changed: true, id };
+}
+/** Una persona lascia il tavolo, in qualunque momento: dalla partita come «Lascia la partita», altrimenti come «Lascia
+ *  il tavolo». Chi chiama toglie l'id dal suo collegamento. */
+function lasciaIlTavolo(table, me, { games, online, now }){
+  if (table.phase === 'partita' && table.seats.includes(me.id)) lasciaPartita(table, me, { games, online, now });
+  else { table.mescola = null; esceDalTavolo(table, me, online); }
 }
 function capoPresente(table, online, now){
   const capo = capoOf(table);
@@ -307,7 +369,7 @@ export function wakeAt(table, now = Date.now()){
     ? Object.entries(table.assenti || {}).filter(([id]) => !(table.sostituiti || []).includes(id)).map(([, t]) => t + TABLE_LIMITS.sostitutoMs).filter((t) => t > now)
     : [];
   // botAt conta solo in partita: tick() lo usa solo lì, e fuori partita una sveglia vecchia ripartirebbe all'infinito
-  const due = [table.mescola?.fino ?? null, table.phase === 'partita' ? table.botAt : null, table.phase === 'partita' ? table.scade?.at ?? null : null, table.phase === 'partita' ? table.auto?.at ?? null : null, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
+  const due = [...partenze(table).map(([, t]) => t), table.mescola?.fino ?? null, table.phase === 'partita' ? table.botAt : null, table.phase === 'partita' ? table.scade?.at ?? null : null, table.phase === 'partita' ? table.auto?.at ?? null : null, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
   return due.length ? Math.min(...due) : null;
 }
 
@@ -675,6 +737,39 @@ function iniziaPartita(table, games, now){
   afterMove(table, m, games, now);
 }
 
+/** Una persona esce dal tavolo fuori dalla partita. Il capotavola che se ne va (anche per fare del suo schermo il
+ *  tavolo) passa subito il ruolo al primo giocatore vero collegato: nessuno aspetta capoAwayMs. Senza nessuno collegato
+ *  vale il primo giocatore vero (capoOf). */
+function esceDalTavolo(table, me, online){
+  const capo = capoOf(table)?.id === me.id;
+  table.members = table.members.filter((m) => m.id !== me.id);
+  if (capo){ table.capo = humans(table).find((m) => online?.has(m.id))?.id ?? null; table.away = null; }
+}
+/** «Lascia la partita» (il perché è al messaggio «lascia», in handle). */
+function lasciaPartita(table, me, { games, online, now }){
+  const capo = capoOf(table)?.id === me.id;
+  const altri = table.seats.some((id) => id !== me.id && humans(table).some((m) => m.id === id));
+  table.lasciato = { nome: me.name, n: (table.lasciato?.n || 0) + 1 };
+  if (games[table.game]?.bot && altri){
+    if (capo){ table.capo = humans(table).find((m) => m.id !== me.id && online?.has(m.id))?.id ?? humans(table).find((m) => m.id !== me.id)?.id ?? null; table.away = null; }
+    if (!(table.sostituitiPartita ||= []).includes(me.id)) table.sostituitiPartita.push(me.id);
+    me.exHash = hashLega(me); me.via = true; me.bot = 'normale';
+    for (const k of ['keyHash', 'legaHash', 'codice', 'utente', 'sessione', 'ospite', 'pronto']) delete me[k];
+    table.richieste = (table.richieste || []).filter((x) => x.id !== me.id);
+    if (table.assenti) delete table.assenti[me.id];
+    table.sostituiti = (table.sostituiti || []).filter((id) => id !== me.id);
+    if (table.scade && table.seats[table.scade.seat] === me.id) table.scade = null;
+    // se toccava a lui, il computer gioca tra poco; una mossa già in programma resta com'è
+    if (table.botAt == null) scheduleBot(table, games, now);
+  } else {
+    table.lasciato.interrotta = true;
+    rapportoInterrotta(table, me, now);
+    table.phase = 'salotto'; table.match = null; table.botAt = null; table.richieste = []; table.sigillo = null; table.scade = null;
+    table.members = table.members.filter((m) => m.id !== me.id);
+    if (capo){ table.capo = humans(table).find((m) => online?.has(m.id))?.id ?? null; table.away = null; }
+  }
+}
+
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
  *  online: id dei giocatori collegati (per le mosse di servizio); senza, le mosse di servizio sono del capotavola. */
 /** Un gioco messo in pausa dalla console (backoffice, fase 3): niente partite nuove; quelle in corso finiscono. */
@@ -725,6 +820,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     const seat = table.phase === 'partita' ? table.seats.indexOf(me.id) : -1;
     if (seat >= 0 && me.utente && table.posti?.[seat]?.utente === me.utente) table.posti[seat] = { ...table.posti[seat], sessione: me.sessione };
     proprietarioTorna(table, me);
+    if (table.chiuse) delete table.chiuse[me.id];   // la pagina è tornata: era una ricarica, o una chiusura per sbaglio
     att.id = me.id; delete att.chiede;
     return done();
   }
@@ -1020,10 +1116,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     }
     case 'esci': {
       if (table.phase === 'partita' && table.seats.includes(me.id)) return fail('iniziata', 'Il posto resta tuo per tutta la partita: rientri quando vuoi.');
-      table.members = table.members.filter((m) => m.id !== me.id);
-      // il capotavola che se ne va (anche per fare del suo schermo il tavolo) passa subito il ruolo al primo giocatore
-      // vero collegato: nessuno aspetta capoAwayMs. Senza nessuno collegato vale il primo giocatore vero (capoOf).
-      if (capo){ table.capo = humans(table).find((m) => online?.has(m.id))?.id ?? null; table.away = null; }
+      esceDalTavolo(table, me, online);
       att.id = null;
       return done();
     }
@@ -1033,26 +1126,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       // alla fine: il posto non si riprende e per la partita vale come lasciato (niente punti: sostituitiPartita).
       // Altrimenti (gioco senza computer, o nessun'altra persona seduta) la partita si interrompe per tutti.
       if (table.phase !== 'partita' || !table.seats.includes(me.id)) return fail('partita', 'Non sei seduto in una partita.');
-      const altri = table.seats.some((id) => id !== me.id && humans(table).some((m) => m.id === id));
-      table.lasciato = { nome: me.name, n: (table.lasciato?.n || 0) + 1 };
-      if (games[table.game]?.bot && altri){
-        if (capo){ table.capo = humans(table).find((m) => m.id !== me.id && online?.has(m.id))?.id ?? humans(table).find((m) => m.id !== me.id)?.id ?? null; table.away = null; }
-        if (!(table.sostituitiPartita ||= []).includes(me.id)) table.sostituitiPartita.push(me.id);
-        me.exHash = hashLega(me); me.via = true; me.bot = 'normale';
-        for (const k of ['keyHash', 'legaHash', 'codice', 'utente', 'sessione', 'ospite', 'pronto']) delete me[k];
-        table.richieste = (table.richieste || []).filter((x) => x.id !== me.id);
-        if (table.assenti) delete table.assenti[me.id];
-        table.sostituiti = (table.sostituiti || []).filter((id) => id !== me.id);
-        if (table.scade && table.seats[table.scade.seat] === me.id) table.scade = null;
-        // se toccava a lui, il computer gioca tra poco; una mossa già in programma resta com'è
-        if (table.botAt == null) scheduleBot(table, games, now);
-      } else {
-        table.lasciato.interrotta = true;
-        rapportoInterrotta(table, me, now);
-        table.phase = 'salotto'; table.match = null; table.botAt = null; table.richieste = []; table.sigillo = null; table.scade = null;
-        table.members = table.members.filter((m) => m.id !== me.id);
-        if (capo){ table.capo = humans(table).find((m) => online?.has(m.id))?.id ?? null; table.away = null; }
-      }
+      lasciaPartita(table, me, { games, online, now });
       att.id = null;
       return done();
     }
