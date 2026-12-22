@@ -23,3 +23,6 @@ siede a giocare, e ogni battuta porta con sé una funzione vera.
 
 **Controllo dopo il sito nuovo** (22/12, 18:25): rigirate le registrazioni di N1, N2, N3, C4 e delle storie sul sito pubblicato oggi e confrontate con
 le vecchie. Le schermate usate sono uguali: nessun pezzo va rifatto.
+
+**Date confermate da Sergio** (22/12, 18:25): N1 domenica 27/12 alle 18:30, N2 venerdì 1/1 alle 17:30, N3 giovedì 7/1 alle 20:30. Li pubblica lui
+a mano, con l'etichetta AI accesa per la voce. Il sì vale per questi tre Reel: carosello, storie e pezzi N4-N8 hanno bisogno di un sì loro.
