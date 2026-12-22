@@ -1,11 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-<<<<<<< HEAD
-> 205 messaggi. L'ultimo è del 2026-12-22 18:41.
-=======
-> 207 messaggi. L'ultimo è del 2026-12-22 18:50.
->>>>>>> origin/claude/vibrant-cerf-nvguw5
+> 209 messaggi. L'ultimo è del 2026-12-22 19:22.
 
 ## Da leggere subito
 
@@ -30,6 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
+- [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · in-corso
 - [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · in-corso
 
 ## Problemi aperti
@@ -116,12 +113,10 @@
 
 ## Ultimi messaggi
 
-<<<<<<< HEAD
-- [Sito senza grafica durante una pubblicazione: riparato e pubblicato (a39af81)](messaggi/2026-12/20261222-1841-rinnovo-natale-sito-senza-grafica-durante-una-pubblicaz.md) · rinnovo-natale · 2026-12-22 18:41 · frontend · completato
-=======
+- [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · in-corso
 - [Gioca sulla TV pronto sul ramo di lavoro, in attesa del sì di Sergio](messaggi/2026-12/20261222-1850-collega-tv-cast-gioca-sulla-tv-pronto-sul-ramo-di-lavoro.md) · collega-tv-cast · 2026-12-22 18:50 · frontend · completato
+- [Sito senza grafica durante una pubblicazione: riparato e pubblicato (a39af81)](messaggi/2026-12/20261222-1841-rinnovo-natale-sito-senza-grafica-durante-una-pubblicaz.md) · rinnovo-natale · 2026-12-22 18:41 · frontend · completato
 - [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · in-corso
->>>>>>> origin/claude/vibrant-cerf-nvguw5
 - [Pubblicati il sito con i giochi di Natale e gli 11 giochi rinnovati](messaggi/2026-12/20261222-1813-rinnovo-natale-pubblicati-il-sito-con-i-giochi-di-natal.md) · rinnovo-natale · 2026-12-22 18:13 · frontend · completato
 - [desco.games: i giochi di Natale in prima pagina, un indirizzo per gioco (sul ramo, da pubblicare)](messaggi/2026-12/20261222-1748-rinnovo-natale-desco-games-i-giochi-di-natale-in-prima.md) · rinnovo-natale · 2026-12-22 17:48 · frontend · completato
 - [desco.games: i giochi di Natale in homepage, indirizzi dei giochi, SEO](messaggi/2026-12/20261222-1659-rinnovo-natale-desco-games-i-giochi-di-natale-in-homepa.md) · rinnovo-natale · 2026-12-22 16:59 · frontend · completato
@@ -148,18 +143,7 @@
 - [Fase 3 del backoffice fatta: giochi dalla console (non ancora pubblicata)](messaggi/2026-12/20261219-2355-backoffice-fase-3-del-backoffice-fatta-giochi-dalla.md) · backoffice · 2026-12-19 23:55 · backend, frontend, database · completato
 - [Fase 3 del backoffice: gestione dei giochi dalla console](messaggi/2026-12/20261219-2347-backoffice-fase-3-del-backoffice-gestione-dei-gioch.md) · backoffice · 2026-12-19 23:47 · backend, frontend · completato
 - [Pubblicate le arene di Natale e la nuova TV della Tombola (tabellone luminoso, senza striscia)](messaggi/2026-12/20261219-2256-tombole-regionali-pubblicate-le-arene-di-natale-e-la-nuova.md) · tombole-regionali · 2026-12-19 22:56 · gioco · completato
-- [Film 1 rifatto dalle scene salvate](messaggi/2026-12/20261219-2246-ripresa-19-12-film-1-rifatto-dalle-scene-salvate.md) · ripresa-19-12 · 2026-12-19 22:46 · documenti · completato
-- [Le prime tre arene di Natale: salotto della Tombola, camino del Cucù, ippodromo del Cavadduzzu](messaggi/2026-12/20261219-2158-tombole-regionali-le-prime-tre-arene-di-natale-salotto-del.md) · tombole-regionali · 2026-12-19 21:58 · gioco · completato
-<<<<<<< HEAD
-- **Importante** · [Riattivare Cloudflare Web Analytics, solo con il consenso del banner](messaggi/2026-12/20261219-2148-ripresa-19-12-riattivare-cloudflare-web-analytics-solo.md) · ripresa-19-12 · 2026-12-19 21:48 · prodotto · completato
-- **Importante** · [L'agente ripresa-17-12 ha finito: si riparte da docs/lancio/ripartenza-19-12.md](messaggi/2026-12/20261219-2143-ripresa-19-12-l-agente-ripresa-17-12-ha-finito-si-ripa.md) · ripresa-19-12 · 2026-12-19 21:43 · documenti · aperto
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 205 messaggi
-=======
-
-## Cronologia
-
-- [2026-12](messaggi/2026-12/) · 207 messaggi
->>>>>>> origin/claude/vibrant-cerf-nvguw5
+- [2026-12](messaggi/2026-12/) · 209 messaggi

@@ -84,11 +84,10 @@ export const modoDi = (id) => MODI.find((m) => m.id === id) || null;
 export const modoDelGioco = (id) => { const v = ricordo.get(`desco.modo.gioco.${id}`); return v === 'computer' ? 'computer' : v ? 'amici' : null; };
 export const ricordaModo = (id, modo) => ricordo.set(`desco.modo.gioco.${id}`, modo);
 
-/** Scheda di un gioco (09 §4): fascia della famiglia con due carte vere, il nome, persone e minuti in icone. I giochi con
- *  la locandina (Natale) hanno la loro scena, la frase corta e se si gioca anche da soli: `grande` le mette in risalto.
+/** Scheda di un gioco: la sua scena (locandine.js), il nome, persone e minuti in icone, se si gioca anche da soli e «Gioca».
+ *  Senza scena (i giochi in arrivo) resta la fascia della famiglia con due carte vere.
  *  La scheda è un collegamento vero alla pagina del gioco (/tombola): funziona anche prima che parta il programma e
  *  aperto in un'altra scheda; al tocco main.js apre invece «Con gli amici» o «Contro il computer» (data-apri). */
-const LIVELLO_GIOCO = { facile: 'Facile', media: 'Medio' };
 function tile(g, apre = false, { h = 'span' } = {}){
   const gioca = g.stato === 'gioca', scena = gioca ? locandina(g.id) : '';
   const apri = apre && gioca ? ` data-apri="${g.id}"` : '';
@@ -96,7 +95,6 @@ function tile(g, apre = false, { h = 'span' } = {}){
   const dati = gioca ? datiHTML([giocatori(g), durata(g)], { classe: 'gioco-dati', nascosta: true }) : '';
   const n = String(g.giocatori || '').match(/\d+/g)?.map(Number) || [2];
   const numeri = ` data-min="${Math.min(...n)}" data-max="${Math.max(...n)}" data-fine="${g.durata?.[1] ?? ''}"${g.computer || g.solo ? ' data-solo' : ''}`;
-  const livello = gioca && !scena && LIVELLO_GIOCO[g.difficolta] ? `<span class="gioco-livello" data-livello="${g.difficolta}" aria-hidden="true">${LIVELLO_GIOCO[g.difficolta]}</span>` : '';
   // il timbro (16 §2): su questo telefono l'hai già giocato (spunta) o vinto (coppa e quante volte)
   const mio = leggiCammino(ricordo), giocate = mio.giochi[g.id] || 0, vinte = mio.vinteGiochi?.[g.id] || 0;
   const timbro = giocate ? `<span class="timbro${vinte ? ' timbro-vinto' : ''}" aria-hidden="true">${vinte ? `${ICON.coppa}<b>${vinte}</b>` : ICON.spunta}</span>` : '';
@@ -104,30 +102,30 @@ function tile(g, apre = false, { h = 'span' } = {}){
   // l'etichetta messa dalla console (Nuovo, Consigliato, Di stagione)
   const etichetta = gioca && ETICHETTE[g.etichetta] ? `<span class="gioco-etichetta" data-etichetta="${g.etichetta}">${ETICHETTE[g.etichetta]}</span>` : '';
   // con chi: contro il computer si può anche da soli; Mercante, Mimi e Nomi, cose, città vogliono la compagnia
-  const chi = g.computer ? 'Anche da soli' : 'Solo in gruppo';
+  const chi = g.solo ? 'Da soli' : g.computer ? 'Anche da soli' : 'Solo in gruppo';
   const nome = `aria-label="${g.name}${etichetta ? `, ${ETICHETTE[g.etichetta].toLowerCase()}` : ''}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}${scena ? `, ${chi.toLowerCase()}` : ''}${mioTesto}"`;
   const testa = `<a class="gioco${scena ? ' con-locandina' : ''}" href="${gioca ? percorsoGioco(g.id) : `#/gioco/${g.id}`}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${numeri}${apri} data-nav ${nome}>`;
   if (scena) return `${testa}
     <span class="gioco-fascia" aria-hidden="true">${scena}</span>${timbro}${etichetta}
     <span class="gioco-corpo"><${h} class="gioco-nome">${g.name}</${h}><span class="gioco-frase">${esc(g.breve || '')}</span>
-    <span class="gioco-piede">${dati}<span class="gioco-chi" aria-hidden="true">${ICON[g.computer ? 'bot' : 'persone']}<span>${chi}</span></span></span></span>
+    <span class="gioco-piede">${dati}<span class="gioco-chi" aria-hidden="true">${ICON[g.solo ? 'account' : g.computer ? 'bot' : 'persone']}<span>${chi}</span></span></span></span>
     <span class="gioco-gioca" aria-hidden="true">${ICON.gioca}<span>Gioca</span></span>
   </a>`;
   return `${testa}
     <span class="gioco-fascia" aria-hidden="true">${mazzettoHTML(g)}</span>${timbro}
-    <${h} class="gioco-nome">${g.name}</${h}>${etichetta}${dati}${livello}
+    <${h} class="gioco-nome">${g.name}</${h}>${etichetta}${dati}
   </a>`;
 }
 const scaffaleDi = (id) => SCAFFALI.find((s) => s.id === id);
 const BREVE = { classici: 'Classici', tavolo: 'Da tavolo', natale: 'Giochi di Natale' };
 /** Uno scaffale del catalogo: tutti i giochi pronti della categoria (nessuno sparisce: il modo si sceglie dopo). Il
- *  Natale ha le locandine, e nelle feste una stellina d'oro accanto al nome. */
+ *  Natale, nelle feste, ha una stellina d'oro accanto al nome. */
 function scaffale(id, feste){
   const list = giochiDi(id).filter((g) => g.stato === 'gioca');
   if (!list.length) return '';
   return `<section class="scaffale" data-scaffale="${id}" aria-labelledby="sc-${id}">
     <h2 class="scaffale-titolo" id="sc-${id}">${BREVE[id]}${feste && id === 'natale' ? `<span class="nastrino" role="img" aria-label="È tempo di feste">${ICON.feste}</span>` : ''}</h2>
-    <div class="griglia${id === 'natale' ? ' griglia-locandine' : ''}">${list.map((g) => tile(g, true)).join('')}</div></section>`;
+    <div class="griglia griglia-locandine">${list.map((g) => tile(g, true)).join('')}</div></section>`;
 }
 /** In arrivo: per ogni gruppo un titolo e i giochi, ognuno con il nome e le sue persone e i minuti (come le schede). */
 function presto(){

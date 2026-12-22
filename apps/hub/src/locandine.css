@@ -13,6 +13,15 @@
 [data-game="oca"], [data-gioco="oca"] { --lo: #2F6B2A; } [data-game="mimi"], [data-gioco="mimi"] { --lo: #0F5A5C; }
 [data-game="asino"], [data-gioco="asino"] { --lo: #2A3355; } [data-game="trentuno"], [data-gioco="trentuno"] { --lo: #8C3C12; }
 [data-game="nomi-cose-citta"], [data-gioco="nomi-cose-citta"] { --lo: #233C33; }
+[data-game="briscola"], [data-gioco="briscola"] { --lo: #183F8C; } [data-game="scopa"], [data-gioco="scopa"] { --lo: #8C3C12; }
+[data-game="scopone"], [data-gioco="scopone"] { --lo: #6E2A12; } [data-game="scopa-15"], [data-gioco="scopa-15"] { --lo: #4A1C4A; }
+[data-game="cirulla"], [data-gioco="cirulla"] { --lo: #23577A; } [data-game="tressette"], [data-gioco="tressette"] { --lo: #9A2A1E; }
+[data-game="traversone"], [data-gioco="traversone"] { --lo: #17483A; } [data-game="briscola-chiamata"], [data-gioco="briscola-chiamata"] { --lo: #124566; }
+[data-game="rubamazzo"], [data-gioco="rubamazzo"] { --lo: #22244F; } [data-game="burraco"], [data-gioco="burraco"] { --lo: #17603A; }
+[data-game="scala-40"], [data-gioco="scala-40"] { --lo: #8A2546; } [data-game="ramino"], [data-gioco="ramino"] { --lo: #0D5557; }
+[data-game="solitario"], [data-gioco="solitario"] { --lo: #28375C; } [data-game="dama"], [data-gioco="dama"] { --lo: #4B3576; }
+[data-game="scacchi"], [data-gioco="scacchi"] { --lo: #22262F; } [data-game="domino"], [data-gioco="domino"] { --lo: #125A72; }
+[data-game="backgammon"], [data-gioco="backgammon"] { --lo: #5A2E14; } [data-game="diecimila"], [data-gioco="diecimila"] { --lo: #8A3A18; }
 
 /* ---------- la scheda con la locandina ---------- */
 .griglia-locandine { grid-auto-flow: row dense; }

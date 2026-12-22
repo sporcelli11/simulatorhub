@@ -26,6 +26,7 @@ import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML, tempoHTML } from './
 import { conferma, silenzioso, suoni } from './store.js';
 import { puoVibrare } from './turno.js';
 import { contoPronto } from './conto.js';
+import { locandina } from './locandine.js';
 import { MODI, LIVELLI, cartaGioco, modoDelGioco, notaAccount } from './menu.js';
 import { GAMES } from '../../../games/index.js';
 import { qrSvg, mancano, sezioneHTML } from './salotto.js';
@@ -276,7 +277,7 @@ export function scegliModo(id, { scheda = false } = {}){
     return `<button type="button" class="modo-scelta${m.id === ultimo ? ' segnato' : ''}" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}"${no ? ' disabled' : ''}>
       <span class="modo-tondo" data-modo="${m.id}">${ICON[m.icon]}</span><span class="modo-testo"><b>${m.nome}</b>${nota ? `<small>${nota}</small>` : ''}</span>${segno}</button>`;
   };
-  d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">${cartaGioco(g)}<span>${esc(g.name)}</span></h2>
+  d.innerHTML = `${chiudiX}<span class="foglio-scena" data-gioco="${g.id}" aria-hidden="true">${locandina(g.id)}</span><h2 id="foglio-modi-titolo"><span>${esc(g.name)}</span></h2>
     ${scheda ? '' : `<p class="modi-frase">${esc(g.breve || g.tagline)}</p>`}
     <div class="modi-scelta">${MODI.map(scelta).join('')}</div>
     ${scheda ? '' : `<p class="modi-piede"><a class="link" href="#/gioco/${g.id}" data-nav>${ICON.regole}Come si gioca</a></p>`}`;
@@ -307,9 +308,9 @@ export function cambiaGiocoHTML({ st, oggi = new Date() }){
   const lista = giocabili().filter((x) => x.id !== st.table.game)
     .sort((a, b) => scaffali.indexOf(a.categoria) - scaffali.indexOf(b.categoria))
     .map((x) => ({ x, a: adatto(x.id, p) }));
-  // la carta del gioco, il nome e le persone e i minuti come nel catalogo (solo per l'occhio: il nome del pulsante è
+  // la scena del gioco in piccolo, il nome e le persone e i minuti come nel catalogo (solo per l'occhio: il nome del pulsante è
   // il gioco con la sua nota)
-  const riga = ({ x, a }) => `<button type="button" class="gioco-riga${a.bot || a.motivo ? ' con-nota' : ''}" data-act="gioco" data-id="${x.id}" ${a.si ? '' : 'disabled'}>${cartaGioco(x)}<b>${esc(x.name)}</b>${datiHTML([giocatori(x), durata(x)], { classe: 'gioco-riga-dati', nascosta: true })}${notaRiga(a)}</button>`;
+  const riga = ({ x, a }) => `<button type="button" class="gioco-riga${a.bot || a.motivo ? ' con-nota' : ''}" data-act="gioco" data-id="${x.id}" ${a.si ? '' : 'disabled'}><span class="gioco-miniatura" data-gioco="${x.id}" aria-hidden="true">${locandina(x.id)}</span><b>${esc(x.name)}</b>${datiHTML([giocatori(x), durata(x)], { classe: 'gioco-riga-dati', nascosta: true })}${notaRiga(a)}</button>`;
   const si = lista.filter((r) => r.a.si), no = lista.filter((r) => !r.a.si);
   return `${chiudiX}<h2 id="foglio-giochi-titolo">Cambia gioco</h2>
     <div class="scelta-gioco">${si.map(riga).join('')}</div>
@@ -332,6 +333,10 @@ export const invitaHTML = (code) => `${chiudiX}<h2 id="foglio-invita-titolo">Inv
       <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(hostSito())}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}. Apri ${hostSito()} per entrare.`)}</p></div></section>
     <section class="invita-parte" aria-labelledby="invita-lontano"><h3 id="invita-lontano">Chi è lontano</h3>
       <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
+/** Lo stesso invito dentro il tavolo, sul computer largo: il codice QR da inquadrare subito, senza aprire il foglio. */
+export const invitaQuiHTML = (code) => `<section class="sezione invita-qui" aria-labelledby="sz-invita-qui"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
+    <div class="invita-qui-testo"><h2 class="sezione-titolo" id="sz-invita-qui">Fai entrare gli altri</h2><p>Inquadrano il codice QR con il telefono, oppure aprono <b>${esc(hostSito())}</b> e scrivono <b class="invita-qui-codice">${code}</b>.</p>
+    <button type="button" class="bt vetro" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Manda il link</span></button></div></section>`;
 /** Il messaggio che parte con «Manda il link» (main.js, condividi): chi aspetta, il gioco, il link e il codice per chi
  *  lo scrive a mano. chi: il nome di chi invita; nome: il gioco scelto, se c'è. */
 export const testoInvito = (code, url, nome = '', chi = '') => `${chi ? `${chi} ti aspetta` : 'Ti aspettano'} ${nome ? `a ${nome}` : 'al tavolo'}. ${url} · codice ${code}`;
