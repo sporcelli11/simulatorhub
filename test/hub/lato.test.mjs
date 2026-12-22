@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { latoHTML, voceAccesa, conLato, largo, FILTRI_LATO, LARGO } from '../../apps/hub/src/lato.js';
-import { menuScreen, IN_LARGO } from '../../apps/hub/src/menu.js';
+import { menuScreen, IN_FILA } from '../../apps/hub/src/menu.js';
 
 const conta = (s, re) => (s.match(re) || []).length;
 const oggi = new Date('2026-12-20T10:00:00');
@@ -34,28 +34,25 @@ test('il menu entra dentro la pagina: le regole di .inizio e .catalogo valgono a
   assert.equal(conLato('<p>niente</p>', '<aside></aside>'), '<p>niente</p>', 'senza pagina resta com\'era');
 });
 
-test('Inizio largo: niente marchio, tondi, codice né TV (stanno nel menu); due scaffali di sei; il telefono com\'era', () => {
+test('Inizio largo: niente marchio, tondi, codice né TV (stanno nel menu); le file di sei giochi', () => {
   const l = menuScreen({ view: 'inizio' }, { oggi, largo: true });
   assert.match(l.key, /:largo$/);
-  assert.ok(l.html.includes('banda-inizio'));
-  for (const via of ['data-form="codice"', 'schermo-tavolo', 'barra-tondi', 'class="marchio"']) assert.ok(!l.html.includes(via), via);
+  for (const via of ['ho-codice', 'schermo-tavolo', 'barra-tondi', 'class="marchio"']) assert.ok(!l.html.includes(via), via);
   assert.equal(conta(l.html, /class="striscia"/g), 2);
-  assert.ok(conta(l.html, /class="gioco"/g) <= 2 * IN_LARGO);
-  assert.ok(l.html.includes('href="#/gioca/natale"'), 'nelle feste il secondo scaffale è Natale, con il catalogo già filtrato');
+  for (const fila of l.html.split('class="striscia-fila"').slice(1)) assert.ok(conta(fila.split('</section>')[0], /class="gioco"/g) <= IN_FILA);
   const t = menuScreen({ view: 'inizio' }, { oggi });
-  for (const c of ['data-form="codice"', 'schermo-tavolo', 'barra-tondi']) assert.ok(t.html.includes(c), c);
-  assert.ok(!t.html.includes('banda-inizio'));
+  for (const c of ['ho-codice', 'schermo-tavolo', 'barra-tondi']) assert.ok(t.html.includes(c), c);
 });
 
-test('catalogo largo: i filtri sono nel menu, il titolo dice quello scelto; sul telefono il chip è già premuto', () => {
-  const l = menuScreen({ view: 'gioca', f: 'natale' }, { oggi, largo: true }).html;
-  assert.ok(!l.includes('class="filtri"'));
-  assert.match(l, /<h1 class="barra-titolo">Natale<\/h1>/);
-  assert.ok(l.includes('data-filtro="natale"'));
-  const t = menuScreen({ view: 'gioca', f: 'due' }, { oggi }).html;
-  assert.match(t, /data-f="due" aria-pressed="true"/);
-  assert.match(t, /data-f="tutti" aria-pressed="false"/);
-  assert.match(t, /<h1 class="barra-titolo">Scegli il gioco<\/h1>/);
+test('catalogo con un filtro: il titolo dice quello scelto e il chip è già premuto, sul telefono e sul computer', () => {
+  for (const largo of [true, false]){
+    const l = menuScreen({ view: 'gioca', f: 'natale' }, { oggi, largo }).html;
+    assert.match(l, /<h1 class="barra-titolo">Giochi di Natale<\/h1>/);
+    assert.ok(l.includes('data-filtro="natale"'));
+    const t = menuScreen({ view: 'gioca', f: 'due' }, { oggi, largo }).html;
+    assert.match(t, /data-f="due" aria-pressed="true"/);
+    assert.match(t, /data-f="tutti" aria-pressed="false"/);
+  }
 });
 
 test('largo: solo da LARGO px in su e mai sulla TV', () => {

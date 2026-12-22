@@ -1,0 +1,256 @@
+/* Desco · le locandine dei giochi di Natale e l'Inizio nuovo (richiesta di Sergio del 22/12/2026). Le locandine
+   (locandine.js) stanno nell'Inizio, nel catalogo e in testa alla pagina del gioco; qui anche la testata delle feste, i
+   passi disegnati, l'invito alle leghe e le schermate vere nella pagina del gioco. Si pensa prima al telefono; punti di
+   passaggio 600 e 1100 px (il menu a sinistra, lato.js). Lo stesso CSS va sui browser delle TV: niente nesting, :has,
+   color-mix. Si muovono solo trasformazioni e opacità, e con «riduci il movimento» sta tutto fermo. */
+
+/* ---------- la locandina ---------- */
+.locandina { display: block; width: 100%; height: 100%; font-family: var(--font-titoli); font-weight: 800; font-synthesis: none; }
+.locandina g, .locandina circle, .eroe-scena svg { transform-box: fill-box; transform-origin: 50% 60%; }
+[data-game="tombola"], [data-gioco="tombola"] { --lo: #8A1C15; } [data-game="cucu"], [data-gioco="cucu"] { --lo: #1D3358; }
+[data-game="cavadduzzu"], [data-gioco="cavadduzzu"] { --lo: #7A4A1C; } [data-game="mercante-in-rete"], [data-gioco="mercante-in-rete"] { --lo: #46296B; }
+[data-game="quiz"], [data-gioco="quiz"] { --lo: #1B459A; } [data-game="sette-e-mezzo"], [data-gioco="sette-e-mezzo"] { --lo: #17543A; }
+[data-game="oca"], [data-gioco="oca"] { --lo: #2F6B2A; } [data-game="mimi"], [data-gioco="mimi"] { --lo: #0F5A5C; }
+[data-game="asino"], [data-gioco="asino"] { --lo: #2A3355; } [data-game="trentuno"], [data-gioco="trentuno"] { --lo: #8C3C12; }
+[data-game="nomi-cose-citta"], [data-gioco="nomi-cose-citta"] { --lo: #233C33; }
+
+/* ---------- la scheda con la locandina ---------- */
+.griglia-locandine { grid-auto-flow: row dense; }
+.gioco.con-locandina { background: var(--lo); box-shadow: 0 5px 0 rgba(0, 0, 0, .28); color: var(--avorio); }
+.gioco.con-locandina .gioco-fascia { display: block; height: 7.5rem; flex: none; background: none; }
+.gioco-corpo { display: flex; flex-direction: column; flex: 1 1 auto; gap: .375rem; min-width: 0; padding: .75rem .75rem .8125rem; }
+.con-locandina .gioco-nome { margin: 0; padding: 0; font: var(--peso-titolo) var(--fs-nome-gioco)/1.1 var(--font-titoli); }
+.gioco-frase { display: none; color: var(--avorio); font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); }
+.gioco-piede { display: flex; flex-direction: column; align-items: flex-start; gap: .3125rem; margin-top: auto; }
+.con-locandina .dati-riga.gioco-dati { margin: 0; padding: 0; color: var(--avorio); }
+.gioco-chi { display: inline-flex; align-items: center; gap: .3125rem; color: var(--avorio); font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); white-space: nowrap; }
+.gioco-chi .ico { width: 1rem; height: 1rem; flex: none; }
+/* «Gioca»: nelle schede piccole il tondo sul bordo della scena, in quelle grandi il pulsante intero */
+.gioco-gioca { position: absolute; top: 4.375rem; right: .625rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px;
+  background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 3px 0 var(--oro-spessore); font: var(--peso-titolo) var(--fs-3)/1 var(--font-titoli); }
+.gioco-gioca .ico { width: 1.25rem; height: 1.25rem; }
+.gioco-gioca span { display: none; }
+/* in risalto: tutta la riga */
+.griglia-locandine [data-game="tombola"], .griglia-locandine [data-game="cucu"], .griglia-locandine [data-game="cavadduzzu"] { grid-column: span 2; }
+.griglia-locandine [data-game="tombola"].con-locandina .gioco-fascia, .griglia-locandine [data-game="cucu"].con-locandina .gioco-fascia, .griglia-locandine [data-game="cavadduzzu"].con-locandina .gioco-fascia { height: 9.75rem; }
+.griglia-locandine [data-game="tombola"].con-locandina .gioco-corpo, .griglia-locandine [data-game="cucu"].con-locandina .gioco-corpo, .griglia-locandine [data-game="cavadduzzu"].con-locandina .gioco-corpo { padding: .875rem 7.75rem 1rem 1rem; }
+.griglia-locandine [data-game="tombola"] .gioco-frase, .griglia-locandine [data-game="cucu"] .gioco-frase, .griglia-locandine [data-game="cavadduzzu"] .gioco-frase { display: block; }
+.griglia-locandine [data-game="tombola"] .gioco-piede, .griglia-locandine [data-game="cucu"] .gioco-piede, .griglia-locandine [data-game="cavadduzzu"] .gioco-piede { flex-direction: row; align-items: center; gap: .75rem; margin-right: -6.75rem; padding-top: .125rem; }
+.griglia-locandine [data-game="tombola"].con-locandina .gioco-nome, .griglia-locandine [data-game="cucu"].con-locandina .gioco-nome, .griglia-locandine [data-game="cavadduzzu"].con-locandina .gioco-nome { font-size: var(--fs-5); }
+.griglia-locandine [data-game="tombola"] .gioco-gioca, .griglia-locandine [data-game="cucu"] .gioco-gioca, .griglia-locandine [data-game="cavadduzzu"] .gioco-gioca { top: 10.625rem; right: .875rem; display: inline-flex; align-items: center; gap: .375rem; width: auto; padding: 0 1rem 0 .75rem; }
+.griglia-locandine [data-game="tombola"] .gioco-gioca span, .griglia-locandine [data-game="cucu"] .gioco-gioca span, .griglia-locandine [data-game="cavadduzzu"] .gioco-gioca span { display: inline; }
+
+/* «Altri giochi» in fondo alla pagina di un gioco: portano alla loro pagina, non aprono la partita */
+.griglia-altri .gioco-gioca { display: none; }
+.griglia-altri .con-locandina .gioco-fascia { height: 6.5rem; }
+
+/* ---------- l'Inizio ---------- */
+.inizio .inizio-corpo { gap: var(--spazio-4); max-width: 46rem; padding-top: .75rem; }
+.barra-inizio .marchio-nome { font: var(--peso-titolo) 1.625rem/1 var(--font-titoli); }
+.vetrina, .come-inizio, .inizio .striscia { min-width: 0; margin-top: 0; }
+.vetrina-titolo { margin: 0 0 var(--spazio-2); font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); }
+.inizio .striscia-titolo { font-size: var(--fs-5); }
+
+/* la testata */
+.eroe { position: relative; display: grid; gap: var(--spazio-2); min-width: 0; }
+.eroe .scena-benvenuto { margin-top: 0; }
+.eroe-testo { display: grid; justify-items: center; gap: .5rem; min-width: 0; text-align: center; }
+.eroe .motto { margin: 0; color: var(--oro-300); font: var(--peso-titolo) var(--fs-3)/1.2 var(--font-titoli); }
+.eroe .eroe-titolo { margin: 0; font: var(--peso-display) 2.25rem/1.05 var(--font-titoli); }
+.eroe-frase { margin: 0; max-width: 24rem; font: var(--peso-testo) var(--fs-3)/1.35 var(--font-testi); }
+.eroe-azioni { display: flex; flex-wrap: wrap; gap: .875rem; width: 100%; margin-top: .5rem; }
+.eroe-azioni a.bt.gioca-home { flex: 1 1 11.75rem; align-self: auto; min-height: var(--bersaglio-grande); padding: 0 1rem; font-size: 1.1875rem; white-space: nowrap; }
+.eroe-azioni .ho-codice { flex: 1 1 7.25rem; min-height: var(--bersaglio-grande); padding: 0 .5rem; border-radius: var(--r-bt); font: var(--peso-forte) var(--fs-3)/1.1 var(--font-testi); text-decoration: none; white-space: nowrap; }
+.eroe-feste { margin: 0 calc(-1 * var(--margine-pagina) + .5rem); padding: 0 .75rem 1.125rem; border-radius: 1.75rem; overflow: hidden;
+  background: radial-gradient(95% 70% at 50% 24%, #C23A2C 0%, #96231A 58%, #741711 100%); box-shadow: inset 0 0 0 1px rgba(255, 248, 234, .16); }
+/* le luminarie in alto: lampadine tonde disegnate una volta e ripetute */
+.eroe-feste::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 30'%3E%3Cpath d='M0 2Q20 20 40 2T80 2T120 2T160 2' fill='none' stroke='%232A1710' stroke-width='2'/%3E%3Cpath d='M0 2Q20 20 40 2Q60 20 80 2Q100 20 120 2Q140 20 160 2' fill='none' stroke='%232A1710' stroke-width='2'/%3E%3Cg stroke='%232A1710' stroke-width='1.4'%3E%3Ccircle cx='20' cy='16' r='5.5' fill='%23F2B33D'/%3E%3Ccircle cx='60' cy='16' r='5.5' fill='%238FE0B0'/%3E%3Ccircle cx='100' cy='16' r='5.5' fill='%23FFF0B8'/%3E%3Ccircle cx='140' cy='16' r='5.5' fill='%2399CCFF'/%3E%3C/g%3E%3C/svg%3E") repeat-x 50% 0 / 160px 30px; pointer-events: none; }
+/* la TV con la partita, il telefono con la stessa partita, l'asinello e l'oca */
+.eroe-scena { position: relative; width: 19.5rem; max-width: 100%; height: 11.25rem; margin: 1.5rem auto 0; }
+.eroe-schermo { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--verde-800); }
+.eroe-schermo img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.eroe-tv { position: absolute; top: 0; left: 50%; width: 16rem; height: 9rem; margin-left: -8rem; padding: .3rem; box-sizing: border-box; border-radius: .75rem; background: #1B0E09; box-shadow: 0 6px 0 rgba(0, 0, 0, .3); z-index: 1; }
+.eroe-tv .eroe-schermo { border-radius: .5rem; }
+.eroe-tv::after { content: ""; position: absolute; left: 50%; bottom: -.6rem; width: 5rem; height: .6rem; margin-left: -2.5rem; border-radius: 0 0 .4rem .4rem; background: #1B0E09; }
+.eroe-tel { position: absolute; z-index: 3; bottom: 0; width: 4.25rem; height: 8.125rem; padding: .25rem; box-sizing: border-box; border-radius: .9rem; background: #1B0E09; box-shadow: 0 5px 0 rgba(0, 0, 0, .3), 0 0 0 1.5px rgba(255, 248, 234, .35); }
+.eroe-tel .eroe-schermo { border-radius: .7rem; }
+.eroe-tel-a { right: .25rem; transform: rotate(5deg); }
+.eroe-asinello { position: absolute; z-index: 2; bottom: -.25rem; left: -.125rem; width: 5rem; height: 5.75rem; }
+.eroe-oca { position: absolute; z-index: 0; display: none; }
+.eroe-scena svg { display: block; width: 100%; height: 100%; }
+/* le tre partite si danno il cambio: solo opacità */
+.es-1, .es-2 { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .eroe-schermo .es { animation: es-cambio 15s infinite both; }
+  .eroe-schermo .es-1 { animation-delay: 5s; }
+  .eroe-schermo .es-2 { animation-delay: 10s; }
+  .eroe-asinello svg { animation: es-sbuca 7s ease-in-out infinite; }
+}
+@keyframes es-cambio { 0% { opacity: 0; } 4%, 33.3% { opacity: 1; } 37.3%, 100% { opacity: 0; } }
+@keyframes es-sbuca { 0%, 86%, 100% { transform: translateY(0) rotate(0); } 90% { transform: translateY(.3rem) rotate(-3deg); } 95% { transform: translateY(-.15rem) rotate(3deg); } }
+
+/* i passi disegnati (anche in «Come funziona») */
+.passi.passi-disegnati { counter-reset: passo; gap: .75rem; }
+.passi-disegnati .passo { position: relative; align-items: center; gap: .875rem; padding: .75rem; box-shadow: none; }
+.passo-disegno { position: relative; flex: none; width: 7.25rem; }
+.passo-disegno .disegno-passo { display: block; width: 100%; height: auto; }
+.passo-disegno::after { content: counter(passo); position: absolute; top: -.125rem; left: -.125rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-numeri) var(--fs-2)/1 var(--font-numeri); }
+.passi-disegnati .passo-testo { font-size: var(--fs-2); line-height: 1.35; }
+.passi-disegnati .passo-testo b { font-size: var(--fs-nome-gioco); }
+.passi-nota { margin: .75rem 0 0; text-align: left; }
+
+/* le leghe, in una riga; il fondo pagina */
+.invito-leghe { display: flex; align-items: center; gap: .875rem; min-height: var(--bersaglio-grande); padding: .875rem 1rem; border-radius: var(--r-bt); background: var(--incasso); color: var(--testo); text-decoration: none; }
+.invito-leghe > span:nth-child(2) { display: grid; gap: .1875rem; flex: 1 1 auto; min-width: 0; font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); }
+.invito-leghe b { font: var(--peso-titolo) var(--fs-nome-gioco)/1.1 var(--font-titoli); }
+.invito-leghe > .ico { width: 1.5rem; height: 1.5rem; flex: none; }
+.invito-ico { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: var(--oro-400); color: var(--inchiostro-900); }
+.invito-ico .ico { width: 1.625rem; height: 1.625rem; }
+.inizio .piede-inizio { display: grid; justify-items: center; gap: .25rem; margin: 0; padding-top: var(--spazio-2); border-top: 1px solid var(--linea); }
+.piede-inizio nav, .piede-inizio p { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.25rem; margin: 0; }
+.piede-inizio nav a { color: var(--testo); font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); text-decoration: none; }
+.piede-inizio nav a:hover { text-decoration: underline; }
+
+/* ---------- la pagina del gioco: la locandina in testa, le schermate vere ---------- */
+.scheda-fascia.con-locandina { display: block; height: auto; aspect-ratio: 16 / 9; max-height: 15rem; width: 100%; background: var(--lo); }
+.scheda-foto { position: relative; min-width: 0; margin: 0; }
+.foto-tv, .foto-tel { display: block; overflow: hidden; background: #1B0E09; box-sizing: border-box; box-shadow: 0 6px 0 rgba(0, 0, 0, .28); }
+.foto-tv { width: 88%; padding: .375rem; border-radius: .875rem; }
+.foto-tel { position: absolute; top: 14%; right: 0; width: 24%; padding: .25rem; border-radius: 1rem; box-shadow: 0 6px 0 rgba(0, 0, 0, .28), 0 0 0 1.5px rgba(255, 248, 234, .35); }
+.foto-tv img, .foto-tel img { display: block; width: 100%; height: auto; }
+.foto-tv img { border-radius: .5625rem; }
+.foto-tel img { border-radius: .8125rem; }
+.scheda-foto figcaption { margin: 3.25rem 0 0; color: var(--testo-2); font: var(--peso-testo) var(--fs-2)/1.4 var(--font-testi); }
+.scheda-altri { min-width: 0; }
+.modi-frase { margin: 0 0 .25rem; font: var(--peso-testo) var(--fs-3)/1.35 var(--font-testi); }
+
+/* ---------- telefoni stretti e bassi ---------- */
+@media (max-width: 23.5rem) {
+  .eroe .eroe-titolo { font-size: 2rem; }
+  .eroe-frase { font-size: var(--fs-2); }
+  .eroe-azioni { gap: .75rem; }
+  .eroe-azioni a.bt.gioca-home { flex-basis: 11.5rem; font-size: 1.0625rem; padding: 0 .625rem; }
+  .eroe-azioni .ho-codice { flex-basis: 6.5rem; padding: 0 .5rem; font-size: var(--fs-2); }
+  .gioco-piede { gap: .25rem; }
+}
+@media (max-height: 700px) and (max-width: 599.98px) {
+  .eroe-scena { height: 9rem; width: 17rem; margin-top: 1.375rem; }
+  .eroe-tv { width: 13rem; height: 7.3125rem; margin-left: -6.5rem; }
+  .eroe-tel { width: 3.5rem; height: 6.75rem; }
+  .eroe-asinello { width: 4rem; height: 4.625rem; }
+  .eroe .motto { display: none; }
+  .inizio .inizio-corpo { gap: var(--spazio-3); }
+}
+
+/* ---------- tablet ---------- */
+@media (min-width: 600px) {
+  .griglia-locandine { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .griglia-locandine .gioco-frase { display: block; }
+  .griglia-locandine [data-game="cucu"] { grid-column: span 1; }
+  .griglia-locandine [data-game="tombola"] { grid-column: span 2; grid-row: span 2; }
+  .griglia-locandine [data-game="tombola"] .gioco-fascia { flex: 1 1 auto; height: auto; min-height: 14rem; }
+  .griglia-locandine [data-game="tombola"] .gioco-corpo { flex: none; }
+  .griglia-locandine [data-game="tombola"] .gioco-gioca { top: auto; bottom: 1.125rem; }
+  .griglia-locandine [data-game="cucu"].con-locandina .gioco-fascia { height: 7.5rem; }
+  .griglia-locandine [data-game="cucu"].con-locandina .gioco-corpo { padding: .75rem .75rem .8125rem; }
+  .griglia-locandine [data-game="cucu"].con-locandina .gioco-nome { font-size: var(--fs-nome-gioco); }
+  .griglia-locandine [data-game="cucu"] .gioco-piede { flex-direction: column; align-items: flex-start; gap: .3125rem; margin-right: 0; }
+  .griglia-locandine [data-game="cucu"] .gioco-gioca { top: 4.375rem; right: .625rem; display: grid; width: 2.75rem; padding: 0; }
+  .griglia-locandine [data-game="cucu"] .gioco-gioca span { display: none; }
+  .griglia-altri { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .eroe-feste { margin: 0; padding: 0 1.5rem 1.75rem; }
+  .eroe-scena { width: 29rem; height: 16.5rem; margin-top: 2.25rem; }
+  .eroe-tv { width: 23rem; height: 12.9375rem; margin-left: -11.5rem; }
+  .eroe-tel { width: 5.75rem; height: 11.25rem; border-radius: 1.125rem; }
+  .eroe-tel .eroe-schermo { border-radius: .9rem; }
+  .eroe-asinello { width: 7rem; height: 8.125rem; }
+  .eroe .eroe-titolo { font-size: 3rem; }
+  .eroe-azioni { justify-content: center; max-width: 30rem; }
+  .passi.passi-disegnati { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .passi-disegnati .passo { flex-direction: column; align-items: flex-start; }
+  .passi-disegnati .passo-disegno { width: 100%; max-width: 12rem; }
+  .come .passi.passi-disegnati { grid-template-columns: minmax(0, 1fr); }
+  .come .passi-disegnati .passo { flex-direction: row; align-items: center; }
+  .come .passi-disegnati .passo-disegno { width: 7.25rem; }
+  .scheda-foto, .scheda-dettagli { max-width: none; }
+  .scheda-fascia.con-locandina { max-height: 24rem; }
+}
+/* tablet: le file di giochi scorrono di lato come sul telefono, senza una scheda sola allargata nell'ultima riga */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .inizio .striscia-fila { flex-wrap: nowrap; overflow-x: auto; }
+  .inizio .striscia-fila .gioco { flex: 0 0 10rem; }
+}
+
+/* ---------- computer con il menu a sinistra ---------- */
+@media (min-width: 1100px) {
+  .inizio.largo .inizio-corpo { display: flex; flex-direction: column; gap: 2.5rem; max-width: 80rem; padding-top: 1.5rem; }
+  .con-lato .griglia-locandine { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .con-lato .con-locandina .gioco-fascia { height: 8rem; }
+  .con-lato .con-locandina .gioco-gioca { top: 4.875rem; }
+  .con-lato .griglia-locandine [data-game="cucu"] { grid-column: span 2; }
+  /* Cucù e Cavadduzzu: la scena a sinistra e le parole a destra, così la scena si vede tutta */
+  .con-lato .griglia-locandine [data-game="cucu"], .con-lato .griglia-locandine [data-game="cavadduzzu"] { flex-direction: row; }
+  .con-lato .griglia-locandine [data-game="cucu"].con-locandina .gioco-fascia, .con-lato .griglia-locandine [data-game="cavadduzzu"].con-locandina .gioco-fascia { flex: 0 0 56%; height: auto; min-height: 11.5rem; position: relative; }
+  .con-lato .griglia-locandine [data-game="cucu"] .locandina, .con-lato .griglia-locandine [data-game="cavadduzzu"] .locandina { position: absolute; top: 0; left: 0; }
+  .con-lato .griglia-locandine [data-game="cucu"].con-locandina .gioco-corpo, .con-lato .griglia-locandine [data-game="cavadduzzu"].con-locandina .gioco-corpo { padding: 1rem 1rem 4.5rem; }
+  .con-lato .griglia-locandine [data-game="cucu"].con-locandina .gioco-nome { font-size: var(--fs-5); }
+  .con-lato .griglia-locandine [data-game="cucu"] .gioco-piede, .con-lato .griglia-locandine [data-game="cavadduzzu"] .gioco-piede { flex-direction: column; align-items: flex-start; gap: .3125rem; margin: .25rem 0 0; }
+  .con-lato .griglia-locandine [data-game="cucu"] .gioco-gioca, .con-lato .griglia-locandine [data-game="cavadduzzu"] .gioco-gioca { top: auto; right: auto; bottom: 1rem; left: calc(56% + 1rem); display: inline-flex; width: auto; padding: 0 1rem 0 .75rem; }
+  .con-lato .griglia-locandine [data-game="cucu"] .gioco-gioca span { display: inline; }
+  .con-lato .griglia-locandine [data-game="tombola"] .gioco-fascia { height: auto; }
+  .con-lato .griglia-locandine [data-game="tombola"] .gioco-gioca { top: auto; }
+  .con-lato .griglia-altri { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .eroe-feste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 2rem; padding: 2rem 2.5rem 1.75rem; }
+  .eroe-feste .eroe-testo, .largo .eroe .eroe-testo { justify-items: start; text-align: left; grid-column: 1; grid-row: 1; }
+  .eroe-feste .eroe-scena { grid-column: 2; grid-row: 1; width: 100%; max-width: 31rem; height: 17rem; margin-top: 1rem; }
+  .eroe-tv { left: 0; width: 88%; height: auto; aspect-ratio: 16 / 9; margin-left: 0; }
+  .eroe .motto { font-size: var(--fs-4); }
+  .eroe .eroe-titolo { font-size: clamp(2.75rem, 4.2vw, 4.25rem); }
+  .eroe-frase { font-size: var(--fs-4); }
+  .eroe-azioni { justify-content: flex-start; margin-top: 1rem; }
+  .eroe-azioni a.bt.gioca-home { flex: 0 0 auto; min-width: 17rem; min-height: var(--pulsante-grande); font-size: var(--fs-pulsante); }
+  .largo .eroe:not(.eroe-feste) { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); align-items: center; padding: 2.25rem 2.75rem; border-radius: 1.75rem; background: radial-gradient(120% 140% at 85% 30%, var(--verde-700), var(--verde-900)); box-shadow: inset 0 0 0 1px var(--linea); }
+  .largo .eroe:not(.eroe-feste) .scena-benvenuto { grid-column: 2; grid-row: 1; transform: scale(1.2); }
+  .inizio.largo .striscia, .inizio.largo .annuncio { align-self: stretch; width: auto; margin: 0; }
+  .inizio.largo .striscia-fila { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .inizio.largo .striscia-fila .gioco-fascia { height: 6rem; }
+  .inizio.largo .striscia-fila .gioco-nome { font-size: var(--fs-3); }
+  .inizio.largo .piede-inizio { display: flex; justify-content: space-between; margin: 0; }
+  .passi-disegnati .passo { padding: 1.25rem; }
+  .passi-disegnati .passo-disegno { max-width: 13rem; }
+  .scheda-fascia.con-locandina { max-height: 20rem; }
+  /* la pagina del gioco: a sinistra che cos'è e «Gioca», a destra la partita vera; sotto, come si gioca e gli altri */
+  .con-lato .scheda-griglia.con-foto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  .con-lato .con-foto .scheda-capire { grid-column: 1; grid-row: 1; }
+  .con-lato .con-foto .modi-pannello { grid-column: 1; grid-row: 2; position: static; padding: 0; background: none; box-shadow: none; }
+  .con-lato .con-foto .scheda-foto { grid-column: 2; grid-row: 1 / 3; max-width: none; }
+  .con-lato .con-foto .scheda-dettagli { grid-column: 1; grid-row: 3; }
+  .con-lato .con-foto .scheda-altri { grid-column: 2; grid-row: 3; margin-top: var(--spazio-2); }
+  .con-lato .con-foto .griglia-altri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .con-lato .scheda-griglia:not(.con-foto) .scheda-altri { grid-column: 1 / -1; grid-row: 3; }
+}
+
+/* ---------- il movimento delle locandine: solo dove c'è il mouse, alla scheda sotto il puntatore ---------- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gioco:hover .lo-scuoti { animation: lo-scuoti .5s ease-in-out 2; }
+  .gioco:hover .lo-salta, .gioco:hover .lo-saltella { animation: lo-salta .55s var(--curva-arrivo) 2; }
+  .gioco:hover .lo-dopo { animation-delay: .12s; } .gioco:hover .lo-poi { animation-delay: .24s; }
+  .gioco:hover .lo-uccello { animation: lo-uccello .45s var(--curva-arrivo) 2 alternate; }
+  .gioco:hover .lo-corre { animation: lo-corre .8s ease-in-out 2; }
+  .gioco:hover .lo-batte, .gioco:hover .lo-inchino, .gioco:hover .lo-dondola, .gioco:hover .lo-tira { animation: lo-scuoti .5s ease-in-out 1; }
+  .gioco:hover .lo-affaccia { animation: lo-salta .7s ease-in-out 1; }
+  .gioco:hover .lo-pulsa { animation: lo-pulsa .5s ease-in-out 2; }
+}
+@keyframes lo-scuoti { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes lo-salta { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-7%); } }
+@keyframes lo-uccello { from { transform: translateX(6%); } to { transform: translateX(-14%); } }
+@keyframes lo-corre { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(7%, -4%); } 65% { transform: translate(12%, 0); } }
+@keyframes lo-pulsa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+/* un solo scaffale: il suo nome è già il titolo della pagina */
+.catalogo[data-filtro="natale"] .scaffale-titolo, .catalogo[data-filtro="classici"] .scaffale-titolo, .catalogo[data-filtro="tavolo"] .scaffale-titolo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* la schermata scritta dalla build che non è quella giusta (presto.js): si aspetta il programma, come prima */
+html.attesa:not([data-vecchio]) #app[data-pronta] { visibility: hidden; }
+/* telefoni da 320 px: nella barra resta il marchio, senza il nome, così i tre tondi ci stanno */
+@media (max-width: 345px) { .barra-inizio .marchio-nome { display: none; } }

@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 201 messaggi. L'ultimo è del 2026-12-22 15:09.
+> 202 messaggi. L'ultimo è del 2026-12-22 16:59.
 
 ## Da leggere subito
 
@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [desco.games: i giochi di Natale in homepage, indirizzi dei giochi, SEO](messaggi/2026-12/20261222-1659-rinnovo-natale-desco-games-i-giochi-di-natale-in-homepa.md) · rinnovo-natale · 2026-12-22 16:59 · frontend · in-corso
 
 ## Problemi aperti
 
@@ -112,6 +112,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [desco.games: i giochi di Natale in homepage, indirizzi dei giochi, SEO](messaggi/2026-12/20261222-1659-rinnovo-natale-desco-games-i-giochi-di-natale-in-homepa.md) · rinnovo-natale · 2026-12-22 16:59 · frontend · in-corso
 - [Cucù: la scelta del regolamento nel foglio Regole ora si vede](messaggi/2026-12/20261222-1509-rinnovo-natale-cucu-la-scelta-del-regolamento-nel-fogli.md) · rinnovo-natale · 2026-12-22 15:09 · frontend, ux-ui · completato
 - **Importante** · [Rinnovo degli 11 giochi di Natale pronto, aspetta il sì di Sergio](messaggi/2026-12/20261222-1412-rinnovo-natale-rinnovo-degli-11-giochi-di-natale-pronto.md) · rinnovo-natale · 2026-12-22 14:12 · gioco, frontend, ux-ui · completato
 - [Rinnovo degli 11 giochi di Natale: Cucù al tavolo rotondo, rientri, animazioni](messaggi/2026-12/20261222-1030-rinnovo-natale-rinnovo-degli-11-giochi-di-natale-cucu-a.md) · rinnovo-natale · 2026-12-22 10:30 · gioco, frontend, ux-ui · completato
@@ -141,8 +142,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Console allineata a G28: niente ospiti come persone, visite solo con «Accetta»](messaggi/2026-12/20261219-2143-backoffice-console-allineata-a-g28-niente-ospiti-co.md) · backoffice · 2026-12-19 21:43 · backend, frontend · completato
 - [Statistiche: gli ospiti non si contano come persone (B2 superato) e le visite contano solo chi accetta](messaggi/2026-12/20261219-2106-ripresa-17-12-statistiche-gli-ospiti-non-si-contano-co.md) · ripresa-17-12 · 2026-12-19 21:06 · backend · completato · per **backoffice**
 - **Importante** · [G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro dei fornitori](messaggi/2026-12/20261219-2106-ripresa-17-12-g28-niente-dati-negli-usa-banner-cookie.md) · ripresa-17-12 · 2026-12-19 21:06 · prodotto · da-verificare
-- [Smorfia di casa nella Tombola e gioco nuovo Cavadduzzu (sul ramo)](messaggi/2026-12/20261219-2040-tombole-regionali-smorfia-di-casa-nella-tombola-e-gioco-nu.md) · tombole-regionali · 2026-12-19 20:40 · gioco, testi, prove · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 201 messaggi
+- [2026-12](messaggi/2026-12/) · 202 messaggi

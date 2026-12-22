@@ -4,10 +4,13 @@
 // 00-direzione-creativa.md §3 (righe 2, 8, 37), §4.7, §7.
 //
 // Campi:
-//   categoria  'classici' | 'natale' | 'presto'  (scaffale; I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE, in ogni data)
+//   categoria  'classici' | 'natale' | 'tavolo' | 'presto'  (scaffale; dal 1° dicembre all'Epifania il Natale viene
+//              prima dei Classici, nel resto dell'anno dopo: scaffaliOra, richiesta dell'utente del 22/12/2026, che
+//              sostituisce «i Classici sempre prima» del 04/12)
 //   famiglia   'prese' | 'tavolo' | 'scale' | 'tutti' | 'gettoni' | 'soli'  (sottogruppo dello scaffale; dà la tinta)
 //   ordine     posto nello scaffale (Classici per notorietà: stima, nessun dato di mercato)
-//   tagline    frase breve di una riga (carta del catalogo, scheda, TV)
+//   tagline    frase breve di una riga (scheda, TV)
+//   breve      solo i giochi di Natale: la frase corta della locandina (Inizio e catalogo), al massimo 9 parole
 //   giocatori  testo («2, 3 o 4»); i numeri veri sono in rules.players
 //   durata     [min, max] minuti: STIME delle ricerche, non misurate (si scrive «circa»)
 //   difficolta 'facile' | 'media' | 'impegnativa'
@@ -101,50 +104,61 @@ export const CATALOG = Object.freeze([
     tagline: 'Ognuno ha 10 carte. Si pesca, si calano scale e tris, si attacca ai giochi di tutti e si scarta.',
     giocatori: 'da 2 a 6', durata: [20, 40], difficolta: 'media', mazzo: 'francese2',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: ['F7', 'Q7', 'H7', 'J2'] },
-  // ---- Giochi di Natale (sempre dopo i Classici) ----
+  // ---- Giochi di Natale ----
   { id: 'tombola', name: 'Tombola', categoria: 'natale', famiglia: 'tutti', ordine: 1, stato: 'gioca', seme: 'D',
+    breve: 'Si segnano i numeri sulla cartella.',
     tagline: 'Il tabellone è sulla TV e le cartelle sono sul telefono. I numeri si segnano con il dito.',
     giocatori: 'da 2 a 30', durata: [10, 15], difficolta: 'facile', mazzo: 'numeri',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: { numero: 90 } },
   { id: 'cucu', name: 'Cucù', categoria: 'natale', famiglia: 'tutti', ordine: 2, stato: 'gioca', seme: 'B',
+    breve: 'Si tiene la carta o si scambia con il vicino.',
     tagline: 'Ognuno ha una carta sola: la tiene o la scambia con il vicino. Chi resta con la più bassa perde una vita.',
     giocatori: 'da 3 a 20', durata: [15, 30], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 5, scelte: [3, 4, 5, 6, 7, 8] }, emblema: { carte: ['B10'], scritta: 'cucù!' } },
   { id: 'sette-e-mezzo', name: 'Sette e mezzo', categoria: 'natale', famiglia: 'gettoni', ordine: 3, stato: 'gioca', seme: 'C',
+    breve: 'Si chiede carta senza superare 7 e mezzo.',
     tagline: 'Bisogna avvicinarsi a sette e mezzo senza sballare. Si gioca con gettoni senza valore.',
     giocatori: 'da 2 a 12', durata: [15, 30], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C7', 'D8'] },
   { id: 'mercante-in-rete', name: 'Mercante in fiera', categoria: 'natale', famiglia: 'gettoni', ordine: 4, stato: 'gioca', seme: 'D',
+    breve: 'Si comprano le figure all’asta.',
     tagline: 'Si comprano le figure all’asta e si perdono quando escono. Le ultime rimaste prendono i premi.',
     giocatori: 'da 3 a 20', durata: [20, 40], difficolta: 'media', mazzo: 'figure',
     computer: false, emblema: { figure: ['abete', 'regalo'] } },
-  { id: 'asino', name: 'Asino', categoria: 'natale', famiglia: 'tutti', ordine: 6, stato: 'gioca', seme: 'S',
+  { id: 'asino', name: 'Asino', categoria: 'natale', famiglia: 'tutti', ordine: 8, stato: 'gioca', seme: 'S',
+    breve: 'Chi resta con la carta spaiata è l’asino.',
     tagline: 'Si scartano le coppie e si pesca una carta coperta dal vicino. Chi resta con la carta spaiata è l’asino.',
     giocatori: 'da 2 a 8', durata: [5, 10], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['S9', 'C9'] },
-  { id: 'trentuno', name: 'Trentuno', categoria: 'natale', famiglia: 'tutti', ordine: 5, stato: 'gioca', seme: 'C',
+  { id: 'trentuno', name: 'Trentuno', categoria: 'natale', famiglia: 'tutti', ordine: 9, stato: 'gioca', seme: 'C',
+    breve: 'Si cerca il 31 con tre carte dello stesso seme.',
     tagline: 'Ognuno ha 3 carte e cerca di arrivare a 31 con quelle dello stesso seme. Quando uno bussa il giro finisce: chi ha meno punti perde una vita.',
     giocatori: 'da 2 a 8', durata: [15, 25], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 3, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C1', 'C10'] },
   { id: 'oca', name: 'Gioco dell’oca', categoria: 'natale', famiglia: 'tutti', ordine: 7, stato: 'gioca', seme: 'D',
+    breve: 'Si lanciano i dadi e si corre alla casella 63.',
     tagline: 'Si lanciano due dadi e si avanza sulle 63 caselle. Il tabellone è sulla TV, i dadi si lanciano dal telefono.',
     giocatori: 'da 2 a 8', durata: [5, 15], difficolta: 'facile', mazzo: 'dadi',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: { figure: ['dadi', 'dadi'] } },
   // durata: stima, circa un minuto a domanda (10, 15 o 20 domande); non misurata
-  { id: 'cavadduzzu', name: 'Cavadduzzu', categoria: 'natale', famiglia: 'tutti', ordine: 11, stato: 'gioca', seme: 'C',
+  { id: 'cavadduzzu', name: 'Cavadduzzu', categoria: 'natale', famiglia: 'tutti', ordine: 5, stato: 'gioca', seme: 'C',
+    breve: 'Si sceglie un cavallo e la corsa parte.',
     tagline: 'La corsa dei quattro cavalli, dalla Sicilia. Ognuno sceglie un cavallo e si scoprono le carte: il cavallo del seme uscito avanza di una stazione.',
     giocatori: 'da 2 a 20', durata: [2, 5], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C9', 'B9'] },
-  { id: 'quiz', name: 'Quiz delle feste', categoria: 'natale', famiglia: 'tutti', ordine: 10, stato: 'gioca', seme: 'C',
+  { id: 'quiz', name: 'Quiz delle feste', categoria: 'natale', famiglia: 'tutti', ordine: 6, stato: 'gioca', seme: 'C',
+    breve: 'La domanda è sulla TV e si risponde dal telefono.',
     tagline: 'La domanda esce sulla TV e si risponde dal telefono. Chi risponde giusto per primo prende più punti.',
     giocatori: 'da 2 a 30', durata: [10, 20], difficolta: 'facile', mazzo: 'domande',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: { segno: '?' } },
-  { id: 'nomi-cose-citta', name: 'Nomi, cose, città', categoria: 'natale', famiglia: 'tutti', ordine: 8, stato: 'gioca', seme: 'C',
+  { id: 'nomi-cose-citta', name: 'Nomi, cose, città', categoria: 'natale', famiglia: 'tutti', ordine: 11, stato: 'gioca', seme: 'C',
+    breve: 'Esce una lettera e ognuno scrive le sue parole.',
     tagline: 'Esce una lettera e ognuno scrive una parola per ogni categoria, prima degli altri.',
     giocatori: 'da 2 a 20', durata: [15, 30], difficolta: 'facile', mazzo: 'senza',
     computer: false, emblema: { figure: ['A', 'Z'] } },
   // durata: 2 giri da 60 secondi, circa 90 con i cambi: 9 minuti in 3, 30 in 10, un'ora in 20 (stima, non misurata)
-  { id: 'mimi', name: 'Mimi', categoria: 'natale', famiglia: 'tutti', ordine: 9, stato: 'gioca', seme: 'C',
+  { id: 'mimi', name: 'Mimi', categoria: 'natale', famiglia: 'tutti', ordine: 10, stato: 'gioca', seme: 'C',
+    breve: 'Uno mima la parola e gli altri la indovinano.',
     tagline: 'Uno mima la parola che vede sul telefono e gli altri la indovinano a voce.',
     giocatori: 'da 3 a 20', durata: [10, 40], difficolta: 'facile', mazzo: 'parole',
     computer: false, emblema: { figure: ['maschere', 'mani'] } },
@@ -226,9 +240,13 @@ export function applicaImpostazioni(cambi){
 /** I valori del codice (la console li mostra accanto a quelli cambiati). */
 export const originaleDi = (id) => ORIGINALI.get(id) || null;
 
-/** Tutti i giochi che si giocano, Classici prima e Natale dopo (l'ordine di ogni elenco dell'hub). */
-/** Gli scaffali dei giochi che si giocano, nell'ordine del menu. */
+/** Stagione delle feste: dal 1° dicembre all'Epifania. I giochi di Natale vengono per primi, e l'Inizio è il loro. */
+export const stagioneFeste = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || (m === 1 && d.getDate() <= 6); };
+/** Gli scaffali dei giochi che si giocano. */
 export const SCAFFALI_PRONTI = Object.freeze(['classici', 'natale', 'tavolo']);
+/** Gli scaffali nell'ordine del menu: nelle feste prima il Natale. */
+export const scaffaliOra = (d = new Date()) => (stagioneFeste(d) ? ['natale', 'classici', 'tavolo'] : [...SCAFFALI_PRONTI]);
+/** Tutti i giochi che si giocano. */
 export const giocabili = () => SCAFFALI_PRONTI.flatMap(giochiDi).filter((g) => g.stato === 'gioca');
 
 /** «10 min», «15-25 min» (carta del catalogo) oppure «circa 15-25 minuti» (scheda). */

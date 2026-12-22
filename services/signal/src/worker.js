@@ -14,6 +14,7 @@ import { limitatoriDi } from '../../api/src/limiti.js';
 import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { CORPO_MAX } from '../../lega/src/lega.js';
 import { conIntestazioni } from '../../api/src/http.js';
+import { rimandoGioco } from '../../../games/indirizzi.js';
 export { Table } from '../../table/src/durable.js';
 export { Lega } from '../../lega/src/durable.js';
 export { Schermo } from '../../table/src/schermo.js';
@@ -112,6 +113,9 @@ async function instrada(request, env, ctx){
     const verso = new URL(`/?${breve}`, String(env.INDIRIZZO_PUBBLICO || '').trim() || url.origin);
     return new Response(null, { status: 302, headers: { location: verso.href, 'cache-control': 'public, max-age=300' } });
   }
+  // un gioco scritto a mano, «/Tombola», «/oca»: la sua pagina (games/indirizzi.js); /tombola la servono i file statici
+  const gioco = (request.method === 'GET' || request.method === 'HEAD') && rimandoGioco(url.pathname);
+  if (gioco) return new Response(null, { status: 301, headers: { location: `${url.origin}${gioco}${url.search}`, 'cache-control': 'public, max-age=300' } });
   // una pagina aperta da un link o da sé (non ricaricata): presto.js chiede /api/stato?v=1 con la campagna in breve
   if (url.pathname === '/api/stato' && url.searchParams.get('v') === '1')
     conta(env, 'visita', { campagna: campagnaDa(url.searchParams), modo: arrivoDa(url.searchParams.get('a')), dispositivo: dispositivoDa(request.headers.get('user-agent')) });

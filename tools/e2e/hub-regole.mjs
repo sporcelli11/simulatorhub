@@ -37,7 +37,7 @@ try {
     for (const id of Object.keys(GAMES).filter((g) => (!scelti.length || scelti.includes(g)) && GAMES[g].bot)){
       const label = `${id} ${schermo}`;
       try {
-        await p.goto('about:blank'); await p.goto(srv.url); await p.click('.inizio .gioca-home', { timeout: 6000 }); await p.waitForSelector('.catalogo .scaffale', { timeout: 6000 });
+        await p.goto('about:blank'); await p.goto(srv.url); await p.click('.inizio .tutti-giochi[href="#/gioca"]', { timeout: 6000 }); await p.waitForSelector('.catalogo .scaffale', { timeout: 6000 });
         await p.click(`.catalogo [data-apri="${id}"]`);
         const modo = p.locator('#foglio-modi [data-act="modo-gioco"][data-modo="computer"]');
         const nome = p.locator('[data-form="nome"] input[name="name"]');

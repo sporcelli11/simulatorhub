@@ -1,7 +1,7 @@
 /* Desco · le pagine fuori dal tavolo, sul panno (pelle «Sul tavolo», 09-pelle-sul-tavolo.md §4): inizio con la mano
    dei modi e le caselle del codice, catalogo del modo con le schede-mazzo, categorie, pagina del gioco, regole, contro
-   il computer, entra, il tuo mazzo, come funziona. I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE: l'ordine sta nel codice,
-   qui la stagione delle feste cambia solo decorazioni (stellina d'oro sul logo e accanto a «Natale»).
+   il computer, entra, il tuo mazzo, come funziona. Nelle feste il Natale viene per primo (games/catalog.js, scaffaliOra); le
+   locandine, la testata dell'Inizio e le pagine dei giochi con le schermate vere stanno in locandine.css.
    Spazi della §3.3: 20 px ai lati, 24 tra gli elementi, 16 tra le cose vicine. Punti di passaggio: 600 e 1024 px. */
 
 body[data-pagina="menu"] { min-height: 100vh; min-height: 100dvh; }
@@ -67,7 +67,6 @@ header.barra-inizio { flex-wrap: nowrap; }
 /* il telefono, davanti a sinistra */
 .sb-tel { position: absolute; left: 0; bottom: 0; width: 3.75rem; height: 7.2rem; border-radius: .75rem; background: #08241E; box-shadow: 0 5px 0 rgba(0, 0, 0, .25), 0 0 0 2px rgba(0, 0, 0, .2); transform: rotate(-4deg); }
 .scena-benvenuto .sb-tel img { border-radius: .5rem; }
-.nome-benvenuto { margin: 0; font-size: 3.5rem; line-height: 1; }
 .motto { margin: calc(var(--spazio-1) - var(--spazio-3)) 0 0; text-align: center; color: var(--oro-300); font: var(--peso-titolo) var(--fs-nome-gioco)/1.25 var(--font-titoli); }
 .motto span { display: inline-block; white-space: nowrap; }
 /* il profilo, nella barra: un tondo come gli altri (l'animale arriverà più avanti) */

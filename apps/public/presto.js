@@ -41,6 +41,16 @@
     catch (e) { /* resta nella barra */ }
     return presi.join('&');
   }
+  // Le pagine hanno già la schermata disegnata dalla build (pagine.js): si vede subito, mentre main.js si scarica. La si
+  // nasconde (classe attesa, hub.css) quando non è quella giusta: un altro indirizzo dopo #, il ricevitore della TV, il
+  // computer (che ha il menu a sinistra), chi ha già giocato (vede i suoi giochi), l'inizio fuori dalle feste.
+  var attesa = true;
+  try {
+    var oggi = new Date(), m = oggi.getMonth(), feste = m === 11 || (m === 0 && oggi.getDate() <= 6), casa = /^\/(index\.html|hub\/?)?$/.test(location.pathname);
+    attesa = !!location.hash && (location.hash !== '#/' || !casa) || /[?&]ricevitore=/.test(location.search) || window.matchMedia('(min-width: 1100px)').matches
+      || (casa && (!feste || !!window.localStorage.getItem('desco.cammino')));
+  } catch (e) { /* un browser senza queste cose: si aspetta il programma, come prima */ }
+  try { if (attesa) document.documentElement.className += ' attesa'; } catch (e) { /* senza pagina (le prove) */ }
   try {
     if (/[?&]ricevitore=/.test(location.search)) return;
     var c = campagna();

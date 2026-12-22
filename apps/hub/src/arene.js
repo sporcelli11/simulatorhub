@@ -157,6 +157,9 @@ export function arena(id, { mossa = null, grande = null } = {}){
   return `<div class="arena arena-${id}" aria-hidden="true" data-k="arena-${id}">${fondale}${oggetto}</div>${sopra}`;
 }
 
+/** Il disegno dell'oggetto di un'arena, da solo (locandine.js); affacciato: l'asinello della stalla. */
+export const oggettoArena = (id, affacciato = false) => (affacciato ? GRANDI[id] : OGGETTI[id]) || '';
+
 /** L'arena del gioco, se ne ha una (ui.arena). Sul telefono con la TV accesa non serve: lì c'è la mano. */
 export const arenaDi = (ui, st) => (ui?.arena ? ui.arena(st) || '' : '');
 export const idArena = (html) => (html.match(/class="arena arena-(\w+)"/) || [])[1] || '';

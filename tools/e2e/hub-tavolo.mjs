@@ -55,9 +55,9 @@ async function giocaCarta(p){
 const testi = (p, sel) => p.$$eval(sel, (els) => els.map((e) => e.textContent.trim()));
 /** Il codice del tavolo dall'indirizzo (#/t/CODICE): il telefono non lo scrive nella testata (08 R4). */
 const codiceDi = (p) => new URL(p.url()).hash.match(/^#\/t\/([A-Z]{5})$/)?.[1];
-/** Inizio → «Gioca» → «Scegli il gioco» (Home ripensata del 07/12). */
+/** Inizio → «Tutti i giochi» → «Scegli il gioco» (sito dei giochi di Natale, 22/12). */
 async function vaiAiGiochi(p){
-  await p.click('.inizio .gioca-home');
+  await p.click('.inizio .tutti-giochi[href="#/gioca"]');
   await p.waitForSelector('.catalogo .scaffale');
 }
 /** Nel catalogo: il tocco sul gioco apre il foglio, poi «Con gli amici» (amici) o «Contro il computer» (computer). */
@@ -98,39 +98,41 @@ try {
   assert.equal(await anna.getAttribute('html', 'data-vecchio'), null);
   assert.equal(await anna.locator('.inizio .carta-modo').count(), 0, 'niente mano dei modi');
   assert.equal(await anna.locator('.inizio .modi-icone').count(), 0, 'niente icone dei modi (studio «Dove e contro chi»)');
-  assert.equal(await anna.title(), 'Desco');
-  assert.equal((await anna.textContent('.inizio .gioca-home')).trim(), 'Gioca');
-  assert.equal(await anna.locator('.inizio [data-form="codice"] input[name="code"]').count(), 1);
-  // sul telefono l'Inizio resta entro 15 parole visibili (09 §2.5, come contaParole di hub-partita.mjs): sotto il marchio
+  const feste = await anna.evaluate(() => document.documentElement.dataset.stagione === 'feste');   // 1° dicembre - 6 gennaio
+  assert.match(await anna.title(), /^Desco · /);
+  assert.equal((await anna.textContent('.inizio .gioca-home')).trim(), feste ? 'Gioca a Tombola' : 'Gioca');
+  assert.equal(await anna.locator('.inizio .griglia-locandine .con-locandina').count(), 11, 'i giochi di Natale sono già sull\'Inizio');
+  // nella prima schermata, sopra i giochi, al massimo 30 parole visibili: sotto il marchio
   // niente promessa sotto il marchio (non decisa dall'utente) e niente «Usa come tavolo», che è per gli schermi grandi (voce 5)
   assert.equal(await anna.locator('.inizio .inizio-promessa').count(), 0, 'nessuna promessa sotto il marchio');
   assert.equal(await anna.locator('.inizio [data-act="schermo-tavolo"]').isVisible(), false, '«Usa come tavolo» non c\'è sul telefono');
   const paroleInizio = await anna.evaluate(() => {
     const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false; } return el.getClientRects().length > 0; };
     const out = [], walk = document.createTreeWalker(document.querySelector('.inizio'), NodeFilter.SHOW_TEXT);
-    for (let n = walk.nextNode(); n; n = walk.nextNode()){ const el = n.parentElement; if (n.textContent.trim() && el && !el.closest('svg, .solo-voce, .striscia') && vis(el)) out.push(n.textContent); }
+    for (let n = walk.nextNode(); n; n = walk.nextNode()){ const el = n.parentElement; if (n.textContent.trim() && el && !el.closest('svg, .solo-voce, .vetrina, .striscia, .come-inizio, .invito-leghe, .piede-inizio') && vis(el)) out.push(n.textContent); }
     return out.join(' ').match(/\p{L}[\p{L}'’]*/gu) || [];
   });
-  assert.ok(paroleInizio.length <= 15, `Inizio sul telefono: ${paroleInizio.length} parole (tetto 15, senza i nomi dei giochi): ${paroleInizio.join(' ')}`);
+  assert.ok(paroleInizio.length <= 30, `Inizio sul telefono: ${paroleInizio.length} parole (tetto 30, sopra i giochi): ${paroleInizio.join(' ')}`);
+  // chi è invitato: «Ho un codice» porta alle cinque caselle
+  await anna.click('.inizio .ho-codice'); await anna.waitForSelector('.entra [data-form="codice"]');
   // le caselle del codice: il campo è uno, le lettere maiuscole compaiono nelle caselle
-  await anna.fill('.inizio input[name="code"]', 'ab1c');
-  assert.deepEqual(await testi(anna, '.inizio .casella'), ['A', 'B', 'C', '', '']);
-  assert.equal(await anna.inputValue('.inizio input[name="code"]'), 'ABC');
-  await anna.fill('.inizio input[name="code"]', '');
+  await anna.fill('.entra input[name="code"]', 'ab1c');
+  assert.deepEqual(await testi(anna, '.entra .casella'), ['A', 'B', 'C', '', '']);
+  assert.equal(await anna.inputValue('.entra input[name="code"]'), 'ABC');
+  await anna.fill('.entra input[name="code"]', '');
+  await anna.click('.entra .barra [aria-label="Indietro"]'); await anna.waitForSelector('.inizio');
 
-  step('«Gioca» → «Scegli il gioco»: Classici prima, poi Natale; tutti i giochi');
+  step('«Tutti i giochi» → «Scegli il gioco»: nelle feste il Natale prima, nel resto dell\'anno i Classici');
   await vaiAiGiochi(anna);
   const scaffali = await testi(anna, '.catalogo .scaffale h2');
-  assert.match(scaffali[0], /^Classici/, `primo scaffale: ${scaffali[0]}`);
-  assert.ok(scaffali.findIndex((t) => /Natale/.test(t)) > 0, `Natale dopo i Classici: ${scaffali.join(' | ')}`);
-  assert.equal(await anna.getAttribute('.catalogo .scaffale .gioco >> nth=0', 'data-game'), 'briscola');
+  assert.match(scaffali[0], feste ? /Natale/ : /^Classici/, `primo scaffale: ${scaffali.join(' | ')}`);
+  assert.equal(await anna.getAttribute('.catalogo .scaffale .gioco >> nth=0', 'data-game'), feste ? 'tombola' : 'briscola');
   assert.equal(await anna.locator('.catalogo [data-scaffale="natale"] [data-game="tombola"]').count(), 1);
   await shot(anna, '02-catalogo-tv');
 
-  step('tutti i giochi (#/giochi, per leggere le regole): Classici prima del Natale; scheda del gioco');
-  await anna.goto(`${srv.url}/#/giochi`); await anna.waitForSelector('.categoria [data-game="tombola"]');
-  const titoli = await testi(anna, '.categoria .titolo-scaffale');
-  assert.ok(/^Classici/.test(titoli[0]) && /Natale/.test(titoli[1]), `scaffali: ${titoli.join(' | ')}`);
+  step('gli indirizzi di prima (#/giochi, #/giochi/natale) portano al catalogo; scheda del gioco');
+  await anna.goto(`${srv.url}/#/giochi/natale`); await anna.waitForSelector('.catalogo[data-filtro="natale"] [data-game="tombola"]');
+  assert.equal(await anna.locator('.catalogo .gioco:visible').count(), 11);
   await anna.goto(`${srv.url}/#/gioco/briscola`); await anna.waitForSelector('.scheda-gioco [data-act="scegli-modo"]');
   await shot(anna, '03-scheda');
 

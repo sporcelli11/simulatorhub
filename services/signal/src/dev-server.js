@@ -9,6 +9,7 @@
 
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { rimandoGioco } from '../../../games/indirizzi.js';
 import { join, normalize, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
@@ -42,7 +43,7 @@ export function leggiIntestazioni(testo){
   return regole;
 }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 
 /**
  * limiti: i limiti di frequenza dei tavoli e degli schermi come online (worker.js). true = in memoria, con i numeri del
@@ -233,8 +234,12 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         return await serviConApi(await api, req, res, apiEnv);
       }
       if (url.pathname === '/health'){ res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
+      const rimando = rimandoGioco(url.pathname);
+      if (rimando){ res.writeHead(301, { location: `${rimando}${url.search}` }); return res.end(); }
       let path = url.pathname === '/' ? '/hub/' : decodeURIComponent(url.pathname);
       if (path.endsWith('/')) path += 'index.html';
+      // come gli «static assets» di Cloudflare: /tombola serve tombola.html
+      if (!extname(path) && (await stat(join(dist, `${path}.html`)).catch(() => null))) path += '.html';
       const file = normalize(join(dist, path));
       if (!file.startsWith(dist + sep)){ res.writeHead(403); return res.end(); }
       let s = await stat(file).catch(() => null);

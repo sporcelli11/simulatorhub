@@ -13,6 +13,7 @@ const VERSIONE = '__VERSIONE__';
 const FILE = __FILE__;
 const CACHE = `desco-${VERSIONE}`;
 const PAGINA = '/';
+const GIOCHI = __GIOCHI__;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting()));
@@ -32,7 +33,9 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(r.url);
   if (u.origin !== self.location.origin || u.pathname.startsWith('/api/') || u.pathname === '/health' || u.pathname === '/sw.js') return;
   if (r.mode === 'navigate'){
-    if (u.pathname !== '/' && u.pathname !== '/index.html' && u.pathname !== '/hub/') return;
+    // l'inizio e le pagine dei giochi (/tombola, /natale): senza rete vale la pagina messa da parte, che legge l'indirizzo
+    const casa = u.pathname === '/' || u.pathname === '/index.html' || u.pathname === '/hub/';
+    if (!casa && !GIOCHI.includes(u.pathname)) return;
     e.respondWith(fetch(r).catch(() => caches.match(PAGINA).then((x) => x || Response.error())));
     return;
   }

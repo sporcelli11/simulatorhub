@@ -11,6 +11,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import { installaInfo } from './info.js';
 import './cards.css';
 import { gameInfo } from '../../../games/catalog.js';
+import { rottaDaPercorso } from '../../../games/indirizzi.js';
 import { ascoltaErrori } from './errori-pagina.js';
 import { segnaArrivo } from './orologio-tavolo.js';
 import { avviaCatalogo } from './catalogo-vivo.js';
@@ -93,7 +94,8 @@ import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono sedut
 import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { hostSito } from './indirizzo.js';
 import { cambiaSchermoIntero } from './schermo-intero.js';
-import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello, vocePropria } from './menu.js';
+import { stagioneFeste, FILTRI, TITOLO_FILTRO, passaFiltro, menuScreen, ricordaModo, livelloComputer, ricordaLivello, vocePropria } from './menu.js';
+import { titoloRotta } from './titoli.js';
 import { largo as schermoLargo, latoHTML, conLato, LARGO, FILTRI_LATO, segnaLargo } from './lato.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
@@ -128,7 +130,7 @@ const guardia = creaGuardia({
 });
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
-// la stagione delle feste cambia solo le decorazioni (bordo, stellina, nastrino): MAI l'ordine, Classici sempre prima
+// la stagione delle feste: le decorazioni (bordo, stellina, nastrino) e i giochi di Natale per primi (menu.js)
 if (stagioneFeste()) document.documentElement.dataset.stagione = 'feste';
 installCardSymbols();
 // i cambi del catalogo dalla console, prima del primo disegno (catalogo-vivo.js); refresh è più sotto (dichiarata)
@@ -177,6 +179,8 @@ const coda = creaCoda({ uiDi: (st) => UI[st.table.game], fermo: () => gesti.occu
 // ---------- percorso ----------
 const route = () => {
   const h = location.hash.replace(/^#\/?/, '').split('/');
+  // gli indirizzi dei giochi (desco.games/tombola, /natale: games/indirizzi.js): senza # la pagina è la loro
+  if (!location.hash){ const p = rottaDaPercorso(location.pathname); if (p) return p; }
   // il tavolo di casa (net.js, connectCasa): contro il computer senza rete, dentro questa pagina
   if (h[0] === 't' && h[1] === CODICE_CASA) return { page: 'telefono', code: CODICE_CASA, casa: true };
   if (h[0] === 't' && CODE_RE.test(h[1] || '')) return { page: 'telefono', code: h[1] };
@@ -185,9 +189,10 @@ const route = () => {
   // «Fai un giro di prova» (prova.js): il gioco vero su un tavolo che vive solo in questa pagina
   if (h[0] === 'prova' && PROVE[h[1]] && GAMES[h[1]]) return { page: 'telefono', code: CODICE_PROVA, prova: h[1] };
   // #/gioca/natale …: il catalogo con un filtro già scelto (le voci del menu a sinistra del computer, lato.js)
-  if (h[0] === 'gioca') return { page: 'menu', view: 'gioca', ...(FILTRI_LATO.some(([f]) => f === h[1]) ? { f: h[1] } : {}) };
+  if (h[0] === 'gioca') return { page: 'menu', view: 'gioca', ...(FILTRI.some(([f]) => f === h[1] && f !== 'tutti') ? { f: h[1] } : {}) };
   if (h[0] === 'modo') return { page: 'menu', view: 'gioca' };
-  if (h[0] === 'giochi') return { page: 'menu', view: 'giochi', cat: ['classici', 'tavolo', 'natale'].includes(h[1]) ? h[1] : null };
+  // l'elenco di prima (#/giochi, #/giochi/natale): i link restano, la pagina è una sola
+  if (h[0] === 'giochi') return { page: 'menu', view: 'gioca', ...(['classici', 'tavolo', 'natale'].includes(h[1]) ? { f: h[1] } : {}) };
   if (h[0] === 'gioco' && gameInfo(h[1])){
     const g = gameInfo(h[1]);
     if (h[2] === 'regole' && GAMES[h[1]]) return { page: 'menu', view: 'regole', id: h[1] };
@@ -226,6 +231,12 @@ function paint(key, html, moving = false){
     if (moving) play(app, before);
     return;
   }
+  // la prima schermata l'ha già disegnata la build (pagine.js) e chi guarda la vede: si riprende quella, senza rifarla
+  const pronta = !screenKey && app.dataset.pronta && !document.documentElement.classList.contains('attesa') && key.startsWith('menu:');
+  delete app.dataset.pronta;
+  document.documentElement.classList.remove('attesa');
+  if (pronta){ screenKey = key; morph(app, html); document.getElementById('semi-statici')?.remove(); adattaColonne(app); return; }
+  document.getElementById('semi-statici')?.remove();
   const fresh = !screenKey.startsWith(key.split(':')[0]);
   // dal salotto alla partita, in questa scheda: la partita comincia adesso sotto gli occhi di chi guarda, quindi
   // l'avvio («Smazzata 1 · Comincia Anna», «Mazzo sigillato») si vede (regia del 13/12); prima si segnava come già visto
@@ -278,6 +289,7 @@ function renderMenu(r){
   const largo = schermoLargo();
   const { key, html } = VISTE_CONTO.has(r.view) ? schermoConto(r) : VISTE_PREMI.has(r.view) ? schermoPremi(r) : VISTE_LEGHE.has(r.view) ? schermoLeghe(r, { rid: () => { const q = route(); if (q.view === r.view && q.code === r.code) renderMenu(q); } }) : menuScreen(r, { largo });
   paint(largo && !key.endsWith(':largo') ? `${key}:largo` : key, largo ? conLato(html, latoHTML(r, { profilo: vocePropria() })) : html);
+  if (!guardia.codice()) document.title = titoloRotta(r);
   if (r.view === 'gioca' && r.f){ const p = app.querySelector('.pagina.catalogo'); if (p) filtra(p, r.f); }
 }
 // lo schermo che passa sopra o sotto LARGO (la finestra del computer allargata o stretta): la pagina del menu si rifà
@@ -820,6 +832,8 @@ document.addEventListener('click', (e) => {
     e.preventDefault();
     return gameInfo(ap.dataset.apri)?.solo ? apriContro(ap.dataset.apri, 'computer') : scegliModo(ap.dataset.apri);
   }
+  // una scheda senza foglio («Altri giochi»): il collegamento vero è /cucu, dentro l'app si resta nella pagina
+  if (gi && !nuova && gi.dataset.game){ e.preventDefault(); return go(`#/gioco/${gi.dataset.game}`); }
   const op = e.target.closest('[data-opt]');
   if (op && !op.disabled) return sceltaRegola(op.dataset.opt, JSON.parse(op.dataset.val));
   const a = e.target.closest('[data-act]');
@@ -990,20 +1004,25 @@ function siediti(name){
 function filtraCatalogo(chip){
   const barra = chip.closest('.filtri'), pagina = chip.closest('.catalogo');
   if (!barra || !pagina) return;
+  const f = chip.dataset.f;
   for (const c of barra.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === chip));
-  filtra(pagina, chip.dataset.f);
+  filtra(pagina, f);
+  // il filtro resta nell'indirizzo: tornando da un gioco si ritrova, e il menu a sinistra del computer lo segue
+  history.replaceState(history.state, '', `/${location.search}#/gioca${f === 'tutti' ? '' : `/${f}`}`);
+  screenKey = `menu:gioca:${f === 'tutti' ? '' : f}${schermoLargo() ? ':largo' : ''}`;
+  renderMenu(route());
 }
 /** Mostra nel catalogo solo i giochi del filtro f (anche da #/gioca/<f>, il menu a sinistra del computer). */
 function filtra(pagina, f){
-  const va = (g) => {
-    const min = +g.dataset.min, max = +g.dataset.max, fine = +g.dataset.fine || 999;
-    return f === 'due' ? min <= 2 && max >= 2 : f === 'tanti' ? max >= 5 : f === 'veloci' ? fine <= 25 : true;
-  };
+  pagina.dataset.filtro = f;
+  const titolo = pagina.querySelector('.barra-titolo'); if (titolo) titolo.textContent = TITOLO_FILTRO[f] || TITOLO_FILTRO.tutti;
   let visibili = 0;
   for (const sc of pagina.querySelectorAll('.scaffale[data-scaffale]')){
-    const mio = f !== 'natale' || sc.dataset.scaffale === 'natale';
     let n = 0;
-    for (const g of sc.querySelectorAll('.gioco')){ const si = mio && va(g); g.hidden = !si; if (si) n++; }
+    for (const g of sc.querySelectorAll('.gioco')){
+      const si = passaFiltro(f, { cat: sc.dataset.scaffale, min: +g.dataset.min, max: +g.dataset.max, fine: +g.dataset.fine, solo: 'solo' in g.dataset });
+      g.hidden = !si; if (si) n++;
+    }
     sc.hidden = !n; visibili += n;
   }
   const v = pagina.querySelector('.filtro-vuoto');
@@ -1097,7 +1116,10 @@ function verso(){
 // browser troppo vecchio (controllo in index.html): resta il suo avviso e nessun tavolo si apre
 const vecchio = document.documentElement.hasAttribute('data-vecchio');
 // la pagina che si lascia: «Accedi» ci riporta lì dopo l'entrata (conto.js)
-if (!vecchio) addEventListener('hashchange', (e) => { ricordaPagina(new URL(e.oldURL || location.href).hash); verso(); enter(route()); });
+if (!vecchio) addEventListener('hashchange', (e) => {
+  // dalla pagina di un gioco (/tombola) alle altre: la barra dice / e non /tombola#/gioca
+  if (location.hash && rottaDaPercorso(location.pathname)) history.replaceState(history.state, '', `/${location.search}${location.hash}`);
+  ricordaPagina(new URL(e.oldURL || location.href).hash); verso(); enter(route()); });
 addEventListener('resize', () => { adattaBarra(); adattaColonne(app); adattaFine(app); segnaScorre(app); });   // il telefono girato: il nome del gioco si rimisura
 if (!vecchio) enter(route());
 if (!vecchio) ritornoAccesso();   // G26: di ritorno da Google o Apple (conto.js)
