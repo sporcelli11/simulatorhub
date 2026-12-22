@@ -514,7 +514,7 @@ test('tombola, il mio numero: uno a testa, si cambia finché non esce; la pedina
 test('tombola, fine: si dice quale figura ha fatto la tombola; senza nome non si dice niente', () => {
   const tutta = [1, 10, 20, 30, 40, 2, 11, 21, 31, 41, 12, 22, 32, 42, 3];
   const s = estrai(partita(tutta), 15);
-  assert.match(ui.result(vista(s)), /class="tb-fatta">L’ha fatta la gatta, con il 3</);
+  assert.match(ui.result(vista(s)), /class="tb-fatta">3: l’ha fatta la gatta</);
   assert.doesNotMatch(ui.result(vista(estrai(partita(tutta, { smorfia: 'numeri' }), 15))), /tb-fatta/);
 });
 

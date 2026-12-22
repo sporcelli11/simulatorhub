@@ -36,8 +36,8 @@ const SEME_VISTE = '00000000000000000000000000000005';
 const PUNTI = {
   briscola: ['.bt-nome', '.bt-prese'], scopa: ['.sc-nome', '.sc-punti'], scopone: ['.sn-nome', '.sn-coppia-conti .conta'],
   rubamazzo: ['.rm-nome', '.rm-conta'], tressette: ['.ts-nome, .ts-parte-nome', '.ts-parte b'], 'sette-e-mezzo': ['.sm-nome', '.sm-gettoni'],
-  cucu: ['.cu-nome', '.cu-vite'], 'mercante-in-rete': ['.mr-nome', '.mr-gettoni'], 'scala-40': ['.s4-nome', '.s4-punti'], ramino: ['.s4-nome', '.s4-punti'], burraco: ['.bu-nome', '.bu-punti'], asino: ['.as-nome', '.as-quante'], quiz: ['.qz-nome', '.qz-punti'],
-  trentuno: ['.tr-nome', '.tr-vite'],
+  cucu: ['.cu-nome', '.cu-vite .conta-n'], 'mercante-in-rete': ['.mr-nome', '.mr-gettoni'], 'scala-40': ['.s4-nome', '.s4-punti'], ramino: ['.s4-nome', '.s4-punti'], burraco: ['.bu-nome', '.bu-punti'], asino: ['.as-posto .as-nome', '.as-quante'], quiz: ['.qz-nome', '.qz-punti'],
+  trentuno: ['.tr-nome', '.tr-vite .conta-n'],
   'scopa-15': ['.sc-nome', '.sc-punti'], cirulla: ['.sc-nome', '.sc-punti'], traversone: ['.trv-nome', '.trv-conti-posto .conta'],
   'briscola-chiamata': ['.bc-nome', '.bc-conti-posto .conta'],
 };
@@ -99,6 +99,8 @@ class Tavolo {
       const legal = g.st.legal;
       // «Chiudi la partita» (Sette e mezzo) chiude per tutti: a caso non si sceglie, se c'è altro da fare
       const pool = legal.some((a) => a.type !== 'chiudi') ? legal.filter((a) => a.type !== 'chiudi') : legal;
+      // al capotavola che non tiene il banco, a fine mano, resta solo «Chiudi»: aspetta il banco (o il tavolo) che va avanti
+      if (g.st.table.game === 'sette-e-mezzo' && legal.every((a) => a.type === 'chiudi')) return;
       const m = this.scegli?.(g.st, legal, this.rnd) || pool[Math.floor(this.rnd() * pool.length)];
       this.mosse++; g.send({ t: 'mossa', action: m });
     }, this.ritardo);
@@ -181,10 +183,11 @@ async function misuraTelefono(p, crit, label){
   const m = await p.evaluate(pageAudit);
   if (want('B-8')){
     // §8: carte del tavolo ≥ 56 px; facce piccole (giochi calati, ultima presa, premi del Mercante, .mini-faccia) ≥ 40 px;
-    // i dorsi accanto ai nomi (.mini, senza indice) non contano
+    // i dorsi accanto ai nomi (.mini, senza indice) non contano, né il mazzo coperto del Cucù. Le carte sui posti del
+    // tavolo rotondo sono facce piccole: «le carte di ogni giocatore stanno sul suo posto, ≥ 40» (11-tavolo-leggibile.md)
     const tav = await p.evaluate(() => [...document.querySelectorAll('.tel-tavolo :is(.carta, .mr-fig)')].filter((el) => el.getClientRects().length).map((el) => ({
       cls: [...el.classList].filter((c) => !/^seme-|^m-/.test(c)).join(' '), w: Math.round(el.getBoundingClientRect().width),
-      tipo: el.matches('.mini') ? 'mini' : el.matches('.mini-faccia') || el.closest('.bu-gioco, .s4-gioco, .ts-pila, .ts-pescata, .mr-premio, .tel-tavolo .sc-mossa') ? 'piccola' : 'tavolo' })));
+      tipo: el.matches('.mini') || el.closest('.cu-mazzo-tavolo') ? 'mini' : el.matches('.mini-faccia') || el.closest('.bu-gioco, .s4-gioco, .ts-pila, .ts-pescata, .mr-premio, .cu-posto, .cu-centro, .tel-tavolo .sc-mossa') ? 'piccola' : 'tavolo' })));
     const small = tav.filter((c) => (c.tipo === 'tavolo' && c.w < 56) || (c.tipo === 'piccola' && c.w < 40));
     check('B-8', `${label}: carte del tavolo ≥ 56 px, facce piccole ≥ 40 px`, !small.length, small.map((c) => `${c.tipo} ${c.cls} ${c.w}`).join(', '));
     // grandi ma tagliate non servono: le facce sul tavolo stanno intere nel riquadro del tavolo, senza scorrerlo (la
@@ -342,7 +345,7 @@ async function provaFine(game){
   const cfg = GIOCHI[game];
   const T = await tavolo(game, { n: cfg.n, options: cfg.options, seed: 11 });
   try {
-    const fine = await T.avanza((t) => t.st.table.phase === 'fine', { ms: 240000 });
+    const fine = await T.avanza((t) => t.st.table.phase === 'fine', { ms: ['tombola', 'mercante-in-rete'].includes(game) ? 720000 : 240000 });
     check('B-1', `${game}: la partita finisce`, fine && T.st.table.phase === 'fine', `fase ${T.st.table.phase}, ${T.mosse} mosse`);
     if (T.st.table.phase !== 'fine') return;
     for (const vp of TEL){
@@ -1123,8 +1126,9 @@ async function provaCucuGirata(){
     const r = await giriTV(tv), f = await giriTV(ferma);
     const ultimo = Math.max(...r.giri.map((g) => g.t + g.delay + g.dur));
     console.log(`  · da sole: ${r.giri.length} giri, ritardi ${r.giri.map((g) => g.delay).join('/')} ms, ultimo finito a ${Math.round(ultimo - t0)} ms, riepilogo a ${Math.round(r.riepilogo - t0)} ms; con meno movimento riepilogo a ${Math.round(f.riepilogo - t0f)} ms`);
-    check('CU', 'da sole: tre carte girate, una dopo l\'altra (ritardi 0, 320, 640 ms), 400 ms ciascuna, solo transform',
-      r.giri.length === 3 && r.giri.map((g) => g.delay).join() === '0,320,640' && r.giri.every((g) => g.dur === 400 && g.props.join() === 'transform'), JSON.stringify(r.giri));
+    // dal 22/12/2026 le carte si scoprono una per fotogramma (frames di games/cucu/ui.js), non con i ritardi del CSS
+    check('CU', 'da sole: tre carte girate, una dopo l\'altra (almeno 300 ms fra l\'una e l\'altra), 400 ms ciascuna, solo transform',
+      r.giri.length === 3 && r.giri.every((g, k) => g.dur === 400 && g.props.join() === 'transform' && (k === 0 || g.t + g.delay - (r.giri[k - 1].t + r.giri[k - 1].delay) >= 300)), JSON.stringify(r.giri));
     check('CU', 'da sole: l\'animazione finisce (document.getAnimations vuoto, playState finished)', r.giri.every((g) => g.stato === 'finished') && r.inCorso === 0, JSON.stringify(r));
     check('CU', 'da sole: il riepilogo dopo l\'ultima carta, il tutto entro 3 s', r.riepilogo >= ultimo - 50 && r.riepilogo - t0 <= 3000, `${Math.round(r.riepilogo - t0)} ms`);
     check('CU', 'da sole, meno movimento: nessun giro, il riepilogo subito', !f.giri.some((g) => g.dur > 0) && f.riepilogo - t0f < 1000, JSON.stringify(f));
@@ -1175,17 +1179,18 @@ async function provaRisultato(){
 // Non contano i nomi dei giocatori e le loro iniziali sulle pedine, i segni accanto al nome («Computer», «Scollegato»:
 // dicono chi siede, come il nome, 09 §2.5), il codice del tavolo, i numeri (hanno la loro icona)
 // con la loro parola («12 carte», «mano 3», «21 di 40 punti»: la parola del numero è parte del dato, 14 §1), il testo per il lettore di
-// schermo (.solo-voce) e ciò che sta dentro le carte; nel Quiz la domanda e le quattro risposte, che sono le sue carte. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
+// schermo (.solo-voce) e ciò che sta dentro le carte; nel Quiz la domanda e le quattro risposte, che sono le sue carte, e nella Tombola la carta della Smorfia. (Il contenuto di <details> chiuso ha ancora getClientRects in Chromium: va escluso a mano.)
 const TETTO = { partita: 12, fine: 20 };
 function testiVisibili(){
-  const chiuso = (el) => { const d = el.closest('details:not([open])'); return !!d && !el.closest('summary'); };
+  // di un cassetto chiuso si vede solo il suo titolo (i cassetti dentro il cassetto no)
+  const chiuso = (el) => { for (let d = el.closest('details:not([open])'); d; d = d.parentElement?.closest('details:not([open])')) if (el.closest('summary')?.parentElement !== d) return true; return false; };
   const vis = (el) => { if (!el.getClientRects().length || chiuso(el)) return false; for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
   const out = [];
   const walk = document.createTreeWalker(document.querySelector('.tel') || document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()){
     const t = n.textContent.replace(/\s+/g, ' ').trim();
     const el = n.parentElement;
-    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .persona-segno, .solo-voce, .punto-i, .conta-parola, .fine-parola, .mr-u, .s4-di, .s4-punti-parola, .qz-testo, .qz-btn-testo, .qz-lettera') || !vis(el)) continue;
+    if (!t || !el || el.closest('.carta, svg, script, style, .mr-fig, .pedina, .persona-segno, .solo-voce, .punto-i, .conta-parola, .fine-parola, .mr-u, .s4-di, .s4-punti-parola, .qz-testo, .qz-btn-testo, .qz-lettera, .tb-figura') || !vis(el)) continue;
     out.push(t);
   }
   return out.join(' ');
@@ -1225,7 +1230,8 @@ async function provaParole(game, { n = GIOCHI[game].n, computer = 0, mosse = GIO
     await contaParole(p, T, nome, 'partita, tocca a te');
     if (computer) check('P', `${nome}: «Computer» accanto ai computer`, await segniComputer(p) === computer, String(await segniComputer(p)));
     await p.ctx.close();
-    await T.avanza(() => false, { ms: 240000 });
+    // nella Tombola e nel Mercante i numeri e le carte escono al passo del tavolo: una partita intera supera i 4 minuti
+    await T.avanza(() => false, { ms: ['tombola', 'mercante-in-rete'].includes(game) ? 720000 : 240000 });
     if (T.st.table.phase !== 'fine') return check('P', `${nome}: la partita finisce`, false, T.st.table.phase);
     for (const i of n > 1 ? [0, 1] : [0]){
       p = await apri(T, { i, viewport: vp });

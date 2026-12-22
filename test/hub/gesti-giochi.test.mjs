@@ -403,7 +403,10 @@ test('cucù: la carta sul posto del vicino scambia, un tocco la alza e il second
   // sul telefono il vicino è il primo posto del tavolo
   const m2 = createMatch(GAMES.cucu.rules, { seats: 3, seed: SEME, options: { vite: 3 } });
   const st0 = { table: { phase: 'partita', members }, me: { seat: 0 }, view: m2.view(0), legal: m2.legal(0), status: m2.status() };
-  assert.match(cucu.table(st0), /class="cu-giocatori[^"]*"[^>]*><div class="cu-posto[^"]*" data-drop="posto:1"/);
+  // il primo posto disegnato è quello del vicino, e il bersaglio è un riquadro vero dentro il posto (il posto è un punto
+  // di 0×0: con data-drop lì la mano che insegna il gesto non compariva)
+  const primo = cucu.table(st0).split('class="cu-giocatori')[1].split('class="cu-posto')[1];
+  assert.match(primo, /<div class="cu-arrivo[^"]*" data-drop="posto:1"/);
 });
 
 test('cucù con «Ognuno gira la sua»: la propria carta si gira toccandola o lasciandola sul tavolo', () => {

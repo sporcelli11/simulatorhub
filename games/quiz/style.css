@@ -60,7 +60,7 @@
 .anima-una.qz-salta.vista, .anima-una.qz-posa.vista { animation: none; }
 @keyframes qz-salta { 0% { opacity: 0; transform: translateY(2.2em) scale(.6); } 40% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 @keyframes qz-posa { 0% { opacity: 0; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
-.qz-piu { flex: none; font: var(--peso-numeri) .95em/1 var(--font-numeri); font-synthesis: none; color: var(--ok); }
+.qz-piu { flex: none; font: var(--peso-numeri) max(.95em, .8125rem)/1 var(--font-numeri); font-synthesis: none; color: var(--ok); }
 .qz-numero.qz-grido { color: var(--attenzione-testo); font-family: var(--font-titoli); font-weight: var(--peso-titolo); font-synthesis: none; }
 
 /* ---- il tempo (orologio-tavolo.js): scende, diventa rosso negli ultimi secondi, poi dice che cosa viene dopo ---- */

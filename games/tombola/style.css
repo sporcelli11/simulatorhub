@@ -88,11 +88,8 @@
   .tel.gioco-tombola:not(.essenziale):not(.alla-fine) .tb-tabellone { max-width: calc((100vh - 370px) * 1.11); }
 }
 
-/* la frase che legge chi tiene il banco, sopra le cartelle (solo senza la TV) */
-.tb-leggi { margin: 0 0 var(--spazio-1); padding: 8px 14px; border-radius: 14px; background: var(--crema-50); color: var(--inchiostro-900);
-  font: var(--peso-titolo) 1.1rem/1.2 var(--font-titoli); font-synthesis: none; text-align: center; }
-.tb-leggi span { display: block; margin-bottom: 2px; font: 600 .8125rem/1.2 var(--font-testi); color: var(--inchiostro-600); }
-/* «Il mio numero» e «Smorfia di casa»: chiusi, in fondo alle cartelle */
+/* «I tuoi numeri», chiuso in fondo alle cartelle: dentro «Il mio numero» e «Smorfia di casa» */
+.tel.gioco-tombola .tb-tuoi > .tb-casa + .tb-casa { margin-top: var(--spazio-1); }
 .tel.gioco-tombola .tb-casa { width: 100%; max-width: 34rem; box-sizing: border-box; margin: 0 auto; padding: 0 .8em; border-radius: 14px; background: rgba(255, 253, 248, .08); border: 1px solid rgba(255, 253, 248, .18); }
 .tel.gioco-tombola .tb-casa summary { cursor: pointer; font-weight: var(--peso-titolo, 800); font-family: var(--font-titoli); padding: .75em 0; }
 .tel.gioco-tombola .tb-casa > :last-child:not(summary) { margin-bottom: .8em; }

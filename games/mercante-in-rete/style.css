@@ -235,7 +235,8 @@
 .tv-tavolo .mr-stretti .mr-posto { display: grid; grid-template-columns: minmax(0, auto) minmax(0, auto); align-content: center; justify-content: center; align-items: center; gap: .4vh .4vw; }
 .tv-tavolo .mr-stretti .mr-chi { display: contents; }
 .tv-tavolo .mr-stretti .segno-posto, .tv-tavolo .mr-stretti .mr-conta { display: none; }
-.tv-tavolo .mr-stretti .mr-nome { grid-row: 2; grid-column: 1 / -1; justify-self: center; max-width: 100%; font-size: 1rem; line-height: 1.2; }
+.tv-tavolo .mr-stretti .mr-nome { grid-row: 2; grid-column: 1 / -1; justify-self: center; max-width: 100%; font-size: 1rem; line-height: 1.2; letter-spacing: -.02em; }
+.tv-tavolo .mr-stretti .mr-posto.t-posto { padding-left: .1vw; padding-right: .1vw; }
 .tv-tavolo .mr-stretti .mr-conti { grid-row: 1; grid-column: 2; }
 .tv-tavolo .mr-stretti .mr-senza .pedina, .tv-tavolo .mr-stretti .mr-senza .mr-nome { opacity: .5; }
 .tv-tavolo .mr-due-file .mr-giocatori { gap: .7vh .5vw; }
@@ -289,7 +290,7 @@
 
 /* ---- telefono: tavolo in piccolo, scorre dentro di sé; il tuo posto non c'è e la regia è della TV ---- */
 .tel-tavolo .mr { font-size: 1rem; height: auto; gap: 6px; }
-.tel-tavolo .mr-premio-parola, .tel-tavolo .mr-detto > span, .tel-tavolo .mr-centro .mr-etichetta { display: none; }
+.tel-tavolo .mr-premio-parola, .tel-tavolo .mr-detto > .mr-tre, .tel-tavolo .mr-detto > span, .tel-tavolo .mr-centro .mr-etichetta { display: none; }
 .tel-tavolo .mr-detto > .mr-perde, .tel-tavolo .mr-detto > .conta, .tel-tavolo .mr-detto > .mr-dove, .tel-tavolo .mr-detto > .chi-fa { display: inline-flex; }
 .tel-tavolo .mr-detto .pedina.avatar { flex: none; width: 1.75rem; height: 1.75rem; font-size: .8125rem; }
 /* le figure al centro del tavolo: più larghe che alte, così i nomi lunghi («La Giapponesina») ci stanno interi */

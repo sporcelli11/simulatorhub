@@ -102,7 +102,7 @@
 .tv.gioco-sette-e-mezzo .sm-banco .sm-segno { font-size: 2.6rem; }
 .tv.gioco-sette-e-mezzo .sm-nome { display: block; font-size: 1.25rem; }
 .tv.gioco-sette-e-mezzo .sm .targhetta { font-size: 1.1rem; }
-.tv.gioco-sette-e-mezzo .sm-gettoni { font-size: 1.15rem; }
+.tv.gioco-sette-e-mezzo .sm-gettoni { font-size: 1.26rem; }
 .tv.gioco-sette-e-mezzo .sm-gettoni .conta-parola { display: none; }
 .tv.gioco-sette-e-mezzo .sm-giocatori { flex: 1 1 auto; min-height: 0; display: grid; gap: 1.2vh 1vw; grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(var(--sm-n, 1), minmax(0, 1fr)); overflow: visible; }
 .sm-c2 { --sm-n: 2; } .sm-c3 { --sm-n: 3; } .sm-c4 { --sm-n: 4; } .sm-c5 { --sm-n: 5; } .sm-c6 { --sm-n: 6; }
@@ -267,7 +267,7 @@
 .tel-tavolo .sm-banco .sm-stato:empty { display: none; }
 @media (max-height: 700px) {
   .tel-tavolo .sm .sm-banco, .tel-tavolo .sm .sm-posto { padding: 3px 4px; gap: 2px 4px; }
-  .tel-tavolo .sm .sm-banco, .tel-tavolo .sm .sm-posto, .tel-tavolo .sm.sm-scorre .sm-banco, .tel-tavolo .sm.sm-scorre .sm-posto { --cw: 52px; }
+  .tel-tavolo .sm .sm-banco, .tel-tavolo .sm .sm-posto, .tel-tavolo .sm.sm-scorre .sm-banco, .tel-tavolo .sm.sm-scorre .sm-posto { --cw: 56px; }
 }
 /* chi è di turno resta in vista accanto al banco mentre gli altri scorrono */
 .tel-tavolo .sm-giocatori > .t-posto.turno { left: 0; right: 0; }

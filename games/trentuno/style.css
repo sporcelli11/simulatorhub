@@ -112,6 +112,7 @@
 .tv-tavolo .tr-chi { flex: 0 1 100%; justify-content: center; }
 .tv-tavolo .tr-posto .tr-nome { font-size: 3.8vh; line-height: 1.2; }
 .tv-tavolo .tr-r2 .tr-posto .tr-nome { font-size: 3vh; }
+.tv-tavolo .tr-r1 .tr-vite .conta-n { font-size: 3.8vh; }   /* le vite si leggono almeno quanto il nome */
 .tv-tavolo .tr-ultimo .tr-bussa { padding-bottom: calc(var(--tr-candela) + 2.2vh); }   /* dove gli altri hanno la candela: i nomi restano in fila */
 /* chi ha bussato e il mazziere negli angoli: il nome resta al centro */
 .tv-tavolo .tr-segno { position: absolute; top: 1.2vh; right: .6vw; font-size: 1.35em; }

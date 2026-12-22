@@ -526,7 +526,7 @@ test('cucù: interfaccia — TV senza carte coperte, telefono con la propria, pu
   for (const p of [0, 1, 2, 3, 4]) m.act(p, { type: 'tengo' });
   assert.match(ui.hand(stFor(m, 5)), /data-act="mazzo"/);
   assert.match(ui.hand(stFor(m, 5)), /data-act="tengo">Sto</);
-  assert.match(ui.hand(stFor(m, 5)), /data-act="mazzo">Pesco</, 'il mazziere ha «Sto» e «Pesco»');
+  assert.match(ui.hand(stFor(m, 5)), /data-act="mazzo" aria-label="Pesco dal mazzo">Pesco</, 'il mazziere ha «Sto» e «Pesco»');
   assert.ok(ui.hand(stFor(m, 5)).includes(`data-card="${st.cards[5]}"`), 'al suo turno il mazziere vede la carta');
   m.act(5, { type: 'tengo' });
   const open = ui.table(stFor(m, null));

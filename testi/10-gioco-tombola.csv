@@ -333,6 +333,7 @@
 10-gioco-tombola#623f80c1,Tombola · partita,voce per lettore di schermo,Nome del numero,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#17dd8c4d,Tombola · partita,pulsante,Scrivi,,pulsante: al massimo 2 parole
 10-gioco-tombola#e45aa173,Tombola · partita,pulsante,Rimetti i nomi dell’altra volta ({1}),,Lascia {1}: il programma ci mette un valore. {1} = vecchi.length | pulsante: al massimo 2 parole
+10-gioco-tombola#171ffed9,Tombola · partita,titolo,I tuoi numeri,,titolo: al massimo 3 parole
 10-gioco-tombola#96767c36,Tombola · partita,etichetta,Fagiolo,,
 10-gioco-tombola#3b8ae3de,Tombola · partita,etichetta,Lenticchia,,
 10-gioco-tombola#e431303a,Tombola · partita,etichetta,Buccia di mandarino,,
@@ -369,8 +370,7 @@
 10-gioco-tombola#8dda16a4,Tombola · partita,frase,Hai fatto {1}!,,Lascia {1}: il programma ci mette un valore. {1} = PRIZE_NAMES[mio.prize].toLowerCase()
 10-gioco-tombola#da2cc1c5,Tombola · partita,etichetta,Leggi agli altri,,
 10-gioco-tombola#6fd40866,Tombola · partita,pulsante,Grida: {1}!,,Lascia {1}: il programma ci mette un valore. {1} = PRIZE_NAMES[grida.prize].toUpperCase() | pulsante: al massimo 2 parole
-10-gioco-tombola#0e6d155f,Tombola · partita,etichetta,"{1} {2}, con {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = /^(i|gli|le) /.test(x.it) ? 'L’hanno fatta' : 'L’ha fatta' · {2} = esc(x.it) · {3} = ilNumero(t.number)"
-10-gioco-tombola#869a8672,Tombola · partita,etichetta,L’hanno fatta,,
-10-gioco-tombola#f0ac97e1,Tombola · partita,etichetta,L’ha fatta,,
+10-gioco-tombola#15a87f06,Tombola · partita,etichetta,l’hanno fatta,,
+10-gioco-tombola#4597dd4a,Tombola · partita,etichetta,l’ha fatta,,
 10-gioco-tombola#069cfd07,Tombola · partita,etichetta,Tombola di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomi(st, seatsOf(t)))"
 10-gioco-tombola#4835cc34,Tombola · partita,etichetta,Sacchetto finito,,

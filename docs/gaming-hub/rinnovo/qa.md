@@ -38,6 +38,11 @@ l'esperienza nel browser (`qa-esperienza.md`). Il responsabile corregge, loro no
 | D18 (P2) | Cucù a 360 px: la pedina in cima copriva le vite, il nastro tagliava la carta; «decide Anna» quando parte da sola | spazio, frase più piccola, «Tra poco si ridanno le carte» | foto con 4, 8 e 20 posti |
 | D20 (P2) | Nel Morto la frase del fantasma finiva sotto «torna in gioco» e copriva la scoperta | un posto solo al centro: «Carla torna in gioco!» prende il posto della frase; a carte scoperte la frase non c'è | foto TV e telefono |
 | D19 (P2) | Una mossa rifiutata spostava i pulsanti sotto il dito | l'avviso sta sopra la barra | da vedere su un telefono vero |
+| D21 (P2) | Nel giro di prova una clessidra ferma a «0» stava sopra «Tocca a te» | nel giro di prova il tempo per mossa non si manda | prova su tutti i giochi in `test/hub/prova.test.mjs` |
+| D22 (P2) | Troppe parole sul telefono (tetto 12, 09 §2.5): Cucù 18, Mercante 16, Tombola 28 | «Sto» e «Pesco» senza sottotitolo, niente «Tizio sta» (si vede sul tavolo), «Porta qui per vendere», «E tre!» solo sulla TV, un cassetto solo «I tuoi numeri» | `hub-partita.mjs`, criterio P |
+| D23 (P1) | Cucù sul telefono: la mano che insegna il gesto non compariva e trascinare la carta sul vicino spesso non prendeva, perché il bersaglio era un punto di 0×0 | un riquadro vero sul posto del vicino (`.cu-arrivo`) | `hub-gesti-giochi.mjs cucu`, solo toccando e solo trascinando |
+| D24 (P2) | Cucù: carte del tavolo troppo piccole sul telefono (24 px); a carte scoperte la carta al centro copriva quelle dei vicini | tavolo più alto, carte da 40-48 px fino a sei; sul telefono la carta al centro non c'è, sulla TV in 5 e 6 è più piccola e più bassa | foto con 3, 4, 5, 6 e 8 posti su TV, 360, 390 e computer |
+| D25 (P3) | Scritte della TV sotto i 28 px (Cucù) e vite più piccole dei nomi (Cucù, Trentuno); «+3» del Quiz a 12 px sul telefono | misure alzate | `hub-partita.mjs`, criteri B-7 e B9 |
 
 Fluidità, con il processore rallentato di quattro volte e la macchina libera: Cucù in 6, TV 57 fotogrammi al secondo (Briscola
 60), tocco sul telefono in 84 ms. I numeri più bassi di `qa-esperienza.md` erano presi con la macchina occupata.

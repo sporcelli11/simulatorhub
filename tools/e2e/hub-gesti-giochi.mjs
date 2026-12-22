@@ -56,7 +56,7 @@ const GIOCHI = {
   cucu: { n: 3, options: { vite: 3 }, gesto: (a) => ['tengo', 'scambio', 'mazzo'].includes(a.type) },
   // Anna è il mercante: più di metà delle volte fa andare avanti la partita (lotti, aste, estrazioni, premi); se no
   // sceglie a caso prima il tipo di mossa (vendere, ritirare, comprare, offrire) e poi la mossa
-  'mercante-in-rete': { n: 3, options: { premi: 3 }, insieme: true, gesto: (a) => a.type === 'vendi' || a.type === 'togli',
+  'mercante-in-rete': { n: 3, options: { premi: 3 }, insieme: true, altrui: 'altri', gesto: (a) => a.type === 'vendi' || a.type === 'togli',
     pulsante: (a) => `.tel [data-act="${a.type === 'lotto' ? `lotto:${a.n}` : a.type === 'offri' ? `offri:${a.amount}` : a.type === 'compra' ? `compra:${a.card}:${a.price}` : a.type === 'chiedi' ? `chiedi:${a.card}:${a.price}` : a.type}"]`,
     scegli: (l, rnd) => {
       const avanti = l.find((a) => ['lotto'].includes(a.type));
@@ -511,7 +511,10 @@ async function partita(game, modo){
       const prima = p.mandate.length;
       // G3: lo stato di Anna prima della mossa (la mossa non toglie per forza una carta dalla mano)
       const n0 = anna.n;
+      if (cfg.altrui && gesto(m)) await p.locator('.tel [data-play="mie"][aria-pressed="false"]').click({ timeout: 500 }).catch(() => {});   // le mie figure stanno sotto «Le tue»
       if (!gesto(m)){
+        // offrire per la figura di un altro (il Mercante, 22/12): si apre «Degli altri», si tocca la figura, poi il prezzo
+        if (m.type === 'chiedi') for (const k of [cfg.altrui, m.card]) if (!await p.locator(cfg.pulsante(m)).count()) await p.locator(`.tel [data-play="${k}"]`).first().click({ timeout: 15000 });
         await p.locator(cfg.pulsante(m)).first().click({ timeout: 15000 });
         conti.pulsanti++;
       } else {

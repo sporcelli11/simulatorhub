@@ -98,7 +98,7 @@ test('smorfia di casa: sul tavolo il nome di casa vale al posto della Smorfia', 
   m.act(1, { type: 'casa', nomi: [`${n} Zio Peppe`] });
   const st = (seat) => ({ table: { members: [{ id: 'a', name: 'Anna', seat: 0 }, { id: 'b', name: 'Bruno', seat: 1 }], options: m.options, game: 'tombola' }, me: seat == null ? null : { seat, id: 'ab'[seat] }, view: m.view(seat), legal: seat == null ? [] : m.legal(seat) });
   assert.match(ui.table(st(null)), /Zio Peppe/);
-  assert.match(ui.hand(st(0)), /Leggi agli altri<\/span> «[^»]*: Zio Peppe!»/);
+  assert.match(ui.hand(st(0)), /Leggi agli altri<span class="solo-voce">: [^<]*: Zio Peppe!</);
   assert.match(ui.hand(st(1)), /Smorfia di casa/);
   assert.deepEqual(ui.act(st(1), `casa-via:${n}`), { type: 'casa', nomi: [String(n)] });
 });

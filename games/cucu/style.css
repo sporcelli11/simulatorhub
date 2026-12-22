@@ -231,14 +231,21 @@
 /* ---- TV: il tavolo rotondo sta nella stanza dell'arena, quindi il riquadro di panno non c'è ---- */
 .tv.gioco-cucu .tv-tavolo { background: none; box-shadow: none; border-radius: 0; margin: 0; padding: 0; overflow: visible; }
 .tv-tavolo .cu { --th: 75.5vh; --bordo-legno: 1.3vh; --sporge: 0px; --stato: 1.9vh; }
-.tv-tavolo .cu-p4 { --tw: 116vh; --cw: 11vh; --cw-mazzo: 8vh; --pedina: 10vh; --nome: 3.3vh; --nome-max: 30vh; --orlo-x: 13vh; --orlo-y: 7vh; --dentro-x: 17vh; --dentro-y: 16vh; --punta: 6vh; --stato: 2.3vh; }
-.tv-tavolo .cu-p6 { --tw: 128vh; --cw: 9.8vh; --cw-mazzo: 7.4vh; --pedina: 9.4vh; --nome: 3vh; --nome-max: 28vh; --orlo-x: 13vh; --orlo-y: 6.8vh; --dentro-x: 16.5vh; --dentro-y: 16.4vh; --punta: 5.4vh; --stato: 2.2vh; }
-.tv-tavolo .cu-p9 { --tw: 156vh; --cw: 9.4vh; --cw-mazzo: 6.6vh; --pedina: 8.8vh; --nome: 2.8vh; --nome-max: 25vh; --orlo-x: 13vh; --orlo-y: 6.6vh; --dentro-x: 16vh; --dentro-y: 15.4vh; --punta: 4.8vh; }
+.tv-tavolo .cu-p4 { --tw: 116vh; --cw: 11vh; --cw-mazzo: 8vh; --pedina: 10vh; --nome: 3.3vh; --nome-max: 30vh; --orlo-x: 13vh; --orlo-y: 7vh; --dentro-x: 17vh; --dentro-y: 16vh; --punta: 6vh; --stato: 2.6vh; }
+.tv-tavolo .cu-p6 { --tw: 128vh; --cw: 9.8vh; --cw-mazzo: 7.4vh; --pedina: 9.4vh; --nome: 3vh; --nome-max: 28vh; --orlo-x: 13vh; --orlo-y: 6.8vh; --dentro-x: 16.5vh; --dentro-y: 16.4vh; --punta: 5.4vh; --stato: 2.6vh; }
+.tv-tavolo .cu-p9 { --tw: 156vh; --cw: 9.4vh; --cw-mazzo: 6.6vh; --pedina: 8.8vh; --nome: 2.8vh; --nome-max: 25vh; --orlo-x: 13vh; --orlo-y: 6.6vh; --dentro-x: 16vh; --dentro-y: 15.4vh; --punta: 4.8vh; --stato: 2.6vh; }
 .tv-tavolo .cu-p13 { --tw: 168vh; --cw: 7.5vh; --cw-mazzo: 5.4vh; --pedina: 7.8vh; --nome: 2.5vh; --nome-max: 21vh; --orlo-x: 12vh; --orlo-y: 6.6vh; --dentro-x: 15vh; --dentro-y: 11.6vh; --punta: 4vh; }
 .tv-tavolo .cu-p16 { --tw: 169vh; --cw: 7.6vh; --cw-mazzo: 5vh; --pedina: 7vh; --nome: 2.35vh; --nome-max: 18vh; --orlo-x: 10.5vh; --orlo-y: 6.1vh; --dentro-x: 13.5vh; --dentro-y: 12.6vh; --punta: 3.6vh; --stato: 1.8vh; }
 .tv-tavolo .cu-p20 { --tw: 170vh; --cw: 6.4vh; --cw-mazzo: 4.6vh; --pedina: 6.4vh; --nome: 2.2vh; --nome-max: 15.5vh; --orlo-x: 9vh; --orlo-y: 5.6vh; --dentro-x: 11.5vh; --dentro-y: 11.2vh; --punta: 3.2vh; --stato: 1.7vh; }
 .tv-tavolo .cu-tondo { margin-bottom: 2.4vh; }
+/* chi siede in basso ha lo stato accanto al nome: sotto uscirebbe dal bordo e finirebbe sulla riga del momento */
+.tv-tavolo .cu-p4 .cu-basso .cu-stato, .tv-tavolo .cu-p6 .cu-basso .cu-stato, .tv-tavolo .cu-p9 .cu-basso .cu-stato { position: absolute; left: calc(100% + .4vh); bottom: 0; flex-wrap: nowrap; }
+/* il conto delle vite si legge da lontano almeno quanto il nome */
+.tv-tavolo .cu-dati .cu-vite .conta-n { font-size: calc(var(--nome) * 1.05); }
 .tv-tavolo .cu { --cw-centro: 14vh; --nome-centro: 5vh; --ritira: 1.6vh; --ritira-x: 3vh; --ritira-scala: .8; }
+/* in cinque e in sei le due carte in alto stanno vicine al centro: la carta di chi rischia è più piccola e più bassa */
+.tv-tavolo .cu-p6 .cu-rischio-carte { --cw: 11vh; }
+.tv-tavolo .cu-p6 .cu-rischio { margin-top: 5vh; }
 .tv-tavolo .cu-p13, .tv-tavolo .cu-p16 { --ritira: 1vh; --ritira-x: 2vh; --ritira-scala: .86; }
 .tv-tavolo .cu-p20 { --ritira: 0vh; --ritira-x: 0vh; --ritira-scala: 1; }
 .tv-tavolo .cu-in-giro { --nome-centro: 3.6vh; }
@@ -246,17 +253,27 @@
 
 /* ---- telefono: lo stesso tavolo rotondo, piccolo; tu sei in basso, il vicino con cui scambi è alla tua destra ---- */
 .tel.gioco-cucu .tel-tavolo { background: none; box-shadow: none; border-radius: 0; margin: 2px 0 0; padding: 0; overflow: visible; flex: none; }
-.tel-tavolo .cu { height: auto; --tw: min(calc(100vw - 8px), 430px); --th: min(38vh, 292px); --bordo-legno: 5px; --sporge: 0px; --stato: .75rem; --orlo-x: 34px; --orlo-y: 27px; --nome: .8125rem; font-size: 1rem; }
-.tel-tavolo .cu-p4 { --cw: 33px; --cw-mazzo: 24px; --pedina: 38px; --nome-max: 5.6rem; --orlo-x: 46px; --dentro-x: 46px; --dentro-y: 45px; --punta: 20px; }
+.tel-tavolo .cu { height: auto; --tw: min(calc(100vw - 8px), 430px); --th: min(max(38vh, calc(100vh - 480px)), 350px); --bordo-legno: 5px; --sporge: 0px; --stato: .8125rem; --orlo-x: 34px; --orlo-y: 27px; --nome: .8125rem; font-size: 1rem; }
+.tel-tavolo .cu-p4 { --cw: 40px; --cw-mazzo: 28px; --pedina: 40px; --nome-max: 5.6rem; --orlo-x: 46px; --dentro-x: 54px; --dentro-y: 52px; --punta: 16px; }
 .tel-tavolo .cu-p6 { --cw: 30px; --cw-mazzo: 22px; --pedina: 36px; --nome-max: 5.4rem; --orlo-x: 40px; --dentro-x: 43px; --dentro-y: 44px; --punta: 18px; }
 .tel-tavolo .cu-p9 { --cw: 28px; --cw-mazzo: 19px; --pedina: 32px; --nome-max: 5rem; --dentro-x: 45px; --dentro-y: 42px; --punta: 16px; }
 .tel-tavolo .cu-p13 { --cw: 25px; --cw-mazzo: 16px; --pedina: 27px; --nome-max: 4.6rem; --dentro-x: 38px; --dentro-y: 39px; --punta: 14px; --orlo-x: 26px; --orlo-y: 22px; }
 .tel-tavolo .cu-p16 { --cw: 23px; --cw-mazzo: 15px; --pedina: 25px; --nome-max: 4.4rem; --dentro-x: 34px; --dentro-y: 36px; --punta: 13px; --orlo-x: 22px; --orlo-y: 20px; }
 .tel-tavolo .cu-p20 { --cw: 21px; --cw-mazzo: 14px; --pedina: 24px; --nome-max: 4.4rem; --dentro-x: 32px; --dentro-y: 34px; --punta: 12px; --orlo-x: 20px; --orlo-y: 19px; }
+/* sui telefoni alti il tavolo prende lo spazio che resterebbe vuoto in fondo, e le carte crescono con lui */
+@media (min-height: 760px) and (max-width: 899px) {
+  .tel-tavolo .cu-p4 { --cw: 48px; --cw-mazzo: 30px; --pedina: 46px; --orlo-x: 52px; --orlo-y: 32px; --dentro-x: 58px; --dentro-y: 64px; --punta: 24px; }
+  .tel-tavolo .cu-p6 { --cw: 40px; --cw-mazzo: 28px; --pedina: 42px; --orlo-x: 44px; --orlo-y: 32px; --dentro-x: 52px; --dentro-y: 58px; --punta: 20px; }
+  .tel-tavolo .cu-p9 { --cw: 33px; --cw-mazzo: 23px; --pedina: 36px; --orlo-y: 30px; --dentro-x: 48px; --dentro-y: 50px; }
+}
 /* con la mossa scritta sotto il nome la pedina in cima sale di una decina di pixel: non deve coprire le vite nella barra */
 .tel-tavolo .cu-p4, .tel-tavolo .cu-p6, .tel-tavolo .cu-p9 { margin-top: 12px; }
-.tel-tavolo .cu { --cw-centro: 34px; --nome-centro: .9375rem; --ritira: 3px; --ritira-x: 8px; --ritira-scala: .78; }
+.tel-tavolo .cu { --cw-centro: 40px; --nome-centro: .9375rem; --ritira: 3px; --ritira-x: 8px; --ritira-scala: .78; }
 .tel-tavolo .cu-p13, .tel-tavolo .cu-p16, .tel-tavolo .cu-p20 { --ritira: 2px; --ritira-x: 2px; --ritira-scala: .9; --cw-centro: 32px; }
+/* fino a nove posti chi ha la più bassa ha già la sua carta grande e accesa davanti a sé: al centro basta il nome, una
+   seconda copia coprirebbe le carte dei vicini */
+.tel-tavolo .cu-p4 .cu-rischio-carte, .tel-tavolo .cu-p6 .cu-rischio-carte, .tel-tavolo .cu-p9 .cu-rischio-carte { display: none; }
+.tel-tavolo .cu-p9 { --cw-centro: 34px; }
 .tel-tavolo .cu-p13 .cu-rischio-uno b, .tel-tavolo .cu-p16 .cu-rischio-uno b, .tel-tavolo .cu-p20 .cu-rischio-uno b { max-width: 5.5em; }
 /* chi perde lo dicono il centro e il cuore spezzato: «−1 vita» coprirebbe le carte vicine */
 .tel-tavolo .cu-perde .cu-stato .targhetta { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); opacity: 0; }
@@ -267,28 +284,30 @@
 .tel-tavolo .cu-accusa-testo { font-size: .875rem; max-width: 10em; }
 .cu-io .cu-spettro { flex: none; animation: none; }
 .tel-tavolo .cu-dati .cu-vite { height: auto; min-height: 0; padding: 0 .3em; gap: 1px; font-size: .75rem; line-height: 1.35; }
+.tel-tavolo .cu-dati .cu-vite .conta-n { font-size: .8125rem; }
 .tel-tavolo .cu-dati .cu-vite .ico { width: .8em; height: .8em; }
 .tel-tavolo .cu-ultima-vita { display: none; }
 /* con tanti posti il nome lo hanno solo chi sceglie e i tuoi vicini: gli altri si riconoscono dalla pedina, e a fine mano
    si vede il nome di chi perde */
-.tel-tavolo .cu-p9 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not([data-drop]) .cu-nome,
-.tel-tavolo .cu-p13 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not([data-drop]) .cu-nome,
-.tel-tavolo .cu-p16 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not([data-drop]) .cu-nome,
-.tel-tavolo .cu-p20 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not([data-drop]) .cu-nome { display: none; }
+.tel-tavolo .cu-p9 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not(.cu-arriva) .cu-nome,
+.tel-tavolo .cu-p13 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not(.cu-arriva) .cu-nome,
+.tel-tavolo .cu-p16 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not(.cu-arriva) .cu-nome,
+.tel-tavolo .cu-p20 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not(.cu-arriva) .cu-nome { display: none; }
 .cu-io { display: flex; align-items: center; justify-content: center; z-index: 1; }
 .cu-io .pedina.avatar { flex: none; width: var(--pedina); height: var(--pedina); font-size: calc(var(--pedina) * .5); }
 .cu-io .cu-nome { flex: none; margin: 0 0 0 -.5em; }
 /* il posto del vicino, punto d'arrivo della tua carta */
-.tel-tavolo .cu-posto[data-drop] .cu-nome { background: var(--testo); color: var(--inchiostro-900); }
-.tel-tavolo .cu-posto.acceso { outline: none; }
-.tel-tavolo .cu-posto.acceso .cu-dati { outline: 3px solid var(--oro-400); outline-offset: 4px; border-radius: 18px; }
-.tel-tavolo .cu-posto.acceso.sotto .cu-dati { background: rgba(242, 179, 61, .35); }
+.tel-tavolo .cu-posto.cu-arriva .cu-nome { background: var(--testo); color: var(--inchiostro-900); }
+.cu-arrivo { position: absolute; z-index: 6; left: calc(var(--x) * (var(--rcx) - var(--rx)) / 2); top: calc(var(--y) * (var(--rcy) - var(--ry)) / 2); transform: translate(-50%, -50%);
+  width: calc(var(--dentro-x) + var(--pedina) * 1.3); height: calc(var(--dentro-y) + var(--pedina) * 1.4); border-radius: 18px; }
+.cu-arrivo.acceso.sotto { background: rgba(242, 179, 61, .3); }
 
 /* ---- computer (finestra da 900×560): il tavolo usa lo schermo sopra la mano ---- */
 @media (min-width: 900px) and (min-height: 560px) {
   .tel.gioco-cucu:not(.essenziale) > .tel-tavolo { width: auto; max-width: none; margin: 4px auto 0; }
   .tel-tavolo .cu { --th: max(270px, calc(100vh - 446px)); --tw: min(calc(100vw - 48px), calc(var(--th) * 1.9)); --bordo-legno: 8px; --stato: .875rem; --orlo-x: 62px; --orlo-y: 38px; --nome: 1rem; }
   .tel-tavolo .cu-p4, .tel-tavolo .cu-p6 { --cw: max(44px, 8vh); --cw-mazzo: max(32px, 5.6vh); --pedina: 52px; --nome-max: 9rem; --dentro-x: 100px; --dentro-y: max(68px, 11.5vh); --punta: 30px; }
+  .tel-tavolo .cu-p6 { --cw: max(40px, 6.4vh); --cw-mazzo: max(28px, 4.6vh); }
   .tel-tavolo .cu-p9 { --cw: max(40px, 7vh); --cw-mazzo: max(28px, 4.8vh); --pedina: 46px; --nome-max: 8rem; --dentro-x: 92px; --dentro-y: max(62px, 10.5vh); --punta: 26px; }
   .tel-tavolo .cu { --cw-centro: max(44px, 8vh); --nome-centro: 1.25rem; --ritira: max(20px, 3.5vh); --ritira-x: 14px; }
   .tel-tavolo .cu-p13, .tel-tavolo .cu-p16, .tel-tavolo .cu-p20 { --cw: max(30px, 5vh); --cw-mazzo: max(20px, 3.4vh); --pedina: 38px; --nome-max: 7rem; --dentro-x: 66px; --dentro-y: max(50px, 8vh); --punta: 20px; --orlo-x: 48px; --orlo-y: 32px; }

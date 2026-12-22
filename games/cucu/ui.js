@@ -275,7 +275,7 @@ function fattoPerMe(st, seat){
   if (l.type === 'scambia') return io ? `Hai scambiato con ${altro}.` : l.to === seat ? `${esc(nameOf(st, l.seat))} ha scambiato con te: hai una carta nuova.` : lastText(st);
   // sul telefono le mosse degli altri con il verbo dei pulsanti («Sto», «Cambio», «Pesco»): una riga corta
   // (17-interfaccia-da-gioco.md); la TV tiene la frase intera di lastText
-  if (l.type === 'tiene') return io ? 'Tieni la tua carta.' : `${esc(nameOf(st, l.seat))} sta.`;
+  if (l.type === 'tiene') return io ? 'Tieni la tua carta.' : soloVoce(`${esc(nameOf(st, l.seat))} sta.`);   // che tiene si vede già sul tavolo
   if (l.type === 'cucu' && l.to === seat) return `Cucù! Hai il re: ${esc(nameOf(st, l.seat))} non scambia.`;
   if (l.type === 'mazzo') return io ? 'Hai cambiato la carta con il mazzo.' : `${esc(nameOf(st, l.seat))} pesca dal mazzo.`;
   if (l.type === 'mazzo-re' && io) return 'Dal mazzo è uscito un re: tieni la tua carta.';
@@ -464,7 +464,8 @@ export default {
     // sul telefono il tuo posto è in basso, con la scritta «Tu» (la tua carta è nella mano, le tue vite nella barra), e i
     // posti partono da chi ti segue: il vicino con cui scambi è il primo nella pagina e sta alla tua destra
     const seats = me == null ? Array.from({ length: n }, (_, seat) => seat) : Array.from({ length: n - 1 }, (_, k) => (me + 1 + k) % n);
-    // il posto del vicino è il punto d'arrivo della tua carta quando puoi scambiare
+    // il vicino è il punto d'arrivo della tua carta quando puoi scambiare: un riquadro vero (.cu-arrivo) sopra la sua
+    // pedina e la sua carta, perché il posto è un punto senza misura e la mano che insegna il gesto non lo trovava
     const vicino = me != null && mossa(st, 'scambio') && v.next != null ? v.next : null;
     const rapporto = RAPPORTO[me == null ? 'tv' : 'tel'][misuraDi(n)], primo = me ?? 0;
     const posti = postiTondi(n, { rapporto, primo });
@@ -483,16 +484,16 @@ export default {
       const card = !p.in ? '' : p.card ? (scopre && !p.shown ? giraCarta(p.card, v.hand, seat) : cardHTML(p.card)) : backHTML();
       const lost = s && !s.replay && !s.rientrano && s.delta[seat] < 0, won = s && (s.winners || []).includes(seat);
       const fatto = v.phase === 'giro' && p.in && p.act && v.turn !== seat;
-      const cls = ['cu-posto', v.turn === seat || daGirare(v).includes(seat) ? 'turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', p.out && st.table?.options?.morto && !s?.final ? 'cu-fantasma' : '', rischia.includes(seat) ? 'cu-rischia' : '', s?.rientrano?.includes(seat) || (voce?.type === 'cede' && voce.a === seat) ? 'cu-rinasce' : '', seat === v.dealer ? 'cu-mazziere' : '', posti[seat].x < -.02 ? 'cu-sx' : '', fatto ? 'cu-ha-giocato' : ''].filter(Boolean).join(' ');
+      const cls = ['cu-posto', v.turn === seat || daGirare(v).includes(seat) ? 'turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', p.out && st.table?.options?.morto && !s?.final ? 'cu-fantasma' : '', rischia.includes(seat) ? 'cu-rischia' : '', s?.rientrano?.includes(seat) || (voce?.type === 'cede' && voce.a === seat) ? 'cu-rinasce' : '', seat === v.dealer ? 'cu-mazziere' : '', posti[seat].x < -.02 ? 'cu-sx' : '', fatto ? 'cu-ha-giocato' : '', seat === vicino ? 'cu-arriva' : '', posti[seat].y > .6 ? 'cu-basso' : ''].filter(Boolean).join(' ');
       const m = p.in ? movimento(v, seat, posti) : null;
-      return `<div class="${cls}${fu.posto(seat)}"${seat === vicino ? ` data-drop="${POSTO}${seat}"` : ''} style="${stileTondo(posti[seat])}"${fu.apri(seat)}>
+      return `<div class="${cls}${fu.posto(seat)}" style="${stileTondo(posti[seat])}"${fu.apri(seat)}>
         ${card ? `<div class="cu-carta"><div class="cu-mossa${m ? ` ${m.classe}` : ''}"${m?.stile ? ` style="${m.stile}"` : ''}>${card}</div></div>` : ''}
         <div class="cu-dati${reazione(v, seat)}">
           <span class="cu-chi chi${conSegno(st, seat)}">${cls.includes('cu-fantasma') ? FANTASMA : ''}${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
           ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'cu-segno-mazziere' }) : ''}
           ${vite(p.lives, v.maxLives, { piccola: true })}
           <span class="cu-stato">${badge(st, seat)}${ultimaVita(v, p)}${lost ? figurinaUnaVolta('cuore', `cu-perde-${v.hand}-${seat}`, { classe: 'segno-figura' }) : ''}</span>
-        </div>${p.shown && !s ? evento(cavallo(p) ? 'Cavallo!' : 'Cucù!', `cu-${v.hand}-${seat}`, cavallo(p) ? {} : { figura: 'cucu' }) : ''}${alPosto(seat)}
+        </div>${p.shown && !s ? evento(cavallo(p) ? 'Cavallo!' : 'Cucù!', `cu-${v.hand}-${seat}`, cavallo(p) ? {} : { figura: 'cucu' }) : ''}${alPosto(seat)}${seat === vicino ? `<div class="cu-arrivo" data-drop="${POSTO}${seat}"></div>` : ''}
       </div>`;
     }).join('');
     // il tuo posto sul telefono: la pedina in basso con «Tu», per sapere da che parte sono la destra e la sinistra
@@ -555,9 +556,9 @@ export default {
         go = true;
         const nextName = v.next != null ? esc(nameOf(st, v.next)) : '';
         // sotto la parola, che cosa succede: con chi cambi si legge sul pulsante (prima era dietro una «i»)
-        btns.push('<button class="btn cu-btn" type="button" data-act="tengo">Sto<small>tengo la carta</small></button>');
+        btns.push('<button class="btn cu-btn" type="button" data-act="tengo">Sto</button>');
         if (can(st, 'scambio')) btns.push(`<button class="btn cu-btn" type="button" data-act="scambio">Cambio<small>con ${nextName}</small></button>`);
-        else if (can(st, 'mazzo')) btns.push('<button class="btn cu-btn" type="button" data-act="mazzo">Pesco<small>dal mazzo</small></button>');
+        else if (can(st, 'mazzo')) btns.push('<button class="btn cu-btn" type="button" data-act="mazzo" aria-label="Pesco dal mazzo">Pesco</button>');
         // alzata: il secondo tocco la tiene (con «Un tocco» anche quando tenerla è l'unica mossa: la tiene subito)
         hint = alzata ? '<span class="cu-lungo">Tocca ancora per tenerla</span>' : 'Tocca a te';
         // solo quando conta: chi segue ha già mostrato il re, lo scambio non passerebbe

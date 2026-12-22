@@ -140,6 +140,9 @@ function smorfiaCasa(st){
     ${vecchi.length ? `<button class="btn chiaro" type="button" data-act="casa-ricorda">Rimetti i nomi dell’altra volta (${vecchi.length})</button>` : ''}</details>`;
 }
 
+/** Le due cose facoltative in un cassetto solo, sotto le cartelle: il mio numero e la Smorfia di casa. */
+const iTuoiNumeri = (st) => (st.view.phase === 'play' ? `<details class="tb-casa tb-tuoi"><summary>I tuoi numeri</summary>${mioNumero(st)}${smorfiaCasa(st)}</details>` : '');
+
 // ---- i segni sulle cartelle (TOM-D): li metti con il dito, e se non lo fai cadono da soli al numero dopo ----
 const CHIAVE_SEGNO = 'desco.smorfia.segno';
 const SEGNI = { fagiolo: 'Fagiolo', lenticchia: 'Lenticchia', mandarino: 'Buccia di mandarino', noce: 'Guscio di noce' };
@@ -276,13 +279,15 @@ export default {
     const serve = [...attesi].map(ilNumero);
     const aspetti = serve.length === 1 ? `Ti serve ${serve[0]}` : serve.length <= 3 ? `Ti serve ${serve.slice(0, -1).join(', ')} o ${serve.at(-1)}` : 'Ti manca un numero';
     const uscito = v.last == null ? '' : `È uscito ${ilNumero(v.last)}`;
+    // senza TV chi tiene il sacchetto legge ad alta voce: numero e nome stanno già sul disco e sulla carta, qui c'è solo che
+    // cosa fare (la chiamata intera la sente il lettore di schermo). Con la TV collegata legge la TV: due voci si coprono
+    const legge = st.me?.seat === v.banco && v.last != null && !st.table.tv && !!nomeDi(st, v.last);
     const testo = v.indovina != null ? 'Che numero è?' : v.last == null ? 'Il primo numero esce tra poco' : mio ? `Hai fatto ${PRIZE_NAMES[mio.prize].toLowerCase()}!`
-      : serve.length ? `<span class="solo-voce">${uscito}. </span><span class="tb-serve${serve.length === 1 ? ' uno' : ''}">${aspetti}</span>` : uscito;
-    // con la TV collegata il numero lo legge la TV: due voci insieme si coprono
-    const leggi = st.me?.seat === v.banco && v.last != null && v.indovina == null && !st.table.tv && nomeDi(st, v.last) ? `<p class="tb-leggi"><span>Leggi agli altri</span> «${esc(chiamata(st))}»</p>` : '';
+      : serve.length ? `<span class="solo-voce">${uscito}. </span><span class="tb-serve${serve.length === 1 ? ' uno' : ''}">${aspetti}</span>`
+      : legge ? `Leggi agli altri<span class="solo-voce">: ${esc(chiamata(st))}</span>` : uscito;
     // il grido prende il posto del piattino: il pollice è già lì, e le cartelle non si spostano
     const sotto = grida ? `<div class="barra-azioni tb-barra-grido"><button class="btn tb-grido" type="button" data-act="tb-grida:${grida.prize}">Grida: ${PRIZE_NAMES[grida.prize].toUpperCase()}!</button></div>` : piattino();
-    return `${momento(testo, { turno: !!grida, nastro: !!mio })}${leggi}<div class="mano-scorre cartelle${v.cards?.length === 1 ? ' tb-una' : ''} tb-con-${segnoScelto()}">${cards}${mioNumero(st)}${smorfiaCasa(st)}</div>${sotto}`;
+    return `${momento(testo, { turno: !!grida, nastro: !!mio })}<div class="mano-scorre cartelle${v.cards?.length === 1 ? ' tb-una' : ''} tb-con-${segnoScelto()}">${cards}${iTuoiNumeri(st)}</div>${sotto}`;
   },
 
   /** Dopo ogni disegno: con tante cartelle quella con il numero da segnare viene in vista (una volta per numero). Non
@@ -324,9 +329,9 @@ export default {
   result(st){
     const prizes = st.status.result.prizes;
     const t = prizes.find((p) => p.prize === 'tombola');
-    // chi l'ha fatta davvero è il numero: «L’ha fatta la paura»
+    // chi l'ha fatta davvero è il numero: «90: l’ha fatta la paura»
     const x = t && nomeDi(st, t.number);
-    const fatta = x ? `<p class="tb-fatta">${/^(i|gli|le) /.test(x.it) ? 'L’hanno fatta' : 'L’ha fatta'} ${esc(x.it)}, con ${ilNumero(t.number)}</p>` : '';
+    const fatta = x ? `<p class="tb-fatta">${t.number}: ${/^(i|gli|le) /.test(x.it) ? 'l’hanno fatta' : 'l’ha fatta'} ${esc(x.it)}</p>` : '';
     // il premio e il numero che l'ha fatto (a pillola), poi chi l'ha fatto
     // la coppa se qualcuno ha fatto tombola, le palline se il sacchetto è finito prima
     const chi = (p) => { const s = seatsOf(p); return s.length > 3 ? `<span class="chi-riga">${pedine(st, s, 4)}</span>` : persone(st, s); };

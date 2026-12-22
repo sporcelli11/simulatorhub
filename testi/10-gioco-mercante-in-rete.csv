@@ -192,7 +192,7 @@
 10-gioco-mercante-in-rete#ab4045db,Mercante in fiera · partita,voce per lettore di schermo,Prezzo per {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeInFrase(mine) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#08bb8329,Mercante in fiera · partita,voce per lettore di schermo,"{1}, in vendita a {2}: ritirala",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeFigura(c) · {2} = coinsText(o.price) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#84a8bfdf,Mercante in fiera · partita,voce per lettore di schermo,"{1}, in vendita a {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeFigura(c) · {2} = coinsText(o.price) | si sente, non si vede: parole intere, niente sigle"
-10-gioco-mercante-in-rete#8c2f35d2,Mercante in fiera · partita,frase,Porta qui una figura per venderla,,
+10-gioco-mercante-in-rete#0cdab79c,Mercante in fiera · partita,frase,Porta qui per vendere,,
 10-gioco-mercante-in-rete#21af657b,Mercante in fiera · partita,voce per lettore di schermo,{1}: persa,,"Lascia {1}: il programma ci mette un valore. {1} = nomeFigura(c) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#5936f69d,Mercante in fiera · partita,voce per lettore di schermo,{1}: premio di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeFigura(p.card) · {2} = coinsText(p.amount) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#c1ca83f7,Mercante in fiera · partita,etichetta,Nessuna carta,,

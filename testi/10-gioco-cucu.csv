@@ -104,11 +104,11 @@
 10-gioco-cucu#5aef492e,Cucù · partita,frase,{1} ha parlato con il fantasma di {2}: cede l’ultima vita{3}. {4} torna in gioco!,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = da · {2} = a · {3} = v.phase === 'giro' ? ' e la carta' : '' · {4} = a"
 10-gioco-cucu#106ec1c4,Cucù · partita,etichetta,e la carta,,
 10-gioco-cucu#ad8b9623,Cucù · partita,frase,{1} ha parlato con il fantasma di {2} e cede una vita. {3} torna in gioco alla prossima mano.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = da · {2} = a · {3} = a"
-10-gioco-cucu#08376627,Cucù · partita,frase,{1} torna in gioco!,,"Lascia {1}: il programma ci mette un valore. {1} = nameOf(st, x.a)"
 10-gioco-cucu#023a3c23,Cucù · partita,etichetta,<b>{1} ha parlato?</b><small>{2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nameOf(st, x.a)) · {2} = x.fase === 'vivo' ? 'È vero?' : chi != null ? `Decide ${esc(nameOf(st… | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-cucu#20c6b6ff,Cucù · partita,domanda,È vero?,,
 10-gioco-cucu#e1e85827,Cucù · partita,etichetta,Decide {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, chi))"
 10-gioco-cucu#940d235f,Cucù · partita,frase,Decide chi non c’entra,,
+10-gioco-cucu#08376627,Cucù · partita,frase,{1} torna in gioco!,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, voce.a))"
 10-gioco-cucu#f454fbea,Cucù · partita,domanda,{1} dice che hai risposto a chi è fuori. È vero?,,Lascia {1}: il programma ci mette un valore. {1} = da
 10-gioco-cucu#0087f173,Cucù · partita,domanda,{1} dice che {2} ha parlato con chi è fuori. {3} sentito?,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = da · {2} = a · {3} = tipo === 'giudica' ? 'Decidi tu: hai' : 'Hai'"
 10-gioco-cucu#393903fd,Cucù · partita,etichetta,Decidi tu: hai,,
@@ -205,9 +205,10 @@
 10-gioco-cucu#14eeab16,Cucù · partita,pulsante,Gira tutte,,pulsante: al massimo 2 parole
 10-gioco-cucu#8b4cc75a,Cucù · partita,etichetta,Sei salvo,,compare 2 volte
 10-gioco-cucu#b29a35c6,Cucù · partita,frase,Rischi tu!,,
-10-gioco-cucu#c629df8a,Cucù · partita,pulsante,Sto<small>tengo la carta</small>,,"Lascia i segni fra < e > come sono (grassetto, a capo) | pulsante: al massimo 2 parole"
+10-gioco-cucu#39a6c7e7,Cucù · partita,pulsante,Sto,,pulsante: al massimo 2 parole
 10-gioco-cucu#22147ff3,Cucù · partita,pulsante,Cambio<small>con {1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = nextName | Lascia i segni fra < e > come sono (grassetto, a capo) | pulsante: al massimo 2 parole"
-10-gioco-cucu#b73a0cf5,Cucù · partita,pulsante,Pesco<small>dal mazzo</small>,,"Lascia i segni fra < e > come sono (grassetto, a capo) | pulsante: al massimo 2 parole"
+10-gioco-cucu#0c4b5654,Cucù · partita,voce per lettore di schermo,Pesco dal mazzo,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-cucu#ac5cc37f,Cucù · partita,pulsante,Pesco,,pulsante: al massimo 2 parole
 10-gioco-cucu#4225afe1,Cucù · partita,frase,Tocca ancora per tenerla,,
 10-gioco-cucu#475fbfbf,Cucù · partita,etichetta,Tocca a te,,
 10-gioco-cucu#07975733,Cucù · partita,etichetta,{1} ha {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nextName · {2} = cavallo(v.players[v.next]) ? 'il cavallo: lo scambio salta' : 'il re'"

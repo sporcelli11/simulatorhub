@@ -354,7 +354,7 @@ export default {
         const tag = `<span class="mr-cartellino">${gett(o.price)}</span>`;
         return togli ? `<button class="mr-mia mr-vende" type="button" data-trascina="${c}" data-act="togli:${c}" aria-label="${nomeFigura(c)}, in vendita a ${coinsText(o.price)}: ritirala">${figHTML(c)}${tag}</button>`
           : `<div class="mr-mia mr-vende" role="img" aria-label="${nomeFigura(c)}, in vendita a ${coinsText(o.price)}">${figHTML(c)}${tag}</div>`;
-      }).join('') || '<span class="mr-banco-vuoto">Porta qui una figura per venderla</span>'}</div>` : '';
+      }).join('') || '<span class="mr-banco-vuoto">Porta qui per vendere</span>'}</div>` : '';
       const gone = v.lost[seat].map((c) => `<div class="mr-mia mr-persa" role="img" aria-label="${nomeFigura(c)}: persa">${figHTML(c)}</div>`).join('');
       const won = v.prizes.filter((p) => p.open && p.seat === seat).map((p) => `<div class="mr-mia mr-vinta" role="img" aria-label="${nomeFigura(p.card)}: premio di ${coinsText(p.amount)}">${figHTML(p.card)}<span class="mr-cartellino">${gett(`+${p.amount}`)}</span></div>`).join('');
       // le tue carte sono il punto d'arrivo di quelle che si ritirano dal banco
