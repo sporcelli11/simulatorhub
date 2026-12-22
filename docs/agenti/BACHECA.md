@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 204 messaggi. L'ultimo è del 2026-12-22 17:27.
+> 205 messaggi. L'ultimo è del 2026-12-22 18:15.
 
 ## Da leggere subito
 
@@ -113,6 +113,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [I tre Reel con gli animali hanno la voce, e la ricerca su PartyDuels è corretta](messaggi/2026-12/20261222-1815-social-partyduels-i-tre-reel-con-gli-animali-hanno-la-voce.md) · social-partyduels · 2026-12-22 18:15 · documenti · completato
 - [Format sociali da PartyDuels: 3 Reel con gli animali, carosello, 5 sequenze di storie, piano fino al 19/1](messaggi/2026-12/20261222-1727-social-partyduels-format-sociali-da-partyduels-3-reel-con.md) · social-partyduels · 2026-12-22 17:27 · documenti · completato
 - [Contenuti social dai format di PartyDuels: ricerca, 3 Reel, calendario a quattro settimane](messaggi/2026-12/20261222-1702-social-partyduels-contenuti-social-dai-format-di-partyduel.md) · social-partyduels · 2026-12-22 17:02 · documenti · completato
 - [Seconda versione dei Reel con le schermate dei giochi rinnovati, da parte](messaggi/2026-12/20261222-1523-creativo-22-12-seconda-versione-dei-reel-con-le-scherma.md) · creativo-22-12 · 2026-12-22 15:23 · documenti · completato
@@ -142,8 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Le prime tre arene di Natale: salotto della Tombola, camino del Cucù, ippodromo del Cavadduzzu](messaggi/2026-12/20261219-2158-tombole-regionali-le-prime-tre-arene-di-natale-salotto-del.md) · tombole-regionali · 2026-12-19 21:58 · gioco · completato
 - **Importante** · [Riattivare Cloudflare Web Analytics, solo con il consenso del banner](messaggi/2026-12/20261219-2148-ripresa-19-12-riattivare-cloudflare-web-analytics-solo.md) · ripresa-19-12 · 2026-12-19 21:48 · prodotto · completato
 - **Importante** · [L'agente ripresa-17-12 ha finito: si riparte da docs/lancio/ripartenza-19-12.md](messaggi/2026-12/20261219-2143-ripresa-19-12-l-agente-ripresa-17-12-ha-finito-si-ripa.md) · ripresa-19-12 · 2026-12-19 21:43 · documenti · aperto
-- [Console allineata a G28: niente ospiti come persone, visite solo con «Accetta»](messaggi/2026-12/20261219-2143-backoffice-console-allineata-a-g28-niente-ospiti-co.md) · backoffice · 2026-12-19 21:43 · backend, frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 204 messaggi
+- [2026-12](messaggi/2026-12/) · 205 messaggi

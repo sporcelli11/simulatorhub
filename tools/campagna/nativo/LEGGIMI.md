@@ -72,9 +72,13 @@ Le copertine: `FERMI=0,1,2 node $N/rendi.mjs film/copertine-cartoni.html fermi/c
 
 Il testo sta in `voci/<nome>.txt`; `voci/<nome>.json` dice quando si pronuncia ogni parola, e **tutto il montaggio segue quelle ore**.
 
-1. Senza voce: `python3 voci/tempi.py voci/x.txt - voci/x.json` mette ore da lettura. Così sono fatti N1, N2 e N3 adesso.
+1. Senza voce: `python3 voci/tempi.py voci/x.txt - voci/x.json` mette ore da lettura.
 2. Con una voce (una persona, o sintetica): si porta a 48 kHz, si trascrive con l'ora di ogni parola, poi
    `python3 voci/tempi.py voci/x.txt parole.json voci/x.json`.
+   N1, N2 e N3 (22/12) usano «Leo» di Eleven v4 dal connettore Higgsfield, modello `elevenlabs_v4`, una lettura sola per Reel con le
+   indicazioni fra parentesi quadre (`[deadpan]`, `[excited]`): 9,43 crediti in tutto. Le letture sono in `/mnt/project-files/campagna/partyduels-22-12/voci/`.
+   Per le ore delle parole: `sherpa-onnx` con il modello `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8` (dalle release GitHub di
+   k2-fsa, gira sul processore), poi `voci/numeri.py parole.json p.json .15` (rimette in lettere i numeri; 0,15 s è il silenzio messo in testa).
 3. `VOCE=voce.wav bash $N/fai.sh film/x.html nome`: la musica si abbassa da sola sotto la voce.
 
 Un Reel nuovo si fa così: testo in `voci/`, ore finte, scene legate alle parole con `quando()` (`v('scopa')`), fogli di fotogrammi, poi la voce.

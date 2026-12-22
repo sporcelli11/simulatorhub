@@ -17,3 +17,6 @@ pubblicato.** Il calendario non è un secondo piano: allunga quello del 22/12, c
 
 **La linea editoriale in una frase**: gli animali di Desco raccontano a voce che cosa succede quando una famiglia si
 siede a giocare, e ogni battuta porta con sé una funzione vera.
+
+**Aggiornamento del 22/12 sera** (Sergio): i tre Reel hanno la voce e alla fine il tavolino di Desco fa l'occhiolino
+(`occhiolino()` in `cartone.js`). La ricerca è stata riletta: i Reel di PartyDuels sono 17, e quelli da un milione sono due.

@@ -17,4 +17,7 @@ fotogrammi di ognuno sta in `/mnt/project-files/campagna/partyduels-22-12/ricerc
 | 10 | **La partita intera in pochi secondi** | C [quick.draw.app](https://www.tiktok.com/@quick.draw.app/video/7589385480777600278) 8 s, [una sfida a due](https://www.tiktok.com/@ludoviccretoni/video/7605298955789815072) 15 s | Ripresa vera, nessuna spiegazione | Il gesto è già cominciato | Tensione, esito, da capo | 646.800 e 158.700 viste | Una scelta alla Scopa dura dieci secondi |
 | 11 | **La serata vera** | C [una creatrice](https://www.tiktok.com/@ariana.partylab/video/7580030744404217095) 7 s, [una coppia](https://www.tiktok.com/@iraandkaung/video/7606536815897480466) 39 s | Persone, stanza, telefono | Una faccia che reagisce | Una domanda, una reazione | 1,8 mln e 583.200 viste | È il format più guardato e quello che ci manca |
 
+Il Reel [De_rthM…](https://www.instagram.com/p/De_rthMRUFl/) (27/10, 35 s, 1,16 mln di viste, 65.669 condivisioni) non ha un format
+assegnato: Instagram lo riserva a chi è entrato e ha l'età giusta, quindi non l'ho guardato (01, correzione delle 18:10).
+
 Obiettivi: 1, 2, 3, 6 fanno conoscere; 4, 5, 10, 11 fanno restare; 8 spiega e si salva; 7 lega al calendario.
