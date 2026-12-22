@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
-import { PERCORSI, percorsoGioco } from '../../games/indirizzi.js';
+import { PERCORSI, GUIDA, percorsoGioco } from '../../games/indirizzi.js';
 import { CATALOG, giochiDi } from '../../games/catalog.js';
 
 const require = createRequire(import.meta.url);
@@ -27,12 +27,13 @@ async function persona({ w = 390, h = 844, giorno = FESTE, cammino = null, senza
   return p;
 }
 const vai = async (p, dove) => { await p.goto('about:blank'); await p.goto(base + dove); await p.waitForSelector('.pagina, .tel', { timeout: 8000 }).catch(async (e) => { throw new Error(`${dove}: ${e.message.split('\n')[0]} · ${(await p.innerHTML('#app')).slice(0, 200)}`); }); };
-const passo = async (nome, fa) => { const t = Date.now(); await fa(); console.log(`✓ ${nome} (${((Date.now() - t) / 1000).toFixed(1)} s)`); };
+// SOLO='chi non conosce' lancia soltanto le prove con quelle parole nel nome
+const passo = async (nome, fa) => { if (process.env.SOLO && !nome.includes(process.env.SOLO)) return; const t = Date.now(); await fa(); console.log(`✓ ${nome} (${((Date.now() - t) / 1000).toFixed(1)} s)`); };
 const a = async (list, quanti, fa) => { const coda = [...list]; await Promise.all(Array.from({ length: quanti }, async () => { while (coda.length) await fa(coda.shift()); })); };
 
 try {
-  await passo(`${PERCORSI.length + 1} indirizzi: rispondono e si leggono anche prima che parta il programma`, async () => {
-    await a(['/', ...PERCORSI], 4, async (dove) => {
+  await passo(`${PERCORSI.length + 2} indirizzi: rispondono e si leggono anche prima che parta il programma`, async () => {
+    await a(['/', GUIDA, ...PERCORSI], 4, async (dove) => {
       const p = await persona({ senzaProgramma: true });
       const r = await p.goto(base + dove);
       assert.equal(r.status(), 200, dove);
@@ -43,11 +44,13 @@ try {
     });
   });
 
-  const pagine = ['/', ...PERCORSI, '/#/gioca', '/#/gioca/soli', '/#/come', '/#/leghe', '/#/entra', '/#/cammino', '/#/mazzo', '/#/gioco/cucu/regole', '/#/testi/termini', '/#/testi/privacy'];
+  const pagine = ['/', GUIDA, ...PERCORSI, '/#/gioca', '/#/gioca/soli', '/#/come', '/#/leghe', '/#/entra', '/#/cammino', '/#/mazzo', '/#/gioco/cucu/regole', '/#/testi/termini', '/#/testi/privacy'];
   await passo('tutti i collegamenti di tutte le pagine portano a una pagina vera', async () => {
     const trovati = new Set();
     await a(pagine, 4, async (dove) => { const p = await persona(); await vai(p, dove); for (const h of await p.$$eval('a[href]', (l) => l.map((x) => x.getAttribute('href')))) trovati.add(h); await p.context().close(); });
-    const interni = [...trovati].filter((h) => !/^(https?|mailto):/.test(h));
+    // «Gioca ora» e «Altri giochi di Natale» (data-salta) restano sull'Inizio: la sezione deve esserci
+    const salti = [...trovati].filter((h) => /^#[^/]/.test(h)); { const p = await persona(); await vai(p, '/'); for (const h of salti) assert.ok(await p.locator(h).count(), `${h}: la sezione non c'è`); await p.context().close(); }
+    const interni = [...trovati].filter((h) => !salti.includes(h)).filter((h) => !/^(https?|mailto):/.test(h));
     await a(interni, 4, async (h) => {
       const p = await persona(); await vai(p, h.startsWith('#') ? `/${h}` : h);
       assert.ok(h === '#/' || !(await p.locator('.pagina.inizio').count()), `${h} finisce sull'Inizio: la pagina non c'è`);
@@ -74,16 +77,39 @@ try {
     });
   });
 
-  await passo('A · chi arriva per la prima volta: i giochi di Natale nella prima schermata, tre tocchi e si gioca', async () => {
+  await passo('A · chi arriva per la prima volta: i giochi di Natale nella prima schermata, «Gioca ora» scende alla lista e si gioca', async () => {
     const p = await persona({ w: 390, h: 844 }); await vai(p, '/');
     for (const sel of ['.eroe-feste h1', '.gioca-home', '.griglia-locandine .gioco >> nth=0']) assert.ok((await p.locator(sel).boundingBox()).y < 844, `${sel} senza scorrere`);
-    await p.click('.gioca-home');
+    const inCima = (id) => p.waitForFunction((x) => { const r = document.getElementById(x).getBoundingClientRect(); return r.top >= 0 && r.top < 80; }, id, { timeout: 3000 });
+    assert.equal((await p.textContent('.gioca-home')).trim(), 'Gioca ora');
+    await p.click('.gioca-home'); await inCima('natale'); await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}sito-gioca-ora.png` });
+    await p.click('.altri-sotto a'); await inCima('altri-natale'); assert.equal(new URL(p.url()).pathname, '/');
+    await p.click('#natale [data-game="tombola"]');
     await p.click('#foglio-modi [data-modo="computer"]');
     await p.waitForURL(/#\/t\/[A-Z]{5}$/);
     await p.fill('input[name="name"]', 'Anna'); await p.click('[data-form="nome"] button[type="submit"]');
     await p.waitForSelector('.salotto [data-act="via"]:not([disabled])'); await p.click('.salotto [data-act="via"]');
     await p.waitForSelector('.tel-gioco, .gioco-tombola');
     await p.context().close();
+  });
+
+  await passo('A · chi non conosce Desco: la testata, «Come si gioca» e la guida portano dove dicono, su telefono e computer', async () => {
+    for (const [w, h] of [[390, 844], [1366, 768]]){
+      const p = await persona({ w, h }); await vai(p, '/');
+      for (const [sel, dove] of [['.collega-home', /#\/sulla-tv$/], ['.come-inizio .invito-tv', /#\/sulla-tv$/], ['.come-guida a', /#\/come$/], ...(w < 1100 ? [['.ho-codice', /#\/entra$/], ['.barra [aria-label="Guida"]', /#\/come$/]] : [])]){
+        await vai(p, '/'); await p.click(sel); await p.waitForURL(dove); await p.waitForSelector('.pagina:not(.inizio)', { timeout: 3000 });
+      }
+      await vai(p, '/guida'); assert.equal((await p.textContent('h1')).trim(), 'Guida');
+      for (const c of ['invita', 'gioco', 'telefono', 'partita', 'problemi', 'tv']){
+        await p.click(`.gd-indice a[href="#/come/${c}"]`); await p.waitForURL(new RegExp(`#/come/${c}$`));
+        await p.waitForFunction((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.top > -40 && r.top < innerHeight * .6; }, `guida-${c}`, { timeout: 3000 }).catch(() => { throw new Error(`${w}: la guida non scorre a ${c}`); });
+        await p.evaluate(() => scrollTo(0, 0));
+      }
+      await p.click('#guida-problemi details summary, #guida-problemi [aria-expanded]');
+      await p.getByText('stessa rete Wi‑Fi').first().waitFor();
+      await p.locator('a.bt', { hasText: 'Inizia a giocare' }).click(); await p.waitForSelector('.catalogo');
+      await p.context().close();
+    }
   });
 
   await passo('B · con gli account accesi, chi arriva da un link legge subito che per aprire il tavolo serve un account', async () => {
@@ -114,12 +140,12 @@ try {
     await q.context().close(); await p.context().close();
   });
 
-  await passo('«Come ti chiami?»: il nome del gioco sta al centro e la freccia per tornare indietro si tocca', async () => {
+  await passo('«Come ti chiami?»: la scena del gioco in testa, e la freccia per tornare indietro si tocca', async () => {
     for (const w of [320, 360, 400, 1366]){
       const p = await persona({ w, h: 800 }); await vai(p, '/cucu');
       await p.click('[data-act="scegli-modo"]'); await p.click('#foglio-modi [data-modo="amici"]'); await p.waitForSelector('[data-form="nome"]');
-      const m = await p.evaluate(() => { const f = document.querySelector('.salotto-testa .tondo-barra').getBoundingClientRect(), n = document.querySelector('.salotto-testa .gioco-etichetta').getBoundingClientRect();
-        const sopra = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2); return { tocca: !!sopra?.closest('.tondo-barra'), stacco: Math.round(n.left - f.right) }; });
+      const m = await p.evaluate(() => { const f = document.querySelector('.salotto-testa .tondo-barra').getBoundingClientRect(), n = document.querySelector('.insegna .insegna-nome').getBoundingClientRect();
+        const sopra = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2); return { tocca: !!sopra?.closest('.tondo-barra'), stacco: Math.round(n.top - f.bottom) }; });
       assert.ok(m.tocca, `${w}: la freccia è coperta`); assert.ok(m.stacco >= 0, `${w}: il nome sta sulla freccia (${m.stacco})`);
       await p.click('.salotto-testa .tondo-barra', { timeout: 3000 });
       await p.context().close();
@@ -134,9 +160,9 @@ try {
     await p.context().close();
   });
 
-  await passo('D · chi torna: il suo gioco è il primo pulsante, senza rifare il giro', async () => {
+  await passo('D · chi torna: «Gioca ora» e la fila dei suoi giochi', async () => {
     const p = await persona({ cammino: JSON.stringify({ giochi: { scopa: 5, tombola: 2 }, vinteGiochi: { scopa: 2 } }) }); await vai(p, '/');
-    assert.equal((await p.textContent('.gioca-home')).trim(), 'Gioca a Scopa');
+    assert.equal((await p.textContent('.gioca-home')).trim(), 'Gioca ora');
     assert.deepEqual(await p.$$eval('[data-fila="tuoi"] .gioco', (l) => l.map((x) => x.dataset.game)), ['scopa', 'tombola']);
     await p.screenshot({ path: `${OUT}sito-chi-torna.png` });
     await p.context().close();
@@ -144,8 +170,9 @@ try {
 
   await passo('fuori dalle feste: Desco e i Classici davanti, il Natale resta', async () => {
     const p = await persona({ giorno: DOPO }); await vai(p, '/');
-    assert.equal(await p.textContent('h1'), 'Desco');
-    assert.ok(await p.isVisible('h1'));
+    assert.equal(await p.textContent('h1'), 'La TV diventa il tavolo da gioco');
+    assert.equal(await p.locator('.eroe-feste').count(), 0);
+    await p.click('.gioca-home'); await p.waitForSelector('.catalogo'); await vai(p, '/');
     assert.ok(await p.evaluate(() => document.querySelector('[data-fila="classici"]').offsetTop < document.querySelector('#natale').offsetTop));
     await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}sito-gennaio.png` });
     await p.context().close();

@@ -12,6 +12,8 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { CATALOG, gameInfo } from '../../games/catalog.js';
 import { percorsoGioco } from '../../games/indirizzi.js';
 import { locandina, LOCANDINE } from '../../apps/hub/src/locandine.js';
+import { scenaFamiglia } from '../../apps/hub/src/racconto.js';
+import { TITOLO_EROE } from '../../apps/hub/src/menu.js';
 import { napoletaneSVG } from '../../apps/hub/src/carte-napoletane.js';
 import { francesiSVG } from '../../apps/hub/src/carte-francesi.js';
 import { SFUMATURE } from '../../games/mercante-in-rete/figure.js';
@@ -52,7 +54,8 @@ const STILE = `@font-face{font-family:P;src:url(${carattere});font-weight:300 80
  .scena.lo-sette-e-mezzo svg,.scena.lo-trentuno svg{height:675px;margin-top:-128px}
  .ventaglio{position:relative;width:250px;height:400px;margin-top:70px;color:#C8202F}.ventaglio svg{position:absolute;inset:0;width:250px;height:400px;background:#fff;border-radius:18px;border:3px solid #16181C;transform-origin:50% 135%}
  .tavolo{display:grid;place-items:center;background:radial-gradient(90% 90% at 50% 40%,#1E7462,#0C4136)}.tavolo img{width:800px;border-radius:18px;border:10px solid #1B0E09;margin-top:22px}
- .natale{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:8px;background:#7E211B;padding:8px}.natale div{overflow:hidden;border-radius:14px}`;
+ .natale{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:8px;background:#7E211B;padding:8px}.natale div{overflow:hidden;border-radius:14px}
+ .desco{display:flex;align-items:flex-end;gap:10px;padding-left:44px;background:radial-gradient(80% 90% at 60% 25%,#C8362B,#7E211B)}.desco h1{align-self:center;margin:0;width:400px;flex:none;font-size:62px;line-height:1.06;font-weight:800}.desco svg{flex:1;min-width:0;display:block}`;
 const pagina = (dentro) => `<!doctype html><meta charset="utf-8"><style>${STILE}</style><svg width="0" height="0" style="position:absolute">${napoletaneSVG()}${francesiSVG()}<defs>${SFUMATURE}</defs></svg>${dentro}`;
 const b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
 const scatta = async (html, nome) => { await p.setContent(pagina(html)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(120); await p.screenshot({ path: `${ANTEPRIME}${nome}.jpg`, type: 'jpeg', quality: 80 }); };
@@ -61,5 +64,10 @@ for (const g of giochi){
   await scatta(`${scena}${banda(g.name, `desco.games${percorsoGioco(g.id)}`)}`, percorsoGioco(g.id).slice(1));
 }
 if (!voluti.length) await scatta(`<div class="scena natale">${['tombola', 'cucu', 'mercante-in-rete', 'cavadduzzu', 'asino', 'sette-e-mezzo', 'oca', 'quiz'].map((id) => `<div>${locandina(gameInfo(id).id)}</div>`).join('')}</div>${banda('Giochi di Natale', 'desco.games')}`, 'natale');
+// l'Inizio e la guida: la famiglia davanti alla TV e il titolo della testata, con le schermate vere di public/racconto/
+if (!voluti.length || voluti.includes('desco')){
+  const scena = scenaFamiglia().replace(/href="(\/racconto\/[a-z-]+\.webp)"/g, (_, f) => `href="data:image/webp;base64,${readFileSync(`${RADICE}apps/public${f}`).toString('base64')}"`);
+  await scatta(`<style>.ra-inquadra{display:none}</style><div class="scena desco"><h1>${TITOLO_EROE}</h1>${scena}</div>${banda('Desco', 'desco.games')}`, 'desco');
+}
 await b.close();
 console.log(`OK: ${giochi.length} giochi`);

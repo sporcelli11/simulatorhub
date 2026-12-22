@@ -2,7 +2,8 @@
    bianca o di un menu che non risponde, un avviso. Script classico in ES5: deve girare proprio dove il resto non
    parte. Che cosa serve a Desco, letto dal codice (prima versione di Chromium in parentesi):
      moduli    la pagina è uno script di tipo module (61)
-     sintassi  ?. ?? ||= &&=: build con target es2022 (vite.config.js), il minificatore scrive anche &&= (85);
+     sintassi  async, generatori async, «...», catch senza variabile (66): il build (vite.config.js, es2022 e
+               chrome76) riscrive ?. ?? ||= &&= per le TV del 2021 (Chromium 76 e 79);
                lo prova browser-sintassi.js, caricato prima di questo
      at        Array.prototype.at: menu.js, salotto.js, packages/engine/src/match.js (92); se manca la mette
                browser-aggiunte.js, caricato per primo, con Object.hasOwn (93) e structuredClone (98): così passa

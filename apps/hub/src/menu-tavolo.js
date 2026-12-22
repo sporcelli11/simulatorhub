@@ -23,9 +23,12 @@ import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
 import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML, tempoHTML } from './regole.js';
-import { conferma, silenzioso, suoni } from './store.js';
+import { conferma, silenzioso, suoni, voceQui } from './store.js';
+import { foglioVoceHTML, passoDelGioco } from './foglio-voce.js';
+import { haVoce } from '../../../games/voce-racconto.js';
 import { puoVibrare } from './turno.js';
 import { contoPronto } from './conto.js';
+import { locandina } from './locandine.js';
 import { MODI, LIVELLI, cartaGioco, modoDelGioco, notaAccount } from './menu.js';
 import { GAMES } from '../../../games/index.js';
 import { qrSvg, mancano, sezioneHTML } from './salotto.js';
@@ -33,6 +36,9 @@ import { strisciaTV } from './partita.js';
 import { dato, datiHTML, giocatori, durata, codice, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
 import { hostSito } from './indirizzo.js';
+import { castSupported } from './cast.js';
+/** iPhone e iPad: lì il browser non trasmette una pagina sola, solo AirPlay («Duplica schermo»). */
+const suIphone = () => /iPhone|iPad|iPod/.test(globalThis.navigator?.userAgent || '') || (globalThis.navigator?.platform === 'MacIntel' && globalThis.navigator?.maxTouchPoints > 1);
 import { voceSchermoInteroHTML } from './schermo-intero.js';
 import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
 import { controllaHTML } from './controlla.js';
@@ -57,7 +63,7 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-collega', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-collega', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo', 'foglio-voce']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
@@ -80,18 +86,42 @@ export function foglioTvHTML({ st, air }){
 }
 export function apriFoglioTv(ctx){ const d = finestra('foglio-tv', 'menu-tavolo'); d.innerHTML = foglioTvHTML(ctx); apri(d); }
 
-/** «Collega la TV» con il codice della TV (G26, abbina.js): per il capotavola, quando la TV mostra un codice di 4
- *  lettere invece di aprire un tavolo. Sotto, la strada di prima (Chromecast, AirPlay) per chi trasmette. */
-export const collegaTvHTML = (code) => `<header class="foglio-testa"><h2 id="foglio-collega-titolo" class="titolo-tavolo">${ICON.tv}<span>Collega la TV</span></h2>${chiudiX}</header>
+/** «Collega la TV» (G26 e richiesta di Sergio del 22/12): non tutte le TV hanno un browser, quindi due strade. Prima la
+ *  trasmissione (Chromecast con Chrome su Android e sul computer; AirPlay sull'iPhone), poi la TV con il browser
+ *  (Samsung, LG, Fire TV Stick): sulla TV si apre desco.games/tv e qui si scrive il codice di 4 lettere, oppure si
+ *  inquadra il QR. Tutte le strade: «Gioca sulla TV» (sulla-tv.js). */
+export const collegaTvHTML = (code, { trasmette = false, iphone = false, mac = false } = {}) => {
+  const lista = (l) => `<p class="dispositivi">${l.map((d) => `<span class="dispositivo">${d}</span>`).join('')}</p>`;
+  const chromecast = trasmette
+    ? `<div class="passo-tv"><h3>${ICON.tv}<span>Chromecast o Google TV</span></h3>${lista(['Chromecast', 'Google TV', 'TV Android'])}
+      <button class="bt" type="button" data-act="cast" data-code="${code}">${ICON.tv}<span>Trasmetti</span></button></div>`
+    : '';
+  // AirPlay (Apple TV e TV con AirPlay): Safari duplica lo schermo intero, quindi questo schermo diventa il tavolo e le
+  // carte si giocano dagli altri telefoni. Sul Mac si vede bene; sull'iPhone serve un secondo telefono per giocare.
+  const airplay = iphone || mac
+    ? `<div class="passo-tv"><h3>${ICON.specchio}<span>AirPlay</span></h3>${lista(['Apple TV', 'TV con AirPlay'])}
+      <p>${iphone ? 'Apri il Centro di Controllo, tocca «Duplica schermo» e scegli la TV.' : 'Nella barra in alto del Mac apri il Centro di Controllo, tocca «Duplica schermo» e scegli la TV.'} Poi tocca qui sotto: questo schermo mostra il tavolo e le carte si giocano dai telefoni.</p>
+      <button class="bt" type="button" data-act="specchio" data-code="${code}">${ICON.specchio}<span>Mostra il tavolo</span></button></div>`
+    : '';
+  const nessuna = !chromecast && !airplay
+    ? `<div class="passo-tv"><h3>${ICON.tv}<span>Chromecast</span></h3>${lista(['Chromecast', 'Google TV'])}
+      <p>Questo browser non sa trasmettere. Apri il tavolo con Chrome, oppure duplica lo schermo dalle impostazioni del telefono.</p>
+      <p class="altri-link"><button class="link" type="button" data-act="cast" data-code="${code}">${ICON.aiuto}Come si fa</button></p></div>`
+    : '';
+  const trasmetti = chromecast + airplay + nessuna;
+  return `<header class="foglio-testa"><h2 id="foglio-collega-titolo" class="titolo-tavolo">${ICON.tv}<span>Collega la TV</span></h2>${chiudiX}</header>
+    ${trasmetti}
+    <div class="passo-tv"><h3>${ICON.mondo}<span>TV con il browser</span></h3>${lista(['Samsung', 'LG', 'Fire TV Stick'])}
+    <p>Sulla TV apri <b>${esc(hostSito())}/tv</b>. Poi inquadra il QR con la fotocamera, oppure scrivi qui il codice.</p>
     <form class="codice codice-collega" data-form="collega-tv" data-code="${code}" novalidate>
-      <label class="codice-etichetta" for="collega-campo">Scrivi il codice della TV</label>
+      <label class="codice-etichetta" for="collega-campo">Il codice della TV</label>
       <div class="codice-riga"><div class="caselle caselle-4"><input id="collega-campo" name="schermo" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" aria-label="Codice della TV, quattro lettere" required>${[0, 1, 2, 3].map((i) => `<span class="casella${i ? '' : ' attiva'}" aria-hidden="true"></span>`).join('')}</div>
         <button class="bt rosso" type="submit">${ICON.tv}<span>Collega</span></button></div>
       <p class="errore" role="alert" hidden></p>
-    </form>
-    <p class="nota">Sulla TV apri ${esc(hostSito())} e tocca «Usa questo schermo come TV».</p>
-    <p class="altri-link"><button class="link" type="button" data-act="cast" data-code="${code}">${ICON.specchio}Chromecast o AirPlay</button></p>`;
-export function apriCollegaTv(code){ const d = finestra('foglio-collega', 'foglio-collega'); d.innerHTML = collegaTvHTML(code); apri(d); setTimeout(() => d.querySelector('input')?.focus(), 50); }
+    </form></div>
+    <p class="altri-link"><a class="link" href="#/sulla-tv" data-nav>${ICON.aiuto}Tutte le strade per la TV</a></p>`;
+};
+export function apriCollegaTv(code){ const d = finestra('foglio-collega', 'foglio-collega'); d.innerHTML = collegaTvHTML(code, { trasmette: castSupported(), iphone: suIphone(), mac: !suIphone() && /Macintosh/.test(globalThis.navigator?.userAgent || '') }); apri(d); }
 
 /** Il codice del tuo posto (backlog 11): 4 cifre, solo tue e solo in partita (table.js lo manda solo a te). Da un
  *  altro telefono, con questo codice riprendi il posto mentre questo è scollegato. Le cifre una per una all'orecchio. */
@@ -122,6 +152,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
     code === CODICE_CASA || tavoloSolo(st) ? '' : voce('invita', 'condividi', 'Invita', `data-code="${code}"`),   // al tavolo di casa (senza rete) e a un tavolo da soli (G26) non si invita nessuno
     st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Manda una reazione') : '',
     capo ? interruttore({ act: 'reazioni-si', acceso: st.table.reazioni !== false, val: st.table.reazioni !== false ? 'no' : 'si', icona: ICON.reazione, nome: 'Reazioni sulla TV', classe: 'voce-reazioni' }) : '',
+    capo && haVoce(st.table.game) ? voce('foglio-voce', 'suono', passoDelGioco(st.table.game) ? 'Voce e ritmo' : 'Voce') : '',
     capo ? tovagliaHTML(st.table.tovaglia, oggi) : '',
     partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : '',
     st?.table.impronta && st.table.phase !== 'salotto' ? improntaHTML(st.table.impronta) : '',
@@ -133,6 +164,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div></fieldset>
       ${interruttore({ act: 'suoni', acceso: conSuoni, val: conSuoni ? 'no' : 'si', icona: ICON.suono, nome: 'Suoni', classe: 'voce-suoni' })}
+      ${st?.table.audio?.voce && haVoce(st.table.game) && !(st.table.tv > 0) ? interruttore({ act: 'voce-qui', acceso: voceQui(), val: voceQui() ? 'no' : 'si', icona: ICON.voce, nome: 'La voce da questo telefono', classe: 'voce-qui' }) : ''}
       ${vibra ? interruttore({ act: 'silenzioso', acceso: !zitto, val: zitto ? 'no' : 'si', icona: ICON.vibra, nome: 'Vibra al tuo turno', classe: 'voce-turno' }) : ''}
       ${voceSchermoInteroHTML('voce')}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>`;
@@ -147,6 +179,18 @@ export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tav
 /** Ridisegna il menu se è aperto (cambio di mazzo, di conferma, della TV). */
 export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu-tavolo'); if (d?.open){ const det = d.querySelector('details')?.open; d.innerHTML = menuTavoloHTML(ctx); if (det) d.querySelector('details').open = true; } }
 
+/** «Voce e ritmo» (foglio-voce.js): si ridisegna quando il tavolo cambia, tranne mentre si muove un cursore. */
+export function apriFoglioVoce({ st }){ if (!st?.me?.capo) return; const d = finestra('foglio-voce', 'foglio-voce'); d.innerHTML = foglioVoceHTML(st, chiudiX); apri(d); }
+function aggiornaFoglioVoce(st){
+  const d = document.getElementById('foglio-voce');
+  if (!d?.open || d.dataset.muove) return;
+  if (!st?.me?.capo) return chiudiPiano(d);
+  const html = foglioVoceHTML(st, chiudiX), ora = document.activeElement, k = d.contains(ora) ? [ora.dataset.act, ora.dataset.val, ora.dataset.volume] : null;
+  if (d.dataset.html === html) return;
+  d.innerHTML = html; d.dataset.html = html;
+  if (k) [...d.querySelectorAll('button, input')].find((x) => x.dataset.act === k[0] && x.dataset.val === k[1] && x.dataset.volume === k[2])?.focus({ preventScroll: true });
+}
+
 /** Il foglio di un traguardo (cammino.js, traguardoHTML): si apre da «Il tuo cammino». */
 export function apriTraguardo(html){ if (!html) return; const d = finestra('foglio-traguardo', 'foglio-traguardo'); d.innerHTML = `${chiudiX}${html}`; apri(d); }
 
@@ -156,7 +200,7 @@ export function apriTraguardo(html){ if (!html) return; const d = finestra('fogl
 // ordine delle schermate (09/12, redesign/15): «Le vostre regole» è una sezione con il titolo (si sceglie); sotto, il
 // testo delle regole (si legge), con i suoi titoli alla stessa misura
 const scelteHTML = (st) => sezioneHTML('regole-scelte', 'Le vostre regole',
-  `${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? `${tempoHTML(st.table.tempo || 0)}${sostitutoHTML(!!st.table.sostituto)}` : ''}`, { classe: 'regole-scelte' });
+  `${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${passoDelGioco(st.table.game) ? '' : ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? `${tempoHTML(st.table.tempo || 0)}${sostitutoHTML(!!st.table.sostituto)}` : ''}`, { classe: 'regole-scelte' });
 /** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). st: il tavolo,
  *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). prova: «Fai un giro di prova» nel foglio
  *  ('nuova': in un'altra scheda, così chi è seduto non lascia il tavolo; false: niente, sulla TV). */
@@ -249,7 +293,7 @@ export function scegliModo(id, { scheda = false } = {}){
     return `<button type="button" class="modo-scelta${m.id === ultimo ? ' segnato' : ''}" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}"${no ? ' disabled' : ''}>
       <span class="modo-tondo" data-modo="${m.id}">${ICON[m.icon]}</span><span class="modo-testo"><b>${m.nome}</b>${nota ? `<small>${nota}</small>` : ''}</span>${segno}</button>`;
   };
-  d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">${cartaGioco(g)}<span>${esc(g.name)}</span></h2>
+  d.innerHTML = `${chiudiX}<span class="foglio-scena" data-gioco="${g.id}" aria-hidden="true">${locandina(g.id)}</span><h2 id="foglio-modi-titolo"><span>${esc(g.name)}</span></h2>
     ${scheda ? '' : `<p class="modi-frase">${esc(g.breve || g.tagline)}</p>`}
     <div class="modi-scelta">${MODI.map(scelta).join('')}</div>
     ${scheda ? '' : `<p class="modi-piede"><a class="link" href="#/gioco/${g.id}" data-nav>${ICON.regole}Come si gioca</a></p>`}`;
@@ -280,9 +324,9 @@ export function cambiaGiocoHTML({ st, oggi = new Date() }){
   const lista = giocabili().filter((x) => x.id !== st.table.game)
     .sort((a, b) => scaffali.indexOf(a.categoria) - scaffali.indexOf(b.categoria))
     .map((x) => ({ x, a: adatto(x.id, p) }));
-  // la carta del gioco, il nome e le persone e i minuti come nel catalogo (solo per l'occhio: il nome del pulsante è
+  // la scena del gioco in piccolo, il nome e le persone e i minuti come nel catalogo (solo per l'occhio: il nome del pulsante è
   // il gioco con la sua nota)
-  const riga = ({ x, a }) => `<button type="button" class="gioco-riga${a.bot || a.motivo ? ' con-nota' : ''}" data-act="gioco" data-id="${x.id}" ${a.si ? '' : 'disabled'}>${cartaGioco(x)}<b>${esc(x.name)}</b>${datiHTML([giocatori(x), durata(x)], { classe: 'gioco-riga-dati', nascosta: true })}${notaRiga(a)}</button>`;
+  const riga = ({ x, a }) => `<button type="button" class="gioco-riga${a.bot || a.motivo ? ' con-nota' : ''}" data-act="gioco" data-id="${x.id}" ${a.si ? '' : 'disabled'}><span class="gioco-miniatura" data-gioco="${x.id}" aria-hidden="true">${locandina(x.id)}</span><b>${esc(x.name)}</b>${datiHTML([giocatori(x), durata(x)], { classe: 'gioco-riga-dati', nascosta: true })}${notaRiga(a)}</button>`;
   const si = lista.filter((r) => r.a.si), no = lista.filter((r) => !r.a.si);
   return `${chiudiX}<h2 id="foglio-giochi-titolo">Cambia gioco</h2>
     <div class="scelta-gioco">${si.map(riga).join('')}</div>
@@ -305,6 +349,10 @@ export const invitaHTML = (code) => `${chiudiX}<h2 id="foglio-invita-titolo">Inv
       <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(hostSito())}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}. Apri ${hostSito()} per entrare.`)}</p></div></section>
     <section class="invita-parte" aria-labelledby="invita-lontano"><h3 id="invita-lontano">Chi è lontano</h3>
       <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
+/** Lo stesso invito dentro il tavolo, sul computer largo: il codice QR da inquadrare subito, senza aprire il foglio. */
+export const invitaQuiHTML = (code) => `<section class="sezione invita-qui" aria-labelledby="sz-invita-qui"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
+    <div class="invita-qui-testo"><h2 class="sezione-titolo" id="sz-invita-qui">Fai entrare gli altri</h2><p>Inquadrano il codice QR con il telefono, oppure aprono <b>${esc(hostSito())}</b> e scrivono <b class="invita-qui-codice">${code}</b>.</p>
+    <button type="button" class="bt vetro" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Manda il link</span></button></div></section>`;
 /** Il messaggio che parte con «Manda il link» (main.js, condividi): chi aspetta, il gioco, il link e il codice per chi
  *  lo scrive a mano. chi: il nome di chi invita; nome: il gioco scelto, se c'è. */
 export const testoInvito = (code, url, nome = '', chi = '') => `${chi ? `${chi} ti aspetta` : 'Ti aspettano'} ${nome ? `a ${nome}` : 'al tavolo'}. ${url} · codice ${code}`;
@@ -382,6 +430,7 @@ export function aggiornaPrese(html){
 
 /** I fogli aperti seguono il tavolo: il livello del computer, le scelte delle regole del capotavola. */
 export function aggiornaFogli(ctx){
+  aggiornaFoglioVoce(ctx?.st);
   const st = ctx.st;
   if (!st) return;
   // il foglio dei controlli resta della sua partita: con la partita nuova si chiude

@@ -5,12 +5,28 @@
 02-tavolo-prima-del-via#c37449b8,Tavolo · fogli e menu «⋯»,frase,La TV mostra di nuovo il QR del tavolo e il gioco si sceglie da capo.,,
 02-tavolo-prima-del-via#e798c170,Tavolo · fogli e menu «⋯»,etichetta,Scollega la TV,,compare 2 volte
 02-tavolo-prima-del-via#a883f1f5,Tavolo · fogli e menu «⋯»,frase,La TV smette di mostrare il tavolo. La partita continua sui telefoni.,,
+02-tavolo-prima-del-via#482c6c7a,Tavolo · fogli e menu «⋯»,frase,Chromecast o Google TV,,
+02-tavolo-prima-del-via#b6c47d01,Tavolo · fogli e menu «⋯»,etichetta,Trasmetti,,
+02-tavolo-prima-del-via#a5ad475c,Tavolo · fogli e menu «⋯»,etichetta,Chromecast,,compare 3 volte
+02-tavolo-prima-del-via#6e88b0ea,Tavolo · fogli e menu «⋯»,etichetta,Google TV,,compare 2 volte
+02-tavolo-prima-del-via#6c12e734,Tavolo · fogli e menu «⋯»,etichetta,TV Android,,
+02-tavolo-prima-del-via#05120966,Tavolo · fogli e menu «⋯»,etichetta,AirPlay,,
+02-tavolo-prima-del-via#d3e5f283,Tavolo · fogli e menu «⋯»,frase,{1} Poi tocca qui sotto: questo schermo mostra il tavolo e le carte si giocano dai telefoni.,,"Lascia {1}: il programma ci mette un valore. {1} = iphone ? 'Apri il Centro di Controllo, tocca «Duplica schermo» e sceg…"
+02-tavolo-prima-del-via#bd352eb8,Tavolo · fogli e menu «⋯»,etichetta,Mostra il tavolo,,
+02-tavolo-prima-del-via#4b1d5768,Tavolo · fogli e menu «⋯»,etichetta,Apple TV,,
+02-tavolo-prima-del-via#16eda03f,Tavolo · fogli e menu «⋯»,etichetta,TV con AirPlay,,
+02-tavolo-prima-del-via#fe85f525,Tavolo · fogli e menu «⋯»,frase,"Apri il Centro di Controllo, tocca «Duplica schermo» e scegli la TV.",,
+02-tavolo-prima-del-via#c63eb451,Tavolo · fogli e menu «⋯»,frase,"Nella barra in alto del Mac apri il Centro di Controllo, tocca «Duplica schermo» e scegli la TV.",,
+02-tavolo-prima-del-via#4cc263ad,Tavolo · fogli e menu «⋯»,frase,"Questo browser non sa trasmettere. Apri il tavolo con Chrome, oppure duplica lo schermo dalle impostazioni del telefono.",,
+02-tavolo-prima-del-via#70893b6f,Tavolo · fogli e menu «⋯»,pulsante,Come si fa,,pulsante: al massimo 2 parole | compare 2 volte
 02-tavolo-prima-del-via#5756e467,Tavolo · fogli e menu «⋯»,etichetta,Collega la TV,,compare 2 volte
-02-tavolo-prima-del-via#e5a2d5ad,Tavolo · fogli e menu «⋯»,etichetta,Scrivi il codice della TV,,
+02-tavolo-prima-del-via#5846dad8,Tavolo · fogli e menu «⋯»,frase,TV con il browser,,
+02-tavolo-prima-del-via#3a13e80b,Tavolo · fogli e menu «⋯»,frase,"Sulla TV apri <b>{1}/tv</b>. Poi inquadra il QR con la fotocamera, oppure scrivi qui il codice.",,"Lascia {1}: il programma ci mette un valore. {1} = esc(hostSito()) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+02-tavolo-prima-del-via#2d72fb8a,Tavolo · fogli e menu «⋯»,etichetta,Il codice della TV,,
 02-tavolo-prima-del-via#4b370fdf,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,"Codice della TV, quattro lettere",,"si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#2671bbd8,Tavolo · fogli e menu «⋯»,etichetta,Collega,,
-02-tavolo-prima-del-via#842b5c30,Tavolo · fogli e menu «⋯»,frase,Sulla TV apri {1} e tocca «Usa questo schermo come TV».,,Lascia {1}: il programma ci mette un valore. {1} = esc(hostSito())
-02-tavolo-prima-del-via#7c322019,Tavolo · fogli e menu «⋯»,pulsante,Chromecast o AirPlay,,pulsante: al massimo 2 parole
+02-tavolo-prima-del-via#43083e7f,Tavolo · fogli e menu «⋯»,frase,Tutte le strade per la TV,,
+02-tavolo-prima-del-via#5b300bef,Tavolo · fogli e menu «⋯»,etichetta,Fire TV Stick,,
 02-tavolo-prima-del-via#0528ff96,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Se cambi telefono, usa questo codice per riprendere il tuo…"
 02-tavolo-prima-del-via#b8bd6b2d,Tavolo · fogli e menu «⋯»,frase,"Se cambi telefono, usa questo codice per riprendere il tuo posto al tavolo.",,
 02-tavolo-prima-del-via#16890ef9,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto,,compare 2 volte
@@ -22,6 +38,8 @@
 02-tavolo-prima-del-via#6aeea4c3,Tavolo · fogli e menu «⋯»,etichetta,Invita,,compare 4 volte
 02-tavolo-prima-del-via#e339736d,Tavolo · fogli e menu «⋯»,etichetta,Manda una reazione,,
 02-tavolo-prima-del-via#d2f669c6,Tavolo · fogli e menu «⋯»,nome,Reazioni sulla TV,,
+02-tavolo-prima-del-via#4ce4cf04,Tavolo · fogli e menu «⋯»,etichetta,Voce e ritmo,,compare 2 volte
+02-tavolo-prima-del-via#5cf4dba9,Tavolo · fogli e menu «⋯»,etichetta,Voce,,
 02-tavolo-prima-del-via#5e405946,Tavolo · fogli e menu «⋯»,etichetta,Ricollega la TV,,
 02-tavolo-prima-del-via#2f8b1f79,Tavolo · fogli e menu «⋯»,etichetta,Interrompi la partita,,
 02-tavolo-prima-del-via#3c0621d8,Tavolo · fogli e menu «⋯»,etichetta,Conferma la carta,,compare 3 volte
@@ -30,6 +48,7 @@
 02-tavolo-prima-del-via#20c8e5a2,Tavolo · fogli e menu «⋯»,etichetta,Il tuo mazzo,,
 02-tavolo-prima-del-via#f34c8fe8,Tavolo · fogli e menu «⋯»,frase,"Con un tocco giochi la carta, se hai una sola mossa possibile. Con due tocchi prima scegli la carta e poi la giochi.",,
 02-tavolo-prima-del-via#bbc920bb,Tavolo · fogli e menu «⋯»,nome,Suoni,,
+02-tavolo-prima-del-via#182b382b,Tavolo · fogli e menu «⋯»,nome,La voce da questo telefono,,
 02-tavolo-prima-del-via#5bc29aed,Tavolo · fogli e menu «⋯»,nome,Vibra al tuo turno,,
 02-tavolo-prima-del-via#a1731d73,Tavolo · fogli e menu «⋯»,etichetta,Il tavolo,,
 02-tavolo-prima-del-via#6e2b47ce,Tavolo · fogli e menu «⋯»,etichetta,Questo telefono,,compare 2 volte
@@ -56,10 +75,12 @@
 02-tavolo-prima-del-via#ebf61490,Tavolo · fogli e menu «⋯»,titolo,Cambia gioco,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#b23b4445,Tavolo · fogli e menu «⋯»,titolo,Altri giochi,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#925e71e9,Tavolo · fogli e menu «⋯»,titolo,Chi è qui,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#55717126,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Codice QR per entrare al tavolo,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+02-tavolo-prima-del-via#55717126,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Codice QR per entrare al tavolo,,"si sente, non si vede: parole intere, niente sigle | compare 3 volte"
 02-tavolo-prima-del-via#b4a1db90,Tavolo · fogli e menu «⋯»,titolo,Chi è lontano,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#741be3a1,Tavolo · fogli e menu «⋯»,etichetta,Manda il link,,
+02-tavolo-prima-del-via#741be3a1,Tavolo · fogli e menu «⋯»,etichetta,Manda il link,,compare 2 volte
 02-tavolo-prima-del-via#4739bd6e,Tavolo · fogli e menu «⋯»,frase,Codice del tavolo: {1}. Apri {2} per entrare.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = [...code].join(' ') · {2} = hostSito()"
+02-tavolo-prima-del-via#c0439d14,Tavolo · fogli e menu «⋯»,titolo,Fai entrare gli altri,,titolo: al massimo 3 parole
+02-tavolo-prima-del-via#6880482e,Tavolo · fogli e menu «⋯»,frase,"Inquadrano il codice QR con il telefono, oppure aprono <b>{1}</b> e scrivono",,"Lascia {1}: il programma ci mette un valore. {1} = esc(hostSito()) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#80c4291a,Tavolo · fogli e menu «⋯»,etichetta,{1} {2}. {3} · codice {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = chi ? `${chi} ti aspetta` : 'Ti aspettano' · {2} = nome ? `a ${nome}` : 'al tavolo' · {3} = url · {4} = code"
 02-tavolo-prima-del-via#0a74426f,Tavolo · fogli e menu «⋯»,etichetta,{1} ti aspetta,,Lascia {1}: il programma ci mette un valore. {1} = chi
 02-tavolo-prima-del-via#58e5126b,Tavolo · fogli e menu «⋯»,etichetta,Ti aspettano,,
@@ -79,14 +100,14 @@
 02-tavolo-prima-del-via#28af637b,Tavolo · collegamento,frase,Il tavolo è pieno. Riprovo tra poco.,,
 02-tavolo-prima-del-via#7f73d796,Tavolo prima del via · telefono,etichetta,(tu),,compare 2 volte
 02-tavolo-prima-del-via#d6a8a9cc,Tavolo prima del via · telefono,voce per lettore di schermo,Cambia il tuo nome,,"si sente, non si vede: parole intere, niente sigle | compare 3 volte"
-02-tavolo-prima-del-via#68f742ab,Tavolo prima del via · telefono,pulsante,Cambia,,pulsante: al massimo 2 parole | compare 4 volte
+02-tavolo-prima-del-via#68f742ab,Tavolo prima del via · telefono,pulsante,Cambia,,pulsante: al massimo 2 parole | compare 5 volte
 02-tavolo-prima-del-via#94f01716,Tavolo prima del via · telefono,voce per lettore di schermo,Togli {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(m.name) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#9b341f82,Tavolo prima del via · telefono,etichetta,da {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.min · {2} = p.max"
 02-tavolo-prima-del-via#b9333430,Tavolo prima del via · telefono,frase,Si gioca da soli,,
 02-tavolo-prima-del-via#0e8ae7fc,Tavolo prima del via · telefono,frase,Siete troppi: si gioca {1},,Lascia {1}: il programma ci mette un valore. {1} = siGioca(rules)
 02-tavolo-prima-del-via#054d5608,Tavolo prima del via · telefono,etichetta,Manca 1 giocatore,,
 02-tavolo-prima-del-via#4f0351cc,Tavolo prima del via · telefono,etichetta,Mancano {1} giocatori,,Lascia {1}: il programma ci mette un valore. {1} = prossimo - n
-02-tavolo-prima-del-via#cccf87e5,Tavolo prima del via · telefono,voce per lettore di schermo,{1}: cambia gioco,,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#678729b3,Tavolo prima del via · telefono,voce per lettore di schermo,Cambia gioco: {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#e83742e1,Tavolo prima del via · telefono,etichetta,Codice del tavolo: {1},,Lascia {1}: il programma ci mette un valore. {1} = [...r.code].join(' ') | compare 2 volte
 02-tavolo-prima-del-via#227649a8,Tavolo prima del via · telefono,etichetta,TV collegata: scollega,,
 02-tavolo-prima-del-via#c95878e5,Tavolo prima del via · telefono,etichetta,Menu del tavolo,,
@@ -124,6 +145,10 @@
 02-tavolo-prima-del-via#f2263d78,Tavolo prima del via · telefono,voce per lettore di schermo,{1} {2}. Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(b.label) · {2} = esc(b.nome) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#ffbef4bd,Tavolo prima del via · telefono,etichetta,Si gioca,,
 02-tavolo-prima-del-via#db243a36,Tavolo prima del via · telefono,voce per lettore di schermo,Si gioca: {1}. {2} Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(reg.nome) · {2} = esc(reg.frase) | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#dfe1a7d9,Tavolo prima del via · telefono,voce per lettore di schermo,Un numero ogni {1}. Tocca per cambiare,,"Lascia {1}: il programma ci mette un valore. {1} = secondi(st.table.passo) | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#85784491,Tavolo prima del via · telefono,etichetta,Un numero ogni,,compare 2 volte
+02-tavolo-prima-del-via#a919cb0e,Tavolo prima del via · telefono,etichetta,Voce spenta,,
+02-tavolo-prima-del-via#3e6f3998,Tavolo prima del via · telefono,etichetta,Voce accesa,,
 02-tavolo-prima-del-via#2b3a4f83,Tavolo prima del via · telefono,etichetta,Ritmo,,
 02-tavolo-prima-del-via#5f363095,Tavolo prima del via · telefono,etichetta,Calmo,,
 02-tavolo-prima-del-via#0245c4e8,Tavolo prima del via · telefono,etichetta,Tempo per mossa,,
@@ -199,8 +224,7 @@
 02-tavolo-prima-del-via#fb54dfec,Tavolo prima del via · TV,etichetta,Desco,,
 02-tavolo-prima-del-via#5571cf57,Tavolo prima del via · TV,titolo,Contro il computer,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#29632b98,Tavolo prima del via · TV,titolo,Siediti al tavolo,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#4657d948,Tavolo prima del via · TV,frase,<b>Questo schermo mostra il tavolo:</b> trasmetti lo schermo alla TV.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#f8c71943,Tavolo prima del via · TV,frase,Ognuno vede le sue carte sul telefono.,,
-02-tavolo-prima-del-via#70893b6f,Tavolo prima del via · TV,etichetta,Come si fa,,
+02-tavolo-prima-del-via#4657d948,Tavolo prima del via · TV,frase,<b>Questo schermo mostra il tavolo:</b> trasmetti lo schermo alla TV.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#a269258b,Tavolo prima del via · TV,frase,Su questo schermo non si vedono le carte dei giocatori.,,
 02-tavolo-prima-del-via#7a41bc27,Tavolo prima del via · TV,etichetta,Schermo intero,,

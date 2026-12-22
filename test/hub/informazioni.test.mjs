@@ -297,7 +297,7 @@ test('dati: il CSS delle etichette regge le TV e non sembra da toccare', () => {
 test('menu: «Torna al tavolo» comincia con la parola che si vede; la scheda legge i giocatori per intero', () => {
   const html = menuScreen({ view: 'gioca' }, { oggi: new Date('2026-12-04T10:00:00') }).html;
   assert.match(html, /<span class="nastrino" role="img" aria-label="È tempo di feste"><svg class="ico" data-ico="feste"/);
-  assert.match(html, /aria-label="Briscola: 2, 3 o 4 giocatori, circa 20-30 minuti"[\s\S]*?<span class="dati-riga gioco-dati" aria-hidden="true">/);
+  assert.match(html, /aria-label="Briscola: 2, 3 o 4 giocatori, circa 20-30 minuti, anche da soli"[\s\S]*?<span class="dati-riga gioco-dati" aria-hidden="true">/);
   const scheda = menuScreen({ view: 'gioco', id: 'briscola' }).html;
   // i dati della scheda sono etichette corte (redesign/17): «2-4» e «20-30'» per l'occhio, la frase intera al lettore di schermo
   assert.match(scheda, /<ul class="dati-riga dati dati-etichette"><li><span class="dato"><svg class="ico" data-ico="persone"[^>]*>.*?<\/svg><span aria-hidden="true">2-4<\/span><span class="solo-voce">2, 3 o 4 giocatori<\/span>/);

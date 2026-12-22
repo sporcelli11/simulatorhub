@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 import { CATALOG, giochiDi, gameInfo } from '../../games/catalog.js';
-import { percorsoGioco, rottaDaPercorso, rimandoGioco, PERCORSI, NATALE } from '../../games/indirizzi.js';
+import { percorsoGioco, rottaDaPercorso, rimandoGioco, PERCORSI, NATALE, SULLA_TV, GUIDA } from '../../games/indirizzi.js';
 import { lePagine, sitemap, robots, SITO } from '../../pagine.js';
 import { locandina, LOCANDINE } from '../../apps/hub/src/locandine.js';
 import { HA_FOTO } from '../../apps/hub/src/foto.js';
@@ -49,12 +49,12 @@ test('titolo, descrizione, indirizzo e anteprima propri di ogni pagina; dati per
     assert.ok(existsSync(pub(img.slice(1))), img);
     const dati = JSON.parse(uno(h, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g));
     assert.equal(dati['@context'], 'https://schema.org');
-    for (const u of JSON.stringify(dati).match(/https:\/\/desco\.games\/[a-z0-9-]*(?=")/g) || []) assert.ok([...PERCORSI, '/'].includes(u.replace(SITO, '')), u);
+    for (const u of JSON.stringify(dati).match(/https:\/\/desco\.games\/[a-z0-9-]*(?=")/g) || []) assert.ok([...PERCORSI, SULLA_TV, GUIDA, '/'].includes(u.replace(SITO, '')), u);
     // la schermata pronta: un titolo solo, e ogni disegno di carta citato c'è
     assert.equal((h.match(/<h1/g) || []).length, 1, nome);
     for (const m of h.matchAll(/href="#((?:nap|frc|frs)-[\w-]+)"/g)) assert.ok(h.includes(`id="${m[1]}"`), `${nome}: manca #${m[1]}`);
     for (const m of h.matchAll(/url\(#(m[a-z]*-[\w-]+)\)/g)) assert.ok(h.includes(`id="${m[1]}"`), `${nome}: manca #${m[1]}`);
-    for (const m of h.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) assert.ok(PERCORSI.includes(m[1]), `${nome}: collegamento a ${m[1]}`);
+    for (const m of h.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) assert.ok([...PERCORSI, SULLA_TV, GUIDA].includes(m[1]), `${nome}: collegamento a ${m[1]}`);
     for (const m of h.matchAll(/<img [^>]*src="(\/[^"]+)"/g)) assert.ok(existsSync(pub(m[1].slice(1))), `${nome}: immagine ${m[1]}`);
   }
   assert.equal(titoli.size, pagine.size); assert.equal(testi.size, pagine.size);
@@ -65,16 +65,19 @@ test('l\'Inizio e /natale mostrano gli undici giochi di Natale già nella pagina
 });
 
 test('sitemap e robots: tutti gli indirizzi, nessun altro', () => {
-  assert.deepEqual([...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITO, '')).sort(), ['/', ...PERCORSI].sort());
+  assert.deepEqual([...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITO, '')).sort(), ['/', SULLA_TV, GUIDA, ...PERCORSI].sort());
   assert.match(robots(), /Sitemap: https:\/\/desco\.games\/sitemap\.xml/);
 });
 
-test('una scena diversa per ogni gioco di Natale, e la frase corta', () => {
+test('una scena diversa per ogni gioco che si può giocare, e la frase corta', () => {
   const natale = giochiDi('natale').filter((g) => g.stato === 'gioca');
   assert.deepEqual([...LOCANDINE].sort(), natale.map((g) => g.id).sort());
-  assert.equal(new Set(natale.map((g) => locandina(g.id))).size, natale.length);
-  for (const g of natale) assert.ok(g.breve && g.breve.split(/\s+/).length <= 10, `${g.id}: ${g.breve}`);
-  assert.equal(locandina('briscola'), '');
+  const tutti = ['natale', 'classici', 'tavolo'].flatMap(giochiDi).filter((g) => g.stato === 'gioca');
+  assert.equal(new Set(tutti.map((g) => locandina(g.id)).filter(Boolean)).size, tutti.length);
+  const css = readFileSync(new URL('../../apps/hub/src/locandine.css', import.meta.url), 'utf8');
+  for (const g of tutti) assert.ok(css.includes(`[data-gioco="${g.id}"] { --lo: `), `${g.id}: manca il suo colore`);
+  for (const g of tutti) assert.ok(g.breve && g.breve.split(/\s+/).length <= 10, `${g.id}: ${g.breve}`);
+  assert.equal(locandina('non-esiste'), '');
 });
 
 test('le schermate vere: due per gioco, leggere; anteprime dei link sotto i 150 kB', () => {

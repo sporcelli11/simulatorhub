@@ -177,10 +177,6 @@
 .prese-legenda { display: inline-flex; align-items: center; gap: .6rem; margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
 .prese-segno { flex: none; width: .9em; height: 1.35em; border-radius: 3px; background: var(--carta); box-shadow: 0 0 0 3px var(--oro-400); }
 .prese-somma { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font: var(--peso-numeri) var(--fs-conta)/1 var(--font-numeri); font-synthesis: none; }
-/* nel foglio (crema) l'oro chiaro non si vede: l'oro scuro, e le pillole sul crema */
-.foglio-prese .carta.mini-faccia.prese-punto, .foglio-prese .prese-segno { box-shadow: 0 0 0 3px var(--oro-800); }
-.foglio-prese .conta, .foglio-prese .stato-etichetta { background: var(--crema-200); }
-.foglio-prese .conta .ico { color: var(--oro-800); }
 .foglio-prese .prese { margin-top: var(--spazio-1); }
 .foglio-prese .prese-parte + .prese-parte { padding-top: var(--spazio-2); border-top: var(--bordo-1) solid var(--linea); }
 /* il pulsante «Le prese» sotto il risultato della fine */

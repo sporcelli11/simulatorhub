@@ -7,7 +7,12 @@
      structuredClone (Chromium 98): i motori dei giochi, quando il tavolo gira nel browser (tavolo di casa, giro di
                      prova); copia dati semplici: oggetti, array, Date, Map, Set
    Quello che aggiunge lo scrive in window.descoAggiunte: browser-vecchio.js deve sapere se «at» è del browser.
-   Non si aggiunge la sintassi nuova (?. ?? ||= &&=, Chromium 85): quella la prova browser-sintassi.js. */
+     replaceChildren (Chromium 86): il menu «⋯» del tavolo (menu-tavolo.js)
+     gap nei flex    (Chromium 84): le TV del 2021 (Samsung Tizen 6, Chromium 76; LG webOS 6, Chromium 79) capiscono
+                     «gap» solo nelle griglie. Se un flex con gap non distanzia i figli, la pagina riceve la classe
+                     senza-gap-flex e qui si mettono i margini al posto del gap (22/12/2026, richiesta di Sergio)
+   La sintassi nuova (?. ?? ||= &&=) la riscrive il build per Chromium 76 (vite.config.js); browser-sintassi.js prova
+   quella che resta. */
 (function (w) {
   var aggiunte = [];
   function metti(oggetto, nome, valore, segno) {
@@ -56,5 +61,89 @@
     return c;
   }
   metti(w, 'structuredClone', function (v) { return copia(v, []); }, 'structuredClone');
+  if (w.Element) metti(w.Element.prototype, 'replaceChildren', function () {
+    while (this.firstChild) this.removeChild(this.firstChild);
+    this.append.apply(this, arguments);
+  }, 'replaceChildren');
+  gapNeiFlex(w, aggiunte);
+  // Chromium prima del 79 (Samsung del 2021, Tizen 6 con Chromium 76): i caratteri variabili nei pesi diversi dal
+  // normale escono con le lettere sovrapposte; carattere.css usa allora i caratteri del sistema. La firma delle TV
+  // Samsung scrive la versione senza «Chrome/» («… like Gecko) 76.0.3809.146/6.0 TV Safari»).
+  var v = /(?:Chrome\/|Gecko\) )(\d+)\.\d+\.\d+/.exec(w.navigator && w.navigator.userAgent || '');
+  if (v && +v[1] < 79 && w.document && w.document.documentElement) {
+    w.document.documentElement.className += ' carattere-semplice'; aggiunte.push('carattere');
+  }
   w.descoAggiunte = aggiunte;
 })(window);
+
+/* Il gap dei flex per i browser che non lo hanno (Chromium 84). La prova: un flex in colonna con row-gap di 1 px e due
+   figli vuoti è alto 1 px solo se il gap c'è. Senza: a ogni cambio della pagina, per i flex con gap (il valore si legge
+   lo stesso dallo stile calcolato), il gap diventa margine sui figli dopo il primo, a sinistra nelle righe e in alto
+   nelle colonne; nelle righe che vanno a capo anche in alto, per tutti. Un margine scritto nel CSS resta. */
+function gapNeiFlex(w, aggiunte) {
+  var d = w.document;
+  if (!d || !d.documentElement || !w.getComputedStyle || !w.MutationObserver) return;
+  var p = d.createElement('div'), ok = true;
+  p.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+  p.appendChild(d.createElement('div')); p.appendChild(d.createElement('div'));
+  d.documentElement.appendChild(p); ok = p.scrollHeight === 1; d.documentElement.removeChild(p);
+  if (ok) return;
+  aggiunte.push('gap');
+  d.documentElement.className += ' senza-gap-flex';
+  function figli(el) {
+    var r = [], c = el.children;
+    for (var i = 0; i < c.length; i++) {
+      var cs = w.getComputedStyle(c[i]);
+      if (cs.display !== 'none' && cs.position !== 'absolute' && cs.position !== 'fixed') r.push(c[i]);
+    }
+    return r;
+  }
+  function metti(el, k, v) {
+    var nostro = el.__gap && el.__gap[k];
+    if (nostro) el.style[k] = '';
+    if (!v) return;
+    if (parseFloat(w.getComputedStyle(el)[k]) !== 0) return;   // un margine del CSS resta
+    el.style[k] = v + 'px'; el.__gap = el.__gap || {}; el.__gap[k] = true;
+  }
+  function sistema(el) {
+    if (!el || el.nodeType !== 1) return;
+    var cs = w.getComputedStyle(el);
+    if (cs.display !== 'flex' && cs.display !== 'inline-flex') return;
+    var cg = parseFloat(cs.columnGap) || 0, rg = parseFloat(cs.rowGap) || 0;
+    if (!cg && !rg && !el.__flexGap) return;
+    el.__flexGap = true;
+    var dir = cs.flexDirection, riga = dir.indexOf('row') === 0, a = cs.flexWrap !== 'nowrap', f = figli(el);
+    var lato = riga ? (dir === 'row-reverse' ? 'marginRight' : 'marginLeft') : (dir === 'column-reverse' ? 'marginBottom' : 'marginTop');
+    for (var i = 0; i < f.length; i++) {
+      metti(f[i], lato, i ? (riga ? cg : rg) : 0);
+      if (riga && a) metti(f[i], 'marginTop', rg);
+    }
+  }
+  function tutto(radice) {
+    sistema(radice);
+    if (!radice.querySelectorAll) return;
+    var l = radice.querySelectorAll('*');
+    for (var i = 0; i < l.length; i++) sistema(l[i]);
+  }
+  var coda = [], attesa = 0;
+  function scorri() {
+    attesa = 0; var c = coda; coda = [];
+    for (var i = 0; i < c.length; i++) tutto(c[i]);
+  }
+  function metti_in_coda(n) {
+    if (!n || n.nodeType !== 1) return;
+    coda.push(n);
+    if (!attesa) attesa = (w.requestAnimationFrame || w.setTimeout)(scorri);
+  }
+  function parti() {
+    metti_in_coda(d.body);
+    new w.MutationObserver(function (lista) {
+      for (var i = 0; i < lista.length; i++) {
+        var m = lista[i];
+        if (m.type === 'childList') { sistema(m.target); for (var j = 0; j < m.addedNodes.length; j++) metti_in_coda(m.addedNodes[j]); }
+        else { metti_in_coda(m.target); sistema(m.target.parentNode); }
+      }
+    }).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  }
+  if (d.body) parti(); else d.addEventListener('DOMContentLoaded', parti);
+}

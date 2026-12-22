@@ -5,33 +5,20 @@
 // (tools/e2e/foto-sito.mjs). Solo disegno: aria-hidden, il nome e i dati stanno accanto, nella scheda (menu.js).
 // La scena è larga 320 e alta 180 e riempie il riquadro («slice»): ciò che conta sta nei 220 al centro, così va bene
 // anche nelle schede quasi quadrate. Le parti che si muovono hanno la classe lo-… (locandine.css).
+import { INK, AVORIO, ORO, ROSSO, metti, carta, scritto, stelle } from './locandine-pezzi.js';
+import { SCENE_CLASSICHE } from './locandine-classiche.js';
 import { oggettoArena } from './arene.js';
 import { figurina } from './figurine.js';
 import { cavalloSVG } from '../../../games/cavadduzzu/cavalli.js';
 import { disegnoFigura } from '../../../games/mercante-in-rete/figure.js';
 
-const INK = '#2A1710', AVORIO = '#FFF8EA', ORO = '#F2B33D', ROSSO = '#C8362B';
-
-/** Un disegno già fatto (<svg …>) messo nella scena: x, y, larghezza, altezza e giro in gradi. */
-function metti(svg, x, y, w, h, { giro = 0, classe = '' } = {}){
-  const s = svg.match(/<svg[^>]*viewBox="([^"]+)"[^>]*>([\s\S]*)<\/svg>/);
-  if (!s) return '';
-  const dentro = `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${s[1]}">${s[2]}</svg>`;
-  return `<g${classe ? ` class="${classe}"` : ''}><g${giro ? ` transform="rotate(${giro} ${x + w / 2} ${y + h / 2})"` : ''}>${dentro}</g></g>`;
-}
-/** Una carta napoletana vera di Desco (i simboli nap-… di carte-napoletane.js). */
-const carta = (c, x, y, w, giro = 0, classe = '') => `<g${classe ? ` class="${classe}"` : ''}><g transform="translate(${x} ${y}) rotate(${giro} ${w / 2} ${w * .85})">
-  <rect x="1.5" y="3" width="${w}" height="${w * 1.7}" rx="${w * .09}" fill="#000" opacity=".28"/><rect width="${w}" height="${w * 1.7}" rx="${w * .09}" fill="#FFFDF6" stroke="${INK}" stroke-width="1.4"/>
-  <svg x="${w * .05}" y="${w * .07}" width="${w * .9}" height="${w * 1.56}" viewBox="0 0 100 170"><use href="#nap-${c}"/></svg></g></g>`;
 /** Una pallina con il numero. */
 const pallina = (n, x, y, r, fondo = AVORIO, classe = '') => `<g${classe ? ` class="${classe}"` : ''}><circle cx="${x + 1.5}" cy="${y + 3}" r="${r}" fill="#000" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fondo}" stroke="${INK}" stroke-width="2.4"/>
   <circle cx="${x}" cy="${y}" r="${r * .68}" fill="#fff" stroke="${INK}" stroke-width="1.2"/>${scritto(n, x, y + r * .3, r * .86, INK)}</g>`;
-const scritto = (t, x, y, corpo, colore = AVORIO, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" fill="${colore}" ${extra}>${t}</text>`;
 const gettoni = (x, y, n, colore) => Array.from({ length: n }, (_, i) => `<g transform="translate(${x} ${y - i * 6})"><ellipse rx="15" ry="6.5" cy="4" fill="${INK}"/><ellipse rx="15" ry="6.5" fill="${colore}" stroke="${INK}" stroke-width="1.8"/><ellipse rx="8.5" ry="3.4" fill="none" stroke="${AVORIO}" stroke-width="1.8" stroke-dasharray="4 3"/></g>`).join('');
 const luci = (y, da = 0, a = 320, giu = 14) => { const n = 9, passo = (a - da) / n; let d = `M${da} ${y}`, l = '';
   for (let i = 0; i < n; i++){ const x = da + i * passo; d += ` Q${x + passo / 2} ${y + giu} ${x + passo} ${y}`; l += `<circle class="lo-luce" cx="${x + passo / 2}" cy="${y + giu * .72}" r="4.6" fill="${[ORO, '#FF8A6B', '#8FE0B0', '#99CCFF'][i % 4]}" stroke="${INK}" stroke-width="1.2"/>`; }
   return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="2"/>${l}`; };
-const stelle = (punti) => punti.map(([x, y, r = 1.6]) => `<circle class="lo-stella" cx="${x}" cy="${y}" r="${r}" fill="#FFF0B8"/>`).join('');
 
 const SCENE = {
   // il salotto della tombolata: il sipario rosso, il panariello che si scuote, le palline, un pezzo di cartella
@@ -106,10 +93,12 @@ function figura(id, x, y, w, giro){
   return `<g transform="translate(${x} ${y}) rotate(${giro} ${w / 2} ${w * .7})"><rect x="2" y="4" width="${w}" height="${w * 1.36}" rx="6" fill="#000" opacity=".3"/><rect width="${w}" height="${w * 1.36}" rx="6" fill="#FFFDF6" stroke="${INK}" stroke-width="1.8"/>${metti(dis, 4, 8, w - 8, w - 8)}<rect x="${w * .2}" y="${w * 1.12}" width="${w * .6}" height="${w * .09}" rx="3" fill="#C9A87A"/></g>`;
 }
 
-/** I giochi con la locandina. */
+/** I giochi di Natale con la locandina e, dal 22/12 sera, tutti gli altri (locandine-classiche.js). */
 export const LOCANDINE = Object.freeze(Object.keys(SCENE));
+export const LOCANDINE_CLASSICHE = Object.freeze(Object.keys(SCENE_CLASSICHE));
+const TUTTE = { ...SCENE, ...SCENE_CLASSICHE };
 /** La scena del gioco, o '' se non ne ha una. */
-export const locandina = (id) => (SCENE[id] ? `<svg class="locandina lo-${id}" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${SCENE[id]()}</svg>` : '');
+export const locandina = (id) => (TUTTE[id] ? `<svg class="locandina lo-${id}" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${TUTTE[id]()}</svg>` : '');
 
 /** Due personaggi senza fondo per la testata delle feste: l'asinello che si affaccia e l'oca. */
 export const personaggio = (nome) => (nome === 'asinello' ? oggettoArena('stalla', true) : nome === 'oca' ? oggettoArena('cortile') : '');

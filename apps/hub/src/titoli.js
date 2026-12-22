@@ -3,8 +3,10 @@
 // chi cerca «tombola online» o «giochi di Natale in famiglia» legge che cosa trova. Niente elenchi di parole chiave.
 import { gameInfo, giochiDi, durataTesto } from '../../../games/catalog.js';
 
-export const TITOLO_HOME = 'Desco · Giochi di Natale e di carte, in famiglia e con gli amici';
-export const DESCRIZIONE_HOME = 'Tombola, Cucù, Mercante in fiera e altri giochi di Natale e di carte, dal browser. Ognuno gioca dal suo telefono e il tavolo è sulla TV.';
+export const TITOLO_HOME = 'Desco · La TV diventa il tavolo da gioco, il telefono il controller';
+export const DESCRIZIONE_HOME = 'Tombola, Cucù, Briscola, Scopa e altri giochi di Natale, di carte e da tavolo. Il tavolo è sulla TV e ognuno gioca dal suo telefono, senza installare niente.';
+export const TITOLO_GUIDA = 'Guida: come si gioca sulla TV con il telefono · Desco';
+export const DESCRIZIONE_GUIDA = 'Come collegare Desco alla TV, invitare gli altri, scegliere un gioco e usare il telefono come controller, un passo alla volta.';
 export const TITOLO_NATALE = 'Giochi di Natale da fare in famiglia e con gli amici · Desco';
 export const DESCRIZIONE_NATALE = () => `${giochiDi('natale').filter((g) => g.stato === 'gioca').length} giochi delle feste, dalla Tombola al Cavadduzzu siciliano. Ognuno gioca dal suo telefono, il tavolo è sulla TV e si gioca anche a distanza.`;
 
@@ -21,7 +23,7 @@ export function descrizioneGioco(g){
   const quanti = /^(da|in) /.test(g.giocatori) ? g.giocatori : `in ${g.giocatori}`;
   return `${g.tagline} Si gioca ${quanti}${g.computer ? ', anche contro il computer' : ''}. Una partita dura ${durataTesto(g, true)}.`;
 }
-const PAGINE = { gioca: 'Tutti i giochi', come: 'Come funziona', entra: 'Entra al tavolo', leghe: 'Leghe tra amici', cammino: 'I tuoi progressi', mazzo: 'Il tuo mazzo', accedi: 'Accedi', registrati: 'Registrati', profilo: 'Profilo' };
+const PAGINE = { gioca: 'Tutti i giochi', 'sulla-tv': 'Gioca sulla TV', come: 'Guida', entra: 'Entra al tavolo', leghe: 'Leghe tra amici', cammino: 'I tuoi progressi', mazzo: 'Il tuo mazzo', accedi: 'Accedi', registrati: 'Registrati', profilo: 'Profilo' };
 /** Il titolo della linguetta per una rotta del menu. */
 export function titoloRotta(r){
   if (r.view === 'inizio') return TITOLO_HOME;

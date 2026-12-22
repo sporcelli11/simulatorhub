@@ -29,7 +29,7 @@
 
 /* ---------- 2. Ruoli: tutte le pagine stanno sul panno (09 §3.1) ----------
    I ruoli che prima valevano solo «su tavolo» (salotto, partita, TV) ora sono quelli di :root. Il crema resta per le
-   facce delle carte e per i dialoghi chiari (componenti.css li ridefinisce su dialog.dialogo).
+   facce delle carte, i codici QR e i campi da scrivere; dal 22/12/2026 anche i fogli stanno sul panno.
    Le tovaglie cambiano solo le quattro variabili --tavolo* e ridichiarano i ruoli sul loro contenitore. */
 :root {
   --tavolo: var(--verde-800); --tavolo-alto: var(--verde-700); --tavolo-basso: var(--verde-900);

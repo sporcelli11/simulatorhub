@@ -23,7 +23,7 @@
   { "titolo": "Una Briscola\n*prima di cena.*", "ty": 160, "corpo": 130, "pezzi": [ { "tipo": "tel", "src": "reg/solo/5-partita.png", "x": 290, "y": 540, "w": 500, "r": -4 } ] },
   { "titolo": "1. Apri *desco.games/briscola*\ne tocca Gioca.", "ty": 150, "corpo": 72, "pezzi": [ { "tipo": "tel", "src": "reg/solo/0-pagina.png", "x": 300, "y": 400, "w": 480 } ] },
   { "titolo": "2. Tocca *Contro*\n*il computer.*", "ty": 150, "corpo": 76, "pezzi": [ { "tipo": "tel", "src": "reg/solo/1-chi.png", "x": 320, "y": 400, "w": 440 } ] },
-  { "titolo": "3. Scegli *un nome*\ne un animale.", "ty": 150, "corpo": 84, "pezzi": [ { "tipo": "pezzo", "src": "reg/solo/nome.png", "x": 190, "y": 380, "w": 700, "r": 0 } ] },
+  { "titolo": "3. Scegli *un nome*\ne un animale.", "ty": 150, "corpo": 84, "pezzi": [ { "tipo": "tel", "src": "reg/solo/2-computer.png", "x": 300, "y": 400, "w": 480 } ] },
   { "titolo": "4. Tocca *Via!*\ne giochi.", "ty": 145, "corpo": 88, "pezzi": [ { "tipo": "tel", "src": "reg/solo/5-partita.png", "x": 320, "y": 370, "w": 440 } ] },
   { "titolo": "Da solo si gioca\n*senza account.*", "ty": 180, "corpo": 110, "fine": 560 } ] },
  "storie": { "formato": [1080, 1920], "mondo": "feltro", "tavole": [

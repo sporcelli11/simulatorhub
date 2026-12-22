@@ -13,6 +13,15 @@
 [data-game="oca"], [data-gioco="oca"] { --lo: #2F6B2A; } [data-game="mimi"], [data-gioco="mimi"] { --lo: #0F5A5C; }
 [data-game="asino"], [data-gioco="asino"] { --lo: #2A3355; } [data-game="trentuno"], [data-gioco="trentuno"] { --lo: #8C3C12; }
 [data-game="nomi-cose-citta"], [data-gioco="nomi-cose-citta"] { --lo: #233C33; }
+[data-game="briscola"], [data-gioco="briscola"] { --lo: #183F8C; } [data-game="scopa"], [data-gioco="scopa"] { --lo: #8C3C12; }
+[data-game="scopone"], [data-gioco="scopone"] { --lo: #6E2A12; } [data-game="scopa-15"], [data-gioco="scopa-15"] { --lo: #4A1C4A; }
+[data-game="cirulla"], [data-gioco="cirulla"] { --lo: #23577A; } [data-game="tressette"], [data-gioco="tressette"] { --lo: #9A2A1E; }
+[data-game="traversone"], [data-gioco="traversone"] { --lo: #17483A; } [data-game="briscola-chiamata"], [data-gioco="briscola-chiamata"] { --lo: #124566; }
+[data-game="rubamazzo"], [data-gioco="rubamazzo"] { --lo: #22244F; } [data-game="burraco"], [data-gioco="burraco"] { --lo: #17603A; }
+[data-game="scala-40"], [data-gioco="scala-40"] { --lo: #8A2546; } [data-game="ramino"], [data-gioco="ramino"] { --lo: #0D5557; }
+[data-game="solitario"], [data-gioco="solitario"] { --lo: #28375C; } [data-game="dama"], [data-gioco="dama"] { --lo: #4B3576; }
+[data-game="scacchi"], [data-gioco="scacchi"] { --lo: #22262F; } [data-game="domino"], [data-gioco="domino"] { --lo: #125A72; }
+[data-game="backgammon"], [data-gioco="backgammon"] { --lo: #5A2E14; } [data-game="diecimila"], [data-gioco="diecimila"] { --lo: #8A3A18; }
 
 /* ---------- la scheda con la locandina ---------- */
 .griglia-locandine { grid-auto-flow: row dense; }
@@ -47,7 +56,11 @@
 /* ---------- l'Inizio ---------- */
 .inizio .inizio-corpo { gap: var(--spazio-4); max-width: 46rem; padding-top: .75rem; }
 .barra-inizio .marchio-nome { font: var(--peso-titolo) 1.625rem/1 var(--font-titoli); }
+@media (max-width: 27rem) { .barra-inizio .marchio-nome { font-size: 1.375rem; } }
 .vetrina, .come-inizio, .inizio .striscia { min-width: 0; margin-top: 0; }
+/* «Gioca ora» e «Altri giochi di Natale» scendono qui: il titolo resta staccato dal bordo in alto */
+.vetrina { scroll-margin-top: 1rem; }
+.altri-sotto { margin: var(--spazio-2) 0 0; text-align: center; }
 .vetrina-titolo { margin: 0 0 var(--spazio-2); font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); }
 .inizio .striscia-titolo { font-size: var(--fs-5); }
 
@@ -255,5 +268,11 @@
 
 /* la schermata scritta dalla build che non è quella giusta (presto.js): si aspetta il programma, come prima */
 html.attesa:not([data-vecchio]) #app[data-pronta] { visibility: hidden; }
-/* telefoni da 320 px: nella barra resta il marchio, senza il nome, così i tre tondi ci stanno */
-@media (max-width: 345px) { .barra-inizio .marchio-nome { display: none; } }
+/* telefoni stretti: nella barra resta il marchio, senza il nome, così i quattro tondi ci stanno */
+@media (max-width: 385px) { .barra-inizio .marchio-nome { display: none; } }
+/* nelle file dell'Inizio sul computer la scena è più bassa: il tondo sale con lei e non copre il nome */
+.inizio.largo .striscia-fila .gioco-gioca { top: 2.875rem; }
+@media (min-width: 1100px) and (max-width: 1450px) { .inizio.largo .striscia-fila .gioco-nome { font-size: var(--fs-2); } }
+/* nelle file che scorrono la locandina è stretta: «Backgammon» deve starci intero */
+@media (max-width: 1099px) { .inizio .striscia-fila .gioco-nome { font-size: 1.03rem; } }
+.inizio .striscia-fila .gioco-nome { overflow-wrap: anywhere; }

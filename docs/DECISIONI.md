@@ -680,6 +680,31 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   (`#/gioco/…`, `#/giochi`) restano valide.
 - **Le immagini dei giochi sono partite vere** (`tools/e2e/foto-sito.mjs`), mai immagini generiche. Il Burraco non ha ancora
   le sue perché il tavolo sta cambiando.
-- **Un'azione principale per schermata**: nella testata «Gioca a Tombola», o il gioco che quella persona gioca di più.
+- **Un'azione principale per schermata**: nella testata «Gioca ora», che scende alla lista dei giochi di Natale
+  (Sergio, 22/12 sera; prima «Gioca a Tombola»). Fuori dalle feste, per chi torna, è il gioco che gioca di più.
 - **Si dice prima che per aprire un tavolo con gli amici serve un account** (G26 non cambia): nel foglio «Con gli amici» e
   sotto i tre passi, solo a chi non è entrato.
+
+## G33 · 22/12/2026 · Desco si presenta da solo (pubblicato il 22/12 con il sì di Sergio)
+
+- **Da dove viene**: Sergio, 22/12: «Desco deve sapersi raccontare da solo». Analisi, testi e ordine dell'Inizio:
+  `docs/gaming-hub/presentazione.md`.
+- **La testata dice che cos'è Desco**, non quale stagione è: «La TV diventa il tavolo da gioco». Nelle feste il Natale resta
+  nel colore, nelle luci, nel pulsante «Gioca ora» e nella prima fila (G32 vale ancora: i giochi di Natale vengono
+  prima degli altri).
+- **Si parte dal telefono**: molte TV non hanno un browser. Nessun testo dice che si comincia sempre dal QR sulla TV.
+- **Il confronto è con il telefono da soli e con la console**, senza nomi di prodotti e senza promesse. I numeri vengono dal
+  catalogo.
+- **Schermate vere, persone disegnate**: ogni telefono mostra la schermata di chi lo tiene. Niente fotografie finte.
+- **La guida è una sola** (`#/come`, `desco.games/guida`) e i nomi dei pulsanti che cita sono controllati da una prova.
+
+## G34 · 22/12/2026 · La voce narrante (pubblicata il 22/12 con il sì di Sergio)
+
+- **Da dove viene**: due richieste di Sergio del 22/12 (Tombola con voce e secondi a scelta; narratore per tutti i giochi
+  dove serve davvero). Tutto in `docs/gaming-hub/narratore.md`.
+- **Un narratore solo per tutti i giochi**, che riceve ciò che succede e decide che cosa dire; nessun gioco suona da sé.
+- **Parla la TV e poco**: i turni non si annunciano, si chiama solo chi tarda. Tre livelli scelti dal capotavola.
+- **Battute registrate prima**, sul nostro sito: nessun servizio esterno durante la partita.
+- **Il numero dopo aspetta la voce**, e il tempo resta del tavolo (G31). Alla Tombola di solito esce un numero ogni 8
+  secondi.
+- **La voce è «Leo»** (scelta di Sergio del 22/12 dopo i campioni): 420 battute registrate, `apps/public/voce/casa-1/`.

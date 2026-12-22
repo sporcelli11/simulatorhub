@@ -89,7 +89,7 @@ import { registra as registraCammino, festaHTML, traguardoHTML, leggi as leggiCa
 import { VISTE_PREMI, schermoPremi, descoinFineHTML, impostaRidisegno, tavoliConAccount, statoPronto } from './premi.js';
 import { avviaConsenso } from './consenso.js';
 import { VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto, chiediAccount, impostaDopoAccesso, ritornoAccesso, invitoAccountHTML, contoIo, dimenticaAzione, rottaVecchiaAccount, ricordaPagina, schermoTV, PAGINE_PROFILO } from './conto.js';
-import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA } from './abbina.js';
+import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA, VITA_CODICE_MS } from './abbina.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { hostSito } from './indirizzo.js';
@@ -109,12 +109,15 @@ import { apriIntro, introAperta, introDopoStato, chiudiIntro } from './intro.js'
 import { segnaScorre } from './scorre.js';
 import { tvScreen } from './tv.js';
 import { applicaTovaglia } from './tovaglie.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo, apriFoglioTv, apriCollegaTv } from './menu-tavolo.js';
+import { CAPITOLI_GUIDA } from './guida.js';
+import { apriMenuTavolo, apriFoglioVoce, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo, apriFoglioTv, apriCollegaTv, invitaQuiHTML } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
-import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, ultimoTavolo, setConferma, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
+import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, ultimoTavolo, setConferma, suoni, setSuoni, setVoceQui, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
 import { creaGuardia, daGuardare } from './guardia.js';   // seduto in partita ma su un'altra schermata: «Tocca a te, torna al tavolo»
-import { suona, leggi } from './suoni.js';
+import { suona } from './suoni.js';
+import { vocePerStato, vocePerScene, azzeraVoce, provaVoceQui, cambiaAudio, cambiaPasso, ridaiAudio } from './voce-tavolo.js';
+import './voce.css';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 import { dato } from './dati.js';
 import { connettiProva, CODICE_PROVA } from './prova.js';
@@ -200,7 +203,8 @@ const route = () => {
     if (h[2] === 'computer' && g.stato === 'gioca') return { page: 'menu', view: 'computer', id: h[1] };
     return { page: 'menu', view: 'gioco', id: h[1] };
   }
-  if (['entra', 'mazzo', 'come', 'cammino'].includes(h[0])) return { page: 'menu', view: h[0] };
+  if (h[0] === 'come') return { page: 'menu', view: 'come', capitolo: CAPITOLI_GUIDA.includes(h[1]) ? h[1] : null };   // la guida; #/come/tv scorre al capitolo
+  if (['entra', 'mazzo', 'cammino'].includes(h[0])) return { page: 'menu', view: h[0] };
   if (h[0] === 'classifiche') return { page: 'menu', view: 'classifiche', id: h[1] || null, periodo: h[2] || null, chi: h[3] || null };
   if (h[0] === 'sfida') return { page: 'menu', view: h[0] };
   // l'account (G27): Accedi, Registrati, i link delle email, il Profilo; #/account[/…] è la strada di prima
@@ -210,6 +214,7 @@ const route = () => {
   if (h[0] === 'account') return rottaVecchiaAccount(h[1] || null);
   // G26 (abbina.js): la TV aspetta il capotavola con un codice di 4 lettere; il telefono che inquadra il QR della TV
   if (h[0] === 'abbina') return { page: 'abbina' };
+  if (h[0] === 'sulla-tv') return { page: 'menu', view: 'sulla-tv' };   // «Gioca sulla TV» (sulla-tv.js); desco.games/tv porta qui
   if (h[0] === 'collega' && CODICE_TV_RE.test(h[1] || '')) return { page: 'menu', view: 'collega', code: h[1] };
   if (h[0] === 'testi' && ['privacy', 'termini'].includes(h[1])) return { page: 'menu', view: 'testi', id: h[1] };
   if (h[0] === 'leghe' && h[1] === 'come') return { page: 'menu', view: 'leghe-come', passo: Math.min(4, Math.max(1, Number(h[2]) || 1)) };   // le schermate che spiegano le leghe
@@ -227,7 +232,7 @@ function paint(key, html, moving = false){
     adattaColonne(app);   // prima del movimento: le carte volano verso le misure finali
     adattaFine(app);
     // la scena prima del movimento: il suo posto si sceglie sulle posizioni finali (durante il volo le carte sono altrove)
-    if (moving && !introAperta()) scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown) });
+    if (moving && !introAperta()) scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown), voce: diScena });
     if (moving) play(app, before);
     return;
   }
@@ -247,7 +252,7 @@ function paint(key, html, moving = false){
   adattaFine(app);
   if (moving && fresh) play(app, null, { deal: true });
   // scene degli eventi (13 §5): su una schermata nuova gli eventi già successi si segnano come visti, senza scena
-  const avvio = () => scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown) });
+  const avvio = () => scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown), voce: diScena });
   // la prima partita di un gioco di Natale sulla TV: prima il nome e chi si siede (intro.js), poi le scene d'inizio
   if (comincia && key === 'tv-gioco' && UI[shown.table.game]?.arena && apriIntro(shown, { nome: gameInfo(shown.table.game)?.name,
     modo: nomeRegolamento(GAMES[shown.table.game]?.rules, shown.table.options), dopo: () => { if (app.querySelector('.tv-gioco')) avvio(); } })) return;
@@ -260,6 +265,7 @@ function paint(key, html, moving = false){
  *  lo spazio dell'ultimo. */
 const contaPartite = spazioScene();
 let spazio = '';
+const diScena = (scene) => vocePerScene(shown, scene);   // la targa si vede e si sente insieme (voce-tavolo.js)
 const partitaDi = (st) => (st ? spazio : '');
 /** Al telefono, quando la partita è anche sulla TV (trasmessa o collegata in modo TV), le scene si fermano al livello 2. */
 const ridotta = () => { const r = route(); return r.page === 'telefono' && !!r.code && (onAir(r.code) || (modoTavolo(r.code, shown) === 'tv' && shown?.table?.tv > 0)); };
@@ -283,6 +289,9 @@ avviaRicevitoreCast();   // solo sulla TV che apre /?ricevitore=cast (Chromecast
 
 // ---------- menu ----------
 function renderMenu(r){
+  // la TV (il browser di una smart TV o della Fire TV Stick) non mostra il menu: va subito a «Collega questa TV»
+  // (richiesta di Sergio del 22/12). Non il ricevitore Cast, che aspetta il codice del tavolo dal telefono.
+  if (tvDaCollegare(r)) return void openTable(null, { schermo: true }).catch(() => {});
   if (r.view === 'collega') return paint(`menu:collega:${r.code}`, collegaHTML(r.code));
   // le leghe (leghe.js) arrivano dalla rete: quando ci sono si ridisegna la stessa pagina, se è ancora quella
   // sul computer (lato.js, proposta B del 19/12): il menu a sinistra dentro ogni pagina del menu; mai sulla TV
@@ -340,8 +349,8 @@ const tavoloVuoto = (st) => !!st?.me?.capo && st.table.phase === 'salotto' && !s
 const catalogo = () => '#/gioca';
 
 // ---------- tavolo: comune ----------
-/** I suoni di uno stato disegnato (suoni.js): la nota di fine partita, una volta, sul telefono; sulla TV la voce che chiama il
- *  numero della Tombola appena uscito e i premi. Mai sul primo stato dopo il collegamento: chi apre la pagina non ha visto cambiare niente. */
+/** I suoni di uno stato disegnato (suoni.js): la nota di fine partita, una volta, sul telefono; sulla TV la voce
+ *  narrante e gli effetti. Mai sul primo stato dopo il collegamento: chi apre la pagina non ha visto cambiare niente. */
 const visto = { fase: undefined, st: null };
 function suoniDelloStato(st){
   const tel = route().page === 'telefono', fase = st.table.phase;
@@ -351,11 +360,7 @@ function suoniDelloStato(st){
     const vincono = postiVincitori(st);
     if (vincono.length && (!tel || vincono.includes(st.me?.seat))) coriandoli({ pezzi: tel ? 14 : 24 });
   }
-  // la Tombola dice che cosa è cambiato: il numero con la sua figura, chi l'ha scelto, i premi (games/tombola/ui.js, annuncio)
-  if (!tel && st.table.game === 'tombola' && visto.st?.table.game === 'tombola' && voce()){
-    const frase = tombolaUI.annuncio(st, visto.st);
-    if (frase) leggi(frase);
-  }
+  vocePerStato(st, { tv: !tel });   // la voce narrante e gli effetti della TV (voce-tavolo.js)
   visto.fase = fase; visto.st = st;
 }
 /** Uno stato (o un fotogramma) della coda diventa quello sullo schermo (coda.js). */
@@ -445,6 +450,7 @@ function follow(st){
       }
     }
   }
+  ridaiAudio(st, (m) => conn?.send(m));   // le impostazioni della voce che questo telefono ricorda
   lastPhase = st.table.phase;
   // mazzo sigillato (controlla.js): al «Via!» il proprio numero per il mazzo; in partita le carte della propria mano
   rispondi(st, (m) => conn?.send(m));
@@ -459,8 +465,9 @@ function follow(st){
  *  o con un errore (onError, CODICI_COLLEGA). Chi non è capotavola non può: lo si dice e basta. */
 function collegaInAttesa(st){
   if (!collega || collega.mandato || !st.me || route().code !== collega.code) return;
-  if (!st.me.capo){ collega = null; return mostraErrore('Solo chi ha aperto il tavolo collega la TV.'); }
+  if (!st.me.capo){ const attesa = collega.attesa; collega = null; if (attesa){ tvInAttesa(null); return; } return mostraErrore('Solo chi ha aperto il tavolo collega la TV.'); }
   collega.mandato = true;
+  tvInAttesa(null);
   collegaTv((m) => conn?.send(m), collega.schermo);
 }
 /** I messaggi del tavolo che non sono stati né errori (net.js, onAltro): la TV abbinata. */
@@ -478,9 +485,22 @@ function collegaHTML(schermo){
     setTimeout(() => go(`#/t/${t.codice}`));
     return `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Un momento…</p></div>`;
   }
-  return `<div class="pagina entra"><header class="barra"><a class="tondo tondo-barra" href="#/" data-nav aria-label="Indietro"><span class="tondo-ico">${ICON.indietro}</span></a><h1 class="barra-titolo">Collega la TV</h1></header>
-    <main class="contenuto stretto"><p class="conto-perche"><b>Apri prima un tavolo.</b> Poi tocca «Collega la TV», poi «La TV mostra un codice?», e scrivi il codice ${schermo}.</p>
-    <a class="bt" href="#/gioca" data-nav>${ICON.gioca}<span>Gioca</span></a></main></div>`;
+  // nessun tavolo aperto (22/12): la TV aspetta e il telefono sceglie il gioco; il tavolo che apre va sulla TV da solo
+  tvInAttesa(schermo);
+  setTimeout(() => { go('#/gioca'); avviso('Scegli il gioco: il tavolo va sulla TV'); });
+  return `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Un momento…</p></div>`;
+}
+/** Il codice della TV inquadrata prima di aprire un tavolo: vale 10 minuti come il codice (VITA_CODICE_MS) e resta
+ *  anche se la pagina si ricarica (entrata con l'account). tvInAttesa() lo legge, tvInAttesa(codice) lo scrive,
+ *  tvInAttesa(null) lo toglie. */
+function tvInAttesa(schermo){
+  const k = 'desco.tvAttesa';
+  try {
+    if (schermo === null) return void sessionStorage.removeItem(k);
+    if (schermo) return void sessionStorage.setItem(k, JSON.stringify({ schermo, scade: Date.now() + VITA_CODICE_MS }));
+    const t = JSON.parse(sessionStorage.getItem(k) || 'null');
+    return t && CODICE_TV_RE.test(t.schermo) && t.scade > Date.now() ? t : null;
+  } catch { return null; }
 }
 /** Riprendi il tuo posto (backlog 11), sul telefono nuovo: il capotavola ha detto sì, ci si presenta con la propria
  *  chiave (che ora apre il posto) e senza nome (il posto tiene il suo); no, o il posto è tornato collegato: lo si dice.
@@ -529,9 +549,11 @@ function enter(r){
   document.getElementById('aiuto-tv')?.close?.();
   chiudiFogli();
   chiudiIntro();
-  azzeraScene();
+  azzeraScene(); azzeraVoce();
   soloRifiutato = '';
   if (collega && (r.page !== 'telefono' || r.code !== collega.code)) collega = null;
+  // la TV inquadrata prima di aprire un tavolo (collegaHTML): il primo tavolo in cui questo telefono è capotavola
+  if (!collega && r.page === 'telefono' && r.code && !r.prova && !r.casa){ const t = tvInAttesa(); if (t) collega = { schermo: t.schermo, code: r.code, mandato: false, attesa: true }; }
   if (r.page !== 'abbina') fermaAbbina();
   if (r.page === 'abbina'){
     // G26: la TV con il codice di abbinamento (abbina.js); passa al tavolo quando il capotavola scrive il codice
@@ -555,6 +577,7 @@ function enter(r){
     sveglia.vuoi(false);
     renderMenu(r);
     scrollTo(0, 0);
+    if (r.capitolo) document.getElementById(`guida-${r.capitolo}`)?.scrollIntoView();   // un capitolo della guida (guida.js)
     if (contro) apriContro(contro, 'computer');
     return;
   }
@@ -563,7 +586,7 @@ function enter(r){
   if (r.prova){
     // niente rete e niente ricordi: il tavolo del giro di prova non è un tavolo vero
     conn = connettiProva({ games: GAMES, gioco: r.prova, prova: PROVE[r.prova], ui: UI[r.prova], nome: savedName() || 'Tu', animale: savedAnimale(), titolo: gameInfo(r.prova)?.name,
-      onState: (st, o) => { if (o?.daCapo){ coda.svuota(); gesti.azzera(); sel = null; azzeraScene(); } follow(st); },
+      onState: (st, o) => { if (o?.daCapo){ coda.svuota(); gesti.azzera(); sel = null; azzeraScene(); azzeraVoce(); } follow(st); },
       onError: (e) => { gesti.errore(); turno.giocata(false); mostraErrore(e.msg || 'Ora non si può.'); },
       esci: () => go(`#/gioco/${r.prova}`), gioca: () => { go(`#/gioco/${r.prova}`); setTimeout(() => scegliModo(r.prova, { scheda: true })); } });
     return render();
@@ -648,7 +671,7 @@ function renderPhone(r, st){
   if (st.me.seat == null && st.table.phase !== 'salotto') return paint('aspetta', aspettaHTML(r, st, g, { bars }));
   if (scambio && !(st.me.capo && st.table.phase === 'salotto' && st.table.coppie)) scambio = null;   // le coppie non si scambiano più
   if (st.table.phase === 'salotto' || !ui || !st.view){
-    return paint('salotto', lobbyHTML(r, st, g, { bars, modo: modoTavolo(r.code, st), contro: controTavolo(r.code), livello: livelloComputer(st.table.game), lega: rigaLegaHTML(st), tondoLega: haLeghe(), scambio }));
+    return paint('salotto', lobbyHTML(r, st, g, { bars, modo: modoTavolo(r.code, st), contro: controTavolo(r.code), livello: livelloComputer(st.table.game), lega: rigaLegaHTML(st), tondoLega: haLeghe(), scambio, invito: schermoLargo() ? invitaQuiHTML(r.code) : '' }));
   }
   paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st), festa: r.prova ? '' : festaHTML(registraCammino(st, ricordo)) + descoinFineHTML(st) + invitoAccountHTML(st) }), true);
   if (!r.prova) suggerisciPosti(app, avviso);   // posti compatti (G22): la prima volta, «Tocca un nome…»
@@ -671,6 +694,9 @@ function apriContro(id, contro){
 /** «Fai un giro di prova» nel foglio delle regole: sul telefono e sul computer in un'altra scheda (chi è seduto non
  *  lascia il tavolo); sulla TV e dentro un giro di prova non c'è. */
 const provaNelFoglio = () => { const r = route(); return r.page === 'tv' || r.prova ? false : 'nuova'; };
+/** Questo schermo è il browser di una TV sull'Inizio o su «Gioca sulla TV»: la TV va al tavolo (#/abbina o il suo
+ *  tavolo) e non mostra il menu. Il ricevitore Cast resta fermo ad aspettare il codice. */
+const tvDaCollegare = (r) => schermoTV() && document.documentElement.dataset.ricevitore !== '1' && ['inizio', 'sulla-tv'].includes(r.view);
 /** G26: la TV si abbina con il suo codice (la apre il capotavola, con l'apertura per account accesa). */
 const abbinaTv = () => tavoliConAccount() && !!shown?.me?.capo && route().page === 'telefono' && !route().casa && !route().prova;
 /** Quello che serve ai fogli del tavolo. */
@@ -734,7 +760,7 @@ function esciDavvero(){
  *  collegato, e su quella pagina non c'è «Le mie carte». In partita il posto resta: il foglio lo spiega. */
 function specchio(code){
   if (inPartita()) return castHelp(code);
-  document.getElementById('aiuto-tv')?.close();
+  document.getElementById('aiuto-tv')?.close(); document.getElementById('foglio-collega')?.close();
   if (route().page === 'telefono' && route().code === code && shown?.me && conn){
     return link === 'ok' ? lascia(`#/tv/${code}`, { conferma: true }) : mostraErrore(NON_RISPONDE);
   }
@@ -797,6 +823,18 @@ document.addEventListener('change', (e) => {
   const action = uiSeduto()?.campo?.(shown, app);
   if (action) inviaMossa(action);
 });
+/** I cursori di «Voce e ritmo» (foglio-voce.js): il numero segue il dito, il tavolo lo sa quando il dito si alza. */
+document.addEventListener('input', (e) => {
+  const c = e.target.closest?.('input[data-volume]');
+  if (!c) return;
+  c.closest('dialog').dataset.muove = '1'; c.parentElement.querySelector('output').textContent = c.value;
+});
+document.addEventListener('change', (e) => {
+  const c = e.target.closest?.('input[data-volume]');
+  if (!c) return;
+  delete c.closest('dialog').dataset.muove;
+  if (conn && shown?.me?.capo) cambiaAudio({ [c.dataset.volume]: Number(c.value) }, shown, (m) => conn.send(m));
+});
 /** «Invio» in un campo del gioco: si passa al campo dopo (sull'ultimo la tastiera si chiude). */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || !e.target.matches?.('input[data-campo]')) return;
@@ -822,7 +860,13 @@ document.addEventListener('click', (e) => {
   const ix = e.target.closest('[data-indici]');
   if (ix){ setIndici(ix.dataset.indici); return refresh(); }
   const salta = e.target.closest('[data-salta]');
-  if (salta){ document.getElementById(salta.dataset.salta)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (salta){
+    e.preventDefault();
+    const dove = document.getElementById(salta.dataset.salta);
+    dove?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    if (!e.detail) dove?.querySelector('a, button')?.focus({ preventScroll: true });   // dalla tastiera o dal telecomando
+    return;
+  }
   // «Che gioco?»: il tocco sul gioco apre il foglio «Come giocate a …?» (Home ripensata del 07/12)
   const gi = e.target.closest('a.gioco');
   const nuova = e.metaKey || e.ctrlKey || e.shiftKey;
@@ -845,7 +889,7 @@ document.addEventListener('click', (e) => {
   // sfida del giorno (G14): un tavolo da soli contro il computer; il tavolo mette gioco, regole e computer del giorno
   if (act === 'sfida-gioca') return openTable({ game: a.dataset.gioco, contro: 'computer', sfida: true });
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
-  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni' && act !== 'tovaglia') chiudiPiano(document.getElementById('menu-tavolo'));
+  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni' && act !== 'voce-qui' && act !== 'tovaglia') chiudiPiano(document.getElementById('menu-tavolo'));
   if (a.closest('#foglio-tv')) chiudiPiano(document.getElementById('foglio-tv'));
   switch (act){
     case 'filtro': return filtraCatalogo(a);
@@ -874,8 +918,9 @@ document.addEventListener('click', (e) => {
     case 'cambia-gioco': return apriCambiaGioco(ctxTavolo());
     case 'come-tv': return castHelp(r.code);
     case 'cast':
-      // «Collega la TV» trasmette subito (Chromecast, richiesta dell'utente del 20/12): il codice della TV (G26) è
-      // solo una strada in più, nell'aiuto alla trasmissione («La TV mostra un codice?»)
+      // «Collega la TV» (22/12, Sergio): non tutte le TV hanno un browser, quindi il foglio offre le due strade, la
+      // trasmissione (Chromecast, AirPlay) e la TV con il browser (desco.games/tv, QR o codice). Dal foglio, «Trasmetti».
+      if (abbinaTv() && !a.closest('#foglio-collega')) return apriCollegaTv(r.code);
       chiudiPiano(document.getElementById('foglio-collega'));
       return castTo(r.code);
     case 'codice-tv': document.getElementById('aiuto-tv')?.close(); return apriCollegaTv(r.code);
@@ -898,7 +943,7 @@ document.addEventListener('click', (e) => {
     // «Dove si vede il tavolo»: la TV prova subito a collegarsi (il tocco è il gesto che il browser chiede)
     case 'dove':
       memo.set(`desco.modo.${r.code}`, a.dataset.val === 'tv' ? 'tv' : 'telefoni');
-      if (a.dataset.val === 'tv' && !(shown?.table.tv > 0)) castTo(r.code);
+      if (a.dataset.val === 'tv' && !(shown?.table.tv > 0)){ if (abbinaTv()) apriCollegaTv(r.code); else castTo(r.code); }
       return render();
     // computer al posto di chi manca (G13): lo sceglie il capotavola nel salotto
     case 'sostituto': if (conn && shown?.me?.capo) conn.send({ t: 'sostituto', si: a.dataset.val === 'si' }); return;
@@ -927,6 +972,16 @@ document.addEventListener('click', (e) => {
     case 'conferma-si': return confermato();
     case 'conferma': setConferma(a.dataset.val); return aggiornaMenuTavolo(ctxTavolo());
     case 'suoni': setSuoni(a.dataset.val === 'si'); suona('carta', suoni); return aggiornaMenuTavolo(ctxTavolo());
+    // voce e ritmo (foglio-voce.js): le manda il capotavola e il suo telefono le ricorda
+    case 'foglio-voce': return apriFoglioVoce(ctxTavolo());
+    case 'voce-qui': setVoceQui(a.dataset.val === 'si'); if (a.dataset.val === 'si' && shown) provaVoceQui(shown); return aggiornaMenuTavolo(ctxTavolo());
+    case 'voce-passo': if (conn && shown?.me?.capo) cambiaPasso(Number(a.dataset.val), shown, (m) => conn.send(m)); return;
+    case 'voce-pausa': if (conn && shown?.me?.capo) conn.send({ t: 'pausa', si: a.dataset.val === 'si' }); return;
+    case 'voce-tavolo': if (conn && shown?.me?.capo) cambiaAudio({ voce: a.dataset.val === 'si' }, shown, (m) => conn.send(m)); return;
+    case 'voce-livello': if (conn && shown?.me?.capo) cambiaAudio({ livello: a.dataset.val }, shown, (m) => conn.send(m)); return;
+    case 'voce-stile': if (conn && shown?.me?.capo) cambiaAudio({ stile: a.dataset.val }, shown, (m) => conn.send(m)); return;
+    // «Ascolta»: parla la TV; senza una TV parla questo telefono
+    case 'prova-voce': if (!conn || !shown?.me?.capo) return; return shown.table.tv > 0 ? conn.send({ t: 'prova-voce' }) : void provaVoceQui(shown);
     case 'silenzioso': setSilenzioso(a.dataset.val === 'si'); return aggiornaMenuTavolo(ctxTavolo());
     case 'condividi': return condividi(a.dataset.code || r.code);
     case 'invita': return apriInvita(a.dataset.code || r.code);
@@ -1064,9 +1119,11 @@ document.addEventListener('submit', (e) => {
   if (f.dataset.form === 'codice' || f.dataset.form === 'codice-tv'){
     const code = f.elements.code.value.trim().toUpperCase();
     if (CODE_RE.test(code)) return go(f.dataset.form === 'codice-tv' ? `#/tv/${code}` : `#/t/${code}`);
+    // 4 lettere: il codice che mostra una TV («Collega questa TV», abbina.js) scritto dal telefono
+    if (f.dataset.form === 'codice' && CODICE_TV_RE.test(code)) return go(`#/collega/${code}`);
     if (/O/.test(code)) return err('Nei codici non c’è la lettera O. Forse è una Q?');
     if (/I/.test(code)) return err('Nei codici non c’è la lettera I. Forse è una J o una L?');
-    return err('Il codice ha 5 lettere, per esempio ABCDE.');
+    return err(f.dataset.form === 'codice' ? 'Il codice del tavolo ha 5 lettere, quello della TV 4.' : 'Il codice ha 5 lettere, per esempio ABCDE.');
   }
   if (f.dataset.form === 'nome'){
     const name = f.elements.name.value.trim();
@@ -1097,7 +1154,7 @@ document.addEventListener('submit', (e) => {
 const nelCampo = (e) => e.target.matches?.('select, textarea') || (e.target.matches?.('input') && (/Left|Right/.test(e.key) || !e.target.matches('.caselle input')));
 addEventListener('keydown', (e) => {
   if (route().page !== 'menu' || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || nelCampo(e) || document.querySelector('dialog[open]')) return;
-  const items = [...app.querySelectorAll('[data-nav], .modo-scelta, .mazzo-scelta, .pillola, .chip, button.btn, button.bt, .caselle input')].filter((el) => el.offsetParent);
+  const items = [...app.querySelectorAll('[data-nav], [data-salta], .modo-scelta, .mazzo-scelta, .pillola, .chip, button.btn, button.bt, .caselle input')].filter((el) => el.offsetParent);
   if (!items.length) return;
   const i = items.indexOf(document.activeElement), d = /Down|Right/.test(e.key) ? 1 : -1;
   items[(i < 0 ? (d > 0 ? 0 : items.length - 1) : (i + d + items.length) % items.length)].focus();

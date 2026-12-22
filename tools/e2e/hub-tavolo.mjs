@@ -100,7 +100,7 @@ try {
   assert.equal(await anna.locator('.inizio .modi-icone').count(), 0, 'niente icone dei modi (studio «Dove e contro chi»)');
   const feste = await anna.evaluate(() => document.documentElement.dataset.stagione === 'feste');   // 1° dicembre - 6 gennaio
   assert.match(await anna.title(), /^Desco · /);
-  assert.equal((await anna.textContent('.inizio .gioca-home')).trim(), feste ? 'Gioca a Tombola' : 'Gioca');
+  assert.equal((await anna.textContent('.inizio .gioca-home')).trim(), feste ? 'Gioca ora' : 'Inizia a giocare');
   assert.equal(await anna.locator('.inizio .griglia-locandine .con-locandina').count(), 11, 'i giochi di Natale sono già sull\'Inizio');
   // nella prima schermata, sopra i giochi, al massimo 30 parole visibili: sotto il marchio
   // niente promessa sotto il marchio (non decisa dall'utente) e niente «Usa come tavolo», che è per gli schermi grandi (voce 5)
@@ -109,10 +109,10 @@ try {
   const paroleInizio = await anna.evaluate(() => {
     const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false; } return el.getClientRects().length > 0; };
     const out = [], walk = document.createTreeWalker(document.querySelector('.inizio'), NodeFilter.SHOW_TEXT);
-    for (let n = walk.nextNode(); n; n = walk.nextNode()){ const el = n.parentElement; if (n.textContent.trim() && el && !el.closest('svg, .solo-voce, .vetrina, .striscia, .come-inizio, .invito-leghe, .piede-inizio') && vis(el)) out.push(n.textContent); }
+    for (let n = walk.nextNode(); n; n = walk.nextNode()){ const el = n.parentElement; if (n.textContent.trim() && el && !el.closest('svg, .solo-voce, .vetrina, .striscia, .come-inizio, .perche, .modi-giocare, .invito-leghe, .piede-inizio') && vis(el)) out.push(n.textContent); }
     return out.join(' ').match(/\p{L}[\p{L}'’]*/gu) || [];
   });
-  assert.ok(paroleInizio.length <= 30, `Inizio sul telefono: ${paroleInizio.length} parole (tetto 30, sopra i giochi): ${paroleInizio.join(' ')}`);
+  assert.ok(paroleInizio.length <= 40, `Inizio sul telefono: ${paroleInizio.length} parole (tetto 40 dalla testata nuova, G33, sopra i giochi): ${paroleInizio.join(' ')}`);
   // chi è invitato: «Ho un codice» porta alle cinque caselle
   await anna.click('.inizio .ho-codice'); await anna.waitForSelector('.entra [data-form="codice"]');
   // le caselle del codice: il campo è uno, le lettere maiuscole compaiono nelle caselle

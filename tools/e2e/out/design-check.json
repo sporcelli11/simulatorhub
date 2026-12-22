@@ -1,0 +1,1598 @@
+[
+ {
+  "pagina": "inizio",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "testo tagliato: «Backgammon» (a.gioco.con-locandina > span.gioco-corpo > h3.gioco-nome)"
+  ]
+ },
+ {
+  "pagina": "catalogo",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "categoria",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "natale",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "scheda",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "foglio-modi",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "regole",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "entra",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "mazzo",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "come",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-apre",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-entra",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-capo",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "testi sovrapposti 12×6: «Collega la TV» e «Via!»"
+  ]
+ },
+ {
+  "pagina": "menu-tavolo",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-nome",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole-capo",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-computer",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-giochi",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "conferma-esci",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-ospite",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-telefoni",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-invita",
+  "misura": "360x640",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "inizio",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "testo tagliato: «Backgammon» (a.gioco.con-locandina > span.gioco-corpo > h3.gioco-nome)"
+  ]
+ },
+ {
+  "pagina": "catalogo",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "categoria",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "natale",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "scheda",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "foglio-modi",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "regole",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "entra",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "mazzo",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "come",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-apre",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-entra",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-capo",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "menu-tavolo",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-nome",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole-capo",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-computer",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-giochi",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "conferma-esci",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-ospite",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-telefoni",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-invita",
+  "misura": "412x915",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "inizio",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "catalogo",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "categoria",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "natale",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "scheda",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)",
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "foglio-modi",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)",
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "regole",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "entra",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "mazzo",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "come",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "nome-apre",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-entra",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-capo",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "menu-tavolo",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-nome",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole-capo",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-computer",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-giochi",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "conferma-esci",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-ospite",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "tv-attesa",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-telefoni",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-invita",
+  "misura": "1366x768",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "inizio",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "catalogo",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "categoria",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "natale",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "scheda",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "foglio-modi",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "regole",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "entra",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "mazzo",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "come",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-apre",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-entra",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-capo",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "menu-tavolo",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-nome",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole-capo",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-computer",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-giochi",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "conferma-esci",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-ospite",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "tv-attesa",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "tv",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-telefoni",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-invita",
+  "misura": "1920x1080",
+  "stagione": "feste",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "inizio",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "testo tagliato: «Backgammon» (a.gioco.con-locandina > span.gioco-corpo > h3.gioco-nome)"
+  ]
+ },
+ {
+  "pagina": "catalogo",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "categoria",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "natale",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "scheda",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "foglio-modi",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "regole",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "entra",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "mazzo",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "come",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-apre",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-entra",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-capo",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "testi sovrapposti 12×6: «Collega la TV» e «Via!»"
+  ]
+ },
+ {
+  "pagina": "menu-tavolo",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-nome",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole-capo",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-computer",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-giochi",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "conferma-esci",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-ospite",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-telefoni",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-invita",
+  "misura": "360x640",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "inizio",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "testo tagliato: «Backgammon» (a.gioco.con-locandina > span.gioco-corpo > h3.gioco-nome)"
+  ]
+ },
+ {
+  "pagina": "catalogo",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "categoria",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "natale",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "scheda",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "foglio-modi",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "regole",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "entra",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "mazzo",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "come",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-apre",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-entra",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-capo",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "menu-tavolo",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-nome",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole-capo",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-computer",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-giochi",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "conferma-esci",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-ospite",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-telefoni",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-invita",
+  "misura": "412x915",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "inizio",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "catalogo",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "categoria",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "natale",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "scheda",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)",
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "foglio-modi",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)",
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "regole",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "entra",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "mazzo",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "come",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "bersaglio 240×40 < 44: «Inizio» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Tutti i giochi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Gioca sulla TV» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Natale» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In due» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «In tanti» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Veloci» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «I tuoi progressi» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Leghe tra amici» (aside.lato > nav.lato-nav > a.lato-voce)",
+   "bersaglio 240×40 < 44: «Guida» (aside.lato > nav.lato-nav > a.lato-voce.su)",
+   "bersaglio 232×40 < 44: «Codice del tavolo, cinque lettere» (div.codice-riga > div.caselle > input)"
+  ]
+ },
+ {
+  "pagina": "nome-apre",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-entra",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-capo",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "menu-tavolo",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-nome",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole-capo",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-computer",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-giochi",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "conferma-esci",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-ospite",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "tv-attesa",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-telefoni",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-invita",
+  "misura": "1366x768",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "inizio",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "catalogo",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "categoria",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "natale",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "scheda",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "foglio-modi",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": [
+   "icona fuori dal vocabolario dei valori: bot «Anche da soli» (ul.dati-riga.dati.dati-etichette > li > span.dato)"
+  ]
+ },
+ {
+  "pagina": "regole",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "entra",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "mazzo",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "come",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-apre",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "nome-entra",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-capo",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "menu-tavolo",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-nome",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-regole-capo",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-computer",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-giochi",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "conferma-esci",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-ospite",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "tv-attesa",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "tv",
+  "problemi": []
+ },
+ {
+  "pagina": "salotto-telefoni",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ },
+ {
+  "pagina": "foglio-invita",
+  "misura": "1920x1080",
+  "stagione": "estate",
+  "schermo": "telefono",
+  "problemi": []
+ }
+]

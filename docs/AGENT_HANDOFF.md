@@ -3206,15 +3206,55 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   volte in 10 minuti); il service worker richiede i file al server. Prova: `npm run e2e:pubblicazione`. Regola: dopo una
   pubblicazione si aspetta che «Workers Builds: simulatorhub» sia finito e si apre il sito; le correzioni si raccolgono.
 
-- Passo 159 (22/12). **Nuovo piano editoriale** (punto 9 di «Desco, full product refresh», Sergio): `docs/campagna/piano-editoriale-22-12.md`,
+- Passo 151 (22/12). **Gioca sulla TV, dal telefono, per ogni TV** (richiesta di Sergio del 22/12; precisazione: molte
+  TV non hanno un browser, nessuna strada unica). «Collega la TV» apre un foglio con due strade: «Trasmetti» (Chromecast
+  dove il browser sa trasmettere; AirPlay spiegato sull'iPhone) e «TV con il browser» (desco.games/tv, QR o codice di 4
+  lettere). Pagina nuova «Gioca sulla TV» (`apps/hub/src/sulla-tv.js`, `#/sulla-tv`, `desco.games/tv` scritta da
+  `pagine.js`, nella sitemap): tre passi, una strada per tipo di TV, domande su rete e TV vecchie. Sull'Inizio un tondo con
+  la TV in alto e l'invito «Gioca sulla TV» prima di «Come funziona»; voce nel menu del computer e in «Come funziona».
+  Sulla TV (schermoTV) l'Inizio e /tv vanno subito a «Collega questa TV» (QR + codice), mai il menu; la TV non dice più
+  «trasmetti lo schermo alla TV». «Ho un codice» accetta anche il codice di 4 lettere della TV. Il QR inquadrato senza un
+  tavolo aperto porta a «Scegli il gioco» e il tavolo va sulla TV da solo (`tvInAttesa`, 10 minuti). Matrice:
+  `docs/gaming-hub/ricerca/tv-compatibilita.md`. Prove: unità, `hub-account.mjs` (Samsung simulata, QR senza tavolo,
+  guida), `e2e:sito`; TV in Chromium 94 vero (tavolo, QR, un telefono che entra). Non provati: TV vere, Fire TV, Chromecast
+  dopo la pubblicazione del ricevitore, iPhone.
+  Alle 18:12, con il sì di Sergio, anche AirPlay in evidenza su iPhone e Mac (blocco «AirPlay» con «Mostra il tavolo»).
+  **Attenzione**: lo stesso commit mandato insieme al ramo pubblicato, a `main` e al ramo di lavoro è stato costruito da
+  Workers Builds solo come anteprima del ramo di lavoro e il sito NON si è aggiornato (desco.games/tv dava 404). Si manda
+  prima il ramo pubblicato, si aspetta la build «simulatorhub» (non «previews»), poi gli altri rami.
+  Sera: prove con i motori delle TV **sul sito vero** (Chromium 56→120 con la firma di Samsung, LG e Fire TV): dal 2022
+  in poi pagina, QR, codice, collegamento e partita vanno; 2018-2021 «browser troppo vecchio». Dettagli, strumento
+  (`tools/e2e/tv-sito-vero.mjs`) e servizi con TV vere: `tv-compatibilita.md` §4b. Aperto per Sergio: TV del 2021
+  (build per chrome76), un servizio con TV vere (Samsung Remote Test Lab gratis, Muvi 29 $/ora).
+  TV del 2021 (sì di Sergio): build `['es2022', 'chrome76']`, gap dei flex e `replaceChildren` in browser-aggiunte.js,
+  carattere del sistema prima di Chromium 79 (`tv-compatibilita.md` §4b). Prove: unità, hub-account, e2e:sito, 5 giochi,
+  TV 85/94 con Briscola e Scopa, rete con 108, Briscola e Scopa con la TV in 76 e 79.
+
+- Passo 159 (20/12 sera, unito il 22/12). **Burraco sul telefono come le app di Burraco** (richiesta di Sergio: «lo stesso wireframe
+  di Burraco Online, con la grafica di Desco»). In verticale: avversari sopra, fascia del centro con mazzo a sinistra,
+  scarti aperti e pozzetti a destra, la tua parte sotto, poi la mano; niente scorre. I giochi calati sono colonne
+  (`apps/hub/src/colonne.js`, tornato in uso con `data-colonne="62"`); quando non stanno, i più lunghi si chiudono a
+  mazzetto (`data-chiudi`, classe `chiusa`: prima e ultima carta, seme e quante) e si aprono toccandoli sopra il
+  tavolo (`sel.x`, `.bu-aperto`). Dopo aver pescato tutto il tavolo è `data-drop="nuovo"`: un tocco ovunque cala (il
+  «+» sul telefono non c'è più; sul computer resta). «Tocca a te» grande e d'oro, pulsa 3 volte, la tua parte si
+  accende; turno degli altri piccolo e spento. Computer e TV invariati. Schermate: `tools/e2e/burraco-telefono.mjs`;
+  pagina per Sergio https://claude.ai/artifact/CthQwogLxQCut5KCMjEThU. Commit 15bf0b2 sul ramo
+  claude/project-thread-0q1jnw, NON pubblicato: aspetta il sì di Sergio. Prova dei gesti (hub-gesti-giochi burraco):
+  le mosse passano, finisce con due 503 dell'API di sviluppo a fine partita (configurazione dell'API, da verificare
+  se c'erano già prima). Non provato su telefono vero né iPhone.
+
+  Pubblicazione: con il sì di Sergio.
+
+- Campagna (22/12). **Nuovo piano editoriale** (punto 9 di «Desco, full product refresh», Sergio): `docs/campagna/piano-editoriale-22-12.md`,
   dal 23/12 al 6/1. Direzione «Stai già giocando»: ogni Reel fa scegliere chi guarda e una partita vera gli risponde. Dieci
   Reel, tre caroselli e dieci storie fatti solo dal gioco vero, senza Higgsfield (Sergio, 22/12), con suoni sintetizzati da noi:
   strumenti in `tools/campagna/nativo/` (registratore al rallentatore, montaggio, tavole), materiali in
   `/mnt/project-files/campagna/piano-22-12/`. Niente è pubblicato. Non cambia né l'app né i giochi, quindi le prove non sono state
   rilanciate. Non verificato: l'audio ascoltato da una persona, una lega vera con gli account accesi, i pezzi visti su un telefono.
-  Il reparto legale ha letto i testi il 22/12 e le correzioni sono dentro. Se cambiano le schermate di Cucù, Tombola e Cavadduzzu i Reel si rigirano.
+  Il reparto legale ha letto i testi il 22/12 e le correzioni sono dentro. La sera stessa, con il sito nuovo pubblicato,
+  otto Reel, caroselli e storie sono stati rifatti con le schermate di adesso e i testi hanno il link di ogni gioco.
 
-- Passo 160 (22/12). **Format sociali dalla ricerca su PartyDuels** (Sergio): `docs/campagna/partyduels/`. Raccolte con Apify 71
+- Campagna (22/12). **Format sociali dalla ricerca su PartyDuels** (Sergio): `docs/campagna/partyduels/`. Raccolte con Apify 71
   pubblicazioni pubbliche (tutto il profilo, che ne ha 17, più i confronti; 0,57 $), ricavati undici format, scritta la strategia «A tavola
   succede sempre» con gli animali di Desco come attori. Fatti tre Reel (N1 in famiglia si gioca dopo cena, N2 che animale sei, N3 la telecronaca di una mano
   di Scopa), un carosello di 8 tavole e cinque sequenze di storie; storyboard di altri sei Reel. Il piano editoriale arriva al 19/1 (§11).
@@ -3222,11 +3262,43 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   l'app non cambia, quindi le prove non sono state rilanciate. **Aperto**: le voci narranti chieste a ElevenLabs sono rimaste in coda; i Reel
   hanno per ora musica, suoni e parole a tempo. Non verificato: l'audio ascoltato da una persona, i pezzi visti su un telefono.
 
-- Passo 161 (22/12). **Voce e occhiolino nei Reel N1, N2, N3** (Sergio): voce «Leo» di Eleven v4 dal connettore Higgsfield (eccezione al «niente
+- Passo 156 (22/12). **Voce e occhiolino nei Reel N1, N2, N3** (Sergio): voce «Leo» di Eleven v4 dal connettore Higgsfield (eccezione al «niente
   Higgsfield», solo per la voce; 9,43 crediti), montaggio riallineato parola per parola, il tavolino di Desco strizza l'occhio alla fine.
   Come si rifà: `tools/campagna/nativo/LEGGIMI.md`, «La voce». Ricerca su PartyDuels corretta dopo la segnalazione di Sergio: i Reel sono 17, i due da
   oltre un milione fanno il 94% delle viste; i format non cambiano. Verificato: volume, lampi, voce ritrascritta dal video finito. **Non verificato**: l'ascolto di
   una persona, i pezzi su un telefono. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.
+
+- Passo 157 (22/12). **Desco si racconta da solo** (Sergio; G33, `docs/gaming-hub/presentazione.md`). Testata nuova («La TV diventa
+  il tavolo da gioco», una famiglia di spalle con TV e telefoni veri che prima inquadra il QR e poi gioca), «Come si gioca» in tre passi con
+  le schermate vere, «Perché Desco», «Si gioca anche così», guida in sei capitoli su `desco.games/guida`, anteprima del link nuova
+  (`anteprime/desco.jpg`). Corretta la barra in alto che a 390 e 360 px usciva dallo schermo (anche sul sito pubblicato). Strumento nuovo:
+  `tools/e2e/foto-racconto.mjs`. Prove: `npm test`, `sito.mjs`, `hub-account.mjs` verdi. **Pubblicato il 22/12 sera con il sì di Sergio.** Non
+  verificato: telefoni e TV veri, una persona che non conosce Desco. Da fare: la guida dal menu «⋯» del tavolo.
+
+- Passo 160 (22/12 sera, pubblicato con il sì di Sergio). **Voce narrante e ritmo della Tombola** (due
+  richieste di Sergio del 22/12). Alla Tombola il capotavola sceglie ogni quanti secondi esce un numero (3-60, di solito 8),
+  prima e durante la partita, e può mettere in pausa; il numero dopo aspetta la fine della chiamata. Narratore comune per
+  26 giochi su 29, con foglio «Voce e ritmo» (secondi, voce, volume, «Ascolta», quanto parla, effetti). Tutto in
+  `docs/gaming-hub/narratore.md`, decisione G34. Prove: `npm test`, `tools/e2e/hub-voce.mjs` con la voce vera.
+  La voce è «Leo», scelta da Sergio: 420 battute in `apps/public/voce/casa-1/` (circa 62 crediti Higgsfield), parole
+  controllate con la trascrizione; filmato e audio mandati a Sergio prima del suo sì.
+  Non provati: TV vere, Chromecast, AirPlay, iPhone.
+
+- Passo 161 (22/12 sera, pubblicato con il sì di Sergio). **Tutte le schermate dopo l'Inizio nello stile nuovo** (Sergio: «ci sono alcune schermate che non
+  hai aggiornato rispetto all'ultima UI UX del sito»). Scena del gioco (`insegna()`) sul tavolo prima del «Via!», nella pagina
+  del nome, in «partita in corso» e nell'attesa; sul computer il tavolo è a due colonne con il QR (`invitaQuiHTML`); tutti i
+  fogli sono verdi; 18 scene nuove per i classici (`locandine-pezzi.js`, `locandine-classiche.js`); Accedi, Registrati,
+  Profilo, Entra e Classifiche in un pannello al centro sul computer; mazzi leggibili; icona del computer in «Questo
+  computer». Tabella in `docs/gaming-hub/sito-natale.md` §I. Sull'Inizio, nelle feste,
+  il pulsante grande è «Gioca ora» e scende alla lista (richiesta di Sergio delle 19:02 UTC); sotto i primi quattro giochi c'è
+  «Altri 7 giochi di Natale». Corretto anche il giro di prova del Burraco sul telefono, fermo al passo 3 sul sito
+  pubblicato (il riquadro copriva le carte perché tutto il tavolo è un punto da toccare: `prova.js`). Rifatte le schermate
+  della guida (`foto-racconto.mjs`). Non provato su telefoni, TV e iPhone veri.
+
+- Passo 152 (22/12, sera). **TV Samsung e LG del 2021 pubblicate** con il sì di Sergio (31e3dda sul ramo pubblicato).
+  Build `chrome76`, controllo della sintassi più largo, `replaceChildren` e spazi dei flex aggiunti da
+  `browser-aggiunte.js`, carattere semplice sotto Chromium 79. Controllato dal vivo su desco.games/tv con Chromium 76
+  (firma Tizen 6) e 79 (firma webOS 6): QR e codice al posto di «Browser troppo vecchio». Non provato su TV vere.
 
 - Passo 162 (22/12, sera). **Tutti i Reel e i caroselli del calendario fino al 19/1** (Sergio: «salvati tutti i reel e continua»): fatti N4 «Tu che
   cosa giochi?», N5 «Chi ha preso il settebello?», N6 «Minuti senza litigare», N7 «La primiera», N8 «Un film o un gioco?», con la voce di Leo (9,43

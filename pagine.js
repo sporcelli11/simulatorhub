@@ -7,11 +7,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CATALOG, giochiDi } from './games/catalog.js';
-import { percorsoGioco, NATALE } from './games/indirizzi.js';
+import { percorsoGioco, NATALE, SULLA_TV, GUIDA } from './games/indirizzi.js';
 import { menuScreen } from './apps/hub/src/menu.js';
 import { cardSymbolsSVG } from './apps/hub/src/cards.js';
 import { SFUMATURE } from './games/mercante-in-rete/figure.js';
-import { TITOLO_HOME, DESCRIZIONE_HOME, TITOLO_NATALE, DESCRIZIONE_NATALE, titoloGioco, descrizioneGioco } from './apps/hub/src/titoli.js';
+import { TITOLO_HOME, DESCRIZIONE_HOME, TITOLO_GUIDA, DESCRIZIONE_GUIDA, TITOLO_NATALE, DESCRIZIONE_NATALE, titoloGioco, descrizioneGioco } from './apps/hub/src/titoli.js';
 
 export const SITO = 'https://desco.games';
 /** Un giorno delle feste: con questa data si disegnano le pagine, così Natale viene prima anche se la build è di marzo. */
@@ -62,16 +62,20 @@ export function pagina(base, { percorso, titolo, descrizione, immagine, testoImm
 export function lePagine(base){
   const natale = giochiDi('natale').filter((g) => g.stato === 'gioca');
   return [
-    ['hub/index.html', pagina(base, { percorso: '/', titolo: TITOLO_HOME, descrizione: DESCRIZIONE_HOME, immagine: '/anteprime/natale.jpg', testoImmagine: 'I giochi di Natale di Desco.', rotta: { view: 'inizio' },
+    ['hub/index.html', pagina(base, { percorso: '/', titolo: TITOLO_HOME, descrizione: DESCRIZIONE_HOME, immagine: '/anteprime/desco.jpg', testoImmagine: 'Una famiglia davanti alla TV gioca a carte con i telefoni.', rotta: { view: 'inizio' },
       dati: [{ '@type': 'WebSite', name: 'Desco', url: `${SITO}/`, inLanguage: 'it', description: DESCRIZIONE_HOME }, elenco(natale, 'Giochi di Natale')] })],
     [`${NATALE.slice(1)}.html`, pagina(base, { percorso: NATALE, titolo: TITOLO_NATALE, descrizione: DESCRIZIONE_NATALE(), immagine: '/anteprime/natale.jpg', testoImmagine: 'I giochi di Natale di Desco.', rotta: { view: 'gioca', f: 'natale' },
       dati: [elenco(natale, 'Giochi di Natale'), briciole(['Desco', '/'], ['Giochi di Natale', NATALE])] })],
+    [`${SULLA_TV.slice(1)}.html`, pagina(base, { percorso: SULLA_TV, titolo: 'Gioca sulla TV · Desco', descrizione: 'Il tavolo sulla TV e le carte sul telefono: come collegare Chromecast, smart TV Samsung e LG, Fire TV Stick, Apple TV o un computer.', immagine: '/anteprime/desco.jpg', testoImmagine: 'Una famiglia davanti alla TV gioca a carte con i telefoni.', rotta: { view: 'sulla-tv' },
+      dati: [briciole(['Desco', '/'], ['Gioca sulla TV', SULLA_TV])] })],
+    [`${GUIDA.slice(1)}.html`, pagina(base, { percorso: GUIDA, titolo: TITOLO_GUIDA, descrizione: DESCRIZIONE_GUIDA, immagine: '/anteprime/desco.jpg', testoImmagine: 'Come si gioca a Desco.', rotta: { view: 'come' },
+      dati: [briciole(['Desco', '/'], ['Guida', GUIDA])] })],
     ...pronti().map((g) => [`${percorsoGioco(g.id).slice(1)}.html`, pagina(base, { percorso: percorsoGioco(g.id), titolo: titoloGioco(g), descrizione: descrizioneGioco(g), immagine: `/anteprime${percorsoGioco(g.id)}.jpg`, testoImmagine: `${g.name} su Desco.`, rotta: { view: 'gioco', id: g.id },
       dati: [datiGioco(g), briciole(['Desco', '/'], ...(g.categoria === 'natale' ? [['Giochi di Natale', NATALE]] : []), [g.name, percorsoGioco(g.id)])] })]),
   ];
 }
 export const robots = () => `User-agent: *\nDisallow: /api/\nDisallow: /ws/\n\nSitemap: ${SITO}/sitemap.xml\n`;
-export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', NATALE, ...pronti().sort((a, b) => (b.categoria === 'natale') - (a.categoria === 'natale')).map((g) => percorsoGioco(g.id))].map((p) => `  <url><loc>${SITO}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
+export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', NATALE, SULLA_TV, GUIDA, ...pronti().sort((a, b) => (b.categoria === 'natale') - (a.categoria === 'natale')).map((g) => percorsoGioco(g.id))].map((p) => `  <url><loc>${SITO}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
 
 export function scriviPagine(dist){
   const base = readFileSync(resolve(dist, 'hub/index.html'), 'utf8');

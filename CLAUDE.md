@@ -129,8 +129,11 @@ nuova riparte da lì:
 «Controlla la partita», in `games/carte-date.js`; il suo giro di prova in `games/prove.js` («Fai un giro di prova»,
 `apps/hub/src/prova.js`). Modello: `games/briscola/`. Il gioco ha da solo il suo indirizzo (`desco.games/<id>`,
 `games/indirizzi.js`; la pagina la scrive `pagine.js` nella build): servono le due schermate vere e l'anteprima del link
-(`tools/e2e/foto-sito.mjs`, poi `HA_FOTO` in `apps/hub/src/foto.js`); un gioco di Natale ha anche la frase `breve` nel
-catalogo e la sua scena in `apps/hub/src/locandine.js`. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
+(`tools/e2e/foto-sito.mjs`, poi `HA_FOTO` in `apps/hub/src/foto.js`); le schermate dell'Inizio e della guida si rifanno con
+`tools/e2e/foto-racconto.mjs` (`docs/gaming-hub/presentazione.md`); ogni gioco, non solo quelli di Natale, ha la frase `breve`
+nel catalogo e la sua scena (`apps/hub/src/locandine.js` per il Natale, `locandine-classiche.js` per gli altri, con il
+colore `--lo` in `locandine.css`): la scena accompagna la persona dalla scheda al foglio, al nome e al tavolo
+(`insegna()` in `salotto.js`), quindi senza scena il tavolo resta spoglio. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
 l'azione, avvio della mano, scene in fila che non coprono ciò che serve, mai carte private: regole e strumenti in
 `docs/gaming-hub/redesign/13-movimento-e-feedback.md` §12; i pezzi, i dadi e i numeri che servono portano
 `data-evita`) e si guarda nel film della TV (`FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs <id>`). Un gioco di Natale può avere la sua **arena** intorno
@@ -153,7 +156,9 @@ con `fisso` ogni schermo riceve `table.orologio` e disegna il conto con `apps/hu
 `aParte(action, state)` (mosse che non danno altro tempo a chi gioca), `fuoriGiro: true` (i computer le fanno anche
 mentre gioca un altro), `giroComputer(state)` (quale computer muove prima) e `regolamenti` (gruppi di opzioni con un
 nome e una frase). Intro, festa finale e foglio della fine che entra sempre nella TV sono comuni (`intro.js`, `festa.js`):
-un gioco non se li rifà. Decisioni e rapporti dei giochi di Natale: `docs/gaming-hub/rinnovo/`.
+un gioco non se li rifà. **Voce narrante** (G34, `docs/gaming-hub/narratore.md`): un gioco non suona da sé; i momenti che
+parlano sono in `games/voce-racconto.js` e le battute in `games/voce-copione.js`. Chi cambia il titolo di una scena lo
+cambia anche in `SCENE` di quel file. Un gioco con un ritmo a scelta dichiara `rules.passo`. Decisioni e rapporti dei giochi di Natale: `docs/gaming-hub/rinnovo/`.
 
 I testi italiani dell'app sono anche in `testi/` (CSV per l'utente, che scrive nella colonna `nuovo`): dopo aver
 cambiato un testo visibile si rilancia `npm run testi:estrai`; i testi nuovi dell'utente entrano con
