@@ -194,3 +194,45 @@ Se se ne possono fare due, la seconda è la lettura in scena.
 
 **Non verificato**: partite in più di 4 nel browser (in 8 e in 20 ho letto solo il CSS), telefoni e TV veri, il divertimento
 con persone vere, i secondi proposti per lettura e voto.
+
+## Realizzato (22/12/2026)
+
+**Regole.** NOM-1: chi scrive tutto dice «Finito» e parte il conto; gli altri scrivono ancora. Se sono tutti a posto si
+chiude prima. Una parola vale da 2 lettere in su: la lettera sola non riempie la tacca, non fa dire «Finito» e vale 0.
+NOM-4: «Non so altro» (mossa `basta`), anche per tutti: si va alla lettura senza capotavola; chi riscrive torna in gioco.
+NOM-3: si contesta una parola già letta, una volta sola. Vota chi non l'ha scritta, decide la maggioranza di chi ha votato
+entro 12 secondi, in parità la parola resta. Se il voto è uno solo ed è contrario (in due è sempre così) decide chi l'ha
+scritta; chi tace la tiene. «È la stessa» si propone solo tra parole con una lettera di differenza. Tutti a zero: patta
+senza vincitori. I punti (20, 10, 5, 0) non cambiano.
+
+**Tempi**, tutti del tavolo (`automatica`, una chiave per passo, `conPersone`): alfabeto 3 s (5,5 alla prima manche, perché
+la TV presenta il gioco), conto 20 s, lettura 2,5–2,9 s, punti 4,2 s, voto 12 s, classifica 5 s. Il confronto di una manche
+sta sempre sotto 90 s senza contestazioni: con 8 persone, 5 categorie e parole tutte diverse se ne leggono 2 alla volta;
+in 20 di più. Chiunque può toccare «Avanti»; due tocchi insieme non saltano un passo.
+
+**Opzioni.** «Quando uno finisce?» 20 secondi (di base), 10, 30, «Stop subito». «Quali categorie?» 3, 5, 7 o di Natale
+(NOM-5: nomi, città, in tavola a Natale, regali, il regalo che nessuno vuole), spenta di base e mai detta tradizione.
+«Frutta» è diventata «Frutta e verdura».
+
+**TV.** L'alfabeto che corre, la lettera e chi scrive (la tacca si riempie solo con una parola buona), «A Bruno ne manca
+una!», il conto enorme, la categoria da sola, una parola enorme con chi l'ha scritta e «Uguali!», le schede con i punti
+che un voto non sposta, le pedine di qua e di là, il verdetto, la classifica. Da 2 a 20 persone.
+
+**Telefono.** Campi aperti anche nel conto, con i secondi; poi le parole con «Contesta», il voto, «Difendila a voce!».
+La parola si salva quando ci si ferma 1,2 s (al più ogni 4), quando lo schermo si spegne e poco prima che il conto finisca.
+
+**Privacy.** Lettera assente da ogni vista finché corre l'alfabeto; parole non ancora lette, e quante sono, mai in una vista;
+i punti escono dopo l'ultima parola. Le partite già cominciate vanno avanti (prova apposta).
+
+**Guida e giro di prova** riscritti (voci del gioco in `games/guide.js` e `games/prove.js`).
+
+**Non fatto.** NOM-6 (rimandata). `tools/e2e/hub-giochi.mjs` non riempie ancora i campi (difetto 17) e
+`tools/qa/audit-giochi/feste.mjs` gioca con le mosse di prima (`segna`): sono file comuni. `testi/` da estrarre di nuovo.
+
+**Provato.** 40 prove del gioco; una partita vera in Chromium (TV e 3 telefoni, server vero): scrivendo mentre gli altri
+muovono il campo non perde né fuoco né cursore, dopo una ricarica la parola c'è, i 4 schermi segnano lo stesso secondo,
+gli ultimi tasti a un secondo dalla fine entrano, dalla lettura alla lettera dopo nessuno tocca niente. Foto a 2, 4, 5, 8,
+11 e 20 posti, telefoni da 320, 360 e 390 px, computer.
+
+**Non verificato.** iPhone e Android veri (la tastiera che copre i campi, il correttore), TV vere e Chromium 94, più di 3
+telefoni veri insieme, quanto dura una partita con persone vere, se 12 secondi di voto e 2,9 di lettura sono giusti.

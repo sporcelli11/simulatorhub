@@ -198,3 +198,44 @@ batterebbe una volta sola. Se ne resta proprio una, P-1: chiude anche i due dife
   Bidiots: https://jackboxgames.com/bidiots · solo estratti.
 - Non verificato: TV e telefoni veri, partite con persone, tempi e prezzi proposti (calcolati, mai giocati), film oltre 3
   posti (nei giochi senza computer `tools/e2e/hub-giochi.mjs:43` ignora `POSTI`).
+
+## Realizzato (22/12/2026)
+
+Le decisioni di `../decisioni.md` valgono più del rapporto qui sopra. File: `games/mercante-in-rete/` (`rules.js`,
+`ui.js`, `style.css`, `figure.js` e il nuovo `pacchi.js`), `test/games/mercante-in-rete.test.mjs` e le voci del gioco in
+`games/catalog.js`, `games/guide.js`, `games/prove.js`.
+
+**Che cosa c'è**
+
+- **MER-1, l'asta la batte il tavolo.** Il mercante apre un lotto (se non fa niente per 15 secondi lo apre il tavolo; dalla
+  volta dopo ne aspetta 6). Si aspetta la prima offerta 8 secondi, poi «E uno…», «E due…», «E tre!» ogni 3 secondi. Un
+  rilancio fa ripartire il conto dopo 4 secondi (`automatica.chiave`). Un lotto senza offerte resta di nessuno. Le mosse
+  `aggiudica` e `ritira` non esistono più.
+- **MER-7, il prezzo visto.** `compra`, `offri` e le altre mosse portano il prezzo che la persona aveva davanti. Se è
+  cambiato, il tavolo rifiuta e dice il prezzo nuovo. Nessuna fase resta ferma se qualcuno non fa niente.
+- **MER-3, il ritmo.** Una carta esce ogni 5 secondi, le ultime cinque ogni 10. In mezzo ci sono due pause di 25 secondi con
+  l'orologio, per vendere e comprare. L'opzione «Poche a testa, il resto all'asta» è **spenta**: 3 carte in tre, 2 in
+  quattro o cinque, 1 da sei in su.
+- **MER-4, il mercato.** Sul telefono ci sono «Le tue» e «Degli altri». «Compra» sta sopra le proprie carte. A chi ha una
+  figura si offrono 2, 5, 10, 20 o 30 gettoni: lui sceglie «Vendi» o «Tieni».
+- **MER-5, i premi.** Si aprono uno alla volta, dall'ultimo al primo. Anche il primo si apre sulla TV,
+  che prima passava senza farsi vedere.
+- **MER-2, la TV.** Le figure tornano sulla TV, grandi, solo quando ne restano 12 o meno. I posti reggono fino a 20 persone.
+- **Altri difetti.** I disegni stanno una volta sola nella pagina (`<symbol>` e `<use>`), le sovrapposizioni sulla TV sono
+  tolte, catalogo, regole e giro di prova sono riscritti sulle regole nuove.
+
+**Scelte da confermare**
+
+- Un'offerta a un altro scade dopo 3 carte uscite, non alla prossima: con una carta ogni 5 secondi non si farebbe in
+  tempo a leggerla.
+- «E uno, e due, e tre» è l'uso delle aste in generale: non c'è una fonte per questo gioco. La distribuzione nuova ha una
+  fonte sola (per questo è spenta).
+
+**Che cosa non c'è**: il tifo di chi è fuori (rimandato), la scatola chiusa (MER-6, rimandata), l'uscita di un giocatore
+senza chiudere la partita (è in `services/table/src/table.js`).
+
+**Prove**: 33 prove del gioco verdi. Tre prove comuni parlano ancora delle mosse vecchie: `test/table/tempo.test.mjs`,
+`test/table/sostituto.test.mjs`, `test/hub/gesti-giochi.test.mjs` (una ciascuna).
+
+**Non verificato**: Chromium 94 (il CSS è stato solo riletto), WebKit e iPhone, TV e telefoni veri, il film di
+`tools/e2e/hub-giochi.mjs`, partite con persone. Tempi e prezzi sono calcolati, mai giocati.
