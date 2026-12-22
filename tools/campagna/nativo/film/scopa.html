@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script><base href="/"></head><body><script type="module">
+import * as S from './scena.js';
+const { THREE, ORO, lerp, io, out, back, seg, suono, blocco } = S;
+// «Guarda il telefono. Adesso guarda la TV.»: la carta toccata sul telefono arriva sulla TV, ed è scopa.
+const f = await S.film('scopa'); await S.pronto();
+const tvs = f.schermo('tv', 3000), ts = f.schermo('tel0', 1100), fermo = f.schermo('tel0', 1200);
+const M = S.mondo({ col: ['#1f8a77', '#0E5A4F', '#062e29'], particelle: 'polvere', quante: 70 });
+const tv = S.tv(tvs, '#3fc7a5'), tel = S.telefono(ts), e = f.ev('tocco');
+// la carta che vola è quella vera, ritagliata dal telefono un attimo prima del tocco
+const carta = S.lente(fermo, e.x - e.w / 2, e.y - e.h / 2, e.w, e.h, 1, .06); carta.b.visible = false;
+// La TV resta ferma finché la carta che vola non arriva: la sua animazione (10,12-10,35) disegnerebbe la carta due volte.
+const TOC = 3.6, ARR = 4.35, PRESE = 6.5, INV = 8, FINE = 10.4, PRIMA = 10.05, DOPO = 10.36;
+const oraTv = S.orologio([[0, 8.1], [TOC, PRIMA], [ARR - .001, PRIMA], [ARR, DOPO], [ARR + 1.9, 11.65], [PRESE + .9, 12.5], [FINE, 14], [20, 16]]);
+const oraTel = S.orologio([[0, 8.1], [TOC - .1, e.t - .02], [TOC, e.t + .33], [ARR, DOPO], [ARR + 1.9, 11.65], [PRESE + .9, 12.5], [FINE, 14], [20, 16]]);
+blocco([[['Guarda']], [['il'], ['telefono.', ORO]]], { y: 1.72, misura: .5, da: -.2, a: 1.65, z: 1.6 });
+blocco([[['Adesso'], ['guarda']], [['la'], ['TV.', ORO]]], { y: 1.93, misura: .4, da: 1.95, a: ARR - .05, z: 1.2 });
+blocco([[['Scopa.', ORO]]], { y: -1.2, misura: .86, da: ARR + .12, a: PRESE - .1, z: 1.9 });
+blocco([[['La'], ['TV']], [['è'], ['il'], ['tavolo.', ORO]]], { y: 1.93, misura: .4, da: PRESE + .1, a: INV - .05, z: 1.2 });
+blocco([[['Il'], ['telefono']], [['è'], ['la'], ['tua'], ['mano.', ORO]]], { y: 1.93, misura: .4, da: INV + .1, a: FINE - .3, z: 1.2 });
+suono(0, 'musica', { stile: 'sospeso', bpm: 112, fino: TOC - .1 }); suono(0, 'musica', { stile: 'festa', t: ARR, fino: FINE, bpm: 122 });
+suono(1.7, 'fruscio', { d: .45, f0: 600, f1: 2400, vol: .2 }); suono(TOC, 'tocco'); suono(TOC + .02, 'carta'); suono(TOC + .05, 'fruscio', { d: .7, f0: 500, f1: 3600, vol: .3 }); suono(ARR, 'arrivo', { f: 784 }); suono(ARR + .1, 'campana'); suono(FINE, 'fine');
+M.batti([0, 1.75, ARR, PRESE, INV]); const cori = S.scoppio(ARR + .08, 0, .3, 110);
+S.pagina((t) => {
+  tvs.a(oraTv(t)); ts.a(oraTel(t)); fermo.a(e.t - .3);
+  S.macchina(t, [[0, 0, 0, 11.4], [1.8, 0, 0, 10.9], [TOC, 0, 0, 10.7], [ARR + .3, 0, 0, 11], [FINE, 0, 0, 10.7]], [ARR]);
+  const su = io(seg(t, 1.6, 2.2)), giu = io(seg(t, ARR - .15, ARR + .3)) * (1 - io(seg(t, PRESE - .1, PRESE + .4))), mano = io(seg(t, INV - .05, INV + .4));
+  tv.piede.visible = false; tv.g.position.set(0, lerp(lerp(4.6, .78, su), .62, giu), lerp(0, .5, giu)); tv.g.rotation.set(lerp(-.7, .03, su), Math.sin(t * .7) * .035, 0); tv.g.scale.setScalar(1.13);
+  const entra = back(seg(t, -.3, .35));
+  tel.g.position.set(0, lerp(lerp(lerp(-6, -.72, entra), -1.3, su), -1.22, mano) - giu * 4.6, .95); tel.g.rotation.set(lerp(-.06, -.12, su), Math.sin(t * .9) * .06, 0); tel.g.scale.setScalar(lerp(lerp(4.3, 2.55, su), 2.85, mano));
+  S.dito(tel, t, TOC, e);
+  // il volo: dal punto toccato sul telefono al posto dove la carta sta davvero sulla TV (435, 530 di 1600 × 900)
+  const k = seg(t, TOC + .02, ARR); if (k > 0 && k < 1){
+    const a = S.posaSu(tel.g, ...S.suTel(e.x, e.y), e.w / 400 * S.PW, 0, .02), b = S.posaSu(tv.g, ...S.suTv(435, 530), 152 / 1600 * S.TVW, 0, .02), q = io(k), arco = Math.sin(q * Math.PI);
+    carta.forza(1); carta.g.position.lerpVectors(a.p, b.p, q); carta.g.position.z += arco * 1.9; carta.g.position.x += arco * .55; carta.g.quaternion.slerpQuaternions(a.q, b.q, q); carta.g.rotateZ(arco * -.45); carta.g.scale.setScalar(lerp(a.s, b.s, q) * (1 + arco * .5));
+  } else carta.forza(0);
+  cori(t); M.muovi(t); S.lampi(t, [ARR], .5); S.chiudi(t, FINE);
+}, FINE + 2.8);
+</script></body></html>

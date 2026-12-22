@@ -14,6 +14,9 @@ export const NATALE = '/natale';
  *  la pagina di un gioco: non sta in PERCORSI (sitemap, anteprime). Sulla TV la pagina va subito a «Collega questa TV». */
 export const SULLA_TV = '/tv';
 
+/** La guida (apps/hub/src/guida.js), da mandare a chi chiede come funziona: desco.games/guida. */
+export const GUIDA = '/guida';
+
 /** «/tombola» */
 export const percorsoGioco = (id) => `/${DIVERSI[id] || id}`;
 const PER_PERCORSO = new Map(CATALOG.filter((g) => g.stato === 'gioca').map((g) => [percorsoGioco(g.id), g.id]));
@@ -28,6 +31,7 @@ const pulito = (p) => String(p || '').toLowerCase().replace(/\.html$/, '').repla
 export function rottaDaPercorso(pathname){
   const p = pulito(pathname);
   if (p === NATALE) return { page: 'menu', view: 'gioca', f: 'natale' };
+  if (p === GUIDA) return { page: 'menu', view: 'come' };
   if (p === SULLA_TV) return { page: 'menu', view: 'sulla-tv' };
   const id = PER_PERCORSO.get(p);
   return id ? { page: 'menu', view: 'gioco', id } : null;
@@ -36,6 +40,6 @@ export function rottaDaPercorso(pathname){
 /** «/Tombola», «/oca», «/cucù»: l'indirizzo giusto a cui rimandare, o null se è già giusto o non è di un gioco. */
 export function rimandoGioco(pathname){
   let p; try { p = pulito(decodeURIComponent(pathname)).normalize('NFC'); } catch { return null; }
-  const giusto = PERCORSI.includes(p) ? p : p === '/giochi-di-natale' ? NATALE : ALTRI[p] ? percorsoGioco(ALTRI[p]) : null;
+  const giusto = PERCORSI.includes(p) ? p : p === '/giochi-di-natale' ? NATALE : ['/come-funziona', '/come-si-gioca'].includes(p) ? GUIDA : ALTRI[p] ? percorsoGioco(ALTRI[p]) : null;
   return giusto && giusto !== pathname ? giusto : null;
 }

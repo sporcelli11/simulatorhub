@@ -3239,3 +3239,35 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   claude/project-thread-0q1jnw, NON pubblicato: aspetta il sì di Sergio. Prova dei gesti (hub-gesti-giochi burraco):
   le mosse passano, finisce con due 503 dell'API di sviluppo a fine partita (configurazione dell'API, da verificare
   se c'erano già prima). Non provato su telefono vero né iPhone.
+
+  Pubblicazione: con il sì di Sergio.
+
+- Campagna (22/12). **Nuovo piano editoriale** (punto 9 di «Desco, full product refresh», Sergio): `docs/campagna/piano-editoriale-22-12.md`,
+  dal 23/12 al 6/1. Direzione «Stai già giocando»: ogni Reel fa scegliere chi guarda e una partita vera gli risponde. Dieci
+  Reel, tre caroselli e dieci storie fatti solo dal gioco vero, senza Higgsfield (Sergio, 22/12), con suoni sintetizzati da noi:
+  strumenti in `tools/campagna/nativo/` (registratore al rallentatore, montaggio, tavole), materiali in
+  `/mnt/project-files/campagna/piano-22-12/`. Niente è pubblicato. Non cambia né l'app né i giochi, quindi le prove non sono state
+  rilanciate. Non verificato: l'audio ascoltato da una persona, una lega vera con gli account accesi, i pezzi visti su un telefono.
+  Il reparto legale ha letto i testi il 22/12 e le correzioni sono dentro. La sera stessa, con il sito nuovo pubblicato,
+  otto Reel, caroselli e storie sono stati rifatti con le schermate di adesso e i testi hanno il link di ogni gioco.
+
+- Campagna (22/12). **Format sociali dalla ricerca su PartyDuels** (Sergio): `docs/campagna/partyduels/`. Raccolte con Apify 71
+  pubblicazioni pubbliche (tutto il profilo, che ne ha 17, più i confronti; 0,57 $), ricavati undici format, scritta la strategia «A tavola
+  succede sempre» con gli animali di Desco come attori. Fatti tre Reel (N1 in famiglia si gioca dopo cena, N2 che animale sei, N3 la telecronaca di una mano
+  di Scopa), un carosello di 8 tavole e cinque sequenze di storie; storyboard di altri sei Reel. Il piano editoriale arriva al 19/1 (§11).
+  Strumento nuovo: `tools/campagna/nativo/cartone.js`. Materiali in `/mnt/project-files/campagna/partyduels-22-12/`. Niente è pubblicato e
+  l'app non cambia, quindi le prove non sono state rilanciate. **Aperto**: le voci narranti chieste a ElevenLabs sono rimaste in coda; i Reel
+  hanno per ora musica, suoni e parole a tempo. Non verificato: l'audio ascoltato da una persona, i pezzi visti su un telefono.
+
+- Passo 156 (22/12). **Voce e occhiolino nei Reel N1, N2, N3** (Sergio): voce «Leo» di Eleven v4 dal connettore Higgsfield (eccezione al «niente
+  Higgsfield», solo per la voce; 9,43 crediti), montaggio riallineato parola per parola, il tavolino di Desco strizza l'occhio alla fine.
+  Come si rifà: `tools/campagna/nativo/LEGGIMI.md`, «La voce». Ricerca su PartyDuels corretta dopo la segnalazione di Sergio: i Reel sono 17, i due da
+  oltre un milione fanno il 94% delle viste; i format non cambiano. Verificato: volume, lampi, voce ritrascritta dal video finito. **Non verificato**: l'ascolto di
+  una persona, i pezzi su un telefono. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.
+
+- Passo 157 (22/12). **Desco si racconta da solo** (Sergio; G33, `docs/gaming-hub/presentazione.md`). Testata nuova («La TV diventa
+  il tavolo da gioco», una famiglia di spalle con TV e telefoni veri che prima inquadra il QR e poi gioca), «Come si gioca» in tre passi con
+  le schermate vere, «Perché Desco», «Si gioca anche così», guida in sei capitoli su `desco.games/guida`, anteprima del link nuova
+  (`anteprime/desco.jpg`). Corretta la barra in alto che a 390 e 360 px usciva dallo schermo (anche sul sito pubblicato). Strumento nuovo:
+  `tools/e2e/foto-racconto.mjs`. Prove: `npm test`, `sito.mjs`, `hub-account.mjs` verdi. **Pubblicato il 22/12 sera con il sì di Sergio.** Non
+  verificato: telefoni e TV veri, una persona che non conosce Desco. Da fare: la guida dal menu «⋯» del tavolo.

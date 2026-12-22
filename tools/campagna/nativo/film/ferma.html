@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script><base href="/"></head><body><script type="module">
+import * as S from './scena.js';
+const { THREE, ORO, lerp, io, back, seg, suono, blocco } = S;
+// «Ferma il video. Stasera si gioca a quello.»: nove giochi di Natale, nove partite vere, un cambio ogni mezzo battito.
+await S.pronto();
+const LISTA = [['Tombola', 'tomb-z', 28.6, '#a62a2f', '#4a0e12'], ['Cucù', 'cucu-morto', 24.95, '#3a4a8c', '#0f1636'], ['Cavadduzzu', 'cavadduzzu-1', 55.2, '#2f7fc0', '#0d2140'], ['Quiz delle feste', 'quiz-capitone', 12.9, '#6a48b8', '#1c1040'],
+  ['Asino', 'ar-asino', null, '#4b5fa8', '#141c3c'], ['Trentuno', 'ar-trentuno', null, '#a4512f', '#3a1710'], ['Gioco dell’oca', 'ar-oca', null, '#e08a5a', '#4a1f3c'], ['Mimi', 'ar-mimi', null, '#35509c', '#101a3e'], ['Nomi, cose, città', 'ar-nomi', null, '#5b6b6a', '#1b2524']];
+const G = await Promise.all(LISTA.map(async ([nome, dir, da, c1, c2]) => { const f = await S.film(dir); return { nome, s: f.schermo('tv', 2000), da: da ?? f.t('mossa') - .1, c1, c2 }; }));
+const M = S.mondo({ col: ['#1f8a77', '#0E5A4F', '#062e29'], particelle: 'coriandoli', quante: 34 }), tv = S.tv(G[0].s, '#ffd98a');
+const q = 60 / 124, VIA = 6 * q, PASSI = [];
+for (let t = 0; t < VIA - .01; t += q) PASSI.push(t);                       // all'inizio un gioco a battito, poi il giro veloce
+for (let k = 0; k < 26; k++) PASSI.push(VIA + k * q / 2);
+const GIRO = PASSI.at(-1) + q / 2, FINE = GIRO + 6 * q;
+const sfondi = G.map(({ c1, c2 }) => { const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d'), g = x.createRadialGradient(128, 215, 0, 128, 235, 330); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, 256, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; });
+const nomi = G.map(({ nome }) => { const m = S.parola(nome, S.PANNA); m.position.set(0, -1.42, 1); m.scale.setScalar(Math.min(.62, 2.5 / m.userData.w)); m.visible = false; S.scene.add(m); return m; });
+blocco([[['Ferma']], [['il'], ['video.', ORO]]], { y: 1.72, misura: .56, da: -.25, a: 2.75 * q, z: 1.2 });
+blocco([[['Stasera']], [['si'], ['gioca'], ['a'], ['quello.', ORO]]], { y: 1.72, misura: .45, da: 3 * q, a: VIA - .1, z: 1.2 });
+blocco([[['Ferma'], ['adesso.', ORO]]], { y: 1.72, misura: .46, da: VIA, a: GIRO - .1, z: 1.2 });
+blocco([[['Che'], ['cosa']], [['ti'], ['è'], ['uscito?', ORO]]], { y: 1.72, misura: .5, da: GIRO + .05, a: FINE - .3, z: 1.2 });
+suono(0, 'musica', { stile: 'festa', bpm: 124, fino: GIRO }); PASSI.forEach((t, i) => suono(t, 'pop', { f: 392 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12) })); suono(GIRO, 'arrivo', { f: 784 }); suono(GIRO, 'campana'); suono(0, 'musica', { stile: 'festa', bpm: 124, t: GIRO + q, fino: FINE }); suono(FINE, 'fine');
+M.batti(PASSI.filter((_, i) => i < 6 || i % 2 === 0).concat(GIRO));
+S.pagina((t) => {
+  const i = PASSI.findLastIndex((x) => t >= x - .001), k = t >= GIRO ? 0 : (i + (i >= 6 ? 3 : 1)) % 9, d = G[k], u = t - (t >= GIRO ? GIRO : PASSI[Math.max(0, i)]);
+  d.s.a(d.da + (t % 3.2)); tv.schermi[0].material.map = d.s.tex; M.muro.material.map = sfondi[k];
+  S.macchina(t, [[0, 0, 0, 11.6], [VIA, 0, 0, 10.8], [GIRO, 0, 0, 10.3], [GIRO + .3, 0, 0, 11], [FINE, 0, 0, 10.5]], [GIRO]);
+  const b = Math.exp(-u * 16), verso = i % 2 ? 1 : -1; tv.piede.visible = false; tv.g.position.set(0, .12, 0); tv.g.rotation.set(0, verso * b * .16 + Math.sin(t * .8) * .025, 0); tv.g.scale.setScalar(1.13 + b * .07);
+  nomi.forEach((m, j) => { m.visible = j === k && t < FINE - .2; }); nomi[k].position.y = -1.42 - b * .1;
+  M.muovi(t); S.lampi(t, [GIRO], .4); S.chiudi(t, FINE);
+}, FINE + 2.8);
+</script></body></html>
