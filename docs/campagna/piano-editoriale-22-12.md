@@ -257,7 +257,7 @@ anticipa quello che va meglio.
 | Pezzo | Stato | Prima di pubblicare |
 |---|---|---|
 | R1-R10 | montati, guardati a fotogrammi, volume misurato | Sergio li ascolta con il suono: qui l'audio si è misurato, non ascoltato |
-| R3, R4, R6, R7 | come sopra | se il lavoro «Rinnovare i giochi di Natale» cambia e pubblica quelle schermate, si rigirano (un comando, `tools/campagna/nativo/LEGGIMI.md`) |
+| R1-R4, R6-R8, R10, C1, C2 e storie, seconda versione | rifatti con le schermate dei giochi rinnovati (ramo `claude/project-thread-0xr3md`) | escono **solo** se Sergio pubblica quel rinnovo: allora prendono il posto dei primi. Stanno in `piano-22-12/versione-nuova/`, con la patch degli strumenti da applicare a quel punto. Finché il sito resta com'è, valgono i primi |
 | R5, S7 | come sopra | prova di una lega vera sul sito con gli account accesi |
 | C1-C3, S1-S10 | pronti | adesivi delle storie da mettere nell'app |
 | Tutti i testi | letti dal reparto legale (LEG) il 22/12, correzioni fatte | regole di Meta da rileggere a mano: da qui le pagine ufficiali non si aprono |
