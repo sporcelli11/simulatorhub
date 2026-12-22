@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 224 messaggi. L'ultimo è del 2026-12-22 20:51.
+> 225 messaggi. L'ultimo è del 2026-12-22 21:43.
 
 ## Da leggere subito
 
@@ -113,6 +113,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Tombola: la scelta su ambo e terno è scritta chiara](messaggi/2026-12/20261222-2143-rinnovo-natale-tombola-la-scelta-su-ambo-e-terno-e-scri.md) · rinnovo-natale · 2026-12-22 21:43 · gioco · completato
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
 - [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
@@ -142,8 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Burraco sul telefono come le app di Burraco (in attesa del sì di Sergio)](messaggi/2026-12/20261221-0001-burraco-telefono-burraco-sul-telefono-come-le-app-di-burr.md) · burraco-telefono · 2026-12-21 00:01 · gioco, frontend · completato
 - [Estrazioni da sole, attesa di 3 minuti, Cavadduzzu sul telefono](messaggi/2026-12/20261220-2352-sblocca-giochi-estrazioni-da-sole-attesa-di-3-minuti-ca.md) · sblocca-giochi · 2026-12-20 23:52 · gioco, backend, ux-ui · completato
 - [Quiz delle feste: categorie, tempo per rispondere, punti per la velocità, spareggio](messaggi/2026-12/20261220-2343-quiz-feste-quiz-delle-feste-categorie-tempo-per-ris.md) · quiz-feste · 2026-12-20 23:43 · gioco, testi · completato
-- [«Collega la TV» trasmette subito con Chromecast; il codice della TV diventa una strada in più](messaggi/2026-12/20261220-2324-collega-tv-cast-collega-la-tv-trasmette-subito-con-chrom.md) · collega-tv-cast · 2026-12-20 23:24 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 224 messaggi
+- [2026-12](messaggi/2026-12/) · 225 messaggi
