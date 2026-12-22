@@ -257,7 +257,7 @@ export default {
     const v = st.view, lettura = v.atto === 'lettura', scelte = (st.legal || []).filter((a) => a.type === 'contesta');
     const riga = (g, grande) => {
       const s = g.posti[0], mosse = scelte.filter((a) => a.seat === s), stesse = mosse.filter((a) => a.con != null), aperta = sel?.contesta === s && stesse.length > 0;
-      const esito = g.stato !== 'vale' ? perche(g, v.lettera) : g.punti == null ? '' : `<b class="nc-punti" aria-label="${puntiTesto(g.punti)}">+${g.punti}</b>`;
+      const esito = g.stato !== 'vale' ? perche(g, v.lettera) : g.punti == null ? '' : `<b class="nc-punti">+${g.punti}</b>`;
       const tasto = aperta || !mosse.length ? '' : `<button class="nc-contesta" type="button" data-act="contesta:${s}" aria-label="Contesta ${testo(g)}">Contesta</button>`;
       const scegli = aperta ? `<span class="nc-scelte"><button class="nc-contesta" type="button" data-act="nonvale:${s}">Non vale</button>${stesse.map((a) => `<button class="nc-contesta" type="button" data-act="stessa:${s}:${a.con}">È la stessa di «${esc(v.schede.find((x) => x.posti[0] === a.con)?.testi[0] || '')}»</button>`).join('')}</span>` : '';
       return `<li class="nc-riga nc-${g.stato}${grande ? ' nc-adesso' : ''}${g.posti.includes(seat) ? ' nc-mia' : ''}" data-k="nc-riga-${v.manche}-${v.cat}-${s}"${grande ? ' data-evita' : ''}><span class="nc-parola">${testo(g)}</span>${esito}${tasto}<span class="nc-autori">${elenco(st, g.posti)}</span>${scegli}</li>`;

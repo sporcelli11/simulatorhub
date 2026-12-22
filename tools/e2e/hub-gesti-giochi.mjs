@@ -57,9 +57,9 @@ const GIOCHI = {
   // Anna è il mercante: più di metà delle volte fa andare avanti la partita (lotti, aste, estrazioni, premi); se no
   // sceglie a caso prima il tipo di mossa (vendere, ritirare, comprare, offrire) e poi la mossa
   'mercante-in-rete': { n: 3, options: { premi: 3 }, insieme: true, gesto: (a) => a.type === 'vendi' || a.type === 'togli',
-    pulsante: (a) => `.tel [data-act="${a.type === 'lotto' ? `lotto:${a.n}` : a.type === 'offri' ? `offri:${a.amount}` : a.type === 'compra' ? `compra:${a.card}` : a.type}"]`,
+    pulsante: (a) => `.tel [data-act="${a.type === 'lotto' ? `lotto:${a.n}` : a.type === 'offri' ? `offri:${a.amount}` : a.type === 'compra' ? `compra:${a.card}:${a.price}` : a.type === 'chiedi' ? `chiedi:${a.card}:${a.price}` : a.type}"]`,
     scegli: (l, rnd) => {
-      const avanti = l.find((a) => ['lotto', 'aggiudica', 'ritira', 'estrai', 'scopri'].includes(a.type));
+      const avanti = l.find((a) => ['lotto'].includes(a.type));
       if (avanti && rnd() < 0.6) return avanti;
       const tipi = [...new Set(l.map((a) => a.type))], t = tipi[Math.floor(rnd() * tipi.length)], di = l.filter((a) => a.type === t);
       return di[Math.floor(rnd() * di.length)];

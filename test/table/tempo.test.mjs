@@ -229,15 +229,15 @@ test('estrazione da sola: il Cavadduzzu scopre una carta ogni 3 secondi, la Tomb
 test('estrazione da sola: nel Mercante in fiera chi vende e compra non sposta l\'estrazione già in programma', async () => {
   const { table, atts, tutti } = await tavolo(['Anna', 'Bruno', 'Carla'], { tempo: 0, game: 'mercante-in-rete' });
   let now = 3000;
-  // l'asta: il mercante mette all'asta e ritira finché non c'è più niente (nessuno offre)
+  // l'asta: il mercante mette all'asta, nessuno offre e il tavolo batte finché non c'è più niente
   for (let k = 0; k < 60 && table.match.state.phase === 'asta'; k++){
-    const l = stato(table, atts[0], now, tutti).legal;
-    const a = l.find((x) => x.type === 'lotto' && x.n === 3) || l.find((x) => x.type === 'lotto') || l.find((x) => x.type === 'ritira');
-    assert.ok((await handle(table, atts[0], { t: 'mossa', action: a }, { games, now, online: tutti })).ok);
+    const a = stato(table, atts[0], now, tutti).legal.find((x) => x.type === 'lotto');
+    if (a) assert.ok((await handle(table, atts[0], { t: 'mossa', action: a }, { games, now, online: tutti })).ok);
+    else { now = wakeAt(table, now); assert.equal(tick(table, { games, now }), true); }
   }
   assert.equal(table.match.state.phase, 'estrazione');
   const at = table.auto.at;
-  assert.equal(at, now + 12000);
+  assert.equal(at, now + 8000);
   const vendi = stato(table, atts[1], now, tutti).legal.find((x) => x.type === 'vendi');
   assert.ok((await handle(table, atts[1], { t: 'mossa', action: vendi }, { games, now: now + 5000, online: tutti })).ok);
   assert.equal(table.auto.at, at, 'la vendita non sposta l\'estrazione');

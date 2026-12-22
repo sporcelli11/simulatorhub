@@ -429,7 +429,7 @@ test('mercante in rete: la carta sul banco e il prezzo in gettoni per venderla, 
   // ogni carta da vendere con il prezzo più basso e il più alto (gli altri prezzi sono gli stessi pulsanti); il mercante
   // fa andare avanti la partita quasi una volta su due (estrae, scopre, chiude l'asta), come nelle prove del gioco
   const PREZZI = new Set([PRICES[0], PRICES[PRICES.length - 1]]);
-  const SERVIZIO = ['lotto', 'aggiudica', 'ritira', 'estrai', 'scopri'];
+  const SERVIZIO = ['lotto', 'batti', 'estrai', 'scopri', 'finisci'];
   const scegli = (m, rnd) => {
     const go = m.legal(0).find((a) => SERVIZIO.includes(a.type));
     return go && rnd() < 0.45 ? { seat: 0, action: go } : null;
