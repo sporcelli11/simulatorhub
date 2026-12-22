@@ -3355,3 +3355,5 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   tavolo dopo il logout»). Il passo 167 aveva controllato solo la rotta del server, non il clic. Ora l'azione prende
   la lista `FORNITORI`; una prova clicca ogni fornitore e controlla che parta la richiesta, e un clic vero in Chromium
   sulla build manda `microsoft` e `google`.
+  Pubblicato il 23/12 alle 00:47 con il sì di Sergio (6b43d21) e provato sul sito vero con un clic in Chromium:
+  «Continua con Microsoft» va a login.microsoftonline.com, «Continua con Google» ad accounts.google.com.
