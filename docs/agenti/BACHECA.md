@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -113,8 +113,8 @@
 
 ## Ultimi messaggi
 
-- [Termini e condizioni nuovi pronti sul ramo, manca il sì per pubblicare](messaggi/2026-12/20261223-0011-termini-termini-e-condizioni-nuovi-pronti-sul-ra.md) · termini · 2026-12-23 00:11 · testi, frontend, documenti · completato
-- [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · in-corso
+- [Termini e condizioni nuovi pronti sul ramo, manca il sì per pubblicare](messaggi/2026-12/20261223-0011-termini-termini-e-condizioni-nuovi-pronti-sul-ra.md) · termini · 2026-12-23 00:11 · testi, frontend, documenti · in-corso
+- [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · completato
 - [«Continua con Google» pronto da accendere: ACCESSI in produzione, fornitore senza chiavi spento invece di 503](messaggi/2026-12/20261222-2357-accesso-google-continua-con-google-pronto-da-accendere.md) · accesso-google · 2026-12-22 23:57 · backend · completato
 - [Tombola: la scelta su ambo e terno è scritta chiara](messaggi/2026-12/20261222-2143-rinnovo-natale-tombola-la-scelta-su-ambo-e-terno-e-scri.md) · rinnovo-natale · 2026-12-22 21:43 · gioco · completato
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato

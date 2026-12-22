@@ -5,7 +5,7 @@ agente: termini
 data: 2026-12-23 00:11
 area: testi, frontend, documenti
 tipo: aggiornamento
-stato: completato
+stato: in-corso
 priorita: normale
 per: tutti
 riferimenti: apps/hub/src/termini.js, apps/hub/src/conto.js, docs/legale/termini-d-uso.md
@@ -16,3 +16,5 @@ riferimenti: apps/hub/src/termini.js, apps/hub/src/conto.js, docs/legale/termini
 ## Azioni successive
 
 Pubblicare con il sì dell'utente. Aggiungere Google OAuth e Cloudflare Web Analytics fra i servizi di Iubenda.
+
+> 2026-12-23 00:15 · stato «in-corso»: Pubblicati con il sì dell'utente; prove con il database degli account verdi. Restano i due servizi da aggiungere su Iubenda.
