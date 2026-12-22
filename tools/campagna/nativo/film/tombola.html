@@ -31,6 +31,6 @@ S.pagina((t) => {
   cori(t); M.muovi(t); S.lampi(t, [NAT], .4); S.chiudi(t, FINE);
   // la lente segue la palla: la TV la sposta quando la figura è più alta
   return () => { const c = tvs.x.getImageData(100 * 2, 0, 1, 1800).data; let a = -1, b = -1; for (let y = 200; y < 1500; y += 2){ const p = y * 4; if (c[p] > 225 && c[p + 1] > 150 && c[p + 1] < 195 && c[p + 2] < 90){ if (a < 0) a = y; b = y; } else if (a >= 0 && y - b > 30) break; }
-    if (a >= 0) num.segui((a + b) / 4 - 112 + (N[i]?.n === 82 ? 11 : 0)); };
+    if (a >= 0) num.segui((a + b) / 4 - 112 + ({ 82: 11, 25: -36 }[N[i]?.n] || 0)); };
 }, FINE + 2.8);
 </script></body></html>

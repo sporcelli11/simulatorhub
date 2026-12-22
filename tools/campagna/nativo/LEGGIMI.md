@@ -39,7 +39,7 @@ bash $N/fai.sh film/scambio.html cucu-scambio            # out/cucu-scambio.mp4
 | Reel | Registrazione | Comando |
 |---|---|---|
 | R1 ferma | `tomb-z cucu-morto cavadduzzu-1 quiz-capitone ar-asino ar-trentuno ar-oca ar-mimi ar-nomi` | `fai.sh film/ferma.html ferma` |
-| R2, R8, R10 quiz | `quiz-capitone`, `quiz-uva`, `quiz-magi` (`DOMANDA="pezzo della domanda"`) | `fai.sh "film/quiz.html?dir=…&testi=<JSON>" …`: in `testi` `svela`, `gag`, `mis`; `riv` è l'ora in cui la TV svela |
+| R2, R8, R10 quiz | `quiz-capitone`, `quiz-uva`, `quiz-magi` (`DOMANDA="pezzo della domanda"`) | `fai.sh "film/quiz.html?dir=…&testi=<JSON>" …`: in `testi` `svela`, `gag`, `mis`; `riv` è l'ora in cui la TV svela; `giu=37` se la domanda sta su una riga (Re Magi: l'orologio è più in basso) |
 | R3 tombola | `tomb-z` (`NUMERI`, `FINALE=25`, `ZERO=Marta`) | `fai.sh film/tombola.html tombola` |
 | R4 corsa | `cavadduzzu-1` | `fai.sh film/cavadduzzu.html cavadduzzu` |
 | R5 lega | `lega` (`copioni/lega.mjs`, fermi e non filmati, `VINCE=Nonno,Marta,Marta`) | `fai.sh film/lega.html lega` |

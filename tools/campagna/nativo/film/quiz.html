@@ -6,7 +6,7 @@ const Q = new URLSearchParams(location.search), dir = Q.get('dir') || 'quiz-capi
 const f = await S.film(dir); await S.pronto();
 const tvs = f.schermo('tv', 2400), ts = f.schermo('tel1', 1000), t3 = f.schermo('tel3', 700);
 const M = S.mondo({ col: ['#5b3f9e', '#33216b', '#150c33'], lampada: '#FFC871', particelle: 'coriandoli', quante: 26, lucine: 2 });
-const tv = S.tv(tvs, '#7a5cff'), tel = S.telefono(ts), telB = S.telefono(t3), or = S.lente(tvs, 655, 112, 290, 126, .92, .19);
+const tv = S.tv(tvs, '#7a5cff'), tel = S.telefono(ts), telB = S.telefono(t3), or = S.lente(tvs, 655, 112 + (+Q.get("giu") || 0), 290, 126, .92, .19);
 const g0 = f.t('domanda') - .45, RISP = f.meta.eventi.filter((e) => e.cosa === 'risponde').map((e) => e.t);
 const RIV = +Q.get('riv') || g0 + 9.97;                         // quando la TV mostra la risposta giusta
 const TV = 6.35, SVELA = 9.2, FINE = 14.3;                       // si passa alla TV; la risposta; la chiusura
