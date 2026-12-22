@@ -264,6 +264,7 @@ anticipa quello che va meglio.
 |---|---|---|
 | R1-R10 | montati, guardati a fotogrammi, volume misurato | Sergio li ascolta con il suono: qui l'audio si è misurato, non ascoltato |
 | R1-R4, R6-R8, R10, C1-C3 e storie | rifatti il 22/12 sera con le schermate del sito nuovo (d97d698b), pubblicato alle 18:07. R5 e R9 non cambiano: Briscola, Scopa e leghe sono uguali | i primi stanno in `piano-22-12/archivio-schermate-vecchie/` e non si usano |
+| C1-C3, S5, S6, S10 | rifatti ancora il 22/12 alle 21:15 con l'aspetto pubblicato alle 21:06 (7be26154): fogli verdi, locandina nuova della Briscola, «Come ti chiami?» nuova. I Reel mostrano partite vere e non cambiano | i secondi stanno in `piano-22-12/archivio-schermate-prima-delle-21/` e non si usano |
 | R5, S7 | come sopra | prova di una lega vera sul sito con gli account accesi |
 | C1-C3, S1-S10 | pronti | adesivi delle storie da mettere nell'app |
 | Tutti i testi | letti dal reparto legale (LEG) il 22/12, correzioni fatte | regole di Meta da rileggere a mano: da qui le pagine ufficiali non si aprono |
