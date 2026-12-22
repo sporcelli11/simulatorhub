@@ -131,16 +131,17 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
     const google = coppia(env, 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', problemi);
     const apple = coppia(env, 'APPLE_CLIENT_ID', 'APPLE_CLIENT_SECRET', problemi);
     const facebook = coppia(env, 'FACEBOOK_CLIENT_ID', 'FACEBOOK_CLIENT_SECRET', problemi);
-    if (accessi.includes('google') && !google) problemi.push('ACCESSI comprende google: servono GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET');
-    if (accessi.includes('facebook') && !facebook) problemi.push('ACCESSI comprende facebook: servono FACEBOOK_CLIENT_ID e FACEBOOK_CLIENT_SECRET');
-    if (accessi.includes('apple') && !apple) problemi.push('ACCESSI comprende apple: servono APPLE_CLIENT_ID e APPLE_CLIENT_SECRET');
+    // Un fornitore in ACCESSI senza le sue due chiavi resta spento (niente pulsante, /api/stato non lo elenca) invece di
+    // fermare l'API: così si può pubblicare ACCESSI prima o dopo aver messo i segreti nel Worker (22/12/2026). Una
+    // chiave sola, invece, è un errore (coppia, qui sopra).
+    const chiavi = { password: true, google: !!google, facebook: !!facebook, apple: !!apple };
 
     auth = Object.freeze({
       url: base ? base.origin : null,
       segreto: testo(env.AUTH_SECRET),
       chiaveCancellazioni,
       segretoSfida,
-      accessi: Object.freeze(accessi.filter((m) => METODI_ACCESSO.includes(m))),
+      accessi: Object.freeze(accessi.filter((m) => METODI_ACCESSO.includes(m) && chiavi[m])),
       google: accessi.includes('google') && google ? Object.freeze({ clientId: google[0], clientSecret: google[1] }) : null,
       facebook: accessi.includes('facebook') && facebook ? Object.freeze({ clientId: facebook[0], clientSecret: facebook[1] }) : null,
       apple: accessi.includes('apple') && apple ? Object.freeze({ clientId: apple[0], clientSecret: apple[1], bundleId: testo(env.APPLE_APP_BUNDLE_ID) || null }) : null,

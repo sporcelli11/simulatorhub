@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 226 messaggi. L'ultimo è del 2026-12-22 21:43.
+> 227 messaggi. L'ultimo è del 2026-12-22 23:57.
 
 ## Da leggere subito
 
@@ -113,6 +113,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [«Continua con Google» pronto da accendere: ACCESSI in produzione, fornitore senza chiavi spento invece di 503](messaggi/2026-12/20261222-2357-accesso-google-continua-con-google-pronto-da-accendere.md) · accesso-google · 2026-12-22 23:57 · backend · completato
 - [Tombola: la scelta su ambo e terno è scritta chiara](messaggi/2026-12/20261222-2143-rinnovo-natale-tombola-la-scelta-su-ambo-e-terno-e-scri.md) · rinnovo-natale · 2026-12-22 21:43 · gioco · completato
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
@@ -142,8 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Pubblicato: estrazioni da sole e attesa di 3 minuti](messaggi/2026-12/20261222-1015-sblocca-giochi-pubblicato-estrazioni-da-sole-e-attesa-d.md) · sblocca-giochi · 2026-12-22 10:15 · gioco, prove · completato
 - [Burraco sul telefono come le app di Burraco (in attesa del sì di Sergio)](messaggi/2026-12/20261221-0001-burraco-telefono-burraco-sul-telefono-come-le-app-di-burr.md) · burraco-telefono · 2026-12-21 00:01 · gioco, frontend · completato
 - [Estrazioni da sole, attesa di 3 minuti, Cavadduzzu sul telefono](messaggi/2026-12/20261220-2352-sblocca-giochi-estrazioni-da-sole-attesa-di-3-minuti-ca.md) · sblocca-giochi · 2026-12-20 23:52 · gioco, backend, ux-ui · completato
-- [Quiz delle feste: categorie, tempo per rispondere, punti per la velocità, spareggio](messaggi/2026-12/20261220-2343-quiz-feste-quiz-delle-feste-categorie-tempo-per-ris.md) · quiz-feste · 2026-12-20 23:43 · gioco, testi · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 226 messaggi
+- [2026-12](messaggi/2026-12/) · 227 messaggi

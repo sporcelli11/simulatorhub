@@ -3323,3 +3323,10 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   collega da solo a un account con la stessa email. Errori del ritorno riscritti («C'è già un account con questa
   email», «Il tuo account non ci ha dato l'email»: prima rimandavano a un «collega dal profilo» che non esiste). Non
   provato con Facebook vero né con il database (manca una prova db per Facebook).
+- Passo 165 (22/12 notte, sul ramo, in attesa del sì di Sergio). **Accensione di «Continua con Google».** Ramo
+  riallineato al sito nuovo. `ACCESSI: "password,google"` in produzione (`wrangler.jsonc`). `config.js`: un fornitore in
+  `ACCESSI` senza le sue due chiavi resta spento invece di far rispondere 503 all'API, così la pubblicazione è sicura
+  anche se un segreto mancasse; una chiave sola resta un errore. Sergio dice di aver messo i due segreti: non l'ho
+  potuto leggere (api.cloudflare.com non è raggiungibile da qui). Prova dopo la pubblicazione: `curl
+  https://desco.games/api/stato` deve dire `"accessi":["password","google"]`, poi un accesso vero dal telefono. Da fare
+  ancora: «Google OAuth» fra i servizi di Iubenda.
