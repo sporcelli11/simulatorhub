@@ -11,7 +11,7 @@ const { rottaDaPercorso, SULLA_TV } = await import('../../games/indirizzi.js');
 test('la guida: tre passi, una strada per tipo di TV, le domande, e «Usa questo schermo come TV»', () => {
   const h = sullaTvHTML('<header></header>');
   assert.equal((h.match(/<li class="passo">/g) || []).length, 3);
-  for (const t of ['Chromecast e Google TV', 'TV con il browser', 'iPhone e iPad', 'Computer con il cavo HDMI']) assert.ok(h.includes(t), t);
+  for (const t of ['Chromecast e Google TV', 'TV con il browser', 'AirPlay da iPhone, iPad e Mac', 'Computer con il cavo HDMI']) assert.ok(h.includes(t), t);
   assert.match(h, /\/tv<\/b>/, 'l\'indirizzo corto da scrivere con il telecomando');
   assert.match(h, /Silk/);
   assert.match(h, /Serve la stessa rete Wi‑Fi\?/);

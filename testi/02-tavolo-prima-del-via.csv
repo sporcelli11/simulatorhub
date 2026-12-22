@@ -7,15 +7,18 @@
 02-tavolo-prima-del-via#a883f1f5,Tavolo · fogli e menu «⋯»,frase,La TV smette di mostrare il tavolo. La partita continua sui telefoni.,,
 02-tavolo-prima-del-via#482c6c7a,Tavolo · fogli e menu «⋯»,frase,Chromecast o Google TV,,
 02-tavolo-prima-del-via#b6c47d01,Tavolo · fogli e menu «⋯»,etichetta,Trasmetti,,
-02-tavolo-prima-del-via#a5ad475c,Tavolo · fogli e menu «⋯»,etichetta,Chromecast,,compare 2 volte
-02-tavolo-prima-del-via#6e88b0ea,Tavolo · fogli e menu «⋯»,etichetta,Google TV,,
+02-tavolo-prima-del-via#a5ad475c,Tavolo · fogli e menu «⋯»,etichetta,Chromecast,,compare 3 volte
+02-tavolo-prima-del-via#6e88b0ea,Tavolo · fogli e menu «⋯»,etichetta,Google TV,,compare 2 volte
 02-tavolo-prima-del-via#6c12e734,Tavolo · fogli e menu «⋯»,etichetta,TV Android,,
-02-tavolo-prima-del-via#70893b6f,Tavolo · fogli e menu «⋯»,pulsante,Come si fa,,pulsante: al massimo 2 parole | compare 2 volte
-02-tavolo-prima-del-via#7c322019,Tavolo · fogli e menu «⋯»,etichetta,Chromecast o AirPlay,,
-02-tavolo-prima-del-via#4b1d5768,Tavolo · fogli e menu «⋯»,etichetta,Apple TV,,compare 2 volte
+02-tavolo-prima-del-via#05120966,Tavolo · fogli e menu «⋯»,etichetta,AirPlay,,
+02-tavolo-prima-del-via#d3e5f283,Tavolo · fogli e menu «⋯»,frase,{1} Poi tocca qui sotto: questo schermo mostra il tavolo e le carte si giocano dai telefoni.,,"Lascia {1}: il programma ci mette un valore. {1} = iphone ? 'Apri il Centro di Controllo, tocca «Duplica schermo» e sceg…"
+02-tavolo-prima-del-via#bd352eb8,Tavolo · fogli e menu «⋯»,etichetta,Mostra il tavolo,,
+02-tavolo-prima-del-via#4b1d5768,Tavolo · fogli e menu «⋯»,etichetta,Apple TV,,
 02-tavolo-prima-del-via#16eda03f,Tavolo · fogli e menu «⋯»,etichetta,TV con AirPlay,,
-02-tavolo-prima-del-via#95d5fbf9,Tavolo · fogli e menu «⋯»,frase,"Apri il Centro di Controllo e tocca «Duplica schermo». Su questo schermo vedi il tavolo, le carte si giocano dagli altri telefoni.",,
+02-tavolo-prima-del-via#fe85f525,Tavolo · fogli e menu «⋯»,frase,"Apri il Centro di Controllo, tocca «Duplica schermo» e scegli la TV.",,
+02-tavolo-prima-del-via#c63eb451,Tavolo · fogli e menu «⋯»,frase,"Nella barra in alto del Mac apri il Centro di Controllo, tocca «Duplica schermo» e scegli la TV.",,
 02-tavolo-prima-del-via#4cc263ad,Tavolo · fogli e menu «⋯»,frase,"Questo browser non sa trasmettere. Apri il tavolo con Chrome, oppure duplica lo schermo dalle impostazioni del telefono.",,
+02-tavolo-prima-del-via#70893b6f,Tavolo · fogli e menu «⋯»,pulsante,Come si fa,,pulsante: al massimo 2 parole | compare 2 volte
 02-tavolo-prima-del-via#5756e467,Tavolo · fogli e menu «⋯»,etichetta,Collega la TV,,compare 2 volte
 02-tavolo-prima-del-via#5846dad8,Tavolo · fogli e menu «⋯»,frase,TV con il browser,,
 02-tavolo-prima-del-via#3a13e80b,Tavolo · fogli e menu «⋯»,frase,"Sulla TV apri <b>{1}/tv</b>. Poi inquadra il QR con la fotocamera, oppure scrivi qui il codice.",,"Lascia {1}: il programma ci mette un valore. {1} = esc(hostSito()) | Lascia i segni fra < e > come sono (grassetto, a capo)"

@@ -73,6 +73,9 @@ test('telefono: «Collega la TV» con quattro caselle; il messaggio al tavolo e 
   // 22/12: due strade, la trasmissione prima (dove il browser sa trasmettere: «Trasmetti») e la TV con il browser
   assert.match(collegaTvHTML('ABCDE', { trasmette: true }), /Chromecast o Google TV[\s\S]*data-act="cast" data-code="ABCDE"[\s\S]*Trasmetti[\s\S]*TV con il browser/);
   assert.match(collegaTvHTML('ABCDE', { iphone: true }), /AirPlay[\s\S]*Duplica schermo/);
+  // AirPlay ben visibile su iPhone e Mac (Sergio, 22/12), con il pulsante che fa di questo schermo il tavolo
+  assert.match(collegaTvHTML('ABCDE', { mac: true }), /AirPlay[\s\S]*Duplica schermo[\s\S]*data-act="specchio" data-code="ABCDE"[\s\S]*TV con il browser/);
+  assert.doesNotMatch(collegaTvHTML('ABCDE', { trasmette: true }), /AirPlay/);
   assert.match(h, /href="#\/sulla-tv"/);
   assert.equal((h.match(/class="casella/g) || []).length, 4);
   assert.match(h, /maxlength="4"/);

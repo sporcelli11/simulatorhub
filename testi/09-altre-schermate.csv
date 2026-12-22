@@ -113,10 +113,10 @@
 09-altre-schermate#5846dad8,Altro · sulla-tv,frase,TV con il browser,,
 09-altre-schermate#5b300bef,Altro · sulla-tv,etichetta,Fire TV Stick,,
 09-altre-schermate#b08bc4b2,Altro · sulla-tv,frase,Sulla TV apri il browser e scrivi <b>{1}</b>. La TV mostra un codice QR: inquadralo con la fotocamera del telefono. Sulla Fire TV Stick il browser si chiama Silk.,,"Lascia {1}: il programma ci mette un valore. {1} = indirizzoTv() | Lascia i segni fra < e > come sono (grassetto, a capo)"
-09-altre-schermate#862cccee,Altro · sulla-tv,etichetta,iPhone e iPad,,
+09-altre-schermate#fb4ce8b2,Altro · sulla-tv,frase,"AirPlay da iPhone, iPad e Mac",,
 09-altre-schermate#4b1d5768,Altro · sulla-tv,etichetta,Apple TV,,
 09-altre-schermate#16eda03f,Altro · sulla-tv,etichetta,TV con AirPlay,,
-09-altre-schermate#35d1cc4b,Altro · sulla-tv,frase,Apri il Centro di Controllo e tocca «Duplica schermo». La TV mostra lo schermo dell’iPhone: le carte si giocano dai telefoni degli altri.,,
+09-altre-schermate#8b9bad64,Altro · sulla-tv,frase,"Al tavolo tocca «Collega la TV», poi apri il Centro di Controllo e tocca «Duplica schermo». La TV mostra quello che vedi sullo schermo, quindi su quello schermo si apre il tavolo e le carte si giocano dai telefoni.",,
 09-altre-schermate#f1ac72c5,Altro · sulla-tv,frase,Computer con il cavo HDMI,,
 09-altre-schermate#08bce2d9,Altro · sulla-tv,etichetta,Mac,,
 09-altre-schermate#cb902037,Altro · sulla-tv,frase,"Collega il computer alla TV, apri Desco sul computer e tocca «Usa questo schermo come TV».",,

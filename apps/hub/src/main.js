@@ -757,7 +757,7 @@ function esciDavvero(){
  *  collegato, e su quella pagina non c'è «Le mie carte». In partita il posto resta: il foglio lo spiega. */
 function specchio(code){
   if (inPartita()) return castHelp(code);
-  document.getElementById('aiuto-tv')?.close();
+  document.getElementById('aiuto-tv')?.close(); document.getElementById('foglio-collega')?.close();
   if (route().page === 'telefono' && route().code === code && shown?.me && conn){
     return link === 'ok' ? lascia(`#/tv/${code}`, { conferma: true }) : mostraErrore(NON_RISPONDE);
   }

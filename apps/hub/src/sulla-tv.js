@@ -24,8 +24,8 @@ const STRADE = () => [
     'Al tavolo tocca «Collega la TV» e scegli la TV dall’elenco. Funziona con Chrome su Android e con Chrome sul computer. Il telefono e la TV devono stare sulla stessa rete Wi‑Fi.'],
   ['mondo', 'TV con il browser', ['Samsung', 'LG', 'Fire TV Stick'],
     `Sulla TV apri il browser e scrivi <b>${indirizzoTv()}</b>. La TV mostra un codice QR: inquadralo con la fotocamera del telefono. Sulla Fire TV Stick il browser si chiama Silk.`],
-  ['specchio', 'iPhone e iPad', ['Apple TV', 'TV con AirPlay'],
-    'Apri il Centro di Controllo e tocca «Duplica schermo». La TV mostra lo schermo dell’iPhone: le carte si giocano dai telefoni degli altri.'],
+  ['specchio', 'AirPlay da iPhone, iPad e Mac', ['Apple TV', 'TV con AirPlay'],
+    'Al tavolo tocca «Collega la TV», poi apri il Centro di Controllo e tocca «Duplica schermo». La TV mostra quello che vedi sullo schermo, quindi su quello schermo si apre il tavolo e le carte si giocano dai telefoni.'],
   ['computer', 'Computer con il cavo HDMI', ['Windows', 'Mac'],
     'Collega il computer alla TV, apri Desco sul computer e tocca «Usa questo schermo come TV».'],
 ];

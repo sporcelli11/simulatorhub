@@ -87,14 +87,25 @@ export function apriFoglioTv(ctx){ const d = finestra('foglio-tv', 'menu-tavolo'
  *  trasmissione (Chromecast con Chrome su Android e sul computer; AirPlay sull'iPhone), poi la TV con il browser
  *  (Samsung, LG, Fire TV Stick): sulla TV si apre desco.games/tv e qui si scrive il codice di 4 lettere, oppure si
  *  inquadra il QR. Tutte le strade: «Gioca sulla TV» (sulla-tv.js). */
-export const collegaTvHTML = (code, { trasmette = false, iphone = false } = {}) => {
+export const collegaTvHTML = (code, { trasmette = false, iphone = false, mac = false } = {}) => {
   const lista = (l) => `<p class="dispositivi">${l.map((d) => `<span class="dispositivo">${d}</span>`).join('')}</p>`;
-  const trasmetti = trasmette
+  const chromecast = trasmette
     ? `<div class="passo-tv"><h3>${ICON.tv}<span>Chromecast o Google TV</span></h3>${lista(['Chromecast', 'Google TV', 'TV Android'])}
       <button class="bt" type="button" data-act="cast" data-code="${code}">${ICON.tv}<span>Trasmetti</span></button></div>`
-    : `<div class="passo-tv"><h3>${ICON.specchio}<span>${iphone ? 'AirPlay' : 'Chromecast o AirPlay'}</span></h3>${lista(iphone ? ['Apple TV', 'TV con AirPlay'] : ['Chromecast', 'Apple TV'])}
-      <p>${iphone ? 'Apri il Centro di Controllo e tocca «Duplica schermo». Su questo schermo vedi il tavolo, le carte si giocano dagli altri telefoni.' : 'Questo browser non sa trasmettere. Apri il tavolo con Chrome, oppure duplica lo schermo dalle impostazioni del telefono.'}</p>
-      <p class="altri-link"><button class="link" type="button" data-act="cast" data-code="${code}">${ICON.aiuto}Come si fa</button></p></div>`;
+    : '';
+  // AirPlay (Apple TV e TV con AirPlay): Safari duplica lo schermo intero, quindi questo schermo diventa il tavolo e le
+  // carte si giocano dagli altri telefoni. Sul Mac si vede bene; sull'iPhone serve un secondo telefono per giocare.
+  const airplay = iphone || mac
+    ? `<div class="passo-tv"><h3>${ICON.specchio}<span>AirPlay</span></h3>${lista(['Apple TV', 'TV con AirPlay'])}
+      <p>${iphone ? 'Apri il Centro di Controllo, tocca «Duplica schermo» e scegli la TV.' : 'Nella barra in alto del Mac apri il Centro di Controllo, tocca «Duplica schermo» e scegli la TV.'} Poi tocca qui sotto: questo schermo mostra il tavolo e le carte si giocano dai telefoni.</p>
+      <button class="bt" type="button" data-act="specchio" data-code="${code}">${ICON.specchio}<span>Mostra il tavolo</span></button></div>`
+    : '';
+  const nessuna = !chromecast && !airplay
+    ? `<div class="passo-tv"><h3>${ICON.tv}<span>Chromecast</span></h3>${lista(['Chromecast', 'Google TV'])}
+      <p>Questo browser non sa trasmettere. Apri il tavolo con Chrome, oppure duplica lo schermo dalle impostazioni del telefono.</p>
+      <p class="altri-link"><button class="link" type="button" data-act="cast" data-code="${code}">${ICON.aiuto}Come si fa</button></p></div>`
+    : '';
+  const trasmetti = chromecast + airplay + nessuna;
   return `<header class="foglio-testa"><h2 id="foglio-collega-titolo" class="titolo-tavolo">${ICON.tv}<span>Collega la TV</span></h2>${chiudiX}</header>
     ${trasmetti}
     <div class="passo-tv"><h3>${ICON.mondo}<span>TV con il browser</span></h3>${lista(['Samsung', 'LG', 'Fire TV Stick'])}
@@ -107,7 +118,7 @@ export const collegaTvHTML = (code, { trasmette = false, iphone = false } = {}) 
     </form></div>
     <p class="altri-link"><a class="link" href="#/sulla-tv" data-nav>${ICON.aiuto}Tutte le strade per la TV</a></p>`;
 };
-export function apriCollegaTv(code){ const d = finestra('foglio-collega', 'foglio-collega'); d.innerHTML = collegaTvHTML(code, { trasmette: castSupported(), iphone: suIphone() }); apri(d); }
+export function apriCollegaTv(code){ const d = finestra('foglio-collega', 'foglio-collega'); d.innerHTML = collegaTvHTML(code, { trasmette: castSupported(), iphone: suIphone(), mac: !suIphone() && /Macintosh/.test(globalThis.navigator?.userAgent || '') }); apri(d); }
 
 /** Il codice del tuo posto (backlog 11): 4 cifre, solo tue e solo in partita (table.js lo manda solo a te). Da un
  *  altro telefono, con questo codice riprendi il posto mentre questo è scollegato. Le cifre una per una all'orecchio. */
