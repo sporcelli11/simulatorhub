@@ -1,7 +1,7 @@
 # desco.games: i giochi di Natale sono la porta d'ingresso (22/12/2026)
 
-Richiesta di Sergio del 22/12/2026; decisione G32 in `docs/DECISIONI.md`. Lavoro sul ramo, **da pubblicare con il sì di
-Sergio**. Le parti seguono l'ordine che ha chiesto lui.
+Richiesta di Sergio del 22/12/2026; decisione G32 in `docs/DECISIONI.md`. **Pubblicato lo stesso giorno alle 18:07 con il sì
+di Sergio**. Le parti seguono l'ordine che ha chiesto lui.
 
 ## A. Homepage
 

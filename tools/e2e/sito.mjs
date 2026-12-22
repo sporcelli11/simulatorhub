@@ -86,6 +86,16 @@ try {
     await p.context().close();
   });
 
+  await passo('B · con gli account accesi, chi arriva da un link legge subito che per aprire il tavolo serve un account', async () => {
+    const p = await persona(); await p.unroute(/\/api\/(stato|io)/);
+    // come il sito vero: gli account accesi, e la risposta su chi è entrato arriva dopo il primo tocco
+    await p.route('**/api/stato*', (r) => r.fulfill({ json: { account: 'accesi', tavoli: 'account', accessi: ['password'] } }));
+    await p.route('**/api/io', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.fulfill({ status: 401, json: {} }); });
+    await vai(p, '/cucu'); await p.click('[data-act="scegli-modo"]');
+    await p.waitForFunction(() => /serve un account/.test(document.querySelector('#foglio-modi [data-modo="amici"] small')?.textContent), null, { timeout: 5000 });
+    await p.context().close();
+  });
+
   let codice = '';
   await passo('B · chi arriva da un Reel: il link apre il gioco, la barra perde la campagna, «Con gli amici» apre il tavolo', async () => {
     const p = await persona(); await vai(p, '/cucu?utm_source=instagram&utm_medium=social&utm_campaign=natale');

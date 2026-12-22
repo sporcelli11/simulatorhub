@@ -1,6 +1,6 @@
 # Rapporto finale · rinnovo dei giochi di Natale (22/12/2026)
 
-Ramo `claude/project-thread-0xr3md`. **Niente è pubblicato**: il sito resta quello di prima finché Sergio non dice di sì.
+Ramo `claude/project-thread-0xr3md`. **Pubblicato il 22/12/2026 alle 18:07** con il sì di Sergio.
 Il piano editoriale (sezione 9 del brief) è di un altro gruppo di lavoro.
 
 ## A. In breve

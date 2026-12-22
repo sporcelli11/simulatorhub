@@ -3176,13 +3176,20 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `giochi/`. Cucù sempre rotondo con scambi che si vedono e tre regolamenti («Di casa», «Il Morto», «Classico»); tempi tenuti
   dal tavolo (`rules.automatica` con `fisso`, `conPersone`; `aParte`, `fuoriGiro`, `giroComputer`); apertura, festa e foglio
   della fine comuni (`intro.js`, `festa.js`, `tondo.js`, `orologio-tavolo.js`); un tocco doppio entro 450 ms non è una seconda
-  mossa. Partite salvate prima di oggi: `riprendiDaSola`. Due revisioni indipendenti, difetti P0/P1 chiusi. **Non pubblicato:
-  serve il sì di Sergio**; si pubblica senza tavoli aperti. Non verificato su telefoni, TV e iPhone veri. Da rifare dopo la
+  mossa. Partite salvate prima di oggi: `riprendiDaSola`. Due revisioni indipendenti, difetti P0/P1 chiusi. **Pubblicato
+  il 22/12 (passo 156)**. Non verificato su telefoni, TV e iPhone veri. Da rifare dopo la
   pubblicazione: i video di Tombola, Cavadduzzu e Cucù.
 
 - Passo 155 (22/12, sera). **desco.games: i giochi di Natale in prima pagina** (richiesta di Sergio, G32). Rapporto:
   `docs/gaming-hub/sito-natale.md`. Testata con partite vere, una locandina per gioco (`locandine.js`), tre passi «Come
   funziona», un catalogo solo, un indirizzo per gioco (`desco.games/tombola`, `games/indirizzi.js`) con pagina scritta dalla
   build (`pagine.js`), titoli, anteprime, sitemap; prova nuova `npm run e2e:sito`. Su una rete lenta il primo contenuto
-  arriva un secondo prima e l'app risponde un secondo dopo. **Non pubblicato: serve il sì di Sergio**, insieme al passo 154.
+  arriva un secondo prima e l'app risponde un secondo dopo. **Pubblicato il 22/12 alle 18:07 con il sì di Sergio**, insieme al passo 154 (d97d698).
   Non verificato su telefoni, iPhone e TV veri; `csp-prova` ha i passi del tavolo da rifare.
+
+- Passo 156 (22/12, 18:07). **Pubblicati il sito nuovo e gli 11 giochi rinnovati** con il sì di Sergio, a tavoli vuoti (d97d698
+  su claude/vibrant-cerf-nvguw5 e main; prima b61e4e9). Dal vivo con Chromium: 31 indirizzi su 31 della sitemap, home, pagina
+  della Tombola, dal Cucù a una partita contro il computer. Trovato e corretto subito un difetto: chi apriva
+  `/cucu` da un link e toccava «Gioca» non leggeva che «Con gli amici» chiede un account (`contoPronto`, prova in
+  `tools/e2e/sito.mjs`). Una prova del database (Postgres 17) è fallita una
+  volta alla chiusura del Postgres di prova, le altre cinque dello stesso commit sono verdi: rilanciata.

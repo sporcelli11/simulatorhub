@@ -16,7 +16,7 @@
 // docs/piattaforma/08-api.md. Prove: test/hub/conto.test.mjs.
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
-import { statoAccount, chiaveTurnstile, dimenticaProgressi, riquadroCamminoHTML, accessoAcceso, preparaProgressi } from './premi.js';
+import { statoAccount, statoPronto, chiaveTurnstile, dimenticaProgressi, riquadroCamminoHTML, accessoAcceso, preparaProgressi } from './premi.js';
 import { prendiPresto } from './presto.js';
 import { guestKey, savedName, savedAnimale, savedColore, saveName, saveAnimale } from './net.js';
 import { sceltaGiocatoreHTML } from './giocatore.js';
@@ -109,6 +109,12 @@ const s = { ...VUOTO, conferme: new Map() };
 export function _impostaConto(x = {}){ Object.assign(s, VUOTO, { conferme: new Map() }, x); }
 /** Chi è entrato, come lo sa la pagina: 'fuori', un oggetto, o undefined/'errore' (non si sa). Se non si sa, si chiede. */
 export function contoIo(){ if (s.io === undefined && statoAccount() === 'accesi') leggiIo(); return s.io; }
+/** Quando si sa se gli account sono accesi e chi è entrato (per un foglio già aperto, che il ridisegno non tocca). */
+export async function contoPronto(){
+  await statoPronto();
+  if (s.io === undefined && statoAccount() === 'accesi') await leggiIo();
+  return s.io;
+}
 const dentro = (io = s.io) => !!io && typeof io === 'object';
 /** Mancano consensi o dati personali (account di prima, entrato con Google, o appena ripreso con la password nuova)? */
 const manca = (io) => !!(io?.consensiMancanti?.length || io?.datiMancanti?.length);
@@ -119,12 +125,12 @@ async function chiama(url, corpo, metodo = 'POST'){
   return { status: r.status, d };
 }
 function leggiIo(){
-  if (s.inCorso) return;
-  s.inCorso = true;
-  (prendiPresto('io') || fetch('/api/io', { headers: { accept: 'application/json' } }))   // la prima: già partita (presto.js)
+  if (s.inCorso) return s.inCorso;
+  s.inCorso = (prendiPresto('io') || fetch('/api/io', { headers: { accept: 'application/json' } }))   // la prima: già partita (presto.js)
     .then(async (r) => { s.io = r.status === 401 ? 'fuori' : r.ok ? await r.json() : 'errore'; })
     .catch(() => { s.io = 'errore'; })
     .finally(() => { s.inCorso = false; if (dentro()) preparaProgressi(); ridisegna(); });
+  return s.inCorso;
 }
 /** «Accedi», «Registrati», «Password dimenticata?»: il database si sveglia mentre si scrive (GET /api/sveglia,
  *  services/api/src/rotte-base.js). Al massimo una volta ogni 4 minuti: si ferma dopo 5 senza domande. */
