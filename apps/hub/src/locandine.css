@@ -56,6 +56,7 @@
 /* ---------- l'Inizio ---------- */
 .inizio .inizio-corpo { gap: var(--spazio-4); max-width: 46rem; padding-top: .75rem; }
 .barra-inizio .marchio-nome { font: var(--peso-titolo) 1.625rem/1 var(--font-titoli); }
+@media (max-width: 27rem) { .barra-inizio .marchio-nome { font-size: 1.375rem; } }
 .vetrina, .come-inizio, .inizio .striscia { min-width: 0; margin-top: 0; }
 .vetrina-titolo { margin: 0 0 var(--spazio-2); font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); }
 .inizio .striscia-titolo { font-size: var(--fs-5); }
@@ -264,5 +265,8 @@
 
 /* la schermata scritta dalla build che non è quella giusta (presto.js): si aspetta il programma, come prima */
 html.attesa:not([data-vecchio]) #app[data-pronta] { visibility: hidden; }
-/* telefoni da 320 px: nella barra resta il marchio, senza il nome, così i tre tondi ci stanno */
-@media (max-width: 345px) { .barra-inizio .marchio-nome { display: none; } }
+/* telefoni stretti: nella barra resta il marchio, senza il nome, così i quattro tondi ci stanno */
+@media (max-width: 385px) { .barra-inizio .marchio-nome { display: none; } }
+/* nelle file dell'Inizio sul computer la scena è più bassa: il tondo sale con lei e non copre il nome */
+.inizio.largo .striscia-fila .gioco-gioca { top: 2.875rem; }
+@media (min-width: 1100px) and (max-width: 1450px) { .inizio.largo .striscia-fila .gioco-nome { font-size: var(--fs-2); } }

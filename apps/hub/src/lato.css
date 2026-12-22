@@ -121,6 +121,16 @@
   .come.con-lato .contenuto.stretto { max-width: calc(72rem + 5.5rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
   .come.con-lato .contenuto > .azione-schermo { grid-column: 1 / -1; max-width: 28rem; }
 
+  /* Accedi, Registrati, Profilo, Entra, Classifiche (22/12): una colonna al centro dello spazio dentro il suo riquadro;
+     prima stava contro il menu, con mezzo schermo vuoto accanto */
+  .conto.con-lato header.barra, .entra.con-lato header.barra, .classifiche.con-lato header.barra,
+  .conto.con-lato .contenuto.stretto, .entra.con-lato .contenuto.stretto, .classifiche.con-lato .contenuto.stretto { max-width: 40rem; margin-left: auto; margin-right: auto; }
+  .conto.con-lato header.barra, .entra.con-lato header.barra, .classifiche.con-lato header.barra { padding: 1.75rem .5rem 1rem; }
+  .conto.con-lato .contenuto.stretto, .entra.con-lato .contenuto.stretto, .classifiche.con-lato .contenuto.stretto { padding: 1.5rem 2rem 2rem; margin-bottom: 3rem; border-radius: 1.5rem; background: var(--incasso); box-shadow: inset 0 0 0 1px var(--linea); }
+  .con-lato .contenuto.stretto > :first-child { margin-top: 0; }
+  .con-lato .contenuto.stretto > :last-child { margin-bottom: 0; }
+  .mazzo.con-lato .contenuto { max-width: calc(52rem + 5.5rem); margin-left: 0; }
+
   /* Leghe e le loro spiegazioni: la colonna sta al centro dello spazio, non contro il menu */
   .leghe.con-lato header.barra, .leghe.con-lato .contenuto.stretto, .lega-nuova.con-lato header.barra, .lega-nuova.con-lato .contenuto.stretto { margin-left: auto; margin-right: auto; }
   .lega-nuova.con-lato header.barra, .lega-nuova.con-lato .contenuto.stretto { max-width: calc(44rem + 5.5rem); }

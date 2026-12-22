@@ -13,7 +13,7 @@ import { esc } from './cards.js';
 import { ICON } from './icons.js';
 import { regoleRitoccate, rigaRegolamento, scelteBase, TEMPO_NOMI } from './regole.js';
 import { cartaGioco } from './menu.js';
-import { locandina } from './locandine.js';
+import { locandina, personaggio } from './locandine.js';
 import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo, coloreMembro, dentroPedina, sezioneHTML } from './dati.js';
 export { sezioneHTML };
 import { testoVisibile } from './frasi.js';
@@ -56,7 +56,7 @@ const tondo = (act, icon, testo, { extra = '', segno = '' } = {}) => `<button cl
  *  gioca fino al tavolo. Dentro ci sono la barra (uscita, codice, «⋯») e il nome; per il capotavola «Cambia» cambia gioco
  *  (08 S27), per gli altri c'è solo il nome. h: il livello del nome (dove la pagina ha già il suo titolo è un paragrafo). */
 const insegna = (g, barra, { capo = false, h = 'h1' } = {}) => `<div class="insegna" data-gioco="${g.id}" data-k="insegna-${g.id}"><span class="insegna-scena" aria-hidden="true">${locandina(g.id)}</span>${barra}
-    <div class="insegna-piede"><${h} class="insegna-nome">${g.name}</${h}>${capo ? `<button class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="${g.name}: cambia gioco">${ICON.cambia}<span>Cambia</span></button>` : ''}</div></div>`;
+    <div class="insegna-piede"><${h} class="insegna-nome">${g.name}</${h}>${capo ? `<button class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="Cambia gioco: ${g.name}">${ICON.cambia}<span>Cambia</span></button>` : ''}</div></div>`;
 /** Barra del tavolo sul telefono: uscita, il codice, menu «⋯». Il codice c'è con gli amici, per chi lo dice a voce
  *  (studio «Dove e contro chi», 1b; letto lettera per lettera); contro il computer niente codice. */
 function testa(r, g, capo, { codice = false } = {}){
@@ -407,7 +407,7 @@ export function aspettaHTML(r, st, g, { bars = '' } = {}){
 
 /** Tavolo non trovato (04 §3.16): solo dopo un 404 vero del tavolo (net.js). Sulla TV niente «Riscrivi il codice»,
  *  che porta a sedersi come giocatore: si torna all'inizio. Il codice come dato, letto lettera per lettera. */
-export const goneHTML = (code, { tv = false } = {}) => `<div class="salotto pagina-attesa"><div class="centro-modulo"><h1 class="titolo-schermo">Tavolo non trovato</h1>
+export const goneHTML = (code, { tv = false } = {}) => `<div class="salotto pagina-attesa"><div class="centro-modulo"><span class="perso" aria-hidden="true">${personaggio('asinello')}</span><h1 class="titolo-schermo">Tavolo non trovato</h1>
   <p class="nota">Non c’è nessun tavolo con il codice ${dato({ valore: code, voce: [...String(code)].join(' '), classe: 'dato-codice' })}.</p>
   ${tv ? `<a class="bt" href="#/">${ICON.indietro}<span>Torna all’inizio</span></a>` : `<a class="bt" href="#/entra">${ICON.entra}<span>Riscrivi il codice</span></a><a class="btn testo" href="#/">Torna all’inizio</a>`}</div></div>`;
 

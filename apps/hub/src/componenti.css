@@ -88,6 +88,8 @@ button.bt:disabled, .bt[aria-disabled="true"] { --fondo: var(--incasso); --su: v
 /* con un'icona che dice già lo stato (il lucchetto aperto delle iscrizioni) la spunta non si aggiunge: un segno solo */
 .pillola.senza-spunta[aria-pressed="true"]::before { content: none; }
 .pillola:disabled { color: var(--testo-2); box-shadow: inset 0 0 0 2px var(--linea); cursor: default; }
+/* la scelta fatta resta d'oro con il testo scuro anche quando non si può cambiare */
+.pillola:disabled[aria-checked="true"], .pillola:disabled[aria-pressed="true"] { color: var(--inchiostro-900); box-shadow: none; }
 .pillola small { font-size: var(--fs-1); font-weight: var(--peso-testo); }
 .pillole { display: flex; flex-wrap: wrap; gap: .5rem; }
 
@@ -168,11 +170,11 @@ dialog.dialogo h2 { font: var(--peso-titolo) var(--fs-titolo-piccolo)/1.1 var(--
 dialog.dialogo .bt + .bt { margin-top: var(--spazio-2); }
 dialog.dialogo .barra-scelte { margin-top: var(--sp-4); }
 dialog.dialogo .barra-scelte form { display: contents; }
-.foglio-chiudi { position: sticky; top: 0; float: right; margin: calc(var(--sp-2) * -1) calc(var(--sp-2) * -1) 0 var(--sp-2); z-index: 1; }
+.foglio-chiudi { position: sticky; top: 0; float: right; margin: -.875rem calc(var(--sp-2) * -1) 0 var(--sp-2); z-index: 1; }
 .foglio-chiudi .btn.icona { border-radius: 50%; background: #07332C; color: var(--avorio); box-shadow: inset 0 0 0 1.5px var(--anello); }
 /* la testata di un foglio lungo (regole): ferma in cima con il suo fondo, così la chiusura non passa sopra il testo */
 .foglio-testa { position: sticky; top: calc(var(--sp-5) * -1); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-  margin: calc(var(--sp-5) * -1) calc(var(--sp-5) * -1) var(--sp-4); padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5); background: var(--tavolo-basso); border-bottom: var(--bordo-1) solid var(--linea); }
+  margin: calc(var(--sp-5) * -1) calc(var(--sp-5) * -1 + 2px) var(--sp-4); padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5); border-radius: var(--r-3) var(--r-3) 0 0; background: var(--tavolo-basso); border-bottom: var(--bordo-1) solid var(--linea); }
 dialog.dialogo .foglio-testa h2 { margin: 0; min-width: 0; }
 .foglio-testa .foglio-chiudi { position: static; float: none; margin: 0; flex: none; }
 .foglio-piede { margin-top: var(--sp-5); }

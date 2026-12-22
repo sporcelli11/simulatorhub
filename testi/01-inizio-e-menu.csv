@@ -56,12 +56,11 @@
 01-inizio-e-menu#55f9e89b,Inizio e menu,nome,Con gli amici,,
 01-inizio-e-menu#d81c901b,Inizio e menu,etichetta,Qui o lontani,,
 01-inizio-e-menu#5571cf57,Inizio e menu,nome,Contro il computer,,
-01-inizio-e-menu#4419de8c,Inizio e menu,etichetta,Facile,,compare 2 volte
-01-inizio-e-menu#5ae9f5bf,Inizio e menu,etichetta,Medio,,
 01-inizio-e-menu#2fe10e55,Inizio e menu,etichetta,Vinto {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = vinte · {2} = vinte === 1 ? 'volta' : 'volte'"
 01-inizio-e-menu#d11c07a2,Inizio e menu,etichetta,volta,,
 01-inizio-e-menu#62b0fe49,Inizio e menu,etichetta,volte,,
 01-inizio-e-menu#999851f1,Inizio e menu,etichetta,Già giocato,,
+01-inizio-e-menu#bb8bf162,Inizio e menu,etichetta,Da soli,,compare 2 volte
 01-inizio-e-menu#eee5d2d3,Inizio e menu,etichetta,Anche da soli,,compare 2 volte
 01-inizio-e-menu#e8cc8366,Inizio e menu,etichetta,Solo in gruppo,,compare 2 volte
 01-inizio-e-menu#d139555f,Inizio e menu,etichetta,Gioca,,compare 3 volte
@@ -110,7 +109,6 @@
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,
 01-inizio-e-menu#9e309749,Inizio e menu,etichetta,In due,,
 01-inizio-e-menu#29321141,Inizio e menu,etichetta,In tanti,,
-01-inizio-e-menu#bb8bf162,Inizio e menu,etichetta,Da soli,,
 01-inizio-e-menu#7153f16c,Inizio e menu,etichetta,Veloci,,
 01-inizio-e-menu#bf6fd2ea,Inizio e menu,etichetta,Giochi in due,,
 01-inizio-e-menu#173b4ff9,Inizio e menu,etichetta,Giochi in tanti,,
@@ -126,6 +124,7 @@
 01-inizio-e-menu#061904d3,Inizio e menu,pulsante,Tutte le regole,,pulsante: al massimo 2 parole
 01-inizio-e-menu#b23b4445,Inizio e menu,titolo,Altri giochi,,titolo: al massimo 3 parole
 01-inizio-e-menu#22c36acf,Inizio e menu,etichetta,Regole · {1},,Lascia {1}: il programma ci mette un valore. {1} = g.name
+01-inizio-e-menu#4419de8c,Inizio e menu,nome,Facile,,
 01-inizio-e-menu#bcc22e75,Inizio e menu,frase,Sbaglia spesso.,,
 01-inizio-e-menu#c82c13b2,Inizio e menu,nome,Normale,,
 01-inizio-e-menu#e589303c,Inizio e menu,frase,Gioca bene.,,

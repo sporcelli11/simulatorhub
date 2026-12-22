@@ -72,10 +72,12 @@
 02-tavolo-prima-del-via#ebf61490,Tavolo · fogli e menu «⋯»,titolo,Cambia gioco,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#b23b4445,Tavolo · fogli e menu «⋯»,titolo,Altri giochi,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#925e71e9,Tavolo · fogli e menu «⋯»,titolo,Chi è qui,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#55717126,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Codice QR per entrare al tavolo,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+02-tavolo-prima-del-via#55717126,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Codice QR per entrare al tavolo,,"si sente, non si vede: parole intere, niente sigle | compare 3 volte"
 02-tavolo-prima-del-via#b4a1db90,Tavolo · fogli e menu «⋯»,titolo,Chi è lontano,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#741be3a1,Tavolo · fogli e menu «⋯»,etichetta,Manda il link,,
+02-tavolo-prima-del-via#741be3a1,Tavolo · fogli e menu «⋯»,etichetta,Manda il link,,compare 2 volte
 02-tavolo-prima-del-via#4739bd6e,Tavolo · fogli e menu «⋯»,frase,Codice del tavolo: {1}. Apri {2} per entrare.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = [...code].join(' ') · {2} = hostSito()"
+02-tavolo-prima-del-via#c0439d14,Tavolo · fogli e menu «⋯»,titolo,Fai entrare gli altri,,titolo: al massimo 3 parole
+02-tavolo-prima-del-via#6880482e,Tavolo · fogli e menu «⋯»,frase,"Inquadrano il codice QR con il telefono, oppure aprono <b>{1}</b> e scrivono",,"Lascia {1}: il programma ci mette un valore. {1} = esc(hostSito()) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#80c4291a,Tavolo · fogli e menu «⋯»,etichetta,{1} {2}. {3} · codice {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = chi ? `${chi} ti aspetta` : 'Ti aspettano' · {2} = nome ? `a ${nome}` : 'al tavolo' · {3} = url · {4} = code"
 02-tavolo-prima-del-via#0a74426f,Tavolo · fogli e menu «⋯»,etichetta,{1} ti aspetta,,Lascia {1}: il programma ci mette un valore. {1} = chi
 02-tavolo-prima-del-via#58e5126b,Tavolo · fogli e menu «⋯»,etichetta,Ti aspettano,,
@@ -95,14 +97,14 @@
 02-tavolo-prima-del-via#28af637b,Tavolo · collegamento,frase,Il tavolo è pieno. Riprovo tra poco.,,
 02-tavolo-prima-del-via#7f73d796,Tavolo prima del via · telefono,etichetta,(tu),,compare 2 volte
 02-tavolo-prima-del-via#d6a8a9cc,Tavolo prima del via · telefono,voce per lettore di schermo,Cambia il tuo nome,,"si sente, non si vede: parole intere, niente sigle | compare 3 volte"
-02-tavolo-prima-del-via#68f742ab,Tavolo prima del via · telefono,pulsante,Cambia,,pulsante: al massimo 2 parole | compare 4 volte
+02-tavolo-prima-del-via#68f742ab,Tavolo prima del via · telefono,pulsante,Cambia,,pulsante: al massimo 2 parole | compare 5 volte
 02-tavolo-prima-del-via#94f01716,Tavolo prima del via · telefono,voce per lettore di schermo,Togli {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(m.name) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#9b341f82,Tavolo prima del via · telefono,etichetta,da {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.min · {2} = p.max"
 02-tavolo-prima-del-via#b9333430,Tavolo prima del via · telefono,frase,Si gioca da soli,,
 02-tavolo-prima-del-via#0e8ae7fc,Tavolo prima del via · telefono,frase,Siete troppi: si gioca {1},,Lascia {1}: il programma ci mette un valore. {1} = siGioca(rules)
 02-tavolo-prima-del-via#054d5608,Tavolo prima del via · telefono,etichetta,Manca 1 giocatore,,
 02-tavolo-prima-del-via#4f0351cc,Tavolo prima del via · telefono,etichetta,Mancano {1} giocatori,,Lascia {1}: il programma ci mette un valore. {1} = prossimo - n
-02-tavolo-prima-del-via#cccf87e5,Tavolo prima del via · telefono,voce per lettore di schermo,{1}: cambia gioco,,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#678729b3,Tavolo prima del via · telefono,voce per lettore di schermo,Cambia gioco: {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#e83742e1,Tavolo prima del via · telefono,etichetta,Codice del tavolo: {1},,Lascia {1}: il programma ci mette un valore. {1} = [...r.code].join(' ') | compare 2 volte
 02-tavolo-prima-del-via#227649a8,Tavolo prima del via · telefono,etichetta,TV collegata: scollega,,
 02-tavolo-prima-del-via#c95878e5,Tavolo prima del via · telefono,etichetta,Menu del tavolo,,

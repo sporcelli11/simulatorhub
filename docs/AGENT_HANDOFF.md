@@ -3235,3 +3235,10 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   claude/project-thread-0q1jnw, NON pubblicato: aspetta il sì di Sergio. Prova dei gesti (hub-gesti-giochi burraco):
   le mosse passano, finisce con due 503 dell'API di sviluppo a fine partita (configurazione dell'API, da verificare
   se c'erano già prima). Non provato su telefono vero né iPhone.
+
+- Passo 160 (22/12, notte). **Tutte le schermate dopo l'Inizio nello stile nuovo** (Sergio: «ci sono alcune schermate che non
+  hai aggiornato rispetto all'ultima UI UX del sito»). Scena del gioco (`insegna()`) sul tavolo prima del «Via!», nella pagina
+  del nome, in «partita in corso» e nell'attesa; sul computer il tavolo è a due colonne con il QR (`invitaQuiHTML`); tutti i
+  fogli sono verdi; 18 scene nuove per i classici (`locandine-pezzi.js`, `locandine-classiche.js`); Accedi, Registrati,
+  Profilo, Entra e Classifiche in un pannello al centro sul computer; mazzi leggibili; icona del computer in «Questo
+  computer». Tabella in `docs/gaming-hub/sito-natale.md` §I. Non provato su telefoni, TV e iPhone veri.

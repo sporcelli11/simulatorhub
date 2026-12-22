@@ -109,3 +109,22 @@ senza JavaScript; `sitemap.xml` e `robots.txt`; vecchie strade ancora valide e r
 3. Le schermate e l'anteprima del Burraco quando il suo ramo è unito (`tools/e2e/foto-sito.mjs`, poi `HA_FOTO`).
 4. Dopo la pubblicazione: mandare la sitemap a Google Search Console (serve l'accesso di Sergio).
 5. Se i numeri dicono che in molti si fermano al conto, ridiscutere G26 con Sergio.
+
+## I. Lo stesso stile anche dopo l'Inizio (22/12, sera)
+
+Sergio, guardando il tavolo della Tombola sul computer: «ci sono alcune schermate che non hai aggiornato». Aveva ragione: lo
+stile nuovo si fermava alla scheda del gioco. Ogni schermata è stata fotografata a cinque misure e portata alla stessa
+direzione.
+
+| Schermata | Prima | Adesso |
+| --- | --- | --- |
+| Tavolo prima del «Via!» | gioco in un'etichetta piccola, colonna stretta anche sul computer | scena del gioco in alto; sul computer due colonne, con il QR per far entrare gli altri |
+| «Come ti chiami?», partita iniziata, attesa | solo testo | la scena del gioco |
+| Tutti i fogli (come giocate, cambia gioco, regole, menu) | bianchi | verdi come il tavolo, con le scene e le miniature |
+| Catalogo dei classici | carte rosse e blu uguali | 18 scene disegnate, una per gioco (`locandine-classiche.js`) |
+| Accedi, Registrati, Profilo, Entra, Classifiche sul computer | testo sparso a tutta larghezza | un pannello al centro |
+| Il tuo mazzo | carte che si coprivano, sul bianco | carte separate, sul verde |
+| Dove si vede il tavolo | icona di un telefono anche sul computer | icona del computer |
+| Il tavolo non c'è più | solo testo | l'asinello di Desco |
+
+Regola: la scena segue la persona. Una schermata nuova che parla di un gioco usa `insegna()` o la miniatura, non un'etichetta.

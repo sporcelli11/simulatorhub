@@ -242,6 +242,17 @@ test('nomi con un tocco (backlog #15): Nonna, Nonno, Mamma, Papà, Zia, Zio, Osp
   assert.ok(p <= 20, `nome: ${p} parole`);
 });
 
+test('il tavolo ha la scena del suo gioco: per il capotavola con «Cambia», per gli altri solo il nome; sul computer largo anche il codice QR', () => {
+  const g = gameInfo('briscola'), capo = lobbyHTML(r, stato({ n: 1 }), g, { modo: 'telefoni' }), altro = lobbyHTML(r, stato({ me: 'g2', n: 2 }), g, { modo: 'telefoni' });
+  for (const html of [capo, altro]) assert.match(html, /<div class="insegna" data-gioco="briscola"[^>]*><span class="insegna-scena" aria-hidden="true"><svg class="locandina lo-briscola"[\s\S]*<h1 class="insegna-nome">Briscola<\/h1>/);
+  assert.match(capo, /data-act="cambia-gioco"/); assert.ok(!/data-act="cambia-gioco"/.test(altro));
+  // il riquadro con il QR entra solo se main.js lo passa (computer largo), e mai contro il computer
+  assert.ok(!/invita-qr/.test(capo)); assert.match(lobbyHTML(r, stato({ n: 1 }), g, { invito: '<i class="invita-qr"></i>' }), /invita-qr/);
+  assert.ok(!/invita-qr/.test(lobbyHTML(r, stato({ n: 1 }), g, { contro: 'computer', invito: '<i class="invita-qr"></i>' })));
+  // «Questo computer» ha l'icona del computer, «Questo telefono» quella del telefono
+  assert.match(capo, /class="ico-telefono"[^>]*><svg[^>]*data-ico="telefono"[\s\S]*?class="ico-computer"[^>]*><svg[^>]*data-ico="computer"/);
+});
+
 test('parole del tavolo (09 §2): al massimo 20 su ogni schermata del telefono', () => {
   const casi = [['capo, TV da collegare', { n: 1 }, 'tv'], ['capo, TV collegata', { tv: 1, n: 3 }, 'tv'], ['capo, telefoni', { n: 1 }, 'telefoni'],
     ['ospite', { me: 'g2', n: 2 }, 'tv'], ['scopone, mancano 2', { game: 'scopone', n: 2 }, 'telefoni'], ['scopone da solo', { game: 'scopone', n: 1 }, 'telefoni'],
@@ -266,7 +277,7 @@ function paroleSenzaNomi(html, st){
   const tolti = new Set(st.table.members.flatMap((m) => [...m.name.split(' '), m.name[0]]));
   // le scelte della partita in vista (G18) sono valori («Al meglio di 3»), non contano come i numeri con l'icona
   // «Questo computer» e «Questo telefono» sono la stessa pillola: se ne vede una sola (lato.css, html.largo)
-  return parole(html.replace(/<span class="nome-computer">[^<]*<\/span>/g, ' ').replace(/<span class="persona-segno[^"]*"[^>]*><span>[^<]*<\/span><\/span>/g, ' ').replace(/<div class="scelte-rapide[^"]*"[\s\S]*?<\/div>/g, ' ').replace(/<h2 class="sezione-titolo"[^>]*>[\s\S]*?<\/h2>/g, ' ')).filter((w) => !tolti.has(w));
+  return parole(html.replace(/<span class="nome-computer">[^<]*<\/span>/g, ' ').replace(/<span class="persona-segno[^"]*"[^>]*><span>[^<]*<\/span><\/span>/g, ' ').replace(/<div class="scelte-rapide[^"]*"[\s\S]*?<\/div>/g, ' ').replace(/<h2 class="sezione-titolo"[^>]*>[\s\S]*?<\/h2>|<h1 class="insegna-nome">[^<]*<\/h1>/g, ' ')).filter((w) => !tolti.has(w));
 }
 test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 20 parole', () => {
   for (const [n, game, modo, x] of [[5, 'briscola', 'tv'], [5, 'briscola', 'telefoni'], [7, 'briscola', 'tv'], [7, 'scopone', 'tv'], [8, 'briscola', 'tv'],
@@ -324,7 +335,7 @@ test('cambia gioco (S27): il catalogo, prima i giochi che vanno, gli altri spent
   assert.equal(due.find((x) => x.id === 'tombola').testo, 'con il computer', 'da solo: la Tombola va con il computer (07/12)');
   assert.ok(due.filter((x) => !x.off).every((x) => gameInfo(x.id).computer || gameInfo(x.id).solo), 'da solo vanno i giochi con il computer e quelli da soli');
   assert.equal(tv.find((x) => x.id === 'solitario').testo, 'Si gioca da soli', 'in 3 il Solitario è spento con il motivo');
-  assert.match(salotto({ played: 1 }, 'telefoni'), /class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="Briscola: cambia gioco"/, 'nel tavolo il chip del gioco apre il foglio');
+  assert.match(salotto({ played: 1 }, 'telefoni'), /class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="Cambia gioco: Briscola"/, 'nel tavolo il chip del gioco apre il foglio');
 });
 
 const { livelloHTML } = await import('../../apps/hub/src/menu-tavolo.js');

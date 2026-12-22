@@ -129,8 +129,10 @@ nuova riparte da lì:
 «Controlla la partita», in `games/carte-date.js`; il suo giro di prova in `games/prove.js` («Fai un giro di prova»,
 `apps/hub/src/prova.js`). Modello: `games/briscola/`. Il gioco ha da solo il suo indirizzo (`desco.games/<id>`,
 `games/indirizzi.js`; la pagina la scrive `pagine.js` nella build): servono le due schermate vere e l'anteprima del link
-(`tools/e2e/foto-sito.mjs`, poi `HA_FOTO` in `apps/hub/src/foto.js`); un gioco di Natale ha anche la frase `breve` nel
-catalogo e la sua scena in `apps/hub/src/locandine.js`. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
+(`tools/e2e/foto-sito.mjs`, poi `HA_FOTO` in `apps/hub/src/foto.js`); ogni gioco, non solo quelli di Natale, ha la frase `breve`
+nel catalogo e la sua scena (`apps/hub/src/locandine.js` per il Natale, `locandine-classiche.js` per gli altri, con il
+colore `--lo` in `locandine.css`): la scena accompagna la persona dalla scheda al foglio, al nome e al tavolo
+(`insegna()` in `salotto.js`), quindi senza scena il tavolo resta spoglio. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
 l'azione, avvio della mano, scene in fila che non coprono ciò che serve, mai carte private: regole e strumenti in
 `docs/gaming-hub/redesign/13-movimento-e-feedback.md` §12; i pezzi, i dadi e i numeri che servono portano
 `data-evita`) e si guarda nel film della TV (`FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs <id>`). Un gioco di Natale può avere la sua **arena** intorno

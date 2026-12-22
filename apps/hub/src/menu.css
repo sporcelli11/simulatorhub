@@ -40,7 +40,8 @@ header.barra-inizio { flex-wrap: nowrap; }
 .barra-inizio .marchio { flex: none; }
 .barra-inizio .torna > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .barra-inizio .torna > b, .barra-inizio .torna > .ico { flex: none; }
-@media (max-width: 26rem) { .barra-inizio .torna { padding: 0 .625rem; gap: .375rem; } .barra-inizio .barra-tondi { gap: .375rem; } }
+/* con quattro tondi (TV, profilo, leghe, «?») il nome si stringe: a 390 px il «?» usciva dal bordo */
+@media (max-width: 27rem) { .barra-inizio .torna { padding: 0 .625rem; gap: .375rem; } .barra-inizio .barra-tondi { gap: .25rem; } .barra-inizio .marchio { gap: .5rem; } header.barra-inizio { gap: .375rem; padding-right: 1rem; padding-left: 1rem; } }
 .torna span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* telefono stretto: con «Torna al tavolo» il marchio, il chip e i due tondi stanno su una riga sola se del chip resta il
    codice (il nome del gioco c'è nell'aria-label); prima i tondi andavano a capo sotto il marchio (revisione UX del 06/12) */
@@ -338,7 +339,7 @@ button.modo-scelta:disabled { opacity: .55; cursor: default; }
 .scelta-mazzo { margin: var(--sp-3) 0; }
 .nota.con-spunta:not([hidden]) { display: flex; align-items: center; gap: .5rem; }
 .nota.con-spunta .ico { width: 1.25rem; height: 1.25rem; flex: none; color: var(--ok); }
-.scelta-mazzo .mazzo-scelta small { font-size: var(--fs-1); color: var(--inchiostro-600); }
+.scelta-mazzo .mazzo-scelta small { font-size: var(--fs-1); }
 .scelta-mazzo .indici-scelta button { min-height: var(--bersaglio); }
 .come .contenuto { display: flex; flex-direction: column; gap: var(--spazio-2); }
 .come .azione-schermo { padding-top: var(--spazio-2); }
@@ -527,6 +528,7 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-modulo { display: flex; flex-direction: column; gap: .5rem; margin: 1rem 0; }
 .conto-modulo input:not([type="checkbox"]) { min-height: var(--bersaglio); padding: 0 .75rem; border: 0; border-radius: .75rem; font: inherit; }
 .conto-modulo .btn { align-self: flex-start; }
+.conto-modulo button[type="submit"] { align-self: stretch; min-height: var(--bersaglio-grande); margin-top: .5rem; font: var(--peso-titolo) var(--fs-4)/1 var(--font-titoli); }
 .conto-modulo .spunta { display: flex; align-items: center; gap: .75rem; min-height: var(--bersaglio); }
 .conto-modulo .spunta input { width: 1.5rem; height: 1.5rem; flex: none; margin: 0; }
 .conto-chi { display: flex; align-items: center; gap: .5rem; }

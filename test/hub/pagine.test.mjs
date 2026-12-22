@@ -69,12 +69,15 @@ test('sitemap e robots: tutti gli indirizzi, nessun altro', () => {
   assert.match(robots(), /Sitemap: https:\/\/desco\.games\/sitemap\.xml/);
 });
 
-test('una scena diversa per ogni gioco di Natale, e la frase corta', () => {
+test('una scena diversa per ogni gioco che si può giocare, e la frase corta', () => {
   const natale = giochiDi('natale').filter((g) => g.stato === 'gioca');
   assert.deepEqual([...LOCANDINE].sort(), natale.map((g) => g.id).sort());
-  assert.equal(new Set(natale.map((g) => locandina(g.id))).size, natale.length);
-  for (const g of natale) assert.ok(g.breve && g.breve.split(/\s+/).length <= 10, `${g.id}: ${g.breve}`);
-  assert.equal(locandina('briscola'), '');
+  const tutti = ['natale', 'classici', 'tavolo'].flatMap(giochiDi).filter((g) => g.stato === 'gioca');
+  assert.equal(new Set(tutti.map((g) => locandina(g.id)).filter(Boolean)).size, tutti.length);
+  const css = readFileSync(new URL('../../apps/hub/src/locandine.css', import.meta.url), 'utf8');
+  for (const g of tutti) assert.ok(css.includes(`[data-gioco="${g.id}"] { --lo: `), `${g.id}: manca il suo colore`);
+  for (const g of tutti) assert.ok(g.breve && g.breve.split(/\s+/).length <= 10, `${g.id}: ${g.breve}`);
+  assert.equal(locandina('non-esiste'), '');
 });
 
 test('le schermate vere: due per gioco, leggere; anteprime dei link sotto i 150 kB', () => {
