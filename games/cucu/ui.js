@@ -24,10 +24,9 @@ import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, prossimaMano, azioni, evento, rigaFine, conta, contaParola, pedina, toccoCarta, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, chiRiga, manoN, segniPosto, conSegno, voceChi, scena } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
-import { puntoInfo } from '../../apps/hub/src/info.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 import { durata } from '../../apps/hub/src/motion.js';
-import { striscia } from '../../apps/hub/src/striscia.js';
+import { postiTondi, puntoTondo, stileTondo } from '../../apps/hub/src/tondo.js';
 import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 import { rankOf, cardName } from '../../packages/engine/src/cards.js';
@@ -98,8 +97,54 @@ const restano = (n) => contaParola(n, 'da girare', n === 1 ? 'una carta da girar
 /** Il momento della girata (TV e telefono, quando non tocca a te): chi manca se è uno solo, altrimenti quanti. */
 const momentoGirata = (st) => { const da = daGirare(st.view); return da.length === 1 ? tocca(st, da[0]) : `Ognuno gira la sua <small>${restano(da.length)}</small>`; };
 
-/** Colonne della griglia: in 20 restano quattro righe da cinque. */
-export const colsFor = (n) => (n <= 4 ? n : n <= 6 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 4 : 5);
+// ---- il tavolo rotondo (22/12/2026, richiesta dell'utente: «la rappresentazione del tavolo deve essere sempre circolare») ----
+// Tutti i posti stanno attorno al tavolo, sempre nello stesso punto (tondo.js): chi gioca dopo di te è alla tua destra. La
+// pedina sta sul bordo, la carta davanti a lei, il mazzo al centro. Le vite, chi ha già giocato e chi è fuori si leggono
+// al posto; la freccia d'oro va da chi sceglie verso il vicino con cui può scambiare.
+/** Quanto è larga l'ellisse rispetto alla sua altezza: sulla TV e sul telefono (style.css usa gli stessi raggi). */
+const RAPPORTO = { tv: 2.05, tel: 1.42 };
+/** La misura delle carte e delle pedine secondo quanti sono i posti: 4, 6, 9, 13 o 20 (style.css, .cu-p…). */
+export const misuraDi = (n) => [4, 6, 9, 13].find((x) => n <= x) || 20;
+
+/**
+ * Che cosa fa la carta di ogni posto con l'ultima mossa (solo il movimento: la carta resta coperta, e il tavolo non dice
+ * mai quale sia). Le carte si danno dal mazzo quando la mano comincia; in uno scambio le due carte si incrociano lungo il
+ * bordo (con il cavallo passano sopra chi è saltato); con il re la carta parte, trova chiuso e torna indietro; dal mazzo la
+ * carta nuova arriva dal centro. La classe cambia tra -a e -b a ogni mossa, così due mosse di fila allo stesso posto
+ * si animano tutte e due. → { classe, stile } oppure null
+ */
+function movimento(v, seat, posti){
+  const l = v.last;
+  if (v.phase !== 'giro') return null;
+  if (!l){
+    const k = (v.order || []).indexOf(seat);
+    return k < 0 ? null : { classe: 'cu-data', stile: `--k:${k}` };
+  }
+  const ab = l.n % 2 ? 'a' : 'b';
+  const da = (x, verso) => {
+    const p = posti[seat], q = posti[x];
+    return `--dx:${Math.round((q.x - p.x) * 1000) / 1000};--dy:${Math.round((q.y - p.y) * 1000) / 1000};--s:${verso}${l.salti?.length ? ';--alto:1.6' : ''}`;
+  };
+  if (l.type === 'scambia' || l.type === 'ponte'){
+    if (seat === l.to) return { classe: `cu-passa-${ab}`, stile: da(l.seat, 1) };
+    if (seat === l.seat) return { classe: `cu-passa-${ab}`, stile: da(l.to, -1) };
+  }
+  if (seat !== l.seat) return null;
+  if (l.type === 'cucu' && l.to != null) return { classe: `cu-torna-${ab}`, stile: da(l.to, 1) };
+  if (l.type === 'mazzo' || l.type === 'ponte-mazzo') return { classe: `cu-pesca-${ab}`, stile: '' };
+  if (l.type === 'tiene' || l.type === 'mazzo-re' || l.type === 'ponte-fermo') return { classe: `cu-tiene-${ab}`, stile: '' };
+  return null;
+}
+/** Come reagisce la pedina di chi c'entra con l'ultima mossa: chi scambia salta, chi riceve sobbalza, chi trova il re
+ *  scuote la testa. Dipende solo dalla mossa, che vedono tutti, mai dalle carte. */
+function reazione(v, seat){
+  const l = v.last;
+  if (v.phase !== 'giro' || !l) return '';
+  const ab = l.n % 2 ? 'a' : 'b';
+  if (l.type === 'scambia' || l.type === 'ponte') return seat === l.seat ? ` cu-salta-${ab}` : seat === l.to ? ` cu-sobbalza-${ab}` : '';
+  if (l.type === 'cucu') return seat === l.seat ? ` cu-scuote-${ab}` : seat === l.to ? ` cu-salta-${ab}` : '';
+  return '';
+}
 
 /** Le vite di un posto: pillola con il cuore e il numero (09 §2.3); a 0 vite niente pillola (il posto dice «fuori»). */
 const vite = (lives, max, opts = {}) => (lives > 0 ? conta('vita', lives, `${livesText(lives)} su ${max}`, { ...opts, classe: 'cu-vite' }) : '');
@@ -332,18 +377,6 @@ function scenaRigioca(st){
  *  l'avrebbero tutti e non direbbe niente. */
 const ultimaVita = (v, p) => (!v.summary && p.in && p.lives === 1 && v.maxLives > 1 ? targhetta('Ultima vita', { tono: 'errore', classe: 'cu-ultima-vita' }) : '');
 
-/** Il giro visto dal tuo posto (richiesta dell'11/12: «dove sei seduto e con chi scambi»): chi gioca prima di te e può
- *  darti la sua carta, tu, e chi viene dopo, a cui dai la tua. Il mazziere è l'ultimo: dopo di lui c'è il mazzo. */
-function giroRiga(st, seat){
-  const v = st.view, ordine = v.order || [], i = ordine.indexOf(seat);
-  if (i < 0) return '';
-  const prima = i > 0 ? ordine[i - 1] : null, dopo = i < ordine.length - 1 ? ordine[i + 1] : null;
-  const uno = (p) => `<span class="cu-giro-chi">${pedina(st, p)}<span class="cu-giro-nome">${esc(nameOf(st, p))}</span></span>`;
-  const freccia = '<span class="cu-giro-poi" aria-hidden="true">›</span>';
-  const voce = `${prima != null ? `Prima di te gioca ${nameOf(st, prima)}. ` : 'Giochi per primo. '}${dopo != null ? `Dopo di te ${nameOf(st, dopo)}.` : 'Sei il mazziere: giochi per ultimo, dopo di te c’è il mazzo.'}`;
-  return `<p class="cu-giro" role="img" aria-label="${esc(voce)}">${prima != null ? `${uno(prima)}${freccia}` : ''}<span class="cu-giro-chi cu-giro-tu"><span class="cu-giro-nome">Tu</span></span>${freccia}${dopo != null ? uno(dopo) : `<span class="cu-giro-chi"><span class="cu-giro-nome">${icona('mazzo')} Mazzo</span></span>`}</p>`;
-}
-
 export default {
   moment,
 
@@ -383,19 +416,16 @@ export default {
 
   table(st){
     const v = st.view, n = v.seats, me = st.me?.seat, s = v.summary;
-    // sul telefono il tuo posto non è al tavolo (la tua carta è nella mano, le tue vite nella barra) e i posti partono
-    // da chi ti segue: il vicino con cui scambi è il primo nella pagina e, nella striscia, sta fermo all'estremo destro
+    // sul telefono il tuo posto è in basso, con la scritta «Tu» (la tua carta è nella mano, le tue vite nella barra), e i
+    // posti partono da chi ti segue: il vicino con cui scambi è il primo nella pagina e sta alla tua destra
     const seats = me == null ? Array.from({ length: n }, (_, seat) => seat) : Array.from({ length: n - 1 }, (_, k) => (me + 1 + k) % n);
     // il posto del vicino è il punto d'arrivo della tua carta quando puoi scambiare
     const vicino = me != null && mossa(st, 'scambio') && v.next != null ? v.next : null;
-    const cols = colsFor(seats.length), rows = Math.ceil(seats.length / cols);
-    // tavolo comune: ogni posto è una targa (.t-posto); sul telefono le targhe stanno in una striscia in alto, con i due
-    // vicini fermi agli estremi (quello di destra è il vicino con cui scambi) e la parte di mezzo che scorre
-    const fila = striscia(seats, me, n, { vista: 3 });
+    const rapporto = me == null ? RAPPORTO.tv : RAPPORTO.tel, primo = me ?? 0;
+    const posti = postiTondi(n, { rapporto, primo });
     // le carte che si girano adesso (frames): il giro sul posto, ognuna con il suo ritardo
     const ritardi = v.gira?.mano === v.hand ? v.gira.ritardi : {};
-    // vista dinamica (fuoco.js): con tanti posti, chi aspetta non disegna il dorso della sua carta coperta (vite e
-    // stato restano); di turno e chi riceve lo scambio si vedono interi; quando le carte si girano, tutte in vista
+    // vista dinamica (fuoco.js): con tanti posti chi aspetta è più piccolo; chi è di turno e chi riceve si vedono grandi
     const fu = fuoco(seats.length, { turno: [v.turn, ...daGirare(v)], vicini: v.turn != null ? [v.next] : [], fase: s || Object.keys(ritardi).length ? 'risultato' : 'gioco' });
     // regia: gli eventi di un posto stanno nel suo posto (l'etichetta nasce lì vicino); se il posto non c'è (sul
     // telefono il tuo) o gli eventi sono di più posti, al centro del tavolo, dopo i posti
@@ -405,13 +435,14 @@ export default {
     const centro = `${scenaMorto(st)}${scenaBassa(st)}${seats.includes(v.dealer) ? '' : mazziereRe}${fuoriUno == null ? fuori : ''}${scenaRigioca(st)}`;
     const tiles = seats.map((seat) => {
       const p = v.players[seat];
-      const card = !p.in ? '<span class="cu-carta-vuota"></span>' : p.card ? (ritardi[seat] != null ? giraCarta(p.card, v.hand, seat, ritardi[seat]) : cardHTML(p.card)) : backHTML();
+      const card = !p.in ? '' : p.card ? (ritardi[seat] != null ? giraCarta(p.card, v.hand, seat, ritardi[seat]) : cardHTML(p.card)) : backHTML();
       const lost = s && !s.replay && s.delta[seat] < 0, won = s && (s.winners || []).includes(seat);
-      const cls = ['cu-posto', v.turn === seat || daGirare(v).includes(seat) ? 'turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', seat === v.dealer ? 'cu-mazziere' : ''].filter(Boolean).join(' ');
-      const t = fila.posto(seat);
-      return `<div class="${cls}${t.classe}${fu.posto(seat)}"${seat === vicino ? ` data-drop="${POSTO}${seat}"` : ''} style="${t.stile}"${fu.apri(seat)}>
-        <div class="cu-carta${!p.in || !p.card ? ' fu-extra' : ''}">${card}</div>
-        <div class="cu-dati">
+      const fatto = v.phase === 'giro' && p.in && p.act && v.turn !== seat;
+      const cls = ['cu-posto', v.turn === seat || daGirare(v).includes(seat) ? 'turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', seat === v.dealer ? 'cu-mazziere' : '', posti[seat].x < -.02 ? 'cu-sx' : '', fatto ? 'cu-ha-giocato' : ''].filter(Boolean).join(' ');
+      const m = p.in ? movimento(v, seat, posti) : null;
+      return `<div class="${cls}${fu.posto(seat)}"${seat === vicino ? ` data-drop="${POSTO}${seat}"` : ''} style="${stileTondo(posti[seat])}"${fu.apri(seat)}>
+        ${card ? `<div class="cu-carta"><div class="cu-mossa${m ? ` ${m.classe}` : ''}"${m?.stile ? ` style="${m.stile}"` : ''}>${card}</div></div>` : ''}
+        <div class="cu-dati${reazione(v, seat)}">
           <span class="cu-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
           ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'cu-segno-mazziere' }) : ''}
           ${vite(p.lives, v.maxLives, { piccola: true })}
@@ -419,18 +450,25 @@ export default {
         </div>${p.shown && !s ? evento(cavallo(p) ? 'Cavallo!' : 'Cucù!', `cu-${v.hand}-${seat}`, cavallo(p) ? {} : { figura: 'cucu' }) : ''}${alPosto(seat)}
       </div>`;
     }).join('');
+    // il tuo posto sul telefono: la pedina in basso con «Tu», per sapere da che parte sono la destra e la sinistra
+    const io = me == null ? '' : `<div class="cu-io${v.turn === me ? ' turno' : ''}${v.players[me].out ? ' cu-fuori' : ''}" style="${stileTondo(posti[me])}" aria-hidden="true">${pedina(st, me)}<span class="cu-nome">Tu</span></div>`;
     const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span class="cu-taglio-nome">Dal mazzo</span>${scenaReMazzo(st)}</div>` : '';
+    // la freccia: lungo il bordo, dal posto di chi sceglie verso il vicino; il mazziere ha il mazzo al centro
+    let freccia = '';
+    if (v.phase === 'giro' && v.turn != null){
+      const q = v.turn === v.dealer ? null : puntoTondo(((((v.turn - primo) % n) + n) % n + .5) / n, rapporto);
+      const a = posti[v.turn];
+      freccia = q ? `<span class="cu-freccia" data-k="cu-freccia-${v.hand}-${v.turn}" style="${stileTondo(q)};--giro:${q.giro}deg" aria-hidden="true"><i></i><i></i><i></i></span>`
+        : `<span class="cu-freccia cu-al-mazzo" data-k="cu-freccia-${v.hand}-${v.turn}" style="${stileTondo(a)};--giro:${Math.round(Math.atan2(-a.y, -a.x * rapporto) * 180 / Math.PI)}deg" aria-hidden="true"><i></i><i></i></span>`;
+    }
     const info = s ? summaryText(st) : voceText(st) || lastText(st);
-    // nella girata la tua carta va sul tavolo (gesti.js): il tavolo intero è il punto d'arrivo. cu-in-giro: sulla TV,
-    // con più di 12 giocatori, chi sceglie e il vicino hanno la carta più grande (style.css)
-    return `<div class="cu cu-c${cols} cu-r${rows}${v.phase === 'giro' ? ' cu-in-giro' : ''}${fu.classe}"${me != null && mossa(st, 'gira') ? ` ${DROP_TAVOLO}` : ''}>
-      <div class="cu-testa">
-        <div class="cu-info">
-          ${info ? `<p class="cu-ultima">${info}</p>` : ''}
-          <p class="cu-nota"><span class="cu-regola">Chi ha la carta più bassa perde una vita. Chi ha il re dice «cucù» e non scambia. </span>Le vite sono segnalini senza valore.</p>
-        </div>${cut}
-      </div>
-      <div class="cu-giocatori${fila.classe}" style="${fila.stile}">${tiles}</div>${centro}
+    // nella girata la tua carta va sul tavolo (gesti.js): il tavolo intero è il punto d'arrivo
+    return `<div class="cu cu-p${misuraDi(n)}${v.phase === 'giro' ? ' cu-in-giro' : ''}${s && !s.replay ? ' cu-esito' : ''}${fu.classe}"${me != null && mossa(st, 'gira') ? ` ${DROP_TAVOLO}` : ''}>
+      ${info ? `<p class="cu-ultima solo-voce">${info}</p>` : ''}
+      <div class="cu-tondo"><div class="cu-panno" aria-hidden="true"></div>
+        <div class="cu-centro"><div class="cu-pila" aria-hidden="true">${backHTML()}${backHTML()}</div>${cut}</div>${freccia}
+        <div class="cu-giocatori">${tiles}</div>${io}
+      </div>${centro}
     </div>`;
   },
 
@@ -448,7 +486,7 @@ export default {
     // la carta appena cambiata ha una chiave nuova (la mossa): entra nella pagina e fa il suo salto una volta sola
     const nuova = cambiataOra(st) ? ` cu-cambiata" data-k="cu-mia-${v.hand}-${v.last.n}` : '';
     const mine = `<div class="cu-gioco${v.phase === 'giro' || s ? ' cu-con-righe' : ''}"><div class="cu-mia${nuova}"${mazzo ? ` data-drop="${MIA}"` : ''}>${carta}</div>${mazzo}</div>${rigaTua(st)}`;
-    let hint = '', spiega = '', go = false, giro = '', giroInfo = '', fatto = '';
+    let hint = '', spiega = '', go = false, fatto = '';
     const btns = [];
     if (v.phase === 'girata'){
       if (!p.in) hint = 'Sei fuori';
@@ -460,22 +498,20 @@ export default {
     } else if (v.phase === 'scoperta' && !s){
       hint = 'Si girano le carte';   // le carte si stanno girando (frames): il riepilogo arriva con l'ultima
     } else if (v.phase === 'giro'){
-      if (p.in) giro = giroRiga(st, seat);
       // che cosa è appena successo, anche sul telefono (il tavolo in piccolo non ha la frase)
       if (fattoPerMe(st, seat)) fatto = `<p class="cu-fatto${cambiataOra(st) ? ' cu-per-te' : ''}">${fattoPerMe(st, seat)}</p>`;
       if (!p.in) hint = 'Sei fuori';
       else if (can(st, 'tengo')){
         go = true;
-        btns.push('<button class="btn" type="button" data-act="tengo">Sto</button>');
-        if (can(st, 'scambio')) btns.push('<button class="btn" type="button" data-act="scambio">Cambio</button>');
-        else if (can(st, 'mazzo')) btns.push('<button class="btn" type="button" data-act="mazzo">Pesco</button>');
+        const nextName = v.next != null ? esc(nameOf(st, v.next)) : '';
+        // sotto la parola, che cosa succede: con chi cambi si legge sul pulsante (prima era dietro una «i»)
+        btns.push('<button class="btn cu-btn" type="button" data-act="tengo">Sto<small>tengo la carta</small></button>');
+        if (can(st, 'scambio')) btns.push(`<button class="btn cu-btn" type="button" data-act="scambio">Cambio<small>con ${nextName}</small></button>`);
+        else if (can(st, 'mazzo')) btns.push('<button class="btn cu-btn" type="button" data-act="mazzo">Pesco<small>dal mazzo</small></button>');
         // alzata: il secondo tocco la tiene (con «Un tocco» anche quando tenerla è l'unica mossa: la tiene subito)
         hint = alzata ? 'Tocca ancora per tenerla' : 'Tocca a te';
-        const nextName = v.next != null ? esc(nameOf(st, v.next)) : '';
         // solo quando conta: chi segue ha già mostrato il re, lo scambio non passerebbe
         if (seat !== v.dealer && v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${chiFa(chiDi(st, v.next), { testo: `${nextName} ha ${cavallo(v.players[v.next]) ? 'il cavallo: lo scambio salta' : 'il re'}` })}</p>`;
-        else if (can(st, 'scambio') && nextName) giroInfo = puntoInfo(`Cambio: dai la carta a ${nextName} e prendi la sua.`, { di: 'Cambio' });
-        else if (can(st, 'mazzo')) giroInfo = puntoInfo('Pesco: cambi la carta con il mazzo.', { di: 'Pesco' });
       } else hint = tocca(st, v.turn);
       if (v.morto){
         const mo = bottoniMorto(st);
@@ -498,7 +534,7 @@ export default {
       if (can(st, 'avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : 'Prossima mano'}</button>`); }
       else if (!s.final) hint += ` <small>${prossimaMano(st)}</small>`;
     }
-    return `${momento(hint, { turno: go })}${giro && giroInfo ? `<div class="cu-giro-riga">${giro}${giroInfo}</div>` : giro}<div class="mano-scorre">${mine}${fatto}${spiega}</div>${azioni(btns)}`;
+    return `${momento(hint, { turno: go })}<div class="mano-scorre">${mine}${fatto}${spiega}</div>${azioni(btns)}`;
   },
 
   /** La carta alzata resta alzata finché ci puoi fare qualcosa e la carta è la tua (le mosse del Cucù non hanno carta). */

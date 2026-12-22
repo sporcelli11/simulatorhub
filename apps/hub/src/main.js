@@ -11,6 +11,7 @@ import { installaInfo } from './info.js';
 import './cards.css';
 import { gameInfo } from '../../../games/catalog.js';
 import { ascoltaErrori } from './errori-pagina.js';
+import { segnaArrivo } from './orologio-tavolo.js';
 import { avviaCatalogo } from './catalogo-vivo.js';
 import { daChiedere, chiediOpinione } from './opinione.js';
 import { GAMES } from '../../../games/index.js';
@@ -373,6 +374,7 @@ setInterval(() => {
 }, 500);
 function follow(st){
   segnaTempo(st);
+  segnaArrivo(st);   // il tempo di un gioco tenuto dal tavolo (orologio-tavolo.js)
   segnaLasciato(st);
   const r = route();
   if (leaving && leaving === r.code){
