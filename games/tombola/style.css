@@ -54,8 +54,13 @@
 .tel.gioco-tombola .cartella .aspettato { animation: tb-respira var(--dur-scena) var(--curva-arrivo) 3; }
 .tel.gioco-tombola .cartella .da-segnare { z-index: 1; animation: tb-chiama var(--dur-etichetta) var(--curva-enfasi) 3; }
 .tel.gioco-tombola .cartella .appena { animation: tb-cade var(--dur-lungo) var(--curva-enfasi) both; }
-/* il dito: più largo della casella (33 px su un telefono da 360), così il tocco è da almeno 44 */
-.tb-dito { position: absolute; top: -9px; right: -9px; bottom: -9px; left: -9px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+/* sul telefono in piedi le caselle sono più alte che larghe, come sulle cartelle di carta: il dito ha almeno 44 px in
+   altezza, e con una cartella sola il posto sotto si usa. La casella attiva si allarga solo di lato e di poco: due vicine
+   non si coprono */
+@media (orientation: portrait) and (max-width: 520px) { .tel.gioco-tombola .tb-una .cartella span { aspect-ratio: auto; height: max(2.75rem, 6vh); font-size: 1.2rem; } }
+/* con due o più cartelle solo sui telefoni alti: su quelli bassi la seconda finiva fuori dallo schermo */
+@media (orientation: portrait) and (max-width: 520px) and (min-height: 780px) { .tel.gioco-tombola .cartella span { aspect-ratio: auto; height: 2.75rem; } }
+.tb-dito { position: absolute; top: -5px; right: -5px; bottom: -5px; left: -5px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 /* i segni: il numero resta leggibile sopra (contrasto almeno 4,5:1) */
 .tel.gioco-tombola .cartella .segnato { border: 0; background-color: var(--crema-200); background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
 .tel.gioco-tombola .cartella .segnato.ora { outline: 0; box-shadow: 0 0 0 2px var(--oro-spessore); }

@@ -70,6 +70,7 @@
 10-gioco-cucu#7ae855bd,Cucù · regole del motore,errore,Il mazzo è finito.,,
 10-gioco-cucu#61ee9b6b,Cucù · regole del motore,errore,Questa mossa non esiste nel Cucù.,,
 10-gioco-cucu#16cf4d5a,Cucù · regole del motore,etichetta,accusa {1} {2} {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = s.hand · {2} = x.da · {3} = x.fase"
+10-gioco-cucu#199d6c2d,Cucù · regole del motore,etichetta,girata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.hand
 10-gioco-cucu#4b5cc043,Cucù · regole del motore,etichetta,mano {1},,Lascia {1}: il programma ci mette un valore. {1} = s.hand
 10-gioco-cucu#c6c4b38b,Cucù · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-cucu#1c2a37f5,Cucù · partita,etichetta,il 2,,
@@ -150,6 +151,7 @@
 10-gioco-cucu#73d903ed,Cucù · partita,etichetta,tiene o scambia,,
 10-gioco-cucu#a35fdc40,Cucù · partita,domanda,Chi ha la più bassa?,,compare 3 volte
 10-gioco-cucu#280600be,Cucù · partita,etichetta,Fine della partita,,
+10-gioco-cucu#dd62fc75,Cucù · partita,frase,Tra poco si ridanno le carte,,compare 2 volte
 10-gioco-cucu#eb318935,Cucù · partita,frase,Tutti all’ultima vita e pari: rientrano tutti con una vita.,,
 10-gioco-cucu#6503ec82,Cucù · partita,frase,{1}La più bassa è {2}: {3} {4}.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = lastText(st) && st.view.last?.type !== 'tiene' ? `${lastText(st)} ` :… · {2} = RANK[s.low] · {3} = s.losers.length === 1 ? 'perde una vita' : 'perdono una vita' · {4} = names(st, s.losers)"
 10-gioco-cucu#858351e8,Cucù · partita,etichetta,perde una vita,,compare 2 volte

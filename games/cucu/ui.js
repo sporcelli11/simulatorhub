@@ -26,7 +26,7 @@
 // con chi deve decidere e il tempo che resta (orologio-tavolo.js). Chi è fuori, in ogni regolamento, può fare in segreto
 // il pronostico della carta più bassa.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, tocca, prossimaMano, azioni, evento, rigaFine, conta, contaParola, pedina, toccoCarta, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, chiRiga, manoN, segniPosto, conSegno, voceChi, scena } from '../../apps/hub/src/frasi.js';
+import { momento, tocca, azioni, evento, rigaFine, conta, contaParola, pedina, toccoCarta, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, chiRiga, manoN, segniPosto, conSegno, voceChi, scena } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
@@ -321,7 +321,7 @@ function moment(st){
   if (v.phase === 'giro') return `${tocca(st, v.turn)} <small>${v.turn === v.dealer ? 'tiene o cambia con il mazzo' : 'tiene o scambia'}</small>`;
   if (v.phase === 'girata') return momentoGirata(st);
   if (!v.summary) return 'Chi ha la più bassa?';
-  return v.summary.final ? 'Fine della partita' : prossimaMano(st);
+  return v.summary.final ? 'Fine della partita' : 'Tra poco si ridanno le carte';
 }
 
 /** A fine mano, sul tavolo: chi ha la carta più bassa e perde le vite, chi esce, chi vince. */
@@ -560,7 +560,7 @@ export default {
         if (can(st, 'scambio')) btns.push(`<button class="btn cu-btn" type="button" data-act="scambio">Cambio<small>con ${nextName}</small></button>`);
         else if (can(st, 'mazzo')) btns.push('<button class="btn cu-btn" type="button" data-act="mazzo">Pesco<small>dal mazzo</small></button>');
         // alzata: il secondo tocco la tiene (con «Un tocco» anche quando tenerla è l'unica mossa: la tiene subito)
-        hint = alzata ? 'Tocca ancora per tenerla' : 'Tocca a te';
+        hint = alzata ? '<span class="cu-lungo">Tocca ancora per tenerla</span>' : 'Tocca a te';
         // solo quando conta: chi segue ha già mostrato il re, lo scambio non passerebbe
         if (seat !== v.dealer && v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${chiFa(chiDi(st, v.next), { testo: `${nextName} ha ${cavallo(v.players[v.next]) ? 'il cavallo: lo scambio salta' : 'il re'}` })}</p>`;
       } else hint = tocca(st, v.turn);
@@ -586,7 +586,7 @@ export default {
       else if (!p.in) hint = 'Sei fuori';
       else hint = s.final && s.winners.includes(seat) ? 'Hai vinto!' : `<span class="chi-fa">${icona('spunta')}<span class="chi-fa-testo">Sei salvo</span></span>`;
       if (can(st, 'avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : 'Prossima mano'}</button>`); }
-      else if (!s.final) hint += ` <small>${prossimaMano(st)}</small>`;
+      else if (!s.final) hint += ' <small>Tra poco si ridanno le carte</small>';
     }
     const domanda = domandaMorto(st), prima = domanda && ['conferma', 'giudica', 'decidi'].some((t) => can(st, t));
     // un'accusa si risolve per prima, in pochi secondi: una domanda sola sullo schermo, poi tornano i pulsanti del turno

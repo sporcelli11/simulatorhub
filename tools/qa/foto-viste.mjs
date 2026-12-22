@@ -20,6 +20,7 @@ const computer = existsSync(new URL('bot.js', base));
 registerHooks({ load: (url, ctx, next) => (url.endsWith('/games/index.js') ? { format: 'module', shortCircuit: true,
   source: `import rules from './${cerca}/rules.js'; ${computer ? `import { chooseMove as bot } from './${cerca}/bot.js';` : 'const bot = null;'} export const GAMES = { '${cerca}': { rules, bot } };` } : next(url, ctx)) });
 const { GAMES } = await import('../../games/index.js');
+const { adattaFine, quantoEntra, quantoCresce } = await import('../../apps/hub/src/festa.js');
 const { tvScreen } = await import('../../apps/hub/src/tv.js');
 const { phoneGameHTML } = await import('../../apps/hub/src/partita.js');
 
@@ -85,12 +86,12 @@ for (const n of numeri(arg('posti', String(GAMES[id].rules.players.min)))){
     const f = `${OUT}${id}-${n}-${s.nome}-${schermo}`;
     writeFileSync(`${f}.html`, `<!doctype html><html lang="it"${tv ? ' data-schermo="tv"' : ''} data-carte-mazzo="napoletano" data-carte-indici="auto"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${stile}</style><body><div style="display:none">${simboli}</div><div id="app"></div></body></html>`);
     await pagina.goto(`file://${f}.html`);
+    await pagina.addScriptTag({ content: `const quantoEntra = ${quantoEntra}; const quantoCresce = ${quantoCresce}; ${adattaFine}` });
     for (const ms of numeri(arg('ms', '1500'))){
       // il disegno entra adesso: le animazioni partono da qui; la foto le ferma al millisecondo chiesto
       await pagina.evaluate(([h, t]) => {
         const app = document.getElementById('app'); app.innerHTML = ''; void app.offsetWidth; app.innerHTML = h;
-        const f = app.querySelector('.tv-fine:not(.fascia) .fine');   // come adattaFine (apps/hub/src/festa.js)
-        if (f){ f.style.maxHeight = 'none'; const k = innerHeight * .94 / f.scrollHeight; if (k < 1) f.style.zoom = Math.max(.4, k).toFixed(3); }
+        adattaFine(app);
         for (const a of document.getAnimations()){ a.pause(); a.currentTime = t; }
       }, [corpo, ms]);
       await pagina.waitForTimeout(60);

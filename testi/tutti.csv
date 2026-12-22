@@ -488,7 +488,7 @@
 03-partita#4a58fbf7,Partita · telefono,frase,Secondi prima che giochi il computer,,
 03-partita#751069f4,Partita · telefono,frase,Secondi per la mossa,,
 03-partita#08ccecb3,Partita · telefono,etichetta,Continua,,
-03-partita#61faf208,Partita · telefono,titolo,Mazzo sigillato,,titolo: al massimo 3 parole | compare 2 volte
+03-partita#61faf208,Partita · telefono,titolo,Mazzo sigillato,,titolo: al massimo 3 parole
 03-partita#280600be,Partita · telefono,voce per lettore di schermo,Fine della partita,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 03-partita#b35bced2,Partita · telefono,voce per lettore di schermo,Menu del tavolo {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.code | si sente, non si vede: parole intere, niente sigle"
 03-partita#a1731d73,Partita · telefono,voce per lettore di schermo,Il tavolo,,"si sente, non si vede: parole intere, niente sigle"
@@ -2048,6 +2048,7 @@
 10-gioco-cucu#7ae855bd,Cucù · regole del motore,errore,Il mazzo è finito.,,
 10-gioco-cucu#61ee9b6b,Cucù · regole del motore,errore,Questa mossa non esiste nel Cucù.,,
 10-gioco-cucu#16cf4d5a,Cucù · regole del motore,etichetta,accusa {1} {2} {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = s.hand · {2} = x.da · {3} = x.fase"
+10-gioco-cucu#199d6c2d,Cucù · regole del motore,etichetta,girata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.hand
 10-gioco-cucu#4b5cc043,Cucù · regole del motore,etichetta,mano {1},,Lascia {1}: il programma ci mette un valore. {1} = s.hand
 10-gioco-cucu#c6c4b38b,Cucù · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-cucu#1c2a37f5,Cucù · partita,etichetta,il 2,,
@@ -2128,6 +2129,7 @@
 10-gioco-cucu#73d903ed,Cucù · partita,etichetta,tiene o scambia,,
 10-gioco-cucu#a35fdc40,Cucù · partita,domanda,Chi ha la più bassa?,,compare 3 volte
 10-gioco-cucu#280600be,Cucù · partita,etichetta,Fine della partita,,
+10-gioco-cucu#dd62fc75,Cucù · partita,frase,Tra poco si ridanno le carte,,compare 2 volte
 10-gioco-cucu#eb318935,Cucù · partita,frase,Tutti all’ultima vita e pari: rientrano tutti con una vita.,,
 10-gioco-cucu#6503ec82,Cucù · partita,frase,{1}La più bassa è {2}: {3} {4}.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = lastText(st) && st.view.last?.type !== 'tiene' ? `${lastText(st)} ` :… · {2} = RANK[s.low] · {3} = s.losers.length === 1 ? 'perde una vita' : 'perdono una vita' · {4} = names(st, s.losers)"
 10-gioco-cucu#858351e8,Cucù · partita,etichetta,perde una vita,,compare 2 volte
@@ -4785,7 +4787,7 @@
 10-gioco-sette-e-mezzo#1f6bcff5,Sette e mezzo · partita,frase,Sette e mezzo!,,compare 2 volte
 10-gioco-sette-e-mezzo#4eaaa05c,Sette e mezzo · partita,etichetta,Cambiata,,
 10-gioco-sette-e-mezzo#c24fb60d,Sette e mezzo · partita,voce per lettore di schermo,Carta cambiata,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-sette-e-mezzo#b2c1dc1e,Sette e mezzo · partita,voce per lettore di schermo,Grida a {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.turn)) | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+10-gioco-sette-e-mezzo#1d74bdfd,Sette e mezzo · partita,voce per lettore di schermo,Grida {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(nameOf(st, v.turn))) | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 10-gioco-sette-e-mezzo#cefd7bde,Sette e mezzo · partita,voce per lettore di schermo,Carta dal mazzo,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-sette-e-mezzo#0044d358,Sette e mezzo · partita,etichetta,Matta,,
 10-gioco-sette-e-mezzo#2681be41,Sette e mezzo · partita,etichetta,e mezzo,,
@@ -4804,6 +4806,7 @@
 10-gioco-sette-e-mezzo#72308f92,Sette e mezzo · partita,frase,Si scelgono i gettoni <small>{1} {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.waiting.length === 1 ? 'Manca' : 'Mancano' · {2} = persone(st, v.waiting) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-sette-e-mezzo#d69d1e29,Sette e mezzo · partita,etichetta,Manca,,compare 2 volte
 10-gioco-sette-e-mezzo#060999e9,Sette e mezzo · partita,etichetta,Mancano,,compare 2 volte
+10-gioco-sette-e-mezzo#ff30158b,Sette e mezzo · partita,etichetta,{1} ha sballato,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.order[0]))"
 10-gioco-sette-e-mezzo#6117e248,Sette e mezzo · partita,etichetta,Hanno sballato tutti,,
 10-gioco-sette-e-mezzo#f3fd0c2f,Sette e mezzo · partita,etichetta,il banco passa {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(nameOf(st, x))) | compare 2 volte"
 10-gioco-sette-e-mezzo#49e45a7c,Sette e mezzo · partita,etichetta,Partita finita,,

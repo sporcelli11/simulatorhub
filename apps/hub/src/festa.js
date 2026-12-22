@@ -8,14 +8,15 @@ const PEZZI = 24;       // semi che cadono, al massimo (un telefono o una TV len
 const SEMI = ['#F2B33D', '#C8362B', '#2F8A4E', '#2456B8'];
 const COPPA = /<p class="fine-figura">(?:(?!<\/p>)[\s\S])*data-anima="fine-coppa"(?:(?!<\/p>)[\s\S])*<\/p>/;
 
-/** I posti di chi ha vinto: result.winners, per posto o per squadra (view.teams, come la serata del tavolo). Vuoto con
- *  un pari o se non vince nessuno. */
+/** I posti di chi ha vinto: result.winners, per posto o per squadra (view.teams, come la serata del tavolo). Vuoto
+ *  se non vince nessuno o se è pari fra tutti; se vincono in due su cinque (draw per i punti di lega) è una vittoria. */
 export function postiVincitori(st){
   const r = st?.status?.result, w = Array.isArray(r?.winners) ? r.winners : [];
-  if (!w.length || r.draw) return [];
+  if (!w.length) return [];
   const posti = (st.table?.members || []).map((m) => m.seat).filter(Number.isInteger).sort((a, b) => a - b), t = st.view?.teams;
   const squadre = Array.isArray(t) && t.length === posti.length && t.every(Number.isInteger);
-  return posti.filter((s) => w.includes(squadre ? t[s] : s));
+  const vince = posti.filter((s) => w.includes(squadre ? t[s] : s));
+  return r.draw && vince.length === posti.length ? [] : vince;
 }
 
 /** Il risultato del gioco con le pedine di chi ha vinto accanto alla coppa. Senza coppa (nessuno vince, o il gioco ha un
@@ -28,14 +29,20 @@ export function conVincitori(html, st){
 
 /** Il fattore che fa entrare un foglio alto h in uno schermo alto alto (1: ci sta già). */
 export const quantoEntra = (h, alto) => (h > 0 && h > alto * .94 ? Math.max(.4, (alto * .94) / h) : 1);
-/** Dopo ogni disegno della TV: se il foglio della fine è più alto dello schermo si rimpicciolisce tutto insieme, così
- *  «Ancora? Decide» e l'ultima riga restano in vista (la TV non si scorre). morph toglie gli stili: si rifà ogni volta. */
+/** Il fattore che fa crescere un foglio piccolo fino a riempire bene lo schermo (al più 1,35): da lontano si legge. */
+export const quantoCresce = (l, h, largo, alto) => (l > 0 && h > 0 ? Math.max(1, Math.min(1.35, (alto * .94) / h, (largo * .94) / l)) : 1);
+/** Dopo ogni disegno della TV: un foglio della fine più alto dello schermo prima si allarga (.largo: coppa e nome sulla
+ *  stessa riga, la classifica in due colonne), e solo se non basta si rimpicciolisce tutto insieme; uno piccolo cresce.
+ *  Così «Ancora? Decide» e l'ultima riga restano in vista (la TV non si scorre) e i nomi si leggono dal divano. morph
+ *  toglie stili e classi: si rifà ogni volta. */
 export function adattaFine(radice){
   const el = radice.querySelector('.tv-fine:not(.fascia) .fine');
   if (!el) return 1;
-  el.style.maxHeight = 'none'; el.style.zoom = '';
-  const k = quantoEntra(el.scrollHeight, innerHeight);
-  if (k < 1) el.style.zoom = k.toFixed(3);
+  el.style.maxHeight = 'none'; el.style.zoom = ''; el.classList.remove('largo');
+  if (quantoEntra(el.scrollHeight, innerHeight) < 1) el.classList.add('largo');
+  let k = quantoEntra(el.scrollHeight, innerHeight);
+  if (k === 1) k = quantoCresce(el.offsetWidth, el.scrollHeight, innerWidth, innerHeight);
+  if (Math.abs(k - 1) > .01) el.style.zoom = k.toFixed(3);
   return k;
 }
 

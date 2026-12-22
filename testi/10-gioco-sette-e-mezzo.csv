@@ -71,7 +71,7 @@
 10-gioco-sette-e-mezzo#1f6bcff5,Sette e mezzo · partita,frase,Sette e mezzo!,,compare 2 volte
 10-gioco-sette-e-mezzo#4eaaa05c,Sette e mezzo · partita,etichetta,Cambiata,,
 10-gioco-sette-e-mezzo#c24fb60d,Sette e mezzo · partita,voce per lettore di schermo,Carta cambiata,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-sette-e-mezzo#b2c1dc1e,Sette e mezzo · partita,voce per lettore di schermo,Grida a {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.turn)) | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+10-gioco-sette-e-mezzo#1d74bdfd,Sette e mezzo · partita,voce per lettore di schermo,Grida {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(nameOf(st, v.turn))) | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 10-gioco-sette-e-mezzo#cefd7bde,Sette e mezzo · partita,voce per lettore di schermo,Carta dal mazzo,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-sette-e-mezzo#0044d358,Sette e mezzo · partita,etichetta,Matta,,
 10-gioco-sette-e-mezzo#2681be41,Sette e mezzo · partita,etichetta,e mezzo,,
@@ -90,6 +90,7 @@
 10-gioco-sette-e-mezzo#72308f92,Sette e mezzo · partita,frase,Si scelgono i gettoni <small>{1} {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.waiting.length === 1 ? 'Manca' : 'Mancano' · {2} = persone(st, v.waiting) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-sette-e-mezzo#d69d1e29,Sette e mezzo · partita,etichetta,Manca,,compare 2 volte
 10-gioco-sette-e-mezzo#060999e9,Sette e mezzo · partita,etichetta,Mancano,,compare 2 volte
+10-gioco-sette-e-mezzo#ff30158b,Sette e mezzo · partita,etichetta,{1} ha sballato,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.order[0]))"
 10-gioco-sette-e-mezzo#6117e248,Sette e mezzo · partita,etichetta,Hanno sballato tutti,,
 10-gioco-sette-e-mezzo#f3fd0c2f,Sette e mezzo · partita,etichetta,il banco passa {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(nameOf(st, x))) | compare 2 volte"
 10-gioco-sette-e-mezzo#49e45a7c,Sette e mezzo · partita,etichetta,Partita finita,,

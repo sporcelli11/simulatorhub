@@ -149,7 +149,8 @@
 .tv-tavolo .mr-orologio { font-size: 3.4rem; line-height: 1; }
 .tv-tavolo .mr-orologio .ico { width: .8em; height: .8em; }
 /* un'offerta o un affare fra due giocatori: una riga di segni, chi, quanto, che cosa */
-.mr-affare-vista, .mr-fumetto-vista { display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; }
+.mr-affare-vista, .mr-fumetto-vista { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em .4em; max-width: 100%; }
+.mr-affare-vista > *, .mr-fumetto-vista > * { white-space: nowrap; }
 .mr-fumetto-vista { padding: .15em .5em; border-radius: .6em; background: var(--crema-50); color: var(--inchiostro-900); font-weight: var(--peso-forte); }
 .mr-fumetto-vista .mr-gett .ico { color: var(--oro-800); }
 .tv-tavolo .mr-affare, .tv-tavolo .mr-fumetto { font-size: 1.25rem; }

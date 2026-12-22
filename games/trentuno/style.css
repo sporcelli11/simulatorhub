@@ -253,7 +253,7 @@ button.tr-pesca { cursor: pointer; outline: 4px solid var(--oro-400); outline-of
 .tr-chi-carte { display: inline-flex; align-items: center; gap: 6px; color: var(--testo); }
 .tr-fine-carte { display: inline-flex; gap: 2px; }
 /* sul telefono la fine ha poco posto: l'ultima mano resta sulla TV (le carte si sono già viste a fine mano) */
-.tel .tr-ultima-mano { display: none; }
+.tel .tr-ultima-mano, .tv-fine .tr-ultima-mano { display: none; }   /* piccole da lontano: le carte si sono già viste sul tavolo */
 
 /* ==================== computer (finestra da 900×560, senza la TV) ====================
    Il panno è largo e basso: la fila delle targhe, mazzo e pozzo al centro; la mano sta in una riga, carte, punteggio e

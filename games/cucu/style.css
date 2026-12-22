@@ -250,6 +250,8 @@
 .tel-tavolo .cu-p13 { --cw: 25px; --cw-mazzo: 16px; --pedina: 27px; --nome-max: 4.6rem; --dentro-x: 38px; --dentro-y: 39px; --punta: 14px; --orlo-x: 26px; --orlo-y: 22px; }
 .tel-tavolo .cu-p16 { --cw: 23px; --cw-mazzo: 15px; --pedina: 25px; --nome-max: 4.4rem; --dentro-x: 34px; --dentro-y: 36px; --punta: 13px; --orlo-x: 22px; --orlo-y: 20px; }
 .tel-tavolo .cu-p20 { --cw: 21px; --cw-mazzo: 14px; --pedina: 24px; --nome-max: 4.4rem; --dentro-x: 32px; --dentro-y: 34px; --punta: 12px; --orlo-x: 20px; --orlo-y: 19px; }
+/* con la mossa scritta sotto il nome la pedina in cima sale di una decina di pixel: non deve coprire le vite nella barra */
+.tel-tavolo .cu-p4, .tel-tavolo .cu-p6, .tel-tavolo .cu-p9 { margin-top: 12px; }
 .tel-tavolo .cu { --cw-centro: 34px; --nome-centro: .9375rem; --ritira: 3px; --ritira-x: 8px; --ritira-scala: .78; }
 .tel-tavolo .cu-p13, .tel-tavolo .cu-p16, .tel-tavolo .cu-p20 { --ritira: 2px; --ritira-x: 2px; --ritira-scala: .9; --cw-centro: 32px; }
 .tel-tavolo .cu-p13 .cu-rischio-uno b, .tel-tavolo .cu-p16 .cu-rischio-uno b, .tel-tavolo .cu-p20 .cu-rischio-uno b { max-width: 5.5em; }
@@ -375,3 +377,7 @@
 .cu-chip > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cu-chip.cu-scelto { background: var(--oro-400); color: var(--inchiostro-900); }
 .cu-chip:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 2px; }
+/* sulla TV il foglio della fine dice chi vince: le carte dell’ultima mano, piccole, restano sui telefoni */
+.tv-fine .cu-ultima-mano { display: none; }
+/* a 360 px la frase stava su due righe e il nastro tagliava la testa della carta */
+@media (max-width: 380px) { .tel.gioco-cucu .cu-lungo { font-size: .8em; } }

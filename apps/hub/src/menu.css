@@ -18,7 +18,7 @@ html[data-verso="indietro"] .pagina { animation-name: entra-indietro; }
    colonna, non a sinistra con mezzo schermo vuoto (revisione del 13/12; senza :has, che le TV non leggono) */
 .pagina.come > header.barra, .pagina.entra > header.barra, .pagina.conto > header.barra, .pagina.classifiche > header.barra,
 .pagina.leghe > header.barra, .pagina.lega > header.barra, .pagina.lega-nuova > header.barra { max-width: 36rem; }
-.intro { font-size: var(--fs-3); max-width: var(--larghezza-testo); }
+p.intro { font-size: var(--fs-3); max-width: var(--larghezza-testo); }
 
 /* ---------- barra in alto (09 §4): indietro, titolo, chip o «?» (solo header.barra: «barra» è anche una misura dei tondi) ---------- */
 header.barra { display: flex; align-items: center; gap: .75rem; min-height: var(--tondo-barra); max-width: var(--larghezza-contenuto); margin: 0 auto;

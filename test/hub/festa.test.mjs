@@ -1,7 +1,7 @@
 // La fine sulla TV (apps/hub/src/festa.js): chi ha vinto in grande accanto alla coppa, il foglio che entra nello schermo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { postiVincitori, conVincitori, quantoEntra } from '../../apps/hub/src/festa.js';
+import { postiVincitori, conVincitori, quantoEntra, quantoCresce } from '../../apps/hub/src/festa.js';
 import { coppaFine, figuraFine } from '../../apps/hub/src/figurine.js';
 
 const stato = (winners, { n = 4, draw = false, teams } = {}) => ({ status: { result: { winners, draw } }, view: { teams },
@@ -9,10 +9,12 @@ const stato = (winners, { n = 4, draw = false, teams } = {}) => ({ status: { res
 const foglio = `${coppaFine()}<h2 class="fine-titolo">Vince N1</h2>`;
 const grandi = (html) => (html.match(/fine-vince/g) || []).length;
 
-test('chi vince: per posto, per squadra, nessuno con un pari', () => {
+test('chi vince: per posto, per squadra, nessuno se è pari fra tutti', () => {
   assert.deepEqual(postiVincitori(stato([1])), [1]);
   assert.deepEqual(postiVincitori(stato([1], { teams: [0, 1, 0, 1] })), [1, 3]);
-  assert.deepEqual(postiVincitori(stato([0, 1], { draw: true })), []);
+  assert.deepEqual(postiVincitori(stato([0, 1, 2, 3], { draw: true })), []);
+  // in due su quattro alla pari: draw serve ai punti di lega, ma la festa c'è (Cavadduzzu, 22/12/2026)
+  assert.deepEqual(postiVincitori(stato([0, 2], { draw: true })), [0, 2]);
   assert.deepEqual(postiVincitori(stato([])), []);
   assert.deepEqual(postiVincitori({}), []);
 });
@@ -42,4 +44,11 @@ test('apertura: il nome del gioco, il modo e chi si siede in ordine di posto; co
   assert.match(h, /intro-nome">Cucù</); assert.match(h, /intro-modo">Il Morto</);
   assert.deepEqual([...h.matchAll(/<b>(N\d)<\/b>/g)].map((m) => m[1]), ['N0', 'N1', 'N2']);
   assert.match(introHTML(stato([], { n: 20 }), { nome: 'Tombola' }), /20 giocatori/);
+});
+
+test('un foglio piccolo cresce fino a riempire lo schermo, mai oltre 1,35 né fuori dai bordi', () => {
+  assert.equal(quantoCresce(1000, 500, 1920, 1080), 1.35);
+  assert.ok(Math.abs(quantoCresce(1700, 800, 1920, 1080) - 1920 * .94 / 1700) < 1e-9);
+  assert.equal(quantoCresce(1900, 800, 1920, 1080), 1);
+  assert.equal(quantoCresce(0, 0, 1920, 1080), 1);
 });

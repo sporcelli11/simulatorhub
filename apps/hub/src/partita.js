@@ -221,8 +221,10 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   // a partita finita, con la prova del mazzo sigillato (G13): «Controlla» apre il foglio dei controlli (controlla.js)
   const controlla = over && seduto && st.prova ? PULSANTE_CONTROLLA : '';
   const prese = ui.prese?.(st) || controlla ? `<p class="tel-prese">${ui.prese?.(st) ? PULSANTE_PRESE : ''}${controlla}</p>` : '';
-  // G14, mazzo sigillato in vista: al «Via!» (la prima volta che si vede la partita) l'etichetta «Mazzo sigillato»
-  const sigillo = !over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code, st.table.played) }) : '';
+  // G14, mazzo sigillato in vista: al «Via!» (la prima volta che si vede la partita) l'etichetta «Mazzo sigillato». Senza
+  // table.played nella chiave: cresce a partita finita, e l'etichetta tornava sugli ultimi fotogrammi, sopra chi vince. La
+  // partita nuova la distingue già spazioScene (scena.js)
+  const sigillo = !over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code) }) : '';
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
       <div class="tel-fine-corpo fine">${striscia}${riga.figura || ''}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${esito}${festa}${prese}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>

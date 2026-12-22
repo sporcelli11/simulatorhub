@@ -137,7 +137,7 @@ const cambiataHTML = (p) => (p.cambiata ? `<span class="sm-cambiata">${targhetta
 const coro = (st, seat) => {
   const v = st.view;
   if (v.sfila || v.turn == null || v.turn === seat || st.table.reazioni === false || st.table.members.filter((m) => !m.bot && m.seat != null).length < 2) return '';
-  return `<div class="sm-coro" role="group" aria-label="Grida a ${esc(nameOf(st, v.turn))}"><span aria-hidden="true">Grida a ${esc(nameOf(st, v.turn))}</span>${CORO.map((r) => `<button class="btn chiaro" type="button" data-act="reazione" data-r="${r.id}">${r.testo}</button>`).join('')}</div>`;
+  return `<div class="sm-coro" role="group" aria-label="Grida ${esc(aNome(nameOf(st, v.turn)))}"><span aria-hidden="true">Grida ${esc(aNome(nameOf(st, v.turn)))}</span>${CORO.map((r) => `<button class="btn chiaro" type="button" data-act="reazione" data-r="${r.id}">${r.testo}</button>`).join('')}</div>`;
 };
 /** Il mazzo da cui si chiede carta: due dorsi in pila; un pulsante (si tocca, si raggiunge con la tastiera). */
 const mazzoHTML = () => `<button class="sm-mazzo" type="button" data-trascina="${MAZZO}" data-act="carta" aria-label="Carta dal mazzo">${backHTML({ extra: 'pila' })}${backHTML()}</button>`;
@@ -206,7 +206,7 @@ function moment(st){
   if (v.phase === 'banco') return toccaBanco(st);
   if (v.phase === 'riepilogo'){
     const tutti = v.order.every((p) => v.summary.esiti[p] === 'sballato'), x = passaA(v);
-    return `${tutti ? 'Hanno sballato tutti' : fineBanco(v)}${x != null ? ` <small>il banco passa ${esc(aNome(nameOf(st, x)))}</small>` : ''}`;
+    return `${!tutti ? fineBanco(v) : v.order.length === 1 ? `${esc(nameOf(st, v.order[0]))} ha sballato` : 'Hanno sballato tutti'}${x != null ? ` <small>il banco passa ${esc(aNome(nameOf(st, x)))}</small>` : ''}`;
   }
   return 'Partita finita';
 }
