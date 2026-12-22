@@ -25,6 +25,7 @@ N=$PWD/tools/campagna/nativo; mkdir -p ~/reel/a && cd ~/reel
 ln -s $N/../movimento/lib.js $N/scena.js $N/film $N/tavole.html $N/tavole.json .
 mkdir -p reg parti out; npm pack three@0.169.0 && tar xf three-*.tgz && mv package three   # la versione del montaggio
 # p.woff2 (Parkinsans variabile, il carattere dell’app) e a/logo.svg: come in ../movimento/LEGGIMI.md
+pip install scipy   # il suono (suono.py) ne ha bisogno
 python3 -m http.server 8123 --bind 127.0.0.1 &
 ```
 
@@ -46,6 +47,37 @@ bash $N/fai.sh film/scambio.html cucu-scambio            # out/cucu-scambio.mp4
 | R6 cucù | `cucu-scambio` | `fai.sh film/scambio.html cucu-scambio` |
 | R7 morto | `cucu-morto` | `fai.sh film/morto.html cucu-morto` |
 | R9 scopa | `scopa` (`LENTO=6`) | `fai.sh film/scopa.html scopa` |
+
+## I cartoni: gli animali che recitano
+
+`cartone.js` è un secondo modo di montare, senza three.js: una scena SVG disegnata a ogni istante. Dentro ci sono `attore(id)` (i 24 animali
+dell'app con maglione, braccia, sopracciglia e `recita(t, {…})`), `carta()`, `tv()` e `telefono()` con le registrazioni vere, `parole()` (una parola
+alla volta), `chiusura()`. Nella cartella di lavoro servono anche:
+
+```sh
+ln -s $N/cartone.js $N/voci . && ln -s $N/../../.. desco
+```
+
+| Pezzo | Registrazione | Comando |
+|---|---|---|
+| N1 dopo cena | `telecronaca-lento`, `regole-tocchi`, `conto` | `fai.sh film/dopo-cena.html n1-dopo-cena` |
+| N2 animali | `animale`, `telecronaca-lento` | `fai.sh film/animali.html n2-animali` |
+| N3 telecronaca | `telecronaca-lento` (`LENTO=11 node $N/copioni/telecronaca.mjs`) | `fai.sh film/telecronaca.html n3-telecronaca` |
+| C4 carosello | `animale` | `MISURA=1080x1350 FERMI=0,1,2,3,4,5,6,7 node $N/rendi.mjs 'film/animali.html?tavole' fermi/c4` |
+| SQ1-SQ5 storie | `sch`, `regole-tocchi`, `conto` | `FERMI=0,…,14 node $N/rendi.mjs film/storie-sequenze.html fermi/sq` |
+
+Le copertine: `FERMI=0,1,2 node $N/rendi.mjs film/copertine-cartoni.html fermi/cop`.
+
+### La voce
+
+Il testo sta in `voci/<nome>.txt`; `voci/<nome>.json` dice quando si pronuncia ogni parola, e **tutto il montaggio segue quelle ore**.
+
+1. Senza voce: `python3 voci/tempi.py voci/x.txt - voci/x.json` mette ore da lettura. Così sono fatti N1, N2 e N3 adesso.
+2. Con una voce (una persona, o sintetica): si porta a 48 kHz, si trascrive con l'ora di ogni parola, poi
+   `python3 voci/tempi.py voci/x.txt parole.json voci/x.json`.
+3. `VOCE=voce.wav bash $N/fai.sh film/x.html nome`: la musica si abbassa da sola sotto la voce.
+
+Un Reel nuovo si fa così: testo in `voci/`, ore finte, scene legate alle parole con `quando()` (`v('scopa')`), fogli di fotogrammi, poi la voce.
 
 ## Attenzioni
 

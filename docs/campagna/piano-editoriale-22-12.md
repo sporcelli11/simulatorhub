@@ -53,18 +53,19 @@ veri dopo il 28/12. Gli stessi Reel vanno su TikTok lo stesso giorno, senza stor
 | ven 25/12 | 17:30 | Reel | **R3 Tombola «Scegli un numero»** | far partecipare | S2 come si chiamano i numeri |
 | sab 26/12 | 18:30 | Reel | R4 «Scegli un cavallo» (Cavadduzzu) | far conoscere | S4 per quale cavallo tifi |
 | dom 27/12 | 13:30 | Carosello | **C1 «Da voi come si gioca?»** | far partecipare | S6 la regola di casa tua |
+| dom 27/12 | 18:30 | Reel | **N1 «In famiglia si gioca a carte dopo cena»** (§11) | far conoscere | · |
 | lun 28/12 | 18:30 | Reel | R6 Cucù «Lei non lo sapeva» | spiegare | S3 sto o cambio |
 | mar 29/12 | 18:30 | Reel | **R5 «A Natale ha vinto Nonno»** (leghe): racconta una partita del 28, quindi non esce prima | mostrare il valore | S7 la lega |
 | mer 30/12 | 18:30 | Reel | **R7 «Non rispondere al Nonno»** (gioco del morto) | far conoscere | S5 chi è fuori può parlare |
 | gio 31/12 | 12:30 | Reel | R8 Quiz dell'uva | far partecipare | S8 quanti chicchi |
-| ven 1/1 | · | · | niente nel profilo | · | S10 di nuovo |
+| ven 1/1 | 17:30 | Reel | **N2 «Che animale sei al tavolo?»** (§11) | far conoscere | SQ3 «Chi è?» |
 | sab 2/1 | 12:00 | Carosello | C2 «Quanti siete stasera?» | mostrare il valore | · |
 | dom 3/1 | 18:30 | Reel | **R9 «Guarda il telefono»** (Scopa) | spiegare | · |
 | lun 4/1 | 18:30 | Carosello | C3 «Una Briscola prima di cena» oppure il tutorial della TV (§7) | spiegare | · |
 | mar 5/1 | 13:30 | Reel | **R10 Quiz dei Re Magi** | far partecipare | S9 uno è di troppo |
 | mer 6/1 | 11:00 | Storia | «Chi ha vinto la lega di casa?» (domanda aperta sopra S7) | far partecipare | sì |
 
-Dopo il 6/1 i giochi di Natale escono dai post. Restano buoni R5, R9, C1 (senza la tavola della Tombola), C2 e C3.
+Il piano continua fino al 19/1 nella §11. Dopo il 6/1 i giochi di Natale escono dai post. Restano buoni R5, R9, C1 (senza la tavola della Tombola), C2 e C3.
 
 ## 4. I Reel
 
@@ -264,3 +265,40 @@ anticipa quello che va meglio.
 | Tutto il piano | i video mostrano la TV come tavolo | prova su TV e telefoni veri (`docs/lancio/cosa-manca.md` 1.1 e 2.1, che LEG considera bloccanti), o Sergio accetta il rischio |
 | T1 | solo storyboard | prova di Chromecast con la TV vera |
 | T2 | solo indicazioni | risposte vere e permesso |
+
+## 11. Seconda parte, fino al 19 gennaio: «A tavola succede sempre»
+
+Aggiunta il 22/12/2026 (agente social-partyduels) dopo lo studio di PartyDuels chiesto da Sergio: ricerca, format, storyboard,
+testi e misure stanno in [`partyduels/`](partyduels/LEGGIMI.md). Gli animali di Desco raccontano che cosa succede quando una famiglia
+gioca; ogni battuta porta con sé una funzione vera. Con le uscite della §3 il piano copre 28 giorni. Vale la regola di sempre:
+**niente esce senza il sì di Sergio.**
+
+Dal 23/12 al 6/1 si aggiungono solo due uscite, N1 il 27/12 e N2 l'1/1. Dal 7/1 si scende a cinque uscite a settimana.
+
+| Giorno | Ora | Formato | Pezzo | Obiettivo e per chi | Funzione | Stato |
+|---|---|---|---|---|---|---|
+| dom 27/12 | 18:30 | Reel, 45 s | **N1 «In famiglia si gioca a carte dopo cena»** | far conoscere: famiglie | TV, telefono, regole, punti | fatto |
+| ven 1/1 | 17:30 | Reel, 37 s | **N2 «Che animale sei al tavolo?»** | far conoscere: chi ha una famiglia da prendere in giro | scelta dell'animale | fatto |
+| ven 1/1 | sera | Storie | SQ3 «Chi è?» | far partecipare | scelta dell'animale | fatto |
+| gio 7/1 | 20:30 | Reel, 45 s | **N3 «La telecronaca»** | far restare: chi gioca a Scopa | una mano di Scopa, TV e telefono | fatto |
+| gio 7/1 | sera | Storie | SQ4 «Tocca a te» | far provare | Scopa | fatto |
+| ven 8/1 | mattina | Storie | SQ1 «Da soli, adesso» | far provare: chi è in viaggio | contro il computer | fatto |
+| sab 9/1 | 12:00 | Carosello, 8 tavole | **C4 «Che animale sei al tavolo?»** | far parlare | scelta dell'animale | fatto |
+| dom 10/1 | 18:30 | Reel, 11 s | N4 «Tu che cosa giochi?» | far restare: chi gioca a Scopa | contro il computer | storyboard, registrazione pronta |
+| mar 12/1 | 18:30 | Reel, 30 s | N7 «La primiera in trenta secondi» | farsi salvare: chi non l'ha mai capita | conto dei punti | storyboard |
+| mer 13/1 | sera | Storie | SQ2 «Il tribunale delle regole» | far parlare | regole prima del Via! | fatto |
+| gio 14/1 | 20:30 | Reel, 20 s | N8 «Scegliere un film, scegliere un gioco», o N9 «Serata vera» se è girato | far conoscere: chi resta a casa la sera | Scegli il gioco | storyboard |
+| ven 15/1 | 13:30 | Carosello, 7 tavole | C5 «La primiera, una volta per tutte» | farsi salvare | conto dei punti | tavole da disegnare |
+| ven 15/1 | sera | Storie | SQ5 «Chi conta i punti?» | far provare con gli amici | conto dei punti | fatto |
+| sab 16/1 | 12:00 | Carosello, 7 tavole | C6 «Le frasi che si dicono al tavolo» | far parlare | «Tocca a te», regole, «Ancora una» | tavole da disegnare |
+| dom 17/1 | 18:30 | Reel, 30 s | N6 «Minuti senza litigare» | far conoscere: famiglie | Briscola a coppie | storyboard, partita da registrare |
+| lun 18/1 | · | · | Lettura dei numeri e scelta del format fisso | · | · | · |
+| mar 19/1 | 18:30 | Reel, 18 s | N5 «Chi ha preso il settebello?» | far restare | Scopa in quattro | storyboard, partita da registrare |
+
+**TikTok.** Tutti i Reel il giorno stesso, con le didascalie corte di `partyduels/05-testi.md`; C4, C5 e C6 come foto da scorrere. L'ultima scopa
+di N3 (15 s) esce da sola lunedì 11/1: è la prova sulla lunghezza.
+**Attacco, didascalia, hashtag e invito** di ogni pezzo: `partyduels/04-storyboard.md` e `partyduels/05-testi.md`. **File**:
+`/mnt/project-files/campagna/partyduels-22-12/`. **Numeri**: `partyduels/06-misure.md`, che si aggiunge alla §9.
+**Inserzioni** (LEG, 22/12): N1, N2, N3, C4 e SQ3 non diventano inserzioni senza un nuovo esame, e solo per chi ha almeno 18 anni. Se vanno su
+YouTube, la scelta «destinato ai bambini» si decide prima con LEG.
+**Se Sergio sposta tutto in avanti**, gli intervalli restano: i pezzi di questa parte non parlano di feste e valgono in ogni mese.

@@ -3178,3 +3178,11 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `/mnt/project-files/campagna/piano-22-12/`. Niente è pubblicato. Non cambia né l'app né i giochi, quindi le prove non sono state
   rilanciate. Non verificato: l'audio ascoltato da una persona, una lega vera con gli account accesi, i pezzi visti su un telefono.
   Il reparto legale ha letto i testi il 22/12 e le correzioni sono dentro. Se cambiano le schermate di Cucù, Tombola e Cavadduzzu i Reel si rigirano.
+
+- Passo 155 (22/12). **Format sociali dalla ricerca su PartyDuels** (Sergio): `docs/campagna/partyduels/`. Raccolte con Apify 71
+  pubblicazioni pubbliche (tutto il profilo, che ne ha 17, più i confronti; 0,57 $), ricavati undici format, scritta la strategia «A tavola
+  succede sempre» con gli animali di Desco come attori. Fatti tre Reel (N1 in famiglia si gioca dopo cena, N2 che animale sei, N3 la telecronaca di una mano
+  di Scopa), un carosello di 8 tavole e cinque sequenze di storie; storyboard di altri sei Reel. Il piano editoriale arriva al 19/1 (§11).
+  Strumento nuovo: `tools/campagna/nativo/cartone.js`. Materiali in `/mnt/project-files/campagna/partyduels-22-12/`. Niente è pubblicato e
+  l'app non cambia, quindi le prove non sono state rilanciate. **Aperto**: le voci narranti chieste a ElevenLabs sono rimaste in coda; i Reel
+  hanno per ora musica, suoni e parole a tempo. Non verificato: l'audio ascoltato da una persona, i pezzi visti su un telefono.

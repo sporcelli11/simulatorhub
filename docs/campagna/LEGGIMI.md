@@ -1,7 +1,7 @@
 # Campagna di lancio di Desco
 
-> **22/12/2026: vale [`piano-editoriale-22-12.md`](piano-editoriale-22-12.md)** (dal 23/12 al 6/1: calendario, storyboard,
-> testi, stato dei pezzi). I contenuti si fanno solo dal gioco vero con [`../../tools/campagna/nativo/`](../../tools/campagna/nativo/LEGGIMI.md).
+> **22/12/2026: vale [`piano-editoriale-22-12.md`](piano-editoriale-22-12.md)** (dal 23/12 al 19/1: calendario, storyboard,
+> testi, stato dei pezzi) con i format, i testi e le misure di [`partyduels/`](partyduels/LEGGIMI.md). I contenuti si fanno solo dal gioco vero con [`../../tools/campagna/nativo/`](../../tools/campagna/nativo/LEGGIMI.md).
 > Higgsfield non si usa più (Sergio, 22/12): crediti, prompt e piani di generazione qui sotto sono archivio.
 
 > **17/12/2026**: stato e prossimi passi in [`stato-strategia-video.md`](stato-strategia-video.md); passaggio al nuovo

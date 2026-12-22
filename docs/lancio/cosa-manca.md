@@ -41,6 +41,11 @@ Nel codice non manca niente di bloccante. Mancano questi passi:
 | 1.6 | Sergio | Sentire un legale sulle persone generate con l'AI nei film (G25). Minori: deciso il 19/12, giocano tutti, per registrarsi 14 anni | | Consigliato prima dei film con persone generate |
 | 1.7 | Agente | Statistiche senza dati personali (`docs/piattaforma/11-statistiche.md`, `npm run statistiche`), link brevi `desco.games/ig`, `/tt`, `/fb`, `/yt`, `/wa`, anteprima dei link (`anteprima.jpg`), elenco unico per il legale (`docs/legale/punti-per-il-legale.md`) | Fatto il 19/12 | No |
 | 1.8 | Sergio | Guardare i pezzi del piano dal 23/12 al 6/1 (`docs/campagna/piano-editoriale-22-12.md`) e pubblicarli o programmarli. Prende il posto del pacchetto `social/lancio-20-12.md`. Prima del 29/12: una partita di lega vera con il suo account | | Sì |
+| 1.9 | Sergio | Guardare i 3 Reel con gli animali, il carosello e le 5 sequenze di storie nati dallo studio di PartyDuels (piano §11). Il primo esce il 27/12 | 5 min | No |
+| 1.10 | Agente | Voci narranti di N1, N2 e N3: la coda di ElevenLabs il 22/12 non le ha consegnate. Quando ci sono: `tools/campagna/nativo/LEGGIMI.md`, «La voce» | Aperto | No |
+| 1.11 | Agente | N4, N7, N8 e C5, C6 entro il 9/1; registrare una Scopa in quattro (N5) e una Briscola a coppie (N6) entro il 14/1 (`docs/campagna/partyduels/04-storyboard.md`) | Aperto | No |
+| 1.12 | Sergio | Girare «Serata vera» (N9): tre o quattro adulti, una Scopa intera, 10-15 minuti di ripresa. È il format che nei confronti va meglio | una sera | No |
+| 1.13 | Agente | Leggere i numeri il 28/12, l'8/1 e il 18/1 e scegliere il format di febbraio (`docs/campagna/partyduels/06-misure.md`) | Aperto | No |
 
 ## 2. Account accesi in produzione (accesi il 19/12/2026)
 

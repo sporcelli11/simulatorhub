@@ -1,4 +1,5 @@
-# Colonna sonora originale dei Reel, tutta sintetizzata: python3 suono.py <eventi.suoni.json> <uscita.wav>
+# Colonna sonora originale dei Reel, tutta sintetizzata: python3 suono.py <eventi.suoni.json> <uscita.wav> [voce.wav]
+# Con una voce (48 kHz) la musica si abbassa da sola mentre si parla e i suoni di scena un poco.
 # Le musiche sono scritte qui sotto nota per nota (corde pizzicate, tamburello, mani, marimba): nessun campione, nessun
 # brano di altri, nessuna musica generata. I suoni di carta, turno e fine sono quelli dell'app (apps/hub/src/suoni.js).
 import json, sys
@@ -119,6 +120,9 @@ for e in J['suoni']:
         x = tempo(1.3); f = 420 + 160 * np.sin(np.pi * x / 1.3) + 9 * np.sin(2 * np.pi * 6 * x); add(sfx, t, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * x / 1.3) * .1 * v, 1, pan, .9)
     elif k == 'triste':
         for i, f in enumerate((392, 370, 349, 311)): add(sfx, t + i * .22, nota(f, .3 if i < 3 else .7, 'triangle', .13), 1, 0, .3)
+    elif k == 'folla':                                  # il pubblico: rumore filtrato che sale e scende, con le mani
+        x = tempo(e['d']); r = filt(rng.normal(0, 1, len(x)), [350, 2600], 'band') * np.minimum(1, x / .12) * np.exp(-x * 1.6) * (1 + .3 * np.sin(2 * np.pi * 5.5 * x)); add(sfx, t, r * .22 * v, 1, 0, .3)
+        for _ in range(int(e['d'] * 16)): add(sfx, t + rng.uniform(.05, e['d'] * .8), mani(.35 * v), 1, rng.uniform(-.7, .7), .15)
     elif k == 'fine':
         for f, dt, d in ((523, 0, .16), (659, .16, .16), (784, .32, .45), (1047, .32, .45)): add(sfx, t + dt, nota(f, d, vol=.16), 1, 0, .4)
         add(sfx, t, colpo(.5, 65)); add(sfx, t + .5, nota(1568, .09, vol=.06)); add(sfx, t + .57, nota(2093, .12, vol=.05), 1, 0, .4)
@@ -126,5 +130,9 @@ for e in J['suoni']:
 # ---------- stanza e somma ----------
 n = int(1.3 * SR); ir = rng.normal(0, 1, (n, 2)) * np.exp(-np.arange(n) / SR * 5.2)[:, None]; ir = np.stack([filt(ir[:, c], [250, 6500], 'band') for c in (0, 1)], 1) * .045
 riv = np.stack([fftconvolve(eco[:, c], ir[:, c])[:N] for c in (0, 1)], 1)
-x = mus * float(J.get('musica', .62)) + sfx + riv; x *= np.minimum(1, (N - np.arange(N)) / (.35 * SR))[:, None]; x = np.tanh(x * 1.25) * .8
+g = np.ones(N); voce = np.zeros((N, 2))
+if len(sys.argv) > 3:
+    fv, v = wavfile.read(sys.argv[3]); assert fv == SR, 'la voce va portata a 48 kHz'; v = v.astype(float) / 32768; v = v.mean(1) if v.ndim > 1 else v; v = filt(v, 80, 'high')[:N]; v *= .6 / np.percentile(np.abs(v[np.abs(v) > .02]), 97); voce[:len(v)] = v[:, None]
+    e = np.zeros(N); w = int(.02 * SR); e[:len(v)] = np.convolve(np.abs(v), np.ones(w) / w, 'same') > .03; g = 1 - .68 * np.clip(np.convolve(e, np.hanning(int(.3 * SR)) / np.hanning(int(.3 * SR)).sum(), 'same') * 1.6, 0, 1)
+x = mus * float(J.get('musica', .62)) * g[:, None] + (sfx + riv) * (.55 + .45 * g[:, None]) + voce; x *= np.minimum(1, (N - np.arange(N)) / (.35 * SR))[:, None]; x = np.tanh(x * 1.25) * .8
 wavfile.write(sys.argv[2], SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))

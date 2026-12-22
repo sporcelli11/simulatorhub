@@ -1,0 +1,104 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script type="module">
+// «In famiglia si gioca a carte dopo cena. Mai prima.»: che cos'è Desco, spiegato a voce dagli animali del gioco. Le ore vengono dalla voce.
+import * as K from '/cartone.js';
+const { seg, out, io, back, molla, botto, lerp, clamp, suono, pezzo, vedi, attore, testo, fondo, carta, ventaglio, nuvola } = K;
+const L = await K.voce('dopo-cena'), v = K.quando(L), Z = L.at(-1).z;
+const T = { cena: v('Mai') - .3, desco: v('Questo') - .1, tv: v('televisione') - .25, tel: v('telefono') - .35, solo: v('carte', 1) - .55, scegli: v('Scegliete') - .1, due: v('due') - .3, amici: v('Fin') - .1, zio: v('Poi') - .1, regole: v('Va') - .05, nonna: v('Nonna') - .1, guarda: v('guarda') - .45, cugino: v('cugino') - .35, tocca: v('Tocca', 1) - .12, punti: v('punti') - .3, colpa: v('Quindi') - .05, fine: v('Desco', 1) - .12 };
+const M = { gufo: { maglia: K.CORALLO }, orso: { maglia: '#3f6fb5' }, tartaruga: { maglia: K.ORO }, volpe: { maglia: '#2f8f7a' } };
+const scene = []; const scena = (da, a, fai) => { const g = pezzo(''); const d = fai(g); scene.push((t) => { if (vedi(g, t >= da && t < a)) d(t, t - da); }); };
+const quattro = (g) => ['gufo', 'orso', 'tartaruga', 'volpe'].map((id) => attore(id, { ...M[id], padre: g }));
+const tavolo = (y, col = K.LEGNO) => `<rect x="-900" y="${y}" width="2900" height="900" rx="30" fill="${col}" stroke="${K.INK}" stroke-width="10"/><rect x="-900" y="${y}" width="2900" height="46" fill="#a65c38"/><path d="M-900 ${y + 46}H2000" stroke="${K.INK}" stroke-width="6"/><g fill="#fff" opacity=".9">${Array.from({ length: 24 }, (_, i) => `<path d="M${-900 + i * 120} ${y + 49}h60v850h-60z" opacity=".35"/>`).join('')}</g><g fill="${K.ROSSO}" opacity=".55">${Array.from({ length: 7 }, (_, i) => `<path d="M-900 ${y + 60 + i * 120}H2000v60H-900z"/>`).join('')}</g>`;
+const lampada = `<path d="M540 -40V170" stroke="${K.INK}" stroke-width="12"/><path d="M400 300 Q420 170 540 170 Q660 170 680 300Z" fill="${K.ORO}" stroke="${K.INK}" stroke-width="10" stroke-linejoin="round"/><path d="M410 306L-100 1500H1180L670 306Z" fill="#ffe9b0" opacity=".17"/>`;
+
+// 1 · intorno al tavolo si guardano male, poi il tavolo si allunga e la cena resta lontanissima
+scena(0, T.desco, (g) => {
+  pezzo(fondo(K.ROSSO, { raggi: '#bd2f25' }), g); const cam = pezzo('', g), la = pezzo(lampada, cam), a = quattro(cam), ta = pezzo(tavolo(1150), cam), mani = a.map(() => pezzo(ventaglio([null, null, null], 16, .95), cam));
+  const piatto = pezzo(`<ellipse rx="170" ry="44" fill="#fff" stroke="${K.INK}" stroke-width="9"/><ellipse rx="110" ry="26" fill="#e8e2d2"/><path d="M-90 -6 Q-80 -70 0 -76 Q80 -70 90 -6Z" fill="#F2B33D" stroke="${K.INK}" stroke-width="8"/><path d="M-84 -26 Q0 -52 84 -26" stroke="${K.ROSSO}" stroke-width="14" fill="none"/><path d="M-30 -96 q-16 -24 0 -44 M10 -100 q-16 -24 0 -44 M48 -94 q-16 -24 0 -44" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/>`, cam);
+  const X = [150, 410, 670, 930], bz = v('famiglia');
+  return (t) => {
+    const k = back(seg(t, T.cena, T.cena + .5)), z = lerp(1.0 + t * .035, .92, io(seg(t, T.cena, T.cena + .3))) + .06 * seg(t, bz, bz + .1) * (1 - seg(t, T.cena, T.cena + .2));
+    cam.posa({ x: 540 * (1 - z) + botto(t, 0, 18), y: 950 * (1 - z) + botto(t, T.cena, 30), s: z }); la.posa({ r: 0 });
+    a.forEach((e, i) => { const sguardo = seg(t, bz, bz + .12), lato = i < 2 ? 1 : -1, entra = back(seg(t, -.25 + i * .05, .2 + i * .05)), x = X[i] + (i < 2 ? -1 : 1) * k * (i === 0 || i === 3 ? 60 : 250);
+      e.recita(t, { x, y: 985 + (1 - entra) * 500 + (i % 2 ? 22 : -22) + Math.abs(botto(t, bz + i * .03, 26)) * -1, s: 3.05, umore: k > .1 ? .6 : -1, tr: lerp(lato * (7 + 3 * Math.sin(t * 2 + i)), 0, sguardo), tx: lerp(lato * 5, 0, sguardo), seme: i, nota: k > .2 ? 'sudore' : sguardo > .5 ? 'rabbia' : '' });
+      mani[i].posa({ x, y: 1262 + (1 - entra) * 500 + k * 260, s: 1.15, r: Math.sin(t * 3 + i) * 2 }); });
+    piatto.posa({ x: 540, y: lerp(-300, 1160, K.out(seg(t, T.cena + .1, T.cena + .42))), s: .95 + botto(t, T.cena + .42, .18), r: botto(t, T.cena + .42, 9) });
+  };
+});
+// 2 · questo è Desco: il tavolino salta, la TV vera, il telefono vero
+const REG = 'telecronaca-lento', sTv = await K.schermo(REG, 'tv'), sT = await K.schermo(REG, 'tel1'), tM = sT.ev('tocco', 0, (e) => e.nome === 'Marta');
+scena(T.desco, T.scegli, (g) => {
+  const f = pezzo(fondo(K.PANNO, { raggi: '#165f50' }), g), lo = pezzo(K.logo(), g), nome = pezzo(testo('Desco', { px: 260, sp: -8, bordo: 26 }), g), tv = K.tv(g), sci = attore('scimmia', { maglia: K.ROSA, padre: g }), tel = K.telefono(g), dito = K.dito(tel);
+  const lamp = pezzo(testo('SOLO TU', { px: 92, col: K.INK }).replace('<text', `<rect x="-260" y="-86" width="520" height="122" rx="61" fill="${K.ORO}" stroke="${K.INK}" stroke-width="8"/><text`), g);
+  const TOC = T.tel + 1.15, ora = (t) => (t < TOC ? tM.t - .25 + (t - TOC) * .1 : tM.t - .02 + (t - TOC) * .85);
+  return (t, u) => {
+    f.querySelector('.raggi').setAttribute('transform', `translate(540 850) rotate(${t * 6})`);
+    const su = io(seg(t, T.tv, T.tv + .35)), q = io(seg(t, T.tel, T.tel + .35)), s = io(seg(t, T.solo, T.solo + .35));
+    lo.posa({ x: 540, y: lerp(lerp(-300, 640, out(seg(u, 0, .28))), 640, 1) - su * 900 + botto(t, T.desco + .28, 40), s: 2.1, sy: 1 + botto(t, T.desco + .28, .16), sx: 1 - botto(t, T.desco + .28, .12) }); nome.posa({ x: 540, y: 1130 + su * 1200, s: back(seg(u, .2, .5)) || .001 });
+    tv.posa({ x: 540, y: lerp(1500, lerp(720, 480, q), su) - s * 60 + (1 - su) * 900, s: lerp(1.02, .92, q), r: (1 - su) * 8 + Math.sin(t * 1.4) * .7 }); tv.mostra(sTv.url(ora(t)));
+    tel.posa({ x: lerp(540, 400, s), y: lerp(2500, lerp(1010, 990, s), back(seg(t, T.tel, T.tel + .5))), s: lerp(.92, 1, s), r: lerp(-4, -7, s) + Math.sin(t * 1.7) }); tel.mostra(sT.url(ora(t))); dito.tocca(t, TOC, tM.x, tM.y);
+    const sp = back(seg(t, T.solo + .15, T.solo + .55)); sci.recita(t, { x: lerp(1400, 850, sp), y: 1010, s: 2.9, tr: lerp(0, -16, sp) + Math.sin(t * 5) * 3, tx: -10, umore: 1, seme: 3, nota: t > T.solo + .9 ? 'domanda' : '', mani: [[-34, 40], [34, 70]] });
+    lamp.posa({ x: 400, y: 1330, s: molla(seg(t, v('solo') - .05, v('solo') + .7)) || .001, r: -5 });
+  };
+});
+// 3 · scegliete il gioco: tre nomi, tre carte; poi due, quattro, trenta
+scena(T.scegli, T.amici, (g) => {
+  const cols = ['#C8362B', '#2f6fb0', '#1E7462'], ids = [['D7', 'D10', 'C1'], ['S3', 'B1', 'C10'], ['B9', 'D8', 'S10']], nomi = ['Scopa', 'Briscola', 'Burraco'], ts = nomi.map((n) => v(n)), fo = cols.map((c, i) => pezzo(fondo(c, { punti: ['#d2473b', '#3f7fbf', '#2a8573'][i] }), g));
+  const cs = ids.map((x, i) => pezzo(i === 2 ? burraco() : ventaglio(x, 18, 1), g)), tt = nomi.map((n) => pezzo(testo(n, { px: 210, sp: -6, bordo: 26 }), g)), folla = pezzo(fondo('#F2B33D', { raggi: '#eba62b' }), g), an = K_ANIMALI().map((id, i) => ({ id, e: attore(id, { maglia: [K.ROSSO, '#3f6fb5', '#2f8f7a', K.ROSA, '#8a5fc0'][i % 5], padre: folla }) }));
+  const conta = [2, 4, 30].map((n) => pezzo(testo(String(n), { px: 330, sp: -12, bordo: 34 }), folla)); const tn = [v('due'), v('quattro'), v('trenta')];
+  return (t) => {
+    const i = t < ts[1] - .06 ? 0 : t < ts[2] - .06 ? 1 : 2; fo.forEach((x, k) => vedi(x, k === i)); cs.forEach((x, k) => { if (vedi(x, k === i)) x.posa({ x: 540, y: 1130 - 60 * out(seg(t, ts[k] - .06, ts[k] + .5)), s: 3 * (k || t > ts[0] - .06 ? .72 + .28 * back(seg(t, ts[k] - .06, ts[k] + .25)) : .72), r: (t - ts[k]) * 5 }); }); tt.forEach((x, k) => x.posa({ x: 540, y: 400, s: k === i && t > ts[k] - .06 ? 1.25 - .25 * out(seg(t, ts[k] - .06, ts[k] + .16)) : 0, r: -3 }));
+    if (!vedi(folla, t >= T.due)) return; const n = t < tn[1] - .06 ? 2 : t < tn[2] - .06 ? 4 : 30, t0 = n === 2 ? T.due : n === 4 ? tn[1] - .06 : tn[2] - .06;
+    an.forEach(({ e }, j) => { if (!vedi(e, j < n)) return; let x, y, s; if (n === 2){ x = 300 + j * 480; y = 960; s = 3.6; } else if (n === 4){ x = 300 + (j % 2) * 480; y = 720 + Math.floor(j / 2) * 430; s = 2.55; } else { x = 130 + (j % 5) * 205; y = 500 + Math.floor(j / 5) * 162; s = 1.6; }
+      const k = back(seg(t, t0 + (n === 30 ? j * .018 : 0), t0 + .22 + (n === 30 ? j * .018 : 0))); e.recita(t, { x, y: y + (1 - k) * 60, s: s * Math.max(.001, k), tr: Math.sin(t * 7 + j) * 5, seme: j, mani: n < 30 ? [[-34, 60], [44, 8 + Math.sin(t * 9 + j) * 8]] : null }); });
+    conta.forEach((c, k) => c.posa({ x: 540, y: 330, s: [2, 4, 30][k] === n ? (1.3 - .3 * out(seg(t, t0, t0 + .18))) * .82 : 0, r: -4 }));
+  };
+});
+// 4 · tutti amici
+scena(T.amici, T.zio, (g) => {
+  pezzo(fondo('#F4A6B4', { punti: '#f7bcc7' }), g); const a = quattro(g), cu = Array.from({ length: 9 }, (_, i) => pezzo(`<path d="M0 30 C-50 -6 -34 -46 0 -18 C34 -46 50 -6 0 30Z" fill="${i % 2 ? K.ROSSO : K.CORALLO}" stroke="${K.INK}" stroke-width="6"/>`, g));
+  return (t, u) => { a.forEach((e, i) => e.recita(t, { x: 180 + i * 240, y: 1000 + (i % 2) * 40 + (1 - back(seg(u, i * .04, .3 + i * .04))) * 700, s: 3, tr: (i < 2 ? 1 : -1) * 9 + Math.sin(t * 4) * 4, r: Math.sin(t * 4) * 3, occhi: 0, seme: i, nota: 'cuore', mani: [[-54, 16], [54, 16]] })); cu.forEach((c, i) => c.posa({ x: 90 + i * 112, y: 1500 - ((u * 420 + i * 271) % 1300), s: .9 + (i % 3) * .3, r: Math.sin(t * 3 + i) * 14 })); };
+});
+// 5 · lo zio, e le vostre regole nella schermata vera
+scena(T.zio, T.nonna, (g) => {
+  const f = pezzo(fondo('#E08A2E', { raggi: '#d57f24' }), g), z = attore('orso', { ...M.orso, padre: g }), nu = pezzo(nuvola(['Eh no.', 'Da noi si fa', 'in un altro modo.'], { px: 74, punta: [-70, 100] }), g), tel = K.telefono(g), d1 = K.dito(tel), d2 = K.dito(tel);
+  const eti = pezzo(testo('Prima di giocare', { px: 80, col: K.INK }).replace('<text', `<rect x="-370" y="-82" width="740" height="116" rx="58" fill="${K.ORO}" stroke="${K.INK}" stroke-width="8"/><text`), g);
+  return (t, u) => { const k = io(seg(t, T.regole, T.regole + .4)); f.querySelector('.raggi').setAttribute('transform', `translate(540 1000) rotate(${t * 4})`);
+    z.recita(t, { x: lerp(470, 200, k), y: lerp(1010, 1080, k) + (1 - back(seg(u, 0, .3))) * 800, s: lerp(4.6, 3, k), umore: k > .5 ? null : -.8, parla: k < .1 ? 1 : 0, tr: Math.sin(t * 6) * (1 - k) * 5 + k * 10, mani: k < .5 ? [[-30, 66], [56, -30 + Math.sin(t * 14) * 7]] : [[-30, 66], [40, 40]] });
+    nu.posa({ x: 620, y: 400, s: (back(seg(t, v('zio') + .15, v('zio') + .5)) || .001) * (1 - k), r: 2 + Math.sin(t * 3) });
+    tel.posa({ x: 700, y: lerp(2500, 800, back(seg(t, T.regole, T.regole + .5))), s: 1.18, r: 4 + Math.sin(t * 1.5) }); const a = v('scelgono') - .1; tel.mostra(t < a ? '/reg/regole-tocchi/0.png' : t < a + .55 ? '/reg/regole-tocchi/1.png' : '/reg/regole-tocchi/2.png'); d1.tocca(t, a, PT[0][0], PT[0][1]); d2.tocca(t, a + .55, PT[1][0], PT[1][1]);
+    eti.posa({ x: 540, y: 200, s: molla(seg(t, v('prima', 1) - .05, v('prima', 1) + .6)) || .001, r: -3 }); };
+});
+// 6 · nonna fa scopa. E ti guarda.
+scena(T.nonna, T.cugino, (g) => {
+  const f = pezzo(fondo(K.CORALLO, { raggi: '#ff7d6d' }), g), ta = pezzo('', g), n = attore('gufo', { ...M.gufo, maglia: '#3f6fb5', padre: g }), tb = pezzo(tavolo(1120), g), c = pezzo(carta('D7'), g), sc = pezzo(K.scoppio(330) + testo('SCOPA!', { px: 170, col: K.INK, y: 58, sp: -4 }), g), nero = pezzo('<rect width="1080" height="1920" fill="#10231d"/>', g), occ = attore('gufo', { ...M.gufo, maglia: '#3f6fb5', padre: g });
+  const col = v('scopa', 1); return (t, u) => { const G = t >= T.guarda; [f, n, tb, c, sc].forEach((x) => vedi(x, !G)); vedi(nero, G); vedi(occ, G); if (!G){ f.querySelector('.raggi').setAttribute('transform', `translate(540 700) rotate(${t * 20})`); const giu = seg(t, col - .14, col); n.recita(t, { x: 540, y: 950 + (1 - back(seg(u, 0, .25))) * 500 + botto(t, col, 20), s: 4, umore: -.4, tr: Math.sin(t * 5) * 4, mani: [[-46, 50], [lerp(50, 20, giu), lerp(-46, 74, giu)]], seme: 2 }); tb.posa({ y: botto(t, col, 24) }); c.posa({ x: lerp(760, 620, giu), y: lerp(700, 1240, giu * giu), s: lerp(1.5, 2.1, giu), r: lerp(24, -9, giu) }); sc.posa({ x: 540, y: 420, s: t < col ? 0 : molla(seg(t, col, col + .7)) * 1.15, r: -7 }); }
+    else { const k = t - T.guarda; occ.recita(t, { x: 540, y: 1290 + k * 60, s: 9 + k * 1.7, umore: -.5, tr: k * 3, respira: .1, seme: -t / 1.31 + .5 }); } };
+});
+// 7 · tuo cugino, e il «Tocca a te» vero
+scena(T.cugino, T.punti, (g) => {
+  const f = pezzo(fondo('#8CC4FF', { punti: '#9dceff' }), g), c = attore('tartaruga', { ...M.tartaruga, padre: g }), nu = pezzo(nuvola(['Tocca a me?'], { px: 92, punta: [-110, 90] }), g), oro = pezzo(`<circle r="190" fill="${K.AVORIO}" stroke="${K.INK}" stroke-width="16"/>${Array.from({ length: 12 }, (_, i) => `<path d="M0 -160V-138" stroke="${K.INK}" stroke-width="10" transform="rotate(${i * 30})"/>`).join('')}<g class="m"><path d="M0 20V-135" stroke="${K.INK}" stroke-width="13" stroke-linecap="round"/></g><g class="h"><path d="M0 16V-88" stroke="${K.ROSSO}" stroke-width="17" stroke-linecap="round"/></g><circle r="15" fill="${K.INK}"/>`, g), tel = K.telefono(g), rag = pezzo(`<g fill="none" stroke="#fff" stroke-width="5" opacity=".95"><path d="M0 0L190 40M0 0L150 130M0 0L40 190"/><path d="M70 14Q66 40 54 46Q34 56 16 74M124 27Q118 70 92 80Q56 92 27 128"/></g>`, g);
+  return (t, u) => { const k = io(seg(t, T.tocca - .12, T.tocca + .28)), tre = seg(t, T.tocca + .2, v('minuti') + .3); c.recita(t, { x: lerp(500, 270, k), y: 1060 + (1 - back(seg(u, 0, .3))) * 700, s: lerp(4.2, 3.1, k), umore: k ? null : 1, tr: k ? 4 : Math.sin(t * 3) * 9, occhi: tre > .5 ? 0 : 1, parla: k ? 0 : .7, nota: tre > .5 ? 'sonno' : 'domanda', mani: k ? null : [[-40, 60], [52, 4]] });
+    nu.posa({ x: 640, y: 420, s: (back(seg(t, v('chiede'), v('chiede') + .3)) || .001) * (1 - k), r: 3 }); tel.posa({ x: 745, y: lerp(2500, 860, back(k)), s: 1.08, r: 5 }); tel.mostra(sT.url(tM.t - .3)); tel.sopra.innerHTML = k > .9 ? `<rect x="-98" y="${600 - 430 - 26 + 6}" width="196" height="60" rx="16" fill="none" stroke="${K.ORO}" stroke-width="8" transform="scale(${1 + .06 * Math.sin(t * 12)})" transform-origin="0 176"/>` : '';
+    oro.posa({ x: 290, y: 400, s: (back(k) || .001) * .92 }); oro.querySelector('.m').setAttribute('transform', `rotate(${tre * 1080})`); oro.querySelector('.h').setAttribute('transform', `rotate(${120 + tre * 90})`); rag.posa({ x: 70, y: 800, s: 1.1 * out(seg(t, T.tocca + .9, T.tocca + 1.4)) || .001 }); };
+});
+// 8 · i punti li conta il tavolo (la TV vera), e nessuno ha colpa
+scena(T.punti, T.fine, (g) => {
+  const f = pezzo(fondo(K.PANNO, { raggi: '#165f50' }), g), tv = K.tv(g), a = quattro(g), gi = v('nessuno');
+  const X = [150, 410, 670, 930];
+  return (t, u) => { const k = io(seg(t, T.colpa, T.colpa + .35)), giu = seg(t, gi + .1, gi + .35); f.querySelector('.raggi').setAttribute('transform', `translate(540 600) rotate(${t * 6})`);
+    tv.posa({ x: 540, y: lerp(640, 420, k) + (1 - back(seg(u, 0, .4))) * -1100, s: lerp(1.08, .9, k), r: Math.sin(t) * .6 }); tv.mostra('/reg/conto/tv-conto-6.png'); const zz = io(seg(t, v('conta') - .15, v('conta') + .35)) * (1 - k); tv.zoom(1 + zz * .62, 40, 470);
+    const m = [[[-30, 60], [70, 14]], [[-70, 22], [40, 66]], [[-40, 66], [72, 10]], [[-72, 18], [30, 60]]]; a.forEach((e, i) => { const b = back(seg(t, T.colpa + i * .05, T.colpa + .35 + i * .05)), h = m[i].map(([x, y]) => [lerp(x, Math.sign(x) * 30, giu), lerp(y + Math.sin(t * 16 + i) * 3, 78, giu)]); e.recita(t, { x: X[i], y: 1080 + (1 - b) * 1300 + giu * 26, s: 2.75, umore: giu > .5 ? .8 : -1, tr: lerp(m[i][0][0] < -60 ? -9 : 9, 0, giu), ty: giu * 5, mani: h, seme: i, nota: giu > .5 ? 'sudore' : 'rabbia' }); }); };
+});
+const PT = await (await fetch('/reg/regole-tocchi/punti.json')).json();
+function K_ANIMALI(){ return ['volpe', 'gufo', 'orso', 'tartaruga', 'gatto', 'coniglio', 'pecora', 'rana', 'panda', 'cane', 'leone', 'topo', 'riccio', 'maiale', 'mucca', 'pinguino', 'tigre', 'koala', 'scimmia', 'pulcino', 'lupo', 'cervo', 'polpo', 'ape', 'gatto', 'orso', 'volpe', 'panda', 'rana', 'coniglio']; }
+function burraco(){ const s = (d, col, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${d === 'q' ? `<path d="M0 -30L22 0L0 30L-22 0Z" fill="${col}"/>` : `<path d="M0 28 C-44 -4 -30 -40 0 -16 C30 -40 44 -4 0 28Z" fill="${col}"/>`}</g>`; return ['5', '6', '7', '8'].map((n, i) => `<g transform="rotate(${(i - 1.5) * 16}) translate(0 -95)"><rect x="-50" y="-85" width="100" height="170" rx="8" fill="#fff" stroke="${K.INK}" stroke-width="3"/><text x="-32" y="-46" font-size="38" fill="${K.ROSSO}" text-anchor="middle">${n}</text>${s('c', K.ROSSO, -32, -24, .4)}${s('c', K.ROSSO, 6, 14, 1.25)}</g>`).join(''); }
+const chiudi = K.chiusura(), did = K.parole(L, { y: 1395 });
+// ---------- suono ----------
+const mus = (stile, t, fino, x = {}) => suono(t, 'musica', { stile, fino, ...x });
+mus('sospeso', 0, T.cena, { bpm: 104 }); mus('tarantella', T.desco, T.amici, { bpm: 138, piena: .8 }); mus('festa', T.amici, T.zio, { bpm: 118 }); mus('tarantella', T.zio, T.guarda - .05, { bpm: 144, piena: .7 }); mus('sospeso', T.cugino, T.punti, { bpm: 96 }); mus('tarantella', T.punti, T.fine, { bpm: 144, piena: .8 }); mus('festa', T.fine, Z + 1.1, { bpm: 122 });
+suono(0, 'arrivo'); suono(v('famiglia'), 'colpo', { vol: .5, f: 70 }); suono(T.cena, 'fruscio', { d: .5, f0: 500, f1: 3000, vol: .3 }); suono(T.cena + .42, 'arrivo', { f: 523 }); suono(T.desco + .02, 'fruscio', { d: .25, f0: 2500, f1: 500, vol: .25 }); suono(T.desco + .28, 'arrivo'); suono(T.tv, 'fruscio', { d: .35, f0: 500, f1: 2600, vol: .25 }); suono(T.tel, 'fruscio', { d: .35, f0: 700, f1: 3200, vol: .25 }); suono(T.tel + 1.15, 'tocco'); suono(T.tel + 1.2, 'carta'); suono(T.solo + .15, 'pop', { f: 380 }); suono(v('solo'), 'accordo');
+['Scopa', 'Briscola', 'Burraco'].forEach((n, i) => { suono(v(n) - .04, 'carta'); suono(v(n) - .02, 'parola'); }); [v('due'), v('quattro')].forEach((x) => suono(x - .04, 'pop', { f: 520 })); for (let j = 0; j < 14; j++) suono(v('trenta') - .06 + j * .04, 'pop', { f: 440 + j * 40 });
+suono(T.amici, 'campana'); suono(T.zio, 'fruscio', { d: .2, f0: 3000, f1: 400, vol: .3 }); suono(v('zio') + .15, 'pop', { f: 300 }); suono(T.regole, 'fruscio', { d: .35, f0: 700, f1: 3200, vol: .25 }); suono(v('scelgono') - .1, 'tocco'); suono(v('scelgono') + .45, 'tocco'); suono(v('prima', 1) - .03, 'accordo'); suono(v('scopa', 1), 'arrivo', { f: 784 }); suono(v('scopa', 1), 'colpo', { vol: .6, f: 70 }); suono(v('scopa', 1) + .06, 'campana'); suono(T.guarda, 'cuore'); suono(T.guarda + .75, 'cuore');
+for (let j = 0; j < 9; j++) suono(T.tocca + .2 + j * .17, 'tic', { alto: j % 2 }); suono(T.punti, 'fruscio', { d: .35, f0: 500, f1: 2600, vol: .25 }); suono(v('conta'), 'accordo'); for (let i = 0; i < 4; i++) suono(T.colpa + .12 + i * .06, 'pop', { f: 330 + i * 60 }); suono(v('nessuno') + .1, 'triste'); suono(T.fine + .25, 'arrivo'); suono(v('games') - .4, 'fine');
+K.pagina((t) => { scene.forEach((s) => s(t)); chiudi(t, T.fine, v('Apri') - .05); did(t, { nascondi: t >= T.fine || (t >= T.guarda + 1.2 && t < T.cugino), y: 1395 }); }, Z + 1.4);
+</script></body></html>

@@ -13,7 +13,7 @@ const [LARGO, ALTO] = (process.env.MISURA || '1080x1920').split('x').map(Number)
 async function apri(){
   const b = await pw.chromium.launch({ env, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: LARGO, height: ALTO } });
-  p.on('console', (m) => { if (m.type() === 'error') console.log('ERR', m.text()); }); p.on('pageerror', (e) => console.log('ERRORE', e.message));
+  p.on('console', (m) => { if (m.type() === 'error') console.log('ERR', m.text()); }); p.on('pageerror', (e) => { console.log('ERRORE', e.message); if (process.env.FERMI) process.exit(1); });
   await p.goto(DOVE); await p.waitForFunction('window.PRONTO', null, { timeout: 60000 }); return { b, p };
 }
 const foto = async (p, t, quality) => { await p.evaluate((t) => window.frame(t), t); return p.screenshot({ type: 'jpeg', quality }); };
