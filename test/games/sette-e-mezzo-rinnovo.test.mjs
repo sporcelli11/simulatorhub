@@ -298,3 +298,18 @@ test('sette e mezzo testi: niente parole di denaro nel codice che si vede', () =
   const testi = Object.values(game.options).flatMap((o) => [o.label, o.help, ...Object.values(o.names)]).join(' ');
   assert.doesNotMatch(testi, /denaro|soldi|euro|scommess|vincit|premi\b|monet/i);
 });
+
+// ---- il coro (SEM-4): chi aspetta grida a chi è di turno
+test('sette e mezzo coro: chi aspetta ha «Carta!» e «Stai!», chi gioca no; con le reazioni spente o da soli non c’è', async () => {
+  const s = prepara({ nascoste: ['B5', 'C2', 'S6'], mazzo: ['D7', 'B1'] });
+  const turno = game.status(s).turn, altro = [0, 1, 2].find((p) => p !== turno);
+  assert.match(ui.hand(stato(s, altro)), /Grida a Pino[\s\S]*data-r="coro-carta">Carta!<[\s\S]*data-r="coro-stai">Stai!</);
+  assert.doesNotMatch(ui.hand(stato(s, turno)), /sm-coro/);
+  const spente = stato(s, altro); spente.table.reazioni = false;
+  assert.doesNotMatch(ui.hand(spente), /sm-coro/);
+  const soli = stato(s, altro); soli.table.members.forEach((m) => { if (m.seat !== altro) m.bot = 'normale'; });
+  assert.doesNotMatch(ui.hand(soli), /sm-coro/, 'i computer non sentono');
+  // il tavolo le accetta come le altre reazioni e la mano non cambia
+  const { reazioneValida, reazione } = await import('../../packages/giocatore/src/reazioni.js');
+  assert.equal(reazioneValida('coro-stai'), 'coro-stai'); assert.equal(reazione('coro-carta').testo, 'Carta!');
+});

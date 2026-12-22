@@ -16,8 +16,10 @@
 // una pagina ricaricata e «meno movimento» mostrano subito com'è andata.
 //
 // «Chiudi la partita» chiede conferma (B10): il primo tocco sceglie 'chiudi' (sel), il secondo «Chiudi» manda la mossa.
-// Gesti (10 §4): «Carta» non è un pulsante. Nel tuo turno accanto alle tue carte c'è il mazzo: lo si trascina sulle
-// carte (punto d'arrivo «mano») o lo si tocca. Restano pulsanti le scelte che non sono una carta: gettoni, «Sto», «Chiudi».
+// Gesti (10 §4): nel tuo turno accanto alle tue carte c'è il mazzo: lo si trascina sulle carte (punto d'arrivo «mano») o lo
+// si tocca. Dal 22/12/2026 c'è anche il pulsante «Carta», accanto a «Sto»: come nel Cucù, con il solo gesto chi gioca la
+// prima volta non capiva come chiedere. Chi aspetta può gridare «Carta!» o «Stai!» a chi è di turno (il coro): sono due
+// reazioni pronte, non cambiano la mano e il capotavola le spegne con le altre.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, azioni, aNome, evento, scena, chiFa, chi as chiDi, rigaFine, conta, pedina, GUARDI, targhetta, valoreFine, persone, chiRiga, manoN, segniPosto, conSegno, voceChi } from '../../apps/hub/src/frasi.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
@@ -25,6 +27,7 @@ import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 import { fattoreRitmo } from '../../apps/hub/src/coda.js';
 import { coppaFine, unaVolta } from '../../apps/hub/src/figurine.js';
 import { arena } from '../../apps/hub/src/arene.js';
+import { CORO } from '../../packages/giocatore/src/reazioni.js';
 import { MATTA, RACCOLTA, SCOPERTA, tempiResa } from './rules.js';
 
 const memberOf = (st, seat) => st.table.members.find((m) => m.seat === seat);
@@ -130,6 +133,12 @@ const cartaDalMazzo = (st) => (st.legal || []).find((a) => a.type === 'carta') |
 /** Variante `cambio`: chi ha cambiato la carta coperta. La carta cambiata c'è nella vista solo per chi l'ha cambiata,
  *  per il banco e, a fine mano, per tutti: qui si disegna solo se c'è. */
 const cambiataHTML = (p) => (p.cambiata ? `<span class="sm-cambiata">${targhetta('Cambiata', { tono: 'spento' })}${p.bruciata ? `<span role="img" aria-label="Carta cambiata">${cardHTML(p.bruciata, { tag: 'span', extra: 'mini-faccia' })}</span>` : ''}</span>` : '');
+/** Il coro: chi aspetta grida a chi è di turno. Solo se al tavolo c'è almeno un'altra persona e le reazioni sono accese. */
+const coro = (st, seat) => {
+  const v = st.view;
+  if (v.sfila || v.turn == null || v.turn === seat || st.table.reazioni === false || st.table.members.filter((m) => !m.bot && m.seat != null).length < 2) return '';
+  return `<div class="sm-coro" role="group" aria-label="Grida a ${esc(nameOf(st, v.turn))}"><span aria-hidden="true">Grida a ${esc(nameOf(st, v.turn))}</span>${CORO.map((r) => `<button class="btn chiaro" type="button" data-act="reazione" data-r="${r.id}">${r.testo}</button>`).join('')}</div>`;
+};
 /** Il mazzo da cui si chiede carta: due dorsi in pila; un pulsante (si tocca, si raggiunge con la tastiera). */
 const mazzoHTML = () => `<button class="sm-mazzo" type="button" data-trascina="${MAZZO}" data-act="carta" aria-label="Carta dal mazzo">${backHTML({ extra: 'pila' })}${backHTML()}</button>`;
 
@@ -351,14 +360,14 @@ export default {
         // la tua carta sta arrivando: mazzo e «Sto» restano al loro posto, spenti, così sotto il dito non si sposta niente
         go = true; hint = 'Ecco la tua carta';
         mazzo = `<span class="sm-mazzo sm-spento" aria-hidden="true">${backHTML({ extra: 'pila' })}${backHTML()}</span>`;
-        btns.push('<button class="btn chiaro sm-btn-sto" type="button" disabled>Sto</button>');
+        btns.push('<button class="btn" type="button" disabled>Carta</button>', '<button class="btn chiaro sm-btn-sto" type="button" disabled>Sto</button>');
       } else if (can('sto')){
         go = true; hint = 'Tocca a te';
-        // la carta si chiede dal mazzo: trascinandolo sulle tue carte o toccandolo (10 §4)
-        if (can('carta')) mazzo = mazzoHTML();
+        // la carta si chiede con il pulsante, o dal mazzo: trascinandolo sulle tue carte o toccandolo (10 §4)
+        if (can('carta')){ mazzo = mazzoHTML(); btns.push('<button class="btn sm-btn-carta" type="button" data-act="carta">Carta</button>'); }
         btns.push('<button class="btn chiaro sm-btn-sto" type="button" data-act="sto">Sto</button>');
-        if (can('cambia')) btns.push('<button class="btn chiaro sm-btn-cambia" type="button" data-act="cambia" aria-label="Cambia la carta coperta">Cambia</button>');
-        if (!can('carta')) extra = `<p class="sm-nota">${targhetta('Mazzo finito', { ico: 'mazzo', tono: 'attenzione' })}</p>`;
+        if (can('cambia')) extra = '<button class="btn chiaro sm-btn-cambia" type="button" data-act="cambia">Cambia la carta coperta</button>';
+        if (!can('carta')) extra += `<p class="sm-nota">${targhetta('Mazzo finito', { ico: 'mazzo', tono: 'attenzione' })}</p>`;
       } else if (v.confronto){
         // gioca il banco, a carte scoperte: come sei messo contro di lui. Il confronto lo fanno le regole
         const c = v.confronto;
@@ -372,6 +381,7 @@ export default {
         if (v.order[v.order.indexOf(v.turn) + 1] === seat) hint += ' <small>poi tocca a te</small>';
         else if (banco) hint += ` <small>tieni tu il banco: giochi per ultimo</small>`;
       }
+      extra ||= coro(st, seat);
     } else if (v.phase === 'riepilogo' && sel === 'chiudi' && can('chiudi')){
       // B10: chiudere finisce la partita per tutti, quindi si chiede conferma; il secondo «Chiudi» manda la mossa
       go = true; hint = 'Chiudi la partita per tutti?';

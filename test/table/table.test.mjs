@@ -373,16 +373,16 @@ test('tavolo: Sette e mezzo, le carte le dà il banco anche se è il computer; c
   const now = await playUntil(table, atts, (t) => t.match.state.phase === 'riepilogo', all);
   const S = table.match.state;
   assert.equal(S.banco, 0, 'alla prima mano il banco è del capotavola');
-  assert.deepEqual(stateFor(table, anna, { games, online: all }).legal, [{ type: 'avanti' }, { type: 'chiudi' }]);
-  // banco a Bruno (non capotavola): ridà le carte lui, come vogliono le regole; chiudere la partita spetta ad Anna
+  assert.deepEqual(stateFor(table, anna, { games, online: all }).legal, [{ type: 'chiudi' }], 'le carte le ridà il tavolo da solo');
+  // banco a Bruno (non capotavola): chiudere la partita spetta ad Anna
   S.banco = 1;
-  assert.deepEqual(stateFor(table, bruno, { games, online: all }).legal, [{ type: 'avanti' }]);
+  assert.deepEqual(stateFor(table, bruno, { games, online: all }).legal, []);
   assert.deepEqual(stateFor(table, anna, { games, online: all }).legal, [{ type: 'chiudi' }]);
   assert.equal((await handle(table, bruno, { t: 'mossa', action: { type: 'chiudi' } }, { games, now, online: all })).msg, 'Anna deve chiudere la partita.');
   // banco al computer: prima di questa correzione il tavolo si fermava (al capotavola restava solo «chiudi»)
   S.banco = 2;
-  table.botAt = now;
-  assert.ok(tick(table, { games, now }), 'il computer di banco ridà le carte');
+  assert.ok(table.auto.at > now);
+  assert.ok(tick(table, { games, now: table.auto.at, online: all }), 'la mano nuova parte da sola');
   assert.equal(table.match.state.hand, 2);
   assert.equal(table.match.state.phase, 'giro');
 });

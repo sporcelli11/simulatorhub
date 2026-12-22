@@ -201,6 +201,10 @@
 .sm-scegli-gettoni { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); }
 .sm-btn-punta { min-width: 72px; min-height: 64px; }
 .sm-btn-chiudi { width: 100%; }
+/* il coro: chi aspetta grida «Carta!» o «Stai!» a chi è di turno */
+.sm-coro { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--spazio-1); }
+.sm-coro > span { width: 100%; text-align: center; font-size: var(--fs-2); color: var(--testo-2); }
+.sm-coro > .btn { min-width: 7rem; min-height: 3rem; }
 .sm-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }
 /* variante `cambio`: la carta coperta cambiata, piccola accanto alle carte (solo per chi la può vedere) */
 .sm-cambiata { display: inline-flex; align-items: center; gap: .375rem; }

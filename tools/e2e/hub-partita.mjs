@@ -925,7 +925,7 @@ async function provaChiudi(){
     check('B-10', `${label}: senza conferma non si manda nulla`, T.st.table.phase === 'partita' && T.st.view.phase === 'riepilogo', `${T.st.table.phase}/${T.st.view.phase}`);
     await shot(p, 'sette-e-mezzo-chiudi');
     await p.click('[data-act="chiudi-no"]');
-    await p.waitForSelector('.barra-azioni [data-act="avanti"]', { timeout: 3000 });
+    await p.waitForSelector('.barra-azioni .sm-btn-chiudi', { timeout: 3000 });
     check('B-10', `${label}: «Continua» richiude la conferma`, T.st.view.phase === 'riepilogo' && !(await p.$('[data-act="chiudi-no"]')));
     await p.click('.barra-azioni [data-act="chiudi"]');
     await p.click('[data-act="chiudi"]:not(.sm-btn-chiudi)');

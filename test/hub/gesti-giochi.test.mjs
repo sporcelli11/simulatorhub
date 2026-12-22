@@ -341,11 +341,11 @@ test('i giochi di G3 hanno i gesti (bersagli e lascia)', () => {
   for (const ui of [setteEMezzo, cucu, mercante, scala40, burraco]) assert.ok(conGesti(ui));
 });
 
-test('sette e mezzo: «Carta» è il mazzo, trascinato sulle tue carte o toccato; niente pulsante «Carta»', () => {
+test('sette e mezzo: «Carta» è il mazzo, trascinato sulle tue carte o toccato; dal 22/12/2026 anche un pulsante', () => {
   const piano = () => ({ trascina: [{ trascina: 'mazzo', su: 'mano' }], tocca: [{ act: 'carta' }] });
   for (const seats of [2, 4, 7]){
     const r = partitaG3('sette-e-mezzo', setteEMezzo, { seats, seme: seats, gesto: (a) => a.type === 'carta', piano,
-      vietati: [/sm-btn-carta|>Carta</], evita: (a) => a.type === 'chiudi' });
+      evita: (a) => a.type === 'chiudi' });
     assert.ok(r.stati > 10 && r.mosse === r.stati && r.trascinate === r.mosse, JSON.stringify(r));
   }
   // il mazzo c'è solo quando si può chiedere carta; le tue carte sono il punto d'arrivo; altrove il mazzo torna
@@ -358,6 +358,7 @@ test('sette e mezzo: «Carta» è il mazzo, trascinato sulle tue carte o toccato
   }
   const io = m.legal(0).some((a) => a.type === 'carta') ? 0 : 1;
   const st = stOf(io), h = setteEMezzo.hand(st);
+  assert.match(h, /<button class="btn sm-btn-carta"[^>]*data-act="carta">Carta<\/button><button[^>]*data-act="sto"/, 'chi non conosce il gesto ha due pulsanti chiari');
   assert.match(h, /data-trascina="mazzo"[^>]*data-act="carta"/);
   assert.match(h, /class="sm-mie[^"]*" data-drop="mano"/);
   assert.deepEqual(setteEMezzo.bersagli(st, ['mazzo']), ['mano']);

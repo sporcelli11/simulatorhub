@@ -223,7 +223,8 @@ anche sette (D12); «Coperta» sparisce quando la carta è scoperta e le carte d
 a 360 px (D13).
 
 **Non fatto, e perché**
-- Il coro «Carta!» e «Stai!» (SEM-4): serve `reazioni.js`, che è di tutti i giochi.
+- (Fatto dopo dal responsabile di prodotto: il coro «Carta!» e «Stai!» di chi aspetta, due reazioni pronte che si spengono
+  con le altre; il pulsante «Carta» accanto a «Sto», perché il solo gesto sul mazzo non si capiva.)
 - `guide.js`, `catalog.js`, `prove.js`, `carte-date.js` e le arene non sono cambiati: i testi restano veri con le scelte
   predefinite. Il cartellino «vale 7» e il guizzo della luce sono nel CSS del gioco.
 

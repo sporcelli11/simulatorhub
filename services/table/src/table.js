@@ -476,7 +476,7 @@ function puntaTempo(t, m, games, now){
   const lunga = !t.tempoAttivo;
   if (t.phase !== 'partita' || (lunga && !games[t.game]?.bot)) return;
   const x = mosseATempo(t, m, games);
-  if (!x || (lunga && x.servizio)) return;
+  if (!x) return;   // anche un riepilogo che nessuno manda avanti passa da solo, dopo l'attesa lunga
   const pausa = Number(games[t.game].rules.pausa?.(m.state()) || 0);
   const ms = lunga ? TABLE_LIMITS.attesaMs : t.tempoAttivo * 1000 * fattoreDi(t);
   t.scade = { seat: x.seat, at: now + pausa + ms, ...(x.servizio ? { servizio: true } : {}), ...(lunga ? { lunga: true } : {}) };
