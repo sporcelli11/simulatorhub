@@ -3330,3 +3330,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   potuto leggere (api.cloudflare.com non è raggiungibile da qui). Prova dopo la pubblicazione: `curl
   https://desco.games/api/stato` deve dire `"accessi":["password","google"]`, poi un accesso vero dal telefono. Da fare
   ancora: «Google OAuth» fra i servizi di Iubenda.
+- Passo 166 (22/12 notte). **«Continua con Google» pubblicato** con il sì di Sergio (d7de367) e controllato dal vivo:
+  `/api/stato` elenca `google`, `sign-in/social` porta ad accounts.google.com con il ritorno giusto. Accesso vero dal
+  telefono da provare (Sergio). **«Continua con Microsoft»** aggiunto sotto Google (Sergio non può fare Meta):
+  `microsoft` in `METODI_ACCESSO` e in `ACCESSI`, segreti `MICROSOFT_CLIENT_ID` e `MICROSOFT_CLIENT_SECRET`, tenant
+  «common» (account personali e di lavoro), niente foto. L'email di Microsoft spesso non risulta confermata: vale come
+  Facebook (link di conferma, nessun collegamento da solo). Nascosto finché mancano le chiavi. Non provato con Microsoft vero.

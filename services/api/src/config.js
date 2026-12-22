@@ -18,7 +18,7 @@ export const AMBIENTI = Object.freeze(['sviluppo', 'prova', 'staging', 'produzio
 export const FORNITORI_EMAIL = Object.freeze(['registro', 'cloudflare']);
 /** Modi di entrare, accesi uno per uno con ACCESSI. G27 (18/12/2026): email e password, come in ogni piattaforma; Google
  *  e Apple solo come strade in più, se un giorno si accendono. Il codice di 6 cifre via email (G10) non c'è più. */
-export const METODI_ACCESSO = Object.freeze(['password', 'google', 'facebook', 'apple']);
+export const METODI_ACCESSO = Object.freeze(['password', 'google', 'microsoft', 'facebook', 'apple']);
 /** Chiavi di prova ufficiali di Turnstile (passano sempre): solo sviluppo e prove. */
 export const TURNSTILE_PROVA = Object.freeze({ sito: '1x00000000000000000000AA', segreto: '1x0000000000000000000000000000000AA' });
 const CHIAVE_DI_PROVA = /^[123]x0{10,}[A-F]{2}$/;
@@ -131,10 +131,11 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
     const google = coppia(env, 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', problemi);
     const apple = coppia(env, 'APPLE_CLIENT_ID', 'APPLE_CLIENT_SECRET', problemi);
     const facebook = coppia(env, 'FACEBOOK_CLIENT_ID', 'FACEBOOK_CLIENT_SECRET', problemi);
+    const microsoft = coppia(env, 'MICROSOFT_CLIENT_ID', 'MICROSOFT_CLIENT_SECRET', problemi);
     // Un fornitore in ACCESSI senza le sue due chiavi resta spento (niente pulsante, /api/stato non lo elenca) invece di
     // fermare l'API: così si può pubblicare ACCESSI prima o dopo aver messo i segreti nel Worker (22/12/2026). Una
     // chiave sola, invece, è un errore (coppia, qui sopra).
-    const chiavi = { password: true, google: !!google, facebook: !!facebook, apple: !!apple };
+    const chiavi = { password: true, google: !!google, microsoft: !!microsoft, facebook: !!facebook, apple: !!apple };
 
     auth = Object.freeze({
       url: base ? base.origin : null,
@@ -143,6 +144,7 @@ export function leggiConfig(env = {}, { runtime = 'worker' } = {}){
       segretoSfida,
       accessi: Object.freeze(accessi.filter((m) => METODI_ACCESSO.includes(m) && chiavi[m])),
       google: accessi.includes('google') && google ? Object.freeze({ clientId: google[0], clientSecret: google[1] }) : null,
+      microsoft: accessi.includes('microsoft') && microsoft ? Object.freeze({ clientId: microsoft[0], clientSecret: microsoft[1] }) : null,
       facebook: accessi.includes('facebook') && facebook ? Object.freeze({ clientId: facebook[0], clientSecret: facebook[1] }) : null,
       apple: accessi.includes('apple') && apple ? Object.freeze({ clientId: apple[0], clientSecret: apple[1], bundleId: testo(env.APPLE_APP_BUNDLE_ID) || null }) : null,
     });

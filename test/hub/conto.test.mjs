@@ -740,6 +740,10 @@ test('Google acceso: l’informativa dice che cosa arriva da Google e i termini 
   _impostaConto({ io: 'fuori' });
   const tre = schermoConto({ view: 'accedi' }).html;
   assert.match(tre, /data-act="conto-google"[\s\S]*data-act="conto-facebook"[\s\S]*Continua con Facebook[\s\S]*data-form="conto-accedi"/, 'Facebook sotto Google, prima del modulo');
+  _imposta({ account: 'accesi', accessi: ['password', 'google', 'microsoft'] });
+  _impostaConto({ io: 'fuori' });
+  assert.match(schermoConto({ view: 'accedi' }).html, /data-act="conto-google"[\s\S]*data-act="conto-microsoft"[\s\S]*Continua con Microsoft[\s\S]*data-form="conto-accedi"/, 'Microsoft sotto Google');
+  assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google o Microsoft/);
   _imposta({ account: 'accesi', accessi: ['password', 'google', 'facebook', 'apple'] });
   assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google, Facebook o Apple/);
   spegni();

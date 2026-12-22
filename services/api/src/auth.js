@@ -228,6 +228,14 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
         clientId: config.auth.google.clientId, clientSecret: config.auth.google.clientSecret, prompt: 'select_account',
         mapProfileToUser: (p) => ({ name: primoNome(p.given_name || p.name), image: null }),
       } } : {}),
+      // Microsoft (richiesta di Sergio del 22/12/2026): account personali (Outlook, Hotmail, Live) e di lavoro o scuola
+      // («common»). Spesso non dice che l'email è confermata: allora vale come Facebook, qui sotto (link di conferma,
+      // nessun collegamento da solo a un account che c'è già). Niente foto (non la chiediamo a Microsoft Graph)
+      ...(config.auth.microsoft ? { microsoft: {
+        clientId: config.auth.microsoft.clientId, clientSecret: config.auth.microsoft.clientSecret, tenantId: 'common',
+        prompt: 'select_account', disableProfilePhoto: true,
+        mapProfileToUser: (p) => ({ name: primoNome(p.given_name || String(p.name || '').trim().split(/\s+/)[0]), image: null }),
+      } } : {}),
       // Facebook (richiesta di Sergio del 20/12/2026): non dice se l'email è confermata, quindi per Better Auth non lo
       // è. L'account nuovo riceve il link di conferma come chi si registra con la password (hook qui sotto), e non si
       // collega mai da solo a un account che c'è già con la stessa email (account_not_linked)

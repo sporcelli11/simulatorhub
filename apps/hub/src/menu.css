@@ -549,6 +549,7 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-fornitori .ico { width: 1.25rem; height: 1.25rem; flex: none; }
 /* colori dei pulsanti dati dalle regole di Google e di Apple, non dal tema di Desco */
 .conto-fornitori .conto-google { background: #fff; border: 1px solid #747775; color: #1f1f1f; }
+.conto-fornitori .conto-microsoft { background: #fff; border: 1px solid #8c8c8c; color: #5e5e5e; }
 .conto-fornitori .conto-facebook { background: #1877f2; border: 1px solid #1877f2; color: #fff; }
 .conto-fornitori .conto-apple { background: #000; border: 1px solid #000; color: #fff; }
 .conto-modulo .conto-umano { min-height: 4.0625rem; }
