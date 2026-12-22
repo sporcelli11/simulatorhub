@@ -5,7 +5,7 @@
 // Telefono: prima della corsa quattro pulsanti grandi con i cavalli («Scegli il tuo cavallo»); durante la corsa il tuo
 // cavallo e a che stazione è; chi tiene il mazzo ha «Scopri». Niente posta: vince chi ha scelto il cavallo che arriva.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, tuoTurno, chiFa, chi as chiDi, pedina, targhetta, scena, rigaFine, chiRiga, voceChi } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, tuoTurno, pedina, targhetta, scena, rigaFine, chiRiga, voceChi } from '../../apps/hub/src/frasi.js';
 import { coppaFine, unaVolta } from '../../apps/hub/src/figurine.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { suitOf } from '../../packages/engine/src/cards.js';
@@ -63,7 +63,7 @@ export default {
   moment(st){
     const v = st.view;
     if (v.phase === 'puntata') return v.chiAspetta.length ? `Si scelgono i cavalli <small>${v.chiAspetta.length === 1 ? 'manca uno' : `mancano ${v.chiAspetta.length}`}</small>` : '';
-    if (v.phase === 'corsa') return chiFa(chiDi(st, v.mazziere), { testo: `Scopre ${esc(nameOf(st, v.mazziere))}` });
+    if (v.phase === 'corsa') return 'Le carte escono da sole';
     return '';
   },
 
@@ -103,7 +103,8 @@ export default {
       : pos === v.stazioni - 1 ? 'Curri! Al tuo cavallo manca una stazione.' : pos === 0 ? 'Il tuo cavallo è ancora alla partenza.' : `Il tuo cavallo è alla stazione ${pos} di ${v.stazioni}.`;
     const go = can(st, 'scopri');
     const btn = go ? `<button class="btn" type="button" data-act="scopri" aria-label="Scopri una carta">${icona('gioca')}Scopri</button>` : '';
-    const hint = go ? tuoTurno() : v.phase === 'corsa' ? chiFa(chiDi(st, v.mazziere), { testo: `Scopre ${esc(nameOf(st, v.mazziere))}` }) : '';
+    // le carte escono da sole (rules.automatica): il telefono dice che non c'è niente da toccare
+    const hint = go ? tuoTurno() : v.phase === 'corsa' ? 'Guarda la corsa: le carte escono da sole' : '';
     return `${momento(hint, { turno: go })}<div class="mano-scorre cv-mio">${cavallo(v.mio)}<p class="cv-riga">${riga}</p></div>${azioni([btn])}`;
   },
 

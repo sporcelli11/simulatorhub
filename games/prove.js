@@ -110,9 +110,10 @@ const cavadduzzu = {
   posti: 4, seme: 'cavadduzzu-1',
   passi: [
     { dice: 'Ci sono quattro cavalli, uno per seme. Scegli il tuo: per esempio quello di coppe.', mossa: (st) => mosse(st, 'punta').find((a) => a.seme === 'C') || null, mostra: '[data-act="punta:C"]' },
-    { dice: 'Gli altri scelgono il loro cavallo. Anche più persone possono scegliere lo stesso.', aspetta: true },
-    { dice: 'Tieni tu il mazzo: scopri una carta. Il cavallo del seme uscito avanza di una stazione.', mossa: (st) => mosse(st, 'scopri')[0] || null },
-    { dice: 'Scopri ancora.', mossa: (st) => mosse(st, 'scopri')[0] || null },
+    { dice: 'Gli altri scelgono il loro cavallo. Anche più persone possono scegliere lo stesso.', aspetta: (st) => st.view.phase !== 'puntata' },
+    // le carte escono da sole (rules.automatica, 20/12): nessuno preme niente
+    { dice: 'Le carte escono da sole. Il cavallo del seme uscito avanza di una stazione.', aspetta: (st) => (st.view.uscite?.length || 0) >= 1 },
+    { dice: 'Guarda la corsa: ogni carta fa avanzare un cavallo.', aspetta: (st) => (st.view.uscite?.length || 0) >= 3 },
     { dice: 'Vince chi ha scelto il cavallo che arriva per primo in fondo alle sette stazioni.', fine: true },
   ],
 };
@@ -154,10 +155,10 @@ const tombola = {
   posti: 4, seme: 'tombola-1',
   passi: [
     { dice: 'Hai 2 cartelle. I numeri usciti si segnano da soli.', mostra: '.cartelle' },
-    { dice: 'Tieni tu il banco: estrai un numero.', mossa: (st) => mosse(st, 'estrai')[0] || null },
+    // i numeri escono da soli (rules.automatica, 20/12): nessuno preme «Estrai»
+    { dice: 'I numeri escono da soli, uno alla volta. Non devi toccare niente.', aspetta: (st) => st.view.last != null },
     { dice: (st) => `È uscito ${[1, 8, 11].includes(st.view.last) || (st.view.last >= 80 && st.view.last <= 89) ? 'l’' : 'il '}${st.view.last}.`, mostra: '.tb-ultimo' },
-    { dice: 'Estrai ancora.', mossa: (st) => mosse(st, 'estrai')[0] || null },
-    { dice: 'E ancora.', mossa: (st) => mosse(st, 'estrai')[0] || null },
+    { dice: 'Ne escono altri.', aspetta: (st) => (st.view.drawn?.length || 0) >= 3 },
     { dice: 'I premi vanno in quest’ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutti i numeri della cartella.', mostra: '.tb-premi' },
     { dice: 'Ogni premio va al primo che lo fa.', fine: true },
   ],
@@ -220,7 +221,8 @@ const mercante = {
     { dice: 'Sei il mercante. Metti all’asta la carta avanzata.', mossa: (st) => mosse(st, 'lotto')[0] || null, mostra: '[data-act="lotto:1"]' },
     { dice: 'Gli altri offrono gettoni.', aspetta: (st) => st.view.lot?.by != null || !st.view.lot },
     { dice: (st) => `${Maiuscola(nomeDi(st, st.view.lot?.by))} offre ${st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`}: aggiudica la carta.`, mossa: (st) => mosse(st, 'aggiudica')[0] || null },
-    { dice: 'Ora scopri una carta del tuo mazzo.', mossa: (st) => mosse(st, 'estrai')[0] || null },
+    // dopo l'asta le carte escono da sole (rules.automatica, 20/12)
+    { dice: 'Ora le carte del tuo mazzo escono da sole, una alla volta.', aspetta: (st) => st.view.last?.type === 'estratta' },
     { dice: (st) => { const l = st.view.last; return l?.type === 'estratta' ? `È uscita la figura «${l.card}». ${l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.seat))} ${nomeDi(st, l.seat) === 'tu' ? 'la perdi' : 'la perde'}.`}` : 'Chi ha la figura uguale la perde.'; }, mostra: '.tel-tavolo' },
     { dice: 'Alla fine si scoprono le carte premio. Chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.', fine: true },
   ],

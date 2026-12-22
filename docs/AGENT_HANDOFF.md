@@ -3144,7 +3144,18 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Serve ancora il passo di Sergio nella console di Google Cast: indirizzo `https://desco.games/?ricevitore=cast` e
   «Publish» (`docs/lancio/cosa-manca.md` 1.2). DA VERIFICARE con un Chromecast vero e un telefono Android.
 
-- Passo 151 (20/12, notte). **Quiz delle feste: categorie, tempo, velocità, spareggio** (richiesta di Sergio). Opzioni
+- Passo 151 (20/12, sera). **Giochi che non si fermano** (Sergio: Cavadduzzu fermo su «Scopre…», Tombola con «Estrai»,
+  attesa infinita). Causa: nel Cavadduzzu solo il mazziere poteva scoprire e gli altri non vedevano niente da fare.
+  Nuovo aggancio delle regole `automatica(state)` → `{seat, action, ms}`: il tavolo fa da solo quella mossa
+  (`table.auto`), che sparisce dalle mosse dei telefoni e del computer. Cavadduzzu: una carta ogni 3 s. Tombola: un
+  numero ogni 7 s (4 s il primo, 10 s dopo un premio). Mercante in rete: una carta ogni 12 s, le vendite non spostano il
+  tempo. Attesa lunga: senza tempo per mossa, nei giochi con il computer, dopo 3 minuti il computer fa una mossa per chi
+  non gioca (`TABLE_LIMITS.attesaMs`; clessidra visibile nell'ultimo minuto; non scatta se tutti sono scollegati).
+  `aTempoTutti` (Cavadduzzu): allo scadere del tempo puntano tutti quelli che mancano. Tombola: «Più premi sulla stessa
+  riga?» ora spenta di base e tra le regole principali. Telefono del Cavadduzzu: la pista entra a 360 px; computer:
+  l'ultima corsia non si taglia più. Giri di prova aggiornati. Prove 1975 verdi. Non pubblicato: serve il sì di Sergio.
+  Non verificato su telefono vero.
+- Passo 152 (20/12, notte). **Quiz delle feste: categorie, tempo, velocità, spareggio** (richiesta di Sergio). Opzioni
   nuove: «Quali domande?» (tutte o uno di cinque argomenti; `CATEGORIE` in `games/quiz/domande.js`, 17 domande nuove,
   ogni argomento almeno 23), «Quanto tempo per rispondere?» (10/20/30 s, di solito 20, o senza fretta; conto alla
   rovescia locale in `games/quiz/orologio.js`, allo scadere il telefono che ha «chiudi» la manda da sé), «Chi risponde

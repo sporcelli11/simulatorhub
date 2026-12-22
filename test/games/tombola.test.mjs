@@ -82,8 +82,9 @@ test('tombola: trenta giocatori con sei cartelle', () => {
 
 // Variante `stessaRiga` (varianti-regionali.md §2.10 e §4.1 n. 11; Wikipedia): «No» vuol dire che la riga di una
 // cartella che ha preso un premio non vale per il premio subito dopo; vale di nuovo per quello dopo ancora.
-test('tombola stessaRiga: di base tutti i premi sulla stessa riga; con «No» il premio dopo va su un’altra riga', () => {
-  assert.equal(tombola.options.stessaRiga.default, true);
+test('tombola stessaRiga: di base «No» (Sergio, 20/12), il capotavola accende «Sì, tutti»; con «No» il premio dopo va su un’altra riga', () => {
+  assert.equal(tombola.options.stessaRiga.default, false);
+  assert.equal(tombola.options.stessaRiga.advanced, false, 'si vede tra le regole, non nascosta');
   const pad = (nums) => [...nums, 0, 0, 0, 0];
   const cards = [[[pad([1, 10, 20, 30, 40]), pad([2, 11, 21, 31, 41]), pad([3, 12, 22, 32, 42])]],
     [[pad([50, 60, 70, 80, 90]), pad([51, 61, 71, 81, 89]), pad([52, 62, 72, 82, 88])]]];
@@ -179,10 +180,9 @@ function vista(s, seat = null, n = s.n){
     me: seat == null ? null : { id: `g${seat}`, seat }, view: tombola.view(s, seat), legal: seat == null ? [] : tombola.legal(s, seat), status };
 }
 
-test('tombola, TV: il momento dice solo chi estrae, prima del primo numero; poi la TV non scrive altro', () => {
+test('tombola, TV: niente frase del momento, nemmeno prima del primo numero (i numeri escono da soli)', () => {
   let s = partita([5, 1, 50, 10, 7]);
-  assert.match(testoVisibile(ui.moment(vista(s))), /Estrae Anna$/, 'prima del primo numero: il banco');
-  assert.match(ui.moment(vista(s)), /class="pedina/, 'con la pedina di chi estrae');
+  assert.equal(ui.moment(vista(s)), '', 'prima del primo numero: nessuno estrae a mano (20/12)');
   s = estrai(s);
   assert.equal(ui.moment(vista(s)), '', 'dopo: il premio in palio è nella lista, i vicini a destra (Sergio, 19/12)');
   s = estrai(estrai(s));

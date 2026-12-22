@@ -351,7 +351,8 @@ function segnaTempo(st){
   if (st.ricevuto == null) st.ricevuto = Date.now();
   const sc = st.table?.scaduto;
   const chiave = sc ? `${st.table.code}.${st.table.played}.${sc.n}` : null;
-  if (sc && chiave !== scadutoVisto && sc.id === st.me?.id && scadutoVisto !== null) avviso('Il tempo è scaduto: il computer ha fatto la tua mossa.');
+  const mio = sc && (sc.id === st.me?.id || sc.ids?.includes(st.me?.id));
+  if (sc && chiave !== scadutoVisto && mio && scadutoVisto !== null) avviso(sc.lunga ? 'Sono passati 3 minuti: il computer ha fatto la tua mossa.' : 'Il tempo è scaduto: il computer ha fatto la tua mossa.');
   scadutoVisto = chiave ?? '';
 }
 // Chi ha lasciato la partita (table.js, «lascia»): ogni schermo lo dice una volta, con che cosa succede adesso.
@@ -367,6 +368,7 @@ setInterval(() => {
     const s = Math.max(0, Math.ceil((Number(e.dataset.fine) - Date.now()) / 1000)), b = e.querySelector('b');
     if (b && b.textContent !== String(s)) b.textContent = String(s);
     e.classList.toggle('poco', s <= 10);
+    if (e.dataset.vista) e.hidden = s > Number(e.dataset.vista);
   }
 }, 500);
 function follow(st){

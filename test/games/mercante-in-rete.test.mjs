@@ -624,11 +624,12 @@ test('mercante in fiera, TV: il momento dice chi fa che cosa in ogni fase', () =
   assert.match(mom(), /Offre di più Tonino<\/span><\/span> <small>6 gettoni<\/small>$/);
   m.act(0, { type: 'aggiudica' });
   skipAuction(m);
-  assert.match(mom(), /<span class="chi-fa-testo">Estrae Ada<\/span><\/span>$/);
+  // dopo l'asta le carte e i premi escono da soli (rules.automatica, 20/12): nessuno «estrae»
+  assert.equal(mom(), 'Le carte escono da sole <small>intanto si compra e si vende</small>');
   while (m.state().phase === 'estrazione') m.act(0, { type: 'estrai' });
-  assert.match(mom(), /<span class="chi-fa-testo">Ada scopre il 3° premio<\/span>/);
+  assert.equal(mom(), 'Si scopre il 3° premio');
   m.act(0, { type: 'scopri' });
-  assert.match(mom(), /Ada scopre il 2° premio/);
+  assert.equal(mom(), 'Si scopre il 2° premio');
   for (const f of [mom()]) assert.doesNotMatch(f, /montepremi|vincit|soldi/i);
 });
 

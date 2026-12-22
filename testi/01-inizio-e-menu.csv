@@ -3,6 +3,7 @@
 01-inizio-e-menu#c1b71085,Chi sei,voce per lettore di schermo,Il tuo animale,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4bc8181d,Chi sei,voce per lettore di schermo,Il tuo colore,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#dda66744,Inizio e menu,errore,Senza connessione puoi giocare solo contro il computer.,,
+01-inizio-e-menu#196e158d,Inizio e menu,avviso,Sono passati 3 minuti: il computer ha fatto la tua mossa.,,
 01-inizio-e-menu#fd058dce,Inizio e menu,avviso,Il tempo è scaduto: il computer ha fatto la tua mossa.,,
 01-inizio-e-menu#433dde75,Inizio e menu,avviso,{1} ha lasciato: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.nome · {2} = l.interrotta ? 'partita finita' : 'gioca il computer'"
 01-inizio-e-menu#ef1cc4bc,Inizio e menu,avviso,partita finita,,
@@ -119,7 +120,7 @@
 01-inizio-e-menu#b9529b57,Inizio e menu,frase,Qualcuno si è scollegato durante la partita,,
 01-inizio-e-menu#24616ec1,Inizio e menu,frase,Il posto resta suo e può rientrare con il codice.,,
 01-inizio-e-menu#d72cc9fb,Inizio e menu,domanda,C’è un limite di tempo per ogni turno?,,
-01-inizio-e-menu#165aeb7e,Inizio e menu,frase,"No, prenditi tutto il tempo che ti serve.",,
+01-inizio-e-menu#72f68076,Inizio e menu,frase,"No, prenditi il tempo che ti serve. Nei giochi con il computer, però, dopo 3 minuti senza una mossa il computer gioca una volta al posto tuo, così gli altri non restano fermi.",,
 01-inizio-e-menu#6ae55ce0,Inizio e menu,domanda,Si gioca con il denaro?,,
 01-inizio-e-menu#2c81b736,Inizio e menu,frase,No. Anche nei giochi con puntate si usano solo gettoni senza valore: non puoi comprarli né vincerli.,,
 01-inizio-e-menu#99ebdeb5,Inizio e menu,etichetta,In tre passi,,

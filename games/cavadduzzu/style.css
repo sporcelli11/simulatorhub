@@ -30,7 +30,10 @@
   border: var(--bordo-2) solid var(--linea-forte); background: var(--incasso); color: var(--testo); font: var(--peso-titolo) 1.05em/1.1 var(--font-titoli); text-transform: capitalize; cursor: pointer; }
 .tel.gioco-cavadduzzu .cv-mio { display: flex; flex-direction: column; align-items: center; gap: .5em; --cw: 30vw; }
 .tel.gioco-cavadduzzu .cv-riga { margin: 0; text-align: center; font: var(--peso-forte) 1.05em/1.3 var(--font-testi); }
-.tel.gioco-cavadduzzu .cv-corsia { grid-template-columns: 4.5em minmax(0, 1fr); padding: .2em .5em; }
+/* le corsie stanno sempre nella larghezza del telefono (20/12: a 411 px la pista usciva a destra e il cavallo alla
+   partenza copriva il nome): le carte prendono un nono di quello che resta tolti il nome e i bordi */
+.tel.gioco-cavadduzzu .cv-corsia { grid-template-columns: 4.6em minmax(0, 1fr); gap: .4em; padding: .2em .9em .2em .5em; --cw: min(calc((100vw - 4.6em - 4.5rem) / 8.6), calc(var(--cv-w) * .42)); }
+.tel.gioco-cavadduzzu .cv-nome { font-size: .95em; overflow: hidden; text-overflow: ellipsis; }
 .tel.gioco-cavadduzzu .cv-tifosi { display: none; }
 .tel.gioco-cavadduzzu .cv-cronaca { font-size: 1em; }
 
@@ -44,7 +47,8 @@
 .tv.gioco-cavadduzzu.con-arena .cv-tifosi .anima-una { display: inline-flex; gap: 4px; }
 /* computer: il tuo cavallo non prende metà dello schermo, così le corsie restano larghe */
 @media (min-width: 900px) and (min-height: 560px) {
-  .tel.gioco-cavadduzzu:not(.essenziale) > .tel-tavolo { min-height: 44%; }
-  .tel.gioco-cavadduzzu .cv-mio { --cw: min(30vw, 15vh); }
+  /* (20/12) con il 44% le quattro corsie non ci stavano: l'ultima usciva sotto il panno */
+  .tel.gioco-cavadduzzu:not(.essenziale) > .tel-tavolo { min-height: 54%; }
+  .tel.gioco-cavadduzzu .cv-mio { --cw: min(30vw, 11vh); }
   .tel.gioco-cavadduzzu .cv-scelte { --cw: min(28vw, 16vh); grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

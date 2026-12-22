@@ -20,7 +20,7 @@
 10-gioco-cavadduzzu#23bed56c,Cavadduzzu · partita,frase,Si scelgono i cavalli <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = v.chiAspetta.length === 1 ? 'manca uno' : `mancano ${v.chiAspetta.len… | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-cavadduzzu#9a244b25,Cavadduzzu · partita,etichetta,manca uno,,
 10-gioco-cavadduzzu#bf3d4f08,Cavadduzzu · partita,etichetta,mancano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.chiAspetta.length
-10-gioco-cavadduzzu#3f492a0c,Cavadduzzu · partita,etichetta,Scopre {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.mazziere)) | compare 2 volte"
+10-gioco-cavadduzzu#e707b9ce,Cavadduzzu · partita,frase,Le carte escono da sole,,
 10-gioco-cavadduzzu#fabc05e4,Cavadduzzu · partita,etichetta,Avanza {1},,Lascia {1}: il programma ci mette un valore. {1} = NOMI[suitOf(v.ultima)]
 10-gioco-cavadduzzu#e3a6f8c5,Cavadduzzu · partita,etichetta,{1} carte,,Lascia {1}: il programma ci mette un valore. {1} = v.restano
 10-gioco-cavadduzzu#e2055123,Cavadduzzu · partita,voce per lettore di schermo,Scegli il cavallo di {1},,"Lascia {1}: il programma ci mette un valore. {1} = NOMI[s] | si sente, non si vede: parole intere, niente sigle"
@@ -35,6 +35,7 @@
 10-gioco-cavadduzzu#7e6014a6,Cavadduzzu · partita,frase,Il tuo cavallo è alla stazione {1} di {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = pos · {2} = v.stazioni"
 10-gioco-cavadduzzu#93a649cb,Cavadduzzu · partita,voce per lettore di schermo,Scopri una carta,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-cavadduzzu#b4aad9f0,Cavadduzzu · partita,pulsante,Scopri,,pulsante: al massimo 2 parole
+10-gioco-cavadduzzu#a19f3882,Cavadduzzu · partita,frase,Guarda la corsa: le carte escono da sole,,
 10-gioco-cavadduzzu#4cd5624d,Cavadduzzu · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-cavadduzzu#11acc8f7,Cavadduzzu · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
 10-gioco-cavadduzzu#166b24f9,Cavadduzzu · partita,titolo,Vincono insieme {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.winners.map((p) => esc(nameOf(st, p))).join(', ') | titolo: al massimo 3 parole"

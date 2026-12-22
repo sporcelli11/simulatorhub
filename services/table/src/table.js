@@ -85,7 +85,11 @@ import { reazioneValida, REAZIONE_MS, REAZIONE_OGNI_MS } from '../../../packages
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000,
-  numeriMs: 1500, dopoPausaMs: 500, collegaTentativi: 10 });
+  numeriMs: 1500, dopoPausaMs: 500, collegaTentativi: 10, attesaMs: 3 * 60 * 1000, attesaVistaMs: 60 * 1000 });
+/** L'attesa lunga (richiesta di Sergio del 20/12/2026: «dopo circa 3 minuti di assenza intervenga in autonomia»): nei
+ *  giochi con il computer, anche senza tempo per mossa, se chi deve giocare non fa niente per TABLE_LIMITS.attesaMs il
+ *  computer fa UNA mossa al suo posto, come con il tempo per mossa. Il conto alla rovescia si vede solo nell'ultimo
+ *  minuto (attesaVistaMs, partita.js). Così una partita non resta mai ferma per sempre. */
 /** Il ritmo del tavolo (01-voce-degli-utenti.md §6.1, voce 28; schema P12): lo sceglie il capotavola prima della
  *  partita e lo vedono tutti. Il numero moltiplica le attese del computer (qui) e, sui telefoni e sulla TV, le pause
  *  dei fotogrammi e il tempo in vista delle scene (apps/hub/src/coda.js, FATTORE_RITMO: la prova controlla che siano
@@ -284,7 +288,7 @@ export function wakeAt(table, now = Date.now()){
     ? Object.entries(table.assenti || {}).filter(([id]) => !(table.sostituiti || []).includes(id)).map(([, t]) => t + TABLE_LIMITS.sostitutoMs).filter((t) => t > now)
     : [];
   // botAt conta solo in partita: tick() lo usa solo lì, e fuori partita una sveglia vecchia ripartirebbe all'infinito
-  const due = [table.mescola?.fino ?? null, table.phase === 'partita' ? table.botAt : null, table.phase === 'partita' ? table.scade?.at ?? null : null, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
+  const due = [table.mescola?.fino ?? null, table.phase === 'partita' ? table.botAt : null, table.phase === 'partita' ? table.scade?.at ?? null : null, table.phase === 'partita' ? table.auto?.at ?? null : null, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
   return due.length ? Math.min(...due) : null;
 }
 
@@ -311,8 +315,9 @@ function serviceOwner(t, m, seat, type, online){
   return m.legal(ownerSeat).some((a) => a.type === type) ? owner : null;
 }
 /** Le mosse valide di un posto al tavolo: quelle delle regole, meno le mosse di servizio che spettano a un altro. */
-function legalAt(t, m, seat, online){
-  return m.legal(seat).filter((a) => !serviceOwner(t, m, seat, a.type, online));
+function legalAt(t, m, seat, online, games){
+  const auto = games ? automaticaDi(t, m, games) : null;
+  return m.legal(seat).filter((a) => !serviceOwner(t, m, seat, a.type, online) && !(auto && auto.seat === seat && sameMove(auto.action, a)));
 }
 
 // Quale computer deve muovere adesso: il posto di turno, oppure (fasi senza turno, come le puntate) il primo
@@ -327,12 +332,34 @@ function botMove(t, m, games){
   const humanTypes = new Set(all.filter((seat) => !isBot(seat)).flatMap((seat) => m.legal(seat).map((a) => a.type)).filter((x) => SERVICE.has(x)));
   for (const seat of (st.turn != null ? [st.turn] : all)){
     if (!isBot(seat)) continue;
-    const legal = m.legal(seat).filter((a) => !humanTypes.has(a.type));
+    const legal = m.legal(seat).filter((a) => !humanTypes.has(a.type) && !eAutomatica(t, m, games, seat, a));
     if (legal.length) return { seat, legal };
   }
   return null;
 }
 /** La persona (id) gioca adesso con il computer al suo posto (opzione del tavolo, presence()). */
+/** L'estrazione da sola (richiesta di Sergio del 20/12/2026: nei giochi con chi estrae, come la Tombola e il
+ *  Cavadduzzu, non deve toccare nessuno). Le regole lo dicono con rules.automatica(state) → { seat, action, ms } o null:
+ *  il tavolo fa quella mossa dopo ms (con il ritmo «calmo» il doppio), più la pausa in cui i telefoni mostrano ancora la
+ *  mossa di prima. La mossa non arriva ai telefoni tra le mosse valide (legalAt): nessun pulsante da premere. */
+function automaticaDi(t, m, games){
+  const a = games[t.game]?.rules.automatica?.(m.state());
+  if (!a || a.seat == null || !a.action) return null;
+  return m.legal(a.seat).some((x) => sameMove(x, a.action)) ? a : null;
+}
+const eAutomatica = (t, m, games, seat, action) => { const a = automaticaDi(t, m, games); return !!a && a.seat === seat && sameMove(a.action, action); };
+function puntaAutomatica(t, m, games, now){
+  const prima = t.auto;
+  t.auto = null;
+  if (t.phase !== 'partita') return;
+  const a = automaticaDi(t, m, games);
+  if (!a) return;
+  // le mosse delle persone in mezzo (si compra e si vende nel Mercante in fiera) non spostano l'estrazione già in
+  // programma: altrimenti chi continua a vendere la fermerebbe per sempre
+  if (prima && prima.seat === a.seat && prima.type === a.action.type){ t.auto = prima; return; }
+  const pausa = Number(games[t.game].rules.pausa?.(m.state()) || 0);
+  t.auto = { at: now + pausa + Math.max(500, Number(a.ms) || 0) * fattoreDi(t), seat: a.seat, type: a.action.type };
+}
 const sostituito = (t, id) => !!t.sostAttivo && t.phase === 'partita' && !!t.sostituiti?.includes(id);
 function scheduleBot(t, games, now, { persona = false } = {}){
   t.botAt = null; t.aspetta = false;
@@ -371,21 +398,31 @@ function registraSerata(t, m){
 }
 function afterMove(t, m, games, now, opts = {}){
   t.match = m.snapshot();
-  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.played++; registraSerata(t, m); t.scade = null; t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); if (t.sfida){ t.sfidaFinita = t.sfida.giorno; t.sfida = null; } }
-  else { scheduleBot(t, games, now, opts); puntaTempo(t, m, games, now); }
+  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.auto = null; t.played++; registraSerata(t, m); t.scade = null; t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); if (t.sfida){ t.sfidaFinita = t.sfida.giorno; t.sfida = null; } }
+  else { scheduleBot(t, games, now, opts); puntaAutomatica(t, m, games, now); puntaTempo(t, m, games, now); }
 }
 /** Per il tempo per mossa: le mosse di gioco (non di servizio) del posto di turno, se è una persona che gioca da sé.
  *  Se nessuno ha una mossa di gioco ma una persona può mandare avanti il tavolo (il riepilogo di una smazzata:
  *  «avanti», «giratutte»; mai «chiudi», che finisce la partita), quella: { servizio: true }. Così con il tempo acceso
  *  una partita non resta ferma su un riepilogo che nessuno tocca. → { seat, id, legal, servizio? } o null */
 const AVANTI_DA_SOLO = new Set(['avanti', 'giratutte']);
-function mosseATempo(t, m){
+function mosseATempo(t, m, games){
   const st = m.status();
   if (st.over) return null;
   const persona = (seat) => { const id = t.seats[seat], x = t.members.find((y) => y.id === id); return x && !x.bot && !sostituito(t, id) ? id : null; };
+  // la mossa che il tavolo fa da solo (automaticaDi) non è un'attesa di nessuno
+  const auto = games ? automaticaDi(t, m, games) : null;
+  const gioco = (seat) => m.legal(seat).filter((a) => !SERVICE.has(a.type) && !(auto && auto.seat === seat && sameMove(auto.action, a)));
+  if (auto && st.turn === auto.seat && !gioco(st.turn).length) return null;
   if (st.turn != null && persona(st.turn)){
-    const legal = m.legal(st.turn).filter((a) => !SERVICE.has(a.type));
+    const legal = gioco(st.turn);
     if (legal.length) return { seat: st.turn, id: persona(st.turn), legal };
+  }
+  // fasi in cui scelgono tutti insieme (il cavallo del Cavadduzzu): le regole lo dicono con rules.aTempoTutti; a tempo
+  // scaduto il computer sceglie per ognuno che non ha ancora scelto
+  if (st.turn == null && games?.[t.game]?.rules.aTempoTutti){
+    const tutti = t.seats.map((_, seat) => ({ seat, id: persona(seat), legal: persona(seat) ? gioco(seat) : [] })).filter((x) => x.legal.length);
+    if (tutti.length) return { ...tutti[0], altri: tutti.slice(1) };
   }
   // una mossa di gioco di qualcuno (anche di un computer, o in una fase senza turno): non è un riepilogo fermo
   if (t.seats.some((_, seat) => m.legal(seat).some((a) => !SERVICE.has(a.type)))) return null;
@@ -400,11 +437,14 @@ function mosseATempo(t, m){
  *  ancora la mossa di prima (rules.pausa) non conta. */
 function puntaTempo(t, m, games, now){
   t.scade = null;
-  if (!t.tempoAttivo || t.phase !== 'partita') return;
-  const x = mosseATempo(t, m);
-  if (!x) return;
+  // senza tempo per mossa vale l'attesa lunga (TABLE_LIMITS.attesaMs), solo nei giochi con il computer
+  const lunga = !t.tempoAttivo;
+  if (t.phase !== 'partita' || (lunga && !games[t.game]?.bot)) return;
+  const x = mosseATempo(t, m, games);
+  if (!x || (lunga && x.servizio)) return;
   const pausa = Number(games[t.game].rules.pausa?.(m.state()) || 0);
-  t.scade = { seat: x.seat, at: now + pausa + t.tempoAttivo * 1000 * fattoreDi(t), ...(x.servizio ? { servizio: true } : {}) };
+  const ms = lunga ? TABLE_LIMITS.attesaMs : t.tempoAttivo * 1000 * fattoreDi(t);
+  t.scade = { seat: x.seat, at: now + pausa + ms, ...(x.servizio ? { servizio: true } : {}), ...(lunga ? { lunga: true } : {}) };
 }
 /** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave (e
  *  sostituito: true se il computer ha giocato al loro posto almeno una volta). */
@@ -905,17 +945,34 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
   // mazzo sigillato: finita l'attesa, la partita parte con i numeri arrivati (chi non ha risposto resta fuori)
   if (table.mescola && now >= table.mescola.fino){ iniziaPartita(table, games, now); return true; }
   // tempo per mossa scaduto: il computer fa una mossa al posto di chi doveva giocare (livello normale)
+  // l'estrazione da sola (Tombola, Cavadduzzu): la mossa la fa il tavolo, al posto di chi estrae
+  if (table.phase === 'partita' && table.auto && now >= table.auto.at){
+    const m = matchOf(table, games), a = m && automaticaDi(table, m, games);
+    table.auto = null;
+    if (a){ m.act(a.seat, a.action); afterMove(table, m, games, now); return true; }
+  }
   if (table.phase === 'partita' && table.scade && now >= table.scade.at){
-    const m = matchOf(table, games), x = m && mosseATempo(table, m);
+    const m = matchOf(table, games), x = m && mosseATempo(table, m, games);
+    const lunga = !!table.scade.lunga;
+    // l'attesa lunga non vale con tutti scollegati (cade il Wi-Fi di casa): il tavolo aspetta e riguarda più tardi
+    const seduti = humans(table).filter((y) => table.seats.includes(y.id));
+    if (lunga && seduti.length && seduti.every((y) => table.assenti?.[y.id] != null)){ table.scade = { ...table.scade, at: now + TABLE_LIMITS.attesaMs }; return false; }
     table.scade = null;
     if (x){
-      let scelta = null;
-      if (!x.servizio) try { scelta = games[table.game].bot(m.view(x.seat), x.legal, { level: 'normale', rnd }); } catch { /* vale la prima */ }
-      m.act(x.seat, x.legal.some((a) => sameMove(a, scelta)) ? scelta : x.legal[0]);
-      if (!x.servizio){
-        table.scaduto = { id: x.id, n: (table.scaduto?.n || 0) + 1 };
-        if (!(table.sostituitiPartita ||= []).includes(x.id)) table.sostituitiPartita.push(x.id);
+      const fatti = [];
+      for (const y of [x, ...(x.altri || [])]){
+        let scelta = null;
+        const legal = y === x ? x.legal : m.legal(y.seat).filter((a) => y.legal.some((b) => sameMove(a, b)));
+        if (!legal.length) continue;
+        if (!x.servizio) try { scelta = games[table.game].bot(m.view(y.seat), legal, { level: 'normale', rnd }); } catch { /* vale la prima */ }
+        m.act(y.seat, legal.some((a) => sameMove(a, scelta)) ? scelta : legal[0]);
+        if (!x.servizio){
+          fatti.push(y.id);
+          if (!(table.sostituitiPartita ||= []).includes(y.id)) table.sostituitiPartita.push(y.id);
+        }
+        if (m.status().over) break;
       }
+      if (fatti.length) table.scaduto = { id: fatti[0], ...(fatti.length > 1 ? { ids: fatti } : {}), n: (table.scaduto?.n || 0) + 1, ...(lunga ? { lunga: true } : {}) };
       afterMove(table, m, games, now);
       return true;
     }
@@ -955,7 +1012,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   };
   // tempo per mossa: a chi tocca e quanti millisecondi restano (ogni schermo conta da quando riceve lo stato: gli
   // orologi dei telefoni non sono quello del tavolo); l'ultima mossa fatta dal computer a tempo scaduto (n le conta)
-  if (table.phase === 'partita' && table.scade) out.table.scade = { seat: table.scade.seat, restano: Math.max(0, table.scade.at - now) };
+  if (table.phase === 'partita' && table.scade) out.table.scade = { seat: table.scade.seat, restano: Math.max(0, table.scade.at - now), ...(table.scade.lunga ? { lunga: true } : {}) };
   if (table.phase === 'partita' && table.scaduto) out.table.scaduto = table.scaduto;
   // G26: al tavolo da solo non si invita nessuno (la pagina non mostra «Invita»); il proprietario non esce mai
   if (table.solo) out.table.solo = true;
@@ -973,7 +1030,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
     const m = matchOf(table, games);
     const seat = me ? table.seats.indexOf(me.id) : -1;
     out.view = m.view(seat >= 0 ? seat : null);
-    out.legal = seat >= 0 ? legalAt(table, m, seat, online) : [];
+    out.legal = seat >= 0 ? legalAt(table, m, seat, online, games) : [];
     out.status = m.status();
     if (out.me) out.me.seat = seat >= 0 ? seat : null;
     // mazzo sigillato: l'impronta del mazzo a tutti; a partita finita (mai prima) la prova completa

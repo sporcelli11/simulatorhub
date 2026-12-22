@@ -22,10 +22,10 @@
 10-gioco-tombola#4d262a1b,Tombola · scelte prima del via,opzione (scelta),Smorfia siciliana,,
 10-gioco-tombola#8f04f298,Tombola · scelte prima del via,opzione (scelta),Solo il numero,,
 10-gioco-tombola#80d5a077,Tombola · scelte prima del via,opzione (spiegazione),"Con la Smorfia ogni numero ha la sua figura, come nelle tombole di casa. È la versione per famiglie.",,
-10-gioco-tombola#51cb1b24,Tombola · scelte prima del via,opzione (domanda),Premi sulla stessa riga?,,domanda breve
-10-gioco-tombola#8a8f04ee,Tombola · scelte prima del via,opzione (scelta),"Sì, tutti",,
+10-gioco-tombola#011ff769,Tombola · scelte prima del via,opzione (domanda),Più premi sulla stessa riga?,,domanda breve
 10-gioco-tombola#c45eff20,Tombola · scelte prima del via,opzione (scelta),"No, il premio dopo su un’altra riga",,
-10-gioco-tombola#c1cac8c6,Tombola · scelte prima del via,opzione (spiegazione),"No: se fai un premio su una riga, il premio dopo non puoi farlo sulla stessa riga di quella cartella.",,
+10-gioco-tombola#8a8f04ee,Tombola · scelte prima del via,opzione (scelta),"Sì, tutti",,
+10-gioco-tombola#eb810717,Tombola · scelte prima del via,opzione (spiegazione),"Sì: sulla stessa riga puoi fare ambo, poi terno, poi quaterna. No: dopo un premio, il premio successivo va fatto su un’altra riga.",,
 10-gioco-tombola#c1c2b9f9,Tombola · regole del motore,errore,La partita è finita.,,
 10-gioco-tombola#f2e9e906,Tombola · regole del motore,errore,I numeri li estrae solo chi tiene il banco.,,
 10-gioco-tombola#db199f83,Tombola · smorfie,etichetta,’A criatura,,
@@ -318,7 +318,6 @@
 10-gioco-tombola#623f80c1,Tombola · partita,voce per lettore di schermo,Nome del numero,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#17dd8c4d,Tombola · partita,pulsante,Scrivi,,pulsante: al massimo 2 parole
 10-gioco-tombola#e45aa173,Tombola · partita,pulsante,Rimetti i nomi dell’altra volta ({1}),,Lascia {1}: il programma ci mette un valore. {1} = vecchi.length | pulsante: al massimo 2 parole
-10-gioco-tombola#171744e4,Tombola · partita,etichetta,Estrae {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.banco)) | compare 2 volte"
 10-gioco-tombola#4433cf3e,Tombola · partita,etichetta,{1} {2} su 90,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = n === 1 ? 'numero uscito' : 'numeri usciti'"
 10-gioco-tombola#05e1835c,Tombola · partita,etichetta,numero uscito,,
 10-gioco-tombola#84dca95f,Tombola · partita,etichetta,numeri usciti,,
@@ -343,6 +342,7 @@
 10-gioco-tombola#65e5f703,Tombola · partita,voce per lettore di schermo,Estrai un numero,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#bf445c27,Tombola · partita,pulsante,Estrai,,pulsante: al massimo 2 parole
 10-gioco-tombola#da2cc1c5,Tombola · partita,etichetta,Leggi agli altri,,
+10-gioco-tombola#a6e609f6,Tombola · partita,frase,Il primo numero esce tra poco,,
 10-gioco-tombola#5631d2a3,Tombola · partita,etichetta,Hai fatto {1},,Lascia {1}: il programma ci mette un valore. {1} = fatti
 10-gioco-tombola#069cfd07,Tombola · partita,etichetta,Tombola di {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, t)"
 10-gioco-tombola#4835cc34,Tombola · partita,etichetta,Sacchetto finito,,
