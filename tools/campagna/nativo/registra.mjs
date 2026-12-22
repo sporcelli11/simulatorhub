@@ -9,6 +9,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const REPO = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 export const LENTO = Number(process.env.LENTO) || 5;
+// GIORNO=2027-01-14: le pagine si vedono come in quel giorno (dal 7 gennaio i giochi di Natale non stanno più in cima)
+const AVANTI = process.env.GIORNO ? Date.parse(process.env.GIORNO + 'T20:30:00') - Date.now() : 0;
 
 /** Stesse carte e stesse mosse a ogni giro: il caso del server parte da un numero scelto. */
 export function semina(seme){
@@ -17,10 +19,10 @@ export function semina(seme){
   Math.random = () => r() / 4294967296;
 }
 
-const dentro = ({ seme, animale }) => {
+const dentro = ({ seme, animale, avanti = 0 }) => {
   // tempo della pagina: K volte più lento, e K cambia a comando (window.__rallenta)
   let K = 1; const dn = Date.now.bind(Date), pn = performance.now.bind(performance);
-  let dr = dn(), dg = dr, pr = pn(), pg = pr;
+  let dr = dn(), dg = dr + avanti, pr = pn(), pg = pr;
   const gd = () => dg + (dn() - dr) / K, gp = () => pg + (pn() - pr) / K;
   window.__rallenta = (k) => { const a = gd(), b = gp(); dr = dn(); pr = pn(); dg = a; pg = b; K = k; };
   const DV = Date; window.Date = class extends DV { constructor(...a){ if (a.length) super(...a); else super(gd()); } static now(){ return gd(); } };
@@ -60,7 +62,7 @@ export async function apri({ out, gioco, opzioni = {}, nomi, seme = 1, filma = n
   const cdps = [];
   async function pagina(tel, nome, k){
     const ctx = await (tel ? brTel : brTv).newContext({ locale: 'it-IT', reducedMotion: 'no-preference', viewport: null, ...(tel ? { hasTouch: true, userAgent: pw.devices['Pixel 7'].userAgent } : {}) });
-    await ctx.addInitScript(dentro, { seme: Number(seme) * 31 + k, animale: k ? animali[k - 1] : null }); // il salotto va a velocità normale; il rallentatore si accende con rallenta()
+    await ctx.addInitScript(dentro, { seme: Number(seme) * 31 + k, animale: k ? animali[k - 1] : null, avanti: AVANTI }); // il salotto va a velocità normale; il rallentatore si accende con rallenta()
     const p = await ctx.newPage(); p.on('pageerror', (e) => console.log('ERRORE', nome, e.message));
     return p;
   }

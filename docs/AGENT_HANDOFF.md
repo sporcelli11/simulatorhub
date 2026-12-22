@@ -3307,3 +3307,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   volume (circa -16 LUFS), lampi, voce ritrascritta dai video finiti, fogli di fotogrammi. **Non verificato**: l'ascolto di una persona, i pezzi su un
   telefono, i testi nuovi letti da LEG. Aperto: il sì di Sergio a N4-N8, C4-C6 e alle storie; N9 lo gira lui. L'app non cambia, quindi le prove non sono
   state rilanciate. Niente è pubblicato.
+
+- Passo 163 (22/12, notte). **I pezzi di PartyDuels con l'aspetto nuovo del sito** (segnalati dal thread che l'ha pubblicato): rifatti N1, N2, N8, tre tavole dei
+  caroselli e tre storie; gli altri mostrano solo la partita, uguale a prima. `registra.mjs` ha l'opzione `GIORNO` (le pagine come in un altro giorno). Il
+  registratore apre `dist/`: prima si rifà la build, se no gira il sito vecchio. Niente è pubblicato e l'app non cambia.

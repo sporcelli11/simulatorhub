@@ -97,6 +97,10 @@ Un Reel nuovo si fa così: testo in `voci/`, ore finte, scene legate alle parole
 
 ## Attenzioni
 
+- **Prima di registrare si rifà la build** (`npm run build` nella radice): il registratore apre `dist/`, e con una build vecchia gira il sito di prima.
+- `GIORNO=2027-01-14 node $N/copioni/x.mjs …` fa vedere le pagine come in quel giorno: serve quando un pezzo esce dopo il 6 gennaio, perché dal 7 l'elenco dei
+  giochi comincia dai classici. Nell'elenco delle feste si leggono i due nomi che non vanno nei post.
+
 - Se la partita rifatta ha tempi diversi, i film che leggono gli eventi (`f.ev`, `f.t`) si adattano; quelli con ore scritte a mano
   (`scopa.html`: 10,05 e 10,36; `riv` del quiz dell'uva) si ricontrollano con i fermi.
 - Sulla TV della Scopa la carta ha già la sua animazione: il film la ferma finché quella che vola non atterra, se no si vede doppia.
