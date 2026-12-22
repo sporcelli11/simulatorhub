@@ -3300,7 +3300,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `browser-aggiunte.js`, carattere semplice sotto Chromium 79. Controllato dal vivo su desco.games/tv con Chromium 76
   (firma Tizen 6) e 79 (firma webOS 6): QR e codice al posto di «Browser troppo vecchio». Non provato su TV vere.
 
-- Passo 162 (22/12 notte, sul ramo, in attesa del sì di Sergio). **Tombola, ambo e terno sulla stessa riga** (Sergio: «se puoi
+- Passo 162 (22/12 notte, pubblicato con il sì di Sergio, 3a42953d, controllato dal vivo). **Tombola, ambo e terno sulla stessa riga** (Sergio: «se puoi
   fare ambo non puoi fare terno sulla stessa linea ma puoi fare la quaterna. Nelle regole dai la possibilità di cambiarli»). La
   regola di partenza era già questa (`stessaRiga: false`), ma il testo non parlava della quaterna. Ora la voce è «Ambo e terno
   sulla stessa riga?» con «No, ma la quaterna sì» e «Sì, tutti i premi»; la guida lo dice in tre punti; sul telefono, quando la
