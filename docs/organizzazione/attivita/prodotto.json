@@ -18,6 +18,20 @@
     {
       "ruolo": "Responsabile di infrastruttura, sicurezza e monitoraggio",
       "competenze": "Dominio e DNS, limiti e costi di Cloudflare, intestazioni di sicurezza, limiti di frequenza, log, controllo del sito, procedura per i guasti"
+    },
+    {
+      "id": "PRD-33",
+      "titolo": "Giochi di Natale: ritocchi alle schermate con tanti giocatori",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-10",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-26"
+      ],
+      "risultato": "docs/gaming-hub/rinnovo/qa-esperienza.md",
+      "nota": "P2. Nomi tagliati in 8 sui telefoni (Asino, Trentuno), scritte piccole in 20 sulla TV (Cucù), etichette che coprono per un secondo un numero. È finita quando in 8 e in 20 ogni nome si legge a 360 px e dal divano."
     }
   ],
   "attivita": [

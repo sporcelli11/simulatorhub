@@ -3,6 +3,7 @@
 Partite vere nel browser (Chromium di Playwright), con il server del tavolo vero, telefoni che toccano e robot collegati
 come telefoni. Nessuna modifica al codice. Codice provato: `b91a31f` per i primi giochi, `d34ba28` per Quiz, Tombola,
 Sette e mezzo, finali veloci, prestazioni, giri di prova. **Non riprovate** le correzioni di `d7106ea` e `e25fc9b`.
+**Dopo questo rapporto** i sei P1 e parte dei P2 sono stati corretti: `qa.md`, da D11 a D19.
 Immagini in `Q` = `/tmp/claude-0/-home-user/ce95d7f8-1d73-59b6-b859-2c64f294a4d6/scratchpad/qa2/` (si cancella con la
 macchina). «Tempi veloci» = i tempi del tavolo divisi, solo nella prova.
 

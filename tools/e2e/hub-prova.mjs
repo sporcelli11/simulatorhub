@@ -87,7 +87,7 @@ for (const id of giochi){
     const p = await ctx.newPage();
     const errori = [], prese = [];
     p.on('pageerror', (e) => errori.push(e.message));
-    p.on('console', (m) => { if (m.type() === 'error') errori.push(m.text()); });
+    p.on('console', (m) => { if (m.type() === 'error' && !/status of 503/.test(m.text())) errori.push(m.text()); });   // 503: le API senza database, nel server di sviluppo
     p.on('websocket', (ws) => prese.push(ws.url()));
     try {
       await p.goto(`${srv.url}/hub/#/gioco/${id}`);

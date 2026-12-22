@@ -28,6 +28,19 @@ l'esperienza nel browser (`qa-esperienza.md`). Il responsabile corregge, loro no
 | D8 | Trentuno: il cuore di chi rischia era acceso da subito, prima che le carte si girassero | animazione corretta | misurata istante per istante, con una prova |
 | D9 | Cucù: il computer che è fuori cambiava il suo pronostico senza fine nelle simulazioni | lo indica una volta sola | prova |
 | D10 | Mercante: il salotto senza partita dava un errore nella pagina | controllo aggiunto | prova |
+| D11 (P1) | L'apertura copriva solo la parte sinistra della TV | una regola dei testi delle pagine colpiva l'apertura | partita vera nel browser: copre tutto lo schermo |
+| D12 (P1) | «Mazzo sigillato» copriva dadi, carte e il finale | sulla TV è un lucchetto accanto all'impronta; sui telefoni si vede solo al via | partita vera, 230 prove dei pezzi comuni |
+| D13 (P1) | Con due o più vincitori niente coriandoli né pedine grandi | la festa manca solo se è pari fra tutti | prova in `test/hub/festa.test.mjs` |
+| D14 (P1) | Mercante sulla TV: gli affari uscivano dal bordo | vanno a capo | misura nel browser: 0 px fuori (erano 75) |
+| D15 (P1) | Foglio della fine piccolo, con mezzo schermo vuoto | prima si allarga, poi si rimpicciolisce; se è piccolo cresce | foto di 12 giochi |
+| D16 (P1) | Tombola: caselle da 33 px | più alte (44-50 px) dove c'è posto; aree di tocco che non si coprono | foto a 360 e 390 |
+| D17 (P1) | Chi è fuori nel Cucù, toccando di continuo, poteva rimandare il computer senza fine | vale la sveglia di prima | trovato dalle partite simulate: 40 partite con disturbi per Cucù, Trentuno, Asino e Quiz, 0 difetti |
+| D18 (P2) | Cucù a 360 px: la pedina in cima copriva le vite, il nastro tagliava la carta; «decide Anna» quando parte da sola | spazio, frase più piccola, «Tra poco si ridanno le carte» | foto con 4, 8 e 20 posti |
+| D20 (P2) | Nel Morto la frase del fantasma finiva sotto «torna in gioco» e copriva la scoperta | un posto solo al centro: «Carla torna in gioco!» prende il posto della frase; a carte scoperte la frase non c'è | foto TV e telefono |
+| D19 (P2) | Una mossa rifiutata spostava i pulsanti sotto il dito | l'avviso sta sopra la barra | da vedere su un telefono vero |
+
+Fluidità, con il processore rallentato di quattro volte e la macchina libera: Cucù in 6, TV 57 fotogrammi al secondo (Briscola
+60), tocco sul telefono in 84 ms. I numeri più bassi di `qa-esperienza.md` erano presi con la macchina occupata.
 
 ## Difetti lasciati, con il motivo
 - Nomi, cose, città: una parola unita dal voto si può contestare ancora una volta (P3); il ritmo della lettura fa intuire
@@ -35,3 +48,6 @@ l'esperienza nel browser (`qa-esperienza.md`). Il responsabile corregge, loro no
 - Asino in due: due partite su mille finiscono appena date le carte. È la regola: si vede subito il risultato.
 - Quiz «Senza fretta», Mimi prima del «Via» e scrittura di Nomi, cose, città: se una persona sparisce manda avanti chi ha
   aperto il tavolo. È scritto nell'aiuto.
+- Visti nel browser e lasciati (P2-P3, elenco in `qa-esperienza.md` §2): in 8 nomi tagliati sui telefoni di Asino e
+  Trentuno; in 20 scritte piccole sulla TV del Cucù; etichette che per un secondo coprono un numero della Tombola o «E
+  tre!» del Mercante. Sono in PRD-33.

@@ -3170,3 +3170,12 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - Passo 153 (22/12). **Pubblicato «Giochi che non si fermano»** con il sì di Sergio (0f4214f su
   claude/vibrant-cerf-nvguw5 e main). Corretta anche `test/leghe/privata.test.mjs`, che usava l'orologio vero e falliva
   dal 22/12 (lega del 07/12 «finita»): ora passa `now: T0`. Non verificato su telefono vero.
+
+- Passo 154 (22/12). **Rinnovo degli 11 giochi di Natale** (richiesta di Sergio, «full product refresh», G31). Ingresso:
+  `docs/gaming-hub/rinnovo/rapporto.md`; decisioni in `decisioni.md`, verifiche in `qa.md`, un documento per gioco in
+  `giochi/`. Cucù sempre rotondo con scambi che si vedono e tre regolamenti («Di casa», «Il Morto», «Classico»); tempi tenuti
+  dal tavolo (`rules.automatica` con `fisso`, `conPersone`; `aParte`, `fuoriGiro`, `giroComputer`); apertura, festa e foglio
+  della fine comuni (`intro.js`, `festa.js`, `tondo.js`, `orologio-tavolo.js`); un tocco doppio entro 450 ms non è una seconda
+  mossa. Partite salvate prima di oggi: `riprendiDaSola`. Due revisioni indipendenti, difetti P0/P1 chiusi. **Non pubblicato:
+  serve il sì di Sergio**; si pubblica senza tavoli aperti. Non verificato su telefoni, TV e iPhone veri. Da rifare dopo la
+  pubblicazione: i video di Tombola, Cavadduzzu e Cucù.

@@ -206,11 +206,6 @@ function voceText(st){
   if (x.type === 'cede') return x.ultima ? `${da} ha parlato con il fantasma di ${a}: cede l’ultima vita${v.phase === 'giro' ? ' e la carta' : ''}. ${a} torna in gioco!` : `${da} ha parlato con il fantasma di ${a} e cede una vita. ${a} torna in gioco alla prossima mano.`;
   return '';
 }
-/** La scena quando qualcuno torna in gioco: è il momento della serata. */
-function scenaMorto(st){
-  const x = voceOra(st.view);
-  return x?.type === 'cede' ? evento(`${nameOf(st, x.a)} torna in gioco!`, `cu-voce-${st.view.hand}-${x.n}`) : '';
-}
 /** Il tempo che resta per rispondere a un'accusa (il numero lo fa scendere orologio-tavolo.js). */
 function tempoAccusa(st){
   const t = String(st.table?.orologio?.chiave || '').startsWith('accusa') ? tempoTavolo(st) : null;
@@ -226,7 +221,11 @@ function centroMorto(st){
     const chi = chiDecide(st, x);
     return `<div class="cu-accusa-tavolo" data-k="cu-accusa-${v.hand}-${x.da}" data-evita><span class="cu-spettro">${FANTASMA}${pedina(st, x.da)}</span><span class="cu-accusa-testo"><b>${esc(nameOf(st, x.a))} ha parlato?</b><small>${x.fase === 'vivo' ? 'È vero?' : chi != null ? `Decide ${esc(nameOf(st, chi))}` : 'Decide chi non c’entra'}</small></span>${pedina(st, x.a)}${tempoAccusa(st)}</div>`;
   }
-  if (voce?.type === 'chiama') return `<div class="cu-accusa-tavolo cu-chiama-tavolo" data-k="cu-chiama-${v.hand}-${voce.n}" data-evita><span class="cu-spettro">${FANTASMA}${pedina(st, voce.da)}</span><span class="cu-accusa-testo"><small>a ${esc(nameOf(st, voce.a))}</small><b>${esc(FRASI_MORTO[voce.frase] || '')}</b></span></div>`;
+  // chi torna in gioco: il momento della serata, nello stesso posto della frase del fantasma. Era un'etichetta a parte, e la
+  // chiamata dopo le finiva sopra
+  if (voce?.type === 'cede' && (!v.last || voce.n > v.last.n)) return `<div class="cu-accusa-tavolo cu-torna-tavolo" data-k="cu-torna-${v.hand}-${voce.n}" data-evita>${pedina(st, voce.a)}<b>${esc(nameOf(st, voce.a))} torna in gioco!</b></div>`;
+  // a carte scoperte la frase non serve più: al centro si guarda chi rischia
+  if (voce?.type === 'chiama' && v.phase === 'giro') return `<div class="cu-accusa-tavolo cu-chiama-tavolo" data-k="cu-chiama-${v.hand}-${voce.n}" data-evita><span class="cu-spettro">${FANTASMA}${pedina(st, voce.da)}</span><span class="cu-accusa-testo"><small>a ${esc(nameOf(st, voce.a))}</small><b>${esc(FRASI_MORTO[voce.frase] || '')}</b></span></div>`;
   return '';
 }
 /** Una griglia di giocatori da toccare (telefono): la pedina e il nome. */
@@ -477,7 +476,7 @@ export default {
     const mazziereRe = scenaMazziereRe(st), fuori = scenaFuori(st);
     const fuoriUno = s && s.out.length === 1 && seats.includes(s.out[0]) ? s.out[0] : null;
     const alPosto = (seat) => `${seat === v.dealer ? mazziereRe : ''}${seat === fuoriUno ? fuori : ''}`;
-    const centro = `${scenaMorto(st)}${scenaReMazzo(st)}${seats.includes(v.dealer) ? '' : mazziereRe}${fuoriUno == null ? fuori : ''}${scenaRigioca(st)}`;
+    const centro = `${scenaReMazzo(st)}${seats.includes(v.dealer) ? '' : mazziereRe}${fuoriUno == null ? fuori : ''}${scenaRigioca(st)}`;
     const rischia = s ? [] : chiRischia(v)?.chi || [], voce = voceOra(v);
     const tiles = seats.map((seat) => {
       const p = v.players[seat];

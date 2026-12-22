@@ -54,7 +54,7 @@ Lint e controllo dei tipi: il progetto non li ha. Al loro posto c'è il controll
 
 ## H. Backlog
 `docs/organizzazione/attivita/prodotto.json`: PRD-25 (questo lavoro, aspetta il sì), PRD-26 (telefoni e TV veri, alta), da
-PRD-27 a PRD-32 (rimandate, con il criterio di fine).
+PRD-27 a PRD-33 (rimandate, con il criterio di fine).
 
 ## I. Che cosa resta aperto
 - **Niente è stato provato su telefoni, TV o iPhone veri**, né con persone vere: durate e divertimento sono stime.
@@ -62,4 +62,5 @@ PRD-27 a PRD-32 (rimandate, con il criterio di fine).
 - «Curri!» in 20 fa circa 410 salvataggi a corsa invece di 40: da guardare nei consumi di Cloudflare.
 - Molte fonti sono state lette come estratti dei motori di ricerca: le regole con una fonte sola sono opzioni spente.
 - Se una persona lascia il Mercante in fiera la partita si chiude per tutti (non c'è il computer che la sostituisce).
-- Difetti piccoli lasciati: `qa.md`, ultima parte.
+- Difetti piccoli lasciati: `qa.md`, ultima parte (PRD-33).
+- Finali non visti fino in fondo nella revisione: Tombola e Oca con la partita intera, i Mimi a squadre, il Quiz in 30.

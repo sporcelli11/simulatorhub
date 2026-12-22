@@ -131,6 +131,9 @@
 .cu-accusa-testo b { font-weight: var(--peso-forte); }
 .cu-accusa-testo small { font-size: .72em; color: #D9D2FF; }
 .cu-chiama-tavolo .cu-accusa-testo { max-width: 15em; }
+.cu-torna-tavolo { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 0 0 .18rem var(--oro-200), 0 .8rem 2rem rgba(0, 0, 0, .5); font: var(--peso-titolo) var(--nome-centro)/1.12 var(--font-titoli); animation: cu-torna var(--dur-lungo) var(--curva-enfasi) both; }
+.cu-torna-tavolo b { font-weight: inherit; max-width: 12em; }
+@keyframes cu-torna { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
 .cu-secondi { flex: none; min-width: 1.5em; text-align: center; font: var(--peso-forte) calc(var(--nome-centro) * 1.2)/1 var(--font-testi); color: var(--oro-400); }
 .cu-secondi.poco { color: #FF9C8A; }
 /* chi torna in gioco: la pedina si riaccende */
