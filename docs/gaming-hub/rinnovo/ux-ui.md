@@ -234,4 +234,4 @@ iPhone, 8-12 giocatori, meno movimento a schermo, suoni sulla TV, fluidità in C
 | UX-9 | «Silenzioso» spegne ogni vibrazione; un suono breve per la carta | `suoni.js`, `main.js` |
 | In più | Tavolo rotondo riusabile, orologio del tavolo, regolamenti con un nome, doppio tocco ignorato | `tondo.js`, `orologio-tavolo.js`, `regole.js`, `main.js` |
 
-UX-4 (impronta e codice sulla TV) e i suoni sulla TV aspettano una scelta di Sergio: PRD-27 e PRD-28. UX-10 è rimandata.
+UX-4 (impronta e codice sulla TV) aspetta una scelta di Sergio: PRD-27. Suoni e voce sulla TV (PRD-28): `../narratore.md`. UX-10 è rimandata.

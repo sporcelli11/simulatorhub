@@ -153,7 +153,9 @@ con `fisso` ogni schermo riceve `table.orologio` e disegna il conto con `apps/hu
 `aParte(action, state)` (mosse che non danno altro tempo a chi gioca), `fuoriGiro: true` (i computer le fanno anche
 mentre gioca un altro), `giroComputer(state)` (quale computer muove prima) e `regolamenti` (gruppi di opzioni con un
 nome e una frase). Intro, festa finale e foglio della fine che entra sempre nella TV sono comuni (`intro.js`, `festa.js`):
-un gioco non se li rifà. Decisioni e rapporti dei giochi di Natale: `docs/gaming-hub/rinnovo/`.
+un gioco non se li rifà. **Voce narrante** (G33, `docs/gaming-hub/narratore.md`): un gioco non suona da sé; i momenti che
+parlano sono in `games/voce-racconto.js` e le battute in `games/voce-copione.js`. Chi cambia il titolo di una scena lo
+cambia anche in `SCENE` di quel file. Un gioco con un ritmo a scelta dichiara `rules.passo`. Decisioni e rapporti dei giochi di Natale: `docs/gaming-hub/rinnovo/`.
 
 I testi italiani dell'app sono anche in `testi/` (CSV per l'utente, che scrive nella colonna `nuovo`): dopo aver
 cambiato un testo visibile si rilancia `npm run testi:estrai`; i testi nuovi dell'utente entrano con

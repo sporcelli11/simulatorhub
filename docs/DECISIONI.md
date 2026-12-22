@@ -683,3 +683,14 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Un'azione principale per schermata**: nella testata «Gioca a Tombola», o il gioco che quella persona gioca di più.
 - **Si dice prima che per aprire un tavolo con gli amici serve un account** (G26 non cambia): nel foglio «Con gli amici» e
   sotto i tre passi, solo a chi non è entrato.
+
+## G33 · 22/12/2026 · La voce narrante (sul ramo, non pubblicata)
+
+- **Da dove viene**: due richieste di Sergio del 22/12 (Tombola con voce e secondi a scelta; narratore per tutti i giochi
+  dove serve davvero). Tutto in `docs/gaming-hub/narratore.md`.
+- **Un narratore solo per tutti i giochi**, che riceve ciò che succede e decide che cosa dire; nessun gioco suona da sé.
+- **Parla la TV e poco**: i turni non si annunciano, si chiama solo chi tarda. Tre livelli scelti dal capotavola.
+- **Battute registrate prima**, sul nostro sito: nessun servizio esterno durante la partita.
+- **Il numero dopo aspetta la voce**, e il tempo resta del tavolo (G31). Alla Tombola di solito esce un numero ogni 8
+  secondi.
+- **Aperto**: quale voce, la sceglie Sergio sentendo i campioni; prima di allora parla quella del dispositivo.

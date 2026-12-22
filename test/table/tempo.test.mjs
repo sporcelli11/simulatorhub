@@ -201,7 +201,7 @@ test('cento partite sul tavolo con cadute, rientri e tempi scaduti: nessuno stat
 
 // L'estrazione da sola (rules.automatica, richiesta di Sergio del 20/12/2026): nella Tombola, nel Cavadduzzu e nel
 // Mercante in fiera chi estrae non preme niente. La mossa non arriva al telefono tra le mosse valide.
-test('estrazione da sola: il Cavadduzzu scopre una carta ogni 3 secondi, la Tombola un numero ogni 7', async () => {
+test('estrazione da sola: il Cavadduzzu scopre una carta ogni 3 secondi, la Tombola un numero ogni 8', async () => {
   const { table, atts, tutti } = await tavolo(['Anna', 'Bruno'], { tempo: 0, game: 'cavadduzzu' });
   for (const [i, a] of atts.entries()) assert.ok((await handle(table, a, { t: 'mossa', action: { type: 'punta', seme: ['D', 'C'][i] } }, { games, now: 2500, online: tutti })).ok);
   assert.equal(table.match.state.phase, 'corsa');
@@ -224,7 +224,7 @@ test('estrazione da sola: il Cavadduzzu scopre una carta ogni 3 secondi, la Tomb
   tick(t2.table, { games, now: 6000 });
   assert.equal(t2.table.match.state.drawnCount, 1);
   // la pausa caffè (rara, capita anche al primo numero) ne aggiunge 4
-  assert.ok([13000, 17000].includes(wakeAt(t2.table, 6000)), 'poi uno ogni 7 secondi');
+  assert.ok([14000, 18000].includes(wakeAt(t2.table, 6000)), 'poi uno ogni 8 secondi');
 });
 
 test('estrazione da sola: nel Mercante in fiera chi vende e compra non sposta l\'estrazione già in programma', async () => {

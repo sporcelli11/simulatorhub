@@ -208,6 +208,8 @@
 02-tavolo-prima-del-via#6aeea4c3,Tavolo · fogli e menu «⋯»,etichetta,Invita,,compare 4 volte
 02-tavolo-prima-del-via#e339736d,Tavolo · fogli e menu «⋯»,etichetta,Manda una reazione,,
 02-tavolo-prima-del-via#d2f669c6,Tavolo · fogli e menu «⋯»,nome,Reazioni sulla TV,,
+02-tavolo-prima-del-via#4ce4cf04,Tavolo · fogli e menu «⋯»,etichetta,Voce e ritmo,,compare 2 volte
+02-tavolo-prima-del-via#5cf4dba9,Tavolo · fogli e menu «⋯»,etichetta,Voce,,
 02-tavolo-prima-del-via#5e405946,Tavolo · fogli e menu «⋯»,etichetta,Ricollega la TV,,
 02-tavolo-prima-del-via#2f8b1f79,Tavolo · fogli e menu «⋯»,etichetta,Interrompi la partita,,
 02-tavolo-prima-del-via#3c0621d8,Tavolo · fogli e menu «⋯»,etichetta,Conferma la carta,,compare 3 volte
@@ -216,6 +218,7 @@
 02-tavolo-prima-del-via#20c8e5a2,Tavolo · fogli e menu «⋯»,etichetta,Il tuo mazzo,,
 02-tavolo-prima-del-via#f34c8fe8,Tavolo · fogli e menu «⋯»,frase,"Con un tocco giochi la carta, se hai una sola mossa possibile. Con due tocchi prima scegli la carta e poi la giochi.",,
 02-tavolo-prima-del-via#bbc920bb,Tavolo · fogli e menu «⋯»,nome,Suoni,,
+02-tavolo-prima-del-via#182b382b,Tavolo · fogli e menu «⋯»,nome,La voce da questo telefono,,
 02-tavolo-prima-del-via#5bc29aed,Tavolo · fogli e menu «⋯»,nome,Vibra al tuo turno,,
 02-tavolo-prima-del-via#a1731d73,Tavolo · fogli e menu «⋯»,etichetta,Il tavolo,,
 02-tavolo-prima-del-via#6e2b47ce,Tavolo · fogli e menu «⋯»,etichetta,Questo telefono,,compare 2 volte
@@ -310,6 +313,10 @@
 02-tavolo-prima-del-via#f2263d78,Tavolo prima del via · telefono,voce per lettore di schermo,{1} {2}. Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(b.label) · {2} = esc(b.nome) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#ffbef4bd,Tavolo prima del via · telefono,etichetta,Si gioca,,
 02-tavolo-prima-del-via#db243a36,Tavolo prima del via · telefono,voce per lettore di schermo,Si gioca: {1}. {2} Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(reg.nome) · {2} = esc(reg.frase) | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#dfe1a7d9,Tavolo prima del via · telefono,voce per lettore di schermo,Un numero ogni {1}. Tocca per cambiare,,"Lascia {1}: il programma ci mette un valore. {1} = secondi(st.table.passo) | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#85784491,Tavolo prima del via · telefono,etichetta,Un numero ogni,,compare 2 volte
+02-tavolo-prima-del-via#a919cb0e,Tavolo prima del via · telefono,etichetta,Voce spenta,,
+02-tavolo-prima-del-via#3e6f3998,Tavolo prima del via · telefono,etichetta,Voce accesa,,
 02-tavolo-prima-del-via#2b3a4f83,Tavolo prima del via · telefono,etichetta,Ritmo,,
 02-tavolo-prima-del-via#5f363095,Tavolo prima del via · telefono,etichetta,Calmo,,
 02-tavolo-prima-del-via#0245c4e8,Tavolo prima del via · telefono,etichetta,Tempo per mossa,,
@@ -513,6 +520,8 @@
 03-partita#cb3c2e8e,Partita · telefono,etichetta,TV scollegata,,
 03-partita#ce7112ac,Partita · telefono,pulsante,Ricollega,,pulsante: al massimo 2 parole
 03-partita#e339736d,Partita · telefono,voce per lettore di schermo,Manda una reazione,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#585ea6f3,Partita · telefono,etichetta,Riprendi i numeri,,
+03-partita#3076384c,Partita · telefono,frase,Metti in pausa i numeri,,
 03-partita#be310620,Partita · telefono,voce per lettore di schermo,TV collegata: scollega o torna alla scelta del gioco,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#d853370d,Partita · telefono,voce per lettore di schermo,Controlla la partita,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#ac812b18,Partita · telefono,pulsante,Controlla,,pulsante: al massimo 2 parole
@@ -537,6 +546,7 @@
 03-partita#b35bced2,Partita · telefono,voce per lettore di schermo,Menu del tavolo {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.code | si sente, non si vede: parole intere, niente sigle"
 03-partita#a1731d73,Partita · telefono,voce per lettore di schermo,Il tavolo,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#e00291a1,Partita · telefono,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#5c16d042,Partita · telefono,frase,I numeri sono in pausa,,
 03-partita#f204afcc,Partita · telefono,voce per lettore di schermo,La partita,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#6a7b17bf,Partita · «Le prese»,pulsante,Le prese,,pulsante: al massimo 2 parole | compare 2 volte
 03-partita#b392a52f,Partita · «Le prese»,etichetta,fanno punto,,
@@ -557,6 +567,7 @@
 03-partita#28040ab7,Partita · TV,etichetta,Impronta,,
 03-partita#a29bf1d6,Partita · TV,etichetta,impronta del mazzo {1},,"Lascia {1}: il programma ci mette un valore. {1} = [...c.replace(' ', '')].join(' ')"
 03-partita#e9891cde,Partita · TV,etichetta,Tavolo,,
+03-partita#77b70c3e,Partita · TV,etichetta,Pausa,,
 04-fine-partita-e-cammino#a0d8946b,Fine partita · il cammino,etichetta,Partita giocata,,
 04-fine-partita-e-cammino#38f7455d,Fine partita · il cammino,etichetta,Vittoria,,
 04-fine-partita-e-cammino#abddd12e,Fine partita · il cammino,etichetta,Gioco nuovo,,
@@ -1284,6 +1295,28 @@
 09-altre-schermate#d33667ad,Altro · consenso,frase,Hai rifiutato le statistiche delle visite.,,
 09-altre-schermate#e04c26c1,Altro · consenso,frase,Non hai ancora scelto per le statistiche delle visite.,,
 09-altre-schermate#e5bcd99a,Altro · consenso,etichetta,Cambia la scelta,,
+09-altre-schermate#d7671191,Altro · foglio-voce,etichetta,secondo,,
+09-altre-schermate#ec2d0d06,Altro · foglio-voce,etichetta,secondi,,
+09-altre-schermate#371dbdcf,Altro · foglio-voce,etichetta,Poco,,
+09-altre-schermate#c82c13b2,Altro · foglio-voce,etichetta,Normale,,
+09-altre-schermate#5ee77b2c,Altro · foglio-voce,etichetta,Tanto,,
+09-altre-schermate#85784491,Altro · foglio-voce,etichetta,Un numero ogni,,compare 2 volte
+09-altre-schermate#5147db1c,Altro · foglio-voce,voce per lettore di schermo,Secondi tra un numero e l’altro,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#e3b78696,Altro · foglio-voce,voce per lettore di schermo,Un secondo in meno,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#232b4efb,Altro · foglio-voce,voce per lettore di schermo,Un secondo in più,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#dd1e9507,Altro · foglio-voce,frase,Con la voce accesa il numero dopo aspetta sempre che la chiamata sia finita.,,
+09-altre-schermate#e8830106,Altro · foglio-voce,etichetta,Riprendi,,
+09-altre-schermate#77b70c3e,Altro · foglio-voce,etichetta,Pausa,,
+09-altre-schermate#4ce4cf04,Altro · foglio-voce,etichetta,Voce e ritmo,,
+09-altre-schermate#5cf4dba9,Altro · foglio-voce,etichetta,Voce,,
+09-altre-schermate#fb5e1437,Altro · foglio-voce,nome,La voce chiama i numeri,,
+09-altre-schermate#ac08cc45,Altro · foglio-voce,nome,La voce racconta la partita,,
+09-altre-schermate#38fa585d,Altro · foglio-voce,etichetta,Ascolta,,
+09-altre-schermate#02a1da67,Altro · foglio-voce,etichetta,Quanto parla,,compare 3 volte
+09-altre-schermate#137a2d3a,Altro · foglio-voce,etichetta,Volume della voce,,
+09-altre-schermate#deab98e8,Altro · foglio-voce,frase,Poco: solo ciò che serve per giocare. Normale: anche i momenti importanti. Tanto: anche qualche battuta.,,
+09-altre-schermate#1cc851ec,Altro · foglio-voce,etichetta,Chi parla,,compare 2 volte
+09-altre-schermate#a3183bd5,Altro · foglio-voce,etichetta,Volume degli effetti,,
 09-altre-schermate#475fbfbf,Altro · guardia,etichetta,Tocca a te,,compare 2 volte
 09-altre-schermate#ace4488a,Altro · guardia,etichetta,Partita in corso,,
 09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,
@@ -1482,6 +1515,9 @@
 09-altre-schermate#f00f1ead,Altro · titoli,etichetta,{1} · Desco,,Lascia {1}: il programma ci mette un valore. {1} = PAGINE[r.view]
 09-altre-schermate#53848d73,Altro · tovaglie,etichetta,Tovaglia,,compare 3 volte
 09-altre-schermate#3efd4a8c,Altro · tovaglie,frase,"La vedono tutti, anche sulla TV.",,
+09-altre-schermate#6279886f,Altro · voce-tavolo,etichetta,prova,,
+09-altre-schermate#be4c8370,Altro · voce-tavolo,frase,Premi OK per sentire la voce,,
+09-altre-schermate#ca441efc,Altro · voce-tavolo,frase,Tocca lo schermo per sentire la voce,,
 10-gioco-asino#c8182707,Asino · penitenze,frase,fa il verso dell’asino tre volte,,
 10-gioco-asino#8e8d543d,Asino · penitenze,frase,fai il verso dell’asino tre volte,,
 10-gioco-asino#995d860b,Asino · penitenze,frase,fa la renna che ha perso la slitta,,
@@ -5331,8 +5367,6 @@
 10-gioco-tombola#d5b41c78,Tombola · partita,etichetta,Tombolino,,
 10-gioco-tombola#c6c4b38b,Tombola · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-tombola#6dd1471f,Tombola · partita,etichetta,{1} e altri {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n.slice(0, 2).join(', ') · {2} = n.length - 2"
-10-gioco-tombola#91e34de4,Tombola · partita,frase,Il numero di {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = nomi(st, padroni)"
-10-gioco-tombola#8256881a,Tombola · partita,frase,{1} di {2}!,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = PRIZE_NAMES[x.prize] · {2} = nomi(st, seatsOf(x))"
 10-gioco-tombola#e6fb7c1b,Tombola · partita,etichetta,Si comincia,,
 10-gioco-tombola#9929f07b,Tombola · partita,voce per lettore di schermo,Prima: {1},,"Lascia {1}: il programma ci mette un valore. {1} = nums.join(', ') | si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#05f71c68,Tombola · partita,etichetta,Prima,,
@@ -5390,6 +5424,8 @@
 10-gioco-tombola#4597dd4a,Tombola · partita,etichetta,l’ha fatta,,
 10-gioco-tombola#069cfd07,Tombola · partita,etichetta,Tombola di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomi(st, seatsOf(t)))"
 10-gioco-tombola#4835cc34,Tombola · partita,etichetta,Sacchetto finito,,
+10-gioco-tombola#f968c218,Tombola · voce,etichetta,caffe,,
+10-gioco-tombola#cb030491,Tombola · voce,etichetta,meta,,
 10-gioco-traversone#8af7f11a,Traversone · regole del motore,nome,Traversone,,
 10-gioco-traversone#ef3f80fb,Traversone · scelte prima del via,opzione (domanda),Il limite,,domanda breve
 10-gioco-traversone#9772a364,Traversone · scelte prima del via,opzione (scelta),31 punti,,
@@ -5824,6 +5860,114 @@
 20-catalogo#de822f3c,Catalogo · ETICHETTE,etichetta,Consigliato,,
 20-catalogo#3ff07ddf,Catalogo · ETICHETTE,etichetta,Di stagione,,
 20-catalogo#abbe75ad,Catalogo · durataTesto,etichetta,circa {1} minuti,,Lascia {1}: il programma ci mette un valore. {1} = n
+20-catalogo#df1e5aab,Giochi · voce-copione,frase,Cartelle pronte? Si comincia!,,
+20-catalogo#f52e6d62,Giochi · voce-copione,frase,Ambo!,,
+20-catalogo#09413ac8,Giochi · voce-copione,frase,Terno!,,
+20-catalogo#26a9e7e0,Giochi · voce-copione,frase,Quaterna!,,
+20-catalogo#eeb7ad50,Giochi · voce-copione,frase,Cinquina!,,
+20-catalogo#20e24fcd,Giochi · voce-copione,frase,Tombola!,,
+20-catalogo#55913b19,Giochi · voce-copione,frase,Tombolino!,,
+20-catalogo#91f47f35,Giochi · voce-copione,frase,Attenzione: a qualcuno manca un numero solo!,,
+20-catalogo#a2fe44bc,Giochi · voce-copione,frase,Siamo a metà del sacchetto!,,
+20-catalogo#477a9c1e,Giochi · voce-copione,frase,Pausa caffè!,,
+20-catalogo#0a566765,Giochi · voce-copione,frase,"{1}, tocca a te!",,Lascia {1}: il programma ci mette un valore. {1} = nome
+20-catalogo#3dec97ab,Giochi · voce-copione,frase,Vince {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = animaleInFrase(id, nome)"
+20-catalogo#256d00f7,Giochi · voce-copione,frase,Ciao! Questa partita ve la racconto io.,,
+20-catalogo#7bb1cddc,Giochi · voce-copione,frase,Si comincia!,,
+20-catalogo#24bed615,Giochi · voce-copione,frase,Partita finita!,,
+20-catalogo#ee17f368,Giochi · voce-copione,frase,Pari!,,
+20-catalogo#e847734d,Giochi · voce-copione,frase,Ha vinto il computer!,,
+20-catalogo#015e83c3,Giochi · voce-copione,frase,Ultimo giro!,,
+20-catalogo#83075789,Giochi · voce-copione,frase,Il mazzo è finito!,,
+20-catalogo#a190609a,Giochi · voce-copione,frase,Ultima mano!,,
+20-catalogo#ba1d58b6,Giochi · voce-copione,frase,Chiusura!,,
+20-catalogo#644f0b1c,Giochi · voce-copione · Scopa,frase,Scopa!,,
+20-catalogo#9cf95c1a,Giochi · voce-copione,frase,Settebello!,,
+20-catalogo#51976c23,Giochi · voce-copione,frase,Re bello!,,
+20-catalogo#b06e271c,Giochi · voce-copione,frase,Napola!,,
+20-catalogo#b6fe5023,Giochi · voce-copione,frase,Mazzo rubato!,,
+20-catalogo#8d05324e,Giochi · voce-copione,frase,Busso!,,
+20-catalogo#98bffd5b,Giochi · voce-copione,frase,Striscio!,,
+20-catalogo#4102ce6f,Giochi · voce-copione,frase,Volo!,,
+20-catalogo#65a6967d,Giochi · voce-copione,frase,Napoletana!,,
+20-catalogo#59d46981,Giochi · voce-copione,frase,Burraco pulito!,,
+20-catalogo#5ca8cf48,Giochi · voce-copione,frase,Burraco sporco!,,
+20-catalogo#65dacea2,Giochi · voce-copione,frase,Burraco semipulito!,,
+20-catalogo#b22f23d6,Giochi · voce-copione,frase,Super burraco!,,
+20-catalogo#20db1ecd,Giochi · voce-copione,frase,Burraco reale!,,
+20-catalogo#c3d487d1,Giochi · voce-copione,frase,Pozzetto!,,
+20-catalogo#f95e9513,Giochi · voce-copione,frase,Apertura!,,
+20-catalogo#2eefa9f2,Giochi · voce-copione,frase,Scacco!,,
+20-catalogo#c926c114,Giochi · voce-copione · Domino,frase,Domino!,,
+20-catalogo#a9e0a1f3,Giochi · voce-copione,frase,Dama!,,
+20-catalogo#0ce8b9a2,Giochi · voce-copione · Cucù,frase,Cucù!,,
+20-catalogo#dc2f9504,Giochi · voce-copione,frase,Cavallo!,,
+20-catalogo#b26e9394,Giochi · voce-copione,frase,Tutti in gioco!,,compare 2 volte
+20-catalogo#1f6bcff5,Giochi · voce-copione · Sette e mezzo,frase,Sette e mezzo!,,compare 2 volte
+20-catalogo#b66abcef,Giochi · voce-copione,frase,Sette e mezzo reale!,,compare 2 volte
+20-catalogo#9d5849bd,Giochi · voce-copione,frase,Il banco sballa!,,
+20-catalogo#2b6faf77,Giochi · voce-copione · Trentuno,frase,Trentuno!,,
+20-catalogo#b4e7365b,Giochi · voce-copione,frase,Restano in due!,,
+20-catalogo#bb91af21,Giochi · voce-copione,frase,Il ponte! Si va alla dodici!,,
+20-catalogo#eb971574,Giochi · voce-copione,frase,La locanda! Fermo un turno!,,
+20-catalogo#566ebad8,Giochi · voce-copione,frase,Nel pozzo! Aspetta che ti liberino!,,
+20-catalogo#de20a9b0,Giochi · voce-copione,frase,In prigione! Aspetta che ti liberino!,,
+20-catalogo#49ae0fbc,Giochi · voce-copione,frase,Il labirinto! Si torna alla trentanove!,,
+20-catalogo#d088619f,Giochi · voce-copione,frase,Lo scheletro! Si ricomincia da capo!,,
+20-catalogo#04221682,Giochi · voce-copione,frase,Oca! Si vola avanti!,,
+20-catalogo#a0ab152c,Giochi · voce-copione,frase,Partiti!,,
+20-catalogo#3a40fd28,Giochi · voce-copione,frase,Manca una stazione al traguardo!,,
+20-catalogo#d031eb8f,Giochi · voce-copione,frase,Vince il cavallo di denari!,,
+20-catalogo#af237fc6,Giochi · voce-copione,frase,Vince il cavallo di coppe!,,
+20-catalogo#610beb37,Giochi · voce-copione,frase,Vince il cavallo di spade!,,
+20-catalogo#4a393a97,Giochi · voce-copione,frase,Vince il cavallo di bastoni!,,
+20-catalogo#a0c4efd0,Giochi · voce-copione,frase,E uno!,,
+20-catalogo#b8f4a822,Giochi · voce-copione,frase,E due!,,
+20-catalogo#63161dc5,Giochi · voce-copione,frase,E tre! Venduto!,,
+20-catalogo#e31c33d2,Giochi · voce-copione,frase,Si scoprono le carte!,,
+20-catalogo#ea635585,Giochi · voce-copione,frase,La risposta giusta è la A!,,
+20-catalogo#0281fa34,Giochi · voce-copione,frase,La risposta giusta è la B!,,
+20-catalogo#0709f0d6,Giochi · voce-copione,frase,La risposta giusta è la C!,,
+20-catalogo#7ed307a6,Giochi · voce-copione,frase,La risposta giusta è la D!,,
+20-catalogo#11947d15,Giochi · voce-copione,frase,Ultima domanda!,,
+20-catalogo#a8e5d0c5,Giochi · voce-copione,frase,Si va allo spareggio!,,
+20-catalogo#808022c5,Giochi · voce-copione,frase,Stop!,,
+20-catalogo#2db74c1b,Giochi · voce-copione,frase,Via!,,
+20-catalogo#c5552a89,Giochi · voce-copione,frase,Tempo scaduto!,,
+20-catalogo#7ed5d0f0,Giochi · voce-copione,frase,Dieci secondi!,,
+20-catalogo#23d8e7a5,Giochi · voce-copione,etichetta,Bi,,
+20-catalogo#0a2bd769,Giochi · voce-copione,etichetta,Ci,,
+20-catalogo#fe564f78,Giochi · voce-copione,etichetta,Di,,
+20-catalogo#6612c5e2,Giochi · voce-copione,etichetta,Effe,,
+20-catalogo#20c7b482,Giochi · voce-copione,etichetta,Gi,,
+20-catalogo#76cb1447,Giochi · voce-copione,etichetta,Elle,,
+20-catalogo#7d2fd007,Giochi · voce-copione,etichetta,Emme,,
+20-catalogo#c2690c33,Giochi · voce-copione,etichetta,Enne,,
+20-catalogo#a1343885,Giochi · voce-copione,etichetta,Pi,,
+20-catalogo#582610d7,Giochi · voce-copione,etichetta,Erre,,
+20-catalogo#796737f3,Giochi · voce-copione,etichetta,Esse,,
+20-catalogo#92dad307,Giochi · voce-copione,etichetta,Ti,,
+20-catalogo#2f4ea7e3,Giochi · voce-copione,etichetta,Vu,,
+20-catalogo#0d7e1202,Giochi · voce-copione,etichetta,Ancona,,
+20-catalogo#9f5f2cc6,Giochi · voce-copione,etichetta,Bari,,
+20-catalogo#c4ac6992,Giochi · voce-copione,etichetta,Como,,
+20-catalogo#7d2129c6,Giochi · voce-copione,etichetta,Domodossola,,
+20-catalogo#81acc93d,Giochi · voce-copione,etichetta,Empoli,,
+20-catalogo#9f486ee5,Giochi · voce-copione,etichetta,Firenze,,
+20-catalogo#46d0501e,Giochi · voce-copione,etichetta,Genova,,
+20-catalogo#14708511,Giochi · voce-copione,etichetta,Imola,,
+20-catalogo#7a03560b,Giochi · voce-copione,etichetta,Livorno,,
+20-catalogo#ff91b693,Giochi · voce-copione,etichetta,Milano,,
+20-catalogo#5fe88c06,Giochi · voce-copione,etichetta,Napoli,,
+20-catalogo#c8e6d3cc,Giochi · voce-copione,etichetta,Otranto,,
+20-catalogo#90f07c59,Giochi · voce-copione,etichetta,Palermo,,
+20-catalogo#de5429d6,Giochi · voce-copione,etichetta,Roma,,
+20-catalogo#48e37c1d,Giochi · voce-copione,etichetta,Savona,,
+20-catalogo#d14872dc,Giochi · voce-copione,etichetta,Torino,,
+20-catalogo#7244c1b9,Giochi · voce-copione,etichetta,Udine,,
+20-catalogo#eaf79ec4,Giochi · voce-copione,etichetta,Venezia,,
+20-catalogo#de5193ea,Giochi · voce-copione,frase,"{1}, come {2}!",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome · {2} = COME[l]"
+20-catalogo#4470bcaa,Giochi · voce-racconto · Asino,frase,Ultimi due!,,
 30-regole-asino#af160a00,Regole · Asino,regola da ricordare,"La carta del vicino si pesca coperta: si può cambiare idea, ma non si sa che cosa si prende.",,
 30-regole-asino#b9ee9b72,Regole · Asino,riga dell’esempio,Scarti i due sette. Restano il re e il 4.,,"una riga sola, al massimo 12 parole"
 30-regole-asino#b44892b7,Regole · Asino,nome nell’esempio,Tu,,compare 2 volte
@@ -6980,6 +7124,7 @@
 30-regole-tombola#58512d74,Regole · Tombola,regola,"Ognuno ha 2 cartelle, se non si cambia la regola. Ogni cartella ha 15 numeri su 3 righe, 5 per riga.",,regola: circa 20 parole al massimo
 30-regole-tombola#6a8e37cf,Regole · Tombola,regola,"I numeri li estrae il tavolo, così giocano tutti.",,regola: circa 20 parole al massimo
 30-regole-tombola#f1fe0de7,Regole · Tombola,titolo di regola,L’estrazione,,titolo: da 1 a 3 parole
+30-regole-tombola#dddc3987,Regole · Tombola,regola,Il capotavola sceglie ogni quanti secondi esce un numero e può metterli in pausa.,,regola: circa 20 parole al massimo
 30-regole-tombola#b50cf380,Regole · Tombola,regola,Sulle cartelle si segnano con il dito. Chi ne salta uno non perde niente: si segna da solo.,,regola: circa 20 parole al massimo
 30-regole-tombola#f4db1a2a,Regole · Tombola,regola,Il tabellone serve solo a vedere i numeri usciti: non gioca.,,regola: circa 20 parole al massimo
 30-regole-tombola#8148d411,Regole · Tombola,regola,Ambo: 2 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
@@ -7503,7 +7648,7 @@
 90-errori-del-tavolo#4432cb8f,Tavolo (server) · errori e nomi,errore,Sceglie il capotavola.,,
 90-errori-del-tavolo#177a10b8,Tavolo (server) · errori e nomi,errore,C’è una partita in corso.,,compare 12 volte
 90-errori-del-tavolo#faa3763f,Tavolo (server) · errori e nomi,errore,Questo gioco non c’è.,,compare 2 volte
-90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 14 volte
+90-errori-del-tavolo#b031de79,Tavolo (server) · errori e nomi,errore,Lo decide il capotavola.,,compare 18 volte
 90-errori-del-tavolo#b558a286,Tavolo (server) · errori e nomi,errore,La sfida del giorno si gioca da soli contro il computer.,,
 90-errori-del-tavolo#4f5633ff,Tavolo (server) · errori e nomi,errore,La sfida di oggi è in pausa. Gioca una partita normale.,,
 90-errori-del-tavolo#05e3732d,Tavolo (server) · errori e nomi,errore,In questo gioco non c’è il computer.,,
@@ -7536,6 +7681,11 @@
 90-errori-del-tavolo#a77e0ec0,Tavolo (server) · errori e nomi,errore,Scegli «Aspettiamo» o «Gioca il computer».,,
 90-errori-del-tavolo#ce1723bc,Tavolo (server) · errori e nomi,errore,"Scegli «Senza fretta», «30 secondi» o «1 minuto».",,
 90-errori-del-tavolo#60f6906e,Tavolo (server) · errori e nomi,errore,Scegli «Normale» o «Calmo».,,
+90-errori-del-tavolo#764d4b47,Tavolo (server) · errori e nomi,errore,In questo gioco non c’è un tempo da scegliere.,,
+90-errori-del-tavolo#b566be8b,Tavolo (server) · errori e nomi,errore,Scegli da {1} a {2} secondi.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.min · {2} = p.max"
+90-errori-del-tavolo#c45cc75d,Tavolo (server) · errori e nomi,errore,Adesso non c’è niente da fermare.,,
+90-errori-del-tavolo#9e82bc45,Tavolo (server) · errori e nomi,errore,Scegli «Pausa» o «Riprendi».,,
+90-errori-del-tavolo#f6806618,Tavolo (server) · errori e nomi,errore,Questa scelta non c’è.,,
 90-errori-del-tavolo#d050d10f,Tavolo (server) · errori e nomi,errore,Questa tovaglia oggi non c’è.,,
 90-errori-del-tavolo#8c0f2823,Tavolo (server) · errori e nomi,errore,Le coppie le fa il capotavola.,,
 90-errori-del-tavolo#8f7d5976,Tavolo (server) · errori e nomi,errore,"In questo gioco, con chi è al tavolo, non si gioca a coppie.",,
@@ -7546,3 +7696,4 @@
 90-errori-del-tavolo#3128ef1b,Tavolo (server) · errori e nomi,errore,Il posto resta tuo per tutta la partita: rientri quando vuoi.,,
 90-errori-del-tavolo#e6f1c8bb,Tavolo (server) · errori e nomi,errore,Non sei seduto in una partita.,,
 90-errori-del-tavolo#338272d1,Tavolo (server) · errori e nomi,errore,Messaggio sconosciuto.,,
+95-altro#f963e117,Altro · packages/narratore/src/impostazioni.js,frase,La voce di casa,,

@@ -109,12 +109,14 @@ import { apriIntro, introAperta, introDopoStato, chiudiIntro } from './intro.js'
 import { segnaScorre } from './scorre.js';
 import { tvScreen } from './tv.js';
 import { applicaTovaglia } from './tovaglie.js';
-import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo, apriFoglioTv, apriCollegaTv } from './menu-tavolo.js';
+import { apriMenuTavolo, apriFoglioVoce, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo, apriFoglioTv, apriCollegaTv } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
-import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, ultimoTavolo, setConferma, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
+import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, ultimoTavolo, setConferma, suoni, setSuoni, setVoceQui, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
 import { creaGuardia, daGuardare } from './guardia.js';   // seduto in partita ma su un'altra schermata: «Tocca a te, torna al tavolo»
-import { suona, leggi } from './suoni.js';
+import { suona } from './suoni.js';
+import { vocePerStato, vocePerScene, azzeraVoce, provaVoceQui, cambiaAudio, cambiaPasso, ridaiAudio } from './voce-tavolo.js';
+import './voce.css';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 import { dato } from './dati.js';
 import { connettiProva, CODICE_PROVA } from './prova.js';
@@ -228,7 +230,7 @@ function paint(key, html, moving = false){
     adattaColonne(app);   // prima del movimento: le carte volano verso le misure finali
     adattaFine(app);
     // la scena prima del movimento: il suo posto si sceglie sulle posizioni finali (durante il volo le carte sono altrove)
-    if (moving && !introAperta()) scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown) });
+    if (moving && !introAperta()) scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown), voce: diScena });
     if (moving) play(app, before);
     return;
   }
@@ -248,7 +250,7 @@ function paint(key, html, moving = false){
   adattaFine(app);
   if (moving && fresh) play(app, null, { deal: true });
   // scene degli eventi (13 §5): su una schermata nuova gli eventi già successi si segnano come visti, senza scena
-  const avvio = () => scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown) });
+  const avvio = () => scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown), voce: diScena });
   // la prima partita di un gioco di Natale sulla TV: prima il nome e chi si siede (intro.js), poi le scene d'inizio
   if (comincia && key === 'tv-gioco' && UI[shown.table.game]?.arena && apriIntro(shown, { nome: gameInfo(shown.table.game)?.name,
     modo: nomeRegolamento(GAMES[shown.table.game]?.rules, shown.table.options), dopo: () => { if (app.querySelector('.tv-gioco')) avvio(); } })) return;
@@ -261,6 +263,7 @@ function paint(key, html, moving = false){
  *  lo spazio dell'ultimo. */
 const contaPartite = spazioScene();
 let spazio = '';
+const diScena = (scene) => vocePerScene(shown, scene);   // la targa si vede e si sente insieme (voce-tavolo.js)
 const partitaDi = (st) => (st ? spazio : '');
 /** Al telefono, quando la partita è anche sulla TV (trasmessa o collegata in modo TV), le scene si fermano al livello 2. */
 const ridotta = () => { const r = route(); return r.page === 'telefono' && !!r.code && (onAir(r.code) || (modoTavolo(r.code, shown) === 'tv' && shown?.table?.tv > 0)); };
@@ -344,8 +347,8 @@ const tavoloVuoto = (st) => !!st?.me?.capo && st.table.phase === 'salotto' && !s
 const catalogo = () => '#/gioca';
 
 // ---------- tavolo: comune ----------
-/** I suoni di uno stato disegnato (suoni.js): la nota di fine partita, una volta, sul telefono; sulla TV la voce che chiama il
- *  numero della Tombola appena uscito e i premi. Mai sul primo stato dopo il collegamento: chi apre la pagina non ha visto cambiare niente. */
+/** I suoni di uno stato disegnato (suoni.js): la nota di fine partita, una volta, sul telefono; sulla TV la voce
+ *  narrante e gli effetti. Mai sul primo stato dopo il collegamento: chi apre la pagina non ha visto cambiare niente. */
 const visto = { fase: undefined, st: null };
 function suoniDelloStato(st){
   const tel = route().page === 'telefono', fase = st.table.phase;
@@ -355,11 +358,7 @@ function suoniDelloStato(st){
     const vincono = postiVincitori(st);
     if (vincono.length && (!tel || vincono.includes(st.me?.seat))) coriandoli({ pezzi: tel ? 14 : 24 });
   }
-  // la Tombola dice che cosa è cambiato: il numero con la sua figura, chi l'ha scelto, i premi (games/tombola/ui.js, annuncio)
-  if (!tel && st.table.game === 'tombola' && visto.st?.table.game === 'tombola' && voce()){
-    const frase = tombolaUI.annuncio(st, visto.st);
-    if (frase) leggi(frase);
-  }
+  vocePerStato(st, { tv: !tel });   // la voce narrante e gli effetti della TV (voce-tavolo.js)
   visto.fase = fase; visto.st = st;
 }
 /** Uno stato (o un fotogramma) della coda diventa quello sullo schermo (coda.js). */
@@ -449,6 +448,7 @@ function follow(st){
       }
     }
   }
+  ridaiAudio(st, (m) => conn?.send(m));   // le impostazioni della voce che questo telefono ricorda
   lastPhase = st.table.phase;
   // mazzo sigillato (controlla.js): al «Via!» il proprio numero per il mazzo; in partita le carte della propria mano
   rispondi(st, (m) => conn?.send(m));
@@ -547,7 +547,7 @@ function enter(r){
   document.getElementById('aiuto-tv')?.close?.();
   chiudiFogli();
   chiudiIntro();
-  azzeraScene();
+  azzeraScene(); azzeraVoce();
   soloRifiutato = '';
   if (collega && (r.page !== 'telefono' || r.code !== collega.code)) collega = null;
   // la TV inquadrata prima di aprire un tavolo (collegaHTML): il primo tavolo in cui questo telefono è capotavola
@@ -583,7 +583,7 @@ function enter(r){
   if (r.prova){
     // niente rete e niente ricordi: il tavolo del giro di prova non è un tavolo vero
     conn = connettiProva({ games: GAMES, gioco: r.prova, prova: PROVE[r.prova], ui: UI[r.prova], nome: savedName() || 'Tu', animale: savedAnimale(), titolo: gameInfo(r.prova)?.name,
-      onState: (st, o) => { if (o?.daCapo){ coda.svuota(); gesti.azzera(); sel = null; azzeraScene(); } follow(st); },
+      onState: (st, o) => { if (o?.daCapo){ coda.svuota(); gesti.azzera(); sel = null; azzeraScene(); azzeraVoce(); } follow(st); },
       onError: (e) => { gesti.errore(); turno.giocata(false); mostraErrore(e.msg || 'Ora non si può.'); },
       esci: () => go(`#/gioco/${r.prova}`), gioca: () => { go(`#/gioco/${r.prova}`); setTimeout(() => scegliModo(r.prova, { scheda: true })); } });
     return render();
@@ -820,6 +820,18 @@ document.addEventListener('change', (e) => {
   const action = uiSeduto()?.campo?.(shown, app);
   if (action) inviaMossa(action);
 });
+/** I cursori di «Voce e ritmo» (foglio-voce.js): il numero segue il dito, il tavolo lo sa quando il dito si alza. */
+document.addEventListener('input', (e) => {
+  const c = e.target.closest?.('input[data-volume]');
+  if (!c) return;
+  c.closest('dialog').dataset.muove = '1'; c.parentElement.querySelector('output').textContent = c.value;
+});
+document.addEventListener('change', (e) => {
+  const c = e.target.closest?.('input[data-volume]');
+  if (!c) return;
+  delete c.closest('dialog').dataset.muove;
+  if (conn && shown?.me?.capo) cambiaAudio({ [c.dataset.volume]: Number(c.value) }, shown, (m) => conn.send(m));
+});
 /** «Invio» in un campo del gioco: si passa al campo dopo (sull'ultimo la tastiera si chiude). */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || !e.target.matches?.('input[data-campo]')) return;
@@ -868,7 +880,7 @@ document.addEventListener('click', (e) => {
   // sfida del giorno (G14): un tavolo da soli contro il computer; il tavolo mette gioco, regole e computer del giorno
   if (act === 'sfida-gioca') return openTable({ game: a.dataset.gioco, contro: 'computer', sfida: true });
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
-  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni' && act !== 'tovaglia') chiudiPiano(document.getElementById('menu-tavolo'));
+  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni' && act !== 'voce-qui' && act !== 'tovaglia') chiudiPiano(document.getElementById('menu-tavolo'));
   if (a.closest('#foglio-tv')) chiudiPiano(document.getElementById('foglio-tv'));
   switch (act){
     case 'filtro': return filtraCatalogo(a);
@@ -951,6 +963,16 @@ document.addEventListener('click', (e) => {
     case 'conferma-si': return confermato();
     case 'conferma': setConferma(a.dataset.val); return aggiornaMenuTavolo(ctxTavolo());
     case 'suoni': setSuoni(a.dataset.val === 'si'); suona('carta', suoni); return aggiornaMenuTavolo(ctxTavolo());
+    // voce e ritmo (foglio-voce.js): le manda il capotavola e il suo telefono le ricorda
+    case 'foglio-voce': return apriFoglioVoce(ctxTavolo());
+    case 'voce-qui': setVoceQui(a.dataset.val === 'si'); if (a.dataset.val === 'si' && shown) provaVoceQui(shown); return aggiornaMenuTavolo(ctxTavolo());
+    case 'voce-passo': if (conn && shown?.me?.capo) cambiaPasso(Number(a.dataset.val), shown, (m) => conn.send(m)); return;
+    case 'voce-pausa': if (conn && shown?.me?.capo) conn.send({ t: 'pausa', si: a.dataset.val === 'si' }); return;
+    case 'voce-tavolo': if (conn && shown?.me?.capo) cambiaAudio({ voce: a.dataset.val === 'si' }, shown, (m) => conn.send(m)); return;
+    case 'voce-livello': if (conn && shown?.me?.capo) cambiaAudio({ livello: a.dataset.val }, shown, (m) => conn.send(m)); return;
+    case 'voce-stile': if (conn && shown?.me?.capo) cambiaAudio({ stile: a.dataset.val }, shown, (m) => conn.send(m)); return;
+    // «Ascolta»: parla la TV; senza una TV parla questo telefono
+    case 'prova-voce': if (!conn || !shown?.me?.capo) return; return shown.table.tv > 0 ? conn.send({ t: 'prova-voce' }) : void provaVoceQui(shown);
     case 'silenzioso': setSilenzioso(a.dataset.val === 'si'); return aggiornaMenuTavolo(ctxTavolo());
     case 'condividi': return condividi(a.dataset.code || r.code);
     case 'invita': return apriInvita(a.dataset.code || r.code);

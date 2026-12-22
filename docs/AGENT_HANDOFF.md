@@ -3235,3 +3235,11 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   claude/project-thread-0q1jnw, NON pubblicato: aspetta il sì di Sergio. Prova dei gesti (hub-gesti-giochi burraco):
   le mosse passano, finisce con due 503 dell'API di sviluppo a fine partita (configurazione dell'API, da verificare
   se c'erano già prima). Non provato su telefono vero né iPhone.
+
+- Passo 160 (22/12 sera, ramo claude/project-thread-jl7mm7, NON pubblicato). **Voce narrante e ritmo della Tombola** (due
+  richieste di Sergio del 22/12). Alla Tombola il capotavola sceglie ogni quanti secondi esce un numero (3-60, di solito 8),
+  prima e durante la partita, e può mettere in pausa; il numero dopo aspetta la fine della chiamata. Narratore comune per
+  26 giochi su 29, con foglio «Voce e ritmo» (secondi, voce, volume, «Ascolta», quanto parla, effetti). Tutto in
+  `docs/gaming-hub/narratore.md`, decisione G33. Prove: `npm test`, `tools/e2e/hub-voce.mjs` con una voce provvisoria.
+  Manca: la scelta della voce (Sergio, dai campioni) e le 420 registrazioni; fino ad allora parla la voce del dispositivo.
+  Non provati: TV vere, Chromecast, AirPlay, iPhone.

@@ -344,7 +344,7 @@ test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e 
   const st = stato({ tv: 1 });
   st.table.phase = 'partita';
   assert.deepEqual(voci(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv', oggi: new Date(2026, 5, 1) })),
-    ['regole:Regole', 'invita:Invita', 'Reazioni sulla TV', 'interrompi:Interrompi la partita', 'Conferma la carta', 'Suoni', 'Il tuo mazzo', 'esci:Lascia il tavolo'], 'prima «Il tavolo», poi «Questo telefono», «Lascia il tavolo» in fondo (redesign/15)');
+    ['regole:Regole', 'invita:Invita', 'Reazioni sulla TV', 'foglio-voce:Voce', 'interrompi:Interrompi la partita', 'Conferma la carta', 'Suoni', 'Il tuo mazzo', 'esci:Lascia il tavolo'], 'prima «Il tavolo», poi «Questo telefono», «Lascia il tavolo» in fondo (redesign/15)');
   // il gioco e il codice una volta sola, nel titolo (le voci non li ripetono); il codice si legge lettera per lettera
   const titolo = menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' }).match(/<h2 id="menu-tavolo-titolo"[\s\S]*?<\/h2>/)[0];
   assert.match(titolo, /class="titolo-tavolo"><span class="carta[^"]*"[^>]*aria-hidden="true"[\s\S]*?<span>Briscola<\/span><span class="dato dato-codice"><span aria-hidden="true">ABCDE<\/span>/, 'la carta del gioco (solo per l\'occhio), il nome, il codice');

@@ -577,6 +577,7 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'L’estrazione', punti: [
         'I numeri da 1 a 90 escono da soli, uno alla volta.',
+        'Il capotavola sceglie ogni quanti secondi esce un numero e può metterli in pausa.',
         'Sulle cartelle si segnano con il dito. Chi ne salta uno non perde niente: si segna da solo.',
         'Il tabellone serve solo a vedere i numeri usciti: non gioca.',
       ] },
