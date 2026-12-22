@@ -653,7 +653,7 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   con passi e domande affiancati, I tuoi progressi largo con sei traguardi per riga (il menu a sinistra anche qui), le
   leghe al centro. Le 26 partite contro il computer sono state guardate a 1600×900: il tavolo era già largo.
 
-## G31 · 22/12/2026 · I giochi di Natale rinnovati: come decide Desco (sul ramo, da pubblicare con il sì di Sergio)
+## G31 · 22/12/2026 · I giochi di Natale rinnovati: come decide Desco (pubblicato il 22/12)
 
 - **Da dove viene**: Sergio, 22/12: «Voglio giochi con personalità, meccaniche originali ma coerenti». Uno specialista per
   gioco ha proposto, il responsabile di prodotto ha deciso: 89 proposte con il motivo in
@@ -668,7 +668,7 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Il Cucù si gioca sempre a un tavolo rotondo**, sulla TV e sul telefono, con chi viene dopo alla tua destra.
 - **Non trovata, quindi non fatta**: il rientro di un solo eliminato quando il cartaro e l'ultimo finiscono pari.
 
-## G32 · 22/12/2026 · I giochi di Natale sono la porta d'ingresso di desco.games (sul ramo, da pubblicare con il sì di Sergio)
+## G32 · 22/12/2026 · I giochi di Natale sono la porta d'ingresso di desco.games (pubblicato il 22/12)
 
 - **Da dove viene**: Sergio, 22/12: «Adesso voglio che i giochi di Natale diventino il contenuto principale e il punto di
   ingresso di desco.games». Rapporto completo: `docs/gaming-hub/sito-natale.md`.

@@ -408,7 +408,8 @@ button.bt.entra-codice { width: auto; padding: 0 var(--spazio-2); gap: .5rem; }
 .gioco-livello[data-livello="facile"] { color: var(--ok); }
 .gioco { position: relative; }
 /* etichetta dalla console (backoffice, fase 3): Nuovo, Consigliato, Di stagione */
-.gioco-etichetta { position: absolute; top: .5rem; left: .5rem; padding: .125rem .5rem; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-1)/1.3 var(--font-testi); }
+/* solo quella della locandina: la barra del tavolo (salotto.js) ha la stessa classe senza data-etichetta */
+.gioco-etichetta[data-etichetta] { position: absolute; top: .5rem; left: .5rem; padding: .125rem .5rem; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-1)/1.3 var(--font-testi); }
 .gioco-etichetta[data-etichetta="stagione"] { background: var(--avorio); }
 .timbro ~ .gioco-etichetta { left: 2.5rem; }
 .senza-computer { margin-top: var(--spazio-2); text-align: center; color: var(--testo-2); }

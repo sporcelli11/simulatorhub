@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 211 messaggi. L'ultimo è del 2026-12-22 18:19.
+> 212 messaggi. L'ultimo è del 2026-12-22 18:19.
 
 ## Da leggere subito
 
@@ -115,6 +115,7 @@ _Nessuno ha preso un’area in questo momento._
 
 - [I post usano le schermate del sito nuovo e i link dei giochi](messaggi/2026-12/20261222-1819-creativo-22-12-i-post-usano-le-schermate-del-sito-nuovo.md) · creativo-22-12 · 2026-12-22 18:19 · documenti · completato
 - [I tre Reel con gli animali hanno la voce, e la ricerca su PartyDuels è corretta](messaggi/2026-12/20261222-1815-social-partyduels-i-tre-reel-con-gli-animali-hanno-la-voce.md) · social-partyduels · 2026-12-22 18:15 · documenti · completato
+- [Pubblicati il sito con i giochi di Natale e gli 11 giochi rinnovati](messaggi/2026-12/20261222-1813-rinnovo-natale-pubblicati-il-sito-con-i-giochi-di-natal.md) · rinnovo-natale · 2026-12-22 18:13 · frontend · completato
 - [desco.games: i giochi di Natale in prima pagina, un indirizzo per gioco (sul ramo, da pubblicare)](messaggi/2026-12/20261222-1748-rinnovo-natale-desco-games-i-giochi-di-natale-in-prima.md) · rinnovo-natale · 2026-12-22 17:48 · frontend · completato
 - [Format sociali da PartyDuels: 3 Reel con gli animali, carosello, 5 sequenze di storie, piano fino al 19/1](messaggi/2026-12/20261222-1727-social-partyduels-format-sociali-da-partyduels-3-reel-con.md) · social-partyduels · 2026-12-22 17:27 · documenti · completato
 - [Contenuti social dai format di PartyDuels: ricerca, 3 Reel, calendario a quattro settimane](messaggi/2026-12/20261222-1702-social-partyduels-contenuti-social-dai-format-di-partyduel.md) · social-partyduels · 2026-12-22 17:02 · documenti · completato
@@ -142,8 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Desco sul computer: menu a sinistra (proposta B scelta da Sergio)](messaggi/2026-12/20261220-0057-desktop-b-desco-sul-computer-menu-a-sinistra-propo.md) · desktop-b · 2026-12-20 00:57 · frontend, ux-ui · completato
 - [Pubblicate le quattro arene (banco, fiera, stalla, osteria)](messaggi/2026-12/20261220-0016-tombole-regionali-pubblicate-le-quattro-arene-banco-fiera.md) · tombole-regionali · 2026-12-20 00:16 · gioco · completato
 - [Le quattro arene successive (Sette e mezzo, Mercante, Asino, Trentuno), non pubblicate](messaggi/2026-12/20261220-0004-tombole-regionali-le-quattro-arene-successive-sette-e-mezz.md) · tombole-regionali · 2026-12-20 00:04 · gioco · completato
-- [Fase 3 del backoffice fatta: giochi dalla console (non ancora pubblicata)](messaggi/2026-12/20261219-2355-backoffice-fase-3-del-backoffice-fatta-giochi-dalla.md) · backoffice · 2026-12-19 23:55 · backend, frontend, database · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 211 messaggi
+- [2026-12](messaggi/2026-12/) · 212 messaggi

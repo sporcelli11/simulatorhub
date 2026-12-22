@@ -25,10 +25,14 @@
        Senza async: deve girare prima di main.js (con async, alla prima visita arrivava dopo e /api/stato partiva due
        volte); è piccolo, e main.js e gli stili si scaricano lo stesso nel frattempo -->
   <script src="/presto.js"></script>
+  <!-- se gli stili non arrivano (una pubblicazione a metà) si vede «Desco si sta aggiornando» e non la pagina senza
+       grafica: quando arrivano, componenti.css rovescia queste due regole. La pagina si ripara da sola (presto.js) -->
+  <style>#app, #semi-statici { visibility: hidden; } #aggiorna { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 99; padding: 30vh 24px 0; background: #0E5A4F; color: #FFFDF8; font: 600 20px/1.4 "Trebuchet MS", sans-serif; text-align: center; } #aggiorna b { display: block; margin-bottom: 8px; font-size: 28px; line-height: 1.2; }</style>
   <link rel="stylesheet" href="./src/hub.css">
 </head>
 <body>
   <div id="app"></div>
+  <div id="aggiorna" role="status" data-nosnippet><b>Desco si sta aggiornando</b>La pagina torna da sola tra pochi secondi.</div>
   <noscript>Per giocare devi attivare JavaScript nel browser.</noscript>
   <!-- browser troppo vecchi: un avviso al posto della pagina bianca (classici, prima di main.js; file e non script
        nella pagina per la Content-Security-Policy di apps/public/_headers) -->

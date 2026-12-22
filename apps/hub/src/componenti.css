@@ -340,3 +340,9 @@ body[data-pagina="telefono"] .toast { top: calc(4rem + env(safe-area-inset-top))
 .foglio-opinione .nota { margin: var(--spazio-2) 0 0; font-size: var(--fs-1); }
 .foglio-opinione .opinione-azioni { display: flex; flex-direction: column; gap: var(--spazio-1); margin-top: var(--spazio-3); }
 .foglio-opinione .opinione-azioni .bt[disabled] { opacity: .5; }
+
+/* gli stili sono arrivati: la pagina si vede e l'avviso «Desco si sta aggiornando» (index.html) no; torna solo se manca il
+   programma (classe aggiorna, apps/public/presto.js) */
+#app, #semi-statici { visibility: visible; }
+#aggiorna { display: none; }
+html.aggiorna #aggiorna { display: block; }
