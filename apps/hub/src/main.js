@@ -1124,6 +1124,10 @@ addEventListener('resize', () => { adattaBarra(); adattaColonne(app); adattaFine
 if (!vecchio) enter(route());
 if (!vecchio) ritornoAccesso();   // G26: di ritorno da Google o Apple (conto.js)
 
+// le altre due partite della testata si scaricano quando la pagina è pronta (locandine.css, .altre-foto)
+const altreFoto = () => setTimeout(() => document.documentElement.classList.add('altre-foto'), 1500);
+if (document.readyState === 'complete') altreFoto(); else window.addEventListener('load', altreFoto, { once: true });
+
 // Senza rete dopo la prima visita (fase 6 della roadmap): il service worker (dist/sw.js, dal modello apps/hub/sw.modello.js)
 // tiene la pagina e i suoi file. Non sul ricevitore Cast né dove il browser non lo sa fare (le TV vecchie).
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && !/[?&]ricevitore=/.test(location.search)){

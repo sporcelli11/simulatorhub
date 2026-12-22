@@ -127,7 +127,10 @@ nuova riparte da lì:
 `test/games/<id>.test.mjs`; poi una riga in `games/index.js`, `games/catalog.js`, nella mappa `UI` di
 `apps/hub/src/main.js`, in `GIOCHI` di `test/table/sigillo.test.mjs` e, se il gioco ha carte da mostrare nel foglio
 «Controlla la partita», in `games/carte-date.js`; il suo giro di prova in `games/prove.js` («Fai un giro di prova»,
-`apps/hub/src/prova.js`). Modello: `games/briscola/`. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
+`apps/hub/src/prova.js`). Modello: `games/briscola/`. Il gioco ha da solo il suo indirizzo (`desco.games/<id>`,
+`games/indirizzi.js`; la pagina la scrive `pagine.js` nella build): servono le due schermate vere e l'anteprima del link
+(`tools/e2e/foto-sito.mjs`, poi `HA_FOTO` in `apps/hub/src/foto.js`); un gioco di Natale ha anche la frase `breve` nel
+catalogo e la sua scena in `apps/hub/src/locandine.js`. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
 l'azione, avvio della mano, scene in fila che non coprono ciò che serve, mai carte private: regole e strumenti in
 `docs/gaming-hub/redesign/13-movimento-e-feedback.md` §12; i pezzi, i dadi e i numeri che servono portano
 `data-evita`) e si guarda nel film della TV (`FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs <id>`). Un gioco di Natale può avere la sua **arena** intorno
@@ -163,6 +166,7 @@ npm test          # prove (node:test)
 npm run build     # pagine in dist/
 npm run e2e:hub   # TV e telefoni simulati in Chromium, screenshot in tools/e2e/out/
 npm run e2e:giochi # ogni gioco acceso, dal menu alla partita con TV, telefoni e computer
+npm run e2e:sito  # indirizzi, collegamenti e percorsi di chi arriva sul sito
 npm run e2e:prova # ogni giro di prova su telefono, telefono piccolo e computer
 npm run dev       # sito in locale su http://127.0.0.1:8787
 ```

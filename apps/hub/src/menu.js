@@ -287,7 +287,7 @@ function menuGioco(id){
       <p class="errore" role="alert" hidden></p></aside>`
     : `<aside class="modi-pannello"><p class="modo-nota">${stato('in-arrivo')}</p></aside>`;
   const chi = g.solo ? null : { ico: g.computer ? 'bot' : 'persone', valore: g.computer ? 'Anche da soli' : 'Solo in gruppo' };
-  const foto = ready && HA_FOTO.has(id) ? `<figure class="scheda-foto" data-gioco="${g.id}"><span class="foto-tv">${fotoTV(id, { alt: `La TV durante una partita: ${g.name}.` })}</span><span class="foto-tel">${fotoTel(id, { alt: 'Il telefono di chi gioca, nella stessa partita.' })}</span>
+  const foto = ready && HA_FOTO.has(id) ? `<figure class="scheda-foto" data-gioco="${g.id}"><span class="foto-tv">${fotoTV(id, { subito: true, alt: `La TV durante una partita: ${g.name}.` })}</span><span class="foto-tel">${fotoTel(id, { alt: 'Il telefono di chi gioca, nella stessa partita.' })}</span>
       <figcaption>Una partita vera: il tavolo sulla TV e il telefono di chi gioca.</figcaption></figure>` : '';
   const vicini = giochiDi(g.categoria).filter((x) => x.stato === 'gioca' && x.id !== id);
   const da = Math.max(0, vicini.findIndex((x) => x.ordine > g.ordine)), altri = [...vicini.slice(da), ...vicini.slice(0, da)].slice(0, 4);

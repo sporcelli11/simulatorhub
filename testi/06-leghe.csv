@@ -19,7 +19,7 @@
 06-leghe#f9ce5430,Leghe,titolo,Che cos’è,,titolo: al massimo 3 parole
 06-leghe#fbb5378e,Leghe,frase,Una classifica solo vostra.,,
 06-leghe#f67e7b9b,Leghe,etichetta,Tra amici,,
-06-leghe#bb6ab86f,Leghe,frase,"Basta un codice, senza account. Fino a {1} persone.",,Lascia {1}: il programma ci mette un valore. {1} = LEGA_LIMITI.membri
+06-leghe#57b573b7,Leghe,frase,"Si entra con un codice, senza account. Fino a {1} persone.",,Lascia {1}: il programma ci mette un valore. {1} = LEGA_LIMITI.membri
 06-leghe#24cf5e9c,Leghe,etichetta,I vostri giochi,,
 06-leghe#02084c8f,Leghe,frase,Li sceglie chi crea la lega.,,
 06-leghe#3ee3ad09,Leghe,frase,Da una serata a tre mesi,,
@@ -30,7 +30,7 @@
 06-leghe#c1a3b92f,Leghe,etichetta,Manda il codice,,
 06-leghe#6e92265d,Leghe,frase,Gli amici entrano con un nome.,,
 06-leghe#1e4dac45,Leghe,frase,Giocate per la lega,,
-06-leghe#f864f11b,Leghe,frase,A fine partita arrivano i punti.,,
+06-leghe#de9016fa,Leghe,frase,Chi apre il tavolo usa il suo account. A fine partita arrivano i punti.,,
 06-leghe#ea8ee6a6,Leghe,titolo,Che cosa ci fai,,titolo: al massimo 3 parole
 06-leghe#68031d53,Leghe,frase,Vince chi fa più punti.,,
 06-leghe#0613050c,Leghe,frase,Ognuno gioca una volta contro tutti gli altri.,,

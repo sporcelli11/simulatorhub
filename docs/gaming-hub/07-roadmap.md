@@ -26,7 +26,8 @@ Fuori dalle fasi, dalla fascia 2 del catalogo (`02-catalogo.md` §4.2) si giocan
 
 Il **22/12/2026** gli 11 giochi di Natale sono stati rinnovati (Cucù rotondo con il Morto, tempi tenuti dal tavolo,
 regolamenti con un nome, scene nuove sulla TV): `rinnovo/rapporto.md`. L0-L1; aspetta il sì di Sergio per la pubblicazione e
-poi la prova con telefoni e TV veri (PRD-25, PRD-26).
+poi la prova con telefoni e TV veri (PRD-25, PRD-26). Lo stesso giorno il sito li ha messi in prima pagina, con un
+indirizzo per ogni gioco: `sito-natale.md`; il prossimo guadagno è dividere il codice dei giochi (§H).
 
 Il più piccolo insieme che dimostra il valore è la somma delle fasi 0-2: **c'è già**, manca la prova con telefoni e
 TV veri. Prossimo passo consigliato: provarlo in casa (fase 2, L2) e intanto costruire il pacchetto delle feste.

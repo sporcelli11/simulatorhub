@@ -10,7 +10,7 @@
 09-altre-schermate#62297484,Altro · abbina,frase,Il codice non arriva. Riprovo tra poco.,,
 09-altre-schermate#01e6e476,Altro · abbina,etichetta,Codice della TV: {1},,Lascia {1}: il programma ci mette un valore. {1} = c.split('').join(' ')
 09-altre-schermate#30ec6684,Altro · abbina,frase,Il codice arriva tra un momento.,,
-09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,compare 2 volte
+09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,compare 3 volte
 09-altre-schermate#cf375f17,Altro · abbina,titolo,Collega questa TV,,titolo: al massimo 3 parole
 09-altre-schermate#7b5a18eb,Altro · abbina,frase,"Sul telefono di chi ha aperto il tavolo tocca «Collega la TV», poi «La TV mostra un codice?», e scrivi questo codice.",,
 09-altre-schermate#e31c5723,Altro · abbina,voce per lettore di schermo,Codice QR per collegare la TV,,"si sente, non si vede: parole intere, niente sigle"
@@ -40,16 +40,23 @@
 09-altre-schermate#9e309749,Altro · lato,etichetta,In due,,
 09-altre-schermate#29321141,Altro · lato,etichetta,In tanti,,
 09-altre-schermate#7153f16c,Altro · lato,etichetta,Veloci,,
-09-altre-schermate#651f0f8d,Altro · lato,etichetta,I tuoi progressi,,
+09-altre-schermate#651f0f8d,Altro · lato,etichetta,I tuoi progressi,,compare 2 volte
 09-altre-schermate#7a92f3b7,Altro · lato,voce per lettore di schermo,Menu di Desco,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#50b307c4,Altro · lato,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#a46c4d06,Altro · lato,voce per lettore di schermo,Pagine,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#3ad7b39e,Altro · lato,etichetta,Scegli per,,
 09-altre-schermate#b44892b7,Altro · lato,etichetta,Tu,,compare 3 volte
 09-altre-schermate#2a050b31,Altro · lato,etichetta,Inizio,,
-09-altre-schermate#6125bae0,Altro · lato,etichetta,Tutti i giochi,,
-09-altre-schermate#4ea83533,Altro · lato,etichetta,Leghe tra amici,,
-09-altre-schermate#50cba09d,Altro · lato,etichetta,Come funziona,,
+09-altre-schermate#6125bae0,Altro · lato,etichetta,Tutti i giochi,,compare 2 volte
+09-altre-schermate#4ea83533,Altro · lato,etichetta,Leghe tra amici,,compare 2 volte
+09-altre-schermate#50cba09d,Altro · lato,etichetta,Come funziona,,compare 2 volte
+09-altre-schermate#0ce8b9a2,Altro · locandine,frase,Cucù!,,
+09-altre-schermate#99931d78,Altro · locandine,etichetta,castello,,
+09-altre-schermate#91b91719,Altro · locandine,etichetta,fenicottero,,
+09-altre-schermate#60dda1c4,Altro · locandine,etichetta,gondola,,
+09-altre-schermate#8a59f05f,Altro · locandine,etichetta,Bianca,,
+09-altre-schermate#030aa754,Altro · locandine,etichetta,bussola,,
+09-altre-schermate#9f5f2cc6,Altro · locandine,etichetta,Bari,,
 09-altre-schermate#59aedb4d,Altro · opinione,titolo,Com’è andata{1}?,,Lascia {1}: il programma ci mette un valore. {1} = g ? ` la partita a ${g.name}` : '' | titolo: al massimo 3 parole
 09-altre-schermate#f4d63dee,Altro · opinione,voce per lettore di schermo,Com’è andata,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#99fbd6db,Altro · opinione,etichetta,Bene,,
@@ -172,5 +179,21 @@
 09-altre-schermate#79b34245,Altro · termini,frase,"Se non ci riusciamo e tu usi Desco come consumatore, il giudice è quello del luogo in cui vivi.",,
 09-altre-schermate#1afd65f4,Altro · termini,titolo,Contatti,,titolo: al massimo 3 parole
 09-altre-schermate#392c8c75,Altro · termini,frase,"Per domande, segnalazioni, richieste sui tuoi dati e problemi con l’account scrivi a privacy@desco.games.",,
+09-altre-schermate#55ca1885,Altro · titoli,frase,"Desco · Giochi di Natale e di carte, in famiglia e con gli amici",,
+09-altre-schermate#e0c9d7c9,Altro · titoli,frase,"Tombola, Cucù, Mercante in fiera e altri giochi di Natale e di carte, dal browser. Ognuno gioca dal suo telefono e il tavolo è sulla TV.",,
+09-altre-schermate#31e634ba,Altro · titoli,frase,Giochi di Natale da fare in famiglia e con gli amici · Desco,,
+09-altre-schermate#cc11728b,Altro · titoli,frase,"{1} giochi delle feste, dalla Tombola al Cavadduzzu siciliano. Ognuno gioca dal suo telefono, il tavolo è sulla TV e si gioca anche a distanza.",,Lascia {1}: il programma ci mette un valore. {1} = giochiDi('natale').filter((g) => g.stato === 'gioca').length
+09-altre-schermate#eb662e87,Altro · titoli,etichetta,{1} online · Desco,,Lascia {1}: il programma ci mette un valore. {1} = g.name
+09-altre-schermate#e7a36305,Altro · titoli,frase,"{1} online, contro un amico o il computer · Desco",,Lascia {1}: il programma ci mette un valore. {1} = g.name
+09-altre-schermate#e2292cf2,Altro · titoli,frase,"{1} online, in famiglia e con gli amici · Desco",,Lascia {1}: il programma ci mette un valore. {1} = g.name
+09-altre-schermate#97ae2cf7,Altro · titoli,frase,{1} Si gioca {2}{3}. Una partita dura {4}.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = g.tagline · {2} = quanti · {3} = g.computer ? ', anche contro il computer' : '' · {4} = durataTesto(g, true)"
+09-altre-schermate#3b4e0cae,Altro · titoli,frase,", anche contro il computer",,
+09-altre-schermate#49044a17,Altro · titoli,etichetta,Entra al tavolo,,
+09-altre-schermate#20c8e5a2,Altro · titoli,etichetta,Il tuo mazzo,,
+09-altre-schermate#98745f5d,Altro · titoli,etichetta,Accedi,,
+09-altre-schermate#42303f6b,Altro · titoli,etichetta,Registrati,,
+09-altre-schermate#afedc6c9,Altro · titoli,etichetta,Profilo,,
+09-altre-schermate#018ce8f6,Altro · titoli,etichetta,Regole: {1} · Desco,,Lascia {1}: il programma ci mette un valore. {1} = g.name
+09-altre-schermate#f00f1ead,Altro · titoli,etichetta,{1} · Desco,,Lascia {1}: il programma ci mette un valore. {1} = PAGINE[r.view]
 09-altre-schermate#53848d73,Altro · tovaglie,etichetta,Tovaglia,,compare 3 volte
 09-altre-schermate#3efd4a8c,Altro · tovaglie,frase,"La vedono tutti, anche sulla TV.",,

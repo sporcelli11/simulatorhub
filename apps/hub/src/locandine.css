@@ -78,12 +78,15 @@
 .eroe-asinello { position: absolute; z-index: 2; bottom: -.25rem; left: -.125rem; width: 5rem; height: 5.75rem; }
 .eroe-oca { position: absolute; z-index: 0; display: none; }
 .eroe-scena svg { display: block; width: 100%; height: 100%; }
-/* le tre partite si danno il cambio: solo opacità */
-.es-1, .es-2 { opacity: 0; }
+/* le tre partite si danno il cambio: solo opacità. La seconda e la terza si scaricano solo quando la pagina è già pronta
+   (.altre-foto, main.js): su una rete lenta toglievano banda al gioco. La prima parte già visibile (ritardo negativo) */
+.es-1, .es-2 { display: none; opacity: 0; }
+.altre-foto .es-1, .altre-foto .es-2 { display: block; }
+@media (prefers-reduced-motion: reduce) { .altre-foto .es-1, .altre-foto .es-2 { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .eroe-schermo .es { animation: es-cambio 15s infinite both; }
-  .eroe-schermo .es-1 { animation-delay: 5s; }
-  .eroe-schermo .es-2 { animation-delay: 10s; }
+  .altre-foto .eroe-schermo .es { animation: es-cambio 15s -1s infinite both; }
+  .altre-foto .eroe-schermo .es-1 { animation-delay: 4s; }
+  .altre-foto .eroe-schermo .es-2 { animation-delay: 9s; }
   .eroe-asinello svg { animation: es-sbuca 7s ease-in-out infinite; }
 }
 @keyframes es-cambio { 0% { opacity: 0; } 4%, 33.3% { opacity: 1; } 37.3%, 100% { opacity: 0; } }

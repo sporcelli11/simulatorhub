@@ -44,7 +44,7 @@ passo fino al passo 10; i passi successivi sono riassunti qui e nei diari dei pa
 - **Desco**: giochi di carte e da tavolo tradizionali italiani sul web. Il **telefono è la mano privata**, la **TV
   (o il computer) è il tavolo**. Tre modi: con la TV, ognuno dal suo telefono, da solo contro il computer. Senza
   account e senza installare niente. 11 giochi: Classici (Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40,
-  Burraco) sempre prima dei giochi di Natale (Tombola, Sette e mezzo, Cucù, Mercante in rete).
+  Burraco) e di Natale (Tombola, Sette e mezzo, Cucù, Mercante in rete); nelle feste il Natale viene prima (G32).
 - **Sito**: https://simulatorhub.s-porcelli.workers.dev — il ramo `claude/vibrant-cerf-nvguw5` **pubblica da solo a
   ogni push** (Cloudflare Workers + Durable Object `Table`): mai push con prove rosse.
 - **Architettura**: pagine Vite (`apps/hub`), motori dei giochi in `games/<id>/rules.js` (contratto in
@@ -3179,3 +3179,10 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   mossa. Partite salvate prima di oggi: `riprendiDaSola`. Due revisioni indipendenti, difetti P0/P1 chiusi. **Non pubblicato:
   serve il sì di Sergio**; si pubblica senza tavoli aperti. Non verificato su telefoni, TV e iPhone veri. Da rifare dopo la
   pubblicazione: i video di Tombola, Cavadduzzu e Cucù.
+
+- Passo 155 (22/12, sera). **desco.games: i giochi di Natale in prima pagina** (richiesta di Sergio, G32). Rapporto:
+  `docs/gaming-hub/sito-natale.md`. Testata con partite vere, una locandina per gioco (`locandine.js`), tre passi «Come
+  funziona», un catalogo solo, un indirizzo per gioco (`desco.games/tombola`, `games/indirizzi.js`) con pagina scritta dalla
+  build (`pagine.js`), titoli, anteprime, sitemap; prova nuova `npm run e2e:sito`. Su una rete lenta il primo contenuto
+  arriva un secondo prima e l'app risponde un secondo dopo. **Non pubblicato: serve il sì di Sergio**, insieme al passo 154.
+  Non verificato su telefoni, iPhone e TV veri; `csp-prova` ha i passi del tavolo da rifare.
