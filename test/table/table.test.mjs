@@ -252,7 +252,7 @@ test('tavolo: tombola contro il computer (studio «Dove e contro chi», 07/12): 
   assert.ok((await send(table, atts[0], { t: 'via' })).ok);
   assert.equal(table.seats[0], atts[0].id, 'Anna al posto 0: tiene il banco');
   assert.equal(table.botAt ?? null, null, 'il computer non ha mosse da fare');
-  while (table.phase === 'partita') await send(table, atts[0], { t: 'mossa', action: { type: 'estrai' } });
+  for (let now = 0, k = 0; table.phase === 'partita' && k < 2000; k++){ now = Math.max(now + 1, wakeAt(table) ?? 0); tick(table, { games, now }); }   // i numeri escono da soli
   assert.equal(table.phase, 'fine');
 });
 
@@ -278,7 +278,7 @@ test('tavolo: tombola a più giocatori; il capotavola tiene il banco', async () 
   assert.equal(stateFor(table, atts[3], { games }).view.cards.length, 3);
   assert.equal(stateFor(table, { role: 'tv' }, { games }).view.cards, undefined);
   assert.equal((await send(table, atts[2], { t: 'mossa', action: { type: 'estrai' } })).ok, false);
-  while (table.phase === 'partita') await send(table, atts[0], { t: 'mossa', action: { type: 'estrai' } });
+  for (let now = 0, k = 0; table.phase === 'partita' && k < 2000; k++){ now = Math.max(now + 1, wakeAt(table) ?? 0); tick(table, { games, now }); }   // i numeri escono da soli
   assert.ok(stateFor(table, { role: 'tv' }, { games }).status.result.winners.length >= 1);
 });
 

@@ -327,19 +327,23 @@ const tavoloVuoto = (st) => !!st?.me?.capo && st.table.phase === 'salotto' && !s
 const catalogo = () => '#/gioca';
 
 // ---------- tavolo: comune ----------
-/** I suoni di uno stato disegnato (suoni.js): la nota di fine partita, una volta, sul telefono; sulla TV la voce che legge il
- *  numero della Tombola appena uscito. Mai sul primo stato dopo il collegamento: chi apre la pagina non ha visto cambiare niente. */
-const visto = { fase: undefined, ultimo: undefined };
+/** I suoni di uno stato disegnato (suoni.js): la nota di fine partita, una volta, sul telefono; sulla TV la voce che chiama il
+ *  numero della Tombola appena uscito e i premi. Mai sul primo stato dopo il collegamento: chi apre la pagina non ha visto cambiare niente. */
+const visto = { fase: undefined, st: null };
 function suoniDelloStato(st){
-  const tel = route().page === 'telefono', fase = st.table.phase, ultimo = st.view?.last ?? null;
+  const tel = route().page === 'telefono', fase = st.table.phase;
   if (visto.fase !== undefined && visto.fase !== 'fine' && fase === 'fine'){
     if (tel) suona('fine', suoni);
     // i semi cadono sulla TV e sul telefono di chi ha vinto, una volta (festa.js)
     const vincono = postiVincitori(st);
     if (vincono.length && (!tel || vincono.includes(st.me?.seat))) coriandoli({ pezzi: tel ? 14 : 24 });
   }
-  if (!tel && st.table.game === 'tombola' && visto.ultimo !== undefined && ultimo != null && ultimo !== visto.ultimo && voce()) leggi(ultimo);
-  visto.fase = fase; visto.ultimo = ultimo;
+  // la Tombola dice che cosa è cambiato: il numero con la sua figura, chi l'ha scelto, i premi (games/tombola/ui.js, annuncio)
+  if (!tel && st.table.game === 'tombola' && visto.st?.table.game === 'tombola' && voce()){
+    const frase = tombolaUI.annuncio(st, visto.st);
+    if (frase) leggi(frase);
+  }
+  visto.fase = fase; visto.st = st;
 }
 /** Uno stato (o un fotogramma) della coda diventa quello sullo schermo (coda.js). */
 function mostra(st){
