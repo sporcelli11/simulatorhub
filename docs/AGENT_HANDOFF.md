@@ -3344,3 +3344,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `microsoft` in `METODI_ACCESSO` e in `ACCESSI`, segreti `MICROSOFT_CLIENT_ID` e `MICROSOFT_CLIENT_SECRET`, tenant
   «common» (account personali e di lavoro), niente foto. L'email di Microsoft spesso non risulta confermata: vale come
   Facebook (link di conferma, nessun collegamento da solo). Nascosto finché mancano le chiavi. Non provato con Microsoft vero.
+- Passo 167 (23/12 notte). **Iubenda aggiornata** (sito 4806632, con il connettore collegato da Sergio): aggiunti «Google
+  OAuth», «Windows Live Connect» (è l'accesso con Microsoft: nel catalogo c'è solo questo nome vecchio) e «Cloudflare Web
+  Analytics». Visti sull'informativa pubblica. Web Analytics non compare nella cookie policy perché non usa cookie. Per
+  Facebook la voce «Facebook Oauth» chiede un piano superiore a Essentials.
