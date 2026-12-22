@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 197 messaggi. L'ultimo è del 2026-12-22 10:15.
+> 198 messaggi. L'ultimo è del 2026-12-22 10:15.
 
 ## Da leggere subito
 
@@ -114,6 +114,7 @@ _Nessuno ha preso un’area in questo momento._
 
 - [Pubblicato: estrazioni da sole e attesa di 3 minuti](messaggi/2026-12/20261222-1015-sblocca-giochi-pubblicato-estrazioni-da-sole-e-attesa-d.md) · sblocca-giochi · 2026-12-22 10:15 · gioco, prove · completato
 - [Estrazioni da sole, attesa di 3 minuti, Cavadduzzu sul telefono](messaggi/2026-12/20261220-2352-sblocca-giochi-estrazioni-da-sole-attesa-di-3-minuti-ca.md) · sblocca-giochi · 2026-12-20 23:52 · gioco, backend, ux-ui · completato
+- [Quiz delle feste: categorie, tempo per rispondere, punti per la velocità, spareggio](messaggi/2026-12/20261220-2343-quiz-feste-quiz-delle-feste-categorie-tempo-per-ris.md) · quiz-feste · 2026-12-20 23:43 · gioco, testi · completato
 - [«Collega la TV» trasmette subito con Chromecast; il codice della TV diventa una strada in più](messaggi/2026-12/20261220-2324-collega-tv-cast-collega-la-tv-trasmette-subito-con-chrom.md) · collega-tv-cast · 2026-12-20 23:24 · frontend · completato
 - [Desco sul computer: tutte le pagine (G30, seconda parte)](messaggi/2026-12/20261220-1340-desco-desktop-desco-sul-computer-tutte-le-pagine-g30-s.md) · desco-desktop · 2026-12-20 13:40 · frontend, ux-ui · completato
 - [Opinioni a fine partita: fatte sul ramo, da pubblicare con il sì di Sergio](messaggi/2026-12/20261220-1131-backoffice-opinioni-a-fine-partita-fatte-sul-ramo-d.md) · backoffice · 2026-12-20 11:31 · prodotto · completato
@@ -141,8 +142,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Smorfia nella Tombola, il Morto e il Mamone nel Cucù: pubblicati](messaggi/2026-12/20261219-2002-tombole-regionali-smorfia-nella-tombola-il-morto-e-il-mamo.md) · tombole-regionali · 2026-12-19 20:02 · gioco, testi · completato
 - [Smorfia nella Tombola, il Morto e il Mamone nel Cucù (sul ramo, non pubblicati)](messaggi/2026-12/20261219-1846-tombole-regionali-smorfia-nella-tombola-il-morto-e-il-mamo.md) · tombole-regionali · 2026-12-19 18:46 · gioco, testi · completato
 - [Backoffice fase 2: statistiche nella console dai contatori del sito e dal database](messaggi/2026-12/20261219-1828-backoffice-backoffice-fase-2-statistiche-nella-cons.md) · backoffice · 2026-12-19 18:28 · backend, frontend · completato
-- [Tombole regionali: ricerca fatta, si aspetta la scelta di Sergio](messaggi/2026-12/20261219-1827-tombole-regionali-tombole-regionali-ricerca-fatta-si-aspet.md) · tombole-regionali · 2026-12-19 18:27 · gioco, prodotto · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 197 messaggi
+- [2026-12](messaggi/2026-12/) · 198 messaggi

@@ -1,31 +1,41 @@
 ﻿id,dove,tipo,testo,nuovo,note
-30-regole-quiz#87d5a084,Regole · Quiz delle feste,regola da ricordare,Si risponde una volta sola: la risposta non si cambia.,,
+30-regole-quiz#285f7194,Regole · Quiz delle feste,regola da ricordare,Si risponde una volta sola: la risposta non si cambia. Chi risponde giusto per primo prende più punti.,,
 30-regole-quiz#1aae76d3,Regole · Quiz delle feste,passo con l’icona,La TV mostra una domanda e 4 risposte. Una sola è giusta.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
-30-regole-quiz#0b2684a4,Regole · Quiz delle feste,passo con l’icona,Ognuno risponde dal telefono. Gli altri vedono solo che ha risposto.,,"passo in vista: una riga, al massimo 13 parole"
-30-regole-quiz#4f95dfff,Regole · Quiz delle feste,passo con l’icona,Quando hanno risposto tutti si scopre la risposta giusta.,,"passo in vista: una riga, al massimo 13 parole"
-30-regole-quiz#08e918a6,Regole · Quiz delle feste,passo con l’icona,Ogni risposta giusta vale 1 punto.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
-30-regole-quiz#fc4d1dc6,Regole · Quiz delle feste,passo con l’icona,Dopo l’ultima domanda vince chi ha più punti.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
-30-regole-quiz#b2cfc02d,Regole · Quiz delle feste,voce della tabellina,Risposta giusta,,poche parole: sta sotto un disegno piccolo
+30-regole-quiz#6ca9f4ac,Regole · Quiz delle feste,passo con l’icona,Ognuno risponde dal telefono prima che finisca il tempo.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-quiz#4410b259,Regole · Quiz delle feste,passo con l’icona,Finito il tempo si scopre la risposta giusta.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-quiz#4dbff4e0,Regole · Quiz delle feste,passo con l’icona,"La prima risposta giusta vale 3 punti, la seconda 2, le altre 1.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-quiz#fca0b6fd,Regole · Quiz delle feste,passo con l’icona,"Vince chi ha più punti. Se c’è un pari, si fa lo spareggio.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-quiz#9bc5c608,Regole · Quiz delle feste,voce della tabellina,Prima risposta giusta,,poche parole: sta sotto un disegno piccolo
+30-regole-quiz#a0a65b9e,Regole · Quiz delle feste,voce della tabellina,Seconda risposta giusta,,poche parole: sta sotto un disegno piccolo
+30-regole-quiz#48c8d100,Regole · Quiz delle feste,voce della tabellina,Altre risposte giuste,,poche parole: sta sotto un disegno piccolo
 30-regole-quiz#f208ef20,Regole · Quiz delle feste,voce della tabellina,Risposta sbagliata,,poche parole: sta sotto un disegno piccolo
 30-regole-quiz#85eac0a6,Regole · Quiz delle feste,voce della tabellina,Nessuna risposta,,poche parole: sta sotto un disegno piccolo
-30-regole-quiz#9447bb81,Regole · Quiz delle feste,regola,Ognuno sceglie la risposta dal telefono. Gli altri vedono solo che ha risposto.,,regola: circa 20 parole al massimo
-30-regole-quiz#4df56299,Regole · Quiz delle feste,regola,Quando hanno risposto tutti si scopre la risposta giusta: vale 1 punto. Vince chi ha più punti.,,regola: circa 20 parole al massimo
+30-regole-quiz#0523abaa,Regole · Quiz delle feste,regola,"Ognuno sceglie la risposta dal telefono, prima che finisca il tempo. Gli altri vedono solo che ha risposto.",,regola: circa 20 parole al massimo
+30-regole-quiz#a712356d,Regole · Quiz delle feste,regola,Si scopre la risposta giusta: chi risponde giusto per primo prende più punti. Vince chi ne ha di più.,,regola: circa 20 parole al massimo
 30-regole-quiz#d884b8cc,Regole · Quiz delle feste,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
 30-regole-quiz#37f7a062,Regole · Quiz delle feste,regola,"Possono giocare da 2 a 30 persone, ognuno per sé.",,regola: circa 20 parole al massimo
-30-regole-quiz#628e1b63,Regole · Quiz delle feste,regola,"Le domande sono 10, se non si cambia la regola. Parlano di Natale, Capodanno, Epifania, cucina delle feste, inverno e giochi di carte.",,regola: circa 20 parole al massimo
+30-regole-quiz#399915f2,Regole · Quiz delle feste,regola,"Il capotavola sceglie l’argomento delle domande: feste e santi, cucina, tombola e carte, canzoni e storie, inverno e casa, oppure tutti mescolati.",,regola: circa 20 parole al massimo
+30-regole-quiz#257beae7,Regole · Quiz delle feste,regola,"Le domande sono 10, se non si cambia la regola. Si possono fare anche 15 o 20.",,regola: circa 20 parole al massimo
+30-regole-quiz#7b62df0b,Regole · Quiz delle feste,regola,"Per rispondere ci sono 20 secondi, se non si cambia la regola. Si può scegliere 10, 30 o nessun tempo.",,regola: circa 20 parole al massimo
 30-regole-quiz#9c70f161,Regole · Quiz delle feste,regola,Le domande e l’ordine delle risposte cambiano a ogni partita.,,regola: circa 20 parole al massimo
 30-regole-quiz#5b6522e2,Regole · Quiz delle feste,titolo di regola,La domanda,,titolo: da 1 a 3 parole
-30-regole-quiz#2f6eef80,Regole · Quiz delle feste,regola,La domanda e le 4 risposte compaiono sulla TV e sui telefoni.,,regola: circa 20 parole al massimo
+30-regole-quiz#bf6699cb,Regole · Quiz delle feste,regola,La domanda e le 4 risposte compaiono sulla TV e sui telefoni. Il tempo comincia a scendere.,,regola: circa 20 parole al massimo
 30-regole-quiz#3c2d9199,Regole · Quiz delle feste,regola,Ognuno tocca la sua risposta. Non si cambia.,,regola: circa 20 parole al massimo
-30-regole-quiz#33cbbad9,Regole · Quiz delle feste,regola,"Quando hanno risposto tutti, la risposta giusta si scopre da sola.",,regola: circa 20 parole al massimo
+30-regole-quiz#73486c28,Regole · Quiz delle feste,regola,"Quando hanno risposto tutti, o quando il tempo finisce, la risposta giusta si scopre da sola.",,regola: circa 20 parole al massimo
 30-regole-quiz#d9067a5f,Regole · Quiz delle feste,regola,Il capotavola passa alla domanda dopo.,,regola: circa 20 parole al massimo
-30-regole-quiz#af7c48e3,Regole · Quiz delle feste,regola,"Non c’è un tempo: se qualcuno tarda, il capotavola chiude la domanda.",,regola: circa 20 parole al massimo
+30-regole-quiz#e60b3893,Regole · Quiz delle feste,regola,"Senza tempo, se qualcuno tarda, il capotavola chiude la domanda.",,regola: circa 20 parole al massimo
 30-regole-quiz#429915b8,Regole · Quiz delle feste,regola,Chi non ha risposto non prende punti.,,regola: circa 20 parole al massimo
 30-regole-quiz#2ebc56fd,Regole · Quiz delle feste,titolo di regola,I punti,,titolo: da 1 a 3 parole
-30-regole-quiz#aa50dc69,Regole · Quiz delle feste,regola,Rispondere per primi non dà punti in più.,,regola: circa 20 parole al massimo
+30-regole-quiz#e16d8e3a,Regole · Quiz delle feste,regola,"La prima risposta giusta che arriva al tavolo vale 3 punti, la seconda 2, le altre giuste 1.",,regola: circa 20 parole al massimo
+30-regole-quiz#cb2dce70,Regole · Quiz delle feste,regola,Chi risponde prima ma sbaglia non toglie i punti in più agli altri: conta l’ordine delle risposte giuste.,,regola: circa 20 parole al massimo
 30-regole-quiz#0641ac29,Regole · Quiz delle feste,regola,Una risposta sbagliata non toglie punti.,,regola: circa 20 parole al massimo
-30-regole-quiz#226d7ec9,Regole · Quiz delle feste,titolo di regola,Fine,,titolo: da 1 a 3 parole
-30-regole-quiz#513fb3ca,Regole · Quiz delle feste,regola,"Se i primi sono pari, vincono insieme.",,regola: circa 20 parole al massimo
+30-regole-quiz#3ceee1e0,Regole · Quiz delle feste,regola,"Con la regola «1 punto a tutti», ogni risposta giusta vale 1 punto e la velocità non conta.",,regola: circa 20 parole al massimo
+30-regole-quiz#c98d7589,Regole · Quiz delle feste,titolo di regola,Spareggio,,titolo: da 1 a 3 parole | compare 2 volte
+30-regole-quiz#1ff0ee60,Regole · Quiz delle feste,regola,"Se dopo l’ultima domanda i primi sono pari, c’è una domanda in più. Rispondono solo loro.",,regola: circa 20 parole al massimo
+30-regole-quiz#565948f7,Regole · Quiz delle feste,regola,"Vince chi dà per primo la risposta giusta, e prende 1 punto in più.",,regola: circa 20 parole al massimo
+30-regole-quiz#d440ccfb,Regole · Quiz delle feste,regola,"Se nessuno la indovina, si fa un’altra domanda, fino a 3. Poi vincono insieme.",,regola: circa 20 parole al massimo
+30-regole-quiz#adf4f3e5,Regole · Quiz delle feste,regola,"Senza spareggio, i primi a pari punti vincono insieme.",,regola: circa 20 parole al massimo
 30-regole-quiz#e555ad6a,Regole · Quiz delle feste,parola del gioco,Chiudere la domanda,,
 30-regole-quiz#2d596810,Regole · Quiz delle feste,parola del gioco,il capotavola scopre la risposta giusta senza aspettare chi manca.,,
+30-regole-quiz#f37dcbbb,Regole · Quiz delle feste,parola del gioco,la domanda in più per i primi a pari punti.,,
 30-regole-quiz#25c86f6a,Regole · Quiz delle feste,regola,Quiz,,regola: circa 20 parole al massimo

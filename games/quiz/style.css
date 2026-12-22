@@ -50,11 +50,27 @@
 .qz-piu { flex: none; font: var(--peso-numeri) .95em/1 var(--font-numeri); font-synthesis: none; color: var(--ok); }
 .qz-esito { margin: 0; font: var(--peso-forte) 1em/1.2 var(--font-testi); color: var(--testo-2); }
 
+/* ---- il tempo per rispondere (orologio.js): un numero grande che scende; rosso negli ultimi secondi ---- */
+.qz-tempo { display: inline-flex; align-items: center; gap: .3em; padding: .15em .6em; border-radius: var(--r-pillola); background: var(--incasso); color: var(--testo);
+  font: var(--peso-numeri) var(--fs-4)/1 var(--font-numeri); font-synthesis: none; }
+.qz-tempo .ico { width: .9em; height: .9em; }
+.qz-tempo.qz-poco { background: var(--rosso-errore-700); color: var(--bianco); }
+.qz-tempo.qz-scaduto { opacity: .6; }
+.qz-mano.qz-scaduto .qz-btn { background: var(--incasso); color: var(--testo-2); border-color: transparent; box-shadow: none; }
+/* la velocità: il lampo su chi ha dato per primo la risposta giusta */
+.qz-piu { display: inline-flex; align-items: center; gap: .1em; }
+.qz-piu .ico { width: 1em; height: 1em; color: var(--oro-400); }
+.qz-posto.qz-rapido { border-color: var(--oro-400); }
+.momento .qz-esito-piu { color: var(--ok); }
+.qz-fine-sotto { margin: 0; font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); color: var(--testo-2); text-align: center; }
+
 /* ---- TV ---- */
 .tv .qz { font-size: 1.15em; gap: 2.2vh; padding-bottom: 1vh; }
 .tv .qz-numero { display: none; }                       /* è nella barra in alto */
 .tv .qz-testo { font-size: 2.3em; line-height: 1.12; }
 .tv .qz-chiusa .qz-testo { font-size: 1.7em; }
+.tv .qz-tempo { font-size: 3.2em; }
+.tv .qz-spareggio .qz-posti { font-size: 1.3em; }
 .tv .qz-tanti .qz-posti { font-size: .9em; }
 /* la classifica breve (5 posti al più): nomi sempre scritti e punti grandi, da lontano */
 .tv .qz-classifica, .tv .qz-tanti .qz-classifica { font-size: 1.15em; }
@@ -67,6 +83,7 @@
 .tel .qz { height: auto; gap: 6px; }
 .tel .qz-risposte { display: none; }                    /* sul telefono le risposte sono i pulsanti */
 .tel .qz-testo { font-size: var(--fs-4); line-height: 1.15; }
+.tel .qz-tempo { font-size: var(--fs-3); }
 .tel .qz-posti { font-size: .8125rem; gap: 4px; }
 .tel .qz-posto { padding: 1px 6px 1px 1px; }
 .tel .qz-posto .pedina.avatar { width: 1.5rem; height: 1.5rem; font-size: .8125rem; }

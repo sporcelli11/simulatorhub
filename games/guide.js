@@ -978,49 +978,56 @@ export const GUIDE = Object.freeze({
   // Il quiz non ha un regolamento di tradizione (la voce di Wikipedia non dà regole): qui c'è quello che fa il motore
   // (games/quiz/rules.js). Le domande sono scritte da Desco (games/quiz/domande.js).
   quiz: {
-    chiave: 'Si risponde una volta sola: la risposta non si cambia.',
+    chiave: 'Si risponde una volta sola: la risposta non si cambia. Chi risponde giusto per primo prende più punti.',
     breve: [
       { ico: 'tv', testo: 'La TV mostra una domanda e 4 risposte. Una sola è giusta.' },
-      { ico: 'telefono', testo: 'Ognuno risponde dal telefono. Gli altri vedono solo che ha risposto.' },
-      { ico: 'scopri', testo: 'Quando hanno risposto tutti si scopre la risposta giusta.' },
-      { ico: 'punti', testo: 'Ogni risposta giusta vale 1 punto.' },
-      { ico: 'traguardo', testo: 'Dopo l’ultima domanda vince chi ha più punti.' },
+      { ico: 'telefono', testo: 'Ognuno risponde dal telefono prima che finisca il tempo.' },
+      { ico: 'scopri', testo: 'Finito il tempo si scopre la risposta giusta.' },
+      { ico: 'lampo', testo: 'La prima risposta giusta vale 3 punti, la seconda 2, le altre 1.' },
+      { ico: 'traguardo', testo: 'Vince chi ha più punti. Se c’è un pari, si fa lo spareggio.' },
     ],
     punti: [{ voci: [
-      { nome: 'Risposta giusta', valore: '1' }, { nome: 'Risposta sbagliata', valore: '0' }, { nome: 'Nessuna risposta', valore: '0' },
+      { nome: 'Prima risposta giusta', valore: '3' }, { nome: 'Seconda risposta giusta', valore: '2' }, { nome: 'Altre risposte giuste', valore: '1' },
+      { nome: 'Risposta sbagliata', valore: '0' }, { nome: 'Nessuna risposta', valore: '0' },
     ] }],
     passi: [
       'La TV mostra una domanda e 4 risposte. Una sola è giusta.',
-      'Ognuno sceglie la risposta dal telefono. Gli altri vedono solo che ha risposto.',
-      'Quando hanno risposto tutti si scopre la risposta giusta: vale 1 punto. Vince chi ha più punti.',
+      'Ognuno sceglie la risposta dal telefono, prima che finisca il tempo. Gli altri vedono solo che ha risposto.',
+      'Si scopre la risposta giusta: chi risponde giusto per primo prende più punti. Vince chi ne ha di più.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
         'Possono giocare da 2 a 30 persone, ognuno per sé.',
-        'Le domande sono 10, se non si cambia la regola. Parlano di Natale, Capodanno, Epifania, cucina delle feste, inverno e giochi di carte.',
+        'Il capotavola sceglie l’argomento delle domande: feste e santi, cucina, tombola e carte, canzoni e storie, inverno e casa, oppure tutti mescolati.',
+        'Le domande sono 10, se non si cambia la regola. Si possono fare anche 15 o 20.',
+        'Per rispondere ci sono 20 secondi, se non si cambia la regola. Si può scegliere 10, 30 o nessun tempo.',
         'Le domande e l’ordine delle risposte cambiano a ogni partita.',
       ] },
       { titolo: 'La domanda', passi: [
-        'La domanda e le 4 risposte compaiono sulla TV e sui telefoni.',
+        'La domanda e le 4 risposte compaiono sulla TV e sui telefoni. Il tempo comincia a scendere.',
         'Ognuno tocca la sua risposta. Non si cambia.',
-        'Quando hanno risposto tutti, la risposta giusta si scopre da sola.',
+        'Quando hanno risposto tutti, o quando il tempo finisce, la risposta giusta si scopre da sola.',
         'Il capotavola passa alla domanda dopo.',
       ], punti: [
-        'Non c’è un tempo: se qualcuno tarda, il capotavola chiude la domanda.',
+        'Senza tempo, se qualcuno tarda, il capotavola chiude la domanda.',
         'Chi non ha risposto non prende punti.',
       ] },
       { titolo: 'I punti', punti: [
-        'Ogni risposta giusta vale 1 punto.',
-        'Rispondere per primi non dà punti in più.',
+        'La prima risposta giusta che arriva al tavolo vale 3 punti, la seconda 2, le altre giuste 1.',
+        'Chi risponde prima ma sbaglia non toglie i punti in più agli altri: conta l’ordine delle risposte giuste.',
         'Una risposta sbagliata non toglie punti.',
+        'Con la regola «1 punto a tutti», ogni risposta giusta vale 1 punto e la velocità non conta.',
       ] },
-      { titolo: 'Fine', punti: [
-        'Dopo l’ultima domanda vince chi ha più punti.',
-        'Se i primi sono pari, vincono insieme.',
+      { titolo: 'Spareggio', punti: [
+        'Se dopo l’ultima domanda i primi sono pari, c’è una domanda in più. Rispondono solo loro.',
+        'Vince chi dà per primo la risposta giusta, e prende 1 punto in più.',
+        'Se nessuno la indovina, si fa un’altra domanda, fino a 3. Poi vincono insieme.',
+        'Senza spareggio, i primi a pari punti vincono insieme.',
       ] },
     ],
     parole: [
       ['Chiudere la domanda', 'il capotavola scopre la risposta giusta senza aspettare chi manca.'],
+      ['Spareggio', 'la domanda in più per i primi a pari punti.'],
     ],
     fonti: [WP('Quiz')],
   },

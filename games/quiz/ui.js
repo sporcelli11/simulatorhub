@@ -9,7 +9,13 @@
 //   dell'interfaccia (view.svela non esiste nelle regole) e tiene i punti di prima: nella barra del telefono il punto
 //   nuovo non anticipa la risposta.
 // Scene (scena.js, livello 2, rare): «Ultima domanda» quando si apre l'ultima, «Tutti giusti!» e «Nessuno!» alla
-//   scoperta. Nessun conto alla rovescia: il motore non ha orologio e non dà punti per la velocità.
+//   scoperta, «Spareggio» quando comincia, «Vince Anna» quando qualcuno indovina allo spareggio.
+// Il tempo (dal 20/12/2026): orologio.js. Un numero grande sopra la domanda che scende; allo scadere il telefono che ha
+//   «chiudi» la manda da sé (pulsante nascosto data-qz-auto) e gli altri spengono i pulsanti.
+// La velocità: alla scoperta il «+3», «+2», «+1» di guadagni (il motore li ha già contati) e il lampo su chi ha dato
+//   per primo la risposta giusta (view.primo).
+// Lo spareggio (view.spareggio): sulla TV «Spareggio» al posto del numero e solo i posti dei primi pari; sui telefoni
+//   degli altri la domanda senza pulsanti.
 // Tocchi: data-act="rispondi:2", "chiudi", "avanti".
 import { esc } from '../../apps/hub/src/cards.js';
 import { momento, azioni, rigaFine, tuoTurno, valoreFine, chiRiga, voceChi, pedina, nomeDi, computerDi, conta, capoChi, chiFa } from '../../apps/hub/src/frasi.js';
@@ -19,6 +25,8 @@ import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { figurinaUnaVolta, unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 import { arena } from '../../apps/hub/src/arene.js';
+import { tempoDi, POCO } from './orologio.js';
+import { SPAREGGI } from './rules.js';
 
 export const LETTERE = Object.freeze(['A', 'B', 'C', 'D']);
 const puntiTesto = (n) => (n === 1 ? '1 punto' : `${n} punti`);
@@ -34,8 +42,29 @@ export const ATTESA = 900;
 export const PEDINE = 8, PRIMI = 5;
 /** Chi ha risposto giusto (a domanda chiusa). */
 const giusti = (v) => (v.giusta == null ? [] : posti(v).filter((p) => v.scelte[p] === v.giusta));
-/** Chi non ha ancora risposto. */
-const mancanti = (v) => posti(v).filter((p) => !v.risposto[p]);
+/** Chi risponde alla domanda aperta: tutti, o allo spareggio solo i primi pari. */
+const chiRisponde = (v) => (v.spareggio ? v.spareggio.chi : posti(v));
+/** Chi non ha ancora risposto (tra chi risponde). */
+const mancanti = (v) => chiRisponde(v).filter((p) => !v.risposto[p]);
+/** «Anna e Bruno», «Anna, Bruno e Carla». */
+const nomiDi = (st, seats) => { const n = seats.map((p) => esc(nomeDi(st, p))); return n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}` : n[0] || ''; };
+
+/** Il tempo che resta, grande sopra la domanda (orologio.js lo fa scendere). '' senza tempo o a domanda chiusa. */
+function tempoHTML(st){
+  const v = st.view;
+  if (!v.tempo || v.phase !== 'domanda' || v.svela) return '';
+  const t = tempoDi(st);
+  return `<div class="qz-tempo${t.resta <= POCO ? ' qz-poco' : ''}${t.scaduto ? ' qz-scaduto' : ''}"${t.fine != null ? ` data-qz-fine="${t.fine}"` : ''} role="timer" aria-label="Secondi per rispondere">${icona('orologio')}<span class="qz-tempo-n">${t.resta}</span></div>`;
+}
+
+/** Dopo «Avanti» comincia lo spareggio? (ultima domanda, spareggio acceso, primi pari) */
+function versoSpareggio(st){
+  const v = st.view;
+  if (v.spareggio) return v.spareggio.vince == null && v.spareggio.n < SPAREGGI;
+  if (v.numero !== v.tot || v.q !== v.tot || (st.table?.options?.spareggio ?? 'si') !== 'si') return false;
+  const max = Math.max(...v.punti);
+  return v.punti.filter((x) => x === max).length > 1;
+}
 
 /** «Manca Bruno», «Mancano Bruno e Carla», con le loro pedine (1 o 2 posti). HTML sicuro. */
 function manca(st, seats){
@@ -71,13 +100,13 @@ function risposteHTML(st){
 /** A domanda aperta, i posti in ordine: chi ha risposto ha la spunta (mai che cosa ha risposto). */
 function postiHTML(st){
   const v = st.view;
-  const righe = posti(v).map((p) => {
+  const righe = chiRisponde(v).map((p) => {
     const nome = `${esc(nomeDi(st, p))}${computerDi(st, p) ? ' (computer)' : ''}`;
     const io = st.me?.seat === p ? ' qz-io' : '';
     return `<li class="qz-posto${v.risposto[p] ? ' qz-fatto' : ''}${io}" aria-label="${nome}: ${v.risposto[p] ? 'ha risposto' : 'non ha ancora risposto'}">${pedina(st, p)}<span class="qz-nome" aria-hidden="true">${esc(nomeDi(st, p))}</span><span class="qz-segno" aria-hidden="true">${v.risposto[p] ? icona('spunta') : ''}</span></li>`;
   }).join('');
   const quanti = v.risposto.filter(Boolean).length;
-  return `<ul class="qz-posti" aria-label="Hanno risposto ${quanti} di ${v.seats}">${righe}</ul>`;
+  return `<ul class="qz-posti" aria-label="Hanno risposto ${quanti} di ${chiRisponde(v).length}">${righe}</ul>`;
 }
 
 /**
@@ -86,15 +115,20 @@ function postiHTML(st){
  * Le etichette rare «Tutti giusti!» e «Nessuno!» nascono qui, accanto alla classifica.
  */
 function classificaHTML(st){
-  const v = st.view, su = giusti(v);
-  const righe = classifica(v.punti).slice(0, PRIMI).map((p) => {
+  const v = st.view, su = giusti(v), tutti = chiRisponde(v);
+  const lista = v.spareggio ? classifica(v.punti).filter((p) => tutti.includes(p)) : classifica(v.punti).slice(0, PRIMI);
+  const righe = lista.map((p) => {
     const nome = `${esc(nomeDi(st, p))}${computerDi(st, p) ? ' (computer)' : ''}`;
     const io = st.me?.seat === p ? ' qz-io' : '';
-    const punto = su.includes(p);
-    return `<li class="qz-posto ${punto ? 'qz-su' : 'qz-giu'}${io}" aria-label="${nome}: ${puntiTesto(v.punti[p])}${punto ? ', risposta giusta' : ''}">${pedina(st, p)}<span class="qz-nome" aria-hidden="true">${esc(nomeDi(st, p))}</span><b class="qz-punti" aria-hidden="true">${v.punti[p]}</b>${punto ? `<span class="qz-piu" aria-hidden="true">${unaVolta('+1', `qz-piu-${v.numero}-${p}`, { classe: 'au-salta' })}</span>` : ''}</li>`;
+    const piu = v.guadagni ? v.guadagni[p] : su.includes(p) ? 1 : 0;
+    const rapido = v.velocita && !v.spareggio && p === v.primo;
+    return `<li class="qz-posto ${piu ? 'qz-su' : 'qz-giu'}${rapido ? ' qz-rapido' : ''}${io}" aria-label="${nome}: ${puntiTesto(v.punti[p])}${piu ? `, ${rapido ? 'il più rapido, ' : ''}più ${piu}` : ''}">${pedina(st, p)}<span class="qz-nome" aria-hidden="true">${esc(nomeDi(st, p))}</span><b class="qz-punti" aria-hidden="true">${v.punti[p]}</b>${piu ? `<span class="qz-piu" aria-hidden="true">${rapido ? icona('lampo') : ''}${unaVolta(`+${piu}`, `qz-piu-${v.q}-${p}`, { classe: 'au-salta' })}</span>` : ''}</li>`;
   }).join('');
-  const esito = su.length ? `Giusta per ${su.length} su ${v.seats}` : 'Giusta per nessuno';
-  const raro = su.length === v.seats ? scena({ livello: 2, titolo: 'Tutti giusti!', chiave: chiaveScena('qz-tutti', v.numero) })
+  const esito = su.length ? `Giusta per ${su.length} su ${tutti.length}` : 'Giusta per nessuno';
+  const sp = v.spareggio;
+  const raro = sp ? (sp.vince != null ? scena({ livello: 2, titolo: `Vince ${esc(nomeDi(st, sp.vince))}`, chiave: chiaveScena('qz-vince', v.q) })
+      : scena({ livello: 2, titolo: 'Nessuno!', sotto: sp.n < SPAREGGI ? 'Un’altra domanda' : 'Vincono insieme', chiave: chiaveScena('qz-nessuno', v.q) }))
+    : su.length === v.seats ? scena({ livello: 2, titolo: 'Tutti giusti!', chiave: chiaveScena('qz-tutti', v.numero) })
     : !su.length ? scena({ livello: 2, titolo: 'Nessuno!', chiave: chiaveScena('qz-nessuno', v.numero) }) : '';
   return `<div class="qz-fondo">${raro}<ol class="qz-posti qz-classifica" aria-label="Classifica">${righe}</ol><p class="qz-esito" data-evita>${esito}</p></div>`;
 }
@@ -105,8 +139,8 @@ function decide(st){
   return p ? chiFa(p, { ico: 'corona', testo: `Avanti: decide ${esc(p.nome)}` }) : 'Avanti: decide il capotavola';
 }
 
-/** Il primo tempo della scoperta (frames): «Tutti hanno risposto» o «Domanda chiusa»; '' fuori dal fotogramma. */
-const svelaTesto = (v) => (v.svela === 'tutti' ? 'Tutti hanno risposto' : v.svela ? 'Domanda chiusa' : '');
+/** Il primo tempo della scoperta (frames): «Tutti hanno risposto», «Tempo scaduto» o «Domanda chiusa»; '' fuori dal fotogramma. */
+const svelaTesto = (v) => (v.svela === 'tutti' ? 'Tutti hanno risposto' : v.svela === 'tempo' ? 'Tempo scaduto' : v.svela ? 'Domanda chiusa' : '');
 
 export default {
   /** La scoperta in due tempi: la domanda appena chiusa resta ferma ATTESA ms (risposte neutre, posti fermi, i punti
@@ -114,7 +148,7 @@ export default {
   frames(prev, next){
     const p = prev?.view, v = next?.view;
     if (!p || !v || p.phase !== 'domanda' || v.phase !== 'scoperta' || p.numero !== v.numero) return [{ state: next, ms: 0 }];
-    const svela = v.scelte.every((r) => r != null) ? 'tutti' : 'chiusa';
+    const svela = chiRisponde(v).every((p) => v.scelte[p] != null) ? 'tutti' : tempoDi(prev).scaduto ? 'tempo' : 'chiusa';
     const ferma = { ...next, legal: [], view: { ...v, phase: 'domanda', giusta: null, scelte: null, punti: p.punti, svela } };
     return [{ state: ferma, ms: ATTESA }, { state: next, ms: 0 }];
   },
@@ -125,8 +159,8 @@ export default {
     return conta('punti', n, puntiTesto(n));
   },
 
-  /** TV, in alto: «domanda 3 di 10». */
-  avanza(st){ return [domandaN(st.view)]; },
+  /** TV, in alto: «domanda 3 di 10»; allo spareggio, «spareggio». */
+  avanza(st){ return [st.view.spareggio ? conta('giro', 'Spareggio', 'Spareggio', { parola: '' }) : domandaN(st.view)]; },
 
   /** TV, in basso. Domanda aperta: «Rispondete dal telefono <small>3 di 6</small>»; quando ne mancano uno o due (e
    *  qualcuno ha già risposto) chi manca: «Manca Bruno <small>5 di 6</small>». Primo tempo della scoperta: «Tutti hanno
@@ -136,7 +170,8 @@ export default {
     if (v.phase === 'domanda'){
       if (v.svela) return svelaTesto(v);
       const fatti = v.risposto.filter(Boolean).length, via = mancanti(v);
-      const conto = `<small>${fatti} di ${v.seats}</small>`;
+      const conto = `<small>${fatti} di ${chiRisponde(v).length}</small>`;
+      if (v.spareggio && !fatti) return `Spareggio: rispondono ${nomiDi(st, v.spareggio.chi)}`;
       return fatti > 0 && via.length <= 2 ? `${manca(st, via)} ${conto}` : `Rispondete dal telefono ${conto}`;
     }
     return v.phase === 'scoperta' ? decide(st) : '';
@@ -151,10 +186,12 @@ export default {
   table(st){
     const v = st.view, chiusa = v.giusta != null;
     // «Ultima domanda» quando si apre l'ultima: il segno resta finché nessuno ha risposto (l'ultima cosa successa)
-    const ultima = v.phase === 'domanda' && !v.svela && v.tot > 1 && v.numero === v.tot && !v.risposto.some(Boolean)
-      ? scena({ livello: 2, titolo: 'Ultima domanda', chiave: chiaveScena('qz-ultima', v.tot) }) : '';
-    return `<div class="qz qz-${v.phase === 'domanda' ? 'aperta' : 'chiusa'}${v.seats >= TANTI ? ' qz-tanti' : ''}">
-      <p class="qz-numero">Domanda ${v.numero} di ${v.tot}</p>
+    const apre = v.phase === 'domanda' && !v.svela && !v.risposto.some(Boolean);
+    const ultima = apre && v.spareggio ? scena({ livello: 2, titolo: 'Spareggio', sotto: nomiDi(st, v.spareggio.chi), chiave: chiaveScena('qz-spareggio', v.q) })
+      : apre && v.tot > 1 && v.numero === v.tot && v.q === v.tot ? scena({ livello: 2, titolo: 'Ultima domanda', chiave: chiaveScena('qz-ultima', v.tot) }) : '';
+    return `<div class="qz qz-${v.phase === 'domanda' ? 'aperta' : 'chiusa'}${v.seats >= TANTI ? ' qz-tanti' : ''}${v.spareggio ? ' qz-spareggio' : ''}">
+      <p class="qz-numero">${v.spareggio ? 'Spareggio' : `Domanda ${v.numero} di ${v.tot}`}</p>
+      ${tempoHTML(st)}
       <p class="qz-testo" data-evita>${ultima}${esc(v.domanda)}</p>
       ${risposteHTML(st)}
       ${chiusa ? classificaHTML(st) : postiHTML(st)}
@@ -163,23 +200,29 @@ export default {
 
   hand(st){
     const v = st.view, mia = v.mia ?? null, chiusa = v.giusta != null;
+    const fuori = !!v.spareggio && !v.spareggio.chi.includes(st.me?.seat);
+    const scaduto = !chiusa && !v.svela && tempoDi(st).scaduto;
     const pulsanti = v.risposte.map((t, i) => {
-      const m = mossa(st, 'rispondi', i);
-      const stato = chiusa ? (i === v.giusta ? ' qz-giusta' : i === mia ? ' qz-errata' : ' qz-spenta') : i === mia ? ' qz-scelta' : mia != null ? ' qz-spenta' : '';
+      const m = scaduto ? null : mossa(st, 'rispondi', i);
+      const stato = chiusa ? (i === v.giusta ? ' qz-giusta' : i === mia ? ' qz-errata' : ' qz-spenta') : i === mia ? ' qz-scelta' : mia != null || fuori ? ' qz-spenta' : '';
       const segno = chiusa && i === v.giusta ? icona('spunta') : chiusa && i === mia ? icona('chiudi') : '';
       const voce = chiusa ? (i === v.giusta ? ', giusta' : i === mia ? ', la tua, sbagliata' : '') : i === mia ? ', la tua' : '';
       const dentro = `<span class="qz-lettera" aria-hidden="true">${LETTERE[i]}</span><span class="qz-btn-testo">${esc(t)}${soloVoce(voce)}</span>${segno ? `<span class="qz-btn-segno" aria-hidden="true">${segno}</span>` : ''}`;
       // si tocca solo finché la mossa c'è; poi è una riga da leggere, non un pulsante spento
       return m ? `<button class="qz-btn${stato}" type="button" data-act="rispondi:${i}">${dentro}</button>` : `<div class="qz-btn${stato}">${dentro}</div>`;
     }).join('');
-    let frase, turno = false, nastro = false;
+    let frase, turno = false, nastro = false, auto = '';
     const btns = [];
     if (v.svela){
       // il primo tempo della scoperta (frames): niente «Tocca a te» a chi non ha risposto, nessun pulsante
       frase = mia == null ? svelaTesto(v) : `Hai risposto <small>${svelaTesto(v)}</small>`;
     } else if (!chiusa){
-      const quanti = `${v.risposto.filter(Boolean).length} di ${v.seats}`;
-      if (mia == null){ frase = tuoTurno(); turno = true; nastro = true; }
+      const quanti = `${v.risposto.filter(Boolean).length} di ${chiRisponde(v).length}`;
+      // allo scadere il telefono che ha «chiudi» la manda da sé (orologio.js)
+      if (v.tempo && mossa(st, 'chiudi')) auto = '<button type="button" data-act="chiudi" data-qz-auto hidden tabindex="-1" aria-hidden="true"></button>';
+      if (fuori){ frase = `Spareggio tra ${nomiDi(st, v.spareggio.chi)} <small>Guarda la TV</small>`; }
+      else if (scaduto && mia == null){ frase = 'Tempo scaduto'; }
+      else if (mia == null){ frase = tuoTurno(); turno = true; nastro = true; }
       else {
         frase = `Hai risposto <small>Hanno risposto ${quanti}</small>`;
         if (mossa(st, 'chiudi')) btns.push(`<button class="btn chiaro" type="button" data-act="chiudi" aria-label="Chiudi la domanda">${icona('chiudi')}Chiudi</button>`);
@@ -187,11 +230,15 @@ export default {
     } else {
       const avanti = mossa(st, 'avanti');
       // la tua risposta: la spunta che si disegna o la croce che scuote la testa, una volta (figurine.js)
-      const esito = mia == null ? 'Non hai risposto' : mia === v.giusta ? `<b class="qz-esito-su">${figurinaUnaVolta('giusto', `qz-mia-${v.numero}`, { classe: 'qz-fig' })}Risposta giusta</b>` : `<b class="qz-esito-giu">${figurinaUnaVolta('sbagliato', `qz-mia-${v.numero}`, { classe: 'qz-fig' })}Risposta sbagliata</b>`;
+      const piu = v.guadagni?.[st.me?.seat] || 0;
+      const giusta = `Risposta giusta${piu > 1 || v.velocita ? ` <span class="qz-esito-piu">+${piu}</span>` : ''}`;
+      const esito = fuori ? (v.spareggio.vince != null ? `Vince ${esc(nomeDi(st, v.spareggio.vince))}` : 'Spareggio: nessuno')
+        : mia == null ? 'Non hai risposto' : mia === v.giusta ? `<b class="qz-esito-su">${figurinaUnaVolta('giusto', `qz-mia-${v.q}`, { classe: 'qz-fig' })}${giusta}</b>` : `<b class="qz-esito-giu">${figurinaUnaVolta('sbagliato', `qz-mia-${v.q}`, { classe: 'qz-fig' })}Risposta sbagliata</b>`;
       frase = avanti ? esito : `${esito} <small>${decide(st)}</small>`;
-      if (avanti){ turno = true; btns.push(`<button class="btn" type="button" data-act="avanti">${icona('avanti')}${v.numero === v.tot ? 'Classifica' : 'Avanti'}</button>`); }
+      const finita = v.spareggio ? !versoSpareggio(st) : v.numero === v.tot && !versoSpareggio(st);
+      if (avanti){ turno = true; btns.push(`<button class="btn" type="button" data-act="avanti">${icona('avanti')}${finita ? 'Classifica' : versoSpareggio(st) && !v.spareggio ? 'Spareggio' : 'Avanti'}</button>`); }
     }
-    return `${momento(frase, { turno, nastro, alto: true })}<div class="qz-mano">${pulsanti}</div>${btns.length ? azioni(btns) : ''}`;
+    return `${momento(frase, { turno, nastro, alto: true })}<div class="qz-mano${scaduto ? ' qz-scaduto' : ''}">${pulsanti}</div>${btns.length ? azioni(btns) : ''}${auto}`;
   },
 
   tap(){ return { sel: null }; },
@@ -203,8 +250,10 @@ export default {
   result(st){
     const r = st.status.result, me = st.me?.seat;
     const max = Math.max(...r.points);
+    const sp = st.view?.spareggio;
     const titolo = r.draw ? `Primi pari con ${puntiTesto(max)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nomeDi(st, r.winners[0]))}`;
-    return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2>
+    const dopo = sp && sp.vince != null && !r.draw ? '<p class="qz-fine-sotto">Allo spareggio</p>' : '';
+    return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2>${dopo}
       <ol class="fine-punti${colonneFine(classifica(r.points).length)}">${classifica(r.points).map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${puntiTesto(r.points[p])}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(r.points[p])}</li>`).join('')}</ol>`;
   },
 };

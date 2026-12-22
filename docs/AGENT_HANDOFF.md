@@ -3156,6 +3156,17 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   l'ultima corsia non si taglia più. Giri di prova aggiornati. Prove 1975 verdi. Non pubblicato: serve il sì di Sergio.
   Non verificato su telefono vero.
 
-- Passo 152 (22/12). **Pubblicato «Giochi che non si fermano»** con il sì di Sergio (0f4214f su
+- Passo 152 (20/12, notte). **Quiz delle feste: categorie, tempo, velocità, spareggio** (richiesta di Sergio). Opzioni
+  nuove: «Quali domande?» (tutte o uno di cinque argomenti; `CATEGORIE` in `games/quiz/domande.js`, 17 domande nuove,
+  ogni argomento almeno 23), «Quanto tempo per rispondere?» (10/20/30 s, di solito 20, o senza fretta; conto alla
+  rovescia locale in `games/quiz/orologio.js`, allo scadere il telefono che ha «chiudi» la manda da sé), «Chi risponde
+  prima prende di più?» (3/2/1 punti per l'ordine di arrivo delle risposte giuste) e «Spareggio se i primi sono pari?»
+  (fino a 3 domande per i soli pari, vince chi indovina per primo). Il computer «pensa» 3,5-7 s (hook facoltativo
+  `rules.pensa` letto da `scheduleBot` in `services/table/src/table.js`). Idee per dopo prese da «Sapere è potere»:
+  `docs/gaming-hub/quiz/idee-dai-quiz-da-salotto.md`. Prove verdi (quiz 23); partita vera nel browser con TV e telefoni.
+  Non verificato su telefoni e TV veri. Pubblicato il 22/12 con il sì di Sergio. Nello stesso passo: prova delle
+  leghe private che dipendeva dalla data di oggi (`test/leghe/privata.test.mjs`, ora con `now`).
+
+- Passo 153 (22/12). **Pubblicato «Giochi che non si fermano»** con il sì di Sergio (0f4214f su
   claude/vibrant-cerf-nvguw5 e main). Corretta anche `test/leghe/privata.test.mjs`, che usava l'orologio vero e falliva
   dal 22/12 (lega del 07/12 «finita»): ora passa `now: T0`. Non verificato su telefono vero.

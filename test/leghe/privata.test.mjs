@@ -48,15 +48,15 @@ test('creazione: durata e punteggio solo tra quelli previsti, mai le chiavi ered
 
 test('iscrizioni: si entra con un nome, i nomi non si ripetono, si rientra con i propri punti', () => {
   const l = lega();
-  errore(() => entra(l, { keyHash: H('d'), nome: 'bruno', now: T0 }), 'nome-preso');
-  errore(() => entra(l, { keyHash: H('d'), nome: '', now: T0 }), 'nome');
+  errore(() => entra(l, { keyHash: H('d'), nome: 'bruno', now: T0 + 500 }), 'nome-preso');
+  errore(() => entra(l, { keyHash: H('d'), nome: '', now: T0 + 500 }), 'nome');
   registra(l, partita('briscola', ['a', 'b'], { points: [70, 50], winners: [0] }), T0 + 1000);
   esci(l, { keyHash: H('b'), now: T0 + 2000 });
   assert.equal(classifica(l).length, 2, 'chi esce non è in classifica');
   entra(l, { keyHash: H('b'), nome: 'Bruno', now: T0 + 3000 });
   assert.equal(classifica(l).find((r) => r.nome === 'Bruno').partite, 1, 'rientra con le sue partite');
   iscrizioni(l, { keyHash: H('a'), aperte: false });
-  errore(() => entra(l, { keyHash: H('e'), nome: 'Elio', now: T0 }), 'chiusa');
+  errore(() => entra(l, { keyHash: H('e'), nome: 'Elio', now: T0 + 4000 }), 'chiusa');
   errore(() => iscrizioni(l, { keyHash: H('b'), aperte: true }), 'admin');
 });
 
