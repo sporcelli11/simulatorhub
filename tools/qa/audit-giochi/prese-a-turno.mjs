@@ -926,8 +926,12 @@ GIOCHI['sette-e-mezzo'] = {
       const tutte = [...s.stock, ...s.hands.flatMap((h) => (h ? [...h.cards, ...(h.bruciata ? [h.bruciata] : [])] : []))];
       conserva(ctx, tutte, deck40(), 'mano');
     };
+    // giroBanco «a ogni mano» (22/12/2026): il banco va al posto dopo che ha gettoni, il reale non lo sposta, e si finisce
+    // il giro: dopo le mani scelte si va avanti finché tutti quelli con i gettoni l'hanno tenuto le stesse volte
+    const gira = o.giroBanco === 'a ogni mano', tenuto = Array(n).fill(0);
+    const giroFinito = (chips) => new Set(tenuto.filter((_, x) => chips[x] > 0)).size <= 1;
     return {
-      inizio(s){ mano(s); },
+      inizio(s){ tenuto[s.banco]++; mano(s); },
       prima(s, seat, legal){
         if ((s.phase === 'giro' || s.phase === 'banco') && s.turn === seat){
           const h = s.hands[seat];
@@ -940,15 +944,17 @@ GIOCHI['sette-e-mezzo'] = {
       dopo(p, s, seat, a){
         if (somma(s.chips) !== tot || s.chips.some((x) => x < 0)) difetto(ctx, 'gettoni', `gettoni ${s.chips} (totale ${somma(s.chips)} su ${tot})`);
         if (s.phase === 'over'){
-          const ultima = (o.mani > 0 && p.hand >= o.mani) || p.chips.filter((x) => x > 0).length < 2;
+          const ultima = (o.mani > 0 && p.hand >= o.mani && (!gira || giroFinito(p.chips))) || p.chips.filter((x) => x > 0).length < 2;
           if (a.type === 'avanti' && !ultima) difetto(ctx, 'fine', 'la partita finisce prima delle mani scelte');
           if (a.type === 'chiudi') conta(ctx, 'partita chiusa dal riepilogo');
           return;
         }
         if (a.type === 'avanti'){
-          let b = p.summary.passa ?? p.banco;
+          if (o.mani > 0 && p.hand >= o.mani && (!gira || giroFinito(p.chips))) difetto(ctx, 'fine', 'la partita va avanti dopo l’ultima mano');
+          let b = gira ? (p.banco + 1) % n : p.summary.passa ?? p.banco;
           while (p.chips[b] <= 0) b = (b + 1) % n;
           if (s.banco !== b) difetto(ctx, 'fine', `il banco va a ${s.banco}, per le regole a ${b}`);
+          tenuto[b]++; if (gira) conta(ctx, 'il banco gira'); if (gira && p.hand >= o.mani && o.mani) conta(ctx, 'mani in più per finire il giro');
           if (p.summary.passa != null) conta(ctx, 'il banco passa per il reale');
           mani++;
           const ordine = []; for (let k = 1; k < n; k++){ const x = (b + k) % n; if (s.chips[x] > 0) ordine.push(x); }
@@ -986,7 +992,7 @@ GIOCHI['sette-e-mezzo'] = {
             const r = reale(s.hands[x].cards), dovuto = s.bets[x] * (r ? 2 : 1), dato = Math.min(dovuto, chips[b]);
             chips[b] -= dato; chips[x] += dato;
             if (dato < dovuto) conta(ctx, 'banco saltato');
-            if (r && passa == null) passa = x;
+            if (r && passa == null && !gira) passa = x;
           }
           if (J(chips) !== J(s.chips)) difetto(ctx, 'gettoni', `dopo il conto ${s.chips}, per le regole ${chips}`);
           if ((s.summary.passa ?? null) !== passa) difetto(ctx, 'fine', `il banco passa a ${s.summary.passa}, per le regole a ${passa}`);
@@ -1079,6 +1085,7 @@ GIOCHI['mercante-in-rete'] = {
   controlli(ctx){
     const n = ctx.seats, o = ctx.options;
     const tot = n * o.monete;
+    let colpi = 0;
     return {
       inizio(s){
         conserva(ctx, [...s.prizeCards, ...s.deckB], FIGURE_IDS, 'mazzo del mercante');
@@ -1107,9 +1114,31 @@ GIOCHI['mercante-in-rete'] = {
           if (owner >= 0 && s.chips[owner] !== p.chips[owner] + amount) difetto(ctx, 'gettoni', `premio ${i}: ${owner} doveva prendere ${amount}`);
           if (owner < 0){ conta(ctx, 'premio di nessuno'); if (i < p.prizeCards.length - 1 && s.carry !== amount) difetto(ctx, 'gettoni', 'il premio di nessuno non passa al successivo'); }
         }
-        if (a.type === 'compra') conta(ctx, 'carte comprate tra giocatori');
-        if (a.type === 'aggiudica') conta(ctx, 'lotti venduti');
-        if (a.type === 'ritira') conta(ctx, 'lotti ritirati');
+        // il martelletto: tre colpi senza offerte in mezzo, al terzo la carta va a chi ha offerto di più (o resta fuori)
+        if (a.type === 'offri' || a.type === 'lotto' || a.type === 'apri') colpi = 0;
+        if (a.type === 'batti'){
+          colpi++;
+          if ((s.lot == null) !== (colpi === 3)) difetto(ctx, 'asta', `colpo ${colpi} di martelletto, lotto ${s.lot ? 'ancora aperto' : 'chiuso'}`);
+          if (!s.lot){
+            const { by, bid, cards } = p.lot;
+            const chips = p.chips.map((x, i) => (i === by ? x - bid : x));
+            if (J(chips) !== J(s.chips) || s.pot !== p.pot + (by == null ? 0 : bid)) difetto(ctx, 'gettoni', `asta chiusa: gettoni ${s.chips}, premi ${s.pot}`);
+            if (by != null && cards.some((c) => !s.hands[by].includes(c))) difetto(ctx, 'carte', 'chi vince l’asta non ha le carte');
+            conta(ctx, by == null ? 'lotti senza offerte' : 'lotti venduti');
+          }
+        }
+        // una carta passa di mano: al prezzo visto, da chi l'aveva a chi la prende
+        const scambio = a.type === 'compra' ? { card: a.card, da: p.offers.find((x) => x.card === a.card)?.seat, a: seat, price: p.offers.find((x) => x.card === a.card)?.price } : a.type === 'accetta' ? { card: a.card, da: seat, a: a.da, price: a.price } : null;
+        if (scambio){
+          if (a.price !== scambio.price) difetto(ctx, 'gettoni', `prezzo ${a.price}, in vendita a ${scambio.price}`);
+          const chips = p.chips.map((x, i) => x - (i === scambio.a ? scambio.price : 0) + (i === scambio.da ? scambio.price : 0));
+          if (J(chips) !== J(s.chips)) difetto(ctx, 'gettoni', `scambio: gettoni ${s.chips}, per le regole ${chips}`);
+          if (!p.hands[scambio.da].includes(a.card) || !s.hands[scambio.a].includes(a.card)) difetto(ctx, 'carte', 'la carta non passa da chi l’aveva a chi l’ha presa');
+          conta(ctx, a.type === 'compra' ? 'carte comprate tra giocatori' : 'richieste accettate');
+        }
+        if (['chiedi', 'rifiuta', 'disdici'].includes(a.type)) conta(ctx, `mosse «${a.type}»`);
+        for (const r of s.richieste) if (!s.hands[r.a].includes(r.card) || s.chips[r.da] < r.price) difetto(ctx, 'carte', `richiesta senza carta o senza gettoni: ${J(r)}`);
+        if (s.offers.some((x) => !s.hands[x.seat].includes(x.card))) difetto(ctx, 'carte', 'in vendita una carta che il venditore non ha');
         if (s.phase === 'over'){
           if (s.pot !== 0 || s.carry !== 0) difetto(ctx, 'gettoni', `a fine partita restano ${s.pot} gettoni nei premi`);
           if (s.revealed !== s.prizeCards.length) difetto(ctx, 'fine', 'la partita finisce prima di scoprire tutti i premi');
@@ -1129,7 +1158,11 @@ GIOCHI['mercante-in-rete'] = {
     const altro = (s.mercante + 1) % ctx.seats;
     out.push([altro, { type: 'estrai' }, 'estrae chi non è il mercante']);
     if (s.lot) out.push([altro, { type: 'offri', amount: s.lot.bid + 3 }, 'rilancio di 3']);
-    if (s.offers?.length) out.push([s.offers[0].seat, { type: 'compra', card: s.offers[0].card }, 'compra la sua carta']);
+    if (s.offers?.length) out.push([s.offers[0].seat, { type: 'compra', card: s.offers[0].card, price: s.offers[0].price }, 'compra la sua carta'],
+      [chi, { type: 'compra', card: s.offers[0].card, price: s.offers[0].price - 1 }, 'compra a un prezzo che si è inventato']);
+    out.push([altro, { type: 'batti' }, 'batte il martelletto chi non è il mercante'], [altro, { type: 'apri' }, 'apre l’asta chi non è il mercante'], [altro, { type: 'finisci' }, 'finisce chi non è il mercante']);
+    out.push([chi, { type: 'accetta', card: 'nessuna', da: altro, price: 2 }, 'accetta una richiesta che non c’è']);
+    if (s.hands[chi].length) out.push([chi, { type: 'chiedi', card: s.hands[chi][0], price: 2 }, 'chiede la sua carta']);
     out.push([chi, { type: 'vendi', card: 'nessuna', price: 5 }, 'vende una carta che non ha']);
     return out;
   },
@@ -1158,9 +1191,13 @@ function passoMercante(m, ctx, cacciatore){
       const scelta = cacciatore ? (rng.next() < 0.35 ? legal[rng.int(legal.length)] : null) : legal.find((a) => vale(a.amount) > 0.01) || null;
       if (scelta) return [p, scelta];
     }
-    return [s.mercante, m.legal(s.mercante).find((a) => a.type === 'aggiudica' || a.type === 'ritira')];
+    return [s.mercante, m.legal(s.mercante).find((a) => a.type === 'batti')];                             // nessuno rilancia: un colpo di martelletto
   }
-  if (s.phase === 'asta') return [s.mercante, m.legal(s.mercante).filter((a) => a.type === 'lotto')[cacciatore ? rng.int(m.legal(s.mercante).filter((a) => a.type === 'lotto').length) : 0]];
+  if (s.phase === 'finale') return [s.mercante, { type: 'finisci' }];
+  if (s.phase === 'asta'){                                        // il mercante sceglie quante carte, o lo fa il tavolo («apri»)
+    const lotti = m.legal(s.mercante).filter((a) => a.type === 'lotto' || (cacciatore && a.type === 'apri'));
+    return [s.mercante, lotti[cacciatore ? rng.int(lotti.length) : 0]];
+  }
   // estrazione e premi: compravendita, al più qualche scambio per carta estratta
   if ((ctx.mem.scambi || 0) < (cacciatore ? 8 : 4)){
     for (const p of ordine){
@@ -1173,6 +1210,18 @@ function passoMercante(m, ctx, cacciatore){
         const prezzi = legal.filter((a) => a.type === 'vendi' && a.card === mie[0]);
         const prezzo = cacciatore ? prezzi[rng.int(prezzi.length)] : prezzi.find((a) => a.price >= v) || prezzi.at(-1);
         if (prezzo){ ctx.mem.scambi = (ctx.mem.scambi || 0) + 1; return [p, prezzo]; }
+      }
+      // le richieste: chi ha la carta accetta se il prezzo supera quello che vale, chi le vuole offre un po' meno
+      const chiesta = legal.filter((a) => a.type === 'accetta');
+      if (chiesta.length && rng.next() < 0.6){
+        const si = cacciatore ? chiesta[rng.int(chiesta.length)] : chiesta.find((a) => a.price >= v);
+        const a = si && rng.next() < 0.8 ? si : legal.find((x) => x.type === 'rifiuta');
+        ctx.mem.scambi = (ctx.mem.scambi || 0) + 1; return [p, a];
+      }
+      if (rng.next() < (cacciatore ? 0.15 : 0.05)){
+        const chiedi = legal.filter((a) => a.type === 'chiedi' && (cacciatore || a.price < v)), disdici = legal.find((a) => a.type === 'disdici');
+        const a = disdici || chiedi[rng.int(chiedi.length || 1)];
+        if (a){ ctx.mem.scambi = (ctx.mem.scambi || 0) + 1; return [p, a]; }
       }
       const togli = legal.find((a) => a.type === 'togli');
       if (togli && cacciatore && rng.next() < 0.2){ ctx.mem.scambi = (ctx.mem.scambi || 0) + 1; return [p, togli]; }

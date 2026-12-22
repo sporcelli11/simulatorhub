@@ -223,7 +223,8 @@ test('estrazione da sola: il Cavadduzzu scopre una carta ogni 3 secondi, la Tomb
   assert.equal(wakeAt(t2.table, 2000), 6000, 'il primo numero dopo 4 secondi');
   tick(t2.table, { games, now: 6000 });
   assert.equal(t2.table.match.state.drawnCount, 1);
-  assert.equal(wakeAt(t2.table, 6000), 13000, 'poi uno ogni 7 secondi');
+  // la pausa caffè (rara, capita anche al primo numero) ne aggiunge 4
+  assert.ok([13000, 17000].includes(wakeAt(t2.table, 6000)), 'poi uno ogni 7 secondi');
 });
 
 test('estrazione da sola: nel Mercante in fiera chi vende e compra non sposta l\'estrazione già in programma', async () => {

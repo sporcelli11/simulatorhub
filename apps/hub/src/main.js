@@ -748,8 +748,17 @@ const tocco = () => { if (!silenzioso()) navigator.vibrate?.(15); };
 /** La strada di ogni mossa sulle carte, toccata o trascinata: { action?, sel } → la mossa al tavolo, la scelta, il disegno. */
 function esegui(res){
   sel = res.sel;
-  if (res.action){ inviaMossa(res.action); tocco(); }
+  if (res.action && !doppione(res.action)){ inviaMossa(res.action); tocco(); }
   render();
+}
+/** Due tocchi veloci sullo stesso pulsante sono un tocco solo: al tavolo sarebbero due mosse valide («Carta» nel Sette e
+ *  mezzo farebbe sballare, «Avanti» nei Mimi salterebbe una squadra). La stessa mossa vale di nuovo dopo questo tempo. */
+const DOPPIO_MS = 450;
+let ultimaMossa = { testo: '', alle: 0 };
+function doppione(action){
+  const testo = JSON.stringify(action), ora = performance.now(), si = testo === ultimaMossa.testo && ora - ultimaMossa.alle < DOPPIO_MS;
+  if (!si) ultimaMossa = { testo, alle: ora };
+  return si;
 }
 /** Le mosse che muovono una carta: fanno il suono della carta. */
 const CON_CARTA = new Set(['gioca', 'pesca', 'scarta', 'scambia', 'scambio', 'cambia', 'carta', 'mazzo', 'ponte-mazzo', 'scopri', 'gira']);
@@ -949,7 +958,7 @@ document.addEventListener('click', (e) => {
   const wrapped = typeof res === 'object' && ('sel' in res || 'action' in res) && !res.type;
   const action = wrapped ? res.action : res;
   if (wrapped) sel = res.sel ?? null;
-  if (action){ inviaMossa(action); tocco(); }
+  if (action && !doppione(action)){ inviaMossa(action); tocco(); }
   if (wrapped) render();
 });
 /** «Scambia» le coppie (backlog 3): la prima pedina toccata si accende; la seconda, dell'altra coppia, prende il suo

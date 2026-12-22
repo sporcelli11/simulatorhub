@@ -499,6 +499,12 @@ function controlliAsino(){
       controllaStato(t, s, (tipo, d) => t.segnaFuori(tipo, d));
     },
     mossa(t, prima, dopo, seat, mossa, segna){
+      if (mossa.type === 'punta'){                                         // il dito sulla carta (22/12/2026): non cambia la partita
+        const nudo = ({ dito, tocchi, ...x }) => x;
+        if (JSON.stringify(nudo(prima)) !== JSON.stringify(nudo(dopo))) segna('regola', 'il dito sulla carta cambia la partita');
+        if (dopo.dito !== mossa.pos) segna('regola', `il dito è sulla ${dopo.dito}, non sulla ${mossa.pos}`);
+        return;
+      }
       // si pesca dal primo a sinistra che ha carte
       let da = null;
       for (let k = 1; k < prima.n; k++){ const p = (seat - k + prima.n * k) % prima.n; if (prima.hands[p].length){ da = p; break; } }
@@ -787,8 +793,10 @@ function giocatore(nome, gioco){
   }
   if (gioco === 'trentuno') return campioneTrentuno(nome);
   if (gioco === 'asino'){
-    if (nome === 'primo') return ({ legal }) => legal[0];
-    if (nome === 'ultimo') return ({ legal }) => legal[legal.length - 1];
+    // il primo a volte alza una carta con il dito prima di pescare (`punta`), poi pesca
+    const pesche = (legal) => legal.filter((a) => a.type === 'pesca');
+    if (nome === 'primo') return ({ legal, rnd }) => (rnd() < 0.3 && legal.find((a) => a.type === 'punta')) || pesche(legal)[0] || legal[0];
+    if (nome === 'ultimo') return ({ legal }) => pesche(legal).at(-1) || legal.at(-1);
     return ({ view, legal, rnd }) => botAsino(view, legal, { rnd });
   }
   throw new Error(`giocatore sconosciuto: ${nome} (${gioco})`);

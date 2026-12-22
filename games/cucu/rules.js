@@ -158,6 +158,8 @@ export const OPT = Object.freeze({ rigioca: 'si rigioca', insieme: 'vincono insi
 export const VIVO_MS = 10_000, ARBITRO_MS = 15_000;
 /** Il tempo per leggere com'è andata la mano, prima che le carte si ridiano da sole. */
 export const LEGGI_MS = 7000;
+/** «Ognuno gira la sua»: chi si distrae non ferma il tavolo, dopo questo tempo le carte rimaste si girano da sole. */
+export const GIRA_MS = 12_000;
 /** La scoperta (games/cucu/ui.js, frames): ogni quanto si gira una carta e quanto si sta fermi sull'ultima prima di dire
  *  chi perde. Con tanti giocatori si va più svelti: in tutto mai più di 5 secondi. Il tavolo ne tiene conto (pausa). */
 export const passoScoperta = (carte) => Math.round(Math.min(650, 4200 / Math.max(1, carte)));
@@ -434,7 +436,7 @@ export default {
       return s.sentiti?.length ? x : [{ type: 'avanti' }, ...(seat === s.dealer ? [{ type: 'avanti', daSe: true }] : [])];
     }
     // girata: la propria carta, se è ancora coperta; «giratutte» (le gira tutte) a tutti, il tavolo la lascia a uno solo
-    if (s.phase === 'girata') return [...(daGirare(s).includes(seat) ? [{ type: 'gira' }] : []), { type: 'giratutte' }, ...mosseMorto(s, seat)];
+    if (s.phase === 'girata') return [...(daGirare(s).includes(seat) ? [{ type: 'gira' }] : []), { type: 'giratutte' }, ...(seat === s.dealer ? [{ type: 'giratutte', daSe: true }] : []), ...mosseMorto(s, seat)];
     const extra = [...mosseMorto(s, seat), ...mossePronostico(s, seat)];
     if (s.phase !== 'giro' || s.turn !== seat) return extra;
     if (seat === s.dealer) return [...(s.stock.length ? [{ type: 'tengo' }, { type: 'mazzo' }] : [{ type: 'tengo' }]), ...extra];
@@ -586,6 +588,7 @@ export default {
     if (x) return { seat: x.fase === 'vivo' ? x.a : s.dealer, action: { type: 'scade', da: x.da }, ms: x.fase === 'vivo' ? VIVO_MS : ARBITRO_MS,
       // un computer che fa il mazziere non ha sentito niente: decide subito chi ospita
       ...(x.fase === 'arbitro' ? { msComputer: 500 } : {}), chiave: `accusa ${s.hand} ${x.da} ${x.fase}`, fisso: true };
+    if (s.phase === 'girata') return { seat: s.dealer, action: { type: 'giratutte', daSe: true }, ms: GIRA_MS, chiave: `girata ${s.hand}`, conPersone: true };
     if (s.phase === 'scoperta') return { seat: s.dealer, action: { type: 'avanti', daSe: true }, ms: LEGGI_MS, chiave: `mano ${s.hand}`, conPersone: true };
     return null;
   },

@@ -2,7 +2,7 @@
 // rispondono i computer (rules.giroComputer). Un gioco finto piccolo, così le prove non dipendono dalle regole vere.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTable, handle, tick, stateFor, presence, wakeAt } from '../../services/table/src/table.js';
+import { createTable, handle, tick, stateFor, presence, wakeAt, riprendiDaSola, TABLE_LIMITS } from '../../services/table/src/table.js';
 
 const finto = (auto) => ({ finto: { nome: 'Finto', bot: (v, legal) => legal[0], rules: {
   id: 'finto', players: { min: 2, max: 4 }, options: [],
@@ -79,9 +79,14 @@ test('conPersone: con tutti i telefoni scollegati il tavolo aspetta, e riparte q
     tick(table, { games, now: 11000 });
     assert.equal(table.match.state.n, conPersone ? 0 : 1);
     if (!conPersone) continue;
-    assert.equal(table.auto.at, 16000, 'riguarda dopo 5 secondi');
-    presence(table, tutti, 12000);
-    assert.equal(tick(table, { games, now: 16000 }), true);
+    assert.equal(table.auto.at, 11000 + TABLE_LIMITS.nessunoMs, 'riguarda di rado: con una TV accesa il tavolo non scade, e ogni volta scriverebbe');
+    presence(table, new Set(), 12000);
+    assert.equal(table.auto.at, 11000 + TABLE_LIMITS.nessunoMs, 'se manca ancora qualcuno non cambia niente');
+    presence(table, tutti, 13000);
+    assert.equal(table.auto.at, 13000 + TABLE_LIMITS.ripresaMs, 'torna una persona: si riparte tra poco');
+    presence(table, tutti, 14000);
+    assert.equal(table.auto.at, 13000 + TABLE_LIMITS.ripresaMs, 'e il collegamento di un altro non lo rimanda');
+    assert.equal(tick(table, { games, now: 13000 + TABLE_LIMITS.ripresaMs }), true);
     assert.equal(table.match.state.n, 1);
   }
 });
@@ -146,4 +151,55 @@ test('fuoriGiro: un computer fa la sua mossa fuori dal giro mentre tocca a una p
     assert.equal(table.scade.at, fino);
     assert.equal(table.botAt, null, 'poi aspetta la persona');
   }
+});
+
+test('partita salvata prima della mossa da sola: quando il tavolo si carica la mossa torna in programma', async () => {
+  const senza = finto(() => null), con = finto((s) => (s.n < 3 ? { seat: 0, action: { type: 'chiudi' }, ms: 10000, chiave: `d${s.n}` } : null));
+  const { table } = await tavolo(senza);
+  assert.equal(table.auto, null);
+  const salvato = JSON.parse(JSON.stringify(table));
+  assert.equal(riprendiDaSola(salvato, { games: con, now: 50000 }), true);
+  assert.equal(salvato.auto.at, 60000);
+  assert.equal(riprendiDaSola(salvato, { games: con, now: 55000 }), false, 'una volta sola: non sposta la scadenza');
+  assert.equal(tick(salvato, { games: con, now: 60000 }), true);
+  assert.equal(riprendiDaSola(null, { games: con }), false);
+  assert.equal(riprendiDaSola(createTable('ABCDE', 0), { games: con }), false, 'nel salotto non c’è niente da riprendere');
+});
+
+test('rules.pensa e mosse a parte: i computer del Quiz non rispondono tutti insieme', async () => {
+  const games = finto(() => null);
+  Object.assign(games.finto.rules, { aParte: (a) => a?.type === 'rispondi', pensa: () => 4000 });
+  const { table } = await tavolo(games, { persone: 1, bots: 3 });
+  const quando = [];
+  while (table.botAt != null && quando.length < 3){ quando.push(table.botAt); tick(table, { games, now: table.botAt }); }
+  assert.equal(quando.length, 3);
+  for (let i = 1; i < 3; i++) assert.ok(quando[i] - quando[i - 1] >= 4000, `risposta ${i + 1}: ${quando[i] - quando[i - 1]} ms dopo`);
+});
+
+test('mossa da sola a parte (un’accusa che scade): non ridà tutto il tempo a chi sta giocando', async () => {
+  const games = { finto: { nome: 'Finto', bot: (v, legal) => legal[0], rules: {
+    id: 'finto', players: { min: 2, max: 4 }, options: [], aParte: (a) => a?.type === 'scade',
+    setup: () => ({ turn: 0, scaduta: false }), legal: (s, seat) => [...(seat === s.turn ? [{ type: 'gioca' }] : []), ...(seat === 1 && !s.scaduta ? [{ type: 'scade' }] : [])],
+    apply: (s, seat, a) => (a.type === 'scade' ? { ...s, scaduta: true } : { ...s, turn: 1 - s.turn }),
+    automatica: (s) => (s.scaduta ? null : { seat: 1, action: { type: 'scade' }, ms: 10000, chiave: 'accusa', fisso: true }),
+    view: (s) => s, status: (s) => ({ over: false, turn: s.turn, result: null }) } } };
+  const { table } = await tavolo(games);
+  const fino = table.scade.at;
+  assert.equal(tick(table, { games, now: 11000 }), true);
+  assert.equal(table.match.state.scaduta, true);
+  assert.equal(table.scade.at, fino);
+});
+
+test('«calmo»: la mossa a parte di chi è fuori non mette in attesa il computer', async () => {
+  const games = { finto: { nome: 'Finto', bot: (v, legal) => legal[0], rules: {
+    id: 'finto', players: { min: 2, max: 4 }, options: [], aParte: (a) => a?.type === 'dito', pausa: () => 2000,
+    setup: ({ seats }) => ({ turn: seats - 1, n: 0 }), legal: (s, seat) => [{ type: 'dito' }, ...(seat === s.turn ? [{ type: 'gioca' }] : [])],
+    apply: (s, seat, a) => (a.type === 'dito' ? { ...s, n: s.n + 1 } : { ...s, turn: 0 }),
+    view: (s) => s, status: (s) => ({ over: false, turn: s.turn, result: null }) } } };
+  const { table, atts, tutti } = await tavolo(games, { bots: 1, ritmo: 'calmo' });
+  const bot = table.botAt;
+  assert.ok(bot > 0);
+  assert.ok((await handle(table, atts[0], { t: 'mossa', action: { type: 'dito' } }, { games, now: 1500, online: tutti })).ok);
+  assert.equal(!!table.aspetta, false);
+  assert.equal(table.botAt, bot);
 });

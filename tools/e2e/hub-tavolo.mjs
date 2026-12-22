@@ -331,15 +331,19 @@ try {
   await carla.waitForSelector('.salotto', { timeout: 2000 });
   console.log(`  Carla seduta in ${Date.now() - t7} ms`);
 
-  step('tombola: il banco estrae');
+  // dal 20/12/2026 i numeri escono da soli. Il tavolo gira in questo stesso programma: qui si accorcia solo l'attesa tra un
+  // numero e l'altro (7 secondi: una tombola vera dura una decina di minuti), le regole restano quelle vere
+  step('tombola: i numeri escono da soli, nessuno ha un pulsante per estrarre, fino alla fine');
+  const tombola = GAMES.tombola.rules, daSola = tombola.automatica;
+  tombola.automatica = (s) => { const x = daSola(s); return x && { ...x, ms: 120 }; };
   await anna.waitForSelector('[data-act="via"]:not([disabled])'); await anna.click('[data-act="via"]');
-  await anna.waitForSelector('[data-act="estrai"]'); await bruno.waitForSelector('.cartella');
-  assert.equal(await bruno.locator('[data-act="estrai"]').count(), 0);
-  for (let i = 0; i < 24; i++){ await anna.click('[data-act="estrai"]'); await anna.waitForTimeout(40); }
-  await tv.waitForFunction(() => document.querySelectorAll('.tb-n.uscito').length === 24);
+  await bruno.waitForSelector('.cartella');
+  await tv.waitForFunction(() => document.querySelectorAll('.tb-n.uscito').length >= 24, null, { timeout: 60_000 });
+  for (const p of [anna, bruno, tv]) assert.equal(await p.locator('[data-act="estrai"]').count(), 0);
   await shot(tv, '10-tombola-tv'); await shot(bruno, '11-tombola-telefono');
-  for (let i = 0; i < 70; i++){ if (await anna.locator('[data-act="estrai"]').count() === 0) break; await anna.click('[data-act="estrai"]'); await anna.waitForTimeout(25); }
-  await tv.waitForSelector('.tv-fine'); await shot(tv, '12-tombola-fine');
+  await tv.waitForSelector('.tv-fine', { timeout: 90_000 });
+  tombola.automatica = daSola;
+  await shot(tv, '12-tombola-fine');
 
   step('Anna, capotavola, lascia il tavolo dal salotto: è all\'inizio; Bruno diventa capotavola entro 2 s (A-4)');
   // dalla fine si torna al tavolo con «Cambia gioco» (B2): il foglio dei giochi, poi Briscola

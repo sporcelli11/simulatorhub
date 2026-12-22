@@ -85,7 +85,9 @@ import { reazioneValida, REAZIONE_MS, REAZIONE_OGNI_MS } from '../../../packages
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000,
-  numeriMs: 1500, dopoPausaMs: 500, collegaTentativi: 10, attesaMs: 3 * 60 * 1000, attesaVistaMs: 60 * 1000 });
+  numeriMs: 1500, dopoPausaMs: 500, collegaTentativi: 10, attesaMs: 3 * 60 * 1000, attesaVistaMs: 60 * 1000,
+  // nessun telefono collegato: ogni quanto riguarda un gioco con la mossa da sola, e quanto aspetta quando torna qualcuno
+  nessunoMs: 10 * 60 * 1000, ripresaMs: 3000 });
 /** L'attesa lunga (richiesta di Sergio del 20/12/2026: «dopo circa 3 minuti di assenza intervenga in autonomia»): nei
  *  giochi con il computer, anche senza tempo per mossa, se chi deve giocare non fa niente per TABLE_LIMITS.attesaMs il
  *  computer fa UNA mossa al suo posto, come con il tempo per mossa. Il conto alla rovescia si vede solo nell'ultimo
@@ -267,6 +269,10 @@ function sostituzioni(table, online, now){
     assenti[m.id] = table.assenti?.[m.id] ?? now;
   }
   table.assenti = assenti;
+  // era tutto fermo perché non c'era nessuno (tick): è tornato qualcuno, si riparte dopo il tempo di guardare lo schermo
+  if (table.auto?.ferma && table.seats.some((id) => humans(table).some((m) => m.id === id) && assenti[id] == null)){
+    const { ferma, ...auto } = table.auto; table.auto = { ...auto, at: Math.min(auto.at, now + TABLE_LIMITS.ripresaMs) };
+  }
   // solo nei giochi con il computer (sostAttivo, deciso al «Via!») e solo se qualcuno al tavolo c'è ancora: con tutti
   // scollegati (cade il Wi-Fi di casa) il tavolo aspetta, il computer non finisce la partita da solo
   const qualcuno = table.seats.some((id) => humans(table).some((m) => m.id === id) && assenti[id] == null);
@@ -385,6 +391,13 @@ function puntaAutomatica(t, m, games, now){
   // la pausa segue il ritmo, come i fotogrammi degli schermi (coda.js); un tempo di gioco (fisso) resta intero
   t.auto = { at: now + pausa * fattoreDi(t) + ms * (a.fisso ? 1 : fattoreDi(t)), seat: a.seat, type: a.action.type, ...(a.chiave != null ? { chiave: a.chiave } : {}), ...(a.fisso ? { ms } : {}) };
 }
+/** Una partita salvata prima che un gioco avesse la mossa da sola (o con una mossa da sola nuova) la rimette in programma
+ *  quando il tavolo si carica: senza, resterebbe ferma finché qualcuno non fa una mossa, e a volte nessuno ne ha una. */
+export function riprendiDaSola(table, { games, now = Date.now() } = {}){
+  if (table?.phase !== 'partita' || table.auto || !table.match) return false;
+  try { puntaAutomatica(table, matchOf(table, games), games, now); } catch { table.auto = null; }
+  return !!table.auto;
+}
 const sostituito = (t, id) => !!t.sostAttivo && t.phase === 'partita' && !!t.sostituiti?.includes(id);
 function scheduleBot(t, games, now, { persona = false } = {}){
   t.botAt = null; t.aspetta = false;
@@ -426,12 +439,14 @@ function afterMove(t, m, games, now, opts = {}){
   if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.auto = null; t.played++; registraSerata(t, m); t.scade = null; t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); if (t.sfida){ t.sfidaFinita = t.sfida.giorno; t.sfida = null; } }
   else {
     const prima = { botAt: t.botAt, scade: t.scade, aspetta: t.aspetta };
-    scheduleBot(t, games, now, opts); puntaAutomatica(t, m, games, now); puntaTempo(t, m, games, now);
+    const aParte = opts.turno !== undefined && opts.turno === m.status().turn;
+    scheduleBot(t, games, now, aParte ? { ...opts, persona: false } : opts); puntaAutomatica(t, m, games, now); puntaTempo(t, m, games, now);
     // una mossa fuori dal giro (rules.aParte: il morto che accusa, il dito che si sposta su una carta) non dà altro tempo a
     // chi sta giocando e non rimanda il computer: vale la scadenza di prima, se tocca ancora allo stesso posto
-    if (opts.turno !== undefined && opts.turno === m.status().turn){
+    if (aParte){
       if (prima.aspetta){ t.aspetta = true; t.botAt = null; }
-      else if (prima.botAt != null && t.botAt != null) t.botAt = Math.min(prima.botAt, t.botAt);
+      // una sveglia già passata è quella che ha fatto questa mossa: non vale per il prossimo computer
+      else if (prima.botAt != null && prima.botAt > now && t.botAt != null) t.botAt = Math.min(prima.botAt, t.botAt);
       if (prima.scade && t.scade && prima.scade.seat === t.scade.seat) t.scade = prima.scade;
     }
   }
@@ -990,10 +1005,13 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
     // tutti i telefoni scollegati (cade il Wi-Fi di casa): un gioco con l'orologio aspetta e riguarda tra poco
     if (a?.conPersone){
       const seduti = humans(table).filter((y) => table.seats.includes(y.id));
-      if (seduti.length && seduti.every((y) => table.assenti?.[y.id] != null)){ table.auto = { ...table.auto, at: now + 5000 }; return false; }
+      if (seduti.length && seduti.every((y) => table.assenti?.[y.id] != null)){ table.auto = { ...table.auto, at: now + TABLE_LIMITS.nessunoMs, ferma: true }; return false; }
     }
     table.auto = null;
-    if (a){ m.act(a.seat, a.action); afterMove(table, m, games, now); return true; }
+    if (a){
+      const aParte = !!games[table.game].rules.aParte?.(a.action, m.state()), turno = m.status().turn;
+      m.act(a.seat, a.action); afterMove(table, m, games, now, aParte ? { turno } : {}); return true;
+    }
   }
   if (table.phase === 'partita' && table.scade && now >= table.scade.at){
     const m = matchOf(table, games), x = m && mosseATempo(table, m, games);
@@ -1060,7 +1078,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   if (table.phase === 'partita' && table.scade) out.table.scade = { seat: table.scade.seat, restano: Math.max(0, table.scade.at - now), ...(table.scade.lunga ? { lunga: true } : {}) };
   // il tempo di un gioco con l'orologio (rules.automatica con fisso): quanto resta e quanto era in tutto. Lo tiene il
   // tavolo: chi si collega a turno partito vede il tempo che resta davvero, uguale per tutti
-  if (table.phase === 'partita' && table.auto?.ms) out.table.orologio = { restano: Math.max(0, table.auto.at - now), ms: table.auto.ms, ...(table.auto.chiave != null ? { chiave: table.auto.chiave } : {}) };
+  if (table.phase === 'partita' && table.auto?.ms && !table.auto.ferma) out.table.orologio = { restano: Math.max(0, table.auto.at - now), ms: table.auto.ms, ...(table.auto.chiave != null ? { chiave: table.auto.chiave } : {}) };
   if (table.phase === 'partita' && table.scaduto) out.table.scaduto = table.scaduto;
   // G26: al tavolo da solo non si invita nessuno (la pagina non mostra «Invita»); il proprietario non esce mai
   if (table.solo) out.table.solo = true;

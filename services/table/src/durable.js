@@ -13,7 +13,7 @@
 // Ogni scrittura nello storage conta nel limite giornaliero di Cloudflare: il tavolo scrive solo ciò che è cambiato,
 // la sveglia è sempre nel futuro (prossimaSveglia, table.js) e, se suona troppo spesso senza che nessuno scriva,
 // smette di riprogrammarsi (SVEGLIA.maxPerFinestra, incidente del 15/12/2026).
-import { createTable, handle, stateFor, tick, presence, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, SVEGLIA, PENDING } from './table.js';
+import { createTable, handle, stateFor, tick, presence, riprendiDaSola, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, SVEGLIA, PENDING } from './table.js';
 import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
 
@@ -87,7 +87,7 @@ export class Table {
   }
   serial(fn){ const run = this.queue.then(fn, fn); this.queue = run.catch(() => {}); return run; }
   async load(){
-    if (this.table === undefined){ this.table = (await this.ctx.storage.get('table')) || null; this.salvato = this.table ? JSON.stringify(this.table) : undefined; this.visto = fotografia(this.table); }
+    if (this.table === undefined){ this.table = (await this.ctx.storage.get('table')) || null; this.salvato = this.table ? JSON.stringify(this.table) : undefined; this.visto = fotografia(this.table); riprendiDaSola(this.table, { games: GAMES }); }
     return this.table;
   }
   /** Arriva qualcosa da un telefono o da una TV: la rete di sicurezza della sveglia riparte da zero. */

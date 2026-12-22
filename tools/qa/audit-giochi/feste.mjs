@@ -19,8 +19,8 @@
 //   node tools/qa/audit-giochi/feste.mjs --variante 20000     quante volte, con la Tombola «stessaRiga = No», la cinquina
 //                                                             e la tombola escono con lo stesso numero, e quante volte la
 //                                                             cinquina resta senza nessuno, e in quante partite una riga
-//                                                             che ha già i numeri del premio quando entra in palio non lo
-//                                                             prende (rapporto, Tombola)
+//                                                             ha già i numeri del premio quando entra in palio (lo
+//                                                             prende subito, regola del 22/12/2026)
 // Esce con 1 se trova difetti. Le anomalie (cose strane ma previste dalle regole del motore, o dubbi per Sergio) non
 // fanno uscire con 1: si contano e si scrivono nel rapporto (docs/qa/audit-giochi/feste.md).
 import { writeFileSync } from 'node:fs';
@@ -141,12 +141,13 @@ function arbitroTombola(s){
   let dopo = 0, vietate = new Set();
   for (const p of ORDINE){
     const k = NEED[p];
-    // la prima estrazione > dopo in cui una riga valida ha k numeri o più ed esce un suo numero
+    // la prima estrazione in cui una riga valida ha k numeri; se li aveva già quando il premio entra in palio lo prende
+    // subito, con lo stesso numero (guida, 22/12/2026: «una riga che ha già i suoi numeri lo prende subito»)
     let best = Infinity, win = [];
     for (const x of righe){
       if (vietate.has(`${x.seat}:${x.card}:${x.row}`)) continue;
-      const d = x.t.find((t, i) => i + 1 >= k && t > dopo);
-      if (d == null) continue;
+      if (x.t.length < k) continue;
+      const d = Math.max(x.t[k - 1], dopo);
       if (d < best){ best = d; win = [x]; } else if (d === best) win.push(x);
     }
     if (best === Infinity) break;
@@ -217,18 +218,7 @@ function partitaTombola(R, { seme, seats, options, politica }){
   }
   // con la variante «No» la cartella si può riempire mentre la cinquina è ancora in palio (la fonte non regola il caso)
   if (s.options.stessaRiga === false){
-    // una riga che ha già i numeri del premio quando questo entra in palio (aveva preso il premio di due passi prima):
-    // il motore (e l'arbitro) le danno il premio solo con un suo numero nuovo; al tavolo forse lo griderebbe subito
-    for (let i = 1; i < s.prizes.length; i++){
-      const p = s.prizes[i], prev = s.prizes[i - 1];
-      if (!(p.prize in NEED) || !(prev.prize in NEED)) continue;
-      const usciti = new Set(s.bag.slice(0, prev.draw)), vietate = new Set(prev.winners.map((w) => `${w.seat}:${w.card}:${w.row}`));
-      const pronte = [];
-      s.cards.forEach((cards, seat) => cards.forEach((card, c) => card.forEach((row, r) => {
-        if (!vietate.has(`${seat}:${c}:${r}`) && row.filter((n) => n && usciti.has(n)).length >= NEED[p.prize]) pronte.push(`${seat}.${c}.${r}`);
-      })));
-      if (pronte.length) anomalia(R, { seme, seats, options }, 'riga-pronta-aspetta-con-stessaRiga-no', `${p.prize}: entra in palio all'estrazione ${prev.draw} e le righe ${pronte.join(', ')} hanno già ${NEED[p.prize]} numeri; il premio va all'estrazione ${p.draw} a ${p.winners.map((w) => `${w.seat}.${w.card}.${w.row}`).join(', ')}`);
-    }
+    for (let i = 1; i < s.prizes.length; i++) if (s.prizes[i].prize in NEED && s.prizes[i].draw === s.prizes[i - 1].draw) caso(R, 'riga già pronta: prende il premio appena va in palio (variante «No»)');
     if (cinq && cinq.draw === piena.draw) caso(R, 'cinquina e tombola con lo stesso numero (variante «No»)');
     if (!cinq) anomalia(R, { seme, seats, options }, 'cinquina-senza-nessuno-con-stessaRiga-no', `la cartella si è riempita all'estrazione ${piena.draw} sulla riga della quaterna: la cinquina resta senza nessuno; motore: ${motore.join(' | ')}`);
   }
@@ -285,9 +275,9 @@ function arbitroMossa(da, d1, d2){
   return { a: pos, eventi };
 }
 
-function partitaOca(R, { seme, seats, politica }){
-  const ctx = { seme, seats, politica };
-  const m = createMatch(oca, { seats, seed: semeDa(seme) });
+function partitaOca(R, { seme, seats, politica, options = { fermi: 'aspetta', dado: 'due' } }){
+  const ctx = { seme, seats, politica, options };
+  const m = createMatch(oca, { seats, options, seed: semeDa(seme) });
   const r = createRng(semeDa(`${seme}/esperto`));
   // lo stato dell'arbitro: posizioni, attese (0, turni da saltare, 'fermo' nel pozzo o in prigione), turno
   const ref = { pos: Array(seats).fill(0), attesa: Array(seats).fill(0), turno: m.state().turn };
@@ -305,7 +295,9 @@ function partitaOca(R, { seme, seats, politica }){
       const fermo = s.fermi.findIndex((f) => f !== 0);
       if (fermo >= 0 && fermo !== s.turn) furbo(R, ctx, m, fermo, { type: 'lancia' }, 'lancia chi è fermo');
     }
-    const i = (s.tiri * 2) % s.dadi.length, d1 = s.dadi[i], d2 = s.dadi[i + 1];
+    // «Un dado solo» (opzione): chi parte dalla 53 o più in là ne lancia uno
+    const i = (s.tiri * 2) % s.dadi.length, solo = options.dado === 'uno' && ref.pos[s.turn] >= 53, d1 = s.dadi[i], d2 = solo ? 0 : s.dadi[i + 1];
+    if (solo) caso(R, 'un dado solo');
     if (s.tiri >= s.dadi.length / 2) anomalia(R, ctx, 'dadi-ricominciano', `oltre ${s.dadi.length / 2} lanci i dadi ricominciano dal primo`);
     const seat = s.turn;
     const mossa = ocaBot(m.view(seat), m.legal(seat));
@@ -317,7 +309,7 @@ function partitaOca(R, { seme, seats, politica }){
     const altro = a > 0 && a < 63 ? ref.pos.findIndex((p, k) => k !== seat && p === a) : -1;
     if (altro >= 0){ ref.pos[altro] = da; ref.attesa[altro] = 0; caso(R, a === 31 || a === 52 ? 'liberato dal pozzo o dalla prigione' : 'scambio di casella'); }
     ref.pos[seat] = a;
-    ref.attesa[seat] = a === 19 ? 1 : a === 31 || a === 52 ? 'fermo' : 0;
+    ref.attesa[seat] = a === 19 ? 1 : a === 31 || a === 52 ? (options.fermi === 'giri' ? 2 : 'fermo') : 0;
     if (a === 19) caso(R, 'locanda');
     if (a === 31 || a === 52) caso(R, a === 31 ? 'pozzo' : 'prigione');
     let fine = a === 63;
@@ -329,7 +321,7 @@ function partitaOca(R, { seme, seats, politica }){
         for (let giri = 0; giri < 10 * seats; giri++){
           k = (k + 1) % seats;
           if (ref.attesa[k] === 0) break;
-          if (typeof ref.attesa[k] === 'number'){ ref.attesa[k]--; caso(R, 'turno saltato alla locanda'); }
+          if (typeof ref.attesa[k] === 'number'){ ref.attesa[k]--; caso(R, 'turno saltato'); }
         }
         ref.turno = k;
       }
@@ -338,6 +330,7 @@ function partitaOca(R, { seme, seats, politica }){
     if (!uguali(dopo.pos, ref.pos)) { difetto(R, ctx, 'posizioni', `dopo il lancio ${dopo.tiri} (${d1}+${d2} da ${da}): motore ${JSON.stringify(dopo.pos)}, arbitro ${JSON.stringify(ref.pos)}`); break; }
     const fermiRef = ref.attesa.map((x) => (x === 'fermo' ? -1 : x));
     if (!uguali(dopo.fermi, fermiRef)) { difetto(R, ctx, 'fermi', `dopo il lancio ${dopo.tiri}: motore ${JSON.stringify(dopo.fermi)}, arbitro ${JSON.stringify(fermiRef)}`); break; }
+    if (!uguali(dopo.last?.dadi, solo ? [d1] : [d1, d2])) difetto(R, ctx, 'dadi', `dadi mostrati ${JSON.stringify(dopo.last?.dadi)}`);
     if (fine !== (dopo.phase === 'over')) { difetto(R, ctx, 'fine', `arrivo alla 63: arbitro ${fine}, motore ${dopo.phase}`); break; }
     // invarianti: caselle 0-63, al più una pedina per casella fuori dal via
     if (dopo.pos.some((p) => !Number.isInteger(p) || p < 0 || p > 63)) difetto(R, ctx, 'posizioni', 'pedina fuori dal tabellone');
@@ -358,9 +351,10 @@ function partitaOca(R, { seme, seats, politica }){
 }
 
 function auditOca(R, quante, base){
+  const opzioni = combinazioni(oca);
   for (let i = 0; i < quante; i++){
-    const seats = 2 + (i % 7);
-    for (const politica of ['computer', 'esperto']) partitaOca(R, { seme: `${base}-oca-${i}`, seats, politica });
+    const seats = 2 + (i % 7), options = opzioni[i % opzioni.length];
+    for (const politica of ['computer', 'esperto']) partitaOca(R, { seme: `${base}-oca-${i}`, seats, politica, options });
   }
   // otto pedine, molte partite: la partita più lunga e i dadi che ricominciano
   for (let i = 0; i < quante; i++) partitaOca(R, { seme: `${base}-oca-otto-${i}`, seats: 8, politica: 'computer' });
@@ -540,79 +534,80 @@ function auditSolitario(R, quante, base){
 
 // =====================================================================================================================
 // QUIZ DELLE FESTE
-// Regole (scelte con l'utente, testa di games/quiz/rules.js; il quiz non ha un regolamento di tradizione): N domande a 4
-// risposte, una giusta; ognuno risponde una volta; scoperta quando hanno risposto tutti o quando il capotavola chiude; un
-// punto a risposta giusta; vince chi ha più punti, pari insieme.
-// ARBITRO: la risposta giusta si trova dal testo (in domande.js è la prima), i punti si contano da capo.
+// Regole (testa di games/quiz/rules.js e docs/gaming-hub/rinnovo/giochi/quiz.md; il quiz non ha un regolamento di
+// tradizione): N domande a 4 risposte, una giusta; ognuno risponde una volta; si scopre quando hanno risposto tutti,
+// quando il tempo finisce (la chiude il tavolo) o, senza fretta, quando la chiude il capotavola. Con «chi risponde prima
+// prende di più» le risposte giuste valgono 3, 2 e poi 1, in ordine di arrivo; senza, 1 a tutti. Spareggio: solo i primi
+// pari, al più tre domande, vince la prima risposta giusta. A zero punti non vince nessuno.
+// ARBITRO: la risposta giusta si trova dal testo (in domande.js è la prima), punti e spareggio si contano da capo.
 // =====================================================================================================================
 function partitaQuiz(R, { seme, seats, options, politica, livello }){
   const ctx = { seme, seats, options, politica, livello };
   const m = createMatch(quiz, { seats, options, seed: semeDa(seme) });
   const r = createRng(semeDa(`${seme}/esperto`));
-  const punti = Array(seats).fill(0), uscite = [];
+  const punti = Array(seats).fill(0), uscite = [], pari = () => { const x = Math.max(...punti); return punti.map((_, i) => i).filter((i) => punti[i] === x); };
   // come risponde ogni posto in questa partita (esperto): 'giusta', 'tutti-uguale', 'niente', 'caso'
   const stile = Array.from({ length: seats }, () => scegli(r, ['giusta', 'giusta', 'uguale', 'niente', 'caso']));
-  let chiude = false;
-  let passi = 0;
+  let spareggio = null, domanda = 0;                                      // l'arbitro: { chi, n, vince }
   while (!m.status().over){
-    if (++passi > 2000){ difetto(R, ctx, 'infinita', 'più di 2000 mosse'); break; }
+    if (++domanda > options.domande + 3){ difetto(R, ctx, 'infinita', `${domanda} domande`); break; }
     if (!qualcunoMuove(R, ctx, m)) break;
     const v = m.view(null);
-    if (v.phase === 'domanda'){
-      const d = DOMANDE.find((x) => x[0] === v.domanda);
-      const giusta = v.risposte.indexOf(d[1]);
-      if (!uscite.includes(v.domanda) && v.risposto.every((x) => !x)) uscite.push(v.domanda);
-      if (v.giusta != null || v.scelte != null) difetto(R, ctx, 'segreto', 'a domanda aperta la vista dice la giusta o le scelte');
-      // chi risponde adesso
-      const chi = Array.from({ length: seats }, (_, i) => i).filter((i) => !v.risposto[i]);
-      for (const seat of chi){
-        let mossa = null;
-        if (politica === 'computer'){
-          const legal = m.legal(seat).filter((a) => a.type === 'rispondi');
-          mossa = quizBot(m.view(seat), legal, { level: livello });
-          if (mossa?.type !== 'rispondi') difetto(R, ctx, 'computer', `il computer con le risposte davanti sceglie ${JSON.stringify(mossa)}`);
-        } else {
-          if (stile[seat] === 'niente') continue;
-          const rr = stile[seat] === 'giusta' ? giusta : stile[seat] === 'uguale' ? 0 : r.int(4);
-          mossa = { type: 'rispondi', r: rr };
-        }
-        if (politica === 'esperto'){
-          furbo(R, ctx, m, seat, { type: 'rispondi', r: 4 }, 'quinta risposta');
-          furbo(R, ctx, m, seat, { type: 'rispondi', r: '1' }, 'risposta scritta come testo');
-          furbo(R, ctx, m, seat, { type: 'avanti' }, 'avanti a domanda aperta');
-        }
-        if (!gioca(R, ctx, m, seat, mossa)) return;
-        if (mossa.r === giusta) punti[seat]++;
-        // il computer, dopo aver risposto, con l'elenco intero delle mosse (gli resta solo «chiudi»)
-        if (politica === 'computer' && m.view(null).phase === 'domanda'){
-          const dopo = quizBot(m.view(seat), m.legal(seat), { level: livello });
-          if (dopo?.type === 'chiudi' && !chiude){ chiude = true; anomalia(R, ctx, 'computer-chiude-la-domanda', `il computer al posto ${seat} ha risposto e poi sceglie «chiudi» (al tavolo la mossa di servizio la fa il capotavola: services/table, botMove)`); }
-        }
-        if (politica === 'esperto') furbo(R, ctx, m, seat, { type: 'rispondi', r: (mossa.r + 1) % 4 }, 'cambia risposta');
-        if (m.view(null).phase !== 'domanda') break;
+    if (v.phase !== 'domanda'){ difetto(R, ctx, 'fase', `fase inattesa ${v.phase}`); break; }
+    const d = DOMANDE.find((x) => x[0] === v.domanda), giusta = v.risposte.indexOf(d[1]);
+    uscite.push(v.domanda);
+    if (options.categoria !== 'tutte' && v.categoria !== options.categoria) difetto(R, ctx, 'categoria', `${v.categoria} invece di ${options.categoria}`);
+    if (v.giusta != null || v.scelte != null || v.primo != null || v.guadagni != null) difetto(R, ctx, 'segreto', 'a domanda aperta la vista dice la giusta, le scelte o i punti');
+    if (!uguali(v.spareggio?.chi ?? null, spareggio?.chi ?? null)) difetto(R, ctx, 'spareggio', `motore ${JSON.stringify(v.spareggio)}, arbitro ${JSON.stringify(spareggio)}`);
+    // in che ordine arrivano le risposte
+    const ordine = Array.from({ length: seats }, (_, i) => i);
+    for (let i = ordine.length - 1; i > 0; i--){ const j = r.int(i + 1); [ordine[i], ordine[j]] = [ordine[j], ordine[i]]; }
+    const giusti = [];
+    for (const seat of ordine){
+      let mossa = null;
+      if (politica === 'computer'){
+        mossa = quizBot(m.view(seat), m.legal(seat).filter((a) => a.type === 'rispondi'), { level: livello });
+        if (mossa?.type !== 'rispondi') difetto(R, ctx, 'computer', `il computer con le risposte davanti sceglie ${JSON.stringify(mossa)}`);
+      } else {
+        if (stile[seat] === 'niente') continue;
+        mossa = { type: 'rispondi', r: stile[seat] === 'giusta' ? giusta : stile[seat] === 'uguale' ? 0 : r.int(4) };
+        furbo(R, ctx, m, seat, { type: 'rispondi', r: 4 }, 'quinta risposta');
+        furbo(R, ctx, m, seat, { type: 'rispondi', r: '1' }, 'risposta scritta come testo');
+        furbo(R, ctx, m, seat, { type: 'avanti' }, 'avanti a domanda aperta');
+        if (options.tempo && seat) furbo(R, ctx, m, seat, { type: 'chiudi', tavolo: true }, 'chiude la domanda al posto del tavolo');
+        if (options.tempo) furbo(R, ctx, m, seat, { type: 'chiudi' }, 'chiude la domanda prima del tempo');
       }
-      if (m.view(null).phase === 'domanda'){
-        // qualcuno non risponde: il capotavola chiude
-        caso(R, 'domanda chiusa dal capotavola');
-        if (!gioca(R, ctx, m, 0, { type: 'chiudi' })) return;
-      } else caso(R, 'hanno risposto tutti');
-      const sc = m.view(null);
-      if (sc.phase !== 'scoperta') difetto(R, ctx, 'fase', `dopo le risposte la fase è ${sc.phase}`);
-      if (sc.giusta !== giusta) difetto(R, ctx, 'giusta', `la vista dice ${sc.giusta}, l'arbitro ${giusta}`);
-      if (!uguali(sc.punti, punti)) difetto(R, ctx, 'punti', `motore ${JSON.stringify(sc.punti)}, arbitro ${JSON.stringify(punti)}`);
-      if (sc.scelte && sc.scelte.every((x) => x == null)) caso(R, 'nessuno ha risposto');
-      if (sc.scelte && sc.scelte.filter((x) => x != null).length > 1 && new Set(sc.scelte.filter((x) => x != null)).size === 1) caso(R, 'tutti la stessa risposta');
-      if (politica === 'esperto') furbo(R, ctx, m, 1, { type: 'rispondi', r: 0 }, 'risponde a domanda chiusa');
-      if (!gioca(R, ctx, m, 0, { type: 'avanti' })) return;
-    } else { difetto(R, ctx, 'fase', `fase inattesa ${v.phase}`); break; }
+      if (!gioca(R, ctx, m, seat, mossa)) return;
+      if (mossa.r === giusta && (!spareggio || spareggio.chi.includes(seat))) giusti.push(seat);
+      if (politica === 'esperto') furbo(R, ctx, m, seat, { type: 'rispondi', r: (mossa.r + 1) % 4 }, 'cambia risposta');
+      if (m.view(null).phase !== 'domanda') break;
+    }
+    if (m.view(null).phase === 'domanda'){
+      caso(R, options.tempo ? 'domanda chiusa dal tempo' : 'domanda chiusa dal capotavola');
+      if (!gioca(R, ctx, m, 0, options.tempo ? { type: 'chiudi', tavolo: true } : { type: 'chiudi' })) return;
+    } else caso(R, 'hanno risposto tutti');
+    if (spareggio){ if (giusti.length){ spareggio.vince = giusti[0]; punti[giusti[0]]++; } }
+    else giusti.forEach((seat, k) => { punti[seat] += options.velocita === 'si' ? Math.max(1, 3 - k) : 1; });
+    const sc = m.view(null);
+    if (sc.phase !== 'scoperta') difetto(R, ctx, 'fase', `dopo le risposte la fase è ${sc.phase}`);
+    if (sc.giusta !== giusta) difetto(R, ctx, 'giusta', `la vista dice ${sc.giusta}, l'arbitro ${giusta}`);
+    if (!uguali(sc.punti, punti)) difetto(R, ctx, 'punti', `motore ${JSON.stringify(sc.punti)}, arbitro ${JSON.stringify(punti)}`);
+    if (sc.scelte?.every((x) => x == null)) caso(R, 'nessuno ha risposto');
+    if (politica === 'esperto') furbo(R, ctx, m, 1, { type: 'rispondi', r: 0 }, 'risponde a domanda chiusa');
+    if (!gioca(R, ctx, m, 0, { type: 'avanti', tavolo: true })) return;
+    // che cosa viene dopo, secondo l'arbitro
+    let finita = false;
+    if (spareggio){ if (spareggio.vince != null || spareggio.n === 3) finita = true; else spareggio.n++; }
+    else if (domanda === options.domande){ if (options.spareggio === 'si' && pari().length > 1){ spareggio = { chi: pari(), n: 1, vince: null }; caso(R, 'spareggio'); } else finita = true; }
+    if (finita !== m.status().over){ difetto(R, ctx, 'fine', `dopo la domanda ${domanda}: arbitro ${finita}, motore ${m.status().over}`); break; }
   }
   R.partite++; R.politiche[politica] = (R.politiche[politica] || 0) + 1;
   const st = m.status();
-  if (uscite.length !== options.domande || new Set(uscite).size !== uscite.length) difetto(R, ctx, 'domande', `${uscite.length} domande, ${new Set(uscite).size} diverse (opzione ${options.domande})`);
-  const max = Math.max(...punti), vinc = punti.map((_, i) => i).filter((i) => punti[i] === max);
+  if (new Set(uscite).size !== uscite.length) difetto(R, ctx, 'domande', 'una domanda è uscita due volte');
+  const vinc = Math.max(...punti) ? pari() : [];
   if (!uguali(st.result?.points, punti) || !uguali(st.result?.winners, vinc)) difetto(R, ctx, 'risultato', `motore ${JSON.stringify(st.result)}, arbitro punti ${JSON.stringify(punti)} vincitori ${JSON.stringify(vinc)}`);
-  if (max === 0) anomalia(R, ctx, 'tutti-a-zero-vincono-tutti', `nessun punto: winners ${JSON.stringify(st.result?.winners)} (tutti), draw ${st.result?.draw}`);
-  if (politica === 'computer'){ const e = (R.extra[`giuste ${livello}`] ||= { risposte: 0, giuste: 0 }); e.risposte += seats * options.domande; e.giuste += punti.reduce((a, b) => a + b, 0); }
+  if (!vinc.length) caso(R, 'tutti a zero, non vince nessuno');
+  if (spareggio && spareggio.vince == null) caso(R, 'spareggio senza vincitore, vincono insieme');
 }
 
 function auditQuiz(R, quante, base){
@@ -620,10 +615,10 @@ function auditQuiz(R, quante, base){
   const testi = DOMANDE.map((d) => d[0]);
   if (new Set(testi).size !== testi.length) difetto(R, {}, 'domande', `domande con lo stesso testo: ${testi.filter((t, i) => testi.indexOf(t) !== i).join(' | ')}`);
   for (const d of DOMANDE) if (new Set(d.slice(1)).size !== 4) difetto(R, {}, 'domande', `risposte ripetute: ${d[0]}`);
-  const posti = [2, 3, 4, 6, 10, 30];
+  const posti = [2, 3, 4, 6, 10, 30], opzioni = combinazioni(quiz);
   for (let i = 0; i < quante; i++){
-    const options = { domande: [10, 15, 20][i % 3] };
-    const seats = posti[i % posti.length];
+    // passo primo con il numero delle combinazioni: anche poche partite toccano tutti i valori
+    const options = opzioni[(i * 47) % opzioni.length], seats = posti[i % posti.length];
     partitaQuiz(R, { seme: `${base}-quiz-${i}`, seats, options, politica: 'computer', livello: ['facile', 'normale', 'bravo'][i % 3] });
     partitaQuiz(R, { seme: `${base}-quiz-${i}`, seats, options, politica: 'esperto' });
   }
@@ -631,12 +626,13 @@ function auditQuiz(R, quante, base){
 
 // =====================================================================================================================
 // NOMI, COSE, CITTÀ
-// Regole (Wikipedia it, letta il 18/12/2026): lettera a sorte senza H J K Q W X Y Z; il primo che finisce ferma gli
-// altri; 20 punti se la parola è corretta e gli altri non hanno trovato una parola per quella categoria; 10 se nessun
-// altro ha la stessa parola; 5 se un altro ha la stessa; 0 errata o vuota. Vince chi ha più punti.
-// Adattamenti dichiarati (non tradizione): validità = iniziale giusta e voto «non vale» di più della metà di chi non ha
-// scritto quella parola; parole uguali senza maiuscole, accenti, spazi e segni.
-// ARBITRO: punteggio della manche ricalcolato dalle parole e dai voti, scritto qui da capo.
+// Regole (Wikipedia it, letta il 18/12/2026; docs/gaming-hub/rinnovo/giochi/nomi-cose-citta.md): lettera a sorte senza
+// H J K Q W X Y Z; il primo che finisce fa partire il conto (o ferma tutti, «Stop subito»); 20 punti se è l'unica parola
+// valida della categoria; 10 se nessun altro ha la stessa parola; 5 se un altro ha la stessa; 0 errata o vuota.
+// Adattamenti dichiarati (non tradizione): vale una parola con l'iniziale giusta e almeno due lettere; uguali senza
+// maiuscole, accenti, spazi e segni. Chi non l'ha scritta la può contestare una volta («non vale», o «è la stessa di»): votano gli
+// altri che non l'hanno scritta e decide la maggioranza di chi ha votato; con un solo voto, contrario, decide chi l'ha scritta.
+// ARBITRO: parole, voti, unioni e punteggio tenuti da capo, dalle mosse e non dallo stato del motore.
 // =====================================================================================================================
 const VOCI = ['oro', 'mare', 'pane', 'rosa', 'luna', 'sole'];
 const ACCENTO = { A: 'À', E: 'È', I: 'Ì', O: 'Ò', U: 'Ù' };
@@ -649,136 +645,151 @@ function parolaPer(r, lettera, c){
   if (x < 0.08) return '';
   if (x < 0.14) return `${scegli(r, LETTERE.filter((l) => l !== lettera))}${VOCI[c % VOCI.length]}`;      // iniziale sbagliata
   if (x < 0.22) return radice.toUpperCase();
+  if (x < 0.25) return lettera;                                                                          // una lettera sola non vale
   if (x < 0.28) return ` ${radice.slice(0, 2)} ${radice.slice(2)}!`;                                     // spazi e segni
   if (x < 0.32) return `${ACCENTO[lettera] || lettera}${radice.slice(1)}`;                              // accento sull'iniziale
-  if (x < 0.34) return lettera === 'C' ? 'constructor' : lettera === 'P' ? '__proto__' : radice;        // chiavi pericolose
+  if (x < 0.42) return `${radice.slice(0, -1)}${'aeio'[r.int(4)]}`;                                       // quasi uguale: singolare e plurale
+  if (x < 0.44) return lettera === 'C' ? 'constructor' : lettera === 'P' ? '__proto__' : radice;        // chiavi pericolose
   return radice;
 }
 
-function arbitroManche(n, cats, lettera, parole, voti){
-  // voti[cat]: Map chiave → Set dei posti che l'hanno segnata
-  const punti = Array(n).fill(0);
-  cats.forEach((_, c) => {
-    const voci = parole.map((p) => { const t = p[c] || '', k = chiaveArbitro(t); return { k, ok: !!t && k.startsWith(lettera.toLowerCase()) }; });
-    for (const v of voci) if (v.ok){
-      const autori = voci.filter((x) => x.ok && x.k === v.k).length;
-      const no = voti[c]?.get(v.k)?.size || 0;
-      if (no * 2 > n - autori) v.annullata = true;
-    }
-    const valide = voci.filter((v) => v.ok && !v.annullata);
-    voci.forEach((v, seat) => {
-      if (!v.ok || v.annullata) return;
-      if (valide.length === 1) punti[seat] += 20;
-      else if (valide.some((x) => x !== v && x.k === v.k)) punti[seat] += 5;
-      else punti[seat] += 10;
+
+/** Il quaderno dell'arbitro: parole della manche, parole tolte, parole unite, totali. */
+function quadernoNcc(n, cats){
+  const Q = { parole: null, tolte: null, unite: null, decise: null, tot: Array(n).fill(0) };
+  Q.nuova = () => { Q.parole = Array.from({ length: n }, () => cats.map(() => '')); Q.tolte = new Set(); Q.unite = new Map(); Q.decise = new Set(); };
+  Q.chiave = (c, seat) => { let k = chiaveArbitro(Q.parole[seat][c]); while (Q.unite.has(`${c}/${k}`)) k = Q.unite.get(`${c}/${k}`); return k; };
+  Q.scrive = (seat, parole) => { Q.parole[seat] = parole.map((x) => x.trim().replace(/\s+/g, ' ')); };
+  Q.conta = (lettera) => {
+    const punti = Array(n).fill(0);
+    cats.forEach((_, c) => {
+      const val = Q.parole.map((p, seat) => { const k = chiaveArbitro(p[c]); if (k[0] !== lettera.toLowerCase() || k.replace(/[^a-z]/g, '').length < 2) return null; const u = Q.chiave(c, seat); return Q.tolte.has(`${c}/${u}`) ? null : u; });
+      const buone = val.filter((x) => x != null).length;
+      val.forEach((k, seat) => { if (k != null) punti[seat] += buone === 1 ? 20 : val.filter((x) => x === k).length > 1 ? 5 : 10; });
     });
-  });
-  return punti;
+    return punti;
+  };
+  Q.nuova();
+  return Q;
 }
 
 function partitaNcc(R, { seme, seats, options, politica }){
   const ctx = { seme, seats, options, politica };
   const m = createMatch(ncc, { seats, options, seed: semeDa(seme) });
-  const r = createRng(semeDa(`${seme}/esperto`));
-  const totali = Array(seats).fill(0);
-  const lettereViste = [];
+  const r = createRng(semeDa(`${seme}/esperto`)), esperto = politica === 'esperto';
+  const cats = m.view(null).categorie, Q = quadernoNcc(seats, cats), lettereViste = [];
+  const tutti = Array.from({ length: seats }, (_, i) => i);
   let passi = 0;
   while (!m.status().over){
-    if (++passi > 20000){ difetto(R, ctx, 'infinita', 'più di 20000 mosse'); break; }
+    if (++passi > 5000){ difetto(R, ctx, 'infinita', 'più di 5000 passi'); break; }
     if (!qualcunoMuove(R, ctx, m)) break;
-    const v = m.view(null), s = m.state();
-    const cats = v.categorie, lettera = v.lettera;
-    if (!lettereViste.includes(lettera)) lettereViste.push(lettera);
+    const v = m.view(null), storia = v.storia.length;
+    if (v.phase === 'lettera'){
+      if (v.lettera != null) difetto(R, ctx, 'segreto', 'la lettera si vede prima che esca');
+      if (esperto) furbo(R, ctx, m, r.int(seats), { type: 'scrivi', parole: cats.map(() => 'casa') }, 'scrive prima della lettera');
+      if (!gioca(R, ctx, m, 0, { type: 'tempo' })) return;
+      lettereViste.push(m.view(null).lettera);
+      continue;
+    }
     if (v.phase === 'scrivi'){
-      // ognuno scrive le sue parole, una categoria alla volta; uno (a volte nessuno) finisce
-      const mie = Array.from({ length: seats }, () => cats.map((_, c) => (politica === 'caso' && r.next() < 0.5 ? '' : parolaPer(r, lettera, c))));
-      for (let seat = 0; seat < seats; seat++){
-        if (politica === 'esperto' && seat === 0){
-          furbo(R, ctx, m, seat, { type: 'finito', parole: cats.map(() => '') }, 'finito con la griglia vuota');
-          furbo(R, ctx, m, seat, { type: 'finito', parole: cats.map((_, c) => (c ? `${lettera}x` : `${LETTERE.find((l) => l !== lettera)}x`)) }, 'finito con un’iniziale sbagliata');
-          furbo(R, ctx, m, seat, { type: 'scrivi', parole: cats.map(() => 'x'.repeat(NCC_MAX + 1)) }, 'parola troppo lunga');
-          furbo(R, ctx, m, seat, { type: 'scrivi', parole: cats.slice(1).map(() => 'x') }, 'una parola in meno');
-          furbo(R, ctx, m, seat, { type: 'scrivi', parole: cats.map(() => 'a\nb') }, 'a capo nella parola');
-          furbo(R, ctx, m, seat, { type: 'segna', cat: 0, seat: 1 }, 'segna prima del confronto');
-          furbo(R, ctx, m, seat, { type: 'consegna', parole: cats.map(() => '') }, 'consegna prima del via');
-        }
-        gioca(R, ctx, m, seat, { type: 'scrivi', parole: mie[seat] });
+      const lettera = v.lettera;
+      const mie = tutti.map(() => cats.map((_, c) => (politica === 'caso' && r.next() < 0.3 ? '' : parolaPer(r, lettera, c))));
+      const scrive = (seat, type, parole) => { if (gioca(R, ctx, m, seat, { type, parole })) Q.scrive(seat, parole); };
+      if (esperto){
+        furbo(R, ctx, m, 0, { type: 'finito', parole: cats.map(() => '') }, 'finito con la griglia vuota');
+        furbo(R, ctx, m, 0, { type: 'finito', parole: cats.map((_, c) => (c ? `${lettera}x` : `${LETTERE.find((l) => l !== lettera)}x`)) }, 'finito con un’iniziale sbagliata');
+        furbo(R, ctx, m, 0, { type: 'scrivi', parole: cats.map(() => 'x'.repeat(NCC_MAX + 1)) }, 'parola troppo lunga');
+        furbo(R, ctx, m, 0, { type: 'scrivi', parole: cats.slice(1).map(() => 'x') }, 'una parola in meno');
+        furbo(R, ctx, m, 0, { type: 'scrivi', parole: cats.map(() => 'a\nb') }, 'a capo nella parola');
+        furbo(R, ctx, m, 0, { type: 'contesta', cat: 0, seat: 1 }, 'contesta prima del confronto');
+        furbo(R, ctx, m, 0, { type: 'consegna', parole: cats.map(() => '') }, 'consegna mentre si scrive');
+        furbo(R, ctx, m, 0, { type: 'tempo' }, 'fa scadere un tempo che non c’è');
       }
-      const pronti = Array.from({ length: seats }, (_, i) => i).filter((i) => mie[i].every((x) => x && chiaveArbitro(x).startsWith(lettera.toLowerCase())));
-      if (pronti.length && r.next() < 0.85){
-        const primo = scegli(r, pronti);
-        gioca(R, ctx, m, primo, { type: 'finito', parole: mie[primo] });
-        caso(R, 'manche chiusa da chi finisce');
-        if (politica === 'esperto'){
-          const altro = (primo + 1) % seats;
-          furbo(R, ctx, m, altro, { type: 'finito', parole: mie[altro] }, 'finito dopo un altro');
-          furbo(R, ctx, m, primo, { type: 'consegna', parole: mie[primo] }, 'consegna due volte');
+      for (const seat of tutti) scrive(seat, 'scrivi', mie[seat]);
+      const buona = (x) => { const k = chiaveArbitro(x); return k[0] === lettera.toLowerCase() && k.replace(/[^a-z]/g, '').length > 1; };
+      const pronti = tutti.filter((i) => mie[i].every(buona)), x = r.next();
+      let primo = -1;
+      if (pronti.length && x < 0.7){ primo = scegli(r, pronti); scrive(primo, 'finito', mie[primo]); caso(R, 'uno ha finito');
+        if (esperto){ furbo(R, ctx, m, primo, { type: 'scrivi', parole: mie[primo] }, 'scrive dopo aver finito'); if (!options.conto) furbo(R, ctx, m, (primo + 1) % seats, { type: 'scrivi', parole: mie[primo] }, 'scrive dopo lo stop'); } }
+      else if (x < 0.85){ for (const seat of tutti) if (m.view(null).phase === 'scrivi') scrive(seat, 'basta', mie[seat]); caso(R, 'tutti «Non so altro»'); }
+      else { gioca(R, ctx, m, 0, { type: 'avanti' }); caso(R, 'manche fermata dal capotavola'); }
+      if (m.view(null).phase === 'consegna'){
+        const st = m.state(), chiavi = st.parole.flat().map(chiaveArbitro);
+        for (const a of tutti) for (const w of st.parole[a]){
+          if (w.length < 3 || chiavi.filter((k) => k === chiaveArbitro(w)).length > 1) continue;
+          for (const chi of [null, (a + 1) % seats]) if (JSON.stringify(m.view(chi)).includes(JSON.stringify(w))) difetto(R, ctx, 'segreto', `${chi == null ? 'la TV' : `il posto ${chi}`} vede la parola «${w}» del posto ${a} prima del confronto`);
         }
-      } else { caso(R, 'manche fermata dal capotavola'); gioca(R, ctx, m, 0, { type: 'avanti' }); }
-    } else if (v.phase === 'consegna'){
-      // prima del confronto nessuna vista ha le parole degli altri (né la TV), né le lettere delle manche dopo
-      const tutte = s.parole.flat().map(chiaveArbitro);
-      for (let x = 0; x < seats; x++) for (const w of s.parole[x]){
-        if (!w || w.length < 3 || tutte.filter((k) => k === chiaveArbitro(w)).length > 1) continue;
-        for (const chi of [null, (x + 1) % seats]) if (JSON.stringify(m.view(chi)).includes(JSON.stringify(w))) difetto(R, ctx, 'segreto', `${chi == null ? 'la TV' : `il posto ${chi}`} vede la parola «${w}» del posto ${x} prima del confronto`);
+        if ('lettere' in m.view(null)) difetto(R, ctx, 'segreto', 'la vista ha le lettere delle manche future');
+        // chi non ha finito scrive ancora durante il conto (o consegna quello che ha); a volte uno è sparito
+        for (const seat of tutti) if (m.view(null).phase === 'consegna' && seat !== primo && r.next() < 0.6) scrive(seat, options.conto ? 'scrivi' : 'consegna', options.conto ? mie[seat].map((w, c) => w || parolaPer(r, lettera, c)) : mie[seat]);
+        if (m.view(null).phase === 'consegna'){ gioca(R, ctx, m, 0, r.next() < 0.8 ? { type: 'tempo' } : { type: 'avanti' }); caso(R, 'il conto è finito'); }
       }
-      if ('lettere' in m.view(null)) difetto(R, ctx, 'segreto', 'la vista ha le lettere delle manche future');
-      // gli altri consegnano quello che hanno (a volte uno è sparito e il capotavola va avanti)
-      const sparito = r.next() < 0.1 ? r.int(seats) : -1;
-      for (let seat = 0; seat < seats; seat++){
-        if (s.consegnato[seat] || seat === sparito) continue;
-        gioca(R, ctx, m, seat, { type: 'consegna', parole: s.parole[seat] });
-        if (m.view(null).phase !== 'consegna') break;
+      if (m.view(null).phase !== 'confronto'){ difetto(R, ctx, 'fase', `dopo la scrittura la fase è ${m.view(null).phase}`); break; }
+      continue;
+    }
+    if (v.phase !== 'confronto'){ difetto(R, ctx, 'fase', `fase inattesa ${v.phase}`); break; }
+    const lettera = v.lettera, c = v.cat;
+    // una contestazione ogni tanto, tra quelle che il motore offre; l'arbitro controlla che siano giuste e tiene i voti
+    const chi = r.int(seats), offerte = m.legal(chi).filter((a) => a.type === 'contesta');
+    if (esperto && v.atto === 'contesta'){
+      furbo(R, ctx, m, chi, { type: 'contesta', cat: c, seat: chi }, 'contesta la propria parola');
+      furbo(R, ctx, m, chi, { type: 'contesta', cat: c + 1, seat: (chi + 1) % seats }, 'contesta un’altra categoria');
+      furbo(R, ctx, m, chi, { type: 'contesta', cat: c, seat: seats }, 'contesta un posto che non c’è');
+      furbo(R, ctx, m, chi, { type: 'vota', voto: 'togli' }, 'vota senza una contestazione');
+    }
+    if ((v.atto === 'lettura' || v.atto === 'contesta') && offerte.length && r.next() < 0.35){
+      const a = scegli(r, offerte), k = Q.chiave(c, a.seat), con = a.con == null ? null : Q.chiave(c, a.con), autori = tutti.filter((i) => Q.chiave(c, i) === k);
+      if (autori.includes(chi)) difetto(R, ctx, 'contesta', `il posto ${chi} contesta la sua parola «${k}»`);
+      if (Q.decise.has(`${c}/${k}`)) anomalia(R, ctx, 'parola-contestata-due-volte', `la parola «${k}» era già stata decisa (parole unite dal voto)`);
+      if (!gioca(R, ctx, m, chi, a)) return;
+      const voti = new Map([[chi, 'togli']]);
+      for (const i of tutti){
+        if (m.view(null).atto !== 'voto') break;
+        if (i === chi || autori.includes(i)){ if (esperto) furbo(R, ctx, m, i, { type: 'vota', voto: 'togli' }, 'vota chi l’ha scritta o ha già votato'); continue; }
+        if (r.next() < 0.7){ const voto = r.next() < 0.6 ? 'togli' : 'tieni'; if (gioca(R, ctx, m, i, { type: 'vota', voto })) voti.set(i, voto); }
       }
-      if (m.view(null).phase === 'consegna'){ caso(R, 'consegna chiusa dal capotavola'); gioca(R, ctx, m, 0, { type: 'avanti' }); }
-    } else if (v.phase === 'confronto'){
-      // nel confronto: qualche voto «non vale» (anche ritirato), poi avanti
-      const c = v.cat;
-      for (let seat = 0; seat < seats; seat++){
-        const segna = m.legal(seat).filter((a) => a.type === 'segna');
-        for (const a of segna) if (r.next() < 0.25){ gioca(R, ctx, m, seat, a); if (r.next() < 0.2) gioca(R, ctx, m, seat, a); }
-        if (politica === 'esperto'){
-          furbo(R, ctx, m, seat, { type: 'segna', cat: c, seat }, 'segna la propria parola');
-          furbo(R, ctx, m, seat, { type: 'segna', cat: c + 1, seat: (seat + 1) % seats }, 'segna un’altra categoria');
-          furbo(R, ctx, m, seat, { type: 'segna', cat: c, seat: seats }, 'segna un posto che non c’è');
-          const stessa = s.parole.findIndex((p, k) => k !== seat && p[c] && chiaveArbitro(p[c]) === chiaveArbitro(s.parole[seat][c]));
-          if (stessa >= 0){ furbo(R, ctx, m, seat, { type: 'segna', cat: c, seat: stessa }, 'segna la parola che ha scritto anche lui'); caso(R, 'parole uguali nel confronto'); }
-          const errata = s.parole.findIndex((p, k) => k !== seat && !(p[c] && chiaveArbitro(p[c]).startsWith(lettera.toLowerCase())));
-          if (errata >= 0) furbo(R, ctx, m, seat, { type: 'segna', cat: c, seat: errata }, 'segna una parola che non vale già');
-        }
+      if (m.view(null).atto === 'voto') gioca(R, ctx, m, 0, { type: 'tempo' });
+      const no = [...voti.values()].filter((x) => x === 'togli').length;
+      let via = no * 2 > voti.size;
+      if (voti.size === 1){
+        if (m.view(null).atto !== 'autore'){ difetto(R, ctx, 'voto', `un solo voto e la fase è ${m.view(null).atto}`); break; }
+        via = true;
+        for (const i of autori) if (m.view(null).atto === 'autore'){ if (r.next() < 0.75){ const voto = r.next() < 0.7 ? 'togli' : 'tieni'; gioca(R, ctx, m, i, { type: 'vota', voto }); if (voto === 'tieni') via = false; } else via = false; }
+        if (m.view(null).atto === 'autore') gioca(R, ctx, m, 0, { type: 'tempo' });
+        caso(R, 'decide chi l’ha scritta');
       }
-      if (c + 1 === cats.length){
-        // ultima categoria: prima di chiudere la manche l'arbitro conta
-        const st = m.state();
-        const voti = st.no.map((o) => new Map(Object.entries(o).map(([k, xs]) => [k, new Set(xs)])));
-        const attesi = arbitroManche(seats, cats, lettera, st.parole, voti);
-        gioca(R, ctx, m, 0, { type: 'avanti' });
-        const dopo = m.state();
-        const fatti = dopo.storia.at(-1)?.punti;
-        if (!uguali(fatti, attesi)) difetto(R, ctx, 'punti', `manche ${dopo.storia.length} (${lettera}): motore ${JSON.stringify(fatti)}, arbitro ${JSON.stringify(attesi)}; parole ${JSON.stringify(st.parole)}; voti ${JSON.stringify(st.no)}`);
-        attesi.forEach((x, i) => { totali[i] += x; });
-        if (attesi.some((x) => x > 0) && st.parole.filter((p) => p.some(Boolean)).length) {
-          for (let k = 0; k < cats.length; k++){ const val = st.parole.filter((p) => p[k] && chiaveArbitro(p[k]).startsWith(lettera.toLowerCase())); if (val.length === 1) caso(R, 'unico con la parola (20 punti)'); }
-        }
-      } else gioca(R, ctx, m, 0, { type: 'avanti' });
-    } else { difetto(R, ctx, 'fase', `fase inattesa ${v.phase}`); break; }
+      const esito = m.view(null).caso?.esito;
+      if ((esito === 'togli') !== via) difetto(R, ctx, 'voto', `verdetto ${esito}, arbitro ${via ? 'togli' : 'tieni'} (voti ${JSON.stringify([...voti])})`);
+      Q.decise.add(`${c}/${k}`);
+      if (via && con == null) Q.tolte.add(`${c}/${k}`); else if (via) Q.unite.set(`${c}/${k}`, con);
+      caso(R, `${con == null ? 'non vale' : 'è la stessa'}: ${via ? 'accettata' : 'respinta'}`);
+      if (esperto && !via) furbo(R, ctx, m, chi, { ...a }, 'contesta due volte la stessa parola');
+    }
+    // avanti: il tavolo a tempo, o qualcuno con «leggi»
+    const adesso = m.view(null), prima = adesso.k;
+    if (esperto && prima > 1){ gioca(R, ctx, m, chi, { type: 'leggi', k: prima - 1 }); if (m.view(null).k !== prima) difetto(R, ctx, 'tocco', 'un «leggi» arrivato tardi ha saltato un passo'); }
+    if (r.next() < 0.5 ? !gioca(R, ctx, m, 0, { type: 'tempo' }) : !gioca(R, ctx, m, chi, { type: 'leggi', k: prima })) return;
+    const dopo = m.view(null).storia;
+    if (dopo.length > storia){
+      const attesi = Q.conta(lettera);
+      if (!uguali(dopo.at(-1).punti, attesi)) difetto(R, ctx, 'punti', `manche ${dopo.length} (${lettera}): motore ${JSON.stringify(dopo.at(-1).punti)}, arbitro ${JSON.stringify(attesi)}; parole ${JSON.stringify(Q.parole)}`);
+      attesi.forEach((x, i) => { Q.tot[i] += x; });
+      Q.nuova();
+    }
   }
   R.partite++; R.politiche[politica] = (R.politiche[politica] || 0) + 1;
-  const st = m.status();
-  if (!uguali(st.result?.punti, totali)) difetto(R, ctx, 'risultato', `totali motore ${JSON.stringify(st.result?.punti)}, arbitro ${JSON.stringify(totali)}`);
+  const st = m.status(), max = Math.max(...Q.tot);
+  if (!uguali(st.result?.punti, Q.tot)) difetto(R, ctx, 'risultato', `totali motore ${JSON.stringify(st.result?.punti)}, arbitro ${JSON.stringify(Q.tot)}`);
   if (st.result?.manche?.length !== options.manche) difetto(R, ctx, 'manche', `${st.result?.manche?.length} manche invece di ${options.manche}`);
   if (new Set(lettereViste).size !== options.manche || lettereViste.some((l) => !LETTERE.includes(l))) difetto(R, ctx, 'lettere', `lettere ${lettereViste.join('')}`);
-  const max = Math.max(...totali);
-  if (!uguali(st.result?.winners, totali.map((_, i) => i).filter((i) => totali[i] === max))) difetto(R, ctx, 'risultato', 'vincitori sbagliati');
-  if (max === 0) anomalia(R, ctx, 'tutti-a-zero-vincono-tutti', `winners ${JSON.stringify(st.result?.winners)}`);
-  if (politica === 'esperto') furbo(R, ctx, m, 0, { type: 'avanti' }, 'avanti a partita finita');
+  if (!uguali(st.result?.winners, max ? tutti.filter((i) => Q.tot[i] === max) : [])) difetto(R, ctx, 'risultato', `vincitori ${JSON.stringify(st.result?.winners)}, totali ${JSON.stringify(Q.tot)}`);
+  if (esperto) furbo(R, ctx, m, 0, { type: 'avanti' }, 'avanti a partita finita');
 }
 
 function auditNcc(R, quante, base){
-  const opzioni = combinazioni(ncc);
-  const posti = [2, 3, 4, 5, 7, 20];
+  const opzioni = combinazioni(ncc), posti = [2, 3, 4, 5, 7, 20];
   for (let i = 0; i < quante; i++){
-    const options = opzioni[i % opzioni.length], seats = posti[i % posti.length];
+    const options = opzioni[(i * 7) % opzioni.length], seats = posti[i % posti.length];
     for (const politica of ['caso', 'esperto']) partitaNcc(R, { seme: `${base}-ncc-${i}`, seats, options, politica });
   }
 }
@@ -889,18 +900,9 @@ export function contaVariante(n){
       while (!m.status().over) m.act(0, { type: 'estrai' });
       const st = m.state(), p = st.prizes, t = p.find((x) => x.prize === 'tombola'), c = p.find((x) => x.prize === 'cinquina');
       if (!c){ senza++; if (esempi.length < 3) esempi.push(seme); } else if (c.draw === t.draw) insieme++;
-      // una riga che ha già i numeri del premio quando entra in palio, e che il premio non lo prende
-      let aspetta = false;
-      for (let k = 1; k < p.length; k++){
-        const q = p[k], prev = p[k - 1];
-        if (!(q.prize in NEED) || !(prev.prize in NEED)) continue;
-        const usciti = new Set(st.bag.slice(0, prev.draw)), vietate = new Set(prev.winners.map((w) => `${w.seat}:${w.card}:${w.row}`));
-        st.cards.forEach((cards, seat) => cards.forEach((card, cc) => card.forEach((row, r) => {
-          if (vietate.has(`${seat}:${cc}:${r}`) || row.filter((x) => x && usciti.has(x)).length < NEED[q.prize]) return;
-          if (!q.winners.some((w) => w.seat === seat && w.card === cc && w.row === r)) aspetta = true;
-        })));
-      }
-      if (aspetta) pronte++;
+      // un premio preso con lo stesso numero di quello prima: la riga aveva già i suoi numeri
+      const pronta = p.some((q, k) => k && q.prize in NEED && q.draw === p[k - 1].draw);
+      if (pronta) pronte++;
     }
     out.push({ seats, cartelle, partite: n, insieme, senza, esempi, pronte });
   }
@@ -925,7 +927,7 @@ export function audit({ giochi = Object.keys(AUDIT), partite = 300, base = 'audi
 }
 
 if (import.meta.url === `file://${process.argv[1]}` && arg('variante')){
-  for (const x of contaVariante(Number(arg('variante')))) console.log(`${x.seats} giocatori, ${x.cartelle} ${x.cartelle === 1 ? 'cartella' : 'cartelle'}: ${x.partite} partite · cinquina e tombola con lo stesso numero ${x.insieme} · cinquina senza nessuno ${x.senza}${x.esempi.length ? ` (semi: ${x.esempi.join(', ')})` : ''} · partite con una riga pronta che non prende il premio ${x.pronte}`);
+  for (const x of contaVariante(Number(arg('variante')))) console.log(`${x.seats} giocatori, ${x.cartelle} ${x.cartelle === 1 ? 'cartella' : 'cartelle'}: ${x.partite} partite · cinquina e tombola con lo stesso numero ${x.insieme} · cinquina senza nessuno ${x.senza}${x.esempi.length ? ` (semi: ${x.esempi.join(', ')})` : ''} · partite con una riga già pronta, che prende subito il premio ${x.pronte}`);
   process.exit(0);
 }
 if (import.meta.url === `file://${process.argv[1]}`){
