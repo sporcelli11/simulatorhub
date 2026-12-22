@@ -5,7 +5,7 @@ const { ORO, lerp, io, back, out, seg, suono, blocco } = S;
 const f = await S.film('tomb-z'); await S.pronto();
 const tvs = f.schermo('tv', 3200), ts = f.schermo('tel1', 900);
 const M = S.mondo({ col: ['#a62a2f', '#6f171d', '#2b0709'], particelle: 'coriandoli', quante: 22 });
-const tv = S.tv(tvs, '#ffb14a'), tel = S.telefono(ts), num = S.lente(tvs, 22, 0, 290, 474, 1.84, .07);
+const tv = S.tv(tvs, '#ffb14a'), tel = S.telefono(ts), num = S.lente(tvs, 32, 122, 296, 546, 1.6, .07);
 const N = f.meta.eventi.filter((e) => e.cosa === 'numero'), q = 60 / 152, passi = [3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 3];
 const T = [6 * q]; for (const p of passi) T.push(T.at(-1) + p * q);
 const NAT = T.at(-1), ZERO = NAT + 4 * q, TU = ZERO + 6 * q, FINE = TU + 5 * q;
@@ -25,12 +25,9 @@ S.pagina((t) => {
   // il numero e la figura, presi dallo schermo vero
   const i = T.findLastIndex((x) => t >= x - .04), u = i < 0 ? 9 : t - T[i], botta = Math.exp(-u * 9) * .16;
   const k = back(seg(t, T[0] - .12, T[0] + .22)) * (1 - via), nat = io(seg(t, NAT, NAT + .3)) * .06;
-  num.g.position.set(0, .84, .9); num.g.scale.setScalar(Math.max(.001, k * (1 + botta + nat))); num.g.rotation.set(0, Math.sin(t * 1.1) * .1, (i % 2 ? -1 : 1) * .035 * Math.exp(-Math.max(0, u - .1) * 2)); num.forza(k > .01 ? 1 : 0);
+  num.g.position.set(0, .8, .9); num.g.scale.setScalar(Math.max(.001, k * (1 + botta + nat))); num.g.rotation.set(0, Math.sin(t * 1.1) * .1, (i % 2 ? -1 : 1) * .035 * Math.exp(-Math.max(0, u - .1) * 2)); num.forza(k > .01 ? 1 : 0);
   // il telefono di Marta: la sua cartella
   const su = back(seg(t, ZERO - .1, ZERO + .45)); tel.g.visible = su > 0; tel.g.position.set(0, lerp(-6, -2.1, su), 1.2); tel.g.rotation.set(-.08, Math.sin(t * .9) * .05, .02); tel.g.scale.setScalar(4.1);
   cori(t); M.muovi(t); S.lampi(t, [NAT], .4); S.chiudi(t, FINE);
-  // la lente segue la palla: la TV la sposta quando la figura è più alta
-  return () => { const c = tvs.x.getImageData(100 * 2, 0, 1, 1800).data; let a = -1, b = -1; for (let y = 200; y < 1500; y += 2){ const p = y * 4; if (c[p] > 225 && c[p + 1] > 150 && c[p + 1] < 195 && c[p + 2] < 90){ if (a < 0) a = y; b = y; } else if (a >= 0 && y - b > 30) break; }
-    if (a >= 0) num.segui((a + b) / 4 - 112 + ({ 82: 11, 25: -36 }[N[i]?.n] || 0)); };
 }, FINE + 2.8);
 </script></body></html>

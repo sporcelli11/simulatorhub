@@ -6,25 +6,27 @@ const Q = new URLSearchParams(location.search), dir = Q.get('dir') || 'quiz-capi
 const f = await S.film(dir); await S.pronto();
 const tvs = f.schermo('tv', 2400), ts = f.schermo('tel1', 1000), t3 = f.schermo('tel3', 700);
 const M = S.mondo({ col: ['#5b3f9e', '#33216b', '#150c33'], lampada: '#FFC871', particelle: 'coriandoli', quante: 26, lucine: 2 });
-const tv = S.tv(tvs, '#7a5cff'), tel = S.telefono(ts), telB = S.telefono(t3), or = S.lente(tvs, 655, 112 + (+Q.get("giu") || 0), 290, 126, .92, .19);
+const tv = S.tv(tvs, '#7a5cff'), tel = S.telefono(ts), telB = S.telefono(t3), or = S.lente(tvs, 676, 107 + (+Q.get("giu") || 0), 240, 88, 1.05, .19);
 const g0 = f.t('domanda') - .45, RISP = f.meta.eventi.filter((e) => e.cosa === 'risponde').map((e) => e.t);
-const RIV = +Q.get('riv') || g0 + 9.97;                         // quando la TV mostra la risposta giusta
+const RIV = +Q.get('riv') || RISP[3] + 3.86;                    // quando la TV mostra la risposta giusta (tutti hanno risposto, le risposte, «La risposta giusta è…»)
+const FN = RISP[3] || RIV - 3.86;                              // l'ultima risposta, o il tempo che scade
 const TV = 6.35, SVELA = 9.2, FINE = 14.3;                       // si passa alla TV; la risposta; la chiusura
-const ora = S.orologio([[0, g0], [TV, g0 + TV], [SVELA, RIV - .05], [SVELA + 4, RIV + 3.6], [20, RIV + 4]]);
+const K = [[0, g0], [TV, g0 + TV], [8, FN + .25], [8.02, FN + 1.15], [8.55, FN + 1.7], [8.57, FN + 2.75], [SVELA - .02, RIV - .05], [SVELA, RIV], [SVELA + 4, RIV + 2.6], [20, RIV + 2.7]], ora = S.orologio(K);
+const quando = (g) => { const i = Math.max(1, K.findIndex((k) => k[1] >= g)), [a, b] = [K[i - 1], K[i]]; return a[0] + (b[0] - a[0]) * (g - a[1]) / (b[1] - a[1]); };   // dal tempo della partita a quello del film
 blocco([[['Hai'], ['10', ORO]], [['secondi.', ORO]]], { y: 1.55, misura: .66, da: -.25, a: 1.05, z: 1.2 });
 blocco(G.svela || [[['Un’anguilla.', ORO]]], { y: 1.8, misura: G.mis || .5, da: SVELA + .1, a: 11.15 });
 blocco(G.gag || [[['Luca'], ['ha'], ['detto']], [['trota.', ORO]]], { y: 1.8, misura: .42, da: 11.25, a: 12.7 });
 blocco([[['E'], ['tu,'], ['in']], [['quanti'], ['secondi?', ORO]]], { y: 1.8, misura: .42, da: 12.8, a: FINE - .3 });
-const rT = RISP.map((r) => r - g0 + .35), a1 = S.targa('Giulia ha già risposto'), a2 = S.targa('Anche Luca', { fondo: '#FFF8EA' });
+const rT = RISP.map((r) => quando(r + .32)), a1 = S.targa('Giulia ha già risposto'), a2 = S.targa('Anche Luca', { fondo: '#FFF8EA' });
 // il titolo dice quello che dice la TV: esce quando ha risposto Marta e sparisce appena risponde Nonno (con ?riv= non fa in tempo)
-blocco([[['Manca']], [['Nonno.', ORO]]], { y: 1.8, misura: .44, da: rT[2] + .05, a: Q.get('riv') ? SVELA - .15 : rT[3] - .1 });
+blocco([[['Manca']], [['Nonno.', ORO]]], { y: 1.8, misura: .44, da: rT[2] + .05, a: rT[3] ? rT[3] - .05 : 7.95 });
 for (let k = 0; k < 6; k++) suono(.2 + k, 'tic', { alto: k % 2 }); suono(rT[0], 'turno'); suono(rT[1], 'nota', { f: 587, d: .2, vol: .12 });
 suono(.95, 'fruscio', { d: .5, f0: 500, f1: 2600, vol: .22 }); suono(TV - .1, 'fruscio', { d: .5, f0: 2600, f1: 500, vol: .22 }); for (let k = 0; k < 8; k++) suono(TV + .5 + k * .28, 'tic', { alto: k % 2, vol: 1 + k * .1 });
 suono(SVELA, 'arrivo', { f: 784 }); suono(SVELA, 'campana'); suono(FINE, 'fine'); suono(0, 'musica', { stile: 'quiz', fino: FINE, svela: SVELA });
 const cori = S.scoppio(SVELA + .05, 0, .2, 90); M.batti([0.06, 1, SVELA, 11.25, 12.8]);
 const P = S.PW, dito = f.ev('risponde', 2);
 S.pagina((t) => {
-  const g = ora(t); tvs.a(g); if (t < TV + .8) ts.a(Math.min(g, RISP[2] - .15));
+  const g = ora(t); tvs.a(Math.max(g, f.t('domanda') + .18)); if (t < TV + .8) ts.a(Math.min(g, RISP[2] - .15));
   S.macchina(t, [[0, 0, .1, 12.5], [1, 0, 0, 10.6], [TV, 0, 0, 10.2], [TV + .5, 0, 0, 11], [SVELA, 0, .05, 9.7], [SVELA + .3, 0, 0, 11], [14, 0, 0, 10.4]], [1.0, SVELA]);
   // la TV: dietro, poi davanti
   const v = io(seg(t, .95, 1.5)) * (1 - io(seg(t, TV - .1, TV + .45)));
@@ -36,8 +38,8 @@ S.pagina((t) => {
   { const due = (o, k, x, r) => { o.g.visible = k > 0; o.g.position.set(x, lerp(-5, -2.02, k), 1); o.g.rotation.set(-.12, r * 1.4 + Math.sin(t + x) * .04, r * -.5); o.g.scale.setScalar(2.9); };
     if (t > SVELA){ ts.a(g); t3.a(g); due(telB, back(seg(t, SVELA + .55, SVELA + 1.05)), -.66, .14); due(tel, back(seg(t, SVELA + .75, SVELA + 1.25)), .66, -.14); } else telB.g.visible = false; }
   // l'orologio della TV, ingrandito
-  const k = back(seg(t, 1.35, 1.75)) * (1 - io(seg(t, TV - .2, TV))); const kk = back(seg(t, TV + .5, TV + .85)) * (1 - seg(g, RISP[3] + .1, RISP[3] + .25)), stretto = 1 + .06 * Math.abs(Math.sin(t * 7));
-  if (t < TV + .2){ or.g.position.set(-.86, 1.72, 1.35); or.g.scale.setScalar(Math.max(.001, k)); or.g.rotation.z = .05; or.forza(k > .01 ? 1 : 0); }
+  const k = back(seg(t, 1.35, 1.75)) * (1 - io(seg(t, TV - .2, TV))); const kk = back(seg(t, TV + .5, TV + .85)) * (1 - seg(g, FN + .1, FN + .25)), stretto = 1 + .06 * Math.abs(Math.sin(t * 7));
+  if (t < TV + .2){ or.g.position.set(-.62, 1.74, 1.35); or.g.scale.setScalar(Math.max(.001, k)); or.g.rotation.z = .05; or.forza(k > .01 ? 1 : 0); }
   else { or.g.position.set(0, -1.32, .8); or.g.scale.setScalar(Math.max(.001, kk * 2 * stretto)); or.g.rotation.z = Math.sin(t * 22) * .02; or.forza(kk > .01 ? 1 : 0); }
   a1.entra(t, rT[0], rT[0] + 1.35, .1, -1.78, .26, 2); a2.entra(t, rT[1] + .05, TV - .15, .1, -1.78, .26, 2);
   cori(t); M.muovi(t); S.lampi(t, [SVELA], .5); S.chiudi(t, FINE);

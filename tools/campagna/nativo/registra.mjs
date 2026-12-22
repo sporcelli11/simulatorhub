@@ -45,11 +45,13 @@ export async function apri({ out, gioco, opzioni = {}, nomi, seme = 1, filma = n
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/proxy/i.test(k)));
   const brTel = await pw.chromium.launch({ env, args: [`--force-device-scale-factor=${scalaTel}`, '--window-size=400,860', '--hide-scrollbars'] });
   const brTv = await pw.chromium.launch({ env, args: [`--force-device-scale-factor=${scalaTv}`, '--window-size=1600,900', '--hide-scrollbars'] });
-  const T0 = Date.now(); let lento = 1;
+  // l'orologio vero, e quello del server: rallenta insieme alle pagine, perché il tavolo misura le scadenze (il tempo del
+  // Quiz, la mossa da sola) con Date.now
+  const vero = Date.now.bind(Date), T0 = vero(); let lento = 1; Date.now = () => Math.round(T0 + oraDi(vero()) * 1000);
   // ora della partita, in secondi: il tempo reale diviso per il rallentatore in vigore in quel momento
   const tratti = [[T0, 0, 1]];
   const oraDi = (reale) => { let i = tratti.length - 1; while (i > 0 && tratti[i][0] > reale) i--; const [r, g, k] = tratti[i]; return (g + (reale - r) / k) / 1000; };
-  const ora = () => oraDi(Date.now());
+  const ora = () => oraDi(vero());
   const meta = { gioco, seme, nomi, eventi: [], schermi: {} };
   const segna = (cosa, dati = {}) => { const e = { t: +ora().toFixed(3), cosa, ...dati }; meta.eventi.push(e); console.log(e.t.toFixed(2), cosa, JSON.stringify(dati).slice(0, 200)); return e; };
   const reale = (ms) => new Promise((r) => setTimeout0(r, ms));
@@ -93,7 +95,7 @@ export async function apri({ out, gioco, opzioni = {}, nomi, seme = 1, filma = n
     telDi: (seat) => nomi.indexOf(g.nome(seat)),
     /** Accende (o spegne) il rallentatore su pagine e server. */
     async rallenta(k = LENTO){
-      const adesso = Date.now(); tratti.push([adesso, oraDi(adesso) * 1000, k]); lento = k;
+      const adesso = vero(); tratti.push([adesso, oraDi(adesso) * 1000, k]); lento = k;
       globalThis.setTimeout = (f, ms = 0, ...a) => setTimeout0(f, ms * k, ...a);
       for (const p of [tv, ...tel]){
         const cdp = await p.context().newCDPSession(p); await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / k }); cdps.push(cdp);
@@ -111,6 +113,11 @@ export async function apri({ out, gioco, opzioni = {}, nomi, seme = 1, filma = n
         await manda(0, { t: 'tovaglia', tovaglia: 'natale' }); await reale(150); await manda(0, { t: 'tovaglia', tovaglia }); await reale(500); return k;
       }
       throw new Error('nessuna mano adatta');
+    },
+    /** Aspetta che spariscano le scritte d'avvio («Mazzo sigillato») e fa ripartire da capo il tempo della domanda o del turno. */
+    async tempoDaCapo(ms = 4200){
+      await reale(ms); const a = T().auto; if (a?.ms) T().auto = { ...a, at: Date.now() + a.ms };
+      await manda(0, { t: 'tovaglia', tovaglia: 'natale' }); await reale(120); await manda(0, { t: 'tovaglia', tovaglia }); await reale(200);
     },
     /** Una mossa mandata dal telefono di chi tocca (senza dito). */
     async mossa(seat, action){ const i = g.telDi(seat); segna('mossa', { nome: g.nome(seat), action }); await manda(i, { t: 'mossa', action }); },

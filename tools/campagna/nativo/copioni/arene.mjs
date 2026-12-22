@@ -14,8 +14,8 @@ function prossima(m){
   return null;
 }
 const NOMI = id === 'nomi-cose-citta', B = [['Bruno', 'borsa', 'Bari', 'balena', 'banana'], ['Bea', 'bilancia', 'Bologna', 'bue', 'banana']];
-await g.cerca((s, m) => { if (NOMI) return m.view(0).lettera === 'B'; for (let k = 0; k < PRIMA; k++){ const x = prossima(m); if (!x || m.status().over) return false; m.act(...x); } return !m.status().over; }, 500);
-await g.reale(3200); await g.rallenta(); await g.filma(['tv']); await g.att(300);
+await g.cerca((s, m) => { if (NOMI) return m.state().lettere[0] === 'B'; for (let k = 0; k < PRIMA; k++){ const x = prossima(m); if (!x || m.status().over) return false; m.act(...x); } return !m.status().over; }, 500);
+await g.reale(NOMI ? 7000 : 3200); await g.rallenta(); await g.filma(['tv']); await g.att(300);
 // Nomi, cose, città: le parole arrivano una alla volta dai telefoni, poi Marta dice stop
 if (NOMI){ for (let k = 1; k <= 5; k++) for (const p of [1, 0, 2]){ if (p !== 1 && k > 4 - p) continue; await g.mossa(p, { type: 'scrivi', parole: B[p % 2].map((w, i) => i < k ? w : '') }); await g.att(230); } await g.mossa(1, { type: 'finito', parole: B[1] }); await g.att(2500); await g.chiudi(); }
 for (let k = 0; k < MOSSE; k++){ const x = prossima(g.partita()); if (x) await g.mossa(...x); await g.att(OGNI); }

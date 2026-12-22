@@ -223,24 +223,43 @@ test('estrazione da sola: il Cavadduzzu scopre una carta ogni 3 secondi, la Tomb
   assert.equal(wakeAt(t2.table, 2000), 6000, 'il primo numero dopo 4 secondi');
   tick(t2.table, { games, now: 6000 });
   assert.equal(t2.table.match.state.drawnCount, 1);
-  assert.equal(wakeAt(t2.table, 6000), 13000, 'poi uno ogni 7 secondi');
+  // la pausa caffè (rara, capita anche al primo numero) ne aggiunge 4
+  assert.ok([13000, 17000].includes(wakeAt(t2.table, 6000)), 'poi uno ogni 7 secondi');
 });
 
 test('estrazione da sola: nel Mercante in fiera chi vende e compra non sposta l\'estrazione già in programma', async () => {
   const { table, atts, tutti } = await tavolo(['Anna', 'Bruno', 'Carla'], { tempo: 0, game: 'mercante-in-rete' });
   let now = 3000;
-  // l'asta: il mercante mette all'asta e ritira finché non c'è più niente (nessuno offre)
+  // l'asta: il mercante mette all'asta, nessuno offre e il tavolo batte finché non c'è più niente
   for (let k = 0; k < 60 && table.match.state.phase === 'asta'; k++){
-    const l = stato(table, atts[0], now, tutti).legal;
-    const a = l.find((x) => x.type === 'lotto' && x.n === 3) || l.find((x) => x.type === 'lotto') || l.find((x) => x.type === 'ritira');
-    assert.ok((await handle(table, atts[0], { t: 'mossa', action: a }, { games, now, online: tutti })).ok);
+    const a = stato(table, atts[0], now, tutti).legal.find((x) => x.type === 'lotto');
+    if (a) assert.ok((await handle(table, atts[0], { t: 'mossa', action: a }, { games, now, online: tutti })).ok);
+    else { now = wakeAt(table, now); assert.equal(tick(table, { games, now }), true); }
   }
   assert.equal(table.match.state.phase, 'estrazione');
   const at = table.auto.at;
-  assert.equal(at, now + 12000);
+  assert.equal(at, now + 8000);
   const vendi = stato(table, atts[1], now, tutti).legal.find((x) => x.type === 'vendi');
   assert.ok((await handle(table, atts[1], { t: 'mossa', action: vendi }, { games, now: now + 5000, online: tutti })).ok);
   assert.equal(table.auto.at, at, 'la vendita non sposta l\'estrazione');
   assert.equal(tick(table, { games, now: at }), true);
   assert.equal(table.match.state.drawn, 1);
+});
+
+test('attesa lunga: un riepilogo che nessuno manda avanti passa da solo dopo 3 minuti', async () => {
+  const finto = { id: 'finto', players: { min: 2, max: 2 },
+    setup: () => ({ phase: 'riepilogo', hand: 1 }),
+    legal: (s, seat) => (s.phase === 'riepilogo' && seat === 0 ? [{ type: 'avanti' }] : []),
+    apply: (s) => ({ ...s, phase: 'gioca', hand: s.hand + 1 }),
+    view: (s) => ({ ...s }), status: () => ({ over: false, turn: null }) };
+  const gs = { finto: { rules: finto, bot: (view, legal) => legal[0] || null } };
+  const table = createTable('ABCDE', 0), att = { role: 'p' };
+  for (const msg of [{ t: 'ciao', name: 'Anna', key: key(1) }, { t: 'gioco', game: 'finto' }, { t: 'bot' }, { t: 'via' }]) assert.ok((await handle(table, att, msg, { games: gs, now: 1000 })).ok);
+  const online = new Set([att.id]);
+  presence(table, online, 1000);
+  assert.ok(table.scade?.servizio && table.scade.lunga);
+  tick(table, { games: gs, now: table.scade.at - 1, online });
+  assert.equal(table.match.state.hand, 1);
+  assert.ok(tick(table, { games: gs, now: table.scade.at, online }));
+  assert.equal(table.match.state.hand, 2);
 });

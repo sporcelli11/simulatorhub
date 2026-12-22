@@ -63,9 +63,11 @@
 01-inizio-e-menu#d11c07a2,Inizio e menu,etichetta,volta,,
 01-inizio-e-menu#62b0fe49,Inizio e menu,etichetta,volte,,
 01-inizio-e-menu#999851f1,Inizio e menu,etichetta,Già giocato,,
-01-inizio-e-menu#64409451,Inizio e menu,etichetta,Classici,,
-01-inizio-e-menu#0008ab5d,Inizio e menu,etichetta,Da tavolo,,
-01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,compare 2 volte
+01-inizio-e-menu#eee5d2d3,Inizio e menu,etichetta,Anche da soli,,compare 2 volte
+01-inizio-e-menu#e8cc8366,Inizio e menu,etichetta,Solo in gruppo,,compare 2 volte
+01-inizio-e-menu#64409451,Inizio e menu,etichetta,Classici,,compare 4 volte
+01-inizio-e-menu#0008ab5d,Inizio e menu,etichetta,Da tavolo,,compare 4 volte
+01-inizio-e-menu#280498e8,Inizio e menu,etichetta,Giochi di Natale,,compare 3 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
 01-inizio-e-menu#c7073b6b,Inizio e menu,domanda,Hai un codice?,,
@@ -73,28 +75,55 @@
 01-inizio-e-menu#651f0f8d,Inizio e menu,etichetta,I tuoi progressi,,compare 2 volte
 01-inizio-e-menu#afedc6c9,Inizio e menu,etichetta,Profilo,,compare 2 volte
 01-inizio-e-menu#98745f5d,Inizio e menu,etichetta,Accedi,,compare 2 volte
-01-inizio-e-menu#d8c0acce,Inizio e menu,titolo,I più giocati,,titolo: al massimo 3 parole
+01-inizio-e-menu#da293ede,Inizio e menu,etichetta,al Gioco dell’oca,,
+01-inizio-e-menu#2a2db4f4,Inizio e menu,frase,al Quiz delle feste,,
+01-inizio-e-menu#7ffe6b6e,Inizio e menu,frase,al Mercante in fiera,,
+01-inizio-e-menu#6e09d9ca,Inizio e menu,etichetta,al Solitario,,
+01-inizio-e-menu#1138f8ab,Inizio e menu,etichetta,ai Mimi,,
+01-inizio-e-menu#d982b7a0,Inizio e menu,etichetta,al Cavadduzzu,,
+01-inizio-e-menu#b9e37f14,Inizio e menu,etichetta,Gioca {1},,Lascia {1}: il programma ci mette un valore. {1} = CON_ARTICOLO[g.id] || `a ${g.name}`
+01-inizio-e-menu#9a2ae0c8,Inizio e menu,etichetta,Scegli il gioco,,compare 4 volte
+01-inizio-e-menu#ff94fcba,Inizio e menu,frase,Il tavolo si apre sul tuo telefono.,,
+01-inizio-e-menu#c0439d14,Inizio e menu,frase,Fai entrare gli altri,,
+01-inizio-e-menu#41d0b0fc,Inizio e menu,frase,Inquadrano il codice QR oppure aprono il link che mandi.,,
+01-inizio-e-menu#b0eb3233,Inizio e menu,frase,Metti il tavolo sulla TV,,
+01-inizio-e-menu#ead21d6a,Inizio e menu,frase,Ognuno vede le sue carte sul telefono. Si gioca anche senza TV.,,
+01-inizio-e-menu#5e395807,Inizio e menu,frase,Per aprire un tavolo con gli amici serve un account. Chi entra con il QR o con il link gioca senza.,,
+01-inizio-e-menu#f86e05dc,Inizio e menu,voce per lettore di schermo,Altre pagine,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#6125bae0,Inizio e menu,etichetta,Tutti i giochi,,compare 3 volte
-01-inizio-e-menu#148ba18e,Inizio e menu,etichetta,Tutti,,compare 2 volte
+01-inizio-e-menu#50cba09d,Inizio e menu,etichetta,Come funziona,,compare 4 volte
+01-inizio-e-menu#4ea83533,Inizio e menu,etichetta,Leghe tra amici,,compare 3 volte
+01-inizio-e-menu#cf01481f,Inizio e menu,etichetta,Privacy,,
+01-inizio-e-menu#e4f81994,Inizio e menu,etichetta,Cookie,,
+01-inizio-e-menu#b7cf918a,Inizio e menu,etichetta,Termini,,compare 2 volte
+01-inizio-e-menu#1777efa3,Inizio e menu,titolo,I giochi di Natale,,titolo: al massimo 3 parole
+01-inizio-e-menu#121faf86,Inizio e menu,frase,Ognuno gioca dal suo telefono e il tavolo è sulla TV.,,
+01-inizio-e-menu#3dddf52f,Inizio e menu,pulsante,Ho un codice,,pulsante: al massimo 2 parole
 01-inizio-e-menu#71b16808,Inizio e menu,voce per lettore di schermo,{1}{2}torna al tavolo,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tg ? `${tg.name} ` : '' · {2} = CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : '' | si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#cf01481f,Inizio e menu,etichetta,Privacy,,compare 2 volte
-01-inizio-e-menu#e4f81994,Inizio e menu,etichetta,Cookie,,compare 2 volte
-01-inizio-e-menu#b7cf918a,Inizio e menu,etichetta,Termini,,compare 3 volte
+01-inizio-e-menu#148ba18e,Inizio e menu,etichetta,Tutti,,compare 2 volte
+01-inizio-e-menu#14834ce5,Inizio e menu,etichetta,I tuoi giochi,,
+01-inizio-e-menu#d84330e3,Inizio e menu,frase,I punti di ogni serata vanno in una classifica sola.,,
 01-inizio-e-menu#50b307c4,Inizio e menu,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#4ea83533,Inizio e menu,etichetta,Leghe tra amici,,
-01-inizio-e-menu#50cba09d,Inizio e menu,etichetta,Come funziona,,compare 2 volte
 01-inizio-e-menu#e98328b8,Inizio e menu,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#d74a4f34,Inizio e menu,etichetta,Entra,,
+01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,
 01-inizio-e-menu#9e309749,Inizio e menu,etichetta,In due,,
 01-inizio-e-menu#29321141,Inizio e menu,etichetta,In tanti,,
+01-inizio-e-menu#bb8bf162,Inizio e menu,etichetta,Da soli,,
 01-inizio-e-menu#7153f16c,Inizio e menu,etichetta,Veloci,,
-01-inizio-e-menu#4cebdba0,Inizio e menu,frase,Non ci sono giochi con questi filtri.,,
-01-inizio-e-menu#9a2ae0c8,Inizio e menu,etichetta,Scegli il gioco,,compare 2 volte
+01-inizio-e-menu#bf6fd2ea,Inizio e menu,etichetta,Giochi in due,,
+01-inizio-e-menu#173b4ff9,Inizio e menu,etichetta,Giochi in tanti,,
+01-inizio-e-menu#3f42eaad,Inizio e menu,etichetta,Giochi da soli,,
+01-inizio-e-menu#8a618696,Inizio e menu,etichetta,Giochi veloci,,
 01-inizio-e-menu#a4dfeabb,Inizio e menu,voce per lettore di schermo,Filtra i giochi,,"si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#a91fc0cd,Inizio e menu,voce per lettore di schermo,Gioca a {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+01-inizio-e-menu#4cebdba0,Inizio e menu,frase,Non ci sono giochi con questi filtri.,,
+01-inizio-e-menu#39b601c7,Inizio e menu,frase,Una partita vera: il tavolo sulla TV e il telefono di chi gioca.,,
+01-inizio-e-menu#1f7ea3ae,Inizio e menu,frase,La TV durante una partita: {1}.,,Lascia {1}: il programma ci mette un valore. {1} = g.name
+01-inizio-e-menu#3ec3a5db,Inizio e menu,frase,"Il telefono di chi gioca, nella stessa partita.",,
 01-inizio-e-menu#a4af3cf0,Inizio e menu,etichetta,Come si gioca,,
 01-inizio-e-menu#0ddcaff4,Inizio e menu,voce per lettore di schermo,Tutte le regole di {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#061904d3,Inizio e menu,pulsante,Tutte le regole,,pulsante: al massimo 2 parole
+01-inizio-e-menu#b23b4445,Inizio e menu,titolo,Altri giochi,,titolo: al massimo 3 parole
 01-inizio-e-menu#22c36acf,Inizio e menu,etichetta,Regole · {1},,Lascia {1}: il programma ci mette un valore. {1} = g.name
 01-inizio-e-menu#bcc22e75,Inizio e menu,frase,Sbaglia spesso.,,
 01-inizio-e-menu#c82c13b2,Inizio e menu,nome,Normale,,
@@ -106,11 +135,6 @@
 01-inizio-e-menu#20c8e5a2,Inizio e menu,etichetta,Il tuo mazzo,,compare 2 volte
 01-inizio-e-menu#0ff41ab4,Inizio e menu,etichetta,Che carte vedi,,compare 2 volte
 01-inizio-e-menu#9f6dad58,Inizio e menu,frase,"Questa scelta vale solo su questo telefono. Burraco, Scala 40 e Ramino si giocano sempre con il mazzo francese.",,
-01-inizio-e-menu#c6b0aa17,Inizio e menu,frase,"Dopo «Gioca» ci sono tutti i giochi, ognuno con le sue regole.",,
-01-inizio-e-menu#97a6ecfa,Inizio e menu,frase,Con gli amici o contro il computer,,
-01-inizio-e-menu#e790ce3e,Inizio e menu,frase,Ognuno ha le sue carte sul telefono. Il tavolo si vede anche sulla TV.,,
-01-inizio-e-menu#6aeea4c3,Inizio e menu,etichetta,Invita,,
-01-inizio-e-menu#ae81b9de,Inizio e menu,frase,"Chi è qui entra con il codice o il QR, chi è lontano con il link.",,
 01-inizio-e-menu#5359b1ef,Inizio e menu,domanda,Chi è il capotavola?,,
 01-inizio-e-menu#6bda8531,Inizio e menu,frase,"Chi apre il tavolo sceglie il gioco e le regole, dà il via e decide se giocare ancora. Se se ne va, il ruolo passa a chi è al tavolo da più tempo.",,
 01-inizio-e-menu#bd5100ed,Inizio e menu,domanda,Ho un iPhone: posso usare la TV?,,
@@ -128,7 +152,6 @@
 01-inizio-e-menu#ef204ead,Inizio e menu,etichetta,Altro,,
 01-inizio-e-menu#b9e834bc,Inizio e menu,etichetta,Rivedi i suggerimenti,,
 01-inizio-e-menu#fe91f096,Inizio e menu,frase,Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.,,
-01-inizio-e-menu#998e7d67,Inizio e menu,frase,Tutti i giochi e le regole,,
 01-inizio-e-menu#bc80a119,Inizio e menu,frase,I tuoi dati in breve,,
 01-inizio-e-menu#4251a788,Inizio e menu,etichetta,Informativa completa,,
 01-inizio-e-menu#04a3ad42,Inizio e menu,etichetta,Informativa sui cookie,,

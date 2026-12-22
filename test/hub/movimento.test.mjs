@@ -9,7 +9,7 @@ import { createMatch, resolveOptions } from '../../packages/engine/src/match.js'
 
 const ROOT = new URL('../../', import.meta.url);
 const css = (f) => readFileSync(new URL(f, ROOT), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const { durata, snapshot, play, leggiMano, carteAppena, APPENA } = await import('../../apps/hub/src/motion.js');
+const { durata, snapshot, play, leggiMano, carteAppena, manoNuova, APPENA } = await import('../../apps/hub/src/motion.js');
 
 /** Finge il browser: i token che il CSS darebbe e la preferenza «meno movimento». */
 function finto({ tokens = {}, meno = false } = {}){
@@ -215,4 +215,14 @@ test('M6: lo stile della carta appena presa usa i token, non si anima e regge i 
   assert.match(regole[0][2], /top\s*:/, 'più alta di qualche pixel');
   assert.doesNotMatch(c, /:has\(|color-mix\(/);
   assert.doesNotMatch(readFileSync(new URL('games/burraco/ui.js', ROOT), 'utf8'), /bu-nuova/, 'il Burraco non ha più l’anello azzurro: vale l’evidenza di tutti');
+});
+
+test('mano nuova sul tavolo: le carte vecchie svaniscono prima solo se nessuno prende', () => {
+  const prima = (extra = {}) => Object.assign(new Map([['A', { el: {} }], ['B', { el: {} }], ['M', { el: {}, mano: true }]]), extra);
+  const tavolo = [{ mano: false }];
+  assert.equal(manoNuova(prima(), new Set(), tavolo), true);
+  assert.equal(manoNuova(prima({ prende: { left: 0 } }), new Set(), tavolo), false, 'qualcuno prende: le carte vanno da lui');
+  assert.equal(manoNuova(prima(), new Set(['A']), tavolo), false, 'una carta sola sparita: una mossa, non una mano');
+  assert.equal(manoNuova(prima(), new Set(), [{ mano: true }]), false, 'niente di nuovo sul tavolo');
+  assert.equal(manoNuova(null, new Set(), tavolo), false);
 });

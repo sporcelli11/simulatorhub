@@ -1,7 +1,7 @@
 /* Desco · le pagine fuori dal tavolo, sul panno (pelle «Sul tavolo», 09-pelle-sul-tavolo.md §4): inizio con la mano
    dei modi e le caselle del codice, catalogo del modo con le schede-mazzo, categorie, pagina del gioco, regole, contro
-   il computer, entra, il tuo mazzo, come funziona. I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE: l'ordine sta nel codice,
-   qui la stagione delle feste cambia solo decorazioni (stellina d'oro sul logo e accanto a «Natale»).
+   il computer, entra, il tuo mazzo, come funziona. Nelle feste il Natale viene per primo (games/catalog.js, scaffaliOra); le
+   locandine, la testata dell'Inizio e le pagine dei giochi con le schermate vere stanno in locandine.css.
    Spazi della §3.3: 20 px ai lati, 24 tra gli elementi, 16 tra le cose vicine. Punti di passaggio: 600 e 1024 px. */
 
 body[data-pagina="menu"] { min-height: 100vh; min-height: 100dvh; }
@@ -18,7 +18,7 @@ html[data-verso="indietro"] .pagina { animation-name: entra-indietro; }
    colonna, non a sinistra con mezzo schermo vuoto (revisione del 13/12; senza :has, che le TV non leggono) */
 .pagina.come > header.barra, .pagina.entra > header.barra, .pagina.conto > header.barra, .pagina.classifiche > header.barra,
 .pagina.leghe > header.barra, .pagina.lega > header.barra, .pagina.lega-nuova > header.barra { max-width: 36rem; }
-.intro { font-size: var(--fs-3); max-width: var(--larghezza-testo); }
+p.intro { font-size: var(--fs-3); max-width: var(--larghezza-testo); }
 
 /* ---------- barra in alto (09 §4): indietro, titolo, chip o «?» (solo header.barra: «barra» è anche una misura dei tondi) ---------- */
 header.barra { display: flex; align-items: center; gap: .75rem; min-height: var(--tondo-barra); max-width: var(--larghezza-contenuto); margin: 0 auto;
@@ -67,7 +67,6 @@ header.barra-inizio { flex-wrap: nowrap; }
 /* il telefono, davanti a sinistra */
 .sb-tel { position: absolute; left: 0; bottom: 0; width: 3.75rem; height: 7.2rem; border-radius: .75rem; background: #08241E; box-shadow: 0 5px 0 rgba(0, 0, 0, .25), 0 0 0 2px rgba(0, 0, 0, .2); transform: rotate(-4deg); }
 .scena-benvenuto .sb-tel img { border-radius: .5rem; }
-.nome-benvenuto { margin: 0; font-size: 3.5rem; line-height: 1; }
 .motto { margin: calc(var(--spazio-1) - var(--spazio-3)) 0 0; text-align: center; color: var(--oro-300); font: var(--peso-titolo) var(--fs-nome-gioco)/1.25 var(--font-titoli); }
 .motto span { display: inline-block; white-space: nowrap; }
 /* il profilo, nella barra: un tondo come gli altri (l'animale arriverà più avanti) */
@@ -641,3 +640,14 @@ ul.dati.dati-etichette li { min-height: 2rem; padding: 0 .75rem; border-radius: 
 .inizio.largo .annuncio { flex-direction: row; align-items: center; max-width: none; margin: var(--spazio-3) 0 0; }
 .inizio.largo .annuncio.con-img .annuncio-img { flex: 0 0 18rem; width: 18rem; max-height: 11rem; }
 .annuncio-testo { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+
+/* ---------- i modi di giocare con un nome (rules.regolamenti): schede con il nome e una frase, una sola scelta ---------- */
+.regolamenti { clear: both; display: grid; gap: .5rem; }   /* sotto la domanda: la legenda è float (salotto.css) */
+.regolamento { display: grid; gap: .15rem; width: 100%; min-height: var(--bersaglio); padding: .75rem 1rem; border: 0; border-radius: var(--r-2); background: transparent; color: inherit; box-shadow: inset 0 0 0 2px var(--linea); text-align: left; cursor: pointer; }
+.regolamento b { font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); }
+.regolamento span { font: var(--peso-testo) var(--fs-2)/1.35 var(--font-testi); color: var(--testo-2); }
+.regolamento[aria-checked="true"] { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
+.regolamento[aria-checked="true"] b::before { content: "✓ "; }
+.regolamento[aria-checked="true"] span { color: inherit; }
+.regolamento:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
+.regole-modi { margin-bottom: var(--sp-3); }

@@ -6,6 +6,8 @@
 //   è più basso), «facile» una soglia a caso tra 19 e 26. Nell'ultimo giro degli altri non c'è niente da decidere.
 // - Scarta la carta che lascia il punteggio più alto; a pari, tiene la carta che vale di più.
 // - Mazzo finito: prende lo scarto se serve, altrimenti bussa (se può) o mette le carte in tavola.
+// - Fuori, con la variante del rientro: dice un numero vicino al punteggio più basso che si vede di solito con tanti
+//   giocatori in vita (BASSO, misurato su 300 partite del computer per ogni numero di posti il 22/12/2026).
 import { punteggio, valore } from './rules.js';
 
 const find = (legal, type, da) => legal.find((a) => a.type === type && (da == null || a.da === da));
@@ -21,9 +23,18 @@ function soglia(view, level, rnd){
   return 24;
 }
 
+/** Il punteggio più basso di una mano, di solito, con 3, 4… 8 in vita: [da, a] (metà delle mani sta qui dentro). */
+const BASSO = { 3: [16, 21], 4: [15, 20], 5: [13, 18], 6: [13, 17], 7: [12, 16], 8: [11, 15] };
+function numero(view, scelte, level, rnd){
+  const vivi = view.lives.filter((l) => l > 0).length;
+  const [da, a] = level === 'facile' ? [8, 24] : BASSO[Math.max(3, Math.min(8, vivi))];
+  return scelte.find((x) => x.n === da + Math.floor(rnd() * (a - da + 1))) || scelte[0];
+}
+
 export function chooseMove(view, legal, { level = 'normale', rnd = Math.random } = {}){
   if (!legal.length) return null;
   if (legal.length === 1) return legal[0];
+  if (legal[0].type === 'numero') return numero(view, legal, level, rnd);
   const mano = view.mano || [];
   const scarti = legal.filter((a) => a.type === 'scarta');
   if (scarti.length){

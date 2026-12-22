@@ -1,300 +1,311 @@
-/* Sette e mezzo · solo classi .sm-, nella pelle «Sul tavolo» (09): posti incassati nel panno, pedine, gettoni a
-   pillola, il banco con l'anello d'oro. Pedine (.chi), conti (.conta), momento e fine (.fine…) sono in partita.css.
+/* Sette e mezzo · solo classi .sm-, nella pelle «Sul tavolo» (09): posti incassati nel panno, pedine, il banco con
+   l'anello d'oro. Pedine (.chi), conti (.conta), momento e fine (.fine…) sono in partita.css.
    Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix.
-   Le carte si dimensionano con --cw: .sm legge quella del contenitore (--sm-w) e la riduce per banco e giocatori. */
+   Le carte si dimensionano con --cw: .sm legge quella del contenitore (--sm-w) e la riduce per banco e giocatori.
+   Ordine: il tavolo · le carte che si muovono · la TV · il telefono (mano e tavolo) · il computer. */
+
+/* ---- il tavolo, uguale dappertutto ---- */
 .sm { --sm-w: var(--cw); height: 100%; display: flex; flex-direction: column; gap: var(--spazio-1); min-height: 0; }
-.sm-testa { flex: none; display: flex; align-items: stretch; justify-content: center; gap: var(--spazio-2); }
-.sm-banco { --cw: calc(var(--sm-w) * .7); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--spazio-1) var(--spazio-2); min-width: 34%;
-  border-radius: var(--r-3); background: var(--incasso); box-shadow: inset 0 0 0 3px var(--oro-400); text-align: center; }
-/* «Banco»: una targhetta piatta (frasi.js targhetta(), tono attenzione), non un nastro con lo spessore: non si tocca */
-.sm-etichetta { margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
-.sm-posta { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--attenzione-testo); min-height: 1.3em; }
-.sm-stato { font: var(--peso-forte) var(--fs-2)/1.25 var(--font-testi); min-height: 1.3em; }
-/* com'è andata a ogni posto: la parola e i gettoni con l'icona e il segno (+2, -1) */
-/* stato ed esito del posto: targhette (una parola, un tono) e i gettoni della mano con il segno (frasi.js) */
-.sm-stato { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
-.sm-stato .targhetta { margin: 0; }
-.sm-carte { display: flex; justify-content: center; min-height: calc(var(--cw) * var(--carta-rapporto)); padding-left: calc(var(--cw) * .45); }
-.sm-carte .carta { margin-left: calc(var(--cw) * -.45); }
-.sm-info { display: flex; flex-direction: column; justify-content: center; gap: 4px; max-width: 46%; }
+.sm-testa { flex: none; display: flex; align-items: stretch; justify-content: center; }
+.sm-banco { --cw: calc(var(--sm-w) * .7); text-align: center; }
+.sm-banco.t-posto { box-shadow: inset 0 0 0 3px var(--oro-400); }
+.sm-banco.t-posto.turno { box-shadow: inset 0 0 0 3px var(--oro-400), 0 0 0 4px rgba(242, 179, 61, .35); }
 .sm-info p { margin: 0; }
 .sm-nota { font-size: var(--fs-2); color: var(--testo-2); margin: 0; }
+.sm-posto { --cw: calc(var(--sm-w) * .55); min-width: 0; text-align: center; }
+.sm-posta { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--attenzione-testo); }
+.sm-stato { display: inline-flex; align-items: center; justify-content: center; gap: .35em; font: var(--peso-forte) var(--fs-2)/1.25 var(--font-testi); }
+.sm-stato .targhetta { margin: 0; white-space: nowrap; }
+.sm-st-fuori .sm-nome { color: var(--testo-2); }
+/* i punti di una mano scoperta e i gettoni presi o ceduti: due numeri, senza pillola */
+.sm-punti, .sm-segno { font: var(--peso-numeri) 1.5rem/1 var(--font-numeri); font-synthesis: none; white-space: nowrap; color: var(--testo); }
+.sm-verde { color: var(--ok); } .sm-rosso { color: var(--errore); }
+.sm-carte { --sm-k1: 1; display: flex; justify-content: center; }
+.sm-c, .sm-dai, .sm-gira, .sm-esce, .sm-sfila { position: relative; display: block; flex: none; }
 
-.sm-giocatori { flex: 1 1 auto; min-height: 0; display: grid; gap: var(--spazio-1); grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: auto; }
-.sm-c1 .sm-giocatori { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-.sm-c2 .sm-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sm-c4 .sm-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.sm-c5 .sm-giocatori { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.sm-c6 .sm-giocatori { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.sm-posto { --cw: calc(var(--sm-w) * .55); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 0; padding: var(--spazio-1);
-  border-radius: var(--r-2); background: var(--incasso); text-align: center; }
-/* centrato «sicuro»: se il posto è più basso del contenuto, il nome resta in vista (sulla TV veniva tagliato in alto;
-   justify-content: safe center non c'è nei browser delle TV) */
-.sm-posto > :first-child { margin-top: auto; } .sm-posto > :last-child { margin-bottom: auto; }
-.sm-molti .sm-posto { --cw: calc(var(--sm-w) * .45); }
-/* di turno: l'anello d'oro attorno al posto (la pedina ha già il suo, da partita.css) */
-.sm-posto.turno { box-shadow: inset 0 0 0 3px var(--oro-400); }
-.sm-banco.turno { box-shadow: inset 0 0 0 3px var(--oro-400), 0 0 0 4px rgba(242, 179, 61, .35); }
-/* chi ha sballato: carte .ferma (ui.js); chi è senza gettoni: testo secondario, niente opacità (05 P0-7) */
-.sm-st-fuori .sm-nome, .sm-st-fuori .sm-stato { color: var(--testo-2); }
-.sm-st-sballato .sm-stato, .sm-es-perde .sm-stato { color: var(--errore); }
-.sm-st-settemezzo .sm-stato, .sm-es-vince .sm-stato, .sm-es-doppio .sm-stato { color: var(--attenzione-testo); }
-.sm-es-vince, .sm-es-doppio { box-shadow: inset 0 0 0 2px var(--anello); }
+/* ---- le carte e i gettoni che si muovono (13 §3: solo transform e opacity, tempi dai token) ----
+   La regola scritta senza animazione è sempre la posa FINALE: la vedono un ridisegno (.vista), una pagina ricaricata e
+   chi ha chiesto meno movimento. --sm-r è il ritardo del posto: alla resa dei conti dice quando tocca a lui. */
+/* una carta coperta che si gira: il dorso si stringe, poi si allarga la faccia */
+.sm-gira > .dorso, .sm-esce > .dorso { position: absolute; top: 0; left: 0; opacity: 0; }
+.sm-gira:not(.vista) > .carta:not(.dorso) { animation: sm-faccia var(--dur-lungo) var(--curva-arrivo) both; animation-delay: var(--sm-r, 0ms); }
+.sm-gira:not(.vista) > .dorso { animation: sm-dorso var(--dur-lungo) var(--curva-arrivo) both; animation-delay: var(--sm-r, 0ms); }
+@keyframes sm-faccia { 0%, 30% { transform: scaleX(0); } 100% { transform: none; } }
+@keyframes sm-dorso { 0% { transform: none; opacity: 1; } 30% { transform: scaleX(0); opacity: 1; } 31%, 100% { transform: scaleX(0); opacity: 0; } }
+/* la carta che si sfila: arriva, poi il dorso scivola piano e lascia vedere un bordo BIANCO (la carta vera non c'è nella
+   pagina). Quanto dura (--sm-ms) lo dicono le regole ed è uguale su ogni schermo */
+.sm-bianca { position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; background: #FFFDF6; }
+.sm-sfila > .dorso { position: relative; transform: translateX(18%); box-shadow: -2px 0 6px rgba(0, 0, 0, .4); }
+.sm-sfila:not(.vista) { animation: sm-arriva var(--dur-base) var(--curva-arrivo) both; }
+.sm-sfila:not(.vista) > .dorso { animation: sm-scivola var(--sm-ms, var(--dur-lungo)) var(--curva-uscita) both; }
+@keyframes sm-arriva { from { transform: translateY(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sm-scivola { 0%, 20% { transform: none; } 100% { transform: translateX(18%); } }
+/* poi il dorso se ne va e la carta è scoperta */
+.sm-esce:not(.vista) > .dorso { animation: sm-esce var(--dur-ampio) var(--curva-arrivo) both; }
+@keyframes sm-esce { 0% { transform: translateX(18%); opacity: 1; } 70% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+/* fra una mano e l'altra: le carte vecchie salgono verso il banco e spariscono */
+.sm-raccolta { opacity: 0; }
+.sm-raccolta:not(.vista) { animation: sm-raccolta var(--dur-ampio) var(--curva-uscita) both; }
+@keyframes sm-raccolta { from { transform: none; opacity: 1; } to { transform: translateY(-40%); opacity: 0; } }
+/* la prima carta della mano: una dopo l'altra, in ordine di gioco */
+.sm-dai:not(.vista) { animation: sm-arriva var(--dur-ampio) var(--curva-arrivo) both; animation-delay: var(--sm-o, 0ms); }
+/* numeri, segni e cartellini entrano al loro momento */
+.sm-appare { display: inline-block; }
+.sm-appare:not(.vista) { animation: sm-appare var(--dur-ampio) var(--curva-enfasi) both; animation-delay: var(--sm-r, 0ms); }
+.sm-appare.sm-in-fondo:not(.vista) { animation-delay: var(--sm-fine, 0ms); }
+@keyframes sm-appare { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+/* chi sballa: le sue carte tremano, poi restano spente (.ferma) */
+.sm-trema { animation: sm-trema var(--dur-lungo) var(--curva-arrivo) both; animation-delay: var(--sm-r, 0ms); }
+@keyframes sm-trema { 0%, 100% { transform: none; } 15%, 55% { transform: translateX(-.45rem) rotate(-1.5deg); } 35%, 75% { transform: translateX(.45rem) rotate(1.5deg); } }
+/* la luce che cala un attimo quando qualcuno sballa (arena di ui.js); solo dove c'è la stanza intorno al tavolo */
+.sm-guizzo { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; display: block; pointer-events: none; background: #04120D; opacity: 0; }
+.sm-guizzo:not(.vista) { animation: sm-guizzo var(--dur-lungo) var(--curva-arrivo) both; animation-delay: 300ms; }
+@keyframes sm-guizzo { 0%, 100% { opacity: 0; } 20% { opacity: .5; } 45% { opacity: .1; } 60% { opacity: .35; } }
+.tel > .sm-guizzo { display: none; }
+/* la matta: quanto vale, scritto sulla carta */
+.sm-vale.sm-appare { position: absolute; display: block; z-index: 3; left: 50%; bottom: -.3em; margin-left: -1.9em; width: 3.8em; padding: .12em 0; border-radius: var(--r-1); background: var(--oro-400); color: var(--inchiostro-900);
+  font: var(--peso-forte) .9375rem/1.2 var(--font-testi); text-align: center; white-space: nowrap; box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+/* il gettone in gioco: un disco d'oro di gioco con l'anello, come l'icona dei gettoni */
+.sm-pila { position: relative; flex: none; width: var(--sm-g); height: var(--sm-g); }
+.sm-pila > .anima-una { position: absolute; top: 0; left: 0; display: block; }
+.sm-gettone { display: block; width: var(--sm-g); height: var(--sm-g); box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle, var(--oro-spessore) 0 14%, var(--oro-300) 16% 40%, var(--oro-spessore) 42% 48%, var(--oro-400) 50%);
+  box-shadow: 0 .12em 0 var(--oro-spessore), 0 .25em .4em rgba(0, 0, 0, .45); }
+/* da qui al banco: --sm-vx colonne e --sm-vy file (ui.js) per il passo della griglia */
+.sm-via { opacity: 0; }
+.sm-via:not(.vista) { animation: sm-via var(--dur-lungo) var(--curva-uscita) both; animation-delay: var(--sm-r, 0ms); }
+@keyframes sm-via { 0% { transform: none; opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(calc(var(--sm-vx) * var(--sm-colonna)), calc(var(--sm-vy) * var(--sm-fila) * -1)); opacity: 0; } }
+.sm-ecco-1 { transform: translateY(-34%); } .sm-ecco-2 { transform: translateY(-68%); }
+.sm-ecco:not(.vista) > .sm-gettone { animation: sm-ecco var(--dur-lungo) var(--curva-arrivo) both; animation-delay: var(--sm-r, 0ms); }
+@keyframes sm-ecco { 0% { transform: translate(calc(var(--sm-vx) * var(--sm-colonna)), calc(var(--sm-vy) * var(--sm-fila) * -1)); opacity: 0; } 15% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+/* due testi nello stesso posto: prima l'uno, poi (--sm-r) l'altro */
+.sm-tempi, .sm-cambia { display: inline-grid; justify-items: center; align-items: center; }
+.sm-tempi > * { display: block; }
+.sm-tempi > *, .sm-cambia > span, .sm-cambia::after { grid-area: 1 / 1; }
+.sm-cambia::after { content: attr(data-poi); }
+.sm-prima, .sm-cambia > span { opacity: 0; }
+.sm-prima:not(.vista), .sm-cambia:not(.vista) > span { animation: sm-fuori var(--dur-base) var(--curva-uscita) both; animation-delay: var(--sm-r, 0ms); }
+.sm-poi:not(.vista), .sm-cambia:not(.vista)::after { animation: sm-dentro var(--dur-base) var(--curva-arrivo) both; animation-delay: var(--sm-r, 0ms); }
+@keyframes sm-fuori { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sm-dentro { from { opacity: 0; } to { opacity: 1; } }
 
-/* ---- TV ---- */
-.tv-tavolo .sm { gap: 1.5vh; }
-.tv-tavolo .sm-testa { gap: 3vw; }
-.tv-tavolo .sm-giocatori { gap: 1.2vh 1vw; overflow: hidden; }
-.tv-tavolo .sm-banco { --cw: calc(var(--sm-w) * .85); }
-/* il banco in orizzontale (nastro, pedina, gettoni e punti a sinistra, carte a destra): in colonna era alto più di metà
-   schermo e le carte dei posti, sotto, venivano tagliate */
-.tv-tavolo .sm-banco { display: grid; grid-template-columns: auto auto; grid-template-rows: 1fr repeat(4, auto) 1fr; align-items: center; justify-content: center; gap: 6px 2vw; }
-.tv-tavolo .sm-banco > .sm-etichetta { grid-area: 2 / 1; justify-self: center; }
-.tv-tavolo .sm-banco > .sm-chi { grid-area: 3 / 1; justify-self: center; }
-.tv-tavolo .sm-banco > .sm-gettoni { grid-area: 4 / 1; justify-self: center; }
-.tv-tavolo .sm-banco > .sm-stato { grid-area: 5 / 1; }
-.tv-tavolo .sm-banco > .sm-carte { grid-area: 1 / 2 / 7 / 3; }
-.tv-tavolo .sm-posto { --cw: calc(var(--sm-w) * .8); }
-/* TV da 2 a 4 posti per fila (posti larghi): lo stato con i punti e i gettoni stanno su una riga sotto il nome; uno
-   sotto l'altro, con le carte, le pillole si schiacciavano una sull'altra */
-.tv-tavolo .sm-c2 .sm-posto, .tv-tavolo .sm-c3 .sm-posto, .tv-tavolo .sm-c4 .sm-posto { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; justify-items: center; align-items: center; gap: 1vh 1vw; }
-.tv-tavolo .sm-c2 .sm-posto > *, .tv-tavolo .sm-c3 .sm-posto > *, .tv-tavolo .sm-c4 .sm-posto > * { grid-column: 1 / -1; margin: 0; }
-.tv-tavolo .sm-c2 .sm-posto > .sm-stato, .tv-tavolo .sm-c3 .sm-posto > .sm-stato, .tv-tavolo .sm-c4 .sm-posto > .sm-stato { grid-column: 1; justify-self: end; }
-.tv-tavolo .sm-c2 .sm-posto > .sm-gettoni, .tv-tavolo .sm-c3 .sm-posto > .sm-gettoni, .tv-tavolo .sm-c4 .sm-posto > .sm-gettoni { grid-column: 2; justify-self: start; }
-.tv-tavolo .sm-c2 .sm-posto > .sm-stato:empty, .tv-tavolo .sm-c3 .sm-posto > .sm-stato:empty, .tv-tavolo .sm-c4 .sm-posto > .sm-stato:empty { display: none; }
-.tv-tavolo .sm-c2 .sm-posto > .sm-stato:empty + .sm-gettoni, .tv-tavolo .sm-c3 .sm-posto > .sm-stato:empty + .sm-gettoni, .tv-tavolo .sm-c4 .sm-posto > .sm-stato:empty + .sm-gettoni { grid-column: 1 / -1; justify-self: center; }
-/* fino a 6 posti in una fila; con 5 e 6 i posti sono stretti e le carte più piccole */
-.tv-tavolo .sm-c5 .sm-posto { --cw: calc(var(--sm-w) * .7); }
-.tv-tavolo .sm-c6 .sm-posto { --cw: calc(var(--sm-w) * .6); }
-/* le carte di un posto non escono dal posto: la larghezza che hanno (--sm-spazio: la colonna meno il margine interno,
-   sul panno largo 94vw con 1vw fra le colonne) si divide fra le carte, che si sovrappongono di più quando sono tante
-   (sm-k: quante sono; si vede sempre almeno la striscia con il numero) */
-.tv-tavolo .sm-posto { --sm-spazio: calc(94vw - 2 * var(--spazio-1) - 8px); }
-.tv-tavolo .sm-c2 .sm-posto { --sm-spazio: calc((94vw - 1vw) / 2 - 2 * var(--spazio-1) - 8px); }
-.tv-tavolo .sm-c3 .sm-posto { --sm-spazio: calc((94vw - 2vw) / 3 - 2 * var(--spazio-1) - 8px); }
-.tv-tavolo .sm-c4 .sm-posto { --sm-spazio: calc((94vw - 3vw) / 4 - 2 * var(--spazio-1) - 8px); }
-.tv-tavolo .sm-c5 .sm-posto { --sm-spazio: calc((94vw - 4vw) / 5 - 2 * var(--spazio-1) - 8px); }
-.tv-tavolo .sm-c6 .sm-posto { --sm-spazio: calc((94vw - 5vw) / 6 - 2 * var(--spazio-1) - 8px); }
-.tv-tavolo .sm-banco { --sm-spazio: 40vw; }
-.tv-tavolo .sm-carte { --sm-k1: 1; padding-left: 0; }
-.tv-tavolo .sm-carte.sm-k3 { --sm-k1: 2; } .tv-tavolo .sm-carte.sm-k4 { --sm-k1: 3; } .tv-tavolo .sm-carte.sm-k5 { --sm-k1: 4; }
-.tv-tavolo .sm-carte.sm-k6 { --sm-k1: 5; } .tv-tavolo .sm-carte.sm-k7 { --sm-k1: 6; } .tv-tavolo .sm-carte.sm-k8 { --sm-k1: 7; }
-.tv-tavolo .sm-carte .carta { margin-left: 0; }
-.tv-tavolo .sm-carte .carta + .carta { margin-left: calc(max(var(--cw) * .26, min(var(--cw) * .55, (var(--sm-spazio) - var(--cw)) / var(--sm-k1))) - var(--cw)); }
-/* da 8 a 12 giocatori (.sm-molti, due file di posti): il banco in una riga sola (nastro e pedina, gettoni e punti, poi
-   le carte) e posti più compatti, pedina più piccola; prima le carte della seconda fila uscivano dallo schermo */
-.tv-tavolo .sm-molti .sm-banco { --cw: calc(var(--sm-w) * .55); grid-template-columns: auto auto auto; grid-template-rows: 1fr auto auto 1fr; padding: 1vh 2vw; }
-.tv-tavolo .sm-molti .sm-banco > .sm-etichetta { grid-area: 2 / 1; }
-.tv-tavolo .sm-molti .sm-banco > .sm-chi { grid-area: 3 / 1; }
-.tv-tavolo .sm-molti .sm-banco > .sm-gettoni { grid-area: 2 / 2; }
-.tv-tavolo .sm-molti .sm-banco > .sm-stato { grid-area: 3 / 2; justify-self: center; }
-.tv-tavolo .sm-molti .sm-banco > .sm-carte { grid-area: 1 / 3 / 5 / 4; }
-.tv-tavolo .sm-molti .sm-posto { --cw: calc(var(--sm-w) * .42); padding: .6vh var(--spazio-1); gap: .4vh; }
-.tv-tavolo .sm-molti .sm-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1rem; }
-/* «il reale dà il doppio: 2 gettoni» nei posti stretti andava su tre righe e usciva dal posto: lì la forma breve
-   «doppio +2», come «vince +1» (ui.js) */
-.sm-breve { display: none; }
-.tv-tavolo .sm-molti .sm-lungo { display: none; }
-.tv-tavolo .sm-molti .sm-breve { display: inline; }
-/* sul telefono il tavolo è piccolo e le parole contano (hub-partita P, tetto 12): «Doppio» e i gettoni, come sulla TV affollata */
-.tel-tavolo .sm-lungo { display: none; }
-.tel-tavolo .sm-breve { display: inline; }
-
+/* ---- TV: il banco sopra, al centro; i posti sotto, in una fila (fino a 6) o in due (.sm-molti) ----
+   Pochissimo testo: in ogni posto il nome, le carte con il gettone in gioco e UNA riga sotto (stato e gettoni mentre si
+   gioca; alla fine i punti e «+1»). Prima le pillole erano quattro e finivano una sull'altra (difetto D4). */
+.tv.gioco-sette-e-mezzo .sm { gap: 1.6vh; --sm-colonna: 94vw; --sm-fila: 38vh; }
+.tv.gioco-sette-e-mezzo .sm-testa { position: relative; }
+.tv.gioco-sette-e-mezzo .sm-info { position: absolute; left: 0; top: 0; max-width: 16vw; }
+.tv.gioco-sette-e-mezzo .sm-nota { font-size: 1.1rem; }
+.tv.gioco-sette-e-mezzo .sm-banco { --cw: calc(var(--sm-w) * .82); --sm-spazio: 26vw; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2.2vw; min-width: 58vw; padding: 1.2vh 2vw; box-sizing: border-box; border-radius: var(--r-3); }
+.tv.gioco-sette-e-mezzo .sm-chi-banco { display: flex; flex-direction: column; align-items: center; justify-self: end; gap: .8vh; }
+.tv.gioco-sette-e-mezzo .sm-banco > .sm-stato { justify-self: start; gap: 1.4vw; }
+.tv.gioco-sette-e-mezzo .sm-banco .sm-punti { font-size: 6rem; }
+.tv.gioco-sette-e-mezzo .sm-banco .sm-segno { font-size: 2.6rem; }
+.tv.gioco-sette-e-mezzo .sm-nome { display: block; font-size: 1.25rem; }
+.tv.gioco-sette-e-mezzo .sm .targhetta { font-size: 1.1rem; }
+.tv.gioco-sette-e-mezzo .sm-gettoni { font-size: 1.26rem; }
+.tv.gioco-sette-e-mezzo .sm-gettoni .conta-parola { display: none; }
+.tv.gioco-sette-e-mezzo .sm-giocatori { flex: 1 1 auto; min-height: 0; display: grid; gap: 1.2vh 1vw; grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(var(--sm-n, 1), minmax(0, 1fr)); overflow: visible; }
+.sm-c2 { --sm-n: 2; } .sm-c3 { --sm-n: 3; } .sm-c4 { --sm-n: 4; } .sm-c5 { --sm-n: 5; } .sm-c6 { --sm-n: 6; }
+.tv.gioco-sette-e-mezzo .sm-posto { --cw: calc(var(--sm-w) * .84); --sm-g: 2.4rem; --sm-colonna: calc(95vw / var(--sm-n, 1)); --sm-spazio: calc(94vw / var(--sm-n, 1) - 3.6vw - 2 * var(--sm-g));
+  align-self: stretch; justify-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.3vh; padding: 1vh .6vw; border-radius: var(--r-2); }
+.tv.gioco-sette-e-mezzo .sm-posto > .sm-chi { order: 1; max-width: 100%; flex-wrap: nowrap; }
+.tv.gioco-sette-e-mezzo .sm-posto > .sm-tavola { order: 2; position: relative; }
+/* il gettone sta accanto alle carte senza spostarle: quando vola via le carte restano al centro */
+.tv.gioco-sette-e-mezzo .sm-pila { position: absolute; top: 50%; right: 100%; margin: calc(var(--sm-g) * -.5) .8vw 0 0; }
+.tv.gioco-sette-e-mezzo .sm-posto > .sm-cambiata { order: 3; }
+.tv.gioco-sette-e-mezzo .sm-posto > .sm-riga { order: 4; display: flex; align-items: center; justify-content: center; gap: .8vw; min-height: 2.6rem; }
+.tv.gioco-sette-e-mezzo .sm-posto .sm-stato { gap: .9vw; }
+.tv.gioco-sette-e-mezzo .sm-posto .sm-punti, .tv.gioco-sette-e-mezzo .sm-posto .sm-segno { font-size: 2.6rem; }
+.tv.gioco-sette-e-mezzo .sm-c5 .sm-posto { --cw: calc(var(--sm-w) * .74); }
+.tv.gioco-sette-e-mezzo .sm-c6 .sm-posto { --cw: calc(var(--sm-w) * .66); --sm-g: 2rem; }
+.tv.gioco-sette-e-mezzo .sm-c5:not(.sm-molti) .sm-posto .pedina.avatar { width: 2.2rem; height: 2.2rem; }
+/* sei posti in fila: un nome di due parole («Nonna Ada») ci sta intero */
+.tv.gioco-sette-e-mezzo .sm-c6:not(.sm-molti) .sm-posto { padding: 1vh .3vw; }
+.tv.gioco-sette-e-mezzo .sm-c6:not(.sm-molti) .sm-posto .pedina.avatar { width: 1.9rem; height: 1.9rem; }
+.tv.gioco-sette-e-mezzo .sm-c6:not(.sm-molti) .sm-posto .sm-chi { gap: .35rem; }
+.tv.gioco-sette-e-mezzo .sm-c6:not(.sm-molti) .sm-posto .sm-nome { font-size: 1.08rem; }
+.tv.gioco-sette-e-mezzo .sm-vale { font-size: 1.1rem; }
+/* tante carte in un posto stretto: il gettone va sull'angolo della prima, così le carte hanno tutta la larghezza */
+.tv.gioco-sette-e-mezzo .sm-tante { --sm-spazio: calc(94vw / var(--sm-n, 1) - 2.4vw); }
+.tv.gioco-sette-e-mezzo .sm-tante > .sm-pila { top: auto; bottom: -.3rem; right: auto; left: -.5rem; margin: 0; z-index: 4; }
+/* chi ha sballato ha già dato il gettone e a mano finita nessuno guarda più quanti ne ha: restano punti e segno */
+.tv.gioco-sette-e-mezzo .sm-fine-mano .sm-gettoni, .tv.gioco-sette-e-mezzo .sm-st-sballato .sm-gettoni { display: none; }
+/* quanto si sovrappongono le carte: la larghezza che hanno (--sm-spazio) si divide fra loro; si vede sempre almeno la
+   striscia con il numero (sm-k: quante sono) */
+.sm-carte.sm-k3 { --sm-k1: 2; } .sm-carte.sm-k4 { --sm-k1: 3; } .sm-carte.sm-k5 { --sm-k1: 4; } .sm-carte.sm-k6 { --sm-k1: 5; } .sm-carte.sm-k7 { --sm-k1: 6; } .sm-carte.sm-k8 { --sm-k1: 7; }
+.tv.gioco-sette-e-mezzo .sm-c + .sm-c { margin-left: calc(max(var(--cw) * .24, min(var(--cw) * .6, (var(--sm-spazio) - var(--cw)) / var(--sm-k1))) - var(--cw)); }
+/* da 8 giocatori: due file, tutto un po' più piccolo */
+.tv.gioco-sette-e-mezzo .sm-molti { gap: 1.2vh; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-banco { --cw: calc(var(--sm-w) * .6); padding: .8vh 2vw; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-banco .sm-punti { font-size: 5rem; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-chi-banco { display: grid; grid-template-columns: auto auto; gap: 1vh .8vw; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-chi-banco > .sm-chi { grid-row: 2; grid-column: 1 / -1; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-posto { --cw: calc(var(--sm-w) * .45); --sm-g: 1.6rem; --sm-fila: 28vh; gap: .7vh; padding: .5vh .5vw; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-posto .pedina.avatar { width: 1.7rem; height: 1.7rem; font-size: 1rem; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-posto .sm-chi { gap: .45rem; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-posto .sm-nome { font-size: 1.08rem; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-posto > .sm-riga { min-height: 1.8rem; gap: .5vw; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-posto .sm-punti, .tv.gioco-sette-e-mezzo .sm-molti .sm-posto .sm-segno { font-size: 1.9rem; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-posto .conta.piccola { height: 1.7rem; padding: 0 .5rem; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-st-settemezzo .sm-gettoni { display: none; }
+.tv.gioco-sette-e-mezzo .sm-molti .sm-posto .sm-scoperti .conta-parola { display: none; }
+/* il posto di chi è di turno un po' più grande (fuoco.js: .fu-turno), verso l'interno del tavolo: al bordo non esce */
+.tv.gioco-sette-e-mezzo .sm-molti.fu-folla .sm-posto.fu-turno { transform: scale(1.05); transform-origin: var(--sm-ox, 50%) var(--sm-oy, 0%); }
+.tv.gioco-sette-e-mezzo .sm-molti.sm-c4 .sm-posto:nth-child(4n+1), .tv.gioco-sette-e-mezzo .sm-molti.sm-c5 .sm-posto:nth-child(5n+1), .tv.gioco-sette-e-mezzo .sm-molti.sm-c6 .sm-posto:nth-child(6n+1) { --sm-ox: 0%; }
+.tv.gioco-sette-e-mezzo .sm-molti.sm-c4 .sm-posto:nth-child(4n), .tv.gioco-sette-e-mezzo .sm-molti.sm-c5 .sm-posto:nth-child(5n), .tv.gioco-sette-e-mezzo .sm-molti.sm-c6 .sm-posto:nth-child(6n) { --sm-ox: 100%; }
+.tv.gioco-sette-e-mezzo .sm-molti.sm-c4 .sm-posto:nth-child(n+5), .tv.gioco-sette-e-mezzo .sm-molti.sm-c5 .sm-posto:nth-child(n+6), .tv.gioco-sette-e-mezzo .sm-molti.sm-c6 .sm-posto:nth-child(n+7) { --sm-oy: 100%; }
 
 /* ---- telefono: la propria mano ----
    Le tue carte (.sm-mie, punto d'arrivo «mano» dei gesti) e, nel tuo turno, il mazzo alla loro destra: lo si trascina
-   sulle carte o lo si tocca (10 §4). Le carte stanno in una riga: dalla terza in poi si sovrappongono quanto serve per
-   lasciare posto al mazzo (al massimo per l'80%: resta la striscia con l'indice); la coperta resta intera. Se non
-   bastasse (7 carte o più) il mazzo va sotto. Il margine attorno lascia vedere l'anello acceso (lo scorrimento della
-   mano lo taglierebbe). */
-.sm-gioco { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--spazio-1) var(--spazio-2); padding: 10px 10px 0; margin-bottom: var(--spazio-1); }
+   sulle carte o lo si tocca (10 §4). Stanno sempre in una riga sola: dalla terza carta in poi si sovrappongono quanto
+   serve per lasciare posto al mazzo (con sei carte il mazzo andava a capo e «Sto» usciva dallo schermo, D12); la coperta
+   resta intera. Il margine attorno lascia vedere l'anello acceso (lo scorrimento della mano lo taglierebbe). */
+.sm-gioco { display: flex; justify-content: center; align-items: flex-start; gap: var(--spazio-2); padding: 10px 10px 0; margin-bottom: var(--spazio-1); }
 .sm-mie { --sm-cop: max(64px, min(26vw, 104px, 15vh)); --sm-k: 1; --sm-posto: calc(100vw - 2 * var(--margine-pagina) - 20px);
   flex: 0 1 auto; display: flex; justify-content: center; align-items: flex-start; gap: var(--spazio-1); border-radius: var(--r-2); }
 .sm-con-mazzo .sm-mie { --sm-posto: calc(100vw - 2 * var(--margine-pagina) - 20px - var(--spazio-2) - max(52px, min(15vw, 64px, 9vh)) - 8px); }
 .sm-mie.sm-n4 { --sm-k: 2; } .sm-mie.sm-n5 { --sm-k: 3; } .sm-mie.sm-n6 { --sm-k: 4; } .sm-mie.sm-n7 { --sm-k: 5; } .sm-mie.sm-n8 { --sm-k: 6; }
-.sm-mia { --cw: max(56px, min(18vw, 76px, 11vh)); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.sm-mia + .sm-mia + .sm-mia { margin-left: max(calc(var(--cw) * -.8), min(0px, calc((var(--sm-posto) - var(--sm-cop) - var(--cw) - var(--spazio-1)) / var(--sm-k) - var(--cw) - var(--spazio-1)))); }
+.sm-mia { --cw: max(56px, min(18vw, 76px, 11vh)); position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sm-mia + .sm-mia + .sm-mia { margin-left: max(calc(var(--cw) * -1), min(0px, calc((var(--sm-posto) - var(--sm-cop) - var(--cw) - var(--spazio-1)) / var(--sm-k) - var(--cw) - var(--spazio-1)))); }
 .sm-mia.sm-coperta { --cw: var(--sm-cop); }
+.sm-mia.sm-segreta .carta { outline: 4px solid var(--oro-400); outline-offset: 2px; }
+/* fra una mano e l'altra: lo spazio delle carte resta, così pulsanti e tavolo non saltano */
+.sm-vuoto { min-height: calc(max(64px, min(26vw, 104px, 15vh)) * 1.7 + 24px); }
 /* l'anello del punto d'arrivo un po' più stretto del solito (gesti.css), dentro il margine di .sm-gioco */
 .sm-mie.acceso { outline-offset: 2px; }
 .sm-mie.acceso.sotto { outline-offset: 4px; }
+/* la tua carta che arriva: il dorso scivola via da solo; con il dito lo si sposta prima (il riquadro scorre di lato da
+   sé, senza una riga di programma: nessuna mossa può partire da qui) */
+.sm-dito { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: pan-x; overscroll-behavior: contain; border-radius: calc(var(--cw) * .08); }
+.sm-dito::-webkit-scrollbar { display: none; }
+.sm-dito > * { flex: none; width: 100%; display: block; }
+.sm-dorso-mio { transform: translateX(-104%); }
+.sm-dorso-mio:not(.vista) { animation: sm-via-mio var(--sm-ms, var(--dur-lungo)) var(--curva-uscita) both; }
+@keyframes sm-via-mio { 0%, 12% { transform: none; } 100% { transform: translateX(-104%); } }
 /* il mazzo: due dorsi in pila, un pulsante senza scritte */
-.sm-mazzo { --cw: max(52px, min(15vw, 64px, 9vh)); position: relative; flex: none; margin: 4px 0 0 4px; padding: 0; border: 0; background: none; line-height: 0;
+.sm-mazzo { --cw: max(52px, min(15vw, 64px, 9vh)); position: relative; display: block; flex: none; align-self: flex-start; margin: 4px 0 0 4px; padding: 0; border: 0; background: none; line-height: 0;
   border-radius: calc(var(--cw) * .1); cursor: pointer; }
+.sm-mazzo.sm-spento { cursor: default; }
 .sm-mazzo .carta { box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
 .sm-mazzo .carta + .carta { position: absolute; left: -4px; top: -4px; }
 .sm-mazzo:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
-.sm-mia.sm-coperta .carta { outline: 4px solid var(--oro-400); outline-offset: 2px; }
-.sm-mia span { font: var(--peso-forte) var(--fs-2)/1.15 var(--font-testi); color: var(--attenzione-testo); text-align: center; }
 .sm-totale { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); }
+/* com'è andata, o come va: la frase che si guarda in quel momento, più grande della riga di stato */
+.sm-frase { display: block; font: var(--peso-titolo) 1.375rem/1.2 var(--font-titoli); font-synthesis: none; }
+/* il banco e te, con i numeri grandi: mentre gioca il banco e alla resa dei conti */
+.sm-confronto { display: flex; align-items: stretch; justify-content: center; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); }
+.sm-lato { flex: 0 1 7rem; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: var(--r-2); background: var(--incasso); font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+.sm-lato b { font: var(--peso-numeri) 2.25rem/1 var(--font-numeri); font-synthesis: none; color: var(--testo); }
+.sm-lato b.sm-rosso { color: var(--errore); } .sm-lato b.sm-verde { color: var(--ok); }
+.sm-lato.sm-tu { box-shadow: inset 0 0 0 2px var(--oro-400); }
 .sm-scegli-gettoni { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); }
 .sm-btn-punta { min-width: 72px; min-height: 64px; }
 .sm-btn-chiudi { width: 100%; }
+/* il coro: chi aspetta grida «Carta!» o «Stai!» a chi è di turno */
+.sm-coro { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--spazio-1); }
+.sm-coro > span { width: 100%; text-align: center; font-size: var(--fs-2); color: var(--testo-2); }
+.sm-coro > .btn { min-width: 7rem; min-height: 3rem; }
 .sm-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }
 /* variante `cambio`: la carta coperta cambiata, piccola accanto alle carte (solo per chi la può vedere) */
-.sm-cambiata { display: inline-flex; align-items: center; gap: .375rem; margin-top: .25rem; }
+.sm-cambiata { display: inline-flex; align-items: center; gap: .375rem; }
 .sm-cambiata .carta.mini-faccia { --cw: 2rem; }
-
-/* ---- tavolo comune (apps/hub/src/tavolo.css): banco e giocatori sono targhe (.t-posto) ----
-   TV: la griglia resta, con targhe tutte uguali che riempiono la loro casella; il banco sopra, al centro. */
-.tv-tavolo .sm-posto.t-posto { align-self: stretch; justify-self: stretch; padding: var(--spazio-1); border-radius: var(--r-2); }
-.tv-tavolo .sm-molti .sm-posto.t-posto { padding: .6vh var(--spazio-1); }
-.tv-tavolo .sm-banco.t-posto { align-self: stretch; padding: var(--spazio-1) var(--spazio-2); border-radius: var(--r-3); }
-.tv-tavolo .sm-molti .sm-banco.t-posto { padding: 1vh 2vw; }
-/* da 8 giocatori (.sm-molti, due file di targhe): nella targa a sinistra pedina e nome, i gettoni e lo stato (che a
-   mano finita va a capo: esito, gettoni presi o persi, punti), a destra le carte. In colonna, con tre pillole di
-   stato, le scritte finivano una sull'altra e sopra le carte. Il nome sta da solo nella prima riga, largo quanto la
-   targa: accanto alle carte di chi è di turno diventava «B…» (audit visivo dell'11/12/2026, 12 giocatori). */
-.tv-tavolo .sm.sm-molti .sm-posto { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto auto auto 1fr; justify-content: stretch; justify-items: center;
-  align-items: center; gap: .6vh 1vw; }
-.tv-tavolo .sm.sm-molti .sm-posto > * { grid-column: 1; margin: 0; }
-.tv-tavolo .sm.sm-molti .sm-posto > .sm-chi { grid-column: 1 / -1; grid-row: 1; flex-wrap: nowrap; max-width: 100%; }
-.tv-tavolo .sm.sm-molti .sm-posto > .sm-gettoni, .tv-tavolo .sm.sm-molti .sm-posto > .sm-stato:empty + .sm-gettoni { grid-column: 1; grid-row: 3; justify-self: center; }
-.tv-tavolo .sm.sm-molti .sm-posto > .sm-stato { grid-column: 1; grid-row: 4; justify-self: center; min-height: 0; }
-.tv-tavolo .sm.sm-molti .sm-posto > .sm-posta { grid-row: 5; min-height: 0; }
-.tv-tavolo .sm.sm-molti .sm-posto > .sm-carte { grid-column: 2; grid-row: 2 / 7; }
-.tv-tavolo .sm.sm-molti .sm-posto > .sm-cambiata { grid-column: 2; grid-row: 6; }
-.tv-tavolo .sm.sm-molti.sm-c4 .sm-posto { --sm-spazio: calc(((94vw - 3vw) / 4 - 2 * var(--spazio-1) - 8px) * .42); }
-.tv-tavolo .sm.sm-molti.sm-c5 .sm-posto { --sm-spazio: calc(((94vw - 4vw) / 5 - 2 * var(--spazio-1) - 8px) * .42); }
-.tv-tavolo .sm.sm-molti.sm-c6 .sm-posto { --sm-spazio: calc(((94vw - 5vw) / 6 - 2 * var(--spazio-1) - 8px) * .42); }
+/* la barra in alto: con due conti, il pulsante della TV e quello delle reazioni non ci stava più niente e l'ultimo
+   usciva dallo schermo (D13): sui telefoni stretti icona e numero, la parola resta per chi legge con la voce */
+@media (max-width: 430px) {
+  .tel.gioco-sette-e-mezzo .tel-conti .conta-parola { display: none; }
+  .tel.gioco-sette-e-mezzo .tel-conti .conta { padding: 0 .5rem; }
+}
+@media (max-width: 380px) {
+  .tel.gioco-sette-e-mezzo .tel-conti { gap: .25rem; }
+  .tel.gioco-sette-e-mezzo .tel-conti .conta { padding: 0 .35rem; }
+}
+@media (max-height: 700px) {
+  /* durante il giro, con le carte degli altri sul panno, «Sto» usciva in basso di 9-23 px: la coperta un po' meno grande */
+  .sm-mie { --sm-cop: max(64px, min(22vw, 84px, 11.5vh)); }
+  .sm-riepilogo .sm-mie { --sm-cop: max(56px, min(18vw, 76px, 11vh)); }
+  .sm-vuoto { min-height: calc(max(64px, min(22vw, 84px, 11.5vh)) * 1.7 + 24px); }
+  .sm-lato { padding: 5px 6px; } .sm-lato b { font-size: 1.75rem; }
+}
 
 /* ---- telefono: il tavolo in una riga sola (il tuo posto non c'è: gettoni e mano nella barra). A sinistra, fermo, il
    banco con l'anello d'oro e la sua etichetta; accanto la striscia degli altri (tavolo.css §5), nell'ordine in cui
-   giocano. Ogni targa: pedina e gettoni su una riga, il nome, lo stato, le carte (56 px, accavallate: resta la
-   striscia di 17 px con l'indice). Le targhe sono larghe quanto le loro carte; quando non ci stanno la striscia scorre
-   di lato (la freccia a destra) e chi è di turno resta sempre in vista. Qui i vicini non contano: si gioca contro il
-   banco. Prima banco e posti stavano uno sotto l'altro e a 360×640 i posti finivano sotto la piega. ---- */
+   giocano. Ogni targa: pedina e gettoni su una riga, il nome, lo stato, le carte (accavallate: resta la striscia con
+   l'indice). Le targhe sono larghe quanto le loro carte; quando non ci stanno la striscia scorre di lato (la freccia a
+   destra) e chi è di turno resta sempre in vista. Qui i vicini non contano: si gioca contro il banco. I gettoni in volo
+   sono della TV: qui resta il segno. ---- */
 .tel-tavolo .sm { position: relative; flex-direction: row; align-items: flex-start; font-size: 1rem; gap: 6px; }
-.tel-tavolo .sm-info { display: none; }
-.tel-tavolo .sm-testa { flex: none; gap: 0; }
+.tel-tavolo .sm-info, .tel-tavolo .sm-pila { display: none; }
+.tel-tavolo .sm-testa { flex: none; }
 .tel-tavolo .sm-giocatori { flex: 1 1 0; min-width: 0; --t-spazio: 6px; }
-.tel-tavolo .sm-banco, .tel-tavolo .sm .sm-posto { --cw: 56px; display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-items: center;
+.tel-tavolo .sm-banco, .tel-tavolo .sm .sm-posto { --cw: max(50px, min(21vw, 8.6vh + 8px, 84px)); display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-items: center;
   align-content: start; gap: 3px 4px; min-width: 5.25rem; padding: 5px 4px; box-sizing: border-box; border-radius: 12px; }
 .tel-tavolo .sm .sm-posto { flex: 0 0 auto; max-width: none; }
 .tel-tavolo .sm-giocatori > .sm-posto:first-child { margin-left: auto; } .tel-tavolo .sm-giocatori > .sm-posto:last-child { margin-right: auto; }
-.tel-tavolo .sm-banco > *, .tel-tavolo .sm .sm-posto > * { grid-column: 1 / -1; margin: 0; }
-.tel-tavolo .sm-chi { display: contents; }
-.tel-tavolo .sm-chi .pedina { order: 1; grid-column: 1; justify-self: end; }
-.tel-tavolo .sm-banco > .sm-gettoni, .tel-tavolo .sm .sm-posto > .sm-gettoni { order: 1; grid-column: 2; justify-self: start; padding: 0 .4rem; gap: 3px; min-width: 0; }
-.tel-tavolo .sm-banco .conta-parola { display: none; }
+.tel-tavolo .sm-chi, .tel-tavolo .sm-chi-banco, .tel-tavolo .sm-riga, .tel-tavolo .sm-tavola { display: contents; }
+.tel-tavolo .sm-etichetta, .tel-tavolo .sm-stato, .tel-tavolo .sm-posta, .tel-tavolo .sm-carte, .tel-tavolo .sm-cambiata { grid-column: 1 / -1; margin: 0; }
+.tel-tavolo .sm-chi .pedina { order: 1; grid-column: 1 / -1; }
+.tel.posti-aperti .sm-chi .pedina { grid-column: 1; justify-self: end; }
+.tel-tavolo .sm .sm-gettoni { order: 1; grid-column: 2; justify-self: start; padding: 0 .4rem; gap: 3px; min-width: 0; }
+.tel-tavolo .sm .sm-gettoni .conta-parola { display: none; }
 .tel-tavolo .sm-chi .sm-nome { order: 2; grid-column: 1 / -1; display: block; max-width: 5.25rem; font-size: .8125rem; line-height: 1.15; }
 .tel-tavolo .sm-chi .segno-posto { order: 2; grid-column: 1 / -1; }
 .tel-tavolo .sm-banco .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
-.tel-tavolo .sm-banco > .sm-stato, .tel-tavolo .sm .sm-posto > .sm-stato { order: 3; min-height: 0; flex-wrap: nowrap; }
-.tel-tavolo .sm-fine-mano .sm-banco > .sm-stato, .tel-tavolo .sm.sm-fine-mano .sm-posto > .sm-stato { flex-wrap: wrap; max-width: 6.5rem; }
-.tel-tavolo .sm-banco .targhetta { font-size: .8125rem; padding: .15em .4em; gap: .25em; }
-.tel-tavolo .sm .sm-posto > .sm-posta { order: 4; min-height: 0; font-size: .8125rem; }
-.tel-tavolo .sm-banco > .sm-carte, .tel-tavolo .sm .sm-posto > .sm-carte { order: 5; padding-left: calc(var(--cw) * .7); }
-.tel-tavolo .sm-carte .carta { margin-left: calc(var(--cw) * -.7); }
-.tel-tavolo .sm .sm-posto > .sm-cambiata { order: 6; }
+.tel-tavolo .sm-stato { order: 3; min-height: 1.5rem; }
+.tel-tavolo .sm .targhetta { font-size: .8125rem; padding: .15em .4em; gap: .25em; }
+.tel-tavolo .sm-posta { order: 4; font-size: .8125rem; }
+.tel-tavolo .sm-carte { order: 5; }
+.tel-tavolo .sm-c + .sm-c { margin-left: calc(var(--cw) * -.7); }
+.tel-tavolo .sm-cambiata { order: 6; }
 .tel-tavolo .sm-banco .pedina.avatar, .tel-tavolo .sm-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .9rem; }
-/* a mano finita, sui telefoni bassi (360×640), la targa dice esito, gettoni e punti e lascia le carte alla TV e alla
-   tua mano: con le carte usciva dal panno */
-@media (max-height: 780px) {
-  .tel-tavolo .sm-fine-mano .sm-carte { display: none; }
-}
-/* a 360×640 un posto sballato (targa, punti e due carte) sforava il panno di 4 px: meno aria sopra e sotto */
+/* con più posti di quanti ne stanno (la striscia scorre) le carte sono un po' più piccole: se ne vedono di più */
+.tel-tavolo .sm.sm-scorre .sm-banco, .tel-tavolo .sm.sm-scorre .sm-posto { --cw: max(50px, min(17vw, 8.6vh, 70px)); }
+/* i punti del banco accanto alla sua pedina: sotto, a 360×640, la targa usciva dal panno */
+.tel-tavolo .sm-banco .sm-stato { min-height: 0; }
+.tel-tavolo .sm-fine-mano .sm-banco { padding-left: 8px; padding-right: 8px; }
+.tel:not(.posti-aperti) > .tel-tavolo .sm-coi-punti .sm-chi .pedina { grid-column: 1; justify-self: end; }
+.tel:not(.posti-aperti) > .tel-tavolo .sm-coi-punti .sm-stato { order: 1; grid-column: 2; justify-self: start; }
+.tel-tavolo .sm-banco .sm-stato:empty { display: none; }
 @media (max-height: 700px) {
-  .tel-tavolo .sm-banco, .tel-tavolo .sm .sm-posto { padding: 3px 4px; gap: 2px 4px; }
-}
-/* a mano finita, a 360×640, con tanti posti il tavolo è alto e «Prossima mano» usciva in basso di 19 px: la carta
-   coperta torna grande come le altre (non c'è più niente da decidere su quella carta) */
-@media (max-height: 700px) {
-  .sm-riepilogo .sm-mie { --sm-cop: max(56px, min(18vw, 76px, 11vh)); }
-  /* durante il giro, con le carte degli altri sul panno, «Sto» usciva in basso di 9-23 px: la coperta un po' meno grande */
-  .sm-mie { --sm-cop: max(64px, min(22vw, 84px, 11.5vh)); }
+  .tel-tavolo .sm .sm-banco, .tel-tavolo .sm .sm-posto { padding: 3px 4px; gap: 2px 4px; }
+  .tel-tavolo .sm .sm-banco, .tel-tavolo .sm .sm-posto, .tel-tavolo .sm.sm-scorre .sm-banco, .tel-tavolo .sm.sm-scorre .sm-posto { --cw: 56px; }
 }
 /* chi è di turno resta in vista accanto al banco mentre gli altri scorrono */
 .tel-tavolo .sm-giocatori > .t-posto.turno { left: 0; right: 0; }
 .tel-tavolo .sm.sm-scorre::after { content: '\203A'; position: absolute; z-index: 3; top: 0; right: 0; width: 18px; height: 6rem; display: flex; align-items: center; justify-content: flex-end;
   color: var(--oro-200); font: 700 1.25rem/1 var(--font-testi); background: linear-gradient(270deg, rgba(4, 18, 13, .75), rgba(4, 18, 13, 0)); pointer-events: none; }
-@media (min-width: 900px) and (min-height: 560px) {
-  /* computer: la stessa riga, al centro del panno (il panno è largo e basso); tutti i posti stanno senza scorrere */
-  .tel-tavolo .sm { justify-content: center; gap: 10px; }
-  .tel-tavolo .sm-giocatori { flex: 0 1 auto; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
-  .tel-tavolo .sm-banco, .tel-tavolo .sm .sm-posto { --cw: 64px; min-width: 6.5rem; padding: 6px 8px; }
-  .tel-tavolo .sm .sm-posto { flex: 0 0 auto; }
-  .tel-tavolo .sm-chi .sm-nome { font-size: .9375rem; max-width: 6.5rem; }
-  .tel-tavolo .sm.sm-scorre::after { display: none; }
-}
 
-/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
-   Sulla TV restano le carte, più grandi, e per ogni posto pedina, nome, gettoni (il segno e il numero, senza la parola
-   ripetuta a ogni posto) e una targhetta con lo stato. La nota sui gettoni resta accanto al banco. I gettoni
-   in gioco con la posta libera tengono la parola: senza, si confondono con quelli che uno ha. `div.sm` vince sulle
-   regole di prima senza riscriverle. */
-.tv-tavolo div.sm .sm-gettoni .conta-parola, .tv-tavolo div.sm .sm-stato .conta-parola { display: none; }
-.tv-tavolo div.sm .sm-info { max-width: 16vw; }
-.tv-tavolo div.sm .sm-nome { font-size: 1.15em; }
-.tv-tavolo div.sm.sm-molti .sm-banco { --cw: calc(var(--sm-w) * .72); }
-.tv-tavolo div.sm.sm-molti .sm-posto { --cw: calc(var(--sm-w) * .5); }
-/* da 8 giocatori: pillole un po' più basse, perché gettoni, stato e punti stiano uno sotto l'altro senza toccarsi */
-.tv-tavolo div.sm.sm-molti .sm-posto .conta.piccola { height: 1.5rem; }
-.tv-tavolo div.sm.sm-molti .sm-posto .sm-stato { gap: 2px 4px; line-height: 1.1; min-height: 0; }
-.tv-tavolo div.sm.sm-molti .sm-posto { gap: .3vh 1vw; }
-.tv-tavolo div.sm.sm-molti .sm-nome { font-size: 1em; }
-.tv-tavolo div.sm.sm-molti .sm-posto .pedina.avatar { width: 1.9rem; height: 1.9rem; }
-/* difetto dell'11/12: con tre righe a posto (gettoni, «Sballato», punti) le pillole si toccavano (1-3 px) e a mano
-   finita, quando esito, gettoni presi e punti andavano a capo, i gettoni finivano sopra l'esito (la riga dello stato
-   aveva min-height 0 e la griglia la schiacciava). Ora lo stato è una griglia sua: esito e gettoni presi o persi su
-   una riga (il segno del gettone lì non serve: sta sopra, accanto al totale), i punti sotto; la riga non si schiaccia;
-   pillole e pedina un po' più basse perché tra una riga e l'altra restino sempre .8vh, anche con i gettoni in gioco
-   della posta libera (cinque righe). */
-.tv-tavolo div.sm.sm-molti .sm-posto { gap: .8vh 1vw; }
-.tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-items: center; gap: .8vh 6px; min-height: auto; }
-.tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato:empty { display: none; }
-.tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato > :last-child { grid-column: 1 / -1; }
-.tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato .sm-breve { display: contents; }
-.tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato .conta-piu .ico, .tv-tavolo div.sm.sm-molti .sm-posto > .sm-stato .conta-meno .ico { display: none; }
-.tv-tavolo div.sm.sm-molti .sm-posto .conta.piccola, .tv-tavolo div.sm.sm-molti .sm-posto .targhetta { height: 1.3rem; min-height: 0; box-sizing: border-box; display: inline-flex; align-items: center; margin: 0; }
-.tv-tavolo div.sm.sm-molti .sm-posto .pedina.avatar { width: 1.6rem; height: 1.6rem; }
-/* in 11 e 12 (sei targhe per fila, più strette): esito e gettoni vinti non ci stanno affiancati e finivano sulle carte;
-   qui vanno uno sotto l'altro, con le file un po' più vicine perché la targa li contenga tutti */
-.tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto { gap: .5vh 1vw; }
-.tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto > .sm-stato { grid-template-columns: auto; gap: .5vh 6px; }
-.tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto .conta.piccola, .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto .targhetta { height: 1.2rem; }
-/* regia del 13/12: i punti delle carte scoperte di chi è di turno (ui.js scoperti): sulla TV la parola «scoperti» resta,
-   altrimenti la pillola si confonde con il totale */
-.tv-tavolo div.sm .sm-stato .sm-scoperti .conta-parola { display: inline; }
-/* da 8 giocatori (fuoco.js: .fu-folla) il posto di chi è di turno è un po' più grande (5%). Cresce senza spostare gli
-   altri (transform; fuoco.css lo mette sopra i vicini) e verso l'interno del tavolo, perché al bordo non esca né sia
-   tagliato (.sm-giocatori ha overflow: hidden): la prima fila cresce in giù, la seconda in su, la prima colonna verso
-   destra, l'ultima verso sinistra. Le file sono sempre due (colsFor di ui.js: 4, 5 o 6 colonne) */
-.tv-tavolo div.sm.sm-molti.fu-folla .sm-posto.fu-turno { transform: scale(1.05); transform-origin: var(--sm-ox, 50%) var(--sm-oy, 0%); }
-.tv-tavolo div.sm.sm-molti.sm-c4 .sm-posto:nth-child(4n+1), .tv-tavolo div.sm.sm-molti.sm-c5 .sm-posto:nth-child(5n+1), .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto:nth-child(6n+1) { --sm-ox: 0%; }
-.tv-tavolo div.sm.sm-molti.sm-c4 .sm-posto:nth-child(4n), .tv-tavolo div.sm.sm-molti.sm-c5 .sm-posto:nth-child(5n), .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto:nth-child(6n) { --sm-ox: 100%; }
-.tv-tavolo div.sm.sm-molti.sm-c4 .sm-posto:nth-child(n+5), .tv-tavolo div.sm.sm-molti.sm-c5 .sm-posto:nth-child(n+6), .tv-tavolo div.sm.sm-molti.sm-c6 .sm-posto:nth-child(n+7) { --sm-oy: 100%; }
 /* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
-   Prima era la riga del telefono al centro di un panno largo: carte da 64 px e, sotto, la mano in colonna che teneva
-   più di metà schermo. Ora punti e pulsanti dei gettoni stanno accanto alle tue carte (la mano è più bassa), il panno
-   è più largo e le carte del banco e dei posti crescono con l'altezza che resta (--sm-pc); la riga sta a metà
-   altezza del panno. Solo qui: telefono e TV non cambiano. */
+   La stessa riga, al centro del panno, con le carte che crescono con l'altezza che resta (--sm-pc); punti e pulsanti
+   stanno accanto alle tue carte, così la mano è più bassa. Solo qui: telefono e TV non cambiano. */
 @media (min-width: 900px) and (min-height: 560px) {
-  .tel.gioco-sette-e-mezzo:not(.essenziale) > .tel-tavolo { max-width: 1480px; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm { --sm-pc: max(64px, min(calc((100vh - 640px) / 1.7), 7vw, 120px)); gap: 14px; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm.sm-molti { --sm-pc: max(64px, min(calc((100vh - 640px) / 1.7), 5.4vw, 100px)); }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-testa, .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-giocatori { margin-top: auto; margin-bottom: auto; --t-spazio: 10px; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-banco, .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm .sm-posto { --cw: var(--sm-pc); padding: 8px 10px; gap: 4px 6px; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-banco .pedina.avatar, .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1.05rem; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-chi .sm-nome { font-size: 1rem; max-width: 7.5rem; }
-  /* la mano: carte, punti e gettoni da puntare in una riga */
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-mano > .mano-scorre { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 28px; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-mano .sm-gioco, .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-mano .sm-totale { margin-bottom: 0; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mie { --sm-cop: max(64px, min(13.5vh, 150px)); }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mia { --cw: max(56px, min(10vh, 110px)); }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mia.sm-coperta { --cw: var(--sm-cop); }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mazzo { --cw: max(52px, min(9vh, 92px)); align-self: center; }
+  .tel-tavolo .sm { justify-content: center; }
+  .tel-tavolo .sm-giocatori { flex: 0 1 auto; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
+  .tel-tavolo .sm.sm-scorre::after { display: none; }
+  .tel.gioco-sette-e-mezzo > .tel-tavolo { max-width: 1480px; }
+  .tel.gioco-sette-e-mezzo .tel-tavolo .sm { --sm-pc: max(64px, min(calc((100vh - 640px) / 1.7), 7vw, 120px)); gap: 14px; }
+  .tel.gioco-sette-e-mezzo .tel-tavolo .sm.sm-molti { --sm-pc: max(64px, min(calc((100vh - 640px) / 1.7), 5.4vw, 100px)); }
+  .tel.gioco-sette-e-mezzo .tel-tavolo .sm-testa, .tel.gioco-sette-e-mezzo .tel-tavolo .sm-giocatori { margin-top: auto; margin-bottom: auto; --t-spazio: 10px; }
+  .tel.gioco-sette-e-mezzo .tel-tavolo .sm-banco, .tel.gioco-sette-e-mezzo .tel-tavolo .sm .sm-posto { --cw: var(--sm-pc); min-width: 6.5rem; padding: 8px 10px; gap: 4px 6px; }
+  .tel.gioco-sette-e-mezzo .tel-tavolo .sm-banco .pedina.avatar, .tel.gioco-sette-e-mezzo .tel-tavolo .sm-posto .pedina.avatar { width: 2.25rem; height: 2.25rem; font-size: 1.05rem; }
+  .tel.gioco-sette-e-mezzo .tel-tavolo .sm-chi .sm-nome { font-size: 1rem; max-width: 7.5rem; }
+  /* la mano: carte, punti e gettoni da mettere in una riga */
+  .tel.gioco-sette-e-mezzo .tel-mano > .mano-scorre { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 28px; }
+  .tel.gioco-sette-e-mezzo .tel-mano .sm-gioco, .tel.gioco-sette-e-mezzo .tel-mano .sm-totale, .tel.gioco-sette-e-mezzo .tel-mano .sm-confronto { margin-bottom: 0; }
+  .tel.gioco-sette-e-mezzo .sm-mie { --sm-cop: max(64px, min(13.5vh, 150px)); }
+  .tel.gioco-sette-e-mezzo .sm-mia { --cw: max(56px, min(10vh, 110px)); }
+  .tel.gioco-sette-e-mezzo .sm-mia.sm-coperta { --cw: var(--sm-cop); }
+  .tel.gioco-sette-e-mezzo .sm-vuoto { min-height: calc(max(64px, min(13.5vh, 150px)) * 1.7 + 24px); }
+  .tel.gioco-sette-e-mezzo .sm-mazzo { --cw: max(52px, min(9vh, 92px)); align-self: center; }
   /* il mazzo: un dorso solo con lo spessore disegnato dall'ombra (il secondo dorso, spostato di 4 px, sul computer non serve) */
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mazzo .carta + .carta { display: none; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mazzo .carta { box-shadow: -3px -3px 0 #FFFDF6, -4px -4px 0 rgba(31, 26, 22, .5), 0 2px 0 rgba(0, 0, 0, .25); }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-mano > .barra-azioni { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+  .tel.gioco-sette-e-mezzo .sm-mazzo .carta + .carta { display: none; }
+  .tel.gioco-sette-e-mezzo .sm-mazzo .carta { box-shadow: -3px -3px 0 #FFFDF6, -4px -4px 0 rgba(31, 26, 22, .5), 0 2px 0 rgba(0, 0, 0, .25); }
+  .tel.gioco-sette-e-mezzo .tel-mano > .barra-azioni { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
 }
-/* computer in una finestra bassa (da 560 a 640 px): la mano usciva di 27 px e il tavolo scorreva. Carte più basse,
-   solo qui. */
+/* computer in una finestra bassa (da 560 a 640 px): la mano usciva di 27 px e il tavolo scorreva. Carte più basse */
 @media (min-width: 900px) and (min-height: 560px) and (max-height: 640px) {
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm, .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm.sm-molti { --sm-pc: 50px; gap: 8px; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm-banco, .tel.gioco-sette-e-mezzo:not(.essenziale) .tel-tavolo .sm .sm-posto { padding: 4px 8px; gap: 2px 6px; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mie { --sm-cop: 10vh; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mia { --cw: 7.5vh; }
-  .tel.gioco-sette-e-mezzo:not(.essenziale) .sm-mazzo { --cw: 7.5vh; }
+  .tel.gioco-sette-e-mezzo .tel-tavolo .sm, .tel.gioco-sette-e-mezzo .tel-tavolo .sm.sm-molti { --sm-pc: 50px; gap: 8px; }
+  .tel.gioco-sette-e-mezzo .tel-tavolo .sm-banco, .tel.gioco-sette-e-mezzo .tel-tavolo .sm .sm-posto { padding: 4px 8px; gap: 2px 6px; }
+  .tel.gioco-sette-e-mezzo .sm-mie { --sm-cop: 10vh; }
+  .tel.gioco-sette-e-mezzo .sm-mia { --cw: 7.5vh; }
+  .tel.gioco-sette-e-mezzo .sm-mazzo { --cw: 7.5vh; }
 }

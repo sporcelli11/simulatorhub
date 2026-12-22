@@ -32,8 +32,8 @@ try {
   check('senza rete la pagina si riapre', true);
   await p.screenshot({ path: `${OUT}casa-inizio.png` });
 
-  // «Gioca» → Briscola → «Contro il computer»
-  await p.click('.gioca-home');
+  // «Tutti i giochi» → Briscola → «Contro il computer»
+  await p.click('.inizio .tutti-giochi[href="#/gioca"]');
   await p.getByText('Briscola', { exact: true }).first().click();
   await p.getByText('Contro il computer', { exact: true }).first().click();
   await p.waitForFunction(() => location.hash.startsWith('#/t/'), null, { timeout: 15000 });

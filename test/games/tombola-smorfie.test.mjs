@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SMORFIE, figuraDi, inLettere, EFFETTI } from '../../games/tombola/smorfie.js';
+import { SMORFIE, figuraDi, inLettere, nomeNumero, SCENA_DI } from '../../games/tombola/smorfie.js';
 import { FIGURE, figuraSVG } from '../../games/tombola/figure-smorfia.js';
+import { SCENE, RESTANO, cartaScena, sfondoScena } from '../../games/tombola/scene.js';
 import tombola from '../../games/tombola/rules.js';
 
 test('smorfie: ogni Smorfia ha i 90 numeri, e ogni figura citata è disegnata', () => {
@@ -44,7 +45,28 @@ test('smorfie: ogni disegno è un SVG da 100 per 100 senza script né collegamen
     assert.doesNotMatch(s, /<script|href|on\w+=/i, k);
   }
   assert.equal(figuraSVG('nessuna'), '');
-  for (const n of Object.keys(EFFETTI)) assert.ok(Number(n) >= 1 && Number(n) <= 90);
+});
+
+test('scene: dodici, ognuna con la sua figura; a Napoli ci sono tutte, e la carta è un disegno nostro senza script', () => {
+  assert.equal(SCENE.length, 12);
+  assert.deepEqual([...new Set(Object.values(SCENA_DI))].sort(), [...SCENE].sort());
+  for (const fig of Object.keys(SCENA_DI)) assert.ok(FIGURE[fig], fig);
+  const numeri = (smorfia) => Object.fromEntries(Array.from({ length: 90 }, (_, i) => i + 1).map((n) => [n, SCENA_DI[nomeNumero(smorfia, {}, n)?.fig]]).filter(([, x]) => x));
+  assert.deepEqual(numeri('napoletana'), { 3: 'gatta', 19: 'risata', 20: 'festa', 25: 'neve', 32: 'capitone', 42: 'caffe', 47: 'candela', 48: 'fantasma', 75: 'pulcinella', 77: 'diavoletti', 83: 'temporale', 90: 'paura' });
+  assert.equal(numeri('siciliana')[35], 'temporale', 'la scena è della figura, non del numero');
+  assert.deepEqual(numeri('numeri'), {}, 'con «Solo il numero» nessuna scena');
+  for (const k of SCENE){
+    assert.match(cartaScena(k), /^<svg class="tb-fig-disegno/);
+    assert.doesNotMatch(cartaScena(k) + sfondoScena(k), /<script|href|\son\w+=/i, k);
+  }
+  assert.match(cartaScena('fantasma', { prima: 17 }), />17<\/text>/, 'il fantasmino dice il numero uscito prima');
+  for (const x of RESTANO) assert.ok(SCENE.includes(x));
+});
+
+test('smorfia di casa: il nome di casa toglie la figura e la sua scena; tolto il nome, tornano', () => {
+  assert.deepEqual(nomeNumero('napoletana', { 90: 'La suocera' }, 90), { dial: 'La suocera', it: 'La suocera', fig: '', casa: true });
+  assert.equal(nomeNumero('napoletana', {}, 90).fig, 'paura');
+  assert.equal(nomeNumero('numeri', { 90: 'La suocera' }, 90).dial, 'La suocera', 'vale anche con «Solo il numero»');
 });
 
 test('smorfie: la scelta della Smorfia è un\'opzione del tavolo, non una regola', () => {
@@ -76,7 +98,7 @@ test('smorfia di casa: sul tavolo il nome di casa vale al posto della Smorfia', 
   m.act(1, { type: 'casa', nomi: [`${n} Zio Peppe`] });
   const st = (seat) => ({ table: { members: [{ id: 'a', name: 'Anna', seat: 0 }, { id: 'b', name: 'Bruno', seat: 1 }], options: m.options, game: 'tombola' }, me: seat == null ? null : { seat, id: 'ab'[seat] }, view: m.view(seat), legal: seat == null ? [] : m.legal(seat) });
   assert.match(ui.table(st(null)), /Zio Peppe/);
-  assert.match(ui.hand(st(0)), /Leggi agli altri<\/span> «[^»]*: Zio Peppe!»/);
+  assert.match(ui.hand(st(0)), /Leggi agli altri<span class="solo-voce">: [^<]*: Zio Peppe!</);
   assert.match(ui.hand(st(1)), /Smorfia di casa/);
   assert.deepEqual(ui.act(st(1), `casa-via:${n}`), { type: 'casa', nomi: [String(n)] });
 });

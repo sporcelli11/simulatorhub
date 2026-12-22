@@ -127,3 +127,11 @@ test('mimi: il tempo che scade da solo non dà avvisi e non cambia il tavolo', a
   assert.deepEqual(await g.guida.manda({ t: 'mossa', action: { type: 'tempo' } }), { ok: true, ignorato: true });
   assert.equal(JSON.stringify(g.tavolo.stato().view), prima);
 });
+
+test('nel giro di prova il tempo non corre: nessuna clessidra e nessun conto, in nessun gioco', async () => {
+  for (const id of Object.keys(PROVE)){
+    const g = await giro(id), stato = g.tavolo.stato;
+    g.tavolo.stato = () => { const st = stato(); assert.equal(st.table.scade, undefined, `${id}: tempo per mossa`); assert.equal(st.table.orologio, undefined, `${id}: orologio`); return st; };
+    await percorri(g);
+  }
+});

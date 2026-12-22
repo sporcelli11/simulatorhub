@@ -1,5 +1,42 @@
 ﻿id,dove,tipo,testo,nuovo,note
+10-gioco-asino#c8182707,Asino · penitenze,frase,fa il verso dell’asino tre volte,,
+10-gioco-asino#8e8d543d,Asino · penitenze,frase,fai il verso dell’asino tre volte,,
+10-gioco-asino#995d860b,Asino · penitenze,frase,fa la renna che ha perso la slitta,,
+10-gioco-asino#51d7de13,Asino · penitenze,frase,fai la renna che ha perso la slitta,,
+10-gioco-asino#68e67922,Asino · penitenze,frase,canta una canzone di Natale,,
+10-gioco-asino#ba7dbcb6,Asino · penitenze,frase,canta una canzone di Natale a bocca chiusa,,
+10-gioco-asino#340effda,Asino · penitenze,etichetta,racconta una barzelletta,,
+10-gioco-asino#644805ff,Asino · penitenze,frase,imita un panettone che cresce nel forno,,
+10-gioco-asino#00fd03db,Asino · penitenze,frase,imita un pupazzo di neve che si scioglie,,
+10-gioco-asino#af908215,Asino · penitenze,frase,fa la statuina del presepe per 20 secondi,,
+10-gioco-asino#54576a19,Asino · penitenze,frase,fai la statuina del presepe per 20 secondi,,
+10-gioco-asino#67bd059f,Asino · penitenze,frase,conta da dieci a zero con la voce della Befana,,
+10-gioco-asino#e2a0d8e2,Asino · penitenze,frase,dice uno scioglilingua tre volte di fila,,
+10-gioco-asino#16ba845e,Asino · penitenze,frase,di’ uno scioglilingua tre volte di fila,,
+10-gioco-asino#e82e2ed1,Asino · penitenze,frase,ride tre volte come Babbo Natale,,
+10-gioco-asino#736b9e5f,Asino · penitenze,frase,ridi tre volte come Babbo Natale,,
+10-gioco-asino#7cff50fb,Asino · penitenze,frase,racconta il cenone come una partita di calcio,,
+10-gioco-asino#4e8c0e9a,Asino · penitenze,frase,disegna un regalo nell’aria e gli altri indovinano,,
+10-gioco-asino#1ff7dd4c,Asino · penitenze,frase,ringrazia per il regalo più brutto del mondo,,
+10-gioco-asino#cb3a974e,Asino · penitenze,frase,dice una cosa bella a ogni giocatore,,
+10-gioco-asino#92f4779b,Asino · penitenze,frase,di’ una cosa bella a ogni giocatore,,
+10-gioco-asino#7b4ef7a5,Asino · penitenze,frase,fa gli auguri come un presentatore della TV,,
+10-gioco-asino#486f31e8,Asino · penitenze,frase,fai gli auguri come un presentatore della TV,,
+10-gioco-asino#4d6cbcd4,Asino · penitenze,frase,imita tre animali del presepe,,
+10-gioco-asino#5a27dd20,Asino · penitenze,frase,"recita una poesia di Natale, anche solo un pezzo",,
+10-gioco-asino#8aaf8efc,Asino · penitenze,frase,dice dieci cose che si appendono all’albero,,
+10-gioco-asino#ff2c3dfa,Asino · penitenze,frase,di’ dieci cose che si appendono all’albero,,
+10-gioco-asino#7718883d,Asino · penitenze,frase,annuncia la partenza della slitta come in stazione,,
+10-gioco-asino#b53fdde6,Asino · penitenze,frase,parla come un robot per un minuto,,
+10-gioco-asino#bc0ef7ee,Asino · penitenze,frase,scarta un regalo finto al rallentatore,,
+10-gioco-asino#488b0355,Asino · penitenze,frase,fa ridere qualcuno senza parlare,,
+10-gioco-asino#72136cf1,Asino · penitenze,frase,fai ridere qualcuno senza parlare,,
+10-gioco-asino#6fc7a64c,Asino · penitenze,frase,dice che tempo fa al Polo Nord,,
+10-gioco-asino#16689f63,Asino · penitenze,frase,di’ che tempo fa al Polo Nord,,
 10-gioco-asino#3c3bbd72,Asino · regole del motore,etichetta,a caso,,
+10-gioco-asino#46ab76ac,Asino · regole del motore,errore,La penitenza la scelgono i salvi.,,
+10-gioco-asino#35a79b2a,Asino · regole del motore,errore,Hai già scelto.,,
+10-gioco-asino#f0f67ee9,Asino · regole del motore,errore,Questa penitenza non c’è.,,
 10-gioco-asino#3f30724e,Asino · regole del motore,nome,Asino,,compare 3 volte
 10-gioco-asino#cee9b3ce,Asino · scelte prima del via,opzione (domanda),La carta dell’asino,,domanda breve | compare 2 volte
 10-gioco-asino#9e4d3743,Asino · scelte prima del via,opzione (scelta),Una a caso,,
@@ -7,41 +44,63 @@
 10-gioco-asino#70472ce5,Asino · scelte prima del via,opzione (scelta),Tre di bastoni,,
 10-gioco-asino#0585068d,Asino · scelte prima del via,opzione (scelta),Un cavallo,,
 10-gioco-asino#b13bce99,Asino · scelte prima del via,opzione (spiegazione),"Con «Una a caso» nessuno sa qual è l’asino. Il fante di spade è la «vecia» del Veneto, il tre di bastoni è il «gatto mammone», il cavallo è il «ciuccio».",,
+10-gioco-asino#10cceafa,Asino · scelte prima del via,opzione (domanda),La penitenza,,domanda breve
+10-gioco-asino#816c52fd,Asino · scelte prima del via,opzione (scelta),No,,
+10-gioco-asino#17b7ff51,Asino · scelte prima del via,opzione (scelta),La scelgono i salvi,,
+10-gioco-asino#5e691942,Asino · scelte prima del via,opzione (spiegazione),"Con «La scelgono i salvi», a fine partita chi si è salvato vota una di tre penitenze per l’asino.",,
+10-gioco-asino#bf11ee03,Asino · regole del motore,etichetta,penitenza,,
 10-gioco-asino#c1c2b9f9,Asino · regole del motore,errore,La partita è finita.,,
 10-gioco-asino#a4018cde,Asino · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-asino#afe6a894,Asino · regole del motore,errore,Questa mossa non esiste nell’Asino.,,
 10-gioco-asino#03667fc2,Asino · regole del motore,errore,Questa carta non c’è.,,
+10-gioco-asino#a72e2726,Asino · regole del motore,errore,Adesso prendi una carta.,,
 10-gioco-asino#686fabed,Asino · partita,etichetta,1 carta,,
 10-gioco-asino#135ae8ff,Asino · partita,etichetta,1 coppia,,
 10-gioco-asino#61865b1d,Asino · partita,etichetta,scartata,,
 10-gioco-asino#7ba6a51e,Asino · partita,etichetta,scartate,,
 10-gioco-asino#6e1f3272,Asino · partita,etichetta,coppia,,
 10-gioco-asino#9e1d4516,Asino · partita,etichetta,coppie,,
-10-gioco-asino#7ec3d50c,Asino · partita,frase,resta con la carta spaiata: è l’asino,,
-10-gioco-asino#d569ac8d,Asino · partita,etichetta,Salvo,,compare 2 volte
-10-gioco-asino#4b3b6977,Asino · partita,etichetta,Pesca,,
-10-gioco-asino#5d1f4db6,Asino · partita,etichetta,Dà una carta,,
+10-gioco-asino#cf6ab0fc,Asino · partita,voce per lettore di schermo,Carta {1} di {2}{3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = pos + 1 · {2} = k · {3} = su ? ', alzata' : '' | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#34590b91,Asino · partita,etichetta,", alzata",,
+10-gioco-asino#d77978b4,Asino · partita,voce per lettore di schermo,Carte coperte di {1},,"Lascia {1}: il programma ci mette un valore. {1} = da | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#11abd3a8,Asino · partita,voce per lettore di schermo,coppia: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(l.pair.map(cardName).join(' e ')) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-asino#35f6a573,Asino · partita,titolo,Salvi!,,titolo: al massimo 3 parole
 10-gioco-asino#aa3cb8d8,Asino · partita,titolo,Salvo!,,titolo: al massimo 3 parole
-10-gioco-asino#61536fdc,Asino · partita,etichetta,L’asino è {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.asino.seat) | compare 2 volte"
-10-gioco-asino#ad39b619,Asino · partita,etichetta,Peschi da,,
-10-gioco-asino#deed9187,Asino · partita,etichetta,{1} pesca da,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, l.seat)"
-10-gioco-asino#11abd3a8,Asino · partita,voce per lettore di schermo,coppia: {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(l.pair.map(cardName).join(' e ')) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#4470bcaa,Asino · partita,titolo,Ultimi due!,,titolo: al massimo 3 parole
+10-gioco-asino#b3cf7673,Asino · partita,frase,Coppia!,,
+10-gioco-asino#e00291a1,Asino · partita,etichetta,Le tue carte,,compare 2 volte
+10-gioco-asino#8f75bb49,Asino · partita,etichetta,Pesca da {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, dai)"
+10-gioco-asino#f05310aa,Asino · partita,etichetta,Tocca una carta,,
+10-gioco-asino#4fe66786,Asino · partita,etichetta,Prendi,,
+10-gioco-asino#db6a6428,Asino · partita,frase,Sei l’asino!,,
+10-gioco-asino#74aeb7f4,Asino · partita,frase,L’asino è {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, a.seat)"
+10-gioco-asino#72b2bf44,Asino · partita,voce per lettore di schermo,Secondi per scegliere,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#e52acd2d,Asino · partita,etichetta,1 voto,,
+10-gioco-asino#b0903fea,Asino · partita,etichetta,{1} voti,,Lascia {1}: il programma ci mette un valore. {1} = p.conti[k]
+10-gioco-asino#f620ac56,Asino · partita,domanda,Che cosa fa {1}?,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, a)"
+10-gioco-asino#373a866d,Asino · partita,voce per lettore di schermo,Hanno scelto {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.votato.filter(Boolean).length · {2} = v.safe.length | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#f57795b7,Asino · partita,frase,Resta una carta…,,compare 2 volte
+10-gioco-asino#a9b7368d,Asino · partita,frase,I salvi scelgono la penitenza,,
 10-gioco-asino#b714fef1,Asino · partita,etichetta,{1} <small>pesca da {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tocca(st, v.turn) · {2} = nome(st, v.from) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-asino#8d6d9f0b,Asino · partita,etichetta,l’asino è il {1},,Lascia {1}: il programma ci mette un valore. {1} = cardName(v.fissa)
 10-gioco-asino#20c40725,Asino · partita,frase,l’asino è un cavallo,,
 10-gioco-asino#e0a5a606,Asino · partita,etichetta,resta 1 carta,,
 10-gioco-asino#aa85a8ad,Asino · partita,etichetta,restano {1} carte,,Lascia {1}: il programma ci mette un valore. {1} = n
 10-gioco-asino#506b8d73,Asino · partita,etichetta,in mano,,compare 2 volte
-10-gioco-asino#b3cf7673,Asino · partita,frase,Coppia!,,compare 2 volte
-10-gioco-asino#bf318b77,Asino · partita,etichetta,Carta tolta,,compare 2 volte
-10-gioco-asino#fe972631,Asino · partita,etichetta,ti ha preso,,
+10-gioco-asino#7ec3d50c,Asino · partita,frase,resta con la carta spaiata: è l’asino,,
+10-gioco-asino#d569ac8d,Asino · partita,etichetta,Salvo,,compare 2 volte
+10-gioco-asino#ff796f6e,Asino · partita,etichetta,I salvi scelgono,,
 10-gioco-asino#9fac0ced,Asino · partita,etichetta,Sei l’asino,,compare 2 volte
+10-gioco-asino#2c855caa,Asino · partita,etichetta,Scegli,,
+10-gioco-asino#ea1537a6,Asino · partita,etichetta,Hai scelto,,
 10-gioco-asino#8b4cc75a,Asino · partita,etichetta,Sei salvo,,
 10-gioco-asino#475fbfbf,Asino · partita,etichetta,Tocca a te,,
-10-gioco-asino#d77978b4,Asino · partita,voce per lettore di schermo,Carte coperte di {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.from) | si sente, non si vede: parole intere, niente sigle"
-10-gioco-asino#8f75bb49,Asino · partita,etichetta,Pesca da {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.from)"
-10-gioco-asino#414f712f,Asino · partita,voce per lettore di schermo,Carta {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = i + 1 · {2} = mosse.length | si sente, non si vede: parole intere, niente sigle"
-10-gioco-asino#e00291a1,Asino · partita,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#c8e4564d,Asino · partita,frase,Ha il dito sull’asino!,,
+10-gioco-asino#9b673d8b,Asino · partita,frase,Ha il dito su questa carta,,
+10-gioco-asino#fe972631,Asino · partita,etichetta,ti ha preso,,
+10-gioco-asino#ac7def07,Asino · partita,voce per lettore di schermo,Le penitenze,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-asino#c32b9526,Asino · partita,etichetta,asino,,
 10-gioco-asino#7af5c96b,Asino · partita,etichetta,salvo,,
+10-gioco-asino#e94c0a4f,Asino · partita,etichetta,"Se non puoi, {1}",,Lascia {1}: il programma ci mette un valore. {1} = esc(penitenzaTu(altra))
+10-gioco-asino#61536fdc,Asino · partita,etichetta,L’asino è {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, r.loser)"
+10-gioco-asino#bf318b77,Asino · partita,etichetta,Carta tolta,,

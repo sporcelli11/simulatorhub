@@ -44,7 +44,7 @@ try {
   await anna.waitForResponse((r) => r.url().endsWith('/api/stato')).catch(() => {});
   await anna.waitForTimeout(300);
   assert.equal(await anna.getAttribute('.tondo-profilo', 'href'), '#/cammino', 'con gli account spenti l\'icona del profilo porta ai progressi, non ad «Accedi»');
-  await anna.click('.inizio .gioca-home');
+  await anna.click('.inizio .tutti-giochi[href="#/gioca"]');
   await anna.click('.catalogo [data-apri="briscola"]');
   await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
   await anna.waitForURL(/#\/t\/[A-Z]{5}$/);
@@ -92,7 +92,7 @@ try {
   await bea.goto(srv.url);
   await bea.waitForSelector('.tondo-profilo[href="#/accedi"]');
   await foto(bea, '01-inizio-entra');
-  await bea.click('.inizio .gioca-home');
+  await bea.click('.inizio .tutti-giochi[href="#/gioca"]');
   await bea.click('.catalogo [data-apri="briscola"]');
   await bea.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
   await bea.waitForURL(/#\/accedi$/);

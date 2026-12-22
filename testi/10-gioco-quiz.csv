@@ -64,8 +64,8 @@
 10-gioco-quiz#c1e33b83,Quiz delle feste · domande,etichetta,Saetta,,
 10-gioco-quiz#188e049b,Quiz delle feste · domande,domanda,Da quale santo viene la figura di Babbo Natale?,,
 10-gioco-quiz#4750af55,Quiz delle feste · domande,etichetta,San Nicola,,compare 2 volte
-10-gioco-quiz#c8c3a084,Quiz delle feste · domande,etichetta,San Martino,,compare 2 volte
-10-gioco-quiz#5c984872,Quiz delle feste · domande,etichetta,San Giuseppe,,compare 2 volte
+10-gioco-quiz#c8c3a084,Quiz delle feste · domande,etichetta,San Martino,,
+10-gioco-quiz#5c984872,Quiz delle feste · domande,etichetta,San Giuseppe,,
 10-gioco-quiz#9d384610,Quiz delle feste · domande,etichetta,San Silvestro,,
 10-gioco-quiz#39a7720a,Quiz delle feste · domande,domanda,"In che paese è Rovaniemi, con il villaggio di Babbo Natale?",,
 10-gioco-quiz#c0c28a85,Quiz delle feste · domande,etichetta,Finlandia,,
@@ -97,9 +97,11 @@
 10-gioco-quiz#ff91b693,Quiz delle feste · domande,etichetta,Milano,,compare 4 volte
 10-gioco-quiz#9f486ee5,Quiz delle feste · domande,etichetta,Firenze,,compare 3 volte
 10-gioco-quiz#5fe88c06,Quiz delle feste · domande,etichetta,Napoli,,compare 4 volte
-10-gioco-quiz#08df1b6e,Quiz delle feste · domande,domanda,Chi porta i doni ai bambini il 13 dicembre in molte città del Nord?,,
+10-gioco-quiz#86e01890,Quiz delle feste · domande,domanda,Quale santa porta i doni ai bambini di Bergamo e di Verona?,,
 10-gioco-quiz#abf4785b,Quiz delle feste · domande,etichetta,Santa Lucia,,
-10-gioco-quiz#8e6ab4c4,Quiz delle feste · domande,etichetta,La Befana,,
+10-gioco-quiz#7723982f,Quiz delle feste · domande,etichetta,Santa Rita,,
+10-gioco-quiz#deeede9f,Quiz delle feste · domande,etichetta,Santa Chiara,,
+10-gioco-quiz#d5a6543b,Quiz delle feste · domande,etichetta,Santa Cecilia,,
 10-gioco-quiz#f3de893e,Quiz delle feste · domande,domanda,Quanti sono i Re Magi nella tradizione?,,
 10-gioco-quiz#145caf29,Quiz delle feste · domande,etichetta,Due,,compare 4 volte
 10-gioco-quiz#f2cddffa,Quiz delle feste · domande,domanda,Quale di questi NON è un dono dei Re Magi?,,
@@ -136,7 +138,7 @@
 10-gioco-quiz#bd436a53,Quiz delle feste · domande,etichetta,Fine delle feste,,
 10-gioco-quiz#fe527717,Quiz delle feste · domande,etichetta,Dono,,
 10-gioco-quiz#ca23f28a,Quiz delle feste · domande,etichetta,Viaggio,,
-10-gioco-quiz#d68bd63b,Quiz delle feste · domande,domanda,Come si chiamano i suonatori di zampogna del periodo di Natale?,,
+10-gioco-quiz#c8d533b8,Quiz delle feste · domande,domanda,Come si chiamano i pastori che suonano per le strade nella novena di Natale?,,
 10-gioco-quiz#638034f2,Quiz delle feste · domande,etichetta,Zampognari,,
 10-gioco-quiz#b7bf0d84,Quiz delle feste · domande,etichetta,Menestrelli,,
 10-gioco-quiz#dd984c5b,Quiz delle feste · domande,etichetta,Cantastorie,,
@@ -244,7 +246,7 @@
 10-gioco-quiz#5513f307,Quiz delle feste · domande,etichetta,Nere,,
 10-gioco-quiz#6404e31a,Quiz delle feste · domande,domanda,Di che città è tipico il panettone?,,
 10-gioco-quiz#2eaa8009,Quiz delle feste · domande,etichetta,Verona,,compare 2 volte
-10-gioco-quiz#d14872dc,Quiz delle feste · domande,etichetta,Torino,,compare 3 volte
+10-gioco-quiz#d14872dc,Quiz delle feste · domande,etichetta,Torino,,compare 4 volte
 10-gioco-quiz#13749bd2,Quiz delle feste · domande,domanda,Di che città è tipico il pandoro?,,
 10-gioco-quiz#a38fc495,Quiz delle feste · domande,etichetta,Siena,,compare 2 volte
 10-gioco-quiz#46d0501e,Quiz delle feste · domande,etichetta,Genova,,compare 2 volte
@@ -473,7 +475,7 @@
 10-gioco-quiz#437daca8,Quiz delle feste · domande,domanda,Quante caselle ha il gioco dell’oca classico?,,
 10-gioco-quiz#3f83f9b5,Quiz delle feste · domande,domanda,"Nella dama italiana, quante pedine ha ognuno all’inizio?",,
 10-gioco-quiz#1030d2a8,Quiz delle feste · domande,domanda,«Din don dan» è la versione italiana di quale canzone?,,
-10-gioco-quiz#56506878,Quiz delle feste · domande,domanda,In che lingua è stato scritto per primo «Astro del ciel»?,,
+10-gioco-quiz#d20aa127,Quiz delle feste · domande,domanda,In che lingua è nato il canto «Stille Nacht»?,,
 10-gioco-quiz#3c823df6,Quiz delle feste · domande,etichetta,Tedesco,,compare 2 volte
 10-gioco-quiz#7be85b78,Quiz delle feste · domande,etichetta,Inglese,,
 10-gioco-quiz#e085e359,Quiz delle feste · domande,etichetta,Latino,,compare 2 volte
@@ -485,7 +487,7 @@
 10-gioco-quiz#69a81281,Quiz delle feste · domande,etichetta,Spagna,,
 10-gioco-quiz#f9243f84,Quiz delle feste · domande,etichetta,Grecia,,
 10-gioco-quiz#bdcc150a,Quiz delle feste · domande,etichetta,Portogallo,,
-10-gioco-quiz#8620ecb6,Quiz delle feste · domande,domanda,In che città è ambientato «Canto di Natale» di Dickens?,,
+10-gioco-quiz#4768a72a,Quiz delle feste · domande,domanda,In che città è ambientato «Canto di Natale»?,,
 10-gioco-quiz#4653a027,Quiz delle feste · domande,etichetta,Londra,,
 10-gioco-quiz#54aa421e,Quiz delle feste · domande,etichetta,Parigi,,
 10-gioco-quiz#1d7e1af7,Quiz delle feste · domande,etichetta,Dublino,,
@@ -517,21 +519,21 @@
 10-gioco-quiz#eb20380e,Quiz delle feste · domande,etichetta,L’orso polare,,
 10-gioco-quiz#c2417113,Quiz delle feste · domande,etichetta,Il pinguino imperatore,,
 10-gioco-quiz#32bed113,Quiz delle feste · domande,etichetta,Il canguro,,
-10-gioco-quiz#5a11dc93,Quiz delle feste · domande,etichetta,Il cammello,,
+10-gioco-quiz#5a11dc93,Quiz delle feste · domande,etichetta,Il cammello,,compare 2 volte
 10-gioco-quiz#0aa00c2f,Quiz delle feste · domande,domanda,In che città italiana ci sono state le Olimpiadi invernali del 2006?,,
-10-gioco-quiz#9f11f7ef,Quiz delle feste · domande,etichetta,Cortina d’Ampezzo,,
+10-gioco-quiz#9f11f7ef,Quiz delle feste · domande,etichetta,Cortina d’Ampezzo,,compare 2 volte
 10-gioco-quiz#63d379d2,Quiz delle feste · domande,etichetta,Bolzano,,
 10-gioco-quiz#ecbd4b6a,Quiz delle feste · domande,domanda,Quale sport sulla neve si fa con una tavola sola?,,
 10-gioco-quiz#a014d347,Quiz delle feste · domande,etichetta,Lo snowboard,,
 10-gioco-quiz#e995f6ce,Quiz delle feste · domande,frase,Lo sci di fondo,,
-10-gioco-quiz#c4a36b36,Quiz delle feste · domande,etichetta,Il bob,,
+10-gioco-quiz#c4a36b36,Quiz delle feste · domande,etichetta,Il bob,,compare 2 volte
 10-gioco-quiz#3f8f17ac,Quiz delle feste · domande,etichetta,Il pattinaggio,,
 10-gioco-quiz#2d122a18,Quiz delle feste · domande,domanda,Che cosa misura il termometro?,,
 10-gioco-quiz#74c9700c,Quiz delle feste · domande,etichetta,La temperatura,,
 10-gioco-quiz#e23496d2,Quiz delle feste · domande,etichetta,La pioggia,,
 10-gioco-quiz#4088d8d2,Quiz delle feste · domande,etichetta,Il vento,,
 10-gioco-quiz#0731b896,Quiz delle feste · domande,etichetta,Il peso,,
-10-gioco-quiz#23d53bb9,Quiz delle feste · domande,domanda,Come si chiama la casa di ghiaccio dei popoli dell’Artico?,,
+10-gioco-quiz#4255fbed,Quiz delle feste · domande,domanda,Come si chiama il riparo di blocchi di neve degli Inuit?,,
 10-gioco-quiz#8c270ac5,Quiz delle feste · domande,etichetta,Iglù,,
 10-gioco-quiz#726c53d2,Quiz delle feste · domande,etichetta,Baita,,
 10-gioco-quiz#56a050ac,Quiz delle feste · domande,etichetta,Capanna,,
@@ -542,6 +544,90 @@
 10-gioco-quiz#0c8b0f49,Quiz delle feste · domande,etichetta,Valanga,,
 10-gioco-quiz#4c558fff,Quiz delle feste · domande,etichetta,Frana,,
 10-gioco-quiz#2d876462,Quiz delle feste · domande,etichetta,Bufera,,
+10-gioco-quiz#c1537336,Quiz delle feste · domande,domanda,Di che colore diventa l’ermellino in inverno?,,
+10-gioco-quiz#7cbd0f4c,Quiz delle feste · domande,etichetta,Bianco,,
+10-gioco-quiz#1f841525,Quiz delle feste · domande,etichetta,Rosso,,
+10-gioco-quiz#f927e227,Quiz delle feste · domande,etichetta,Grigio,,
+10-gioco-quiz#0352447e,Quiz delle feste · domande,etichetta,Nero,,
+10-gioco-quiz#13b668c8,Quiz delle feste · domande,domanda,"Secondo la tradizione, quando sono i giorni della merla?",,
+10-gioco-quiz#f1f7e762,Quiz delle feste · domande,frase,Alla fine di gennaio,,
+10-gioco-quiz#16910212,Quiz delle feste · domande,etichetta,All’inizio di dicembre,,
+10-gioco-quiz#542be06b,Quiz delle feste · domande,etichetta,A metà novembre,,
+10-gioco-quiz#078ac7d5,Quiz delle feste · domande,etichetta,A metà marzo,,
+10-gioco-quiz#3326542b,Quiz delle feste · domande,domanda,Come si chiama il mezzo che spiana la neve sulle piste da sci?,,
+10-gioco-quiz#810b7739,Quiz delle feste · domande,etichetta,Gatto delle nevi,,
+10-gioco-quiz#a191de1e,Quiz delle feste · domande,etichetta,Volpe delle nevi,,
+10-gioco-quiz#70b04d66,Quiz delle feste · domande,etichetta,Lupo delle nevi,,
+10-gioco-quiz#3ec695cd,Quiz delle feste · domande,etichetta,Orso delle nevi,,
+10-gioco-quiz#7d70b450,Quiz delle feste · domande,domanda,Con che cosa si gioca nell’hockey su ghiaccio?,,
+10-gioco-quiz#c9b68a79,Quiz delle feste · domande,etichetta,Un disco,,
+10-gioco-quiz#a9367321,Quiz delle feste · domande,etichetta,Una palla,,
+10-gioco-quiz#e8058eed,Quiz delle feste · domande,etichetta,Una boccia,,
+10-gioco-quiz#77d6f0c3,Quiz delle feste · domande,etichetta,Un birillo,,
+10-gioco-quiz#ab76a309,Quiz delle feste · domande,domanda,Quale sport unisce lo sci di fondo e il tiro a segno?,,
+10-gioco-quiz#0ed234f2,Quiz delle feste · domande,etichetta,Il biathlon,,
+10-gioco-quiz#1d40fbde,Quiz delle feste · domande,etichetta,Lo slalom,,
+10-gioco-quiz#5d1cc099,Quiz delle feste · domande,etichetta,Lo skeleton,,
+10-gioco-quiz#50c51800,Quiz delle feste · domande,domanda,In che continente è il Polo Sud?,,
+10-gioco-quiz#c643bd8c,Quiz delle feste · domande,etichetta,Antartide,,
+10-gioco-quiz#1d35114b,Quiz delle feste · domande,etichetta,Africa,,
+10-gioco-quiz#3642950c,Quiz delle feste · domande,etichetta,Oceania,,
+10-gioco-quiz#a1e290ba,Quiz delle feste · domande,etichetta,America,,
+10-gioco-quiz#0069737c,Quiz delle feste · domande,domanda,Qual è la montagna più alta delle Alpi?,,
+10-gioco-quiz#c6540669,Quiz delle feste · domande,etichetta,Il Monte Bianco,,
+10-gioco-quiz#fb52bb2a,Quiz delle feste · domande,etichetta,Il Cervino,,
+10-gioco-quiz#133d3dd2,Quiz delle feste · domande,etichetta,Il Monte Rosa,,
+10-gioco-quiz#5de4068e,Quiz delle feste · domande,etichetta,Il Gran Paradiso,,
+10-gioco-quiz#94d69d9c,Quiz delle feste · domande,domanda,In che città italiana ci sono state le Olimpiadi invernali del 1956?,,
+10-gioco-quiz#d586b820,Quiz delle feste · domande,etichetta,Trento,,
+10-gioco-quiz#8cc296f5,Quiz delle feste · domande,etichetta,Aosta,,
+10-gioco-quiz#b0af406f,Quiz delle feste · domande,domanda,Quanti giorni ha febbraio in un anno bisestile?,,
+10-gioco-quiz#f44e670a,Quiz delle feste · domande,domanda,Come si chiama il giorno dell’anno con meno ore di luce?,,
+10-gioco-quiz#5906d55e,Quiz delle feste · domande,etichetta,Solstizio d’inverno,,
+10-gioco-quiz#d04608a7,Quiz delle feste · domande,etichetta,Equinozio d’autunno,,
+10-gioco-quiz#2f526613,Quiz delle feste · domande,etichetta,Solstizio d’estate,,
+10-gioco-quiz#dd916700,Quiz delle feste · domande,etichetta,Equinozio di primavera,,
+10-gioco-quiz#fcc71cb9,Quiz delle feste · domande,domanda,Quale fiore spunta tra la neve alla fine dell’inverno?,,
+10-gioco-quiz#a5d707ea,Quiz delle feste · domande,etichetta,Il bucaneve,,
+10-gioco-quiz#129983f2,Quiz delle feste · domande,etichetta,Il girasole,,
+10-gioco-quiz#e1cac0af,Quiz delle feste · domande,etichetta,Il papavero,,
+10-gioco-quiz#67fb5e27,Quiz delle feste · domande,etichetta,La lavanda,,
+10-gioco-quiz#175e0958,Quiz delle feste · domande,domanda,Quale costellazione ha una cintura di tre stelle in fila?,,
+10-gioco-quiz#1e1f88c6,Quiz delle feste · domande,etichetta,Orione,,
+10-gioco-quiz#6da3647f,Quiz delle feste · domande,etichetta,Cassiopea,,
+10-gioco-quiz#b944f042,Quiz delle feste · domande,etichetta,L’Orsa Maggiore,,
+10-gioco-quiz#56d35f39,Quiz delle feste · domande,etichetta,Lo Scorpione,,
+10-gioco-quiz#916c9c8d,Quiz delle feste · domande,domanda,Come si chiamano le luci colorate nel cielo del Grande Nord?,,
+10-gioco-quiz#ccf55289,Quiz delle feste · domande,etichetta,Aurora boreale,,
+10-gioco-quiz#2faab3dd,Quiz delle feste · domande,etichetta,Arcobaleno,,
+10-gioco-quiz#e2c6b50e,Quiz delle feste · domande,etichetta,Eclissi,,
+10-gioco-quiz#4b0c15f0,Quiz delle feste · domande,etichetta,Via Lattea,,
+10-gioco-quiz#f95d46c2,Quiz delle feste · domande,domanda,"Di che colore è la pelle dell’orso polare, sotto il pelo?",,
+10-gioco-quiz#94162d46,Quiz delle feste · domande,etichetta,Nera,,
+10-gioco-quiz#8a59f05f,Quiz delle feste · domande,etichetta,Bianca,,
+10-gioco-quiz#2c0d557d,Quiz delle feste · domande,etichetta,Rosa,,
+10-gioco-quiz#d5213c33,Quiz delle feste · domande,etichetta,Gialla,,
+10-gioco-quiz#e5637cb9,Quiz delle feste · domande,domanda,Da quale animale viene la lana merino?,,
+10-gioco-quiz#788c2166,Quiz delle feste · domande,etichetta,La pecora,,compare 2 volte
+10-gioco-quiz#74055876,Quiz delle feste · domande,etichetta,La capra,,compare 2 volte
+10-gioco-quiz#0c259266,Quiz delle feste · domande,etichetta,Il coniglio,,compare 2 volte
+10-gioco-quiz#0bcdc3b8,Quiz delle feste · domande,domanda,Da quale animale viene il cachemire?,,
+10-gioco-quiz#0f7d7069,Quiz delle feste · domande,etichetta,Il cavallo,,
+10-gioco-quiz#39150fd1,Quiz delle feste · domande,domanda,Quale strumento misura la pressione dell’aria?,,
+10-gioco-quiz#8d6cb81f,Quiz delle feste · domande,etichetta,Il barometro,,
+10-gioco-quiz#4a459ff0,Quiz delle feste · domande,etichetta,Il termometro,,
+10-gioco-quiz#451d566a,Quiz delle feste · domande,etichetta,L’anemometro,,
+10-gioco-quiz#3cd730be,Quiz delle feste · domande,etichetta,Il pluviometro,,
+10-gioco-quiz#56e71537,Quiz delle feste · domande,domanda,Come si chiama il condotto che porta fuori il fumo del camino?,,
+10-gioco-quiz#dce8a546,Quiz delle feste · domande,etichetta,Canna fumaria,,
+10-gioco-quiz#5e0044af,Quiz delle feste · domande,etichetta,Grondaia,,
+10-gioco-quiz#59e71d00,Quiz delle feste · domande,etichetta,Lucernario,,
+10-gioco-quiz#b136cdfe,Quiz delle feste · domande,etichetta,Pluviale,,
+10-gioco-quiz#0213d6b8,Quiz delle feste · domande,domanda,Che cosa si sparge sulle strade per sciogliere il ghiaccio?,,
+10-gioco-quiz#0028d743,Quiz delle feste · domande,etichetta,Sale,,
+10-gioco-quiz#b5e5456e,Quiz delle feste · domande,etichetta,Zucchero,,
+10-gioco-quiz#718e862c,Quiz delle feste · domande,etichetta,Farina,,
+10-gioco-quiz#c11db290,Quiz delle feste · domande,etichetta,Gesso,,
 10-gioco-quiz#f89ce898,Quiz delle feste · regole del motore,etichetta,Tutte,,
 10-gioco-quiz#c2974851,Quiz delle feste · regole del motore,etichetta,Feste e santi,,
 10-gioco-quiz#e2e235ef,Quiz delle feste · regole del motore,etichetta,Cucina,,
@@ -557,7 +643,7 @@
 10-gioco-quiz#1c0a5b2d,Quiz delle feste · scelte prima del via,opzione (scelta),20 domande,,
 10-gioco-quiz#f789c09d,Quiz delle feste · scelte prima del via,opzione (spiegazione),Ogni domanda dura meno di un minuto.,,
 10-gioco-quiz#be5959a5,Quiz delle feste · scelte prima del via,opzione (domanda),Quanto tempo per rispondere?,,domanda breve
-10-gioco-quiz#c8746d6b,Quiz delle feste · scelte prima del via,opzione (scelta),Senza fretta,,
+10-gioco-quiz#c8746d6b,Quiz delle feste · scelte prima del via,opzione (scelta),Senza fretta,,compare 3 volte
 10-gioco-quiz#2ae1e0ae,Quiz delle feste · scelte prima del via,opzione (scelta),10 secondi,,
 10-gioco-quiz#dd702457,Quiz delle feste · scelte prima del via,opzione (scelta),20 secondi,,
 10-gioco-quiz#91768f04,Quiz delle feste · scelte prima del via,opzione (scelta),30 secondi,,
@@ -569,23 +655,37 @@
 10-gioco-quiz#29fe3f2d,Quiz delle feste · scelte prima del via,opzione (domanda),Spareggio se i primi sono pari?,,domanda breve
 10-gioco-quiz#a0176aff,Quiz delle feste · scelte prima del via,opzione (scelta),"Sì, una domanda in più",,
 10-gioco-quiz#d90b52a5,Quiz delle feste · scelte prima del via,opzione (scelta),"No, vincono insieme",,
-10-gioco-quiz#ddf79731,Quiz delle feste · scelte prima del via,opzione (spiegazione),Rispondono solo i primi a pari punti. Vince chi dà per primo la risposta giusta.,,
+10-gioco-quiz#22ad589e,Quiz delle feste · scelte prima del via,opzione (spiegazione),Contano solo le risposte dei primi a pari punti. Vince chi dà per primo la risposta giusta.,,
 10-gioco-quiz#c1c2b9f9,Quiz delle feste · regole del motore,errore,La partita è finita.,,
 10-gioco-quiz#8b939f46,Quiz delle feste · regole del motore,errore,Questo posto non c’è al tavolo.,,
 10-gioco-quiz#5af171ba,Quiz delle feste · regole del motore,errore,La domanda è chiusa.,,
 10-gioco-quiz#0431e761,Quiz delle feste · regole del motore,errore,Hai già risposto.,,
-10-gioco-quiz#a14e0e56,Quiz delle feste · regole del motore,errore,Allo spareggio rispondono solo i primi a pari punti.,,
 10-gioco-quiz#9079ea5a,Quiz delle feste · regole del motore,errore,Scegli una delle quattro risposte.,,
 10-gioco-quiz#c2a09cf2,Quiz delle feste · regole del motore,errore,La domanda è già chiusa.,,
 10-gioco-quiz#ed868136,Quiz delle feste · regole del motore,errore,Prima si scopre la risposta giusta.,,
 10-gioco-quiz#3c43ce09,Quiz delle feste · regole del motore,errore,Questa mossa non esiste nel Quiz delle feste.,,
+10-gioco-quiz#260de6ab,Quiz delle feste · regole del motore,etichetta,domanda {1},,Lascia {1}: il programma ci mette un valore. {1} = s.q
+10-gioco-quiz#0d693ad0,Quiz delle feste · regole del motore,etichetta,scoperta {1},,Lascia {1}: il programma ci mette un valore. {1} = s.q
 10-gioco-quiz#85ba51ae,Quiz delle feste · partita,etichetta,1 punto,,
-10-gioco-quiz#36f1befd,Quiz delle feste · partita,voce per lettore di schermo,Secondi per rispondere,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-quiz#97fb209f,Quiz delle feste · partita,etichetta,Un’altra domanda,,
+10-gioco-quiz#e68277a3,Quiz delle feste · partita,etichetta,Classifica,,compare 3 volte
+10-gioco-quiz#c98d7589,Quiz delle feste · partita,etichetta,Spareggio,,compare 4 volte
+10-gioco-quiz#cdee3360,Quiz delle feste · partita,etichetta,Ultima domanda,,compare 2 volte
+10-gioco-quiz#8ac94a4e,Quiz delle feste · partita,etichetta,Prossima domanda,,
+10-gioco-quiz#a3be8a9a,Quiz delle feste · partita,etichetta,Chiudi,,
+10-gioco-quiz#5d6a4e0f,Quiz delle feste · partita,etichetta,Avanti,,
+10-gioco-quiz#aa550a29,Quiz delle feste · partita,etichetta,Chiudi la domanda,,
+10-gioco-quiz#2eed528a,Quiz delle feste · partita,etichetta,Avanti: {1},,Lascia {1}: il programma ci mette un valore. {1} = dopo(st).toLowerCase()
+10-gioco-quiz#36f1befd,Quiz delle feste · partita,etichetta,Secondi per rispondere,,
+10-gioco-quiz#11acc8f7,Quiz delle feste · partita,etichetta,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, sp.vince) | compare 3 volte"
+10-gioco-quiz#9034b90e,Quiz delle feste · partita,frase,Nessuno!,,compare 2 volte
+10-gioco-quiz#3c2ea92b,Quiz delle feste · partita,frase,Tutti giusti!,,
+10-gioco-quiz#b51c9e58,Quiz delle feste · partita,etichetta,In testa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, primo)"
+10-gioco-quiz#b4e4a90f,Quiz delle feste · partita,etichetta,Domanda {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.numero · {2} = v.tot | compare 2 volte"
 10-gioco-quiz#060999e9,Quiz delle feste · partita,etichetta,Mancano,,
 10-gioco-quiz#d69d1e29,Quiz delle feste · partita,etichetta,Manca,,
-10-gioco-quiz#b4e4a90f,Quiz delle feste · partita,etichetta,Domanda {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.numero · {2} = v.tot | compare 2 volte"
 10-gioco-quiz#3bea6338,Quiz delle feste · partita,etichetta,domanda,,
-10-gioco-quiz#6d7b8e41,Quiz delle feste · partita,etichetta,{1}: {2}. {3}Scelta da {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = LETTERE[i] · {2} = t · {3} = i === v.giusta ? 'Giusta. ' : '' · {4} = quanti"
+10-gioco-quiz#fd01bae1,Quiz delle feste · partita,etichetta,. {1}Scelta da {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = giusta ? 'Giusta. ' : '' · {2} = v.scelte.filter((r) => r === i).length"
 10-gioco-quiz#af66a831,Quiz delle feste · partita,frase,Giusta.,,
 10-gioco-quiz#182cdaaa,Quiz delle feste · partita,nome,(computer),,compare 2 volte | DA CONTROLLARE: forse non è un testo che si vede
 10-gioco-quiz#bddf6650,Quiz delle feste · partita,etichetta,ha risposto,,
@@ -593,37 +693,28 @@
 10-gioco-quiz#f2fc2eb7,Quiz delle feste · partita,voce per lettore di schermo,Hanno risposto {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = quanti · {2} = chiRisponde(v).length | si sente, non si vede: parole intere, niente sigle"
 10-gioco-quiz#cd0418da,Quiz delle feste · partita,etichetta,", {1}più {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = rapido ? 'il più rapido, ' : '' · {2} = piu"
 10-gioco-quiz#1c4b0e66,Quiz delle feste · partita,etichetta,"il più rapido,",,
-10-gioco-quiz#6063e9b2,Quiz delle feste · partita,etichetta,Giusta per {1} su {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = su.length · {2} = tutti.length"
-10-gioco-quiz#77707c27,Quiz delle feste · partita,etichetta,Giusta per nessuno,,
-10-gioco-quiz#11acc8f7,Quiz delle feste · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, sp.vince)) | titolo: al massimo 3 parole | compare 3 volte"
-10-gioco-quiz#9034b90e,Quiz delle feste · partita,titolo,Nessuno!,,titolo: al massimo 3 parole | compare 2 volte
-10-gioco-quiz#97fb209f,Quiz delle feste · partita,etichetta,Un’altra domanda,,
-10-gioco-quiz#d3df0656,Quiz delle feste · partita,etichetta,Vincono insieme,,
-10-gioco-quiz#3c2ea92b,Quiz delle feste · partita,titolo,Tutti giusti!,,titolo: al massimo 3 parole
-10-gioco-quiz#e68277a3,Quiz delle feste · partita,voce per lettore di schermo,Classifica,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
-10-gioco-quiz#4813c0c4,Quiz delle feste · partita,etichetta,Avanti: decide {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
-10-gioco-quiz#533a3bb2,Quiz delle feste · partita,frase,Avanti: decide il capotavola,,
 10-gioco-quiz#98bfdde5,Quiz delle feste · partita,etichetta,Tutti hanno risposto,,
 10-gioco-quiz#6b4e5525,Quiz delle feste · partita,etichetta,Tempo scaduto,,compare 2 volte
 10-gioco-quiz#dbc7d38a,Quiz delle feste · partita,etichetta,Domanda chiusa,,
-10-gioco-quiz#c98d7589,Quiz delle feste · partita,etichetta,Spareggio,,compare 5 volte
+10-gioco-quiz#06c8ee0d,Quiz delle feste · partita,etichetta,Le vostre risposte,,
+10-gioco-quiz#6e0d0e7d,Quiz delle feste · partita,frase,La risposta giusta è…,,
 10-gioco-quiz#78269bfb,Quiz delle feste · partita,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = fatti · {2} = chiRisponde(v).length"
-10-gioco-quiz#7ab29d41,Quiz delle feste · partita,etichetta,Spareggio: rispondono {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomiDi(st, v.spareggio.chi)"
+10-gioco-quiz#2302114c,Quiz delle feste · partita,frase,Contano le risposte di {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomiDi(st, v.spareggio.chi)"
 10-gioco-quiz#2b594bc9,Quiz delle feste · partita,etichetta,Rispondete dal telefono {1},,Lascia {1}: il programma ci mette un valore. {1} = conto
-10-gioco-quiz#cdee3360,Quiz delle feste · partita,titolo,Ultima domanda,,titolo: al massimo 3 parole
+10-gioco-quiz#43a2048e,Quiz delle feste · partita,frase,La risposta giusta è {1},,Lascia {1}: il programma ci mette un valore. {1} = v.risposte[v.giusta].length > 22 ? 'la ' : ''
+10-gioco-quiz#3efd4c0f,Quiz delle feste · partita,etichetta,la,,
 10-gioco-quiz#fee6b471,Quiz delle feste · partita,etichetta,", giusta",,
 10-gioco-quiz#592afdd9,Quiz delle feste · partita,etichetta,", la tua, sbagliata",,
 10-gioco-quiz#91c3cd79,Quiz delle feste · partita,etichetta,", la tua",,
-10-gioco-quiz#325c3539,Quiz delle feste · partita,etichetta,Hai risposto <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = svelaTesto(v) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-quiz#760d2834,Quiz delle feste · partita,frase,Spareggio tra {1} <small>Guarda la TV</small>,,"Lascia {1}: il programma ci mette un valore. {1} = nomiDi(st, v.spareggio.chi) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-quiz#2ee6bbfe,Quiz delle feste · partita,frase,Hai risposto <small>Hanno risposto {1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = quanti | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-quiz#aa550a29,Quiz delle feste · partita,voce per lettore di schermo,Chiudi la domanda,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-quiz#a3be8a9a,Quiz delle feste · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole
-10-gioco-quiz#b2cfc02d,Quiz delle feste · partita,etichetta,Risposta giusta,,
-10-gioco-quiz#76c5215b,Quiz delle feste · partita,etichetta,Spareggio: nessuno,,
+10-gioco-quiz#29a08e1f,Quiz delle feste · partita,etichetta,Guarda la TV,,
+10-gioco-quiz#95d39764,Quiz delle feste · partita,etichetta,Hai risposto,,
+10-gioco-quiz#b725d921,Quiz delle feste · partita,frase,Hai risposto <small>Hanno risposto {1} di {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = hanno(v) · {2} = chiRisponde(v).length | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-quiz#88f647e7,Quiz delle feste · partita,frase,Spareggio tra {1} <small>Rispondi per gioco</small>,,"Lascia {1}: il programma ci mette un valore. {1} = nomiDi(st, v.spareggio.chi) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-quiz#f8fe307d,Quiz delle feste · partita,etichetta,Non hai risposto,,
+10-gioco-quiz#64c5c476,Quiz delle feste · partita,etichetta,{1}Risposta giusta{2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = figurinaUnaVolta('giusto', `qz-mia-${v.q}`, { classe: 'qz-fig' }) · {2} = su"
 10-gioco-quiz#5cc77e2f,Quiz delle feste · partita,etichetta,{1}Risposta sbagliata,,"Lascia {1}: il programma ci mette un valore. {1} = figurinaUnaVolta('sbagliato', `qz-mia-${v.q}`, { classe: 'qz-fig' })"
-10-gioco-quiz#5d6a4e0f,Quiz delle feste · partita,etichetta,Avanti,,
+10-gioco-quiz#6a03bff4,Quiz delle feste · partita,etichetta,Nessuno l’ha indovinata,,
+10-gioco-quiz#060658a8,Quiz delle feste · partita,titolo,Nessuno ha fatto punti,,titolo: al massimo 3 parole
 10-gioco-quiz#0d2a611b,Quiz delle feste · partita,titolo,Primi pari con {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiTesto(max) | titolo: al massimo 3 parole
 10-gioco-quiz#4cd5624d,Quiz delle feste · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-quiz#01af5736,Quiz delle feste · partita,etichetta,Allo spareggio,,

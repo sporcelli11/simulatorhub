@@ -56,10 +56,10 @@ const GIOCHI = {
   cucu: { n: 3, options: { vite: 3 }, gesto: (a) => ['tengo', 'scambio', 'mazzo'].includes(a.type) },
   // Anna è il mercante: più di metà delle volte fa andare avanti la partita (lotti, aste, estrazioni, premi); se no
   // sceglie a caso prima il tipo di mossa (vendere, ritirare, comprare, offrire) e poi la mossa
-  'mercante-in-rete': { n: 3, options: { premi: 3 }, insieme: true, gesto: (a) => a.type === 'vendi' || a.type === 'togli',
-    pulsante: (a) => `.tel [data-act="${a.type === 'lotto' ? `lotto:${a.n}` : a.type === 'offri' ? `offri:${a.amount}` : a.type === 'compra' ? `compra:${a.card}` : a.type}"]`,
+  'mercante-in-rete': { n: 3, options: { premi: 3 }, insieme: true, altrui: 'altri', gesto: (a) => a.type === 'vendi' || a.type === 'togli',
+    pulsante: (a) => `.tel [data-act="${a.type === 'lotto' ? `lotto:${a.n}` : a.type === 'offri' ? `offri:${a.amount}` : a.type === 'compra' ? `compra:${a.card}:${a.price}` : a.type === 'chiedi' ? `chiedi:${a.card}:${a.price}` : a.type === 'accetta' ? `accetta:${a.card}:${a.da}:${a.price}` : a.type === 'rifiuta' ? `rifiuta:${a.card}:${a.da}` : a.type}"]`,
     scegli: (l, rnd) => {
-      const avanti = l.find((a) => ['lotto', 'aggiudica', 'ritira', 'estrai', 'scopri'].includes(a.type));
+      const avanti = l.find((a) => ['lotto'].includes(a.type));
       if (avanti && rnd() < 0.6) return avanti;
       const tipi = [...new Set(l.map((a) => a.type))], t = tipi[Math.floor(rnd() * tipi.length)], di = l.filter((a) => a.type === t);
       return di[Math.floor(rnd() * di.length)];
@@ -279,7 +279,7 @@ async function telefono(T){
   await ctx.addInitScript(([k]) => { try { localStorage.setItem('desco.chiave', k); localStorage.setItem('desco.nome', 'Anna'); localStorage.setItem('desco.intro', '1'); } catch { /* */ } }, [T.gs[0].key]);
   const p = await ctx.newPage();
   p.errori = []; p.on('pageerror', (e) => p.errori.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error') p.errori.push(m.text()); else if (process.env.DEBUG) console.error('  [pagina]', m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !/status of 503/.test(m.text())) p.errori.push(m.text()); else if (process.env.DEBUG) console.error('  [pagina]', m.text()); });
   if (process.env.DEBUG) await ctx.addInitScript(() => { for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu']) addEventListener(t, (e) => console.log(t, Math.round(e.timeStamp), Math.round(e.clientX), Math.round(e.clientY), e.target?.className?.baseVal ?? e.target?.className, (({ dataset: d = {} } = {}) => d.play || d.act || d.drop || d.trascina || '')(e.target?.closest?.('[data-play], [data-act], [data-drop], [data-trascina]') || undefined), e.target?.isConnected ? '' : 'STACCATO'), true);
     // la mano che si sposta in verticale (un testo sopra che cambia altezza): il dito arriverebbe sulla carta sbagliata
     let y0 = null; setInterval(() => { const m = document.querySelector('.tel-mano .mano-scorre, .tel-mano [data-play]'); const y = m ? Math.round(m.getBoundingClientRect().top) : null; if (y0 != null && y != null && Math.abs(y - y0) > 2) console.log('mano spostata', y0, '→', y, document.querySelector('.momento')?.textContent.trim().slice(0, 60), '| altezze', [...document.querySelectorAll('.tel > *, .tel-mano > *')].map((e) => `${(e.className.baseVal ?? e.className).split(' ')[0]}:${Math.round(e.getBoundingClientRect().height)}`).join(' ')); y0 = y; }, 30);
@@ -509,10 +509,18 @@ async function partita(game, modo){
       const m = cfg.scegli?.(possibili, rnd, anna.st) || tra[Math.floor(rnd() * tra.length)];
       p.ultima = m;
       const prima = p.mandate.length;
+      // la stessa mossa di un attimo fa: entro 450 ms il telefono la prende per un doppio tocco (main.js, doppione)
+      if (prima && stessa(p.mandate[prima - 1], m)) await sleep(500);
       // G3: lo stato di Anna prima della mossa (la mossa non toglie per forza una carta dalla mano)
       const n0 = anna.n;
+      try {
+      if (cfg.altrui && gesto(m)) await p.locator('.tel [data-play="mie"][aria-pressed="false"]').click({ timeout: 500 }).catch(() => {});   // le mie figure stanno sotto «Le tue»
       if (!gesto(m)){
-        await p.locator(cfg.pulsante(m)).first().click({ timeout: 15000 });
+        // offrire per la figura di un altro (il Mercante, 22/12): si apre «Degli altri», si tocca la figura, poi il prezzo
+        // con un'offerta da decidere «Compra» non sta sotto «Le tue»: si compra da «Degli altri»
+        if (m.type === 'compra' && !await p.locator(cfg.pulsante(m)).count()) await p.locator(`.tel [data-play="${cfg.altrui}"]`).click({ timeout: 3000 }).catch(() => {});
+        if (m.type === 'chiedi') for (const k of [cfg.altrui, m.card]) if (!await p.locator(cfg.pulsante(m)).count()) await p.locator(`.tel [data-play="${k}"]`).first().click({ timeout: cfg.insieme ? 3000 : 15000 });
+        await p.locator(cfg.pulsante(m)).first().click({ timeout: cfg.insieme ? 3000 : 15000 });
         conti.pulsanti++;
       } else {
       const come = piano(m);
@@ -526,7 +534,7 @@ async function partita(game, modo){
       if (Array.isArray(mano)){
         await p.waitForFunction((h) => { const els = [...document.querySelectorAll('.tel-mano .carta[data-play]')].map((e) => e.dataset.play); return els.length === h.length && h.every((c) => els.includes(c)); }, mano, { timeout: 8000 });
       }
-      await p.waitForSelector(m.card != null && !cfg.gesto ? `.tel-mano [data-play="${m.card}"].gioca` : passi ? partenzaDi(primo) : toccato(primo, m), { timeout: 15000 });
+      await p.waitForSelector(m.card != null && !cfg.gesto ? `.tel-mano [data-play="${m.card}"].gioca` : passi ? partenzaDi(primo) : toccato(primo, m), { timeout: cfg.insieme ? 3000 : 15000 });
       // e ferma: niente copie in volo, niente carte della mano che arrivano dal mazzo (motion.js, M3)
       await p.waitForFunction(() => !document.querySelector('.gesti-volo') && !document.getAnimations().some((a) => a.playState === 'running' && a.effect?.target?.closest?.('.tel-mano')), null, { timeout: 5000 });
       // la prima volta, prima di trascinare, la mano disegnata mostra il gesto (una volta sola, 10 §1.5); nei giochi di G3
@@ -586,6 +594,12 @@ async function partita(game, modo){
       if (cfg.gesto && p.mandate.length > prima) await aspetta(anna, () => anna.n > n0, 8000, `${game} ${modo}: ${JSON.stringify(m)}`);
       const nuove = p.mandate.slice(prima);
       assert.ok(nuove.length === 1 && stessa(nuove[0], m), `${game} ${modo}: voluta ${JSON.stringify(m)}, mandata ${JSON.stringify(nuove)}`);
+      } catch (e){
+        // dove il tavolo va avanti da solo (il Mercante estrae a tempo) la mossa scelta può sparire mentre il dito arriva:
+        // il telefono non deve mandare niente al suo posto, e Anna ne sceglie un'altra
+        if (cfg.insieme && p.mandate.length === prima && !(anna.st.legal || []).some((a) => stessa(a, m))){ conti.sfumate = (conti.sfumate || 0) + 1; continue; }
+        throw e;
+      }
       if (gesto(m)){ conti.mosse++; conti.tipi[m.type] = (conti.tipi[m.type] || 0) + 1; }
       if (cfg.altri) conti[m.type] = (conti[m.type] || 0) + 1;
       if (m.segnale) conti.segnali++;

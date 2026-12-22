@@ -1,5 +1,6 @@
 // Desco · le reazioni rapide al tavolo (piano «Ora», 07/12/2026): sei facce e sei frasi pronte, dal telefono alla TV,
 // vicino al posto di chi le manda, per circa 2 secondi. Niente chat libera: il tavolo accetta solo questi id.
+// Il coro del Sette e mezzo («Carta!», «Stai!», 22/12/2026) non sta nel foglio: i suoi pulsanti li mostra il gioco.
 // Le frasi sono gentili e brevi; mai prese in giro.
 
 export const REAZIONI = Object.freeze([
@@ -18,8 +19,9 @@ export const FRASI = Object.freeze([
   { id: 'grazie', testo: 'Grazie!' },
   { id: 'ciao', testo: 'Ciao a tutti!' },
 ]);
-const TUTTE = new Map([...REAZIONI, ...FRASI].map((r) => [r.id, r]));
-/** La reazione se è una delle dodici, altrimenti null. */
+export const CORO = Object.freeze([{ id: 'coro-carta', testo: 'Carta!' }, { id: 'coro-stai', testo: 'Stai!' }]);
+const TUTTE = new Map([...REAZIONI, ...FRASI, ...CORO].map((r) => [r.id, r]));
+/** La reazione se è una di quelle pronte, altrimenti null. */
 export const reazioneValida = (x) => (typeof x === 'string' && TUTTE.has(x) ? x : null);
 /** id → { id, emoji?, testo?, voce? } */
 export const reazione = (id) => TUTTE.get(id) || null;

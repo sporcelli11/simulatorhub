@@ -1,8 +1,12 @@
 /* Quiz delle feste · solo classi .qz-, nella pelle «Sul tavolo» (09): domanda e risposte incassate nel panno, la
    lettera su un disco d'oro. Pedine, conti, momento e fine sono in partita.css. Solo token; niente CSS recente (TV
-   ferme a Chromium 94-108): niente nesting, :has, color-mix, :is, inset, aspect-ratio. Nessuna animazione. */
+   ferme a Chromium 94-108): niente nesting, :has, color-mix, :is, inset, aspect-ratio.
+   Tra la domanda e la scoperta non si sposta niente: testa, domanda, risposte e fila hanno un posto fisso, e le pedine di
+   chi ha scelto una risposta si posano sul suo bordo senza farla crescere. */
 .qz { height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); text-align: center; }
-.qz-numero { margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+/* la testa: a che punto siete (o l'insegna: «Ultima domanda», «Nessuno!») e il tempo, sempre alla stessa altezza */
+.qz-testa { display: flex; align-items: center; justify-content: center; gap: .75rem; max-width: 100%; min-width: 0; }
+.qz-numero { margin: 0; min-width: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
 .qz-testo { margin: 0; max-width: 28em; font: var(--peso-titolo) var(--fs-5)/1.2 var(--font-titoli); font-synthesis: none; color: var(--testo); }
 
 /* ---- la lettera: un disco d'oro, uguale sulla TV e nei pulsanti ---- */
@@ -14,13 +18,14 @@
 .qz-r { display: flex; align-items: center; gap: .6em; min-width: 0; padding: .5em .8em; border: var(--bordo-3) solid transparent; border-radius: var(--r-2); background: var(--incasso);
   font: var(--peso-forte) 1.3em/1.15 var(--font-testi); text-align: left; }
 .qz-r-testo { flex: 1 1 auto; min-width: 0; }
-.qz-r.qz-giusta { border-color: var(--ok); background: var(--verde-950); }
-.qz-r.qz-giusta .qz-lettera { background: var(--ok); }
-.qz-r.qz-spenta { color: var(--testo-2); }
+.qz-r { position: relative; transition: opacity var(--dur-ampio) var(--curva-arrivo); }
+.qz-r.qz-giusta { border-color: var(--ok); background: var(--verde-ok-700); color: var(--bianco); animation: qz-accende var(--dur-lungo) var(--curva-enfasi) both; }
+.qz-r.qz-giusta .qz-lettera { background: var(--crema-50); }
+.qz-r.qz-spenta { opacity: .45; }
 .qz-r.qz-spenta .qz-lettera { background: var(--crema-300); }
-.qz-quanti { flex: none; display: inline-flex; align-items: center; gap: .25em; font: var(--peso-numeri) 1em/1 var(--font-numeri); font-synthesis: none; color: var(--testo-2); }
-.qz-giusta .qz-quanti { color: var(--ok); }
-.qz-quanti .ico { width: 1em; height: 1em; }
+/* il posto della spunta c'è sempre: quando la giusta si accende il testo non va a capo */
+.qz-r-segno { flex: none; display: grid; place-items: center; width: 1.5em; height: 1.5em; }
+@keyframes qz-accende { 0% { transform: none; } 45% { transform: scale(1.04); } 100% { transform: none; } }
 
 /* ---- i posti: chi ha risposto, poi la classifica ---- */
 .qz-posti { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5em .6em; max-width: 100%; }
@@ -34,29 +39,42 @@
 .qz-punti { flex: none; min-width: 1.2em; font: var(--peso-numeri) 1.15em/1 var(--font-numeri); font-synthesis: none; text-align: right; color: var(--attenzione-testo); }
 .qz-posto.qz-su { border-color: var(--ok); }
 .qz-posto.qz-io .qz-nome { text-decoration: underline; text-underline-offset: .2em; }
-/* tanti posti (da 13): solo la pedina e il segno o i punti; il nome resta nell'etichetta di ogni posto */
-.qz-tanti .qz-nome { display: none; }
-.qz-tanti .qz-posti { gap: .4em; }
+/* tanti posti (da 7): solo le pedine in una riga, spente finché non rispondono, con la spunta all'angolo; il nome resta
+   nell'etichetta di ogni posto, e chi manca è scritto nel momento */
+.qz-tanti.qz-aperta .qz-nome { display: none; }
+.qz-tanti.qz-aperta .qz-posti { gap: .5em; }
+.qz-tanti.qz-aperta .qz-posto { position: relative; padding: 0; border: 0; border-radius: 50%; background: none; }
+.qz-tanti.qz-aperta .qz-posto .pedina { opacity: .4; }
+.qz-tanti.qz-aperta .qz-posto.qz-fatto .pedina { opacity: 1; }
+.qz-tanti.qz-aperta .qz-segno { position: absolute; right: -.25em; bottom: -.25em; width: 1em; height: 1em; border-radius: 50%; background: var(--verde-ok-700); color: var(--bianco); }
+.qz-tanti.qz-aperta .qz-segno:empty { display: none; }
+.qz-tanti.qz-aperta .qz-segno .ico { width: .8em; height: .8em; }
 
-/* ---- la scoperta: sotto ogni risposta le pedine di chi l'ha scelta (al più 8, poi «+5»), poi la classifica breve ---- */
-/* il testo parte da 0 e cresce: un testo lungo non manda a capo il conto; le pedine vanno sempre sulla riga sotto,
-   allineate al testo (la lettera è larga 1,9em più .6em di spazio, nella misura della risposta) */
-.qz-chiusa .qz-r { flex-wrap: wrap; }
-.qz-chiusa .qz-r-testo { flex: 1 1 0; }
-.qz-chi { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .25em; min-width: 0; padding-left: 3.5em; font-size: .7em; }
-.qz-chi .pedina.avatar { flex: none; width: 2em; height: 2em; font-size: .9em; box-shadow: 0 0 0 2px var(--avorio); }
-.qz-altri { flex: none; font: var(--peso-numeri) 1.1em/1 var(--font-numeri); font-synthesis: none; color: var(--testo-2); }
-.qz-fondo { display: flex; flex-direction: column; align-items: center; gap: .4em; max-width: 100%; }
-.qz-piu { flex: none; font: var(--peso-numeri) .95em/1 var(--font-numeri); font-synthesis: none; color: var(--ok); }
-.qz-esito { margin: 0; font: var(--peso-forte) 1em/1.2 var(--font-testi); color: var(--testo-2); }
+/* ---- la scoperta: le pedine di chi ha scelto una risposta (al più 6, poi «+5»), a cavallo del bordo di sotto ---- */
+.qz-chi { position: absolute; right: .6em; bottom: -.95em; display: flex; }
+.qz-chi .anima-una { display: inline-flex; align-items: center; gap: .15em; }
+.qz-chi .pedina.avatar { flex: none; width: 1.6em; height: 1.6em; font-size: 1em; box-shadow: 0 0 0 2px var(--avorio); }
+.qz-altri { flex: none; padding: .2em .45em; border-radius: var(--r-pillola); background: var(--crema-50); color: var(--inchiostro-900); font: var(--peso-numeri) .8em/1 var(--font-numeri); font-synthesis: none; }
+.anima-una.qz-salta { animation: qz-salta var(--dur-ampio) var(--curva-enfasi) both; }
+.anima-una.qz-posa { animation: qz-posa var(--dur-ampio) var(--curva-enfasi) both; }
+.anima-una.qz-salta.vista, .anima-una.qz-posa.vista { animation: none; }
+@keyframes qz-salta { 0% { opacity: 0; transform: translateY(2.2em) scale(.6); } 40% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes qz-posa { 0% { opacity: 0; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+.qz-piu { flex: none; font: var(--peso-numeri) max(.95em, .8125rem)/1 var(--font-numeri); font-synthesis: none; color: var(--ok); }
+.qz-numero.qz-grido { color: var(--attenzione-testo); font-family: var(--font-titoli); font-weight: var(--peso-titolo); font-synthesis: none; }
 
-/* ---- il tempo per rispondere (orologio.js): un numero grande che scende; rosso negli ultimi secondi ---- */
-.qz-tempo { display: inline-flex; align-items: center; gap: .3em; padding: .15em .6em; border-radius: var(--r-pillola); background: var(--incasso); color: var(--testo);
-  font: var(--peso-numeri) var(--fs-4)/1 var(--font-numeri); font-synthesis: none; }
-.qz-tempo .ico { width: .9em; height: .9em; }
-.qz-tempo.qz-poco { background: var(--rosso-errore-700); color: var(--bianco); }
-.qz-tempo.qz-scaduto { opacity: .6; }
-.qz-mano.qz-scaduto .qz-btn { background: var(--incasso); color: var(--testo-2); border-color: transparent; box-shadow: none; }
+/* ---- il tempo (orologio-tavolo.js): scende, diventa rosso negli ultimi secondi, poi dice che cosa viene dopo ---- */
+.qz-tempo { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .35em; margin: 0; padding: .15em .7em; border: 0; border-radius: var(--r-pillola); background: var(--incasso); color: var(--testo);
+  font: var(--peso-numeri) var(--fs-4)/1 var(--font-numeri); font-synthesis: none; white-space: nowrap; }
+.qz-tempo .ico { flex: none; width: .9em; height: .9em; }
+.qz-tempo-n { min-width: 1.2em; font-variant-numeric: tabular-nums; text-align: center; }
+.qz-tempo-parola { font-size: .8em; }
+.qz-tempo.poco { background: var(--rosso-errore-700); color: var(--bianco); }
+.qz-tempo.qz-prossima { background: var(--incasso); color: var(--testo-2); }
+.qz-tempo.scaduto { opacity: .6; }
+.qz-tempo.qz-tocca { background: var(--oro-400); color: var(--inchiostro-900); opacity: 1; cursor: pointer; }
+.qz-tempo.qz-tocca:focus-visible { outline: 3px solid var(--fuoco); outline-offset: 2px; }
+.qz-mano.scaduto .qz-btn { pointer-events: none; background: var(--incasso); color: var(--testo-2); border-color: transparent; box-shadow: none; }
 /* la velocità: il lampo su chi ha dato per primo la risposta giusta */
 .qz-piu { display: inline-flex; align-items: center; gap: .1em; }
 .qz-piu .ico { width: 1em; height: 1em; color: var(--oro-400); }
@@ -64,18 +82,27 @@
 .momento .qz-esito-piu { color: var(--ok); }
 .qz-fine-sotto { margin: 0; font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); color: var(--testo-2); text-align: center; }
 
-/* ---- TV ---- */
-.tv .qz { font-size: 1.15em; gap: 2.2vh; padding-bottom: 1vh; }
+/* ---- TV: la domanda e le risposte riempiono il panno ---- */
+.tv .qz { font-size: 1.15em; gap: 1.5vh; padding: .6vh 0 0; }
+.tv .qz-testa { flex: none; height: 2.7em; gap: 1.4em; }
 .tv .qz-numero { display: none; }                       /* è nella barra in alto */
-.tv .qz-testo { font-size: 2.3em; line-height: 1.12; }
-.tv .qz-chiusa .qz-testo { font-size: 1.7em; }
-.tv .qz-tempo { font-size: 3.2em; }
-.tv .qz-spareggio .qz-posti { font-size: 1.3em; }
-.tv .qz-tanti .qz-posti { font-size: .9em; }
-/* la classifica breve (5 posti al più): nomi sempre scritti e punti grandi, da lontano */
-.tv .qz-classifica, .tv .qz-tanti .qz-classifica { font-size: 1.15em; }
-.tv .qz-classifica .qz-punti { font-size: 1.3em; }
-.tv .qz-tanti .qz-classifica .qz-nome { display: block; }
+.tv .qz-numero.qz-grido { display: block; font-size: 2em; line-height: 1.1; white-space: nowrap; }
+.tv .qz-tempo { font-size: 2.1em; }
+.tv .qz-tempo.qz-prossima { font-size: 1.4em; }
+.tv .qz-testo { flex: none; min-height: 2.24em; display: flex; align-items: center; font-size: 2.15em; line-height: 1.12; }
+.tv .qz-risposte { flex: 1 1 0; min-height: 0; grid-template-rows: 1fr 1fr; gap: 1.6em 1.1em; padding-bottom: 1em; }
+.tv .qz-r { font-size: 1.5em; gap: .5em; padding: .2em .65em; }
+.tv .qz-r-segno { width: 1.15em; height: 1.15em; }
+.tv .qz-r-testo.qz-lunga { font-size: .71em; }
+.tv .qz-posti { flex: none; flex-wrap: nowrap; min-height: 2.7em; }
+.tv .qz-tanti.qz-aperta .qz-posto .pedina.avatar { width: 2.1em; height: 2.1em; font-size: .95em; }
+.tv .qz-folla.qz-aperta .qz-posto .pedina.avatar { width: 1.6em; height: 1.6em; font-size: .82em; }
+.tv .qz-folla.qz-aperta .qz-posti { gap: .32em; }
+.tv .qz-classifica .qz-punti { font-size: 1.3em; line-height: .9; }
+
+/* la frase in basso è alta uguale con e senza le pedine di chi manca: se cambiasse, si sposterebbero le risposte */
+.tv.gioco-quiz .tv-momento > span { min-height: 2.12em; }
+.tv-momento .qz-ecco { color: var(--ok); }
 
 /* ---- telefono: la domanda in alto, i quattro pulsanti prendono il resto dello schermo ---- */
 .tel.gioco-quiz .tel-tavolo { flex: 0 1 auto; min-height: 0; padding-top: var(--spazio-1); padding-bottom: 0; }
@@ -83,24 +110,28 @@
 .tel .qz { height: auto; gap: 6px; }
 .tel .qz-risposte { display: none; }                    /* sul telefono le risposte sono i pulsanti */
 .tel .qz-testo { font-size: var(--fs-4); line-height: 1.15; }
-.tel .qz-tempo { font-size: var(--fs-3); }
-.tel .qz-posti { font-size: .8125rem; gap: 4px; }
-.tel .qz-posto { padding: 1px 6px 1px 1px; }
+/* il tempo si tocca per andare avanti (il capotavola): 44 px, e la riga è alta così per tutti */
+.tel .qz-testa { width: 100%; min-height: 2.75rem; justify-content: space-between; }
+.tel .qz-testa { gap: .5rem; }
+.tel .qz-numero { text-align: left; white-space: nowrap; }
+.tel .qz-numero.qz-grido { white-space: normal; font-size: var(--fs-3); }
+.tel .qz-tempo { font-size: var(--fs-4); padding: .2em .7em; }
+.tel .qz-tempo.qz-prossima { padding: .3em .7em; font-size: var(--fs-2); }
+.tel .qz-tempo.qz-tocca { min-height: 2.75rem; padding: 0 1em; font-size: var(--fs-3); }
+.tel .qz-posti { font-size: .8125rem; gap: 4px; min-height: 1.875rem; }
+.tel .qz-posto { padding: 1px 6px 1px 1px; gap: 4px; }
 .tel .qz-posto .pedina.avatar { width: 1.5rem; height: 1.5rem; font-size: .8125rem; }
+.tel .qz-punti { min-width: 0; }
 .tel .qz-nome { display: none; }                        /* sul telefono la pedina e il segno; i nomi sono sulla TV e alla fine */
-.tel .qz-aperta .qz-posto { padding-right: 1px; }
-.tel .qz-aperta .qz-posto.qz-fatto { padding-right: 4px; }
-.tel .qz-aperta .qz-posto .qz-segno:empty { display: none; }
 /* i pulsanti non si stringono sotto la loro misura: se lo schermo non basta scorre la domanda sopra, non la mano */
 .tel.gioco-quiz .tel-mano > .qz-mano { flex: 1 0 auto; }
-/* tanti posti sul telefono: a domanda aperta basta «Hanno risposto 18 di 30» nella mano; a domanda chiusa i primi
-   della classifica, due righe (la classifica intera è sulla TV e alla fine) */
-.tel .qz-tanti.qz-aperta .qz-posti { display: none; }
-.tel .qz-tanti.qz-chiusa .qz-posti { max-height: 4rem; overflow: hidden; }
-/* «Giusta per 4 su 6» sul telefono no: il tuo esito è nel momento e lo spazio serve ai pulsanti (sul computer sì) */
-.tel .qz-esito { display: none; }
+/* sopra i pulsanti c'è una frase o il nastro «Tocca a te»: stessa altezza, così i pulsanti non si spostano */
+.tel.gioco-quiz .tel-mano > .momento { min-height: 3.75rem; }
+/* tanti posti sul telefono: dieci pedine stanno in una riga; oltre basta «Hanno risposto 18 di 30» nella mano */
+.tel .qz-tanti.qz-aperta .qz-posto .pedina.avatar { width: 1.625rem; height: 1.625rem; }
+.tel .qz-folla.qz-aperta .qz-posto { display: none; }
 .qz-mano { display: flex; flex-direction: column; gap: 8px; padding: 0 0 var(--spazio-1); }
-.qz-btn { flex: 1 1 0; min-height: 3rem; max-height: 5rem; display: flex; align-items: center; gap: .75rem; padding: 4px 12px; border: var(--bordo-2) solid var(--linea-forte); border-radius: var(--r-2);
+.qz-btn { flex: 1 1 0; position: relative; min-height: 3rem; display: flex; align-items: center; gap: .75rem; padding: 4px 12px; border: var(--bordo-2) solid var(--linea-forte); border-radius: var(--r-2);
   background: var(--crema-50); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-3)/1.15 var(--font-testi); text-align: left; box-shadow: 0 4px 0 rgba(0, 0, 0, .3); cursor: pointer;
   transition: transform var(--dur-rapido) var(--curva-arrivo); }
 button.qz-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
@@ -108,6 +139,7 @@ button.qz-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0
 .qz-btn-testo { flex: 1 1 auto; min-width: 0; }
 .qz-btn-segno { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; }
 .qz-btn-segno .ico { width: 1.5rem; height: 1.5rem; }
+.qz-btn .qz-chi { right: 3rem; bottom: -10px; z-index: 1; font-size: .95rem; }
 div.qz-btn { cursor: default; box-shadow: none; }
 .qz-btn.qz-scelta { background: var(--oro-200); border-color: var(--oro-400); }
 .qz-btn.qz-spenta { background: var(--incasso); color: var(--testo-2); border-color: transparent; }
@@ -121,8 +153,7 @@ div.qz-btn { cursor: default; box-shadow: none; }
 
 /* ---- computer (finestra da 900×560, senza la TV) ----
    Prima erano i quattro pulsanti del telefono larghi tutto lo schermo sotto una striscia di panno. Ora la domanda è
-   più grande, accanto alle pedine ci sono i nomi (fino a dodici giocatori), le risposte stanno due a due al centro e
-   «Avanti» non è più largo tutto lo schermo. Solo qui: telefono e TV non cambiano. */
+   più grande, accanto alle pedine ci sono i nomi (fino a dodici giocatori), le risposte stanno due a due al centro. Solo qui: telefono e TV non cambiano. */
 @media (min-width: 900px) and (min-height: 560px) {
   /* il panno prende l'altezza che resta sopra le risposte, con la domanda al centro */
   .tel.gioco-quiz:not(.essenziale) .tel-tavolo { flex: 1 1 0; padding-top: var(--spazio-2); padding-bottom: var(--spazio-2); }
@@ -130,13 +161,15 @@ div.qz-btn { cursor: default; box-shadow: none; }
   .tel.gioco-quiz:not(.essenziale) .qz { height: 100%; gap: 14px; }
   .tel.gioco-quiz:not(.essenziale) .qz-numero { font-size: 1rem; }
   .tel.gioco-quiz:not(.essenziale) .qz-testo { font-size: max(1.5rem, min(2.75rem, 5.2vh)); max-width: 30em; }
+  .tel.gioco-quiz:not(.essenziale) .qz-tempo { font-size: 1.375rem; }
+  .tel.gioco-quiz:not(.essenziale) .qz-tempo.qz-prossima, .tel.gioco-quiz:not(.essenziale) .qz-tempo.qz-tocca { font-size: 1.125rem; }
+  .tel.gioco-quiz:not(.essenziale) .qz-posto { gap: 8px; }
   .tel.gioco-quiz:not(.essenziale) .qz-posti { font-size: 1rem; gap: 6px 8px; }
   .tel.gioco-quiz:not(.essenziale) .qz-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .9rem; }
   .tel.gioco-quiz:not(.essenziale) .qz:not(.qz-tanti) .qz-nome { display: block; }
-  .tel.gioco-quiz:not(.essenziale) .qz:not(.qz-tanti) .qz-posto { padding: 2px 10px 2px 2px; }
-  .tel.gioco-quiz:not(.essenziale) .qz-classifica .qz-nome, .tel.gioco-quiz:not(.essenziale) .qz-esito { display: block; }
+  .tel.gioco-quiz:not(.essenziale) .qz:not(.qz-tanti) .qz-posto, .tel.gioco-quiz:not(.essenziale) .qz-classifica .qz-posto { padding: 2px 10px 2px 2px; }
+  .tel.gioco-quiz:not(.essenziale) .qz-classifica .qz-nome { display: block; }
   .tel.gioco-quiz:not(.essenziale) .tel-mano > .qz-mano { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: minmax(4.5rem, auto); gap: 12px 16px;
     width: 100%; max-width: 68rem; margin: 0 auto; }
-  .tel.gioco-quiz:not(.essenziale) .qz-btn { max-height: none; padding: 8px 16px; font-size: 1.25rem; }
-  .tel.gioco-quiz:not(.essenziale) .tel-mano > .barra-azioni { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+  .tel.gioco-quiz:not(.essenziale) .qz-btn { padding: 8px 16px; font-size: 1.25rem; }
 }

@@ -9,6 +9,8 @@
 // Il vecchio indirizzo si riconosce dal nome del Worker di produzione («simulatorhub.<conto>.workers.dev»), senza
 // scrivere il nome del conto nella pagina: lo staging è «simulatorhub-staging.…», le anteprime «<versione>-simulatorhub.…».
 
+import { rottaDaPercorso } from '../../../games/indirizzi.js';
+
 export const SITO_PUBBLICO = 'https://desco.games';
 
 /** L'host è il vecchio indirizzo della produzione? */
@@ -20,5 +22,6 @@ export const origineSito = (loc = globalThis.location) => (vecchioIndirizzo(loc?
 /** Il nome del sito da scrivere nelle frasi («apri desco.games»). */
 export const hostSito = (loc = globalThis.location) => (vecchioIndirizzo(loc?.host) ? new URL(SITO_PUBBLICO).host : String(loc?.host || ''));
 
-/** L'indirizzo di una rotta dell'app da dare agli altri: hash è «#/t/CODICE», «#/lega/CODICE»… */
-export const indirizzoSito = (hash, loc = globalThis.location) => `${origineSito(loc)}${loc?.pathname || '/'}${hash}`;
+/** L'indirizzo di una rotta dell'app da dare agli altri: hash è «#/t/CODICE», «#/lega/CODICE»… Dalla pagina di un gioco
+ *  (/tombola) l'invito parte dalla radice: chi lo apre va al tavolo, non alla pagina della Tombola. */
+export const indirizzoSito = (hash, loc = globalThis.location) => `${origineSito(loc)}${rottaDaPercorso(loc?.pathname) ? '/' : loc?.pathname || '/'}${hash}`;

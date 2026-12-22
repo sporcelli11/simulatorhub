@@ -250,10 +250,10 @@ async function siediti(p, nome, { animale } = {}){
 }
 /** Dalla pagina d'inizio, con il codice del tavolo in «Hai un codice?». */
 async function entraColCodice(p, code){
-  await p.goto(`${SITO}/#/`);
-  await p.waitForSelector('.inizio [data-form="codice"] input[name="code"]');
-  await p.fill('.inizio input[name="code"]', code.toLowerCase());
-  await p.click('.inizio [data-form="codice"] button[type="submit"]');
+  await p.goto(`${SITO}/#/entra`);
+  await p.waitForSelector('.entra [data-form="codice"] input[name="code"]');
+  await p.fill('.entra input[name="code"]', code.toLowerCase());
+  await p.click('.entra [data-form="codice"] button[type="submit"]');
   await p.waitForURL(new RegExp(`#/t/${code}$`));
 }
 
@@ -338,7 +338,7 @@ try {
     await anna.waitForSelector('.tondo-profilo[href="#/accedi"]');
     assert.equal(await anna.getAttribute('.tondo-profilo', 'aria-label'), 'Accedi', 'in alto l\'icona del profilo porta ad «Accedi» finché non si entra');
     await foto(anna, '00-anna-inizio-ospite');
-    await anna.click('.inizio .gioca-home');
+    await anna.click('.inizio .tutti-giochi[href="#/gioca"]');
     await anna.click('.catalogo [data-apri="scopa"]');
     await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
     await anna.waitForURL(/#\/accedi$/);
@@ -448,6 +448,8 @@ try {
     assert.equal(srv.tables.size, 1, 'la TV non ha aperto un tavolo');
     // Anna, capotavola: «Collega la TV» e il codice
     await anna.click('[data-act="dove"][data-val="tv"]');
+    // da 41b4ba4 «Collega la TV» trasmette subito: il codice della TV è la strada in più nel foglio d'aiuto
+    await anna.click('#aiuto-tv [data-act="codice-tv"]');
     await anna.waitForSelector('#foglio-collega [data-form="collega-tv"]');
     await anna.fill('#collega-campo', codiceTv.toLowerCase());
     await foto(anna, '07b-anna-collega-la-tv');
@@ -584,7 +586,7 @@ try {
     for (let i = 0; i < 100 && (await righe(sql`SELECT count(*)::int AS n FROM matches`))[0].n === 0; i++) await new Promise((ok) => setTimeout(ok, 100));
   }
 
-  await percorso(5, 'G27 1 · Ospite che si registra dopo (Carla): nome, animale, posto e partite da ospite passano all\'account', async () => {
+  await percorso(5, 'G27 1 · Ospite che si registra dopo (Carla): nome, animale e posto restano; le partite da ospite non si tracciano (G28)', async () => {
     const prima = ultimo('carla', code);
     const ospiti = await righe(sql`SELECT count(*)::int AS n FROM guest_players`);
     passo(`ospiti scritti dal tavolo prima dell'accesso di Carla: ${ospiti[0].n}`);
@@ -599,7 +601,8 @@ try {
     assert.equal(chiamate.length, 1, 'POST /api/io/ospite');
     assert.equal(chiamate[0].status, 200);
     passo(`/api/io/ospite → ${JSON.stringify(chiamate[0].corpo)}`);
-    assert.ok(chiamate[0].corpo.partite >= 1, 'la partita da ospite passa all\'account');
+    assert.equal(ospiti[0].n, 0, 'G28: l\'ospite non ha una riga nel database');
+    assert.ok(!chiamate[0].corpo.partite, 'G28: la partita giocata da ospite non passa all\'account');
     carlaId = await idDi('carla@esempio.it');
     const io = await carla.evaluate(async () => (await fetch('/api/io')).json());
     assert.equal(io.profilo.nome, 'Carla', 'il nome scelto sul telefono');
@@ -629,7 +632,7 @@ try {
   await percorso(2, 'G27 2, 3 e 9 · Accesso: password sbagliata, poi giusta; il tavolo si apre (Anna dal tablet)', async () => {
     tabletCtx = await contesto(TELEFONO, 'tablet'); tablet = await pagina(tabletCtx);
     await tablet.goto(SITO);
-    await tablet.click('.inizio .gioca-home');
+    await tablet.click('.inizio .tutti-giochi[href="#/gioca"]');
     await tablet.click('.catalogo [data-apri="briscola"]');
     await tablet.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
     await tablet.waitForURL(/#\/accedi$/);
@@ -770,7 +773,7 @@ try {
   await percorso('11d', 'Non autorizzati: un secondo giocatore al tavolo da solo di un ospite (tavolo-solo)', async () => {
     const dCtx = await contesto(TELEFONO, 'dario'); const dario = await pagina(dCtx);
     await dario.goto(SITO);
-    await dario.click('.inizio .gioca-home');
+    await dario.click('.inizio .tutti-giochi[href="#/gioca"]');
     await dario.click('.catalogo [data-apri="scopa"]');
     await dario.click('#foglio-modi [data-act="modo-gioco"][data-modo="computer"]');
     await dario.waitForURL(/#\/t\/[A-Z]{5}$/, { timeout: 8000 });
@@ -964,7 +967,7 @@ try {
     });
     esterni.prossimo.google = { sub: 'g-elena-1', email: 'elena@esempio.it', email_verified: true, given_name: 'Elena', name: 'Elena Rossi' };
     await elena.goto(SITO);
-    await elena.click('.inizio .gioca-home');
+    await elena.click('.inizio .tutti-giochi[href="#/gioca"]');
     await elena.click('.catalogo [data-apri="scopa"]');
     await elena.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
     await elena.waitForSelector('[data-act="conto-google"]');

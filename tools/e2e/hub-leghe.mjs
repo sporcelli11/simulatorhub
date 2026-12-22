@@ -419,7 +419,8 @@ try {
   await foto(anna, '14-arena-lega');
   anna.errori.push(...elio.errori);
 
-  const errori = [...anna.errori, ...bruno.errori, ...tv.errori].filter((e) => !/favicon|WebSocket/.test(e));
+  // 503: qui il server gira senza database, quindi l'API degli account e del catalogo (/api/io, /api/catalogo) risponde così
+  const errori = [...anna.errori, ...bruno.errori, ...tv.errori].filter((e) => !/favicon|WebSocket|status of 503/.test(e));
   ok(!errori.length, `errori nella pagina: ${errori.join(' | ')}`);
   console.log(`OK: leghe nel browser (${LARGO} px), lega ${code}, tavolo ${tavolo}`);
 } catch (e){ fallito(e.message); console.error(e.stack?.split("\n").find((x) => x.includes("hub-leghe.mjs")) || ""); }
