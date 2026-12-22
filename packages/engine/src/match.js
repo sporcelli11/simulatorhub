@@ -26,6 +26,8 @@
 //                          ora si può scrivere). Il testo resta nel registro: il rigioco lo rifà uguale.
 //   pausa(stato)           (facoltativo) per quanti ms telefoni e TV mostrano ancora l'ultima mossa (i fotogrammi
 //                          dell'interfaccia, ui.frames): il computer aspetta che finisca, più mezzo secondo (table.js)
+//   pensa(stato)           (facoltativo) quanti ms il computer «pensa» prima di una mossa di gioco (table.js), dove
+//                          conta chi arriva prima (il Quiz delle feste con la velocità)
 import { createRng, isSeed, newSeed } from './rng.js';
 
 export class RuleError extends Error {

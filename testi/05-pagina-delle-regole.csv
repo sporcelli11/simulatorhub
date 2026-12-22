@@ -11,6 +11,10 @@
 05-pagina-delle-regole#24d000aa,Pagina delle regole (cornice),frase,Vale solo con «{1}».,,"Lascia {1}: il programma ci mette un valore. {1} = optName(other, v)"
 05-pagina-delle-regole#f4585b2d,Pagina delle regole (cornice),frase,Ora non vale.,,
 05-pagina-delle-regole#414dcb84,Pagina delle regole (cornice),etichetta,di solito,,
+05-pagina-delle-regole#02899344,Pagina delle regole (cornice),nome,Regole vostre,,
+05-pagina-delle-regole#428b580a,Pagina delle regole (cornice),domanda,Come volete giocare?,,
+05-pagina-delle-regole#4ed093d8,Pagina delle regole (cornice),voce per lettore di schermo,Regolamento,,"si sente, non si vede: parole intere, niente sigle"
+05-pagina-delle-regole#b6c67fa3,Pagina delle regole (cornice),frase,"Avete cambiato alcune regole: sono qui sotto, in «Altre regole».",,
 05-pagina-delle-regole#2280eaa4,Pagina delle regole (cornice),frase,Non ci sono varianti tra cui scegliere.,,
 05-pagina-delle-regole#5c69fd39,Pagina delle regole (cornice),titolo,Altre regole ({1}),,Lascia {1}: il programma ci mette un valore. {1} = adv.length | titolo: al massimo 3 parole
 05-pagina-delle-regole#0e246bf1,Pagina delle regole (cornice),pulsante,Torna alle regole classiche,,pulsante: al massimo 2 parole
@@ -32,6 +36,7 @@
 05-pagina-delle-regole#774a8c07,Pagina delle regole (cornice),frase,Fai un giro di prova,,
 05-pagina-delle-regole#5ea73600,Pagina delle regole (cornice),frase,Regole non trovate.,,
 05-pagina-delle-regole#b4485c3b,Pagina delle regole (cornice),etichetta,cambiata,,
+05-pagina-delle-regole#c265d198,Pagina delle regole (cornice),etichetta,Modi di giocare ({1}),,Lascia {1}: il programma ci mette un valore. {1} = modi.length
 05-pagina-delle-regole#333dc0d5,Pagina delle regole (cornice),frase,Nessuna variante: si gioca così.,,
 05-pagina-delle-regole#9ecca157,Pagina delle regole (cornice),frase,In questa partita si usano le regole classiche.,,
 05-pagina-delle-regole#587f9104,Pagina delle regole (cornice),frase,Le regole di questa partita:,,

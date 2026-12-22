@@ -1,7 +1,7 @@
 // Quiz delle feste · il computer. Non tira a caso: se risponde giusto lo decide un numero fatto con la domanda, il suo
 // posto e il numero della domanda (sempre lo stesso per la stessa partita), confrontato con la bravura del livello.
 // La risposta giusta la legge da domande.js, come farebbe chi la sa: nella vista non c'è. Serve per giocare da soli e
-// per le prove. «chiudi» e «avanti» li fa solo se non c'è una persona che può farli (lo decide il tavolo).
+// per le prove. «avanti» e «chiudi» li fa il tavolo o il capotavola (rules.js, `automatica`).
 import { DOMANDE } from './domande.js';
 
 /** Quanto spesso risponde giusto ogni livello. */

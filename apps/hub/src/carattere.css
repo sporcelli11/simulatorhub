@@ -25,3 +25,12 @@
   descent-override: 24%;
   line-gap-override: 0%;
 }
+
+/* Chromium prima del 79 (TV Samsung del 2021, Tizen 6 con Chromium 76) disegna i caratteri variabili nei pesi diversi
+   dal normale con le lettere una sopra l'altra (visto il 22/12/2026 nelle prove con quel motore). Lì
+   browser-aggiunte.js mette la classe carattere-semplice e i testi usano i caratteri della TV. */
+html.carattere-semplice {
+  --font-titoli: 'Trebuchet MS', system-ui, sans-serif;
+  --font-testi: system-ui, 'Segoe UI', sans-serif;
+  --font-carte: 'Trebuchet MS', system-ui, sans-serif;
+}

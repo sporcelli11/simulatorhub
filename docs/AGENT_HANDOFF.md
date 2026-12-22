@@ -44,7 +44,7 @@ passo fino al passo 10; i passi successivi sono riassunti qui e nei diari dei pa
 - **Desco**: giochi di carte e da tavolo tradizionali italiani sul web. Il **telefono è la mano privata**, la **TV
   (o il computer) è il tavolo**. Tre modi: con la TV, ognuno dal suo telefono, da solo contro il computer. Senza
   account e senza installare niente. 11 giochi: Classici (Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40,
-  Burraco) sempre prima dei giochi di Natale (Tombola, Sette e mezzo, Cucù, Mercante in rete).
+  Burraco) e di Natale (Tombola, Sette e mezzo, Cucù, Mercante in rete); nelle feste il Natale viene prima (G32).
 - **Sito**: https://simulatorhub.s-porcelli.workers.dev — il ramo `claude/vibrant-cerf-nvguw5` **pubblica da solo a
   ogni push** (Cloudflare Workers + Durable Object `Table`): mai push con prove rosse.
 - **Architettura**: pagine Vite (`apps/hub`), motori dei giochi in `games/<id>/rules.js` (contratto in
@@ -3120,7 +3120,194 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   circolo e per motivo, livelli, traguardi, prodotti e diritti; negozio, acquisti, abbonamenti e pubblicità scritti come
   spenti. Nessun pagamento, nemmeno di prova, e nessuna rotta che cambia valute (una prova lo controlla). Documento
   `docs/backoffice/10-valute.md`. Con questa fase le nove fasi del piano sono fatte.
-- Passo 149 (20/12, mattina). **«Continua con Google» e «Continua con Apple» in cima ad Accedi e Registrati.** Richiesta
+
+- Passo 149 (20/12, giorno). **Desco sul computer, tutte le pagine (G30, seconda parte).** Sergio: la versione per il
+  computer copriva solo l'Inizio. Inventario a 1600×900 di 26 partite, del tavolo prima del «Via!» e di 16 pagine del
+  menu. Fatti: tavolo prima del «Via!» su due colonne con «Questo computer»; pulsanti della partita in 46rem; regole
+  su due colonne; Come funziona affiancato; I tuoi progressi con il menu a sinistra (`conLato` ora accetta anche una
+  pagina `<main class="pagina">`); leghe al centro. Tutto in `apps/hub/src/lato.css` sotto `@media (min-width: 1100px)`,
+  mai sulla TV. Non fatti: «Collega la TV» (#/collega, pagina del telefono) e i moduli dell'account, che restano una
+  colonna come in ogni sito. Mercante in rete, Nomi cose città e Mimì non partono senza persone: non guardati in partita.
+
+- Passo 149 (20/12, mattina). **Opinioni a fine partita** (richiesta di Sergio). Una partita su tre, al massimo ogni tre
+  giorni, il telefono o il computer chiede «Com'è andata?» (Bene / Non bene e una frase facoltativa;
+  `apps/hub/src/opinione.js`, aggancio in `main.js` a fine partita). `POST /api/opinioni` senza dati su chi la manda,
+  frase ripulita (tabella `feedback`, migrazione 0016, 365 giorni). Sezione «Opinioni» nella console con filtri, CSV e
+  «Togli». Documento `docs/backoffice/11-opinioni.md`. Da pubblicare solo con il sì di Sergio; poi «migra».
+
+- Passo 150 (20/12, sera). **«Collega la TV» trasmette subito** (richiesta di Sergio: nessuno va sulla TV a scrivere
+  l'indirizzo, la TV si collega solo con la trasmissione). Al tavolo «Collega la TV» chiama sempre `castTo` (Cast SDK su
+  Chrome Android, Presentation API su Chrome del computer); il foglio con il codice di 4 lettere della TV (G26) non è
+  più la prima strada: si apre da «La TV mostra un codice? Scrivilo qui» in fondo all'aiuto alla trasmissione
+  (`cast.js`, `castHelp`, solo per il capotavola con i tavoli per account). iPhone e browser senza trasmissione: l'aiuto
+  con AirPlay / «Duplica schermo» come prima. Prova e2e `hub-account.mjs` aggiornata (e corretto il vecchio `primo: true`).
+  Serve ancora il passo di Sergio nella console di Google Cast: indirizzo `https://desco.games/?ricevitore=cast` e
+  «Publish» (`docs/lancio/cosa-manca.md` 1.2). DA VERIFICARE con un Chromecast vero e un telefono Android.
+
+- Passo 151 (20/12, sera). **Giochi che non si fermano** (Sergio: Cavadduzzu fermo su «Scopre…», Tombola con «Estrai»,
+  attesa infinita). Causa: nel Cavadduzzu solo il mazziere poteva scoprire e gli altri non vedevano niente da fare.
+  Nuovo aggancio delle regole `automatica(state)` → `{seat, action, ms}`: il tavolo fa da solo quella mossa
+  (`table.auto`), che sparisce dalle mosse dei telefoni e del computer. Cavadduzzu: una carta ogni 3 s. Tombola: un
+  numero ogni 7 s (4 s il primo, 10 s dopo un premio). Mercante in rete: una carta ogni 12 s, le vendite non spostano il
+  tempo. Attesa lunga: senza tempo per mossa, nei giochi con il computer, dopo 3 minuti il computer fa una mossa per chi
+  non gioca (`TABLE_LIMITS.attesaMs`; clessidra visibile nell'ultimo minuto; non scatta se tutti sono scollegati).
+  `aTempoTutti` (Cavadduzzu): allo scadere del tempo puntano tutti quelli che mancano. Tombola: «Più premi sulla stessa
+  riga?» ora spenta di base e tra le regole principali. Telefono del Cavadduzzu: la pista entra a 360 px; computer:
+  l'ultima corsia non si taglia più. Giri di prova aggiornati. Prove 1975 verdi. Non pubblicato: serve il sì di Sergio.
+  Non verificato su telefono vero.
+
+- Passo 152 (20/12, notte). **Quiz delle feste: categorie, tempo, velocità, spareggio** (richiesta di Sergio). Opzioni
+  nuove: «Quali domande?» (tutte o uno di cinque argomenti; `CATEGORIE` in `games/quiz/domande.js`, 17 domande nuove,
+  ogni argomento almeno 23), «Quanto tempo per rispondere?» (10/20/30 s, di solito 20, o senza fretta; conto alla
+  rovescia locale in `games/quiz/orologio.js`, allo scadere il telefono che ha «chiudi» la manda da sé), «Chi risponde
+  prima prende di più?» (3/2/1 punti per l'ordine di arrivo delle risposte giuste) e «Spareggio se i primi sono pari?»
+  (fino a 3 domande per i soli pari, vince chi indovina per primo). Il computer «pensa» 3,5-7 s (hook facoltativo
+  `rules.pensa` letto da `scheduleBot` in `services/table/src/table.js`). Idee per dopo prese da «Sapere è potere»:
+  `docs/gaming-hub/quiz/idee-dai-quiz-da-salotto.md`. Prove verdi (quiz 23); partita vera nel browser con TV e telefoni.
+  Non verificato su telefoni e TV veri. Pubblicato il 22/12 con il sì di Sergio. Nello stesso passo: prova delle
+  leghe private che dipendeva dalla data di oggi (`test/leghe/privata.test.mjs`, ora con `now`).
+
+- Passo 153 (22/12). **Pubblicato «Giochi che non si fermano»** con il sì di Sergio (0f4214f su
+  claude/vibrant-cerf-nvguw5 e main). Corretta anche `test/leghe/privata.test.mjs`, che usava l'orologio vero e falliva
+  dal 22/12 (lega del 07/12 «finita»): ora passa `now: T0`. Non verificato su telefono vero.
+
+- Passo 154 (22/12). **Rinnovo degli 11 giochi di Natale** (richiesta di Sergio, «full product refresh», G31). Ingresso:
+  `docs/gaming-hub/rinnovo/rapporto.md`; decisioni in `decisioni.md`, verifiche in `qa.md`, un documento per gioco in
+  `giochi/`. Cucù sempre rotondo con scambi che si vedono e tre regolamenti («Di casa», «Il Morto», «Classico»); tempi tenuti
+  dal tavolo (`rules.automatica` con `fisso`, `conPersone`; `aParte`, `fuoriGiro`, `giroComputer`); apertura, festa e foglio
+  della fine comuni (`intro.js`, `festa.js`, `tondo.js`, `orologio-tavolo.js`); un tocco doppio entro 450 ms non è una seconda
+  mossa. Partite salvate prima di oggi: `riprendiDaSola`. Due revisioni indipendenti, difetti P0/P1 chiusi. **Pubblicato
+  il 22/12 (passo 156)**. Non verificato su telefoni, TV e iPhone veri. Da rifare dopo la
+  pubblicazione: i video di Tombola, Cavadduzzu e Cucù.
+
+- Passo 155 (22/12, sera). **desco.games: i giochi di Natale in prima pagina** (richiesta di Sergio, G32). Rapporto:
+  `docs/gaming-hub/sito-natale.md`. Testata con partite vere, una locandina per gioco (`locandine.js`), tre passi «Come
+  funziona», un catalogo solo, un indirizzo per gioco (`desco.games/tombola`, `games/indirizzi.js`) con pagina scritta dalla
+  build (`pagine.js`), titoli, anteprime, sitemap; prova nuova `npm run e2e:sito`. Su una rete lenta il primo contenuto
+  arriva un secondo prima e l'app risponde un secondo dopo. **Pubblicato il 22/12 alle 18:07 con il sì di Sergio**, insieme al passo 154 (d97d698).
+  Non verificato su telefoni, iPhone e TV veri; `csp-prova` ha i passi del tavolo da rifare.
+
+- Passo 156 (22/12, 18:07). **Pubblicati il sito nuovo e gli 11 giochi rinnovati** con il sì di Sergio, a tavoli vuoti (d97d698
+  su claude/vibrant-cerf-nvguw5 e main; prima b61e4e9). Dal vivo con Chromium: 31 indirizzi su 31 della sitemap, home, pagina
+  della Tombola, dal Cucù a una partita contro il computer. Trovato e corretto subito un difetto: chi apriva
+  `/cucu` da un link e toccava «Gioca» non leggeva che «Con gli amici» chiede un account (`contoPronto`, prova in
+  `tools/e2e/sito.mjs`). Una prova del database (Postgres 17) è fallita una
+  volta alla chiusura del Postgres di prova, le altre cinque dello stesso commit sono verdi: rilanciata.
+
+- Passo 157 (22/12, sera). **«Come ti chiami?»: il nome del gioco copriva la freccia per tornare indietro** (dal 20/12: la
+  classe `.gioco-etichetta` è sia della locandina sia della barra del tavolo). Ora la regola della locandina vale solo con
+  `data-etichetta`; prova in `tools/e2e/sito.mjs` a 320, 360, 400 e 1366 px. Segnalato dal thread del piano editoriale.
+  Pubblicato alle 18:22 con il sì di Sergio (9a9fe3d).
+
+- Passo 158 (22/12, sera). **Il sito senza grafica dopo una pubblicazione** (Sergio ha visto solo il logo gigante alle 18:22).
+  Causa: nei secondi del cambio di versione la pagina nuova chiedeva un file che Cloudflare non aveva ancora; il 404 prendeva
+  da `_headers` «tienilo un anno», quindi il browser lo ricordava. Rimedi: il Worker manda `no-store` su ogni errore dei file;
+  `index.html` senza stili mostra «Desco si sta aggiornando»; `presto.js` rilegge i file dalla rete e ricarica (al massimo 4
+  volte in 10 minuti); il service worker richiede i file al server. Prova: `npm run e2e:pubblicazione`. Regola: dopo una
+  pubblicazione si aspetta che «Workers Builds: simulatorhub» sia finito e si apre il sito; le correzioni si raccolgono.
+
+- Passo 151 (22/12). **Gioca sulla TV, dal telefono, per ogni TV** (richiesta di Sergio del 22/12; precisazione: molte
+  TV non hanno un browser, nessuna strada unica). «Collega la TV» apre un foglio con due strade: «Trasmetti» (Chromecast
+  dove il browser sa trasmettere; AirPlay spiegato sull'iPhone) e «TV con il browser» (desco.games/tv, QR o codice di 4
+  lettere). Pagina nuova «Gioca sulla TV» (`apps/hub/src/sulla-tv.js`, `#/sulla-tv`, `desco.games/tv` scritta da
+  `pagine.js`, nella sitemap): tre passi, una strada per tipo di TV, domande su rete e TV vecchie. Sull'Inizio un tondo con
+  la TV in alto e l'invito «Gioca sulla TV» prima di «Come funziona»; voce nel menu del computer e in «Come funziona».
+  Sulla TV (schermoTV) l'Inizio e /tv vanno subito a «Collega questa TV» (QR + codice), mai il menu; la TV non dice più
+  «trasmetti lo schermo alla TV». «Ho un codice» accetta anche il codice di 4 lettere della TV. Il QR inquadrato senza un
+  tavolo aperto porta a «Scegli il gioco» e il tavolo va sulla TV da solo (`tvInAttesa`, 10 minuti). Matrice:
+  `docs/gaming-hub/ricerca/tv-compatibilita.md`. Prove: unità, `hub-account.mjs` (Samsung simulata, QR senza tavolo,
+  guida), `e2e:sito`; TV in Chromium 94 vero (tavolo, QR, un telefono che entra). Non provati: TV vere, Fire TV, Chromecast
+  dopo la pubblicazione del ricevitore, iPhone.
+  Alle 18:12, con il sì di Sergio, anche AirPlay in evidenza su iPhone e Mac (blocco «AirPlay» con «Mostra il tavolo»).
+  **Attenzione**: lo stesso commit mandato insieme al ramo pubblicato, a `main` e al ramo di lavoro è stato costruito da
+  Workers Builds solo come anteprima del ramo di lavoro e il sito NON si è aggiornato (desco.games/tv dava 404). Si manda
+  prima il ramo pubblicato, si aspetta la build «simulatorhub» (non «previews»), poi gli altri rami.
+  Sera: prove con i motori delle TV **sul sito vero** (Chromium 56→120 con la firma di Samsung, LG e Fire TV): dal 2022
+  in poi pagina, QR, codice, collegamento e partita vanno; 2018-2021 «browser troppo vecchio». Dettagli, strumento
+  (`tools/e2e/tv-sito-vero.mjs`) e servizi con TV vere: `tv-compatibilita.md` §4b. Aperto per Sergio: TV del 2021
+  (build per chrome76), un servizio con TV vere (Samsung Remote Test Lab gratis, Muvi 29 $/ora).
+  TV del 2021 (sì di Sergio): build `['es2022', 'chrome76']`, gap dei flex e `replaceChildren` in browser-aggiunte.js,
+  carattere del sistema prima di Chromium 79 (`tv-compatibilita.md` §4b). Prove: unità, hub-account, e2e:sito, 5 giochi,
+  TV 85/94 con Briscola e Scopa, rete con 108, Briscola e Scopa con la TV in 76 e 79.
+
+- Passo 159 (20/12 sera, unito il 22/12). **Burraco sul telefono come le app di Burraco** (richiesta di Sergio: «lo stesso wireframe
+  di Burraco Online, con la grafica di Desco»). In verticale: avversari sopra, fascia del centro con mazzo a sinistra,
+  scarti aperti e pozzetti a destra, la tua parte sotto, poi la mano; niente scorre. I giochi calati sono colonne
+  (`apps/hub/src/colonne.js`, tornato in uso con `data-colonne="62"`); quando non stanno, i più lunghi si chiudono a
+  mazzetto (`data-chiudi`, classe `chiusa`: prima e ultima carta, seme e quante) e si aprono toccandoli sopra il
+  tavolo (`sel.x`, `.bu-aperto`). Dopo aver pescato tutto il tavolo è `data-drop="nuovo"`: un tocco ovunque cala (il
+  «+» sul telefono non c'è più; sul computer resta). «Tocca a te» grande e d'oro, pulsa 3 volte, la tua parte si
+  accende; turno degli altri piccolo e spento. Computer e TV invariati. Schermate: `tools/e2e/burraco-telefono.mjs`;
+  pagina per Sergio https://claude.ai/artifact/CthQwogLxQCut5KCMjEThU. Commit 15bf0b2 sul ramo
+  claude/project-thread-0q1jnw, NON pubblicato: aspetta il sì di Sergio. Prova dei gesti (hub-gesti-giochi burraco):
+  le mosse passano, finisce con due 503 dell'API di sviluppo a fine partita (configurazione dell'API, da verificare
+  se c'erano già prima). Non provato su telefono vero né iPhone.
+
+  Pubblicazione: con il sì di Sergio.
+
+- Campagna (22/12). **Nuovo piano editoriale** (punto 9 di «Desco, full product refresh», Sergio): `docs/campagna/piano-editoriale-22-12.md`,
+  dal 23/12 al 6/1. Direzione «Stai già giocando»: ogni Reel fa scegliere chi guarda e una partita vera gli risponde. Dieci
+  Reel, tre caroselli e dieci storie fatti solo dal gioco vero, senza Higgsfield (Sergio, 22/12), con suoni sintetizzati da noi:
+  strumenti in `tools/campagna/nativo/` (registratore al rallentatore, montaggio, tavole), materiali in
+  `/mnt/project-files/campagna/piano-22-12/`. Niente è pubblicato. Non cambia né l'app né i giochi, quindi le prove non sono state
+  rilanciate. Non verificato: l'audio ascoltato da una persona, una lega vera con gli account accesi, i pezzi visti su un telefono.
+  Il reparto legale ha letto i testi il 22/12 e le correzioni sono dentro. La sera stessa, con il sito nuovo pubblicato,
+  otto Reel, caroselli e storie sono stati rifatti con le schermate di adesso e i testi hanno il link di ogni gioco.
+
+- Campagna (22/12). **Format sociali dalla ricerca su PartyDuels** (Sergio): `docs/campagna/partyduels/`. Raccolte con Apify 71
+  pubblicazioni pubbliche (tutto il profilo, che ne ha 17, più i confronti; 0,57 $), ricavati undici format, scritta la strategia «A tavola
+  succede sempre» con gli animali di Desco come attori. Fatti tre Reel (N1 in famiglia si gioca dopo cena, N2 che animale sei, N3 la telecronaca di una mano
+  di Scopa), un carosello di 8 tavole e cinque sequenze di storie; storyboard di altri sei Reel. Il piano editoriale arriva al 19/1 (§11).
+  Strumento nuovo: `tools/campagna/nativo/cartone.js`. Materiali in `/mnt/project-files/campagna/partyduels-22-12/`. Niente è pubblicato e
+  l'app non cambia, quindi le prove non sono state rilanciate. **Aperto**: le voci narranti chieste a ElevenLabs sono rimaste in coda; i Reel
+  hanno per ora musica, suoni e parole a tempo. Non verificato: l'audio ascoltato da una persona, i pezzi visti su un telefono.
+
+- Passo 156 (22/12). **Voce e occhiolino nei Reel N1, N2, N3** (Sergio): voce «Leo» di Eleven v4 dal connettore Higgsfield (eccezione al «niente
+  Higgsfield», solo per la voce; 9,43 crediti), montaggio riallineato parola per parola, il tavolino di Desco strizza l'occhio alla fine.
+  Come si rifà: `tools/campagna/nativo/LEGGIMI.md`, «La voce». Ricerca su PartyDuels corretta dopo la segnalazione di Sergio: i Reel sono 17, i due da
+  oltre un milione fanno il 94% delle viste; i format non cambiano. Verificato: volume, lampi, voce ritrascritta dal video finito. **Non verificato**: l'ascolto di
+  una persona, i pezzi su un telefono. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.
+
+- Passo 157 (22/12). **Desco si racconta da solo** (Sergio; G33, `docs/gaming-hub/presentazione.md`). Testata nuova («La TV diventa
+  il tavolo da gioco», una famiglia di spalle con TV e telefoni veri che prima inquadra il QR e poi gioca), «Come si gioca» in tre passi con
+  le schermate vere, «Perché Desco», «Si gioca anche così», guida in sei capitoli su `desco.games/guida`, anteprima del link nuova
+  (`anteprime/desco.jpg`). Corretta la barra in alto che a 390 e 360 px usciva dallo schermo (anche sul sito pubblicato). Strumento nuovo:
+  `tools/e2e/foto-racconto.mjs`. Prove: `npm test`, `sito.mjs`, `hub-account.mjs` verdi. **Pubblicato il 22/12 sera con il sì di Sergio.** Non
+  verificato: telefoni e TV veri, una persona che non conosce Desco. Da fare: la guida dal menu «⋯» del tavolo.
+
+- Passo 160 (22/12 sera, pubblicato con il sì di Sergio). **Voce narrante e ritmo della Tombola** (due
+  richieste di Sergio del 22/12). Alla Tombola il capotavola sceglie ogni quanti secondi esce un numero (3-60, di solito 8),
+  prima e durante la partita, e può mettere in pausa; il numero dopo aspetta la fine della chiamata. Narratore comune per
+  26 giochi su 29, con foglio «Voce e ritmo» (secondi, voce, volume, «Ascolta», quanto parla, effetti). Tutto in
+  `docs/gaming-hub/narratore.md`, decisione G34. Prove: `npm test`, `tools/e2e/hub-voce.mjs` con la voce vera.
+  La voce è «Leo», scelta da Sergio: 420 battute in `apps/public/voce/casa-1/` (circa 62 crediti Higgsfield), parole
+  controllate con la trascrizione; filmato e audio mandati a Sergio prima del suo sì.
+  Non provati: TV vere, Chromecast, AirPlay, iPhone.
+
+- Passo 161 (22/12 sera, pubblicato con il sì di Sergio). **Tutte le schermate dopo l'Inizio nello stile nuovo** (Sergio: «ci sono alcune schermate che non
+  hai aggiornato rispetto all'ultima UI UX del sito»). Scena del gioco (`insegna()`) sul tavolo prima del «Via!», nella pagina
+  del nome, in «partita in corso» e nell'attesa; sul computer il tavolo è a due colonne con il QR (`invitaQuiHTML`); tutti i
+  fogli sono verdi; 18 scene nuove per i classici (`locandine-pezzi.js`, `locandine-classiche.js`); Accedi, Registrati,
+  Profilo, Entra e Classifiche in un pannello al centro sul computer; mazzi leggibili; icona del computer in «Questo
+  computer». Tabella in `docs/gaming-hub/sito-natale.md` §I. Sull'Inizio, nelle feste,
+  il pulsante grande è «Gioca ora» e scende alla lista (richiesta di Sergio delle 19:02 UTC); sotto i primi quattro giochi c'è
+  «Altri 7 giochi di Natale». Corretto anche il giro di prova del Burraco sul telefono, fermo al passo 3 sul sito
+  pubblicato (il riquadro copriva le carte perché tutto il tavolo è un punto da toccare: `prova.js`). Rifatte le schermate
+  della guida (`foto-racconto.mjs`). Non provato su telefoni, TV e iPhone veri.
+
+- Passo 152 (22/12, sera). **TV Samsung e LG del 2021 pubblicate** con il sì di Sergio (31e3dda sul ramo pubblicato).
+  Build `chrome76`, controllo della sintassi più largo, `replaceChildren` e spazi dei flex aggiunti da
+  `browser-aggiunte.js`, carattere semplice sotto Chromium 79. Controllato dal vivo su desco.games/tv con Chromium 76
+  (firma Tizen 6) e 79 (firma webOS 6): QR e codice al posto di «Browser troppo vecchio». Non provato su TV vere.
+
+- Passo 162 (22/12 notte, sul ramo, in attesa del sì di Sergio). **Tombola, ambo e terno sulla stessa riga** (Sergio: «se puoi
+  fare ambo non puoi fare terno sulla stessa linea ma puoi fare la quaterna. Nelle regole dai la possibilità di cambiarli»). La
+  regola di partenza era già questa (`stessaRiga: false`), ma il testo non parlava della quaterna. Ora la voce è «Ambo e terno
+  sulla stessa riga?» con «No, ma la quaterna sì» e «Sì, tutti i premi»; la guida lo dice in tre punti; sul telefono, quando la
+  riga dell'ambo arriva a tre numeri, si legge «Ambo già fatto: terno su un’altra riga» (campo privato `ferma` della vista,
+  mai alla TV). Prove: 904 verdi tra Tombola, app, tavolo e qualità, foglio delle regole 156 controlli, giro di prova. Non
+  provato su telefoni e TV veri.
+- Passo 163 (20/12 mattina, sul ramo claude/project-thread-h14py5). **«Continua con Google» e «Continua con Apple» in cima ad Accedi e Registrati.** Richiesta
   di Sergio. Il server li aveva già (Better Auth, `services/api/src/auth.js`, prova `test/db/auth-oauth.db-test.mjs`),
   spenti. Ora i pulsanti stanno sopra il modulo, con i colori chiesti da Google (G a quattro colori su bianco) e da Apple
   (nero), e una riga «oppure con l'email»; email e password restano. Con un fornitore acceso, l'informativa in breve
@@ -3130,7 +3317,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `ACCESSI: "password,google"` in `wrangler.jsonc` e la pubblicazione con il via di Sergio, e Google OAuth in Iubenda.
   Apple per ora no (99 $ l'anno, segreto da rifare ogni 6 mesi, il sito non è nell'App Store). Ramo
   `claude/project-thread-h14py5`. Non provato con Google vero.
-- Passo 150 (20/12). **«Continua con Facebook» sotto Google** (Sergio sì al consiglio del coordinatore; Discord no).
+- Passo 164 (20/12, stesso ramo). **«Continua con Facebook» sotto Google** (Sergio sì al consiglio del coordinatore; Discord no).
   `facebook` in `METODI_ACCESSO`, segreti `FACEBOOK_CLIENT_ID` e `FACEBOOK_CLIENT_SECRET`, pulsante blu #1877F2.
   Facebook non dice se l'email è confermata: l'account nuovo riceve il link di conferma (hook in `auth.js`) e non si
   collega da solo a un account con la stessa email. Errori del ritorno riscritti («C'è già un account con questa

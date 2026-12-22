@@ -3,6 +3,7 @@
 // (vite.config.js, swDesco) ne fa dist/sw.js mettendo la versione e l'elenco dei file della pagina.
 // Che cosa fa:
 //   install   mette da parte la pagina e tutti i suoi file (script, stili, caratteri, icone) di QUESTA versione
+//             (cache: 'no-cache': si richiede al server, che di solito risponde «uguale»; un «non c'è» ricordato non vale)
 //   activate  butta le versioni di prima
 //   fetch     la pagina: prima la rete (così un sito aggiornato arriva subito), senza rete quella messa da parte;
 //             i file con l'impronta nel nome (/assets/): prima quelli messi da parte, che non cambiano mai;
@@ -13,9 +14,10 @@ const VERSIONE = '__VERSIONE__';
 const FILE = __FILE__;
 const CACHE = `desco-${VERSIONE}`;
 const PAGINA = '/';
+const GIOCHI = __GIOCHI__;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE.map((f) => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
@@ -32,7 +34,9 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(r.url);
   if (u.origin !== self.location.origin || u.pathname.startsWith('/api/') || u.pathname === '/health' || u.pathname === '/sw.js') return;
   if (r.mode === 'navigate'){
-    if (u.pathname !== '/' && u.pathname !== '/index.html' && u.pathname !== '/hub/') return;
+    // l'inizio e le pagine dei giochi (/tombola, /natale): senza rete vale la pagina messa da parte, che legge l'indirizzo
+    const casa = u.pathname === '/' || u.pathname === '/index.html' || u.pathname === '/hub/';
+    if (!casa && !GIOCHI.includes(u.pathname)) return;
     e.respondWith(fetch(r).catch(() => caches.match(PAGINA).then((x) => x || Response.error())));
     return;
   }

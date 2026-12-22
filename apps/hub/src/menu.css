@@ -1,7 +1,7 @@
 /* Desco · le pagine fuori dal tavolo, sul panno (pelle «Sul tavolo», 09-pelle-sul-tavolo.md §4): inizio con la mano
    dei modi e le caselle del codice, catalogo del modo con le schede-mazzo, categorie, pagina del gioco, regole, contro
-   il computer, entra, il tuo mazzo, come funziona. I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE: l'ordine sta nel codice,
-   qui la stagione delle feste cambia solo decorazioni (stellina d'oro sul logo e accanto a «Natale»).
+   il computer, entra, il tuo mazzo, come funziona. Nelle feste il Natale viene per primo (games/catalog.js, scaffaliOra); le
+   locandine, la testata dell'Inizio e le pagine dei giochi con le schermate vere stanno in locandine.css.
    Spazi della §3.3: 20 px ai lati, 24 tra gli elementi, 16 tra le cose vicine. Punti di passaggio: 600 e 1024 px. */
 
 body[data-pagina="menu"] { min-height: 100vh; min-height: 100dvh; }
@@ -18,7 +18,7 @@ html[data-verso="indietro"] .pagina { animation-name: entra-indietro; }
    colonna, non a sinistra con mezzo schermo vuoto (revisione del 13/12; senza :has, che le TV non leggono) */
 .pagina.come > header.barra, .pagina.entra > header.barra, .pagina.conto > header.barra, .pagina.classifiche > header.barra,
 .pagina.leghe > header.barra, .pagina.lega > header.barra, .pagina.lega-nuova > header.barra { max-width: 36rem; }
-.intro { font-size: var(--fs-3); max-width: var(--larghezza-testo); }
+p.intro { font-size: var(--fs-3); max-width: var(--larghezza-testo); }
 
 /* ---------- barra in alto (09 §4): indietro, titolo, chip o «?» (solo header.barra: «barra» è anche una misura dei tondi) ---------- */
 header.barra { display: flex; align-items: center; gap: .75rem; min-height: var(--tondo-barra); max-width: var(--larghezza-contenuto); margin: 0 auto;
@@ -40,7 +40,8 @@ header.barra-inizio { flex-wrap: nowrap; }
 .barra-inizio .marchio { flex: none; }
 .barra-inizio .torna > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .barra-inizio .torna > b, .barra-inizio .torna > .ico { flex: none; }
-@media (max-width: 26rem) { .barra-inizio .torna { padding: 0 .625rem; gap: .375rem; } .barra-inizio .barra-tondi { gap: .375rem; } }
+/* con quattro tondi (TV, profilo, leghe, «?») il nome si stringe: a 390 px il «?» usciva dal bordo */
+@media (max-width: 27rem) { .barra-inizio .torna { padding: 0 .625rem; gap: .375rem; } .barra-inizio .barra-tondi { gap: .25rem; } .barra-inizio .marchio { gap: .5rem; } header.barra-inizio { gap: .375rem; padding-right: 1rem; padding-left: 1rem; } }
 .torna span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* telefono stretto: con «Torna al tavolo» il marchio, il chip e i due tondi stanno su una riga sola se del chip resta il
    codice (il nome del gioco c'è nell'aria-label); prima i tondi andavano a capo sotto il marchio (revisione UX del 06/12) */
@@ -67,7 +68,6 @@ header.barra-inizio { flex-wrap: nowrap; }
 /* il telefono, davanti a sinistra */
 .sb-tel { position: absolute; left: 0; bottom: 0; width: 3.75rem; height: 7.2rem; border-radius: .75rem; background: #08241E; box-shadow: 0 5px 0 rgba(0, 0, 0, .25), 0 0 0 2px rgba(0, 0, 0, .2); transform: rotate(-4deg); }
 .scena-benvenuto .sb-tel img { border-radius: .5rem; }
-.nome-benvenuto { margin: 0; font-size: 3.5rem; line-height: 1; }
 .motto { margin: calc(var(--spazio-1) - var(--spazio-3)) 0 0; text-align: center; color: var(--oro-300); font: var(--peso-titolo) var(--fs-nome-gioco)/1.25 var(--font-titoli); }
 .motto span { display: inline-block; white-space: nowrap; }
 /* il profilo, nella barra: un tondo come gli altri (l'animale arriverà più avanti) */
@@ -80,7 +80,6 @@ header.barra-inizio { flex-wrap: nowrap; }
 .striscia-fila::-webkit-scrollbar { display: none; }
 .striscia-fila .gioco { flex: 0 0 9.25rem; scroll-snap-align: start; }
 .striscia-fila .gioco-fascia { height: 5.5rem; }
-.striscia-fila .gioco-livello { display: none; }
 /* «Tutti i giochi ›»: un link piccolo sulla riga del titolo, a destra (commento del 10/12); il bersaglio resta 44 px */
 .striscia .tutti-giochi { display: inline-flex; align-items: center; gap: .125rem; min-height: var(--bersaglio); padding: 0 0 0 var(--spazio-1); flex: none;
   color: var(--testo); font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); text-decoration: none; white-space: nowrap; }
@@ -171,19 +170,22 @@ ul.dati .ico { width: 1.25rem; height: 1.25rem; color: var(--oro-400); }
 /* contro chi (studio «Dove e contro chi»): due scelte grandi in colonna, icona tonda, nome e una riga; l'ultima volta
    con l'anello oro e il cartellino; quella che il gioco non permette spenta, con il motivo. Il titolo è il gioco. */
 #foglio-modi-titolo { display: flex; align-items: center; gap: .5rem; }
-#foglio-modi-titolo .carta-chip { --cw: 1.5rem; flex: none; }
+/* la scena del gioco in testa al foglio, da bordo a bordo; la X ci sta sopra (menu-tavolo.js, scenaFoglio) */
+.foglio-scena { display: block; height: 9rem; margin: calc(-1 * var(--sp-5)) calc(-1 * var(--sp-5)) var(--sp-4); overflow: hidden; border-radius: var(--r-3) var(--r-3) 0 0; background: var(--lo, var(--incasso)); }
+.foglio-modi .foglio-chiudi { position: absolute; top: var(--sp-3); right: var(--sp-3); float: none; margin: 0; }
+@media (max-height: 600px) { .foglio-scena { height: 6rem; } }
 .foglio-modi .modi-scelta { display: grid; gap: .5rem; padding: var(--spazio-1) 0 var(--spazio-2); }
 button.modo-scelta { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: var(--bersaglio-grande); padding: .5rem .75rem; border: 0; border-radius: .875rem;
-  background: var(--bianco); color: var(--inchiostro-900); box-shadow: inset 0 0 0 2px var(--crema-300); cursor: pointer; touch-action: manipulation; text-align: left;
+  background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); cursor: pointer; touch-action: manipulation; text-align: left;
   font: inherit; transition: transform var(--dur-rapido) var(--curva-arrivo); }
 button.modo-scelta:active { transform: translateY(2px); }
 button.modo-scelta.segnato { box-shadow: inset 0 0 0 3px var(--oro-400); }
-button.modo-scelta:disabled { opacity: .5; cursor: default; background: var(--avorio); }
+button.modo-scelta:disabled { opacity: .55; cursor: default; }
 .modo-tondo { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--rosso-500); color: var(--bianco); }
 .modo-tondo .ico { width: 1.5rem; height: 1.5rem; }
 .modo-testo { display: grid; gap: .125rem; min-width: 0; }
 .modo-testo b { font: var(--peso-titolo) var(--fs-conta)/1.1 var(--font-titoli); font-synthesis: none; }
-.modo-testo small { font-size: var(--fs-2); color: var(--crema-600); }
+.modo-testo small { font-size: var(--fs-2); color: var(--testo-2); }
 .modo-segno { margin-left: auto; flex: none; padding: .2rem .5rem; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900);
   font: var(--peso-forte) .8125rem/1 var(--font-testi); font-style: normal; }
 .modi-piede { margin: 0; text-align: center; }
@@ -337,7 +339,7 @@ button.modo-scelta:disabled { opacity: .5; cursor: default; background: var(--av
 .scelta-mazzo { margin: var(--sp-3) 0; }
 .nota.con-spunta:not([hidden]) { display: flex; align-items: center; gap: .5rem; }
 .nota.con-spunta .ico { width: 1.25rem; height: 1.25rem; flex: none; color: var(--ok); }
-.scelta-mazzo .mazzo-scelta small { font-size: var(--fs-1); color: var(--inchiostro-600); }
+.scelta-mazzo .mazzo-scelta small { font-size: var(--fs-1); }
 .scelta-mazzo .indici-scelta button { min-height: var(--bersaglio); }
 .come .contenuto { display: flex; flex-direction: column; gap: var(--spazio-2); }
 .come .azione-schermo { padding-top: var(--spazio-2); }
@@ -405,11 +407,10 @@ button.bt.entra-codice { width: auto; padding: 0 var(--spazio-2); gap: .5rem; }
 .filtri .chip { flex: none; cursor: pointer; }
 .filtri .chip[aria-pressed="true"] { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
 .gioco[hidden], .scaffale[hidden] { display: none; }
-.gioco-livello { position: absolute; top: .5rem; right: .5rem; padding: .125rem .5rem; border-radius: var(--r-pillola); background: rgba(10, 70, 61, .85); color: var(--avorio); font: var(--peso-forte) var(--fs-1)/1.2 var(--font-testi); }
-.gioco-livello[data-livello="facile"] { color: var(--ok); }
 .gioco { position: relative; }
 /* etichetta dalla console (backoffice, fase 3): Nuovo, Consigliato, Di stagione */
-.gioco-etichetta { position: absolute; top: .5rem; left: .5rem; padding: .125rem .5rem; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-1)/1.3 var(--font-testi); }
+/* solo quella della locandina: la barra del tavolo (salotto.js) ha la stessa classe senza data-etichetta */
+.gioco-etichetta[data-etichetta] { position: absolute; top: .5rem; left: .5rem; padding: .125rem .5rem; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-1)/1.3 var(--font-testi); }
 .gioco-etichetta[data-etichetta="stagione"] { background: var(--avorio); }
 .timbro ~ .gioco-etichetta { left: 2.5rem; }
 .senza-computer { margin-top: var(--spazio-2); text-align: center; color: var(--testo-2); }
@@ -425,7 +426,7 @@ button.bt.entra-codice { width: auto; padding: 0 var(--spazio-2); gap: .5rem; }
 }
 
 /* ---------- il menu «⋯» nello stesso panno dell'app (scelta D10, revisione UX del 06/12): il foglio era crema dentro un'app verde.
-   Si rimappano i ruoli di colore del foglio; gli altri fogli (regole, invito, computer) restano chiari ---------- */
+   Dal 22/12/2026 sono sul panno anche gli altri fogli (componenti.css) ---------- */
 dialog#menu-tavolo { background: var(--tavolo-basso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello), var(--ombra-3);
   --superficie-bassa: var(--incasso); --testo: var(--avorio); --testo-2: var(--avorio); --linea: var(--anello); --attenzione-testo: var(--oro-400); --marca: var(--oro-400); }
 dialog#menu-tavolo .voce .ico, dialog#menu-tavolo .voce-aperta summary .ico { background: var(--incasso); color: var(--avorio); }
@@ -472,11 +473,11 @@ dialog#menu-tavolo .dato, dialog#menu-tavolo .dato-codice { color: var(--oro-400
 .traguardo-foglio { display: grid; justify-items: center; gap: var(--sp-2); text-align: center; }
 .traguardo-foglio .medaglia.grande { width: 5rem; height: 5rem; }
 .traguardo-foglio .medaglia.grande .ico { width: 2.5rem; height: 2.5rem; }
-.traguardo-foglio.da-prendere .medaglia { background: var(--crema-200); color: var(--inchiostro-600); border-color: var(--crema-600); box-shadow: none; }
+.traguardo-foglio.da-prendere .medaglia { background: rgba(255, 248, 234, .12); color: var(--testo-2); border-color: rgba(255, 248, 234, .3); box-shadow: none; }
 #foglio-traguardo .foglio-chiudi { position: absolute; top: var(--sp-4); right: var(--sp-4); float: none; margin: 0; }
 dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
-.traguardo-stato { margin: 0; padding: .125rem .75rem; border-radius: var(--r-pillola); background: var(--crema-200); font-weight: var(--peso-forte); font-size: var(--fs-2); }
-.traguardo-foglio.preso .traguardo-stato { background: var(--oro-400); }
+.traguardo-stato { margin: 0; padding: .125rem .75rem; border-radius: var(--r-pillola); background: var(--incasso); font-weight: var(--peso-forte); font-size: var(--fs-2); }
+.traguardo-foglio.preso .traguardo-stato { background: var(--oro-400); color: var(--inchiostro-900); }
 .traguardo-dati { width: 100%; margin: var(--sp-3) 0 0; text-align: left; }
 .traguardo-dati > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) 0; border-top: var(--bordo-1) solid var(--linea); }
 .traguardo-dati dt { flex: none; color: var(--testo-2); font-size: var(--fs-2); }
@@ -527,6 +528,7 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-modulo { display: flex; flex-direction: column; gap: .5rem; margin: 1rem 0; }
 .conto-modulo input:not([type="checkbox"]) { min-height: var(--bersaglio); padding: 0 .75rem; border: 0; border-radius: .75rem; font: inherit; }
 .conto-modulo .btn { align-self: flex-start; }
+.conto-modulo button[type="submit"] { align-self: stretch; min-height: var(--bersaglio-grande); margin-top: .5rem; font: var(--peso-titolo) var(--fs-4)/1 var(--font-titoli); }
 .conto-modulo .spunta { display: flex; align-items: center; gap: .75rem; min-height: var(--bersaglio); }
 .conto-modulo .spunta input { width: 1.5rem; height: 1.5rem; flex: none; margin: 0; }
 .conto-chi { display: flex; align-items: center; gap: .5rem; }
@@ -646,3 +648,14 @@ ul.dati.dati-etichette li { min-height: 2rem; padding: 0 .75rem; border-radius: 
 .inizio.largo .annuncio { flex-direction: row; align-items: center; max-width: none; margin: var(--spazio-3) 0 0; }
 .inizio.largo .annuncio.con-img .annuncio-img { flex: 0 0 18rem; width: 18rem; max-height: 11rem; }
 .annuncio-testo { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+
+/* ---------- i modi di giocare con un nome (rules.regolamenti): schede con il nome e una frase, una sola scelta ---------- */
+.regolamenti { clear: both; display: grid; gap: .5rem; }   /* sotto la domanda: la legenda è float (salotto.css) */
+.regolamento { display: grid; gap: .15rem; width: 100%; min-height: var(--bersaglio); padding: .75rem 1rem; border: 0; border-radius: var(--r-2); background: transparent; color: inherit; box-shadow: inset 0 0 0 2px var(--linea); text-align: left; cursor: pointer; }
+.regolamento b { font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); }
+.regolamento span { font: var(--peso-testo) var(--fs-2)/1.35 var(--font-testi); color: var(--testo-2); }
+.regolamento[aria-checked="true"] { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
+.regolamento[aria-checked="true"] b::before { content: "✓ "; }
+.regolamento[aria-checked="true"] span { color: inherit; }
+.regolamento:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
+.regole-modi { margin-bottom: var(--sp-3); }

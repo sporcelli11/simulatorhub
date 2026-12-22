@@ -49,6 +49,13 @@
 //   parte, la vedono chi l'ha cambiata e il banco (Wikipedia: «mostrarla al banco»); gli altri giocatori e la TV
 //   sanno solo che c'è stato un cambio (si fa davanti a tutti) e la vedono scoperta a fine mano, come le carte coperte.
 //   Fonti: docs/gaming-hub/ricerca/varianti-regionali.md §2.8 e §4.1 n. 9.
+// - Chi tiene il banco, variante `giroBanco` (22/12/2026, docs/gaming-hub/rinnovo/giochi/sette-e-mezzo.md, proposta 3).
+//   Per pagat e Wikipedia italiana il banco passa con il reale (Wikipedia anche «a mazzo esaurito», che qui non arriva
+//   mai: si rimescola a ogni mano). Che passi a ogni mano, nel verso del gioco, lo dicono Wikipedia inglese e Agimeg
+//   (letti solo negli estratti del motore di ricerca). Valori: «con il reale» (predefinito), «a ogni mano».
+//   SCELTE NOSTRE per «a ogni mano» (le fonti non le precisano): il reale vale sempre doppio ma non sposta il banco; chi
+//   è senza gettoni si salta; le mani scelte sono un minimo e si finisce il giro, così chi è ancora in gioco ha tenuto
+//   il banco tante volte quante gli altri (in 4 «10 mani» diventano 12).
 // - Varianti delle fonti NON realizzate: coppia di sette pagata tripla, asso a mezzo punto,
 //   banco che passa a mazzo finito, banco venduto, carte chieste coperte (Spagna).
 //
@@ -66,6 +73,9 @@
 // - Se il mazzo finisce durante una mano (raro, con molti giocatori) non si può più chiedere carta.
 // - La partita finisce dopo il numero di mani scelto, quando resta un solo giocatore con le monete, oppure quando
 //   il banco o il capotavola (posto 0) la chiudono dal riepilogo di una mano. Classifica per monete.
+// - La mano nuova parte da sola (rules.automatica): finita la resa dei conti restano circa 6 secondi per leggere, poi il
+//   tavolo fa «avanti» al posto del banco. Prima si aspettava un tocco di chi tiene il banco, e se quello era lontano
+//   dal telefono si fermavano tutti.
 // Posti in ordine di gioco (0, 1, 2…): dal vivo si gira in senso antiorario, cominciando alla destra del banco.
 import { deck40, rankOf, suitOf } from '../../packages/engine/src/cards.js';
 import { createRng, shuffle } from '../../packages/engine/src/rng.js';
@@ -83,6 +93,8 @@ const OPT = {
   libera: 'libera',
 };
 const FIXED_STAKE = 1;
+export const GIRO = Object.freeze({ reale: 'con il reale', mano: 'a ogni mano' });
+const giroMano = (s) => s.options.giroBanco === GIRO.mano;               // le partite salvate prima non hanno l'opzione
 export const CAMBIO = Object.freeze({ no: 'no', quattro: 'solo il 4', treQuattro: 'il 3 e il 4' });
 /** Il posto può cambiare la sua carta coperta adesso (variante `cambio`)? */
 function canSwap(s, seat){
@@ -119,7 +131,60 @@ const realeOf = (s, cards) => isReale(cards, s.options.reale === OPT.stessoSeme)
 /** Forza di una mano nel confronto: sballato −1, punti, reale 8. */
 const strength = (s, h) => (h.state === 'sballato' ? -1 : realeOf(s, h.cards) ? 8 : valueOf(s, h.cards));
 const alive = (s) => s.chips.reduce((t, c) => t + (c > 0 ? 1 : 0), 0);
-const lastHand = (s) => (s.options.mani > 0 && s.hand >= s.options.mani) || alive(s) < 2;
+/** Banco che gira: chi ha ancora gettoni ha tenuto il banco tante volte quante gli altri? */
+const giroPari = (chips, tenuto) => { const v = tenuto.filter((_, i) => chips[i] > 0); return v.every((x) => x === v[0]); };
+const lastHand = (s) => alive(s) < 2
+  || (s.options.mani > 0 && s.hand >= s.options.mani && (!giroMano(s) || giroPari(s.chips, s.tenuto)));
+/** Il primo dopo il posto b, nel verso del gioco, che ha ancora gettoni. */
+const dopo = (s, b) => { do b = (b + 1) % s.n; while (s.chips[b] <= 0); return b; };
+/** Quante mani dura la partita (0: finché volete). Con il banco che gira si finisce il giro: si contano le mani che
+ *  mancano, se nessun altro resta senza gettoni. */
+function maniTotali(s){
+  const { mani } = s.options;
+  if (!mani || !giroMano(s) || alive(s) < 2) return mani;
+  const tenuto = s.tenuto.slice();
+  let b = s.banco, h = s.hand;
+  while (h < mani || !giroPari(s.chips, tenuto)){ b = dopo(s, b); tenuto[b]++; h++; }
+  return h;
+}
+
+// ---- I tempi del tavolo (ms). Li sa il motore perché servono in due posti: agli schermi, che muovono le carte, e al
+// tavolo, che fa aspettare i computer finché tutti hanno visto. Un tempo dice qualcosa a chi guarda: per questo dipende
+// solo da ciò che tutti vedono già.
+/**
+ * Quanto ci mette a sfilarsi una carta chiesta. Più lunga quando si rischia: 5 punti scoperti o più, o la quarta carta.
+ * aperti: i punti già scoperti PRIMA della carta; carte: quante ne aveva chi chiede. Mai la carta coperta né quella che
+ * arriva: chi guarda l'orologio non deve poter indovinare niente. Con tanti giocatori è più corta.
+ */
+export function tempoCarta({ aperti = 0, carte = 1, posti = 2 } = {}){
+  const rischia = aperti >= 5 || carte >= 3;
+  return posti < 8 ? (rischia ? 1500 : 900) : (rischia ? 1000 : 600);
+}
+/** Finita la sfilata: quanto ci vuole a vedere la carta girata. */
+export const SCOPERTA = 300;
+/** Fra una mano e l'altra: le carte vecchie se ne vanno prima che si diano le nuove. */
+export const RACCOLTA = 700;
+/**
+ * La resa dei conti: prima il banco da solo (inizio), poi un posto ogni `passo` in ordine di gioco, quanti che siano:
+ * al massimo 3,5 secondi anche in 12 (REGOLA della decisione SEM-2). posti: quanti giocatori vanno ancora regolati (chi
+ * ha sballato ha già dato il suo gettone).
+ */
+export function tempiResa(posti){
+  const inizio = 900, uno = 600, passo = posti > 1 ? Math.min(500, Math.floor(2000 / posti)) : 0;
+  return { inizio, passo, uno, fine: posti > 0 ? inizio + passo * (posti - 1) + uno : inizio };
+}
+/** Chi si regola alla resa dei conti, in ordine di gioco. */
+const daRegolare = (s) => s.order.filter((p) => s.hands[p].state !== 'sballato');
+/** I punti già scoperti per tutti di un posto, contati carta per carta (la matta mezzo): chi ha la prima carta girata
+ *  (il banco quando tocca a lui) la conta. */
+const scoperti = (h) => (h.shown ? h.cards : h.cards.slice(1)).reduce((t, c) => t + plain(c), 0);
+/** Segna l'ultima mossa del tavolo, per gli schermi (la carta che si sfila) e per i tempi. n la rende unica nella
+ *  partita: chi si ricollega non rivede una carta vecchia. Le partite salvate prima non hanno il campo. */
+function segna(s, seat, type){
+  const h = s.hands[seat];
+  s.mossa = { n: (s.mossa?.n ?? 0) + 1, seat, type,
+    ms: type === 'carta' ? tempoCarta({ aperti: scoperti(h), carte: h.cards.length, posti: s.n }) : 0 };
+}
 
 /** Puntate possibili: 1, 2, 5, 10… fino al massimo scelto e alle monete che si hanno (il tetto è sempre compreso). */
 export function betChoices(max, chips){
@@ -141,6 +206,7 @@ function deal(s){
   s.bets = Array(s.n).fill(null);
   s.deltas = Array(s.n).fill(0);
   s.summary = null;
+  (s.tenuto ||= Array(s.n).fill(0))[s.banco]++;                          // quante volte ognuno ha tenuto il banco
   if (free(s)){ s.phase = 'puntate'; s.turn = null; return; }
   for (const p of s.order) s.bets[p] = FIXED_STAKE;                      // posta fissa: una moneta a testa, senza puntare
   s.phase = 'giro'; s.turn = s.order[0];
@@ -172,10 +238,19 @@ function settle(s){
     if (paid < due) saltato = true;
     move(s, b, p, paid);
     esiti[p] = reale ? 'doppio' : 'vince';
-    if (reale && passa == null) passa = p;
+    if (reale && passa == null && !giroMano(s)) passa = p;               // con il banco che gira il reale non lo sposta
   }
   s.summary = { banco: b, deltas: s.deltas.slice(), esiti, passa, saltato };
+  s.summary.prossimo = lastHand(s) ? null : prossimoBanco(s);            // chi tiene il banco nella mano nuova
   s.phase = 'riepilogo'; s.turn = null;
+}
+
+/** Chi tiene il banco nella mano dopo: chi ha fatto il reale, o chi lo teneva; se è senza gettoni, il primo dopo di lui
+ *  che ne ha. Con «a ogni mano» il primo dopo chi lo teneva. */
+function prossimoBanco(s){
+  if (giroMano(s)) return dopo(s, s.banco);
+  const b = s.summary.passa ?? s.banco;
+  return s.chips[b] > 0 ? b : dopo(s, b);
 }
 
 /** Dopo la mossa del posto `seat` nel giro: il prossimo giocatore, poi il banco (se qualcuno è rimasto in gioco). */
@@ -202,12 +277,15 @@ export default {
     mani: { default: 10, values: [10, 20, 0], advanced: false,
       label: 'Quante mani?', names: { 10: '10 mani', 20: '20 mani', 0: 'Finché volete' },
       help: 'Con «Finché volete» la partita la chiude il banco o il capotavola, dal riepilogo di una mano.' },
+    giroBanco: { default: GIRO.reale, values: [GIRO.reale, GIRO.mano], advanced: false,
+      label: 'Chi tiene il banco?', names: { [GIRO.reale]: 'Passa con il reale', [GIRO.mano]: 'Passa a ogni mano' },
+      help: 'Con «Passa a ogni mano» il banco va ogni volta al giocatore dopo, e alla fine tutti lo hanno tenuto le stesse volte. Il reale vale sempre doppio.' },
     pari: { default: 'vince il banco', values: ['vince il banco', OPT.pariRimborso], advanced: true,
       label: 'A parità con il banco', names: { 'vince il banco': 'Vince il banco', [OPT.pariRimborso]: 'Ognuno tiene il suo gettone' },
       help: 'Se fai gli stessi punti del banco, di solito vince il banco. Con l’altra scelta ognuno tiene il suo gettone.' },
     reale: { default: 'sette e figura', values: ['sette e figura', OPT.stessoSeme], advanced: true,
       label: 'Sette e mezzo reale', names: { 'sette e figura': 'Sette e una figura', [OPT.stessoSeme]: 'Sette e figura dello stesso seme' },
-      help: 'Il reale è un sette e mezzo fatto con due carte: vale doppio e chi lo fa prende il banco.' },
+      help: 'Il reale è un sette e mezzo fatto con due carte. Vale doppio e, se il banco passa con il reale, chi lo fa prende il banco.' },
     mattaDaSola: { default: 'da 1 a 7', values: ['da 1 a 7', OPT.mattaMezzo], advanced: true,
       label: 'La matta da sola vale', names: { 'da 1 a 7': 'Da 1 a 7', [OPT.mattaMezzo]: 'Mezzo punto' },
       help: 'Se il re di denari è la tua unica carta, può valere quanto ti conviene oppure solo mezzo punto.' },
@@ -219,7 +297,7 @@ export default {
   setup({ seats, options, rng }){
     const s = { n: seats, options, phase: 'puntate', hand: 1, banco: 0, turn: null,
       chips: Array(seats).fill(options.monete), rng: rng.state(),
-      stock: [], order: [], hands: [], bets: [], deltas: [], summary: null };
+      stock: [], order: [], hands: [], bets: [], deltas: [], summary: null, tenuto: null, mossa: null };
     deal(s);
     return s;
   },
@@ -261,6 +339,7 @@ export default {
     if (type === 'cambia'){
       if (!canSwap(s, seat)) throw new RuleError('Ora non puoi cambiare la carta.');
       const h = s.hands[seat];
+      segna(s, seat, 'cambia');
       h.bruciata = h.cards[0];
       h.cards[0] = s.stock.shift();
       return s;
@@ -269,8 +348,9 @@ export default {
     if (ACTIONS[type]){
       if ((s.phase !== 'giro' && s.phase !== 'banco') || s.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
       const h = s.hands[seat], banker = s.phase === 'banco';
+      if (type === 'carta' && !s.stock.length) throw new RuleError('Il mazzo è finito: non si chiedono altre carte.');
+      segna(s, seat, type);                                              // prima della carta: il tempo non la conosce
       if (type === 'carta'){
-        if (!s.stock.length) throw new RuleError('Il mazzo è finito: non si chiedono altre carte.');
         h.cards.push(s.stock.shift());
         const total = valueOf(s, h.cards);
         if (total < TARGET) return s;                                   // può chiedere ancora
@@ -287,8 +367,8 @@ export default {
       if (type === 'avanti' && seat !== s.banco) throw new RuleError('Le carte della prossima mano le dà il banco.', 'turno');
       if (type === 'chiudi' && seat !== s.banco && seat !== 0) throw new RuleError('La partita la chiude il banco o il capotavola.', 'turno');
       if (type === 'chiudi' || lastHand(s)){ s.phase = 'over'; s.turn = null; return s; }
-      let b = s.summary.passa ?? s.banco;
-      while (s.chips[b] <= 0) b = (b + 1) % s.n;                        // banco senza monete: passa al primo che ne ha
+      const b = prossimoBanco(s);
+      segna(s, seat, 'avanti');                                          // seat: chi teneva il banco fino a qui
       s.banco = b; s.hand++;
       deal(s);
       return s;
@@ -296,29 +376,62 @@ export default {
     throw new RuleError('Questa mossa non esiste nel Sette e mezzo.');
   },
 
+  /**
+   * Quanto dura ciò che gli schermi mostrano dopo l'ultima mossa (ms): finché non è finito i computer non muovono e il
+   * tempo per la mano nuova non parte. Solo da fatti che tutti vedono: la carta che si sfila, lo sballo e il sette e
+   * mezzo (che si scoprono), il banco che gira la sua carta, la resa dei conti, il banco che passa.
+   */
+  pausa(s){
+    const m = s.mossa;
+    if (!m || s.phase === 'over') return 0;
+    const carta = m.type === 'carta' ? m.ms + SCOPERTA : 0;
+    if (s.phase === 'riepilogo') return carta + tempiResa(daRegolare(s).length).fine;
+    if (m.type === 'avanti') return m.seat === s.banco ? RACCOLTA : RACCOLTA + 800;   // le carte vecchie se ne vanno; il banco passa
+    if (carta) return carta + (['sballato', 'settemezzo'].includes(s.hands[m.seat].state) ? 1200 : 0);
+    return s.phase === 'banco' ? 900 : 0;                                // il banco gira la sua carta prima di giocare
+  },
+
+  /** La mano nuova parte da sola, un po' dopo la resa dei conti (`pausa` si aggiunge da sé: table.js). conPersone: se si
+   *  scollegano tutti il tavolo aspetta. «Chiudi la partita» resta al banco e al capotavola. */
+  automatica(s){
+    return s.phase === 'riepilogo' ? { seat: s.banco, action: { type: 'avanti' }, ms: 6000, chiave: `mano ${s.hand}`, conPersone: true } : null;
+  },
+
   /** seat null = tavolo comune (TV): nessuna carta coperta. A fine mano le carte coperte si scoprono per tutti. */
   view(s, seat){
     const open = s.phase === 'riepilogo' || s.phase === 'over';
     const blind = s.phase === 'puntate' && s.options.puntata === OPT.prima;   // si punta senza aver visto la carta
     const players = s.hands.map((h, i) => {
-      if (!h) return { in: false, cards: [], state: 'fuori', total: null, open: 0, reale: false, cambiata: false, bruciata: null };
+      if (!h) return { in: false, cards: [], state: 'fuori', total: null, open: 0, reale: false, cambiata: false, bruciata: null, mattaAperta: false, mattaVale: null };
       const see = open || h.shown || (i === seat && !blind);
       const up = h.cards.slice(1);
       // la carta cambiata (variante `cambio`): la vedono chi l'ha cambiata e il banco; gli altri a fine mano
       const burnt = h.bruciata && (open || i === seat || (seat != null && seat === s.banco)) ? h.bruciata : null;
+      const altre = h.cards.filter((c) => c !== MATTA), total = see ? valueOf(s, h.cards) : null;
       return { in: true, cards: see ? h.cards.slice() : [null, ...up], state: h.state, cambiata: !!h.bruciata, bruciata: burnt,
-        total: see ? valueOf(s, h.cards) : null,                         // null: c'è una carta coperta che non puoi vedere
-        open: up.length ? valueOf(s, up) : 0,                            // punti delle sole carte scoperte
+        total,                                                           // null: c'è una carta coperta che non puoi vedere
+        // punti delle sole carte scoperte, senza la matta: quanto vale dipende dalla coperta, e quella non la vedi
+        open: up.reduce((t, c) => t + (c === MATTA ? 0 : plain(c)), 0), mattaAperta: up.includes(MATTA),
+        // quanto vale la matta in questa mano: solo a chi vede tutta la mano, altrimenti direbbe la carta coperta
+        mattaVale: see && altre.length < h.cards.length ? total - altre.reduce((t, c) => t + plain(c), 0) : null,
         reale: see && realeOf(s, h.cards) };
     });
     const v = {
-      phase: s.phase, posta: free(s) ? 'libera' : 'fissa', seats: s.n, hand: s.hand, hands: s.options.mani, last: lastHand(s),
+      phase: s.phase, posta: free(s) ? 'libera' : 'fissa', seats: s.n, hand: s.hand, hands: maniTotali(s), last: lastHand(s),
       banco: s.banco, turn: s.turn, order: s.order,
       chips: s.chips, bets: s.bets, deltas: s.deltas,
       waiting: s.phase === 'puntate' ? s.order.filter((p) => s.bets[p] == null) : [],
-      stockCount: s.stock.length, players, summary: s.summary,
+      stockCount: s.stock.length, players, summary: s.summary, mossa: s.mossa ?? null,
     };
     if (seat != null) v.seat = seat;
+    // mentre gioca il banco (a carte scoperte) chi è rimasto in gioco sa a che punto è contro di lui. Solo nella propria
+    // vista: detto a tutti, direbbe la carta coperta
+    const io = seat != null && s.phase === 'banco' && s.order.includes(seat) ? s.hands[seat] : null;
+    if (io && io.state !== 'sballato'){
+      const b = s.hands[s.banco], mia = strength(s, io), sua = strength(s, b);
+      v.confronto = { banco: valueOf(s, b.cards), tu: valueOf(s, io.cards),
+        esito: mia > sua ? 'vinci' : mia === sua && s.options.pari === OPT.pariRimborso ? 'pari' : 'perdi' };
+    }
     return v;
   },
 

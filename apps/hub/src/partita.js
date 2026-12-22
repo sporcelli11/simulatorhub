@@ -46,6 +46,9 @@ export function strisciaTV(r, st){
 /** G14: il tondo delle reazioni rapide, in alto a destra (apre il foglio con facce e frasi pronte). */
 export const PULSANTE_REAZIONI = `<button class="tel-menu tel-reazioni" type="button" data-act="reazioni" aria-label="Manda una reazione" aria-haspopup="dialog">${ICON.reazione}</button>`;
 
+/** Pausa e Riprendi per il capotavola, nella barra: i numeri della Tombola escono da soli (table.js, «pausa»). */
+const pausaTondo = (fermo) => `<button class="tel-menu tel-pausa${fermo ? ' fermo' : ''}" type="button" data-act="voce-pausa" data-val="${fermo ? 'no' : 'si'}" aria-label="${fermo ? 'Riprendi i numeri' : 'Metti in pausa i numeri'}">${fermo ? ICON.gioca : ICON.pausa}</button>`;
+
 /** Il tondo della TV (richiesta dell'utente del 14/12, dopo la prova con il Chromecast): con la TV collegata, in alto a
  *  destra, apre il foglio «La TV» (menu-tavolo.js, foglioTvHTML): «Torna alla scelta del gioco» per il capotavola,
  *  «Scollega la TV» per il telefono che la trasmette. Si vede solo dove c'è qualcosa da fare. */
@@ -196,11 +199,16 @@ export const compatto = (st, ui) => st.table.phase !== 'fine' && !!ui.compatto?.
 /** Tempo per mossa (fase 10): la clessidra con i secondi che restano a chi deve giocare. Il numero lo aggiorna
  *  main.js ogni mezzo secondo (data-fine: l'ora di questo schermo a cui scade). voce: false sulla TV, dove sta dentro
  *  la riga del momento (che si legge da sola a ogni cambio). → html o '' */
+/** Da quanti secondi prima della fine si vede la clessidra dell'attesa lunga (TABLE_LIMITS.attesaVistaMs). */
+export const ATTESA_VISTA_S = 60;
 export function tempoMossa(st, { voce = true } = {}){
   const sc = st.table?.scade;
   if (!sc || st.table.phase !== 'partita') return '';
   const fine = (st.ricevuto ?? Date.now()) + sc.restano, s = Math.max(0, Math.ceil((fine - Date.now()) / 1000));
-  return `<span class="tempo-mossa${s <= 10 ? ' poco' : ''}" data-fine="${fine}" ${voce ? 'role="timer" aria-label="Secondi per la mossa"' : 'aria-hidden="true"'}>${ICON.clessidra}<b>${s}</b></span>`;
+  // l'attesa lunga (3 minuti, table.js): la clessidra compare solo nell'ultimo minuto (main.js la accende)
+  const vista = ATTESA_VISTA_S;
+  const lunga = sc.lunga ? ` lunga" data-vista="${vista}"${s > vista ? ' hidden' : ''}` : '"';
+  return `<span class="tempo-mossa${s <= 10 ? ' poco' : ''}${lunga} data-fine="${fine}" ${voce ? `role="timer" aria-label="${sc.lunga ? 'Secondi prima che giochi il computer' : 'Secondi per la mossa'}"` : 'aria-hidden="true"'}>${ICON.clessidra}<b>${s}</b></span>`;
 }
 const PULSANTE_CONTINUA = `<p class="tel-continua"><button class="bt chiaro" type="button" data-act="continua">${ICON.gioca}<span>Continua</span></button></p>`;
 export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '', festa = '' } = {}){
@@ -216,8 +224,10 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   // a partita finita, con la prova del mazzo sigillato (G13): «Controlla» apre il foglio dei controlli (controlla.js)
   const controlla = over && seduto && st.prova ? PULSANTE_CONTROLLA : '';
   const prese = ui.prese?.(st) || controlla ? `<p class="tel-prese">${ui.prese?.(st) ? PULSANTE_PRESE : ''}${controlla}</p>` : '';
-  // G14, mazzo sigillato in vista: al «Via!» (la prima volta che si vede la partita) l'etichetta «Mazzo sigillato»
-  const sigillo = !over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code, st.table.played) }) : '';
+  // G14, mazzo sigillato in vista: al «Via!» (la prima volta che si vede la partita) l'etichetta «Mazzo sigillato». Senza
+  // table.played nella chiave: cresce a partita finita, e l'etichetta tornava sugli ultimi fotogrammi, sopra chi vince. La
+  // partita nuova la distingue già spazioScene (scena.js)
+  const sigillo = !over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code) }) : '';
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
       <div class="tel-fine-corpo fine">${striscia}${riga.figura || ''}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${esito}${festa}${prese}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>
@@ -230,10 +240,10 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}${ess ? ' essenziale' : ''}${compatto(st, ui) ? ' compatto' : ''}${postiAperti() ? ' posti-aperti' : ''}${idA ? ` con-arena con-arena-${idA}` : ''}">${ar}${bars}
     <header class="tel-barra">
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo ${r.code}" aria-haspopup="dialog">${ICON.altro}</button>
-      <span class="tel-gioco${g.name.length > 12 ? ' lungo' : ''}">${g.name}</span>${!over && seduto && !ess && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}${tondoTv(r, st)}
+      <span class="tel-gioco${g.name.length > 12 ? ' lungo' : ''}">${g.name}</span>${!over && seduto && !ess && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}${!over && st.me?.capo && st.table.passo ? pausaTondo(st.table.fermo) : ''}${tondoTv(r, st)}
     </header>
     <section class="tel-tavolo" aria-label="Il tavolo">${sigillo}${ui.table(st, seduto ? sel : null)}</section>${over || !tempoMossa(st) ? '' : `<div class="tempo-riga">${tempoMossa(st)}</div>`}
-    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${chipUltimaPresa(st)}${st.table.aspetta ? PULSANTE_CONTINUA : ''}${ui.hand(st, sel)}</section>`
+    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${st.table.fermo ? `<p class="tel-fermo" role="status">${ICON.pausa}<span>I numeri sono in pausa</span></p>` : ''}${chipUltimaPresa(st)}${st.table.aspetta ? PULSANTE_CONTINUA : ''}${ui.hand(st, sel)}</section>`
       : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDI)}<div class="barra-azioni">${prese ? PULSANTE_PRESE : ''}</div></section>`}
   </div>`;
 }

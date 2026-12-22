@@ -53,6 +53,8 @@ test('il tavolo di prova non è un tavolo vero e parte sempre dalle stesse carte
   assert.equal(a.stato().table.code, CODICE_PROVA);
 });
 
+// nella Tombola i numeri escono da soli e si segnano da soli (rules.automatica, 20/12): chi prova guarda soltanto
+const SENZA_MOSSE = new Set(['tombola']);
 for (const id of Object.keys(PROVE)){
   test(`${id}: il giro arriva in fondo, con un punto da toccare per ogni mossa`, async () => {
     const g = await giro(id);
@@ -61,7 +63,8 @@ for (const id of Object.keys(PROVE)){
     assert.ok(ultimo.fine, 'si arriva all’ultimo passo');
     assert.equal(ultimo.i, g.pr.passi.length - 1);
     const mosse = visti.filter((v) => v.attesa);
-    assert.ok(mosse.length >= 1, 'almeno una mossa la fa chi prova');
+    if (SENZA_MOSSE.has(id)) assert.equal(mosse.length, 0, 'qui chi prova non fa mosse');
+    else assert.ok(mosse.length >= 1, 'almeno una mossa la fa chi prova');
     for (const v of visti){
       assert.ok(v.testo && v.testo.length > 3, `passo ${v.i + 1} senza testo`);
       assert.ok(v.testo.split(/\s+/).length <= 28, `passo ${v.i + 1} troppo lungo: ${v.testo}`);
@@ -73,7 +76,7 @@ for (const id of Object.keys(PROVE)){
     assert.equal(g.tavolo.finita(), false);
   });
 
-  test(`${id}: passa solo la mossa del passo; «Ricomincia» e «Indietro» riportano il tavolo com’era`, async () => {
+  test(`${id}: passa solo la mossa del passo; «Ricomincia» e «Indietro» riportano il tavolo com’era`, { skip: SENZA_MOSSE.has(id) && 'nessuna mossa da fare' }, async () => {
     const g = await giro(id);
     const inizio = JSON.stringify(g.tavolo.stato().view);
     const primoTesto = g.guida.passo().testo;
@@ -123,4 +126,12 @@ test('mimi: il tempo che scade da solo non dà avvisi e non cambia il tavolo', a
   const prima = JSON.stringify(g.tavolo.stato().view);
   assert.deepEqual(await g.guida.manda({ t: 'mossa', action: { type: 'tempo' } }), { ok: true, ignorato: true });
   assert.equal(JSON.stringify(g.tavolo.stato().view), prima);
+});
+
+test('nel giro di prova il tempo non corre: nessuna clessidra e nessun conto, in nessun gioco', async () => {
+  for (const id of Object.keys(PROVE)){
+    const g = await giro(id), stato = g.tavolo.stato;
+    g.tavolo.stato = () => { const st = stato(); assert.equal(st.table.scade, undefined, `${id}: tempo per mossa`); assert.equal(st.table.orologio, undefined, `${id}: orologio`); return st; };
+    await percorri(g);
+  }
 });

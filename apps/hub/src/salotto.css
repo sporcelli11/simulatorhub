@@ -9,18 +9,24 @@
 .salotto p { margin: 0; }
 .salotto .nota { color: var(--testo-2); text-align: center; }
 
-/* barra: uscita, il gioco (chip per il capotavola, etichetta per gli altri), «⋯» */
+/* barra: uscita, il codice, «⋯» */
 .salotto-testa { display: flex; align-items: center; gap: .75rem; min-height: var(--tondo-barra); }
-.salotto-testa .chip-gioco, .salotto-testa .gioco-etichetta { flex: 0 1 auto; min-width: 0; margin: 0 auto; }
-.chip-gioco { padding-left: .5rem; font: var(--peso-titolo) var(--fs-conta)/1 var(--font-titoli); }
-/* il nome del gioco si legge intero: va a capo fra una parola e l'altra, al massimo su due righe («Mercante / in fiera»),
-   mai tagliato a metà parola («Bris…»); i puntini restano solo oltre la seconda riga */
-.chip-gioco > span, .gioco-etichetta > span { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; line-height: 1.05; text-align: left; }
-.chip-gioco .carta, .gioco-etichetta .carta { --cw: 1.375rem; flex: none; box-shadow: none; transform: rotate(-6deg); }
-.chip-gioco .ico, .gioco-etichetta .ico { width: 1.25rem; height: 1.25rem; }
-/* l'etichetta del gioco: stesse lettere del chip, niente filo d'oro né cursore a mano (non si tocca) */
-.gioco-etichetta { display: inline-flex; align-items: center; gap: .5rem; padding: 0 .25rem; color: var(--testo);
-  font: var(--peso-titolo) var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; white-space: nowrap; cursor: default; }
+/* l'insegna (22/12/2026): la scena del gioco in testa al tavolo, da bordo a bordo sul telefono, con la barra sopra e il
+   nome sotto. I tondi e il codice hanno un fondo scuro pieno: si leggono su ogni scena. */
+.insegna { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 10.5rem; margin: calc(-1 * var(--spazio-1)) calc(-1 * var(--margine-pagina)) 0;
+  padding: var(--spazio-1) var(--margine-pagina) .875rem; box-sizing: border-box; overflow: hidden; border-radius: 0 0 1.5rem 1.5rem; background: var(--lo, var(--incasso)); color: var(--avorio); }
+.insegna-scena { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.insegna-scena::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 65%; background: linear-gradient(to top, rgba(18, 8, 5, .82) 0%, rgba(18, 8, 5, .6) 40%, rgba(18, 8, 5, 0) 100%); }
+.insegna > .salotto-testa, .insegna-piede { position: relative; }
+.insegna .tondo-barra .tondo-ico { background: rgba(18, 8, 5, .72); color: var(--avorio); box-shadow: inset 0 0 0 1.5px rgba(255, 248, 234, .35); }
+.insegna-piede { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; }
+.salotto .insegna-nome { min-width: 0; margin: 0; font: var(--peso-display) 1.875rem/1.05 var(--font-titoli); font-synthesis: none; color: var(--avorio); text-shadow: 0 2px 0 rgba(18, 8, 5, .55); overflow-wrap: break-word; }
+.insegna .chip-gioco { flex: none; background: rgba(18, 8, 5, .72); color: var(--avorio); }
+.insegna .chip-gioco .ico { width: 1.125rem; height: 1.125rem; }
+.pagina-nome .insegna, .pagina-attesa .insegna { min-height: 8.5rem; }
+@media (max-height: 700px) { .insegna { min-height: 7.5rem; } .salotto .insegna-nome { font-size: 1.625rem; } .pagina-nome .insegna, .pagina-attesa .insegna { min-height: 6.5rem; } }
+.ico-telefono, .ico-computer { display: inline-grid; }
+.ico-computer { display: none; }
 
 /* il tavolo ovale (09 §4): panno chiaro con bordo di legno, le pedine sul bordo */
 /* alto quanto lo schermo permette (fino a 272 px): sui telefoni bassi «Via!» resta nel primo schermo */
@@ -97,6 +103,8 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 /* schermi grandi: il blocco sta a metà altezza, non nel terzo alto */
 @media (min-width: 900px) { .pagina-attesa .centro-modulo { min-height: calc(100vh - 12rem); } }
 .centro-modulo input { text-align: center; }
+/* «Tavolo non trovato»: l'asinello che si affaccia */
+.perso { display: block; width: 8rem; height: 9rem; margin: 0 auto; } .perso svg { display: block; width: 100%; height: 100%; }
 .modulo-nome { display: grid; gap: var(--spazio-2); text-align: left; }
 .salotto .campo { display: grid; gap: var(--spazio-1); font-weight: var(--peso-forte); margin: 0; }
 .chi-sei { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem .75rem; }
@@ -115,13 +123,13 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 .riprendi-codice { display: grid; gap: var(--spazio-2); text-align: left; }
 .riprendi-codice input { font-family: var(--font-numeri); letter-spacing: .3em; }
 
-/* fogli del tavolo: Invita, Computer, Cambia gioco (sulla carta crema dei dialoghi) */
+/* fogli del tavolo: Invita, Computer, Cambia gioco */
 .foglio-invita .invita-corpo { display: grid; justify-items: center; gap: var(--spazio-2); margin: var(--spazio-2) 0 var(--spazio-3); }
 .foglio-invita .invita-qr { width: 12rem; }
 .foglio-invita .invita-codice { display: grid; justify-items: center; gap: .25rem; margin: 0; }
-.foglio-invita .invita-codice b { font: var(--peso-titolo) 2.5rem/1 var(--font-titoli); letter-spacing: .14em; color: var(--inchiostro-900); }
-.foglio-invita .invita-codice span { font-weight: 700; color: var(--inchiostro-700); }
-.foglio-invita .invita-parte + .invita-parte { margin-top: var(--spazio-2); padding-top: var(--spazio-2); border-top: 2px solid var(--crema-300); }
+.foglio-invita .invita-codice b { font: var(--peso-titolo) 2.5rem/1 var(--font-titoli); letter-spacing: .14em; color: var(--oro-200); }
+.foglio-invita .invita-codice span { font-weight: 700; color: var(--testo-2); }
+.foglio-invita .invita-parte + .invita-parte { margin-top: var(--spazio-2); padding-top: var(--spazio-2); border-top: 1px solid var(--linea); }
 .foglio-invita .invita-parte h3 { margin: 0; text-align: center; }
 /* «Chi è lontano» ha sotto lo stesso spazio di «Chi è qui» (prima toccava «Manda il link») */
 .foglio-invita .invita-parte h3 + .bt { margin-top: var(--spazio-3); }
@@ -130,14 +138,15 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 #foglio-computer-titolo .ico { width: 1.5rem; height: 1.5rem; }
 .livelli { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: var(--spazio-3); }
 .livello-scelta { display: grid; justify-items: center; gap: .5rem; width: 100%; min-height: var(--bersaglio-grande); padding: .875rem .25rem .75rem; border: 0; border-radius: .875rem; text-align: center;
-  background: var(--bianco); color: var(--inchiostro-900); box-shadow: inset 0 0 0 2px var(--crema-300); font: inherit; cursor: pointer; touch-action: manipulation; }
+  background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); font: inherit; cursor: pointer; touch-action: manipulation; }
 .livello-scelta b { font: var(--peso-titolo) var(--fs-conta)/1.1 var(--font-titoli); font-synthesis: none; }
 /* la forza del computer: tre tacche che salgono, piene fino al livello (redesign/17 §4) */
 .forza { display: inline-flex; align-items: flex-end; gap: .1875rem; height: 1.5rem; }
-.forza i { display: block; width: .4375rem; border-radius: .125rem; background: var(--crema-300); }
+.forza i { display: block; width: .4375rem; border-radius: .125rem; background: rgba(255, 248, 234, .28); }
 .forza i:nth-child(1) { height: 40%; } .forza i:nth-child(2) { height: 70%; } .forza i:nth-child(3) { height: 100%; }
-.forza i.si { background: var(--rosso-500); }
-.livello-scelta[aria-checked="true"] { box-shadow: inset 0 0 0 3px var(--oro-400); background: var(--crema-100); }
+.forza i.si { background: var(--oro-400); }
+.livello-scelta[aria-checked="true"] { box-shadow: none; background: var(--oro-400); color: var(--inchiostro-900); }
+.livello-scelta[aria-checked="true"] .forza i { background: rgba(42, 23, 16, .25); } .livello-scelta[aria-checked="true"] .forza i.si { background: var(--inchiostro-900); }
 
 .foglio-giochi h3 { font-size: var(--fs-3); margin: var(--sp-4) 0 var(--sp-2); }
 .scelta-gioco { display: grid; gap: var(--sp-2); }
@@ -147,7 +156,9 @@ button.pedina-tondo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb
 button.gioco-riga { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "carta nome dati";
   align-items: center; column-gap: var(--sp-3); row-gap: .125rem; }
 button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota nota"; }
-.gioco-riga > .carta { grid-area: carta; --cw: 1.75rem; box-shadow: none; transform: rotate(-6deg); }
+/* la scena del gioco in piccolo, come nel catalogo (22/12) */
+.gioco-miniatura { grid-area: carta; display: block; width: 5.25rem; height: 3.25rem; margin: -.0625rem 0; overflow: hidden; border-radius: .625rem; background: var(--lo, var(--incasso)); }
+button.gioco-riga { padding-left: .5rem; } .gioco-riga:disabled .gioco-miniatura { opacity: .55; }
 .gioco-riga > .ico { grid-area: carta; width: 1.75rem; height: 1.75rem; color: var(--testo-2); }
 .gioco-riga b { grid-area: nome; font: var(--peso-titolo) var(--fs-3)/1.15 var(--font-titoli); }
 .gioco-riga-nota { grid-area: nota; display: flex; align-items: center; gap: .3em; font-size: var(--fs-2); color: var(--testo-2); }
@@ -155,6 +166,13 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 .dati-riga.gioco-riga-dati { grid-area: dati; flex-wrap: nowrap; gap: .625rem; }
 .gioco-riga-dati .dato .ico { color: var(--testo-2); }
 .gioco-riga:disabled { cursor: default; border-style: dashed; }
+/* sul telefono i dati vanno sotto il nome: accanto lo coprivano («Cavadduzzu», «Quiz delle feste») */
+@media (max-width: 599px) {
+  button.gioco-riga { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "carta nome" "carta dati"; }
+  button.gioco-riga.con-nota { grid-template-areas: "carta nome" "carta dati" "carta nota"; }
+  .gioco-riga .gioco-miniatura { height: 4.25rem; }
+  .dati-riga.gioco-riga-dati { justify-content: flex-start; }
+}
 /* il titolo del menu «⋯»: la carta del gioco, il nome e il codice del tavolo (una volta sola) */
 .titolo-tavolo { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .625rem; }
 .titolo-tavolo > .carta { --cw: 1.5rem; flex: none; box-shadow: none; transform: rotate(-6deg); }
@@ -174,7 +192,7 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 /* ---- il tavolo sul telefono (revisione UX del 06/12, scelta D3): il codice in cima e l'elenco di chi c'è, una riga a
    testa con il suo stato in una parola. Niente nesting, :has, color-mix (browser delle TV). ---- */
 /* il codice piccolo in alto, con gli amici (studio «Dove e contro chi», 1b): per chi lo dice a voce */
-.testa-codice { flex: none; font: var(--peso-titolo) var(--fs-3)/1 var(--font-titoli); font-synthesis: none; letter-spacing: .06em; color: var(--oro-200); }
+.testa-codice { flex: none; display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 .875rem; border-radius: var(--r-pillola); background: rgba(18, 8, 5, .72); box-shadow: inset 0 0 0 1.5px rgba(255, 248, 234, .35); font: var(--peso-titolo) var(--fs-4)/1 var(--font-titoli); font-synthesis: none; letter-spacing: .1em; color: var(--oro-200); }
 .elenco-posti { width: 100%; max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; }
 .posti-lista { gap: .5rem; }
 .posto-riga { flex: none; display: flex; align-items: center; gap: .75rem; min-height: 3.75rem; padding: .375rem .75rem; border-radius: var(--r-3); background: var(--incasso); }
@@ -271,8 +289,10 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
   background: transparent; color: var(--avorio); text-align: left; font: inherit; cursor: pointer; touch-action: manipulation; }
 .voci-regole > .voce-regola:first-child { border-top: 0; }
 .voce-regola.ferma { cursor: default; }
-.voce-etichetta { flex: 1 1 auto; min-width: 0; font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
-.voce-valore { flex: none; max-width: 60%; font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); color: var(--avorio); text-align: right; }
+.voce-etichetta { flex: 1 1 auto; min-width: 7rem; font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); }
+/* il modo di giocare con un nome: la frase che dice che cosa cambia sta sotto l'etichetta */
+.voce-frase { display: block; margin-top: .1rem; font: var(--peso-testo) var(--fs-1)/1.3 var(--font-testi); color: var(--testo-2); }
+.voce-valore { flex: 0 1 auto; max-width: 60%; font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); color: var(--avorio); text-align: right; }
 .voce-segno { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--oro-400); color: var(--oro-400); }
 .voce-segno .ico { width: 1rem; height: 1rem; }
 .voce-regola:active .voce-segno { background: var(--oro-400); color: var(--inchiostro-900); }
@@ -302,14 +322,11 @@ button.gioco-riga.con-nota { grid-template-areas: "carta nome dati" "carta nota 
 }
 /* «Collega la TV» (17/12) è più lungo di «TV»: fino a 410 px con le icone la seconda pillola non stava nella riga */
 @media (max-width: 410px) {
-  .sezione.dove-tavolo .pillola .ico { display: none; }
+  .sezione.dove-tavolo .pillola .ico, .sezione.dove-tavolo .ico-telefono { display: none; }
 }
 /* nei fogli il titolo della sezione resta al livello 2 (dialog.dialogo h2 è il titolo del foglio) */
 dialog.dialogo h2.sezione-titolo { margin: 0; font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); }
 .sezione .nota { margin: .375rem 0 0; font: var(--peso-testo) var(--fs-2)/1.35 var(--font-testi); color: var(--testo-2); text-align: left; }
-/* la sezione nei fogli chiari (dialog.dialogo, crema): fondo crema e filo, testo inchiostro */
-dialog.dialogo .sezione { background: var(--crema-100); box-shadow: inset 0 0 0 1px var(--crema-300); color: var(--inchiostro-900); }
-dialog.dialogo .sezione-titolo { color: var(--inchiostro-900); }
 /* foglio «Regole» del capotavola: le scelte nella sezione (etichetta = nota, pillole = valori), poi il testo da leggere */
 .regole-scelte { margin: 0 0 var(--spazio-3); padding-bottom: 1rem; }
 .regole-scelte .opzioni { display: grid; gap: 0; }
@@ -337,9 +354,6 @@ dialog.dialogo .sezione-titolo { color: var(--inchiostro-900); }
 .modulo-nome .nomi-pronti { justify-content: flex-start; }
 .modulo-nome .riga-animale { justify-content: flex-start; }
 .modulo-nome .azione-schermo { padding-top: 0; }
-/* telefoni stretti: il gioco e il codice stanno nella barra senza toccarsi (carattere più largo, redesign/17 §2) */
-@media (max-width: 23rem) { .salotto-testa .chip-gioco { padding: 0 .625rem 0 .375rem; gap: .375rem; font-size: var(--fs-2); } .salotto-testa .testa-codice { font-size: var(--fs-2); }
-  .salotto-testa { gap: .375rem; } .salotto-testa .dato-codice { font-size: var(--fs-1); letter-spacing: .06em; } }
 /* «Come ti chiami?» per chi entra, su uno schermo largo e basso (computer 1366×768): «Al tavolo» e «Chi sei» una
    accanto all'altra, così «Siediti» sta nel primo schermo (prima cominciava a 770 px su 768) */
 @media (min-width: 900px) and (max-height: 900px) {
@@ -347,3 +361,20 @@ dialog.dialogo .sezione-titolo { color: var(--inchiostro-900); }
   .pagina-nome .modulo-nome.con-tavolo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; min-height: 0; }
   .pagina-nome .modulo-nome.con-tavolo > .titolo-schermo, .pagina-nome .modulo-nome.con-tavolo > .azione-schermo, .pagina-nome .modulo-nome.con-tavolo > .errore { grid-column: 1 / -1; }
 }
+/* «Via!» resta in vista in fondo allo schermo mentre si scorrono giocatori e regole: prima, con le regole della Tombola,
+   stava sotto la piega. La fascia sotto è il panno, così il testo che scorre non si vede dietro il pulsante. */
+.salotto-tavolo { padding-bottom: 0; }
+.salotto-tavolo > .azione-schermo { position: sticky; bottom: 0; z-index: 3; margin-right: calc(-1 * var(--margine-pagina)); margin-left: calc(-1 * var(--margine-pagina));
+  padding: 1.125rem var(--margine-pagina) calc(1rem + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--tavolo-basso) 0%, var(--tavolo-basso) 72%, rgba(10, 70, 61, 0) 100%); }
+/* il «Via!» che ancora non si può toccare: resta il suo pulsante, spento, non un riquadro vuoto */
+.salotto-tavolo .via-bt:disabled { --fondo: var(--vermiglio-700); --su: rgba(255, 248, 234, .72); box-shadow: 0 6px 0 rgba(0, 0, 0, .35); opacity: .62; }
+/* i giocatori e l'invito: sul telefono righe della stessa colonna, sul computer largo la colonna di sinistra (lato.css) */
+.colonna-tavolo { display: contents; }
+/* «Fai entrare gli altri»: il codice QR accanto ai posti (solo computer largo, menu-tavolo.js invitaQuiHTML) */
+.invita-qui { display: flex; align-items: center; gap: 1.25rem; padding: 1rem; }
+.invita-qui .invita-qr { flex: none; width: 9rem; }
+.invita-qui-testo { display: grid; gap: .625rem; min-width: 0; }
+.invita-qui p { font: var(--peso-testo) var(--fs-2)/1.4 var(--font-testi); color: var(--testo-2); }
+.invita-qui p b { color: var(--avorio); }
+.invita-qui p .invita-qui-codice { color: var(--oro-200); letter-spacing: .08em; }
+.invita-qui .bt { min-height: 2.75rem; margin: 0; justify-self: start; padding: 0 1rem; font-size: var(--fs-3); }

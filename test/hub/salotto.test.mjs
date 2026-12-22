@@ -26,7 +26,7 @@ const parole = (html) => visibile(html).split(/\s+/).filter((t) => /\p{L}/u.test
 test('dove si vede il tavolo (studio «Dove e contro chi»): questo telefono o la TV; «Collega la TV» tratteggiata finché non c\'è, poi «TV collegata»', () => {
   const tel = salotto({ n: 1 }, 'telefoni');
   assert.match(tel, /<section class="sezione dove-tavolo" aria-labelledby="sz-dove"><div class="sezione-testa"><h2 class="sezione-titolo" id="sz-dove">Dove si vede il tavolo<\/h2>/, 'una sezione con il suo titolo (ordine delle schermate, 09/12)');
-  assert.match(tel, /class="pillola" role="radio" aria-checked="true" data-act="dove" data-val="telefono">[\s\S]*?<span>Questo telefono<\/span>/);
+  assert.match(tel, /class="pillola" role="radio" aria-checked="true" data-act="dove" data-val="telefono">[\s\S]*?<span class="nome-telefono">Questo telefono<\/span><span class="nome-computer">Questo computer<\/span>/);
   assert.match(tel, /class="pillola" role="radio" aria-checked="false" data-act="dove" data-val="tv">[\s\S]*?<span>Collega la TV<\/span>/);
   assert.ok(!/tel-tv|btn-tv|data-act="cast"/.test(tel), 'niente «Collega la TV» a parte: la TV si sceglie qui');
   const attesa = salotto({ n: 1 }, 'tv');
@@ -242,6 +242,17 @@ test('nomi con un tocco (backlog #15): Nonna, Nonno, Mamma, Papà, Zia, Zio, Osp
   assert.ok(p <= 20, `nome: ${p} parole`);
 });
 
+test('il tavolo ha la scena del suo gioco: per il capotavola con «Cambia», per gli altri solo il nome; sul computer largo anche il codice QR', () => {
+  const g = gameInfo('briscola'), capo = lobbyHTML(r, stato({ n: 1 }), g, { modo: 'telefoni' }), altro = lobbyHTML(r, stato({ me: 'g2', n: 2 }), g, { modo: 'telefoni' });
+  for (const html of [capo, altro]) assert.match(html, /<div class="insegna" data-gioco="briscola"[^>]*><span class="insegna-scena" aria-hidden="true"><svg class="locandina lo-briscola"[\s\S]*<h1 class="insegna-nome">Briscola<\/h1>/);
+  assert.match(capo, /data-act="cambia-gioco"/); assert.ok(!/data-act="cambia-gioco"/.test(altro));
+  // il riquadro con il QR entra solo se main.js lo passa (computer largo), e mai contro il computer
+  assert.ok(!/invita-qr/.test(capo)); assert.match(lobbyHTML(r, stato({ n: 1 }), g, { invito: '<i class="invita-qr"></i>' }), /invita-qr/);
+  assert.ok(!/invita-qr/.test(lobbyHTML(r, stato({ n: 1 }), g, { contro: 'computer', invito: '<i class="invita-qr"></i>' })));
+  // «Questo computer» ha l'icona del computer, «Questo telefono» quella del telefono
+  assert.match(capo, /class="ico-telefono"[^>]*><svg[^>]*data-ico="telefono"[\s\S]*?class="ico-computer"[^>]*><svg[^>]*data-ico="computer"/);
+});
+
 test('parole del tavolo (09 §2): al massimo 20 su ogni schermata del telefono', () => {
   const casi = [['capo, TV da collegare', { n: 1 }, 'tv'], ['capo, TV collegata', { tv: 1, n: 3 }, 'tv'], ['capo, telefoni', { n: 1 }, 'telefoni'],
     ['ospite', { me: 'g2', n: 2 }, 'tv'], ['scopone, mancano 2', { game: 'scopone', n: 2 }, 'telefoni'], ['scopone da solo', { game: 'scopone', n: 1 }, 'telefoni'],
@@ -265,7 +276,8 @@ function tavoloDi(n, { game = 'briscola', bot = 0, via = 0, tv = 0 } = {}){
 function paroleSenzaNomi(html, st){
   const tolti = new Set(st.table.members.flatMap((m) => [...m.name.split(' '), m.name[0]]));
   // le scelte della partita in vista (G18) sono valori («Al meglio di 3»), non contano come i numeri con l'icona
-  return parole(html.replace(/<span class="persona-segno[^"]*"[^>]*><span>[^<]*<\/span><\/span>/g, ' ').replace(/<div class="scelte-rapide[^"]*"[\s\S]*?<\/div>/g, ' ').replace(/<h2 class="sezione-titolo"[^>]*>[\s\S]*?<\/h2>/g, ' ')).filter((w) => !tolti.has(w));
+  // «Questo computer» e «Questo telefono» sono la stessa pillola: se ne vede una sola (lato.css, html.largo)
+  return parole(html.replace(/<span class="nome-computer">[^<]*<\/span>/g, ' ').replace(/<span class="persona-segno[^"]*"[^>]*><span>[^<]*<\/span><\/span>/g, ' ').replace(/<div class="scelte-rapide[^"]*"[\s\S]*?<\/div>/g, ' ').replace(/<h2 class="sezione-titolo"[^>]*>[\s\S]*?<\/h2>|<h1 class="insegna-nome">[^<]*<\/h1>/g, ' ')).filter((w) => !tolti.has(w));
 }
 test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 20 parole', () => {
   for (const [n, game, modo, x] of [[5, 'briscola', 'tv'], [5, 'briscola', 'telefoni'], [7, 'briscola', 'tv'], [7, 'scopone', 'tv'], [8, 'briscola', 'tv'],
@@ -292,7 +304,7 @@ test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 2
   assert.equal(TETTO_TAVOLO, 20);
   // giochiPerVoi con le parole: un nome che non ci sta lascia il posto al gioco dopo
   assert.deepEqual(giochiPerVoi(sette, { parole: 1 }).map((x) => x.id), ['traversone']);
-  assert.deepEqual(giochiPerVoi(sette, { max: 4, parole: 5 }).map((x) => x.id), ['traversone', 'tombola', 'cucu', 'trentuno']);   // «Sette e mezzo» (3 parole) non ci sta, «Trentuno» sì
+  assert.deepEqual(giochiPerVoi(sette, { max: 4, parole: 5 }).map((x) => x.id), ['traversone', 'tombola', 'cucu', 'cavadduzzu']);   // «Sette e mezzo» e «Mercante in fiera» (3 parole) non ci stanno, «Cavadduzzu» sì
   assert.deepEqual(giochiPerVoi(sette, { max: 4, parole: 6 }).map((x) => x.id), ['traversone', 'tombola', 'cucu', 'sette-e-mezzo']);
 });
 
@@ -303,7 +315,9 @@ const righe = (html) => [...html.matchAll(/<button type="button" class="gioco-ri
 test('cambia gioco (S27): il catalogo, prima i giochi che vanno, gli altri spenti con il motivo', () => {
   const st = stato({ n: 3 });
   st.table.phase = 'fine';
-  const tv = righe(cambiaGiocoHTML({ st }));
+  const fuori = new Date(2026, 5, 15), feste = new Date(2026, 11, 22);
+  const tv = righe(cambiaGiocoHTML({ st, oggi: fuori }));
+  assert.equal(gameInfo(righe(cambiaGiocoHTML({ st, oggi: feste }))[0].id).categoria, 'natale', 'nelle feste il Natale è in cima (22/12)');
   assert.ok(!tv.some((x) => x.id === 'briscola'), 'il gioco di adesso non c\'è');
   const primoSpento = tv.findIndex((x) => x.off);
   assert.ok(primoSpento < 0 || tv.slice(primoSpento).every((x) => x.off), 'gli spenti stanno in fondo');
@@ -321,7 +335,7 @@ test('cambia gioco (S27): il catalogo, prima i giochi che vanno, gli altri spent
   assert.equal(due.find((x) => x.id === 'tombola').testo, 'con il computer', 'da solo: la Tombola va con il computer (07/12)');
   assert.ok(due.filter((x) => !x.off).every((x) => gameInfo(x.id).computer || gameInfo(x.id).solo), 'da solo vanno i giochi con il computer e quelli da soli');
   assert.equal(tv.find((x) => x.id === 'solitario').testo, 'Si gioca da soli', 'in 3 il Solitario è spento con il motivo');
-  assert.match(salotto({ played: 1 }, 'telefoni'), /class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="Briscola: cambia gioco"/, 'nel tavolo il chip del gioco apre il foglio');
+  assert.match(salotto({ played: 1 }, 'telefoni'), /class="chip chip-gioco" type="button" data-act="cambia-gioco" aria-label="Cambia gioco: Briscola"/, 'nel tavolo il chip del gioco apre il foglio');
 });
 
 const { livelloHTML } = await import('../../apps/hub/src/menu-tavolo.js');
@@ -341,7 +355,7 @@ test('menu «⋯» (S20): niente TV fissa; «Ricollega la TV» solo con la TV e 
   const st = stato({ tv: 1 });
   st.table.phase = 'partita';
   assert.deepEqual(voci(menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv', oggi: new Date(2026, 5, 1) })),
-    ['regole:Regole', 'invita:Invita', 'Reazioni sulla TV', 'interrompi:Interrompi la partita', 'Conferma la carta', 'Suoni', 'Il tuo mazzo', 'esci:Lascia il tavolo'], 'prima «Il tavolo», poi «Questo telefono», «Lascia il tavolo» in fondo (redesign/15)');
+    ['regole:Regole', 'invita:Invita', 'Reazioni sulla TV', 'foglio-voce:Voce', 'interrompi:Interrompi la partita', 'Conferma la carta', 'Suoni', 'Il tuo mazzo', 'esci:Lascia il tavolo'], 'prima «Il tavolo», poi «Questo telefono», «Lascia il tavolo» in fondo (redesign/15)');
   // il gioco e il codice una volta sola, nel titolo (le voci non li ripetono); il codice si legge lettera per lettera
   const titolo = menuTavoloHTML({ code: 'ABCDE', st, modo: 'tv' }).match(/<h2 id="menu-tavolo-titolo"[\s\S]*?<\/h2>/)[0];
   assert.match(titolo, /class="titolo-tavolo"><span class="carta[^"]*"[^>]*aria-hidden="true"[\s\S]*?<span>Briscola<\/span><span class="dato dato-codice"><span aria-hidden="true">ABCDE<\/span>/, 'la carta del gioco (solo per l\'occhio), il nome, il codice');
@@ -454,4 +468,11 @@ test('la partita in vista prima del via (G18): le scelte di base come etichette;
   const altro = lobbyHTML(r, { ...st, me: { ...st.me, capo: false, id: st.table.members[1].id } }, gameInfo('briscola'), { modo: 'tv' });
   assert.match(altro, /<p class="voce-regola ferma" data-k="sr-partita"><span class="voce-etichetta">Quante smazzate\?<\/span><span class="voce-valore">Al meglio di 3<\/span><\/p>/);
   assert.ok(!/data-opt=/.test(altro));
+});
+
+test('tavoli grandi: con otto persone il capotavola può ancora invitare o sedere un computer, fino al massimo del gioco', () => {
+  const con = (game, n) => { const members = Array.from({ length: n }, (_, i) => persona(`g${i + 1}`, `N${i + 1}`, !i)); return elencoPosti({ table: { code: r.code, game, phase: 'salotto', played: 0, options: {}, members }, me: members[0] }, { posti: postiTavolo(GAMES[game].rules, n), code: 'ABCDE' }); };
+  for (const n of [8, 12, 19]) assert.equal(conta(con('cucu', n), /data-act="bot"/g), 1, `Cucù in ${n}`);
+  assert.equal(conta(con('cucu', 20), /data-act="bot"/g), 0, 'il tavolo è pieno');
+  assert.equal(conta(con('briscola', 4), /data-act="bot"/g), 0);
 });

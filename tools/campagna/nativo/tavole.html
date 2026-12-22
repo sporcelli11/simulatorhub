@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><style>
+/* Caroselli (1080 × 1350) e storie (1080 × 1920): schermate vere dentro telefoni e TV, le stesse luci e parole dei Reel.
+   Il contenuto sta in tavole.json; tavole.mjs fotografa ogni tavola. */
+@font-face { font-family: P; src: url(/p.woff2) format('woff2-variations'); font-weight: 300 800; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; overflow: hidden; font-family: P, sans-serif; color: #FFF8EA; position: relative; }
+#t { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(90% 62% at 50% 42%, var(--a), var(--b) 55%, var(--c)); }
+.luci { position: absolute; left: 0; right: 0; top: 0; }
+h1 { position: absolute; left: -400px; right: -400px; text-align: center; font-weight: 800; line-height: 1.06; letter-spacing: -.02em; z-index: 5; text-shadow: 0 6px 26px rgba(0,0,0,.35); }
+h1 b { color: #FFC83D; font-weight: 800; }
+p.nota { position: absolute; left: 90px; right: 90px; text-align: center; font-weight: 600; font-size: 44px; line-height: 1.22; z-index: 5; }
+.tel { position: absolute; background: #0d0d0d; border-radius: 13% / 6.2%; padding: 2.1%; box-shadow: 0 50px 90px rgba(0,0,0,.5), inset 0 0 0 3px #333; }
+.tel img { display: block; width: 100%; border-radius: 11% / 5.2%; }
+.tv { position: absolute; background: #0b0b0b; border-radius: 14px; padding: 12px; box-shadow: 0 0 150px 30px var(--luce), 0 40px 80px rgba(0,0,0,.45); }
+.tv img { display: block; width: 100%; border-radius: 4px; }
+.pezzo { position: absolute; background: #FAF5EA; border-radius: 34px; padding: 34px 40px; box-shadow: 0 40px 80px rgba(0,0,0,.45); z-index: 4; }
+.pezzo img { display: block; width: 100%; }
+.numero { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; color: #FFC83D; letter-spacing: -.04em; line-height: 1; text-shadow: 0 10px 40px rgba(0,0,0,.35); }
+.giro { position: absolute; right: 60px; bottom: 50px; width: 84px; height: 84px; border-radius: 50%; background: #FFC83D; z-index: 9; }
+.giro svg { position: absolute; inset: 22px; }
+.fine { position: absolute; left: 0; right: 0; text-align: center; z-index: 6; }
+.fine svg { width: 200px; height: auto; } .fine .n { font-weight: 800; font-size: 118px; letter-spacing: -.02em; line-height: 1.05; } .fine .m { font-weight: 600; font-size: 46px; }
+.fine .i { display: inline-block; margin-top: 30px; background: #FFC83D; color: #10231d; font-weight: 800; font-size: 46px; padding: 16px 48px 20px; border-radius: 99px; }
+</style></head><body><div id="t"></div><script type="module">
+const MONDI = { feltro: ['#1f8a77', '#0E5A4F', '#062e29', 'rgba(63,199,165,.35)'], rosso: ['#d8432f', '#8f1f22', '#3d0b10', 'rgba(255,177,74,.4)'], notte: ['#4a63b8', '#2b3570', '#141736', 'rgba(130,150,255,.35)'], viola: ['#7a5bd0', '#452f8c', '#1b1140', 'rgba(150,120,255,.4)'], osteria: ['#b5713a', '#6b3a1c', '#2a140a', 'rgba(255,190,110,.35)'], prato: ['#79a845', '#3d6b2c', '#152a12', 'rgba(200,240,120,.35)'] };
+const Q = new URLSearchParams(location.search), D = (await (await fetch('/tavole.json')).json())[Q.get('id')], T = D.tavole[+Q.get('n')], [W, H] = D.formato, t = document.getElementById('t');
+document.body.style.height = H + 'px'; const m = MONDI[T.mondo || D.mondo || 'feltro']; ['a', 'b', 'c', 'luce'].forEach((k, i) => t.style.setProperty('--' + k, m[i]));
+// due file di lampadine, come nei Reel
+{ let s = ''; for (let f = 0; f < 2; f++){ const y0 = 26 + f * 34, arco = 74; let d = ''; for (let i = 0; i <= 60; i++){ const k = i / 60, x = k * 1240 - 80, y = y0 + Math.abs(Math.sin((k * 2 + f * .5) * Math.PI)) * arco; d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); if (i % 5 === 2) s += `<circle cx="${x}" cy="${y + 9}" r="46" fill="url(#al)"/><circle cx="${x}" cy="${y + 9}" r="8" fill="#FFF1CF"/>`; } s = `<path d="${d}" stroke="#160d08" stroke-width="3" fill="none"/>` + s; }
+  t.innerHTML = `<svg class="luci" width="1080" height="260" viewBox="0 0 1080 260"><defs><radialGradient id="al"><stop offset="0" stop-color="#FFC871" stop-opacity=".75"/><stop offset="1" stop-color="#FFC871" stop-opacity="0"/></radialGradient></defs>${s}</svg>`; }
+const nuovo = (cls, stile, html) => { const e = document.createElement('div'); e.className = cls; Object.assign(e.style, stile); e.innerHTML = html; t.append(e); return e; };
+const oro = (s) => s.replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+if (T.titolo){ const h = document.createElement('h1'); h.innerHTML = oro(T.titolo); h.style.top = (T.ty ?? 150) + 'px'; let c = T.corpo ?? 112; h.style.fontSize = c + 'px'; h.style.whiteSpace = 'nowrap'; t.append(h); await document.fonts.load('800 80px P'); const r = document.createRange(); r.selectNodeContents(h); while (r.getBoundingClientRect().width > 960 && c > 40) h.style.fontSize = (c -= 2) + 'px'; }
+if (T.numero) nuovo('numero', { top: (T.numY ?? 120) + 'px', fontSize: (T.numC ?? 330) + 'px' }, T.numero);
+for (const p of T.pezzi || []){ const s = { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', transform: `rotate(${p.r || 0}deg)`, zIndex: p.z ?? 3 }; nuovo(p.tipo, s, `<img src="/${p.src}">`); }
+if (T.nota) nuovo('nota', { top: T.ny + 'px', position: 'absolute', left: '40px', right: '40px', textAlign: 'center', fontWeight: 600, fontSize: (T.nc ?? 44) + 'px', lineHeight: 1.24, zIndex: 6 }, oro(T.nota));
+if (T.fine != null) nuovo('fine', { top: T.fine + 'px' }, (await (await fetch('/a/logo.svg')).text()) + '<div class="n">Desco</div><div class="m">Il tuo tavolo da gioco.</div><div class="i">desco.games</div>');
+if (H === 1350 && +Q.get('n') < D.tavole.length - 1) nuovo('giro', {}, '<svg viewBox="0 0 40 40"><path d="M6 20h26M21 8l12 12-12 12" fill="none" stroke="#10231d" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode().catch(() => { document.title = 'MANCA ' + i.src; }))); window.PRONTO = true;
+</script></body></html>

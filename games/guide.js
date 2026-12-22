@@ -552,8 +552,8 @@ export const GUIDE = Object.freeze({
       carte: [{ chi: 'Una riga della cartella', segni: [{ t: '7', on: true }, '23', { t: '61', on: true }, '70', '88'] }] },
     breve: [
       { ico: 'telefono', testo: 'Ognuno ha le cartelle sul telefono: di solito 2.' },
-      { ico: 'corona', testo: 'Il capotavola tiene il banco ed estrae i numeri da 1 a 90.' },
-      { ico: 'spunta', testo: 'I numeri usciti si segnano da soli.' },
+      { ico: 'corona', testo: 'I numeri da 1 a 90 escono da soli, uno alla volta.' },
+      { ico: 'spunta', testo: 'I numeri usciti si segnano con il dito.' },
       { ico: 'punti', testo: 'Ogni premio va al primo che lo fa.' },
       { ico: 'traguardo', testo: 'La partita finisce con la tombola.' },
     ],
@@ -565,19 +565,20 @@ export const GUIDE = Object.freeze({
       { tacche: [15, 15], nome: 'Tombola', valore: '15' },
     ] }],
     passi: [
-      'Ognuno ha le sue cartelle sul telefono: 2, se non si cambia la regola. Il capotavola tiene il banco ed estrae i numeri da 1 a 90.',
-      'I numeri usciti si segnano da soli, sulle cartelle e sul tabellone della TV.',
+      'Ognuno ha le sue cartelle sul telefono: 2, se non si cambia la regola. I numeri da 1 a 90 escono da soli, uno alla volta.',
+      'Ognuno tocca i suoi numeri per segnarli. Se ne salta uno, si segna da solo.',
       'I premi vanno in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella. Ogni premio va al primo che lo fa.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
         'Possono giocare da 2 a 30 persone.',
         'Ognuno ha 2 cartelle, se non si cambia la regola. Ogni cartella ha 15 numeri su 3 righe, 5 per riga.',
-        'Il capotavola tiene il banco: estrae i numeri e ha anche lui le sue cartelle.',
+        'I numeri li estrae il tavolo, così giocano tutti.',
       ] },
       { titolo: 'L’estrazione', punti: [
-        'Il banco estrae i numeri da 1 a 90.',
-        'I numeri usciti si segnano da soli sulle cartelle e sul tabellone della TV.',
+        'I numeri da 1 a 90 escono da soli, uno alla volta.',
+        'Il capotavola sceglie ogni quanti secondi esce un numero e può metterli in pausa.',
+        'Sulle cartelle si segnano con il dito. Chi ne salta uno non perde niente: si segna da solo.',
         'Il tabellone serve solo a vedere i numeri usciti: non gioca.',
       ] },
       { titolo: 'I premi', passi: [
@@ -589,7 +590,10 @@ export const GUIDE = Object.freeze({
       ], punti: [
         'Ogni premio va al primo che lo fa.',
         'Se lo fanno in più persone con lo stesso numero, lo dividono.',
-        'Di solito si possono fare più premi sulla stessa riga, uno dopo l’altro.',
+        'Chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna.',
+        'Lo stesso vale tra terno e quaterna e tra quaterna e cinquina.',
+        'Prima della partita si può scegliere di fare tutti i premi sulla stessa riga.',
+        'Quando un premio è in palio, una riga che ha già i suoi numeri lo prende subito.',
         'I premi sono solo onori, senza valore.',
       ], esempio: {
         testo: 'Sulla prima riga hai il 7, il 23 e il 61. Escono il 7 e il 61: hai fatto ambo. Su due righe diverse non varrebbe.',
@@ -655,6 +659,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Mazzo finito', punti: [
         'Si può prendere dal pozzo, bussare o mettere le carte in tavola.',
         'Con le carte in tavola la mano finisce: chi ha meno punti perde una vita.',
+        'Dopo una bussata si prende dal pozzo oppure si passa: l’ultimo turno tocca comunque a tutti.',
       ] },
       { titolo: 'Vite e fine', punti: [
         'Chi resta senza vite esce. Vince l’ultimo rimasto.',
@@ -675,13 +680,13 @@ export const GUIDE = Object.freeze({
     esempio: { riga: 'Esce il 5 di coppe: avanza il cavallo di coppe.', carte: [{ chi: 'Carta scoperta', carte: ['C5'] }] },
     breve: [
       { ico: 'telefono', testo: 'Ognuno sceglie un cavallo dal telefono.' },
-      { ico: 'corona', testo: 'Il capotavola tiene il mazzo e scopre le carte.' },
+      { ico: 'mazzo', testo: 'Le carte escono da sole, una ogni 3 secondi.' },
       { ico: 'giro', testo: 'Il cavallo del seme uscito avanza di una stazione.' },
       { ico: 'traguardo', testo: 'Vince chi ha scelto il cavallo che arriva per primo.' },
     ],
     passi: [
       'Si tolgono dal mazzo i quattro cavalli. Ognuno sceglie il suo, e anche più persone possono scegliere lo stesso.',
-      'Il capotavola scopre le carte una alla volta. Il cavallo del seme uscito avanza di una stazione.',
+      'Le carte escono da sole, una alla volta. Il cavallo del seme uscito avanza di una stazione.',
       'Vince chi ha scelto il cavallo che arriva per primo in fondo alle sette stazioni.',
     ],
     sezioni: [
@@ -691,13 +696,24 @@ export const GUIDE = Object.freeze({
         'Si mescolano le altre carte e se ne mettono sette coperte in fila: sono le stazioni.',
       ] },
       { titolo: 'La corsa', punti: [
-        'Prima di partire ognuno sceglie il suo cavallo, anche chi tiene il mazzo.',
-        'Il mazziere scopre le carte una alla volta. Conta solo il seme: il cavallo di quel seme avanza di una stazione.',
-        'Non c’è niente da decidere durante la corsa: si tifa.',
+        'Prima di partire ognuno sceglie il suo cavallo. Chi non sceglie entro 3 minuti ne riceve uno a caso.',
+        'Il tavolo scopre una carta ogni 3 secondi. Conta solo il seme: il cavallo di quel seme avanza di una stazione.',
+        'Durante la corsa si tifa con il pulsante «Curri!». Il tifo accende la folla dietro al cavallo, ma non lo fa correre: decidono solo le carte.',
       ] },
       { titolo: 'Fine', punti: [
         'Vince chi ha scelto il cavallo che arriva per primo all’ultima stazione.',
-        'Se più persone hanno scelto quel cavallo, vincono insieme. Non si punta niente.',
+        'Se più persone hanno scelto quel cavallo, vincono insieme. Se nessuno l’ha scelto, non vince nessuno.',
+      ] },
+      { titolo: 'Il palio', punti: [
+        'Se si sceglie il palio, si fanno 3 corse di fila. Prima di ogni corsa ognuno sceglie di nuovo un cavallo e il mazzo si rimescola.',
+        'Chi ha scelto il cavallo che arriva primo prende 3 punti, chi ha il secondo ne prende 2 e chi ha il terzo ne prende 1.',
+        'Due cavalli sulla stessa stazione danno gli stessi punti.',
+        'Alla fine vince chi ha più punti.',
+        'Più corse di fila si fanno nella corsa dei cavalli napoletana. Questi punti, invece, sono una regola di Desco.',
+      ] },
+      { titolo: 'Le stazioni girate', punti: [
+        'Quando tutti e quattro i cavalli hanno raggiunto una stazione, la sua carta si gira e il cavallo di quel seme torna indietro di una stazione.',
+        'È una regola della corsa dei cavalli internazionale. In Sicilia le stazioni restano coperte: per questo la regola è spenta e si accende prima di giocare.',
       ] },
     ],
     parole: [
@@ -750,18 +766,33 @@ export const GUIDE = Object.freeze({
         testo: 'Anna e Bruno hanno un 2, tu un fante: Anna e Bruno perdono una vita tutti e due.',
         carte: [{ chi: 'Anna', carte: ['C2'] }, { chi: 'Bruno', carte: ['S2'] }, { chi: 'Tu', carte: ['B8'] }],
       } },
+      { titolo: 'Il Morto', punti: [
+        'È il modo di giocare di Bari. Il re e il cavallo si mostrano solo quando qualcuno chiede lo scambio.',
+        'Chi è fuori è un morto, e prova a far parlare chi è ancora in gioco. Chi gli risponde gli cede una vita.',
+        'Il morto tocca «Mi ha parlato!» e sceglie chi. Lo può fare una volta per mano.',
+        'Chi è accusato dice se è vero. Se dice di no, o se passano 10 secondi, decide il mazziere.',
+        'Il mazziere non si può accusare. Se non decide entro 15 secondi, decide chi ospita il tavolo.',
+        'Chi cede l’ultima vita cede anche la carta: il morto continua la mano al suo posto.',
+        'Quando restano in due, nessuno può più rientrare così.',
+        'Se tutti perdono l’ultima vita insieme, rientrano tutti con una vita. Succede una volta sola per partita.',
+      ] },
+      { titolo: 'Chi è fuori', punti: [
+        'Chi è fuori può dire in segreto chi avrà la carta più bassa. Lo vedono tutti quando si scoprono le carte.',
+        'Il pronostico è un’idea nostra: non fa vincere e non fa perdere vite.',
+      ] },
     ],
     carte: 'Dalla più bassa: asso, 2, 3, 4, 5, 6, 7, fante, cavallo, re. Il seme non conta.',
     parole: [
       ['Cucù', 'quello che dice chi ha il re: lo scambio non si fa.'],
       ['Cavallo', 'fa saltare lo scambio: si scambia con il giocatore dopo.'],
       ['Mazziere', 'chi dà le carte e gioca per ultimo.'],
+      ['Morto', 'chi ha perso tutte le vite.'],
     ],
     fonti: [PG('cuckoo/cuckoo.html', 'Cuckoo (Cucù)'), WP('Cucù_(gioco_di_carte)', 'Cucù')],
   },
 
   asino: {
-    chiave: 'La carta del vicino si pesca coperta: non si sceglie, si prende quella che capita.',
+    chiave: 'La carta del vicino si pesca coperta: si può cambiare idea, ma non si sa che cosa si prende.',
     esempio: { riga: 'Scarti i due sette. Restano il re e il 4.', presi: ['D7', 'S7'],
       carte: [{ chi: 'Tu', carte: ['D7', 'S7', 'C10', 'B4'] }] },
     breve: [
@@ -789,6 +820,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Il turno', punti: [
         'Comincia chi ha più carte in mano.',
         'Si pesca una carta coperta dal giocatore alla propria sinistra, quello che ha appena giocato.',
+        'Prima di prendere una carta la si può alzare e poi cambiare idea. Che carta è lo sa solo chi la tiene in mano.',
         'Se la carta fa coppia con una di quelle in mano, la coppia si scarta.',
         'Poi tocca al giocatore di destra.',
         'Qui le carte coperte si mescolano a ogni turno: nessuno sa dov’è finita una carta.',
@@ -796,6 +828,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Fine', punti: [
         'Chi resta senza carte è salvo e non gioca più.',
         'Alla fine resta una carta sola, senza gemella: chi ce l’ha è l’asino.',
+        'Chi vuole gioca con la penitenza: i salvi votano una di tre penitenze per l’asino.',
       ] },
     ],
     parole: [
@@ -807,20 +840,19 @@ export const GUIDE = Object.freeze({
   },
 
   oca: {
-    chiave: 'Alla 63 si deve arrivare con il tiro giusto. Chi fa di più torna indietro dei punti in più.',
+    chiave: 'Alla 63 si deve arrivare con il tiro giusto: chi fa di più torna indietro.',
     esempio: { riga: 'Fai tre caselle fino alla 63, poi due indietro.',
       carte: [{ chi: 'Sei alla', segni: ['60'] }, { chi: 'Fai', segni: ['5'] }, { chi: 'Ti fermi alla', segni: [{ t: '61', on: true }] }] },
     breve: [
-      { ico: 'gioca', testo: 'Tutte le pedine partono dal via.' },
       { ico: 'dado', testo: 'A turno si lanciano due dadi e si avanza della somma.' },
       { ico: 'avanti', testo: 'Chi arriva su un’oca avanza ancora dello stesso tiro.' },
       { ico: 'ferma', testo: 'Le altre caselle disegnate spostano o fermano la pedina.' },
-      { ico: 'traguardo', testo: 'Vince chi arriva per primo alla casella 63.' },
+      { ico: 'traguardo', testo: 'Vince chi arriva per primo alla 63.' },
     ],
     puntiTitolo: 'Le caselle',
     punti: [{ nome: 'Le oche', segni: ['5', '9', '14', '18', '23', '27', '32', '36', '41', '45', '50', '54', '59'] }, { nome: 'Le altre', voci: [
       { segno: '6', nome: 'Ponte', valore: 'vai alla 12' }, { segno: '19', nome: 'Locanda', valore: 'salti un turno' },
-      { segno: '31', nome: 'Pozzo', valore: 'fermo finché arriva un altro' }, { segno: '52', nome: 'Prigione', valore: 'fermo finché arriva un altro' },
+      { segno: '31', nome: 'Pozzo', valore: 'resti fermo' }, { segno: '52', nome: 'Prigione', valore: 'resti fermo' },
       { segno: '42', nome: 'Labirinto', valore: 'torni alla 39' }, { segno: '58', nome: 'Scheletro', valore: 'torni al via' },
     ] }],
     passi: [
@@ -927,9 +959,9 @@ export const GUIDE = Object.freeze({
     chiave: 'Quando il mercante scopre una figura, chi ha la gemella la perde. Le carte che restano alla fine prendono i premi.',
     breve: [
       { ico: 'gettone', testo: 'Ognuno riceve carte figura e gettoni. Una parte dei gettoni va nei premi.' },
-      { ico: 'voce', testo: 'Il mercante mette all’asta le carte avanzate.' },
-      { ico: 'scopri', testo: 'Poi scopre le sue carte: chi ha la figura uguale la perde.' },
-      { ico: 'scambia', testo: 'Intanto si possono vendere e comprare carte.' },
+      { ico: 'voce', testo: 'Le carte avanzate vanno all’asta: vince l’offerta più alta.' },
+      { ico: 'scopri', testo: 'Poi escono le carte del mercante: chi ha la figura uguale la perde.' },
+      { ico: 'scambia', testo: 'Intanto si possono comprare e vendere le figure rimaste.' },
       { ico: 'traguardo', testo: 'Alla fine chi ha la gemella di una carta premio prende quel premio.' },
     ],
     puntiTitolo: 'I gettoni',
@@ -940,7 +972,7 @@ export const GUIDE = Object.freeze({
     puntiNota: 'Vince chi ha più gettoni.',
     passi: [
       'Ognuno riceve alcune carte figura e dei gettoni senza valore. Una parte dei gettoni va nei premi. Il mercante è il capotavola e gioca anche lui.',
-      'Il mercante mette all’asta le carte avanzate, poi scopre le sue carte una alla volta: chi ha la figura uguale la perde. Intanto si possono vendere e comprare carte.',
+      'Le carte avanzate vanno all’asta. Poi le carte del mercante escono una alla volta: chi ha la figura uguale la perde. Intanto si possono comprare e vendere le figure rimaste.',
       'Alla fine si scoprono le carte premio, dalla più piccola alla più ricca: chi ha la figura uguale prende il premio. Vince chi ha più gettoni.',
     ],
     sezioni: [
@@ -948,18 +980,20 @@ export const GUIDE = Object.freeze({
         'Possono giocare da 3 a 20 persone. Si usano 2 mazzi uguali di 40 figure disegnate da Desco: uno per i giocatori, uno per il mercante.',
         'Il mercante è il capotavola, e gioca anche lui.',
         'Ognuno mette 5 gettoni nei premi e riceve lo stesso numero di carte, che tiene scoperte.',
-        'Le carte di tutti si vedono, anche sulla TV.',
+        'Tutti possono vedere le carte degli altri sul telefono. La TV le mostra quando ne restano poche.',
         'Dal mazzo del mercante si mettono da parte, coperte, 3 carte premio.',
       ] },
       { titolo: 'L’asta', punti: [
         'Le carte avanzate si vendono all’asta, da 1 a 3 alla volta.',
-        'Si rilancia di 1, 2 o 5 gettoni. Il mercante aggiudica le carte.',
+        'Si rilancia di 1, 2 o 5 gettoni.',
+        'Dopo l’ultima offerta il tavolo conta fino a tre, poi la carta è venduta.',
         'I gettoni offerti vanno nei premi.',
       ] },
       { titolo: 'La scoperta', punti: [
-        'Il mercante scopre le sue carte una alla volta.',
+        'Le carte del mercante escono una alla volta, da sole.',
         'Chi ha la figura uguale perde la sua carta.',
-        'Intanto ogni giocatore può vendere le sue carte agli altri e comprare le loro.',
+        'Ognuno può mettere in vendita le sue figure e fare un’offerta per quelle degli altri.',
+        'Il mercante si ferma due volte, per lasciare il tempo di trattare.',
       ] },
       { titolo: 'Premi e fine', punti: [
         'Alla fine si scoprono le carte premio, dalla più piccola alla più ricca.',
@@ -978,61 +1012,69 @@ export const GUIDE = Object.freeze({
   // Il quiz non ha un regolamento di tradizione (la voce di Wikipedia non dà regole): qui c'è quello che fa il motore
   // (games/quiz/rules.js). Le domande sono scritte da Desco (games/quiz/domande.js).
   quiz: {
-    chiave: 'Si risponde una volta sola: la risposta non si cambia.',
+    chiave: 'Si risponde una volta sola: la risposta non si cambia. Chi risponde giusto per primo prende più punti.',
     breve: [
       { ico: 'tv', testo: 'La TV mostra una domanda e 4 risposte. Una sola è giusta.' },
-      { ico: 'telefono', testo: 'Ognuno risponde dal telefono. Gli altri vedono solo che ha risposto.' },
-      { ico: 'scopri', testo: 'Quando hanno risposto tutti si scopre la risposta giusta.' },
-      { ico: 'punti', testo: 'Ogni risposta giusta vale 1 punto.' },
-      { ico: 'traguardo', testo: 'Dopo l’ultima domanda vince chi ha più punti.' },
+      { ico: 'telefono', testo: 'Ognuno risponde dal telefono prima che finisca il tempo.' },
+      { ico: 'scopri', testo: 'Finito il tempo si scopre la risposta giusta.' },
+      { ico: 'lampo', testo: 'La prima risposta giusta vale 3 punti, la seconda 2, le altre 1.' },
+      { ico: 'traguardo', testo: 'Vince chi ha più punti. Se c’è un pari, si fa lo spareggio.' },
     ],
     punti: [{ voci: [
-      { nome: 'Risposta giusta', valore: '1' }, { nome: 'Risposta sbagliata', valore: '0' }, { nome: 'Nessuna risposta', valore: '0' },
+      { nome: 'Prima risposta giusta', valore: '3' }, { nome: 'Seconda risposta giusta', valore: '2' }, { nome: 'Altre risposte giuste', valore: '1' },
+      { nome: 'Risposta sbagliata', valore: '0' }, { nome: 'Nessuna risposta', valore: '0' },
     ] }],
     passi: [
       'La TV mostra una domanda e 4 risposte. Una sola è giusta.',
-      'Ognuno sceglie la risposta dal telefono. Gli altri vedono solo che ha risposto.',
-      'Quando hanno risposto tutti si scopre la risposta giusta: vale 1 punto. Vince chi ha più punti.',
+      'Ognuno sceglie la risposta dal telefono, prima che finisca il tempo. Gli altri vedono solo che ha risposto.',
+      'Si scopre la risposta giusta: chi risponde giusto per primo prende più punti. Vince chi ne ha di più.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
         'Possono giocare da 2 a 30 persone, ognuno per sé.',
-        'Le domande sono 10, se non si cambia la regola. Parlano di Natale, Capodanno, Epifania, cucina delle feste, inverno e giochi di carte.',
+        'Il capotavola sceglie l’argomento delle domande: feste e santi, cucina, tombola e carte, canzoni e storie, inverno e casa, oppure tutti mescolati.',
+        'Le domande sono 10, se non si cambia la regola. Si possono fare anche 15 o 20.',
+        'Per rispondere ci sono 20 secondi, se non si cambia la regola. Si può scegliere 10, 30 o nessun tempo.',
         'Le domande e l’ordine delle risposte cambiano a ogni partita.',
       ] },
       { titolo: 'La domanda', passi: [
-        'La domanda e le 4 risposte compaiono sulla TV e sui telefoni.',
+        'La domanda e le 4 risposte compaiono sulla TV e sui telefoni. Il tempo comincia a scendere.',
         'Ognuno tocca la sua risposta. Non si cambia.',
-        'Quando hanno risposto tutti, la risposta giusta si scopre da sola.',
-        'Il capotavola passa alla domanda dopo.',
+        'Quando hanno risposto tutti, o quando il tempo finisce, la risposta giusta si scopre da sola.',
+        'Dopo circa 6 secondi arriva la domanda dopo. Il capotavola può andare avanti prima.',
       ], punti: [
-        'Non c’è un tempo: se qualcuno tarda, il capotavola chiude la domanda.',
+        'Con un tempo la domanda si chiude solo quando il tempo finisce o quando hanno risposto tutti. Senza tempo, se qualcuno tarda, la chiude il capotavola.',
         'Chi non ha risposto non prende punti.',
       ] },
       { titolo: 'I punti', punti: [
-        'Ogni risposta giusta vale 1 punto.',
-        'Rispondere per primi non dà punti in più.',
+        'La prima risposta giusta che arriva al tavolo vale 3 punti, la seconda 2, le altre giuste 1.',
+        'Chi risponde prima ma sbaglia non toglie i punti in più agli altri: conta l’ordine delle risposte giuste.',
         'Una risposta sbagliata non toglie punti.',
+        'Con la regola «1 punto a tutti», ogni risposta giusta vale 1 punto e la velocità non conta.',
       ] },
-      { titolo: 'Fine', punti: [
-        'Dopo l’ultima domanda vince chi ha più punti.',
-        'Se i primi sono pari, vincono insieme.',
+      { titolo: 'Spareggio', punti: [
+        'Se dopo l’ultima domanda i primi sono pari, c’è una domanda in più. Contano solo le loro risposte: gli altri rispondono per gioco.',
+        'Vince chi dà per primo la risposta giusta, e prende 1 punto in più.',
+        'Se nessuno la indovina, si fa un’altra domanda, fino a 3. Poi vincono insieme.',
+        'Senza spareggio, i primi a pari punti vincono insieme.',
+        'Se nessuno ha fatto punti, non vince nessuno.',
       ] },
     ],
     parole: [
-      ['Chiudere la domanda', 'il capotavola scopre la risposta giusta senza aspettare chi manca.'],
+      ['Chiudere la domanda', 'nelle partite senza tempo, il capotavola scopre la risposta giusta senza aspettare chi manca.'],
+      ['Spareggio', 'la domanda in più per i primi a pari punti.'],
     ],
     fonti: [WP('Quiz')],
   },
   'nomi-cose-citta': {
     chiave: 'Una parola che ha scritto anche un altro vale la metà: conviene cercare quella a cui nessuno pensa.',
-    esempio: { riga: 'Lettera M, frutta: Anna e Bruno 5 punti, Carla 10.',
+    esempio: { riga: 'Lettera M, frutta e verdura: Anna e Bruno 5 punti, Carla 10.',
       carte: [{ chi: 'Anna', segni: ['mela'] }, { chi: 'Bruno', segni: ['mela'] }, { chi: 'Carla', segni: [{ t: 'mango', on: true }] }] },
     breve: [
       { ico: 'matita', testo: 'Esce una lettera: ognuno scrive una parola per ogni categoria.' },
       { ico: 'voce', testo: 'Il primo che le ha scritte tutte dice «Finito».' },
-      { ico: 'ferma', testo: 'Gli altri si fermano e consegnano quello che hanno.' },
-      { ico: 'scopri', testo: 'Si confrontano le parole, una categoria alla volta.' },
+      { ico: 'ferma', testo: 'Gli altri hanno ancora 20 secondi per scrivere.' },
+      { ico: 'scopri', testo: 'Si leggono le parole, una categoria alla volta.' },
       { ico: 'traguardo', testo: 'Dopo l’ultima manche vince chi ha più punti.' },
     ],
     punti: [{ voci: [
@@ -1041,39 +1083,45 @@ export const GUIDE = Object.freeze({
     ] }],
     passi: [
       'Esce una lettera. Ognuno scrive una parola per ogni categoria, tutte con quella lettera.',
-      'Il primo che le ha scritte tutte dice «Finito»: gli altri si fermano e consegnano quello che hanno.',
-      'Si confrontano le parole, una categoria alla volta, e si contano i punti. Dopo l’ultima manche vince chi ha più punti.',
+      'Il primo che le ha scritte tutte dice «Finito»: gli altri hanno ancora 20 secondi.',
+      'Si leggono le parole, una categoria alla volta, e si contano i punti. Dopo l’ultima manche vince chi ha più punti.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
         'Possono giocare da 2 a 20 persone, ognuno per sé.',
-        'Si giocano 5 manche con 5 categorie: nomi, cose, città, animali, frutta.',
+        'Si giocano 5 manche con 5 categorie: nomi, cose, città, animali, frutta e verdura.',
+        'Prima di cominciare si può scegliere di giocare con 3 o 7 categorie, o con quelle di Natale.',
         'A ogni manche esce una lettera nuova. Non escono mai H, J, K, Q, W, X, Y, Z.',
       ] },
       { titolo: 'La manche', punti: [
-        'Si scrive una parola per categoria. Ogni parola comincia con la lettera uscita.',
-        'Chi le scrive tutte per primo tocca «Finito» e la manche si chiude.',
-        'Gli altri consegnano le parole che hanno già scritto.',
+        'Si scrive una parola per categoria. Ogni parola comincia con la lettera uscita e ha almeno 2 lettere.',
+        'Chi le scrive tutte per primo tocca «Finito». Da quel momento gli altri hanno 20 secondi.',
+        'Chi non trova altre parole tocca «Non so altro». Quando sono tutti a posto, la manche finisce subito.',
+        'Con la regola «Stop subito» gli altri si fermano appena uno finisce.',
         'Se nessuno riesce a finire, il capotavola ferma la manche.',
       ] },
-      { titolo: 'Il confronto', punti: [
-        'Si guarda una categoria alla volta.',
-        'Se una parola non ti convince, toccala: per te non vale.',
-        'La parola è annullata se la tocca più della metà di chi non l’ha scritta. In 2 basta l’altro giocatore.',
+      { titolo: 'La lettura', punti: [
+        'Si leggono le parole di una categoria, poi si passa alla categoria dopo.',
         'Maiuscole e accenti non contano: «Cantù» e «cantu» sono la stessa parola.',
+        'Chi non è convinto di una parola la contesta. Gli altri votano e chi l’ha scritta la difende a voce.',
+        'La parola si annulla se più della metà dei voti è contraria. In parità resta valida.',
+        'Se c’è un voto solo ed è contrario, come succede in 2, decide chi ha scritto la parola.',
+        'Due parole quasi uguali, come «mela» e «mele», valgono come la stessa se il tavolo è d’accordo.',
       ] },
       { titolo: 'I punti', punti: [
         '**10 punti** per una parola che nessun altro ha scritto.',
         '**5 punti** se un altro ha scritto la stessa parola.',
         '**20 punti** a chi in quella categoria è l’unico ad avere una parola valida.',
-        'Nessun punto per una parola mancante, annullata o con un’altra iniziale.',
+        'Nessun punto per una parola mancante, annullata, di una lettera sola o con un’altra iniziale.',
+        'Se nessuno fa punti in tutta la partita, non vince nessuno.',
       ], esempio: {
-        testo: 'Lettera M, categoria frutta. Anna e Bruno scrivono «mela», Carla scrive «mango»: Anna e Bruno prendono 5 punti, Carla 10.',
+        testo: 'Lettera M, frutta e verdura. Anna e Bruno scrivono «mela», Carla scrive «mango»: Anna e Bruno prendono 5 punti, Carla 10.',
       } },
     ],
     parole: [
-      ['Manche', 'un giro con una lettera: si scrive, si confronta, si contano i punti.'],
-      ['Finito', 'quello che dice chi ha riempito tutte le categorie: chiude la manche.'],
+      ['Manche', 'un giro con una lettera: si scrive, si leggono le parole, si contano i punti.'],
+      ['Finito', 'quello che dice chi ha riempito tutte le categorie: fa partire gli ultimi secondi.'],
+      ['Contestare', 'dire che una parola non vale: poi si vota.'],
     ],
     fonti: [WP('Nomi,_cose,_città')],
   },
@@ -1081,50 +1129,56 @@ export const GUIDE = Object.freeze({
   mimi: {
     chiave: 'Chi mima non parla e non indica oggetti. La parola la vede solo lui, sul suo telefono.',
     breve: [
-      { ico: 'persone', testo: 'Ci sono due squadre: i Gialli e gli Azzurri.' },
+      { ico: 'persone', testo: 'Si gioca in due squadre, oppure ognuno per sé.' },
       { ico: 'gioca', testo: 'Chi mima tocca «Via»: parte il tempo e vede la parola.' },
-      { ico: 'voce', testo: 'Solo la sua squadra indovina, a voce.' },
-      { ico: 'spunta', testo: 'Ogni parola indovinata vale 1 punto, e ne arriva un’altra.' },
-      { ico: 'traguardo', testo: 'Vince la squadra che indovina più parole.' },
+      { ico: 'voce', testo: 'La sua squadra indovina a voce. Ognuno per sé, indovinano tutti.' },
+      { ico: 'spunta', testo: 'Ogni parola indovinata dà punti, e ne arriva un’altra.' },
+      { ico: 'traguardo', testo: 'Vince chi ha più punti quando tutti hanno mimato.' },
     ],
+    puntiTitolo: 'I punti',
     punti: [{ voci: [
-      { nome: 'Indovinata', valore: '1' }, { nome: 'Passo', valore: '0' }, { nome: 'Rimasta a tempo scaduto', valore: '0' },
+      { nome: 'Indovinata, a squadre', valore: '1' }, { nome: 'Indovinata, ognuno per sé', valore: '1 e 1' }, { nome: 'Passo o tempo scaduto', valore: '0' },
     ] }],
+    puntiNota: 'Ognuno per sé prende 1 punto chi dice la parola e 1 chi la mima.',
     passi: [
-      'Ci sono due squadre: i Gialli e gli Azzurri. A turno uno mima e solo la sua squadra indovina, a voce.',
-      'Chi mima tocca «Via» e vede la parola. Se la squadra la indovina tocca «Indovinata» e ne arriva un’altra.',
-      'Quando il tempo scade tocca all’altra squadra. Vince la squadra che indovina più parole.',
+      'Uno mima e gli altri indovinano a voce: solo la sua squadra, oppure tutti se si gioca ognuno per sé.',
+      'Chi mima tocca «Via» e vede la parola. Quando qualcuno la indovina lo segna sul telefono e ne arriva un’altra.',
+      'Quando il tempo scade tocca a un altro. Vince chi ha più punti alla fine dei giri.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
-        'Possono giocare da 4 a 20 persone, in due squadre: i posti si alternano, uno giallo e uno azzurro.',
-        'In 4 il capotavola può cambiare le coppie prima di cominciare.',
-        'Se i giocatori sono dispari, una squadra ha una persona in più.',
-        'Le parole sono di Desco: animali, mestieri, azioni, sport e giochi, cose di casa, feste.',
+        'A squadre si gioca da 4 a 20: i Gialli e gli Azzurri si siedono alternati.',
+        'Ognuno per sé si gioca da 3 a 8. In 3 si gioca sempre così.',
+        'In 4, a squadre, il capotavola può cambiare le coppie prima di cominciare.',
+        'Prima di cominciare si scelgono anche il tempo, i giri e le parole: tutte, di Natale o per i più piccoli.',
       ] },
       { titolo: 'Il turno', passi: [
         'Chi mima tocca «Via»: parte il tempo e sul suo telefono compare la parola.',
-        'Mima senza parlare. La sua squadra dice le parole ad alta voce.',
-        'Se la squadra indovina, chi mima tocca «Indovinata»: vale 1 punto e ne arriva un’altra.',
-        'Se la parola è troppo difficile, chi mima tocca «Passo»: ne arriva un’altra, senza punto.',
-        'Quando il tempo scade il turno finisce. La parola rimasta non vale.',
+        'Mima senza parlare, e gli altri dicono le parole ad alta voce.',
+        'A squadre, quando la sua squadra indovina, tocca «Indovinata». Ognuno per sé tocca chi l’ha detta per primo.',
+        'Se la parola è troppo difficile tocca «Passo»: ne arriva un’altra, senza punto.',
+        'Quando il tempo scade il turno finisce. La parola rimasta non vale e si scopre a tutti.',
       ] },
-      { titolo: 'Non vale', punti: [
-        'Parlare, fare versi o muovere le labbra.',
-        'Indicare un oggetto nella stanza.',
-        'Scrivere lettere nell’aria.',
-        'Suggerire, se si è dell’altra squadra.',
+      { titolo: 'Che cosa vale', punti: [
+        'Chi mima decide se la parola detta è quella giusta.',
+        'Chi mima non parla, non fa versi e non muove le labbra.',
+        'Non indica gli oggetti nella stanza e non scrive lettere nell’aria.',
+        'A squadre, l’altra squadra non suggerisce.',
       ] },
       { titolo: 'Turni e fine', punti: [
-        'Le squadre mimano una volta per una. Dentro la squadra si mima a turno.',
-        'In un giro mimano tutti una volta. Se i giocatori sono dispari, nella squadra più piccola qualcuno mima una volta in più.',
-        'Finiti i giri vince la squadra con più parole. Si può finire pari.',
+        'In un giro mimano tutti una volta. A squadre si alternano una squadra e l’altra.',
+        'Se le squadre sono dispari, nella più piccola qualcuno mima una volta in più.',
+        'Finiti i giri vince chi ha più punti. Si può finire pari.',
         'Se il telefono di chi mima si spegne, il capotavola chiude il turno.',
       ] },
       { titolo: 'Usi di casa', punti: [
-        'Il mimo si gioca a voce e ogni casa ha le sue regole. Qui valgono due usi comuni.',
+        'Il mimo si gioca a voce e ogni casa ha le sue regole. Qui valgono gli usi più comuni.',
         'In un turno si fanno più parole: indovinata una, ne arriva subito un’altra.',
         'Chi mima può toccare «Passo» quante volte vuole, ma senza punto.',
+        'A squadre si può scegliere di rubare l’ultima parola: quando il tempo scade, l’altra squadra dice una sola risposta. Se è giusta prende 1 punto.',
+      ] },
+      { titolo: 'A distanza', punti: [
+        'Chi mima si deve vedere: serve una videochiamata accanto a Desco.',
       ] },
     ],
     parole: [

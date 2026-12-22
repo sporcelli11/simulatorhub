@@ -44,11 +44,11 @@ try {
   await anna.waitForResponse((r) => r.url().endsWith('/api/stato')).catch(() => {});
   await anna.waitForTimeout(300);
   assert.equal(await anna.getAttribute('.tondo-profilo', 'href'), '#/cammino', 'con gli account spenti l\'icona del profilo porta ai progressi, non ad «Accedi»');
-  await anna.click('.inizio .gioca-home');
+  await anna.click('.inizio .tutti-giochi[href="#/gioca"]');
   await anna.click('.catalogo [data-apri="briscola"]');
   await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
   await anna.waitForURL(/#\/t\/[A-Z]{5}$/);
-  assert.deepEqual(corpi.map((c) => JSON.parse(c)), [{ modo: 'amici' }]);
+  assert.deepEqual(corpi.map((c) => { const { primo, ...resto } = JSON.parse(c); return resto; }), [{ modo: 'amici' }]);   // primo: il primo tavolo di questo telefono
   await anna.goto(`${srv.url}/#/accedi`);
   await anna.waitForSelector('.pagina.conto');
   assert.match(await anna.textContent('.pagina.conto'), /Gli account arrivano presto/);
@@ -92,7 +92,7 @@ try {
   await bea.goto(srv.url);
   await bea.waitForSelector('.tondo-profilo[href="#/accedi"]');
   await foto(bea, '01-inizio-entra');
-  await bea.click('.inizio .gioca-home');
+  await bea.click('.inizio .tutti-giochi[href="#/gioca"]');
   await bea.click('.catalogo [data-apri="briscola"]');
   await bea.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
   await bea.waitForURL(/#\/accedi$/);
@@ -110,10 +110,13 @@ try {
   await bea.waitForURL(/#\/t\/[A-Z]{5}$/);
   await bea.waitForSelector('.salotto');
   const codiceBea = new URL(bea.url()).hash.slice(4);
-  // il capotavola: «Collega la TV» apre il foglio con le quattro caselle
+  // il capotavola: «Collega la TV» apre il foglio con le due strade (22/12): «Trasmetti» dove il browser sa
+  // trasmettere, e la TV con il browser con le quattro caselle
   await bea.waitForSelector('[data-act="dove"][data-val="tv"]');
   await bea.click('[data-act="dove"][data-val="tv"]');
   await bea.waitForSelector('#foglio-collega [data-form="collega-tv"]');
+  assert.equal(await bea.locator('#foglio-collega .passo-tv [data-act="cast"]').count(), 1, '«Trasmetti» nel foglio');
+  assert.equal(await bea.locator('#foglio-collega a[href="#/sulla-tv"]').count(), 1);
   await bea.fill('#collega-campo', 'mr1t');
   assert.deepEqual(await bea.$$eval('#foglio-collega .casella', (c) => c.map((x) => x.textContent)), ['M', 'R', 'T', '']);
   await bea.fill('#collega-campo', 'MRTV');
@@ -154,6 +157,47 @@ try {
   vai();
   await tv.waitForURL(new RegExp(`#/tv/${codiceBea}$`));
   await tv.waitForSelector('.tv-salotto .tv-codice');
+
+  passo('la TV con il browser (Samsung): desco.games/tv porta subito al QR, senza menu');
+  const sam = await pagina({ ...TV, userAgent: 'Mozilla/5.0 (SMART-TV; LINUX; Tizen 7.0) AppleWebKit/537.36 (KHTML, like Gecko) 94.0.4606.31/7.0 TV Safari/537.36' }, 'samsung');
+  await accesi(sam.context());
+  await sam.context().route('**/api/schermi', (r) => json(r, 201, { codice: 'KZTV', scadeTra: 600 }));
+  await sam.routeWebSocket(/\/api\/schermi\/KZTV\/ws/, (ws) => ws.send(JSON.stringify({ t: 'attesa', codice: 'KZTV', scadeTra: 590_000 })));
+  await sam.goto(`${srv.url}/tv`);
+  await sam.waitForURL(/#\/abbina$/);
+  await sam.waitForSelector('.tv-abbina .tv-codice-abbina:not(.attesa)');
+  assert.match(await sam.textContent('.tv-abbina'), /Inquadra il QR con la fotocamera del telefono/);
+  await foto(sam, '07-tv-samsung-qr');
+  await sam.goto(`${srv.url}/#/`);
+  await sam.waitForURL(/#\/abbina$/);   // anche l'Inizio, sulla TV, va al QR
+
+  passo('il telefono inquadra il QR senza un tavolo aperto: sceglie il gioco e il tavolo va sulla TV');
+  const cri = await pagina(TELEFONO, 'cri');
+  await accesi(cri.context());
+  finto.dentro = true;
+  await cri.goto(`${srv.url}/#/collega/KZTV`);
+  await cri.waitForURL(/#\/gioca$/);
+  assert.equal(await cri.evaluate(() => JSON.parse(sessionStorage.getItem('desco.tvAttesa') || '{}').schermo), 'KZTV');
+  await foto(cri, '08-qr-scegli-il-gioco');
+  await cri.click('.catalogo [data-apri="briscola"]');
+  await cri.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
+  await cri.waitForURL(/#\/t\/[A-Z]{5}$/);
+  // il telefono manda il codice della TV al tavolo appena è capotavola (il server di sviluppo non ha la TV KZTV, quindi
+  // risponde con l'errore del codice: è la prova che il messaggio è partito)
+  await cri.fill('[data-form="nome"] [name="name"]', 'Cri');
+  await cri.click('[data-form="nome"] [type="submit"]');
+  await cri.waitForFunction(() => !sessionStorage.getItem('desco.tvAttesa'), null, { timeout: 8000 });
+
+  passo('«Gioca sulla TV»: l\'invito sull\'Inizio, il tondo in alto, la guida');
+  const dan = await pagina(TELEFONO, 'dan');
+  await dan.goto(srv.url);
+  await dan.waitForSelector('.inizio .invito-tv');
+  await foto(dan, '09-inizio-invito-tv');
+  await dan.evaluate(() => document.querySelector('.invito-tv').scrollIntoView({ block: 'center' }));
+  await foto(dan, '09b-inizio-invito-tv');
+  await dan.click('.barra-inizio a[href="#/sulla-tv"]');
+  await dan.waitForSelector('.pagina.sulla-tv');
+  await dan.screenshot({ path: `${OUT}account-10-gioca-sulla-tv.png`, fullPage: true });
 
   assert.deepEqual(errori, [], 'nessun errore nelle pagine');
   console.log(`ok · schermate in ${OUT}`);

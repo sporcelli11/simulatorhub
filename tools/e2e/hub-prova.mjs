@@ -70,7 +70,7 @@ async function giro(p, dove, foto){
         if (a.guida) throw new Error(`passo ${i.conto}: il riquadro della guida copre il punto da toccare`);
         if (!a.tocco) throw new Error(`passo ${i.conto}: sotto il punto acceso non c'è niente da toccare (${a.che})`);
         await p.mouse.click(a.x, a.y);
-        if (a.campo){ await p.keyboard.type('Bruno'); await p.evaluate(() => document.activeElement?.blur()); }   // testo libero: si scrive e si esce dal campo
+        if (a.campo){ await p.keyboard.type((await p.evaluate(() => document.querySelector('.nc-lettera')?.textContent.trim().slice(0, 1))) === 'M' ? 'Marco' : 'Bruno'); await p.evaluate(() => document.activeElement?.blur()); }   // testo libero: si scrive e si esce dal campo
         await p.waitForTimeout(380);
         if ((await leggi(p)).conto !== i.conto) break;
       }
@@ -87,7 +87,7 @@ for (const id of giochi){
     const p = await ctx.newPage();
     const errori = [], prese = [];
     p.on('pageerror', (e) => errori.push(e.message));
-    p.on('console', (m) => { if (m.type() === 'error') errori.push(m.text()); });
+    p.on('console', (m) => { if (m.type() === 'error' && !/status of 503/.test(m.text())) errori.push(m.text()); });   // 503: le API senza database, nel server di sviluppo
     p.on('websocket', (ws) => prese.push(ws.url()));
     try {
       await p.goto(`${srv.url}/hub/#/gioco/${id}`);

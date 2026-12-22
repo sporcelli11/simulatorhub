@@ -97,7 +97,10 @@ async function finoInFondo(table, tels, rnd, { now = 2000 } = {}){
     }
     const tv = JSON.stringify(stateFor(table, { role: 'tv' }, { games, online: tutti(table) }));
     if (table.phase === 'partita') for (const x of segreti()) assert.ok(!tv.includes(x), 'la TV non riceve il seme né i numeri');
-    if (!mosso && table.botAt != null){ now = table.botAt; tick(table, { games, now }); }
+    // il tempo passa (un secondo a giro): suonano le sveglie del computer e dell'estrazione da sola (rules.automatica)
+    now += 1000;
+    const w = wakeAt(table, now);
+    if (w != null && (!mosso || w <= now)){ now = Math.max(now, w); tick(table, { games, now }); }
     if (++guard >= 5000){
       assert.fail(`la partita non finisce (${game}, ${guard} giri)`);
     }

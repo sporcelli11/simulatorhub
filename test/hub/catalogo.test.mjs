@@ -1,5 +1,5 @@
-// Prove del catalogo, delle regole scritte e della pagina d'inizio (PL-A): i Classici vengono sempre prima del
-// Natale in ogni data, ogni gioco ha i campi e la guida, niente parole di denaro, le scelte delle regole leggono
+// Prove del catalogo, delle regole scritte e della pagina d'inizio (PL-A): nelle feste il Natale viene prima, nel resto
+// dell'anno i Classici (richiesta di Sergio del 22/12/2026), ogni gioco ha i campi e la guida, niente parole di denaro, le scelte delle regole leggono
 // label, names, help, advanced e when con valori di riserva.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,14 +10,14 @@ import { GAMES } from '../../games/index.js';
 import { haProva } from '../../games/prove.js';
 import { seatsAllowed } from '../../packages/engine/src/match.js';
 import { optName, predefinite, classiche, riassuntoRegole, regoleCambiate, scelteTavolo, opzioniHTML, opzioniValide, regoleHTML } from '../../apps/hub/src/regole.js';
-import { menuScreen, stagioneFeste, livelloComputer, MOTTO, piuGiocati } from '../../apps/hub/src/menu.js';
+import { menuScreen, stagioneFeste, livelloComputer, MOTTO, iTuoiGiochi, FILTRI, passaFiltro } from '../../apps/hub/src/menu.js';
 import { ricordo } from '../../apps/hub/src/store.js';
 
 const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi/i;
 const testi = (o) => JSON.stringify(o);
 const parole = (t) => t.replace(/\*\*/g, '').split(/\s+/).filter(Boolean).length;
 
-test('i Classici vengono prima del Natale, e Briscola è la prima', () => {
+test('nel catalogo di base i Classici vengono prima del Natale, e Briscola è la prima', () => {
   const g = giocabili();
   const ultimoClassico = g.map((x) => x.categoria).lastIndexOf('classici');
   const primoNatale = g.findIndex((x) => x.categoria === 'natale');
@@ -27,48 +27,73 @@ test('i Classici vengono prima del Natale, e Briscola è la prima', () => {
 });
 
 for (const oggi of ['2026-12-04T10:00:00', '2026-06-15T10:00:00', '2027-01-05T10:00:00']){
-  test(`«Scegli il gioco» al ${oggi.slice(0, 10)}: «Classici» è il primo scaffale, Briscola la prima carta`, () => {
+  test(`«Scegli il gioco» al ${oggi.slice(0, 10)}: nelle feste il Natale è il primo scaffale, nel resto dell'anno i Classici`, () => {
     const { html } = menuScreen({ view: 'gioca' }, { oggi: new Date(oggi) });
-    const titoli = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map((m) => m[1].trim());
-    const iCl = titoli.findIndex((t) => /^Classici/.test(t)), iNa = titoli.findIndex((t) => /Natale/.test(t));
-    assert.ok(iCl >= 0 && iNa > iCl, titoli.join(' | '));
-    assert.ok(html.indexOf('data-game="') === html.indexOf('data-game="briscola"'), 'prima carta');
+    const feste = stagioneFeste(new Date(oggi));
+    assert.deepEqual([...html.matchAll(/data-scaffale="([^"]+)"/g)].map((m) => m[1]), feste ? ['natale', 'classici', 'tavolo'] : ['classici', 'natale', 'tavolo']);
+    assert.equal(html.match(/data-game="([^"]+)"/)[1], feste ? 'tombola' : 'briscola', 'prima carta');
     assert.ok(!DENARO.test(html));
-    assert.equal(/È tempo di feste/.test(html), stagioneFeste(new Date(oggi)));
+    assert.equal(/È tempo di feste/.test(html), feste);
   });
 }
 
-
-test('inizio (Home del 09/12, G18): il disegno, la frase che spiega, «Gioca», «Hai un codice?», i giochi in fila; niente modi', () => {
-  const oggi = new Date('2026-12-04T10:00:00');
-  const { html } = menuScreen({ view: 'inizio' }, { oggi });
-  assert.ok(!/Come giocate\?/.test(html), 'il modo non si chiede prima del gioco');
-  assert.ok(!/mano-modi|carta-modo/.test(html), 'niente mano dei modi');
-  assert.match(html, /<h1 class="titolo-schermo nome-benvenuto">Desco<\/h1>\s*<p class="motto"><span>Il tuo tavolo da gioco\.<\/span><\/p>/);
+test('inizio nelle feste (22/12): che cos\'è Desco nella testata, i primi giochi di Natale, come si gioca, gli altri, perché Desco', () => {
+  const { html } = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-22T10:00:00') });
+  assert.match(html, /<h1 class="eroe-titolo">La TV diventa il tavolo da gioco<\/h1><p class="eroe-frase">Il telefono è il tuo controller\./);
+  assert.match(html, /<p class="eroe-genere">Giochi di Natale, di carte e da tavolo<\/p>/);
   assert.equal(MOTTO, 'Il tuo tavolo da gioco.', 'il motto dell\'utente (09/12)');
-  assert.deepEqual([...html.matchAll(/<span class="(sb-tv|sb-pc|sb-tel)">/g)].map((m) => m[1]), ['sb-tv', 'sb-pc', 'sb-tel'], 'tre schermi diversi: TV, portatile, telefono');
-  for (const f of ['scena-tv.webp', 'scena-tel.webp']){ assert.ok(html.includes(`src="/${f}"`), f); assert.ok(readFileSync(new URL(`../../apps/public/${f}`, import.meta.url)).length < 40000, `${f}: una schermata vera, leggera`); }
-  assert.match(html, /class="tondo tondo-barra tondo-profilo" href="#\/cammino" aria-label="I tuoi progressi"/, 'in alto il profilo: con gli account spenti porta ai progressi');
-  assert.match(html, /class="scena-benvenuto" aria-hidden="true"/, 'il disegno della serata');
-  assert.ok(!/modi-icone|data-modo=/.test(html), 'niente icone dei modi (studio «Dove e contro chi»)');
-  assert.match(html, /class="bt gioca-home" href="#\/gioca"[^>]*>[\s\S]*?<span>Gioca<\/span>/);
-  assert.match(html, /Hai un codice\?/);
-  assert.equal((html.match(/class="casella/g) || []).length, 5, 'cinque caselle');
-  assert.match(html, /href="#\/come"/, '«?»: Come funziona, dove stanno le spiegazioni');
-  assert.match(html, /href="#\/leghe"[^>]*aria-label="Leghe tra amici"/, 'il trofeo delle Leghe in alto (scelta B del 07/12)');
-  assert.match(html, /<h2 class="striscia-titolo" id="striscia-t">I più giocati<\/h2>/);
-  assert.deepEqual([...html.matchAll(/data-apri="([^"]+)"/g)].map((m) => m[1]), ['briscola', 'scopa', 'burraco', 'scala-40', 'tressette'], 'cinque giochi; senza partite, l\'ordine del catalogo');
-  assert.deepEqual(piuGiocati({ tombola: 4, scopa: 9, cucu: 4 }).map((g) => g.id), ['scopa', 'tombola', 'cucu', 'briscola', 'burraco'], 'prima i più giocati su questo dispositivo');
-  assert.match(html, /<div class="striscia-testa"><h2[^>]*>I più giocati<\/h2>\s*<a class="tutti-giochi" href="#\/gioca" data-nav>Tutti i giochi<svg/, 'il link piccolo accanto al titolo porta alla lista completa');
-  assert.ok(html.indexOf('gioca-home') < html.indexOf('Hai un codice?') && html.indexOf('Hai un codice?') < html.indexOf('class="striscia"'), '«Gioca», il codice, poi i giochi');
-  const come = menuScreen({ view: 'come' }).html;
-  assert.match(come, /class="passi"/, 'tre passi');
-  assert.deepEqual([...come.matchAll(/<span class="passo-testo"><b>([^<]+)<\/b>/g)].map((m) => m[1]), ['Scegli il gioco', 'Con gli amici o contro il computer', 'Invita']);
-  assert.match(come, /AirPlay/, 'le domande dicono cosa fare con l’iPhone');
-  assert.match(come, /denaro/, 'la domanda sul denaro resta');
+  assert.ok(html.includes(MOTTO));
+  assert.equal((html.match(/<h1/g) || []).length, 1);
+  assert.equal((html.match(/class="bt gioca-home"/g) || []).length, 1, 'una sola azione principale');
+  assert.match(html, /class="bt gioca-home" href="#natale" data-salta="natale">[\s\S]*?<span>Gioca ora<\/span>/, 'scende alla lista dei giochi di Natale (Sergio, 22/12)');
+  assert.match(html, /href="#altri-natale" data-salta="altri-natale"><span>Altri 7 giochi di Natale<\/span>/);
+  assert.match(html, /class="btn secondario collega-home" href="#\/sulla-tv"/, 'la TV di casa è a un tocco');
+  assert.match(html, /class="btn secondario ho-codice" href="#\/entra"/, 'chi è invitato entra con il codice');
+  const posto = (x) => { const i = html.indexOf(x); assert.ok(i >= 0, x); return i; };
+  const ordine = ['class="eroe eroe-racconto eroe-feste"', 'id="natale"', 'class="come-inizio"', 'id="altri-natale"', 'class="perche"', 'data-fila="classici"', 'data-fila="tavolo"', 'class="modi-giocare"', 'class="invito-leghe" href="#/leghe"', 'class="piede-inizio"'].map(posto);
+  assert.deepEqual(ordine, [...ordine].sort((a, b) => a - b), 'l\'ordine della pagina');
+  const locandine = [...html.matchAll(/<section class="vetrina"[\s\S]*?<\/section>/g)].map((m) => m[0]).join('');
+  assert.deepEqual([...locandine.matchAll(/data-game="([^"]+)"/g)].map((m) => m[1]), giochiDi('natale').filter((g) => g.stato === 'gioca').map((g) => g.id), 'tutti i giochi di Natale, una volta sola');
+  assert.equal((locandine.match(/class="locandina /g) || []).length, 11, 'ognuno con la sua scena');
+  assert.ok(!DENARO.test(html));
 });
 
-test('inizio (voce 5): sotto il codice «Usa questo schermo come TV», un pulsante discreto che apre il tavolo come TV', () => {
+test('inizio fuori dalle feste: la stessa testata senza Natale, i Classici prima e il Natale in fondo', () => {
+  const { html } = menuScreen({ view: 'inizio' }, { oggi: new Date('2027-02-10T10:00:00') });
+  assert.match(html, /<h1 class="eroe-titolo">La TV diventa il tavolo da gioco<\/h1>/);
+  assert.match(html, /class="bt gioca-home" href="#\/gioca"[^>]*>[\s\S]*?<span>Inizia a giocare<\/span>/);
+  assert.ok(html.indexOf('data-fila="classici"') < html.indexOf('id="natale"') && !html.includes('eroe-feste'));
+});
+
+test('chi torna trova subito i suoi giochi: fuori dalle feste il pulsante è il suo più giocato, la spiegazione scende', () => {
+  assert.deepEqual(iTuoiGiochi({ tombola: 4, scopa: 9, cucu: 4 }).map((g) => g.id), ['scopa', 'tombola', 'cucu'], 'solo quelli giocati davvero, dal più giocato');
+  assert.deepEqual(iTuoiGiochi({}), [], 'alla prima visita niente fila finta');
+  try {
+    ricordo.set('desco.cammino', JSON.stringify({ giochi: { cucu: 3, briscola: 1 }, vinteGiochi: {} }));
+    const { html } = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-22T10:00:00') });
+    assert.match(html, /class="bt gioca-home" href="#natale" data-salta="natale">/, 'nelle feste il pulsante è uguale per tutti');
+    assert.match(menuScreen({ view: 'inizio' }, { oggi: new Date('2027-02-10T10:00:00') }).html, /class="bt gioca-home" href="\/cucu" data-game="cucu"[\s\S]*?<span>Gioca a Cucù<\/span>/);
+    assert.match(html, /data-fila="tuoi"[\s\S]*?I tuoi giochi/);
+    assert.ok(html.indexOf('data-fila="tavolo"') < html.indexOf('class="come-inizio"'));
+  } finally { ricordo.set('desco.cammino', null); }
+});
+
+test('la guida (#/come): i capitoli, le altre domande e un pulsante per cominciare', () => {
+  const come = menuScreen({ view: 'come' }).html;
+  assert.match(come, /<h1 class="barra-titolo">Guida<\/h1>/);
+  assert.match(come, /AirPlay/, 'le domande dicono cosa fare con l’iPhone');
+  assert.match(come, /denaro/, 'la domanda sul denaro resta');
+  assert.match(come, /href="#\/gioca"[^>]*>[\s\S]*?<span>Inizia a giocare<\/span>/);
+});
+
+test('i filtri del catalogo: ognuno trova almeno due giochi e la prima schermata segna quello scelto', () => {
+  const g = giocabili().map((x) => { const n = x.giocatori.match(/\d+/g)?.map(Number) || [1]; return { cat: x.categoria, min: Math.min(...n), max: Math.max(...n), fine: x.durata[1], solo: !!(x.computer || x.solo) }; });
+  for (const [f] of FILTRI) assert.ok(g.filter((x) => passaFiltro(f, x)).length >= 2, f);
+  assert.match(menuScreen({ view: 'gioca', f: 'soli' }).html, /data-f="soli" aria-pressed="true"/);
+  assert.match(menuScreen({ view: 'gioca', f: 'natale' }).html, /<h1 class="barra-titolo">Giochi di Natale<\/h1>/);
+});
+
+test('inizio (voce 5): in fondo «Usa questo schermo come TV», un pulsante discreto che apre il tavolo come TV', () => {
   const html = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-06T10:00:00') }).html;
   // un pulsante (non un collegamento: apre un tavolo), testo sottolineato, raggiungibile con le frecce del telecomando
   // (main.js: button.btn); un verbo e due parole (scrittura-desco: pulsanti), l'icona della TV (icons.js: lo schermo
@@ -76,18 +101,17 @@ test('inizio (voce 5): sotto il codice «Usa questo schermo come TV», un pulsan
   assert.match(html, /<button type="button" class="btn testo schermo-tavolo" data-act="schermo-tavolo"><svg[^>]*data-ico="tv"[\s\S]*?<\/svg><span>Usa questo schermo come TV<\/span><\/button>/);
   assert.equal((html.match(/data-act="schermo-tavolo"/g) || []).length, 1);
   assert.ok(html.indexOf('class="bt gioca-home"') < html.indexOf('data-act="schermo-tavolo"'), 'dopo «Gioca»: non prende il posto dell\'azione principale');
-  assert.ok(html.indexOf('data-form="codice"') < html.indexOf('data-act="schermo-tavolo"'), 'dopo «Hai un codice?»');
 });
 
-test('inizio sul telefono: sopra i giochi al massimo 25 parole; «Usa come tavolo» solo da 600 px', () => {
+test('inizio sul telefono: sopra i giochi al massimo 42 parole (erano 28 prima che la testata dicesse che cos\'è Desco); «Usa questo schermo come TV» solo da 600 px', () => {
   // menu.css: sotto i 600 px il pulsante dello schermo non si vede
   const css = readFileSync(new URL('../../apps/hub/src/menu.css', import.meta.url), 'utf8');
   assert.match(css, /@media \(max-width: 599\.98px\) \{\s*\.inizio-corpo \.schermo-tavolo \{ display: none; \}\s*\}/);
   const html = menuScreen({ view: 'inizio' }, { oggi: new Date('2026-12-06T10:00:00') }).html;
-  const telefono = html.slice(0, html.indexOf('<section class="striscia"')).replace(/<button[^>]*schermo-tavolo[\s\S]*?<\/button>/, '')
+  const telefono = html.slice(0, html.indexOf('<section class="vetrina"')).replace(/<button[^>]*schermo-tavolo[\s\S]*?<\/button>/, '')
     .replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<div class="scena-benvenuto"[\s\S]*?<\/div>/, ' ').replace(/<b class="profilo-livello"[^>]*>[^<]*<\/b>/, ' ').replace(/<p class="errore"[^>]*hidden><\/p>/g, '').replace(/<[^>]+>/g, ' ');
   const w = telefono.match(/\p{L}[\p{L}'’]*/gu) || [];
-  assert.ok(w.length <= 25, `${w.length} parole: ${w.join(' ')}`);
+  assert.ok(w.length <= 42, `${w.length} parole: ${w.join(' ')}`);
   assert.equal(w.includes('Gratis'), false, 'nessuna promessa «Gratis» sotto il marchio');
 });
 
@@ -255,7 +279,7 @@ test('informazioni come entità nel menu (14): «di solito», In arrivo', () => 
   // In arrivo: il Ramino è arrivato il 14/12/2026 e ora si gioca; senza giochi in arrivo non c'è lo scaffale né la riga
   // «in arrivo» tra i Classici (la forma dei gruppi resta in menu.js, presto(), per i prossimi)
   assert.match(menuScreen({ view: 'gioco', id: 'ramino' }).html, /data-act="scegli-modo" data-id="ramino"/);
-  const tutti = menuScreen({ view: 'giochi' }).html;
+  const tutti = menuScreen({ view: 'gioca' }).html;
   assert.ok(!/data-stato="in-arrivo"/.test(tutti) && !/data-scaffale="presto"/.test(tutti), 'nessun gioco in arrivo: niente scaffale');
   assert.ok(!/ · /.test(solo(tutti)), 'niente file di nomi separate da punti');
 });
@@ -266,7 +290,7 @@ test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora 
     ricordo.set('desco.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 60000 }]));
     const html = menuScreen({ view: 'inizio' }, { oggi }).html;
     assert.match(html, /class="chip torna" href="#\/t\/ABCDE"[^>]*aria-label="Briscola ABCDE: torna al tavolo"[^>]*>[\s\S]*?<span>Briscola<\/span><b>ABCDE<\/b>/);
-    assert.ok(html.indexOf('class="chip torna"') < html.indexOf('nome-benvenuto'), 'nella barra, prima del benvenuto');
+    assert.ok(html.indexOf('class="chip torna"') < html.indexOf('eroe-titolo'), 'nella barra, prima del benvenuto');
     ricordo.set('desco.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 7 * 3600e3 }]));
     assert.ok(!/class="chip torna"/.test(menuScreen({ view: 'inizio' }, { oggi }).html), 'un tavolo chiuso da ore non si propone');
   } finally { ricordo.set('desco.tavoli', null); }

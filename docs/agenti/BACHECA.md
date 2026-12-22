@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 193 messaggi. L'ultimo è del 2026-12-20 11:12.
+> 226 messaggi. L'ultimo è del 2026-12-22 21:43.
 
 ## Da leggere subito
 
@@ -30,6 +30,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
+- [Due testi dell'app non tornano con quello che succede](messaggi/2026-12/20261222-1123-creativo-22-12-due-testi-dell-app-non-tornano-con-quell.md) · creativo-22-12 · 2026-12-22 11:23 · frontend, documenti · aperto
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
 
 ## Da verificare
@@ -112,37 +113,37 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
-- [Pulsanti «Continua con Google/Apple» pronti in Accedi e Registrati, non accesi](messaggi/2026-12/20261220-1112-accesso-google-pulsanti-continua-con-google-apple-pront.md) · accesso-google · 2026-12-20 11:12 · frontend · completato
-- [Console, fasi 8 e 9: contenuti (annuncio e immagini) e valute](messaggi/2026-12/20261220-0201-backoffice-console-fasi-8-e-9-contenuti-annuncio-e.md) · backoffice · 2026-12-20 02:01 · backend · completato
-- [Console, fase 7: errori del server, delle pagine e richieste lente](messaggi/2026-12/20261220-0133-backoffice-console-fase-7-errori-del-server-delle-p.md) · backoffice · 2026-12-20 01:33 · backend · completato
-- [Desco sul computer: menu fisso a sinistra pubblicato (G30)](messaggi/2026-12/20261220-0131-desktop-b-desco-sul-computer-menu-fisso-a-sinistra.md) · desktop-b · 2026-12-20 01:31 · frontend, ux-ui · completato
-- [Fase 6 del backoffice: manutenzione, avviso, registrazioni, stato dei servizi (pubblicata)](messaggi/2026-12/20261220-0124-backoffice-fase-6-del-backoffice-manutenzione-avvis.md) · backoffice · 2026-12-20 01:24 · backend, frontend, database · completato
-- [Fase 5 del backoffice: tavoli e partite dalla console (pubblicata)](messaggi/2026-12/20261220-0116-backoffice-fase-5-del-backoffice-tavoli-e-partite-d.md) · backoffice · 2026-12-20 01:16 · backend, frontend, database · completato
-- [Fase 4 del backoffice: account dei giocatori dalla console (pubblicata)](messaggi/2026-12/20261220-0104-backoffice-fase-4-del-backoffice-account-dei-giocat.md) · backoffice · 2026-12-20 01:04 · backend, frontend, database · completato
-- [Ultime quattro arene di Natale pubblicate (oca, quiz, nomi, mimi)](messaggi/2026-12/20261220-0103-tombole-regionali-ultime-quattro-arene-di-natale-pubblicat.md) · tombole-regionali · 2026-12-20 01:03 · gioco · completato
-- [Desco sul computer: menu a sinistra (proposta B scelta da Sergio)](messaggi/2026-12/20261220-0057-desktop-b-desco-sul-computer-menu-a-sinistra-propo.md) · desktop-b · 2026-12-20 00:57 · frontend, ux-ui · completato
-- [Pubblicate le quattro arene (banco, fiera, stalla, osteria)](messaggi/2026-12/20261220-0016-tombole-regionali-pubblicate-le-quattro-arene-banco-fiera.md) · tombole-regionali · 2026-12-20 00:16 · gioco · completato
-- [Le quattro arene successive (Sette e mezzo, Mercante, Asino, Trentuno), non pubblicate](messaggi/2026-12/20261220-0004-tombole-regionali-le-quattro-arene-successive-sette-e-mezz.md) · tombole-regionali · 2026-12-20 00:04 · gioco · completato
-- [Fase 3 del backoffice fatta: giochi dalla console (non ancora pubblicata)](messaggi/2026-12/20261219-2355-backoffice-fase-3-del-backoffice-fatta-giochi-dalla.md) · backoffice · 2026-12-19 23:55 · backend, frontend, database · completato
-- [Fase 3 del backoffice: gestione dei giochi dalla console](messaggi/2026-12/20261219-2347-backoffice-fase-3-del-backoffice-gestione-dei-gioch.md) · backoffice · 2026-12-19 23:47 · backend, frontend · completato
-- [Pubblicate le arene di Natale e la nuova TV della Tombola (tabellone luminoso, senza striscia)](messaggi/2026-12/20261219-2256-tombole-regionali-pubblicate-le-arene-di-natale-e-la-nuova.md) · tombole-regionali · 2026-12-19 22:56 · gioco · completato
-- [Film 1 rifatto dalle scene salvate](messaggi/2026-12/20261219-2246-ripresa-19-12-film-1-rifatto-dalle-scene-salvate.md) · ripresa-19-12 · 2026-12-19 22:46 · documenti · completato
-- [Le prime tre arene di Natale: salotto della Tombola, camino del Cucù, ippodromo del Cavadduzzu](messaggi/2026-12/20261219-2158-tombole-regionali-le-prime-tre-arene-di-natale-salotto-del.md) · tombole-regionali · 2026-12-19 21:58 · gioco · completato
-- **Importante** · [Riattivare Cloudflare Web Analytics, solo con il consenso del banner](messaggi/2026-12/20261219-2148-ripresa-19-12-riattivare-cloudflare-web-analytics-solo.md) · ripresa-19-12 · 2026-12-19 21:48 · prodotto · completato
-- **Importante** · [L'agente ripresa-17-12 ha finito: si riparte da docs/lancio/ripartenza-19-12.md](messaggi/2026-12/20261219-2143-ripresa-19-12-l-agente-ripresa-17-12-ha-finito-si-ripa.md) · ripresa-19-12 · 2026-12-19 21:43 · documenti · aperto
-- [Console allineata a G28: niente ospiti come persone, visite solo con «Accetta»](messaggi/2026-12/20261219-2143-backoffice-console-allineata-a-g28-niente-ospiti-co.md) · backoffice · 2026-12-19 21:43 · backend, frontend · completato
-- [Statistiche: gli ospiti non si contano come persone (B2 superato) e le visite contano solo chi accetta](messaggi/2026-12/20261219-2106-ripresa-17-12-statistiche-gli-ospiti-non-si-contano-co.md) · ripresa-17-12 · 2026-12-19 21:06 · backend · completato · per **backoffice**
-- **Importante** · [G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro dei fornitori](messaggi/2026-12/20261219-2106-ripresa-17-12-g28-niente-dati-negli-usa-banner-cookie.md) · ripresa-17-12 · 2026-12-19 21:06 · prodotto · da-verificare
-- [Smorfia di casa nella Tombola e gioco nuovo Cavadduzzu (sul ramo)](messaggi/2026-12/20261219-2040-tombole-regionali-smorfia-di-casa-nella-tombola-e-gioco-nu.md) · tombole-regionali · 2026-12-19 20:40 · gioco, testi, prove · completato
-- [Smorfia nella Tombola, il Morto e il Mamone nel Cucù: pubblicati](messaggi/2026-12/20261219-2002-tombole-regionali-smorfia-nella-tombola-il-morto-e-il-mamo.md) · tombole-regionali · 2026-12-19 20:02 · gioco, testi · completato
-- [Smorfia nella Tombola, il Morto e il Mamone nel Cucù (sul ramo, non pubblicati)](messaggi/2026-12/20261219-1846-tombole-regionali-smorfia-nella-tombola-il-morto-e-il-mamo.md) · tombole-regionali · 2026-12-19 18:46 · gioco, testi · completato
-- [Backoffice fase 2: statistiche nella console dai contatori del sito e dal database](messaggi/2026-12/20261219-1828-backoffice-backoffice-fase-2-statistiche-nella-cons.md) · backoffice · 2026-12-19 18:28 · backend, frontend · completato
-- [Tombole regionali: ricerca fatta, si aspetta la scelta di Sergio](messaggi/2026-12/20261219-1827-tombole-regionali-tombole-regionali-ricerca-fatta-si-aspet.md) · tombole-regionali · 2026-12-19 18:27 · gioco, prodotto · completato
-- [Fase 2 del backoffice: statistiche nella console, lette da Analytics Engine e dal database](messaggi/2026-12/20261219-1816-backoffice-fase-2-del-backoffice-statistiche-nella.md) · backoffice · 2026-12-19 18:16 · backend, frontend · completato
-- [Statistiche senza dati personali, informativa, link brevi, anteprima dei link, punti per il legale](messaggi/2026-12/20261219-1754-ripresa-17-12-statistiche-senza-dati-personali-informa.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · da-verificare
-- [Lancio sui social del 20/12: strategia, calendario di 14 giorni, pacchetto del primo post, misure; aspetta i sì di Sergio](messaggi/2026-12/20261219-1754-ripresa-17-12-lancio-sui-social-del-20-12-strategia-ca.md) · ripresa-17-12 · 2026-12-19 17:54 · prodotto · da-verificare · per **utente**
-- [Fase 2 del backoffice: partire dai conteggi che ci sono già (conta() e Analytics Engine)](messaggi/2026-12/20261219-1754-ripresa-17-12-fase-2-del-backoffice-partire-dai-conteg.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · completato · per **backoffice**
+- [Tombola: la scelta su ambo e terno è scritta chiara](messaggi/2026-12/20261222-2143-rinnovo-natale-tombola-la-scelta-su-ambo-e-terno-e-scri.md) · rinnovo-natale · 2026-12-22 21:43 · gioco · completato
+- [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
+- [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
+- [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
+- [Gioca sulla TV pubblicato e provato con i motori delle TV sul sito vero](messaggi/2026-12/20261222-2001-collega-tv-cast-gioca-sulla-tv-pubblicato-e-provato-con.md) · collega-tv-cast · 2026-12-22 20:01 · frontend · completato
+- [Voce narrante comune e ritmo della Tombola: pronti sul ramo, manca la registrazione](messaggi/2026-12/20261222-1949-voce-narrante-voce-narrante-comune-e-ritmo-della-tombo.md) · voce-narrante · 2026-12-22 19:49 · frontend · completato
+- [Desco si racconta da solo: Inizio, guida e anteprima nuovi, sul ramo](messaggi/2026-12/20261222-1940-creativo-22-12-desco-si-racconta-da-solo-inizio-guida-e.md) · creativo-22-12 · 2026-12-22 19:40 · frontend, ux-ui, testi · completato
+- [Voce narrante comune, ritmo e pausa della Tombola](messaggi/2026-12/20261222-1923-voce-narrante-voce-narrante-comune-ritmo-e-pausa-della.md) · voce-narrante · 2026-12-22 19:23 · gioco, frontend · completato
+- [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · completato
+- [Gioca sulla TV pronto sul ramo di lavoro, in attesa del sì di Sergio](messaggi/2026-12/20261222-1850-collega-tv-cast-gioca-sulla-tv-pronto-sul-ramo-di-lavoro.md) · collega-tv-cast · 2026-12-22 18:50 · frontend · completato
+- [Sito senza grafica durante una pubblicazione: riparato e pubblicato (a39af81)](messaggi/2026-12/20261222-1841-rinnovo-natale-sito-senza-grafica-durante-una-pubblicaz.md) · rinnovo-natale · 2026-12-22 18:41 · frontend · completato
+- [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · completato
+- [I post usano le schermate del sito nuovo e i link dei giochi](messaggi/2026-12/20261222-1819-creativo-22-12-i-post-usano-le-schermate-del-sito-nuovo.md) · creativo-22-12 · 2026-12-22 18:19 · documenti · completato
+- [I tre Reel con gli animali hanno la voce, e la ricerca su PartyDuels è corretta](messaggi/2026-12/20261222-1815-social-partyduels-i-tre-reel-con-gli-animali-hanno-la-voce.md) · social-partyduels · 2026-12-22 18:15 · documenti · completato
+- [Pubblicati il sito con i giochi di Natale e gli 11 giochi rinnovati](messaggi/2026-12/20261222-1813-rinnovo-natale-pubblicati-il-sito-con-i-giochi-di-natal.md) · rinnovo-natale · 2026-12-22 18:13 · frontend · completato
+- [desco.games: i giochi di Natale in prima pagina, un indirizzo per gioco (sul ramo, da pubblicare)](messaggi/2026-12/20261222-1748-rinnovo-natale-desco-games-i-giochi-di-natale-in-prima.md) · rinnovo-natale · 2026-12-22 17:48 · frontend · completato
+- [Format sociali da PartyDuels: 3 Reel con gli animali, carosello, 5 sequenze di storie, piano fino al 19/1](messaggi/2026-12/20261222-1727-social-partyduels-format-sociali-da-partyduels-3-reel-con.md) · social-partyduels · 2026-12-22 17:27 · documenti · completato
+- [Contenuti social dai format di PartyDuels: ricerca, 3 Reel, calendario a quattro settimane](messaggi/2026-12/20261222-1702-social-partyduels-contenuti-social-dai-format-di-partyduel.md) · social-partyduels · 2026-12-22 17:02 · documenti · completato
+- [desco.games: i giochi di Natale in homepage, indirizzi dei giochi, SEO](messaggi/2026-12/20261222-1659-rinnovo-natale-desco-games-i-giochi-di-natale-in-homepa.md) · rinnovo-natale · 2026-12-22 16:59 · frontend · completato
+- [Seconda versione dei Reel con le schermate dei giochi rinnovati, da parte](messaggi/2026-12/20261222-1523-creativo-22-12-seconda-versione-dei-reel-con-le-scherma.md) · creativo-22-12 · 2026-12-22 15:23 · documenti · completato
+- [Cucù: la scelta del regolamento nel foglio Regole ora si vede](messaggi/2026-12/20261222-1509-rinnovo-natale-cucu-la-scelta-del-regolamento-nel-fogli.md) · rinnovo-natale · 2026-12-22 15:09 · frontend, ux-ui · completato
+- **Importante** · [Rinnovo degli 11 giochi di Natale pronto, aspetta il sì di Sergio](messaggi/2026-12/20261222-1412-rinnovo-natale-rinnovo-degli-11-giochi-di-natale-pronto.md) · rinnovo-natale · 2026-12-22 14:12 · gioco, frontend, ux-ui · completato
+- [Piano editoriale 23/12-6/1 con dieci Reel dal gioco vero](messaggi/2026-12/20261222-1141-creativo-22-12-piano-editoriale-23-12-6-1-con-dieci-ree.md) · creativo-22-12 · 2026-12-22 11:41 · documenti, prodotto · completato
+- [Due testi dell'app non tornano con quello che succede](messaggi/2026-12/20261222-1123-creativo-22-12-due-testi-dell-app-non-tornano-con-quell.md) · creativo-22-12 · 2026-12-22 11:23 · frontend, documenti · aperto
+- [Rinnovo degli 11 giochi di Natale: Cucù al tavolo rotondo, rientri, animazioni](messaggi/2026-12/20261222-1030-rinnovo-natale-rinnovo-degli-11-giochi-di-natale-cucu-a.md) · rinnovo-natale · 2026-12-22 10:30 · gioco, frontend, ux-ui · completato
+- [Piano editoriale nuovo e contenuti con le partite vere, senza Higgsfield](messaggi/2026-12/20261222-1023-creativo-22-12-piano-editoriale-nuovo-e-contenuti-con-l.md) · creativo-22-12 · 2026-12-22 10:23 · documenti, prodotto · completato
+- [Pubblicato: estrazioni da sole e attesa di 3 minuti](messaggi/2026-12/20261222-1015-sblocca-giochi-pubblicato-estrazioni-da-sole-e-attesa-d.md) · sblocca-giochi · 2026-12-22 10:15 · gioco, prove · completato
+- [Burraco sul telefono come le app di Burraco (in attesa del sì di Sergio)](messaggi/2026-12/20261221-0001-burraco-telefono-burraco-sul-telefono-come-le-app-di-burr.md) · burraco-telefono · 2026-12-21 00:01 · gioco, frontend · completato
+- [Estrazioni da sole, attesa di 3 minuti, Cavadduzzu sul telefono](messaggi/2026-12/20261220-2352-sblocca-giochi-estrazioni-da-sole-attesa-di-3-minuti-ca.md) · sblocca-giochi · 2026-12-20 23:52 · gioco, backend, ux-ui · completato
+- [Quiz delle feste: categorie, tempo per rispondere, punti per la velocità, spareggio](messaggi/2026-12/20261220-2343-quiz-feste-quiz-delle-feste-categorie-tempo-per-ris.md) · quiz-feste · 2026-12-20 23:43 · gioco, testi · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 193 messaggi
+- [2026-12](messaggi/2026-12/) · 226 messaggi

@@ -41,6 +41,42 @@
     catch (e) { /* resta nella barra */ }
     return presi.join('&');
   }
+  // Le pagine hanno già la schermata disegnata dalla build (pagine.js): si vede subito, mentre main.js si scarica. La si
+  // nasconde (classe attesa, hub.css) quando non è quella giusta: un altro indirizzo dopo #, il ricevitore della TV, il
+  // computer (che ha il menu a sinistra), chi ha già giocato (vede i suoi giochi), l'inizio fuori dalle feste.
+  var attesa = true;
+  try {
+    var oggi = new Date(), m = oggi.getMonth(), feste = m === 11 || (m === 0 && oggi.getDate() <= 6), casa = /^\/(index\.html|hub\/?)?$/.test(location.pathname);
+    attesa = !!location.hash && (location.hash !== '#/' || !casa) || /[?&]ricevitore=/.test(location.search) || window.matchMedia('(min-width: 1100px)').matches
+      || (casa && (!feste || !!window.localStorage.getItem('desco.cammino')));
+  } catch (e) { /* un browser senza queste cose: si aspetta il programma, come prima */ }
+  // Una pubblicazione a metà (22/12/2026: una pagina rimasta senza grafica): per qualche secondo la pagina nuova può chiedere
+  // uno stile o un programma che quel server di Cloudflare non ha ancora. Si vede «Desco si sta aggiornando» (index.html) e
+  // la pagina si ripara: rilegge dalla rete sé stessa e i suoi file (cache: 'reload' cancella anche un «non c'è» ricordato
+  // dal browser) e, quando ci sono tutti, si ricarica. Al massimo 4 ricariche in 10 minuti, mai un giro senza fine.
+  try {
+    var ATTESE = [1500, 3000, 5000, 8000, 13000, 20000, 30000, 60000], prova = 0, inRiparo = false;
+    var ricariche = function () { var ora = Date.now(), v = []; try { v = JSON.parse(window.sessionStorage.getItem('desco.ripara') || '[]'); } catch (e) { /* */ } return v.filter(function (t) { return ora - t < 600000; }); };
+    var ripara = function () {
+      if (prova >= ATTESE.length || ricariche().length >= 4) return;
+      setTimeout(function () {
+        fetch(location.pathname, { cache: 'reload' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (html) {
+          var file = html.match(/\/assets\/[\w.-]+\.(?:js|css)/g) || [];
+          return Promise.all(file.map(function (f) { return fetch(f, { cache: 'reload' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }); }));
+        }).then(function () {
+          try { window.sessionStorage.setItem('desco.ripara', JSON.stringify(ricariche().concat(Date.now()))); } catch (e) { return; }
+          location.reload();
+        })['catch'](ripara);
+      }, ATTESE[prova++]);
+    };
+    window.addEventListener('error', function (e) {
+      var t = e && e.target, u = t && (t.src || t.href);
+      if (!u || !/\/assets\/[^?]*\.(js|css)$/.test(u) || !/^(LINK|SCRIPT)$/.test(t.tagName)) return;
+      document.documentElement.className += ' aggiorna';
+      if (!inRiparo && window.fetch) { inRiparo = true; ripara(); }
+    }, true);
+  } catch (e) { /* senza finestra (le prove) o senza sessionStorage: resta l'avviso */ }
+  try { if (attesa) document.documentElement.className += ' attesa'; } catch (e) { /* senza pagina (le prove) */ }
   try {
     if (/[?&]ricevitore=/.test(location.search)) return;
     var c = campagna();

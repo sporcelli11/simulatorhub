@@ -140,10 +140,10 @@ for (const id of Object.keys(SEATS)){
       else assert.match(tavolo, /con-prese[\s\S]*<details class="dettagli" open>[\s\S]*<table[\s\S]*class="prese prese-tv/);
       assert.equal((fin.match(/<table/g) || []).length, id === 'scopa' ? 0 : 1, 'una tabella al più sullo schermo');
     } else if (fine.includes('class="dettagli"')){
-      assert.match(fine, /<div class="fine due( con-prese)?"><h2 class="fine-titolo">[\s\S]*?<\/h2><div class="fine-colonne"><div class="fine-col">/);
+      assert.match(fine, /<div class="fine due( con-prese)?">(?:<div class="fine-festa" aria-hidden="true">[\s\S]*?<\/div>)?<h2 class="fine-titolo">[\s\S]*?<\/h2><div class="fine-colonne"><div class="fine-col">/);
       const destra = fine.slice(fine.indexOf('fine-col-dettagli'));
       assert.equal((fine.match(/<details class="dettagli" open>/g) || []).length, (destra.match(/<details class="dettagli" open>/g) || []).length);
-    } else assert.match(fine, /<div class="fine">(?:<p class="fine-figura">[\s\S]*?<\/p>)?<h2 class="fine-titolo">/);
+    } else assert.match(fine, /<div class="fine">(?:<div class="fine-festa" aria-hidden="true">[\s\S]*?<\/div>)?(?:<p class="fine-figura">[\s\S]*?<\/p>)?<h2 class="fine-titolo">/);
   });
 }
 

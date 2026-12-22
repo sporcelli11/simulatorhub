@@ -123,6 +123,8 @@
 03-partita#cb3c2e8e,Partita · telefono,etichetta,TV scollegata,,
 03-partita#ce7112ac,Partita · telefono,pulsante,Ricollega,,pulsante: al massimo 2 parole
 03-partita#e339736d,Partita · telefono,voce per lettore di schermo,Manda una reazione,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#585ea6f3,Partita · telefono,etichetta,Riprendi i numeri,,
+03-partita#3076384c,Partita · telefono,frase,Metti in pausa i numeri,,
 03-partita#be310620,Partita · telefono,voce per lettore di schermo,TV collegata: scollega o torna alla scelta del gioco,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#d853370d,Partita · telefono,voce per lettore di schermo,Controlla la partita,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#ac812b18,Partita · telefono,pulsante,Controlla,,pulsante: al massimo 2 parole
@@ -138,13 +140,16 @@
 03-partita#0543f9bb,Partita · telefono,etichetta,Decide il capotavola,,
 03-partita#1a5449a7,Partita · telefono,frase,Entri alla prossima mano.,,
 03-partita#86de891c,Partita · telefono,etichetta,Ultima presa,,
-03-partita#751069f4,Partita · telefono,voce per lettore di schermo,Secondi per la mossa,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#99d72c7f,Partita · telefono,etichetta,hidden,,DA CONTROLLARE: forse non è un testo che si vede
+03-partita#4a58fbf7,Partita · telefono,frase,Secondi prima che giochi il computer,,
+03-partita#751069f4,Partita · telefono,frase,Secondi per la mossa,,
 03-partita#08ccecb3,Partita · telefono,etichetta,Continua,,
-03-partita#61faf208,Partita · telefono,titolo,Mazzo sigillato,,titolo: al massimo 3 parole | compare 2 volte
+03-partita#61faf208,Partita · telefono,titolo,Mazzo sigillato,,titolo: al massimo 3 parole
 03-partita#280600be,Partita · telefono,voce per lettore di schermo,Fine della partita,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 03-partita#b35bced2,Partita · telefono,voce per lettore di schermo,Menu del tavolo {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.code | si sente, non si vede: parole intere, niente sigle"
 03-partita#a1731d73,Partita · telefono,voce per lettore di schermo,Il tavolo,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#e00291a1,Partita · telefono,voce per lettore di schermo,Le tue carte,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#5c16d042,Partita · telefono,frase,I numeri sono in pausa,,
 03-partita#f204afcc,Partita · telefono,voce per lettore di schermo,La partita,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#6a7b17bf,Partita · «Le prese»,pulsante,Le prese,,pulsante: al massimo 2 parole | compare 2 volte
 03-partita#b392a52f,Partita · «Le prese»,etichetta,fanno punto,,
@@ -165,3 +170,4 @@
 03-partita#28040ab7,Partita · TV,etichetta,Impronta,,
 03-partita#a29bf1d6,Partita · TV,etichetta,impronta del mazzo {1},,"Lascia {1}: il programma ci mette un valore. {1} = [...c.replace(' ', '')].join(' ')"
 03-partita#e9891cde,Partita · TV,etichetta,Tavolo,,
+03-partita#77b70c3e,Partita · TV,etichetta,Pausa,,

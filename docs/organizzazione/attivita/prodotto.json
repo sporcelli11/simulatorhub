@@ -18,6 +18,20 @@
     {
       "ruolo": "Responsabile di infrastruttura, sicurezza e monitoraggio",
       "competenze": "Dominio e DNS, limiti e costi di Cloudflare, intestazioni di sicurezza, limiti di frequenza, log, controllo del sito, procedura per i guasti"
+    },
+    {
+      "id": "PRD-33",
+      "titolo": "Giochi di Natale: ritocchi alle schermate con tanti giocatori",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-10",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-26"
+      ],
+      "risultato": "docs/gaming-hub/rinnovo/qa-esperienza.md",
+      "nota": "P2. Nomi tagliati in 8 sui telefoni (Asino, Trentuno), scritte piccole in 20 sulla TV (Cucù), etichette che coprono per un secondo un numero. È finita quando in 8 e in 20 ogni nome si legge a 360 px e dal divano."
     }
   ],
   "attivita": [
@@ -349,6 +363,116 @@
       "dipende": [],
       "risultato": "services/table/src/durable.js",
       "nota": "Pubblicata il 15/12 dopo l'incidente delle 100.000 scritture. La sua prova (test/table/sveglia.test.mjs) è verde il 17/12. In produzione non è stata misurata da PRD."
+    },
+    {
+      "id": "PRD-25",
+      "titolo": "Rinnovo dei giochi di Natale: Cucù rotondo con il Morto e gli altri dieci giochi",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "attesa-approvazione",
+      "scadenza": "2026-12-24",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [],
+      "risultato": "docs/gaming-hub/rinnovo/rapporto.md",
+      "nota": "Pronto sul ramo claude/project-thread-0xr3md. È finito quando Sergio ha visto le schermate e ha detto sì alla pubblicazione, e il sito è aggiornato con le prove verdi."
+    },
+    {
+      "id": "PRD-26",
+      "titolo": "Provare i giochi di Natale rinnovati su telefoni, TV e iPhone veri",
+      "fase": "lancio",
+      "priorita": "alta",
+      "stato": "da-fare",
+      "scadenza": "2026-12-27",
+      "chi": "Responsabile delle prove",
+      "dipende": [
+        "PRD-25"
+      ],
+      "risultato": "",
+      "nota": "P0. È finito quando ognuno degli 11 giochi ha una partita intera con la TV di casa e almeno tre telefoni, uno iPhone, e i difetti trovati sono scritti."
+    },
+    {
+      "id": "PRD-27",
+      "titolo": "TV pulita durante la partita: impronta e codice del tavolo (UX-4)",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-10",
+      "chi": "Responsabile di prodotto",
+      "dipende": [
+        "PRD-25"
+      ],
+      "risultato": "docs/gaming-hub/rinnovo/decisioni.md",
+      "nota": "P1, rimandata. Decide Sergio con le schermate: l’impronta è una garanzia voluta (G13). È finita quando in partita la TV mostra solo il gioco e l’impronta si trova in due tocchi."
+    },
+    {
+      "id": "PRD-28",
+      "titolo": "Suoni sulla TV per carta, vita persa e vittoria (UX-9)",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-10",
+      "chi": "Responsabile di prodotto",
+      "dipende": [
+        "PRD-25"
+      ],
+      "risultato": "docs/gaming-hub/rinnovo/decisioni.md",
+      "nota": "P1, rimandata: li sceglie Sergio ascoltandoli. È finita quando i suoni sono originali, si spengono con un tocco e ogni suono ha anche un segno che si vede."
+    },
+    {
+      "id": "PRD-29",
+      "titolo": "Cucù: il mazziere bussa, il Mamone dichiarato (CUC-5, CUC-9)",
+      "fase": "dopo",
+      "priorita": "bassa",
+      "stato": "da-fare",
+      "scadenza": "2027-01-31",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-26"
+      ],
+      "risultato": "docs/gaming-hub/rinnovo/giochi/cucu.md",
+      "nota": "P2. Prima si gioca con persone vere e si rilegge la fonte del Mamone. È finita quando la regola ha la fonte riletta e la sua prova."
+    },
+    {
+      "id": "PRD-30",
+      "titolo": "Squadre scelte dai giocatori prima del via (MIM-6, Quiz a squadre)",
+      "fase": "dopo",
+      "priorita": "media",
+      "stato": "da-fare",
+      "scadenza": "2027-01-31",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-26"
+      ],
+      "risultato": "docs/gaming-hub/rinnovo/decisioni.md",
+      "nota": "P2. Riguarda il salotto di tutti i giochi. È finita quando si scelgono le squadre in due tocchi e Mimi e Quiz le usano."
+    },
+    {
+      "id": "PRD-31",
+      "titolo": "Asino: spingere una carta e partita lunga A-S-I-N-O (ASI-3, ASI-5)",
+      "fase": "dopo",
+      "priorita": "bassa",
+      "stato": "da-fare",
+      "scadenza": "2027-01-31",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-26"
+      ],
+      "risultato": "docs/gaming-hub/rinnovo/giochi/asino.md",
+      "nota": "P2. È finita quando la carta alzata da chi dà non rivela niente nei dati e la partita lunga ha le sue prove."
+    },
+    {
+      "id": "PRD-32",
+      "titolo": "Oca con le prove, Mercante a scatola chiusa, parola della manche (OCA-6, MER-6, NOM-6)",
+      "fase": "futuro",
+      "priorita": "bassa",
+      "stato": "da-fare",
+      "scadenza": "2027-02-28",
+      "chi": "Architetto e sviluppatore",
+      "dipende": [
+        "PRD-26"
+      ],
+      "risultato": "docs/gaming-hub/rinnovo/decisioni.md",
+      "nota": "P3. Modi nuovi da decidere dopo aver visto giocare quelli di adesso."
     }
   ]
 }

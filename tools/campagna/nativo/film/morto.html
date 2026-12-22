@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script><base href="/"></head><body><script type="module">
+import * as S from './scena.js';
+const { THREE, ORO, lerp, io, back, seg, suono, blocco } = S;
+// «Non rispondere al Nonno.»: il gioco del morto di Bari. Il Nonno è fuori, chiama Marta, Marta risponde.
+const f = await S.film('cucu-morto'); await S.pronto();
+const tvs = f.schermo('tv', 2600), n = f.schermo('tel0', 1100), m = f.schermo('tel2', 1100), frasi = f.schermo('tv', 3200);
+const M = S.mondo({ col: ['#3a4a8c', '#1f2a5c', '#0a0f26'], particelle: 'neve', quante: 60, lampada: '#FFB45e' });
+const tv = S.tv(tvs, '#ff9d4a'), nonno = S.telefono(n), marta = S.telefono(m), frase = S.lente(frasi, 478, 365, 643, 149, 2.72, .1);
+const aura = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshBasicMaterial({ map: S.macchia('#9fd8ff'), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); aura.position.z = -.08; nonno.g.add(aura);
+const CH = 4.55, AP = 8.7, RI = 10.35, TORNA = 11.2, BARI = 14.7, FINE = 17.1;
+const SC = CH - 1.15;                                              // il Nonno apre «Chiama qualcuno», poi tocca Marta
+const ora = S.orologio([[0, 21.4], [SC - .3, 23.1], [SC, f.t('apre') + .27], [CH - .25, f.t('chiama') - .05], [CH, f.t('chiama') + .27], [CH + .3, 25.1], [CH + 2.6, 26.5], [RI - .4, f.t('risponde')], [RI, f.t('risponde') + .27], [TORNA - .05, 28.72], [TORNA + .05, 28.76], [TORNA + 1.1, 29.6], [20, 29.9]]);
+blocco([[['Non']], [['rispondere']], [['al'], ['Nonno.', ORO]]], { y: 1.5, misura: .54, da: -.2, a: 1.75, z: 1.6 });
+blocco([[['È'], ['fuori.']], [['Ma'], ['può'], ['parlare.', ORO]]], { y: 1.72, misura: .43, da: 1.95, a: CH - .2, z: 1.6 });
+blocco([[['Marta'], ['ha']], [['una'], ['carta'], ['buona.', ORO]]], { y: 1.75, misura: .4, da: CH + 2.3, a: AP - .45, z: 1.6 });
+blocco([[['Marta,'], ['no.', ORO]]], { y: 1.72, misura: .5, da: AP - .3, a: RI - .15, z: 1.6 });
+blocco([[['Ha']], [['risposto.', ORO]]], { y: 1.72, misura: .52, da: RI + .1, a: TORNA + .75, z: 1.6 });
+blocco([[['Si'], ['prende']], [['vita'], ['e'], ['carta.', ORO]]], { y: 1.75, misura: .48, da: TORNA + .9, a: BARI - .1, z: 1.6 });
+blocco([[['A'], ['Bari']], [['si'], ['gioca'], ['così.', ORO]]], { y: 1.72, misura: .46, da: BARI, a: FINE - .3, z: 1.6 });
+suono(0, 'musica', { stile: 'sospeso', bpm: 104, fino: TORNA, buchi: [[RI - .45, TORNA]] }); suono(0, 'musica', { stile: 'tarantella', bpm: 152, t: TORNA, fino: FINE, piena: .8 });
+suono(.1, 'spettro', {}); suono(CH, 'tocco'); suono(CH + .15, 'spettro', { vol: 1.3 }); suono(SC, 'tocco'); suono(RI, 'tocco'); suono(RI - .4, 'cuore'); suono(RI + .15, 'cuore'); suono(TORNA, 'cucu'); suono(TORNA, 'arrivo', { f: 587 }); suono(TORNA + .15, 'spettro', { vol: 1.4 });
+suono(1.75, 'fruscio', { d: .4, f0: 600, f1: 2200, vol: .16 }); suono(CH + 2, 'fruscio', { d: .5, f0: 2200, f1: 600, vol: .16 }); suono(FINE, 'fine');
+M.batti([.05, CH, TORNA, BARI]); const cori = S.scoppio(TORNA + .1, -.9, .1, 70);
+S.pagina((t) => {
+  const g = ora(t); tvs.a(g); n.a(g); m.a(g); frasi.a(26);
+  S.macchina(t, [[0, 0, 0, 11.6], [1.8, 0, 0, 10.8], [CH, 0, 0, 10.9], [RI - .5, 0, 0, 10.7], [RI, 0, 0, 10.1], [TORNA + .2, 0, 0, 11], [FINE, 0, 0, 10.5]], [CH, TORNA]);
+  // la TV: dietro il Nonno, poi al centro quando chiama e quando torna
+  const chi = io(seg(t, CH + .05, CH + .5)), via = io(seg(t, CH + 2.0, CH + 2.45)), torna = io(seg(t, RI + .1, RI + .55)), davanti = Math.max(chi * (1 - via), torna);
+  tv.piede.visible = false; tv.g.position.set(0, lerp(lerp(5, .3, io(seg(t, CH - .1, CH + .4))), .22, davanti), lerp(-.5, 0, davanti)); tv.g.rotation.set(.02, Math.sin(t * .7) * .04, 0); tv.g.scale.setScalar(lerp(1.1, 1.14, davanti)); tv.g.visible = t > CH - .1 && !(t > CH + 2.45 && t < RI + .1);
+  // il telefono del Nonno, con la sua luce da fantasma
+  const p1 = io(seg(t, 1.6, 2.1)), p2 = chi, via2 = io(seg(t, CH + 1.95, CH + 2.4)), tor = back(seg(t, TORNA + .35, TORNA + .85)), scende = Math.max(0, via2);
+  nonno.g.visible = t < CH + 2.4 || t > TORNA + .3; const galleggia = Math.sin(t * 1.9) * .05;
+  if (t < TORNA) nonno.g.position.set(0, lerp(lerp(-1.3, -.62, p1), -2.35, p2) - scende * 5 + galleggia, 1.2); else nonno.g.position.set(-.72, lerp(-6, -2.0, tor) + galleggia * .5, 1);
+  nonno.g.rotation.set(-.06, Math.sin(t * .8) * .09, t < TORNA ? Math.sin(t * 1.3) * .02 : .05); nonno.g.scale.setScalar(t < TORNA ? lerp(lerp(4.1, 3.9, p1), 3.6, p2) : 3.1); aura.material.opacity = t < TORNA ? .55 + .2 * Math.sin(t * 3) : 0;
+  // la frase del fantasma, presa dalla TV e ingrandita
+  const fr = back(seg(t, CH + .42, CH + .75)) * (1 - io(seg(t, CH + 1.95, CH + 2.1))); frase.g.position.set(0, 1.78, 1.5); frase.g.scale.setScalar(Math.max(.001, fr)); frase.g.rotation.z = Math.sin(t * 3) * .02; frase.forza(fr > .01 ? 1 : 0);
+  // il telefono di Marta
+  const su = back(seg(t, CH + 2.05, CH + 2.6)), giu = io(seg(t, RI + .1, RI + .5)); marta.g.visible = su > 0;
+  if (t < TORNA) marta.g.position.set(0, lerp(-6, -.85, su) - giu * 6, 1.2); else marta.g.position.set(.72, lerp(-6, -2.0, back(seg(t, TORNA + .5, TORNA + 1))), .95);
+  marta.g.rotation.set(-.05, Math.sin(t * .9) * .05, t < TORNA ? 0 : -.05); marta.g.scale.setScalar(t < TORNA ? 4.3 + io(seg(t, AP - .3, RI)) * .3 : 3.1);
+  if (t < SC + .5) S.dito(nonno, t, SC, f.ev('apre')); else S.dito(nonno, t, CH, f.ev('chiama')); S.dito(marta, t, RI, f.ev('risponde'));
+  cori(t); M.muovi(t); S.lampi(t, [TORNA], .35); S.chiudi(t, FINE);
+}, FINE + 2.8);
+</script></body></html>

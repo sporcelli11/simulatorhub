@@ -8,8 +8,11 @@
 // Uso: node tools/e2e/hub-giochi.mjs [id ...]   (senza id: tutti i giochi accesi). Schermate in tools/e2e/out/giochi-*.
 // FILM=n: una schermata della TV ogni n mosse (film-<id>-NN.png); nel film niente abbandono né patta d'accordo, così la
 // partita arriva in fondo. MOVES=n: quante mosse (24). POSTI=n: quanti posti. DURATA=ms: tetto per partita (8 minuti).
+// FERMI=1: le persone non toccano niente e va avanti il tavolo (la Tombola, il Cavadduzzu).
+// OUT=cartella: dove vanno le schermate. FILM_TEL=1: nel film anche il telefono di Anna.
 // Telefoni in WebKit come un iPhone e TV in un Chromium vecchio: lib/motori.mjs (WEBKIT, TV_CHROMIUM, TV_SCHERMO).
 import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { CATALOG, gameInfo } from '../../games/catalog.js';
 import { GAMES } from '../../games/index.js';
@@ -20,14 +23,16 @@ let pw;
 try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium, devices } = pw;
 const { WebSocket } = await import('ws');   // il WebSocket di Node passerebbe dal proxy dell'ambiente
-const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+// OUT=cartella: le schermate vanno lì e non nel repository (più agenti che guardano giochi diversi insieme)
+const OUT = process.env.OUT ? `${process.env.OUT.replace(/\/$/, '')}/` : new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+mkdirSync(OUT, { recursive: true });
 const MOVES = Number(process.env.MOVES) || 24;
 // azioni che non sono mosse: navigazione, trasmissione, menu «⋯», fogli del tavolo, uscita (contratto §9.1)
 const NAV = new Set(['cast', 'ferma-tv', 'foglio-tv', 'tv-salotto', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via',
   'menu-tavolo', 'regole', 'esci', 'interrompi', 'condividi', 'conferma', 'conferma-si', 'regole-classiche', 'posti', 'livello',
-  'cambia-gioco', 'cambia-nome', 'invita', 'foglio-computer', 'bot-livello', 'dove', 'regole-tavolo', 'ho-capito', 'rivedi-aiuti', 'prese', 'continua',
+  'cambia-gioco', 'cambia-nome', 'invita', 'foglio-computer', 'bot-livello', 'regolamento', 'dove', 'regole-tavolo', 'ho-capito', 'rivedi-aiuti', 'prese', 'continua',
   'reazioni', 'reazione']);   // G14: le reazioni aprono un foglio o mandano una frase, non sono mosse
-const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
+const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Giulia', 'Ivana', 'Luca', 'Marta', 'Nico', 'Olga'];
 
 /** Quante persone e quanti computer: due persone se si può, poi computer fino a un numero di posti valido. */
 function seatsFor(id){
@@ -36,7 +41,7 @@ function seatsFor(id){
   const n = allowed.find((k) => k >= 2) ?? allowed[0];
   const four = allowed.includes(4) && bot ? 4 : n; // dove c'è il computer si prova la tavola piena a quattro
   const voluti = Number(process.env.POSTI) || 0;    // POSTI=n: un altro numero di posti, se il gioco lo ammette
-  const total = voluti && allowed.includes(voluti) && (bot || voluti === 2) ? voluti : bot ? Math.max(four, 2) : Math.max(n, 2);
+  const total = voluti && allowed.includes(voluti) && (bot || voluti <= NAMES.length) ? voluti : bot ? Math.max(four, 2) : Math.max(n, 2);
   const humans = bot ? 2 : total;
   return { humans, bots: total - humans };
 }
@@ -50,6 +55,32 @@ const seduti = (p) => p.locator(SEDUTI).count();
 /** Siede un computer: «Computer» sul primo posto vuoto (studio «Dove e contro chi»). */
 async function aggiungiComputer(p, livello){
   await p.locator(`.posto-riga.libero [data-act="bot"][data-val="${livello}"]:visible`).first().click();
+}
+
+// nel film di Nomi, cose, città si scrivono parole vere, sennò la TV mostrava solo «Nessuna parola»
+const PAROLE = { B: ['Bianca Bruno Barbara Beatrice Bice', 'bussola borsa bicchiere botte bambola', 'Bari Bologna Bergamo Brindisi Biella', 'balena bue bruco beccaccia bisonte', 'banana barbabietola basilico bietola broccoli'],
+  C: ['Carla Carlo Chiara Ciro Clara', 'chiave cuscino candela cappello corda', 'Como Catania Cagliari Cuneo Caserta', 'cane cervo coniglio cavallo cigno', 'carota cavolo ciliegia cipolla carciofo'],
+  M: ['Marta Marco Maria Mario Mirko', 'martello mela matita maglia mazzo', 'Milano Matera Modena Mantova Messina', 'mucca mosca marmotta merlo mulo', 'mela melone mirtillo menta mandarino'],
+  P: ['Paola Paolo Piero Pia Patrizia', 'pentola porta penna palla piatto', 'Palermo Pisa Parma Potenza Perugia', 'pecora picchio polpo panda pavone', 'pera pesca prugna patata pomodoro'],
+  S: ['Sara Silvia Stefano Sandro Sofia', 'sedia scopa scala sapone sciarpa', 'Siena Salerno Sassari Savona Siracusa', 'scimmia serpente squalo struzzo salmone', 'susina sedano spinaci scarola salvia'],
+  T: ['Teresa Tommaso Tina Tullio Tea', 'tavolo tappeto tazza telo timbro', 'Torino Trento Trieste Taranto Treviso', 'tigre topo talpa tartaruga tacchino', 'timo tartufo topinambur tamarindo trevisana'],
+  F: ['Franco Franca Fabio Flavia Furio', 'forchetta fionda fiasco filo fazzoletto', 'Firenze Ferrara Foggia Forlì Fermo', 'foca formica falco faina fagiano', 'fragola fico finocchio fava fagiolo'],
+  G: ['Giulia Gianni Gina Guido Greta', 'gomma guanto gonna gabbia giacca', 'Genova Gorizia Grosseto Gela Gallipoli', 'gatto gallo giraffa gufo ghiro', 'ginepro giuggiola gelso grano gombo'],
+  L: ['Luca Laura Lucia Leo Livia', 'lampada libro lenzuolo lima letto', 'Lecce Lucca Livorno Latina Lodi', 'lupo leone lepre lince lontra', 'limone lattuga lampone lenticchia litchi'],
+  R: ['Rosa Rita Renzo Remo Roberta', 'ruota righello rete rasoio racchetta', 'Roma Rimini Ravenna Ragusa Rieti', 'rana riccio rondine ragno ratto', 'rapa ribes ravanello rucola rosmarino'],
+  A: ['Anna Aldo Ada Andrea Aurora', 'ago anello armadio ancora aquilone', 'Ancona Asti Arezzo Aosta Agrigento', 'asino ape anatra aquila alce', 'arancia albicocca aglio asparago ananas'],
+  I: ['Ivana Ivo Ida Irene Igor', 'imbuto incudine inchiostro interruttore insegna', 'Imola Ischia Isernia Imperia Ivrea', 'iguana istrice ippopotamo iena ibis', 'indivia insalata ippocastano iceberg incenso'],
+  N: ['Nina Nico Nadia Nino Nora', 'nastro nave nota nido nacchera', 'Napoli Novara Nuoro Nola Noto', 'narvalo nandu nibbio nutria nasello', 'nespola noce nocciola navone nettarina'],
+  O: ['Olga Oscar Ornella Omar Oreste', 'ombrello orologio oblò orecchino oliera', 'Oristano Orvieto Otranto Ostia Orte', 'oca orso otaria orata ostrica', 'oliva ortica origano okra ocra'],
+  V: ['Vito Vera Valeria Vanni Viola', 'vaso valigia vite ventaglio violino', 'Venezia Verona Vicenza Varese Viterbo', 'volpe vipera vespa vitello verme', 'verza vaniglia valeriana verbena visciola'] };
+async function scriviParole(p, i){
+  const campi = p.locator('.nc-campo input[data-campo]:not([readonly])');
+  for (let c = 0; c < await campi.count(); c++){
+    const campo = campi.nth(c), lettera = (await campo.getAttribute('placeholder', { timeout: 800 }).catch(() => ''))?.[0];
+    if (!PAROLE[lettera] || await campo.inputValue().catch(() => 'x')) continue;
+    if ((i + c) % 6 === 5) continue;   // a qualcuno una casella resta vuota, come dal vivo
+    await campo.fill(PAROLE[lettera][c]?.split(' ')[i % 5] || '', { timeout: 1500 }).catch(() => {});
+  }
 }
 
 const wanted = process.argv.slice(2);
@@ -106,16 +137,27 @@ async function runGame(id){
     }
     await a.waitForSelector('[data-act="via"]:not([disabled])');
     await a.click('[data-act="via"]');
-    await a.waitForSelector('.tel-tavolo', { timeout: 10000 });
+    await a.waitForSelector('.tel', { timeout: 10000 });
     await tv.waitForSelector('.tv-tavolo', { timeout: 10000 });
     let moves = 0, idle = 0, tvPrima = '';
+    // la Tombola e il Mercante vanno avanti da soli (rules.automatica): lì una mossa del tavolo vale come una mossa,
+    // sennò la Tombola, dove nessuno tocca niente, risultava ferma. La conta la TV che cambia
+    const daSolo = !!GAMES[id].rules.automatica;
     const scade = Date.now() + DURATA;
     /** Il tavolo della TV come testo e disegno: se cambia, la partita va avanti anche senza tocchi (i computer giocano,
      *  il tavolo fa passare il turno): l'Oca con le due persone nel pozzo e in prigione si fermava per caso. */
     const tvOra = () => tv.evaluate(() => (document.querySelector('.tv-tavolo')?.innerHTML || '') + (document.querySelector('.tv-momento')?.textContent || '')).catch(() => '');
+    // FILM_TEL=1: con ogni fotogramma della TV anche il telefono di Anna (film-<gioco>-NN-tel.png): da qui si scelgono le
+    // schermate vere della pagina del gioco e dell'Inizio (tools/e2e/foto-sito.mjs)
+    const fotogramma = async () => {
+      const nome = `${OUT}film-${id}-${String(moves / FILM).padStart(2, '0')}`;
+      await tv.screenshot({ path: `${nome}.png` });
+      if (process.env.FILM_TEL) await a.screenshot({ path: `${nome}-tel.png` });
+    };
     while (moves < MOVES && idle < 120 && Date.now() < scade && !(await tv.locator('.tv-fine').count())){
       let did = false;
-      for (const p of players){
+      for (const p of process.env.FERMI ? [] : players){
+        if (FILM && id === 'nomi-cose-citta') await scriviParole(p, players.indexOf(p));
         const next = p.locator('[data-act="avanti"]');
         if (await next.count()){ await next.first().click().catch(() => {}); did = true; continue; }
         // le carte in mano; nei giochi da tavolo (Dama, Scacchi, Backgammon) si toccano le caselle del tavolo che hanno una mossa
@@ -151,11 +193,13 @@ async function runGame(id){
             if (na) await accesi.nth(Math.floor(Math.random() * na)).click().catch(() => {});
           }
         } else {
-          await buttons[Math.floor(Math.random() * buttons.length)].click({ timeout: 3000 }).catch(() => {});
+          const b = buttons[Math.floor(Math.random() * buttons.length)], due = await b.getAttribute('data-act').catch(() => '') === 'bussa';
+          await b.click({ timeout: 3000 }).catch(() => {});
+          if (due) await p.locator('[data-act="bussa"]').first().click({ timeout: 1000 }).catch(() => {});   // nel Trentuno si bussa con due colpi
         }
         moves++; did = true;
         // FILM=n: una schermata della TV ogni n mosse (film-<gioco>-NN.png), per guardare la regia nelle varie fasi
-        if (FILM && moves % FILM === 0){ await tv.waitForTimeout(FILM_ATTESA); await tv.screenshot({ path: `${OUT}film-${id}-${String(moves / FILM).padStart(2, '0')}.png` }); }
+        if (FILM && moves % FILM === 0){ await tv.waitForTimeout(FILM_ATTESA); await fotogramma(); }
         if (moves === Math.floor(MOVES / 2)){
           await p.waitForTimeout(500);
           await p.screenshot({ path: `${OUT}giochi-${id}-telefono.png` });
@@ -163,8 +207,17 @@ async function runGame(id){
         }
       }
       const ora = did ? '' : await tvOra();
-      idle = did || ora !== tvPrima ? 0 : idle + 1;
+      const cambiata = !did && ora !== tvPrima;
+      idle = did || cambiata ? 0 : idle + 1;
       if (!did) tvPrima = ora;
+      if (daSolo && cambiata){
+        moves++;
+        if (FILM && moves % FILM === 0){ await tv.waitForTimeout(FILM_ATTESA); await fotogramma(); }
+        if (moves === Math.floor(MOVES / 2)){
+          await a.screenshot({ path: `${OUT}giochi-${id}-telefono.png` });
+          await tv.screenshot({ path: `${OUT}giochi-${id}-tv.png` });
+        }
+      }
       await a.waitForTimeout(did ? 100 : 200);
     }
     const ended = (await tv.locator('.tv-fine').count()) > 0;
@@ -211,7 +264,7 @@ async function runSolo(id){
     await p.waitForFunction((n) => document.querySelectorAll('.salotto .posto-riga:not(.libero), .salotto .pedina:not(.vuota):not(.altri)').length === n, g.computer.posti);
     const t0 = Date.now();
     await p.click('.salotto [data-act="via"]');
-    await p.waitForSelector('.tel-tavolo', { timeout: 5000 });
+    await p.waitForSelector('.tel', { timeout: 5000 });
     const ms = Date.now() - t0;
     const code = new URL(p.url()).hash.match(/#\/t\/([A-Z]{5})/)?.[1];
     if (!code) throw new Error(`rotta inattesa ${p.url()}`);

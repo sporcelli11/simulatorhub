@@ -4,33 +4,100 @@
 // non dà regole. Qui valgono quelle più semplici, scelte con l'utente:
 // - N domande, ognuna con 4 risposte, una sola giusta. La TV mostra domanda e risposte, ognuno risponde dal telefono.
 // - Si risponde una volta sola e non si cambia. Quando hanno risposto tutti la risposta giusta si scopre da sola.
-// - Chi tarda: il capotavola chiude la domanda («chiudi»); chi non ha risposto non prende punti.
-// - Un punto per ogni risposta giusta. NIENTE punti per la velocità: il motore non ha un orologio (lo stato è
-//   deterministico, i tempi li tiene solo il tavolo: services/table/src/table.js) e i telefoni non arrivano insieme.
-// - Vince chi ha più punti; se i primi sono pari, vincono insieme. Non c'è spareggio.
+// - Chi non ha risposto quando la domanda si chiude non prende punti. Con un tempo la chiude il tavolo; senza fretta il
+//   capotavola («chiudi»).
+// Dal 20/12/2026, su richiesta dell'utente (spunto di meccaniche, non di contenuti, dai quiz da salotto con il telefono):
+// - Categoria (opzione «categoria»): tutte le domande o un argomento solo (CATEGORIE di domande.js).
+// - Tempo (opzione «tempo», secondi; 0 = senza fretta). Dal 22/12/2026 lo tiene il tavolo (`automatica`, con lo stato
+//   deterministico come prima): allo scadere chiude lui la domanda, e dopo la scoperta passa da solo alla domanda dopo
+//   (LETTURA ms; anche senza fretta). Prima il tempo lo contava il telefono del capotavola: se si bloccava il quiz si
+//   fermava, e appena aveva risposto poteva chiudere e lasciare fuori gli altri.
+// - Velocità (opzione «velocita»): conta l'ORDINE in cui le risposte arrivano al tavolo, che il motore conosce (l'ordine
+//   delle mosse nel registro), non i millisecondi. La prima risposta giusta vale VELOCI[0] punti, la seconda VELOCI[1],
+//   le altre giuste 1. Con «no», 1 punto a ogni risposta giusta. LIMITE: tra due telefoni che toccano quasi insieme
+//   decide la rete (qualche decimo).
+// - Spareggio (opzione «spareggio»): dopo l'ultima domanda, se i primi sono pari, una domanda in più a cui rispondono
+//   solo loro; vince (1 punto in più) chi dà per primo la risposta giusta. Se nessuno la indovina, un'altra, fino a
+//   SPAREGGI domande; poi vincono insieme. Le domande dello spareggio si scelgono in setup (riserva, segreta). Anche gli
+//   altri possono rispondere, per gioco: non prendono punti e nessuno li aspetta.
+// - Vince chi ha più punti; se i primi sono pari (spareggio spento o finito senza risposte giuste), vincono insieme.
+//   Se nessuno ha fatto punti non vince nessuno: è un pari, come il 60 a 60 della Briscola.
 // Nome e domande sono nostri (games/quiz/domande.js); nessun marchio (proprieta-intellettuale.md §2 e tabella dei quiz).
 // La ricerca prevede anche le squadre, la prenotazione e le domande scritte dalla famiglia: NON realizzate.
 //
-// Mosse: { type: 'rispondi', r: 0..3 } (r = il posto della risposta come si vede al tavolo), 'chiudi' e 'avanti'.
-// «chiudi» e «avanti» sono mosse di servizio: le regole le danno a tutti, il tavolo le lascia al capotavola (SERVICE in
-// services/table/src/table.js), come «avanti» negli altri giochi.
+// Mosse: { type: 'rispondi', r: 0..3 } (r = il posto della risposta come si vede al tavolo), 'chiudi' (solo senza fretta)
+// e 'avanti'. «chiudi» e «avanti» sono mosse di servizio: le regole le danno a tutti, il tavolo le lascia al capotavola
+// (SERVICE in services/table/src/table.js), come «avanti» negli altri giochi.
+// { type: 'chiudi' | 'avanti', tavolo: true } sono le stesse mosse fatte dal tavolo quando il tempo è finito
+// (`automatica`). Il campo in più serve perché il tavolo toglie dal telefono la mossa identica a quella che farà da solo:
+// così il capotavola tiene il suo «Avanti» e può andare avanti prima.
 //
 // Segreti dello stato: quali domande verranno, in che ordine, dove sta la risposta giusta (ordine), e fino alla
 // scoperta che cosa ha risposto ognuno. Il caso entra solo in setup: scelta e ordine delle domande, ordine delle
 // risposte. Lo stato tiene i numeri delle domande, non i testi (li mette view da domande.js).
 import { shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
-import { DOMANDE } from './domande.js';
+import { DOMANDE, CATEGORIA, CATEGORIE } from './domande.js';
+import { durataScoperta } from './scoperta.js';
+
+/** Un numero tra 0 e 1 da un testo, sempre lo stesso (FNV-1a, come sorte() di bot.js). */
+function sorteDi(testo){
+  let h = 0x811c9dc5;
+  for (let i = 0; i < testo.length; i++){ h ^= testo.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13;
+  return (h >>> 0) / 0x100000000;
+}
 
 export const RISPOSTE = 4;
+/** I punti della prima e della seconda risposta giusta quando conta la velocità; le altre giuste valgono 1. */
+export const VELOCI = Object.freeze([3, 2]);
+/** Quante domande di spareggio al più. */
+export const SPAREGGI = 3;
+/** Quanto resta in vista la risposta giusta prima della domanda dopo (ms), finita la scoperta. */
+export const LETTURA = 6000;
+/** Le scelte del tempo per rispondere, in secondi (0 = senza fretta). */
+export const TEMPI = Object.freeze([0, 10, 20, 30]);
+const NOMI_CATEGORIE = Object.freeze({ tutte: 'Tutte', feste: 'Feste e santi', cucina: 'Cucina', giochi: 'Tombola e carte', storie: 'Canzoni e storie', casa: 'Inverno e casa' });
+
+/** Il posto di servizio a cui le regole danno le mosse del tavolo (una vale l'altra: le fa il tavolo). */
+const TAVOLO = 0;
+const tempoDi = (s) => s.options.tempo ?? 0;
+/** I computer rispondono tutti entro questa parte del tempo; tra uno e l'altro il tavolo aspetta almeno un secondo. */
+const ENTRO = .95, FRA_DUE = 1100;
+/** Quante risposte sono arrivate a questa domanda. */
+const quante = (s) => s.risposte.filter((r) => r != null).length;
+/** Il testo da cui nasce il caso di una domanda: quale, con che ordine di risposte (viene dal seme) e a che punto è. */
+const casoDi = (s) => { const d = s.domande[s.q]; return `${d.id}|${d.ordine.join('')}|${s.q}|${quante(s)}`; };
 
 /** Il posto, tra le risposte mostrate, di quella giusta (in domande.js è sempre la prima). */
 const giustaDi = (d) => d.ordine.indexOf(0);
 
+/** Chi risponde alla domanda aperta: tutti, o allo spareggio solo i primi pari. */
+const rispondono = (s) => (s.spareggio ? s.spareggio.chi : Array.from({ length: s.n }, (_, i) => i));
+
+/** Si scopre la risposta giusta: i punti in ordine di arrivo (s.ordine), o allo spareggio chi vince. */
 function scopri(s){
   const g = giustaDi(s.domande[s.q]);
-  s.risposte.forEach((r, seat) => { if (r === g) s.punti[seat]++; });
+  const giusti = s.ordine.filter((seat) => s.risposte[seat] === g);
+  s.guadagni = Array(s.n).fill(0);
+  if (s.spareggio){
+    if (giusti.length){ s.spareggio.vince = giusti[0]; s.guadagni[giusti[0]] = 1; s.punti[giusti[0]]++; }
+  } else {
+    giusti.forEach((seat, k) => { const p = s.options.velocita === 'si' ? (VELOCI[k] ?? 1) : 1; s.guadagni[seat] = p; s.punti[seat] += p; });
+  }
   s.phase = 'scoperta';
+}
+
+/** I posti con più punti. */
+const primi = (punti) => { const max = Math.max(...punti); return punti.map((_, i) => i).filter((i) => punti[i] === max); };
+
+/** Apre la domanda dopo (o la prima dello spareggio): risposte e ordine vuoti. */
+function apri(s){
+  s.q++;
+  s.risposte = Array(s.n).fill(null);
+  s.ordine = [];
+  s.guadagni = null;
+  s.phase = 'domanda';
 }
 
 export default {
@@ -39,24 +106,42 @@ export default {
   players: { min: 2, max: 30 },
   rotateDeal: false,
   options: {
+    categoria: { default: 'tutte', values: ['tutte', ...CATEGORIE], advanced: false,
+      label: 'Quali domande?', names: NOMI_CATEGORIE,
+      help: 'Si sceglie un argomento solo, oppure le domande di tutti gli argomenti mescolate.' },
     domande: { default: 10, values: [10, 15, 20], advanced: false,
       label: 'Quante domande?', names: { 10: '10 domande', 15: '15 domande', 20: '20 domande' },
-      help: 'Ogni domanda dura circa un minuto.' },
+      help: 'Ogni domanda dura meno di un minuto.' },
+    tempo: { default: 20, values: TEMPI.slice(), advanced: false,
+      label: 'Quanto tempo per rispondere?', names: { 0: 'Senza fretta', 10: '10 secondi', 20: '20 secondi', 30: '30 secondi' },
+      help: 'Quando il tempo finisce, la domanda si chiude da sola. Senza fretta, la chiude il capotavola.' },
+    velocita: { default: 'si', values: ['si', 'no'], advanced: true,
+      label: 'Chi risponde prima prende di più?', names: { si: 'Sì', no: 'No, 1 punto a tutti' },
+      help: 'La prima risposta giusta vale 3 punti, la seconda 2, le altre 1.' },
+    spareggio: { default: 'si', values: ['si', 'no'], advanced: true,
+      label: 'Spareggio se i primi sono pari?', names: { si: 'Sì, una domanda in più', no: 'No, vincono insieme' },
+      help: 'Contano solo le risposte dei primi a pari punti. Vince chi dà per primo la risposta giusta.' },
   },
 
   setup({ seats, options, rng }){
-    const scelte = shuffle(DOMANDE.map((_, i) => i), rng).slice(0, options.domande);
-    const domande = scelte.map((id) => ({ id, ordine: shuffle([0, 1, 2, 3], rng) }));
-    return { n: seats, options, phase: 'domanda', q: 0, domande, risposte: Array(seats).fill(null), punti: Array(seats).fill(0) };
+    const cat = options.categoria ?? 'tutte';
+    const pool = DOMANDE.map((_, i) => i).filter((i) => cat === 'tutte' || CATEGORIA[i] === cat);
+    const mix = shuffle(pool, rng);
+    const n = Math.min(options.domande, mix.length);
+    const conOrdine = (id) => ({ id, ordine: shuffle([0, 1, 2, 3], rng) });
+    const domande = mix.slice(0, n).map(conOrdine);
+    const riserva = options.spareggio === 'si' ? mix.slice(n, n + SPAREGGI).map(conOrdine) : [];
+    return { n: seats, options, phase: 'domanda', q: 0, tot: n, domande, riserva, risposte: Array(seats).fill(null), ordine: [], guadagni: null,
+      punti: Array(seats).fill(0), spareggio: null };
   },
 
   legal(s, seat){
+    const tavolo = (type) => (seat === TAVOLO ? [{ type, tavolo: true }] : []);
     if (s.phase === 'domanda'){
       const out = s.risposte[seat] == null ? Array.from({ length: RISPOSTE }, (_, r) => ({ type: 'rispondi', r })) : [];
-      out.push({ type: 'chiudi' });
-      return out;
+      return [...out, ...(tempoDi(s) ? tavolo('chiudi') : [{ type: 'chiudi' }])];
     }
-    return s.phase === 'scoperta' ? [{ type: 'avanti' }] : [];
+    return s.phase === 'scoperta' ? [{ type: 'avanti' }, ...tavolo('avanti')] : [];
   },
 
   apply(state, seat, action){
@@ -69,7 +154,9 @@ export default {
       if (s.risposte[seat] != null) throw new RuleError('Hai già risposto.', 'turno');
       if (!Number.isInteger(action.r) || action.r < 0 || action.r >= RISPOSTE) throw new RuleError('Scegli una delle quattro risposte.');
       s.risposte[seat] = action.r;
-      if (s.risposte.every((r) => r != null)) scopri(s);
+      // allo spareggio chi non è tra i primi pari risponde per gioco: la sua risposta si vede alla scoperta e non conta
+      if (rispondono(s).includes(seat)) s.ordine.push(seat);
+      if (rispondono(s).every((p) => s.risposte[p] != null)) scopri(s);
       return s;
     }
     if (type === 'chiudi'){
@@ -79,10 +166,23 @@ export default {
     }
     if (type === 'avanti'){
       if (s.phase !== 'scoperta') throw new RuleError('Prima si scopre la risposta giusta.', 'turno');
-      if (s.q + 1 >= s.domande.length){ s.phase = 'over'; return s; }
-      s.q++;
-      s.risposte = Array(s.n).fill(null);
-      s.phase = 'domanda';
+      if (s.spareggio){
+        // spareggio: finisce con chi ha indovinato, o quando non restano domande
+        if (s.spareggio.vince != null || !s.riserva.length){ s.phase = 'over'; return s; }
+        s.domande.push(s.riserva.shift());
+        s.spareggio.n++;
+        apri(s);
+        return s;
+      }
+      if (s.q + 1 < s.tot){ apri(s); return s; }
+      const pari = primi(s.punti);
+      if (pari.length > 1 && s.riserva.length){
+        s.spareggio = { chi: pari, n: 1, vince: null };
+        s.domande.push(s.riserva.shift());
+        apri(s);
+        return s;
+      }
+      s.phase = 'over';
       return s;
     }
     throw new RuleError('Questa mossa non esiste nel Quiz delle feste.');
@@ -90,29 +190,73 @@ export default {
 
   /**
    * Uguale per tutti, TV compresa, tranne `seat` e `mia` (la propria risposta). Finché la domanda è aperta: chi ha
-   * risposto (risposto), mai che cosa (scelte: null) né dove sta la giusta (giusta: null). Mai le domande che verranno.
+   * risposto (risposto), mai che cosa (scelte: null) né dove sta la giusta (giusta: null). Mai le domande che verranno
+   * né quelle dello spareggio (riserva). `q` conta anche le domande dello spareggio (la chiave dell'orologio);
+   * `numero` e `tot` sono quelli della partita. A domanda chiusa: `guadagni` (i punti presi da ognuno con questa
+   * domanda) e `primo` (chi ha dato per primo la risposta giusta).
    */
   view(s, seat){
     const d = s.domande[s.q];
     const [testo, ...risposte] = DOMANDE[d.id];
     const aperta = s.phase === 'domanda';
+    const g = giustaDi(d);
     const v = {
-      phase: s.phase, seats: s.n, numero: s.q + 1, tot: s.domande.length,
+      phase: s.phase, seats: s.n, q: s.q + 1, numero: Math.min(s.q + 1, s.tot), tot: s.tot,
+      categoria: CATEGORIA[d.id], tempo: s.options.tempo ?? 0, velocita: s.options.velocita === 'si',
       domanda: testo, risposte: d.ordine.map((i) => risposte[i]),
       risposto: s.risposte.map((r) => r != null),
       punti: s.punti.slice(),
-      giusta: aperta ? null : giustaDi(d),
+      giusta: aperta ? null : g,
       scelte: aperta ? null : s.risposte.slice(),
+      guadagni: aperta || !s.guadagni ? null : s.guadagni.slice(),
+      primo: aperta ? null : s.ordine.find((p) => s.risposte[p] === g) ?? null,
+      spareggio: s.spareggio ? { chi: s.spareggio.chi.slice(), n: s.spareggio.n, vince: s.spareggio.vince } : null,
     };
     if (seat != null){ v.seat = seat; v.mia = s.risposte[seat]; }
     return v;
   },
 
-  /** turn: null, tutti rispondono insieme. Fine: points per posto (le leghe ne fanno i piazzamenti, pari compresi). */
+  /** Il tavolo fa da solo due mosse (services/table/src/table.js): chiude la domanda quando il tempo è finito e, dopo la
+   *  scoperta, passa alla domanda dopo. Con tutti i telefoni scollegati aspetta. */
+  automatica(s){
+    if (s.phase === 'domanda' && tempoDi(s)) return { seat: TAVOLO, action: { type: 'chiudi', tavolo: true }, ms: tempoDi(s) * 1000, chiave: `domanda ${s.q}`, fisso: true, conPersone: true };
+    if (s.phase === 'scoperta') return { seat: TAVOLO, action: { type: 'avanti', tavolo: true }, ms: LETTURA, chiave: `scoperta ${s.q}`, fisso: true, conPersone: true };
+    return null;
+  },
+
+  /** La scoperta sulla TV (ui.js, frames): i secondi per la domanda dopo si contano da quando è finita. */
+  pausa(s){ return s.phase === 'scoperta' ? durataScoperta({ scelte: s.risposte, giusta: giustaDi(s.domande[s.q]) }) : 0; },
+
+  /** Chi risponde non è in un turno: la sua risposta non rimanda i computer, che altrimenti con tante persone svelte
+   *  resterebbero muti fino alla fine del tempo. */
+  aParte(action, s){ return action?.type === 'rispondi' && s.phase === 'domanda'; },
+
+  /** Quale dei computer che devono ancora rispondere risponde adesso: a caso (dal seme), diverso a ogni domanda e a ogni
+   *  risposta (il tavolo prende il resto della divisione). Prima rispondeva sempre per primo il posto più basso e con la
+   *  velocità vinceva quasi sempre lui. */
+  giroComputer(s){ return Math.floor(sorteDi(`giro|${casoDi(s)}`) * 27720); },
+
+  /** Quanto «pensa» il computer prima di rispondere (ms; services/table/src/table.js lo aspetta): la prima risposta
+   *  della domanda dopo 3,5-7 secondi, le altre dopo 1-2,5 secondi l'una dall'altra. Senza, il computer risponderebbe
+   *  in un secondo e con la velocità prenderebbe sempre i punti in più. Con un tempo si stringe: tutti i posti devono
+   *  starci (il tavolo non raddoppia queste attese con il ritmo «calmo»: il tempo della domanda è fisso).
+   *  Sempre lo stesso per la stessa partita. */
+  pensa(s){
+    if (s.phase !== 'domanda') return 0;
+    const k = sorteDi(casoDi(s)), tutto = tempoDi(s) ? tempoDi(s) * 1000 * ENTRO : Infinity;
+    const fra = (min, max) => Math.round(min + k * (max - min));
+    const ultimo = Math.max(1000, Math.min(7000, tutto * .5, tutto - (s.n - 1) * FRA_DUE));   // la prima risposta, al più tardi
+    if (!quante(s)) return fra(Math.min(3500, tutto * .4, ultimo), ultimo);
+    const tetto = (tutto - ultimo) / (s.n - 1);
+    return fra(Math.min(1000, tetto * .6), Math.min(2500, tetto));
+  },
+
+  /** turn: null, tutti rispondono insieme. Fine: points per posto (le leghe ne fanno i piazzamenti, pari compresi). Se
+   *  nessuno ha fatto punti non vince nessuno: winners vuoto e pari, come il 60 a 60 della Briscola. */
   status(s){
     if (s.phase !== 'over') return { over: false, turn: null };
     const max = Math.max(...s.punti);
-    const winners = s.punti.map((_, i) => i).filter((i) => s.punti[i] === max);
-    return { over: true, turn: null, result: { points: s.punti.slice(), winners, draw: winners.length > 1 } };
+    const winners = max > 0 ? primi(s.punti) : [];
+    return { over: true, turn: null, result: { points: s.punti.slice(), winners, draw: winners.length !== 1 } };
   },
 };

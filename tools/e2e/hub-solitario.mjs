@@ -18,7 +18,7 @@ const check = (nome, ok, dettaglio = '') => { console.log(`${ok ? '✓' : '✗'}
 
 /** Dal menu alla partita. → il codice del tavolo */
 async function apri(p){
-  await p.click('.gioca-home');
+  await p.click('.inizio .tutti-giochi[href="#/gioca"]');
   await p.getByText('Solitario', { exact: true }).first().click();
   await p.waitForFunction(() => location.hash.startsWith('#/t/'), null, { timeout: 15000 });
   check('il tocco sul gioco apre il tavolo, senza chiedere con chi', !(await p.$('#foglio-modi[open]')));

@@ -27,15 +27,19 @@
 35-prova-comune#7d75adef,Giro di prova · comune,frase,Queste sono le tue figure. Qui tutti vedono le figure di tutti.,,
 35-prova-comune#cfe7fb0a,Giro di prova · comune,frase,Sei il mercante. Metti all’asta la carta avanzata.,,
 35-prova-comune#75540410,Giro di prova · comune,frase,Gli altri offrono gettoni.,,
-35-prova-comune#e80ec93b,Giro di prova · comune,frase,{1} offre {2}: aggiudica la carta.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, st.view.lot?.by)) · {2} = st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`"
+35-prova-comune#c11391fb,Giro di prova · comune,frase,{1} offre {2}. Offri di più.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, st.view.lot?.by)) · {2} = st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`"
 35-prova-comune#ad8b5e5d,Giro di prova · comune,etichetta,1 gettone,,
 35-prova-comune#a2f7ae98,Giro di prova · comune,etichetta,{1} gettoni,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lot?.bid
-35-prova-comune#9be92a42,Giro di prova · comune,frase,Ora scopri una carta del tuo mazzo.,,
-35-prova-comune#4cdf6c85,Giro di prova · comune,frase,È uscita la figura «{1}». {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.card · {2} = l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.s…"
+35-prova-comune#ec359a6a,Giro di prova · comune,frase,"Il tavolo conta fino a tre. Se nessuno rilancia, la carta è tua.",,
+35-prova-comune#cef55808,Giro di prova · comune,frase,"Ora le carte del tuo mazzo escono da sole, una alla volta.",,
+35-prova-comune#089646f0,Giro di prova · comune,frase,È uscita la carta «{1}». {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeFigura(l.card) · {2} = l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.s…"
 35-prova-comune#b63ee43a,Giro di prova · comune,frase,Non l’aveva nessuno.,,
 35-prova-comune#a31dacd4,Giro di prova · comune,etichetta,la perdi,,
 35-prova-comune#51701f4f,Giro di prova · comune,etichetta,la perde,,
 35-prova-comune#b9eb0c80,Giro di prova · comune,frase,Chi ha la figura uguale la perde.,,
+35-prova-comune#75a772a3,Giro di prova · comune,frase,Intanto si compra e si vende. Qualcuno vuole una tua figura.,,
+35-prova-comune#630c1c0e,Giro di prova · comune,frase,"{1} ti offre {2} gettoni per {3}. Se accetti, i gettoni sono tuoi.",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = Maiuscola(nomeDi(st, r.da)) · {2} = r.price · {3} = nomeInFrase(r.card)"
+35-prova-comune#9140c69c,Giro di prova · comune,frase,Gli altri possono offrirti gettoni per una tua figura.,,
 35-prova-comune#680f3132,Giro di prova · comune,frase,Alla fine si scoprono le carte premio. Chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.,,
 35-prova-comune#867836bc,Giro di prova · comune,frase,"Hai chiamato {1}. Chi ha quella carta è il tuo compagno, ma non lo dice: lo scopri quando la gioca.",,Lascia {1}: il programma ci mette un valore. {1} = c
 35-prova-comune#ffffe6db,Giro di prova · comune,frase,"{1} ha chiamato {2}. Ce l’hai tu: sei il suo compagno, ma non lo dici.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi · {2} = c"
@@ -49,11 +53,23 @@
 35-prova-comune#c1269578,Giro di prova · comune,frase,Esci tu. Gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-comune#9fc83051,Giro di prova · comune,frase,"Prende la briscola più alta. Se non escono briscole, prende la carta più alta del seme giocato per primo.",,
 35-prova-comune#ba420c51,Giro di prova · comune,frase,Chi ha vinto l’asta e il suo compagno devono fare almeno 61 punti su 120. Gli altri tre cercano di impedirlo.,,
-35-prova-comune#ce774879,Giro di prova · comune,frase,"È uscita la lettera {1}. Serve una parola per ogni riga, tutte con la {2}.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = st.view.lettera · {2} = st.view.lettera"
-35-prova-comune#90f97238,Giro di prova · comune,frase,"Scrivi un nome nella prima riga, poi tocca fuori.",,
-35-prova-comune#aff9edfb,Giro di prova · comune,etichetta,{1}runo,,Lascia {1}: il programma ci mette un valore. {1} = st.view.lettera
-35-prova-comune#cbaa4490,Giro di prova · comune,frase,Il primo che le ha scritte tutte tocca «Finito»: gli altri si fermano e consegnano.,,
-35-prova-comune#c8725455,Giro di prova · comune,frase,"Poi confrontate le parole. Se più giocatori hanno scritto la stessa parola, ognuno prende metà dei punti.",,
+35-prova-comune#3e182b1e,Giro di prova · comune,etichetta,Maria,,
+35-prova-comune#f505f696,Giro di prova · comune,etichetta,Mela,,
+35-prova-comune#ff91b693,Giro di prova · comune,etichetta,Milano,,
+35-prova-comune#4a43232a,Giro di prova · comune,etichetta,Melanzana,,
+35-prova-comune#d576547c,Giro di prova · comune,etichetta,Mare,,
+35-prova-comune#afab6f19,Giro di prova · comune,etichetta,Messina,,
+35-prova-comune#f1c1bed0,Giro di prova · comune,frase,Tra poco esce una lettera: tutte le tue parole cominciano con quella.,,
+35-prova-comune#40befd5c,Giro di prova · comune,frase,Ecco la lettera…,,
+35-prova-comune#f10980d9,Giro di prova · comune,frase,"È uscita la {1}. Scrivi un nome nella prima riga, poi tocca «Non so altro».",,Lascia {1}: il programma ci mette un valore. {1} = st.view.lettera
+35-prova-comune#9322638f,Giro di prova · comune,frase,Prima scrivi un nome con la M.,,
+35-prova-comune#bf38aa53,Giro di prova · comune,etichetta,Marco,,
+35-prova-comune#9d02220b,Giro di prova · comune,frase,"Ora scrivono gli altri. Chi riempie tutte le righe tocca «Finito», e gli altri hanno ancora 20 secondi.",,
+35-prova-comune#69793adf,Giro di prova · comune,frase,"Si leggono le parole, una alla volta. In partita la lettura va avanti da sola.",,
+35-prova-comune#5740d4f9,Giro di prova · comune,frase,Una parola che hai scritto solo tu vale 10 punti. Se l’ha scritta anche un altro ne vale 5.,,
+35-prova-comune#b82e81f3,Giro di prova · comune,frase,«Melanzana» non è un nome: tocca «Contesta».,,
+35-prova-comune#a90b5d70,Giro di prova · comune,frase,"Votano tutti, tranne chi l’ha scritta.",,
+35-prova-comune#c561d637,Giro di prova · comune,frase,"Se la maggioranza è contraria, la parola non vale. Poi si passa alle altre categorie e a un’altra lettera. Vince chi ha più punti.",,
 35-prova-comune#6207ea30,Giro di prova · comune,frase,Con {1} prendi {2}: insieme fanno 15.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(a.card) · {2} = elenco(a.take)"
 35-prova-comune#6d4fed18,Giro di prova · comune,frase,In tavola ci sono 4 carte scoperte.,,
 35-prova-comune#ca832ffa,Giro di prova · comune,frase,Con una carta prendi le carte che con lei fanno 15. La carta uguale non si prende.,,

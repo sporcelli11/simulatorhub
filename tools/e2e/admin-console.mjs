@@ -245,6 +245,36 @@ try {
   assert.equal(await page.getByRole('button', { name: /compra|acquista|paga/i }).count(), 0, 'nessun pulsante per pagare');
   await page.screenshot({ path: `${OUT}17-valute.png`, fullPage: true });
 
+  passo('opinioni: a fine partita «Com’è andata?» (pollice e frase) arriva nella console senza dati personali');
+  {
+    // il foglio vero di opinione.js, con il CSS vero del sito: i moduli si servono dal repository (stessa origine)
+    const ctxTel = await browser.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: SCALA, locale: 'it-IT', serviceWorkers: 'block' });
+    const tel = await ctxTel.newPage();
+    const { readFile } = await import('node:fs/promises');
+    await tel.route(`${SITO}/__src/**`, async (rt) => rt.fulfill({ contentType: 'text/javascript', body: await readFile(new URL(`../../${new URL(rt.request().url()).pathname.slice(7)}`, import.meta.url)) }));
+    await tel.goto(`${SITO}/`);
+    if (await tel.getByRole('button', { name: 'Rifiuta' }).count()) await tel.getByRole('button', { name: 'Rifiuta' }).click();
+    await tel.addScriptTag({ type: 'module', url: '/__src/tools/e2e/lib/opinione-prova.js' });
+    await tel.waitForFunction(() => typeof window.__chiedi === 'function');
+    await tel.evaluate(() => { window.__fatto = window.__chiedi({ gioco: 'briscola', computer: true }); });
+    await tel.getByRole('heading', { name: 'Com’è andata la partita a Briscola?' }).waitFor();
+    assert.equal(await tel.getByRole('button', { name: 'Manda' }).isDisabled(), true, '«Manda» aspetta il voto');
+    await tel.getByRole('button', { name: 'Non bene' }).click();
+    await tel.locator('#foglio-opinione textarea').fill('Le carte sono piccole. Scrivetemi a mario.rossi@esempio.it o al 347 123 4567');
+    await tel.screenshot({ path: `${OUT}18-com-e-andata.png` });
+    await tel.getByRole('button', { name: 'Manda' }).click();
+    await tel.getByRole('heading', { name: 'Grazie!' }).waitFor();
+    assert.ok(await tel.evaluate(() => window.__fatto), 'mandata');
+    await ctxTel.close();
+  }
+  await page.click('a.voce[data-id="opinioni"]');
+  await page.getByRole('heading', { name: 'Opinioni', level: 1 }).waitFor();
+  await page.getByText('Le carte sono piccole.', { exact: false }).waitFor();
+  assert.equal(await page.getByText('mario.rossi').count(), 0, 'niente email');
+  assert.equal(await page.getByText('123 4567').count(), 0, 'niente numero di telefono');
+  await page.waitForTimeout(4500);   // gli avvisi di prima spariscono
+  await page.screenshot({ path: `${OUT}19-opinioni.png`, fullPage: true });
+
   passo('sicurezza: accesso aperto e passkey');
   await page.click('a.voce[data-id="sicurezza"]');
   await page.getByRole('heading', { name: 'Sicurezza' }).waitFor();

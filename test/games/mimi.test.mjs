@@ -1,85 +1,106 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import game, { teamOf, membri, mimoDi, turniTotali, paroleDi, TEMPI, GIRI } from '../../games/mimi/rules.js';
-import { CATEGORIE, PAROLE, PER_PICCOLI, nomeCategoria } from '../../games/mimi/parole.js';
-import ui, { SQUADRE, paroleText } from '../../games/mimi/ui.js';
-import { secondi, mmss, battito, tempoDi, ATTESA_MS, POCO, IMPULSO } from '../../games/mimi/orologio.js';
-import { createMatch, replay, RuleError, validateGame, seatsAllowed } from '../../packages/engine/src/match.js';
+import { readFileSync, existsSync } from 'node:fs';
+import game, { teamOf, membri, mimoDi, modoDi, turniTotali, paroleDi, mescolaParole, TEMPI, GIRI, RUBA_MS } from '../../games/mimi/rules.js';
+import { CATEGORIE, PAROLE, nomeCategoria } from '../../games/mimi/parole.js';
+import ui, { SQUADRE, conArticolo, paroleText, contoText, SVELA_MS, ULTIME } from '../../games/mimi/ui.js';
+import { battito, segnaArrivo } from '../../apps/hub/src/orologio-tavolo.js';
+import { createMatch, replay, RuleError, validateGame, seatsAllowed, resolveOptions } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
+import { createTable, handle, tick, stateFor, presence } from '../../services/table/src/table.js';
 
 const SEED = '0123456789abcdef0123456789abcdef';
 const seedOf = (k) => (k * 7919 + 13).toString(16).padStart(32, '0');
 const seatsOf = (m) => Array.from({ length: m.seats }, (_, i) => i);
-const mossa = (m, seat, type) => m.legal(seat).find((a) => a.type === type);
-const fai = (m, seat, type) => m.act(seat, mossa(m, seat, type));
+const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Giulia', 'Ivana'];
+const mossa = (m, seat, type, da) => m.legal(seat).find((a) => a.type === type && (da == null || a.da === da));
+const fai = (m, seat, type, da) => m.act(seat, mossa(m, seat, type, da));
 /** La parola che il mimo ha in mano adesso (dallo stato segreto). */
 const inMano = (s) => PAROLE[s.mazzo[s.pos % s.mazzo.length]].testo;
 /** Il testo che si vede: senza tag e senza il testo solo per la voce. */
-const vede = (h) => String(h).replace(/<span class="solo-voce">[\s\S]*?<\/span>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-/** Uno stato come lo manda il tavolo a un posto (null = la TV). */
-function stOf(m, seat, { nomi = [], off = [], capo = 0 } = {}){
+const vede = (h) => String(h).replace(/<span class="solo-voce">[\s\S]*?<\/span>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+/** Uno stato come lo manda il tavolo a un posto (null = la TV). restano: i ms che il tavolo dice ancora da aspettare. */
+function stOf(m, seat, { nomi = NOMI, off = [], capo = 0, restano = null } = {}){
   const members = seatsOf(m).map((i) => ({ id: `g${i + 1}`, name: nomi[i] || `Gio${i + 1}`, bot: null, colore: (i % 8) + 1, capo: i === capo, on: !off.includes(i), seat: i }));
-  return { table: { code: 'ABCDE', game: 'mimi', phase: m.status().over ? 'fine' : 'partita', played: 0, options: m.options, members, tv: 1 },
+  return { table: { code: 'ABCDE', game: 'mimi', phase: m.status().over ? 'fine' : 'partita', played: 0, options: m.options, members, tv: 1, ...(restano == null ? {} : { orologio: { restano, ms: 60000, chiave: 'k' } }) },
     me: seat == null ? null : { id: `g${seat + 1}`, name: members[seat].name, capo: seat === capo, seat },
     view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() };
 }
+const nuova = (seats, options = {}, seed = SEED) => createMatch(game, { seats, seed, options });
+/** Quello che si legge al centro della TV. */
+const centroTV = (m, o) => { const h = ui.table(stOf(m, null, o)); return h.slice(h.indexOf('<div class="mm-centro'), h.lastIndexOf('<div class="mm-squadra') > 0 ? h.lastIndexOf('<div class="mm-squadra') : h.indexOf('<div class="mm-fila')); };
 
-test('mimi: contratto del gioco, da 4 a 20 giocatori, niente computer', async () => {
+test('mimi: contratto del gioco, da 3 a 20 giocatori, niente computer', async () => {
   validateGame(game);
   assert.equal(game.id, 'mimi');
-  assert.equal(game.name, 'Mimi');
-  assert.ok(!seatsAllowed(game, 3) && seatsAllowed(game, 4) && seatsAllowed(game, 5) && seatsAllowed(game, 20) && !seatsAllowed(game, 21));
-  assert.throws(() => createMatch(game, { seats: 3, seed: SEED }), RuleError);
-  assert.throws(() => createMatch(game, { seats: 4, seed: SEED, options: { tempo: 30 } }), RuleError);
-  assert.throws(() => createMatch(game, { seats: 4, seed: SEED, options: { giri: 4 } }), RuleError);
+  assert.ok(!seatsAllowed(game, 2) && seatsAllowed(game, 3) && seatsAllowed(game, 4) && seatsAllowed(game, 20) && !seatsAllowed(game, 21));
+  assert.throws(() => nuova(2), RuleError);
+  assert.throws(() => nuova(4, { tempo: 30 }), RuleError);
+  assert.throws(() => nuova(4, { giri: 4 }), RuleError);
   assert.deepEqual(TEMPI, [45, 60, 90]);
   assert.deepEqual(GIRI, [1, 2, 3]);
-  assert.equal(game.pausa, undefined);
+  // le opzioni nuove, di partenza, sono il gioco di prima
+  assert.deepEqual(resolveOptions(game, {}), { modo: 'squadre', parole: 'tutte', tempo: 60, giri: 2, furto: false });
   const { GAMES } = await import('../../games/index.js');
   assert.equal(GAMES.mimi.bot, null);
   const { gameInfo } = await import('../../games/catalog.js');
   assert.equal(gameInfo('mimi').computer, false);
-  assert.equal(gameInfo('mimi').categoria, 'natale');
+  assert.equal(gameInfo('mimi').giocatori, 'da 3 a 20');
 });
 
-test('mimi: almeno 200 parole nostre, tutte diverse, senza marchi né parole di denaro', () => {
-  assert.ok(PAROLE.length >= 200, `parole: ${PAROLE.length}`);
-  assert.equal(PAROLE.length, 300);
-  assert.equal(CATEGORIE.length, 6);
-  for (const c of CATEGORIE){
-    assert.equal(c.parole.length, 50, c.id);
-    assert.ok(c.nome && nomeCategoria(c.id) === c.nome);
-  }
-  const testi = PAROLE.map((p) => p.testo.toLowerCase());
-  assert.equal(new Set(testi).size, testi.length, `parole doppie: ${testi.filter((t, i) => testi.indexOf(t) !== i).join(', ')}`);
+// ---------- le parole ----------
+/** La parola senza articolo, accenti e maiuscole: «il gatto» e «gatto» sono la stessa. */
+const nuda = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(il|lo|la|i|gli|le|un|uno|una) |^(l|un)’/, '').replace(/[^a-z]+/g, ' ').trim();
+
+test('mimi: circa 600 parole nostre, nessun doppione, corte, senza marchi né parole di denaro', () => {
+  assert.ok(PAROLE.length >= 600, `parole: ${PAROLE.length}`);
+  const viste = new Map();
   for (const p of PAROLE){
-    assert.match(p.testo, /^[A-Za-zàèéìòù’ ]{2,24}$/, `«${p.testo}»: solo lettere, corta`);
-    assert.ok(p.testo.split(' ').length <= 4, `«${p.testo}»: al più quattro parole`);
-    assert.ok(!/'/.test(p.testo), 'apostrofo tipografico');
+    const k = nuda(p.testo);
+    assert.ok(!viste.has(k), `«${p.testo}» c’è già: «${viste.get(k)}»`);
+    viste.set(k, p.testo);
+    assert.match(p.testo, /^[A-Za-zàèéìòù’ ,]{2,30}$/, `«${p.testo}»: solo lettere, al più 30 caratteri`);
+    assert.ok([1, 2, 3].includes(p.livello), p.testo);
+    assert.ok(nomeCategoria(p.categoria), p.testo);
   }
+  assert.equal(new Set(CATEGORIE.map((c) => c.id)).size, CATEGORIE.length);
   // marchi incontrati nelle ricerche (proprieta-intellettuale.md) e parole di denaro (CLAUDE.md)
-  const vietate = /\b(taboo|tab[uù]|pictionary|monopoli|monopoly|risiko|scarabeo|cluedo|twister|jenga|uno|lego|barbie|ping.?pong|hula.?hoop|frisbee|scotch|jeep|walkman|soldi|scommess\w*|vincit\w*|denaro|casin[oò]|slot|poker)\b/i;
-  for (const t of testi) assert.doesNotMatch(t, vietate, t);
-  assert.ok(PER_PICCOLI.every((id) => CATEGORIE.some((c) => c.id === id)));
-  assert.equal(paroleDi('tutte').length, 300);
-  assert.equal(paroleDi('piccoli').length, 150);
-  assert.ok(paroleDi('piccoli').every((i) => PER_PICCOLI.includes(PAROLE[i].categoria)));
+  const vietate = /\b(taboo|tab[uù]|pictionary|monopoli|monopoly|risiko|scarabeo|cluedo|twister|jenga|uno|lego|barbie|disney|ping.?pong|hula.?hoop|frisbee|scotch|jeep|vespa|walkman|soldi|scommess\w*|vincit\w*|denaro|casin[oò]|slot|poker|lotteria|gratta)\b/i;
+  for (const p of PAROLE) assert.doesNotMatch(p.testo, vietate, p.testo);
+  // le coppie che facevano litigare (rapporto §4.10): al più una delle due
+  for (const coppia of [['autista', 'tassista'], ['gallo', 'gallina'], ['dottore', 'infermiera'], ['bicchiere', 'tazza'], ['pentola', 'padella']]) assert.ok(coppia.filter((t) => viste.has(t)).length <= 1, coppia.join(' e '));
 });
 
-test('mimi: il mazzo delle parole viene dal seme, è una mescolata intera, ed è lo stesso con lo stesso seme', () => {
-  const a = createMatch(game, { seats: 6, seed: SEED }).state();
-  const b = createMatch(game, { seats: 6, seed: SEED }).state();
-  const c = createMatch(game, { seats: 6, seed: seedOf(3) }).state();
+test('mimi: «Di Natale» ha almeno 150 parole, e il Natale facile esce anche con i più piccoli', () => {
+  const natale = paroleDi('natale'), piccoli = paroleDi('piccoli');
+  assert.ok(natale.length >= 150, `di Natale: ${natale.length}`);
+  assert.ok(natale.every((i) => PAROLE[i].categoria === 'natale'));
+  assert.ok(piccoli.length >= 200, `facili: ${piccoli.length}`);
+  assert.ok(piccoli.every((i) => PAROLE[i].livello === 1));
+  assert.ok(piccoli.some((i) => PAROLE[i].testo === 'Babbo Natale'));
+  assert.ok(piccoli.filter((i) => PAROLE[i].categoria === 'natale').length >= 40);
+  assert.ok(piccoli.every((i) => PAROLE[i].categoria !== 'proverbi'), 'ai piccoli niente proverbi');
+  assert.equal(paroleDi('tutte').length, PAROLE.length);
+});
+
+test('mimi: il mazzo viene dal seme, è una mescolata intera e distribuisce le difficili', () => {
+  const a = nuova(6).state(), b = nuova(6).state(), c = nuova(6, {}, seedOf(3)).state();
   assert.deepEqual(a, b);
   assert.notDeepEqual(a.mazzo, c.mazzo);
-  assert.deepEqual(a.mazzo.slice().sort((x, y) => x - y), paroleDi('tutte'));
-  assert.notDeepEqual(a.mazzo, paroleDi('tutte'), 'mescolato');
-  const p = createMatch(game, { seats: 6, seed: SEED, options: { parole: 'piccoli' } }).state();
-  assert.deepEqual(p.mazzo.slice().sort((x, y) => x - y), paroleDi('piccoli'));
-  assert.equal(JSON.stringify(a), JSON.stringify(JSON.parse(JSON.stringify(a))), 'lo stato è solo JSON');
+  for (const parole of ['tutte', 'natale', 'piccoli']){
+    const m = nuova(6, { parole }).state().mazzo;
+    assert.deepEqual(m.slice().sort((x, y) => x - y), paroleDi(parole));
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(a)), a, 'lo stato è solo JSON');
+  for (let k = 0; k < 20; k++){
+    const m = mescolaParole(paroleDi('tutte'), createRng(seedOf(k)));
+    const dove = m.map((x, i) => (PAROLE[x].categoria === 'proverbi' ? i : -1)).filter((i) => i >= 0);
+    for (let i = 1; i < dove.length; i++) assert.ok(dove[i] - dove[i - 1] >= 10, 'mai due proverbi vicini');
+    for (let i = 0; i + 20 <= m.length; i += 20){ const f = m.slice(i, i + 20).filter((x) => PAROLE[x].livello === 1).length; assert.ok(f >= 5 && f <= 9, `ogni 20 parole un misto simile: ${f} facili`); }
+  }
 });
 
+// ---------- le regole ----------
 test('mimi: squadre a posti alterni; i turni si alternano tra le squadre e ogni squadra ne fa lo stesso numero', () => {
   for (let n = 4; n <= 20; n++){
     assert.deepEqual(membri(n, 0).concat(membri(n, 1)).sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i));
@@ -105,383 +126,487 @@ test('mimi: squadre a posti alterni; i turni si alternano tra le squadre e ogni 
   assert.deepEqual(m.view(null).teams, [0, 1, 0, 1], 'in quattro: due coppie, compagni di fronte (services/table, coppie)');
 });
 
-test('mimi: via, indovinata, passo, tempo', () => {
-  const m = createMatch(game, { seats: 4, seed: SEED, options: { giri: 1 } });
-  assert.deepEqual(m.status(), { over: false, turn: 0 });
-  assert.deepEqual(m.legal(0), [{ type: 'via' }, { type: 'avanti' }]);
-  assert.deepEqual(m.legal(1), [{ type: 'avanti' }], 'gli altri hanno solo la mossa di servizio (il tavolo la dà al capotavola)');
-  assert.equal(m.view(0).parola, undefined, 'prima del «Via» la parola non c’è per nessuno');
+test('mimi: chi può scegliere «Ognuno per sé»: da 3 a 8; in 3 sempre, oltre 8 mai', () => {
+  assert.equal(modoDi(3, 'squadre'), 'soli');
+  for (let n = 4; n <= 8; n++){ assert.equal(modoDi(n, 'soli'), 'soli'); assert.equal(modoDi(n, 'squadre'), 'squadre'); }
+  for (let n = 9; n <= 20; n++) assert.equal(modoDi(n, 'soli'), 'squadre');
+  assert.equal(nuova(3).view(null).teams, undefined, 'senza squadre la vista non ha `teams`: la serata conta i posti');
+  for (let n = 3; n <= 8; n++) for (const giri of GIRI){
+    const volte = Array(n).fill(0);
+    for (let k = 0; k < turniTotali(n, giri, 'soli'); k++) volte[mimoDi(n, k, 'soli')]++;
+    assert.ok(volte.every((x) => x === giri), 'ognuno mima tante volte quanti sono i giri');
+  }
+});
+
+test('mimi, a squadre: via, indovinata, passo, tempo', () => {
+  const m = nuova(4);
+  assert.deepEqual(m.legal(0).map((a) => a.type), ['via', 'avanti']);
   assert.throws(() => m.act(1, { type: 'via' }), RuleError);
-  assert.throws(() => m.act(0, { type: 'tempo' }), RuleError);
   fai(m, 0, 'via');
   assert.throws(() => m.act(0, { type: 'via' }), RuleError);
-  const prima = inMano(m.state());
-  assert.equal(m.view(0).parola.testo, prima);
-  assert.ok(CATEGORIE.some((c) => c.nome === m.view(0).parola.categoria));
-  assert.deepEqual(m.legal(0).map((a) => a.type), ['tempo', 'indovinata', 'passo', 'avanti']);
-  // un secondo tocco arrivato in ritardo (la parola è già cambiata) non vale
   const vecchia = mossa(m, 0, 'indovinata');
   fai(m, 0, 'indovinata');
-  assert.throws(() => m.act(0, vecchia), RuleError);
-  assert.deepEqual(m.state().punti, [1, 0]);
-  assert.deepEqual(m.view(null).indovinate, [prima]);
-  const seconda = inMano(m.state());
-  assert.notEqual(seconda, prima);
+  assert.deepEqual(m.view(null).punti, [1, 0]);
+  assert.throws(() => m.act(0, vecchia), RuleError, 'il secondo tocco in ritardo non brucia la parola dopo');
   fai(m, 0, 'passo');
-  assert.deepEqual(m.state().punti, [1, 0], 'il passo non dà punti');
+  assert.deepEqual(m.view(null).punti, [1, 0]);
   assert.equal(m.view(null).passi, 1);
-  const terza = inMano(m.state());
-  assert.throws(() => m.act(2, { type: 'tempo' }), RuleError, 'il tempo lo chiude chi mima');
-  assert.throws(() => m.act(1, mossa(m, 0, 'indovinata')), RuleError, 'gli avversari non segnano');
+  assert.equal(mossa(m, 0, 'annulla'), undefined, 'a squadre non serve');
+  const era = inMano(m.state());
+  const ultima = mossa(m, 0, 'indovinata');
   fai(m, 0, 'tempo');
-  const s = m.state();
-  assert.equal(s.phase, 'pronti');
-  assert.equal(s.mimo, 1);
-  assert.deepEqual(m.view(null).ultimo, { seat: 0, team: 0, parole: [prima], passi: 1, saltato: false });
-  assert.deepEqual(m.view(null).indovinate, []);
-  fai(m, 1, 'via');
-  assert.ok(![prima, seconda, terza].includes(inMano(m.state())), 'la parola rimasta in mano allo scadere non torna');
-  fai(m, 1, 'indovinata'); fai(m, 1, 'indovinata'); fai(m, 1, 'tempo');
-  assert.deepEqual(m.state().punti, [1, 2]);
-  assert.deepEqual(m.state().fatte, [1, 2, 0, 0]);
+  assert.equal(m.view(null).ultimo.era, era);
+  assert.equal(m.view(null).ultimo.come, 'tempo');
+  assert.equal(m.view(null).mimo, 1);
+  // MIM-0: dopo lo zero nessuna parola si può più segnare
+  assert.throws(() => m.act(0, ultima), RuleError);
+  assert.deepEqual(m.view(null).punti, [1, 0]);
+});
+
+test('mimi, ognuno per sé: un punto a chi la dice e uno a chi mima; «Annulla» li toglie', () => {
+  const m = nuova(5, { modo: 'soli' });
+  fai(m, 0, 'via');
+  assert.throws(() => m.act(0, { type: 'indovinata', parola: m.state().mazzo[0] }), RuleError, 'serve chi l’ha detta');
+  assert.throws(() => m.act(0, { type: 'indovinata', parola: m.state().mazzo[0], da: 0 }), RuleError, 'non il mimo stesso');
+  const prima = inMano(m.state());
+  fai(m, 0, 'indovinata', 3);
+  assert.deepEqual(m.view(null).punti, [1, 0, 0, 1, 0]);
+  assert.deepEqual(m.view(null).da, [3]);
+  fai(m, 0, 'annulla');
+  assert.deepEqual(m.view(null).punti, [0, 0, 0, 0, 0]);
+  assert.equal(m.view(0).parola.testo, prima, 'la parola torna in mano');
+  assert.equal(mossa(m, 0, 'annulla'), undefined, 'una volta sola');
+  fai(m, 0, 'indovinata', 2);
+  fai(m, 0, 'passo');
+  assert.equal(mossa(m, 0, 'annulla'), undefined, 'dopo un’altra mossa non si annulla più');
+  fai(m, 0, 'tempo');
+  assert.equal(m.view(null).mimo, 1);
+  assert.equal(m.view(null).ultimo.team, null);
+});
+
+test('mimi, il furto: spento non cambia niente; acceso dà al più 1 punto all’altra squadra', () => {
+  const spento = nuova(4);
+  fai(spento, 0, 'via'); fai(spento, 0, 'tempo');
+  assert.equal(spento.view(null).phase, 'pronti');
+  const m = nuova(4, { furto: true });
+  fai(m, 0, 'via'); fai(m, 0, 'indovinata');
+  const era = inMano(m.state());
+  fai(m, 0, 'tempo');
+  assert.equal(m.view(null).phase, 'furto');
+  assert.equal(m.view(null).ultimo, null, 'la parola resta coperta');
+  assert.equal(mossa(m, 0, 'indovinata'), undefined);
+  assert.throws(() => m.act(0, { type: 'indovinata', parola: m.state().mazzo[1] }), RuleError);
+  fai(m, 0, 'rubata');
+  assert.deepEqual(m.view(null).punti, [1, 1]);
+  assert.equal(m.view(null).ultimo.come, 'rubata');
+  assert.equal(m.view(null).ultimo.era, era);
+  assert.deepEqual(m.view(null).fatte, [1, 0, 0, 0], 'il furto non conta tra le parole di chi mima');
+  for (const tipo of ['salva', 'tempo']){
+    fai(m, m.view(null).mimo, 'via'); fai(m, m.view(null).mimo, 'tempo'); fai(m, m.view(null).mimo, tipo);
+    assert.deepEqual(m.view(null).punti, [1, 1], tipo);
+    assert.equal(m.view(null).phase, 'pronti');
+  }
+  assert.equal(nuova(5, { furto: true, modo: 'soli' }).view(null).ruba, false, 'ognuno per sé il furto non c’è');
 });
 
 test('mimi: «avanti» chiude il turno al posto del mimo, o lo salta prima del via', () => {
-  const m = createMatch(game, { seats: 5, seed: SEED, options: { giri: 1 } });
-  fai(m, 3, 'avanti');
-  assert.equal(m.state().mimo, 1);
-  assert.equal(m.state().turno, 1);
+  const m = nuova(4);
+  fai(m, 2, 'avanti');
   assert.equal(m.view(null).ultimo.saltato, true);
-  assert.equal(m.state().pos, 0, 'un turno saltato non consuma parole');
-  fai(m, 1, 'via'); fai(m, 1, 'indovinata');
-  fai(m, 0, 'avanti');
-  assert.deepEqual(m.state().punti, [0, 1], 'le parole già indovinate restano');
-  assert.equal(m.view(null).ultimo.saltato, false);
-  assert.equal(m.state().mimo, 2);
+  assert.equal(m.view(null).ultimo.era, null, 'nessuno ha visto la parola: resta nel mazzo');
+  assert.equal(m.state().pos, 0);
+  fai(m, 1, 'via'); fai(m, 0, 'avanti');
+  assert.equal(m.view(null).ultimo.come, 'avanti');
+  assert.equal(m.view(null).mimo, 2);
 });
 
-test('mimi: la parola da mimare sta solo nella vista di chi mima; la TV e gli altri non la vedono mai', () => {
-  for (const n of [4, 7, 20]){
-    const m = createMatch(game, { seats: n, seed: seedOf(n), options: { giri: 1 } });
-    const rnd = createRng(seedOf(n + 50));
+test('mimi: vince chi ha più punti; si può finire pari', () => {
+  const fine = (punti, modo) => game.status({ phase: 'over', modo, punti, fatte: [0, 0, 0, 0] }).result;
+  assert.deepEqual(fine([5, 3], 'squadre'), { points: [5, 3], winners: [0], draw: false, fatte: [0, 0, 0, 0] });
+  assert.deepEqual(fine([4, 4], 'squadre').winners, []);
+  assert.deepEqual(fine([2, 7, 7, 1], 'soli').winners, [1, 2]);
+  assert.equal(fine([2, 7, 7, 1], 'soli').draw, true);
+  assert.deepEqual(fine([2, 7, 6, 1], 'soli').winners, [1]);
+});
+
+// ---------- privacy ----------
+test('mimi: la parola da mimare sta solo nella vista di chi mima, anche mentre si ruba e ognuno per sé', () => {
+  for (const [n, options] of [[4, { giri: 1 }], [7, { giri: 1, furto: true }], [20, { giri: 1, furto: true }], [3, { giri: 2 }], [8, { giri: 1, modo: 'soli' }], [6, { giri: 1, parole: 'natale' }]]){
+    const m = nuova(n, options, seedOf(n)), rnd = createRng(seedOf(n + 50));
     const passate = new Set();
     let guard = 0;
     while (!m.status().over){
-      const s = m.state();
-      const segreta = s.phase === 'mima' ? inMano(s) : null;
-      const future = s.mazzo.slice(s.pos + (s.phase === 'mima' ? 1 : 0)).map((i) => PAROLE[i].testo);
+      const s = m.state(), inGioco = s.phase === 'mima' || s.phase === 'furto';
+      const segreta = inGioco ? inMano(s) : null;
+      const future = s.mazzo.slice(s.pos + (inGioco ? 1 : 0)).map((i) => PAROLE[i].testo);
+      const era = s.ultimo?.era == null ? null : PAROLE[s.ultimo.era].testo;
       for (const seat of [null, ...seatsOf(m)]){
-        const v = m.view(seat);
-        const json = JSON.stringify(v);
+        const v = m.view(seat), json = JSON.stringify(v);
         assert.ok(!('mazzo' in v) && !('pos' in v), 'il mazzo non è nella vista');
-        if (seat === s.mimo && s.phase === 'mima'){
-          assert.equal(v.parola.testo, segreta);
-          assert.ok(!future.some((t) => json.includes(`"${t}"`)), 'nemmeno il mimo vede le parole dopo');
-        } else {
+        for (const t of future) assert.ok(!json.includes(`"${t}"`), `la vista di ${seat ?? 'TV'} contiene una parola non uscita`);
+        if (seat === s.mimo && inGioco) assert.equal(v.parola.testo, segreta);
+        else {
           assert.equal(v.parola, undefined);
           if (segreta) assert.ok(!json.includes(`"${segreta}"`), `la vista di ${seat ?? 'TV'} contiene la parola segreta «${segreta}»`);
-          for (const t of future) assert.ok(!json.includes(`"${t}"`), `la vista di ${seat ?? 'TV'} contiene una parola non uscita`);
           if (seat != null) assert.ok(!JSON.stringify(m.legal(seat)).includes('parola'), 'le mosse degli altri non portano la parola');
-          // prova forte: cambiando solo ciò che è segreto (parola in mano e mazzo dopo) la vista non cambia di una virgola
-          const altro = structuredClone(s);
-          altro.mazzo = [...s.mazzo.slice(0, s.pos % s.mazzo.length), ...s.mazzo.slice(s.pos % s.mazzo.length).reverse()];
+          // prova forte: cambiando solo ciò che è segreto (parola in mano e mazzo dopo) non cambiano né la vista né il
+          // disegno: nemmeno la categoria, una classe o una lunghezza
+          const altro = structuredClone(s), qui = s.pos % s.mazzo.length;
+          altro.mazzo = [...s.mazzo.slice(0, qui), ...s.mazzo.slice(qui).reverse()];
           assert.deepEqual(game.view(altro, seat), v);
         }
+        if (era) assert.equal(v.ultimo.era, era, '«Che cos’era?»: a turno finito la vedono tutti');
         for (const t of passate) assert.ok(!json.includes(`"${t}"`), 'una parola passata non si vede più da nessuna parte');
       }
-      // l'interfaccia: la parola non è nell'HTML della TV né in quello degli altri telefoni
       if (segreta){
-        const cerca = new RegExp(`(^|[^a-zàèéìòù])${segreta}([^a-zàèéìòù]|$)`, 'i');
-        assert.doesNotMatch(vede(ui.table(stOf(m, null))), cerca, 'TV');
-        const altroPosto = (s.mimo + 1) % n;
-        const st = stOf(m, altroPosto);
-        assert.doesNotMatch(vede(ui.table(st) + ui.hand(st)), cerca, 'telefono di un altro');
-        assert.match(vede(ui.hand(stOf(m, s.mimo))), cerca, 'telefono del mimo');
+        const cerca = (h) => vede(h).includes(segreta);
+        assert.ok(!cerca(ui.table(stOf(m, null))), 'TV');
+        const st = stOf(m, (s.mimo + 1) % n);
+        assert.ok(!cerca(ui.table(st) + ' ' + ui.hand(st)), 'telefono di un altro');
+        assert.ok(cerca(ui.hand(stOf(m, s.mimo))), 'telefono del mimo');
+        assert.ok(!cerca(ui.table(stOf(m, s.mimo))), 'il teatrino del telefono del mimo non la ripete');
       }
-      const tipi = m.legal(s.mimo).map((a) => a.type).filter((t) => t !== 'avanti');
-      const x = rnd.next();
-      const tipo = tipi.includes('via') ? 'via' : x < 0.5 ? 'indovinata' : x < 0.8 ? 'passo' : 'tempo';
-      if (tipo === 'passo' || tipo === 'tempo') passate.add(segreta);
-      fai(m, s.mimo, tipo);
-      assert.ok(++guard < 3000);
+      const tipi = m.legal(s.mimo).filter((a) => a.type !== 'avanti' && a.type !== 'annulla');
+      const a = tipi[rnd.int(tipi.length)];
+      if (a.type === 'passo') passate.add(segreta);
+      m.act(s.mimo, a);
+      assert.ok(++guard < 5000);
     }
-    assert.equal(m.view(null).parola, undefined);
   }
 });
 
 test('mimi: nessuna parola si ripete nella partita; a mazzo finito si ricomincia senza errori', () => {
-  const m = createMatch(game, { seats: 4, seed: SEED, options: { giri: 3, tempo: 90 } });
+  const m = nuova(4, { giri: 3, tempo: 90 });
   const uscite = [];
   while (!m.status().over){
     const s = m.state();
     if (s.phase === 'pronti'){ fai(m, s.mimo, 'via'); continue; }
     uscite.push(inMano(s));
-    fai(m, s.mimo, uscite.length % 20 === 0 ? 'tempo' : uscite.length % 3 ? 'indovinata' : 'passo');
+    fai(m, s.mimo, uscite.length % 40 === 0 ? 'tempo' : uscite.length % 3 ? 'indovinata' : 'passo');
   }
-  assert.ok(uscite.length > 200);
+  assert.ok(uscite.length > 400);
   assert.equal(new Set(uscite).size, uscite.length, 'nessuna parola due volte');
-  const p = createMatch(game, { seats: 4, seed: SEED, options: { parole: 'piccoli' } });
+  const p = nuova(4, { parole: 'natale' }), quante = paroleDi('natale').length;
   fai(p, 0, 'via');
-  for (let i = 0; i < 151; i++) fai(p, 0, 'passo');
-  assert.equal(p.view(0).parola.testo, PAROLE[p.state().mazzo[1]].testo, 'dopo 150 parole il mazzo ricomincia');
+  for (let i = 0; i <= quante; i++) fai(p, 0, 'passo');
+  assert.equal(p.view(0).parola.testo, PAROLE[p.state().mazzo[1]].testo, 'finito il mazzo si ricomincia');
 });
 
-test('mimi: partite intere da 4 a 20, a caso: finiscono, i conti tornano, si rigiocano uguali dal seme', () => {
-  for (let n = 4; n <= 20; n++){
-    for (const giri of [1, 3]){
-      const seed = seedOf(n * 10 + giri);
-      const m = createMatch(game, { seats: n, seed, options: { giri } });
-      const rnd = createRng(seedOf(n + giri + 900));
-      let guard = 0, turni = 0;
-      while (!m.status().over){
-        const s = m.state();
-        assert.equal(m.status().turn, s.mimo);
-        const legal = m.legal(s.mimo).filter((a) => a.type !== 'avanti');
-        const a = legal[rnd.int(legal.length)];
-        if (a.type === 'tempo') turni++;
-        m.act(s.mimo, a);
-        const z = m.state();
-        assert.equal(z.punti[0] + z.punti[1], z.fatte.reduce((x, y) => x + y, 0));
-        assert.ok(++guard < 20000, 'la partita non finisce');
-      }
-      const r = m.status().result;
-      assert.equal(turni, turniTotali(n, giri));
-      assert.deepEqual(r.points, m.state().punti);
-      assert.equal(r.draw, r.points[0] === r.points[1]);
-      assert.deepEqual(r.winners, r.draw ? [] : [r.points[0] > r.points[1] ? 0 : 1]);
-      assert.deepEqual(seatsOf(m).flatMap((i) => m.legal(i)), [], 'a partita finita nessuna mossa');
-      assert.throws(() => m.act(0, { type: 'via' }), RuleError);
-      const again = replay(game, { seats: n, options: m.options, seed, log: m.log() });
-      assert.deepEqual(again.state(), m.state());
-      // con un altro mazzo le stesse mosse non si rigiocano: il registro porta le parole
-      if (m.log().some(([, a]) => a.parola != null)) assert.throws(() => replay(game, { seats: n, options: m.options, seed: seedOf(n + 77), log: m.log() }), RuleError);
+test('mimi: partite intere da 3 a 20, a caso, in ogni modo: finiscono, i conti tornano, si rigiocano uguali', () => {
+  for (let n = 3; n <= 20; n++) for (const options of [{ giri: 1, furto: true }, { giri: 2, modo: 'soli', parole: 'natale' }]){
+    const seed = seedOf(n * 10 + options.giri), m = nuova(n, options, seed), rnd = createRng(seedOf(n + 900));
+    const soli = m.state().modo === 'soli';
+    let guard = 0, turni = 0, rubate = 0;
+    while (!m.status().over){
+      const s = m.state(), legal = m.legal(s.mimo).filter((a) => a.type !== 'avanti'), a = legal[rnd.int(legal.length)];
+      m.act(s.mimo, a);
+      const z = m.state();
+      if (z.turno > s.turno) turni++;
+      if (a.type === 'rubata') rubate++;
+      const punti = z.punti.reduce((x, y) => x + y, 0), fatte = z.fatte.reduce((x, y) => x + y, 0);
+      assert.equal(punti, soli ? fatte * 2 : fatte + rubate);
+      assert.ok(++guard < 20000, 'la partita non finisce');
+    }
+    assert.equal(turni, turniTotali(n, options.giri, m.state().modo));
+    assert.deepEqual(m.status().result.points, m.state().punti);
+    assert.deepEqual(seatsOf(m).flatMap((i) => m.legal(i)), [], 'a partita finita nessuna mossa');
+    assert.deepEqual(replay(game, { seats: n, options: m.options, seed, log: m.log() }).state(), m.state());
+    // con un altro mazzo le stesse mosse non si rigiocano: il registro porta le parole
+    if (m.log().some(([, a]) => a.parola != null)) assert.throws(() => replay(game, { seats: n, options: m.options, seed: seedOf(n + 77), log: m.log() }), RuleError);
+  }
+});
+
+test('mimi: una partita cominciata prima del 22/12/2026 (senza modo, da, era) si legge e si finisce', () => {
+  for (const fase of ['pronti', 'mima']){
+    const s = nuova(4, { giri: 1 }).state();
+    for (const k of ['modo', 'da', 'correggi']) delete s[k];
+    delete s.options.modo; delete s.options.furto;
+    s.phase = fase;
+    s.ultimo = fase === 'pronti' ? { seat: 3, team: 1, parole: [s.mazzo[9]], passi: 1, saltato: false } : null;
+    const v = game.view(s, 0);
+    assert.equal(v.modo, 'squadre');
+    assert.deepEqual(v.teams, [0, 1, 0, 1]);
+    assert.equal(v.ruba, false);
+    if (fase === 'pronti') assert.equal(v.ultimo.era, null);
+    const finta = { seats: 4, options: s.options, status: () => game.status(s), view: (x) => game.view(s, x), legal: (x) => game.legal(s, x) };
+    for (const seat of [null, 0, 1]) assert.doesNotMatch(ui.table(stOf(finta, seat)) + (seat == null ? '' : ui.hand(stOf(finta, seat))), /undefined|NaN|>null/);
+    let z = fase === 'pronti' ? game.apply(s, 0, { type: 'via' }) : s, guard = 0;
+    assert.ok(game.automatica(z).ms === 60000);
+    while (z.phase !== 'over' && guard++ < 50) z = game.apply(z, z.mimo, z.phase === 'pronti' ? { type: 'via' } : { type: 'tempo' });
+    assert.equal(z.phase, 'over');
+  }
+});
+
+// ---------- il tempo lo tiene il tavolo (services/table) ----------
+const GIOCHI = { mimi: { name: 'Mimi', rules: game, bot: null } };
+const chiave = (n) => `chiave-segreta-numero-${n}`.padEnd(24, 'x');
+async function tavolo(persone, options = {}){
+  const table = createTable('ABCDE', 1000), atts = [], o = { games: GIOCHI, now: 1000 };
+  for (let i = 0; i < persone; i++){ const att = { role: 'p' }; assert.ok((await handle(table, att, { t: 'ciao', name: NOMI[i], key: chiave(i) }, o)).ok); atts.push(att); }
+  const g = await handle(table, atts[0], { t: 'gioco', game: 'mimi', options }, o);
+  assert.ok(g.ok, JSON.stringify(g));
+  const tutti = new Set(atts.map((a) => a.id));
+  await handle(table, atts[0], { t: 'via' }, { ...o, online: tutti });
+  for (const [i, att] of atts.entries()) await handle(table, att, { t: 'numero', impronta: table.mescola?.impronta, numero: String(i + 1).repeat(32) }, { ...o, online: tutti });
+  assert.equal(table.phase, 'partita');
+  presence(table, tutti, 1000);
+  // si parla per posto: in quattro il tavolo siede le persone a coppie, quindi il posto 1 non è la seconda arrivata
+  const di = (posto) => atts.find((a) => a.id === table.seats[posto]);
+  const stato = (i, now, online = tutti) => stateFor(table, i == null ? { role: 'tv' } : di(i), { games: GIOCHI, now, online });
+  const gioca = (i, action, now, online = tutti) => handle(table, di(i), { t: 'mossa', action }, { games: GIOCHI, now, online });
+  return { table, atts, tutti, stato, gioca };
+}
+
+test('mimi, tavolo: il turno finisce a 0:00 da solo, anche se mima il capotavola, e poi non si segna più', async () => {
+  const { table, stato, gioca } = await tavolo(4);
+  assert.equal(table.match.state.mimo, 0, 'mima il capotavola: era il caso che bloccava la partita');
+  assert.equal(stato(0, 1500).table.orologio, undefined, 'prima del «Via» il tempo è fermo');
+  assert.ok((await gioca(0, { type: 'via' }, 2000)).ok);
+  assert.ok(!stato(0, 2000).legal.some((a) => a.type === 'tempo'), 'nessun telefono ha la mossa del tempo');
+  const ind = stato(0, 30000).legal.find((a) => a.type === 'indovinata');
+  assert.ok((await gioca(0, ind, 30000)).ok);
+  assert.equal(table.auto.at, 62000, 'una parola segnata non sposta la scadenza');
+  // una TV collegata a metà turno vede quello che vedono i telefoni
+  assert.deepEqual(stato(null, 42000).table.orologio, stato(2, 42000).table.orologio);
+  assert.equal(stato(null, 42000).table.orologio.restano, 20000);
+  const tardi = stato(0, 61000).legal.find((a) => a.type === 'indovinata');
+  assert.equal(tick(table, { games: GIOCHI, now: 61999 }), false);
+  assert.equal(tick(table, { games: GIOCHI, now: 62000 }), true);
+  assert.equal(table.match.state.phase, 'pronti');
+  assert.equal(table.match.state.mimo, 1);
+  assert.ok(!(await gioca(0, tardi, 62010)).ok, 'dopo lo zero «Indovinata» è rifiutata');
+  assert.deepEqual(table.match.state.punti, [1, 0]);
+  assert.ok(stato(null, 62010).view.ultimo.era, 'e la parola rimasta si scopre');
+});
+
+test('mimi, tavolo: il furto ha il suo tempo e si chiude da solo; con tutti i telefoni spenti il tavolo aspetta', async () => {
+  const { table, stato, gioca } = await tavolo(4, { furto: true });
+  await gioca(0, { type: 'via' }, 2000);
+  tick(table, { games: GIOCHI, now: 62000 });
+  assert.equal(table.match.state.phase, 'furto');
+  assert.equal(stato(1, 62000).table.orologio.restano, RUBA_MS);
+  tick(table, { games: GIOCHI, now: 62000 + RUBA_MS });
+  assert.equal(table.match.state.phase, 'pronti');
+  assert.deepEqual(table.match.state.punti, [0, 0]);
+  assert.ok((await gioca(1, { type: 'via' }, 90000)).ok);
+  presence(table, new Set(), 95000);
+  tick(table, { games: GIOCHI, now: 150000 });
+  assert.equal(table.match.state.phase, 'mima', 'nessuno è collegato: il turno non si brucia');
+});
+
+test('mimi, tavolo: in 3 si gioca ognuno per sé, e nella serata vince chi ha più punti', async () => {
+  const { table, stato, gioca } = await tavolo(3, { giri: 1 });
+  let now = 2000;
+  for (let k = 0; k < 3; k++){
+    await gioca(k, { type: 'via' }, now);
+    const m = stato(k, now).legal.find((a) => a.type === 'indovinata' && a.da === (k === 2 ? 0 : 2));
+    if (k !== 1) assert.ok((await gioca(k, m, now)).ok);
+    now += 60000; tick(table, { games: GIOCHI, now });
+  }
+  assert.equal(table.phase, 'fine');
+  assert.deepEqual(table.match.state.punti, [2, 0, 2]);
+  assert.equal(table.serata.partite, 1);
+  assert.deepEqual(table.vinti, [], 'primi pari: nessuna vittoria nella serata');
+  const altra = await tavolo(4, { modo: 'soli', giri: 1 });
+  now = 2000;
+  for (let k = 0; k < 4; k++){
+    await altra.gioca(k, { type: 'via' }, now);
+    if (k !== 3) await altra.gioca(k, altra.stato(k, now).legal.find((a) => a.type === 'indovinata' && a.da === 3), now);
+    now += 60000; tick(altra.table, { games: GIOCHI, now });
+  }
+  assert.deepEqual(altra.table.match.state.punti, [1, 1, 1, 3]);
+  assert.deepEqual(altra.table.vinti, [altra.table.seats[3]]);
+  assert.deepEqual(altra.table.serata.vittorie, { [altra.table.seats[3]]: 1 });
+});
+
+// ---------- l'interfaccia ----------
+test('mimi: nessun data-act in comune con l’app (il «tempo» fermava il gioco al primo turno)', () => {
+  const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
+  // i `case` di main.js, più i comandi del tavolo che vanno dritti al server
+  const app = new Set(['via', 'ancora', 'salotto', ...[...main.matchAll(/case '([^']+)'/g)].map((x) => x[1])]);
+  assert.ok(app.has('tempo'));
+  const visti = new Set();
+  for (const options of [{ giri: 1, furto: true }, { giri: 1, modo: 'soli' }]){
+    const m = nuova(5, options), rnd = createRng(seedOf(4));
+    while (!m.status().over){
+      for (const seat of seatsOf(m)) for (const off of [[], [m.state().mimo]]) for (const [, a] of ui.hand(stOf(m, seat, { off })).matchAll(/data-act="([^":]+)/g)) visti.add(a);
+      const l = m.legal(m.state().mimo).filter((a) => a.type !== 'avanti' && (a.type !== 'tempo' || rnd.next() < .3)); if (l.length) m.act(m.state().mimo, l[rnd.int(l.length)]);
     }
   }
+  assert.deepEqual([...visti].sort(), ['avanti', 'indovinata', 'mm-annulla', 'mm-da', 'mm-no', 'mm-si', 'mm-via', 'passo']);
+  for (const a of visti) assert.ok(!app.has(a), `data-act="${a}" è dell’app`);
+  assert.ok(!existsSync(new URL('../../games/mimi/orologio.js', import.meta.url)), 'il tempo è quello del tavolo');
 });
 
-test('mimi: vince la squadra con più parole; si può finire pari', () => {
-  const fine = (punti) => game.status({ phase: 'over', punti, fatte: [0, 0, 0, 0] }).result;
-  assert.deepEqual(fine([5, 3]), { points: [5, 3], winners: [0], draw: false, fatte: [0, 0, 0, 0] });
-  assert.deepEqual(fine([2, 9]).winners, [1]);
-  assert.deepEqual(fine([4, 4]), { points: [4, 4], winners: [], draw: true, fatte: [0, 0, 0, 0] });
-});
-
-test('mimi, interfaccia: il mimo ha «Via», poi la parola, «Indovinata», «Passo» e il pulsante nascosto del tempo', () => {
-  const m = createMatch(game, { seats: 4, seed: SEED });
-  let st = stOf(m, 0, { nomi: ['Anna', 'Bruno', 'Carla', 'Dario'] });
+test('mimi, telefono del mimo: «Via», poi la parola, «Indovinata» e «Passo»; a tempo finito non manda niente', () => {
+  const m = nuova(4);
+  let st = stOf(m, 0);
   assert.match(ui.hand(st), /class="momento tocca"/);
-  assert.match(ui.hand(st), /data-act="mm-via"/);
-  assert.ok(!/data-act="via"/.test(ui.hand(st)), 'data-act="via" è il «Via!» del tavolo (main.js): qui non si usa');
   assert.deepEqual(ui.act(st, 'mm-via'), { type: 'via' });
   assert.equal(ui.act(st, 'indovinata'), null, 'solo le mosse valide adesso');
   assert.equal((ui.hand(st).match(/data-act="/g) || []).length, 1, 'il capotavola che mima non ha «Salta il turno»');
-  const altri = stOf(m, 1, { nomi: ['Anna', 'Bruno', 'Carla', 'Dario'] });
-  assert.match(vede(ui.hand(altri)), /Mima Anna/);
-  assert.match(vede(ui.hand(altri)), /Indovinano loro/);
-  assert.match(vede(ui.hand(stOf(m, 2, { nomi: ['Anna', 'Bruno', 'Carla', 'Dario'] }))), /Indovini tu/);
-  assert.ok(!/data-act=/.test(ui.hand(altri)), 'chi guarda non ha pulsanti');
   fai(m, 0, 'via');
-  st = stOf(m, 0, { nomi: ['Anna', 'Bruno', 'Carla', 'Dario'] });
+  st = segnaArrivo(stOf(m, 0, { restano: 30000 }));
   const h = ui.hand(st);
-  assert.match(h, new RegExp(`<p class="mm-parola[^"]*" aria-live="polite">${inMano(m.state())}</p>`));
-  assert.match(h, /data-act="indovinata"/);
-  assert.match(h, /data-act="passo"/);
-  assert.match(h, /<button type="button" data-act="tempo" hidden/);
+  assert.ok(vede(h).includes(inMano(m.state())));
   assert.deepEqual(ui.act(st, 'indovinata'), mossa(m, 0, 'indovinata'));
-  assert.deepEqual(ui.act(st, 'tempo'), { type: 'tempo' });
-  assert.ok(!/data-act="avanti"/.test(h));
-  assert.ok(vede(h).trim().split(/\s+/).length <= 8, `poche parole sul telefono del mimo: «${vede(h).trim()}»`);
-  // la TV: squadre, punti, chi mima, tempo; le parole solo dopo che sono state indovinate
-  const prima = inMano(m.state());
-  fai(m, 0, 'indovinata');
-  const tv = ui.table(stOf(m, null, { nomi: ['Anna', 'Bruno', 'Carla', 'Dario'] }));
-  assert.match(tv, new RegExp(`<span class="mm-pillola" role="listitem">${prima}</span>`));
-  assert.match(vede(tv), /Gialli/); assert.match(vede(tv), /Azzurri/); assert.match(vede(tv), /Mima Anna/);
-  assert.match(tv, /role="timer"/);
-  assert.match(vede(tv), /1:00/, 'fuori dal browser il tempo è quello intero');
-  assert.deepEqual(SQUADRE, ['Gialli', 'Azzurri']);
-  assert.equal(paroleText(1), '1 parola'); assert.equal(paroleText(0), '0 parole');
-  assert.match(ui.conti(st), /turno/);
-  assert.equal(ui.avanza(st).length, 1);
-  assert.equal(vede(ui.hand({ ...stOf(m, null), me: { id: 'x', name: 'X', seat: null } })).trim(), 'Guardi la partita');
+  assert.deepEqual(ui.act(st, 'passo'), mossa(m, 0, 'passo'));
+  assert.ok(!/mm-fine[^"]*scaduto/.test(h));
+  const zero = segnaArrivo(stOf(m, 0, { restano: 0 }), Date.now() - 5);
+  assert.match(ui.hand(zero), /mm-fine[^"]*scaduto/, 'i pulsanti si spengono');
+  assert.equal(ui.act(zero, 'indovinata'), null);
+  assert.equal(ui.act(zero, 'passo'), null);
+  assert.equal(ui.hand({ ...stOf(m, null), me: { id: 'x', name: 'X', seat: null } }).includes('Guardi la partita'), true);
+  // nel giro di prova l'orologio finto del tavolo è già a zero: lì il tempo sta fermo e i pulsanti restano accesi
+  const prova = stOf(m, 0, { restano: 0 }); prova.table.code = 'PROVA';
+  assert.deepEqual(ui.act(prova, 'indovinata'), mossa(m, 0, 'indovinata'));
+  assert.doesNotMatch(ui.hand(prova) + ui.table(prova), /scaduto|data-orologio/);
 });
 
-test('mimi, interfaccia: il capotavola chiude il turno solo se il telefono del mimo è sparito (o il tempo è scaduto da un po’)', () => {
-  const m = createMatch(game, { seats: 4, seed: SEED });
+test('mimi, telefono del mimo, ognuno per sé: si tocca chi l’ha detta', () => {
+  const m = nuova(8, { modo: 'soli' });
+  fai(m, 0, 'via');
+  let h = ui.hand(stOf(m, 0));
+  assert.equal((h.match(/data-act="mm-da:/g) || []).length, 7, 'tutti tranne chi mima');
+  assert.match(h, /aria-label="L’ha detta Bruno"/);
+  assert.doesNotMatch(h, /mm-annulla"/);
+  assert.deepEqual(ui.act(stOf(m, 0), 'mm-da:5'), mossa(m, 0, 'indovinata', 5));
+  assert.equal(ui.act(stOf(m, 0), 'mm-da:0'), null);
+  fai(m, 0, 'indovinata', 5);
+  h = ui.hand(stOf(m, 0));
+  assert.match(h, /aria-label="Annulla il punto di Franco"/);
+  assert.deepEqual(ui.act(stOf(m, 0), 'mm-annulla'), mossa(m, 0, 'annulla'));
+});
+
+test('mimi, telefoni degli altri: un cartello grande che dice che cosa fare, senza pulsanti', () => {
+  const m = nuova(4, { furto: true });
+  assert.match(vede(ui.hand(stOf(m, 1))), /Mima Anna Indovinano i Gialli/);
+  assert.match(vede(ui.hand(stOf(m, 2))), /Mima Anna Indovinate voi/);
+  fai(m, 0, 'via');
+  assert.match(vede(ui.hand(stOf(m, 2))), /^Indovina!/);
+  assert.match(vede(ui.hand(stOf(m, 1))), /^Guarda bene Alla fine potete rubare la parola/);
+  fai(m, 0, 'tempo');
+  assert.match(vede(ui.hand(stOf(m, 1))), /^Ruba la parola!/);
+  assert.match(vede(ui.hand(stOf(m, 2))), /^Silenzio! Rispondono gli Azzurri/);
+  assert.match(vede(ui.hand(stOf(m, 0))), /L’hanno detta\?.*No.*Sì/);
+  assert.equal(ui.act(stOf(m, 0), 'mm-si').type, 'rubata');
+  assert.equal(ui.act(stOf(m, 0), 'mm-no').type, 'salva');
+  for (const seat of [1, 2, 3]) assert.doesNotMatch(ui.hand(stOf(m, seat)), /data-act=/);
+  // senza il furto non lo si promette
+  const no = nuova(4); fai(no, 0, 'via');
+  assert.match(vede(ui.hand(stOf(no, 1))), /Guarda bene Indovinano i Gialli/);
+});
+
+test('mimi: il capotavola salta o chiude il turno solo se il telefono del mimo è sparito', () => {
+  const m = nuova(4);
   fai(m, 0, 'avanti');   // ora mima il posto 1, il capotavola è il posto 0
-  assert.ok(!/data-act="avanti"/.test(ui.hand(stOf(m, 0))), 'prima del via, con il mimo collegato: niente');
+  assert.doesNotMatch(ui.hand(stOf(m, 0)), /data-act="avanti"/);
   assert.match(ui.hand(stOf(m, 0, { off: [1] })), /data-act="avanti">Salta il turno</);
   fai(m, 1, 'via');
-  assert.match(ui.hand(stOf(m, 0)), /data-act="avanti" data-mm-dopo hidden>Chiudi il turno</, 'c’è, nascosto finché serve');
-  assert.match(ui.hand(stOf(m, 0, { off: [1] })), /data-act="avanti" data-mm-dopo>Chiudi il turno</);
-  // chi non ha la mossa (il tavolo la dà solo al capotavola) non ha il pulsante
-  const st2 = stOf(m, 2, { off: [1] });
-  st2.legal = [];
-  assert.ok(!/data-act="avanti"/.test(ui.hand(st2)));
-  assert.deepEqual(ui.act(stOf(m, 0), 'avanti'), { type: 'avanti' });
+  assert.doesNotMatch(ui.hand(stOf(m, 0)), /data-act="avanti"/);
+  assert.match(ui.hand(stOf(m, 0, { off: [1] })), /data-act="avanti">Chiudi il turno</);
+  const st2 = stOf(m, 2, { off: [1] }); st2.legal = [];
+  assert.doesNotMatch(ui.hand(st2), /data-act="avanti"/, 'il tavolo dà la mossa solo al capotavola');
 });
 
-test('mimi, interfaccia: la fine dice chi vince, con le due squadre e i mimi', () => {
-  const m = createMatch(game, { seats: 4, seed: SEED, options: { giri: 1 } });
-  for (const [seat, n] of [[0, 2], [1, 1], [2, 0], [3, 0]]){ fai(m, seat, 'via'); for (let i = 0; i < n; i++) fai(m, seat, 'indovinata'); fai(m, seat, 'tempo'); }
-  assert.ok(m.status().over);
-  const nomi = ['Anna', 'Bruno', 'Carla', 'Dario'];
-  const tv = ui.result(stOf(m, null, { nomi }));
-  assert.match(tv, /<h2 class="fine-titolo">Vincono i Gialli<\/h2>/);
-  assert.match(tv, /<li class="vince" aria-label="Gialli \(Anna, Carla\): 2 parole">/);
-  assert.match(ui.result(stOf(m, 2, { nomi })), /<h2 class="fine-titolo">Avete vinto<\/h2>/);
-  assert.match(ui.result(stOf(m, 2, { nomi })), /<li class="vince mio"/);
-  assert.match(ui.result(stOf(m, 1, { nomi })), /Vincono i Gialli/);
-  assert.equal((ui.result(stOf(m, 1, { nomi })).match(/\bmio\b/g) || []).length, 1);
-  const pari = createMatch(game, { seats: 4, seed: SEED, options: { giri: 1 } });
-  for (const seat of [0, 1, 2, 3]){ fai(pari, seat, 'via'); fai(pari, seat, 'indovinata'); fai(pari, seat, 'tempo'); }
-  assert.match(ui.result(stOf(pari, 0, { nomi })), /<h2 class="fine-titolo">Pari: 2 a 2<\/h2>/);
-  assert.ok(!/class="vince/.test(ui.result(stOf(pari, 0, { nomi }))));
-});
-
-test('mimi, orologio: secondi per eccesso, «1:05», e allo scadere il telefono del mimo tocca «tempo» una volta', () => {
-  assert.equal(secondi(60000, 0), 60); assert.equal(secondi(60000, 1), 60); assert.equal(secondi(60000, 59001), 1);
-  assert.equal(secondi(60000, 60000), 0); assert.equal(secondi(60000, 99999), 0);
-  assert.equal(mmss(65), '1:05'); assert.equal(mmss(45), '0:45'); assert.equal(mmss(0), '0:00'); assert.equal(mmss(90), '1:30');
-  assert.ok(POCO === 10 && ATTESA_MS >= 2000);
-  // fuori dal browser non c'è orologio: il tempo intero, mai scaduto (le prove restano deterministiche)
-  const m = createMatch(game, { seats: 4, seed: SEED, options: { tempo: 45 } });
-  fai(m, 0, 'via');
-  assert.deepEqual(tempoDi(stOf(m, 0)), { fine: null, resta: 45, scaduto: false, tardi: false });
-  // un documento finto: l'orologio riscrive il numero, accende il rosso sotto i 10 secondi e allo scadere tocca il pulsante
-  const classi = new Set();
-  const numero = { textContent: '' };
-  let tocchi = 0;
-  const dopo = { hidden: true };
-  const el = { dataset: { mmFine: '100000' }, querySelector: () => numero, classList: { toggle: (c, on) => (on ? classi.add(c) : classi.delete(c)) } };
-  const doc = { querySelectorAll: (q) => (q === '[data-mm-fine]' ? [el] : q.includes('data-mm-dopo') && dopo.hidden ? [dopo] : []), querySelector: (q) => (q === '[data-act="tempo"]' ? { click: () => { tocchi++; } } : null) };
-  battito(doc, 40000);
-  assert.equal(numero.textContent, '1:00'); assert.deepEqual([...classi], []); assert.equal(tocchi, 0);
-  battito(doc, 91000);
-  assert.equal(numero.textContent, '0:09'); assert.ok(classi.has('mm-poco') && !classi.has('mm-scaduto'));
-  battito(doc, 100000);
-  assert.equal(numero.textContent, '0:00'); assert.ok(classi.has('mm-scaduto')); assert.equal(tocchi, 1);
-  battito(doc, 100250); battito(doc, 101000);
-  assert.equal(tocchi, 1, 'una volta sola');
-  assert.equal(dopo.hidden, true);
-  battito(doc, 100000 + ATTESA_MS);
-  assert.equal(tocchi, 2, 'se il tavolo non ha risposto, riprova');
-  assert.equal(dopo.hidden, false, 'e il capotavola vede «Chiudi il turno»');
-});
-
-// La regia della TV (13-movimento-e-feedback §5): la frase in basso, il prossimo mimo in grande, i passi, le ultime 6
-// parole, l'impulso degli ultimi 10 secondi.
-const NOMI4 = ['Anna', 'Bruno', 'Carla', 'Dario'];
-const senzaPedine = (h) => vede(String(h).replace(/<span class="pedina[^>]*>[^<]*<\/span>/g, '')).trim();
-
-test('mimi, TV: la frase in basso dice chi dà il via e poi chi indovina', () => {
-  const m = createMatch(game, { seats: 4, seed: SEED, options: { giri: 1 } });
-  const tv = () => stOf(m, null, { nomi: NOMI4 });
-  let mom = ui.moment(tv());
-  assert.match(mom, /^<span class="chi-fa"><span class="pedina avatar g1 turno" aria-hidden="true">A<\/span><span class="chi-fa-testo">Tocca ad Anna<\/span><\/span> <small>dà il via dal telefono<\/small>$/);
-  fai(m, 0, 'via');
-  mom = ui.moment(tv());
-  assert.equal(senzaPedine(mom), 'Indovinano i Gialli a voce');
-  assert.match(mom, /<small>a voce<\/small>$/);
-  assert.match(mom, /<span class="squadra" aria-hidden="true"><\/span>/, 'il segno della squadra, solo per l’occhio');
-  fai(m, 0, 'tempo');
-  assert.match(senzaPedine(ui.moment(tv())), /^Tocca a Bruno dà il via dal telefono$/);
-  fai(m, 1, 'via');
-  assert.equal(senzaPedine(ui.moment(tv())), 'Indovinano gli Azzurri a voce');
-  for (const s of [1, 2, 3]){ if (s > 1) fai(m, s, 'via'); fai(m, s, 'tempo'); }
-  assert.ok(m.status().over);
-  assert.equal(ui.moment(stOf(m, null, { nomi: NOMI4 })), '');
-});
-
-test('mimi, TV: prima del «Via» il prossimo mimo in grande; il riepilogo del turno prima con parole e passi', () => {
-  const m = createMatch(game, { seats: 4, seed: SEED, options: { giri: 1 } });
-  let tv = ui.table(stOf(m, null, { nomi: NOMI4 }));
-  assert.match(tv, /<p class="mm-chi-mima mm-grande"><span class="pedina avatar g1 turno"[^>]*>A<\/span><span class="mm-grande-testo"><span class="mm-grande-nome">Mima Anna<\/span><span class="mm-per"><span class="squadra" role="img" aria-label="Squadra gialla"><\/span><span>per i Gialli<\/span><\/span><\/span><\/p>/);
-  assert.ok(!/mm-ultimo/.test(tv), 'al primo turno nessun riepilogo');
-  fai(m, 0, 'via');
-  tv = ui.table(stOf(m, null, { nomi: NOMI4 }));
-  assert.ok(!/mm-grande/.test(tv), 'durante il turno chi mima resta nella riga di sempre');
-  assert.ok(!/mm-passi/.test(tv), 'nessun passo: niente conto dei passi');
-  fai(m, 0, 'indovinata'); fai(m, 0, 'passo'); fai(m, 0, 'indovinata'); fai(m, 0, 'passo');
-  tv = ui.table(stOf(m, null, { nomi: NOMI4 }));
-  assert.match(vede(tv.match(/<p class="mm-conto">[\s\S]*?<\/p>/)[0]).trim(), /^2 parole · 2 passi$/);
-  fai(m, 0, 'passo');
-  assert.match(ui.table(stOf(m, null, { nomi: NOMI4 })), /<span class="mm-passi">· 3 passi<\/span>/);
-  fai(m, 0, 'tempo');
-  tv = ui.table(stOf(m, null, { nomi: NOMI4 }));
-  assert.match(vede(tv.match(/<p class="mm-ultimo-chi">[\s\S]*?<\/p>/)[0]).trim(), /^Anna: 2 parole · 3 passi$/);
-  assert.match(tv, /<span class="mm-grande-nome">Mima Bruno<\/span><span class="mm-per">[\s\S]*?<span>per gli Azzurri<\/span>/);
-  assert.ok(tv.indexOf('mm-ultimo') < tv.indexOf('mm-grande'), 'il riepilogo sopra, il prossimo mimo sotto');
-  // un passo solo, al singolare
-  fai(m, 1, 'via'); fai(m, 1, 'passo'); fai(m, 1, 'tempo');
-  assert.match(vede(ui.table(stOf(m, null, { nomi: NOMI4 }))), /Bruno: 0 parole · 1 passo/);
-  // il mimo scollegato: il segno accanto al nome, anche al centro
-  assert.match(ui.table(stOf(m, null, { nomi: NOMI4, off: [2] })).match(/<p class="mm-chi-mima mm-grande">[\s\S]*?<\/p>/)[0], /scollegato/i);
-});
-
-test('mimi, TV: durante il turno al più le ultime 6 parole indovinate, poi «e altre N»; nel riepilogo tutte', () => {
-  const m = createMatch(game, { seats: 4, seed: SEED, options: { giri: 1, tempo: 90 } });
-  fai(m, 0, 'via');
-  const uscite = [];
-  for (let i = 0; i < 6; i++){ uscite.push(inMano(m.state())); fai(m, 0, 'indovinata'); }
-  let tv = ui.table(stOf(m, null));
-  assert.equal((tv.match(/class="mm-pillola"/g) || []).length, 6);
-  assert.ok(!/mm-altre/.test(tv));
-  for (let i = 0; i < 3; i++){ uscite.push(inMano(m.state())); fai(m, 0, 'indovinata'); }
-  tv = ui.table(stOf(m, null));
-  const pill = [...tv.matchAll(/data-anima="mm-p-1-(\d+)"[^>]*><span class="mm-pillola" role="listitem">([^<]+)<\/span>/g)].map(([, i, t]) => [Number(i), t]);
-  assert.deepEqual(pill, uscite.slice(3).map((t, j) => [3 + j, t]), 'le ultime 6, ognuna con il suo numero nel turno');
-  assert.match(tv, /<span class="mm-altre">e altre 3<\/span><\/span>/);
-  assert.match(vede(tv), /9 parole/);
-  fai(m, 0, 'tempo');
-  tv = ui.table(stOf(m, null));
-  const riepilogo = tv.match(/<div class="mm-ultimo">[\s\S]*?<\/div>/)[0];
-  assert.equal((riepilogo.match(/class="mm-pillola"/g) || []).length, 9);
-  assert.ok(!/mm-altre/.test(riepilogo));
-});
-
-test('mimi, orologio: entrando negli ultimi 10 secondi il tempo dà un solo impulso', () => {
-  const anim = [];
-  const mkEl = (fine) => ({ dataset: { mmFine: String(fine) }, querySelector: () => ({ textContent: '' }), classList: { toggle: () => {} }, animate: (f, o) => { anim.push({ fine, f, o }); } });
-  const docDi = (el) => ({ querySelectorAll: (q) => (q === '[data-mm-fine]' ? [el] : []), querySelector: () => null });
-  const a = mkEl(200000), docA = docDi(a);
-  battito(docA, 150000);                  // 50 secondi: niente
-  assert.equal(anim.length, 0);
-  battito(docA, 189900);                  // 11 secondi (per eccesso): ancora niente
-  assert.equal(anim.length, 0);
-  battito(docA, 190250);                  // 10 secondi: l'impulso
-  assert.equal(anim.length, 1);
-  assert.deepEqual(anim[0].f, IMPULSO.fotogrammi);
-  assert.equal(anim[0].o.duration, IMPULSO.ms);
-  assert.ok(!('iterations' in anim[0].o), 'una volta, mai in giro');
-  for (const t of [190500, 195000, 199999, 200000, 201000]) battito(docA, t);
-  assert.equal(anim.length, 1, 'una volta sola nel turno');
-  // una pagina riaperta a turno quasi finito non dà l'impulso: non ha visto il tempo passare sotto i 10 secondi
-  const b = mkEl(300000);
-  battito(docDi(b), 295000);
-  battito(docDi(b), 296000);
-  assert.equal(anim.length, 1);
-  // il turno dopo, di nuovo una volta
-  const c = mkEl(400000);
-  battito(docDi(c), 380000); battito(docDi(c), 391000); battito(docDi(c), 392000);
-  assert.equal(anim.length, 2);
-  // con «meno movimento» niente impulso
-  const prima = globalThis.matchMedia;
-  globalThis.matchMedia = () => ({ matches: true });
-  try {
-    const d = mkEl(500000);
-    battito(docDi(d), 480000); battito(docDi(d), 491000);
-    assert.equal(anim.length, 2);
-  } finally { if (prima) globalThis.matchMedia = prima; else delete globalThis.matchMedia; }
-});
-
-test('mimi: CSS per le TV vecchie e testi senza parole di denaro', () => {
-  const css = readFileSync(new URL('../../games/mimi/style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.doesNotMatch(css, /:has\(|color-mix|:is\(|infinite|@container|&\s*[.:{]/);
-  assert.doesNotMatch(css, /animation|transition/, 'nessun movimento: niente durate fuori dai token');
-  for (const sel of css.match(/(^|\})\s*[^{}@]+\{/g) || []) assert.match(sel, /\.mm[-\s.,{]|\.gioco-mimi\b/, `solo classi .mm- (o il telefono dei Mimi): ${sel}`);
-  for (const f of ['rules.js', 'ui.js', 'parole.js', 'orologio.js']){
-    const src = readFileSync(new URL(`../../games/mimi/${f}`, import.meta.url), 'utf8');
-    assert.doesNotMatch(src, /soldi|scommess|vincit/i, f);
+test('mimi, TV: mentre si mima il centro mostra solo il tempo (e, per un attimo, la parola indovinata)', () => {
+  for (const options of [{}, { modo: 'soli' }]){
+    const m = nuova(6, options);
+    fai(m, 0, 'via');
+    let c = centroTV(m, { restano: 42000 });
+    assert.match(vede(c), /^0:4[12]$/);
+    assert.match(c, /role="timer"/);
+    assert.match(c, /data-evita/);
+    const p = inMano(m.state());
+    fai(m, 0, 'indovinata', options.modo ? 2 : undefined);
+    c = centroTV(m, { restano: 42000 });
+    assert.match(c, /class="anima-una mm-scoppio"/);
+    assert.ok(vede(c).includes(p));
+    assert.doesNotMatch(vede(ui.table(stOf(m, null))), /passo|passi|parole/, 'niente conti da leggere');
+    assert.match(ui.table(stOf(m, null)), /mm-aperto/, 'il sipario è aperto');
+    assert.doesNotMatch(vede(ui.table(stOf(m, null)) + ui.moment(stOf(m, null))), new RegExp(nomeCategoria(PAROLE[m.state().mazzo[1]].categoria)), 'la categoria la vede solo chi mima');
   }
+  const m = nuova(6, { modo: 'soli' });
+  fai(m, 0, 'via'); fai(m, 0, 'indovinata', 4);
+  assert.equal((ui.table(stOf(m, null)).match(/mm-avanti/g) || []).length, 1, 'salta la pedina di chi l’ha detta');
+});
+
+test('mimi, TV: prima del «Via» il sipario è chiuso, si scopre la parola e si legge chi mima', () => {
+  const m = nuova(4);
+  let h = ui.table(stOf(m, null));
+  assert.doesNotMatch(h, /mm-aperto|mm-svelata/);
+  assert.match(vede(h), /Mima Anna/);
+  assert.match(vede(ui.moment(stOf(m, null))), /Anna dà il via dal telefono/);
+  fai(m, 0, 'via');
+  assert.match(vede(ui.moment(stOf(m, null))), /Indovinano i Gialli a voce/);
+  for (let i = 0; i < 11; i++) fai(m, 0, 'indovinata');
+  fai(m, 0, 'passo');
+  const era = inMano(m.state());
+  fai(m, 0, 'tempo');
+  h = ui.table(stOf(m, null));
+  assert.ok(vede(h).includes(`Tempo! Che cos’era? ${era}`));
+  assert.ok(vede(h).includes('Anna: 11 parole · 1 passo'));
+  assert.equal((h.match(/class="mm-pillola"/g) || []).length, ULTIME);
+  assert.ok(vede(h).includes(`e altre ${11 - ULTIME}`));
+  assert.match(vede(h), /Mima Bruno/);
+  for (const seat of [0, 1, 2]) assert.ok(vede(ui.hand(stOf(m, seat))).includes(era), 'anche sui telefoni');
+  assert.equal(contoText(1, 0), '1 parola');
+  assert.equal(paroleText(0), '0 parole');
+  assert.deepEqual(SQUADRE, ['Gialli', 'Azzurri']);
+  assert.equal(conArticolo(1), 'gli Azzurri');
+});
+
+test('mimi: anche l’ultima parola della partita si scopre, prima del risultato', () => {
+  const m = nuova(3, { giri: 1 });
+  while (m.state().turno < 2){ fai(m, m.state().mimo, 'via'); fai(m, m.state().mimo, 'tempo'); }
+  fai(m, 2, 'via');
+  const prev = stOf(m, null), era = inMano(m.state());
+  fai(m, 2, 'tempo');
+  const next = stOf(m, null), f = ui.frames(prev, next);
+  assert.equal(f.length, 2);
+  assert.equal(f[0].ms, SVELA_MS);
+  assert.equal(f[0].state.table.phase, 'partita');
+  assert.ok(vede(ui.table(f[0].state)).includes(era));
+  assert.equal(f[1].state, next);
+  assert.deepEqual(ui.frames(next, next), [{ state: next, ms: 0 }]);
+  assert.deepEqual(ui.frames(null, next), [{ state: next, ms: 0 }], 'chi si collega a partita finita vede il risultato');
+});
+
+test('mimi, fine: a squadre e ognuno per sé', () => {
+  const m = nuova(4, { giri: 1 });
+  for (const [seat, n] of [[0, 2], [1, 1], [2, 0], [3, 0]]){ fai(m, seat, 'via'); for (let i = 0; i < n; i++) fai(m, seat, 'indovinata'); fai(m, seat, 'tempo'); }
+  assert.match(ui.result(stOf(m, null)), /<h2 class="fine-titolo">Vincono i Gialli<\/h2>/);
+  assert.match(ui.result(stOf(m, null)), /aria-label="Gialli \(Anna, Carla\): 2 punti"/);
+  assert.match(ui.result(stOf(m, 2)), /Avete vinto/);
+  const pari = nuova(4, { giri: 1 });
+  for (const seat of [0, 1, 2, 3]){ fai(pari, seat, 'via'); fai(pari, seat, 'indovinata'); fai(pari, seat, 'tempo'); }
+  assert.match(ui.result(stOf(pari, 0)), /Pari: 2 a 2/);
+  assert.doesNotMatch(ui.result(stOf(pari, 0)), /class="vince/);
+  const s = nuova(4, { giri: 1, modo: 'soli' });
+  for (const seat of [0, 1, 2, 3]){ fai(s, seat, 'via'); if (seat < 2) fai(s, seat, 'indovinata', 3); fai(s, seat, 'tempo'); }
+  assert.match(ui.result(stOf(s, 3)), /Hai vinto/);
+  assert.match(ui.result(stOf(s, 0)), /Vince Dario/);
+  assert.match(ui.result(stOf(s, 0)), /aria-label="Dario: 2 punti"/);
+  const p = nuova(3, { giri: 1 });
+  for (const seat of [0, 1, 2]){ fai(p, seat, 'via'); fai(p, seat, 'tempo'); }
+  assert.match(ui.result(stOf(p, 0)), /Primi pari con 0 punti/);
+});
+
+test('mimi: il battito del tavolo accende il segno che spegne i pulsanti', () => {
+  const classi = new Set();
+  const el = { dataset: { orologio: '10000', poco: '5' }, querySelector: () => null, animate(){}, classList: { toggle: (c, on) => (on ? classi.add(c) : classi.delete(c)) } };
+  const doc = { querySelectorAll: () => [el] };
+  battito(doc, 4000); assert.ok(!classi.has('poco'));
+  battito(doc, 5500); assert.ok(classi.has('poco') && !classi.has('scaduto'));
+  battito(doc, 10000); assert.ok(classi.has('scaduto'));
+});
+
+test('mimi: CSS per le TV vecchie, movimento dai token e testi senza parole di denaro', () => {
+  const css = readFileSync(new URL('../../games/mimi/style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(css, /:has\(|color-mix|:is\(|infinite|@container|inset:|aspect-ratio|&\s*[.:{]/);
+  assert.doesNotMatch(css, /(animation|transition)[^;]*\d(ms|s)\b/, 'le durate sono token');
+  assert.match(css, /\.mm-fine\.scaduto \+ \.mm-pulsanti \{ pointer-events: none/);
+  assert.match(css, /\.mm-scoppio\.vista \{ visibility: hidden/);
+  for (const sel of css.match(/(^|\})\s*[^{}@%]+\{/g) || []) assert.match(sel, /\.mm[-\s.,{]|\.gioco-mimi\b/, `solo classi .mm- (o il telefono dei Mimi): ${sel}`);
+  for (const f of ['rules.js', 'ui.js', 'parole.js']) assert.doesNotMatch(readFileSync(new URL(`../../games/mimi/${f}`, import.meta.url), 'utf8'), /soldi|scommess|vincit/i, f);
 });

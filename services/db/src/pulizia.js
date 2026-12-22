@@ -27,6 +27,8 @@ export const CONSERVAZIONE = Object.freeze({
   tavoliGiorni: 30,
   // errori del sito (migrazione 0014): 90 giorni dall'ultima volta
   erroriGiorni: 90,
+  // «Com'è andata?» (migrazione 0016): un anno
+  opinioniGiorni: 365,
 });
 
 export async function pulizia(db, adesso = new Date()){
@@ -61,6 +63,9 @@ export async function pulizia(db, adesso = new Date()){
     } : {}),
     ...((await sql`SELECT to_regclass('public.app_errors') IS NOT NULL AS c`.execute(db)).rows[0].c ? {
       errori: conta(await db.deleteFrom('app_errors').where('last_seen', '<', giorni(CONSERVAZIONE.erroriGiorni)).executeTakeFirst()),
+    } : {}),
+    ...((await sql`SELECT to_regclass('public.feedback') IS NOT NULL AS c`.execute(db)).rows[0].c ? {
+      opinioni: conta(await db.deleteFrom('feedback').where('created_at', '<', giorni(CONSERVAZIONE.opinioniGiorni)).executeTakeFirst()),
     } : {}),
   };
 }

@@ -60,12 +60,6 @@ const giocaCarte = async (p, volte, pausa) => {
     await p.waitForTimeout(pausa);
   }
 };
-/** Inizio → un modo: la carta del modo e, se c'è, il pulsante «Gioca …». */
-const scegliModo = async (p, modo) => {
-  const link = p.locator(`.inizio a[href="#/modo/${modo}"][data-modo="${modo}"]`);
-  if (await link.count()){ await link.first().click(); return; }
-  await p.click(`.inizio [data-modo="${modo}"]`); await p.click(`.inizio a[href="#/modo/${modo}"]`);
-};
 // Le pagine cambiano con il redesign: i selettori seguono tools/e2e/hub-tavolo.mjs. Un passo che non riesce si scrive
 // fra gli errori (la CSP di quel passo resta non provata) e non nasconde le violazioni degli altri.
 
@@ -82,8 +76,8 @@ try {
     if (v !== null) throw new Error(`avviso dei browser vecchi su Chromium nuovo: ${v}`);
   });
   await passo(tel, 'catalogo e scheda', async () => {
-    await scegliModo(tel, 'tv'); await tel.waitForSelector('.catalogo[data-modo="tv"]', { timeout: 5000 });
-    await tel.goto(`${srv.url}/#/giochi`); await tel.waitForSelector('.categoria [data-game]', { timeout: 5000 });
+    await tel.goto(`${srv.url}/tombola`); await tel.waitForSelector('.scheda-gioco[data-gioco="tombola"]', { timeout: 5000 });
+    await tel.goto(`${srv.url}/natale`); await tel.waitForSelector('.catalogo [data-game]', { timeout: 5000 });
     await tel.goto(`${srv.url}/#/gioco/briscola`); await tel.waitForSelector('.scheda-gioco', { timeout: 5000 });
   });
   // regole e leghe su un terzo telefono: il nome scritto per la lega resterebbe salvato e cambierebbe il passo del tavolo
@@ -122,7 +116,7 @@ try {
   await tv.raccogli(); await tel2.raccogli();
   await passo(tel, 'da soli contro il computer', async () => {
     await tel.goto(srv.url); await tel.waitForSelector('.inizio', { timeout: 5000 });
-    await scegliModo(tel, 'computer'); await tel.click('.catalogo [data-game="briscola"]', { timeout: 5000 });
+    await tel.goto(`${srv.url}/#/gioca`); await tel.click('.catalogo [data-game="briscola"]', { timeout: 5000 });
     await tel.waitForSelector('[data-form="computer"]', { timeout: 5000 });
     const nome = tel.locator('[data-form="computer"] input[name="name"]');
     if (await nome.count()) await nome.fill('Carla', { timeout: 5000 });

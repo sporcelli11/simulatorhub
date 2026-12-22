@@ -77,7 +77,7 @@ Aperte: `docs/gaming-hub/03-strategia.md` §8.
 
 Mostrate in forma visiva (pagina privata «Decisioni per Desco», con schermate vere del gioco) e scelte dall'utente:
 
-- **I giochi Classici vengono sempre prima dei giochi di Natale**, in ogni data (dal brief del redesign); il Natale è
+- **I giochi Classici vengono sempre prima dei giochi di Natale**, in ogni data (dal brief del redesign; *superata da G32: nelle feste il Natale viene prima*); il Natale è
   decorazione, non ordine. Sostituisce il «Natale per primo a dicembre» del menu di G6.
 - **Scopone**: di base **10 carte a testa, tavola vuota (scopone scientifico)**, come oggi e come le app; «9 a testa e
   4 in tavola» (la forma dei regolamenti: pagat, Wikipedia, Chitarrella) resta come scelta nel salotto.
@@ -646,3 +646,65 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Regola**: una pagina nuova del menu riceve il menu da sola (`conLato` in `renderMenu`); le sue regole larghe stanno
   in `@media (min-width: 1100px)` con `.con-lato` davanti. Niente doppioni: sul largo l'Inizio non disegna codice, tondi
   e pulsante della TV.
+- **Seconda parte (20/12, richiesta di Sergio: «adattare tutte le pagine e schermate di tutti i giochi»)**: sul computer
+  largo la radice ha la classe `largo` (`segnaLargo`, lato.js). Il tavolo prima del «Via!» va su due colonne (giocatori
+  a sinistra; regole, «Dove si vede il tavolo» e «Via!» a destra) e la pillola dice «Questo computer». In partita i
+  pulsanti sotto la mano stanno in 46rem al centro, non da un bordo all'altro. Regole su due colonne, Come funziona
+  con passi e domande affiancati, I tuoi progressi largo con sei traguardi per riga (il menu a sinistra anche qui), le
+  leghe al centro. Le 26 partite contro il computer sono state guardate a 1600×900: il tavolo era già largo.
+
+## G31 · 22/12/2026 · I giochi di Natale rinnovati: come decide Desco (pubblicato il 22/12)
+
+- **Da dove viene**: Sergio, 22/12: «Voglio giochi con personalità, meccaniche originali ma coerenti». Uno specialista per
+  gioco ha proposto, il responsabile di prodotto ha deciso: 89 proposte con il motivo in
+  `docs/gaming-hub/rinnovo/decisioni.md`.
+- **Le regole di prima restano quelle predefinite.** Una variante, o una regola nostra, è un'opzione spenta che dice da dove
+  viene. Più regole insieme possono avere un nome (`rules.regolamenti`: nel Cucù «Di casa», «Il Morto», «Classico»): chi
+  gioca legge il nome e una frase, non dieci interruttori.
+- **Il tempo lo tiene il tavolo**, mai il telefono di una persona: conti alla rovescia, estrazioni, riepiloghi. Un gioco
+  nuovo non può aspettare un telefono preciso.
+- **Chi è fuori ha qualcosa da fare**, ma non decide la partita di nascosto: il pronostico è segreto e senza effetto; nel
+  Morto una vita si sposta solo con «Mi ha parlato!» → accusato → mazziere → chi ospita, e resta scritto.
+- **Il Cucù si gioca sempre a un tavolo rotondo**, sulla TV e sul telefono, con chi viene dopo alla tua destra.
+- **Non trovata, quindi non fatta**: il rientro di un solo eliminato quando il cartaro e l'ultimo finiscono pari.
+
+## G32 · 22/12/2026 · I giochi di Natale sono la porta d'ingresso di desco.games (pubblicato il 22/12)
+
+- **Da dove viene**: Sergio, 22/12: «Adesso voglio che i giochi di Natale diventino il contenuto principale e il punto di
+  ingresso di desco.games». Rapporto completo: `docs/gaming-hub/sito-natale.md`.
+- **Nelle feste (1° dicembre - 6 gennaio) il Natale viene prima di tutto**: testata, locandine, catalogo, «Cambia gioco».
+  Sostituisce «i Classici sempre prima» del 04/12. Dal 7 gennaio l'Inizio torna da solo a Desco e ai Classici, con il Natale
+  in fondo (`scaffaliOra` e `stagioneFeste` in `games/catalog.js`).
+- **Ogni gioco ha un indirizzo suo**, `desco.games/tombola`, e i giochi di Natale insieme stanno su `desco.games/natale`
+  (`games/indirizzi.js`). Un indirizzo pubblicato non si cambia più: è già nei messaggi e nei post. Le strade dell'app
+  (`#/gioco/…`, `#/giochi`) restano valide.
+- **Le immagini dei giochi sono partite vere** (`tools/e2e/foto-sito.mjs`), mai immagini generiche. Il Burraco non ha ancora
+  le sue perché il tavolo sta cambiando.
+- **Un'azione principale per schermata**: nella testata «Gioca ora», che scende alla lista dei giochi di Natale
+  (Sergio, 22/12 sera; prima «Gioca a Tombola»). Fuori dalle feste, per chi torna, è il gioco che gioca di più.
+- **Si dice prima che per aprire un tavolo con gli amici serve un account** (G26 non cambia): nel foglio «Con gli amici» e
+  sotto i tre passi, solo a chi non è entrato.
+
+## G33 · 22/12/2026 · Desco si presenta da solo (pubblicato il 22/12 con il sì di Sergio)
+
+- **Da dove viene**: Sergio, 22/12: «Desco deve sapersi raccontare da solo». Analisi, testi e ordine dell'Inizio:
+  `docs/gaming-hub/presentazione.md`.
+- **La testata dice che cos'è Desco**, non quale stagione è: «La TV diventa il tavolo da gioco». Nelle feste il Natale resta
+  nel colore, nelle luci, nel pulsante «Gioca ora» e nella prima fila (G32 vale ancora: i giochi di Natale vengono
+  prima degli altri).
+- **Si parte dal telefono**: molte TV non hanno un browser. Nessun testo dice che si comincia sempre dal QR sulla TV.
+- **Il confronto è con il telefono da soli e con la console**, senza nomi di prodotti e senza promesse. I numeri vengono dal
+  catalogo.
+- **Schermate vere, persone disegnate**: ogni telefono mostra la schermata di chi lo tiene. Niente fotografie finte.
+- **La guida è una sola** (`#/come`, `desco.games/guida`) e i nomi dei pulsanti che cita sono controllati da una prova.
+
+## G34 · 22/12/2026 · La voce narrante (pubblicata il 22/12 con il sì di Sergio)
+
+- **Da dove viene**: due richieste di Sergio del 22/12 (Tombola con voce e secondi a scelta; narratore per tutti i giochi
+  dove serve davvero). Tutto in `docs/gaming-hub/narratore.md`.
+- **Un narratore solo per tutti i giochi**, che riceve ciò che succede e decide che cosa dire; nessun gioco suona da sé.
+- **Parla la TV e poco**: i turni non si annunciano, si chiama solo chi tarda. Tre livelli scelti dal capotavola.
+- **Battute registrate prima**, sul nostro sito: nessun servizio esterno durante la partita.
+- **Il numero dopo aspetta la voce**, e il tempo resta del tavolo (G31). Alla Tombola di solito esce un numero ogni 8
+  secondi.
+- **La voce è «Leo»** (scelta di Sergio del 22/12 dopo i campioni): 420 battute registrate, `apps/public/voce/casa-1/`.

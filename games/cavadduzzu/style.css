@@ -1,50 +1,191 @@
-/* Cavadduzzu · solo classi .cv-, nella pelle «Sul tavolo» (09). L'ippodromo: quattro corsie incassate nel panno, sette
-   stazioni coperte e il traguardo; il cavallo corre con un transform (una stazione alla volta). Solo token; niente CSS
-   recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix. Le carte si dimensionano con --cw. */
-.cv { --cv-w: var(--cw); height: 100%; display: flex; flex-direction: column; gap: var(--spazio-1); min-height: 0; }
-.cv-testa { flex: none; display: flex; align-items: center; gap: var(--spazio-2); }
-.cv-uscita { --cw: calc(var(--cv-w) * .55); flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
-.cv-cronaca { flex: 1 1 auto; margin: 0; font: var(--peso-titolo) 1.25em/1.25 var(--font-titoli); color: var(--testo); }
-.cv-ippodromo { flex: 1 1 auto; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: var(--spazio-1); }
-.cv-corsia { --cw: calc(var(--cv-w) * .42); display: grid; grid-template-columns: 6.5em minmax(0, 1fr) 8em; align-items: center; gap: .7em; min-height: 0;
-  padding: .3em .75rem; border-radius: var(--r-2); background: var(--incasso); }
+/* Cavadduzzu · solo classi .cv-, nella pelle «Sul tavolo» (09). L'ippodromo di paese: in alto la carta uscita e la
+   telecronaca, poi la fila delle sette stazioni e quattro corsie alte uguali; il cavallo corre con un transform. Le misure
+   della pista sono in colonne: --cv-c è larga una stazione, il cavallo --cv-k colonne, il traguardo sta fra la sesta e la
+   settima (il muso lo passa solo arrivando). Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting,
+   :has, color-mix. */
+.cv { --cv-c: calc(100% / 8.35); height: 100%; display: flex; flex-direction: column; gap: .4rem; min-height: 0; }
+.cv-c-D { --cv-tinta: #F2B33D; } .cv-c-C { --cv-tinta: #E8503F; } .cv-c-S { --cv-tinta: #7FA6F5; } .cv-c-B { --cv-tinta: #5CC06C; }
+.cv-cav { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* ---------- in alto: la carta, la telecronaca, chi manca, chi ha vinto ---------- */
+.cv-testa { flex: none; display: flex; align-items: center; gap: 1.5rem; min-width: 0; height: 15.5vh; }
+.cv-uscita { --cw: 8.6vh; flex: none; width: 6.9rem; display: flex; justify-content: center; line-height: 0; }
+.cv-cronaca { flex: 1 1 auto; min-width: 0; margin: 0; font: var(--peso-titolo) 2rem/1.15 var(--font-titoli); font-synthesis: none; color: var(--testo); }
+.cv-cronaca small { display: block; margin-top: .3em; font: var(--peso-forte) .6em/1.2 var(--font-testi); }
+.cv-scelta .cv-cronaca { flex: 1 1 0; padding-left: 1rem; }
+.cv-sola .cv-cronaca { text-align: center; }
+.cv-mancano { flex: none; display: flex; align-items: center; gap: .4rem; margin: 0; padding-right: 1rem; font: var(--peso-forte) 1.2rem/1.2 var(--font-testi); }
+.cv-mancano .pedina.avatar { width: 2.4rem; height: 2.4rem; font-size: 1.1rem; }
+.cv-dice:not(.vista) { animation: cv-entra var(--dur-ampio) var(--curva-arrivo) both; }
+@keyframes cv-entra { from { opacity: 0; transform: translateX(1rem); } to { opacity: 1; transform: none; } }
+.cv-vittoria { flex: 1 1 auto; min-width: 0; }
+.cv-annuncio { display: flex; align-items: center; gap: 1.6rem; }
+.cv-vittoria-nome { flex: none; padding: .35em .7em; border-radius: .2em; background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-titolo) 2.7rem/1.05 var(--font-titoli); font-synthesis: none; }
+.cv-vittoria-chi { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; font: var(--peso-forte) 1.35rem/1.2 var(--font-testi); }
+.cv-vittoria-chi .pedina.avatar { width: 2.3rem; height: 2.3rem; font-size: 1.1rem; }
+/* prima si vede il cavallo che passa, poi la scritta */
+.cv-annuncio:not(.vista) { animation: cv-annuncia var(--dur-lungo) var(--curva-enfasi) var(--dur-lungo) both; }
+@keyframes cv-annuncia { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+
+/* ---------- la pista ---------- */
+.cv-ippodromo { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: .4rem; }
+.cv-fila, .cv-corsia { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr) 9rem; gap: .4rem; padding: 0 .5rem; }
+.cv-fila { flex: none; } .cv-fila .cv-pista { grid-column: 2; }
+.cv-corsia { --cv-k: 1.4; position: relative; flex: 1 1 0; min-height: 0; align-items: center; border-radius: var(--r-2); background: rgba(8, 40, 20, .42); }
 .cv-corsia.cv-mia { box-shadow: inset 0 0 0 var(--bordo-2) var(--oro-400); }
-.cv-corsia.cv-vince { background: rgba(242, 179, 61, .22); }
-.cv-nome { font: var(--peso-titolo) 1.05em/1.1 var(--font-titoli); text-transform: capitalize; }
-.cv-pista { position: relative; display: grid; grid-template-columns: repeat(calc(var(--cv-n) + 1), minmax(0, 1fr)); align-items: center; min-width: 0; }
-/* la prima colonna è la partenza: le stazioni stanno dalla seconda in poi */
-.cv-stazione { line-height: 0; display: flex; justify-content: center; opacity: .9; }
-.cv-stazione:first-child { grid-column: 2; }
-.cv-stazione.passata { opacity: .45; }
-.cv-traguardo { position: absolute; top: -.2em; bottom: -.2em; right: 0; width: .35em; border-radius: 2px;
-  background: repeating-linear-gradient(180deg, var(--crema-50) 0 .35em, var(--inchiostro-900) .35em .7em); }
-.cv-cavallo { position: absolute; left: 0; top: 50%; width: calc(100% / (var(--cv-n) + 1)); display: flex; justify-content: center; line-height: 0;
-  transform: translate(calc(var(--cv-pos) * 100%), -50%); transition: transform var(--dur-lungo) var(--curva-arrivo); }
-.cv-carta { box-shadow: 0 .25em .6em rgba(0, 0, 0, .35); }
-.cv-tifosi { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
-.cv-fine-nota { display: flex; align-items: center; justify-content: center; gap: .5em; }
+.cv-pista { position: relative; height: 100%; min-width: 0; margin-left: .9rem; }
+.cv-fila .cv-pista { --cw: 5vh; height: calc(var(--cw) * 1.7); }
+.cv-stazione { position: absolute; top: 0; width: var(--cv-c); display: flex; justify-content: center; line-height: 0; }
+.cv-stazione:nth-child(1) { left: calc(var(--cv-c) * 1); } .cv-stazione:nth-child(2) { left: calc(var(--cv-c) * 2); } .cv-stazione:nth-child(3) { left: calc(var(--cv-c) * 3); }
+.cv-stazione:nth-child(4) { left: calc(var(--cv-c) * 4); } .cv-stazione:nth-child(5) { left: calc(var(--cv-c) * 5); } .cv-stazione:nth-child(6) { left: calc(var(--cv-c) * 6); }
+.cv-stazione:nth-child(7) { left: calc(var(--cv-c) * 7); }
+.cv-stazione.passata { opacity: .5; }
+.cv-gira:not(.vista) { animation: cv-gira var(--dur-lungo) var(--curva-enfasi) both; }
+@keyframes cv-gira { 0% { transform: scaleX(0) scale(1.2); } 60% { transform: scale(1.7); } 100% { transform: none; } }
+/* il terreno: una striscia di sabbia sotto gli zoccoli, con un segno a ogni stazione */
+.cv-corsia .cv-pista::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26%; border-radius: .2rem; background:
+  linear-gradient(rgba(255, 248, 234, .5), rgba(255, 248, 234, 0) .15rem), linear-gradient(#C79A5E, #A87A42); }
+.cv-traguardo { position: absolute; top: 0; bottom: 0; left: calc(var(--cv-c) * 7.22); width: .8rem;
+  background: repeating-conic-gradient(var(--inchiostro-900) 0 25%, var(--crema-50) 0 50%) 0 0 / .8rem .8rem; }
+.cv-cavallo { position: absolute; left: 0; bottom: 5%; width: var(--cv-c); display: flex; justify-content: center; line-height: 0;
+  transform: translateX(calc(var(--cv-pos) * 100%)); transition: transform var(--dur-lungo) var(--curva-arrivo); }
+.cv-cavallo > .anima-una { flex: none; display: block; width: calc(100% * var(--cv-k)); }
+/* il galoppo: una falcata per ogni passo della corsa (le zampe girano intorno all'anca: misure del disegno) */
+.cv-ant { transform-origin: 142px 82px; } .cv-post { transform-origin: 72px 84px; }
+.cv-galoppa:not(.vista) .cv-ant { animation: cv-ant var(--dur-lungo) var(--curva-arrivo) both; }
+.cv-galoppa:not(.vista) .cv-post { animation: cv-post var(--dur-lungo) var(--curva-arrivo) both; }
+.cv-galoppa:not(.vista) .cv-cav { animation: cv-balzo var(--dur-lungo) var(--curva-arrivo) both; }
+@keyframes cv-ant { 0%, 50%, 100% { transform: none; } 25%, 75% { transform: rotate(48deg); } }
+@keyframes cv-post { 0%, 50%, 100% { transform: none; } 25%, 75% { transform: rotate(-48deg); } }
+@keyframes cv-balzo { 0%, 50%, 100% { transform: none; } 25%, 75% { transform: translateY(-9%) rotate(-4deg); } }
+.cv-rincula:not(.vista) .cv-cav { animation: cv-rincula var(--dur-lungo) var(--curva-arrivo) both; }
+@keyframes cv-rincula { 0% { transform: none; } 35% { transform: rotate(-16deg); } 100% { transform: none; } }
 
-/* telefono: la scelta del cavallo e il tuo cavallo */
-.tel.gioco-cavadduzzu .cv-scelte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spazio-2); --cw: 28vw; }
-.tel.gioco-cavadduzzu .cv-scegli { display: flex; flex-direction: column; align-items: center; gap: .4em; padding: .7em; border-radius: var(--r-2);
-  border: var(--bordo-2) solid var(--linea-forte); background: var(--incasso); color: var(--testo); font: var(--peso-titolo) 1.05em/1.1 var(--font-titoli); text-transform: capitalize; cursor: pointer; }
-.tel.gioco-cavadduzzu .cv-mio { display: flex; flex-direction: column; align-items: center; gap: .5em; --cw: 30vw; }
-.tel.gioco-cavadduzzu .cv-riga { margin: 0; text-align: center; font: var(--peso-forte) 1.05em/1.3 var(--font-testi); }
-.tel.gioco-cavadduzzu .cv-corsia { grid-template-columns: 4.5em minmax(0, 1fr); padding: .2em .5em; }
-.tel.gioco-cavadduzzu .cv-tifosi { display: none; }
-.tel.gioco-cavadduzzu .cv-cronaca { font-size: 1em; }
+/* la folla dietro ai cavalli: ombre nel buio, che si accendono quando qualcuno tifa */
+.cv-folla { position: absolute; left: 0; right: 0; bottom: 26%; height: 44%; overflow: hidden; opacity: .2; transition: opacity var(--dur-base) var(--curva-arrivo); }
+.cv-folla .anima-una { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; }
+.cv-folla i { position: absolute; top: 12%; right: 0; bottom: 0; left: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60'%3E%3Cg stroke='%232A1710' stroke-width='2.5'%3E%3Cpath d='M4 62Q4 36 20 36Q36 36 36 62Z' fill='%23B3261E'/%3E%3Cpath d='M38 62Q38 40 54 40Q70 40 70 62Z' fill='%232D55B0'/%3E%3Cpath d='M70 62Q70 34 87 34Q104 34 104 62Z' fill='%23F2B33D'/%3E%3Cpath d='M106 62Q106 40 121 40Q136 40 136 62Z' fill='%232F8A3E'/%3E%3Cpath d='M137 62Q137 35 154 35Q171 35 171 62Z' fill='%23F4EBD6'/%3E%3Cpath d='M172 62Q172 40 188 40Q204 40 204 62Z' fill='%23B3261E'/%3E%3Cpath d='M205 62Q205 36 221 36Q237 36 237 62Z' fill='%236A4C9C'/%3E%3Cg fill='%23F0C79E'%3E%3Ccircle cx='20' cy='24' r='12'/%3E%3Ccircle cx='87' cy='21' r='12.5'/%3E%3Ccircle cx='154' cy='23' r='12'/%3E%3Ccircle cx='221' cy='24' r='12'/%3E%3C/g%3E%3Cg fill='%23C98F62'%3E%3Ccircle cx='54' cy='29' r='11.5'/%3E%3Ccircle cx='121' cy='29' r='11.5'/%3E%3Ccircle cx='188' cy='29' r='11.5'/%3E%3C/g%3E%3Cg fill='%234A2A16'%3E%3Cpath d='M8 21Q10 11 20 11Q31 11 32 21Q20 15 8 21Z'/%3E%3Cpath d='M43 27Q44 17 54 17Q64 17 65 27Q54 21 43 27Z'/%3E%3Cpath d='M142 20Q144 10 154 10Q165 10 166 20Q154 14 142 20Z'/%3E%3Cpath d='M177 27Q178 17 188 17Q198 17 199 27Q188 21 177 27Z'/%3E%3C/g%3E%3Cpath d='M73 18Q76 5 87 5Q99 5 101 18Z M109 26Q111 14 121 14Q132 14 133 26Z' fill='%23B98222'/%3E%3C/g%3E%3C/svg%3E") 0 100% / auto 100% repeat-x; }
+.cv-folla::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; background: linear-gradient(rgba(255, 240, 184, .5), rgba(255, 240, 184, 0)); transition: opacity var(--dur-base) var(--curva-arrivo); }
+.cv-folla.cv-tifo-1 { opacity: .75; } .cv-folla.cv-tifo-2 { opacity: .9; } .cv-folla.cv-tifo-3 { opacity: 1; }
+.cv-folla.cv-tifo-2::after { opacity: .5; } .cv-folla.cv-tifo-3::after { opacity: 1; }
+.cv-ola:not(.vista) { animation: cv-ola var(--dur-lungo) var(--curva-arrivo) both; }
+@keyframes cv-ola { 0%, 100% { transform: none; } 25%, 70% { transform: translateY(-12%); } 48% { transform: translateY(2%); } }
 
-/* l'arena dell'ippodromo (apps/hub/src/arene.css): sulla TV e sul computer il panno diventa il prato tagliato a strisce
-   e ogni corsia ha lo steccato bianco sul bordo */
-.tv.gioco-cavadduzzu.con-arena .tv-tavolo { background:
+/* a destra chi ha scelto il cavallo */
+.cv-nome { display: flex; align-items: center; gap: .5rem; min-width: 0; font: var(--peso-titolo) 1.3rem/1.1 var(--font-titoli); font-synthesis: none; }
+.cv-seme { flex: none; display: block; width: 2.3rem; height: 2.3rem; padding: .2rem; box-sizing: border-box; border-radius: 50%; background: #FFFDF6; box-shadow: 0 0 0 .16rem var(--cv-tinta); }
+.cv-seme svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cv-tifosi { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.cv-tifosi .anima-una { margin-left: -.35rem; }
+.cv-tifosi .pedina.avatar { width: 2.45rem; height: 2.45rem; font-size: 1.1rem; }
+.cv-altri { display: inline-flex; align-items: center; justify-content: center; min-width: 2.45rem; height: 2.45rem; padding: 0 .35rem; box-sizing: border-box; border-radius: var(--r-pillola); background: var(--avorio); color: var(--inchiostro-900); font: var(--peso-numeri) 1.2rem/1 var(--font-numeri); }
+.cv-salta:not(.vista) { animation: cv-salta var(--dur-lungo) var(--curva-arrivo) both; }
+@keyframes cv-salta { 0%, 55%, 100% { transform: none; } 28% { transform: translateY(-38%); } 78% { transform: translateY(-22%); } }
+
+/* l'arrivo: il cavallo passa il traguardo al rallentatore, le altre corsie si spengono */
+.cv-foto .cv-cavallo { transition-duration: var(--dur-etichetta); }
+.cv-foto .cv-galoppa:not(.vista) .cv-ant, .cv-foto .cv-galoppa:not(.vista) .cv-post, .cv-foto .cv-galoppa:not(.vista) .cv-cav { animation-duration: var(--dur-etichetta); }
+.cv-corsia.cv-vince { background: linear-gradient(90deg, rgba(242, 179, 61, .3), rgba(242, 179, 61, .75)); }
+.cv-foto .cv-corsia:not(.cv-vince) { opacity: .62; }
+
+/* ---------- la classifica del palio ---------- */
+.cv-classifica { flex: 0 1 auto; margin: auto; padding: 0; list-style: none; display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--cv-righe), auto); gap: .6rem 1.4rem; }
+.cv-classifica li { display: flex; align-items: center; gap: .8rem; padding: .35rem 1rem; border-radius: var(--r-2); background: rgba(8, 40, 20, .5); font: var(--peso-forte) 1.5rem/1.15 var(--font-testi); }
+.cv-classifica .chi-riga { flex: 1 1 auto; margin: 0; }
+.cv-classifica .fine-valore { flex: none; display: inline-flex; align-items: center; gap: .3em; min-width: 5.4em; justify-content: flex-end; }
+.cv-piu { font: var(--peso-numeri) 1em/1 var(--font-numeri); color: var(--oro-300); }
+.cv-colonne-1 li { min-width: 22rem; font-size: 1.8rem; }
+.cv-colonne-3 { gap: .45rem .8rem; } .cv-colonne-3 li { gap: .5rem; padding: .3rem .7rem; font-size: 1.15rem; }
+
+/* ---------- la fine ---------- */
+.cv-arrivo { margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; gap: .75rem; }
+.cv-arrivo li { display: flex; flex-direction: column; align-items: center; gap: .1rem; width: 4.2rem; font: var(--peso-numeri) 1.1rem/1.1 var(--font-numeri); opacity: .8; }
+.cv-arrivo li.cv-primo { width: 5.6rem; color: var(--oro-300); opacity: 1; }
+.cv-fine-nota { margin: 0; text-align: center; font: var(--peso-forte) 1.1rem/1.35 var(--font-testi); max-width: 34rem; align-self: center; }
+/* nessuno aveva scelto il cavallo che ha vinto: il titolo è la prima cosa della fine (senza coppa) e perde il nastro */
+.gioco-cavadduzzu .fine > .fine-titolo:first-child { padding: 0; background: none; color: var(--testo); }
+.gioco-cavadduzzu .fine > .fine-titolo:first-child::before, .gioco-cavadduzzu .fine > .fine-titolo:first-child::after { display: none; }
+
+/* sulla TV il foglio non si scorre: tutto più stretto, così entrano anche venti nomi con l'ordine d'arrivo */
+.tv.gioco-cavadduzzu .tv-fine .fine { gap: .6rem; max-width: 92vw; padding: 2.1rem 1.8rem .9rem; }
+.tv.gioco-cavadduzzu .tv-fine .fine-titolo { font-size: 2.3rem; }
+.tv.gioco-cavadduzzu .tv-fine .fine-punti { gap: .35rem 1rem; }
+.tv.gioco-cavadduzzu .tv-fine .fine-punti li { min-height: 2.3rem; padding-top: .15rem; padding-bottom: .15rem; }
+.tv.gioco-cavadduzzu .tv-fine .fine-tre li { min-height: 1.95rem; font-size: .92em; white-space: nowrap; }
+.tv.gioco-cavadduzzu .tv-fine .fine-tre .fine-chi, .tv.gioco-cavadduzzu .tv-fine .fine-tre .chi-riga-nomi { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tv.gioco-cavadduzzu .tv-fine .cv-arrivo li { width: 3.7rem; } .tv.gioco-cavadduzzu .tv-fine .cv-arrivo li.cv-primo { width: 4.8rem; }
+
+/* ---------- telefono ---------- */
+.tel.gioco-cavadduzzu:not(.alla-fine) > .tel-tavolo { flex: none; min-height: 0; padding-top: var(--spazio-1); }
+.tel.gioco-cavadduzzu:not(.alla-fine) > .tel-mano { flex: 1 1 0; max-height: none; min-height: 0; }
+.tel.gioco-cavadduzzu.compatto > .tel-tavolo { display: none; }
+.tel.gioco-cavadduzzu .cv { height: auto; gap: .35rem; }
+.tel.gioco-cavadduzzu .cv-testa { gap: .6rem; height: 3.4rem; }
+.tel.gioco-cavadduzzu .cv-uscita { --cw: 1.95rem; width: 2.2rem; }
+.tel.gioco-cavadduzzu .cv-cronaca { font-size: 1.05rem; }
+.tel.gioco-cavadduzzu .cv-annuncio { gap: .6rem; }
+.tel.gioco-cavadduzzu .cv-vittoria-nome { font-size: 1.2rem; }
+.tel.gioco-cavadduzzu .cv-vittoria-chi { font-size: .9rem; } .tel.gioco-cavadduzzu .cv-vittoria-chi .pedina { display: none; }
+.tel.gioco-cavadduzzu .cv-ippodromo { flex: none; gap: .25rem; }
+.tel.gioco-cavadduzzu .cv-fila, .tel.gioco-cavadduzzu .cv-corsia { grid-template-columns: 1.8rem minmax(0, 1fr) 2rem; gap: .3rem; padding: 0 .3rem; }
+.tel.gioco-cavadduzzu .cv-pista { margin-left: .3rem; }
+.tel.gioco-cavadduzzu .cv-fila .cv-pista { --cw: 1.05rem; }
+.tel.gioco-cavadduzzu .cv-corsia { --cv-k: 1.4; flex: none; height: 2.85rem; }
+.tel.gioco-cavadduzzu .cv-nome b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tel.gioco-cavadduzzu .cv-corsia .cv-seme { width: 1.6rem; height: 1.6rem; padding: .12rem; box-shadow: 0 0 0 2px var(--cv-tinta); }
+.tel.gioco-cavadduzzu .cv-traguardo { left: calc(var(--cv-c) * 7.22); width: .4rem; background-size: .4rem .4rem; }
+/* chi ha scelto quel cavallo: la prima pedina e quanti altri, piccoli */
+.tel.gioco-cavadduzzu .cv-tifosi .anima-una { margin-left: -.9rem; } .tel.gioco-cavadduzzu .cv-tifosi .anima-una:first-child { margin-left: 0; }
+.tel.gioco-cavadduzzu .cv-tifosi .pedina.avatar { width: 1.5rem; height: 1.5rem; font-size: .8rem; }
+.tel.gioco-cavadduzzu .cv-tifosi .cv-altri { min-width: 1.5rem; height: 1.5rem; padding: 0 .2rem; font-size: .8rem; }
+/* con la TV la pista è una sola: la tua */
+.tel.gioco-cavadduzzu .cv-una { --cv-c: calc(100% / 8.75); --cv-k: 2.1; height: 5.4rem; grid-template-columns: minmax(0, 1fr); }
+.tel.gioco-cavadduzzu .cv-una .cv-pista { margin: 0 0 0 1.2rem; }
+.tel.gioco-cavadduzzu .cv-una .cv-traguardo { left: calc(var(--cv-c) * 7.55); }
+.cv-ombra { opacity: .38; } .cv-una .cv-ombra-0 { bottom: 34%; } .cv-una .cv-ombra-1 { bottom: 26%; } .cv-una .cv-ombra-2 { bottom: 18%; }
+.cv-una .cv-ombra > .anima-una { width: calc(100% * 1.35); }
+
+.tel.gioco-cavadduzzu .cv-riga { flex: none; margin: 0; text-align: center; font: var(--peso-forte) 1rem/1.3 var(--font-testi); }
+.tel.gioco-cavadduzzu .cv-scelte { flex: 1 1 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: .75rem; padding: var(--spazio-1) 0; max-height: 38rem; }
+.tel.gioco-cavadduzzu .cv-scegli { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; padding: .5rem; border-radius: var(--r-2);
+  border: var(--bordo-2) solid var(--cv-tinta); background: rgba(8, 40, 20, .42); color: var(--testo); font: var(--peso-titolo) 1.2rem/1.1 var(--font-titoli); font-synthesis: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tel.gioco-cavadduzzu .cv-scegli .cv-cav { width: 88%; max-width: 13rem; }
+.cv-scegli-nome { display: flex; align-items: center; gap: .5rem; }
+.tel.gioco-cavadduzzu .cv-scegli .cv-seme { width: 1.8rem; height: 1.8rem; padding: .15rem; }
+.tel.gioco-cavadduzzu .cv-scegli:active, .tel.gioco-cavadduzzu .cv-curri:active { transform: scale(.97); }
+.tel.gioco-cavadduzzu .cv-mio { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; }
+.tel.gioco-cavadduzzu .cv-mio .cv-cav { width: 74%; max-width: 18rem; }
+.tel.gioco-cavadduzzu .cv-mio .cv-riga { font-size: 1.15rem; }
+/* «Curri!»: mezzo schermo da toccare quanto si vuole */
+.tel.gioco-cavadduzzu .cv-tifo { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: .6rem; padding: .25rem 0; }
+.tel.gioco-cavadduzzu .cv-curri { flex: 1 1 0; min-height: 8rem; max-height: 32rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; border: 0; border-radius: 1.5rem;
+  background: var(--cv-tinta); box-shadow: inset 0 -.4rem 0 rgba(0, 0, 0, .28); color: var(--inchiostro-900); font: var(--peso-titolo) 2.4rem/1 var(--font-titoli); font-synthesis: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.tel.gioco-cavadduzzu .cv-curri .anima-una { display: block; width: 62%; max-width: 15rem; }
+/* senza TV le quattro corsie prendono mezzo telefono: su uno schermo basso il cavallo e la parola stanno in riga */
+@media (max-height: 740px) {
+  .tel.gioco-cavadduzzu .cv-stretto .cv-curri { flex-direction: row; min-height: 5.5rem; }
+  .tel.gioco-cavadduzzu .cv-stretto .cv-curri .anima-una { width: 42%; }
+}
+.cv-scalpita:not(.vista) .cv-cav { animation: cv-balzo var(--dur-ampio) var(--curva-arrivo) both; }
+.cv-scalpita:not(.vista) .cv-ant { animation: cv-ant var(--dur-ampio) var(--curva-arrivo) both; }
+.cv-scalpita:not(.vista) .cv-post { animation: cv-post var(--dur-ampio) var(--curva-arrivo) both; }
+.tel.gioco-cavadduzzu .cv-classifica { grid-auto-flow: row; grid-template-rows: none; gap: .4rem; margin: var(--spazio-1) 0; }
+.tel.gioco-cavadduzzu .cv-classifica li { min-width: 0; padding: .4rem .75rem; font-size: 1rem; }
+.tel.gioco-cavadduzzu .cv-classifica li.mio { box-shadow: inset 0 0 0 2px var(--oro-400); }
+
+/* l'arena dell'ippodromo (apps/hub/src/arene.css): sulla TV e sul computer il panno diventa il prato tagliato a strisce */
+.tv.gioco-cavadduzzu.con-arena .tv-tavolo { padding: 1vh 2vw 1.6vh; background:
   repeating-linear-gradient(90deg, rgba(255, 255, 255, .045) 0 5vw, rgba(0, 0, 0, .06) 5vw 10vw),
   radial-gradient(120% 90% at 50% 38%, #2F8A4E 0%, #23713F 58%, #185530 100%); }
-.tv.gioco-cavadduzzu.con-arena .cv-corsia { background: rgba(8, 40, 20, .32); box-shadow: inset 0 -.2rem 0 rgba(244, 235, 214, .7); }
-.tv.gioco-cavadduzzu.con-arena .cv-corsia.cv-mia { box-shadow: inset 0 -.2rem 0 rgba(244, 235, 214, .7), inset 0 0 0 var(--bordo-2) var(--oro-400); }
-.tv.gioco-cavadduzzu.con-arena .cv-tifosi .anima-una { display: inline-flex; gap: 4px; }
-/* computer: il tuo cavallo non prende metà dello schermo, così le corsie restano larghe */
+/* computer: le corsie sono più alte e i quattro cavalli da scegliere stanno in fila */
 @media (min-width: 900px) and (min-height: 560px) {
-  .tel.gioco-cavadduzzu:not(.essenziale) > .tel-tavolo { min-height: 44%; }
-  .tel.gioco-cavadduzzu .cv-mio { --cw: min(30vw, 15vh); }
-  .tel.gioco-cavadduzzu .cv-scelte { --cw: min(28vw, 16vh); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tel.gioco-cavadduzzu .cv-corsia { height: min(4.6rem, 10vh); --cv-k: 1.1; }
+  .tel.gioco-cavadduzzu .cv-fila, .tel.gioco-cavadduzzu .cv-corsia { grid-template-columns: 7.6rem minmax(0, 1fr) 7rem; }
+  .tel.gioco-cavadduzzu .cv-nome b { position: static; width: auto; height: auto; clip: auto; }
+  .tel.gioco-cavadduzzu .cv-tifosi .anima-una { margin-left: -.3rem; }
+  .tel.gioco-cavadduzzu .cv-scelte { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 24rem; }
+  .tel.gioco-cavadduzzu .cv-curri { flex-direction: row; gap: 2rem; max-height: 16rem; }
+  .tel.gioco-cavadduzzu .cv-curri .anima-una { width: 9rem; }
 }
+.gioco-cavadduzzu .tv-impronta { bottom: .4rem; }

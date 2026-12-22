@@ -124,7 +124,8 @@ test('ogni gioco con il computer parte e muove sul tavolo di casa', async () => 
   for (const g of giocabili().filter((x) => x.computer && GAMES[x.id]?.bot)){
     const d = dispositivo();
     const t = await prepara(d, g.id, g.computer.posti);
-    const partita = await gioca(d, t, (st) => st?.table.phase === 'partita' && st.table.played != null && st.legal?.length > 0, 400);
+    // nella Tombola i numeri escono da soli (rules.automatica): chi gioca non ha mosse, basta che esca un numero
+    const partita = await gioca(d, t, (st) => st?.table.phase === 'partita' && st.table.played != null && (st.legal?.length > 0 || (g.id === 'tombola' && st.view?.drawn?.length > 0)), 400);
     assert.ok(partita, `${g.id}: si arriva a una mossa da fare`);
     assert.deepEqual(t.errori, [], g.id);
     t.conn.close();

@@ -563,3 +563,40 @@ test('valute: Descoin in circolo e per motivo, livelli, traguardi, prodotti e di
     assert.equal(ROTTE_ADMIN.filter((x) => /valute|negozio|pagament|acquist/.test(x.percorso) && x.metodo !== 'GET').length, 0, 'nessuna rotta che cambia valute o fa pagare');
   } finally { await a.chiudi(); }
 });
+
+test('opinioni: chiunque manda voto e frase (ripulita, senza chi è); la console le elenca, filtra, scarica e toglie; registro', async () => {
+  const a = await ambiente();
+  try {
+    const ospite = a.browser();
+    const manda = (corpo) => ospite.json('/api/opinioni', { metodo: 'POST', corpo });
+    assert.equal((await manda({ voto: 'giu', testo: 'Carte piccole. Scrivete a anna@esempio.it', gioco: 'briscola', computer: true })).status, 204);
+    assert.equal((await manda({ voto: 'su', gioco: 'scopa' })).status, 204);
+    assert.equal((await manda({ voto: 'su', gioco: 'non-esiste' })).status, 204, 'un gioco sconosciuto resta vuoto');
+    assert.equal((await manda({ voto: 'meh' })).status, 400);
+    assert.equal((await manda({ voto: 'su', utente: 'x' })).status, 400);
+    const righe = (await a.t.admin(`SELECT vote, message, game_id, vs_computer, device FROM feedback ORDER BY id`)).rows;
+    assert.deepEqual(righe.map((r) => [r.vote, r.game_id]), [['giu', 'briscola'], ['su', 'scopa'], ['su', null]]);
+    assert.equal(righe[0].message, 'Carte piccole. Scrivete a [email]');
+    const colonne = (await a.t.admin(`SELECT column_name FROM information_schema.columns WHERE table_name = 'feedback' ORDER BY 1`)).rows.map((r) => r.column_name);
+    assert.deepEqual(colonne, ['created_at', 'device', 'game_id', 'id', 'message', 'vote', 'vs_computer'], 'nessuna colonna su chi l’ha mandata');
+
+    const b = a.browser(), aut = new AutenticatoreProva();
+    assert.equal((await b.json('/api/admin/opinioni')).status, 401);
+    assert.equal((await attiva(b, aut)).status, 200);
+    let r = (await b.json('/api/admin/opinioni')).corpo;
+    assert.deepEqual(r.numeri, { su: 2, giu: 1, frasi: 1 });
+    assert.equal(r.opinioni.length, 3);
+    assert.equal(r.perGioco.find((g) => g.gioco === 'briscola').giu, 1);
+    assert.equal((await b.json('/api/admin/opinioni?voto=giu')).corpo.opinioni.length, 1);
+    assert.equal((await b.json('/api/admin/opinioni?frase=si')).corpo.opinioni.length, 1);
+    assert.equal((await b.json('/api/admin/opinioni?giorni=3')).status, 400);
+    const csv = await b.chiedi('/api/admin/opinioni?formato=csv');
+    assert.match(await csv.text(), /Carte piccole/);
+    const id = r.opinioni.find((o) => o.voto === 'giu').id;
+    assert.equal((await b.json(`/api/admin/opinioni/${id}`, { metodo: 'DELETE' })).status, 403);
+    assert.equal((await b.json(`/api/admin/opinioni/${id}`, { metodo: 'DELETE', intestazioni: ADMIN })).status, 200);
+    assert.equal((await b.json('/api/admin/opinioni')).corpo.opinioni.length, 2);
+    const voci = (await b.json('/api/admin/registro')).corpo.voci.map((v) => v.azione).filter((x) => x.startsWith('opinion'));
+    assert.deepEqual(voci, ['opinione.cancellata', 'opinioni.scaricate']);
+  } finally { await a.chiudi(); }
+});

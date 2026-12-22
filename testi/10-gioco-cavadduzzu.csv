@@ -1,42 +1,78 @@
 ﻿id,dove,tipo,testo,nuovo,note
 10-gioco-cavadduzzu#8e65cc75,Cavadduzzu · regole del motore,nome,Cavadduzzu,,
+10-gioco-cavadduzzu#34708300,Cavadduzzu · scelte prima del via,opzione (domanda),Quante corse si fanno?,,domanda breve
+10-gioco-cavadduzzu#d77e801c,Cavadduzzu · scelte prima del via,opzione (scelta),Una corsa,,
+10-gioco-cavadduzzu#ee949c5c,Cavadduzzu · scelte prima del via,opzione (scelta),"Il palio, 3 corse",,
+10-gioco-cavadduzzu#d80f80f8,Cavadduzzu · scelte prima del via,opzione (spiegazione),"Nel palio si sceglie un cavallo a ogni corsa. Il primo dà 3 punti, il secondo 2, il terzo 1. Questi punti sono una regola di Desco.",,
+10-gioco-cavadduzzu#3f8ae94f,Cavadduzzu · scelte prima del via,opzione (domanda),Le stazioni si girano?,,domanda breve
+10-gioco-cavadduzzu#816c52fd,Cavadduzzu · scelte prima del via,opzione (scelta),No,,
+10-gioco-cavadduzzu#13ba2ac2,Cavadduzzu · scelte prima del via,opzione (scelta),Sì,,
+10-gioco-cavadduzzu#b82c6ade,Cavadduzzu · scelte prima del via,opzione (spiegazione),"Quando tutti i cavalli hanno raggiunto una stazione, la sua carta si gira e il cavallo di quel seme torna indietro di uno. È una regola della corsa dei cavalli internazionale: in Sicilia le stazioni restano coperte.",,
 10-gioco-cavadduzzu#448e351c,Cavadduzzu · regole del motore,errore,La corsa è finita.,,
 10-gioco-cavadduzzu#30ca3232,Cavadduzzu · regole del motore,errore,La corsa è già partita.,,
 10-gioco-cavadduzzu#e783c0b5,Cavadduzzu · regole del motore,errore,Hai già scelto il tuo cavallo.,,
 10-gioco-cavadduzzu#81157520,Cavadduzzu · regole del motore,errore,Quel cavallo non c’è.,,
+10-gioco-cavadduzzu#771b2345,Cavadduzzu · regole del motore,errore,Si tifa durante la corsa.,,
+10-gioco-cavadduzzu#f337422f,Cavadduzzu · regole del motore,errore,Questo tifo non si può mandare.,,
+10-gioco-cavadduzzu#45c73763,Cavadduzzu · regole del motore,errore,Hai già tifato: aspetta la prossima carta.,,
+10-gioco-cavadduzzu#6d3bc0a6,Cavadduzzu · regole del motore,errore,La corsa dopo parte da sola.,,
 10-gioco-cavadduzzu#2b5c5cc1,Cavadduzzu · regole del motore,errore,Le carte le scopre il mazziere.,,
 10-gioco-cavadduzzu#7ae855bd,Cavadduzzu · regole del motore,errore,Il mazzo è finito.,,
 10-gioco-cavadduzzu#8e27a5c6,Cavadduzzu · regole del motore,errore,Questa mossa non esiste nel Cavadduzzu.,,
-10-gioco-cavadduzzu#c6c4b38b,Cavadduzzu · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
-10-gioco-cavadduzzu#bfb0c2eb,Cavadduzzu · partita,frase,I cavalli sono ai nastri di partenza.,,
-10-gioco-cavadduzzu#f5d9d1a2,Cavadduzzu · partita,frase,Ha vinto il cavallo di {1}!,,Lascia {1}: il programma ci mette un valore. {1} = NOMI[v.vince]
-10-gioco-cavadduzzu#4ac3c78f,Cavadduzzu · partita,frase,Pronti… si parte!,,
-10-gioco-cavadduzzu#fa7a946e,Cavadduzzu · partita,frase,"Curri, curri! {1} a una stazione dal traguardo!",,Lascia {1}: il programma ci mette un valore. {1} = elenco(testa.map((s) => NOMI[s]))
-10-gioco-cavadduzzu#fd9ceb5b,Cavadduzzu · partita,frase,Avanza {1}. Testa a testa tra {2}!,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = uscito · {2} = elenco(testa.map((s) => NOMI[s]))"
-10-gioco-cavadduzzu#70828890,Cavadduzzu · partita,frase,Avanza {1}. In testa c’è il cavallo di {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = uscito · {2} = NOMI[testa[0]]"
-10-gioco-cavadduzzu#9d3f9a12,Cavadduzzu · partita,voce per lettore di schermo,Cavallo di {1}: stazione {2} di {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = NOMI[seme] · {2} = pos · {3} = v.stazioni | si sente, non si vede: parole intere, niente sigle"
-10-gioco-cavadduzzu#3dec97ab,Cavadduzzu · partita,titolo,Vince {1}!,,Lascia {1}: il programma ci mette un valore. {1} = NOMI[v.vince] | titolo: al massimo 3 parole
-10-gioco-cavadduzzu#bd2ed187,Cavadduzzu · partita,titolo,Curri!,,titolo: al massimo 3 parole
-10-gioco-cavadduzzu#23bed56c,Cavadduzzu · partita,frase,Si scelgono i cavalli <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = v.chiAspetta.length === 1 ? 'manca uno' : `mancano ${v.chiAspetta.len… | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-cavadduzzu#9a244b25,Cavadduzzu · partita,etichetta,manca uno,,
-10-gioco-cavadduzzu#bf3d4f08,Cavadduzzu · partita,etichetta,mancano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.chiAspetta.length
-10-gioco-cavadduzzu#3f492a0c,Cavadduzzu · partita,etichetta,Scopre {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, v.mazziere)) | compare 2 volte"
-10-gioco-cavadduzzu#fabc05e4,Cavadduzzu · partita,etichetta,Avanza {1},,Lascia {1}: il programma ci mette un valore. {1} = NOMI[suitOf(v.ultima)]
-10-gioco-cavadduzzu#e3a6f8c5,Cavadduzzu · partita,etichetta,{1} carte,,Lascia {1}: il programma ci mette un valore. {1} = v.restano
+10-gioco-cavadduzzu#6dd1471f,Cavadduzzu · partita,etichetta,{1} e altri {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l.slice(0, max).join(', ') · {2} = l.length - max"
+10-gioco-cavadduzzu#f76cee6a,Cavadduzzu · partita,etichetta,una stazione,,
+10-gioco-cavadduzzu#cbd1998e,Cavadduzzu · partita,frase,Si parte!,,compare 3 volte
+10-gioco-cavadduzzu#3dec97ab,Cavadduzzu · partita,frase,Vince {1}!,,Lascia {1}: il programma ci mette un valore. {1} = nome(v.vince) | compare 4 volte
+10-gioco-cavadduzzu#df8f4277,Cavadduzzu · partita,frase,Si gira una stazione: {1} torna indietro!,,Lascia {1}: il programma ci mette un valore. {1} = nome(v.indietro)
+10-gioco-cavadduzzu#b681258e,Cavadduzzu · partita,frase,"Curri, curri! A {1} manca una stazione!",,Lascia {1}: il programma ci mette un valore. {1} = io
+10-gioco-cavadduzzu#384eba22,Cavadduzzu · partita,frase,{1} passa in testa!,,Lascia {1}: il programma ci mette un valore. {1} = io
+10-gioco-cavadduzzu#be13cd66,Cavadduzzu · partita,frase,{1} allunga: ha {2} di vantaggio.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = io · {2} = stazioni(qui - max)"
+10-gioco-cavadduzzu#82edcfa4,Cavadduzzu · partita,frase,{1} raggiunge {2} in testa!,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = io · {2} = elenco(testa.map(nome))"
+10-gioco-cavadduzzu#03c163d8,Cavadduzzu · partita,frase,"Parte anche {1}, a {2} dalla testa.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = io · {2} = stazioni(max - qui)"
+10-gioco-cavadduzzu#f0c9cbc5,Cavadduzzu · partita,frase,{1} avanza: è a {2} dalla testa.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = io · {2} = stazioni(max - qui)"
+10-gioco-cavadduzzu#8f056f41,Cavadduzzu · partita,voce per lettore di schermo,: stazione {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.pos[seme] · {2} = v.stazioni | si sente, non si vede: parole intere, niente sigle"
+10-gioco-cavadduzzu#aa5f02e6,Cavadduzzu · partita,voce per lettore di schermo,"Il tuo cavallo, {1}: stazione {2} di {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = nome(v.mio) · {2} = v.pos[v.mio] · {3} = v.stazioni | si sente, non si vede: parole intere, niente sigle"
+10-gioco-cavadduzzu#cff4bc9a,Cavadduzzu · partita,etichetta,L’avevano scelto,,
+10-gioco-cavadduzzu#5cc99c5f,Cavadduzzu · partita,etichetta,L’aveva scelto,,
+10-gioco-cavadduzzu#5b0ec305,Cavadduzzu · partita,etichetta,Nessuno l’aveva scelto,,
+10-gioco-cavadduzzu#1d96c519,Cavadduzzu · partita,frase,Classifica dopo la {1} corsa<small>Tra poco parte la {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = ORDINE_F[v.corsa] · {2} = ORDINE_F[v.corsa + 1] | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-cavadduzzu#f3b20997,Cavadduzzu · partita,etichetta,{1}cegliete il cavallo,,Lascia {1}: il programma ci mette un valore. {1} = v.corsa > 1 ? `${ORDINE_F[v.corsa][0].toUpperCase()}${ORDINE_F[v.cors…
+10-gioco-cavadduzzu#d338d12a,Cavadduzzu · partita,etichetta,{1}{2} corsa: s,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = ORDINE_F[v.corsa][0].toUpperCase() · {2} = ORDINE_F[v.corsa].slice(1)"
+10-gioco-cavadduzzu#d69d1e29,Cavadduzzu · partita,etichetta,Manca,,
+10-gioco-cavadduzzu#060999e9,Cavadduzzu · partita,etichetta,Mancano,,
+10-gioco-cavadduzzu#232c24d0,Cavadduzzu · partita,frase,Il tuo cavallo ha vinto!,,
+10-gioco-cavadduzzu#090dbfac,Cavadduzzu · partita,frase,Il tuo è arrivato {1},,Lascia {1}: il programma ci mette un valore. {1} = ORDINE[posto]
+10-gioco-cavadduzzu#ae0e41a3,Cavadduzzu · partita,frase,Torni indietro di una stazione,,
+10-gioco-cavadduzzu#4d079151,Cavadduzzu · partita,frase,Ti manca una stazione!,,
+10-gioco-cavadduzzu#5d9175b7,Cavadduzzu · partita,frase,Il tuo cavallo è in testa,,
+10-gioco-cavadduzzu#7c8c485b,Cavadduzzu · partita,frase,Il tuo cavallo non è partito,,
+10-gioco-cavadduzzu#18b98a5c,Cavadduzzu · partita,frase,Il tuo cavallo è {1},,Lascia {1}: il programma ci mette un valore. {1} = ORDINE[posto]
+10-gioco-cavadduzzu#46bad5d7,Cavadduzzu · partita,etichetta,Corsa {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.corsa · {2} = v.corse"
+10-gioco-cavadduzzu#bb0f2d42,Cavadduzzu · partita,etichetta,corsa,,
+10-gioco-cavadduzzu#8c64b6a5,Cavadduzzu · partita,etichetta,{1}{2} corsa di {3}{4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = ORDINE_F[v.corsa][0].toUpperCase() · {2} = ORDINE_F[v.corsa].slice(1) · {3} = v.corse · {4} = v.corsa > 1 ? `. Hai ${v.punti[seat]} ${v.punti[seat] === 1 ? 'punto'…"
+10-gioco-cavadduzzu#124071b3,Cavadduzzu · partita,frase,. Hai {1} {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.punti[seat] · {2} = v.punti[seat] === 1 ? 'punto' : 'punti'"
+10-gioco-cavadduzzu#f4c4ee6e,Cavadduzzu · partita,etichetta,punto,,compare 3 volte
+10-gioco-cavadduzzu#2aa83b7b,Cavadduzzu · partita,etichetta,punti,,compare 3 volte
 10-gioco-cavadduzzu#e2055123,Cavadduzzu · partita,voce per lettore di schermo,Scegli il cavallo di {1},,"Lascia {1}: il programma ci mette un valore. {1} = NOMI[s] | si sente, non si vede: parole intere, niente sigle"
 10-gioco-cavadduzzu#6a8035ef,Cavadduzzu · partita,frase,Scegli il tuo cavallo,,
-10-gioco-cavadduzzu#96457781,Cavadduzzu · partita,etichetta,Hai scelto {1},,Lascia {1}: il programma ci mette un valore. {1} = NOMI[v.mio]
-10-gioco-cavadduzzu#63f9518b,Cavadduzzu · partita,frase,Aspetti {1}.,,Lascia {1}: il programma ci mette un valore. {1} = elenco(altri)
-10-gioco-cavadduzzu#cbd1998e,Cavadduzzu · partita,frase,Si parte!,,
-10-gioco-cavadduzzu#232c24d0,Cavadduzzu · partita,frase,Il tuo cavallo ha vinto!,,
-10-gioco-cavadduzzu#2f970822,Cavadduzzu · partita,frase,Ha vinto {1}. Il tuo è arrivato alla stazione {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = NOMI[v.vince] · {2} = pos"
-10-gioco-cavadduzzu#688a95ee,Cavadduzzu · partita,frase,Curri! Al tuo cavallo manca una stazione.,,
-10-gioco-cavadduzzu#1d95c8ba,Cavadduzzu · partita,frase,Il tuo cavallo è ancora alla partenza.,,
-10-gioco-cavadduzzu#7e6014a6,Cavadduzzu · partita,frase,Il tuo cavallo è alla stazione {1} di {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = pos · {2} = v.stazioni"
-10-gioco-cavadduzzu#93a649cb,Cavadduzzu · partita,voce per lettore di schermo,Scopri una carta,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-cavadduzzu#b4aad9f0,Cavadduzzu · partita,pulsante,Scopri,,pulsante: al massimo 2 parole
+10-gioco-cavadduzzu#96457781,Cavadduzzu · partita,etichetta,Hai scelto {1},,Lascia {1}: il programma ci mette un valore. {1} = nome(v.mio)
+10-gioco-cavadduzzu#63f9518b,Cavadduzzu · partita,frase,Aspetti {1}.,,Lascia {1}: il programma ci mette un valore. {1} = esc(pochi(altri))
+10-gioco-cavadduzzu#bd2e2bb2,Cavadduzzu · partita,frase,Tra poco parte la {1} corsa.,,Lascia {1}: il programma ci mette un valore. {1} = ORDINE_F[v.corsa + 1]
+10-gioco-cavadduzzu#d7a9040e,Cavadduzzu · partita,etichetta,Hai preso {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = g · {2} = g === 1 ? 'punto' : 'punti'"
+10-gioco-cavadduzzu#08eb47b0,Cavadduzzu · partita,frase,Questa volta niente punti,,
+10-gioco-cavadduzzu#3bc58bcc,Cavadduzzu · partita,voce per lettore di schermo,Curri! Tifa per {1},,"Lascia {1}: il programma ci mette un valore. {1} = nome(v.mio) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-cavadduzzu#bd2ed187,Cavadduzzu · partita,pulsante,Curri!,,pulsante: al massimo 2 parole
+10-gioco-cavadduzzu#11c7f260,Cavadduzzu · partita,frase,"Il tifo {1}, ma non fa correre il cavallo.",,Lascia {1}: il programma ci mette un valore. {1} = st.table.tv > 0 ? 'si vede sulla TV' : 'accende la folla'
+10-gioco-cavadduzzu#ce97e21b,Cavadduzzu · partita,frase,si vede sulla TV,,
+10-gioco-cavadduzzu#cfbd5e9a,Cavadduzzu · partita,etichetta,accende la folla,,
 10-gioco-cavadduzzu#4cd5624d,Cavadduzzu · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
-10-gioco-cavadduzzu#11acc8f7,Cavadduzzu · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
-10-gioco-cavadduzzu#166b24f9,Cavadduzzu · partita,titolo,Vincono insieme {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.winners.map((p) => esc(nameOf(st, p))).join(', ') | titolo: al massimo 3 parole"
-10-gioco-cavadduzzu#05f53a6e,Cavadduzzu · partita,titolo,Nessuno aveva scelto il vincitore,,titolo: al massimo 3 parole
-10-gioco-cavadduzzu#1bbd4154,Cavadduzzu · partita,frase,{1} Ha vinto il cavallo di {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = cavallo(r.vince, { tag: 'span', extra: 'mini-faccia' }) · {2} = NOMI[r.vince]"
+10-gioco-cavadduzzu#6b1d47ee,Cavadduzzu · partita,titolo,Vincono {1} persone,,Lascia {1}: il programma ci mette un valore. {1} = w.length | titolo: al massimo 3 parole
+10-gioco-cavadduzzu#cb9202d4,Cavadduzzu · partita,titolo,Vincono,,titolo: al massimo 3 parole
+10-gioco-cavadduzzu#27b7c809,Cavadduzzu · partita,titolo,Vince,,titolo: al massimo 3 parole
+10-gioco-cavadduzzu#060658a8,Cavadduzzu · partita,titolo,Nessuno ha fatto punti,,titolo: al massimo 3 parole
+10-gioco-cavadduzzu#d3b271af,Cavadduzzu · partita,frase,Più vicini di tutti sono {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(pochi(vicini.map((p) => nomeDi(st, p))))"
+10-gioco-cavadduzzu#850c55a9,Cavadduzzu · partita,frase,Più vicino di tutti {1},,"Lascia {1}: il programma ci mette un valore. {1} = vicini[0] === me ? 'sei tu' : `è ${esc(nomeDi(st, vicini[0]))}`"
+10-gioco-cavadduzzu#1f21c727,Cavadduzzu · partita,etichetta,sei tu,,
+10-gioco-cavadduzzu#1c767c6e,Cavadduzzu · partita,etichetta,sono arrivati {1},,"Lascia {1}: il programma ci mette un valore. {1} = ORDINE[meglio].replace(/o$/, 'i')"
+10-gioco-cavadduzzu#f49a39fe,Cavadduzzu · partita,etichetta,è arrivato {1},,Lascia {1}: il programma ci mette un valore. {1} = ORDINE[meglio]
+10-gioco-cavadduzzu#46c032c4,Cavadduzzu · partita,frase,Nessuno l’aveva scelto. {1}: {2} {3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = chi · {2} = elenco(semi.map(nome)) · {3} = arrivo"

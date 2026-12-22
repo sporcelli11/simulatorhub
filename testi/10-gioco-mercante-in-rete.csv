@@ -35,8 +35,12 @@
 10-gioco-mercante-in-rete#3477630a,Mercante in fiera · figure,etichetta,Il Castello,,
 10-gioco-mercante-in-rete#43fe28a3,Mercante in fiera · figure,etichetta,La Gondola,,
 10-gioco-mercante-in-rete#c581b83e,Mercante in fiera · figure,etichetta,La Caravella,,
+10-gioco-mercante-in-rete#f1bd2548,Mercante in fiera · figure,etichetta,Escono,,
+10-gioco-mercante-in-rete#d011d56d,Mercante in fiera · figure,etichetta,Esce,,
 10-gioco-mercante-in-rete#6f426ab7,Mercante in fiera · regole del motore,frase,"in parti uguali, con asta",,
 10-gioco-mercante-in-rete#b069cac2,Mercante in fiera · regole del motore,frase,"il più possibile, anche senza asta",,
+10-gioco-mercante-in-rete#32efd854,Mercante in fiera · regole del motore,frase,"poche a testa, il resto in vendita",,
+10-gioco-mercante-in-rete#ad8b5e5d,Mercante in fiera · regole del motore,etichetta,1 gettone,,compare 2 volte
 10-gioco-mercante-in-rete#18f606ed,Mercante in fiera · regole del motore,nome,Mercante in fiera,,
 10-gioco-mercante-in-rete#107721ff,Mercante in fiera · scelte prima del via,opzione (domanda),Gettoni a testa,,domanda breve
 10-gioco-mercante-in-rete#03840cd3,Mercante in fiera · scelte prima del via,opzione (scelta),30 gettoni,,
@@ -55,7 +59,9 @@
 10-gioco-mercante-in-rete#69c05f13,Mercante in fiera · scelte prima del via,opzione (domanda),Come si danno le carte?,,domanda breve
 10-gioco-mercante-in-rete#a59cc3ac,Mercante in fiera · scelte prima del via,opzione (scelta),"In parti uguali, con l’asta",,
 10-gioco-mercante-in-rete#2c754581,Mercante in fiera · scelte prima del via,opzione (scelta),"Il più possibile, anche senza asta",,
-10-gioco-mercante-in-rete#b61514bd,Mercante in fiera · scelte prima del via,opzione (spiegazione),Con l’asta avanzano alcune carte che il mercante vende a chi offre di più.,,
+10-gioco-mercante-in-rete#3d591b07,Mercante in fiera · scelte prima del via,opzione (scelta),"Poche a testa, il resto all’asta",,
+10-gioco-mercante-in-rete#c1255f9a,Mercante in fiera · scelte prima del via,opzione (spiegazione),Le carte che avanzano vanno all’asta. Con poche carte a testa l’asta è lunga: ognuno riceve da 1 a 3 carte e compra le altre.,,
+10-gioco-mercante-in-rete#0e94fb2d,Mercante in fiera · regole del motore,etichetta,asta {1} offerta {2} colpo {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = s.auction.length · {2} = s.lot.bid · {3} = conto"
 10-gioco-mercante-in-rete#c1c2b9f9,Mercante in fiera · regole del motore,errore,La partita è finita.,,
 10-gioco-mercante-in-rete#8b939f46,Mercante in fiera · regole del motore,errore,Questo posto non c’è al tavolo.,,
 10-gioco-mercante-in-rete#71e9657c,Mercante in fiera · regole del motore,errore,Questo lo fa solo il mercante.,,
@@ -63,100 +69,130 @@
 10-gioco-mercante-in-rete#e2b27a79,Mercante in fiera · regole del motore,errore,All’asta vanno da una a tre carte alla volta.,,
 10-gioco-mercante-in-rete#5f0c3063,Mercante in fiera · regole del motore,errore,Non c’è niente all’asta.,,compare 2 volte
 10-gioco-mercante-in-rete#fc3b486b,Mercante in fiera · regole del motore,errore,L’offerta più alta è già la tua.,,
+10-gioco-mercante-in-rete#674b1444,Mercante in fiera · regole del motore,errore,Qualcuno ha offerto prima di te: adesso siamo a {1}.,,Lascia {1}: il programma ci mette un valore. {1} = gettoni(s.lot.bid)
 10-gioco-mercante-in-rete#dab9974a,Mercante in fiera · regole del motore,errore,"Si rilancia di 1, 2 o 5 gettoni sull’offerta più alta.",,
-10-gioco-mercante-in-rete#1c545e89,Mercante in fiera · regole del motore,errore,Non hai abbastanza gettoni.,,compare 2 volte
-10-gioco-mercante-in-rete#9ce637a2,Mercante in fiera · regole del motore,errore,Nessuno ha fatto un’offerta.,,
-10-gioco-mercante-in-rete#ee3b9bf7,Mercante in fiera · regole del motore,errore,C’è un’offerta: la carta va a chi ha offerto di più.,,
+10-gioco-mercante-in-rete#1c545e89,Mercante in fiera · regole del motore,errore,Non hai abbastanza gettoni.,,compare 3 volte
 10-gioco-mercante-in-rete#02cf1bd3,Mercante in fiera · regole del motore,errore,Ora non si estraggono carte.,,
 10-gioco-mercante-in-rete#52630057,Mercante in fiera · regole del motore,errore,I premi si scoprono alla fine.,,
+10-gioco-mercante-in-rete#fa65d620,Mercante in fiera · regole del motore,errore,La partita non è finita.,,
 10-gioco-mercante-in-rete#b5b8704d,Mercante in fiera · regole del motore,errore,Le carte si comprano e si vendono dopo l’asta.,,
 10-gioco-mercante-in-rete#3d5f3f22,Mercante in fiera · regole del motore,errore,Questa carta non è più in vendita.,,
-10-gioco-mercante-in-rete#dea0b5f4,Mercante in fiera · regole del motore,errore,Questa carta è già tua.,,
+10-gioco-mercante-in-rete#dea0b5f4,Mercante in fiera · regole del motore,errore,Questa carta è già tua.,,compare 2 volte
+10-gioco-mercante-in-rete#b02b844e,Mercante in fiera · regole del motore,errore,Il prezzo è cambiato: adesso costa {1}.,,Lascia {1}: il programma ci mette un valore. {1} = gettoni(offer.price)
+10-gioco-mercante-in-rete#5aed5738,Mercante in fiera · regole del motore,errore,Questa carta non ce l’ha più nessuno.,,
+10-gioco-mercante-in-rete#8b3d91b4,Mercante in fiera · regole del motore,errore,Questa carta è già in vendita: puoi comprarla.,,
+10-gioco-mercante-in-rete#ac61e03f,Mercante in fiera · regole del motore,errore,Hai già fatto un’offerta: aspetta la risposta.,,
+10-gioco-mercante-in-rete#c9e9170e,Mercante in fiera · regole del motore,errore,Per ora questa carta non la vende.,,
+10-gioco-mercante-in-rete#8b6acace,Mercante in fiera · regole del motore,errore,Scegli uno dei prezzi proposti.,,compare 2 volte
+10-gioco-mercante-in-rete#760762ce,Mercante in fiera · regole del motore,errore,Non hai offerte aperte.,,
+10-gioco-mercante-in-rete#534d8832,Mercante in fiera · regole del motore,errore,Questa offerta non c’è più.,,
+10-gioco-mercante-in-rete#fad8b389,Mercante in fiera · regole del motore,errore,L’offerta è cambiata: adesso è di {1}.,,Lascia {1}: il programma ci mette un valore. {1} = gettoni(r.price)
+10-gioco-mercante-in-rete#056f47bd,Mercante in fiera · regole del motore,errore,Chi ha offerto non ha più quei gettoni.,,
 10-gioco-mercante-in-rete#e9da74ef,Mercante in fiera · regole del motore,errore,Questa carta non è tua.,,
 10-gioco-mercante-in-rete#a7749375,Mercante in fiera · regole del motore,errore,Questa carta non è in vendita.,,
 10-gioco-mercante-in-rete#1c4caac7,Mercante in fiera · regole del motore,errore,Questa carta è già in vendita.,,
-10-gioco-mercante-in-rete#8b6acace,Mercante in fiera · regole del motore,errore,Scegli uno dei prezzi proposti.,,
 10-gioco-mercante-in-rete#ff9c8760,Mercante in fiera · regole del motore,errore,Questa mossa non esiste nel Mercante in fiera.,,
 10-gioco-mercante-in-rete#c6c4b38b,Mercante in fiera · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
-10-gioco-mercante-in-rete#ad8b5e5d,Mercante in fiera · partita,etichetta,1 gettone,,
 10-gioco-mercante-in-rete#686fabed,Mercante in fiera · partita,etichetta,1 carta,,
 10-gioco-mercante-in-rete#905f965d,Mercante in fiera · partita,frase,"Sono gettoni di gioco, senza valore.",,
-10-gioco-mercante-in-rete#37406bfe,Mercante in fiera · partita,etichetta,{1}° premio,,Lascia {1}: il programma ci mette un valore. {1} = v.prizes.length - index
-10-gioco-mercante-in-rete#a4a8d2d5,Mercante in fiera · partita,etichetta,premio,,
+10-gioco-mercante-in-rete#37406bfe,Mercante in fiera · partita,etichetta,{1}° premio,,"Lascia {1}: il programma ci mette un valore. {1} = postoPremio(v, index)"
+10-gioco-mercante-in-rete#2e2b97d7,Mercante in fiera · partita,frase,E uno…,,
+10-gioco-mercante-in-rete#af1eef76,Mercante in fiera · partita,frase,E due…,,
 10-gioco-mercante-in-rete#9b092da3,Mercante in fiera · partita,etichetta,gettone,,
 10-gioco-mercante-in-rete#936f651c,Mercante in fiera · partita,etichetta,gettoni,,
-10-gioco-mercante-in-rete#cd4b87ba,Mercante in fiera · partita,voce per lettore di schermo,{1} di {2}: {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = esc(nomeFigura(o.card)) · {2} = who(st, o.seat) · {3} = coinsText(o.price) | si sente, non si vede: parole intere, niente sigle"
-10-gioco-mercante-in-rete#a512e00a,Mercante in fiera · partita,titolo,Vendute,,titolo: al massimo 3 parole
-10-gioco-mercante-in-rete#a45a9de0,Mercante in fiera · partita,titolo,Venduta,,titolo: al massimo 3 parole
 10-gioco-mercante-in-rete#3cb2cdd2,Mercante in fiera · partita,titolo,Si estrae,,titolo: al massimo 3 parole
-10-gioco-mercante-in-rete#4ac0a7b8,Mercante in fiera · partita,etichetta,Nessuna offerta,,compare 2 volte
-10-gioco-mercante-in-rete#49c88e9c,Mercante in fiera · partita,frase,Si parte da 1 gettone,,
-10-gioco-mercante-in-rete#61cbe7cd,Mercante in fiera · partita,etichetta,In vendita,,compare 3 volte
-10-gioco-mercante-in-rete#26aef86e,Mercante in fiera · partita,frase,Poi ne restano {1} da vendere,,Lascia {1}: il programma ci mette un valore. {1} = v.auctionLeft
-10-gioco-mercante-in-rete#d410578e,Mercante in fiera · partita,etichetta,È l’ultima vendita,,
-10-gioco-mercante-in-rete#2bb520c8,Mercante in fiera · partita,etichetta,{1} compra per,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, last.seat)"
-10-gioco-mercante-in-rete#b3feb36a,Mercante in fiera · partita,frase,Nessuno la vuole: resta fuori dal gioco,,
-10-gioco-mercante-in-rete#c7928712,Mercante in fiera · partita,frase,Nessuno le vuole: restano fuori dal gioco,,
-10-gioco-mercante-in-rete#fe07e459,Mercante in fiera · partita,etichetta,{1} da vendere,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.auctionLeft)
+10-gioco-mercante-in-rete#9a7c726e,Mercante in fiera · partita,frase,{1}E tre!,,"Lascia {1}: il programma ci mette un valore. {1} = figurinaUnaVolta('martelletto', `mr-v-${chiave}`, { classe: 'segno-fi…"
+10-gioco-mercante-in-rete#a512e00a,Mercante in fiera · partita,etichetta,Vendute,,
+10-gioco-mercante-in-rete#a45a9de0,Mercante in fiera · partita,etichetta,Venduta,,
+10-gioco-mercante-in-rete#b317573c,Mercante in fiera · partita,etichetta,{1} compra per {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nameOf(st, l.seat) · {2} = coinsText(l.price)"
+10-gioco-mercante-in-rete#53032754,Mercante in fiera · partita,etichetta,Nessuno la vuole,,
+10-gioco-mercante-in-rete#7a70b35c,Mercante in fiera · partita,etichetta,Nessuno le vuole,,
+10-gioco-mercante-in-rete#0afd1507,Mercante in fiera · partita,frase,Resta fuori dal gioco,,
+10-gioco-mercante-in-rete#63de6b1c,Mercante in fiera · partita,frase,Restano fuori dal gioco,,
 10-gioco-mercante-in-rete#8f097d30,Mercante in fiera · partita,etichetta,Asta,,
-10-gioco-mercante-in-rete#e5beb1d2,Mercante in fiera · partita,etichetta,{1} compra {2} da {3} per {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = who(st, last.seat) · {2} = nomeFigura(last.card) · {3} = who(st, last.from) · {4} = coinsText(last.price)"
-10-gioco-mercante-in-rete#8e484e98,Mercante in fiera · partita,etichetta,{1} ancora da estrarre,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.left) | compare 2 volte
-10-gioco-mercante-in-rete#0084d88a,Mercante in fiera · partita,etichetta,Estrazione,,
-10-gioco-mercante-in-rete#b0b3caaa,Mercante in fiera · partita,etichetta,Asta finita,,
-10-gioco-mercante-in-rete#f4fdbafe,Mercante in fiera · partita,etichetta,Estratta,,
-10-gioco-mercante-in-rete#16e9d921,Mercante in fiera · partita,etichetta,La perde {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, loser)"
+10-gioco-mercante-in-rete#5b0d0f35,Mercante in fiera · partita,etichetta,compra {1},,Lascia {1}: il programma ci mette un valore. {1} = nomeInFrase(l.card)
+10-gioco-mercante-in-rete#e5beb1d2,Mercante in fiera · partita,etichetta,{1} compra {2} da {3} per {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = nameOf(st, l.seat) · {2} = nomeInFrase(l.card) · {3} = nameOf(st, l.from) · {4} = coinsText(l.price)"
+10-gioco-mercante-in-rete#5c1ecbb4,Mercante in fiera · partita,domanda,per {1}?,,Lascia {1}: il programma ci mette un valore. {1} = nomeInFrase(r.card)
+10-gioco-mercante-in-rete#26e131ea,Mercante in fiera · partita,etichetta,{1} offre {2} {3} per {4},,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = nameOf(st, r.da) · {2} = coinsText(r.price) · {3} = aNome(nameOf(st, r.a)) · {4} = nomeInFrase(r.card)"
+10-gioco-mercante-in-rete#ae0983a1,Mercante in fiera · partita,voce per lettore di schermo,Secondi per trattare,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#8e484e98,Mercante in fiera · partita,etichetta,{1} ancora da estrarre,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.left)
+10-gioco-mercante-in-rete#c932be00,Mercante in fiera · partita,etichetta,nel mazzo,,
+10-gioco-mercante-in-rete#d02cbb5c,Mercante in fiera · partita,etichetta,All’asta,,
+10-gioco-mercante-in-rete#4ac0a7b8,Mercante in fiera · partita,etichetta,Nessuna offerta,,compare 2 volte
+10-gioco-mercante-in-rete#fe07e459,Mercante in fiera · partita,etichetta,{1} da vendere,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.auctionLeft)
+10-gioco-mercante-in-rete#5506b00c,Mercante in fiera · partita,etichetta,da vendere,,compare 2 volte
+10-gioco-mercante-in-rete#db0bfb1d,Mercante in fiera · partita,voce per lettore di schermo,{1} in vendita,,"Lascia {1}: il programma ci mette un valore. {1} = cardsText(v.offers.length) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#b2528ae1,Mercante in fiera · partita,etichetta,{1}</b>in vendita,,"Lascia {1}: il programma ci mette un valore. {1} = v.offers.length | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-mercante-in-rete#0b6ad3c7,Mercante in fiera · partita,etichetta,Persa,,compare 2 volte
+10-gioco-mercante-in-rete#16e9d921,Mercante in fiera · partita,etichetta,La perde {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, u.seat)"
 10-gioco-mercante-in-rete#65e68bb9,Mercante in fiera · partita,frase,Non era di nessuno,,
+10-gioco-mercante-in-rete#dd956c43,Mercante in fiera · partita,etichetta,"{1}, di {2}{3}{4}{5}",,"Lascia {1}, {2}, {3}, {4}, {5}: il programma ci mette un valore. {1} = nomeFigura(card) · {2} = who(st, seat) · {3} = persa ? ', persa' : '' · {4} = o ? `, in vendita a ${coinsText(o.price)}` : '' · {5} = r ? `, ${who(st, r.da)} offre ${coinsText(r.price)}` : ''"
+10-gioco-mercante-in-rete#46baec38,Mercante in fiera · partita,etichetta,", persa",,
+10-gioco-mercante-in-rete#b869300f,Mercante in fiera · partita,etichetta,", in vendita a {1}",,Lascia {1}: il programma ci mette un valore. {1} = coinsText(o.price)
+10-gioco-mercante-in-rete#f0edf3b8,Mercante in fiera · partita,etichetta,", {1} offre {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who(st, r.da) · {2} = coinsText(r.price)"
+10-gioco-mercante-in-rete#67c27c6c,Mercante in fiera · partita,frase,{1}: non era di nessuno,,Lascia {1}: il programma ci mette un valore. {1} = esce(u.card)
+10-gioco-mercante-in-rete#a9beb394,Mercante in fiera · partita,voce per lettore di schermo,Le figure ancora in gioco,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#40ed26d8,Mercante in fiera · partita,etichetta,Lo prende {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, p.seat)"
+10-gioco-mercante-in-rete#0ab9b717,Mercante in fiera · partita,etichetta,Di nessuno,,compare 2 volte
+10-gioco-mercante-in-rete#0facd61e,Mercante in fiera · partita,etichetta,diviso tra tutti,,
 10-gioco-mercante-in-rete#6704a3c8,Mercante in fiera · partita,etichetta,divisi tra tutti,,
+10-gioco-mercante-in-rete#3a164dad,Mercante in fiera · partita,frase,passa al prossimo premio,,
 10-gioco-mercante-in-rete#356cf9e5,Mercante in fiera · partita,frase,passano al prossimo premio,,
-10-gioco-mercante-in-rete#57d46695,Mercante in fiera · partita,etichetta,{1} incassa,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, p.seat)"
-10-gioco-mercante-in-rete#951661f4,Mercante in fiera · partita,frase,Non è di nessuno: {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = coinsText(p.amount) · {2} = dove"
-10-gioco-mercante-in-rete#0ab9b717,Mercante in fiera · partita,titolo,Di nessuno,,titolo: al massimo 3 parole
 10-gioco-mercante-in-rete#908b7717,Mercante in fiera · partita,etichetta,di nessuno,,compare 3 volte
-10-gioco-mercante-in-rete#e79c9cab,Mercante in fiera · partita,etichetta,per ora,,
-10-gioco-mercante-in-rete#ef4932d4,Mercante in fiera · partita,etichetta,{1} <small>che cosa vendere</small>,,"Lascia {1}: il programma ci mette un valore. {1} = chiFa(boss, { testo: `Sceglie ${capo}` }) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-mercante-in-rete#73ede4d5,Mercante in fiera · partita,etichetta,Sceglie {1},,Lascia {1}: il programma ci mette un valore. {1} = capo | compare 2 volte
+10-gioco-mercante-in-rete#a4a8d2d5,Mercante in fiera · partita,etichetta,premio,,
+10-gioco-mercante-in-rete#e1fa5658,Mercante in fiera · partita,titolo,Compra,,titolo: al massimo 3 parole
+10-gioco-mercante-in-rete#ef098517,Mercante in fiera · partita,voce per lettore di schermo,{1}: compra {2} da {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = coinsText(o.price) · {2} = nomeInFrase(o.card) · {3} = who(st, o.seat) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#256b583f,Mercante in fiera · partita,voce per lettore di schermo,"{1}, di {2}, {3}: non ti bastano",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = nomeFigura(o.card) · {2} = who(st, o.seat) · {3} = coinsText(o.price) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#ef4932d4,Mercante in fiera · partita,etichetta,{1} <small>che cosa vendere</small>,,"Lascia {1}: il programma ci mette un valore. {1} = chiFa(chiDi(st, v.mercante), { testo: `Sceglie ${who(st, v.mercante)}… | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-mercante-in-rete#73ede4d5,Mercante in fiera · partita,etichetta,Sceglie {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mercante) | compare 2 volte"
 10-gioco-mercante-in-rete#7f477d64,Mercante in fiera · partita,frase,Fate le offerte dal telefono,,
-10-gioco-mercante-in-rete#3f78fb48,Mercante in fiera · partita,etichetta,Offre di più {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.lot.by)"
-10-gioco-mercante-in-rete#171744e4,Mercante in fiera · partita,etichetta,Estrae {1},,Lascia {1}: il programma ci mette un valore. {1} = capo | compare 2 volte
-10-gioco-mercante-in-rete#1015c73d,Mercante in fiera · partita,etichetta,{1} scopre il {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = capo · {2} = prizeName(v, index)"
+10-gioco-mercante-in-rete#0c164c97,Mercante in fiera · partita,etichetta,Ultima chiamata,,
+10-gioco-mercante-in-rete#28675a92,Mercante in fiera · partita,domanda,Chi offre di più?,,
+10-gioco-mercante-in-rete#ae121922,Mercante in fiera · partita,frase,Il mercante si ferma <small>si compra e si vende</small>,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-mercante-in-rete#a5432bc0,Mercante in fiera · partita,etichetta,Escono le carte,,compare 2 volte
+10-gioco-mercante-in-rete#fff5298b,Mercante in fiera · partita,etichetta,Il {1} è di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = prizeName(v, v.last.index) · {2} = who(st, ultimo.seat)"
+10-gioco-mercante-in-rete#87a2d6b5,Mercante in fiera · partita,frase,Il {1} si divide tra tutti,,"Lascia {1}: il programma ci mette un valore. {1} = prizeName(v, v.prizes.length - 1)"
+10-gioco-mercante-in-rete#656762fb,Mercante in fiera · partita,frase,Il {1} non è di nessuno,,"Lascia {1}: il programma ci mette un valore. {1} = prizeName(v, v.last.index)"
+10-gioco-mercante-in-rete#d4fa92da,Mercante in fiera · partita,etichetta,Si apre il {1},,"Lascia {1}: il programma ci mette un valore. {1} = prizeName(v, index) | compare 2 volte"
 10-gioco-mercante-in-rete#ff9d2610,Mercante in fiera · partita,etichetta,{1} in gioco,,Lascia {1}: il programma ci mette un valore. {1} = cardsText(n)
-10-gioco-mercante-in-rete#0b6ad3c7,Mercante in fiera · partita,titolo,Persa,,titolo: al massimo 3 parole
-10-gioco-mercante-in-rete#8da60455,Mercante in fiera · partita,voce per lettore di schermo,Carte di {1}: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who(st, i) · {2} = v.hands[i].length ? names(v.hands[i]) : 'nessuna' | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#54949bfb,Mercante in fiera · partita,etichetta,Mercante,,
-10-gioco-mercante-in-rete#5fcfd057,Mercante in fiera · partita,etichetta,nessuna,,
-10-gioco-mercante-in-rete#b56289fb,Mercante in fiera · partita,voce per lettore di schermo,In vendita tra giocatori,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#a2cfec1d,Mercante in fiera · partita,voce per lettore di schermo,Carte premio,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-mercante-in-rete#419bf851,Mercante in fiera · partita,etichetta,In tavola,,
-10-gioco-mercante-in-rete#f0fab5e8,Mercante in fiera · partita,frase,"Fuori dal gioco, di nessuno: {1}.",,Lascia {1}: il programma ci mette un valore. {1} = names(v.unsold)
 10-gioco-mercante-in-rete#7c9d01e6,Mercante in fiera · partita,etichetta,Quante carte vendi? <small>{1}</small>,,"Lascia {1}: il programma ci mette un valore. {1} = conta('carte', v.auctionLeft, `Ne restano ${v.auctionLeft} da vendere… | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-mercante-in-rete#e60ead73,Mercante in fiera · partita,frase,Ne restano {1} da vendere,,Lascia {1}: il programma ci mette un valore. {1} = v.auctionLeft
-10-gioco-mercante-in-rete#5506b00c,Mercante in fiera · partita,etichetta,da vendere,,
-10-gioco-mercante-in-rete#6d310e23,Mercante in fiera · partita,voce per lettore di schermo,Carte da mettere in vendita,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-mercante-in-rete#70692b3c,Mercante in fiera · partita,etichetta,In testa,,
+10-gioco-mercante-in-rete#d3fac75c,Mercante in fiera · partita,voce per lettore di schermo,Carte da mettere all’asta,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#c76ca717,Mercante in fiera · partita,etichetta,Sei in testa,,
 10-gioco-mercante-in-rete#9f02c784,Mercante in fiera · partita,etichetta,{1} offre,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.lot.by)"
 10-gioco-mercante-in-rete#8b411dca,Mercante in fiera · partita,voce per lettore di schermo,Fai un’offerta,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#b56b53e7,Mercante in fiera · partita,voce per lettore di schermo,+{1}: offri {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = a.amount - v.lot.bid · {2} = coinsText(a.amount) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#bba0ee77,Mercante in fiera · partita,etichetta,Gettoni finiti,,
-10-gioco-mercante-in-rete#9aac1c0b,Mercante in fiera · partita,etichetta,Aggiudica {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(nameOf(st, v.lot.by)))"
-10-gioco-mercante-in-rete#abe1a777,Mercante in fiera · partita,etichetta,per {1},,Lascia {1}: il programma ci mette un valore. {1} = gett(v.lot.bid)
-10-gioco-mercante-in-rete#d1c0bc39,Mercante in fiera · partita,voce per lettore di schermo,Nessuno la vuole: ritira la carta,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-mercante-in-rete#bd1efdf7,Mercante in fiera · partita,pulsante,Ritira,,pulsante: al massimo 2 parole
+10-gioco-mercante-in-rete#b344f41f,Mercante in fiera · partita,etichetta,Si tratta,,
 10-gioco-mercante-in-rete#176fbbe2,Mercante in fiera · partita,frase,"L’avevi tu, è persa",,
-10-gioco-mercante-in-rete#c251c81c,Mercante in fiera · partita,etichetta,È uscita {1},,Lascia {1}: il programma ci mette un valore. {1} = nomeFigura(card)
-10-gioco-mercante-in-rete#bf445c27,Mercante in fiera · partita,pulsante,Estrai,,pulsante: al massimo 2 parole
-10-gioco-mercante-in-rete#e10a8483,Mercante in fiera · partita,etichetta,Estrai la prossima,,
-10-gioco-mercante-in-rete#f3671d39,Mercante in fiera · partita,frase,Estrai la prima carta,,
-10-gioco-mercante-in-rete#99b1b4dd,Mercante in fiera · partita,frase,Le tue carte vincono!,,
-10-gioco-mercante-in-rete#53c8bcee,Mercante in fiera · partita,frase,Si scoprono i premi,,
-10-gioco-mercante-in-rete#2767b74b,Mercante in fiera · partita,pulsante,Scopri il {1},,"Lascia {1}: il programma ci mette un valore. {1} = prizeName(v, index) | pulsante: al massimo 2 parole"
-10-gioco-mercante-in-rete#e1fa5658,Mercante in fiera · partita,titolo,Compra,,titolo: al massimo 3 parole
-10-gioco-mercante-in-rete#ef098517,Mercante in fiera · partita,voce per lettore di schermo,{1}: compra {2} da {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = coinsText(o.price) · {2} = nomeFigura(o.card) · {3} = who(st, o.seat) | si sente, non si vede: parole intere, niente sigle"
-10-gioco-mercante-in-rete#11fdc9a6,Mercante in fiera · partita,voce per lettore di schermo,{1}: non ti bastano,,"Lascia {1}: il programma ci mette un valore. {1} = coinsText(o.price) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#34d61bbd,Mercante in fiera · partita,etichetta,Il {1} è tuo,,"Lascia {1}: il programma ci mette un valore. {1} = prizeName(v, v.last.index)"
+10-gioco-mercante-in-rete#5ddd4292,Mercante in fiera · partita,frase,Le tue figure prendono un premio,,
+10-gioco-mercante-in-rete#69f7195a,Mercante in fiera · partita,frase,Tutti i premi sono aperti,,
+10-gioco-mercante-in-rete#229f8934,Mercante in fiera · partita,frase,Si aprono i premi,,
+10-gioco-mercante-in-rete#c55ca012,Mercante in fiera · partita,etichetta,<b>{1}</b> offre {2}<small>per {3}</small>,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who(st, r.da) · {2} = coinsText(r.price) · {3} = nomeInFrase(r.card) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-mercante-in-rete#eefba713,Mercante in fiera · partita,voce per lettore di schermo,Vendi {1} {2} per {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = nomeInFrase(r.card) · {2} = aChi(st, r.da) · {3} = coinsText(r.price) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#bd0065aa,Mercante in fiera · partita,pulsante,Vendi,,pulsante: al massimo 2 parole
+10-gioco-mercante-in-rete#2828f2b9,Mercante in fiera · partita,voce per lettore di schermo,Tieni {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeInFrase(r.card) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#d38275f8,Mercante in fiera · partita,pulsante,Tieni,,pulsante: al massimo 2 parole
+10-gioco-mercante-in-rete#2d18dc10,Mercante in fiera · partita,etichetta,Aspetti {1}: {2} per {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = who(st, mia.a) · {2} = coinsText(mia.price) · {3} = nomeInFrase(mia.card)"
+10-gioco-mercante-in-rete#5a3c4439,Mercante in fiera · partita,voce per lettore di schermo,Ritira la tua offerta,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#bd1efdf7,Mercante in fiera · partita,pulsante,Ritira,,pulsante: al massimo 2 parole
+10-gioco-mercante-in-rete#3929baf0,Mercante in fiera · partita,etichetta,{1} tiene {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = who(st, no.a) · {2} = nomeInFrase(no.card)"
+10-gioco-mercante-in-rete#1f20e66b,Mercante in fiera · partita,voce per lettore di schermo,Figure,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#c7706082,Mercante in fiera · partita,pulsante,Le tue <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = v.hands[seat].length | Lascia i segni fra < e > come sono (grassetto, a capo) | pulsante: al massimo 2 parole"
+10-gioco-mercante-in-rete#40a29367,Mercante in fiera · partita,pulsante,Degli altri <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = altrui.length | Lascia i segni fra < e > come sono (grassetto, a capo) | pulsante: al massimo 2 parole"
+10-gioco-mercante-in-rete#cbd64a15,Mercante in fiera · partita,domanda,Quanto offri {1}?,,"Lascia {1}: il programma ci mette un valore. {1} = aChi(st, scelta.a)"
+10-gioco-mercante-in-rete#3d1e19ed,Mercante in fiera · partita,voce per lettore di schermo,La tua offerta per {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeInFrase(scelta.card) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#708ce336,Mercante in fiera · partita,voce per lettore di schermo,Offri {1},,"Lascia {1}: il programma ci mette un valore. {1} = coinsText(a.price) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#5f54fe81,Mercante in fiera · partita,voce per lettore di schermo,"{1}, di {2}: fai un’offerta",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeFigura(card) · {2} = who(st, a) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#e6ddcd0a,Mercante in fiera · partita,voce per lettore di schermo,"{1}, di {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeFigura(card) · {2} = who(st, a) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#10142b3f,Mercante in fiera · partita,etichetta,Vendi a,,
-10-gioco-mercante-in-rete#3f0e0cbb,Mercante in fiera · partita,voce per lettore di schermo,Prezzo di {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeFigura(mine) | si sente, non si vede: parole intere, niente sigle"
-10-gioco-mercante-in-rete#f29bb3d0,Mercante in fiera · partita,voce per lettore di schermo,in vendita a {1},,"Lascia {1}: il programma ci mette un valore. {1} = coinsText(o.price) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#ab4045db,Mercante in fiera · partita,voce per lettore di schermo,Prezzo per {1},,"Lascia {1}: il programma ci mette un valore. {1} = nomeInFrase(mine) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#08bb8329,Mercante in fiera · partita,voce per lettore di schermo,"{1}, in vendita a {2}: ritirala",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeFigura(c) · {2} = coinsText(o.price) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#84a8bfdf,Mercante in fiera · partita,voce per lettore di schermo,"{1}, in vendita a {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeFigura(c) · {2} = coinsText(o.price) | si sente, non si vede: parole intere, niente sigle"
+10-gioco-mercante-in-rete#0cdab79c,Mercante in fiera · partita,frase,Porta qui per vendere,,
 10-gioco-mercante-in-rete#21af657b,Mercante in fiera · partita,voce per lettore di schermo,{1}: persa,,"Lascia {1}: il programma ci mette un valore. {1} = nomeFigura(c) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#5936f69d,Mercante in fiera · partita,voce per lettore di schermo,{1}: premio di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nomeFigura(p.card) · {2} = coinsText(p.amount) | si sente, non si vede: parole intere, niente sigle"
 10-gioco-mercante-in-rete#c1ca83f7,Mercante in fiera · partita,etichetta,Nessuna carta,,

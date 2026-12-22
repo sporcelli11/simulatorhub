@@ -38,17 +38,8 @@
   .con-lato .griglia { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 1rem; }
   .con-lato .gioco-fascia { height: 7rem; }
 
-  /* Inizio: la banda con il motto, «Gioca» e il disegno; sotto due scaffali di sei, su tutta la larghezza */
+  /* Inizio: la testata e le file di sei giochi (le locandine e la testata delle feste sono in locandine.css) */
   .inizio.largo .inizio-corpo { display: block; max-width: 80rem; padding-top: 1.75rem; }
-  .banda-inizio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: center; gap: 2rem; padding: 2.25rem 2.75rem;
-    border-radius: 1.75rem; background: radial-gradient(120% 140% at 85% 30%, var(--verde-700), var(--verde-900)); box-shadow: inset 0 0 0 1px var(--linea); }
-  .banda-testo { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; }
-  /* il nome è già nel menu a sinistra: qui resta per chi legge con la voce, e il motto fa da titolo */
-  .banda-testo .nome-benvenuto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .banda-testo .motto { margin: 0; text-align: left; color: var(--testo); font-size: clamp(2.5rem, 3.6vw, 3.5rem); line-height: 1.05; }
-  .banda-testo .motto span { white-space: normal; }
-  .banda-testo a.bt.gioca-home { align-self: flex-start; width: 19rem; }
-  .banda-inizio .scena-benvenuto { margin: 1.75rem auto; transform: scale(1.35); }
   .inizio.largo .striscia { width: auto; margin: 2.25rem 0 0; }
   .inizio.largo .striscia-testa { margin: 0 0 .875rem; }
   .inizio.largo .striscia-fila { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; overflow: visible; padding: .25rem 0 0; }
@@ -70,11 +61,84 @@
   /* le pagine strette (Come funziona, Entra …) stanno sotto il loro titolo, non in mezzo al panno */
   .con-lato .contenuto.stretto { margin-left: 0; }
 }
-/* schermi da 1100 a 1399 px (portatili piccoli): tre giochi per riga sull'Inizio, il disegno più piccolo accanto al motto */
-@media (min-width: 1100px) and (max-width: 1399.98px) {
-  .inizio.largo .striscia-fila { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .banda-inizio { grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); padding: 2rem; }
-  .banda-inizio .scena-benvenuto { transform: none; }
-  .banda-testo .motto { font-size: 2.5rem; }
-  .banda-testo a.bt.gioca-home { width: 100%; max-width: 19rem; }
+/* schermi bassi (1366 × 768): le voci più vicine, così «Usa questo schermo come TV» non resta tagliato in fondo */
+@media (min-width: 1100px) and (max-height: 860px) {
+  .lato { padding: .75rem 1rem; }
+  .lato-marchio { padding-bottom: .375rem; }
+  .lato-voce { min-height: 2.5rem; }
+  .lato-gruppo { margin-top: .5rem; }
+  .lato-fondo { gap: .25rem; padding-top: .625rem; }
+  .lato .codice { gap: .375rem; }
+  .lato .casella { height: 2.5rem; }
+  .lato .entra-codice { min-height: 2.5rem; }
+}
+
+/* ---------- Il tavolo prima del «Via!» sul computer (html.largo, mai sulla TV: lato.js, segnaLargo) ----------
+   L'insegna con la scena del gioco in cima, su tutta la larghezza; sotto, a sinistra «Giocatori» e l'invito con il QR, a
+   destra «Regole», «Dove si vede il tavolo» e «Via!». Sul telefono e sulla TV resta una colonna sola. */
+@media (min-width: 1100px) {
+  .largo .salotto.salotto-tavolo { display: grid; max-width: 76rem; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: min-content;
+    align-content: start; column-gap: 1.75rem; row-gap: 1.25rem; padding: 1.25rem 2.5rem 2rem; }
+  .largo .salotto-tavolo > * { grid-column: 2; }
+  .largo .salotto-tavolo > .insegna, .largo .salotto-tavolo > .salotto-testa, .largo .salotto-tavolo > .titolo-schermo, .largo .salotto-tavolo > .stato { grid-column: 1 / -1; }
+  .largo .salotto-tavolo > .sezione-tavolo { grid-column: 1; }
+  .largo .salotto-tavolo > .colonna-tavolo { grid-column: 1; grid-row: 2 / span 6; display: grid; gap: 1.25rem; align-content: start; }
+  .largo .salotto-tavolo .elenco-posti { max-height: none; }
+  .largo .salotto-tavolo > .azione-schermo { margin: 0; padding: .5rem 0 0; }
+  .largo .salotto-tavolo > .azione-schermo .bt { max-width: none; }
+  .largo .salotto-tavolo .sezione-tavolo .posto-riga { min-height: 4rem; }
+  .largo .insegna { min-height: 13rem; margin: 0; padding: .875rem 1rem 1.125rem 1.375rem; border-radius: 1.5rem; }
+  .largo .salotto .insegna-nome { font-size: 2.75rem; }
+  .largo .insegna-scena { left: auto; width: 34rem; max-width: 70%; }
+  .largo .insegna-scena::after { top: 0; right: auto; bottom: 0; left: -1px; width: 45%; height: auto; background: linear-gradient(to right, var(--lo) 0%, transparent 100%); }
+  /* il codice accanto alla freccia e «Cambia» accanto al nome: la scena, a destra, resta libera */
+  .largo .insegna .barra-vuoto { order: 1; } .largo .insegna .tondo-barra ~ .tondo-barra { order: 2; }
+  .largo .insegna-piede { justify-content: flex-start; align-items: center; gap: 1.25rem; }
+  /* chi aspetta, chi entra, il tavolo non trovato: la colonna resta, solo più comoda */
+  .largo .salotto.pagina-attesa { max-width: 44rem; }
+  .largo .pagina-nome .insegna, .largo .pagina-attesa .insegna { min-height: 11rem; margin-top: .75rem; }
+}
+@media (min-width: 1100px) and (max-height: 860px) { .largo .insegna { min-height: 9.5rem; } .largo .insegna-scena { width: 26rem; } .largo .salotto .insegna-nome { font-size: 2.25rem; } }
+
+/* Sul computer largo la pillola «Questo telefono» del salotto si chiama «Questo computer». */
+.nome-computer { display: none; }
+.largo .nome-computer { display: inline; }
+.largo .nome-telefono, .largo .ico-telefono { display: none; }
+.largo .ico-computer { display: inline-grid; }
+
+/* Le altre pagine sul computer largo (richiesta di Sergio del 20/12: «adattare tutte le pagine»): le colonne si
+   allargano dove c'è da leggere o da scegliere, i pulsanti della partita restano della misura di una mano. */
+@media (min-width: 1100px) {
+  /* Regole: due colonne che si riempiono una dopo l'altra; i dati e la frase sopra, su tutta la larghezza */
+  .pagina-regole.con-lato header.barra, .pagina-regole.con-lato .contenuto { max-width: 80rem; }
+  .pagina-regole.con-lato .regole { display: block; max-width: none; column-count: 2; column-gap: 2.5rem; }
+  .pagina-regole.con-lato .regole > * { break-inside: avoid; margin-top: 0; margin-bottom: var(--sp-5); }
+  .pagina-regole.con-lato .regole > .regole-testa { column-span: all; }
+  .pagina-regole.con-lato .regole-piede { max-width: 28rem; }
+
+  /* Come funziona: i passi e le domande una accanto all'altra */
+  .come.con-lato header.barra { max-width: 80rem; }
+  .come.con-lato .contenuto.stretto { max-width: calc(72rem + 5.5rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
+  .come.con-lato .contenuto > .azione-schermo { grid-column: 1 / -1; max-width: 28rem; }
+
+  /* Accedi, Registrati, Profilo, Entra, Classifiche (22/12): una colonna al centro dello spazio dentro il suo riquadro;
+     prima stava contro il menu, con mezzo schermo vuoto accanto */
+  .conto.con-lato header.barra, .entra.con-lato header.barra, .classifiche.con-lato header.barra,
+  .conto.con-lato .contenuto.stretto, .entra.con-lato .contenuto.stretto, .classifiche.con-lato .contenuto.stretto { max-width: 40rem; margin-left: auto; margin-right: auto; }
+  .conto.con-lato header.barra, .entra.con-lato header.barra, .classifiche.con-lato header.barra { padding: 1.75rem .5rem 1rem; }
+  .conto.con-lato .contenuto.stretto, .entra.con-lato .contenuto.stretto, .classifiche.con-lato .contenuto.stretto { padding: 1.5rem 2rem 2rem; margin-bottom: 3rem; border-radius: 1.5rem; background: var(--incasso); box-shadow: inset 0 0 0 1px var(--linea); }
+  .con-lato .contenuto.stretto > :first-child { margin-top: 0; }
+  .con-lato .contenuto.stretto > :last-child { margin-bottom: 0; }
+  .mazzo.con-lato .contenuto { max-width: calc(52rem + 5.5rem); margin-left: 0; }
+
+  /* Leghe e le loro spiegazioni: la colonna sta al centro dello spazio, non contro il menu */
+  .leghe.con-lato header.barra, .leghe.con-lato .contenuto.stretto, .lega-nuova.con-lato header.barra, .lega-nuova.con-lato .contenuto.stretto { margin-left: auto; margin-right: auto; }
+  .lega-nuova.con-lato header.barra, .lega-nuova.con-lato .contenuto.stretto { max-width: calc(44rem + 5.5rem); }
+
+  /* I tuoi progressi: più largo, sei traguardi per riga */
+  .con-lato .pagina-cammino { max-width: calc(60rem + 5.5rem); min-height: 0; margin: 0; align-content: start; padding: 1.125rem 2.75rem 3rem; }
+  .con-lato .cammino-traguardi { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+  /* In partita i pulsanti sotto la mano non vanno da un bordo all'altro dello schermo */
+  .largo .tel:not(.essenziale) .tel-mano > .barra-azioni { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
 }
