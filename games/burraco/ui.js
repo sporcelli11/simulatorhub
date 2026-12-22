@@ -61,6 +61,8 @@ const BREVE = {
 export const vincoloBreve = (v) => (v ? BREVE[v] || v : '');
 /** Perché qualcosa è fermo, in breve (HTML sicuro). */
 const fermo = (st) => esc(vincoloBreve(st.view.vincolo) || FERMA);
+/** «Tocca a te», grande sul telefono (style.css, .bu-tuo): richiesta di Sergio del 20/12/2026. */
+const TUO = `<span class="bu-tuo">${tuoTurno()}</span>`;
 
 const nameOf = (st, seat) => st.table?.members?.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 const seatsOf = (v, team) => Array.from({ length: v.seats }, (_, i) => i).filter((i) => v.teams[i] === team);
@@ -68,7 +70,8 @@ const teamName = (st, team) => seatsOf(st.view, team).map((i) => nameOf(st, i)).
 const teamsCount = (v) => (v.seats === 4 ? 2 : v.seats);
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const label = (c) => (isJoker(c) ? 'jolly' : cardName(baseOf(c)));
-const norm = (sel) => (sel && typeof sel === 'object' && Array.isArray(sel.c) ? { c: sel.c, o: sel.o === 'valore' ? 'valore' : sel.o === 'seme' ? 'seme' : lastOrder } : { c: [], o: lastOrder });
+const norm = (sel) => (sel && typeof sel === 'object' && Array.isArray(sel.c) ? { c: sel.c, o: sel.o === 'valore' ? 'valore' : sel.o === 'seme' ? 'seme' : lastOrder, x: sel.x || null } : { c: [], o: lastOrder, x: null });
+const SEGNO = { H: '♥', Q: '♦', F: '♣', P: '♠' };
 const signed = (x) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : '0');
 
 /** Che cosa si può fare con le carte scelte: calata, scarto, attacchi (solo mosse presenti tra quelle valide). */
@@ -139,10 +142,13 @@ function meldLabel(m){
 /** Un gioco calato. drop: è della tua parte nel tuo turno, le carte alzate ci si attaccano (data-drop="m:<id>"). Il
  *  tipo di burraco è scritto sulla TV; sul telefono è una corona (poche parole, 09 §2.5): il nome è nell'etichetta.
  *  Il burraco fatto si annuncia una volta (13 §5): pulito, super e reale di livello 3, gli altri di livello 2. */
-function meldHTML(m, { drop = false, recent = false, deal = 0 } = {}){
+function meldHTML(m, { drop = false, recent = false, deal = 0, apri = false } = {}){
   const cls = `bu-gioco ${m.burraco ? `bu-burraco bu-${m.burraco}` : ''} ${recent ? 'bu-recente' : ''} ${m.cards.length > 10 ? 'bu-lungo' : ''}`;
-  const attrs = drop ? `data-drop="${inGioco(m.id)}"` : '';
-  return `<div class="${cls}" ${attrs} style="--n:${m.cards.length}" role="group" aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${m.burraco ? `<span class="bu-tipo" aria-hidden="true">${icona('burraco')}<span class="bu-tipo-testo">${TYPE[m.burraco]}</span></span>${scena({ livello: LIVELLO[m.burraco] || 2, titolo: TYPE[m.burraco], chiave: `bu-${deal}-${m.id}-${m.burraco}` })}` : ''}</div>`;
+  // sul telefono (apri): il gioco si apre toccandolo (data-play="x:<id>", tap); in colonna, quando i giochi non stanno
+  // nella loro area, i più lunghi si chiudono a mazzetto (data-chiudi, colonne.js) con il seme e quante carte sono
+  const attrs = `${drop ? `data-drop="${inGioco(m.id)}"` : ''}${apri ? ` data-play="x:${m.id}"${m.cards.length >= 6 ? ' data-chiudi' : ''}` : ''}`;
+  const quante = apri ? `<span class="bu-quante" aria-hidden="true">${m.kind === 'gruppo' ? '' : `<b class="bu-seme-${m.suit}">${SEGNO[m.suit] || ''}</b>`}${m.cards.length}</span>` : '';
+  return `<div class="${cls}" ${attrs} style="--n:${m.cards.length}" role="group" aria-label="${esc(meldLabel(m))}"><span class="bu-fila-gioco">${m.cards.map((c) => cardHTML(c)).join('')}</span>${quante}${m.burraco ? `<span class="bu-tipo" aria-hidden="true">${icona('burraco')}<span class="bu-tipo-testo">${TYPE[m.burraco]}</span></span>${scena({ livello: LIVELLO[m.burraco] || 2, titolo: TYPE[m.burraco], chiave: `bu-${deal}-${m.id}-${m.burraco}` })}` : ''}</div>`;
 }
 
 /** Che cosa è appena successo, in una frase. */
@@ -201,7 +207,7 @@ function summaryHTML(st, { title = true } = {}){
 /** Una parte del tavolo: nomi, carte in mano, pozzetto, punti e giochi calati. drops: è la tua parte nel tuo turno,
  *  dopo aver pescato: i giochi sono punti d'arrivo e in fondo c'è il posto «+» per un gioco nuovo. */
 function sideHTML(st, team, { where, drops = false }){
-  const v = st.view, me = st.me?.seat;
+  const v = st.view, me = st.me?.seat, apri = me != null && v.phase === 'play';
   const melds = v.melds.filter((m) => m.team === team);
   // le persone: pedina, nome e carte in mano a pillola; sul telefono tu non ci sei (le tue carte sono sotto). In quattro
   // il segno della coppia accanto al nome (lo stesso del riepilogo e della fine); chi ha una carta sola ha la targhetta
@@ -229,13 +235,15 @@ function sideHTML(st, team, { where, drops = false }){
   const recent = v.last && (v.last.type === 'cala' || v.last.type === 'attacca') ? v.last.meld : null;
   const nuovo = drops ? `<button type="button" class="bu-nuovo" data-drop="${NUOVO}" aria-label="Gioco nuovo: porta qui le carte alzate">${icona('piu')}</button>` : '';
   const list = melds.length || nuovo
-    ? melds.map((m) => meldHTML(m, { drop: drops, recent: m.id === recent, deal: v.deal })).join('') + nuovo
+    ? melds.map((m) => meldHTML(m, { drop: drops, recent: m.id === recent, deal: v.deal, apri })).join('') + nuovo
     : '<span class="bu-vuoto">Nessun gioco</span>';
   // tavolo comune (11 §4.6): ogni parte è un'area del panno con la sua testa (chi è, il pozzetto, i punti della coppia)
   // e sotto i suoi giochi, ognuno un ventaglio; sul telefono l'area scorre dentro di sé (style.css)
-  return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}${melds.length > 11 ? ' bu-pieno' : ''}" aria-label="Giochi di ${esc(teamName(st, team))}">
+  // sul telefono le due parti si dividono l'altezza secondo il gioco più lungo di ognuna (--lungo, style.css)
+  const lungo = Math.max(4, ...melds.map((m) => m.cards.length));
+  return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}${melds.length > 11 ? ' bu-pieno' : ''}" style="--lungo:${lungo}" aria-label="Giochi di ${esc(teamName(st, team))}">
     <header class="bu-testa">${people}${pozz}${v.scores[team] ? conta('punti', v.scores[team], count(v.scores[team], 'punto', 'punti'), { piccola: true, classe: 'bu-punti' }) : ''}</header>
-    <div class="bu-giochi">${list}</div></section>`;
+    <div class="bu-giochi"${apri ? ' data-colonne="62"' : ''}>${list}</div></section>`;
 }
 
 /**
@@ -342,7 +350,7 @@ export default {
 
   /** Sul telefono, nel tuo turno: le sorgenti e i punti d'arrivo dei gesti (tallone, scarti, i tuoi giochi, «+»). Quali
    *  si accendono lo decidono bersagli() e gesti.js, dalle mosse valide. */
-  table(st){
+  table(st, sel){
     const v = st.view, me = st.me?.seat ?? null;
     const T = teamsCount(v), mine = me != null ? v.teams[me] : 0;
     const others = Array.from({ length: T }, (_, t) => t).filter((t) => t !== mine);
@@ -356,7 +364,14 @@ export default {
     // mano il centro è il conto della mano (bu-conto-mano: sulla TV va a destra, alto quanto il tavolo, style.css)
     const fitte = [0, 1].filter((t) => v.melds.filter((m) => m.team === t).length > 8).length;
     const conto = v.summary && v.phase !== 'play' ? ' bu-conto-mano' : '';
-    return `<div class="bu n${v.seats}${fitte ? ' bu-folla' : ''}${fitte > 1 ? ' bu-folla-2' : ''}${conto}">${top}${centre}${bottom}</div>`;
+    // dopo aver pescato tutto il tavolo è il posto «+» (richiesta di Sergio del 20/12/2026: per calare bastava toccare il
+    // «+», che sul telefono stava in fondo e bisognava scorrere): le carte alzate portate o toccate ovunque sul tavolo
+    // calano un gioco nuovo; i tuoi giochi (attacco) e gli scarti (scarto) restano punti d'arrivo più piccoli, e vincono
+    const drop = giocate ? ` data-drop="${NUOVO}"` : '';
+    // un gioco aperto (sel.x): sopra il tavolo, intero, con il suo nome; un tocco ovunque lo chiude
+    const s = norm(sel), aperto = me != null && v.phase === 'play' && s.x ? v.melds.find((m) => String(m.id) === String(s.x)) : null;
+    const apertoHTML = aperto ? `<div class="bu-aperto" data-play="x:" role="dialog" aria-label="${esc(meldLabel(aperto))}"><div class="bu-aperto-scheda"><p class="bu-aperto-nome">${esc(meldLabel(aperto))}</p><span class="bu-fila-gioco" style="--n:${aperto.cards.length}">${aperto.cards.map((c) => cardHTML(c)).join('')}</span></div></div>` : '';
+    return `<div class="bu n${v.seats}${fitte ? ' bu-folla' : ''}${fitte > 1 ? ' bu-folla-2' : ''}${conto}${myTurn ? ' bu-mio-turno' : ''}"${drop}>${top}${centre}${bottom}${apertoHTML}</div>`;
   },
 
   hand(st, sel){
@@ -386,12 +401,12 @@ export default {
     } else if (!v.drawn){
       go = true;
       // il tallone o gli scarti sulla mano, o toccati; dopo un giro senza pescare solo il tallone (view.vincolo)
-      hint = v.vincolo ? fermo(st) : tuoTurno();
+      hint = v.vincolo ? fermo(st) : TUO;
     } else {
       go = true;
       // le carte alzate: che cosa si può fare (i punti d'arrivo si accendono, gesti.js); perché una carta o un gioco è
       // fermo (chiusura, carta presa dagli scarti) lo dicono le regole (view.vincolo), qui in breve
-      if (!cards.length) hint = v.vincolo ? fermo(st) : tuoTurno();
+      if (!cards.length) hint = v.vincolo ? fermo(st) : TUO;
       else if (ch.cala && ch.attacca.length) hint = 'Cala o attacca';
       else if (ch.cala) hint = 'Puoi calare';
       else if (ch.attacca.length) hint = ch.scarta ? 'Attacca o scarta' : 'Puoi attaccare';
@@ -424,10 +439,12 @@ export default {
     const s = norm(sel), k = String(key);
     const hand = st.view?.hand || [];
     const cards = s.c.filter((c) => hand.includes(c));
-    if (hand.includes(k)) return { sel: { c: cards.includes(k) ? cards.filter((x) => x !== k) : [...cards, k], o: s.o } };
-    if (k === 'o:seme' || k === 'o:valore'){ lastOrder = k.slice(2); return { sel: { c: cards, o: lastOrder } }; }
-    if (k === 'via') return { sel: { c: [], o: s.o } };
-    return { sel: { c: cards, o: s.o } };
+    if (hand.includes(k)) return { sel: { c: cards.includes(k) ? cards.filter((x) => x !== k) : [...cards, k], o: s.o, x: null } };
+    if (k === 'o:seme' || k === 'o:valore'){ lastOrder = k.slice(2); return { sel: { c: cards, o: lastOrder, x: null } }; }
+    if (k === 'via') return { sel: { c: [], o: s.o, x: s.x } };
+    // apre o chiude un gioco calato (sopra il tavolo); «x:» lo chiude
+    if (k.startsWith('x:')){ const id = k.slice(2); return { sel: { c: cards, o: s.o, x: id && id !== String(s.x) ? id : null } }; }
+    return { sel: { c: cards, o: s.o, x: s.x } };
   },
 
   /** Gesti (gesti.js): i punti d'arrivo delle carte alzate o trascinate. Il tallone e gli scarti vanno sulla mano; le
@@ -439,7 +456,7 @@ export default {
    *  quella di canonMove, che può non essere quella trascinata). */
   lascia(st, carte, chiave, sel){
     const s = norm(sel), k = String(chiave), legal = st.legal || [];
-    const fatto = (action) => (action ? { action, sel: { c: s.c.filter((c) => !carte.includes(c)), o: s.o }, carte: action.cards || (action.card ? [action.card] : []) } : null);
+    const fatto = (action) => (action ? { action, sel: { c: s.c.filter((c) => !carte.includes(c)), o: s.o, x: null }, carte: action.cards || (action.card ? [action.card] : []) } : null);
     if (!bersagli(st, carte).includes(k)) return null;
     if (carte[0] === MAZZO || carte[0] === POZZO) return fatto(legal.find((a) => a.type === (carte[0] === MAZZO ? 'pesca' : 'raccogli')));
     const ch = choices(st, carte);
@@ -460,7 +477,8 @@ export default {
   /** Da chiamare a ogni nuovo stato al posto dell'azzeramento: tiene l'ordine e le carte scelte ancora in mano. */
   keep(st, sel){
     const s = norm(sel), hand = st.view?.hand || [];
-    return { c: s.c.filter((c) => hand.includes(c)), o: s.o };
+    const x = s.x != null && (st.view?.melds || []).some((m) => String(m.id) === String(s.x)) ? s.x : null;
+    return { c: s.c.filter((c) => hand.includes(c)), o: s.o, x };
   },
 
   result(st){

@@ -3218,3 +3218,16 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `docs/gaming-hub/ricerca/tv-compatibilita.md`. Prove: unità, `hub-account.mjs` (Samsung simulata, QR senza tavolo,
   guida), `e2e:sito`; TV in Chromium 94 vero (tavolo, QR, un telefono che entra). Non provati: TV vere, Fire TV, Chromecast
   dopo la pubblicazione del ricevitore, iPhone.
+
+- Passo 159 (20/12 sera, unito il 22/12). **Burraco sul telefono come le app di Burraco** (richiesta di Sergio: «lo stesso wireframe
+  di Burraco Online, con la grafica di Desco»). In verticale: avversari sopra, fascia del centro con mazzo a sinistra,
+  scarti aperti e pozzetti a destra, la tua parte sotto, poi la mano; niente scorre. I giochi calati sono colonne
+  (`apps/hub/src/colonne.js`, tornato in uso con `data-colonne="62"`); quando non stanno, i più lunghi si chiudono a
+  mazzetto (`data-chiudi`, classe `chiusa`: prima e ultima carta, seme e quante) e si aprono toccandoli sopra il
+  tavolo (`sel.x`, `.bu-aperto`). Dopo aver pescato tutto il tavolo è `data-drop="nuovo"`: un tocco ovunque cala (il
+  «+» sul telefono non c'è più; sul computer resta). «Tocca a te» grande e d'oro, pulsa 3 volte, la tua parte si
+  accende; turno degli altri piccolo e spento. Computer e TV invariati. Schermate: `tools/e2e/burraco-telefono.mjs`;
+  pagina per Sergio https://claude.ai/artifact/CthQwogLxQCut5KCMjEThU. Commit 15bf0b2 sul ramo
+  claude/project-thread-0q1jnw, NON pubblicato: aspetta il sì di Sergio. Prova dei gesti (hub-gesti-giochi burraco):
+  le mosse passano, finisce con due 503 dell'API di sviluppo a fine partita (configurazione dell'API, da verificare
+  se c'erano già prima). Non provato su telefono vero né iPhone.

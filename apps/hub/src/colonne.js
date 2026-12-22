@@ -10,21 +10,23 @@
 // Il riquadro ([data-colonne]) ha altezza e larghezza decise dal guscio (flex), non dal contenuto: le misure non
 // cambiano il riquadro. Senza .tel.compatto, o in orizzontale, le proprietà si tolgono e vale il CSS del gioco.
 const MAX = 84, MIN = 30, LEGGIBILE = 40, PASSO = 0.42, ANGOLO = 0.32, STRETTA = 2, GAP = 6, VISTA = 0.58;
+// sotto questa larghezza (px) le colonne chiudibili si chiudono a mazzetto, una alla volta (la più lunga per prima)
+const CHIUDI_SOTTO = 42;
 const PROPRIETA = ['--cwm', '--passo'];
 
 function pulisci(el){
   for (const p of PROPRIETA) el.style.removeProperty(p);
-  for (const c of el.children){ c.style.removeProperty('--s'); c.style.removeProperty('--s1'); }
+  for (const c of el.children){ c.style.removeProperty('--s'); c.style.removeProperty('--s1'); c.classList.remove('chiusa'); }
   el.style.removeProperty('margin-right');
 }
 
 /** Misure di un riquadro: W e H in px, le colonne con quante carte hanno. Funzione pura (si prova senza browser).
  *  → { cw, passo, s: [passo di ogni colonna], s1: [passo dopo la prima carta] } */
-export function misureColonne(W, H, carte, rapporto = 1.6){
+export function misureColonne(W, H, carte, rapporto = 1.6, max = MAX){
   const k = carte.length;
   if (!k || W <= 0 || H <= 0) return null;
   const N = Math.max(...carte);
-  let cw = Math.min(MAX, H / (rapporto + PASSO * (N - 1)));
+  let cw = Math.min(max, H / (rapporto + PASSO * (N - 1)));
   // riquadro basso (telefoni da 640): le carte non scendono sotto LEGGIBILE se la colonna più lunga ci sta con la prima
   // carta leggibile, l'ultima intera e quelle in mezzo strette (STRETTA px): di una scala contano i capi
   if (cw < LEGGIBILE) cw = Math.max(cw, Math.min(LEGGIBILE, (H - STRETTA * Math.max(0, N - 2)) / (rapporto + ANGOLO)));
@@ -54,10 +56,25 @@ function misura(el, verticale){
   const largo = accanto && getComputedStyle(accanto).position === 'absolute' ? accanto.offsetWidth + 12 : 0;
   if (largo) el.style.setProperty('margin-right', `${largo}px`); else el.style.removeProperty('margin-right');
   const cols = [...el.children].filter((c) => c.getClientRects().length);
-  const carte = cols.map((c) => Math.max(1, c.querySelectorAll('.carta').length));
   const rapporto = parseFloat(getComputedStyle(el).getPropertyValue('--carta-rapporto')) || 1.6;
+  // data-colonne="60": la carta più grande che il gioco vuole (di base MAX)
+  const max = Number(el.dataset.colonne) || MAX;
+  // le colonne che si possono chiudere a mazzetto ([data-chiudi]: il Burraco, richiesta di Sergio del 20/12/2026): se le
+  // colonne non stanno con l'angolo di ogni carta leggibile, si chiude la più lunga (restano la prima e l'ultima carta,
+  // con il seme e quante sono: il CSS del gioco), poi la seguente, finché stanno. Il conto vede solo le carte in vista.
+  for (const c of cols) c.classList.remove('chiusa');
+  const conta = () => cols.map((c) => Math.max(1, [...c.querySelectorAll('.carta')].filter((x) => x.getClientRects().length).length));
   // 4 px per l'anello d'oro dei burrachi, che sta fuori dalle carte
-  const m = misureColonne(el.clientWidth, el.clientHeight - 4, carte, rapporto);
+  let carte = conta(), m = misureColonne(el.clientWidth, el.clientHeight - 4, carte, rapporto, max);
+  for (let giri = 0; m && giri < cols.length; giri++){
+    // la carta che permette la colonna più lunga (la larghezza del riquadro non conta: chiudere non la cambia)
+    const perAltezza = (el.clientHeight - 4) / (rapporto + PASSO * (Math.max(...carte) - 1));
+    if (!carte.some((n, i) => n >= 3 && m.s[i] < ANGOLO * m.cw - .01) && perAltezza >= CHIUDI_SOTTO) break;
+    const libere = cols.map((c, i) => [c, carte[i]]).filter(([c, n]) => c.hasAttribute('data-chiudi') && !c.classList.contains('chiusa') && n > 2);
+    if (!libere.length) break;
+    libere.sort((x, y) => y[1] - x[1])[0][0].classList.add('chiusa');
+    carte = conta(); m = misureColonne(el.clientWidth, el.clientHeight - 4, carte, rapporto, max);
+  }
   if (!m){ pulisci(el); return; }
   el.style.setProperty('--cwm', `${m.cw.toFixed(1)}px`);
   el.style.setProperty('--passo', `${m.passo.toFixed(1)}px`);
