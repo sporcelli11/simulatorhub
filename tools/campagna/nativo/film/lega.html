@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script><base href="/"></head><body><script type="module">
+import * as S from './scena.js';
+const { THREE, ORO, lerp, io, out, back, seg, suono, blocco } = S;
+// «A Natale ha vinto Nonno»: tre briscole vere giocate per una lega vera (copioni/lega.mjs), in tre giorni; la classifica
+// è quella che il tavolo ha scritto dopo ogni partita. Il QR e il codice della lega di prova restano fuori quadro.
+const f = await S.film('lega'); await S.pronto();
+const tvs = f.schermo('tv', 2600), cl = f.schermo('tel0', 1100), ts = f.schermo('tel0', 1100);
+const M = S.mondo({ col: ['#1f8a77', '#0E5A4F', '#062e29'], particelle: 'neve', quante: 80 });
+const tv = S.tv(tvs, '#3fc7a5'), tel = S.telefono(ts), L = S.lente(cl, 8, 335, 384, 292, 2.34, .07);
+const B = 2.7, C = 5.4, BELLA = 6.75, D = 9, FINE = 11.9, fine = (i) => 2 + i * 2, classifica = (i) => 3 + i * 2;
+blocco([[['A'], ['Natale'], ['ha']], [['vinto'], ['Nonno.', ORO]]], { y: 1.93, misura: .4, da: -.25, a: B - .1, z: 1.2 });
+blocco([[['A'], ['Santo'], ['Stefano']], [['ha'], ['vinto'], ['Marta.', ORO]]], { y: 1.93, misura: .4, da: B + .1, a: C - .1, z: 1.2 });
+blocco([[['Il'], ['28']], [['c’è'], ['la'], ['bella.', ORO]]], { y: 1.93, misura: .42, da: C + .1, a: BELLA - .05, z: 1.2 });
+blocco([[['Sorpasso.', ORO]]], { y: 1.86, misura: .62, da: BELLA + .1, a: D - .1, z: 1.2 });
+blocco([[['Una'], ['lega'], ['dura']], [['quanto'], ['vuoi', ORO], ['tu.']]], { y: 1.93, misura: .42, da: D + .1, a: FINE - .3, z: 1.2 });
+suono(0, 'musica', { stile: 'festa', t: 0, fino: FINE, bpm: 120 }); suono(.05, 'colpo', {}); suono(1, 'pop', {});
+for (const t of [B, C, D]) suono(t - .12, 'fruscio', { d: .5, f0: 500, f1: 2800, vol: .24 });
+suono(B + .95, 'pop', {}); suono(BELLA - 1, 'rullo', { d: 1 }); suono(BELLA, 'arrivo', { f: 784 }); suono(BELLA + .05, 'campana'); suono(FINE, 'fine');
+M.batti([0, B, C, BELLA, D]); const cori = S.scoppio(BELLA + .05, 0, 0, 110);
+S.pagina((t) => {
+  const g = t < B ? 0 : t < BELLA ? 1 : 2; tvs.a(fine(t < B ? 0 : t < C ? 1 : t < BELLA ? 1 : 2)); cl.a(classifica(t < 1 ? 0 : t < B + .95 ? 0 : t < BELLA ? 1 : 2)); ts.a(classifica(2));
+  S.macchina(t, [[0, 0, .05, 12.2], [.5, 0, 0, 10.9], [B, 0, 0, 10.5], [B + .3, 0, 0, 11], [C, 0, 0, 10.7], [BELLA, 0, .06, 10.5], [BELLA + .3, 0, 0, 11], [FINE, 0, 0, 10.5]], [.05, B, BELLA]);
+  // la TV fa un giro su sé stessa quando cambia giorno: si volta con una partita e torna con la successiva
+  const giro = (a) => { const k = seg(t, a - .16, a + .34); return k > 0 && k < 1 ? (k < .32 ? lerp(0, Math.PI / 2, io(k / .32)) : lerp(-Math.PI / 2, 0, out((k - .32) / .68))) : 0; };
+  // nella bella la TV si copre: mostra il dorso finché la partita non è finita
+  const attesa = io(seg(t, C - .15, C + .2)) * (1 - back(seg(t, BELLA - .05, BELLA + .3))), via = io(seg(t, D - .15, D + .3));
+  tv.piede.visible = false; tv.g.position.set(0, lerp(4.6, .78, back(seg(t, -.35, .3))) + attesa * 3.6 + via * 4, 0); tv.g.rotation.set(.02 + attesa * -.5, giro(B) + Math.sin(t * .8) * .04, 0); tv.g.scale.setScalar(1.13);
+  const e = back(seg(t, .95, 1.35)), salto = (a) => Math.sin(Math.PI * seg(t, a, a + .34)) * .12, su = lerp(-.99, .25, attesa);
+  L.g.visible = e > 0 && via < 1; L.forza(Math.min(1, e) * (1 - via)); L.g.position.set(0, su - (1 - e) * 1.2 - via * 2, .9); L.g.rotation.set(0, 0, Math.sin(t * 1.1) * .012 + salto(BELLA) * .3); L.g.scale.setScalar(Math.max(.001, lerp(.6, 1, e) * (1 + salto(B + .95) + salto(BELLA) + attesa * .12)));
+  tel.g.visible = via > 0; tel.g.position.set(0, lerp(-7, -1.62, back(seg(t, D, D + .5))), 1); tel.g.rotation.set(-.07, Math.sin(t * .9) * .07, 0); tel.g.scale.setScalar(6.1);
+  cori(t); M.muovi(t); S.lampi(t, [BELLA], .5); S.chiudi(t, FINE);
+}, FINE + 2.8);
+</script></body></html>
