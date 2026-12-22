@@ -652,3 +652,18 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   pulsanti sotto la mano stanno in 46rem al centro, non da un bordo all'altro. Regole su due colonne, Come funziona
   con passi e domande affiancati, I tuoi progressi largo con sei traguardi per riga (il menu a sinistra anche qui), le
   leghe al centro. Le 26 partite contro il computer sono state guardate a 1600×900: il tavolo era già largo.
+
+## G31 · 22/12/2026 · I giochi di Natale rinnovati: come decide Desco (sul ramo, da pubblicare con il sì di Sergio)
+
+- **Da dove viene**: Sergio, 22/12: «Voglio giochi con personalità, meccaniche originali ma coerenti». Uno specialista per
+  gioco ha proposto, il responsabile di prodotto ha deciso: 89 proposte con il motivo in
+  `docs/gaming-hub/rinnovo/decisioni.md`.
+- **Le regole di prima restano quelle predefinite.** Una variante, o una regola nostra, è un'opzione spenta che dice da dove
+  viene. Più regole insieme possono avere un nome (`rules.regolamenti`: nel Cucù «Di casa», «Il Morto», «Classico»): chi
+  gioca legge il nome e una frase, non dieci interruttori.
+- **Il tempo lo tiene il tavolo**, mai il telefono di una persona: conti alla rovescia, estrazioni, riepiloghi. Un gioco
+  nuovo non può aspettare un telefono preciso.
+- **Chi è fuori ha qualcosa da fare**, ma non decide la partita di nascosto: il pronostico è segreto e senza effetto; nel
+  Morto una vita si sposta solo con «Mi ha parlato!» → accusato → mazziere → chi ospita, e resta scritto.
+- **Il Cucù si gioca sempre a un tavolo rotondo**, sulla TV e sul telefono, con chi viene dopo alla tua destra.
+- **Non trovata, quindi non fatta**: il rientro di un solo eliminato quando il cartaro e l'ultimo finiscono pari.

@@ -144,6 +144,14 @@ Traversone `trv-`: con lo stesso prefisso le regole dell'uno avrebbero spostato 
 l'interfaccia di un parente (il Ramino con `creaUI` di `games/scala-40/ui.js`) copia quelle regole con il proprio nome,
 e una prova controlla che le copie restino tutte (`test/games/ramino.test.mjs`).
 
+**Tempi e regolamenti** (22/12/2026, G31): il tempo lo tiene il tavolo, mai un telefono. Le regole possono dire
+`automatica(state)` → `{seat, action, ms, chiave?, fisso?, conPersone?, msComputer?}` (la mossa che il tavolo fa da solo;
+con `fisso` ogni schermo riceve `table.orologio` e disegna il conto con `apps/hub/src/orologio-tavolo.js`),
+`aParte(action, state)` (mosse che non danno altro tempo a chi gioca), `fuoriGiro: true` (i computer le fanno anche
+mentre gioca un altro), `giroComputer(state)` (quale computer muove prima) e `regolamenti` (gruppi di opzioni con un
+nome e una frase). Intro, festa finale e foglio della fine che entra sempre nella TV sono comuni (`intro.js`, `festa.js`):
+un gioco non se li rifà. Decisioni e rapporti dei giochi di Natale: `docs/gaming-hub/rinnovo/`.
+
 I testi italiani dell'app sono anche in `testi/` (CSV per l'utente, che scrive nella colonna `nuovo`): dopo aver
 cambiato un testo visibile si rilancia `npm run testi:estrai`; i testi nuovi dell'utente entrano con
 `npm run testi:applica` (leggere `testi/LEGGIMI.md`).
