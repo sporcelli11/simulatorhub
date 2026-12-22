@@ -3302,6 +3302,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 
 - Passo 160 (22/12, notte). **Caroselli e storie con i fogli verdi**. Dopo la pubblicazione delle 21:06 (7be26154) i tre
   caroselli e le storie S5, S6 e S10 del piano del 22/12 sono rigirati con le schermate nuove; in `tavole.html` il riquadro
-  delle domande è verde come i fogli del sito. Dei dieci Reel, cinque riguardati (R1, R5, R6, R7, R10): solo partite vere, non
-  cambiano; gli altri cinque sono registrazioni di partita dello stesso tipo e non sono stati riguardati. I pezzi del filone
+  delle domande è verde come i fogli del sito. I dieci Reel, riguardati a un fotogramma ogni due
+  secondi, mostrano solo partite vere e non cambiano. I pezzi del filone
   PartyDuels con i fogli bianchi (N1, N8, C4-8, C6-3, due storie) sono segnalati al loro agente.
