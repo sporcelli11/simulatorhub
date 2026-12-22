@@ -100,7 +100,7 @@ try {
   assert.equal(await anna.locator('.inizio .modi-icone').count(), 0, 'niente icone dei modi (studio «Dove e contro chi»)');
   const feste = await anna.evaluate(() => document.documentElement.dataset.stagione === 'feste');   // 1° dicembre - 6 gennaio
   assert.match(await anna.title(), /^Desco · /);
-  assert.equal((await anna.textContent('.inizio .gioca-home')).trim(), feste ? 'Gioca a Tombola' : 'Gioca');
+  assert.equal((await anna.textContent('.inizio .gioca-home')).trim(), feste ? 'Gioca ora' : 'Inizia a giocare');
   assert.equal(await anna.locator('.inizio .griglia-locandine .con-locandina').count(), 11, 'i giochi di Natale sono già sull\'Inizio');
   // nella prima schermata, sopra i giochi, al massimo 30 parole visibili: sotto il marchio
   // niente promessa sotto il marchio (non decisa dall'utente) e niente «Usa come tavolo», che è per gli schermi grandi (voce 5)

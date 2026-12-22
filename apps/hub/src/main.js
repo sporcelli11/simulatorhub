@@ -109,6 +109,7 @@ import { apriIntro, introAperta, introDopoStato, chiudiIntro } from './intro.js'
 import { segnaScorre } from './scorre.js';
 import { tvScreen } from './tv.js';
 import { applicaTovaglia } from './tovaglie.js';
+import { CAPITOLI_GUIDA } from './guida.js';
 import { apriMenuTavolo, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo, apriFoglioTv, apriCollegaTv, invitaQuiHTML } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, ultimoTavolo, setConferma, suoni, setSuoni, voce, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
@@ -200,7 +201,8 @@ const route = () => {
     if (h[2] === 'computer' && g.stato === 'gioca') return { page: 'menu', view: 'computer', id: h[1] };
     return { page: 'menu', view: 'gioco', id: h[1] };
   }
-  if (['entra', 'mazzo', 'come', 'cammino'].includes(h[0])) return { page: 'menu', view: h[0] };
+  if (h[0] === 'come') return { page: 'menu', view: 'come', capitolo: CAPITOLI_GUIDA.includes(h[1]) ? h[1] : null };   // la guida; #/come/tv scorre al capitolo
+  if (['entra', 'mazzo', 'cammino'].includes(h[0])) return { page: 'menu', view: h[0] };
   if (h[0] === 'classifiche') return { page: 'menu', view: 'classifiche', id: h[1] || null, periodo: h[2] || null, chi: h[3] || null };
   if (h[0] === 'sfida') return { page: 'menu', view: h[0] };
   // l'account (G27): Accedi, Registrati, i link delle email, il Profilo; #/account[/…] è la strada di prima
@@ -575,6 +577,7 @@ function enter(r){
     sveglia.vuoi(false);
     renderMenu(r);
     scrollTo(0, 0);
+    if (r.capitolo) document.getElementById(`guida-${r.capitolo}`)?.scrollIntoView();   // un capitolo della guida (guida.js)
     if (contro) apriContro(contro, 'computer');
     return;
   }
@@ -845,7 +848,13 @@ document.addEventListener('click', (e) => {
   const ix = e.target.closest('[data-indici]');
   if (ix){ setIndici(ix.dataset.indici); return refresh(); }
   const salta = e.target.closest('[data-salta]');
-  if (salta){ document.getElementById(salta.dataset.salta)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (salta){
+    e.preventDefault();
+    const dove = document.getElementById(salta.dataset.salta);
+    dove?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    if (!e.detail) dove?.querySelector('a, button')?.focus({ preventScroll: true });   // dalla tastiera o dal telecomando
+    return;
+  }
   // «Che gioco?»: il tocco sul gioco apre il foglio «Come giocate a …?» (Home ripensata del 07/12)
   const gi = e.target.closest('a.gioco');
   const nuova = e.metaKey || e.ctrlKey || e.shiftKey;
@@ -1123,7 +1132,7 @@ document.addEventListener('submit', (e) => {
 const nelCampo = (e) => e.target.matches?.('select, textarea') || (e.target.matches?.('input') && (/Left|Right/.test(e.key) || !e.target.matches('.caselle input')));
 addEventListener('keydown', (e) => {
   if (route().page !== 'menu' || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || nelCampo(e) || document.querySelector('dialog[open]')) return;
-  const items = [...app.querySelectorAll('[data-nav], .modo-scelta, .mazzo-scelta, .pillola, .chip, button.btn, button.bt, .caselle input')].filter((el) => el.offsetParent);
+  const items = [...app.querySelectorAll('[data-nav], [data-salta], .modo-scelta, .mazzo-scelta, .pillola, .chip, button.btn, button.bt, .caselle input')].filter((el) => el.offsetParent);
   if (!items.length) return;
   const i = items.indexOf(document.activeElement), d = /Down|Right/.test(e.key) ? 1 : -1;
   items[(i < 0 ? (d > 0 ? 0 : items.length - 1) : (i + d + items.length) % items.length)].focus();

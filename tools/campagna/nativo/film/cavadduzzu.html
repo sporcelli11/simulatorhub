@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script><base href="/"></head><body><script type="module">
+import * as S from './scena.js';
+const { ORO, lerp, io, back, seg, suono, blocco } = S;
+// «Scegli un cavallo.»: la corsa vera, carta per carta, fino al testa a testa.
+const f = await S.film('cavadduzzu-1'); await S.pronto();
+const tvs = f.schermo('tv', 2800), ts = f.schermo('tel1', 1100);
+const M = S.mondo({ col: ['#2f6fb0', '#1d4173', '#0b1a33'], particelle: 'coriandoli', quante: 34, lampada: '#FFD98a' });
+const tv = S.tv(tvs, '#58c98a'), tel = S.telefono(ts);
+const C = f.meta.eventi.filter((e) => e.cosa === 'carta'), n = C.length, VIA = 2.75;
+const T = [VIA + .55]; for (let i = 1; i < n - 1; i++) T.push(T.at(-1) + lerp(.52, .4, i / n)); const TESTA = T[n - 4]; T[n - 3] = TESTA + 1.0; T[n - 2] = T[n - 3] + .85; T[n - 1] = T[n - 2] + 1.75;
+const ARR = T[n - 1], TUO = ARR + 1.95, FINE = TUO + 1.7;
+const chiavi = [[0, f.t('sceglie') - .35], [VIA - .4, f.t('sceglie') - .3], [VIA - .39, f.t('parte') + 1.2], [T[0] - .03, C[0].t]]; C.forEach((c, i) => { const z = T[i + 1] ?? ARR + 6, d = z - T[i]; chiavi.push([T[i], c.t + .08], [z - .02, c.t + .08 + (i === n - 1 ? 2.6 : Math.min(2.6, d * 1.7))]); if (i === n - 1) chiavi.splice(-1, 0, [ARR + 1, c.t + 1.15]); });
+const ora = S.orologio(chiavi);
+blocco([[['Scegli']], [['un'], ['cavallo.', ORO]]], { y: 1.72, misura: .56, da: -.2, a: VIA - .5, z: 1.3 });
+blocco([[['Testa']], [['a'], ['testa.', ORO]]], { y: 1.72, misura: .52, da: TESTA + .35, a: ARR - .12, z: 1.2 });
+blocco([[['Ha'], ['vinto']], [['coppe.', ORO]]], { y: 1.7, misura: .52, da: ARR + .15, a: TUO - .08, z: 1.2 });
+blocco([[['Era'], ['il'], ['tuo?', ORO]]], { y: 1.7, misura: .58, da: TUO, a: FINE - .3, z: 1.2 });
+for (let k = 0; k < 4; k++) suono(.35 + k * .55, 'tic', { alto: k % 2, vol: 1.2 }); suono(VIA - .55, 'fruscio', { d: .5, f0: 500, f1: 2800, vol: .22 }); suono(VIA, 'campana'); suono(VIA + .16, 'campana', { f: 1319 });
+suono(0, 'musica', { stile: 'galoppo', t: VIA, fino: T[n - 2] + .3, da: 116, a: 172 }); T.forEach((t, i) => { if (i < n - 1) suono(t, 'carta', { pan: i % 2 ? .3 : -.3 }); });
+for (let k = 0; k < 3; k++) suono(T[n - 2] + .42 + k * .44, 'cuore', { vol: .8 + k * .2 }); suono(ARR - .9, 'rullo', { d: .9 }); suono(ARR, 'arrivo', { f: 784 }); suono(0, 'musica', { stile: 'festa', t: ARR, fino: FINE, bpm: 128 }); suono(FINE, 'fine');
+const cori = S.scoppio(ARR + .1, 0, .4, 130); M.batti([VIA, TESTA, ARR, TUO]);
+S.pagina((t) => {
+  const g = ora(t); tvs.a(g); const ci = C.findLastIndex((c) => g >= c.t); ts.a(t < VIA - .1 ? f.t('sceglie') - .3 : t >= ARR ? g : ci < 0 ? C[0].t - .3 : C[ci].t + 2);   // il telefono a carta ferma
+  S.macchina(t, [[0, 0, 0, 12], [VIA - .4, 0, 0, 10.9], [VIA, 0, 0, 11], [ARR, 0, 0, 10.6], [ARR + .3, 0, 0, 10.9], [FINE, 0, 0, 10.5]], [VIA, ARR]);
+  const via = io(seg(t, VIA - .5, VIA)), arr = io(seg(t, ARR, ARR + .4)), testa = io(seg(t, TESTA + .1, TESTA + .5)) * (1 - arr);
+  tv.piede.visible = false; const stringe = testa * (1 + seg(t, TESTA + .5, ARR) * .35);
+  tv.g.visible = via > .01; tv.g.position.set(-.5 * stringe, lerp(lerp(-4.5, 1.08, via), .08, Math.max(arr, testa)), 0); tv.g.rotation.set(lerp(.6, .01, via), Math.sin(t * .8) * .035 - .07 * stringe, 0); tv.g.scale.setScalar(1.13 + .38 * stringe);
+  // prima: il telefono con i quattro cavalli da scegliere
+  const su = back(seg(t, -.35, .3)), giu = io(seg(t, VIA - .55, VIA - .1)); tel.g.visible = giu < 1; tel.g.position.set(0, lerp(-6, .12, su) - giu * 7, 1); tel.g.position.y -= .98; tel.g.rotation.set(-.06, Math.sin(t) * .06, 0); tel.g.scale.setScalar(4.35);
+  // il telefono di Marta durante la corsa: «Curri!» e quanto manca al suo cavallo
+  if (t > VIA - .1){ const h = back(seg(t, VIA + .2, VIA + .7)); tel.g.visible = h > 0; tel.g.position.set(0, lerp(-6, lerp(-1.6, -2.62, Math.max(testa, arr)), h), 1); tel.g.rotation.set(-.06, Math.sin(t) * .04, -.02 + Math.sin(t * 1.1) * .01); tel.g.scale.setScalar(3.7); }
+  cori(t); M.muovi(t); S.lampi(t, [VIA, ARR], .45); S.chiudi(t, FINE);
+}, FINE + 2.8);
+</script></body></html>

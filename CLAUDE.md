@@ -129,7 +129,8 @@ nuova riparte da lì:
 «Controlla la partita», in `games/carte-date.js`; il suo giro di prova in `games/prove.js` («Fai un giro di prova»,
 `apps/hub/src/prova.js`). Modello: `games/briscola/`. Il gioco ha da solo il suo indirizzo (`desco.games/<id>`,
 `games/indirizzi.js`; la pagina la scrive `pagine.js` nella build): servono le due schermate vere e l'anteprima del link
-(`tools/e2e/foto-sito.mjs`, poi `HA_FOTO` in `apps/hub/src/foto.js`); ogni gioco, non solo quelli di Natale, ha la frase `breve`
+(`tools/e2e/foto-sito.mjs`, poi `HA_FOTO` in `apps/hub/src/foto.js`); le schermate dell'Inizio e della guida si rifanno con
+`tools/e2e/foto-racconto.mjs` (`docs/gaming-hub/presentazione.md`); ogni gioco, non solo quelli di Natale, ha la frase `breve`
 nel catalogo e la sua scena (`apps/hub/src/locandine.js` per il Natale, `locandine-classiche.js` per gli altri, con il
 colore `--lo` in `locandine.css`): la scena accompagna la persona dalla scheda al foglio, al nome e al tavolo
 (`insegna()` in `salotto.js`), quindi senza scena il tavolo resta spoglio. Ogni gioco ha la sua **regia sulla TV** (frase del momento con

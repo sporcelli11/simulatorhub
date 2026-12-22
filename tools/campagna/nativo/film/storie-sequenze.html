@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script type="module">
+// Le cinque sequenze di storie (tre tavole l'una), 1080 × 1920: FERMI=0,1,…,14 node rendi.mjs film/storie-sequenze.html <cartella>
+// Fra 1180 e 1560 resta il posto vuoto per l'adesivo, che si mette dall'app di Instagram. Sopra 250 e sotto 1580 niente testo.
+import * as K from '/cartone.js';
+import { ANIMALI } from '/desco/packages/giocatore/src/avatar.js';
+const { pezzo, vedi, attore, testo, fondo, carta, INK, ORO, AVORIO } = K;
+const tav = Array.from({ length: 15 }, () => pezzo('')), mosse = [];
+const sfondo = (i, col, x) => pezzo(fondo(col, x), tav[i]);
+const righe = (i, y, ...r) => r.forEach(([s, px = 88, col = AVORIO, dy = px * 1.06], n) => { y += n ? dy : 0; pezzo(testo(s, { px, col, bordo: Math.round(px * .2), sp: -px * .022 }), tav[i]).posa({ x: 540, y }); });
+const chi = (i, id, maglia, p) => { const a = attore(id, { maglia, padre: tav[i] }); a.recita(1, { respira: 0, seme: 0, ...p }); return a; };
+const tel = (i, foto, p) => { const t = K.telefono(tav[i]); t.mostra(foto); t.posa(p); return t; };
+const PAN = { raggi: '#165f50' };
+// SQ1 «Da soli, adesso»
+sfondo(0, '#3f6fb5', { punti: '#4b7bc2' }); righe(0, 360, ['Il treno è in ritardo.', 92], ['Tu hai le carte in tasca.', 82, ORO]); chi(0, 'volpe', K.ROSSO, { x: 540, y: 850, s: 5, umore: 1, tr: -5, mani: [[-36, 62], [30, 20]] }); { const t = tel(0, '/reg/sch/salotto-scopa.png', { x: 706, y: 960, s: .43, r: 10 }); tav[0].append(t); }
+sfondo(1, K.PANNO, PAN); righe(1, 330, ['Scegli il gioco', 96], ['e tocca «Contro il computer».', 70, ORO]); tel(1, '/reg/sch/solo-1.png', { x: 540, y: 1010, s: 1.2, r: -2 }).sopra.innerHTML = `<rect x="-179" y="211" width="358" height="66" rx="12" fill="#fffdf6" opacity=".78"/><rect x="-182" y="278" width="364" height="70" rx="16" fill="none" stroke="${ORO}" stroke-width="9"/>`;
+sfondo(2, K.PANNO, PAN); pezzo(K.logo(), tav[2]).posa({ x: 540, y: 480, s: 1.5 }); righe(2, 800, ['Da solo si gioca', 100], ['senza account.', 100, ORO], ['Bastano un nome e un animale.', 62, AVORIO, 120]);
+// SQ2 «Il tribunale delle regole»
+sfondo(3, K.ROSSO, { raggi: '#bd2f25' }); righe(3, 340, ['Il tribunale', 120], ['delle regole', 120, ORO]); chi(3, 'orso', '#3f6fb5', { x: 290, y: 940, s: 3.6, umore: -.8, tr: 6, mani: [[-34, 62], [54, -2]] }); chi(3, 'gufo', K.CORALLO, { x: 800, y: 940, s: 3.6, umore: -.7, tr: -6, spec: 1, mani: [[-54, 4], [34, 62]] }); pezzo(K.nuvola(['Il re di denari', 'vale un punto!'], { px: 50, punta: [-60, 60] }), tav[3]).posa({ x: 330, y: 575 }); pezzo(K.nuvola(['Da noi no.'], { px: 50, punta: [30, 60] }), tav[3]).posa({ x: 820, y: 610 });
+sfondo(4, '#2d3b45', { punti: '#37474f' }); pezzo(carta('D10'), tav[4]).posa({ x: 540, y: 690, s: 4, r: -5 }); righe(4, 1190, ['Si chiama «re bello».', 92, ORO], ['In certe case vale un punto,', 68], ['in altre non vale niente.', 68]);
+sfondo(5, K.PANNO, PAN); righe(5, 320, ['Hanno ragione tutti e due.', 72], ['Basta dirlo prima.', 96, ORO]); tel(5, '/reg/regole-tocchi/2.png', { x: 540, y: 930, s: .98, r: 2 });
+// SQ3 «Chi è?»
+sfondo(6, '#8a5fc0', { punti: '#976dca' }); righe(6, 330, ['Chi chiede', 84], ['«Come si gioca?»', 112, ORO], ['alla quinta partita?', 84]); [['lupo', K.ROSSO, 'Il lupo'], ['ape', '#2f8f7a', 'L’ape'], ['gufo', K.CORALLO, 'Il gufo'], ['pulcino', '#3f6fb5', 'Il pulcino']].forEach(([id, m], j) => chi(6, id, m, { x: 165 + j * 250, y: 930, s: 2.25, tr: [-6, 5, -4, 7][j], seme: j }));
+sfondo(7, '#F4876B', { punti: '#f79a80' }); righe(7, 340, ['Il pulcino.', 140, ORO]); chi(7, 'pulcino', '#3f6fb5', { x: 540, y: 830, s: 5.4, umore: 1, tr: 8, nota: 'domanda', mani: [[-52, 16], [52, 16]] }); righe(7, 1480, ['Ogni famiglia ne ha uno.', 74]);
+sfondo(8, K.PANNO, PAN); righe(8, 320, ['E tu quale sei?', 118, ORO], ['In Desco ne scegli uno fra 24.', 60]); ANIMALI.forEach((a, j) => chi(8, a.id, [K.ROSSO, '#3f6fb5', '#2f8f7a', K.ROSA, '#8a5fc0'][j % 5], { x: 135 + j % 6 * 162, y: 560 + Math.floor(j / 6) * 165, s: 1.32, seme: j, tr: Math.sin(j * 2.3) * 7 }));
+// SQ4 «Tu che cosa giochi?»: tavola e mano sono quelle della partita registrata per N3 (posto di Nonno, seconda giocata)
+sfondo(9, K.PANNO, PAN); righe(9, 320, ['Tocca a te.', 124, ORO], ['In tavola', 60, AVORIO, 100]); ['D4', 'C1'].forEach((c, j) => pezzo(carta(c), tav[9]).posa({ x: 430 + j * 220, y: 610, s: 1.75, r: j ? 3 : -3 })); righe(9, 850, ['In mano', 60]); ['B2', 'S5'].forEach((c, j) => pezzo(carta(c), tav[9]).posa({ x: 430 + j * 220, y: 1030, s: 1.75, r: j ? 7 : -7 }));
+sfondo(10, K.ROSSO, { raggi: '#bd2f25' }); pezzo(K.scoppio(430), tav[10]).posa({ x: 540, y: 560 }); pezzo(testo('Scopa!', { px: 230, col: INK, sp: -8 }), tav[10]).posa({ x: 540, y: 635, r: -5 }); [['D4', 233], ['+'], ['C1', 513], ['='], ['S5', 848]].forEach(([c, x], j) => pezzo(x ? carta(c) : testo(c, { px: 130, bordo: 22 }), tav[10]).posa({ x: x || [0, 373, 0, 681][j], y: x ? 1130 : 1170, s: x ? 1.7 : 1 })); righe(10, 1420, ['Il cinque prende il quattro e l’asso', 58], ['e la tavola resta vuota.', 58]);
+sfondo(11, K.PANNO, PAN); chi(11, 'volpe', K.ROSSO, { x: 540, y: 800, s: 4.4, umore: 1, mani: [[-52, 0], [52, 0]] }); righe(11, 330, ['La prossima', 112], ['la giochi tu.', 112, ORO]);
+// SQ5 «Chi conta i punti?»
+sfondo(12, '#F2B33D', { punti: '#f5bf57' }); righe(12, 340, ['A casa vostra', 100], ['chi conta i punti?', 108]); chi(12, 'orso', '#3f6fb5', { x: 270, y: 900, s: 3.3, umore: -.5, nota: 'sudore', mani: [[-30, 60], [16, 14]] }); chi(12, 'gufo', K.CORALLO, { x: 800, y: 900, s: 3.3, umore: -.8, mani: [[-52, 8], [32, 60]] });
+sfondo(13, K.PANNO, PAN); righe(13, 380, ['Li conta il tavolo.', 108, ORO]); { const t = K.tv(tav[13]); t.mostra('/reg/conto/tv-conto-6.png'); t.posa({ x: 540, y: 830, s: .98 }); } righe(13, 1290, ['Carte, denari, settebello,', 72], ['primiera e scope.', 72], ['Tutto sulla TV, davanti a tutti.', 60, ORO, 110]);
+sfondo(14, K.PANNO, PAN); [['orso', '#3f6fb5', 250], ['volpe', K.ROSSO, 540], ['gufo', K.CORALLO, 830]].forEach(([id, m, x], j) => chi(14, id, m, { x, y: 840, s: 2.7, umore: 1, seme: j, mani: [[-50, 4], [50, 4]] })); righe(14, 340, ['Così stasera gioca', 96], ['anche chi contava.', 96, ORO]);
+// chi gioca con gli amici legge la riga dell'account
+[5, 8, 14].forEach((i) => righe(i, 1690, ['Per aprire il tavolo serve un account (dai 14 anni),', 34, AVORIO, 44], ['per sedersi bastano un nome e un animale.', 34, AVORIO, 44]));
+K.pagina((k) => tav.forEach((g, i) => vedi(g, i === Math.round(k))), 15);
+</script></body></html>

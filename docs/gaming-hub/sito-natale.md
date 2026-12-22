@@ -3,6 +3,8 @@
 Richiesta di Sergio del 22/12/2026; decisione G32 in `docs/DECISIONI.md`. **Pubblicato lo stesso giorno alle 18:07 con il sì
 di Sergio**. Le parti seguono l'ordine che ha chiesto lui.
 
+> La testata, i tre passi e l'ordine dell'Inizio descritti qui sono cambiati con G33: vale `presentazione.md`.
+
 ## A. Homepage
 
 | Prima | Adesso |
@@ -77,7 +79,7 @@ codice di tutti i giochi in un file solo (490 kB compressi), com'era già: vedi 
 
 | Chi | Passaggi | Dove si poteva perdere | Che cosa è cambiato |
 |---|---|---|---|
-| A, nuovo | Inizio, gioco, «Come giocate?», partita | non vedeva il Natale e non capiva il telefono e la TV | testata, locandine e tre passi; da casa a una carta giocata **3 tocchi, prima 4** |
+| A, nuovo | Inizio, gioco, «Come giocate?», partita | non vedeva il Natale e non capiva il telefono e la TV | testata, locandine e tre passi; «Gioca ora» scende alla lista (Sergio, 22/12 sera) |
 | B, da Instagram | `desco.games/cucu`, «Gioca» | il link portava all'Inizio e il gioco andava cercato | un indirizzo per gioco, con la sua anteprima; funzionano anche `/Cucù` e i link con `utm` |
 | C, con amici | gioco, «Con gli amici», conto, tavolo, codice QR | il conto chiesto a sorpresa | «Per aprire il tavolo serve un account» detto prima; chi entra con il codice non ne ha bisogno (2 tocchi) |
 | D, abituale | Inizio, suo gioco | rivedeva la presentazione | il suo gioco nel pulsante grande e «I tuoi giochi» in alto |
