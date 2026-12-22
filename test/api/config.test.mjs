@@ -203,3 +203,10 @@ test('config: email con Cloudflare solo nel Worker con il binding EMAIL; mittent
   assert.deepEqual({ ...leggiMittente('noreply@desco.example') }, { nome: 'Desco', email: 'noreply@desco.example' });
   assert.equal(leggiMittente('Desco'), null);
 });
+
+test('l’accesso con un fornitore accetta tutti i fornitori di config.js (Microsoft era rifiutato dal modulo, 22/12/2026)', async () => {
+  const { PROVIDER } = await import('../../services/api/src/rotte-auth.js');
+  for (const m of ['google', 'microsoft', 'facebook', 'apple']) assert.ok(PROVIDER.safeParse(m).success, m);
+  assert.equal(PROVIDER.safeParse('password').success, false);
+  assert.equal(PROVIDER.safeParse('discord').success, false);
+});
