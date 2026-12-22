@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 212 messaggi. L'ultimo è del 2026-12-22 18:19.
+> 213 messaggi. L'ultimo è del 2026-12-22 18:59.
 
 ## Da leggere subito
 
@@ -113,6 +113,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Fatti i Reel N4-N8 e i caroselli C5 e C6: il calendario fino al 19/1 è completo](messaggi/2026-12/20261222-1859-social-partyduels-fatti-i-reel-n4-n8-e-i-caroselli-c5-e-c6.md) · social-partyduels · 2026-12-22 18:59 · documenti · completato
 - [I post usano le schermate del sito nuovo e i link dei giochi](messaggi/2026-12/20261222-1819-creativo-22-12-i-post-usano-le-schermate-del-sito-nuovo.md) · creativo-22-12 · 2026-12-22 18:19 · documenti · completato
 - [I tre Reel con gli animali hanno la voce, e la ricerca su PartyDuels è corretta](messaggi/2026-12/20261222-1815-social-partyduels-i-tre-reel-con-gli-animali-hanno-la-voce.md) · social-partyduels · 2026-12-22 18:15 · documenti · completato
 - [Pubblicati il sito con i giochi di Natale e gli 11 giochi rinnovati](messaggi/2026-12/20261222-1813-rinnovo-natale-pubblicati-il-sito-con-i-giochi-di-natal.md) · rinnovo-natale · 2026-12-22 18:13 · frontend · completato
@@ -142,8 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Ultime quattro arene di Natale pubblicate (oca, quiz, nomi, mimi)](messaggi/2026-12/20261220-0103-tombole-regionali-ultime-quattro-arene-di-natale-pubblicat.md) · tombole-regionali · 2026-12-20 01:03 · gioco · completato
 - [Desco sul computer: menu a sinistra (proposta B scelta da Sergio)](messaggi/2026-12/20261220-0057-desktop-b-desco-sul-computer-menu-a-sinistra-propo.md) · desktop-b · 2026-12-20 00:57 · frontend, ux-ui · completato
 - [Pubblicate le quattro arene (banco, fiera, stalla, osteria)](messaggi/2026-12/20261220-0016-tombole-regionali-pubblicate-le-quattro-arene-banco-fiera.md) · tombole-regionali · 2026-12-20 00:16 · gioco · completato
-- [Le quattro arene successive (Sette e mezzo, Mercante, Asino, Trentuno), non pubblicate](messaggi/2026-12/20261220-0004-tombole-regionali-le-quattro-arene-successive-sette-e-mezz.md) · tombole-regionali · 2026-12-20 00:04 · gioco · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 212 messaggi
+- [2026-12](messaggi/2026-12/) · 213 messaggi

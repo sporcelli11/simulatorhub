@@ -43,7 +43,7 @@ Nel codice non manca niente di bloccante. Mancano questi passi:
 | 1.8 | Sergio | Guardare i pezzi del piano dal 23/12 al 6/1 (`docs/campagna/piano-editoriale-22-12.md`) e pubblicarli o programmarli. Prende il posto del pacchetto `social/lancio-20-12.md`. Prima del 29/12: una partita di lega vera con il suo account | | Sì |
 | 1.9 | Sergio | Guardare i 3 Reel con gli animali, il carosello e le 5 sequenze di storie nati dallo studio di PartyDuels (piano §11). Il primo esce il 27/12 | 5 min | No |
 | 1.10 | Agente | Voci narranti di N1, N2 e N3: fatte il 22/12 con ElevenLabs dentro Higgsfield (voce «Leo»), su indicazione di Sergio | Fatto, approvate da Sergio il 22/12 | No |
-| 1.11 | Agente | N4, N7, N8 e C5, C6 entro il 9/1; registrare una Scopa in quattro (N5) e una Briscola a coppie (N6) entro il 14/1 (`docs/campagna/partyduels/04-storyboard.md`) | Aperto | No |
+| 1.11 | Agente | N4-N8, C5 e C6 | Fatto il 22/12: aspettano il sì di Sergio (`docs/campagna/partyduels/LEGGIMI.md`) | No |
 | 1.12 | Sergio | Girare «Serata vera» (N9): tre o quattro adulti, una Scopa intera, 10-15 minuti di ripresa. È il format che nei confronti va meglio | una sera | No |
 | 1.13 | Agente | Leggere i numeri il 28/12, l'8/1 e il 18/1 e scegliere il format di febbraio (`docs/campagna/partyduels/06-misure.md`) | Aperto | No |
 

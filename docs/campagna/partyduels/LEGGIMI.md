@@ -26,3 +26,8 @@ le vecchie. Le schermate usate sono uguali: nessun pezzo va rifatto.
 
 **Date confermate da Sergio** (22/12, 18:25): N1 domenica 27/12 alle 18:30, N2 venerdì 1/1 alle 17:30, N3 giovedì 7/1 alle 20:30. Li pubblica lui
 a mano, con l'etichetta AI accesa per la voce. Il sì vale per questi tre Reel: carosello, storie e pezzi N4-N8 hanno bisogno di un sì loro.
+
+**Pacchetto completo** (22/12, sera; Sergio: «salvati tutti i reel e continua»): fatti anche N4, N5, N6, N7 e N8, tutti con la voce di Leo, e i
+caroselli C5 e C6. Le partite sono vere, registrate con `copioni/`. I testi da copiare, in ordine di uscita, sono in un file solo:
+`/mnt/project-files/campagna/partyduels-22-12/testi-da-copiare.txt` (lo scrive `tools/campagna/nativo/testi.py` da `05-testi.md`). Manca solo N9, che si gira
+con una famiglia vera.

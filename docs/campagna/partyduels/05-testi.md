@@ -38,23 +38,84 @@ TikTok: «A ogni tavolo ci sono sei animali. E uno sei tu. Per aprire il tavolo 
 
 TikTok: «La telecronaca di una mano di Scopa. Il settebello è in tavola: chi lo prende? Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La voce è sintetica. Le schermate sono di Desco. #scopa #settebello #giochidicarte». Copertina: «La telecronaca di una Scopa. Nonno contro Marta».
 
-**N4** «Il settebello, o due carte insieme? Scrivi che cosa giochi e perché. Da solo contro il computer giochi senza account. #scopa #settebello #giochidicarte»
+**N4 · Tu che cosa giochi?**
+> Il settebello, o due carte insieme? Marta ha scelto, e il nonno ha risposto con una scopa.
+> Tu che cosa giocavi? Scrivilo nei commenti, e scrivi perché.
+> Si gioca su desco.games/scopa. Da solo contro il computer giochi senza account.
+> Serve una TV con il browser, o un computer collegato alla TV.
+> Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> La voce è sintetica. Le schermate sono di Desco.
+> #scopa #settebello #giochidicarte
 
-**N5** «La mano passa una volta sola. Tu l'hai visto? Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. #scopa #settebello #giochidicarte»
+TikTok: «Il settebello, o due carte insieme? Tu che cosa giocavi? Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La voce è sintetica. Le schermate sono di Desco. #scopa #settebello #giochidicarte». Copertina: «Tu che cosa giochi?».
 
-**N6** «Quanti minuti passano senza litigare? A casa tua qual è il record? Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. #briscola #giochidicarte #famiglia»
+**N7 · La primiera si conta così**
+> Una carta per seme, la migliore che hai. Il sette vale 21, il sei 18, l'asso 16.
+> Salva il video: la prossima volta che qualcuno chiede quanto vale il sei, ce l'hai qui.
+> E se non hai voglia di contare, in Desco il conto lo fa il tavolo. Si gioca su desco.games/scopa.
+> Serve una TV con il browser, o un computer collegato alla TV.
+> Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> La voce è sintetica. Le schermate sono di Desco.
+> #scopa #primiera #giochidicarte
 
-**N7** «Una carta per seme, la migliore che hai. Salvalo: la prossima volta che qualcuno chiede quanto vale il sei, ce l'hai qui. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. #scopa #primiera #giochidicarte»
+TikTok: «La primiera si conta così: una carta per seme, la migliore che hai. Salva il video per la prossima partita. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La voce è sintetica. Le schermate sono di Desco. #scopa #primiera #giochidicarte». Copertina: «La primiera si conta così. Salvala!».
 
-**N8** «Il film lo scegliamo domani. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. #giochidicarte #serataincasa #briscola»
+**N8 · Un film o un gioco?**
+> Per scegliere un film in quattro ci vuole una sera. Per scegliere un gioco, molto meno.
+> Il film lo guardiamo domani.
+> Voi quanto ci mettete a scegliere?
+> Si gioca su desco.games.
+> Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> La voce è sintetica. Le schermate sono di Desco.
+> #giochidicarte #briscola #serataincasa
+
+TikTok: «Il film lo scegliamo domani. Stasera si gioca a Briscola. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La voce è sintetica. Le schermate sono di Desco. #briscola #giochidicarte #serataincasa». Copertina: «Un film… o un gioco?».
+
+**N6 · Minuti senza litigare**
+> Quattro persone, una Briscola a coppie. Quanti minuti passano senza litigare?
+> La partita è giocata su Desco con le regole vere. L'abbiamo scelta noi, mosse comprese, per raccontartela.
+> A casa tua qual è il record?
+> Si gioca su desco.games/briscola.
+> Serve una TV con il browser, o un computer collegato alla TV.
+> Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> La voce è sintetica. Le schermate sono di Desco.
+> #briscola #giochidicarte #famiglia
+
+TikTok: «Quattro persone, una Briscola. Quanti minuti passano senza litigare? Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La voce è sintetica. Le schermate sono di Desco. #briscola #giochidicarte #famiglia». Copertina: «Quanti minuti senza litigare?».
+
+**N5 · Chi ha preso il settebello?**
+> Uno di loro prende il settebello, e la mano passa una volta sola. Tu l'hai visto subito?
+> La mano è giocata su Desco con le regole vere. L'abbiamo scelta noi, mosse comprese, per raccontartela.
+> Si gioca su desco.games/scopa.
+> Serve una TV con il browser, o un computer collegato alla TV.
+> Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> La voce è sintetica. Le schermate sono di Desco.
+> #scopa #settebello #giochidicarte
+
+TikTok: «Uno di loro prende il settebello. Guarda bene: tu l'hai visto? Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La voce è sintetica. Le schermate sono di Desco. #scopa #settebello #giochidicarte». Copertina: «Chi ha preso il settebello?».
 
 ## Caroselli
 
-**C4** «Sei tipi da tavolo. A casa tua ci sono tutti? Scorri fino in fondo e scegli il tuo: in Desco gli animali sono 24. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. #giochidicarte #famiglia #serataincasa»
+**C4 · Che animale sei al tavolo?**
+> Sei tipi da tavolo. A casa tua ci sono tutti?
+> Scorri fino in fondo e scegli il tuo: in Desco gli animali sono 24.
+> Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> #giochidicarte #famiglia #serataincasa
 
-**C5** «Una carta per ogni seme, la migliore. Il sette vale 21, il sei 18, l'asso 16. Salvalo per la prossima partita. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. #scopa #primiera #giochidicarte»
+**C5 · La primiera, una volta per tutte**
+> Una carta per ogni seme, la migliore. Il sette vale 21, il sei 18, l'asso 16.
+> Salva il post per la prossima partita.
+> Si gioca su desco.games/scopa.
+> Serve una TV con il browser, o un computer collegato alla TV.
+> Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> #scopa #primiera #giochidicarte
 
-**C6** «Quale si dice a casa tua? Scrivila nei commenti. Se vogliamo farne una tavola, prima ti chiediamo il permesso. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. #giochidicarte #famiglia #scopa»
+**C6 · Le frasi che si dicono al tavolo**
+> Quale si dice a casa tua? Scrivila nei commenti. Se vogliamo farne una tavola, prima ti chiediamo il permesso.
+> Si gioca su desco.games.
+> Serve una TV con il browser, o un computer collegato alla TV.
+> Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> #giochidicarte #famiglia #scopa
 
 ## Attacchi di riserva
 
@@ -78,7 +139,7 @@ Si provano al posto del primo secondo, a parità di tutto il resto (06, prova A)
 
 ## Quando c'è la voce
 
-N1, N2 e N3 hanno la voce sintetica «Leo» dal 22/12: la riga è già nelle didascalie qui sopra, l'etichetta AI si accende al momento di pubblicare.
+I Reel da N1 a N8 hanno la voce sintetica «Leo» dal 22/12: la riga è già nelle didascalie qui sopra, l'etichetta AI si accende al momento di pubblicare.
 
 Se la voce narrante è sintetica si accende l'etichetta AI su Instagram e su TikTok e si aggiunge in fondo alla didascalia: «La voce è
 sintetica. Le schermate sono di Desco.» Prima si controlla che il piano di ElevenLabs permetta l'uso commerciale. Con la voce di una persona non serve.

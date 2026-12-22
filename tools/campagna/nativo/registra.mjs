@@ -34,7 +34,7 @@ const dentro = ({ seme, animale }) => {
   const W = window.WebSocket; window.WebSocket = class extends W { constructor(...a){ super(...a); if (/\/api\/tavoli\//.test(String(a[0]))) window.__tavolo = this; } };
 };
 
-export async function apri({ out, gioco, opzioni = {}, nomi, seme = 1, filma = null, scalaTv = 2, scalaTel = 3, tovaglia = 'verde', animali = ['orso', 'gatto', 'volpe', 'coniglio', 'gufo', 'cane'] }){
+export async function apri({ out, gioco, opzioni = {}, nomi, seme = 1, filma = null, scegli = true, scalaTv = 2, scalaTel = 3, tovaglia = 'verde', animali = ['orso', 'gatto', 'volpe', 'coniglio', 'gufo', 'cane'] }){
   rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
   semina(seme);
   const srv0 = await import(join(REPO, 'services/signal/src/dev-server.js'));
@@ -85,7 +85,7 @@ export async function apri({ out, gioco, opzioni = {}, nomi, seme = 1, filma = n
   }
   await tv.goto(`${srv.url}/#/tv/${code}`); await tv.waitForSelector('.tv-salotto');
   const manda = (i, msg) => tel[i].evaluate((m) => window.__tavolo.send(JSON.stringify(m)), msg);
-  await manda(0, { t: 'gioco', game: gioco, options: opzioni }); await reale(900);
+  if (scegli) await manda(0, { t: 'gioco', game: gioco, options: opzioni }); await reale(900); // scegli: false → il gioco si sceglie dallo schermo
   const T = () => t(code).table;
   const g = {
     srv, tv, tel, code, T, meta, segna, att, reale, manda, ora, out,
