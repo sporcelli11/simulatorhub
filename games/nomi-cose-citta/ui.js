@@ -260,7 +260,7 @@ export default {
       const esito = g.stato !== 'vale' ? perche(g, v.lettera) : g.punti == null ? '' : `<b class="nc-punti" aria-label="${puntiTesto(g.punti)}">+${g.punti}</b>`;
       const tasto = aperta || !mosse.length ? '' : `<button class="nc-contesta" type="button" data-act="contesta:${s}" aria-label="Contesta ${testo(g)}">Contesta</button>`;
       const scegli = aperta ? `<span class="nc-scelte"><button class="nc-contesta" type="button" data-act="nonvale:${s}">Non vale</button>${stesse.map((a) => `<button class="nc-contesta" type="button" data-act="stessa:${s}:${a.con}">È la stessa di «${esc(v.schede.find((x) => x.posti[0] === a.con)?.testi[0] || '')}»</button>`).join('')}</span>` : '';
-      return `<li class="nc-riga nc-${g.stato}${grande ? ' nc-adesso' : ''}${g.posti.includes(seat) ? ' nc-mia' : ''}" data-k="nc-riga-${v.manche}-${v.cat}-${s}"><span class="nc-parola">${testo(g)}</span>${esito}${tasto}<span class="nc-autori">${elenco(st, g.posti)}</span>${scegli}</li>`;
+      return `<li class="nc-riga nc-${g.stato}${grande ? ' nc-adesso' : ''}${g.posti.includes(seat) ? ' nc-mia' : ''}" data-k="nc-riga-${v.manche}-${v.cat}-${s}"${grande ? ' data-evita' : ''}><span class="nc-parola">${testo(g)}</span>${esito}${tasto}<span class="nc-autori">${elenco(st, g.posti)}</span>${scegli}</li>`;
     };
     const ora = lettura ? v.ora.map((k) => v.schede[k]) : v.schede, mia = v.mie[v.cat];
     const sotto = lettura ? (mia && !ora.some((g) => g.posti.includes(seat)) ? `<p class="nc-tua"><span>La tua</span><b>${esc(mia)}</b></p>` : '')
@@ -273,11 +273,11 @@ export default {
   /** La parola contestata sul telefono: chi vota, chi l'ha scritta, il verdetto. */
   casoMano(st, seat){
     const v = st.view, k = v.caso, d = domanda(k), mia = k.posti.includes(seat), vota = can(st, 'vota');
-    const parola = `<p class="nc-in-causa"><b class="nc-parola">${esc(k.testo)}</b><span class="nc-autori">${elenco(st, k.posti)}</span></p>`;
+    const parola = `<p class="nc-in-causa" data-evita><b class="nc-parola">${esc(k.testo)}</b><span class="nc-autori">${elenco(st, k.posti)}</span></p>`;
     const due = (togli, tieni) => azioni([`<button class="btn" type="button" data-act="vota:tieni">${tieni}</button>`, `<button class="btn chiaro" type="button" data-act="vota:togli">${togli}</button>`]);
     if (v.atto === 'verdetto'){
       const x = verdetto(k);
-      return `${momento(comeDeciso(st, k))}<div class="mano-scorre nc-foglio nc-centro">${parola}<p class="nc-verdetto ${x.ok ? 'nc-ok' : 'nc-ko'}">${x.testo}</p></div>${azioni([this.avanti(st)])}`;
+      return `${momento(comeDeciso(st, k))}<div class="mano-scorre nc-foglio nc-centro">${parola}<p class="nc-verdetto ${x.ok ? 'nc-ok' : 'nc-ko'}" data-evita>${x.testo}</p></div>${azioni([this.avanti(st)])}`;
     }
     const t = conto(st, 'nc-piccolo'), autore = v.atto === 'autore';
     if (autore){

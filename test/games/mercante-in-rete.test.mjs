@@ -866,7 +866,7 @@ test('mercante in fiera, TV: «E tre! Venduta» è un timbro sulla carta, non un
   treColpi(m);
   assert.match(vede(tvDi(m)), /Vendute E tre! (P )?Pino 5 gettoni/);
   assert.match(tvDi(m), /class="anima-una mr-timbra" data-anima="mr-timbro-v-/, 'cade una volta sola');
-  while (m.state().auction.length > 1) m.act(0, service(m.legal(0)));
+  while (m.state().auction.length > 1 || m.state().lot) m.act(0, service(m.legal(0)));
   m.act(0, { type: 'lotto', n: 1 }); m.act(3, { type: 'offri', amount: 2 }); treColpi(m);
   assert.equal(m.state().phase, 'estrazione');
   assert.deepEqual(segni(tvDi(m)).map((x) => [x.titolo, x.livello, x.chiave, x.icona]), [['Si estrae', 3, 'scena-mr-fase-estrazione', 'mazzo']]);

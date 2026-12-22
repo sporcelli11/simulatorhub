@@ -198,7 +198,7 @@
 .tv-tavolo .mr-apri { position: relative; display: flex; flex-direction: column; align-items: center; gap: .8vh; }
 .tv-tavolo .mr-uscito { --fw: 16.5vh; }
 .tv-tavolo .mr-due-file .mr-uscito { --fw: 14.5vh; }
-.tv-tavolo .mr-uscito .mr-fig-nome.mr-lungo { flex: none; max-width: none; margin: 0 -20%; transform: scaleX(.82); }
+.tv-tavolo .mr-uscito .mr-fig-nome.mr-lungo { flex: none; max-width: none; margin: 0 -20%; letter-spacing: -.03em; transform: scaleX(.8); }
 .tv-tavolo .mr-f-premi .mr-apri .mr-pacco { position: absolute; z-index: 1; left: 0; right: 0; bottom: 5vh; margin: 0 auto; opacity: 0; }
 .tv-tavolo .mr-premio-chi { display: inline-flex; align-items: center; gap: .3em; max-width: 34vh; font: var(--peso-titolo) 1.6rem/1.2 var(--font-titoli); font-synthesis: none; }
 .tv-tavolo .mr-premio-chi .pedina.avatar { flex: none; width: 1.6em; height: 1.6em; font-size: 1em; }
@@ -240,6 +240,8 @@
 .tv-tavolo .mr-due-file .mr-giocatori { gap: .7vh .5vw; }
 .tv-tavolo .mr-due-file .mr-posto.t-posto { padding: .3vh 0; row-gap: 0; }
 .tv-tavolo .mr-due-file .conta.piccola { height: 2rem; padding: 0 .4rem; gap: .2rem; }
+.tv-tavolo .mr-due-file .mr-posto .pedina.avatar { width: 1.5em; height: 1.5em; }
+.tv-tavolo .mr-due-file .mr-posto .conta { font-size: 1.2rem; }
 .tv-tavolo .mr-due-file .mr-nome { font-size: .9375rem; letter-spacing: -.02em; }
 
 /* ---- TV, movimento: ogni cosa si anima una volta (unaVolta). Durate e curve dai token; con meno movimento niente ---- */
@@ -446,6 +448,10 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
   .tel-tavolo .mr-centro .mr-fig { height: calc(var(--fw) * .95); }
   .tel-tavolo .mr-centro .mr-fig .mr-dis { width: calc(var(--fw) * .38); height: calc(var(--fw) * .38); }
   .mr-btn-offri { min-height: 76px; }
+  /* sul banco il prezzo sta accanto alla figura: sotto, spingeva «Compra» fuori dallo schermo */
+  .mr-banco { padding: 4px 8px; margin-top: 0; }
+  .mr-banco .mr-mia { flex-direction: row; }
+  .mr-banco .mr-fig { min-height: 0; }
 }
 /* la barra delle azioni vuota non tiene il suo posto: è posto in più per le tue carte */
 .tel.gioco-mercante-in-rete .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }

@@ -226,14 +226,14 @@ const mercante = {
     { dice: 'Queste sono le tue figure. Qui tutti vedono le figure di tutti.', mostra: '.tel-mano' },
     { dice: 'Sei il mercante. Metti all’asta la carta avanzata.', mossa: (st) => mosse(st, 'lotto')[0] || null, mostra: '[data-act="lotto:1"]' },
     { dice: 'Gli altri offrono gettoni.', aspetta: (st) => st.view.lot?.by != null || !st.view.lot },
-    { dice: (st) => `${Maiuscola(nomeDi(st, st.view.lot?.by))} offre ${st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`}. Offri di più.`, mossa: (st) => mosse(st, 'offri')[1] || null, mostra: (st, a) => `[data-act="offri:${a.amount}"]` },
+    { dice: (st) => `${Maiuscola(nomeDi(st, st.view.lot?.by))} offre ${st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`}. Offri di più.`, mossa: (st) => mosse(st, 'offri')[1] || null, mostra: (st, a) => a && `[data-act="offri:${a.amount}"]` },
     // il martelletto lo batte il tavolo (22/12)
     { dice: 'Il tavolo conta fino a tre. Se nessuno rilancia, la carta è tua.', aspetta: (st) => !st.view.lot },
     // dopo l'asta le carte escono da sole (rules.automatica, 20/12)
     { dice: 'Ora le carte del tuo mazzo escono da sole, una alla volta.', aspetta: (st) => st.view.last?.type === 'estratta' },
     { dice: (st) => { const l = st.view.last; return l?.type === 'estratta' ? `È uscita la carta «${nomeFigura(l.card)}». ${l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.seat))} ${nomeDi(st, l.seat) === 'tu' ? 'la perdi' : 'la perde'}.`}` : 'Chi ha la figura uguale la perde.'; }, mostra: '.tel-tavolo' },
     { dice: (st) => { const r = st.view.richieste[0]; return r ? `${Maiuscola(nomeDi(st, r.da))} ti offre ${r.price} gettoni per ${nomeInFrase(r.card)}. Se accetti, i gettoni sono tuoi.` : 'Gli altri possono offrirti gettoni per una tua figura.'; },
-      mossa: (st) => mosse(st, 'accetta')[0] || null, mostra: (st, a) => `[data-act="accetta:${a.card}:${a.da}:${a.price}"]` },
+      mossa: (st) => mosse(st, 'accetta')[0] || null, mostra: (st, a) => a && `[data-act="accetta:${a.card}:${a.da}:${a.price}"]` },
     { dice: 'Alla fine si scoprono le carte premio. Chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.', fine: true },
   ],
 };
@@ -348,7 +348,7 @@ const nomiCoseCitta = {
   zitte: ['scrivi', 'leggi'],
   altri: (v, m, seat) => (v.phase === 'scrivi' && !v.consegnato[seat] ? { type: 'basta', parole: PAROLE_M[seat] } : m.find((a) => a.type === 'vota' && a.voto === 'togli') || null),
   passi: [
-    { dice: 'Tra poco esce una lettera: tutte le tue parole cominciano con quella.', mostra: '.nc-campi' },
+    { dice: 'Tra poco esce una lettera: tutte le tue parole cominciano con quella.', mostra: '.nc-rullo' },
     { dice: 'Ecco la lettera…', aspetta: (st) => st.view.phase === 'scrivi' },
     { dice: (st) => `È uscita la ${st.view.lettera}. Scrivi un nome nella prima riga, poi tocca «Non so altro».`, mossa: (st) => mosse(st, 'basta')[0] || null,
       va: (a) => a.type === 'basta' && /^m\p{L}/iu.test(a.parole[0].trim()), altra: 'Prima scrivi un nome con la M.',

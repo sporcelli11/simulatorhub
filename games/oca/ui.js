@@ -269,7 +269,7 @@ export default {
       : `<div class="oc-tirati">${quadro(l ? dadi(l.dadi, { chiave: `oc-tiro-${l.n}`, tinta: colore(chiDi(st, l.seat).colore) }) : dadi([6, 5], { gira: 9 }))}</div>`;
     // chi non ha ancora mosso scopre che i dadi si lanciano; senza TV qui c'è anche la notizia più importante per te
     const mia = conTv ? '' : notizie(st)[0]?.html || '';
-    const riga = puoi ? mia || (v.pos[seat] ? esc(inRiga(st)) : 'Toccali o lanciali in su con il dito') : esc(inRiga(st)) || mia;
+    const riga = !puoi ? esc(inRiga(st)) || mia : v.pos[seat] ? mia || esc(inRiga(st)) : 'Toccali o lanciali in su con il dito';
     const tasto = puoi ? `<button class="btn oc-lancia" type="button" data-act="lancia">${lancia}</button>` : '', testo = `<p class="oc-mano-fatto">${riga}</p>`;
     // senza TV il tabellone è qui: la mano si abbassa, con i dadi accanto al pulsante. Sul computer i dadi già tirati si
     // vedono nel laghetto, e nella mano non si ripetono

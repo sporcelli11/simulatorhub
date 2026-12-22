@@ -296,7 +296,7 @@ export default {
     // sui gettoni solo alla prima mano (D14)
     return `<div class="sm sm-c${cols} ${molti ? 'sm-molti' : ''}${others.length > (v.banco === me ? 3 : 2) ? ' sm-scorre' : ''}${sum ? ' sm-fine-mano' : ''}${fu.classe}">
       <div class="sm-testa">
-        ${v.banco === me ? '' : `<div class="sm-banco${v.phase === 'banco' ? ' turno' : ''} sm-st-${bank.state} t-posto" style="--sm-r:${inMs(v.mossa?.type === 'carta' && v.mossa.seat === v.banco ? SCOPERTA : 0)};--sm-fine:${inMs(t.fine)};${v.sfila?.seat === v.banco ? `--sm-ms:${inMs(v.sfila.ms * fattoreRitmo(st))}` : ''}">
+        ${v.banco === me ? '' : `<div class="sm-banco${v.phase === 'banco' ? ' turno' : ''} sm-st-${bank.state}${bankState ? ' sm-coi-punti' : ''} t-posto" style="--sm-r:${inMs(v.mossa?.type === 'carta' && v.mossa.seat === v.banco ? SCOPERTA : 0)};--sm-fine:${inMs(t.fine)};${v.sfila?.seat === v.banco ? `--sm-ms:${inMs(v.sfila.ms * fattoreRitmo(st))}` : ''}">
           <span class="sm-chi-banco">${targhetta('Banco', { tono: 'attenzione', classe: 'sm-etichetta' })}${chi(st, v.banco)}${gettoni(v, v.banco, { piccola: true, classe: 'sm-gettoni' })}</span>
           ${carteBox(st, v.banco)}<span class="sm-stato">${bankState}</span>${st.raccolta ? '' : settemezzo(v, v.banco)}
         </div>`}

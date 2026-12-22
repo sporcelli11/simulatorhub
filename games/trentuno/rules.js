@@ -381,6 +381,8 @@ export default {
   },
   /** Il numero di chi è fuori non sposta il tempo di chi gioca. */
   aParte: (action) => action?.type === 'numero',
+  /** Anche i computer fuori scelgono il loro numero mentre gli altri giocano (services/table, botMove). */
+  fuoriGiro: true,
 
   status(s){
     if (s.phase !== 'over') return { over: false, turn: s.phase === 'scoperta' ? null : s.turn };

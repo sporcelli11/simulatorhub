@@ -335,6 +335,14 @@ function botMove(t, m, games){
   // (giroComputer: un numero intero). Si ruota solo tra i computer che hanno una mossa: ruotando tra tutti i posti, quello
   // seduto dopo le persone partiva favorito
   const humanTypes = new Set(all.filter((seat) => !isBot(seat)).flatMap((seat) => m.legal(seat).map((a) => a.type)).filter((x) => SERVICE.has(x)));
+  // rules.fuoriGiro: i computer hanno anche mosse fuori dal giro (rules.aParte: il numero di chi è fuori nel Trentuno) e le
+  // fanno subito, mentre gioca un altro
+  const { fuoriGiro, aParte } = games[t.game].rules;
+  if (fuoriGiro && st.turn != null) for (const seat of all){
+    if (seat === st.turn || !isBot(seat)) continue;
+    const legal = m.legal(seat).filter((a) => aParte?.(a, m.state()));
+    if (legal.length) return { seat, legal };
+  }
   const pronti = [];
   for (const seat of (st.turn != null ? [st.turn] : all)){
     if (!isBot(seat)) continue;
@@ -1023,8 +1031,9 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
   // chi gioca al posto di una persona scollegata ha il livello normale
   try { scelta = games[table.game].bot(m.view(bm.seat), bm.legal, { level: member.bot || 'normale', rnd }); } catch { /* vale la prima */ }
   const action = bm.legal.some((a) => sameMove(a, scelta)) ? scelta : bm.legal[0];
+  const aParte = !!games[table.game].rules.aParte?.(action, m.state()), turno = m.status().turn;
   m.act(bm.seat, action);
-  afterMove(table, m, games, now);
+  afterMove(table, m, games, now, aParte ? { turno } : {});
   return true;
 }
 

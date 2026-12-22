@@ -194,3 +194,42 @@ https://de.wikibooks.org/wiki/Kartenspiele:_Schwimmen · https://de.boardgameare
 https://en.wikipedia.org/wiki/Thirty-one_(card_game) · https://bicyclecards.com/how-to-play/thirty-one ·
 https://jackboxgames.fandom.com/wiki/Trivia_Murder_Party_2 · https://en.wikipedia.org/wiki/Love_Letter_(card_game)
 **Non verificato**: telefoni e TV veri, iPhone, tempi con persone vere, regole di famiglia per regione.
+
+## Realizzato (22/12/2026)
+
+**Regole** (`games/trentuno/rules.js`, `bot.js`)
+- TRE-1a: dopo una bussata chi non vuole prendere dal pozzo e trova il mazzo finito **passa** (mossa `basta`, come
+  prima) e il turno va avanti: l'ultimo giro lo giocano tutti. Senza bussata «Carte in tavola» chiude ancora la mano.
+- TRE-3: la mano nuova parte da sola 7 secondi dopo la scoperta (`automatica`, aspetta se nessuno è collegato). Chi dà
+  le carte può anticiparla con «Prossima mano». Misurato sul tavolo vero: da 9 a 11 secondi dall'inizio della scoperta.
+- TRE-4: opzione «Chi è fuori può rientrare?», **spenta**. Chi è fuori sceglie un numero da 2 a 31; se è il punteggio
+  più basso della mano rientra con una vita, uno solo, a sorte se sono di più; vale con almeno 3 in vita. Un numero a
+  testa è una scelta nostra: su Wikipedia i fuori si accordano su un numero solo. Il numero è segreto fino alla
+  scoperta: agli altri arriva solo quanti hanno scelto.
+
+**TV** (`ui.js`, `style.css`)
+- TRE-1b: la bussata ferma il tavolo per 2,2 secondi (pugno e nome di chi ha bussato). Poi ogni posto ha una candela:
+  accesa finché deve giocare, spenta quando ha giocato.
+- TRE-2: le mani si girano una alla volta, l'ultima è quella di chi ha bussato; poi il cuore si spezza a chi perde. In
+  tutto 4 secondi al massimo, anche in otto. Una frase sola: chi perde e, se c'è una parità, perché.
+- Da 2 a 8 posti; il pozzo ha `data-evita`, il cuore non esce più dalla targa, le targhette non tagliano i nomi corti.
+
+**Telefono**
+- Mazzo e pozzo stanno sul panno e si toccano o si trascinano. Si bussa con **due colpi** sulla tavola entro 2 secondi:
+  un colpo solo non manda niente. Sotto le carte ci sono i punti del seme migliore e, più piccolo, del secondo.
+- Alla fine: «Sei salvo per 9 punti» o quanto hai perso. Chi è fuori, con l'opzione accesa, ha la griglia dei numeri.
+
+**Che cosa non è fatto**
+- P-5, P-6 e la durata nel catalogo (serve una misura con persone). Le altre voci non decise non sono state toccate.
+- I computer che sono fuori non scelgono il numero: il tavolo fa muovere solo il computer di turno. La modifica a
+  `services/table/src/table.js` è stata provata su una copia e consegnata al responsabile.
+
+**Da sapere prima di pubblicare**
+- Una partita cominciata con le regole vecchie in cui qualcuno ha messo «Carte in tavola» **dopo una bussata**, con altri
+  ancora da giocare, non si rigioca più: il foglio «Controlla la partita» dà errore e il risultato non si scrive.
+  Misurato su 200 partite di computer per ogni numero di posti: 0 in 2 e in 3, 3 in 4, 14 in 5, 71 in 6, 131 in 7,
+  174 in 8. Le altre si rigiocano uguali. Le partite cominciate dopo la pubblicazione non hanno il problema.
+
+Con il movimento ridotto la scoperta si vede tutta insieme, senza giri e senza attese.
+
+**Non verificato**: telefoni e TV veri, iPhone, i tempi della scoperta e i due colpi con persone vere.

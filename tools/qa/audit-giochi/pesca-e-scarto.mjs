@@ -682,7 +682,7 @@ function controlliTrentuno(){
       }
       if (mossa.type === 'basta'){
         if (prima.stock.length) segna('regola', '«Carte in tavola» con il mazzo non finito');
-        t.basta = true;
+        if (t.bussato == null) t.basta = true; else t.dopoBussata.push(seat);
       }
       controllaCarte(dopo, segna);
       if (dopo.phase === 'scoperta') conto(t, prima, dopo, segna);

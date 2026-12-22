@@ -53,7 +53,7 @@ const ORECCHIE = `<svg viewBox="0 0 120 60" aria-hidden="true" focusable="false"
 const conOrecchie = (st, seat) => `<span class="as-testa-asino">${unaVolta(ORECCHIE, 'as-orecchie', { classe: 'as-orecchie' })}${pedina(st, seat)}</span>`;
 
 /** Fino a quante carte stanno in una fila sul telefono, con almeno 44 px da toccare per ognuna. */
-export const IN_FILA = 7;
+export const IN_FILA = 6;
 /** La posizione alzata su questo schermo: la scelta fatta qui (subito, senza aspettare il tavolo), se no quella del tavolo. */
 const ditoSu = (st, sel) => (sel?.dito != null && pesche(st).some((a) => a.pos === sel.dito) ? sel.dito : st.view.dito ?? null);
 
@@ -132,13 +132,14 @@ function mano(st, sel){
   const mio = me === prende, tocco = mio && pesche(st).length > 0;
   // ultimo volo della partita: l'unica carta che resta ha la sua chiave, da qui va al centro (passo «attesa»)
   const resta = volo && v.counts.reduce((a, b) => a + b, 0) === 1;
-  // chi dà vede partire la sua carta vera dalla mano: il dorso, per lui, non vola
-  const chiaveDai = resta ? RESTA : volo || me === dai ? '' : VOLO, chiavePrende = resta ? RESTA : '';
+  const chiaveDai = resta ? RESTA : volo ? '' : VOLO, chiavePrende = resta ? RESTA : '';
   const file = tv || v.counts[dai] <= IN_FILA ? 1 : 2;
   const fanDai = ventaglio(v.counts[dai], { dito, chiave: chiaveDai, da: nome(st, dai), toccabili: tocco, file });
   // a chi pesca la carta in volo è già contata: finché vola non sta nel suo ventaglio
   const kPrende = v.counts[prende] - (volo && !v.last.pair ? 1 : 0);
   const cade = volo ? arrivo(st) : '';
+  // chi dà vede partire la sua carta vera dalla mano: il dorso resta dov'era, senza misura, così non vola anche lui
+  const fermo = volo && me === dai ? `<span class="as-ferma" data-gira aria-hidden="true"><i data-card="${VOLO}"></i></span>` : '';
   // l'ultima pesca non ha etichette: coprirebbero la carta che resta, ed è lei la notizia
   const eventi = volo && !resta ? `${scenaSalvo(st)}${v.last.pair ? evento('Coppia!', `as-${v.last.n}-${v.last.seat}`, { figura: 'coppia' }) : ''}` : '';
   if (tv && rimasti(volo ? { counts: v.counts.map((k, p) => (p === dai || p === prende ? Math.max(1, k) : k)) } : v) === 2){
@@ -151,7 +152,7 @@ function mano(st, sel){
   const sotto = mio
     ? (tocco ? (dito == null ? '<p class="as-invito">Tocca una carta</p>' : `<button class="bt oro piccolo as-prendi" type="button" data-act="prendi">${icona('carte')}<span>Prendi</span></button>`) : cade)
     : `${chiSta(st, prende)}<div class="as-mucchio">${ventaglio(kPrende, { chiave: chiavePrende })}${cade}</div>`;
-  return `<div class="as-scena${mio ? ' as-tocca' : ''}"><div class="as-chi-da" data-k="as-da">${chiSta(st, dai, { testo: testoDai })}</div>${fanDai || '<span class="as-vuota" aria-hidden="true"></span>'}
+  return `<div class="as-scena${mio ? ' as-tocca' : ''}"><div class="as-chi-da" data-k="as-da">${chiSta(st, dai, { testo: testoDai })}</div>${fanDai || '<span class="as-vuota" aria-hidden="true"></span>'}${fermo}
     <div class="as-chi-pesca${mio ? ' as-io' : ''}" data-k="as-pesca">${sotto}${eventi}</div></div>`;
 }
 

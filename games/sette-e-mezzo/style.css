@@ -258,9 +258,9 @@
 /* i punti del banco accanto alla sua pedina: sotto, a 360×640, la targa usciva dal panno */
 .tel-tavolo .sm-banco .sm-stato { min-height: 0; }
 .tel-tavolo .sm-fine-mano .sm-banco { padding-left: 8px; padding-right: 8px; }
-.tel:not(.posti-aperti) > .tel-tavolo .sm-banco .sm-chi .pedina { grid-column: 1; justify-self: end; }
-.tel:not(.posti-aperti) > .tel-tavolo .sm-banco .sm-stato { order: 1; grid-column: 2; justify-self: start; }
-.tel:not(.posti-aperti) > .tel-tavolo .sm-banco .sm-stato:empty { display: none; }
+.tel:not(.posti-aperti) > .tel-tavolo .sm-coi-punti .sm-chi .pedina { grid-column: 1; justify-self: end; }
+.tel:not(.posti-aperti) > .tel-tavolo .sm-coi-punti .sm-stato { order: 1; grid-column: 2; justify-self: start; }
+.tel-tavolo .sm-banco .sm-stato:empty { display: none; }
 @media (max-height: 700px) {
   .tel-tavolo .sm .sm-banco, .tel-tavolo .sm .sm-posto { padding: 3px 4px; gap: 2px 4px; }
   .tel-tavolo .sm .sm-banco, .tel-tavolo .sm .sm-posto, .tel-tavolo .sm.sm-scorre .sm-banco, .tel-tavolo .sm.sm-scorre .sm-posto { --cw: 52px; }

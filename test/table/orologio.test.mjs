@@ -131,3 +131,19 @@ test('dentro un tempo di gioco il computer non raddoppia l’attesa con il ritmo
     return (await tavolo(games, { persone: 1, bots: 2, ritmo: 'calmo' })).table.botAt - 1000; };
   assert.equal(await quando(false), 2 * await quando(true));
 });
+
+test('fuoriGiro: un computer fa la sua mossa fuori dal giro mentre tocca a una persona, senza spostarle il tempo', async () => {
+  const con = (fuoriGiro) => ({ finto: { nome: 'Finto', bot: (v, legal) => legal[0], rules: {
+    id: 'finto', players: { min: 2, max: 4 }, options: [], aParte: (a) => a?.type === 'numero', ...(fuoriGiro ? { fuoriGiro: true } : {}),
+    setup: () => ({ turn: 0, scelto: false }), legal: (s, seat) => (seat === s.turn ? [{ type: 'gioca' }] : seat === 1 && !s.scelto ? [{ type: 'numero' }] : []),
+    apply: (s, seat, a) => (a.type === 'numero' ? { ...s, scelto: true } : { ...s, turn: 1 - s.turn }),
+    view: (s) => s, status: (s) => ({ over: false, turn: s.turn, result: null }) } } });
+  for (const si of [true, false]){
+    const games = con(si), { table } = await tavolo(games, { persone: 1, bots: 1 }), fino = table.scade.at;
+    if (!si){ assert.equal(table.botAt, null); continue; }
+    assert.ok(tick(table, { games, now: table.botAt }));
+    assert.equal(table.match.state.scelto, true);
+    assert.equal(table.scade.at, fino);
+    assert.equal(table.botAt, null, 'poi aspetta la persona');
+  }
+});

@@ -179,7 +179,7 @@ export default {
   },
 
   /** La scelta in corso è il conto dei tocchi di «Curri!»: vale finché dura la corsa. */
-  keep(st, sel){ return inCorsa(st.view) ? sel : null; },
+  keep(st, sel){ return st.view && inCorsa(st.view) ? sel : null; },
 
   hand(st, sel){
     const v = st.view, seat = st.me?.seat;

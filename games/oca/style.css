@@ -84,6 +84,8 @@ img.oc-strato { object-fit: contain; }
 .oc-tira svg, .oc-tirati svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .oc-tirati { opacity: .9; }
 .oc-mano-fatto { margin: 0; min-height: 1.5rem; padding: 0 var(--margine-pagina); font: var(--peso-forte) var(--fs-2)/1.25 var(--font-testi); color: var(--attenzione-testo); }
+/* sotto il dito i dadi non sono una carta: niente ombra quadrata attorno */
+.gesti-volo .gesti-copia.oc-tira, .gesti-aiuto .gesti-copia.oc-tira { box-shadow: none; }
 /* quando tocca a un altro il pulsante e il nastro non ci sono: il loro posto resta, e i dadi ci stanno in mezzo */
 .oc-attesa { padding: 2.4375rem 0; }
 @media (max-height: 700px) { .oc-tira, .oc-tirati { height: 5rem; } }

@@ -198,3 +198,44 @@ foglio di calcolo. Se restano poche ore, prima P0-2: costa meno e toglie sette d
 - [12] https://www.nostrofiglio.it/giochi/pegni-e-penitenze-per-bambini · [13] https://wobbupalooza.neocities.org/pledges
 - [14] https://www.npr.org/2024/10/15/g-s1-28268/nintendo-switch-super-mario-party-jamboree · [15] https://builtin.com/articles/jackbox-games-design-party-pack
 - [16] https://apps.apple.com/mm/app/ludo-dice/id1062077378 · lamentela sul gesto: https://apps.apple.com/us/app/-/id1297173910
+
+## Realizzato (22/12/2026)
+
+**Tabellone (OCA-1).** `strada.js` calcola la strada (una linea a spirale, antioraria, dal borgo in basso a sinistra al
+giardino della 63), `tabellone.js` la disegna: neve, siepi, borgo con la porta del via, ponte, locanda, pozzo, labirinto,
+prigione, scheletro con il berretto, tredici oche, laghetto ghiacciato, giardino con l'abete. È un'immagine SVG sola
+(circa 90 KB, preparata una volta, un nodo nel DOM, niente filtri né animazioni). Sopra ci sono due strati SVG: i numeri
+e le pedine. Due forme: larga per TV e computer, alta per il telefono senza TV. Numeri da 42 px e pedine da 58 px a
+1080p. Una prova controlla che la pedina non copra il numero e che due pedine non si tocchino, su ogni casella; al via
+si vedono tutte e otto.
+
+**Tiro in tre tempi (OCA-2).** `piano()` di `rules.js` dà i tempi a `ui.frames` e a `rules.pausa`: 0,8 s di dadi (la
+pedina è ferma e nessuno dice il numero), 0,23 s a passo (0,08 nei tiri lunghi), sosta da 0,3 a 0,6 s sull'oca o sulla
+casella, 0,5 s di volo. Meno dell'1% dei tiri possibili supera i 3,5 s (al più 4,2). Le scritte stanno sempre nel laghetto,
+una per tiro, e restano mentre tocca al prossimo. Chi arriva nel pozzo o in prigione e libera un altro legge «Riparte
+Bruno!». Vicino alla fine il momento dice «vince con 4 o 8». Le scene a tutto schermo per l'Oca non ci sono più.
+
+**Telefono con la TV (OCA-3, UX-8).** La propria casella e le dodici dopo, su tre file, con al più due notizie: che cosa
+conviene, che cosa si rischia, chi può prendere il posto, chi può liberare. Mai una probabilità. I dati nuovi della vista
+(`quanti`, `esiti`, `miei`, `arrivano`) sono conti sul tabellone: una prova cambia tutti i dadi preparati e la vista
+resta uguale. Il tavolo ha la stessa altezza nel proprio turno e in quello degli altri.
+
+**Telefono senza TV e computer.** Il tabellone intero e una mano bassa, con i dadi accanto al pulsante.
+
+**Dadi con il dito (OCA-4).** Si toccano, si lanciano verso l'alto o si trascinano sul tavolo; il pulsante resta. Il
+gesto manda la stessa mossa `lancia`: il numero è quello del tavolo.
+
+**Opzioni (OCA-5), spente.** «Chi è nel pozzo o in prigione: Al più due giri» (il testo dice che per la prigione è una
+regola nostra) e «Dalla casella 53 in poi: Un dado solo» (il testo cita il palio dell'oca di Mirano). Senza opzioni le
+partite sono identiche a prima.
+
+**Difetti piccoli.** Scritta fissa al centro, pedina che non copre il disegno delle caselle dove ci si ferma, otto pedine
+al via, liberazione festeggiata, «Oca! Anna va indietro di 7» dopo la 63, commenti di `rules.js`, durata nel catalogo da
+5 a 15 minuti (stima: mediana di 38 lanci in quattro, 600 partite simulate).
+
+**Non fatto.** OCA-6 (rinviata). La stessa faccia per tutti i computer è un difetto dei file comuni. Mentre cammina, la
+pedina passa sopra i disegni delle caselle dove non ci si ferma (oca, ponte, labirinto, scheletro).
+
+**Non verificato.** TV e telefoni veri, Chromium 94, iPhone. Il movimento e il gesto sono stati provati in Chromium con i
+moduli dei sorgenti e un tavolo finto nella pagina, non con il server. Le fonti delle due opzioni sono lette negli
+estratti del motore di ricerca: giocodelloca.it non si apre da qui.

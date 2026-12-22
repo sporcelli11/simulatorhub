@@ -110,7 +110,7 @@ async function runGame(id){
     }
     await a.waitForSelector('[data-act="via"]:not([disabled])');
     await a.click('[data-act="via"]');
-    await a.waitForSelector('.tel-tavolo', { timeout: 10000 });
+    await a.waitForSelector('.tel', { timeout: 10000 });
     await tv.waitForSelector('.tv-tavolo', { timeout: 10000 });
     let moves = 0, idle = 0, tvPrima = '';
     // la Tombola e il Mercante vanno avanti da soli (rules.automatica): lì una mossa del tavolo vale come una mossa,
@@ -158,7 +158,9 @@ async function runGame(id){
             if (na) await accesi.nth(Math.floor(Math.random() * na)).click().catch(() => {});
           }
         } else {
-          await buttons[Math.floor(Math.random() * buttons.length)].click({ timeout: 3000 }).catch(() => {});
+          const b = buttons[Math.floor(Math.random() * buttons.length)], due = await b.getAttribute('data-act').catch(() => '') === 'bussa';
+          await b.click({ timeout: 3000 }).catch(() => {});
+          if (due) await p.locator('[data-act="bussa"]').first().click({ timeout: 1000 }).catch(() => {});   // nel Trentuno si bussa con due colpi
         }
         moves++; did = true;
         // FILM=n: una schermata della TV ogni n mosse (film-<gioco>-NN.png), per guardare la regia nelle varie fasi
@@ -227,7 +229,7 @@ async function runSolo(id){
     await p.waitForFunction((n) => document.querySelectorAll('.salotto .posto-riga:not(.libero), .salotto .pedina:not(.vuota):not(.altri)').length === n, g.computer.posti);
     const t0 = Date.now();
     await p.click('.salotto [data-act="via"]');
-    await p.waitForSelector('.tel-tavolo', { timeout: 5000 });
+    await p.waitForSelector('.tel', { timeout: 5000 });
     const ms = Date.now() - t0;
     const code = new URL(p.url()).hash.match(/#\/t\/([A-Z]{5})/)?.[1];
     if (!code) throw new Error(`rotta inattesa ${p.url()}`);
