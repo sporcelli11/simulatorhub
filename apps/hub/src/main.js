@@ -89,7 +89,7 @@ import { registra as registraCammino, festaHTML, traguardoHTML, leggi as leggiCa
 import { VISTE_PREMI, schermoPremi, descoinFineHTML, impostaRidisegno, tavoliConAccount, statoPronto } from './premi.js';
 import { avviaConsenso } from './consenso.js';
 import { VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto, chiediAccount, impostaDopoAccesso, ritornoAccesso, invitoAccountHTML, contoIo, dimenticaAzione, rottaVecchiaAccount, ricordaPagina, schermoTV, PAGINE_PROFILO } from './conto.js';
-import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA } from './abbina.js';
+import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA, VITA_CODICE_MS } from './abbina.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
 import { hostSito } from './indirizzo.js';
@@ -210,6 +210,7 @@ const route = () => {
   if (h[0] === 'account') return rottaVecchiaAccount(h[1] || null);
   // G26 (abbina.js): la TV aspetta il capotavola con un codice di 4 lettere; il telefono che inquadra il QR della TV
   if (h[0] === 'abbina') return { page: 'abbina' };
+  if (h[0] === 'sulla-tv') return { page: 'menu', view: 'sulla-tv' };   // «Gioca sulla TV» (sulla-tv.js); desco.games/tv porta qui
   if (h[0] === 'collega' && CODICE_TV_RE.test(h[1] || '')) return { page: 'menu', view: 'collega', code: h[1] };
   if (h[0] === 'testi' && ['privacy', 'termini'].includes(h[1])) return { page: 'menu', view: 'testi', id: h[1] };
   if (h[0] === 'leghe' && h[1] === 'come') return { page: 'menu', view: 'leghe-come', passo: Math.min(4, Math.max(1, Number(h[2]) || 1)) };   // le schermate che spiegano le leghe
@@ -283,6 +284,9 @@ avviaRicevitoreCast();   // solo sulla TV che apre /?ricevitore=cast (Chromecast
 
 // ---------- menu ----------
 function renderMenu(r){
+  // la TV (il browser di una smart TV o della Fire TV Stick) non mostra il menu: va subito a «Collega questa TV»
+  // (richiesta di Sergio del 22/12). Non il ricevitore Cast, che aspetta il codice del tavolo dal telefono.
+  if (tvDaCollegare(r)) return void openTable(null, { schermo: true }).catch(() => {});
   if (r.view === 'collega') return paint(`menu:collega:${r.code}`, collegaHTML(r.code));
   // le leghe (leghe.js) arrivano dalla rete: quando ci sono si ridisegna la stessa pagina, se è ancora quella
   // sul computer (lato.js, proposta B del 19/12): il menu a sinistra dentro ogni pagina del menu; mai sulla TV
@@ -459,8 +463,9 @@ function follow(st){
  *  o con un errore (onError, CODICI_COLLEGA). Chi non è capotavola non può: lo si dice e basta. */
 function collegaInAttesa(st){
   if (!collega || collega.mandato || !st.me || route().code !== collega.code) return;
-  if (!st.me.capo){ collega = null; return mostraErrore('Solo chi ha aperto il tavolo collega la TV.'); }
+  if (!st.me.capo){ const attesa = collega.attesa; collega = null; if (attesa){ tvInAttesa(null); return; } return mostraErrore('Solo chi ha aperto il tavolo collega la TV.'); }
   collega.mandato = true;
+  tvInAttesa(null);
   collegaTv((m) => conn?.send(m), collega.schermo);
 }
 /** I messaggi del tavolo che non sono stati né errori (net.js, onAltro): la TV abbinata. */
@@ -478,9 +483,22 @@ function collegaHTML(schermo){
     setTimeout(() => go(`#/t/${t.codice}`));
     return `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Un momento…</p></div>`;
   }
-  return `<div class="pagina entra"><header class="barra"><a class="tondo tondo-barra" href="#/" data-nav aria-label="Indietro"><span class="tondo-ico">${ICON.indietro}</span></a><h1 class="barra-titolo">Collega la TV</h1></header>
-    <main class="contenuto stretto"><p class="conto-perche"><b>Apri prima un tavolo.</b> Poi tocca «Collega la TV», poi «La TV mostra un codice?», e scrivi il codice ${schermo}.</p>
-    <a class="bt" href="#/gioca" data-nav>${ICON.gioca}<span>Gioca</span></a></main></div>`;
+  // nessun tavolo aperto (22/12): la TV aspetta e il telefono sceglie il gioco; il tavolo che apre va sulla TV da solo
+  tvInAttesa(schermo);
+  setTimeout(() => { go('#/gioca'); avviso('Scegli il gioco: il tavolo va sulla TV'); });
+  return `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Un momento…</p></div>`;
+}
+/** Il codice della TV inquadrata prima di aprire un tavolo: vale 10 minuti come il codice (VITA_CODICE_MS) e resta
+ *  anche se la pagina si ricarica (entrata con l'account). tvInAttesa() lo legge, tvInAttesa(codice) lo scrive,
+ *  tvInAttesa(null) lo toglie. */
+function tvInAttesa(schermo){
+  const k = 'desco.tvAttesa';
+  try {
+    if (schermo === null) return void sessionStorage.removeItem(k);
+    if (schermo) return void sessionStorage.setItem(k, JSON.stringify({ schermo, scade: Date.now() + VITA_CODICE_MS }));
+    const t = JSON.parse(sessionStorage.getItem(k) || 'null');
+    return t && CODICE_TV_RE.test(t.schermo) && t.scade > Date.now() ? t : null;
+  } catch { return null; }
 }
 /** Riprendi il tuo posto (backlog 11), sul telefono nuovo: il capotavola ha detto sì, ci si presenta con la propria
  *  chiave (che ora apre il posto) e senza nome (il posto tiene il suo); no, o il posto è tornato collegato: lo si dice.
@@ -532,6 +550,8 @@ function enter(r){
   azzeraScene();
   soloRifiutato = '';
   if (collega && (r.page !== 'telefono' || r.code !== collega.code)) collega = null;
+  // la TV inquadrata prima di aprire un tavolo (collegaHTML): il primo tavolo in cui questo telefono è capotavola
+  if (!collega && r.page === 'telefono' && r.code && !r.prova && !r.casa){ const t = tvInAttesa(); if (t) collega = { schermo: t.schermo, code: r.code, mandato: false, attesa: true }; }
   if (r.page !== 'abbina') fermaAbbina();
   if (r.page === 'abbina'){
     // G26: la TV con il codice di abbinamento (abbina.js); passa al tavolo quando il capotavola scrive il codice
@@ -671,6 +691,9 @@ function apriContro(id, contro){
 /** «Fai un giro di prova» nel foglio delle regole: sul telefono e sul computer in un'altra scheda (chi è seduto non
  *  lascia il tavolo); sulla TV e dentro un giro di prova non c'è. */
 const provaNelFoglio = () => { const r = route(); return r.page === 'tv' || r.prova ? false : 'nuova'; };
+/** Questo schermo è il browser di una TV sull'Inizio o su «Gioca sulla TV»: la TV va al tavolo (#/abbina o il suo
+ *  tavolo) e non mostra il menu. Il ricevitore Cast resta fermo ad aspettare il codice. */
+const tvDaCollegare = (r) => schermoTV() && document.documentElement.dataset.ricevitore !== '1' && ['inizio', 'sulla-tv'].includes(r.view);
 /** G26: la TV si abbina con il suo codice (la apre il capotavola, con l'apertura per account accesa). */
 const abbinaTv = () => tavoliConAccount() && !!shown?.me?.capo && route().page === 'telefono' && !route().casa && !route().prova;
 /** Quello che serve ai fogli del tavolo. */
@@ -874,8 +897,9 @@ document.addEventListener('click', (e) => {
     case 'cambia-gioco': return apriCambiaGioco(ctxTavolo());
     case 'come-tv': return castHelp(r.code);
     case 'cast':
-      // «Collega la TV» trasmette subito (Chromecast, richiesta dell'utente del 20/12): il codice della TV (G26) è
-      // solo una strada in più, nell'aiuto alla trasmissione («La TV mostra un codice?»)
+      // «Collega la TV» (22/12, Sergio): non tutte le TV hanno un browser, quindi il foglio offre le due strade, la
+      // trasmissione (Chromecast, AirPlay) e la TV con il browser (desco.games/tv, QR o codice). Dal foglio, «Trasmetti».
+      if (abbinaTv() && !a.closest('#foglio-collega')) return apriCollegaTv(r.code);
       chiudiPiano(document.getElementById('foglio-collega'));
       return castTo(r.code);
     case 'codice-tv': document.getElementById('aiuto-tv')?.close(); return apriCollegaTv(r.code);
@@ -898,7 +922,7 @@ document.addEventListener('click', (e) => {
     // «Dove si vede il tavolo»: la TV prova subito a collegarsi (il tocco è il gesto che il browser chiede)
     case 'dove':
       memo.set(`desco.modo.${r.code}`, a.dataset.val === 'tv' ? 'tv' : 'telefoni');
-      if (a.dataset.val === 'tv' && !(shown?.table.tv > 0)) castTo(r.code);
+      if (a.dataset.val === 'tv' && !(shown?.table.tv > 0)){ if (abbinaTv()) apriCollegaTv(r.code); else castTo(r.code); }
       return render();
     // computer al posto di chi manca (G13): lo sceglie il capotavola nel salotto
     case 'sostituto': if (conn && shown?.me?.capo) conn.send({ t: 'sostituto', si: a.dataset.val === 'si' }); return;
@@ -1064,9 +1088,11 @@ document.addEventListener('submit', (e) => {
   if (f.dataset.form === 'codice' || f.dataset.form === 'codice-tv'){
     const code = f.elements.code.value.trim().toUpperCase();
     if (CODE_RE.test(code)) return go(f.dataset.form === 'codice-tv' ? `#/tv/${code}` : `#/t/${code}`);
+    // 4 lettere: il codice che mostra una TV («Collega questa TV», abbina.js) scritto dal telefono
+    if (f.dataset.form === 'codice' && CODICE_TV_RE.test(code)) return go(`#/collega/${code}`);
     if (/O/.test(code)) return err('Nei codici non c’è la lettera O. Forse è una Q?');
     if (/I/.test(code)) return err('Nei codici non c’è la lettera I. Forse è una J o una L?');
-    return err('Il codice ha 5 lettere, per esempio ABCDE.');
+    return err(f.dataset.form === 'codice' ? 'Il codice del tavolo ha 5 lettere, quello della TV 4.' : 'Il codice ha 5 lettere, per esempio ABCDE.');
   }
   if (f.dataset.form === 'nome'){
     const name = f.elements.name.value.trim();

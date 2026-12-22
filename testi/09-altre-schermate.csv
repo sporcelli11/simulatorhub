@@ -12,7 +12,8 @@
 09-altre-schermate#30ec6684,Altro · abbina,frase,Il codice arriva tra un momento.,,
 09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,compare 3 volte
 09-altre-schermate#cf375f17,Altro · abbina,titolo,Collega questa TV,,titolo: al massimo 3 parole
-09-altre-schermate#7b5a18eb,Altro · abbina,frase,"Sul telefono di chi ha aperto il tavolo tocca «Collega la TV», poi «La TV mostra un codice?», e scrivi questo codice.",,
+09-altre-schermate#5ae6fe33,Altro · abbina,frase,Inquadra il QR con la fotocamera del telefono.,,
+09-altre-schermate#39389c62,Altro · abbina,frase,"Oppure, al tavolo sul telefono, tocca «Collega la TV» e scrivi questo codice.",,
 09-altre-schermate#e31c5723,Altro · abbina,voce per lettore di schermo,Codice QR per collegare la TV,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#c5a5648b,Altro · abbina,etichetta,Hai il codice del tavolo?,,
 09-altre-schermate#e98328b8,Altro · abbina,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
@@ -48,6 +49,7 @@
 09-altre-schermate#b44892b7,Altro · lato,etichetta,Tu,,compare 3 volte
 09-altre-schermate#2a050b31,Altro · lato,etichetta,Inizio,,
 09-altre-schermate#6125bae0,Altro · lato,etichetta,Tutti i giochi,,compare 2 volte
+09-altre-schermate#20e93e91,Altro · lato,etichetta,Gioca sulla TV,,compare 3 volte
 09-altre-schermate#4ea83533,Altro · lato,etichetta,Leghe tra amici,,compare 2 volte
 09-altre-schermate#50cba09d,Altro · lato,etichetta,Come funziona,,compare 2 volte
 09-altre-schermate#0ce8b9a2,Altro · locandine,frase,Cucù!,,
@@ -87,7 +89,7 @@
 09-altre-schermate#adc8ee22,Altro · prova,frase,Per ora fai la mossa accesa.,,
 09-altre-schermate#11e76951,Altro · prova,etichetta,Giro di prova{1},,Lascia {1}: il programma ci mette un valore. {1} = nome ? ` · ${nome}` : ''
 09-altre-schermate#5bbc442e,Altro · prova,pulsante,Ricomincia,,pulsante: al massimo 2 parole
-09-altre-schermate#d139555f,Altro · prova,pulsante,Gioca,,pulsante: al massimo 2 parole
+09-altre-schermate#d139555f,Altro · prova,pulsante,Gioca,,pulsante: al massimo 2 parole | compare 2 volte
 09-altre-schermate#83c96810,Altro · prova,pulsante,Indietro,,pulsante: al massimo 2 parole
 09-altre-schermate#5d6a4e0f,Altro · prova,pulsante,Avanti,,pulsante: al massimo 2 parole
 09-altre-schermate#63d903ad,Altro · prova,frase,Aspetta…,,
@@ -98,6 +100,36 @@
 09-altre-schermate#e99fbe4d,Altro · prova,voce per lettore di schermo,Chiudi il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#7a41bc27,Altro · schermo-intero,etichetta,Schermo intero,,
 09-altre-schermate#66fdde0f,Altro · schermo-intero,frase,Esci dallo schermo intero,,
+09-altre-schermate#7e188db0,Altro · sulla-tv,frase,Apri il tavolo sul telefono,,
+09-altre-schermate#655a3ce6,Altro · sulla-tv,frase,Scegli il gioco e tocca «Con gli amici».,,
+09-altre-schermate#63d63501,Altro · sulla-tv,frase,Tocca «Collega la TV»,,
+09-altre-schermate#81c36326,Altro · sulla-tv,frase,"Il telefono ti dice come collegare la tua TV: trasmetti con Chromecast, oppure inquadri il QR che la TV mostra.",,
+09-altre-schermate#01c7e20b,Altro · sulla-tv,frase,Sulla TV c’è il tavolo. Le carte restano sui telefoni.,,
+09-altre-schermate#bf7278ab,Altro · sulla-tv,frase,Chromecast e Google TV,,
+09-altre-schermate#a5ad475c,Altro · sulla-tv,etichetta,Chromecast,,
+09-altre-schermate#6e88b0ea,Altro · sulla-tv,etichetta,Google TV,,
+09-altre-schermate#6c12e734,Altro · sulla-tv,etichetta,TV Android,,
+09-altre-schermate#a9df94a5,Altro · sulla-tv,frase,Al tavolo tocca «Collega la TV» e scegli la TV dall’elenco. Funziona con Chrome su Android e con Chrome sul computer. Il telefono e la TV devono stare sulla stessa rete Wi‑Fi.,,Contiene uno spazio o un trattino che non va a capo
+09-altre-schermate#5846dad8,Altro · sulla-tv,frase,TV con il browser,,
+09-altre-schermate#5b300bef,Altro · sulla-tv,etichetta,Fire TV Stick,,
+09-altre-schermate#b08bc4b2,Altro · sulla-tv,frase,Sulla TV apri il browser e scrivi <b>{1}</b>. La TV mostra un codice QR: inquadralo con la fotocamera del telefono. Sulla Fire TV Stick il browser si chiama Silk.,,"Lascia {1}: il programma ci mette un valore. {1} = indirizzoTv() | Lascia i segni fra < e > come sono (grassetto, a capo)"
+09-altre-schermate#862cccee,Altro · sulla-tv,etichetta,iPhone e iPad,,
+09-altre-schermate#4b1d5768,Altro · sulla-tv,etichetta,Apple TV,,
+09-altre-schermate#16eda03f,Altro · sulla-tv,etichetta,TV con AirPlay,,
+09-altre-schermate#35d1cc4b,Altro · sulla-tv,frase,Apri il Centro di Controllo e tocca «Duplica schermo». La TV mostra lo schermo dell’iPhone: le carte si giocano dai telefoni degli altri.,,
+09-altre-schermate#f1ac72c5,Altro · sulla-tv,frase,Computer con il cavo HDMI,,
+09-altre-schermate#08bce2d9,Altro · sulla-tv,etichetta,Mac,,
+09-altre-schermate#cb902037,Altro · sulla-tv,frase,"Collega il computer alla TV, apri Desco sul computer e tocca «Usa questo schermo come TV».",,
+09-altre-schermate#9487d649,Altro · sulla-tv,frase,"<b>Serve la stessa rete Wi‑Fi?</b> Per il QR no: la TV e i telefoni si parlano attraverso Internet, anche dalla rete degli ospiti. Per Chromecast e AirPlay sì.",,"Lascia i segni fra < e > come sono (grassetto, a capo) | Contiene uno spazio o un trattino che non va a capo"
+09-altre-schermate#b7280494,Altro · sulla-tv,frase,"<b>La TV dice che il browser è troppo vecchio?</b> Succede con le TV più vecchie del 2022. Usa una Fire TV Stick, un Chromecast o un computer con il cavo.",,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+09-altre-schermate#33befb7c,Altro · sulla-tv,frase,"<b>Si è scollegata la TV?</b> Il tavolo resta. Riapri {1} sulla TV, oppure tocca di nuovo «Collega la TV».",,"Lascia {1}: il programma ci mette un valore. {1} = indirizzoTv() | Lascia i segni fra < e > come sono (grassetto, a capo)"
+09-altre-schermate#523abf8b,Altro · sulla-tv,frase,"Sulla TV si vede il tavolo, e ognuno gioca le sue carte dal telefono.",,
+09-altre-schermate#9a2ae0c8,Altro · sulla-tv,etichetta,Scegli il gioco,,
+09-altre-schermate#b7584daa,Altro · sulla-tv,frase,Usa questo schermo come TV,,
+09-altre-schermate#99ebdeb5,Altro · sulla-tv,etichetta,In tre passi,,
+09-altre-schermate#6741ee9e,Altro · sulla-tv,frase,Come si collega la tua TV,,
+09-altre-schermate#cac2e2f4,Altro · sulla-tv,frase,Se qualcosa non va,,
+09-altre-schermate#52d6dc1f,Altro · sulla-tv,frase,"Il tavolo sulla TV, le carte sul telefono. Ti spieghiamo come.",,
 09-altre-schermate#6c326dc0,Altro · termini,etichetta,19 dicembre 2026,,
 09-altre-schermate#4020a628,Altro · termini,titolo,Chi gestisce Desco,,titolo: al massimo 3 parole
 09-altre-schermate#cb096a50,Altro · termini,frase,"Desco è il sito desco.games. Lo gestisce una persona: il titolare indicato nell’informativa sulla privacy, che trovi in fondo a questa pagina.",,

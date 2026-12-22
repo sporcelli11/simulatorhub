@@ -5,12 +5,25 @@
 02-tavolo-prima-del-via#c37449b8,Tavolo · fogli e menu «⋯»,frase,La TV mostra di nuovo il QR del tavolo e il gioco si sceglie da capo.,,
 02-tavolo-prima-del-via#e798c170,Tavolo · fogli e menu «⋯»,etichetta,Scollega la TV,,compare 2 volte
 02-tavolo-prima-del-via#a883f1f5,Tavolo · fogli e menu «⋯»,frase,La TV smette di mostrare il tavolo. La partita continua sui telefoni.,,
+02-tavolo-prima-del-via#482c6c7a,Tavolo · fogli e menu «⋯»,frase,Chromecast o Google TV,,
+02-tavolo-prima-del-via#b6c47d01,Tavolo · fogli e menu «⋯»,etichetta,Trasmetti,,
+02-tavolo-prima-del-via#a5ad475c,Tavolo · fogli e menu «⋯»,etichetta,Chromecast,,compare 2 volte
+02-tavolo-prima-del-via#6e88b0ea,Tavolo · fogli e menu «⋯»,etichetta,Google TV,,
+02-tavolo-prima-del-via#6c12e734,Tavolo · fogli e menu «⋯»,etichetta,TV Android,,
+02-tavolo-prima-del-via#70893b6f,Tavolo · fogli e menu «⋯»,pulsante,Come si fa,,pulsante: al massimo 2 parole | compare 2 volte
+02-tavolo-prima-del-via#7c322019,Tavolo · fogli e menu «⋯»,etichetta,Chromecast o AirPlay,,
+02-tavolo-prima-del-via#4b1d5768,Tavolo · fogli e menu «⋯»,etichetta,Apple TV,,compare 2 volte
+02-tavolo-prima-del-via#16eda03f,Tavolo · fogli e menu «⋯»,etichetta,TV con AirPlay,,
+02-tavolo-prima-del-via#95d5fbf9,Tavolo · fogli e menu «⋯»,frase,"Apri il Centro di Controllo e tocca «Duplica schermo». Su questo schermo vedi il tavolo, le carte si giocano dagli altri telefoni.",,
+02-tavolo-prima-del-via#4cc263ad,Tavolo · fogli e menu «⋯»,frase,"Questo browser non sa trasmettere. Apri il tavolo con Chrome, oppure duplica lo schermo dalle impostazioni del telefono.",,
 02-tavolo-prima-del-via#5756e467,Tavolo · fogli e menu «⋯»,etichetta,Collega la TV,,compare 2 volte
-02-tavolo-prima-del-via#e5a2d5ad,Tavolo · fogli e menu «⋯»,etichetta,Scrivi il codice della TV,,
+02-tavolo-prima-del-via#5846dad8,Tavolo · fogli e menu «⋯»,frase,TV con il browser,,
+02-tavolo-prima-del-via#3a13e80b,Tavolo · fogli e menu «⋯»,frase,"Sulla TV apri <b>{1}/tv</b>. Poi inquadra il QR con la fotocamera, oppure scrivi qui il codice.",,"Lascia {1}: il programma ci mette un valore. {1} = esc(hostSito()) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+02-tavolo-prima-del-via#2d72fb8a,Tavolo · fogli e menu «⋯»,etichetta,Il codice della TV,,
 02-tavolo-prima-del-via#4b370fdf,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,"Codice della TV, quattro lettere",,"si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#2671bbd8,Tavolo · fogli e menu «⋯»,etichetta,Collega,,
-02-tavolo-prima-del-via#842b5c30,Tavolo · fogli e menu «⋯»,frase,Sulla TV apri {1} e tocca «Usa questo schermo come TV».,,Lascia {1}: il programma ci mette un valore. {1} = esc(hostSito())
-02-tavolo-prima-del-via#7c322019,Tavolo · fogli e menu «⋯»,pulsante,Chromecast o AirPlay,,pulsante: al massimo 2 parole
+02-tavolo-prima-del-via#43083e7f,Tavolo · fogli e menu «⋯»,frase,Tutte le strade per la TV,,
+02-tavolo-prima-del-via#5b300bef,Tavolo · fogli e menu «⋯»,etichetta,Fire TV Stick,,
 02-tavolo-prima-del-via#0528ff96,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Se cambi telefono, usa questo codice per riprendere il tuo…"
 02-tavolo-prima-del-via#b8bd6b2d,Tavolo · fogli e menu «⋯»,frase,"Se cambi telefono, usa questo codice per riprendere il tuo posto al tavolo.",,
 02-tavolo-prima-del-via#16890ef9,Tavolo · fogli e menu «⋯»,etichetta,Codice del posto,,compare 2 volte
@@ -199,8 +212,7 @@
 02-tavolo-prima-del-via#fb54dfec,Tavolo prima del via · TV,etichetta,Desco,,
 02-tavolo-prima-del-via#5571cf57,Tavolo prima del via · TV,titolo,Contro il computer,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#29632b98,Tavolo prima del via · TV,titolo,Siediti al tavolo,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#4657d948,Tavolo prima del via · TV,frase,<b>Questo schermo mostra il tavolo:</b> trasmetti lo schermo alla TV.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#f8c71943,Tavolo prima del via · TV,frase,Ognuno vede le sue carte sul telefono.,,
-02-tavolo-prima-del-via#70893b6f,Tavolo prima del via · TV,etichetta,Come si fa,,
+02-tavolo-prima-del-via#4657d948,Tavolo prima del via · TV,frase,<b>Questo schermo mostra il tavolo:</b> trasmetti lo schermo alla TV.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#a269258b,Tavolo prima del via · TV,frase,Su questo schermo non si vedono le carte dei giocatori.,,
 02-tavolo-prima-del-via#7a41bc27,Tavolo prima del via · TV,etichetta,Schermo intero,,

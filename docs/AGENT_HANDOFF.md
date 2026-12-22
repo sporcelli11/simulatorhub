@@ -3198,3 +3198,16 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   classe `.gioco-etichetta` è sia della locandina sia della barra del tavolo). Ora la regola della locandina vale solo con
   `data-etichetta`; prova in `tools/e2e/sito.mjs` a 320, 360, 400 e 1366 px. Segnalato dal thread del piano editoriale.
   Pubblicazione: con il sì di Sergio.
+
+- Passo 151 (22/12). **Gioca sulla TV, dal telefono, per ogni TV** (richiesta di Sergio del 22/12; precisazione: molte
+  TV non hanno un browser, nessuna strada unica). «Collega la TV» apre un foglio con due strade: «Trasmetti» (Chromecast
+  dove il browser sa trasmettere; AirPlay spiegato sull'iPhone) e «TV con il browser» (desco.games/tv, QR o codice di 4
+  lettere). Pagina nuova «Gioca sulla TV» (`apps/hub/src/sulla-tv.js`, `#/sulla-tv`, `desco.games/tv` scritta da
+  `pagine.js`, nella sitemap): tre passi, una strada per tipo di TV, domande su rete e TV vecchie. Sull'Inizio un tondo con
+  la TV in alto e l'invito «Gioca sulla TV» prima di «Come funziona»; voce nel menu del computer e in «Come funziona».
+  Sulla TV (schermoTV) l'Inizio e /tv vanno subito a «Collega questa TV» (QR + codice), mai il menu; la TV non dice più
+  «trasmetti lo schermo alla TV». «Ho un codice» accetta anche il codice di 4 lettere della TV. Il QR inquadrato senza un
+  tavolo aperto porta a «Scegli il gioco» e il tavolo va sulla TV da solo (`tvInAttesa`, 10 minuti). Matrice:
+  `docs/gaming-hub/ricerca/tv-compatibilita.md`. Prove: unità, `hub-account.mjs` (Samsung simulata, QR senza tavolo,
+  guida), `e2e:sito`; TV in Chromium 94 vero (tavolo, QR, un telefono che entra). Non provati: TV vere, Fire TV, Chromecast
+  dopo la pubblicazione del ricevitore, iPhone.

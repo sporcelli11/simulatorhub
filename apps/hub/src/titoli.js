@@ -21,7 +21,7 @@ export function descrizioneGioco(g){
   const quanti = /^(da|in) /.test(g.giocatori) ? g.giocatori : `in ${g.giocatori}`;
   return `${g.tagline} Si gioca ${quanti}${g.computer ? ', anche contro il computer' : ''}. Una partita dura ${durataTesto(g, true)}.`;
 }
-const PAGINE = { gioca: 'Tutti i giochi', come: 'Come funziona', entra: 'Entra al tavolo', leghe: 'Leghe tra amici', cammino: 'I tuoi progressi', mazzo: 'Il tuo mazzo', accedi: 'Accedi', registrati: 'Registrati', profilo: 'Profilo' };
+const PAGINE = { gioca: 'Tutti i giochi', 'sulla-tv': 'Gioca sulla TV', come: 'Come funziona', entra: 'Entra al tavolo', leghe: 'Leghe tra amici', cammino: 'I tuoi progressi', mazzo: 'Il tuo mazzo', accedi: 'Accedi', registrati: 'Registrati', profilo: 'Profilo' };
 /** Il titolo della linguetta per una rotta del menu. */
 export function titoloRotta(r){
   if (r.view === 'inizio') return TITOLO_HOME;

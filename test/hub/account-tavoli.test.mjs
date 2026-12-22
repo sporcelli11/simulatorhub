@@ -69,7 +69,11 @@ test('telefono: «Collega la TV» con quattro caselle; il messaggio al tavolo e 
   const h = collegaTvHTML('ABCDE');
   assert.match(h, /<h2 id="foglio-collega-titolo"[\s\S]*Collega la TV/);
   assert.match(h, /data-form="collega-tv" data-code="ABCDE"/);
-  assert.match(h, /Scrivi il codice della TV/);
+  assert.match(h, /Il codice della TV/);
+  // 22/12: due strade, la trasmissione prima (dove il browser sa trasmettere: «Trasmetti») e la TV con il browser
+  assert.match(collegaTvHTML('ABCDE', { trasmette: true }), /Chromecast o Google TV[\s\S]*data-act="cast" data-code="ABCDE"[\s\S]*Trasmetti[\s\S]*TV con il browser/);
+  assert.match(collegaTvHTML('ABCDE', { iphone: true }), /AirPlay[\s\S]*Duplica schermo/);
+  assert.match(h, /href="#\/sulla-tv"/);
   assert.equal((h.match(/class="casella/g) || []).length, 4);
   assert.match(h, /maxlength="4"/);
   assert.match(h, /data-act="cast" data-code="ABCDE"/, 'la strada di prima resta (Chromecast, AirPlay)');
@@ -105,7 +109,8 @@ test('TV: il codice di 4 lettere, il QR verso #/collega, poi il tavolo al «vai�
   const h = ab.abbinaHTML();
   assert.match(h, /<p class="tv-codice tv-codice-abbina" aria-hidden="true">MRTV<\/p>/);
   assert.match(h, /Codice della TV: M R T V/);
-  assert.match(h, /Sul telefono di chi ha aperto il tavolo tocca «Collega la TV», poi «La TV mostra un codice\?», e scrivi questo codice\./);
+  assert.match(h, /Inquadra il QR con la fotocamera del telefono\./);
+  assert.match(h, /Oppure, al tavolo sul telefono, tocca «Collega la TV» e scrivi questo codice\./);
   assert.match(h, /aria-label="Codice QR per collegare la TV"><svg/);
   assert.match(h, /data-form="codice-tv"[\s\S]*Hai il codice del tavolo\?/, 'il codice del tavolo resta, piccolo');
   assert.equal(ab._abbina().scade, adesso + 600_000, 'scadeTra della POST: secondi');

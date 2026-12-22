@@ -10,6 +10,10 @@ const DIVERSI = { 'mercante-in-rete': 'mercante-in-fiera', oca: 'gioco-dell-oca'
 /** L'indirizzo dei giochi di Natale. */
 export const NATALE = '/natale';
 
+/** «Gioca sulla TV» (apps/hub/src/sulla-tv.js): l'indirizzo corto da scrivere con il telecomando, desco.games/tv. Non è
+ *  la pagina di un gioco: non sta in PERCORSI (sitemap, anteprime). Sulla TV la pagina va subito a «Collega questa TV». */
+export const SULLA_TV = '/tv';
+
 /** «/tombola» */
 export const percorsoGioco = (id) => `/${DIVERSI[id] || id}`;
 const PER_PERCORSO = new Map(CATALOG.filter((g) => g.stato === 'gioca').map((g) => [percorsoGioco(g.id), g.id]));
@@ -24,6 +28,7 @@ const pulito = (p) => String(p || '').toLowerCase().replace(/\.html$/, '').repla
 export function rottaDaPercorso(pathname){
   const p = pulito(pathname);
   if (p === NATALE) return { page: 'menu', view: 'gioca', f: 'natale' };
+  if (p === SULLA_TV) return { page: 'menu', view: 'sulla-tv' };
   const id = PER_PERCORSO.get(p);
   return id ? { page: 'menu', view: 'gioco', id } : null;
 }
