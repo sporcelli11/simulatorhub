@@ -293,7 +293,7 @@ test('parole del tavolo con tante persone (09 §2.5): le proposte stanno nelle 2
   assert.equal(TETTO_TAVOLO, 20);
   // giochiPerVoi con le parole: un nome che non ci sta lascia il posto al gioco dopo
   assert.deepEqual(giochiPerVoi(sette, { parole: 1 }).map((x) => x.id), ['traversone']);
-  assert.deepEqual(giochiPerVoi(sette, { max: 4, parole: 5 }).map((x) => x.id), ['traversone', 'tombola', 'cucu', 'trentuno']);   // «Sette e mezzo» (3 parole) non ci sta, «Trentuno» sì
+  assert.deepEqual(giochiPerVoi(sette, { max: 4, parole: 5 }).map((x) => x.id), ['traversone', 'tombola', 'cucu', 'cavadduzzu']);   // «Sette e mezzo» e «Mercante in fiera» (3 parole) non ci stanno, «Cavadduzzu» sì
   assert.deepEqual(giochiPerVoi(sette, { max: 4, parole: 6 }).map((x) => x.id), ['traversone', 'tombola', 'cucu', 'sette-e-mezzo']);
 });
 
@@ -304,7 +304,9 @@ const righe = (html) => [...html.matchAll(/<button type="button" class="gioco-ri
 test('cambia gioco (S27): il catalogo, prima i giochi che vanno, gli altri spenti con il motivo', () => {
   const st = stato({ n: 3 });
   st.table.phase = 'fine';
-  const tv = righe(cambiaGiocoHTML({ st }));
+  const fuori = new Date(2026, 5, 15), feste = new Date(2026, 11, 22);
+  const tv = righe(cambiaGiocoHTML({ st, oggi: fuori }));
+  assert.equal(gameInfo(righe(cambiaGiocoHTML({ st, oggi: feste }))[0].id).categoria, 'natale', 'nelle feste il Natale è in cima (22/12)');
   assert.ok(!tv.some((x) => x.id === 'briscola'), 'il gioco di adesso non c\'è');
   const primoSpento = tv.findIndex((x) => x.off);
   assert.ok(primoSpento < 0 || tv.slice(primoSpento).every((x) => x.off), 'gli spenti stanno in fondo');
@@ -455,4 +457,11 @@ test('la partita in vista prima del via (G18): le scelte di base come etichette;
   const altro = lobbyHTML(r, { ...st, me: { ...st.me, capo: false, id: st.table.members[1].id } }, gameInfo('briscola'), { modo: 'tv' });
   assert.match(altro, /<p class="voce-regola ferma" data-k="sr-partita"><span class="voce-etichetta">Quante smazzate\?<\/span><span class="voce-valore">Al meglio di 3<\/span><\/p>/);
   assert.ok(!/data-opt=/.test(altro));
+});
+
+test('tavoli grandi: con otto persone il capotavola può ancora invitare o sedere un computer, fino al massimo del gioco', () => {
+  const con = (game, n) => { const members = Array.from({ length: n }, (_, i) => persona(`g${i + 1}`, `N${i + 1}`, !i)); return elencoPosti({ table: { code: r.code, game, phase: 'salotto', played: 0, options: {}, members }, me: members[0] }, { posti: postiTavolo(GAMES[game].rules, n), code: 'ABCDE' }); };
+  for (const n of [8, 12, 19]) assert.equal(conta(con('cucu', n), /data-act="bot"/g), 1, `Cucù in ${n}`);
+  assert.equal(conta(con('cucu', 20), /data-act="bot"/g), 0, 'il tavolo è pieno');
+  assert.equal(conta(con('briscola', 4), /data-act="bot"/g), 0);
 });

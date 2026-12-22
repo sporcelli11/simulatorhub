@@ -55,7 +55,8 @@ export async function creaTavoloProva({ games, gioco, posti = 2, opzioni = {}, s
   const caso = () => { tiri++; return rnd(); };
   const api = {
     /** Quello che vede il telefono di chi prova (la stessa forma che manda il server). */
-    stato: () => stateFor(table, att, { games, online: online() }),
+    // senza l'orologio del tavolo e senza il tempo per mossa: nel giro di prova il tempo non corre e arriverebbe già scaduto
+    stato: () => { const st = stateFor(table, att, { games, online: online() }); if (st?.table){ delete st.table.orologio; delete st.table.scade; } return st; },
     /** Un messaggio del telefono (una mossa). → { ok, msg? } */
     async manda(msg){
       const r = await handle(table, att, msg, ctx());

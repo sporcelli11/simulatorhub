@@ -35,7 +35,7 @@ Mimi), pubblicate la notte del 20/12 su sua richiesta («domani mattina devo tro
 | Gioco dell'oca | Il cortile: cielo del tramonto, colline, festone di pino, staccionata | l'oca saltella e sbatte l'ala a ogni tiro (`view.last.n`) | all'arrivo, una pioggia di piume |
 | Quiz delle feste | Lo studio televisivo: fondo viola con i fasci di luce, insegna con le lampadine, palco | il campanello suona a ogni risposta data | alla fine, i riflettori |
 | Nomi, cose, città | La lavagna: ardesia con i segni del gesso, cornice di legno, cimasa con i gessetti | la matita scrive a ogni lettera nuova (`view.manche`) | quando qualcuno dice stop (`view.primo`), una nuvola di gesso |
-| Mimi | L'albero di Natale: carta da parati con i fiocchi di neve, stelline, parquet, albero in basso a sinistra | la clessidra si gira a ogni turno di mimo | alla fine si accendono le luci |
+| Mimi | L'albero di Natale: carta da parati con i fiocchi di neve, stelline, parquet, albero in basso a sinistra | le due maschere si girano a ogni turno di mimo | alla fine si accendono le luci |
 
 Il pezzo in alto di ogni arena porta la classe `ar-cima`: è l'unico che si vede anche sul telefono. Dentro gli SVG le
 misure di `transform` sono unità del disegno (il viewBox), non rem: un `translate(2rem)` su un pezzo dell'SVG porta il

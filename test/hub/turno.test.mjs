@@ -232,7 +232,7 @@ test('Mercante in fiera: nell\'estrazione e nei premi tocca al mercante, anche s
     }
   });
   manda();
-  // il mercante guida l'asta (lotti, aggiudica o ritira); gli altri offrono una volta per lotto; dopo l'asta le carte e
+  // il mercante guida l'asta (i lotti; li batte il tavolo); gli altri offrono una volta per lotto; dopo l'asta le carte e
   // i premi escono da soli (rules.automatica): li fa uscire la sveglia del tavolo
   let now = Date.now();
   for (let k = 0; k < 300 && t.phase === 'partita'; k++){
@@ -240,9 +240,8 @@ test('Mercante in fiera: nell\'estrazione e nei premi tocca al mercante, anche s
     let mosso = false;
     for (const i of [...giocatori.keys()].sort((a, b) => (a === v.mercante) - (b === v.mercante))){
       const l = sts[i].legal; if (!l.length) continue;
-      const scelta = l.find((a) => ['lotto', 'aggiudica', 'estrai', 'scopri'].includes(a.type))
-        || (i !== v.mercante && v.phase === 'asta' && v.lot && v.lot.by == null ? l.find((a) => a.type === 'offri') : null)
-        || (i === v.mercante ? l.find((a) => a.type === 'ritira') : null);
+      const scelta = l.find((a) => a.type === 'lotto')
+        || (i !== v.mercante && v.phase === 'asta' && v.lot && v.lot.by == null ? l.find((a) => a.type === 'offri') : null);
       if (scelta){ await handle(t, giocatori[i], { t: 'mossa', action: scelta }, { games: GAMES, online }); mosso = true; break; }
     }
     if (!mosso){
@@ -309,7 +308,7 @@ test('la carta giocata: il titolo torna «Desco» subito; con un rifiuto del tav
   assert.equal(doc.title, TITOLO);
   assert.deepEqual(nav.v, [VIBRAZIONE], 'nessuna vibrazione in più');
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /if \(action\?\.type === 'gioca'\)\{ suona\('carta', suoni\); turno\.giocata\(\); \}/, 'inviaMossa() lo dice appena la carta parte');
+  assert.match(main, /if \(action\?\.type === 'gioca'\) turno\.giocata\(\);/, 'inviaMossa() lo dice appena la carta parte');
   assert.doesNotMatch(main, /annulla-mossa|ANNULLA_MS/, 'niente più «Annulla la carta» (tolto il 07/12)');
 });
 

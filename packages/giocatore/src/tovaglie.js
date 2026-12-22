@@ -1,6 +1,6 @@
 // Le tovaglie del tavolo (studio «Le tovaglie di Desco», scelta dell'utente del 10/12/2026): cambiano solo quello che
 // c'è sotto le carte, mai le carte, i testi o le regole. Il panno verde è il tavolo di base, per tutti e sempre. Natale
-// è un regalo a tutti nel periodo delle feste (1° dicembre - 6 gennaio, come stagioneFeste di apps/hub/src/menu.js):
+// è un regalo a tutti nel periodo delle feste (1° dicembre - 6 gennaio, come stagioneFeste di games/catalog.js):
 // fuori stagione il tavolo torna verde da solo. La sceglie il capotavola (services/table/src/table.js, {t:'tovaglia'}),
 // la vedono uguale la TV e tutti i telefoni. Il disegno è in apps/hub/src/tovaglie.css.
 // Le altre dello studio (Quadretti blu, Noce) arriveranno con la bottega dei Descoin (G14): non ancora.

@@ -341,11 +341,11 @@ test('i giochi di G3 hanno i gesti (bersagli e lascia)', () => {
   for (const ui of [setteEMezzo, cucu, mercante, scala40, burraco]) assert.ok(conGesti(ui));
 });
 
-test('sette e mezzo: «Carta» è il mazzo, trascinato sulle tue carte o toccato; niente pulsante «Carta»', () => {
+test('sette e mezzo: «Carta» è il mazzo, trascinato sulle tue carte o toccato; dal 22/12/2026 anche un pulsante', () => {
   const piano = () => ({ trascina: [{ trascina: 'mazzo', su: 'mano' }], tocca: [{ act: 'carta' }] });
   for (const seats of [2, 4, 7]){
     const r = partitaG3('sette-e-mezzo', setteEMezzo, { seats, seme: seats, gesto: (a) => a.type === 'carta', piano,
-      vietati: [/sm-btn-carta|>Carta</], evita: (a) => a.type === 'chiudi' });
+      evita: (a) => a.type === 'chiudi' });
     assert.ok(r.stati > 10 && r.mosse === r.stati && r.trascinate === r.mosse, JSON.stringify(r));
   }
   // il mazzo c'è solo quando si può chiedere carta; le tue carte sono il punto d'arrivo; altrove il mazzo torna
@@ -358,6 +358,7 @@ test('sette e mezzo: «Carta» è il mazzo, trascinato sulle tue carte o toccato
   }
   const io = m.legal(0).some((a) => a.type === 'carta') ? 0 : 1;
   const st = stOf(io), h = setteEMezzo.hand(st);
+  assert.match(h, /<button class="btn sm-btn-carta"[^>]*data-act="carta">Carta<\/button><button[^>]*data-act="sto"/, 'chi non conosce il gesto ha due pulsanti chiari');
   assert.match(h, /data-trascina="mazzo"[^>]*data-act="carta"/);
   assert.match(h, /class="sm-mie[^"]*" data-drop="mano"/);
   assert.deepEqual(setteEMezzo.bersagli(st, ['mazzo']), ['mano']);
@@ -378,7 +379,7 @@ test('cucù: la carta sul posto del vicino scambia, un tocco la alza e il second
   // dall'11/12/2026 i pulsanti «Sto», «Cambio» e «Pesco» ci sono (richiesta dell'utente): i gesti restano tutti
   const vietati = [/>Tengo<|Scambio con|svg>Dal mazzo/];   // «Dal mazzo» resta sotto la carta tagliata
   for (const seats of [3, 6]){
-    const r = partitaG3('cucu', cucu, { seats, options: { vite: 3 }, seme: seats, gesto: (a) => a.type !== 'avanti', piano, vietati });
+    const r = partitaG3('cucu', cucu, { seats, options: { vite: 3 }, seme: seats, gesto: (a) => a.type !== 'avanti' && a.type !== 'pronostico', evita: (a) => a.type === 'pronostico', piano, vietati });   // il pronostico di chi è fuori sono pulsanti
     assert.ok(r.stati > 10 && r.trascinate > 0, JSON.stringify(r));
   }
   // le altre vie: la carta del mazziere trascinata sul mazzo; con la carta alzata il tocco sul mazzo; con «Un tocco» e la
@@ -402,7 +403,10 @@ test('cucù: la carta sul posto del vicino scambia, un tocco la alza e il second
   // sul telefono il vicino è il primo posto del tavolo
   const m2 = createMatch(GAMES.cucu.rules, { seats: 3, seed: SEME, options: { vite: 3 } });
   const st0 = { table: { phase: 'partita', members }, me: { seat: 0 }, view: m2.view(0), legal: m2.legal(0), status: m2.status() };
-  assert.match(cucu.table(st0), /class="cu-giocatori[^"]*"[^>]*><div class="cu-posto[^"]*" data-drop="posto:1"/);
+  // il primo posto disegnato è quello del vicino, e il bersaglio è un riquadro vero dentro il posto (il posto è un punto
+  // di 0×0: con data-drop lì la mano che insegna il gesto non compariva)
+  const primo = cucu.table(st0).split('class="cu-giocatori')[1].split('class="cu-posto')[1];
+  assert.match(primo, /<div class="cu-arrivo[^"]*" data-drop="posto:1"/);
 });
 
 test('cucù con «Ognuno gira la sua»: la propria carta si gira toccandola o lasciandola sul tavolo', () => {
@@ -417,7 +421,7 @@ test('cucù con «Ognuno gira la sua»: la propria carta si gira toccandola o la
   for (const seats of [3, 5]){
     let girate = 0;
     const r = partitaG3('cucu', cucu, { seats, options: { vite: 3, girata: 'ognuno la sua' }, seme: seats,
-      gesto: (a) => { if (a.type === 'gira') girate++; return a.type !== 'avanti' && a.type !== 'giratutte'; }, piano, evita: (a) => a.type === 'giratutte' });
+      gesto: (a) => { if (a.type === 'gira') girate++; return !['avanti', 'giratutte', 'pronostico'].includes(a.type); }, piano, evita: (a) => a.type === 'giratutte' || a.type === 'pronostico' });
     assert.ok(r.stati > 10 && r.trascinate > 0 && girate > 0, JSON.stringify({ ...r, girate }));
   }
 });
@@ -429,7 +433,7 @@ test('mercante in rete: la carta sul banco e il prezzo in gettoni per venderla, 
   // ogni carta da vendere con il prezzo più basso e il più alto (gli altri prezzi sono gli stessi pulsanti); il mercante
   // fa andare avanti la partita quasi una volta su due (estrae, scopre, chiude l'asta), come nelle prove del gioco
   const PREZZI = new Set([PRICES[0], PRICES[PRICES.length - 1]]);
-  const SERVIZIO = ['lotto', 'aggiudica', 'ritira', 'estrai', 'scopri'];
+  const SERVIZIO = ['lotto', 'batti', 'estrai', 'scopri', 'finisci'];
   const scegli = (m, rnd) => {
     const go = m.legal(0).find((a) => SERVIZIO.includes(a.type));
     return go && rnd() < 0.45 ? { seat: 0, action: go } : null;

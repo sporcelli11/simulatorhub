@@ -172,7 +172,7 @@ test('sostituto: nei giochi senza computer (Tombola, Mercante) non si sostituisc
   assert.equal(presence(table, on(anna), 3000 + MIN * 2), false);
   assert.deepEqual(table.sostituiti, []);
   assert.equal(stateFor(table, anna, { games, online: on(anna) }).table.members.find((m) => m.id === bruno.id).sost, undefined, 'nessuna etichetta falsa');
-  assert.equal(wakeAt(table, 3000 + 1), table.botAt ?? null);
+  assert.equal(wakeAt(table, 3000 + 1), table.auto.at, 'solo la mossa del tavolo (l’asta)');
   void carla;
 });
 

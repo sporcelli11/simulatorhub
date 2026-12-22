@@ -38,17 +38,8 @@
   .con-lato .griglia { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 1rem; }
   .con-lato .gioco-fascia { height: 7rem; }
 
-  /* Inizio: la banda con il motto, «Gioca» e il disegno; sotto due scaffali di sei, su tutta la larghezza */
+  /* Inizio: la testata e le file di sei giochi (le locandine e la testata delle feste sono in locandine.css) */
   .inizio.largo .inizio-corpo { display: block; max-width: 80rem; padding-top: 1.75rem; }
-  .banda-inizio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: center; gap: 2rem; padding: 2.25rem 2.75rem;
-    border-radius: 1.75rem; background: radial-gradient(120% 140% at 85% 30%, var(--verde-700), var(--verde-900)); box-shadow: inset 0 0 0 1px var(--linea); }
-  .banda-testo { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; }
-  /* il nome è già nel menu a sinistra: qui resta per chi legge con la voce, e il motto fa da titolo */
-  .banda-testo .nome-benvenuto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .banda-testo .motto { margin: 0; text-align: left; color: var(--testo); font-size: clamp(2.5rem, 3.6vw, 3.5rem); line-height: 1.05; }
-  .banda-testo .motto span { white-space: normal; }
-  .banda-testo a.bt.gioca-home { align-self: flex-start; width: 19rem; }
-  .banda-inizio .scena-benvenuto { margin: 1.75rem auto; transform: scale(1.35); }
   .inizio.largo .striscia { width: auto; margin: 2.25rem 0 0; }
   .inizio.largo .striscia-testa { margin: 0 0 .875rem; }
   .inizio.largo .striscia-fila { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; overflow: visible; padding: .25rem 0 0; }
@@ -70,13 +61,16 @@
   /* le pagine strette (Come funziona, Entra …) stanno sotto il loro titolo, non in mezzo al panno */
   .con-lato .contenuto.stretto { margin-left: 0; }
 }
-/* schermi da 1100 a 1399 px (portatili piccoli): tre giochi per riga sull'Inizio, il disegno più piccolo accanto al motto */
-@media (min-width: 1100px) and (max-width: 1399.98px) {
-  .inizio.largo .striscia-fila { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .banda-inizio { grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); padding: 2rem; }
-  .banda-inizio .scena-benvenuto { transform: none; }
-  .banda-testo .motto { font-size: 2.5rem; }
-  .banda-testo a.bt.gioca-home { width: 100%; max-width: 19rem; }
+/* schermi bassi (1366 × 768): le voci più vicine, così «Usa questo schermo come TV» non resta tagliato in fondo */
+@media (min-width: 1100px) and (max-height: 860px) {
+  .lato { padding: .75rem 1rem; }
+  .lato-marchio { padding-bottom: .375rem; }
+  .lato-voce { min-height: 2.5rem; }
+  .lato-gruppo { margin-top: .5rem; }
+  .lato-fondo { gap: .25rem; padding-top: .625rem; }
+  .lato .codice { gap: .375rem; }
+  .lato .casella { height: 2.5rem; }
+  .lato .entra-codice { min-height: 2.5rem; }
 }
 
 /* ---------- Il tavolo prima del «Via!» sul computer (html.largo, mai sulla TV: lato.js, segnaLargo) ----------

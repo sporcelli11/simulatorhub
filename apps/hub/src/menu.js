@@ -1,11 +1,14 @@
-// Menu · le schermate fuori dal tavolo, sul panno (pelle «Sul tavolo», 09). Percorso della Home ripensata del 07/12:
-// prima si capisce, poi il gioco, poi contro chi (studio «Dove e contro chi» del 07/12). L'inizio (il benvenuto con
-// «Gioca», «Hai un codice?» con le caselle, «Torna al tavolo»), «Che gioco?» (#/gioca; il foglio «Con gli amici» o
-// «Contro il computer»), tutti i giochi e le categorie (per leggere), la scheda del gioco, le regole,
-// «Entra con un codice», «Il tuo mazzo», «Come funziona». Solo HTML: gli eventi sono in main.js. I CLASSICI VENGONO SEMPRE PRIMA DEL NATALE, in ogni data (richiesta dell'utente, 04/12/2026): la
-// stagione delle feste cambia solo le decorazioni (stellina sul logo e accanto a «Natale»).
+// Menu · le schermate fuori dal tavolo, sul panno (pelle «Sul tavolo», 09). L'Inizio (richiesta dell'utente del
+// 22/12/2026: «i giochi di Natale devono essere la prima cosa che si vede»): nelle feste la testata dei giochi di Natale
+// con un'azione sola, le undici locandine, come funziona in tre passi, gli altri giochi, le leghe. Fuori dalle feste la
+// testata di Desco e i Classici prima. Poi «Scegli il gioco» (#/gioca) con i filtri, la pagina del gioco, le regole,
+// «Entra con un codice», «Il tuo mazzo», «Come funziona». Solo HTML: gli eventi sono in main.js. Le stesse funzioni, nella
+// build, scrivono le pagine statiche con titolo e anteprima (pagine.js alla radice).
 // Testi (09 §2): un'azione = icona + una o due parole, i numeri con l'icona, niente paragrafi sugli schermi.
-import { CATALOG, SCAFFALI, SCAFFALI_PRONTI, FAMIGLIE, MAZZI, ETICHETTE, gameInfo, giochiDi, tintaDi, durataTesto } from '../../../games/catalog.js';
+import { CATALOG, SCAFFALI, SCAFFALI_PRONTI, MAZZI, ETICHETTE, gameInfo, giochiDi, tintaDi, durataTesto, stagioneFeste, scaffaliOra } from '../../../games/catalog.js';
+import { percorsoGioco } from '../../../games/indirizzi.js';
+import { locandina, personaggio, disegnoPasso } from './locandine.js';
+import { fotoTV, fotoTel, HA_FOTO } from './foto.js';
 import { cardHTML, backHTML, deckPickerHTML, esc } from './cards.js';
 import { ICON, LOGO } from './icons.js';
 import { datiHTML, giocatori, durata, giocatoriTesto, giocatoriCifre, stato, sezioneHTML } from './dati.js';
@@ -20,10 +23,9 @@ import { contoIo, INFORMATIVA, voceEsterna, schermoTV } from './conto.js';
 import { voceSchermoInteroHTML } from './schermo-intero.js';
 import { annuncioHTML } from './annuncio.js';
 
-/** Stagione delle feste: dal 1° dicembre all'Epifania. Cambia solo le decorazioni, mai l'ordine. */
 /** Un codice di tavolo vero (senza I e O): il tavolo di casa, contro il computer senza rete, non ha un codice da mostrare. */
 const CODE_VERO = /^[A-HJ-NP-Z]{5}$/;
-export const stagioneFeste = (d = new Date()) => { const m = d.getMonth() + 1; return m === 12 || (m === 1 && d.getDate() <= 6); };
+export { stagioneFeste };
 
 /** Tondo della barra in alto (48 px, solo icona, con aria-label). */
 export const tondoBarra = (href, icon, label) => `<a class="tondo tondo-barra" href="${href}" aria-label="${label}" data-nav><span class="tondo-ico">${ICON[icon]}</span></a>`;
@@ -81,38 +83,50 @@ export const modoDi = (id) => MODI.find((m) => m.id === id) || null;
 export const modoDelGioco = (id) => { const v = ricordo.get(`desco.modo.gioco.${id}`); return v === 'computer' ? 'computer' : v ? 'amici' : null; };
 export const ricordaModo = (id, modo) => ricordo.set(`desco.modo.gioco.${id}`, modo);
 
-/** Scheda-mazzo del catalogo (09 §4): fascia della famiglia con due carte vere, il nome, persone e minuti in icone.
- *  Niente descrizione (sta nella pagina del gioco). La scheda è un collegamento alla pagina del gioco; nel catalogo
- *  «Che gioco?» main.js apre invece il foglio «Come giocate a …?» (data-apri). */
+/** Scheda di un gioco (09 §4): fascia della famiglia con due carte vere, il nome, persone e minuti in icone. I giochi con
+ *  la locandina (Natale) hanno la loro scena, la frase corta e se si gioca anche da soli: `grande` le mette in risalto.
+ *  La scheda è un collegamento vero alla pagina del gioco (/tombola): funziona anche prima che parta il programma e
+ *  aperto in un'altra scheda; al tocco main.js apre invece «Con gli amici» o «Contro il computer» (data-apri). */
 const LIVELLO_GIOCO = { facile: 'Facile', media: 'Medio' };
-function tile(g, apre = false){
-  const apri = apre && g.stato === 'gioca' ? ` data-apri="${g.id}"` : '';
+function tile(g, apre = false, { h = 'span' } = {}){
+  const gioca = g.stato === 'gioca', scena = gioca ? locandina(g.id) : '';
+  const apri = apre && gioca ? ` data-apri="${g.id}"` : '';
   // persone e minuti: solo per l'occhio, la frase intera è nel nome del collegamento
-  const dati = g.stato === 'gioca' ? datiHTML([giocatori(g), durata(g)], { classe: 'gioco-dati', nascosta: true }) : '';
+  const dati = gioca ? datiHTML([giocatori(g), durata(g)], { classe: 'gioco-dati', nascosta: true }) : '';
   const n = String(g.giocatori || '').match(/\d+/g)?.map(Number) || [2];
-  const numeri = ` data-min="${Math.min(...n)}" data-max="${Math.max(...n)}" data-fine="${g.durata?.[1] ?? ''}"`;
-  const livello = g.stato === 'gioca' && LIVELLO_GIOCO[g.difficolta] ? `<span class="gioco-livello" data-livello="${g.difficolta}" aria-hidden="true">${LIVELLO_GIOCO[g.difficolta]}</span>` : '';
+  const numeri = ` data-min="${Math.min(...n)}" data-max="${Math.max(...n)}" data-fine="${g.durata?.[1] ?? ''}"${g.computer || g.solo ? ' data-solo' : ''}`;
+  const livello = gioca && !scena && LIVELLO_GIOCO[g.difficolta] ? `<span class="gioco-livello" data-livello="${g.difficolta}" aria-hidden="true">${LIVELLO_GIOCO[g.difficolta]}</span>` : '';
   // il timbro (16 §2): su questo telefono l'hai già giocato (spunta) o vinto (coppa e quante volte)
   const mio = leggiCammino(ricordo), giocate = mio.giochi[g.id] || 0, vinte = mio.vinteGiochi?.[g.id] || 0;
   const timbro = giocate ? `<span class="timbro${vinte ? ' timbro-vinto' : ''}" aria-hidden="true">${vinte ? `${ICON.coppa}<b>${vinte}</b>` : ICON.spunta}</span>` : '';
   const mioTesto = giocate ? `. ${vinte ? `Vinto ${vinte} ${vinte === 1 ? 'volta' : 'volte'}` : 'Già giocato'}` : '';
-  // l'etichetta messa dalla console (Nuovo, Consigliato, Di stagione): solo nel catalogo
-  const etichetta = g.stato === 'gioca' && ETICHETTE[g.etichetta] ? `<span class="gioco-etichetta" data-etichetta="${g.etichetta}">${ETICHETTE[g.etichetta]}</span>` : '';
-  return `<a class="gioco" href="#/gioco/${g.id}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${numeri}${apri} data-nav aria-label="${g.name}${etichetta ? `, ${ETICHETTE[g.etichetta].toLowerCase()}` : ''}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}${mioTesto}">
+  // l'etichetta messa dalla console (Nuovo, Consigliato, Di stagione)
+  const etichetta = gioca && ETICHETTE[g.etichetta] ? `<span class="gioco-etichetta" data-etichetta="${g.etichetta}">${ETICHETTE[g.etichetta]}</span>` : '';
+  // con chi: contro il computer si può anche da soli; Mercante, Mimi e Nomi, cose, città vogliono la compagnia
+  const chi = g.computer ? 'Anche da soli' : 'Solo in gruppo';
+  const nome = `aria-label="${g.name}${etichetta ? `, ${ETICHETTE[g.etichetta].toLowerCase()}` : ''}: ${giocatoriTesto(g)}, ${durataTesto(g, true)}${scena ? `, ${chi.toLowerCase()}` : ''}${mioTesto}"`;
+  const testa = `<a class="gioco${scena ? ' con-locandina' : ''}" href="${gioca ? percorsoGioco(g.id) : `#/gioco/${g.id}`}" data-game="${g.id}" data-famiglia="${tintaDi(g)}"${numeri}${apri} data-nav ${nome}>`;
+  if (scena) return `${testa}
+    <span class="gioco-fascia" aria-hidden="true">${scena}</span>${timbro}${etichetta}
+    <span class="gioco-corpo"><${h} class="gioco-nome">${g.name}</${h}><span class="gioco-frase">${esc(g.breve || '')}</span>
+    <span class="gioco-piede">${dati}<span class="gioco-chi" aria-hidden="true">${ICON[g.computer ? 'bot' : 'persone']}<span>${chi}</span></span></span></span>
+    <span class="gioco-gioca" aria-hidden="true">${ICON.gioca}<span>Gioca</span></span>
+  </a>`;
+  return `${testa}
     <span class="gioco-fascia" aria-hidden="true">${mazzettoHTML(g)}</span>${timbro}
-    <span class="gioco-nome">${g.name}</span>${etichetta}${dati}${livello}
+    <${h} class="gioco-nome">${g.name}</${h}>${etichetta}${dati}${livello}
   </a>`;
 }
 const scaffaleDi = (id) => SCAFFALI.find((s) => s.id === id);
-const BREVE = { classici: 'Classici', tavolo: 'Da tavolo', natale: 'Natale' };
-/** Uno scaffale del catalogo: tutti i giochi pronti della categoria (nessuno sparisce: il modo si sceglie dopo). Nelle
- *  feste una stellina d'oro accanto a «Natale» (solo decorazione: l'ordine non cambia). */
+const BREVE = { classici: 'Classici', tavolo: 'Da tavolo', natale: 'Giochi di Natale' };
+/** Uno scaffale del catalogo: tutti i giochi pronti della categoria (nessuno sparisce: il modo si sceglie dopo). Il
+ *  Natale ha le locandine, e nelle feste una stellina d'oro accanto al nome. */
 function scaffale(id, feste){
   const list = giochiDi(id).filter((g) => g.stato === 'gioca');
   if (!list.length) return '';
   return `<section class="scaffale" data-scaffale="${id}" aria-labelledby="sc-${id}">
     <h2 class="scaffale-titolo" id="sc-${id}">${BREVE[id]}${feste && id === 'natale' ? `<span class="nastrino" role="img" aria-label="È tempo di feste">${ICON.feste}</span>` : ''}</h2>
-    <div class="griglia">${list.map((g) => tile(g, true)).join('')}</div></section>`;
+    <div class="griglia${id === 'natale' ? ' griglia-locandine' : ''}">${list.map((g) => tile(g, true)).join('')}</div></section>`;
 }
 /** In arrivo: per ogni gruppo un titolo e i giochi, ognuno con il nome e le sue persone e i minuti (come le schede). */
 function presto(){
@@ -123,18 +137,17 @@ function presto(){
   return `<section class="scaffale presto" data-scaffale="presto" aria-labelledby="sc-presto"><h2 id="sc-presto">${s.name}</h2><p class="nota">${s.nota}</p>
     ${gruppi.map((gr, i) => `<h3 class="presto-gruppo" id="presto-${i}">${gr}</h3><ul class="presto-giochi" aria-labelledby="presto-${i}">${list.filter((g) => g.gruppo === gr).map(gioco).join('')}</ul>`).join('')}</section>`;
 }
-/** Inizio: il benvenuto (Home ripensata del 07/12, versione finale A). «Torna al tavolo» se c'è (chip nella barra), il
- *  trofeo delle Leghe e «Come funziona»; il disegno (la TV in mezzo, i telefoni ai lati), una frase che dice che cosa
- *  c'è (studio «Dove e contro chi»: niente slogan, niente icone dei modi), «Gioca» verso «Che gioco?», «Hai un codice?» per chi è invitato a voce. In fondo, discreto e solo
- *  da 600 px in su, «Usa come tavolo» (un tablet, un computer o il browser di una TV apre un tavolo e ne è la TV). */
-/** Il disegno che spiega Desco senza parole (brief del 09/12 e commenti dell'utente sulla pagina privata): tre schermi
- *  diversi e vicini con schermate vere di Desco, la stessa partita di Briscola. La TV dietro e il portatile mostrano il
- *  tavolo, il telefono la mano. Le immagini (apps/public/scena-*.webp) vengono dalle schermate di `npm run e2e:hub`
- *  (hub-07-tavolo-tv, hub-06-mano-telefono): quando il tavolo cambia aspetto si rifanno da lì. */
+/** Il disegno che spiega Desco senza parole, fuori dalle feste: la TV dietro e il portatile mostrano il tavolo, il
+ *  telefono la mano (schermate vere, apps/public/scena-*.webp). */
 const SCENA = `<div class="scena-benvenuto" aria-hidden="true"><span class="sb-tv"><img src="/scena-tv.webp" alt="" width="560" height="315" decoding="async"></span><span class="sb-pc"><img src="/scena-tv.webp" alt="" width="560" height="315" decoding="async"></span><span class="sb-tel"><img src="/scena-tel.webp" alt="" width="240" height="488" decoding="async"></span></div>`;
-// Home del 09/12 (brief «Desco, Product & UX/UI Evolution», G18): il nome grande e un motto, sulla linea chiesta
-// dall'utente il 09/12 («il tuo tavolo da gioco», «il tuo mazzo di carte»: il mazzo che porti con te, il tavolo sulla
-// TV). Niente frasi che spiegano o promettono: spiega il disegno. «Il tuo tavolo da gioco.»: l'utente il 09/12 ha prima scelto C («Il mazzo in tasca…»), poi, vista la schermata, è tornato a questa.
+/** La scena delle feste: la TV con partite vere che si danno il cambio, due telefoni con le stesse partite, le luci e
+ *  l'asinello che sbuca (locandine.css). Solo immagini: chi ascolta sente il titolo e la frase. */
+const IN_SCENA = ['tombola', 'cucu', 'cavadduzzu'];
+const scenaFeste = () => `<div class="eroe-scena" aria-hidden="true">
+    <span class="eroe-asinello">${personaggio('asinello')}</span>
+    <span class="eroe-tv"><span class="eroe-schermo">${IN_SCENA.map((id, i) => fotoTV(id, { classe: `es es-${i}`, subito: !i })).join('')}</span></span>
+    <span class="eroe-tel eroe-tel-a"><span class="eroe-schermo">${IN_SCENA.map((id, i) => fotoTel(id, { classe: `es es-${i}`, subito: !i })).join('')}</span></span>
+    <span class="eroe-oca">${personaggio('oca')}</span></div>`;
 /** «Fai un giro di prova» (prova.js): il pulsante nella scheda e nelle regole, per i giochi che hanno i passi (games/prove.js). */
 export const provaInvito = (id) => provaInvitoHTML(id);
 
@@ -162,64 +175,77 @@ function chiSono(){
   const dentro = animale && animaleSVG(animale) ? animaleSVG(animale) : esc(nome.trim().charAt(0).toUpperCase());
   return { nome, pedina: `<span class="cammino-pedina g${((colore - 1) % 8) + 1}" aria-hidden="true">${dentro}</span>` };
 }
-/** Quanti giochi mostra la Home. */
-export const IN_HOME = 5;
-/** «I più giocati» in Home (commento dell'utente del 09/12): prima i giochi più giocati su questo dispositivo (i conti
- *  del cammino), poi l'ordine del catalogo (Classici, poi Natale). Il conto di tutto il sito non c'è ancora: quando il
- *  tavolo conterà le partite per gioco, l'ordine verrà da lì. Un tocco apre «Con gli amici» o «Contro il computer»;
- *  accanto al titolo, a destra, il link piccolo «Tutti i giochi ›» verso «Scegli il gioco» (commento del 10/12). */
-export function piuGiocati(conti = {}, n = IN_HOME){
-  const list = SCAFFALI_PRONTI.flatMap(giochiDi).filter((g) => g.stato === 'gioca');
-  return list.map((g, i) => ({ g, i, n: Number(conti[g.id]) || 0 })).sort((x, y) => y.n - x.n || x.i - y.i).slice(0, n).map((x) => x.g);
+/** Quanti giochi per fila sull'Inizio. */
+export const IN_FILA = 6;
+/** I giochi di questo dispositivo, dal più giocato (i conti del cammino). Chi arriva per la prima volta non ne ha: niente
+ *  fila finta di «più giocati», il conto di tutto il sito non esiste. */
+export function iTuoiGiochi(conti = {}, n = IN_FILA){
+  const list = SCAFFALI_PRONTI.flatMap(giochiDi).filter((g) => g.stato === 'gioca' && Number(conti[g.id]) > 0);
+  return list.map((g, i) => ({ g, i, n: Number(conti[g.id]) })).sort((x, y) => y.n - x.n || x.i - y.i).slice(0, n).map((x) => x.g);
 }
-function striscia(n = IN_HOME){
-  return `<section class="striscia" aria-labelledby="striscia-t"><div class="striscia-testa"><h2 class="striscia-titolo" id="striscia-t">I più giocati</h2>
-    <a class="tutti-giochi" href="#/gioca" data-nav>Tutti i giochi${ICON.avanti}</a></div>
-    <div class="striscia-fila">${piuGiocati(leggiCammino(ricordo).giochi, n).map((g) => tile(g, true)).join('')}</div></section>`;
+/** «Gioca a Tombola», «Gioca al Mercante in fiera». */
+const CON_ARTICOLO = { oca: 'al Gioco dell’oca', quiz: 'al Quiz delle feste', 'mercante-in-rete': 'al Mercante in fiera', solitario: 'al Solitario', mimi: 'ai Mimi', cavadduzzu: 'al Cavadduzzu' };
+export const giocaA = (g) => `Gioca ${CON_ARTICOLO[g.id] || `a ${g.name}`}`;
+const fila = (id, titolo, list, href, link) => (list.length ? `<section class="striscia" data-fila="${id}" aria-labelledby="striscia-${id}"><div class="striscia-testa"><h2 class="striscia-titolo" id="striscia-${id}">${titolo}</h2>
+    ${href ? `<a class="tutti-giochi" href="${href}" data-nav>${link}${ICON.avanti}</a>` : ''}</div>
+    <div class="striscia-fila">${list.map((g) => tile(g, true, { h: 'h3' })).join('')}</div></section>` : '');
+const pronti = (cat) => giochiDi(cat).filter((g) => g.stato === 'gioca');
+/** Come funziona, in tre passi disegnati: l'unico posto dell'Inizio che lo spiega (gli stessi passi di «Come funziona»). */
+const PASSI = [
+  ['Scegli il gioco', 'Il tavolo si apre sul tuo telefono.'],
+  ['Fai entrare gli altri', 'Inquadrano il codice QR oppure aprono il link che mandi.'],
+  ['Metti il tavolo sulla TV', 'Ognuno vede le sue carte sul telefono. Si gioca anche senza TV.'],
+];
+/** Chi apre un tavolo con gli amici entra con l'account (G26): si dice prima, non al momento di giocare. */
+export const notaAccount = () => (statoAccount() === 'accesi' && !schermoTV() && contoIo() === 'fuori');
+const passiHTML = () => `<ol class="passi passi-disegnati">${PASSI.map(([titolo, testo], i) => `<li class="passo"><span class="passo-disegno" aria-hidden="true">${disegnoPasso(i)}</span><span class="passo-testo"><b>${titolo}</b><span>${testo}</span></span></li>`).join('')}</ol>
+    ${notaAccount() ? '<p class="nota passi-nota">Per aprire un tavolo con gli amici serve un account. Chi entra con il QR o con il link gioca senza.</p>' : ''}`;
+/** In fondo alle pagine d'inizio: dove si può andare, poi i documenti (Privacy e Cookie aprono Iubenda). */
+const piede = () => `<footer class="piede-inizio"><nav aria-label="Altre pagine"><a href="#/gioca" data-nav>Tutti i giochi</a><a href="#/come" data-nav>Come funziona</a><a href="#/leghe" data-nav>Leghe tra amici</a></nav>
+    <p><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p></footer>`;
+/** La testata dell'Inizio: una scena, il motto, un titolo, una frase, UNA azione («Gioca a Tombola»: apre subito «Con gli
+ *  amici» o «Contro il computer»; per chi torna è il gioco che gioca di più) e «Ho un codice» per chi è invitato. */
+function eroe(feste, mio, largo){
+  const g = mio || (feste ? gameInfo('tombola') : null);
+  const primo = g && !g.nascosto ? `<a class="bt gioca-home" href="${percorsoGioco(g.id)}" data-game="${g.id}" data-apri="${g.id}" data-nav>${ICON.gioca}<span>${giocaA(g)}</span></a>`
+    : `<a class="bt gioca-home" href="#/gioca" data-nav>${ICON.gioca}<span>Gioca</span></a>`;
+  const motto = `<p class="motto">${MOTTO}</p>`;
+  return `<section class="eroe${feste ? ' eroe-feste' : ''}">
+    ${feste ? scenaFeste() : SCENA}
+    <div class="eroe-testo">${feste ? `${motto}<h1 class="eroe-titolo">I giochi di Natale</h1><p class="eroe-frase">Ognuno gioca dal suo telefono e il tavolo è sulla TV.</p>` : `<h1 class="eroe-titolo">Desco</h1>${motto}`}
+      <div class="eroe-azioni">${primo}${largo ? '' : '<a class="btn secondario ho-codice" href="#/entra" data-nav>Ho un codice</a>'}</div></div>
+  </section>`;
 }
-/** Sul computer (lato.js): sotto «I più giocati» uno scaffale in più, Natale nelle feste e Da tavolo nel resto dell'anno,
- *  con il link al catalogo già filtrato. */
-function strisciaLarga(oggi){
-  const id = stagioneFeste(oggi) ? 'natale' : 'tavolo';
-  const list = giochiDi(id).filter((g) => g.stato === 'gioca').slice(0, IN_LARGO);
-  if (!list.length) return '';
-  return `<section class="striscia" aria-labelledby="striscia-${id}"><div class="striscia-testa"><h2 class="striscia-titolo" id="striscia-${id}">${BREVE[id]}</h2>
-    <a class="tutti-giochi" href="${id === 'natale' ? '#/gioca/natale' : '#/giochi/tavolo'}" data-nav>Tutti${ICON.avanti}</a></div>
-    <div class="striscia-fila">${list.map((g) => tile(g, true)).join('')}</div></section>`;
-}
-/** Quanti giochi per scaffale sull'Inizio del computer (una riga di sei). */
-export const IN_LARGO = 6;
 function menuInizio(oggi, largo = false){
+  const feste = stagioneFeste(oggi);
   const torna = ultimoTavolo(oggi.getTime());
   const tg = torna && gameInfo(torna.gioco);
   const chipTorna = torna ? `<a class="chip torna" href="#/t/${torna.codice}" data-nav aria-label="${tg ? `${tg.name} ` : ''}${CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : ''}torna al tavolo">${ICON.entra}${tg ? `<span>${tg.name}</span>` : ''}${CODE_VERO.test(torna.codice) ? `<b>${torna.codice}</b>` : ''}</a>` : '';
-  const motto = `<p class="motto">${MOTTO.split(/(?<=\.) /).map((f) => `<span>${f}</span>`).join(' ')}</p>`;
-  const gioca = `<a class="bt gioca-home" href="#/gioca" data-nav>${ICON.gioca}<span>Gioca</span></a>`;
-  // sul computer (lato.js): marchio, tondi, codice e «Usa questo schermo come TV» stanno nel menu a sinistra; qui la
-  // banda con il motto, «Gioca» e il disegno, poi due scaffali di sei
-  if (largo) return `<div class="pagina inizio largo">
-  ${chipTorna ? `<header class="barra barra-inizio">${chipTorna}</header>` : ''}
-  <main class="contenuto inizio-corpo benvenuto">
-    <section class="banda-inizio"><div class="banda-testo"><h1 class="titolo-schermo nome-benvenuto">Desco</h1>${motto}${gioca}</div>${SCENA}</section>
-    ${annuncioHTML()}
-    ${striscia(IN_LARGO)}
-    ${strisciaLarga(oggi)}
-    <p class="piede-inizio"><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p>
-  </main></div>`;
-  return `<div class="pagina inizio">
-  <header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d’inizio"><span class="marchio-tondo">${LOGO}</span></a>
+  const miei = iTuoiGiochi(leggiCammino(ricordo).giochi);
+  const natale = pronti('natale'), classici = pronti('classici');
+  const vetrina = natale.length ? `<section class="vetrina" id="natale" aria-labelledby="vetrina-t"><h2 class="vetrina-titolo" id="vetrina-t">${feste ? 'Scegli il gioco' : 'Giochi di Natale'}</h2>
+    <div class="griglia griglia-locandine">${natale.map((g) => tile(g, true, { h: 'h3' })).join('')}</div></section>` : '';
+  const come = `<section class="come-inizio" aria-labelledby="come-t"><h2 class="vetrina-titolo" id="come-t">Come funziona</h2>${passiHTML()}</section>`;
+  const filaClassici = fila('classici', 'Classici', classici.slice(0, IN_FILA), '#/gioca', 'Tutti i giochi');
+  const filaTavolo = fila('tavolo', 'Da tavolo', pronti('tavolo').slice(0, IN_FILA), '#/gioca/tavolo', 'Tutti');
+  // chi ha già giocato trova subito i suoi giochi, e la spiegazione scende in fondo: la conosce già
+  const filaMia = fila('tuoi', 'I tuoi giochi', miei, '', '');
+  const giochi = feste ? [vetrina, filaMia, miei.length ? '' : come, filaClassici, filaTavolo, miei.length ? come : '']
+    : [filaMia, filaClassici, miei.length ? '' : come, filaTavolo, vetrina, miei.length ? come : ''];
+  const leghe = `<a class="invito-leghe" href="#/leghe" data-nav><span class="invito-ico" aria-hidden="true">${ICON.coppa}</span><span><b>Leghe tra amici</b><span>I punti di ogni serata vanno in una classifica sola.</span></span>${ICON.avanti}</a>`;
+  const barra = largo ? (chipTorna ? `<header class="barra barra-inizio">${chipTorna}</header>` : '')
+    : `<header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d’inizio"><span class="marchio-tondo">${LOGO}</span>${chipTorna ? '' : '<span class="marchio-nome" aria-hidden="true">Desco</span>'}</a>
     ${chipTorna}
-    <span class="barra-tondi">${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>
-  <main class="contenuto inizio-corpo benvenuto">
-    ${SCENA}
-    <h1 class="titolo-schermo nome-benvenuto">Desco</h1>
-    ${motto}
-    ${gioca}
-    ${moduloCodice(HAI_CODICE)}
-    ${pulsanteSchermo()}
+    <span class="barra-tondi">${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>`;
+  return `<div class="pagina inizio${largo ? ' largo' : ''}${feste ? ' in-festa' : ''}">
+  ${barra}
+  <main class="contenuto inizio-corpo">
+    ${eroe(feste, miei[0], largo)}
     ${annuncioHTML()}
-    ${striscia()}
-    <p class="piede-inizio"><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p>
+    ${giochi.join('\n    ')}
+    ${leghe}
+    ${largo ? '' : pulsanteSchermo()}
+    ${piede()}
   </main></div>`;
 }
 /** «Hai un codice?»: cinque caselle incassate (un campo solo sotto, le lettere le copia main.js) e il tasto rosso. */
@@ -232,55 +258,52 @@ export function moduloCodice(etichetta, id = 'codice-campo'){
     </form>`;
 }
 
-/** «Scegli il gioco» (era «Che gioco?» fino all'08/12) (dopo «Gioca»): Classici e Natale, tutti i giochi pronti, con i filtri. Il tocco su un gioco apre il
- *  foglio «Come giocate a …?» (main.js). Gli indirizzi vecchi #/modo/<modo> portano qui. */
-const FILTRI = [['tutti', 'Tutti'], ['natale', 'Natale'], ['due', 'In due'], ['tanti', 'In tanti'], ['veloci', 'Veloci']];
+/** «Scegli il gioco» (#/gioca, e #/giochi di prima): tutti i giochi pronti, con i filtri; nelle feste il Natale è il
+ *  primo scaffale. Il tocco su un gioco apre «Con gli amici» o «Contro il computer» (main.js). */
+export const FILTRI = [['tutti', 'Tutti'], ['natale', 'Natale'], ['classici', 'Classici'], ['tavolo', 'Da tavolo'], ['due', 'In due'], ['tanti', 'In tanti'], ['soli', 'Da soli'], ['veloci', 'Veloci']];
+export const TITOLO_FILTRO = { tutti: 'Scegli il gioco', natale: 'Giochi di Natale', classici: 'Classici', tavolo: 'Da tavolo', due: 'Giochi in due', tanti: 'Giochi in tanti', soli: 'Giochi da soli', veloci: 'Giochi veloci' };
+/** Il gioco passa il filtro? (lo stesso conto di `filtra` in main.js, qui per la prima schermata) */
+export function passaFiltro(f, { cat, min, max, fine, solo }){
+  return f === 'due' ? min <= 2 && max >= 2 : f === 'tanti' ? max >= 5 : f === 'veloci' ? (fine || 999) <= 25 : f === 'soli' ? solo : ['natale', 'classici', 'tavolo'].includes(f) ? cat === f : true;
+}
 function menuCatalogo(oggi, { largo = false, f = null } = {}){
   const feste = stagioneFeste(oggi);
   const scelto = FILTRI.find(([k]) => k === f);
-  // sul computer i filtri sono voci del menu a sinistra (#/gioca/natale …): il titolo dice quello scelto
-  return `<div class="pagina catalogo${largo ? ' largo' : ''}"${scelto ? ` data-filtro="${scelto[0]}"` : ''}>${testa(largo && scelto ? scelto[1] : 'Scegli il gioco', '#/', 'h1')}
+  return `<div class="pagina catalogo${largo ? ' largo' : ''}"${scelto ? ` data-filtro="${scelto[0]}"` : ''}>${testa(TITOLO_FILTRO[f] || TITOLO_FILTRO.tutti, '#/', 'h1')}
   <main class="contenuto">
-    ${largo ? '' : `<div class="filtri" role="group" aria-label="Filtra i giochi">${FILTRI.map(([k, t]) => `<button type="button" class="chip" data-act="filtro" data-f="${k}" aria-pressed="${k === (scelto ? scelto[0] : 'tutti')}">${t}</button>`).join('')}</div>`}
-    ${SCAFFALI_PRONTI.map((c) => scaffale(c, feste)).join('\n    ')}
+    <div class="filtri" role="group" aria-label="Filtra i giochi">${FILTRI.map(([k, t]) => `<button type="button" class="chip" data-act="filtro" data-f="${k}" aria-pressed="${k === (scelto ? scelto[0] : 'tutti')}">${t}</button>`).join('')}</div>
+    ${scaffaliOra(oggi).map((c) => scaffale(c, feste)).join('\n    ')}
     <p class="nota filtro-vuoto" role="status" hidden>Non ci sono giochi con questi filtri.</p>
-    <p class="altri-giochi"><a class="link" href="#/giochi" data-nav>Tutti i giochi</a></p>
+    ${presto()}
   </main></div>`;
 }
 
-/** Pagina di categoria (#/giochi/classici, #/giochi/natale) con le famiglie; #/giochi: tutti gli scaffali. */
-function menuCategoria(id){
-  const famiglie = (cat) => {
-    const list = giochiDi(cat);
-    return [...new Set(list.map((g) => g.famiglia))].map((f) => `<section class="famiglia" aria-labelledby="fam-${f}"><h2 id="fam-${f}"><span>${FAMIGLIE[f].name}</span>${puntoInfo(FAMIGLIE[f].nota, { di: FAMIGLIE[f].name })}</h2>
-      <div class="griglia">${list.filter((g) => g.famiglia === f).map((g) => tile(g)).join('')}</div></section>`).join('');
-  };
-  const parte = (cat, titolo) => { const s = scaffaleDi(cat); return `${titolo ? `<h2 class="titolo-scaffale">${s.name}</h2>` : ''}${famiglie(cat)}
-    ${s.piede ? `<p class="nota">${s.piede}</p>` : ''}`; };
-  if (!id) return `<div class="pagina categoria">${testa('Tutti i giochi')}<main class="contenuto">${SCAFFALI_PRONTI.map((c) => parte(c, true)).join('')}${presto()}</main></div>`;
-  return `<div class="pagina categoria" data-categoria="${id}">${testa(scaffaleDi(id).name)}<main class="contenuto">${parte(id, false)}</main></div>`;
-}
-
-/** Scheda del gioco (08 S8): testata, frase, dati, un'azione sola, «Gioca», che apre il foglio «Con gli amici» o
- *  «Contro il computer»; sotto la sezione «Come si gioca» (3 passi) con «Tutte le regole» in alto a destra (ordine
- *  delle schermate, 09/12: una sola azione principale, le altre sono parole). */
+/** Pagina del gioco (08 S8), anche con il suo indirizzo (/tombola): la locandina o le sue carte, la frase, i dati,
+ *  un'azione sola, «Gioca», che apre «Con gli amici» o «Contro il computer»; le schermate vere di una partita (la TV e il
+ *  telefono); «Come si gioca» in pochi passi con «Tutte le regole» in alto a destra. In fondo altri giochi. */
 function menuGioco(id){
-  const g = gameInfo(id), ready = g.stato === 'gioca';
-  const azione = ready ? `<aside class="modi-pannello" aria-label="Gioca a ${g.name}"><button class="bt" type="button" data-act="scegli-modo" data-id="${g.id}">${ICON.gioca}<span>Gioca</span></button>
+  const g = gameInfo(id), ready = g.stato === 'gioca', scena = locandina(id);
+  const azione = ready ? `<aside class="modi-pannello" aria-label="${giocaA(g)}"><button class="bt" type="button" data-act="scegli-modo" data-id="${g.id}">${ICON.gioca}<span>Gioca</span></button>
       <p class="errore" role="alert" hidden></p></aside>`
     : `<aside class="modi-pannello"><p class="modo-nota">${stato('in-arrivo')}</p></aside>`;
-  // la pagina del gioco: qui sta la descrizione (09 §4); i numeri con l'icona, una sola azione
-  return `<div class="pagina scheda-gioco" data-famiglia="${tintaDi(g)}">${testa('', '#/gioca', 'p')}
-  <main class="contenuto scheda-griglia">
+  const chi = g.solo ? null : { ico: g.computer ? 'bot' : 'persone', valore: g.computer ? 'Anche da soli' : 'Solo in gruppo' };
+  const foto = ready && HA_FOTO.has(id) ? `<figure class="scheda-foto" data-gioco="${g.id}"><span class="foto-tv">${fotoTV(id, { subito: true, alt: `La TV durante una partita: ${g.name}.` })}</span><span class="foto-tel">${fotoTel(id, { alt: 'Il telefono di chi gioca, nella stessa partita.' })}</span>
+      <figcaption>Una partita vera: il tavolo sulla TV e il telefono di chi gioca.</figcaption></figure>` : '';
+  const vicini = giochiDi(g.categoria).filter((x) => x.stato === 'gioca' && x.id !== id);
+  const da = Math.max(0, vicini.findIndex((x) => x.ordine > g.ordine)), altri = [...vicini.slice(da), ...vicini.slice(0, da)].slice(0, 4);
+  return `<div class="pagina scheda-gioco" data-famiglia="${tintaDi(g)}" data-gioco="${g.id}">${testa('', '#/gioca', 'p')}
+  <main class="contenuto scheda-griglia${foto ? ' con-foto' : ''}">
     <div class="scheda-capire">
-      <div class="scheda-fascia" aria-hidden="true">${mazzettoHTML(g)}</div>
+      <div class="scheda-fascia${scena ? ' con-locandina' : ''}" aria-hidden="true">${scena || mazzettoHTML(g)}</div>
       <h1>${g.name}</h1>
       <p class="scheda-frase">${esc(g.tagline)}</p>
-      ${datiHTML([giocatori(g), ready && durata(g), ready && { ico: 'carte', valore: MAZZI[g.mazzo] }], { classe: 'dati dati-etichette', tag: 'ul' })}
+      ${datiHTML([giocatori(g), ready && durata(g), ready && { ico: 'carte', valore: MAZZI[g.mazzo] }, ready && chi], { classe: 'dati dati-etichette', tag: 'ul' })}
     </div>
     ${azione}
+    ${foto}
     ${ready ? sezioneHTML('come-si-gioca', 'Come si gioca', `${comeSiGiocaHTML(id)}${provaInvito(id)}`, { classe: 'scheda-dettagli',
       azione: `<a class="btn testo sezione-azione" href="#/gioco/${g.id}/regole" data-nav aria-label="Tutte le regole di ${g.name}">Tutte le regole</a>` }) : ''}
+    ${altri.length ? `<section class="scheda-altri" aria-labelledby="altri-t"><h2 class="vetrina-titolo" id="altri-t">Altri giochi</h2><div class="griglia griglia-altri">${altri.map((x) => tile(x, false, { h: 'h3' })).join('')}</div></section>` : ''}
   </main></div>`;
 }
 
@@ -288,7 +311,7 @@ function menuRegole(id){
   const g = gameInfo(id);
   return `<div class="pagina pagina-regole" data-famiglia="${tintaDi(g)}">${testa(`Regole · ${g.name}`, `#/gioco/${id}`)}
     <main class="contenuto">${regoleHTML(id, { pre: 'pr' })}
-    ${g.stato === 'gioca' ? `<p class="regole-piede"><a class="bt" href="#/gioco/${id}" data-nav>${ICON.gioca}<span>Gioca a ${g.name}</span></a></p>` : ''}</main></div>`;
+    ${g.stato === 'gioca' ? `<p class="regole-piede"><a class="bt" href="#/gioco/${id}" data-nav>${ICON.gioca}<span>${giocaA(g)}</span></a></p>` : ''}</main></div>`;
 }
 
 // ---------- contro il computer ----------
@@ -317,12 +340,6 @@ function menuMazzo(){
     ${sezioneHTML('mazzo-carte', 'Che carte vedi', `<div class="scelta-mazzo">${deckPickerHTML()}</div>
     `, { nota: puntoInfo('Questa scelta vale solo su questo telefono. Burraco, Scala 40 e Ramino si giocano sempre con il mazzo francese.', { di: 'Che carte vedi' }) })}</main></div>`;
 }
-// Come funziona (scelta D9, passi della Home ripensata del 07/12): tre passi con icone, poi le domande vere (revisione UX del 06/12)
-const PASSI = [
-  ['carte', 'Scegli il gioco', 'Dopo «Gioca» ci sono tutti i giochi, ognuno con le sue regole.'],
-  ['persone', 'Con gli amici o contro il computer', 'Ognuno ha le sue carte sul telefono. Il tavolo si vede anche sulla TV.'],
-  ['condividi', 'Invita', 'Chi è qui entra con il codice o il QR, chi è lontano con il link.'],
-];
 function menuCome(){
   const dom = [
     ['Chi è il capotavola?', 'Chi apre il tavolo sceglie il gioco e le regole, dà il via e decide se giocare ancora. Se se ne va, il ruolo passa a chi è al tavolo da più tempo.'],
@@ -337,23 +354,21 @@ function menuCome(){
   // ordine delle schermate (09/12, redesign/15): tre sezioni con il titolo, «Gioca» da solo in fondo
   const link = (href, ico, testo) => `<a class="voce-link" href="${href}" data-nav>${ICON[ico]}<span>${testo}</span></a>`;
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
-    ${sezioneHTML('come-passi', 'In tre passi', `<ol class="passi">${PASSI.map(([ico, titolo, testo]) => `<li class="passo"><span class="passo-tondo" aria-hidden="true">${ICON[ico]}</span><span class="passo-testo"><b>${titolo}</b>${testo ? `<span>${testo}</span>` : ''}</span></li>`).join('')}</ol>`)}
+    ${sezioneHTML('come-passi', 'In tre passi', passiHTML())}
     ${sezioneHTML('come-domande', 'Domande', `<div class="domande">${dom.map(([q, a], i) => apribile(`dom-${i}`, q, `<p>${a}</p>`)).join('')}</div>`)}
-    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/giochi', 'regole', 'Tutti i giochi e le regole')}${statoAccount() === 'accesi' && !schermoTV() ? (typeof contoIo() === 'object' && contoIo() ? link('#/profilo', 'account', 'Profilo') : link('#/accedi', 'account', 'Accedi')) : ''}${link('#/testi/privacy', 'occhio', 'I tuoi dati in breve')}${voceEsterna(INFORMATIVA.completa, 'regole', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button>${voceSchermoInteroHTML('voce-link')}</div>
+    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/gioca', 'regole', 'Tutti i giochi')}${statoAccount() === 'accesi' && !schermoTV() ? (typeof contoIo() === 'object' && contoIo() ? link('#/profilo', 'account', 'Profilo') : link('#/accedi', 'account', 'Accedi')) : ''}${link('#/testi/privacy', 'occhio', 'I tuoi dati in breve')}${voceEsterna(INFORMATIVA.completa, 'regole', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button>${voceSchermoInteroHTML('voce-link')}</div>
       <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.</span></p>`)}
-    <div class="azione-schermo"><a class="bt" href="#/" data-nav>${ICON.gioca}<span>Gioca</span></a></div>
+    <div class="azione-schermo"><a class="bt" href="#/gioca" data-nav>${ICON.gioca}<span>Scegli il gioco</span></a></div>
   </main></div>`;
 }
 
 /** Rotta del menu ({ view, cat, id }) → { key, html } da disegnare. oggi: la data (le prove la fissano). */
 export function menuScreen(r, { oggi = new Date(), largo = false } = {}){
   const v = r.view;
-  const html = v === 'gioca' ? menuCatalogo(oggi, { largo, f: r.f }) : v === 'inizio' ? menuInizio(oggi, largo) : v === 'giochi' ? menuCategoria(r.cat) : v === 'gioco' ? menuGioco(r.id) : v === 'regole' ? menuRegole(r.id)
+  const html = v === 'gioca' ? menuCatalogo(oggi, { largo, f: r.f }) : v === 'inizio' ? menuInizio(oggi, largo) : v === 'gioco' ? menuGioco(r.id) : v === 'regole' ? menuRegole(r.id)
     : v === 'entra' ? menuEntra() : v === 'mazzo' ? menuMazzo()
-      : v === 'come' ? menuCome() : v === 'cammino' ? camminoHTML(leggiCammino(ricordo), riquadroCamminoHTML(), chiSono()) : menuInizio(oggi);
+      : v === 'come' ? menuCome() : v === 'cammino' ? camminoHTML(leggiCammino(ricordo), riquadroCamminoHTML(), chiSono()) : menuInizio(oggi, largo);
   return { key: v === 'entra' ? 'fermo:entra' : `menu:${v}:${r.cat || r.id || r.f || ''}${largo ? ':largo' : ''}`, html };
 }
 
-/** Tutti i giochi che si giocano, per il foglio «Cambia gioco»: prima i Classici, poi Natale. */
-export const elencoGiochi = () => SCAFFALI_PRONTI.map((c) => ({ s: scaffaleDi(c), list: giochiDi(c).filter((g) => g.stato === 'gioca') }));
 export { CATALOG };

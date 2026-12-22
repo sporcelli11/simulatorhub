@@ -9,6 +9,7 @@ import { gameInfo } from '../../../games/catalog.js';
 import { GAMES } from '../../../games/index.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
+import { nomeRegolamento } from './regole.js';
 import { ICON, LOGO } from './icons.js';
 import { isReceiver, joinUrl } from './cast.js';
 import { hostSito } from './indirizzo.js';
@@ -90,8 +91,9 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
   const solo = tavoloSolo(st);   // un tavolo da soli (G26): nessuno entra, niente codice né QR
   const iCapo = ms.findIndex((m) => m.capo), capo = ms[iCapo] || null;
   const rt = ritmoTavolo(st.table.ritmo);   // il ritmo scelto dal capotavola (backlog 28), un dato: solo «Ritmo calmo»
+  const modo = g ? nomeRegolamento(GAMES[st.table.game]?.rules, st.table.options) : '';
   const fascia = g ? `<div class="tv-gioco-fascia" data-famiglia="${g.categoria === 'natale' ? 'natale' : g.famiglia}"><span aria-hidden="true">${emblemaHTML(g)}</span>
-      <div><h2>${g.name}</h2>${datiHTML([giocatori(g), durata(g)], { classe: 'tv-gioco-dati', tag: 'p' })}</div></div>` : '';
+      <div><h2>${g.name}${modo ? ` <small>${esc(modo)}</small>` : ''}</h2>${datiHTML([giocatori(g), durata(g)], { classe: 'tv-gioco-dati', tag: 'p' })}</div></div>` : '';
   // senza gioco: chi lo sceglie (il capotavola; se non c'è ancora nessuno, il primo che entra)
   const sceglie = capo
     ? `<p class="tv-gioco">${pedinaHTML({ nome: capo.name, colore: coloreMembro(capo, iCapo), animale: capo.animale })}<span><b>${esc(capo.name)}</b> sceglie il gioco</span></p>`

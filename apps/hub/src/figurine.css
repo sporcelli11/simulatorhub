@@ -126,3 +126,15 @@ html[data-schermo="tv"] .segno-figura .figurina { width: 2.2em; height: 2.2em; }
 .qz-fig .figurina { width: 1.15em; height: 1.15em; }
 .mm-conto { display: flex; align-items: center; justify-content: center; gap: .3em; }
 .mm-fig .figurina { width: 1.6em; height: 1.6em; }
+/* chi ha vinto, in grande accanto alla coppa sul foglio della TV (festa.js): la prima cosa che si vede da lontano */
+.fine-festa { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.fine-festa .pedina.avatar.fine-vince { width: 6rem; height: 6rem; font-size: 3.4rem; flex: none; }
+.tv-fine .fine-festa .fine-figura { position: static; height: auto; margin: 0; }
+.tv-fine .fine-festa .fine-figura .anima-una { position: static; -webkit-transform: none; transform: none; }
+.tv-fine .fine-festa .fine-figura .figurina, .tv-fine .fine.due .fine-festa .fine-figura .figurina { width: 5rem; height: 5rem; }
+.tv-fine .fine.due .fine-festa .fine-figura { display: flex; }
+/* i semi che cadono una volta (festa.js, coriandoli): fuori dalla pagina, non si toccano */
+.coriandoli { position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: var(--z-toast); }
+.coriandoli i { position: absolute; top: 0; width: 1.6vh; height: 1.6vh; min-width: .6rem; min-height: .6rem; }
+.coriandoli .s0, .coriandoli .s3 { border-radius: 50%; }
+.coriandoli .s1 { border-radius: 50% 0; }

@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **6582 testi** in **97 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **7490 testi** in **97 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -80,31 +80,31 @@ applicati restano al loro posto.
 
 | File | Che cosa contiene | Righe |
 |---|---|---|
-| [`01-inizio-e-menu.csv`](01-inizio-e-menu.csv) | Inizio, menu, scelta del gioco, «Come funziona» | 143 |
-| [`02-tavolo-prima-del-via.csv`](02-tavolo-prima-del-via.csv) | Il tavolo prima del via: nome, posti, invito, fogli e menu «⋯» | 201 |
+| [`01-inizio-e-menu.csv`](01-inizio-e-menu.csv) | Inizio, menu, scelta del gioco, «Come funziona» | 166 |
+| [`02-tavolo-prima-del-via.csv`](02-tavolo-prima-del-via.csv) | Il tavolo prima del via: nome, posti, invito, fogli e menu «⋯» | 205 |
 | [`03-partita.csv`](03-partita.csv) | La partita: frasi comuni a tutti i giochi, conti, TV | 168 |
 | [`04-fine-partita-e-cammino.csv`](04-fine-partita-e-cammino.csv) | Fine partita, «Controlla la partita», cammino, Descoin | 116 |
-| [`05-pagina-delle-regole.csv`](05-pagina-delle-regole.csv) | La pagina delle regole (la cornice, non le regole) | 49 |
+| [`05-pagina-delle-regole.csv`](05-pagina-delle-regole.csv) | La pagina delle regole (la cornice, non le regole) | 54 |
 | [`06-leghe.csv`](06-leghe.csv) | Leghe tra amici | 316 |
 | [`07-account.csv`](07-account.csv) | Account | 183 |
 | [`08-tv-e-trasmissione.csv`](08-tv-e-trasmissione.csv) | Collega la TV | 26 |
-| [`09-altre-schermate.csv`](09-altre-schermate.csv) | Altre schermate | 174 |
-| [`10-gioco-asino.csv`](10-gioco-asino.csv) | Asino: partita, scelte prima del via, errori di mossa | 46 |
+| [`09-altre-schermate.csv`](09-altre-schermate.csv) | Altre schermate | 198 |
+| [`10-gioco-asino.csv`](10-gioco-asino.csv) | Asino: partita, scelte prima del via, errori di mossa | 105 |
 | [`10-gioco-backgammon.csv`](10-gioco-backgammon.csv) | Backgammon: partita, scelte prima del via, errori di mossa | 97 |
 | [`10-gioco-briscola.csv`](10-gioco-briscola.csv) | Briscola: partita, scelte prima del via, errori di mossa | 55 |
 | [`10-gioco-briscola-chiamata.csv`](10-gioco-briscola-chiamata.csv) | Briscola chiamata: partita, scelte prima del via, errori di mossa | 65 |
 | [`10-gioco-burraco.csv`](10-gioco-burraco.csv) | Burraco: partita, scelte prima del via, errori di mossa | 148 |
-| [`10-gioco-cavadduzzu.csv`](10-gioco-cavadduzzu.csv) | Cavadduzzu: partita, scelte prima del via, errori di mossa | 42 |
+| [`10-gioco-cavadduzzu.csv`](10-gioco-cavadduzzu.csv) | Cavadduzzu: partita, scelte prima del via, errori di mossa | 77 |
 | [`10-gioco-cirulla.csv`](10-gioco-cirulla.csv) | Cirulla: partita, scelte prima del via, errori di mossa | 47 |
-| [`10-gioco-cucu.csv`](10-gioco-cucu.csv) | Cucù: partita, scelte prima del via, errori di mossa | 204 |
+| [`10-gioco-cucu.csv`](10-gioco-cucu.csv) | Cucù: partita, scelte prima del via, errori di mossa | 234 |
 | [`10-gioco-dama.csv`](10-gioco-dama.csv) | Dama: partita, scelte prima del via, errori di mossa | 52 |
 | [`10-gioco-diecimila.csv`](10-gioco-diecimila.csv) | Diecimila: partita, scelte prima del via, errori di mossa | 60 |
 | [`10-gioco-domino.csv`](10-gioco-domino.csv) | Domino: partita, scelte prima del via, errori di mossa | 68 |
-| [`10-gioco-mercante-in-rete.csv`](10-gioco-mercante-in-rete.csv) | Mercante in fiera: partita, scelte prima del via, errori di mossa | 169 |
-| [`10-gioco-mimi.csv`](10-gioco-mimi.csv) | Mimi: partita, scelte prima del via, errori di mossa | 362 |
-| [`10-gioco-nomi-cose-citta.csv`](10-gioco-nomi-cose-citta.csv) | Nomi, cose, città: partita, scelte prima del via, errori di mossa | 81 |
-| [`10-gioco-oca.csv`](10-gioco-oca.csv) | Gioco dell’oca: partita, scelte prima del via, errori di mossa | 55 |
-| [`10-gioco-quiz.csv`](10-gioco-quiz.csv) | Quiz delle feste: partita, scelte prima del via, errori di mossa | 628 |
+| [`10-gioco-mercante-in-rete.csv`](10-gioco-mercante-in-rete.csv) | Mercante in fiera: partita, scelte prima del via, errori di mossa | 204 |
+| [`10-gioco-mimi.csv`](10-gioco-mimi.csv) | Mimi: partita, scelte prima del via, errori di mossa | 722 |
+| [`10-gioco-nomi-cose-citta.csv`](10-gioco-nomi-cose-citta.csv) | Nomi, cose, città: partita, scelte prima del via, errori di mossa | 146 |
+| [`10-gioco-oca.csv`](10-gioco-oca.csv) | Gioco dell’oca: partita, scelte prima del via, errori di mossa | 80 |
+| [`10-gioco-quiz.csv`](10-gioco-quiz.csv) | Quiz delle feste: partita, scelte prima del via, errori di mossa | 719 |
 | [`10-gioco-ramino.csv`](10-gioco-ramino.csv) | Ramino: partita, scelte prima del via, errori di mossa | 53 |
 | [`10-gioco-rubamazzo.csv`](10-gioco-rubamazzo.csv) | Rubamazzo: partita, scelte prima del via, errori di mossa | 50 |
 | [`10-gioco-scacchi.csv`](10-gioco-scacchi.csv) | Scacchi: partita, scelte prima del via, errori di mossa | 67 |
@@ -112,30 +112,30 @@ applicati restano al loro posto.
 | [`10-gioco-scopa.csv`](10-gioco-scopa.csv) | Scopa: partita, scelte prima del via, errori di mossa | 70 |
 | [`10-gioco-scopa-15.csv`](10-gioco-scopa-15.csv) | Scopa a 15: partita, scelte prima del via, errori di mossa | 14 |
 | [`10-gioco-scopone.csv`](10-gioco-scopone.csv) | Scopone: partita, scelte prima del via, errori di mossa | 71 |
-| [`10-gioco-sette-e-mezzo.csv`](10-gioco-sette-e-mezzo.csv) | Sette e mezzo: partita, scelte prima del via, errori di mossa | 126 |
+| [`10-gioco-sette-e-mezzo.csv`](10-gioco-sette-e-mezzo.csv) | Sette e mezzo: partita, scelte prima del via, errori di mossa | 146 |
 | [`10-gioco-solitario.csv`](10-gioco-solitario.csv) | Solitario: partita, scelte prima del via, errori di mossa | 54 |
-| [`10-gioco-tombola.csv`](10-gioco-tombola.csv) | Tombola: partita, scelte prima del via, errori di mossa | 347 |
+| [`10-gioco-tombola.csv`](10-gioco-tombola.csv) | Tombola: partita, scelte prima del via, errori di mossa | 375 |
 | [`10-gioco-traversone.csv`](10-gioco-traversone.csv) | Traversone: partita, scelte prima del via, errori di mossa | 72 |
-| [`10-gioco-trentuno.csv`](10-gioco-trentuno.csv) | Trentuno: partita, scelte prima del via, errori di mossa | 100 |
+| [`10-gioco-trentuno.csv`](10-gioco-trentuno.csv) | Trentuno: partita, scelte prima del via, errori di mossa | 132 |
 | [`10-gioco-tressette.csv`](10-gioco-tressette.csv) | Tressette: partita, scelte prima del via, errori di mossa | 102 |
-| [`20-catalogo.csv`](20-catalogo.csv) | Catalogo: nomi dei giochi, frasi brevi, famiglie | 118 |
-| [`30-regole-asino.csv`](30-regole-asino.csv) | Regole di Asino | 32 |
+| [`20-catalogo.csv`](20-catalogo.csv) | Catalogo: nomi dei giochi, frasi brevi, famiglie | 128 |
+| [`30-regole-asino.csv`](30-regole-asino.csv) | Regole di Asino | 34 |
 | [`30-regole-backgammon.csv`](30-regole-backgammon.csv) | Regole di Backgammon | 57 |
 | [`30-regole-briscola.csv`](30-regole-briscola.csv) | Regole di Briscola | 46 |
 | [`30-regole-briscola-chiamata.csv`](30-regole-briscola-chiamata.csv) | Regole di Briscola chiamata | 57 |
 | [`30-regole-burraco.csv`](30-regole-burraco.csv) | Regole di Burraco | 58 |
-| [`30-regole-cavadduzzu.csv`](30-regole-cavadduzzu.csv) | Regole di Cavadduzzu | 26 |
+| [`30-regole-cavadduzzu.csv`](30-regole-cavadduzzu.csv) | Regole di Cavadduzzu | 35 |
 | [`30-regole-cirulla.csv`](30-regole-cirulla.csv) | Regole di Cirulla | 60 |
 | [`30-regole-comuni.csv`](30-regole-comuni.csv) | Regole: frasi comuni a più giochi | 9 |
-| [`30-regole-cucu.csv`](30-regole-cucu.csv) | Regole di Cucù | 42 |
+| [`30-regole-cucu.csv`](30-regole-cucu.csv) | Regole di Cucù | 56 |
 | [`30-regole-dama.csv`](30-regole-dama.csv) | Regole di Dama | 39 |
 | [`30-regole-diecimila.csv`](30-regole-diecimila.csv) | Regole di Diecimila | 36 |
 | [`30-regole-domino.csv`](30-regole-domino.csv) | Regole di Domino | 36 |
-| [`30-regole-mercante-in-rete.csv`](30-regole-mercante-in-rete.csv) | Regole di Mercante in fiera | 36 |
-| [`30-regole-mimi.csv`](30-regole-mimi.csv) | Regole di Mimi | 43 |
-| [`30-regole-nomi-cose-citta.csv`](30-regole-nomi-cose-citta.csv) | Regole di Nomi, cose, città | 41 |
+| [`30-regole-mercante-in-rete.csv`](30-regole-mercante-in-rete.csv) | Regole di Mercante in fiera | 38 |
+| [`30-regole-mimi.csv`](30-regole-mimi.csv) | Regole di Mimi | 49 |
+| [`30-regole-nomi-cose-citta.csv`](30-regole-nomi-cose-citta.csv) | Regole di Nomi, cose, città | 48 |
 | [`30-regole-oca.csv`](30-regole-oca.csv) | Regole di Gioco dell’oca | 50 |
-| [`30-regole-quiz.csv`](30-regole-quiz.csv) | Regole di Quiz delle feste | 40 |
+| [`30-regole-quiz.csv`](30-regole-quiz.csv) | Regole di Quiz delle feste | 41 |
 | [`30-regole-ramino.csv`](30-regole-ramino.csv) | Regole di Ramino | 58 |
 | [`30-regole-rubamazzo.csv`](30-regole-rubamazzo.csv) | Regole di Rubamazzo | 37 |
 | [`30-regole-scacchi.csv`](30-regole-scacchi.csv) | Regole di Scacchi | 37 |
@@ -147,15 +147,15 @@ applicati restano al loro posto.
 | [`30-regole-solitario.csv`](30-regole-solitario.csv) | Regole di Solitario | 39 |
 | [`30-regole-tombola.csv`](30-regole-tombola.csv) | Regole di Tombola | 43 |
 | [`30-regole-traversone.csv`](30-regole-traversone.csv) | Regole di Traversone | 47 |
-| [`30-regole-trentuno.csv`](30-regole-trentuno.csv) | Regole di Trentuno | 48 |
+| [`30-regole-trentuno.csv`](30-regole-trentuno.csv) | Regole di Trentuno | 49 |
 | [`30-regole-tressette.csv`](30-regole-tressette.csv) | Regole di Tressette | 52 |
-| [`35-prova-asino.csv`](35-prova-asino.csv) | Giro di prova di Asino | 4 |
+| [`35-prova-asino.csv`](35-prova-asino.csv) | Giro di prova di Asino | 5 |
 | [`35-prova-backgammon.csv`](35-prova-backgammon.csv) | Giro di prova di Backgammon | 5 |
 | [`35-prova-briscola.csv`](35-prova-briscola.csv) | Giro di prova di Briscola | 9 |
 | [`35-prova-burraco.csv`](35-prova-burraco.csv) | Giro di prova di Burraco | 6 |
 | [`35-prova-cavadduzzu.csv`](35-prova-cavadduzzu.csv) | Giro di prova di Cavadduzzu | 5 |
 | [`35-prova-cirulla.csv`](35-prova-cirulla.csv) | Giro di prova di Cirulla | 6 |
-| [`35-prova-comune.csv`](35-prova-comune.csv) | Giro di prova di comune | 61 |
+| [`35-prova-comune.csv`](35-prova-comune.csv) | Giro di prova di comune | 77 |
 | [`35-prova-cucu.csv`](35-prova-cucu.csv) | Giro di prova di Cucù | 7 |
 | [`35-prova-dama.csv`](35-prova-dama.csv) | Giro di prova di Dama | 4 |
 | [`35-prova-diecimila.csv`](35-prova-diecimila.csv) | Giro di prova di Diecimila | 4 |
@@ -173,8 +173,8 @@ applicati restano al loro posto.
 | [`35-prova-traversone.csv`](35-prova-traversone.csv) | Giro di prova di Traversone | 8 |
 | [`35-prova-trentuno.csv`](35-prova-trentuno.csv) | Giro di prova di Trentuno | 5 |
 | [`35-prova-tressette.csv`](35-prova-tressette.csv) | Giro di prova di Tressette | 8 |
-| [`40-giocatore.csv`](40-giocatore.csv) | Giocatore: traguardi, reazioni, frasi pronte | 69 |
+| [`40-giocatore.csv`](40-giocatore.csv) | Giocatore: traguardi, reazioni, frasi pronte | 71 |
 | [`50-app-android.csv`](50-app-android.csv) | App Android | 36 |
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
-| [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 71 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 6582 |
+| [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 72 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 7490 |

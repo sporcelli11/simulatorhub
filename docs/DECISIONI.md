@@ -77,7 +77,7 @@ Aperte: `docs/gaming-hub/03-strategia.md` §8.
 
 Mostrate in forma visiva (pagina privata «Decisioni per Desco», con schermate vere del gioco) e scelte dall'utente:
 
-- **I giochi Classici vengono sempre prima dei giochi di Natale**, in ogni data (dal brief del redesign); il Natale è
+- **I giochi Classici vengono sempre prima dei giochi di Natale**, in ogni data (dal brief del redesign; *superata da G32: nelle feste il Natale viene prima*); il Natale è
   decorazione, non ordine. Sostituisce il «Natale per primo a dicembre» del menu di G6.
 - **Scopone**: di base **10 carte a testa, tavola vuota (scopone scientifico)**, come oggi e come le app; «9 a testa e
   4 in tavola» (la forma dei regolamenti: pagat, Wikipedia, Chitarrella) resta come scelta nel salotto.
@@ -652,3 +652,34 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   pulsanti sotto la mano stanno in 46rem al centro, non da un bordo all'altro. Regole su due colonne, Come funziona
   con passi e domande affiancati, I tuoi progressi largo con sei traguardi per riga (il menu a sinistra anche qui), le
   leghe al centro. Le 26 partite contro il computer sono state guardate a 1600×900: il tavolo era già largo.
+
+## G31 · 22/12/2026 · I giochi di Natale rinnovati: come decide Desco (sul ramo, da pubblicare con il sì di Sergio)
+
+- **Da dove viene**: Sergio, 22/12: «Voglio giochi con personalità, meccaniche originali ma coerenti». Uno specialista per
+  gioco ha proposto, il responsabile di prodotto ha deciso: 89 proposte con il motivo in
+  `docs/gaming-hub/rinnovo/decisioni.md`.
+- **Le regole di prima restano quelle predefinite.** Una variante, o una regola nostra, è un'opzione spenta che dice da dove
+  viene. Più regole insieme possono avere un nome (`rules.regolamenti`: nel Cucù «Di casa», «Il Morto», «Classico»): chi
+  gioca legge il nome e una frase, non dieci interruttori.
+- **Il tempo lo tiene il tavolo**, mai il telefono di una persona: conti alla rovescia, estrazioni, riepiloghi. Un gioco
+  nuovo non può aspettare un telefono preciso.
+- **Chi è fuori ha qualcosa da fare**, ma non decide la partita di nascosto: il pronostico è segreto e senza effetto; nel
+  Morto una vita si sposta solo con «Mi ha parlato!» → accusato → mazziere → chi ospita, e resta scritto.
+- **Il Cucù si gioca sempre a un tavolo rotondo**, sulla TV e sul telefono, con chi viene dopo alla tua destra.
+- **Non trovata, quindi non fatta**: il rientro di un solo eliminato quando il cartaro e l'ultimo finiscono pari.
+
+## G32 · 22/12/2026 · I giochi di Natale sono la porta d'ingresso di desco.games (sul ramo, da pubblicare con il sì di Sergio)
+
+- **Da dove viene**: Sergio, 22/12: «Adesso voglio che i giochi di Natale diventino il contenuto principale e il punto di
+  ingresso di desco.games». Rapporto completo: `docs/gaming-hub/sito-natale.md`.
+- **Nelle feste (1° dicembre - 6 gennaio) il Natale viene prima di tutto**: testata, locandine, catalogo, «Cambia gioco».
+  Sostituisce «i Classici sempre prima» del 04/12. Dal 7 gennaio l'Inizio torna da solo a Desco e ai Classici, con il Natale
+  in fondo (`scaffaliOra` e `stagioneFeste` in `games/catalog.js`).
+- **Ogni gioco ha un indirizzo suo**, `desco.games/tombola`, e i giochi di Natale insieme stanno su `desco.games/natale`
+  (`games/indirizzi.js`). Un indirizzo pubblicato non si cambia più: è già nei messaggi e nei post. Le strade dell'app
+  (`#/gioco/…`, `#/giochi`) restano valide.
+- **Le immagini dei giochi sono partite vere** (`tools/e2e/foto-sito.mjs`), mai immagini generiche. Il Burraco non ha ancora
+  le sue perché il tavolo sta cambiando.
+- **Un'azione principale per schermata**: nella testata «Gioca a Tombola», o il gioco che quella persona gioca di più.
+- **Si dice prima che per aprire un tavolo con gli amici serve un account** (G26 non cambia): nel foglio «Con gli amici» e
+  sotto i tre passi, solo a chi non è entrato.

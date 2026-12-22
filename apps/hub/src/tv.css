@@ -58,6 +58,7 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-barra .marchio .logo { width: 1.75rem; height: 1.75rem; }
 /* lo spazio sotto il nome: le gambe di g, p, q («Backgammon», «Scopa») restano sopra il legno del tavolo, che sporge
    oltre il suo margine e le tagliava */
+.tv-nome-gioco small, .tv-gioco-fascia h2 small { font-size: .72em; font-weight: var(--peso-forte); opacity: .85; }
 .tv-nome-gioco { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 1.75rem; padding-bottom: .25em; }
 /* a che punto è la partita (avanza() dei giochi, frasi.js): le pillole del telefono in fila, accanto al nome; il
    traguardo scritto, almeno 28 px */
@@ -72,6 +73,7 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-codice-parola { font: var(--peso-forte) 1rem/1.1 var(--font-testi); color: var(--testo-2); }
 .tv-impronta { position: absolute; right: 2.5rem; bottom: 1rem; margin: 0; opacity: .85; }
 .tv-impronta .tv-codicino { font-size: .9375rem; }
+.tv-impronta svg { width: 1em; height: 1em; margin-right: .35rem; vertical-align: -.12em; }
 .tv-tavolo { flex: 1; min-height: 0; padding: 1vh 3vw 3vh; --cw: 17vh; }
 .tv-tavolo .carta.mini { --cw: 3.4vh; margin-right: -1.8vh; } .tv-tavolo .bt-dorsi { min-height: 5.6vh; padding-right: 1.8vh; }
 /* il momento della TV: una frase in basso al centro, fuori dal tavolo (non copre carte né posti) */
@@ -107,6 +109,14 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-fine .fine-punti.fine-due, .tv-fine .fine-punti.fine-tre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.5rem; }
 .tv-fine .fine-punti.fine-tre { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem 1rem; font-size: 1.05em; }
 .tv-fine .fine-punti.fine-due li, .tv-fine .fine-punti.fine-tre li { min-height: 2.75rem; margin: 0; }
+/* il foglio troppo alto si allarga prima di rimpicciolirsi (adattaFine in festa.js): la coppa, le pedine di chi vince e il
+   nastro sulla stessa riga, la classifica in due colonne */
+.tv-fine .fine.largo { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem 2.5rem; max-width: 92vw; min-width: 64vw; }
+.tv-fine .fine.largo > * { flex: 0 0 100%; }
+.tv-fine .fine.largo > .fine-festa, .tv-fine .fine.largo > .fine-titolo { flex: 0 0 auto; }
+.tv-fine .fine.largo > .fine-titolo, .tv-fine .fine.due.largo > .fine-titolo { max-width: calc(92vw - 23rem); }
+.tv-fine .fine.largo:not(.due) .fine-punti:not(.fine-tre) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.5rem; }
+.tv-fine .fine.largo:not(.due) .fine-punti:not(.fine-tre) li { margin: 0; }
 .tv-fine .dettagli > summary { display: none; }
 .tv-fine-nota { display: flex; align-items: center; justify-content: center; gap: .5rem; font: var(--peso-forte) 1rem/1.2 var(--font-testi); color: var(--testo); }
 .tv-fine-nota .ico { width: 1.25em; height: 1.25em; color: var(--oro-400); }

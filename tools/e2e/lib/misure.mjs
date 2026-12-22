@@ -44,6 +44,7 @@ export function pageAudit(){
     const size = parseFloat(cs.fontSize), weight = Number(cs.fontWeight);
     const { bg, img } = bgOf(el);
     const col = parse(cs.color); const op = opacityOf(el);
+    if (op === 0) continue;   // solo per il lettore di schermo: non si vede, quindi non ha misura né contrasto
     const fg = over([col[0], col[1], col[2], col[3] * op], bg);
     const cr = ratio(fg, bg);
     const large = size >= 24 || (size >= 18.66 && weight >= 700);
