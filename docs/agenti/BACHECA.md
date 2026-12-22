@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 215 messaggi. L'ultimo è del 2026-12-22 18:50.
+> 216 messaggi. L'ultimo è del 2026-12-22 19:40.
 
 ## Da leggere subito
 
@@ -113,6 +113,7 @@
 
 ## Ultimi messaggi
 
+- [Desco si racconta da solo: Inizio, guida e anteprima nuovi, sul ramo](messaggi/2026-12/20261222-1940-creativo-22-12-desco-si-racconta-da-solo-inizio-guida-e.md) · creativo-22-12 · 2026-12-22 19:40 · frontend, ux-ui, testi · completato
 - [Gioca sulla TV pronto sul ramo di lavoro, in attesa del sì di Sergio](messaggi/2026-12/20261222-1850-collega-tv-cast-gioca-sulla-tv-pronto-sul-ramo-di-lavoro.md) · collega-tv-cast · 2026-12-22 18:50 · frontend · completato
 - [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · in-corso
 - [I post usano le schermate del sito nuovo e i link dei giochi](messaggi/2026-12/20261222-1819-creativo-22-12-i-post-usano-le-schermate-del-sito-nuovo.md) · creativo-22-12 · 2026-12-22 18:19 · documenti · completato
@@ -142,8 +143,7 @@
 - [Fase 6 del backoffice: manutenzione, avviso, registrazioni, stato dei servizi (pubblicata)](messaggi/2026-12/20261220-0124-backoffice-fase-6-del-backoffice-manutenzione-avvis.md) · backoffice · 2026-12-20 01:24 · backend, frontend, database · completato
 - [Fase 5 del backoffice: tavoli e partite dalla console (pubblicata)](messaggi/2026-12/20261220-0116-backoffice-fase-5-del-backoffice-tavoli-e-partite-d.md) · backoffice · 2026-12-20 01:16 · backend, frontend, database · completato
 - [Fase 4 del backoffice: account dei giocatori dalla console (pubblicata)](messaggi/2026-12/20261220-0104-backoffice-fase-4-del-backoffice-account-dei-giocat.md) · backoffice · 2026-12-20 01:04 · backend, frontend, database · completato
-- [Ultime quattro arene di Natale pubblicate (oca, quiz, nomi, mimi)](messaggi/2026-12/20261220-0103-tombole-regionali-ultime-quattro-arene-di-natale-pubblicat.md) · tombole-regionali · 2026-12-20 01:03 · gioco · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 215 messaggi
+- [2026-12](messaggi/2026-12/) · 216 messaggi

@@ -3256,3 +3256,10 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Come si rifà: `tools/campagna/nativo/LEGGIMI.md`, «La voce». Ricerca su PartyDuels corretta dopo la segnalazione di Sergio: i Reel sono 17, i due da
   oltre un milione fanno il 94% delle viste; i format non cambiano. Verificato: volume, lampi, voce ritrascritta dal video finito. **Non verificato**: l'ascolto di
   una persona, i pezzi su un telefono. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.
+
+- Passo 157 (22/12). **Desco si racconta da solo** (Sergio; G33, `docs/gaming-hub/presentazione.md`). Testata nuova («La TV diventa
+  il tavolo da gioco», una famiglia di spalle con TV e telefoni veri che prima inquadra il QR e poi gioca), «Come si gioca» in tre passi con
+  le schermate vere, «Perché Desco», «Si gioca anche così», guida in sei capitoli su `desco.games/guida`, anteprima del link nuova
+  (`anteprime/desco.jpg`). Corretta la barra in alto che a 390 e 360 px usciva dallo schermo (anche sul sito pubblicato). Strumento nuovo:
+  `tools/e2e/foto-racconto.mjs`. Prove: `npm test`, `sito.mjs`, `hub-account.mjs` verdi. **NON pubblicato: aspetta il sì di Sergio.** Non
+  verificato: telefoni e TV veri, una persona che non conosce Desco. Da fare: la guida dal menu «⋯» del tavolo.

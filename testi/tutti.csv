@@ -10,7 +10,7 @@
 01-inizio-e-menu#054e1e66,Inizio e menu,avviso,gioca il computer,,
 01-inizio-e-menu#41c3ca6d,Inizio e menu,frase,Solo chi ha aperto il tavolo collega la TV.,,compare 2 volte
 01-inizio-e-menu#b190d61b,Inizio e menu,avviso,TV collegata,,
-01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 11 volte
+01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 10 volte
 01-inizio-e-menu#452a5b78,Inizio e menu,frase,Un momento…,,compare 2 volte
 01-inizio-e-menu#e86e4219,Inizio e menu,avviso,Scegli il gioco: il tavolo va sulla TV,,
 01-inizio-e-menu#26a1a5a1,Inizio e menu,frase,Il posto resta all’altro telefono.,,
@@ -64,10 +64,10 @@
 01-inizio-e-menu#999851f1,Inizio e menu,etichetta,Già giocato,,
 01-inizio-e-menu#eee5d2d3,Inizio e menu,etichetta,Anche da soli,,compare 2 volte
 01-inizio-e-menu#e8cc8366,Inizio e menu,etichetta,Solo in gruppo,,compare 2 volte
-01-inizio-e-menu#d139555f,Inizio e menu,etichetta,Gioca,,compare 3 volte
+01-inizio-e-menu#d139555f,Inizio e menu,etichetta,Gioca,,compare 2 volte
 01-inizio-e-menu#64409451,Inizio e menu,etichetta,Classici,,compare 4 volte
 01-inizio-e-menu#0008ab5d,Inizio e menu,etichetta,Da tavolo,,compare 4 volte
-01-inizio-e-menu#280498e8,Inizio e menu,etichetta,Giochi di Natale,,compare 3 volte
+01-inizio-e-menu#280498e8,Inizio e menu,etichetta,Giochi di Natale,,compare 2 volte
 01-inizio-e-menu#852f74a1,Inizio e menu,voce per lettore di schermo,È tempo di feste,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#34c8be7b,Inizio e menu,frase,Il tuo tavolo da gioco.,,
 01-inizio-e-menu#c7073b6b,Inizio e menu,domanda,Hai un codice?,,
@@ -82,29 +82,31 @@
 01-inizio-e-menu#1138f8ab,Inizio e menu,etichetta,ai Mimi,,
 01-inizio-e-menu#d982b7a0,Inizio e menu,etichetta,al Cavadduzzu,,
 01-inizio-e-menu#b9e37f14,Inizio e menu,etichetta,Gioca {1},,Lascia {1}: il programma ci mette un valore. {1} = CON_ARTICOLO[g.id] || `a ${g.name}`
-01-inizio-e-menu#9a2ae0c8,Inizio e menu,etichetta,Scegli il gioco,,compare 4 volte
-01-inizio-e-menu#ff94fcba,Inizio e menu,frase,Il tavolo si apre sul tuo telefono.,,
-01-inizio-e-menu#c0439d14,Inizio e menu,frase,Fai entrare gli altri,,
-01-inizio-e-menu#41d0b0fc,Inizio e menu,frase,Inquadrano il codice QR oppure aprono il link che mandi.,,
-01-inizio-e-menu#b0eb3233,Inizio e menu,frase,Metti il tavolo sulla TV,,
-01-inizio-e-menu#ead21d6a,Inizio e menu,frase,Ognuno vede le sue carte sul telefono. Si gioca anche senza TV.,,
 01-inizio-e-menu#5e395807,Inizio e menu,frase,Per aprire un tavolo con gli amici serve un account. Chi entra con il QR o con il link gioca senza.,,
+01-inizio-e-menu#a4af3cf0,Inizio e menu,titolo,Come si gioca,,titolo: al massimo 3 parole | compare 2 volte
+01-inizio-e-menu#425a69c8,Inizio e menu,etichetta,Leggi la guida,,
 01-inizio-e-menu#f86e05dc,Inizio e menu,voce per lettore di schermo,Altre pagine,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#6125bae0,Inizio e menu,etichetta,Tutti i giochi,,compare 3 volte
-01-inizio-e-menu#50cba09d,Inizio e menu,etichetta,Come funziona,,compare 4 volte
+01-inizio-e-menu#4c235f2b,Inizio e menu,etichetta,Guida,,compare 3 volte
+01-inizio-e-menu#20e93e91,Inizio e menu,etichetta,Gioca sulla TV,,compare 4 volte
 01-inizio-e-menu#4ea83533,Inizio e menu,etichetta,Leghe tra amici,,compare 3 volte
 01-inizio-e-menu#cf01481f,Inizio e menu,etichetta,Privacy,,
 01-inizio-e-menu#e4f81994,Inizio e menu,etichetta,Cookie,,
 01-inizio-e-menu#b7cf918a,Inizio e menu,etichetta,Termini,,compare 2 volte
-01-inizio-e-menu#1777efa3,Inizio e menu,titolo,I giochi di Natale,,titolo: al massimo 3 parole
-01-inizio-e-menu#121faf86,Inizio e menu,frase,Ognuno gioca dal suo telefono e il tavolo è sulla TV.,,
-01-inizio-e-menu#3dddf52f,Inizio e menu,pulsante,Ho un codice,,pulsante: al massimo 2 parole
+01-inizio-e-menu#6d3f4daf,Inizio e menu,frase,La TV diventa il tavolo da gioco,,
+01-inizio-e-menu#936dce67,Inizio e menu,frase,"Il telefono è il tuo controller. Ognuno gioca dal suo, in famiglia o con gli amici.",,
+01-inizio-e-menu#df0f33f2,Inizio e menu,etichetta,Inizia a giocare,,compare 2 volte
+01-inizio-e-menu#5756e467,Inizio e menu,etichetta,Collega la TV,,
+01-inizio-e-menu#66ca5228,Inizio e menu,frase,"Giochi di Natale, di carte e da tavolo",,
+01-inizio-e-menu#8f234c68,Inizio e menu,frase,"Giochi di carte, da tavolo e di Natale",,
+01-inizio-e-menu#3dddf52f,Inizio e menu,etichetta,Ho un codice,,
 01-inizio-e-menu#71b16808,Inizio e menu,voce per lettore di schermo,{1}{2}torna al tavolo,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tg ? `${tg.name} ` : '' · {2} = CODE_VERO.test(torna.codice) ? `${torna.codice}: ` : '' | si sente, non si vede: parole intere, niente sigle"
+01-inizio-e-menu#1777efa3,Inizio e menu,frase,I giochi di Natale,,compare 2 volte
 01-inizio-e-menu#148ba18e,Inizio e menu,etichetta,Tutti,,compare 2 volte
 01-inizio-e-menu#14834ce5,Inizio e menu,etichetta,I tuoi giochi,,
+01-inizio-e-menu#3faba724,Inizio e menu,frase,Altri giochi di Natale,,
 01-inizio-e-menu#d84330e3,Inizio e menu,frase,I punti di ogni serata vanno in una classifica sola.,,
 01-inizio-e-menu#50b307c4,Inizio e menu,voce per lettore di schermo,Desco: pagina d’inizio,,"si sente, non si vede: parole intere, niente sigle"
-01-inizio-e-menu#20e93e91,Inizio e menu,etichetta,Gioca sulla TV,,compare 3 volte
 01-inizio-e-menu#e98328b8,Inizio e menu,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#d74a4f34,Inizio e menu,etichetta,Entra,,
 01-inizio-e-menu#7e3640ea,Inizio e menu,etichetta,Natale,,
@@ -112,6 +114,7 @@
 01-inizio-e-menu#29321141,Inizio e menu,etichetta,In tanti,,
 01-inizio-e-menu#bb8bf162,Inizio e menu,etichetta,Da soli,,
 01-inizio-e-menu#7153f16c,Inizio e menu,etichetta,Veloci,,
+01-inizio-e-menu#9a2ae0c8,Inizio e menu,etichetta,Scegli il gioco,,
 01-inizio-e-menu#bf6fd2ea,Inizio e menu,etichetta,Giochi in due,,
 01-inizio-e-menu#173b4ff9,Inizio e menu,etichetta,Giochi in tanti,,
 01-inizio-e-menu#3f42eaad,Inizio e menu,etichetta,Giochi da soli,,
@@ -121,7 +124,6 @@
 01-inizio-e-menu#39b601c7,Inizio e menu,frase,Una partita vera: il tavolo sulla TV e il telefono di chi gioca.,,
 01-inizio-e-menu#1f7ea3ae,Inizio e menu,frase,La TV durante una partita: {1}.,,Lascia {1}: il programma ci mette un valore. {1} = g.name
 01-inizio-e-menu#3ec3a5db,Inizio e menu,frase,"Il telefono di chi gioca, nella stessa partita.",,
-01-inizio-e-menu#a4af3cf0,Inizio e menu,etichetta,Come si gioca,,
 01-inizio-e-menu#0ddcaff4,Inizio e menu,voce per lettore di schermo,Tutte le regole di {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#061904d3,Inizio e menu,pulsante,Tutte le regole,,pulsante: al massimo 2 parole
 01-inizio-e-menu#b23b4445,Inizio e menu,titolo,Altri giochi,,titolo: al massimo 3 parole
@@ -138,20 +140,13 @@
 01-inizio-e-menu#9f6dad58,Inizio e menu,frase,"Questa scelta vale solo su questo telefono. Burraco, Scala 40 e Ramino si giocano sempre con il mazzo francese.",,
 01-inizio-e-menu#5359b1ef,Inizio e menu,domanda,Chi è il capotavola?,,
 01-inizio-e-menu#6bda8531,Inizio e menu,frase,"Chi apre il tavolo sceglie il gioco e le regole, dà il via e decide se giocare ancora. Se se ne va, il ruolo passa a chi è al tavolo da più tempo.",,
-01-inizio-e-menu#3cbb5b09,Inizio e menu,domanda,Come metto il tavolo sulla TV?,,
-01-inizio-e-menu#42d14e47,Inizio e menu,frase,"Al tavolo tocca «Collega la TV». Con Chromecast scegli la TV dall’elenco; se la TV ha il browser, apri desco.games/tv e inquadra il QR con il telefono. Tutte le strade sono in «Gioca sulla TV».",,
 01-inizio-e-menu#bd5100ed,Inizio e menu,domanda,Ho un iPhone: posso usare la TV?,,
 01-inizio-e-menu#19a83559,Inizio e menu,frase,Sì. Con AirPlay mandi sulla TV lo schermo dell’iPhone. Gli altri giocano dai loro telefoni.,,
-01-inizio-e-menu#3c5f7f03,Inizio e menu,frase,La TV non compare nell’elenco,,
-01-inizio-e-menu#e9a314a9,Inizio e menu,frase,Collega la TV e il telefono alla stessa rete Wi‑Fi. Il collegamento va meglio con Chrome su Android.,,Contiene uno spazio o un trattino che non va a capo
-01-inizio-e-menu#b9529b57,Inizio e menu,frase,Qualcuno si è scollegato durante la partita,,
-01-inizio-e-menu#24616ec1,Inizio e menu,frase,Il posto resta suo e può rientrare con il codice.,,
 01-inizio-e-menu#d72cc9fb,Inizio e menu,domanda,C’è un limite di tempo per ogni turno?,,
 01-inizio-e-menu#72f68076,Inizio e menu,frase,"No, prenditi il tempo che ti serve. Nei giochi con il computer, però, dopo 3 minuti senza una mossa il computer gioca una volta al posto tuo, così gli altri non restano fermi.",,
 01-inizio-e-menu#6ae55ce0,Inizio e menu,domanda,Si gioca con il denaro?,,
 01-inizio-e-menu#2c81b736,Inizio e menu,frase,No. Anche nei giochi con puntate si usano solo gettoni senza valore: non puoi comprarli né vincerli.,,
-01-inizio-e-menu#99ebdeb5,Inizio e menu,etichetta,In tre passi,,
-01-inizio-e-menu#f4467cd1,Inizio e menu,etichetta,Domande,,
+01-inizio-e-menu#60858749,Inizio e menu,etichetta,Altre domande,,
 01-inizio-e-menu#ef204ead,Inizio e menu,etichetta,Altro,,
 01-inizio-e-menu#b9e834bc,Inizio e menu,etichetta,Rivedi i suggerimenti,,
 01-inizio-e-menu#fe91f096,Inizio e menu,frase,Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.,,
@@ -1263,7 +1258,7 @@
 09-altre-schermate#62297484,Altro · abbina,frase,Il codice non arriva. Riprovo tra poco.,,
 09-altre-schermate#01e6e476,Altro · abbina,etichetta,Codice della TV: {1},,Lascia {1}: il programma ci mette un valore. {1} = c.split('').join(' ')
 09-altre-schermate#30ec6684,Altro · abbina,frase,Il codice arriva tra un momento.,,
-09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,compare 3 volte
+09-altre-schermate#fb54dfec,Altro · abbina,etichetta,Desco,,compare 4 volte
 09-altre-schermate#cf375f17,Altro · abbina,titolo,Collega questa TV,,titolo: al massimo 3 parole
 09-altre-schermate#5ae6fe33,Altro · abbina,frase,Inquadra il QR con la fotocamera del telefono.,,
 09-altre-schermate#39389c62,Altro · abbina,frase,"Oppure, al tavolo sul telefono, tocca «Collega la TV» e scrivi questo codice.",,
@@ -1287,6 +1282,53 @@
 09-altre-schermate#475fbfbf,Altro · guardia,etichetta,Tocca a te,,compare 2 volte
 09-altre-schermate#ace4488a,Altro · guardia,etichetta,Partita in corso,,
 09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,
+09-altre-schermate#41b40979,Altro · guida,frase,"Il tavolo, con tutti i giocatori. Il nome d’oro è di chi deve giocare.",,
+09-altre-schermate#7cc49ceb,Altro · guida,frase,«Tocca a te» compare quando è il tuo turno.,,
+09-altre-schermate#20262b02,Altro · guida,frase,La tua carta. La vedi solo tu.,,
+09-altre-schermate#90e83041,Altro · guida,frase,I pulsanti con le mosse che puoi fare adesso.,,
+09-altre-schermate#cca25c52,Altro · guida,frase,La TV non compare quando tocco «Trasmetti»,,
+09-altre-schermate#3d36f719,Altro · guida,frase,"Controlla che il telefono e la TV siano sulla stessa rete Wi‑Fi e apri Desco con Chrome. Se la TV ha il browser, puoi aprire desco.games/tv e inquadrare il QR.",,Contiene uno spazio o un trattino che non va a capo
+09-altre-schermate#f8ac6571,Altro · guida,frase,La TV non ha il browser e non riceve la trasmissione,,
+09-altre-schermate#b4ef67a5,Altro · guida,frase,"Collega un computer alla TV con il cavo HDMI, apri Desco e tocca «Usa questo schermo come TV». Oppure giocate senza TV: il tavolo si vede su ogni telefono.",,
+09-altre-schermate#0340b4b1,Altro · guida,frase,Il telefono non legge il QR,,
+09-altre-schermate#fea374a3,Altro · guida,frase,"Pulisci la fotocamera e avvicinati alla TV. Se non basta, apri desco.games, tocca «Ho un codice» e scrivi le 5 lettere che vedi sulla TV.",,
+09-altre-schermate#a3078d88,Altro · guida,frase,Mi si è chiusa la pagina durante la partita,,
+09-altre-schermate#e7bf14a1,Altro · guida,frase,"Il posto resta tuo. Riapri desco.games sullo stesso telefono e tocca il nome del gioco in alto, oppure scrivi il codice del tavolo.",,
+09-altre-schermate#af84b308,Altro · guida,frase,Devo cambiare telefono a metà partita,,
+09-altre-schermate#241f8be0,Altro · guida,frase,"Tocca i tre puntini in alto e leggi il codice del posto, di 4 cifre. Chiudi Desco su questo telefono, entra al tavolo con l’altro e scrivi il codice.",,
+09-altre-schermate#ecf49cf7,Altro · guida,frase,La TV si è spenta o si è scollegata,,
+09-altre-schermate#0a260dad,Altro · guida,frase,"La partita continua sui telefoni. Quando la TV è di nuovo accesa, chi ha aperto il tavolo tocca «Ricollega».",,
+09-altre-schermate#f6eea5f2,Altro · guida,frase,Un giocatore se n’è andato,,
+09-altre-schermate#0f3640f3,Altro · guida,frase,"Nei giochi con il computer, dopo 3 minuti senza una mossa il computer gioca una volta al posto suo. Chi ha aperto il tavolo può anche fermare la partita dai tre puntini.",,
+09-altre-schermate#26a0bd69,Altro · guida,etichetta,La TV,,
+09-altre-schermate#5756e467,Altro · guida,etichetta,Collega la TV,,
+09-altre-schermate#d840e72e,Altro · guida,frase,Con un iPhone c’è anche AirPlay: la guida per la TV ti dice come si fa.,,
+09-altre-schermate#21f62754,Altro · guida,frase,Scegli un gioco sul telefono e tocca «Con gli amici». Si apre il tavolo.,,
+09-altre-schermate#3478cad4,Altro · guida,frase,Tocca «Collega la TV».,,
+09-altre-schermate#309eedd9,Altro · guida,frase,"Con Chromecast o Google TV tocca «Trasmetti» e scegli la TV dall’elenco. Con una TV Samsung, LG o una Fire TV Stick apri il browser della TV, scrivi <b>desco.games/tv</b> e inquadra il QR.",,"Lascia i segni fra < e > come sono (grassetto, a capo)"
+09-altre-schermate#e21708ba,Altro · guida,frase,Trova la strada per la tua TV,,
+09-altre-schermate#628705b0,Altro · guida,etichetta,Gli altri,,
+09-altre-schermate#c0439d14,Altro · guida,frase,Fai entrare gli altri,,
+09-altre-schermate#ecdd20fe,Altro · guida,frase,"Chi è con te apre la fotocamera del telefono e inquadra il QR che c’è sulla TV. Senza TV, il QR compare sul tuo telefono se tocchi «Invita».",,
+09-altre-schermate#db5c8016,Altro · guida,frase,Scrive il nome e tocca «Siediti».,,
+09-altre-schermate#2b6c604a,Altro · guida,frase,"A chi è lontano mandi il link: tocca «Invita», poi «Manda il link».",,
+09-altre-schermate#57307292,Altro · guida,etichetta,Il gioco,,
+09-altre-schermate#f0c7eacf,Altro · guida,etichetta,Scegli un gioco,,
+09-altre-schermate#fe0a1cbc,Altro · guida,frase,"Sotto ogni gioco leggi in quanti si gioca e quanto dura. In alto puoi vedere solo i giochi di Natale, quelli in due o quelli veloci.",,
+09-altre-schermate#9678c0c7,Altro · guida,frase,"Se non conosci le regole, apri la pagina del gioco e tocca «Fai un giro di prova»: ti spiega una mossa alla volta. Al tavolo puoi cambiare gioco prima di cominciare: tocca il suo nome in alto.",,
+09-altre-schermate#ed447531,Altro · guida,frase,Guarda tutti i giochi,,
+09-altre-schermate#45aa0332,Altro · guida,etichetta,Il telefono,,
+09-altre-schermate#82a1cabf,Altro · guida,frase,Usa il telefono come controller,,
+09-altre-schermate#1b2252be,Altro · guida,frase,"Le carte si giocano con il dito, toccandole o trascinandole. I pulsanti cambiano da gioco a gioco.",,
+09-altre-schermate#f204afcc,Altro · guida,etichetta,La partita,,
+09-altre-schermate#fcd1bd4f,Altro · guida,frase,Inizia e finisci una partita,,
+09-altre-schermate#02225f7e,Altro · guida,frase,"Chi ha aperto il tavolo è il capotavola. Quando ci siete tutti, tocca «Via!».",,
+09-altre-schermate#291bb755,Altro · guida,frase,Alla fine la TV mostra chi ha vinto. Il capotavola tocca «Ancora una» oppure «Cambia gioco».,,
+09-altre-schermate#764974a6,Altro · guida,frase,"Per smettere prima, tocca i tre puntini in alto e poi «Lascia la partita». Il capotavola può anche toccare «Interrompi la partita», che la ferma per tutti.",,
+09-altre-schermate#c8fd433a,Altro · guida,etichetta,Problemi,,
+09-altre-schermate#d2a9db12,Altro · guida,frase,Sulla TV c’è il tavolo che guardate tutti. Il telefono è il tuo controller: lì trovi le tue carte e fai le tue mosse.,,
+09-altre-schermate#d7b88f8c,Altro · guida,voce per lettore di schermo,Capitoli della guida,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#cac2e2f4,Altro · guida,titolo,Se qualcosa non va,,titolo: al massimo 3 parole | compare 2 volte
 09-altre-schermate#9e67d322,Altro · info,etichetta,Spiega: {1},,Lascia {1}: il programma ci mette un valore. {1} = di
 09-altre-schermate#85c0cbda,Altro · info,etichetta,Spiega,,
 09-altre-schermate#b50db27f,Altro · intro,etichetta,{1} giocatori,,Lascia {1}: il programma ci mette un valore. {1} = posti.length
@@ -1304,7 +1346,7 @@
 09-altre-schermate#6125bae0,Altro · lato,etichetta,Tutti i giochi,,compare 2 volte
 09-altre-schermate#20e93e91,Altro · lato,etichetta,Gioca sulla TV,,compare 3 volte
 09-altre-schermate#4ea83533,Altro · lato,etichetta,Leghe tra amici,,compare 2 volte
-09-altre-schermate#50cba09d,Altro · lato,etichetta,Come funziona,,compare 2 volte
+09-altre-schermate#4c235f2b,Altro · lato,etichetta,Guida,,compare 2 volte
 09-altre-schermate#0ce8b9a2,Altro · locandine,frase,Cucù!,,
 09-altre-schermate#99931d78,Altro · locandine,etichetta,castello,,
 09-altre-schermate#91b91719,Altro · locandine,etichetta,fenicottero,,
@@ -1351,6 +1393,37 @@
 09-altre-schermate#78269bfb,Altro · prova,etichetta,{1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.i + 1 · {2} = p.n"
 09-altre-schermate#3aff263a,Altro · prova,voce per lettore di schermo,Ricomincia il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#e99fbe4d,Altro · prova,voce per lettore di schermo,Chiudi il giro di prova,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#0d413a22,Altro · racconto,frase,Scegli un gioco sul telefono,,
+09-altre-schermate#377b2554,Altro · racconto,frase,Apri desco.games e tocca il gioco.,,
+09-altre-schermate#270af8e3,Altro · racconto,frase,Porta il tavolo sulla TV,,
+09-altre-schermate#05d49921,Altro · racconto,frase,Tocca «Collega la TV» e trasmetti. Oppure apri desco.games/tv sulla TV e inquadra il QR.,,
+09-altre-schermate#5af71ec2,Altro · racconto,frase,"Giocate, ognuno dal suo telefono",,
+09-altre-schermate#0e24f592,Altro · racconto,frase,"Gli altri entrano con il QR. Sulla TV c’è il tavolo, sul telefono le tue carte.",,
+09-altre-schermate#3589c023,Altro · racconto,etichetta,ragazza,,
+09-altre-schermate#f722f20f,Altro · racconto,etichetta,papa,,
+09-altre-schermate#4c6aab63,Altro · racconto,etichetta,bimbo,,
+09-altre-schermate#bac1105f,Altro · racconto,frase,Un gioco sul telefono,,
+09-altre-schermate#bef3de7b,Altro · racconto,frase,Ognuno guarda il suo schermo.,,
+09-altre-schermate#6a2f7224,Altro · racconto,etichetta,Una console,,
+09-altre-schermate#49b68927,Altro · racconto,frase,Servono la console e un controller a testa.,,
+09-altre-schermate#65cb8cc1,Altro · racconto,frase,Guardate tutti la TV e giocate con i telefoni che avete già.,,
+09-altre-schermate#d37f8472,Altro · racconto,frase,"Di carte, da tavolo e di Natale.",,
+09-altre-schermate#e686478f,Altro · racconto,etichetta,Fino a {1} persone,,Lascia {1}: il programma ci mette un valore. {1} = max
+09-altre-schermate#3faed153,Altro · racconto,frase,Alla Tombola e al Quiz delle feste.,,
+09-altre-schermate#ae06f921,Altro · racconto,etichetta,Niente da installare,,
+09-altre-schermate#c965df87,Altro · racconto,frase,Si gioca dal browser del telefono.,,
+09-altre-schermate#ac857c8d,Altro · racconto,frase,Le tue carte le vedi solo tu,,
+09-altre-schermate#a1e2ce5d,Altro · racconto,frase,Sulla TV restano coperte.,,
+09-altre-schermate#a61d4a1a,Altro · racconto,frase,Le regole si imparano giocando,,
+09-altre-schermate#c684a458,Altro · racconto,frase,Il giro di prova spiega una mossa alla volta.,,
+09-altre-schermate#20fd963a,Altro · racconto,frase,Anche chi è lontano,,
+09-altre-schermate#41bd55df,Altro · racconto,frase,Entra con il link che gli mandi.,,
+09-altre-schermate#2dcfdf5d,Altro · racconto,titolo,Perché Desco,,titolo: al massimo 3 parole
+09-altre-schermate#e35fe37d,Altro · racconto,frase,"Senza TV, intorno a un tavolo",,
+09-altre-schermate#a122885a,Altro · racconto,frase,Il tavolo si vede su ogni telefono.,,
+09-altre-schermate#10bcbf73,Altro · racconto,frase,Ognuno a casa sua,,
+09-altre-schermate#4ad6ea79,Altro · racconto,frase,Mandi il link e giocate insieme.,,
+09-altre-schermate#e0048ef6,Altro · racconto,titolo,Si gioca anche così,,titolo: al massimo 3 parole
 09-altre-schermate#7a41bc27,Altro · schermo-intero,etichetta,Schermo intero,,
 09-altre-schermate#66fdde0f,Altro · schermo-intero,frase,Esci dallo schermo intero,,
 09-altre-schermate#7e188db0,Altro · sulla-tv,frase,Apri il tavolo sul telefono,,
@@ -1381,7 +1454,6 @@
 09-altre-schermate#b7584daa,Altro · sulla-tv,frase,Usa questo schermo come TV,,
 09-altre-schermate#99ebdeb5,Altro · sulla-tv,etichetta,In tre passi,,
 09-altre-schermate#6741ee9e,Altro · sulla-tv,frase,Come si collega la tua TV,,
-09-altre-schermate#cac2e2f4,Altro · sulla-tv,frase,Se qualcosa non va,,
 09-altre-schermate#52d6dc1f,Altro · sulla-tv,frase,"Il tavolo sulla TV, le carte sul telefono. Ti spieghiamo come.",,
 09-altre-schermate#6c326dc0,Altro · termini,etichetta,19 dicembre 2026,,
 09-altre-schermate#4020a628,Altro · termini,titolo,Chi gestisce Desco,,titolo: al massimo 3 parole
@@ -1464,8 +1536,10 @@
 09-altre-schermate#79b34245,Altro · termini,frase,"Se non ci riusciamo e tu usi Desco come consumatore, il giudice è quello del luogo in cui vivi.",,
 09-altre-schermate#1afd65f4,Altro · termini,titolo,Contatti,,titolo: al massimo 3 parole
 09-altre-schermate#392c8c75,Altro · termini,frase,"Per domande, segnalazioni, richieste sui tuoi dati e problemi con l’account scrivi a privacy@desco.games.",,
-09-altre-schermate#55ca1885,Altro · titoli,frase,"Desco · Giochi di Natale e di carte, in famiglia e con gli amici",,
-09-altre-schermate#e0c9d7c9,Altro · titoli,frase,"Tombola, Cucù, Mercante in fiera e altri giochi di Natale e di carte, dal browser. Ognuno gioca dal suo telefono e il tavolo è sulla TV.",,
+09-altre-schermate#6a681566,Altro · titoli,frase,"Desco · La TV diventa il tavolo da gioco, il telefono il controller",,
+09-altre-schermate#856236fa,Altro · titoli,frase,"Tombola, Cucù, Briscola, Scopa e altri giochi di Natale, di carte e da tavolo. Il tavolo è sulla TV e ognuno gioca dal suo telefono, senza installare niente.",,
+09-altre-schermate#48afca27,Altro · titoli,frase,Guida: come si gioca sulla TV con il telefono · Desco,,
+09-altre-schermate#f9e10eaa,Altro · titoli,frase,"Come collegare Desco alla TV, invitare gli altri, scegliere un gioco e usare il telefono come controller, un passo alla volta.",,
 09-altre-schermate#31e634ba,Altro · titoli,frase,Giochi di Natale da fare in famiglia e con gli amici · Desco,,
 09-altre-schermate#cc11728b,Altro · titoli,frase,"{1} giochi delle feste, dalla Tombola al Cavadduzzu siciliano. Ognuno gioca dal suo telefono, il tavolo è sulla TV e si gioca anche a distanza.",,Lascia {1}: il programma ci mette un valore. {1} = giochiDi('natale').filter((g) => g.stato === 'gioca').length
 09-altre-schermate#eb662e87,Altro · titoli,etichetta,{1} online · Desco,,Lascia {1}: il programma ci mette un valore. {1} = g.name

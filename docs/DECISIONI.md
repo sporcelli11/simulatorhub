@@ -683,3 +683,16 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Un'azione principale per schermata**: nella testata «Gioca a Tombola», o il gioco che quella persona gioca di più.
 - **Si dice prima che per aprire un tavolo con gli amici serve un account** (G26 non cambia): nel foglio «Con gli amici» e
   sotto i tre passi, solo a chi non è entrato.
+
+## G33 · 22/12/2026 · Desco si presenta da solo (fatto sul ramo, in attesa del sì di Sergio)
+
+- **Da dove viene**: Sergio, 22/12: «Desco deve sapersi raccontare da solo». Analisi, testi e ordine dell'Inizio:
+  `docs/gaming-hub/presentazione.md`.
+- **La testata dice che cos'è Desco**, non quale stagione è: «La TV diventa il tavolo da gioco». Nelle feste il Natale resta
+  nel colore, nelle luci, nel pulsante «Gioca a Tombola» e nella prima fila (G32 vale ancora: i giochi di Natale vengono
+  prima degli altri).
+- **Si parte dal telefono**: molte TV non hanno un browser. Nessun testo dice che si comincia sempre dal QR sulla TV.
+- **Il confronto è con il telefono da soli e con la console**, senza nomi di prodotti e senza promesse. I numeri vengono dal
+  catalogo.
+- **Schermate vere, persone disegnate**: ogni telefono mostra la schermata di chi lo tiene. Niente fotografie finte.
+- **La guida è una sola** (`#/come`, `desco.games/guida`) e i nomi dei pulsanti che cita sono controllati da una prova.
