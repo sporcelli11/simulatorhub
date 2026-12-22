@@ -12,7 +12,7 @@ Ogni riga: che cosa, da che cosa dipende, quando è finita. Le decisioni con i m
 | 5 | Gli altri dieci giochi, uno specialista per gioco, solo nei propri file | 1, 3 | criteri del rapporto di ogni gioco, sezione «Realizzato» | fatto |
 | 6 | Voce della Tombola, prove e strumenti comuni | 5 | la TV dice numero, figura e premio una volta | fatto |
 | 7 | Revisione indipendente: regole e privacy; esperienza nel browser | 4, 5 | nessun difetto P0 o P1 aperto (`qa.md`) | fatto |
-| 8 | Prove complete, build, testi estratti | 7 | tutto verde | da fare |
+| 8 | Prove complete, build, testi estratti | 7 | tutto verde | fatto (`rapporto.md` G) |
 | 9 | Pubblicazione | 8 e il sì di Sergio con le schermate | sito aggiornato, `main` allineato | aspetta Sergio |
 
 **Regola di lavoro usata**: un file lo tocca un agente solo; i file comuni li cambia solo il responsabile, su richiesta.

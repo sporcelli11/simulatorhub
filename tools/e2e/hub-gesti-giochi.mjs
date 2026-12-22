@@ -509,12 +509,16 @@ async function partita(game, modo){
       const m = cfg.scegli?.(possibili, rnd, anna.st) || tra[Math.floor(rnd() * tra.length)];
       p.ultima = m;
       const prima = p.mandate.length;
+      // la stessa mossa di un attimo fa: entro 450 ms il telefono la prende per un doppio tocco (main.js, doppione)
+      if (prima && stessa(p.mandate[prima - 1], m)) await sleep(500);
       // G3: lo stato di Anna prima della mossa (la mossa non toglie per forza una carta dalla mano)
       const n0 = anna.n;
       try {
       if (cfg.altrui && gesto(m)) await p.locator('.tel [data-play="mie"][aria-pressed="false"]').click({ timeout: 500 }).catch(() => {});   // le mie figure stanno sotto «Le tue»
       if (!gesto(m)){
         // offrire per la figura di un altro (il Mercante, 22/12): si apre «Degli altri», si tocca la figura, poi il prezzo
+        // con un'offerta da decidere «Compra» non sta sotto «Le tue»: si compra da «Degli altri»
+        if (m.type === 'compra' && !await p.locator(cfg.pulsante(m)).count()) await p.locator(`.tel [data-play="${cfg.altrui}"]`).click({ timeout: 3000 }).catch(() => {});
         if (m.type === 'chiedi') for (const k of [cfg.altrui, m.card]) if (!await p.locator(cfg.pulsante(m)).count()) await p.locator(`.tel [data-play="${k}"]`).first().click({ timeout: cfg.insieme ? 3000 : 15000 });
         await p.locator(cfg.pulsante(m)).first().click({ timeout: cfg.insieme ? 3000 : 15000 });
         conti.pulsanti++;

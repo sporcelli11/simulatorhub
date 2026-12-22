@@ -48,7 +48,22 @@ senza librerie nuove, con «meno movimento» rispettato. Da fare: suoni sulla TV
 Lo cura l'altro gruppo. Dopo la pubblicazione vanno rifatti i video di Tombola, Cavadduzzu e Cucù, che mostrano le schermate vecchie.
 
 ## G. Prove
-@@PROVE@@
+Tutto in sviluppo (L0 e L1), sulla versione finale del 22/12:
+
+| Prova | Esito |
+|---|---|
+| `npm test` | 2186 prove: 2184 verdi, 0 rosse, 1 saltata, 1 «da fare», 97 secondi |
+| `npm run build` | riuscita |
+| `hub-giochi` (partita intera con TV, telefoni e computer) | 12 giochi, 0 errori; rifatta dopo le ultime correzioni per Cucù, Tombola, Mercante, Sette e mezzo, Trentuno e Quiz |
+| `hub-prova` (giro di prova su telefono, telefono piccolo e computer) | 11 giochi di Natale, 0 errori |
+| `hub-partita` (parole, misure, contrasti, sovrapposizioni, fine partita) | 1014 controlli verdi, 0 rossi |
+| `hub-gesti-giochi` (solo toccando e solo trascinando) | tutti i giochi della prova finiscono la partita |
+| Leghe, tavolo, trasmissione, rete, uscita, sostituto, sigillo, consenso | verdi |
+| Privacy, due revisioni indipendenti | 777 partite, 457.894 viste, nessuna carta altrui; 717.292 vite o rientri chiesti da chi non può, 0 accettati |
+| Fluidità con il processore rallentato di quattro volte | Cucù sulla TV 57 fotogrammi al secondo; un tocco risponde in 84 ms |
+
+Le prove nel browser hanno trovato gli ultimi difetti veri, chiusi oggi: il trascinamento del Cucù (D23) e l'acquisto sbagliato
+nel Mercante (D26). Elenco completo in `qa.md`.
 
 Lint e controllo dei tipi: il progetto non li ha. Al loro posto c'è il controllo della sintassi di tutti i sorgenti (verde).
 

@@ -216,7 +216,8 @@ Le decisioni di `../decisioni.md` valgono più del rapporto qui sopra. File: `ga
 - **MER-3, il ritmo.** Una carta esce ogni 5 secondi, le ultime cinque ogni 10. In mezzo ci sono due pause di 25 secondi con
   l'orologio, per vendere e comprare. L'opzione «Poche a testa, il resto all'asta» è **spenta**: 3 carte in tre, 2 in
   quattro o cinque, 1 da sei in su.
-- **MER-4, il mercato.** Sul telefono ci sono «Le tue» e «Degli altri». «Compra» sta sopra le proprie carte. A chi ha una
+- **MER-4, il mercato.** Sul telefono ci sono «Le tue» e «Degli altri». «Compra» sta sopra le proprie carte. È una fila sola che
+  scorre di lato e, quando c'è un'offerta da decidere, aspetta: prima si risponde (in «Degli altri» si compra sempre). A chi ha una
   figura si offrono 2, 5, 10, 20 o 30 gettoni: lui sceglie «Vendi» o «Tieni».
 - **MER-5, i premi.** Si aprono uno alla volta, dall'ultimo al primo. Anche il primo si apre sulla TV,
   che prima passava senza farsi vedere.

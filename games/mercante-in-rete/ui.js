@@ -227,7 +227,9 @@ export default {
     if (!p || !v || v.last?.type !== 'premio' || !['premi', 'finale'].includes(v.phase) || p.phase !== 'premi' || !(durata('--dur-3') > 0)) return [{ state: next, ms: 0 }];
     const index = v.last.index;
     if (p.prizes[index]?.open || !v.prizes[index]?.open) return [{ state: next, ms: 0 }];
-    return [{ state: { ...next, legal: [], view: { ...p, apre: index } }, ms: APRE_MS }, { state: next, ms: 0 }];
+    // mentre il pacchetto trema si compra e si vende ancora: le mosse sono quelle di prima, e la figura scelta resta scelta
+    const legal = (prev.legal || []).filter((a) => a.type !== 'scopri');
+    return [{ state: { ...next, legal, view: { ...p, apre: index } }, ms: APRE_MS }, { state: next, ms: 0 }];
   },
 
   /** Il momento della TV: che cosa si aspetta. Chi offre di più e chi perde lo dice il centro, in grande. */
@@ -361,8 +363,9 @@ export default {
       const quante = v.hands[seat].length + v.lost[seat].length + v.prizes.filter((p) => p.seat === seat).length;
       const grid = live || gone || won || banco ? `<div class="mr-mie${quante <= 6 && quante !== 4 ? ' mr-poche' : ''}"${banco ? ` data-drop="${MANO}"` : ''}>${won}${live}${gone}</div>` : '<p class="mr-piccolo">Nessuna carta</p>';
       // il banco (o, scelta la carta, i prezzi) sta fuori dalle carte che scorrono: si vede sempre (04/12). «Compra» sta
-      // sopra le tue carte: sotto, con 13 figure in mano, nessuno la trovava (MER-4)
-      sopra = sell || banco; dentro = `${mercato(st, true)}${grid}`;
+      // sopra le tue carte: sotto, con 13 figure in mano, nessuno la trovava (MER-4). Con un'offerta da decidere
+      // non c'è: prima si risponde, e le tue figure restano in vista (in «Degli altri» si compra sempre)
+      sopra = sell || banco; dentro = `${proposte ? '' : mercato(st, true)}${grid}`;
     }
     return `${momento(hint, { turno: go })}${buttons}${proposte}${/mr-vendi/.test(sopra) ? '' : attesa}${schede}${sopra}
       <div class="mano-scorre">${dentro}</div>${azioni([])}`;
