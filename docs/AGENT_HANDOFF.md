@@ -3275,4 +3275,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Profilo, Entra e Classifiche in un pannello al centro sul computer; mazzi leggibili; icona del computer in «Questo
   computer». Tabella in `docs/gaming-hub/sito-natale.md` §I. Sull'Inizio, nelle feste,
   il pulsante grande è «Gioca ora» e scende alla lista (richiesta di Sergio delle 19:02 UTC); sotto i primi quattro giochi c'è
-  «Altri 7 giochi di Natale». Non provato su telefoni, TV e iPhone veri.
+  «Altri 7 giochi di Natale». Corretto anche il giro di prova del Burraco sul telefono, fermo al passo 3 sul sito
+  pubblicato (il riquadro copriva le carte perché tutto il tavolo è un punto da toccare: `prova.js`). Rifatte le schermate
+  della guida (`foto-racconto.mjs`). Non provato su telefoni, TV e iPhone veri.

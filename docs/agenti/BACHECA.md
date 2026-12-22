@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 218 messaggi. L'ultimo è del 2026-12-22 19:40.
+> 219 messaggi. L'ultimo è del 2026-12-22 20:18.
 
 ## Da leggere subito
 
@@ -26,7 +26,6 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · in-corso
 - [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · in-corso
 
 ## Problemi aperti
@@ -114,8 +113,9 @@
 
 ## Ultimi messaggi
 
+- [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
 - [Desco si racconta da solo: Inizio, guida e anteprima nuovi, sul ramo](messaggi/2026-12/20261222-1940-creativo-22-12-desco-si-racconta-da-solo-inizio-guida-e.md) · creativo-22-12 · 2026-12-22 19:40 · frontend, ux-ui, testi · completato
-- [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · in-corso
+- [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · completato
 - [Gioca sulla TV pronto sul ramo di lavoro, in attesa del sì di Sergio](messaggi/2026-12/20261222-1850-collega-tv-cast-gioca-sulla-tv-pronto-sul-ramo-di-lavoro.md) · collega-tv-cast · 2026-12-22 18:50 · frontend · completato
 - [Sito senza grafica durante una pubblicazione: riparato e pubblicato (a39af81)](messaggi/2026-12/20261222-1841-rinnovo-natale-sito-senza-grafica-durante-una-pubblicaz.md) · rinnovo-natale · 2026-12-22 18:41 · frontend · completato
 - [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · in-corso
@@ -143,8 +143,7 @@
 - [Console, fasi 8 e 9: contenuti (annuncio e immagini) e valute](messaggi/2026-12/20261220-0201-backoffice-console-fasi-8-e-9-contenuti-annuncio-e.md) · backoffice · 2026-12-20 02:01 · backend · completato
 - [Console, fase 7: errori del server, delle pagine e richieste lente](messaggi/2026-12/20261220-0133-backoffice-console-fase-7-errori-del-server-delle-p.md) · backoffice · 2026-12-20 01:33 · backend · completato
 - [Desco sul computer: menu fisso a sinistra pubblicato (G30)](messaggi/2026-12/20261220-0131-desktop-b-desco-sul-computer-menu-fisso-a-sinistra.md) · desktop-b · 2026-12-20 01:31 · frontend, ux-ui · completato
-- [Fase 6 del backoffice: manutenzione, avviso, registrazioni, stato dei servizi (pubblicata)](messaggi/2026-12/20261220-0124-backoffice-fase-6-del-backoffice-manutenzione-avvis.md) · backoffice · 2026-12-20 01:24 · backend, frontend, database · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 218 messaggi
+- [2026-12](messaggi/2026-12/) · 219 messaggi

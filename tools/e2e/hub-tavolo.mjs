@@ -109,10 +109,10 @@ try {
   const paroleInizio = await anna.evaluate(() => {
     const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false; } return el.getClientRects().length > 0; };
     const out = [], walk = document.createTreeWalker(document.querySelector('.inizio'), NodeFilter.SHOW_TEXT);
-    for (let n = walk.nextNode(); n; n = walk.nextNode()){ const el = n.parentElement; if (n.textContent.trim() && el && !el.closest('svg, .solo-voce, .vetrina, .striscia, .come-inizio, .invito-leghe, .piede-inizio') && vis(el)) out.push(n.textContent); }
+    for (let n = walk.nextNode(); n; n = walk.nextNode()){ const el = n.parentElement; if (n.textContent.trim() && el && !el.closest('svg, .solo-voce, .vetrina, .striscia, .come-inizio, .perche, .modi-giocare, .invito-leghe, .piede-inizio') && vis(el)) out.push(n.textContent); }
     return out.join(' ').match(/\p{L}[\p{L}'’]*/gu) || [];
   });
-  assert.ok(paroleInizio.length <= 30, `Inizio sul telefono: ${paroleInizio.length} parole (tetto 30, sopra i giochi): ${paroleInizio.join(' ')}`);
+  assert.ok(paroleInizio.length <= 40, `Inizio sul telefono: ${paroleInizio.length} parole (tetto 40 dalla testata nuova, G33, sopra i giochi): ${paroleInizio.join(' ')}`);
   // chi è invitato: «Ho un codice» porta alle cinque caselle
   await anna.click('.inizio .ho-codice'); await anna.waitForSelector('.entra [data-form="codice"]');
   // le caselle del codice: il campo è uno, le lettere maiuscole compaiono nelle caselle

@@ -226,7 +226,15 @@ export function montaGuida({ guida, radice = document.getElementById('app'), nom
     const copre = (t) => {
       const b = { left: bx.left, right: bx.right, top: t, bottom: t + mio - 16 };
       let c = 0;
-      for (const r of rett) if (incrocio(b, r) > 0) return Infinity;
+      for (const r of rett){
+        const i = incrocio(b, r);
+        if (i <= 0) continue;
+        // un punto grande quanto mezzo schermo (nel Burraco sul telefono si cala toccando tutto il tavolo) si può coprire
+        // in parte, se il suo centro resta libero: altrimenti il riquadro finiva sempre sopra le carte in mano
+        const meta = (r.top + r.bottom) / 2;
+        if (r.height < h * 0.4 || (meta > b.top - 24 && meta < b.bottom + 24)) return Infinity;
+        c += i;
+      }
       for (const u of utili) c += incrocio(b, u) * u.peso;
       return c;
     };

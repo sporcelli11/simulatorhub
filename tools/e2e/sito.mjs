@@ -48,7 +48,9 @@ try {
   await passo('tutti i collegamenti di tutte le pagine portano a una pagina vera', async () => {
     const trovati = new Set();
     await a(pagine, 4, async (dove) => { const p = await persona(); await vai(p, dove); for (const h of await p.$$eval('a[href]', (l) => l.map((x) => x.getAttribute('href')))) trovati.add(h); await p.context().close(); });
-    const interni = [...trovati].filter((h) => !/^(https?|mailto):/.test(h));
+    // «Gioca ora» e «Altri giochi di Natale» (data-salta) restano sull'Inizio: la sezione deve esserci
+    const salti = [...trovati].filter((h) => /^#[^/]/.test(h)); { const p = await persona(); await vai(p, '/'); for (const h of salti) assert.ok(await p.locator(h).count(), `${h}: la sezione non c'è`); await p.context().close(); }
+    const interni = [...trovati].filter((h) => !salti.includes(h)).filter((h) => !/^(https?|mailto):/.test(h));
     await a(interni, 4, async (h) => {
       const p = await persona(); await vai(p, h.startsWith('#') ? `/${h}` : h);
       assert.ok(h === '#/' || !(await p.locator('.pagina.inizio').count()), `${h} finisce sull'Inizio: la pagina non c'è`);
