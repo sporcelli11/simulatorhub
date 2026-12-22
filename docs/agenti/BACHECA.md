@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 207 messaggi. L'ultimo è del 2026-12-22 18:50.
+> 208 messaggi. L'ultimo è del 2026-12-22 20:01.
 
 ## Da leggere subito
 
@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -112,8 +112,9 @@
 
 ## Ultimi messaggi
 
+- [Gioca sulla TV pubblicato e provato con i motori delle TV sul sito vero](messaggi/2026-12/20261222-2001-collega-tv-cast-gioca-sulla-tv-pubblicato-e-provato-con.md) · collega-tv-cast · 2026-12-22 20:01 · frontend · completato
 - [Gioca sulla TV pronto sul ramo di lavoro, in attesa del sì di Sergio](messaggi/2026-12/20261222-1850-collega-tv-cast-gioca-sulla-tv-pronto-sul-ramo-di-lavoro.md) · collega-tv-cast · 2026-12-22 18:50 · frontend · completato
-- [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · in-corso
+- [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · completato
 - [Pubblicati il sito con i giochi di Natale e gli 11 giochi rinnovati](messaggi/2026-12/20261222-1813-rinnovo-natale-pubblicati-il-sito-con-i-giochi-di-natal.md) · rinnovo-natale · 2026-12-22 18:13 · frontend · completato
 - [desco.games: i giochi di Natale in prima pagina, un indirizzo per gioco (sul ramo, da pubblicare)](messaggi/2026-12/20261222-1748-rinnovo-natale-desco-games-i-giochi-di-natale-in-prima.md) · rinnovo-natale · 2026-12-22 17:48 · frontend · completato
 - [desco.games: i giochi di Natale in homepage, indirizzi dei giochi, SEO](messaggi/2026-12/20261222-1659-rinnovo-natale-desco-games-i-giochi-di-natale-in-homepa.md) · rinnovo-natale · 2026-12-22 16:59 · frontend · completato
@@ -141,8 +142,7 @@
 - [Fase 3 del backoffice: gestione dei giochi dalla console](messaggi/2026-12/20261219-2347-backoffice-fase-3-del-backoffice-gestione-dei-gioch.md) · backoffice · 2026-12-19 23:47 · backend, frontend · completato
 - [Pubblicate le arene di Natale e la nuova TV della Tombola (tabellone luminoso, senza striscia)](messaggi/2026-12/20261219-2256-tombole-regionali-pubblicate-le-arene-di-natale-e-la-nuova.md) · tombole-regionali · 2026-12-19 22:56 · gioco · completato
 - [Film 1 rifatto dalle scene salvate](messaggi/2026-12/20261219-2246-ripresa-19-12-film-1-rifatto-dalle-scene-salvate.md) · ripresa-19-12 · 2026-12-19 22:46 · documenti · completato
-- [Le prime tre arene di Natale: salotto della Tombola, camino del Cucù, ippodromo del Cavadduzzu](messaggi/2026-12/20261219-2158-tombole-regionali-le-prime-tre-arene-di-natale-salotto-del.md) · tombole-regionali · 2026-12-19 21:58 · gioco · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 207 messaggi
+- [2026-12](messaggi/2026-12/) · 208 messaggi

@@ -44,19 +44,53 @@ proprietà CSS: in pratica **Chromium 85 o più nuovo** (con le aggiunte di `bro
 | Dispositivo | Strada | Motore | Pagina TV | QR e abbinamento | Partita e animazioni | Ricollegamento | Stato |
 |---|---|---|---|---|---|---|---|
 | Chrome sul computer + HDMI | browser o Presentation API | Chromium recente | S | S | S | S | [S] tutto, L1 |
-| Samsung Tizen 2024-2026 | browser «Internet» | M108-M130 [fonte 1] | S (UA Tizen) | S | DP | DP | [T] |
-| Samsung Tizen 2023 | browser «Internet» | M94 [fonte 1] | S (UA Tizen 7) | S | DP | DP | [T]; prova con `TV_CHROMIUM` possibile |
-| Samsung Tizen 2022 | browser «Internet» | M85 [fonte 1] | DP | DP | DP | DP | [T] al limite |
+| Samsung Tizen 2024-2026 | browser «Internet» | M108-M130 [fonte 1] | S | S | S | S (108) | [S] motore 108 sul sito vero (§4b) |
+| Samsung Tizen 2023 | browser «Internet» | M94 [fonte 1] | S | S | S | DP | [S] motore 94 sul sito vero, anche col QR |
+| Samsung Tizen 2022 | browser «Internet» | M85 [fonte 1] | S | S | S | DP | [S] motore 85 sul sito vero |
 | Samsung UE32J6300 (2015) | browser | vecchio | — | — | — | — | non funziona: serve Chromecast, Fire TV o computer |
-| LG webOS 22-26 | «Web Browser» | Chromium 87-132 [fonte 2] | DP | DP | DP | DP | [T] |
+| LG webOS 22-26 | «Web Browser» | Chromium 87-132 [fonte 2] | S | S | S | DP | [S] motore 87 sul sito vero |
 | LG webOS 6 (2021) e prima | «Web Browser» | Chromium 79 e prima | — | — | — | — | [T] non funziona |
-| Fire TV Stick | Silk (Chromium, aggiornato) [fonte 3] | recente | DP | DP | DP | DP | [T]; Silk non sempre preinstallato |
+| Fire TV Stick | Silk (Chromium, aggiornato) [fonte 3] | recente | S | S | S | DP | [S] motore 120 sul sito vero; Silk non sempre preinstallato |
 | Chromecast con Google TV, Google TV Streamer | Cast (ricevitore Desco) | Chromium 90 sul Chromecast | DP | non serve | DP | DP | [T]; serve il ricevitore pubblicato |
 | TV Android (Sony, Philips, TCL, Hisense Android) | Cast integrato | — | DP | non serve | DP | DP | [T]; di solito nessun browser |
 | Hisense VIDAA | browser (Blink) [fonte 4] | versione non pubblicata | DP | DP | DP | DP | [DP] |
 | Apple TV, TV con AirPlay | AirPlay dall'iPhone (duplica lo schermo) | — | — | non serve | DP | DP | [T]; sull'iPhone si vede il tavolo, non la mano |
 | Xbox (Edge) | browser | Chromium recente | DP | DP | DP | DP | [T] |
 | Roku, TV senza browser | nessuna | — | — | — | — | — | non funziona da sola: Chromecast, Fire TV o computer |
+
+## 4b. Prove con i motori delle TV sul sito vero (22/12/2026 sera, richiesta di Sergio «go all out»)
+
+Livello: L1+ (motore e firma della TV, non la TV). Ogni Chromium viene dagli archivi dei build
+(`storage.googleapis.com/chromium-browser-snapshots`, Linux_x64: 433017 = 56, 508578 = 63, 576753 = 69, 665006 = 76,
+706915 = 79, 782797 = 85, 812859 = 87, 911494 = 94, 1058929 = 108, 1217362 = 120); il 56 e il 63 chiedono
+`libgconf-2-4` (archivio di Ubuntu jammy) e `libgtk2.0-0t64`. La TV apre **https://desco.games/tv** con la firma della
+sua marca; il telefono (Chromium recente come Pixel 7) apre un tavolo contro il computer, «Collega la TV», scrive il
+codice; poi «Via!» e 3 carte. Strumento: `tools/e2e/tv-sito-vero.mjs` (con `QR=1` il telefono legge il QR della
+schermata della TV con jsQR e apre quell'indirizzo). Schermate: `/mnt/project-files/gioca-sulla-tv/prove-emulatori/`.
+
+| Motore (TV) | Pagina TV, QR, codice | QR letto | Collegamento col codice | La TV segue la partita | Errori |
+|---|---|---|---|---|---|
+| Chromium 56, 63, 69, 76, 79 (Samsung 2018-2021, LG 2021) | «Browser troppo vecchio» | — | — | — | — |
+| Chromium 85 (Samsung 2022) | sì, codice in 1,3 s | sì | sì, 9 s | sì | nessuno |
+| Chromium 87 (LG 2022) | sì | sì | sì | sì | nessuno |
+| Chromium 94 (Samsung 2023) | sì | sì, e col QR: tavolo sulla TV in 11 s | sì | sì | nessuno |
+| Chromium 108 (Samsung 2024) | sì | sì | sì | sì | nessuno |
+| Chromium 120 (Fire TV, Silk) | sì | sì | sì | sì | nessuno |
+
+Partite intere in locale (`hub-giochi.mjs briscola scopa` con `TV_CHROMIUM`): verdi con 85, 87, 108, 120 (94 già prima).
+Rete (`hub-rete.mjs`): verde con 108; con 85 la prova non riesce a tenere la TV senza rete (il `setOffline` del
+protocollo vecchio non ferma il WebSocket), quindi non dice niente sulla TV: da rifare su una TV vera.
+TV del 2021 (Chromium 76-79): con il build per `chrome76` e senza il controllo della sintassi la Briscola gira sulla TV
+in Chromium 79 (manca solo lo spazio `gap` dei flex, Chromium 84): proposta a Sergio, non fatta.
+Vista del telefono sul sito vero: iPhone 13 (Chromium con firma e schermo dell'iPhone, senza Presentation API come
+Safari) mostra «AirPlay» con «Mostra il tavolo» e «TV con il browser»; Pixel 7 mostra «Trasmetti» e «TV con il browser».
+
+Non si può simulare qui: il ricevitore Cast (lo script di Google viene da gstatic.com, che la rete di queste prove non
+raggiunge, e la ricerca dei Chromecast vuole un apparecchio nella stessa rete); AirPlay (protocollo del sistema di
+Apple, solo tra apparecchi Apple veri); i telecomandi; la potenza vera dei processori delle TV.
+Servizi con TV vere da remoto: Samsung Remote Test Lab (TV Samsung vere, gratis con un account Samsung Developer),
+Muvi Remote TV Lab (Samsung, LG, Fire TV, Android TV: 29 dollari l'ora, almeno 10 ore), Suitest (fino a circa
+1.673 euro al mese). BrowserStack e TestMu AI non hanno Tizen e webOS.
 
 ## 5. Da provare (L2, con Sergio)
 
