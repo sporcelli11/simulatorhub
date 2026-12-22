@@ -314,8 +314,9 @@ una carta alla volta e tutti guardano la stessa. Undercover: chi è eliminato, d
   chi ospita il tavolo. Ogni passo ha il suo tempo e ogni rientro resta scritto (chi, da chi, chi ha deciso). Nessuno può
   spostare una vita in un altro modo. **Una fonte** dice che il mazziere fa da arbitro: i tempi e il limite sono nostri.
 - **Pari all'ultima vita**: quattro soluzioni documentate; «rientrano tutti» una volta sola per partita (scelta nostra).
+- **Gli ultimi due**: le due pedine crescono e chi è fuori si abbassa di luce (solo grafica).
 - **Il pronostico di chi è fuori**: idea nostra, dichiarata come tale nella guida. Non sposta vite.
-- **Non fatto**: Mamone dichiarato (bluff) e duello finale, rimandati (`../decisioni.md`). Un rientro di un solo eliminato
+- **Non fatto**: il Mamone dichiarato (bluff) e il mazziere che bussa, rimandati (`../decisioni.md`). Un rientro di un solo eliminato
   per pari con il cartaro (la «Situazione 1» del brief) non ha nessuna fonte: non c'è, e non lo abbiamo inventato.
 - **Prove**: `test/games/cucu.test.mjs`, `test/hub/gesti-giochi.test.mjs`, `test/table/orologio.test.mjs`; partite vere nel
   browser con 5 e 10 posti. **Non provato** su telefoni, TV e iPhone veri.

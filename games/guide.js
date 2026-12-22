@@ -841,7 +841,7 @@ export const GUIDE = Object.freeze({
     esempio: { riga: 'Fai tre caselle fino alla 63, poi due indietro.',
       carte: [{ chi: 'Sei alla', segni: ['60'] }, { chi: 'Fai', segni: ['5'] }, { chi: 'Ti fermi alla', segni: [{ t: '61', on: true }] }] },
     breve: [
-      { ico: 'dado', testo: 'Dal via, a turno, si lanciano due dadi e si avanza della somma.' },
+      { ico: 'dado', testo: 'A turno si lanciano due dadi e si avanza della somma.' },
       { ico: 'avanti', testo: 'Chi arriva su un’oca avanza ancora dello stesso tiro.' },
       { ico: 'ferma', testo: 'Le altre caselle disegnate spostano o fermano la pedina.' },
       { ico: 'traguardo', testo: 'Vince chi arriva per primo alla 63.' },
