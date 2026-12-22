@@ -3317,3 +3317,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - Passo 163 (22/12, notte). **I pezzi di PartyDuels con l'aspetto nuovo del sito** (segnalati dal thread che l'ha pubblicato): rifatti N1, N2, N8, tre tavole dei
   caroselli e tre storie; gli altri mostrano solo la partita, uguale a prima. `registra.mjs` ha l'opzione `GIORNO` (le pagine come in un altro giorno). Il
   registratore apre `dist/`: prima si rifà la build, se no gira il sito vecchio. Niente è pubblicato e l'app non cambia.
+
+- Passo 164 (22/12, notte). **Uno zip per canale social** (richiesta di Sergio): Instagram e Facebook 40 uscite, TikTok 25, YouTube 18,
+  dal 23/12 al 19/1, in `/mnt/project-files/campagna/zip-social-22-12/`. Ogni uscita ha i file nel formato del canale e il testo da
+  copiare; ogni zip ha calendario e immagini del profilo. Strumenti: `pacchetto.py` e `calendario.mjs` in `tools/campagna/nativo/`.
+  Testi nuovi, non ancora letti da LEG: titoli per YouTube e hashtag di R1-R10 e C1-C3. Non verificati: gli adesivi delle storie su
+  Facebook, i limiti di ogni app al caricamento, «destinato ai bambini» su YouTube. Niente è pubblicato.

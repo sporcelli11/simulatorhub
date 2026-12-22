@@ -107,3 +107,14 @@ Un Reel nuovo si fa così: testo in `voci/`, ore finte, scene legate alle parole
 - Prima di dare un video: foglio di fotogrammi, controllo dei nomi vietati (Sette e mezzo, Mercante in fiera), volume con
   `ffmpeg -af ebur128`. L'audio va anche ascoltato da una persona.
 - `copioni/schermate.mjs`, `regole-di-casa.mjs` e `da-solo.mjs` rifanno le schermate dei caroselli (`reg/sch`, `reg/reg`, `reg/solo`).
+
+## Gli zip per canale
+
+```sh
+python3 tools/campagna/nativo/pacchetto.py <cartella>   # una cartella per canale: file nel formato giusto, testo.txt, LEGGIMI
+node tools/campagna/nativo/calendario.mjs <cartella>    # calendario.pdf in ogni cartella e un'immagine per canale
+(cd <cartella> && zip -r -0 Desco-Instagram.zip Desco-Instagram)   # e così gli altri tre
+```
+
+Consegna: `/mnt/project-files/campagna/zip-social-22-12/`. I caroselli per TikTok diventano 9:16; N3b (il finale di N3, 20 s) si taglia qui.
+Dopo aver cambiato un pezzo, un testo o una data si rifanno tutti e quattro.
