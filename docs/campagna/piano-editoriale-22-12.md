@@ -52,9 +52,9 @@ veri dopo il 28/12. Gli stessi Reel vanno su TikTok lo stesso giorno, senza stor
 | gio 24/12 | 12:30 | Reel | **R2 Quiz del capitone** | far partecipare | S1 quiz del capitone (mattina) |
 | ven 25/12 | 17:30 | Reel | **R3 Tombola «Scegli un numero»** | far partecipare | S2 come si chiamano i numeri |
 | sab 26/12 | 18:30 | Reel | R4 «Scegli un cavallo» (Cavadduzzu) | far conoscere | S4 per quale cavallo tifi |
-| dom 27/12 | 18:30 | Reel | **R5 «A Natale ha vinto Nonno»** (leghe) | mostrare il valore | S7 la lega |
+| dom 27/12 | 13:30 | Carosello | **C1 «Da voi come si gioca?»** | far partecipare | S6 la regola di casa tua |
 | lun 28/12 | 18:30 | Reel | R6 Cucù «Lei non lo sapeva» | spiegare | S3 sto o cambio |
-| mar 29/12 | 13:30 | Carosello | **C1 «Da voi come si gioca?»** | far partecipare | S6 la regola di casa tua |
+| mar 29/12 | 18:30 | Reel | **R5 «A Natale ha vinto Nonno»** (leghe): racconta una partita del 28, quindi non esce prima | mostrare il valore | S7 la lega |
 | mer 30/12 | 18:30 | Reel | **R7 «Non rispondere al Nonno»** (gioco del morto) | far conoscere | S5 chi è fuori può parlare |
 | gio 31/12 | 12:30 | Reel | R8 Quiz dell'uva | far partecipare | S8 quanti chicchi |
 | ven 1/1 | · | · | niente nel profilo | · | S10 di nuovo |
@@ -70,8 +70,8 @@ Dopo il 6/1 i giochi di Natale escono dai post. Restano buoni R5, R9, C1 (senza 
 
 Tutti: 1080 × 1920, 30 fotogrammi al secondo, H.264, suono originale. Cartella
 `/mnt/project-files/campagna/piano-22-12/reel/`. Le copertine sono in `copertine/` e reggono il ritaglio 3:4 del profilo.
-Primo commento di R1-R4, R6-R8 e R10, uguale per tutti: «Per aprire il tavolo con gli amici serve un account, per sedersi bastano
-un nome e un animale. Da solo, contro il computer, giochi subito.»
+**Ultima riga del testo di ogni Reel e di C1**, sempre: «Per aprire il tavolo con gli amici serve un account (dai 14 anni), per
+sedersi bastano un nome e un animale.» Sta nel testo e non nel primo commento, che si legge poco (controllo LEG del 22/12).
 
 ### R1 · Ferma il video · 15 s
 - **Obiettivo**: far conoscere i giochi di Natale; ottenere fermi, ripetizioni e commenti. **Funzione mostrata**: nove
@@ -103,8 +103,7 @@ un nome e un animale. Da solo, contro il computer, giochi subito.»
   Pulcinella… l'ultimo è il 25, Natale · 14 «A Marta nemmeno uno.», la sua cartella vera, vuota · 16 «È uscito il tuo?» ·
   chiusura.
 - **Movimento ed effetti**: la carta del numero esce dalla TV e si ingrandisce, tarantella a 152 battiti, coriandoli sul 25.
-- **Testo**: «Dodici numeri, e a Marta nemmeno uno. Il tuo è uscito? Scrivilo nei commenti con il nome che gli date a
-  casa.»
+- **Testo**: «Dodici numeri, e a Marta nemmeno uno. Il tuo è uscito? Scrivi il numero nei commenti.»
 - **Invito**: commento con il numero.
 
 ### R4 · Scegli un cavallo · 22 s
@@ -120,13 +119,13 @@ un nome e un animale. Da solo, contro il computer, giochi subito.»
 ### R5 · A Natale ha vinto Nonno · 14,7 s
 - **Obiettivo**: mostrare il valore di tornare a giocare. **Funzione**: leghe tra amici, classifica, date scelte da chi la crea.
 - **Scene**: 0-2,6 «A Natale ha vinto Nonno.», la TV e la classifica vera · 2,7 «A Santo Stefano ha vinto Marta.», 3 punti
-  pari · 5,4 «Il 28 c'è la bella.» · 6,75 «Sorpasso.» · 9 «Una lega dura quanto vuoi tu.», il telefono con «Gioca per la
+  pari · 5,4 «Il 28 c'è la bella.» · 6,75 «Sorpasso.» · 9 «L'inizio e la fine li decidi tu.», il telefono con «Gioca per la
   lega» · chiusura.
 - **Movimento ed effetti**: la TV fa un giro su sé stessa a ogni giorno, la classifica salta quando cambia, rullo e
   coriandoli sul sorpasso.
-- **Testo**: «Nonno ha vinto a Natale e lo ha raccontato a tutti. Poi è arrivata la bella. In una lega ogni partita conta e
-  la classifica resta lì. Manda questo video a chi ti deve una rivincita.»
-- **Invito**: mandarlo a qualcuno. **Come è fatto**: una lega creata nell'app dal 24/12 al 6/1 e tre briscole a tre
+- **Testo**: «Nonno ha vinto a Natale e lo ha raccontato a tutti. Poi è arrivata la bella. Le partite giocate per la
+  lega entrano in classifica da sole. A chi devi ancora una rivincita?»
+- **Invito**: commento. **Come è fatto**: una lega creata nell'app dal 24/12 al 6/1 e tre briscole a tre
   giocate per intero dal computer al posto delle persone, con la data spostata al giorno giusto. **Non si dice niente su premi o denaro, nemmeno
   per negarlo.**
 - **Controllo prima di pubblicare**: Sergio apre una lega sul sito con il suo account e gioca una partita.
@@ -147,8 +146,9 @@ un nome e un animale. Da solo, contro il computer, giochi subito.»
   buona.» · 8,4 «Marta, no.» · 10,3 tocca «Rispondi a Nonno» · «Ha risposto.» · 12 «Si prende vita e carta.» · 14,7 «A
   Bari si gioca così.» · chiusura.
 - **Movimento ed effetti**: silenzio secco sul tocco, poi tarantella quando il Nonno torna in gioco.
-- **Testo**: «A Bari chi è fuori può ancora parlare, e se gli rispondi si prende la tua vita. Tagga chi ci casca sempre.»
-- **Invito**: tag. **Fonti della regola**: `docs/gaming-hub/ricerca/tombole-regionali.md`.
+- **Testo**: «A Bari chi è fuori può ancora parlare, e se gli rispondi gli cedi una vita. In Desco è una regola che
+  scegliete prima del Via! Da voi chi è fuori può parlare?»
+- **Invito**: commento. **Fonti della regola**: `docs/gaming-hub/ricerca/tombole-regionali.md`.
 
 ### R8 · Quiz dell'uva · 17 s
 - Come R2, per la notte di San Silvestro. «In Spagna, quanti chicchi d'uva si mangiano a mezzanotte di Capodanno?» · «Manca Nonno.» ·
@@ -171,9 +171,9 @@ un nome e un animale. Da solo, contro il computer, giochi subito.»
 
 | Pezzo | Tavole | Testo | Invito |
 |---|---|---|---|
-| **C1 «Da voi come si gioca?»**, 7 tavole | Copertina · Cucù: chi è fuori può parlare? · Briscola a coppie: il compagno ti fa vedere le carte? · Asino: qual è la carta? · Tombola: i numeri come si chiamano? · Trentuno: si bussa già al primo giro? · Le regole si scelgono prima del Via! | «Ogni casa ha la sua regola, e ogni casa è sicura di avere quella giusta. In Desco si sceglie prima di cominciare. Qual è la vostra?» | Commento con la regola di casa: le risposte diventano storie e idee per le opzioni |
+| **C1 «Da voi come si gioca?»**, 7 tavole | Copertina · Cucù: chi è fuori può parlare? · Briscola a coppie: il compagno ti fa vedere le carte? · Asino: qual è la carta? · A tombola i numeri come si chiamano? · Trentuno: si bussa già al primo giro? · Le regole si scelgono prima del Via! | «Ogni casa ha la sua regola, e ogni casa è sicura di avere quella giusta. In Desco si sceglie prima di cominciare. Qual è la vostra?» | Commento con la regola di casa: le risposte diventano storie e idee per le opzioni |
 | **C2 «Quanti siete stasera?»**, 7 tavole | Copertina · Da solo, Briscola · In quattro, Scopa a coppie · Fino a otto, Oca · Fino a venti, Cavadduzzu · Fino a trenta, Tombola · Salvalo per stasera | «Conta le sedie e scegli il gioco. Salvalo: serve quando arrivano i cugini.» | Salvare |
-| **C3 «Una Briscola prima di cena»**, 6 tavole | Copertina · Apri desco.games e tocca Gioca · Briscola, Contro il computer · Un nome e un animale · Tocca a te · Senza account | «Quattro tocchi e hai le carte in mano. Da solo si gioca senza account.» | Link nel profilo |
+| **C3 «Una Briscola prima di cena»**, 6 tavole | Copertina · Apri desco.games e tocca Gioca · Briscola, Contro il computer · Un nome e un animale · Tocca Via! e giochi · Senza account | «Pochi tocchi e hai le carte in mano. Da solo si gioca senza account.» | Link nel profilo |
 
 Le domande delle tavole di C1 sono ritagli veri del foglio «Regole» del telefono; i numeri di persone di C2 sono i limiti
 veri dei giochi.
@@ -216,7 +216,8 @@ Tre riprese per scena, telefono fermo su un appoggio, luminosità della TV a met
 con gli stessi strumenti.
 
 **T2 «La regola di casa», foto e video delle persone.** Quando arrivano risposte vere a C1 e S6, si chiede il permesso e si mostra la
-regola con il nome che la persona vuole. Prima di avere risposte vere non si scrive niente.
+regola con il nome che la persona vuole. Prima di avere risposte vere non si scrive niente. Le risposte di
+chi sembra minorenne non si ripubblicano.
 
 ## 8. Che cosa non si dice
 
@@ -227,6 +228,14 @@ computer usati per le persone.
 
 I film 1 e 3 e le animazioni del 19-20/12 contengono scene fatte con Higgsfield: **restano fuori dal piano** per
 l'indicazione del 22/12, anche se il film 1 era stato approvato il 20/12. Se Sergio lo rivuole, entra il 2/1.
+
+**Commenti e inserzioni** (LEG, 22/12): prima di R3 e S2 si accende il filtro delle parole di Instagram, perché la Smorfia ha anche nomi
+volgari. Se nei commenti alla corsa si parla di denaro, il commento si nasconde. R4, S4 e C2 non si sponsorizzano. R1 non
+diventa un'inserzione, perché «Tombola» da solo è anche un marchio. Niente «tagga» e niente premi a chi commenta.
+**Suoni**: tutti sintetizzati il 22/12/2026 da `tools/campagna/nativo/suono.py`, nessun campione e nessun brano. **Carattere**:
+Parkinsans, licenza SIL OFL.
+**Lampi**: i cambi rapidi di R1 sono stati misurati fotogramma per fotogramma (soglia di luminanza e di rosso delle WCAG
+2.3.1): i punti che lampeggiano più di tre volte al secondo sono il 2% dello schermo, il rosso zero.
 
 ## 9. Come si leggono i numeri
 
@@ -251,6 +260,7 @@ anticipa quello che va meglio.
 | R3, R4, R6, R7 | come sopra | se il lavoro «Rinnovare i giochi di Natale» cambia e pubblica quelle schermate, si rigirano (un comando, `tools/campagna/nativo/LEGGIMI.md`) |
 | R5, S7 | come sopra | prova di una lega vera sul sito con gli account accesi |
 | C1-C3, S1-S10 | pronti | adesivi delle storie da mettere nell'app |
-| Tutti i testi | controllati sulle regole scritte qui e in `funzioni-reali.md` | il reparto legale (LEG) non li ha letti: di solito serve un giorno prima dell'uscita |
+| Tutti i testi | letti dal reparto legale (LEG) il 22/12, correzioni fatte | regole di Meta da rileggere a mano: da qui le pagine ufficiali non si aprono |
+| Tutto il piano | i video mostrano la TV come tavolo | prova su TV e telefoni veri (`docs/lancio/cosa-manca.md` 1.1 e 2.1, che LEG considera bloccanti), o Sergio accetta il rischio |
 | T1 | solo storyboard | prova di Chromecast con la TV vera |
 | T2 | solo indicazioni | risposte vere e permesso |

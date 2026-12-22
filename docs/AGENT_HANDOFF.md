@@ -3176,5 +3176,5 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Reel, tre caroselli e dieci storie fatti solo dal gioco vero, senza Higgsfield (Sergio, 22/12), con suoni sintetizzati da noi:
   strumenti in `tools/campagna/nativo/` (registratore al rallentatore, montaggio, tavole), materiali in
   `/mnt/project-files/campagna/piano-22-12/`. Niente è pubblicato. Non cambia né l'app né i giochi, quindi le prove non sono state
-  rilanciate. Non verificato: l'audio ascoltato da una persona, una lega vera con gli account accesi, i pezzi visti su un telefono,
-  il controllo del reparto legale sui testi. Se cambiano le schermate di Cucù, Tombola e Cavadduzzu i Reel si rigirano.
+  rilanciate. Non verificato: l'audio ascoltato da una persona, una lega vera con gli account accesi, i pezzi visti su un telefono.
+  Il reparto legale ha letto i testi il 22/12 e le correzioni sono dentro. Se cambiano le schermate di Cucù, Tombola e Cavadduzzu i Reel si rigirano.
