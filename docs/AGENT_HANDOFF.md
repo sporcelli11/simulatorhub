@@ -3344,3 +3344,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `microsoft` in `METODI_ACCESSO` e in `ACCESSI`, segreti `MICROSOFT_CLIENT_ID` e `MICROSOFT_CLIENT_SECRET`, tenant
   «common» (account personali e di lavoro), niente foto. L'email di Microsoft spesso non risulta confermata: vale come
   Facebook (link di conferma, nessun collegamento da solo). Nascosto finché mancano le chiavi. Non provato con Microsoft vero.
+- Passo 167 (22/12 notte, pubblicato con il sì di Sergio). **«Continua con Microsoft» acceso** (d96783a, poi 14f4303:
+  il controllo del corpo in `rotte-auth.js` accettava solo `google` e `apple`, ora prende i fornitori da `config.js`).
+  Verificato dal vivo: `/api/stato` elenca `microsoft`, `sign-in/social` porta a login.microsoftonline.com/common con il
+  ritorno giusto. Accesso vero da provare (Sergio). Microsoft chiede anche `User.Read` e `offline_access` (ambiti
+  predefiniti di Better Auth): si possono togliere con `disableDefaultScope` se la richiesta di consenso spaventa.
+  Apple: Sergio non lo vuole.
