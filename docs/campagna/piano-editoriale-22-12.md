@@ -74,6 +74,11 @@ Tutti: 1080 × 1920, 30 fotogrammi al secondo, H.264, suono originale. Cartella
 **Ultima riga del testo di ogni Reel e di C1**, sempre: «Per aprire il tavolo con gli amici serve un account (dai 14 anni), per
 sedersi bastano un nome e un animale.» Sta nel testo e non nel primo commento, che si legge poco (controllo LEG del 22/12).
 
+**Penultima riga**: «Si gioca su desco.games/…», con la pagina del gioco (`games/indirizzi.js`, sul sito dal 22/12 sera): R1 `/natale`,
+R2, R8 e R10 `/quiz`, R3 `/tombola`, R4 `/cavadduzzu`, R6 e R7 `/cucu`, R9 `/scopa`, C3 `/briscola`. R5, C1 e C2 non la hanno. Nel
+testo di un post il link non si tocca: si legge e si scrive a mano, quindi resta corto e senza parametri. Nel profilo va
+`desco.games/natale?utm_source=instagram&utm_medium=profilo&utm_campaign=feste` fino al 6/1.
+
 ### R1 · Ferma il video · 15 s
 - **Obiettivo**: far conoscere i giochi di Natale; ottenere fermi, ripetizioni e commenti. **Funzione mostrata**: nove
   giochi di Natale con la loro arena sulla TV.
@@ -174,7 +179,7 @@ sedersi bastano un nome e un animale.» Sta nel testo e non nel primo commento, 
 |---|---|---|---|
 | **C1 «Da voi come si gioca?»**, 7 tavole | Copertina · Cucù: chi è fuori può parlare? · Briscola a coppie: il compagno ti fa vedere le carte? · Asino: qual è la carta? · A tombola i numeri come si chiamano? · Trentuno: si bussa già al primo giro? · Le regole si scelgono prima del Via! | «Ogni casa ha la sua regola, e ogni casa è sicura di avere quella giusta. In Desco si sceglie prima di cominciare. Qual è la vostra?» | Commento con la regola di casa: le risposte diventano storie e idee per le opzioni |
 | **C2 «Quanti siete stasera?»**, 7 tavole | Copertina · Da solo, Briscola · In quattro, Scopa a coppie · Fino a otto, Oca · Fino a venti, Cavadduzzu · Fino a trenta, Tombola · Salvalo per stasera | «Conta le sedie e scegli il gioco. Salvalo: serve quando arrivano i cugini.» | Salvare |
-| **C3 «Una Briscola prima di cena»**, 6 tavole | Copertina · Apri desco.games e tocca Gioca · Briscola, Contro il computer · Un nome e un animale · Tocca Via! e giochi · Senza account | «Pochi tocchi e hai le carte in mano. Da solo si gioca senza account.» | Link nel profilo |
+| **C3 «Una Briscola prima di cena»**, 6 tavole | Copertina · Apri desco.games/briscola e tocca Gioca · Contro il computer · Un nome e un animale · Tocca Via! e giochi · Senza account | «Pochi tocchi e hai le carte in mano. Da solo si gioca senza account.» | Link nel profilo |
 
 Le domande delle tavole di C1 sono ritagli veri del foglio «Regole» del telefono; i numeri di persone di C2 sono i limiti
 veri dei giochi.
@@ -194,7 +199,7 @@ Sotto la TV c'è lo spazio vuoto per l'adesivo, che si mette dall'app di Instagr
 | S7 | `07-lega` | Link | «Crea la tua lega», `desco.games/?utm_source=instagram&utm_medium=storia&utm_campaign=feste&utm_content=lega` |
 | S8 | `08-uva` | Quiz | Ventiquattro · Sette · Tre · **Dodici** |
 | S9 | `09-magi` | Quiz | Incenso · Mirra · Oro · **Argento** |
-| S10 | `10-da-solo` | Link | «Gioca adesso», stessi parametri con `utm_content=da-solo` |
+| S10 | `10-da-solo` | Link | «Gioca adesso», `desco.games/briscola?utm_source=instagram&utm_medium=storia&utm_campaign=feste&utm_content=da-solo` |
 
 In evidenza nel profilo: S10 in «Si comincia», S1-S9 in «Feste» (copertine in `/mnt/project-files/social/profili-20-12/`).
 
@@ -258,7 +263,8 @@ anticipa quello che va meglio.
 | Pezzo | Stato | Prima di pubblicare |
 |---|---|---|
 | R1-R10 | montati, guardati a fotogrammi, volume misurato | Sergio li ascolta con il suono: qui l'audio si è misurato, non ascoltato |
-| R1-R4, R6-R8, R10, C1, C2 e storie, seconda versione | rifatti con le schermate dei giochi rinnovati (ramo `claude/project-thread-0xr3md`) | escono **solo** se Sergio pubblica quel rinnovo: allora prendono il posto dei primi. Stanno in `piano-22-12/versione-nuova/`, con la patch degli strumenti da applicare a quel punto. Finché il sito resta com'è, valgono i primi |
+| R1-R4, R6-R8, R10, C1-C3 e storie | rifatti il 22/12 sera con le schermate del sito nuovo (d97d698b), pubblicato alle 18:07. R5 e R9 non cambiano: Briscola, Scopa e leghe sono uguali | i primi stanno in `piano-22-12/archivio-schermate-vecchie/` e non si usano |
+| C3, tavola 3 | ritaglio senza la barra in alto, perché sul telefono l'etichetta del gioco copre la freccia per tornare indietro | corretto il sito, si può rifare con il telefono intero |
 | R5, S7 | come sopra | prova di una lega vera sul sito con gli account accesi |
 | C1-C3, S1-S10 | pronti | adesivi delle storie da mettere nell'app |
 | Tutti i testi | letti dal reparto legale (LEG) il 22/12, correzioni fatte | regole di Meta da rileggere a mano: da qui le pagine ufficiali non si aprono |

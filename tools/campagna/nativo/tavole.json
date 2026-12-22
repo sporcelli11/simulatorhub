@@ -1,11 +1,11 @@
 {
  "scatti": {
-  "scopa-tv": ["scopa", "tv", 9.2], "scopa-tel": ["scopa", "tel0", 9.2], "oca": ["ar-oca", "tv", 14.8], "corsa": ["cavadduzzu-1", "tv", 60], "corsa-via": ["cavadduzzu-1", "tv", 22],
-  "tombola": ["tomb-z", "tv", 80], "capitone": ["quiz-capitone", "tv", 6], "magi": ["quiz-magi", "tv", 6], "uva": ["quiz-uva", "tv", 8.4], "cucu-tel": ["cucu-scambio", "tel0", 9.2], "cucu-tv": ["cucu-scambio", "tv", 9.2], "trentuno": ["ar-trentuno", "tv", 14], "lega-tv": ["lega", "tv", 2]
+  "scopa-tv": ["scopa", "tv", 9.2], "scopa-tel": ["scopa", "tel0", 9.2], "oca": ["ar-oca", "tv", 9], "corsa": ["cavadduzzu-1", "tv", 60], "corsa-via": ["cavadduzzu-1", "tv", 10.2],
+  "tombola": ["tomb-z", "tv", 80], "capitone": ["quiz-capitone", "tv", 12.4], "magi": ["quiz-magi", "tv", 12.7], "uva": ["quiz-uva", "tv", 13.5], "cucu-tel": ["cucu-scambio", "tel0", 9.2], "cucu-tv": ["cucu-scambio", "tv", 9.2], "trentuno": ["ar-trentuno", "tv", 14], "lega-tv": ["lega", "tv", 2]
  },
  "carosello-regole-di-casa": { "formato": [1080, 1350], "mondo": "rosso", "tavole": [
   { "titolo": "Da voi\n*come si gioca?*", "ty": 170, "corpo": 132, "pezzi": [ { "tipo": "tel", "src": "reg/sch/regole-scopa.png", "x": 330, "y": 560, "w": 520, "r": 4 } ] },
-  { "mondo": "notte", "titolo": "Cucù.\nChi è fuori\n*può parlare?*", "ty": 170, "pezzi": [ { "tipo": "pezzo", "src": "reg/reg/cucu-16.png", "x": 90, "y": 640, "w": 900, "r": -1.5 } ], "nota": "A Bari si gioca così: se gli rispondi,\nlui torna in gioco.", "ny": 1060 },
+  { "mondo": "notte", "titolo": "Cucù.\nChi è fuori\n*può parlare?*", "ty": 170, "pezzi": [ { "tipo": "pezzo", "src": "reg/reg/cucu-18.png", "x": 90, "y": 640, "w": 900, "r": -1.5 } ], "nota": "A Bari si gioca così: se gli rispondi,\nlui torna in gioco.", "ny": 1060 },
   { "mondo": "feltro", "titolo": "Briscola a coppie.\nIl compagno ti fa\n*vedere le carte?*", "ty": 170, "pezzi": [ { "tipo": "pezzo", "src": "reg/reg/briscola-6.png", "x": 90, "y": 620, "w": 900, "r": 1.5 } ], "nota": "Vale all’ultima mano,\nquando il mazzo è finito.", "ny": 1090 },
   { "mondo": "osteria", "titolo": "Asino.\n*Qual è la carta?*", "ty": 170, "pezzi": [ { "tipo": "pezzo", "src": "reg/reg/asino-0.png", "x": 90, "y": 470, "w": 900, "r": -1.5 } ], "nota": "In Veneto è il fante di spade,\nla «vecia».", "ny": 1140 },
   { "mondo": "rosso", "titolo": "A tombola\ni numeri come\n*si chiamano?*", "ty": 170, "pezzi": [ { "tipo": "pezzo", "src": "reg/reg/tombola-4.png", "x": 90, "y": 620, "w": 900, "r": 1.5 } ], "nota": "Nella Smorfia napoletana il 3\nè la gatta e il 25 è Natale.", "ny": 1150 },
@@ -13,28 +13,28 @@
   { "mondo": "feltro", "titolo": "Le regole si scelgono\nprima del *Via!*", "ty": 160, "corpo": 104, "nota": "Scrivi nei commenti la regola di casa tua.", "ny": 420, "nc": 46, "fine": 600 } ] },
  "carosello-quanti-siete": { "formato": [1080, 1350], "mondo": "feltro", "tavole": [
   { "titolo": "Quanti siete\n*stasera?*", "ty": 160, "corpo": 142, "pezzi": [ { "tipo": "tv", "src": "scatti/tombola.jpg", "x": 60, "y": 560, "w": 700, "r": -5, "z": 3 }, { "tipo": "tv", "src": "scatti/corsa.jpg", "x": 320, "y": 800, "w": 700, "r": 4, "z": 4 } ] },
-  { "titolo": "Da solo.", "ty": 130, "corpo": 150, "nota": "*Briscola* contro il computer.\nNon serve l’account.", "ny": 300, "nc": 50, "pezzi": [ { "tipo": "tel", "src": "reg/solo/6-partita.png", "x": 300, "y": 500, "w": 480, "r": 0 } ] },
+  { "titolo": "Da solo.", "ty": 130, "corpo": 150, "nota": "*Briscola* contro il computer.\nNon serve l’account.", "ny": 300, "nc": 50, "pezzi": [ { "tipo": "tel", "src": "reg/solo/5-partita.png", "x": 300, "y": 500, "w": 480, "r": 0 } ] },
   { "titolo": "In quattro.", "ty": 140, "corpo": 150, "pezzi": [ { "tipo": "tv", "src": "scatti/scopa-tv.jpg", "x": 40, "y": 420, "w": 1000 } ], "nota": "*Scopa a coppie.*\nIl compagno sta di fronte a te.", "ny": 1080, "nc": 52 },
   { "mondo": "notte", "titolo": "Fino a otto.", "ty": 140, "corpo": 150, "pezzi": [ { "tipo": "tv", "src": "scatti/oca.jpg", "x": 40, "y": 420, "w": 1000 } ], "nota": "*Gioco dell’oca.*\nI dadi si lanciano dal telefono.", "ny": 1080, "nc": 52 },
   { "mondo": "prato", "titolo": "Fino a venti.", "ty": 140, "corpo": 150, "pezzi": [ { "tipo": "tv", "src": "scatti/corsa.jpg", "x": 40, "y": 420, "w": 1000 } ], "nota": "*Cavadduzzu.* La corsa dei cavalli\nche si fa in Sicilia con le carte.", "ny": 1080, "nc": 52 },
   { "mondo": "rosso", "titolo": "Fino a trenta.", "ty": 140, "corpo": 150, "pezzi": [ { "tipo": "tv", "src": "scatti/tombola.jpg", "x": 40, "y": 420, "w": 1000 } ], "nota": "*La tombola.* Il tabellone è sulla TV,\nle cartelle sui telefoni.", "ny": 1080, "nc": 52 },
   { "titolo": "Salvalo per *stasera.*", "ty": 180, "corpo": 104, "nota": "Per aprire il tavolo con gli amici serve un account,\nper sedersi bastano un nome e un animale.", "ny": 360, "nc": 37, "fine": 600 } ] },
  "carosello-da-solo": { "formato": [1080, 1350], "mondo": "feltro", "tavole": [
-  { "titolo": "Una Briscola\n*prima di cena.*", "ty": 160, "corpo": 130, "pezzi": [ { "tipo": "tel", "src": "reg/solo/6-partita.png", "x": 290, "y": 540, "w": 500, "r": -4 } ] },
-  { "titolo": "1. Apri *desco.games*\ndal browser e tocca Gioca.", "ty": 150, "corpo": 72, "pezzi": [ { "tipo": "tel", "src": "reg/solo/0-inizio.png", "x": 300, "y": 400, "w": 480 } ] },
-  { "titolo": "2. Tocca *Briscola,*\npoi Contro il computer.", "ty": 150, "corpo": 76, "pezzi": [ { "tipo": "tel", "src": "reg/solo/2-chi.png", "x": 320, "y": 400, "w": 440 } ] },
-  { "titolo": "3. Scegli *un nome*\ne un animale.", "ty": 150, "corpo": 84, "pezzi": [ { "tipo": "tel", "src": "reg/solo/3-computer.png", "x": 300, "y": 400, "w": 480 } ] },
-  { "titolo": "4. Tocca *Via!*\ne giochi.", "ty": 145, "corpo": 88, "pezzi": [ { "tipo": "tel", "src": "reg/solo/6-partita.png", "x": 320, "y": 370, "w": 440 } ] },
+  { "titolo": "Una Briscola\n*prima di cena.*", "ty": 160, "corpo": 130, "pezzi": [ { "tipo": "tel", "src": "reg/solo/5-partita.png", "x": 290, "y": 540, "w": 500, "r": -4 } ] },
+  { "titolo": "1. Apri *desco.games/briscola*\ne tocca Gioca.", "ty": 150, "corpo": 72, "pezzi": [ { "tipo": "tel", "src": "reg/solo/0-pagina.png", "x": 300, "y": 400, "w": 480 } ] },
+  { "titolo": "2. Tocca *Contro*\n*il computer.*", "ty": 150, "corpo": 76, "pezzi": [ { "tipo": "tel", "src": "reg/solo/1-chi.png", "x": 320, "y": 400, "w": 440 } ] },
+  { "titolo": "3. Scegli *un nome*\ne un animale.", "ty": 150, "corpo": 84, "pezzi": [ { "tipo": "pezzo", "src": "reg/solo/nome.png", "x": 190, "y": 380, "w": 700, "r": 0 } ] },
+  { "titolo": "4. Tocca *Via!*\ne giochi.", "ty": 145, "corpo": 88, "pezzi": [ { "tipo": "tel", "src": "reg/solo/5-partita.png", "x": 320, "y": 370, "w": 440 } ] },
   { "titolo": "Da solo si gioca\n*senza account.*", "ty": 180, "corpo": 110, "fine": 560 } ] },
  "storie": { "formato": [1080, 1920], "mondo": "feltro", "tavole": [
   { "nome": "quiz-capitone", "mondo": "viola", "titolo": "Che pesce è\nil *capitone?*", "ty": 300, "corpo": 130, "pezzi": [ { "tipo": "tv", "src": "scatti/capitone.jpg", "x": 40, "y": 660, "w": 1000 } ] },
   { "nome": "smorfia", "mondo": "rosso", "titolo": "I numeri\nda voi come\n*si chiamano?*", "ty": 290, "corpo": 124, "pezzi": [ { "tipo": "tv", "src": "scatti/tombola.jpg", "x": 40, "y": 760, "w": 1000 } ] },
   { "nome": "sto-o-cambio", "mondo": "notte", "titolo": "Perde la più bassa.\nHai un *3.*", "ty": 280, "corpo": 110, "pezzi": [ { "tipo": "tel", "src": "scatti/cucu-tel.jpg", "x": 330, "y": 560, "w": 420 } ] },
   { "nome": "corsa", "mondo": "prato", "titolo": "Per quale cavallo\n*tifi?*", "ty": 300, "corpo": 120, "pezzi": [ { "tipo": "tv", "src": "scatti/corsa-via.jpg", "x": 40, "y": 660, "w": 1000 } ] },
-  { "nome": "fantasma", "mondo": "notte", "titolo": "Chi è fuori\n*può parlare?*", "ty": 320, "corpo": 126, "pezzi": [ { "tipo": "pezzo", "src": "reg/reg/cucu-16.png", "x": 90, "y": 720, "w": 900, "r": -1.5 } ] },
+  { "nome": "fantasma", "mondo": "notte", "titolo": "Chi è fuori\n*può parlare?*", "ty": 320, "corpo": 126, "pezzi": [ { "tipo": "pezzo", "src": "reg/reg/cucu-18.png", "x": 90, "y": 720, "w": 900, "r": -1.5 } ] },
   { "nome": "regola-di-casa", "mondo": "rosso", "titolo": "Qual è la regola\n*di casa tua?*", "ty": 300, "corpo": 124, "pezzi": [ { "tipo": "pezzo", "src": "reg/reg/scopa-6.png", "x": 90, "y": 680, "w": 900, "r": 1.5 } ] },
   { "nome": "lega", "titolo": "A Natale\nha vinto *Nonno.*", "ty": 300, "corpo": 126, "pezzi": [ { "tipo": "tv", "src": "scatti/lega-tv.jpg", "x": 40, "y": 660, "w": 1000 } ], "nota": "Per aprire il tavolo con gli amici serve un account,\nper sedersi bastano un nome e un animale.", "ny": 1275, "nc": 37 },
   { "nome": "uva", "mondo": "viola", "titolo": "A mezzanotte\n*quanti chicchi?*", "ty": 300, "corpo": 124, "pezzi": [ { "tipo": "tv", "src": "scatti/uva.jpg", "x": 40, "y": 660, "w": 1000 } ] },
   { "nome": "magi", "mondo": "viola", "titolo": "Uno è *di troppo.*", "ty": 330, "corpo": 118, "pezzi": [ { "tipo": "tv", "src": "scatti/magi.jpg", "x": 40, "y": 580, "w": 1000 } ] },
-  { "nome": "da-solo", "titolo": "Provalo adesso,\n*da solo.*", "ty": 280, "corpo": 118, "pezzi": [ { "tipo": "tel", "src": "reg/solo/6-partita.png", "x": 320, "y": 560, "w": 440 } ] } ] }
+  { "nome": "da-solo", "titolo": "Provalo adesso,\n*da solo.*", "ty": 280, "corpo": 118, "pezzi": [ { "tipo": "tel", "src": "reg/solo/5-partita.png", "x": 320, "y": 560, "w": 440 } ] } ] }
 }

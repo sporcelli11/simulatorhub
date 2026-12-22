@@ -17,6 +17,7 @@ await g.rallenta(); await g.filma((process.env.FILMA || 'tv,tel0,tel2').split(',
 await g.att(500); if (g.stato().phase === 'scoperta') await g.mossa(N, { type: 'avanti' }); g.segna('mano2', { carte: g.stato().cards, turno: g.nome(g.stato().turn), mazziere: g.nome(g.stato().dealer) });
 await g.att(2600);
 // si gioca finché tocca a Marta (o a chi viene prima), poi il Nonno chiama
+await g.tocca(0, '.cu-apri summary >> text=Chiama qualcuno', 'apre'); await g.att(900);
 await g.tocca(0, `[data-act^="chiama:${M}:"]`, 'chiama'); await g.att(3400);
-await g.tocca(2, '.barra-azioni .altro > summary', 'apre', 500); await g.att(700); await g.tocca(2, `[data-act^="rispondi:${N}"]`, 'risponde', 500); await g.att(600); g.segna('cede', { vite: g.stato().lives });
-await g.att(4500); await g.chiudi();
+await g.tocca(2, `[data-act^="rispondi:${N}"]`, 'risponde', 500); await g.att(600); g.segna('cede', { vite: g.stato().lives });
+await g.att(6000); await g.chiudi();
