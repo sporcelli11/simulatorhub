@@ -3215,3 +3215,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Strumento nuovo: `tools/campagna/nativo/cartone.js`. Materiali in `/mnt/project-files/campagna/partyduels-22-12/`. Niente è pubblicato e
   l'app non cambia, quindi le prove non sono state rilanciate. **Aperto**: le voci narranti chieste a ElevenLabs sono rimaste in coda; i Reel
   hanno per ora musica, suoni e parole a tempo. Non verificato: l'audio ascoltato da una persona, i pezzi visti su un telefono.
+
+- Passo 156 (22/12). **Voce e occhiolino nei Reel N1, N2, N3** (Sergio): voce «Leo» di Eleven v4 dal connettore Higgsfield (eccezione al «niente
+  Higgsfield», solo per la voce; 9,43 crediti), montaggio riallineato parola per parola, il tavolino di Desco strizza l'occhio alla fine.
+  Come si rifà: `tools/campagna/nativo/LEGGIMI.md`, «La voce». Ricerca su PartyDuels corretta dopo la segnalazione di Sergio: i Reel sono 17, i due da
+  oltre un milione fanno il 94% delle viste; i format non cambiano. Verificato: volume, lampi, voce ritrascritta dal video finito. **Non verificato**: l'ascolto di
+  una persona, i pezzi su un telefono. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.

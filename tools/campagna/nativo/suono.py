@@ -133,6 +133,6 @@ riv = np.stack([fftconvolve(eco[:, c], ir[:, c])[:N] for c in (0, 1)], 1)
 g = np.ones(N); voce = np.zeros((N, 2))
 if len(sys.argv) > 3:
     fv, v = wavfile.read(sys.argv[3]); assert fv == SR, 'la voce va portata a 48 kHz'; v = v.astype(float) / 32768; v = v.mean(1) if v.ndim > 1 else v; v = filt(v, 80, 'high')[:N]; v *= .6 / np.percentile(np.abs(v[np.abs(v) > .02]), 97); voce[:len(v)] = v[:, None]
-    e = np.zeros(N); w = int(.02 * SR); e[:len(v)] = np.convolve(np.abs(v), np.ones(w) / w, 'same') > .03; g = 1 - .68 * np.clip(np.convolve(e, np.hanning(int(.3 * SR)) / np.hanning(int(.3 * SR)).sum(), 'same') * 1.6, 0, 1)
-x = mus * float(J.get('musica', .62)) * g[:, None] + (sfx + riv) * (.55 + .45 * g[:, None]) + voce; x *= np.minimum(1, (N - np.arange(N)) / (.35 * SR))[:, None]; x = np.tanh(x * 1.25) * .8
+    e = np.zeros(N); w = int(.02 * SR); e[:len(v)] = fftconvolve(np.abs(v), np.ones(w) / w, 'same') > .03; g = 1 - .68 * np.clip(fftconvolve(e, np.hanning(int(.3 * SR)) / np.hanning(int(.3 * SR)).sum(), 'same') * 1.6, 0, 1)
+x = mus * float(J.get('musica', .62)) * g[:, None] + (sfx + riv) * (.25 + .75 * g[:, None]) + voce; x *= np.minimum(1, (N - np.arange(N)) / (.35 * SR))[:, None]; x = np.tanh(x * 1.25) * .8
 wavfile.write(sys.argv[2], SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))

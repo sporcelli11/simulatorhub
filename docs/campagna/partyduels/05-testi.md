@@ -11,28 +11,32 @@ Ogni testo che parla di giocare insieme finisce con la riga dell'account: non si
 > A casa tua chi è quello che dice «da noi si fa in un altro modo»?
 > Serve una TV con il browser, o un computer collegato alla TV.
 > Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> La voce è sintetica. Le schermate sono di Desco.
 > #giochidicarte #scopa #briscola #famiglia
 
-TikTok: «In famiglia si gioca a carte dopo cena. Mai prima. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. #giochidicarte #scopa #famiglia». Copertina: «In famiglia si gioca dopo cena. Mai prima.».
+TikTok: «In famiglia si gioca a carte dopo cena. Mai prima. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La voce è sintetica. Le schermate sono di Desco. #giochidicarte #scopa #famiglia». Copertina: «In famiglia si gioca dopo cena. Mai prima.».
 
 **N2 · Che animale sei al tavolo?**
 > La tartaruga ci pensa. Il gufo ricorda anche le carte di ieri. L'ape ne vuole un'altra.
 > In Desco l'animale lo scegli davvero, prima di sederti: sono 24.
 > Tu quale sei? E a casa tua chi è il lupo?
 > Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> La voce è sintetica. Le schermate sono di Desco.
 > #giochidicarte #famiglia #serataincasa
 
-TikTok: «A ogni tavolo ci sono sei animali. E uno sei tu. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. #giochidicarte #famiglia». Copertina: «Che animale sei al tavolo?»
+TikTok: «A ogni tavolo ci sono sei animali. E uno sei tu. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La voce è sintetica. Le schermate sono di Desco. #giochidicarte #famiglia». Copertina: «Che animale sei al tavolo?»
 
 **N3 · La telecronaca**
 > Nonno contro Marta, salotto di casa, si gioca a Scopa. Il settebello è in tavola, ma il nonno non ha il sette.
 > La mano è giocata su Desco con le regole vere. L'abbiamo scelta noi, mosse comprese, per raccontartela: la tavola sulla TV, le carte sul telefono.
 > Serve una TV con il browser, o un computer collegato alla TV.
 > Tu al posto del nonno che cosa avresti giocato?
+> Si gioca su desco.games/scopa.
 > Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> La voce è sintetica. Le schermate sono di Desco.
 > #scopa #settebello #giochidicarte
 
-TikTok: «La telecronaca di una mano di Scopa. Il settebello è in tavola: chi lo prende? Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. #scopa #settebello #giochidicarte». Copertina: «La telecronaca di una Scopa. Nonno contro Marta».
+TikTok: «La telecronaca di una mano di Scopa. Il settebello è in tavola: chi lo prende? Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La voce è sintetica. Le schermate sono di Desco. #scopa #settebello #giochidicarte». Copertina: «La telecronaca di una Scopa. Nonno contro Marta».
 
 **N4** «Il settebello, o due carte insieme? Scrivi che cosa giochi e perché. Da solo contro il computer giochi senza account. #scopa #settebello #giochidicarte»
 
@@ -73,6 +77,8 @@ Si provano al posto del primo secondo, a parità di tutto il resto (06, prova A)
 | Persone che si danno i numeri di telefono, o che sembrano avere meno di 14 anni | Si nasconde il commento e non si ripubblica niente |
 
 ## Quando c'è la voce
+
+N1, N2 e N3 hanno la voce sintetica «Leo» dal 22/12: la riga è già nelle didascalie qui sopra, l'etichetta AI si accende al momento di pubblicare.
 
 Se la voce narrante è sintetica si accende l'etichetta AI su Instagram e su TikTok e si aggiunge in fondo alla didascalia: «La voce è
 sintetica. Le schermate sono di Desco.» Prima si controlla che il piano di ElevenLabs permetta l'uso commerciale. Con la voce di una persona non serve.
