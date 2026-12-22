@@ -737,3 +737,12 @@ test('trentuno: rientro — partite intere con chi è fuori che sceglie, rifatte
   }
   assert.ok(rientri > 3, `rientri: ${rientri}`);
 });
+
+test('trentuno, scoperta: il cuore che salta non si vede prima del suo momento (svelerebbe chi è il più basso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../games/trentuno/style.css', import.meta.url), 'utf8');
+  const regola = css.match(/\.tr-scotta\.tr-salta \{[^}]*\}/)[0];
+  assert.match(regola, /tr-arriva [^,]*var\(--tr-da\) both/);
+  assert.match(regola, /tr-via [^,]*var\(--tr-a\) forwards/);
+  assert.doesNotMatch(regola, /backwards/, 'con «backwards» l’uscita comanda durante la sua attesa e il cuore è acceso da subito');
+});

@@ -78,7 +78,7 @@
 .tr-cuore { position: absolute; left: calc(100% + .3rem); top: 50%; width: calc(var(--tr-tot, 1.75rem) * .9); height: calc(var(--tr-tot, 1.75rem) * .9); margin-top: calc(var(--tr-tot, 1.75rem) * -.45); line-height: 0; }
 .tr-cuore svg, .tr-cuore .figurina { display: block; width: 100%; height: 100%; }
 .tr-scotta { animation: tr-arriva var(--dur-ampio) var(--curva-enfasi) var(--tr-da) backwards; }
-.tr-scotta.tr-salta { opacity: 0; animation: tr-arriva var(--dur-ampio) var(--curva-enfasi) var(--tr-da) backwards, tr-via var(--dur-ampio) var(--curva-uscita) var(--tr-a) backwards; }
+.tr-scotta.tr-salta { opacity: 0; animation: tr-arriva var(--dur-ampio) var(--curva-enfasi) var(--tr-da) both, tr-via var(--dur-ampio) var(--curva-uscita) var(--tr-a) forwards; }   /* tr-via mai «backwards»: durante la sua attesa vincerebbe su tr-arriva e il cuore si vedrebbe da subito */
 @keyframes tr-arriva { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
 @keyframes tr-via { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
 
