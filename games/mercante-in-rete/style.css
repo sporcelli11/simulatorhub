@@ -79,7 +79,7 @@
   font: var(--peso-titolo) calc(var(--fw) * .17)/1.1 var(--font-titoli); font-synthesis: none; }
 .mr-cartello .ico { width: .9em; height: .9em; }
 /* sulle figure piccole dei premi il prezzo scende, sull'angolo copriva la pedina */
-.tv-tavolo .mr-f-premi .mr-cartello { top: auto; bottom: 22%; }
+.tv-tavolo .mr-f-premi .mr-cartello { top: auto; bottom: 27%; }
 .mr-cartello.mr-offre-qui { background: var(--crema-50); box-shadow: 0 0 0 .09em var(--oro-400); }
 .mr-cartello .pedina.avatar { width: 1.35em; height: 1.35em; font-size: 1em; }
 

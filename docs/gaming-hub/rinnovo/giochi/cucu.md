@@ -297,3 +297,25 @@ una carta alla volta e tutti guardano la stessa. Undercover: chi è eliminato, d
 - https://www.ciccina.it/natale/altri_giochi.php · https://www.salentolive24.com/2023/12/22/i-giochi-di-carte-piu-popolari-in-salento/amp=1
 - http://www.sedutocomodo.it/cucu/ · https://it.scribd.com/document/283319373/Cucu-gioco (testi quasi uguali: una fonte)
 - Fantasmi: https://jackboxgames.fandom.com/wiki/Trivia_Murder_Party_2 · https://nerdbot.com/2020/01/20/jackbox-games-trivia-murder-party-is-to-die-for · https://en.wikipedia.org/wiki/Skull_(card_game)
+
+## Realizzato (22/12/2026)
+
+- **Tavolo sempre rotondo**, sulla TV e sul telefono, da 3 a 20 (`apps/hub/src/tondo.js`): i posti sono sempre nello
+  stesso ordine; sul telefono chi viene dopo è sempre il primo alla tua destra. Un arco mostra chi scambia con chi.
+- **Privacy**: chiusa la perdita di `ceduta` (la carta ceduta arrivava anche a chi non doveva vederla). Le prove cercano
+  le carte degli altri nella vista della TV, di ogni telefono e in quello che esce dal tavolo.
+- **Scambi**: le due carte si incrociano coperte lungo l'arco, le pedine reagiscono; il re che blocca e il cavallo che fa
+  saltare hanno la loro scena. Nessuna animazione cambia lo stato: sono fotogrammi della stessa vista.
+- **La scoperta**: le carte si girano una alla volta, al centro resta la più bassa finora («chi rischia»), poi il cuore si
+  spezza. In tutto al più 5 secondi, anche in venti.
+- **Tre regolamenti con un nome**: «Di casa», «Il Morto», «Classico». Quello in uso si legge prima del via, nel foglio delle
+  regole e sulla TV; chi cambia una regola a mano gioca con «Regole vostre».
+- **Il Morto**: «Mi ha parlato!» (una volta per mano) → l'accusato dice se è vero → altrimenti decide il mazziere → altrimenti
+  chi ospita il tavolo. Ogni passo ha il suo tempo e ogni rientro resta scritto (chi, da chi, chi ha deciso). Nessuno può
+  spostare una vita in un altro modo. **Una fonte** dice che il mazziere fa da arbitro: i tempi e il limite sono nostri.
+- **Pari all'ultima vita**: quattro soluzioni documentate; «rientrano tutti» una volta sola per partita (scelta nostra).
+- **Il pronostico di chi è fuori**: idea nostra, dichiarata come tale nella guida. Non sposta vite.
+- **Non fatto**: Mamone dichiarato (bluff) e duello finale, rimandati (`../decisioni.md`). Un rientro di un solo eliminato
+  per pari con il cartaro (la «Situazione 1» del brief) non ha nessuna fonte: non c'è, e non lo abbiamo inventato.
+- **Prove**: `test/games/cucu.test.mjs`, `test/hub/gesti-giochi.test.mjs`, `test/table/orologio.test.mjs`; partite vere nel
+  browser con 5 e 10 posti. **Non provato** su telefoni, TV e iPhone veri.

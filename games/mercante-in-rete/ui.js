@@ -236,13 +236,13 @@ export default {
     if (v.phase === 'asta' && !v.lot) return `${chiFa(chiDi(st, v.mercante), { testo: `Sceglie ${who(st, v.mercante)}` })} <small>che cosa vendere</small>`;
     if (v.phase === 'asta') return v.lot.by == null ? 'Fate le offerte dal telefono' : v.lot.conto === 2 ? 'Ultima chiamata' : 'Chi offre di più?';
     if (v.phase === 'estrazione') return v.ferma ? 'Il mercante si ferma <small>si compra e si vende</small>' : 'Escono le carte';
-    if (v.phase === 'premi'){
+    if (v.phase === 'premi' || v.phase === 'finale'){
+      // appena aperto un pacchetto si dice di chi è; poi, quando trema, quale si apre
+      const ultimo = v.apre == null && v.last?.type === 'premio' ? v.prizes[v.last.index] : null;
+      if (ultimo?.seat != null) return chiFa(chiDi(st, ultimo.seat), { testo: `Il ${prizeName(v, v.last.index)} è di ${who(st, ultimo.seat)}` });
+      if (v.phase === 'finale') return `Il ${prizeName(v, v.prizes.length - 1)} si divide tra tutti`;
       const index = v.apre ?? v.prizes.findIndex((p) => !p.open);
-      return index < 0 ? '' : `Si apre il ${prizeName(v, index)}`;
-    }
-    if (v.phase === 'finale'){
-      const p = v.prizes[v.prizes.length - 1];
-      return p.seat != null ? chiFa(chiDi(st, p.seat), { testo: `Il 1° premio è di ${who(st, p.seat)}` }) : 'Il 1° premio si divide tra tutti';
+      return ultimo ? `Il ${prizeName(v, v.last.index)} non è di nessuno` : `Si apre il ${prizeName(v, index)}`;
     }
     return '';
   },

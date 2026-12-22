@@ -117,8 +117,7 @@ button.bt.as-prendi { min-width: 9.5rem; min-height: 3rem; margin-bottom: .25rem
 .tel-tavolo .as-scena:not(.as-tocca) > .as-ventaglio { --cw: min(15vw, 8.4vh, 84px); }
 @media (max-height: 700px) {
   .tel-tavolo .as-scena:not(.as-tocca) > .as-ventaglio { --cw: min(15vw, 7.6vh, 84px); }
-  .tel-tavolo .as-scena > .as-ventaglio.as-tante { --cw: 44px; gap: 4px; padding-top: 8px; }
-  .tel-tavolo .as-scena:not(.as-tocca) > .as-ventaglio.as-tante { --cw: 36px; }
+  .tel-tavolo .as-tocca > .as-ventaglio.as-tante { --cw: 44px; gap: 4px; padding-top: 8px; }
 }
 /* sul telefono chi pesca sta in una riga sola, con le sue carte accanto al nome */
 .tel-tavolo .as-chi-pesca:not(.as-io) { flex-direction: row; gap: 1rem; }
@@ -174,6 +173,7 @@ button.bt.as-prendi { min-width: 9.5rem; min-height: 3rem; margin-bottom: .25rem
   .tel.gioco-asino .tel-tavolo .as-chi-da, .tel.gioco-asino .tel-tavolo .as-chi-pesca, .tel.gioco-asino .tel-tavolo .as-chi-pesca:not(.as-io) { flex: none; flex-direction: column; width: 13rem; }
   .tel.gioco-asino .tel-tavolo .as-scena > .as-ventaglio, .tel.gioco-asino .tel-tavolo .as-scena:not(.as-tocca) > .as-ventaglio { --cw: min(9vw, 14vh, 118px); }
   .tel.gioco-asino .tel-tavolo .as-scena > .as-ventaglio.as-tante, .tel.gioco-asino .tel-tavolo .as-scena:not(.as-tocca) > .as-ventaglio.as-tante { --cw: min(7vw, 11vh, 92px); gap: 4px; }
+  .tel.gioco-asino .tel-tavolo .as-tocca > .as-ventaglio.as-tante { --cw: min(5.4vw, 8vh, 84px); padding-top: 10px; }
   .tel.gioco-asino .tel-tavolo .as-arrivo, .tel.gioco-asino .tel-tavolo .as-chi-pesca .as-arrivo.as-coppia { --cw: min(7vw, 12vh, 96px); }
   .tel.gioco-asino .tel-tavolo .as-mucchio { min-width: 13rem; min-height: calc(min(7vw, 12vh, 96px) * var(--carta-rapporto)); }
   .tel.gioco-asino .tel-tavolo .as-mucchio .as-ventaglio { --as-w: 12rem; --cw: min(5vw, 8vh, 64px); }

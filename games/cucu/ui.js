@@ -1,6 +1,6 @@
 // Cucù · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
-// table(): il tavolo comune (TV, e in piccolo sul telefono): tutti i giocatori in griglia (fino a 20, leggibili da
-// lontano), le vite a pillola, chi tocca, i re mostrati, la scoperta finale (pelle «Sul tavolo», 09). Sul telefono il
+// table(): il tavolo comune (TV, e in piccolo sul telefono): tutti i giocatori in cerchio, sempre (fino a 20: tondo.js,
+// leggibili da lontano), le vite a pillola, chi tocca, i re mostrati, la scoperta finale (pelle «Sul tavolo», 09). Sul telefono il
 // tuo posto non c'è: le tue vite e la mano sono nella barra (conti), la tua carta nella mano. hand(): la propria carta
 // e due pulsanti grandi, senza frasi di spiegazione (stanno nelle regole). Le vite sono segnalini senza alcun valore.
 // Al tuo turno ci sono due pulsanti chiari: «Sto» e «Cambio» (per il mazziere «Sto» e «Pesco»), con una riga che dice
@@ -12,7 +12,7 @@
 // Valori di data-act: tengo («Sto»), scambio («Cambio»), mazzo («Pesco» e il mazzo), avanti, giratutte («Gira tutte»);
 // gira resta per la tastiera e le prove. Scelta: la tua carta.
 // Fine della mano (opzione `girata` di rules.js, 13 §10 n. 5 e §11): le carte che si scoprono fanno un giro vero sul
-// posto (rotateY), una dopo l'altra in ordine di gioco (giroCarte, frames). Con «Ognuno gira la sua» c'è la fase
+// posto (rotateY), una dopo l'altra in ordine di gioco (frames). Con «Ognuno gira la sua» c'è la fase
 // 'girata': la tua carta si tocca o si trascina sul tavolo (punto d'arrivo «tavolo», anche il lancio in alto) e si
 // gira; chi fa le mosse di servizio ha anche «Gira tutte» (per chi non c'è). Tutto dalle mosse valide.
 // La scoperta (22/12/2026): le carte si girano una alla volta in ordine di gioco e al centro resta, grande, la più bassa

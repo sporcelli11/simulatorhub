@@ -378,7 +378,7 @@ test('cucù: la carta sul posto del vicino scambia, un tocco la alza e il second
   // dall'11/12/2026 i pulsanti «Sto», «Cambio» e «Pesco» ci sono (richiesta dell'utente): i gesti restano tutti
   const vietati = [/>Tengo<|Scambio con|svg>Dal mazzo/];   // «Dal mazzo» resta sotto la carta tagliata
   for (const seats of [3, 6]){
-    const r = partitaG3('cucu', cucu, { seats, options: { vite: 3 }, seme: seats, gesto: (a) => a.type !== 'avanti', piano, vietati });
+    const r = partitaG3('cucu', cucu, { seats, options: { vite: 3 }, seme: seats, gesto: (a) => a.type !== 'avanti' && a.type !== 'pronostico', evita: (a) => a.type === 'pronostico', piano, vietati });   // il pronostico di chi è fuori sono pulsanti
     assert.ok(r.stati > 10 && r.trascinate > 0, JSON.stringify(r));
   }
   // le altre vie: la carta del mazziere trascinata sul mazzo; con la carta alzata il tocco sul mazzo; con «Un tocco» e la
@@ -417,7 +417,7 @@ test('cucù con «Ognuno gira la sua»: la propria carta si gira toccandola o la
   for (const seats of [3, 5]){
     let girate = 0;
     const r = partitaG3('cucu', cucu, { seats, options: { vite: 3, girata: 'ognuno la sua' }, seme: seats,
-      gesto: (a) => { if (a.type === 'gira') girate++; return a.type !== 'avanti' && a.type !== 'giratutte'; }, piano, evita: (a) => a.type === 'giratutte' });
+      gesto: (a) => { if (a.type === 'gira') girate++; return !['avanti', 'giratutte', 'pronostico'].includes(a.type); }, piano, evita: (a) => a.type === 'giratutte' || a.type === 'pronostico' });
     assert.ok(r.stati > 10 && r.trascinate > 0 && girate > 0, JSON.stringify({ ...r, girate }));
   }
 });

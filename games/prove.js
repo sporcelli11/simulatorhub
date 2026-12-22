@@ -232,6 +232,7 @@ const mercante = {
     // dopo l'asta le carte escono da sole (rules.automatica, 20/12)
     { dice: 'Ora le carte del tuo mazzo escono da sole, una alla volta.', aspetta: (st) => st.view.last?.type === 'estratta' },
     { dice: (st) => { const l = st.view.last; return l?.type === 'estratta' ? `È uscita la carta «${nomeFigura(l.card)}». ${l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.seat))} ${nomeDi(st, l.seat) === 'tu' ? 'la perdi' : 'la perde'}.`}` : 'Chi ha la figura uguale la perde.'; }, mostra: '.tel-tavolo' },
+    { dice: 'Intanto si compra e si vende. Qualcuno vuole una tua figura.', aspetta: (st) => st.view.richieste.length > 0 || st.view.phase !== 'estrazione' },
     { dice: (st) => { const r = st.view.richieste[0]; return r ? `${Maiuscola(nomeDi(st, r.da))} ti offre ${r.price} gettoni per ${nomeInFrase(r.card)}. Se accetti, i gettoni sono tuoi.` : 'Gli altri possono offrirti gettoni per una tua figura.'; },
       mossa: (st) => mosse(st, 'accetta')[0] || null, mostra: (st, a) => a && `[data-act="accetta:${a.card}:${a.da}:${a.price}"]` },
     { dice: 'Alla fine si scoprono le carte premio. Chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.', fine: true },

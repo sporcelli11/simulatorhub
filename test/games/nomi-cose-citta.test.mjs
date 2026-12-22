@@ -584,6 +584,7 @@ test('nomi-cose-citta: al tavolo la lettera esce da sola, il conto si vede ugual
   assert.equal(T.di(T.tv).view.phase, 'lettera');
   assert.equal(T.di(T.tv).table.orologio, undefined, 'l’alfabeto corre senza numeri');
   assert.deepEqual([T.capo, ...T.altri].map((x) => T.di(x).legal), [[], [], []], 'la mossa del tempo non arriva a nessun telefono');
+  assert.equal((await T.mossa(T.capo, TEMPO)).ok, false, 'e mandata a mano da un telefono non passa');
   T.sveglia();
   const L = T.di(T.tv).view.lettera;
   assert.ok(LETTERE.includes(L));

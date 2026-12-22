@@ -188,3 +188,4 @@
   .tel.gioco-cavadduzzu .cv-curri { flex-direction: row; gap: 2rem; max-height: 16rem; }
   .tel.gioco-cavadduzzu .cv-curri .anima-una { width: 9rem; }
 }
+.gioco-cavadduzzu .tv-impronta { bottom: .4rem; }

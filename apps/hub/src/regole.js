@@ -276,7 +276,8 @@ export function regoleHTML(id, { pre = 'r', opzioni = null, prova = true, frase 
   // i modi di giocare con un nome: al tavolo quello in uso, fuori dal tavolo tutti
   const uso = opzioni ? regolamentoInUso(rules, opzioni) : null;
   const modi = opzioni ? (uso ? [uso] : []) : Object.values(rules?.regolamenti || {});
-  const modo = modi.length ? `<dl class="parole regole-modi">${modi.map((r) => `<div><dt>${esc(r.nome)}</dt><dd>${esc(r.frase)}</dd></div>`).join('')}</dl>` : '';
+  const elencoModi = modi.length ? `<dl class="parole regole-modi">${modi.map((r) => `<div><dt>${esc(r.nome)}</dt><dd>${esc(r.frase)}</dd></div>`).join('')}</dl>` : '';
+  const modo = opzioni || !modi.length ? elencoModi : apribile(`${pre}-modi`, `Modi di giocare (${modi.length})`, elencoModi);
   const regoleV = !opts.length ? '<p class="nota">Nessuna variante: si gioca così.</p>'
     : `${modo}<p class="nota">${opzioni ? (classiche(rules, opzioni) ? 'In questa partita si usano le regole classiche.' : 'Le regole di questa partita:') : 'Il capotavola può cambiarle prima del via.'}</p>
       ${elencoVarianti(vista)}${altre.length ? apribile(`${pre}-altre`, `Altre varianti (${altre.length})`, elencoVarianti(altre)) : ''}`;

@@ -382,7 +382,8 @@ function puntaAutomatica(t, m, games, now){
   const pausa = Number(games[t.game].rules.pausa?.(m.state()) || 0);
   const robot = !!t.members.find((x) => x.id === t.seats[a.seat])?.bot || sostituito(t, t.seats[a.seat]);
   const ms = Math.max(500, Number(robot && a.msComputer != null ? a.msComputer : a.ms) || 0);
-  t.auto = { at: now + pausa + ms * (a.fisso ? 1 : fattoreDi(t)), seat: a.seat, type: a.action.type, ...(a.chiave != null ? { chiave: a.chiave } : {}), ...(a.fisso ? { ms } : {}) };
+  // la pausa segue il ritmo, come i fotogrammi degli schermi (coda.js); un tempo di gioco (fisso) resta intero
+  t.auto = { at: now + pausa * fattoreDi(t) + ms * (a.fisso ? 1 : fattoreDi(t)), seat: a.seat, type: a.action.type, ...(a.chiave != null ? { chiave: a.chiave } : {}), ...(a.fisso ? { ms } : {}) };
 }
 const sostituito = (t, id) => !!t.sostAttivo && t.phase === 'partita' && !!t.sostituiti?.includes(id);
 function scheduleBot(t, games, now, { persona = false } = {}){

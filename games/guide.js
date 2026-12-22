@@ -763,14 +763,29 @@ export const GUIDE = Object.freeze({
         testo: 'Anna e Bruno hanno un 2, tu un fante: Anna e Bruno perdono una vita tutti e due.',
         carte: [{ chi: 'Anna', carte: ['C2'] }, { chi: 'Bruno', carte: ['S2'] }, { chi: 'Tu', carte: ['B8'] }],
       } },
+      { titolo: 'Il Morto', punti: [
+        'È il modo di giocare di Bari. Il re e il cavallo si mostrano solo quando qualcuno chiede lo scambio.',
+        'Chi è fuori è un morto, e prova a far parlare chi è ancora in gioco. Chi gli risponde gli cede una vita.',
+        'Il morto tocca «Mi ha parlato!» e sceglie chi. Lo può fare una volta per mano.',
+        'Chi è accusato dice se è vero. Se dice di no, o se passano 10 secondi, decide il mazziere.',
+        'Il mazziere non si può accusare. Se non decide entro 15 secondi, decide chi ospita il tavolo.',
+        'Chi cede l’ultima vita cede anche la carta: il morto continua la mano al suo posto.',
+        'Quando restano in due, nessuno può più rientrare così.',
+        'Se tutti perdono l’ultima vita insieme, rientrano tutti con una vita. Succede una volta sola per partita.',
+      ] },
+      { titolo: 'Chi è fuori', punti: [
+        'Chi è fuori può dire in segreto chi avrà la carta più bassa. Lo vedono tutti quando si scoprono le carte.',
+        'Il pronostico è un’idea nostra: non fa vincere e non fa perdere vite.',
+      ] },
     ],
     carte: 'Dalla più bassa: asso, 2, 3, 4, 5, 6, 7, fante, cavallo, re. Il seme non conta.',
     parole: [
       ['Cucù', 'quello che dice chi ha il re: lo scambio non si fa.'],
       ['Cavallo', 'fa saltare lo scambio: si scambia con il giocatore dopo.'],
       ['Mazziere', 'chi dà le carte e gioca per ultimo.'],
+      ['Morto', 'chi ha perso tutte le vite.'],
     ],
-    fonti: [PG('cuckoo/cuckoo.html', 'Cuckoo (Cucù)'), WP('Cucù_(gioco_di_carte)', 'Cucù')],
+    fonti: [PG('cuckoo/cuckoo.html', 'Cuckoo (Cucù)'), WP('Cucù_(gioco_di_carte)', 'Cucù'), { nome: 'Studentville · Cucù con le carte napoletane', url: 'https://www.studentville.it/guide/cucu-come-si-gioca-con-le-carte-napoletane/' }],
   },
 
   asino: {
@@ -822,20 +837,19 @@ export const GUIDE = Object.freeze({
   },
 
   oca: {
-    chiave: 'Alla 63 si deve arrivare con il tiro giusto. Chi fa di più torna indietro dei punti in più.',
+    chiave: 'Alla 63 si deve arrivare con il tiro giusto: chi fa di più torna indietro.',
     esempio: { riga: 'Fai tre caselle fino alla 63, poi due indietro.',
       carte: [{ chi: 'Sei alla', segni: ['60'] }, { chi: 'Fai', segni: ['5'] }, { chi: 'Ti fermi alla', segni: [{ t: '61', on: true }] }] },
     breve: [
-      { ico: 'gioca', testo: 'Tutte le pedine partono dal via.' },
-      { ico: 'dado', testo: 'A turno si lanciano due dadi e si avanza della somma.' },
+      { ico: 'dado', testo: 'Dal via, a turno, si lanciano due dadi e si avanza della somma.' },
       { ico: 'avanti', testo: 'Chi arriva su un’oca avanza ancora dello stesso tiro.' },
       { ico: 'ferma', testo: 'Le altre caselle disegnate spostano o fermano la pedina.' },
-      { ico: 'traguardo', testo: 'Vince chi arriva per primo alla casella 63.' },
+      { ico: 'traguardo', testo: 'Vince chi arriva per primo alla 63.' },
     ],
     puntiTitolo: 'Le caselle',
     punti: [{ nome: 'Le oche', segni: ['5', '9', '14', '18', '23', '27', '32', '36', '41', '45', '50', '54', '59'] }, { nome: 'Le altre', voci: [
       { segno: '6', nome: 'Ponte', valore: 'vai alla 12' }, { segno: '19', nome: 'Locanda', valore: 'salti un turno' },
-      { segno: '31', nome: 'Pozzo', valore: 'fermo finché arriva un altro' }, { segno: '52', nome: 'Prigione', valore: 'fermo finché arriva un altro' },
+      { segno: '31', nome: 'Pozzo', valore: 'resti fermo' }, { segno: '52', nome: 'Prigione', valore: 'resti fermo' },
       { segno: '42', nome: 'Labirinto', valore: 'torni alla 39' }, { segno: '58', nome: 'Scheletro', valore: 'torni al via' },
     ] }],
     passi: [

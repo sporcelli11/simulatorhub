@@ -727,7 +727,7 @@ test('mercante in fiera: l’interfaccia disegna tutta la partita, senza carte c
     assert.ok(!/denaro|soldi|euro|scommess|vincit|azzardo|monet|puntat|in fiera|incass/i.test(testi), 'solo gettoni di gioco nel testo (PL-B, B10; le classi sono .mr-gettoni), nome nostro');
     assert.ok(!all.includes('<b>Lella') && all.includes('&lt;b&gt;Lella'), 'i nomi sono protetti');
     assert.match(all, /gettoni di gioco, senza valore/);
-    for (const word of ['All’asta', 'E uno…', 'E due…', 'E tre!', 'Persa', 'in vendita', 'Compra', 'Si apre il 1° premio', 'Classifica', 'Mercante']) assert.ok(all.includes(word), `manca «${word}»`);
+    for (const word of ['All’asta', 'E uno…', 'E due…', 'E tre!', 'Persa', 'in vendita', 'Compra', 'Si apre il 5° premio', 'Classifica', 'Mercante']) assert.ok(all.includes(word), `manca «${word}»`);
   }
 });
 
@@ -846,7 +846,7 @@ const tvDi = (m) => ui.table(stFor(m, null));
 
 test('mercante in fiera, TV: il momento dice che cosa si aspetta in ogni fase', () => {
   const m = createMatch(game, { seats: 3, seed: SEED });
-  const mom = () => testoVisibile(ui.moment(stFor(m, null))).replace(/^[A-Z] /, '');
+  const mom = () => testoVisibile(ui.moment(stFor(m, null))).replace(/^([A-Z]|&lt;) /, '');
   assert.equal(mom(), 'Sceglie Ada che cosa vendere');
   m.act(0, { type: 'lotto', n: 1 }); assert.equal(mom(), 'Fate le offerte dal telefono');
   m.act(1, { type: 'offri', amount: 5 }); assert.equal(mom(), 'Chi offre di più?');
@@ -854,7 +854,9 @@ test('mercante in fiera, TV: il momento dice che cosa si aspetta in ogni fase', 
   while (!m.view(null).ferma) m.act(0, { type: 'estrai' });
   assert.equal(mom(), 'Il mercante si ferma si compra e si vende');
   estraiTutto(m); assert.equal(mom(), 'Si apre il 3° premio');
-  m.act(0, { type: 'scopri' }); assert.equal(mom(), 'Si apre il 2° premio');
+  m.act(0, { type: 'scopri' }); assert.match(mom(), /^Il 3° premio è di (Ada|Pino|&lt;b&gt;Lella)$/);
+  const st = stFor(m, null);
+  assert.equal(testoVisibile(ui.moment({ ...st, view: { ...st.view, apre: 1 } })), 'Si apre il 2° premio', 'mentre il pacchetto trema');
   m.act(0, { type: 'scopri' }); m.act(0, { type: 'scopri' });
   assert.match(mom(), /^Il 1° premio è di (Ada|Pino|&lt;b&gt;Lella)$/);
 });

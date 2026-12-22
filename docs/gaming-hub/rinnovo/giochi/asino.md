@@ -184,3 +184,41 @@ Nessuna aperta oggi. Tra parentesi come la conosco.
   riassunto non dice quale delle pagine lo riporta)
 - https://qualcherisposta.it/come-si-gioca-a-vecchia (vecia, ciuccio con un cavallo solo, [R]; pagina di scarsa autorità)
 - Interne: `docs/gaming-hub/ricerca/carte-italiane.md` schede 51, 52, 54; `internazionali-e-tavolo.md` A20, A26.
+
+## Realizzato (22/12/2026)
+
+**ASI-1, il dito sulla carta.** Mossa nuova `punta { pos }`, fuori dal giro (`rules.aParte`): non cambia turno, sorte né
+scadenza, al massimo 8 per turno (`PUNTA_MAX`). `pesca` vale anche senza `punta`. Sul telefono di chi pesca il primo tocco
+alza la carta, un altro la cambia, «Prendi» o un secondo tocco sulla stessa la prende. La posizione (`view.dito`) è di
+tutti; quale carta è (`view.ditoCarta`) arriva solo a chi la tiene: la sua carta si alza nella mano e la riga dice «Ha il
+dito su questa carta» (o «sull’asino!» con la carta fissa). Il computer pesca e basta: il gesto lo mostra `ui.frames`
+(400 ms) quando nessuno aveva già il dito lì. Il dorso vola davvero da chi dà a chi pesca (chiave `as-volo`, uguale per
+ogni carta); chi pesca la vede girarsi, chi la dà vede partire la sua.
+
+**ASI-2, il finale.** Quando restano in due la TV mette le due mani una di fronte all'altra, ferme ai loro posti («Ultimi
+due!» una volta sola, non nelle partite in due). All'ultima pesca: volo, carta coperta al centro (1,1 s), la carta si gira,
+spuntano le orecchie sulla pedina e si legge «L'asino è Bruno!» (3 s), poi il pannello. Fino al giro né il nome né la carta
+stanno nello stato mostrato. L'asinello dell'arena si affaccia quando la carta si gira e se ne va prima del pannello.
+
+**ASI-4, la penitenza.** Opzione «La penitenza», spenta. A mano finita tre proposte a sorte su 24 (`penitenze.js`, scritte
+da noi), i salvi votano una volta, 20 secondi tenuti dal tavolo; decide la maggioranza, a pari voti la sorte. I computer
+si astengono. Il voto resta segreto finché non si decide. Il risultato della partita non cambia; il pannello dice la
+penitenza e un'alternativa («Se non puoi, …»).
+
+**Pulizie.** Problemi 7, 8 e 9; `data-evita` su ventaglio, nomi, carta in arrivo e ultima carta; `rules.pausa` uguale alla
+somma dei fotogrammi (`tempi.js` è letto dalle regole e dall'interfaccia). Tolti `FINE_MS`, le targhette «Dà una carta» e
+«Pesca» e il conto delle coppie sulla TV. Il ventaglio sta su due file oltre le 6 carte, solo sul telefono di chi pesca.
+
+**Tempi.** Una pesca del computer senza coppia dura 1,1 s sugli schermi, più il mezzo secondo del tavolo: circa 1,6 s
+contro 1,1 s di prima. È il prezzo del gesto.
+
+**Coda degli stati.** `coda.js` accorcia a 400 ms ogni fotogramma che ne ha un altro dietro: i passi lunghi si mandano a
+pezzi (`interi()` in `ui.js`, come fa già il Quiz).
+
+**Prove.** `test/games/asino.test.mjs`, 25 prove: tetto e scadenza della `punta`, privacy del dito, TV identica (disegno e
+tempi) per tre carte diverse compreso l'asino, finale senza nomi in anticipo, pausa uguale ai fotogrammi, partite salvate
+prima di oggi, penitenza (voti, pari, tempo, astensioni, opzione spenta, registro rifatto), testi delle penitenze.
+
+**Non verificato.** Telefoni e TV veri, iPhone, Chromium 94, il sito compilato e il giro nel browser (`e2e`): i voli si
+sono visti in Chromium con i moduli veri e un tavolo locale. Meno movimento: affidato ai token, non fotografato.
+ASI-3 e ASI-5 restano rimandate, ASI-6 scartata.

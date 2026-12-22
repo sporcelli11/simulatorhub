@@ -133,7 +133,7 @@ function mano(st, sel){
   // ultimo volo della partita: l'unica carta che resta ha la sua chiave, da qui va al centro (passo «attesa»)
   const resta = volo && v.counts.reduce((a, b) => a + b, 0) === 1;
   const chiaveDai = resta ? RESTA : volo ? '' : VOLO, chiavePrende = resta ? RESTA : '';
-  const file = tv || v.counts[dai] <= IN_FILA ? 1 : 2;
+  const file = mio && v.counts[dai] > IN_FILA ? 2 : 1;   // due file solo a chi le deve toccare
   const fanDai = ventaglio(v.counts[dai], { dito, chiave: chiaveDai, da: nome(st, dai), toccabili: tocco, file });
   // a chi pesca la carta in volo è già contata: finché vola non sta nel suo ventaglio
   const kPrende = v.counts[prende] - (volo && !v.last.pair ? 1 : 0);
@@ -271,7 +271,7 @@ export default {
     const sceglie = v.penitenza && (v.passo === 'decisa' || (v.phase === 'penitenza' && !v.passo));
     const corpo = sceglie ? penitenza(st) : v.passo === 'attesa' || v.asino ? finale(st) : mano(st, sel);
     // in due la scena dice già tutto, e sul telefono anche la penitenza (sono tutti salvi tranne l'asino): la fila non serve
-    return `<div class="as${seats.length > 5 ? ' as-tanti' : ''}${n === 2 ? ' as-in-due' : ''}${v.passo ? ` as-passo-${v.passo}` : ''}">
+    return `<div class="as${seats.length > (me == null ? 4 : 5) ? ' as-tanti' : ''}${n === 2 ? ' as-in-due' : ''}${v.passo ? ` as-passo-${v.passo}` : ''}">
       ${n > 2 && !(sceglie && me != null) ? `<div class="as-giocatori${fila.classe}" style="${fila.stile}">${posti}</div>` : ''}
       ${corpo}${scenaAvvio(st)}${scenaDue(st)}
     </div>`;
