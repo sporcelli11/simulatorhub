@@ -196,11 +196,16 @@ export const compatto = (st, ui) => st.table.phase !== 'fine' && !!ui.compatto?.
 /** Tempo per mossa (fase 10): la clessidra con i secondi che restano a chi deve giocare. Il numero lo aggiorna
  *  main.js ogni mezzo secondo (data-fine: l'ora di questo schermo a cui scade). voce: false sulla TV, dove sta dentro
  *  la riga del momento (che si legge da sola a ogni cambio). → html o '' */
+/** Da quanti secondi prima della fine si vede la clessidra dell'attesa lunga (TABLE_LIMITS.attesaVistaMs). */
+export const ATTESA_VISTA_S = 60;
 export function tempoMossa(st, { voce = true } = {}){
   const sc = st.table?.scade;
   if (!sc || st.table.phase !== 'partita') return '';
   const fine = (st.ricevuto ?? Date.now()) + sc.restano, s = Math.max(0, Math.ceil((fine - Date.now()) / 1000));
-  return `<span class="tempo-mossa${s <= 10 ? ' poco' : ''}" data-fine="${fine}" ${voce ? 'role="timer" aria-label="Secondi per la mossa"' : 'aria-hidden="true"'}>${ICON.clessidra}<b>${s}</b></span>`;
+  // l'attesa lunga (3 minuti, table.js): la clessidra compare solo nell'ultimo minuto (main.js la accende)
+  const vista = ATTESA_VISTA_S;
+  const lunga = sc.lunga ? ` lunga" data-vista="${vista}"${s > vista ? ' hidden' : ''}` : '"';
+  return `<span class="tempo-mossa${s <= 10 ? ' poco' : ''}${lunga} data-fine="${fine}" ${voce ? `role="timer" aria-label="${sc.lunga ? 'Secondi prima che giochi il computer' : 'Secondi per la mossa'}"` : 'aria-hidden="true"'}>${ICON.clessidra}<b>${s}</b></span>`;
 }
 const PULSANTE_CONTINUA = `<p class="tel-continua"><button class="bt chiaro" type="button" data-act="continua">${ICON.gioca}<span>Continua</span></button></p>`;
 export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV(r, st), esito = '', festa = '' } = {}){
@@ -216,8 +221,10 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   // a partita finita, con la prova del mazzo sigillato (G13): «Controlla» apre il foglio dei controlli (controlla.js)
   const controlla = over && seduto && st.prova ? PULSANTE_CONTROLLA : '';
   const prese = ui.prese?.(st) || controlla ? `<p class="tel-prese">${ui.prese?.(st) ? PULSANTE_PRESE : ''}${controlla}</p>` : '';
-  // G14, mazzo sigillato in vista: al «Via!» (la prima volta che si vede la partita) l'etichetta «Mazzo sigillato»
-  const sigillo = !over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code, st.table.played) }) : '';
+  // G14, mazzo sigillato in vista: al «Via!» (la prima volta che si vede la partita) l'etichetta «Mazzo sigillato». Senza
+  // table.played nella chiave: cresce a partita finita, e l'etichetta tornava sugli ultimi fotogrammi, sopra chi vince. La
+  // partita nuova la distingue già spazioScene (scena.js)
+  const sigillo = !over && st.table.impronta ? scena({ livello: 2, titolo: 'Mazzo sigillato', icona: 'lucchetto', chiave: chiaveScena('sigillo', r.code) }) : '';
   const fine = corta ? `<section class="tel-fine corta" aria-label="Fine della partita">
       <div class="tel-fine-corpo fine">${striscia}${riga.figura || ''}<h2 class="fine-titolo">${riga.titolo}</h2>${riga.punti}${esito}${festa}${prese}</div>
       <div class="tel-fine-piede">${finePiede(st)}</div>

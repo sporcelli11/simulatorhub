@@ -145,6 +145,10 @@ export async function simula({ gioco, seme, posti = null, opzioni = null, distur
           for (const c of ora) carteInizio.add(c);
         }
       }
+      // il tempo passa anche mentre le persone giocano (un secondo a mossa): le sveglie già scadute suonano qui, come
+      // al tavolo vero (l'estrazione da sola del Mercante in fiera mentre si compra e si vende, rules.automatica)
+      const scaduta = wakeAt(table, now);
+      if (scaduta != null && scaduta <= now){ try { tick(table, { games, now, rnd: r.next }); } catch (e){ difetto('errore', e?.stack?.split('\n').slice(0, 4).join(' | ') || e, 'tick'); return; } if (table.phase !== 'partita') break; }
       let mosso = false;
       const ordine = tel.map((_, i) => i); for (let i = ordine.length - 1; i > 0; i--){ const j = r.int(i + 1); [ordine[i], ordine[j]] = [ordine[j], ordine[i]]; }
       for (const i of ordine){
@@ -192,7 +196,7 @@ export async function simula({ gioco, seme, posti = null, opzioni = null, distur
           difetto('rifiutata', `${JSON.stringify(a).slice(0, 160)} → ${x.error?.code}: ${x.error?.msg}`, `posto ${s.me?.seat}, passo ${passi}`);
           continue;
         }
-        mosso = true; mosse++;
+        mosso = true; mosse++; now += 1000;
         if (disturbi && r.next() < 0.05 && table.phase === 'partita'){
           // la stessa mossa mandata due volte (doppio tocco, rete lenta): non deve rompere niente
           await manda(t.att, { t: 'mossa', action: a });

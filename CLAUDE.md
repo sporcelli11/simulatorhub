@@ -127,7 +127,10 @@ nuova riparte da lì:
 `test/games/<id>.test.mjs`; poi una riga in `games/index.js`, `games/catalog.js`, nella mappa `UI` di
 `apps/hub/src/main.js`, in `GIOCHI` di `test/table/sigillo.test.mjs` e, se il gioco ha carte da mostrare nel foglio
 «Controlla la partita», in `games/carte-date.js`; il suo giro di prova in `games/prove.js` («Fai un giro di prova»,
-`apps/hub/src/prova.js`). Modello: `games/briscola/`. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
+`apps/hub/src/prova.js`). Modello: `games/briscola/`. Il gioco ha da solo il suo indirizzo (`desco.games/<id>`,
+`games/indirizzi.js`; la pagina la scrive `pagine.js` nella build): servono le due schermate vere e l'anteprima del link
+(`tools/e2e/foto-sito.mjs`, poi `HA_FOTO` in `apps/hub/src/foto.js`); un gioco di Natale ha anche la frase `breve` nel
+catalogo e la sua scena in `apps/hub/src/locandine.js`. Ogni gioco ha la sua **regia sulla TV** (frase del momento con
 l'azione, avvio della mano, scene in fila che non coprono ciò che serve, mai carte private: regole e strumenti in
 `docs/gaming-hub/redesign/13-movimento-e-feedback.md` §12; i pezzi, i dadi e i numeri che servono portano
 `data-evita`) e si guarda nel film della TV (`FILM=5 MOVES=60 node tools/e2e/hub-giochi.mjs <id>`). Un gioco di Natale può avere la sua **arena** intorno
@@ -144,6 +147,14 @@ Traversone `trv-`: con lo stesso prefisso le regole dell'uno avrebbero spostato 
 l'interfaccia di un parente (il Ramino con `creaUI` di `games/scala-40/ui.js`) copia quelle regole con il proprio nome,
 e una prova controlla che le copie restino tutte (`test/games/ramino.test.mjs`).
 
+**Tempi e regolamenti** (22/12/2026, G31): il tempo lo tiene il tavolo, mai un telefono. Le regole possono dire
+`automatica(state)` → `{seat, action, ms, chiave?, fisso?, conPersone?, msComputer?}` (la mossa che il tavolo fa da solo;
+con `fisso` ogni schermo riceve `table.orologio` e disegna il conto con `apps/hub/src/orologio-tavolo.js`),
+`aParte(action, state)` (mosse che non danno altro tempo a chi gioca), `fuoriGiro: true` (i computer le fanno anche
+mentre gioca un altro), `giroComputer(state)` (quale computer muove prima) e `regolamenti` (gruppi di opzioni con un
+nome e una frase). Intro, festa finale e foglio della fine che entra sempre nella TV sono comuni (`intro.js`, `festa.js`):
+un gioco non se li rifà. Decisioni e rapporti dei giochi di Natale: `docs/gaming-hub/rinnovo/`.
+
 I testi italiani dell'app sono anche in `testi/` (CSV per l'utente, che scrive nella colonna `nuovo`): dopo aver
 cambiato un testo visibile si rilancia `npm run testi:estrai`; i testi nuovi dell'utente entrano con
 `npm run testi:applica` (leggere `testi/LEGGIMI.md`).
@@ -155,6 +166,8 @@ npm test          # prove (node:test)
 npm run build     # pagine in dist/
 npm run e2e:hub   # TV e telefoni simulati in Chromium, screenshot in tools/e2e/out/
 npm run e2e:giochi # ogni gioco acceso, dal menu alla partita con TV, telefoni e computer
+npm run e2e:sito  # indirizzi, collegamenti e percorsi di chi arriva sul sito
+npm run e2e:pubblicazione # una pubblicazione a metà: avviso e pagina che si ripara da sola (dopo npm run build)
 npm run e2e:prova # ogni giro di prova su telefono, telefono piccolo e computer
 npm run dev       # sito in locale su http://127.0.0.1:8787
 ```

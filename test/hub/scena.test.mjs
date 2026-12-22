@@ -403,3 +403,22 @@ test('il gioco passa sotto la scena aperta (una carta giocata dove si era posata
     assert.equal(tolte.length, 1, 'la carta sotto la scena: la scena si chiude');
   } finally { document.createElement = crea; viaBrowser(); }
 });
+
+test('la partita finisce con una scena aperta: la scena si chiude e il foglio del risultato resta libero', (t) => {
+  browserFinto();
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const tolte = [];
+  const crea = document.createElement;
+  document.createElement = () => { const e = crea(); e.remove = () => tolte.push(e); return e; };
+  try {
+    const html = scena({ livello: 3, titolo: 'Quanti punti?', chiave: 'finale-1' }) + scena({ livello: 2, titolo: 'Poi', chiave: 'finale-2' });
+    let finita = false;
+    const radice = { querySelectorAll: (sel) => (sel === '.scena-segno' ? segniDi(html) : []), querySelector: (sel) => (finita && sel.includes('.tv-fine') ? {} : null) };
+    assert.equal(dopoDisegno(radice, { spazio: 'finale' }).titolo, 'Quanti punti?');
+    finita = true;
+    assert.equal(dopoDisegno(radice, { spazio: 'finale' }), null);
+    t.mock.timers.tick(6000);
+    assert.ok(tolte.length >= 1, 'la scena aperta si chiude');
+    assert.ok(!tolte.some((e) => String(e.innerHTML).includes('>Poi<')), 'quella in coda non si mostra più');
+  } finally { document.createElement = crea; viaBrowser(); }
+});

@@ -44,11 +44,11 @@ try {
   await anna.waitForResponse((r) => r.url().endsWith('/api/stato')).catch(() => {});
   await anna.waitForTimeout(300);
   assert.equal(await anna.getAttribute('.tondo-profilo', 'href'), '#/cammino', 'con gli account spenti l\'icona del profilo porta ai progressi, non ad «Accedi»');
-  await anna.click('.inizio .gioca-home');
+  await anna.click('.inizio .tutti-giochi[href="#/gioca"]');
   await anna.click('.catalogo [data-apri="briscola"]');
   await anna.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
   await anna.waitForURL(/#\/t\/[A-Z]{5}$/);
-  assert.deepEqual(corpi.map((c) => JSON.parse(c)), [{ modo: 'amici' }]);
+  assert.deepEqual(corpi.map((c) => { const { primo, ...resto } = JSON.parse(c); return resto; }), [{ modo: 'amici' }]);   // primo: il primo tavolo di questo telefono
   await anna.goto(`${srv.url}/#/accedi`);
   await anna.waitForSelector('.pagina.conto');
   assert.match(await anna.textContent('.pagina.conto'), /Gli account arrivano presto/);
@@ -92,7 +92,7 @@ try {
   await bea.goto(srv.url);
   await bea.waitForSelector('.tondo-profilo[href="#/accedi"]');
   await foto(bea, '01-inizio-entra');
-  await bea.click('.inizio .gioca-home');
+  await bea.click('.inizio .tutti-giochi[href="#/gioca"]');
   await bea.click('.catalogo [data-apri="briscola"]');
   await bea.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
   await bea.waitForURL(/#\/accedi$/);
@@ -110,9 +110,13 @@ try {
   await bea.waitForURL(/#\/t\/[A-Z]{5}$/);
   await bea.waitForSelector('.salotto');
   const codiceBea = new URL(bea.url()).hash.slice(4);
-  // il capotavola: «Collega la TV» apre il foglio con le quattro caselle
+  // il capotavola: «Collega la TV» trasmette (Chromecast); dove il browser non sa trasmettere si apre l'aiuto, e da
+  // lì «La TV mostra un codice?» apre il foglio con le quattro caselle
   await bea.waitForSelector('[data-act="dove"][data-val="tv"]');
   await bea.click('[data-act="dove"][data-val="tv"]');
+  await bea.waitForSelector('#aiuto-tv [data-act="codice-tv"]');
+  await foto(bea, '03-trasmetti');
+  await bea.click('#aiuto-tv [data-act="codice-tv"]');
   await bea.waitForSelector('#foglio-collega [data-form="collega-tv"]');
   await bea.fill('#collega-campo', 'mr1t');
   assert.deepEqual(await bea.$$eval('#foglio-collega .casella', (c) => c.map((x) => x.textContent)), ['M', 'R', 'T', '']);

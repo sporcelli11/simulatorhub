@@ -6,6 +6,8 @@ import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { PERCORSI } from './games/indirizzi.js';
+import { scriviPagine } from './pagine.js';
 
 /** I file che servono alla pagina dell'hub: da dist/hub/index.html, seguendo i nomi dei file di dist/assets citati
  *  dentro script e stili (pezzi caricati dopo, caratteri), più le icone. → elenco di indirizzi, in ordine. */
@@ -26,10 +28,11 @@ function swDesco(){
     closeBundle(){
       const dist = resolve(import.meta.dirname, 'dist');
       if (!existsSync(resolve(dist, 'hub/index.html'))) return;
+      scriviPagine(dist);   // le pagine con il loro indirizzo (/tombola, /natale): prima dell'impronta, che conta anche l'inizio
       const file = fileDellaPagina(dist);
       const modello = readFileSync(resolve(import.meta.dirname, 'apps/hub/sw.modello.js'), 'utf8');
       const versione = createHash('sha256').update(JSON.stringify(file)).update(readFileSync(resolve(dist, 'hub/index.html'))).update(modello).digest('hex').slice(0, 12);
-      writeFileSync(resolve(dist, 'sw.js'), modello.replace('__VERSIONE__', versione).replace('__FILE__', JSON.stringify(file)));
+      writeFileSync(resolve(dist, 'sw.js'), modello.replace('__VERSIONE__', versione).replace('__FILE__', JSON.stringify(file)).replace('__GIOCHI__', JSON.stringify(PERCORSI)));
     },
   };
 }

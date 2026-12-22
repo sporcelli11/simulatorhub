@@ -9,7 +9,7 @@
 //     regole dei giochi con il computer (una riga sola, scritta una volta in regole.js);
 //   - quello che dicono è vero nel codice: il computer riceve la stessa vista di un telefono al suo posto e sceglie tra
 //     le mosse valide di quel posto (services/table/src/table.js, tick), con il minimo e il massimo dei posti e nella
-//     Briscola in quattro fino alla fine (il compagno vede le carte del compagno); nessun tempo per il turno; nessuno
+//     Briscola in quattro fino alla fine (il compagno vede le carte del compagno); dopo 3 minuti fermi gioca il computer; nessuno
 //     toglie una persona dal tavolo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -118,7 +118,7 @@ test('«Come funziona»: il tempo per il turno e il denaro; niente promesse «gr
   const html = menuScreen({ view: 'come' }).html;
   // le domande sono righe che si aprono (redesign/17): la domanda in vista, la risposta al tocco
   const dom = Object.fromEntries([...html.matchAll(/<summary><span>([^<]*)<\/span><\/summary><div class="regole-corpo"><p>([^<]*)<\/p>/g)].map((m) => [m[1], m[2]]));
-  assert.equal(dom['C’è un limite di tempo per ogni turno?'], 'No, prenditi tutto il tempo che ti serve.');
+  assert.equal(dom['C’è un limite di tempo per ogni turno?'], 'No, prenditi il tempo che ti serve. Nei giochi con il computer, però, dopo 3 minuti senza una mossa il computer gioca una volta al posto tuo, così gli altri non restano fermi.');
   assert.ok(dom['Si gioca con il denaro?'], 'la domanda sul denaro resta');
   assert.equal(dom['Si paga qualcosa?'], undefined, 'la domanda sul prezzo non c’è più');
   for (const parola of ['gratis', 'pubblicità', 'senza account', 'niente account']) assert.equal((vista(html).match(new RegExp(parola, 'gi')) || []).length, 0, `«${parola}» non compare`);
@@ -216,13 +216,16 @@ test('vero anche nella Briscola in quattro: finito il mazzo il computer compagno
   assert.match(pagina, /compagn/);
 });
 
-test('vero: nessun tempo per il turno (il tavolo non si sveglia per chi pensa) e nessuno toglie una persona dal tavolo', async () => {
+test('vero: dopo 3 minuti senza mossa gioca il computer, una mossa sola (Sergio, 20/12), e nessuno toglie una persona dal tavolo', async () => {
   const { table, atts } = await tavolo(['Anna', 'Bruno'], 'briscola');
   assert.ok((await handle(table, atts[0], { t: 'via' }, { games, now: 1000 })).ok);
   const prima = JSON.stringify(table.match);
-  assert.equal(wakeAt(table, 1000), null, 'nessuna sveglia sul turno di una persona');
-  assert.equal(tick(table, { games, now: 1000 + 7 * 24 * 3600e3 }), false, 'dopo una settimana nessuno ha giocato al posto suo');
+  assert.equal(wakeAt(table, 1000), 1000 + 3 * 60e3, 'la sveglia del turno di una persona suona dopo 3 minuti');
+  assert.equal(tick(table, { games, now: 1000 + 3 * 60e3 - 1 }), false, 'prima dei 3 minuti nessuno gioca al posto suo');
   assert.equal(JSON.stringify(table.match), prima);
+  assert.equal(tick(table, { games, now: 1000 + 3 * 60e3 }), true, 'dopo 3 minuti il computer fa la mossa');
+  assert.equal(table.scaduto?.lunga, true);
+  assert.equal(table.members.filter((m) => !m.bot).length, 2, 'la persona resta al suo posto');
   // il capotavola toglie solo i computer: con l'id di una persona non succede niente; «esci» toglie solo chi lo manda
   assert.equal((await handle(table, atts[0], { t: 'salotto' }, { games, now: 2000 })).ok, true);
   assert.equal((await handle(table, atts[0], { t: 'via-bot', id: atts[1].id }, { games, now: 2000 })).ok, false);

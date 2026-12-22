@@ -1,11 +1,11 @@
 // Conto dei tocchi di 08 §8 nel browser (L1): dall'Inizio alla prima carta in mano, senza contare il nome (chiesto una
 // volta sola). Ogni percorso parte da un telefono nuovo (niente modo né nome ricordati).
 // Home ripensata del 07/12 e studio «Dove e contro chi» (prima il gioco, poi contro chi; la TV si sceglie nel tavolo).
-//   P1  da solo contro il computer: Inizio → «Gioca» → Briscola → «Contro il computer» → «Via!» = 4 tocchi
-//   P2  con la TV, capotavola:      Inizio → «Gioca» → Briscola → «Con gli amici» → «Via!»     = 4 tocchi + la TV
+//   P1  da solo contro il computer: Inizio → Briscola → «Contro il computer» → «Via!» = 3 tocchi
+//   P2  con la TV, capotavola:      Inizio → Briscola → «Con gli amici» → «Via!»     = 3 tocchi + la TV
 //       dalla seconda partita:      «Cambia gioco» → Scopa → «Via!»                           = 3 tocchi
 //   P2b ospite:                     il link (un gesto) oppure le 5 lettere + «Entra»           = 1
-//   P3  ognuno dal suo telefono:    Inizio → «Gioca» → Briscola → «Con gli amici» → «Via!»     = 4 tocchi
+//   P3  ognuno dal suo telefono:    Inizio → Briscola → «Con gli amici» → «Via!»     = 3 tocchi
 // La TV è una Presentation API finta (come in hub-trasmissione.mjs): «TV» in «Dove si vede il tavolo» la apre subito e
 // la prova apre la pagina della TV all'indirizzo chiesto. Il Chromecast vero resta da verificare con un dispositivo (L2).
 // Uso: node tools/e2e/hub-tocchi.mjs (dopo npm run build; è anche in npm run e2e:hub).
@@ -53,11 +53,9 @@ const contatore = () => {
   c.toccaTv = async (p, sel) => { c.tv++; await p.click(sel); };
   return c;
 };
-/** Inizio → «Gioca» → il gioco → «Con gli amici» o «Contro il computer»: tre tocchi. */
+/** Il gioco è già sull'Inizio (22/12): il gioco → «Con gli amici» o «Contro il computer», due tocchi. */
 async function scegliGioco(p, c, id, modo){
-  await c.tocca(p, '.inizio .gioca-home');
-  await p.waitForSelector('.catalogo .scaffale');
-  await c.tocca(p, `.catalogo [data-apri="${id}"]`);
+  await c.tocca(p, `.inizio .striscia [data-apri="${id}"], .inizio .vetrina [data-apri="${id}"]`);
   await c.tocca(p, `#foglio-modi [data-act="modo-gioco"][data-modo="${modo}"]`);
 }
 const nome = async (p, chi) => { await p.fill('[data-form="nome"] input[name="name"]', chi); await p.click('[data-form="nome"] button[type="submit"]'); };
@@ -90,8 +88,8 @@ try {
     await p.waitForSelector('.salotto [data-act="via"]:not([disabled])');
     await c.tocca(p, '.salotto [data-act="via"]');
     await p.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
-    segna('P1 da solo', c.n, '4');
-    assert.equal(c.n, 4, 'P1: 4 tocchi');
+    segna('P1 da solo', c.n, '3 (prima 4)');
+    assert.equal(c.n, 3, 'P1: 3 tocchi');
   }
 
   // P2 · con la TV (capotavola), P2b ospite, poi il secondo gioco
@@ -120,17 +118,18 @@ try {
     const cc = contatore();
     const carla = await page({ ...devices['Pixel 7'] }, 'Carla');
     await carla.goto(srv.url); await carla.waitForSelector('.inizio');
-    await carla.fill('.inizio [data-form="codice"] input[name="code"]', code);
-    await cc.tocca(carla, '.inizio [data-form="codice"] button[type="submit"]');
+    await cc.tocca(carla, '.inizio .ho-codice');
+    await carla.fill('.entra [data-form="codice"] input[name="code"]', code);
+    await cc.tocca(carla, '.entra [data-form="codice"] button[type="submit"]');
     await nome(carla, 'Carla'); await carla.waitForSelector('.salotto');
-    segna('P2b ospite con il codice', cc.n, '5 lettere + «Entra»');
-    assert.equal(cc.n, 1);
+    segna('P2b ospite con il codice', cc.n, '«Ho un codice», 5 lettere, «Entra»');
+    assert.equal(cc.n, 2);
 
     await anna.waitForSelector('[data-act="via"]:not([disabled])');
     await c.tocca(anna, '[data-act="via"]');
     await anna.waitForSelector('.tel-mano [data-play]');
-    segna('P2 con la TV, prima partita', `${c.n} + ${c.tv} TV`, '4 + la TV');
-    assert.equal(c.n, 4, 'P2: 4 tocchi');
+    segna('P2 con la TV, prima partita', `${c.n} + ${c.tv} TV`, '3 + la TV (prima 4)');
+    assert.equal(c.n, 3, 'P2: 3 tocchi');
     assert.equal(c.tv, 1, 'P2: la TV con un tocco');
 
     // fino alla fine della briscola (tre al tavolo: tutti giocano)
@@ -168,8 +167,8 @@ try {
     await p.waitForSelector('[data-act="via"]:not([disabled])');
     await c.tocca(p, '[data-act="via"]');
     await p.waitForSelector('.tel-mano [data-play]');
-    segna('P3 sui telefoni', c.n, '4');
-    assert.equal(c.n, 4, 'P3: 4 tocchi');
+    segna('P3 sui telefoni', c.n, '3 (prima 4)');
+    assert.equal(c.n, 3, 'P3: 3 tocchi');
   }
 
   assert.deepEqual(errors.filter((e) => !/WebSocket connection|404|Failed to load resource/.test(e)), [], 'nessun errore nelle pagine');

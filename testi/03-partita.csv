@@ -138,9 +138,11 @@
 03-partita#0543f9bb,Partita · telefono,etichetta,Decide il capotavola,,
 03-partita#1a5449a7,Partita · telefono,frase,Entri alla prossima mano.,,
 03-partita#86de891c,Partita · telefono,etichetta,Ultima presa,,
-03-partita#751069f4,Partita · telefono,voce per lettore di schermo,Secondi per la mossa,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#99d72c7f,Partita · telefono,etichetta,hidden,,DA CONTROLLARE: forse non è un testo che si vede
+03-partita#4a58fbf7,Partita · telefono,frase,Secondi prima che giochi il computer,,
+03-partita#751069f4,Partita · telefono,frase,Secondi per la mossa,,
 03-partita#08ccecb3,Partita · telefono,etichetta,Continua,,
-03-partita#61faf208,Partita · telefono,titolo,Mazzo sigillato,,titolo: al massimo 3 parole | compare 2 volte
+03-partita#61faf208,Partita · telefono,titolo,Mazzo sigillato,,titolo: al massimo 3 parole
 03-partita#280600be,Partita · telefono,voce per lettore di schermo,Fine della partita,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 03-partita#b35bced2,Partita · telefono,voce per lettore di schermo,Menu del tavolo {1},,"Lascia {1}: il programma ci mette un valore. {1} = r.code | si sente, non si vede: parole intere, niente sigle"
 03-partita#a1731d73,Partita · telefono,voce per lettore di schermo,Il tavolo,,"si sente, non si vede: parole intere, niente sigle"

@@ -1,5 +1,5 @@
 // Tombola · le Smorfie: il nome di ogni numero, come lo chiama chi estrae. Non sono regole (opzione `smorfia`, una scelta
-// del tavolo): cambia solo come si annuncia il numero sulla TV e sul telefono di chi estrae.
+// del tavolo): cambia come si annuncia il numero, a voce, sulla TV e sui telefoni, e che cosa succede nella stanza (scene.js).
 // Fonti: Wikipedia, «La smorfia» (https://it.wikipedia.org/wiki/La_smorfia), tabelle «I numeri della smorfia a Napoli» e
 // «I numeri della smorfia in Sicilia» (quest'ultima dalla «smorfia trapanisa» dell'Associazione per la tutela delle
 // tradizioni popolari di Trapani), lette il 19/12/2026. Ricerca: docs/gaming-hub/ricerca/tombole-regionali.md.
@@ -28,7 +28,7 @@ const NAPOLETANA = [
   ['’A figliata', 'la figliolanza', ''],
   ['’E fasule', 'i fagioli', 'fagioli'],
   ['’E surice', 'i topolini', 'topo'],
-  ['’E surdate', 'il soldato', 'soldato'],
+  ['’O surdato', 'il soldato', 'soldato'],
   ['Sant’Antuono', 'Sant’Antonio', ''],
   ['’O ’mbriaco', 'l’ubriaco', 'fiasco'],
   ['’O guaglione', 'il ragazzo', ''],
@@ -48,7 +48,7 @@ const NAPOLETANA = [
   NO,
   NO,
   ['’O patrone ’e casa', 'il padrone di casa', 'chiave'],
-  ['’O capitone', 'il capitone', 'pesce'],
+  ['’O capitone', 'il capitone', 'capitone'],
   ['L’anne ’e Cristo', 'gli anni di Cristo', ''],
   ['’A capa', 'la testa', ''],
   ['L’auciello', 'l’uccellino', 'uccellino'],
@@ -56,7 +56,7 @@ const NAPOLETANA = [
   ['’O monaco', 'il monaco', 'monaco'],
   ['’E mazzate', 'le botte', 'bastone'],
   NO,
-  ['’A paposcia', 'la noia', ''],
+  NO, // 40: l'ernia (giochi-delle-feste.md §2.4); prima qui c'era «la noia», una traduzione sbagliata
   ['’O curtiello', 'il coltello', 'coltello'],
   ['’O ccafè', 'il caffè', 'caffe'],
   NO,
@@ -225,5 +225,17 @@ export function inLettere(n){
 }
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
-/** Che cosa succede sulla TV quando esce il numero (una volta sola): la TV trema alla paura, nevica a Natale. */
-export const EFFETTI = Object.freeze({ 90: 'trema', 25: 'neve' });
+/** Il nome di un numero a questo tavolo: quello scritto dalla famiglia (casa: { 22: 'Zio Peppe' }) vale al posto di quello
+ *  della Smorfia scelta. → { dial, it, fig } o null (il numero non ha nome). Il nome di casa non ha figura: se in casa il
+ *  90 è «Nonna Pina», niente paura, né a voce né nella stanza. Le partite salvate prima dell'opzione non la hanno: valgono
+ *  come «Smorfia napoletana». */
+export function nomeNumero(smorfia, casa, n){
+  if (n == null) return null;
+  const nome = casa?.[n];
+  return nome ? { dial: nome, it: nome, fig: '', casa: true } : figuraDi(smorfia ?? 'napoletana', n);
+}
+
+/** I dodici numeri che fanno succedere qualcosa (scene.js): la scena è della FIGURA, non del numero, così vale anche dove
+ *  la stessa figura ha un altro numero (il lampo è il 35 in Sicilia) e non parte se la famiglia ha cambiato nome. */
+export const SCENA_DI = Object.freeze({ paura: 'paura', natale: 'neve', candela: 'candela', fantasma: 'fantasma', diavoletto: 'diavoletti', gatto: 'gatta',
+  pulcinella: 'pulcinella', risata: 'risata', festa: 'festa', capitone: 'capitone', caffe: 'caffe', pioggia: 'temporale', lampo: 'temporale' });

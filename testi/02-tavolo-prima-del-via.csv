@@ -18,7 +18,7 @@
 02-tavolo-prima-del-via#c1947040,Tavolo · fogli e menu «⋯»,frase,A fine partita puoi controllare che il mazzo sia rimasto lo stesso.,,
 02-tavolo-prima-del-via#d8551e5e,Tavolo · fogli e menu «⋯»,etichetta,Impronta del mazzo,,
 02-tavolo-prima-del-via#e9891cde,Tavolo · fogli e menu «⋯»,titolo,Tavolo,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#527ecd6c,Tavolo · fogli e menu «⋯»,etichetta,Regole,,compare 6 volte
+02-tavolo-prima-del-via#527ecd6c,Tavolo · fogli e menu «⋯»,etichetta,Regole,,compare 5 volte
 02-tavolo-prima-del-via#6aeea4c3,Tavolo · fogli e menu «⋯»,etichetta,Invita,,compare 4 volte
 02-tavolo-prima-del-via#e339736d,Tavolo · fogli e menu «⋯»,etichetta,Manda una reazione,,
 02-tavolo-prima-del-via#d2f669c6,Tavolo · fogli e menu «⋯»,nome,Reazioni sulla TV,,
@@ -48,8 +48,10 @@
 02-tavolo-prima-del-via#2a466956,Tavolo · fogli e menu «⋯»,titolo,Manda al tavolo,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#c1b71085,Tavolo · fogli e menu «⋯»,titolo,Il tuo animale,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#33cad766,Tavolo · fogli e menu «⋯»,pulsante,Fatto,,pulsante: al massimo 2 parole | compare 2 volte
+02-tavolo-prima-del-via#c1ce7f9b,Tavolo · fogli e menu «⋯»,frase,Qui o lontani. Per aprire il tavolo serve un account.,,
 02-tavolo-prima-del-via#2ec8b5e6,Tavolo · fogli e menu «⋯»,etichetta,Ultima volta,,
 02-tavolo-prima-del-via#be146802,Tavolo · fogli e menu «⋯»,etichetta,Da {1} persone,,Lascia {1}: il programma ci mette un valore. {1} = minimo
+02-tavolo-prima-del-via#a4af3cf0,Tavolo · fogli e menu «⋯»,etichetta,Come si gioca,,
 02-tavolo-prima-del-via#25e2d3f5,Tavolo · fogli e menu «⋯»,etichetta,con il computer,,
 02-tavolo-prima-del-via#ebf61490,Tavolo · fogli e menu «⋯»,titolo,Cambia gioco,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#b23b4445,Tavolo · fogli e menu «⋯»,titolo,Altri giochi,,titolo: al massimo 3 parole
@@ -120,6 +122,8 @@
 02-tavolo-prima-del-via#c5fa55fe,Tavolo prima del via · telefono,etichetta,di {1} posti,,Lascia {1}: il programma ci mette un valore. {1} = posti
 02-tavolo-prima-del-via#83504fff,Tavolo prima del via · telefono,voce per lettore di schermo,Al tavolo: {1},,"Lascia {1}: il programma ci mette un valore. {1} = quanti | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 02-tavolo-prima-del-via#f2263d78,Tavolo prima del via · telefono,voce per lettore di schermo,{1} {2}. Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(b.label) · {2} = esc(b.nome) | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#ffbef4bd,Tavolo prima del via · telefono,etichetta,Si gioca,,
+02-tavolo-prima-del-via#db243a36,Tavolo prima del via · telefono,voce per lettore di schermo,Si gioca: {1}. {2} Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(reg.nome) · {2} = esc(reg.frase) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#2b3a4f83,Tavolo prima del via · telefono,etichetta,Ritmo,,
 02-tavolo-prima-del-via#5f363095,Tavolo prima del via · telefono,etichetta,Calmo,,
 02-tavolo-prima-del-via#0245c4e8,Tavolo prima del via · telefono,etichetta,Tempo per mossa,,

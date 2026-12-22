@@ -1,0 +1,12 @@
+/* L'apertura di una partita sulla TV (intro.js): il nome del gioco e chi si siede. Sopra la pagina, non si tocca. */
+.intro { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: var(--z-avviso); pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 0 5vw;
+  background: var(--velo); color: var(--testo); text-align: center; }
+.intro-nome { margin: 0; font: var(--peso-titolo) 15vh/1.05 var(--font-titoli); font-synthesis: none; color: var(--oro-400); animation: intro-nome var(--dur-lungo) var(--curva-enfasi) both; }
+.intro-modo { margin: 0; font: var(--peso-titolo) 6vh/1.1 var(--font-titoli); font-synthesis: none; }
+.intro-posti { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 2vh 3vw; margin-top: 3vh; max-width: 86vw; }
+.intro-chi { display: flex; flex-direction: column; align-items: center; gap: 1vh; font: var(--peso-forte) 3.4vh/1.1 var(--font-testi); max-width: 16vw; overflow-wrap: anywhere;
+  animation: intro-siede var(--dur-ampio) var(--curva-arrivo) both; animation-delay: calc(var(--dur-base) + var(--i) * var(--dur-rapido)); }
+.intro .pedina.avatar { width: 11vh; height: 11vh; font-size: 6vh; }
+@keyframes intro-nome { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes intro-siede { from { opacity: 0; transform: translateY(-6vh); } to { opacity: 1; transform: none; } }

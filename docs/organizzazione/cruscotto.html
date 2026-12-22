@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desco, cruscotto del lancio</title>
+<style>
+:root{--bg:#f6f3ec;--carta:#fffdf8;--ink:#1f2a24;--muto:#5d6b63;--riga:#ddd6c6;--verde:#1f6b4a;--oro:#a8741a;--rosso:#a33a2a;--blu:#2c5d8a;--grigio:#8a938d}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--carta:#1c2420;--ink:#ecebe4;--muto:#a3ada6;--riga:#2f3a34;--verde:#5cc194;--oro:#e0b25a;--rosso:#ef8a78;--blu:#8fc0ea;--grigio:#7c8680}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:20px;margin:40px 0 12px}h3{font-size:17px;margin:0}
+.sotto{color:var(--muto);margin:0 0 24px}
+.griglia{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.box{background:var(--carta);border:1px solid var(--riga);border-radius:12px;padding:16px}
+.num{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.et{color:var(--muto);font-size:14px}
+.barra{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--riga);margin:10px 0 6px}
+.barra i{display:block}.barra i+i{border-left:2px solid var(--carta)}
+.s-fatta{background:var(--verde)}.s-in-corso{background:var(--blu)}.s-attesa-approvazione{background:var(--oro)}.s-bloccata{background:var(--rosso)}.s-da-fare{background:var(--grigio)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+@media (prefers-color-scheme:dark){.pill{color:#10150f}}
+.dips{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.dips ul{margin:10px 0 0;padding-left:18px;color:var(--muto);font-size:14px}.dips li strong{color:var(--ink);font-weight:600}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muto);margin-top:6px}
+.legenda b{font-weight:600;color:var(--ink)}
+.scorri{overflow-x:auto;background:var(--carta);border:1px solid var(--riga);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--riga);vertical-align:top}
+tr:last-child td{border-bottom:0}th{font-size:13px;color:var(--muto);font-weight:600}
+.id{font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:nowrap;color:var(--muto)}
+.nota,.dip,.ris{font-size:13.5px;color:var(--muto);margin-top:2px}.dip{color:var(--oro)}.ris{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+.sc{white-space:nowrap;font-variant-numeric:tabular-nums}.tardi{color:var(--rosso);font-weight:600}
+.pr{font-size:13px}.p-alta{font-weight:700}.chi{font-size:13.5px;color:var(--muto)}
+.filtri{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.filtri button{font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--riga);background:var(--carta);color:var(--ink);cursor:pointer}
+.filtri button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filtri button:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.avviso{border-left:4px solid var(--rosso);padding:10px 14px;background:var(--carta);border-radius:6px;margin:12px 0}
+ul.piatto{list-style:none;margin:0;padding:0}ul.piatto li{padding:10px 0;border-bottom:1px solid var(--riga)}ul.piatto li:last-child{border:0}
+</style></head><body><main>
+<h1>Desco, cruscotto del lancio</h1>
+<p class="sotto">Stato del 22 dic. Nasce dai file delle attività dei dipartimenti e dalla bacheca degli agenti: se un dato cambia lì, cambia qui.</p>
+
+
+<div class="griglia">
+<div class="box"><div class="num">16%</div><div class="et">delle attività che servono per lanciare è fatto (13 di 80)</div><div class="barra" role="img" aria-label="Da fare: 20, In corso: 3, Bloccata: 21, Aspetta il sì: 23, Fatta: 13"><i class="s-fatta" style="width:16.25%"></i><i class="s-attesa-approvazione" style="width:28.75%"></i><i class="s-bloccata" style="width:26.25%"></i><i class="s-in-corso" style="width:3.75%"></i><i class="s-da-fare" style="width:25%"></i></div></div>
+<div class="box"><div class="num">3</div><div class="et">in corso, tra quelle del lancio</div></div>
+<div class="box"><div class="num">21</div><div class="et">bloccate, tra quelle del lancio</div></div>
+<div class="box"><div class="num">23</div><div class="et">aspettano un sì</div></div>
+<div class="box"><div class="num">59</div><div class="et">oltre la scadenza</div></div>
+</div>
+<div class="legenda"><span><span class="pill s-da-fare">Da fare</span></span><span><span class="pill s-in-corso">In corso</span></span><span><span class="pill s-bloccata">Bloccata</span></span><span><span class="pill s-attesa-approvazione">Aspetta il sì</span></span><span><span class="pill s-fatta">Fatta</span></span></div>
+
+<h2>Che cosa aspetta Sergio</h2>
+<p class="sotto">Prima le scelte che fermano gli altri (COORD), poi i lavori consegnati che aspettano il suo sì.</p>
+<div class="scorri"><table><thead><tr><th>Id</th><th>Attività</th><th>Stato</th><th>Priorità</th><th>Scadenza</th><th>Chi</th></tr></thead><tbody><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">COORD-4</td>
+<td><strong>Abbonamento a Iubenda</strong><div class="nota">Aspetta Sergio. Serve privacy e cookie policy; il banner oggi non serve (lettura di LEG, non un parere legale).</div><div class="ris">docs/organizzazione/consegne/legale/dati-per-iubenda.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">COORD-6</td>
+<td><strong>Sentire un legale prima del lancio, sì o no</strong><div class="nota">Aspetta Sergio. Sei domande pronte; la più urgente riguarda i minori che giocano da ospiti.</div><div class="ris">docs/organizzazione/consegne/legale/registro-rischi.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">COORD-8</td>
+<td><strong>Giorno del primo post</strong><div class="nota">Aspetta Sergio. Proposta: domenica 20/12, se dominio, profili e video rimontati sono pronti.</div><div class="dip">Aspetta: COORD-1 (In corso)</div><div class="ris">docs/organizzazione/consegne/social/piano-editoriale.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">COORD-7</td>
+<td><strong>Una persona con un iPhone per la prova</strong><div class="nota">Aspetta Sergio. Senza la prova si lancia lo stesso, ma nessun materiale nomina l'iPhone.</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-2</td>
+<td><strong>Registro dei rischi legali con gravità, azioni prima del lancio e fonti</strong><div class="nota">22 rischi. Lo leggono il coordinatore e Sergio; le righe «serve un parere» aspettano un legale.</div><div class="ris">docs/organizzazione/consegne/legale/registro-rischi.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Responsabile della conformità</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-3</td>
+<td><strong>Inventario dei dati dal codice e dati da inserire in Iubenda</strong><div class="nota">Verificato nel codice il 17/12. Resta da confermare nel pannello che cosa c'è in Workers Logs (PRD-20).</div><div class="ris">docs/organizzazione/consegne/legale/dati-per-iubenda.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Specialista di privacy e dati</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-11</td>
+<td><strong>Lista di controllo dei materiali ed esito su quelli che esistono</strong><div class="nota">Esito dato dai documenti: LEG non ha visto i video né ascoltato l'audio.</div><div class="ris">docs/organizzazione/consegne/legale/controllo-materiali.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Revisore delle comunicazioni commerciali</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">PRD-13</td>
+<td><strong>Analisi tecnica del lancio: lista di controllo, rischi, priorità</strong><div class="nota">Scritta il 17/12. La deve leggere il coordinatore; le scelte dentro sono di Sergio.</div><div class="ris">docs/organizzazione/consegne/prodotto/</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Responsabile di prodotto</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">VIS-4</td>
+<td><strong>Sei fotogrammi chiave del film 1 «Dove le metto le carte?»</strong><div class="nota">Sei fotogrammi approvati dal controllo qualità (due corretti, tre scarti con il motivo). Aspetta il sì di Sergio.</div><div class="ris">docs/campagna/stato-strategia-video.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Direttore creativo</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">VIS-5</td>
+<td><strong>Confronto dei modelli video sullo stesso fotogramma</strong><div class="nota">MAGI‑2 promosso (12,5 crediti, 1080p), Muse per le bozze, Seedance buono ma caro, Kling scartato: piega la carta. Aspetta il sì di Sergio. Marketing Studio non provato: vedi §8.</div><div class="dip">Aspetta: VIS-4 (Aspetta il sì)</div><div class="ris">docs/campagna/stato-strategia-video.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Supervisore del controllo qualità</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-5</td>
+<td><strong>Dati del titolare del trattamento ed email di contatto sul dominio</strong><div class="nota">Bloccata: aspetta Sergio. Deve dire chi è il titolare (persona o impresa) e dare i dati solo a Iubenda, mai nel repository. L'email aspetta il dominio.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">MKT-2</td>
+<td><strong>Posizionamento: proposta di valore, tre profili di pubblico, differenze dai concorrenti, messaggi</strong><div class="nota">Scritto il 17/12. Aspetta il sì di Sergio; le frasi pubbliche passano prima da LEG (MKT-5).</div><div class="ris">docs/organizzazione/consegne/marketing/posizionamento.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Stratega di posizionamento</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">MKT-3</td>
+<td><strong>Piano delle tre settimane di lancio, percorso della persona e misure</strong><div class="nota">Scritto il 17/12. Aspetta il sì di Sergio. Il calendario dei post resta di SOC.</div><div class="dip">Aspetta: MKT-2 (Aspetta il sì)</div><div class="ris">docs/organizzazione/consegne/marketing/lancio-e-misure.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Analista di crescita e metriche</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-1</td>
+<td><strong>Dominio nuovo comprato e collegato al Worker</strong><div class="nota">Aspetta la scelta di Sergio sul dominio (proposta desco.games). Nel codice non cambia niente; dopo, mezz'ora per controllare e aggiornare i documenti.</div><div class="dip">Aspetta: COORD-1 (In corso)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio, poi responsabile di infrastruttura</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-2</td>
+<td><strong>Piano di Cloudflare deciso prima del primo post</strong><div class="nota">Aspetta la scelta e la spesa di Sergio (proposta Workers Paid). Sul piano gratuito i tavoli si fermano oltre 100.000 righe scritte al giorno, stima circa 450 partite di Briscola.</div><div class="dip">Aspetta: COORD-3 (In corso)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">SOC-1</td>
+<td><strong>Che cosa serve per aprire i profili: nomi da provare, immagine, descrizione, link, risposte pronte e regole per rispondere</strong><div class="nota">Scritto il 17/12. Aspetta il sì di LEG e di Sergio. La disponibilità dei nomi non è verificata.</div><div class="ris">docs/organizzazione/consegne/social/apertura-canali.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">SOC-2</td>
+<td><strong>Piano editoriale dal 20 dicembre al 6 gennaio per Instagram, TikTok, YouTube Shorts e Facebook</strong><div class="nota">9 uscite con materiale vero. Aspetta il sì di MKT, di LEG e di Sergio.</div><div class="dip">Aspetta: MKT-3 (Aspetta il sì)</div><div class="ris">docs/organizzazione/consegne/social/piano-editoriale.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">SOC-3</td>
+<td><strong>Didascalie dei primi 5 post e descrizione del profilo</strong><div class="nota">Con [dominio] al posto dell'indirizzo. Aspetta il sì di LEG e di Sergio.</div><div class="dip">Aspetta: MKT-5 (Da fare)</div><div class="ris">docs/organizzazione/consegne/social/testi-primi-post.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Redattore dei contenuti</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">SOC-4</td>
+<td><strong>Titolo e descrizione del sito, parole cercate, richieste a PRD, schema delle inserzioni</strong><div class="nota">Titolo e descrizione aspettano il sì di MKT, LEG e Sergio. Volumi di ricerca non verificati.</div><div class="ris">docs/organizzazione/consegne/social/ricerca-e-sito.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Specialista di ricerca e inserzioni</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-6</td>
+<td><strong>Abbonamento a Iubenda e generazione di informativa privacy e cookie policy</strong><div class="nota">Bloccata: servono l'abbonamento (spesa di Sergio), i dati del titolare e il dominio. Niente banner: solo strumenti tecnici.</div><div class="dip">Aspetta: LEG-3 (Aspetta il sì), LEG-5 (Bloccata), LEG-8 (Da fare), PRD-1 (Bloccata), COORD-4 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con lo specialista di privacy e dati</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-15</td>
+<td><strong>Regola per le persone generate con l'AI: etichetta, frase nella descrizione, niente finte testimonianze, niente bambini generati</strong><div class="nota">Scelta prudente di LEG (sezioni C e D). La approva Sergio; l'obbligo vero va chiesto a un legale. SOC rilegge le regole di TikTok, Instagram e YouTube.</div><div class="ris">docs/organizzazione/consegne/legale/controllo-materiali.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Revisore delle comunicazioni commerciali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-18</td>
+<td><strong>Elenco delle domande per un legale e scelta di Sergio se sentirlo prima del lancio</strong><div class="nota">Bloccata: le domande sono pronte nel registro; decide Sergio se e chi sentire (è una spesa). Il punto più urgente sono i minori (R7).</div><div class="dip">Aspetta: LEG-2 (Aspetta il sì), COORD-6 (Aspetta il sì)</div><div class="ris">docs/organizzazione/consegne/legale/registro-rischi.md</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-3</td>
+<td><strong>Ricevitore Cast con l'indirizzo nuovo, pubblicato da Google</strong><div class="nota">Aspetta il dominio e l'account Google di Sergio. Il tempo di pubblicazione di Google non è noto. Ripiego: i primi contenuti non mostrano «Collega la TV» dal telefono.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, poi responsabile delle prove</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-6</td>
+<td><strong>Link a privacy, cookie e condizioni nell'app</strong><div class="nota">2 ore. Aspetta gli indirizzi delle pagine di Iubenda da LEG, che aspetta da Sergio il titolare e il piano di Iubenda (il coordinatore aggiunge l'id di LEG).</div><div class="dip">Aspetta: LEG-7 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-9</td>
+<td><strong>Prova su telefoni e TV veri con il dominio nuovo</strong><div class="nota">Un'ora di Sergio. Aspetta dominio e ricevitore. Chromecast vero, reti diverse e una serata con altre persone non sono mai stati provati.</div><div class="dip">Aspetta: PRD-1 (Bloccata), PRD-3 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con il responsabile delle prove</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-6</td>
+<td><strong>Scegliere il nome dei profili e verificarlo sui quattro canali</strong><div class="nota">Bloccata dal dominio: il nome segue il dominio. La verifica la fa Sergio, perché serve il modulo di iscrizione.</div><div class="dip">Aspetta: PRD-1 (Bloccata), SOC-1 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con il responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-7</td>
+<td><strong>Aprire i quattro profili con immagine, descrizione e link</strong><div class="nota">Bloccata dal dominio, dal nome e dall'immagine del profilo di VIS. I profili li apre Sergio con una casella dedicata.</div><div class="dip">Aspetta: SOC-6 (Bloccata), SOC-3 (Aspetta il sì), VIS-9 (Da fare), PRD-1 (Bloccata), COORD-1 (In corso)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con il responsabile dei canali</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">VIS-7</td>
+<td><strong>Rimontare i tre video con le registrazioni vere</strong><div class="nota">Il 17/12 Sergio ha scartato i tre video rimontati e ha approvato il linguaggio in grafica animata. Fatti in locale (0 crediti) e mandati in chat: sequenza dimostrativa corretta (20 s) e i tre video «Come si comincia», «Le tue carte le vedi solo tu», «Da lontano» (17 s l'uno), con sole schermate vere. Aspettano il suo parere; mancano il dominio nella chiusura e la musica (suono sintetico). Non visti su un telefono vero né dentro Instagram e TikTok. Strumenti in tools/campagna/movimento/.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Montatore e grafico in movimento</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-10</td>
+<td><strong>Primo post «Come si comincia» sui quattro canali, fissato in alto</strong><div class="nota">Bloccata dal video rimontato (VIS-7), dal dominio e dai profili. Serve il sì di Sergio.</div><div class="dip">Aspetta: SOC-7 (Bloccata), SOC-8 (Bloccata), SOC-9 (Da fare), VIS-7 (Aspetta il sì), LEG-13 (Bloccata), COORD-8 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">20 dic · in ritardo</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">PRD-25</td>
+<td><strong>Rinnovo dei giochi di Natale: Cucù rotondo con il Morto e gli altri dieci giochi</strong><div class="nota">Pronto sul ramo claude/project-thread-0xr3md. È finito quando Sergio ha visto le schermate e ha detto sì alla pubblicazione, e il sito è aggiornato con le prove verdi.</div><div class="ris">docs/gaming-hub/rinnovo/rapporto.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">24 dic</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-1</td>
+<td><strong>Scheda del dipartimento, elenco delle attività e definizione del sottoagente</strong><div class="nota">Scritti anche attivita/legale.json e .claude/agents/desco-legale.md. Li controlla il coordinatore.</div><div class="ris">docs/organizzazione/dipartimenti/legale.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Responsabile della conformità</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">MKT-1</td>
+<td><strong>Scheda del dipartimento Marketing e crescita</strong><div class="nota">Scritta il 17/12. Aspetta il sì di Sergio.</div><div class="ris">docs/organizzazione/dipartimenti/marketing.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Responsabile marketing</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">SOC-5</td>
+<td><strong>Scheda del dipartimento, elenco delle attività e definizione del sottoagente</strong><div class="nota">Li controlla il coordinatore. Sottoagente in .claude/agents/desco-social.md.</div><div class="ris">docs/organizzazione/dipartimenti/social.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-10</td>
+<td><strong>Traccia delle condizioni d'uso e versione corta per la pagina «Termini»</strong><div class="nota">I punti segnati [LEGALE] li scrive o rivede un legale. Sergio decide se pubblicare la versione corta al lancio.</div><div class="ris">docs/organizzazione/consegne/legale/condizioni-uso-traccia.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Responsabile della conformità</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-17</td>
+<td><strong>Mettere in calendario il film «Dove le metto le carte?» quando è pronto e approvato</strong><div class="nota">Bloccata: il film è in pre-produzione e aspetta il via di Sergio. Se non c'è, il 28 esce «Tocchi la carta».</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">28 dic</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">PRD-17</td>
+<td><strong>Canale delle segnalazioni: casella sul dominio, voce «Scrivici», elenco unico</strong><div class="nota">1,5 ore. Aspetta il dominio e la casella aperta da Sergio. Fino ad allora le segnalazioni le raccoglie SOC dai canali.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">22 dic</td>
+<td class="chi">Responsabile di prodotto</td></tr><tr data-stato="attesa-approvazione" data-fase="dopo">
+<td class="id">MKT-4</td>
+<td><strong>Riassunto delle opzioni di monetizzazione con pro, contro e richieste a LEG</strong><div class="nota">Scritto il 17/12. Non contiene decisioni: decide Sergio (G19).</div><div class="ris">docs/organizzazione/consegne/marketing/monetizzazione-opzioni.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Responsabile marketing</td></tr><tr data-stato="attesa-approvazione" data-fase="dopo">
+<td class="id">PRD-19</td>
+<td><strong>Appunti di Sergio dell'11/12 e completamenti del 12-14/12 da guardare</strong><div class="nota">Fatti in sviluppo, in bacheca come «da verificare». Sergio li guarda durante la prova sui dispositivi veri.</div><div class="dip">Aspetta: PRD-9 (Bloccata)</div><div class="ris">docs/agenti/BACHECA.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">23 dic</td>
+<td class="chi">Sergio</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">PRD-15</td>
+<td><strong>Reindirizzamento dal vecchio indirizzo al dominio nuovo</strong><div class="nota">2 ore. Aspetta il ricevitore pubblicato. Chi ha giocato sul vecchio indirizzo perde nome, cammino e leghe salvati sul telefono: serve il parere di LEG e la scelta di Sergio.</div><div class="dip">Aspetta: PRD-1 (Bloccata), PRD-3 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">30 dic</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="attesa-approvazione" data-fase="dopo">
+<td class="id">VIS-10</td>
+<td><strong>Film 2, 3 e 4 della campagna</strong><div class="nota">Film 1 approvato il 18/12. Proposti a Sergio: film 3 «Il tabellone» (Tombola, 5 scene, circa 335 crediti) prima del film 2 «Non si guarda» (4 scene, circa 270), perché il primo vale solo fino al 6 gennaio. Nessuna generazione senza il suo sì.</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">6 gen 2027</td>
+<td class="chi">Direttore creativo</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">SOC-20</td>
+<td><strong>Iscrivere il dominio agli strumenti dei motori di ricerca</strong><div class="nota">Bloccata dal dominio. Serve l'account di Sergio e una riga nel DNS.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">15 gen 2027</td>
+<td class="chi">Sergio, con lo specialista di ricerca e inserzioni</td></tr><tr data-stato="bloccata" data-fase="futuro">
+<td class="id">LEG-26</td>
+<td><strong>Deposito del marchio «Desco»</strong><div class="nota">Bloccata: è una spesa e una decisione di Sergio, dopo la ricerca e con un consulente.</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">31 gen 2027</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="futuro">
+<td class="id">SOC-22</td>
+<td><strong>Prima prova di inserzioni a pagamento</strong><div class="nota">C'è solo lo schema. Nessuna spesa: servono la lettura delle regole delle piattaforme da parte di LEG e una cifra scritta da Sergio.</div><div class="dip">Aspetta: SOC-4 (Aspetta il sì)</div><div class="ris">docs/organizzazione/consegne/social/ricerca-e-sito.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">28 feb 2027</td>
+<td class="chi">Specialista di ricerca e inserzioni</td></tr></tbody></table></div>
+
+<h2>Dipartimenti</h2>
+<div class="dips"><div class="box"><h3>Coordinamento e scelte di Sergio <span class="id">COORD</span></h3>
+<div class="et">Coordinatore di programma · 6 di 12 fatte</div><div class="barra" role="img" aria-label="Da fare: 0, In corso: 2, Bloccata: 0, Aspetta il sì: 4, Fatta: 6"><i class="s-fatta" style="width:50%"></i><i class="s-attesa-approvazione" style="width:33.333333333333336%"></i><i class="s-in-corso" style="width:16.666666666666668%"></i></div>
+<div class="legenda"><span><b>2</b> in corso</span><span><b>4</b> aspetta il sì</span><span><b>6</b> fatta</span></div>
+<ul><li><strong>Coordinatore di programma</strong>: Assegna, controlla e unisce il lavoro dei dipartimenti; tiene bacheca, cruscotto e roadmap</li><li><strong>Sergio</strong>: Decide prodotto, spese e tutto ciò che esce a nome di Desco</li></ul></div><div class="box"><h3>Legale e conformità <span class="id">LEG</span></h3>
+<div class="et">Responsabile della conformità · 1 di 26 fatte</div><div class="barra" role="img" aria-label="Da fare: 12, In corso: 0, Bloccata: 7, Aspetta il sì: 6, Fatta: 1"><i class="s-fatta" style="width:3.8461538461538463%"></i><i class="s-attesa-approvazione" style="width:23.076923076923077%"></i><i class="s-bloccata" style="width:26.923076923076923%"></i><i class="s-da-fare" style="width:46.15384615384615%"></i></div>
+<div class="legenda"><span><b>12</b> da fare</span><span><b>7</b> bloccata</span><span><b>6</b> aspetta il sì</span><span><b>1</b> fatta</span></div>
+<ul><li><strong>Specialista di privacy e dati</strong>: GDPR e Codice privacy, linee guida del Garante sui cookie, minori e soglia dei 14 anni, fornitori e trasferimenti fuori dall'UE; legge il codice per sapere quali dati si trattano davvero.</li><li><strong>Specialista di proprietà intellettuale e licenze</strong>: Marchi e nomi dei giochi, disegni delle carte, licenze dei caratteri e del software, diritti su musica, suoni, voci e materiali generati con l'AI, condizioni d'uso di Higgsfield e di Google Cast.</li><li><strong>Revisore delle comunicazioni commerciali</strong>: Frasi vietate da CLAUDE.md, promesse che non si possono fare, trasparenza su pubblicità e contenuti generati con l'AI, minori nelle immagini, limiti sui giochi con posta.</li></ul></div><div class="box"><h3>Marketing e crescita <span class="id">MKT</span></h3>
+<div class="et">Responsabile marketing · 0 di 15 fatte</div><div class="barra" role="img" aria-label="Da fare: 11, In corso: 0, Bloccata: 0, Aspetta il sì: 4, Fatta: 0"><i class="s-attesa-approvazione" style="width:26.666666666666668%"></i><i class="s-da-fare" style="width:73.33333333333333%"></i></div>
+<div class="legenda"><span><b>11</b> da fare</span><span><b>4</b> aspetta il sì</span></div>
+<ul><li><strong>Responsabile marketing</strong>: Messaggio, canali e tempi del lancio; priorità del dipartimento; controllo che ogni frase pubblica dica una cosa vera e già decisa.</li><li><strong>Stratega di posizionamento</strong>: Proposta di valore, profili di pubblico, confronto con i concorrenti, messaggi da usare e da non usare.</li><li><strong>Analista di crescita e metriche</strong>: Percorso dal primo video alla prima partita, scelta dei numeri che si leggono senza tracciare le persone, lettura settimanale.</li><li><strong>Responsabile di partnership</strong>: Ricerca di circoli, creator e pagine di giochi tradizionali; proposte di collaborazione senza contatti finché Sergio non dice sì.</li></ul></div><div class="box"><h3>Prodotto, ingegneria e IT <span class="id">PRD</span></h3>
+<div class="et">Responsabile di prodotto · 4 di 32 fatte</div><div class="barra" role="img" aria-label="Da fare: 16, In corso: 0, Bloccata: 9, Aspetta il sì: 3, Fatta: 4"><i class="s-fatta" style="width:12.5%"></i><i class="s-attesa-approvazione" style="width:9.375%"></i><i class="s-bloccata" style="width:28.125%"></i><i class="s-da-fare" style="width:50%"></i></div>
+<div class="legenda"><span><b>16</b> da fare</span><span><b>9</b> bloccata</span><span><b>3</b> aspetta il sì</span><span><b>4</b> fatta</span></div>
+<ul><li><strong>Responsabile di prodotto</strong>: Priorità, roadmap, regole di prodotto, raccolta e ordinamento delle segnalazioni, criteri di accettazione</li><li><strong>Architetto e sviluppatore del sito e del server</strong>: Pagine Vite dell'hub, motori dei giochi, tavolo autorevole, Worker e Durable Object di Cloudflare, Cast, service worker</li><li><strong>Responsabile delle prove e della qualità</strong>: Prove automatiche, prove nel browser, partite simulate, prove su telefoni e TV veri, livelli L0-L5</li><li><strong>Responsabile di infrastruttura, sicurezza e monitoraggio</strong>: Dominio e DNS, limiti e costi di Cloudflare, intestazioni di sicurezza, limiti di frequenza, log, controllo del sito, procedura per i guasti</li><li><strong></strong>: </li></ul></div><div class="box"><h3>Social e comunicazione digitale <span class="id">SOC</span></h3>
+<div class="et">Responsabile dei canali · 0 di 22 fatte</div><div class="barra" role="img" aria-label="Da fare: 6, In corso: 0, Bloccata: 10, Aspetta il sì: 6, Fatta: 0"><i class="s-attesa-approvazione" style="width:27.272727272727273%"></i><i class="s-bloccata" style="width:45.45454545454545%"></i><i class="s-da-fare" style="width:27.272727272727273%"></i></div>
+<div class="legenda"><span><b>6</b> da fare</span><span><b>10</b> bloccata</span><span><b>6</b> aspetta il sì</span></div>
+<ul><li><strong>Responsabile dei canali</strong>: Instagram, TikTok, YouTube Shorts e Facebook: formati, misure, orari, post fissati in alto, lettura dei numeri di ogni canale</li><li><strong>Redattore dei contenuti</strong>: Didascalie, titoli, testi sopra i video e descrizione dei profili, scritti con la skill scrittura-desco e con le regole dei testi di CLAUDE.md</li><li><strong>Responsabile della comunità</strong>: Risposte ai commenti e ai messaggi, regole di moderazione, raccolta delle segnalazioni e passaggio a PRD e a LEG</li><li><strong>Specialista di ricerca e inserzioni</strong>: Titolo e descrizione del sito per i motori di ricerca, parole cercate, anteprima dei link, dati strutturati, schema delle inserzioni con i loro limiti</li></ul></div><div class="box"><h3>Visual e creatività <span class="id">VIS</span></h3>
+<div class="et">Direttore creativo · 4 di 13 fatte</div><div class="barra" role="img" aria-label="Da fare: 4, In corso: 1, Bloccata: 0, Aspetta il sì: 4, Fatta: 4"><i class="s-fatta" style="width:30.76923076923077%"></i><i class="s-attesa-approvazione" style="width:30.76923076923077%"></i><i class="s-in-corso" style="width:7.6923076923076925%"></i><i class="s-da-fare" style="width:30.76923076923077%"></i></div>
+<div class="legenda"><span><b>4</b> da fare</span><span><b>1</b> in corso</span><span><b>4</b> aspetta il sì</span><span><b>4</b> fatta</span></div>
+<ul><li><strong>Direttore della fotografia e del casting</strong>: Personaggi, ambienti, luce, continuità tra le inquadrature</li><li><strong>Supervisore del controllo qualità</strong>: Mani, carte, gesti, oggetti, numero delle persone; ogni fotogramma al 200%</li><li><strong>Montatore e grafico in movimento</strong>: Montaggio, titoli, schermate vere sugli schermi, suono</li><li><strong>Custode dell'identità</strong>: Colori, caratteri e tono delle immagini di Desco</li></ul></div></div>
+
+<h2>Blocchi</h2>
+<div class="scorri"><table><thead><tr><th>Id</th><th>Attività</th><th>Stato</th><th>Priorità</th><th>Scadenza</th><th>Chi</th></tr></thead><tbody><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-5</td>
+<td><strong>Dati del titolare del trattamento ed email di contatto sul dominio</strong><div class="nota">Bloccata: aspetta Sergio. Deve dire chi è il titolare (persona o impresa) e dare i dati solo a Iubenda, mai nel repository. L'email aspetta il dominio.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-1</td>
+<td><strong>Dominio nuovo comprato e collegato al Worker</strong><div class="nota">Aspetta la scelta di Sergio sul dominio (proposta desco.games). Nel codice non cambia niente; dopo, mezz'ora per controllare e aggiornare i documenti.</div><div class="dip">Aspetta: COORD-1 (In corso)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio, poi responsabile di infrastruttura</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-2</td>
+<td><strong>Piano di Cloudflare deciso prima del primo post</strong><div class="nota">Aspetta la scelta e la spesa di Sergio (proposta Workers Paid). Sul piano gratuito i tavoli si fermano oltre 100.000 righe scritte al giorno, stima circa 450 partite di Briscola.</div><div class="dip">Aspetta: COORD-3 (In corso)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-6</td>
+<td><strong>Abbonamento a Iubenda e generazione di informativa privacy e cookie policy</strong><div class="nota">Bloccata: servono l'abbonamento (spesa di Sergio), i dati del titolare e il dominio. Niente banner: solo strumenti tecnici.</div><div class="dip">Aspetta: LEG-3 (Aspetta il sì), LEG-5 (Bloccata), LEG-8 (Da fare), PRD-1 (Bloccata), COORD-4 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con lo specialista di privacy e dati</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-7</td>
+<td><strong>Rilettura dei testi generati da Iubenda contro il codice e indirizzi dei testi a PRD</strong><div class="nota">Bloccata da LEG-6. Si controlla che non compaiano «dati in Europa», «nessun IP», promesse su prezzo e pubblicità.</div><div class="dip">Aspetta: LEG-6 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Specialista di privacy e dati</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-13</td>
+<td><strong>Controllo del primo post e dei tre video rimontati, guardando i file</strong><div class="nota">Bloccata: i video si rimontano con il dominio nuovo (VIS-7) e manca la licenza dei suoni (LEG-14).</div><div class="dip">Aspetta: SOC-9 (Da fare), VIS-7 (Aspetta il sì), LEG-14 (Da fare)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Revisore delle comunicazioni commerciali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-18</td>
+<td><strong>Elenco delle domande per un legale e scelta di Sergio se sentirlo prima del lancio</strong><div class="nota">Bloccata: le domande sono pronte nel registro; decide Sergio se e chi sentire (è una spesa). Il punto più urgente sono i minori (R7).</div><div class="dip">Aspetta: LEG-2 (Aspetta il sì), COORD-6 (Aspetta il sì)</div><div class="ris">docs/organizzazione/consegne/legale/registro-rischi.md</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-3</td>
+<td><strong>Ricevitore Cast con l'indirizzo nuovo, pubblicato da Google</strong><div class="nota">Aspetta il dominio e l'account Google di Sergio. Il tempo di pubblicazione di Google non è noto. Ripiego: i primi contenuti non mostrano «Collega la TV» dal telefono.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, poi responsabile delle prove</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-6</td>
+<td><strong>Link a privacy, cookie e condizioni nell'app</strong><div class="nota">2 ore. Aspetta gli indirizzi delle pagine di Iubenda da LEG, che aspetta da Sergio il titolare e il piano di Iubenda (il coordinatore aggiunge l'id di LEG).</div><div class="dip">Aspetta: LEG-7 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-9</td>
+<td><strong>Prova su telefoni e TV veri con il dominio nuovo</strong><div class="nota">Un'ora di Sergio. Aspetta dominio e ricevitore. Chromecast vero, reti diverse e una serata con altre persone non sono mai stati provati.</div><div class="dip">Aspetta: PRD-1 (Bloccata), PRD-3 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con il responsabile delle prove</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-10</td>
+<td><strong>Prova su un iPhone vero</strong><div class="nota">DA VERIFICARE SU IPHONE: non c'è un dispositivo. Finché manca, MKT e SOC non promettono l'iPhone.</div><div class="dip">Aspetta: PRD-1 (Bloccata), COORD-7 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Una persona con un iPhone, trovata da Sergio</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-6</td>
+<td><strong>Scegliere il nome dei profili e verificarlo sui quattro canali</strong><div class="nota">Bloccata dal dominio: il nome segue il dominio. La verifica la fa Sergio, perché serve il modulo di iscrizione.</div><div class="dip">Aspetta: PRD-1 (Bloccata), SOC-1 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con il responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-7</td>
+<td><strong>Aprire i quattro profili con immagine, descrizione e link</strong><div class="nota">Bloccata dal dominio, dal nome e dall'immagine del profilo di VIS. I profili li apre Sergio con una casella dedicata.</div><div class="dip">Aspetta: SOC-6 (Bloccata), SOC-3 (Aspetta il sì), VIS-9 (Da fare), PRD-1 (Bloccata), COORD-1 (In corso)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con il responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-8</td>
+<td><strong>Sostituire [dominio] in tutti i testi e ricontrollare le schermate usate nei post</strong><div class="nota">Bloccata dal dominio. In nessuna schermata si deve leggere l'indirizzo provvisorio.</div><div class="dip">Aspetta: PRD-1 (Bloccata), SOC-3 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Redattore dei contenuti</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-10</td>
+<td><strong>Primo post «Come si comincia» sui quattro canali, fissato in alto</strong><div class="nota">Bloccata dal video rimontato (VIS-7), dal dominio e dai profili. Serve il sì di Sergio.</div><div class="dip">Aspetta: SOC-7 (Bloccata), SOC-8 (Bloccata), SOC-9 (Da fare), VIS-7 (Aspetta il sì), LEG-13 (Bloccata), COORD-8 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">20 dic · in ritardo</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-11</td>
+<td><strong>Uscite 2, 3 e 4 del piano: «Le tue carte», «Tre giochi per la Vigilia», «Da lontano»</strong><div class="nota">Bloccata dai video rimontati e dai cartelli di VIS. «Da lontano» esce solo dopo la prova del gioco da case diverse (PRD).</div><div class="dip">Aspetta: SOC-10 (Bloccata), VIS-7 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">24 dic</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-14</td>
+<td><strong>Rispondere ai commenti ogni giorno e passare le segnalazioni a PRD e a LEG</strong><div class="nota">Bloccata finché i profili non sono aperti. Le risposte su iPhone e Chromecast aspettano le prove di PRD.</div><div class="dip">Aspetta: SOC-7 (Bloccata), SOC-1 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">6 gen 2027</td>
+<td class="chi">Responsabile della comunità</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-7</td>
+<td><strong>Anteprima dei link e dati per i motori di ricerca</strong><div class="nota">2 ore. Mancano og:image, og:url, indirizzo canonico, robots.txt, sitemap.xml. Aspetta il dominio, l'immagine 1200 × 630 di VIS e la frase di MKT (il coordinatore aggiunge gli id).</div><div class="dip">Aspetta: PRD-1 (Bloccata), VIS-11 (Da fare), SOC-4 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-17</td>
+<td><strong>Mettere in calendario il film «Dove le metto le carte?» quando è pronto e approvato</strong><div class="nota">Bloccata: il film è in pre-produzione e aspetta il via di Sergio. Se non c'è, il 28 esce «Tocchi la carta».</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">28 dic</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-12</td>
+<td><strong>Uscite da 5 a 9 del piano, dal 26 dicembre al 5 gennaio</strong><div class="nota">Bloccata dalle registrazioni nuove di VIS («Tocchi la carta», «Da solo contro il computer») e dalla schermata della preparazione. Le didascalie sono ancora da scrivere.</div><div class="dip">Aspetta: SOC-10 (Bloccata), VIS-7 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">5 gen 2027</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-15</td>
+<td><strong>Numeri dei post ogni giorno per il foglio delle misure di MKT</strong><div class="nota">Bloccata finché non c'è un post. I numeri si leggono dai pannelli delle piattaforme.</div><div class="dip">Aspetta: SOC-10 (Bloccata), MKT-8 (Da fare)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">6 gen 2027</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">PRD-17</td>
+<td><strong>Canale delle segnalazioni: casella sul dominio, voce «Scrivici», elenco unico</strong><div class="nota">1,5 ore. Aspetta il dominio e la casella aperta da Sergio. Fino ad allora le segnalazioni le raccoglie SOC dai canali.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">22 dic</td>
+<td class="chi">Responsabile di prodotto</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">PRD-15</td>
+<td><strong>Reindirizzamento dal vecchio indirizzo al dominio nuovo</strong><div class="nota">2 ore. Aspetta il ricevitore pubblicato. Chi ha giocato sul vecchio indirizzo perde nome, cammino e leghe salvati sul telefono: serve il parere di LEG e la scelta di Sergio.</div><div class="dip">Aspetta: PRD-1 (Bloccata), PRD-3 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">30 dic</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">LEG-21</td>
+<td><strong>Rifare a mano su TMview i nomi INCERTI dei giochi (Mercante in fiera, Tombola, Reversi, Forza 4)</strong><div class="nota">Bloccata: va fatta dal browser da una persona. Intanto vale la regola B2 e B3 della lista di controllo.</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">15 gen 2027</td>
+<td class="chi">Sergio o un consulente in marchi</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">SOC-20</td>
+<td><strong>Iscrivere il dominio agli strumenti dei motori di ricerca</strong><div class="nota">Bloccata dal dominio. Serve l'account di Sergio e una riga nel DNS.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">15 gen 2027</td>
+<td class="chi">Sergio, con lo specialista di ricerca e inserzioni</td></tr><tr data-stato="bloccata" data-fase="futuro">
+<td class="id">LEG-26</td>
+<td><strong>Deposito del marchio «Desco»</strong><div class="nota">Bloccata: è una spesa e una decisione di Sergio, dopo la ricerca e con un consulente.</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">31 gen 2027</td>
+<td class="chi">Sergio</td></tr></tbody></table></div>
+
+<h2>Tutte le attività</h2>
+<div class="filtri" role="group" aria-label="Filtra le attività">
+<button data-f="tutte" aria-pressed="true">Tutte (120)</button>
+<button data-f="fase:lancio" aria-pressed="false">Serve per lanciare (80)</button><button data-f="fase:dopo" aria-pressed="false">Subito dopo il lancio (30)</button><button data-f="fase:futuro" aria-pressed="false">Più avanti (10)</button>
+<button data-f="stato:da-fare" aria-pressed="false">Da fare (49)</button><button data-f="stato:in-corso" aria-pressed="false">In corso (3)</button><button data-f="stato:bloccata" aria-pressed="false">Bloccata (26)</button><button data-f="stato:attesa-approvazione" aria-pressed="false">Aspetta il sì (27)</button><button data-f="stato:fatta" aria-pressed="false">Fatta (15)</button>
+</div>
+<h3 style="margin:20px 0 8px">Coordinamento e scelte di Sergio</h3><div class="scorri"><table class="tutte"><thead><tr><th>Id</th><th>Attività</th><th>Stato</th><th>Priorità</th><th>Scadenza</th><th>Chi</th></tr></thead><tbody><tr data-stato="fatta" data-fase="lancio">
+<td class="id">COORD-0</td>
+<td><strong>Organizzazione in cinque dipartimenti avviata: schede, sottoagenti, attività, cruscotto</strong><div class="nota">Primo giro di lavoro consegnato da tutti i dipartimenti il 17/12.</div><div class="ris">docs/organizzazione/LEGGIMI.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">17 dic</td>
+<td class="chi">Coordinatore di programma</td></tr><tr data-stato="in-corso" data-fase="lancio">
+<td class="id">COORD-1</td>
+<td><strong>Scelta del dominio</strong><div class="nota">Deciso (G25): desco.games, con giocadesco.it che rimanda. Sergio lo compra e lo collega al Worker; meglio dopo l'esito della ricerca del marchio.</div><div class="ris">docs/lancio/piano-di-lancio.md</div></td>
+<td><span class="pill s-in-corso">In corso</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="fatta" data-fase="lancio">
+<td class="id">COORD-2</td>
+<td><strong>Chi è il titolare del trattamento e quale email di contatto</strong><div class="nota">Deciso (G25): Sergio come persona. I dati vanno solo in Iubenda. Manca l'email di contatto sul dominio.</div><div class="ris">docs/DECISIONI.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">18 dic</td>
+<td class="chi">Sergio</td></tr><tr data-stato="in-corso" data-fase="lancio">
+<td class="id">COORD-3</td>
+<td><strong>Piano di Cloudflare: a pagamento o gratuito</strong><div class="nota">Deciso (G25): piano a pagamento. Lo attiva Sergio nel pannello di Cloudflare.</div><div class="ris">docs/organizzazione/consegne/prodotto/rischi-tecnici.md</div></td>
+<td><span class="pill s-in-corso">In corso</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">COORD-4</td>
+<td><strong>Abbonamento a Iubenda</strong><div class="nota">Aspetta Sergio. Serve privacy e cookie policy; il banner oggi non serve (lettura di LEG, non un parere legale).</div><div class="ris">docs/organizzazione/consegne/legale/dati-per-iubenda.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="fatta" data-fase="lancio">
+<td class="id">COORD-5</td>
+<td><strong>Ricerca del nome «Desco» nelle banche dati dei marchi</strong><div class="nota">Fatta il 17/12: Sergio ha cercato su TMview (150 righe, classi 9, 28, 41, 42, tutta Europa). In Italia e nell'Unione Europea nessun «Desco» vivo in quelle classi. Da far rileggere a un consulente prima del deposito: AL DESCO (Italia, classe 42, 1993) e SOEDESCO (UE, videogiochi). Esito al §6 del documento.</div><div class="ris">docs/organizzazione/consegne/legale/ricerca-marchio-desco.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">18 dic</td>
+<td class="chi">Sergio</td></tr><tr data-stato="fatta" data-fase="lancio">
+<td class="id">COORD-10</td>
+<td><strong>Via a PRD per togliere le pagine vecchie e correggere l'informativa nell'app</strong><div class="nota">Via dato il 17/12 (G25). Il lavoro è PRD-4 e PRD-5.</div><div class="ris">docs/DECISIONI.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">18 dic</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">COORD-6</td>
+<td><strong>Sentire un legale prima del lancio, sì o no</strong><div class="nota">Aspetta Sergio. Sei domande pronte; la più urgente riguarda i minori che giocano da ospiti.</div><div class="ris">docs/organizzazione/consegne/legale/registro-rischi.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">COORD-8</td>
+<td><strong>Giorno del primo post</strong><div class="nota">Aspetta Sergio. Proposta: domenica 20/12, se dominio, profili e video rimontati sono pronti.</div><div class="dip">Aspetta: COORD-1 (In corso)</div><div class="ris">docs/organizzazione/consegne/social/piano-editoriale.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="fatta" data-fase="lancio">
+<td class="id">COORD-9</td>
+<td><strong>Regola per le persone generate con l'AI nei video</strong><div class="nota">Deciso (G25): il film 1 tiene il bambino e la ragazza; prima di pubblicarlo si sente un legale. Etichetta AI ancora da confermare con il legale.</div><div class="ris">docs/DECISIONI.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">19 dic</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">COORD-7</td>
+<td><strong>Una persona con un iPhone per la prova</strong><div class="nota">Aspetta Sergio. Senza la prova si lancia lo stesso, ma nessun materiale nomina l'iPhone.</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="fatta" data-fase="dopo">
+<td class="id">COORD-11</td>
+<td><strong>Produzione del film 1: quando partire</strong><div class="nota">Deciso (G25): aspetta. Prima escono i tre video con le registrazioni vere.</div><div class="ris">docs/DECISIONI.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">17 dic</td>
+<td class="chi">Sergio</td></tr></tbody></table></div><h3 style="margin:20px 0 8px">Legale e conformità</h3><div class="scorri"><table class="tutte"><thead><tr><th>Id</th><th>Attività</th><th>Stato</th><th>Priorità</th><th>Scadenza</th><th>Chi</th></tr></thead><tbody><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-2</td>
+<td><strong>Registro dei rischi legali con gravità, azioni prima del lancio e fonti</strong><div class="nota">22 rischi. Lo leggono il coordinatore e Sergio; le righe «serve un parere» aspettano un legale.</div><div class="ris">docs/organizzazione/consegne/legale/registro-rischi.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Responsabile della conformità</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-3</td>
+<td><strong>Inventario dei dati dal codice e dati da inserire in Iubenda</strong><div class="nota">Verificato nel codice il 17/12. Resta da confermare nel pannello che cosa c'è in Workers Logs (PRD-20).</div><div class="ris">docs/organizzazione/consegne/legale/dati-per-iubenda.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Specialista di privacy e dati</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-11</td>
+<td><strong>Lista di controllo dei materiali ed esito su quelli che esistono</strong><div class="nota">Esito dato dai documenti: LEG non ha visto i video né ascoltato l'audio.</div><div class="ris">docs/organizzazione/consegne/legale/controllo-materiali.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Revisore delle comunicazioni commerciali</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">LEG-4</td>
+<td><strong>Richiesta a PRD: correggere le frasi non vere di TESTI.privacy (righe 19, 21, 24 e la riga 22 sull'IP)</strong><div class="nota">Testi proposti al §6. La richiesta va messa in bacheca dal coordinatore; LEG rilegge il testo prima che PRD lo pubblichi.</div><div class="ris">docs/organizzazione/consegne/legale/dati-per-iubenda.md</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Specialista di privacy e dati</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-5</td>
+<td><strong>Dati del titolare del trattamento ed email di contatto sul dominio</strong><div class="nota">Bloccata: aspetta Sergio. Deve dire chi è il titolare (persona o impresa) e dare i dati solo a Iubenda, mai nel repository. L'email aspetta il dominio.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">LEG-8</td>
+<td><strong>Decidere con PRD e Sergio i log delle chiamate di Cloudflare (spegnerli o dichiarare l'IP per 7 giorni) e controllare Web Analytics e Zaraz</strong><div class="nota">Proposta di LEG: spegnere i log delle chiamate. Serve che Sergio guardi il pannello.</div><div class="dip">Aspetta: PRD-20 (Da fare)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Specialista di privacy e dati</td></tr><tr data-stato="fatta" data-fase="lancio">
+<td class="id">LEG-9</td>
+<td><strong>Ricerca del nome «Desco» nelle banche dati dei marchi (EUIPO, TMview, UIBM; classi 9, 28, 41, 42)</strong><div class="nota">Fatta il 17/12 con l'esportazione di TMview mandata da Sergio: nessun «Desco» vivo in Italia e nell'Unione Europea nelle classi 9, 28, 41, 42. Restano da leggere le schede di AL DESCO (Italia, classe 42) e SOEDESCO (UE, classi 9, 28, 42) prima del deposito. Non è un parere legale.</div><div class="ris">docs/organizzazione/consegne/legale/ricerca-marchio-desco.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">18 dic</td>
+<td class="chi">Sergio</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-6</td>
+<td><strong>Abbonamento a Iubenda e generazione di informativa privacy e cookie policy</strong><div class="nota">Bloccata: servono l'abbonamento (spesa di Sergio), i dati del titolare e il dominio. Niente banner: solo strumenti tecnici.</div><div class="dip">Aspetta: LEG-3 (Aspetta il sì), LEG-5 (Bloccata), LEG-8 (Da fare), PRD-1 (Bloccata), COORD-4 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con lo specialista di privacy e dati</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-7</td>
+<td><strong>Rilettura dei testi generati da Iubenda contro il codice e indirizzi dei testi a PRD</strong><div class="nota">Bloccata da LEG-6. Si controlla che non compaiano «dati in Europa», «nessun IP», promesse su prezzo e pubblicità.</div><div class="dip">Aspetta: LEG-6 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Specialista di privacy e dati</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">LEG-12</td>
+<td><strong>Controllo dei messaggi del posizionamento di MKT</strong><div class="nota">Aspetta che MKT mandi le frasi.</div><div class="dip">Aspetta: MKT-5 (Da fare)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Revisore delle comunicazioni commerciali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-13</td>
+<td><strong>Controllo del primo post e dei tre video rimontati, guardando i file</strong><div class="nota">Bloccata: i video si rimontano con il dominio nuovo (VIS-7) e manca la licenza dei suoni (LEG-14).</div><div class="dip">Aspetta: SOC-9 (Da fare), VIS-7 (Aspetta il sì), LEG-14 (Da fare)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Revisore delle comunicazioni commerciali</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">LEG-14</td>
+<td><strong>Registro delle risorse della campagna: origine e licenza di ogni suono, voce, immagine e job di Higgsfield</strong><div class="nota">VIS deve chiedere a Higgsfield per iscritto quale licenza copre i suoni di Epidemic Sound nei post e nelle inserzioni. Fino alla risposta si usano solo suoni nostri.</div><div class="dip">Aspetta: VIS-7 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Specialista di proprietà intellettuale e licenze</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-15</td>
+<td><strong>Regola per le persone generate con l'AI: etichetta, frase nella descrizione, niente finte testimonianze, niente bambini generati</strong><div class="nota">Scelta prudente di LEG (sezioni C e D). La approva Sergio; l'obbligo vero va chiesto a un legale. SOC rilegge le regole di TikTok, Instagram e YouTube.</div><div class="ris">docs/organizzazione/consegne/legale/controllo-materiali.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Revisore delle comunicazioni commerciali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">LEG-18</td>
+<td><strong>Elenco delle domande per un legale e scelta di Sergio se sentirlo prima del lancio</strong><div class="nota">Bloccata: le domande sono pronte nel registro; decide Sergio se e chi sentire (è una spesa). Il punto più urgente sono i minori (R7).</div><div class="dip">Aspetta: LEG-2 (Aspetta il sì), COORD-6 (Aspetta il sì)</div><div class="ris">docs/organizzazione/consegne/legale/registro-rischi.md</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-1</td>
+<td><strong>Scheda del dipartimento, elenco delle attività e definizione del sottoagente</strong><div class="nota">Scritti anche attivita/legale.json e .claude/agents/desco-legale.md. Li controlla il coordinatore.</div><div class="ris">docs/organizzazione/dipartimenti/legale.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Responsabile della conformità</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">LEG-10</td>
+<td><strong>Traccia delle condizioni d'uso e versione corta per la pagina «Termini»</strong><div class="nota">I punti segnati [LEGALE] li scrive o rivede un legale. Sergio decide se pubblicare la versione corta al lancio.</div><div class="ris">docs/organizzazione/consegne/legale/condizioni-uso-traccia.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Responsabile della conformità</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">LEG-16</td>
+<td><strong>Controllo della pagina del ricevitore rispetto alle condizioni di Google Cast prima di «Publish»</strong><div class="nota">PRD verifica: pulsante Cast ufficiale e in primo piano, niente salvataggi permanenti sul ricevitore, niente nomi nei log della console.</div><div class="dip">Aspetta: PRD-3 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Specialista di proprietà intellettuale e licenze</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">LEG-17</td>
+<td><strong>Conferma che /screen/ e /controller/ sono fuori dalla build</strong><div class="nota">Usano il server STUN di Cloudflare, che l'informativa non descrive.</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Specialista di privacy e dati</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">LEG-20</td>
+<td><strong>Sì di LEG ai contatori anonimi del server prima che si accendano</strong><div class="nota">Devono essere nostri, aggregati e senza riconoscere nessuno; altrimenti serve il banner.</div><div class="dip">Aspetta: MKT-6 (Da fare), PRD-16 (Da fare)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">22 dic</td>
+<td class="chi">Specialista di privacy e dati</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">LEG-22</td>
+<td><strong>Canale delle segnalazioni: come si gestisce una richiesta sui dati o una contestazione di diritti</strong><div class="nota">Una pagina con i passi: chi risponde, entro quanto, che cosa si cancella.</div><div class="dip">Aspetta: PRD-17 (Bloccata), LEG-5 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">8 gen 2027</td>
+<td class="chi">Responsabile della conformità</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">LEG-21</td>
+<td><strong>Rifare a mano su TMview i nomi INCERTI dei giochi (Mercante in fiera, Tombola, Reversi, Forza 4)</strong><div class="nota">Bloccata: va fatta dal browser da una persona. Intanto vale la regola B2 e B3 della lista di controllo.</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">15 gen 2027</td>
+<td class="chi">Sergio o un consulente in marchi</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">LEG-23</td>
+<td><strong>Controllo legale della prima prova di inserzioni a pagamento</strong><div class="nota">Pubblico dai 18 anni, niente Sette e mezzo né Mercante in fiera, regole delle piattaforme sui giochi di carte ancora da leggere.</div><div class="dip">Aspetta: SOC-22 (Aspetta il sì), LEG-18 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">15 feb 2027</td>
+<td class="chi">Revisore delle comunicazioni commerciali</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">LEG-19</td>
+<td><strong>File con gli avvisi di copyright e la licenza dei quattro caratteri nella build</strong><div class="nota">Richiesta a PRD: la licenza SIL Open Font License 1.1 chiede che ogni copia porti avviso e licenza.</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">8 gen 2027</td>
+<td class="chi">Specialista di proprietà intellettuale e licenze</td></tr><tr data-stato="da-fare" data-fase="futuro">
+<td class="id">LEG-24</td>
+<td><strong>Pacchetto legale per accendere account, classifiche e Descoin</strong><div class="nota">Informativa e condizioni riviste da un legale, soglia dei 14 anni, fornitori nuovi, giurisdizione UE dei tavoli. La data segue la decisione di Sergio.</div><div class="dip">Aspetta: LEG-18 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">31 mar 2027</td>
+<td class="chi">Responsabile della conformità</td></tr><tr data-stato="bloccata" data-fase="futuro">
+<td class="id">LEG-26</td>
+<td><strong>Deposito del marchio «Desco»</strong><div class="nota">Bloccata: è una spesa e una decisione di Sergio, dopo la ricerca e con un consulente.</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">31 gen 2027</td>
+<td class="chi">Sergio</td></tr><tr data-stato="da-fare" data-fase="futuro">
+<td class="id">LEG-25</td>
+<td><strong>Pacchetto legale per la monetizzazione (negozio, abbonamenti, pubblicità, eventi)</strong><div class="nota">Obbligatorio un legale prima di muovere denaro vero (G19). Che cosa si accende lo decide Sergio.</div><div class="dip">Aspetta: LEG-24 (Da fare)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">30 giu 2027</td>
+<td class="chi">Responsabile della conformità</td></tr></tbody></table></div><h3 style="margin:20px 0 8px">Marketing e crescita</h3><div class="scorri"><table class="tutte"><thead><tr><th>Id</th><th>Attività</th><th>Stato</th><th>Priorità</th><th>Scadenza</th><th>Chi</th></tr></thead><tbody><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">MKT-2</td>
+<td><strong>Posizionamento: proposta di valore, tre profili di pubblico, differenze dai concorrenti, messaggi</strong><div class="nota">Scritto il 17/12. Aspetta il sì di Sergio; le frasi pubbliche passano prima da LEG (MKT-5).</div><div class="ris">docs/organizzazione/consegne/marketing/posizionamento.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Stratega di posizionamento</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">MKT-3</td>
+<td><strong>Piano delle tre settimane di lancio, percorso della persona e misure</strong><div class="nota">Scritto il 17/12. Aspetta il sì di Sergio. Il calendario dei post resta di SOC.</div><div class="dip">Aspetta: MKT-2 (Aspetta il sì)</div><div class="ris">docs/organizzazione/consegne/marketing/lancio-e-misure.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Analista di crescita e metriche</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">MKT-5</td>
+<td><strong>Far controllare a LEG i messaggi «da usare» del posizionamento</strong><div class="nota">Serve una richiesta in bacheca a LEG; l'id dell'attività di LEG lo mette il coordinatore. In dubbio: «Oggi si gioca gratis» e il nome «Mercante in fiera» (G5).</div><div class="dip">Aspetta: MKT-2 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Responsabile marketing</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">MKT-7</td>
+<td><strong>Chiedere a PRD che cosa vede chi apre il sito dal telefono per la prima volta, da solo</strong><div class="nota">È il passo 4 del percorso: chi tocca il link nella bio non ha una TV davanti. Non verificato da MKT.</div><div class="dip">Aspetta: MKT-3 (Aspetta il sì), PRD-13 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Analista di crescita e metriche</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">MKT-1</td>
+<td><strong>Scheda del dipartimento Marketing e crescita</strong><div class="nota">Scritta il 17/12. Aspetta il sì di Sergio.</div><div class="ris">docs/organizzazione/dipartimenti/marketing.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Responsabile marketing</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">MKT-8</td>
+<td><strong>Foglio delle misure giornaliere (richieste ed errori dal pannello, numeri dei post)</strong><div class="nota">I numeri del pannello di Cloudflare li legge chi ha l'accesso (Sergio); quelli dei canali li dà SOC.</div><div class="dip">Aspetta: MKT-3 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">20 dic · in ritardo</td>
+<td class="chi">Analista di crescita e metriche</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">MKT-6</td>
+<td><strong>Chiedere a PRD i contatori anonimi del server e a LEG il sì prima di accenderli</strong><div class="nota">Elenco dei numeri in lancio-e-misure.md §3.3 e §3.4. Non blocca il lancio, ma senza questi numeri le feste passano senza dati. Gli id di PRD e LEG li mette il coordinatore.</div><div class="dip">Aspetta: MKT-3 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">22 dic</td>
+<td class="chi">Analista di crescita e metriche</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">MKT-10</td>
+<td><strong>Lettura dei numeri della prima settimana e obiettivi in cifre per la seconda</strong><div class="nota">Comprende la proposta sì o no sulle inserzioni a pagamento, con la cifra da far approvare a Sergio.</div><div class="dip">Aspetta: MKT-8 (Da fare)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">28 dic</td>
+<td class="chi">Analista di crescita e metriche</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">MKT-12</td>
+<td><strong>Bilancio delle feste e piano dei messaggi dopo l'Epifania</strong><div class="nota">Dal 7 gennaio i temi di Natale escono: serata tra amici, partita da soli, gioco a distanza.</div><div class="dip">Aspetta: MKT-11 (Da fare)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">11 gen 2027</td>
+<td class="chi">Responsabile marketing</td></tr><tr data-stato="attesa-approvazione" data-fase="dopo">
+<td class="id">MKT-4</td>
+<td><strong>Riassunto delle opzioni di monetizzazione con pro, contro e richieste a LEG</strong><div class="nota">Scritto il 17/12. Non contiene decisioni: decide Sergio (G19).</div><div class="ris">docs/organizzazione/consegne/marketing/monetizzazione-opzioni.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Responsabile marketing</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">MKT-11</td>
+<td><strong>Lettura dei numeri della seconda settimana</strong><div class="dip">Aspetta: MKT-10 (Da fare)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">4 gen 2027</td>
+<td class="chi">Analista di crescita e metriche</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">MKT-9</td>
+<td><strong>Elenco con i nomi delle collaborazioni possibili (circoli, creator, pagine di giochi tradizionali)</strong><div class="nota">Solo proposte da mostrare a Sergio. Nessun contatto e nessun compenso senza il suo sì; LEG dà le regole sulla trasparenza.</div><div class="dip">Aspetta: MKT-2 (Aspetta il sì), LEG-18 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">8 gen 2027</td>
+<td class="chi">Responsabile di partnership</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">MKT-13</td>
+<td><strong>Aggiornare 03-strategia.md: nome non più «di lavoro», titolo «Niente denaro, mai» da rendere coerente con G19</strong><div class="nota">Il file è fuori dai file che MKT può toccare oggi: passa dal coordinatore.</div><div class="dip">Aspetta: MKT-2 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">8 gen 2027</td>
+<td class="chi">Stratega di posizionamento</td></tr><tr data-stato="da-fare" data-fase="futuro">
+<td class="id">MKT-14</td>
+<td><strong>Pagina visiva per Sergio sulle opzioni di monetizzazione, con esempi delle altre piattaforme</strong><div class="nota">Serve il parere di LEG sulle opzioni e, se ci sono, i numeri delle feste. Solo quando Sergio la chiede.</div><div class="dip">Aspetta: MKT-4 (Aspetta il sì), MKT-12 (Da fare)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">31 gen 2027</td>
+<td class="chi">Responsabile marketing</td></tr><tr data-stato="da-fare" data-fase="futuro">
+<td class="id">MKT-15</td>
+<td><strong>Rilanciare il controllo sui concorrenti (che cosa promettono oggi i siti nuovi)</strong><div class="nota">La ricerca che usiamo è del 05/12/2026; vedi il suo §9.2.</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">15 feb 2027</td>
+<td class="chi">Stratega di posizionamento</td></tr></tbody></table></div><h3 style="margin:20px 0 8px">Prodotto, ingegneria e IT</h3><div class="scorri"><table class="tutte"><thead><tr><th>Id</th><th>Attività</th><th>Stato</th><th>Priorità</th><th>Scadenza</th><th>Chi</th></tr></thead><tbody><tr data-stato="fatta" data-fase="lancio">
+<td class="id">PRD-24</td>
+<td><strong>Sveglia del tavolo che non consuma le scritture di Cloudflare</strong><div class="nota">Pubblicata il 15/12 dopo l'incidente delle 100.000 scritture. La sua prova (test/table/sveglia.test.mjs) è verde il 17/12. In produzione non è stata misurata da PRD.</div><div class="ris">services/table/src/durable.js</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">15 dic</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="fatta" data-fase="lancio">
+<td class="id">PRD-12</td>
+<td><strong>Prove automatiche del 17/12 sul commit pubblicato</strong><div class="nota">1.783 prove, 1.782 passate, 0 fallite, 1 segnata da fare, sul commit 4e356a6 (uguale al ramo di produzione e a main). Le prove nel browser non sono state lanciate.</div><div class="ris">docs/organizzazione/consegne/prodotto/pronti-al-lancio.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">17 dic</td>
+<td class="chi">Responsabile delle prove</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">PRD-13</td>
+<td><strong>Analisi tecnica del lancio: lista di controllo, rischi, priorità</strong><div class="nota">Scritta il 17/12. La deve leggere il coordinatore; le scelte dentro sono di Sergio.</div><div class="ris">docs/organizzazione/consegne/prodotto/</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Responsabile di prodotto</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-1</td>
+<td><strong>Dominio nuovo comprato e collegato al Worker</strong><div class="nota">Aspetta la scelta di Sergio sul dominio (proposta desco.games). Nel codice non cambia niente; dopo, mezz'ora per controllare e aggiornare i documenti.</div><div class="dip">Aspetta: COORD-1 (In corso)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio, poi responsabile di infrastruttura</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-2</td>
+<td><strong>Piano di Cloudflare deciso prima del primo post</strong><div class="nota">Aspetta la scelta e la spesa di Sergio (proposta Workers Paid). Sul piano gratuito i tavoli si fermano oltre 100.000 righe scritte al giorno, stima circa 450 partite di Briscola.</div><div class="dip">Aspetta: COORD-3 (In corso)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="fatta" data-fase="lancio">
+<td class="id">PRD-4</td>
+<td><strong>Pagine vecchie /screen/ e /controller/ fuori dal build</strong><div class="nota">Fatto e pubblicato il 17/12: il build costruisce solo l'hub; in locale /screen/ e /controller/ rispondono 404. Le pagine d'archivio si costruiscono solo con ARCHIVIO=1 per la prova vecchia.</div><div class="ris">vite.config.js</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">18 dic</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">PRD-20</td>
+<td><strong>Controlli nel pannello di Cloudflare: statistiche spente, log, DPA, casella di contatto</strong><div class="nota">Mezz'ora di Sergio. Serve a LEG per l'informativa: che Web Analytics e Zaraz siano spenti e che cosa scrivono i log. Non verificabile dal repository.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Sergio</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-3</td>
+<td><strong>Ricevitore Cast con l'indirizzo nuovo, pubblicato da Google</strong><div class="nota">Aspetta il dominio e l'account Google di Sergio. Il tempo di pubblicazione di Google non è noto. Ripiego: i primi contenuti non mostrano «Collega la TV» dal telefono.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, poi responsabile delle prove</td></tr><tr data-stato="fatta" data-fase="lancio">
+<td class="id">PRD-5</td>
+<td><strong>Bozza dell'informativa nell'app sostituita con un riassunto vero</strong><div class="nota">Fatto e pubblicato il 17/12: informativa e termini veri per chi gioca senza account, ogni frase verificata nel codice. Le righe dell'account restano una bozza per quando si accendono. LEG deve ancora rileggerli.</div><div class="dip">Aspetta: LEG-3 (Aspetta il sì)</div><div class="ris">apps/hub/src/conto.js</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">19 dic</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-6</td>
+<td><strong>Link a privacy, cookie e condizioni nell'app</strong><div class="nota">2 ore. Aspetta gli indirizzi delle pagine di Iubenda da LEG, che aspetta da Sergio il titolare e il piano di Iubenda (il coordinatore aggiunge l'id di LEG).</div><div class="dip">Aspetta: LEG-7 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">PRD-8</td>
+<td><strong>Monitoraggio e procedura per il giorno del lancio</strong><div class="nota">2 ore dell'agente, mezz'ora di Sergio. Comando di controllo che apre un tavolo, controllo esterno su /health, procedura per tornare alla versione di prima. SOC prepara la frase per un guasto.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Responsabile di infrastruttura</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-9</td>
+<td><strong>Prova su telefoni e TV veri con il dominio nuovo</strong><div class="nota">Un'ora di Sergio. Aspetta dominio e ricevitore. Chromecast vero, reti diverse e una serata con altre persone non sono mai stati provati.</div><div class="dip">Aspetta: PRD-1 (Bloccata), PRD-3 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con il responsabile delle prove</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-10</td>
+<td><strong>Prova su un iPhone vero</strong><div class="nota">DA VERIFICARE SU IPHONE: non c'è un dispositivo. Finché manca, MKT e SOC non promettono l'iPhone.</div><div class="dip">Aspetta: PRD-1 (Bloccata), COORD-7 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Una persona con un iPhone, trovata da Sergio</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">PRD-18</td>
+<td><strong>Ramo di produzione fermo dal 19/12 sera e commit leggibile dal sito</strong><div class="nota">Mezz'ora. Dal 19/12 sera al 22/12 solo correzioni con prove verdi. La regola la comunica il coordinatore a tutti gli agenti.</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Responsabile di prodotto, con il coordinatore</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">PRD-25</td>
+<td><strong>Rinnovo dei giochi di Natale: Cucù rotondo con il Morto e gli altri dieci giochi</strong><div class="nota">Pronto sul ramo claude/project-thread-0xr3md. È finito quando Sergio ha visto le schermate e ha detto sì alla pubblicazione, e il sito è aggiornato con le prove verdi.</div><div class="ris">docs/gaming-hub/rinnovo/rapporto.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">24 dic</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">PRD-26</td>
+<td><strong>Provare i giochi di Natale rinnovati su telefoni, TV e iPhone veri</strong><div class="nota">P0. È finito quando ognuno degli 11 giochi ha una partita intera con la TV di casa e almeno tre telefoni, uno iPhone, e i difetti trovati sono scritti.</div><div class="dip">Aspetta: PRD-25 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">27 dic</td>
+<td class="chi">Responsabile delle prove</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">PRD-7</td>
+<td><strong>Anteprima dei link e dati per i motori di ricerca</strong><div class="nota">2 ore. Mancano og:image, og:url, indirizzo canonico, robots.txt, sitemap.xml. Aspetta il dominio, l'immagine 1200 × 630 di VIS e la frase di MKT (il coordinatore aggiunge gli id).</div><div class="dip">Aspetta: PRD-1 (Bloccata), VIS-11 (Da fare), SOC-4 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">PRD-17</td>
+<td><strong>Canale delle segnalazioni: casella sul dominio, voce «Scrivici», elenco unico</strong><div class="nota">1,5 ore. Aspetta il dominio e la casella aperta da Sergio. Fino ad allora le segnalazioni le raccoglie SOC dai canali.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">22 dic</td>
+<td class="chi">Responsabile di prodotto</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">PRD-11</td>
+<td><strong>Contro il computer nel browser quando il server non apre il tavolo</strong><div class="nota">2 ore. Oggi anche chi gioca da solo passa dal server. Diventa di fase lancio se Sergio resta sul piano gratuito.</div><div class="dip">Aspetta: PRD-2 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">23 dic</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">PRD-14</td>
+<td><strong>Limite di frequenza sull'apertura dei tavoli</strong><div class="nota">2 ore. In produzione POST /api/tavoli non ha un limite: un programma può consumare le scritture del giorno.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">24 dic</td>
+<td class="chi">Responsabile di infrastruttura</td></tr><tr data-stato="attesa-approvazione" data-fase="dopo">
+<td class="id">PRD-19</td>
+<td><strong>Appunti di Sergio dell'11/12 e completamenti del 12-14/12 da guardare</strong><div class="nota">Fatti in sviluppo, in bacheca come «da verificare». Sergio li guarda durante la prova sui dispositivi veri.</div><div class="dip">Aspetta: PRD-9 (Bloccata)</div><div class="ris">docs/agenti/BACHECA.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">23 dic</td>
+<td class="chi">Sergio</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">PRD-15</td>
+<td><strong>Reindirizzamento dal vecchio indirizzo al dominio nuovo</strong><div class="nota">2 ore. Aspetta il ricevitore pubblicato. Chi ha giocato sul vecchio indirizzo perde nome, cammino e leghe salvati sul telefono: serve il parere di LEG e la scelta di Sergio.</div><div class="dip">Aspetta: PRD-1 (Bloccata), PRD-3 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">30 dic</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">PRD-16</td>
+<td><strong>Numeri aggregati delle partite senza tracciare le persone</strong><div class="nota">3 ore. Gioco, posti, computer, TV, durata; niente codici, nomi, chiavi né IP. Non si accende niente senza il sì di LEG (il coordinatore aggiunge l'id).</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">30 dic</td>
+<td class="chi">Responsabile di infrastruttura</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">PRD-27</td>
+<td><strong>TV pulita durante la partita: impronta e codice del tavolo (UX-4)</strong><div class="nota">P1, rimandata. Decide Sergio con le schermate: l’impronta è una garanzia voluta (G13). È finita quando in partita la TV mostra solo il gioco e l’impronta si trova in due tocchi.</div><div class="dip">Aspetta: PRD-25 (Aspetta il sì)</div><div class="ris">docs/gaming-hub/rinnovo/decisioni.md</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">10 gen 2027</td>
+<td class="chi">Responsabile di prodotto</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">PRD-28</td>
+<td><strong>Suoni sulla TV per carta, vita persa e vittoria (UX-9)</strong><div class="nota">P1, rimandata: li sceglie Sergio ascoltandoli. È finita quando i suoni sono originali, si spengono con un tocco e ogni suono ha anche un segno che si vede.</div><div class="dip">Aspetta: PRD-25 (Aspetta il sì)</div><div class="ris">docs/gaming-hub/rinnovo/decisioni.md</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">10 gen 2027</td>
+<td class="chi">Responsabile di prodotto</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">PRD-30</td>
+<td><strong>Squadre scelte dai giocatori prima del via (MIM-6, Quiz a squadre)</strong><div class="nota">P2. Riguarda il salotto di tutti i giochi. È finita quando si scelgono le squadre in due tocchi e Mimi e Quiz le usano.</div><div class="dip">Aspetta: PRD-26 (Da fare)</div><div class="ris">docs/gaming-hub/rinnovo/decisioni.md</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">31 gen 2027</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">PRD-29</td>
+<td><strong>Cucù: il mazziere bussa, il Mamone dichiarato (CUC-5, CUC-9)</strong><div class="nota">P2. Prima si gioca con persone vere e si rilegge la fonte del Mamone. È finita quando la regola ha la fonte riletta e la sua prova.</div><div class="dip">Aspetta: PRD-26 (Da fare)</div><div class="ris">docs/gaming-hub/rinnovo/giochi/cucu.md</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">31 gen 2027</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">PRD-31</td>
+<td><strong>Asino: spingere una carta e partita lunga A-S-I-N-O (ASI-3, ASI-5)</strong><div class="nota">P2. È finita quando la carta alzata da chi dà non rivela niente nei dati e la partita lunga ha le sue prove.</div><div class="dip">Aspetta: PRD-26 (Da fare)</div><div class="ris">docs/gaming-hub/rinnovo/giochi/asino.md</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">31 gen 2027</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="da-fare" data-fase="futuro">
+<td class="id">PRD-21</td>
+<td><strong>Pagine per gioco che i motori di ricerca possono leggere</strong><div class="nota">Oggi il sito è una pagina sola: le regole dei giochi non si trovano con una ricerca. Lavoro di alcuni giorni, da decidere con MKT.</div><div class="dip">Aspetta: PRD-7 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">31 gen 2027</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="da-fare" data-fase="futuro">
+<td class="id">PRD-22</td>
+<td><strong>Peso della pagina: script dell'hub diviso per gioco</strong><div class="nota">Oggi 1,19 MB di script in un file e 476 KB di stile. Si fa prima se le segnalazioni dicono che il primo avvio è lento su TV o reti deboli.</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">31 gen 2027</td>
+<td class="chi">Architetto e sviluppatore</td></tr><tr data-stato="da-fare" data-fase="futuro">
+<td class="id">PRD-23</td>
+<td><strong>Giurisdizione UE dei tavoli e Content-Security-Policy applicata</strong><div class="nota">La giurisdizione è prevista insieme agli account e chiude i tavoli aperti in quel momento. La CSP oggi è in sola segnalazione.</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">28 feb 2027</td>
+<td class="chi">Responsabile di infrastruttura</td></tr><tr data-stato="da-fare" data-fase="futuro">
+<td class="id">PRD-32</td>
+<td><strong>Oca con le prove, Mercante a scatola chiusa, parola della manche (OCA-6, MER-6, NOM-6)</strong><div class="nota">P3. Modi nuovi da decidere dopo aver visto giocare quelli di adesso.</div><div class="dip">Aspetta: PRD-26 (Da fare)</div><div class="ris">docs/gaming-hub/rinnovo/decisioni.md</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">28 feb 2027</td>
+<td class="chi">Architetto e sviluppatore</td></tr></tbody></table></div><h3 style="margin:20px 0 8px">Social e comunicazione digitale</h3><div class="scorri"><table class="tutte"><thead><tr><th>Id</th><th>Attività</th><th>Stato</th><th>Priorità</th><th>Scadenza</th><th>Chi</th></tr></thead><tbody><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">SOC-1</td>
+<td><strong>Che cosa serve per aprire i profili: nomi da provare, immagine, descrizione, link, risposte pronte e regole per rispondere</strong><div class="nota">Scritto il 17/12. Aspetta il sì di LEG e di Sergio. La disponibilità dei nomi non è verificata.</div><div class="ris">docs/organizzazione/consegne/social/apertura-canali.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">SOC-2</td>
+<td><strong>Piano editoriale dal 20 dicembre al 6 gennaio per Instagram, TikTok, YouTube Shorts e Facebook</strong><div class="nota">9 uscite con materiale vero. Aspetta il sì di MKT, di LEG e di Sergio.</div><div class="dip">Aspetta: MKT-3 (Aspetta il sì)</div><div class="ris">docs/organizzazione/consegne/social/piano-editoriale.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">SOC-3</td>
+<td><strong>Didascalie dei primi 5 post e descrizione del profilo</strong><div class="nota">Con [dominio] al posto dell'indirizzo. Aspetta il sì di LEG e di Sergio.</div><div class="dip">Aspetta: MKT-5 (Da fare)</div><div class="ris">docs/organizzazione/consegne/social/testi-primi-post.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Redattore dei contenuti</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">SOC-4</td>
+<td><strong>Titolo e descrizione del sito, parole cercate, richieste a PRD, schema delle inserzioni</strong><div class="nota">Titolo e descrizione aspettano il sì di MKT, LEG e Sergio. Volumi di ricerca non verificati.</div><div class="ris">docs/organizzazione/consegne/social/ricerca-e-sito.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Specialista di ricerca e inserzioni</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">SOC-16</td>
+<td><strong>Chiedere a PRD anteprima dei link, titolo, descrizione, indirizzo ufficiale e dati strutturati</strong><div class="nota">Richiesta da mettere in bacheca (la mette il coordinatore). L'immagine dell'anteprima la disegna VIS.</div><div class="dip">Aspetta: SOC-4 (Aspetta il sì), PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">18 dic · in ritardo</td>
+<td class="chi">Specialista di ricerca e inserzioni</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-6</td>
+<td><strong>Scegliere il nome dei profili e verificarlo sui quattro canali</strong><div class="nota">Bloccata dal dominio: il nome segue il dominio. La verifica la fa Sergio, perché serve il modulo di iscrizione.</div><div class="dip">Aspetta: PRD-1 (Bloccata), SOC-1 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con il responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-7</td>
+<td><strong>Aprire i quattro profili con immagine, descrizione e link</strong><div class="nota">Bloccata dal dominio, dal nome e dall'immagine del profilo di VIS. I profili li apre Sergio con una casella dedicata.</div><div class="dip">Aspetta: SOC-6 (Bloccata), SOC-3 (Aspetta il sì), VIS-9 (Da fare), PRD-1 (Bloccata), COORD-1 (In corso)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Sergio, con il responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-8</td>
+<td><strong>Sostituire [dominio] in tutti i testi e ricontrollare le schermate usate nei post</strong><div class="nota">Bloccata dal dominio. In nessuna schermata si deve leggere l'indirizzo provvisorio.</div><div class="dip">Aspetta: PRD-1 (Bloccata), SOC-3 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Redattore dei contenuti</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">SOC-9</td>
+<td><strong>Mandare a LEG calendario e testi definitivi, almeno un giorno prima di ogni uscita</strong><div class="nota">Lo chiede la scheda di LEG. Comprende i suoni e le musiche dei video.</div><div class="dip">Aspetta: SOC-2 (Aspetta il sì), SOC-3 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-10</td>
+<td><strong>Primo post «Come si comincia» sui quattro canali, fissato in alto</strong><div class="nota">Bloccata dal video rimontato (VIS-7), dal dominio e dai profili. Serve il sì di Sergio.</div><div class="dip">Aspetta: SOC-7 (Bloccata), SOC-8 (Bloccata), SOC-9 (Da fare), VIS-7 (Aspetta il sì), LEG-13 (Bloccata), COORD-8 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">20 dic · in ritardo</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-11</td>
+<td><strong>Uscite 2, 3 e 4 del piano: «Le tue carte», «Tre giochi per la Vigilia», «Da lontano»</strong><div class="nota">Bloccata dai video rimontati e dai cartelli di VIS. «Da lontano» esce solo dopo la prova del gioco da case diverse (PRD).</div><div class="dip">Aspetta: SOC-10 (Bloccata), VIS-7 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">24 dic</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-14</td>
+<td><strong>Rispondere ai commenti ogni giorno e passare le segnalazioni a PRD e a LEG</strong><div class="nota">Bloccata finché i profili non sono aperti. Le risposte su iPhone e Chromecast aspettano le prove di PRD.</div><div class="dip">Aspetta: SOC-7 (Bloccata), SOC-1 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">6 gen 2027</td>
+<td class="chi">Responsabile della comunità</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">SOC-5</td>
+<td><strong>Scheda del dipartimento, elenco delle attività e definizione del sottoagente</strong><div class="nota">Li controlla il coordinatore. Sottoagente in .claude/agents/desco-social.md.</div><div class="ris">docs/organizzazione/dipartimenti/social.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">SOC-13</td>
+<td><strong>Didascalie delle uscite da 6 a 9 e testi delle storie</strong><div class="nota">Si scrivono dopo il sì ai primi cinque, con la stessa voce.</div><div class="dip">Aspetta: SOC-3 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">23 dic</td>
+<td class="chi">Redattore dei contenuti</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-17</td>
+<td><strong>Mettere in calendario il film «Dove le metto le carte?» quando è pronto e approvato</strong><div class="nota">Bloccata: il film è in pre-produzione e aspetta il via di Sergio. Se non c'è, il 28 esce «Tocchi la carta».</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">28 dic</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-12</td>
+<td><strong>Uscite da 5 a 9 del piano, dal 26 dicembre al 5 gennaio</strong><div class="nota">Bloccata dalle registrazioni nuove di VIS («Tocchi la carta», «Da solo contro il computer») e dalla schermata della preparazione. Le didascalie sono ancora da scrivere.</div><div class="dip">Aspetta: SOC-10 (Bloccata), VIS-7 (Aspetta il sì)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">5 gen 2027</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="bloccata" data-fase="lancio">
+<td class="id">SOC-15</td>
+<td><strong>Numeri dei post ogni giorno per il foglio delle misure di MKT</strong><div class="nota">Bloccata finché non c'è un post. I numeri si leggono dai pannelli delle piattaforme.</div><div class="dip">Aspetta: SOC-10 (Bloccata), MKT-8 (Da fare)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">6 gen 2027</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">SOC-18</td>
+<td><strong>Resoconto delle feste: uscite, domande della gente, che cosa cambia nel piano</strong><div class="nota">Serve a MKT per il bilancio delle feste.</div><div class="dip">Aspetta: SOC-12 (Bloccata), MKT-12 (Da fare)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">9 gen 2027</td>
+<td class="chi">Responsabile dei canali</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">SOC-19</td>
+<td><strong>Proposta a PRD: una pagina con il suo indirizzo per ogni gioco e una per i giochi di Natale</strong><div class="nota">Oggi i motori vedono una pagina sola. Titoli e testi li prepara SOC, la pagina la fa PRD.</div><div class="dip">Aspetta: SOC-4 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">15 gen 2027</td>
+<td class="chi">Specialista di ricerca e inserzioni</td></tr><tr data-stato="da-fare" data-fase="dopo">
+<td class="id">SOC-21</td>
+<td><strong>Contenuti con persone vere che giocano, con il loro permesso scritto</strong><div class="nota">Serve il modulo di consenso di LEG e una serata di prova vera. Nessun contatto senza il sì di Sergio.</div><div class="dip">Aspetta: MKT-9 (Da fare)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">31 gen 2027</td>
+<td class="chi">Responsabile della comunità</td></tr><tr data-stato="bloccata" data-fase="dopo">
+<td class="id">SOC-20</td>
+<td><strong>Iscrivere il dominio agli strumenti dei motori di ricerca</strong><div class="nota">Bloccata dal dominio. Serve l'account di Sergio e una riga nel DNS.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-bloccata">Bloccata</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">15 gen 2027</td>
+<td class="chi">Sergio, con lo specialista di ricerca e inserzioni</td></tr><tr data-stato="attesa-approvazione" data-fase="futuro">
+<td class="id">SOC-22</td>
+<td><strong>Prima prova di inserzioni a pagamento</strong><div class="nota">C'è solo lo schema. Nessuna spesa: servono la lettura delle regole delle piattaforme da parte di LEG e una cifra scritta da Sergio.</div><div class="dip">Aspetta: SOC-4 (Aspetta il sì)</div><div class="ris">docs/organizzazione/consegne/social/ricerca-e-sito.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-bassa">bassa</td>
+<td class="sc">28 feb 2027</td>
+<td class="chi">Specialista di ricerca e inserzioni</td></tr></tbody></table></div><h3 style="margin:20px 0 8px">Visual e creatività</h3><div class="scorri"><table class="tutte"><thead><tr><th>Id</th><th>Attività</th><th>Stato</th><th>Priorità</th><th>Scadenza</th><th>Chi</th></tr></thead><tbody><tr data-stato="fatta" data-fase="lancio">
+<td class="id">VIS-1</td>
+<td><strong>Revisione dei quattro fotogrammi del pilota e metodo nuovo</strong><div class="nota">Tutti e quattro scartati, con i motivi (§7).</div><div class="ris">docs/campagna/stato-strategia-video.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">17 dic</td>
+<td class="chi">Direttore creativo</td></tr><tr data-stato="fatta" data-fase="lancio">
+<td class="id">VIS-2</td>
+<td><strong>Prova di mani e carte su quattro modelli di immagine</strong><div class="nota">Vince Nano Banana 3: presa naturale, dorso e facce delle carte di Desco fedeli.</div><div class="ris">docs/campagna/stato-strategia-video.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">17 dic</td>
+<td class="chi">Supervisore del controllo qualità</td></tr><tr data-stato="fatta" data-fase="lancio">
+<td class="id">VIS-3</td>
+<td><strong>Schede dei personaggi e ambienti del film 1</strong><div class="nota">Sei persone, sala e divano. Consegnati a Sergio il 17/12.</div><div class="ris">docs/campagna/stato-strategia-video.md</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc">17 dic</td>
+<td class="chi">Direttore della fotografia e del casting</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">VIS-4</td>
+<td><strong>Sei fotogrammi chiave del film 1 «Dove le metto le carte?»</strong><div class="nota">Sei fotogrammi approvati dal controllo qualità (due corretti, tre scarti con il motivo). Aspetta il sì di Sergio.</div><div class="ris">docs/campagna/stato-strategia-video.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Direttore creativo</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">VIS-5</td>
+<td><strong>Confronto dei modelli video sullo stesso fotogramma</strong><div class="nota">MAGI‑2 promosso (12,5 crediti, 1080p), Muse per le bozze, Seedance buono ma caro, Kling scartato: piega la carta. Aspetta il sì di Sergio. Marketing Studio non provato: vedi §8.</div><div class="dip">Aspetta: VIS-4 (Aspetta il sì)</div><div class="ris">docs/campagna/stato-strategia-video.md</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Supervisore del controllo qualità</td></tr><tr data-stato="in-corso" data-fase="lancio">
+<td class="id">VIS-6</td>
+<td><strong>Consegna a Sergio dei passi 1 e 2 e pulizia di Higgsfield</strong><div class="nota">File consegnati in chat il 17/12; progetto cancellato, ma le generazioni restano nella libreria: le toglie Sergio a mano dagli Assets.</div><div class="dip">Aspetta: VIS-5 (Aspetta il sì)</div></td>
+<td><span class="pill s-in-corso">In corso</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">17 dic · in ritardo</td>
+<td class="chi">Direttore creativo</td></tr><tr data-stato="attesa-approvazione" data-fase="lancio">
+<td class="id">VIS-7</td>
+<td><strong>Rimontare i tre video con le registrazioni vere</strong><div class="nota">Il 17/12 Sergio ha scartato i tre video rimontati e ha approvato il linguaggio in grafica animata. Fatti in locale (0 crediti) e mandati in chat: sequenza dimostrativa corretta (20 s) e i tre video «Come si comincia», «Le tue carte le vedi solo tu», «Da lontano» (17 s l'uno), con sole schermate vere. Aspettano il suo parere; mancano il dominio nella chiusura e la musica (suono sintetico). Non visti su un telefono vero né dentro Instagram e TikTok. Strumenti in tools/campagna/movimento/.</div><div class="dip">Aspetta: PRD-1 (Bloccata)</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Montatore e grafico in movimento</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">VIS-11</td>
+<td><strong>Immagine di anteprima dei link, 1200 × 630</strong><div class="nota">Marchio, motto e una schermata vera. La chiedono SOC e PRD: senza, i link mandati su WhatsApp escono senza immagine.</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Custode dell'identità</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">VIS-12</td>
+<td><strong>Registro delle risorse della campagna: origine e licenza di suoni, voci e immagini</strong><div class="nota">Lo chiede LEG (LEG-14). Finché la licenza dei suoni della libreria non è scritta, si usano solo suoni nostri.</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-alta">alta</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Montatore e grafico in movimento</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">VIS-9</td>
+<td><strong>Immagine del profilo e copertine per i canali</strong><div class="nota">Dal marchio e dalle schermate vere, senza generazioni.</div><div class="dip">Aspetta: SOC-1 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc tardi">19 dic · in ritardo</td>
+<td class="chi">Custode dell'identità</td></tr><tr data-stato="da-fare" data-fase="lancio">
+<td class="id">VIS-13</td>
+<td><strong>Cartelli dei caroselli del 23, 26 e 30 dicembre e storia di auguri</strong><div class="nota">Testi in consegne/social/testi-primi-post.md; solo schermate vere.</div><div class="dip">Aspetta: SOC-3 (Aspetta il sì)</div></td>
+<td><span class="pill s-da-fare">Da fare</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">22 dic</td>
+<td class="chi">Custode dell'identità</td></tr><tr data-stato="fatta" data-fase="dopo">
+<td class="id">VIS-8</td>
+<td><strong>Produzione del film 1</strong><div class="nota">Film 1 «Ne manca una» v8 (18/12): scene di Higgsfield con il telefono e la TV di Desco montati sopra, tocchi allineati ai pulsanti veri. Approvato da Sergio il 18/12. File fuori dal repository.</div><div class="dip">Aspetta: VIS-6 (In corso), VIS-7 (Aspetta il sì)</div></td>
+<td><span class="pill s-fatta">Fatta</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">20 dic</td>
+<td class="chi">Direttore creativo</td></tr><tr data-stato="attesa-approvazione" data-fase="dopo">
+<td class="id">VIS-10</td>
+<td><strong>Film 2, 3 e 4 della campagna</strong><div class="nota">Film 1 approvato il 18/12. Proposti a Sergio: film 3 «Il tabellone» (Tombola, 5 scene, circa 335 crediti) prima del film 2 «Non si guarda» (4 scene, circa 270), perché il primo vale solo fino al 6 gennaio. Nessuna generazione senza il suo sì.</div></td>
+<td><span class="pill s-attesa-approvazione">Aspetta il sì</span></td>
+<td class="pr p-media">media</td>
+<td class="sc">6 gen 2027</td>
+<td class="chi">Direttore creativo</td></tr></tbody></table></div>
+
+<h2>Dalla bacheca degli agenti</h2>
+<div class="griglia" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+<div class="box"><h3>Chi sta lavorando su che cosa</h3><ul class="piatto"><li><strong>Rinnovo degli 11 giochi di Natale: Cucù al tavolo rotondo, rientri, animazioni</strong><div class="nota">rinnovo-natale · 2026-12-22 10:30</div></li></ul></div>
+<div class="box"><h3>Richieste e problemi aperti</h3><ul class="piatto"><li><strong>Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server</strong><div class="nota">problema · ripresa-17-12 · 2026-12-17 11:20 · per tutti</div></li><li><strong>Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate</strong><div class="nota">richiesta · ripresa-17-12 · 2026-12-17 11:20 · per utente</div></li><li><strong>Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti</strong><div class="nota">richiesta · audit-ripresa · 2026-12-16 14:53 · per tutti</div></li></ul></div>
+</div>
+<script>
+document.querySelectorAll('.filtri button').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.filtri button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+  var f=b.dataset.f.split(':');
+  document.querySelectorAll('table.tutte tbody tr').forEach(function(tr){
+    tr.hidden=!(f[0]==='tutte'||tr.dataset[f[0]]===f[1]);});
+});});
+</script>
+</main></body></html>

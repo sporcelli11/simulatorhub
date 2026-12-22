@@ -31,3 +31,5 @@
 /* sulla TV si legge da lontano: più grandi (la radice cresce già con lo schermo) */
 html[data-schermo="tv"] .scena.l2 .scena-targa { font-size: 1.6rem; }
 html[data-schermo="tv"] .scena.l3 .scena-targa { font-size: 3.2rem; }
+html[data-schermo="tv"] .scena.l2 .scena-sotto { font-size: .75em; }
+html[data-schermo="tv"] .scena.l3 .scena-sotto { font-size: .5em; }

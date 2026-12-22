@@ -12,10 +12,12 @@ function giocaACaso(id, seats, seed = 7){
   const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
   for (let guard = 0; guard < 20000 && !m.status().over; guard++){
     const turni = Array.from({ length: seats }, (_, s) => s).filter((s) => m.legal(s).length);
-    const s = turni[0];
-    const legal = m.legal(s);
     const bot = GAMES[id].bot;   // il computer chiude anche i giochi che a caso non finirebbero (Burraco)
-    m.act(s, (bot && bot(m.view(s), legal, { level: 'normale', rnd })) || legal[Math.floor(rnd() * legal.length)]);
+    // come al tavolo: un computer che risponde null non ha niente da fare (un morto del Cucù che ha già indicato chi
+    // perde può ancora cambiare idea, ma nessuno lo aspetta) e tocca al prossimo
+    const mossa = turni.map((s) => [s, bot && bot(m.view(s), m.legal(s), { level: 'normale', rnd })]).find(([, a]) => a);
+    const s = mossa ? mossa[0] : turni[0], legal = m.legal(s);
+    m.act(s, mossa ? mossa[1] : legal[Math.floor(rnd() * legal.length)]);
   }
   assert.ok(m.status().over, `${id}: la partita a caso finisce`);
   return m.status().result;

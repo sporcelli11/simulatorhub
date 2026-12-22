@@ -43,9 +43,10 @@ export function chooseMove(view, legal, { level = 'normale', rnd = Math.random }
     const total = me.total ?? 0;
     if (total >= TARGET) return sto;
     if (view.turn === view.seat && view.seat === view.banco && view.phase === 'banco'){
-      // da banco: chi è rimasto ha almeno le carte scoperte più mezzo punto; a parità vince il banco
+      // da banco: chi è rimasto ha almeno le carte scoperte più mezzo punto; con la matta scoperta ha almeno 7, perché
+      // la matta vale quanto gli conviene, qualunque sia la coperta. A parità vince il banco
       const rivals = view.order.map((p) => ({ p, h: view.players[p] })).filter((x) => x.h.state !== 'sballato');
-      const least = (h) => h.total ?? h.open + 0.5;
+      const least = (h) => h.total ?? (h.mattaAperta ? 7 : h.open + 0.5);
       const ahead = rivals.filter((x) => least(x.h) > total).reduce((t, x) => t + view.bets[x.p], 0);
       const all = rivals.reduce((t, x) => t + view.bets[x.p], 0);
       if (ahead >= all && all > 0) return carta;                         // perde di sicuro contro tutti: tanto vale chiedere

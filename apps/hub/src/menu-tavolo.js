@@ -18,14 +18,15 @@
 // Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
 // data-act e li gestisce main.js, come tutti gli altri.
 import { CODICE_CASA, tavoloSolo } from './net.js';
-import { gameInfo, giocabili } from '../../../games/catalog.js';
+import { gameInfo, giocabili, scaffaliOra } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
 import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML, tempoHTML } from './regole.js';
 import { conferma, silenzioso, suoni } from './store.js';
 import { puoVibrare } from './turno.js';
-import { MODI, LIVELLI, cartaGioco, modoDelGioco } from './menu.js';
+import { contoPronto } from './conto.js';
+import { MODI, LIVELLI, cartaGioco, modoDelGioco, notaAccount } from './menu.js';
 import { GAMES } from '../../../games/index.js';
 import { qrSvg, mancano, sezioneHTML } from './salotto.js';
 import { strisciaTV } from './partita.js';
@@ -229,6 +230,7 @@ export function chiediAnimale({ animale, colore = 0 }){
 }
 
 // ---------- contro chi (studio «Dove e contro chi», proposta 1) ----------
+const CON_ACCOUNT = 'Qui o lontani. Per aprire il tavolo serve un account.';
 /** Dopo il gioco una domanda sola: «Con gli amici» (qui o lontani) o «Contro il computer». Dove si vede il tavolo e
  *  gli inviti si scelgono poi nel tavolo, uguale nei due casi. La scelta dell'ultima volta per questo gioco è segnata
  *  «Ultima volta». Contro il computer spento, con il motivo, solo nei giochi senza computer (Mercante in fiera).
@@ -242,14 +244,18 @@ export function scegliModo(id, { scheda = false } = {}){
   const scelta = (m) => {
     const no = m.id === 'computer' && !g.computer;
     const segno = !no && m.id === ultimo ? '<em class="modo-segno">Ultima volta</em>' : '';
-    const nota = no ? `Da ${minimo} persone` : m.nota;
+    // chi è fuori dall'account lo sa prima di toccare (G26): prima lo scopriva dopo, ed era il punto in cui si andava via
+    const nota = no ? `Da ${minimo} persone` : m.id === 'amici' && notaAccount() ? CON_ACCOUNT : m.nota;
     return `<button type="button" class="modo-scelta${m.id === ultimo ? ' segnato' : ''}" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}"${no ? ' disabled' : ''}>
       <span class="modo-tondo" data-modo="${m.id}">${ICON[m.icon]}</span><span class="modo-testo"><b>${m.nome}</b>${nota ? `<small>${nota}</small>` : ''}</span>${segno}</button>`;
   };
   d.innerHTML = `${chiudiX}<h2 id="foglio-modi-titolo">${cartaGioco(g)}<span>${esc(g.name)}</span></h2>
+    ${scheda ? '' : `<p class="modi-frase">${esc(g.breve || g.tagline)}</p>`}
     <div class="modi-scelta">${MODI.map(scelta).join('')}</div>
-    ${scheda ? '' : `<p class="modi-piede"><a class="link" href="#/gioco/${g.id}" data-nav>${ICON.regole}Regole</a></p>`}`;
+    ${scheda ? '' : `<p class="modi-piede"><a class="link" href="#/gioco/${g.id}" data-nav>${ICON.regole}Come si gioca</a></p>`}`;
   apri(d);
+  // chi arriva da un link (/cucu) può toccare «Gioca» prima che si sappia chi è entrato: la nota arriva appena si sa
+  contoPronto().then(() => { const n = d.querySelector('.modo-scelta[data-modo="amici"] small'); if (n && notaAccount()) n.textContent = CON_ACCOUNT; }).catch(() => {});
 }
 
 // ---------- cambia gioco (08 S27) ----------
@@ -265,13 +271,14 @@ function adatto(id, p){
 /** Sotto il nome: «con il computer» (l'icona del computer e la parola) o il motivo per cui no (una frase). */
 const notaRiga = (a) => (a.bot ? `<span class="gioco-riga-nota">${ICON.bot}<span>con il computer</span></span>`
   : a.motivo ? `<span class="gioco-riga-nota">${esc(a.motivo)}</span>` : '');
-/** Il catalogo per cambiare gioco: prima quelli che vanno, poi gli altri spenti con il motivo; in ogni gruppo i
- *  Classici prima del Natale. Contro il computer (da soli) i giochi senza computer restano tra gli altri, con il
+/** Il catalogo per cambiare gioco: prima quelli che vanno, poi gli altri spenti con il motivo; in ogni gruppo
+ *  l'ordine del catalogo (nelle feste prima il Natale). Contro il computer (da soli) i giochi senza computer restano tra gli altri, con il
  *  motivo. ctx: { st } → html. */
-export function cambiaGiocoHTML({ st }){
+export function cambiaGiocoHTML({ st, oggi = new Date() }){
   const p = st.table.members.filter((m) => !m.bot).length;
+  const scaffali = scaffaliOra(oggi);
   const lista = giocabili().filter((x) => x.id !== st.table.game)
-    .sort((a, b) => (a.categoria === 'classici' ? 0 : 1) - (b.categoria === 'classici' ? 0 : 1))
+    .sort((a, b) => scaffali.indexOf(a.categoria) - scaffali.indexOf(b.categoria))
     .map((x) => ({ x, a: adatto(x.id, p) }));
   // la carta del gioco, il nome e le persone e i minuti come nel catalogo (solo per l'occhio: il nome del pulsante è
   // il gioco con la sua nota)

@@ -105,7 +105,7 @@ test('TV: il codice di 4 lettere, il QR verso #/collega, poi il tavolo al «vai�
   const h = ab.abbinaHTML();
   assert.match(h, /<p class="tv-codice tv-codice-abbina" aria-hidden="true">MRTV<\/p>/);
   assert.match(h, /Codice della TV: M R T V/);
-  assert.match(h, /Sul telefono di chi ha aperto il tavolo tocca «Collega la TV» e scrivi questo codice\./);
+  assert.match(h, /Sul telefono di chi ha aperto il tavolo tocca «Collega la TV», poi «La TV mostra un codice\?», e scrivi questo codice\./);
   assert.match(h, /aria-label="Codice QR per collegare la TV"><svg/);
   assert.match(h, /data-form="codice-tv"[\s\S]*Hai il codice del tavolo\?/, 'il codice del tavolo resta, piccolo');
   assert.equal(ab._abbina().scade, adesso + 600_000, 'scadeTra della POST: secondi');

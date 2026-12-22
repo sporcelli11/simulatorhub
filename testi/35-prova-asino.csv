@@ -1,5 +1,6 @@
 ﻿id,dove,tipo,testo,nuovo,note
 35-prova-asino#eee67503,Giro di prova · Asino,frase,Le coppie di carte uguali sono già scartate. Ti restano queste carte.,,
-35-prova-asino#0e91ffa2,Giro di prova · Asino,frase,"Pesca una carta coperta da {1}. Se fa coppia con una delle tue, la scarti.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.from)"
+35-prova-asino#ba9f6560,Giro di prova · Asino,frase,"Tocca una carta coperta di {1}: si alza, e puoi ancora cambiare idea.",,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.from)"
+35-prova-asino#e0a71b5f,Giro di prova · Asino,frase,"Prendi la carta alzata. Se fa coppia con una delle tue, la scarti.",,
 35-prova-asino#ffeb253e,Giro di prova · Asino,frase,"Ora gli altri pescano, uno dopo l’altro.",,
 35-prova-asino#fa8c6fc5,Giro di prova · Asino,frase,"Chi finisce le carte è salvo. Chi resta con l’ultima, quella senza gemella, è l’asino.",,

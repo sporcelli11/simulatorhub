@@ -152,14 +152,14 @@ export const LEGA_PUBBLICA = 'Non c’è ancora una data. Prima servono gli acco
 const SPIEGATE = 'desco.leghe.spiegate';
 export const SPIEGA_LEGHE = Object.freeze([
   { ico: 'coppa', titolo: 'Che cos’è', frase: 'Una classifica solo vostra.', schede: [
-    ['persone', 'Tra amici', `Basta un codice, senza account. Fino a ${LEGA_LIMITI.membri} persone.`],
+    ['persone', 'Tra amici', `Si entra con un codice, senza account. Fino a ${LEGA_LIMITI.membri} persone.`],
     ['carte', 'I vostri giochi', 'Li sceglie chi crea la lega.'],
     ['calendario', 'Da una serata a tre mesi', 'L’inizio e la fine li decidete voi.'],
   ] },
   { ico: 'gioca', titolo: 'Come funziona', frase: '', numeri: true, schede: [
     ['piu', 'Crea la lega', 'Scegli giochi, formato, inizio e fine.'],
     ['condividi', 'Manda il codice', 'Gli amici entrano con un nome.'],
-    ['partita', 'Giocate per la lega', 'A fine partita arrivano i punti.'],
+    ['partita', 'Giocate per la lega', 'Chi apre il tavolo usa il suo account. A fine partita arrivano i punti.'],
   ] },
   { ico: 'traguardo', titolo: 'Che cosa ci fai', frase: '', schede: [
     ['podio', FORMULE.punti.nome, 'Vince chi fa più punti.'],

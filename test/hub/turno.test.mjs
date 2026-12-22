@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createTable, handle, stateFor } from '../../services/table/src/table.js';
+import { createTable, handle, stateFor, tick, wakeAt } from '../../services/table/src/table.js';
 import { GAMES } from '../../games/index.js';
 import briscolaUI from '../../games/briscola/ui.js';
 import mercanteUI from '../../games/mercante-in-rete/ui.js';
@@ -232,18 +232,23 @@ test('Mercante in fiera: nell\'estrazione e nei premi tocca al mercante, anche s
     }
   });
   manda();
-  // il mercante guida (lotti, aggiudica o ritira, estrae, scopre); gli altri offrono una volta per lotto
+  // il mercante guida l'asta (i lotti; li batte il tavolo); gli altri offrono una volta per lotto; dopo l'asta le carte e
+  // i premi escono da soli (rules.automatica): li fa uscire la sveglia del tavolo
+  let now = Date.now();
   for (let k = 0; k < 300 && t.phase === 'partita'; k++){
     const sts = stati(), v = sts[0].view;
     let mosso = false;
     for (const i of [...giocatori.keys()].sort((a, b) => (a === v.mercante) - (b === v.mercante))){
       const l = sts[i].legal; if (!l.length) continue;
-      const scelta = l.find((a) => ['lotto', 'aggiudica', 'estrai', 'scopri'].includes(a.type))
-        || (i !== v.mercante && v.phase === 'asta' && v.lot && v.lot.by == null ? l.find((a) => a.type === 'offri') : null)
-        || (i === v.mercante ? l.find((a) => a.type === 'ritira') : null);
+      const scelta = l.find((a) => a.type === 'lotto')
+        || (i !== v.mercante && v.phase === 'asta' && v.lot && v.lot.by == null ? l.find((a) => a.type === 'offri') : null);
       if (scelta){ await handle(t, giocatori[i], { t: 'mossa', action: scelta }, { games: GAMES, online }); mosso = true; break; }
     }
-    if (!mosso) break;
+    if (!mosso){
+      const w = wakeAt(t, now);
+      if (w == null) break;
+      now = Math.max(now, w); tick(t, { games: GAMES, now });
+    }
     manda();
   }
   assert.equal(t.phase, 'fine', 'la partita arriva alla fine');
@@ -303,7 +308,7 @@ test('la carta giocata: il titolo torna «Desco» subito; con un rifiuto del tav
   assert.equal(doc.title, TITOLO);
   assert.deepEqual(nav.v, [VIBRAZIONE], 'nessuna vibrazione in più');
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /if \(action\?\.type === 'gioca'\)\{ suona\('carta', suoni\); turno\.giocata\(\); \}/, 'inviaMossa() lo dice appena la carta parte');
+  assert.match(main, /if \(action\?\.type === 'gioca'\) turno\.giocata\(\);/, 'inviaMossa() lo dice appena la carta parte');
   assert.doesNotMatch(main, /annulla-mossa|ANNULLA_MS/, 'niente più «Annulla la carta» (tolto il 07/12)');
 });
 
