@@ -219,3 +219,19 @@ Complessità: S = mezza giornata, M = uno o due giorni, L = di più (stima a occ
 
 Schermate solo a 1920×1080 e su un formato di telefono, quasi sempre con 4 posti. Non provati: TV e telefoni veri,
 iPhone, 8-12 giocatori, meno movimento a schermo, suoni sulla TV, fluidità in Chromium 94.
+
+## 11. Realizzato (22/12/2026)
+
+| Voce | Che cosa c'è | Dove |
+|---|---|---|
+| UX-1 | Le scene cercano un posto libero e, se non c'è, si rimpiccioliscono: non coprono ciò che porta `data-evita` | `apps/hub/src/scena.js` |
+| UX-2 | Il foglio della fine entra sempre nella TV, anche con 20 giocatori | `apps/hub/src/festa.js` |
+| UX-3 | Domande, risposte, carte e corsie hanno misure fisse: niente si sposta mentre si legge | ogni gioco |
+| UX-5 | Presentazione di 2,5 secondi alla prima partita del gioco, senza fermare le mosse | `apps/hub/src/intro.js` |
+| UX-6 | Podio, coriandoli e finale diverso dove c'è un solo perdente | `apps/hub/src/festa.js` |
+| UX-7 | Vita persa, fuori e rientro con lo stesso cuore e le stesse parole nel Cucù e nel Trentuno | `figurine.js`, i due giochi |
+| UX-8 | Oca e Trentuno: il telefono usa il panno | i due giochi |
+| UX-9 | «Silenzioso» spegne ogni vibrazione; un suono breve per la carta | `suoni.js`, `main.js` |
+| In più | Tavolo rotondo riusabile, orologio del tavolo, regolamenti con un nome, doppio tocco ignorato | `tondo.js`, `orologio-tavolo.js`, `regole.js`, `main.js` |
+
+UX-4 (impronta e codice sulla TV) e i suoni sulla TV aspettano una scelta di Sergio: PRD-27 e PRD-28. UX-10 è rimandata.

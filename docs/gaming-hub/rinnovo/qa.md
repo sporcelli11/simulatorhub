@@ -1,0 +1,37 @@
+# Verifiche · rinnovo dei giochi di Natale (22/12/2026)
+
+Due revisori indipendenti, che non hanno scritto il codice: uno per regole, privacy e tavolo (`qa-logica.md`), uno per
+l'esperienza nel browser (`qa-esperienza.md`). Il responsabile corregge, loro non toccano i giochi. Qui c'è il quadro.
+
+## Che cosa è stato provato (L0 e L1, tutto in sviluppo)
+
+| Verifica | Risultato |
+|---|---|
+| Privacy: messaggi interi mandati a telefoni e TV, 11 giochi | 777 partite, 457.894 viste, nessuna carta o parola altrui |
+| Regole contro un arbitro scritto a parte | circa 26.500 partite con tutte le opzioni, 0 difetti |
+| Cucù: rientri e vite chiesti da chi non può | 796.552 tentativi, 0 accettati (rifatto dopo le correzioni: 717.292, 0) |
+| Mosse non valide mandate al tavolo | 237.240, 0 accettate |
+| Uscite, rientri, computer al posto di chi manca, «calmo», tempo per mossa | 13.820 partite, 0 blocchi |
+| Partite cominciate sul sito di oggi e continuate con il codice nuovo | 9.987, 0 errori; dopo D1 nessuna resta ferma |
+
+## Difetti trovati e chiusi
+
+| Cod. | Difetto | Correzione | Riprova |
+|---|---|---|---|
+| D1 (P1) | Una partita in corso all'aggiornamento poteva restare ferma (Mercante, Sette e mezzo, Quiz) | `riprendiDaSola` quando il tavolo si carica | partite del sito vecchio continuate: 0 ferme; prova in `test/table/orologio.test.mjs` |
+| D2 (P1) | Quiz: i computer rispondevano tutti nello stesso istante | una sveglia già passata non vale per il computer dopo | prova: almeno il tempo di `pensa` tra una risposta e l'altra |
+| D3 (P2) | Con tutti scollegati il tavolo si svegliava e scriveva ogni 5 secondi | si riguarda ogni 10 minuti; quando torna una persona riparte in 3 secondi | da circa 720 scritture all'ora a 6 |
+| D4 (P2) | Cucù «calmo»: chi è fuori poteva fermare il computer | una mossa fuori dal giro non apre l'attesa di «Continua» | prova |
+| D5 (P2) | Un'accusa scaduta ridava tutto il tempo a chi giocava | la mossa del tavolo fuori dal giro non sposta la scadenza | prova |
+| D6 (P2) | «Ognuno gira la sua»: una persona distratta fermava il tavolo (c'era già) | dopo 12 secondi le carte si girano da sole | prova |
+| D7 (P2) | Due tocchi veloci erano due mosse (sballo nel Sette e mezzo, squadra saltata nei Mimi) | la stessa mossa entro 450 ms non parte | nel browser: quattro doppi tocchi, quattro mosse sole |
+| D8 | Trentuno: il cuore di chi rischia era acceso da subito, prima che le carte si girassero | animazione corretta | misurata istante per istante, con una prova |
+| D9 | Cucù: il computer che è fuori cambiava il suo pronostico senza fine nelle simulazioni | lo indica una volta sola | prova |
+| D10 | Mercante: il salotto senza partita dava un errore nella pagina | controllo aggiunto | prova |
+
+## Difetti lasciati, con il motivo
+- Nomi, cose, città: una parola unita dal voto si può contestare ancora una volta (P3); il ritmo della lettura fa intuire
+  quante parole diverse ci sono (P3).
+- Asino in due: due partite su mille finiscono appena date le carte. È la regola: si vede subito il risultato.
+- Quiz «Senza fretta», Mimi prima del «Via» e scrittura di Nomi, cose, città: se una persona sparisce manda avanti chi ha
+  aperto il tavolo. È scritto nell'aiuto.

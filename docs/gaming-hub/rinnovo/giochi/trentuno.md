@@ -221,8 +221,7 @@ https://jackboxgames.fandom.com/wiki/Trivia_Murder_Party_2 · https://en.wikiped
 
 **Che cosa non è fatto**
 - P-5, P-6 e la durata nel catalogo (serve una misura con persone). Le altre voci non decise non sono state toccate.
-- I computer che sono fuori non scelgono il numero: il tavolo fa muovere solo il computer di turno. La modifica a
-  `services/table/src/table.js` è stata provata su una copia e consegnata al responsabile.
+- (Fatto dopo dal responsabile di prodotto: anche i computer che sono fuori scelgono il loro numero, `rules.fuoriGiro`.)
 
 **Da sapere prima di pubblicare**
 - Una partita cominciata con le regole vecchie in cui qualcuno ha messo «Carte in tavola» **dopo una bussata**, con altri
