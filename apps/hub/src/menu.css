@@ -540,6 +540,18 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-contatto { margin-top: var(--spazio-3); }
 .conto-contatto a { color: var(--testo); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
 .conto-sezione { margin: 1.5rem 0 .25rem; font-size: 1.05rem; }
+/* i termini (conto.js, articoliHTML): il riassunto in un riquadro, gli articoli con il numero a sinistra */
+.conto-breve { margin: 1rem 0 .5rem; padding: 1rem; border-radius: 1rem; background: rgba(255, 255, 255, .08); }
+.conto-breve h2 { margin: 0; font-size: 1.05rem; }
+.conto-breve .nota { margin: .5rem 0 0; }
+.conto-articolo .conto-sezione { margin: 2rem 0 .5rem; line-height: 1.3; }
+.conto-punto { display: flex; margin: .625rem 0; line-height: 1.5; }
+.conto-punto > div { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.conto-punto p { margin: 0; }
+.conto-numero { flex: none; width: 2.75rem; font-variant-numeric: tabular-nums; opacity: .7; }
+.conto-punto ul { margin: .375rem 0 0; padding: 0; list-style: none; }
+.conto-punto li { display: flex; margin: .25rem 0; }
+.conto-punto li span { flex: none; width: 1.5rem; opacity: .7; }
 /* G26 (conto.js): perché serve l'account, l'esito dell'ultimo passo, Google e Apple, la pedina, i dispositivi */
 .conto-perche { margin: 1rem 0; line-height: 1.45; }
 .conto-perche b { display: block; margin-bottom: .25rem; }

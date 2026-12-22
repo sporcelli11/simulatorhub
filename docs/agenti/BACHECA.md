@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 227 messaggi. L'ultimo è del 2026-12-22 23:57.
+> 229 messaggi. L'ultimo è del 2026-12-23 00:11.
 
 ## Da leggere subito
 
@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · in-corso
 
 ## Problemi aperti
 
@@ -113,6 +113,8 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Termini e condizioni nuovi pronti sul ramo, manca il sì per pubblicare](messaggi/2026-12/20261223-0011-termini-termini-e-condizioni-nuovi-pronti-sul-ra.md) · termini · 2026-12-23 00:11 · testi, frontend, documenti · completato
+- [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · in-corso
 - [«Continua con Google» pronto da accendere: ACCESSI in produzione, fornitore senza chiavi spento invece di 503](messaggi/2026-12/20261222-2357-accesso-google-continua-con-google-pronto-da-accendere.md) · accesso-google · 2026-12-22 23:57 · backend · completato
 - [Tombola: la scelta su ambo e terno è scritta chiara](messaggi/2026-12/20261222-2143-rinnovo-natale-tombola-la-scelta-su-ambo-e-terno-e-scri.md) · rinnovo-natale · 2026-12-22 21:43 · gioco · completato
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
@@ -141,9 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Rinnovo degli 11 giochi di Natale: Cucù al tavolo rotondo, rientri, animazioni](messaggi/2026-12/20261222-1030-rinnovo-natale-rinnovo-degli-11-giochi-di-natale-cucu-a.md) · rinnovo-natale · 2026-12-22 10:30 · gioco, frontend, ux-ui · completato
 - [Piano editoriale nuovo e contenuti con le partite vere, senza Higgsfield](messaggi/2026-12/20261222-1023-creativo-22-12-piano-editoriale-nuovo-e-contenuti-con-l.md) · creativo-22-12 · 2026-12-22 10:23 · documenti, prodotto · completato
 - [Pubblicato: estrazioni da sole e attesa di 3 minuti](messaggi/2026-12/20261222-1015-sblocca-giochi-pubblicato-estrazioni-da-sole-e-attesa-d.md) · sblocca-giochi · 2026-12-22 10:15 · gioco, prove · completato
-- [Burraco sul telefono come le app di Burraco (in attesa del sì di Sergio)](messaggi/2026-12/20261221-0001-burraco-telefono-burraco-sul-telefono-come-le-app-di-burr.md) · burraco-telefono · 2026-12-21 00:01 · gioco, frontend · completato
-- [Estrazioni da sole, attesa di 3 minuti, Cavadduzzu sul telefono](messaggi/2026-12/20261220-2352-sblocca-giochi-estrazioni-da-sole-attesa-di-3-minuti-ca.md) · sblocca-giochi · 2026-12-20 23:52 · gioco, backend, ux-ui · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 227 messaggi
+- [2026-12](messaggi/2026-12/) · 229 messaggi

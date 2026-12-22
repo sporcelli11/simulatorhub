@@ -3330,3 +3330,11 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   potuto leggere (api.cloudflare.com non è raggiungibile da qui). Prova dopo la pubblicazione: `curl
   https://desco.games/api/stato` deve dire `"accessi":["password","google"]`, poi un accesso vero dal telefono. Da fare
   ancora: «Google OAuth» fra i servizi di Iubenda.
+- Passo 166 (23/12 notte, ramo claude/project-thread-qp7gjx, in attesa del sì di Sergio). **Termini e condizioni riscritti.**
+  Sergio non era soddisfatto di quelli del 19/12 e ha chiesto di guardare i concorrenti. Letti Spaghetti Interactive,
+  WhatWapp, Board Game Arena, Lichess e Jackbox, solo per la struttura. Ora sono 20 articoli con i punti numerati e un
+  riquadro «In breve» (`apps/hub/src/termini.js`; `articoliHTML` in `conto.js`; un articolo si cerca per `id`, non per
+  titolo). Versione `2026-12-23`: chi ha un account li riaccetta. Cambiamenti, fonti e punti per il legale:
+  `docs/legale/termini-d-uso.md` parte 8. **Iubenda**: il loro banner non si installa (c'è già il nostro), il piano
+  Essentials basta. Nell'informativa mancano «Google OAuth» (acceso dal 22/12) e «Cloudflare Web Analytics»: da aggiungere.
+  Prove: 2235, zero rosse (2 saltate); pagina guardata in Chromium a 390, 320 e 1280 px. Le prove con il database non lanciate.

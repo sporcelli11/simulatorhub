@@ -86,13 +86,14 @@ export const TESTI_ACCOUNT = Object.freeze({
     'Quando scegli una password controlliamo che non sia tra quelle già finite in rete, con il servizio Have I Been Pwned: gli mandiamo solo i primi 5 caratteri di un’impronta della password, mai la password.',
   ],
 });
-/** Il testo da mostrare. «termini»: i termini d'uso di TERMINI (uguali con e senza account) → { titolo, nota, sezioni }.
+/** Il testo da mostrare. «termini»: i termini d'uso di TERMINI (uguali con e senza account) → { titolo, nota, breve,
+ *  sezioni }.
  *  Ogni altro id: l'informativa in breve, con le righe dell'account se sono accesi → { titolo, nota, punti }. */
 export function testoPer(id, account = statoAccount()){
   const nomi = fornitoriAccesi();
-  if (id === 'termini') return { titolo: 'Termini d’uso', nota: `Aggiornati il ${TERMINI.aggiornati}.`, sezioni: !nomi ? TERMINI.sezioni
-    // docs/legale/termini-d-uso.md §6: se Google o Apple si accendono, nella sezione «L'account» va questa riga
-    : TERMINI.sezioni.map((x) => (x.titolo === 'L’account' ? { ...x, punti: [...x.punti, `Se entri con ${nomi}, valgono anche le loro condizioni.`] } : x)) };
+  if (id === 'termini') return { titolo: 'Termini e condizioni', nota: `Aggiornati il ${TERMINI.aggiornati}.`, breve: TERMINI.breve, sezioni: !nomi ? TERMINI.sezioni
+    // se Google, Apple o gli altri sono accesi, in fondo all'articolo «L'account» va questa riga
+    : TERMINI.sezioni.map((x) => (x.id === 'account' ? { ...x, punti: [...x.punti, `Se entri con ${nomi}, valgono anche le loro condizioni.`] } : x)) };
   const t = TESTI.privacy;
   if (account !== 'accesi') return { ...t };
   return { titolo: t.titolo, nota: 'Queste righe dicono in breve che cosa succede ai tuoi dati, con l’account o senza. Il testo completo è nell’informativa qui sotto.',
@@ -514,12 +515,24 @@ function giaDentro(io){
   return attesa('Profilo');
 }
 
+/** I termini come un contratto: il riassunto, poi gli articoli numerati (4, 4.1, a, b). I numeri sono scritti nella
+ *  pagina, così si leggono anche in una copia o con un lettore di schermo. «{art:id}» diventa il numero dell'articolo. */
+function articoliHTML(t){
+  const numero = Object.fromEntries(t.sezioni.map((x, i) => [x.id, i + 1]));
+  const frase = (x) => esc(x).replace(/\{art:(\w+)\}/g, (_, id) => numero[id]);
+  const punto = (p, n) => `<div class="conto-punto"><span class="conto-numero">${n}</span><div><p>${frase(p.testo || p)}</p>${p.voci
+    ? `<ul>${p.voci.map((v, i) => `<li><span>${'abcdefghijklmnopqrstuvz'[i]})</span> ${frase(v)}</li>`).join('')}</ul>` : ''}</div></div>`;
+  return `<section class="conto-breve" aria-label="In breve"><h2>In breve</h2><ul class="conto-testo">${t.breve.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="nota">Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.</p></section>
+    ${t.sezioni.map((x, i) => `<section class="conto-articolo"><h2 class="conto-sezione">${i + 1}. ${esc(x.titolo)}</h2>${x.punti.map((p, k) => punto(p, `${i + 1}.${k + 1}`)).join('')}</section>`).join('')}`;
+}
+
 /** La schermata di una pagina dell'account o dei testi → { key, html }. */
 export function schermoConto(r = {}){
   if (r.view === 'testi'){
     const id = r.id === 'termini' ? 'termini' : 'privacy', t = testoPer(id);
     const lista = (punti) => `<ul class="conto-testo">${punti.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-    const corpo = t.sezioni ? t.sezioni.map((x) => `<h2 class="conto-sezione">${esc(x.titolo)}</h2>${lista(x.punti)}`).join('') : lista(t.punti);
+    const corpo = t.sezioni ? articoliHTML(t) : lista(t.punti);
     return { key: `menu:testi:${id}`, html: `<div class="pagina conto">${testa(t.titolo, statoAccount() === 'accesi' && !schermoTV() ? '#/profilo' : '#/come')}<main class="contenuto stretto">
       <p class="nota">${esc(t.nota)}</p>
       ${corpo}${id === 'privacy' && !schermoTV() ? sceltaHTML() : ''}${informativaCompleta()}</main></div>` };
