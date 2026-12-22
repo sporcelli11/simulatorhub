@@ -114,6 +114,18 @@ try {
     await q.context().close(); await p.context().close();
   });
 
+  await passo('«Come ti chiami?»: il nome del gioco sta al centro e la freccia per tornare indietro si tocca', async () => {
+    for (const w of [320, 360, 400, 1366]){
+      const p = await persona({ w, h: 800 }); await vai(p, '/cucu');
+      await p.click('[data-act="scegli-modo"]'); await p.click('#foglio-modi [data-modo="amici"]'); await p.waitForSelector('[data-form="nome"]');
+      const m = await p.evaluate(() => { const f = document.querySelector('.salotto-testa .tondo-barra').getBoundingClientRect(), n = document.querySelector('.salotto-testa .gioco-etichetta').getBoundingClientRect();
+        const sopra = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2); return { tocca: !!sopra?.closest('.tondo-barra'), stacco: Math.round(n.left - f.right) }; });
+      assert.ok(m.tocca, `${w}: la freccia è coperta`); assert.ok(m.stacco >= 0, `${w}: il nome sta sulla freccia (${m.stacco})`);
+      await p.click('.salotto-testa .tondo-barra', { timeout: 3000 });
+      await p.context().close();
+    }
+  });
+
   await passo('indietro: da un gioco al catalogo con il filtro scelto, e da /tombola all\'Inizio', async () => {
     const p = await persona(); await vai(p, '/#/gioca'); await p.click('[data-f="due"]');
     assert.match(p.url(), /#\/gioca\/due$/); assert.equal(await p.textContent('h1'), 'Giochi in due');

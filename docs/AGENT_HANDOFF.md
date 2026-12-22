@@ -3193,3 +3193,8 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `/cucu` da un link e toccava «Gioca» non leggeva che «Con gli amici» chiede un account (`contoPronto`, prova in
   `tools/e2e/sito.mjs`). Una prova del database (Postgres 17) è fallita una
   volta alla chiusura del Postgres di prova, le altre cinque dello stesso commit sono verdi: rilanciata.
+
+- Passo 157 (22/12, sera). **«Come ti chiami?»: il nome del gioco copriva la freccia per tornare indietro** (dal 20/12: la
+  classe `.gioco-etichetta` è sia della locandina sia della barra del tavolo). Ora la regola della locandina vale solo con
+  `data-etichetta`; prova in `tools/e2e/sito.mjs` a 320, 360, 400 e 1366 px. Segnalato dal thread del piano editoriale.
+  Pubblicazione: con il sì di Sergio.
