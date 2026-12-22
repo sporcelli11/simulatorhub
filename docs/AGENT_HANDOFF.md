@@ -3218,6 +3218,10 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `docs/gaming-hub/ricerca/tv-compatibilita.md`. Prove: unità, `hub-account.mjs` (Samsung simulata, QR senza tavolo,
   guida), `e2e:sito`; TV in Chromium 94 vero (tavolo, QR, un telefono che entra). Non provati: TV vere, Fire TV, Chromecast
   dopo la pubblicazione del ricevitore, iPhone.
+  Alle 18:12, con il sì di Sergio, anche AirPlay in evidenza su iPhone e Mac (blocco «AirPlay» con «Mostra il tavolo»).
+  **Attenzione**: lo stesso commit mandato insieme al ramo pubblicato, a `main` e al ramo di lavoro è stato costruito da
+  Workers Builds solo come anteprima del ramo di lavoro e il sito NON si è aggiornato (desco.games/tv dava 404). Si manda
+  prima il ramo pubblicato, si aspetta la build «simulatorhub» (non «previews»), poi gli altri rami.
 
 - Passo 159 (20/12 sera, unito il 22/12). **Burraco sul telefono come le app di Burraco** (richiesta di Sergio: «lo stesso wireframe
   di Burraco Online, con la grafica di Desco»). In verticale: avversari sopra, fascia del centro con mazzo a sinistra,
