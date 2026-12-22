@@ -785,7 +785,7 @@ export const GUIDE = Object.freeze({
       ['Mazziere', 'chi dà le carte e gioca per ultimo.'],
       ['Morto', 'chi ha perso tutte le vite.'],
     ],
-    fonti: [PG('cuckoo/cuckoo.html', 'Cuckoo (Cucù)'), WP('Cucù_(gioco_di_carte)', 'Cucù'), { nome: 'Studentville · Cucù con le carte napoletane', url: 'https://www.studentville.it/guide/cucu-come-si-gioca-con-le-carte-napoletane/' }],
+    fonti: [PG('cuckoo/cuckoo.html', 'Cuckoo (Cucù)'), WP('Cucù_(gioco_di_carte)', 'Cucù')],
   },
 
   asino: {

@@ -326,7 +326,7 @@ export default {
     const t = prizes.find((p) => p.prize === 'tombola');
     // chi l'ha fatta davvero è il numero: «L’ha fatta la paura»
     const x = t && nomeDi(st, t.number);
-    const fatta = x ? `<p class="tb-fatta">${/^(i|gli|le) /.test(x.it) ? 'L’hanno fatta' : 'L’ha fatta'} ${esc(x.it)}, con\u00a0${ilNumero(t.number)}</p>` : '';
+    const fatta = x ? `<p class="tb-fatta">${/^(i|gli|le) /.test(x.it) ? 'L’hanno fatta' : 'L’ha fatta'} ${esc(x.it)}, con ${ilNumero(t.number)}</p>` : '';
     // il premio e il numero che l'ha fatto (a pillola), poi chi l'ha fatto
     // la coppa se qualcuno ha fatto tombola, le palline se il sacchetto è finito prima
     const chi = (p) => { const s = seatsOf(p); return s.length > 3 ? `<span class="chi-riga">${pedine(st, s, 4)}</span>` : persone(st, s); };

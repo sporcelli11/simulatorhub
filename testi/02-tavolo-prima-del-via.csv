@@ -120,6 +120,8 @@
 02-tavolo-prima-del-via#c5fa55fe,Tavolo prima del via · telefono,etichetta,di {1} posti,,Lascia {1}: il programma ci mette un valore. {1} = posti
 02-tavolo-prima-del-via#83504fff,Tavolo prima del via · telefono,voce per lettore di schermo,Al tavolo: {1},,"Lascia {1}: il programma ci mette un valore. {1} = quanti | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 02-tavolo-prima-del-via#f2263d78,Tavolo prima del via · telefono,voce per lettore di schermo,{1} {2}. Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(b.label) · {2} = esc(b.nome) | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#ffbef4bd,Tavolo prima del via · telefono,etichetta,Si gioca,,
+02-tavolo-prima-del-via#db243a36,Tavolo prima del via · telefono,voce per lettore di schermo,Si gioca: {1}. {2} Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(reg.nome) · {2} = esc(reg.frase) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#2b3a4f83,Tavolo prima del via · telefono,etichetta,Ritmo,,
 02-tavolo-prima-del-via#5f363095,Tavolo prima del via · telefono,etichetta,Calmo,,
 02-tavolo-prima-del-via#0245c4e8,Tavolo prima del via · telefono,etichetta,Tempo per mossa,,

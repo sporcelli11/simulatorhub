@@ -35,6 +35,7 @@
 09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,
 09-altre-schermate#9e67d322,Altro · info,etichetta,Spiega: {1},,Lascia {1}: il programma ci mette un valore. {1} = di
 09-altre-schermate#85c0cbda,Altro · info,etichetta,Spiega,,
+09-altre-schermate#b50db27f,Altro · intro,etichetta,{1} giocatori,,Lascia {1}: il programma ci mette un valore. {1} = posti.length
 09-altre-schermate#7e3640ea,Altro · lato,etichetta,Natale,,
 09-altre-schermate#9e309749,Altro · lato,etichetta,In due,,
 09-altre-schermate#29321141,Altro · lato,etichetta,In tanti,,

@@ -1,42 +1,49 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-nomi-cose-citta#d5d236f1,"Regole · Nomi, cose, città",regola da ricordare,Una parola che ha scritto anche un altro vale la metà: conviene cercare quella a cui nessuno pensa.,,
-30-regole-nomi-cose-citta#adca49e6,"Regole · Nomi, cose, città",riga dell’esempio,"Lettera M, frutta: Anna e Bruno 5 punti, Carla 10.",,"una riga sola, al massimo 12 parole"
+30-regole-nomi-cose-citta#4019e5f3,"Regole · Nomi, cose, città",riga dell’esempio,"Lettera M, frutta e verdura: Anna e Bruno 5 punti, Carla 10.",,"una riga sola, al massimo 12 parole"
 30-regole-nomi-cose-citta#0dc3c11c,"Regole · Nomi, cose, città",nome nell’esempio,Anna,,
 30-regole-nomi-cose-citta#8ed1a4fb,"Regole · Nomi, cose, città",nome nell’esempio,Bruno,,
 30-regole-nomi-cose-citta#5f126c57,"Regole · Nomi, cose, città",nome nell’esempio,Carla,,
 30-regole-nomi-cose-citta#e28f385a,"Regole · Nomi, cose, città",passo con l’icona,Esce una lettera: ognuno scrive una parola per ogni categoria.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-nomi-cose-citta#41c719e6,"Regole · Nomi, cose, città",passo con l’icona,Il primo che le ha scritte tutte dice «Finito».,,"passo in vista: una riga, al massimo 13 parole"
-30-regole-nomi-cose-citta#2a68e464,"Regole · Nomi, cose, città",passo con l’icona,Gli altri si fermano e consegnano quello che hanno.,,"passo in vista: una riga, al massimo 13 parole"
-30-regole-nomi-cose-citta#51121a64,"Regole · Nomi, cose, città",passo con l’icona,"Si confrontano le parole, una categoria alla volta.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-nomi-cose-citta#94d246c9,"Regole · Nomi, cose, città",passo con l’icona,Gli altri hanno ancora 20 secondi per scrivere.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-nomi-cose-citta#28f59c47,"Regole · Nomi, cose, città",passo con l’icona,"Si leggono le parole, una categoria alla volta.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-nomi-cose-citta#4c895246,"Regole · Nomi, cose, città",passo con l’icona,Dopo l’ultima manche vince chi ha più punti.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-nomi-cose-citta#890f92cd,"Regole · Nomi, cose, città",voce della tabellina,Parola che hai scritto solo tu,,poche parole: sta sotto un disegno piccolo
 30-regole-nomi-cose-citta#4a17ea3e,"Regole · Nomi, cose, città",voce della tabellina,Stessa parola di un altro,,poche parole: sta sotto un disegno piccolo
 30-regole-nomi-cose-citta#1867a248,"Regole · Nomi, cose, città",voce della tabellina,Sei l’unico con una parola valida,,poche parole: sta sotto un disegno piccolo
 30-regole-nomi-cose-citta#13324d98,"Regole · Nomi, cose, città",voce della tabellina,Mancante o annullata,,poche parole: sta sotto un disegno piccolo
 30-regole-nomi-cose-citta#c95e3678,"Regole · Nomi, cose, città",regola,"Esce una lettera. Ognuno scrive una parola per ogni categoria, tutte con quella lettera.",,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#a72cd411,"Regole · Nomi, cose, città",regola,Il primo che le ha scritte tutte dice «Finito»: gli altri si fermano e consegnano quello che hanno.,,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#a87719c8,"Regole · Nomi, cose, città",regola,"Si confrontano le parole, una categoria alla volta, e si contano i punti. Dopo l’ultima manche vince chi ha più punti.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#90311d96,"Regole · Nomi, cose, città",regola,Il primo che le ha scritte tutte dice «Finito»: gli altri hanno ancora 20 secondi.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#e561fdaa,"Regole · Nomi, cose, città",regola,"Si leggono le parole, una categoria alla volta, e si contano i punti. Dopo l’ultima manche vince chi ha più punti.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#d884b8cc,"Regole · Nomi, cose, città",titolo di regola,Preparazione,,titolo: da 1 a 3 parole
 30-regole-nomi-cose-citta#7ac3fbd5,"Regole · Nomi, cose, città",regola,"Possono giocare da 2 a 20 persone, ognuno per sé.",,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#c59bc36a,"Regole · Nomi, cose, città",regola,"Si giocano 5 manche con 5 categorie: nomi, cose, città, animali, frutta.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#75a777de,"Regole · Nomi, cose, città",regola,"Si giocano 5 manche con 5 categorie: nomi, cose, città, animali, frutta e verdura.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#226e58ea,"Regole · Nomi, cose, città",regola,"Prima di cominciare si può scegliere di giocare con 3 o 7 categorie, o con quelle di Natale.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#1f746161,"Regole · Nomi, cose, città",regola,"A ogni manche esce una lettera nuova. Non escono mai H, J, K, Q, W, X, Y, Z.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#a814ad1a,"Regole · Nomi, cose, città",titolo di regola,La manche,,titolo: da 1 a 3 parole
-30-regole-nomi-cose-citta#5294bbc5,"Regole · Nomi, cose, città",regola,Si scrive una parola per categoria. Ogni parola comincia con la lettera uscita.,,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#c56178d1,"Regole · Nomi, cose, città",regola,Chi le scrive tutte per primo tocca «Finito» e la manche si chiude.,,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#b500fa83,"Regole · Nomi, cose, città",regola,Gli altri consegnano le parole che hanno già scritto.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#6394f35e,"Regole · Nomi, cose, città",regola,Si scrive una parola per categoria. Ogni parola comincia con la lettera uscita e ha almeno 2 lettere.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#58a680c0,"Regole · Nomi, cose, città",regola,Chi le scrive tutte per primo tocca «Finito». Da quel momento gli altri hanno 20 secondi.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#5024b77e,"Regole · Nomi, cose, città",regola,"Chi non trova altre parole tocca «Non so altro». Quando sono tutti a posto, la manche finisce subito.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#13316a7b,"Regole · Nomi, cose, città",regola,Con la regola «Stop subito» gli altri si fermano appena uno finisce.,,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#4e4091ff,"Regole · Nomi, cose, città",regola,"Se nessuno riesce a finire, il capotavola ferma la manche.",,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#06782b4a,"Regole · Nomi, cose, città",titolo di regola,Il confronto,,titolo: da 1 a 3 parole
-30-regole-nomi-cose-citta#54cc60e1,"Regole · Nomi, cose, città",regola,Si guarda una categoria alla volta.,,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#614095ec,"Regole · Nomi, cose, città",regola,"Se una parola non ti convince, toccala: per te non vale.",,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#0ec566ae,"Regole · Nomi, cose, città",regola,La parola è annullata se la tocca più della metà di chi non l’ha scritta. In 2 basta l’altro giocatore.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#0701a90e,"Regole · Nomi, cose, città",titolo di regola,La lettura,,titolo: da 1 a 3 parole
+30-regole-nomi-cose-citta#af40913e,"Regole · Nomi, cose, città",regola,"Si leggono le parole di una categoria, poi si passa alla categoria dopo.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#d446777d,"Regole · Nomi, cose, città",regola,Maiuscole e accenti non contano: «Cantù» e «cantu» sono la stessa parola.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#14f46823,"Regole · Nomi, cose, città",regola,Chi non è convinto di una parola la contesta. Gli altri votano e chi l’ha scritta la difende a voce.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#a9a61f10,"Regole · Nomi, cose, città",regola,La parola si annulla se più della metà dei voti è contraria. In parità resta valida.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#6d74f370,"Regole · Nomi, cose, città",regola,"Se c’è un voto solo ed è contrario, come succede in 2, decide chi ha scritto la parola.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#108be776,"Regole · Nomi, cose, città",regola,"Due parole quasi uguali, come «mela» e «mele», valgono come la stessa se il tavolo è d’accordo.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#2ebc56fd,"Regole · Nomi, cose, città",titolo di regola,I punti,,titolo: da 1 a 3 parole
 30-regole-nomi-cose-citta#0aff901a,"Regole · Nomi, cose, città",regola,**10 punti** per una parola che nessun altro ha scritto.,,**parola** = grassetto | regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#f0aa3f1e,"Regole · Nomi, cose, città",regola,**5 punti** se un altro ha scritto la stessa parola.,,**parola** = grassetto | regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#2a880fdd,"Regole · Nomi, cose, città",regola,**20 punti** a chi in quella categoria è l’unico ad avere una parola valida.,,**parola** = grassetto | regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#f45332e8,"Regole · Nomi, cose, città",regola,"Nessun punto per una parola mancante, annullata o con un’altra iniziale.",,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#bde9365a,"Regole · Nomi, cose, città",regola,"Lettera M, categoria frutta. Anna e Bruno scrivono «mela», Carla scrive «mango»: Anna e Bruno prendono 5 punti, Carla 10.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#00b9464d,"Regole · Nomi, cose, città",regola,"Nessun punto per una parola mancante, annullata, di una lettera sola o con un’altra iniziale.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#80356d52,"Regole · Nomi, cose, città",regola,"Se nessuno fa punti in tutta la partita, non vince nessuno.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#8036dde9,"Regole · Nomi, cose, città",regola,"Lettera M, frutta e verdura. Anna e Bruno scrivono «mela», Carla scrive «mango»: Anna e Bruno prendono 5 punti, Carla 10.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#e4458133,"Regole · Nomi, cose, città",parola del gioco,Manche,,
-30-regole-nomi-cose-citta#a3f3fbe5,"Regole · Nomi, cose, città",parola del gioco,"un giro con una lettera: si scrive, si confronta, si contano i punti.",,
+30-regole-nomi-cose-citta#e4f67af8,"Regole · Nomi, cose, città",parola del gioco,"un giro con una lettera: si scrive, si leggono le parole, si contano i punti.",,
 30-regole-nomi-cose-citta#8b17c4f1,"Regole · Nomi, cose, città",parola del gioco,Finito,,
-30-regole-nomi-cose-citta#fd2a722d,"Regole · Nomi, cose, città",parola del gioco,quello che dice chi ha riempito tutte le categorie: chiude la manche.,,
+30-regole-nomi-cose-citta#ed5a14b6,"Regole · Nomi, cose, città",parola del gioco,quello che dice chi ha riempito tutte le categorie: fa partire gli ultimi secondi.,,
+30-regole-nomi-cose-citta#42b83c0d,"Regole · Nomi, cose, città",parola del gioco,Contestare,,
+30-regole-nomi-cose-citta#cbabfee1,"Regole · Nomi, cose, città",parola del gioco,dire che una parola non vale: poi si vota.,,

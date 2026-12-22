@@ -1,5 +1,5 @@
 ﻿id,dove,tipo,testo,nuovo,note
-30-regole-asino#145d599b,Regole · Asino,regola da ricordare,"La carta del vicino si pesca coperta: non si sceglie, si prende quella che capita.",,
+30-regole-asino#af160a00,Regole · Asino,regola da ricordare,"La carta del vicino si pesca coperta: si può cambiare idea, ma non si sa che cosa si prende.",,
 30-regole-asino#b9ee9b72,Regole · Asino,riga dell’esempio,Scarti i due sette. Restano il re e il 4.,,"una riga sola, al massimo 12 parole"
 30-regole-asino#b44892b7,Regole · Asino,nome nell’esempio,Tu,,compare 2 volte
 30-regole-asino#32345d81,Regole · Asino,passo con l’icona,Si toglie una carta coperta e si danno tutte le altre.,,"passo in vista: una riga, al massimo 13 parole"
@@ -19,12 +19,14 @@
 30-regole-asino#cfff5a54,Regole · Asino,titolo di regola,Il turno,,titolo: da 1 a 3 parole
 30-regole-asino#057c108e,Regole · Asino,regola,Comincia chi ha più carte in mano.,,regola: circa 20 parole al massimo
 30-regole-asino#d7792522,Regole · Asino,regola,"Si pesca una carta coperta dal giocatore alla propria sinistra, quello che ha appena giocato.",,regola: circa 20 parole al massimo
+30-regole-asino#357815f1,Regole · Asino,regola,Prima di prendere una carta la si può alzare e poi cambiare idea. Che carta è lo sa solo chi la tiene in mano.,,regola: circa 20 parole al massimo
 30-regole-asino#0a5772a1,Regole · Asino,regola,"Se la carta fa coppia con una di quelle in mano, la coppia si scarta.",,regola: circa 20 parole al massimo
 30-regole-asino#8303d74e,Regole · Asino,regola,Poi tocca al giocatore di destra.,,regola: circa 20 parole al massimo
 30-regole-asino#8b02ee51,Regole · Asino,regola,Qui le carte coperte si mescolano a ogni turno: nessuno sa dov’è finita una carta.,,regola: circa 20 parole al massimo
 30-regole-asino#226d7ec9,Regole · Asino,titolo di regola,Fine,,titolo: da 1 a 3 parole
 30-regole-asino#15417ac1,Regole · Asino,regola,Chi resta senza carte è salvo e non gioca più.,,regola: circa 20 parole al massimo
 30-regole-asino#c597f05a,Regole · Asino,regola,"Alla fine resta una carta sola, senza gemella: chi ce l’ha è l’asino.",,regola: circa 20 parole al massimo
+30-regole-asino#521d0482,Regole · Asino,regola,Chi vuole gioca con la penitenza: i salvi votano una di tre penitenze per l’asino.,,regola: circa 20 parole al massimo
 30-regole-asino#3f30724e,Regole · Asino,parola del gioco,Asino,,compare 2 volte
 30-regole-asino#b5bf63f2,Regole · Asino,parola del gioco,"chi resta con l’ultima carta, e la carta stessa.",,
 30-regole-asino#569cf0cb,Regole · Asino,parola del gioco,Coppia,,

@@ -3,4 +3,4 @@
 35-prova-trentuno#6499f0ff,Giro di prova · Trentuno,frase,Puoi prendere una carta dal mazzo o dal pozzo. Ora pesca dal mazzo.,,
 35-prova-trentuno#87d737d1,Giro di prova · Trentuno,frase,"Ora ne scarti una. Tocca {1}, poi il pozzo.",,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-trentuno#8d7d338e,Giro di prova · Trentuno,frase,Giocano gli altri.,,
-35-prova-trentuno#19df4dbe,Giro di prova · Trentuno,frase,Dal secondo giro puoi bussare invece di pescare: è l’ultimo giro. Poi chi ha meno punti perde una vita.,,
+35-prova-trentuno#a029faa6,Giro di prova · Trentuno,frase,"Dal secondo giro puoi bussare invece di pescare: dai due colpi sulla tavola. È l’ultimo giro, poi chi ha meno punti perde una vita.",,

@@ -63,7 +63,7 @@ export const MANO = 'mano';
 export const MIE = 'mie';
 export const ALTRI = 'altri';
 const mossaDi = (st, type, card) => (st.legal || []).find((a) => a.type === type && a.card === card) || null;
-const siTratta = (v) => v.phase === 'estrazione' || v.phase === 'premi';
+const siTratta = (v) => v?.phase === 'estrazione' || v?.phase === 'premi';
 /** Un numero di gettoni con l'icona e la parola (14 §1: icona + numero solo per persone e minuti). n: numero o «+8». */
 const gett = (n) => `<span class="mr-gett">${icona('gettone')}<span class="mr-n">${n}</span> <span class="mr-u">${Math.abs(parseInt(n, 10)) === 1 ? 'gettone' : 'gettoni'}</span></span>`;
 /** Le etichette della scena («All’asta», «Estratta»): targhette piatte con il tono dell'attenzione (valutazione 40). */
