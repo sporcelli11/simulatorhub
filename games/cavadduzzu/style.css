@@ -107,6 +107,12 @@
 .gioco-cavadduzzu .fine > .fine-titolo:first-child { padding: 0; background: none; color: var(--testo); }
 .gioco-cavadduzzu .fine > .fine-titolo:first-child::before, .gioco-cavadduzzu .fine > .fine-titolo:first-child::after { display: none; }
 
+/* sulla TV il foglio non si scorre: tutto più stretto, così entrano anche venti nomi con l'ordine d'arrivo */
+.tv.gioco-cavadduzzu .tv-fine .fine { gap: .7rem; padding-top: 1rem; padding-bottom: 1rem; }
+.tv.gioco-cavadduzzu .tv-fine .fine-titolo { font-size: 2.3rem; }
+.tv.gioco-cavadduzzu .tv-fine .fine-punti { gap: .35rem 1rem; }
+.tv.gioco-cavadduzzu .tv-fine .fine-punti li { min-height: 2.3rem; padding-top: .15rem; padding-bottom: .15rem; }
+
 /* ---------- telefono ---------- */
 .tel.gioco-cavadduzzu:not(.alla-fine) > .tel-tavolo { flex: none; min-height: 0; padding-top: var(--spazio-1); }
 .tel.gioco-cavadduzzu:not(.alla-fine) > .tel-mano { flex: 1 1 0; max-height: none; min-height: 0; }
@@ -171,9 +177,11 @@
   radial-gradient(120% 90% at 50% 38%, #2F8A4E 0%, #23713F 58%, #185530 100%); }
 /* computer: le corsie sono più alte e i quattro cavalli da scegliere stanno in fila */
 @media (min-width: 900px) and (min-height: 560px) {
-  .tel.gioco-cavadduzzu .cv-corsia { height: min(4.6rem, 10vh); --cv-k: .85; }
-  .tel.gioco-cavadduzzu .cv-fila, .tel.gioco-cavadduzzu .cv-corsia { grid-template-columns: 7rem minmax(0, 1fr) 7rem; }
+  .tel.gioco-cavadduzzu .cv-corsia { height: min(4.6rem, 10vh); --cv-k: 1.1; }
+  .tel.gioco-cavadduzzu .cv-fila, .tel.gioco-cavadduzzu .cv-corsia { grid-template-columns: 7.6rem minmax(0, 1fr) 7rem; }
   .tel.gioco-cavadduzzu .cv-nome b { position: static; width: auto; height: auto; clip: auto; }
   .tel.gioco-cavadduzzu .cv-tifosi .anima-una { margin-left: -.3rem; }
-  .tel.gioco-cavadduzzu .cv-scelte { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 18rem; }
+  .tel.gioco-cavadduzzu .cv-scelte { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 24rem; }
+  .tel.gioco-cavadduzzu .cv-curri { flex-direction: row; gap: 2rem; max-height: 16rem; }
+  .tel.gioco-cavadduzzu .cv-curri .anima-una { width: 9rem; }
 }

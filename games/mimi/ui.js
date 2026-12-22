@@ -55,6 +55,8 @@ const orologio = (st) => (st.table?.code === 'PROVA' ? null : tempoTavolo(st));
 function tempoHTML(st, { poco = POCO } = {}){
   const v = st.view, t = v.phase === 'mima' || v.phase === 'furto' ? orologio(st) : null;
   const resta = t ? t.resta : v.tempo;
+  // il tempo del furto lo sa solo il tavolo: senza orologio (giro di prova) non si inventa
+  if (!t && v.phase === 'furto') return '';
   if (!t) return `<div class="mm-tempo${v.phase === 'mima' ? '' : ' mm-fermo'}" role="img" aria-label="${v.tempo} secondi a turno"><span class="mm-tempo-n">${mmss(resta)}</span></div>`;
   return `<div class="mm-tempo${t.resta <= poco ? ' poco' : ''}${t.scaduto ? ' scaduto' : ''}" data-evita data-orologio="${t.fine}" data-poco="${poco}" data-formato="mmss" role="timer" aria-label="Tempo"><span class="mm-tempo-n" data-orologio-n>${mmss(resta)}</span></div>`;
 }
@@ -117,8 +119,8 @@ function centro(st){
     const n = v.indovinate.length, p = v.indovinate[n - 1];
     // una stella per parola: il conto si vede senza leggere. L'ultima salta fuori; la parola passa davanti e se ne va
     const stelle = n ? `<p class="mm-stelle" role="img" aria-label="${paroleText(n)}">${v.indovinate.map((_, i) => (i === n - 1 ? unaVolta(icona('punti'), `mm-st-${v.turno}-${n}`, { classe: 'au-salta' }) : icona('punti'))).join('')}</p>` : '';
-    const scoppio = p ? unaVolta(`<b class="mm-era${lunga(p)}">${esc(p)}</b>`, `mm-sc-${v.turno}-${n}`, { classe: 'mm-scoppio' }) : '';
-    return `<div class="mm-centro">${tempoHTML(st)}${stelle}${scoppio}</div>`;
+    const scoppio = p ? unaVolta(`<b class="mm-era${lunga(p)}"><span>${esc(p)}</span></b>`, `mm-sc-${v.turno}-${n}`, { classe: 'mm-scoppio' }) : '';
+    return `<div class="mm-centro"><div class="mm-tempo-posto">${tempoHTML(st)}${scoppio}</div>${stelle}</div>`;
   }
   const era = svelataHTML(st, { conto: true });
   return `<div class="mm-centro${era ? ' mm-con-era' : ''}">${era}${prossimoHTML(st)}${era ? '' : tempoHTML(st)}</div>`;

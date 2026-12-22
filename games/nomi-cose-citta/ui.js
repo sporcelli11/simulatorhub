@@ -130,6 +130,7 @@ export default {
     if (v.atto === 'autore') return `Decide ${nomi(st, v.caso.posti)}`;
     if (v.atto === 'verdetto') return comeDeciso(st, v.caso);
     if (v.atto === 'classifica') return v.manche + 1 >= v.manches ? 'Ora l’ultima lettera' : 'Ora un’altra lettera';
+    if (v.titolo) return 'Si leggono le parole';
     return v.atto === 'contesta' && !v.schede.length ? 'Nessuno ha scritto niente' : 'Non ti convince? Contestala dal telefono';
   },
 
@@ -150,7 +151,7 @@ export default {
     // la lettera nuova salta fuori una volta a ogni manche (figurine.js); le scene non la coprono (data-evita)
     const lettera = `<div class="nc-lettera" data-evita role="img" aria-label="Lettera ${v.lettera}">${unaVolta(v.lettera, `nc-lettera-${v.manche}`, { classe: 'au-salta' })}</div>`;
     if (v.phase === 'confronto'){
-      if (v.atto === 'classifica') return `<div class="nc nc-f-classifica"><div class="nc-corpo">${classifica(st)}</div></div>`;
+      if (v.atto === 'classifica') return `<div class="nc nc-f-classifica"><div class="nc-testa" data-evita>${lettera}<h3 class="nc-categoria">La classifica</h3></div><div class="nc-corpo">${classifica(st)}</div></div>`;
       const testa = `<div class="nc-testa" data-evita>${lettera}<h3 class="nc-categoria">${unaVolta(esc(nomeCat(v.categorie[v.cat])), `nc-cat-${v.manche}-${v.cat}`, { classe: 'au-salta' })}</h3><span class="nc-passo">${v.cat + 1} di ${n}</span></div>`;
       const dentro = v.caso ? this.casoTV(st) : v.atto === 'lettura' ? this.letturaTV(st) : this.lavagnaTV(st);
       return `<div class="nc nc-f-${v.caso ? 'caso' : v.titolo ? 'titolo' : v.atto}">${testa}<div class="nc-corpo">${dentro}</div></div>`;
@@ -231,7 +232,7 @@ export default {
       // «Stop subito»: chi non ha ancora consegnato tiene i campi (fermi): dopo() legge da lì le parole e le manda
       return `${momento(`${stop}${conto(st, 'nc-piccolo')}`)}${v.consegnato[seat] ? lista() : campi(true)}${azioni([salta])}`;
     }
-    if (v.atto === 'classifica') return `${momento('La classifica')}<div class="mano-scorre nc-foglio">${classifica(st)}</div>${azioni([this.avanti(st)])}`;
+    if (v.atto === 'classifica') return `${momento(v.manche + 1 >= v.manches ? 'Ora l’ultima lettera' : 'Ora un’altra lettera')}<div class="mano-scorre nc-foglio">${classifica(st)}</div>${azioni([this.avanti(st)])}`;
     if (v.caso) return this.casoMano(st, seat);
     return this.paroleMano(st, seat, sel, tv);
   },
@@ -241,7 +242,7 @@ export default {
 
   /** Il telefono mentre si leggono le parole, e dopo con i punti: ogni parola di un altro ha «Contesta». */
   paroleMano(st, seat, sel, tv){
-    const v = st.view, cat = nomeCat(v.categorie[v.cat]), lettura = v.atto === 'lettura', scelte = (st.legal || []).filter((a) => a.type === 'contesta');
+    const v = st.view, lettura = v.atto === 'lettura', scelte = (st.legal || []).filter((a) => a.type === 'contesta');
     const riga = (g, grande) => {
       const s = g.posti[0], mosse = scelte.filter((a) => a.seat === s), stesse = mosse.filter((a) => a.con != null), aperta = sel?.contesta === s && stesse.length > 0;
       const esito = g.stato !== 'vale' ? perche(g, v.lettera) : g.punti == null ? '' : `<b class="nc-punti" aria-label="${puntiTesto(g.punti)}">+${g.punti}</b>`;
@@ -252,9 +253,9 @@ export default {
     const ora = lettura ? v.ora.map((k) => v.schede[k]) : v.schede, mia = v.mie[v.cat];
     const sotto = lettura ? (mia && !ora.some((g) => g.posti.includes(seat)) ? `<p class="nc-tua"><span>La tua</span><b>${esc(mia)}</b></p>` : '')
       : v.vuoti?.length ? `<p class="nc-vuoti"><span>Niente</span>${v.vuoti.map((i) => chi(st, i)).join('')}</p>` : '';
-    const titolo = lettura && tv ? 'Guarda la TV' : `${esc(cat)} con la ${v.lettera}`;
+    const titolo = lettura ? (tv ? 'Guarda la TV' : 'Si leggono le parole') : scelte.length ? 'Quale non ti convince?' : 'I punti di tutti';
     const grandi = lettura && ora.length <= 2;
-    return `${momento(titolo)}<div class="mano-scorre nc-foglio">${ora.length ? `<ul class="nc-righe${grandi ? ' nc-grandi' : ''}">${ora.map((g) => riga(g, grandi)).join('')}</ul>` : v.titolo ? `<p class="nc-niente">Si leggono le parole</p>` : lettura ? '' : '<p class="nc-niente">Nessuna parola</p>'}${sotto}</div>${azioni([this.avanti(st)])}`;
+    return `${momento(titolo)}<div class="mano-scorre nc-foglio">${ora.length ? `<ul class="nc-righe${grandi ? ' nc-grandi' : ''}">${ora.map((g) => riga(g, grandi)).join('')}</ul>` : v.titolo ? `<p class="nc-niente">${esc(nomeCat(v.categorie[v.cat]))} con la ${v.lettera}</p>` : lettura ? '' : '<p class="nc-niente">Nessuna parola</p>'}${sotto}</div>${azioni([this.avanti(st)])}`;
   },
 
   /** La parola contestata sul telefono: chi vota, chi l'ha scritta, il verdetto. */
@@ -264,7 +265,7 @@ export default {
     const due = (togli, tieni) => azioni([`<button class="btn" type="button" data-act="vota:tieni">${tieni}</button>`, `<button class="btn chiaro" type="button" data-act="vota:togli">${togli}</button>`]);
     if (v.atto === 'verdetto'){
       const x = verdetto(k);
-      return `${momento(esc(nomeCat(v.categorie[v.cat])))}<div class="mano-scorre nc-foglio nc-centro">${parola}<p class="nc-verdetto ${x.ok ? 'nc-ok' : 'nc-ko'}">${x.testo}</p><p class="nc-come">${comeDeciso(st, k)}</p></div>${azioni([this.avanti(st)])}`;
+      return `${momento(comeDeciso(st, k))}<div class="mano-scorre nc-foglio nc-centro">${parola}<p class="nc-verdetto ${x.ok ? 'nc-ok' : 'nc-ko'}">${x.testo}</p></div>${azioni([this.avanti(st)])}`;
     }
     const t = conto(st, 'nc-piccolo'), autore = v.atto === 'autore';
     if (autore){

@@ -151,7 +151,8 @@
 .tv-tavolo .nc-f-caso .nc-verdetto { font-size: 21vh; }
 
 /* la classifica della manche */
-.tv-tavolo .nc-f-classifica { justify-content: center; }
+.tv-tavolo .nc-f-classifica { justify-content: center; gap: 3.5vh; }
+.tv-tavolo .nc-f-classifica .nc-lettera { font-size: 7vh; }
 .tv-tavolo .nc-f-classifica .nc-corpo { flex: none; }
 .tv-tavolo .nc-classifica { gap: 1.4vh 1.4vw; padding: 0 14vw; }
 .tv-tavolo .nc-classifica li { min-height: 0; padding: 1.3vh 1.6vw; font-size: 1.8em; }
@@ -168,7 +169,7 @@
 .tel .nc { height: auto; gap: 0; }
 .tel .nc-posti, .tel .nc-corpo, .tel .nc-passo, .tel .nc-categorie, .tel-tavolo .nc-conto { display: none; }
 .tel .nc-lettera, .tel .nc-rullo { font-size: 2.5rem; }
-.tel .nc-f-lettura .nc-lettera, .tel .nc-f-titolo .nc-lettera, .tel .nc-f-contesta .nc-lettera, .tel .nc-f-caso .nc-lettera { font-size: 2rem; }
+.tel .nc-f-lettura .nc-lettera, .tel .nc-f-titolo .nc-lettera, .tel .nc-f-contesta .nc-lettera, .tel .nc-f-caso .nc-lettera, .tel .nc-f-classifica .nc-lettera { font-size: 2rem; }
 .tel .nc-categoria { font-size: var(--fs-5); }
 .tel .momento { min-height: 2.5rem; }
 
@@ -206,14 +207,18 @@
 /* le parole: nella lettura quelle di adesso, grandi e in mezzo; poi tutte, con i punti */
 .nc-foglio { display: flex; flex-direction: column; gap: var(--spazio-2); padding: 2px; }
 .nc-righe { flex: none; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
-.nc-riga { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px .6rem; min-height: 3.5rem; padding: 6px 6px 6px var(--spazio-2); border-radius: var(--r-2); background: var(--incasso); }
-.nc-riga .nc-parola { flex: 1 1 40%; font-size: 1.25rem; }
-.nc-riga .nc-autori { flex: 1 1 100%; color: var(--testo-2); }
+.nc-riga { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: center; gap: 4px .6rem; min-height: 3.5rem; padding: 6px var(--spazio-2); border-radius: var(--r-2); background: var(--incasso); }
+/* la parola e i punti sopra, chi l'ha scritta e «Contesta» sotto: così una parola lunga ha quasi tutta la riga */
+.nc-riga .nc-parola { grid-column: 1; grid-row: 1; font-size: 1.25rem; }
+.nc-riga .nc-punti, .nc-riga .stato-etichetta { grid-column: 2; grid-row: 1; justify-self: end; }
+.nc-riga .nc-autori { grid-column: 1; grid-row: 2; color: var(--testo-2); }
+.nc-riga .nc-contesta { grid-column: 2; grid-row: 2; }
+.nc-riga .nc-scelte { grid-column: 1 / -1; grid-row: 3; }
 .nc-riga.nc-mia { box-shadow: inset 0 0 0 2px var(--anello); }
 .nc-grandi { margin: auto 0; gap: var(--spazio-2); }
-.nc-grandi .nc-riga { justify-content: center; padding: var(--spazio-2); text-align: center; }
+.nc-grandi .nc-riga { display: flex; flex-wrap: wrap; justify-content: center; padding: var(--spazio-2); text-align: center; }
 .nc-grandi .nc-parola { flex: 1 1 100%; font-size: 2.25rem; }
-.nc-grandi .nc-autori { justify-content: center; order: 1; }
+.nc-grandi .nc-autori { flex: 1 1 100%; justify-content: center; order: 1; }
 .nc-grandi .nc-contesta, .nc-grandi .nc-scelte { order: 2; }
 .nc-contesta { flex: none; min-height: 2.75rem; padding: 0 .9rem; border: 2px solid var(--linea-forte); border-radius: var(--r-2); background: transparent; color: var(--testo);
   font: var(--peso-forte) var(--fs-2)/1.15 var(--font-testi); cursor: pointer; touch-action: manipulation; }

@@ -1,83 +1,176 @@
-/* Mimi · solo classi .mm-, nella pelle «Sul tavolo» (09): le due squadre incassate nel panno ai lati, al centro chi
-   mima, il tempo grande e le parole indovinate a pillole. Pedine (.chi), conti (.conta), momento e fine (.fine…) sono
-   in partita.css. Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix, :is.
-   Nessuna animazione: il tempo lo riscrive orologio.js quattro volte al secondo. */
-.mm { height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--spazio-2); align-items: stretch; }
+/* Mimi · solo classi .mm-. Il tavolo è un teatrino (rinnovo del 22/12/2026): il sipario rosso è chiuso tra un turno e
+   l'altro e si apre al «Via»; mentre si mima restano il tempo, le stelle delle parole fatte e i punti. Pedine (.chi),
+   conti (.conta), momento e fine (.fine…) sono in partita.css. Solo token; niente CSS recente (TV ferme a Chromium
+   94-108): niente nesting, :has, color-mix, :is, inset. Si muovono solo il sipario (transizione) e i pezzi .anima-una,
+   che si vedono una volta. Il tempo lo riscrive apps/hub/src/orologio-tavolo.js. */
+.mm { position: relative; box-sizing: border-box; height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: var(--spazio-2); align-items: stretch; padding: 2.2rem var(--spazio-2) var(--spazio-2); isolation: isolate; }
+.mm-soli { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 
-/* ---- squadra ---- */
-.mm-squadra { display: flex; flex-direction: column; align-items: center; gap: var(--spazio-1); min-width: 0; padding: var(--spazio-2) var(--spazio-1);
-  border: 3px solid transparent; border-radius: var(--r-3); background: var(--incasso); text-align: center; }
+/* ---- il palco: fondale con il faro, due teli, mantovana con la frangia d'oro ---- */
+.mm-palco { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; overflow: hidden; border-radius: var(--r-3);
+  background: radial-gradient(ellipse 48% 78% at 50% 46%, rgba(255, 226, 158, .3), rgba(255, 226, 158, 0) 100%), linear-gradient(#2A1430, #1B0E20 72%, #4A2C1C 72%, #35200F); }
+.mm-telo { position: absolute; top: 0; bottom: 0; width: 51%; transition: transform var(--dur-lungo) var(--curva-arrivo);
+  background: repeating-linear-gradient(90deg, #7C1420 0, #A81F2E 2.6%, #BF2C3B 4.4%, #8A1724 7.6%, #7C1420 9%); }
+.mm-telo-sx { left: 0; box-shadow: .3rem 0 1rem rgba(0, 0, 0, .45); }
+.mm-telo-dx { right: 0; box-shadow: -.3rem 0 1rem rgba(0, 0, 0, .45); }
+.mm-aperto .mm-telo-sx { transform: translateX(-54%); }
+.mm-aperto .mm-telo-dx { transform: translateX(54%); }
+.mm-mantovana { position: absolute; top: 0; left: 0; right: 0; height: 1.5rem; border-bottom: .22rem solid var(--oro-400); box-shadow: 0 .3rem .6rem rgba(0, 0, 0, .35);
+  background: repeating-linear-gradient(90deg, #6A101B 0, #93192A 3%, #6A101B 6%); }
+
+/* ---- una squadra ---- */
+.mm-squadra { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); min-width: 0; padding: var(--spazio-2) var(--spazio-1);
+  border: var(--bordo-3) solid transparent; border-radius: var(--r-3); background: rgba(20, 9, 20, .74); color: var(--crema-50); text-align: center; }
 .mm-squadra.mm-di-turno { border-color: var(--oro-400); }
 .mm-sq-nome { display: inline-flex; align-items: center; gap: .4em; font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
-.mm-tu { font: var(--peso-forte) var(--fs-1)/1 var(--font-testi); color: var(--testo-2); padding: .2em .5em; border: 1.5px solid var(--anello); border-radius: var(--r-pillola); }
-.mm-punti { font: var(--peso-numeri) 4.5rem/1 var(--font-numeri); font-synthesis: none; color: var(--attenzione-testo); }
+.mm-tu { font: var(--peso-forte) var(--fs-1)/1 var(--font-testi); padding: .2em .5em; border: var(--bordo-2) solid currentColor; border-radius: var(--r-pillola); }
+.mm-punti { font: var(--peso-numeri) 5rem/1 var(--font-numeri); font-synthesis: none; color: var(--oro-400); }
 .mm-membri { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; max-width: 100%; }
-.mm-membri.mm-tanti { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; font-size: .85em; }
+.mm-membri.mm-tanti { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
 .mm-chi { display: inline-flex; align-items: center; gap: .4em; min-width: 0; max-width: 100%; }
 .mm-chi .chi-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mm-chi.mm-mima .chi-nome { color: var(--attenzione-testo); font-weight: var(--peso-forte); }
+.mm-chi.mm-mima .chi-nome { color: var(--oro-400); font-weight: var(--peso-forte); }
 
-/* ---- centro ---- */
-.mm-centro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-1); min-width: 0; min-height: 0; text-align: center; }
-.mm-centro > p { margin: 0; }
-.mm-chi-mima { display: inline-flex; align-items: center; gap: .5em; font: var(--peso-titolo) var(--fs-5)/1.1 var(--font-titoli); font-synthesis: none; }
-.mm-chi-mima .chi-fa { font: inherit; }
-.mm-tempo { display: inline-flex; align-items: center; justify-content: center; gap: .15em; padding: .1em .35em; border-radius: var(--r-3); background: var(--incasso);
-  font: var(--peso-numeri) 6.5rem/1 var(--font-numeri); font-synthesis: none; color: var(--testo); font-variant-numeric: tabular-nums; }
-.mm-tempo .ico { width: .45em; height: .45em; flex: none; color: var(--testo-2); }
-.mm-tempo.mm-fermo { font-size: 3.5rem; color: var(--testo-2); }
-.mm-tempo.mm-poco { color: var(--errore); }
-.mm-tempo.mm-scaduto { background: var(--errore); color: var(--inchiostro-900); }
-.mm-tempo.mm-scaduto .ico { color: var(--inchiostro-900); }
-.mm-parole { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; font-size: var(--fs-3); max-height: calc(6.8em + 18px); overflow: hidden; }
-.mm-pillola { padding: .2em .7em; border-radius: var(--r-pillola); background: var(--crema-50); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-3)/1.3 var(--font-testi); white-space: nowrap; }
-.mm-ultimo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: var(--spazio-1); min-width: 0; }
-.mm-ultimo-chi { margin: 0; display: inline-flex; align-items: center; gap: .4em; font-size: var(--fs-3); color: var(--testo-2); }
-/* il conto del turno: «3 parole · 2 passi»; le parole oltre le ultime 6: «e altre 4» */
-.mm-passi { margin-left: .35em; font: var(--peso-forte) var(--fs-conta)/1.2 var(--font-testi); color: var(--testo-2); white-space: nowrap; }
-.mm-altre { font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); white-space: nowrap; }
-/* il prossimo mimo (prima del «Via»): la pedina e, accanto o sotto, «Mima Anna» e «per i Gialli» */
-.mm-grande .pedina.avatar { flex: none; width: 1.75em; height: 1.75em; font-size: .8em; }
-.mm-grande-testo { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.mm-grande-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mm-per { display: inline-flex; align-items: center; gap: .35em; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+/* ---- ognuno per sé: i giocatori in fila sotto il palco ---- */
+.mm-fila { display: flex; align-items: stretch; justify-content: center; gap: .6rem; min-width: 0; }
+.mm-gioc { flex: 0 1 8rem; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .5rem .4rem; border: var(--bordo-3) solid transparent; border-radius: var(--r-2); background: rgba(20, 9, 20, .74); color: var(--crema-50); }
+.mm-gioc.mm-mima { border-color: var(--oro-400); }
+.mm-gioc .pedina.avatar { flex: none; width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
+.mm-gioc-punti { font: var(--peso-numeri) 2.2rem/1 var(--font-numeri); font-synthesis: none; color: var(--oro-400); }
+.mm-gioc-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
+.mm-gioc.mm-mia .mm-gioc-nome { text-decoration: underline; text-underline-offset: .2em; }
+.anima-una.mm-avanti { animation: mm-avanti var(--dur-lungo) var(--curva-enfasi) both; }
+@keyframes mm-avanti { 0% { transform: none; } 45% { transform: translateY(-34%) scale(1.18); } 100% { transform: none; } }
 
-/* ---- telefono: punti, tempo e chi mima in una fascia; chi c'è e le parole del turno restano sulla TV ---- */
+/* ---- il centro ---- */
+.mm-centro { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); min-width: 0; min-height: 0; text-align: center; color: var(--crema-50); }
+.mm-centro p { margin: 0; }
+.mm-tempo { display: inline-flex; align-items: center; justify-content: center; font: var(--peso-numeri) 12rem/.9 var(--font-numeri); font-synthesis: none; color: var(--crema-50); font-variant-numeric: tabular-nums; }
+.mm-tempo.mm-fermo { padding: .1em .4em; border-radius: var(--r-pillola); background: rgba(20, 9, 20, .74); font-size: 3.2rem; line-height: 1; }
+.mm-tempo.poco { color: #FF8A7A; }
+.mm-stelle { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem; max-width: 100%; color: var(--oro-400); }
+.mm-stelle .ico { flex: none; width: 2.4rem; height: 2.4rem; }
+.mm-ruba { font: var(--peso-titolo) 3.2rem/1.1 var(--font-titoli); font-synthesis: none; }
+.mm-f-furto .mm-tempo { font-size: 9rem; }
+
+/* la parola indovinata passa davanti al tempo per meno di un secondo; già vista, non c'è più */
+.mm-tempo-posto { position: relative; max-width: 100%; }
+.mm-scoppio { position: absolute; top: 0; right: -4%; bottom: 0; left: -4%; display: flex; align-items: stretch; justify-content: center; pointer-events: none; }
+.mm-scoppio.vista { visibility: hidden; }
+.mm-scoppio > .mm-era { width: 100%; display: flex; align-items: center; justify-content: center; opacity: 0; animation: mm-scoppio calc(var(--dur-etichetta) * .6) linear both; }
+@keyframes mm-scoppio { 0% { opacity: 0; transform: scale(.7); } 14% { opacity: 1; transform: scale(1.05); } 24% { transform: none; } 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mm-scoppio > .mm-era { animation-name: mm-scoppio-fermo; } }
+@keyframes mm-scoppio-fermo { 0% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* la parola su un cartello di carta */
+.mm-era { display: inline-block; max-width: 100%; box-sizing: border-box; padding: .12em .45em .2em; border-radius: .22em; background: var(--crema-50); color: var(--inchiostro-900); box-shadow: 0 .1em .3em rgba(0, 0, 0, .35);
+  font: var(--peso-titolo) 5.4rem/1.05 var(--font-titoli); font-synthesis: none; overflow-wrap: break-word; }
+.mm-era.mm-media { font-size: 4.4rem; }
+.mm-era.mm-lunga { font-size: 3.5rem; }
+.mm-era.mm-lunghissima { font-size: 2.8rem; }
+
+/* «Che cos'era?»: il titolo, poi la parola che si scopre, e sotto quante ne ha fatte chi ha mimato */
+.mm-svelata { display: flex; flex-direction: column; align-items: center; gap: .55rem; max-width: 100%; min-width: 0; }
+.mm-svelata-titolo { margin: 0; font: var(--peso-titolo) 2.2rem/1.1 var(--font-titoli); font-synthesis: none; }
+.mm-svelata .mm-scopri { max-width: 100%; animation: mm-scopri var(--dur-lungo) var(--curva-enfasi) var(--dur-lungo) both; }
+.mm-svelata .mm-scopri.vista { animation: none; }
+@keyframes mm-scopri { 0% { opacity: 0; transform: rotateX(80deg); } 50% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+.mm-ultimo-chi { display: inline-flex; align-items: center; gap: .4em; font: var(--peso-forte) var(--fs-4)/1.2 var(--font-testi); }
+.mm-parole { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; }
+.mm-pillola, .mm-altre { padding: .15em .7em; border-radius: var(--r-pillola); background: rgba(20, 9, 20, .74); color: var(--crema-50); font: var(--peso-forte) var(--fs-3)/1.3 var(--font-testi); white-space: nowrap; }
+
+/* chi mima adesso */
+.mm-prossimo { display: flex; align-items: center; justify-content: center; gap: 1rem; max-width: 100%; min-width: 0; padding: .7rem 1.6rem .7rem .9rem; box-sizing: border-box; border-radius: var(--r-3); background: rgba(20, 9, 20, .8); }
+.mm-prossimo .pedina.avatar { flex: none; width: 4.4rem; height: 4.4rem; font-size: 2.1rem; }
+.mm-prossimo-testo { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.mm-prossimo-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-titolo) 3.2rem/1.1 var(--font-titoli); font-synthesis: none; }
+.mm-per { display: inline-flex; align-items: center; gap: .35em; font: var(--peso-forte) var(--fs-4)/1.2 var(--font-testi); }
+.mm-con-era { gap: 1.1rem; }
+.mm-con-era .mm-prossimo .pedina.avatar { width: 3rem; height: 3rem; font-size: 1.5rem; }
+.mm-con-era .mm-prossimo-nome { font-size: 2.2rem; }
+.mm-con-era .mm-prossimo-testo { align-items: baseline; flex-direction: row; flex-wrap: wrap; column-gap: .7rem; }
+
+/* ---- TV ---- */
+.tv.gioco-mimi .mm-chi { flex-wrap: nowrap; }
+.tv.gioco-mimi .mm-chi .chi-nome { font-size: var(--fs-3); }
+/* da 11 giocatori in su: due colonne e pedine più piccole, così dieci nomi a squadra stanno nel riquadro */
+.tv.gioco-mimi .mm-membri.mm-tanti { gap: .35rem .5rem; width: 100%; }
+.tv.gioco-mimi .mm-tanti .mm-chi { gap: .25em; }
+.tv.gioco-mimi .mm-tanti .pedina.avatar { flex: none; width: 1.7rem; height: 1.7rem; font-size: .9rem; }
+.tv.gioco-mimi .mm-tanti .chi-nome { font-size: 1.07rem; }
+.tv.gioco-mimi .mm-tanti .segno-posto { display: none; }
+
+/* ---- telefono: i punti e il tempo in una fascia; il resto è della mano ---- */
 .tel.gioco-mimi .tel-tavolo { flex: none; min-height: 0; overflow: hidden; }
 .tel.gioco-mimi .tel-mano { flex: 1 1 auto; max-height: none; min-height: 0; }
-.tel .mm { height: auto; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--spazio-1); align-items: stretch; }
-.tel .mm-membri, .tel .mm-ultimo .mm-parole, .tel .mm-conto, .tel .mm-io-mimo .mm-parole { display: none; }
-.tel .mm-squadra { justify-content: center; padding: 6px 4px; gap: 2px; border-width: 2px; border-radius: var(--r-2); }
-.tel .mm-centro { display: contents; }
-.tel .mm > .mm-squadra { grid-row: 1; grid-column: 1; }
-.tel .mm > .mm-squadra:last-child { grid-column: 3; }
-.tel .mm-centro > * { grid-column: 1 / -1; justify-self: center; text-align: center; margin: 0; }
-.tel .mm-centro > .mm-tempo { grid-row: 1; grid-column: 2; align-self: center; }
-.tel .mm-sq-nome { font-size: var(--fs-2); gap: .2em .3em; flex-wrap: wrap; justify-content: center; max-width: 100%; }
-.tel .mm-tu { font-size: .6875rem; padding: .15em .4em; }
-.tel .mm-punti { font-size: 2.25rem; }
-.tel .mm-chi-mima { font-size: var(--fs-2); gap: .35em; }
-.tel .mm-chi-mima .squadra, .tel .mm-per { display: none; }
-/* chi è seduto legge chi mima nel momento, sotto (ui.hand): qui restano punti e tempo */
-.tel .mm-seduto .mm-chi-mima { display: none; }
-.tel .mm-tempo { font-size: 2.75rem; }
-.tel .mm-tempo.mm-fermo { font-size: 1.75rem; }
-.tel .mm-ultimo { padding: 0; }
-.tel .mm-ultimo-chi { font-size: var(--fs-1); }
-.tel .mm-parole { grid-column: 1 / -1; font-size: var(--fs-2); max-height: calc(8.5em + 24px); }
-.tel .mm-pillola { font-size: var(--fs-2); }
+.tel.gioco-mimi .mm { height: auto; padding: 0; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--spazio-1); align-items: center; }
+.tel.gioco-mimi .mm-palco, .tel.gioco-mimi .mm-membri, .tel.gioco-mimi .mm-stelle, .tel.gioco-mimi .mm-scoppio, .tel.gioco-mimi .mm-ruba { display: none; }
+.tel.gioco-mimi .mm-seduto .mm-svelata, .tel.gioco-mimi .mm-seduto .mm-prossimo { display: none; }
+.tel.gioco-mimi .mm-squadra { flex-direction: row; gap: .5rem; padding: .375rem .5rem; border-width: 2px; border-radius: var(--r-2); background: var(--incasso); color: var(--testo); }
+.tel.gioco-mimi .mm-sq-nome { font-size: var(--fs-2); gap: .3em; }
+.tel.gioco-mimi .mm-tu { display: none; }
+.tel.gioco-mimi .mm-mia .mm-sq-nome > span:last-child { text-decoration: underline; text-underline-offset: .2em; }
+.tel.gioco-mimi .mm-punti { font-size: 1.75rem; color: var(--attenzione-testo); }
+.tel.gioco-mimi .mm-squadre > .mm-sq0 { grid-column: 1; grid-row: 1; }
+.tel.gioco-mimi .mm-squadre > .mm-sq1 { grid-column: 3; grid-row: 1; }
+.tel.gioco-mimi .mm-centro { color: var(--testo); }
+.tel.gioco-mimi .mm-tempo { min-width: 2.2em; font-size: 2.75rem; line-height: 1; color: var(--testo); }
+.tel.gioco-mimi .mm-tempo.mm-fermo { min-width: 0; padding: 0; background: none; font-size: 1.75rem; color: var(--testo-2); }
+.tel.gioco-mimi .mm-tempo.poco { color: var(--errore); }
+.tel.gioco-mimi .mm-con-era { display: none; }
+.tel.gioco-mimi .mm-soli { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: .375rem; }
+.tel.gioco-mimi .mm-fila { gap: .25rem; }
+.tel.gioco-mimi .mm-gioc { flex: 1 1 0; max-width: 5rem; padding: .25rem .125rem; gap: .125rem; border-width: 2px; background: var(--incasso); color: var(--testo); }
+.tel.gioco-mimi .mm-gioc .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .9375rem; }
+.tel.gioco-mimi .mm-gioc-punti { font-size: 1.25rem; color: var(--attenzione-testo); }
+.tel.gioco-mimi .mm-gioc-nome { display: none; }
 
-/* ---- telefono del mimo: la parola enorme e due pulsanti grandi ---- */
-.tel-mano .mm-pronti { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: var(--spazio-2) 0; }
+/* ---- telefono di chi mima: la parola enorme e i pulsanti ---- */
+.tel-mano .mm-pronti { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spazio-2); padding: var(--spazio-1) 0; }
 .mm-btn { min-height: 4.5rem; font-size: var(--fs-4); }
-.mm-via { width: 100%; min-height: 6rem; font-size: var(--fs-6); }
-.tel-mano .mm-parola { flex: 1 1 auto; min-height: 0; margin: var(--spazio-1) 0; padding: var(--spazio-1) var(--spazio-2); display: flex; align-items: center; justify-content: center; text-align: center;
+.mm-via { width: 100%; min-height: 7rem; font-size: var(--fs-6); }
+.mm-consiglio { margin: 0; font: var(--peso-forte) var(--fs-3)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }
+.tel-mano .mm-parola { flex: 1 1 auto; min-height: 4.5rem; margin: var(--spazio-1) 0; padding: var(--spazio-1) var(--spazio-2); display: flex; align-items: center; justify-content: center; text-align: center;
   border-radius: var(--r-3); background: var(--crema-50); color: var(--inchiostro-900);
-  font: var(--peso-titolo) 3.5rem/1.05 var(--font-titoli); font-synthesis: none; overflow: hidden; overflow-wrap: anywhere; }
+  font: var(--peso-titolo) 3.5rem/1.05 var(--font-titoli); font-synthesis: none; overflow: hidden; overflow-wrap: break-word; }
 .tel-mano .mm-parola.mm-media { font-size: 2.75rem; }
-.tel-mano .mm-parola.mm-lunga { font-size: 2.125rem; }
-.mm-pulsanti { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--spazio-1); }
+.tel-mano .mm-parola.mm-lunga { font-size: 2.25rem; }
+.tel-mano .mm-parola.mm-lunghissima { font-size: 1.875rem; }
+.mm-pulsanti { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--spazio-1); }
 .mm-pulsanti .btn { padding: 0 var(--sp-2); min-width: 0; }
+.mm-fine { display: none; }
+/* a tempo finito non si segna più; dove si può rubare, negli ultimi secondi non si passa più */
+.mm-fine.scaduto + .mm-pulsanti { pointer-events: none; opacity: .4; }
+.mm-fine.mm-ruba-dopo.poco + .mm-pulsanti .mm-passo { pointer-events: none; opacity: .4; }
+/* ognuno per sé: le pedine da toccare */
+.mm-pulsanti.mm-chi-dice { display: flex; flex-direction: column; gap: var(--spazio-1); }
+.mm-chi-dice-titolo { margin: 0; font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
+.mm-pedine { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.mm-pedine.mm-p2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mm-pedine.mm-p3, .mm-pedine.mm-p5, .mm-pedine.mm-p6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mm-pedina-bt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 4.25rem; padding: .375rem .25rem; border: 0; border-radius: var(--r-2); background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-2)/1.15 var(--font-testi); cursor: pointer; }
+.mm-pedina-bt .pedina.avatar { flex: none; width: 2rem; height: 2rem; font-size: 1rem; }
+.mm-pedina-bt > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-pedina-bt:active { transform: scale(.96); }
+.mm-pedina-bt:focus-visible { outline: 3px solid var(--fuoco); outline-offset: 2px; }
+.mm-sotto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spazio-1); }
+.mm-sotto.mm-solo-passo { grid-template-columns: minmax(0, 1fr); }
+.mm-sotto .mm-btn { min-height: 3.25rem; font-size: var(--fs-3); }
+
+/* ---- telefono degli altri: il cartello che si legge con la coda dell'occhio ---- */
+.mm-cartello { flex: 1 1 auto; min-height: 9rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; margin: var(--spazio-1) 0; padding: var(--spazio-2); border-radius: var(--r-3); background: var(--incasso); color: var(--testo); text-align: center; }
+.mm-cartello-capo { display: grid; place-items: center; }
+.mm-cartello-capo .ico { width: 5rem; height: 5rem; }
+.mm-cartello-capo .pedina.avatar { width: 5rem; height: 5rem; font-size: 2.5rem; }
+.mm-cartello-titolo { max-width: 100%; overflow-wrap: break-word; font: var(--peso-titolo) 2.75rem/1.05 var(--font-titoli); font-synthesis: none; }
+.mm-cartello-sotto { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35em; font: var(--peso-forte) var(--fs-4)/1.3 var(--font-testi); }
+.mm-tono-indovina { background: var(--oro-400); color: var(--inchiostro-900); }
+.tel-mano .mm-svelata { flex: none; padding: var(--spazio-1) 0; gap: .375rem; }
+.tel-mano .mm-svelata-titolo { font-size: var(--fs-4); text-align: center; }
+.tel-mano .mm-era { font-size: 2.25rem; }
+.tel-mano .mm-era.mm-lunga { font-size: 1.75rem; }
+.tel-mano .mm-era.mm-lunghissima { font-size: 1.5rem; }
+.tel-mano .mm-scopri { text-align: center; }
 
 /* ---- fine ---- */
 .mm-fine-sq { align-items: center; }
@@ -94,36 +187,25 @@
 .mm-fine-mimi li { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-1); min-width: 0; }
 .mm-fine-n { flex: none; font: var(--peso-numeri) var(--fs-3)/1 var(--font-numeri); font-synthesis: none; }
 
-/* ---- computer (finestra da 900×560, senza la TV) ----
-   Prima era la fascia del telefono in cima a uno schermo vuoto. Ora il panno prende l'altezza che resta sopra la mano:
-   le due squadre con i nomi di chi c'è, punti e tempo più grandi, tutto a metà altezza; parola e pulsanti del mimo
-   stanno al centro, non larghi tutto lo schermo. Solo qui: telefono e TV non cambiano. */
+/* ---- computer (finestra da 900×560, senza la TV): il teatrino intero sopra, la mano sotto, non larga tutto lo schermo ---- */
 @media (min-width: 900px) and (min-height: 560px) {
-  .tel.gioco-mimi:not(.essenziale) .tel-tavolo { flex: 1 1 0; overflow-y: auto; }
+  .tel.gioco-mimi:not(.essenziale) .tel-tavolo { flex: 1 1 0; }
   .tel.gioco-mimi:not(.essenziale) .tel-mano { flex: none; max-height: 62%; }
-  .tel.gioco-mimi:not(.essenziale) .mm { height: 100%; align-content: center; gap: var(--spazio-2); }
-  .tel.gioco-mimi:not(.essenziale) .mm-squadra { padding: var(--spazio-2) var(--spazio-1); gap: var(--spazio-1); }
-  .tel.gioco-mimi:not(.essenziale) .mm-membri { display: flex; }
-  .tel.gioco-mimi:not(.essenziale) .mm-membri.mm-tanti { display: grid; }
+  .tel.gioco-mimi:not(.essenziale) .mm { height: 100%; padding: 2rem var(--spazio-2) var(--spazio-1); align-items: stretch; }
+  .tel.gioco-mimi:not(.essenziale) .mm-soli { grid-template-rows: minmax(0, 1fr) auto; }
+  .tel.gioco-mimi:not(.essenziale) .mm-palco { display: block; }
+  .tel.gioco-mimi:not(.essenziale) .mm-stelle { display: flex; }
+  .tel.gioco-mimi:not(.essenziale) .mm-stelle .ico { width: 1.5rem; height: 1.5rem; }
+  .tel.gioco-mimi:not(.essenziale) .mm-con-era { display: flex; }
+  .tel.gioco-mimi:not(.essenziale) .mm-squadra { flex-direction: column; background: rgba(20, 9, 20, .74); color: var(--crema-50); }
   .tel.gioco-mimi:not(.essenziale) .mm-sq-nome { font-size: var(--fs-4); }
-  .tel.gioco-mimi:not(.essenziale) .mm-punti { font-size: max(2.75rem, min(4.5rem, 9vh)); }
-  .tel.gioco-mimi:not(.essenziale) .mm-tempo { font-size: max(2.75rem, min(5rem, 10vh)); }
-  .tel.gioco-mimi:not(.essenziale) .mm-tempo.mm-fermo { font-size: max(1.75rem, min(3rem, 6vh)); }
-  .tel.gioco-mimi:not(.essenziale) .mm-chi-mima { font-size: var(--fs-4); }
+  .tel.gioco-mimi:not(.essenziale) .mm-punti { font-size: max(2.5rem, min(4.5rem, 9vh)); color: var(--oro-400); }
+  .tel.gioco-mimi:not(.essenziale) .mm-tempo { font-size: max(3rem, min(7rem, 14vh)); color: var(--crema-50); }
+  .tel.gioco-mimi:not(.essenziale) .mm-tempo.poco { color: #FF8A7A; }
+  .tel.gioco-mimi:not(.essenziale) .mm-tempo.mm-fermo { padding: .1em .4em; background: rgba(20, 9, 20, .74); font-size: max(1.75rem, min(3rem, 6vh)); color: var(--crema-50); }
+  .tel.gioco-mimi:not(.essenziale) .mm-gioc { background: rgba(20, 9, 20, .74); color: var(--crema-50); }
+  .tel.gioco-mimi:not(.essenziale) .mm-gioc-punti { color: var(--oro-400); }
+  .tel.gioco-mimi:not(.essenziale) .mm-gioc-nome { display: block; font-size: var(--fs-1); }
   .tel.gioco-mimi:not(.essenziale) > .tel-mano > * { box-sizing: border-box; width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
   .tel.gioco-mimi:not(.essenziale) .tel-mano .mm-parola { flex: none; min-height: 8rem; }
 }
-/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
-   In basso a destra la pagina della TV scrive l'impronta del mazzo: prima il tavolo dei Mimi arrivava fino in fondo al
-   panno e il riquadro degli Azzurri ci finiva sotto (per questo c'era un margine di 6,5vh). Dal 13/12 i Mimi hanno la
-   frase in basso (moment), che sta nel flusso sotto il tavolo e lo ferma sopra l'impronta: il margine non serve più. */
-.tv-tavolo div.mm { box-sizing: border-box; }
-
-/* prima del «Via»: il prossimo mimo in grande (pedina, «Mima Anna», «per i Gialli»), il turno appena finito più piccolo */
-.tv .mm-grande { flex-direction: column; gap: .3em; max-width: 100%; }
-.tv .mm-grande .pedina.avatar { width: 3.5rem; height: 3.5rem; font-size: 1.6rem; }
-.tv .mm-grande-testo { align-items: center; max-width: 100%; }
-.tv .mm-grande-nome { font-size: 3rem; line-height: 1.05; }
-.tv .mm-per { font-size: var(--fs-4); }
-.tv .mm-f-pronti .mm-ultimo-chi, .tv .mm-f-pronti .mm-ultimo .mm-pillola { font-size: var(--fs-2); }
-

@@ -1,65 +1,80 @@
-/* Tombola · solo classi .tb- della regia della TV (le regole di base della Tombola sono in apps/hub/src/partita.css e
-   tv.css). Sotto il disco i 4 numeri usciti prima (.tb-prima, solo sulla TV: ui.js la mette quando non c'è un posto),
-   in dischi color crema più piccoli, fermi; nei più vicini alla tombola la riga di chi è a un numero (.tb-manca-uno) ha
-   il filo d'oro. Niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix. Colori: solo token. */
-.tv .tb-prima { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .4em; margin: .5em 0 .2em; }
-.tv .tb-prima-parola { margin-right: .2em; font: var(--peso-forte) 1em/1 var(--font-testi); color: var(--testo-2); }
-.tv .tb-prima-n { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 2em; height: 2em; padding: 0 .25em; border-radius: var(--r-pillola);
-  background: var(--crema-50); color: var(--inchiostro-900); font: var(--peso-titolo) 1.1em/1 var(--font-titoli); font-synthesis: none; }
-.tb-vicini li.tb-manca-uno { align-items: center; box-shadow: inset 0 0 0 2px var(--oro-400); }
-.tb-vicini li.tb-manca-uno .stato-etichetta { margin: 0; }
+/* Tombola · solo classi .tb- (il gioco) e .tbs- (le scene, scene.js); le regole di base della Tombola sono in
+   apps/hub/src/partita.css e tv.css. Tre parti: 1. la carta della figura e i pezzi comuni · 2. il telefono · 3. la TV e le
+   scene. Niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix. Tempi solo dai token, keyframes
+   solo con transform e opacity, niente che si muove all'infinito. Con meno movimento tutto è fermo e si vede subito. */
 
-/* La Smorfia (opzione `smorfia`, games/tombola/smorfie.js): sotto il numero uscito la carta della figura, color crema,
-   con il disegno (figure-smorfia.js), il nome nel dialetto e l'italiano. Entra una volta (au-carta); la paura la fa
-   tremare, Natale fa nevicare sopra la carta. Sulla TV il numero si fa più piccolo e la carta prende il suo posto; sul
-   telefono la carta sta in fila accanto al numero, piccola. */
-.tb-figura { position: relative; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; overflow: hidden;
-  background: var(--crema-50); color: var(--inchiostro-900); border-radius: var(--r-carta, 14px); box-shadow: 0 .4em 1em rgba(0, 0, 0, .35);
-  text-align: center; }
-.tb-fig-disegno { display: block; width: 100%; height: auto; }
+/* ---------- 1. La carta della figura ----------
+   Sotto il numero uscito, color crema: il disegno, il nome nel dialetto e in italiano. Sempre nello stesso posto e della
+   stessa misura (.tb-carta-posto), anche quando il numero non ha nome: allora c'è il numero in lettere. */
+.tb-disco { position: relative; display: block; flex: none; }
+.tb-carta-posto { display: block; flex: none; }
+.tb-carta-posto .anima-una { display: block; height: 100%; }
+.tb-figura { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; overflow: hidden; height: 100%;
+  background: var(--crema-50); color: var(--inchiostro-900); border-radius: var(--r-carta, 14px); box-shadow: 0 .4em 1em rgba(0, 0, 0, .35); text-align: center; }
+.tb-fig-disegno { display: block; height: auto; }
 .tb-fig-nome { display: block; font: var(--peso-titolo) 1em/1.05 var(--font-titoli); font-synthesis: none; }
-.tb-fig-it { display: block; margin-top: .15em; font-size: .62em; color: var(--inchiostro-600); }
-.tb-figura.senza-disegno .tb-fig-nome { font-size: 1.35em; }
-@keyframes tb-carta { 0% { transform: scale(.3) rotate(-18deg); opacity: 0; } 65% { transform: scale(1.06) rotate(2deg); opacity: 1; } 100% { transform: rotate(-2deg); opacity: 1; } }
-@keyframes tb-trema { 0%, 100% { transform: rotate(-2deg); } 20% { transform: translate(-6px, 2px) rotate(-4deg); } 40% { transform: translate(6px, -2px) rotate(1deg); } 60% { transform: translate(-5px, 1px) rotate(-3deg); } 80% { transform: translate(4px, -1px) rotate(0); } }
-@keyframes tb-fiocco { 0% { transform: translateY(-1em); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(12em); opacity: 0; } }
-.anima-una.au-carta { display: block; }
-.anima-una.au-carta .tb-figura { transform: rotate(-2deg); -webkit-animation: tb-carta var(--dur-lungo) var(--curva-enfasi) both; animation: tb-carta var(--dur-lungo) var(--curva-enfasi) both; }
-.anima-una.au-carta .tb-figura.eff-trema { -webkit-animation: tb-carta var(--dur-lungo) var(--curva-enfasi) both, tb-trema var(--dur-ampio) var(--dur-lungo) 4; animation: tb-carta var(--dur-lungo) var(--curva-enfasi) both, tb-trema var(--dur-ampio) var(--dur-lungo) 4; }
-.tb-neve { position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; }
-.tb-neve i { position: absolute; top: 0; width: .35em; height: .35em; border-radius: 50%; background: #9FC3E8; opacity: 0;
-  -webkit-animation: tb-fiocco var(--dur-scena) linear 3; animation: tb-fiocco var(--dur-scena) linear 3; }
-.tb-neve i:nth-child(1) { left: 6%; } .tb-neve i:nth-child(2) { left: 18%; animation-delay: .4s; } .tb-neve i:nth-child(3) { left: 30%; animation-delay: 1.1s; }
-.tb-neve i:nth-child(4) { left: 42%; animation-delay: .2s; } .tb-neve i:nth-child(5) { left: 54%; animation-delay: .9s; } .tb-neve i:nth-child(6) { left: 66%; animation-delay: 1.5s; }
-.tb-neve i:nth-child(7) { left: 78%; animation-delay: .6s; } .tb-neve i:nth-child(8) { left: 90%; animation-delay: 1.3s; } .tb-neve i:nth-child(9) { left: 12%; animation-delay: 1.8s; }
-.tb-neve i:nth-child(10) { left: 48%; animation-delay: 2.1s; } .tb-neve i:nth-child(11) { left: 72%; animation-delay: 1.9s; } .tb-neve i:nth-child(12) { left: 84%; animation-delay: .1s; }
-.anima-una.vista .tb-figura { -webkit-animation: none; animation: none; }
-.anima-una.vista .tb-neve { display: none; }
-@media (prefers-reduced-motion: reduce) { .tb-figura, .tb-neve i { -webkit-animation: none !important; animation: none !important; } .tb-neve { display: none; } }
+.tb-fig-it { display: block; margin-top: .15em; color: var(--inchiostro-600); }
+.tb-muta { background: rgba(255, 253, 248, .1); color: var(--crema-50); box-shadow: inset 0 0 0 .1em rgba(255, 253, 248, .3); }
+@keyframes tb-carta { 0% { transform: scale(.3) rotate(-18deg); opacity: 0; } 65% { transform: scale(1.06) rotate(2deg); opacity: 1; } 100% { transform: rotate(-1.5deg); opacity: 1; } }
+.anima-una.au-carta .tb-figura { transform: rotate(-1.5deg); }
+.anima-una.au-carta:not(.vista) .tb-figura { animation: tb-carta var(--dur-lungo) var(--curva-enfasi) both; }
+.anima-una.au-carta .tb-muta { transform: none; }
+.tb-pedine { display: inline-flex; align-items: center; }
+.tb-altri { font: var(--peso-titolo) 1em/1 var(--font-titoli); font-synthesis: none; }
 
-/* sulla TV: il numero più piccolo, la carta grande sotto */
-.tv .tb.con-figura .tb-numero { font-size: 5.2em; }
-.tv .tb.con-figura .tb-ultimo { gap: .6em; }
-.tv .tb-figura { width: 13em; max-width: 100%; padding: .6em .8em .8em; font-size: 1.7em; }
-.tv .tb-figura .tb-fig-disegno { width: 7em; }
-.tv .tb-figura.senza-disegno { padding: 1.4em .8em; }
+/* ---------- 2. Il telefono ---------- */
+/* il numero e la carta in fila, della stessa altezza a ogni estrazione; sotto, il premio in palio e quelli già fatti */
+.tel.gioco-tombola .tb-ultimo { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 10px; }
+.tel.gioco-tombola .tb-numero { font-size: 2.6rem; }
+.tel.gioco-tombola .tb-carta-posto { flex: 1 1 0; min-width: 0; max-width: 15rem; height: 4.25rem; }
+.tel.gioco-tombola .tb-figura { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 8px; padding: 4px 10px 4px 6px; text-align: left; align-items: center; }
+.tel.gioco-tombola .tb-fig-disegno { grid-row: 1 / span 2; width: 3.4rem; }
+.tel.gioco-tombola .tb-fig-nome { align-self: end; grid-column: 2; font-size: 1.05rem; }
+.tel.gioco-tombola .tb-fig-nome.lungo { font-size: .9rem; }
+.tel.gioco-tombola .tb-fig-it { align-self: start; grid-column: 2; margin: 2px 0 0; font-size: .8125rem; line-height: 1.1; }
+.tel.gioco-tombola .tb-fig-nome:last-child { grid-row: 1 / span 2; align-self: center; }
+.tel.gioco-tombola .tb-figura.senza-disegno, .tel.gioco-tombola .tb-figura.tb-muta { grid-template-columns: minmax(0, 1fr); padding: 6px 12px; text-align: center; }
+.tel.gioco-tombola .tb-figura.senza-disegno > *, .tel.gioco-tombola .tb-figura.tb-muta > * { grid-column: 1; }
+.tel.gioco-tombola .tb-riga-premi { flex: 1 0 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
+.tel.gioco-tombola .tb-riga-premi .stato-etichetta { margin: 0; }
+.tel.gioco-tombola .tb-padroni .pedina.avatar { width: 1.6rem; height: 1.6rem; font-size: .8rem; }
+.tel.gioco-tombola .tb-padroni { position: absolute; right: -.5rem; bottom: -.5rem; }
+.tel.gioco-tombola .tb-serve.uno { font-size: 1.35em; color: var(--oro-300, #f7cf7a); }
 
-/* sul telefono: numero e carta in fila */
-.tel.gioco-tombola .tb.con-figura .tb-ultimo { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
-.tel.gioco-tombola .tb-figura { flex-direction: row; gap: 8px; padding: 6px 12px 6px 6px; font-size: 1.05rem; text-align: left; align-items: center; }
-.tel.gioco-tombola .tb-figura .tb-fig-disegno { width: 3.2rem; flex: none; }
-.tel.gioco-tombola .tb-figura.senza-disegno { padding: 10px 14px; }
-.tel.gioco-tombola .tb-figura.senza-disegno .tb-fig-nome { font-size: 1.15rem; }
-.tel.gioco-tombola .tb-a-capo { flex-basis: 100%; height: 0; }
-.tv .tb-a-capo { display: none; }
-.tel.gioco-tombola .tb-neve i { -webkit-animation-name: tb-fiocco; animation-name: tb-fiocco; }
+/* le caselle: quella che aspetti ha il bordo d'oro e respira tre volte, quella uscita aspetta il dito, il segno cade */
+.cartella .num { position: relative; }
+.tel.gioco-tombola .cartella .aspettato { border: 0; box-shadow: inset 0 0 0 3px var(--oro-spessore); }
+.tel.gioco-tombola .cartella .da-segnare { background: var(--oro-200); border-color: var(--oro-spessore); }
+@keyframes tb-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+@keyframes tb-chiama { 0% { transform: scale(.7); } 50% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes tb-cade { 0% { transform: translateY(-60%) scale(1.5); opacity: .2; } 60% { transform: translateY(4%) scale(.94); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.tel.gioco-tombola .cartella .aspettato { animation: tb-respira var(--dur-scena) var(--curva-arrivo) 3; }
+.tel.gioco-tombola .cartella .da-segnare { z-index: 1; animation: tb-chiama var(--dur-etichetta) var(--curva-enfasi) 3; }
+.tel.gioco-tombola .cartella .appena { animation: tb-cade var(--dur-lungo) var(--curva-enfasi) both; }
+/* il dito: più largo della casella (33 px su un telefono da 360), così il tocco è da almeno 44 */
+.tb-dito { position: absolute; top: -9px; right: -9px; bottom: -9px; left: -9px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+/* i segni: il numero resta leggibile sopra (contrasto almeno 4,5:1) */
+.tel.gioco-tombola .cartella .segnato { border: 0; background-color: var(--crema-200); background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
+.tel.gioco-tombola .cartella .segnato.ora { outline: 0; box-shadow: 0 0 0 2px var(--oro-spessore); }
+.tb-con-fagiolo .segnato, .tb-con-lenticchia .segnato { color: #FFFDF8; }
+.tb-con-fagiolo .segnato, .tb-s-fagiolo { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M7 27C0 15 9 3 21 4s18 10 16 20-9 13-14 11-4-5-8-5-6 1-8-3z' fill='%23A33B2A' stroke='%236E2418' stroke-width='1.6'/%3E%3Cpath d='M12 13q4-6 10-5' fill='none' stroke='%23E39A86' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.tb-con-lenticchia .segnato, .tb-s-lenticchia { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17.5' fill='%2371591F' stroke='%234A3A10' stroke-width='1.6'/%3E%3Cpath d='M8 15q5-8 14-8' fill='none' stroke='%23C9AE66' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.tb-con-mandarino .segnato, .tb-s-mandarino { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M5 12Q12 1 25 3q12 3 12 15 0 8-6 12-3 8-13 7Q5 36 3 25 2 18 5 12z' fill='%23F59A2E' stroke='%23B5600C' stroke-width='1.6'/%3E%3Cg fill='%23D97A14'%3E%3Ccircle cx='10' cy='12' r='1.2'/%3E%3Ccircle cx='30' cy='9' r='1.2'/%3E%3Ccircle cx='33' cy='22' r='1.2'/%3E%3Ccircle cx='8' cy='29' r='1.2'/%3E%3Ccircle cx='24' cy='33' r='1.2'/%3E%3C/g%3E%3C/svg%3E"); }
+.tb-con-noce .segnato, .tb-s-noce { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2c12 0 17 9 17 19S30 38 20 38 3 31 3 21 8 2 20 2z' fill='%23D6A366' stroke='%237A4E1E' stroke-width='1.8'/%3E%3Cpath d='M8 12q3 5 0 11M32 12q-3 5 0 11M13 32q7 3 14 0M14 6q6 3 12 0' fill='none' stroke='%239C6A30' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+/* il piattino: con che cosa segni; al suo posto, quando fai un premio, il grido */
+.tb-piattino { display: flex; justify-content: center; align-items: center; gap: 10px; box-sizing: border-box; min-height: 4.5rem; margin: 0 auto; padding: 6px 18px; }
+.tb-segno-scelta { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 253, 248, .1); cursor: pointer; }
+.tb-segno-scelta.scelto { background: var(--crema-50); box-shadow: 0 0 0 3px var(--oro-400); }
+.tb-segno { display: block; width: 2rem; height: 2rem; background-repeat: no-repeat; background-size: 100% 100%; }
+.tel .tb-barra-grido { min-height: 4.5rem; padding: 0; }
+.tel .tb-barra-grido .tb-grido { flex: 1 1 auto; font-size: 1.6rem; animation: tb-chiama var(--dur-etichetta) var(--curva-enfasi) 3; }
 
-/* la frase che legge chi estrae, sopra le cartelle */
-.tb-leggi { margin: 0 0 var(--spazio-1); padding: 10px 14px; border-radius: 14px; background: var(--crema-50); color: var(--inchiostro-900);
-  font: var(--peso-titolo) 1.2rem/1.2 var(--font-titoli); font-synthesis: none; text-align: center; }
-.tb-leggi span { display: block; margin-bottom: 2px; font: 600 .8rem/1.2 var(--font-testi); color: var(--inchiostro-600); }
-/* Smorfia di casa (telefono): i nomi di famiglia per qualche numero */
-.tel.gioco-tombola .tb-casa { margin: var(--spazio-2) 0 0; padding: .6em .8em; border-radius: 14px; background: rgba(255, 253, 248, .08); border: 1px solid rgba(255, 253, 248, .18); }
+/* la frase che legge chi tiene il banco, sopra le cartelle (solo senza la TV) */
+.tb-leggi { margin: 0 0 var(--spazio-1); padding: 8px 14px; border-radius: 14px; background: var(--crema-50); color: var(--inchiostro-900);
+  font: var(--peso-titolo) 1.1rem/1.2 var(--font-titoli); font-synthesis: none; text-align: center; }
+.tb-leggi span { display: block; margin-bottom: 2px; font: 600 .8125rem/1.2 var(--font-testi); color: var(--inchiostro-600); }
+/* «Il mio numero» e «Smorfia di casa»: chiusi, in fondo alle cartelle */
+.tel.gioco-tombola .tb-casa { width: 100%; max-width: 34rem; box-sizing: border-box; margin: 0 auto; padding: .6em .8em; border-radius: 14px; background: rgba(255, 253, 248, .08); border: 1px solid rgba(255, 253, 248, .18); }
 .tel.gioco-tombola .tb-casa summary { cursor: pointer; font-weight: var(--peso-titolo, 800); font-family: var(--font-titoli); padding: .2em 0; }
 .tel.gioco-tombola .tb-casa summary small { display: inline-block; min-width: 1.6em; margin-left: .3em; padding: 0 .4em; border-radius: 999px; background: var(--oro-400); color: var(--inchiostro-900); text-align: center; }
 .tel.gioco-tombola .tb-casa-nota { margin: .4em 0; font-size: .9em; opacity: .85; }
@@ -71,49 +86,190 @@
 .tel.gioco-tombola .tb-casa-riga input[type="number"] { width: 4.2em; flex: 0 0 auto; }
 .tel.gioco-tombola .tb-casa-riga input[type="text"] { flex: 1 1 auto; }
 
-/* l'arena del salotto (apps/hub/src/arene.css): sulla TV il tabellone è una tavola di legno */
-.tv.gioco-tombola.con-arena .tb-tabellone { padding: .45rem; border-radius: .9rem;
-  background: linear-gradient(135deg, #8A5520, #6B3E16 60%, #5A3416); box-shadow: inset 0 0 0 .2rem #B9803C, 0 .4rem 1rem rgba(0, 0, 0, .4); }
-
-/* TV, rivista il 19/12 (Sergio: «il tabellone è troppo piccolo; numeri grandi, l'ultimo estratto idem; i partecipanti
-   in secondo piano; poco testo»). Il tabellone prende tutto il centro, con caselle larghe e distanziate e i numeri
-   grandi; a sinistra il disco dell'ultimo numero e la carta della Smorfia; a destra, stretti, i premi con le sole
-   pedine e i tre più vicini alla tombola (pedina e numero). Il sacchetto è già nella barra («18 di 90»). */
-.tv.gioco-tombola .tb { grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) minmax(0, 9.2rem); align-items: stretch; gap: 1vw; }
+/* ---------- 3. La TV ----------
+   Rivista il 19/12 (Sergio: «il tabellone è troppo piccolo; numeri grandi, l'ultimo estratto idem; i partecipanti in
+   secondo piano; poco testo»). Il tabellone prende tutto il centro, con caselle larghe e numeri grandi; a sinistra il disco,
+   la carta e i numeri di prima; a destra i premi con le sole pedine. Il sacchetto è già nella barra («18 di 90»). */
+.tv.gioco-tombola .tb { position: relative; grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr) minmax(0, 9.4rem); align-items: stretch; gap: 1vw; }
+.tv.gioco-tombola .tb > .tb-ultimo, .tv.gioco-tombola .tb > .tb-tabellone, .tv.gioco-tombola .tb > .tb-lato { position: relative; z-index: 1; }
+/* la colonna di sinistra non si muove: disco, carta e «Prima» hanno il loro posto dal primo numero all'ultimo */
 .tv.gioco-tombola .tb-ultimo { justify-content: center; gap: .9rem; min-height: 0; }
-.tv.gioco-tombola .tb-numero { font-size: 5.6rem; }
-.tv.gioco-tombola .tb.con-figura .tb-numero { font-size: 4.4rem; }
+.tv.gioco-tombola .tb-numero { font-size: 4.9rem; }
+.tv.gioco-tombola .tb-carta-posto { width: 10.5rem; height: 11.4rem; }
+.tv.gioco-tombola .tb-figura { padding: .4rem .4rem .5rem; }
+.tv.gioco-tombola .tb-fig-disegno { width: 7rem; }
+.tv.gioco-tombola .tb-fig-nome { font-size: 1.35rem; }
+.tv.gioco-tombola .tb-fig-nome.lungo { font-size: 1.15rem; }
+.tv.gioco-tombola .tb-fig-it { font-size: 1.0667rem; }
+.tv.gioco-tombola .senza-disegno .tb-fig-nome { font-size: 1.8rem; }
+.tv.gioco-tombola .senza-disegno .tb-fig-nome.lungo { font-size: 1.5rem; }
+.tv.gioco-tombola .tb-muta .tb-fig-nome { font-size: 1.5rem; }
 .tv.gioco-tombola .tb-restano { display: none; }
-.tv.gioco-tombola .tb-figura { width: 10.5rem; padding: .4rem .5rem .55rem; font-size: 1.1rem; }
-.tv.gioco-tombola .tb-figura .tb-fig-disegno { width: 5.6em; }
-.tv.gioco-tombola .tb-fig-it { font-size: .9375rem; }
-.tv.gioco-tombola .tb-prima { margin: 0; }
-.tv.gioco-tombola .tb-tabellone { align-self: stretch; grid-template-rows: repeat(9, minmax(0, 1fr)); gap: .9vh .4vw; min-height: 0;
-  /* i colori delle caselle: come i tabelloni luminosi del bingo, i numeri da estrarre spenti e quelli usciti accesi (luce
-     calda con l'alone); l'ultimo uscito è giallo, più grande, con il bordo bianco */
+.tv.gioco-tombola .tb-prima { display: grid; grid-template-columns: repeat(2, 2.6rem); justify-content: center; align-content: start; gap: .4rem .6rem; height: 5.6rem; margin: 0; }
+.tv.gioco-tombola .tb-prima-parola { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tv.gioco-tombola .tb-prima-n { display: grid; place-items: center; box-sizing: border-box; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: rgba(255, 253, 248, .85); color: var(--inchiostro-900);
+  font: var(--peso-titolo) 1.25rem/1 var(--font-titoli); font-synthesis: none; }
+/* chi l'aveva scelto salta fuori accanto al disco, dove il cerchio lascia l'angolo libero */
+.tv.gioco-tombola .tb-padroni { position: absolute; right: -1rem; bottom: -.9rem; z-index: 2; }
+.tv.gioco-tombola .tb-padroni .pedina.avatar { width: 3.2rem; height: 3.2rem; font-size: 1.6rem; }
+.tv.gioco-tombola .tb-padroni .pedina.avatar + .pedina.avatar { margin-left: -1.2rem; }
+/* l'arena del salotto (apps/hub/src/arene.css): il tabellone è una tavola di legno; i numeri da estrarre spenti e quelli
+   usciti accesi, come i tabelloni luminosi del bingo; l'ultimo uscito è giallo, più grande, con il bordo bianco */
+.tv.gioco-tombola .tb-tabellone { align-self: stretch; grid-template-rows: repeat(9, minmax(0, 1fr)); gap: .9vh .4vw; min-height: 0; padding: .45rem; border-radius: .9rem;
+  background: linear-gradient(135deg, #8A5520, #6B3E16 60%, #5A3416); box-shadow: inset 0 0 0 .2rem #B9803C, 0 .4rem 1rem rgba(0, 0, 0, .4);
   --tb-no: rgba(20, 8, 2, .45); --tb-no-testo: #9C8062; --tb-si: #FFF3C9; --tb-si-testo: #2A1710; }
-.tv.gioco-tombola .tb-n { aspect-ratio: auto; border-radius: .5rem; font-size: 2.3rem; line-height: 1; background: var(--tb-no); color: var(--tb-no-testo); font-weight: 900; }
+.tv.gioco-tombola .tb-n { position: relative; aspect-ratio: auto; border-radius: .5rem; font-size: 2.3rem; line-height: 1; background: var(--tb-no); color: var(--tb-no-testo); font-weight: 900; }
 .tv.gioco-tombola .tb-n.uscito { background: var(--tb-si); color: var(--tb-si-testo); box-shadow: 0 0 .7rem rgba(255, 214, 110, .75), inset 0 0 .4rem rgba(255, 190, 60, .45); }
-.tv.gioco-tombola .tb-n.ultimo { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 0 0 .2rem #FFFDF6, 0 .3rem .8rem rgba(0, 0, 0, .5); position: relative; z-index: 1; }
-.tv.gioco-tombola .tb-n.ultimo { outline: none; transform: scale(1.12); }
-/* a destra: i premi con le pedine e senza nomi (dicono chi le pedine, i nomi li legge il lettore di schermo) */
-.tv.gioco-tombola .tb-lato { align-self: center; min-width: 0; }
-.tv.gioco-tombola .tb-lato h3 { margin: .3rem 0 .35rem; font-size: 1rem; color: var(--testo-2); }
-.tv.gioco-tombola .tb-premi li, .tv.gioco-tombola .tb-vicini li { padding: .3rem .5rem; gap: .4rem; }
-.tv.gioco-tombola .tb-premi li > span:first-child { font-size: .9375rem; white-space: nowrap; }
-.tv.gioco-tombola .tb-premi li.prossimo { box-shadow: inset 0 0 0 .14rem var(--oro-400); }
-.tv.gioco-tombola .tb-premi li.prossimo > .stato-etichetta { display: none; }
-.tv.gioco-tombola .tb-premi .fine-chi { gap: 0; }
-.tv.gioco-tombola .tb-premi .fine-chi .chi-riga > span:last-child,
-.tv.gioco-tombola .tb-vicini .tb-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.tv.gioco-tombola .tb-premi .fine-chi .chi-riga + .chi-riga { margin-left: -.9rem; }
-.tv.gioco-tombola .tb-premi .fine-chi { flex-wrap: nowrap; }
-.tv.gioco-tombola .tb-premi .tb-con { margin-left: .3rem; }
-.tv.gioco-tombola .tb-premi .pedina.avatar, .tv.gioco-tombola .tb-vicini .pedina.avatar { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
-.tv.gioco-tombola .tb-vicini li:nth-child(n+4) { display: none; }
-.tv.gioco-tombola .tb-vicini .tb-chi { display: inline-flex; align-items: center; }
-.tv.gioco-tombola .tb-vicini li.tb-manca-uno .stato-etichetta { white-space: nowrap; }
+.tv.gioco-tombola .tb-n.ultimo { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: 0 0 0 .2rem #FFFDF6, 0 .3rem .8rem rgba(0, 0, 0, .5); z-index: 1; outline: none; transform: scale(1.12); }
+/* il numero scelto da qualcuno: la sua pedina nell'angolo in alto a destra; un numero con il nome di casa: una casetta in
+   basso a sinistra. Le cifre restano grandi e scoperte */
+.tv.gioco-tombola .tb-mio { position: absolute; top: -.25rem; right: -.2rem; }
+.tv.gioco-tombola .tb-mio .pedina.avatar { width: 1.15rem; height: 1.15rem; font-size: .7rem; box-shadow: 0 0 0 .08rem var(--avorio); }
+.tv.gioco-tombola .tb-mio .pedina.avatar + .pedina.avatar { margin-left: -.3rem; }
+.tv.gioco-tombola .tb-mio .tb-altri { margin-left: .05rem; padding: .1rem .2rem; border-radius: 1rem; background: var(--avorio); color: var(--inchiostro-900); font-size: .75rem; }
+.tv.gioco-tombola .tb-n.di-casa::after { content: ""; position: absolute; left: .15rem; bottom: .12rem; width: .85rem; height: .85rem; background: center / 100% 100% no-repeat
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 10L10 2l9 8h-3v8H4v-8z' fill='%23E0662E' stroke='%23FFF4DC' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* a destra: i premi, larghi e alti (con una riga sola il nome e le pedine non ci stavano: in 30 uscivano dallo schermo).
+   Sopra il nome e il numero che l'ha fatto, sotto le pedine */
+.tv.gioco-tombola .tb-lato { align-self: stretch; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tv.gioco-tombola .tb-lato h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tv.gioco-tombola .tb-premi { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); gap: .5rem; }
+.tv.gioco-tombola .tb-premi li { flex-direction: column; justify-content: center; align-items: stretch; gap: .35rem; min-height: 0; padding: .3rem .7rem; }
+.tv.gioco-tombola .tb-premi li > span:first-child { display: flex; align-items: center; justify-content: space-between; font: var(--peso-forte) 1.15rem/1.1 var(--font-testi); white-space: nowrap; color: var(--testo-2); }
+.tv.gioco-tombola .tb-premi li.fatto > span:first-child { color: var(--testo); }
+.tv.gioco-tombola .tb-premi li.prossimo { background: rgba(242, 179, 61, .16); box-shadow: inset 0 0 0 .16rem var(--oro-400); }
+.tv.gioco-tombola .tb-premi li.prossimo > span:first-child { font-size: 1.4rem; font-weight: 800; color: var(--oro-300, #f7cf7a); }
+.tv.gioco-tombola .tb-premi .tb-con { margin: 0; font-size: 1.15rem; }
+.tv.gioco-tombola .tb-premi .pedina.avatar { width: 2.1rem; height: 2.1rem; font-size: 1.1rem; box-shadow: 0 0 0 .1rem var(--avorio); }
+.tv.gioco-tombola .tb-premi .pedina.avatar + .pedina.avatar { margin-left: -.35rem; }
+.tv.gioco-tombola .tb-premi .tb-altri { margin-left: .3rem; font-size: 1.15rem; }
+/* chi è a un numero dal premio in palio: la pedina arriva con un salto e si affaccia */
+@keyframes tb-affaccia { 0% { transform: translateY(60%) scale(.4); opacity: 0; } 60% { transform: translateY(-12%) scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.tv.gioco-tombola .tb-aspettano .pedina.avatar { animation: tb-affaccia var(--dur-lungo) var(--curva-enfasi) both; }
+/* il premio appena fatto, prima che lo si gridi: la riga trema d'attesa */
+@keyframes tb-attesa { 0%, 100% { transform: none; } 25% { transform: scale(1.04) rotate(-.6deg); } 75% { transform: scale(1.04) rotate(.6deg); } }
+.tv.gioco-tombola .tb-premi li.sospeso { animation: tb-attesa var(--dur-ampio) linear 7; }
+/* la fine: chi ha fatto davvero la tombola */
+.tb-fatta { margin: 0; text-align: center; font: var(--peso-forte) var(--fs-3)/1.3 var(--font-testi); color: var(--testo-2); }
+.tb-fatta + .fine-punti .tb-altri { margin-left: .3em; }
 /* sulla TV, a partita avviata, niente striscia del momento e niente impronta del mazzo in basso (Sergio, 19/12: «queste
    info non devi mostrarle»); l'impronta resta nel menu «⋯» dei telefoni e nella prova a fine partita */
 .tv.gioco-tombola .tv-momento > span:empty { display: none; }
 .tv.gioco-tombola > .tv-impronta { display: none; }
+
+/* il finale: si gioca per la tombola e a qualcuno manca un numero. La stanza si abbassa, il panariello si scuote di più */
+@keyframes tb-cala { from { opacity: 0; } to { opacity: 1; } }
+.tv.gioco-tombola .tb-buio { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none; }
+.tv.gioco-tombola .tb-buio ~ .arena::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(12, 3, 6, .62); animation: tb-cala var(--dur-scena) linear both; }
+.tv.gioco-tombola .tb-buio ~ .arena .ar-oggetto { z-index: 1; }
+.tv.gioco-tombola .tb-buio ~ .arena .ar-oggetto:not(.vista) .ar-cesto { animation-iteration-count: 3; }
+.tv.gioco-tombola .tb-buio ~ .tv-tavolo { box-shadow: inset 0 0 9rem 1rem rgba(4, 12, 9, .85); }
+
+/* ciò che resta nella stanza: la gatta accanto al panariello, la candela, la neve sulla mantovana */
+.tv.gioco-tombola .tb-stanza { position: absolute; top: 0; right: 0; left: 0; height: 4rem; z-index: -1; pointer-events: none; }
+.tel .tb-stanza { display: none; }
+.tb-resta { position: absolute; display: block; }
+.tb-resta svg { display: block; height: 100%; width: auto; overflow: visible; }
+.tb-resta-gatta { left: 15.2rem; top: .75rem; height: 3.1rem; }
+.tb-resta-candela { left: 34rem; top: .5rem; height: 3.3rem; }
+.tb-resta-neve { left: 0; right: 0; top: 0; height: 1.5rem; background: 0 0 / 7rem 100% repeat-x
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 30' preserveAspectRatio='none'%3E%3Cpath d='M0 0h140v12q-9 9-18 3-8 13-20 5-10 10-22 0-12 12-24-1-8 8-18 1-12 9-22-2-8 3-16-5z' fill='%23FFFDF8'/%3E%3Cpath d='M0 13q8 8 16 5 10 11 22 2 10 7 18-1 12 13 24 1 12 10 22 0 12 8 20-5 9 6 18-3' fill='none' stroke='%23B9D3E8' stroke-width='2'/%3E%3C/svg%3E"); }
+@keyframes tb-arriva-gatta { 0% { transform: translateX(28rem); opacity: 0; } 8% { opacity: 1; } 22% { transform: translateX(21rem) translateY(-.25rem); } 40% { transform: translateX(14rem); } 58% { transform: translateX(8rem) translateY(-.25rem); } 78% { transform: translateX(2rem); } 90% { transform: translateX(0) scale(1.08, .92); } 100% { transform: none; opacity: 1; } }
+@keyframes tb-arriva { 0% { transform: translateY(-100%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.tb-resta-gatta:not(.vista) svg { animation: tb-arriva-gatta var(--dur-scena) linear both; }
+.tb-resta-candela:not(.vista) svg { animation: tb-cala var(--dur-scena) linear both; }
+.tb-resta-neve:not(.vista) { animation: tb-arriva var(--dur-scena) var(--curva-arrivo) both; }
+
+/* ---------- 4. Le scene dei numeri famosi (scene.js) ----------
+   Lo sfondo (.tb-scena) riempie il panno e sta dietro al disco, al tabellone e ai premi. */
+.tb-scena { display: none; }
+.tv.gioco-tombola .tb-scena { position: absolute; top: -1vh; right: -1.2vw; bottom: -1.4vh; left: -1.2vw; z-index: 0; display: block; overflow: hidden; border-radius: 1.2rem; pointer-events: none; }
+.tb-scena.vista { visibility: hidden; }
+.tb-scena > span, .tb-scena > svg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.tb-scena i { position: absolute; top: 0; left: calc(var(--x) * 1%); display: block; opacity: 0; animation-delay: calc(var(--dur-scena) * var(--r)); }
+.tb-fig-disegno g, .tb-fig-disegno path, .tb-fig-disegno circle, .tb-fig-disegno ellipse { transform-box: fill-box; transform-origin: 50% 50%; }
+.tbs-detto { font: 800 19px/1 var(--font-titoli); fill: var(--inchiostro-900); }
+@keyframes tbs-vaevieni { 0%, 100% { opacity: 0; } 12%, 82% { opacity: 1; } }
+@keyframes tbs-trema { 0%, 100% { transform: none; } 10%, 50%, 90% { transform: translate(-.25rem, .1rem) rotate(-.3deg); } 30%, 70% { transform: translate(.25rem, -.1rem) rotate(.3deg); } }
+@keyframes tbs-spento { 0%, 100% { opacity: 1; } 12%, 78% { opacity: .16; } }
+@keyframes tbs-salto { 0%, 100% { transform: none; } 50% { transform: translateY(-14%); } }
+@keyframes tbs-dondola { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+@keyframes tbs-accendi { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: none; opacity: 1; } }
+
+/* 90 · la paura: si spegne tutto, resta acceso solo il disco */
+.tbs-notte { background: #060302; opacity: 0; animation: tbs-vaevieni var(--dur-scena) linear both; }
+.tbs-notte.tbs-lieve { background: rgba(6, 3, 2, .6); }
+.tbs-paura:not(.vista) ~ .tb-tabellone { animation: tbs-trema var(--dur-lungo) linear 2, tbs-spento var(--dur-scena) linear both; }
+.tbs-paura:not(.vista) ~ .tb-lato { animation: tbs-spento var(--dur-scena) linear both; }
+.anima-una:not(.vista) .tbs-paura .tbs-capelli { transform-origin: 50% 100%; animation: tbs-accendi var(--dur-lungo) var(--curva-enfasi) 2; }
+.anima-una:not(.vista) .tbs-paura .tbs-occhi { animation: tbs-accendi var(--dur-lungo) var(--curva-enfasi) both; }
+.anima-una:not(.vista) .tbs-paura .tbs-bocca, .anima-una:not(.vista) .tbs-fantasma .tbs-bocca { animation: tbs-salto var(--dur-ampio) linear 5; }
+.anima-una.au-carta:not(.vista) .tbs-carta-paura { animation: tb-carta var(--dur-lungo) var(--curva-enfasi) both, tbs-trema var(--dur-ampio) var(--dur-lungo) linear 4; }
+/* 25 · Natale: nevica sul panno, si accendono le palline */
+@keyframes tbs-fiocca { 0% { transform: translate(0, -2rem); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(1rem, 16rem); } 100% { transform: translate(-.4rem, 34rem); opacity: .9; } }
+.tbs-neve i { width: calc(.5rem + var(--g) * .14rem); height: calc(.5rem + var(--g) * .14rem); border-radius: 50%; background: #FFFDF8; animation-name: tbs-fiocca; animation-duration: var(--dur-scena); animation-timing-function: linear; animation-fill-mode: both; }
+.anima-una:not(.vista) .tbs-luce { animation: tbs-accendi var(--dur-lungo) var(--curva-enfasi) both; }
+.anima-una:not(.vista) .tbs-2 { animation-delay: var(--dur-base); } .anima-una:not(.vista) .tbs-3 { animation-delay: var(--dur-ampio); }
+.anima-una:not(.vista) .tbs-4 { animation-delay: var(--dur-lungo); } .anima-una:not(.vista) .tbs-5 { animation-delay: calc(var(--dur-lungo) + var(--dur-base)); }
+/* 47 · la candela: buio, poi la fiamma e la luce calda */
+.tbs-lume { background: radial-gradient(circle at 11% 52%, rgba(255, 210, 110, .75), rgba(255, 190, 80, 0) 34%); opacity: 0; animation: tbs-vaevieni var(--dur-scena) linear both; }
+.tbs-lume.tbs-rosso { background: radial-gradient(circle at 11% 30%, rgba(232, 60, 40, .8), rgba(232, 60, 40, 0) 34%); }
+.tbs-alone { opacity: .55; }
+.anima-una:not(.vista) .tbs-fiamma { transform-origin: 50% 100%; animation: tbs-accendi var(--dur-lungo) var(--dur-lungo) var(--curva-enfasi) both; }
+.anima-una:not(.vista) .tbs-alone { animation: tbs-vaevieni var(--dur-scena) linear 1; }
+/* 48 · il fantasmino sbuca dal basso della carta e dice il numero di prima */
+@keyframes tbs-sbuca { 0%, 15% { transform: translateY(105%); } 45% { transform: translateY(-8%); } 60%, 100% { transform: none; } }
+.anima-una:not(.vista) .tbs-sbuca { animation: tbs-sbuca var(--dur-scena) var(--curva-arrivo) both; }
+.anima-una:not(.vista) .tbs-fumetto { transform-origin: 0 100%; animation: tbs-accendi var(--dur-lungo) var(--dur-etichetta) var(--curva-enfasi) both; }
+/* 77 · i diavoletti prendono il disco da sotto, lo portano fuori e lo riportano */
+.tbs-diavoli { display: none; }
+.tv .tbs-diavoli { position: absolute; right: -.6rem; bottom: -1.3rem; left: -.6rem; display: flex; justify-content: space-between; opacity: 0; }
+.tbs-diavoli svg { width: 3.6rem; height: auto; }
+@keyframes tbs-porta { 0%, 20% { transform: none; } 26% { transform: translateY(-.4rem) rotate(-3deg); } 32% { transform: translateX(-3rem) rotate(3deg); } 48%, 56% { transform: translateX(-16rem); } 74% { transform: translateX(-3rem) rotate(-3deg); } 82%, 100% { transform: none; } }
+.tbs-diavoletti:not(.vista) ~ .tb-ultimo .tb-disco { animation: tbs-porta var(--dur-scena) var(--curva-arrivo) both; }
+.tbs-diavoletti:not(.vista) ~ .tb-ultimo .tbs-diavoli { animation: tbs-vaevieni var(--dur-scena) linear both; }
+.anima-una:not(.vista) .tbs-salta { animation: tbs-salto var(--dur-lungo) var(--curva-arrivo) 4; }
+/* 3 · la gatta muove la coda e la testa, poi va a sedersi accanto al panariello */
+.anima-una:not(.vista) .tbs-gatta .tbs-coda { transform-origin: 0 100%; animation: tbs-dondola var(--dur-lungo) linear 4; }
+.anima-una:not(.vista) .tbs-gatta .tbs-testa { transform-origin: 50% 90%; animation: tbs-dondola var(--dur-etichetta) var(--curva-arrivo) 1; }
+/* 75 · si apre la tenda e Pulcinella fa capolino */
+@keyframes tbs-apre-sx { 0%, 12% { transform: translateX(88%); } 100% { transform: none; } }
+@keyframes tbs-apre-dx { 0%, 12% { transform: translateX(-88%); } 100% { transform: none; } }
+@keyframes tbs-capolino { 0%, 30% { transform: translateY(50%); } 55% { transform: translateY(-3%) rotate(-6deg); } 75% { transform: rotate(6deg); } 100% { transform: none; } }
+.anima-una:not(.vista) .tbs-tenda-sx { animation: tbs-apre-sx var(--dur-etichetta) var(--curva-arrivo) both; }
+.anima-una:not(.vista) .tbs-tenda-dx { animation: tbs-apre-dx var(--dur-etichetta) var(--curva-arrivo) both; }
+.anima-una:not(.vista) .tbs-capolino { transform-origin: 50% 100%; animation: tbs-capolino var(--dur-scena) var(--curva-arrivo) both; }
+/* 19 · la risata: le caselle accese fanno l'onda, da sinistra a destra */
+@keyframes tbs-onda { 0%, 100% { transform: none; } 45% { transform: translateY(-.55rem) rotate(-3deg); } }
+.tbs-risata:not(.vista) ~ .tb-tabellone .tb-n.uscito:not(.ultimo) { animation: tbs-onda var(--dur-lungo) var(--curva-arrivo) 2; }
+.tbs-risata:not(.vista) ~ .tb-tabellone .tb-n:nth-child(10n+3), .tbs-risata:not(.vista) ~ .tb-tabellone .tb-n:nth-child(10n+4) { animation-delay: var(--dur-rapido); }
+.tbs-risata:not(.vista) ~ .tb-tabellone .tb-n:nth-child(10n+5), .tbs-risata:not(.vista) ~ .tb-tabellone .tb-n:nth-child(10n+6) { animation-delay: var(--dur-base); }
+.tbs-risata:not(.vista) ~ .tb-tabellone .tb-n:nth-child(10n+7), .tbs-risata:not(.vista) ~ .tb-tabellone .tb-n:nth-child(10n+8) { animation-delay: var(--dur-ampio); }
+.tbs-risata:not(.vista) ~ .tb-tabellone .tb-n:nth-child(10n+9), .tbs-risata:not(.vista) ~ .tb-tabellone .tb-n:nth-child(10n) { animation-delay: var(--dur-lungo); }
+.anima-una:not(.vista) .tbs-ride { animation: tbs-dondola var(--dur-ampio) linear 6; }
+/* 20 · la festa: coriandoli sul panno */
+@keyframes tbs-coriandolo { 0% { transform: translate(0, -2rem) rotate(0); opacity: 0; } 8% { opacity: 1; } 50% { transform: translate(1.6rem, 15rem) rotate(320deg); } 100% { transform: translate(-.6rem, 33rem) rotate(760deg); opacity: 1; } }
+.tbs-coriandoli i { width: .5rem; height: .85rem; border-radius: .12rem; background: var(--giocatore-1); animation-name: tbs-coriandolo; animation-duration: var(--dur-scena); animation-timing-function: linear; animation-fill-mode: both; }
+.tbs-coriandoli i:nth-child(4n+1) { background: var(--giocatore-2); } .tbs-coriandoli i:nth-child(4n+2) { background: var(--giocatore-3); } .tbs-coriandoli i:nth-child(4n+3) { background: var(--giocatore-4); }
+.anima-una:not(.vista) .tbs-cono { animation: tbs-dondola var(--dur-ampio) linear 4; }
+.anima-una:not(.vista) .tbs-scoppio { transform-origin: 0 100%; animation: tbs-accendi var(--dur-lungo) var(--curva-enfasi) 3; }
+/* 32 · il capitone scivola in basso da una parte all'altra, sotto la tavola di legno */
+@keyframes tbs-scivola { 0% { transform: translateX(-15rem); } 25% { transform: translateX(2rem) translateY(-.3rem); } 50% { transform: translateX(22rem); } 75% { transform: translateX(42rem) translateY(-.3rem); } 100% { transform: translateX(66rem); } }
+.tb-scena > .tbs-capitone-lungo { top: auto; right: auto; bottom: .6rem; width: 13rem; height: 3.6rem; animation: tbs-scivola var(--dur-scena) linear both; }
+.anima-una:not(.vista) .tbs-guizza { animation: tbs-dondola var(--dur-ampio) linear 6; }
+/* 42 · la pausa caffè: il fumo sale dalla tazzina */
+@keyframes tbs-fuma { 0% { transform: translateY(35%); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-20%); opacity: 0; } }
+.anima-una:not(.vista) .tbs-fumo path { animation: tbs-fuma var(--dur-etichetta) linear 3; }
+/* 83 · il maltempo: un lampo e la pioggia */
+@keyframes tbs-piove { 0% { transform: translate(0, -5rem) rotate(12deg); opacity: 0; } 10%, 90% { opacity: .85; } 100% { transform: translate(-6rem, 34rem) rotate(12deg); opacity: 0; } }
+@keyframes tbs-lampeggia { 0%, 14%, 22%, 34%, 100% { opacity: 0; } 17%, 27% { opacity: .85; } }
+@keyframes tbs-goccia { 0% { transform: translateY(-60%); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(70%); opacity: 0; } }
+.tbs-acqua i { width: .16rem; height: 3.4rem; border-radius: .2rem; background: #A9CBE4; animation-name: tbs-piove; animation-duration: var(--dur-lungo); animation-timing-function: linear; animation-iteration-count: 3; }
+.tbs-lampi { background: #FFF6D8; opacity: 0; animation: tbs-lampeggia var(--dur-scena) linear both; }
+.anima-una:not(.vista) .tbs-gocce path { animation: tbs-goccia var(--dur-lungo) linear 4; }
+.anima-una:not(.vista) .tbs-lampo { animation: tbs-accendi var(--dur-ampio) var(--curva-enfasi) 3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-scena { visibility: hidden; }
+  .tb-figura, .tb-figura *, .tb-disco, .tbs-diavoli, .tb-resta, .tb-resta svg, .tb-lato, .tb-tabellone, .tb-n, .cartella .num, .tb-grido, .tb-premi li, .tb-aspettano .pedina, .tb-buio ~ .arena::after { animation: none !important; }
+}

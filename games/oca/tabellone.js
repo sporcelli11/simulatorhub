@@ -4,9 +4,8 @@
 // immagine (data:), così la TV lo disegna una volta e poi muove soltanto le pedine. I numeri e «Via» non sono qui,
 // perché un'immagine non può usare i caratteri della pagina: li scrive ui.js sopra.
 // I disegni delle caselle servono anche alla strada del telefono (ui.js): sono centrati sullo zero, alti circa 100.
-import { CASELLE } from './rules.js';
 
-const INK = '#1d2320', NEVE = '#ffffff', LEGNO = '#8a5a34', PIETRA = '#cfc6b8', ROSSO = '#c8362b', ORO = '#f2b33d', VERDE = '#2f7a4e', VERDE_S = '#1f5a3a';
+const INK = '#1d2320', NEVE = '#ffffff', LEGNO = '#8a5a34', PIETRA = '#cfc6b8', ROSSO = '#c8362b', ORO = '#f2b33d', VERDE = '#2f7a4e';
 const tratto = (w) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const T = tratto(2.6);
 const punto = (x, y, r = 3.6, f = INK) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
@@ -42,11 +41,15 @@ export const DISEGNI = Object.freeze({
     <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6V38M0 16H28M3 25H25M14 38L6 48M14 38L23 48M28 14L46 2L56 -22M0 14L-10 30" stroke="${INK}" stroke-width="10"/><path d="M14 6V38M0 16H28M3 25H25M14 38L6 48M14 38L23 48M28 14L46 2L56 -22M56 -22L50 -30M56 -22L58 -33M56 -22L65 -29M0 14L-10 30" stroke="#fffdf4" stroke-width="5"/></g>
     <path d="M14 -34C-4 -34 -10 -22 -8 -11C-7 -5 -3 -3 -1 -1V8H29V-1C31 -3 35 -5 36 -11C38 -22 32 -34 14 -34Z" fill="#fffdf4" ${T}/><ellipse cx="5" cy="-13" rx="5.4" ry="6.6" fill="${INK}"/><ellipse cx="23" cy="-13" rx="5.4" ry="6.6" fill="${INK}"/>${punto(7, -15, 1.8, '#fff')}${punto(25, -15, 1.8, '#fff')}<path d="M4 0Q14 7 24 0M9 1V5M14 3V7M19 1V5" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M-9 -24Q-4 -52 22 -50Q40 -48 44 -32Q36 -40 30 -36L36 -24Z" fill="${ROSSO}" ${T}/><path d="M-10 -22Q14 -34 37 -22" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M-10 -22Q14 -34 37 -22" fill="none" stroke="#fff" stroke-width="8.4" stroke-linecap="round"/><circle cx="45" cy="-29" r="6" fill="#fff" ${tratto(2.2)}/>`,
+  arrivo: `<path d="M-6 44V32H6V44Z" fill="${LEGNO}" ${T}/><path d="M0 -38L22 -12H12L32 12H20L42 36H-42L-20 12H-32L-12 -12H-22Z" fill="${VERDE}" ${T}/><path d="M0 -38L22 -12Q12 -18 3 -12Q-8 -7 -22 -12ZM32 12Q20 4 8 11Q-4 17 -16 9Q-24 8 -32 12L-17 -6Q0 1 17 -6Z" fill="#fff"/>${[[-20, 27, ROSSO], [2, 24, ORO], [22, 27, '#8cc4ff'], [-4, 2, ROSSO]].map(([a, b, c]) => `<circle cx="${a}" cy="${b}" r="5" fill="${c}" ${tratto(2)}/>`).join('')}<path d="M0 -58L6 -45L20 -44L9 -35L13 -21L0 -29L-13 -21L-9 -35L-20 -44L-6 -45Z" fill="${ORO}" ${T}/>`,
+  scambio: `<path d="M-38 -8Q-34 -36 0 -36H18V-50L46 -26L18 -2V-16H0Q-14 -16 -18 -8Z" fill="${ORO}" ${T}/><path d="M38 8Q34 36 0 36H-18V50L-46 26L-18 2V16H0Q14 16 18 8Z" fill="#8cc4ff" ${T}/>`,
+  indietro: `<path d="M44 34H4Q-20 34 -20 8V-4H-40L-8 -44L24 -4H4V8Q4 12 8 12H44Z" transform="rotate(-90)" fill="#8cc4ff" ${T}/>`,
+  via: `<path d="M-30 44V-24H30V44H15V6Q15 -8 0 -8Q-15 -8 -15 6V44Z" fill="#d9b48a" ${T}/><path d="M-35 -22V-40H-22V-31H-8V-40H8V-31H22V-40H35V-22Z" fill="#e6c59d" ${T}/><path d="M-35 -40H-22M-8 -40H8M22 -40H35" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`,
   dadi26: dadino(6, -18, 12, -10, 46) + dadino(3, 22, -12, 12, 46),
   dadi53: dadino(5, -18, 12, -10, 46) + dadino(4, 22, -12, 12, 46),
 });
 /** La tinta della pietra di ogni casella (le oche verdi, le altre ognuna la sua). */
-export const TINTE = Object.freeze({ oca: '#1e7462', ponte: '#bfe0f0', locanda: '#ffdc8f', pozzo: '#b7cde0', labirinto: '#cfe6bd', prigione: '#d9d3e6', scheletro: '#6a5490', dadi: '#ffb3a3', arrivo: '#ffe3a3' });
+export const TINTE = Object.freeze({ oca: '#1e7462', ponte: '#bfe0f0', locanda: '#ffdc8f', pozzo: '#b7cde0', labirinto: '#cfe6bd', prigione: '#d9d3e6', scheletro: '#6a5490', dadi: '#ffb3a3', arrivo: '#ffd27a', via: '#e9d3b0' });
 /** Il numero è chiaro sulle pietre scure. */
 export const CHIARO = Object.freeze(['oca', 'scheletro']);
 export const disegnoDi = (n, tipo) => (tipo === 'dadi' ? DISEGNI[`dadi${n}`] : DISEGNI[tipo]) || '';
@@ -83,32 +86,40 @@ const canne = (x, y, k = 1) => posa(x, y, k, `<path d="M-10 0Q-12 -20 -18 -34M0 
 const borgo = (x, y, k) => posa(x, y, k, `<path d="M-44 0V-62H-16V0Z" fill="#e8dcc6" ${T}/><path d="M-36 -42V-52Q-30 -60 -24 -52V-42Z" fill="#26313c" ${tratto(2)}/><path d="M-49 -61L-30 -90L-11 -61Z" fill="#a5452f" ${T}/><path d="M-42 -71L-30 -90L-18 -71Q-24 -67 -29 -72Q-36 -67 -42 -71Z" fill="#fff"/><circle cx="-30" cy="-25" r="7.5" fill="#fff" ${tratto(2)}/><path d="M-30 -30V-25L-26 -23" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>${casa(-14, 0, 40, 26, '#f0b98a')}${casa(32, 0, 38, 20, '#f6d79a', { tetto: '#8f3f2c' })}`);
 const porta = (x, y, k) => posa(x, y, k, `<path d="M-40 62V-34H40V62H20V8Q20 -10 0 -10Q-20 -10 -20 8V62Z" fill="#d9b48a" ${T}/><path d="M-46 -32V-52H-30V-42H-12V-52H12V-42H30V-52H46V-32Z" fill="#e6c59d" ${T}/><path d="M-46 -52H-30M-12 -52H12M30 -52H46" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`);
 
+const tinta = (cs, col) => `<path d="${cs.map((c) => c.forma).join('')}" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>`;
+/** Quanto è grande il disegno di ogni casella rispetto alla pista (la strada stretta del telefono li vuole più piccoli). */
+const MISURE = { larga: { oca: .86, ponte: .98, scheletro: 1, labirinto: .98, locanda: 1.02, dadi: .92 }, alta: { oca: .82, ponte: .9, scheletro: .8, labirinto: .92, dadi: .92 },
+  davanti: { oca: .84, ponte: .84, scheletro: .84, labirinto: .88, locanda: .98, pozzo: .96, prigione: .96, dadi: .88, arrivo: .8, via: .9 } };
+/** La pista con le sue pietre: la neve ai lati, il fondo, le caselle, il verso di marcia. */
+function pista(f, caselle){
+  const k = f.alta / 112, chiare = caselle.filter((c) => !c.tipo), speciali = Object.keys(TINTE).map((t) => [t, caselle.filter((c) => c.tipo === t)]).filter(([, cs]) => cs.length);
+  return `<path d="${f.asse}" fill="none" stroke="#a5bfd4" stroke-width="${f.alta + 18 * k}" stroke-linejoin="round" transform="translate(0 ${5 * k})"/><path d="${f.asse}" fill="none" stroke="#fff" stroke-width="${f.alta + 14 * k}" stroke-linejoin="round"/><path d="${f.asse}" fill="none" stroke="#5d4a3e" stroke-width="${f.alta + 2 * k}" stroke-linejoin="round"/>
+    ${tinta(chiare.filter((c) => c.n % 2), '#faf5ea')}${tinta(chiare.filter((c) => !(c.n % 2)), '#efe3cb')}${speciali.map(([t, cs]) => tinta(cs, TINTE[t])).join('')}
+    <g fill="none" stroke="#cdbb98" stroke-width="${tr(5 * k)}" stroke-linecap="round" stroke-linejoin="round">${chiare.map(verso).join('')}</g>`;
+}
+const tr = (x) => Math.round(x * 100) / 100;
+const figure = (f, caselle) => caselle.filter((c) => c.tipo).map((c) => posa(c.dis.x, c.dis.y, f.alta / 112 * (MISURE[f.nome][c.tipo] || 1), disegnoDi(c.n, c.tipo), c.tipo === 'oca' || c.tipo === 'scheletro' ? c.dis.verso : 1)).join('');
+/** La strada davanti a una pedina (strada.js, davanti): la pista e i disegni, da mettere in un SVG con le sue misure. */
+export const trattoSVG = (f) => pista(f, f.caselle) + figure(f, f.caselle);
+
 /** Il tabellone intero di una forma della strada (strada.js), in un SVG con le sue misure. */
 export function tabelloneSVG(f){
-  const pietre = f.caselle.slice(1, 63);
-  const chiare = pietre.filter((c) => !c.tipo);
-  const tinta = (cs, col) => `<path d="${cs.map((c) => c.forma).join('')}" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>`;
-  const speciali = Object.keys(TINTE).map((t) => [t, pietre.filter((c) => c.tipo === t)]).filter(([, cs]) => cs.length);
-  const larga = f.nome === 'larga', k = f.alta / 112;
-  const siepe = (l, col, w, da, a) => { const out = []; for (let s = da; s < a; s += 21 * k){ const p = f.punto(s, l); out.push(`M${p.x} ${p.y}h.01`); } return `<path d="${out.join('')}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`; };
+  const pietre = f.caselle.slice(1), larga = f.nome === 'larga', k = f.alta / 112;
+  const siepe = (l, col, w, da, a) => { const out = []; for (let s = da; s < a; s += 21 * k){ const p = f.punto(s, l); out.push(`M${p.x} ${p.y}h.01`); } return `<path d="${out.join('')}" stroke="${col}" stroke-width="${tr(w)}" stroke-linecap="round"/>`; };
   // la siepe sta fra un giro e l'altro, sul bordo interno della strada finché dentro c'è un altro giro
   const lato = -(f.passo / 2), [sDa, sA] = f.siepe;
-  const misure = larga ? { oca: .86, ponte: .98, scheletro: 1, labirinto: .98, locanda: 1.02, dadi: .92 } : { oca: .82, ponte: .9, scheletro: .8, labirinto: .92, dadi: .92 };
-  const disegni = pietre.filter((c) => c.tipo).map((c) => posa(c.dis.x, c.dis.y, k * (misure[c.tipo] || 1), disegnoDi(c.n, c.tipo), c.tipo === 'oca' || c.tipo === 'scheletro' ? c.dis.verso : 1)).join('');
   const fondo = larga
     ? `${monti(110, 92, .86)}${abete(38, 128, .8)}${abete(74, 104, .6)}${monti(1706, 96, .84)}${abete(1768, 138, .84)}${abete(1730, 112, .6)}${abete(1712, 752, .74)}${pupazzo(1758, 772, .78)}`
     : `${monti(58, 60, .5)}${abete(26, 84, .5)}${monti(664, 58, .5)}${abete(694, 84, .5)}${abete(640, 872, .5)}${pupazzo(684, 886, .52)}`;
   const mezzo = larga
-    ? `${laghetto(520, 280, 1530, 516)}${canne(548, 512, .9)}${canne(1502, 306, .8)}${abete(486, 316, .72)}${abete(456, 298, .5)}${abete(470, 536, .8)}${abete(500, 540, .55)}${posa(1452, 442, .66, DISEGNI.oca, -1)}${posa(1376, 474, .5, DISEGNI.oca, 1)}`
+    ? `${laghetto(520, 280, 1530, 516)}${canne(548, 512, .9)}${canne(1502, 306, .8)}${abete(486, 316, .72)}${abete(456, 298, .5)}${abete(470, 536, .8)}${abete(500, 540, .55)}${posa(1466, 470, .6, DISEGNI.oca, -1)}`
     : `${abete(236, 618, .8)}${abete(268, 626, .55)}${abete(414, 620, .72)}${pupazzo(330, 622, .62)}`;
+  const v0 = f.via[0], v7 = f.via[7];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f.W} ${f.H}" width="${f.W}" height="${f.H}"><defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3d9ea"/><stop offset=".45" stop-color="#e3eef6"/><stop offset="1" stop-color="#d3e3ef"/></linearGradient></defs>
-    <rect width="${f.W}" height="${f.H}" rx="${36 * k}" fill="url(#c)"/>
-    ${fondo}
-    <path d="${f.asse}" fill="none" stroke="#a5bfd4" stroke-width="${f.alta + 18 * k}" stroke-linecap="butt" stroke-linejoin="round" transform="translate(0 ${5 * k})"/><path d="${f.asse}" fill="none" stroke="#fff" stroke-width="${f.alta + 14 * k}" stroke-linejoin="round"/><path d="${f.asse}" fill="none" stroke="#5d4a3e" stroke-width="${f.alta + 2 * k}" stroke-linejoin="round"/>
-    <rect x="${f.via[0].x - f.ped * .62}" y="${f.via[0].y - f.ped * .62}" width="${f.inizio - f.via[0].x + f.ped * .62}" height="${f.via[7].y - f.via[0].y + f.ped * 1.24}" rx="${16 * k}" fill="#e9d3b0" stroke="#5d4a3e" stroke-width="${5 * k}"/>
-    ${siepe(lato, INK, 17 * k, sDa, sA)}${siepe(lato, VERDE, 12.5 * k, sDa, sA)}<g transform="translate(${-1.5 * k} ${-3 * k})">${siepe(lato, NEVE, 6 * k, sDa, sA)}</g>
-    ${tinta(chiare.filter((c) => c.n % 2), '#faf5ea')}${tinta(chiare.filter((c) => !(c.n % 2)), '#efe3cb')}${speciali.map(([t, cs]) => tinta(cs, TINTE[t])).join('')}${tinta([f.caselle[63]], '#ffd27a')}
-    <g fill="none" stroke="#cdbb98" stroke-width="${5 * k}" stroke-linecap="round" stroke-linejoin="round">${chiare.map(verso).join('')}</g>${mezzo}${giardino(f.giardino)}${disegni}${larga ? borgo(50, 663, .8) : borgo(34, 796, .56)}${larga ? porta(290, 726, .94) : porta(226, 846, .72)}</svg>`;
+    <rect width="${f.W}" height="${f.H}" rx="${tr(36 * k)}" fill="url(#c)"/>${fondo}${pista(f, pietre)}
+    <rect x="${tr(v0.x - f.ped * .62)}" y="${tr(v0.y - f.ped * .62)}" width="${tr(f.inizio - v0.x + f.ped * .62)}" height="${tr(v7.y - v0.y + f.ped * 1.24)}" rx="${tr(16 * k)}" fill="#e9d3b0" stroke="#5d4a3e" stroke-width="${tr(5 * k)}"/>
+    ${siepe(lato, INK, 17 * k, sDa, sA)}${siepe(lato, VERDE, 12.5 * k, sDa, sA)}<g transform="translate(${tr(-1.5 * k)} ${tr(-3 * k)})">${siepe(lato, NEVE, 6 * k, sDa, sA)}</g>
+    ${mezzo}${giardino(f.giardino)}${figure(f, pietre.slice(0, 62))}${larga ? borgo(50, 663, .8) : borgo(34, 796, .56)}${larga ? porta(290, 726, .94) : porta(226, 846, .72)}</svg>`;
 }
 /** Lo stesso, come indirizzo di un'immagine. Si prepara una volta sola per forma. */
 const pronte = new Map();
@@ -116,4 +127,3 @@ export function tabelloneURL(f){
   if (!pronte.has(f.nome)) pronte.set(f.nome, `data:image/svg+xml,${encodeURIComponent(tabelloneSVG(f).replace(/\s*\n\s*/g, '')).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%2C/g, ',')}`);
   return pronte.get(f.nome);
 }
-export const eSpeciale = (n) => !!CASELLE[n];

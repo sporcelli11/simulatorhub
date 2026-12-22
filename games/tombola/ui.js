@@ -89,7 +89,7 @@ function cartaFigura(st){
   const it = x.casa || x.it.toLowerCase() === x.dial.replace(/^[’']/, '').toLowerCase() ? '' : `<span class="tb-fig-it" aria-hidden="true">${esc(x.it)}</span>`;
   const lungo = x.dial.length > 15 ? ' lungo' : '';
   const voce = `${v.indovina != null ? '' : `${n}: `}${esc(x.dial)}${it ? `, ${esc(x.it)}` : ''}`;
-  return `<span class="tb-carta-posto">${unaVolta(`<span class="tb-figura${disegno ? '' : ' senza-disegno'}${sc ? ` ts-carta-${sc}` : ''}" role="img" aria-label="${voce}">${disegno}<b class="tb-fig-nome${lungo}" aria-hidden="true">${esc(x.dial)}</b>${it}</span>`, `tb-fig-${giro(v)}`, { classe: 'au-carta' })}</span>`;
+  return `<span class="tb-carta-posto">${unaVolta(`<span class="tb-figura${disegno ? '' : ' senza-disegno'}${sc ? ` tbs-carta-${sc}` : ''}" role="img" aria-label="${voce}">${disegno}<b class="tb-fig-nome${lungo}" aria-hidden="true">${esc(x.dial)}</b>${it}</span>`, `tb-fig-${giro(v)}`, { classe: 'au-carta' })}</span>`;
 }
 /** I 4 numeri usciti prima di quello nel disco, dal più recente (solo sulla TV: chi si è distratto vede che cosa è
  *  uscito prima). Prima del secondo numero non c'è. */
@@ -248,7 +248,7 @@ export default {
     // lo sfondo della scena sta per primo e dietro: chi lo segue (tabellone, disco) si muove con lui (style.css)
     const sc = tv ? scenaOra(st) : null, padroni = v.indovina == null && v.last != null ? padroniDi(v, v.last) : [];
     const disco = `<span class="tb-numero">${v.indovina != null ? unaVolta('?', `tb-n-${giro(v)}-chi`, { classe: 'au-palla' }) : v.last == null ? '·' : unaVolta(String(v.last), `tb-n-${v.last}`, { classe: 'au-palla' })}</span>`;
-    return `<div class="tb">${sc ? unaVolta(sfondoScena(sc), `tb-sc-${giro(v)}`, { classe: `tb-scena ts-${sc}` }) : ''}
+    return `<div class="tb">${sc ? unaVolta(sfondoScena(sc), `tb-sc-${giro(v)}`, { classe: `tb-scena tbs-${sc}` }) : ''}
       <div class="tb-ultimo" data-evita><span class="tb-disco">${sc === 'diavoletti' ? DIAVOLI : ''}${disco}${padroni.length ? unaVolta(pedine(st, padroni, 3), `tb-padroni-${v.last}`, { classe: 'tb-padroni au-salta' }) : ''}</span>${cartaFigura(st)}${tv ? prima(v) : ''}<span class="tb-restano">${v.left} nel sacchetto</span>${inPalio}${premioOra}</div>
       <div class="tb-tabellone" data-evita role="img" aria-label="Tabellone: ${v.drawn.length} ${v.drawn.length === 1 ? 'numero uscito' : 'numeri usciti'}">${cells}</div>
       <div class="tb-lato"><h3>Premi</h3><ul class="tb-premi">${prizes}</ul></div>

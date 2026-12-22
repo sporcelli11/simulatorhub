@@ -38,7 +38,7 @@ const TANTI = 7, FOLLA = 11;
 /** Sotto questi secondi il tempo si accende. */
 export const POCO = 5;
 /** Quante pedine al più su una risposta (poi «+5»); quanti nella classifica breve della scoperta. */
-export const PEDINE = 8, PEDINE_TEL = 4, PRIMI = 4;
+export const PEDINE = 6, PEDINE_TEL = 4, PRIMI = 4;
 /** La TV è collegata: la scoperta si guarda lì. */
 const conTv = (st) => (st.table?.tv || 0) > 0;
 /** Chi ha risposto giusto (a domanda chiusa). */

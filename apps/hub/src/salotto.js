@@ -11,7 +11,7 @@ import { giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
-import { classiche, predefinite, scelteBase, TEMPO_NOMI } from './regole.js';
+import { regoleRitoccate, rigaRegolamento, scelteBase, TEMPO_NOMI } from './regole.js';
 import { cartaGioco } from './menu.js';
 import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo, coloreMembro, dentroPedina, sezioneHTML } from './dati.js';
 export { sezioneHTML };
@@ -261,7 +261,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro: controChie
   // l'elenco di chi c'è (scelta D3) sta al posto dell'ovale; nei giochi a coppie in quattro resta l'ovale con «Noi» e «Loro»
   const elenco = coppie ? ovale : elencoPosti(st, { posti, code: r.code, contro, livello });
   const pronto = !!st.table.members.find((m) => m.id === st.me?.id)?.pronto;
-  const cambiate = rules && !classiche(rules, { ...predefinite(rules), ...(st.table.options || {}) });
+  const cambiate = rules && regoleRitoccate(rules, st.table.options);
   // lega: la riga «Partita della lega …» (leghe.js); tondoLega: il capotavola ha leghe e può scegliere per quale si gioca
   // ridondanze (07/12): «Invita» sta sui posti vuoti (il «+») e nel menu «⋯», non anche fra i tondi
   // L'ordine del tavolo (ordine delle schermate, 09/12): tre sezioni con il titolo, dalla domanda più importante alla
@@ -274,7 +274,13 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro: controChie
   const voce = (b) => (capo
     ? `<button type="button" class="voce-regola" data-k="sr-${esc(b.k)}" data-opt="${esc(b.k)}" data-val="${esc(JSON.stringify(b.prossimo))}" aria-label="${esc(b.label)} ${esc(b.nome)}. Tocca per cambiare"><span class="voce-etichetta">${esc(b.label)}</span><span class="voce-valore">${esc(b.nome)}</span><span class="voce-segno" aria-hidden="true">${ICON.cambia}</span></button>`
     : `<p class="voce-regola ferma" data-k="sr-${esc(b.k)}"><span class="voce-etichetta">${esc(b.label)}</span><span class="voce-valore">${esc(b.nome)}</span></p>`);
-  const righeRegole = `${base.map(voce).join('')}${rt ? `<p class="voce-regola ferma"><span class="voce-etichetta">Ritmo</span><span class="voce-valore">Calmo</span></p>` : ''}${st.table.tempo && GAMES[st.table.game]?.bot ? `<p class="voce-regola ferma"><span class="voce-etichetta">Tempo per mossa</span><span class="voce-valore">${TEMPO_NOMI[st.table.tempo] || ''}</span></p>` : ''}`;
+  // il modo di giocare con un nome («Di casa», «Il Morto»): la prima riga, con una frase che dice che cosa cambia
+  const reg = g ? rigaRegolamento(rules, st.table.options) : null;
+  const corpoModo = reg ? `<span class="voce-etichetta">Si gioca<small class="voce-frase">${esc(reg.frase)}</small></span><span class="voce-valore">${esc(reg.nome)}</span>` : '';
+  const rigaModo = !reg ? '' : capo
+    ? `<button type="button" class="voce-regola voce-modo" data-k="sr-regolamento" data-act="regolamento" data-val="${esc(reg.prossimo)}" aria-label="Si gioca: ${esc(reg.nome)}. ${esc(reg.frase)} Tocca per cambiare">${corpoModo}<span class="voce-segno" aria-hidden="true">${ICON.cambia}</span></button>`
+    : `<p class="voce-regola voce-reg ferma" data-k="sr-regolamento">${corpoModo}</p>`;
+  const righeRegole = `${rigaModo}${base.map(voce).join('')}${rt ? `<p class="voce-regola ferma"><span class="voce-etichetta">Ritmo</span><span class="voce-valore">Calmo</span></p>` : ''}${st.table.tempo && GAMES[st.table.game]?.bot ? `<p class="voce-regola ferma"><span class="voce-etichetta">Tempo per mossa</span><span class="voce-valore">${TEMPO_NOMI[st.table.tempo] || ''}</span></p>` : ''}`;
   const legaBt = capo && (tondoLega || st.table.lega) ? `<button type="button" class="voce-regola" data-act="lega-tavolo"><span class="voce-etichetta">Lega</span><span class="voce-valore">${st.table.lega ? 'Sì' : 'Nessuna'}</span><span class="voce-segno" aria-hidden="true">${ICON.coppa}</span></button>` : '';
   const regole = !g ? '' : sezioneHTML('regole', 'Regole',
     `${righeRegole ? `<div class="scelte-rapide voci-regole" role="group" aria-label="La partita">${righeRegole}</div>` : ''}${lega}${legaBt}`,

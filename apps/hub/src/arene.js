@@ -79,11 +79,12 @@ const OGGETTI = {
       <path d="M84 10 L88 3 L98 9 L94 16Z" fill="#E08A9A" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
       <path d="M56 62 L66 68 L58 76Z" fill="#E9C99A" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M57 72 L58 76 L61 74Z" fill="${INK}"/>
       <path d="M61 64 L88 13" stroke="#C98A1E" stroke-width="2"/></g></svg>`,
-  // la clessidra del mimo: si gira a ogni turno
-  albero: `<svg class="ar-clessidra" viewBox="0 0 70 96"><g class="ar-vetro">
-      <rect x="6" y="4" width="58" height="9" rx="3" fill="#8A5520" stroke="${INK}" stroke-width="2.2"/><rect x="6" y="83" width="58" height="9" rx="3" fill="#8A5520" stroke="${INK}" stroke-width="2.2"/>
-      <path d="M14 13 Q14 40 32 48 Q14 56 14 83 L56 83 Q56 56 38 48 Q56 40 56 13Z" fill="#DCEAF2" fill-opacity=".55" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M20 22 Q24 38 35 44 Q46 38 50 22Z" fill="#F2C463"/><path d="M35 50 L35 70" stroke="#F2C463" stroke-width="2"/><path d="M18 83 Q35 66 52 83Z" fill="#F2C463"/></g></svg>`,
+  // le maschere del teatro: si inchinano a ogni «Via» (prima era una clessidra: girava per conto suo e sembrava il tempo)
+  albero: `<svg class="ar-maschere" viewBox="0 0 118 96">
+      <g class="ar-maschera ar-triste"><path d="M58 18 Q84 28 110 16 Q116 58 92 82 Q82 90 74 82 Q54 58 58 18Z" fill="#8FC6F5" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M68 42 Q74 36 81 41 M91 40 Q98 34 104 38" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M76 67 Q86 55 96 65" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/></g>
+      <g class="ar-maschera ar-allegra"><path d="M6 12 Q36 24 66 12 Q70 56 46 80 Q36 88 26 80 Q2 56 6 12Z" fill="#F2C463" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M16 38 Q23 30 30 38 M42 38 Q49 30 56 38" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M18 52 Q36 60 54 52 Q50 72 36 72 Q22 72 18 52Z" fill="#7C1420" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/></g></svg>`,
 };
 
 /** I pezzi fermi di ogni arena (sopra il fondale disegnato dal CSS). */

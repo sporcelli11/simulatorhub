@@ -65,6 +65,47 @@ export function riassuntoRegole(rules, options){
   if (classiche(rules, options)) return 'classiche';
   return diverse(rules, options).map(([k, o]) => frase(optLabel(o, k), optName(o, options[k]))).join(' · ');
 }
+// ---- i regolamenti: modi di giocare con un nome («Di casa», «Il Morto»), scelti con un tocco (rules.regolamenti:
+// { id: { nome, frase, valori } }). Il primo è quello di partenza. Ognuno riempie le stesse opzioni: quelle nominate da
+// almeno un regolamento e che lui non nomina tornano al valore di base, così le regole di due modi non si mischiano.
+const chiaviRegolamenti = (rules) => [...new Set(Object.values(rules?.regolamenti || {}).flatMap((r) => Object.keys(r.valori)))];
+/** Le opzioni dopo aver scelto un regolamento: le scelte che nessun regolamento nomina (le vite, chi gira) restano. */
+export function conRegolamento(rules, options, id){
+  const r = rules?.regolamenti?.[id];
+  if (!r) return { ...(options || {}) };
+  return { ...(options || {}), ...Object.fromEntries(chiaviRegolamenti(rules).map((k) => [k, k in r.valori ? r.valori[k] : rules.options[k].default])) };
+}
+/** Il regolamento in uso → { id, nome, frase, primo } oppure null (il gioco non ne ha, o qualcuno ha cambiato una regola). */
+export function regolamentoInUso(rules, options){
+  const tutte = { ...predefinite(rules), ...(options || {}) };
+  const i = Object.entries(rules?.regolamenti || {}).findIndex(([id]) => { const o = conRegolamento(rules, {}, id); return Object.keys(o).every((k) => same(o[k], tutte[k])); });
+  if (i < 0) return null;
+  const [id, r] = Object.entries(rules.regolamenti)[i];
+  return { id, nome: r.nome, frase: r.frase, primo: i === 0 };
+}
+/** Il nome da scrivere accanto al gioco durante la partita: solo se non è quello di partenza. */
+export const nomeRegolamento = (rules, options) => { const r = regolamentoInUso(rules, options); return r && !r.primo ? r.nome : ''; };
+/** Oltre al regolamento scelto, qualcuno ha cambiato altre regole? */
+export const regoleRitoccate = (rules, options) => {
+  if (!rules?.regolamenti) return !classiche(rules, { ...predefinite(rules), ...(options || {}) });
+  const r = regolamentoInUso(rules, options), sue = chiaviRegolamenti(rules);
+  return !r || diverse(rules, options).some(([k]) => !sue.includes(k));
+};
+/** La riga del salotto: il regolamento in uso e quello che viene dopo (un tocco passa al prossimo). */
+export function rigaRegolamento(rules, options){
+  const id = Object.keys(rules?.regolamenti || {});
+  if (id.length < 2) return null;
+  const r = regolamentoInUso(rules, options);
+  return { nome: r?.nome || 'Regole vostre', frase: r?.frase || '', prossimo: id[(id.indexOf(r?.id) + 1) % id.length] };
+}
+/** Le schede dei regolamenti in cima alle scelte: il nome e che cosa cambia, una sola scelta. */
+function regolamentiHTML(rules, options){
+  const uso = regolamentoInUso(rules, options)?.id;
+  return Object.keys(rules?.regolamenti || {}).length < 2 ? '' : `<fieldset class="opzione" data-k="opt-regolamento"><legend><span>Come volete giocare?</span></legend>
+    <div class="regolamenti" role="radiogroup" aria-label="Regolamento">${Object.entries(rules.regolamenti).map(([id, r]) => `<button type="button" class="regolamento" role="radio" aria-checked="${id === uso}" data-act="regolamento" data-val="${esc(id)}"><b>${esc(r.nome)}</b><span>${esc(r.frase)}</span></button>`).join('')}</div>
+    ${uso ? '' : '<p class="nota">Avete cambiato alcune regole: sono qui sotto, in «Altre regole».</p>'}</fieldset>`;
+}
+
 /** Solo le opzioni note, con valori ammessi (il server rifiuta il resto). */
 export function opzioniValide(rules, options){
   const out = {};
@@ -99,7 +140,7 @@ export function opzioniHTML(rules, options, { seats = null } = {}){
       ${ok ? '' : `<p class="nota">${esc(soloSe(rules, o, seats, options))}</p>`}</fieldset>`;
   };
   if (!all.length) return '<p class="nota">Non ci sono varianti tra cui scegliere.</p>';
-  return `<div class="opzioni">${base.map(group).join('')}
+  return `<div class="opzioni">${regolamentiHTML(rules, options)}${base.map(group).join('')}
     ${adv.length ? `<details class="altre-regole" data-k="altre-regole"><summary>Altre regole (${adv.length})</summary>${adv.map(group).join('')}</details>` : ''}
     ${classiche(rules, options) ? '' : '<button class="btn testo" type="button" data-act="regole-classiche">Torna alle regole classiche</button>'}</div>`;
 }
@@ -232,8 +273,12 @@ export function regoleHTML(id, { pre = 'r', opzioni = null, prova = true, frase 
   const elencoVarianti = (list) => `<div class="varianti">${list.map(variante).join('')}</div>`;
   // in vista le varianti di base e quelle cambiate al tavolo; le altre si aprono
   const vista = opts.filter(([k, o]) => !o.advanced || !same(inUso(k, o), o.default)), altre = opts.filter((x) => !vista.includes(x));
+  // i modi di giocare con un nome: al tavolo quello in uso, fuori dal tavolo tutti
+  const uso = opzioni ? regolamentoInUso(rules, opzioni) : null;
+  const modi = opzioni ? (uso ? [uso] : []) : Object.values(rules?.regolamenti || {});
+  const modo = modi.length ? `<dl class="parole regole-modi">${modi.map((r) => `<div><dt>${esc(r.nome)}</dt><dd>${esc(r.frase)}</dd></div>`).join('')}</dl>` : '';
   const regoleV = !opts.length ? '<p class="nota">Nessuna variante: si gioca così.</p>'
-    : `<p class="nota">${opzioni ? (classiche(rules, opzioni) ? 'In questa partita si usano le regole classiche.' : 'Le regole di questa partita:') : 'Il capotavola può cambiarle prima del via.'}</p>
+    : `${modo}<p class="nota">${opzioni ? (classiche(rules, opzioni) ? 'In questa partita si usano le regole classiche.' : 'Le regole di questa partita:') : 'Il capotavola può cambiarle prima del via.'}</p>
       ${elencoVarianti(vista)}${altre.length ? apribile(`${pre}-altre`, `Altre varianti (${altre.length})`, elencoVarianti(altre)) : ''}`;
   const varianti = `${regoleV}${tavolo.length ? `<p class="nota">Le scelte del tavolo non cambiano le regole:</p>${elencoVarianti(tavolo)}` : ''}`;
   const blocco = (k, titolo, corpo, classe = '') => `

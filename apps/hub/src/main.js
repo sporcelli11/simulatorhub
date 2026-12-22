@@ -95,7 +95,7 @@ import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello
 import { largo as schermoLargo, latoHTML, conLato, LARGO, FILTRI_LATO, segnaLargo } from './lato.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
-import { scelteTavolo } from './regole.js';
+import { scelteTavolo, conRegolamento } from './regole.js';
 import { ICON } from './icons.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
@@ -854,6 +854,10 @@ document.addEventListener('click', (e) => {
     case 'regole-classiche':
       // le scelte del tavolo che non sono regole (regola: false, regole.js) restano come sono
       if (conn && shown?.me?.capo) conn.send({ t: 'gioco', game: shown.table.game, options: scelteTavolo(GAMES[shown.table.game]?.rules, shown.table.options) });
+      return;
+    // un modo di giocare con un nome (rules.regolamenti): riempie le regole tutte insieme
+    case 'regolamento':
+      if (conn && shown?.me?.capo) conn.send({ t: 'gioco', game: shown.table.game, options: conRegolamento(GAMES[shown.table.game]?.rules, shown.table.options, a.dataset.val) });
       return;
     case 'menu-tavolo': return apriMenuTavolo(ctxTavolo());
     case 'regole': {

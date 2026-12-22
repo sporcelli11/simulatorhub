@@ -108,12 +108,13 @@ const tressette = {
 // ---- Cavadduzzu: si sceglie il cavallo e si scoprono le carte ----
 const cavadduzzu = {
   posti: 4, seme: 'cavadduzzu-1',
+  zitte: ['tifa'],   // «Curri!» si può toccare quando si vuole: nel giro non serve e non dà avvisi
   passi: [
     { dice: 'Ci sono quattro cavalli, uno per seme. Scegli il tuo: per esempio quello di coppe.', mossa: (st) => mosse(st, 'punta').find((a) => a.seme === 'C') || null, mostra: '[data-act="punta:C"]' },
     { dice: 'Gli altri scelgono il loro cavallo. Anche più persone possono scegliere lo stesso.', aspetta: (st) => st.view.phase !== 'puntata' },
     // le carte escono da sole (rules.automatica, 20/12): nessuno preme niente
     { dice: 'Le carte escono da sole. Il cavallo del seme uscito avanza di una stazione.', aspetta: (st) => (st.view.uscite?.length || 0) >= 1 },
-    { dice: 'Guarda la corsa: ogni carta fa avanzare un cavallo.', aspetta: (st) => (st.view.uscite?.length || 0) >= 3 },
+    { dice: 'Durante la corsa tocca «Curri!» per tifare. Il tifo non fa correre il cavallo: decidono le carte.', aspetta: (st) => (st.view.uscite?.length || 0) >= 3 },
     { dice: 'Vince chi ha scelto il cavallo che arriva per primo in fondo alle sette stazioni.', fine: true },
   ],
 };
@@ -345,12 +346,12 @@ const nomiCoseCitta = {
 // ---- Mimi: un turno da mimo ----
 const mimi = {
   posti: 4, seme: 'mimi-1',
-  zitte: ['tempo'],   // il cronometro del telefono chiude il turno da solo: nel giro non succede niente
+  zitte: ['tempo'],   // la mossa del tempo è del tavolo: nel giro non succede niente
   altri: () => null,
   passi: [
     { dice: 'Siete due squadre. Tocca a te mimare: a indovinare, a voce, è solo la tua squadra.' },
     { dice: 'Tocca «Via»: parte il tempo e vedi la parola.', mossa: (st) => mosse(st, 'via')[0] || null, mostra: '[data-act="mm-via"]' },
-    { dice: 'Mimala senza parlare. La squadra l’ha detta: tocca «Indovinata».', mossa: (st) => mosse(st, 'indovinata')[0] || null, mostra: '[data-act="indovinata"]' },
+    { dice: 'Mimala senza parlare. La tua squadra l’ha detta: tocca «Indovinata».', mossa: (st) => mosse(st, 'indovinata')[0] || null, mostra: '[data-act="indovinata"]' },
     { dice: 'Se è troppo difficile tocca «Passo»: ne arriva un’altra, ma non fai punto.', mossa: (st) => mosse(st, 'passo')[0] || null, mostra: '[data-act="passo"]' },
     { dice: 'Quando il tempo scade tocca all’altra squadra. Vince chi indovina più parole.', fine: true },
   ],

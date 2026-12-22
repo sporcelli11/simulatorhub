@@ -58,6 +58,7 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-barra .marchio .logo { width: 1.75rem; height: 1.75rem; }
 /* lo spazio sotto il nome: le gambe di g, p, q («Backgammon», «Scopa») restano sopra il legno del tavolo, che sporge
    oltre il suo margine e le tagliava */
+.tv-nome-gioco small, .tv-gioco-fascia h2 small { font-size: .72em; font-weight: var(--peso-forte); opacity: .85; }
 .tv-nome-gioco { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 1.75rem; padding-bottom: .25em; }
 /* a che punto è la partita (avanza() dei giochi, frasi.js): le pillole del telefono in fila, accanto al nome; il
    traguardo scritto, almeno 28 px */

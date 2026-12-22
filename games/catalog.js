@@ -133,7 +133,7 @@ export const CATALOG = Object.freeze([
   // durata: stima, circa un minuto a domanda (10, 15 o 20 domande); non misurata
   { id: 'cavadduzzu', name: 'Cavadduzzu', categoria: 'natale', famiglia: 'tutti', ordine: 11, stato: 'gioca', seme: 'C',
     tagline: 'La corsa dei quattro cavalli, dalla Sicilia. Ognuno sceglie un cavallo e si scoprono le carte: il cavallo del seme uscito avanza di una stazione.',
-    giocatori: 'da 2 a 20', durata: [5, 10], difficolta: 'facile', mazzo: 'napoletano',
+    giocatori: 'da 2 a 20', durata: [2, 5], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C9', 'B9'] },
   { id: 'quiz', name: 'Quiz delle feste', categoria: 'natale', famiglia: 'tutti', ordine: 10, stato: 'gioca', seme: 'C',
     tagline: 'La domanda esce sulla TV e si risponde dal telefono. Chi risponde giusto per primo prende più punti.',
@@ -143,10 +143,10 @@ export const CATALOG = Object.freeze([
     tagline: 'Esce una lettera e ognuno scrive una parola per ogni categoria, prima degli altri.',
     giocatori: 'da 2 a 20', durata: [15, 30], difficolta: 'facile', mazzo: 'senza',
     computer: false, emblema: { figure: ['A', 'Z'] } },
-  // durata: 2 giri da 60 secondi in 6-10 persone, con i cambi (stima, non misurata)
+  // durata: 2 giri da 60 secondi, circa 90 con i cambi: 9 minuti in 3, 30 in 10, un'ora in 20 (stima, non misurata)
   { id: 'mimi', name: 'Mimi', categoria: 'natale', famiglia: 'tutti', ordine: 9, stato: 'gioca', seme: 'C',
-    tagline: 'Uno mima la parola che vede sul telefono. La sua squadra la indovina a voce.',
-    giocatori: 'da 4 a 20', durata: [15, 40], difficolta: 'facile', mazzo: 'parole',
+    tagline: 'Uno mima la parola che vede sul telefono e gli altri la indovinano a voce.',
+    giocatori: 'da 3 a 20', durata: [10, 40], difficolta: 'facile', mazzo: 'parole',
     computer: false, emblema: { figure: ['maschere', 'mani'] } },
   // Briscola chiamata (fase 7): durata, un giro di 5 smazzate da 5-8 minuti (stima della ricerca, non misurata)
   { id: 'briscola-chiamata', name: 'Briscola chiamata', categoria: 'classici', famiglia: 'prese', ordine: 9, stato: 'gioca', seme: 'C',

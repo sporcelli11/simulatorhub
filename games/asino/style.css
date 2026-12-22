@@ -17,10 +17,10 @@
 
 /* ---- il ventaglio coperto. --cw: la carta; --as-w: quanto è largo al massimo; --m: quante carte meno una. Il passo fra una
    carta e l'altra si stringe solo se non ci stanno. --r e --y (dal gioco) danno la curva ---- */
-.as-ventaglio { --cw: min(17vw, 10.5vh, 84px); display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: calc(var(--cw) * .3); }
-.as-ventaglio.as-poche { --cw: min(23vw, 13vh, 104px); }
+.as-ventaglio { --cw: min(17vw, 10vh, 84px); display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: calc(var(--cw) * .3); }
+.as-ventaglio.as-poche { --cw: min(23vw, 10.8vh, 104px); }
 .as-ventaglio.as-tante { --cw: min(15vw, 8.5vh, 72px); }
-.as-fila { --passo: min(calc(var(--cw) * 1.04), calc((var(--as-w) - var(--cw)) / var(--m))); position: relative; display: flex; justify-content: center; line-height: 0; }
+.as-fila { --passo: min(calc(var(--cw) * 1.08), calc((var(--as-w) - var(--cw)) / var(--m))); position: relative; display: flex; justify-content: center; line-height: 0; }
 .as-coperta { flex: none; display: block; margin: 0 0 0 calc(var(--passo) - var(--cw)); padding: 0; border: 0; background: none; line-height: 0;
   transform: translateY(var(--y)) rotate(var(--r)); transition: transform var(--dur-base) var(--curva-arrivo); }
 .as-coperta:first-child { margin-left: 0; }
@@ -108,6 +108,9 @@ button.bt.as-prendi { min-width: 9.5rem; min-height: 3rem; margin-bottom: .25rem
 .as-scelta-bt.as-mia { opacity: 1; background: var(--oro-400); box-shadow: 0 5px 0 var(--oro-spessore); }
 .as-scelta-bt .ico { width: 1.25em; height: 1.25em; flex: none; }
 
+/* sul telefono chi pesca sta in una riga sola, con le sue carte accanto al nome */
+.tel-tavolo .as-chi-pesca:not(.as-io) { flex-direction: row; gap: 1rem; }
+
 /* ---- telefono: la fila degli altri ---- */
 .tel-tavolo .as-giocatori { --t-vista: 7.2; }
 .tel-tavolo .as-conti { display: flex; justify-content: center; max-width: 100%; }
@@ -148,7 +151,7 @@ button.bt.as-prendi { min-width: 9.5rem; min-height: 3rem; margin-bottom: .25rem
   .tel.gioco-asino .tel-tavolo .as-scena:not(.as-ultima):not(.as-penitenza) { flex-direction: row; justify-content: center; gap: 2.5vw; }
   .tel.gioco-asino .tel-tavolo .as-chi { flex-direction: column; font-size: 1.125rem; }
   .tel.gioco-asino .tel-tavolo .as-chi .pedina.avatar { width: 3.5rem; height: 3.5rem; font-size: 1.5rem; }
-  .tel.gioco-asino .tel-tavolo .as-chi-da, .tel.gioco-asino .tel-tavolo .as-chi-pesca { flex: none; width: 13rem; }
+  .tel.gioco-asino .tel-tavolo .as-chi-da, .tel.gioco-asino .tel-tavolo .as-chi-pesca, .tel.gioco-asino .tel-tavolo .as-chi-pesca:not(.as-io) { flex: none; flex-direction: column; width: 13rem; }
   .tel.gioco-asino .tel-tavolo .as-scena > .as-ventaglio { --cw: min(9vw, 14vh, 118px); }
   .tel.gioco-asino .tel-tavolo .as-scena > .as-ventaglio.as-tante { --cw: min(7vw, 11vh, 92px); gap: 4px; }
   .tel.gioco-asino .tel-tavolo .as-arrivo { --cw: min(7vw, 12vh, 96px); }
@@ -173,12 +176,13 @@ button.bt.as-prendi { min-width: 9.5rem; min-height: 3rem; margin-bottom: .25rem
 .tv-tavolo .as { --as-w: 46vw; gap: 1vh; }
 .tv-tavolo .as-giocatori { display: flex; justify-content: center; gap: 1vw; }
 .tv-tavolo .as-posto.t-posto { flex: 1 1 0; max-width: 20vw; min-width: 0; align-self: stretch; display: flex; align-items: center; justify-content: center; gap: .9vw; padding: .9vh .8vw; border-radius: 2.4vh; }
-.tv-tavolo .as-targa { gap: .6vw; }
+.tv-tavolo .as-targa.chi { flex-flow: row nowrap; gap: .6vw; min-width: 0; }
 .tv-tavolo .as-targa .pedina.avatar { width: 2rem; height: 2rem; font-size: 1rem; }
 .tv-tavolo .as-posto .as-nome { font-size: 1.1rem; }
 .tv-tavolo .as-conti .conta-parola { display: none; }
 .tv-tavolo .as-conti .conta.piccola { height: auto; padding: .15rem .6rem; font-size: 1.1rem; }
 .tv-tavolo .as-conti .targhetta { margin: 0; font-size: 1.05rem; }
+.tv-tavolo .as-conti { flex: none; }
 .tv-tavolo .as-tanti .as-posto.t-posto { flex-direction: column; gap: .5vh; padding: .8vh .4vw; }
 .tv-tavolo .as-posto.as-offre { box-shadow: inset 0 0 0 2px rgba(255, 248, 234, .55); }
 .tv-tavolo .as-scena { display: grid; grid-template-columns: 17vw minmax(0, 1fr) 21vw; align-items: center; justify-items: center; gap: 1vw; }
@@ -202,7 +206,7 @@ button.bt.as-prendi { min-width: 9.5rem; min-height: 3rem; margin-bottom: .25rem
 .tv-tavolo .as-duello .as-ventaglio { --cw: min(9.4vw, 21vh); --as-w: 38vw; padding-top: calc(var(--cw) * .3); }
 .tv-tavolo .as-duello .as-ventaglio.as-poche { --cw: min(12vw, 26vh); }
 .tv-tavolo .as-duello .as-ventaglio.as-tante { --cw: min(8vw, 18vh); }
-.tv-tavolo .as-duello .as-fila { --passo: min(calc(var(--cw) * 1.04), calc((var(--as-w) - var(--cw)) / var(--m))); }
+.tv-tavolo .as-duello .as-fila { --passo: min(calc(var(--cw) * 1.08), calc((var(--as-w) - var(--cw)) / var(--m))); }
 .tv-tavolo .as-duello .as-coperta { transform: translateY(var(--y)) rotate(var(--r)); }
 .tv-tavolo .as-duello .as-coperta.as-su { transform: translateY(calc(var(--y) - 17%)) rotate(var(--r)) scale(1.04); }
 .tv-tavolo .as-duello .as-arrivo { --cw: min(11vw, 24vh); }

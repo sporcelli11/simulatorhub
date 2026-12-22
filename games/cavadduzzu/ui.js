@@ -105,7 +105,7 @@ function classifica(st){
 /** L'arrivo appena successo (il fotogramma di frames): chi ha vinto e chi l'aveva scelto, al posto della telecronaca. */
 function vittoria(st){
   const v = st.view, chi = v.scelte.flatMap((x, i) => (x === v.vince ? [i] : []));
-  const sotto = chi.length ? `${chi.slice(0, 5).map((p) => pedina(st, p)).join('')}<span>${chi.length > 1 ? 'L’avevano scelto' : 'L’aveva scelto'} ${esc(pochi(chi.map((p) => nomeDi(st, p))))}</span>` : '<span>Nessuno l’aveva scelto</span>';
+  const sotto = chi.length ? `${chi.length > 3 ? '' : chi.map((p) => pedina(st, p)).join('')}<span>${chi.length > 1 ? 'L’avevano scelto' : 'L’aveva scelto'} ${esc(pochi(chi.map((p) => nomeDi(st, p))))}</span>` : '<span>Nessuno l’aveva scelto</span>';
   return `<div class="cv-vittoria">${unaVolta(`<b class="cv-vittoria-nome">Vince ${nome(v.vince)}!</b><span class="cv-vittoria-chi">${sotto}</span>`, `cv-vince-${passo(v)}`, { classe: 'cv-annuncio' })}</div>`;
 }
 
@@ -157,14 +157,6 @@ export default {
     return v.corse > 1 ? [conta('giro', v.corsa, `Corsa ${v.corsa} di ${v.corse}`, { parola: 'corsa', prima: true })] : [];
   },
 
-  /** Nel palio, i tuoi punti. */
-  conti(st){
-    const v = st.view;
-    if (!v.punti) return '';
-    const n = v.punti[st.me.seat];
-    return conta('punti', n, `${n} ${n === 1 ? 'punto' : 'punti'}`);
-  },
-
   /** L'arena (arene.js): l'ippodromo di paese. La bandiera del giudice sventola a ogni carta scoperta; all'arrivo, il
    *  lampo del fotofinish. */
   arena(st){
@@ -177,7 +169,7 @@ export default {
 
   table(st){
     const v = st.view, seduto = st.me?.seat != null, conTv = seduto && st.table.tv > 0;
-    const classe = `cv cv-${v.phase}${v.foto ? ' cv-foto' : ''}`;
+    const classe = `cv${v.foto ? ' cv-foto' : ''}`;
     // sul telefono la scelta e la classifica stanno nella mano; con la TV anche la telecronaca resta lì
     if (this.compatto(st)) return '';
     if (conTv) return `<div class="${classe}">${pistaSola(v)}</div>`;
@@ -192,7 +184,7 @@ export default {
     const v = st.view, seat = st.me?.seat;
     if (seat == null) return momento('');
     if (v.phase === 'puntata'){
-      const palio = v.corse > 1 ? `<p class="cv-riga">${ORDINE_F[v.corsa][0].toUpperCase()}${ORDINE_F[v.corsa].slice(1)} corsa di ${v.corse}</p>` : '';
+      const palio = v.corse > 1 ? `<p class="cv-riga">${ORDINE_F[v.corsa][0].toUpperCase()}${ORDINE_F[v.corsa].slice(1)} corsa di ${v.corse}${v.corsa > 1 ? `. Hai ${v.punti[seat]} ${v.punti[seat] === 1 ? 'punto' : 'punti'}.` : ''}</p>` : '';
       if (v.mio == null){
         const btns = SEMI.map((s) => `<button class="cv-scegli cv-c-${s}" type="button" data-act="punta:${s}" aria-label="Scegli il cavallo di ${NOMI[s]}">${cavalloSVG(s)}<span class="cv-scegli-nome">${emblema(s)}<b>${nome(s)}</b></span></button>`).join('');
         return `${momento('Scegli il tuo cavallo', { turno: true })}${palio}<div class="mano-scorre cv-scelte">${btns}</div>`;

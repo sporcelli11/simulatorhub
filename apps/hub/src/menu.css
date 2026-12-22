@@ -641,3 +641,14 @@ ul.dati.dati-etichette li { min-height: 2rem; padding: 0 .75rem; border-radius: 
 .inizio.largo .annuncio { flex-direction: row; align-items: center; max-width: none; margin: var(--spazio-3) 0 0; }
 .inizio.largo .annuncio.con-img .annuncio-img { flex: 0 0 18rem; width: 18rem; max-height: 11rem; }
 .annuncio-testo { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+
+/* ---------- i modi di giocare con un nome (rules.regolamenti): schede con il nome e una frase, una sola scelta ---------- */
+.regolamenti { display: grid; gap: .5rem; }
+.regolamento { display: grid; gap: .15rem; width: 100%; min-height: var(--bersaglio); padding: .75rem 1rem; border: 0; border-radius: var(--r-2); background: transparent; color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); text-align: left; cursor: pointer; }
+.regolamento b { font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); }
+.regolamento span { font: var(--peso-testo) var(--fs-2)/1.35 var(--font-testi); color: var(--testo-2); }
+.regolamento[aria-checked="true"] { background: var(--oro-400); color: var(--inchiostro-900); box-shadow: none; }
+.regolamento[aria-checked="true"] b::before { content: "✓ "; }
+.regolamento[aria-checked="true"] span { color: inherit; }
+.regolamento:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
+.regole-modi { margin-bottom: var(--sp-3); }

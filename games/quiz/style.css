@@ -50,7 +50,7 @@
 .qz-tanti.qz-aperta .qz-segno:empty { display: none; }
 .qz-tanti.qz-aperta .qz-segno .ico { width: .8em; height: .8em; }
 
-/* ---- la scoperta: le pedine di chi ha scelto una risposta (al più 8, poi «+5»), a cavallo del bordo di sotto ---- */
+/* ---- la scoperta: le pedine di chi ha scelto una risposta (al più 6, poi «+5»), a cavallo del bordo di sotto ---- */
 .qz-chi { position: absolute; right: .6em; bottom: -.95em; display: flex; }
 .qz-chi .anima-una { display: inline-flex; align-items: center; gap: .15em; }
 .qz-chi .pedina.avatar { flex: none; width: 1.6em; height: 1.6em; font-size: 1em; box-shadow: 0 0 0 2px var(--avorio); }
@@ -98,6 +98,8 @@
 .tv .qz-folla.qz-aperta .qz-posti { gap: .32em; }
 .tv .qz-classifica .qz-punti { font-size: 1.3em; line-height: .9; }
 
+/* la frase in basso è alta uguale con e senza le pedine di chi manca: se cambiasse, si sposterebbero le risposte */
+.tv.gioco-quiz .tv-momento > span { min-height: 2.5em; }
 .tv-momento .qz-ecco { color: var(--ok); }
 
 /* ---- telefono: la domanda in alto, i quattro pulsanti prendono il resto dello schermo ---- */
@@ -108,17 +110,21 @@
 .tel .qz-testo { font-size: var(--fs-4); line-height: 1.15; }
 /* il tempo si tocca per andare avanti (il capotavola): 44 px, e la riga è alta così per tutti */
 .tel .qz-testa { width: 100%; min-height: 2.75rem; justify-content: space-between; }
-.tel .qz-numero { text-align: left; }
-.tel .qz-numero.qz-grido { font-size: var(--fs-3); }
+.tel .qz-testa { gap: .5rem; }
+.tel .qz-numero { text-align: left; white-space: nowrap; }
+.tel .qz-numero.qz-grido { white-space: normal; font-size: var(--fs-3); }
 .tel .qz-tempo { font-size: var(--fs-4); padding: .2em .7em; }
-.tel .qz-tempo.qz-prossima { font-size: var(--fs-3); }
+.tel .qz-tempo.qz-prossima { padding: .3em .7em; font-size: var(--fs-2); }
 .tel .qz-tempo.qz-tocca { min-height: 2.75rem; padding: 0 1em; font-size: var(--fs-3); }
 .tel .qz-posti { font-size: .8125rem; gap: 4px; min-height: 1.875rem; }
 .tel .qz-posto { padding: 1px 6px 1px 1px; gap: 4px; }
 .tel .qz-posto .pedina.avatar { width: 1.5rem; height: 1.5rem; font-size: .8125rem; }
+.tel .qz-punti { min-width: 0; }
 .tel .qz-nome { display: none; }                        /* sul telefono la pedina e il segno; i nomi sono sulla TV e alla fine */
 /* i pulsanti non si stringono sotto la loro misura: se lo schermo non basta scorre la domanda sopra, non la mano */
 .tel.gioco-quiz .tel-mano > .qz-mano { flex: 1 0 auto; }
+/* sopra i pulsanti c'è una frase o il nastro «Tocca a te»: stessa altezza, così i pulsanti non si spostano */
+.tel.gioco-quiz .tel-mano > .momento { min-height: 3.75rem; }
 /* tanti posti sul telefono: dieci pedine stanno in una riga; oltre basta «Hanno risposto 18 di 30» nella mano */
 .tel .qz-tanti.qz-aperta .qz-posto .pedina.avatar { width: 1.625rem; height: 1.625rem; }
 .tel .qz-folla.qz-aperta .qz-posto { display: none; }
