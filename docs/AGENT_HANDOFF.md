@@ -3344,10 +3344,24 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `microsoft` in `METODI_ACCESSO` e in `ACCESSI`, segreti `MICROSOFT_CLIENT_ID` e `MICROSOFT_CLIENT_SECRET`, tenant
   «common» (account personali e di lavoro), niente foto. L'email di Microsoft spesso non risulta confermata: vale come
   Facebook (link di conferma, nessun collegamento da solo). Nascosto finché mancano le chiavi. Non provato con Microsoft vero.
-- Passo 167 (23/12 notte, ramo claude/project-thread-loxtir, **in attesa del sì di Sergio**). **Uscire dall'account o chiudere la
+- Passo 167 (22/12 notte, pubblicato con il sì di Sergio). **«Continua con Microsoft» acceso** (d96783a, poi 14f4303:
+  il controllo del corpo in `rotte-auth.js` accettava solo `google` e `apple`, ora prende i fornitori da `config.js`).
+  Verificato dal vivo: `/api/stato` elenca `microsoft`, `sign-in/social` porta a login.microsoftonline.com/common con il
+  ritorno giusto. Accesso vero da provare (Sergio). Microsoft chiede anche `User.Read` e `offline_access` (ambiti
+  predefiniti di Better Auth): si possono togliere con `disableDefaultScope` se la richiesta di consenso spaventa.
+  Apple: Sergio non lo vuole.
+- Passo 168 (23/12 notte, sul ramo, in attesa del sì di Sergio). **Il pulsante «Continua con Microsoft» non faceva
+  niente**: `azioneConto` in `conto.js` partiva solo per `conto-google` e `conto-apple` (trovato dal thread «Uscire dal
+  tavolo dopo il logout»). Il passo 167 aveva controllato solo la rotta del server, non il clic. Ora l'azione prende
+  la lista `FORNITORI`; una prova clicca ogni fornitore e controlla che parta la richiesta, e un clic vero in Chromium
+  sulla build manda `microsoft` e `google`.
+- Passo 169 (23/12 notte, ramo claude/project-thread-loxtir, **in attesa del sì di Sergio**). **Uscire dall'account o chiudere la
   pagina lascia il tavolo.** Sergio: «dopo aver fatto logout ed essere uscito dalla pagina, mi faceva rimanere nella
   tavolata». Ripetuto nel browser: «Esci» chiudeva solo la sessione, il posto è della chiave del telefono. Ora la pagina lo dice
   al tavolo (`POST /api/tavoli/CODICE/uscita`); tabella dei casi in `docs/piattaforma/10-account-e-tavoli.md` §4. Cambia anche
   chi gioca da solo contro il computer: chiusa la pagina da più di un minuto la partita non si riprende. Prove: `npm test`
   2248 verdi e una rossa corretta e rilanciata; nel browser `hub-uscita-account` (nuova), `hub-uscita`, `hub-account`,
   `hub-rete`, `hub-casa`. Non provato su telefoni veri né con l'accesso vero (sessione finta nella pagina).
+  Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. **Da decidere con Sergio**: i
+  termini (`termini.js`, articolo «Regole, risultati e computer») dicono che il posto di chi resta scollegato è sempre suo.
+  Vale ancora per il telefono bloccato o senza rete, non per chi chiude la pagina.
