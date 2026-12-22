@@ -1,7 +1,7 @@
 # La voce narrante di Desco
 
 Richieste di Sergio del 22/12/2026: la Tombola con una voce che chiama i numeri e i secondi a scelta, poi un narratore per
-tutti i giochi «dove può fare davvero la differenza». Decisione: `docs/DECISIONI.md` G33.
+tutti i giochi «dove può fare davvero la differenza». Decisione: `docs/DECISIONI.md` G34.
 
 ## 1. Che cosa fa
 

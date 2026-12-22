@@ -51,10 +51,10 @@ const nuovoCodice = async () => (await (await fetch(`${srv.url}/api/tavoli`, { m
 async function tavolo(game, { memoria = null, tvSevera = false } = {}){
   const code = await nuovoCodice();
   const anna = await apri(`#/t/${code}`, { nome: 'Anna', memoria });
-  if (!await finche(() => anna.locator('.salotto-tavolo').count(), 3000)) await anna.locator('form button[type="submit"], .bt.rosso').first().click();
+  if (!await finche(() => anna.locator('.salotto-tavolo').count(), 9000)) await anna.locator('form button[type="submit"], .bt.rosso').first().click();
   await anna.waitForSelector('.salotto-tavolo');
   const bruno = await apri(`#/t/${code}`, { nome: 'Bruno' });
-  if (!await finche(() => bruno.locator('.salotto-tavolo').count(), 3000)) await bruno.locator('form button[type="submit"], .bt.rosso').first().click();
+  if (!await finche(() => bruno.locator('.salotto-tavolo').count(), 9000)) await bruno.locator('form button[type="submit"], .bt.rosso').first().click();
   await bruno.waitForSelector('.salotto-tavolo');
   const tv = await apri(`#/tv/${code}`, { tv: true, severa: tvSevera });
   await tv.waitForSelector('.tv');

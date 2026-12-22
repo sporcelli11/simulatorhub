@@ -3,6 +3,8 @@
 Richiesta di Sergio del 22/12/2026; decisione G32 in `docs/DECISIONI.md`. **Pubblicato lo stesso giorno alle 18:07 con il sì
 di Sergio**. Le parti seguono l'ordine che ha chiesto lui.
 
+> La testata, i tre passi e l'ordine dell'Inizio descritti qui sono cambiati con G33: vale `presentazione.md`.
+
 ## A. Homepage
 
 | Prima | Adesso |

@@ -47,7 +47,7 @@ export function latoHTML(r, { profilo = ['#/cammino', 'I tuoi progressi'] } = {}
       <p class="lato-gruppo">Scegli per</p>
       ${FILTRI_LATO.map(([f, t, ico]) => voce(f, `#/gioca/${f}`, ico, t)).join('')}
       <p class="lato-gruppo">Tu</p>
-      ${voce('tu', profilo[0], 'account', profilo[1])}${voce('leghe', '#/leghe', 'coppa', 'Leghe tra amici')}${voce('come', '#/come', 'aiuto', 'Come funziona')}
+      ${voce('tu', profilo[0], 'account', profilo[1])}${voce('leghe', '#/leghe', 'coppa', 'Leghe tra amici')}${voce('come', '#/come', 'aiuto', 'Guida')}
     </nav>
     <div class="lato-fondo">
       ${moduloCodice(HAI_CODICE, 'codice-lato')}

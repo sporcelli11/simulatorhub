@@ -109,6 +109,7 @@ import { apriIntro, introAperta, introDopoStato, chiudiIntro } from './intro.js'
 import { segnaScorre } from './scorre.js';
 import { tvScreen } from './tv.js';
 import { applicaTovaglia } from './tovaglie.js';
+import { CAPITOLI_GUIDA } from './guida.js';
 import { apriMenuTavolo, apriFoglioVoce, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo, apriFoglioTv, apriCollegaTv } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
 import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, ultimoTavolo, setConferma, suoni, setSuoni, setVoceQui, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
@@ -202,7 +203,8 @@ const route = () => {
     if (h[2] === 'computer' && g.stato === 'gioca') return { page: 'menu', view: 'computer', id: h[1] };
     return { page: 'menu', view: 'gioco', id: h[1] };
   }
-  if (['entra', 'mazzo', 'come', 'cammino'].includes(h[0])) return { page: 'menu', view: h[0] };
+  if (h[0] === 'come') return { page: 'menu', view: 'come', capitolo: CAPITOLI_GUIDA.includes(h[1]) ? h[1] : null };   // la guida; #/come/tv scorre al capitolo
+  if (['entra', 'mazzo', 'cammino'].includes(h[0])) return { page: 'menu', view: h[0] };
   if (h[0] === 'classifiche') return { page: 'menu', view: 'classifiche', id: h[1] || null, periodo: h[2] || null, chi: h[3] || null };
   if (h[0] === 'sfida') return { page: 'menu', view: h[0] };
   // l'account (G27): Accedi, Registrati, i link delle email, il Profilo; #/account[/…] è la strada di prima
@@ -575,6 +577,7 @@ function enter(r){
     sveglia.vuoi(false);
     renderMenu(r);
     scrollTo(0, 0);
+    if (r.capitolo) document.getElementById(`guida-${r.capitolo}`)?.scrollIntoView();   // un capitolo della guida (guida.js)
     if (contro) apriContro(contro, 'computer');
     return;
   }

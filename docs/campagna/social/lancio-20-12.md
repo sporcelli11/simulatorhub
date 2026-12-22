@@ -1,5 +1,8 @@
 # Lancio sui social di domenica 20/12/2026: strategia, calendario, primo annuncio, misure
 
+> **22/12/2026**: il calendario e i pezzi dal 23/12 al 6/1 sono in [`../piano-editoriale-22-12.md`](../piano-editoriale-22-12.md).
+> Di questo documento restano validi pubblico, canali, link e regole sulle parole.
+
 Bozza di SOC del 19/12/2026 sera, per il coordinatore che la rivede e la porta a Sergio. **Stato: da approvare.**
 Niente di questo documento è stato pubblicato, generato, speso o mandato a un servizio esterno. I profili li tocca solo
 Sergio, o chi lui autorizza per scritto: cambiare la bio, pubblicare, aprire la pagina Facebook e mandare il messaggio

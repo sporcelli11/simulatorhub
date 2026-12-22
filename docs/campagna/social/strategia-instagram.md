@@ -1,5 +1,8 @@
 # Strategia Instagram per il lancio di Desco
 
+> **22/12/2026**: il calendario e i pezzi dal 23/12 al 6/1 sono in [`../piano-editoriale-22-12.md`](../piano-editoriale-22-12.md).
+> Di questo documento restano validi pubblico, canali, link e regole sulle parole.
+
 Proposta di SOC del 19/12/2026, chiesta da Sergio il 19/12. **Stato: da approvare.** Il calendario e i messaggi
 passano da MKT, poi da LEG, poi da Sergio; ogni frase che promette qualcosa passa da LEG e da Sergio; a LEG i testi
 definitivi arrivano almeno un giorno prima dell'uscita. Niente di questo documento è stato generato, pubblicato o
