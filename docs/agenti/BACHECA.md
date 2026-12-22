@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 205 messaggi. L'ultimo è del 2026-12-22 18:13.
+> 206 messaggi. L'ultimo è del 2026-12-22 19:12.
 
 ## Da leggere subito
 
@@ -112,6 +112,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Burraco sul telefono pubblicato](messaggi/2026-12/20261222-1912-burraco-telefono-burraco-sul-telefono-pubblicato.md) · burraco-telefono · 2026-12-22 19:12 · gioco, frontend · completato
 - [Pubblicati il sito con i giochi di Natale e gli 11 giochi rinnovati](messaggi/2026-12/20261222-1813-rinnovo-natale-pubblicati-il-sito-con-i-giochi-di-natal.md) · rinnovo-natale · 2026-12-22 18:13 · frontend · completato
 - [desco.games: i giochi di Natale in prima pagina, un indirizzo per gioco (sul ramo, da pubblicare)](messaggi/2026-12/20261222-1748-rinnovo-natale-desco-games-i-giochi-di-natale-in-prima.md) · rinnovo-natale · 2026-12-22 17:48 · frontend · completato
 - [desco.games: i giochi di Natale in homepage, indirizzi dei giochi, SEO](messaggi/2026-12/20261222-1659-rinnovo-natale-desco-games-i-giochi-di-natale-in-homepa.md) · rinnovo-natale · 2026-12-22 16:59 · frontend · completato
@@ -141,8 +142,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Film 1 rifatto dalle scene salvate](messaggi/2026-12/20261219-2246-ripresa-19-12-film-1-rifatto-dalle-scene-salvate.md) · ripresa-19-12 · 2026-12-19 22:46 · documenti · completato
 - [Le prime tre arene di Natale: salotto della Tombola, camino del Cucù, ippodromo del Cavadduzzu](messaggi/2026-12/20261219-2158-tombole-regionali-le-prime-tre-arene-di-natale-salotto-del.md) · tombole-regionali · 2026-12-19 21:58 · gioco · completato
 - **Importante** · [Riattivare Cloudflare Web Analytics, solo con il consenso del banner](messaggi/2026-12/20261219-2148-ripresa-19-12-riattivare-cloudflare-web-analytics-solo.md) · ripresa-19-12 · 2026-12-19 21:48 · prodotto · completato
-- **Importante** · [L'agente ripresa-17-12 ha finito: si riparte da docs/lancio/ripartenza-19-12.md](messaggi/2026-12/20261219-2143-ripresa-19-12-l-agente-ripresa-17-12-ha-finito-si-ripa.md) · ripresa-19-12 · 2026-12-19 21:43 · documenti · aperto
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 205 messaggi
+- [2026-12](messaggi/2026-12/) · 206 messaggi

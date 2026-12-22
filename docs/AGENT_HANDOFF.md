@@ -3214,6 +3214,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   «+» sul telefono non c'è più; sul computer resta). «Tocca a te» grande e d'oro, pulsa 3 volte, la tua parte si
   accende; turno degli altri piccolo e spento. Computer e TV invariati. Schermate: `tools/e2e/burraco-telefono.mjs`;
   pagina per Sergio https://claude.ai/artifact/CthQwogLxQCut5KCMjEThU. Commit 15bf0b2 sul ramo
-  claude/project-thread-0q1jnw, NON pubblicato: aspetta il sì di Sergio. Prova dei gesti (hub-gesti-giochi burraco):
+  claude/project-thread-0q1jnw; PUBBLICATO il 22/12 alle 19:07 (34757ac9 su ramo che pubblica e main) con il sì di Sergio, prove e Workers Builds verdi. Prova dei gesti (hub-gesti-giochi burraco):
   le mosse passano, finisce con due 503 dell'API di sviluppo a fine partita (configurazione dell'API, da verificare
   se c'erano già prima). Non provato su telefono vero né iPhone.
