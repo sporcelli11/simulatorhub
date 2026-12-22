@@ -185,11 +185,12 @@ const SQUADRE = new Map();
  * si gioca a coppie: due squadre di due posti. Briscola, Scopa, Tressette e Burraco in quattro e lo Scopone danno
  * [0, 1, 0, 1] (compagni di fronte). Altrimenti null. Le regole sono la sola fonte: qui non si sceglie niente.
  */
-export function squadre(rules, n){
-  const k = `${rules.id}:${n}`;
+export function squadre(rules, n, options = undefined){
+  // le scelte del tavolo contano: i Mimi in quattro sono due coppie, oppure «ognuno per sé»
+  const k = `${rules.id}:${n}:${JSON.stringify(options || {})}`;
   if (!SQUADRE.has(k)){
     let t = null;
-    try { if (n === 4 && seatsAllowed(rules, n)) t = createMatch(rules, { seats: n }).view(null).teams; } catch { t = null; }
+    try { if (n === 4 && seatsAllowed(rules, n)) t = createMatch(rules, { seats: n, ...(options ? { options } : {}) }).view(null).teams; } catch { t = null; }
     const ok = Array.isArray(t) && t.length === 4 && [0, 1].every((x) => t.filter((y) => y === x).length === 2);
     SQUADRE.set(k, ok ? Object.freeze(t.slice()) : null);
   }
@@ -205,7 +206,7 @@ const coppieValide = (cp, ids) => Array.isArray(cp) && cp.length === 2 && cp.eve
  */
 export function coppieOf(table, games){
   const g = games?.[table.game];
-  if (!g || !squadre(g.rules, table.members.length)) return null;
+  if (!g || !squadre(g.rules, table.members.length, table.options)) return null;
   const ids = table.members.map((m) => m.id);
   if (coppieValide(table.coppie, ids)) return table.coppie.map((p) => p.slice());
   const ordine = [...humans(table), ...table.members.filter((m) => m.bot)].map((m) => m.id);
@@ -601,7 +602,7 @@ function iniziaPartita(table, games, now){
   for (const x of table.members) delete x.pronto;   // a ogni partita si ricomincia da «seduto»
   let order = table.members.map((m) => m.id);
   const cp = coppieOf(table, games);
-  if (cp){ const resto = cp.map((p) => p.slice()); order = squadre(g.rules, n).map((t) => resto[t].shift()); table.coppie = cp; }
+  if (cp){ const resto = cp.map((p) => p.slice()); order = squadre(g.rules, n, table.options).map((t) => resto[t].shift()); table.coppie = cp; }
   const shift = g.rules.rotateDeal === false ? 0 : table.played % n;   // nei giochi con il banco, lo tiene il capotavola
   table.seats = [...order.slice(shift), ...order.slice(0, shift)];
   // il seme della partita: dal numero di partenza e dai numeri arrivati, posto per posto (sigillo.js, punto 3)

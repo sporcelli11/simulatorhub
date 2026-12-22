@@ -656,6 +656,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Mazzo finito', punti: [
         'Si può prendere dal pozzo, bussare o mettere le carte in tavola.',
         'Con le carte in tavola la mano finisce: chi ha meno punti perde una vita.',
+        'Dopo una bussata si prende dal pozzo oppure si passa: l’ultimo turno tocca comunque a tutti.',
       ] },
       { titolo: 'Vite e fine', punti: [
         'Chi resta senza vite esce. Vince l’ultimo rimasto.',

@@ -36,7 +36,7 @@ import { chooseMove as quizBot } from '../../../games/quiz/bot.js';
 import { DOMANDE } from '../../../games/quiz/domande.js';
 import ncc, { LETTERE, MAX as NCC_MAX } from '../../../games/nomi-cose-citta/rules.js';
 import mimi, { turniTotali } from '../../../games/mimi/rules.js';
-import { PAROLE, PER_PICCOLI } from '../../../games/mimi/parole.js';
+import { PAROLE } from '../../../games/mimi/parole.js';
 
 const arg = (k, d = null) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true); };
 const uguali = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -795,7 +795,7 @@ function partitaMimi(R, { seme, seats, options, politica }){
   const m = createMatch(mimi, { seats, options, seed: semeDa(seme) });
   const r = createRng(semeDa(`${seme}/esperto`));
   const punti = [0, 0], fatte = Array(seats).fill(0), mimate = Array(seats).fill(0), uscite = [];
-  const mazzo = options.parole === 'piccoli' ? PAROLE.map((p, i) => i).filter((i) => PER_PICCOLI.includes(PAROLE[i].categoria)) : PAROLE.map((_, i) => i);
+  const mazzo = PAROLE.map((p, i) => i).filter((i) => (options.parole === 'piccoli' ? PAROLE[i].livello === 1 : options.parole === 'natale' ? PAROLE[i].categoria === 'natale' : true));
   const turni = turniTotali(seats, options.giri);
   const squadre = [0, 1].map((t) => Array.from({ length: seats }, (_, i) => i).filter((i) => i % 2 === t));
   let turno = 0, passi = 0, ultimaSquadra = null;
@@ -849,6 +849,10 @@ function partitaMimi(R, { seme, seats, options, politica }){
     if (r.next() < 0.1){ caso(R, 'turno chiuso dal capotavola'); gioca(R, ctx, m, 0, { type: 'avanti' }); }
     else gioca(R, ctx, m, mimo, { type: 'tempo' });
     if (politica === 'esperto' && inMano != null && !m.status().over) furbo(R, ctx, m, mimo, { type: 'indovinata', parola: inMano }, 'indovinata dopo il tempo');
+    if (m.view(null).phase === 'furto'){
+      const si = r.next() < 0.5; caso(R, si ? 'parola rubata' : 'parola salvata');
+      gioca(R, ctx, m, mimo, { type: si ? 'rubata' : 'salva', parola: inMano }); if (si) punti[1 - mimo % 2]++;
+    }
     turno++;
     if (!uguali(m.view(null).punti, punti)) { difetto(R, ctx, 'punti', `motore ${JSON.stringify(m.view(null).punti)}, arbitro ${JSON.stringify(punti)}`); break; }
   }
@@ -866,7 +870,7 @@ function partitaMimi(R, { seme, seats, options, politica }){
 }
 
 function auditMimi(R, quante, base){
-  const opzioni = combinazioni(mimi);
+  const opzioni = combinazioni(mimi).filter((o) => o.modo !== 'soli');   // ognuno per sé: test/games/mimi.test.mjs
   const posti = [4, 5, 6, 7, 9, 12, 20];
   for (let i = 0; i < quante; i++){
     const options = opzioni[i % opzioni.length], seats = posti[i % posti.length];

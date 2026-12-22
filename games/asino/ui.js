@@ -133,7 +133,7 @@ function mano(st, sel){
   // ultimo volo della partita: l'unica carta che resta ha la sua chiave, da qui va al centro (passo «attesa»)
   const resta = volo && v.counts.reduce((a, b) => a + b, 0) === 1;
   // chi dà vede partire la sua carta vera dalla mano: il dorso, per lui, non vola
-  const chiaveDai = resta ? RESTA : me === dai ? '' : VOLO, chiavePrende = resta ? RESTA : '';
+  const chiaveDai = resta ? RESTA : volo || me === dai ? '' : VOLO, chiavePrende = resta ? RESTA : '';
   const file = tv || v.counts[dai] <= IN_FILA ? 1 : 2;
   const fanDai = ventaglio(v.counts[dai], { dito, chiave: chiaveDai, da: nome(st, dai), toccabili: tocco, file });
   // a chi pesca la carta in volo è già contata: finché vola non sta nel suo ventaglio

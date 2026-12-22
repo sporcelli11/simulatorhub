@@ -129,7 +129,10 @@ export function elencoPosti(st, { posti, code = '', contro = 'amici', livello = 
   const ms = st.table.members, me = st.me, capoVede = !!me?.capo && st.table.phase === 'salotto';
   const entrando = Math.max(0, Number(st.table.entrando) || 0);
   const conBot = !!GAMES[st.table.game]?.bot;
-  const tutti = Math.max(0, Math.min(posti, 8) - ms.length - entrando);
+  // oltre gli otto posti (Cucù, Tombola e Cavadduzzu arrivano a 20) il capotavola ha ancora un posto da riempire: prima
+  // con otto persone «Invita» e «Computer» sparivano
+  const massimo = GAMES[st.table.game]?.rules?.players?.max || 0;
+  const tutti = Math.max(0, capoVede && ms.length + entrando >= 8 && ms.length + entrando < massimo ? 1 : Math.min(posti, 8) - ms.length - entrando);
   // il capotavola vede al più due posti vuoti con le scelte (uno contro il computer): quando ne riempie uno, compare il
   // prossimo; la riga di stato dice quanti mancano (il tetto del tavolo, 09 §2.5)
   const vuoti = capoVede ? Math.min(tutti, contro === 'computer' ? (conBot ? 1 : 0) : 2) : tutti;

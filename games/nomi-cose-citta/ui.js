@@ -71,6 +71,16 @@ export function altezzaParola(testi, quante = testi.length){
   return Math.max(4.2, Math.min(27, 46 / righe - (righe > 1 ? 7 : 12), larga)).toFixed(1);
 }
 
+/**
+ * Quanto è grande la parola in una scheda dei punti (em della scheda): la più lunga senza spazi sta su una riga sola. Le schede
+ * sono larghe `larga` em, meno i punti dove stanno accanto; sotto `min` la scritta non si leggerebbe da lontano (32 px).
+ */
+const SCHEDE = { 1: { larga: 8.4, min: .58 }, 2: { larga: 11.8, min: .66 }, 3: { larga: 10.4, min: .86 }, 4: { larga: 11, min: .97 }, 5: { larga: 9.8, min: 1 } };
+export function grandeScheda(testi, col){
+  const lungo = Math.max(1, ...testi.flatMap((t) => t.split(/[\s-]+/)).map((t) => [...t].length)), { larga, min } = SCHEDE[col];
+  return Math.max(min, Math.min(col === 5 ? 1.15 : 1.5, larga / (lungo * .64))).toFixed(2);
+}
+
 /** La classifica in corsa: i punti delle manche finite più quelli delle categorie già aperte. */
 const totali = (v) => v.punti.map((p, i) => p + (v.parziali?.[i] || 0));
 const ordineTot = (tot) => tot.map((_, i) => i).sort((a, b) => tot[b] - tot[a] || a - b);
@@ -147,7 +157,7 @@ export default {
     // una manche nuova (dalla seconda): «Manche 3» o «Ultima manche», mentre l'alfabeto corre
     if (v.phase === 'lettera'){
       const manche = v.manche > 1 ? scena({ livello: 2, titolo: v.manche >= v.manches ? 'Ultima manche' : `Manche ${v.manche}`, chiave: chiaveScena('nc-manche', v.manche) }) : '';
-      return `<div class="nc nc-f-lettera">${manche}${rullo(v)}</div>`;
+      return `<div class="nc nc-f-lettera${v.manche === 1 ? ' nc-prima' : ''}">${manche}${rullo(v)}</div>`;
     }
     // la lettera nuova salta fuori una volta a ogni manche (figurine.js); le scene non la coprono (data-evita)
     const lettera = `<div class="nc-lettera" data-evita role="img" aria-label="Lettera ${v.lettera}">${unaVolta(v.lettera, `nc-lettera-${v.manche}`, { classe: 'au-salta' })}</div>`;
@@ -187,7 +197,8 @@ export default {
     const v = st.view, n = v.schede.length;
     if (!n) return '<p class="nc-niente">Nessuna parola</p>';
     const vuoti = v.vuoti?.length ? `<p class="nc-vuoti"><span>Niente</span>${v.vuoti.map((i) => chi(st, i)).join('')}</p>` : '';
-    return `<ul class="nc-voci nc-col-${n <= 4 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 : 5}${n > 12 ? ' nc-tante' : ''}${n <= 2 ? ' nc-poche' : ''}">${v.schede.map((g) => `<li class="nc-voce nc-${g.stato}" data-k="nc-voce-${v.manche}-${v.cat}-${g.posti[0]}" aria-label="${voceScheda(st, g, v.lettera)}"><span class="nc-parola${Math.max(...g.testi.map((t) => t.length)) > 12 || g.testi.length > 1 ? ' nc-lunga' : ''}">${testo(g)}</span>${g.stato === 'vale' ? `<b class="nc-punti">${unaVolta(`+${g.punti}`, `nc-p-${v.manche}-${v.cat}-${g.posti[0]}-${g.punti}`, { classe: 'au-salta' })}</b>` : perche(g, v.lettera)}<span class="nc-autori">${elenco(st, g.posti)}</span></li>`).join('')}</ul>${vuoti}`;
+    const col = n <= 4 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 : 5;
+    return `<ul class="nc-voci nc-col-${col}${n > 9 ? ' nc-tante' : ''}${n <= 2 ? ' nc-poche' : ''}">${v.schede.map((g) => `<li class="nc-voce nc-${g.stato}" data-k="nc-voce-${v.manche}-${v.cat}-${g.posti[0]}" aria-label="${voceScheda(st, g, v.lettera)}"><span class="nc-parola" style="--nc-p:${grandeScheda(g.testi, n <= 2 ? 1 : col)}em">${testo(g)}</span>${g.stato === 'vale' ? `<b class="nc-punti">${unaVolta(`+${g.punti}`, `nc-p-${v.manche}-${v.cat}-${g.posti[0]}-${g.punti}`, { classe: 'au-salta' })}</b>` : perche(g, v.lettera)}<span class="nc-autori">${elenco(st, g.posti)}</span></li>`).join('')}</ul>${vuoti}`;
   },
 
   /** La parola contestata: enorme, la domanda, le pedine di qua e di là; poi il verdetto. */

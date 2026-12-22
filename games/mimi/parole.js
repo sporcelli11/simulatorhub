@@ -121,5 +121,3 @@ export const PAROLE = Object.freeze(CATEGORIE.flatMap((c) => c.parole.flatMap((l
 /** Il nome di una categoria come si legge sul telefono del mimo. */
 export const nomeCategoria = (id) => CATEGORIE.find((c) => c.id === id)?.nome || '';
 
-/** Le categorie con parole facili. Lo legge ancora tools/qa/audit-giochi/feste.mjs; il gioco usa solo il livello. */
-export const PER_PICCOLI = Object.freeze(CATEGORIE.filter((c) => c.parole[0].length).map((c) => c.id));

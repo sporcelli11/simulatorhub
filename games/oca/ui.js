@@ -11,6 +11,7 @@ import { esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, azioni, rigaFine, contaParola, chiFa, chi as chiDi, chiRiga, nomeDi, voceChi, GUARDI } from '../../apps/hub/src/frasi.js';
 import { dentroPedina } from '../../apps/hub/src/dati.js';
 import { TAVOLO } from '../../apps/hub/src/arrivi.js';
+import { CORTA } from '../../apps/hub/src/coda.js';
 import { colonneFine } from '../../apps/hub/src/fuoco.js';
 import { durata } from '../../apps/hub/src/motion.js';
 import { unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
@@ -208,12 +209,15 @@ export function fotogrammi(prev, next, passo = true){
   const l = next?.view?.last, pv = prev?.view;
   if (!passo || !l || !pv?.pos || pv.tiri !== l.n - 1 || pv.seats !== next.view.seats) return [{ state: next, ms: 0 }];
   let i = 0, causa = null;   // il tratto in corso: dice perché la pedina è ripartita (l'oca, il ponte…)
-  const out = piano(l).map((p) => {
+  const out = piano(l).flatMap((p) => {
     if (p.fase === 'tappa') causa = l.tratti[++i];
     else if (p.fase === 'salto' && !causa) causa = l.tratti[i];
     const pos = pv.pos.slice(); pos[l.seat] = p.pos;
     const view = { ...next.view, phase: 'play', turn: null, arrivato: null, pos, fermi: pv.fermi.slice(), cammina: l.seat, passo: { fase: p.fase, ms: p.ms, causa }, esiti: [], prima: pv.pos, miei: pv.miei || [], arrivano: pv.arrivano || [] };
-    return { state: { ...next, legal: [], table: { ...next.table, phase: 'partita' }, view }, ms: p.ms };
+    // la coda (coda.js) taglia a CORTA un fotogramma lungo che ne ha altri dietro: qui dadi e soste sarebbero finiti a
+    // metà. Un momento lungo si divide in fotogrammi uguali più corti: sullo schermo non cambia niente, e dura il giusto
+    const state = { ...next, legal: [], table: { ...next.table, phase: 'partita' }, view }, k = Math.ceil(p.ms / CORTA);
+    return Array.from({ length: k }, (_, j) => ({ state, ms: Math.floor(p.ms * (j + 1) / k) - Math.floor(p.ms * j / k) }));
   });
   out.push({ state: next, ms: 0 });
   return out;

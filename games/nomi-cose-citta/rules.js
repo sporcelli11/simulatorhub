@@ -52,10 +52,11 @@ const ELENCO = Object.freeze({ 3: ['nomi', 'cose', 'citta'], 5: ['nomi', 'cose',
   natale: ['nomi', 'citta', 'tavola', 'regali', 'indesiderato'] });
 export const PUNTI = Object.freeze({ sola: 20, unica: 10, doppia: 5 });
 
-/** I tempi (ms). lettera: l'alfabeto che corre. consegna: con «Stop subito», quanto si aspettano i telefoni. titolo: la
+/** I tempi (ms). lettera: l'alfabeto che corre; prima: alla prima manche, quando la TV mostra ancora il nome del gioco e chi
+ *  si siede (apps/hub/src/intro.js, 2,5 secondi), e l'estrazione comincia dopo. consegna: con «Stop subito», quanto si aspettano i telefoni. titolo: la
  *  prima categoria prima delle parole (la targa «Stop!» se ne va). passo: una lettura. contesta: le parole tutte aperte, con i
  *  punti. voto: la votazione, e la risposta di chi l'ha scritta. verdetto, classifica: quanto restano in vista. */
-export const TEMPI = Object.freeze({ lettera: 3000, consegna: 6000, titolo: 1500, passoMin: 2500, passo: 2900, contesta: 4200, vuota: 2500, voto: 12000, verdetto: 2800, classifica: 5000 });
+export const TEMPI = Object.freeze({ lettera: 3000, prima: 5500, consegna: 6000, titolo: 1500, passoMin: 2500, passo: 2900, contesta: 4200, vuota: 2500, voto: 12000, verdetto: 2800, classifica: 5000 });
 /** Quanto dura al più il confronto di una manche, se nessuno contesta. */
 export const TETTO = 90000;
 
@@ -385,7 +386,7 @@ export default {
   automatica(stato){
     const s = aggiorna(stato);
     const fra = (ms, nome, fisso = false) => ({ seat: 0, action: { type: 'tempo' }, ms, chiave: `${nome}-${s.manche}`, fisso, conPersone: true });
-    if (s.phase === 'lettera') return fra(TEMPI.lettera, 'lettera');
+    if (s.phase === 'lettera') return fra(s.manche ? TEMPI.lettera : TEMPI.prima, 'lettera');
     if (s.phase === 'consegna') return contoDi(s) ? fra(contoDi(s) * 1000, 'conto', true) : fra(TEMPI.consegna, 'consegna');
     if (s.phase !== 'confronto') return null;
     const nome = `${s.atto}-${s.k}`;

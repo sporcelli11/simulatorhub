@@ -196,3 +196,42 @@ Dalle ricerche nel repository (R): https://it.wikipedia.org/wiki/Tombola · http
 Balarm 21/12/2022 · https://gaynews.it/2019/12/10/napoli-tombola-dei-femminielli-loredana-rossi-samantha-showcabaret-lgbt
 (`giochi-delle-feste.md` §2, `tombole-regionali.md` §1-3, `varianti-regionali.md` §2.10, `qa/audit-giochi/feste.md`).
 Non verificato: voce e scene su TV vere, telefoni veri, partite con 30 persone, iPhone.
+
+## Realizzato (22/12/2026)
+
+**Che cosa c'è adesso**
+- **TOM-A.** Sulla TV, accanto al premio in palio, le sole pedine di chi è a un numero (al più 4, poi «+3»; con l'ambo in
+  palio nessuna, sarebbero quasi tutti). Il telefono di ognuno dice «Ti serve il 37», o due o tre numeri; se sono di più
+  li mostrano le caselle con il bordo d'oro. `view.attesi` c'è solo nella propria vista. Quando si gioca per la tombola e
+  qualcuno è vicino, la stanza si abbassa, il panariello si scuote tre volte e il numero esce dopo 9 secondi. Tolto
+  «Mancano alla tombola» (`missing`).
+- **TOM-B.** `annuncio(st, prima)` di `ui.js`: «Novanta: la paura!», il padrone del numero, i premi. La carta della figura
+  sta sempre nello stesso posto (anche il numero senza nome ha la sua, con il numero in lettere).
+- **TOM-B2.** Opzione «Come esce il numero?»: di base «Subito»; «Prima la figura, poi il numero» mostra per 2,5 secondi la
+  figura con un «?» nel disco. In quel tempo il numero non è nella pagina, né sulla TV né sui telefoni.
+- **TOM-C.** Dodici scene (`scene.js`) legate alla figura, non al numero: 3, 19, 20, 25, 32, 42, 47, 48, 75, 77, 83, 90 a
+  Napoli; in Sicilia quelle che ci sono. Stanno dietro il disco, il tabellone e i premi. La gatta, la candela e la neve
+  restano nella stanza. Un nome di casa toglie la scena; se il numero fa un premio si vede il premio. Con il caffè 4
+  secondi in più.
+- **TOM-D.** Il numero uscito aspetta il dito; al numero dopo il segno cade da solo. Fagioli, lenticchie, bucce di
+  mandarino, gusci di noce (scelta sul telefono). Chi fa un premio lo grida: la TV aspetta al più 3 secondi, poi lo dice da
+  sé. Il premio è del motore, il grido non lo cambia.
+- **TOM-E1.** Quando un premio entra in palio, una riga valida che ha già i numeri lo prende subito; se sono più di una lo
+  dividono. La TV mostra i due premi in fila (2,2 secondi, e 2 in più di attesa). Da qui la cinquina arriva sempre prima
+  della tombola, anche con «No». Scritto nelle regole del gioco.
+- **TOM-F1.** «Il mio numero»: la pedina sul tabellone, che salta accanto al disco quando il numero esce. Alla fine «L'ha
+  fatta la paura, con il 90».
+- **Correzioni.** Il 12 è «'O surdato»; il 40 non ha nome (la ricerca del progetto dice «l'ernia»); la pallina del panariello
+  non esce più dallo schermo; in 30 la colonna dei premi non esce più a destra; durata nel catalogo da 10 a 15 minuti.
+
+**Che cosa non c'è, e perché**
+- Il «coro» (un pulsante per dire il numero tutti insieme) e la voce con un suo interruttore: servono file comuni.
+- «Chi chiama i numeri: una persona»: non è tra le proposte approvate.
+- Scene solo siciliane (la Befana, la trottola): prima vanno verificati i nomi su un'edizione stampata.
+- 11 e 16 della Smorfia siciliana hanno nomi con un doppio senso: decide Sergio.
+
+**Che cosa non è verificato**
+- La voce su una TV vera (e la pronuncia dei nomi di casa), i telefoni veri, l'iPhone (DA VERIFICARE SU IPHONE).
+- Le scene viste di seguito in una partita nel browser: qui si sono guardati i fotogrammi, uno per uno, con
+  `foto-viste.mjs`. Le partite in 30 sono state giocate dal motore, non da 30 telefoni.
+- I nomi della Smorfia sono quelli della ricerca del progetto, non di un'edizione stampata.

@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import game, { LETTERE, MAX, CATEGORIE, PUNTI, TEMPI, TETTO, pulisci, chiave, quasi, giudica, passoLettura } from '../../games/nomi-cose-citta/rules.js';
-import ui, { PERCHE, SALVA, altezzaParola, salvaCampi, ascoltaCampi } from '../../games/nomi-cose-citta/ui.js';
+import ui, { PERCHE, SALVA, altezzaParola, grandeScheda, salvaCampi, ascoltaCampi } from '../../games/nomi-cose-citta/ui.js';
 import { createMatch, replay, RuleError, validateGame, seatsAllowed } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 import { createTable, handle, presence, stateFor, tick, wakeAt } from '../../services/table/src/table.js';
@@ -124,7 +124,7 @@ test('nomi-cose-citta: prima l’alfabeto corre: la lettera non è in nessuna vi
   no(m, 1, { type: 'scrivi', parole: vuote(m) }, 'La lettera non è ancora uscita.');
   assert.deepEqual(m.legal(1), []);
   const a = game.automatica(m.state());
-  assert.deepEqual([a.seat, a.action, a.ms, a.fisso, a.conPersone], [0, TEMPO, TEMPI.lettera, false, true]);
+  assert.deepEqual([a.seat, a.action, a.ms, a.fisso, a.conPersone], [0, TEMPO, TEMPI.prima, false, true], 'alla prima manche la TV presenta il gioco');
   // sugli schermi: l'alfabeto, sempre quello, senza la lettera
   assert.equal(ui.table(st(m, null)), ui.table(st(con0(m), null)));
   assert.match(ui.table(st(m, null)), /aria-label="Sta per uscire la lettera"/);
@@ -617,6 +617,7 @@ test('nomi-cose-citta: dal confronto alla lettera dopo il tavolo va avanti da so
   assert.ok(ms > 20000 && ms <= TETTO, `${ms} ms`);
   T.sveglia();
   assert.notEqual(T.di(T.tv).view.lettera, L);
+  assert.equal(game.automatica({ ...T.table.match.state, phase: 'lettera' }).ms, TEMPI.lettera);
   // tutti scollegati: il conto aspetta che torni qualcuno
   await T.mossa(T.capo, { type: 'avanti' });
   for (const x of T.table.members) T.t.giu.add(x.id);
@@ -881,6 +882,9 @@ test('nomi-cose-citta, TV: la parola più lunga sta nello schermo e resta grande
   assert.ok(h(['x'.repeat(MAX)]) * MAX * .64 <= 151 && h(['x'.repeat(MAX)]) > 9);
   assert.ok(h(['Cane', 'Capra']) < h(['Cane']) && h(['Cane', 'Capra']) >= 14);
   assert.ok(h(['Cane', 'Capra', 'Cervo', 'Cigno']) >= 10);
+  // nelle schede dei punti conta la parte più lunga senza spazi: «Civitanova Marche Alta» può andare a capo
+  assert.equal(grandeScheda(['Civitanova Marche Alta'], 3), grandeScheda(['Civitanova'], 3));
+  assert.ok(Number(grandeScheda(['Caltanissetta'], 2)) < Number(grandeScheda(['Como'], 2)));
 });
 
 test('nomi-cose-citta, TV: una manche nuova ha «Manche 2» o «Ultima manche» mentre corre l’alfabeto', () => {

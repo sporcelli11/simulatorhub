@@ -456,3 +456,10 @@ test('la partita in vista prima del via (G18): le scelte di base come etichette;
   assert.match(altro, /<p class="voce-regola ferma" data-k="sr-partita"><span class="voce-etichetta">Quante smazzate\?<\/span><span class="voce-valore">Al meglio di 3<\/span><\/p>/);
   assert.ok(!/data-opt=/.test(altro));
 });
+
+test('tavoli grandi: con otto persone il capotavola può ancora invitare o sedere un computer, fino al massimo del gioco', () => {
+  const con = (game, n) => { const members = Array.from({ length: n }, (_, i) => persona(`g${i + 1}`, `N${i + 1}`, !i)); return elencoPosti({ table: { code: r.code, game, phase: 'salotto', played: 0, options: {}, members }, me: members[0] }, { posti: postiTavolo(GAMES[game].rules, n), code: 'ABCDE' }); };
+  for (const n of [8, 12, 19]) assert.equal(conta(con('cucu', n), /data-act="bot"/g), 1, `Cucù in ${n}`);
+  assert.equal(conta(con('cucu', 20), /data-act="bot"/g), 0, 'il tavolo è pieno');
+  assert.equal(conta(con('briscola', 4), /data-act="bot"/g), 0);
+});

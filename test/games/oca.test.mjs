@@ -301,6 +301,7 @@ test('oca, telefono: la strada davanti ha la propria casella e le dodici dopo, a
 
 // ---- interfaccia: disegna la vista, non applica regole ----
 const { default: ui, fotogrammi, scritta, inRiga, notizie } = await import('../../games/oca/ui.js');
+const { CORTA } = await import('../../apps/hub/src/coda.js');
 const { testoVisibile } = await import('../../apps/hub/src/frasi.js');
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Gina', 'Ivo'];
 function st(m, seat, { tv = 0 } = {}){
@@ -358,10 +359,11 @@ test('oca, interfaccia: i fotogrammi fanno prima rotolare i dadi, poi camminare 
   for (let k = 0; k < 30 && !m.status().over; k++){
     const prima = st(m, 0), primaTv = st(m, null), t = m.status().turn;
     m.act(t, LANCIA);
-    const dopo = st(m, 0), l = dopo.view.last, f = fotogrammi(prima, dopo), p = piano(l);
-    assert.equal(f.at(-1).state, dopo); assert.equal(f.at(-1).ms, 0); assert.equal(f.length, p.length + 1);
+    const dopo = st(m, 0), l = dopo.view.last, f = fotogrammi(prima, dopo), p = piano(l), passi = f.slice(0, -1).filter((x, i, a) => x.state !== a[i - 1]?.state);
+    assert.equal(f.at(-1).state, dopo); assert.equal(f.at(-1).ms, 0); assert.equal(passi.length, p.length);
+    assert.ok(f.every((x) => x.ms <= CORTA), 'la coda non ne taglia nessuno');
     assert.equal(f.reduce((s, x) => s + x.ms, 0), durataMossa(l), 'gli stessi tempi di rules.pausa');
-    f.slice(0, -1).forEach((x, i) => {
+    passi.forEach((x, i) => {
       assert.equal(x.state.view.pos[l.seat], p[i].pos); assert.equal(x.state.view.cammina, l.seat);
       assert.deepEqual(x.state.view.pos.filter((_, q) => q !== l.seat), prima.view.pos.filter((_, q) => q !== l.seat), 'gli altri fermi');
       assert.deepEqual(x.state.legal, []); assert.equal(inRiga(x.state), '');
@@ -411,7 +413,7 @@ test('oca, TV: in mezzo al laghetto una scritta sola per tiro, la più important
 });
 
 test('oca, TV: durante la sosta si dice perché la pedina riparte, anche quando torna indietro', () => {
-  const soste = (pos, dadi) => { const a = stato({ pos, dadi }); return fotogrammi(tav(a), tav(gioca(a, 0))).filter((f) => f.state.view.passo?.fase === 'tappa').map((f) => { const x = scritta(f.state); return `${x.titolo} ${x.sotto}`; }); };
+  const soste = (pos, dadi) => { const a = stato({ pos, dadi }); return fotogrammi(tav(a), tav(gioca(a, 0))).filter((f) => f.state.view.passo?.fase === 'tappa').filter((f, i, a) => f.state !== a[i - 1]?.state).map((f) => { const x = scritta(f.state); return `${x.titolo} ${x.sotto}`; }); };
   assert.deepEqual(soste([1, 1], [2, 2]), ['Oca! Ancora 4 per Anna', 'Oca! Ancora 4 per Anna']);
   assert.deepEqual(soste([2, 1], [1, 3]), ['Ponte! Anna va alla 12']);
   // oltre la 63 si torna indietro, e l'oca fa andare ancora indietro

@@ -32,6 +32,8 @@
 .nc-corre { display: block; }
 .nc-corre i { display: grid; place-items: center; height: 1.5em; font-style: normal; }
 .anima-una:not(.vista) > .nc-corre { animation: nc-corre calc(var(--dur-scena) * 1.8) linear both; }
+/* alla prima manche la TV mostra prima il nome del gioco: l'alfabeto parte quando il sipario se ne va */
+.nc-prima .anima-una:not(.vista) > .nc-corre { animation-delay: calc(var(--dur-scena) * 1.1); }
 @keyframes nc-corre { from { transform: none; } to { transform: translateY(-97.37%); } }
 @media (prefers-reduced-motion: reduce) { .anima-una:not(.vista) > .nc-corre { animation: none; } }
 
@@ -55,7 +57,7 @@
 .tv-tavolo .nc-chi { font-size: 1em; }
 
 /* l'alfabeto, solo in mezzo */
-.tv-tavolo .nc-rullo { font-size: 40vh; }
+.tv-tavolo .nc-rullo { font-size: 36vh; }
 
 /* si scrive e si conta */
 .tv-tavolo .nc-f-scrivi, .tv-tavolo .nc-f-consegna { flex-direction: row; align-items: stretch; gap: 3vw; }
@@ -125,17 +127,14 @@
 .tv-tavolo .nc-poche { padding: 0 3vw; }
 .tv-tavolo .nc-voce { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: center; gap: .8vh .6em; padding: 2vh 1.6vw; border-radius: var(--r-2); background: var(--incasso); min-width: 0; font-size: 1.25em; }
 .tv-tavolo .nc-voce .nc-autori { grid-column: 1 / -1; font-size: 1em; }
-.tv-tavolo .nc-voce .nc-parola { font-size: 1.5em; }
-.tv-tavolo .nc-voce .nc-parola.nc-lunga { font-size: 1.15em; }
+.tv-tavolo .nc-voce .nc-parola { font-size: var(--nc-p, 1.15em); }
 .tv-tavolo .nc-voce .nc-punti { font-size: 1.9em; }
 .tv-tavolo .nc-col-2 .nc-voce { font-size: 1.75em; }
 .tv-tavolo .nc-col-2 .nc-voce .nc-autori { font-size: .85em; }
 .tv-tavolo .nc-poche .nc-voce { font-size: 2.2em; padding: 3vh 1.8vw; }
-.tv-tavolo .nc-col-4 .nc-voce { padding: 1.5vh 1vw; font-size: 1.1em; }
 .tv-tavolo .nc-voce .stato-etichetta { font-size: .8em; }
 .tv-tavolo .nc-tante .nc-voce { font-size: 1.07em; padding: .8vh .7vw; gap: .4vh .3em; }
-.tv-tavolo .nc-tante .nc-voce .nc-parola { font-size: 1.15em; }
-.tv-tavolo .nc-tante .nc-voce .nc-parola.nc-lunga { font-size: 1.07em; }
+.tv-tavolo .nc-tante.nc-col-4 .nc-voce { font-size: 1.15em; padding: 1.5vh 1vw; }
 .tv-tavolo .nc-tante .nc-voce .nc-punti { grid-column: 2; grid-row: 2; font-size: 1.4em; }
 /* in tanti la parola ha tutta la riga: i punti stanno sotto, accanto a chi l'ha scritta */
 .tv-tavolo .nc-tante .nc-voce .nc-parola { grid-column: 1 / -1; }

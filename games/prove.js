@@ -313,7 +313,7 @@ const trentuno = {
     { dice: 'Puoi prendere una carta dal mazzo o dal pozzo. Ora pesca dal mazzo.', mossa: (st) => (st.legal || []).find((a) => a.type === 'pesca' && a.da === 'mazzo') || null, mostra: '[data-act="mazzo"]' },
     { dice: (st, a) => `Ora ne scarti una. Tocca ${la(a.card)}, poi il pozzo.`, mossa: (st) => mosse(st, 'scarta')[0] || null },
     { dice: 'Giocano gli altri.', aspetta: true },
-    { dice: 'Dal secondo giro puoi bussare invece di pescare: è l’ultimo giro. Poi chi ha meno punti perde una vita.', fine: true },
+    { dice: 'Dal secondo giro puoi bussare invece di pescare: dai due colpi sulla tavola. È l’ultimo giro, poi chi ha meno punti perde una vita.', fine: true },
   ],
 };
 

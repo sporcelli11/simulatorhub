@@ -3,6 +3,7 @@
 // solo dalla chiave del telefono). Le regole non cambiano: cambia solo chi siede dove, e quale telefono apre un posto.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { resolveOptions } from '../../packages/engine/src/match.js';
 import { createTable, handle, stateFor, tick, squadre, coppieOf, codicePosto, consegnaLeghe, hashKey, TABLE_LIMITS } from '../../services/table/src/table.js';
 import { GAMES as games } from '../../games/index.js';
 
@@ -377,4 +378,10 @@ test('riprendi il posto in una partita di lega: il risultato resta della persona
   const chiavi = table.uscita.at(-1).posti.map((p) => p.keyHash);
   assert.equal(new Set(chiavi).size, chiavi.length, `nessuna chiave due volte: ${chiavi}`);
   assert.ok(chiavi.includes(hashZia) && chiavi.includes(hashNuovo));
+});
+
+test('coppie: «ognuno per sé» nei Mimi in quattro toglie le coppie dal salotto', () => {
+  const rules = games.mimi.rules, conf = (modo) => resolveOptions(rules, { modo });
+  assert.deepEqual([...squadre(rules, 4, conf('squadre'))], [0, 1, 0, 1]);
+  assert.equal(squadre(rules, 4, conf('soli')), null);
 });

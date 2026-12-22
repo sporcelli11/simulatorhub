@@ -91,7 +91,7 @@ img.oc-strato { object-fit: contain; }
 .oc-mano-bassa { min-height: 5.375rem; justify-content: flex-start; padding: 0 var(--margine-pagina); }
 .oc-fila { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; max-width: 26rem; min-height: 3.75rem; }
 .oc-mano-bassa .oc-tira, .oc-mano-bassa .oc-tirati { flex: none; width: 7rem; height: 3.75rem; }
-.oc-mano-bassa.oc-ferma { min-height: 5.75rem; }
+.oc-mano-bassa.oc-ferma { min-height: 5.875rem; justify-content: center; }
 .oc-fila .barra-azioni { flex: 1; min-height: 0; padding: 0 0 6px; }
 .oc-fila .oc-lancia { min-height: 3.375rem; padding: 0 .5rem; font-size: var(--fs-4); white-space: nowrap; }
 .oc-fila .oc-mano-fatto { padding: 0; text-align: left; font-size: var(--fs-3); }
