@@ -1,109 +1,98 @@
-/* Gioco dell'oca · solo classi .oc-. Il tabellone è una griglia 9×7 (la spirale la mette ui.js, casella per casella);
-   i bordi spessi (.mt .mr .mb .ml) sono i lati della pista. Le pedine stanno in uno strato sopra (.oc-pedine) e si
-   spostano con transform: una sola transizione, con il token --dur-2; nessuna animazione. Niente CSS recente (TV ferme a
-   Chromium 94-108): niente nesting, :has, color-mix, unità del contenitore. Colori: solo token (i disegni SVG di ui.js
-   usano gli stessi valori della tavolozza). TV: a sinistra i dadi e la casella di ognuno, sotto il via; telefono: il
-   tabellone in piccolo e il via in una riga sotto (senza TV), oppure solo la casella di ognuno (con la TV). */
-.oc { --oc-lato: 2.6; --oc-ped: 52%; height: 100%; min-height: 0; overflow: hidden; box-sizing: border-box; padding: 3px 3px 9px 0; display: grid; grid-template-columns: 2.6fr 9fr; grid-template-rows: 6fr 1fr; }
-.oc-lato { grid-column: 1; grid-row: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1.2vh; padding-right: 1.4vw; }
-.oc-via { grid-column: 1; grid-row: 2; margin-right: 0; border-radius: var(--r-2) 0 0 var(--r-2); background: var(--incasso); position: relative; }
-.oc-via span { position: absolute; left: .5em; top: .2em; font: var(--peso-titolo) var(--fs-2)/1 var(--font-titoli); color: var(--testo-2); text-transform: uppercase; letter-spacing: .06em; }
-.oc-spirale { grid-column: 2; grid-row: 1 / span 2; position: relative; min-height: 0; display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(7, 1fr);
-  background: var(--verde-950); border-radius: var(--r-1); box-shadow: 0 0 0 3px var(--oro-400), 0 6px 0 3px var(--oro-spessore); }
+/* Gioco dell'oca · solo classi .oc-. Il tabellone è un'immagine ferma (tabellone.js) con sopra due strati SVG delle
+   stesse misure: i numeri e le pedine. Ogni strato riempie il panno e tiene le proporzioni da solo, quindi le pedine
+   stanno sempre al loro posto, su qualunque schermo. Si muovono solo transform e opacity delle pedine e dei dadi: il
+   disegno non si ridipinge mai. Niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix, unità
+   del contenitore. Le misure dentro gli SVG sono unità del disegno, non px dello schermo. */
+.oc { position: relative; height: 100%; min-height: 0; box-sizing: border-box; }
+.oc-mappa { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.oc-strato { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+img.oc-strato { object-fit: contain; }
+.oc-pedine { overflow: visible; will-change: transform; }
 
-/* le caselle */
-.oc-c { position: relative; min-width: 0; min-height: 0; box-sizing: border-box; background: var(--crema-100); color: var(--inchiostro-900); border: 1px solid var(--crema-300); }
-.oc-c.oc-d { background: var(--crema-200); }
-.oc-c.mt { border-top: 3px solid var(--verde-950); } .oc-c.mr { border-right: 3px solid var(--verde-950); }
-.oc-c.mb { border-bottom: 3px solid var(--verde-950); } .oc-c.ml { border-left: 3px solid var(--verde-950); }
-.oc-n { position: absolute; left: 7%; top: 5%; font: var(--peso-titolo) 2.9vh/1 var(--font-titoli); font-synthesis: none; }
-.oc-dis { position: absolute; right: 5%; bottom: 5%; height: 68%; width: auto; }
-.oc-c.oc-oca { background: var(--verde-700); color: var(--avorio); }
-.oc-c.oc-ponte, .oc-c.oc-dadi { background: var(--oro-200); }
-.oc-c.oc-locanda, .oc-c.oc-pozzo, .oc-c.oc-labirinto, .oc-c.oc-prigione, .oc-c.oc-scheletro { background: var(--vermiglio-200); }
-.oc-c.oc-arrivo { background: var(--oro-400); }
+/* i numeri, sul bordo di fuori della strada; sulle caselle con un disegno hanno il contorno della loro pietra */
+.oc-numeri { font-family: var(--font-titoli); font-weight: var(--peso-titolo); font-synthesis: none; }
+.oc-n { fill: var(--inchiostro-900); text-anchor: middle; stroke-width: 8; stroke-linejoin: round; paint-order: stroke; }
+.oc-n-chiaro { fill: var(--bianco); }
+.oc-n-via { font-size: .82em; }
 
-/* le pedine: sopra le caselle, un po' in basso così il numero resta in vista */
-.oc-pedine { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-.oc-ped { position: absolute; left: 0; top: 0; width: calc(100% / 9); height: calc(100% / 7); transform: translate(calc(var(--c) * 100%), calc(var(--r) * 100%)); transition: transform var(--dur-2) linear; }
-.oc-ped.oc-al-via { transform: translate(calc((var(--kx) * .58 - var(--oc-lato) - .2) * 100%), calc((5.76 + var(--ky) * .42) * 100%)); }
-.oc-pochi .oc-ped.oc-al-via { transform: translate(calc((var(--kx) * .58 - var(--oc-lato) - .2) * 100%), 606%); }
-.oc-tanti .oc-via span { display: none; }
-.oc-ped.turno, .oc-ped.oc-cammina { z-index: 2; }
-.oc-ped .pedina.avatar { position: absolute; left: 63%; top: 57%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; width: var(--oc-ped); height: auto; aspect-ratio: 1; font-size: 3.2vh; box-shadow: 0 0 0 2px var(--avorio), 0 3px 0 2px rgba(0, 0, 0, .35); }
-.oc-ped.turno .pedina.avatar, .oc-ped.oc-vince .pedina.avatar { box-shadow: 0 0 0 3px var(--oro-400), 0 0 0 6px rgba(242, 179, 61, .45); }
-/* la pedina di turno salta una volta quando tocca a lei (ui.js, unaVolta): il salto è di un riquadro grande quanto la
-   casella, centrato dove sta la pedina, così la pedina cresce sul posto e non scivola verso il centro della casella */
-.oc-ped > .anima-una { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 63% 57%; }
+/* le pedine: camminano a passo costante (il tempo del passo lo dà ui.js, lo stesso di rules.js) */
+.oc-ped { transition: transform var(--oc-ms, var(--dur-ampio)) linear; }
+.oc-ombra { fill: rgba(29, 35, 32, .35); }
+.oc-tondo { stroke: var(--avorio); color: var(--inchiostro-900); }
+.oc-ped svg, .oc-iniziale { color: var(--inchiostro-900); }
+.oc-iniziale { fill: var(--inchiostro-900); text-anchor: middle; font-family: var(--font-titoli); font-weight: var(--peso-titolo); }
+.oc-anello { fill: none; stroke: var(--rosso-500); stroke-width: 6; opacity: 0; }
+.oc-ped.turno .oc-anello, .oc-ped.oc-cammina .oc-anello { opacity: 1; }
+.oc-assente { opacity: .55; }
+.oc-fermo circle { fill: var(--inchiostro-900); stroke: var(--avorio); stroke-width: 2.5; }
+.oc-fermo text { fill: var(--avorio); font: var(--peso-titolo) 19px var(--font-titoli); text-anchor: middle; }
+.oc-fermo path { fill: none; stroke: var(--avorio); stroke-width: 2.4; stroke-linejoin: round; }
 
-/* a lato (TV): i dadi dell'ultimo tiro, chi li ha lanciati, che cosa è successo; poi la casella di ognuno */
-.oc-tiro { flex: none; display: flex; flex-direction: column; align-items: center; gap: .8vh; padding: 1.2vh .6vw; border-radius: var(--r-2); background: var(--incasso); }
-.oc-dadi { display: inline-flex; gap: .5em; }
-/* accanto ai dadi la somma, ferma («= 7»); se nella colonna non c'è posto va sotto i dadi */
-.oc-tiro .oc-dadi { flex-wrap: wrap; align-items: center; justify-content: center; row-gap: .4vh; }
-.oc-somma { flex: none; display: inline-flex; align-items: center; font: var(--peso-titolo) 5.4vh/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
-.oc-uguale { margin-right: .15em; font-size: .8em; color: var(--testo-2); }
-.oc-dado { width: 8.5vh; height: 8.5vh; }
-.oc-dadi-vuoti .oc-dis { position: static; height: 8.5vh; opacity: .5; }
-.oc-chi { margin: 0; font-size: var(--fs-2); } .oc-chi .chi-fa { justify-content: center; }
-.oc-fatto { margin: 0; min-height: 2.5em; text-align: center; font: var(--peso-forte) var(--fs-2)/1.25 var(--font-testi); color: var(--attenzione-testo); }
-/* che cosa è successo: al più due righe (la scena dice già l'evento più importante) */
-.oc-fatto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.oc-posti { flex: 1 1 auto; min-height: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5vh; }
-.oc-posti li { flex: 0 1 5.4vh; min-height: 0; display: flex; align-items: center; gap: .4em; padding: 0 .5em; border-radius: var(--r-1); background: var(--incasso); font-size: var(--fs-2); }
-.oc-posti li.turno { box-shadow: inset 0 0 0 2px var(--oro-400); }
-.oc-posti .pedina.avatar { flex: none; width: 1.35em; height: 1.35em; font-size: 1em; box-shadow: 0 0 0 2px var(--avorio); }
-.oc-nome { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.oc-posti .targhetta { flex: none; margin: 0; font-size: 1em; padding-left: .35em; padding-right: .35em; }
-.oc-dove { flex: none; min-width: 1.6em; text-align: right; font: var(--peso-titolo) 1.15em/1 var(--font-titoli); font-synthesis: none; }
+/* il laghetto: i dadi e la scritta, sempre nello stesso posto */
+.oc-lancio { transition: transform var(--dur-ampio) var(--curva-arrivo); }
+.oc-somma, .oc-titolo { font-family: var(--font-titoli); font-weight: var(--peso-titolo); font-synthesis: none; fill: var(--inchiostro-900); }
+.oc-somma { font-size: 104px; }
+.oc-uguale { fill: #4b6b80; font-size: .7em; }
+.oc-titolo { font-size: 60px; text-anchor: middle; }
+.oc-sotto { font-family: var(--font-testi); font-weight: var(--peso-forte); font-size: 40px; text-anchor: middle; fill: var(--inchiostro-900); }
+
+/* i dadi rotolano una volta a ogni tiro: entrano dal basso, girano, si fermano sulla faccia vera */
+.oc .anima-una, .oc-mano .anima-una { display: inline; }
+.oc-dado, .oc-pop { transform-box: fill-box; transform-origin: 50% 50%; }
+.oc-altra { opacity: 0; }
+.oc-tiro:not(.vista) .oc-dado { animation: oc-rotola calc(var(--dur-lungo) * 1.3) var(--curva-arrivo) both; }
+.oc-tiro:not(.vista) .oc-dado2 { animation-name: oc-rotola2; }
+.oc-tiro:not(.vista) .oc-altra { animation: oc-prima calc(var(--dur-lungo) * 1.3) linear both; }
+.oc-tiro:not(.vista) .oc-altra2 { animation-name: oc-seconda; }
+.oc-tiro:not(.vista) .oc-vera { animation: oc-terza calc(var(--dur-lungo) * 1.3) linear both; }
+@keyframes oc-rotola { 0% { transform: translate(-60px, 260px) rotate(-300deg); opacity: 0; } 12% { opacity: 1; } 60% { transform: translate(14px, -26px) rotate(24deg); } 80% { transform: translate(-3px, 4px) rotate(-7deg); } 100% { transform: none; opacity: 1; } }
+@keyframes oc-rotola2 { 0% { transform: translate(90px, 280px) rotate(340deg); opacity: 0; } 12% { opacity: 1; } 66% { transform: translate(-16px, -20px) rotate(-26deg); } 84% { transform: translate(4px, 3px) rotate(6deg); } 100% { transform: none; opacity: 1; } }
+@keyframes oc-prima { 0%, 28% { opacity: 1; } 29%, 100% { opacity: 0; } }
+@keyframes oc-seconda { 0%, 28% { opacity: 0; } 29%, 56% { opacity: 1; } 57%, 100% { opacity: 0; } }
+@keyframes oc-terza { 0%, 56% { opacity: 0; } 57%, 100% { opacity: 1; } }
+/* la pedina di turno e il disegno della casella saltano fuori una volta */
+.oc-pop:not(.vista) { animation: oc-pop var(--dur-lungo) var(--curva-enfasi) both; }
+@keyframes oc-pop { 0% { transform: scale(.4); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .oc-pop, .oc-tiro *, .oc-ped, .oc-lancio { animation: none !important; transition: none !important; } }
 
 /* ---- telefono ---- */
-.tel .oc { --oc-ped: 54%; padding: 2px; grid-template-columns: 1fr; grid-template-rows: 7fr 1fr; max-height: calc((100vw - 2 * var(--margine-pagina)) * .92); margin: auto 0; }
-.tel .oc-lato { display: none; }
-.tel .oc-spirale { grid-column: 1; grid-row: 1; box-shadow: 0 0 0 2px var(--oro-400); }
-.tel .oc-via { grid-column: 1; grid-row: 2; margin: 4px 0 0; border-radius: var(--r-1); }
-.tel .oc-via span { font-size: var(--fs-1); top: 50%; transform: translateY(-50%); }
-.tel .oc-c.mt { border-top-width: 2px; } .tel .oc-c.mr { border-right-width: 2px; } .tel .oc-c.mb { border-bottom-width: 2px; } .tel .oc-c.ml { border-left-width: 2px; }
-.tel .oc-n { font-size: .8125rem; left: 2px; top: 2px; }
-.tel .oc-dis { height: 56%; right: 1px; bottom: 1px; }
-.tel .oc-ped .pedina.avatar { left: 71%; top: 66%; font-size: .8125rem; box-shadow: 0 0 0 1px var(--avorio), 0 2px 0 1px rgba(0, 0, 0, .35); }
-.tel .oc-ped.turno .pedina.avatar, .tel .oc-ped.oc-vince .pedina.avatar { box-shadow: 0 0 0 2px var(--oro-400), 0 0 0 4px rgba(242, 179, 61, .45); }
-.tel .oc-ped > .anima-una { transform-origin: 71% 66%; }
-.tel .oc-tanti .oc-via span { display: block; }
-.tel .oc-ped.oc-al-via, .tel .oc-pochi .oc-ped.oc-al-via { transform: translate(calc((1.1 + var(--k) * .95) * 100%), 693%); }
-/* con la TV: niente tabellone, solo la casella di ognuno */
-.tel .oc.oc-con-tv { display: block; max-height: none; margin: 0; }
-.tel .oc-con-tv .oc-lato { display: block; padding: 0; overflow: visible; }
-.tel .oc-con-tv .oc-tiro { display: none; }
-.tel .oc-con-tv .oc-posti { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.tel .oc-con-tv .oc-posti li { min-height: 2.25rem; }
 .tel.gioco-oca .tel-tavolo { overflow: hidden; display: flex; flex-direction: column; }
-.tel.gioco-oca .tel-tavolo > .oc { flex: 1 1 auto; }
-.tel.gioco-oca .tel-tavolo > .oc.oc-con-tv { flex: none; }
+.tel.gioco-oca .tel-tavolo > .oc { flex: 1 1 auto; height: auto; }
+.tel.gioco-oca .oc[data-drop] { border-radius: var(--r-3); }
+/* con la TV: le notizie e la strada davanti */
+.tel .oc-con-tv { display: flex; flex-direction: column; gap: 8px; }
+.oc-notizie { flex: none; display: flex; flex-direction: column; gap: 6px; min-height: calc(2 * 2.75rem + 6px); }
+.oc-notizia { flex: 1 1 0; margin: 0; min-height: 2.75rem; box-sizing: border-box; display: flex; align-items: center; gap: .5rem; padding: 2px .75rem 2px .375rem; border-radius: var(--r-2); background: var(--crema-100); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-3)/1.15 var(--font-testi); }
+.oc-notizia svg { flex: none; width: 2.5rem; height: 2.5rem; }
+.oc-notizia b { font: var(--peso-titolo) 1.2em/1 var(--font-titoli); white-space: nowrap; }
+/* una notizia sola prende tutto il posto: la strada sotto non si sposta */
+.oc-notizia:only-child { font-size: var(--fs-4); }
+.oc-notizia:only-child svg { width: 4rem; height: 4rem; }
+.oc-davanti { flex: 1 1 0; min-height: 0; width: 100%; display: block; }
 
-/* la mano: i dadi usciti, la tua casella, che cosa è successo, il pulsante grande */
-.oc-mano { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; text-align: center; }
-.oc-mano-dadi { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; }
-.oc-mano .oc-dado { width: 3.5rem; height: 3.5rem; }
-.oc-mano .oc-dadi-vuoti .oc-dis { height: 3.5rem; }
-.oc-di .pedina.avatar { width: 2rem; height: 2rem; font-size: 1rem; }
-.oc-mano-dove { margin: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); font-synthesis: none; }
-.oc-mano-dove b { font-weight: var(--peso-numeri); font-size: 1.4em; color: var(--attenzione-testo); }
-.oc-mano-dove .targhetta { margin: 0; }
-.oc-mano-fatto { margin: 0; min-height: 1.3em; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--attenzione-testo); }
-.btn.oc-lancia { width: 100%; min-height: 4rem; font-size: var(--fs-5); }
-.btn.oc-lancia .oc-dis { position: static; width: 2.25rem; height: 2.25rem; }
-/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
-   A sinistra restano i dadi, più grandi, e una riga per giocatore con pedina e nome (e «Salta», «Pozzo», «Prigione»
-   se è fermo): il numero della casella non c'è, lo dice la pedina sul tabellone. Da cinque giocatori in su il riquadro
-   del via non c'è: otto pedine grandi su due file ne uscivano. Chi non è ancora partito si vede nell'elenco e la sua
-   pedina compare sul tabellone al primo lancio; l'elenco prende tutta l'altezza. Fino a quattro il via resta com'era.
-   `div.oc` vince sulle regole di prima senza riscriverle. */
-.tv-tavolo div.oc .oc-dove { display: none; }
-.tv-tavolo div.oc .oc-dado { width: 10vh; height: 10vh; }   /* 11vh prima della somma accanto: con «= 12» non ci stavano */
-.tv-tavolo div.oc .oc-dadi-vuoti .oc-dis { height: 10vh; }
-.tv-tavolo div.oc .oc-posti { gap: .8vh; }
-.tv-tavolo div.oc .oc-posti li { flex-basis: 6.6vh; font-size: 1.15em; }
-.tv-tavolo div.oc.oc-tanti .oc-lato { grid-row: 1 / span 2; }
-.tv-tavolo div.oc.oc-tanti .oc-via { display: none; }
-.tv-tavolo div.oc.oc-tanti .oc-ped.oc-al-via { opacity: 0; }
+/* sui telefoni corti lo spazio serve alla strada */
+@media (max-height: 700px) {
+  .oc-notizie { min-height: calc(2 * 2.375rem + 4px); gap: 4px; }
+  .oc-notizia { min-height: 2.375rem; }
+  .oc-notizia svg { width: 2rem; height: 2rem; }
+  .oc-notizia:only-child svg { width: 3.25rem; height: 3.25rem; }
+}
+
+/* la mano: i dadi da lanciare, che cosa è successo, il pulsante; alta uguale in ogni momento, così il tavolo non salta */
+.oc-mano { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }
+.oc-tira, .oc-tirati { display: block; width: 12.5rem; height: 6.625rem; padding: 0; border: 0; background: none; color: inherit; }
+.oc-tira svg, .oc-tirati svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.oc-tirati { opacity: .9; }
+.oc-mano-fatto { margin: 0; min-height: 1.5rem; padding: 0 var(--margine-pagina); font: var(--peso-forte) var(--fs-2)/1.25 var(--font-testi); color: var(--attenzione-testo); }
+/* quando tocca a un altro il pulsante e il nastro non ci sono: il loro posto resta, e i dadi ci stanno in mezzo */
+.oc-attesa { padding: 2.4375rem 0; }
+@media (max-height: 700px) { .oc-tira, .oc-tirati { height: 5rem; } }
+/* senza TV: una riga sola, e il tabellone prende il resto */
+.oc-mano-bassa { min-height: 5.375rem; justify-content: flex-start; padding: 0 var(--margine-pagina); }
+.oc-fila { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; max-width: 26rem; min-height: 3.75rem; }
+.oc-mano-bassa .oc-tira, .oc-mano-bassa .oc-tirati { flex: none; width: 7rem; height: 3.75rem; }
+.oc-mano-bassa.oc-ferma { min-height: 5.75rem; }
+.oc-fila .barra-azioni { flex: 1; min-height: 0; padding: 0 0 6px; }
+.oc-fila .oc-lancia { min-height: 3.375rem; padding: 0 .5rem; font-size: var(--fs-4); white-space: nowrap; }
+.oc-fila .oc-mano-fatto { padding: 0; text-align: left; font-size: var(--fs-3); }
+.btn.oc-lancia { width: 100%; min-height: 3.75rem; font-size: var(--fs-5); }

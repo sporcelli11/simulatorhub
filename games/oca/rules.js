@@ -64,15 +64,16 @@ export const GIRI_FERMO = 2;
 
 // ---- il tempo di una mossa sullo schermo (rules.pausa e ui.frames usano gli stessi numeri) ----
 // Tre tempi: i dadi rotolano da soli, la pedina cammina casella per casella, poi succede la casella. Tutto sta in circa
-// tre secondi e mezzo: nei tiri lunghi (tre oche di fila) si accorcia il passo, mai la sosta che fa capire perché.
+// tre secondi e mezzo: nei tiri lunghi (due o tre oche di fila) si accorciano il passo e le soste.
 export const DADI_MS = 800;       // i dadi rotolano, la pedina è ferma e nessuno dice ancora il numero
 export const PASSO_MS = 230;      // un passo, da una casella alla dopo
 export const PASSO_MIN = 80;      // un passo nei tiri più lunghi
 export const TAPPA_MS = 600;      // la sosta sull'oca, sul ponte, nel labirinto, dallo scheletro
+export const TAPPE_MS = 900;      // le soste di un tiro tutte insieme, al più (tre oche di fila si dividono questo tempo)
 export const SALTO_MS = 500;      // il volo da una casella a un'altra (ponte, labirinto, scheletro, 9 dal via, scambio)
 export const FESTA_MS = 1400;     // la pedina nel giardino, prima del foglio della fine
 export const LETTURA_MS = 900;    // la scritta di una casella resta almeno così prima che giochi il computer
-export const MOSSA_MS = 3500;     // dadi, passi, soste e voli insieme, al più
+export const MOSSA_MS = 3500;     // dadi, passi, soste e voli insieme (con oltre venti passi e due oche si arriva a poco più di quattro secondi)
 
 const isOca = (c) => OCHE.includes(c);
 
@@ -124,11 +125,12 @@ export function percorso(last){
 export function piano(last){
   const tratti = last?.tratti || [];
   if (!tratti.length) return [];
+  const sosta = Math.min(TAPPA_MS, Math.floor(TAPPE_MS / Math.max(1, tratti.length - 1)));
   const out = [{ fase: 'dadi', pos: tratti[0].da, ms: DADI_MS }];
   tratti.forEach((t, i) => {
     if (t.tipo === 'tiro' || t.tipo === 'oca') for (const c of percorso({ tratti: [t] })) out.push({ fase: 'passo', pos: c, ms: 0 });
     else out.push({ fase: 'salto', pos: t.a, ms: SALTO_MS, tipo: t.tipo });
-    if (tratti[i + 1]) out.push({ fase: 'tappa', pos: t.a, ms: TAPPA_MS, tipo: tratti[i + 1].tipo });
+    if (tratti[i + 1]) out.push({ fase: 'tappa', pos: t.a, ms: sosta, tipo: tratti[i + 1].tipo });
   });
   const passi = out.filter((x) => x.fase === 'passo'), resto = out.reduce((s, x) => s + x.ms, 0);
   const ms = passi.length ? Math.max(PASSO_MIN, Math.min(PASSO_MS, Math.floor((MOSSA_MS - resto) / passi.length))) : 0;

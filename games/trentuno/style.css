@@ -26,6 +26,8 @@
 .tr-c2 .tr-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tr-c3 .tr-giocatori { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tr-posto { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 0; }
+.tr-chi { position: relative; }
+.tr-verso { position: absolute; top: 50%; left: 50%; width: 2px; height: 2px; margin: -1px; pointer-events: none; }
 .tr-dati { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; min-width: 0; max-width: 100%; }
 .tr-posto .targhetta { margin: 0; max-width: 100%; }
 .tr-stato { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
@@ -39,6 +41,7 @@
 /* chi ha bussato e il mazziere: un gettone con il disegno, senza la parola */
 .tr-segno { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--incasso); color: var(--testo); }
 .tr-segno .ico { width: 1.1em; height: 1.1em; }
+.tr-nocche { width: 1.35em; height: 1.35em; }
 .tr-pugno { background: var(--oro-400); color: #1D1D1B; }
 
 /* ---- la candela dell'ultimo giro: accesa per chi deve ancora giocare, poi la fiamma se ne va e resta il fumo ---- */
@@ -51,11 +54,11 @@
 .tr-spenta .tr-fumo { opacity: .8; }
 
 /* ---- la bussata: un velo sul panno, il pugno che batte, chi ha bussato. Si vede una volta e poi resta nascosta ---- */
-.tr-bussata { --tr-dura: calc(var(--dur-etichetta) * 1.8333); position: absolute; z-index: 6; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center;
-  border-radius: 24px; background: rgba(3, 14, 10, .74); opacity: 0; visibility: hidden; pointer-events: none; animation: tr-bussata var(--tr-dura) linear 1; }
+.tr-bussata { --tr-dura: calc(var(--dur-etichetta) * 1.8333); position: absolute; z-index: 6; top: calc(var(--spazio-2) * -1); right: calc(8px - var(--margine-pagina)); bottom: calc(var(--spazio-1) * -1); left: calc(8px - var(--margine-pagina)); display: flex; align-items: center; justify-content: center;
+  border-radius: 26px; background: rgba(3, 14, 10, .74); opacity: 0; visibility: hidden; pointer-events: none; animation: tr-bussata var(--tr-dura) linear 1; }
 .tr-bussata-dentro { display: flex; flex-direction: column; align-items: center; gap: .2em; max-width: 94%; text-align: center; color: var(--testo); font: var(--peso-titolo) 2rem/1.1 var(--font-titoli); font-synthesis: none; }
 .tr-bussata .figurina { width: min(52vw, 34vh); height: min(52vw, 34vh); }
-.tv-tavolo .tr-bussata { --tr-dura: calc(var(--dur-etichetta) * 1.4667); border-radius: 4vh; }
+.tv-tavolo .tr-bussata { --tr-dura: calc(var(--dur-etichetta) * 1.4667); top: -1vh; right: -1vw; bottom: -3vh; left: -1vw; border-radius: 5vh; }
 .tv-tavolo .tr-bussata .figurina { width: 50vh; height: 50vh; }
 .tv-tavolo .tr-bussata-dentro { font-size: 10vh; }
 @keyframes tr-bussata { 0% { opacity: 0; visibility: visible; } 8% { opacity: 1; visibility: visible; } 88% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
@@ -72,7 +75,7 @@
 .tr-tot b { font: var(--peso-titolo) var(--tr-tot, 1.75rem)/1 var(--font-titoli); font-synthesis: none; font-variant-numeric: tabular-nums; }
 .tr-compare { animation: tr-arriva var(--dur-base) var(--curva-enfasi) backwards; animation-delay: calc(var(--tr-ritardo) + var(--dur-ampio)); }
 /* il cuore sta a destra del numero senza spostarlo: il numero resta al centro della targa */
-.tr-cuore { position: absolute; left: calc(100% + .3rem); top: 50%; width: calc(var(--tr-tot, 1.75rem) * 1.1); height: calc(var(--tr-tot, 1.75rem) * 1.1); margin-top: calc(var(--tr-tot, 1.75rem) * -.55); line-height: 0; }
+.tr-cuore { position: absolute; left: calc(100% + .3rem); top: 50%; width: calc(var(--tr-tot, 1.75rem) * .9); height: calc(var(--tr-tot, 1.75rem) * .9); margin-top: calc(var(--tr-tot, 1.75rem) * -.45); line-height: 0; }
 .tr-cuore svg, .tr-cuore .figurina { display: block; width: 100%; height: 100%; }
 .tr-scotta { animation: tr-arriva var(--dur-ampio) var(--curva-enfasi) var(--tr-da) backwards; }
 .tr-scotta.tr-salta { opacity: 0; animation: tr-arriva var(--dur-ampio) var(--curva-enfasi) var(--tr-da) backwards, tr-via var(--dur-ampio) var(--curva-uscita) var(--tr-a) backwards; }
@@ -100,16 +103,33 @@
 .tv-tavolo .tr-aperte .tr-mazzo { --cw: min(6vw, 12vh); }
 .tv-tavolo .tr-aperte .tr-pozzo { --cw: min(8vw, 16vh); }
 .tv-tavolo .tr-giocatori { gap: 1.4vh .9vw; }
-.tv-tavolo .tr-posto.t-posto { align-self: stretch; justify-self: stretch; padding: 1vh .5vw; gap: 1.2vh; border-radius: 2.4vh; --cw: min(7vw, 17vh); --tr-tot: 11vh; --tr-candela: 17vh; }
+.tv-tavolo .tr-posto.t-posto { align-self: stretch; justify-self: stretch; padding: 1vh .5vw; gap: 1.2vh; border-radius: 2.4vh; --cw: min(7vw, 17vh); --tr-tot: 9.5vh; --tr-candela: 17vh; }
 .tv-tavolo .tr-c3 .tr-posto.t-posto { --cw: min(6.4vw, 17vh); }
 .tv-tavolo .tr-c4 .tr-posto.t-posto { --cw: min(4.9vw, 17vh); }
 .tv-tavolo .tr-r2 .tr-posto.t-posto { --cw: min(4.7vw, 8.8vh); --tr-tot: 6.4vh; --tr-candela: 11vh; gap: .8vh; }
-.tv-tavolo .tr-dati { flex-wrap: nowrap; gap: .6vw; font-size: 1.1em; }
-.tv-tavolo .tr-dati .conta-parola { display: none; }
-.tv-tavolo .tr-r1 .tr-dati { flex-wrap: wrap; row-gap: 1.4vh; font-size: 1.35em; }
-.tv-tavolo .tr-r1 .tr-chi { flex: 0 1 100%; justify-content: center; }
-.tv-tavolo .tr-nome { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
-.tv-tavolo .tr-stato { font-size: 1.1em; }
+.tv-tavolo .tr-dati { flex-wrap: wrap; gap: 1.4vh .6vw; font-size: 1.35em; }
+.tv-tavolo .tr-posto .conta-parola { display: none; }
+.tv-tavolo .tr-chi { flex: 0 1 100%; justify-content: center; }
+.tv-tavolo .tr-posto .tr-nome { font-size: 3.8vh; line-height: 1.2; }
+.tv-tavolo .tr-r2 .tr-posto .tr-nome { font-size: 3vh; }
+.tv-tavolo .tr-ultimo .tr-bussa { padding-bottom: calc(var(--tr-candela) + 2.2vh); }   /* dove gli altri hanno la candela: i nomi restano in fila */
+/* chi ha bussato e il mazziere negli angoli: il nome resta al centro */
+.tv-tavolo .tr-segno { position: absolute; top: 1.2vh; right: .6vw; font-size: 1.35em; }
+.tv-tavolo .tr-mazziere { right: auto; left: .6vw; }
+/* su due file la targa è bassa: pedina grande, nome sotto, vite */
+.tv-tavolo .tr-r2 .tr-dati { flex-direction: column; flex-wrap: nowrap; gap: .8vh; font-size: 1.25em; }
+.tv-tavolo .tr-r2 .tr-chi { flex: none; flex-direction: column; gap: .5vh; }
+/* con le carte (chi è di turno, e tutti alla scoperta) pedina, nome e vite stanno in una riga sola */
+.tv-tavolo .tr-r2 .turno .tr-dati, .tv-tavolo .tr-r2 .tr-scoperte .tr-dati, .tv-tavolo .tr-r2 .turno .tr-chi, .tv-tavolo .tr-r2 .tr-scoperte .tr-chi { flex-direction: row; }
+.tv-tavolo .tr-r2 .turno .tr-chi, .tv-tavolo .tr-r2 .tr-scoperte .tr-chi { gap: .5vw; }
+.tv-tavolo .tr-r2 .tr-scoperte .tr-segno { position: static; width: 5vh; height: 5vh; font-size: 2.8vh; }
+.tv-tavolo .tr-r2 .tr-scoperte .tr-stato { flex-wrap: nowrap; }
+.tv-tavolo .tr-r2 .tr-scoperte .tr-stato .conta { height: 4.4vh; min-height: 0; padding: 0 .6vw; }
+.tv-tavolo .tr-r2 .tr-scoperte .pedina.avatar { width: 5.4vh; height: 5.4vh; font-size: 2.6vh; }
+.tv-tavolo .tr-r2 .tr-scoperte .segno-posto { display: none; }
+.tv-tavolo .tr-stato { font-size: 1.2em; }
+.tv-tavolo .tr-r1 .tr-stato { font-size: 1.5em; }
+.tv-tavolo .tr-r2.tr-ultimo .tr-ultima-vita { display: none; }   /* c'è la candela: la vita sola la dice il cuore */
 .tv-tavolo .tr-biglietto { font-size: 4.6vh; }
 
 /* ==================== telefono: la fila degli altri in alto; sotto, mazzo e pozzo da toccare ==================== */
@@ -122,9 +142,11 @@
 .tel-tavolo .tr-ultima { font-size: .9375rem; min-height: 1.3em; }
 button.tr-pesca { cursor: pointer; outline: 4px solid var(--oro-400); outline-offset: 3px; touch-action: none; }
 .tr-pila-carta.acceso { outline: 4px dashed var(--oro-400); outline-offset: 3px; }
-/* fino a sei targhe (in sette) stanno tutte anche a 360 px: niente scorre finché le carte sono coperte */
+/* anche in otto le sette targhe stanno tutte a 360 px: niente scorre e si contano le candele */
 .tel-tavolo .tr-giocatori { flex: none; }
-.tel-tavolo .tr-giocatori.t-striscia { --t-vista: 6; }
+.tel-tavolo .tr-giocatori.t-striscia { --t-vista: 7; --t-spazio: 3px; }
+.tel-tavolo .tr-ultimo .tr-mazzo { --cw: min(28vw, 11.5vh); }   /* le candele fanno più alta la fila */
+.tel-tavolo .tr-ultimo .tr-pozzo { --cw: min(31vw, 12.7vh); }
 .tel-tavolo .tr-posto { --cw: 56px; --tr-candela: 30px; }
 .tel-tavolo .tr-dati { flex-direction: column; flex-wrap: nowrap; gap: 3px; }
 .tel-tavolo .tr-posto .conta { padding: 2px 6px; gap: 3px; min-width: 0; }
@@ -137,30 +159,43 @@ button.tr-pesca { cursor: pointer; outline: 4px solid var(--oro-400); outline-of
 /* a fine mano: tutti in vista, tre per riga, con le carte, il punteggio e il cuore di chi perde. Niente scorre */
 .tel-tavolo .tr-aperte .tr-centro { display: none; }
 .tel-tavolo .tr-aperte .tr-testa { order: 0; flex: none; }
-.tel-tavolo .tr-aperte .tr-ultima { min-height: 3.1em; font-size: .9375rem; line-height: 1.25; }
-.tel-tavolo .tr-aperte .tr-giocatori { flex: 1 1 auto; gap: 5px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 11.5rem); align-content: center; }
-.tel-tavolo .tr-aperte.tr-c1 .tr-giocatori { grid-template-columns: minmax(0, 14rem); justify-content: center; }
-.tel-tavolo .tr-aperte.tr-c2 .tr-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tel-tavolo .tr-aperte .tr-posto { --cw: min(8.6vw, 5.2vh); --tr-tot: min(1.75rem, 3.6vh); gap: 3px; padding: 4px 3px; overflow: hidden; }
-.tel-tavolo .tr-aperte.tr-r1 .tr-posto { --cw: min(9vw, 7vh); --tr-tot: 2rem; }
-.tel-tavolo .tr-aperte .tr-dati, .tel-tavolo .tr-aperte .tr-chi { flex-direction: row; justify-content: center; gap: 4px; }
-.tel-tavolo .tr-aperte .tr-posto .pedina.avatar { width: 1.5rem; height: 1.5rem; font-size: .8rem; }
+.tel-tavolo .tr-aperte .tr-ultima { min-height: 1.6em; font-size: .9375rem; line-height: 1.25; }
+.tel-tavolo .tr-aperte .tr-poi, .tel-tavolo .tr-aperte .tr-perche { display: inline-block; margin: 0 .4em; }
+.tel-tavolo .tr-aperte .tr-giocatori { --tr-colonne: 3; flex: 1 1 auto; gap: 5px; grid-template-columns: repeat(var(--tr-colonne), minmax(0, 1fr)); grid-auto-rows: minmax(0, 11.5rem); align-content: center; }
+.tel-tavolo .tr-aperte.tr-t1 .tr-giocatori { grid-template-columns: minmax(0, 14rem); justify-content: center; }
+.tel-tavolo .tr-aperte.tr-t2 .tr-giocatori, .tel-tavolo .tr-aperte.tr-t4 .tr-giocatori { --tr-colonne: 2; }
+.tel-tavolo .tr-aperte .tr-posto { --cw: min(8.6vw, 7vh); --tr-tot: 2rem; gap: 3px; padding: 4px 3px; }
+.tel-tavolo .tr-aperte .tr-dati, .tel-tavolo .tr-aperte .tr-chi { flex-direction: row; flex-wrap: nowrap; justify-content: center; gap: 4px; max-width: 100%; }
+.tel-tavolo .tr-aperte .tr-posto .pedina.avatar { flex: none; width: 1.5rem; height: 1.5rem; font-size: .8rem; }
 .tel-tavolo .tr-aperte .tr-posto .chi-nome { font-size: .8125rem; }
 .tel-tavolo .tr-aperte .tr-segno { position: static; }
-.tel-tavolo .tr-aperte .tr-dati .conta, .tel-tavolo .tr-aperte .segno-posto { display: none; }
+.tel-tavolo .tr-aperte .tr-stato .conta, .tel-tavolo .tr-aperte .tr-delta, .tel-tavolo .tr-aperte .segno-posto { display: none; }
+.tel-tavolo .tr-aperte.tr-t1 .tr-posto { --cw: min(18vw, 10vh); --tr-tot: 3rem; gap: 8px; }
+.tel-tavolo .tr-aperte.tr-t2 .tr-posto { --cw: min(12.4vw, 9vh); --tr-tot: 2.75rem; gap: 6px; }
+.tel-tavolo .tr-aperte.tr-t1 .tr-giocatori, .tel-tavolo .tr-aperte.tr-t2 .tr-giocatori { grid-auto-rows: minmax(0, 15rem); }
+/* da quattro in su la targa è bassa: il nome sopra, sotto le carte accavallate e, accanto, il punteggio */
+.tel-tavolo .tr-aperte:not(.tr-t1):not(.tr-t2):not(.tr-t3) .tr-posto { --cw: min(8vw, 5.4vh); --tr-tot: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: auto; align-content: center; justify-items: center; align-items: center; gap: 3px 2px; }
+.tel-tavolo .tr-aperte:not(.tr-t1):not(.tr-t2):not(.tr-t3) .tr-dati, .tel-tavolo .tr-aperte:not(.tr-t1):not(.tr-t2):not(.tr-t3) .tr-stato { grid-column: 1 / -1; }
+.tel-tavolo .tr-aperte:not(.tr-t1):not(.tr-t2):not(.tr-t3) .tr-carte .carta + .carta { margin-left: calc(var(--cw) * -.5); }
+.tel-tavolo .tr-aperte:not(.tr-t1):not(.tr-t2):not(.tr-t3) .tr-tot { min-width: 1.3em; padding-right: 4px; }
+.tel-tavolo .tr-aperte:not(.tr-t1):not(.tr-t2):not(.tr-t3) .tr-cuore { left: auto; right: 0; top: auto; bottom: 86%; margin: 0; width: 1.625rem; height: 1.625rem; }
+.tel-tavolo .tr-aperte.tr-t4 .tr-posto { --cw: min(11vw, 8vh); --tr-tot: 2rem; }
 @media (max-width: 23rem) { .tel-tavolo .tr-posto .tr-nome.chi-nome { font-size: var(--fs-1); letter-spacing: -.045em; } }
 
 /* ---- la mano ---- */
 .tr-zona { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 4px 4px; }
 .tr-mie { --cw: min(25vw, 13.5vh, 120px); display: flex; justify-content: center; gap: calc(var(--cw) * .08); padding: calc(var(--cw) * .14) 6px 4px; line-height: 0; border-radius: var(--r-2); }
-.tr-mie.tr-n4 { --cw: min(21.5vw, 13.5vh, 110px); }
+.tr-mie.tr-n4 { --cw: min(20.5vw, 13.5vh, 110px); }
 .tr-mie.tr-fine { --cw: min(15vw, 8vh, 90px); padding-top: 4px; }
 .tr-mie button.carta { cursor: pointer; }
 .tr-mie.acceso { outline-offset: -3px; }
 .tr-mia { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .tr-pescata { outline: 3px solid var(--oro-400); outline-offset: 2px; }
 .tr-restano { font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); white-space: nowrap; }
-.tr-restano.tr-scelta { color: var(--oro-200); }
+.tr-restano b { font: var(--peso-titolo) 1.375rem/1 var(--font-titoli); font-synthesis: none; color: var(--testo); }
+.tr-restano.tr-scelta b { color: var(--oro-400); }
+.tr-aiuto { margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+.tr-per-te { font: var(--peso-titolo) 1.375rem/1.15 var(--font-titoli); font-synthesis: none; }
 .tr-conto { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .tr-conto .tr-cuore { --tr-tot: 2.25rem; position: static; margin: 0; }
 .tr-punti { margin: 0; text-align: center; font: var(--peso-forte) 1.0625rem/1 var(--font-testi); color: var(--testo); }
@@ -176,12 +211,26 @@ button.tr-pesca { cursor: pointer; outline: 4px solid var(--oro-400); outline-of
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), 0 4px 0 #3E2411, 0 8px 14px rgba(0, 0, 0, .35); }
 .tr-tavola:active { transform: translateY(3px); }
 .tr-tavola-su { display: inline-flex; align-items: center; gap: .5em; }
-.tr-tavola-su .ico { width: 1.5em; height: 1.5em; }
+.tr-tavola-su .tr-nocche { --tr-riga: #6B3F22; width: 1.7em; height: 1.7em; }
+.tr-colpo { animation: tr-sobbalzo var(--dur-ampio) var(--curva-enfasi) 1; }
 .tr-colpo .tr-tavola-su { --tr-attesa: calc(var(--dur-etichetta) * 1.6667); animation: tr-torna var(--tr-attesa) linear 1; }
 .tr-ancora { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; color: var(--oro-200); opacity: 0; animation: tr-ancora calc(var(--dur-etichetta) * 1.6667) linear 1; }
+@keyframes tr-sobbalzo { 0% { transform: translateY(5px); } 60% { transform: translateY(-2px); } 100% { transform: none; } }
 @keyframes tr-torna { 0%, 96% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes tr-ancora { 0% { opacity: 1; transform: translateY(6px) scale(.94); } 5% { transform: translateY(-3px) scale(1.04); } 10%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .tel.gioco-trentuno .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }
+
+/* telefoni bassi (360 × 640): ognuno cede un poco, così mazzo, pozzo, carte e tavola stanno in uno schermo */
+@media (max-height: 700px) and (max-width: 599px) {
+  .tr-mie, .tr-mie.tr-n4 { --cw: min(20.5vw, 10.6vh); }
+  .tr-mie.tr-fine { --cw: 6.6vh; }
+  .tr-punti b { font-size: 1.75rem; }
+  .tr-tavola { min-height: 3rem; }
+  .tel-tavolo .tr-centro { gap: 26px; }
+  .tel-tavolo .tr-scegli .tr-centro { display: none; }   /* i 30 numeri tengono mezzo schermo */
+  .tel-tavolo .tr-mazzo, .tel-tavolo .tr-ultimo .tr-mazzo { --cw: 9.4vh; }
+  .tel-tavolo .tr-pozzo, .tel-tavolo .tr-ultimo .tr-pozzo { --cw: 10.4vh; }
+}
 
 /* ---- chi è fuori sceglie il numero per rientrare ---- */
 .tr-numeri { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: 5px; width: 100%; max-width: 26rem; margin: 4px auto; padding: 0 6px; box-sizing: border-box; }
@@ -190,6 +239,12 @@ button.tr-pesca { cursor: pointer; outline: 4px solid var(--oro-400); outline-of
 .tr-rientro { margin: 0; padding: 4px 16px 14px; display: flex; align-items: center; justify-content: center; gap: 14px; text-align: center; font: var(--peso-forte) 1.0625rem/1.35 var(--font-testi); }
 .tr-rientro p { margin: 0; text-align: left; }
 .tr-rientro .tr-biglietto { flex: none; font-size: 2rem; }
+
+@media (max-height: 700px) and (max-width: 599px) {
+  .tr-numeri { gap: 4px; margin: -14px auto 0; }
+  .tel.gioco-trentuno .tr-numeri + .barra-azioni { padding-top: 6px; padding-bottom: 6px; }
+  .tel.gioco-trentuno .tr-numeri + .barra-azioni .btn { min-height: 2.75rem; padding-top: .4rem; padding-bottom: .4rem; }
+}
 
 /* ---- fine partita: l'ultima mano ---- */
 .tr-fine-nota { margin: 0; font: var(--peso-forte) var(--fs-2)/1.3 var(--font-testi); color: var(--testo-2); text-align: center; }
@@ -201,24 +256,26 @@ button.tr-pesca { cursor: pointer; outline: 4px solid var(--oro-400); outline-of
 .tel .tr-ultima-mano { display: none; }
 
 /* ==================== computer (finestra da 900×560, senza la TV) ====================
-   Il panno è largo: la fila delle targhe con le carte coperte, mazzo e pozzo al centro; la mano sta in una riga, carte,
-   punteggio e tavola. A fine mano le targhe sono quattro per riga. */
+   Il panno è largo e basso: la fila delle targhe, mazzo e pozzo al centro; la mano sta in una riga, carte, punteggio e
+   tavola. A fine mano le targhe sono al più quattro per riga. */
 @media (min-width: 900px) and (min-height: 560px) {
   .tel.gioco-trentuno > .tel-tavolo { max-width: 1480px; }
-  .tel-tavolo .tr { --tr-pc: max(40px, min(3.3vw, 6vh)); gap: 10px; }
-  .tel-tavolo .tr-giocatori.t-striscia { --t-pc: max(9.5rem, calc(var(--tr-pc) * 3.15 + 22px)); }
-  .tel-tavolo .tr-posto { --cw: var(--tr-pc); --tr-candela: 44px; gap: 6px; }
-  .tel-tavolo .tr-mazzo { --cw: min(9vw, 15vh); }
-  .tel-tavolo .tr-pozzo { --cw: min(10vw, 17vh); }
+  .tel-tavolo .tr { gap: 10px; }
+  .tel-tavolo .tr-giocatori.t-striscia { --t-pc: 9.5rem; --t-spazio: 8px; }
+  .tel-tavolo .tr-posto { --tr-candela: 44px; gap: 6px; }
+  .tel-tavolo .tr-mazzo { --cw: min(9vw, 13vh); }
+  .tel-tavolo .tr-pozzo { --cw: min(10vw, 14.5vh); }
+  .tel-tavolo .tr-ultimo .tr-mazzo { --cw: min(9vw, 11vh); }
+  .tel-tavolo .tr-ultimo .tr-pozzo { --cw: min(10vw, 12.5vh); }
   .tel-tavolo .tr-centro { gap: 36px; }
   .tel-tavolo .tr-ultima { font-size: 1.0625rem; }
   .tel-tavolo .tr-ultima-vita { display: inline-flex; }
   .tel-tavolo .tr-segno { width: 1.75rem; height: 1.75rem; font-size: 1rem; top: 4px; right: 4px; }
   .tel-tavolo .tr-mazziere { right: auto; left: 4px; }
-  .tel-tavolo .tr-aperte .tr-giocatori, .tel-tavolo .tr-aperte.tr-c2 .tr-giocatori { grid-template-columns: repeat(var(--tr-colonne, 4), minmax(0, 16rem)); justify-content: center; grid-auto-rows: minmax(0, 15rem); }
-  .tel-tavolo .tr-aperte.tr-c1 { --tr-colonne: 1; } .tel-tavolo .tr-aperte.tr-c2 { --tr-colonne: 2; } .tel-tavolo .tr-aperte.tr-c3 { --tr-colonne: 3; }
-  .tel-tavolo .tr-aperte .tr-posto { --cw: min(4.4vw, 7vh); --tr-tot: 2.25rem; padding: 8px 6px; }
-  .tel-tavolo .tr-aperte.tr-r1 .tr-posto { --cw: min(5vw, 11vh); --tr-tot: 3rem; }
+  .tel-tavolo .tr-aperte .tr-giocatori { grid-template-columns: repeat(var(--tr-colonne), minmax(0, 17rem)); justify-content: center; grid-auto-rows: minmax(0, 15rem); }
+  .tel-tavolo .tr-aperte.tr-t4 .tr-giocatori, .tel-tavolo .tr-aperte.tr-t7 .tr-giocatori { --tr-colonne: 4; }
+  .tel-tavolo .tr-aperte .tr-posto { --cw: min(5vw, 11vh); --tr-tot: 3rem; padding: 8px 6px; }
+  .tel-tavolo .tr-aperte:not(.tr-t1):not(.tr-t2):not(.tr-t3) .tr-posto { --cw: min(4.4vw, 9vh); --tr-tot: 2.25rem; gap: 6px; }
   .tel-tavolo .tr-aperte .tr-posto .chi-nome { font-size: 1rem; }
   .tr-zona { flex-direction: row; justify-content: center; align-items: center; gap: 8px 32px; }
   .tr-mie { --cw: min(13.5vh, 150px); }
@@ -226,10 +283,6 @@ button.tr-pesca { cursor: pointer; outline: 4px solid var(--oro-400); outline-of
   .tr-mie.tr-fine { --cw: min(10.5vh, 116px); }
   .tr-tavola { width: 15rem; min-height: 4.5rem; }
   .tel.gioco-trentuno .tel-mano > .barra-azioni { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
-}
-/* le carte coperte degli altri nelle targhe: solo dove le targhe stanno in una fila */
-@media (min-width: 1200px) and (min-height: 700px) {
-  .tel-tavolo .tr:not(.tr-aperte) .tr-carte { display: flex; }
 }
 
 /* ---- meno movimento: ogni cosa al suo posto, subito. La bussata si vede ferma per il tempo dell'etichetta ---- */

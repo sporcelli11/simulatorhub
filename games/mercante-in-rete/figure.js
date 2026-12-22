@@ -71,6 +71,8 @@ export const figura = (id) => PER_ID.get(id) || null;
 export const nomeFigura = (id) => PER_ID.get(id)?.nome || String(id);
 /** Il nome dentro una frase, con l'articolo minuscolo: «Bruno compra il Guerriero», «è uscita la Gondola». */
 export const nomeInFrase = (id) => nomeFigura(id).replace(/^(Il|Lo|La|I|Le) |^L’/, (x) => x.toLowerCase());
+/** «Esce la Gondola», «Escono le Mele». */
+export const esce = (id) => `${/^(I|Le) /.test(nomeFigura(id)) ? 'Escono' : 'Esce'} ${nomeInFrase(id)}`;
 /** Il disegno di una figura, pronto da mettere nella pagina (decorativo: il nome è scritto accanto). Nel browser ogni
  *  disegno sta nella pagina una volta sola (<symbol>) e le carte lo richiamano: un disegno pesa 3-9 KB e la TV riceve il
  *  tavolo intero a ogni mossa. Fuori dal browser (prove, foto) il disegno è scritto per intero. */

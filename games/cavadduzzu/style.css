@@ -108,10 +108,13 @@
 .gioco-cavadduzzu .fine > .fine-titolo:first-child::before, .gioco-cavadduzzu .fine > .fine-titolo:first-child::after { display: none; }
 
 /* sulla TV il foglio non si scorre: tutto più stretto, così entrano anche venti nomi con l'ordine d'arrivo */
-.tv.gioco-cavadduzzu .tv-fine .fine { gap: .7rem; padding-top: 1rem; padding-bottom: 1rem; }
+.tv.gioco-cavadduzzu .tv-fine .fine { gap: .6rem; max-width: 92vw; padding: 2.1rem 1.8rem .9rem; }
 .tv.gioco-cavadduzzu .tv-fine .fine-titolo { font-size: 2.3rem; }
 .tv.gioco-cavadduzzu .tv-fine .fine-punti { gap: .35rem 1rem; }
 .tv.gioco-cavadduzzu .tv-fine .fine-punti li { min-height: 2.3rem; padding-top: .15rem; padding-bottom: .15rem; }
+.tv.gioco-cavadduzzu .tv-fine .fine-tre li { min-height: 1.95rem; font-size: .92em; white-space: nowrap; }
+.tv.gioco-cavadduzzu .tv-fine .fine-tre .fine-chi, .tv.gioco-cavadduzzu .tv-fine .fine-tre .chi-riga-nomi { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tv.gioco-cavadduzzu .tv-fine .cv-arrivo li { width: 3.7rem; } .tv.gioco-cavadduzzu .tv-fine .cv-arrivo li.cv-primo { width: 4.8rem; }
 
 /* ---------- telefono ---------- */
 .tel.gioco-cavadduzzu:not(.alla-fine) > .tel-tavolo { flex: none; min-height: 0; padding-top: var(--spazio-1); }

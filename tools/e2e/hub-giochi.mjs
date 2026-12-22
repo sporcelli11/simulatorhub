@@ -29,9 +29,9 @@ const MOVES = Number(process.env.MOVES) || 24;
 // azioni che non sono mosse: navigazione, trasmissione, menu «⋯», fogli del tavolo, uscita (contratto §9.1)
 const NAV = new Set(['cast', 'ferma-tv', 'foglio-tv', 'tv-salotto', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via',
   'menu-tavolo', 'regole', 'esci', 'interrompi', 'condividi', 'conferma', 'conferma-si', 'regole-classiche', 'posti', 'livello',
-  'cambia-gioco', 'cambia-nome', 'invita', 'foglio-computer', 'bot-livello', 'dove', 'regole-tavolo', 'ho-capito', 'rivedi-aiuti', 'prese', 'continua',
+  'cambia-gioco', 'cambia-nome', 'invita', 'foglio-computer', 'bot-livello', 'regolamento', 'dove', 'regole-tavolo', 'ho-capito', 'rivedi-aiuti', 'prese', 'continua',
   'reazioni', 'reazione']);   // G14: le reazioni aprono un foglio o mandano una frase, non sono mosse
-const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
+const NAMES = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Giulia', 'Ivana', 'Luca', 'Marta', 'Nico', 'Olga'];
 
 /** Quante persone e quanti computer: due persone se si può, poi computer fino a un numero di posti valido. */
 function seatsFor(id){
@@ -40,7 +40,7 @@ function seatsFor(id){
   const n = allowed.find((k) => k >= 2) ?? allowed[0];
   const four = allowed.includes(4) && bot ? 4 : n; // dove c'è il computer si prova la tavola piena a quattro
   const voluti = Number(process.env.POSTI) || 0;    // POSTI=n: un altro numero di posti, se il gioco lo ammette
-  const total = voluti && allowed.includes(voluti) && (bot || voluti === 2) ? voluti : bot ? Math.max(four, 2) : Math.max(n, 2);
+  const total = voluti && allowed.includes(voluti) && (bot || voluti <= NAMES.length) ? voluti : bot ? Math.max(four, 2) : Math.max(n, 2);
   const humans = bot ? 2 : total;
   return { humans, bots: total - humans };
 }

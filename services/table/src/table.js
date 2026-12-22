@@ -331,15 +331,18 @@ function botMove(t, m, games){
   const all = t.seats.map((_, i) => i);
   // nelle fasi in cui rispondono tutti insieme (Quiz delle feste) l'ordine dei computer cambia a ogni domanda: prima
   // rispondeva sempre per primo il posto più basso, e con i punti della velocità vinceva quasi sempre lui
-  const giro = st.turn == null ? Number(games[t.game].rules.giroComputer?.(m.state()) || 0) % all.length : 0;
-  const ordine = giro ? [...all.slice(giro), ...all.slice(0, giro)] : all;
+  // (giroComputer: un numero intero). Si ruota solo tra i computer che hanno una mossa: ruotando tra tutti i posti, quello
+  // seduto dopo le persone partiva favorito
   const humanTypes = new Set(all.filter((seat) => !isBot(seat)).flatMap((seat) => m.legal(seat).map((a) => a.type)).filter((x) => SERVICE.has(x)));
-  for (const seat of (st.turn != null ? [st.turn] : ordine)){
+  const pronti = [];
+  for (const seat of (st.turn != null ? [st.turn] : all)){
     if (!isBot(seat)) continue;
     const legal = m.legal(seat).filter((a) => !humanTypes.has(a.type) && !eAutomatica(t, m, games, seat, a));
-    if (legal.length) return { seat, legal };
+    if (legal.length) pronti.push({ seat, legal });
   }
-  return null;
+  if (!pronti.length) return null;
+  const giro = st.turn == null ? Math.abs(Math.trunc(Number(games[t.game].rules.giroComputer?.(m.state())) || 0)) : 0;
+  return pronti[giro % pronti.length];
 }
 /** La persona (id) gioca adesso con il computer al suo posto (opzione del tavolo, presence()). */
 /** L'estrazione da sola (richiesta di Sergio del 20/12/2026: nei giochi con chi estrae, come la Tombola e il
@@ -389,7 +392,7 @@ function scheduleBot(t, games, now, { persona = false } = {}){
   // rules.pensa (facoltativo): quanto il computer «pensa» prima di una mossa di gioco, dove conta chi arriva prima
   // (Quiz delle feste: senza, risponderebbe in un secondo e prenderebbe sempre i punti della velocità)
   const pensa = servizio ? 0 : Number(games[t.game].rules.pensa?.(m.state()) || 0);
-  if (bm) t.botAt = now + (servizio ? TABLE_LIMITS.botServiceDelayMs : Math.max(TABLE_LIMITS.botDelayMs, pausa ? pausa + TABLE_LIMITS.dopoPausaMs : 0, pensa)) * fattoreDi(t);
+  if (bm) t.botAt = now + (servizio ? TABLE_LIMITS.botServiceDelayMs : Math.max(TABLE_LIMITS.botDelayMs, pausa ? pausa + TABLE_LIMITS.dopoPausaMs : 0, pensa)) * (automaticaDi(t, m, games)?.fisso ? 1 : fattoreDi(t));   // dentro un tempo di gioco (fisso) anche il computer ha solo quello
 }
 /** Partite in coda per il database: al più max per tavolo, tries tentativi (chi ospita riprova, con attese che
  *  partono da retryMs e raddoppiano fino a 64 volte: in tutto circa 7 ore). */
@@ -823,6 +826,9 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       const m = matchOf(table, games);
       const owner = serviceOwner(table, m, seat, msg.action?.type, online);
       if (owner) return fail('capotavola', msg.action.type === 'chiudi' ? `${owner.name} deve chiudere la partita.` : `${owner.name} deve dare le carte.`);
+      // la mossa che fa il tavolo da solo (il tempo finito, l'estrazione) non arriva ai telefoni come pulsante (legalAt):
+      // chi la manda a mano chiuderebbe il tempo a tutti prima
+      if (eAutomatica(table, m, games, seat, msg.action)) return fail('mossa', 'Questa mossa la fa il tavolo.');
       const aParte = !!games[table.game].rules.aParte?.(msg.action, m.state()), turno = m.status().turn;
       try { m.act(seat, msg.action); } catch (e){ if (e instanceof RuleError) return fail(e.code, e.message); throw e; }
       afterMove(table, m, games, now, { persona: true, ...(aParte ? { turno } : {}) });

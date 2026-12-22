@@ -132,6 +132,10 @@ function chiHaScelto(st, i, max = PEDINE){
 /** Una risposta è spenta: a domanda chiusa tutte tranne la giusta, durante la scoperta quelle già tolte (view.spente). */
 const spenta = (v, i) => (v.giusta != null ? i !== v.giusta : !!v.spente?.includes(i));
 
+/** Una risposta che sulla TV non sta in una riga alla misura piena: si scrive un po' più piccola, perché le pedine sul
+ *  bordo coprirebbero la seconda riga. */
+const lunga = (t) => t.length > 19;
+
 /** Le quattro risposte sul tavolo (la TV): prima le pedine di chi le ha scelte («hai messo B?!»), poi la giusta accesa. */
 function risposteHTML(st){
   const v = st.view, chiusa = v.giusta != null;
@@ -139,7 +143,7 @@ function risposteHTML(st){
     const giusta = chiusa && i === v.giusta;
     const voce = `${LETTERE[i]}: ${t}${chiusa ? `. ${giusta ? 'Giusta. ' : ''}Scelta da ${v.scelte.filter((r) => r === i).length}` : ''}`;
     // la spunta della risposta giusta si disegna una volta, quando la domanda si chiude (figurine.js)
-    return `<li class="qz-r${giusta ? ' qz-giusta' : spenta(v, i) ? ' qz-spenta' : ''}" data-evita aria-label="${esc(voce)}"><span class="qz-lettera" aria-hidden="true">${LETTERE[i]}</span><span class="qz-r-testo" aria-hidden="true">${esc(t)}</span><span class="qz-r-segno" aria-hidden="true">${giusta ? figurinaUnaVolta('giusto', `qz-giusta-${v.q}`, { classe: 'qz-fig' }) : ''}</span>${chiHaScelto(st, i)}</li>`;
+    return `<li class="qz-r${giusta ? ' qz-giusta' : spenta(v, i) ? ' qz-spenta' : ''}" data-evita aria-label="${esc(voce)}"><span class="qz-lettera" aria-hidden="true">${LETTERE[i]}</span><span class="qz-r-testo${lunga(t) ? ' qz-lunga' : ''}" aria-hidden="true">${esc(t)}</span><span class="qz-r-segno" aria-hidden="true">${giusta ? figurinaUnaVolta('giusto', `qz-giusta-${v.q}`, { classe: 'qz-fig' }) : ''}</span>${chiHaScelto(st, i)}</li>`;
   }).join('')}</ol>`;
 }
 
@@ -219,7 +223,7 @@ export default {
 
   /** TV, in basso. Domanda aperta: «Rispondete dal telefono <small>3 di 6</small>»; quando ne mancano uno o due (e
    *  qualcuno ha già risposto) chi manca: «Manca Bruno <small>5 di 6</small>». Durante la scoperta un colpo alla volta,
-   *  poi la risposta giusta. */
+   *  poi la risposta giusta (con la lettera se è lunga: su due righe la frase alzerebbe tutto il tavolo). */
   moment(st){
     const v = st.view;
     if (v.svela) return v.passo === 'scelte' ? 'Le vostre risposte' : v.passo === 'spente' ? 'La risposta giusta è…' : svelaTesto(v);
@@ -229,7 +233,7 @@ export default {
       if (v.spareggio && !fatti) return `Contano le risposte di ${nomiDi(st, v.spareggio.chi)}`;
       return fatti > 0 && via.length <= 2 ? `${manca(st, via)} ${conto}` : `Rispondete dal telefono ${conto}`;
     }
-    return v.phase === 'scoperta' ? `La risposta giusta è <span class="qz-ecco">${esc(v.risposte[v.giusta])}</span>` : '';
+    return v.phase === 'scoperta' ? `La risposta giusta è ${v.risposte[v.giusta].length > 22 ? 'la ' : ''}<span class="qz-ecco">${v.risposte[v.giusta].length > 22 ? LETTERE[v.giusta] : esc(v.risposte[v.giusta])}</span>` : '';
   },
 
   /** L'arena (arene.js): lo studio del quiz. Il campanello suona a ogni risposta data; alla fine, i riflettori. */
@@ -258,7 +262,7 @@ export default {
       const segno = chiusa && i === v.giusta ? icona('spunta') : chiusa && i === mia ? icona('chiudi') : '';
       const voce = chiusa ? (i === v.giusta ? ', giusta' : i === mia ? ', la tua, sbagliata' : '') : i === mia ? ', la tua' : '';
       // chi ha scelto che cosa si guarda sulla TV; senza una TV (si gioca lontani) le pedine stanno qui
-      const dentro = `<span class="qz-lettera" aria-hidden="true">${LETTERE[i]}</span><span class="qz-btn-testo">${esc(r)}${soloVoce(voce)}</span>${conTv(st) ? '' : chiHaScelto(st, i, PEDINE_TEL)}${segno ? `<span class="qz-btn-segno" aria-hidden="true">${segno}</span>` : ''}`;
+      const dentro = `<span class="qz-lettera" aria-hidden="true">${LETTERE[i]}</span><span class="qz-btn-testo">${esc(r)}${soloVoce(voce)}</span>${conTv(st) ? '' : chiHaScelto(st, i, PEDINE_TEL)}<span class="qz-btn-segno" aria-hidden="true">${segno}</span>`;
       // si tocca solo finché la mossa c'è; poi è una riga da leggere, non un pulsante spento
       return m ? `<button class="qz-btn${stato}" type="button" data-act="rispondi:${i}">${dentro}</button>` : `<div class="qz-btn${stato}">${dentro}</div>`;
     }).join('');

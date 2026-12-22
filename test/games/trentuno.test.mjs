@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import game, { punteggio, perSeme, valore, GIRO, PARI } from '../../games/trentuno/rules.js';
+import game, { punteggio, perSeme, valore, GIRO, PARI, RIENTRO, BUSSATA_MS, SCOPERTA_MAX, LEGGI_MS, ordineScoperta, tempiScoperta } from '../../games/trentuno/rules.js';
 import { chooseMove } from '../../games/trentuno/bot.js';
-import ui, { colsFor, GIRO_MAX } from '../../games/trentuno/ui.js';
+import ui, { colsFor, candela, esito, giroMani, COLPO_MS } from '../../games/trentuno/ui.js';
 import { createMatch, replay, RuleError, resolveOptions } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 import { deck40 } from '../../packages/engine/src/cards.js';
@@ -314,7 +314,7 @@ test('trentuno: il computer sceglie solo mosse valide, anche a caso e a mazzo fi
   assert.deepEqual(chooseMove(game.view(s, 0), game.legal(s, 0), { rnd: () => 0.5 }), { type: 'scarta', card: 'S4' });
 });
 
-test('trentuno: interfaccia — la TV non disegna carte coperte, il telefono ha mazzo, pozzo, punti e «Bussa»', () => {
+test('trentuno: interfaccia — la TV non disegna carte coperte, il telefono ha mazzo e pozzo sul panno, punti e «Bussa»', () => {
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(colsFor), [1, 2, 3, 4, 3, 3, 4, 4], 'in quattro una fila sola');
   const s = rigged({ seats: 4, hands: [['D7', 'D6', 'S4'], ['B2', 'B3', 'C4'], ['S10', 'S9', 'C2'], ['C3', 'S2', 'B4']], pozzo: 'D2' });
   const members = seatsOf(4).map((seat) => ({ seat, name: `G${seat}`, bot: false, on: true }));
@@ -326,9 +326,17 @@ test('trentuno: interfaccia — la TV non disegna carte coperte, il telefono ha 
   const mia = ui.hand(stOf(0), null);
   for (const c of s.hands[0]) assert.ok(mia.includes(`data-card="${c}"`));
   for (const c of [...s.hands[1], ...s.hands[2], ...s.hands[3]]) assert.ok(!mia.includes(`"${c}"`));
-  assert.match(mia, /data-act="mazzo"/); assert.match(mia, /data-act="pozzo"/); assert.match(mia, /data-act="bussa"/);
-  assert.match(mia, /Denari<\/span> <b>13<\/b>/);
-  assert.ok(!ui.hand(stOf(1), null).includes('data-act="mazzo"'), 'fuori turno niente da toccare');
+  // mazzo e pozzo stanno sul panno, una volta sola, e si toccano o si trascinano da lì
+  const panno = ui.table(stOf(0), null), tutto = panno + mia;
+  for (const k of ['mazzo', 'pozzo']){
+    assert.equal(tutto.split(`data-act="${k}"`).length - 1, 1, `${k} una volta sola`);
+    assert.match(panno, new RegExp(`data-trascina="${k}" data-act="${k}"`));
+  }
+  for (const c of [...s.hands[1], ...s.hands[2], ...s.hands[3]]) assert.ok(!panno.includes(`"${c}"`));
+  assert.match(mia, /data-act="bussa"/);
+  assert.match(mia, /<b>13<\/b> <span>a denari<\/span> <small>4 a spade<\/small>/, 'un numero grande, gli altri semi piccoli');
+  assert.ok(!(ui.table(stOf(1)) + ui.hand(stOf(1), null)).includes('data-act="mazzo"'), 'fuori turno niente da toccare');
+  assert.ok(!tv.includes('data-act='), 'sulla TV non si tocca niente');
   assert.deepEqual(ui.act(stOf(0), 'mazzo'), { type: 'pesca', da: 'mazzo' });
   assert.equal(ui.act(stOf(1), 'bussa'), null);
   assert.deepEqual(ui.bersagli(stOf(0), ['pozzo']), ['mano']);
@@ -340,12 +348,30 @@ test('trentuno: interfaccia — la TV non disegna carte coperte, il telefono ha 
   assert.equal(ui.tap(st2, 'D2', null).action, undefined, 'la carta ferma non si scarta');
   assert.deepEqual(ui.bersagli(st2, ['S4']), ['pozzo']);
   assert.deepEqual(ui.bersagli(st2, ['D2']), []);
-  assert.match(ui.hand(st2, null), /data-drop="pozzo"/);
+  assert.match(ui.table(st2, null), /data-drop="pozzo"/);
+  // sotto ogni carta che si può scartare, quanti punti restano; il momento lo dice per quella scelta
+  assert.deepEqual([...ui.hand(st2, null).matchAll(/tr-restano"><b>(\d+)<\/b>/g)].map((m) => Number(m[1])), [8, 9, 15]);
+  assert.match(ui.hand(st2, 'S4'), /Ti restano 15 punti/);
+});
+
+test('trentuno: si bussa con due colpi — uno solo non manda niente, il secondo vale entro due secondi', () => {
+  const s = rigged({ seats: 4, hands: H4, stock: BASSE }), st = stDi(s, 0);
+  const uno = ui.act(st, 'bussa', null, null, 1000);
+  assert.deepEqual(uno, { sel: { colpo: 1000 } }, 'nessuna mossa');
+  assert.deepEqual(ui.keep(st, uno.sel), uno.sel);
+  assert.match(ui.hand(st, uno.sel), /Ancora uno/);
+  assert.ok(!ui.hand(st, null).includes('Ancora uno'));
+  assert.deepEqual(ui.act(st, 'bussa', uno.sel, null, 1000 + COLPO_MS), { action: { type: 'bussa' }, sel: null });
+  assert.deepEqual(ui.act(st, 'bussa', uno.sel, null, 1001 + COLPO_MS), { sel: { colpo: 1001 + COLPO_MS } }, 'troppo tardi: è di nuovo il primo');
+  assert.equal(ui.keep(stDi(act(s, 0, 'pesca', { da: 'mazzo' }), 0), uno.sel), null, 'pescata una carta non si bussa più');
+  assert.match(ui.hand(st, null), /aria-label="Bussa\. Servono due colpi"/);
 });
 
 // ---------- regia del tavolo (13 §5): passo e ultimo giro, pozzo, bussata, mani che si girano, mazzo finito ----------
 
 const H4 = [['D7', 'D6', 'S4'], ['B2', 'B3', 'C4'], ['S10', 'S9', 'C2'], ['C3', 'S2', 'B4']];
+/** Otto mani tutte diverse, mazzo finito: il più basso è G4 con 6. */
+const OTTO = [['C10', 'C9', 'C8'], ['S10', 'S9', 'S5'], ['B10', 'B9', 'B5'], ['D10', 'D9', 'D5'], ['C6', 'S2', 'B3'], ['C7', 'C4', 'D2'], ['S7', 'S6', 'D3'], ['B7', 'B6', 'D4']];
 const H3 = [['D7', 'D6', 'S4'], ['B2', 'B3', 'C4'], ['S10', 'S9', 'C2']];
 /** Lo stato come lo riceve uno schermo: la TV (seat null) o il telefono di quel posto. */
 const stDi = (s, seat = null) => ({ view: game.view(s, seat), legal: seat == null ? [] : game.legal(s, seat), me: seat == null ? null : { seat },
@@ -388,33 +414,39 @@ test('trentuno regia: «Prende dal pozzo» con la carta al pozzo (livello 2), fi
   const tv = ui.table(stDi(t));
   assert.deepEqual(segni(tv), [{ k: `scena-tr-pozzo-1-${t.last.n}`, livello: '2', titolo: 'Prende dal pozzo', sotto: 'G0', carte: 'D2' }]);
   assert.equal(dove(tv, 'Prende dal pozzo'), 'pozzo');
-  assert.deepEqual(segni(ui.table(stDi(t, 2))).map((x) => [x.titolo, x.sotto]), [['Prende dal pozzo', 'G0']], 'gli altri telefoni la vedono');
-  assert.deepEqual(segni(ui.table(stDi(t, 0))), [], 'chi l’ha presa non la rivede');
+  assert.deepEqual(segni(ui.table(stDi(t, 2))), [], 'sui telefoni lo dice la riga sotto le pile');
+  assert.match(ui.table(stDi(t, 2)), /G0 prende dal pozzo/);
+  assert.match(tv, /class="tr-pila tr-pozzo" data-evita/, 'nessuna scena copre il pozzo');
   assert.deepEqual(segni(ui.table(stDi(act(s, 0, 'pesca', { da: 'mazzo' })))), [], 'dal mazzo niente scena');
   assert.deepEqual(segni(ui.table(stDi(act(t, 0, 'scarta', { card: 'S4' })))), [], 'dopo lo scarto non è più l’ultima mossa');
 });
 
-test('trentuno regia: dopo la bussata «Ultimo giro» sotto mazzo e pozzo e «Deve giocare» su chi deve ancora giocare', () => {
+test('trentuno regia: la bussata ferma la stanza; una candela accesa per chi deve ancora giocare', () => {
   let s = rigged({ seats: 4, hands: H4, stock: BASSE });
+  const accese = (x) => seatsOf(4).filter((p) => candela(game.view(x, null), p) === 'accesa');
   assert.ok(!ui.table(stDi(s)).includes('Ultimo giro'), 'prima della bussata niente');
-  s = passa(s, 0); s = act(s, 1, 'bussa');
+  assert.ok(!ui.table(stDi(s)).includes('tr-candela'));
+  s = passa(s, 0);
+  assert.equal(game.pausa(s), 0, 'dopo uno scarto non si aspetta');
+  s = act(s, 1, 'bussa');
+  assert.ok(game.pausa(s) >= 2000 && game.pausa(s) === BUSSATA_MS);
   assert.deepEqual(s.coda, [3, 0]);
   const tv = ui.table(stDi(s));
   assert.equal((tv.match(/Ultimo giro/g) || []).length, 1);
-  assert.ok(tv.includes(`<div class="tr-giro-ultimo" data-evita><span class="stato-etichetta tono-attenzione targhetta">`), 'targhetta ferma, da non coprire');
-  assert.ok(tv.indexOf('tr-giro-ultimo') < tv.indexOf('class="tr-giocatori'), 'sta nella testa, sotto mazzo e pozzo');
-  assert.deepEqual(posti(tv).map((x) => /Deve giocare/.test(x)), [true, false, false, true]);
-  assert.deepEqual(posti(tv).map((x) => /^[^>]*tr-coda/.test(x)), [true, false, false, true]);
-  assert.match(posti(tv)[1], /Ha bussato/);
-  s = passa(s, 2);
-  assert.deepEqual(posti(ui.table(stDi(s))).map((x) => /Deve giocare/.test(x)), [true, false, false, false]);
-  s = passa(s, 3);
-  assert.deepEqual(posti(ui.table(stDi(s))).map((x) => /Deve giocare/.test(x)), [false, false, false, false], 'l’ultimo ha l’anello del turno');
-  assert.ok(ui.table(stDi(s)).includes('Ultimo giro'));
-  s = passa(s, 0);
+  assert.match(tv, /class="tr-bussata" data-k="tr-bussata-1">[\s\S]*Bussa G1/);
+  assert.match(ui.table(stDi(s, 1)), /Hai bussato/);
+  assert.match(posti(tv)[1], /tr-pugno" role="img" aria-label="Ha bussato"/, 'chi ha bussato ha il pugno');
+  // candele accese: chi è di turno più la coda
+  for (const chi of [2, 3, 0]){
+    assert.deepEqual(accese(s), [...s.coda, s.turn].sort());
+    assert.equal(posti(ui.table(stDi(s))).filter((x) => x.includes('tr-candela tr-accesa')).length, s.coda.length + 1);
+    assert.match(ui.table(stDi(s)), /data-k="tr-bussata-1"/, 'resta nella pagina: la mossa dopo non la interrompe');
+    s = passa(s, chi);
+  }
   assert.equal(s.phase, 'scoperta');
   const fine = ui.table(stDi(s));
-  assert.ok(!fine.includes('Ultimo giro') && !fine.includes('Deve giocare'), 'a fine mano niente');
+  assert.ok(!/Ultimo giro|tr-candela|tr-bussata/.test(fine), 'a fine mano niente');
+  assert.match(posti(fine)[1], /tr-pugno/, 'chi ha bussato resta segnato');
 });
 
 test('trentuno regia: «Ultima vita» su chi ha una vita sola, finché si gioca la mano', () => {
@@ -445,12 +477,12 @@ test('trentuno regia: «Mazzo finito» al mazzo (livello 2) se la mano finisce p
   });
   // a mazzo finito dopo la bussata la mano finisce per la bussata: niente scena
   let k = rigged({ hands: H3, stock: [] });
-  k = act(k, 0, 'bussa'); k = act(k, 1, 'basta');
+  k = act(k, 0, 'bussa'); k = act(k, 1, 'basta'); k = act(k, 2, 'basta');
   assert.equal(k.summary.motivo, 'bussata');
   assert.ok(!segni(ui.table(stDi(k))).some((x) => x.titolo === 'Mazzo finito'));
 });
 
-test('trentuno regia: a fine mano le mani si girano posto per posto (frames), poi anelli e vite perse', () => {
+test('trentuno regia: la scoperta — una mano alla volta, chi ha bussato per ultimo, il cuore salta sul più basso', () => {
   let s = rigged({ seats: 4, hands: H4, stock: BASSE });
   s = passa(s, 0); s = act(s, 1, 'bussa'); s = passa(s, 2); s = passa(s, 3);
   const prima = s;
@@ -462,24 +494,29 @@ test('trentuno regia: a fine mano le mani si girano posto per posto (frames), po
   conIlGiro(() => {
     const fr = ui.frames(stDi(prima), stDi(s));
     assert.equal(fr.length, 2);
-    const [giro, fine] = fr;
-    assert.deepEqual(giro.state.view.gira, { mano: 1, ritardi: { 0: 0, 1: 320, 2: 640, 3: 960 } }, 'in ordine di gioco');
-    assert.equal(giro.ms, 1360);
-    assert.ok(giro.ms <= GIRO_MAX);
+    const [giro, fine] = fr, { ritardi, cuori } = giro.state.view.gira;
+    assert.equal(giro.ms, game.pausa(s), 'gli stessi tempi del tavolo');
+    assert.ok(giro.ms <= SCOPERTA_MAX);
+    assert.equal(Object.entries(ritardi).sort((a, b) => b[1] - a[1])[0][0], '1', 'chi ha bussato è l’ultimo');
+    // il cuore: su ogni posto che finora è il più basso, finché un altro non scende sotto
+    let basso = Infinity;
+    const attesi = [];
+    for (const p of ordineScoperta(s.order, 1)) if (s.summary.scores[p] <= basso){ basso = s.summary.scores[p]; attesi.push(p); }
+    assert.deepEqual(Object.keys(cuori).map(Number).sort(), attesi.sort());
+    assert.deepEqual(Object.keys(cuori).filter((p) => cuori[p][1] == null).map(Number), s.summary.losers, 'si ferma su chi perde');
     assert.deepEqual(giro.state.legal, []);
     assert.equal(giro.state.view.summary, null);
     assert.deepEqual(giro.state.view.players.map((p) => p.lives), [3, 3, 3, 3], 'le vite di prima della mano');
     const html = ui.table(giro.state);
     assert.equal((html.match(/ data-gira /g) || []).length, 4);
-    assert.match(html, /data-k="tr-gira-1-3" style="--tr-ritardo: 960ms"/);
-    assert.match(html, /^<div class="tr tr-c4 tr-r1 tr-aperte/);
-    assert.ok(!/tr-perde|tr-vince|tr-delta|Salvo/.test(html), 'anelli, vite perse e «Salvo» dopo il giro');
+    assert.match(html, new RegExp(`data-k="tr-gira-1-3" style="--tr-ritardo: ${ritardi[3]}ms"`));
+    assert.ok(!/tr-perde|tr-vince|tr-delta/.test(html), 'chi perde si dice dopo il giro');
     assert.equal(ui.moment(giro.state), 'Si girano le carte');
-    assert.match(html, /<p class="tr-ultima"><\/p>/, 'la riga aspetta il riepilogo');
-    assert.ok(!html.includes('Ultimo giro'));
-    // il telefono: la sua mano non è al tavolo e non si gira; niente da toccare
+    assert.match(html, /<div class="tr-ultima"><\/div>/, 'la riga aspetta il riepilogo');
+    // il telefono: la sua mano non è al tavolo ma i tempi sono quelli della TV; niente da toccare
     const [tel] = ui.frames(stDi(prima, 1), stDi(s, 1));
-    assert.deepEqual(tel.state.view.gira.ritardi, { 0: 0, 2: 320, 3: 640 });
+    assert.deepEqual(tel.state.view.gira, giro.state.view.gira);
+    assert.equal((ui.table(tel.state).match(/ data-gira /g) || []).length, 3);
     const mano = ui.hand(tel.state, null);
     assert.match(mano, /Si girano le carte/);
     assert.ok(!mano.includes('data-act'));
@@ -487,9 +524,9 @@ test('trentuno regia: a fine mano le mani si girano posto per posto (frames), po
     assert.equal(fine.ms, 0);
     assert.deepEqual(fine.state.view.gira, giro.state.view.gira);
     const f = ui.table(fine.state);
-    assert.match(f, /data-k="tr-gira-1-3" style="--tr-ritardo: 960ms"/);
     assert.match(posti(f)[3], /^[^>]*tr-perde/);
-    assert.match(ui.moment(fine.state), /Prossima mano|decide/);
+    assert.ok(!f.includes('Salvo'), 'chi è salvo non ha una scritta');
+    assert.equal(ui.moment(fine.state), 'Tra poco si ridanno le carte');
     // un altro aggiornamento della stessa mano: niente giro nuovo
     const ancora = ui.frames(fine.state, stDi(s));
     assert.equal(ancora.length, 1);
@@ -498,4 +535,205 @@ test('trentuno regia: a fine mano le mani si girano posto per posto (frames), po
     const dopo = act(s, 0, 'avanti');
     assert.deepEqual(ui.frames(fine.state, stDi(dopo)), [{ state: stDi(dopo), ms: 0 }]);
   });
+});
+
+test('trentuno regia: la scoperta sta in 4 secondi da 2 a 8, anche dopo un 31; se chiude la bussata prima c’è il pugno', () => {
+  for (let n = 2; n <= 8; n++) for (const svelto of [false, true]){
+    const t = tempiScoperta(n, { svelto });
+    assert.equal(t.ritardi.length, n);
+    assert.ok(t.tot <= SCOPERTA_MAX, `in ${n}: ${t.tot}`);
+    for (let k = 1; k < n; k++) assert.ok(t.ritardi[k] > t.ritardi[k - 1]);
+  }
+  assert.deepEqual(ordineScoperta([2, 3, 0, 1], 3, [0]), [0, 2, 1, 3], 'il 31 per primo, chi ha bussato per ultimo');
+  // «si arriva al mazziere» e bussa il mazziere: la bussata chiude la mano
+  let s = rigged({ hands: H3, stock: BASSE, options: { ultimoGiro: GIRO.mazziere, primoGiro: true } });
+  s = passa(s, 0); s = passa(s, 1);
+  const prima = s;
+  s = act(s, 2, 'bussa');
+  assert.equal(s.phase, 'scoperta');
+  const g = giroMani(stDi(prima), stDi(s), 400);
+  assert.equal(Math.min(...Object.values(g.gira.ritardi)), BUSSATA_MS);
+  assert.equal(g.tot, game.pausa(s));
+});
+
+test('trentuno regia: il perché, in poche parole — pari, al riparo; e «Sei salvo per 2 punti» sul telefono', () => {
+  const pari = [['C2', 'D2', 'S10'], ['B10', 'C3', 'D3'], ['C10', 'C7', 'D4']];
+  const gioca = (options) => { let s = rigged({ hands: pari, stock: ['D5', 'B4'], options: { primoGiro: true, ...options } });
+    s = act(s, 0, 'bussa');
+    for (const [p, c] of [[1, 'D5'], [2, 'B4']]){ s = act(s, p, 'pesca', { da: 'mazzo' }); s = act(s, p, 'scarta', { card: c }); }
+    return s; };
+  let s = gioca({});
+  assert.deepEqual(s.summary.losers, [0]);
+  assert.deepEqual(esito(stDi(s)), { chi: 'Perde G0', perche: 'Pari: perde chi ha bussato', poi: [] });
+  assert.match(ui.hand(stDi(s, 0), null), /Perdi una vita/);
+  assert.match(ui.hand(stDi(s, 1), null), /Sei salvo</);
+  assert.match(ui.hand(stDi(s, 2), null), /Sei salvo per 7 punti/);
+  s = gioca({ pariBussata: PARI.altri });
+  assert.deepEqual(esito(stDi(s)), { chi: 'Perde G1', perche: 'Pari: chi ha bussato è salvo', poi: [] });
+  // chi perde si vede sul telefono anche in otto: nessuna fila che scorre, tutte le targhe nella griglia
+  let o = rigged({ seats: 8, hands: OTTO, stock: [], options: { primoGiro: true } });
+  o = act(o, 0, 'bussa');
+  for (let p = 1; p < 8; p++) o = act(o, p, 'basta');
+  const tel = ui.table(stDi(o, 0));
+  assert.equal(posti(tel).length, 7);
+  assert.ok(!tel.includes('t-striscia'));
+  assert.equal(posti(tel).filter((x) => /^[^>]*tr-perde/.test(x)).length, o.summary.losers.filter((p) => p !== 0).length);
+});
+
+// ---------- l'ultimo giro intero (22/12/2026) ----------
+
+test('trentuno: a mazzo finito, dopo la bussata, «Passo» passa: tutti giocano il loro ultimo turno', () => {
+  let s = rigged({ hands: H3, stock: [], options: { primoGiro: true } });
+  assert.match(ui.hand(stDi(s, 0), null), /data-act="basta">Carte in tavola</);
+  s = act(s, 0, 'bussa');
+  assert.match(ui.hand(stDi(s, 1), null), /data-act="basta">Passo</);
+  s = act(s, 1, 'basta');
+  assert.deepEqual([s.phase, s.turn], ['pesca', 2], 'la mano non finisce');
+  assert.match(ui.table(stDi(s)), /G1 passa/);
+  s = act(s, 2, 'basta');
+  assert.deepEqual([s.phase, s.summary.motivo], ['scoperta', 'bussata']);
+  // senza bussata chiude per tutti, come prima
+  const t = act(rigged({ hands: H3, stock: [] }), 0, 'basta');
+  assert.deepEqual([t.phase, t.summary.motivo], ['scoperta', 'mazzo']);
+});
+
+test('trentuno: in mille partite da 8, dopo ogni bussata senza 31 ogni posto in coda ha giocato', { timeout: 120000 }, () => {
+  let x = 1, bussate = 0;
+  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  for (let k = 0; k < 1000; k++){
+    let s = game.setup({ seats: 8, options: resolveOptions(game, {}), rng: createRng(seedOf(9000 + k)) }), attesi = null;
+    // tre mani a partita: bastano, e la prova resta svelta
+    while (s.hand <= 3 && s.phase !== 'over'){
+      if (s.phase === 'scoperta'){
+        if (attesi && s.summary.motivo !== 'trentuno'){ assert.deepEqual([...attesi], []); bussate++; }
+        attesi = null; s = game.apply(s, 0, { type: 'avanti' }); continue;
+      }
+      const p = s.turn, a = chooseMove(game.view(s, p), game.legal(s, p), { rnd });
+      s = game.apply(s, p, a);
+      if (a.type === 'bussa') attesi = new Set(s.order.filter((q) => q !== p)); else if (a.type !== 'pesca') attesi?.delete(p);
+    }
+  }
+  assert.ok(bussate > 1500, `bussate guardate: ${bussate}`);
+});
+
+// ---------- la mano nuova da sola ----------
+
+test('trentuno: le carte si ridanno da sole; chi ospita può andare avanti prima; una partita già iniziata continua', () => {
+  let s = rigged({ hands: H3, stock: [] });
+  assert.equal(game.automatica(s), null);
+  s = act(s, 0, 'basta');
+  const a = game.automatica(s);
+  assert.equal(a.ms, LEGGI_MS);
+  assert.ok(a.conPersone && a.chiave === 'mano 1');
+  for (const p of seatsOf(3)) assert.ok(game.legal(s, p).some((m) => m.type === 'avanti' && !m.daSe), 'il pulsante resta a tutti');
+  assert.deepEqual(ui.act(stDi(s, a.seat), 'avanti'), { type: 'avanti' }, 'il pulsante non è la mossa del tavolo');
+  assert.equal(game.apply(s, a.seat, a.action).hand, 2);
+  // uno stato salvato prima dell'aggiornamento non ha il campo dei numeri né l'opzione
+  const vecchio = structuredClone(s);
+  delete vecchio.numeri; delete vecchio.options.rientro;
+  for (const p of [null, 0]) assert.equal(game.view(vecchio, p).rientro, undefined);
+  assert.equal(game.apply(vecchio, 0, { type: 'avanti' }).phase, 'pesca');
+  assert.ok(ui.table(stDi(vecchio)) && ui.hand(stDi(vecchio, 0), null));
+});
+
+test('trentuno: senza la variante del rientro la vista non ha campi nuovi (l’impronta delle viste resta quella)', () => {
+  const s = act(rigged({ hands: H3, stock: [] }), 0, 'basta');
+  assert.deepEqual(Object.keys(game.view(s, 0)).sort(), ['coda', 'dealer', 'final', 'hand', 'knocker', 'last', 'lives', 'mano', 'maxLives', 'order', 'pescata', 'phase', 'players', 'pozzo', 'pozzoCount', 'presa', 'punteggio', 'punti', 'seat', 'seats', 'stockCount', 'summary', 'turn', 'vincolo']);
+  assert.deepEqual(Object.keys(s.summary).sort(), ['before', 'chi', 'delta', 'hand', 'hands', 'knocker', 'losers', 'low', 'motivo', 'out', 'pari', 'replay', 'scores', 'winners']);
+});
+
+// ---------- chi è fuori può rientrare (Wikipedia, variante `rientro`) ----------
+
+/** Cinque posti, il 3 e il 4 sono fuori; il più basso della mano è G0 con 13. */
+const conRientro = (lives = [3, 3, 3, 0, 0], options = {}) => {
+  const s = rigged({ seats: 5, hands: [['D7', 'D6', 'S4'], ['B10', 'B9', 'C4'], ['S10', 'S9', 'C2'], [], []], stock: [], lives, options: { rientro: true, primoGiro: true, ...options } });
+  s.numeri = Array(5).fill(null); s.outOrder = [[4], [3]];
+  return s;
+};
+const chiudi = (s) => { let t = act(s, 0, 'bussa'); t = act(t, 1, 'basta'); return act(t, 2, 'basta'); };
+
+test('trentuno: rientro — il numero è segreto fino alla scoperta; chi l’ha preso rientra con una vita', () => {
+  let s = conRientro();
+  assert.equal(game.legal(s, 3).length, RIENTRO.a - RIENTRO.da + 1);
+  assert.ok(game.legal(s, 0).every((a) => a.type !== 'numero'), 'chi gioca non sceglie');
+  const ultima = s.last;
+  s = act(s, 3, 'numero', { n: 13 });
+  assert.deepEqual([s.last, s.turn], [ultima, 0], 'non tocca il giro');
+  assert.ok(game.aParte({ type: 'numero', n: 13 }) && !game.aParte({ type: 'bussa' }));
+  assert.deepEqual(game.legal(s, 3), [], 'una volta per mano');
+  assert.throws(() => act(s, 3, 'numero', { n: 14 }), RuleError);
+  // segreto: lo vede solo chi l'ha scelto; anche la pagina degli altri è la stessa con un altro numero
+  const altro = structuredClone(s); altro.numeri[3] = 27;
+  for (const p of [null, 0, 1, 2, 4]){
+    assert.deepEqual(game.view(s, p), game.view(altro, p), `vista di ${p}`);
+    assert.equal(ui.table(stDi(s, p)), ui.table(stDi(altro, p)));
+    assert.deepEqual(game.view(s, p).rientro.scelti, [3]);
+  }
+  assert.equal(game.view(s, 3).rientro.mio, 13);
+  assert.match(ui.hand(stDi(s, 3), null), /Hai scelto 13/);
+  // la bussata chiude la scelta
+  const b = act(s, 0, 'bussa');
+  assert.deepEqual(game.legal(b, 4), []);
+  assert.throws(() => act(b, 4, 'numero', { n: 13 }), RuleError);
+  s = chiudi(s);
+  assert.deepEqual([s.summary.low, s.summary.rientra], [13, { candidati: [3], chi: 3 }]);
+  assert.equal(s.lives[3], 1);
+  assert.deepEqual(s.outOrder, [[4]], 'non è più tra gli eliminati');
+  assert.deepEqual(segni(ui.table(stDi(s))).filter((x) => x.titolo.startsWith('Rientra')).map((x) => [x.titolo, x.livello]), [['Rientra G3', '3']]);
+  assert.match(ui.hand(stDi(s, 3), null), /Rientri con una vita/);
+  s = act(s, 0, 'avanti');
+  assert.ok(s.order.includes(3) && s.hands[3].length === 3, 'riceve le carte dalla mano dopo');
+});
+
+test('trentuno: rientro — a sorte se sono in due, mai dopo un 31, mai con due soli in vita; il telefono di chi è fuori', () => {
+  let s = act(act(conRientro(), 3, 'numero', { n: 13 }), 4, 'numero', { n: 13 });
+  const a = chiudi(s), b = chiudi(s);
+  assert.equal(a.lives[3] + a.lives[4], 1, 'ne rientra uno');
+  assert.deepEqual(a, b, 'lo stesso sorteggio');
+  assert.deepEqual(a.summary.rientra.candidati, [3, 4]);
+  // chi non ha indovinato resta fuori
+  assert.equal(chiudi(act(conRientro(), 3, 'numero', { n: 14 })).summary.rientra, null);
+  // un 31 chiude la mano: non c'è un punteggio più basso
+  let t = conRientro(); t.hands[0] = ['C1', 'C10', 'S4']; t.pile = ['C9'];
+  t = act(t, 3, 'numero', { n: 13 }); t = act(t, 0, 'pesca', { da: 'pozzo' }); t = act(t, 0, 'scarta', { card: 'S4' });
+  assert.deepEqual([t.summary.motivo, t.summary.rientra], ['trentuno', null]);
+  // due soli in vita: chiuso
+  let d = rigged({ seats: 4, hands: [['D7', 'D6', 'S4'], ['B10', 'B9', 'C4'], [], []], lives: [1, 1, 0, 0], options: { rientro: true } });
+  d.numeri = Array(4).fill(null);
+  assert.deepEqual(game.legal(d, 2), []);
+  assert.match(ui.hand(stDi(d, 2), null), /non si rientra più/);
+  // il telefono: prima si sceglie, poi si conferma
+  const st = stDi(conRientro(), 3);
+  assert.deepEqual(ui.act(st, 'numero:17', null), { sel: { numero: 17 } });
+  assert.equal(ui.act(st, 'numero:32', null), null);
+  assert.equal(ui.act(st, 'scelgo', null), null);
+  assert.deepEqual(ui.act(st, 'scelgo', { numero: 17 }), { action: { type: 'numero', n: 17 }, sel: null });
+  const mano = ui.hand(st, { numero: 17 });
+  assert.equal((mano.match(/data-act="numero:/g) || []).length, 30);
+  assert.match(mano, />Scelgo 17</);
+  // la variante è spenta: chi è fuori non ha mosse
+  const spenta = rigged({ hands: H3, stock: BASSE, lives: [3, 3, 0] });
+  assert.equal(resolveOptions(game, {}).rientro, false);
+  assert.deepEqual(game.legal(spenta, 2), []);
+});
+
+test('trentuno: rientro — partite intere con chi è fuori che sceglie, rifatte dal registro; qualcuno rientra', () => {
+  let rientri = 0;
+  for (let k = 0; k < 24; k++){
+    const n = 5 + (k % 4), seed = seedOf(700 + k), options = { rientro: true };
+    let x = k + 1;
+    const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+    const m = createMatch(game, { seats: n, seed, options });
+    for (let g = 0; g < 9000 && !m.status().over; g++){
+      if (m.state().summary?.rientra) rientri++;
+      const fuori = seatsOf(n).find((p) => m.legal(p)[0]?.type === 'numero');
+      const p = fuori ?? m.status().turn ?? 0;
+      m.act(p, chooseMove(m.view(p), m.legal(p), { rnd }));
+    }
+    const r = m.status().result;
+    assert.ok(r, 'la partita finisce');
+    assert.deepEqual(r.ranking.slice().sort((a, b) => a - b), seatsOf(n));
+    assert.deepEqual(replay(game, { seats: n, options, seed, log: m.log() }).state(), m.state());
+  }
+  assert.ok(rientri > 3, `rientri: ${rientri}`);
 });

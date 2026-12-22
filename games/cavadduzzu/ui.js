@@ -27,7 +27,8 @@ const stazioni = (n) => (n === 1 ? 'una stazione' : `${n} stazioni`);
 const passo = (v) => ((v.corsa ?? 1) - 1) * 100 + v.uscite.length;
 const inCorsa = (v) => v.phase === 'corsa';
 
-/** La telecronaca: il fatto nuovo di questa carta, mai due volte la stessa frase di fila. Testo semplice. */
+/** La telecronaca: il fatto nuovo di questa carta, mai due volte la stessa frase di fila (tranne
+ *  due stazioni girate una dopo l'altra per lo stesso cavallo). Testo semplice. */
 export function cronaca(v){
   if (!v.ultima) return 'Si parte!';
   const c = suitOf(v.ultima), io = nome(c), qui = v.pos[c], altri = SEMI.filter((s) => s !== c);

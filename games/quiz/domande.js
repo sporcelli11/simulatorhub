@@ -178,7 +178,7 @@ const BLOCCHI = [
     ['Quale di questi alberi resta verde anche d’inverno?', 'L’abete', 'Il castagno', 'Il pioppo', 'Il tiglio'],
     ['Come si chiama la neve che scende in massa da una montagna?', 'Valanga', 'Frana', 'Grandine', 'Bufera'],
   ]],
-  // ---- aggiunte il 22/12/2026: l'inverno e la casa (ogni fatto controllato, le fonti in docs/gaming-hub/rinnovo/giochi/quiz.md) ----
+  // ---- aggiunte il 22/12/2026: l'inverno e la casa (le fonti, e che cosa non è stato cercato, in docs/gaming-hub/rinnovo/giochi/quiz.md, «Realizzato») ----
   ['casa', [
     ['Di che colore diventa l’ermellino in inverno?', 'Bianco', 'Rosso', 'Grigio', 'Nero'],
     ['Secondo la tradizione, quando sono i giorni della merla?', 'Alla fine di gennaio', 'All’inizio di dicembre', 'A metà novembre', 'A metà marzo'],

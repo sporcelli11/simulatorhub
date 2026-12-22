@@ -162,6 +162,8 @@ export function tempoCarta({ aperti = 0, carte = 1, posti = 2 } = {}){
 }
 /** Finita la sfilata: quanto ci vuole a vedere la carta girata. */
 export const SCOPERTA = 300;
+/** Fra una mano e l'altra: le carte vecchie se ne vanno prima che si diano le nuove. */
+export const RACCOLTA = 700;
 /**
  * La resa dei conti: prima il banco da solo (inizio), poi un posto ogni `passo` in ordine di gioco, quanti che siano:
  * al massimo 3,5 secondi anche in 12 (REGOLA della decisione SEM-2). posti: quanti giocatori vanno ancora regolati (chi
@@ -384,7 +386,7 @@ export default {
     if (!m || s.phase === 'over') return 0;
     const carta = m.type === 'carta' ? m.ms + SCOPERTA : 0;
     if (s.phase === 'riepilogo') return carta + tempiResa(daRegolare(s).length).fine;
-    if (m.type === 'avanti') return m.seat === s.banco ? 700 : 1500;     // le carte vecchie se ne vanno; il banco passa
+    if (m.type === 'avanti') return m.seat === s.banco ? RACCOLTA : RACCOLTA + 800;   // le carte vecchie se ne vanno; il banco passa
     if (carta) return carta + (['sballato', 'settemezzo'].includes(s.hands[m.seat].state) ? 1200 : 0);
     return s.phase === 'banco' ? 900 : 0;                                // il banco gira la sua carta prima di giocare
   },

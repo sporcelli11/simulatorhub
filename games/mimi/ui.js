@@ -37,7 +37,7 @@ export const passiText = (n) => (n === 1 ? '1 passo' : `${n} passi`);
 /** «3 parole · 2 passi»; i passi solo se ce ne sono. */
 export const contoText = (parole, passi) => `${paroleText(parole)}${passi ? ` · ${passiText(passi)}` : ''}`;
 /** Nel riepilogo del turno, quante parole indovinate si scrivono al più; le altre sono «e altre 4». */
-export const ULTIME = 8;
+export const ULTIME = 3;
 /** Gli ultimi secondi: il tempo si accende (POCO) e, dove si può rubare, «Passo» si spegne (SENZA_PASSO), così agli
  *  altri non resta una parola che nessuno ha mimato. */
 export const POCO = 10, SENZA_PASSO = 5;
@@ -67,7 +67,7 @@ function squadraHTML(st, team){
   const v = st.view, mia = st.me?.seat != null && v.teams[st.me.seat] === team;
   const attiva = v.phase === 'furto' ? v.squadra !== team : v.squadra === team;
   const posti = postiDi(v, team);
-  const membri = v.phase === 'pronti' ? `<span class="mm-membri${posti.length > 5 ? ' mm-tanti' : ''}">${posti.map((i) => `<span class="mm-chi chi${conSegno(st, i)}${i === v.mimo ? ' mm-mima' : ''}">${pedina(st, i, { classe: i === v.mimo ? 'turno' : '' })}<span class="chi-nome">${who(st, i)}</span>${segniPosto(st, i)}</span>`).join('')}</span>` : '';
+  const membri = v.phase === 'pronti' ? `<span class="mm-membri${posti.length > 4 ? ' mm-tanti' : ''}">${posti.map((i) => `<span class="mm-chi chi${conSegno(st, i)}${i === v.mimo ? ' mm-mima' : ''}">${pedina(st, i, { classe: i === v.mimo ? 'turno' : '' })}<span class="chi-nome">${who(st, i)}</span>${segniPosto(st, i)}</span>`).join('')}</span>` : '';
   return `<div class="mm-squadra mm-sq${team}${attiva ? ' mm-di-turno' : ''}${mia ? ' mm-mia' : ''}" data-evita role="group" aria-label="${SQUADRE[team]}: ${puntiText(v.punti[team])}">
     <span class="mm-sq-nome">${segno(team)}<span>${SQUADRE[team]}</span>${mia ? '<small class="mm-tu">tu</small>' : ''}</span>
     <b class="mm-punti" data-k="mm-punti-${team}">${v.punti[team]}</b>${membri}
@@ -91,7 +91,7 @@ function pillole(parole){
 }
 
 /** Il titolo della parola scoperta: com'è finito il turno. */
-const titoloSvelata = (u) => (u.come === 'rubata' ? `Rubata! ${ConArticolo(1 - u.team)} prendono 1 punto` : u.come === 'tempo' ? 'Tempo! Che cos’era?' : 'Che cos’era?');
+const titoloSvelata = (u) => (u.come === 'rubata' ? `Rubata ${u.team ? 'dai Gialli' : 'dagli Azzurri'}!` : u.come === 'tempo' ? 'Tempo! Che cos’era?' : 'Che cos’era?');
 /** «Che cos’era?»: la parola rimasta in mano quando il turno è finito, scoperta a tutti. La parola salta fuori un attimo
  *  dopo il titolo, una volta sola. conto: sotto, quante parole ha fatto indovinare chi ha mimato, e quali. */
 function svelataHTML(st, { conto = false } = {}){
@@ -106,7 +106,7 @@ function svelataHTML(st, { conto = false } = {}){
 function prossimoHTML(st){
   const v = st.view, io = st.me?.seat === v.mimo;
   const per = soli(v) ? '<span class="mm-per">Indovinano tutti</span>' : `<span class="mm-per">${segnoMuto(v.squadra)}<span>per ${conArticolo(v.squadra)}</span></span>`;
-  return `<div class="mm-prossimo" data-evita>${pedina(st, v.mimo, { classe: 'turno' })}<span class="mm-prossimo-testo"><b class="mm-prossimo-nome">${io ? 'Mimi tu' : `Mima ${who(st, v.mimo)}`}</b>${per}</span>${segniPosto(st, v.mimo)}</div>`;
+  return `<div class="mm-prossimo" data-evita>${pedina(st, v.mimo, { classe: 'turno' })}<span class="mm-prossimo-testo"><b class="mm-prossimo-nome${nomeDi(st, v.mimo).length > 9 ? ' mm-nome-lungo' : ''}">${io ? 'Mimi tu' : `Mima ${who(st, v.mimo)}`}</b>${per}</span>${segniPosto(st, v.mimo)}</div>`;
 }
 
 /** Il centro del palco, fase per fase. */
@@ -154,7 +154,7 @@ function mimoTelefono(st){
   const v = st.view, p = v.parola, t = orologio(st);
   const parola = `<p class="mm-parola${lunga(p.testo)}" aria-live="polite">${esc(p.testo)}</p>`;
   if (v.phase === 'furto'){
-    return `${momento('L’hanno detta?', { turno: true, nastro: false })}${parola}
+    return `<p class="mm-domanda" aria-live="polite">L’hanno detta?</p>${parola}
       <div class="mm-pulsanti"><button class="btn chiaro mm-btn" type="button" data-act="mm-no">No</button><button class="btn mm-btn" type="button" data-act="mm-si">${icona('spunta')}Sì</button></div>`;
   }
   // a tempo finito i pulsanti si spengono da soli (il segno prima dei pulsanti prende le classi `poco` e `scaduto` dal

@@ -1,8 +1,9 @@
-/* Mercante in fiera · solo classi .mr-, nella pelle «Sul tavolo» (09): i gettoni in tavola come un disco d'oro,
-   premi e posti incassati nel panno, pedine, gettoni e carte a pillola. Pedine (.chi), conti (.conta), momento e fine
-   (.fine…) sono in partita.css. Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has,
-   color-mix, :is, ombre interne. Le figure si dimensionano con --fw (larghezza della carta). Il disegno è un SVG
-   nostro (figure.js), su una carta crema con la cornice colorata e il nome sotto, come nei mazzi di una volta. */
+/* Mercante in fiera · solo classi .mr-, nella pelle «Sul tavolo» (09): i premi come pacchetti, la figura del momento
+   enorme, i posti incassati nel panno. Pedine (.chi), conti (.conta), momento e fine (.fine…) sono in partita.css.
+   Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix, :is, ombre interne. Le
+   figure si dimensionano con --fw (larghezza della carta). Il disegno è un SVG nostro (figure.js), su una carta crema
+   con la cornice colorata e il nome sotto, come nei mazzi di una volta. Rinnovo del 22/12/2026: sulla TV una cosa
+   grande per volta (docs/gaming-hub/rinnovo/giochi/mercante-in-rete.md). */
 .mr { --fw: 64px; height: 100%; display: flex; flex-direction: column; gap: var(--spazio-1); min-height: 0; }
 
 /* ---- figura ---- */
@@ -11,58 +12,76 @@
   color: var(--inchiostro-900); background: var(--crema-50); border: max(2px, calc(var(--fw) * .045)) solid var(--inchiostro-900); border-radius: calc(var(--fw) * .12);
   box-shadow: 0 calc(var(--fw) * .045) 0 rgba(0, 0, 0, .22); text-align: center; overflow: hidden; }
 .mr-dis { display: block; flex: none; width: calc(var(--fw) * .78); height: calc(var(--fw) * .78); }
-.mr-dis-mini { width: 1.4em; height: 1.4em; }
-/* il nome della figura su una fascia crema: sui colori delle figure l'inchiostro scendeva a 4,2:1 (05 P0-7) */
-.mr-fig-nome { font: var(--peso-titolo) calc(var(--fw) * .135)/1.05 var(--font-titoli); font-synthesis: none; max-width: 100%; background: var(--crema-50); color: var(--inchiostro-900); border-radius: 4px; padding: 0 .2em; }
+/* il nome della figura su una fascia crema: sui colori delle figure l'inchiostro scendeva a 4,2:1 (05 P0-7). Come gli
+   indici usa il carattere delle carte, più stretto: «Il Moschettiere» con quello dei titoli usciva dalla figura */
+.mr-fig-nome { font: var(--peso-titolo) calc(var(--fw) * .135)/1.05 var(--font-carte); font-synthesis: none; max-width: 100%; background: var(--crema-50); color: var(--inchiostro-900); border-radius: 4px; padding: 0 .2em; }
 .mr-dorso { background: var(--inchiostro-900); border-color: var(--avorio);
   background-image: repeating-linear-gradient(45deg, rgba(242, 179, 61, .9) 0, rgba(242, 179, 61, .9) 2px, transparent 2px, transparent 9px), repeating-linear-gradient(-45deg, rgba(153, 204, 255, .85) 0, rgba(153, 204, 255, .85) 2px, transparent 2px, transparent 9px); }
-.mr-fuori { filter: brightness(.62) saturate(.7); }
-
-/* ---- testa: gettoni in tavola e premi ---- */
-.mr-testa { flex: none; display: flex; align-items: stretch; justify-content: center; gap: var(--spazio-2); }
-/* etichette («In tavola», «In vendita», «Estratta», il premio): targhette piatte (frasi.js targhetta(), tono
-   attenzione), come «Mercante»; niente spessore, non si toccano (valutazione 40) */
+.mr-piccola { --fw: 40px; }
+/* etichette («All’asta», il premio): targhette piatte (frasi.js targhetta(), tono attenzione); non si toccano */
 .mr-etichetta { margin: 0; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); white-space: nowrap; }
-.mr-monte { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: var(--spazio-1) var(--spazio-2);
-  border: 3px solid var(--oro-400); border-radius: var(--r-3); background: var(--incasso); text-align: center; }
-.mr-monte b { display: inline-flex; align-items: center; gap: .3em; font: var(--peso-titolo) 2.2em/1 var(--font-titoli); font-synthesis: none; color: var(--attenzione-testo); }
-.mr-monte b .ico, .mr-premio b .ico, .mr-premio .mr-gett .ico, .mr-caro .ico, .mr-cartellino .ico, .mr-btn-offri small .ico, .mr-fine-classifica b .ico, .mr-fine-premi b .ico { width: .9em; height: .9em; color: var(--oro-400); }
+
+/* ---- gettoni con la parola (14 §1: icona + numero solo per persone e minuti) ---- */
+.mr-gett { display: inline-flex; align-items: center; gap: .2em; white-space: nowrap; }
+.mr-gett .ico { width: .9em; height: .9em; color: var(--oro-400); }
+.mr-gett .mr-u { font: var(--peso-forte) max(.62em, var(--fs-1))/1 var(--font-testi); color: inherit; }
+.tv .mr-gett .mr-u { font-size: max(.62em, .9375rem); }
+
+/* ---- premi: i pacchetti, dal più ricco ---- */
 .mr-premi { display: flex; align-items: stretch; justify-content: center; gap: var(--spazio-1); min-width: 0; }
-.mr-premio { --fw: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 8px; border: 2px solid transparent; border-radius: var(--r-2);
-  background: var(--incasso); text-align: center; min-width: 0; }
-.mr-premio-nome { font: var(--peso-titolo) var(--fs-2)/1.1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
-.mr-premio b { display: inline-flex; align-items: center; gap: .25em; font: var(--peso-titolo) var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
-.mr-premio-chi { font-size: var(--fs-2); max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--testo-2); }
+.mr-premio { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 8px; border: 2px solid transparent; border-radius: var(--r-2); background: var(--incasso); }
 .mr-premio.mr-prossimo { border-color: var(--oro-400); }
-.mr-premio.mr-aperto { border-color: var(--anello); }
+.mr-premio-cosa { position: relative; flex: none; display: flex; align-items: flex-end; justify-content: center; }
+.mr-pacco { display: block; width: 2rem; height: auto; overflow: visible; }
+.mr-premio-dati { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mr-premio-nome { font: var(--peso-forte) var(--fs-1)/1.1 var(--font-testi); white-space: nowrap; color: var(--testo-2); }
+.mr-premio-dati b { font: var(--peso-titolo) var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; white-space: nowrap; }
+.mr-coperchio, .mr-scatola { transform-box: fill-box; transform-origin: 50% 100%; }
 
 /* ---- centro: che cosa succede ---- */
-.mr-centro { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.mr-scena { display: flex; align-items: center; justify-content: center; gap: var(--spazio-2); flex-wrap: wrap; text-align: center; }
-.mr-lotto { display: flex; gap: var(--spazio-1); justify-content: center; }
-.mr-grande { --fw: 96px; }
-.mr-media { --fw: 60px; }
-.mr-piccola { --fw: 40px; }
-.mr-detto { display: flex; flex-direction: column; gap: 4px; align-items: center; }
-.mr-detto b { font: var(--peso-titolo) 1.35em/1.1 var(--font-titoli); font-synthesis: none; }
+.mr-centro { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.mr-scena { display: flex; align-items: center; justify-content: center; gap: var(--spazio-2); min-width: 0; text-align: center; }
+.mr-lotto { position: relative; flex: none; display: flex; gap: var(--spazio-1); justify-content: center; }
+.mr-ritirate .mr-fig { filter: grayscale(1) brightness(.8); }
+.mr-detto { display: flex; flex-direction: column; gap: 4px; align-items: center; min-width: 0; }
+.mr-detto > b { font: var(--peso-titolo) 1.35em/1.1 var(--font-titoli); font-synthesis: none; }
 .mr-offerta { color: var(--attenzione-testo); }
+.mr-chi-grande { display: inline-flex; align-items: center; gap: .3em; min-width: 0; max-width: 100%; }
+.mr-chi-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mr-perde { color: var(--errore); font-weight: var(--peso-forte); }
-.mr-incassa { color: var(--attenzione-testo); font-weight: var(--peso-forte); }
-.mr-poi, .mr-affare { font-size: var(--fs-2); color: var(--testo-2); }
-/* le carte in vendita tra giocatori: entità in fila (figura, pedina di chi vende, prezzo con la parola), vanno a capo */
-.mr-vendite { flex: none; margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
-.mr-offerta-voce { --fw: 2.4em; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: var(--r-2); background: var(--incasso); white-space: nowrap; }
-.mr-offerta-voce .mr-fig-nome { display: none; }
-.mr-offerta-voce .mr-dis { width: calc(var(--fw) * .86); height: calc(var(--fw) * .86); }
-.mr-offerta-voce .pedina.avatar { width: 1.5em; height: 1.5em; font-size: 1em; }   /* sulla TV la lettera resta ≥ 28 px */
-.mr-offerta-voce .mr-gett .ico { width: .9em; height: .9em; color: var(--oro-400); }
-/* accanto alla figura: il nome scritto sopra, sotto chi vende (pedina, e il nome se l'iniziale non basta) e il prezzo */
-.mr-offerta-dati { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
-.mr-offerta-nome { font: var(--peso-titolo) 1em/1.1 var(--font-titoli); font-synthesis: none; color: var(--testo); }
-.mr-offerta-chi { display: inline-flex; align-items: center; gap: 6px; }
-.mr-offerta-di { font-weight: var(--peso-forte); }
-.mr-pos { flex: none; min-width: 1.6em; font: var(--peso-titolo) 1em/1 var(--font-titoli); font-synthesis: none; color: var(--testo-2); }
-.mr-nota { flex: none; font-size: var(--fs-2); color: var(--testo-2); margin: 0; text-align: center; }
+.mr-nessuno, .mr-poi, .mr-dove { color: var(--testo-2); font-weight: var(--peso-forte); }
+.mr-tre { white-space: nowrap; display: inline-flex; align-items: center; gap: .3em; }
+/* il timbro sulla carta («Venduta», «Persa»): cade una volta e resta */
+.mr-timbra { position: absolute; z-index: 2; left: 0; right: 0; top: 41%; display: flex; justify-content: center; pointer-events: none; }
+.mr-l2 .mr-timbra, .mr-l3 .mr-timbra { top: 34%; }
+.mr-timbro { transform: rotate(-9deg); padding: .1em .45em; border: .1em solid currentColor; border-radius: .22em; background: var(--crema-50); color: var(--verde-800);
+  font: var(--peso-display) 1.5rem/1.1 var(--font-titoli); font-synthesis: none; white-space: nowrap; box-shadow: 0 .1em .3em rgba(0, 0, 0, .3); }
+.mr-timbro.mr-rosso { color: var(--rosso-500); }
+/* il martelletto del tavolo: la parola del colpo e tre tacche */
+.mr-battuta { display: inline-flex; align-items: center; gap: .5em; }
+.mr-colpo { font: var(--peso-display) 1em/1.1 var(--font-titoli); font-synthesis: none; color: var(--oro-300); white-space: nowrap; }
+.mr-tacche { display: inline-flex; gap: .3em; }
+.mr-tacca { display: block; box-sizing: border-box; width: .5em; height: .5em; border: 2px solid var(--oro-400); border-radius: 50%; }
+.mr-tacca.mr-battuta-si { background: var(--oro-400); }
+.mr-orologio, .mr-orologio-tel { display: inline-flex; align-items: center; gap: .2em; font-family: var(--font-titoli); font-weight: var(--peso-titolo); color: var(--oro-300); }
+.mr-orologio-tel { vertical-align: middle; }
+.mr-orologio b, .mr-orologio-tel b { font: inherit; font-variant-numeric: tabular-nums; }
+
+/* ---- la bacheca del finale (MER-2): le figure rimaste e di chi sono ---- */
+.mr-bacheca { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; }
+.mr-viva .mr-dis { width: calc(var(--fw) * .84); height: calc(var(--fw) * .84); }
+/* la pedina sull'angolo, il nome sotto da solo: accanto alla pedina «Nonna Ada» finiva con i puntini */
+.mr-padrone { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; font: var(--peso-titolo) calc(var(--fw) * .16)/1.1 var(--font-carte); font-synthesis: none; }
+.mr-padrone .pedina.avatar { position: absolute; z-index: 1; left: 3%; top: 3%; width: 2.1em; height: 2.1em; font-size: 1em; }
+.mr-padrone-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mr-viva.mr-uscita .mr-dis, .mr-viva.mr-uscita .mr-padrone { opacity: .45; }
+.mr-cartello { position: absolute; z-index: 2; top: 3%; right: 3%; display: inline-flex; align-items: center; gap: .15em; padding: .12em .3em; border-radius: .35em; background: var(--oro-400); color: var(--inchiostro-900);
+  font: var(--peso-titolo) calc(var(--fw) * .17)/1.1 var(--font-titoli); font-synthesis: none; }
+.mr-cartello .ico { width: .9em; height: .9em; }
+/* sulle figure piccole dei premi il prezzo scende, sull'angolo copriva la pedina */
+.tv-tavolo .mr-f-premi .mr-cartello { top: auto; bottom: 22%; }
+.mr-cartello.mr-offre-qui { background: var(--crema-50); box-shadow: 0 0 0 .09em var(--oro-400); }
+.mr-cartello .pedina.avatar { width: 1.35em; height: 1.35em; font-size: 1em; }
 
 /* ---- giocatori (fino a 20) ---- */
 .mr-giocatori { flex: none; display: grid; gap: var(--spazio-1); grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -75,378 +94,358 @@
 .mr-c8 .mr-giocatori { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .mr-c9 .mr-giocatori { grid-template-columns: repeat(9, minmax(0, 1fr)); }
 .mr-c10 .mr-giocatori { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-.mr-posto { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 4px; border: 2px solid transparent; border-radius: var(--r-2);
-  background: var(--incasso); text-align: center; }
-.mr-minis { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-height: 3.4em; overflow: hidden; }
-.mr-mini { position: relative; font-size: 1.05em; line-height: 1.3; }
-.mr-mini.mr-vende { background: var(--crema-50); color: var(--inchiostro-900); border-radius: 6px; padding: 0 3px; }
-/* chi offre di più: anello d'oro; a chi è uscita la carta: anello rosso chiaro */
+.mr-posto { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 4px; border: 2px solid transparent; border-radius: var(--r-2); background: var(--incasso); text-align: center; }
+/* chi offre di più: anello d'oro; a chi è uscita la carta: anello rosso chiaro; chi non ha più carte si spegne */
 .mr-posto.mr-offre { border-color: var(--oro-400); }
 .mr-posto.mr-colpito { border-color: var(--errore); }
+.mr-posto.mr-senza .mr-chi { opacity: .55; }
 
-/* ---- TV ---- */
-/* in alto a sinistra gettoni e premi, a destra che cosa succede; sotto le vendite (tutte, vanno a capo), i posti e la
-   nota. In colonna il centro restava schiacciato tra testa e vendite: a 1366×768 le sue righe si accavallavano e le
-   vendite si tagliavano a due righe */
-.tv-tavolo .mr { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1.4vh 2vw; }
-.tv-tavolo .mr-testa { grid-area: 1 / 1; align-self: center; }
-.tv-tavolo .mr-centro { grid-area: 1 / 2; justify-content: flex-start; }
-.tv-tavolo .mr-vendite { grid-area: 2 / 1 / 3 / -1; max-height: none; overflow: visible; }
-.tv-tavolo .mr-giocatori { grid-area: 3 / 1 / 4 / -1; align-self: end; }
-.tv-tavolo .mr-nota { grid-area: 4 / 1 / 5 / -1; padding: 0 18%; }   /* l’angolo in basso a destra è dell’impronta del mazzo (tv.css)*/
-.tv-tavolo .mr-testa { gap: 2vw; }
-.tv-tavolo .mr-monte { padding: 1vh 1.4vw; }
-.tv-tavolo .mr-monte b { font-size: 2em; }
-.tv-tavolo .mr-premi { gap: 1vw; }
-.tv-tavolo .mr-premio { --fw: 7vh; padding: .8vh .7vw; }
-.tv-tavolo .mr-grande { --fw: 21vh; }
-.tv-tavolo .mr-media { --fw: 11vh; }
-.tv-tavolo .mr-piccola { --fw: 7.5vh; }
-.tv-tavolo .mr-scena { gap: 1.2vh 2vw; flex-wrap: wrap; justify-content: flex-start; min-width: 0; max-width: 100%; }
-/* TV: l'etichetta della scena («In vendita», «Estratta») sta sopra, da sola; sotto la carta e che cosa succede. Accanto
-   alla carta l'offerta più alta si schiacciava in una colonna stretta e «5 gettoni» usciva dallo schermo (valutazione
-   31). Il ::before è l'a capo: una riga vuota larga quanto la scena, tra l'etichetta e il resto */
-.tv-tavolo .mr-scena::before { content: ''; flex: 0 0 100%; order: 1; }
-.tv-tavolo .mr-scena > * { order: 2; }
-.tv-tavolo .mr-scena > .mr-etichetta { order: 0; }
-.tv-tavolo .mr-scena > .mr-detto { flex: 1 1 10em; min-width: 10em; }
-.tv-tavolo .mr-centro { min-width: 0; overflow: hidden; }
-.tv-tavolo .mr-detto { align-items: flex-start; text-align: left; }
-.tv-tavolo .mr-detto b { font-size: 1.9em; }   /* 2,2em: con «Asta finita» il conto del mazzo usciva dal riquadro di 6 px (hub-partita V dell'11/12) */
-.tv-tavolo .mr-detto > span { font-size: 1.25em; }
-.tv-tavolo .mr-detto .mr-poi, .tv-tavolo .mr-detto .mr-affare { font-size: .95em; }
-.tv-tavolo .mr-giocatori { gap: 1vh .7vw; }
-/* la targa del posto (tavolo.css) qui riempie la sua casella della griglia e tiene i margini stretti di prima: con
-   quelli larghi della targa comune, in 6 e in 8, i nomi finivano sui conti. Sta prima delle regole per i tavoli
-   affollati, che la stringono ancora */
-.tv-tavolo .mr-posto.t-posto { align-self: stretch; justify-self: stretch; padding: 6px 4px; border-radius: var(--r-2); }
-.tv-tavolo .mr-molti .mr-posto { font-size: .8em; padding: .5vh .3vw; }
-/* TV: «Mercante» accanto al nome, come nell'elenco da 7 posti; quando non c'è posto va sotto. Sul bordo in alto del
-   posto copriva la pedina (revisione del 06/12) */
-.tv-tavolo .mr-posto { position: relative; }
-.tv-tavolo .mr-chi { flex-wrap: wrap; justify-content: center; row-gap: 4px; }
-.tv-tavolo .mr-ruolo { margin: 0; padding: 0 .5em; line-height: 1.3; white-space: nowrap; }
-/* TV, da 7 a 10 posti: due colonne di righe basse (pedina e nome, gettoni, carte, figure in fila); in quattro colonne
-   le due file di posti alti salivano sopra premi, asta e vendite (valutazione 31, 38) */
-.tv-tavolo .mr-file:not(.mr-molti) .mr-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.6vh; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-posto { flex-direction: row; align-items: center; justify-content: flex-start; column-gap: 1vw; padding: .8vh 1vw; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-posto > .mr-chi { flex: 0 1 auto; min-width: 0; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-posto > .mr-minis { flex: 1 1 0; min-width: 0; justify-content: flex-start; max-height: 2.6em; }
-/* in riga, «Mercante» sta sotto il nome, accanto alla pedina (sul bordo copriva la pedina) */
-.tv-tavolo .mr-file:not(.mr-molti) .mr-chi { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: start; column-gap: .5em; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-chi .pedina { grid-row: 1 / span 2; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-chi .mr-nome:last-child { grid-row: 1 / span 2; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-ruolo { position: static; transform: none; grid-column: 2; }
-/* tante carte in vendita (ui.js, TANTE_VENDITE): le vendite vanno su tre righe. La testa perde le carte coperte dei
-   premi (restano premio, gettoni e stato), la carta estratta si fa piccola e i posti si avvicinano: così la terza riga
-   delle vendite non finisce sotto i posti (hub-partita B-7, Mercante in 8). Ogni vendita sta su una
-   riga sola (carta, chi vende, prezzo): su due righe, con nomi lunghi e prezzi a due cifre, dieci vendite finivano
-   comunque sotto i posti. Il testo resta di 28 px (B-7); dalle stesse 10 vendite resta il disegno della carta
-   senza il nome (ui.js, TANTISSIME_VENDITE) */
-.tv-tavolo .mr-tante .mr-premio .mr-piccola { display: none; }
-.tv-tavolo .mr-tante .mr-centro .mr-media { --fw: 7.5vh; }
-.tv-tavolo .mr-tante.mr-file:not(.mr-molti) .mr-giocatori { row-gap: 1vh; }
-.tv-tavolo .mr-tante { row-gap: .8vh; }
-.tv-tavolo .mr-tante .mr-vendite { gap: 4px 10px; }
-.tv-tavolo .mr-tante .mr-offerta-dati { flex-direction: row; align-items: center; gap: .4em; }
-/* ancora di più (ui.js, TANTISSIME_VENDITE): resta il disegno della carta, il nome si toglie */
-.tv-tavolo .mr-tantissime .mr-offerta-nome { display: none; }
-.tv-tavolo .mr-tantissime .mr-offerta-voce { --fw: 1.9em; }
-/* una folla di vendite (ui.js, FOLLA_VENDITE): del prezzo restano il gettone e il numero, e la fila non sale mai
-   sopra i posti: ciò che non sta in tre righe resta sotto il bordo della fila (le carte in vendita si vedono anche sul
-   posto di chi vende, sul fondo chiaro) */
-.tv-tavolo .mr-folla .mr-vendite .mr-u { display: none; }
-.tv-tavolo .mr-folla .mr-vendite { max-height: calc(3 * 2.5em + 8px); overflow: hidden; }
-/* da 7 posti anche la testa si abbassa: premi e gettoni in tavola più piccoli, così vendite e posti stanno sotto */
-.tv-tavolo .mr-file .mr-premio { --fw: 5vh; }
-.tv-tavolo .mr-file .mr-monte b { font-size: 1.6em; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-giocatori { row-gap: 1vh; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-posto { padding-top: .4vh; padding-bottom: .4vh; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-posto .pedina.avatar { width: 2em; height: 2em; }
-.tv-tavolo .mr-file .mr-offerta-voce { --fw: 1.5em; }
-.tv-tavolo .mr-molti .mr-minis { max-height: 2.8em; }
-/* TV, fine: la classifica in una colonna; da 7 giocatori in due, lette per righe (1° e 2° nella prima riga), con il
-   posto scritto (valutazione 32: con column-count l'ordine scendeva per colonne e le righe uscivano dal riquadro) */
-.tv-fine .mr-fine-classifica.mr-due { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 2vw; }
-/* nella colonna stretta (premi a destra) nome e gettoni non entravano in una riga: il nome si schiacciava a 0 e i gettoni
-   gli finivano sopra. Ora il nome tiene la sua larghezza e, se serve, i gettoni vanno a capo a destra (11/12/2026) */
-.tv-fine .mr-fine-classifica.mr-due { font-size: .85em; }
+/* ---- TV: i pacchetti a sinistra, che cosa succede al centro, i posti in basso ---- */
+.tv-tavolo .mr { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 2vh 2vw; }
+.tv-tavolo .mr-premi { grid-area: 1 / 1; flex-direction: column; align-items: stretch; justify-content: center; gap: 1.6vh; }
+.tv-tavolo .mr-centro { grid-area: 1 / 2; }
+.tv-tavolo .mr-giocatori { grid-area: 2 / 1 / 3 / -1; gap: 1vh .7vw; }
+.tv-tavolo .mr-premio { gap: 1vw; padding: 1vh 1.2vw; border-width: .3vh; border-radius: 2vh; }
+.tv-tavolo .mr-premio-cosa { width: 14vh; }
+.tv-tavolo .mr-pacco { width: 9vh; }
+.tv-tavolo .mr-g1 .mr-pacco { width: 14vh; }
+.tv-tavolo .mr-g2 .mr-pacco { width: 11.5vh; }
+.tv-tavolo .mr-tanti-premi .mr-premi { gap: .9vh; }
+.tv-tavolo .mr-tanti-premi .mr-pacco { width: 6vh; }
+.tv-tavolo .mr-tanti-premi .mr-g1 .mr-pacco { width: 9vh; }
+.tv-tavolo .mr-tanti-premi.mr-due-file .mr-premi { gap: .5vh; }
+.tv-tavolo .mr-tanti-premi.mr-due-file .mr-premio { padding-top: 0; padding-bottom: 0; }
+.tv-tavolo .mr-tanti-premi .mr-g2 .mr-pacco { width: 7.5vh; }
+.tv-tavolo .mr-tanti-premi .mr-premio-cosa { width: 10vh; }
+.tv-tavolo .mr-tanti-premi .mr-premio { padding-top: .4vh; padding-bottom: .4vh; }
+.tv-tavolo .mr-premio-nome { font-size: 1.1rem; }
+.tv-tavolo .mr-premio-parola { display: none; }
+.tv-tavolo .mr-premio-dati b { font-size: 1.7rem; }
+.tv-tavolo .mr-g1 .mr-premio-dati b { font-size: 2.3rem; }
+.tv-tavolo .mr-premio .mr-u { display: none; }
+
+.tv-tavolo .mr-scena { gap: 3vw; }
+.tv-tavolo .mr-lotto { gap: 1vw; }
+.tv-tavolo .mr-l1 { --fw: 38vh; }
+.tv-tavolo .mr-l2 { --fw: 29vh; }
+.tv-tavolo .mr-l3 { --fw: 22vh; }
+.tv-tavolo .mr-dorsi { --fw: 22vh; }
+.tv-tavolo .mr-due-file .mr-l1 { --fw: 33vh; }
+.tv-tavolo .mr-due-file .mr-l2 { --fw: 27vh; }
+.tv-tavolo .mr-detto { align-items: flex-start; gap: 1.6vh; text-align: left; font-size: 1.5rem; }
+.tv-tavolo .mr-detto > b { font-size: 2.9rem; }
+.tv-tavolo .mr-detto > b.mr-offerta { font-size: 3.6rem; }
+.tv-tavolo .mr-detto .mr-etichetta { font-size: 1.2rem; }
+.tv-tavolo .mr-chi-grande { font: var(--peso-titolo) 2.6rem/1.1 var(--font-titoli); font-synthesis: none; }
+.tv-tavolo .mr-detto .mr-chi-nome { white-space: normal; overflow-wrap: break-word; }
+.tv-tavolo .mr-detto.mr-resto > .conta { font-size: 2.8rem; }
+.tv-tavolo .mr-l3 + .mr-detto .mr-chi-grande { font-size: 2rem; }
+.tv-tavolo .mr-chi-grande .pedina.avatar { flex: none; width: 1.5em; height: 1.5em; font-size: 1em; }
+.tv-tavolo .mr-battuta { font-size: 2.6rem; min-height: 1.2em; }
+.tv-tavolo .mr-tacca { width: 1.1rem; height: 1.1rem; border-width: .2rem; }
+.tv-tavolo .mr-timbro { font-size: 2.8rem; }
+.tv-tavolo .mr-detto > .conta, .tv-tavolo .mr-bacheca-testa > .conta { height: auto; font-size: 1.7rem; }
+.tv-tavolo .mr-detto > .conta .ico, .tv-tavolo .mr-bacheca-testa > .conta .ico { width: 1.2em; height: 1.2em; }
+.tv-tavolo .mr-orologio { font-size: 3.4rem; line-height: 1; }
+.tv-tavolo .mr-orologio .ico { width: .8em; height: .8em; }
+/* un'offerta o un affare fra due giocatori: una riga di segni, chi, quanto, che cosa */
+.mr-affare-vista, .mr-fumetto-vista { display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; }
+.mr-fumetto-vista { padding: .15em .5em; border-radius: .6em; background: var(--crema-50); color: var(--inchiostro-900); font-weight: var(--peso-forte); }
+.mr-fumetto-vista .mr-gett .ico { color: var(--oro-800); }
+.tv-tavolo .mr-affare, .tv-tavolo .mr-fumetto { font-size: 1.25rem; }
+.tv-tavolo .mr-affare .pedina.avatar, .tv-tavolo .mr-fumetto .pedina.avatar { width: 1.6em; height: 1.6em; font-size: 1em; }
+.mr-vendite { display: inline-flex; align-items: center; gap: .4em; font-weight: var(--peso-forte); }
+.mr-vendite-n { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; border-radius: 999px; background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-display) 1em/1 var(--font-titoli); }
+.tv-tavolo .mr-vendite { font-size: 1.3rem; }
+
+/* la bacheca: quante più figure, tanto più piccole; al massimo due file da sei */
+.tv-tavolo .mr-con-bacheca .mr-centro { flex-direction: column; justify-content: center; gap: 1.6vh; }
+.tv-tavolo .mr-bacheca { --fw: 17.2vh; gap: 1.4vh .9vw; }
+.tv-tavolo .mr-b7, .tv-tavolo .mr-b8 { max-width: 76vh; }
+.tv-tavolo .mr-b9, .tv-tavolo .mr-b10 { max-width: 95vh; }
+.tv-tavolo .mr-b11, .tv-tavolo .mr-b12 { max-width: 114vh; }
+.tv-tavolo .mr-b6 { --fw: 19.8vh; }
+.tv-tavolo .mr-b5 { --fw: 24vh; }
+.tv-tavolo .mr-b4 { --fw: 29vh; }
+.tv-tavolo .mr-b3, .tv-tavolo .mr-b2, .tv-tavolo .mr-b1 { --fw: 34vh; }
+.tv-tavolo .mr-due-file .mr-bacheca { --fw: 15.8vh; }
+.tv-tavolo .mr-due-file .mr-b6 { --fw: 18.5vh; }
+.tv-tavolo .mr-due-file .mr-b5 { --fw: 23vh; }
+.tv-tavolo .mr-due-file .mr-b4, .tv-tavolo .mr-due-file .mr-b3, .tv-tavolo .mr-due-file .mr-b2, .tv-tavolo .mr-due-file .mr-b1 { --fw: 28vh; }
+.tv-tavolo .mr-viva .mr-timbro { font-size: calc(var(--fw) * .23); }
+.tv-tavolo .mr-bacheca-testa { flex: none; display: flex; align-items: center; justify-content: center; gap: 2vw; min-width: 0; max-width: 100%; }
+.tv-tavolo .mr-bacheca-testa .mr-chi-grande { font-size: 1.9rem; }
+.tv-tavolo .mr-bacheca-testa .mr-nessuno { font: var(--peso-titolo) 1.5rem/1.1 var(--font-titoli); font-synthesis: none; }
+.tv-tavolo .mr-bacheca-testa .mr-orologio { font-size: 2.4rem; }
+
+/* i premi si aprono: i pacchetti passano al centro, uno accanto all'altro; sotto le figure che aspettano. Un pacchetto
+   aperto lascia il posto alla sua figura, con la pedina e il nome di chi prende il premio */
+.tv-tavolo .mr.mr-f-premi { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; gap: 1.6vh 2vw; }
+.tv-tavolo .mr-f-premi .mr-premi { grid-area: 1 / 1; flex-direction: row; align-items: flex-end; gap: 1.6vw; }
+.tv-tavolo .mr-f-premi .mr-centro { grid-area: 2 / 1; }
+.tv-tavolo .mr-f-premi .mr-giocatori { grid-area: 3 / 1; }
+.tv-tavolo .mr-f-premi .mr-premio { flex-direction: column; justify-content: flex-end; gap: .8vh; padding: 1.2vh 1.4vw; }
+.tv-tavolo .mr-f-premi .mr-premio-cosa { align-items: flex-end; justify-content: center; width: auto; min-width: 25vh; }
+.tv-tavolo .mr-f-premi .mr-pacco { width: 16vh; }
+.tv-tavolo .mr-f-premi .mr-g1 .mr-pacco { width: 23vh; }
+.tv-tavolo .mr-f-premi .mr-g2 .mr-pacco { width: 19vh; }
+.tv-tavolo .mr-f-premi .mr-premio-dati { flex-direction: row; align-items: center; gap: .8vw; }
+.tv-tavolo .mr-f-premi .mr-premio-nome { font-size: 1.6rem; color: var(--testo); }
+.tv-tavolo .mr-f-premi .mr-premio-dati b { font-size: 2.1rem; color: var(--attenzione-testo); }
+.tv-tavolo .mr-f-premi .mr-g1 .mr-premio-dati b { font-size: 2.6rem; }
+.tv-tavolo .mr.mr-f-premi .mr-bacheca { --fw: 12vh; flex-wrap: nowrap; }
+.tv-tavolo .mr.mr-f-premi.mr-due-file .mr-bacheca { --fw: 11.5vh; }
+.tv-tavolo .mr-apri { position: relative; display: flex; flex-direction: column; align-items: center; gap: .8vh; }
+.tv-tavolo .mr-uscito { --fw: 16.5vh; }
+.tv-tavolo .mr-due-file .mr-uscito { --fw: 14.5vh; }
+.tv-tavolo .mr-uscito .mr-fig-nome.mr-lungo { flex: none; max-width: none; margin: 0 -20%; transform: scaleX(.82); }
+.tv-tavolo .mr-f-premi .mr-apri .mr-pacco { position: absolute; z-index: 1; left: 0; right: 0; bottom: 5vh; margin: 0 auto; opacity: 0; }
+.tv-tavolo .mr-premio-chi { display: inline-flex; align-items: center; gap: .3em; max-width: 34vh; font: var(--peso-titolo) 1.6rem/1.2 var(--font-titoli); font-synthesis: none; }
+.tv-tavolo .mr-premio-chi .pedina.avatar { flex: none; width: 1.6em; height: 1.6em; font-size: 1em; }
+.mr-premio-nome-chi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv-tavolo .mr-premio-dove { max-width: 11em; font: var(--peso-forte) 1.1rem/1.2 var(--font-testi); text-align: center; white-space: normal; }
+/* tutti aperti: niente figure che aspettano, i premi prendono tutto il tavolo */
+.tv-tavolo .mr.mr-solo-premi { grid-template-rows: minmax(0, 1fr) 0 auto; }
+.tv-tavolo .mr-solo-premi .mr-premi { align-items: center; }
+.tv-tavolo .mr-solo-premi .mr-uscito { --fw: 25vh; }
+.tv-tavolo .mr-solo-premi .mr-g1 .mr-uscito { --fw: 30vh; }
+.tv-tavolo .mr-solo-premi.mr-due-file .mr-uscito { --fw: 23vh; }
+.tv-tavolo .mr-solo-premi.mr-due-file .mr-g1 .mr-uscito { --fw: 27vh; }
+.tv-tavolo .mr-f-premi.mr-tanti-premi .mr-pacco { width: 13vh; }
+.tv-tavolo .mr-f-premi.mr-tanti-premi .mr-g1 .mr-pacco { width: 19vh; }
+.tv-tavolo .mr-f-premi.mr-tanti-premi .mr-g2 .mr-pacco { width: 16vh; }
+.tv-tavolo .mr-f-premi.mr-tanti-premi .mr-premio { padding-left: .8vw; padding-right: .8vw; }
+.tv-tavolo .mr-f-premi.mr-tanti-premi .mr-premio-cosa { min-width: 22vh; }
+.tv-tavolo .mr-f-premi.mr-tanti-premi .mr-premio-chi { max-width: 26vh; font-size: 1.4rem; }
+.tv-tavolo .mr-solo-premi.mr-tanti-premi .mr-uscito { --fw: 21vh; }
+.tv-tavolo .mr-solo-premi.mr-tanti-premi .mr-g1 .mr-uscito { --fw: 26vh; }
+
+/* i posti. Fino a 6 larghi, con nome, gettoni e carte; da 7 una tessera (pedina e gettoni, sotto il nome; chi è senza
+   carte si vede spento); da 11 due file di tessere */
+.tv-tavolo .mr-posto.t-posto { align-self: stretch; justify-self: stretch; padding: .8vh .5vw; border-width: .35vh; border-radius: 1.6vh; }
+.tv-tavolo .mr-chi { justify-content: center; min-width: 0; max-width: 100%; }
+.tv-tavolo .mr-posto .pedina.avatar { flex: none; width: 1.7em; height: 1.7em; }
+.tv-tavolo .mr-posto .mr-nome { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.15em; }
+.tv-tavolo .mr-c5 .mr-posto .mr-nome, .tv-tavolo .mr-c6 .mr-posto .mr-nome { font-size: 1em; }
+.tv-tavolo .mr-ruolo { flex: none; margin: 0; padding: 0 .5em; line-height: 1.3; white-space: nowrap; }
+.tv-tavolo .mr-conti { display: flex; flex-wrap: nowrap; justify-content: center; gap: .4vw; }
+.tv-tavolo .mr-posto .conta-parola { display: none; }
+.tv-tavolo .mr-posto .conta { font-size: 1.3rem; }
+.tv-tavolo .mr-stretti .mr-posto { display: grid; grid-template-columns: minmax(0, auto) minmax(0, auto); align-content: center; justify-content: center; align-items: center; gap: .4vh .4vw; }
+.tv-tavolo .mr-stretti .mr-chi { display: contents; }
+.tv-tavolo .mr-stretti .segno-posto, .tv-tavolo .mr-stretti .mr-conta { display: none; }
+.tv-tavolo .mr-stretti .mr-nome { grid-row: 2; grid-column: 1 / -1; justify-self: center; max-width: 100%; font-size: 1rem; line-height: 1.2; }
+.tv-tavolo .mr-stretti .mr-conti { grid-row: 1; grid-column: 2; }
+.tv-tavolo .mr-stretti .mr-senza .pedina, .tv-tavolo .mr-stretti .mr-senza .mr-nome { opacity: .5; }
+.tv-tavolo .mr-due-file .mr-giocatori { gap: .7vh .5vw; }
+.tv-tavolo .mr-due-file .mr-posto.t-posto { padding: .3vh 0; row-gap: 0; }
+.tv-tavolo .mr-due-file .conta.piccola { height: 2rem; padding: 0 .4rem; gap: .2rem; }
+.tv-tavolo .mr-due-file .mr-nome { font-size: .9375rem; letter-spacing: -.02em; }
+
+/* ---- TV, movimento: ogni cosa si anima una volta (unaVolta). Durate e curve dai token; con meno movimento niente ---- */
+.mr-timbra.anima-una:not(.vista) .mr-timbro { animation: mr-timbro var(--dur-ampio) var(--curva-arrivo) both; }
+.mr-colpito-ora.anima-una:not(.vista) .mr-colpo { animation: mr-colpo var(--dur-ampio) var(--curva-enfasi) both; }
+.mr-trema.anima-una:not(.vista) .mr-pacco { transform-origin: 50% 100%; animation: mr-trema var(--dur-scena) var(--curva-arrivo) both; }
+.mr-apri.anima-una:not(.vista) .mr-coperchio { animation: mr-coperchio var(--dur-lungo) var(--curva-uscita) both; }
+.mr-apri.anima-una:not(.vista) .mr-pacco { animation: mr-svanisce var(--dur-base) var(--curva-uscita) both; animation-delay: var(--dur-lungo); }
+.mr-apri.anima-una:not(.vista) .mr-uscito { animation: mr-esce var(--dur-lungo) var(--curva-enfasi) both; animation-delay: var(--dur-base); }
+.mr-apri.anima-una:not(.vista) .mr-premio-chi { animation: mr-compare var(--dur-ampio) var(--curva-arrivo) both; animation-delay: var(--dur-lungo); }
+@keyframes mr-timbro { from { opacity: 0; transform: rotate(-9deg) scale(2.4); } 60% { opacity: 1; } to { opacity: 1; transform: rotate(-9deg) scale(1); } }
+@keyframes mr-colpo { from { opacity: 0; transform: scale(1.7); } to { opacity: 1; transform: none; } }
+@keyframes mr-trema { 0%, 100% { transform: none; } 10%, 34%, 58%, 82% { transform: rotate(-4deg) scale(1.03); } 22%, 46%, 70%, 92% { transform: rotate(4deg) scale(1.03); } }
+@keyframes mr-coperchio { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(40%, -170%) rotate(38deg); } }
+@keyframes mr-svanisce { from { opacity: 1; } to { opacity: 0; } }
+@keyframes mr-esce { from { opacity: 0; transform: translateY(45%) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes mr-compare { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mr-timbra.anima-una:not(.vista) .mr-timbro, .mr-colpito-ora.anima-una:not(.vista) .mr-colpo, .mr-trema.anima-una:not(.vista) .mr-pacco,
+  .mr-apri.anima-una:not(.vista) .mr-coperchio, .mr-apri.anima-una:not(.vista) .mr-pacco, .mr-apri.anima-una:not(.vista) .mr-uscito, .mr-apri.anima-una:not(.vista) .mr-premio-chi { animation: none; }
+}
+
+/* ---- TV, fine ---- */
+/* la classifica in una colonna; da 7 giocatori in due, lette per righe (1° e 2° nella prima riga), con il posto scritto
+   (valutazione 32). Il nome tiene la sua larghezza e, se serve, i gettoni vanno a capo a destra (11/12/2026) */
+.mr-pos { flex: none; min-width: 1.6em; font: var(--peso-titolo) 1em/1 var(--font-titoli); font-synthesis: none; color: var(--testo-2); }
+.tv-fine .mr-fine-classifica.mr-due { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 2vw; font-size: .85em; }
 .tv-fine .mr-fine-classifica.mr-due li { flex-wrap: wrap; row-gap: 0; }
 .tv-fine .mr-fine-classifica.mr-due .fine-chi { flex-shrink: 0; max-width: 100%; }
 .tv-fine .mr-fine-classifica.mr-due .fine-valore { margin-left: auto; }
 .mr-fine-classifica .fine-chi { display: inline-flex; align-items: center; gap: .5em; min-width: 0; }
-/* TV, fine: le figure dei premi grandi come sul tavolo; il nome dentro la figura piccola non si legge e si toglie (B7) */
+.mr-fine-classifica b, .mr-fine-premi b { display: inline-flex; align-items: center; gap: .25em; }
+.mr-fine-classifica b .ico, .mr-fine-premi b .ico { width: .9em; height: .9em; color: var(--oro-400); }
+.mr-fine-premi li > span { display: inline-flex; align-items: center; gap: var(--spazio-1); }
+.mr-fine-chi { display: inline-flex; align-items: center; gap: var(--spazio-1); }
+.mr-fine-nota { font-size: var(--fs-2); color: var(--testo-2); margin: 0; text-align: center; }
+.tel .mr-solo-tv { display: none; }
+/* le figure dei premi grandi come sul tavolo; il nome dentro la figura piccola non si legge e si toglie (B7) */
 .tv-fine .mr-piccola { --fw: 7.5vh; }
 .tv-fine .mr-piccola .mr-fig-nome { display: none; }
 .gioco-mercante-in-rete .tv-fine .fine { max-height: 94vh; overflow: auto; padding: 2.5vh 3vw; }
 .gioco-mercante-in-rete .tv-fine .fine-titolo { font-size: 2.2em; }
 .gioco-mercante-in-rete .tv-fine .fine-punti { font-size: 1em; }
 
-/* ---- telefono: tavolo in piccolo, scorre dentro di sé; il tuo posto non c'è, le spiegazioni sono nella TV e nelle
-   regole (restano chi perde la carta e chi incassa il premio) ---- */
+/* ---- telefono: tavolo in piccolo, scorre dentro di sé; il tuo posto non c'è e la regia è della TV ---- */
 .tel-tavolo .mr { font-size: 1rem; height: auto; gap: 6px; }
-.tel-tavolo .mr-premio { --fw: 40px; padding: 4px 6px; }
-.tel-tavolo .mr-premio-parola, .tel-tavolo .mr-premio-chi, .tel-tavolo .mr-minis, .tel-tavolo .mr-nota, .tel-tavolo .mr-vendite { display: none; }
-.tel-tavolo .mr-detto > span, .tel-tavolo .mr-centro .mr-etichetta { display: none; }
-.tel-tavolo .mr-detto > .mr-perde, .tel-tavolo .mr-detto > .mr-incassa { display: inline-flex; }
-.tel-tavolo .mr-detto .chi-fa .pedina.avatar { font-size: .8125rem; }   /* la lettera della pedina mai sotto i 13 px */
-/* telefono: i premi bassi (valutazione 3): il posto e i gettoni, senza il dorso (coperta non dice niente in più) e con
-   l'unità sotto il numero; così la fila dei giocatori resta sopra il nastro */
-.tel-tavolo .mr-premio .mr-dorso { display: none; }
-.tel-tavolo .mr-premio b { font-size: 1.25rem; }
-.tel-tavolo .mr-piccola { --fw: 40px; }
-.tel-tavolo .mr-media { --fw: 56px; }
-.tel-tavolo .mr-monte { padding: 6px 12px; }
-.tel-tavolo .mr-monte b { font-size: 1.7em; }
-/* i posti: una fascia su una fila che scorre di lato (03 §3.8, da 5 posti in su), così non finisce mai sotto la piega;
-   posti compatti: pedina e nome su una riga, sotto gettoni e carte, «Mercante» un nastrino sul bordo in alto. I margini
-   automatici del primo e dell'ultimo posto li centrano quando c'è spazio e li fanno partire dal bordo quando scorrono
-   (justify-content: safe center non c'è in Chromium 94) */
-.tel-tavolo .mr-giocatori, .tel-tavolo .mr-c5 .mr-giocatori, .tel-tavolo .mr-c6 .mr-giocatori, .tel-tavolo .mr-c7 .mr-giocatori,
-.tel-tavolo .mr-c8 .mr-giocatori, .tel-tavolo .mr-c9 .mr-giocatori, .tel-tavolo .mr-c10 .mr-giocatori { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden;
-  overscroll-behavior-x: contain; padding: 10px 0 2px; }
+.tel-tavolo .mr-premio-parola, .tel-tavolo .mr-detto > span, .tel-tavolo .mr-centro .mr-etichetta { display: none; }
+.tel-tavolo .mr-detto > .mr-perde, .tel-tavolo .mr-detto > .conta, .tel-tavolo .mr-detto > .mr-dove, .tel-tavolo .mr-detto > .chi-fa { display: inline-flex; }
+.tel-tavolo .mr-detto .pedina.avatar { flex: none; width: 1.75rem; height: 1.75rem; font-size: .8125rem; }
+/* le figure al centro del tavolo: più larghe che alte, così i nomi lunghi («La Giapponesina») ci stanno interi */
+.tel-tavolo .mr-centro .mr-fig { --fw: 74px; width: 100px; height: calc(var(--fw) * 1.12); }
+.tel-tavolo .mr-centro .mr-fig .mr-dis { width: calc(var(--fw) * .54); height: calc(var(--fw) * .54); }
+.tel-tavolo .mr-centro .mr-dorsi .mr-fig { width: 56px; }
+.tel-tavolo .mr-centro { padding: 2px 0; }
+.tel-tavolo .mr-timbra { top: 3%; }
+.tel-tavolo .mr-timbro { font-size: 1.0625rem; }
+.tel-tavolo .mr-premio .mr-u { display: none; }
+.tel-tavolo .mr-tanti-premi .mr-premi { gap: 4px; }
+.tel-tavolo .mr-tanti-premi .mr-premio { flex-direction: column; gap: 2px; padding: 4px 6px; }
+.tel-tavolo .mr-tanti-premi .mr-pacco { width: 1.5rem; }
+.tel-tavolo .mr-tanti-premi .mr-premio-nome { text-align: center; }
+.tel-tavolo .mr-scena { flex-wrap: wrap; gap: var(--spazio-1) var(--spazio-2); }
+/* i posti: una fascia su una fila che scorre di lato (03 §3.8), così non finisce mai sotto la piega; pedina e nome su una
+   riga, sotto gettoni e carte, «Mercante» un nastrino sul bordo in alto. I margini automatici del primo e dell'ultimo
+   li centrano quando c'è spazio (justify-content: safe center non c'è in Chromium 94) */
+.tel-tavolo .mr .mr-giocatori { order: -1; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding: 10px 0 2px; }
 .tel-tavolo .mr-posto.t-posto { flex: none; position: relative; padding: 6px 8px 5px; gap: 3px; border-radius: 14px; }
 .tel-tavolo .mr-posto:first-child { margin-left: auto; }
 .tel-tavolo .mr-posto:last-child { margin-right: auto; }
 .tel-tavolo .mr-chi { gap: 6px; }
-/* gettoni sopra, carte sotto: affiancati, il secondo posto usciva dallo schermo con «25 gett…» (revisione del 06/12);
-   il valore resta intero, mai con i puntini */
 .tel-tavolo .mr-conti { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 4px; }
 .tel-tavolo .mr-conti .conta.piccola { height: 1.5rem; padding: 0 .375rem; gap: .2rem; font-size: .875rem; }
 .tel-tavolo .mr-conti .conta.piccola .ico { width: .875rem; height: .875rem; }
 .tel-tavolo .mr-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .875rem; }
 .tel-tavolo .mr-posto .chi-nome { font-size: .875rem; overflow: visible; }
-/* tavolo comune (tavolo.css): la fila dei posti sta in alto, come negli altri giochi; sotto i gettoni in tavola, i
-   premi e che cosa succede. Con più di tre posti la fila scorre di lato: il bordo destro sfuma, così si capisce che
-   continua, e in fondo c'è uno spazio perché l'ultimo posto esca dalla sfumatura */
-.tel-tavolo .mr-giocatori { order: -1; }
+.tel-tavolo .mr-ruolo { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: .8125rem; line-height: 1.35; background: var(--verde-950); }
+/* con più di tre posti la fila scorre di lato: il bordo destro sfuma, così si capisce che continua */
 .tel-tavolo .mr-scorre .mr-giocatori { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), rgba(0, 0, 0, .15)); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), rgba(0, 0, 0, .15)); }
 .tel-tavolo .mr-scorre .mr-giocatori::after { content: ''; flex: 0 0 24px; }
 .tel-tavolo .mr-scorre .mr-posto:last-child { margin-right: 0; }
-/* le figure al centro del tavolo: larghe quanto serve al nome intero su due righe, e basse */
-.tel-tavolo .mr-centro .mr-fig { --fw: 74px; height: calc(var(--fw) * 1.12); }
-/* sulle figure piccole del telefono il nome usa il carattere dei testi, più stretto: «Moschettiere», «Giapponesina» e
-   «Fenicottero» con il carattere dei titoli uscivano dalla carta */
-/* la carta al centro è più larga che alta: i nomi lunghi («Il Fenicottero», «La Giapponesina») ci stanno interi */
-.tel-tavolo .mr-centro .mr-fig { width: 100px; }
-.tel-tavolo .mr-centro .mr-fig .mr-dis { width: calc(var(--fw) * .54); height: calc(var(--fw) * .54); }
-.tel-tavolo .mr-ruolo { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: .8125rem; line-height: 1.35; background: var(--verde-950); }
-.tel-tavolo .mr-premio { gap: 2px; padding: 4px 8px; }
-.tel-tavolo .mr-monte { gap: 2px; padding: 4px 12px; }
-.tel-tavolo .mr-grande { --fw: 74px; }
-.tel-tavolo .mr-centro { padding: 2px 0; }
-.tel-tavolo .mr-scena { gap: var(--spazio-1) var(--spazio-2); }
-/* la mano (le tue figure, il mercato, le offerte) scorre dentro di sé: qualcosa meno del 62% comune lascia al tavolo
-   l'altezza per testa, centro e posti anche durante l'asta (a 390×844 servono 297 px) */
+/* telefono in verticale: il panno è alto quanto ciò che contiene e il resto è della mano; mai oltre il 56% dello
+   schermo: di più, scorre dentro di sé */
 .tel.gioco-mercante-in-rete .tel-mano { max-height: 57%; }
-/* telefono in verticale: il panno è alto quanto ciò che contiene (posti, testa, centro) e il resto è della mano; prima
-   il panno teneva una parte fissa e a 360×640 la fila dei posti finiva sotto il bordo, o le tue carte sparivano. Il
-   panno non passa mai il 56% dello schermo: oltre, scorre dentro di sé */
 @media (orientation: portrait) {
   .tel.gioco-mercante-in-rete:not(.alla-fine) > .tel-tavolo { flex: 0 1 auto; min-height: 0; max-height: 56%; }
   .tel.gioco-mercante-in-rete:not(.alla-fine) > .tel-mano { flex: 1 1 0; max-height: none; min-height: 0; }
 }
-/* computer e schermi larghi: testa e centro su una riga, i posti sotto */
+/* computer e schermi larghi: premi e centro su una riga, i posti sotto */
 @media (orientation: landscape) {
   .tel-tavolo .mr { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--spazio-3); }
   .tel-tavolo .mr-centro { flex: 0 1 auto; }
-  .tel-tavolo .mr-giocatori { flex: 1 0 100%; }
+  .tel-tavolo .mr .mr-giocatori { flex: 1 0 100%; }
 }
 
 /* ---- telefono: le proprie carte e i pulsanti ---- */
 .mr-pulsanti { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spazio-1); margin-bottom: var(--spazio-1); }
 .mr-btn { min-width: 72px; min-height: 56px; }
-.mr-btn-offri { flex: 1 1 0; flex-direction: column; min-height: 72px; line-height: 1.1; }
-.mr-btn-offri b { font: var(--peso-titolo) 1.6rem/1 var(--font-titoli); }
+.mr-btn-offri { flex: 1 1 0; flex-direction: column; min-height: 88px; line-height: 1.1; }
+.mr-btn-offri b { font: var(--peso-titolo) 2rem/1 var(--font-titoli); }
 .mr-btn-offri small { display: inline-flex; align-items: center; gap: .2em; font: var(--peso-titolo) var(--fs-2)/1 var(--font-titoli); }
 .mr-btn-offri small .ico { color: currentColor; }
-.mr-btn-prezzo { min-width: 56px; padding: 0 12px; }
-/* il prezzo è il pulsante: icona del gettone e numero (la frase intera nell'aria-label) */
-.mr-btn-compra { gap: .3em; font: var(--peso-titolo) var(--fs-conta)/1 var(--font-titoli); font-synthesis: none; }
-.mr-btn-compra .ico { width: .9em; height: .9em; }
-.mr-btn-mercante { width: 100%; margin-bottom: var(--spazio-1); }
-/* «Aggiudica a Nonna Ada» su una riga (un nome lungo finisce con i puntini) e «per 1 gettone» sotto: prima la frase
-   andava a capo a metà del nome e i gettoni restavano soli a destra (schermate del 13/12) */
-.tel .barra-azioni .btn.mr-aggiudica, .barra-azioni .btn.mr-aggiudica { flex-direction: column; justify-content: center; gap: 2px; padding-top: 4px; padding-bottom: 4px; }
-.mr-aggiudica-chi { display: block; max-width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.mr-aggiudica-prezzo { display: inline-flex; align-items: center; gap: .3em; font-size: .85em; }
-.mr-aggiudica-prezzo .ico { width: .9em; height: .9em; }
+.mr-btn-offri small .mr-u { font-size: var(--fs-1); }
+.mr-btn-prezzo { min-width: 0; min-height: 48px; padding: 0 4px; }
+.mr-colpo-tel { color: var(--oro-300); }
 .mr-piccolo { display: flex; justify-content: center; text-align: center; font-size: var(--fs-2); color: var(--testo-2); margin: 6px 0; }
-.mr-vendi { flex: none; background: var(--incasso); border-radius: var(--r-3); padding: var(--spazio-2); margin-bottom: var(--spazio-1); text-align: center; }
-.mr-vendi p { margin: 0 0 var(--spazio-1); font-weight: var(--peso-forte); }
-.mr-vendi .mr-pulsanti { margin-bottom: 0; }
+.mr-vendi { flex: none; background: var(--incasso); border-radius: var(--r-3); padding: 10px 12px; margin-bottom: var(--spazio-1); text-align: center; }
+.mr-vendi p { display: flex; align-items: center; justify-content: center; gap: var(--spazio-1); margin: 0 0 var(--spazio-1); font-weight: var(--peso-forte); }
+.mr-vendi .mr-pulsanti { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 0; gap: 8px 6px; }
+.mr-chiedi .mr-piccola { --fw: 34px; }
+/* «Me la vendi?» (MER-4): l'offerta di un altro per una tua figura, con «Vendi» e «Tieni» */
+.mr-proposta { flex: none; display: flex; align-items: center; gap: var(--spazio-1); margin-bottom: 6px; padding: 6px 8px; border: 2px solid var(--oro-400); border-radius: var(--r-3); background: var(--incasso); }
+.mr-proposta .mr-piccola { --fw: 38px; }
+.mr-proposta p { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--fs-2); line-height: 1.2; overflow-wrap: break-word; }
+.mr-proposta p small { display: block; font-size: var(--fs-1); color: var(--testo-2); }
+.mr-si-no { flex: none; display: flex; gap: 6px; }
+.mr-si-no .mr-btn { min-width: 62px; min-height: 48px; padding: 0 8px; }
+.mr-mia-offerta { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--spazio-1); margin-bottom: 6px; font-size: var(--fs-2); }
+.mr-mia-offerta p { margin: 0; min-width: 0; }
+.mr-mia-offerta .mr-btn { min-height: 44px; min-width: 64px; padding: 0 10px; }
+.mr-schede { flex: none; display: flex; gap: 6px; margin-bottom: var(--spazio-1); padding: 4px; border-radius: var(--r-pillola); background: var(--incasso); }
+.mr-schede button { flex: 1 1 0; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--r-pillola); background: none; color: var(--testo); font: var(--peso-titolo) var(--fs-3)/1.1 var(--font-titoli); font-synthesis: none; cursor: pointer; }
+.mr-schede button[aria-pressed="true"] { background: var(--oro-400); color: var(--inchiostro-900); }
+.mr-schede button b { font: inherit; opacity: .8; }
 .mr-mercato { margin-bottom: var(--spazio-1); }
 .mr-mercato h3 { margin: 0 0 6px; font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
-.mr-voce { display: flex; align-items: center; gap: var(--spazio-1); padding: 6px 0; border-top: var(--bordo-1) solid var(--linea); }
-.mr-voce > .mr-chi { flex: 1 1 auto; min-width: 0; }
-.mr-caro { display: inline-flex; align-items: center; gap: .25em; font: var(--peso-titolo) var(--fs-conta)/1 var(--font-titoli); color: var(--testo-2); }
+/* sopra le tue carte lo scaffale è basso: cinque per riga, senza il nome (è nell'etichetta e nella scheda «Degli altri») */
+.mr-corto h3 { margin-bottom: 4px; font-size: var(--fs-3); }
+.mr-corto .mr-mie { --fw: 16.5vw; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mr-corto .mr-fig { height: calc(var(--fw) * .9); }
+.mr-corto .mr-fig .mr-fig-nome { display: none; }
+.mr-corto .mr-prezzo { min-height: 30px; }
 .mr-mie { --fw: 21vw; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; justify-items: center; margin-top: var(--spazio-1); }
 .mr-mia { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 button.mr-mia { cursor: pointer; touch-action: manipulation; }
 .mr-mia .mr-fig { max-width: 100%; }
 .mr-mia.mr-scelta .mr-fig { outline: 4px solid var(--oro-400); outline-offset: 2px; }
+/* di chi è la figura di un altro: la pedina sull'angolo */
+.mr-di { position: absolute; top: -4px; right: -2px; }
+.mr-di .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .875rem; }
+.mr-ferma-qui .mr-fig { filter: saturate(.6) brightness(.85); }
+/* «Compra»: il prezzo è il pulsante, attaccato sotto la carta */
+.mr-prezzo { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 34px; width: 100%; padding: 0 6px; border-radius: var(--r-pillola); background: var(--oro-400); color: var(--inchiostro-900);
+  box-shadow: 0 3px 0 var(--oro-spessore); font: var(--peso-titolo) var(--fs-3)/1 var(--font-titoli); font-synthesis: none; }
+.mr-prezzo .mr-gett .ico { color: currentColor; }
+.mr-prezzo .mr-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.mr-prezzo.mr-caro { background: var(--incasso); color: var(--testo-2); box-shadow: none; }
 .mr-cartellino { display: inline-flex; align-items: center; gap: .2em; font: var(--peso-titolo) var(--fs-2)/1.3 var(--font-titoli); background: var(--crema-50); color: var(--inchiostro-900); border-radius: var(--r-pillola); padding: 0 8px; white-space: nowrap; }
-.mr-cartellino .ico { color: var(--oro-800); }
+.mr-cartellino .mr-gett { flex-wrap: wrap; justify-content: center; white-space: normal; }
+.mr-cartellino .mr-gett .ico { color: var(--oro-800); }
 .mr-mia.mr-persa .mr-fig { filter: grayscale(1) brightness(.6); }
 .mr-mia.mr-persa .mr-fig-nome { text-decoration: line-through; }
 .mr-mia.mr-persa::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; border-top: 4px solid var(--errore); transform: rotate(-35deg); }
 .mr-mia.mr-vinta .mr-fig { outline: 4px solid var(--oro-400); outline-offset: 2px; }
 @media (min-width: 520px) { .mr-mie { --fw: 96px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } }
+/* telefoni alti: con poche carte, figure e pulsanti più grandi invece di un vuoto sotto */
+@media (orientation: portrait) and (min-height: 760px) and (max-width: 519px) {
+  .mr-mie.mr-poche { --fw: 28vw; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mr-btn-offri { min-height: 116px; }
+  .mr-btn-offri b { font-size: 2.6rem; }
+  .tel-tavolo .mr-centro .mr-fig { --fw: 96px; width: 112px; }
+}
 /* il banco delle vendite (10 §4), sopra le tue carte e fuori dal loro scorrimento (scelta la carta, al suo posto i
-   prezzi): le tue carte in vendita con il cartellino (si trascinano in mano
-   o si toccano per ritirarle); vuoto, un posto tratteggiato. Si accende quando ci si porta una carta (gesti.css): il
-   margine attorno lascia vedere l'anello, che lo scorrimento della mano taglierebbe; quello delle tue carte sta dentro */
+   prezzi): le tue carte in vendita con il cartellino; vuoto, una riga tratteggiata bassa, che non toglie posto alle carte.
+   Si accende quando ci si porta una carta (gesti.css): il margine attorno lascia vedere l'anello */
 .mr-banco { flex: none; --fw: min(20.5vw, 80px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px var(--spazio-1);
-  margin: 8px 10px var(--spazio-1); padding: 6px 8px; border: 2px dashed var(--linea-forte); border-radius: var(--r-3); }
-/* sul banco il cartellino col prezzo sta sotto la carta, con l'unità sotto il numero: a cavallo della carta i
-   cartellini si coprivano fra loro e coprivano i nomi delle figure (valutazione 3) */
+  margin: 4px 10px var(--spazio-1); padding: 6px 8px; border: 2px dashed var(--linea-forte); border-radius: var(--r-3); }
+/* il cartellino col prezzo sta sotto la carta, su una riga sola: a cavallo della carta copriva i nomi (valutazione 3) */
+.mr-banco .mr-cartellino .mr-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .mr-banco .mr-mia .mr-cartellino { max-width: calc(var(--fw) + 12px); padding: 0 4px; line-height: 1.1; border-radius: var(--r-1); }
-.mr-banco > .mr-etichetta { flex: none; }
-/* sul banco le figure sono larghe e basse: il disegno piccolo e sotto il nome intero (in una figura da 43 px il nome
-   era tagliato) */
+/* sul banco le figure sono larghe e basse: il disegno piccolo e sotto il nome intero */
 .mr-banco .mr-fig { height: auto; min-height: calc(var(--fw) * .78); padding-top: 2px; padding-bottom: 3px; }
-.mr-banco .mr-dis { width: 1.75rem; height: 1.75rem; }
-.mr-banco-vuoto { display: block; width: var(--fw); height: calc(var(--fw) * .78); border: 2px dashed var(--linea-forte); border-radius: calc(var(--fw) * .12); }
+.mr-banco .mr-dis { width: 1.625rem; height: 1.625rem; }
+.mr-banco-vuoto { min-height: 32px; display: flex; align-items: center; font-size: var(--fs-2); color: var(--testo-2); }
 .mr-banco .mr-mia { cursor: pointer; }
 .mr-banco.acceso { outline-offset: 2px; }
 .mr-banco.acceso.sotto { outline-offset: 5px; }
 .mr-mie.acceso { outline-offset: -3px; }
 .mr-mie.acceso.sotto { outline-offset: -5px; }
 
-/* ---- fine ---- */
-.mr-fine-capo { margin: 0; font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
-.mr-fine-classifica b, .mr-fine-premi b { display: inline-flex; align-items: center; gap: .25em; }
-.mr-fine-premi li > span { display: inline-flex; align-items: center; gap: var(--spazio-1); }
-.mr-fine-nota { font-size: var(--fs-2); color: var(--testo-2); margin: 0; text-align: center; }
-.tel .mr-solo-tv { display: none; }
-
 /* figure piccole (premi, elenchi): il nome sta nell'etichetta; dentro la figura sarebbe di 5 px */
 .tel .mr-piccola .mr-fig-nome { display: none; }
-/* il nome della figura si legge intero (audit visivo, 1: «La Tartar», «La Bicicle», «Il Panett»): va a capo fra le
-   parole, prende tutta la larghezza della figura e resta di 13 px, il minimo dei testi sul telefono (la parola più
-   lunga, «Campanella», a 13 px è larga 65,5 px: sta nelle figure da 74 px in su, cioè al centro, nel banco e in mano
-   da 360 px di schermo) */
-/* il nome sta dentro la carta: come gli indici usa il carattere delle carte, più stretto di quello dell'interfaccia
-   («Il Rinoceronte» e «Il Moschettiere» con Parkinsans uscivano dalla figura) */
-.mr-fig-nome { font-family: var(--font-carte); }
+/* il nome della figura si legge intero (audit visivo, 1): va a capo fra le parole, prende tutta la larghezza e resta di
+   13 px, il minimo dei testi sul telefono («Campanella» a 13 px è larga 65,5 px) */
 .tel .mr-fig-nome { font-size: var(--fs-1); line-height: 1.08; letter-spacing: -.15px; margin: 0 calc(var(--fw) * -.035); max-width: none; padding: 0 .08em; }
-/* una parola di undici lettere o più («Giapponesina», «Moschettiere») entra nella carta solo un po' più stretta (il carattere resta da 13 px) */
-.tel .mr-fig-nome.mr-lungo { letter-spacing: -.3px; -webkit-transform: scaleX(.88); transform: scaleX(.88); }
+/* una parola di dieci lettere o più («Giapponesina», «Moschettiere») entra nella carta solo un po' più stretta */
+.mr-fig-nome.mr-lungo { font-size: calc(var(--fw) * .118); }
+/* sulla TV niente sotto i 28 px, neanche sulle figure piccole dei premi */
+.tv-tavolo .mr-fig-nome { font-size: max(calc(var(--fw) * .135), .9375rem); }
+.tv-tavolo .mr-fig-nome.mr-lungo { font-size: max(calc(var(--fw) * .118), .9375rem); }
+.tv-tavolo .mr-padrone { font-size: max(calc(var(--fw) * .16), .9375rem); }
+.tv-tavolo .mr-cartello { font-size: max(calc(var(--fw) * .17), .9375rem); }
+.tel .mr-fig-nome.mr-lungo { font-size: var(--fs-1); letter-spacing: -.3px; -webkit-transform: scaleX(.88); transform: scaleX(.88); }
 
-/* ---- gettoni con la parola (14 §1: icona + numero solo per persone e minuti) ---- */
-.mr-gett { display: inline-flex; align-items: center; gap: .2em; white-space: nowrap; }
-.mr-gett .mr-u { font: var(--peso-forte) max(.62em, var(--fs-1))/1 var(--font-testi); color: inherit; }
-.mr-monte b .mr-u { font-size: max(.45em, var(--fs-1)); }
-/* nei premi e sul cartellino l'unità va sotto il numero, così la colonna resta stretta */
-.mr-premio .mr-gett, .mr-cartellino .mr-gett { flex-wrap: wrap; justify-content: center; white-space: normal; }
-.mr-btn-offri small .mr-u { font-size: .8em; }
-/* chi compra, chi perde, chi incassa: pedina e nome (chi-fa di partita.css); chi offre di più lo dice il momento della TV */
-.mr-detto .chi-fa, .mr-venduta .chi-fa { font: inherit; }
-.mr-venduta { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em; font: var(--peso-titolo) var(--fs-3)/1.2 var(--font-titoli); font-synthesis: none; }
-.mr-fine-chi { display: inline-flex; align-items: center; gap: var(--spazio-1); }
-.tv .mr-gett .mr-u { font-size: max(.62em, .9375rem); }
-/* nei premi e nel monte l'unità va sempre sotto il numero: la testa resta stretta e sulla TV la scena dell'asta ci sta */
-.mr-monte b .mr-gett, .mr-premio .mr-gett { flex-wrap: wrap; justify-content: center; row-gap: 2px; }
-.mr-monte b .mr-u, .mr-premio .mr-u { flex-basis: 100%; text-align: center; }
-.tv-tavolo .mr-detto { min-width: 0; }
-
-/* telefoni bassi (640): il tavolo prende metà schermo (la mano scorre dentro di sé) e le figure al centro sono un po'
-   più basse, così la fila dei posti, la testa e il centro stanno nel panno */
+/* telefoni bassi (640): le figure al centro un po' più basse, così posti, premi e centro stanno nel panno */
 @media (orientation: portrait) and (max-height: 700px) {
   .tel.gioco-mercante-in-rete .tel-tavolo { padding-top: 8px; padding-bottom: 6px; }
   .tel-tavolo .mr { gap: 4px; }
-  .tel-tavolo .mr-giocatori { padding-top: 8px; padding-bottom: 0; }
+  .tel-tavolo .mr .mr-giocatori { padding-top: 8px; padding-bottom: 0; }
   .tel-tavolo .mr-posto.t-posto { padding: 4px 8px 3px; gap: 2px; }
   .tel-tavolo .mr-posto .pedina.avatar { width: 1.625rem; height: 1.625rem; }
   .tel-tavolo .mr-conti .conta.piccola { height: 1.375rem; }
-  .tel-tavolo .mr-monte, .tel-tavolo .mr-premio { gap: 0; padding-top: 2px; padding-bottom: 2px; }
-  .tel-tavolo .mr-monte b { font-size: 1.4em; }
-  .tel-tavolo .mr-monte .mr-etichetta { font-size: var(--fs-1); }
+  .tel-tavolo .mr-premio { padding-top: 2px; padding-bottom: 2px; }
   .tel-tavolo .mr-centro { padding: 0; }
   .tel-tavolo .mr-centro .mr-fig { height: calc(var(--fw) * .95); }
   .tel-tavolo .mr-centro .mr-fig .mr-dis { width: calc(var(--fw) * .38); height: calc(var(--fw) * .38); }
+  .mr-btn-offri { min-height: 76px; }
 }
 /* la barra delle azioni vuota non tiene il suo posto: è posto in più per le tue carte */
 .tel.gioco-mercante-in-rete .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }
-/* TV, righe basse con nomi lunghi e molti gettoni (prova B-7 in 8): il nome si accorcia con i puntini, i conti restano
-   interi e le figure che non ci stanno non salgono sui conti */
-.tv-tavolo .mr-file:not(.mr-molti) .mr-chi { grid-template-columns: auto minmax(0, auto); }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-chi .mr-nome { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-posto > .mr-conti { flex: none; }
-.tv-tavolo .mr-file:not(.mr-molti) .mr-posto > .mr-minis { overflow: hidden; }
-/* da 10 vendite, con le targhe comuni dei posti (più alte), la terza riga finiva sotto i posti (B-7 in 8 con nomi
-   lunghi): del prezzo restano il gettone e il numero già da qui, e la fila non supera le tre righe */
-.tv-tavolo .mr-tante .mr-vendite .mr-u { display: none; }
-.tv-tavolo .mr-tante .mr-vendite { max-height: calc(3 * 2.5em + 8px); overflow: hidden; }
-/* parecchie vendite (ui.js, PARECCHIE_VENDITE): due righe. La testa si abbassa come con tante vendite */
-.tv-tavolo .mr-file.mr-parecchie .mr-premio .mr-piccola { display: none; }
-.tv-tavolo .mr-file.mr-parecchie .mr-centro .mr-media { --fw: 7.5vh; }
-
-/* ---- TV da 7 a 10 posti, rifatta (10/12 notte: «non si capisce nulla»). Tre fasce nette e meno parole:
-   1. in alto i gettoni in tavola, i tre premi senza la carta coperta, la carta estratta e chi la perde;
-   2. le vendite in etichette corte (disegno, chi vende, prezzo: il nome della carta lo dice il disegno);
-   3. i posti come tessere su quattro colonne: pedina e nome, sotto gettoni e carte con la sola icona, sotto le
-      figure su una riga. Niente più righe lunghe in due colonne con le figure che andavano a capo. ---- */
-.tv-tavolo .mr.mr-tessere { row-gap: 1.6vh; }
-.tv-tavolo .mr-tessere .mr-premio .mr-piccola { display: none; }
-.tv-tavolo .mr-tessere .mr-premio { padding: 1vh 1vw; }
-.tv-tavolo .mr-tessere .mr-premio .mr-u { display: none; }
-.tv-tavolo .mr-tessere .mr-centro .mr-media { --fw: 9vh; }
-.tv-tavolo .mr-tessere .mr-vendite { gap: .8vh .8vw; max-height: calc(2 * 2.7em + .8vh); overflow: hidden; }
-.tv-tavolo .mr-tessere .mr-offerta-nome, .tv-tavolo .mr-tessere .mr-vendite .mr-u { display: none; }
-.tv-tavolo .mr-tessere .mr-offerta-dati { flex-direction: row; align-items: center; gap: .4em; }
-.tv-tavolo .mr-tessere .mr-offerta-voce { --fw: 1.9em; }
-.tv-tavolo .mr.mr-tessere .mr-giocatori { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4vh 1vw; }
-.tv-tavolo .mr.mr-tessere .mr-posto.t-posto { flex-direction: column; align-items: stretch; justify-content: flex-start; row-gap: .8vh; padding: 1.2vh .9vw; }
-.tv-tavolo .mr.mr-tessere .mr-posto > .mr-chi { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .6em; row-gap: 0; }
-.tv-tavolo .mr.mr-tessere .mr-chi .pedina { grid-row: 1 / span 2; }
-.tv-tavolo .mr.mr-tessere .mr-chi .mr-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 1.1em; }
-.tv-tavolo .mr.mr-tessere .mr-chi .mr-nome:last-child { grid-row: 1 / span 2; }
-.tv-tavolo .mr.mr-tessere .mr-ruolo { grid-column: 2; justify-self: start; }
-.tv-tavolo .mr.mr-tessere .mr-posto > .mr-conti { flex: none; justify-content: flex-start; flex-wrap: nowrap; gap: .6vw; }
-.tv-tavolo .mr.mr-tessere .mr-conti .conta-parola { display: none; }
-.tv-tavolo .mr.mr-tessere .mr-posto > .mr-minis { flex: none; flex-wrap: nowrap; justify-content: flex-start; overflow: hidden; max-height: none; height: 1.7em; }
-.tv-tavolo .mr.mr-tessere .mr-nota { font-size: .8em; }
-/* le tessere basse: così due righe di vendite e due file di posti stanno nel panno senza toccarsi */
-.tv-tavolo .mr.mr-tessere .mr-giocatori { align-self: start; gap: 1.1vh 1vw; }
-.tv-tavolo .mr.mr-tessere .mr-posto.t-posto { row-gap: .4vh; padding: .8vh .8vw; }
-.tv-tavolo .mr.mr-tessere .mr-posto .pedina.avatar { width: 2.1em; height: 2.1em; }
-.tv-tavolo .mr.mr-tessere .mr-conti .conta { padding-top: .2vh; padding-bottom: .2vh; }
-.tv-tavolo .mr.mr-tessere .mr-posto > .mr-minis { height: 1.5em; }
-.tv-tavolo .mr.mr-tessere .mr-premio .mr-premio-chi { font-size: .85em; }
-.tv-tavolo .mr.mr-tessere .mr-monte { padding: .6vh 1.2vw; }
-.mr-vendite-n { display: none; }
-
-/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
-   Sulla TV resta ciò che serve a tutti in quel momento: la carta estratta o in asta, grande, e chi la perde; il mazzo;
-   i gettoni in tavola e i premi; chi gioca, con quante carte e quanti gettoni. Il dettaglio sta sul telefono di chi lo
-   vuole: le carte di ognuno, le vendite una per una (lì si compra), le carte fuori dal gioco. Vale per ogni numero
-   di posti. `div.mr` vince sulle regole di prima senza riscriverle. */
-.tv-tavolo div.mr .mr-minis { display: none; }
-.tv-tavolo div.mr .mr-fuori { display: none; }
-.tv-tavolo div.mr .mr-vendite { display: flex; align-items: center; justify-content: center; gap: .5em; max-height: none; overflow: visible; }
-.tv-tavolo div.mr .mr-vendite .mr-offerta-voce { display: none; }
-.tv-tavolo div.mr .mr-vendite .mr-vendite-n { display: inline-grid; place-items: center; order: -1; min-width: 1.9em; height: 1.9em; padding: 0 .3em; border-radius: 999px; background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-display) 1.3em/1 var(--font-titoli); }
-/* i premi: il numero e basta finché sono coperti; scoperti, la carta e di chi è */
-.tv-tavolo div.mr .mr-premio:not(.mr-aperto) .mr-piccola, .tv-tavolo div.mr .mr-premio:not(.mr-aperto) .mr-premio-chi { display: none; }
-.tv-tavolo div.mr .mr-premio .mr-u { display: none; }
-.tv-tavolo div.mr .mr-premio b { font-size: 1.5em; }
-/* la scena al centro è la protagonista: la carta torna grande, perché le vendite non le tolgono più posto */
-.tv-tavolo div.mr .mr-centro .mr-media { --fw: 19vh; }
-/* i posti: tessere basse (pedina, nome, sotto gettoni e carte a icona) */
-.tv-tavolo div.mr .mr-giocatori { align-self: center; }
-.tv-tavolo div.mr .mr-conti .conta-parola { display: none; }
-.tv-tavolo div.mr.mr-file .mr-centro .mr-media, .tv-tavolo div.mr.mr-file .mr-centro .mr-grande { --fw: 16vh; }
-.tv-tavolo div.mr.mr-file.mr-f-asta .mr-centro .mr-media, .tv-tavolo div.mr.mr-file.mr-f-asta .mr-centro .mr-grande { --fw: 13vh; }
-.tv-tavolo div.mr:not(.mr-file) .mr-centro .mr-media { --fw: 24vh; }
-.tv-tavolo div.mr:not(.mr-file) .mr-giocatori { font-size: 1.2em; }
-/* da 11 a 20 giocatori: ogni posto è una tessera bassa. Pedina e nome su una riga (il nome lungo va sotto la pedina), gettoni e
-   carte sulla riga sotto, uno accanto all'altro. Così tre file di posti stanno sotto il centro senza coprire niente. */
-.tv-tavolo div.mr.mr-molti .mr-posto { padding: .5vh .3vw; gap: .4vh; }
-.tv-tavolo div.mr.mr-molti .mr-chi { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em; max-width: 100%; min-width: 0; }
-.tv-tavolo div.mr.mr-molti .mr-chi .pedina.avatar { flex: none; width: 1.8em; height: 1.8em; }
-.tv-tavolo div.mr.mr-molti .mr-chi .mr-nome { white-space: nowrap; line-height: 1.1; }
-.tv-tavolo div.mr.mr-molti .mr-ruolo { display: none; }
-.tv-tavolo div.mr.mr-molti .mr-conti { display: flex; flex-direction: row; flex-wrap: nowrap; justify-content: center; gap: .3em; }
-.tv-tavolo div.mr.mr-molti .mr-centro .mr-media, .tv-tavolo div.mr.mr-molti .mr-centro .mr-grande { --fw: 13vh; }
-.tv-tavolo div.mr.mr-molti .mr-giocatori { row-gap: .8vh; }

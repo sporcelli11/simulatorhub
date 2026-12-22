@@ -18,7 +18,7 @@ import { momento, tocca, tuoTurno, azioni, evento, rigaFine, conta, pedina, tocc
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { MANO, MAZZO, POZZO } from '../../apps/hub/src/arrivi.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
-import { figurina, figurinaUnaVolta, unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { figurina, figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 import { arena } from '../../apps/hub/src/arene.js';
 import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 import { durata } from '../../apps/hub/src/motion.js';
@@ -33,7 +33,7 @@ const legalOf = (st) => st.legal || [];
 const mossa = (st, type, da) => legalOf(st).find((a) => a.type === type && !a.daSe && (da == null || a.da === da)) || null;
 const perSemeOrdine = (cards) => cards.slice().sort((a, b) => IT_SUITS.indexOf(a[0]) - IT_SUITS.indexOf(b[0]) || Number(b.slice(1)) - Number(a.slice(1)));
 /** Una carta scoperta di un altro: data-faccia e non data-card, così nella mano dopo motion.js non la fa volare via. */
-const facciaDi = (c) => cardHTML(c).replace(' data-card=', ' data-faccia=');
+const facciaDi = (c) => cardHTML(c, { tag: 'span' }).replace(' data-card=', ' data-faccia=');
 
 /** Entro quanto deve arrivare il secondo colpo (ms). Un colpo solo non fa niente: nessuno bussa per sbaglio. */
 export const COLPO_MS = 2000;
@@ -44,8 +44,10 @@ export const colsFor = (n) => (n <= 4 ? n : n <= 6 ? 3 : 4);
 
 const vite = (lives, max, opts = {}) => (lives > 0 ? conta('vita', lives, `${livesText(lives)} su ${max}`, { ...opts, classe: 'tr-vite' }) : '');
 
-// ---------- disegni del gioco (originali): la candela, il cuore incrinato ----------
+// ---------- disegni del gioco (originali): la candela, le nocche, il cuore incrinato ----------
 const CANDELA = `<svg viewBox="0 0 32 64" aria-hidden="true" focusable="false"><path d="M16 27V20" stroke="#2A1A10" stroke-width="2" stroke-linecap="round"/><path d="M9 28Q16 24 23 28V56H9Z" fill="#FFF1D6"/><path d="M9 28Q16 24 23 28L23 33Q20 32 19.5 37Q19 41 17.5 37Q17 32 13 33Q11 33 9 36Z" fill="#E9CFA0"/><ellipse cx="16" cy="57" rx="13" ry="4.5" fill="#A8700E"/><ellipse cx="16" cy="55.5" rx="13" ry="4" fill="#F2B33D"/><path d="M9 55Q16 58 23 55V50H9Z" fill="#FFF1D6"/><g class="tr-fumo"><path d="M16 19Q12 14 16 10T15 2" stroke="#D9D2C5" stroke-width="2.2" fill="none" stroke-linecap="round"/></g><g class="tr-fiamma"><circle cx="16" cy="13" r="12" fill="#FFD27A" opacity=".32"/><path d="M16 1C21 8 23 11 23 15A7 7 0 0 1 9 15C9 11 11 8 16 1Z" fill="#F58A2C"/><path d="M16 8C18.5 12 19.5 13.5 19.5 16A3.5 3.5 0 0 1 12.5 16C12.5 13.5 13.5 12 16 8Z" fill="#FFF3C4"/></g></svg>`;
+/** Le nocche: il segno di chi ha bussato e della tavola. */
+const PUGNO = '<svg class="tr-nocche" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 11Q7 7 10 7Q12.5 7 13 9Q13.5 6 16 6Q18.5 6 19 8.5Q20 7 22 7Q24.5 7 25 10Q28 10 28 14V19Q28 26 20 26H14Q6 26 6 18Z" fill="currentColor"/><path d="M13 9V15M19 8.5V15M25 10V15M7 17H15Q17 17 17 19.5Q17 22 14 22H11" fill="none" stroke="var(--tr-riga, #F2B33D)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CUORE = '<svg viewBox="0 0 64 60" aria-hidden="true" focusable="false"><path d="M32 56L11 34C2 25 8 10 21 10C27 10 30 14 32 18C34 14 37 10 43 10C56 10 62 25 53 34Z" fill="#E4574B" stroke="#1D1D1B" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 18L28 29L35 36L30 47" fill="none" stroke="#1D1D1B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 
 /** Dopo la bussata, la candela davanti a un posto: 'accesa' chi è di turno o deve ancora giocare (view.coda), 'spenta'
@@ -136,11 +138,12 @@ function biglietto(st, seat){
   return !s && v.rientro?.scelti.includes(seat) ? '<span class="tr-biglietto" role="img" aria-label="Ha scelto un numero">?</span>' : '';
 }
 
-/** «Prende dal pozzo» (livello 2, al pozzo): la carta presa dal pozzo l'hanno vista tutti (view.last.card). Non sul
- *  telefono di chi l'ha presa: la carta gli arriva nella mano. Pescare dal mazzo e scartare non hanno scena. */
+/** «Prende dal pozzo» (livello 2, al pozzo): la carta presa dal pozzo l'hanno vista tutti (view.last.card). Solo
+ *  sulla TV: sui telefoni lo dice la riga sotto le pile, e la scena copriva il pozzo appena cambiato. Pescare dal mazzo e
+ *  scartare non hanno scena. */
 function scenaPozzo(st){
   const v = st.view, l = v.last;
-  if (!l || l.type !== 'pesca' || l.da !== 'pozzo' || !l.card || l.seat === st.me?.seat) return '';
+  if (!l || l.type !== 'pesca' || l.da !== 'pozzo' || !l.card || st.me?.seat != null) return '';
   return scena({ livello: 2, titolo: 'Prende dal pozzo', sotto: nameOf(st, l.seat), carte: [l.card], chiave: `tr-pozzo-${v.hand}-${l.n}` });
 }
 
@@ -153,19 +156,21 @@ function scenaMazzo(st){
 }
 
 /** La bussata: il panno si scurisce e il pugno batte due volte al centro, una volta sola (la chiave è la mano). Resta nella
- *  pagina, invisibile, per tutto l'ultimo giro: la mossa dopo non la interrompe. */
+ *  pagina, invisibile, per tutto l'ultimo giro: la mossa dopo non la interrompe; alla scoperta c'è solo
+ *  se è stata la bussata a chiudere la mano. Non usa unaVolta (figurine.js): lì un secondo disegno della pagina (una
+ *  reazione, qualcuno che si ricollega) ferma l'animazione, e questa dura due secondi. */
 function bussata(st){
   const v = st.view;
-  if (v.knocker == null || v.summary) return '';
+  if (v.knocker == null || v.summary || (v.phase === 'scoperta' && v.last?.type !== 'bussa')) return '';
   const tu = st.me?.seat === v.knocker;
-  return unaVolta(`<span class="tr-bussata-dentro">${figurina('bussa')}<b>${tu ? 'Hai bussato' : `Bussa ${esc(nameOf(st, v.knocker))}`}</b></span>`, `tr-bussata-${v.hand}`, { classe: 'tr-bussata' });
+  return `<div class="tr-bussata" data-k="tr-bussata-${v.hand}"><span class="tr-bussata-dentro">${figurina('bussa')}<b>${tu ? 'Hai bussato' : `Bussa ${esc(nameOf(st, v.knocker))}`}</b></span></div>`;
 }
 
 /**
  * La scoperta: le mani che si girano con questo aggiornamento, una alla volta, chi ha bussato per ultimo
  * (rules.ordineScoperta, tempiScoperta: gli stessi tempi del tavolo). Sul telefono la tua mano non è al tavolo ma il suo
  * momento c'è lo stesso, così TV e telefoni girano insieme. Se la mano la chiude la bussata stessa, prima si vede il
- * pugno. d: quanto dura il giro di una mano (--dur-ampio; 0 con meno movimento: niente giro). Niente regole: legge la
+ * pugno. d: quanto dura il giro di una mano su questo schermo (--dur-ampio; 0 con meno movimento: niente giro). Niente regole: legge la
  * vista, che a mano finita è uguale per tutti.
  * cuori: { posto: [da, a] } quando il cuore incrinato arriva sul posto e quando salta via (a null: resta).
  * → { gira: { mano, ritardi: { posto: ms }, cuori }, nuove: posti in ordine, tot: ms fino all'ultima } oppure null
@@ -212,12 +217,15 @@ function centro(st, aperte){
   const pescaMazzo = mossa(st, 'pesca', 'mazzo'), pescaPozzo = mossa(st, 'pesca', 'pozzo');
   const vuoto = '<span class="tr-vuoto"></span>';
   const mazzo = v.stockCount ? backHTML() : vuoto;
-  const pozzo = v.pozzo ? cardHTML(v.pozzo, { tag: 'span' }) : vuoto;
+  // la carta che sta per essere coperta (o tolta con la mano nuova) non vola via da nessuna parte: motion.js la trova
+  // ancora nella pagina (il segno nascosto) e non ne fa una copia in volo
+  const copre = v.phase === 'scarta' || !!v.summary;
+  const pozzo = !v.pozzo ? vuoto : copre ? `${facciaDi(v.pozzo)}<i data-card="${esc(v.pozzo)}" hidden></i>` : cardHTML(v.pozzo, { tag: 'span' });
   const scarta = seat != null && v.turn === seat && v.phase === 'scarta';
   const pila = (nome, carta, tocca, voce, drop) => (tocca
     ? `<button class="tr-pila-carta tr-pesca" type="button" data-trascina="${nome}" data-act="${nome}" aria-label="${voce}">${carta}</button>`
     : `<div class="tr-pila-carta"${drop ? ` data-drop="${nome}"` : ''}>${carta}</div>`);
-  const ultimo = v.knocker != null && !aperte ? `<div class="tr-giro-ultimo" data-evita>${targhetta('Ultimo giro', { ico: 'busso', tono: 'attenzione' })}</div>` : '';
+  const ultimo = v.knocker != null && !aperte ? `<div class="tr-giro-ultimo" data-evita>${targhetta('Ultimo giro', { tono: 'attenzione' })}</div>` : '';
   return `<div class="tr-centro">
     <div class="tr-pila tr-mazzo mazzo-tavolo">${pila(MAZZO, mazzo, pescaMazzo, 'Pesca dal mazzo')}${conta('mazzo', v.stockCount, v.stockCount === 1 ? '1 carta nel mazzo' : `${v.stockCount} carte nel mazzo`, { piccola: true })}${scenaMazzo(st)}</div>
     <div class="tr-pila tr-pozzo" data-evita>${pila(POZZO, pozzo, pescaPozzo, 'Prendi dal pozzo', scarta)}${scenaPozzo(st)}</div>
@@ -238,7 +246,7 @@ const restano = (mano, via) => punteggio(mano.filter((c) => c !== via));
 /** La tavola su cui si bussa: due colpi, come sul tavolo vero. Dopo il primo si muove e dice «Ancora uno». */
 function tavola(sel){
   const colpo = sel?.colpo;
-  const su = `<span class="tr-tavola-su"${colpo ? ` data-k="tr-colpo-${colpo}"` : ''}>${icona('busso')}<span>Bussa</span></span>`;
+  const su = `<span class="tr-tavola-su"${colpo ? ` data-k="tr-colpo-${colpo}"` : ''}>${PUGNO}<span>Bussa</span></span>`;
   return `<button class="tr-tavola${colpo ? ' tr-colpo' : ''}" type="button" data-act="bussa" aria-label="${colpo ? 'Ancora un colpo per bussare' : 'Bussa. Servono due colpi'}">${su}${colpo ? `<span class="tr-ancora" data-k="tr-ancora-${colpo}" aria-hidden="true">Ancora uno</span>` : ''}</button>`;
 }
 
@@ -318,7 +326,7 @@ export default {
     const cols = colsFor(seats.length), rows = Math.ceil(seats.length / cols);
     // tavolo comune: ogni posto è una targa (.t-posto); sul telefono le targhe stanno in una striscia in alto. A fine
     // mano no: una griglia dove si vedono tutti, anche in otto, perché chi ha perso non resti fuori dalla fila
-    const fila = aperte ? { classe: '', stile: '', posto: () => ({ classe: ' t-posto', stile: '' }) } : striscia(seats, me, n, { vista: 6 });
+    const fila = aperte ? { classe: '', stile: '', posto: () => ({ classe: ' t-posto', stile: '' }) } : striscia(seats, me, n, { vista: 7 });
     // vista dinamica (fuoco.js): con tanti posti, chi aspetta non disegna i tre dorsi (le carte sono sempre tre a
     // testa, non dicono niente); a fine mano le carte scoperte tornano per tutti
     const fu = fuoco(seats.length, { turno: v.turn, fase: aperte ? 'risultato' : 'gioco' });
@@ -326,17 +334,19 @@ export default {
       const p = v.players[seat], t = fila.posto(seat);
       const carte = !p.in ? '' : p.cards ? (ritardi[seat] != null ? giraMano(p.cards, v.hand, seat, ritardi[seat]) : perSemeOrdine(p.cards).map(facciaDi).join('')) : Array.from({ length: p.count }, () => backHTML()).join('');
       const lost = s && s.delta[seat] < 0, won = s && ((s.winners || []).includes(seat) || s.chi.includes(seat) || s.rientra?.chi === seat);
+      // chi pesca: la carta che prende dal pozzo vola verso la sua pedina (.prende è il segno che cerca motion.js, M2)
+      const verso = v.phase === 'pesca' && v.turn === seat ? '<i class="prende tr-verso" aria-hidden="true"></i>' : '';
       const come = candela(v, seat), busso = v.knocker === seat;
       const cls = ['tr-posto', v.turn === seat ? 'turno' : '', !p.in && !(s?.rientra?.chi === seat) ? 'tr-fuori' : '', lost ? 'tr-perde' : '', won ? 'tr-vince' : '',
         busso ? 'tr-bussa' : '', p.cards ? 'tr-scoperte' : ''].filter(Boolean).join(' ');
-      const segni = `${busso ? `<span class="tr-segno tr-pugno" role="img" aria-label="Ha bussato">${icona('busso')}</span>` : ''}${seat === v.dealer && !p.out ? `<span class="tr-segno tr-mazziere" role="img" aria-label="Mazziere">${icona('mazziere')}</span>` : ''}`;
+      const segni = `${busso ? `<span class="tr-segno tr-pugno" role="img" aria-label="Ha bussato">${PUGNO}</span>` : ''}${seat === v.dealer && !p.out && !aperte ? `<span class="tr-segno tr-mazziere" role="img" aria-label="Mazziere">${icona('mazziere')}</span>` : ''}`;
       return `<div class="${cls}${t.classe}${fu.posto(seat)}" style="${t.stile}"${fu.apri(seat)}>
         <div class="tr-dati">
-          <span class="tr-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="tr-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
-          ${vite(p.lives, v.maxLives, { piccola: true })}${segni}
+          <span class="tr-chi chi${conSegno(st, seat)}">${pedina(st, seat)}${verso}<span class="tr-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
+          ${aperte ? '' : vite(p.lives, v.maxLives, { piccola: true })}${segni}
         </div>
         ${p.in ? `<div class="tr-carte tr-k${p.cards ? p.cards.length : p.count}${p.cards ? '' : ' fu-extra'}"${p.cards ? ' data-evita' : ''}>${carte}</div>` : ''}${totale(v, seat)}${candelaHTML(come)}
-        <span class="tr-stato">${ultimaVita(v, p)}${biglietto(st, seat)}${badge(st, seat)}</span>${s && s.motivo === 'trentuno' && s.chi[0] === seat ? evento('Trentuno!', `tr-31-${v.hand}`, { livello: 3, figura: 'stelle' }) : ''}${s?.rientra?.chi === seat ? evento(`Rientra ${nameOf(st, seat)}`, `tr-rientra-${v.hand}`, { livello: 3, figura: 'stelle', sotto: `Aveva scelto ${s.low}` }) : ''}
+        <span class="tr-stato">${aperte ? vite(p.lives, v.maxLives, { piccola: true }) : ''}${ultimaVita(v, p)}${biglietto(st, seat)}${badge(st, seat)}</span>${s && s.motivo === 'trentuno' && s.chi[0] === seat ? evento('Trentuno!', `tr-31-${v.hand}`, { livello: 3, figura: 'stelle' }) : ''}${s?.rientra?.chi === seat ? evento(`Rientra ${nameOf(st, seat)}`, `tr-rientra-${v.hand}`, { livello: 3, figura: 'stelle', sotto: `Aveva scelto ${s.low}` }) : ''}
       </div>`;
     }).join('');
     // l'ultima mossa con la pedina di chi l'ha fatta (17-interfaccia-da-gioco.md §8); «Mazzo finito» non è di nessuno.
@@ -344,7 +354,7 @@ export default {
     const ul = v.last, testo = lastText(st), e = esito(st);
     const info = e ? `<b class="tr-esito">${e.chi}</b>${e.perche ? `<span class="tr-perche">${e.perche}</span>` : ''}${e.poi.map((x) => `<span class="tr-poi">${x}</span>`).join('')}`
       : aperte ? '' : ul && testo && !(ul.type === 'basta' && v.knocker == null) ? chiFa(chiDi(st, ul.seat), { testo }) : testo;
-    return `<div class="tr tr-c${cols} tr-r${rows}${aperte ? ' tr-aperte' : ''}${v.knocker != null && !aperte ? ' tr-ultimo' : ''}${fu.classe}">
+    return `<div class="tr tr-c${cols} tr-r${rows}${aperte ? ` tr-aperte tr-t${seats.length}` : ''}${v.knocker != null && !aperte ? ' tr-ultimo' : ''}${mossa(st, 'numero') ? ' tr-scegli' : ''}${fu.classe}">
       <div class="tr-testa">${centro(st, aperte)}<div class="tr-ultima">${info}</div></div>
       <div class="tr-giocatori${fila.classe}" style="${fila.stile}">${tiles}</div>
       ${bussata(st)}
@@ -356,11 +366,12 @@ export default {
     if (seat == null) return momento(GUARDI);
     const p = v.players[seat], s = v.summary, aperte = !!s || v.phase === 'scoperta';
     const avanti = mossa(st, 'avanti'), btnAvanti = avanti ? [`<button class="btn" type="button" data-act="avanti">${s?.winners ? 'Classifica' : 'Prossima mano'}</button>`] : [];
-    const fraPoco = s && !s.winners ? ` <small>${TRA_POCO}</small>` : '';
+    // com'è andata per te, grande e uguale per tutti; chi ha «Prossima mano» non ha bisogno di leggere che si ridà da sé
+    const fraPoco = s && !s.winners && !avanti ? ` <small>${TRA_POCO}</small>` : '';
     if (!p.in){
       const n = sel?.numero, scegli = mossa(st, 'numero');
       const testo = s?.rientra?.chi === seat ? 'Rientri con una vita!' : scegli ? 'Quanti punti farà il più basso?' : 'Sei fuori';
-      return `${momento(`${testo}${fraPoco}`, { turno: !!avanti || !!scegli })}${numeri(st, sel)}${azioni(scegli ? [`<button class="btn" type="button" data-act="scelgo"${n ? '' : ' disabled'}>${n ? `Scelgo ${n}` : 'Scegli un numero'}</button>`] : btnAvanti)}`;
+      return `${momento(`${testo}${fraPoco}`, { turno: !!avanti || !!scegli, nastro: false })}${numeri(st, sel)}${azioni(scegli ? [`<button class="btn" type="button" data-act="scelgo"${n ? '' : ' disabled'}>${n ? `Scelgo ${n}` : 'Scegli un numero'}</button>`] : btnAvanti)}`;
     }
     const mio = v.turn === seat, mano = v.mano || [], devoScartare = mio && v.phase === 'scarta';
     // le carte: nel tuo turno di scarto si toccano (o si portano sul pozzo) e sotto c'è quanto resta senza quella carta;
@@ -370,19 +381,19 @@ export default {
       if (devoScartare){
         const k = cartaMano(st, c, sel);
         carta = cardHTML(c, { tag: 'button', extra: `${k.extra}${c === v.pescata ? ' tr-pescata' : ''}`, attrs: `${k.attrs} aria-pressed="${sel === c}"` });
-        sotto = scarto(st, c) ? `<small class="tr-restano${sel === c ? ' tr-scelta' : ''}">restano ${restano(mano, c)}</small>` : '<small class="tr-restano">resta qui</small>';
+        sotto = scarto(st, c) ? `<small class="tr-restano${sel === c ? ' tr-scelta' : ''}"><b>${restano(mano, c)}</b></small>` : '<small class="tr-restano">presa ora</small>';
       }
       return `<span class="tr-mia" data-k="tr-mia-${c}">${carta}${sotto}</span>`;
     };
     const pescabile = mossa(st, 'pesca', 'mazzo') || mossa(st, 'pesca', 'pozzo');
     const g = v.gira?.mano === v.hand && !s ? cuoreDi(v, seat) : '';
     const carte = `<div class="tr-mie tr-n${mano.length}${aperte ? ' tr-fine' : ''}"${pescabile ? ` data-drop="${MANO}"` : ''}>${mano.map(cardOf).join('')}</div>`;
-    const conto = devoScartare ? '' : `<div class="tr-conto">${punti(v)}${s && s.delta[seat] < 0 ? cuoreDi(v, seat) : g}</div>`;
+    const conto = devoScartare ? '<p class="tr-conto tr-aiuto">I punti che ti restano se la scarti</p>' : `<div class="tr-conto">${punti(v)}${s && s.delta[seat] < 0 ? cuoreDi(v, seat) : g}</div>`;
     let hint = '', go = false;
     const btns = [];
     if (s){
       go = !!avanti;
-      hint = `${perTe(st, seat)}${fraPoco}`;
+      hint = `<span class="tr-per-te">${perTe(st, seat)}</span>${fraPoco}`;
       btns.push(...btnAvanti);
     } else if (aperte) hint = 'Si girano le carte';   // le carte si stanno girando (frames): il riepilogo arriva dopo
     else if (!mio) hint = v.knocker === seat ? `Hai bussato <small>${tocca(st, v.turn)}</small>` : `${tocca(st, v.turn)}${v.knocker != null ? ' <small>ultimo giro</small>' : ''}`;
@@ -398,7 +409,7 @@ export default {
       hint = dentro && !scarto(st, sel) ? perche(st) : dentro ? `Ti restano ${restano(mano, sel)} punti <small>toccala ancora per scartarla</small>` : `${tuoTurno()} <small>${passo(v)}</small>`;
     }
     const bussa = mossa(st, 'bussa') ? tavola(sel) : '';
-    return `${momento(hint, { turno: go })}<div class="mano-scorre tr-zona${aperte ? ' tr-zona-fine' : ''}">${carte}${conto}${bussa}</div>${azioni(btns)}`;
+    return `${momento(hint, { turno: go, nastro: go && !s })}<div class="mano-scorre tr-zona${aperte ? ' tr-zona-fine' : ''}">${carte}${conto}${bussa}</div>${azioni(btns)}`;
   },
 
   keep(st, sel){

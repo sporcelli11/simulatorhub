@@ -197,3 +197,38 @@ regole definitive su squadre e jolly vanno rilette.
 8. https://www.nostrofiglio.it/feste/natale/candele-dell-avvento-significato-e-colori · https://www.avvenire.it/chiesa/pagine/i-re-magi-erano-tre
 9. https://en.wikipedia.org/wiki/Buzz!:_Quiz_World
 10. https://www.commonsensemedia.org/game-reviews/trivial-pursuit-live-2 (e le recensioni in `docs/gaming-hub/quiz/idee-dai-quiz-da-salotto.md`) · piazza Navona: https://www.turismoroma.it/it/node/180308
+
+## Realizzato (22/12/2026)
+**Che cosa c'è adesso** (`games/quiz/`; prove in `test/games/quiz.test.mjs`)
+- **QUI-1.** Il tempo lo tiene il tavolo (`automatica`): allo scadere chiude lui la domanda e, 6 secondi dopo la scoperta
+  (`LETTURA`, contati da quando è finita: `pausa`), passa alla domanda dopo, anche senza fretta. Con un tempo nessuna persona ha
+  «Chiudi». Il capotavola tocca il tempo («Avanti 6») per andare avanti prima: la mossa del tavolo porta `tavolo: true`, così
+  `legalAt` non gli toglie la sua. Con tutti i telefoni scollegati si aspetta. `orologio.js` non c'è più.
+- **QUI-2.** I computer rispondono in ordine diverso a ogni domanda (`giroComputer`, dal seme) e dentro il tempo scelto (`pensa`).
+  I punti 3·2·1 non sono cambiati (QUI-2b rimandata).
+- **QUI-3.** La scoperta in tre colpi (`scoperta.js`, 1,5-4,8 secondi): le pedine sulle risposte, le sbagliate che si spengono, la
+  giusta. Con la TV collegata il telefono dice «Guarda la TV» e non anticipa il verdetto. Allo spareggio gli altri rispondono per gioco.
+- **QUI-7.** Corrette le sei domande della tabella 4.1; 19 domande nuove: «Inverno e casa» ne ha 44, in tutto sono 161.
+- **Difetto 6.** «Ultima domanda», «Spareggio», «Tutti giusti!», «Nessuno!» e «In testa: Anna» hanno un posto accanto al tempo e non
+  coprono niente. Tra la domanda e la scoperta le risposte non si spostano (misurato nelle foto).
+- **Difetto 9.** Se nessuno fa punti non vince nessuno: `winners` vuoto e pari; il titolo è «Nessuno ha fatto punti».
+
+**Non fatto**: la conferma su «Chiudi» senza fretta (l'incarico chiedeva il comportamento di prima); i 6 secondi non si allungano con
+il ritmo «calmo», perché sono un tempo `fisso`.
+
+**Limiti noti** (servono modifiche a `table.js`): con più persone al tavolo il computer seduto subito dopo di loro risponde per primo
+un po' più spesso; con 10 secondi e il ritmo «calmo» stanno nel tempo circa 3 computer, dal quarto qualcuno resta muto.
+
+**Non verificato**: telefoni e TV veri, iPhone, una partita intera nel browser (le foto sono viste ferme; il giro completo è provato
+solo in `node`, con il tavolo vero di `table.js`), Chromium 94. Una partita cominciata prima dell'aggiornamento continua, ma il
+«Controlla la partita» può non tornare, perché sono cambiati il mazzo delle domande e le mosse valide.
+
+**Fonti delle domande nuove** (lette nei risultati del motore di ricerca, non aprendo le pagine)
+- Ermellino: greenstyle.it/ermellino-310113.html, ilpost.it/2024/02/08/ermellini · giorni della merla (le date cambiano, perciò «alla
+  fine di gennaio»): ilpost.it/2021/01/28/giorni-della-merla, 3bmeteo.com · gatto delle nevi: panorama.it
+- Cortina 1956: olympics.com/en/olympic-games/cortina-d-ampezzo-1956 · hockey: geopop.it · biathlon:
+  ilpost.it/2023/01/26/biathlon-successo, geopop.it · Monte Bianco: it.euronews.com, italia.it
+- Solstizio: geopop.it, meteoam.it · bucaneve: cosedicasa.com, lapresse.it · Orione: play.inaf.it · aurora: meteoweb.eu, starwalk.space
+- Orso polare: focusjunior.it, education.nationalgeographic.org · merino e cachemire: en.wikipedia.org/wiki/Cashmere_wool, unionesarda.it
+- Barometro: focus.it, meteoweb.eu · canna fumaria: edilizia.com, studiomadera.it · sale sulle strade: focus.it, geopop.it
+- **Non cercate** (conoscenza comune): il Polo Sud è in Antartide; febbraio bisestile ha 29 giorni.

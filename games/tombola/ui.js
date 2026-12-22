@@ -83,11 +83,12 @@ function cartaFigura(st){
   const v = st.view, n = diTurno(v);
   if (n == null) return '<span class="tb-carta-posto"><span class="tb-figura tb-muta"><b class="tb-fig-nome">Si comincia</b></span></span>';
   const x = nomeDi(st, n);
-  if (!x) return `<span class="tb-carta-posto">${unaVolta(`<span class="tb-figura tb-muta" aria-hidden="true"><b class="tb-fig-nome">${inLettere(n)}</b></span>`, `tb-fig-${giro(v)}`, { classe: 'au-carta' })}</span>`;
+  if (!x) return `<span class="tb-carta-posto">${unaVolta(`<span class="tb-figura tb-muta" aria-hidden="true"><b class="tb-fig-nome${inLettere(n).length > 12 ? ' lunghissimo' : inLettere(n).length > 9 ? ' lungo' : ''}">${inLettere(n)}</b></span>`, `tb-fig-${giro(v)}`, { classe: 'au-carta' })}</span>`;
   const sc = scenaOra(st), prima = v.indovina != null ? v.last : v.drawn.at(-2) ?? null;
   const disegno = sc ? cartaScena(sc, { prima }) : figuraSVG(x.fig);
   const it = x.casa || x.it.toLowerCase() === x.dial.replace(/^[’']/, '').toLowerCase() ? '' : `<span class="tb-fig-it" aria-hidden="true">${esc(x.it)}</span>`;
-  const lungo = x.dial.length > 15 ? ' lungo' : '';
+  // il nome intero o la sua parola più lunga: la carta ha una misura sola e il nome ci deve stare
+  const parola = Math.max(...x.dial.split(' ').map((p) => p.length)), lungo = parola > 11 ? ' lunghissimo' : x.dial.length > 12 || parola > 9 ? ' lungo' : '';
   const voce = `${v.indovina != null ? '' : `${n}: `}${esc(x.dial)}${it ? `, ${esc(x.it)}` : ''}`;
   return `<span class="tb-carta-posto">${unaVolta(`<span class="tb-figura${disegno ? '' : ' senza-disegno'}${sc ? ` tbs-carta-${sc}` : ''}" role="img" aria-label="${voce}">${disegno}<b class="tb-fig-nome${lungo}" aria-hidden="true">${esc(x.dial)}</b>${it}</span>`, `tb-fig-${giro(v)}`, { classe: 'au-carta' })}</span>`;
 }
@@ -95,7 +96,8 @@ function cartaFigura(st){
  *  uscito prima). Prima del secondo numero non c'è. */
 function prima(v){
   const nums = v.drawn.slice(-5, -1).reverse();
-  if (!nums.length) return '';
+  // il posto c'è già da vuoto: il disco non si sposta quando arrivano i primi numeri
+  if (!nums.length) return '<span class="tb-ancora-niente"></span>';
   // gli spazi fra i pezzi non contano nella fila (flex), ma tengono separati i numeri se il foglio non c'è
   return `<span class="tb-prima" role="img" aria-label="Prima: ${nums.join(', ')}"><span class="tb-prima-parola" aria-hidden="true">Prima</span> ${nums.map((n) => `<span class="tb-prima-n" aria-hidden="true">${n}</span>`).join(' ')}</span>`;
 }
@@ -242,9 +244,9 @@ export default {
     const ora = v.indovina == null && st.table.phase !== 'fine' ? v.prizes.filter((x) => x.draw === v.drawn.length).at(-1) : null;
     const premioOra = ora ? scena({ livello: ora.prize === 'tombola' ? 3 : 2, titolo: `${PRIZE_NAMES[ora.prize]}!`, figura: ora.prize === 'tombola' ? 'coppa' : 'palline',
       sotto: nomi(st, seatsOf(ora)), chiave: `tb-${ora.prize}-${ora.number}` }) : '';
-    // sul telefono, sotto il numero: il premio in palio e quelli che hai già fatto (una parola ciascuno)
-    const miei = tv ? [] : v.prizes.filter((p) => seatsOf(p).includes(st.me?.seat));
-    const inPalio = tv ? '' : `<span class="tb-riga-premi">${v.nextPrize ? targhetta(`In palio: ${PRIZE_NAMES[v.nextPrize].toLowerCase()}`, { tono: 'attenzione', classe: 'tb-in-palio' }) : ''}${miei.map((p) => targhetta(PRIZE_NAMES[p.prize], { ico: 'spunta', tono: 'ok', voce: `Hai fatto ${PRIZE_NAMES[p.prize].toLowerCase()}` })).join('')}</span>`;
+    // sul telefono, sotto il numero: il premio in palio e quelli che hai già fatto, in una fila sola
+    const fatti = tv ? '' : v.prizes.filter((p) => seatsOf(p).includes(st.me?.seat)).map((p) => PRIZE_NAMES[p.prize].toLowerCase()).join(', ');
+    const inPalio = tv ? '' : `<span class="tb-riga-premi">${v.nextPrize ? targhetta(`In palio: ${PRIZE_NAMES[v.nextPrize].toLowerCase()}`, { tono: 'attenzione', classe: 'tb-in-palio' }) : ''}${fatti ? targhetta(maiuscola(fatti), { ico: 'spunta', tono: 'ok', voce: `Hai fatto ${fatti}` }) : ''}</span>`;
     // lo sfondo della scena sta per primo e dietro: chi lo segue (tabellone, disco) si muove con lui (style.css)
     const sc = tv ? scenaOra(st) : null, padroni = v.indovina == null && v.last != null ? padroniDi(v, v.last) : [];
     const disco = `<span class="tb-numero">${v.indovina != null ? unaVolta('?', `tb-n-${giro(v)}-chi`, { classe: 'au-palla' }) : v.last == null ? '·' : unaVolta(String(v.last), `tb-n-${v.last}`, { classe: 'au-palla' })}</span>`;
@@ -324,7 +326,7 @@ export default {
     const t = prizes.find((p) => p.prize === 'tombola');
     // chi l'ha fatta davvero è il numero: «L’ha fatta la paura»
     const x = t && nomeDi(st, t.number);
-    const fatta = x ? `<p class="tb-fatta">${/^(i|gli|le) /.test(x.it) ? 'L’hanno fatta' : 'L’ha fatta'} ${esc(x.it)}, con ${ilNumero(t.number)}</p>` : '';
+    const fatta = x ? `<p class="tb-fatta">${/^(i|gli|le) /.test(x.it) ? 'L’hanno fatta' : 'L’ha fatta'} ${esc(x.it)}, con\u00a0${ilNumero(t.number)}</p>` : '';
     // il premio e il numero che l'ha fatto (a pillola), poi chi l'ha fatto
     // la coppa se qualcuno ha fatto tombola, le palline se il sacchetto è finito prima
     const chi = (p) => { const s = seatsOf(p); return s.length > 3 ? `<span class="chi-riga">${pedine(st, s, 4)}</span>` : persone(st, s); };

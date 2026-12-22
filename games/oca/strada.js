@@ -8,7 +8,7 @@
 import { ARRIVO, OCHE, CASELLE } from './rules.js';
 
 /** Le caselle con un disegno accanto al quale ci si ferma (la pedina ha il suo posto di fianco). */
-const SOSTE = ['locanda', 'pozzo', 'prigione', 'dadi'];
+const SOSTE = ['locanda', 'pozzo', 'prigione', 'dadi', 'arrivo'];
 /** Le caselle con un disegno grande, dove la pedina passa e basta (la mossa non finisce mai lì). */
 const PASSAGGI = ['ponte', 'labirinto', 'scheletro'];
 const tr = (x) => Math.round(x * 10) / 10;
@@ -58,6 +58,15 @@ function linea(pts){
   return { a, lunga: s.at(-1) };
 }
 
+/** Di quanto la pedina copre il numero n (0 o meno: niente). Il numero conta come rettangolo, la pedina come tondo. */
+export function copre(f, n, num, ped){
+  const dx = Math.max(0, Math.abs(ped.x - num.x) - String(n).length * .3 * f.num), dy = Math.max(0, Math.abs(ped.y - num.y) - .36 * f.num);
+  return f.ped / 2 - Math.hypot(dx, dy);
+}
+/** Gli spostamenti da provare lungo la strada, in caselle: [il numero, la pedina]. Prima i più piccoli. */
+const PROVE = [];
+for (let u = -14; u <= 14; u++) for (let v = -14; v <= 14; v++) if (u || v) PROVE.push([u * .02, v * .02]);
+PROVE.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 const tipoDi = (n) => CASELLE[n] || (OCHE.includes(n) ? 'oca' : n ? '' : 'via');
 /**
  * Le caselle `numeri` posate una dopo l'altra su una linea. f: alta (quanto è larga la pista), ped (il diametro della
@@ -76,21 +85,31 @@ function posa(l, f, numeri){
     for (let i = 0; i <= n; i++){ const s = s0 + (s1 - s0) * i / n, a = punto(s, k), b = punto(s, -k); fuori.push(`${a.x} ${a.y}`); dentro.unshift(`${b.x} ${b.y}`); }
     return `M${fuori.join('L')}L${dentro.join('L')}Z`;
   };
-  let s = 0;
+  let s = 0, prima = null;
   const caselle = numeri.map((n) => {
     const tipo = tipoDi(n), lungo = base * peso(n), da = s, fine = s + lungo;
     s = fine;
     const sosta = SOSTE.includes(tipo), grande = tipo === 'oca' || PASSAGGI.includes(tipo);
-    const sPed = sosta ? fine - base * .47 : da + lungo / 2;         // accanto al disegno, dalla parte dove si va avanti
-    const sNum = grande ? da + base * f.numGrande : sPed;
+    const posto = sosta ? fine - base * .47 : da + lungo / 2;   // accanto al disegno, dalla parte dove si va avanti
     const c = punto(grande ? da + lungo * f.disAvanti : da + (lungo - base) * .5, sosta ? 0 : -alta * f.disDentro);
-    // sui lati verticali numero e pedina stanno uno accanto all'altra: il numero, più largo che alto, sta un filo più dentro
-    const lNum = alta * (f.latoNum - .035 * Math.abs(l.a(sNum).ty));
+    // sui lati verticali il numero, più largo che alto, sta un filo più dentro
+    const numero = (s) => punto(s, alta * (f.latoNum - .075 * Math.abs(l.a(s).ty)));
+    // dove la strada sale o gira numero e pedina starebbero uno accanto all'altra, e non c'entrano: uno va un po' verso
+    // l'inizio della casella e l'altra verso la fine, quel tanto che basta perché non si coprano
+    let num = numero(grande ? da + base * f.numGrande : posto), ped = punto(posto, -alta * f.latoPed);
+    // (e perché la pedina non tocchi quella della casella prima)
+    const male = (a, b) => Math.max(copre(f, n, a, b), prima ? f.ped * 1.05 - Math.hypot(b.x - prima.x, b.y - prima.y) : -1);
+    let meglio = grande ? 0 : male(num, ped);
+    for (let i = 0; i < PROVE.length && meglio > 1; i++){
+      const [u, v] = PROVE[i], a = numero(posto + base * u), b = punto(posto + base * v, -alta * f.latoPed), c = male(a, b);
+      if (c < meglio - .2){ meglio = c; num = a; ped = b; }
+    }
+    prima = grande ? null : ped;
     return { n, tipo, lungo: tr(lungo), forma: contorno(da + f.fuga, fine - f.fuga, alta / 2 - f.fuga),
-      num: punto(sNum, lNum), ped: punto(sPed, -alta * f.latoPed), dis: { x: c.x, y: c.y, verso: c.tx < -.35 ? -1 : 1 } };
+      num, ped, dis: { x: c.x, y: c.y, verso: c.tx < -.35 ? -1 : 1 } };
   });
   const punti = [];
-  for (let d = 0; d <= f.fine; d += 16){ const p = punto(d); punti.push(`${p.x} ${p.y}`); }
+  for (let d = 0; d < f.fine + 16; d += 16){ const p = punto(Math.min(d, f.fine)); punti.push(`${p.x} ${p.y}`); }
   return { base: tr(base), punto, caselle, asse: `M${punti.join('L')}` };
 }
 
@@ -105,20 +124,23 @@ export function strada(f){
 
 /** Quante caselle si vedono davanti alla propria pedina: quante ne fa il tiro più alto. */
 export const DAVANTI = 12;
-const F_DAVANTI = Object.freeze({ nome: 'davanti', W: 400, H: 452, alta: 100, ped: 54, num: 38, fuga: 3, latoNum: .28, latoPed: .2, numGrande: .32, disAvanti: .57, disDentro: .06, pesi: { oca: 1.15, sosta: 1.6, passaggio: 1.35, arrivo: 1.6 } });
-const L_DAVANTI = (() => {   // tre file che salgono: si parte in basso a sinistra, come sul tabellone
-  const { pts, dritto, curva } = penna(), r = 66;
-  dritto(20, 392, 330, 392); curva(330, 326, r, 0, { quarti: 2 });
-  dritto(330, 260, 70, 260); curva(70, 194, r, 0, { quarti: 2, verso: -1 });
-  dritto(70, 128, 380, 128);
-  return linea(pts);
-})();
+const F_DAVANTI = { alta: 92, ped: 52, num: 36, fuga: 3, latoNum: .28, latoPed: .2, numGrande: .32, disAvanti: .57, disDentro: .06, pesi: { oca: 1.15, sosta: 1.8, passaggio: 1.35, arrivo: 1.8 } };
+/** Tre file che salgono: si parte in basso a sinistra, come sul tabellone. r: la curva fra una fila e l'altra. */
+function trePiani(nome, W, r){
+  const { pts, dritto, curva } = penna(), m = F_DAVANTI.alta / 2 + 9, sx = m + r, dx = W - m - r, H = 2 * m + 4 * r;
+  dritto(m, H - m, dx, H - m); curva(dx, H - m - r, r, 0, { quarti: 2 });
+  dritto(dx, H - m - 2 * r, sx, H - m - 2 * r); curva(sx, H - m - 3 * r, r, 0, { quarti: 2, verso: -1 });
+  dritto(sx, m, W - m, m);
+  return { l: linea(pts), f: { ...F_DAVANTI, nome, W, H } };
+}
+/** Su un telefono lungo le tre file stanno larghe; su uno corto si stringono, e le caselle restano grandi uguali. */
+const FILE = { lungo: trePiani('lungo', 400, 78), corto: trePiani('corto', 488, 60) };
 const viste = new Map();
 /** La strada davanti a chi sta sulla casella `da` (0 = il via): la sua casella e le dodici dopo, al più fino alla 63. */
-export function davanti(da){
-  const prima = Math.max(0, Math.min(ARRIVO - DAVANTI, da));
-  if (!viste.has(prima)) viste.set(prima, { ...F_DAVANTI, prima, ...posa(L_DAVANTI, { ...F_DAVANTI, fine: L_DAVANTI.lunga }, Array.from({ length: DAVANTI + 1 }, (_, i) => prima + i)) });
-  return viste.get(prima);
+export function davanti(da, corto = false){
+  const prima = Math.max(0, Math.min(ARRIVO - DAVANTI, da)), k = `${corto ? 'corto' : 'lungo'}-${prima}`, { l, f } = FILE[corto ? 'corto' : 'lungo'];
+  if (!viste.has(k)) viste.set(k, { ...f, prima, ...posa(l, { ...f, fine: l.lunga }, Array.from({ length: DAVANTI + 1 }, (_, i) => prima + i)) });
+  return viste.get(k);
 }
 
 const via = (x, y, dx, dy, perRiga) => Object.freeze(Array.from({ length: 8 }, (_, k) => Object.freeze({ x: x + (k % perRiga) * dx, y: y + Math.floor(k / perRiga) * dy })));
@@ -127,9 +149,9 @@ const via = (x, y, dx, dy, perRiga) => Object.freeze(Array.from({ length: 8 }, (
 export const LARGA = Object.freeze(strada({ nome: 'larga', W: 1804, H: 790, margine: 66, passo: 126, raggio: 268, raggioMin: 90, inizio: 326, giri: 2,
   alta: 112, ped: 58, num: 42, fuga: 3, latoNum: .285, latoPed: .195, numGrande: .29, disAvanti: .6, disDentro: .05, fine: 7190,
   pesi: { oca: 1.24, sosta: 1.62, passaggio: 1.62, arrivo: 1.25 }, siepe: [24, 3860],
-  giardino: { x: 292, y: 396, r: 138 }, via: via(40, 694, 58, 58, 4) }));
+  lago: { x: 1025, y: 398 }, porta: { x: 290, y: 703 }, giardino: { x: 292, y: 396, r: 138 }, via: via(40, 694, 58, 58, 4) }));
 /** Il telefono senza TV, in verticale. */
 export const ALTA = Object.freeze(strada({ nome: 'alta', W: 720, H: 900, margine: 48, passo: 92, raggio: 190, raggioMin: 60, inizio: 244, giri: 3,
   alta: 86, ped: 45, num: 31, fuga: 2, latoNum: .29, latoPed: .2, numGrande: .29, disAvanti: .58, disDentro: .07, fine: 5270,
   pesi: { oca: 1.16, sosta: 1.55, passaggio: 1.4, arrivo: 1.1 }, siepe: [24, 4290],
-  giardino: { x: 320, y: 410, r: 116 }, via: via(32, 824, 47, 47, 4) }));
+  porta: { x: 226, y: 828 }, giardino: { x: 320, y: 410, r: 116 }, via: via(32, 824, 47, 47, 4) }));

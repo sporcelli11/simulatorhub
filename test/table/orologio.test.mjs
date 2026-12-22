@@ -94,8 +94,8 @@ test('giroComputer: nelle fasi senza turno il primo computer a rispondere cambia
     return table.match.state.ordine;
   };
   assert.deepEqual(await primo(con(null)), [1, 2, 3]);
-  assert.deepEqual(await primo(con(() => 2)), [2, 3, 1]);
-  assert.deepEqual(await primo(con(() => 7)), [3, 1, 2], 'il numero può essere più grande dei posti');
+  assert.deepEqual(await primo(con(() => 1)), [2, 3, 1], 'si ruota tra i computer che devono ancora rispondere, non tra tutti i posti');
+  assert.deepEqual(await primo(con(() => 7)), [2, 3, 1], 'il numero può essere più grande dei posti');
 });
 
 test('aParte: una mossa fuori dal giro non dà altro tempo a chi gioca e non rimanda il computer', async () => {
@@ -116,4 +116,18 @@ test('aParte: una mossa fuori dal giro non dà altro tempo a chi gioca e non rim
     assert.equal(table.botAt, aParte ? bot : bot + 500);
     assert.ok(tick(table, { games, now: table.botAt }), 'e il computer gioca');
   }
+});
+
+test('la mossa del tavolo non si può mandare da un telefono: il tempo non si chiude prima', async () => {
+  const games = finto((s) => (s.n < 3 ? { seat: 0, action: { type: 'chiudi' }, ms: 10000, chiave: `d${s.n}`, fisso: true } : null));
+  const { table, atts, tutti } = await tavolo(games);
+  const r = await handle(table, atts[0], { t: 'mossa', action: { type: 'chiudi' } }, { games, now: 3000, online: tutti });
+  assert.equal(r.ok, false);
+  assert.equal(table.match.state.n, 0);
+  assert.equal(tick(table, { games, now: 11000 }), true);
+});
+test('dentro un tempo di gioco il computer non raddoppia l’attesa con il ritmo «calmo»', async () => {
+  const quando = async (fisso) => { const games = finto((s) => ({ seat: 0, action: { type: 'chiudi' }, ms: 60000, chiave: `d${s.n}`, fisso }));
+    return (await tavolo(games, { persone: 1, bots: 2, ritmo: 'calmo' })).table.botAt - 1000; };
+  assert.equal(await quando(false), 2 * await quando(true));
 });

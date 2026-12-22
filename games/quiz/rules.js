@@ -62,8 +62,8 @@ const NOMI_CATEGORIE = Object.freeze({ tutte: 'Tutte', feste: 'Feste e santi', c
 /** Il posto di servizio a cui le regole danno le mosse del tavolo (una vale l'altra: le fa il tavolo). */
 const TAVOLO = 0;
 const tempoDi = (s) => s.options.tempo ?? 0;
-/** I computer rispondono tutti entro questa parte del tempo, anche quando il ritmo «calmo» raddoppia le loro attese. */
-const ENTRO = .95, CALMO = 2;
+/** I computer rispondono tutti entro questa parte del tempo; tra uno e l'altro il tavolo aspetta almeno un secondo. */
+const ENTRO = .95, FRA_DUE = 1100;
 /** Quante risposte sono arrivate a questa domanda. */
 const quante = (s) => s.risposte.filter((r) => r != null).length;
 /** Il testo da cui nasce il caso di una domanda: quale, con che ordine di risposte (viene dal seme) e a che punto è. */
@@ -231,23 +231,22 @@ export default {
    *  resterebbero muti fino alla fine del tempo. */
   aParte(action, s){ return action?.type === 'rispondi' && s.phase === 'domanda'; },
 
-  /** Da quale posto si comincia a cercare il computer che risponde: a caso (dal seme), diverso a ogni domanda e a ogni
-   *  risposta. Prima rispondeva sempre per primo il posto più basso e con la velocità vinceva quasi sempre lui. Il posto 0
-   *  è di chi ha aperto il tavolo, una persona: partendo anche da lì il primo computer dopo di lui avrebbe due
-   *  possibilità invece di una. */
-  giroComputer(s){ return 1 + Math.floor(sorteDi(`giro|${casoDi(s)}`) * (s.n - 1)); },
+  /** Quale dei computer che devono ancora rispondere risponde adesso: a caso (dal seme), diverso a ogni domanda e a ogni
+   *  risposta (il tavolo prende il resto della divisione). Prima rispondeva sempre per primo il posto più basso e con la
+   *  velocità vinceva quasi sempre lui. */
+  giroComputer(s){ return Math.floor(sorteDi(`giro|${casoDi(s)}`) * 27720); },
 
   /** Quanto «pensa» il computer prima di rispondere (ms; services/table/src/table.js lo aspetta): la prima risposta
    *  della domanda dopo 3,5-7 secondi, le altre dopo 1-2,5 secondi l'una dall'altra. Senza, il computer risponderebbe
    *  in un secondo e con la velocità prenderebbe sempre i punti in più. Con un tempo si stringe: tutti i posti devono
-   *  starci, anche con il ritmo «calmo», che raddoppia l'attesa dei computer ma non il tempo della domanda.
+   *  starci (il tavolo non raddoppia queste attese con il ritmo «calmo»: il tempo della domanda è fisso).
    *  Sempre lo stesso per la stessa partita. */
   pensa(s){
     if (s.phase !== 'domanda') return 0;
-    const k = sorteDi(casoDi(s)), tutto = tempoDi(s) ? tempoDi(s) * 1000 * ENTRO / CALMO : Infinity;
+    const k = sorteDi(casoDi(s)), tutto = tempoDi(s) ? tempoDi(s) * 1000 * ENTRO : Infinity;
     const fra = (min, max) => Math.round(min + k * (max - min));
-    const ultimo = Math.min(7000, tutto * .5);   // la prima risposta, al più tardi
-    if (!quante(s)) return fra(Math.min(3500, tutto * .4), ultimo);
+    const ultimo = Math.max(1000, Math.min(7000, tutto * .5, tutto - (s.n - 1) * FRA_DUE));   // la prima risposta, al più tardi
+    if (!quante(s)) return fra(Math.min(3500, tutto * .4, ultimo), ultimo);
     const tetto = (tutto - ultimo) / (s.n - 1);
     return fra(Math.min(1000, tetto * .6), Math.min(2500, tetto));
   },

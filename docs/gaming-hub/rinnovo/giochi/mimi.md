@@ -198,3 +198,40 @@ Lette solo come estratti della ricerca web del 22/12/2026, non aperte; tra 2 e 4
 
 **Non verificato**: telefoni e TV veri, iPhone, partita intera nel browser, più di 5 posti, gioco a distanza (serve una
 videochiamata e la scheda del gioco non lo dice), parole provate con una famiglia.
+
+## Realizzato (22/12/2026)
+
+**Che cosa c'è adesso**
+- **MIM-0 e MIM-1, il tempo.** Lo tiene il tavolo (`rules.automatica`, una chiave per turno, tempo fisso): allo zero il
+  turno finisce da solo, anche se mima il capotavola. Le parole segnate non spostano la scadenza. Con tutti i telefoni
+  spenti il tavolo aspetta. Dopo lo zero «Indovinata» è rifiutata dal tavolo e i pulsanti si spengono.
+  `games/mimi/orologio.js` e il pulsante nascosto `tempo` non ci sono più.
+- **MIM-2, «Che cos'era?».** Finito il turno la parola si scopre a tutti, anche all'ultimo turno (4,5 secondi prima del
+  risultato). Opzione «Si può rubare l'ultima parola?», spenta: allo zero la parola resta coperta, l'altra squadra dà una
+  sola risposta e chi mima tocca «Sì» o «No». Se nessuno tocca, il tavolo va avanti dopo 15 secondi.
+- **MIM-3, il teatrino.** Il sipario si apre al «Via» e si chiude a fine turno. Mentre si mima la TV mostra tempo, una
+  stella per parola, punti e chi indovina. La parola indovinata copre il tempo per 0,9 secondi. I telefoni degli altri
+  sono un cartello grande: «Indovina!», «Guarda bene», «Ruba la parola!». Nell'arena due maschere al posto della clessidra.
+- **MIM-4, le parole.** 614 in 12 categorie, tutte diverse anche senza contare l'articolo, al più 30 lettere. 153 sono di
+  Natale; 213 sono facili, con Babbo Natale. Facili, difficili e proverbi si alternano: mai due proverbi vicini.
+- **MIM-5, ognuno per sé.** Da 3 a 8 (in 3 sempre). Chi mima tocca la pedina di chi l'ha detta: 1 punto a testa.
+  «Annulla» toglie l'ultimo punto. Serata, classifica e partite salvate contano i posti, senza modifiche.
+- **Difetti piccoli.** «gli Azzurri» con l'articolo giusto, coppie di parole litigiose tolte, chi decide se la parola
+  vale scritto nella guida, videochiamata per giocare a distanza, durata del catalogo 10-40 minuti (stima).
+
+**Diverso dal rapporto**
+- La categoria la vede solo chi mima: la decisione su MIM-3 parla di tempo, squadra e punti.
+- Il furto dura 15 secondi e non 10: 10 per rispondere e il resto per toccare «Sì».
+- «Annulla» vale fino alla mossa dopo e non per 3 secondi.
+- La parola rubata non vola sul punteggio: si legge «Rubata dagli Azzurri!» e il numero salta.
+
+**Non fatto**
+- MIM-6 (rimandata). Ticchettio degli ultimi 10 secondi e vibrazione allo zero: servono `suoni.js` e `orologio-tavolo.js`.
+- In quattro, con «Ognuno per sé», il salotto mostra ancora le coppie: la correzione è in `table.js`.
+
+**Non verificato**
+- Telefoni e TV veri, iPhone, il sito intero nel browser (nessuna build): provati il motore, il tavolo vero in memoria e
+  le viste disegnate in Chromium recente, non in Chromium 94.
+- Le parole non le ha provate una famiglia. Le fiabe e i proverbi non sono stati controllati uno per uno come marchi.
+- «Ognuno per sé» e il furto vengono da estratti della ricerca (§2): le pagine non sono state rilette.
+- Una partita già cominciata va avanti, ma con parole diverse, e non si può rigiocare dal suo numero di partenza.

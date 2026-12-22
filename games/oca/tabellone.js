@@ -44,7 +44,6 @@ export const DISEGNI = Object.freeze({
   arrivo: `<path d="M-6 44V32H6V44Z" fill="${LEGNO}" ${T}/><path d="M0 -38L22 -12H12L32 12H20L42 36H-42L-20 12H-32L-12 -12H-22Z" fill="${VERDE}" ${T}/><path d="M0 -38L22 -12Q12 -18 3 -12Q-8 -7 -22 -12ZM32 12Q20 4 8 11Q-4 17 -16 9Q-24 8 -32 12L-17 -6Q0 1 17 -6Z" fill="#fff"/>${[[-20, 27, ROSSO], [2, 24, ORO], [22, 27, '#8cc4ff'], [-4, 2, ROSSO]].map(([a, b, c]) => `<circle cx="${a}" cy="${b}" r="5" fill="${c}" ${tratto(2)}/>`).join('')}<path d="M0 -58L6 -45L20 -44L9 -35L13 -21L0 -29L-13 -21L-9 -35L-20 -44L-6 -45Z" fill="${ORO}" ${T}/>`,
   scambio: `<path d="M-38 -8Q-34 -36 0 -36H18V-50L46 -26L18 -2V-16H0Q-14 -16 -18 -8Z" fill="${ORO}" ${T}/><path d="M38 8Q34 36 0 36H-18V50L-46 26L-18 2V16H0Q14 16 18 8Z" fill="#8cc4ff" ${T}/>`,
   indietro: `<path d="M44 34H4Q-20 34 -20 8V-4H-40L-8 -44L24 -4H4V8Q4 12 8 12H44Z" transform="rotate(-90)" fill="#8cc4ff" ${T}/>`,
-  via: `<path d="M-30 44V-24H30V44H15V6Q15 -8 0 -8Q-15 -8 -15 6V44Z" fill="#d9b48a" ${T}/><path d="M-35 -22V-40H-22V-31H-8V-40H8V-31H22V-40H35V-22Z" fill="#e6c59d" ${T}/><path d="M-35 -40H-22M-8 -40H8M22 -40H35" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`,
   dadi26: dadino(6, -18, 12, -10, 46) + dadino(3, 22, -12, 12, 46),
   dadi53: dadino(5, -18, 12, -10, 46) + dadino(4, 22, -12, 12, 46),
 });
@@ -89,7 +88,7 @@ const porta = (x, y, k) => posa(x, y, k, `<path d="M-40 62V-34H40V62H20V8Q20 -10
 const tinta = (cs, col) => `<path d="${cs.map((c) => c.forma).join('')}" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>`;
 /** Quanto è grande il disegno di ogni casella rispetto alla pista (la strada stretta del telefono li vuole più piccoli). */
 const MISURE = { larga: { oca: .86, ponte: .98, scheletro: 1, labirinto: .98, locanda: 1.02, dadi: .92 }, alta: { oca: .82, ponte: .9, scheletro: .8, labirinto: .92, dadi: .92 },
-  davanti: { oca: .84, ponte: .84, scheletro: .84, labirinto: .88, locanda: .98, pozzo: .96, prigione: .96, dadi: .88, arrivo: .8, via: .9 } };
+  davanti: { oca: .84, ponte: .84, scheletro: .84, labirinto: .88, locanda: .8, pozzo: .84, prigione: .8, dadi: .72, arrivo: .8 } };
 /** La pista con le sue pietre: la neve ai lati, il fondo, le caselle, il verso di marcia. */
 function pista(f, caselle){
   const k = f.alta / 112, chiare = caselle.filter((c) => !c.tipo), speciali = Object.keys(TINTE).map((t) => [t, caselle.filter((c) => c.tipo === t)]).filter(([, cs]) => cs.length);
@@ -98,7 +97,7 @@ function pista(f, caselle){
     <g fill="none" stroke="#cdbb98" stroke-width="${tr(5 * k)}" stroke-linecap="round" stroke-linejoin="round">${chiare.map(verso).join('')}</g>`;
 }
 const tr = (x) => Math.round(x * 100) / 100;
-const figure = (f, caselle) => caselle.filter((c) => c.tipo).map((c) => posa(c.dis.x, c.dis.y, f.alta / 112 * (MISURE[f.nome][c.tipo] || 1), disegnoDi(c.n, c.tipo), c.tipo === 'oca' || c.tipo === 'scheletro' ? c.dis.verso : 1)).join('');
+const figure = (f, caselle) => caselle.filter((c) => c.tipo && c.n).map((c) => posa(c.dis.x, c.dis.y, f.alta / 112 * ((MISURE[f.nome] || MISURE.davanti)[c.tipo] || 1), disegnoDi(c.n, c.tipo), c.tipo === 'oca' || c.tipo === 'scheletro' ? c.dis.verso : 1)).join('');
 /** La strada davanti a una pedina (strada.js, davanti): la pista e i disegni, da mettere in un SVG con le sue misure. */
 export const trattoSVG = (f) => pista(f, f.caselle) + figure(f, f.caselle);
 

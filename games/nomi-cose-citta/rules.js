@@ -433,11 +433,12 @@ export default {
     return v;
   },
 
-  /** turn null: scrivono (e votano) tutti insieme. Se nessuno ha fatto punti non vince nessuno. */
+  /** turn null: scrivono (e votano) tutti insieme. Se nessuno ha fatto punti è una patta e non vince
+   *  nessuno: nelle statistiche nessuno ha perso. */
   status(s){
     if (s.phase !== 'over') return { over: false, turn: null };
     const ranking = s.punti.map((_, i) => i).sort((a, b) => s.punti[b] - s.punti[a] || a - b);
     const winners = s.punti[ranking[0]] > 0 ? ranking.filter((i) => s.punti[i] === s.punti[ranking[0]]) : [];
-    return { over: true, turn: null, result: { punti: s.punti.slice(), ranking, winners, draw: winners.length > 1, manche: s.storia.map((m) => ({ lettera: m.lettera, punti: m.punti.slice() })) } };
+    return { over: true, turn: null, result: { punti: s.punti.slice(), ranking, winners, draw: winners.length !== 1, manche: s.storia.map((m) => ({ lettera: m.lettera, punti: m.punti.slice() })) } };
   },
 };

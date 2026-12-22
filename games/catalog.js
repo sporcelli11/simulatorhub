@@ -103,8 +103,8 @@ export const CATALOG = Object.freeze([
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: ['F7', 'Q7', 'H7', 'J2'] },
   // ---- Giochi di Natale (sempre dopo i Classici) ----
   { id: 'tombola', name: 'Tombola', categoria: 'natale', famiglia: 'tutti', ordine: 1, stato: 'gioca', seme: 'D',
-    tagline: 'Il tabellone è sulla TV e le cartelle sono sul telefono. I numeri usciti si segnano da soli.',
-    giocatori: 'da 2 a 30', durata: [15, 30], difficolta: 'facile', mazzo: 'numeri',
+    tagline: 'Il tabellone è sulla TV e le cartelle sono sul telefono. I numeri si segnano con il dito.',
+    giocatori: 'da 2 a 30', durata: [10, 15], difficolta: 'facile', mazzo: 'numeri',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6] }, emblema: { numero: 90 } },
   { id: 'cucu', name: 'Cucù', categoria: 'natale', famiglia: 'tutti', ordine: 2, stato: 'gioca', seme: 'B',
     tagline: 'Ognuno ha una carta sola: la tiene o la scambia con il vicino. Chi resta con la più bassa perde una vita.',
@@ -115,7 +115,7 @@ export const CATALOG = Object.freeze([
     giocatori: 'da 2 a 12', durata: [15, 30], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C7', 'D8'] },
   { id: 'mercante-in-rete', name: 'Mercante in fiera', categoria: 'natale', famiglia: 'gettoni', ordine: 4, stato: 'gioca', seme: 'D',
-    tagline: 'Si comprano e si vendono le carte all’asta. I premi vanno a chi ha le carte estratte.',
+    tagline: 'Si comprano le figure all’asta e si perdono quando escono. Le ultime rimaste prendono i premi.',
     giocatori: 'da 3 a 20', durata: [20, 40], difficolta: 'media', mazzo: 'figure',
     computer: false, emblema: { figure: ['abete', 'regalo'] } },
   { id: 'asino', name: 'Asino', categoria: 'natale', famiglia: 'tutti', ordine: 6, stato: 'gioca', seme: 'S',
@@ -128,7 +128,7 @@ export const CATALOG = Object.freeze([
     computer: { posti: 3, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C1', 'C10'] },
   { id: 'oca', name: 'Gioco dell’oca', categoria: 'natale', famiglia: 'tutti', ordine: 7, stato: 'gioca', seme: 'D',
     tagline: 'Si lanciano due dadi e si avanza sulle 63 caselle. Il tabellone è sulla TV, i dadi si lanciano dal telefono.',
-    giocatori: 'da 2 a 8', durata: [15, 30], difficolta: 'facile', mazzo: 'dadi',
+    giocatori: 'da 2 a 8', durata: [5, 15], difficolta: 'facile', mazzo: 'dadi',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: { figure: ['dadi', 'dadi'] } },
   // durata: stima, circa un minuto a domanda (10, 15 o 20 domande); non misurata
   { id: 'cavadduzzu', name: 'Cavadduzzu', categoria: 'natale', famiglia: 'tutti', ordine: 11, stato: 'gioca', seme: 'C',

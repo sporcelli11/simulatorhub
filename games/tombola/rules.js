@@ -18,12 +18,10 @@
 // succede: una riga ferma per il terno arriva a 4 numeri e, quando la quaterna entra in palio, è già una quaterna. Prima
 // il premio andava solo a chi aveva il numero appena uscito, e quella riga lo poteva perdere. È una lettura della regola:
 // sta scritta nelle regole del gioco (games/guide.js).
-// La tombola è della prima cartella piena, anche quando un premio di riga è ancora in palio: con «No» succede (lo stesso
-// numero può chiudere la riga della cinquina e la cartella, oppure la cartella sulla riga della quaterna, che per la
-// cinquina non vale). Allora con quel numero si fanno i due premi; se la cinquina è ancora in palio quando esce la
-// tombola, resta senza nessuno: dopo la tombola si gioca solo per il tombolino. Con «Sì, tutti» non succede mai
-// (una riga arriva a cinque numeri prima che la cartella arrivi a quindici). Audit del 18/12/2026,
-// docs/qa/audit-giochi/feste.md.
+// La tombola è della prima cartella piena. Con la riga già pronta la cinquina arriva sempre prima, anche con «No»: in una
+// cartella piena almeno una riga l'avrebbe già presa. Prima del 22/12/2026 potevano cadere sullo stesso numero, o la
+// cinquina restare senza nessuno (audit del 18/12/2026, docs/qa/audit-giochi/feste.md): per una partita salvata allora la
+// tombola si controlla a ogni numero, qualunque premio sia in palio.
 // I numeri escono da soli (automatica); il banco (posto 0) è il posto a cui il tavolo intesta l'estrazione. Lo stato
 // tiene l'ordine di estrazione deciso alla mescolata: nessuno può sapere il prossimo numero tranne chi detiene lo stato (server o dispositivo-tavolo).
 import { shuffle } from '../../packages/engine/src/rng.js';
@@ -50,7 +48,7 @@ export const PREMIO_MS = 2200;
 export const PRIZES = Object.freeze(['ambo', 'terno', 'quaterna', 'cinquina', 'tombola']);
 const NEED = { ambo: 2, terno: 3, quaterna: 4, cinquina: 5 };
 /** Il premio in palio: il primo premio di riga non ancora fatto finché non c'è la tombola; poi la tombola; dopo la
- *  tombola solo il tombolino (se si gioca), anche se un premio di riga è rimasto senza nessuno (variante «No»). */
+ *  tombola solo il tombolino (se si gioca). */
 function inPalio(s){
   const done = s.prizes.map((p) => p.prize);
   if (done.includes('tombola')) return s.options.tombolino && !done.includes('tombolino') ? 'tombolino' : null;

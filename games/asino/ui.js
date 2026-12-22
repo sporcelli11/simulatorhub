@@ -17,6 +17,7 @@ import { cardName } from '../../packages/engine/src/cards.js';
 import { striscia } from '../../apps/hub/src/striscia.js';
 import { figurinaUnaVolta, figuraFine, unaVolta } from '../../apps/hub/src/figurine.js';
 import { arena } from '../../apps/hub/src/arene.js';
+import { CORTA } from '../../apps/hub/src/coda.js';
 import { colonneFine } from '../../apps/hub/src/fuoco.js';
 import { tempoTavolo } from '../../apps/hub/src/orologio-tavolo.js';
 import { TEMPI, tempoVolo } from './tempi.js';
@@ -129,15 +130,17 @@ function mano(st, sel){
   if (dai == null || prende == null) return '';
   const dito = volo ? null : ditoSu(st, sel);
   const mio = me === prende, tocco = mio && pesche(st).length > 0;
-  const resta = volo && v.counts.reduce((a, b) => a + b, 0) === 1;
   // ultimo volo della partita: l'unica carta che resta ha la sua chiave, da qui va al centro (passo «attesa»)
-  const chiaveDai = resta ? RESTA : VOLO, chiavePrende = resta ? RESTA : '';
+  const resta = volo && v.counts.reduce((a, b) => a + b, 0) === 1;
+  // chi dà vede partire la sua carta vera dalla mano: il dorso, per lui, non vola
+  const chiaveDai = resta ? RESTA : me === dai ? '' : VOLO, chiavePrende = resta ? RESTA : '';
   const file = tv || v.counts[dai] <= IN_FILA ? 1 : 2;
   const fanDai = ventaglio(v.counts[dai], { dito, chiave: chiaveDai, da: nome(st, dai), toccabili: tocco, file });
   // a chi pesca la carta in volo è già contata: finché vola non sta nel suo ventaglio
   const kPrende = v.counts[prende] - (volo && !v.last.pair ? 1 : 0);
   const cade = volo ? arrivo(st) : '';
-  const eventi = volo ? `${scenaSalvo(st)}${v.last.pair ? evento('Coppia!', `as-${v.last.n}-${v.last.seat}`, { figura: 'coppia' }) : ''}` : '';
+  // l'ultima pesca non ha etichette: coprirebbero la carta che resta, ed è lei la notizia
+  const eventi = volo && !resta ? `${scenaSalvo(st)}${v.last.pair ? evento('Coppia!', `as-${v.last.n}-${v.last.seat}`, { figura: 'coppia' }) : ''}` : '';
   if (tv && rimasti(volo ? { counts: v.counts.map((k, p) => (p === dai || p === prende ? Math.max(1, k) : k)) } : v) === 2){
     // il duello: le due mani restano ferme ai loro posti, cambia solo chi dà e chi pesca
     const lato = (p) => `<div class="as-duellante ${p === dai ? 'as-offre' : 'as-pesca-ora'}${v.seats === 2 && volo && p === prende ? ' prende' : ''}" data-k="as-duello-${p}">${chiSta(st, p)}
@@ -146,9 +149,9 @@ function mano(st, sel){
   }
   const testoDai = me === dai ? 'Le tue carte' : mio ? `Pesca da ${nome(st, dai)}` : '';
   const sotto = mio
-    ? (tocco ? (dito == null ? '<p class="as-invito">Tocca una carta</p>' : `<button class="bt oro piccolo as-prendi" type="button" data-act="prendi">${icona('pesca') || icona('carte')}<span>Prendi</span></button>`) : cade)
+    ? (tocco ? (dito == null ? '<p class="as-invito">Tocca una carta</p>' : `<button class="bt oro piccolo as-prendi" type="button" data-act="prendi">${icona('carte')}<span>Prendi</span></button>`) : cade)
     : `${chiSta(st, prende)}<div class="as-mucchio">${ventaglio(kPrende, { chiave: chiavePrende })}${cade}</div>`;
-  return `<div class="as-scena"><div class="as-chi-da" data-k="as-da">${chiSta(st, dai, { testo: testoDai })}</div>${fanDai || '<span class="as-vuota" aria-hidden="true"></span>'}
+  return `<div class="as-scena${mio ? ' as-tocca' : ''}"><div class="as-chi-da" data-k="as-da">${chiSta(st, dai, { testo: testoDai })}</div>${fanDai || '<span class="as-vuota" aria-hidden="true"></span>'}
     <div class="as-chi-pesca${mio ? ' as-io' : ''}" data-k="as-pesca">${sotto}${eventi}</div></div>`;
 }
 
@@ -171,13 +174,21 @@ function orologio(st){
  *  telefono di chi vota le proposte sono i pulsanti nella mano: sul tavolo resta l'asino. */
 function penitenza(st){
   const v = st.view, p = v.penitenza, a = v.asino.seat, scelta = p.scelta, vota = v.phase === 'penitenza' && st.me != null && salvo(v, st.me.seat);
-  const righe = p.scelte.map((id, k) => `<li class="as-proposta${scelta === id ? ' as-scelta' : scelta ? ' as-scartata' : ''}"><span>${esc(Maiuscola(penitenzaLui(id)))}</span>${p.conti?.[k] ? `<b class="as-voti" aria-label="${p.conti[k] === 1 ? '1 voto' : `${p.conti[k]} voti`}">${p.conti[k]}</b>` : ''}</li>`).join('');
+  const righe = p.scelte.map((id, k) => `<li class="as-proposta${scelta === id ? ' as-scelta' : scelta ? ' as-scartata' : ''}"><span>${esc(Maiuscola(penitenzaLui(id)))}</span>${p.conti?.[k] ? `<b class="as-voti" role="img" aria-label="${p.conti[k] === 1 ? '1 voto' : `${p.conti[k]} voti`}">${p.conti[k]}</b>` : ''}</li>`).join('');
   const votato = v.safe.map((s) => `<span class="as-voto${p.votato[s] ? ' as-fatto' : ''}">${pedina(st, s)}</span>`).join('');
+  // sulla TV il tempo sta grande sotto l'asino; sul telefono accanto a chi ha già scelto, in una riga
+  const tempo = scelta ? '' : orologio(st), tv = st.me == null;
   return `<div class="as-scena as-penitenza">
-    <div class="as-reo">${conOrecchie(st, a)}<p class="as-domanda">Che cosa fa ${nome(st, a)}?</p>${scelta ? '' : orologio(st)}</div>
+    <div class="as-reo">${conOrecchie(st, a)}<p class="as-domanda">Che cosa fa ${nome(st, a)}?</p>${tv ? tempo : ''}</div>
     ${vota ? '' : `<ul class="as-proposte" data-evita>${righe}</ul>`}
-    ${scelta ? '' : `<p class="as-votanti" role="img" aria-label="Hanno scelto ${p.votato.filter(Boolean).length} di ${v.safe.length}">${votato}</p>`}</div>`;
+    ${scelta ? '' : `<div class="as-piede">${tv ? '' : tempo}<p class="as-votanti" role="img" aria-label="Hanno scelto ${p.votato.filter(Boolean).length} di ${v.safe.length}">${votato}</p></div>`}</div>`;
 }
+
+/** I passi in fila, ognuno intero: la coda (coda.js, attesaDi) accorcia a CORTA ogni scena che ne ha un'altra dietro. Un
+ *  passo lungo si manda quindi a pezzi, e un pezzo uguale a quello di prima non cambia niente sullo schermo. L'ultimo non
+ *  serve: dietro non ha più scene. */
+const interi = (passi) => passi.flatMap(({ state, ms }, i) => (i === passi.length - 1 ? [{ state, ms }]
+  : Array.from({ length: Math.ceil(ms / CORTA) }, (_, k) => ({ state, ms: Math.min(CORTA, ms - k * CORTA) }))));
 
 export default {
   /** Il momento della TV: di chi è il turno e da chi pesca. Durante il volo resta lo stesso, alla fine parla la scena. */
@@ -216,7 +227,7 @@ export default {
       passo({ ...v, passo: 'rivela' }, TEMPI.rivela);
     }
     if (p.phase === 'penitenza' && v.phase === 'over') passo({ ...v, passo: 'decisa' }, TEMPI.decisa);
-    return [...out, { state: next, ms: 0 }];
+    return [...interi(out), { state: next, ms: 0 }];
   },
 
   /** A che punto è la partita, sulla TV: quale carta è l'asino (con la carta fissa o il cavallo; «Una a caso» non lo
@@ -256,10 +267,11 @@ export default {
         : conta('carte', k, `${carteN(k)} in mano`, { piccola: true, classe: 'as-quante' });
       return `<div class="${cls}${t.classe}" style="${t.stile}" data-k="as-posto-${seat}"><span class="as-targa chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="as-nome chi-nome">${nome(st, seat)}</span>${segniPosto(st, seat)}</span><span class="as-conti conti-riga">${stato}</span></div>`;
     }).join('');
-    const corpo = v.penitenza && (v.passo === 'decisa' || (v.phase === 'penitenza' && !v.passo)) ? penitenza(st) : v.passo === 'attesa' || v.asino ? finale(st) : mano(st, sel);
-    // in due la scena dice già tutto: la fila non serve
+    const sceglie = v.penitenza && (v.passo === 'decisa' || (v.phase === 'penitenza' && !v.passo));
+    const corpo = sceglie ? penitenza(st) : v.passo === 'attesa' || v.asino ? finale(st) : mano(st, sel);
+    // in due la scena dice già tutto, e sul telefono anche la penitenza (sono tutti salvi tranne l'asino): la fila non serve
     return `<div class="as${seats.length > 5 ? ' as-tanti' : ''}${n === 2 ? ' as-in-due' : ''}${v.passo ? ` as-passo-${v.passo}` : ''}">
-      ${n > 2 ? `<div class="as-giocatori${fila.classe}" style="${fila.stile}">${posti}</div>` : ''}
+      ${n > 2 && !(sceglie && me != null) ? `<div class="as-giocatori${fila.classe}" style="${fila.stile}">${posti}</div>` : ''}
       ${corpo}${scenaAvvio(st)}${scenaDue(st)}
     </div>`;
   },
@@ -268,13 +280,13 @@ export default {
     const v = st.view, me = st.me?.seat;
     if (me == null) return momento(GUARDI);
     const hand = v.hand || [], l = v.last, mio = pesche(st).length > 0, volo = v.passo === 'volo';
-    const presa = l?.card && l.seat === me && !volo ? l.card : null;
     const su = me === v.from && v.ditoCarta ? v.ditoCarta : null;
+    const presa = l?.card && l.seat === me && !volo && !su ? l.card : null;   // un segno solo per volta sulla mano
     const carte = hand.map((c) => cardHTML(c, { extra: c === su ? 'as-puntata' : c === presa ? 'as-nuova' : '' })).join('');
     let hint;
     if (v.passo === 'attesa') hint = 'Resta una carta…';
     else if (v.asino?.seat === me) hint = v.phase === 'penitenza' && !v.passo ? 'I salvi scelgono' : 'Sei l’asino';
-    else if (v.phase === 'penitenza' && !v.passo) hint = v.voto == null ? `Che cosa fa ${nome(st, v.asino.seat)}?` : 'Hai scelto';
+    else if (v.phase === 'penitenza' && !v.passo) hint = v.voto == null ? 'Scegli' : 'Hai scelto';
     else if (salvo(v, me)) hint = `<span class="chi-fa">${icona('spunta')}<span class="chi-fa-testo">Sei salvo</span></span>`;
     else hint = mio ? 'Tocca a te' : tocca(st, v.turn);
     // chi dà la carta è l'unico a sapere quale hanno puntato: glielo diciamo, il resto è la sua faccia
@@ -283,7 +295,9 @@ export default {
     else if (l?.card && l.from === me && !mio && !v.asino && v.passo !== 'attesa') esito = `${chiFa(chiDi(st, l.seat), { testo: 'ti ha preso' })}${volo ? '' : mini(l.card)}`;
     const voto = v.phase === 'penitenza' && !v.passo && salvo(v, me)
       ? `<div class="as-scelte" role="group" aria-label="Le penitenze">${v.penitenza.scelte.map((id, k) => `<button class="as-scelta-bt${v.voto === k ? ' as-mia' : ''}" type="button" data-act="vota-${k}"${v.voto == null ? '' : ' disabled'} aria-pressed="${v.voto === k}">${v.voto === k ? icona('spunta') : ''}<span>${esc(Maiuscola(penitenzaLui(id)))}</span></button>`).join('')}</div>` : '';
-    return `${momento(hint, { turno: mio || (!!voto && v.voto == null) })}${voto}${esito ? `<p class="as-esito">${esito}</p>` : ''}${hand.length ? `<div class="as-mano n${hand.length}${hand.length > 6 ? ' as-fitte' : ''}" role="group" aria-label="Le tue carte">${carte}</div>` : ''}`;
+    // la riga c'è sempre finché ti possono pescare: quando il dito arriva il tavolo non cambia altezza
+    const riga = esito || (hand.length && !mio && v.turn != null && v.turn !== me) ? `<p class="as-esito">${esito}</p>` : '';
+    return `${momento(hint, { turno: mio || (volo && v.turn === me && !salvo(v, me)) || (!!voto && v.voto == null) })}${voto}${riga}${hand.length ? `<div class="as-mano n${hand.length}${hand.length > 6 ? ' as-fitte' : ''}" role="group" aria-label="Le tue carte">${carte}</div>` : ''}`;
   },
 
   /** dito-<posizione>: alza quella carta, o la prende se è già alzata · prendi: la carta alzata · vota-<n>: la penitenza.

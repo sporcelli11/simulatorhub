@@ -44,7 +44,8 @@ function daiCampi(st, radice){
 /** Il conto alla rovescia (orologio-tavolo.js riscrive il numero); '' se il tavolo non sta contando. */
 function conto(st, classe = ''){
   const t = tempoTavolo(st);
-  if (!t) return '';
+  // uno stato arrivato a tempo già finito: niente «0», sta per cambiare tutto
+  if (!t || !(st.table.orologio.restano > 0)) return '';
   return `<span class="nc-conto${classe ? ` ${classe}` : ''}${t.resta <= 5 ? ' poco' : ''}" data-k="nc-conto-${esc(String(t.chiave ?? ''))}" data-evita data-orologio="${t.fine}" data-poco="5" role="timer" aria-label="Secondi"><span data-orologio-n>${t.resta}</span></span>`;
 }
 const chi = (st, seat) => `<span class="nc-chi">${pedina(st, seat)}<span class="nc-nome">${io(st) === seat ? 'Tu' : who(st, seat)}</span></span>`;
@@ -165,7 +166,7 @@ export default {
     }).join('');
     // «Stop!» (livello 3) con chi ha finito: fuori dalla testa, così la targa non nasce sulla lettera né sul conto
     const stop = v.phase === 'consegna' ? scena({ livello: 3, titolo: 'Stop!', sotto: v.primo != null ? `Ha finito ${nomeDi(st, v.primo)}` : '', figura: 'stop', chiave: chiaveScena('nc-stop', v.manche) }) : '';
-    return `<div class="nc nc-f-${v.phase}${t ? ' nc-conta' : ''}${v.seats > 12 ? ' nc-tanti' : v.seats > 5 ? ' nc-molti' : ''}">${stop}
+    return `<div class="nc nc-f-${v.phase}${t ? ' nc-conta' : ''}${n > 5 ? ' nc-sette' : ''}${v.seats > 12 ? ' nc-tanti' : v.seats > 5 ? ' nc-molti' : ''}">${stop}
       <div class="nc-testa">${lettera}${t}<p class="nc-categorie" data-evita>${v.categorie.map((id) => `<span>${esc(nomeCat(id))}</span>`).join('')}</p></div>
       <ul class="nc-posti">${posti}</ul>
     </div>`;

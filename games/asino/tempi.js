@@ -6,7 +6,7 @@
  *  chi la dà a chi pesca · coppia: si gira e si vede la coppia · salvo: come sopra, ma qualcuno resta senza carte ·
  *  attesa: l'ultima carta, ancora coperta · rivela: si gira e si dice chi è l'asino (l'asinello dell'arena finisce
  *  dentro questo tempo) · decisa: la penitenza scelta. */
-export const TEMPI = Object.freeze({ dito: 450, volo: 700, coppia: 1200, salvo: 1500, attesa: 1100, rivela: 3000, decisa: 2800 });
+export const TEMPI = Object.freeze({ dito: 400, volo: 700, coppia: 1200, salvo: 1500, attesa: 1100, rivela: 3000, decisa: 2800 });
 
 /** Quanto dura sugli schermi il gesto del dito prima del volo: 0 se la carta era già alzata. last: view.last. */
 export const tempoDito = (last) => (last.mirato ? 0 : TEMPI.dito);

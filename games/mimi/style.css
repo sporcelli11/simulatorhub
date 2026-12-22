@@ -59,15 +59,19 @@
 .mm-scoppio.vista { visibility: hidden; }
 .mm-scoppio > .mm-era { width: 100%; display: flex; align-items: center; justify-content: center; opacity: 0; animation: mm-scoppio calc(var(--dur-etichetta) * .6) linear both; }
 @keyframes mm-scoppio { 0% { opacity: 0; transform: scale(.7); } 14% { opacity: 1; transform: scale(1.05); } 24% { transform: none; } 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .mm-scoppio > .mm-era { animation-name: mm-scoppio-fermo; } }
-@keyframes mm-scoppio-fermo { 0% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-
 /* la parola su un cartello di carta */
 .mm-era { display: inline-block; max-width: 100%; box-sizing: border-box; padding: .12em .45em .2em; border-radius: .22em; background: var(--crema-50); color: var(--inchiostro-900); box-shadow: 0 .1em .3em rgba(0, 0, 0, .35);
   font: var(--peso-titolo) 5.4rem/1.05 var(--font-titoli); font-synthesis: none; overflow-wrap: break-word; }
 .mm-era.mm-media { font-size: 4.4rem; }
 .mm-era.mm-lunga { font-size: 3.5rem; }
 .mm-era.mm-lunghissima { font-size: 2.8rem; }
+
+/* con meno movimento le animazioni non partono (tv.css): la parola indovinata resta ferma sotto il tempo, senza coprirlo */
+@media (prefers-reduced-motion: reduce) {
+  .mm-scoppio { position: static; justify-content: center; margin-top: .6rem; }
+  .mm-scoppio.vista { visibility: visible; }
+  .mm-scoppio > .mm-era { width: auto; opacity: 1; font-size: 2.4rem; }
+}
 
 /* «Che cos'era?»: il titolo, poi la parola che si scopre, e sotto quante ne ha fatte chi ha mimato */
 .mm-svelata { display: flex; flex-direction: column; align-items: center; gap: .55rem; max-width: 100%; min-width: 0; }
@@ -85,15 +89,26 @@
 .mm-prossimo-testo { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .mm-prossimo-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-titolo) 3.2rem/1.1 var(--font-titoli); font-synthesis: none; }
 .mm-per { display: inline-flex; align-items: center; gap: .35em; font: var(--peso-forte) var(--fs-4)/1.2 var(--font-testi); }
-.mm-con-era { gap: 1.1rem; }
+.mm-con-era { gap: .9rem; }
+/* «Mima Massimiliano» sta su una riga invece di finire in puntini */
+.mm-prossimo-nome.mm-nome-lungo { font-size: 2.2rem; }
 .mm-con-era .mm-prossimo .pedina.avatar { width: 3rem; height: 3rem; font-size: 1.5rem; }
 .mm-con-era .mm-prossimo-nome { font-size: 2.2rem; }
 .mm-con-era .mm-prossimo-testo { align-items: baseline; flex-direction: row; flex-wrap: wrap; column-gap: .7rem; }
 
+/* ognuno per sé la fila dei giocatori prende il basso: qui sopra bastano la parola, il conto e chi mima */
+.mm-soli .mm-con-era { gap: .8rem; }
+.mm-soli .mm-parole { display: none; }
+.mm-soli .mm-svelata { gap: .35rem; }
+.mm-soli .mm-svelata-titolo { font-size: 1.8rem; }
+.mm-soli .mm-svelata .mm-era { font-size: 3.4rem; }
+.mm-soli .mm-svelata .mm-era.mm-lunga, .mm-soli .mm-svelata .mm-era.mm-lunghissima { font-size: 2.6rem; }
+.mm-soli .mm-con-era .mm-prossimo { padding: .4rem 1.2rem .4rem .5rem; }
+
 /* ---- TV ---- */
 .tv.gioco-mimi .mm-chi { flex-wrap: nowrap; }
 .tv.gioco-mimi .mm-chi .chi-nome { font-size: var(--fs-3); }
-/* da 11 giocatori in su: due colonne e pedine più piccole, così dieci nomi a squadra stanno nel riquadro */
+/* da 9 giocatori in su: due colonne e pedine più piccole, così dieci nomi a squadra stanno nel riquadro */
 .tv.gioco-mimi .mm-membri.mm-tanti { gap: .35rem .5rem; width: 100%; }
 .tv.gioco-mimi .mm-tanti .mm-chi { gap: .25em; }
 .tv.gioco-mimi .mm-tanti .pedina.avatar { flex: none; width: 1.7rem; height: 1.7rem; font-size: .9rem; }
@@ -144,6 +159,7 @@
 .mm-fine.mm-ruba-dopo.poco + .mm-pulsanti .mm-passo { pointer-events: none; opacity: .4; }
 /* ognuno per sé: le pedine da toccare */
 .mm-pulsanti.mm-chi-dice { display: flex; flex-direction: column; gap: var(--spazio-1); }
+.mm-domanda { margin: var(--spazio-1) 0 0; font: var(--peso-titolo) var(--fs-6)/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
 .mm-chi-dice-titolo { margin: 0; font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
 .mm-pedine { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .mm-pedine.mm-p2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -191,16 +207,21 @@
 @media (min-width: 900px) and (min-height: 560px) {
   .tel.gioco-mimi:not(.essenziale) .tel-tavolo { flex: 1 1 0; }
   .tel.gioco-mimi:not(.essenziale) .tel-mano { flex: none; max-height: 62%; }
-  .tel.gioco-mimi:not(.essenziale) .mm { height: 100%; padding: 2rem var(--spazio-2) var(--spazio-1); align-items: stretch; }
-  .tel.gioco-mimi:not(.essenziale) .mm-soli { grid-template-rows: minmax(0, 1fr) auto; }
+  .tel.gioco-mimi:not(.essenziale) .mm { height: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); padding: 2rem var(--spazio-2) var(--spazio-1); align-items: stretch; }
+  .tel.gioco-mimi:not(.essenziale) .mm-soli { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .tel.gioco-mimi:not(.essenziale) .mm-palco { display: block; }
   .tel.gioco-mimi:not(.essenziale) .mm-stelle { display: flex; }
   .tel.gioco-mimi:not(.essenziale) .mm-stelle .ico { width: 1.5rem; height: 1.5rem; }
-  .tel.gioco-mimi:not(.essenziale) .mm-con-era { display: flex; }
+  .tel.gioco-mimi:not(.essenziale) .mm-soli .mm-stelle { display: none; }
+  .tel.gioco-mimi:not(.essenziale) .mm-con-era, .tel.gioco-mimi:not(.essenziale) .mm-seduto .mm-prossimo { display: flex; }
+  .tel.gioco-mimi:not(.essenziale) .mm-prossimo .pedina.avatar { width: 3rem; height: 3rem; font-size: 1.5rem; }
+  .tel.gioco-mimi:not(.essenziale) .mm-prossimo-nome { font-size: 1.75rem; }
+  .tel.gioco-mimi:not(.essenziale) .mm-per { font-size: var(--fs-3); }
   .tel.gioco-mimi:not(.essenziale) .mm-squadra { flex-direction: column; background: rgba(20, 9, 20, .74); color: var(--crema-50); }
   .tel.gioco-mimi:not(.essenziale) .mm-sq-nome { font-size: var(--fs-4); }
   .tel.gioco-mimi:not(.essenziale) .mm-punti { font-size: max(2.5rem, min(4.5rem, 9vh)); color: var(--oro-400); }
   .tel.gioco-mimi:not(.essenziale) .mm-tempo { font-size: max(3rem, min(7rem, 14vh)); color: var(--crema-50); }
+  .tel.gioco-mimi:not(.essenziale) .mm-soli .mm-tempo { font-size: max(2.25rem, min(6rem, 9vh)); }
   .tel.gioco-mimi:not(.essenziale) .mm-tempo.poco { color: #FF8A7A; }
   .tel.gioco-mimi:not(.essenziale) .mm-tempo.mm-fermo { padding: .1em .4em; background: rgba(20, 9, 20, .74); font-size: max(1.75rem, min(3rem, 6vh)); color: var(--crema-50); }
   .tel.gioco-mimi:not(.essenziale) .mm-gioc { background: rgba(20, 9, 20, .74); color: var(--crema-50); }

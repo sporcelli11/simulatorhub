@@ -198,3 +198,43 @@ tocca le regole e corregge anche il finale senza vincitori. Se si può fare un p
   https://www.bayequest.com/horse-racing-game-rules/ · https://drinkplayground.com/horse-race-drinking-game/ ·
   https://www.gamblingnerd.com/blog/how-to-play-horse-race-the-card-game/ (estratti; la carta che si gira e fa arretrare)
 - https://officialgamerules.org/game-rules/camel-up/ (estratto; solo per l'idea del tempo della scelta)
+
+## Realizzato (22/12/2026)
+
+**Che cosa c'è adesso**
+- **CAV-1, l'arrivo**: ogni arrivo è un fotogramma suo (`frames`, 3,2 secondi). Il cavallo passa il traguardo, le altre
+  corsie si spengono, in alto si legge «Vince Bastoni!» e chi l'aveva scelto; dopo viene il foglio della fine. Se nessuno
+  aveva scelto quel cavallo non ci sono coppa né nastro e si legge chi ci è andato più vicino.
+- **CAV-2, la TV**: quattro cavalli disegnati da zero (`games/cavadduzzu/cavalli.js`), tutti verso destra, diversi per
+  mantello, ornamento della testa, gualdrappa e seme. Una fila sola di 7 stazioni, quattro corsie alte uguali, al più
+  quattro segni per corsia anche in 20 (tre pedine e «+4»), una frase nuova a ogni carta. Le corsie portano `data-evita`.
+- **CAV-4, «Curri!»**: pulsante grande sul telefono. I tocchi si contano lì; parte al più una mossa per carta scoperta e
+  mai a meno di 2 secondi dalla precedente, con dentro il numero dei tocchi (da 1 a 9). Sulla TV si accende la folla dietro al
+  cavallo e saltano le pedine di chi tifa. Sotto il pulsante c'è scritto che il tifo non fa correre il cavallo.
+- **CAV-3, il palio**: opzione `corse` (1 o 3, base 1). Si sceglie a ogni corsa, 3-2-1-0 punti dichiarati «regola di
+  Desco», classifica di 6 secondi fra una corsa e l'altra, pari merito vincono insieme.
+- **CAV-5, le stazioni**: opzione `stazioni` (ferme o girate, base ferme), presentata come regola della corsa dei cavalli
+  internazionale. 10.000 corse simulate finiscono tutte senza rimescolare.
+- **Telefono**: i quattro cavalli da scegliere entrano interi a 360×640; con la TV accesa c'è una pista sola, la propria.
+- **Testi**: guida corretta (le carte escono da sole, chi non sceglie in 3 minuti riceve un cavallo a caso, palio,
+  stazioni, «Curri!»), giro di prova, durata nel catalogo da 5-10 a 2-5 minuti.
+- Il lampo dell'arena (`arene.css`, solo l'ippodromo) parte dopo il passaggio ed è più breve e meno forte.
+
+**Il peso di «Curri!» sul registro delle mosse** (200 partite simulate in 20, con tutti che tifano a ogni carta): da 1 KB
+a 15 KB per una corsa (al massimo 18), da 3 KB a 45 KB per il palio (al massimo 52). In 4 persone, a proporzione, circa un quinto.
+Pesa di più il resto: ogni tifo è un salvataggio del tavolo (conta nel limite giornaliero di Cloudflare) e un invio a
+tutti gli schermi. In 20, se tifano tutti a ogni carta, sono circa 410 salvataggi a corsa invece di circa 40.
+
+**Che cosa non è stato fatto, e perché**
+- CAV-6 (cambio di cavallo): respinta in `decisioni.md`.
+- I computer scelgono un cavallo ma non tifano.
+- I punti del palio non stanno nella barra del telefono (accorciavano il titolo a 360 px): si leggono nella scelta e
+  nella classifica.
+- La stessa frase può tornare due volte di fila solo se si girano due stazioni dello stesso seme una dopo l'altra.
+
+**Che cosa non è verificato**
+- Niente telefono, iPhone o TV veri, e nessuna partita intera nel browser: solo foto delle viste in Chromium e prove
+  automatiche. Il movimento (galoppo, folla, arrivo) non è stato visto in un filmato.
+- Con 20 persone vere che tifano insieme non è stato misurato il traffico.
+- Un «Curri!» toccato nell'istante in cui esce l'ultima carta può dare un avviso sul telefono (la corsa è finita).
+- Le fonti di §7 restano lette solo negli estratti.

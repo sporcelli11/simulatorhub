@@ -97,18 +97,19 @@ export const SCOPERTA_MAX = 4000;
 /** Il tempo per leggere com'è andata, prima che le carte si ridiano da sole. */
 export const LEGGI_MS = 7000;
 const GIRO_CARTE = 400;   // quanto dura il giro di una mano sulla TV (--dur-ampio)
+const FERMI = 400;        // un attimo per leggere l'ultimo punteggio, prima che il cuore si rompa
 /** In che ordine si scoprono le mani: chi ha fatto 31 per primo, poi il giro, chi ha bussato per ultimo. */
 export function ordineScoperta(order, knocker, chi = []){
   const primi = order.filter((p) => chi.includes(p));
   const ultimo = order.filter((p) => p === knocker && !chi.includes(p));
   return [...primi, ...order.filter((p) => !primi.includes(p) && !ultimo.includes(p)), ...ultimo];
 }
-/** Quando comincia a girarsi ognuna delle n mani (ms) e quando è finita l'ultima, che si fa aspettare un poco di più.
- *  Dopo un 31 il giro è svelto: si sa già com'è andata. giro: quanto dura il giro di una mano. */
-export function tempiScoperta(n, { giro = GIRO_CARTE, svelto = false } = {}){
-  const passo = Math.min(svelto ? 280 : 700, (SCOPERTA_MAX - giro) / Math.max(1, n - 0.4));
+/** Quando comincia a girarsi ognuna delle n mani (ms) e quando è finito tutto. L'ultima si fa aspettare un poco di più;
+ *  dopo un 31 il giro è svelto: si sa già com'è andata. */
+export function tempiScoperta(n, { svelto = false } = {}){
+  const passo = Math.min(svelto ? 280 : 700, (SCOPERTA_MAX - GIRO_CARTE - FERMI) / Math.max(1, n - 0.4));
   const ritardi = Array.from({ length: n }, (_, k) => Math.round(k === n - 1 && n > 1 ? (k + 0.6) * passo : k * passo));
-  return { ritardi, tot: (ritardi[n - 1] || 0) + giro };
+  return { ritardi, tot: (ritardi[n - 1] || 0) + GIRO_CARTE + FERMI };
 }
 
 const aliveSeats = (s) => s.lives.flatMap((l, i) => (l > 0 ? [i] : []));

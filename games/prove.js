@@ -5,6 +5,7 @@
 // Forma di un passo: apps/hub/src/prova.js. Prove: test/hub/prova.test.mjs (ogni giro fino in fondo, in node) e
 // tools/e2e/hub-prova.mjs (nel browser: ogni punto acceso c'è e si tocca).
 import { cardName, suitOf, rankOf, IT_SUIT_NAMES } from '../packages/engine/src/cards.js';
+import { nomeFigura, nomeInFrase } from './mercante-in-rete/figure.js';
 
 const altri = (st) => st.table.members.filter((m) => m.id !== st.me?.id);
 const nomeDi = (st, seat) => { const m = st.table.members.find((x) => x.seat === seat); return m?.id === st.me?.id ? 'tu' : m?.name || 'il computer'; };
@@ -155,12 +156,12 @@ const setteEMezzo = {
 const tombola = {
   posti: 4, seme: 'tombola-1',
   passi: [
-    { dice: 'Hai 2 cartelle. I numeri usciti si segnano da soli.', mostra: '.cartelle' },
+    { dice: 'Hai 2 cartelle. Quando esce un tuo numero, toccalo: ci cade sopra un fagiolo.', mostra: '.cartelle' },
     // i numeri escono da soli (rules.automatica, 20/12): nessuno preme «Estrai»
-    { dice: 'I numeri escono da soli, uno alla volta. Non devi toccare niente.', aspetta: (st) => st.view.last != null },
+    { dice: 'I numeri escono da soli, uno alla volta. Se te ne dimentichi uno, si segna da solo.', aspetta: (st) => st.view.last != null },
     { dice: (st) => `È uscito ${[1, 8, 11].includes(st.view.last) || (st.view.last >= 80 && st.view.last <= 89) ? 'l’' : 'il '}${st.view.last}.`, mostra: '.tb-ultimo' },
     { dice: 'Ne escono altri.', aspetta: (st) => (st.view.drawn?.length || 0) >= 3 },
-    { dice: 'I premi vanno in quest’ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutti i numeri della cartella.', mostra: '.tb-premi' },
+    { dice: 'I premi vanno in quest’ordine: ambo, terno, quaterna e cinquina con i numeri di una riga, poi tombola con tutta la cartella.', mostra: '.tb-in-palio' },
     { dice: 'Ogni premio va al primo che lo fa.', fine: true },
   ],
 };
@@ -215,16 +216,24 @@ const burraco = {
 // ---- Mercante in fiera: un'asta e una carta scoperta (senza computer: gli altri sono comparse) ----
 const mercante = {
   posti: 3, seme: 'mercante-1',
-  // le comparse fanno solo la prima offerta all'asta; non vendono e non comprano
-  altri: (vista, m) => (vista.lot && vista.lot.by == null ? m.find((a) => a.type === 'offri') || null : null),
+  // le comparse fanno la prima offerta all'asta; dopo la prima carta uscita una chiede una figura a chi impara (posto 0)
+  altri(vista, m){
+    if (vista.lot) return vista.lot.by == null ? m.find((a) => a.type === 'offri') || null : null;
+    const tua = vista.hands[0].find((c) => m.some((a) => a.type === 'chiedi' && a.card === c && a.price === 5));
+    return vista.drawn.length && vista.last?.type === 'estratta' && !vista.richieste.length && tua ? { type: 'chiedi', card: tua, price: 5 } : null;
+  },
   passi: [
     { dice: 'Queste sono le tue figure. Qui tutti vedono le figure di tutti.', mostra: '.tel-mano' },
     { dice: 'Sei il mercante. Metti all’asta la carta avanzata.', mossa: (st) => mosse(st, 'lotto')[0] || null, mostra: '[data-act="lotto:1"]' },
     { dice: 'Gli altri offrono gettoni.', aspetta: (st) => st.view.lot?.by != null || !st.view.lot },
-    { dice: (st) => `${Maiuscola(nomeDi(st, st.view.lot?.by))} offre ${st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`}: aggiudica la carta.`, mossa: (st) => mosse(st, 'aggiudica')[0] || null },
+    { dice: (st) => `${Maiuscola(nomeDi(st, st.view.lot?.by))} offre ${st.view.lot?.bid === 1 ? '1 gettone' : `${st.view.lot?.bid} gettoni`}. Offri di più.`, mossa: (st) => mosse(st, 'offri')[1] || null, mostra: (st, a) => `[data-act="offri:${a.amount}"]` },
+    // il martelletto lo batte il tavolo (22/12)
+    { dice: 'Il tavolo conta fino a tre. Se nessuno rilancia, la carta è tua.', aspetta: (st) => !st.view.lot },
     // dopo l'asta le carte escono da sole (rules.automatica, 20/12)
     { dice: 'Ora le carte del tuo mazzo escono da sole, una alla volta.', aspetta: (st) => st.view.last?.type === 'estratta' },
-    { dice: (st) => { const l = st.view.last; return l?.type === 'estratta' ? `È uscita la figura «${l.card}». ${l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.seat))} ${nomeDi(st, l.seat) === 'tu' ? 'la perdi' : 'la perde'}.`}` : 'Chi ha la figura uguale la perde.'; }, mostra: '.tel-tavolo' },
+    { dice: (st) => { const l = st.view.last; return l?.type === 'estratta' ? `È uscita la carta «${nomeFigura(l.card)}». ${l.seat == null ? 'Non l’aveva nessuno.' : `${Maiuscola(nomeDi(st, l.seat))} ${nomeDi(st, l.seat) === 'tu' ? 'la perdi' : 'la perde'}.`}` : 'Chi ha la figura uguale la perde.'; }, mostra: '.tel-tavolo' },
+    { dice: (st) => { const r = st.view.richieste[0]; return r ? `${Maiuscola(nomeDi(st, r.da))} ti offre ${r.price} gettoni per ${nomeInFrase(r.card)}. Se accetti, i gettoni sono tuoi.` : 'Gli altri possono offrirti gettoni per una tua figura.'; },
+      mossa: (st) => mosse(st, 'accetta')[0] || null, mostra: (st, a) => `[data-act="accetta:${a.card}:${a.da}:${a.price}"]` },
     { dice: 'Alla fine si scoprono le carte premio. Chi ha la figura uguale prende i gettoni. Vince chi ne ha di più.', fine: true },
   ],
 };
@@ -234,7 +243,8 @@ const asino = {
   posti: 3, seme: 'asino-1',
   passi: [
     { dice: 'Le coppie di carte uguali sono già scartate. Ti restano queste carte.', mostra: '.tel-mano' },
-    { dice: (st) => `Pesca una carta coperta da ${nomeDi(st, st.view.from)}. Se fa coppia con una delle tue, la scarti.`, mossa: (st) => mosse(st, 'pesca')[0] || null, mostra: '[data-act="pesca-0"]' },
+    { dice: (st) => `Tocca una carta coperta di ${nomeDi(st, st.view.from)}: si alza, e puoi ancora cambiare idea.`, mossa: (st) => mosse(st, 'punta')[0] || null, mostra: '[data-act="dito-0"]' },
+    { dice: 'Prendi la carta alzata. Se fa coppia con una delle tue, la scarti.', mossa: (st) => mosse(st, 'pesca').find((a) => a.pos === st.view.dito) || null, mostra: '[data-act="prendi"]' },
     { dice: 'Ora gli altri pescano, uno dopo l’altro.', aspetta: true },
     { dice: 'Chi finisce le carte è salvo. Chi resta con l’ultima, quella senza gemella, è l’asino.', fine: true },
   ],
@@ -330,16 +340,25 @@ const quiz = {
   ],
 };
 
-// ---- Nomi, cose, città: la prima parola ----
+// ---- Nomi, cose, città: una parola, la lettura, una contestazione ----
+const PAROLE_M = { 1: ['Maria', 'Mela', 'Milano'], 2: ['Melanzana', 'Mare', 'Messina'] };   // Zio Pino sbaglia apposta
 const nomiCoseCitta = {
-  posti: 3, seme: 'nomi-1',
-  altri: () => null,   // le comparse non scrivono: il giro si ferma prima della consegna
+  posti: 3, seme: 'nomi-7', opzioni: { categorie: 3 },   // con questo seme esce la M
+  // le parole a metà si salvano da sole mentre si scrive, e nella lettura c'è l'«Avanti» del gioco: nel giro non contano
+  zitte: ['scrivi', 'leggi'],
+  altri: (v, m, seat) => (v.phase === 'scrivi' && !v.consegnato[seat] ? { type: 'basta', parole: PAROLE_M[seat] } : m.find((a) => a.type === 'vota' && a.voto === 'togli') || null),
   passi: [
-    { dice: (st) => `È uscita la lettera ${st.view.lettera}. Serve una parola per ogni riga, tutte con la ${st.view.lettera}.` },
-    { dice: 'Scrivi un nome nella prima riga, poi tocca fuori.', mossa: (st) => mosse(st, 'scrivi')[0] || null, va: (a) => a.type === 'scrivi' && a.parole.some((x) => x),
-      esempio: (st) => ({ type: 'scrivi', parole: [`${st.view.lettera}runo`, '', '', '', ''] }), mostra: 'input[data-campo="0"]' },
-    { dice: 'Il primo che le ha scritte tutte tocca «Finito»: gli altri si fermano e consegnano.', mostra: '[data-act="finito"]' },
-    { dice: 'Poi confrontate le parole. Se più giocatori hanno scritto la stessa parola, ognuno prende metà dei punti.', fine: true },
+    { dice: 'Tra poco esce una lettera: tutte le tue parole cominciano con quella.', mostra: '.nc-campi' },
+    { dice: 'Ecco la lettera…', aspetta: (st) => st.view.phase === 'scrivi' },
+    { dice: (st) => `È uscita la ${st.view.lettera}. Scrivi un nome nella prima riga, poi tocca «Non so altro».`, mossa: (st) => mosse(st, 'basta')[0] || null,
+      va: (a) => a.type === 'basta' && /^m\p{L}/iu.test(a.parole[0].trim()), altra: 'Prima scrivi un nome con la M.',
+      esempio: () => ({ type: 'basta', parole: ['Marco', '', ''] }), mostra: ['input[data-campo="0"]', '[data-act="finito"]'] },
+    { dice: 'Ora scrivono gli altri. Chi riempie tutte le righe tocca «Finito», e gli altri hanno ancora 20 secondi.', aspetta: (st) => st.view.phase === 'confronto' && !st.view.titolo },
+    { dice: 'Si leggono le parole, una alla volta. In partita la lettura va avanti da sola.', aspetta: (st) => st.view.atto === 'contesta' },
+    { dice: 'Una parola che hai scritto solo tu vale 10 punti. Se l’ha scritta anche un altro ne vale 5.', mostra: '.nc-righe' },
+    { dice: '«Melanzana» non è un nome: tocca «Contesta».', mossa: (st) => mosse(st, 'contesta').find((a) => a.seat === 2 && a.con == null) || null, mostra: '[data-act="contesta:2"]' },
+    { dice: 'Votano tutti, tranne chi l’ha scritta.', aspetta: (st) => st.view.atto !== 'voto' },
+    { dice: 'Se la maggioranza è contraria, la parola non vale. Poi si passa alle altre categorie e a un’altra lettera. Vince chi ha più punti.', fine: true },
   ],
 };
 

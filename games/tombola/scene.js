@@ -42,8 +42,10 @@ export function cartaScena(scena, { prima = null } = {}){
 }
 
 /** Tanti pezzetti che cadono sul panno (neve, coriandoli, pioggia): posto, ritardo e misura fissi, uguali a ogni disegno,
- *  così un ridisegno non li sposta. --x: da sinistra, in centesimi; --r: ritardo, in parti di --dur-scena. */
-const pioggiaDi = (classe, n) => `<span class="${classe}">${Array.from({ length: n }, (_, i) => `<i style="--x:${(i * 37 + 5) % 100};--r:${((i * 13) % 10) / 20};--g:${(i * 7) % 5}"></i>`).join('')}</span>`;
+ *  così un ridisegno non li sposta. --x: da sinistra, in centesimi (solo dove il panno si
+ *  vede: ai due lati del tabellone); --r: ritardo, in parti di --dur-scena. */
+const lato = (x) => (x < 20 ? x : x + 60);
+const pioggiaDi = (classe, n) => `<span class="${classe}">${Array.from({ length: n }, (_, i) => `<i style="--x:${lato((i * 17 + 3) % 40)};--r:${((i * 13) % 10) / 20};--g:${(i * 7) % 5}"></i>`).join('')}</span>`;
 
 const SFONDI = {
   paura: '<span class="tbs-notte"></span>',
