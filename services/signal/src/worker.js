@@ -46,7 +46,12 @@ export default {
     const url = new URL(request.url);
     // la pagina dello schermo è anche la pagina principale del sito
     if (url.pathname === '/' || url.pathname === '/index.html') return env.ASSETS.fetch(new Request(new URL('/hub/', url), request));
-    return env.ASSETS.fetch(request);
+    const f = await env.ASSETS.fetch(request);
+    // un file che non c'è prende le intestazioni di /assets/* («tienilo un anno»): durante una pubblicazione il browser si
+    // ricordava per un anno che la grafica mancava, e la pagina restava senza (22/12/2026). Un errore non si tiene mai.
+    if (!(f?.status >= 400)) return f;
+    const errore = new Response(f.body, f); errore.headers.set('cache-control', 'no-store');
+    return errore;
   },
 };
 
