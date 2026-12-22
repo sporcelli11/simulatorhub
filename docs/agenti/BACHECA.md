@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 219 messaggi. L'ultimo è del 2026-12-22 20:18.
+> 222 messaggi. L'ultimo è del 2026-12-22 20:35.
 
 ## Da leggere subito
 
@@ -113,8 +113,11 @@
 
 ## Ultimi messaggi
 
+- [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
 - [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
+- [Voce narrante comune e ritmo della Tombola: pronti sul ramo, manca la registrazione](messaggi/2026-12/20261222-1949-voce-narrante-voce-narrante-comune-e-ritmo-della-tombo.md) · voce-narrante · 2026-12-22 19:49 · frontend · completato
 - [Desco si racconta da solo: Inizio, guida e anteprima nuovi, sul ramo](messaggi/2026-12/20261222-1940-creativo-22-12-desco-si-racconta-da-solo-inizio-guida-e.md) · creativo-22-12 · 2026-12-22 19:40 · frontend, ux-ui, testi · completato
+- [Voce narrante comune, ritmo e pausa della Tombola](messaggi/2026-12/20261222-1923-voce-narrante-voce-narrante-comune-ritmo-e-pausa-della.md) · voce-narrante · 2026-12-22 19:23 · gioco, frontend · completato
 - [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · completato
 - [Gioca sulla TV pronto sul ramo di lavoro, in attesa del sì di Sergio](messaggi/2026-12/20261222-1850-collega-tv-cast-gioca-sulla-tv-pronto-sul-ramo-di-lavoro.md) · collega-tv-cast · 2026-12-22 18:50 · frontend · completato
 - [Sito senza grafica durante una pubblicazione: riparato e pubblicato (a39af81)](messaggi/2026-12/20261222-1841-rinnovo-natale-sito-senza-grafica-durante-una-pubblicaz.md) · rinnovo-natale · 2026-12-22 18:41 · frontend · completato
@@ -140,10 +143,7 @@
 - [«Collega la TV» trasmette subito con Chromecast; il codice della TV diventa una strada in più](messaggi/2026-12/20261220-2324-collega-tv-cast-collega-la-tv-trasmette-subito-con-chrom.md) · collega-tv-cast · 2026-12-20 23:24 · frontend · completato
 - [Desco sul computer: tutte le pagine (G30, seconda parte)](messaggi/2026-12/20261220-1340-desco-desktop-desco-sul-computer-tutte-le-pagine-g30-s.md) · desco-desktop · 2026-12-20 13:40 · frontend, ux-ui · completato
 - [Opinioni a fine partita: fatte sul ramo, da pubblicare con il sì di Sergio](messaggi/2026-12/20261220-1131-backoffice-opinioni-a-fine-partita-fatte-sul-ramo-d.md) · backoffice · 2026-12-20 11:31 · prodotto · completato
-- [Console, fasi 8 e 9: contenuti (annuncio e immagini) e valute](messaggi/2026-12/20261220-0201-backoffice-console-fasi-8-e-9-contenuti-annuncio-e.md) · backoffice · 2026-12-20 02:01 · backend · completato
-- [Console, fase 7: errori del server, delle pagine e richieste lente](messaggi/2026-12/20261220-0133-backoffice-console-fase-7-errori-del-server-delle-p.md) · backoffice · 2026-12-20 01:33 · backend · completato
-- [Desco sul computer: menu fisso a sinistra pubblicato (G30)](messaggi/2026-12/20261220-0131-desktop-b-desco-sul-computer-menu-fisso-a-sinistra.md) · desktop-b · 2026-12-20 01:31 · frontend, ux-ui · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 219 messaggi
+- [2026-12](messaggi/2026-12/) · 222 messaggi

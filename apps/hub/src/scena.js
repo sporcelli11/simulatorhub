@@ -348,9 +348,11 @@ export function mostraScena(sc, radice, { ritmo = 1 } = {}){
  * è appena stata creata, i segni presenti si segnano come visti e basta; ridotta: al telefono con la TV, al più livello 2;
  * spazio: la partita (spazioScene: gioco e numero), perché le chiavi dei giochi ripartono a ogni partita; ritmo: il
  * fattore del ritmo del tavolo (2 con «calmo»: la scena resta il doppio).
+ * voce: riceve le scene appena apparse, anche quelle che aspettano in coda ([{ titolo, chiave }]): la voce narrante le dice
+ * (voce-tavolo.js).
  * → la scena mostrata, o null
  */
-export function dopoDisegno(radice, { nuova = false, ridotta = false, spazio = '', ritmo = 1 } = {}){
+export function dopoDisegno(radice, { nuova = false, ridotta = false, spazio = '', ritmo = 1, voce = null } = {}){
   // la partita è finita: la scena aperta e quelle in coda lasciano subito il posto al foglio del risultato
   const fine = !!radice.querySelector('.tv-fine, .tel.alla-fine');
   if (fine && !nuova){ coda = []; chiudiScena(); }
@@ -373,6 +375,7 @@ export function dopoDisegno(radice, { nuova = false, ridotta = false, spazio = '
     if (!k || viste.has(`${spazio}|${k}`)) continue;
     viste.add(`${spazio}|${k}`); nuovi.push(s);
   }
+  if (!nuova && nuovi.length) voce?.(nuovi.map((s) => ({ titolo: s.dataset.titolo || '', chiave: `${spazio}|${s.getAttribute('data-k')}` })));
   // a partita finita c'è il pannello del risultato (livello 4): nessuna scena gli passa sopra
   if (nuova || !nuovi.length || fine) return null;
   // dal più importante; a pari livello nell'ordine della pagina. Il primo si mostra, gli altri aspettano in coda.

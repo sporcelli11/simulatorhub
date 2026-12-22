@@ -19,3 +19,6 @@ Thumbs.db
 # copie di lavoro degli agenti (git worktree)
 .claude/worktrees/
 tools/qa/out/
+
+# una voce di prova montata per lavorare senza le registrazioni vere (tools/voce/monta.mjs)
+apps/public/voce/prova-*

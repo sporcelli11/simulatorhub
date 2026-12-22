@@ -38,6 +38,8 @@
 02-tavolo-prima-del-via#6aeea4c3,Tavolo · fogli e menu «⋯»,etichetta,Invita,,compare 4 volte
 02-tavolo-prima-del-via#e339736d,Tavolo · fogli e menu «⋯»,etichetta,Manda una reazione,,
 02-tavolo-prima-del-via#d2f669c6,Tavolo · fogli e menu «⋯»,nome,Reazioni sulla TV,,
+02-tavolo-prima-del-via#4ce4cf04,Tavolo · fogli e menu «⋯»,etichetta,Voce e ritmo,,compare 2 volte
+02-tavolo-prima-del-via#5cf4dba9,Tavolo · fogli e menu «⋯»,etichetta,Voce,,
 02-tavolo-prima-del-via#5e405946,Tavolo · fogli e menu «⋯»,etichetta,Ricollega la TV,,
 02-tavolo-prima-del-via#2f8b1f79,Tavolo · fogli e menu «⋯»,etichetta,Interrompi la partita,,
 02-tavolo-prima-del-via#3c0621d8,Tavolo · fogli e menu «⋯»,etichetta,Conferma la carta,,compare 3 volte
@@ -46,6 +48,7 @@
 02-tavolo-prima-del-via#20c8e5a2,Tavolo · fogli e menu «⋯»,etichetta,Il tuo mazzo,,
 02-tavolo-prima-del-via#f34c8fe8,Tavolo · fogli e menu «⋯»,frase,"Con un tocco giochi la carta, se hai una sola mossa possibile. Con due tocchi prima scegli la carta e poi la giochi.",,
 02-tavolo-prima-del-via#bbc920bb,Tavolo · fogli e menu «⋯»,nome,Suoni,,
+02-tavolo-prima-del-via#182b382b,Tavolo · fogli e menu «⋯»,nome,La voce da questo telefono,,
 02-tavolo-prima-del-via#5bc29aed,Tavolo · fogli e menu «⋯»,nome,Vibra al tuo turno,,
 02-tavolo-prima-del-via#a1731d73,Tavolo · fogli e menu «⋯»,etichetta,Il tavolo,,
 02-tavolo-prima-del-via#6e2b47ce,Tavolo · fogli e menu «⋯»,etichetta,Questo telefono,,compare 2 volte
@@ -142,6 +145,10 @@
 02-tavolo-prima-del-via#f2263d78,Tavolo prima del via · telefono,voce per lettore di schermo,{1} {2}. Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(b.label) · {2} = esc(b.nome) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#ffbef4bd,Tavolo prima del via · telefono,etichetta,Si gioca,,
 02-tavolo-prima-del-via#db243a36,Tavolo prima del via · telefono,voce per lettore di schermo,Si gioca: {1}. {2} Tocca per cambiare,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(reg.nome) · {2} = esc(reg.frase) | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#dfe1a7d9,Tavolo prima del via · telefono,voce per lettore di schermo,Un numero ogni {1}. Tocca per cambiare,,"Lascia {1}: il programma ci mette un valore. {1} = secondi(st.table.passo) | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#85784491,Tavolo prima del via · telefono,etichetta,Un numero ogni,,compare 2 volte
+02-tavolo-prima-del-via#a919cb0e,Tavolo prima del via · telefono,etichetta,Voce spenta,,
+02-tavolo-prima-del-via#3e6f3998,Tavolo prima del via · telefono,etichetta,Voce accesa,,
 02-tavolo-prima-del-via#2b3a4f83,Tavolo prima del via · telefono,etichetta,Ritmo,,
 02-tavolo-prima-del-via#5f363095,Tavolo prima del via · telefono,etichetta,Calmo,,
 02-tavolo-prima-del-via#0245c4e8,Tavolo prima del via · telefono,etichetta,Tempo per mossa,,

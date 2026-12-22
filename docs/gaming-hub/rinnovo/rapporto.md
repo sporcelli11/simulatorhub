@@ -42,7 +42,7 @@ per tutti: l'ultimo giro del Trentuno e la riga già pronta della Tombola. Le si
 
 ## E. Movimento ed effetti
 Presentazione, podio e coriandoli comuni; in ogni gioco i suoi momenti (sezioni «Realizzato»). Tutto è disegnato nel codice,
-senza librerie nuove, con «meno movimento» rispettato. Da fare: suoni sulla TV (PRD-28), li sceglie Sergio.
+senza librerie nuove, con «meno movimento» rispettato. Suoni e voce sulla TV (PRD-28): vedi `../narratore.md`.
 
 ## F. Piano editoriale
 Lo cura l'altro gruppo. Dopo la pubblicazione vanno rifatti i video di Tombola, Cavadduzzu e Cucù, che mostrano le schermate vecchie.

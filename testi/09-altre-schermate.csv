@@ -31,6 +31,28 @@
 09-altre-schermate#d33667ad,Altro · consenso,frase,Hai rifiutato le statistiche delle visite.,,
 09-altre-schermate#e04c26c1,Altro · consenso,frase,Non hai ancora scelto per le statistiche delle visite.,,
 09-altre-schermate#e5bcd99a,Altro · consenso,etichetta,Cambia la scelta,,
+09-altre-schermate#d7671191,Altro · foglio-voce,etichetta,secondo,,
+09-altre-schermate#ec2d0d06,Altro · foglio-voce,etichetta,secondi,,
+09-altre-schermate#371dbdcf,Altro · foglio-voce,etichetta,Poco,,
+09-altre-schermate#c82c13b2,Altro · foglio-voce,etichetta,Normale,,
+09-altre-schermate#5ee77b2c,Altro · foglio-voce,etichetta,Tanto,,
+09-altre-schermate#85784491,Altro · foglio-voce,etichetta,Un numero ogni,,compare 2 volte
+09-altre-schermate#5147db1c,Altro · foglio-voce,voce per lettore di schermo,Secondi tra un numero e l’altro,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#e3b78696,Altro · foglio-voce,voce per lettore di schermo,Un secondo in meno,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#232b4efb,Altro · foglio-voce,voce per lettore di schermo,Un secondo in più,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#dd1e9507,Altro · foglio-voce,frase,Con la voce accesa il numero dopo aspetta sempre che la chiamata sia finita.,,
+09-altre-schermate#e8830106,Altro · foglio-voce,etichetta,Riprendi,,
+09-altre-schermate#77b70c3e,Altro · foglio-voce,etichetta,Pausa,,
+09-altre-schermate#4ce4cf04,Altro · foglio-voce,etichetta,Voce e ritmo,,
+09-altre-schermate#5cf4dba9,Altro · foglio-voce,etichetta,Voce,,
+09-altre-schermate#fb5e1437,Altro · foglio-voce,nome,La voce chiama i numeri,,
+09-altre-schermate#ac08cc45,Altro · foglio-voce,nome,La voce racconta la partita,,
+09-altre-schermate#38fa585d,Altro · foglio-voce,etichetta,Ascolta,,
+09-altre-schermate#02a1da67,Altro · foglio-voce,etichetta,Quanto parla,,compare 3 volte
+09-altre-schermate#137a2d3a,Altro · foglio-voce,etichetta,Volume della voce,,
+09-altre-schermate#deab98e8,Altro · foglio-voce,frase,Poco: solo ciò che serve per giocare. Normale: anche i momenti importanti. Tanto: anche qualche battuta.,,
+09-altre-schermate#1cc851ec,Altro · foglio-voce,etichetta,Chi parla,,compare 2 volte
+09-altre-schermate#a3183bd5,Altro · foglio-voce,etichetta,Volume degli effetti,,
 09-altre-schermate#475fbfbf,Altro · guardia,etichetta,Tocca a te,,compare 2 volte
 09-altre-schermate#ace4488a,Altro · guardia,etichetta,Partita in corso,,
 09-altre-schermate#e432dc0d,Altro · guardia,etichetta,Torna al tavolo,,
@@ -314,3 +336,6 @@
 09-altre-schermate#f00f1ead,Altro · titoli,etichetta,{1} · Desco,,Lascia {1}: il programma ci mette un valore. {1} = PAGINE[r.view]
 09-altre-schermate#53848d73,Altro · tovaglie,etichetta,Tovaglia,,compare 3 volte
 09-altre-schermate#3efd4a8c,Altro · tovaglie,frase,"La vedono tutti, anche sulla TV.",,
+09-altre-schermate#6279886f,Altro · voce-tavolo,etichetta,prova,,
+09-altre-schermate#be4c8370,Altro · voce-tavolo,frase,Premi OK per sentire la voce,,
+09-altre-schermate#ca441efc,Altro · voce-tavolo,frase,Tocca lo schermo per sentire la voce,,

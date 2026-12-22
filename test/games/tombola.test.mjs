@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import tombola, { makeSeries, PRIZES, cardHits } from '../../games/tombola/rules.js';
+import { durataNumero, durataPremio, RESPIRO_MS, raccontaTombola } from '../../games/tombola/voce.js';
 import { createMatch, RuleError } from '../../packages/engine/src/match.js';
 import { createRng } from '../../packages/engine/src/rng.js';
 
@@ -159,7 +160,7 @@ test('tombola, vista: vicini sono proprio i posti che con un numero farebbero il
 });
 
 // ---- interfaccia: la regia della TV ----
-const { default: ui, annuncio } = await import('../../games/tombola/ui.js');
+const { default: ui } = await import('../../games/tombola/ui.js');
 const { testoVisibile } = await import('../../apps/hub/src/frasi.js');
 const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco'];
 const pad = (nums) => [...nums, 0, 0, 0, 0];
@@ -347,30 +348,19 @@ test('tombola, telefono: due o tre numeri si dicono, di più li mostrano le case
   assert.deepEqual(tombola.view(s, 0).attesi, [21, 31, 41]);
 });
 
-// ---- TOM-B e TOM-B2: la voce ----
-test('tombola, annuncio: la frase dell’ultimo numero, con la Smorfia, i nomi di casa, il padrone del numero e i premi', () => {
-  const dice = (n, options = {}, prima = null) => { let s = partita([n], options); if (prima) s = prima(s); return annuncio(vista(estrai(s))); };
-  assert.equal(annuncio(vista(partita([90]))), '', 'prima del primo numero niente');
-  assert.equal(dice(90), 'Novanta: la paura!');
-  assert.equal(dice(25), 'Venticinque: Natale!');
-  assert.equal(dice(90, { smorfia: 'numeri' }), 'Novanta!');
-  assert.equal(dice(62), 'Sessantadue!', 'un numero senza nome: solo il numero');
-  assert.equal(dice(90, {}, (s) => tombola.apply(s, 1, { type: 'casa', nomi: ['90 La suocera'] })), 'Novanta: La suocera!');
-  assert.equal(dice(90, { primaFigura: true }), 'La paura: novanta!');
-  assert.equal(dice(62, { primaFigura: true }), 'Sessantadue!');
-  assert.equal(dice(31, { smorfia: 'numeri' }, (s) => tombola.apply(s, 1, { type: 'numero', n: '31' })), 'Trentuno! Il numero di Bruno!');
-  const s = estrai(partita([1, 10], { smorfia: 'numeri' }), 2);
-  assert.equal(annuncio(vista(s)), 'Dieci! Ambo di Anna!');
-  assert.equal(ui.annuncio, annuncio);
-});
-
-test('tombola, annuncio con lo stato di prima: figura, numero e premio si dicono una volta sola, ognuno al suo momento', () => {
-  const p = estrai(partita([1, 10], { primaFigura: true })), n = estrai(p);
-  const fila = ui.frames(vista(p), vista(n)).map((x) => x.state);
-  let prima = vista(p);
-  const dette = [];
-  for (const st of [...fila, fila.at(-1)]){ dette.push(annuncio(st, prima)); prima = st; }
-  assert.deepEqual(dette, ['I fagioli!', 'I fagioli: dieci!', 'Ambo di Anna!', '']);
+// ---- TOM-B e TOM-B2: la voce (games/tombola/voce.js; la coda e il copione in test/hub/voce.test.mjs) ----
+test('tombola, voce: il numero, poi la figura; un premio si dice quando la TV lo mostra, una volta', () => {
+  const dette = (p, n, o) => { let prima = vista(p); return ui.frames(vista(p), vista(n)).map((x) => { const a = raccontaTombola(prima, x.state).map((y) => y.dice); prima = x.state; return a; }); };
+  const p = partita([90, 10]);
+  assert.deepEqual(dette(p, estrai(p)), [['n-90', 's-nap-90']]);
+  assert.deepEqual(dette(partita([90], { smorfia: 'numeri' }), estrai(partita([90], { smorfia: 'numeri' }))), [['n-90', null]]);
+  const casa = tombola.apply(p, 1, { type: 'casa', nomi: ['90 La suocera'] });
+  assert.deepEqual(dette(casa, estrai(casa)), [['n-90', null]], 'i nomi di casa si leggono, non si dicono');
+  const a = estrai(partita([1, 10]));
+  assert.deepEqual(dette(a, estrai(a)), [['n-10'], ['tb-ambo']], 'con un premio in arrivo niente figura');
+  // prima la figura: la voce dice la figura con il punto di domanda, poi il numero, poi il premio
+  const f = estrai(partita([1, 10], { primaFigura: true }));
+  assert.deepEqual(dette(f, estrai(f)), [['s-nap-10'], ['n-10'], ['tb-ambo']]);
 });
 
 test('tombola, prima la figura: per due secondi e mezzo il numero non è nella pagina, né sulla TV né sui telefoni', () => {
@@ -479,17 +469,31 @@ test('tombola, fotogrammi: la TV aspetta il grido al più 3 secondi, chi l’ha 
   assert.deepEqual(due.map((x) => [x.ms, x.state.view.prizes.length]), [[3000, 1], [2200, 2], [0, 3]]);
   assert.match(ui.table(due[1].state), /data-titolo="Terno!"/);
   assert.match(ui.table(due[2].state), /data-titolo="Quaterna!"/);
-  assert.equal(tombola.automatica(b).ms, 12000, 'il tempo basta per tutti e due');
+  assert.equal(tombola.automatica(b).ms, 13000, 'il tempo basta per tutti e due');
 });
 
-test('tombola, ritmo: 7 secondi, 9 quando a qualcuno manca un numero alla tombola, 10 dopo un premio, 4 in più con il caffè', () => {
-  const ms = (ordine, k, o) => tombola.automatica(estrai(partita(ordine, o), k)).ms;
+test('tombola, ritmo: 8 secondi di base, 2 in più quando a qualcuno manca un numero alla tombola, 3 dopo un premio, 4 con il caffè', () => {
+  const ms = (ordine, k, o, tavolo) => tombola.automatica(estrai(partita(ordine, o), k), tavolo).ms;
   assert.equal(tombola.automatica(partita([5])).ms, 4000);
-  assert.equal(ms([5], 1), 7000);
-  assert.equal(ms([1, 10], 2), 10000);
-  assert.equal(ms([42], 1), 11000);
-  assert.equal(ms([42], 1, { smorfia: 'numeri' }), 7000);
-  assert.equal(ms([1, 10, 20, 30, 40, 2, 11, 21, 31, 41, 3, 12, 22, 32], 14), 9000);
+  assert.equal(ms([5], 1), 8000);
+  assert.equal(ms([1, 10], 2), 11000);
+  assert.equal(ms([42], 1), 12000);
+  assert.equal(ms([42], 1, { smorfia: 'numeri' }), 8000);
+  const finale = [1, 10, 20, 30, 40, 2, 11, 21, 31, 41, 3, 12, 22, 32];
+  assert.equal(ms(finale, 14), 10000);
+  // i secondi scelti dal capotavola; sotto i 5 niente pause in più
+  for (const passo of [3, 5, 8, 10, 15, 20, 37]) assert.equal(ms([5], 1, {}, { passo }), passo * 1000);
+  assert.equal(ms([42], 1, {}, { passo: 3 }), 3000);
+  assert.equal(ms(finale, 14, {}, { passo: 3 }), 3000);
+});
+
+test('tombola, ritmo: con la voce accesa il numero dopo aspetta che la chiamata sia finita, a ogni velocità', () => {
+  for (let n = 1; n <= 90; n++) for (const passo of [3, 5]){
+    const s = estrai(partita([n])), con = tombola.automatica(s, { passo, audio: { voce: true } }).ms;
+    assert.ok(con >= durataNumero(n) + RESPIRO_MS && con >= passo * 1000, `${n} ogni ${passo}`);
+  }
+  const premio = estrai(partita([1, 10]), 2);
+  assert.ok(tombola.automatica(premio, { passo: 3, audio: { voce: true } }).ms >= 3000 + durataPremio('ambo'));
 });
 
 // ---- TOM-F1: il mio numero ----

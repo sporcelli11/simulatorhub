@@ -23,7 +23,9 @@ import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { deckPickerHTML, esc } from './cards.js';
 import { ICON } from './icons.js';
 import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML, tempoHTML } from './regole.js';
-import { conferma, silenzioso, suoni } from './store.js';
+import { conferma, silenzioso, suoni, voceQui } from './store.js';
+import { foglioVoceHTML, passoDelGioco } from './foglio-voce.js';
+import { haVoce } from '../../../games/voce-racconto.js';
 import { puoVibrare } from './turno.js';
 import { contoPronto } from './conto.js';
 import { locandina } from './locandine.js';
@@ -61,7 +63,7 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-collega', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-collega', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo', 'foglio-voce']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
@@ -150,6 +152,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
     code === CODICE_CASA || tavoloSolo(st) ? '' : voce('invita', 'condividi', 'Invita', `data-code="${code}"`),   // al tavolo di casa (senza rete) e a un tavolo da soli (G26) non si invita nessuno
     st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Manda una reazione') : '',
     capo ? interruttore({ act: 'reazioni-si', acceso: st.table.reazioni !== false, val: st.table.reazioni !== false ? 'no' : 'si', icona: ICON.reazione, nome: 'Reazioni sulla TV', classe: 'voce-reazioni' }) : '',
+    capo && haVoce(st.table.game) ? voce('foglio-voce', 'suono', passoDelGioco(st.table.game) ? 'Voce e ritmo' : 'Voce') : '',
     capo ? tovagliaHTML(st.table.tovaglia, oggi) : '',
     partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : '',
     st?.table.impronta && st.table.phase !== 'salotto' ? improntaHTML(st.table.impronta) : '',
@@ -161,6 +164,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div></fieldset>
       ${interruttore({ act: 'suoni', acceso: conSuoni, val: conSuoni ? 'no' : 'si', icona: ICON.suono, nome: 'Suoni', classe: 'voce-suoni' })}
+      ${st?.table.audio?.voce && haVoce(st.table.game) && !(st.table.tv > 0) ? interruttore({ act: 'voce-qui', acceso: voceQui(), val: voceQui() ? 'no' : 'si', icona: ICON.voce, nome: 'La voce da questo telefono', classe: 'voce-qui' }) : ''}
       ${vibra ? interruttore({ act: 'silenzioso', acceso: !zitto, val: zitto ? 'no' : 'si', icona: ICON.vibra, nome: 'Vibra al tuo turno', classe: 'voce-turno' }) : ''}
       ${voceSchermoInteroHTML('voce')}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>`;
@@ -175,6 +179,18 @@ export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tav
 /** Ridisegna il menu se è aperto (cambio di mazzo, di conferma, della TV). */
 export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu-tavolo'); if (d?.open){ const det = d.querySelector('details')?.open; d.innerHTML = menuTavoloHTML(ctx); if (det) d.querySelector('details').open = true; } }
 
+/** «Voce e ritmo» (foglio-voce.js): si ridisegna quando il tavolo cambia, tranne mentre si muove un cursore. */
+export function apriFoglioVoce({ st }){ if (!st?.me?.capo) return; const d = finestra('foglio-voce', 'foglio-voce'); d.innerHTML = foglioVoceHTML(st, chiudiX); apri(d); }
+function aggiornaFoglioVoce(st){
+  const d = document.getElementById('foglio-voce');
+  if (!d?.open || d.dataset.muove) return;
+  if (!st?.me?.capo) return chiudiPiano(d);
+  const html = foglioVoceHTML(st, chiudiX), ora = document.activeElement, k = d.contains(ora) ? [ora.dataset.act, ora.dataset.val, ora.dataset.volume] : null;
+  if (d.dataset.html === html) return;
+  d.innerHTML = html; d.dataset.html = html;
+  if (k) [...d.querySelectorAll('button, input')].find((x) => x.dataset.act === k[0] && x.dataset.val === k[1] && x.dataset.volume === k[2])?.focus({ preventScroll: true });
+}
+
 /** Il foglio di un traguardo (cammino.js, traguardoHTML): si apre da «Il tuo cammino». */
 export function apriTraguardo(html){ if (!html) return; const d = finestra('foglio-traguardo', 'foglio-traguardo'); d.innerHTML = `${chiudiX}${html}`; apri(d); }
 
@@ -184,7 +200,7 @@ export function apriTraguardo(html){ if (!html) return; const d = finestra('fogl
 // ordine delle schermate (09/12, redesign/15): «Le vostre regole» è una sezione con il titolo (si sceglie); sotto, il
 // testo delle regole (si legge), con i suoi titoli alla stessa misura
 const scelteHTML = (st) => sezioneHTML('regole-scelte', 'Le vostre regole',
-  `${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? `${tempoHTML(st.table.tempo || 0)}${sostitutoHTML(!!st.table.sostituto)}` : ''}`, { classe: 'regole-scelte' });
+  `${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${passoDelGioco(st.table.game) ? '' : ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? `${tempoHTML(st.table.tempo || 0)}${sostitutoHTML(!!st.table.sostituto)}` : ''}`, { classe: 'regole-scelte' });
 /** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). st: il tavolo,
  *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). prova: «Fai un giro di prova» nel foglio
  *  ('nuova': in un'altra scheda, così chi è seduto non lascia il tavolo; false: niente, sulla TV). */
@@ -414,6 +430,7 @@ export function aggiornaPrese(html){
 
 /** I fogli aperti seguono il tavolo: il livello del computer, le scelte delle regole del capotavola. */
 export function aggiornaFogli(ctx){
+  aggiornaFoglioVoce(ctx?.st);
   const st = ctx.st;
   if (!st) return;
   // il foglio dei controlli resta della sua partita: con la partita nuova si chiude

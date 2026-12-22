@@ -11,6 +11,7 @@ import { giocabili } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
 import { ICON } from './icons.js';
+import { passoDelGioco, passoDopo, secondi } from './foglio-voce.js';
 import { regoleRitoccate, rigaRegolamento, scelteBase, TEMPO_NOMI } from './regole.js';
 import { cartaGioco } from './menu.js';
 import { locandina, personaggio } from './locandine.js';
@@ -286,7 +287,13 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro: controChie
   const rigaModo = !reg ? '' : capo
     ? `<button type="button" class="voce-regola voce-modo" data-k="sr-regolamento" data-act="regolamento" data-val="${esc(reg.prossimo)}" aria-label="Si gioca: ${esc(reg.nome)}. ${esc(reg.frase)} Tocca per cambiare">${corpoModo}<span class="voce-segno" aria-hidden="true">${ICON.cambia}</span></button>`
     : `<p class="voce-regola voce-modo ferma" data-k="sr-regolamento">${corpoModo}</p>`;
-  const righeRegole = `${rigaModo}${base.map(voce).join('')}${rt ? `<p class="voce-regola ferma"><span class="voce-etichetta">Ritmo</span><span class="voce-valore">Calmo</span></p>` : ''}${st.table.tempo && GAMES[st.table.game]?.bot ? `<p class="voce-regola ferma"><span class="voce-etichetta">Tempo per mossa</span><span class="voce-valore">${TEMPO_NOMI[st.table.tempo] || ''}</span></p>` : ''}`;
+  // la Tombola: ogni quanti secondi esce un numero (un tocco passa al valore dopo) e la voce (foglio-voce.js)
+  const passo = g && passoDelGioco(g.id);
+  const righePasso = !passo ? '' : capo
+    ? `<button type="button" class="voce-regola" data-k="sr-passo" data-act="voce-passo" data-val="${passoDopo(passo, st.table.passo)}" aria-label="Un numero ogni ${secondi(st.table.passo)}. Tocca per cambiare"><span class="voce-etichetta">Un numero ogni</span><span class="voce-valore">${secondi(st.table.passo)}</span><span class="voce-segno" aria-hidden="true">${ICON.cambia}</span></button>
+      <button type="button" class="voce-regola" data-k="sr-voce" data-act="foglio-voce" aria-haspopup="dialog"><span class="voce-etichetta">Voce e ritmo</span><span class="voce-valore">${st.table.audio?.voce === false ? 'Voce spenta' : 'Voce accesa'}</span><span class="voce-segno" aria-hidden="true">${ICON.suono}</span></button>`
+    : `<p class="voce-regola ferma" data-k="sr-passo"><span class="voce-etichetta">Un numero ogni</span><span class="voce-valore">${secondi(st.table.passo)}</span></p>`;
+  const righeRegole = `${rigaModo}${base.map(voce).join('')}${righePasso}${rt ? `<p class="voce-regola ferma"><span class="voce-etichetta">Ritmo</span><span class="voce-valore">Calmo</span></p>` : ''}${st.table.tempo && GAMES[st.table.game]?.bot ? `<p class="voce-regola ferma"><span class="voce-etichetta">Tempo per mossa</span><span class="voce-valore">${TEMPO_NOMI[st.table.tempo] || ''}</span></p>` : ''}`;
   const legaBt = capo && (tondoLega || st.table.lega) ? `<button type="button" class="voce-regola" data-act="lega-tavolo"><span class="voce-etichetta">Lega</span><span class="voce-valore">${st.table.lega ? 'Sì' : 'Nessuna'}</span><span class="voce-segno" aria-hidden="true">${ICON.coppa}</span></button>` : '';
   const regole = !g ? '' : sezioneHTML('regole', 'Regole',
     `${righeRegole ? `<div class="scelte-rapide voci-regole" role="group" aria-label="La partita">${righeRegole}</div>` : ''}${lega}${legaBt}`,
