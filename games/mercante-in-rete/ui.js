@@ -211,11 +211,11 @@ function mercato(st, corto = false){
   const v = st.view, seat = st.me?.seat;
   const altri = siTratta(v) ? v.offers.filter((o) => o.seat !== seat) : [];
   if (!altri.length) return '';
-  return `<div class="mr-mercato${corto ? ' mr-corto' : ''}"><h3>Compra</h3><div class="mr-mie">${altri.map((o) => {
+  return `<div class="mr-mercato${corto ? ' mr-corto' : ''}"><h3>Compra</h3><div class="mr-mie"${corto ? ' data-scorre' : ''}>${altri.map((o) => {
     const dentro = `${figHTML(o.card)}<span class="mr-di">${pedina(st, o.seat)}</span>`;
     return (st.legal || []).some((a) => a.type === 'compra' && a.card === o.card)
-      ? `<button class="mr-mia mr-voce" type="button" data-act="compra:${o.card}:${o.price}" aria-label="${coinsText(o.price)}: compra ${nomeInFrase(o.card)} da ${who(st, o.seat)}">${dentro}<span class="mr-prezzo">${gett(o.price)}</span></button>`
-      : `<div class="mr-mia mr-voce" role="img" aria-label="${nomeFigura(o.card)}, di ${who(st, o.seat)}, ${coinsText(o.price)}: non ti bastano">${dentro}<span class="mr-prezzo mr-caro">${gett(o.price)}</span></div>`;
+      ? `<button class="mr-mia mr-voce" data-k="mr-m-${o.card}" type="button" data-act="compra:${o.card}:${o.price}" aria-label="${coinsText(o.price)}: compra ${nomeInFrase(o.card)} da ${who(st, o.seat)}">${dentro}<span class="mr-prezzo">${gett(o.price)}</span></button>`
+      : `<div class="mr-mia mr-voce" data-k="mr-m-${o.card}" role="img" aria-label="${nomeFigura(o.card)}, di ${who(st, o.seat)}, ${coinsText(o.price)}: non ti bastano">${dentro}<span class="mr-prezzo mr-caro">${gett(o.price)}</span></div>`;
   }).join('')}</div></div>`;
 }
 
@@ -337,8 +337,8 @@ export default {
       if (prezzi.length) sopra = `<div class="mr-vendi mr-chiedi"><p>${figHTML(scelta.card, { tag: 'span', extra: 'mr-piccola' })}<span>Quanto offri ${aChi(st, scelta.a)}?</span></p><div class="mr-pulsanti" role="group" aria-label="La tua offerta per ${nomeInFrase(scelta.card)}">${prezzi.map((a) => `<button class="btn mr-btn mr-btn-prezzo" type="button" data-act="chiedi:${a.card}:${a.price}" aria-label="Offri ${coinsText(a.price)}">${a.price}</button>`).join('')}</div></div>`;
       const una = ({ card, a }) => {
         const chi = `<span class="mr-di">${pedina(st, a)}</span>`;
-        return mossaDi(st, 'chiedi', card) ? `<button class="mr-mia mr-altrui${sel === card ? ' mr-scelta' : ''}" type="button" data-play="${card}" aria-pressed="${sel === card}" aria-label="${nomeFigura(card)}, di ${who(st, a)}: fai un’offerta">${figHTML(card)}${chi}</button>`
-          : `<div class="mr-mia mr-altrui mr-ferma-qui" role="img" aria-label="${nomeFigura(card)}, di ${who(st, a)}">${figHTML(card)}${chi}</div>`;
+        return mossaDi(st, 'chiedi', card) ? `<button class="mr-mia mr-altrui${sel === card ? ' mr-scelta' : ''}" data-k="mr-a-${card}" type="button" data-play="${card}" aria-pressed="${sel === card}" aria-label="${nomeFigura(card)}, di ${who(st, a)}: fai un’offerta">${figHTML(card)}${chi}</button>`
+          : `<div class="mr-mia mr-altrui mr-ferma-qui" data-k="mr-a-${card}" role="img" aria-label="${nomeFigura(card)}, di ${who(st, a)}">${figHTML(card)}${chi}</div>`;
       };
       dentro = `${mercato(st)}<div class="mr-mie">${altrui.filter((x) => !onSale(x.card)).map(una).join('')}</div>`;
     } else {
@@ -348,11 +348,11 @@ export default {
       const sell = prezzi.length ? `<div class="mr-vendi"><p>Vendi a</p><div class="mr-pulsanti" role="group" aria-label="Prezzo per ${nomeInFrase(mine)}">${prezzi.map((a) => `<button class="btn mr-btn mr-btn-prezzo" type="button" data-act="vendi:${mine}:${a.price}" aria-label="${coinsText(a.price)}">${a.price}</button>`).join('')}</div></div>` : '';
       // durante l'estrazione le carte in vendita stanno sul banco (si trascinano in mano o si toccano per ritirarle), le
       // altre in mano (si trascinano sul banco o si toccano per venderle); il prezzo sta sotto ogni carta
-      const live = v.hands[seat].filter((c) => !(tratta && onSale(c))).map((c) => (tratta ? `<button class="mr-mia ${sel === c ? 'mr-scelta' : ''}" type="button" data-play="${c}" aria-pressed="${sel === c}">${figHTML(c)}</button>` : `<div class="mr-mia">${figHTML(c)}</div>`)).join('');
+      const live = v.hands[seat].filter((c) => !(tratta && onSale(c))).map((c) => (tratta ? `<button class="mr-mia ${sel === c ? 'mr-scelta' : ''}" data-k="mr-c-${c}" type="button" data-play="${c}" aria-pressed="${sel === c}">${figHTML(c)}</button>` : `<div class="mr-mia">${figHTML(c)}</div>`)).join('');
       const banco = tratta && v.hands[seat].length ? `<div class="mr-banco" data-drop="${BANCO}">${v.hands[seat].filter(onSale).map((c) => {
         const o = onSale(c), togli = mossaDi(st, 'togli', c);
         const tag = `<span class="mr-cartellino">${gett(o.price)}</span>`;
-        return togli ? `<button class="mr-mia mr-vende" type="button" data-trascina="${c}" data-act="togli:${c}" aria-label="${nomeFigura(c)}, in vendita a ${coinsText(o.price)}: ritirala">${figHTML(c)}${tag}</button>`
+        return togli ? `<button class="mr-mia mr-vende" data-k="mr-v-${c}" type="button" data-trascina="${c}" data-act="togli:${c}" aria-label="${nomeFigura(c)}, in vendita a ${coinsText(o.price)}: ritirala">${figHTML(c)}${tag}</button>`
           : `<div class="mr-mia mr-vende" role="img" aria-label="${nomeFigura(c)}, in vendita a ${coinsText(o.price)}">${figHTML(c)}${tag}</div>`;
       }).join('') || '<span class="mr-banco-vuoto">Porta qui per vendere</span>'}</div>` : '';
       const gone = v.lost[seat].map((c) => `<div class="mr-mia mr-persa" role="img" aria-label="${nomeFigura(c)}: persa">${figHTML(c)}</div>`).join('');

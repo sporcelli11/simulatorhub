@@ -371,7 +371,10 @@
 .mr-mercato h3 { margin: 0 0 6px; font: var(--peso-titolo) var(--fs-4)/1.1 var(--font-titoli); font-synthesis: none; text-align: center; }
 /* sopra le tue carte lo scaffale è basso: cinque per riga, senza il nome (è nell'etichetta e nella scheda «Degli altri») */
 .mr-corto h3 { margin-bottom: 4px; font-size: var(--fs-3); }
-.mr-corto .mr-mie { --fw: 16.5vw; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* sopra le tue figure: una fila sola che scorre di lato, così le tue si vedono sempre anche con tante figure in vendita */
+.mr-corto .mr-mie { --fw: 16.5vw; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 17vw; justify-content: start; overflow-x: auto; margin-top: 0; padding: 8px 6px 4px 0; scrollbar-width: none; }
+.mr-corto .mr-mie::-webkit-scrollbar { display: none; }
+@media (min-width: 520px) { .mr-corto .mr-mie { --fw: 84px; grid-auto-columns: 92px; } }
 .mr-corto .mr-fig { height: calc(var(--fw) * .9); }
 .mr-corto .mr-fig .mr-fig-nome { display: none; }
 .mr-corto .mr-prezzo { min-height: 30px; }

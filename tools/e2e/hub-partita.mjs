@@ -260,7 +260,7 @@ function sovrapposti(tutti = false){
   const vis = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement){ const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false; } return true; };
   const clip = (el, r) => {
     let { left, top, right, bottom } = r;
-    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement){
+    for (let e = el; e && e !== document.body; e = e.parentElement){
       const cs = getComputedStyle(e);
       if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible'){ const q = e.getBoundingClientRect(); left = Math.max(left, q.left); top = Math.max(top, q.top); right = Math.min(right, q.right); bottom = Math.min(bottom, q.bottom); }
     }

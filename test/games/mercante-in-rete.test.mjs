@@ -783,6 +783,7 @@ test('mercante in fiera, telefono: vendere, comprare e fare un’offerta', () =>
   const h3 = ui.hand(stFor(m, 3));
   assert.match(h3, new RegExp(`data-act="compra:${mine}:5" aria-label="5 gettoni: compra [^"]+ da &lt;b&gt;Lella"`));
   assert.ok(h3.indexOf('<h3>Compra</h3>') < h3.indexOf(`data-play="${m.state().hands[3][0]}"`));
+  assert.match(h3, new RegExp(`data-k="mr-m-${mine}"`), 'ogni figura in vendita resta il suo pulsante quando l’elenco cambia');
   // il prezzo cambia mentre il dito parte: la mossa vecchia si manda e il tavolo dice il prezzo nuovo
   m.act(2, { type: 'togli', card: mine }); m.act(2, { type: 'vendi', card: mine, price: 8 });
   assert.deepEqual(ui.act(stFor(m, 3), `compra:${mine}:5`), { type: 'compra', card: mine, price: 5 });

@@ -273,7 +273,10 @@
 /* fino a nove posti chi ha la più bassa ha già la sua carta grande e accesa davanti a sé: al centro basta il nome, una
    seconda copia coprirebbe le carte dei vicini */
 .tel-tavolo .cu-p4 .cu-rischio-carte, .tel-tavolo .cu-p6 .cu-rischio-carte, .tel-tavolo .cu-p9 .cu-rischio-carte { display: none; }
-.tel-tavolo .cu-p9 { --cw-centro: 34px; }
+/* sul telefono in quattro e in otto le altre carte restano della loro misura; in sei, sui telefoni bassi, le due di lato
+   si toccherebbero e si fanno un po' più piccole, come sul computer */
+@media (max-width: 899px) { .tel-tavolo .cu-p4, .tel-tavolo .cu-p9 { --ritira: 0px; --ritira-x: 0px; --ritira-scala: 1; } }
+@media (max-width: 899px) and (min-height: 760px) { .tel-tavolo .cu-p6 { --ritira: 0px; --ritira-x: 0px; --ritira-scala: 1; } }
 .tel-tavolo .cu-p13 .cu-rischio-uno b, .tel-tavolo .cu-p16 .cu-rischio-uno b, .tel-tavolo .cu-p20 .cu-rischio-uno b { max-width: 5.5em; }
 /* chi perde lo dicono il centro e il cuore spezzato: «−1 vita» coprirebbe le carte vicine */
 .tel-tavolo .cu-perde .cu-stato .targhetta { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); opacity: 0; }

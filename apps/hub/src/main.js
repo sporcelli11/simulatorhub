@@ -1,3 +1,4 @@
+import { creaDito } from './dito.js';
 import './chiavi.js';   // per primo: le scelte salvate passano da desco.* a desco.*
 // Desco · app del Gaming Hub. Una sola pagina con tre volti: menu (#/, #/giochi, #/gioco/ID…), telefono al tavolo
 // (#/t/CODICE), TV come tavolo comune (#/tv/CODICE: la pagina che si trasmette). Le regole stanno sul tavolo
@@ -793,7 +794,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- eventi ----------
+const dito = creaDito();   // un pulsante che cambia mossa sotto il dito non si preme (dito.js)
+document.addEventListener('pointerdown', dito.giu, true);
 document.addEventListener('click', (e) => {
+  if (dito.cambiato(e) && shown) return;
   if (shown && gesti.tocco(e)) return;   // tocco su un punto d'arrivo acceso con le carte alzate
   const pl = e.target.closest('[data-play]');
   if (pl && shown && app.contains(pl)){
