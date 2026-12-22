@@ -2,7 +2,7 @@
 
 Richiesta di Sergio del 22/12/2026; decisione G33 in `docs/DECISIONI.md`. Chi non ha mai sentito parlare di Desco deve
 capire in pochi secondi che cos'è, come si collega alla TV, come si gioca con il telefono, quali giochi ci sono e perché
-provarlo. **Non ancora pubblicato: aspetta il sì di Sergio.**
+provarlo. **Pubblicato la sera stessa con il sì di Sergio.**
 
 ## Che cosa mancava
 

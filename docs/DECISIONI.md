@@ -684,7 +684,7 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Si dice prima che per aprire un tavolo con gli amici serve un account** (G26 non cambia): nel foglio «Con gli amici» e
   sotto i tre passi, solo a chi non è entrato.
 
-## G33 · 22/12/2026 · Desco si presenta da solo (fatto sul ramo, in attesa del sì di Sergio)
+## G33 · 22/12/2026 · Desco si presenta da solo (pubblicato il 22/12 con il sì di Sergio)
 
 - **Da dove viene**: Sergio, 22/12: «Desco deve sapersi raccontare da solo». Analisi, testi e ordine dell'Inizio:
   `docs/gaming-hub/presentazione.md`.
