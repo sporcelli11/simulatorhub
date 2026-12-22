@@ -76,10 +76,17 @@ npm run build && node tools/e2e/hub-voce.mjs           # TV e due telefoni veri 
 ```
 
 Una registrazione nuova va in una cartella con un numero nuovo (`casa-2`): i file si tengono in memoria per un anno.
-Oggi `STILE_REGISTRATO` è `null`: **le registrazioni non ci sono ancora** e parla la voce del dispositivo.
+**Fatto il 22/12/2026 (`casa-1`)**: la voce è «Leo», scelta da Sergio dopo i campioni (la stessa dei Reel), con Higgsfield,
+modello `elevenlabs_v4` con `dialogue`; circa 62 crediti in tutto. 420 battute, 5,6 MB, numeri fino a 2,7 secondi. Come
+rifarla spendendo poco: gruppi di 10-12 battute con la stessa regia, separate da `[long pause]` (un lavoro costa almeno
+0,23 crediti, quindi una battuta alla volta costa molto di più), poi si tagliano sui silenzi più lunghi e si trascrive ogni
+pezzo **da solo** (su un file lungo il trascrittore si ferma presto). Le battute uguali si registrano una volta.
+
+Se `STILE_REGISTRATO` è `null` parla la voce del dispositivo.
 
 ## 6. Che cosa è provato
 
-Con una voce provvisoria, in Chromium: ogni chiamata parte con il suo numero sullo schermo, nessuna si sovrappone a 3
-secondi, pausa e ripresa, impostazioni ricordate, voce spenta, audio bloccato, Scopa. **Non provato**: TV vere, Chromecast,
+Con la voce vera, in Chromium: ogni chiamata parte con il suo numero sullo schermo, nessuna si sovrappone a 3
+secondi, pausa e ripresa, impostazioni ricordate, voce spenta, audio bloccato, Scopa. Ogni battuta è stata trascritta in automatico e il
+volume misurato (tutte vicine a -16 LUFS). **Non provato**: il tono, che nessun agente può sentire (lo giudica Sergio); TV vere, Chromecast,
 AirPlay, iPhone, volume in una stanza, la voce del dispositivo sulle TV (molte non ne hanno una italiana).

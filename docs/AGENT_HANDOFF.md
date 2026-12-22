@@ -3240,6 +3240,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   richieste di Sergio del 22/12). Alla Tombola il capotavola sceglie ogni quanti secondi esce un numero (3-60, di solito 8),
   prima e durante la partita, e può mettere in pausa; il numero dopo aspetta la fine della chiamata. Narratore comune per
   26 giochi su 29, con foglio «Voce e ritmo» (secondi, voce, volume, «Ascolta», quanto parla, effetti). Tutto in
-  `docs/gaming-hub/narratore.md`, decisione G33. Prove: `npm test`, `tools/e2e/hub-voce.mjs` con una voce provvisoria.
-  Manca: la scelta della voce (Sergio, dai campioni) e le 420 registrazioni; fino ad allora parla la voce del dispositivo.
+  `docs/gaming-hub/narratore.md`, decisione G33. Prove: `npm test`, `tools/e2e/hub-voce.mjs` con la voce vera.
+  La voce è «Leo», scelta da Sergio: 420 battute in `apps/public/voce/casa-1/` (circa 62 crediti Higgsfield), parole
+  controllate con la trascrizione. Manca: il sì di Sergio per pubblicare e il suo orecchio sul tono.
   Non provati: TV vere, Chromecast, AirPlay, iPhone.

@@ -693,4 +693,5 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Battute registrate prima**, sul nostro sito: nessun servizio esterno durante la partita.
 - **Il numero dopo aspetta la voce**, e il tempo resta del tavolo (G31). Alla Tombola di solito esce un numero ogni 8
   secondi.
-- **Aperto**: quale voce, la sceglie Sergio sentendo i campioni; prima di allora parla quella del dispositivo.
+- **La voce è «Leo»** (scelta di Sergio del 22/12 dopo i campioni): 420 battute registrate, `apps/public/voce/casa-1/`.
+- **Aperto**: il sì di Sergio per pubblicare.
