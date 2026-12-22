@@ -46,6 +46,9 @@ export function strisciaTV(r, st){
 /** G14: il tondo delle reazioni rapide, in alto a destra (apre il foglio con facce e frasi pronte). */
 export const PULSANTE_REAZIONI = `<button class="tel-menu tel-reazioni" type="button" data-act="reazioni" aria-label="Manda una reazione" aria-haspopup="dialog">${ICON.reazione}</button>`;
 
+/** Pausa e Riprendi per il capotavola, nella barra: i numeri della Tombola escono da soli (table.js, «pausa»). */
+const pausaTondo = (fermo) => `<button class="tel-menu tel-pausa${fermo ? ' fermo' : ''}" type="button" data-act="voce-pausa" data-val="${fermo ? 'no' : 'si'}" aria-label="${fermo ? 'Riprendi i numeri' : 'Metti in pausa i numeri'}">${fermo ? ICON.gioca : ICON.pausa}</button>`;
+
 /** Il tondo della TV (richiesta dell'utente del 14/12, dopo la prova con il Chromecast): con la TV collegata, in alto a
  *  destra, apre il foglio «La TV» (menu-tavolo.js, foglioTvHTML): «Torna alla scelta del gioco» per il capotavola,
  *  «Scollega la TV» per il telefono che la trasmette. Si vede solo dove c'è qualcosa da fare. */
@@ -237,10 +240,10 @@ export function phoneGameHTML(r, st, ui, sel, { bars = '', striscia = strisciaTV
   return `<div class="tel gioco-${st.table.game}${air ? ' con-tv' : ''}${over ? ' alla-fine' : ''}${corta ? ' fine-corta' : ''}${ess ? ' essenziale' : ''}${compatto(st, ui) ? ' compatto' : ''}${postiAperti() ? ' posti-aperti' : ''}${idA ? ` con-arena con-arena-${idA}` : ''}">${ar}${bars}
     <header class="tel-barra">
       <button class="tel-menu" type="button" data-act="menu-tavolo" aria-label="Menu del tavolo ${r.code}" aria-haspopup="dialog">${ICON.altro}</button>
-      <span class="tel-gioco${g.name.length > 12 ? ' lungo' : ''}">${g.name}</span>${!over && seduto && !ess && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}${tondoTv(r, st)}
+      <span class="tel-gioco${g.name.length > 12 ? ' lungo' : ''}">${g.name}</span>${!over && seduto && !ess && ui.conti ? `<span class="tel-conti">${ui.conti(st)}</span>` : ''}${st.me && st.table.reazioni !== false && (st.table.members || []).filter((m) => !m.bot).length > 1 ? PULSANTE_REAZIONI : ''}${!over && st.me?.capo && st.table.passo ? pausaTondo(st.table.fermo) : ''}${tondoTv(r, st)}
     </header>
     <section class="tel-tavolo" aria-label="Il tavolo">${sigillo}${ui.table(st, seduto ? sel : null)}</section>${over || !tempoMossa(st) ? '' : `<div class="tempo-riga">${tempoMossa(st)}</div>`}
-    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${chipUltimaPresa(st)}${st.table.aspetta ? PULSANTE_CONTINUA : ''}${ui.hand(st, sel)}</section>`
+    ${over ? fine : seduto ? `<section class="tel-mano cassetto" aria-label="Le tue carte">${striscia}${st.table.fermo ? `<p class="tel-fermo" role="status">${ICON.pausa}<span>I numeri sono in pausa</span></p>` : ''}${chipUltimaPresa(st)}${st.table.aspetta ? PULSANTE_CONTINUA : ''}${ui.hand(st, sel)}</section>`
       : `<section class="tel-mano cassetto" aria-label="La partita">${striscia}${momento(GUARDI)}<div class="barra-azioni">${prese ? PULSANTE_PRESE : ''}</div></section>`}
   </div>`;
 }

@@ -3274,3 +3274,12 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   (`anteprime/desco.jpg`). Corretta la barra in alto che a 390 e 360 px usciva dallo schermo (anche sul sito pubblicato). Strumento nuovo:
   `tools/e2e/foto-racconto.mjs`. Prove: `npm test`, `sito.mjs`, `hub-account.mjs` verdi. **Pubblicato il 22/12 sera con il sì di Sergio.** Non
   verificato: telefoni e TV veri, una persona che non conosce Desco. Da fare: la guida dal menu «⋯» del tavolo.
+
+- Passo 160 (22/12 sera, pubblicato con il sì di Sergio). **Voce narrante e ritmo della Tombola** (due
+  richieste di Sergio del 22/12). Alla Tombola il capotavola sceglie ogni quanti secondi esce un numero (3-60, di solito 8),
+  prima e durante la partita, e può mettere in pausa; il numero dopo aspetta la fine della chiamata. Narratore comune per
+  26 giochi su 29, con foglio «Voce e ritmo» (secondi, voce, volume, «Ascolta», quanto parla, effetti). Tutto in
+  `docs/gaming-hub/narratore.md`, decisione G34. Prove: `npm test`, `tools/e2e/hub-voce.mjs` con la voce vera.
+  La voce è «Leo», scelta da Sergio: 420 battute in `apps/public/voce/casa-1/` (circa 62 crediti Higgsfield), parole
+  controllate con la trascrizione; filmato e audio mandati a Sergio prima del suo sì.
+  Non provati: TV vere, Chromecast, AirPlay, iPhone.

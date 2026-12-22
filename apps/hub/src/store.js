@@ -4,6 +4,7 @@
 //     e desco.sigillo (mazzo sigillato: per ogni impronta del via il proprio numero e le carte avute; controlla.js)
 //   localStorage (ricordo): desco.conferma ('uno' | 'due'), desco.silenzioso ('1': niente vibrazione quando tocca
 //     a te, turno.js), desco.intro, desco.giocato.<id>, desco.aiuto.*,
+//     desco.audio, desco.passo.<gioco> (voce, volumi e secondi scelti dal capotavola: voce-tavolo.js), desco.voce-qui,
 //     desco.tavoli (ultimi tavoli aperti, per «Torna al tavolo»), desco.computer.<id> (posti, livello, regole)
 //   (net.js e cards.js tengono le loro: desco.chiave, desco.nome, desco.animale e desco.colore (G14), desco.seduto.<CODICE>, desco.mazzo, desco.indici)
 //   (conto.js, G26: desco.dopo-accesso in localStorage, il tavolo da aprire dopo l'entrata, 30 minuti; desco.oauth in
@@ -73,7 +74,11 @@ export const setConferma = (v) => ricordo.set('desco.conferma', v === 'due' ? 'd
 /** I suoni (suoni.js): spenti di base, si accendono dal menu «⋯». */
 export const suoni = () => ricordo.get('desco.suoni') === 'si';
 export const setSuoni = (v) => ricordo.set('desco.suoni', v ? 'si' : 'no');
-/** La voce dei numeri della Tombola sulla TV: accesa di base. */
+/** La voce narrante su questo schermo quando è la TV: accesa di base ('no' la spegne solo qui; al tavolo la sceglie il
+ *  capotavola, voce-tavolo.js). */
 export const voce = () => ricordo.get('desco.voce') !== 'no';
+/** La voce narrante da questo telefono, quando il tavolo non è su una TV (menu «⋯»): spenta di base. */
+export const voceQui = () => ricordo.get('desco.voce-qui') === 'si';
+export const setVoceQui = (v) => ricordo.set('desco.voce-qui', v ? 'si' : 'no');
 export const silenzioso = () => ricordo.get('desco.silenzioso') === '1';
 export const setSilenzioso = (v) => ricordo.set('desco.silenzioso', v ? '1' : null);

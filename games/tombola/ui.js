@@ -54,29 +54,6 @@ function chiamata(st){
   return st.table.options?.primaFigura ? `${x.dial}: ${num.toLowerCase()}!` : `${num}: ${x.casa ? x.dial : minuscola(x.dial)}!`;
 }
 
-/**
- * La frase che la TV legge ad alta voce (la voce di sistema parla italiano, quindi il nome italiano): «Novanta: la paura!»,
- * «Ventidue: Zio Peppe!», «Sei!», e poi chi l'aveva scelto e i premi: «Il numero di Anna! Ambo di Bruno!». Con «Prima la
- * figura»: «La paura!» quando si vede la figura, «La paura: novanta!» quando compare il numero.
- * prima (facoltativo): lo stato mostrato prima; allora si dice solo ciò che è nuovo ('' se non c'è niente), così il
- * premio, che arriva qualche secondo dopo il numero, si legge da solo.
- */
-export function annuncio(st, prima = null){
-  const v = st?.view, p = prima?.view ?? null;
-  if (!v?.drawn) return '';
-  if (v.indovina != null) return p?.indovina === v.indovina ? '' : `${maiuscola(nomeDi(st, v.indovina)?.it || '')}!`;
-  if (v.last == null) return '';
-  const parti = [];
-  if (!p || p.drawn.length !== v.drawn.length){
-    const x = nomeDi(st, v.last), num = inLettere(v.last), figuraPrima = st.table?.options?.primaFigura;
-    parti.push(!x ? `${num}!` : figuraPrima ? `${maiuscola(x.it)}: ${num.toLowerCase()}!` : `${num}: ${x.it}!`);
-    const padroni = padroniDi(v, v.last);
-    if (padroni.length) parti.push(`Il numero di ${nomi(st, padroni)}!`);
-  }
-  for (const x of v.prizes) if (x.draw === v.drawn.length && !p?.prizes.some((y) => y.prize === x.prize)) parti.push(`${PRIZE_NAMES[x.prize]} di ${nomi(st, seatsOf(x))}!`);
-  return parti.join(' ');
-}
-
 /** La carta sotto il numero: la figura con il nome nel dialetto e in italiano; se il numero non ha nome, il numero in
  *  lettere. Sempre nello stesso posto e della stessa misura, così lo sguardo sa dove andare. Entra una volta. */
 function cartaFigura(st){
@@ -188,7 +165,6 @@ function fotogrammi(prev, next){
 }
 
 export default {
-  annuncio,
   frames: fotogrammi,
 
   /** Sulla TV della Tombola non c'è la frase del momento (Sergio, 19/12: «queste info non devi mostrarle»): il numero lo

@@ -28,6 +28,7 @@ import { shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
 import { nomeOffensivo } from '../../packages/giocatore/src/nomi.js';
 import { nomeNumero } from './smorfie.js';
+import { durataNumero, durataPremio, RESPIRO_MS } from './voce.js';
 
 // SMORFIA DI CASA (docs/gaming-hub/ricerca/tombole-regionali.md §3.6): non è una regola. Ogni famiglia ha i suoi nomi
 // per qualche numero («il 22 è zio Peppe»): chiunque sia al tavolo li scrive durante la partita (mossa libera 'casa',
@@ -207,16 +208,26 @@ export default {
       help: 'Sì: sulla stessa riga puoi fare ambo, poi terno, poi quaterna. No: dopo un premio, il premio successivo va fatto su un’altra riga.' },
   },
 
-  /** I numeri escono da soli (richiesta di Sergio del 20/12/2026: chi tiene il banco non preme «Estrai»): uno ogni 7
-   *  secondi, il primo dopo 4. Dopo un premio 10 (la TV aspetta il grido e lo festeggia), 2 in più per ogni altro premio
-   *  fatto con lo stesso numero. Se si gioca per la tombola e a qualcuno manca un numero, 9: la stanza trattiene il fiato.
-   *  Con il caffè (42) 4 in più: è la pausa caffè. Con il ritmo «calmo» il doppio (table.js). */
-  automatica(s){
+  /** Ogni quanti secondi esce un numero: lo sceglie il capotavola, prima della partita o mentre si gioca (richiesta di
+   *  Sergio del 22/12/2026; messaggio «passo» di table.js). Nella Tombola vale questo e non il ritmo «calmo». */
+  passo: Object.freeze({ base: 8, min: 3, max: 60, scelte: Object.freeze([3, 5, 8, 10, 15, 20]) }),
+  /** I numeri escono da soli (richiesta di Sergio del 20/12/2026: chi tiene il banco non preme «Estrai»): il primo dopo 4
+   *  secondi, poi uno ogni `passo`. Dopo un premio 3 in più (la TV aspetta il grido e lo festeggia), 2 in più per ogni
+   *  altro premio fatto con lo stesso numero. Da 5 secondi in su la stanza ha i suoi tempi: 2 in più se si gioca per la
+   *  tombola e a qualcuno manca un numero, 4 con il caffè (42). Con la voce accesa il numero dopo non esce mai prima che
+   *  la chiamata sia finita (voce.js), anche se i secondi scelti sono meno. passo e audio li dà il tavolo (table.js). */
+  automatica(s, { passo = 8, audio = null } = {}){
     if (s.phase !== 'play') return null;
-    const premi = s.drawnCount ? s.prizes.filter((p) => p.draw === s.drawnCount).length : 0;
-    const finale = () => inPalio(s) === 'tombola' && viciniAl(s, 'tombola', usciti(s)).length > 0;
-    const ms = !s.drawnCount ? 4000 : premi ? 10000 + 2000 * (premi - 1) : (finale() ? 9000 : 7000) + (figuraUltimo(s)?.fig === 'caffe' ? 4000 : 0);
-    return { seat: s.banco, action: { type: 'estrai' }, ms };
+    const estrai = { seat: s.banco, action: { type: 'estrai' } };
+    if (!s.drawnCount) return { ...estrai, ms: 4000 };
+    const premi = s.prizes.filter((p) => p.draw === s.drawnCount), voce = audio?.voce ? durataNumero(s.bag[s.drawnCount - 1]) : 0;
+    if (premi.length){
+      const festa = Math.max(GRIDO_MS, voce) + premi.reduce((t, p) => t + Math.max(PREMIO_MS, audio?.voce ? durataPremio(p.prize) + RESPIRO_MS : 0), 0);
+      return { ...estrai, ms: Math.max(passo * 1000 + 3000 + 2000 * (premi.length - 1), festa + RESPIRO_MS) };
+    }
+    const finale = passo >= 5 && inPalio(s) === 'tombola' && viciniAl(s, 'tombola', usciti(s)).length > 0;
+    const caffe = passo >= 5 && figuraUltimo(s)?.fig === 'caffe';
+    return { ...estrai, ms: Math.max(passo * 1000 + (finale ? 2000 : 0) + (caffe ? 4000 : 0), voce ? voce + RESPIRO_MS : 0) };
   },
   /** «Prima la figura, poi il numero»: il tempo della figura non toglie niente all'attesa del numero dopo. */
   pausa: (s) => (s.phase === 'play' && s.options.primaFigura && figuraUltimo(s) ? FIGURA_MS : 0),

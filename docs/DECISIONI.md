@@ -696,3 +696,14 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   catalogo.
 - **Schermate vere, persone disegnate**: ogni telefono mostra la schermata di chi lo tiene. Niente fotografie finte.
 - **La guida è una sola** (`#/come`, `desco.games/guida`) e i nomi dei pulsanti che cita sono controllati da una prova.
+
+## G34 · 22/12/2026 · La voce narrante (pubblicata il 22/12 con il sì di Sergio)
+
+- **Da dove viene**: due richieste di Sergio del 22/12 (Tombola con voce e secondi a scelta; narratore per tutti i giochi
+  dove serve davvero). Tutto in `docs/gaming-hub/narratore.md`.
+- **Un narratore solo per tutti i giochi**, che riceve ciò che succede e decide che cosa dire; nessun gioco suona da sé.
+- **Parla la TV e poco**: i turni non si annunciano, si chiama solo chi tarda. Tre livelli scelti dal capotavola.
+- **Battute registrate prima**, sul nostro sito: nessun servizio esterno durante la partita.
+- **Il numero dopo aspetta la voce**, e il tempo resta del tavolo (G31). Alla Tombola di solito esce un numero ogni 8
+  secondi.
+- **La voce è «Leo»** (scelta di Sergio del 22/12 dopo i campioni): 420 battute registrate, `apps/public/voce/casa-1/`.

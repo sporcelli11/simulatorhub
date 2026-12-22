@@ -8,6 +8,7 @@
 //   livello { id, level } (il livello di un computer seduto, nel salotto) ·
 //   via · mossa { action } · ancora · salotto · esci · lascia (esce davvero dalla partita in corso) · lega { code } (code null: il tavolo non gioca più per la lega) ·
 //   coppie { coppie: [[id, id], [id, id]] } · conferma-posto { id, si } · ritmo { ritmo: 'normale' | 'calmo' } · continua {} (con «calmo», dopo una presa); da un
+//   passo { passo } (secondi tra due numeri della Tombola) · pausa { si } · audio { audio } · prova-voce {} (voce narrante) ·
 //   sostituto { si } (computer al posto di chi manca) · tempo { tempo: 0 | 30 | 60 } (secondi per mossa) · da un
 //   telefono che non è al tavolo, durante la partita: posto { id, key, name } (chiede il posto scollegato id) · codice
 //   { codice, key } (il codice del posto) · collega-tv { schermo } (il capotavola abbina la TV con il suo codice di 4 lettere)
@@ -81,13 +82,16 @@ import { hashOspite, giornoDi, giocoSfida, semeSfida, LIVELLO_SFIDA } from '../.
 import { TOVAGLIE, tovagliaDisponibile, tovagliaDelTavolo } from '../../../packages/giocatore/src/tovaglie.js';
 import { animaleValido, coloreValido, coloreLibero } from '../../../packages/giocatore/src/avatar.js';
 import { nomeOffensivo } from '../../../packages/giocatore/src/nomi.js';
+import { audioDelTavolo, unisciAudio } from '../../../packages/narratore/src/impostazioni.js';
 import { reazioneValida, REAZIONE_MS, REAZIONE_OGNI_MS } from '../../../packages/giocatore/src/reazioni.js';
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000,
   numeriMs: 1500, dopoPausaMs: 500, collegaTentativi: 10, attesaMs: 3 * 60 * 1000, attesaVistaMs: 60 * 1000,
   // nessun telefono collegato: ogni quanto riguarda un gioco con la mossa da sola, e quanto aspetta quando torna qualcuno
-  nessunoMs: 10 * 60 * 1000, ripresaMs: 3000 });
+  nessunoMs: 10 * 60 * 1000, ripresaMs: 3000,
+  // un cambio del tempo tra i numeri non ne fa uscire uno di colpo; una prova della voce per volta
+  ritoccoMs: 1000, provaVoceMs: 1500 });
 /** L'attesa lunga (richiesta di Sergio del 20/12/2026: «dopo circa 3 minuti di assenza intervenga in autonomia»): nei
  *  giochi con il computer, anche senza tempo per mossa, se chi deve giocare non fa niente per TABLE_LIMITS.attesaMs il
  *  computer fa UNA mossa al suo posto, come con il tempo per mossa. Il conto alla rovescia si vede solo nell'ultimo
@@ -102,7 +106,15 @@ export const RITMI = Object.freeze({ normale: 1, calmo: 2 });
  *  preciso (non nelle fasi in cui giocano tutti insieme): scaduto il tempo il computer fa UNA mossa al posto di chi
  *  doveva giocare, che resta al suo posto e gioca il turno dopo. Con il ritmo «calmo» il tempo raddoppia. */
 export const TEMPI_MOSSA = Object.freeze([0, 30, 60]);
-const fattoreDi = (t) => RITMI[t.ritmo] || 1;
+/** Nei giochi in cui il capotavola sceglie ogni quanti secondi il tavolo fa la sua mossa (rules.passo: la Tombola), quei
+ *  secondi sono quelli: il ritmo «calmo» lì non vale, altrimenti chi sceglie 10 secondi ne aspetterebbe 20. */
+const fattoreDi = (t, games) => (games?.[t.game]?.rules.passo ? 1 : RITMI[t.ritmo] || 1);
+/** I secondi scelti per questo gioco, o quelli di base (null: il gioco non ha un passo da scegliere). */
+export function passoDi(t, games){
+  const p = games?.[t.game]?.rules.passo;
+  return p ? (passoValido(p, t.passo) ? t.passo : p.base) : null;
+}
+const passoValido = (p, x) => Number.isInteger(x) && x >= p.min && x <= p.max;
 /** Un collegamento nuovo con questo ruolo si rifiuta? 'troppe-tv' (il tavolo è già su TABLE_LIMITS.tvs TV), 'troppi'
  *  (già members * 2 + tvs collegamenti) oppure null. ruoli: i ruoli dei collegamenti aperti, senza quelli di cui il nuovo
  *  prende il posto (schermoDi). Lo usano il Durable Object, il server di sviluppo e GET /api/tavoli/CODICE, che lo dice
@@ -371,7 +383,7 @@ function botMove(t, m, games){
  *  - conPersone: true se il tavolo deve aspettare quando tutte le persone sono scollegate;
  *  - msComputer: il tempo se quel posto è di un computer (chi non risponde mai non si aspetta: il mazziere del Morto). */
 function automaticaDi(t, m, games){
-  const a = games[t.game]?.rules.automatica?.(m.state());
+  const a = games[t.game]?.rules.automatica?.(m.state(), { passo: passoDi(t, games), audio: audioDelTavolo(t.audio, t.game) });
   if (!a || a.seat == null || !a.action) return null;
   return m.legal(a.seat).some((x) => sameMove(x, a.action)) ? a : null;
 }
@@ -379,7 +391,7 @@ const eAutomatica = (t, m, games, seat, action) => { const a = automaticaDi(t, m
 function puntaAutomatica(t, m, games, now){
   const prima = t.auto;
   t.auto = null;
-  if (t.phase !== 'partita') return;
+  if (t.phase !== 'partita' || t.fermo) return;   // in pausa (messaggio «pausa»): si riparte da «Riprendi»
   const a = automaticaDi(t, m, games);
   if (!a) return;
   // le mosse delle persone in mezzo (si compra e si vende nel Mercante in fiera) non spostano l'estrazione già in
@@ -389,12 +401,21 @@ function puntaAutomatica(t, m, games, now){
   const robot = !!t.members.find((x) => x.id === t.seats[a.seat])?.bot || sostituito(t, t.seats[a.seat]);
   const ms = Math.max(500, Number(robot && a.msComputer != null ? a.msComputer : a.ms) || 0);
   // la pausa segue il ritmo, come i fotogrammi degli schermi (coda.js); un tempo di gioco (fisso) resta intero
-  t.auto = { at: now + pausa * fattoreDi(t) + ms * (a.fisso ? 1 : fattoreDi(t)), seat: a.seat, type: a.action.type, ...(a.chiave != null ? { chiave: a.chiave } : {}), ...(a.fisso ? { ms } : {}) };
+  t.auto = { da: now, at: now + pausa * fattoreDi(t, games) + ms * (a.fisso ? 1 : fattoreDi(t, games)), seat: a.seat, type: a.action.type, ...(a.chiave != null ? { chiave: a.chiave } : {}), ...(a.fisso ? { ms } : {}) };
+}
+/** Il capotavola ha cambiato il tempo tra due mosse del tavolo (messaggi passo e audio), solo nei giochi con rules.passo:
+ *  la mossa che si sta aspettando cambia ora, contando da quando si era cominciato ad aspettarla. */
+function ripunta(t, games, now){
+  if (t.phase !== 'partita' || !t.auto || !games[t.game]?.rules.passo) return;
+  const da = t.auto.da ?? now;
+  t.auto = null;
+  puntaAutomatica(t, matchOf(t, games), games, da);
+  if (t.auto) t.auto.at = Math.max(now + TABLE_LIMITS.ritoccoMs, t.auto.at);
 }
 /** Una partita salvata prima che un gioco avesse la mossa da sola (o con una mossa da sola nuova) la rimette in programma
  *  quando il tavolo si carica: senza, resterebbe ferma finché qualcuno non fa una mossa, e a volte nessuno ne ha una. */
 export function riprendiDaSola(table, { games, now = Date.now() } = {}){
-  if (table?.phase !== 'partita' || table.auto || !table.match) return false;
+  if (table?.phase !== 'partita' || table.auto || table.fermo || !table.match) return false;
   try { puntaAutomatica(table, matchOf(table, games), games, now); } catch { table.auto = null; }
   return !!table.auto;
 }
@@ -415,7 +436,7 @@ function scheduleBot(t, games, now, { persona = false } = {}){
   // rules.pensa (facoltativo): quanto il computer «pensa» prima di una mossa di gioco, dove conta chi arriva prima
   // (Quiz delle feste: senza, risponderebbe in un secondo e prenderebbe sempre i punti della velocità)
   const pensa = servizio ? 0 : Number(games[t.game].rules.pensa?.(m.state()) || 0);
-  if (bm) t.botAt = now + (servizio ? TABLE_LIMITS.botServiceDelayMs : Math.max(TABLE_LIMITS.botDelayMs, pausa ? pausa + TABLE_LIMITS.dopoPausaMs : 0, pensa)) * (automaticaDi(t, m, games)?.fisso ? 1 : fattoreDi(t));   // dentro un tempo di gioco (fisso) anche il computer ha solo quello
+  if (bm) t.botAt = now + (servizio ? TABLE_LIMITS.botServiceDelayMs : Math.max(TABLE_LIMITS.botDelayMs, pausa ? pausa + TABLE_LIMITS.dopoPausaMs : 0, pensa)) * (automaticaDi(t, m, games)?.fisso ? 1 : fattoreDi(t, games));   // dentro un tempo di gioco (fisso) anche il computer ha solo quello
 }
 /** Partite in coda per il database: al più max per tavolo, tries tentativi (chi ospita riprova, con attese che
  *  partono da retryMs e raddoppiano fino a 64 volte: in tutto circa 7 ore). */
@@ -436,7 +457,7 @@ function registraSerata(t, m){
 }
 function afterMove(t, m, games, now, opts = {}){
   t.match = m.snapshot();
-  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.auto = null; t.played++; registraSerata(t, m); t.scade = null; t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); if (t.sfida){ t.sfidaFinita = t.sfida.giorno; t.sfida = null; } }
+  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.auto = null; t.fermo = null; t.played++; registraSerata(t, m); t.scade = null; t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); if (t.sfida){ t.sfidaFinita = t.sfida.giorno; t.sfida = null; } }
   else {
     const prima = { botAt: t.botAt, scade: t.scade, aspetta: t.aspetta };
     const aParte = opts.turno !== undefined && opts.turno === m.status().turn;
@@ -494,7 +515,7 @@ function puntaTempo(t, m, games, now){
   const x = mosseATempo(t, m, games);
   if (!x) return;   // anche un riepilogo che nessuno manda avanti passa da solo, dopo l'attesa lunga
   const pausa = Number(games[t.game].rules.pausa?.(m.state()) || 0);
-  const ms = lunga ? TABLE_LIMITS.attesaMs : t.tempoAttivo * 1000 * fattoreDi(t);
+  const ms = lunga ? TABLE_LIMITS.attesaMs : t.tempoAttivo * 1000 * fattoreDi(t, games);
   t.scade = { seat: x.seat, at: now + pausa + ms, ...(x.servizio ? { servizio: true } : {}), ...(lunga ? { lunga: true } : {}) };
 }
 /** I posti della partita per la lega: il computer con il suo livello, le persone con l'impronta della chiave (e
@@ -650,7 +671,7 @@ function iniziaPartita(table, games, now){
   table.assenti = {}; table.sostituiti = []; table.sostituitiPartita = [];
   table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Mercante in fiera) si aspetta
   table.tempoAttivo = g.bot && TEMPI_MOSSA.includes(table.tempo) ? table.tempo : 0;   // senza computer nessuno gioca al posto tuo
-  table.scade = null; table.scaduto = null;
+  table.scade = null; table.scaduto = null; table.fermo = null;
   afterMove(table, m, games, now);
 }
 
@@ -919,6 +940,50 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       table.ritmo = msg.ritmo;
       return done();
     }
+    // ogni quanti secondi il tavolo fa la sua mossa (rules.passo: i numeri della Tombola). Il capotavola lo sceglie prima
+    // della partita e lo cambia quando vuole: vale già per il numero che si sta aspettando
+    case 'passo': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      const p = games[table.game]?.rules.passo;
+      if (!p) return fail('passo', 'In questo gioco non c’è un tempo da scegliere.');
+      if (!passoValido(p, msg.passo)) return fail('passo', `Scegli da ${p.min} a ${p.max} secondi.`);
+      table.passo = msg.passo;
+      ripunta(table, games, now);
+      return done();
+    }
+    // pausa e ripresa della mossa che il tavolo fa da solo, nei giochi che la permettono (rules.passo)
+    case 'pausa': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (table.phase !== 'partita' || !games[table.game]?.rules.passo) return fail('pausa', 'Adesso non c’è niente da fermare.');
+      if (typeof msg.si !== 'boolean') return fail('pausa', 'Scegli «Pausa» o «Riprendi».');
+      if (msg.si === !!table.fermo) return { ok: true, changed: false };
+      if (msg.si){ table.fermo = { resta: Math.max(0, (table.auto?.at ?? now) - now) }; table.auto = null; return done(); }
+      const { resta } = table.fermo;
+      table.fermo = null;
+      puntaAutomatica(table, matchOf(table, games), games, now);
+      if (table.auto){
+        const intera = table.auto.at - now;
+        table.auto.at = now + Math.max(TABLE_LIMITS.ripresaMs, Math.min(resta, intera));
+        table.auto.da = table.auto.at - intera;
+      }
+      return done();
+    }
+    // la voce e gli effetti sulla TV (packages/narratore/src/impostazioni.js): solo le scelte che si conoscono
+    case 'audio': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      const nuovo = unisciAudio(table.audio, msg.audio, table.game);
+      if (!nuovo) return fail('audio', 'Questa scelta non c’è.');
+      table.audio = nuovo;
+      ripunta(table, games, now);   // con la voce spenta (o accesa) il numero dopo può uscire prima (o deve aspettare)
+      return done();
+    }
+    // «Ascolta»: la TV dice una frase di prova con il volume di adesso (n le conta: ogni schermo ne dice una volta sola)
+    case 'prova-voce': {
+      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (table.provaVoce && now - table.provaVoce.at < TABLE_LIMITS.provaVoceMs) return { ok: true, changed: false };
+      table.provaVoce = { n: (table.provaVoce?.n || 0) + 1, at: now };
+      return done();
+    }
     // la tovaglia del tavolo (packages/giocatore/src/tovaglie.js): la sceglie il capotavola, anche in partita (si guarda e
     // basta, non cambia niente del gioco); solo quelle che oggi ci sono
     case 'tovaglia': {
@@ -1066,7 +1131,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   const out = {
     t: 'stato',
     table: {
-      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] ? table.ritmo : 'normale', tovaglia: tovagliaDelTavolo(table.tovaglia), reazioni: !table.reazioniNo, aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto, tempo: TEMPI_MOSSA.includes(table.tempo) ? table.tempo : 0,
+      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] && !passoDi(table, games) ? table.ritmo : 'normale', audio: audioDelTavolo(table.audio, table.game), tovaglia: tovagliaDelTavolo(table.tovaglia), reazioni: !table.reazioniNo, aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto, tempo: TEMPI_MOSSA.includes(table.tempo) ? table.tempo : 0,
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null, inizio: table.lega.inizio ?? null, formula: table.lega.formula || 'punti' } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       serata: table.serata?.partite > 0 ? { partite: table.serata.partite, voci: table.members.map((m) => ({ id: m.id, n: table.serata.vittorie[m.id] || 0 })) } : null,
@@ -1080,6 +1145,13 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   // il tempo di un gioco con l'orologio (rules.automatica con fisso): quanto resta e quanto era in tutto. Lo tiene il
   // tavolo: chi si collega a turno partito vede il tempo che resta davvero, uguale per tutti
   if (table.phase === 'partita' && table.auto?.ms && !table.auto.ferma) out.table.orologio = { restano: Math.max(0, table.auto.at - now), ms: table.auto.ms, ...(table.auto.chiave != null ? { chiave: table.auto.chiave } : {}) };
+  // ogni quanti secondi esce un numero, e se è in pausa: li vedono tutti
+  if (passoDi(table, games)){
+    out.table.passo = passoDi(table, games);
+    if (table.phase === 'partita' && table.auto) out.table.prossimo = Math.max(0, table.auto.at - now);   // tra quanto esce il numero dopo: la voce sa quanto tempo ha
+  }
+  if (table.phase === 'partita' && table.fermo) out.table.fermo = true;
+  if (table.provaVoce) out.table.provaVoce = table.provaVoce.n;
   if (table.phase === 'partita' && table.scaduto) out.table.scaduto = table.scaduto;
   // G26: al tavolo da solo non si invita nessuno (la pagina non mostra «Invita»); il proprietario non esce mai
   if (table.solo) out.table.solo = true;

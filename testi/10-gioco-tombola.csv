@@ -315,8 +315,6 @@
 10-gioco-tombola#d5b41c78,Tombola · partita,etichetta,Tombolino,,
 10-gioco-tombola#c6c4b38b,Tombola · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-tombola#6dd1471f,Tombola · partita,etichetta,{1} e altri {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n.slice(0, 2).join(', ') · {2} = n.length - 2"
-10-gioco-tombola#91e34de4,Tombola · partita,frase,Il numero di {1}!,,"Lascia {1}: il programma ci mette un valore. {1} = nomi(st, padroni)"
-10-gioco-tombola#8256881a,Tombola · partita,frase,{1} di {2}!,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = PRIZE_NAMES[x.prize] · {2} = nomi(st, seatsOf(x))"
 10-gioco-tombola#e6fb7c1b,Tombola · partita,etichetta,Si comincia,,
 10-gioco-tombola#9929f07b,Tombola · partita,voce per lettore di schermo,Prima: {1},,"Lascia {1}: il programma ci mette un valore. {1} = nums.join(', ') | si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#05f71c68,Tombola · partita,etichetta,Prima,,
@@ -374,3 +372,5 @@
 10-gioco-tombola#4597dd4a,Tombola · partita,etichetta,l’ha fatta,,
 10-gioco-tombola#069cfd07,Tombola · partita,etichetta,Tombola di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomi(st, seatsOf(t)))"
 10-gioco-tombola#4835cc34,Tombola · partita,etichetta,Sacchetto finito,,
+10-gioco-tombola#f968c218,Tombola · voce,etichetta,caffe,,
+10-gioco-tombola#cb030491,Tombola · voce,etichetta,meta,,

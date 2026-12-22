@@ -41,12 +41,12 @@ test('suoni: senza audio nel browser non succede niente (nessun errore)', () => 
 
 test('voce: legge il numero in italiano; senza sintesi vocale non fa niente', () => {
   const dette = [];
-  const sintesi = { cancel(){ dette.push('cancel'); }, speak(f){ dette.push(`${f.testo}|${f.lang}`); } };
+  const sintesi = { cancel(){ dette.push('cancel'); }, speak(f){ dette.push(`${f.testo}|${f.lang}|${f.volume}`); } };
   class Frase { constructor(t){ this.testo = t; } }
-  assert.equal(leggi(47, sintesi, Frase), true);
-  assert.deepEqual(dette, ['cancel', '47|it-IT']);
-  assert.equal(leggi(47, undefined, undefined), false);
-  assert.equal(leggi('', sintesi, Frase), false);
+  assert.equal(leggi(47, { sintesi, Frase, volume: .5 }), true);
+  assert.deepEqual(dette, ['cancel', '47|it-IT|0.5']);
+  assert.equal(leggi(47, { sintesi: null }), false);
+  assert.equal(leggi('', { sintesi, Frase }), false);
 });
 
 test('turno: la nota parte solo sul passaggio del turno, non a ogni disegno e non contro il computer', () => {
