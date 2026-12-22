@@ -874,7 +874,8 @@ function mostraPassword(bt){
 /** I pulsanti data-act="conto-…". avviso(testo): l'avviso breve in basso. → true se l'ha gestito. */
 export function azioneConto(act, el = null, { avviso = () => {} } = {}){
   if (act === 'conto-mostra'){ mostraPassword(el); return true; }
-  if (act === 'conto-google' || act === 'conto-apple'){ conFornitore(act.slice(6), avviso); return true; }
+  // ogni fornitore della lista (Google, Microsoft, Facebook, Apple): prima c'erano solo Google e Apple e Microsoft non partiva
+  if (FORNITORI.some(([id]) => act === `conto-${id}`)){ conFornitore(act.slice(6), avviso); return true; }
   if (act === 'conto-dimenticata-ancora'){ s.mandata = ''; ridisegna(); return true; }
   if (act === 'conto-riconferma'){ const g = (typeof location !== 'undefined' ? location.hash : '').split('/')[2]; if (g) s.conferme.delete(g); ridisegna(); return true; }
   if (act === 'conto-rimanda'){

@@ -756,3 +756,14 @@ test('Google acceso: l’informativa dice che cosa arriva da Google e i termini 
   assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google, Facebook o Apple/);
   spegni();
 });
+
+test('ogni pulsante dei fornitori parte davvero: chiede al server l’indirizzo con il suo nome', async () => {
+  for (const p of ['google', 'microsoft', 'facebook', 'apple']){
+    let corpo = null;
+    globalThis.fetch = async (url, o) => { if (String(url).includes('sign-in/social')) corpo = JSON.parse(o?.body || 'null'); return { ok: false, status: 503, headers: new Map(), json: async () => ({}), text: async () => '' }; };
+    assert.equal(azioneConto(`conto-${p}`, {}), true, p);
+    for (let i = 0; i < 20 && !corpo; i++) await new Promise((r) => setTimeout(r, 5));
+    assert.equal(corpo?.provider, p, p);
+  }
+  spegni();
+});

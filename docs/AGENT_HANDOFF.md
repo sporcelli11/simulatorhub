@@ -3350,3 +3350,8 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   ritorno giusto. Accesso vero da provare (Sergio). Microsoft chiede anche `User.Read` e `offline_access` (ambiti
   predefiniti di Better Auth): si possono togliere con `disableDefaultScope` se la richiesta di consenso spaventa.
   Apple: Sergio non lo vuole.
+- Passo 168 (23/12 notte, sul ramo, in attesa del sì di Sergio). **Il pulsante «Continua con Microsoft» non faceva
+  niente**: `azioneConto` in `conto.js` partiva solo per `conto-google` e `conto-apple` (trovato dal thread «Uscire dal
+  tavolo dopo il logout»). Il passo 167 aveva controllato solo la rotta del server, non il clic. Ora l'azione prende
+  la lista `FORNITORI`; una prova clicca ogni fornitore e controlla che parta la richiesta, e un clic vero in Chromium
+  sulla build manda `microsoft` e `google`.
