@@ -25,6 +25,7 @@ import { ICON } from './icons.js';
 import { regoleHTML, opzioniHTML, ritmoHTML, sostitutoHTML, tempoHTML } from './regole.js';
 import { conferma, silenzioso, suoni } from './store.js';
 import { puoVibrare } from './turno.js';
+import { contoPronto } from './conto.js';
 import { MODI, LIVELLI, cartaGioco, modoDelGioco, notaAccount } from './menu.js';
 import { GAMES } from '../../../games/index.js';
 import { qrSvg, mancano, sezioneHTML } from './salotto.js';
@@ -229,6 +230,7 @@ export function chiediAnimale({ animale, colore = 0 }){
 }
 
 // ---------- contro chi (studio «Dove e contro chi», proposta 1) ----------
+const CON_ACCOUNT = 'Qui o lontani. Per aprire il tavolo serve un account.';
 /** Dopo il gioco una domanda sola: «Con gli amici» (qui o lontani) o «Contro il computer». Dove si vede il tavolo e
  *  gli inviti si scelgono poi nel tavolo, uguale nei due casi. La scelta dell'ultima volta per questo gioco è segnata
  *  «Ultima volta». Contro il computer spento, con il motivo, solo nei giochi senza computer (Mercante in fiera).
@@ -243,7 +245,7 @@ export function scegliModo(id, { scheda = false } = {}){
     const no = m.id === 'computer' && !g.computer;
     const segno = !no && m.id === ultimo ? '<em class="modo-segno">Ultima volta</em>' : '';
     // chi è fuori dall'account lo sa prima di toccare (G26): prima lo scopriva dopo, ed era il punto in cui si andava via
-    const nota = no ? `Da ${minimo} persone` : m.id === 'amici' && notaAccount() ? 'Qui o lontani. Per aprire il tavolo serve un account.' : m.nota;
+    const nota = no ? `Da ${minimo} persone` : m.id === 'amici' && notaAccount() ? CON_ACCOUNT : m.nota;
     return `<button type="button" class="modo-scelta${m.id === ultimo ? ' segnato' : ''}" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}"${no ? ' disabled' : ''}>
       <span class="modo-tondo" data-modo="${m.id}">${ICON[m.icon]}</span><span class="modo-testo"><b>${m.nome}</b>${nota ? `<small>${nota}</small>` : ''}</span>${segno}</button>`;
   };
@@ -252,6 +254,8 @@ export function scegliModo(id, { scheda = false } = {}){
     <div class="modi-scelta">${MODI.map(scelta).join('')}</div>
     ${scheda ? '' : `<p class="modi-piede"><a class="link" href="#/gioco/${g.id}" data-nav>${ICON.regole}Come si gioca</a></p>`}`;
   apri(d);
+  // chi arriva da un link (/cucu) può toccare «Gioca» prima che si sappia chi è entrato: la nota arriva appena si sa
+  contoPronto().then(() => { const n = d.querySelector('.modo-scelta[data-modo="amici"] small'); if (n && notaAccount()) n.textContent = CON_ACCOUNT; }).catch(() => {});
 }
 
 // ---------- cambia gioco (08 S27) ----------

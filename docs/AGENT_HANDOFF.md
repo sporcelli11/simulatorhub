@@ -3176,26 +3176,39 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `giochi/`. Cucù sempre rotondo con scambi che si vedono e tre regolamenti («Di casa», «Il Morto», «Classico»); tempi tenuti
   dal tavolo (`rules.automatica` con `fisso`, `conPersone`; `aParte`, `fuoriGiro`, `giroComputer`); apertura, festa e foglio
   della fine comuni (`intro.js`, `festa.js`, `tondo.js`, `orologio-tavolo.js`); un tocco doppio entro 450 ms non è una seconda
-  mossa. Partite salvate prima di oggi: `riprendiDaSola`. Due revisioni indipendenti, difetti P0/P1 chiusi. **Non pubblicato:
-  serve il sì di Sergio**; si pubblica senza tavoli aperti. Non verificato su telefoni, TV e iPhone veri. Da rifare dopo la
+  mossa. Partite salvate prima di oggi: `riprendiDaSola`. Due revisioni indipendenti, difetti P0/P1 chiusi. **Pubblicato
+  il 22/12 (passo 156)**. Non verificato su telefoni, TV e iPhone veri. Da rifare dopo la
   pubblicazione: i video di Tombola, Cavadduzzu e Cucù.
 
 - Passo 155 (22/12, sera). **desco.games: i giochi di Natale in prima pagina** (richiesta di Sergio, G32). Rapporto:
   `docs/gaming-hub/sito-natale.md`. Testata con partite vere, una locandina per gioco (`locandine.js`), tre passi «Come
   funziona», un catalogo solo, un indirizzo per gioco (`desco.games/tombola`, `games/indirizzi.js`) con pagina scritta dalla
   build (`pagine.js`), titoli, anteprime, sitemap; prova nuova `npm run e2e:sito`. Su una rete lenta il primo contenuto
-  arriva un secondo prima e l'app risponde un secondo dopo. **Non pubblicato: serve il sì di Sergio**, insieme al passo 154.
+  arriva un secondo prima e l'app risponde un secondo dopo. **Pubblicato il 22/12 alle 18:07 con il sì di Sergio**, insieme al passo 154 (d97d698).
   Non verificato su telefoni, iPhone e TV veri; `csp-prova` ha i passi del tavolo da rifare.
 
-- Passo 156 (22/12). **Nuovo piano editoriale** (punto 9 di «Desco, full product refresh», Sergio): `docs/campagna/piano-editoriale-22-12.md`,
+- Passo 156 (22/12, 18:07). **Pubblicati il sito nuovo e gli 11 giochi rinnovati** con il sì di Sergio, a tavoli vuoti (d97d698
+  su claude/vibrant-cerf-nvguw5 e main; prima b61e4e9). Dal vivo con Chromium: 31 indirizzi su 31 della sitemap, home, pagina
+  della Tombola, dal Cucù a una partita contro il computer. Trovato e corretto subito un difetto: chi apriva
+  `/cucu` da un link e toccava «Gioca» non leggeva che «Con gli amici» chiede un account (`contoPronto`, prova in
+  `tools/e2e/sito.mjs`). Una prova del database (Postgres 17) è fallita una
+  volta alla chiusura del Postgres di prova, le altre cinque dello stesso commit sono verdi: rilanciata.
+
+- Passo 157 (22/12, sera). **«Come ti chiami?»: il nome del gioco copriva la freccia per tornare indietro** (dal 20/12: la
+  classe `.gioco-etichetta` è sia della locandina sia della barra del tavolo). Ora la regola della locandina vale solo con
+  `data-etichetta`; prova in `tools/e2e/sito.mjs` a 320, 360, 400 e 1366 px. Segnalato dal thread del piano editoriale.
+  Pubblicazione: con il sì di Sergio.
+
+- Campagna (22/12). **Nuovo piano editoriale** (punto 9 di «Desco, full product refresh», Sergio): `docs/campagna/piano-editoriale-22-12.md`,
   dal 23/12 al 6/1. Direzione «Stai già giocando»: ogni Reel fa scegliere chi guarda e una partita vera gli risponde. Dieci
   Reel, tre caroselli e dieci storie fatti solo dal gioco vero, senza Higgsfield (Sergio, 22/12), con suoni sintetizzati da noi:
   strumenti in `tools/campagna/nativo/` (registratore al rallentatore, montaggio, tavole), materiali in
   `/mnt/project-files/campagna/piano-22-12/`. Niente è pubblicato. Non cambia né l'app né i giochi, quindi le prove non sono state
   rilanciate. Non verificato: l'audio ascoltato da una persona, una lega vera con gli account accesi, i pezzi visti su un telefono.
-  Il reparto legale ha letto i testi il 22/12 e le correzioni sono dentro. Se cambiano le schermate di Cucù, Tombola e Cavadduzzu i Reel si rigirano.
+  Il reparto legale ha letto i testi il 22/12 e le correzioni sono dentro. La sera stessa, con il sito nuovo pubblicato,
+  otto Reel, caroselli e storie sono stati rifatti con le schermate di adesso e i testi hanno il link di ogni gioco.
 
-- Passo 157 (22/12). **Format sociali dalla ricerca su PartyDuels** (Sergio): `docs/campagna/partyduels/`. Raccolte con Apify 71
+- Campagna (22/12). **Format sociali dalla ricerca su PartyDuels** (Sergio): `docs/campagna/partyduels/`. Raccolte con Apify 71
   pubblicazioni pubbliche (tutto il profilo, che ne ha 17, più i confronti; 0,57 $), ricavati undici format, scritta la strategia «A tavola
   succede sempre» con gli animali di Desco come attori. Fatti tre Reel (N1 in famiglia si gioca dopo cena, N2 che animale sei, N3 la telecronaca di una mano
   di Scopa), un carosello di 8 tavole e cinque sequenze di storie; storyboard di altri sei Reel. Il piano editoriale arriva al 19/1 (§11).

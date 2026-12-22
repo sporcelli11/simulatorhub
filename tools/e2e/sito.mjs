@@ -86,6 +86,16 @@ try {
     await p.context().close();
   });
 
+  await passo('B · con gli account accesi, chi arriva da un link legge subito che per aprire il tavolo serve un account', async () => {
+    const p = await persona(); await p.unroute(/\/api\/(stato|io)/);
+    // come il sito vero: gli account accesi, e la risposta su chi è entrato arriva dopo il primo tocco
+    await p.route('**/api/stato*', (r) => r.fulfill({ json: { account: 'accesi', tavoli: 'account', accessi: ['password'] } }));
+    await p.route('**/api/io', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.fulfill({ status: 401, json: {} }); });
+    await vai(p, '/cucu'); await p.click('[data-act="scegli-modo"]');
+    await p.waitForFunction(() => /serve un account/.test(document.querySelector('#foglio-modi [data-modo="amici"] small')?.textContent), null, { timeout: 5000 });
+    await p.context().close();
+  });
+
   let codice = '';
   await passo('B · chi arriva da un Reel: il link apre il gioco, la barra perde la campagna, «Con gli amici» apre il tavolo', async () => {
     const p = await persona(); await vai(p, '/cucu?utm_source=instagram&utm_medium=social&utm_campaign=natale');
@@ -102,6 +112,18 @@ try {
     await q.fill('input[name="name"]', 'Carla'); await q.click('[data-form="nome"] button[type="submit"]'); await q.waitForSelector('.salotto');
     await p.getByText('Carla').first().waitFor();
     await q.context().close(); await p.context().close();
+  });
+
+  await passo('«Come ti chiami?»: il nome del gioco sta al centro e la freccia per tornare indietro si tocca', async () => {
+    for (const w of [320, 360, 400, 1366]){
+      const p = await persona({ w, h: 800 }); await vai(p, '/cucu');
+      await p.click('[data-act="scegli-modo"]'); await p.click('#foglio-modi [data-modo="amici"]'); await p.waitForSelector('[data-form="nome"]');
+      const m = await p.evaluate(() => { const f = document.querySelector('.salotto-testa .tondo-barra').getBoundingClientRect(), n = document.querySelector('.salotto-testa .gioco-etichetta').getBoundingClientRect();
+        const sopra = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2); return { tocca: !!sopra?.closest('.tondo-barra'), stacco: Math.round(n.left - f.right) }; });
+      assert.ok(m.tocca, `${w}: la freccia è coperta`); assert.ok(m.stacco >= 0, `${w}: il nome sta sulla freccia (${m.stacco})`);
+      await p.click('.salotto-testa .tondo-barra', { timeout: 3000 });
+      await p.context().close();
+    }
   });
 
   await passo('indietro: da un gioco al catalogo con il filtro scelto, e da /tombola all\'Inizio', async () => {
