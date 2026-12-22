@@ -8,8 +8,10 @@
 // Uso: node tools/e2e/hub-giochi.mjs [id ...]   (senza id: tutti i giochi accesi). Schermate in tools/e2e/out/giochi-*.
 // FILM=n: una schermata della TV ogni n mosse (film-<id>-NN.png); nel film niente abbandono né patta d'accordo, così la
 // partita arriva in fondo. MOVES=n: quante mosse (24). POSTI=n: quanti posti. DURATA=ms: tetto per partita (8 minuti).
+// OUT=cartella: dove vanno le schermate.
 // Telefoni in WebKit come un iPhone e TV in un Chromium vecchio: lib/motori.mjs (WEBKIT, TV_CHROMIUM, TV_SCHERMO).
 import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { CATALOG, gameInfo } from '../../games/catalog.js';
 import { GAMES } from '../../games/index.js';
@@ -20,7 +22,9 @@ let pw;
 try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const { chromium, devices } = pw;
 const { WebSocket } = await import('ws');   // il WebSocket di Node passerebbe dal proxy dell'ambiente
-const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+// OUT=cartella: le schermate vanno lì e non nel repository (più agenti che guardano giochi diversi insieme)
+const OUT = process.env.OUT ? `${process.env.OUT.replace(/\/$/, '')}/` : new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+mkdirSync(OUT, { recursive: true });
 const MOVES = Number(process.env.MOVES) || 24;
 // azioni che non sono mosse: navigazione, trasmissione, menu «⋯», fogli del tavolo, uscita (contratto §9.1)
 const NAV = new Set(['cast', 'ferma-tv', 'foglio-tv', 'tv-salotto', 'come-tv', 'pieno', 'specchio', 'salotto', 'ancora', 'gioco', 'bot', 'via-bot', 'via',
@@ -109,6 +113,9 @@ async function runGame(id){
     await a.waitForSelector('.tel-tavolo', { timeout: 10000 });
     await tv.waitForSelector('.tv-tavolo', { timeout: 10000 });
     let moves = 0, idle = 0, tvPrima = '';
+    // la Tombola e il Mercante vanno avanti da soli (rules.automatica): lì una mossa del tavolo vale come una mossa,
+    // sennò la Tombola, dove nessuno tocca niente, risultava ferma. La conta la TV che cambia
+    const daSolo = !!GAMES[id].rules.automatica;
     const scade = Date.now() + DURATA;
     /** Il tavolo della TV come testo e disegno: se cambia, la partita va avanti anche senza tocchi (i computer giocano,
      *  il tavolo fa passare il turno): l'Oca con le due persone nel pozzo e in prigione si fermava per caso. */
@@ -163,8 +170,17 @@ async function runGame(id){
         }
       }
       const ora = did ? '' : await tvOra();
-      idle = did || ora !== tvPrima ? 0 : idle + 1;
+      const cambiata = !did && ora !== tvPrima;
+      idle = did || cambiata ? 0 : idle + 1;
       if (!did) tvPrima = ora;
+      if (daSolo && cambiata){
+        moves++;
+        if (FILM && moves % FILM === 0){ await tv.waitForTimeout(FILM_ATTESA); await tv.screenshot({ path: `${OUT}film-${id}-${String(moves / FILM).padStart(2, '0')}.png` }); }
+        if (moves === Math.floor(MOVES / 2)){
+          await a.screenshot({ path: `${OUT}giochi-${id}-telefono.png` });
+          await tv.screenshot({ path: `${OUT}giochi-${id}-tv.png` });
+        }
+      }
       await a.waitForTimeout(did ? 100 : 200);
     }
     const ended = (await tv.locator('.tv-fine').count()) > 0;
