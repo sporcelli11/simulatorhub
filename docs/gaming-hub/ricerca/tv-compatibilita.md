@@ -81,7 +81,14 @@ Partite intere in locale (`hub-giochi.mjs briscola scopa` con `TV_CHROMIUM`): ve
 Rete (`hub-rete.mjs`): verde con 108; con 85 la prova non riesce a tenere la TV senza rete (il `setOffline` del
 protocollo vecchio non ferma il WebSocket), quindi non dice niente sulla TV: da rifare su una TV vera.
 TV del 2021 (Chromium 76-79): con il build per `chrome76` e senza il controllo della sintassi la Briscola gira sulla TV
-in Chromium 79 (manca solo lo spazio `gap` dei flex, Chromium 84): proposta a Sergio, non fatta.
+in Chromium 79 (manca solo lo spazio `gap` dei flex, Chromium 84). Sergio ha detto sì (22/12 sera): build con target
+`['es2022', 'chrome76']`, `browser-sintassi.js` prova solo la sintassi che resta (Chromium 66), `browser-aggiunte.js`
+aggiunge `replaceChildren` e il gap dei flex (margini al posto del gap, classe `senza-gap-flex`) e, prima di Chromium 79,
+la classe `carattere-semplice` (in Chromium 76 il carattere variabile nei pesi forti esce con le lettere sovrapposte:
+`carattere.css` usa i caratteri del sistema). Briscola e Scopa provate con la TV in Chromium 76 e 79 (`hub-giochi.mjs`
+con una schermata del motore vecchio a ogni fotogramma); `clamp()` manca in Chromium 76: i testi sono un po' più
+piccoli. Resta un difetto piccolo: il pallino della coppia tocca il nome. Schermate:
+`/mnt/project-files/gioca-sulla-tv/tv-2021/`.
 Vista del telefono sul sito vero: iPhone 13 (Chromium con firma e schermo dell'iPhone, senza Presentation API come
 Safari) mostra «AirPlay» con «Mostra il tavolo» e «TV con il browser»; Pixel 7 mostra «Trasmetti» e «TV con il browser».
 

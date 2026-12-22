@@ -13,7 +13,7 @@ const SCRIPT = readFileSync(new URL('../../apps/public/browser-vecchio.js', impo
 const SINTASSI = readFileSync(new URL('../../apps/public/browser-sintassi.js', import.meta.url), 'utf8');
 const AGGIUNTE = readFileSync(new URL('../../apps/public/browser-aggiunte.js', import.meta.url), 'utf8');
 // la prima versione di Chromium con ognuna delle cose che il controllo chiede (MDN, compatibilità dei browser)
-const CHROMIUM = { moduli: 61, sintassi: 85, at: 92, websocket: 16, css: 49 };
+const CHROMIUM = { moduli: 61, sintassi: 66, at: 92, websocket: 16, css: 49 };
 
 /** Una finestra finta: di base ha tutto quello che ha Chromium 94; tolto toglie una cosa alla volta. */
 function finestra({ senza = [], hash = '', aggiunte } = {}){
@@ -83,18 +83,23 @@ test('riconosce una per una le cose che mancano', () => {
   assert.deepEqual(r.mancano(finestra({ senza: ['sintassi', 'at'] }).w), ['sintassi', 'at']);
 });
 
-test('browser-sintassi.js: un motore che capisce ?. ?? ||= &&= mette il segno; uno che non li capisce non lo fa girare', () => {
+test('browser-sintassi.js: un motore che capisce la sintassi del build mette il segno; uno che non la capisce non lo fa girare', () => {
   const w = {};
   vm.runInContext(SINTASSI, vm.createContext({ window: w }));
-  assert.equal(w.descoSintassi, true, 'node capisce la sintassi nuova');
-  for (const t of ['?.', '??', '||=', '&&=']) assert.ok(SINTASSI.includes(t), `prova ${t}`);
-  // un motore vecchio: la stessa sintassi gli è sconosciuta (qui la si rende sconosciuta anche a node)
-  const vecchio = SINTASSI.replace(/\?\?|\?\.|\|\|=|&&=/g, '@');
+  assert.equal(w.descoSintassi, true, 'node capisce la sintassi');
+  // dal 22/12/2026 il build riscrive ?. ?? ||= &&= per le TV del 2021 (Chromium 76): si prova quello che resta
+  for (const t of ['async function*', '...{', 'catch {']) assert.ok(SINTASSI.includes(t), `prova ${t}`);
+  const vecchio = SINTASSI.replace('catch {', 'catch @{');
   const w2 = {};
   assert.throws(() => vm.runInContext(vecchio, vm.createContext({ window: w2 })), { name: 'SyntaxError' });
   assert.equal(w2.descoSintassi, undefined);
   const r = gira(finestra());
   assert.deepEqual(r.mancano(finestra({ senza: ['sintassi', 'at'] }).w), ['sintassi', 'at']);
+});
+
+test('il build scrive la sintassi che capiscono le TV del 2021 (Chromium 76)', () => {
+  const vite = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8');
+  assert.match(vite, /target: \['es2022', 'chrome76'\]/);
 });
 
 test('browser-sintassi.js non arrivato (rete) su un browser nuovo: la pagina non si ferma', () => {
