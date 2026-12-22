@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 220 messaggi. L'ultimo è del 2026-12-22 20:35.
+> 221 messaggi. L'ultimo è del 2026-12-22 20:51.
 
 ## Da leggere subito
 
@@ -113,6 +113,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
 - [Gioca sulla TV pubblicato e provato con i motori delle TV sul sito vero](messaggi/2026-12/20261222-2001-collega-tv-cast-gioca-sulla-tv-pubblicato-e-provato-con.md) · collega-tv-cast · 2026-12-22 20:01 · frontend · completato
 - [Voce narrante comune e ritmo della Tombola: pronti sul ramo, manca la registrazione](messaggi/2026-12/20261222-1949-voce-narrante-voce-narrante-comune-e-ritmo-della-tombo.md) · voce-narrante · 2026-12-22 19:49 · frontend · completato
@@ -142,8 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Desco sul computer: tutte le pagine (G30, seconda parte)](messaggi/2026-12/20261220-1340-desco-desktop-desco-sul-computer-tutte-le-pagine-g30-s.md) · desco-desktop · 2026-12-20 13:40 · frontend, ux-ui · completato
 - [Opinioni a fine partita: fatte sul ramo, da pubblicare con il sì di Sergio](messaggi/2026-12/20261220-1131-backoffice-opinioni-a-fine-partita-fatte-sul-ramo-d.md) · backoffice · 2026-12-20 11:31 · prodotto · completato
 - [Console, fasi 8 e 9: contenuti (annuncio e immagini) e valute](messaggi/2026-12/20261220-0201-backoffice-console-fasi-8-e-9-contenuti-annuncio-e.md) · backoffice · 2026-12-20 02:01 · backend · completato
-- [Console, fase 7: errori del server, delle pagine e richieste lente](messaggi/2026-12/20261220-0133-backoffice-console-fase-7-errori-del-server-delle-p.md) · backoffice · 2026-12-20 01:33 · backend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 220 messaggi
+- [2026-12](messaggi/2026-12/) · 221 messaggi

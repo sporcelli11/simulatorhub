@@ -3283,3 +3283,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   La voce è «Leo», scelta da Sergio: 420 battute in `apps/public/voce/casa-1/` (circa 62 crediti Higgsfield), parole
   controllate con la trascrizione; filmato e audio mandati a Sergio prima del suo sì.
   Non provati: TV vere, Chromecast, AirPlay, iPhone.
+- Passo 152 (22/12, sera). **TV Samsung e LG del 2021 pubblicate** con il sì di Sergio (31e3dda sul ramo pubblicato).
+  Build `chrome76`, controllo della sintassi più largo, `replaceChildren` e spazi dei flex aggiunti da
+  `browser-aggiunte.js`, carattere semplice sotto Chromium 79. Controllato dal vivo su desco.games/tv con Chromium 76
+  (firma Tizen 6) e 79 (firma webOS 6): QR e codice al posto di «Browser troppo vecchio». Non provato su TV vere.
