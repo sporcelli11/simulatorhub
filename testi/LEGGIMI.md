@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **7793 testi** in **98 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **7799 testi** in **98 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -114,7 +114,7 @@ applicati restano al loro posto.
 | [`10-gioco-scopone.csv`](10-gioco-scopone.csv) | Scopone: partita, scelte prima del via, errori di mossa | 71 |
 | [`10-gioco-sette-e-mezzo.csv`](10-gioco-sette-e-mezzo.csv) | Sette e mezzo: partita, scelte prima del via, errori di mossa | 146 |
 | [`10-gioco-solitario.csv`](10-gioco-solitario.csv) | Solitario: partita, scelte prima del via, errori di mossa | 54 |
-| [`10-gioco-tombola.csv`](10-gioco-tombola.csv) | Tombola: partita, scelte prima del via, errori di mossa | 375 |
+| [`10-gioco-tombola.csv`](10-gioco-tombola.csv) | Tombola: partita, scelte prima del via, errori di mossa | 379 |
 | [`10-gioco-traversone.csv`](10-gioco-traversone.csv) | Traversone: partita, scelte prima del via, errori di mossa | 72 |
 | [`10-gioco-trentuno.csv`](10-gioco-trentuno.csv) | Trentuno: partita, scelte prima del via, errori di mossa | 132 |
 | [`10-gioco-tressette.csv`](10-gioco-tressette.csv) | Tressette: partita, scelte prima del via, errori di mossa | 102 |
@@ -145,7 +145,7 @@ applicati restano al loro posto.
 | [`30-regole-scopone.csv`](30-regole-scopone.csv) | Regole di Scopone | 38 |
 | [`30-regole-sette-e-mezzo.csv`](30-regole-sette-e-mezzo.csv) | Regole di Sette e mezzo | 46 |
 | [`30-regole-solitario.csv`](30-regole-solitario.csv) | Regole di Solitario | 39 |
-| [`30-regole-tombola.csv`](30-regole-tombola.csv) | Regole di Tombola | 44 |
+| [`30-regole-tombola.csv`](30-regole-tombola.csv) | Regole di Tombola | 46 |
 | [`30-regole-traversone.csv`](30-regole-traversone.csv) | Regole di Traversone | 47 |
 | [`30-regole-trentuno.csv`](30-regole-trentuno.csv) | Regole di Trentuno | 49 |
 | [`30-regole-tressette.csv`](30-regole-tressette.csv) | Regole di Tressette | 52 |
@@ -178,4 +178,4 @@ applicati restano al loro posto.
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 77 |
 | [`95-altro.csv`](95-altro.csv) | Altro | 1 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 7793 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 7799 |

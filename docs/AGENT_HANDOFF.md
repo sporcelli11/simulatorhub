@@ -3299,3 +3299,11 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Build `chrome76`, controllo della sintassi più largo, `replaceChildren` e spazi dei flex aggiunti da
   `browser-aggiunte.js`, carattere semplice sotto Chromium 79. Controllato dal vivo su desco.games/tv con Chromium 76
   (firma Tizen 6) e 79 (firma webOS 6): QR e codice al posto di «Browser troppo vecchio». Non provato su TV vere.
+
+- Passo 162 (22/12 notte, sul ramo, in attesa del sì di Sergio). **Tombola, ambo e terno sulla stessa riga** (Sergio: «se puoi
+  fare ambo non puoi fare terno sulla stessa linea ma puoi fare la quaterna. Nelle regole dai la possibilità di cambiarli»). La
+  regola di partenza era già questa (`stessaRiga: false`), ma il testo non parlava della quaterna. Ora la voce è «Ambo e terno
+  sulla stessa riga?» con «No, ma la quaterna sì» e «Sì, tutti i premi»; la guida lo dice in tre punti; sul telefono, quando la
+  riga dell'ambo arriva a tre numeri, si legge «Ambo già fatto: terno su un’altra riga» (campo privato `ferma` della vista,
+  mai alla TV). Prove: 904 verdi tra Tombola, app, tavolo e qualità, foglio delle regole 156 controlli, giro di prova. Non
+  provato su telefoni e TV veri.

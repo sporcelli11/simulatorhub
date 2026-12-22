@@ -5161,10 +5161,10 @@
 10-gioco-tombola#03ed72b8,Tombola · scelte prima del via,opzione (scelta),Subito,,
 10-gioco-tombola#0dd96153,Tombola · scelte prima del via,opzione (scelta),"Prima la figura, poi il numero",,
 10-gioco-tombola#51ee5052,Tombola · scelte prima del via,opzione (spiegazione),"Prima si vede solo la figura della Smorfia, e chi la conosce dice il numero ad alta voce. Il numero compare dopo 2 secondi e mezzo.",,
-10-gioco-tombola#011ff769,Tombola · scelte prima del via,opzione (domanda),Più premi sulla stessa riga?,,domanda breve
-10-gioco-tombola#c45eff20,Tombola · scelte prima del via,opzione (scelta),"No, il premio dopo su un’altra riga",,
-10-gioco-tombola#8a8f04ee,Tombola · scelte prima del via,opzione (scelta),"Sì, tutti",,
-10-gioco-tombola#eb810717,Tombola · scelte prima del via,opzione (spiegazione),"Sì: sulla stessa riga puoi fare ambo, poi terno, poi quaterna. No: dopo un premio, il premio successivo va fatto su un’altra riga.",,
+10-gioco-tombola#a8a47308,Tombola · scelte prima del via,opzione (domanda),Ambo e terno sulla stessa riga?,,domanda breve
+10-gioco-tombola#4bd9d8b6,Tombola · scelte prima del via,opzione (scelta),"No, ma la quaterna sì",,
+10-gioco-tombola#f4e1e37a,Tombola · scelte prima del via,opzione (scelta),"Sì, tutti i premi",,
+10-gioco-tombola#227c243a,Tombola · scelte prima del via,opzione (spiegazione),"No: chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna. Allo stesso modo, dopo il terno si salta la quaterna e dopo la quaterna si salta la cinquina. Sì: sulla stessa riga si possono fare tutti i premi.",,
 10-gioco-tombola#c1c2b9f9,Tombola · regole del motore,errore,La partita è finita.,,
 10-gioco-tombola#86407474,Tombola · regole del motore,errore,Il tuo numero è già uscito.,,
 10-gioco-tombola#ff6182e8,Tombola · regole del motore,errore,Questo numero è già uscito: scegline un altro.,,
@@ -5448,6 +5448,9 @@
 10-gioco-tombola#c28cd9b1,Tombola · partita,etichetta,Quaterna,,
 10-gioco-tombola#fdfa613d,Tombola · partita,etichetta,Cinquina,,
 10-gioco-tombola#d5b41c78,Tombola · partita,etichetta,Tombolino,,
+10-gioco-tombola#d2a4933d,Tombola · partita,etichetta,Ambo già fatto,,
+10-gioco-tombola#ccd7900b,Tombola · partita,etichetta,Terno già fatto,,
+10-gioco-tombola#f437e0c7,Tombola · partita,etichetta,Quaterna già fatta,,
 10-gioco-tombola#c6c4b38b,Tombola · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-tombola#6dd1471f,Tombola · partita,etichetta,{1} e altri {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n.slice(0, 2).join(', ') · {2} = n.length - 2"
 10-gioco-tombola#e6fb7c1b,Tombola · partita,etichetta,Si comincia,,
@@ -5501,6 +5504,7 @@
 10-gioco-tombola#a62b86e3,Tombola · partita,domanda,Che numero è?,,
 10-gioco-tombola#a6e609f6,Tombola · partita,frase,Il primo numero esce tra poco,,
 10-gioco-tombola#8dda16a4,Tombola · partita,frase,Hai fatto {1}!,,Lascia {1}: il programma ci mette un valore. {1} = PRIZE_NAMES[mio.prize].toLowerCase()
+10-gioco-tombola#1de46f2f,Tombola · partita,etichetta,{1}: {2} su un’altra riga,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = GIA_FATTO[v.nextPrize] · {2} = PRIZE_NAMES[v.nextPrize].toLowerCase()"
 10-gioco-tombola#da2cc1c5,Tombola · partita,etichetta,Leggi agli altri,,
 10-gioco-tombola#6fd40866,Tombola · partita,pulsante,Grida: {1}!,,Lascia {1}: il programma ci mette un valore. {1} = PRIZE_NAMES[grida.prize].toUpperCase() | pulsante: al massimo 2 parole
 10-gioco-tombola#15a87f06,Tombola · partita,etichetta,l’hanno fatta,,
@@ -7234,7 +7238,9 @@
 30-regole-tombola#c01a1369,Regole · Tombola,regola,Cinquina: 5 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#50283998,Regole · Tombola,regola,Tombola: tutti i 15 numeri della cartella.,,regola: circa 20 parole al massimo
 30-regole-tombola#4c568b86,Regole · Tombola,regola,"Se lo fanno in più persone con lo stesso numero, lo dividono.",,regola: circa 20 parole al massimo
-30-regole-tombola#f803856f,Regole · Tombola,regola,"Di base, dopo un premio, il premio successivo si fa su un’altra riga. Prima della partita si può cambiare.",,regola: circa 20 parole al massimo
+30-regole-tombola#5a60f7c2,Regole · Tombola,regola,"Chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna.",,regola: circa 20 parole al massimo
+30-regole-tombola#d1d84549,Regole · Tombola,regola,Lo stesso vale tra terno e quaterna e tra quaterna e cinquina.,,regola: circa 20 parole al massimo
+30-regole-tombola#08ea7b0a,Regole · Tombola,regola,Prima della partita si può scegliere di fare tutti i premi sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#0036351d,Regole · Tombola,regola,"Quando un premio è in palio, una riga che ha già i suoi numeri lo prende subito.",,regola: circa 20 parole al massimo
 30-regole-tombola#921871af,Regole · Tombola,regola,"I premi sono solo onori, senza valore.",,regola: circa 20 parole al massimo
 30-regole-tombola#33d44c63,Regole · Tombola,regola,"Sulla prima riga hai il 7, il 23 e il 61. Escono il 7 e il 61: hai fatto ambo. Su due righe diverse non varrebbe.",,regola: circa 20 parole al massimo

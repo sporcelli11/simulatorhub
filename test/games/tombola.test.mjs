@@ -531,3 +531,27 @@ test('tombola, foglio di stile: solo classi del gioco, tempi dai token, niente a
   // il prefisso delle scene è solo della Tombola
   for (const g of readdirSync(giochi)) if (g !== 'tombola' && existsSync(new URL(`${g}/style.css`, giochi))) assert.doesNotMatch(readFileSync(new URL(`${g}/style.css`, giochi), 'utf8'), /\.tbs-/, g);
 });
+
+test('tombola, la regola di Sergio (22/12): ambo, niente terno sulla stessa riga, quaterna sì; il telefono spiega la riga ferma', () => {
+  const o = tombola.options.stessaRiga;
+  assert.equal(o.default, false);
+  assert.deepEqual([o.label, o.names.false, o.names.true], ['Ambo e terno sulla stessa riga?', 'No, ma la quaterna sì', 'Sì, tutti i premi']);
+  // Anna: 1 e 10 fanno ambo; con il 20 la riga ha tre numeri, ma il terno no
+  let s = estrai(partita([1, 10, 20, 2, 11, 21, 30], { stessaRiga: false }), 3);
+  assert.deepEqual(s.prizes.map((p) => p.prize), ['ambo']);
+  assert.equal(tombola.view(s, 0).ferma, true);
+  assert.equal(tombola.view(s, 1).ferma, false, 'solo chi ha quella riga');
+  assert.equal('ferma' in tombola.view(s, null), false, 'la TV non lo sa');
+  assert.match(ui.hand(vista(s, 0)), /Ambo già fatto: terno su un’altra riga/);
+  assert.doesNotMatch(ui.hand(vista(s, 1)), /un’altra riga/);
+  s = estrai(s);
+  assert.equal(tombola.view(s, 0).ferma, false, 'si dice una volta, con il numero che completa la riga');
+  s = estrai(s, 2);
+  assert.deepEqual(s.prizes.map((p) => [p.prize, p.winners[0].row]), [['ambo', 0], ['terno', 1]]);
+  s = estrai(s);
+  assert.deepEqual([s.prizes[2].prize, s.prizes[2].winners[0].row], ['quaterna', 0], 'la quaterna torna sulla riga dell’ambo');
+  // «Sì, tutti i premi»: il terno arriva subito
+  s = estrai(partita([1, 10, 20], { stessaRiga: true }), 3);
+  assert.deepEqual(s.prizes.map((p) => p.prize), ['ambo', 'terno']);
+  assert.equal(tombola.view(s, 0).ferma, false);
+});

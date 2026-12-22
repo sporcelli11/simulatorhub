@@ -16,7 +16,7 @@ dall'incarico **non ci sono**: prima di scrivere una regola nuova la si rilegge 
 |---|---|---|
 | Cartella 3×9, 15 numeri, 5 per riga; cinque premi in ordine | Wikipedia (R), Sisal (E), Napolike (E) | DOCUMENTATO |
 | Premio diviso se fatto con lo stesso numero | Wikipedia (R) | UNA FONTE |
-| Dopo un premio il successivo va su un'altra riga, oppure no | Wikipedia (R) e Filmora (E): le famiglie fanno in tutti e due i modi, si decide prima | DOCUMENTATO, opzione che c'è |
+| Dopo un premio il successivo va su un'altra riga (di base: chi fa ambo salta il terno e può fare la quaterna, Sergio 22/12), oppure no | Wikipedia (R) e Filmora (E): le famiglie fanno in tutti e due i modi, si decide prima | DOCUMENTATO, opzione che c'è |
 | **Tombolino** (seconda tombola) | «La Tombola!» in `02-benchmark-regole.md` §3.8 (R); Il Fatto Quotidiano (E): premio aggiunto alla corte di Francia, «una seconda tombola, chiamata tombolino»; Filmora (E): «un secondo premio finale» se il gruppo lo decide | DOCUMENTATO, opzione che c'è |
 | **Decina** (rampazzo): due righe complete della stessa cartella, tra cinquina e tombola | Wikipedia (R) e lifeinitaly (E). Il nome «rampazzo» solo Wikipedia | DOCUMENTATO la decina; «rampazzo» UNA FONTE |
 | **Il cartellone gioca** come sei cartelle | Wikipedia (R) dice le due cose; italyheritage (E): «uno dei giocatori compra il cartellone» | DOCUMENTATO che si usa, non che sia la regola |
