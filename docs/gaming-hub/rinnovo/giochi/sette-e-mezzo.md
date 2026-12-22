@@ -195,3 +195,40 @@ https://www.ilfattoquotidiano.it/2013/12/28/giochi-sette-e-mezzo-il-banco-e-mio-
 https://theop.games/pages/flip-7-faqs ·
 https://www.jackboxgames.com/how-audience-play-along-differs-in-each-jackbox-game ·
 https://igamingbusiness.com/company-news/iconic21-launches-squeeze-baccarat-bringing-the-ritual-of-the-reveal-to-the-rng-format/
+
+## Realizzato (22/12/2026)
+
+**Regole** (`rules.js`, `bot.js`)
+- La mano nuova parte da sola circa 6 secondi dopo la resa dei conti (`automatica`), anche se chi tiene il banco è
+  scollegato; se si scollegano tutti, il tavolo aspetta. «Chiudi» resta al banco e al capotavola, con la conferma.
+- Opzione «Chi tiene il banco?» (`giroBanco`): «Passa con il reale» (predefinita, come prima) o «Passa a ogni mano». Con
+  la seconda il reale vale doppio ma non sposta il banco, chi è senza gettoni si salta e le mani scelte sono un minimo:
+  si finisce il giro (in 4, 10 mani diventano 12). Misura su 1500 partite fra computer in 4: 24,2 · 26,7 · 23,8 · 25,2%
+  (con il reale: 48,2 · 16,5 · 17,3 · 18,0%).
+- `pausa`: i computer aspettano che carta, sballo, reale e resa dei conti si siano visti.
+- La matta: `mattaVale` solo a chi vede tutta la mano; nei punti scoperti non si conta più (D3); il computer di banco sa
+  che chi ha la matta scoperta ha almeno 7 (D2). `confronto` c'è solo nella vista del proprio posto.
+- Le partite salvate prima continuano: i campi nuovi mancano e valgono come prima.
+
+**TV**: la carta chiesta si sfila da sotto il dorso (900 ms, 1500 quando si rischia; da 8 giocatori 600 e 1000): intanto
+nella pagina c'è una carta bianca, non quella vera. Il gettone in gioco sta accanto alle carte e vola via appena si sballa. La
+resa dei conti: il banco con il numero enorme, poi un posto alla volta con punti e «+1», «−1» o «+2»; al massimo 3,31
+secondi, anche in 12. Il reale ha la scena grande con le due carte; chi sballa non ha una scena, solo le carte che
+tremano, il numero rosso e un guizzo della luce. La luce piena arriva subito (D9). Le quattro pillole per posto non ci
+sono più (D4). La nota sui gettoni c'è solo alla prima mano. Fra una mano e l'altra le carte tornano al banco (700 ms, D10).
+
+**Telefono**: chi chiede carta vede la sua mentre il dorso scivola via, e può spostarlo prima con il dito. Mentre gioca il
+banco si leggono «Per ora vinci» e i due punteggi; alla fine i punteggi e i gettoni. Le carte stanno sempre in una riga,
+anche sette (D12); «Coperta» sparisce quando la carta è scoperta e le carte di chi sballa si spengono (D14); la barra ci sta
+a 360 px (D13).
+
+**Non fatto, e perché**
+- Il coro «Carta!» e «Stai!» (SEM-4): serve `reazioni.js`, che è di tutti i giochi.
+- `guide.js`, `catalog.js`, `prove.js`, `carte-date.js` e le arene non sono cambiati: i testi restano veri con le scelte
+  predefinite. Il cartellino «vale 7» e il guizzo della luce sono nel CSS del gioco.
+
+**Non verificato**
+- Nessuna prova nel browser con server, gesti e scene vere (`hub-giochi`, `hub-partita`): solo prove automatiche e foto
+  delle viste a tempi fermi in Chromium, con 2, 3, 4, 6, 7, 8 e 12 giocatori.
+- Chromium 94, WebKit, telefoni e TV veri: mai. Lo spostamento del dorso con il dito non è stato provato su un telefono.
+- Se 6 secondi bastano per leggere, e se la sfilata lunga stanca dopo dieci mani, si capisce solo giocando.
