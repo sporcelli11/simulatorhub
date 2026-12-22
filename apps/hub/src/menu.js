@@ -22,6 +22,7 @@ import { riquadroCamminoHTML, statoAccount } from './premi.js';
 import { contoIo, INFORMATIVA, voceEsterna, schermoTV } from './conto.js';
 import { voceSchermoInteroHTML } from './schermo-intero.js';
 import { annuncioHTML } from './annuncio.js';
+import { sullaTvHTML, invitoTvHTML } from './sulla-tv.js';
 
 /** Un codice di tavolo vero (senza I e O): il tavolo di casa, contro il computer senza rete, non ha un codice da mostrare. */
 const CODE_VERO = /^[A-HJ-NP-Z]{5}$/;
@@ -236,13 +237,13 @@ function menuInizio(oggi, largo = false){
   const barra = largo ? (chipTorna ? `<header class="barra barra-inizio">${chipTorna}</header>` : '')
     : `<header class="barra barra-inizio"><a class="marchio" href="#/" data-nav aria-label="Desco: pagina d’inizio"><span class="marchio-tondo">${LOGO}</span>${chipTorna ? '' : '<span class="marchio-nome" aria-hidden="true">Desco</span>'}</a>
     ${chipTorna}
-    <span class="barra-tondi">${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>`;
+    <span class="barra-tondi">${tondoBarra('#/sulla-tv', 'tv', 'Gioca sulla TV')}${tondoProfilo()}${tondoBarra('#/leghe', 'coppa', 'Leghe tra amici')}${tondoBarra('#/come', 'aiuto', 'Come funziona')}</span></header>`;
   return `<div class="pagina inizio${largo ? ' largo' : ''}${feste ? ' in-festa' : ''}">
   ${barra}
   <main class="contenuto inizio-corpo">
     ${eroe(feste, miei[0], largo)}
     ${annuncioHTML()}
-    ${giochi.join('\n    ')}
+    ${giochi.filter(Boolean).map((b, i) => (i === 1 ? `${invitoTvHTML()}\n    ${b}` : b)).join('\n    ')}
     ${leghe}
     ${largo ? '' : pulsanteSchermo()}
     ${piede()}
@@ -343,6 +344,7 @@ function menuMazzo(){
 function menuCome(){
   const dom = [
     ['Chi è il capotavola?', 'Chi apre il tavolo sceglie il gioco e le regole, dà il via e decide se giocare ancora. Se se ne va, il ruolo passa a chi è al tavolo da più tempo.'],
+    ['Come metto il tavolo sulla TV?', 'Al tavolo tocca «Collega la TV». Con Chromecast scegli la TV dall’elenco; se la TV ha il browser, apri desco.games/tv e inquadra il QR con il telefono. Tutte le strade sono in «Gioca sulla TV».'],
     ['Ho un iPhone: posso usare la TV?', 'Sì. Con AirPlay mandi sulla TV lo schermo dell’iPhone. Gli altri giocano dai loro telefoni.'],
     ['La TV non compare nell’elenco', 'Collega la TV e il telefono alla stessa rete Wi‑Fi. Il collegamento va meglio con Chrome su Android.'],
     ['Qualcuno si è scollegato durante la partita', 'Il posto resta suo e può rientrare con il codice.'],
@@ -356,7 +358,7 @@ function menuCome(){
   return `<div class="pagina come">${testa('Come funziona')}<main class="contenuto stretto">
     ${sezioneHTML('come-passi', 'In tre passi', passiHTML())}
     ${sezioneHTML('come-domande', 'Domande', `<div class="domande">${dom.map(([q, a], i) => apribile(`dom-${i}`, q, `<p>${a}</p>`)).join('')}</div>`)}
-    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/gioca', 'regole', 'Tutti i giochi')}${statoAccount() === 'accesi' && !schermoTV() ? (typeof contoIo() === 'object' && contoIo() ? link('#/profilo', 'account', 'Profilo') : link('#/accedi', 'account', 'Accedi')) : ''}${link('#/testi/privacy', 'occhio', 'I tuoi dati in breve')}${voceEsterna(INFORMATIVA.completa, 'regole', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button>${voceSchermoInteroHTML('voce-link')}</div>
+    ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/sulla-tv', 'tv', 'Gioca sulla TV')}${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/gioca', 'regole', 'Tutti i giochi')}${statoAccount() === 'accesi' && !schermoTV() ? (typeof contoIo() === 'object' && contoIo() ? link('#/profilo', 'account', 'Profilo') : link('#/accedi', 'account', 'Accedi')) : ''}${link('#/testi/privacy', 'occhio', 'I tuoi dati in breve')}${voceEsterna(INFORMATIVA.completa, 'regole', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button>${voceSchermoInteroHTML('voce-link')}</div>
       <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.</span></p>`)}
     <div class="azione-schermo"><a class="bt" href="#/gioca" data-nav>${ICON.gioca}<span>Scegli il gioco</span></a></div>
   </main></div>`;
@@ -367,7 +369,7 @@ export function menuScreen(r, { oggi = new Date(), largo = false } = {}){
   const v = r.view;
   const html = v === 'gioca' ? menuCatalogo(oggi, { largo, f: r.f }) : v === 'inizio' ? menuInizio(oggi, largo) : v === 'gioco' ? menuGioco(r.id) : v === 'regole' ? menuRegole(r.id)
     : v === 'entra' ? menuEntra() : v === 'mazzo' ? menuMazzo()
-      : v === 'come' ? menuCome() : v === 'cammino' ? camminoHTML(leggiCammino(ricordo), riquadroCamminoHTML(), chiSono()) : menuInizio(oggi, largo);
+      : v === 'come' ? menuCome() : v === 'sulla-tv' ? sullaTvHTML(testa('Gioca sulla TV')) : v === 'cammino' ? camminoHTML(leggiCammino(ricordo), riquadroCamminoHTML(), chiSono()) : menuInizio(oggi, largo);
   return { key: v === 'entra' ? 'fermo:entra' : `menu:${v}:${r.cat || r.id || r.f || ''}${largo ? ':largo' : ''}`, html };
 }
 

@@ -30,6 +30,7 @@ export function voceAccesa(r){
   if (r.view === 'gioca') return r.f || 'tutti';
   if (['giochi', 'gioco', 'regole'].includes(r.view)) return 'tutti';
   if (['leghe', 'leghe-come', 'lega-nuova', 'lega', 'classifiche', 'sfida'].includes(r.view)) return 'leghe';
+  if (r.view === 'sulla-tv') return 'sulla-tv';
   if (r.view === 'come' || r.view === 'mazzo' || r.view === 'testi') return 'come';
   if (['cammino', 'profilo', 'accedi', 'registrati', 'password-dimenticata', 'nuova-password', 'conferma-email'].includes(r.view)) return 'tu';
   return '';
@@ -42,7 +43,7 @@ export function latoHTML(r, { profilo = ['#/cammino', 'I tuoi progressi'] } = {}
   return `<aside class="lato" aria-label="Menu di Desco">
     <a class="lato-marchio" href="#/" data-nav aria-label="Desco: pagina d’inizio"><span class="marchio-tondo">${LOGO}</span><span class="lato-nome" aria-hidden="true">Desco</span></a>
     <nav class="lato-nav" aria-label="Pagine">
-      ${voce('inizio', '#/', 'gioca', 'Inizio')}${voce('tutti', '#/gioca', 'carte', 'Tutti i giochi')}
+      ${voce('inizio', '#/', 'gioca', 'Inizio')}${voce('tutti', '#/gioca', 'carte', 'Tutti i giochi')}${voce('sulla-tv', '#/sulla-tv', 'tv', 'Gioca sulla TV')}
       <p class="lato-gruppo">Scegli per</p>
       ${FILTRI_LATO.map(([f, t, ico]) => voce(f, `#/gioca/${f}`, ico, t)).join('')}
       <p class="lato-gruppo">Tu</p>

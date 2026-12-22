@@ -167,6 +167,7 @@ npm run build     # pagine in dist/
 npm run e2e:hub   # TV e telefoni simulati in Chromium, screenshot in tools/e2e/out/
 npm run e2e:giochi # ogni gioco acceso, dal menu alla partita con TV, telefoni e computer
 npm run e2e:sito  # indirizzi, collegamenti e percorsi di chi arriva sul sito
+npm run e2e:pubblicazione # una pubblicazione a metà: avviso e pagina che si ripara da sola (dopo npm run build)
 npm run e2e:prova # ogni giro di prova su telefono, telefono piccolo e computer
 npm run dev       # sito in locale su http://127.0.0.1:8787
 ```

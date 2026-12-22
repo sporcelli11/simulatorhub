@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CATALOG, giochiDi } from './games/catalog.js';
-import { percorsoGioco, NATALE } from './games/indirizzi.js';
+import { percorsoGioco, NATALE, SULLA_TV } from './games/indirizzi.js';
 import { menuScreen } from './apps/hub/src/menu.js';
 import { cardSymbolsSVG } from './apps/hub/src/cards.js';
 import { SFUMATURE } from './games/mercante-in-rete/figure.js';
@@ -66,12 +66,14 @@ export function lePagine(base){
       dati: [{ '@type': 'WebSite', name: 'Desco', url: `${SITO}/`, inLanguage: 'it', description: DESCRIZIONE_HOME }, elenco(natale, 'Giochi di Natale')] })],
     [`${NATALE.slice(1)}.html`, pagina(base, { percorso: NATALE, titolo: TITOLO_NATALE, descrizione: DESCRIZIONE_NATALE(), immagine: '/anteprime/natale.jpg', testoImmagine: 'I giochi di Natale di Desco.', rotta: { view: 'gioca', f: 'natale' },
       dati: [elenco(natale, 'Giochi di Natale'), briciole(['Desco', '/'], ['Giochi di Natale', NATALE])] })],
+    [`${SULLA_TV.slice(1)}.html`, pagina(base, { percorso: SULLA_TV, titolo: 'Gioca sulla TV · Desco', descrizione: 'Il tavolo sulla TV e le carte sul telefono: come collegare Chromecast, smart TV Samsung e LG, Fire TV Stick, Apple TV o un computer.', immagine: '/anteprime/natale.jpg', testoImmagine: 'Desco sulla TV.', rotta: { view: 'sulla-tv' },
+      dati: [briciole(['Desco', '/'], ['Gioca sulla TV', SULLA_TV])] })],
     ...pronti().map((g) => [`${percorsoGioco(g.id).slice(1)}.html`, pagina(base, { percorso: percorsoGioco(g.id), titolo: titoloGioco(g), descrizione: descrizioneGioco(g), immagine: `/anteprime${percorsoGioco(g.id)}.jpg`, testoImmagine: `${g.name} su Desco.`, rotta: { view: 'gioco', id: g.id },
       dati: [datiGioco(g), briciole(['Desco', '/'], ...(g.categoria === 'natale' ? [['Giochi di Natale', NATALE]] : []), [g.name, percorsoGioco(g.id)])] })]),
   ];
 }
 export const robots = () => `User-agent: *\nDisallow: /api/\nDisallow: /ws/\n\nSitemap: ${SITO}/sitemap.xml\n`;
-export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', NATALE, ...pronti().sort((a, b) => (b.categoria === 'natale') - (a.categoria === 'natale')).map((g) => percorsoGioco(g.id))].map((p) => `  <url><loc>${SITO}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
+export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', NATALE, SULLA_TV, ...pronti().sort((a, b) => (b.categoria === 'natale') - (a.categoria === 'natale')).map((g) => percorsoGioco(g.id))].map((p) => `  <url><loc>${SITO}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
 
 export function scriviPagine(dist){
   const base = readFileSync(resolve(dist, 'hub/index.html'), 'utf8');

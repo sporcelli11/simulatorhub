@@ -1,0 +1,19 @@
+/* «Gioca sulla TV» (sulla-tv.js): la guida in tre passi, le strade per ogni TV, le domande. Regge i browser delle TV
+   (Chromium 94-108): niente nesting, :has, color-mix. */
+.sulla-tv-frase { margin: 0 0 var(--sp-3); font: var(--peso-testo) var(--fs-3)/1.4 var(--font-testi); color: var(--testo); }
+.strade-tv { display: grid; gap: var(--sp-3); }
+.strada-tv { padding: var(--sp-3); border-radius: var(--r-bt); background: var(--incasso); }
+.strada-tv h3 { display: flex; align-items: center; gap: var(--sp-2); margin: 0; font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); }
+.strada-tv h3 .ico { width: 1.5rem; height: 1.5rem; flex: none; color: var(--marca); }
+.strada-tv p { margin: var(--sp-2) 0 0; font: var(--peso-testo) var(--fs-2)/1.45 var(--font-testi); }
+.strada-tv .dispositivi { margin-top: var(--sp-1); }
+.voci-tv p { margin: 0 0 var(--sp-3); font: var(--peso-testo) var(--fs-2)/1.45 var(--font-testi); }
+.voci-tv b { display: block; font-weight: var(--peso-forte); }
+.sulla-tv .azione-schermo { display: grid; gap: var(--sp-2); }
+.sulla-tv .azione-schermo .schermo-tavolo { width: 100%; justify-content: center; }
+/* sull'Inizio: l'invito alla TV, come quello delle leghe ma con l'oro della marca */
+.invito-tv { margin: var(--sp-3) 0; }
+@media (min-width: 900px) { .strade-tv { grid-template-columns: 1fr 1fr; } }
+/* il foglio «Collega la TV»: due strade, la prima con il pulsante grande */
+#foglio-collega .passo-tv .bt { width: 100%; justify-content: center; margin: var(--sp-2) 0; }
+#foglio-collega .passo-tv p { margin: var(--sp-2) 0; }

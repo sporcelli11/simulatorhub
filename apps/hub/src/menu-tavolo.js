@@ -33,6 +33,9 @@ import { strisciaTV } from './partita.js';
 import { dato, datiHTML, giocatori, durata, codice, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
 import { hostSito } from './indirizzo.js';
+import { castSupported } from './cast.js';
+/** iPhone e iPad: lì il browser non trasmette una pagina sola, solo AirPlay («Duplica schermo»). */
+const suIphone = () => /iPhone|iPad|iPod/.test(globalThis.navigator?.userAgent || '') || (globalThis.navigator?.platform === 'MacIntel' && globalThis.navigator?.maxTouchPoints > 1);
 import { voceSchermoInteroHTML } from './schermo-intero.js';
 import { improntaCorta } from '../../../packages/engine/src/sigillo.js';
 import { controllaHTML } from './controlla.js';
@@ -80,18 +83,42 @@ export function foglioTvHTML({ st, air }){
 }
 export function apriFoglioTv(ctx){ const d = finestra('foglio-tv', 'menu-tavolo'); d.innerHTML = foglioTvHTML(ctx); apri(d); }
 
-/** «Collega la TV» con il codice della TV (G26, abbina.js): per il capotavola, quando la TV mostra un codice di 4
- *  lettere invece di aprire un tavolo. Sotto, la strada di prima (Chromecast, AirPlay) per chi trasmette. */
-export const collegaTvHTML = (code) => `<header class="foglio-testa"><h2 id="foglio-collega-titolo" class="titolo-tavolo">${ICON.tv}<span>Collega la TV</span></h2>${chiudiX}</header>
+/** «Collega la TV» (G26 e richiesta di Sergio del 22/12): non tutte le TV hanno un browser, quindi due strade. Prima la
+ *  trasmissione (Chromecast con Chrome su Android e sul computer; AirPlay sull'iPhone), poi la TV con il browser
+ *  (Samsung, LG, Fire TV Stick): sulla TV si apre desco.games/tv e qui si scrive il codice di 4 lettere, oppure si
+ *  inquadra il QR. Tutte le strade: «Gioca sulla TV» (sulla-tv.js). */
+export const collegaTvHTML = (code, { trasmette = false, iphone = false, mac = false } = {}) => {
+  const lista = (l) => `<p class="dispositivi">${l.map((d) => `<span class="dispositivo">${d}</span>`).join('')}</p>`;
+  const chromecast = trasmette
+    ? `<div class="passo-tv"><h3>${ICON.tv}<span>Chromecast o Google TV</span></h3>${lista(['Chromecast', 'Google TV', 'TV Android'])}
+      <button class="bt" type="button" data-act="cast" data-code="${code}">${ICON.tv}<span>Trasmetti</span></button></div>`
+    : '';
+  // AirPlay (Apple TV e TV con AirPlay): Safari duplica lo schermo intero, quindi questo schermo diventa il tavolo e le
+  // carte si giocano dagli altri telefoni. Sul Mac si vede bene; sull'iPhone serve un secondo telefono per giocare.
+  const airplay = iphone || mac
+    ? `<div class="passo-tv"><h3>${ICON.specchio}<span>AirPlay</span></h3>${lista(['Apple TV', 'TV con AirPlay'])}
+      <p>${iphone ? 'Apri il Centro di Controllo, tocca «Duplica schermo» e scegli la TV.' : 'Nella barra in alto del Mac apri il Centro di Controllo, tocca «Duplica schermo» e scegli la TV.'} Poi tocca qui sotto: questo schermo mostra il tavolo e le carte si giocano dai telefoni.</p>
+      <button class="bt" type="button" data-act="specchio" data-code="${code}">${ICON.specchio}<span>Mostra il tavolo</span></button></div>`
+    : '';
+  const nessuna = !chromecast && !airplay
+    ? `<div class="passo-tv"><h3>${ICON.tv}<span>Chromecast</span></h3>${lista(['Chromecast', 'Google TV'])}
+      <p>Questo browser non sa trasmettere. Apri il tavolo con Chrome, oppure duplica lo schermo dalle impostazioni del telefono.</p>
+      <p class="altri-link"><button class="link" type="button" data-act="cast" data-code="${code}">${ICON.aiuto}Come si fa</button></p></div>`
+    : '';
+  const trasmetti = chromecast + airplay + nessuna;
+  return `<header class="foglio-testa"><h2 id="foglio-collega-titolo" class="titolo-tavolo">${ICON.tv}<span>Collega la TV</span></h2>${chiudiX}</header>
+    ${trasmetti}
+    <div class="passo-tv"><h3>${ICON.mondo}<span>TV con il browser</span></h3>${lista(['Samsung', 'LG', 'Fire TV Stick'])}
+    <p>Sulla TV apri <b>${esc(hostSito())}/tv</b>. Poi inquadra il QR con la fotocamera, oppure scrivi qui il codice.</p>
     <form class="codice codice-collega" data-form="collega-tv" data-code="${code}" novalidate>
-      <label class="codice-etichetta" for="collega-campo">Scrivi il codice della TV</label>
+      <label class="codice-etichetta" for="collega-campo">Il codice della TV</label>
       <div class="codice-riga"><div class="caselle caselle-4"><input id="collega-campo" name="schermo" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" aria-label="Codice della TV, quattro lettere" required>${[0, 1, 2, 3].map((i) => `<span class="casella${i ? '' : ' attiva'}" aria-hidden="true"></span>`).join('')}</div>
         <button class="bt rosso" type="submit">${ICON.tv}<span>Collega</span></button></div>
       <p class="errore" role="alert" hidden></p>
-    </form>
-    <p class="nota">Sulla TV apri ${esc(hostSito())} e tocca «Usa questo schermo come TV».</p>
-    <p class="altri-link"><button class="link" type="button" data-act="cast" data-code="${code}">${ICON.specchio}Chromecast o AirPlay</button></p>`;
-export function apriCollegaTv(code){ const d = finestra('foglio-collega', 'foglio-collega'); d.innerHTML = collegaTvHTML(code); apri(d); setTimeout(() => d.querySelector('input')?.focus(), 50); }
+    </form></div>
+    <p class="altri-link"><a class="link" href="#/sulla-tv" data-nav>${ICON.aiuto}Tutte le strade per la TV</a></p>`;
+};
+export function apriCollegaTv(code){ const d = finestra('foglio-collega', 'foglio-collega'); d.innerHTML = collegaTvHTML(code, { trasmette: castSupported(), iphone: suIphone(), mac: !suIphone() && /Macintosh/.test(globalThis.navigator?.userAgent || '') }); apri(d); }
 
 /** Il codice del tuo posto (backlog 11): 4 cifre, solo tue e solo in partita (table.js lo manda solo a te). Da un
  *  altro telefono, con questo codice riprendi il posto mentre questo è scollegato. Le cifre una per una all'orecchio. */

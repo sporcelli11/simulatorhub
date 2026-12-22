@@ -704,12 +704,21 @@ test('burraco ui: carte alzate, calata, attacco e scarto nella forma che il tavo
   assert.equal(ui.tap(st, 'o:valore', null).sel.o, 'valore');
   assert.equal(ui.tap(st, 'H5#1', null).sel.o, 'valore', 'l’ordine scelto resta anche se l’app azzera la scelta');
   ui.tap(st, 'o:seme', null);
-  assert.deepEqual(ui.keep({ view: { hand: ['H5#1'] } }, { c: ['H5#1', 'Q9#1'], o: 'seme' }), { c: ['H5#1'], o: 'seme' });
+  assert.deepEqual(ui.keep({ view: { hand: ['H5#1'] } }, { c: ['H5#1', 'Q9#1'], o: 'seme' }), { c: ['H5#1'], o: 'seme', x: null });
   const html = ui.hand(st, { c: ['H5#1', 'H6#1', 'H7#1'], o: 'seme' });
   assert.match(html, /data-play="H5#2"/);
   assert.doesNotMatch(html, /data-play="(cala|scarta|m:\d+)"/, 'niente pulsanti per le mosse delle carte (G11)');
   assert.match(ui.table(st), /data-drop="nuovo"/, 'il posto «+» per un gioco nuovo');
   assert.match(ui.table(st), /data-drop="m:1"/);
+  // richiesta di Sergio del 20/12/2026: tutto il tavolo è il posto per un gioco nuovo (niente scorrere fino al «+»)
+  assert.match(ui.table(st), /^<div class="bu [^"]*bu-mio-turno[^"]*" data-drop="nuovo">/, 'il tavolo intero cala un gioco nuovo');
+  // un gioco calato si apre toccandolo (sopra il tavolo, intero) e si chiude con un altro tocco
+  const aperto = ui.tap(st, 'x:1', { c: [], o: 'seme' }).sel;
+  assert.equal(aperto.x, '1');
+  assert.match(ui.table(st, aperto), /class="bu-aperto" data-play="x:"/);
+  assert.equal(ui.tap(st, 'x:', aperto).sel.x, null);
+  assert.equal(ui.tap(st, 'x:1', aperto).sel.x, null, 'toccato di nuovo si chiude');
+  assert.equal(ui.keep({ view: { hand: [], melds: [] } }, aperto).x, null, 'il gioco che non c\'è più non resta aperto');
 });
 
 // Segnalazione del 18/12/2026: «se ho due carte uguali e ne scarto una, mi fa vedere la partenza di entrambe e poi una

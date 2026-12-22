@@ -52,7 +52,7 @@ test('QR e link del tavolo, della TV e dell’invito: desco.games dal vecchio in
   const invita = invitaHTML('ABCDE');
   assert.match(invita, /<span aria-hidden="true">desco\.games<\/span>/);
   assert.match(voce(invita), /Apri desco\.games per entrare\./);
-  assert.match(collegaTvHTML('ABCDE'), /Sulla TV apri desco\.games e tocca/);
+  assert.match(collegaTvHTML('ABCDE'), /Sulla TV apri <b>desco\.games\/tv<\/b>/);
   const tv = tvSalottoHTML({ code: 'ABCDE' }, { table: { code: 'ABCDE', phase: 'salotto', game: 'briscola', members: [{ id: 'a', name: 'Anna', capo: true, on: true, seat: null, bot: null }] }, me: null });
   assert.match(tv, /oppure apri <b>desco\.games<\/b> e scrivi il codice/);
   assert.match(voce(tv), /oppure apri desco\.games e scrivi il codice\./);
