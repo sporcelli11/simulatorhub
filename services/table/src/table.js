@@ -445,8 +445,9 @@ function afterMove(t, m, games, now, opts = {}){
     // chi sta giocando e non rimanda il computer: vale la scadenza di prima, se tocca ancora allo stesso posto
     if (aParte){
       if (prima.aspetta){ t.aspetta = true; t.botAt = null; }
-      // una sveglia già passata è quella che ha fatto questa mossa: non vale per il prossimo computer
-      else if (prima.botAt != null && prima.botAt > now && t.botAt != null) t.botAt = Math.min(prima.botAt, t.botAt);
+      // dopo la mossa di un computer la sveglia già passata è la sua: non vale per il prossimo. Dopo quella di una
+      // persona sì: se no chi tocca di continuo (il pronostico di chi è fuori) rimanderebbe il computer senza fine
+      else if (prima.botAt != null && (!opts.computer || prima.botAt > now) && t.botAt != null) t.botAt = Math.min(prima.botAt, t.botAt);
       if (prima.scade && t.scade && prima.scade.seat === t.scade.seat) t.scade = prima.scade;
     }
   }
@@ -1052,7 +1053,7 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
   const action = bm.legal.some((a) => sameMove(a, scelta)) ? scelta : bm.legal[0];
   const aParte = !!games[table.game].rules.aParte?.(action, m.state()), turno = m.status().turn;
   m.act(bm.seat, action);
-  afterMove(table, m, games, now, aParte ? { turno } : {});
+  afterMove(table, m, games, now, aParte ? { turno, computer: true } : {});
   return true;
 }
 
