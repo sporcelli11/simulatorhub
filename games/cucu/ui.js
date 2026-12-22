@@ -15,22 +15,28 @@
 // posto (rotateY), una dopo l'altra in ordine di gioco (giroCarte, frames). Con «Ognuno gira la sua» c'è la fase
 // 'girata': la tua carta si tocca o si trascina sul tavolo (punto d'arrivo «tavolo», anche il lancio in alto) e si
 // gira; chi fa le mosse di servizio ha anche «Gira tutte» (per chi non c'è). Tutto dalle mosse valide.
-// Regia del tavolo (13 §5, 13/12): lo scambio appena fatto si legge al posto di chi riceve («Scambia con Anna», livello
-// 2); il re pescato dal mazziere («Re dal mazzo») e il re del mazziere che chiude la mano («Il mazziere ha il re»),
-// livello 2; alla scoperta, dopo l'ultima carta girata, «La più bassa» con il nome e la carta (livello 3), poi «Fuori»
-// (livello 2, in coda); a pari all'ultima vita «Si rigioca». Ognuna una volta sola e solo finché è l'ultima cosa
-// successa. Chi ha una vita sola ha la targhetta «Ultima vita». Nessuna scena per «Tiene».
+// La scoperta (22/12/2026): le carte si girano una alla volta in ordine di gioco e al centro resta, grande, la più bassa
+// finora con chi ce l'ha: «chi rischia». Chi trova una carta più bassa prende il suo posto. Dopo l'ultima carta un
+// attimo fermi, poi il cuore si spezza. Gli stessi tempi sulla TV e sui telefoni (rules.js, passoScoperta), dove ognuno
+// legge «Rischi tu» o «Sei salvo».
+// Regia del tavolo (13 §5): lo scambio si vede (le carte si incrociano, le pedine reagiscono) e non ha più una scritta;
+// «Re dal mazzo» e «Il mazziere ha il re» sono scene di livello 2, come «Fuori», «Si rigioca» e «Tutti in gioco!».
+// Ognuna una volta sola e solo finché è l'ultima cosa successa.
+// Il Morto: chi è fuori è un fantasmino al suo posto. «Mi ha parlato!» accusa un vivo; l'accusa si vede al centro della TV
+// con chi deve decidere e il tempo che resta (orologio-tavolo.js). Chi è fuori, in ogni regolamento, può fare in segreto
+// il pronostico della carta più bassa.
 import { cardHTML, backHTML, esc } from '../../apps/hub/src/cards.js';
 import { momento, tocca, prossimaMano, azioni, evento, rigaFine, conta, contaParola, pedina, toccoCarta, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, chiRiga, manoN, segniPosto, conSegno, voceChi, scena } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
 import { soloVoce } from '../../apps/hub/src/dati.js';
 import { TAVOLO, DROP_TAVOLO } from '../../apps/hub/src/arrivi.js';
 import { durata } from '../../apps/hub/src/motion.js';
+import { tempoTavolo } from '../../apps/hub/src/orologio-tavolo.js';
 import { postiTondi, puntoTondo, stileTondo } from '../../apps/hub/src/tondo.js';
 import { figurinaUnaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
 import { fuoco, colonneFine } from '../../apps/hub/src/fuoco.js';
 import { rankOf, cardName } from '../../packages/engine/src/cards.js';
-import { FRASI_MORTO } from './rules.js';
+import { FRASI_MORTO, passoScoperta, ATTESA_ULTIMA } from './rules.js';
 import { arena } from '../../apps/hub/src/arene.js';
 
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
@@ -64,32 +70,34 @@ function bersagli(st, carte){
   if (mossa(st, 'mazzo')) return [MAZZO];
   return [];
 }
-/** Il tetto della girata a fine mano (13 §11): anche in 20 l'ultima carta ha finito di girarsi entro 2,8 s. */
-export const GIRO_MAX = 2800;
 /**
- * Le carte che si girano con questo aggiornamento (13 §10 n. 5, §11): quelle che su questo schermo erano coperte e ora
- * si vedono, nella stessa mano; in una mano nuova già scoperta (il mazziere con il re) quelle non mostrate. Mai le carte
- * già mostrate (i re) e mai la tua sul telefono (il tuo posto non è al tavolo). In ordine di gioco (view.order: il primo
- * dopo il mazziere, il mazziere per ultimo), una dopo l'altra, l'ultima finita entro GIRO_MAX ms. Le carte già in giro
- * nella mano tengono il loro ritardo: un ritardo che cambia rifarebbe il giro. d: quanto dura il giro di una carta (il
- * token --dur-ampio; 0 con meno movimento: niente giro, le carte compaiono e basta). Niente regole: legge la vista.
- * → { gira: { mano, ritardi: { posto: ms } }, nuove: [posti in ordine], tot: ms fino all'ultima girata } oppure null
+ * Le carte che si scoprono con questo aggiornamento, in ordine di gioco (view.order: il primo dopo il mazziere, il mazziere
+ * per ultimo): quelle che su questo schermo erano coperte e ora si vedono, nella stessa mano; in una mano nuova già
+ * scoperta (il mazziere con il re) quelle non mostrate. Mai le carte già mostrate o già girate. Niente regole: legge la
+ * vista. → [posti]
  */
-export function giroCarte(prev, next, d){
+export function siScoprono(prev, next){
   const v = next?.view, pv = prev?.view;
-  if (!(d > 0) || !v?.players || !pv || v.phase === 'giro') return null;
-  const stessa = pv.hand === v.hand, me = next.me?.seat;
-  const ritardi = stessa && pv.gira?.mano === v.hand ? { ...pv.gira.ritardi } : {};
-  const nuove = (v.order || []).filter((p) => p !== me && v.players[p]?.card && !v.players[p].shown && ritardi[p] == null && (!stessa || !pv.players?.[p]?.card));
-  const passo = nuove.length > 1 ? Math.min(d * 0.8, (GIRO_MAX - d) / (nuove.length - 1)) : 0;
-  nuove.forEach((p, k) => { ritardi[p] = Math.round(k * passo); });
-  if (!Object.keys(ritardi).length) return null;
-  return { gira: { mano: v.hand, ritardi }, nuove, tot: nuove.length ? Math.round((nuove.length - 1) * passo + d) : 0 };
+  if (!v?.players || !pv?.players || v.phase === 'giro') return [];
+  const stessa = pv.hand === v.hand;
+  return (v.order || []).filter((p) => v.players[p]?.card && !v.players[p].shown && (!stessa || !pv.players[p]?.card));
 }
 /** La carta che si gira sul posto: la faccia e, dietro, il dorso; .cu-gira-dentro fa mezzo giro (style.css) una volta,
- *  quando entra nella pagina, dopo il suo ritardo. data-gira: motion.js non la fa volare né entrare dal mazzo. data-k
- *  con la mano: nella mano dopo è un elemento nuovo (morph), e il giro riparte. */
-const giraCarta = (card, hand, seat, ritardo) => `<div class="cu-gira" data-gira data-k="cu-gira-${hand}-${seat}" style="--cu-ritardo: ${ritardo}ms"><div class="cu-gira-dentro">${cardHTML(card)}${backHTML({ extra: 'cu-gira-dorso' })}</div></div>`;
+ *  quando entra nella pagina. data-gira: motion.js non la fa volare né entrare dal mazzo. data-k con la mano: nella mano
+ *  dopo è un elemento nuovo (morph), e il giro riparte. */
+const giraCarta = (card, hand, seat) => `<div class="cu-gira" data-gira data-k="cu-gira-${hand}-${seat}"><div class="cu-gira-dentro">${cardHTML(card)}${backHTML({ extra: 'cu-gira-dorso' })}</div></div>`;
+/**
+ * Chi rischia adesso: la carta più bassa tra quelle scoperte e chi ce l'ha (tutti, se pari). Durante la scoperta cambia a
+ * ogni carta; con il riepilogo è chi ha perso. → { basso, chi: [posti] } oppure null
+ */
+export function chiRischia(v){
+  if (!v?.players || v.phase === 'giro') return null;
+  const viste = (v.order || []).filter((p) => v.players[p]?.card);
+  // solo carte mostrate prima (il re e il cavallo): non è ancora cominciato niente
+  if (!viste.length || !viste.some((p) => !v.players[p].shown)) return null;
+  const basso = Math.min(...viste.map((p) => rankOf(v.players[p].card)));
+  return { basso, chi: viste.filter((p) => rankOf(v.players[p].card) === basso) };
+}
 /** Chi deve ancora girare la sua carta (fase 'girata', dalla vista). */
 const daGirare = (v) => (v.phase === 'girata' ? v.daGirare || [] : []);
 /** Quante carte restano da girare: il numero e la parola (14 §2, «quante ne restano»). */
@@ -101,10 +109,14 @@ const momentoGirata = (st) => { const da = daGirare(st.view); return da.length =
 // Tutti i posti stanno attorno al tavolo, sempre nello stesso punto (tondo.js): chi gioca dopo di te è alla tua destra. La
 // pedina sta sul bordo, la carta davanti a lei, il mazzo al centro. Le vite, chi ha già giocato e chi è fuori si leggono
 // al posto; la freccia d'oro va da chi sceglie verso il vicino con cui può scambiare.
-/** Quanto è larga l'ellisse rispetto alla sua altezza: sulla TV e sul telefono (style.css usa gli stessi raggi). */
-const RAPPORTO = { tv: 2.05, tel: 1.42 };
-/** La misura delle carte e delle pedine secondo quanti sono i posti: 4, 6, 9, 13 o 20 (style.css, .cu-p…). */
-export const misuraDi = (n) => [4, 6, 9, 13].find((x) => n <= x) || 20;
+/** La misura delle carte e delle pedine secondo quanti sono i posti: 4, 6, 9, 13, 16 o 20 (style.css, .cu-p…). */
+export const misuraDi = (n) => [4, 6, 9, 13, 16].find((x) => n <= x) || 20;
+/** Quanto è larga l'ellisse delle pedine rispetto alla sua altezza, per misura (i raggi di style.css): serve a mettere i
+ *  posti alla stessa distanza uno dall'altro. */
+const RAPPORTO = { tv: { 4: 1.57, 6: 1.74, 9: 1.98, 13: 2.19, 16: 2.2, 20: 2.24 }, tel: { 4: 1.38, 6: 1.44, 9: 1.47, 13: 1.5, 16: 1.5, 20: 1.5 } };
+
+/** Da che parte della carta del mazziere sta il mazzo: verso il centro se siede di lato, a sinistra se siede in mezzo. */
+const latoMazzo = ({ x }) => (x < -.15 ? 1 : -1);
 
 /**
  * Che cosa fa la carta di ogni posto con l'ultima mossa (solo il movimento: la carta resta coperta, e il tavolo non dice
@@ -116,9 +128,11 @@ export const misuraDi = (n) => [4, 6, 9, 13].find((x) => n <= x) || 20;
 function movimento(v, seat, posti){
   const l = v.last;
   if (v.phase !== 'giro') return null;
+  // le carte le dà il mazziere: partono dal mazzo che ha davanti
+  const dalMazzo = () => `--dx:${Math.round((posti[v.dealer].x - posti[seat].x) * 1000) / 1000};--dy:${Math.round((posti[v.dealer].y - posti[seat].y) * 1000) / 1000};--lato:${latoMazzo(posti[v.dealer])}`;
   if (!l){
     const k = (v.order || []).indexOf(seat);
-    return k < 0 ? null : { classe: 'cu-data', stile: `--k:${k}` };
+    return k < 0 ? null : { classe: 'cu-data', stile: `--k:${k};${dalMazzo()}` };
   }
   const ab = l.n % 2 ? 'a' : 'b';
   const da = (x, verso) => {
@@ -131,7 +145,7 @@ function movimento(v, seat, posti){
   }
   if (seat !== l.seat) return null;
   if (l.type === 'cucu' && l.to != null) return { classe: `cu-torna-${ab}`, stile: da(l.to, 1) };
-  if (l.type === 'mazzo' || l.type === 'ponte-mazzo') return { classe: `cu-pesca-${ab}`, stile: '' };
+  if (l.type === 'mazzo' || l.type === 'ponte-mazzo') return { classe: `cu-pesca-${ab}`, stile: dalMazzo() };
   if (l.type === 'tiene' || l.type === 'mazzo-re' || l.type === 'ponte-fermo') return { classe: `cu-tiene-${ab}`, stile: '' };
   return null;
 }
@@ -141,7 +155,9 @@ function reazione(v, seat){
   const l = v.last;
   if (v.phase !== 'giro' || !l) return '';
   const ab = l.n % 2 ? 'a' : 'b';
-  if (l.type === 'scambia' || l.type === 'ponte') return seat === l.seat ? ` cu-salta-${ab}` : seat === l.to ? ` cu-sobbalza-${ab}` : '';
+  if ((l.type === 'scambia' || l.type === 'ponte') && (seat === l.seat || seat === l.to)) return seat === l.seat ? ` cu-salta-${ab}` : ` cu-sobbalza-${ab}`;
+  // chi ha il cavallo si abbassa e lascia passare la carta sopra la testa
+  if (l.salti?.includes(seat)) return ` cu-abbassa-${ab}`;
   if (l.type === 'cucu') return seat === l.seat ? ` cu-scuote-${ab}` : seat === l.to ? ` cu-salta-${ab}` : '';
   return '';
 }
@@ -171,47 +187,74 @@ function lastText(st){
 
 // ---- Il gioco del morto (variante `morto`, Bari): chi è fuori è un fantasma che prova a far parlare i vivi ----
 
+/** Il lenzuolo del fantasma, dietro la pedina di chi è fuori quando vale il gioco del morto. */
+const FANTASMA = '<svg class="cu-lenzuolo" viewBox="0 0 100 124" aria-hidden="true"><path d="M50 3C22 3 8 24 8 52v60c0 9 8 11 13 4 4-6 11-6 15 0 4 7 10 7 14 0 4 7 10 7 14 0 4-6 11-6 15 0 5 7 13 5 13-4V52C92 24 78 3 50 3Z" fill="#F4F1FF" stroke="#4A4470" stroke-width="4" stroke-linejoin="round"/></svg>';
+
 /** L'ultima cosa detta tra un morto e un vivo, se è più recente dell'ultima mossa del giro. */
-const voceOra = (v) => (v.voce && v.phase === 'giro' && (!v.last || v.voce.n > v.last.n) ? v.voce : null);
+const voceOra = (v) => (v.voce && (v.phase !== 'giro' || !v.last || v.voce.n > v.last.n) ? v.voce : null);
+/** Chi deve dire se l'accusa è vera: chi è accusato, il mazziere, chi ospita. */
+const chiDecide = (st, x) => (x.fase === 'vivo' ? x.a : x.fase === 'arbitro' ? st.view.dealer : null);
 /** La stessa cosa in una frase per il tavolo (mai «tu»: la vede tutto il tavolo). */
 function voceText(st){
-  const x = voceOra(st.view);
+  const v = st.view, x = voceOra(v);
   if (!x) return '';
   const da = esc(nameOf(st, x.da)), a = esc(nameOf(st, x.a));
   if (x.type === 'chiama') return `Il fantasma di ${da} chiama ${a}: «${esc(FRASI_MORTO[x.frase] || '')}»`;
-  if (x.type === 'sentito') return `${da} dice che ${a} gli ha risposto. Tocca a ${a} dire se è vero.`;
-  if (x.type === 'nega') return `${da} dice di non aver parlato con il fantasma di ${a}.`;
-  if (x.type === 'cede') return x.ultima ? `${da} ha parlato con il fantasma di ${a}: gli cede l’ultima vita e la carta. ${a} torna in gioco!` : `${da} ha parlato con il fantasma di ${a} e gli cede una vita. ${a} torna in gioco alla prossima mano.`;
+  if (x.type === 'sentito') return `${da} dice che ${a} ha parlato con chi è fuori. ${a} dice se è vero.`;
+  if (x.type === 'nega') return `${da} dice di non aver parlato. Decide il mazziere, ${esc(nameOf(st, v.dealer))}.`;
+  if (x.type === 'niente') return `${da} non ha parlato: tiene la sua vita.`;
+  if (x.type === 'cede') return x.ultima ? `${da} ha parlato con il fantasma di ${a}: cede l’ultima vita${v.phase === 'giro' ? ' e la carta' : ''}. ${a} torna in gioco!` : `${da} ha parlato con il fantasma di ${a} e cede una vita. ${a} torna in gioco alla prossima mano.`;
   return '';
 }
-/** La scena al centro del tavolo: la frase del fantasma, o chi torna in gioco. */
+/** La scena quando qualcuno torna in gioco: è il momento della serata. */
 function scenaMorto(st){
   const x = voceOra(st.view);
-  if (!x) return '';
-  if (x.type === 'chiama') return evento(`«${FRASI_MORTO[x.frase] || ''}»`, `cu-voce-${x.n}`);
-  if (x.type === 'cede') return evento(`${nameOf(st, x.a)} torna in gioco!`, `cu-voce-${x.n}`);
+  return x?.type === 'cede' ? evento(`${nameOf(st, x.a)} torna in gioco!`, `cu-voce-${st.view.hand}-${x.n}`) : '';
+}
+/** Il tempo che resta per rispondere a un'accusa (il numero lo fa scendere orologio-tavolo.js). */
+function tempoAccusa(st){
+  const t = String(st.table?.orologio?.chiave || '').startsWith('accusa') ? tempoTavolo(st) : null;
+  return t ? `<span class="cu-secondi" data-orologio="${t.fine}" data-poco="3" aria-hidden="true"><b data-orologio-n>${t.resta}</b></span>` : '';
+}
+/** Al centro del tavolo: il fantasma, chi è accusato e chi decide; oppure la frase con cui un fantasma chiama qualcuno,
+ *  accanto a chi la deve ignorare. Resta finché è l'ultima cosa successa. */
+function centroMorto(st){
+  const v = st.view, x = v.accusa, voce = voceOra(v);
+  // chi deve rispondere ha la domanda sopra la sua carta: sul suo telefono il centro resta libero
+  if (x && ['conferma', 'giudica', 'decidi'].some((t) => can(st, t))) return '';
+  if (x){
+    const chi = chiDecide(st, x);
+    return `<div class="cu-accusa-tavolo" data-k="cu-accusa-${v.hand}-${x.da}" data-evita><span class="cu-spettro">${FANTASMA}${pedina(st, x.da)}</span><span class="cu-accusa-testo"><b>${esc(nameOf(st, x.a))} ha parlato?</b><small>${x.fase === 'vivo' ? 'È vero?' : chi != null ? `Decide ${esc(nameOf(st, chi))}` : 'Decide chi non c’entra'}</small></span>${pedina(st, x.a)}${tempoAccusa(st)}</div>`;
+  }
+  if (voce?.type === 'chiama') return `<div class="cu-accusa-tavolo cu-chiama-tavolo" data-k="cu-chiama-${v.hand}-${voce.n}" data-evita><span class="cu-spettro">${FANTASMA}${pedina(st, voce.da)}</span><span class="cu-accusa-testo"><small>a ${esc(nameOf(st, voce.a))}</small><b>${esc(FRASI_MORTO[voce.frase] || '')}</b></span></div>`;
   return '';
 }
-/** Sul telefono: i pulsanti del fantasma (chiamare un vivo, dire che ha risposto) e quelli del vivo chiamato. */
-function bottoniMorto(st){
-  const v = st.view, seat = st.me.seat, out = [];
-  const chiama = (st.legal || []).filter((a) => a.type === 'chiama');
-  // la frase cambia a ogni chiamata (quante ne restano dice il numero di mosse): la sceglie il telefono, non il tavolo
-  const vivi = [...new Set(chiama.map((a) => a.a))];
-  const frase = vivi.length ? (v.hand + (v.chiamate || []).length + seat) % FRASI_MORTO.length : 0;
-  for (const a of vivi) out.push(`<button class="btn chiaro" type="button" data-act="chiama:${a}:${frase}">Chiama ${esc(nameOf(st, a))}</button>`);
-  for (const x of (st.legal || []).filter((a) => a.type === 'sentito')) out.push(`<button class="btn chiaro" type="button" data-act="sentito:${x.a}">${esc(nameOf(st, x.a))} mi ha risposto</button>`);
-  let righe = '';
-  for (const c of (v.chiamate || []).filter((c) => c.a === seat)){
-    righe += `<p class="cu-fatto cu-morto-chiama">Il fantasma di ${esc(nameOf(st, c.da))} ti dice: «${esc(FRASI_MORTO[c.frase] || '')}»</p>`;
-    if (can(st, 'rispondi')) out.push(`<button class="btn chiaro" type="button" data-act="rispondi:${c.da}">Rispondi a ${esc(nameOf(st, c.da))}</button>`);
+/** Una griglia di giocatori da toccare (telefono): la pedina e il nome. */
+const scelta = (st, posti, act, attivo = null) => `<span class="cu-scelta">${posti.map((p) => `<button class="cu-chip${p === attivo ? ' cu-scelto' : ''}" type="button" data-act="${act(p)}"${attivo != null ? ` aria-pressed="${p === attivo}"` : ''}>${pedina(st, p)}<span>${esc(nameOf(st, p))}</span></button>`).join('')}</span>`;
+/** Sul telefono, sopra la carta: il fantasma che mi chiama, l'accusa a cui devo rispondere (mia, o da arbitro). */
+function domandaMorto(st){
+  const v = st.view, seat = st.me.seat, x = v.accusa;
+  const tipo = ['conferma', 'giudica', 'decidi'].find((t) => can(st, t));
+  if (x && tipo){
+    const da = esc(nameOf(st, x.da)), a = esc(nameOf(st, x.a));
+    return `<div class="cu-domanda" data-k="cu-domanda-${v.hand}-${x.da}-${x.fase}"><p>${tipo === 'conferma' ? `${da} dice che hai risposto a chi è fuori. È vero?` : `${da} dice che ${a} ha parlato con chi è fuori. ${tipo === 'giudica' ? 'Decidi tu: hai' : 'Hai'} sentito?`}${tempoAccusa(st)}</p>
+      <span class="cu-domanda-si"><button class="btn" type="button" data-act="${tipo}:${x.da}:si">${tipo === 'conferma' ? 'È vero' : 'Sì, ha parlato'}</button><button class="btn chiaro" type="button" data-act="${tipo}:${x.da}:no">${tipo === 'conferma' ? 'Non è vero' : 'No'}</button></span></div>`;
   }
-  for (const x of (v.sentiti || []).filter((x) => x.a === seat)){
-    righe += `<p class="cu-fatto cu-morto-chiama">${esc(nameOf(st, x.da))} dice che gli hai risposto. È vero?</p>`;
-    out.push(`<button class="btn" type="button" data-act="conferma:${x.da}:si">Sì, ho parlato</button>`, `<button class="btn chiaro" type="button" data-act="conferma:${x.da}:no">No</button>`);
-  }
-  if (out.length && vivi.length) righe = `<p class="cu-fatto">Sei un fantasma: fai parlare chi è in gioco e gli prendi una vita.</p>${righe}`;
-  return { righe, out };
+  const c = (v.chiamate || []).filter((y) => y.a === seat && (st.legal || []).some((m) => m.type === 'rispondi' && m.da === y.da)).pop();
+  return c ? `<div class="cu-domanda cu-chiamata" data-k="cu-chiamata-${v.hand}-${c.da}-${c.frase}"><p><b>${esc(nameOf(st, c.da))}</b> «${esc(FRASI_MORTO[c.frase] || '')}»</p><button class="btn chiaro" type="button" data-act="rispondi:${c.da}">Rispondi</button></div>` : '';
+}
+/** Sul telefono di chi è fuori: «Mi ha parlato!» e la chiamata (il Morto), il pronostico (sempre). */
+function mossePerChiEFuori(st){
+  const v = st.view, seat = st.me.seat, posti = (t) => [...new Set((st.legal || []).filter((a) => a.type === t).map((a) => a.a))];
+  const sentito = posti('sentito'), chiama = posti('chiama'), vivi = v.phase === 'giro' ? v.order : [];
+  let out = '';
+  if (sentito.length) out += `<details class="cu-apri" data-k="cu-sentito-${v.hand}"><summary class="btn">Mi ha parlato!</summary><p class="cu-fatto">Chi ti ha parlato? Gli prendi una vita.</p>${scelta(st, sentito, (p) => `sentito:${p}`)}</details>`;
+  else if (v.morto && v.accusa?.da === seat) out += `<p class="cu-fatto">Adesso ${chiDecide(st, v.accusa) != null ? `decide ${esc(nameOf(st, chiDecide(st, v.accusa)))}` : 'decide chi non c’entra'}.</p>`;
+  if (can(st, 'pronostico') || v.pronostico != null) out += `<div class="cu-pronostico"><p class="cu-fatto">Chi avrà la carta più bassa?</p>${scelta(st, vivi, (p) => `pronostico:${p}`, v.pronostico ?? -1)}</div>`;
+  // la frase cambia a ogni chiamata: la sceglie il telefono, non il tavolo
+  const frase = (v.hand + (v.chiamate || []).length + seat) % FRASI_MORTO.length;
+  if (chiama.length) out += `<details class="cu-apri" data-k="cu-chiama-${v.hand}"><summary class="btn chiaro">Chiama qualcuno</summary><p class="cu-fatto">Se risponde dal telefono, gli prendi una vita.</p>${scelta(st, chiama, (p) => `chiama:${p}:${frase}`)}</details>`;
+  return out;
 }
 
 /** L'ultima mossa detta a chi guarda il suo telefono: «con te», «hai» al posto del proprio nome. */
@@ -261,6 +304,8 @@ function rigaTua(st){
 function fineManoPerMe(st, seat){
   const s = st.view.summary;
   if (s.replay) return 'Tutti all’ultima vita e pari: si rigioca la mano.';
+  if (s.rientrano) return 'Tutti all’ultima vita e pari: rientrano tutti con una vita!';
+  if (s.mazziere) return `Tutti all’ultima vita e pari: vince il mazziere, ${s.winners[0] === seat ? 'cioè tu' : esc(nameOf(st, s.winners[0]))}.`;
   const chi = s.losers.filter((p) => p !== seat).map((p) => esc(nameOf(st, p)));
   if (s.losers.includes(seat)) chi.push('tu');
   const elenco = chi.length > 1 ? `${chi.slice(0, -1).join(', ')} e ${chi[chi.length - 1]}` : chi[0];
@@ -275,7 +320,7 @@ function moment(st){
   const v = st.view;
   if (v.phase === 'giro') return `${tocca(st, v.turn)} <small>${v.turn === v.dealer ? 'tiene o cambia con il mazzo' : 'tiene o scambia'}</small>`;
   if (v.phase === 'girata') return momentoGirata(st);
-  if (!v.summary) return v.gira ? 'Si girano le carte' : '';
+  if (!v.summary) return 'Chi ha la più bassa?';
   return v.summary.final ? 'Fine della partita' : prossimaMano(st);
 }
 
@@ -284,6 +329,8 @@ function summaryText(st){
   const v = st.view, s = v.summary;
   if (!s) return '';
   if (s.replay) return 'Tutti all’ultima vita e pari: si rigioca la mano.';
+  if (s.rientrano) return 'Tutti all’ultima vita e pari: rientrano tutti con una vita.';
+  if (s.mazziere) return `Tutti all’ultima vita e pari: vince il mazziere, ${names(st, s.winners)}.`;
   let text = `${lastText(st) && st.view.last?.type !== 'tiene' ? `${lastText(st)} ` : ''}La più bassa è ${RANK[s.low]}: ${s.losers.length === 1 ? 'perde una vita' : 'perdono una vita'} ${names(st, s.losers)}.`;
   if (s.mamone != null) text += ` ${names(st, [s.mamone])} ha il Mamone, il tre di bastoni: perde una vita.`;
   if (s.out.length && !s.together) text += ` ${s.out.length === 1 ? 'Esce' : 'Escono'} ${names(st, s.out)}.`;
@@ -309,6 +356,7 @@ function badge(st, seat){
   const fuori = (voce) => targhetta('Fuori', { voce });
   if (s){
     if (s.replay) return p.in ? targhetta('Si rigioca', { tono: 'attenzione' }) : fuori();
+    if (s.rientrano) return s.rientrano.includes(seat) ? targhetta('Torna in gioco', { tono: 'ok', classe: 'cu-delta' }) : '';
     const d = s.delta[seat];
     if (s.out.includes(seat)) return s.together ? targhetta('Vince insieme', { tono: 'ok' }) : d === -2 ? `${viteDelta(-2)}${fuori('due vite perse: fuori')}` : fuori();
     if (VITE[d]) return viteDelta(d);
@@ -326,22 +374,12 @@ function badge(st, seat){
 // ---- regia del tavolo (13 §5): i segni delle scene. Ognuno ha la sua chiave e c'è solo finché il suo evento è
 // l'ultima cosa successa nella mano; mai «tu» nelle scene (le vede tutto il tavolo) ----
 
-/** Lo scambio appena fatto (livello 2), al posto di chi riceve la carta: «Scambia con Anna» e sotto chi ha scambiato
- *  (sul suo telefono senza nome). Solo nel giro, finché lo scambio è l'ultima mossa (last.to); anche quando un cavallo
- *  lo ha fatto saltare avanti (variante `ponte`). Sul telefono di chi riceve il suo posto non c'è: lo dice la riga
- *  sotto la sua carta. */
-function scenaScambio(st, seat){
-  const v = st.view, l = v.last;
-  if (v.phase !== 'giro' || !l || (l.type !== 'scambia' && l.type !== 'ponte') || l.to !== seat) return '';
-  return scena({ livello: 2, titolo: `Scambia con ${nameOf(st, seat)}`, sotto: st.me?.seat === l.seat ? '' : nameOf(st, l.seat), chiave: `cu-scambio-${v.hand}-${l.n}` });
-}
-
-/** Il re che il mazziere trova nel mazzo (livello 2, alla carta tagliata): «Re dal mazzo», sotto il mazziere (sul suo
+/** Il re che il mazziere trova nel mazzo (livello 2, con la carta): «Re dal mazzo», sotto il mazziere (sul suo
  *  telefono senza nome). Finché la mano non ha il riepilogo: alla scoperta conta «La più bassa». */
 function scenaReMazzo(st){
   const v = st.view, l = v.last;
   if (l?.type !== 'mazzo-re' || v.summary || !v.cut) return '';
-  return scena({ livello: 2, titolo: 'Re dal mazzo', sotto: st.me?.seat === l.seat ? '' : nameOf(st, l.seat), chiave: `cu-mazzore-${v.hand}` });
+  return scena({ livello: 2, titolo: 'Re dal mazzo', sotto: st.me?.seat === l.seat ? '' : nameOf(st, l.seat), carte: [v.cut], chiave: `cu-mazzore-${v.hand}` });
 }
 
 /** Il mazziere ha un re (variante `mazziereRe`): la mano si chiude subito, senza scambi (livello 2). È il motivo della
@@ -352,26 +390,33 @@ function scenaMazziereRe(st){
   return scena({ livello: 2, titolo: 'Il mazziere ha il re', sotto: nameOf(st, l.seat), chiave: `cu-mazziere-re-${v.hand}` });
 }
 
-/** Alla scoperta, dopo l'ultima carta girata (il riepilogo arriva con l'ultimo fotogramma): la carta più bassa, di chi
- *  è (a pari merito tutti) e la carta (livello 3). Non quando si rigioca: nessuno perde. */
-function scenaBassa(st){
-  const s = st.view.summary;
-  if (!s || s.replay || !s.losers?.length) return '';
-  return scena({ livello: 3, titolo: 'La più bassa', sotto: elenco(st, s.losers), carte: s.losers.map((p) => s.cards[p]), chiave: `cu-bassa-${s.hand}` });
-}
-
-/** Chi esce in questa mano (livello 2), in coda alla carta più bassa. Non quando vincono insieme (sono fuori tutti). */
+/** Chi esce in questa mano (livello 2). Non quando vincono insieme (sono fuori tutti) o se vince il mazziere. */
 function scenaFuori(st){
   const s = st.view.summary;
-  if (!s || s.replay || s.together || !s.out.length) return '';
+  if (!s || s.replay || s.together || s.mazziere || !s.out.length) return '';
   return scena({ livello: 2, titolo: 'Fuori', sotto: elenco(st, s.out), chiave: `cu-fuori-${s.hand}` });
 }
 
 /** Tutti pari all'ultima vita, con «Si rigioca la mano» (variante `ultimaParita`): livello 2, al centro. */
 function scenaRigioca(st){
   const s = st.view.summary;
+  if (s?.rientrano) return scena({ livello: 3, titolo: 'Tutti in gioco!', chiave: `cu-tutti-${s.hand}` });
   return s?.replay ? scena({ livello: 2, titolo: 'Si rigioca', chiave: `cu-rigioca-${s.hand}` }) : '';
 }
+
+/** Al centro, alla scoperta: la carta più bassa finora, grande, con chi ce l'ha. Con il riepilogo è chi perde: il cuore si
+ *  spezza accanto alla sua pedina. Con tanti alla pari, tre carte e quattro pedine, poi il numero. */
+function centroRischio(st){
+  const v = st.view, s = v.summary, x = chiRischia(v);
+  if (!x) return '';
+  const chi = x.chi, perde = s && !s.replay && !s.rientrano && !s.mazziere, oltre = chi.length - 4;
+  return `<div class="cu-rischio${s ? ' cu-deciso' : ''}${perde ? ' cu-rischio-perde' : ''}" data-evita>
+    <span class="cu-rischio-carte cu-quante-${Math.min(3, chi.length)}" data-k="cu-rischio-${v.hand}-${x.basso}">${chi.slice(0, 3).map((p) => cardHTML(v.players[p].card, { tag: 'span' })).join('')}</span>
+    <span class="cu-rischio-chi">${chi.slice(0, 4).map((p) => `<span class="cu-rischio-uno" data-k="cu-rischia-${v.hand}-${p}">${pedina(st, p)}<b>${esc(nameOf(st, p))}</b>${perde ? figurinaUnaVolta('cuore', `cu-cuore-${v.hand}-${p}`, { classe: 'cu-cuore' }) : ''}</span>`).join('')}${oltre > 0 ? `<b class="cu-rischio-altri">e altri ${oltre}</b>` : ''}</span>
+  </div>`;
+}
+/** Quanti restano in vita. */
+const inVita = (v) => (v.lives || []).filter((l) => l > 0).length;
 
 /** «Ultima vita» su chi ha una vita sola, durante la mano (nel riepilogo c'è «−1 vita»). Non se la partita è a una vita:
  *  l'avrebbero tutti e non direbbe niente. */
@@ -380,19 +425,20 @@ const ultimaVita = (v, p) => (!v.summary && p.in && p.lives === 1 && v.maxLives 
 export default {
   moment,
 
-  /** Le carte che si scoprono si girano una dopo l'altra (giroCarte); se la mano finisce, il riepilogo e «Prossima mano»
-   *  arrivano dopo l'ultima. Con meno movimento il token vale 0: niente giro, tutto subito. Mentre girano il risultato
-   *  non si vede ancora: le vite sono quelle di prima della mano, che il riepilogo porta con sé (summary.before), mai
-   *  quelle della vista precedente: dopo «Ancora» quella è la fine della partita di prima, con altri posti. */
+  /** Le carte si scoprono una alla volta, in ordine di gioco (siScoprono), con gli stessi tempi su tutti gli schermi; il
+   *  riepilogo arriva un attimo dopo l'ultima. Con meno movimento il token vale 0: tutto subito. Finché girano il risultato
+   *  non si vede: le carte ancora coperte lo restano e le vite sono quelle di prima della mano, che il riepilogo porta con
+   *  sé (summary.before), mai quelle della vista precedente (dopo «Ancora» è la fine di un'altra partita). */
   frames(prev, next){
-    const g = giroCarte(prev, next, durata('--dur-3'));
-    if (!g) return [{ state: next, ms: 0 }];
-    const view = { ...next.view, gira: g.gira }, fine = { ...next, view };
-    const prima = next.view.summary?.before;
-    if (!g.nuove.length || !prima) return [{ state: fine, ms: 0 }];
-    const players = view.players.map((p, i) => ({ ...p, lives: prima[i], out: !(prima[i] > 0) }));
-    const giro = { ...view, summary: null, final: false, players, lives: prima.slice() };
-    return [{ state: { ...next, legal: [], view: giro }, ms: g.tot }, { state: fine, ms: 0 }];
+    const v = next.view, prima = v?.summary?.before, posti = durata('--dur-3') > 0 && prima ? siScoprono(prev, next) : [];
+    if (!posti.length) return [{ state: next, ms: 0 }];
+    const passo = passoScoperta(posti.length);
+    const finora = (k) => {
+      const coperte = new Set(posti.slice(k));
+      const players = v.players.map((p, i) => ({ ...p, card: coperte.has(i) ? null : p.card, lives: prima[i], out: !(prima[i] > 0), in: p.in && (prima[i] > 0 || p.card != null) }));
+      return { ...next, legal: [], view: { ...v, summary: null, final: false, accusa: null, players, lives: prima.slice() } };
+    };
+    return [...posti.map((_, k) => ({ state: finora(k + 1), ms: passo + (k === posti.length - 1 ? ATTESA_ULTIMA : 0) })), { state: next, ms: 0 }];
   },
 
   /** I tuoi conti nella barra (09 §4): le tue vite e a che mano si è (il numero sopra la parola, come gli altri). */
@@ -411,7 +457,7 @@ export default {
   arena(st){
     const v = st.view, s = v.summary;
     const cucu = (v.players || []).map((p, seat) => (p.shown && !cavallo(p) ? seat : null)).filter((x) => x != null);
-    return arena('camino', { mossa: cucu.length ? `${v.hand}-${cucu.join('-')}` : null, grande: s && !s.replay ? s.hand : null });
+    return arena('camino', { mossa: cucu.length ? `${v.hand}-${cucu.join('-')}` : null, grande: s && !s.replay && !s.rientrano ? s.hand : null });
   },
 
   table(st){
@@ -421,29 +467,29 @@ export default {
     const seats = me == null ? Array.from({ length: n }, (_, seat) => seat) : Array.from({ length: n - 1 }, (_, k) => (me + 1 + k) % n);
     // il posto del vicino è il punto d'arrivo della tua carta quando puoi scambiare
     const vicino = me != null && mossa(st, 'scambio') && v.next != null ? v.next : null;
-    const rapporto = me == null ? RAPPORTO.tv : RAPPORTO.tel, primo = me ?? 0;
+    const rapporto = RAPPORTO[me == null ? 'tv' : 'tel'][misuraDi(n)], primo = me ?? 0;
     const posti = postiTondi(n, { rapporto, primo });
-    // le carte che si girano adesso (frames): il giro sul posto, ognuna con il suo ritardo
-    const ritardi = v.gira?.mano === v.hand ? v.gira.ritardi : {};
+    const scopre = v.phase !== 'giro';
     // vista dinamica (fuoco.js): con tanti posti chi aspetta è più piccolo; chi è di turno e chi riceve si vedono grandi
-    const fu = fuoco(seats.length, { turno: [v.turn, ...daGirare(v)], vicini: v.turn != null ? [v.next] : [], fase: s || Object.keys(ritardi).length ? 'risultato' : 'gioco' });
+    const fu = fuoco(seats.length, { turno: [v.turn, ...daGirare(v)], vicini: v.turn != null ? [v.next] : [], fase: scopre ? 'risultato' : 'gioco' });
     // regia: gli eventi di un posto stanno nel suo posto (l'etichetta nasce lì vicino); se il posto non c'è (sul
     // telefono il tuo) o gli eventi sono di più posti, al centro del tavolo, dopo i posti
     const mazziereRe = scenaMazziereRe(st), fuori = scenaFuori(st);
     const fuoriUno = s && s.out.length === 1 && seats.includes(s.out[0]) ? s.out[0] : null;
-    const alPosto = (seat) => `${scenaScambio(st, seat)}${seat === v.dealer ? mazziereRe : ''}${seat === fuoriUno ? fuori : ''}`;
-    const centro = `${scenaMorto(st)}${scenaBassa(st)}${seats.includes(v.dealer) ? '' : mazziereRe}${fuoriUno == null ? fuori : ''}${scenaRigioca(st)}`;
+    const alPosto = (seat) => `${seat === v.dealer ? mazziereRe : ''}${seat === fuoriUno ? fuori : ''}`;
+    const centro = `${scenaMorto(st)}${scenaReMazzo(st)}${seats.includes(v.dealer) ? '' : mazziereRe}${fuoriUno == null ? fuori : ''}${scenaRigioca(st)}`;
+    const rischia = s ? [] : chiRischia(v)?.chi || [], voce = voceOra(v);
     const tiles = seats.map((seat) => {
       const p = v.players[seat];
-      const card = !p.in ? '' : p.card ? (ritardi[seat] != null ? giraCarta(p.card, v.hand, seat, ritardi[seat]) : cardHTML(p.card)) : backHTML();
-      const lost = s && !s.replay && s.delta[seat] < 0, won = s && (s.winners || []).includes(seat);
+      const card = !p.in ? '' : p.card ? (scopre && !p.shown ? giraCarta(p.card, v.hand, seat) : cardHTML(p.card)) : backHTML();
+      const lost = s && !s.replay && !s.rientrano && s.delta[seat] < 0, won = s && (s.winners || []).includes(seat);
       const fatto = v.phase === 'giro' && p.in && p.act && v.turn !== seat;
-      const cls = ['cu-posto', v.turn === seat || daGirare(v).includes(seat) ? 'turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', seat === v.dealer ? 'cu-mazziere' : '', posti[seat].x < -.02 ? 'cu-sx' : '', fatto ? 'cu-ha-giocato' : ''].filter(Boolean).join(' ');
+      const cls = ['cu-posto', v.turn === seat || daGirare(v).includes(seat) ? 'turno' : '', p.out && !(s && p.in) ? 'cu-fuori' : '', lost ? 'cu-perde' : '', won ? 'cu-vince' : '', p.shown && !s ? 'cu-mostra' : '', p.out && st.table?.options?.morto && !s?.final ? 'cu-fantasma' : '', rischia.includes(seat) ? 'cu-rischia' : '', s?.rientrano?.includes(seat) || (voce?.type === 'cede' && voce.a === seat) ? 'cu-rinasce' : '', seat === v.dealer ? 'cu-mazziere' : '', posti[seat].x < -.02 ? 'cu-sx' : '', fatto ? 'cu-ha-giocato' : ''].filter(Boolean).join(' ');
       const m = p.in ? movimento(v, seat, posti) : null;
       return `<div class="${cls}${fu.posto(seat)}"${seat === vicino ? ` data-drop="${POSTO}${seat}"` : ''} style="${stileTondo(posti[seat])}"${fu.apri(seat)}>
         ${card ? `<div class="cu-carta"><div class="cu-mossa${m ? ` ${m.classe}` : ''}"${m?.stile ? ` style="${m.stile}"` : ''}>${card}</div></div>` : ''}
         <div class="cu-dati${reazione(v, seat)}">
-          <span class="cu-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
+          <span class="cu-chi chi${conSegno(st, seat)}">${cls.includes('cu-fantasma') ? FANTASMA : ''}${pedina(st, seat)}<span class="cu-nome chi-nome">${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}</span>
           ${seat === v.dealer && !p.out ? targhetta('Mazziere', { ico: 'mazziere', tono: 'attenzione', classe: 'cu-segno-mazziere' }) : ''}
           ${vite(p.lives, v.maxLives, { piccola: true })}
           <span class="cu-stato">${badge(st, seat)}${ultimaVita(v, p)}${lost ? figurinaUnaVolta('cuore', `cu-perde-${v.hand}-${seat}`, { classe: 'segno-figura' }) : ''}</span>
@@ -451,23 +497,26 @@ export default {
       </div>`;
     }).join('');
     // il tuo posto sul telefono: la pedina in basso con «Tu», per sapere da che parte sono la destra e la sinistra
-    const io = me == null ? '' : `<div class="cu-io${v.turn === me ? ' turno' : ''}${v.players[me].out ? ' cu-fuori' : ''}" style="${stileTondo(posti[me])}" aria-hidden="true">${pedina(st, me)}<span class="cu-nome">Tu</span></div>`;
-    const cut = v.cut ? `<div class="cu-taglio">${cardHTML(v.cut)}<span class="cu-taglio-nome">Dal mazzo</span>${scenaReMazzo(st)}</div>` : '';
-    // la freccia: lungo il bordo, dal posto di chi sceglie verso il vicino; il mazziere ha il mazzo al centro
+    const io = me == null ? '' : `<div class="cu-io${v.turn === me ? ' turno' : ''}${v.players[me].out ? (v.morto ? ' cu-fuori cu-fantasma' : ' cu-fuori') : ''}" style="${stileTondo(posti[me])}" aria-hidden="true">${v.players[me].out && v.morto ? `<span class="cu-spettro">${FANTASMA}${pedina(st, me)}</span>` : pedina(st, me)}<span class="cu-nome">Tu</span></div>`;
+    // al centro ciò che conta adesso: chi rischia, l'accusa di un fantasma, il re trovato dal mazziere nel mazzo
+    const taglio = v.cut && !s ? `<div class="cu-taglio">${cardHTML(v.cut)}<span class="cu-taglio-nome">Dal mazzo</span></div>` : '';
+    const mezzo = centroMorto(st) || centroRischio(st) || taglio;
+    // il mazzo sta davanti al mazziere, accanto alla sua carta: si accende quando il mazziere può pescare
+    const alMazzo = v.phase === 'giro' && v.turn === v.dealer;
+    const mazzo = v.players[v.dealer]?.in || s ? `<div class="cu-mazzo-tavolo${alMazzo ? ' cu-acceso' : ''}" style="${stileTondo(posti[v.dealer])};--lato:${latoMazzo(posti[v.dealer])}" aria-hidden="true"><div class="cu-pila">${backHTML()}${backHTML()}</div></div>` : '';
+    // la freccia: lungo il bordo, dal posto di chi sceglie verso il vicino
     let freccia = '';
-    if (v.phase === 'giro' && v.turn != null){
-      const q = v.turn === v.dealer ? null : puntoTondo(((((v.turn - primo) % n) + n) % n + .5) / n, rapporto);
-      const a = posti[v.turn];
-      freccia = q ? `<span class="cu-freccia" data-k="cu-freccia-${v.hand}-${v.turn}" style="${stileTondo(q)};--giro:${q.giro}deg" aria-hidden="true"><i></i><i></i><i></i></span>`
-        : `<span class="cu-freccia cu-al-mazzo" data-k="cu-freccia-${v.hand}-${v.turn}" style="${stileTondo(a)};--giro:${Math.round(Math.atan2(-a.y, -a.x * rapporto) * 180 / Math.PI)}deg" aria-hidden="true"><i></i><i></i></span>`;
+    if (v.phase === 'giro' && v.turn != null && !alMazzo){
+      const q = puntoTondo(((((v.turn - primo) % n) + n) % n + .5) / n, rapporto);
+      freccia = `<span class="cu-freccia" data-k="cu-freccia-${v.hand}-${v.turn}" style="${stileTondo(q)};--giro:${q.giro}deg" aria-hidden="true"><i></i><i></i><i></i></span>`;
     }
     const info = s ? summaryText(st) : voceText(st) || lastText(st);
     // nella girata la tua carta va sul tavolo (gesti.js): il tavolo intero è il punto d'arrivo
-    return `<div class="cu cu-p${misuraDi(n)}${v.phase === 'giro' ? ' cu-in-giro' : ''}${s && !s.replay ? ' cu-esito' : ''}${fu.classe}"${me != null && mossa(st, 'gira') ? ` ${DROP_TAVOLO}` : ''}>
+    return `<div class="cu cu-p${misuraDi(n)}${v.phase === 'giro' ? ' cu-in-giro' : ''}${scopre ? ' cu-scopre' : ''}${s && !s.replay && !s.rientrano ? ' cu-esito' : ''}${inVita(v) === 2 && n > 2 && !s ? ' cu-duello' : ''}${fu.classe}"${me != null && mossa(st, 'gira') ? ` ${DROP_TAVOLO}` : ''}>
       ${info ? `<p class="cu-ultima solo-voce">${info}</p>` : ''}
       <div class="cu-tondo"><div class="cu-panno" aria-hidden="true"></div>
-        <div class="cu-centro"><div class="cu-pila" aria-hidden="true">${backHTML()}${backHTML()}</div>${cut}</div>${freccia}
-        <div class="cu-giocatori">${tiles}</div>${io}
+        ${mazzo}${freccia}
+        <div class="cu-giocatori">${tiles}</div>${io}<div class="cu-centro">${mezzo}</div>
       </div>${centro}
     </div>`;
   },
@@ -496,7 +545,9 @@ export default {
       // chi fa le mosse di servizio gira anche le carte di chi non c'è
       if (can(st, 'giratutte')) btns.push('<button class="btn chiaro" type="button" data-act="giratutte">Gira tutte</button>');
     } else if (v.phase === 'scoperta' && !s){
-      hint = 'Si girano le carte';   // le carte si stanno girando (frames): il riepilogo arriva con l'ultima
+      // le carte si stanno scoprendo (frames): la mia è la più bassa finora?
+      const x = chiRischia(v), vista = v.players[seat].card, alta = x && v.card && rankOf(v.card) > x.basso;
+      hint = !p.in ? 'Chi ha la più bassa?' : alta ? `<span class="chi-fa">${icona('spunta')}<span class="chi-fa-testo">Sei salvo</span></span>` : vista ? 'Rischi tu!' : 'Chi ha la più bassa?';
     } else if (v.phase === 'giro'){
       // che cosa è appena successo, anche sul telefono (il tavolo in piccolo non ha la frase)
       if (fattoPerMe(st, seat)) fatto = `<p class="cu-fatto${cambiataOra(st) ? ' cu-per-te' : ''}">${fattoPerMe(st, seat)}</p>`;
@@ -513,17 +564,20 @@ export default {
         // solo quando conta: chi segue ha già mostrato il re, lo scambio non passerebbe
         if (seat !== v.dealer && v.next != null && v.players[v.next].shown) spiega = `<p class="cu-spiega">${chiFa(chiDi(st, v.next), { testo: `${nextName} ha ${cavallo(v.players[v.next]) ? 'il cavallo: lo scambio salta' : 'il re'}` })}</p>`;
       } else hint = tocca(st, v.turn);
-      if (v.morto){
-        const mo = bottoniMorto(st);
-        fatto += mo.righe;
-        btns.push(...mo.out);
-        if (!p.in && mo.out.length) hint = 'Sei un fantasma';
+      if (!p.in){
+        // chi è fuori ha qualcosa da fare: niente carta vuota, niente «guarda e basta»
+        const mosse = mossePerChiEFuori(st);
+        return `${momento(v.morto ? 'Sei un fantasma' : 'Sei fuori')}<div class="mano-scorre cu-mano-fuori">${mosse}</div>${azioni(btns)}`;
       }
     } else if (s){
       // chi perde la vita e perché, a parole (richiesta dell'11/12: «non si capisce chi paga»)
       fatto = `<p class="cu-fatto">${fineManoPerMe(st, seat)}</p>`;
       const d = s.delta[seat];
+      const mio = s.pronostici?.find((x) => x.da === seat);
+      if (mio) fatto += `<p class="cu-fatto${mio.giusto ? ' cu-per-te' : ''}">${mio.giusto ? `Avevi detto ${esc(nameOf(st, mio.a))}: hai indovinato!` : `Avevi detto ${esc(nameOf(st, mio.a))}.`}</p>`;
       if (s.replay) hint = 'Si rigioca la mano';
+      else if (s.rientrano) hint = 'Tutti in gioco!';
+      else if (s.mazziere && s.winners.includes(seat)) hint = 'Hai vinto!';
       else if (s.together && s.winners.includes(seat)) hint = 'Vincete insieme!';
       else if (s.out.includes(seat)) hint = 'Sei fuori';
       // il verbo che si conosce già e le vite a pillola, rosse o verdi (14 §1: la parola resta accanto alla forma nuova)
@@ -534,7 +588,10 @@ export default {
       if (can(st, 'avanti')){ go = true; btns.push(`<button class="btn" type="button" data-act="avanti">${s.final ? 'Classifica' : 'Prossima mano'}</button>`); }
       else if (!s.final) hint += ` <small>${prossimaMano(st)}</small>`;
     }
-    return `${momento(hint, { turno: go })}<div class="mano-scorre">${mine}${fatto}${spiega}</div>${azioni(btns)}`;
+    const domanda = domandaMorto(st), prima = domanda && ['conferma', 'giudica', 'decidi'].some((t) => can(st, t));
+    // un'accusa si risolve per prima, in pochi secondi: una domanda sola sullo schermo, poi tornano i pulsanti del turno
+    if (prima){ go = true; hint = 'Rispondi'; btns.length = 0; fatto = ''; spiega = ''; }
+    return `${momento(hint, { turno: go })}<div class="mano-scorre${domanda ? ' cu-con-domanda' : ''}">${domanda}${mine}${fatto}${spiega}</div>${azioni(btns)}`;
   },
 
   /** La carta alzata resta alzata finché ci puoi fare qualcosa e la carta è la tua (le mosse del Cucù non hanno carta). */
@@ -566,11 +623,11 @@ export default {
   act(st, name){
     const type = String(name);
     const [t, x, y] = type.split(':');
-    if (['chiama', 'sentito', 'rispondi', 'conferma'].includes(t)){
-      const n = Number(x), k = t === 'conferma' ? { da: n, si: y === 'si' } : t === 'rispondi' ? { da: n } : t === 'sentito' ? { a: n } : { a: n, frase: Number(y) };
+    if (['chiama', 'sentito', 'rispondi', 'conferma', 'giudica', 'decidi', 'pronostico'].includes(t)){
+      const n = Number(x), k = ['conferma', 'giudica', 'decidi'].includes(t) ? { da: n, si: y === 'si' } : t === 'rispondi' ? { da: n } : t === 'chiama' ? { a: n, frase: Number(y) } : { a: n };
       return (st.legal || []).find((a) => a.type === t && Object.keys(k).every((c) => a[c] === k[c])) || null;
     }
-    return ['tengo', 'scambio', 'mazzo', 'avanti', 'gira', 'giratutte'].includes(type) ? (st.legal || []).find((a) => a.type === type) || null : null;
+    return ['tengo', 'scambio', 'mazzo', 'avanti', 'gira', 'giratutte'].includes(type) ? (st.legal || []).find((a) => a.type === type && !a.daSe) || null : null;
   },
 
   result(st){

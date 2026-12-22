@@ -1,60 +1,125 @@
-// Mimi · le parole da mimare. Scritte da zero per Desco (10/12/2026): niente titoli di film, marchi o persone vere.
-// Parole che si possono mimare senza parlare e che conoscono bambini e nonni. Sei categorie da 50 parole.
-// Ogni parola sta in una sola categoria e non si ripete (prova in test/games/mimi.test.mjs).
-// L'ordine di una partita lo decide il `rng` di setup (rules.js); qui l'elenco è fisso: l'indice di una parola
-// nell'elenco PAROLE è il suo nome nello stato della partita, quindi le parole nuove si aggiungono IN FONDO alla
-// loro categoria solo insieme a un cambio di versione delle partite salvate (oggi non ce ne sono).
+// Mimi · le parole da mimare. Scritte da noi per Desco (10/12/2026, rifatte il 22/12/2026: da 300 a più di 600).
+// Che cosa può entrare: si mima senza parlare, la conoscono bambini e nonni, sta in 30 caratteri. Che cosa no: marchi,
+// persone vere, titoli di film, canzoni e programmi, parole ferme (l'armadio, la tovaglia, il vischio) e parole che
+// quasi si equivalgono (autista, tassista e guidare; tazza e bicchiere): fanno litigare su chi ha indovinato.
+// Le fiabe sono quelle antiche, con parole nostre. Ogni parola sta una volta sola in tutto l'elenco: la prova in
+// test/games/mimi.test.mjs guarda anche i doppioni travestiti («il lupo» e «lupo»).
+//
+// Ogni categoria ha tre difficoltà: 1 facili (un gesto basta), 2 medie, 3 difficili. Servono a due cose: il mazzo «Per i
+// più piccoli» prende solo le facili, e il mazzo si mescola in modo che ogni turno abbia lo stesso misto (rules.js,
+// mescolaParole). I proverbi sono tutti difficili, così ne esce al più uno ogni tanto.
+//
+// L'indice di una parola in PAROLE è il suo nome nello stato della partita e nel registro delle mosse. Se l'elenco
+// cambia, una partita già cominciata va avanti con altre parole (gli indici restano validi finché l'elenco non si
+// accorcia) ma non si rigioca più dal seme.
 
 export const CATEGORIE = Object.freeze([
   { id: 'animali', nome: 'Animali', parole: [
-    'gatto', 'cane', 'gallina', 'mucca', 'cavallo', 'maiale', 'pecora', 'coniglio', 'scimmia', 'elefante',
-    'giraffa', 'leone', 'canguro', 'pinguino', 'serpente', 'rana', 'tartaruga', 'farfalla', 'ape', 'zanzara',
-    'ragno', 'pesce', 'squalo', 'delfino', 'granchio', 'polpo', 'lumaca', 'gufo', 'pappagallo', 'aquila',
-    'anatra', 'cigno', 'gallo', 'tacchino', 'orso', 'lupo', 'volpe', 'scoiattolo', 'riccio', 'topo',
-    'pipistrello', 'coccodrillo', 'cammello', 'asino', 'capra', 'formica', 'lucertola', 'foca', 'picchio', 'struzzo',
+    ['gatto', 'cane', 'gallina', 'mucca', 'cavallo', 'maiale', 'coniglio', 'scimmia', 'elefante', 'giraffa',
+      'leone', 'canguro', 'pinguino', 'serpente', 'rana', 'farfalla', 'ape', 'pesce', 'squalo', 'gufo',
+      'orso', 'topo', 'coccodrillo', 'granchio', 'tartaruga', 'uccellino', 'lumaca', 'pulcino'],
+    ['zanzara', 'ragno', 'delfino', 'polpo', 'pappagallo', 'aquila', 'cigno', 'lupo', 'scoiattolo', 'riccio',
+      'pipistrello', 'cammello', 'asino', 'formica', 'foca', 'picchio', 'struzzo', 'pavone', 'talpa', 'balena',
+      'toro', 'mosca', 'bruco', 'pecora', 'tigre'],
+    ['lucciola', 'camaleonte', 'fenicottero', 'bradipo', 'medusa', 'cavalluccio marino', 'castoro'],
   ] },
   { id: 'mestieri', nome: 'Mestieri', parole: [
-    'cuoco', 'pizzaiolo', 'panettiere', 'barbiere', 'parrucchiera', 'dottore', 'dentista', 'infermiera', 'maestra', 'pompiere',
-    'vigile', 'poliziotto', 'postino', 'muratore', 'imbianchino', 'idraulico', 'elettricista', 'falegname', 'meccanico', 'contadino',
-    'pescatore', 'pastore', 'giardiniere', 'sarta', 'calzolaio', 'cameriere', 'barista', 'gelataio', 'macellaio', 'fruttivendolo',
-    'fotografo', 'pittore', 'scultore', 'violinista', 'direttore d’orchestra', 'cantante', 'ballerina', 'attore', 'pagliaccio', 'mago',
-    'giocoliere', 'pilota', 'autista', 'tassista', 'astronauta', 'marinaio', 'bagnino', 'arbitro', 'spazzacamino', 'veterinario',
+    ['cuoco', 'dentista', 'pompiere', 'pittore', 'ballerina', 'pagliaccio', 'mago', 'parrucchiera', 'fotografo', 'cantante',
+      'pescatore', 'postino', 'maestra', 'dottore', 'imbianchino', 'astronauta'],
+    ['pizzaiolo', 'vigile', 'muratore', 'idraulico', 'falegname', 'meccanico', 'giardiniere', 'sarta', 'cameriere', 'barista',
+      'violinista', 'direttore d’orchestra', 'giocoliere', 'marinaio', 'bagnino', 'arbitro', 'spazzacamino', 'contadino', 'detective', 'domatore',
+      'equilibrista', 'giudice'],
+    ['calzolaio', 'scultore', 'veterinario', 'orologiaio', 'apicoltore', 'ipnotizzatore', 'palombaro', 'vasaio', 'arrotino'],
   ] },
   { id: 'azioni', nome: 'Azioni', parole: [
-    'dormire', 'russare', 'sbadigliare', 'starnutire', 'ridere', 'piangere', 'lavarsi i denti', 'pettinarsi', 'farsi la doccia', 'vestirsi',
-    'allacciarsi le scarpe', 'mangiare gli spaghetti', 'bere il caffè', 'cucinare', 'apparecchiare', 'lavare i piatti', 'stirare', 'spazzare', 'spolverare', 'stendere i panni',
-    'annaffiare i fiori', 'leggere il giornale', 'scrivere una lettera', 'telefonare', 'fare una foto', 'guardare la TV', 'guidare', 'andare in bicicletta', 'aspettare l’autobus', 'fare l’autostop',
-    'correre', 'saltare la corda', 'arrampicarsi', 'remare', 'ballare', 'cantare', 'suonare la chitarra', 'suonare il pianoforte', 'applaudire', 'fischiare',
-    'salutare', 'abbracciare', 'fare la spesa', 'ripararsi dalla pioggia', 'avere freddo', 'avere caldo', 'infilare l’ago', 'piantare un chiodo', 'cambiare una lampadina', 'fare la valigia',
+    ['dormire', 'russare', 'sbadigliare', 'starnutire', 'ridere', 'piangere', 'lavarsi i denti', 'pettinarsi', 'farsi la doccia', 'vestirsi',
+      'mangiare gli spaghetti', 'lavare i piatti', 'stirare', 'spazzare', 'telefonare', 'fare una foto', 'guidare', 'andare in bicicletta', 'saltare la corda', 'ballare',
+      'suonare la chitarra', 'suonare il pianoforte', 'applaudire', 'salutare', 'avere caldo', 'soffiarsi il naso', 'fare il solletico', 'mangiare un gelato', 'gonfiare un palloncino', 'camminare all’indietro',
+      'fare la linguaccia', 'bere con la cannuccia', 'mandare un bacio', 'lavarsi le mani'],
+    ['allacciarsi le scarpe', 'bere il caffè', 'apparecchiare', 'stendere i panni', 'annaffiare i fiori', 'leggere il giornale', 'scrivere una lettera', 'aspettare l’autobus', 'arrampicarsi', 'remare',
+      'fischiare', 'ripararsi dalla pioggia', 'piantare un chiodo', 'cambiare una lampadina', 'fare la valigia', 'farsi la barba', 'mettersi il rossetto', 'portare a spasso il cane', 'cullare un neonato', 'cambiare il pannolino',
+      'montare una tenda', 'camminare al buio', 'spingere l’automobile', 'fare benzina', 'pesare la frutta', 'fare l’occhiolino', 'camminare sui tacchi', 'infilarsi i calzini', 'cercare le chiavi', 'tagliare le cipolle'],
+    ['infilare l’ago', 'fare la spesa', 'spolverare', 'mettere le lenti a contatto', 'mandare un messaggio', 'fare finta di niente', 'origliare alla porta', 'accordare il violino'],
   ] },
   { id: 'sport', nome: 'Sport e giochi', parole: [
-    'calcio', 'pallavolo', 'pallacanestro', 'tennis', 'tennis da tavolo', 'nuoto', 'tuffi', 'sci', 'pattinaggio', 'ciclismo',
-    'corsa a ostacoli', 'salto in alto', 'salto in lungo', 'lancio del peso', 'sollevamento pesi', 'pugilato', 'judo', 'karate', 'scherma', 'tiro con l’arco',
-    'golf', 'bowling', 'bocce', 'biliardo', 'canottaggio', 'vela', 'surf', 'equitazione', 'ginnastica', 'yoga',
-    'alpinismo', 'rugby', 'baseball', 'hockey', 'pallanuoto', 'maratona', 'staffetta', 'tiro alla fune', 'braccio di ferro', 'lotta',
-    'nascondino', 'mosca cieca', 'morra cinese', 'girotondo', 'altalena', 'scivolo', 'aquilone', 'freccette', 'calcio balilla', 'trottola',
+    ['calcio', 'pallacanestro', 'tennis', 'nuoto', 'sci', 'pugilato', 'bowling', 'surf', 'equitazione', 'tiro alla fune',
+      'nascondino', 'mosca cieca', 'girotondo', 'altalena', 'scivolo', 'aquilone', 'braccio di ferro', 'karate', 'bolle di sapone', 'trottola'],
+    ['pallavolo', 'tuffi', 'sollevamento pesi', 'scherma', 'tiro con l’arco', 'golf', 'bocce', 'biliardo', 'ginnastica', 'yoga',
+      'freccette', 'morra cinese', 'salto in alto', 'corsa a ostacoli', 'corsa nei sacchi', 'giocare a campana', 'scacchi', 'videogioco', 'monopattino', 'paracadutismo',
+      'rigore', 'guardie e ladri', 'acchiapparella', 'gioco delle sedie'],
+    ['lancio del peso', 'vela', 'alpinismo', 'rugby', 'baseball', 'pallanuoto', 'staffetta', 'nuoto sincronizzato', 'salto con l’asta', 'ruba bandiera',
+      'andare al rallentatore'],
   ] },
   { id: 'casa', nome: 'Cose di casa', parole: [
-    'sedia', 'tavolo', 'letto', 'cuscino', 'coperta', 'armadio', 'specchio', 'lampada', 'orologio', 'sveglia',
-    'campanello', 'televisore', 'telecomando', 'radio', 'frigorifero', 'forno', 'lavatrice', 'mattarello', 'aspirapolvere', 'scopa',
-    'secchio', 'spugna', 'pentola', 'padella', 'mestolo', 'scolapasta', 'grattugia', 'cavatappi', 'forchetta', 'coltello',
-    'cucchiaio', 'bicchiere', 'bottiglia', 'caffettiera', 'tazza', 'tovaglia', 'forbici', 'martello', 'cacciavite', 'scala',
-    'chiave', 'ombrello', 'valigia', 'occhiali', 'pettine', 'spazzolino', 'asciugamano', 'sapone', 'asciugacapelli', 'ventaglio',
+    ['letto', 'specchio', 'sveglia', 'telecomando', 'forbici', 'martello', 'ombrello', 'occhiali', 'spazzolino', 'asciugacapelli',
+      'sapone', 'ventaglio', 'campanello', 'forchetta', 'chiave', 'aspirapolvere', 'cuscino'],
+    ['frigorifero', 'forno', 'lavatrice', 'mattarello', 'grattugia', 'cavatappi', 'scala', 'padella', 'rubinetto', 'frullatore',
+      'cacciavite', 'sedia a dondolo', 'zanzariera', 'bilancia', 'ascensore', 'macchina da cucire', 'annaffiatoio', 'orologio a cucù', 'termometro', 'cerotto',
+      'cassaforte', 'computer', 'amaca'],
+    ['scolapasta', 'attaccapanni', 'tenda della doccia', 'tostapane', 'lucchetto', 'imbuto', 'metro', 'interruttore', 'serranda', 'caricabatterie'],
+  ] },
+  { id: 'cibo', nome: 'Cose da mangiare', parole: [
+    ['pizza', 'banana', 'limone', 'uovo', 'anguria', 'zucchero filato', 'pannocchia', 'panino', 'lecca lecca', 'popcorn'],
+    ['peperoncino', 'polenta', 'minestra bollente', 'spiedini', 'cozze', 'ciliegie', 'gomma da masticare', 'macedonia', 'carciofo', 'cocco',
+      'formaggio che puzza', 'tiramisù', 'piadina', 'lasagne', 'purè'],
+    ['risotto', 'condire l’insalata', 'girare la frittata', 'melagrana'],
+  ] },
+  { id: 'luoghi', nome: 'Luoghi', parole: [
+    ['spiaggia', 'scuola', 'piscina', 'zoo', 'circo', 'castello', 'montagna', 'giostra'],
+    ['cinema', 'teatro', 'palestra', 'aeroporto', 'biblioteca', 'ospedale', 'museo', 'stazione', 'discoteca', 'ristorante',
+      'campeggio', 'fattoria', 'deserto', 'sala d’attesa', 'spogliatoio', 'supermercato', 'foresta', 'mercato del pesce', 'montagne russe'],
+    ['isola deserta', 'labirinto', 'grotta', 'torre di Pisa', 'bagno occupato', 'polo nord', 'sottomarino', 'vulcano'],
+  ] },
+  { id: 'fiabe', nome: 'Fiabe e fantasia', parole: [
+    ['strega', 'drago', 're', 'principessa', 'fantasma', 'pirata', 'gigante', 'sirena', 'robot', 'mostro sotto il letto',
+      'i tre porcellini', 'Cappuccetto Rosso', 'bacchetta magica'],
+    ['Cenerentola', 'fata', 'cavaliere', 'vampiro', 'mummia', 'orco', 'unicorno', 'scarpetta di cristallo', 'tappeto volante', 'lampada magica',
+      'mela avvelenata', 'il gatto con gli stivali', 'il lupo e i sette capretti', 'baciare il ranocchio', 'gnomo', 'lupo mannaro', 'la principessa sul pisello', 'il brutto anatroccolo', 'specchio magico'],
+    ['la lepre e la tartaruga', 'la volpe e l’uva', 'la cicala e la formica', 'il pifferaio magico', 'Pollicino', 'il cavallo di Troia', 'il soldatino di piombo'],
+  ] },
+  { id: 'proverbi', nome: 'Proverbi e modi di dire', parole: [
+    [],
+    [],
+    ['chi dorme non piglia pesci', 'l’unione fa la forza', 'can che abbaia non morde', 'in bocca al lupo', 'dormire come un ghiro', 'due piccioni con una fava', 'chi va piano va sano', 'ride bene chi ride ultimo', 'non svegliare il can che dorme', 'l’abito non fa il monaco',
+      'avere la testa fra le nuvole', 'cercare un ago nel pagliaio', 'mettere i bastoni fra le ruote', 'prendere un granchio', 'rompere il ghiaccio', 'camminare sulle uova', 'acqua in bocca', 'cadere dalle nuvole', 'arrampicarsi sugli specchi', 'lacrime di coccodrillo',
+      'salvare capra e cavoli', 'avere le mani bucate', 'fare orecchie da mercante', 'un pesce fuor d’acqua', 'avere le mani in pasta', 'stringere la cinghia', 'tirare le orecchie', 'avere le farfalle in pancia', 'mordersi la lingua'],
+  ] },
+  { id: 'scenette', nome: 'Scenette', parole: [
+    ['pestare una gomma', 'scivolare su una buccia', 'scacciare una mosca', 'camminare nel fango', 'avere il singhiozzo', 'sbattere il mignolo', 'fare le facce allo specchio'],
+    ['perdere l’autobus', 'dormire in treno', 'il primo giorno di scuola', 'chiudersi fuori casa', 'la porta che non si apre', 'svegliarsi in ritardo', 'il bucato che esce rosa', 'il cane che non vuole uscire', 'il cruciverba difficile', 'copiare in classe',
+      'il fidanzato timido', 'aprire un barattolo duro', 'il vicino rumoroso', 'il maglione stretto', 'un sasso nella scarpa', 'camminare controvento'],
+    ['dimenticare il pin', 'parlare con le piante', 'rompere il vaso della nonna', 'montare un mobile', 'la sposa in ritardo', 'ballare un lento', 'cercare gli occhiali in testa', 'la dieta del lunedì', 'il massaggio che fa male'],
   ] },
   { id: 'feste', nome: 'Feste', parole: [
-    'albero di Natale', 'presepe', 'stella cometa', 'Babbo Natale', 'renna', 'slitta', 'regalo', 'fiocco', 'pallina di Natale', 'candela',
-    'panettone', 'torrone', 'spumante', 'brindisi', 'tombola', 'cenone', 'fuochi d’artificio', 'Befana', 'calza della Befana', 'carbone',
-    'camino', 'neve', 'pupazzo di neve', 'palla di neve', 'sciarpa', 'guanti', 'zampognaro', 'coro', 'campane', 'angelo',
-    're magi', 'vischio', 'ghirlanda', 'biglietto d’auguri', 'letterina', 'tortellini', 'mandarino', 'schiaccianoci', 'mezzanotte', 'conto alla rovescia',
-    'trenino di Capodanno', 'coriandoli', 'stelle filanti', 'maschera', 'uovo di Pasqua', 'torta di compleanno', 'soffiare le candeline', 'palloncino', 'girandola', 'lanterna',
+    ['soffiare le candeline', 'torta di compleanno', 'maschera', 'coriandoli'],
+    ['uovo di Pasqua', 'stelle filanti', 'lanciare il bouquet', 'lancio del riso', 'zucca di Halloween', 'pentolaccia'],
+    ['festa a sorpresa', 'sfilata di Carnevale', 'pesce d’aprile'],
   ] },
-].map((c) => Object.freeze({ ...c, parole: Object.freeze(c.parole) })));
+  { id: 'natale', nome: 'Natale', parole: [
+    ['Babbo Natale', 'Befana', 'albero di Natale', 'renna', 'slitta', 'pupazzo di neve', 'palle di neve', 'stella cometa', 'campane', 'angelo',
+      'candela', 'calza della Befana', 'scartare un regalo', 'scrivere la letterina', 'sacco dei regali', 'sciarpa', 'guanti', 'berretto di lana', 'pattinare sul ghiaccio', 'panettone',
+      'cioccolata calda', 'sbucciare un mandarino', 'tombola', 'elfo', 'orsacchiotto', 'bambola', 'trenino', 'tamburo', 'trombetta', 'appendere le palline',
+      'giocare a carte', 'abbracciare la nonna', 'mangiare troppo', 'avere freddo', 'fiocco di neve', 'camino', 'pastorello', 'fuochi d’artificio', 'cantare in coro', 'cavallo a dondolo',
+      'naso rosso dal freddo', 'leccarsi le dita', 'scaldarsi le mani', 'spalare la neve', 'dormire sul divano', 'macchinina', 'mettersi il pigiama', 'bussare alla porta', 'tapparsi le orecchie', 'mescolare le carte',
+      'caramella', 'fare silenzio', 'saltare di gioia', 'mettersi il cappotto', 'battere i denti', 'suonare la campanella'],
+    ['stella sull’albero', 'accendere le lucine', 'sbrogliare le lucine', 'montare l’albero', 'l’albero che cade', 'il gatto sull’albero', 'incartare un regalo', 'fare il fiocco', 'scuotere il pacco', 'nascondere i regali',
+      'zampognaro', 're magi', 'il bue e l’asinello', 'costruire il presepe', 'cenone', 'mordere il torrone', 'schiaccianoci', 'tortellini', 'stendere la sfoglia', 'infornare i biscotti',
+      'bruciare l’arrosto', 'tagliare il panettone', 'castagne', 'lenticchie', 'brindisi', 'stappare la bottiglia', 'conto alla rovescia', 'aspettare la mezzanotte', 'trenino di Capodanno', 'ballare a Capodanno',
+      'trovare il carbone', 'la calza bucata', 'scendere dal camino', 'foto di famiglia', 'il nonno che russa', 'la zia che bacia tutti', 'il regalo sbagliato', 'recitare la poesia', 'recita di Natale', 'aspettare Babbo Natale',
+      'biglietto d’auguri', 'portare troppi pacchi', 'la fila alla cassa', 'mercatino di Natale', 'bacio sotto il vischio', 'angelo nella neve', 'bufera di neve', 'scivolare sul ghiaccio', 'snowboard', 'seggiovia',
+      'igloo', 'cane da slitta', 'ghiacciolo', 'scuotere il pandoro', 'borsa dell’acqua calda', 'mettersi gli scarponi', 'carillon', 'puzzle', 'telefonare ai nonni', 'arrivano i parenti',
+      'cercare i regali nascosti', 'distribuire i regali', 'girare la polenta', 'scottarsi la lingua', 'dare da mangiare alla renna', 'scrollarsi la neve di dosso', 'estrarre i numeri', 'sbirciare le carte', 'il puntale che cade', 'cappello che vola via',
+      'tirare la slitta', 'la pallina che si rompe', 'slacciarsi la cintura', 'addormentarsi a tavola', 'macchiare la tovaglia', 'sudare davanti al forno', 'aiutare la nonna in cucina'],
+    ['il regalo riciclato', 'fingere che il regalo piaccia', 'i regali all’ultimo minuto', 'le lucine che non vanno', 'calendario dell’avvento', 'palla di vetro con la neve', 'omino di pan di zenzero', 'casetta di marzapane', 'buoni propositi', 'pungitopo',
+      'Babbo Natale incastrato', 'Babbo Natale a dieta', 'la renna raffreddata', 'sognare i regali', 'il cugino che vince sempre', 'il bis che non finisce mai', 'litigarsi l’ultima fetta', 'gli avanzi del cenone', 'la bilancia dopo le feste', 'guardare la neve che cade'],
+  ] },
+].map((c) => Object.freeze({ ...c, parole: Object.freeze(c.parole.map((l) => Object.freeze(l))) })));
 
-/** Tutte le parole in fila: l'indice è il nome della parola nello stato. → [{ testo, categoria (id) }] */
-export const PAROLE = Object.freeze(CATEGORIE.flatMap((c) => c.parole.map((testo) => Object.freeze({ testo, categoria: c.id }))));
+/** Tutte le parole in fila: l'indice è il nome della parola nello stato. → [{ testo, categoria (id), livello 1-3 }] */
+export const PAROLE = Object.freeze(CATEGORIE.flatMap((c) => c.parole.flatMap((l, i) => l.map((testo) => Object.freeze({ testo, categoria: c.id, livello: i + 1 })))));
 
 /** Il nome di una categoria come si legge sul telefono del mimo. */
 export const nomeCategoria = (id) => CATEGORIE.find((c) => c.id === id)?.nome || '';
 
-/** Le categorie adatte anche ai più piccoli (opzione «parole» di rules.js). */
-export const PER_PICCOLI = Object.freeze(['animali', 'azioni', 'casa']);
+/** Le categorie con parole facili. Lo legge ancora tools/qa/audit-giochi/feste.mjs; il gioco usa solo il livello. */
+export const PER_PICCOLI = Object.freeze(CATEGORIE.filter((c) => c.parole[0].length).map((c) => c.id));

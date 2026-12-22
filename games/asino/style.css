@@ -1,160 +1,236 @@
-/* Asino · solo classi .as-, nella pelle «Sul tavolo» (09): caselle incassate nel panno, pedine, conti a pillola.
-   Pedine (.chi), conti (.conta), momento e fine (.fine…) sono in partita.css. Solo token; niente CSS recente (TV ferme a
-   Chromium 94-108): niente nesting, :has, color-mix. Nessuna animazione. */
-.as { --as-w: var(--cw); height: 100%; display: flex; flex-direction: column; gap: var(--spazio-1); min-height: 0; }
-.as-testa { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--spazio-3); min-height: 1.6em; }
-.as-ultima { margin: 0; display: flex; align-items: center; gap: .4em; font: var(--peso-forte) 1.05em/1.3 var(--font-testi); color: var(--testo); }
-.as-coppia-ora { display: inline-flex; }
-.as-tolta { display: inline-flex; align-items: center; gap: .3em; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
-
-.as-giocatori { flex: 1 1 auto; min-height: 0; display: grid; gap: var(--spazio-1); grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.as-c1 .as-giocatori { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-.as-c2 .as-giocatori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.as-c3 .as-giocatori { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.as-posto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5em; min-width: 0; min-height: 0; padding: var(--spazio-1) .75rem;
-  border-radius: var(--r-2); background: var(--incasso); overflow: hidden; }
-.as-chi { max-width: 100%; min-width: 0; }
-.as-nome { display: block; min-width: 0; }
-.as-carte { display: flex; justify-content: center; align-items: center; gap: .8em; max-width: 100%; line-height: 0; min-height: calc(var(--as-cw, 40px) * var(--carta-rapporto)); }
-/* le carte coperte in mano: un ventaglio di dorsi accavallati (fino a 11) */
-.as-dorsi { display: flex; padding-left: calc(var(--as-cw, 40px) * .55); }
-.as-dorsi .carta { --cw: var(--as-cw, 40px); margin-left: calc(var(--as-cw, 40px) * -.55); box-shadow: -1px 0 0 rgba(0, 0, 0, .25); }
-.as-carte > .carta { --cw: var(--as-cw, 40px); }
-.as-conti { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 4px .5em; max-width: 100%; }
-.as-pila { display: inline-flex; line-height: 0; }
-.as-pila .carta.mini-faccia { --cw: 30px; margin: 0 1px; }
-.as-stato { display: inline-flex; justify-content: center; min-height: 1.5em; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); }
-.as-stato .targhetta { margin: 0; }
-/* di turno: l'anello d'oro; chi offre le carte: la targhetta «Dà una carta» (ui.js; prima un anello grigio sottile, che
-   da lontano non si vedeva); l'asino: il bordo dell'errore */
-.as-posto.turno { box-shadow: inset 0 0 0 3px var(--oro-400); }
-.as-posto.as-asino { box-shadow: inset 0 0 0 3px var(--errore); }
+/* Asino · solo classi .as-. In alto la fila di tutti (la striscia di tavolo.css), sotto la scena: chi dà le carte, il suo
+   ventaglio coperto con il dito sopra, chi pesca. Pedine, conti, momento e fine sono in partita.css. Solo token; niente
+   CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix. Si muovono solo transform e opacity, tempi
+   dai token: il volo della carta è di motion.js, qui ci sono la carta che si alza, il dito, la carta che si gira. */
+.as { --as-w: calc(100vw - 48px); height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.as-giocatori { flex: none; }
+.as-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .as-salvo .as-nome { color: var(--testo-2); }
+.as-posto.as-asino { box-shadow: inset 0 0 0 3px var(--errore); }
 
-/* ---- TV ---- */
-.tv-tavolo .as { gap: 1.2vh; }
-.tv-tavolo .as-ultima { font-size: 1.3em; }
-.tv-tavolo .as-giocatori { gap: 1.2vh 1vw; }
-.tv-tavolo .as-posto { --as-cw: 4.4vw; gap: 1.2vh; }
-.tv-tavolo .as-pila .carta.mini-faccia { --cw: 3.4vw; }
-/* su due righe (da cinque giocatori): carte più piccole, il nome su una riga sola */
-.tv-tavolo .as-r2 .as-posto { --as-cw: 2.9vw; gap: .7vh; padding: .8vh .6vw; }
-.tv-tavolo .as-r2 .as-pila .carta.mini-faccia { --cw: 2.4vw; }
-.tv-tavolo .as-c4 .as-posto { --as-cw: 3.4vw; }
-.tv-tavolo .as-r2.as-c4 .as-posto { --as-cw: 2.5vw; }
-.tv-tavolo .as-r2 .as-chi { flex-wrap: nowrap; }
-.tv-tavolo .as-r2 .as-nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tv-tavolo .as-r2 .as-stato { min-height: 0; }
-/* in quattro colonne il segno «Computer» non ci sta accanto al nome: il robot è già nella pedina (resta per la voce) */
-.tv-tavolo .as-c4 .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* ---- la scena ---- */
+.as-scena { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 6px; }
+.as-chi { display: inline-flex; align-items: center; gap: .5em; max-width: 100%; min-width: 0; font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); color: var(--testo); }
+.as-chi .pedina.avatar { flex: none; width: 2.25rem; height: 2.25rem; font-size: 1rem; }
+.as-chi-da, .as-chi-pesca { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; }
+.as-mucchio { position: relative; display: flex; align-items: center; justify-content: center; }
 
+/* ---- il ventaglio coperto. --cw: la carta; --as-w: quanto è largo al massimo; --m: quante carte meno una. Il passo fra una
+   carta e l'altra si stringe solo se non ci stanno. --r e --y (dal gioco) danno la curva ---- */
+.as-ventaglio { --cw: min(17vw, 10.5vh, 84px); display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: calc(var(--cw) * .3); }
+.as-ventaglio.as-poche { --cw: min(23vw, 13vh, 104px); }
+.as-ventaglio.as-tante { --cw: min(15vw, 8.5vh, 72px); }
+.as-fila { --passo: min(calc(var(--cw) * 1.04), calc((var(--as-w) - var(--cw)) / var(--m))); position: relative; display: flex; justify-content: center; line-height: 0; }
+.as-coperta { flex: none; display: block; margin: 0 0 0 calc(var(--passo) - var(--cw)); padding: 0; border: 0; background: none; line-height: 0;
+  transform: translateY(var(--y)) rotate(var(--r)); transition: transform var(--dur-base) var(--curva-arrivo); }
+.as-coperta:first-child { margin-left: 0; }
+.as-coperta .carta { transition: none; }
+button.as-coperta { cursor: pointer; border-radius: calc(var(--cw) * .1); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button.as-coperta .carta { box-shadow: 0 0 0 2px var(--oro-400), 0 3px 0 rgba(0, 0, 0, .3); }
+button.as-coperta:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
+.as-coperta.as-su { transform: translateY(calc(var(--y) - 17%)) rotate(var(--r)) scale(1.04); }
+.as-coperta.as-su .carta { box-shadow: 0 0 0 calc(var(--cw) * .045) var(--oro-400), 0 calc(var(--cw) * .12) calc(var(--cw) * .2) rgba(0, 0, 0, .45); }
+/* il dito: scivola da una carta all'altra e resta sopra quella alzata */
+.as-dito { position: absolute; z-index: 3; left: 50%; bottom: 74%; width: calc(var(--cw) * .62); margin-left: calc(var(--cw) * -.31); pointer-events: none;
+  transform: translateX(calc(var(--i) * var(--passo))); transition: transform var(--dur-base) var(--curva-arrivo); }
+.as-dito svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .4)); }
+/* il mucchio di chi pesca: le sue carte coperte, piccole */
+.as-mucchio .as-ventaglio { --cw: min(9vw, 5.5vh, 40px); --as-w: 60vw; padding-top: 0; }
+.as-mucchio .as-coperta { transform: none; }
+.as-mucchio .as-fila { --passo: min(calc(var(--cw) * .5), calc((var(--as-w) - var(--cw)) / var(--m))); }
 
-/* ---- telefono: le carte coperte del vicino (una per posizione) e la tua mano ---- */
-.as-pesca { display: flex; flex-direction: column; align-items: center; gap: var(--spazio-1); margin-bottom: var(--spazio-1); }
-.as-da { margin: 0; font: var(--peso-forte) var(--fs-etichetta)/1.3 var(--font-testi); }
-.as-ventaglio { --cw: min(13.5vw, 9vh, 64px); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 8px; max-width: 100%; }
-.as-vmolte { --cw: min(12.5vw, 7.5vh, 56px); }
-.as-coperta { flex: none; margin: 0; padding: 0; border: 0; background: none; line-height: 0; border-radius: calc(var(--cw) * .12); cursor: pointer; }
-.as-coperta .carta { box-shadow: 0 0 0 2px var(--oro-400), 0 3px 0 rgba(0, 0, 0, .3); }
-.as-coperta:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
-.as-coperta:active .carta { transform: translateY(2px); }
-.as-esito { margin: 0 0 var(--spazio-1); display: flex; align-items: center; justify-content: center; gap: .4em; font: var(--peso-forte) var(--fs-etichetta)/1.3 var(--font-testi); }
-.as-esito .carta.mini-faccia { --cw: 32px; margin: 0 1px; }
-.as-mano { --cw: min(15vw, 10vh, 84px); display: flex; justify-content: center; padding: 6px 8px var(--spazio-2); min-height: calc(var(--cw) * var(--carta-rapporto)); line-height: 0; }
+/* ---- la carta che arriva ---- */
+.as-arrivo { --cw: min(17vw, 10.5vh, 84px); display: flex; justify-content: center; gap: calc(var(--cw) * .1); line-height: 0; }
+.as-mucchio .as-arrivo { position: absolute; z-index: 3; left: 50%; top: 50%; width: 0; height: 0; align-items: center; }
+.as-mucchio .as-arrivo:not(.as-coppia) { --cw: min(12vw, 7.5vh, 56px); }
+.as-mucchio:not(:first-child) { min-height: calc(min(9vw, 5.5vh, 40px) * var(--carta-rapporto)); }
+.as-carta-volo { display: block; flex: none; }
+.as-arrivo > * { flex: none; }
+.as-arrivo .carta, .as-ultima-carta .carta { transition: none; }
+/* la carta che si gira: il dorso e la faccia nello stesso posto, uno di spalle all'altra */
+.as-giro { position: relative; display: block; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+.as-giro > span { display: block; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.as-giro > .as-retro { position: absolute; top: 0; left: 0; transform: rotateY(180deg); }
+.as-giro:not(.vista) { animation: as-gira var(--dur-lungo) var(--curva-arrivo) var(--dur-base) both; }
+@keyframes as-gira { from { transform: perspective(60rem) rotateY(180deg); } to { transform: perspective(60rem) rotateY(0); } }
+.as-gemella { display: block; }
+.as-gemella:not(.vista) { animation: as-spunta var(--dur-ampio) var(--curva-enfasi) var(--dur-lungo) both; }
+@keyframes as-spunta { from { opacity: 0; transform: translateY(30%) scale(.7); } to { opacity: 1; transform: none; } }
+.as-coppia .as-fronte > .carta, .as-coppia .as-gemella > .carta, .as-coppia > .carta { box-shadow: 0 0 0 calc(var(--cw) * .045) var(--oro-400), 0 calc(var(--cw) * .1) calc(var(--cw) * .2) rgba(0, 0, 0, .4); }
+
+/* ---- telefono di chi pesca: la riga sotto il ventaglio, sempre alta uguale (il pulsante non sposta le carte) ---- */
+.as-invito { margin: 0; display: flex; align-items: center; min-height: 3.25rem; font: var(--peso-forte) var(--fs-etichetta)/1.2 var(--font-testi); color: var(--testo-2); }
+button.bt.as-prendi { min-width: 9.5rem; min-height: 3rem; margin-bottom: .25rem; }
+
+/* ---- la fine: l'ultima carta, le orecchie, il grido ---- */
+.as-ultima { justify-content: center; gap: 1.1rem; }
+.as-ultima-carta { --cw: min(30vw, 19vh, 150px); line-height: 0; }
+.as-ultima-carta .as-giro:not(.vista) { animation-duration: calc(var(--dur-lungo) * 1.5); }
+.as-testa-asino { position: relative; display: inline-flex; padding-top: 1.6rem; }
+.as-testa-asino .pedina.avatar { position: relative; z-index: 1; width: 4rem; height: 4rem; font-size: 1.75rem; }
+.as-testa-asino .as-orecchie { position: absolute; left: 50%; top: 0; width: 6rem; margin-left: -3rem; }
+.as-orecchie svg { display: block; width: 100%; height: auto; overflow: visible; }
+.as-orecchie:not(.vista) { transform-origin: 50% 100%; animation: as-spuntano var(--dur-lungo) var(--curva-enfasi) var(--dur-lungo) both; }
+@keyframes as-spuntano { from { opacity: 0; transform: translateY(60%) scale(.3); } to { opacity: 1; transform: none; } }
+.as-orecchie:not(.vista) .as-or-s { transform-origin: 40% 100%; animation: as-orecchia-s var(--dur-scena) var(--curva-arrivo) var(--dur-ampio) both; }
+.as-orecchie:not(.vista) .as-or-d { transform-origin: 60% 100%; animation: as-orecchia-d var(--dur-scena) var(--curva-arrivo) var(--dur-ampio) both; }
+@keyframes as-orecchia-s { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 50% { transform: rotate(5deg); } 70% { transform: rotate(-8deg); } }
+@keyframes as-orecchia-d { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(10deg); } 48% { transform: rotate(-6deg); } 75% { transform: rotate(9deg); } }
+.as-grido { margin: 0; max-width: 100%; font: var(--peso-titolo) 1.75rem/1.1 var(--font-titoli); font-synthesis: none; text-align: center; color: var(--oro-200, #f6d488); overflow-wrap: anywhere; }
+.as-grida { display: block; }
+.as-grida:not(.vista) { animation: as-grida var(--dur-lungo) var(--curva-enfasi) var(--dur-lungo) both; }
+@keyframes as-grida { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+/* ---- la penitenza ---- */
+.as-penitenza { justify-content: center; gap: .75rem; }
+.as-reo { display: flex; flex-direction: column; align-items: center; gap: .5rem; max-width: 100%; }
+.as-domanda { margin: 0; font: var(--peso-titolo) var(--fs-5)/1.15 var(--font-titoli); font-synthesis: none; text-align: center; overflow-wrap: anywhere; }
+.as-tempo { display: inline-flex; align-items: center; gap: .3em; padding: .15em .7em; border-radius: var(--r-pillola); background: var(--incasso); font: var(--peso-numeri) var(--fs-4)/1.3 var(--font-numeri); font-synthesis: none; }
+.as-tempo .ico { width: 1em; height: 1em; color: var(--oro-400); }
+.as-tempo.poco { background: var(--rosso-errore-700, #7A1F17); color: #fff; } .as-tempo.poco .ico { color: inherit; }
+.as-proposte { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 8px; }
+.as-proposta { position: relative; display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 3rem; padding: .5rem .75rem; border-radius: var(--r-2); background: #FFF8EA; color: #2A1710;
+  box-shadow: 0 4px 0 #D9C9A4; font: var(--peso-forte) var(--fs-3)/1.25 var(--font-testi); text-align: center; transition: transform var(--dur-ampio) var(--curva-enfasi), opacity var(--dur-ampio) var(--curva-arrivo); }
+.as-proposta.as-scelta { background: var(--oro-400); box-shadow: 0 4px 0 var(--oro-spessore); transform: scale(1.04); }
+.as-proposta.as-scartata { opacity: .35; transform: scale(.94); }
+.as-voti { flex: none; display: grid; place-items: center; min-width: 1.6em; height: 1.6em; border-radius: 1em; background: #2A1710; color: #FFF8EA; font: var(--peso-numeri) .9em/1 var(--font-numeri); font-synthesis: none; }
+.as-votanti { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.as-voto { position: relative; opacity: .45; transition: opacity var(--dur-base) var(--curva-arrivo); }
+.as-voto .pedina.avatar { width: 2rem; height: 2rem; font-size: .9rem; }
+.as-voto.as-fatto { opacity: 1; }
+.as-voto.as-fatto::after { content: "\2713"; position: absolute; right: -4px; bottom: -4px; width: 1.1rem; height: 1.1rem; border-radius: 50%; display: grid; place-items: center; background: #2F8A4E; color: #fff; font: 700 .75rem/1 var(--font-testi); box-shadow: 0 0 0 2px #fff; }
+.as-scelte { display: grid; gap: 10px; padding: 0 0 var(--spazio-1); }
+.as-scelta-bt { display: flex; align-items: center; justify-content: center; gap: .5em; width: 100%; min-height: 3.25rem; padding: .5rem .875rem; border: 0; border-radius: var(--r-2); background: #FFF8EA; color: #2A1710; box-shadow: 0 5px 0 #D9C9A4;
+  font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); text-align: center; cursor: pointer; touch-action: manipulation; transition: transform var(--dur-rapido) var(--curva-arrivo); }
+.as-scelta-bt:active { transform: translateY(3px); }
+.as-scelta-bt:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 3px; }
+.as-scelta-bt[disabled] { opacity: .5; cursor: default; }
+.as-scelta-bt.as-mia { opacity: 1; background: var(--oro-400); box-shadow: 0 5px 0 var(--oro-spessore); }
+.as-scelta-bt .ico { width: 1.25em; height: 1.25em; flex: none; }
+
+/* ---- telefono: la fila degli altri ---- */
+.tel-tavolo .as-giocatori { --t-vista: 7.2; }
+.tel-tavolo .as-conti { display: flex; justify-content: center; max-width: 100%; }
+.tel-tavolo .as-conti .conta.piccola { padding: 0 .4rem; }
+/* da sette in su le targhe sono strette 44 px: il numero basta (la voce dice «3 carte in mano»), la spunta basta a dire «salvo» */
+.tel-tavolo .as-tanti .as-conti .ico { display: none; }
+.tel-tavolo .as-tanti .as-conti .conta.piccola { min-width: 1.9rem; justify-content: center; }
+.tel-tavolo .as-tanti .as-posto .chi-nome { font-size: .8125rem; letter-spacing: -.02em; text-overflow: clip; }
+/* ci stanno tutti: chi è di turno non deve appiccicarsi sopra il vicino */
+.tel.gioco-asino .tel-tavolo .as-giocatori > .t-posto.turno:not(.t-vicino-s):not(.t-vicino-d) { position: relative; left: auto; right: auto; }
+.tel-tavolo .as-posto.as-offre { box-shadow: inset 0 0 0 2px rgba(255, 248, 234, .55); }
+
+/* ---- telefono: la tua mano ---- */
+.as-esito { margin: 0 0 var(--spazio-1); min-height: 2rem; display: flex; align-items: center; justify-content: center; gap: .4em; font: var(--peso-forte) var(--fs-etichetta)/1.3 var(--font-testi); }
+.as-esito .carta.mini-faccia { --cw: 30px; margin: 0 1px; }
+.as-mano { --cw: min(15vw, 10vh, 84px); display: flex; justify-content: center; padding: calc(var(--cw) * .28) 8px var(--spazio-1); line-height: 0; }
 .as-mano .carta { flex: none; margin: 0 2px; }
 /* da sette carte si accavallano: ne resta scoperta la parte sinistra, con l'indice */
 .as-mano.as-fitte { --cw: min(14vw, 10vh, 84px); padding-left: calc(8px + var(--cw) * .5); }
 .as-mano.as-fitte .carta { margin: 0 0 0 calc(var(--cw) * -.5); box-shadow: -2px 0 0 rgba(0, 0, 0, .25); }
-.as-mano .carta.as-nuova { outline: 3px solid var(--oro-400); outline-offset: -1px; transform: translateY(-6px); }
+.as-mano .carta.as-nuova { outline: 3px solid var(--oro-400); outline-offset: -1px; }
+/* la carta che il vicino ha sotto il dito: si alza solo qui, sul telefono di chi la tiene */
+.as-mano .carta.as-puntata { transform: translateY(-16%); outline: 3px solid var(--oro-400); outline-offset: -1px; }
 
-/* ---- fine ---- */
-.as-fine-carte { margin: 0 0 var(--spazio-1); display: flex; justify-content: center; gap: var(--spazio-3); }
-.as-fine-carta { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+/* ---- la fine (il pannello) ---- */
+.as-fine { display: grid; gap: var(--spazio-2); }
+.as-fine-carte { margin: 0; display: flex; justify-content: center; align-items: flex-end; gap: var(--spazio-3); }
+.as-fine-carta { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font: var(--peso-forte) var(--fs-2)/1.2 var(--font-testi); color: var(--testo-2); }
+.as-fine-asino .carta.mini-faccia { --cw: 84px; box-shadow: 0 0 0 4px var(--errore); }
+.as-paga { margin: 0; display: grid; gap: .35em; padding: .75rem 1rem; border-radius: var(--r-2); background: #FFF8EA; color: #2A1710; text-align: center; font: var(--peso-testo) var(--fs-2)/1.3 var(--font-testi); }
+.as-paga b { font: var(--peso-titolo) var(--fs-4)/1.2 var(--font-titoli); font-synthesis: none; }
 
-/* ---- tavolo comune (apps/hub/src/tavolo.css): ogni posto è una targa (.t-posto) ----
-   TV: la griglia resta, con targhe tutte uguali che riempiono la loro casella. */
-.tv-tavolo .as-posto.t-posto { align-self: stretch; justify-self: stretch; padding: var(--spazio-1) .75rem; border-radius: var(--r-2); }
-.tv-tavolo .as-r2 .as-posto.t-posto { padding: .8vh .6vw; }
-
-/* ---- telefono: in alto la striscia degli altri (tavolo.css §5): pedina, nome corto, quante carte ha in mano e quante
-   coppie ha scartato (icona e numero, .conti-riga); chi è salvo e l'asino hanno la targhetta al posto dei conti. Niente
-   ventaglio di dorsi: il numero basta. I due vicini (quello da cui peschi e quello che pesca da te) sono fermi agli
-   estremi. Sotto la striscia, al centro del panno, l'ultima pesca con la coppia scartata e la carta tolta. ---- */
-.tel-tavolo .as { font-size: 1rem; gap: 6px; }
-.tel-tavolo .as-testa { order: 2; flex: 1 1 auto; min-height: 0; flex-wrap: wrap; align-content: center; gap: 6px var(--spazio-2); }
-.tel-tavolo .as-ultima { flex-wrap: wrap; justify-content: center; font-size: .9375rem; text-align: center; }
-.tel-tavolo .as-coppia-ora .carta.mini-faccia, .tel-tavolo .as-tolta .carta.mini-faccia { --cw: 56px; margin: 0 1px; }
-.tel-tavolo .as-giocatori { flex: none; }
-.tel-tavolo .as-carte { display: none; }
-.tel-tavolo .as-asino .as-carte { display: flex; --as-cw: 56px; min-height: 0; }
-.tel-tavolo .as-giocatori > .as-asino { flex-basis: max(var(--t-w), 4.125rem); }
-.tel-tavolo .as-pila { display: none; }
-.tel-tavolo .as-conti { flex-direction: column; gap: 3px; }
-.tel-tavolo .as-conti .conta.piccola { padding: 0 .4rem; }
-/* chi pesca ha l'anello d'oro: la targhetta resta solo a chi è salvo e all'asino, al posto dei conti */
-.tel-tavolo .as-stato { min-height: 0; }
-.tel-tavolo .as-posto.turno .as-stato, .tel-tavolo .as-salvo .as-conti, .tel-tavolo .as-asino .as-conti { display: none; }
+/* ---- computer (e tablet in orizzontale): la scena in fila come sulla TV ---- */
 @media (min-width: 900px) and (min-height: 560px) {
-  .tel-tavolo .as-giocatori { --t-pc: 9rem; }
-  .tel-tavolo .as-conti { flex-direction: row; }
+  .tel.gioco-asino > .tel-tavolo { max-width: 1280px; }
+  .tel.gioco-asino .tel-tavolo .as { --as-w: 46vw; gap: 10px; }
+  .tel.gioco-asino .tel-tavolo .as-giocatori { --t-pc: 7.5rem; }
+  .tel.gioco-asino .tel-tavolo .as-scena:not(.as-ultima):not(.as-penitenza) { flex-direction: row; justify-content: center; gap: 2.5vw; }
+  .tel.gioco-asino .tel-tavolo .as-chi { flex-direction: column; font-size: 1.125rem; }
+  .tel.gioco-asino .tel-tavolo .as-chi .pedina.avatar { width: 3.5rem; height: 3.5rem; font-size: 1.5rem; }
+  .tel.gioco-asino .tel-tavolo .as-chi-da, .tel.gioco-asino .tel-tavolo .as-chi-pesca { flex: none; width: 13rem; }
+  .tel.gioco-asino .tel-tavolo .as-scena > .as-ventaglio { --cw: min(9vw, 14vh, 118px); }
+  .tel.gioco-asino .tel-tavolo .as-scena > .as-ventaglio.as-tante { --cw: min(7vw, 11vh, 92px); gap: 4px; }
+  .tel.gioco-asino .tel-tavolo .as-arrivo { --cw: min(7vw, 12vh, 96px); }
+  .tel.gioco-asino .tel-tavolo .as-mucchio .as-ventaglio { --as-w: 12rem; --cw: min(5vw, 8vh, 64px); }
+  .tel.gioco-asino .tel-tavolo .as-mucchio .as-arrivo:not(.as-coppia) { --cw: min(6vw, 10vh, 84px); }
+  .tel.gioco-asino .tel-tavolo .as-tanti .as-conti .ico { display: block; }
+  .tel.gioco-asino .as-mano { --cw: max(56px, min(11.5vh, 124px)); }
+  .tel.gioco-asino .as-mano.as-fitte { --cw: max(56px, min(11vh, 6.2vw, 118px)); }
+  .tel.gioco-asino .as-scelte { width: 100%; max-width: 62rem; margin: 0 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tel.gioco-asino .as-proposte { max-width: 40rem; }
 }
-/* la lettera sulla pedina di «Peschi da…» era di 12 px (hub-partita B9: testi almeno 13 px) */
-.as-da .pedina.avatar { font-size: 13px; }
-
-/* ---- TV, letta da lontano (richiesta dell'utente del 10/12 notte: «troppe informazioni, troppo testo») ----
-   Sulla TV restano le carte coperte di ognuno, più grandi, l'ultima coppia, e i due conti col segno e il numero, senza
-   la parola ripetuta a ogni posto. Il racconto dell'ultima pesca non c'è: chi pesca e da chi lo dice la riga sotto il
-   tavolo, e i posti lo mostrano con l'anello e il bordo. `div.as` vince sulle regole di prima senza riscriverle. */
-.tv-tavolo div.as .as-ultima { display: none; }
-.tv-tavolo div.as .as-testa { min-height: 0; }
-.tv-tavolo div.as .as-conti .conta-parola { display: none; }
-.tv-tavolo div.as .as-nome { font-size: 1.15em; }
-.tv-tavolo div.as .as-posto { --as-cw: 5vw; }
-.tv-tavolo div.as .as-pila .carta.mini-faccia { --cw: 3.8vw; }
-.tv-tavolo div.as.as-c4 .as-posto { --as-cw: 4vw; }
-.tv-tavolo div.as.as-r2 .as-posto { --as-cw: 3.5vw; }
-.tv-tavolo div.as.as-r2 .as-pila .carta.mini-faccia { --cw: 2.9vw; }
-.tv-tavolo div.as.as-r2.as-c4 .as-posto { --as-cw: 3.1vw; }
-/* ---- computer (finestra da 900×560, senza la TV): il tavolo usa lo schermo ----
-   Prima era il telefono allargato: targhe con i soli numeri in un panno mezzo vuoto e la mano in colonna (le carte da
-   pescare sopra, le tue sotto). Ora le carte da pescare e le tue stanno una accanto all'altra (la mano è più bassa e
-   le carte più grandi), il panno è più largo, ogni targa mostra il ventaglio di carte coperte del suo giocatore e la
-   coppia scartata al centro è più grande; il tutto sta a metà altezza del panno. Solo qui: telefono e TV non cambiano. */
-@media (min-width: 900px) and (min-height: 560px) {
-  .tel.gioco-asino:not(.essenziale) > .tel-tavolo { max-width: 1480px; }
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as { --as-pc: max(36px, min(3vw, 6vh, 52px)); gap: 10px; }
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-giocatori { --t-pc: max(9rem, calc(var(--as-pc) * 3.5 + 24px)); margin-top: auto; }
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-testa { flex: none; margin-bottom: auto; }
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-ultima { font-size: 1.0625rem; }
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-coppia-ora .carta.mini-faccia, .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-tolta .carta.mini-faccia { --cw: max(56px, min(8vh, 88px)); }
-  /* la mano: a sinistra le carte coperte da cui peschi, a destra le tue */
-  .tel.gioco-asino:not(.essenziale) > .tel-mano { display: grid; grid-template-columns: minmax(0, auto) minmax(0, auto); justify-content: center; align-items: end; column-gap: 44px; }
-  .tel.gioco-asino:not(.essenziale) > .tel-mano > * { grid-column: 1 / -1; }
-  .tel.gioco-asino:not(.essenziale) > .tel-mano > .momento { order: -2; }
-  .tel.gioco-asino:not(.essenziale) > .tel-mano > .as-esito { order: -1; }
-  .tel.gioco-asino:not(.essenziale) > .tel-mano > .as-pesca { grid-column: 1; margin-bottom: var(--spazio-2); }
-  .tel.gioco-asino:not(.essenziale) > .tel-mano > .as-pesca + .as-mano, .tel.gioco-asino:not(.essenziale) > .tel-mano > .as-pesca + .as-esito + .as-mano { grid-column: 2; }
-  .tel.gioco-asino:not(.essenziale) .as-ventaglio { --cw: max(52px, min(9vh, 84px)); gap: 8px; }
-  .tel.gioco-asino:not(.essenziale) .as-ventaglio.as-vmolte { --cw: max(48px, min(8vh, 72px)); }
-  .tel.gioco-asino:not(.essenziale) .as-mano { --cw: max(56px, min(11.5vh, 124px)); }
-  .tel.gioco-asino:not(.essenziale) .as-mano.as-fitte { --cw: max(56px, min(11vh, 6.2vw, 118px)); }
-}
-/* il ventaglio coperto nelle targhe: solo dove le targhe stanno in una fila */
-@media (min-width: 1200px) and (min-height: 600px) {
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-posto { --as-cw: var(--as-pc); }
-  /* fino a cinque giocatori le mani sono lunghe (in due, 20 carte): targhe più larghe, il ventaglio ci sta intero */
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as:not(.as-tanti) .as-giocatori { --t-pc: calc(var(--as-pc) * 6 + 24px); }
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-carte { display: flex; min-height: 0; }
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-carte:empty { display: none; }
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-dorsi { padding-left: calc(var(--as-cw) * .75); }
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-dorsi .carta { margin-left: calc(var(--as-cw) * -.75); }
-  .tel.gioco-asino:not(.essenziale) .tel-tavolo .as-asino .as-carte { --as-cw: max(56px, var(--as-pc)); }
+/* telefono in orizzontale: il tavolo è basso, chi e carte più piccoli */
+@media (max-height: 480px) {
+  .tel-tavolo .as { --as-w: 44vw; }
+  .tel-tavolo .as-ventaglio { --cw: min(9vw, 24vh); padding-top: calc(var(--cw) * .2); }
+  .tel-tavolo .as-ventaglio.as-tante { --cw: min(8vw, 17vh); }
+  .tel-tavolo .as-chi .pedina.avatar { width: 1.75rem; height: 1.75rem; }
+  .tel-tavolo .as-ultima { flex-direction: row; flex-wrap: wrap; }
 }
 
-/* ---- regia (13 §5; ui.js) ----
-   «Dà una carta» nella striscia stretta del telefono va a capo invece di uscire dalla targa. */
-.tel-tavolo .as-stato .targhetta.as-da-carta { white-space: normal; line-height: 1.1; text-align: center; }
-/* Alla fine il tavolo resta 2 s prima del pannello (frames): sulla TV l'asino è in evidenza, con la carta spaiata
-   grande e il bordo più spesso. */
-.tv-tavolo div.as .as-posto.as-asino { box-shadow: inset 0 0 0 .3vw var(--errore); }
-.tv-tavolo div.as .as-posto.as-asino .as-asino-carta { --cw: calc(var(--as-cw, 40px) * 1.8); }
+/* ---- TV, letta da 3 metri: la fila bassa in alto, il resto è la scena ---- */
+.tv-tavolo .as { --as-w: 46vw; gap: 1vh; }
+.tv-tavolo .as-giocatori { display: flex; justify-content: center; gap: 1vw; }
+.tv-tavolo .as-posto.t-posto { flex: 1 1 0; max-width: 20vw; min-width: 0; align-self: stretch; display: flex; align-items: center; justify-content: center; gap: .9vw; padding: .9vh .8vw; border-radius: 2.4vh; }
+.tv-tavolo .as-targa { gap: .6vw; }
+.tv-tavolo .as-targa .pedina.avatar { width: 2rem; height: 2rem; font-size: 1rem; }
+.tv-tavolo .as-posto .as-nome { font-size: 1.1rem; }
+.tv-tavolo .as-conti .conta-parola { display: none; }
+.tv-tavolo .as-conti .conta.piccola { height: auto; padding: .15rem .6rem; font-size: 1.1rem; }
+.tv-tavolo .as-conti .targhetta { margin: 0; font-size: 1.05rem; }
+.tv-tavolo .as-tanti .as-posto.t-posto { flex-direction: column; gap: .5vh; padding: .8vh .4vw; }
+.tv-tavolo .as-posto.as-offre { box-shadow: inset 0 0 0 2px rgba(255, 248, 234, .55); }
+.tv-tavolo .as-scena { display: grid; grid-template-columns: 17vw minmax(0, 1fr) 21vw; align-items: center; justify-items: center; gap: 1vw; }
+.tv-tavolo .as-chi { flex-direction: column; gap: 1.2vh; font: var(--peso-titolo) 1.6rem/1.1 var(--font-titoli); font-synthesis: none; }
+.tv-tavolo .as-chi .pedina.avatar { width: 4.6rem; height: 4.6rem; font-size: 2.2rem; }
+.tv-tavolo .as-chi-pesca .as-chi .pedina.avatar, .tv-tavolo .as-pesca-ora .as-chi .pedina.avatar { box-shadow: 0 0 0 .35rem var(--oro-400); }
+.tv-tavolo .as-chi-pesca { gap: 2.4vh; }
+.tv-tavolo .as-ventaglio { --cw: min(9.4vw, 21vh); }
+.tv-tavolo .as-ventaglio.as-poche { --cw: min(12vw, 26vh); }
+.tv-tavolo .as-ventaglio.as-tante { --cw: min(8vw, 18vh); }
+.tv-tavolo .as-mucchio .as-ventaglio { --cw: 4.6vw; --as-w: 18vw; }
+.tv-tavolo .as-mucchio { min-height: calc(8.4vw * var(--carta-rapporto)); min-width: 18vw; }
+.tv-tavolo .as-arrivo { --cw: 8.4vw; }
+.tv-tavolo .as-mucchio .as-arrivo:not(.as-coppia) { --cw: 7vw; }
+/* il duello: le due mani, enormi, una di fronte all'altra; restano ferme, cambia chi ha il dito */
+.tv-tavolo .as-scena.as-duello { --as-w: 38vw; grid-template-columns: 1fr 1fr; gap: 0; }
+.tv-tavolo .as-duellante { position: relative; align-self: stretch; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; }
+.tv-tavolo .as-duellante + .as-duellante::before { content: ""; position: absolute; left: 0; top: 12%; bottom: 12%; width: .3vw; border-radius: 1vw; background: rgba(255, 248, 234, .16); }
+.tv-tavolo .as-duello .as-chi { flex-direction: row; gap: 1vw; }
+.tv-tavolo .as-duello .as-mucchio { min-height: calc(min(12vw, 26vh) * var(--carta-rapporto) * 1.15); }
+.tv-tavolo .as-duello .as-ventaglio { --cw: min(9.4vw, 21vh); --as-w: 38vw; padding-top: calc(var(--cw) * .3); }
+.tv-tavolo .as-duello .as-ventaglio.as-poche { --cw: min(12vw, 26vh); }
+.tv-tavolo .as-duello .as-ventaglio.as-tante { --cw: min(8vw, 18vh); }
+.tv-tavolo .as-duello .as-fila { --passo: min(calc(var(--cw) * 1.04), calc((var(--as-w) - var(--cw)) / var(--m))); }
+.tv-tavolo .as-duello .as-coperta { transform: translateY(var(--y)) rotate(var(--r)); }
+.tv-tavolo .as-duello .as-coperta.as-su { transform: translateY(calc(var(--y) - 17%)) rotate(var(--r)) scale(1.04); }
+.tv-tavolo .as-duello .as-arrivo { --cw: min(11vw, 24vh); }
+.tv-tavolo .as-pesca-ora .as-ventaglio { opacity: .82; }
+/* la fine */
+.tv-tavolo .as-scena.as-ultima { display: flex; flex-direction: row; justify-content: center; gap: 4vw; }
+.tv-tavolo .as-ultima-carta { --cw: min(17vw, 34vh); }
+.tv-tavolo .as-testa-asino { padding-top: 4.4rem; }
+.tv-tavolo .as-testa-asino .pedina.avatar { width: 8rem; height: 8rem; font-size: 4rem; }
+.tv-tavolo .as-testa-asino .as-orecchie { width: 12.5rem; margin-left: -6.25rem; }
+.tv-tavolo .as-grido { max-width: 34vw; font-size: 3.4rem; }
+/* la penitenza: l'asino a sinistra, le tre proposte come cartelli */
+.tv-tavolo .as-scena.as-penitenza { grid-template-columns: 26vw minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 1vh 3vw; }
+.tv-tavolo .as-reo { gap: 2vh; }
+.tv-tavolo .as-reo .as-testa-asino .pedina.avatar { width: 6rem; height: 6rem; font-size: 3rem; }
+.tv-tavolo .as-reo .as-testa-asino { padding-top: 3.3rem; }
+.tv-tavolo .as-reo .as-testa-asino .as-orecchie { width: 9.4rem; margin-left: -4.7rem; }
+.tv-tavolo .as-domanda { font-size: 1.9rem; }
+.tv-tavolo .as-tempo { font-size: 2.6rem; }
+.tv-tavolo .as-proposte { gap: 2.6vh; padding-right: 2vw; }
+.tv-tavolo .as-proposta { min-height: 13vh; padding: 1.4vh 2vw; border-radius: 2.4vh; box-shadow: 0 .8vh 0 #D9C9A4; font-size: 1.7rem; }
+.tv-tavolo .as-proposta.as-scelta { box-shadow: 0 .8vh 0 var(--oro-spessore); }
+.tv-tavolo .as-votanti { grid-column: 1 / -1; gap: 1vw; }
+.tv-tavolo .as-voto .pedina.avatar { width: 2.6rem; height: 2.6rem; font-size: 1.2rem; }
+.tv-tavolo .as-voto.as-fatto::after { width: 1.3rem; height: 1.3rem; font-size: .95rem; }
+/* il pannello: a sinistra la carta dell'asino, grande; a destra la classifica */
+.tv-fine .as-fine { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2.5vw; }
+.tv-fine .as-fine .fine-punti { margin: 0; min-width: 26vw; }
+.tv-fine .as-fine-asino .carta.mini-faccia { --cw: 11vw; margin: 0; }
+.tv-fine .as-fine-carta { font-size: 1.05rem; }
+.tv-fine .as-paga { font-size: 1.1rem; padding: 1.2vh 2vw; } .tv-fine .as-paga b { font-size: 2rem; }

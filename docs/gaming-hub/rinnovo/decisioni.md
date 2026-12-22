@@ -142,6 +142,18 @@ gioca · 3 divertimento · 4 si capisce · 5 esperienza d'uso · 6 fattibilità 
 | CAV-5 | «Curri!»: il tifo dal telefono | P1 | APPROVED | 4 4 5 4 5 4 4 4 5 5 | Si vede sulla TV e non cambia la corsa. |
 | CAV-6 | Il cambio di cavallo | P3 | REJECTED | 1 2 3 2 3 3 3 3 2 3 | Chi cambia al momento giusto vince sempre: toglie il senso della scelta. |
 
+## Mercante in fiera
+
+| Cod. | Proposta | Pr. | Esito | Voti 1-10 | Perché |
+|---|---|---|---|---|---|
+| MER-1 | L'asta la batte il tavolo: «E uno… e due… e tre!» | P0 | APPROVED | 5 5 5 5 5 5 4 4 5 4 | Oggi il mercante può offrire 1 e chiudere subito. Il conto riparte a ogni rilancio e lo tiene il tavolo. |
+| MER-2 | La fiera sulla TV: le figure ancora in gioco con la pedina del padrone | P0 | APPROVED WITH CHANGES | 4 5 4 4 4 4 4 3 5 5 | Sergio il 10/12 fece togliere le figure perché erano troppe. Modifica: durante l'asta e l'inizio la TV resta come oggi; le figure tornano solo nel finale, quando ne restano al massimo dodici, enormi. |
+| MER-3 | Poche carte in mano e più carte all'asta; estrazione a ritmo variabile | P0 | APPROVED WITH CHANGES | 3 4 4 4 5 4 4 4 3 3 | Il ritmo variabile subito. La distribuzione ha una fonte sola: entra come opzione spenta e la decide Sergio. |
+| MER-4 | «Me la vendi?»: si fa un'offerta sulla figura di un altro | P1 | APPROVED | 5 4 5 4 4 4 4 4 4 4 | È la trattativa vera della fiera, e «Compra» oggi sta sotto tutte le proprie carte. |
+| MER-5 | Il gran finale: i premi si scoprono uno alla volta | P1 | APPROVED WITH CHANGES | 5 5 5 4 5 4 4 4 5 5 | Il primo premio non si vedeva mai. Rimandato il tifo di chi è senza carte: prima si guarda se il finale basta. |
+| MER-6 | Scatola chiusa | P2 | DEFERRED | 4 4 4 3 3 4 3 3 4 3 | Bella, ma è una seconda asta da spiegare. |
+| MER-7 | Il prezzo può cambiare mentre si compra; un'asta ferma blocca tutti | P0 | APPROVED | 5 5 5 5 5 5 5 4 5 5 | Difetti riprodotti sul motore. |
+
 ## Esperienza comune (telefono e TV)
 
 | Cod. | Proposta | Pr. | Esito | Voti 1-10 | Perché |
@@ -156,5 +168,3 @@ gioca · 3 divertimento · 4 si capisce · 5 esperienza d'uso · 6 fattibilità 
 | UX-8 | Telefono con la TV: niente panno vuoto | P1 | APPROVED | 5 5 4 5 5 5 4 4 4 4 | Si fa dentro Oca e Trentuno. |
 | UX-9 | Vibrazione che rispetta «Silenzioso», suono della carta | P1 | APPROVED WITH CHANGES | 5 4 5 5 5 5 5 4 5 5 | Le correzioni subito; i suoni sulla TV li decide Sergio. |
 | UX-10 | Tavolo intorno per tutti sulla TV | P2 | DEFERRED | 5 4 4 4 4 2 2 3 3 3 | Prima si guarda come va nel Cucù. |
-
-Mercante in fiera: vedi la sezione in fondo, aggiunta quando è arrivato il suo rapporto.

@@ -6,14 +6,22 @@
 // Uso: node tools/qa/foto-viste.mjs <gioco> [--posti 3,8] [--schermi tv,tel360,tel390,pc] [--mosse 6,20 | --quando "v.summary"]
 //      [--opzioni '{"vite":1}'] [--seme 7] [--ms 0,300,900] [--posto 0] [--out cartella]
 //   --mosse   dopo quante mosse fare la foto (più numeri: più foto)      --quando  una foto alla prima vista v che la rende vera
+//   --forza   mosse da fare appena si può, chiunque le abbia (sentito,conferma): per le fasi rare fuori dal turno
 //   --ms      a quanti millisecondi dal disegno (le animazioni ripartono a ogni foto)   --posto  il telefono di chi
-import { createRequire } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { GAMES } from '../../games/index.js';
 import { createMatch, resolveOptions } from '../../packages/engine/src/match.js';
-import { tvScreen } from '../../apps/hub/src/tv.js';
-import { phoneGameHTML } from '../../apps/hub/src/partita.js';
 import { cardSymbolsSVG } from '../../apps/hub/src/cards.js';
+
+// solo il gioco chiesto: più persone possono lavorare a giochi diversi, e un file a metà di un altro non ferma le foto
+const cerca = process.argv[2], base = new URL(`../../games/${cerca}/`, import.meta.url);
+if (!cerca || !existsSync(new URL('rules.js', base))){ console.error('Uso: node tools/qa/foto-viste.mjs <gioco> [--posti 3,8] …'); process.exit(2); }
+const computer = existsSync(new URL('bot.js', base));
+registerHooks({ load: (url, ctx, next) => (url.endsWith('/games/index.js') ? { format: 'module', shortCircuit: true,
+  source: `import rules from './${cerca}/rules.js'; ${computer ? `import { chooseMove as bot } from './${cerca}/bot.js';` : 'const bot = null;'} export const GAMES = { '${cerca}': { rules, bot } };` } : next(url, ctx)) });
+const { GAMES } = await import('../../games/index.js');
+const { tvScreen } = await import('../../apps/hub/src/tv.js');
+const { phoneGameHTML } = await import('../../apps/hub/src/partita.js');
 
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
@@ -55,7 +63,7 @@ for (const n of numeri(arg('posti', String(GAMES[id].rules.players.min)))){
   const st = (seat) => ({ table: { code: 'ABCDE', phase: m.status().over ? 'fine' : 'partita', game: id, options: m.options, members: membri(n), tv: 1, played: 0 }, me: seat == null ? null : { id: `g${seat}`, seat, capo: !seat }, view: m.view(seat), legal: seat == null ? [] : m.legal(seat), status: m.status() });
   const quando = arg('quando'), test = quando ? new Function('v', 'st', `return (${quando})`) : null;
   const tappe = quando ? [] : numeri(arg('mosse', '4'));
-  const scatti = [];
+  const scatti = [], forza = (arg('forza') || '').split(',').filter(Boolean);
   const segna = (nome) => scatti.push({ nome, tv: st(null), tel: st(Number(arg('posto', 0)) % n) });
   for (let k = 0; k <= (test ? 3000 : Math.max(...tappe)); k++){
     if (test){ let si = false; try { si = test(m.view(null), st(null)); } catch { /* la vista non ce l'ha ancora */ } if (si){ segna('quando'); break; } }
@@ -63,6 +71,8 @@ for (const n of numeri(arg('posti', String(GAMES[id].rules.players.min)))){
     if (m.status().over) break;
     const chi = Array.from({ length: n }, (_, s) => s).filter((s) => m.legal(s).length);
     if (!chi.length) break;
+    const voluta = forza.length ? chi.flatMap((s) => m.legal(s).filter((a) => forza.includes(a.type)).map((a) => [s, a])) : [];
+    if (voluta.length){ const [s, a] = voluta[Math.floor(rnd() * voluta.length)]; m.act(s, a); continue; }
     const turno = m.status().turn, p = chi.includes(turno) ? turno : chi[Math.floor(rnd() * chi.length)];
     const legal = m.legal(p);
     m.act(p, (bot && bot(m.view(p), legal, { level: 'normale', rnd })) || legal[Math.floor(rnd() * legal.length)]);

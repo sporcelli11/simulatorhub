@@ -1,7 +1,8 @@
 /* Cucù · solo classi .cu-. Il tavolo è rotondo (22/12/2026, richiesta dell'utente: «sempre circolare»): le pedine siedono
-   attorno al bordo, ognuno ha la carta davanti, il mazzo sta al centro. Le posizioni vengono da apps/hub/src/tondo.js
+   attorno al bordo, ognuno ha la carta davanti, il mazzo è davanti al mazziere e il centro resta libero
+   per ciò che conta in quel momento (chi rischia, l'accusa di un fantasma). Le posizioni vengono da apps/hub/src/tondo.js
    (--x e --y, da -1 a 1); qui ci sono i raggi: --rx e --ry per le pedine, --rcx e --rcy per le carte, su un tavolo largo
-   --tw e alto --th. Le misure cambiano con quanti sono i posti (.cu-p4, 6, 9, 13, 20).
+   --tw e alto --th. Le misure cambiano con quanti sono i posti (.cu-p4, 6, 9, 13, 16, 20).
    Solo token; niente CSS recente (TV ferme a Chromium 94-108): niente nesting, :has, color-mix, container query.
    Le animazioni usano solo transform e opacity, una volta, con i tempi dei token (0 con meno movimento). */
 .cu { height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
@@ -19,10 +20,12 @@
 /* ---- il posto: la pedina sul bordo, la carta verso il centro ---- */
 .cu-posto, .cu-io { position: absolute; left: calc(50% + var(--x) * var(--rx)); top: calc(50% + var(--y) * var(--ry)); width: 0; height: 0; }
 .cu-dati { position: absolute; left: 0; top: max(0px, calc(var(--y) * var(--nome) * .7)); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: max-content; }
+.cu-posto .cu-dati { z-index: 5; }
 .cu-chi { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 0; }
 .cu-nome { max-width: var(--nome-max); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-forte) var(--nome)/1.25 var(--font-testi); color: var(--testo);
   padding: .05em .5em; border-radius: var(--r-pillola); background: rgba(12, 22, 30, .82); margin-top: -.35em; position: relative; }
-.cu-carta { position: absolute; left: calc(var(--x) * (var(--rcx) - var(--rx))); top: calc(var(--y) * (var(--rcy) - var(--ry))); width: 0; height: 0; line-height: 0; }
+/* chi siede in alto ha il nome tra la pedina e la carta: la carta sta un nome più in dentro */
+.cu-carta { position: absolute; left: calc(var(--x) * (var(--rcx) - var(--rx))); top: calc(var(--y) * (var(--rcy) - var(--ry)) + max(0px, var(--y) * var(--nome) * -.9)); width: 0; height: 0; line-height: 0; }
 .cu-mossa { position: absolute; left: calc(var(--cw) / -2); top: calc(var(--cw) * var(--carta-rapporto) / -2); width: var(--cw); }
 .cu-dati .pedina.avatar { width: var(--pedina); height: var(--pedina); font-size: calc(var(--pedina) * .5); flex: none; }
 /* di turno: la pedina più grande con l'anello, il nome d'oro; chi può ricevere lo scambio ha il nome chiaro */
@@ -75,14 +78,68 @@
 .cu-fuori .pedina.avatar { filter: grayscale(1) brightness(.7); transform: scale(.78); }
 .cu-fuori .cu-nome { color: var(--testo-2); }
 
-/* ---- il centro: il mazzo e la carta presa dal mazzo ---- */
-.cu-centro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: calc(var(--cw) * .25); line-height: 0; }
-.cu-pila { position: relative; --cw: var(--cw-mazzo); }
+/* ---- il mazzo, davanti al mazziere: accanto alla sua carta (--lato), verso il centro ---- */
+.cu-mazzo-tavolo { position: absolute; width: 0; height: 0; --accanto: calc((var(--cw) + var(--cw-mazzo)) * .56); left: calc(50% + var(--x) * var(--rcx) + var(--lato) * var(--accanto)); top: calc(50% + var(--y) * var(--rcy)); }
+.cu-pila { --larga: var(--cw-mazzo); position: absolute; left: calc(var(--larga) / -2); top: calc(var(--larga) * var(--carta-rapporto) / -2); line-height: 0; --cw: var(--cw-mazzo); }
 .cu-pila .carta + .carta { position: absolute; left: calc(var(--cw) * -.07); top: calc(var(--cw) * -.07); }
-.cu-taglio { --cw: var(--cw-mazzo); display: flex; flex-direction: column; align-items: center; gap: 2px; font: var(--peso-forte) var(--stato)/1.2 var(--font-testi); color: var(--testo); }
+.cu-acceso .cu-pila .carta { box-shadow: 0 0 0 .2rem var(--oro-400), 0 0 1.2rem .3rem rgba(242, 179, 61, .5); }
+/* ---- il centro: una cosa sola, quella che conta adesso ---- */
+.cu-centro { position: absolute; left: 50%; top: 50%; width: 0; height: 0; display: flex; align-items: center; justify-content: center; z-index: 5; }
+.cu-centro > * { flex: none; }
+.cu-taglio { --cw: var(--cw-centro); line-height: 0; }
 .cu-taglio .carta { animation: cu-spunta var(--dur-lungo) var(--curva-enfasi) backwards; }
-.cu-taglio-nome { display: none; }
-@keyframes cu-spunta { 0% { transform: translateX(-90%) scale(.8); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.cu-taglio-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes cu-spunta { 0% { transform: scale(.4) rotate(-14deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+/* chi rischia: la carta più bassa finora e di chi è. Una carta nuova più bassa entra al posto di quella di prima */
+.cu-rischio { display: flex; align-items: center; gap: calc(var(--cw-centro) * .28); }
+.cu-rischio-carte { --cw: var(--cw-centro); display: flex; line-height: 0; animation: cu-spunta var(--dur-ampio) var(--curva-enfasi) backwards; }
+.cu-rischio-carte .carta { box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .55); }
+.cu-rischio-carte .carta + .carta { margin-left: calc(var(--cw) * -.62); }
+.cu-rischio-chi { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--nome-centro) * .3); }
+.cu-rischio-uno { position: relative; display: flex; align-items: center; gap: .35em; font: var(--peso-forte) var(--nome-centro)/1.1 var(--font-testi); color: #fff; padding: .12em .5em .12em .12em; border-radius: var(--r-pillola); background: rgba(12, 22, 30, .86); animation: cu-arriva-chi var(--dur-ampio) var(--curva-arrivo) backwards; }
+.cu-rischio-uno b, .cu-rischio-altri { font-weight: var(--peso-forte); max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-rischio-uno .pedina.avatar { width: 1.7em; height: 1.7em; font-size: 1em; flex: none; }
+.cu-rischio-altri { font: var(--peso-forte) calc(var(--nome-centro) * .8)/1.1 var(--font-testi); color: var(--testo); padding-left: .4em; }
+@keyframes cu-arriva-chi { from { transform: translateX(-18%); opacity: 0; } to { transform: none; opacity: 1; } }
+.cu-rischio-perde .cu-rischio-uno { background: #7A1F17; }
+.cu-rischio-perde .cu-rischio-carte .carta { outline: .3rem solid var(--errore); outline-offset: 3px; }
+.cu-rischio-uno .cu-cuore { position: absolute; right: -.9em; top: -.75em; font-size: 1.25em; }
+.cu-rischio-uno .cu-cuore.vista { display: none; }
+/* mentre le carte si scoprono il tavolo lascia il centro: le carte si ritirano verso chi le ha, e la luce resta su chi rischia */
+.cu-carta { transition: transform var(--dur-ampio) var(--curva-arrivo); }
+.cu-scopre .cu-carta { transform: translate(calc(var(--x) * var(--ritira-x)), calc(var(--y) * var(--ritira))) scale(var(--ritira-scala)); }
+.cu-scopre .cu-mazzo-tavolo { visibility: hidden; }
+.cu-scopre .cu-posto { z-index: 1; }
+.cu-scopre .cu-posto.cu-rischia { z-index: 3; }
+.cu-rischia .pedina.avatar { box-shadow: 0 0 0 .22rem var(--errore), 0 0 1.4rem .3rem rgba(217, 83, 62, .6); animation: cu-trema-a var(--dur-ampio) linear; }
+@keyframes cu-trema-a { 0%, 100% { transform: none; } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+
+/* ---- il gioco del morto: chi è fuori è un fantasmino, al suo posto ---- */
+.cu-lenzuolo { position: absolute; left: 50%; width: calc(var(--pedina) * 1.12); height: calc(var(--pedina) * 1.4); margin-left: calc(var(--pedina) * -.56); top: calc(var(--pedina) * -.16); }
+.cu-fantasma .pedina.avatar { filter: none; transform: scale(.72); position: relative; }
+.cu-fantasma .cu-chi { position: relative; }
+.cu-fantasma .cu-nome { margin-top: .1em; }
+/* il lenzuolo dice già che è un fantasma: la parola resta per chi legge con la voce */
+.cu-fantasma .cu-stato .targhetta.tono-attenzione { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); opacity: 0; }
+.cu-spettro { position: relative; display: inline-flex; justify-content: center; width: calc(var(--pedina) * 1.12); height: calc(var(--pedina) * 1.4); animation: cu-vola var(--dur-lungo) var(--curva-arrivo) backwards; }
+.cu-spettro .cu-lenzuolo { top: 0; }
+.cu-spettro .pedina.avatar { position: relative; width: calc(var(--pedina) * .8); height: calc(var(--pedina) * .8); font-size: calc(var(--pedina) * .4); margin-top: calc(var(--pedina) * .16); }
+@keyframes cu-vola { 0% { transform: translateY(60%) scale(.5); opacity: 0; } 60% { transform: translateY(-12%) scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.cu-accusa-tavolo { display: flex; align-items: center; gap: calc(var(--nome-centro) * .45); padding: calc(var(--nome-centro) * .3) calc(var(--nome-centro) * .6); border-radius: calc(var(--nome-centro) * .8); background: rgba(24, 18, 48, .92); box-shadow: 0 0 0 .18rem #B9AEF0, 0 .8rem 2rem rgba(0, 0, 0, .5); color: #fff; }
+.cu-accusa-tavolo > .pedina.avatar { width: var(--pedina); height: var(--pedina); font-size: calc(var(--pedina) * .5); flex: none; }
+.cu-accusa-testo { display: flex; flex-direction: column; max-width: 12em; font: var(--peso-forte) var(--nome-centro)/1.12 var(--font-testi); }
+.cu-accusa-testo b { font-weight: var(--peso-forte); }
+.cu-accusa-testo small { font-size: .72em; color: #D9D2FF; }
+.cu-chiama-tavolo .cu-accusa-testo { max-width: 15em; }
+.cu-secondi { flex: none; min-width: 1.5em; text-align: center; font: var(--peso-forte) calc(var(--nome-centro) * 1.2)/1 var(--font-testi); color: var(--oro-400); }
+.cu-secondi.poco { color: #FF9C8A; }
+/* chi torna in gioco: la pedina si riaccende */
+.cu-rinasce .pedina { animation: cu-rinasce calc(var(--dur-lungo) * 2) var(--curva-arrivo) backwards; }
+.cu-rinasce .pedina.avatar { filter: none; box-shadow: 0 0 0 .22rem #7BD08B, 0 0 1.6rem .4rem rgba(123, 208, 139, .6); }
+@keyframes cu-rinasce { 0% { transform: scale(.4); opacity: .3; } 55% { transform: translateY(-34%) scale(1.3); opacity: 1; } 80% { transform: translateY(4%) scale(.96); } 100% { transform: none; } }
+/* gli ultimi due: restano loro nella luce, gli altri guardano */
+.cu-duello .cu-posto:not(.cu-fuori) .cu-dati { transform: translate(-50%, -50%) scale(1.22); }
+.cu-duello .cu-fuori .cu-dati { opacity: .72; }
 
 /* ---- la freccia: da chi sceglie verso il vicino (il mazziere verso il mazzo). Si accende una volta, quando il turno
    arriva, poi resta ferma ---- */
@@ -91,13 +148,12 @@
   animation: cu-accende var(--dur-lungo) var(--curva-arrivo) backwards; }
 .cu-freccia i:nth-child(2) { animation-delay: var(--dur-rapido); }
 .cu-freccia i:nth-child(3) { animation-delay: var(--dur-base); }
-.cu-freccia.cu-al-mazzo { left: calc(50% + var(--x) * var(--rcx) * .5); top: calc(50% + var(--y) * var(--rcy) * .5); }
 @keyframes cu-accende { 0% { opacity: 0; transform: translateX(-60%); } 60% { opacity: 1; transform: translateX(20%); } 100% { opacity: 1; transform: none; } }
 
 /* ---- le carte che si muovono (ui.js, movimento) ---- */
 /* la mano comincia: le carte partono dal mazzo, una dopo l'altra, in ordine di gioco */
 .cu-data { animation: cu-data var(--dur-lungo) var(--curva-arrivo) backwards; animation-delay: calc(var(--k) * var(--dur-rapido)); }
-@keyframes cu-data { 0% { transform: translate(calc(var(--x) * var(--rcx) * -1), calc(var(--y) * var(--rcy) * -1)) rotate(-160deg) scale(.7); opacity: 0; } 15% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes cu-data { 0% { transform: translate(calc(var(--dx) * var(--rcx) + var(--lato) * (var(--cw) + var(--cw-mazzo)) * .56), calc(var(--dy) * var(--rcy))) rotate(-160deg) scale(.7); opacity: 0; } 15% { opacity: 1; } 100% { transform: none; opacity: 1; } }
 /* lo scambio: le due carte si alzano, si incrociano (una passa all'interno del tavolo, l'altra all'esterno) e si posano */
 .cu-passa-a, .cu-passa-b { position: absolute; z-index: 4; animation: cu-passa-a calc(var(--dur-lungo) * 1.7) var(--curva-base, linear) backwards; }
 .cu-passa-b { animation-name: cu-passa-b; }
@@ -130,8 +186,11 @@
   52% { transform: translate(calc(var(--dx) * var(--rcx) * .55), calc(var(--dy) * var(--rcy) * .55)) rotate(-16deg) scale(1.1); }
   80% { transform: translate(calc(var(--dx) * var(--rcx) * .05), calc(var(--dy) * var(--rcy) * .05)) rotate(8deg); } 90% { transform: rotate(-5deg); } 100% { transform: none; }
 }
-/* il mazziere cambia con il mazzo: la carta nuova arriva dal centro girando su sé stessa */
-.cu-pesca-a, .cu-pesca-b { animation: cu-data var(--dur-lungo) var(--curva-arrivo) backwards; }
+/* si pesca: la carta nuova arriva dal mazzo girando su sé stessa */
+.cu-pesca-a, .cu-pesca-b { position: relative; z-index: 4; animation: cu-pesca-a calc(var(--dur-lungo) * 1.5) var(--curva-arrivo) backwards; }
+.cu-pesca-b { animation-name: cu-pesca-b; }
+@keyframes cu-pesca-a { 0% { transform: translate(calc(var(--dx) * var(--rcx) + var(--lato) * (var(--cw) + var(--cw-mazzo)) * .56), calc(var(--dy) * var(--rcy))) scale(.7); } 40% { transform: translate(calc(var(--dx) * var(--rcx) + var(--lato) * var(--cw) * .5), calc(var(--dy) * var(--rcy) - var(--cw) * .7)) rotate(calc(var(--lato) * 20deg)) scale(1.2); } 100% { transform: none; } }
+@keyframes cu-pesca-b { 0% { transform: translate(calc(var(--dx) * var(--rcx) + var(--lato) * (var(--cw) + var(--cw-mazzo)) * .56), calc(var(--dy) * var(--rcy))) scale(.7); } 40% { transform: translate(calc(var(--dx) * var(--rcx) + var(--lato) * var(--cw) * .5), calc(var(--dy) * var(--rcy) - var(--cw) * .7)) rotate(calc(var(--lato) * 20deg)) scale(1.2); } 100% { transform: none; } }
 /* chi tiene dà un colpetto alla carta */
 .cu-tiene-a, .cu-tiene-b { animation: cu-tiene-a var(--dur-ampio) var(--curva-arrivo); }
 .cu-tiene-b { animation-name: cu-tiene-b; }
@@ -142,6 +201,10 @@
 .cu-salta-b .pedina { animation-name: cu-salta-b; }
 .cu-sobbalza-a .pedina, .cu-sobbalza-b .pedina { animation: cu-sobbalza-a var(--dur-lungo) var(--curva-arrivo) var(--dur-lungo); }
 .cu-sobbalza-b .pedina { animation-name: cu-sobbalza-b; }
+.cu-abbassa-a .pedina, .cu-abbassa-b .pedina { animation: cu-abbassa-a calc(var(--dur-lungo) * 1.4) var(--curva-arrivo); }
+.cu-abbassa-b .pedina { animation-name: cu-abbassa-b; }
+@keyframes cu-abbassa-a { 0%, 100% { transform: none; } 30%, 60% { transform: translateY(26%) scale(1.16, .7); } }
+@keyframes cu-abbassa-b { 0%, 100% { transform: none; } 30%, 60% { transform: translateY(26%) scale(1.16, .7); } }
 .cu-scuote-a .pedina, .cu-scuote-b .pedina { animation: cu-scuote-a calc(var(--dur-lungo) * 1.2) linear var(--dur-ampio); }
 .cu-scuote-b .pedina { animation-name: cu-scuote-b; }
 @keyframes cu-salta-a { 0%, 100% { transform: none; } 40% { transform: translateY(-28%); } 70% { transform: translateY(4%) scale(1.06, .94); } }
@@ -153,13 +216,11 @@
 
 /* ---- le carte che si girano a fine mano (13 §10 n. 5 e §11; ui.js giroCarte e giraCarta) ----
    Un giro vero sul posto: .cu-gira-dentro fa mezzo giro sull'asse verticale (rotateY), con la faccia davanti e il dorso
-   dietro, ognuno con backface-visibility nascosta. Parte quando l'elemento entra nella pagina, dopo il suo ritardo
-   (--cu-ritardo, scritto da ui.js in ordine di gioco); prima e durante il ritardo si vede il dorso (backwards). Durata
-   dal token --dur-ampio (320 ms, sulla TV 400, 0 con meno movimento: allora ui.js non disegna nemmeno il giro). Solo
-   transform; con il ritardo a scalini si girano al più quattro carte per volta, anche in 20 (13 §8). La prospettiva è
-   otto volte la carta: il bordo vicino cresce di poco e non esce dalla casella. */
+   dietro, ognuno con backface-visibility nascosta. Parte quando l'elemento entra nella pagina: quando tocca a ogni carta
+   lo decidono i fotogrammi di ui.js. Durata dal token --dur-ampio (0 con meno movimento). Solo transform. La prospettiva
+   è otto volte la carta: il bordo vicino cresce di poco e non esce dalla casella. */
 .cu-gira { display: block; -webkit-perspective: calc(var(--cw) * 8); perspective: calc(var(--cw) * 8); }
-.cu-gira-dentro { position: relative; display: block; transform-style: preserve-3d; animation: cu-gira var(--dur-ampio) var(--curva-arrivo) backwards; animation-delay: var(--cu-ritardo); }
+.cu-gira-dentro { position: relative; display: block; transform-style: preserve-3d; animation: cu-gira var(--dur-ampio) var(--curva-arrivo) backwards; }
 .cu-gira-dentro > .carta { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .cu-gira-dentro > .cu-gira-dorso { position: absolute; top: 0; left: 0; transform: rotateY(180deg); }
 @keyframes cu-gira { from { transform: rotateY(-180deg); } to { transform: rotateY(0deg); } }
@@ -167,20 +228,38 @@
 /* ---- TV: il tavolo rotondo sta nella stanza dell'arena, quindi il riquadro di panno non c'è ---- */
 .tv.gioco-cucu .tv-tavolo { background: none; box-shadow: none; border-radius: 0; margin: 0; padding: 0; overflow: visible; }
 .tv-tavolo .cu { --th: 79vh; --bordo-legno: 1.3vh; --sporge: 0px; --stato: 1.9vh; }
-.tv-tavolo .cu-p4 { --tw: 128vh; --cw: 11vh; --cw-mazzo: 7.2vh; --pedina: 10vh; --nome: 3.3vh; --nome-max: 30vh; --orlo-x: 13vh; --orlo-y: 7vh; --dentro-x: 20vh; --dentro-y: 16vh; --punta: 6vh; --stato: 2.3vh; }
-.tv-tavolo .cu-p6 { --tw: 140vh; --cw: 9.8vh; --cw-mazzo: 7.2vh; --pedina: 9.4vh; --nome: 3vh; --nome-max: 28vh; --orlo-x: 13vh; --orlo-y: 6.8vh; --dentro-x: 18vh; --dentro-y: 16.4vh; --punta: 5.4vh; --stato: 2.2vh; }
-.tv-tavolo .cu-p9 { --tw: 156vh; --cw: 9.4vh; --cw-mazzo: 7.6vh; --pedina: 8.8vh; --nome: 2.8vh; --nome-max: 25vh; --orlo-x: 13vh; --orlo-y: 6.6vh; --dentro-x: 16vh; --dentro-y: 15vh; --punta: 4.8vh; }
-.tv-tavolo .cu-p13 { --tw: 168vh; --cw: 8.6vh; --cw-mazzo: 9vh; --pedina: 7.8vh; --nome: 2.5vh; --nome-max: 21vh; --orlo-x: 12vh; --orlo-y: 6.6vh; --dentro-x: 15vh; --dentro-y: 13.4vh; --punta: 4vh; }
-.tv-tavolo .cu-p20 { --tw: 170vh; --cw: 6.4vh; --cw-mazzo: 9vh; --pedina: 6.4vh; --nome: 2.2vh; --nome-max: 15.5vh; --orlo-x: 9vh; --orlo-y: 5.6vh; --dentro-x: 11.5vh; --dentro-y: 11.2vh; --punta: 3.2vh; --stato: 1.7vh; }
+.tv-tavolo .cu-p4 { --tw: 128vh; --cw: 11vh; --cw-mazzo: 8vh; --pedina: 10vh; --nome: 3.3vh; --nome-max: 30vh; --orlo-x: 13vh; --orlo-y: 7vh; --dentro-x: 20vh; --dentro-y: 16vh; --punta: 6vh; --stato: 2.3vh; }
+.tv-tavolo .cu-p6 { --tw: 140vh; --cw: 9.8vh; --cw-mazzo: 7.4vh; --pedina: 9.4vh; --nome: 3vh; --nome-max: 28vh; --orlo-x: 13vh; --orlo-y: 6.8vh; --dentro-x: 18vh; --dentro-y: 16.4vh; --punta: 5.4vh; --stato: 2.2vh; }
+.tv-tavolo .cu-p9 { --tw: 156vh; --cw: 9.4vh; --cw-mazzo: 6.6vh; --pedina: 8.8vh; --nome: 2.8vh; --nome-max: 25vh; --orlo-x: 13vh; --orlo-y: 6.6vh; --dentro-x: 16vh; --dentro-y: 15.4vh; --punta: 4.8vh; }
+.tv-tavolo .cu-p13 { --tw: 168vh; --cw: 8.6vh; --cw-mazzo: 5.4vh; --pedina: 7.8vh; --nome: 2.5vh; --nome-max: 21vh; --orlo-x: 12vh; --orlo-y: 6.6vh; --dentro-x: 15vh; --dentro-y: 13.8vh; --punta: 4vh; }
+.tv-tavolo .cu-p16 { --tw: 169vh; --cw: 7.6vh; --cw-mazzo: 5vh; --pedina: 7vh; --nome: 2.35vh; --nome-max: 18vh; --orlo-x: 10.5vh; --orlo-y: 6.1vh; --dentro-x: 13.5vh; --dentro-y: 12.6vh; --punta: 3.6vh; --stato: 1.8vh; }
+.tv-tavolo .cu-p20 { --tw: 170vh; --cw: 6.4vh; --cw-mazzo: 4.6vh; --pedina: 6.4vh; --nome: 2.2vh; --nome-max: 15.5vh; --orlo-x: 9vh; --orlo-y: 5.6vh; --dentro-x: 11.5vh; --dentro-y: 11.2vh; --punta: 3.2vh; --stato: 1.7vh; }
+.tv-tavolo .cu { --cw-centro: 14vh; --nome-centro: 5vh; --ritira: 1.6vh; --ritira-x: 3vh; --ritira-scala: .8; }
+.tv-tavolo .cu-p13, .tv-tavolo .cu-p16 { --ritira: 1vh; --ritira-x: 2vh; --ritira-scala: .86; }
+.tv-tavolo .cu-p20 { --ritira: 0vh; --ritira-x: 0vh; --ritira-scala: 1; }
+.tv-tavolo .cu-in-giro { --nome-centro: 3.6vh; }
+.tv-tavolo .cu-in-giro .cu-taglio { --cw: 9vh; }
 
 /* ---- telefono: lo stesso tavolo rotondo, piccolo; tu sei in basso, il vicino con cui scambi è alla tua destra ---- */
 .tel.gioco-cucu .tel-tavolo { background: none; box-shadow: none; border-radius: 0; margin: 2px 0 0; padding: 0; overflow: visible; flex: none; }
 .tel-tavolo .cu { height: auto; --tw: min(calc(100vw - 8px), 430px); --th: min(38vh, 292px); --bordo-legno: 5px; --sporge: 0px; --stato: .75rem; --orlo-x: 34px; --orlo-y: 27px; --nome: .8125rem; font-size: 1rem; }
-.tel-tavolo .cu-p4 { --cw: 33px; --cw-mazzo: 22px; --pedina: 38px; --nome-max: 5.6rem; --orlo-x: 46px; --dentro-x: 58px; --dentro-y: 45px; --punta: 20px; }
-.tel-tavolo .cu-p6 { --cw: 30px; --cw-mazzo: 22px; --pedina: 36px; --nome-max: 5.4rem; --orlo-x: 40px; --dentro-x: 50px; --dentro-y: 44px; --punta: 18px; }
-.tel-tavolo .cu-p9 { --cw: 28px; --cw-mazzo: 23px; --pedina: 32px; --nome-max: 5rem; --dentro-x: 45px; --dentro-y: 42px; --punta: 16px; }
-.tel-tavolo .cu-p13 { --cw: 25px; --cw-mazzo: 26px; --pedina: 27px; --nome-max: 4.6rem; --dentro-x: 38px; --dentro-y: 39px; --punta: 14px; --orlo-x: 26px; --orlo-y: 22px; }
-.tel-tavolo .cu-p20 { --cw: 21px; --cw-mazzo: 26px; --pedina: 24px; --nome-max: 4.4rem; --dentro-x: 32px; --dentro-y: 34px; --punta: 12px; --orlo-x: 20px; --orlo-y: 19px; }
+.tel-tavolo .cu-p4 { --cw: 33px; --cw-mazzo: 24px; --pedina: 38px; --nome-max: 5.6rem; --orlo-x: 46px; --dentro-x: 46px; --dentro-y: 45px; --punta: 20px; }
+.tel-tavolo .cu-p6 { --cw: 30px; --cw-mazzo: 22px; --pedina: 36px; --nome-max: 5.4rem; --orlo-x: 40px; --dentro-x: 43px; --dentro-y: 44px; --punta: 18px; }
+.tel-tavolo .cu-p9 { --cw: 28px; --cw-mazzo: 19px; --pedina: 32px; --nome-max: 5rem; --dentro-x: 45px; --dentro-y: 42px; --punta: 16px; }
+.tel-tavolo .cu-p13 { --cw: 25px; --cw-mazzo: 16px; --pedina: 27px; --nome-max: 4.6rem; --dentro-x: 38px; --dentro-y: 39px; --punta: 14px; --orlo-x: 26px; --orlo-y: 22px; }
+.tel-tavolo .cu-p16 { --cw: 23px; --cw-mazzo: 15px; --pedina: 25px; --nome-max: 4.4rem; --dentro-x: 34px; --dentro-y: 36px; --punta: 13px; --orlo-x: 22px; --orlo-y: 20px; }
+.tel-tavolo .cu-p20 { --cw: 21px; --cw-mazzo: 14px; --pedina: 24px; --nome-max: 4.4rem; --dentro-x: 32px; --dentro-y: 34px; --punta: 12px; --orlo-x: 20px; --orlo-y: 19px; }
+.tel-tavolo .cu { --cw-centro: 34px; --nome-centro: .9375rem; --ritira: 3px; --ritira-x: 8px; --ritira-scala: .78; }
+.tel-tavolo .cu-p13, .tel-tavolo .cu-p16, .tel-tavolo .cu-p20 { --ritira: 2px; --ritira-x: 2px; --ritira-scala: .9; --cw-centro: 32px; }
+.tel-tavolo .cu-p13 .cu-rischio-uno b, .tel-tavolo .cu-p16 .cu-rischio-uno b, .tel-tavolo .cu-p20 .cu-rischio-uno b { max-width: 5.5em; }
+/* chi perde lo dicono il centro e il cuore spezzato: «−1 vita» coprirebbe le carte vicine */
+.tel-tavolo .cu-perde .cu-stato .targhetta { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); opacity: 0; }
+/* i nomi dei posti di lato non escono dallo schermo */
+.tel-tavolo .cu-posto .cu-nome { transform: translateX(calc(var(--x) * -14%)); }
+.tel-tavolo .cu-posto.turno .cu-nome { max-width: 8rem; transform: translateX(calc(var(--x) * -22%)); }
+.tel-tavolo .cu-accusa-tavolo { padding: 2px 8px; gap: 6px; --pedina: 28px; }
+.tel-tavolo .cu-accusa-testo { font-size: .875rem; max-width: 10em; }
+.cu-io .cu-spettro { flex: none; animation: none; }
 .tel-tavolo .cu-dati .cu-vite { height: auto; min-height: 0; padding: 0 .3em; gap: 1px; font-size: .75rem; line-height: 1.35; }
 .tel-tavolo .cu-dati .cu-vite .ico { width: .8em; height: .8em; }
 .tel-tavolo .cu-ultima-vita { display: none; }
@@ -188,6 +267,7 @@
    si vede il nome di chi perde */
 .tel-tavolo .cu-p9 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not([data-drop]) .cu-nome,
 .tel-tavolo .cu-p13 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not([data-drop]) .cu-nome,
+.tel-tavolo .cu-p16 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not([data-drop]) .cu-nome,
 .tel-tavolo .cu-p20 .cu-posto:not(.turno):not(.fu-vicino):not(.cu-perde):not([data-drop]) .cu-nome { display: none; }
 .cu-io { display: flex; align-items: center; justify-content: center; z-index: 1; }
 .cu-io .pedina.avatar { flex: none; width: var(--pedina); height: var(--pedina); font-size: calc(var(--pedina) * .5); }
@@ -201,10 +281,11 @@
 /* ---- computer (finestra da 900×560): il tavolo usa lo schermo sopra la mano ---- */
 @media (min-width: 900px) and (min-height: 560px) {
   .tel.gioco-cucu:not(.essenziale) > .tel-tavolo { width: auto; max-width: none; margin: 4px auto 0; }
-  .tel-tavolo .cu { --th: max(270px, calc(100vh - 400px)); --tw: min(calc(100vw - 48px), calc(var(--th) * 1.9)); --bordo-legno: 8px; --stato: .875rem; --orlo-x: 62px; --orlo-y: 38px; --nome: 1rem; }
-  .tel-tavolo .cu-p4, .tel-tavolo .cu-p6 { --cw: max(44px, 8vh); --cw-mazzo: max(36px, 6vh); --pedina: 52px; --nome-max: 9rem; --dentro-x: 100px; --dentro-y: max(68px, 11.5vh); --punta: 30px; }
-  .tel-tavolo .cu-p9 { --cw: max(40px, 7vh); --cw-mazzo: max(34px, 6vh); --pedina: 46px; --nome-max: 8rem; --dentro-x: 92px; --dentro-y: max(62px, 10.5vh); --punta: 26px; }
-  .tel-tavolo .cu-p13, .tel-tavolo .cu-p20 { --cw: max(30px, 5vh); --cw-mazzo: max(32px, 5vh); --pedina: 38px; --nome-max: 7rem; --dentro-x: 66px; --dentro-y: max(50px, 8vh); --punta: 20px; --orlo-x: 48px; --orlo-y: 32px; }
+  .tel-tavolo .cu { --th: max(270px, calc(100vh - 446px)); --tw: min(calc(100vw - 48px), calc(var(--th) * 1.9)); --bordo-legno: 8px; --stato: .875rem; --orlo-x: 62px; --orlo-y: 38px; --nome: 1rem; }
+  .tel-tavolo .cu-p4, .tel-tavolo .cu-p6 { --cw: max(44px, 8vh); --cw-mazzo: max(32px, 5.6vh); --pedina: 52px; --nome-max: 9rem; --dentro-x: 100px; --dentro-y: max(68px, 11.5vh); --punta: 30px; }
+  .tel-tavolo .cu-p9 { --cw: max(40px, 7vh); --cw-mazzo: max(28px, 4.8vh); --pedina: 46px; --nome-max: 8rem; --dentro-x: 92px; --dentro-y: max(62px, 10.5vh); --punta: 26px; }
+  .tel-tavolo .cu { --cw-centro: max(44px, 8vh); --nome-centro: 1.25rem; --ritira: max(20px, 3.5vh); --ritira-x: 14px; }
+  .tel-tavolo .cu-p13, .tel-tavolo .cu-p16, .tel-tavolo .cu-p20 { --cw: max(30px, 5vh); --cw-mazzo: max(20px, 3.4vh); --pedina: 38px; --nome-max: 7rem; --dentro-x: 66px; --dentro-y: max(50px, 8vh); --punta: 20px; --orlo-x: 48px; --orlo-y: 32px; }
   .tel-tavolo .cu-p9 .cu-posto.cu-posto .cu-nome, .tel-tavolo .cu-p13 .cu-posto.cu-posto .cu-nome { display: block !important; }
   .tel-tavolo .cu-dati .cu-vite { font-size: .9375rem; }
   .tel.gioco-cucu:not(.essenziale) .cu-mia { --cw: max(72px, min(13vh, 140px)); }
@@ -272,3 +353,24 @@
 /* i due pulsanti: la parola grande e, sotto, che cosa succede («con Bruno») */
 .tel.gioco-cucu .cu-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.1; min-width: 0; }
 .tel.gioco-cucu .cu-btn small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--peso-forte) var(--fs-2)/1.15 var(--font-testi); opacity: .85; }
+
+/* ---- telefono: la domanda del gioco del morto, sopra la carta; chi è fuori sceglie tra i giocatori ---- */
+.cu-domanda { margin: 0 var(--spazio-2) var(--spazio-2); padding: 10px 12px; border-radius: var(--r-2); background: #2A2350; box-shadow: inset 0 0 0 2px #B9AEF0; color: #fff; text-align: center; animation: cu-arriva-chi var(--dur-ampio) var(--curva-arrivo) backwards; }
+.cu-domanda p { margin: 0 0 8px; font: var(--peso-forte) var(--fs-etichetta)/1.3 var(--font-testi); }
+.cu-domanda-si { display: flex; gap: var(--spazio-2); }
+.cu-domanda-si .btn { flex: 1 1 auto; min-width: 0; min-height: 48px; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+.cu-domanda .cu-secondi { display: inline-block; margin-left: .4em; font-size: 1.25em; }
+.cu-chiamata { display: flex; align-items: center; gap: var(--spazio-2); text-align: left; padding: 6px 8px 6px 12px; }
+.cu-chiamata p { flex: 1 1 auto; min-width: 0; margin: 0; }
+.cu-chiamata .btn { flex: none; min-height: 48px; }
+.cu-mano-fuori { padding: 0 var(--spazio-2) var(--spazio-2); }
+.cu-mano-fuori > * { margin-bottom: var(--spazio-3); }
+.cu-apri > summary { width: 100%; list-style: none; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+.cu-apri > summary::-webkit-details-marker { display: none; }
+.cu-apri .cu-fatto { margin-top: var(--spazio-2); }
+.cu-scelta { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 6px; }
+.cu-chip { min-height: 52px; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 0; border-radius: 26px; background: rgba(255, 248, 234, .12); color: var(--testo); font: var(--peso-forte) var(--fs-2)/1.15 var(--font-testi); cursor: pointer; }
+.cu-chip .pedina.avatar { width: 38px; height: 38px; flex: none; font-size: 19px; }
+.cu-chip > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-chip.cu-scelto { background: var(--oro-400); color: var(--inchiostro-900); }
+.cu-chip:focus-visible { outline: 3px solid var(--oro-400); outline-offset: 2px; }

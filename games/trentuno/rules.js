@@ -39,16 +39,26 @@
 // - Mazzo finito. Wikipedia tace. pagat: si va avanti solo finché ognuno prende lo scarto di chi lo precede; quando
 //   chi è di turno non lo vuole, la mano finisce e si scoprono le carte: il più basso perde una vita (a pari, tutti).
 //   Qui: con il mazzo finito chi è di turno può prendere dal pozzo, bussare, oppure «Carte in tavola» (mossa 'basta').
+//   Se qualcuno ha già bussato 'basta' vuol dire «Passo»: tocca al prossimo e la mano si chiude quando hanno giocato
+//   tutti (un turno a testa). Fino al 22/12/2026 chiudeva la mano per tutti, e chi doveva ancora giocare saltava il suo
+//   ultimo turno: un errore nostro (in otto succedeva in quasi una mano su cinque). La frase di pagat sul mazzo finito
+//   parla di quando nessuno ha bussato; sul caso con la bussata le fonti tacciono.
 //   In 8 il mazzo ha 15 carte dopo la distribuzione (40 − 24 − 1): basta sempre per dare le carte.
 // - Tutti i rimasti perderebbero l'ultima vita insieme (succede solo a mazzo finito, senza bussata, tutti pari).
 //   pagat: la mano si rigioca. Wikipedia ha una regola sua (rientrano tutti gli eliminati con una vita): non
 //   realizzata. Qui pagat: nessuno perde la vita e si ridanno le carte.
 // - Chi dà le carte: Wikipedia, il mazziere cambia a ogni mano passando al giocatore a fianco. Qui passa al primo
 //   ancora in gioco dopo di lui. Il primo mazziere è l'ultimo posto: comincia il posto 0.
+// - Tornare in vita (Wikipedia, «Per tornare in vita», riletta il 22/12/2026): quelli che sono fuori scelgono un numero
+//   tra 2 e 31; se è uguale al punteggio più basso della mano dopo, uno di loro rientra con una vita (a sorte se sono più
+//   d'uno); vale finché in vita sono almeno tre. Variante `rientro`, spenta. SCELTE NOSTRE: sulla pagina quelli che sono
+//   fuori si accordano su un numero solo, qui ognuno sceglie il suo dal telefono (chi è lontano non si può accordare) e
+//   si tira a sorte solo tra chi l'ha preso; il numero si sceglie una volta per mano e prima che qualcuno bussi; resta
+//   segreto fino alla scoperta; se la mano la chiude un 31 non c'è un punteggio più basso e nessuno rientra; se resta
+//   uno solo in vita la partita è finita.
 // - Giocatori: Wikipedia «2+» in testa e «da 4 a 7» nel testo; pagat «da 2 a 9 o più». Qui da 2 a 8.
 //
-// NON REALIZZATE (dichiarate): il rientro degli eliminati (Wikipedia, «Per tornare in vita»: è una posta in denaro);
-// il 31 «alla prima e alla seconda mano» che fa ridare le carte (Wikipedia); 3 e 5 dello stesso seme = 30 e mezzo
+// NON REALIZZATE (dichiarate): il 31 «alla prima e alla seconda mano» che fa ridare le carte (Wikipedia); 3 e 5 dello stesso seme = 30 e mezzo
 // (Wikipedia: solo a Servigliano); tre carte uguali = 30 e mezzo, punteggio minimo per bussare, giocare ancora a zero
 // vite (pagat, varianti americane); la vita persa da chi tocca le carte prima del segnale del mazziere (Wikipedia: è
 // una regola di comportamento al tavolo); la versione italiana descritta in una nota di pagat (riletta il 18/12/2026:
@@ -64,6 +74,8 @@ import { RuleError } from '../../packages/engine/src/match.js';
 const ZERO_SEED = '0'.repeat(32);       // serve solo alla firma di createRng: lo stato salvato decide tutto
 export const TRENTUNO = 31;
 export const GIRO = Object.freeze({ tutti: 'un turno a testa', mazziere: 'fino al mazziere' });
+/** Il rientro di chi è fuori: i numeri che si possono scegliere e quanti devono essere ancora in vita (Wikipedia). */
+export const RIENTRO = Object.freeze({ da: 2, a: 31, vivi: 3 });
 export const PARI = Object.freeze({ bussa: 'perde chi ha bussato', altri: 'perdono gli altri' });
 
 /** Quanto vale una carta: asso 11, figure 10, le altre il loro numero. */
@@ -76,6 +88,28 @@ export function perSeme(cards){
 }
 /** Il punteggio di una mano: la somma più alta in un solo seme. */
 export const punteggio = (cards) => Math.max(0, ...Object.values(perSeme(cards)));
+
+// ---------- i tempi della regia: gli stessi per il tavolo (rules.pausa) e per gli schermi (ui.frames) ----------
+/** Dopo una bussata la stanza si ferma: il pugno sulla TV, poi gioca il prossimo. */
+export const BUSSATA_MS = 2200;
+/** La scoperta delle carte dura al più così, anche in otto. */
+export const SCOPERTA_MAX = 4000;
+/** Il tempo per leggere com'è andata, prima che le carte si ridiano da sole. */
+export const LEGGI_MS = 7000;
+const GIRO_CARTE = 400;   // quanto dura il giro di una mano sulla TV (--dur-ampio)
+/** In che ordine si scoprono le mani: chi ha fatto 31 per primo, poi il giro, chi ha bussato per ultimo. */
+export function ordineScoperta(order, knocker, chi = []){
+  const primi = order.filter((p) => chi.includes(p));
+  const ultimo = order.filter((p) => p === knocker && !chi.includes(p));
+  return [...primi, ...order.filter((p) => !primi.includes(p) && !ultimo.includes(p)), ...ultimo];
+}
+/** Quando comincia a girarsi ognuna delle n mani (ms) e quando è finita l'ultima, che si fa aspettare un poco di più.
+ *  Dopo un 31 il giro è svelto: si sa già com'è andata. giro: quanto dura il giro di una mano. */
+export function tempiScoperta(n, { giro = GIRO_CARTE, svelto = false } = {}){
+  const passo = Math.min(svelto ? 280 : 700, (SCOPERTA_MAX - giro) / Math.max(1, n - 0.4));
+  const ritardi = Array.from({ length: n }, (_, k) => Math.round(k === n - 1 && n > 1 ? (k + 0.6) * passo : k * passo));
+  return { ritardi, tot: (ritardi[n - 1] || 0) + giro };
+}
 
 const aliveSeats = (s) => s.lives.flatMap((l, i) => (l > 0 ? [i] : []));
 function nextAlive(s, seat){
@@ -96,13 +130,35 @@ function deal(s){
   s.stock = deck;
   s.turni = Array(s.n).fill(0);
   s.knocker = null; s.coda = null; s.presa = null; s.pescata = null; s.summary = null; s.last = null;
+  if (s.options.rientro) s.numeri = Array(s.n).fill(null);
   s.phase = 'pesca'; s.turn = s.order[0];
   const subito = s.order.filter((p) => punteggio(s.hands[p]) === TRENTUNO);
   if (subito.length) settle(s, 'trentuno', subito);
 }
 
+/** Chi è fuori può scegliere il numero adesso? (variante `rientro`): finché nessuno ha bussato, con almeno tre in vita. */
+const numeriAperti = (s) => !!s.options.rientro && (s.phase === 'pesca' || s.phase === 'scarta') && s.knocker == null && s.order.length >= RIENTRO.vivi;
+/** Questo posto è fuori e non ha ancora scelto. */
+const puoScegliere = (s, seat) => numeriAperti(s) && !s.order.includes(seat) && s.numeri[seat] == null;
+
+/** Chi è fuori e ha preso il punteggio più basso: ne rientra uno, a sorte (lo stato del caso è nella partita: il rigioco
+ *  dà lo stesso). → { candidati, chi } o null */
+function rientra(s, low){
+  const candidati = s.numeri.flatMap((n, p) => (n != null && n === low ? [p] : []));
+  if (!candidati.length) return null;
+  let chi = candidati[0];
+  if (candidati.length > 1){
+    const rng = createRng(ZERO_SEED, s.rng);
+    chi = shuffle(candidati, rng)[0];
+    s.rng = rng.state();
+  }
+  s.lives[chi] = 1;
+  s.outOrder = s.outOrder.map((g) => g.filter((p) => p !== chi)).filter((g) => g.length);
+  return { candidati, chi };
+}
+
 /** Fine della mano. motivo: 'trentuno' (chi: quelli che l'hanno fatto), 'bussata' (ultimo giro finito), 'mazzo'
- *  (mazzo finito e chi è di turno non vuole lo scarto). */
+ *  (mazzo finito, nessuno ha bussato e chi è di turno non vuole lo scarto). */
 function settle(s, motivo, chi = []){
   const alive = s.order.slice(), before = s.lives.slice(), o = s.options;
   const scores = s.hands.map((h, p) => (alive.includes(p) ? punteggio(h) : null));
@@ -130,6 +186,10 @@ function settle(s, motivo, chi = []){
   s.final = left.length <= 1;
   s.summary = { hand: s.hand, motivo, chi, knocker: s.knocker, hands: s.hands.map((h) => h.slice()), scores, low,
     losers: replay ? [] : losers, pari: replay ? losers : [], delta, out, replay, winners: s.final ? left : null, before };
+  if (o.rientro){
+    s.summary.numeri = s.numeri.slice();
+    s.summary.rientra = low != null && !replay && !s.final ? rientra(s, low) : null;
+  }
   s.phase = 'scoperta'; s.turn = null; s.presa = null; s.pescata = null;
 }
 
@@ -152,6 +212,9 @@ export default {
     primoGiro: { default: false, values: [false, true], advanced: false,
       label: 'Si può bussare al primo giro?', names: { false: 'No', true: 'Sì' },
       help: 'Con «No» ognuno gioca almeno un turno prima che qualcuno bussi.' },
+    rientro: { default: false, values: [false, true], advanced: false,
+      label: 'Chi è fuori può rientrare?', names: { false: 'No', true: 'Sì' },
+      help: 'Con «Sì» chi è fuori sceglie un numero da 2 a 31. Se è il punteggio più basso della mano, rientra con una vita. Vale finché giocano almeno in 3.' },
     ultimoGiro: { default: GIRO.tutti, values: [GIRO.tutti, GIRO.mazziere], advanced: true,
       label: 'Dopo la bussata', names: { [GIRO.tutti]: 'Un turno a testa', [GIRO.mazziere]: 'Si arriva al mazziere' },
       help: 'Con «Si arriva al mazziere» chi viene dopo il mazziere non gioca più.' },
@@ -175,7 +238,9 @@ export default {
   },
 
   legal(s, seat){
-    if (s.phase === 'scoperta') return [{ type: 'avanti' }];
+    // «da sé» è la mossa del tavolo (automatica), sul posto di chi ha dato le carte: così il capotavola tiene la sua
+    if (s.phase === 'scoperta') return seat === s.dealer ? [{ type: 'avanti' }, { type: 'avanti', daSe: true }] : [{ type: 'avanti' }];
+    if (puoScegliere(s, seat)) return Array.from({ length: RIENTRO.a - RIENTRO.da + 1 }, (_, k) => ({ type: 'numero', n: RIENTRO.da + k }));
     if (s.turn !== seat) return [];
     if (s.phase === 'pesca'){
       const out = [];
@@ -199,6 +264,18 @@ export default {
       if (!s.summary.replay) s.dealer = nextAlive(s, s.dealer);
       s.hand++;
       deal(s);
+      return s;
+    }
+    if (type === 'numero'){
+      if (!s.options.rientro) throw new RuleError('In questa partita chi è fuori non rientra.');
+      if (s.order.includes(seat)) throw new RuleError('Il numero lo sceglie chi è fuori.');
+      if (s.phase === 'scoperta') throw new RuleError('La mano è finita.');
+      if (s.order.length < RIENTRO.vivi) throw new RuleError('Sono rimasti in due: non si rientra più.');
+      if (s.knocker != null) throw new RuleError('Qualcuno ha bussato: il numero non si sceglie più.');
+      if (s.numeri[seat] != null) throw new RuleError('Hai già scelto il numero di questa mano.');
+      if (!Number.isInteger(action.n) || action.n < RIENTRO.da || action.n > RIENTRO.a) throw new RuleError('Il numero va da 2 a 31.');
+      // fuori dal giro: non è l'ultima mossa del tavolo e non dice il numero a nessuno
+      s.numeri[seat] = action.n;
       return s;
     }
     if (s.phase === 'scoperta' || s.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
@@ -245,7 +322,8 @@ export default {
       if (s.phase !== 'pesca') throw new RuleError('Hai già pescato: ora scarta una carta.');
       if (s.stock.length) throw new RuleError('Il mazzo non è finito: pesca una carta.');
       s.last = { n: ++s.moveNo, seat, type: 'basta' };
-      settle(s, s.knocker != null ? 'bussata' : 'mazzo');
+      // dopo la bussata è un «Passo»: gli altri giocano lo stesso il loro ultimo turno
+      if (s.knocker != null) avanza(s, seat); else settle(s, 'mazzo');
       return s;
     }
     throw new RuleError('Questa mossa non esiste nel Trentuno.');
@@ -256,6 +334,7 @@ export default {
    * carta in cima al pozzo, quante ne restano nel mazzo, chi ha bussato, chi deve ancora giocare. Ognuno vede le sue
    * carte e i suoi punti seme per seme. Una carta
    * pescata dal mazzo non esce mai dal telefono di chi l'ha pescata; quella presa dal pozzo l'hanno vista tutti.
+   * Con la variante `rientro`: di chi è fuori si sa solo che ha scelto; il numero lo vede lui, gli altri alla scoperta.
    */
   view(s, seat){
     const open = s.phase === 'scoperta' || s.phase === 'over';
@@ -271,6 +350,10 @@ export default {
       knocker: s.knocker, coda: s.coda ? s.coda.slice() : null, presa: s.presa,
       last: s.last, summary: open ? s.summary : null, final: open ? s.final : false,
     };
+    if (s.options.rientro){
+      v.rientro = { aperto: numeriAperti(s), chiuso: s.order.length < RIENTRO.vivi, scelti: s.numeri.flatMap((n, p) => (n != null ? [p] : [])),
+        ...(seat != null ? { mio: s.numeri[seat] } : {}) };
+    }
     if (seat != null){
       v.seat = seat;
       const mano = s.hands[seat] || [];
@@ -283,6 +366,20 @@ export default {
     }
     return v;
   },
+
+  /** Per quanto telefoni e TV mostrano ancora l'ultima mossa: la bussata, le carte che si scoprono. */
+  pausa(s){
+    const bussata = s.last?.type === 'bussa' ? BUSSATA_MS : 0;
+    if (s.phase !== 'scoperta') return bussata;
+    return bussata + tempiScoperta(s.order.length, { svelto: s.summary.motivo === 'trentuno' }).tot;
+  },
+
+  /** Le carte si ridanno da sole (Sergio, 20/12: ciò che è automatico va da sé): nessuno deve toccare niente. */
+  automatica(s){
+    return s.phase === 'scoperta' ? { seat: s.dealer, action: { type: 'avanti', daSe: true }, ms: LEGGI_MS, chiave: `mano ${s.hand}`, conPersone: true } : null;
+  },
+  /** Il numero di chi è fuori non sposta il tempo di chi gioca. */
+  aParte: (action) => action?.type === 'numero',
 
   status(s){
     if (s.phase !== 'over') return { over: false, turn: s.phase === 'scoperta' ? null : s.turn };

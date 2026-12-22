@@ -19,22 +19,31 @@
 // - La posta («si paga la posta» al via, al ponte, alla locanda, al labirinto, allo scheletro): qui NON c'è. Mai denaro
 //   sul tavolo (CLAUDE.md); senza un piatto i pedaggi si tolgono e basta (ricerca §5.9). Nessuna opzione «gettoni».
 //
-// DUBBI: DOVE LA FONTE TACE O È AMBIGUA (la scelta fatta; nessuna è una variante con una fonte, quindi niente options):
-// - Casella occupata: la frase della fonte è contorta («prende il posto della pedina di partenza»). Letta nel modo più
-//   diffuso: le due pedine si scambiano il posto. Chi viene spostato non subisce l'effetto della casella in cui va (la
-//   fonte non lo dice). Vale per la casella in cui la mossa finisce (dopo oche, ponte, labirinto); non alla partenza,
-//   dove si sta in tanti. Chi viene spostato dalla locanda non resta più fermo.
+// CONFERMATE DA ALTRE FONTI (ricerca del 22/12/2026, docs/gaming-hub/rinnovo/giochi/oca.md §2; lette negli estratti del
+// motore di ricerca, non sulla pagina intera):
+// - Casella occupata: le due pedine si scambiano il posto (Wikipedia inglese, mastersofgames.com, giochidelloca.it).
+// - Oca trovata tornando indietro dalla 63: si va ancora indietro dello stesso tiro (Wikipedia inglese).
+// - La locanda: un turno (due fonti). Altre tradizioni dicono due tiri o tre turni, una fonte ciascuna: non realizzate.
+//
+// DUBBI: DOVE LA FONTE TACE O È AMBIGUA (la scelta fatta):
+// - Chi viene spostato non subisce l'effetto della casella in cui va. Lo scambio vale per la casella in cui la mossa
+//   finisce (dopo oche, ponte, labirinto); non alla partenza, dove si sta in tanti. Chi viene spostato dalla locanda non
+//   resta più fermo.
 // - Due nel pozzo (o in prigione): non succede. Chi arriva libera chi c'era (che va nella casella da cui l'altro è
 //   partito, come sopra) e resta fermo al suo posto.
 // - Tutti bloccati (succede solo in due: uno nel pozzo e uno in prigione): la fonte tace. Qui si liberano tutti e due
 //   e si continua (la lettura di casa più diffusa: nessuno può più venire a liberarli).
-// - Oca andando indietro (dopo aver superato la 63 si può finire sulla 59 o sulla 54): la fonte tace. Qui l'oca ripete
-//   il movimento appena fatto nello stesso verso: si va ancora indietro dello stesso tiro.
 // - «Lancio iniziale»: qui la regola del 9 (6+3 → 26, 5+4 → 53) vale ogni volta che si lancia dalla partenza, anche
 //   dopo lo scheletro: lo scopo detto dalla fonte (non arrivare subito alla 63) è lo stesso.
-// - La locanda: un turno (Wikipedia). Altre tradizioni di casa dicono due o tre: nessuna fonte riletta, non realizzate.
 // - Chi comincia: la fonte tace. Qui lo decide la sorte (il `rng` di setup), poi si gira in ordine di posto.
 // - Giocatori: la ricerca dice 2-6 nella tradizione; qui da 2 a 8 (una pedina a testa, le regole non cambiano).
+//
+// OPZIONI (spente: senza, le partite sono identiche a prima; decisione OCA-5 del 22/12/2026):
+// - fermi «Al più due giri»: chi è nel pozzo o in prigione salta al più due turni, poi riparte; chi arriva lo libera
+//   anche prima. Per il pozzo è in tre stampe inglesi dello stesso catalogo (Victoria and Albert Museum); per la
+//   prigione è una regola nostra, e il testo dell'opzione lo dice.
+// - dado «Un dado solo»: chi parte dalla 53 in poi lancia un dado. Una fonte sola: il regolamento dello Zogo de l'Oca di
+//   Mirano (giocodelloca.it), letto in estratto.
 // NON REALIZZATO (dichiarato): il tabellone da 90 caselle («talvolta»), la posta e il piatto.
 //
 // IL CASO: i dadi di tutta la partita si tirano in setup con il `rng` del tavolo e stanno nello stato (s.dadi), mai
@@ -48,21 +57,35 @@ export const OCHE = Object.freeze([5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54,
 export const CASELLE = Object.freeze({ 6: 'ponte', 19: 'locanda', 26: 'dadi', 31: 'pozzo', 42: 'labirinto', 52: 'prigione', 53: 'dadi', 58: 'scheletro', 63: 'arrivo' });
 const SALTO = { ponte: 12, labirinto: 39, scheletro: 0 };
 const DADI_PRONTI = 1000;
-/** Quanto dura sullo schermo un passo della pedina e, al più, tutta la mossa (rules.pausa e ui.frames: stessi numeri). */
-export const PASSO_MS = 170;
-export const MOSSA_MS = 2400;
+/** Da questa casella in poi si lancia un dado solo, con l'opzione «Un dado solo». */
+export const DADO_SOLO_DA = 53;
+/** I turni che si saltano nel pozzo e in prigione con «Al più due giri». */
+export const GIRI_FERMO = 2;
+
+// ---- il tempo di una mossa sullo schermo (rules.pausa e ui.frames usano gli stessi numeri) ----
+// Tre tempi: i dadi rotolano da soli, la pedina cammina casella per casella, poi succede la casella. Tutto sta in circa
+// tre secondi e mezzo: nei tiri lunghi (tre oche di fila) si accorcia il passo, mai la sosta che fa capire perché.
+export const DADI_MS = 800;       // i dadi rotolano, la pedina è ferma e nessuno dice ancora il numero
+export const PASSO_MS = 230;      // un passo, da una casella alla dopo
+export const PASSO_MIN = 80;      // un passo nei tiri più lunghi
+export const TAPPA_MS = 600;      // la sosta sull'oca, sul ponte, nel labirinto, dallo scheletro
+export const SALTO_MS = 500;      // il volo da una casella a un'altra (ponte, labirinto, scheletro, 9 dal via, scambio)
+export const FESTA_MS = 1400;     // la pedina nel giardino, prima del foglio della fine
+export const LETTURA_MS = 900;    // la scritta di una casella resta almeno così prima che giochi il computer
+export const MOSSA_MS = 3500;     // dadi, passi, soste e voli insieme, al più
 
 const isOca = (c) => OCHE.includes(c);
 
 /**
  * La mossa di una pedina: da dove parte, i due dadi. → { tratti, a, effetto }
+ * Con un dado solo d2 è 0.
  * tratti: [{ da, a, tipo, giro? }] in ordine: 'tiro' (i dadi), 'dadi' (il 9 dalla partenza), 'oca' (si ripete il tiro),
  * 'ponte', 'labirinto', 'scheletro' (il salto). giro: true se il tratto arriva alla 63 e torna indietro.
  */
-export function mossa(da, d1, d2){
+export function mossa(da, d1, d2 = 0){
   const t = d1 + d2, tratti = [];
   let p = da;
-  if (da === 0 && t === 9){
+  if (da === 0 && t === 9 && d2){
     p = d1 === 6 || d2 === 6 ? 26 : 53;
     tratti.push({ da, a: p, tipo: 'dadi' });
   } else {
@@ -93,8 +116,52 @@ export function percorso(last){
   }
   return out;
 }
-/** Quanto dura il movimento di una mossa: PASSO_MS a casella, al più MOSSA_MS. */
-export const durataMossa = (last) => Math.min(MOSSA_MS, percorso(last).length * PASSO_MS);
+/**
+ * La mossa in fotogrammi: [{ fase, pos, ms, tipo? }] con la casella dove sta la pedina di chi ha lanciato.
+ * fase: 'dadi' (rotolano, pedina ferma) · 'passo' · 'tappa' (ferma sulla casella che la fa ripartire; tipo: quale) ·
+ * 'salto' (vola a un'altra casella) · 'festa' (è alla 63). Dopo l'ultimo c'è lo stato vero.
+ */
+export function piano(last){
+  const tratti = last?.tratti || [];
+  if (!tratti.length) return [];
+  const out = [{ fase: 'dadi', pos: tratti[0].da, ms: DADI_MS }];
+  tratti.forEach((t, i) => {
+    if (t.tipo === 'tiro' || t.tipo === 'oca') for (const c of percorso({ tratti: [t] })) out.push({ fase: 'passo', pos: c, ms: 0 });
+    else out.push({ fase: 'salto', pos: t.a, ms: SALTO_MS, tipo: t.tipo });
+    if (tratti[i + 1]) out.push({ fase: 'tappa', pos: t.a, ms: TAPPA_MS, tipo: tratti[i + 1].tipo });
+  });
+  const passi = out.filter((x) => x.fase === 'passo'), resto = out.reduce((s, x) => s + x.ms, 0);
+  const ms = passi.length ? Math.max(PASSO_MIN, Math.min(PASSO_MS, Math.floor((MOSSA_MS - resto) / passi.length))) : 0;
+  for (const p of passi) p.ms = ms;
+  if (last.effetto === 'arrivo') out.push({ fase: 'festa', pos: ARRIVO, ms: FESTA_MS });
+  return out;
+}
+/** Quanto dura il movimento di una mossa, dai dadi all'ultimo passo. */
+export const durataMossa = (last) => piano(last).reduce((s, x) => s + x.ms, 0);
+/** L'ultima mossa lascia una scritta da leggere (la casella, lo scambio, l'oca)? */
+const daLeggere = (l) => !!(l.effetto || l.scambio || l.liberi || l.tratti.length > 1 || l.tratti[0].giro || l.tratti[0].tipo === 'dadi');
+
+/** Quanti dadi lancia chi parte da questa casella. */
+export const quantiDadi = (options, casella) => (options?.dado === 'uno' && casella >= DADO_SOLO_DA ? 1 : 2);
+const COPPIE = { 2: [1, 1], 3: [2, 1], 4: [3, 1], 5: [4, 1], 6: [5, 1], 7: [6, 1], 8: [6, 2], 10: [6, 4], 11: [6, 5], 12: [6, 6] };
+/**
+ * Che cosa succede con ogni tiro a chi parte da `da` (la strada davanti, sul telefono): [{ t, a, effetto?, oca?, giro?,
+ * dadi? }]. Sono conti sul tabellone, che tutti vedono: i dadi preparati non c'entrano. Dal via il 9 ha due esiti (dadi).
+ */
+export function esiti(da, quanti = 2){
+  const uno = (d1, d2, dadi) => {
+    const m = mossa(da, d1, d2);
+    return { t: d1 + d2, a: m.a, ...(m.effetto ? { effetto: m.effetto } : {}), ...(m.tratti.some((x) => x.tipo === 'oca') ? { oca: true } : {}), ...(m.tratti.some((x) => x.giro) ? { giro: true } : {}), ...(dadi ? { dadi: [d1, d2] } : {}) };
+  };
+  if (quanti === 1) return [1, 2, 3, 4, 5, 6].map((d) => uno(d, 0));
+  const out = [];
+  for (let t = 2; t <= 12; t++){
+    if (t !== 9) out.push(uno(...COPPIE[t]));
+    else if (da === 0) out.push(uno(6, 3, true), uno(5, 4, true));
+    else out.push(uno(6, 3));
+  }
+  return out;
+}
 
 /** A chi tocca dopo `seat`: chi è alla locanda salta un turno, chi è nel pozzo o in prigione non gioca. Se nessuno
  *  può giocare (tutti bloccati) si liberano tutti (dubbio dichiarato in testa). */
@@ -114,12 +181,19 @@ export default {
   id: 'oca',
   name: 'Gioco dell’oca',
   players: { min: 2, max: 8 },
-  options: {},
+  options: {
+    fermi: { default: 'aspetta', values: ['aspetta', 'giri'], advanced: false,
+      label: 'Chi è nel pozzo o in prigione', names: { aspetta: 'Aspetta che arrivi un altro', giri: 'Al più due giri' },
+      help: 'Con «Al più due giri» chi è fermo salta due turni e poi riparte, anche se non è arrivato nessuno. Per il pozzo la regola è in alcune stampe inglesi, per la prigione è una regola nostra.' },
+    dado: { default: 'due', values: ['due', 'uno'], advanced: false,
+      label: 'Dalla casella 53 in poi', names: { due: 'Si lanciano due dadi', uno: 'Un dado solo' },
+      help: 'Con «Un dado solo» è più facile fare il numero giusto per la 63. È una regola del palio dell’oca di Mirano.' },
+  },
 
   setup({ seats, options, rng }){
     const turn = rng.int(seats);
     const dadi = Array.from({ length: DADI_PRONTI * 2 }, () => rng.int(6) + 1);
-    // fermi: 0 gioca · n > 0 turni da saltare (locanda) · −1 fermo finché un altro arriva (pozzo, prigione)
+    // fermi: 0 gioca · n > 0 turni da saltare (la locanda; il pozzo e la prigione con «Al più due giri») · −1 fermo finché un altro arriva (pozzo, prigione)
     return { n: seats, options, phase: 'play', turn, pos: Array(seats).fill(0), fermi: Array(seats).fill(0), dadi, tiri: 0, last: null, arrivato: null };
   },
 
@@ -132,31 +206,45 @@ export default {
     if (state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     if (action?.type !== 'lancia') throw new RuleError('Qui si lanciano solo i dadi.');
     const s = structuredClone(state);
-    const i = (s.tiri * 2) % s.dadi.length, d1 = s.dadi[i], d2 = s.dadi[i + 1];
+    const da = s.pos[seat], solo = quantiDadi(s.options, da) === 1;
+    // il lancio prende sempre due dadi dalla scorta, anche quando se ne usa uno: così il conto dei lanci resta uno solo
+    const i = (s.tiri * 2) % s.dadi.length, d1 = s.dadi[i], d2 = solo ? 0 : s.dadi[i + 1];
     s.tiri++;
-    const da = s.pos[seat], m = mossa(da, d1, d2);
-    const last = { n: s.tiri, seat, dadi: [d1, d2], da, a: m.a, tratti: m.tratti, effetto: m.effetto, scambio: null, saltati: [], liberi: false };
+    const m = mossa(da, d1, d2);
+    const last = { n: s.tiri, seat, dadi: solo ? [d1] : [d1, d2], da, a: m.a, tratti: m.tratti, effetto: m.effetto, scambio: null, saltati: [], liberi: false };
     // casella occupata: chi c'era va da dove è partito chi arriva (e non è più fermo)
     const altro = m.a > 0 && m.a < ARRIVO ? s.pos.findIndex((c, p) => p !== seat && c === m.a) : -1;
-    if (altro >= 0){ s.pos[altro] = da; s.fermi[altro] = 0; last.scambio = { seat: altro, a: da }; }
+    if (altro >= 0){
+      last.scambio = { seat: altro, a: da, ...(s.fermi[altro] && m.effetto !== 'locanda' ? { libero: true } : {}) };
+      s.pos[altro] = da; s.fermi[altro] = 0;
+    }
     s.pos[seat] = m.a;
-    s.fermi[seat] = m.effetto === 'locanda' ? 1 : m.effetto === 'pozzo' || m.effetto === 'prigione' ? -1 : 0;
+    s.fermi[seat] = m.effetto === 'locanda' ? 1 : m.effetto === 'pozzo' || m.effetto === 'prigione' ? (s.options?.fermi === 'giri' ? GIRI_FERMO : -1) : 0;
     if (m.a === ARRIVO){ s.phase = 'over'; s.turn = null; s.arrivato = seat; }
     else Object.assign(last, prossimo(s, seat));
     s.last = last;
     return s;
   },
 
-  /** Tutto il tavolo è pubblico (pedine, ultimo tiro, chi è fermo); i dadi dei prossimi lanci non escono mai. */
+  /** Tutto il tavolo è pubblico (pedine, ultimo tiro, chi è fermo); i dadi dei prossimi lanci non escono mai.
+   *  quanti: quanti dadi lancia ognuno. esiti: che cosa fa ogni tiro di chi è di turno; a chi ha un posto anche miei (i
+   *  suoi) e arrivano (chi può finire sulla sua casella, e con quanto): conti sul tabellone, mai sui dadi preparati. */
   view(s, seat){
-    const v = { phase: s.phase, seats: s.n, turn: s.turn, pos: s.pos.slice(), fermi: s.fermi.slice(), tiri: s.tiri, last: s.last, arrivato: s.arrivato };
-    if (seat != null) v.seat = seat;
+    const v = { phase: s.phase, seats: s.n, turn: s.turn, pos: s.pos.slice(), fermi: s.fermi.slice(), tiri: s.tiri, last: s.last, arrivato: s.arrivato, quanti: s.pos.map((c) => quantiDadi(s.options, c)) };
+    const di = (p) => (s.phase === 'play' ? esiti(s.pos[p], v.quanti[p]) : []);
+    v.esiti = s.turn == null ? [] : di(s.turn);
+    if (seat != null){
+      v.seat = seat;
+      v.miei = di(seat);
+      v.arrivano = s.pos[seat] ? s.pos.flatMap((_, p) => (p === seat || s.fermi[p] ? [] : di(p).filter((e) => e.a === s.pos[seat]).map((e) => ({ seat: p, t: e.t, ...(e.dadi ? { dadi: e.dadi } : {}) })))) : [];
+    }
     return v;
   },
 
-  /** Il computer non lancia mentre la pedina di prima sta ancora camminando (ui.frames). */
+  /** Il computer non lancia mentre la pedina di prima cammina (ui.frames) né prima che si sia letto che cosa è successo. */
   pausa(s){
-    return s.phase === 'play' && s.last ? durataMossa(s.last) : 0;
+    if (s.phase !== 'play' || !s.last) return 0;
+    return durataMossa(s.last) + (s.last.scambio ? SALTO_MS : 0) + (daLeggere(s.last) ? LETTURA_MS : 0);
   },
 
   status(s){

@@ -293,7 +293,7 @@ export function wakeAt(table, now = Date.now()){
 }
 
 function matchOf(t, games){ return t.match ? createMatch(games[t.game].rules, { saved: t.match }) : null; }
-const SERVICE = new Set(['avanti', 'chiudi', 'giratutte']);
+const SERVICE = new Set(['avanti', 'chiudi', 'giratutte', 'decidi']);
 /** Stessa mossa: lo stesso confronto del motore (packages/engine/src/match.js), così act() accetta ciò che passa qui. */
 const sameMove = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -350,7 +350,8 @@ function botMove(t, m, games){
  *  - chiave: che cosa si sta aspettando («domanda 4», «conto della manche 2»). Finché resta uguale le mosse delle persone
  *    non spostano la scadenza; quando cambia si riparte da capo, anche se posto e tipo di mossa sono gli stessi;
  *  - fisso: true per un tempo di gioco (un minuto per mimare è un minuto anche con il ritmo «calmo»);
- *  - conPersone: true se il tavolo deve aspettare quando tutte le persone sono scollegate. */
+ *  - conPersone: true se il tavolo deve aspettare quando tutte le persone sono scollegate;
+ *  - msComputer: il tempo se quel posto è di un computer (chi non risponde mai non si aspetta: il mazziere del Morto). */
 function automaticaDi(t, m, games){
   const a = games[t.game]?.rules.automatica?.(m.state());
   if (!a || a.seat == null || !a.action) return null;
@@ -367,7 +368,9 @@ function puntaAutomatica(t, m, games, now){
   // programma: altrimenti chi continua a vendere la fermerebbe per sempre
   if (prima && prima.seat === a.seat && prima.type === a.action.type && (prima.chiave ?? null) === (a.chiave ?? null)){ t.auto = prima; return; }
   const pausa = Number(games[t.game].rules.pausa?.(m.state()) || 0);
-  t.auto = { at: now + pausa + Math.max(500, Number(a.ms) || 0) * (a.fisso ? 1 : fattoreDi(t)), seat: a.seat, type: a.action.type, ...(a.chiave != null ? { chiave: a.chiave } : {}), ...(a.fisso ? { ms: Math.max(500, Number(a.ms) || 0) } : {}) };
+  const robot = !!t.members.find((x) => x.id === t.seats[a.seat])?.bot || sostituito(t, t.seats[a.seat]);
+  const ms = Math.max(500, Number(robot && a.msComputer != null ? a.msComputer : a.ms) || 0);
+  t.auto = { at: now + pausa + ms * (a.fisso ? 1 : fattoreDi(t)), seat: a.seat, type: a.action.type, ...(a.chiave != null ? { chiave: a.chiave } : {}), ...(a.fisso ? { ms } : {}) };
 }
 const sostituito = (t, id) => !!t.sostAttivo && t.phase === 'partita' && !!t.sostituiti?.includes(id);
 function scheduleBot(t, games, now, { persona = false } = {}){

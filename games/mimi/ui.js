@@ -1,176 +1,251 @@
 // Mimi · interfaccia. Non applica regole: disegna la vista ricevuta dal tavolo e propone le mosse valide.
-// table(): il tavolo comune. Sulla TV: le due squadre ai lati (segno, nome, parole indovinate, chi c'è), al centro chi
-//   mima, il tempo grande e le parole del turno, che compaiono solo DOPO che sono state indovinate (la vista della TV
-//   non ha mai la parola da mimare). Sul telefono lo stesso in piccolo: punti, tempo, chi mima.
-// hand(): sul telefono. Al mimo: «Via», poi la parola enorme con la categoria e due pulsanti, «Indovinata» e «Passo».
-//   Agli altri: chi mima e se indovinano loro. Al capotavola, se il telefono del mimo è sparito: «Chiudi il turno».
-// Il tempo: orologio.js (conto alla rovescia locale a ogni schermo; allo scadere il telefono del mimo manda «tempo»;
-//   entrando negli ultimi 10 secondi il tempo dà un solo impulso).
-// moment() (la TV, in basso): prima del «Via» chi deve darlo, durante il turno chi indovina.
-// Regia (13 §5): prima del «Via» il prossimo mimo in grande (pedina, «Mima Anna», «per i Gialli») e il riepilogo del
-//   turno appena finito più piccolo; durante il turno il conto delle parole e dei passi («3 parole · 2 passi») e al
-//   più le ultime 6 parole indovinate («e altre 4»). Mai la parola da mimare né quelle passate: la vista non le ha.
-// Tocchi: data-act="mm-via" (la mossa «via»: data-act="via" è il «Via!» del tavolo), "indovinata", "passo", "tempo" (nascosto, lo tocca l'orologio), "avanti".
+// La TV è un teatrino (table): il sipario è chiuso tra un turno e l'altro e aperto mentre si mima. A squadre i Gialli e
+//   gli Azzurri stanno ai lati con i punti; ognuno per sé i giocatori sono in fila sotto il palco.
+//   - prima del «Via»: la parola rimasta del turno appena finito («Che cos'era?»), le parole indovinate, chi mima adesso;
+//   - mentre si mima: solo il tempo, enorme, le stelle delle parole fatte e i punti. Gli occhi devono stare su chi mima:
+//     la parola indovinata riempie il centro per meno di un secondo e se ne va;
+//   - la parola da rubare (opzione «furto»): chi può rubare e il tempo;
+//   - alla fine (frames) l'ultima parola si scopre prima del risultato.
+// Il telefono (hand) di chi mima: «Via», poi la parola enorme con «Indovinata» e «Passo»; ognuno per sé, al posto di
+//   «Indovinata», le pedine: si tocca chi l'ha detta. Il telefono degli altri è un cartello a tutto schermo che si legge
+//   con la coda dell'occhio: «Indovina!», «Guarda bene», «Ruba la parola!».
+// Il tempo lo tiene il tavolo (rules.automatica) e lo fa scendere apps/hub/src/orologio-tavolo.js: qui non si manda
+//   niente allo scadere, e a tempo finito i pulsanti di chi mima si spengono.
+// Tocchi (data-act): "mm-via" (la mossa «via»: "via" è il «Via!» del tavolo), "indovinata", "mm-da:3" (l'ha detta il posto
+//   3), "passo", "mm-annulla", "mm-si" e "mm-no" (il furto), "avanti". Mai "tempo": è dell'app (il tempo per mossa del
+//   salotto), e fino al 22/12/2026 fermava il gioco al primo turno.
 import { esc } from '../../apps/hub/src/cards.js';
-import { momento, azioni, rigaFine, conta, pedina, tuoTurno, scena, GUARDI, targhetta, valoreFine, chiFa, chi as chiDi, segniPosto, conSegno, nomeDi, scollegatoDi, dettagli, tocca } from '../../apps/hub/src/frasi.js';
+import { momento, azioni, rigaFine, conta, pedina, tuoTurno, GUARDI, valoreFine, chiRiga, voceChi, segniPosto, conSegno, nomeDi, scollegatoDi, dettagli, tocca } from '../../apps/hub/src/frasi.js';
 import { icona } from '../../apps/hub/src/icone-partita.js';
-import { tempoDi, mmss, POCO } from './orologio.js';
-import { figurinaUnaVolta, unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { tempoTavolo, mmss } from '../../apps/hub/src/orologio-tavolo.js';
+import { unaVolta, coppaFine } from '../../apps/hub/src/figurine.js';
+import { colonneFine } from '../../apps/hub/src/fuoco.js';
 import { arena } from '../../apps/hub/src/arene.js';
 
 /** I nomi delle squadre: 0 i posti pari (il tondo giallo), 1 i dispari (il quadrato azzurro), come le coppie. */
 export const SQUADRE = Object.freeze(['Gialli', 'Azzurri']);
 /** La squadra con l'articolo: «i Gialli», «gli Azzurri» (prima la fine diceva «Vincono i Azzurri»). */
 export const conArticolo = (team) => (team ? 'gli Azzurri' : 'i Gialli');
+const ConArticolo = (team) => (team ? 'Gli Azzurri' : 'I Gialli');
 const segno = (team) => `<span class="squadra${team ? ' b' : ''}" role="img" aria-label="${team ? 'Squadra azzurra' : 'Squadra gialla'}"></span>`;
+/** Il segno della squadra solo per l'occhio (dove la frase dice già la squadra). */
+const segnoMuto = (team) => `<span class="squadra${team ? ' b' : ''}" aria-hidden="true"></span>`;
 const who = (st, seat) => esc(nomeDi(st, seat));
 export const paroleText = (n) => (n === 1 ? '1 parola' : `${n} parole`);
+const puntiText = (n) => (n === 1 ? '1 punto' : `${n} punti`);
 export const passiText = (n) => (n === 1 ? '1 passo' : `${n} passi`);
 /** «3 parole · 2 passi»; i passi solo se ce ne sono. */
 export const contoText = (parole, passi) => `${paroleText(parole)}${passi ? ` · ${passiText(passi)}` : ''}`;
-/** Durante il turno, quante parole indovinate si vedono al più (le ultime); le altre sono «e altre 4». */
-export const ULTIME = 6;
+/** Nel riepilogo del turno, quante parole indovinate si scrivono al più; le altre sono «e altre 4». */
+export const ULTIME = 8;
+/** Gli ultimi secondi: il tempo si accende (POCO) e, dove si può rubare, «Passo» si spegne (SENZA_PASSO), così agli
+ *  altri non resta una parola che nessuno ha mimato. */
+export const POCO = 10, SENZA_PASSO = 5;
+/** Quanto si guarda l'ultima parola della partita prima del risultato. */
+export const SVELA_MS = 4500;
+const soli = (v) => v.modo === 'soli';
 const postiDi = (v, team) => v.teams.map((t, i) => (t === team ? i : -1)).filter((i) => i >= 0);
 const haMossa = (st, type) => (st.legal || []).some((a) => a.type === type);
-/** Una parola lunga («direttore d’orchestra») si scrive più piccola. */
-const lunga = (t) => (t.length > 16 ? ' mm-lunga' : t.length > 9 ? ' mm-media' : '');
+/** Una parola lunga («direttore d’orchestra») si scrive più piccola; un proverbio ancora di più. */
+const lunga = (t) => (t.length > 20 ? ' mm-lunghissima' : t.length > 13 ? ' mm-lunga' : t.length > 8 ? ' mm-media' : '');
+/** Nel giro di prova (prova-tavolo.js) il tavolo sta fermo ad aspettare chi prova: lì l'orologio non scende. */
+const orologio = (st) => (st.table?.code === 'PROVA' ? null : tempoTavolo(st));
 
-/** Il tempo: fermo sul tempo intero prima del «Via», poi il conto alla rovescia (lo aggiorna orologio.js). */
-function tempoHTML(st){
-  const v = st.view;
-  if (v.phase !== 'mima') return `<div class="mm-tempo mm-fermo" role="img" aria-label="${v.tempo} secondi a turno">${icona('orologio')}<span class="mm-tempo-n">${mmss(v.tempo)}</span></div>`;
-  const t = tempoDi(st);
-  return `<div class="mm-tempo${t.resta <= POCO ? ' mm-poco' : ''}${t.scaduto ? ' mm-scaduto' : ''}"${t.fine != null ? ` data-mm-fine="${t.fine}"` : ''} role="timer" aria-label="Tempo">${icona('orologio')}<span class="mm-tempo-n">${mmss(t.resta)}</span></div>`;
+/** Il tempo: fermo sul tempo intero prima del «Via», poi quello del tavolo. poco: da quanti secondi si accende. */
+function tempoHTML(st, { poco = POCO } = {}){
+  const v = st.view, t = v.phase === 'mima' || v.phase === 'furto' ? orologio(st) : null;
+  const resta = t ? t.resta : v.tempo;
+  if (!t) return `<div class="mm-tempo${v.phase === 'mima' ? '' : ' mm-fermo'}" role="img" aria-label="${v.tempo} secondi a turno"><span class="mm-tempo-n">${mmss(resta)}</span></div>`;
+  return `<div class="mm-tempo${t.resta <= poco ? ' poco' : ''}${t.scaduto ? ' scaduto' : ''}" data-evita data-orologio="${t.fine}" data-poco="${poco}" data-formato="mmss" role="timer" aria-label="Tempo"><span class="mm-tempo-n" data-orologio-n>${mmss(resta)}</span></div>`;
 }
 
-/** Una squadra: segno, nome, parole indovinate e (sulla TV) chi c'è, con chi mima acceso. */
+/** Una squadra: segno, nome, punti e, prima del «Via», chi c'è (con chi mima acceso). Quando i punti salgono il numero
+ *  salta (motion.js, data-k). */
 function squadraHTML(st, team){
   const v = st.view, mia = st.me?.seat != null && v.teams[st.me.seat] === team;
-  const membri = postiDi(v, team).map((i) => `<span class="mm-chi chi${conSegno(st, i)}${i === v.mimo ? ' mm-mima' : ''}">${pedina(st, i, { classe: i === v.mimo ? 'turno' : '' })}<span class="chi-nome">${who(st, i)}</span>${segniPosto(st, i)}</span>`).join('');
-  return `<div class="mm-squadra mm-sq${team}${v.squadra === team ? ' mm-di-turno' : ''}${mia ? ' mm-mia' : ''}" role="group" aria-label="${SQUADRE[team]}: ${paroleText(v.punti[team])}">
+  const attiva = v.phase === 'furto' ? v.squadra !== team : v.squadra === team;
+  const posti = postiDi(v, team);
+  const membri = v.phase === 'pronti' ? `<span class="mm-membri${posti.length > 5 ? ' mm-tanti' : ''}">${posti.map((i) => `<span class="mm-chi chi${conSegno(st, i)}${i === v.mimo ? ' mm-mima' : ''}">${pedina(st, i, { classe: i === v.mimo ? 'turno' : '' })}<span class="chi-nome">${who(st, i)}</span>${segniPosto(st, i)}</span>`).join('')}</span>` : '';
+  return `<div class="mm-squadra mm-sq${team}${attiva ? ' mm-di-turno' : ''}${mia ? ' mm-mia' : ''}" data-evita role="group" aria-label="${SQUADRE[team]}: ${puntiText(v.punti[team])}">
     <span class="mm-sq-nome">${segno(team)}<span>${SQUADRE[team]}</span>${mia ? '<small class="mm-tu">tu</small>' : ''}</span>
-    <b class="mm-punti" data-k="mm-punti-${team}">${v.punti[team]}</b>
-    <span class="mm-membri${postiDi(v, team).length > 5 ? ' mm-tanti' : ''}">${membri}</span>
+    <b class="mm-punti" data-k="mm-punti-${team}">${v.punti[team]}</b>${membri}
   </div>`;
 }
 
-/** Le parole di un turno, a pillole (solo quelle indovinate). Durante il turno (turno dato) al più le ULTIME, con
- *  «e altre 4» per quelle prima; nel riepilogo tutte. */
-function pillole(parole, turno = null){
+/** Ognuno per sé: i giocatori in fila con i loro punti. Chi ha appena indovinato salta avanti una volta. */
+function filaHTML(st){
+  const v = st.view, n = v.da?.length || 0, ultimo = v.phase === 'mima' && n ? v.da[n - 1] : null;
+  return `<div class="mm-fila mm-n${v.seats}" data-evita role="list" aria-label="I punti">${v.punti.map((p, i) => {
+    const ped = pedina(st, i, { classe: i === v.mimo ? 'turno' : '' });
+    return `<div class="mm-gioc${i === v.mimo ? ' mm-mima' : ''}${i === st.me?.seat ? ' mm-mia' : ''}" role="listitem" data-k="mm-g-${i}" aria-label="${who(st, i)}: ${puntiText(p)}">${i === ultimo ? unaVolta(ped, `mm-seg-${v.turno}-${n}`, { classe: 'mm-avanti' }) : ped}<b class="mm-gioc-punti" data-k="mm-gp-${i}">${p}</b><span class="mm-gioc-nome${conSegno(st, i)}">${who(st, i)}${segniPosto(st, i)}</span></div>`;
+  }).join('')}</div>`;
+}
+
+/** Le parole indovinate in un turno finito, a pillole: al più ULTIME, poi «e altre 4». */
+function pillole(parole){
   if (!parole.length) return '';
-  const da = turno == null ? 0 : Math.max(0, parole.length - ULTIME);
-  const altre = da ? `<span class="mm-altre">e altre ${da}</span>` : '';
-  return `<span class="mm-parole" role="list">${parole.slice(da).map((p, j) => {
-    const pill = `<span class="mm-pillola" role="listitem">${esc(p)}</span>`;
-    // mentre si mima, la parola appena indovinata salta fuori una volta (figurine.js): la chiave è il suo numero nel
-    // turno, così quelle già viste restano ferme anche quando la prima esce dalla fila
-    return turno == null ? pill : unaVolta(pill, `mm-p-${turno}-${da + j}`, { classe: 'au-salta' });
-  }).join('')}${altre}</span>`;
+  const altre = parole.length - ULTIME;
+  return `<span class="mm-parole" role="list">${parole.slice(0, ULTIME).map((p) => `<span class="mm-pillola" role="listitem">${esc(p)}</span>`).join('')}${altre > 0 ? `<span class="mm-altre">e altre ${altre}</span>` : ''}</span>`;
 }
 
-/** Il prossimo mimo in grande, prima del «Via»: la pedina con l'anello, «Mima Anna», «per i Gialli». */
+/** Il titolo della parola scoperta: com'è finito il turno. */
+const titoloSvelata = (u) => (u.come === 'rubata' ? `Rubata! ${ConArticolo(1 - u.team)} prendono 1 punto` : u.come === 'tempo' ? 'Tempo! Che cos’era?' : 'Che cos’era?');
+/** «Che cos’era?»: la parola rimasta in mano quando il turno è finito, scoperta a tutti. La parola salta fuori un attimo
+ *  dopo il titolo, una volta sola. conto: sotto, quante parole ha fatto indovinare chi ha mimato, e quali. */
+function svelataHTML(st, { conto = false } = {}){
+  const v = st.view, u = v.ultimo;
+  if (!u || u.saltato || !u.era) return '';
+  const k = v.phase === 'svelata' ? 'fine' : v.turno;
+  const sotto = conto ? `<p class="mm-ultimo-chi">${u.team == null ? pedina(st, u.seat) : segnoMuto(u.team)}<span>${who(st, u.seat)}: ${contoText(u.parole.length, u.passi)}</span></p>${pillole(u.parole)}` : '';
+  return `<div class="mm-svelata${u.come === 'rubata' ? ' mm-rubata' : ''}" data-evita><p class="mm-svelata-titolo">${titoloSvelata(u)}</p>${unaVolta(`<b class="mm-era${lunga(u.era)}">${esc(u.era)}</b>`, `mm-era-${k}`, { classe: 'mm-scopri' })}${sotto}</div>`;
+}
+
+/** Chi mima adesso, in grande: la pedina con l'anello, «Mima Anna», «per i Gialli». */
 function prossimoHTML(st){
-  const v = st.view;
-  return `<p class="mm-chi-mima mm-grande">${pedina(st, v.mimo, { classe: 'turno' })}<span class="mm-grande-testo"><span class="mm-grande-nome">${st.me?.seat === v.mimo ? 'Mimi tu' : `Mima ${who(st, v.mimo)}`}</span><span class="mm-per">${segno(v.squadra)}<span>per ${conArticolo(v.squadra)}</span></span></span>${segniPosto(st, v.mimo)}</p>`;
+  const v = st.view, io = st.me?.seat === v.mimo;
+  const per = soli(v) ? '<span class="mm-per">Indovinano tutti</span>' : `<span class="mm-per">${segnoMuto(v.squadra)}<span>per ${conArticolo(v.squadra)}</span></span>`;
+  return `<div class="mm-prossimo" data-evita>${pedina(st, v.mimo, { classe: 'turno' })}<span class="mm-prossimo-testo"><b class="mm-prossimo-nome">${io ? 'Mimi tu' : `Mima ${who(st, v.mimo)}`}</b>${per}</span>${segniPosto(st, v.mimo)}</div>`;
 }
 
-/** Il centro: chi mima, il tempo, le parole indovinate nel turno (o quelle del turno appena finito). */
+/** Il centro del palco, fase per fase. */
 function centro(st){
   const v = st.view;
   if (v.phase === 'over') return '';
+  if (v.phase === 'svelata') return `<div class="mm-centro">${svelataHTML(st, { conto: true })}</div>`;
+  if (v.phase === 'furto') return `<div class="mm-centro"><p class="mm-ruba">${ConArticolo(1 - v.squadra)} possono rubare!</p>${tempoHTML(st, { poco: 5 })}</div>`;
   if (v.phase === 'mima'){
-    const mima = chiFa(chiDi(st, v.mimo), { testo: st.me?.seat === v.mimo ? 'Mimi tu' : `Mima ${who(st, v.mimo)}`, anello: 'turno' });
-    const n = v.indovinate.length;
-    // il conto: le parole indovinate (l'applauso una volta a ogni parola) e, se ci sono, i passi
-    return `<div class="mm-centro"><p class="mm-chi-mima">${mima}${segno(v.squadra)}</p>${tempoHTML(st)}
-      <p class="mm-conto">${n ? figurinaUnaVolta('applauso', `mm-ok-${v.turno}-${n}`, { classe: 'mm-fig' }) : ''}${conta('punti', n, paroleText(n), { parola: n === 1 ? 'parola' : 'parole' })}${v.passi ? `<span class="mm-passi">· ${passiText(v.passi)}</span>` : ''}</p>${pillole(v.indovinate, v.turno)}</div>`;
+    const n = v.indovinate.length, p = v.indovinate[n - 1];
+    // una stella per parola: il conto si vede senza leggere. L'ultima salta fuori; la parola passa davanti e se ne va
+    const stelle = n ? `<p class="mm-stelle" role="img" aria-label="${paroleText(n)}">${v.indovinate.map((_, i) => (i === n - 1 ? unaVolta(icona('punti'), `mm-st-${v.turno}-${n}`, { classe: 'au-salta' }) : icona('punti'))).join('')}</p>` : '';
+    const scoppio = p ? unaVolta(`<b class="mm-era${lunga(p)}">${esc(p)}</b>`, `mm-sc-${v.turno}-${n}`, { classe: 'mm-scoppio' }) : '';
+    return `<div class="mm-centro">${tempoHTML(st)}${stelle}${scoppio}</div>`;
   }
-  // tra un turno e l'altro: «Tempo!» una volta (scena, 13 §5), il turno appena finito (più piccolo) e il prossimo mimo
-  // in grande
-  const u = v.ultimo;
-  const tempo = u && !u.saltato ? scena({ livello: 3, titolo: 'Tempo!', sotto: paroleText(u.parole.length), chiave: `mm-tempo-${v.turno}`, figura: 'clessidra' }) : '';
-  const prima = u && !u.saltato ? `<div class="mm-ultimo"><p class="mm-ultimo-chi">${segno(u.team)}<span>${who(st, u.seat)}: ${contoText(u.parole.length, u.passi)}</span></p>${pillole(u.parole)}</div>` : '';
-  return `<div class="mm-centro">${tempo}${prima}${prossimoHTML(st)}${tempoHTML(st)}</div>`;
+  const era = svelataHTML(st, { conto: true });
+  return `<div class="mm-centro${era ? ' mm-con-era' : ''}">${era}${prossimoHTML(st)}${era ? '' : tempoHTML(st)}</div>`;
 }
 
-/** Il segno della squadra solo per l'occhio (nel momento la frase dice già la squadra). */
-const segnoMuto = (team) => `<span class="squadra${team ? ' b' : ''}" aria-hidden="true"></span>`;
+/** Il teatrino: il fondale e i due teli. Il telo resta lo stesso da un disegno all'altro (data-k): quando cambia la fase
+ *  scorre (transizione in style.css), non si ridisegna. */
+const PALCO = '<div class="mm-palco" data-k="mm-palco" aria-hidden="true"><i class="mm-telo mm-telo-sx" data-k="mm-telo-sx"></i><i class="mm-telo mm-telo-dx" data-k="mm-telo-dx"></i><i class="mm-mantovana"></i></div>';
+
+// ---------- telefono ----------
+/** Il cartello a tutto schermo di chi non mima: un'icona o la pedina, una parola enorme, una riga. */
+const cartello = ({ capo, titolo, sotto = '', tono = '' }) => `<div class="mm-cartello${tono ? ` mm-tono-${tono}` : ''}" aria-live="polite"><span class="mm-cartello-capo">${capo}</span><b class="mm-cartello-titolo">${titolo}</b>${sotto ? `<span class="mm-cartello-sotto">${sotto}</span>` : ''}</div>`;
+
+/** Il telefono di chi non mima, fase per fase. */
+function altroTelefono(st){
+  const v = st.view, seat = st.me.seat, mio = soli(v) ? null : v.teams[seat], mia = soli(v) || mio === v.squadra;
+  if (v.phase === 'svelata') return svelataHTML(st);
+  if (v.phase === 'mima'){
+    if (soli(v)) return cartello({ capo: icona('voce'), titolo: 'Indovina!', sotto: `Mima ${who(st, v.mimo)}. Dillo prima degli altri`, tono: 'indovina' });
+    return mia ? cartello({ capo: icona('voce'), titolo: 'Indovina!', sotto: `Mima ${who(st, v.mimo)}. Dillo a voce alta`, tono: 'indovina' })
+      : cartello({ capo: icona('occhio'), titolo: 'Guarda bene', sotto: v.ruba ? 'Alla fine potete rubare la parola' : `Indovinano ${conArticolo(v.squadra)}`, tono: 'guarda' });
+  }
+  if (v.phase === 'furto') return mia ? cartello({ capo: icona('clessidra'), titolo: 'Silenzio!', sotto: `Rispondono ${conArticolo(1 - v.squadra)}`, tono: 'guarda' })
+    : cartello({ capo: icona('voce'), titolo: 'Ruba la parola!', sotto: 'Avete una sola risposta', tono: 'indovina' });
+  const sotto = soli(v) ? 'Indovinate tutti' : mia ? 'Indovinate voi' : `Indovinano ${conArticolo(v.squadra)}`;
+  return `${svelataHTML(st)}${cartello({ capo: pedina(st, v.mimo, { classe: 'turno' }), titolo: `Mima ${who(st, v.mimo)}`, sotto: `${mio == null ? '' : segnoMuto(v.squadra)}<span>${sotto}</span>${segniPosto(st, v.mimo)}`, tono: mia ? 'nostro' : '' })}`;
+}
+
+/** Il telefono di chi mima mentre il tempo scorre: la parola e i pulsanti. */
+function mimoTelefono(st){
+  const v = st.view, p = v.parola, t = orologio(st);
+  const parola = `<p class="mm-parola${lunga(p.testo)}" aria-live="polite">${esc(p.testo)}</p>`;
+  if (v.phase === 'furto'){
+    return `${momento('L’hanno detta?', { turno: true, nastro: false })}${parola}
+      <div class="mm-pulsanti"><button class="btn chiaro mm-btn" type="button" data-act="mm-no">No</button><button class="btn mm-btn" type="button" data-act="mm-si">${icona('spunta')}Sì</button></div>`;
+  }
+  // a tempo finito i pulsanti si spengono da soli (il segno prima dei pulsanti prende le classi `poco` e `scaduto` dal
+  // battito di orologio-tavolo.js; il tavolo rifiuterebbe comunque la mossa)
+  const fine = t ? `<i class="mm-fine${t.resta <= SENZA_PASSO ? ' poco' : ''}${t.scaduto ? ' scaduto' : ''}${v.ruba ? ' mm-ruba-dopo' : ''}" data-orologio="${t.fine}" data-poco="${SENZA_PASSO}" aria-hidden="true"></i>` : '';
+  const passo = '<button class="btn chiaro mm-btn mm-passo" type="button" data-act="passo">Passo</button>';
+  if (!soli(v)) return `${momento(esc(p.categoria), { turno: true, nastro: false })}${parola}${fine}
+      <div class="mm-pulsanti">${passo}<button class="btn mm-btn" type="button" data-act="indovinata">${icona('spunta')}Indovinata</button></div>`;
+  const altri = v.punti.map((_, i) => i).filter((i) => i !== v.mimo);
+  const ultimo = v.da.at(-1);
+  const annulla = haMossa(st, 'annulla') ? `<button class="btn chiaro mm-btn mm-annulla" type="button" data-act="mm-annulla" aria-label="Annulla il punto di ${who(st, ultimo)}">Annulla</button>` : '';
+  return `${momento(esc(p.categoria), { turno: true, nastro: false })}${parola}${fine}
+      <div class="mm-pulsanti mm-chi-dice"><p class="mm-chi-dice-titolo">Chi l’ha detta?</p><div class="mm-pedine mm-p${altri.length}">${altri.map((i) => `<button class="mm-pedina-bt" type="button" data-act="mm-da:${i}" data-k="mm-da-${i}" aria-label="L’ha detta ${who(st, i)}">${pedina(st, i)}<span>${who(st, i)}</span></button>`).join('')}</div>
+      <div class="mm-sotto${annulla ? '' : ' mm-solo-passo'}">${passo}${annulla}</div></div>`;
+}
 
 const turnoN = (v) => conta('giro', `${v.turno} di ${v.turni}`, `Turno ${v.turno} di ${v.turni}`, { parola: 'turno', prima: true });
 
 export default {
-  frames(prev, next){ return [{ state: next, ms: 0 }]; },
+  /** L'ultimo turno della partita: prima del risultato si scopre la parola rimasta, come a ogni altro turno. */
+  frames(prev, next){
+    const v = next?.view;
+    if (v?.phase !== 'over' || !prev?.view || prev.view.phase === 'over' || !next.table || !v.ultimo?.era) return [{ state: next, ms: 0 }];
+    return [{ state: { ...next, legal: [], table: { ...next.table, phase: 'partita' }, view: { ...v, phase: 'svelata' } }, ms: SVELA_MS }, { state: next, ms: 0 }];
+  },
 
   /** A che punto è la partita: nella barra del telefono e in quella della TV. */
   conti(st){ return turnoN(st.view); },
   avanza(st){ return [turnoN(st.view)]; },
 
-  /** TV, in basso: prima del «Via» «Tocca ad Anna <small>dà il via dal telefono</small>»; durante il turno
-   *  «Indovinano i Gialli <small>a voce</small>». */
+  /** TV, in basso: prima del «Via» chi lo dà; durante il turno chi indovina. */
   moment(st){
     const v = st.view;
     if (v.phase === 'pronti') return `${tocca(st, v.mimo)} <small>dà il via dal telefono</small>`;
-    if (v.phase === 'mima') return `<span class="chi-fa">${segnoMuto(v.squadra)}<span class="chi-fa-testo">Indovinano ${conArticolo(v.squadra)}</span></span> <small>a voce</small>`;
-    return '';
+    if (v.phase === 'furto') return 'Una sola risposta <small>a voce</small>';
+    if (v.phase !== 'mima') return '';
+    return `<span class="chi-fa">${soli(v) ? icona('voce') : segnoMuto(v.squadra)}<span class="chi-fa-testo">Indovinano ${soli(v) ? 'tutti' : conArticolo(v.squadra)}</span></span> <small>a voce</small>`;
   },
 
-  /** L'arena (arene.js): l'albero di Natale. La clessidra si gira a ogni turno di mimo; alla fine si accendono le luci. */
+  /** L'arena (arene.js): il salotto con l'albero di Natale. Le maschere del teatro si inchinano a ogni «Via»; alla fine
+   *  si accendono le luci. */
   arena(st){
-    const v = st.view;
-    return arena('albero', { mossa: v.phase === 'pronti' || v.phase === 'over' ? null : v.turno, grande: v.phase === 'over' ? 'fine' : null });
+    const v = st.view, ferma = v.phase === 'pronti' || v.phase === 'over' || v.phase === 'svelata';
+    return arena('albero', { mossa: ferma ? null : v.turno, grande: v.phase === 'over' ? 'fine' : null });
   },
 
   table(st){
-    const v = st.view;
-    return `<div class="mm mm-f-${v.phase}${st.me?.seat != null ? ' mm-seduto' : ''}${st.me?.seat != null && st.me.seat === v.mimo ? ' mm-io-mimo' : ''}">${squadraHTML(st, 0)}${centro(st)}${squadraHTML(st, 1)}</div>`;
+    const v = st.view, seduto = st.me?.seat != null;
+    const classi = `mm mm-f-${v.phase} ${soli(v) ? 'mm-soli' : 'mm-squadre'}${v.phase === 'mima' || v.phase === 'furto' ? ' mm-aperto' : ''}${seduto ? ' mm-seduto' : ''}${seduto && st.me.seat === v.mimo ? ' mm-io-mimo' : ''}`;
+    if (soli(v)) return `<div class="${classi}">${PALCO}${centro(st)}${filaHTML(st)}</div>`;
+    return `<div class="${classi}">${PALCO}${squadraHTML(st, 0)}${centro(st)}${squadraHTML(st, 1)}</div>`;
   },
 
   hand(st){
     const v = st.view, seat = st.me?.seat;
     if (seat == null) return momento(GUARDI);
     if (v.phase === 'over') return '';
-    if (seat === v.mimo){
-      if (v.phase === 'pronti'){
-        return `${momento(tuoTurno(), { turno: true })}<div class="mm-pronti"><button class="btn mm-btn mm-via" type="button" data-act="mm-via">${icona('gioca')}Via</button></div>`;
-      }
-      // la parola: solo qui, solo adesso (view.parola c'è soltanto nella vista di chi mima)
-      const p = v.parola;
-      return `${momento(esc(p.categoria), { turno: true, nastro: false })}
-        <p class="mm-parola${lunga(p.testo)}" aria-live="polite">${esc(p.testo)}</p>
-        <div class="mm-pulsanti"><button class="btn chiaro mm-btn" type="button" data-act="passo">Passo</button><button class="btn mm-btn" type="button" data-act="indovinata">${icona('spunta')}Indovinata</button></div>
-        ${haMossa(st, 'tempo') ? '<button type="button" data-act="tempo" hidden tabindex="-1" aria-hidden="true"></button>' : ''}`;
+    if (seat === v.mimo && v.phase === 'pronti'){
+      return `${svelataHTML(st)}${momento(tuoTurno(), { turno: true })}<div class="mm-pronti"><button class="btn mm-btn mm-via" type="button" data-act="mm-via">${icona('gioca')}Via</button><p class="mm-consiglio">Fai solo gesti, senza parlare</p></div>`;
     }
-    const mia = v.teams[seat] === v.squadra;
-    const chi = chiFa(chiDi(st, v.mimo), { testo: `Mima ${who(st, v.mimo)}`, anello: 'turno' });
-    // il capotavola chiude il turno (o lo salta) se il telefono del mimo è sparito: mossa di servizio «avanti»
-    const assente = scollegatoDi(st, v.mimo);
-    const btns = [];
-    if (haMossa(st, 'avanti')){
-      if (v.phase === 'mima') btns.push(`<button class="btn chiaro" type="button" data-act="avanti" data-mm-dopo${assente || tempoDi(st).tardi ? '' : ' hidden'}>Chiudi il turno</button>`);
-      else if (assente) btns.push('<button class="btn chiaro" type="button" data-act="avanti">Salta il turno</button>');
-    }
-    return `${momento(`${chi} <small>${targhetta(mia ? 'Indovini tu' : 'Indovinano loro', { tono: mia ? 'ok' : 'spento' })}</small>`)}${azioni(btns)}`;
+    if (seat === v.mimo && v.parola) return mimoTelefono(st);
+    // il capotavola salta il turno (o lo chiude senza aspettare il tempo) se il telefono del mimo è sparito
+    const btn = scollegatoDi(st, v.mimo) && haMossa(st, 'avanti') ? `<button class="btn chiaro" type="button" data-act="avanti">${v.phase === 'pronti' ? 'Salta il turno' : 'Chiudi il turno'}</button>` : '';
+    return `${altroTelefono(st)}${btn ? azioni([btn]) : ''}`;
   },
 
   tap(){ return { sel: null }; },
 
-  /** Nome dell'azione (data-act) → mossa, solo se in questo momento è valida. Il «Via» del mimo si chiama «mm-via»:
-   *  data-act="via" è il «Via!» del capotavola che fa partire la partita (main.js). */
+  /** Nome dell'azione (data-act) → mossa, solo se in questo momento è valida. A tempo scaduto chi mima non segna più. */
   act(st, act){
-    const type = act === 'mm-via' ? 'via' : act;
-    return (st.legal || []).find((m) => m.type === type) || null;
+    const [nome, posto] = String(act).split(':');
+    const type = { 'mm-via': 'via', 'mm-da': 'indovinata', 'mm-annulla': 'annulla', 'mm-si': 'rubata', 'mm-no': 'salva' }[nome] || nome;
+    if (st.view?.phase === 'mima' && type !== 'avanti' && orologio(st)?.scaduto) return null;
+    return (st.legal || []).find((m) => m.type === type && (posto == null || m.da === Number(posto))) || null;
   },
 
   result(st){
-    const r = st.status.result, v = st.view;
-    const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
-    const ordine = [0, 1].sort((a, b) => r.points[b] - r.points[a] || a - b);
-    const title = r.draw ? `Pari: ${r.points[0]} a ${r.points[1]}` : mine == null ? `Vincono ${conArticolo(r.winners[0])}` : r.winners[0] === mine ? 'Avete vinto' : `Vincono ${conArticolo(r.winners[0])}`;
-    const nomi = (team) => postiDi(v, team).map((s) => who(st, s)).join(', ');
-    const righe = ordine.map((t) => `<li${rigaFine({ vince: r.winners.includes(t), mio: t === mine })} aria-label="${SQUADRE[t]} (${nomi(t)}): ${paroleText(r.points[t])}"><span class="fine-chi mm-fine-sq">${segno(t)}<span class="mm-fine-nomi"><span class="mm-fine-nome">${SQUADRE[t]}</span><small>${nomi(t)}</small></span></span>${valoreFine(r.points[t], { parola: r.points[t] === 1 ? 'parola' : 'parole' })}</li>`).join('');
+    const r = st.status.result, v = st.view, me = st.me?.seat;
     // chi ha fatto indovinare di più, nei dettagli (chiusi sul telefono, aperti sulla TV)
     const mimi = r.fatte.map((n, s) => ({ n, s })).sort((a, b) => b.n - a.n || a.s - b.s)
       .map(({ n, s }) => `<li aria-label="${who(st, s)}: ${paroleText(n)}"><span class="fine-chi"><span class="chi-riga">${pedina(st, s)}<span>${who(st, s)}</span></span></span><span class="mm-fine-n">${n}</span></li>`).join('');
-    return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${righe}</ol>${dettagli('I mimi', `<ol class="mm-fine-mimi${r.fatte.length > 8 ? ' mm-due' : ''}">${mimi}</ol>`)}`;
+    const elenco = dettagli('Parole mimate bene', `<ol class="mm-fine-mimi${r.fatte.length > 8 ? ' mm-due' : ''}">${mimi}</ol>`);
+    if (soli(v)){
+      const ordine = r.points.map((_, s) => s).sort((a, b) => r.points[b] - r.points[a] || a - b), max = Math.max(...r.points);
+      const titolo = r.draw ? `Primi pari con ${puntiText(max)}` : r.winners[0] === me ? 'Hai vinto' : `Vince ${who(st, r.winners[0])}`;
+      const righe = ordine.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${voceChi(st, [s])}: ${puntiText(r.points[s])}"><span class="fine-chi">${chiRiga(st, [s])}</span>${valoreFine(r.points[s])}</li>`).join('');
+      return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2><ol class="fine-punti${colonneFine(ordine.length)}">${righe}</ol>`;
+    }
+    const mine = me != null ? v.teams[me] : null;
+    const ordine = [0, 1].sort((a, b) => r.points[b] - r.points[a] || a - b);
+    const titolo = r.draw ? `Pari: ${r.points[0]} a ${r.points[1]}` : r.winners[0] === mine ? 'Avete vinto' : `Vincono ${conArticolo(r.winners[0])}`;
+    const nomi = (team) => postiDi(v, team).map((s) => who(st, s)).join(', ');
+    const righe = ordine.map((t) => `<li${rigaFine({ vince: r.winners.includes(t), mio: t === mine })} aria-label="${SQUADRE[t]} (${nomi(t)}): ${puntiText(r.points[t])}"><span class="fine-chi mm-fine-sq">${segno(t)}<span class="mm-fine-nomi"><span class="mm-fine-nome">${SQUADRE[t]}</span><small>${nomi(t)}</small></span></span>${valoreFine(r.points[t])}</li>`).join('');
+    return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2><ol class="fine-punti">${righe}</ol>${elenco}`;
   },
 };

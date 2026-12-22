@@ -21,6 +21,9 @@ function threshold(view, level, rnd){
 
 export function chooseMove(view, legal, { level = 'normale', rnd = Math.random } = {}){
   if (!legal.length) return null;
+  // un computer non ha sentito parlare nessuno: se deve dire se un vivo ha risposto a un morto, dice di no
+  const no = legal.find((a) => ['conferma', 'giudica', 'decidi'].includes(a.type) && !a.si);
+  if (no && !find(legal, 'tengo')) return no;
   if (legal.length === 1) return legal[0];
   const keep = find(legal, 'tengo'), swap = find(legal, 'scambio') || find(legal, 'mazzo');
   if (!keep || !swap || view.card == null) return legal[0];
