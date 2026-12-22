@@ -3222,6 +3222,13 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   **Attenzione**: lo stesso commit mandato insieme al ramo pubblicato, a `main` e al ramo di lavoro è stato costruito da
   Workers Builds solo come anteprima del ramo di lavoro e il sito NON si è aggiornato (desco.games/tv dava 404). Si manda
   prima il ramo pubblicato, si aspetta la build «simulatorhub» (non «previews»), poi gli altri rami.
+  Sera: prove con i motori delle TV **sul sito vero** (Chromium 56→120 con la firma di Samsung, LG e Fire TV): dal 2022
+  in poi pagina, QR, codice, collegamento e partita vanno; 2018-2021 «browser troppo vecchio». Dettagli, strumento
+  (`tools/e2e/tv-sito-vero.mjs`) e servizi con TV vere: `tv-compatibilita.md` §4b. Aperto per Sergio: TV del 2021
+  (build per chrome76), un servizio con TV vere (Samsung Remote Test Lab gratis, Muvi 29 $/ora).
+  TV del 2021 (sì di Sergio): build `['es2022', 'chrome76']`, gap dei flex e `replaceChildren` in browser-aggiunte.js,
+  carattere del sistema prima di Chromium 79 (`tv-compatibilita.md` §4b). Prove: unità, hub-account, e2e:sito, 5 giochi,
+  TV 85/94 con Briscola e Scopa, rete con 108, Briscola e Scopa con la TV in 76 e 79.
 
 - Passo 159 (20/12 sera, unito il 22/12). **Burraco sul telefono come le app di Burraco** (richiesta di Sergio: «lo stesso wireframe
   di Burraco Online, con la grafica di Desco»). In verticale: avversari sopra, fascia del centro con mazzo a sinistra,

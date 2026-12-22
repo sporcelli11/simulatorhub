@@ -50,7 +50,9 @@ export default defineConfig({
   build: {
     outDir: '../dist',
     emptyOutDir: true,
-    target: 'es2022',
+    // es2022, ma con la sintassi che capiscono le TV del 2021 (Samsung Tizen 6 con Chromium 76, LG webOS 6 con Chromium
+    // 79): esbuild riscrive ?. ?? ||= &&= e i campi delle classi (Sergio, 22/12/2026; docs/gaming-hub/ricerca/tv-compatibilita.md)
+    target: ['es2022', 'chrome76'],
     rollupOptions: {
       input: {
         ...ARCHIVIO,
