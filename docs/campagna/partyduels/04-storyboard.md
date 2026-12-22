@@ -42,7 +42,9 @@ rallentatore con `registra.mjs`. I tempi dei Reel fatti sono quelli del montaggi
 
 ## Da produrre
 
-### N4 · Tu che cosa giochi? (F4, 11 s, muto, si ripete da capo)
+### N4 · Tu che cosa giochi? (F4, 21 s, con voce)
+
+**Fatto** (22/12): vale il film `film/che-cosa-giochi.html`; lo schema qui sotto è l'idea di partenza.
 
 - **Funzione**: Scopa (la registrazione è fra due telefoni: non si presenta come partita contro il computer). **Attacco**: la mano già aperta, «Hai un sette, un cinque e un tre.»
 - **Materiale**: già registrato (`telecronaca-lento`, turno di Marta): in tavola 4 e 7 di denari e asso di coppe, in mano 7 di
@@ -56,7 +58,9 @@ rallentatore con `registra.mjs`. I tempi dei Reel fatti sono quelli del montaggi
 | 7-10 | Marta gioca il sette: settebello | «Marta ha preso il settebello.» |
 | 10-11 | Le carte tornano indietro nella mano, uguale al primo fotogramma | «E tu?» |
 
-### N5 · Chi ha preso il settebello? (F5, 18 s, muto)
+### N5 · Chi ha preso il settebello? (F5, 28 s, con voce)
+
+**Fatto** (22/12): vale il film `film/settebello.html`; lo schema qui sotto è l'idea di partenza.
 
 - **Funzione**: Scopa in quattro sulla TV. **Attacco**: quattro animali in fila contro il muro dei sospetti, «Uno di loro ha il settebello.»
 - **Da registrare**: una smazzata di Scopa a coppie, TV e quattro telefoni, con la presa del settebello a metà.
@@ -69,7 +73,9 @@ rallentatore con `registra.mjs`. I tempi dei Reel fatti sono quelli del montaggi
 | 13-16 | Replica rallentata, un cerchio sulla carta | «Eccolo.» |
 | 16-18 | La lente, `desco.games` | «L'avevi visto?» |
 
-### N6 · Minuti senza litigare (F6, 30 s, con voce)
+### N6 · Minuti senza litigare (F6, 35 s, con voce)
+
+**Fatto** (22/12): vale il film `film/minuti.html`; lo schema qui sotto è l'idea di partenza.
 
 - **Funzione**: Briscola a coppie, conto dei punti. **Attacco**: un cronometro da cucina, «Quattro persone, una Briscola. Vediamo quanti minuti passano senza litigare.»
 - Niente barra che scende: quella è un'immagine loro. Il cronometro «Minuti senza litigare» riparte da zero a ogni battuta.
@@ -86,7 +92,9 @@ rallentatore con `registra.mjs`. I tempi dei Reel fatti sono quelli del montaggi
 
 Il punteggio vero decide le battute: se la mano registrata va in un altro modo, si riscrive il testo.
 
-### N7 · La primiera in trenta secondi (F7, 30 s, con voce)
+### N7 · La primiera in trenta secondi (F7, 32 s, con voce)
+
+**Fatto** (22/12): vale il film `film/primiera.html`; lo schema qui sotto è l'idea di partenza.
 
 - **Funzione**: il conto lo fa il tavolo. **Per chi**: chi dice «la primiera non l'ho mai capita». **Attacco**: il pulcino davanti alla lavagna,
   «La primiera, spiegata una volta sola.»
@@ -100,7 +108,9 @@ Il punteggio vero decide le battute: se la mano registrata va in un altro modo, 
 | 23-27 | La TV vera con «Primiera» accanto alla coppia | «In Desco il conto lo fa il tavolo.» |
 | 27-30 | Il pulcino, sicuro: «Quindi… come si gioca?» | · |
 
-### N8 · Scegliere un film, scegliere un gioco (F8, 20 s, muto)
+### N8 · Scegliere un film, scegliere un gioco (F8, 23 s, con voce)
+
+**Fatto** (22/12): vale il film `film/film-o-gioco.html`; lo schema qui sotto è l'idea di partenza.
 
 - **Funzione**: «Scegli il gioco» e Via! **Attacco**: schermo diviso, sopra «Scegliere un film in quattro», sotto «Scegliere un gioco in quattro».
 - A sinistra quattro animali discutono, un orologio gira, uno si addormenta (cartone, nessun titolo e nessun servizio nominato). A
@@ -123,8 +133,8 @@ Il punteggio vero decide le battute: se la mano registrata va in un altro modo, 
 | Pezzo | Tavole | Stato |
 |---|---|---|
 | **C4 «Che animale sei al tavolo?»** | Copertina · Tartaruga · Gufo · Pulcino · Lupo · Scimmia · Ape · «Tu quale sei?» con la scelta vera | **Fatto**, 8 tavole |
-| **C5 «La primiera, una volta per tutte»** | Copertina con il pulcino · Una carta per seme · 7 = 21, 6 = 18, asso = 16 · 5 = 15, 4 = 14, 3 = 13, 2 = 12, figure = 10 · Esempio: 21 + 21 + 18 + 16 = 76 · Il conto vero sulla TV · «Salvalo per la prossima partita» | Da fare dopo N7, stessi disegni |
-| **C6 «Le frasi che si dicono al tavolo»** | Copertina · «Non guardarmi le carte» → «Nella Scopa le tue carte le vedi solo tu» · «Da noi si fa così» → si sceglie prima · «Tocca a me?» → «Tocca a te» sul telefono · «Quanto stiamo?» → i punti sulla TV · «L'ultima» → «Ancora una» · «A casa tua quale si dice?» | Da fare: a sinistra l'animale con la nuvola, a destra lo schermo vero |
+| **C5 «La primiera, una volta per tutte»** | Copertina con il pulcino · Una carta per seme · 7 = 21, 6 = 18, asso = 16 · 5 = 15, 4 = 14, 3 = 13, 2 = 12, figure = 10 · Esempio: 21 + 21 + 18 + 16 = 76 · Il conto vero sulla TV · «Salvalo per la prossima partita» | **Fatto**, 7 tavole |
+| **C6 «Le frasi che si dicono al tavolo»** | Copertina · «Non guardarmi le carte» → «Nella Scopa le tue carte le vedi solo tu» · «Da noi si fa così» → si sceglie prima · «Tocca a me?» → «Tocca a te» sul telefono · «Quanto stiamo?» → i punti sulla TV · «L'ultima» → «Ancora una» · «A casa tua quale si dice?» | **Fatto**, 7 tavole |
 
 ## Storie: cinque sequenze da tre tavole (1080 × 1920)
 

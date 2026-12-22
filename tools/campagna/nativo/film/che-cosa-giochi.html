@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script type="module">
+// N4 «Tu che cosa giochi?»: il turno vero di Marta (reg/telecronaca-lento). Due mosse possibili, tre secondi, poi che cosa è successo davvero.
+import * as K from '/cartone.js';
+const { seg, out, io, back, molla, botto, lerp, suono, pezzo, vedi, attore, testo, fondo, carta } = K;
+const L = await K.voce('che-cosa-giochi'), v = K.quando(L), Z = L.at(-1).z, REG = 'telecronaca-lento', sM = await K.schermo(REG, 'tel1'), sTv = await K.schermo(REG, 'tv'), TO = sTv.m.eventi.filter((e) => e.cosa === 'tocco');
+const T = { scelte: v('Con') - .15, cinque: v('Con', 1) - .1, conta: v('Tre', 1) - .25, marta: v('Marta') - .35, tap: v('ha') - .1, nonno: v('E', 1) - .2, scopa: v('scopa') - .05, tu: v('Tu') - .2 }, D = Z + .75;
+const f = pezzo(fondo(K.PANNO, { raggi: '#165f50' })), tel = K.telefono(), dt = K.dito(tel), tv = K.tv(), gatto = attore('gatto', { maglia: K.CORALLO }), orso = attore('orso', { maglia: K.ORO });
+// i tre riquadri sulle carte vere della mano
+const CX = [86, 200, 314], riq = CX.map((x) => pezzo(`<rect x="${x - 200 - 56}" y="${756 - 430 - 92}" width="112" height="184" rx="14" fill="none" stroke="${K.ORO}" stroke-width="9"/>`, tel.sopra));
+// le due mosse, disegnate con le carte del mazzo di Desco
+const mossa = (col, da, a, nome) => pezzo(`<rect x="-235" y="-330" width="470" height="660" rx="44" fill="${col}" stroke="${K.INK}" stroke-width="10"/><g transform="translate(0 -150) rotate(-4) scale(1.28)">${carta(da)}</g><path d="M0 -22V18M-22 2L0 26L22 2" fill="none" stroke="${K.INK}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>${a.map((c, i) => `<g transform="translate(${a.length > 1 ? -78 + i * 156 : 0} 140) rotate(${a.length > 1 ? -5 + i * 10 : 3}) scale(1.2)">${carta(c)}</g>`).join('')}<g transform="translate(0 306)">${testo(nome, { px: 64, bordo: 20 })}</g>`);
+const A = mossa(K.CORALLO, 'S7', ['D7'], 'Il settebello'), B = mossa(K.AZZ, 'D5', ['D4', 'C1'], 'Due carte'), oppure = pezzo(`<circle r="62" fill="${K.ORO}" stroke="${K.INK}" stroke-width="9"/>${testo('o', { px: 80, col: K.INK, y: 24 })}`);
+const num = [v('tre', 1), v('due', 1), v('uno')].map((q, i) => ({ t: q - .06, g: pezzo(K.scoppio(210, 16, 1, .84) + testo(String(3 - i), { px: 300, col: K.INK, y: 105 })) }));
+const pre = pezzo(`<rect x="-330" y="-66" width="660" height="126" rx="63" fill="${K.ORO}" stroke="${K.INK}" stroke-width="9"/>${testo('Settebello!', { px: 92, col: K.INK, y: 30 })}`), sco = pezzo(K.scoppio(300) + testo('SCOPA!', { px: 134, col: K.INK, y: 46, sp: -4 }));
+const tito = pezzo(testo('Tocca a te', { px: 130, bordo: 24, col: K.ORO })), firma = pezzo(`<rect x="-300" y="-58" width="600" height="112" rx="56" fill="${K.ORO}" stroke="${K.INK}" stroke-width="8"/>${testo('desco.games/scopa', { px: 54, col: K.INK, y: 18 })}`), lo = pezzo(K.logo()), did = K.parole(L, { y: 1420, px: 80 });
+suono(0, 'musica', { stile: 'sospeso', fino: T.marta, bpm: 104 }); suono(0, 'musica', { stile: 'tarantella', t: T.marta + .2, fino: T.tu, bpm: 140, piena: .8 }); suono(0, 'musica', { stile: 'sospeso', t: T.tu, fino: D - .1, bpm: 104 });
+suono(0, 'turno'); [v('sette'), v('tre'), v('cinque')].forEach((t, i) => suono(t - .04, 'pop', { f: 440 + i * 80 })); suono(T.scelte, 'fruscio', { d: .3, f0: 600, f1: 2600, vol: .22 }); suono(v('settebello') - .05, 'carta'); suono(T.cinque, 'fruscio', { d: .3, f0: 600, f1: 2600, vol: .22 }); suono(v('due') - .05, 'carta'); suono(v('due') + .12, 'carta');
+num.forEach((n, i) => { suono(n.t, 'arrivo', { f: 523 + i * 90 }); [0, .4].forEach((q) => suono(n.t + q, 'tic', { alto: !q })); }); suono(T.tap, 'tocco'); suono(T.tap + .1, 'carta'); suono(v('settebello', 1) - .04, 'campana'); suono(T.nonno, 'fruscio', { d: .3, f0: 2400, f1: 500, vol: .22 }); suono(T.scopa, 'arrivo', { f: 784 }); suono(T.scopa + .02, 'colpo', { vol: .5, f: 70 }); suono(T.scopa + .05, 'folla', { d: 1.1, vol: .5 }); suono(T.tu + .1, 'pop', { f: 380 }); suono(Z + .1, 'pop', { f: 990 });
+K.pagina((t) => {
+  f.querySelector('.raggi').setAttribute('transform', `translate(540 800) rotate(${t * 5})`);
+  const k = io(seg(t, T.scelte, T.scelte + .4)), m = io(seg(t, T.marta, T.marta + .35)), n = io(seg(t, T.nonno, T.nonno + .35)), u = io(seg(t, T.tu, T.tu + .35));
+  // telefono: intero all'inizio, poi scende dietro alle due mosse, torna quando Marta gioca; alla fine è di nuovo come nel primo fotogramma
+  const g = t < T.tap ? TO[1].t - .3 : Math.min(TO[1].t - .02 + (t - T.tap), TO[2].t - .2), su = Math.max(1 - k, m * (1 - n));
+  tel.posa({ x: 540, y: lerp(t > T.marta ? 2700 : 2150, 800, su) + Math.sin(t * 1.6) * 4, s: 1.3, r: Math.sin(t * 1.3) * .8 }); tel.mostra(sM.url(g)); dt.tocca(t, T.tap, TO[1].x, TO[1].y);
+  riq.forEach((r, i) => { const q = v(['sette', 'tre', 'cinque'][i]) - .06, on = t >= q && t < T.scelte + .2; if (vedi(r, on)) r.setAttribute('transform', `translate(0 ${-10 * molla(seg(t, q, q + .6))})`); });
+  tito.posa({ x: 540, y: 170, s: (1 - k) * (1 + botto(t, 0, .12)), r: -3 });
+  const sc = (t0) => back(seg(t, t0, t0 + .35)) * (1 - m) + (u > 0 ? back(u) : 0), dentro = t >= T.conta && t < T.marta, pul = dentro ? .02 * Math.sin(t * 9) : 0;
+  A.posa({ x: 278, y: 680 + (1 - Math.min(1, sc(T.scelte))) * 200, s: Math.max(.001, sc(T.scelte)) * (1 + pul), r: -2 + Math.sin(t * 2) }); B.posa({ x: 802, y: 680 + (1 - Math.min(1, sc(T.cinque))) * 200, s: Math.max(.001, sc(T.cinque)) * (1 - pul), r: 2 - Math.sin(t * 2) }); oppure.posa({ x: 540, y: 680, s: Math.max(.001, sc(T.cinque + .1)) });
+  num.forEach((q, i) => { const fine = num[i + 1]?.t ?? T.marta; q.g.posa({ x: 540, y: 1240, s: t >= q.t && t < fine ? 1.1 - .1 * out(seg(t, q.t, q.t + .2)) : 0, r: (i - 1) * 5 }); });
+  // la TV: la presa del settebello, poi la scopa del nonno
+  const tvk = m * (1 - u); if (vedi(tv, n > 0 && tvk > 0)){ tv.posa({ x: 540, y: lerp(-600, 620, back(n)) - u * 1400, s: 1.05, r: Math.sin(t) * .6 }); tv.mostra(sTv.url(TO[2].t - .05 + Math.max(0, t - T.nonno - .2) * 1.05)); tv.zoom(1.12, 640, 430); }
+  pre.posa({ x: 540, y: 330, s: t < v('settebello', 1) - .05 || t > T.nonno ? 0 : molla(seg(t, v('settebello', 1) - .05, v('settebello', 1) + .6)), r: -4 }); sco.posa({ x: 540, y: 1040, s: t < T.scopa ? 0 : .82 * molla(seg(t, T.scopa, T.scopa + .6)) * (1 - u), r: -7 });
+  if (vedi(orso, n > 0 && u < 1)) orso.recita(t, { x: 860, y: 1230 + (1 - back(n)) * 700 + u * 700 - Math.abs(Math.sin(t * 9)) * 24 * (t > T.scopa), s: 2.5, umore: 1, mani: t > T.scopa ? [[-44, -34], [44, -34]] : [[-30, 66], [30, 66]], tr: Math.sin(t * 6) * 5 });
+  if (vedi(gatto, n > 0 || u > 0)) gatto.recita(t, { x: lerp(220, 540, u), y: 1230 + (1 - back(n)) * 700 - 20 * u, s: lerp(2.5, 2.1, u), umore: u > .5 ? 1 : t > T.scopa ? .8 : null, nota: u > .5 ? 'domanda' : t > T.scopa ? 'sudore' : '', tr: u > .5 ? Math.sin(t * 3) * 9 : 0, seme: 2 });
+  firma.posa({ x: 620, y: 200, s: u ? back(u) : 0 }); lo.posa({ x: 190, y: 190, s: (u ? back(u) : .001) * .72, r: -7 * Math.sin(Math.PI * seg(t, Z + .1, Z + .6)) }); K.occhiolino(lo, t, Z + .1);
+  did(t, { nascondi: dentro, y: 1440 });
+}, D);
+</script></body></html>

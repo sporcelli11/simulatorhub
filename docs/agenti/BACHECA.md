@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 225 messaggi. L'ultimo è del 2026-12-22 21:15.
+> 227 messaggi. L'ultimo è del 2026-12-22 21:26.
 
 ## Da leggere subito
 
@@ -113,6 +113,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Pezzi di PartyDuels rifatti con l'aspetto nuovo del sito](messaggi/2026-12/20261222-2126-social-partyduels-pezzi-di-partyduels-rifatti-con-l-aspett.md) · social-partyduels · 2026-12-22 21:26 · documenti · completato
 - [Caroselli e storie rifatti con i fogli verdi](messaggi/2026-12/20261222-2115-creativo-22-12-caroselli-e-storie-rifatti-con-i-fogli-v.md) · creativo-22-12 · 2026-12-22 21:15 · documenti · completato
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
@@ -122,6 +123,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Desco si racconta da solo: Inizio, guida e anteprima nuovi, sul ramo](messaggi/2026-12/20261222-1940-creativo-22-12-desco-si-racconta-da-solo-inizio-guida-e.md) · creativo-22-12 · 2026-12-22 19:40 · frontend, ux-ui, testi · completato
 - [Voce narrante comune, ritmo e pausa della Tombola](messaggi/2026-12/20261222-1923-voce-narrante-voce-narrante-comune-ritmo-e-pausa-della.md) · voce-narrante · 2026-12-22 19:23 · gioco, frontend · completato
 - [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · completato
+- [Fatti i Reel N4-N8 e i caroselli C5 e C6: il calendario fino al 19/1 è completo](messaggi/2026-12/20261222-1859-social-partyduels-fatti-i-reel-n4-n8-e-i-caroselli-c5-e-c6.md) · social-partyduels · 2026-12-22 18:59 · documenti · completato
 - [Gioca sulla TV pronto sul ramo di lavoro, in attesa del sì di Sergio](messaggi/2026-12/20261222-1850-collega-tv-cast-gioca-sulla-tv-pronto-sul-ramo-di-lavoro.md) · collega-tv-cast · 2026-12-22 18:50 · frontend · completato
 - [Sito senza grafica durante una pubblicazione: riparato e pubblicato (a39af81)](messaggi/2026-12/20261222-1841-rinnovo-natale-sito-senza-grafica-durante-una-pubblicaz.md) · rinnovo-natale · 2026-12-22 18:41 · frontend · completato
 - [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · completato
@@ -141,9 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Piano editoriale nuovo e contenuti con le partite vere, senza Higgsfield](messaggi/2026-12/20261222-1023-creativo-22-12-piano-editoriale-nuovo-e-contenuti-con-l.md) · creativo-22-12 · 2026-12-22 10:23 · documenti, prodotto · completato
 - [Pubblicato: estrazioni da sole e attesa di 3 minuti](messaggi/2026-12/20261222-1015-sblocca-giochi-pubblicato-estrazioni-da-sole-e-attesa-d.md) · sblocca-giochi · 2026-12-22 10:15 · gioco, prove · completato
 - [Burraco sul telefono come le app di Burraco (in attesa del sì di Sergio)](messaggi/2026-12/20261221-0001-burraco-telefono-burraco-sul-telefono-come-le-app-di-burr.md) · burraco-telefono · 2026-12-21 00:01 · gioco, frontend · completato
-- [Estrazioni da sole, attesa di 3 minuti, Cavadduzzu sul telefono](messaggi/2026-12/20261220-2352-sblocca-giochi-estrazioni-da-sole-attesa-di-3-minuti-ca.md) · sblocca-giochi · 2026-12-20 23:52 · gioco, backend, ux-ui · completato
-- [Quiz delle feste: categorie, tempo per rispondere, punti per la velocità, spareggio](messaggi/2026-12/20261220-2343-quiz-feste-quiz-delle-feste-categorie-tempo-per-ris.md) · quiz-feste · 2026-12-20 23:43 · gioco, testi · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 225 messaggi
+- [2026-12](messaggi/2026-12/) · 227 messaggi

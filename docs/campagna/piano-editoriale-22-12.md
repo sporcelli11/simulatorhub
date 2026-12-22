@@ -290,21 +290,21 @@ Dal 23/12 al 6/1 si aggiungono solo due uscite, N1 il 27/12 e N2 l'1/1. Dal 7/1 
 | gio 7/1 | sera | Storie | SQ4 «Tocca a te» | far provare | Scopa | fatto |
 | ven 8/1 | mattina | Storie | SQ1 «Da soli, adesso» | far provare: chi è in viaggio | contro il computer | fatto |
 | sab 9/1 | 12:00 | Carosello, 8 tavole | **C4 «Che animale sei al tavolo?»** | far parlare | scelta dell'animale | fatto |
-| dom 10/1 | 18:30 | Reel, 11 s | N4 «Tu che cosa giochi?» | far restare: chi gioca a Scopa | contro il computer | storyboard, registrazione pronta |
-| mar 12/1 | 18:30 | Reel, 30 s | N7 «La primiera in trenta secondi» | farsi salvare: chi non l'ha mai capita | conto dei punti | storyboard |
+| dom 10/1 | 18:30 | Reel, 21 s | **N4 «Tu che cosa giochi?»** | far restare: chi gioca a Scopa | contro il computer | fatto, aspetta il sì |
+| mar 12/1 | 18:30 | Reel, 32 s | **N7 «La primiera in trenta secondi»** | farsi salvare: chi non l'ha mai capita | conto dei punti | fatto, aspetta il sì |
 | mer 13/1 | sera | Storie | SQ2 «Il tribunale delle regole» | far parlare | regole prima del Via! | fatto |
-| gio 14/1 | 20:30 | Reel, 20 s | N8 «Scegliere un film, scegliere un gioco», o N9 «Serata vera» se è girato | far conoscere: chi resta a casa la sera | Scegli il gioco | storyboard |
-| ven 15/1 | 13:30 | Carosello, 7 tavole | C5 «La primiera, una volta per tutte» | farsi salvare | conto dei punti | tavole da disegnare |
+| gio 14/1 | 20:30 | Reel, 23 s | **N8 «Scegliere un film, scegliere un gioco»**, o N9 «Serata vera» se è girato | far conoscere: chi resta a casa la sera | Scegli il gioco | fatto, aspetta il sì |
+| ven 15/1 | 13:30 | Carosello, 7 tavole | **C5 «La primiera, una volta per tutte»** | farsi salvare | conto dei punti | fatto, aspetta il sì |
 | ven 15/1 | sera | Storie | SQ5 «Chi conta i punti?» | far provare con gli amici | conto dei punti | fatto |
-| sab 16/1 | 12:00 | Carosello, 7 tavole | C6 «Le frasi che si dicono al tavolo» | far parlare | «Tocca a te», regole, «Ancora una» | tavole da disegnare |
-| dom 17/1 | 18:30 | Reel, 30 s | N6 «Minuti senza litigare» | far conoscere: famiglie | Briscola a coppie | storyboard, partita da registrare |
+| sab 16/1 | 12:00 | Carosello, 7 tavole | **C6 «Le frasi che si dicono al tavolo»** | far parlare | «Tocca a te», regole, «Ancora una» | fatto, aspetta il sì |
+| dom 17/1 | 18:30 | Reel, 35 s | **N6 «Minuti senza litigare»** | far conoscere: famiglie | Briscola a coppie | fatto, aspetta il sì |
 | lun 18/1 | · | · | Lettura dei numeri e scelta del format fisso | · | · | · |
-| mar 19/1 | 18:30 | Reel, 18 s | N5 «Chi ha preso il settebello?» | far restare | Scopa in quattro | storyboard, partita da registrare |
+| mar 19/1 | 18:30 | Reel, 28 s | **N5 «Chi ha preso il settebello?»** | far restare | Scopa in quattro | fatto, aspetta il sì |
 
 **TikTok.** Tutti i Reel il giorno stesso, con le didascalie corte di `partyduels/05-testi.md`; C4, C5 e C6 come foto da scorrere. L'ultima scopa
 di N3 (15 s) esce da sola lunedì 11/1: è la prova sulla lunghezza.
 **Attacco, didascalia, hashtag e invito** di ogni pezzo: `partyduels/04-storyboard.md` e `partyduels/05-testi.md`. **File**:
 `/mnt/project-files/campagna/partyduels-22-12/`. **Numeri**: `partyduels/06-misure.md`, che si aggiunge alla §9.
-**Inserzioni** (LEG, 22/12): N1, N2, N3, C4 e SQ3 non diventano inserzioni senza un nuovo esame, e solo per chi ha almeno 18 anni. Se vanno su
+**Inserzioni** (LEG, 22/12): N1, N2, N3, C4 e SQ3 (e per prudenza N4-N8, C5 e C6, che LEG non ha ancora letto) non diventano inserzioni senza un nuovo esame, e solo per chi ha almeno 18 anni. Se vanno su
 YouTube, la scelta «destinato ai bambini» si decide prima con LEG.
 **Se Sergio sposta tutto in avanti**, gli intervalli restano: i pezzi di questa parte non parlano di feste e valgono in ogni mese.

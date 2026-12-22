@@ -3305,3 +3305,15 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   delle domande è verde come i fogli del sito. I dieci Reel, riguardati a un fotogramma ogni due
   secondi, mostrano solo partite vere e non cambiano. I pezzi del filone
   PartyDuels con i fogli bianchi (N1, N8, C4-8, C6-3, due storie) sono segnalati al loro agente.
+
+- Passo 162 (22/12, sera). **Tutti i Reel e i caroselli del calendario fino al 19/1** (Sergio: «salvati tutti i reel e continua»): fatti N4 «Tu che
+  cosa giochi?», N5 «Chi ha preso il settebello?», N6 «Minuti senza litigare», N7 «La primiera», N8 «Un film o un gioco?», con la voce di Leo (9,43
+  crediti Higgsfield), e i caroselli C5 e C6. Le partite sono vere: copioni `sospettati`, `litigio`, `scegli`, `ancora`. Film in
+  `tools/campagna/nativo/film/`; testi da copiare in un file solo, scritto da `testi.py`. Materiali in `/mnt/project-files/campagna/partyduels-22-12/`. Verificato:
+  volume (circa -16 LUFS), lampi, voce ritrascritta dai video finiti, fogli di fotogrammi. **Non verificato**: l'ascolto di una persona, i pezzi su un
+  telefono, i testi nuovi letti da LEG. Aperto: il sì di Sergio a N4-N8, C4-C6 e alle storie; N9 lo gira lui. L'app non cambia, quindi le prove non sono
+  state rilanciate. Niente è pubblicato.
+
+- Passo 163 (22/12, notte). **I pezzi di PartyDuels con l'aspetto nuovo del sito** (segnalati dal thread che l'ha pubblicato): rifatti N1, N2, N8, tre tavole dei
+  caroselli e tre storie; gli altri mostrano solo la partita, uguale a prima. `registra.mjs` ha l'opzione `GIORNO` (le pagine come in un altro giorno). Il
+  registratore apre `dist/`: prima si rifà la build, se no gira il sito vecchio. Niente è pubblicato e l'app non cambia.
