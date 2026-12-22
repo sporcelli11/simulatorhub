@@ -3205,7 +3205,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `index.html` senza stili mostra «Desco si sta aggiornando»; `presto.js` rilegge i file dalla rete e ricarica (al massimo 4
   volte in 10 minuti); il service worker richiede i file al server. Prova: `npm run e2e:pubblicazione`. Regola: dopo una
   pubblicazione si aspetta che «Workers Builds: simulatorhub» sia finito e si apre il sito; le correzioni si raccolgono.
-- Passo 150 (20/12, sera). **Burraco sul telefono come le app di Burraco** (richiesta di Sergio: «lo stesso wireframe
+- Passo 159 (20/12 sera, unito il 22/12). **Burraco sul telefono come le app di Burraco** (richiesta di Sergio: «lo stesso wireframe
   di Burraco Online, con la grafica di Desco»). In verticale: avversari sopra, fascia del centro con mazzo a sinistra,
   scarti aperti e pozzetti a destra, la tua parte sotto, poi la mano; niente scorre. I giochi calati sono colonne
   (`apps/hub/src/colonne.js`, tornato in uso con `data-colonne="62"`); quando non stanno, i più lunghi si chiudono a
