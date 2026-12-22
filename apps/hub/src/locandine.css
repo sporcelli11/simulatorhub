@@ -273,3 +273,6 @@ html.attesa:not([data-vecchio]) #app[data-pronta] { visibility: hidden; }
 /* nelle file dell'Inizio sul computer la scena è più bassa: il tondo sale con lei e non copre il nome */
 .inizio.largo .striscia-fila .gioco-gioca { top: 2.875rem; }
 @media (min-width: 1100px) and (max-width: 1450px) { .inizio.largo .striscia-fila .gioco-nome { font-size: var(--fs-2); } }
+/* nelle file che scorrono la locandina è stretta: «Backgammon» deve starci intero */
+@media (max-width: 1099px) { .inizio .striscia-fila .gioco-nome { font-size: 1.03rem; } }
+.inizio .striscia-fila .gioco-nome { overflow-wrap: anywhere; }
