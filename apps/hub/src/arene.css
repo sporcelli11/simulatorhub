@@ -108,7 +108,7 @@
 @keyframes ar-sventola { 0% { transform: scaleX(1) skewY(0); } 20% { transform: scaleX(.78) skewY(-8deg); } 45% { transform: scaleX(1.06) skewY(6deg); } 70% { transform: scaleX(.92) skewY(-3deg); } 100% { transform: scaleX(1) skewY(0); } }
 .ar-grande-ippodromo .ar-lampo { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; background: #FFFDF6; opacity: 0; }
 /* il lampo viene dopo il passaggio sul traguardo, e leggero: non deve coprire il cavallo che arriva */
-.ar-grande-ippodromo:not(.vista) .ar-lampo { animation: ar-lampo var(--dur-etichetta) var(--curva-uscita) var(--dur-lungo) both; }
+.ar-grande-ippodromo:not(.vista) .ar-lampo { animation: ar-lampo var(--dur-lungo) var(--curva-uscita) var(--dur-lungo) both; }
 @keyframes ar-lampo { 0% { opacity: 0; } 8% { opacity: .55; } 100% { opacity: 0; } }
 
 /* ---------- 5. Il banco (Sette e mezzo) ----------
@@ -186,7 +186,8 @@
 /* l'asinello: da fermo è fuori dallo schermo, sotto il bordo in basso a destra */
 .ar-grande-stalla .ar-asinello { position: absolute; right: 4vw; bottom: 0; height: 30vh; width: auto; display: block;
   transform: translateY(105%); filter: drop-shadow(0 .3rem .5rem rgba(0, 0, 0, .5)); }
-.ar-grande-stalla:not(.vista) .ar-asinello { animation: ar-affaccia calc(var(--dur-scena) * 2) var(--curva-arrivo) both; }
+/* se ne va prima che arrivi il pannello della fine (games/asino/tempi.js, rivela: 3 secondi) */
+.ar-grande-stalla:not(.vista) .ar-asinello { animation: ar-affaccia calc(var(--dur-scena) * 1.3) var(--curva-arrivo) both; }
 @keyframes ar-affaccia { 0% { transform: translateY(105%) rotate(0); } 22% { transform: translateY(8%) rotate(-4deg); } 40% { transform: translateY(10%) rotate(5deg); } 60% { transform: translateY(8%) rotate(-3deg); } 78% { transform: translateY(10%) rotate(0); } 100% { transform: translateY(105%) rotate(0); } }
 
 /* ---------- 8. L'osteria (Trentuno) ----------

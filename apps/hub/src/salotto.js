@@ -279,7 +279,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro: controChie
   const corpoModo = reg ? `<span class="voce-etichetta">Si gioca<small class="voce-frase">${esc(reg.frase)}</small></span><span class="voce-valore">${esc(reg.nome)}</span>` : '';
   const rigaModo = !reg ? '' : capo
     ? `<button type="button" class="voce-regola voce-modo" data-k="sr-regolamento" data-act="regolamento" data-val="${esc(reg.prossimo)}" aria-label="Si gioca: ${esc(reg.nome)}. ${esc(reg.frase)} Tocca per cambiare">${corpoModo}<span class="voce-segno" aria-hidden="true">${ICON.cambia}</span></button>`
-    : `<p class="voce-regola voce-reg ferma" data-k="sr-regolamento">${corpoModo}</p>`;
+    : `<p class="voce-regola voce-modo ferma" data-k="sr-regolamento">${corpoModo}</p>`;
   const righeRegole = `${rigaModo}${base.map(voce).join('')}${rt ? `<p class="voce-regola ferma"><span class="voce-etichetta">Ritmo</span><span class="voce-valore">Calmo</span></p>` : ''}${st.table.tempo && GAMES[st.table.game]?.bot ? `<p class="voce-regola ferma"><span class="voce-etichetta">Tempo per mossa</span><span class="voce-valore">${TEMPO_NOMI[st.table.tempo] || ''}</span></p>` : ''}`;
   const legaBt = capo && (tondoLega || st.table.lega) ? `<button type="button" class="voce-regola" data-act="lega-tavolo"><span class="voce-etichetta">Lega</span><span class="voce-valore">${st.table.lega ? 'Sì' : 'Nessuna'}</span><span class="voce-segno" aria-hidden="true">${ICON.coppa}</span></button>` : '';
   const regole = !g ? '' : sezioneHTML('regole', 'Regole',

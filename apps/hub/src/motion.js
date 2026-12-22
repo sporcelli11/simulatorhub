@@ -94,7 +94,7 @@ const ENFASI = 'cubic-bezier(.34,1.4,.64,1)'; // --curva-enfasi: solo i numeri c
 const MAX = 12;                             // elementi in movimento insieme, al massimo
 const ONDA = 40;                            // M3: ondate di 40 ms
 // dove sta il mazzo, gioco per gioco (M3): le carte nuove arrivano da lì
-const MAZZO = '.mazzo-tavolo, .bt-mazzo, .sc-mazzo, .rm-mazzo, .s4-mazzo';
+const MAZZO = '.mazzo-tavolo, .bt-mazzo, .sc-mazzo, .rm-mazzo, .s4-mazzo, [data-mazzo-tavolo]';
 const BOTTONI = '.tel-mano .barra-azioni > .btn, .tel-mano .barra-azioni > .bt';
 const centro = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 const rettangolo = (root, sel) => { const r = root.querySelector(sel)?.getBoundingClientRect(); return r && r.width ? r : null; };
@@ -228,7 +228,7 @@ function stratoVolo(){
 }
 
 /** M2: una carta sparita dal tavolo (presa) resta un attimo, poi scivola verso chi prende e svanisce, sopra la pagina. */
-function vaVia(o, verso, d4){
+function vaVia(o, verso, d4, { ferma = false } = {}){
   const g = o.el.cloneNode(true), r = o.r;
   g.classList.remove('scelta', 'presa', 'bersaglio');
   g.removeAttribute('data-card'); g.removeAttribute('data-play');
@@ -239,11 +239,21 @@ function vaVia(o, verso, d4){
   stratoVolo().appendChild(g);
   const a = centro(r), b = verso ? centro(verso) : { x: a.x, y: a.y };
   const fine = () => g.remove();
-  const anim = g.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: `translate(${b.x - a.x}px, ${b.y - a.y}px) scale(.45)`, opacity: 0 }],
+  const anim = g.animate(ferma ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: `translate(${b.x - a.x}px, ${b.y - a.y}px) scale(.45)`, opacity: 0 }],
     { duration: d4, easing: ESCE, fill: 'forwards' });
   anim.onfinish = fine; anim.oncancel = fine;
   setTimeout(fine, d4 + 200);   // in ogni caso, il fantasma non resta
 }
+
+/** Sul tavolo comincia una mano nuova? Nessuno prende, almeno due carte del tavolo sono sparite e almeno una è nuova. */
+export function manoNuova(before, ora, nuove, deal = false){
+  if (deal || !before?.size || before.prende || !nuove.some((x) => !x.mano)) return false;
+  let via = 0;
+  for (const [k, o] of before) if (!ora.has(k) && !o.mano && o.el) via++;
+  return via >= 2;
+}
+/** Una carta della mano vecchia svanisce dov'è, in fretta, sopra la pagina. */
+function svanisce(o, d2){ vaVia(o, null, d2, { ferma: true }); }
 
 /**
  * Fa scorrere le carte dal posto annotato in before al posto attuale (M1-M4).
@@ -280,14 +290,18 @@ export function play(root, before, { deal = false } = {}){
     a.onfinish = via; a.oncancel = via;
     n++;
   }
+  // una mano nuova: nessuno prende, le carte vecchie se ne vanno e ne arrivano altre sul tavolo. Prima svaniscono quelle,
+  // poi entrano le nuove: prima si sovrapponevano (Sette e mezzo, Mimi, Mercante, giro UX del 22/12)
+  const mano = manoNuova(before, ora, nuove, deal), attesa = mano ? d2 : 0;
   // M2: le carte sparite dal tavolo (prese) vanno da chi prende; al telefono, se prendi tu (il tuo posto non è
   // disegnato), verso i tuoi conti nella barra
   if (before?.size && !deal){
-    const verso = before.prende || rettangolo(root, '.tel-conti') || rettangolo(root, '.tel-barra');
+    const verso = mano ? null : before.prende || rettangolo(root, '.tel-conti') || rettangolo(root, '.tel-barra');
     for (const [k, o] of before){
       if (n >= MAX) break;
       if (ora.has(k) || o.mano || !o.el) continue;
-      vaVia(o, verso, d4); n++;
+      if (mano) svanisce(o, d2); else vaVia(o, verso, d4);
+      n++;
     }
   }
   // M3 e M1: le carte nuove. Una sola carta nuova sul tavolo è la carta dell'altro: parte dal suo posto; le altre
@@ -306,7 +320,7 @@ export function play(root, before, { deal = false } = {}){
       { opacity: 0, transform: `translate(${o.x - c.x}px, ${o.y - c.y}px) ${t} scale(${s})` },
       { opacity: 1, offset: .35 },
       { opacity: 1, transform: t || 'none' },
-    ], { duration: d3, delay: onda++ * ONDA, easing: CURVA, fill: 'backwards' });
+    ], { duration: d3, delay: attesa + onda++ * ONDA, easing: CURVA, fill: 'backwards' });
     n++;
   }
   // L1: un conto che cresce (o che compare) salta sul posto; un pulsante nuovo della barra delle azioni sale al suo posto

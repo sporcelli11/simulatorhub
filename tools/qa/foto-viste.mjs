@@ -89,6 +89,8 @@ for (const n of numeri(arg('posti', String(GAMES[id].rules.players.min)))){
       // il disegno entra adesso: le animazioni partono da qui; la foto le ferma al millisecondo chiesto
       await pagina.evaluate(([h, t]) => {
         const app = document.getElementById('app'); app.innerHTML = ''; void app.offsetWidth; app.innerHTML = h;
+        const f = app.querySelector('.tv-fine:not(.fascia) .fine');   // come adattaFine (apps/hub/src/festa.js)
+        if (f){ f.style.maxHeight = 'none'; const k = innerHeight * .94 / f.scrollHeight; if (k < 1) f.style.zoom = Math.max(.4, k).toFixed(3); }
         for (const a of document.getAnimations()){ a.pause(); a.currentTime = t; }
       }, [corpo, ms]);
       await pagina.waitForTimeout(60);

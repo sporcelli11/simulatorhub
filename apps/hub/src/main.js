@@ -73,6 +73,7 @@ import cirullaUI from '../../../games/cirulla/ui.js';
 import '../../../games/cirulla/style.css';
 import traversoneUI from '../../../games/traversone/ui.js';
 import '../../../games/traversone/style.css';
+import './intro.css';
 import { installCardSymbols, setDeck, setIndici } from './cards.js';
 import { morph, snapshot, play } from './motion.js';
 import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
@@ -95,11 +96,13 @@ import { stagioneFeste, menuScreen, ricordaModo, livelloComputer, ricordaLivello
 import { largo as schermoLargo, latoHTML, conLato, LARGO, FILTRI_LATO, segnaLargo } from './lato.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
-import { scelteTavolo, conRegolamento } from './regole.js';
+import { scelteTavolo, conRegolamento, nomeRegolamento } from './regole.js';
 import { ICON } from './icons.js';
 import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { adattaColonne } from './colonne.js';
+import { adattaFine, coriandoli, postiVincitori } from './festa.js';
+import { apriIntro, introAperta, introDopoStato, chiudiIntro } from './intro.js';
 import { segnaScorre } from './scorre.js';
 import { tvScreen } from './tv.js';
 import { applicaTovaglia } from './tovaglie.js';
@@ -216,8 +219,9 @@ function paint(key, html, moving = false){
     const before = moving ? snapshot(app) : null;
     morph(app, html);
     adattaColonne(app);   // prima del movimento: le carte volano verso le misure finali
+    adattaFine(app);
     // la scena prima del movimento: il suo posto si sceglie sulle posizioni finali (durante il volo le carte sono altrove)
-    if (moving) scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown) });
+    if (moving && !introAperta()) scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown) });
     if (moving) play(app, before);
     return;
   }
@@ -228,9 +232,15 @@ function paint(key, html, moving = false){
   screenKey = key;
   app.innerHTML = html;
   adattaColonne(app);
+  adattaFine(app);
   if (moving && fresh) play(app, null, { deal: true });
   // scene degli eventi (13 §5): su una schermata nuova gli eventi già successi si segnano come visti, senza scena
-  scene(app, comincia ? { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown) } : { nuova: true, spazio: partitaDi(shown) });
+  const avvio = () => scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown) });
+  // la prima partita di un gioco di Natale sulla TV: prima il nome e chi si siede (intro.js), poi le scene d'inizio
+  if (comincia && key === 'tv-gioco' && UI[shown.table.game]?.arena && apriIntro(shown, { nome: gameInfo(shown.table.game)?.name,
+    modo: nomeRegolamento(GAMES[shown.table.game]?.rules, shown.table.options), dopo: () => { if (app.querySelector('.tv-gioco')) avvio(); } })) return;
+  if (comincia) avvio();
+  else scene(app, { nuova: true, spazio: partitaDi(shown) });
 }
 /** Quale partita del tavolo è (le chiavi delle scene ripartono a ogni partita): il gioco e quante partite sono
  *  cominciate in questa scheda (scena.js, spazioScene; anche dopo «Interrompi», un cambio di regole o un «Ancora» perso
@@ -322,13 +332,19 @@ const catalogo = () => '#/gioca';
 const visto = { fase: undefined, ultimo: undefined };
 function suoniDelloStato(st){
   const tel = route().page === 'telefono', fase = st.table.phase, ultimo = st.view?.last ?? null;
-  if (tel && visto.fase !== undefined && visto.fase !== 'fine' && fase === 'fine') suona('fine', suoni);
+  if (visto.fase !== undefined && visto.fase !== 'fine' && fase === 'fine'){
+    if (tel) suona('fine', suoni);
+    // i semi cadono sulla TV e sul telefono di chi ha vinto, una volta (festa.js)
+    const vincono = postiVincitori(st);
+    if (vincono.length && (!tel || vincono.includes(st.me?.seat))) coriandoli({ pezzi: tel ? 14 : 24 });
+  }
   if (!tel && st.table.game === 'tombola' && visto.ultimo !== undefined && ultimo != null && ultimo !== visto.ultimo && voce()) leggi(ultimo);
   visto.fase = fase; visto.ultimo = ultimo;
 }
 /** Uno stato (o un fotogramma) della coda diventa quello sullo schermo (coda.js). */
 function mostra(st){
   shown = st;
+  introDopoStato(st);
   applicaTovaglia(st.table.tovaglia);   // la tovaglia scelta dal capotavola (tovaglie.js), uguale su TV e telefoni
   spazio = contaPartite(shown);
   // la scelta sopravvive all'aggiornamento solo se ha ancora senso; i giochi che scelgono più carte decidono da sé (keep)
@@ -495,6 +511,7 @@ function enter(r){
   if (leaving && leaving !== r.code) leaving = null;
   document.getElementById('aiuto-tv')?.close?.();
   chiudiFogli();
+  chiudiIntro();
   azzeraScene();
   soloRifiutato = '';
   if (collega && (r.page !== 'telefono' || r.code !== collega.code)) collega = null;
@@ -722,16 +739,21 @@ async function condividi(code){
 }
 
 // ---------- gesti sulle carte (10, gesti.js) ----------
+/** Il tocco breve di una mossa fatta: rispetta «Vibra al tuo turno» spento, come ogni vibrazione. */
+const tocco = () => { if (!silenzioso()) navigator.vibrate?.(15); };
 /** La strada di ogni mossa sulle carte, toccata o trascinata: { action?, sel } → la mossa al tavolo, la scelta, il disegno. */
 function esegui(res){
   sel = res.sel;
-  if (res.action){ inviaMossa(res.action); navigator.vibrate?.(15); }
+  if (res.action){ inviaMossa(res.action); tocco(); }
   render();
 }
+/** Le mosse che muovono una carta: fanno il suono della carta. */
+const CON_CARTA = new Set(['gioca', 'pesca', 'scarta', 'scambia', 'scambio', 'cambia', 'carta', 'mazzo', 'ponte-mazzo', 'scopri', 'gira']);
 /** La mossa al tavolo, subito. Dal 07/12 non c'è più «Annulla la carta» (scelta dell'utente, docs/DECISIONI.md). */
 function inviaMossa(action){
   if (!conn) return;
-  if (action?.type === 'gioca'){ suona('carta', suoni); turno.giocata(); }   // per te hai già giocato: via «Tocca a te» dal titolo
+  if (CON_CARTA.has(action?.type)) suona('carta', suoni);
+  if (action?.type === 'gioca') turno.giocata();   // per te hai già giocato: via «Tocca a te» dal titolo
   conn.send({ t: 'mossa', action });
 }
 
@@ -923,7 +945,7 @@ document.addEventListener('click', (e) => {
   const wrapped = typeof res === 'object' && ('sel' in res || 'action' in res) && !res.type;
   const action = wrapped ? res.action : res;
   if (wrapped) sel = res.sel ?? null;
-  if (action){ inviaMossa(action); navigator.vibrate?.(15); }
+  if (action){ inviaMossa(action); tocco(); }
   if (wrapped) render();
 });
 /** «Scambia» le coppie (backlog 3): la prima pedina toccata si accende; la seconda, dell'altra coppia, prende il suo
@@ -1059,7 +1081,7 @@ function verso(){
 const vecchio = document.documentElement.hasAttribute('data-vecchio');
 // la pagina che si lascia: «Accedi» ci riporta lì dopo l'entrata (conto.js)
 if (!vecchio) addEventListener('hashchange', (e) => { ricordaPagina(new URL(e.oldURL || location.href).hash); verso(); enter(route()); });
-addEventListener('resize', () => { adattaBarra(); adattaColonne(app); segnaScorre(app); });   // il telefono girato: il nome del gioco si rimisura
+addEventListener('resize', () => { adattaBarra(); adattaColonne(app); adattaFine(app); segnaScorre(app); });   // il telefono girato: il nome del gioco si rimisura
 if (!vecchio) enter(route());
 if (!vecchio) ritornoAccesso();   // G26: di ritorno da Google o Apple (conto.js)
 
