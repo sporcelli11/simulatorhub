@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><style>
 /* B0 «Desco spiegato a parole», 1080 × 1350: carosello di solo testo (richiesta di Sergio del 23/12/2026). ?q=1 … 8
-   Le parole stanno su un cartoncino pieno; lo sfondo è un colore solo, senza schermate. Si fotografa con profili/foto.mjs. */
+   Le parole stanno su un cartoncino pieno; lo sfondo è un colore solo, senza schermate. Si fotografa con profili/foto.mjs.
+   ?s=leghe&q=1 … 8: L1 «Le leghe», con pezzi di schermate vere (/lega/, copioni/lega.mjs con SCENA). */
 @font-face{font-family:P;src:url(/p.woff2);font-weight:300 800}
 *{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;font-family:P;font-weight:700;color:#10231d;background:var(--f);display:flex;flex-direction:column;padding:58px 54px 44px;overflow:hidden}
 main{position:relative;z-index:0;flex:1 1 0;min-height:0;background:#FFF7E6;border:9px solid #10231d;border-radius:64px;box-shadow:0 16px 0 rgba(0,0,0,.22);padding:50px 62px;display:flex;flex-direction:column;justify-content:center;gap:40px}
@@ -11,8 +12,11 @@ p,h1,li,.due div{text-wrap:pretty}p{font-size:52px;line-height:1.3;letter-spacin
 ol,ul{list-style:none;padding:0;display:grid;gap:30px}li{display:flex;gap:30px;align-items:flex-start;font-size:50px;line-height:1.24;letter-spacing:-.01em}li i{flex:none;width:84px;height:84px;margin-top:-6px;border-radius:50%;background:#F2B33D;border:7px solid #10231d;font:800 46px/68px P;text-align:center}
 .due{display:grid;gap:18px}.due div{border-radius:40px;padding:26px 36px 30px;font-size:49px;line-height:1.26;letter-spacing:-.01em;background:#EADFC8}.due div b{font-weight:800}.due div.si{background:#F2B33D}
 footer{display:flex;align-items:center;justify-content:space-between;height:104px;padding-top:30px;color:#FFF7E6;font-size:40px;font-weight:800}footer span{display:flex;gap:14px}footer u{width:20px;height:20px;border-radius:50%;background:#FFF7E6;opacity:.42}footer u.q{opacity:1;background:#F2B33D}
+.sc{align-self:center;border:9px solid #10231d;border-radius:44px;overflow:hidden;position:relative;box-shadow:0 10px 0 rgba(0,0,0,.18)}.sc img{position:absolute;display:block}p.n{font-size:44px}
 </style></head><body><script>
-const T = [
+/** Un pezzo di una schermata vera: x, y, w, h nella foto, larga = quanto è largo sulla tavola. */
+const pezzo = (f, x, y, w, h, larga) => { const k = larga / w; return `<div class="sc" style="width:${larga}px;height:${Math.round(h * k)}px"><img src="/lega/${f}.jpg" style="left:${-x * k - 9}px;top:${-y * k - 9}px;width:${(f.startsWith('tv') ? 3200 : 1200) * k}px"></div>`; };
+const B0 = [
   ['#176B43', `<h1 class="xl">Che cos’è<br><mark>Desco?</mark></h1><p class="g">Te lo spieghiamo a parole,<br>senza farla lunga.</p>`],
   ['#2b4a9c', `<span class="et">Che cos’è</span><h1>È un modo<br>per giocare<br><mark>sulla TV</mark><br>usando<br><mark>il telefono.</mark></h1><p>Ci trovi 29 giochi: di carte,<br>da tavolo e di Natale.</p>`],
   ['#C8362B', `<span class="et">A che cosa serve</span><h1>A giocare<br>insieme, davanti<br>allo stesso<br><mark>schermo.</mark></h1><p>Il telefono resta in mano,<br>ma gli occhi sono tutti sulla TV.</p>`],
@@ -24,7 +28,18 @@ const T = [
 ];
 // ?q=5b: la tavola 5 con gli amici e la TV. Esce solo dopo la prova di Sergio su una TV vera (controllo LEG del 23/12).
 const QB = ['#176B43', `<span class="et">Come si usa</span><ol><li><i>1</i><span>Dal telefono apri <mark>desco.games</mark> e scegli un gioco.</span></li><li><i>2</i><span>Tocca «Con gli amici» e invita chi è con te.</span></li><li><i>3</i><span>Tocca «Collega la TV» e segui le istruzioni.</span></li><li><i>4</i><span>Quando siete tutti al tavolo, tocca «Via!».</span></li></ol><p class="b">Non devi installare niente.</p>`];
-const k = new URLSearchParams(location.search).get('q'), q = parseInt(k) - 1; if (k === '5b') T[4] = QB; document.body.style.setProperty('--f', T[q][0]);
+const LEGHE = [
+  ['#C8362B', `<span class="et">Le leghe di Desco</span><h1 class="xl">Chi vince<br>più spesso<br><mark>a casa</mark><br><mark>vostra?</mark></h1><p>Create una lega e lo scoprirete,<br>una partita dopo l’altra.</p>`],
+  ['#2b4a9c', `<span class="et">Che cos’è una lega</span><h1>È una classifica<br><mark>solo vostra.</mark></h1>${pezzo('tel0/010', 61, 1062, 1076, 868, 800)}`],
+  ['#176B43', `<span class="et">A che cosa serve</span><h1>A darsi<br><mark>la rivincita</mark><br>dopo le feste.</h1><p>Giocate alla Vigilia, a&nbsp;Capodanno o a fine gennaio: i&nbsp;punti si sommano fino al giorno che scegliete voi.</p><p class="b">Una lega può durare da una serata a tre mesi.</p>`],
+  ['#6a45a3', `<span class="et">Come si crea</span><ol><li><i>1</i><span>Dal telefono apri <mark>desco.games</mark>, scendi in fondo e tocca «Leghe tra amici».</span></li><li><i>2</i><span>Tocca «Crea una lega» e scegli un nome.</span></li><li><i>3</i><span>Scegli quando comincia, quando finisce e quali giochi contano.</span></li><li><i>4</i><span>Tocca «Crea la lega».</span></li></ol><p class="b">La prima volta Desco ti spiega<br>come funzionano le leghe.</p>`],
+  ['#C8362B', `<span class="et">Come si invita</span><h1 class="m">Manda il link<br>ad <mark>amici e parenti.</mark></h1>${pezzo('tel1/002', 22, 1235, 1156, 625, 780)}<p>Chi lo riceve scrive il suo nome ed entra. Non gli serve un account. In una lega si può essere fino a 50.</p>`],
+  ['#2b4a9c', `<span class="et">Come si gioca</span><h1 class="m">Apri la lega e tocca<br><mark>«Gioca per la lega».</mark></h1>${pezzo('tv/009', 246, 1030, 1110, 408, 800)}<p>A fine partita i punti vanno in classifica. La partita vale se giocano almeno due persone della lega, una contro l’altra.</p>`],
+  ['#176B43', `<span class="et">Che cosa serve</span><ul><li><i>✓</i><span><b>Un telefono</b> a testa, connesso a internet.</span></li><li><i>✓</i><span><b>Un account</b>, ma solo per chi apre il tavolo. Si crea dai 14 anni in su.</span></li><li><i>✓</i><span><b>Uno di questi giochi</b>: Briscola, Scopa, Scopone, Tressette, Rubamazzo, Scala 40 o Burraco.</span></li></ul><p>Se la lega dura una sera sola, potete scegliere anche la Tombola.</p>`],
+  ['#6a45a3', `<h1 class="xl">Allora,<br>chi vuole<br><mark>la rivincita?</mark></h1><p class="g">Apri <b>desco.games</b><br>e crea la vostra lega.</p>`],
+];
+const par = new URLSearchParams(location.search), T = par.get('s') === 'leghe' ? LEGHE : B0;
+const k = par.get('q'), q = parseInt(k) - 1; if (k === '5b') T[4] = QB; document.body.style.setProperty('--f', T[q][0]);
 document.body.innerHTML = `<main>${T[q][1]}</main><footer>Desco<span>${T.map((_, i) => `<u class="${i === q ? 'q' : ''}"></u>`).join('')}</span>${q < T.length - 1 ? 'Scorri' : 'desco.games'}</footer>`;
-document.fonts.load('800 80px P').then(() => document.fonts.ready).then(() => { const m = document.querySelector('main'); if (m.scrollHeight > m.clientHeight + 2 || [...m.querySelectorAll('h1,p,li,div')].some((e) => e.scrollWidth > e.clientWidth + 2)) console.error('TESTO CHE ESCE'); window.PRONTO = 1; });
+document.fonts.load('800 80px P').then(() => document.fonts.ready).then(() => Promise.all([...document.images].map((i) => i.decode()))).then(() => { const m = document.querySelector('main'); if (m.scrollHeight > m.clientHeight + 2 || [...m.querySelectorAll('h1,p,li,div:not(.sc)')].some((e) => e.scrollWidth > e.clientWidth + 2)) console.error('TESTO CHE ESCE'); window.PRONTO = 1; });
 </script></body></html>

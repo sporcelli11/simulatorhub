@@ -3391,47 +3391,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. Termini: con il sì
   di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
   chi ha un account li riaccetta.
-<<<<<<< HEAD
-- Immagini dei profili social (23/12, ramo claude/project-thread-afzvbn). Sergio ha bocciato la copertina Facebook del 20/12
-  («da rifare in base alla identity di oggi, soprattutto a tema natalizio») e poi ha chiesto immagini nuove per tutti i social.
-  Tre stili completi (slitta, panettone, Tombola) in `/mnt/project-files/social/natale-23-12/`, strumenti in
-  `tools/campagna/nativo/profili/`. Sergio ha scelto
-  «Dopo il panettone» (23/12): file pronti in `scelto-panettone/`. Non provati sulle pagine vere di Facebook, YouTube e Instagram.
-
-
-- Passo 162 (22/12, sera). **Tutti i Reel e i caroselli del calendario fino al 19/1** (Sergio: «salvati tutti i reel e continua»): fatti N4 «Tu che
-  cosa giochi?», N5 «Chi ha preso il settebello?», N6 «Minuti senza litigare», N7 «La primiera», N8 «Un film o un gioco?», con la voce di Leo (9,43
-  crediti Higgsfield), e i caroselli C5 e C6. Le partite sono vere: copioni `sospettati`, `litigio`, `scegli`, `ancora`. Film in
-  `tools/campagna/nativo/film/`; testi da copiare in un file solo, scritto da `testi.py`. Materiali in `/mnt/project-files/campagna/partyduels-22-12/`. Verificato:
-  volume (circa -16 LUFS), lampi, voce ritrascritta dai video finiti, fogli di fotogrammi. **Non verificato**: l'ascolto di una persona, i pezzi su un
-  telefono, i testi nuovi letti da LEG. Aperto: il sì di Sergio a N4-N8, C4-C6 e alle storie; N9 lo gira lui. L'app non cambia, quindi le prove non sono
-  state rilanciate. Niente è pubblicato.
-
-- Passo 163 (22/12, notte). **I pezzi di PartyDuels con l'aspetto nuovo del sito** (segnalati dal thread che l'ha pubblicato): rifatti N1, N2, N8, tre tavole dei
-  caroselli e tre storie; gli altri mostrano solo la partita, uguale a prima. `registra.mjs` ha l'opzione `GIORNO` (le pagine come in un altro giorno). Il
-  registratore apre `dist/`: prima si rifà la build, se no gira il sito vecchio. Niente è pubblicato e l'app non cambia.
-
-- Passo 164 del ramo dei social (23/12, sera). **V1 «Tocchi il telefono, succede sulla TV»** (Sergio, con un Reel d'esempio: «REAL LIFE cosa succede e sopra cosa
-  accade sullo schermo, semplice ed immediato»): 18 secondi, sei giochi, un gesto a testa. Partite vere (`copioni/gesti.mjs`), stanza e mani disegnate in codice
-  (`tools/campagna/nativo/stanza.js`). Analisi, storyboard e istruzioni per la versione girata a casa in `docs/campagna/partyduels/07-dal-vivo.md`. Sergio ha
-  detto sì a N4-N8, C4-C6 e alle storie; i loro testi sono passati sulla lista di LEG. **Non verificato**: ascolto e visione su un telefono, TV vera. Aperto: il
-  sì a V1 (proposto sabato 2/1, 18:30) o le riprese vere. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.
-
-- Passo 165 del ramo dei social (23/12, sera). **V1 approvato** da Sergio: esce la versione disegnata sabato 2/1 alle 18:30, la programma il thread di Buffer. Le riprese
-  dal vivo restano una possibilità in più. Piano e testi aggiornati. Niente è pubblicato da qui.
-
-- Passo 166 del ramo dei social (23/12, sera). **Tre caroselli di base** da tenere fissi in alto sui profili (richiesta di Sergio: chi arriva deve capire che cos'è
-  Desco): B1 «Che cos'è Desco» (6 tavole), B2 «Come si comincia» (7), B3 «A che cosa si gioca» (7), nello stile dei profili ma senza il Natale nel disegno. Schermate
-  vere del sito online (stessa build). LEG li ha letti: corretti quattro punti. **B2 aspetta** che Sergio provi il collegamento della TV con il QR e la registrazione su
-  un telefono vero, oppure che accetti di uscire senza prova. Piano §12, strumenti in `tools/campagna/nativo/LEGGIMI.md`. L'app non cambia, quindi le prove non sono
-  state rilanciate. Niente è pubblicato.
-
-- Passo 167 del ramo dei social (23/12, sera). **Carosello di solo testo B0** «Desco spiegato a parole» (8 tavole) e **19 storie in evidenza** nelle quattro raccolte
-  (Si comincia, Giochi, Domande, Feste), chiesti da Sergio. Le parole stanno su un cartoncino pieno (sua regola del 23/12). Quattro storie e una tavola alternativa di
-  B0 aspettano la sua prova di account e QR su una TV vera. LEG li ha letti: quattro correzioni fatte. `hub-giochi.mjs` con `FILM` accende la voce sulla TV, così
-  «Premi OK per sentire la voce» non copre la testata. Piano §13, strumenti in `tools/campagna/nativo/LEGGIMI.md`. L'app non cambia, quindi le prove non sono state
-  rilanciate. **Non verificato**: come si vedono su un telefono vero, dentro Instagram. Niente è pubblicato.
-=======
 - Passo 170 (23/12 sera, ramo claude/project-thread-ghq669, **pubblicato con il sì di Sergio**, 7e0f08a). **TV in attesa: codice
   e QR sempre interi, da 1 a 30 persone.** L'elenco di chi è seduto allungava la griglia: da 16 persone il QR era tagliato,
   da 23 fuori dallo schermo (già da 6-8 usciva la striscia in basso). Ora il QR ha una larghezza fissa (21,5vw) e la prima riga
@@ -3476,4 +3435,47 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   di grandezza diversa; anche la pagina del codice, il tavolo vuoto, la scheda del gioco e la fine (Sette e mezzo). Con Chromium 79
   (LG 2021) uguali Briscola, Diecimila e Sette e mezzo. `npm test` 2254 verdi, zero rosse. Non provato su una TV vera; restano piccole differenze di
   larghezza perché in Chromium 76 il carattere è un altro (`carattere-semplice`).
->>>>>>> origin/claude/vibrant-cerf-nvguw5
+- Immagini dei profili social (23/12, ramo claude/project-thread-afzvbn). Sergio ha bocciato la copertina Facebook del 20/12
+  («da rifare in base alla identity di oggi, soprattutto a tema natalizio») e poi ha chiesto immagini nuove per tutti i social.
+  Tre stili completi (slitta, panettone, Tombola) in `/mnt/project-files/social/natale-23-12/`, strumenti in
+  `tools/campagna/nativo/profili/`. Sergio ha scelto
+  «Dopo il panettone» (23/12): file pronti in `scelto-panettone/`. Non provati sulle pagine vere di Facebook, YouTube e Instagram.
+
+
+- Passo 162 (22/12, sera). **Tutti i Reel e i caroselli del calendario fino al 19/1** (Sergio: «salvati tutti i reel e continua»): fatti N4 «Tu che
+  cosa giochi?», N5 «Chi ha preso il settebello?», N6 «Minuti senza litigare», N7 «La primiera», N8 «Un film o un gioco?», con la voce di Leo (9,43
+  crediti Higgsfield), e i caroselli C5 e C6. Le partite sono vere: copioni `sospettati`, `litigio`, `scegli`, `ancora`. Film in
+  `tools/campagna/nativo/film/`; testi da copiare in un file solo, scritto da `testi.py`. Materiali in `/mnt/project-files/campagna/partyduels-22-12/`. Verificato:
+  volume (circa -16 LUFS), lampi, voce ritrascritta dai video finiti, fogli di fotogrammi. **Non verificato**: l'ascolto di una persona, i pezzi su un
+  telefono, i testi nuovi letti da LEG. Aperto: il sì di Sergio a N4-N8, C4-C6 e alle storie; N9 lo gira lui. L'app non cambia, quindi le prove non sono
+  state rilanciate. Niente è pubblicato.
+
+- Passo 163 (22/12, notte). **I pezzi di PartyDuels con l'aspetto nuovo del sito** (segnalati dal thread che l'ha pubblicato): rifatti N1, N2, N8, tre tavole dei
+  caroselli e tre storie; gli altri mostrano solo la partita, uguale a prima. `registra.mjs` ha l'opzione `GIORNO` (le pagine come in un altro giorno). Il
+  registratore apre `dist/`: prima si rifà la build, se no gira il sito vecchio. Niente è pubblicato e l'app non cambia.
+
+- Passo 164 del ramo dei social (23/12, sera). **V1 «Tocchi il telefono, succede sulla TV»** (Sergio, con un Reel d'esempio: «REAL LIFE cosa succede e sopra cosa
+  accade sullo schermo, semplice ed immediato»): 18 secondi, sei giochi, un gesto a testa. Partite vere (`copioni/gesti.mjs`), stanza e mani disegnate in codice
+  (`tools/campagna/nativo/stanza.js`). Analisi, storyboard e istruzioni per la versione girata a casa in `docs/campagna/partyduels/07-dal-vivo.md`. Sergio ha
+  detto sì a N4-N8, C4-C6 e alle storie; i loro testi sono passati sulla lista di LEG. **Non verificato**: ascolto e visione su un telefono, TV vera. Aperto: il
+  sì a V1 (proposto sabato 2/1, 18:30) o le riprese vere. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.
+
+- Passo 165 del ramo dei social (23/12, sera). **V1 approvato** da Sergio: esce la versione disegnata sabato 2/1 alle 18:30, la programma il thread di Buffer. Le riprese
+  dal vivo restano una possibilità in più. Piano e testi aggiornati. Niente è pubblicato da qui.
+
+- Passo 166 del ramo dei social (23/12, sera). **Tre caroselli di base** da tenere fissi in alto sui profili (richiesta di Sergio: chi arriva deve capire che cos'è
+  Desco): B1 «Che cos'è Desco» (6 tavole), B2 «Come si comincia» (7), B3 «A che cosa si gioca» (7), nello stile dei profili ma senza il Natale nel disegno. Schermate
+  vere del sito online (stessa build). LEG li ha letti: corretti quattro punti. **B2 aspetta** che Sergio provi il collegamento della TV con il QR e la registrazione su
+  un telefono vero, oppure che accetti di uscire senza prova. Piano §12, strumenti in `tools/campagna/nativo/LEGGIMI.md`. L'app non cambia, quindi le prove non sono
+  state rilanciate. Niente è pubblicato.
+
+- Passo 167 del ramo dei social (23/12, sera). **Carosello di solo testo B0** «Desco spiegato a parole» (8 tavole) e **19 storie in evidenza** nelle quattro raccolte
+  (Si comincia, Giochi, Domande, Feste), chiesti da Sergio. Le parole stanno su un cartoncino pieno (sua regola del 23/12). Quattro storie e una tavola alternativa di
+  B0 aspettano la sua prova di account e QR su una TV vera. LEG li ha letti: quattro correzioni fatte. `hub-giochi.mjs` con `FILM` accende la voce sulla TV, così
+  «Premi OK per sentire la voce» non copre la testata. Piano §13, strumenti in `tools/campagna/nativo/LEGGIMI.md`. L'app non cambia, quindi le prove non sono state
+  rilanciate. **Non verificato**: come si vedono su un telefono vero, dentro Instagram. Niente è pubblicato.
+- Passo 168 del ramo dei social (23/12, notte). **Leghe per il 24/12** (Sergio: «domani puoi prevedere pubblicazione contenuti e storie sulle
+  leghe»): carosello L1 (8 tavole), cinque storie e la copertina della raccolta «Leghe», con schermate vere. Piano §14, file in
+  `/mnt/project-files/campagna/leghe-24-12/`. Provato sul sito vero con un telefono simulato: la lega si crea, un'altra persona entra senza
+  account, «Gioca per la lega» porta ad «Accedi»; la lega di prova è stata eliminata. **Non provato**: la partita di lega aperta con un
+  account vero. Aspetta il sì di Sergio.

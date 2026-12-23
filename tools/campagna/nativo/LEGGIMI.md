@@ -176,3 +176,15 @@ python3 $N/evidenza.py . coperte pronte-storie pronto-b0
 ```
 
 I film cambiano a ogni lancio: prima di fotografare si guarda quale fotogramma usare e si aggiorna il numero in `evidenza.html`.
+
+## Le leghe (L1, 24/12/2026)
+
+`film/testo.html?s=leghe&q=1…8` (carosello), `film/evidenza.html?q=l-1…l-5` (storie), `profili/tondi.html?q=leghe` (copertina della raccolta). Le
+schermate stanno in `lega/` nella cartella di lavoro. Prima `npm run build`:
+
+```sh
+SCENA='{"lega":"La briscola di casa","nomi":["Giulia","Nonna","Marco"],"animali":["volpe","gufo","orso"],"apre":"2026-12-20T17:31:00","giorni":["2026-12-20T21:40","2026-12-22T21:10","2026-12-23T21:30"],"vince":["Giulia","Nonna","Nonna"],"fine":["2027-01-31","22:00"]}' node $N/copioni/lega.mjs lega
+python3 $N/leghe.py . pronto-leghe      # legge le/1…8.png, le/cop.png, ev/l-1…l-5.png
+```
+
+Con `SCENA` `lega.mjs` salva anche `tel0/001` (i giochi del modulo), `tel1/002` (chi entra) e `tel0/004` (l'invito); senza, resta come per R5.

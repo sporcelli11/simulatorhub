@@ -359,3 +359,18 @@ Instagram (Buffer non lo fa): le crea Sergio dopo che le storie sono uscite.
 **Approvazione e uscita** (Sergio, 23/12, 21:33: «Sì, pubblica tutto»): B0 è uscito alle 21:35 su Instagram, Facebook e TikTok; le 15 storie pronte sono uscite tra
 le 21:36 e le 21:42 su Instagram e Facebook. Non si rifanno. Esiti in `/mnt/project-files/campagna/buffer/pubblicati-23-12-sera.json`. Le raccolte le crea Sergio
 entro il 24/12 alle 21:30, quando le storie scadono. Restano in attesa della sua prova sulla TV: B2, quattro storie e la tavola 5 alternativa di B0.
+
+## 14. Le leghe (24/12)
+
+**Richiesta** (Sergio, 23/12): «domani puoi prevedere pubblicazione contenuti e storie sulle leghe». Proposta: giovedì 24/12 alle 18:00, lontano dal
+Quiz delle 12:30 e prima di cena. File in `/mnt/project-files/campagna/leghe-24-12/`.
+
+- **Carosello L1** (8 tavole, stile di B0): chi vince più spesso a casa vostra · che cos'è una lega · a che cosa serve · come si crea · come si
+  invita · come si gioca · che cosa serve · chi vuole la rivincita. Instagram, Facebook, TikTok.
+- **Cinque storie** per una quinta raccolta «Leghe», arancione con la coppa: solo vostra · giochi e giorni · il link · aprite la lega · i punti.
+- **Diverso da R5** (29/12): R5 racconta una lega (Nonno, Marta, Luca); qui si spiega come si fa. La lega delle schermate è un'altra, «La briscola
+  di casa» (Giulia, Nonna, Marco, dal 20/12 al 31/1), così le date non sono nel futuro.
+- **Controllo LEG** (23/12): correzioni fatte. «Sette e mezzo» e «Mercante in fiera» non si vedono nelle schermate; niente «ti giochi»; la condizione
+  delle due persone della lega sta anche nel testo; sul telefono la voce «Leghe tra amici» è in fondo all'Inizio. Niente link o codici di lega nei commenti.
+- **Prima di uscire** (LEG, come per R5): Sergio crea una lega, la apre con il suo account e finisce una Briscola con un'altra persona.
+- **Uscita**: solo dopo il sì di Sergio, dal thread di Buffer.

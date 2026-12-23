@@ -1,16 +1,16 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script type="module">
 // Le storie in evidenza di Instagram, 1080 × 1920, nello stile delle copertine delle raccolte (profili/). Si capiscono senza adesivi.
-//   ?q=c-1 … c-5 «Si comincia» · g-1 … g-5 «Giochi» · d-1 … d-5 «Domande» · f-1 … f-4 «Feste»
+//   ?q=c-1 … c-5 «Si comincia» · g-1 … g-5 «Giochi» · d-1 … d-5 «Domande» · f-1 … f-4 «Feste» · l-1 … l-5 «Leghe» (/lega/: copioni/lega.mjs con SCENA)
 // Le parole stanno tra 250 e 1580: sopra e sotto Instagram mette il nome del profilo e la risposta.
 // Schermate vere: /scatti/ (copioni/base.mjs, prova.mjs), /film-g/ (tools/e2e/hub-giochi.mjs con FILM=3 FILM_TEL=1), /desco/apps/public/foto/.
 import * as C from '/profili/pezzi.js'; const { pezzo, INK, ORO, AVORIO, testo } = C; const H = 1920; C.misura(1080, H);
 await document.fonts.load('800 80px P'); const st = document.createElement('style'); st.textContent = 'svg text{word-spacing:.09em}'; document.head.append(st); // il contorno spesso mangia gli spazi
 const [serie, n] = new URLSearchParams(location.search).get('q').split('-');
-const COL = { c: ['#2b4a9c', '#3457b0'], g: ['#B93026', '#C93F34'], d: ['#5d3d93', '#6a45a3'], f: ['#176B43', '#1E7C4F'] }[serie];
+const COL = { c: ['#2b4a9c', '#3457b0'], g: ['#B93026', '#C93F34'], d: ['#5d3d93', '#6a45a3'], f: ['#176B43', '#1E7C4F'], l: ['#C9621A', '#D9742B'] }[serie];
 const attese = [], metti = (g, url) => { const i = new Image(); i.src = url; attese.push(i.decode()); g.querySelector('image').setAttribute('href', url); return g; };
 const tv = (url, x, y, larga, r = 0) => { const g = metti(C.tv(), url); g.posa({ x, y, s: larga / 1012, r }); return g; };
 const tel = (url, x, y, s, r = 0) => { const g = metti(C.telefono(), url); g.posa({ x, y, s, r }); return g; };
-const S = (nome) => `/scatti/${nome}.png`, G = (nome) => `/film-g/film-${nome}.png`, E = (nome) => `/film-g/ev-${nome}.png`, foto = (id) => `/desco/apps/public/foto/${id}-tv.webp`;
+const S = (nome) => `/scatti/${nome}.png`, G = (nome) => `/film-g/film-${nome}.png`, L = (nome) => `/lega/${nome}.jpg`, E = (nome) => `/film-g/ev-${nome}.png`, foto = (id) => `/desco/apps/public/foto/${id}-tv.webp`;
 const largo = (t, px, sp) => { const m = pezzo(testo(t, { px, sp })), w = m.firstChild.getComputedTextLength(); m.remove(); return w; };
 const cartoncino = (x, y, w, h, coda = '') => pezzo(`<rect x="${x}" y="${y + 14}" width="${w}" height="${h}" rx="50" fill="#000" opacity=".28"/>${coda && `<path d="${coda}" fill="${AVORIO}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="50" fill="${AVORIO}" stroke="${INK}" stroke-width="9"/>`);
 /** Le parole stanno sempre su un cartoncino pieno (richiesta di Sergio del 23/12: sullo sfondo colorato si confondono). La riga d'oro è evidenziata. Ritorna il bordo di sotto. */
@@ -51,6 +51,11 @@ const T = {
   'f-2'(){ scheda([['Tieni la carta'], ['o la scambi?', 1]], ['Nel Cucù chi resta con la carta', 'più bassa perde una vita.'], 110); tv(E('cucu-tv'), 540, 1040, 1010); amico('volpe', 190, 1580, 2.3, { tr: 5 }); amico('gatto', 890, 1580, 2.3, { tr: -5 }); tavolo(1720); tel(E('cucu-tel'), 540, 1565, .82, 3); },
   'f-3'(){ scheda([['Per quale cavallo'], ['fai il tifo?', 1]], ['Nel Cavadduzzu ne scegli uno', 'e la corsa parte.'], 104); tv(E('cavadduzzu-tv'), 540, 1040, 1020); [['C', 270, 1570], ['B', 800, 1570]].forEach(([s, x, y]) => C.cav(s, x, y, 480)); tavolo(1740); },
   'f-4'(){ scheda([['La domanda è sulla TV,'], ['rispondi dal telefono.', 1]], ['Nel Quiz delle feste chi risponde', 'giusto per primo prende più punti.'], 76); tv(G('quiz-05'), 540, 975, 1020); amico('orso', 190, 1580, 2.3, { tr: 5 }); amico('gufo', 890, 1580, 2.3, { tr: -5 }); tavolo(1720); tel(G('quiz-05-tel'), 540, 1555, .82, 3); },
+  'l-1'(){ scheda([['Fate una classifica'], ['solo vostra.', 1]], ['Si chiama lega e la create', 'voi, con amici e parenti.'], 96); tel(L('tel0/010'), 540, 1411, 1.45); amico('gufo', 118, 1600, 2.3, { tr: 8, umore: 1 }); amico('volpe', 962, 1600, 2.3, { tr: -8, umore: 1 }); tavolo(1775); },
+  'l-2'(){ scheda([['Scegli i giochi'], ['e i giorni.', 1]], ['Tocca «Leghe tra amici», poi', '«Crea una lega». Può durare una', 'serata, un mese o anche di più.'], 112, 48); tel(L('tel0/000'), 280, 1409, 1.2); amico('volpe', 790, 1070, 2.2, { umore: 1 }); tel(L('tel0/001'), 755, 1854, 1.5); tavolo(1628); },
+  'l-3'(){ scheda([['Manda il link ad'], ['amici e parenti.', 1]], ['Scrivono il loro nome', 'ed entrano nella lega.', 'A loro non serve un account.'], 104); tel(L('tel1/002'), 540, 1400, 1.3); amico('topo', 118, 1600, 2.3, { tr: 8, umore: 1 }); amico('panda', 962, 1600, 2.3, { tr: -8, umore: 1 }); tavolo(1775); },
+  'l-4'(){ scheda([['Quando giocate,'], ['aprite la lega.', 1]], ['Tocca «Gioca per la lega» e fai', 'sedere gli altri. Chi apre il tavolo', 'usa il suo account (dai 14 anni).'], 104, 48); tel(L('tel0/003'), 540, 1451, 1.45); amico('orso', 118, 1600, 2.3, { tr: 8, umore: 1 }); amico('rana', 962, 1600, 2.3, { tr: -8, umore: 1 }); tavolo(1775); },
+  'l-5'(){ scheda([['Alla fine i punti'], ['vanno in classifica.', 1]], ['E chi ha perso può chiedere', 'la rivincita anche dopo le feste.'], 92); tv(L('tv/009'), 540, 1040, 1020); amico('gufo', 190, 1580, 2.3, { tr: 5, umore: 1 }); amico('volpe', 890, 1580, 2.3, { tr: -5 }); tavolo(1720); tel(L('tel0/009'), 540, 1555, .82, 3); },
 };
 T[`${serie}-${n}`]();
 await Promise.all(attese); C.pronto();
