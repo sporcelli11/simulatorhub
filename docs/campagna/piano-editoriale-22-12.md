@@ -355,3 +355,7 @@ per tutta la partita (a Briscola in quattro, alla fine, il compagno le vede): si
 
 **Uscita**: solo dopo il sì di Sergio. Le pubblica il thread di Buffer una per volta, nell'ordine dei numeri. Le raccolte si creano dall'app di
 Instagram (Buffer non lo fa): le crea Sergio dopo che le storie sono uscite.
+
+**Approvazione e uscita** (Sergio, 23/12, 21:33: «Sì, pubblica tutto»): B0 è uscito alle 21:35 su Instagram, Facebook e TikTok; le 15 storie pronte sono uscite tra
+le 21:36 e le 21:42 su Instagram e Facebook. Non si rifanno. Esiti in `/mnt/project-files/campagna/buffer/pubblicati-23-12-sera.json`. Le raccolte le crea Sergio
+entro il 24/12 alle 21:30, quando le storie scadono. Restano in attesa della sua prova sulla TV: B2, quattro storie e la tavola 5 alternativa di B0.
