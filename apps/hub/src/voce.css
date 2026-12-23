@@ -30,3 +30,4 @@
 .voce-muta { position: fixed; bottom: 1.25rem; left: 50%; z-index: 40; margin: 0; padding: .625rem 1.5rem; border-radius: 999px; transform: translateX(-50%);
   background: var(--attenzione); color: var(--inchiostro-900); font: var(--peso-forte) 1.25rem/1.2 var(--font-testi); white-space: nowrap; pointer-events: none; }
 html[data-schermo="tv"] .voce-muta { top: 1.125rem; bottom: auto; font-size: 1.75rem; }
+html[data-schermo="tv"] .voce-muta.in-sala { top: 2.2vh; padding: .3rem 1.2rem; font-size: 1.1rem; }

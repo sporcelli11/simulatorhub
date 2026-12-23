@@ -28,13 +28,16 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 /* 13/12: sopra 3,5vh e sotto 5vh, fra salotto e striscia 2vh: con le coppie o il titolo su due righe l'ultima riga
    della striscia («Ognuno vede le sue carte sul telefono.») finiva attaccata al bordo basso o tagliata */
 .tv-salotto { display: grid; grid-template-columns: 1.25fr .9fr 1fr; gap: 2vh 4vw; align-items: center; padding: 3.5vh 5vw 5vh; }
-.tv-salotto h1 { font-size: 2.8em; } .tv-passi { font-size: 1.15em; max-width: 25ch; }
-.tv-codice { font: 800 6.2em/1.15 var(--titoli); letter-spacing: .06em; margin: .12em 0 .1em; color: var(--denari); }
+/* 23/12: la prima riga (codice, QR, chi è seduto) è alta quanto lo schermo lascia libero, mai quanto l'elenco: un
+   elenco lungo non sposta più il codice e il QR. Il QR ha una larghezza fissa, che il codice accanto non può stringere */
+.tv-salotto:not(.tv-abbina) { grid-template-columns: minmax(0, 34.5fr) 21.5vw minmax(0, 28fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 3vw; }
+.tv-salotto h1 { font-size: 2.7em; } .tv-passi { font-size: 1.15em; max-width: 25ch; }
+.tv-codice { font: 800 6.2em/1.15 var(--titoli); font-size: var(--codice, 6.2em); letter-spacing: .06em; margin: .12em 0 .1em; color: var(--denari); }
 .tv-qr { background: var(--carta); border-radius: var(--r-3); padding: 1.2vw; } .tv-qr svg { display: block; width: 100%; height: auto; }
 /* TV in attesa: nella fascia del gioco persone e minuti come nelle schede del catalogo (la fila di dati.js, icona +
    cifre, nel colore della fascia) */
 /* la stessa scrittura dei dati della scheda del catalogo, a 700: sulla fascia ocra il testo regge il contrasto solo da grassetto */
-.tv-salotto .tv-gioco-dati { flex-wrap: nowrap; gap: .4em 1em; margin-top: .15em; font: 700 1.1em/1.25 var(--font-testi); color: var(--crema-50); }
+.tv-salotto .tv-gioco-dati { flex-wrap: wrap; gap: .1em 1em; margin-top: .15em; font: 700 1.1em/1.25 var(--font-testi); color: var(--crema-50); }
 .tv-salotto .tv-gioco-dati .dato { gap: .4em; font-weight: 700; }
 .tv-salotto .tv-gioco-dati .dato .ico { width: 1.1em; height: 1.1em; color: currentColor; }
 .tv-seduti h2 { font-size: 1.6em; }
@@ -43,6 +46,38 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 .tv-seduto { display: flex; align-items: center; min-height: 2.6em; padding: .3em .6em; border-radius: var(--r-2); background: var(--superficie-bassa); }
 .tv-seduto .persona { font-size: 1.1em; gap: .3em .5em; }
 .tv-seduto .pedina.avatar { width: 1.75em; height: 1.75em; font-size: 1em; }
+/* tanta gente (più di FOLLA persone, tv-salotto.js): sopra il codice, il QR e il gioco; sotto l'elenco su 4 o 5 colonne,
+   largo quanto lo schermo. Con 30 persone sono 6 righe da 5; i nomi restano a 28 px a 1920 o di più */
+.tv-salotto.tv-folla { grid-template-rows: auto minmax(0, 1fr) auto; }
+.tv-folla .tv-invito, .tv-folla .tv-seduti { align-self: center; min-width: 0; }
+.tv-folla .marchio { margin: 0 0 .3em; }
+.tv-folla h1 { font-size: 2.3em; margin: 0; }
+.tv-salotto.tv-folla .tv-codice { margin: 0; line-height: 1.1; }
+.tv-folla .tv-passi { margin: 0; max-width: none; }
+.tv-folla .tv-gioco-fascia { margin-bottom: 1.5vh; }
+.tv-folla .tv-seduti h2 { display: flex; align-items: center; margin: 0; }
+.tv-folla .tv-seduti h2 .dato { margin-left: .6em; color: inherit; font: inherit; }
+.tv-folla .tv-stato-tavolo { margin-top: 1vh; }
+.tv-via { display: flex; align-items: center; margin: 1vh 0 0; font-size: 1.1em; }
+.tv-via .pedina.avatar { width: 1.5em; height: 1.5em; font-size: 1em; flex: none; margin-right: .5em; }
+.tv-folla-elenco { grid-column: 1 / -1; align-self: center; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8vh 1vw; }
+.tv-folla-elenco.tv-in-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2vh 1.2vw; }
+.tv-folla-elenco.tv-in-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4vh 1.4vw; }
+.tv-folla-elenco .tv-seduto { min-width: 0; min-height: 0; padding: .2em .45em; }
+.tv-folla-elenco .persona { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; font-size: 1em; }
+.tv-folla-elenco.tv-in-4 .tv-seduto, .tv-folla-elenco.tv-in-3 .tv-seduto { padding: .3em .6em; }
+.tv-folla-elenco.tv-in-4 .persona { font-size: 1.15em; }
+.tv-folla-elenco.tv-in-3 .persona { font-size: 1.35em; }
+.tv-folla-elenco .persona { gap: 0; }
+.tv-folla-elenco .pedina.avatar { width: 1.5em; height: 1.5em; flex: none; margin-right: .4em; }
+.tv-folla-elenco .tv-seduto.via { opacity: .55; }
+/* l'avviso in alto al centro (la voce che aspetta un tasto, la rete che manca) sta sopra il QR: il QR scende e resta intero */
+.voce-attende .tv-folla .tv-qr, .tv-folla > .avviso-rete ~ .tv-qr { margin-top: 4.8vh; }
+.tv-folla > .avviso-rete { top: 1.5vh; padding: .3rem 1.2rem; }
+/* le righe che servono all'elenco: la frase sulle carte resta fra i passi dell'aiuto e sul telefono */
+.tv-folla .tv-trasmetti .tv-promessa { display: none; }
+.tv-spunta { flex: none; display: inline-flex; margin-left: .3em; color: var(--ok); }
+.tv-spunta .ico { width: 1.2em; height: 1.2em; }
 /* i giochi a coppie in quattro (backlog 3): ogni coppia nel suo riquadro, «contro» tra le due (33 px a 1920) */
 .tv-coppie { display: grid; gap: 1vh; }
 .tv-seduti .tv-coppia { padding: .5em; border-radius: var(--r-3); box-shadow: inset 0 0 0 2px var(--anello); }
@@ -50,7 +85,7 @@ html[data-schermo="tv"] .centro > p { margin: 0; }
 /* la partita sulla TV, pelle «Sul tavolo» (09): il panno della pagina, barra in Lilita One, misure in rem */
 .tv-gioco { display: flex; flex-direction: column; }
 /* senza gioco: chi lo sceglie (la pedina del capotavola, o la corona se non c'è ancora nessuno) */
-.tv-salotto p.tv-gioco { display: flex; align-items: center; gap: .5em; margin-top: 1em; }
+.tv-salotto p.tv-gioco { display: flex; flex-direction: row; align-items: center; gap: .5em; margin-top: 1em; }
 .tv-salotto p.tv-gioco .pedina.avatar { width: 1.6em; height: 1.6em; font-size: 1em; flex: none; }
 .tv-salotto p.tv-gioco > .ico { width: 1.4em; height: 1.4em; flex: none; color: var(--oro-400); }
 .tv-barra { display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem 2.5rem 0; font: var(--peso-titolo) 1.25rem/1.1 var(--font-titoli); font-synthesis: none; }

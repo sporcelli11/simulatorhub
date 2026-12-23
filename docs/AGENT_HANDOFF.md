@@ -3366,7 +3366,18 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. Termini: con il sì
   di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
   chi ha un account li riaccetta.
-- Passo 170 (23/12 sera, ramo claude/project-thread-eydh2o, **pubblicato la sera del 23/12** con il suo sì). **Revisione di tutti i
+- Passo 170 (23/12 sera, ramo claude/project-thread-ghq669, **non pubblicato: aspetta il sì di Sergio**). **TV in attesa: codice
+  e QR sempre interi, da 1 a 30 persone.** L'elenco di chi è seduto allungava la griglia: da 16 persone il QR era tagliato,
+  da 23 fuori dallo schermo (già da 6-8 usciva la striscia in basso). Ora il QR ha una larghezza fissa (21,5vw) e la prima riga
+  non cresce con l'elenco; oltre 5 persone (`FOLLA` in `tv-salotto.js`) l'elenco passa sotto, su 3, 4 o 5 colonne, con i
+  nomi ad almeno 30 px a 1920. Il codice con lettere larghe si stringe un po' (`misuraCodice`). Con tanta gente «Premi OK
+  per sentire la voce» copriva il bordo del QR: ora è più piccolo e il QR gli lascia il posto. Prova nuova:
+  `npm run e2e:attesa-tv` (1024×768, 1280×720, 1280×800, 1366×768, 1600×900, 1920×1080, 4K; il QR si legge con jsQR). Verde in
+  Chromium 159 e 94; in Chromium 76 controllati 4 casi. `npm test` 2250 verdi. Non provato su una TV vera.
+  Nel browser verdi anche `hub-tavolo`, `hub-rete`, `hub-trasmissione`, `hub-voce`; `hub-sostituto` è rossa, e lo è già sul
+  ramo pubblicato (messaggio in bacheca).
+  Trovato e non corretto: in Chromium 76 (Samsung del 2021) tutti i testi della TV sono piccoli (messaggio in bacheca).
+- Passo 171 (23/12 sera, ramo claude/project-thread-eydh2o, **pubblicato la sera del 23/12** con il suo sì). **Revisione di tutti i
   testi italiani** (G36). Sergio: i testi non sembrano scritti da un madrelingua. Letti 8.598 testi, 804 correzioni proposte e
   approvate da lui («Tutte le 804»), applicate in app, giochi, server, email, console, app Android e TV Samsung. La causa erano le
   regole della skill `scrittura-desco` (vietavano «successivo», «precedente», il futuro): ora in testa ci sono dodici regole
