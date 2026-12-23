@@ -3384,3 +3384,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   (`tools/campagna/nativo/stanza.js`). Analisi, storyboard e istruzioni per la versione girata a casa in `docs/campagna/partyduels/07-dal-vivo.md`. Sergio ha
   detto sì a N4-N8, C4-C6 e alle storie; i loro testi sono passati sulla lista di LEG. **Non verificato**: ascolto e visione su un telefono, TV vera. Aperto: il
   sì a V1 (proposto sabato 2/1, 18:30) o le riprese vere. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.
+
+- Passo 165 del ramo dei social (23/12, sera). **V1 approvato** da Sergio: esce la versione disegnata sabato 2/1 alle 18:30, la programma il thread di Buffer. Le riprese
+  dal vivo restano una possibilità in più. Piano e testi aggiornati. Niente è pubblicato da qui.

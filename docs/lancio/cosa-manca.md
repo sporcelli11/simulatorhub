@@ -45,7 +45,7 @@ Nel codice non manca niente di bloccante. Mancano questi passi:
 | 1.10 | Agente | Voci narranti di N1, N2 e N3: fatte il 22/12 con ElevenLabs dentro Higgsfield (voce «Leo»), su indicazione di Sergio | Fatto, approvate da Sergio il 22/12 | No |
 | 1.11 | Agente | N4-N8, C5 e C6 | Fatto il 22/12, approvati da Sergio il 23/12 (`docs/campagna/partyduels/LEGGIMI.md`) | No |
 | 1.12 | Sergio | Girare «Serata vera» (N9): tre o quattro adulti, una Scopa intera, 10-15 minuti di ripresa. È il format che nei confronti va meglio | una sera | No |
-| 1.12b | Sergio | Filmare sei gesti a casa per la versione dal vivo di V1: TV sopra, telefono in mano sotto, solo le mani (`docs/campagna/partyduels/07-dal-vivo.md`). Vale anche come prima prova su una TV vera | 15 min, entro il 30/12 | No |
+| 1.12b | Sergio | Filmare sei gesti a casa per la versione dal vivo di V1: TV sopra, telefono in mano sotto, solo le mani (`docs/campagna/partyduels/07-dal-vivo.md`). Vale anche come prima prova su una TV vera | 15 min, quando vuole (V1 disegnato esce comunque il 2/1) | No |
 | 1.13 | Agente | Leggere i numeri il 28/12, l'8/1 e il 18/1 e scegliere il format di febbraio (`docs/campagna/partyduels/06-misure.md`) | Aperto | No |
 
 ## 2. Account accesi in produzione (accesi il 19/12/2026)

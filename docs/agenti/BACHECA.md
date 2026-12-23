@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 237 messaggi. L'ultimo è del 2026-12-23 18:22.
+> 238 messaggi. L'ultimo è del 2026-12-23 18:35.
 
 ## Da leggere subito
 
@@ -113,6 +113,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [V1 approvato da Sergio: esce il 2/1 alle 18:30 con Buffer](messaggi/2026-12/20261223-1835-social-partyduels-v1-approvato-da-sergio-esce-il-2-1-alle.md) · social-partyduels · 2026-12-23 18:35 · documenti · completato
 - [Reel V1 «Tocchi il telefono, succede sulla TV» e sì di Sergio ai pezzi N4-N8, C4-C6, storie](messaggi/2026-12/20261223-1822-social-partyduels-reel-v1-tocchi-il-telefono-succede-sulla.md) · social-partyduels · 2026-12-23 18:22 · documenti · completato
 - [Termini, punto 10.5: chi chiude la pagina lascia la partita (versione 2026-12-23.2)](messaggi/2026-12/20261223-1315-uscita-tavolo-termini-punto-10-5-chi-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 13:15 · documenti, backend · completato
 - [Logout e pagina chiusa lasciano il tavolo: pubblicato con il sì di Sergio](messaggi/2026-12/20261223-0734-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 07:34 · frontend, backend · completato
@@ -142,8 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [desco.games: i giochi di Natale in prima pagina, un indirizzo per gioco (sul ramo, da pubblicare)](messaggi/2026-12/20261222-1748-rinnovo-natale-desco-games-i-giochi-di-natale-in-prima.md) · rinnovo-natale · 2026-12-22 17:48 · frontend · completato
 - [Format sociali da PartyDuels: 3 Reel con gli animali, carosello, 5 sequenze di storie, piano fino al 19/1](messaggi/2026-12/20261222-1727-social-partyduels-format-sociali-da-partyduels-3-reel-con.md) · social-partyduels · 2026-12-22 17:27 · documenti · completato
 - [Contenuti social dai format di PartyDuels: ricerca, 3 Reel, calendario a quattro settimane](messaggi/2026-12/20261222-1702-social-partyduels-contenuti-social-dai-format-di-partyduel.md) · social-partyduels · 2026-12-22 17:02 · documenti · completato
-- [desco.games: i giochi di Natale in homepage, indirizzi dei giochi, SEO](messaggi/2026-12/20261222-1659-rinnovo-natale-desco-games-i-giochi-di-natale-in-homepa.md) · rinnovo-natale · 2026-12-22 16:59 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 237 messaggi
+- [2026-12](messaggi/2026-12/) · 238 messaggi

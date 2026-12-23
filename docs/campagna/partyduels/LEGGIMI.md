@@ -43,5 +43,6 @@ con una famiglia vera.
 (`docs/organizzazione/consegne/legale/controllo-materiali.md`): nessuna parola vietata, niente promesse sulla TV, riga dell'account e riga della voce al
 loro posto. Il controllo l'ha fatto chi ha scritto i testi, non una seconda persona, e non è un parere legale.
 
-**V1, «sopra la TV, sotto il telefono»** (23/12, richiesta di Sergio con un Reel d'esempio): analisi, storyboard e riprese da fare in
+**V1, «sopra la TV, sotto il telefono»** (23/12, richiesta di Sergio con un Reel d'esempio): approvato da Sergio il 23/12 («Video V1 ok è promosso»), esce il 2/1
+alle 18:30 con Buffer. Analisi, storyboard e riprese da fare in
 [`07-dal-vivo.md`](07-dal-vivo.md).

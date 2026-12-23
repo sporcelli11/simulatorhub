@@ -32,7 +32,8 @@ Partite vere, TV e telefono registrati insieme (`copioni/gesti.mjs`, `scopa.mjs`
 
 ## La versione dal vivo (la gira Sergio, 15 minuti)
 
-È quella che somiglia di più all'esempio. Se i filmati arrivano entro mercoledì 30/12, il 2/1 esce questa al posto di V1.
+**Sergio ha approvato V1 il 23/12: il 2/1 alle 18:30 esce la versione disegnata.** Quella dal vivo è quella che somiglia di più all'esempio: se Sergio
+manda i filmati, diventa un'uscita in più, con una data sua e un sì suo.
 
 1. Di sera, luci spente. Sulla TV un tavolo di Desco; in mano il telefono con cui giochi.
 2. Con un secondo telefono, in verticale, filma da dietro la tua spalla: **la TV nella metà alta, il telefono in mano nella metà bassa**. Il telefono

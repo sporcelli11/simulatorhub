@@ -285,7 +285,7 @@ Dal 23/12 al 6/1 si aggiungono N1 il 27/12, N2 l'1/1 e V1 il 2/1 (la sera, dopo 
 | dom 27/12 | 18:30 | Reel, 45 s | **N1 «In famiglia si gioca a carte dopo cena»** | far conoscere: famiglie | TV, telefono, regole, punti | fatto |
 | ven 1/1 | 17:30 | Reel, 37 s | **N2 «Che animale sei al tavolo?»** | far conoscere: chi ha una famiglia da prendere in giro | scelta dell'animale | fatto |
 | ven 1/1 | sera | Storie | SQ3 «Chi è?» | far partecipare | scelta dell'animale | fatto |
-| sab 2/1 | 18:30 | Reel, 18 s | **V1 «Tocchi il telefono, succede sulla TV»** | spiegare: chi non ha capito che cos'è Desco | sei giochi, un gesto a testa, telefono e TV | fatto il 23/12, aspetta il sì. Se arrivano le riprese vere, esce la versione dal vivo |
+| sab 2/1 | 18:30 | Reel, 18 s | **V1 «Tocchi il telefono, succede sulla TV»** | spiegare: chi non ha capito che cos'è Desco | sei giochi, un gesto a testa, telefono e TV | fatto, approvato il 23/12. Esce la versione disegnata, programmata con Buffer |
 | gio 7/1 | 20:30 | Reel, 45 s | **N3 «La telecronaca»** | far restare: chi gioca a Scopa | una mano di Scopa, TV e telefono | fatto |
 | gio 7/1 | sera | Storie | SQ4 «Tocca a te» | far provare | Scopa | fatto |
 | ven 8/1 | mattina | Storie | SQ1 «Da soli, adesso» | far provare: chi è in viaggio | contro il computer | fatto |
