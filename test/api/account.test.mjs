@@ -74,10 +74,10 @@ test('email: il link nel pulsante e per intero, mai nell\'oggetto; registro in m
   assert.match(e.testo, /Se non hai creato tu l’account, non toccare il link e ignora questa email: senza conferma l’account si cancella da solo dopo 7 giorni\./);
   const cambio = emailConferma(url, { cambio: true });
   assert.match(cambio.oggetto, /nuovo indirizzo/);
-  assert.match(cambio.testo, /Se non l'hai chiesto tu, ignora questa email: senza conferma l'indirizzo non cambia\./);
+  assert.match(cambio.testo, /Se non l’hai chiesto tu, ignora questa email: senza conferma l’indirizzo non cambierà\./);
   const nuova = emailNuovaPassword('https://desco.example/#/nuova-password/tok123');
-  assert.match(nuova.testo, /Il link vale un’ora e si usa una volta sola\./);
-  assert.match(nuova.testo, /Se non l’hai chiesto tu, ignora questa email: la password non cambia\./);
+  assert.match(nuova.testo, /Il link vale un’ora e si può usare una volta sola\./);
+  assert.match(nuova.testo, /Se non l’hai chiesto tu, ignora questa email: la password non cambierà\./);
   // il gettone del link si legge (senza verificarlo: lo verifica Better Auth) per sapere se è un cambio d'indirizzo
   const pezzo = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
   assert.deepEqual(leggiGettoneEmail(`${pezzo({ alg: 'HS256' })}.${pezzo({ email: 'a@b.it', updateTo: 'c@d.it', requestType: 'change-email-verification' })}.firma`),
@@ -86,7 +86,7 @@ test('email: il link nel pulsante e per intero, mai nell\'oggetto; registro in m
   // avviso al vecchio indirizzo dopo il cambio: il nuovo solo a metà, nessun codice, nessun collegamento
   assert.equal(mascheraEmail('bruno.rossi@esempio.it'), 'b•••@esempio.it');
   const avviso = emailCambiata('bruno.rossi@esempio.it');
-  assert.match(avviso.testo, /adesso è b•••@esempio\.it\./);
+  assert.match(avviso.testo, /ora è b•••@esempio\.it\./);
   assert.match(avviso.testo, /Se non sei stato tu/);
   assert.ok(!/bruno\.rossi|https?:/.test(avviso.testo + avviso.html), 'niente indirizzo intero né collegamenti');
   const righe = [];

@@ -13,9 +13,9 @@
 10-gioco-cavadduzzu#e783c0b5,Cavadduzzu · regole del motore,errore,Hai già scelto il tuo cavallo.,,
 10-gioco-cavadduzzu#81157520,Cavadduzzu · regole del motore,errore,Quel cavallo non c’è.,,
 10-gioco-cavadduzzu#771b2345,Cavadduzzu · regole del motore,errore,Si tifa durante la corsa.,,
-10-gioco-cavadduzzu#f337422f,Cavadduzzu · regole del motore,errore,Questo tifo non si può mandare.,,
+10-gioco-cavadduzzu#aafa7400,Cavadduzzu · regole del motore,errore,Non puoi inviare questo incitamento.,,
 10-gioco-cavadduzzu#45c73763,Cavadduzzu · regole del motore,errore,Hai già tifato: aspetta la prossima carta.,,
-10-gioco-cavadduzzu#6d3bc0a6,Cavadduzzu · regole del motore,errore,La corsa dopo parte da sola.,,
+10-gioco-cavadduzzu#5f220104,Cavadduzzu · regole del motore,errore,La prossima corsa parte da sola.,,
 10-gioco-cavadduzzu#2b5c5cc1,Cavadduzzu · regole del motore,errore,Le carte le scopre il mazziere.,,
 10-gioco-cavadduzzu#7ae855bd,Cavadduzzu · regole del motore,errore,Il mazzo è finito.,,
 10-gioco-cavadduzzu#8e27a5c6,Cavadduzzu · regole del motore,errore,Questa mossa non esiste nel Cavadduzzu.,,
@@ -56,7 +56,7 @@
 10-gioco-cavadduzzu#e2055123,Cavadduzzu · partita,voce per lettore di schermo,Scegli il cavallo di {1},,"Lascia {1}: il programma ci mette un valore. {1} = NOMI[s] | si sente, non si vede: parole intere, niente sigle"
 10-gioco-cavadduzzu#6a8035ef,Cavadduzzu · partita,frase,Scegli il tuo cavallo,,
 10-gioco-cavadduzzu#96457781,Cavadduzzu · partita,etichetta,Hai scelto {1},,Lascia {1}: il programma ci mette un valore. {1} = nome(v.mio)
-10-gioco-cavadduzzu#63f9518b,Cavadduzzu · partita,frase,Aspetti {1}.,,Lascia {1}: il programma ci mette un valore. {1} = esc(pochi(altri))
+10-gioco-cavadduzzu#ee4c7dc3,Cavadduzzu · partita,frase,Stai aspettando {1}.,,Lascia {1}: il programma ci mette un valore. {1} = esc(pochi(altri))
 10-gioco-cavadduzzu#bd2e2bb2,Cavadduzzu · partita,frase,Tra poco parte la {1} corsa.,,Lascia {1}: il programma ci mette un valore. {1} = ORDINE_F[v.corsa + 1]
 10-gioco-cavadduzzu#d7a9040e,Cavadduzzu · partita,etichetta,Hai preso {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = g · {2} = g === 1 ? 'punto' : 'punti'"
 10-gioco-cavadduzzu#08eb47b0,Cavadduzzu · partita,frase,Questa volta niente punti,,
@@ -70,8 +70,8 @@
 10-gioco-cavadduzzu#cb9202d4,Cavadduzzu · partita,titolo,Vincono,,titolo: al massimo 3 parole
 10-gioco-cavadduzzu#27b7c809,Cavadduzzu · partita,titolo,Vince,,titolo: al massimo 3 parole
 10-gioco-cavadduzzu#060658a8,Cavadduzzu · partita,titolo,Nessuno ha fatto punti,,titolo: al massimo 3 parole
-10-gioco-cavadduzzu#d3b271af,Cavadduzzu · partita,frase,Più vicini di tutti sono {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(pochi(vicini.map((p) => nomeDi(st, p))))"
-10-gioco-cavadduzzu#850c55a9,Cavadduzzu · partita,frase,Più vicino di tutti {1},,"Lascia {1}: il programma ci mette un valore. {1} = vicini[0] === me ? 'sei tu' : `è ${esc(nomeDi(st, vicini[0]))}`"
+10-gioco-cavadduzzu#265d0f37,Cavadduzzu · partita,frase,I più vicini sono {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(pochi(vicini.map((p) => nomeDi(st, p))))"
+10-gioco-cavadduzzu#b6b76dca,Cavadduzzu · partita,etichetta,Il più vicino {1},,"Lascia {1}: il programma ci mette un valore. {1} = vicini[0] === me ? 'sei tu' : `è ${esc(nomeDi(st, vicini[0]))}`"
 10-gioco-cavadduzzu#1f21c727,Cavadduzzu · partita,etichetta,sei tu,,
 10-gioco-cavadduzzu#1c767c6e,Cavadduzzu · partita,etichetta,sono arrivati {1},,"Lascia {1}: il programma ci mette un valore. {1} = ORDINE[meglio].replace(/o$/, 'i')"
 10-gioco-cavadduzzu#f49a39fe,Cavadduzzu · partita,etichetta,è arrivato {1},,Lascia {1}: il programma ci mette un valore. {1} = ORDINE[meglio]

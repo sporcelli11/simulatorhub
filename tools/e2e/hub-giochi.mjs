@@ -2,7 +2,7 @@
 // «Con gli amici»: il tavolo si apre. La TV apre la pagina del tavolo, gli altri entrano con il link, il capotavola
 // siede i computer dal posto vuoto («Computer») e dà il via; poi i telefoni giocano a caso (carte con un tocco o due,
 // pulsanti del gioco) per un certo numero di mosse. Per i giochi con il computer, poi, una partita da soli da
-// #/gioco/<id>/computer (la rotta resta per i link: 08 §8.1) con «Bravo» ricordato dall'ultima volta: il tavolo ha i
+// #/gioco/<id>/computer (la rotta resta per i link: 08 §8.1) con «Esperto» ricordato dall'ultima volta: il tavolo ha i
 // posti del catalogo e i computer «bravo», e dal «Via!» entro 5 s la partita è sul telefono (criterio A-3).
 // Controlla: la partita parte su TV e telefoni, le mosse passano, nessun errore nella pagina.
 // Uso: node tools/e2e/hub-giochi.mjs [id ...]   (senza id: tutti i giochi accesi). Schermate in tools/e2e/out/giochi-*.
@@ -247,7 +247,7 @@ function statoTavolo(code){
   });
 }
 
-/** A-3: #/gioco/<id>/computer con «Bravo» ricordato → il tavolo con i posti del catalogo → «Via!»: entro 5 s la partita
+/** A-3: #/gioco/<id>/computer con «Esperto» ricordato → il tavolo con i posti del catalogo → «Via!»: entro 5 s la partita
  *  è sul telefono. */
 async function runSolo(id){
   const g = gameInfo(id);

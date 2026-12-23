@@ -2,7 +2,7 @@
 10-gioco-backgammon#dcbd00de,Backgammon · regole del motore,frase,In questa partita non c’è il dado del raddoppio.,,
 10-gioco-backgammon#acfb9d75,Backgammon · regole del motore,frase,"Si raddoppia solo all’inizio del proprio turno, prima di lanciare.",,
 10-gioco-backgammon#2d8af13d,Backgammon · regole del motore,frase,Questa è la partita di Crawford: si gioca senza raddoppio.,,
-10-gioco-backgammon#a02773f2,Backgammon · regole del motore,frase,Il dado del raddoppio è dell’altro: solo lui può raddoppiare.,,
+10-gioco-backgammon#34f4e994,Backgammon · regole del motore,frase,Il dado del raddoppio è dell’avversario: solo lui può raddoppiare.,,
 10-gioco-backgammon#e64546a4,Backgammon · regole del motore,frase,Vinci l’incontro anche senza raddoppiare: il raddoppio non serve.,,
 10-gioco-backgammon#b1f8ca33,Backgammon · regole del motore,nome,Backgammon,,
 10-gioco-backgammon#53afa037,Backgammon · scelte prima del via,opzione (domanda),A quanti punti?,,domanda breve
@@ -11,24 +11,24 @@
 10-gioco-backgammon#5ac1b3db,Backgammon · scelte prima del via,opzione (scelta),Ai 5 punti,,
 10-gioco-backgammon#22e4e882,Backgammon · scelte prima del via,opzione (spiegazione),Una partita vale 1 punto. Ne vale 2 se chi perde non ha tolto pedine (gammon) e 3 se ha ancora una pedina sulla barra o nella casa dell’avversario (backgammon).,,
 10-gioco-backgammon#ecc284b1,Backgammon · scelte prima del via,opzione (domanda),Si gioca con il dado del raddoppio?,,domanda breve
-10-gioco-backgammon#cf379fc1,Backgammon · scelte prima del via,opzione (scelta),Sì (di solito),,
+10-gioco-backgammon#64e0c61a,Backgammon · scelte prima del via,opzione (scelta),Sì (regola più comune),,
 10-gioco-backgammon#816c52fd,Backgammon · scelte prima del via,opzione (scelta),No,,
-10-gioco-backgammon#59e7cdab,Backgammon · scelte prima del via,opzione (spiegazione),"Vale nelle partite a 3 e a 5 punti. Prima di lanciare puoi raddoppiare il valore della partita: l’altro accetta o perde subito. Chi accetta tiene il dado, e solo lui potrà raddoppiare di nuovo. Quando uno arriva a un punto dalla fine, la partita dopo si gioca senza raddoppio.",,
+10-gioco-backgammon#8d642e74,Backgammon · scelte prima del via,opzione (spiegazione),"Vale nelle partite a 3 e a 5 punti. Prima di lanciare puoi raddoppiare il valore della partita: l’avversario accetta o perde subito. Chi accetta tiene il dado, e solo lui potrà raddoppiare di nuovo. Quando a un giocatore manca un solo punto per vincere, la partita successiva si gioca senza raddoppio.",,
 10-gioco-backgammon#c1c2b9f9,Backgammon · regole del motore,errore,La partita è finita.,,
 10-gioco-backgammon#8b939f46,Backgammon · regole del motore,errore,Questo posto non c’è al tavolo.,,
-10-gioco-backgammon#382d94f2,Backgammon · regole del motore,errore,La partita è finita: ora si rimettono le pedine al via.,,
+10-gioco-backgammon#1708290b,Backgammon · regole del motore,errore,La partita è finita: ora si rimettono a posto le pedine.,,
 10-gioco-backgammon#a4018cde,Backgammon · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-backgammon#c6fc39bd,Backgammon · regole del motore,errore,Si comincia lanciando un dado a testa.,,
 10-gioco-backgammon#b163d49c,Backgammon · regole del motore,errore,Accetta il raddoppio o rifiutalo.,,
 10-gioco-backgammon#d66dd1cb,Backgammon · regole del motore,errore,Prima si lanciano i dadi.,,
-10-gioco-backgammon#6028a173,Backgammon · regole del motore,errore,"Puoi ancora muovere: i dadi si usano tutti, se si può.",,
+10-gioco-backgammon#73a16550,Backgammon · regole del motore,errore,"Puoi ancora muovere: se possibile, i dadi vanno usati tutti.",,
 10-gioco-backgammon#3b565533,Backgammon · regole del motore,errore,Ora si muove una pedina.,,
-10-gioco-backgammon#12c0f0df,Backgammon · regole del motore,errore,Questo dado non c’è tra quelli da giocare.,,
+10-gioco-backgammon#7e6d8d71,Backgammon · regole del motore,errore,Questo dado non è tra quelli da giocare.,,
 10-gioco-backgammon#505dc556,Backgammon · regole del motore,errore,Questa punta non c’è.,,
 10-gioco-backgammon#808a82ae,Backgammon · regole del motore,frase,Non hai pedine sulla barra.,,
 10-gioco-backgammon#0a6e766c,Backgammon · regole del motore,frase,Su questa punta non c’è una tua pedina.,,
 10-gioco-backgammon#743f5042,Backgammon · regole del motore,frase,Prima devi far rientrare la pedina che è sulla barra.,,
-10-gioco-backgammon#c1c717e9,Backgammon · regole del motore,frase,Quella punta è chiusa: ci sono due o più pedine dell’altro.,,
+10-gioco-backgammon#c97e2538,Backgammon · regole del motore,frase,Quella punta è chiusa: ci sono due o più pedine avversarie.,,
 10-gioco-backgammon#958c4104,Backgammon · regole del motore,frase,Puoi togliere le pedine solo quando sono tutte in casa.,,
 10-gioco-backgammon#078d7e80,Backgammon · regole del motore,frase,Con un dado più alto si toglie solo la pedina più lontana.,,
 10-gioco-backgammon#40899f92,Backgammon · regole del motore,frase,Puoi giocare un solo dado: devi usare il più alto.,,
@@ -79,7 +79,7 @@
 10-gioco-backgammon#bbf95652,Backgammon · partita,etichetta,Partita {1},,Lascia {1}: il programma ci mette un valore. {1} = v.partita
 10-gioco-backgammon#e4453e40,Backgammon · partita,etichetta,partita,,
 10-gioco-backgammon#e3cf20f1,Backgammon · partita,etichetta,si vince a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.punti
-10-gioco-backgammon#f52f6b83,Backgammon · partita,etichetta,Pari: si rilancia,,
+10-gioco-backgammon#05740203,Backgammon · partita,etichetta,Parità: si rilancia,,
 10-gioco-backgammon#d5ce41a7,Backgammon · partita,etichetta,Stai guardando,,
 10-gioco-backgammon#eaa8ba95,Backgammon · partita,etichetta,Giochi con il {1},,Lascia {1}: il programma ci mette un valore. {1} = COLORE[io]
 10-gioco-backgammon#85542469,Backgammon · partita,etichetta,Hai vinto: {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiN(e.valore)
@@ -87,12 +87,12 @@
 10-gioco-backgammon#97180d43,Backgammon · partita,etichetta,Hai raddoppiato a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.cubo.valore * 2
 10-gioco-backgammon#c98838b4,Backgammon · partita,etichetta,"Se rifiuti, {1} vince {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(chi) · {2} = puntiN(v.cubo.valore)"
 10-gioco-backgammon#38420ae3,Backgammon · partita,etichetta,{1} raddoppia a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(chi) · {2} = v.cubo.valore * 2"
-10-gioco-backgammon#3f4e1fbd,Backgammon · partita,frase,Lancia: chi fa di più comincia,,
+10-gioco-backgammon#54445ae4,Backgammon · partita,frase,Lancia: comincia chi fa il numero più alto,,
 10-gioco-backgammon#475fbfbf,Backgammon · partita,etichetta,Tocca a te,,
 10-gioco-backgammon#3da07577,Backgammon · partita,pulsante,Lancia,,pulsante: al massimo 2 parole
 10-gioco-backgammon#2b89a4e1,Backgammon · partita,etichetta,Non puoi muovere,,
-10-gioco-backgammon#f7164826,Backgammon · partita,pulsante,Passo,,pulsante: al massimo 2 parole
-10-gioco-backgammon#9bf9f675,Backgammon · partita,etichetta,Tocca dove va,,
+10-gioco-backgammon#d13d04c8,Backgammon · partita,pulsante,Passa,,pulsante: al massimo 2 parole
+10-gioco-backgammon#7aac780e,Backgammon · partita,frase,Tocca la punta di arrivo,,
 10-gioco-backgammon#1c926bda,Backgammon · partita,etichetta,Rientra dalla barra,,
 10-gioco-backgammon#f4e61931,Backgammon · partita,etichetta,Tocca una pedina,,
 10-gioco-backgammon#4cd5624d,Backgammon · partita,titolo,Hai vinto,,titolo: al massimo 3 parole

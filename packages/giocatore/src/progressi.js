@@ -33,7 +33,7 @@ export const TRAGUARDI = Object.freeze([
   { id: 'giochi-3', nome: '3 giochi diversi', premio: 100, se: (c) => c.giochi >= 3 },
   { id: 'giochi-6', nome: '6 giochi diversi', premio: 200, se: (c) => c.giochi >= 6 },
   { id: 'serata', nome: 'Una serata: 3 partite allo stesso tavolo', premio: 100, se: (c, x) => x.serata >= 3 },
-  { id: 'computer-bravo', nome: 'Hai battuto il computer bravo', premio: 150, se: (c, x) => !!(x.vinto && x.bravo) },
+  { id: 'computer-bravo', nome: 'Hai battuto il computer esperto', premio: 150, se: (c, x) => !!(x.vinto && x.bravo) },
 ].map((t) => Object.freeze(t)));
 
 /** I traguardi presi adesso: quelli non ancora presi la cui condizione è vera. */

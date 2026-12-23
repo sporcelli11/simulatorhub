@@ -1,17 +1,17 @@
 ﻿id,dove,tipo,testo,nuovo,note
-06-leghe#dcbd73d3,Leghe,errore,Manca la rete: la lega non risponde.,,
-06-leghe#07f97510,Leghe,errore,Questa lega non c’è: controlla il codice.,,compare 2 volte
-06-leghe#c82957c1,Leghe,errore,La lega non risponde: riprova tra poco.,,
+06-leghe#ac7785da,Leghe,errore,Non c’è connessione: non riusciamo ad aprire la lega.,,
+06-leghe#7c5f5c73,Leghe,errore,Non abbiamo trovato questa lega. Controlla il codice.,,compare 2 volte
+06-leghe#f28d6607,Leghe,errore,Non siamo riusciti ad aprire la lega. Riprova tra poco.,,
 06-leghe#a66f429a,Leghe,etichetta,Lega finita,,compare 2 volte
 06-leghe#83c96810,Leghe,etichetta,Indietro,,
 06-leghe#a07a9890,Leghe,etichetta,della lega,,compare 3 volte
 06-leghe#1c59f2d4,Leghe,frase,{1} le partite finite {2}{3}.,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = s.mese ? `Classifica di ${s.mese}: contano` : 'Contano' · {2} = da · {3} = s.esatta"
 06-leghe#f6ec99f9,Leghe,etichetta,Classifica di {1}: contano,,Lascia {1}: il programma ci mette un valore. {1} = s.mese
 06-leghe#c3d64a97,Leghe,etichetta,Contano,,
-06-leghe#467d1ad7,Leghe,frase,Con il codice non entra nessuno.,,
+06-leghe#732a0b47,Leghe,frase,Per ora non si può entrare con il codice.,,
 06-leghe#f4c4ee6e,Leghe,etichetta,punto,,compare 2 volte
 06-leghe#2aa83b7b,Leghe,etichetta,punti,,compare 2 volte
-06-leghe#d1d2df49,Leghe,frase,· oltre il limite del giorno,,
+06-leghe#6fd0f7b5,Leghe,frase,· oltre il limite giornaliero,,
 06-leghe#a3da4c63,Leghe,etichetta,tu,,
 06-leghe#a46e5540,Leghe,voce per lettore di schermo,"Codice della lega, sei caratteri",,"si sente, non si vede: parole intere, niente sigle"
 06-leghe#f9b03a90,Leghe,voce per lettore di schermo,Apri la lega,,"si sente, non si vede: parole intere, niente sigle"
@@ -27,11 +27,11 @@
 06-leghe#50cba09d,Leghe,titolo,Come funziona,,titolo: al massimo 3 parole
 06-leghe#d0e4adb2,Leghe,etichetta,Crea la lega,,compare 2 volte
 06-leghe#ddd42cd5,Leghe,frase,"Scegli giochi, formato, inizio e fine.",,
-06-leghe#c1a3b92f,Leghe,etichetta,Manda il codice,,
+06-leghe#675e0f93,Leghe,etichetta,Invia il codice,,
 06-leghe#6e92265d,Leghe,frase,Gli amici entrano con un nome.,,
 06-leghe#1e4dac45,Leghe,frase,Giocate per la lega,,
 06-leghe#de9016fa,Leghe,frase,Chi apre il tavolo usa il suo account. A fine partita arrivano i punti.,,
-06-leghe#ea8ee6a6,Leghe,titolo,Che cosa ci fai,,titolo: al massimo 3 parole
+06-leghe#1f389a4e,Leghe,titolo,I formati,,titolo: al massimo 3 parole
 06-leghe#68031d53,Leghe,frase,Vince chi fa più punti.,,
 06-leghe#0613050c,Leghe,frase,Ognuno gioca una volta contro tutti gli altri.,,
 06-leghe#b4abcde6,Leghe,frase,Chi perde esce e si va avanti fino alla finale.,,
@@ -55,14 +55,14 @@
 06-leghe#0399b2d6,Leghe,etichetta,Le tue leghe,,
 06-leghe#a2e03611,Leghe,frase,Una classifica solo vostra,,
 06-leghe#7d29120a,Leghe,etichetta,Guarda come funziona,,
-06-leghe#0b40ca6e,Leghe,domanda,Hai il codice?,,
+06-leghe#c7073b6b,Leghe,domanda,Hai un codice?,,
 06-leghe#8c4cb671,Leghe,etichetta,Codice della lega,,
 06-leghe#e31e4ba6,Leghe,etichetta,Lega Desco{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo(LEGA_PUBBLICA, { di: 'Lega Desco' })"
 06-leghe#2aea47af,Leghe,etichetta,Lega Desco,,
 06-leghe#c810e106,Leghe,etichetta,Le regole,,
 06-leghe#a08ad54f,Leghe,titolo,Leggi le 4 regole,,titolo: al massimo 3 parole
 06-leghe#27c4501e,Leghe,frase,"Una partita conta per la lega solo se giocano almeno due persone della lega, una contro l’altra. Gli ospiti e il computer possono sedersi al tavolo, ma non prendono punti.",,
-06-leghe#4c8813e4,Leghe,frase,In un giorno ognuno prende punti per {1} partite al massimo. Le altre valgono 0 punti.,,Lascia {1}: il programma ci mette un valore. {1} = LEGA_LIMITI.alGiorno
+06-leghe#6a061527,Leghe,frase,Ogni giocatore prende punti in {1} partite al giorno al massimo. Le altre valgono 0 punti.,,Lascia {1}: il programma ci mette un valore. {1} = LEGA_LIMITI.alGiorno
 06-leghe#7d453b7e,Leghe,frase,Chi organizza può annullare una partita o togliere un giocatore. Ogni intervento resta scritto nella lega.,,
 06-leghe#9398bf36,Leghe,frase,Si gioca per il piacere di giocare: contano solo la classifica e l’albo d’oro.,,
 06-leghe#aee9c8d7,Leghe,frase,"Ogni mese si fa una classifica, che poi entra nell’albo d’oro.",,
@@ -74,11 +74,11 @@
 06-leghe#2a050b31,Leghe,etichetta,Inizio,,
 06-leghe#226d7ec9,Leghe,etichetta,Fine,,
 06-leghe#d31f2da1,Leghe,etichetta,Somma i punti,,
-06-leghe#38631b63,Leghe,etichetta,Vinci +3,,compare 2 volte
-06-leghe#a6a7558d,Leghe,etichetta,Pari +1,,compare 3 volte
+06-leghe#be2970b5,Leghe,etichetta,Vittoria +3,,compare 2 volte
+06-leghe#0519b200,Leghe,etichetta,Pareggio +1,,compare 3 volte
 06-leghe#56bcbb1d,Leghe,etichetta,Chi perde esce,,
-06-leghe#2e80a460,Leghe,etichetta,Vinci +2,,
-06-leghe#ac0daf20,Leghe,etichetta,Altri 0,,
+06-leghe#27371e6a,Leghe,etichetta,Vittoria +2,,
+06-leghe#007f3b2c,Leghe,etichetta,Gli altri 0,,
 06-leghe#12bf2456,Leghe,etichetta,Ultimo +1,,
 06-leghe#589bf4c4,Leghe,etichetta,Ogni posto +1,,
 06-leghe#9eb8bd33,Leghe,etichetta,Senza scadenza,,
@@ -91,7 +91,7 @@
 06-leghe#8b797797,Leghe,titolo,Punti,,titolo: al massimo 3 parole
 06-leghe#3c8954f0,Leghe,frase,I giochi di Natale contano solo nelle leghe che durano al massimo {1} ore.,,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.serataMax / 3600e3 | compare 2 volte
 06-leghe#c3f7fa07,Leghe,frase,"Per scontri diretti, eliminazione e arena devi scegliere una fine. L’arena dura al massimo {1} ore.",,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.serataMax / 3600e3
-06-leghe#74dbca40,Leghe,frase,Apro la lega…,,
+06-leghe#3797aabf,Leghe,frase,Stiamo aprendo la lega…,,
 06-leghe#24b3dcff,Leghe,etichetta,Lega,,compare 3 volte
 06-leghe#385b9e4d,Leghe,etichetta,Lega non trovata,,
 06-leghe#a75c5025,Leghe,etichetta,Riscrivi il codice,,
@@ -139,13 +139,13 @@
 06-leghe#5a56ed82,Leghe,etichetta,e {1} fuori lega,,Lascia {1}: il programma ci mette un valore. {1} = p.altri === 1 ? 'un altro giocatore' : `altri ${p.altri}`
 06-leghe#80e8d0e7,Leghe,etichetta,un altro giocatore,,
 06-leghe#5c7ad694,Leghe,etichetta,altri {1},,Lascia {1}: il programma ci mette un valore. {1} = p.altri
-06-leghe#a87339a3,Leghe,etichetta,Rimetti,,
-06-leghe#6c3de538,Leghe,etichetta,Annulla,,compare 4 volte
+06-leghe#2f4de6ed,Leghe,etichetta,Ripristina,,
+06-leghe#6c3de538,Leghe,etichetta,Annulla,,compare 5 volte
 06-leghe#21cf99a9,Leghe,titolo,Ultime partite,,titolo: al massimo 3 parole
 06-leghe#2a1513b5,Leghe,etichetta,Edizione {1},,Lascia {1}: il programma ci mette un valore. {1} = a.edizione
 06-leghe#ff585585,Leghe,etichetta,Albo d’oro,,
 06-leghe#bf5ad4e4,Leghe,titolo,Invita{1},,"Lascia {1}: il programma ci mette un valore. {1} = puntoInfo('Chi ha il codice entra con un nome, senza account.', { di:… | titolo: al massimo 3 parole"
-06-leghe#741be3a1,Leghe,etichetta,Manda il link,,
+06-leghe#43834082,Leghe,etichetta,Invia il link,,
 06-leghe#44ac200d,Leghe,frase,"Chi ha il codice entra con un nome, senza account.",,
 06-leghe#6aeea4c3,Leghe,etichetta,Invita,,
 06-leghe#8801f05d,Leghe,etichetta,Codice della lega: {1},,Lascia {1}: il programma ci mette un valore. {1} = [...l.code].join(' ')
@@ -159,7 +159,7 @@
 06-leghe#a5153579,Leghe,frase,ha aperto le iscrizioni,,
 06-leghe#65b84cdc,Leghe,frase,ha chiuso le iscrizioni,,
 06-leghe#f31c21e1,Leghe,frase,ha annullato una partita:,,
-06-leghe#25fb011d,Leghe,frase,ha rimesso una partita:,,
+06-leghe#3a6a0602,Leghe,frase,ha ripristinato una partita:,,
 06-leghe#06e4646c,Leghe,frase,ha fatto ripartire la lega:,,
 06-leghe#e42b396a,Leghe,nome,ha cambiato nome: prima era,,
 06-leghe#c257b9bf,Leghe,frase,ha interrotto una partita:,,
@@ -183,30 +183,29 @@
 06-leghe#47489c20,Leghe,etichetta,Hanno,,
 06-leghe#be93a5b8,Leghe,etichetta,Ha,,
 06-leghe#8b96b011,Leghe,titolo,Che cosa è successo,,titolo: al massimo 3 parole
-06-leghe#1e703b9d,Leghe,titolo,Togli {1}?,,Lascia {1}: il programma ci mette un valore. {1} = el.dataset.nome | titolo: al massimo 3 parole
-06-leghe#c71f6268,Leghe,frase,"Esce dalla classifica e da solo non può rientrare. Puoi riammetterlo tu, se c’è posto e il suo nome è ancora libero.",,
-06-leghe#0ca6f052,Leghe,titolo,Passi la lega a {1}?,,Lascia {1}: il programma ci mette un valore. {1} = el.dataset.nome | titolo: al massimo 3 parole
+06-leghe#86a9c75f,Leghe,titolo,Vuoi togliere {1} dalla lega?,,Lascia {1}: il programma ci mette un valore. {1} = el.dataset.nome | titolo: al massimo 3 parole
+06-leghe#567d276c,Leghe,frase,"Uscirà dalla classifica e non potrà rientrare da solo. Potrai riammetterlo tu, se c’è posto e il suo nome è ancora libero.",,
+06-leghe#936794f2,Leghe,titolo,Vuoi passare la lega a {1}?,,Lascia {1}: il programma ci mette un valore. {1} = el.dataset.nome | titolo: al massimo 3 parole
 06-leghe#eb54059f,Leghe,frase,"Chi organizza può annullare le partite, togliere i giocatori e chiudere le iscrizioni. Tu resti in classifica.",,
-06-leghe#69a4c0f8,Leghe,titolo,Prepari {1}?,,Lascia {1}: il programma ci mette un valore. {1} = cosa | titolo: al massimo 3 parole
-06-leghe#0c88bf8c,Leghe,frase,Entrano tutti quelli che ci sono adesso. Poi le iscrizioni si chiudono e non entra più nessuno.,,
+06-leghe#5621f748,Leghe,titolo,Vuoi preparare {1}?,,Lascia {1}: il programma ci mette un valore. {1} = cosa | titolo: al massimo 3 parole
+06-leghe#a48031f2,Leghe,frase,Parteciperanno tutti quelli che sono nella lega adesso. Poi le iscrizioni si chiuderanno e non potrà entrare più nessuno.,,
 06-leghe#d724e2aa,Leghe,etichetta,Prepara,,
-06-leghe#32e6ccf3,Leghe,etichetta,Aspetta,,
-06-leghe#7bf38e98,Leghe,titolo,Esci dalla lega?,,titolo: al massimo 3 parole
+06-leghe#4c2e0fde,Leghe,titolo,Vuoi uscire dalla lega?,,titolo: al massimo 3 parole
 06-leghe#0f701479,Leghe,etichetta,Esci,,
 06-leghe#f6e0318b,Leghe,etichetta,Resta,,
-06-leghe#53e9b217,Leghe,titolo,Elimini la lega?,,titolo: al massimo 3 parole
-06-leghe#454076ac,Leghe,frase,"La classifica, le partite e l’albo d’oro si cancellano per tutti. Non si torna indietro.",,
+06-leghe#c669dac5,Leghe,titolo,Vuoi eliminare la lega?,,titolo: al massimo 3 parole
+06-leghe#f8480577,Leghe,frase,"La classifica, le partite e l’albo d’oro si cancelleranno per tutti. Non potrai recuperarli.",,
 06-leghe#6b177bdf,Leghe,etichetta,Elimina,,
-06-leghe#e9f726ec,Leghe,frase,Sparisci dalla classifica.,,
-06-leghe#5dd58f9b,Leghe,frase,{1} La lega è finita: con il codice rientri solo se riparte.,,Lascia {1}: il programma ci mette un valore. {1} = via
-06-leghe#69a55c9b,Leghe,frase,{1} Le iscrizioni sono chiuse: con il codice rientri solo se riaprono.,,Lascia {1}: il programma ci mette un valore. {1} = via
-06-leghe#a2a6ac09,Leghe,frase,{1} Puoi rientrare con il codice finché le iscrizioni sono aperte. I tuoi punti li ritrovi fino alla fine del mese.,,Lascia {1}: il programma ci mette un valore. {1} = via
+06-leghe#4a1b4ad8,Leghe,frase,Non sarai più in classifica.,,
+06-leghe#5430d75f,Leghe,frase,{1} La lega è finita: potrai rientrare con il codice solo se riparte.,,Lascia {1}: il programma ci mette un valore. {1} = via
+06-leghe#ad0ea408,Leghe,frase,{1} Le iscrizioni sono chiuse: potrai rientrare con il codice solo se riaprono.,,Lascia {1}: il programma ci mette un valore. {1} = via
+06-leghe#a5b47dac,Leghe,frase,{1} Potrai rientrare con il codice finché le iscrizioni sono aperte e ritroverai i tuoi punti fino alla fine del mese.,,Lascia {1}: il programma ci mette un valore. {1} = via
 06-leghe#f75b8fcd,Leghe,frase,{1} Puoi rientrare con il codice e ritrovare i tuoi punti finché la lega è in corso e le iscrizioni sono aperte.,,Lascia {1}: il programma ci mette un valore. {1} = via
 06-leghe#a44e7f7e,Leghe,frase,Entra nella lega «{1}» su Desco: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = l?.nome || code · {2} = url"
 06-leghe#fb54dfec,Leghe,titolo,Desco,,titolo: al massimo 3 parole
 06-leghe#129b42c9,Leghe,avviso,Link copiato,,
 06-leghe#20eafb23,Leghe,avviso,Il codice della lega è {1}.,,Lascia {1}: il programma ci mette un valore. {1} = code
-06-leghe#dfd15924,Leghe,errore,"Nei codici delle leghe non ci sono O, I, 0 e 1.",,
+06-leghe#03b53b19,Leghe,errore,Nei codici delle leghe non ci sono le lettere O e I né i numeri 0 e 1.,,
 06-leghe#ac647b75,Leghe,errore,"Il codice della lega ha sei caratteri, come AB23CD.",,
 06-leghe#fb9d9457,Leghe,errore,Dai un nome alla lega.,,compare 2 volte
 06-leghe#61c9e402,Leghe,errore,Scrivi il tuo nome.,,compare 4 volte
@@ -260,11 +259,11 @@
 06-leghe#8f50eb9f,Leghe · privata,frase,la lega non è ancora cominciata,,
 06-leghe#0adf1f2b,Leghe · privata,frase,non è una partita del calendario,,
 06-leghe#0ccb54b5,Leghe · privata,frase,non è una partita del tabellone,,
-06-leghe#76f38c54,Leghe · privata,frase,L’inizio è già passato: scegli un giorno e un’ora che devono ancora venire.,,
-06-leghe#cc4769c7,Leghe · privata,frase,L’inizio è troppo lontano: al massimo fra {1} giorni.,,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.anticipoMax / GIORNO
-06-leghe#163793e8,Leghe · privata,frase,La fine è già passata: scegli un giorno e un’ora che devono ancora venire.,,
-06-leghe#bd5edda4,Leghe · privata,frase,La lega dura troppo poco: almeno mezz’ora.,,
-06-leghe#d2f56f22,Leghe · privata,frase,La lega dura troppo: al massimo {1} giorni.,,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.durataMax / GIORNO
+06-leghe#270edc46,Leghe · privata,frase,L’inizio è già passato: scegli una data e un’ora future.,,
+06-leghe#3cba4c7a,Leghe · privata,frase,L’inizio è troppo lontano: può essere al massimo tra {1} giorni.,,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.anticipoMax / GIORNO
+06-leghe#c3df048e,Leghe · privata,frase,La fine è già passata: scegli una data e un’ora future.,,
+06-leghe#4c8e8975,Leghe · privata,frase,La lega dura troppo poco: deve durare almeno mezz’ora.,,
+06-leghe#57c89143,Leghe · privata,frase,La lega dura troppo: può durare al massimo {1} giorni.,,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.durataMax / GIORNO
 06-leghe#672e66bf,Leghe · privata,frase,{1}: scegli giorno e ora di fine.,,Lascia {1}: il programma ci mette un valore. {1} = FORMULE[formula].nome
 06-leghe#fc3326ae,Leghe · privata,frase,L’arena a tempo dura al massimo {1} ore.,,Lascia {1}: il programma ci mette un valore. {1} = CALENDARIO.serataMax / 3600e3
 06-leghe#75cd63eb,Leghe · privata,frase,Codice non valido.,,
@@ -276,23 +275,23 @@
 06-leghe#d9043669,Leghe · privata,frase,La lega è piena: ci sono già {1} persone.,,Lascia {1}: il programma ci mette un valore. {1} = LEGA_LIMITI.membri
 06-leghe#84b93569,Leghe · privata,frase,Le iscrizioni a questa lega sono chiuse.,,
 06-leghe#14fd369f,Leghe · privata,frase,Questa lega è finita.,,compare 2 volte
-06-leghe#3848807d,Leghe · privata,frase,{1} è già fatto: non entra più nessuno.,,"Lascia {1}: il programma ci mette un valore. {1} = parolaGara(lega, true)"
+06-leghe#7dca5d90,Leghe · privata,frase,{1} è già pronto: non può entrare più nessuno.,,"Lascia {1}: il programma ci mette un valore. {1} = parolaGara(lega, true)"
 06-leghe#0b919444,Leghe · privata,frase,Non sei in questa lega.,,
-06-leghe#17844e58,Leghe · privata,frase,Prima passa l’organizzazione della lega a un altro.,,
+06-leghe#7ac1d5c3,Leghe · privata,frase,"Prima di uscire, passa l’organizzazione della lega a un’altra persona.",,
 06-leghe#11aed0d2,Leghe · privata,frase,Questa persona non è nella lega.,,
 06-leghe#6e55ed2a,Leghe · privata,frase,Questa persona non è stata tolta.,,
 06-leghe#f2d73cee,Leghe · privata,frase,Nella lega c’è già qualcuno che si chiama {1}. Può rientrare quando quel nome torna libero.,,Lascia {1}: il programma ci mette un valore. {1} = m.nome
 06-leghe#0aa3fbd4,Leghe · privata,frase,Scegli un’altra persona della lega.,,
-06-leghe#8e3931b5,Leghe · privata,frase,{1} è già fatto: le iscrizioni restano chiuse.,,"Lascia {1}: il programma ci mette un valore. {1} = parolaGara(lega, true)"
+06-leghe#730be549,Leghe · privata,frase,{1} è già pronto: le iscrizioni restano chiuse.,,"Lascia {1}: il programma ci mette un valore. {1} = parolaGara(lega, true)"
 06-leghe#45eb7083,Leghe · privata,frase,Partita non trovata.,,
 06-leghe#511bbfce,Leghe · privata,frase,Si annullano solo le partite della lega in corso.,,
 06-leghe#895f1a79,Leghe · privata,frase,La lega è ancora in corso.,,
 06-leghe#a0fa8cd8,Leghe · privata,frase,Questa lega non ha né calendario né tabellone.,,
-06-leghe#8d4d0616,Leghe · privata,frase,{1} è già fatto.,,"Lascia {1}: il programma ci mette un valore. {1} = parolaGara(lega, true)"
+06-leghe#11549f9a,Leghe · privata,frase,{1} è già pronto.,,"Lascia {1}: il programma ci mette un valore. {1} = parolaGara(lega, true)"
 06-leghe#3773d3e7,Leghe · privata,frase,Servono almeno due persone nella lega.,,
-06-leghe#ddc08e69,Leghe · privata,frase,{1}: al massimo {2} persone. Togli qualcuno o crea un’altra lega.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = FORMULE[f].nome · {2} = max"
-06-leghe#9bc848e3,Leghe · privata,frase,Questa partita è già stata rigiocata: non si può rimettere.,,compare 2 volte
-06-leghe#7eae69d5,Leghe · privata,frase,Il vincitore ha già giocato la partita dopo: annulla prima quella.,,
+06-leghe#9587a8a2,Leghe · privata,frase,{1}: possono partecipare al massimo {2} persone. Togli qualcuno o crea un’altra lega.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = FORMULE[f].nome · {2} = max"
+06-leghe#2690193c,Leghe · privata,frase,Questa partita è già stata rigiocata: non si può ripristinare.,,compare 2 volte
+06-leghe#41bd9f1a,Leghe · privata,frase,Il vincitore ha già giocato la partita successiva: annulla prima quella.,,
 06-leghe#29a1a833,Leghe · privata,frase,Rapporto non valido.,,
 06-leghe#2cd39003,Leghe · pubblica,nome,Legno,,
 06-leghe#29374800,Leghe · pubblica,nome,Ferro,,

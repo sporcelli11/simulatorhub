@@ -39,7 +39,7 @@ export async function elencoOpinioni(c){
   ]);
   return json({
     giorni, numeri: tot.rows[0],
-    perGioco: perGioco.rows.map((r) => ({ gioco: r.game_id, nome: nome(r.game_id) || 'non detto', su: r.su, giu: r.giu })),
+    perGioco: perGioco.rows.map((r) => ({ gioco: r.game_id, nome: nome(r.game_id) || 'non indicato', su: r.su, giu: r.giu })),
     opinioni: righe.rows.slice(0, PER_PAGINA).map((r) => ({ id: Number(r.id), quando: r.created_at, gioco: r.game_id, nome: nome(r.game_id), voto: r.vote, computer: r.vs_computer, dispositivo: r.device, frase: r.message })),
     altre: righe.rows.length > PER_PAGINA,
   });

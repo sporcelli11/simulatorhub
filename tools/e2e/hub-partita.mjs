@@ -886,7 +886,7 @@ async function provaPosti(){
     const voce = await p.evaluate((q) => [...document.querySelectorAll(q)].every((e) => e.getAttribute('aria-label')), CONTI);
     check('B-13', 'posti compatti: i conti nascosti restano per la voce (aria-label)', voce);
     const toast = await p.evaluate(() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent : ''; });
-    check('B-13', 'posti compatti: la prima volta l’avviso «Tocca un nome…»', toast === 'Tocca un nome per vedere i conti di tutti.', toast);
+    check('B-13', 'posti compatti: la prima volta l’avviso «Tocca un nome…»', toast === 'Tocca un nome per vedere i punteggi di tutti.', toast);
     await p.locator('.tel-tavolo .bc-posto .chi').first().click();
     await p.waitForTimeout(150);
     const dopo = await conti(p, CONTI);
@@ -924,7 +924,7 @@ async function provaChiudi(){
     await p.waitForSelector('[data-act="chiudi-no"]', { timeout: 3000 });
     await p.waitForTimeout(400);
     const aperta = await p.evaluate(() => ({ momento: document.querySelector('.momento')?.textContent.trim(), btn: [...document.querySelectorAll('.barra-azioni .btn')].map((b) => b.textContent.trim()) }));
-    check('B-10', `${label}: il primo tocco apre la conferma`, /Chiudi la partita per tutti\?/.test(aperta.momento) && aperta.btn.join('|') === 'Chiudi|Continua', JSON.stringify(aperta));
+    check('B-10', `${label}: il primo tocco apre la conferma`, /Vuoi chiudere la partita per tutti\?/.test(aperta.momento) && aperta.btn.join('|') === 'Chiudi|Continua', JSON.stringify(aperta));
     check('B-10', `${label}: senza conferma non si manda nulla`, T.st.table.phase === 'partita' && T.st.view.phase === 'riepilogo', `${T.st.table.phase}/${T.st.view.phase}`);
     await shot(p, 'sette-e-mezzo-chiudi');
     await p.click('[data-act="chiudi-no"]');

@@ -282,7 +282,7 @@ export default {
   options: {
     punti: { default: 31, values: [21, 31, 41], advanced: false,
       label: 'Si gioca fino a', names: { 21: '21 punti', 31: '31 punti', 41: '41 punti' },
-      help: 'A 31 nessuno vince con una sola smazzata.' },
+      help: 'Se si gioca fino a 31, nessuno può vincere con una sola smazzata.' },
     accuse: { default: ACCUSE.obbligatorie, values: [ACCUSE.obbligatorie, ACCUSE.facoltative, ACCUSE.no], advanced: false,
       label: 'Le accuse',
       names: { [ACCUSE.obbligatorie]: 'Le segna il gioco', [ACCUSE.facoltative]: 'Le dichiari tu', [ACCUSE.no]: 'Senza accuse' },
@@ -296,11 +296,11 @@ export default {
       names: { [FUORI.no]: 'No', [FUORI.mano]: 'Sì, quando sei di mano' },
       help: 'Quando sei di mano puoi dire che hai già i punti per vincere (in 4, che li ha la tua coppia). Contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.' },
     manoPovera: { default: false, values: [false, true], advanced: true, when: { seats: [4] },
-      label: 'Si ridanno le carte se una mano non vale un punto?', names: { false: 'No (di solito)', true: 'Sì' },
+      label: 'Si ridanno le carte se una mano non vale un punto?', names: { false: 'No (regola più comune)', true: 'Sì' },
       help: 'Se qualcuno ha meno di un punto in mano (nessun asso e al massimo due carte fra tre, due e figure), le carte si rimescolano e lo stesso mazziere le ridà.' },
     cappotto: { default: false, values: [false, true], advanced: true,
-      label: 'Chi non fa punti perde le accuse?', names: { false: 'No (di solito)', true: 'Sì' },
-      help: 'Se una parte finisce la smazzata senza punti di carte, ha subito cappotto: non segna nemmeno le sue accuse.' },
+      label: 'Chi non fa punti perde le accuse?', names: { false: 'No (regola più comune)', true: 'Sì' },
+      help: 'Se una parte finisce la smazzata senza punti di carte, subisce il cappotto e non segna nemmeno le sue accuse.' },
   },
 
   setup({ seats, options, rng }){

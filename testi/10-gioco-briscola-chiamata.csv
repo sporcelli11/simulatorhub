@@ -10,7 +10,7 @@
 10-gioco-briscola-chiamata#a4018cde,Briscola chiamata · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-briscola-chiamata#49546b34,Briscola chiamata · regole del motore,errore,"Dopo il due si chiama ancora il due, con più punti.",,
 10-gioco-briscola-chiamata#03d10068,Briscola chiamata · regole del motore,errore,"Devi chiamare una carta più bassa dell’ultima, o passare.",,
-10-gioco-briscola-chiamata#011ffa37,Briscola chiamata · regole del motore,errore,Nell’asta chiami una carta o passi.,,
+10-gioco-briscola-chiamata#655e8eab,Briscola chiamata · regole del motore,errore,Nell’asta puoi chiamare una carta o passare.,,
 10-gioco-briscola-chiamata#5800b7ab,Briscola chiamata · regole del motore,errore,Scegli il seme di briscola.,,
 10-gioco-briscola-chiamata#448181c7,Briscola chiamata · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-briscola-chiamata#f4c4ee6e,Briscola chiamata · partita,etichetta,punto,,compare 2 volte
@@ -48,7 +48,7 @@
 10-gioco-briscola-chiamata#208c3cc1,Briscola chiamata · partita,titolo,Smazzata {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = s.deal · {2} = v.smazzate | titolo: al massimo 3 parole"
 10-gioco-briscola-chiamata#50544799,Briscola chiamata · partita,etichetta,{1} <small>sceglie la briscola</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-briscola-chiamata#79252805,Briscola chiamata · partita,etichetta,{1} <small>chiama o passa</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-briscola-chiamata#429e86f7,Briscola chiamata · partita,etichetta,{1} di partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.totali[io]) | compare 2 volte
+10-gioco-briscola-chiamata#0885644d,Briscola chiamata · partita,etichetta,{1} nella partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.totali[io]) | compare 2 volte
 10-gioco-briscola-chiamata#4ac9ef7f,Briscola chiamata · partita,etichetta,Mazziere,,compare 2 volte
 10-gioco-briscola-chiamata#b44892b7,Briscola chiamata · partita,etichetta,Tu,,
 10-gioco-briscola-chiamata#f7678785,Briscola chiamata · partita,titolo,Da solo,,titolo: al massimo 3 parole
@@ -58,9 +58,9 @@
 10-gioco-briscola-chiamata#535eca3b,Briscola chiamata · partita,voce per lettore di schermo,Chiama il due a {1} punti,,"Lascia {1}: il programma ci mette un valore. {1} = a.punti | si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola-chiamata#ceacc041,Briscola chiamata · partita,pulsante,Due a {1},,Lascia {1}: il programma ci mette un valore. {1} = a.punti | pulsante: al massimo 2 parole
 10-gioco-briscola-chiamata#822820e7,Briscola chiamata · partita,voce per lettore di schermo,Chiamate,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-briscola-chiamata#8d0871d8,Briscola chiamata · partita,frase,Tocca a te: alzi i punti o passi,,
-10-gioco-briscola-chiamata#2186c98f,Briscola chiamata · partita,frase,Tocca a te: chiami o passi,,
+10-gioco-briscola-chiamata#86088b00,Briscola chiamata · partita,frase,Tocca a te: alza i punti o passa,,
+10-gioco-briscola-chiamata#83ca4e01,Briscola chiamata · partita,frase,Tocca a te: chiama o passa,,
 10-gioco-briscola-chiamata#4ed4ec51,Briscola chiamata · partita,etichetta,Tocca di nuovo,,
-10-gioco-briscola-chiamata#d1f9f85b,Briscola chiamata · partita,titolo,Pari: {1},,Lascia {1}: il programma ci mette un valore. {1} = primi.map(esc).join(' e ') | titolo: al massimo 3 parole
+10-gioco-briscola-chiamata#591be8f6,Briscola chiamata · partita,titolo,Parità: {1},,Lascia {1}: il programma ci mette un valore. {1} = primi.map(esc).join(' e ') | titolo: al massimo 3 parole
 10-gioco-briscola-chiamata#4cd5624d,Briscola chiamata · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-briscola-chiamata#cb8371ec,Briscola chiamata · partita,etichetta,Ultima smazzata,,

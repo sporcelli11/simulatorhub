@@ -145,7 +145,7 @@ public class MainActivity extends Activity {
     String ipTel = Specchio.indirizzoLocale();
     if (ipTel == null) { avviso("Collega il telefono al Wi‑Fi di casa, lo stesso della TV."); return; }
     int porta;
-    try { porta = specchio.accendi(); } catch (java.io.IOException e) { avviso("Il telefono non riesce a parlare con la TV. Riprova."); return; }
+    try { porta = specchio.accendi(); } catch (java.io.IOException e) { avviso("Il telefono non riesce a collegarsi alla TV. Riprova."); return; }
     String pagina = "http://" + ipTel + ":" + porta + "/";
     tavoloTv.apri(tavolo);
     stato("apre");

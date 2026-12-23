@@ -1,8 +1,8 @@
 ﻿id,dove,tipo,testo,nuovo,note
 35-prova-cucu#3541d2e6,Giro di prova · Cucù,frase,"Hai una carta sola e gli altri non la vedono. Il re è la più alta, l’asso la più bassa.",,
-35-prova-cucu#675632f9,Giro di prova · Cucù,frase,è basso: tocca «Cambio». Dai la carta a {1} e prendi la sua.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.next)"
+35-prova-cucu#0f6b39ab,Giro di prova · Cucù,frase,è basso: tocca «Cambio». Dai la tua carta a {1} e prendi la sua.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, st.view.next)"
 35-prova-cucu#cc1310a0,Giro di prova · Cucù,frase,è alto: tocca «Sto» e lo tieni.,,
-35-prova-cucu#c6dbaabb,Giro di prova · Cucù,frase,"Gli altri tengono la carta o la scambiano con chi viene dopo. Il re e il cavallo stanno scoperti: il re blocca lo scambio, il cavallo lo fa passare al giocatore dopo.",,
+35-prova-cucu#15f5c073,Giro di prova · Cucù,frase,"Gli altri tengono la carta o la scambiano con chi viene dopo di loro. Il re e il cavallo restano scoperti: il re blocca lo scambio, il cavallo lo fa passare al giocatore successivo.",,
 35-prova-cucu#b71a2c6e,Giro di prova · Cucù,frase,Si scoprono le carte.,,
 35-prova-cucu#39172031,Giro di prova · Cucù,frase,Carte scoperte. La più bassa è di {1}: {2} una vita.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = chi.join(' e ') · {2} = chi.includes('tu') && chi.length === 1 ? 'perdi' : chi.length > 1 ? '…"
 35-prova-cucu#3f12603c,Giro di prova · Cucù,frase,Chi resta senza vite esce. Vince l’ultimo rimasto.,,

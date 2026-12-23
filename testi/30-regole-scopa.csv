@@ -27,9 +27,9 @@
 30-regole-scopa#531e65c8,Regole · Scopa,regola,Con l’ultima carta della smazzata non si fa scopa.,,regola: circa 20 parole al massimo
 30-regole-scopa#31111644,Regole · Scopa,regola,"Alla fine, le carte rimaste in tavola vanno a chi ha preso per ultimo.",,regola: circa 20 parole al massimo
 30-regole-scopa#b6213418,Regole · Scopa,titolo di regola,Punti e fine,,titolo: da 1 a 3 parole
-30-regole-scopa#1bf6ccb0,Regole · Scopa,regola,"A fine smazzata valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In parità quel punto non va a nessuno.",,regola: circa 20 parole al massimo
+30-regole-scopa#4f478784,Regole · Scopa,regola,"A fine smazzata valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In caso di parità il punto non va a nessuno.",,regola: circa 20 parole al massimo
 30-regole-scopa#195f1932,Regole · Scopa,regola,Ogni scopa vale 1 punto in più.,,regola: circa 20 parole al massimo
-30-regole-scopa#a5ccd945,Regole · Scopa,regola,"Vince chi arriva a 11 con più punti degli altri. Se si è pari, si gioca un’altra smazzata.",,regola: circa 20 parole al massimo
+30-regole-scopa#a9b0efcf,Regole · Scopa,regola,Vince chi arriva a 11 con più punti degli altri. In caso di parità si gioca un’altra smazzata.,,regola: circa 20 parole al massimo
 30-regole-scopa#5f1daf03,Regole · Scopa,regola,"Per prendere, le carte dall’asso (1) al 7 valgono il loro numero, il fante 8, il cavallo 9, il re 10.",,regola: circa 20 parole al massimo
 30-regole-scopa#312be91a,Regole · Scopa,parola del gioco,Settebello,,
 30-regole-scopa#8e29138b,Regole · Scopa,parola del gioco,il sette di denari: vale 1 punto da solo.,,
@@ -37,4 +37,4 @@
 30-regole-scopa#e3698ac9,Regole · Scopa,parola del gioco,"il punto di chi ha le carte migliori, una per seme; contano soprattutto i sette.",,
 30-regole-scopa#d8801761,Regole · Scopa,parola del gioco,prendere tutte le carte in tavola.,,
 30-regole-scopa#b05b4e3b,Regole · Scopa,parola del gioco,"Re bello, napola",,
-30-regole-scopa#f01fc9d6,Regole · Scopa,parola del gioco,punti in più che si possono scegliere prima del via.,,
+30-regole-scopa#5f255d37,Regole · Scopa,parola del gioco,punti aggiuntivi che si possono attivare prima di cominciare la partita.,,

@@ -103,7 +103,7 @@ test('briscola: partite di una smazzata complete, 120 punti distribuiti, risulta
 });
 
 // Con una smazzata e, in 3, «Pari tra i primi»: se i primi sono pari è patta (in 3 anche sotto 60), il titolo dice i loro punti.
-test('briscola: il titolo della patta dice i punti dei primi («Patta: 50 pari» in 3, «Patta: 60 pari» in 2 e in 4)', () => {
+test('briscola: il titolo della patta dice i punti dei primi («Parità: 50 punti a testa» in 3, «Parità: 60 punti a testa» in 2 e in 4)', () => {
   const nomi = ['Anna', 'Bruno', 'Carla', 'Dario'];
   const fine = (n, won) => {
     const m = createMatch(briscola, { seats: n, seed: SEED, options: { partita: 1, primiPari: 'pari' } });
@@ -116,15 +116,15 @@ test('briscola: il titolo della patta dice i punti dei primi («Patta: 50 pari»
   const zero = (tolto) => deck40().filter((c) => c !== tolto && !cardPoints(c));
   // in 3: 50, 50 e 20 (il due di coppe è fuori)
   const tre = fine(3, [['D1', 'C1', 'S1', 'B1', 'D10', 'D8'], ['D3', 'C3', 'S3', 'B3', 'C10', 'S10', 'C8'], ['B10', 'D9', 'C9', 'S9', 'B9', 'S8', 'B8', ...zero('C2')]]);
-  assert.deepEqual(tre.r, { points: [50, 50, 20], winners: [0, 1], draw: true }, 'con «Pari tra i primi» i primi pari vincono insieme');
-  assert.deepEqual(tre.titoli, Array(4).fill('Patta: 50 pari'), 'in 3 i primi sono pari a 50, non a 60');
+  assert.deepEqual(tre.r, { points: [50, 50, 20], winners: [0, 1], draw: true }, 'con «La smazzata va a tutti i primi» i primi pari vincono insieme');
+  assert.deepEqual(tre.titoli, Array(4).fill('Parità: 50 punti a testa'), 'in 3 i primi sono pari a 50, non a 60');
   // in 2 e in 4: 60 a 60
   const meta = ['D1', 'C1', 'S1', 'B1', 'D3', 'D10', 'D8'];
   const resto = deck40().filter((c) => !meta.includes(c));
   for (const n of [2, 4]){
     const f = fine(n, [meta, resto]);
     assert.deepEqual(f.r, { points: [60, 60], winners: [], draw: true });
-    assert.deepEqual(f.titoli, Array(n + 1).fill('Patta: 60 pari'));
+    assert.deepEqual(f.titoli, Array(n + 1).fill('Parità: 60 punti a testa'));
   }
 });
 
@@ -490,11 +490,11 @@ test('briscola: con 60 pari la smazzata non va a nessuno; con una smazzata sola 
   assert.deepEqual(briscola.status(fine).result, { points: [2, 1], winners: [0], draw: false, deals: 1, smazzate: [2, 1] });
 });
 
-test('briscola in tre, primi pari: «Si gioca un’altra smazzata» (di base) o «Pari tra i primi»', () => {
+test('briscola in tre, primi pari: «Si gioca un’altra smazzata» (di base) o «La smazzata va a tutti i primi»', () => {
   const o = briscola.options.primiPari;
   assert.equal(o.default, 'spareggio');
   assert.deepEqual(o.when, { seats: [3] });
-  assert.deepEqual(o.names, { spareggio: 'Si gioca un’altra smazzata', pari: 'Pari tra i primi' });
+  assert.deepEqual(o.names, { spareggio: 'Si gioca un’altra smazzata', pari: 'La smazzata va a tutti i primi' });
   const pari = (options, extra) => giocaUltima(ultimaPresa(3, options, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6'], extra));
   // spareggio, una smazzata: nessuno la vince, se ne gioca un'altra tra tutti e tre; vince chi vince quella
   let s = pari({ partita: 1 });
@@ -569,11 +569,11 @@ test('briscola, interfaccia con più smazzate: riepilogo fra le smazzate (a chi 
   assert.match(ui.avanza(st(s, null)).join(''), /al meglio di 3/);
   // 60 pari in 2; primi pari in 3, con lo spareggio e con «Pari tra i primi»
   s = giocaUltima(ultimaPresa(2, {}, [META60, ALTRI60], ['D4', 'D5']));
-  assert.match(ui.table(st(s, null)), /60 pari: la smazzata non va a nessuno\./);
+  assert.match(ui.table(st(s, null)), /60 a 60: la smazzata non va a nessuno\./);
   s = giocaUltima(ultimaPresa(3, {}, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6']));
-  assert.match(ui.table(st(s, null)), /Primi pari: si gioca un’altra smazzata\./);
+  assert.match(ui.table(st(s, null)), /Primi a pari punti: si gioca un’altra smazzata\./);
   s = giocaUltima(ultimaPresa(3, { primiPari: 'pari' }, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6']));
-  assert.match(ui.table(st(s, null)), /Primi pari: la smazzata va ad Anna e Bruno\./);
+  assert.match(ui.table(st(s, null)), /Primi a pari punti: la smazzata va ad Anna e Bruno\./);
   // fine: la classifica dice le smazzate vinte
   s = giocaUltima(ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5'], { vinte: [1, 1] }));
   const fine = ui.result(st(s, 0));
@@ -582,7 +582,7 @@ test('briscola, interfaccia con più smazzate: riepilogo fra le smazzate (a chi 
   assert.match(fine, /aria-label="[^"]*Bruno[^"]*: 1 smazzata"/);
   assert.match(fine, /Ultima smazzata/);
   s = giocaUltima(ultimaPresa(3, { primiPari: 'pari' }, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6'], { vinte: [1, 1, 0] }));
-  assert.match(ui.result(st(s, 2)), /<h2 class="fine-titolo">Patta: 2 smazzate a testa<\/h2>/);
+  assert.match(ui.result(st(s, 2)), /<h2 class="fine-titolo">Parità: 2 smazzate a testa<\/h2>/);
 });
 
 test('briscola: una partita salvata prima delle smazzate (senza vinte né dealNo) si chiude come allora, senza errori', () => {
@@ -709,12 +709,12 @@ test('briscola regia: a fine smazzata, se la partita va avanti, «Smazzata ad An
   const vinta = giocaUltima(ultimaPresa(2, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5']));
   for (const seat of [null, 0, 1]) assert.deepEqual(segni(ui.table(stRegia(vinta, seat))), [{ k: 'scena-briscola-smazzata-1', livello: '3', titolo: 'Smazzata ad Anna' }], 'il nome, anche sul telefono di Anna');
   const pari = giocaUltima(ultimaPresa(2, {}, [META60, ALTRI60], ['D4', 'D5']));
-  assert.deepEqual(segni(ui.table(stRegia(pari))), [{ k: 'scena-briscola-smazzata-1', livello: '2', titolo: '60 pari' }]);
+  assert.deepEqual(segni(ui.table(stRegia(pari))), [{ k: 'scena-briscola-smazzata-1', livello: '2', titolo: 'Parità a 60' }]);
   // in tre i primi pari: con lo spareggio e con «Pari tra i primi»
   for (const primiPari of ['spareggio', 'pari']){
     const tre = giocaUltima(ultimaPresa(3, { primiPari }, PARI3.map((w) => w.slice()), ['D4', 'D5', 'D6']));
     assert.equal(tre.phase, 'smazzata');
-    assert.deepEqual(segni(ui.table(stRegia(tre))).map((x) => [x.livello, x.titolo]), [['2', '50 pari']]);
+    assert.deepEqual(segni(ui.table(stRegia(tre))).map((x) => [x.livello, x.titolo]), [['2', 'Parità a 50']]);
   }
   // in quattro la coppia
   const quattro = giocaUltima(ultimaPresa(4, {}, [[...META60, 'C3'], ALTRI60.filter((c) => c !== 'C3')], ['D4', 'D5', 'D6', 'D7']));

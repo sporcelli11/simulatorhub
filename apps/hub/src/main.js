@@ -400,7 +400,7 @@ let lasciatoVisto = null;
 function segnaLasciato(st){
   const l = st.table?.lasciato;
   const chiave = l ? `${st.table.code}.${l.n}` : '';
-  if (l && chiave !== lasciatoVisto && lasciatoVisto !== null && !leaving) avviso(`${l.nome} ha lasciato: ${l.interrotta ? 'partita finita' : 'gioca il computer'}.`);
+  if (l && chiave !== lasciatoVisto && lasciatoVisto !== null && !leaving) avviso(`${l.nome} ha lasciato il tavolo: ${l.interrotta ? 'la partita è finita' : 'gioca il computer'}.`);
   lasciatoVisto = chiave;
 }
 setInterval(() => {
@@ -466,7 +466,7 @@ function follow(st){
  *  o con un errore (onError, CODICI_COLLEGA). Chi non è capotavola non può: lo si dice e basta. */
 function collegaInAttesa(st){
   if (!collega || collega.mandato || !st.me || route().code !== collega.code) return;
-  if (!st.me.capo){ const attesa = collega.attesa; collega = null; if (attesa){ tvInAttesa(null); return; } return mostraErrore('Solo chi ha aperto il tavolo collega la TV.'); }
+  if (!st.me.capo){ const attesa = collega.attesa; collega = null; if (attesa){ tvInAttesa(null); return; } return mostraErrore('Solo chi ha aperto il tavolo può collegare la TV.'); }
   collega.mandato = true;
   tvInAttesa(null);
   collegaTv((m) => conn?.send(m), collega.schermo);
@@ -488,7 +488,7 @@ function collegaHTML(schermo){
   }
   // nessun tavolo aperto (22/12): la TV aspetta e il telefono sceglie il gioco; il tavolo che apre va sulla TV da solo
   tvInAttesa(schermo);
-  setTimeout(() => { go('#/gioca'); avviso('Scegli il gioco: il tavolo va sulla TV'); });
+  setTimeout(() => { go('#/gioca'); avviso('Scegli il gioco: il tavolo comparirà sulla TV'); });
   return `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Un momento…</p></div>`;
 }
 /** Il codice della TV inquadrata prima di aprire un tavolo: vale 10 minuti come il codice (VITA_CODICE_MS) e resta
@@ -528,7 +528,7 @@ function richiestaCapo(st){
   // una conferma prima di una cosa che non si annulla (scrittura-desco): la domanda con il verbo, le conseguenze, il
   // pulsante con lo stesso verbo e «Annulla» (che dice no al telefono nuovo)
   const altro = x.nome && x.nome.toLowerCase() !== m.name.toLowerCase() ? [`Sul telefono nuovo c’è scritto ${x.nome}.`] : [];
-  chiediConferma({ titolo: `Passi il posto di ${m.name} al telefono nuovo?`, testo: [...altro, `Le carte di ${m.name} passano al telefono nuovo. Da quello vecchio non entri più al tavolo.`],
+  chiediConferma({ titolo: `Vuoi passare il posto di ${m.name} al telefono nuovo?`, testo: [...altro, `Le carte di ${m.name} passano al telefono nuovo. Con quello vecchio non potrai più entrare al tavolo.`],
     si: 'Passa il posto', no: 'Annulla', tag: chiesta,
     onSi: () => conn?.send({ t: 'conferma-posto', id: x.id, si: true }),
     onNo: () => conn?.send({ t: 'conferma-posto', id: x.id, si: false }) });
@@ -588,7 +588,7 @@ function enter(r){
     // niente rete e niente ricordi: il tavolo del giro di prova non è un tavolo vero
     conn = connettiProva({ games: GAMES, gioco: r.prova, prova: PROVE[r.prova], ui: UI[r.prova], nome: savedName() || 'Tu', animale: savedAnimale(), titolo: gameInfo(r.prova)?.name,
       onState: (st, o) => { if (o?.daCapo){ coda.svuota(); gesti.azzera(); sel = null; azzeraScene(); azzeraVoce(); } follow(st); },
-      onError: (e) => { gesti.errore(); turno.giocata(false); mostraErrore(e.msg || 'Ora non si può.'); },
+      onError: (e) => { gesti.errore(); turno.giocata(false); mostraErrore(e.msg || 'Non puoi farlo in questo momento.'); },
       esci: () => go(`#/gioco/${r.prova}`), gioca: () => { go(`#/gioco/${r.prova}`); setTimeout(() => scegliModo(r.prova, { scheda: true })); } });
     return render();
   }
@@ -609,7 +609,7 @@ function enter(r){
       if (['codice', 'posto'].includes(e.code) && !shown?.me) riprendo = null;   // il posto non si riprende (backlog 11)
       gesti.errore();   // una carta lasciata dal dito che aspettava il tavolo torna in mano
       turno.giocata(false);   // e se toccava a te, il titolo lo dice di nuovo
-      mostraErrore(e.msg || 'Ora non si può.');
+      mostraErrore(e.msg || 'Non puoi farlo in questo momento.');
     },
     // 'assente' arriva solo dopo un 404 vero del tavolo (net.js); gli altri stati senza collegamento hanno una barra
     // (e il titolo torna «Desco»: niente «Tocca a te» per un tavolo che non c'è più)
@@ -665,7 +665,7 @@ function renderPhone(r, st){
       return paint(savedName() || attesa || postiDaRiprendere(st).length ? 'iniziata' : 'fermo:iniziata', iniziataHTML(r, st, g, { bars, nome: savedName(), attesa }));
     }
     // con il nome ricordato ci si siede da soli (il saluto parte con il collegamento): niente modulo che lampeggia (S16)
-    if (savedName() && !nomeRifiutato) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Ti siedi al tavolo ${codiceInFrase(r.code)} come <b>${savedName().replace(/[<>&]/g, '')}</b>…</p></div>`);
+    if (savedName() && !nomeRifiutato) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Stai entrando al tavolo ${codiceInFrase(r.code)} come <b>${savedName().replace(/[<>&]/g, '')}</b>…</p></div>`);
     return paint('fermo:nome', nomeHTML(r, st, intent ? gameInfo(intent.game) : g, { bars, apre: !!intent, error: lastError, animale: savedAnimale(), colore: savedColore() }));
   }
   // arrivato a partita finita (server nuovo): è al tavolo ma senza posto fino alla prossima partita
@@ -710,11 +710,11 @@ function chiediUscita(){
   if (r.page !== 'telefono' || !st?.me){ conn?.close(); return go('#/'); }
   if (tavoloVuoto(st)) return lascia(catalogo(r.code));
   if (st.table.phase === 'partita' && st.me.seat != null){
-    return chiediConferma({ titolo: 'Esci dalla partita?', testo: `Il posto resta tuo. Quando tocca a te, gli altri ti aspettano. Rientri con il codice ${r.code} o dalla pagina d’inizio.`,
+    return chiediConferma({ titolo: 'Vuoi uscire dalla partita?', testo: `Il posto resta tuo. Quando tocca a te, gli altri ti aspettano. Puoi rientrare con il codice ${r.code} o dalla pagina d’inizio.`,
       si: 'Esci', no: 'Resta', onSi: () => go('#/') });
   }
   const next = st.me.capo ? altroCapo(st) : null;
-  chiediConferma({ titolo: 'Lasci il tavolo?', testo: [`Puoi tornare alla partita con il codice ${r.code}.`, ...(next ? [`${next.name} prende il posto del capotavola.`] : [])],
+  chiediConferma({ titolo: 'Vuoi lasciare il tavolo?', testo: [`Puoi tornare alla partita con il codice ${r.code}.`, ...(next ? [`${next.name} prende il posto del capotavola.`] : [])],
     si: 'Lascia', no: 'Resta', onSi: lascia });
 }
 /** «Lascia la partita»: si esce davvero. Dove c'è il computer e resta un'altra persona, il computer gioca al posto di
@@ -723,7 +723,7 @@ function chiediLascia(){
   const st = shown, r = route();
   if (r.page !== 'telefono' || !st?.me || st.table.phase !== 'partita' || st.me.seat == null) return chiediUscita();
   const continua = continuaSenza(st);
-  chiediConferma({ titolo: 'Lasci la partita?', testo: continua ? 'Se lasci la partita, il computer gioca al posto tuo fino alla fine. Non puoi rientrare e non prendi punti.' : 'La partita finisce per tutti.',
+  chiediConferma({ titolo: 'Vuoi lasciare la partita?', testo: continua ? 'Se lasci la partita, il computer giocherà al posto tuo fino alla fine. Non potrai rientrare e non prenderai punti.' : 'La partita finisce per tutti.',
     si: 'Lascia', no: 'Resta', onSi: () => lascia('#/', { messaggio: 'lascia' }) });
 }
 /** Lascia il posto: «esci» al tavolo, posto e tavolo dimenticati; quando il tavolo conferma (follow) si va a dove.
@@ -775,9 +775,9 @@ const continuaSenza = (st) => !!GAMES[st.table.game]?.bot && st.table.members.so
 function domandaUscitaConto(){
   const [code] = mieiTavoli(), st = guardia.stato();
   if (!code) return null;
-  const testo = st ? (continuaSenza(st) ? 'Lasci anche la partita: il computer gioca al posto tuo fino alla fine e non puoi rientrare.' : 'Lasci anche la partita, che finisce per tutti.')
-    : 'Lasci anche il tavolo dove sei seduto.';
-  return { titolo: 'Esci dall’account?', testo };
+  const testo = st ? (continuaSenza(st) ? 'Se esci, lasci anche la partita: il computer giocherà al posto tuo fino alla fine e non potrai rientrare.' : 'Se esci, lasci anche la partita, che finisce per tutti.')
+    : 'Se esci, lasci anche il tavolo a cui stai giocando.';
+  return { titolo: 'Vuoi uscire dall’account?', testo };
 }
 /** Uscito dall'account: il telefono lascia i suoi tavoli e non li propone più. */
 function lasciaTavoli(){
@@ -1032,12 +1032,12 @@ document.addEventListener('click', (e) => {
     case 'tv-salotto':
       // dal foglio «La TV»: il tavolo torna al salotto (la TV rimostra il QR); in partita è un'interruzione
       if (shown?.table.phase !== 'partita') return conn?.send({ t: 'salotto' });
-      return chiediConferma({ titolo: 'Interrompi la partita?', testo: testoInterrompi(shown),
-        si: 'Interrompi', no: 'Continua', onSi: () => conn?.send({ t: 'salotto' }) });
+      return chiediConferma({ titolo: 'Vuoi interrompere la partita?', testo: testoInterrompi(shown),
+        si: 'Interrompi', no: 'Continua a giocare', onSi: () => conn?.send({ t: 'salotto' }) });
     case 'interrompi':
       // in una partita di lega (il gioco conta, la lega non è finita) la riga dice che resta scritto (leghe.js)
-      return chiediConferma({ titolo: 'Interrompi la partita?', testo: testoInterrompi(shown),
-        si: 'Interrompi', no: 'Continua', onSi: () => conn?.send({ t: 'salotto' }) });
+      return chiediConferma({ titolo: 'Vuoi interrompere la partita?', testo: testoInterrompi(shown),
+        si: 'Interrompi', no: 'Continua a giocare', onSi: () => conn?.send({ t: 'salotto' }) });
   }
   if (!conn) return;
   if (act === 'gioco'){
@@ -1150,7 +1150,7 @@ document.addEventListener('submit', (e) => {
     // G26: il capotavola scrive il codice della TV (abbina.js); la risposta arriva dal tavolo (collegaInAttesa)
     const schermo = f.elements.schermo.value.trim().toUpperCase();
     if (!CODICE_TV_RE.test(schermo)) return err('Il codice della TV ha 4 lettere.');
-    if (!conn || !shown?.me?.capo) return err('Solo chi ha aperto il tavolo collega la TV.');
+    if (!conn || !shown?.me?.capo) return err('Solo chi ha aperto il tavolo può collegare la TV.');
     chiudiPiano(f.closest('dialog'));
     collega = { schermo, code: route().code, mandato: false };
     return collegaInAttesa(shown);

@@ -160,20 +160,20 @@ export default {
   players: { min: 2, max: 8 },
   options: {
     traguardo: { default: 10000, values: [5000, 10000], label: 'A quanti punti si arriva?', regola: false, advanced: false,
-      names: { 5000: '5000', 10000: '10 000 (di solito)' },
+      names: { 5000: '5000', 10000: '10 000 (il più comune)' },
       help: 'Vince chi arriva per primo a questi punti. Con 5000 la partita dura la metà.' },
     combinazioni: { default: 'base', values: ['base', 'ricche'], label: 'Quali combinazioni fanno punti?', advanced: false,
-      names: { base: 'Solo 1, 5 e tris (di solito)', ricche: 'Anche scala, tre coppie e quattro uguali' },
+      names: { base: 'Solo 1, 5 e tris (regola più comune)', ricche: 'Anche scala, tre coppie e quattro uguali' },
       help: 'Di solito ogni 1 vale 100 punti e ogni 5 ne vale 50. Tre dadi uguali valgono 100 volte il numero (tre 1 valgono 1.000). La scala da 1 a 6 e le tre coppie valgono 1.500. Quattro dadi uguali valgono il doppio del tris, cinque il quadruplo e sei otto volte il tris.' },
     entrata: { default: 0, values: [0, 500, 1000], label: 'Quanti punti servono per entrare?', advanced: true,
-      names: { 0: 'Nessuno (di solito)', 500: '500', 1000: '1000' },
-      help: 'Per segnare i primi punti devi arrivare a questi punti in un solo turno. Finché non ci riesci, dopo aver messo da parte i dadi puoi solo rilanciare.' },
-    minimo: { default: 0, values: [0, 350], label: 'Punti minimi in ogni turno?', advanced: true,
-      names: { 0: 'Nessuno (di solito)', 350: '350' },
-      help: 'Per fermarti e segnare devi avere almeno questi punti nel turno, ogni volta. Finché non ci arrivi, puoi solo rilanciare.' },
-    ultimoGiro: { default: 'si', values: ['si', 'no'], label: 'Ultimo turno per gli altri?', advanced: true,
-      names: { si: 'Sì: un turno a testa per superarlo (di solito)', no: 'No: vince il primo che arriva' },
-      help: 'Quando uno arriva ai punti della partita, gli altri fanno ancora un turno a testa. Poi vince chi ha più punti.' },
+      names: { 0: 'Nessuno (regola più comune)', 500: '500', 1000: '1000' },
+      help: 'Per segnare i primi punti devi raggiungere questo punteggio in un solo turno. Finché non ci riesci, dopo aver messo da parte i dadi puoi solo rilanciare.' },
+    minimo: { default: 0, values: [0, 350], label: 'C’è un minimo di punti per ogni turno?', advanced: true,
+      names: { 0: 'Nessuno (regola più comune)', 350: '350' },
+      help: 'Per fermarti e segnare devi avere almeno questo punteggio in ogni turno. Finché non ci arrivi, puoi solo rilanciare.' },
+    ultimoGiro: { default: 'si', values: ['si', 'no'], label: 'Gli altri hanno un ultimo turno?', advanced: true,
+      names: { si: 'Sì: un turno a testa per superarlo (regola più comune)', no: 'No: vince il primo che arriva' },
+      help: 'Quando un giocatore raggiunge il traguardo, gli altri fanno ancora un turno a testa. Poi vince chi ha più punti.' },
   },
 
   setup({ seats, options, rng }){
@@ -197,9 +197,9 @@ export default {
     if (state.phase === 'over') throw new RuleError('La partita è finita.', 'finita');
     if (state.turn !== seat) throw new RuleError('Non è il tuo turno.', 'turno');
     const tipo = action?.type;
-    if (tipo !== 'lancia' && tipo !== 'tieni' && tipo !== 'fermati') throw new RuleError('Questa mossa non c’è nel gioco.');
-    if (tipo === 'lancia' && Object.keys(action).length !== 1) throw new RuleError('Questa mossa non c’è nel gioco.');
-    if (tipo === 'fermati' && Object.keys(action).length !== 1) throw new RuleError('Questa mossa non c’è nel gioco.');
+    if (tipo !== 'lancia' && tipo !== 'tieni' && tipo !== 'fermati') throw new RuleError('Questa mossa non esiste nel Diecimila.');
+    if (tipo === 'lancia' && Object.keys(action).length !== 1) throw new RuleError('Questa mossa non esiste nel Diecimila.');
+    if (tipo === 'fermati' && Object.keys(action).length !== 1) throw new RuleError('Questa mossa non esiste nel Diecimila.');
     if (tipo === 'lancia' && state.phase === 'tieni') throw new RuleError('Prima metti da parte almeno un dado che fa punti.');
     if (tipo === 'tieni' && state.phase !== 'tieni') throw new RuleError(state.phase === 'lancio' ? 'Prima lancia i dadi.' : 'Hai già messo da parte i dadi: rilancia o fermati.');
     if (tipo === 'fermati' && state.phase !== 'scelta') throw new RuleError(state.phase === 'lancio' ? 'Prima lancia i dadi.' : 'Prima metti da parte almeno un dado che fa punti.');

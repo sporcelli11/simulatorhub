@@ -57,7 +57,7 @@ function statoTavolo(id, rules, n){
   const ok = rules.players.allowed || Array.from({ length: max - rules.players.min + 1 }, (_, i) => rules.players.min + i);
   const k = ok.find((x) => x > n) - n;
   const pc = GAMES[id]?.bot ? `<span class="tv-etichetta">${ICON.bot}<span>o il computer</span></span>` : '';
-  return `<p class="tv-stato-tavolo tv-manca">${n ? '' : soloVoce('Ancora nessuno al tavolo.')}<span class="tv-liberi" aria-hidden="true">${Array.from({ length: k }, libero).join('')}</span><span>${t}</span>${pc}</p>`;
+  return `<p class="tv-stato-tavolo tv-manca">${n ? '' : soloVoce('Al tavolo non c’è ancora nessuno.')}<span class="tv-liberi" aria-hidden="true">${Array.from({ length: k }, libero).join('')}</span><span>${t}</span>${pc}</p>`;
 }
 
 /** La lega per cui gioca il tavolo: la coppa e il nome; «Non conta» se il gioco scelto non vale per la lega. */

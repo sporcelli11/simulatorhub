@@ -92,9 +92,9 @@ test('traguardi: ognuno con la sua icona anche prima di prenderlo, e un foglio c
   assert.equal((pagina.match(/data-act="traguardo"/g) || []).length, TRAGUARDI.length);
   const da = traguardoHTML('partite-10', vuoto);
   assert.match(da, /<h2 id="foglio-traguardo-titolo">10 partite<\/h2><p class="traguardo-stato">4 di 10<\/p>/);
-  assert.match(da, /<dt>Come si prende<\/dt><dd>Finisci 10 partite\.<\/dd>/);
+  assert.match(da, /<dt>Come si raggiunge<\/dt><dd>Finisci 10 partite\.<\/dd>/);
   assert.match(da, /<dt>Rarità<\/dt><dd>Comune<\/dd>/);
   assert.match(da, /<dt>Vale<\/dt><dd>100 punti<\/dd>/);
-  assert.match(traguardoHTML('prima-partita', vuoto), /class="traguardo-stato">Preso</);
+  assert.match(traguardoHTML('prima-partita', vuoto), /class="traguardo-stato">Raggiunto</);
   assert.equal(traguardoHTML('non-esiste', vuoto), '');
 });

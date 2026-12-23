@@ -77,3 +77,22 @@ sicurezza e privacy) scivolano nel burocratico: il tetto di lunghezza conta più
 - **Interfaccia**: resta com'è nella skill `scrittura-desco` (tu, imperativo, verbo nel pulsante).
 - La lista delle parole «da evitare» della skill è un'indicazione, non un divieto: «distribuire», «avversario»,
   «ciascuno» sono italiano normale.
+
+## Revisione del 23/12/2026 (G36)
+
+Sergio: i testi «non sembrano scritti da un madrelingua». Letti 8.598 testi della versione 883f6dd3, 804 corretti.
+Le pagine di Treccani, Designers Italia e Microsoft non si aprivano dalla sessione: lette negli estratti della ricerca
+web e nelle citazioni qui sopra, non per intero.
+
+- **Treccani, «chiudere»** (https://www.treccani.it/vocabolario/chiudere/): «questa porta non chiude» è attestato (non
+  combacia). In «Cancello che non chiude» stona l'articolo mancante; la forma comune è «Il cancello non si chiude».
+- **Treccani, «Ellissi», «Enunciati ellittici», «Lingua dei giornali»**: lo stile senza verbo è dei titoli. Va bene in
+  un'etichetta, non in un'istruzione, in un errore o in una domanda.
+- **Accademia della Crusca**, consulenza linguistica: usi del pronome «si» (n. 173), accordo (127), punteggiatura (143),
+  due punti (246), virgola prima di «e» (148), «a me mi» (61): la ripetizione del pronome («le email le manda…») è del
+  parlato e negli scritti brevi si evita.
+- **Designers Italia, Microtesti**: conferme «Vuoi + verbo», pulsante con lo stesso verbo, errore = problema + rimedio.
+
+**Da dove venivano i difetti**: la skill vietava «successivo», «precedente», «ottenere», «raggiungere», «in caso di» e il
+futuro, dava come modello «Lasci la partita?» e metteva tetti rigidi di parole. Sono nati così «la domanda dopo», «la
+password di adesso», «Il file non arriva», «Qui o lontani». I divieti sono tolti.

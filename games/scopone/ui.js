@@ -71,7 +71,7 @@ function summaryHTML(st, { title = true } = {}){
   ].join('');
   const rest = s.rest ? `<p class="sn-nota">${s.rest.cards.length === 1 ? 'L’ultima carta in tavola va' : `Le ultime ${s.rest.cards.length} carte in tavola vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}, che ha preso per ultimo.</p>` : '';
   const nap = s.napoleone != null ? `<p class="sn-nota sn-forte">Napoleone: ${esc(teamName(st, s.napoleone))} hanno preso tutti i denari e vincono la partita.</p>` : '';
-  const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sn-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
+  const pari = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sn-nota">Parità: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="sn-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${squadra(t)}${esc(teamName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${rest}${pari}`;
   const prese = title && !st.me && v.phase !== 'play' ? preseHTML(st, PARTI, { tv: true, coppie: true }) : '';
   return `<div class="sn-riepilogo${prese ? ' con-prese' : ''}">${title ? `<h3 class="sn-titolo">Smazzata ${s.deal}</h3>` : ''}${nap}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella, { aperta: title })}${prese}</div>`;

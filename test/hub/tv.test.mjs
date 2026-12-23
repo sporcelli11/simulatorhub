@@ -46,7 +46,7 @@ test('TV in attesa: quanti mancano, con un posto tratteggiato per ognuno e il co
   assert.ok(!/data-stato="pronti"/.test(html));
   const vuoto = tv([]);
   assert.equal((vuoto.match(/class="tv-libero"/g) || []).length, 2, 'nessuno al tavolo: i due posti che servono');
-  assert.ok(voce(vuoto).includes('Ancora nessuno al tavolo.'));
+  assert.ok(voce(vuoto).includes('Al tavolo non c’è ancora nessuno.'));
   assert.match(vista(vuoto), /Il capotavola dà il via./);
   assert.equal((vuoto.match(/class="tv-seduto/g) || []).length, 0);
 });
@@ -62,7 +62,7 @@ test('TV in attesa: il computer con il livello e chi è scollegato sono segni sc
   const html = tv([anna, membro('p', 'Pino', { bot: 'bravo' }), membro('b', 'Bruno', { on: false }), membro('q', 'Ugo', { bot: 'normale' })]);
   assert.match(html, /<span class="pedina avatar g2" data-chi="[^"]+" aria-hidden="true"><svg[^>]*data-ico="bot"/, 'il computer ha il robot nella pedina');
   // il robot è nella pedina: accanto la parola sola, come nei posti della partita (segniPosto di frasi.js)
-  assert.match(html, /<span class="persona-segno segno-bot"><span>Computer bravo<\/span><\/span>/);
+  assert.match(html, /<span class="persona-segno segno-bot"><span>Computer esperto<\/span><\/span>/);
   assert.match(html, /<span class="persona-segno segno-bot"><span>Computer<\/span><\/span>/);
   assert.equal((html.match(/data-ico="bot"/g) || []).length, 2, 'un robot per computer, nella pedina');
   // backlog #6, passo 1: la pedina spenta e «Scollegato», la stessa parola del telefono e della partita

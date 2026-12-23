@@ -223,11 +223,11 @@ export default {
       label: 'Chi ha bussato è al riparo dal 31?', names: { true: 'Sì', false: 'No' },
       help: 'Con «Sì», se un altro fa 31 nell’ultimo giro chi ha bussato non perde la vita.' },
     pariBussata: { default: PARI.bussa, values: [PARI.bussa, PARI.altri], advanced: true,
-      label: 'Chi ha bussato è il più basso alla pari', names: { [PARI.bussa]: 'Perde lui solo', [PARI.altri]: 'Perdono gli altri' },
+      label: 'Chi ha bussato ha il punteggio più basso, alla pari con un altro', names: { [PARI.bussa]: 'Perde solo lui', [PARI.altri]: 'Perdono gli altri' },
       help: 'Vale quando chi ha bussato e un altro hanno gli stessi punti, e sono i più bassi.' },
     bussataBassa: { default: 1, values: [1, 2], advanced: true,
-      label: 'Chi ha bussato è il più basso da solo', names: { 1: 'Perde una vita', 2: 'Perde due vite' },
-      help: 'Con «Perde due vite» bussare con poco è un rischio.' },
+      label: 'Chi ha bussato ha il punteggio più basso di tutti', names: { 1: 'Perde una vita', 2: 'Perde due vite' },
+      help: 'Con «Perde due vite» bussare con pochi punti è un rischio.' },
   },
 
   setup({ seats, options, rng }){
@@ -309,7 +309,7 @@ export default {
       return s;
     }
     if (type === 'bussa'){
-      if (s.phase !== 'pesca') throw new RuleError('Si bussa invece di pescare.');
+      if (s.phase !== 'pesca') throw new RuleError('Puoi bussare solo prima di pescare.');
       if (s.knocker != null) throw new RuleError('Qualcuno ha già bussato: è l’ultimo giro.');
       if (!puoBussare(s, seat)) throw new RuleError('Al primo giro non si bussa.');
       s.knocker = seat; s.turni[seat]++;

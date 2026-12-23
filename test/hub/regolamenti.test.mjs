@@ -31,7 +31,7 @@ test('regolamenti: chi cambia una regola a mano esce dal regolamento, e lo scher
   assert.equal(regolamentoInUso(cucu, mie), null);
   assert.equal(nomeRegolamento(cucu, mie), '');
   assert.equal(regoleRitoccate(cucu, mie), true);
-  assert.equal(rigaRegolamento(cucu, mie).nome, 'Regole vostre');
+  assert.equal(rigaRegolamento(cucu, mie).nome, 'Le vostre regole');
   assert.match(opzioniHTML(cucu, mie), /Avete cambiato alcune regole/);
   assert.ok(!/aria-checked="true" data-act="regolamento"/.test(opzioniHTML(cucu, mie)));
 });

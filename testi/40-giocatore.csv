@@ -10,21 +10,21 @@
   SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC
   VE VG VI VN VU WF WS XK YE YT ZA ZM ZW",,
 40-giocatore#68bdf4da,Giocatore · anagrafica,frase,Scrivi il nome.,,
-40-giocatore#7a3aea9c,Giocatore · anagrafica,frase,"Il nome ha al massimo {1} caratteri: lettere, spazi, apostrofo o trattino.",,Lascia {1}: il programma ci mette un valore. {1} = NOME_MAX
+40-giocatore#383bf631,Giocatore · anagrafica,frase,"Il nome può avere al massimo {1} caratteri: lettere, spazi, apostrofo o trattino.",,Lascia {1}: il programma ci mette un valore. {1} = NOME_MAX
 40-giocatore#0e5911fc,Giocatore · anagrafica,frase,Scrivi il cognome.,,
-40-giocatore#5d83a594,Giocatore · anagrafica,frase,"Il cognome ha al massimo {1} caratteri: lettere, spazi, apostrofo o trattino.",,Lascia {1}: il programma ci mette un valore. {1} = NOME_MAX
+40-giocatore#1eca35bb,Giocatore · anagrafica,frase,"Il cognome può avere al massimo {1} caratteri: lettere, spazi, apostrofo o trattino.",,Lascia {1}: il programma ci mette un valore. {1} = NOME_MAX
 40-giocatore#9b0cc760,Giocatore · anagrafica,frase,Scegli la data di nascita.,,
-40-giocatore#4631dbca,Giocatore · anagrafica,frase,"Questa data non va: controlla giorno, mese e anno.",,
-40-giocatore#bfab307b,Giocatore · anagrafica,frase,Per creare un account servono almeno {1} anni. Puoi giocare lo stesso come ospite.,,Lascia {1}: il programma ci mette un valore. {1} = ETA_MINIMA
+40-giocatore#cd1d954b,Giocatore · anagrafica,frase,"Questa data non è valida: controlla giorno, mese e anno.",,
+40-giocatore#c8efb61c,Giocatore · anagrafica,frase,Per creare un account devi avere almeno {1} anni. Puoi giocare lo stesso come ospite.,,Lascia {1}: il programma ci mette un valore. {1} = ETA_MINIMA
 40-giocatore#f4069660,Giocatore · anagrafica,frase,Scegli una delle tre risposte.,,
 40-giocatore#93415ecd,Giocatore · anagrafica,frase,Scegli la nazionalità.,,
 40-giocatore#4eef802d,Giocatore · anagrafica,frase,Scrivi la città.,,
-40-giocatore#daea5531,Giocatore · anagrafica,frase,La città ha al massimo {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = CITTA_MAX
+40-giocatore#2ae8caf3,Giocatore · anagrafica,frase,La città può avere al massimo {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = CITTA_MAX
 40-giocatore#b156667d,Giocatore · anagrafica,frase,Scrivi l’email.,,
-40-giocatore#d05e367b,Giocatore · anagrafica,frase,"Scrivi un’email intera, come nome@esempio.it.",,
+40-giocatore#e3635027,Giocatore · anagrafica,frase,"Scrivi un indirizzo email completo, come nome@esempio.it.",,
 40-giocatore#15ff22ed,Giocatore · anagrafica,frase,Scrivi la password.,,
-40-giocatore#0254496a,Giocatore · anagrafica,frase,La password ha almeno {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
-40-giocatore#24a30fb3,Giocatore · anagrafica,frase,La password ha al massimo {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MAX
+40-giocatore#ccf938ec,Giocatore · anagrafica,frase,La password deve avere almeno {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MIN
+40-giocatore#4c63534a,Giocatore · anagrafica,frase,La password può avere al massimo {1} caratteri.,,Lascia {1}: il programma ci mette un valore. {1} = PASSWORD_MAX
 40-giocatore#0e3ba829,Giocatore · avatar,etichetta,Volpe,,
 40-giocatore#add13876,Giocatore · avatar,etichetta,Gatto,,
 40-giocatore#c154f7de,Giocatore · avatar,etichetta,Orso,,
@@ -57,17 +57,17 @@
 40-giocatore#6adb7633,Giocatore · progressi,nome,3 giochi diversi,,
 40-giocatore#394384bc,Giocatore · progressi,nome,6 giochi diversi,,
 40-giocatore#90530962,Giocatore · progressi,nome,Una serata: 3 partite allo stesso tavolo,,
-40-giocatore#66cdb072,Giocatore · progressi,nome,Hai battuto il computer bravo,,
+40-giocatore#62321576,Giocatore · progressi,nome,Hai battuto il computer esperto,,
 40-giocatore#e4453e40,Giocatore · progressi,etichetta,partita,,compare 2 volte
 40-giocatore#831091ea,Giocatore · progressi,etichetta,vittoria,,
 40-giocatore#025fc376,Giocatore · reazioni,etichetta,Applauso,,
 40-giocatore#ecb61ec9,Giocatore · reazioni,etichetta,Risata,,
 40-giocatore#11004476,Giocatore · reazioni,etichetta,Sorpresa,,
-40-giocatore#935cbbcb,Giocatore · reazioni,etichetta,Ci penso,,
+40-giocatore#36460782,Giocatore · reazioni,etichetta,Ci sto pensando,,
 40-giocatore#a7904372,Giocatore · reazioni,etichetta,Cuore,,
 40-giocatore#112e197b,Giocatore · reazioni,etichetta,Forza,,
 40-giocatore#842e3102,Giocatore · reazioni,frase,Bella giocata!,,
-40-giocatore#2035523d,Giocatore · reazioni,domanda,Ancora una?,,
+40-giocatore#f7a17b0d,Giocatore · reazioni,domanda,Un’altra partita?,,
 40-giocatore#b23aa923,Giocatore · reazioni,frase,Che fortuna!,,
 40-giocatore#b2741dbf,Giocatore · reazioni,frase,Un attimo!,,
 40-giocatore#71962405,Giocatore · reazioni,frase,Grazie!,,

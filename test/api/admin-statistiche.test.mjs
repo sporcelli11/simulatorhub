@@ -39,7 +39,7 @@ test('contatoriDa: giorni vuoti a zero, totali, periodo prima, campagne, giochi,
   assert.deepEqual(r.fonti, [{ fonte: 'instagram', visite: 6 }, { fonte: 'invito', visite: 3 }, { fonte: 'diretto', visite: 1 }]);
   assert.deepEqual(r.campagne, [{ fonte: 'instagram', campagna: 'lancio', visita: 6, tavolo: 0, partita: 2, prime: 1, fine: 0 }]);
   assert.deepEqual(r.giochi, [{ gioco: 'scopa', modo: 'tv', partita: 4, fine: 3, persone: 12, computer: 0 }]);
-  assert.deepEqual(r.dispositivi, [{ dispositivo: 'telefono', visite: 7 }, { dispositivo: 'non noto', visite: 3 }]);
+  assert.deepEqual(r.dispositivi, [{ dispositivo: 'telefono', visite: 7 }, { dispositivo: 'non rilevato', visite: 3 }]);
 });
 
 test('leggiContatori: senza token o fuori dalla produzione lo dice, senza chiamare nessuno', async () => {

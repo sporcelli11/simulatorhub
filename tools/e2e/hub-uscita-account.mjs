@@ -28,7 +28,7 @@ async function telefono(nome, { account = false } = {}){
   const chi = { dentro: account };
   if (account){
     await ctx.route('**/api/stato*', (r) => json(r, 200, { account: 'accesi', tavoli: 'account', accessi: ['password', 'google', 'microsoft'], turnstile: null, password: { min: 8, max: 128 } }));
-    await ctx.route('**/api/io', (r) => (chi.dentro ? json(r, 200, IO) : json(r, 401, { errore: 'non-autenticato', messaggio: 'Serve l’accesso.' })));
+    await ctx.route('**/api/io', (r) => (chi.dentro ? json(r, 200, IO) : json(r, 401, { errore: 'non-autenticato', messaggio: 'Per continuare devi accedere.' })));
     await ctx.route('**/api/io/progressi', (r) => json(r, 200, { xp: 120, livello: { livello: 2, dentro: 20, serve: 200 }, descoin: 540, traguardi: [], movimenti: [], ultimaPartita: null, sfida: { gioco: 'scopa', fatta: false } }));
     await ctx.route('**/api/io/ospite', (r) => json(r, 200, { partite: 0 }));
     await ctx.route('**/api/auth/sign-out', (r) => { chi.dentro = false; return json(r, 200, { success: true }); });

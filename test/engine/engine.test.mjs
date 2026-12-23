@@ -79,7 +79,7 @@ test('motore: una mossa con testo libero passa se ha la forma giusta, poi decide
   m.act(0, { type: 'lista', voci: ['a', 'bb', 'ccc'] });
   m.act(0, { type: 'lista', voci: [] });
   assert.deepEqual(m.state().testi, ['ciao', '', 'a', 'bb', 'ccc']);
-  const forma = (a) => assert.throws(() => m.act(0, a), (e) => e instanceof RuleError && e.code === 'testo' && e.message === 'Questo testo non si può mandare.', JSON.stringify(a));
+  const forma = (a) => assert.throws(() => m.act(0, a), (e) => e instanceof RuleError && e.code === 'testo' && e.message === 'Questo testo non si può inviare.', JSON.stringify(a));
   forma({ type: 'scrivi', testo: 'troppo' });            // più lungo di max
   forma({ type: 'scrivi', testo: 5 });                   // non è un testo
   forma({ type: 'scrivi', testo: ['a'] });
@@ -98,7 +98,7 @@ test('motore: una mossa con testo libero passa se ha la forma giusta, poi decide
   assert.deepEqual(m.state().testi, ['ciao', '', 'a', 'bb', 'ccc'], 'una mossa rifiutata non cambia niente');
   assert.equal(m.log().length, 4);
   // le mosse normali dello stesso gioco restano come prima: solo quelle elencate
-  assert.throws(() => m.act(0, { type: 'passa', testo: 'x' }), (e) => e.message === 'Questa mossa ora non si può fare.');
+  assert.throws(() => m.act(0, { type: 'passa', testo: 'x' }), (e) => e.message === 'Non puoi fare questa mossa in questo momento.');
   m.act(0, { type: 'passa' });
   assert.throws(() => m.act(0, { type: 'scrivi', testo: 'a' }), (e) => e.code === 'finita');
   const r = replay(LIBERO, { seats: 1, seed: SEED, log: m.log() });
@@ -110,7 +110,7 @@ test('motore: senza `libere` niente cambia; un tipo ereditato (constructor, toSt
   const SEED = '0123456789abcdef0123456789abcdef';
   const senza = { ...LIBERO, libere: undefined };
   const a = createMatch(senza, { seats: 1, seed: SEED });
-  assert.throws(() => a.act(0, { type: 'scrivi', testo: 'ciao' }), (e) => e.message === 'Questa mossa ora non si può fare.');
+  assert.throws(() => a.act(0, { type: 'scrivi', testo: 'ciao' }), (e) => e.message === 'Non puoi fare questa mossa in questo momento.');
   a.act(0, { type: 'scrivi', testo: '' });
   const b = createMatch(LIBERO, { seats: 1, seed: SEED });
   for (const type of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) assert.throws(() => b.act(0, { type, testo: 'a' }), (e) => e instanceof RuleError && e.code !== 'testo', type);

@@ -58,7 +58,7 @@ export class Lega {
         if (r.lega){ this.lega = r.lega; await this.save(); }
         return json(r.data, r.status);
       }
-      if (!(await this.load())) return json({ error: 'non-trovata', msg: 'Questa lega non c’è: controlla il codice.' }, 404);
+      if (!(await this.load())) return json({ error: 'non-trovata', msg: 'Non abbiamo trovato questa lega. Controlla il codice.' }, 404);
       let r;
       if (path.endsWith('/interno/info')) r = info(this.lega, body, now);
       else if (path.endsWith('/interno/risultato')) r = risultato(this.lega, body, now);

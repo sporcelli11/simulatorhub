@@ -114,7 +114,7 @@ try {
   assert.equal(foglio.titolo, 'Controlla la partita');
   assert.equal(foglio.si, 3, 'tre spunte');
   assert.equal(foglio.no, 0);
-  assert.match(foglio.righe[0], new RegExp(`Impronta ${corta}, la stessa del Via!`));
+  assert.match(foglio.righe[0], new RegExp(`Impronta ${corta}, la stessa dell’inizio della partita.`));
   assert.ok(foglio.smazzate >= 2 && foglio.carte >= foglio.smazzate * 7, `le carte date: ${foglio.carte} in ${foglio.smazzate} smazzate`);
   assert.match(foglio.numero, /^Numero di partenza\s*[0-9a-f]{8}( [0-9a-f]{8}){3}$/);
   assert.ok(foglio.largo, 'il foglio non va oltre il lato dello schermo');

@@ -301,11 +301,11 @@ test('solitario regia: tre misure delle carte secondo la colonna più lunga', ()
 
 test('solitario regia: la fine dice perché non è riuscito (chiuso o senza più mosse)', () => {
   const chiusa = solitario.apply(stato({ cols: [col([], ['P6'])], tallone: ['H9'] }), 0, { type: 'chiudi' });
-  assert.match(ui.result(uiState(chiusa)), /<h2 class="fine-titolo">Non è riuscito<\/h2><p class="fine-nota so-fine-nota">Anna ha chiuso la partita<\/p>/);
+  assert.match(ui.result(uiState(chiusa)), /<h2 class="fine-titolo">Solitario non riuscito<\/h2><p class="fine-nota so-fine-nota">Anna ha chiuso la partita<\/p>/);
   assert.match(ui.result(uiState(chiusa, 0)), /<p class="fine-nota so-fine-nota">Hai chiuso la partita<\/p>/);
   const ferma = solitario.apply(stato({ cols: [col([], ['P6'])], tallone: ['H9'], passaggi: 3, passaggio: 3 }), 0, GIRA);
   assert.equal(ferma.chiusa, false); assert.equal(ferma.phase, 'over');
-  for (const seat of [null, 0]) assert.match(ui.result(uiState(ferma, seat)), /<h2 class="fine-titolo">Non è riuscito<\/h2><p class="fine-nota so-fine-nota">Non ci sono più mosse<\/p>/);
+  for (const seat of [null, 0]) assert.match(ui.result(uiState(ferma, seat)), /<h2 class="fine-titolo">Solitario non riuscito<\/h2><p class="fine-nota so-fine-nota">Non ci sono più mosse<\/p>/);
   const vinta = solitario.apply(stato({ cols: [col([], ['P13'])], basi: { H: 13, Q: 13, F: 13, P: 12 } }), 0, sposta('c0', 'base'));
   const html = ui.result(uiState(vinta, 0));
   assert.match(html, /<h2 class="fine-titolo">Solitario riuscito<\/h2><ol/);

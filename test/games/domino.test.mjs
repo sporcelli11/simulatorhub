@@ -115,7 +115,7 @@ test('domino: si attacca solo un numero uguale a un estremo; la tessera si gira 
 test('domino: apply rifiuta le mosse fuori da legal e non tocca lo stato dato', () => {
   const s = stato({ mani: [['3-5', '4-5'], ['0-0', '1-2']], fila: [[3, 6], [6, 2]] });
   const prima = JSON.stringify(s);
-  assert.throws(() => domino.apply(s, 0, G('4-5', 'dx')), /non attacca/);
+  assert.throws(() => domino.apply(s, 0, G('4-5', 'dx')), /non si può attaccare/);
   assert.throws(() => domino.apply(s, 0, G('3-5', 'dx')), /dall’altra parte/);
   assert.throws(() => domino.apply(s, 0, G('0-0', 'dx')), /non è tra le tue/);
   assert.throws(() => domino.apply(s, 0, { type: 'gioca', tessera: '3-5' }), RuleError);
@@ -141,7 +141,7 @@ test('domino a blocco: chi non può passa (ed è l’unica mossa); il mucchio no
   assert.deepEqual(s.passi, [[3, 2], [], []]);
   assert.equal(s.turn, 1); assert.equal(s.mucchio.length, 4);
   assert.deepEqual(domino.legal(s, 1), [G('2-5', 'dx')]);
-  assert.throws(() => domino.apply(s, 1, PASSA), /hai una tessera che attacca/);
+  assert.throws(() => domino.apply(s, 1, PASSA), /hai una tessera che si può attaccare/);
   assert.throws(() => domino.apply(s, 1, PESCA), RuleError);
 });
 

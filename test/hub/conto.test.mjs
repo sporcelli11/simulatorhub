@@ -38,7 +38,7 @@ test('account spenti: la pagina dice che arrivano, niente moduli', () => {
   _imposta({ account: 'spenti' }); _impostaConto();
   for (const view of ['accedi', 'registrati', 'profilo']){
     const h = schermoConto({ view }).html;
-    assert.match(h, /arrivano presto/);
+    assert.match(h, /arriveranno presto/);
     assert.doesNotMatch(h, /<form/);
   }
 });
@@ -87,7 +87,7 @@ test('Registrati: un modulo solo con i dati, la data con il calendario, la nazio
   assert.deepEqual(etichette, ['nome:Nome', 'cognome:Cognome', 'nascita:Data di nascita', 'sesso:Sesso', 'nazionalita:Nazionalità', 'citta:Città', 'email:Email', 'password:Password', 'conferma:Conferma password']);
   assert.match(h, /<div class="conto-riga"><div class="conto-campo" data-campo="nome">[\s\S]*data-campo="cognome"/, 'nome e cognome affiancati');
   assert.match(h, new RegExp(`name="nascita" type="date" autocomplete="bday" min="1900-01-01" max="${nascitaMassima()}" required`));
-  assert.match(h, /Servono almeno 14 anni\./);
+  assert.match(h, /Devi avere almeno 14 anni\./);
   assert.match(h, /<select id="conto-nazionalita" name="nazionalita" required[^>]*><option value="" selected>Scegli<\/option><option value="IT">Italia<\/option><option disabled>/);
   assert.match(h, /<option value="FR">Francia<\/option>/);
   assert.match(h, /<select id="conto-sesso" name="sesso" required[^>]*><option value="" selected>Scegli<\/option><option value="maschio">Maschio<\/option><option value="femmina">Femmina<\/option><option value="non_dichiarato">Preferisco non dichiararlo<\/option><\/select>/);
@@ -124,10 +124,10 @@ test('i moduli si fermano prima della rete, con l’errore sotto il campo giusto
   prova(modulo('conto-cancella', { conferma: 'cancella' }));
   assert.deepEqual(errori, [
     erroreCampo('email', 'anna'), 'Scrivi la password.',
-    `La password ha almeno ${PASSWORD_MIN} caratteri.`, 'Le due password non sono uguali.',
-    'Per creare un account servono almeno 14 anni. Puoi giocare lo stesso come ospite.',
+    `La password deve avere almeno ${PASSWORD_MIN} caratteri.`, 'Le due password non coincidono.',
+    'Per creare un account devi avere almeno 14 anni. Puoi giocare lo stesso come ospite.',
     'Per creare l’account accetta i termini e conferma di aver letto l’informativa.',
-    'Correggi i campi segnati.', 'Scrivi l’email.', 'Le due password non sono uguali.', 'Scrivi CANCELLA, tutto maiuscolo.']);
+    'Correggi i campi segnati.', 'Scrivi l’email.', 'Le due password non coincidono.', 'Scrivi CANCELLA, tutto maiuscolo.']);
   assert.deepEqual(chiamate, [], 'nessuna chiamata al server');
   assert.equal(moduloConto(modulo('lega-nuova'), () => {}), false);
   spegni();
@@ -135,7 +135,7 @@ test('i moduli si fermano prima della rete, con l’errore sotto il campo giusto
 
 test('un errore del server con i campi si scrive sotto i campi: aria-invalid, il messaggio, il fuoco sul primo', async () => {
   _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
-  rete((url) => (url === '/api/auth/sign-up/email' ? [400, { errore: 'dati-non-validi', messaggio: 'Controlla i dati.', campi: [{ campo: 'citta', messaggio: 'La città ha al massimo 80 caratteri.' }] }] : [500, {}]));
+  rete((url) => (url === '/api/auth/sign-up/email' ? [400, { errore: 'dati-non-validi', messaggio: 'Controlla i dati.', campi: [{ campo: 'citta', messaggio: 'La città può avere al massimo 80 caratteri.' }] }] : [500, {}]));
   const caselle = {}, attr = {};
   const campo = (nome) => {
     const box = { hidden: true, textContent: '' }, el = { setAttribute: (k, v) => { attr[nome] = v; }, focus: () => { attr.fuoco = nome; } };
@@ -149,8 +149,8 @@ test('un errore del server con i campi si scrive sotto i campi: aria-invalid, il
   const errori = [];
   moduloConto(f, (t) => errori.push(t));
   await attendi();
-  assert.deepEqual(errori, ['La città ha al massimo 80 caratteri.']);
-  assert.deepEqual([caselle.citta.hidden, caselle.citta.textContent, attr.citta, attr.fuoco], [false, 'La città ha al massimo 80 caratteri.', 'true', 'citta']);
+  assert.deepEqual(errori, ['La città può avere al massimo 80 caratteri.']);
+  assert.deepEqual([caselle.citta.hidden, caselle.citta.textContent, attr.citta, attr.fuoco], [false, 'La città può avere al massimo 80 caratteri.', 'true', 'citta']);
   spegni();
 });
 
@@ -188,7 +188,7 @@ test('Registrati: il corpo che va al server, poi dentro con l’avviso e il prof
   assert.deepEqual(errori, []);
   const p = schermoConto({ view: 'profilo' }).html;
   assert.match(p, /Account creato\. Ti abbiamo mandato un link per confermare l’email\./);
-  assert.match(p, /<b>Conferma la tua email\.<\/b> Ti abbiamo mandato un link a anna@esempio\.it\.[\s\S]*data-act="conto-rimanda">Manda di nuovo/);
+  assert.match(p, /<b>Conferma la tua email\.<\/b> Ti abbiamo mandato un link a anna@esempio\.it\.[\s\S]*data-act="conto-rimanda">Invia di nuovo/);
   _impostaConto({ io: 'fuori' });
   moduloConto(f(), (t) => errori.push(t));
   await attendi();
@@ -196,18 +196,18 @@ test('Registrati: il corpo che va al server, poi dentro con l’avviso e il prof
   spegni();
 });
 
-test('Password dimenticata: il link parte, la pagina lo dice; «Manda di nuovo» riapre il modulo', async () => {
+test('Password dimenticata: il link parte, la pagina lo dice; «Invia di nuovo» riapre il modulo', async () => {
   _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
   let h = schermoConto({ view: 'password-dimenticata' }).html;
   assert.match(h, /<h1 class="barra-titolo">Password dimenticata<\/h1>/);
-  assert.match(h, /data-form="conto-dimenticata"[\s\S]*Manda il link/);
+  assert.match(h, /data-form="conto-dimenticata"[\s\S]*Invia il link/);
   const chiamate = rete(() => [200, { status: true }]);
   moduloConto(modulo('conto-dimenticata', { email: 'anna@esempio.it' }), () => {});
   await attendi();
   assert.deepEqual(chiamate[0], ['POST', '/api/auth/request-password-reset', { email: 'anna@esempio.it' }]);
   h = schermoConto({ view: 'password-dimenticata' }).html;
-  assert.match(h, /Se c’è un account con anna@esempio\.it, tra poco ti arriva un’email con un link per scegliere la password nuova\. Il link vale un’ora\./);
-  assert.match(h, /data-act="conto-dimenticata-ancora">Manda di nuovo[\s\S]*href="#\/accedi" data-nav>Torna ad Accedi/);
+  assert.match(h, /Se c’è un account con anna@esempio\.it, tra poco riceverai un’email con un link per scegliere una nuova password\. Il link vale un’ora\./);
+  assert.match(h, /data-act="conto-dimenticata-ancora">Invia di nuovo[\s\S]*href="#\/accedi" data-nav>Torna ad Accedi/);
   azioneConto('conto-dimenticata-ancora');
   assert.match(schermoConto({ view: 'password-dimenticata' }).html, /data-form="conto-dimenticata"/);
   spegni();
@@ -218,14 +218,14 @@ test('Nuova password dal link: salvata porta ad Accedi con l’avviso; un link u
   const h = schermoConto({ view: 'nuova-password', id: 'Gettone_123' }).html;
   assert.match(h, /data-form="conto-nuova" data-gettone="Gettone_123"/);
   assert.equal((h.match(/autocomplete="new-password"/g) || []).length, 2);
-  assert.match(h, /Quando salvi, esci da tutti i dispositivi\./);
+  assert.match(h, /Dopo il salvataggio dovrai accedere di nuovo su tutti i dispositivi\./);
   let risposta = [400, { code: 'INVALID_TOKEN', message: 'Invalid token' }];
   const chiamate = rete(() => risposta);
   const errori = [];
   const salva = async () => { moduloConto(modulo('conto-nuova', { password: 'una frase lunga', conferma: 'una frase lunga' }, { gettone: 'Gettone_123' }), (t) => errori.push(t)); await attendi(); };
   await salva();
   assert.deepEqual(chiamate[0], ['POST', '/api/auth/reset-password', { token: 'Gettone_123', newPassword: 'una frase lunga' }]);
-  assert.deepEqual(errori, ['Il link non vale più: dura un’ora e si usa una volta sola. Chiedine uno nuovo.']);
+  assert.deepEqual(errori, ['Il link non è più valido: dura un’ora e si può usare una volta sola. Chiedine uno nuovo.']);
   risposta = [200, { status: true }]; await salva();
   assert.match(schermoConto({ view: 'accedi' }).html, /<p class="conto-avviso" role="status">Password salvata\. Ora accedi con quella nuova\.<\/p>/);
   spegni();
@@ -235,9 +235,9 @@ test('il link che conferma l’email: confermata, email cambiata, scaduto, non v
   _imposta({ account: 'accesi' });
   for (const [risposta, atteso] of [
     [[200, { status: true, user: null }], /Email confermata\. Da adesso le tue partite entrano nelle statistiche\./],
-    [[200, { status: true, user: { id: 'u1' } }], /Email cambiata\. Da adesso accedi con l’indirizzo nuovo\./],
+    [[200, { status: true, user: { id: 'u1' } }], /Email cambiata\. D’ora in poi accedi con il nuovo indirizzo\./],
     [[401, { code: 'TOKEN_EXPIRED' }], /Il link è scaduto: vale 3 giorni\./],
-    [[401, { code: 'INVALID_TOKEN' }], /Questo link non vale più\./],
+    [[401, { code: 'INVALID_TOKEN' }], /Questo link non è più valido\./],
   ]){
     _impostaConto({ io: 'fuori' });
     const chiamate = rete((url) => (url.startsWith('/api/auth/verify-email') ? risposta : url === '/api/io' ? [200, IO()] : [200, {}]));
@@ -279,9 +279,9 @@ test('Profilo: i tuoi dati, l’email, la password, le preferenze', () => {
   assert.match(h, /name="nome"[^>]*value="Anna"[\s\S]*name="cognome"[^>]*value="Rossi"[\s\S]*name="nascita"[^>]*value="1990-05-04"[\s\S]*<option value="IT" selected>Italia<[\s\S]*name="citta"[^>]*value="Bari"/);
   assert.match(h, /href="#\/profilo" data-nav aria-label="Indietro"/);
   h = schermoConto({ view: 'profilo', id: 'email' }).html;
-  assert.match(h, /L’email di adesso è <b>anna@esempio\.it<\/b>\.[\s\S]*Email nuova[\s\S]*autocomplete="current-password"[\s\S]*Cambia l’email/);
+  assert.match(h, /La tua email attuale è <b>anna@esempio\.it<\/b>[\s\S]*Nuova email[\s\S]*autocomplete="current-password"[\s\S]*Cambia l’email/);
   h = schermoConto({ view: 'profilo', id: 'password' }).html;
-  assert.match(h, /Password di adesso[\s\S]*Password nuova[\s\S]*Conferma password nuova[\s\S]*name="altri" checked> <span>Esci dagli altri dispositivi/);
+  assert.match(h, /Password attuale[\s\S]*Nuova password[\s\S]*Conferma la nuova password[\s\S]*name="altri" checked> <span>Esci dagli altri dispositivi/);
   h = schermoConto({ view: 'profilo', id: 'preferenze' }).html;
   assert.match(h, /Il tuo nome al tavolo[\s\S]*name="alTavolo"[^>]*maxlength="16"[^>]*value="Anna"/);
   assert.match(h, /data-act="animale" data-id="volpe" aria-checked="true"/);
@@ -301,11 +301,11 @@ test('Profilo: salvare dati, email e password manda le rotte giuste e torna al p
   moduloConto(modulo('conto-email', { email: 'nuova@esempio.it', password: 'una frase lunga' }), (t) => errori.push(t));
   await attendi();
   assert.deepEqual(chiamate.at(-1), ['POST', '/api/auth/change-email', { newEmail: 'nuova@esempio.it', password: 'una frase lunga' }]);
-  assert.match(schermoConto({ view: 'profilo' }).html, /Ti abbiamo mandato un link a nuova@esempio\.it: l’email cambia quando lo tocchi\./);
+  assert.match(schermoConto({ view: 'profilo' }).html, /Ti abbiamo inviato un link a nuova@esempio\.it: l’email cambierà quando lo aprirai\./);
   moduloConto(modulo('conto-cambia', { attuale: 'sbagliata', password: 'una frase lunga', conferma: 'una frase lunga', altri: true }), (t) => errori.push(t));
   await attendi();
   assert.deepEqual(chiamate.at(-1), ['POST', '/api/auth/change-password', { currentPassword: 'sbagliata', newPassword: 'una frase lunga', revokeOtherSessions: true }]);
-  assert.deepEqual(errori, ['È già la tua email.', 'La password di adesso è sbagliata.']);
+  assert.deepEqual(errori, ['Questa è già la tua email.', 'La password attuale è sbagliata.']);
   spegni();
 });
 
@@ -343,15 +343,15 @@ test('Dispositivi collegati e cancellazione dell’account', async () => {
     { id: 's2', token: 't2', createdAt: '2026-12-18T09:00:00.000Z', userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' }] });
   const d = schermoConto({ view: 'profilo', id: 'dispositivi' });
   assert.equal(d.key, 'menu:profilo:dispositivi');
-  assert.match(d.html, /<b>Chrome su Android<\/b><small>Questo dispositivo<\/small>[\s\S]*<b>Safari su Mac<\/b><small>Entrato 12 dic, 21:31<\/small>/);
+  assert.match(d.html, /<b>Chrome su Android<\/b><small>Questo dispositivo<\/small>[\s\S]*<b>Safari su Mac<\/b><small>Accesso effettuato 12 dic, 21:31<\/small>/);
   assert.equal((d.html.match(/data-act="conto-scollega"/g) || []).length, 1);
   assert.match(d.html, /data-token="t1" aria-label="Scollega Safari su Mac">Scollega/);
   assert.equal(nomeDispositivo('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'), 'Safari su iPhone');
   assert.equal(nomeDispositivo(''), 'Dispositivo');
   // cancellazione: domanda, conseguenze, la password (o CANCELLA senza password), «Annulla»
   let h = schermoConto({ view: 'profilo', id: 'cancella' }).html;
-  assert.match(h, /<h1 class="barra-titolo">Cancelli l’account\?<\/h1>/);
-  assert.match(h, /I risultati delle partite restano, ma senza il tuo nome\./);
+  assert.match(h, /<h1 class="barra-titolo">Vuoi cancellare l’account\?<\/h1>/);
+  assert.match(h, /I risultati delle partite resteranno, ma senza il tuo nome\./);
   assert.match(h, /Per confermare scrivi la password[\s\S]*class="btn pericolo" type="submit">Cancella<[\s\S]*>Annulla</);
   _impostaConto({ io: IO({ accessi: ['google'] }), rientra: true });
   h = schermoConto({ view: 'profilo', id: 'cancella' }).html;
@@ -549,7 +549,7 @@ test('G26: «Accedi» con un tavolo da aprire dice perché, e la strada contro i
   _imposta({ account: 'accesi', tavoli: 'account' }); _impostaConto({ io: 'fuori' });
   const r = schermoConto({ view: 'accedi' });
   assert.equal(r.key, 'fermo:accedi:tavolo');
-  assert.match(r.html, /<b>Per aprire un tavolo con gli amici serve un account\.<\/b> Per sederti al tavolo di un altro non serve\./);
+  assert.match(r.html, /<b>Per aprire un tavolo con gli amici serve un account\.<\/b> Per unirti a un tavolo già aperto non serve\./);
   assert.match(r.html, /href="#\/gioco\/briscola\/computer"[^>]*>[\s\S]*Gioca contro il computer/);
   assert.match(schermoConto({ view: 'registrati' }).html, /conto-perche/, 'anche in Registrati');
   assert.equal(azioneInSospeso(Date.now() + 31 * 60_000), null, 'dopo 30 minuti non vale più');
@@ -578,7 +578,7 @@ test('G26: a fine partita, da ospite e con gli account accesi, l’invito a crea
   const { invitoAccountHTML } = await import('../../apps/hub/src/conto.js');
   const st = (phase = 'fine', seat = 0) => ({ table: { phase, code: 'ABCDE', played: 1 }, me: { seat } });
   _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
-  assert.match(invitoAccountHTML(st()), /href="#\/registrati"[\s\S]*Crea un account: da ora i risultati restano/);
+  assert.match(invitoAccountHTML(st()), /href="#\/registrati"[\s\S]*Crea un account per conservare i tuoi risultati/);
   assert.equal(invitoAccountHTML(st('partita')), '');
   assert.equal(invitoAccountHTML(st('fine', null)), '', 'chi guarda senza posto no');
   _impostaConto({ io: IO() });
@@ -592,7 +592,7 @@ test('G26: il ritorno da Google o Apple con un errore dice che cosa fare', async
   assert.match(testoErroreOAuth('account_not_linked'), /C’è già un account con questa email\. Accedi con email e password\./);
   assert.match(testoErroreOAuth('collega_dal_profilo'), /C’è già un account con questa email/);
   assert.match(testoErroreOAuth('email_not_found'), /Registrati con email e password/);
-  assert.equal(testoErroreOAuth('state_mismatch'), 'Non è andata: riprova.');
+  assert.equal(testoErroreOAuth('state_mismatch'), 'Non siamo riusciti a completare l’accesso. Riprova.');
 });
 
 test('G26: un account nuovo ha il nome di base «Giocatore»: il telefono senza nome non lo prende e il tavolo chiede il nome', async () => {

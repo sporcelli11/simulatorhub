@@ -81,7 +81,7 @@ export function contatoriDa(righe, giorni, oggi = new Date()){
     arrivi: righe.arrivi.map((r) => ({ arrivo: r.arrivo || '', fonte: r.fonte || '', mezzo: r.mezzo || '', visite: intero(r.volte) })),
     campagne: [...campagne.values()].sort((a, b) => b.visita - a.visita || b.partita - a.partita),
     giochi: [...giochi.values()].sort((a, b) => b.partita - a.partita),
-    dispositivi: righe.dispositivi.map((r) => ({ dispositivo: r.dispositivo || 'non noto', visite: intero(r.volte) })),
+    dispositivi: righe.dispositivi.map((r) => ({ dispositivo: r.dispositivo || 'non rilevato', visite: intero(r.volte) })),
   };
 }
 

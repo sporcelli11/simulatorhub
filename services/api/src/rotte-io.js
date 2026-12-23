@@ -19,7 +19,7 @@ const schemaProfilo = z.strictObject({
   avatar: z.string().regex(AVATAR).optional(),
   lingua: z.enum(['it', 'en']).optional(),
   preferenze: z.record(z.string().max(40), z.union([z.string().max(200), z.number(), z.boolean(), z.null()]))
-    .refine((o) => Object.keys(o).length <= 30, 'Al più 30 preferenze.').optional(),
+    .refine((o) => Object.keys(o).length <= 30, 'Al massimo 30 preferenze.').optional(),
 }).refine((o) => Object.keys(o).length > 0, 'Niente da cambiare.');
 
 /** Dati personali: si mandano tutti insieme, come nel modulo del profilo; le regole sono quelle della registrazione. */

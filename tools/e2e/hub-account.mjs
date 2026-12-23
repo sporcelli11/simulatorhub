@@ -67,7 +67,7 @@ try {
     consensiMancanti: [], datiMancanti: [], accessi: ['password', 'google'], ruoli: [], sessione: { scade: '2027-01-17T10:00:00.000Z' } };
   async function accesi(ctx){
     await ctx.route('**/api/stato', (r) => json(r, 200, { account: 'accesi', tavoli: 'account', accessi: ['password', 'google', 'apple'], turnstile: null, password: { min: 8, max: 128 } }));
-    await ctx.route('**/api/io', (r) => (finto.dentro ? json(r, 200, IO) : json(r, 401, { errore: 'non-autenticato', messaggio: 'Serve l’accesso.' })));
+    await ctx.route('**/api/io', (r) => (finto.dentro ? json(r, 200, IO) : json(r, 401, { errore: 'non-autenticato', messaggio: 'Per continuare devi accedere.' })));
     await ctx.route('**/api/io/progressi', (r) => json(r, 200, { xp: 120, livello: { livello: 2, dentro: 20, serve: 200 }, descoin: 540, traguardi: [], movimenti: [], ultimaPartita: null, sfida: { gioco: 'scopa', fatta: false } }));
     await ctx.route('**/api/io/profilo', (r) => json(r, 200, { profilo: IO.profilo }));
     await ctx.route('**/api/io/ospite', (r) => json(r, 200, { partite: 0 }));

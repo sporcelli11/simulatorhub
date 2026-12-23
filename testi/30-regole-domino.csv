@@ -1,6 +1,6 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-domino#cce28324,Regole · Domino,regola da ricordare,Si attacca solo una tessera con il numero uguale a un estremo della fila.,,
-30-regole-domino#e6fc72e9,Regole · Domino,passo con l’icona,"Si gioca da 2 a 4, ognuno per sé.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-domino#b3f5d294,Regole · Domino,passo con l’icona,"Possono giocare da 2 a 4 persone, ognuna per sé.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-domino#d586c232,Regole · Domino,passo con l’icona,"In due si prendono 7 tessere, in tre o in quattro 5.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-domino#c7794b20,Regole · Domino,passo con l’icona,A turno si attacca una tessera a un estremo della fila.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-domino#57d5898e,Regole · Domino,passo con l’icona,Chi non può pesca dal mucchio.,,"passo in vista: una riga, al massimo 13 parole"
@@ -13,18 +13,18 @@
 30-regole-domino#a3856f83,Regole · Domino,regola,"La mano finisce quando uno gioca l’ultima tessera, o quando nessuno può più giocare. Si contano i punti e si dà un’altra mano.",,regola: circa 20 parole al massimo
 30-regole-domino#cfff5a54,Regole · Domino,titolo di regola,Il turno,,titolo: da 1 a 3 parole
 30-regole-domino#ee1928a6,Regole · Domino,regola,Chi comincia la mano mette in tavola una tessera.,,regola: circa 20 parole al massimo
-30-regole-domino#dd21dbd7,Regole · Domino,regola,Chi non può giocare pesca finché non trova una tessera buona. Le ultime 2 del mucchio non si pescano: allora si passa.,,regola: circa 20 parole al massimo
+30-regole-domino#258ef05d,Regole · Domino,regola,"Chi non può giocare pesca finché non trova una tessera giocabile. Le ultime 2 del mucchio non si pescano: se restano solo quelle, si passa.",,regola: circa 20 parole al massimo
 30-regole-domino#4bcece31,Regole · Domino,regola,La tessera si attacca con il numero uguale a quello dell’estremo.,,regola: circa 20 parole al massimo
-30-regole-domino#7969f5d7,Regole · Domino,regola,Può pescare anche chi ha una tessera buona.,,regola: circa 20 parole al massimo
+30-regole-domino#5ddb294a,Regole · Domino,regola,Può pescare anche chi ha una tessera giocabile.,,regola: circa 20 parole al massimo
 30-regole-domino#0be23c64,Regole · Domino,regola,Chi comincia la mano gioca la tessera che vuole.,,regola: circa 20 parole al massimo
 30-regole-domino#2ebc56fd,Regole · Domino,titolo di regola,I punti,,titolo: da 1 a 3 parole
 30-regole-domino#7e60c02e,Regole · Domino,regola,Ogni tessera vale la somma dei suoi due numeri.,,regola: circa 20 parole al massimo
 30-regole-domino#30ddaf82,Regole · Domino,regola,Chi gioca l’ultima tessera segna i punti rimasti in mano agli altri.,,regola: circa 20 parole al massimo
 30-regole-domino#b91d0af6,Regole · Domino,regola,A gioco bloccato vince la mano chi ha meno punti in mano: segna i punti degli altri meno i suoi.,,regola: circa 20 parole al massimo
-30-regole-domino#c66c6206,Regole · Domino,regola,"Se i punti più bassi sono pari, non segna nessuno.",,regola: circa 20 parole al massimo
+30-regole-domino#764e44a9,Regole · Domino,regola,"Se i punteggi più bassi sono uguali, non segna punti nessuno.",,regola: circa 20 parole al massimo
 30-regole-domino#226d7ec9,Regole · Domino,titolo di regola,Fine,,titolo: da 1 a 3 parole
 30-regole-domino#393c0bc5,Regole · Domino,regola,Vince chi arriva per primo ai punti scelti dal tavolo (di solito 100).,,regola: circa 20 parole al massimo
-30-regole-domino#26ba9f82,Regole · Domino,regola,La mano dopo la comincia il giocatore seguente.,,regola: circa 20 parole al massimo
+30-regole-domino#8d223733,Regole · Domino,regola,La mano successiva comincia dal giocatore seguente.,,regola: circa 20 parole al massimo
 30-regole-domino#c4e1b746,Regole · Domino,parola del gioco,Tessera,,
 30-regole-domino#11061981,Regole · Domino,parola del gioco,"il pezzo del domino, con due numeri da 0 a 6.",,
 30-regole-domino#2218fcce,Regole · Domino,parola del gioco,Doppio,,

@@ -8,7 +8,7 @@ import { pedinaHTML, segnoPersona, soloVoce, coloreMembro } from './dati.js';
 export { scena };
 
 /** Riserva quando la vista non dice perché una carta è ferma (view.vincolo, dal tavolo). */
-export const FERMA = 'Ora non puoi giocarla';
+export const FERMA = 'Ora non puoi giocare questa carta';
 
 /**
  * «Conferma la carta» del dispositivo (desco.conferma, la scrive il menu «⋯»): 'uno' (di base) o 'due'.
@@ -135,11 +135,11 @@ export function prende(st, seat){
 }
 
 /** «Un attimo…»: si aspetta il tavolo (la clessidra accanto alla parola). */
-export const unAttimo = () => `<span class="chi-fa">${icona('clessidra')}<span class="chi-fa-testo">Un attimo…</span></span>`;
+export const unAttimo = () => `<span class="chi-fa">${icona('clessidra')}<span class="chi-fa-testo">Un momento…</span></span>`;
 
 /** Chi è al tavolo senza posto (arrivato a partita finita, o in più): guarda, come la TV. Una sola forma per tutti i
  *  giochi (prima sei copie della frase): l'occhio e «Guardi la partita». */
-export const GUARDI = `<span class="chi-fa">${icona('occhio')}<span class="chi-fa-testo">Guardi la partita</span></span>`;
+export const GUARDI = `<span class="chi-fa">${icona('occhio')}<span class="chi-fa-testo">Stai guardando la partita</span></span>`;
 
 /** Il capotavola collegato (o chi ne fa le veci): il membro del tavolo, oppure null. */
 function capo(st){

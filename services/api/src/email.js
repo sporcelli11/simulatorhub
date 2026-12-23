@@ -39,7 +39,7 @@ export function emailConferma(url, { cambio = false, nome = '', giorni = 3 } = {
     oggetto: 'Desco: conferma il nuovo indirizzo', saluto: saluto(nome),
     frase: 'Hai chiesto di usare questo indirizzo per il tuo account Desco. Tocca il pulsante per confermarlo.',
     pulsante: 'Conferma l’indirizzo', url,
-    sotto: [`Il link vale ${giorni} giorni. Se non l'hai chiesto tu, ignora questa email: senza conferma l'indirizzo non cambia.`],
+    sotto: [`Il link vale ${giorni} giorni. Se non l’hai chiesto tu, ignora questa email: senza conferma l’indirizzo non cambierà.`],
   });
   return conLink({
     oggetto: 'Desco: conferma la tua email', saluto: saluto(nome),
@@ -54,10 +54,10 @@ export function emailConferma(url, { cambio = false, nome = '', giorni = 3 } = {
 export function emailNuovaPassword(url, minuti = 60){
   return conLink({
     oggetto: 'Desco: scegli una nuova password', saluto: 'Ciao,',
-    frase: 'Hai chiesto di cambiare la password del tuo account Desco. Tocca il pulsante e scegli quella nuova.',
+    frase: 'Hai chiesto di cambiare la password del tuo account Desco. Tocca il pulsante e scegline una nuova.',
     pulsante: 'Scegli la password', url,
-    sotto: [`Il link vale ${minuti === 60 ? 'un’ora' : `${minuti} minuti`} e si usa una volta sola. Quando salvi la password nuova, esci da tutti i dispositivi.`,
-      'Se non l’hai chiesto tu, ignora questa email: la password non cambia.'],
+    sotto: [`Il link vale ${minuti === 60 ? 'un’ora' : `${minuti} minuti`} e si può usare una volta sola. Quando salverai la nuova password, uscirai da tutti i dispositivi.`,
+      'Se non l’hai chiesto tu, ignora questa email: la password non cambierà.'],
   });
 }
 
@@ -69,7 +69,7 @@ export function mascheraEmail(email){
 
 /** Avviso al VECCHIO indirizzo dopo il cambio dell'email (nessun link). */
 export function emailCambiata(nuova){
-  const frase = `L'email del tuo account Desco adesso è ${mascheraEmail(nuova)}.`;
+  const frase = `L’email del tuo account Desco ora è ${mascheraEmail(nuova)}.`;
   const seNonTu = 'Se non sei stato tu, qualcuno è entrato nel tuo account: scrivi subito all’indirizzo per la privacy che trovi nell’informativa di Desco.';
   return {
     oggetto: 'Desco: l\'email del tuo account è cambiata',

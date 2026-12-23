@@ -71,9 +71,9 @@ export async function createTableOnline(modo = 'amici'){
   if (!r.ok){
     const d = await r.json().catch(() => null), codice = d?.error || '';
     if (r.status === 401 && codice === 'serve-account') throw Object.assign(new Error('Per aprire un tavolo con gli amici serve un account.'), { codice });
-    if (r.status === 429) throw Object.assign(new Error('Hai aperto tanti tavoli di fila. Riprova tra un minuto.'), { codice: 'troppe-richieste' });
-    if (r.status === 503 && codice === 'manutenzione') throw Object.assign(new Error('Desco è in manutenzione: i tavoli nuovi si aprono tra poco.'), { codice });
-    throw new Error('Non riesco ad aprire il tavolo. Riprova tra poco.');
+    if (r.status === 429) throw Object.assign(new Error('Hai aperto troppi tavoli di fila. Riprova tra un minuto.'), { codice: 'troppe-richieste' });
+    if (r.status === 503 && codice === 'manutenzione') throw Object.assign(new Error('Desco è in manutenzione: potrai aprire un nuovo tavolo tra poco.'), { codice });
+    throw new Error('Non siamo riusciti ad aprire il tavolo. Riprova tra poco.');
   }
   tavoliAperti++;
   return (await r.json()).code;
@@ -99,10 +99,10 @@ export const attesaRipresa = (n) => Math.min(RIPRESA.massimoMs, RIPRESA.primaMs 
 /** Le barre del collegamento (main.js, linkBar), una per stato di onLink: ognuna dice solo ciò che net.js sa.
  *  4 è TABLE_LIMITS.tvs (services/table/src/table.js; la prova in test/hub/rete.test.mjs controlla che siano uguali). */
 export const AVVISI_RETE = Object.freeze({
-  attesa: 'Non c’è connessione. Riprovo appena torna.',     // nessuna risposta dal sito: la rete non c'è (o non ancora)
-  'non-risponde': 'Connessione persa. Mi sto ricollegando…', // il sito risponde e il tavolo c'è, ma il collegamento non si apre
+  attesa: 'Non c’è connessione. Ci ricollegheremo appena torna.',     // nessuna risposta dal sito: la rete non c'è (o non ancora)
+  'non-risponde': 'Connessione persa. Ci stiamo ricollegando…', // il sito risponde e il tavolo c'è, ma il collegamento non si apre
   'troppe-tv': 'Hai già collegato 4 TV. Scollegane una per collegarne un’altra.',       // il tavolo rifiuta la quinta TV (429 'troppe-tv')
-  troppi: 'Il tavolo è pieno. Riprovo tra poco.',       // il tavolo rifiuta un collegamento in più (429 'troppi')
+  troppi: 'Il tavolo è pieno. Riproveremo tra poco.',       // il tavolo rifiuta un collegamento in più (429 'troppi')
 });
 
 /**

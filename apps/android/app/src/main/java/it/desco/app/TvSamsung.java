@@ -71,9 +71,9 @@ public final class TvSamsung {
           } else if ("ms.channel.unauthorized".equals(ev)) {
             if (!chiesto) { chiesto = true; esito.chiediConsenso(); }
           } else if ("ms.channel.timeOut".equals(ev)) {
-            esito.errore("La TV non ha dato il permesso.");
+            esito.errore("La TV non ha autorizzato il collegamento.");
           }
-        } catch (Exception e) { esito.errore("Non capisco la risposta della TV."); }
+        } catch (Exception e) { esito.errore("La TV ha dato una risposta non valida."); }
       }
       @Override public void onFailure(WebSocket ws, Throwable t, Response r) {
         if (fatto) return;
@@ -102,10 +102,10 @@ public final class TvSamsung {
               if ("ms.channel.connect".equals(m.optString("event"))) { ws.send(avviaWeb(url)); return; }
               if (!"desco-avvio".equals(m.optString("id"))) return;
               finito = true;
-              if (m.has("error")) esito.errore("La TV non apre Desco: serve la modalità sviluppatore (vedi «Prepara la TV»).");
+              if (m.has("error")) esito.errore("La TV non riesce ad aprire Desco: serve la modalità sviluppatore (vedi «Prepara la TV»).");
               else esito.aperta();
               ws.close(1000, null);
-            } catch (Exception e) { finito = true; esito.errore("Non capisco la risposta della TV."); }
+            } catch (Exception e) { finito = true; esito.errore("La TV ha dato una risposta non valida."); }
           }
           @Override public void onFailure(WebSocket ws, Throwable t, Response r) {
             if (!finito) { finito = true; esito.errore("La TV non risponde."); }
@@ -152,7 +152,7 @@ public final class TvSamsung {
               JSONObject m = new JSONObject(testo);
               if ("ms.channel.connect".equals(m.optString("event"))) { ws.send(avviaApp()); tempo.postDelayed(() -> ripeti(ws), 1500); return; }
               if ("pronta".equals(m.optString("event"))) { fine(ws, null); return; }
-              if ("desco-app".equals(m.optString("id")) && m.has("error")) fine(ws, "Sulla TV manca l’app Desco.");
+              if ("desco-app".equals(m.optString("id")) && m.has("error")) fine(ws, "L’app Desco non è installata sulla TV.");
             } catch (Exception e) { /* messaggi d'altro tipo */ }
           }
           @Override public void onFailure(WebSocket ws, Throwable t, Response r) {

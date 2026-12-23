@@ -80,7 +80,7 @@ export function foglioTvHTML({ st, air }){
   const scelta = !!st?.me?.capo && st.table.phase !== 'salotto';
   return `<header class="foglio-testa"><h2 id="foglio-tv-titolo" class="titolo-tavolo">${ICON.tv}<span>TV collegata</span></h2>${chiudiX}</header>
     <div class="voci">
-      ${scelta ? `<div class="voce-con-i">${voce('tv-salotto', 'indietro', 'Torna alla scelta del gioco')}${puntoInfo('La TV mostra di nuovo il QR del tavolo e il gioco si sceglie da capo.', { di: 'Torna alla scelta del gioco' })}</div>` : ''}
+      ${scelta ? `<div class="voce-con-i">${voce('tv-salotto', 'indietro', 'Torna alla scelta del gioco')}${puntoInfo('La TV mostra di nuovo il QR del tavolo e si sceglie di nuovo il gioco.', { di: 'Torna alla scelta del gioco' })}</div>` : ''}
       ${air ? `<div class="voce-con-i">${voce('ferma-tv', 'esci', 'Scollega la TV')}${puntoInfo('La TV smette di mostrare il tavolo. La partita continua sui telefoni.', { di: 'Scollega la TV' })}</div>` : ''}
     </div>`;
 }
@@ -105,7 +105,7 @@ export const collegaTvHTML = (code, { trasmette = false, iphone = false, mac = f
     : '';
   const nessuna = !chromecast && !airplay
     ? `<div class="passo-tv"><h3>${ICON.tv}<span>Chromecast</span></h3>${lista(['Chromecast', 'Google TV'])}
-      <p>Questo browser non sa trasmettere. Apri il tavolo con Chrome, oppure duplica lo schermo dalle impostazioni del telefono.</p>
+      <p>Questo browser non permette di trasmettere sulla TV. Apri il tavolo con Chrome, oppure duplica lo schermo dalle impostazioni del telefono.</p>
       <p class="altri-link"><button class="link" type="button" data-act="cast" data-code="${code}">${ICON.aiuto}Come si fa</button></p></div>`
     : '';
   const trasmetti = chromecast + airplay + nessuna;
@@ -119,7 +119,7 @@ export const collegaTvHTML = (code, { trasmette = false, iphone = false, mac = f
         <button class="bt rosso" type="submit">${ICON.tv}<span>Collega</span></button></div>
       <p class="errore" role="alert" hidden></p>
     </form></div>
-    <p class="altri-link"><a class="link" href="#/sulla-tv" data-nav>${ICON.aiuto}Tutte le strade per la TV</a></p>`;
+    <p class="altri-link"><a class="link" href="#/sulla-tv" data-nav>${ICON.aiuto}Tutti i modi per collegare la TV</a></p>`;
 };
 export function apriCollegaTv(code){ const d = finestra('foglio-collega', 'foglio-collega'); d.innerHTML = collegaTvHTML(code, { trasmette: castSupported(), iphone: suIphone(), mac: !suIphone() && /Macintosh/.test(globalThis.navigator?.userAgent || '') }); apri(d); }
 
@@ -150,7 +150,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
   const tavolo = [
     g && st?.table.phase !== 'salotto' ? voce('regole', 'regole', 'Regole') : '',
     code === CODICE_CASA || tavoloSolo(st) ? '' : voce('invita', 'condividi', 'Invita', `data-code="${code}"`),   // al tavolo di casa (senza rete) e a un tavolo da soli (G26) non si invita nessuno
-    st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Manda una reazione') : '',
+    st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Invia una reazione') : '',
     capo ? interruttore({ act: 'reazioni-si', acceso: st.table.reazioni !== false, val: st.table.reazioni !== false ? 'no' : 'si', icona: ICON.reazione, nome: 'Reazioni sulla TV', classe: 'voce-reazioni' }) : '',
     capo && haVoce(st.table.game) ? voce('foglio-voce', 'suono', passoDelGioco(st.table.game) ? 'Voce e ritmo' : 'Voce') : '',
     capo ? tovagliaHTML(st.table.tovaglia, oggi) : '',
@@ -164,7 +164,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
           <button type="button" class="pillola" role="radio" aria-checked="${uno}" data-act="conferma" data-val="uno">Un tocco</button>
           <button type="button" class="pillola" role="radio" aria-checked="${!uno}" data-act="conferma" data-val="due">Due tocchi</button></div></fieldset>
       ${interruttore({ act: 'suoni', acceso: conSuoni, val: conSuoni ? 'no' : 'si', icona: ICON.suono, nome: 'Suoni', classe: 'voce-suoni' })}
-      ${st?.table.audio?.voce && haVoce(st.table.game) && !(st.table.tv > 0) ? interruttore({ act: 'voce-qui', acceso: voceQui(), val: voceQui() ? 'no' : 'si', icona: ICON.voce, nome: 'La voce da questo telefono', classe: 'voce-qui' }) : ''}
+      ${st?.table.audio?.voce && haVoce(st.table.game) && !(st.table.tv > 0) ? interruttore({ act: 'voce-qui', acceso: voceQui(), val: voceQui() ? 'no' : 'si', icona: ICON.voce, nome: 'La voce su questo telefono', classe: 'voce-qui' }) : ''}
       ${vibra ? interruttore({ act: 'silenzioso', acceso: !zitto, val: zitto ? 'no' : 'si', icona: ICON.vibra, nome: 'Vibra al tuo turno', classe: 'voce-turno' }) : ''}
       ${voceSchermoInteroHTML('voce')}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>`;
@@ -259,7 +259,7 @@ export function chiediNome(nome = '', { animale = null, colore = 0 } = {}){
 /** Le reazioni rapide (G14): sei facce e sei frasi pronte; un tocco la manda e il foglio si chiude. */
 export function apriReazioni(){
   const d = finestra('foglio-reazioni', 'foglio-reazioni');
-  d.innerHTML = `${chiudiX}<h2 id="foglio-reazioni-titolo">Manda al tavolo</h2>
+  d.innerHTML = `${chiudiX}<h2 id="foglio-reazioni-titolo">Invia al tavolo</h2>
     <div class="reazioni-facce">${REAZIONI.map((r) => `<button type="button" class="reazione-faccia" data-act="reazione" data-r="${r.id}" aria-label="${r.voce}">${r.emoji}</button>`).join('')}</div>
     <div class="reazioni-frasi">${FRASI.map((r) => `<button type="button" class="chip" data-act="reazione" data-r="${r.id}">${esc(r.testo)}</button>`).join('')}</div>`;
   apri(d);
@@ -274,7 +274,7 @@ export function chiediAnimale({ animale, colore = 0 }){
 }
 
 // ---------- contro chi (studio «Dove e contro chi», proposta 1) ----------
-const CON_ACCOUNT = 'Qui o lontani. Per aprire il tavolo serve un account.';
+const CON_ACCOUNT = 'Potete giocare nella stessa stanza o a distanza. Per aprire il tavolo serve un account.';
 /** Dopo il gioco una domanda sola: «Con gli amici» (qui o lontani) o «Contro il computer». Dove si vede il tavolo e
  *  gli inviti si scelgono poi nel tavolo, uguale nei due casi. La scelta dell'ultima volta per questo gioco è segnata
  *  «Ultima volta». Contro il computer spento, con il motivo, solo nei giochi senza computer (Mercante in fiera).
@@ -289,7 +289,7 @@ export function scegliModo(id, { scheda = false } = {}){
     const no = m.id === 'computer' && !g.computer;
     const segno = !no && m.id === ultimo ? '<em class="modo-segno">Ultima volta</em>' : '';
     // chi è fuori dall'account lo sa prima di toccare (G26): prima lo scopriva dopo, ed era il punto in cui si andava via
-    const nota = no ? `Da ${minimo} persone` : m.id === 'amici' && notaAccount() ? CON_ACCOUNT : m.nota;
+    const nota = no ? `Almeno ${minimo} persone` : m.id === 'amici' && notaAccount() ? CON_ACCOUNT : m.nota;
     return `<button type="button" class="modo-scelta${m.id === ultimo ? ' segnato' : ''}" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}"${no ? ' disabled' : ''}>
       <span class="modo-tondo" data-modo="${m.id}">${ICON[m.icon]}</span><span class="modo-testo"><b>${m.nome}</b>${nota ? `<small>${nota}</small>` : ''}</span>${segno}</button>`;
   };
@@ -344,15 +344,15 @@ export function apriCambiaGioco(ctx){
 /** Invita (il posto vuoto, «Invita» nel menu «⋯»): «A distanza» è diventato questo foglio. Per chi è qui il QR e il
  *  codice (il lettore di schermo lo legge lettera per lettera), per chi è lontano «Manda il link». */
 export const invitaHTML = (code) => `${chiudiX}<h2 id="foglio-invita-titolo">Invita</h2>
-    <section class="invita-parte" aria-labelledby="invita-qui"><h3 id="invita-qui">Chi è qui</h3>
+    <section class="invita-parte" aria-labelledby="invita-qui"><h3 id="invita-qui">Per chi è qui</h3>
       <div class="invita-corpo"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
       <p class="invita-codice"><b aria-hidden="true">${code}</b><span aria-hidden="true">${esc(hostSito())}</span>${soloVoce(`Codice del tavolo: ${[...code].join(' ')}. Apri ${hostSito()} per entrare.`)}</p></div></section>
-    <section class="invita-parte" aria-labelledby="invita-lontano"><h3 id="invita-lontano">Chi è lontano</h3>
-      <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
+    <section class="invita-parte" aria-labelledby="invita-lontano"><h3 id="invita-lontano">Per chi è lontano</h3>
+      <button type="button" class="bt" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Invia il link</span></button></section>`;
 /** Lo stesso invito dentro il tavolo, sul computer largo: il codice QR da inquadrare subito, senza aprire il foglio. */
 export const invitaQuiHTML = (code) => `<section class="sezione invita-qui" aria-labelledby="sz-invita-qui"><div class="invita-qr" role="img" aria-label="Codice QR per entrare al tavolo">${qrSvg(joinUrl(code))}</div>
     <div class="invita-qui-testo"><h2 class="sezione-titolo" id="sz-invita-qui">Fai entrare gli altri</h2><p>Inquadrano il codice QR con il telefono, oppure aprono <b>${esc(hostSito())}</b> e scrivono <b class="invita-qui-codice">${code}</b>.</p>
-    <button type="button" class="bt vetro" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Manda il link</span></button></div></section>`;
+    <button type="button" class="bt vetro" data-act="condividi" data-code="${code}">${ICON.condividi}<span>Invia il link</span></button></div></section>`;
 /** Il messaggio che parte con «Manda il link» (main.js, condividi): chi aspetta, il gioco, il link e il codice per chi
  *  lo scrive a mano. chi: il nome di chi invita; nome: il gioco scelto, se c'è. */
 export const testoInvito = (code, url, nome = '', chi = '') => `${chi ? `${chi} ti aspetta` : 'Ti aspettano'} ${nome ? `a ${nome}` : 'al tavolo'}. ${url} · codice ${code}`;

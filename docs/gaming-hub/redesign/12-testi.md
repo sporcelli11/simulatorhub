@@ -16,8 +16,8 @@ scrivere o correggere un testo visibile. Qui c'è il riassunto, le fonti e il re
    al posto di «è» e «ha», nominalizzazioni, passivi, calchi dall'inglese. Esempi prima/dopo nella skill.
 3. **Voce di Desco**: si dà del tu, frasi corte con soggetto e verbo, parole di casa («dai le carte», «tocca a te»),
    nessun tono da ufficio, nessuna promessa. Numeri in cifre quando contano (2 mazzi, 40 punti).
-4. **Tetti di parole** (09-pelle-sul-tavolo.md §2): pulsante = icona + una o due parole; una riga di stato di al più
-   cinque parole; titoli di al più tre parole; niente paragrafi sugli schermi di gioco.
+4. **Tetti di parole** (09-pelle-sul-tavolo.md §2): di norma due o tre parole nei pulsanti, cinque nella riga di stato, tre
+   nei titoli; niente paragrafi sugli schermi di gioco. Dal 23/12/2026 (G36) la frase corretta viene prima del numero.
 5. **Glossario**: una parola per ogni cosa (tabella nella skill e §3 qui sotto).
 6. **Controllo finale**: lista di spunta nella skill, poi `npm test`, le due prove nel browser e la ricerca delle parole
    vietate.
@@ -30,7 +30,7 @@ Ogni gioco ha la stessa struttura (`games/guide.js`, disegnata da `apps/hub/src/
   parole) e **3 passi** numerati.
 - **Sezioni** con titoli corti e descrittivi (Preparazione, Il turno, Chi prende, Punti e fine…), punti brevi, passi
   numerati per le sequenze e, dove serve, un **esempio con le carte vere** disegnate da `cardHTML`.
-- **Le carte**, **Varianti** (scelte prima del via, con «(di solito)» accanto a quella di base), **Parole**, **Fonti**.
+- **Le carte**, **Varianti** (scelte prima del via, con «(regola più comune)» accanto a quella di base), **Parole**, **Fonti**.
 - Un indice a pillole in alto (sul telefono resta fermo in cima; sulla TV e sullo schermo largo sta in una colonna a
   sinistra) porta a ogni sezione.
 - `**parola**` in guide.js diventa grassetto: si usa solo per il punto che decide la regola (es. «almeno **40 punti**»).
@@ -105,7 +105,7 @@ Burraco, Rubamazzo, Tombola, Sette e mezzo e Mercante in rete.
 | Senza briscola: rispondi al seme, conta i terzi e accusa il buon gioco. | Niente briscola: si risponde al seme e i punti si contano a terzi. Si arriva a 31. |
 | C’è denaro in gioco? | Si gioca con il denaro? |
 | Burraco pulito (senza matte) 200; semipulito (…) 150; sporco 100. Chiusura 100. | tre punti separati in «Punti e fine», uno per tipo di burraco, poi «La chiusura vale 100.» |
-| Rubamazzo: un paragrafo unico con presa, furto e obbligo | «Da ricordare: qui non si prende per somma, solo la carta uguale. Se si può prendere dalla tavola, si deve fare una presa.» (dal 06/12, con l’opzione «Si prende per somma?») + sezioni «Come si prende» e «Rubare» con esempio (frase corretta nel terzo giro, §7) |
+| Rubamazzo: un paragrafo unico con presa, furto e obbligo | «Da ricordare: qui si prende solo la carta uguale, non la somma. Se si può prendere dalla tavola, si deve fare una presa.» (dal 06/12, con l’opzione «Si può prendere la somma?») + sezioni «Come si prende» e «Rubare» con esempio (frase corretta nel terzo giro, §7) |
 
 ## 5. Secondo giro: le scritte delle partite (05/12/2026)
 
@@ -122,7 +122,7 @@ riga lunga va a capo e sposta la mano, quindi il momento resta entro cinque paro
 | `games/sette-e-mezzo/rules.js` | «In questa mano non metti gettoni.», «Scegli tra i gettoni proposti.» |
 | `services/table/src/table.js` | «La partita è già iniziata: ti siedi appena finisce.» |
 | `games/scala-40/ui.js` | «Servono almeno 3 carte», «Né scala né tris», «Tallone finito: si rimescola il pozzo.», «fuori» al posto di «eliminato» |
-| `games/burraco/ui.js` | all'unione con il Burraco a gesti (commit 4e5ef4e): «Servono almeno 3 carte», «Né scala né tris», «Guardi la partita» senza punto (dal 06/12/2026 è una sola per tutti i giochi, `GUARDI` in `apps/hub/src/frasi.js`, con l'occhio); la frase breve «Non scartare la carta presa» ora segue il nuovo errore del motore |
+| `games/burraco/ui.js` | all'unione con il Burraco a gesti (commit 4e5ef4e): «Servono almeno 3 carte», «Né scala né tris», «Stai guardando la partita» senza punto (dal 06/12/2026 è una sola per tutti i giochi, `GUARDI` in `apps/hub/src/frasi.js`, con l'occhio); la frase breve «Non scartare la carta presa» ora segue il nuovo errore del motore |
 | `games/{briscola,scopa,scopone,rubamazzo,tressette}/ui.js`, `games/cucu/ui.js` | «Tocca ancora per giocarla» / «Tocca ancora per tenerla» al posto di «Tocca di nuovo» |
 | `games/scopa/ui.js`, `games/scopone/ui.js`, `games/rubamazzo/ui.js` | «L’ultima carta in tavola va ad Anna, che ha preso per ultimo.»; Rubamazzo: «Scegli che cosa prendere» |
 | `games/tressette/ui.js` | «Accusa prima di giocare» al posto di «Prima accusa»; nota dei terzi con il punto e virgola |

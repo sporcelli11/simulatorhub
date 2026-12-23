@@ -84,13 +84,13 @@ try {
   // chiudere chiede conferma
   await p.click('[data-act="chiudi"]');
   await p.waitForSelector('[data-act="chiudi-si"]');
-  check('«Chiudi la partita» chiede conferma', /Chiudi la partita senza finirla\?/.test(await p.evaluate(() => document.querySelector('.tel-mano').innerText)));
+  check('«Chiudi la partita» chiede conferma', /Vuoi chiudere la partita senza finirla\?/.test(await p.evaluate(() => document.querySelector('.tel-mano').innerText)));
   await p.click('[data-act="chiudi-no"]');
   await p.waitForSelector('[data-act="chiudi"]');
   await p.click('[data-act="chiudi"]');
   await p.click('[data-act="chiudi-si"]');
   await p.waitForSelector('.tel-fine .fine-titolo', { timeout: 10000 });
-  check('alla fine: «Non è riuscito» e le carte sulle basi', /Non è riuscito/.test(await p.evaluate(() => document.querySelector('.tel-fine').innerText)), await p.evaluate(() => document.querySelector('.tel-fine').innerText.slice(0, 120)));
+  check('alla fine: «Solitario non riuscito» e le carte sulle basi', /Solitario non riuscito/.test(await p.evaluate(() => document.querySelector('.tel-fine').innerText)), await p.evaluate(() => document.querySelector('.tel-fine').innerText.slice(0, 120)));
   await p.screenshot({ path: `${OUT}solitario-fine.png` });
   check('nessun errore nella pagina', !errori.length, errori.slice(0, 3).join(' · '));
   await tv.close();

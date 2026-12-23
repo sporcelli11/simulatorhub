@@ -318,7 +318,7 @@ test('backgammon: dado del raddoppio: si raddoppia prima di lanciare, l’altro 
   assert.deepEqual(accettato.last, { type: 'accetta', posto: 1, valore: 2, n: 2 });
   assert.equal(backgammon.pausa(accettato), RADDOPPIO_MS);
   assert.deepEqual(backgammon.legal(accettato, 0), [LANCIA]);
-  assert.throws(() => backgammon.apply(accettato, 0, RADDOPPIA), /dell’altro/);
+  assert.throws(() => backgammon.apply(accettato, 0, RADDOPPIA), /dell’avversario/);
   assert.equal(backgammon.apply(accettato, 0, LANCIA).phase, 'mossa');
   // quando tocca a Bruno può raddoppiare lui: 4
   let b = backgammon.apply({ ...accettato, turn: 1 }, 1, RADDOPPIA);
@@ -703,7 +703,7 @@ test('backgammon regia: etichette al riquadro di chi le fa: «Comincia Bruno», 
   assert.match(ui.moment(uiState(lancio)), /Tocca ad Anna<\/span><\/span> <small>non può muovere<\/small>$/);
   assert.deepEqual(segni(ui.table(uiState(lancio, 1))), [{ k: 'scena-bg-1-fermo', livello: '2', titolo: 'Non può muovere', sotto: 'Anna' }], 'sul telefono di Bruno');
   assert.deepEqual(segni(ui.table(uiState(lancio, 0))), [], 'sul telefono di Anna lo dice la frase sopra «Passo»');
-  assert.match(ui.hand(uiState(lancio, 0)), /Non puoi muovere[\s\S]*data-act="passa">Passo</);
+  assert.match(ui.hand(uiState(lancio, 0)), /Non puoi muovere[\s\S]*data-act="passa">Passa</);
   // con un doppio che non entra: prima «Doppio 3», poi «Non può muovere» (in coda)
   const doppio = backgammon.apply(stato({ p0: { 13: 3 }, p1: { 22: 2 }, barra: [1, 0], phase: 'lancio', dadi: '33' }), 0, LANCIA);
   assert.deepEqual(segni(riquadro(ui.table(uiState(doppio)), 0)).map((x) => x.titolo), ['Doppio 3', 'Non può muovere']);
@@ -737,7 +737,7 @@ test('backgammon regia: nel riepilogo «Gammon!» o «Backgammon!» (livello 3) 
   assert.deepEqual(segni(ui.table(uiState(vinci({ 12: 15 }, 1)))), [], 'l’incontro è finito: c’è il pannello della fine');
   // il pari dell'apertura: sulla TV la nota nel riquadro di chi rilancia (il posto 0)
   const pari = backgammon.apply(backgammon.apply(conDadi([4, 4]), 0, LANCIA), 1, LANCIA);
-  assert.match(riquadro(ui.table(uiState(pari)), 0), /<p class="bg-nota">Pari: si rilancia<\/p>/);
+  assert.match(riquadro(ui.table(uiState(pari)), 0), /<p class="bg-nota">Parità: si rilancia<\/p>/);
 });
 
 test('backgammon regia: il dado del raddoppio al centro, poi da chi lo tiene; «Raddoppia», «Accetta», «Rifiuta»; Crawford', () => {

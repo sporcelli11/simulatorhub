@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-<div id="attesa">Desco · apro il tavolo…</div>
+<div id="attesa">Desco · stiamo aprendo il tavolo…</div>
 <img id="tavolo" alt="">
 <script>
 (function () {
@@ -23,7 +23,7 @@
   var n = 0;
   function chiedi() { n += 1; img.src = 'quadro.jpg?n=' + n; }
   img.onload = function () { attesa.style.display = 'none'; chiedi(); };
-  img.onerror = function () { attesa.style.display = 'block'; attesa.innerHTML = 'Desco · aspetto il telefono…'; setTimeout(chiedi, 1500); };
+  img.onerror = function () { attesa.style.display = 'block'; attesa.innerHTML = 'Desco · in attesa del telefono…'; setTimeout(chiedi, 1500); };
   chiedi();
 })();
 </script>

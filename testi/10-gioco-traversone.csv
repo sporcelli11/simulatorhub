@@ -5,8 +5,8 @@
 10-gioco-traversone#818113b1,Traversone · scelte prima del via,opzione (scelta),21 punti,,
 10-gioco-traversone#946c456f,Traversone · scelte prima del via,opzione (scelta),41 punti,,
 10-gioco-traversone#a99d2977,Traversone · scelte prima del via,opzione (scelta),100 punti,,
-10-gioco-traversone#daa16baf,Traversone · scelte prima del via,opzione (spiegazione),"Di solito il limite è 31 punti: chi lo raggiunge ha perso. Con 21 la partita è corta, con 100 lunga.",,
-10-gioco-traversone#c3984662,Traversone · scelte prima del via,opzione (domanda),Chi raggiunge il limite?,,domanda breve
+10-gioco-traversone#3e02e556,Traversone · scelte prima del via,opzione (spiegazione),"Di solito il limite è 31 punti: chi lo raggiunge ha perso. Con 21 la partita è breve, con 100 è lunga.",,
+10-gioco-traversone#60fc963b,Traversone · scelte prima del via,opzione (domanda),Che cosa succede a chi raggiunge il limite?,,domanda breve
 10-gioco-traversone#573e4459,Traversone · scelte prima del via,opzione (scelta),Esce dal gioco,,
 10-gioco-traversone#94012ab7,Traversone · scelte prima del via,opzione (scelta),La partita finisce,,
 10-gioco-traversone#9f71b611,Traversone · scelte prima del via,opzione (spiegazione),Di solito chi raggiunge il limite esce e gli altri continuano: quando restano in due vince chi ha meno punti. Con «La partita finisce» vince subito chi ha meno punti.,,
@@ -39,7 +39,7 @@
 10-gioco-traversone#8795f8d3,Traversone · partita,etichetta,Presi,,
 10-gioco-traversone#1ba14fa2,Traversone · partita,etichetta,Smazzata,,
 10-gioco-traversone#82c63465,Traversone · partita,etichetta,Totale,,
-10-gioco-traversone#b78caf64,Traversone · partita,frase,{1} la sola: {2} se togliere {3} punti dal suo punteggio o darne {4} a ognuno degli altri.,,"Lascia {1}, {2}, {3}, {4}: il programma ci mette un valore. {1} = io === v.sola.seat ? 'Hai fatto' : `${nome(st, v.sola.seat)} ha fatto` · {2} = io === v.sola.seat ? 'scegli tu' : 'sceglie' · {3} = T · {4} = T"
+10-gioco-traversone#95769ca3,Traversone · partita,frase,{1} la sola: {2} se togliere {3} punti dal {4} punteggio o darne {5} a ognuno degli altri.,,"Lascia {1}, {2}, {3}, {4}, {5}: il programma ci mette un valore. {1} = io === v.sola.seat ? 'Hai fatto' : `${nome(st, v.sola.seat)} ha fatto` · {2} = io === v.sola.seat ? 'scegli tu' : 'sceglie' · {3} = T · {4} = io === v.sola.seat ? 'tuo' : 'suo' · {5} = T"
 10-gioco-traversone#b5861e6d,Traversone · partita,etichetta,Hai fatto,,compare 3 volte
 10-gioco-traversone#d58ac083,Traversone · partita,etichetta,{1} ha fatto,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.sola.seat) | compare 3 volte"
 10-gioco-traversone#490799e0,Traversone · partita,etichetta,scegli tu,,
@@ -60,13 +60,13 @@
 10-gioco-traversone#6f92127f,Traversone · partita,frase,è uscito dal gioco,,
 10-gioco-traversone#4ac9ef7f,Traversone · partita,etichetta,Mazziere,,compare 2 volte
 10-gioco-traversone#106f0aa3,Traversone · partita,frase,{1} ha fatto la sola,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, v.turn)"
-10-gioco-traversone#0d62c1cb,Traversone · partita,domanda,Togli {1} punti dal tuo punteggio o ne dai {2} a ognuno degli altri?,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = T · {2} = T"
+10-gioco-traversone#4b9b18c4,Traversone · partita,domanda,Vuoi togliere {1} punti dal tuo punteggio o darne {2} a ognuno degli altri?,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = T · {2} = T"
 10-gioco-traversone#5749a9fb,Traversone · partita,frase,Hai fatto la sola,,
 10-gioco-traversone#94f01716,Traversone · partita,pulsante,Togli {1},,Lascia {1}: il programma ci mette un valore. {1} = T | pulsante: al massimo 2 parole
 10-gioco-traversone#341090b3,Traversone · partita,pulsante,Dai {1},,Lascia {1}: il programma ci mette un valore. {1} = T | pulsante: al massimo 2 parole
 10-gioco-traversone#8f643e27,Traversone · partita,frase,Sei fuori dal gioco,,
 10-gioco-traversone#4ed4ec51,Traversone · partita,etichetta,Tocca di nuovo,,
-10-gioco-traversone#d1f9f85b,Traversone · partita,titolo,Pari: {1},,Lascia {1}: il programma ci mette un valore. {1} = primi.map(esc).join(' e ') | titolo: al massimo 3 parole
+10-gioco-traversone#591be8f6,Traversone · partita,titolo,Parità: {1},,Lascia {1}: il programma ci mette un valore. {1} = primi.map(esc).join(' e ') | titolo: al massimo 3 parole
 10-gioco-traversone#4cd5624d,Traversone · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-traversone#6d9ba3b1,Traversone · partita,titolo,Hai perso,,titolo: al massimo 3 parole
 10-gioco-traversone#401cc839,Traversone · partita,frase,Vince chi ha meno punti.,,

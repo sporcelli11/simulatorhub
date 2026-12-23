@@ -16,14 +16,14 @@
 10-gioco-trentuno#6520424e,Trentuno · scelte prima del via,opzione (spiegazione),Con «Si arriva al mazziere» chi viene dopo il mazziere non gioca più.,,
 10-gioco-trentuno#53e00b5a,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è al riparo dal 31?,,domanda breve
 10-gioco-trentuno#01c9d39f,Trentuno · scelte prima del via,opzione (spiegazione),"Con «Sì», se un altro fa 31 nell’ultimo giro chi ha bussato non perde la vita.",,
-10-gioco-trentuno#ad5d2908,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è il più basso alla pari,,domanda breve
-10-gioco-trentuno#13001dc6,Trentuno · scelte prima del via,opzione (scelta),Perde lui solo,,
+10-gioco-trentuno#6089354c,Trentuno · scelte prima del via,opzione (domanda),"Chi ha bussato ha il punteggio più basso, alla pari con un altro",,domanda breve
+10-gioco-trentuno#aaf08871,Trentuno · scelte prima del via,opzione (scelta),Perde solo lui,,
 10-gioco-trentuno#e127c7e4,Trentuno · scelte prima del via,opzione (scelta),Perdono gli altri,,
 10-gioco-trentuno#de97bf06,Trentuno · scelte prima del via,opzione (spiegazione),"Vale quando chi ha bussato e un altro hanno gli stessi punti, e sono i più bassi.",,
-10-gioco-trentuno#54b1b59b,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato è il più basso da solo,,domanda breve
+10-gioco-trentuno#2cf6592b,Trentuno · scelte prima del via,opzione (domanda),Chi ha bussato ha il punteggio più basso di tutti,,domanda breve
 10-gioco-trentuno#0ae6a912,Trentuno · scelte prima del via,opzione (scelta),Perde una vita,,
 10-gioco-trentuno#34c951c3,Trentuno · scelte prima del via,opzione (scelta),Perde due vite,,
-10-gioco-trentuno#5c9d8fbf,Trentuno · scelte prima del via,opzione (spiegazione),Con «Perde due vite» bussare con poco è un rischio.,,
+10-gioco-trentuno#606cf30b,Trentuno · scelte prima del via,opzione (spiegazione),Con «Perde due vite» bussare con pochi punti è un rischio.,,
 10-gioco-trentuno#c1c2b9f9,Trentuno · regole del motore,errore,La partita è finita.,,
 10-gioco-trentuno#97475cc8,Trentuno · regole del motore,errore,La mano non è ancora finita.,,
 10-gioco-trentuno#f6214ee6,Trentuno · regole del motore,errore,In questa partita chi è fuori non rientra.,,
@@ -41,7 +41,7 @@
 10-gioco-trentuno#0cc2c233,Trentuno · regole del motore,errore,"Prima pesca una carta, dal mazzo o dal pozzo.",,
 10-gioco-trentuno#448181c7,Trentuno · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-trentuno#83313507,Trentuno · regole del motore,errore,La carta presa dal pozzo non si scarta subito.,,compare 2 volte
-10-gioco-trentuno#6ff3a36a,Trentuno · regole del motore,errore,Si bussa invece di pescare.,,
+10-gioco-trentuno#e916d8b2,Trentuno · regole del motore,errore,Puoi bussare solo prima di pescare.,,
 10-gioco-trentuno#5c233e1a,Trentuno · regole del motore,errore,Qualcuno ha già bussato: è l’ultimo giro.,,
 10-gioco-trentuno#9bf13f2d,Trentuno · regole del motore,errore,Al primo giro non si bussa.,,compare 2 volte
 10-gioco-trentuno#f1f1da1b,Trentuno · regole del motore,errore,Il mazzo non è finito: pesca una carta.,,
@@ -60,16 +60,16 @@
 10-gioco-trentuno#4293bca6,Trentuno · partita,etichetta,{1} bussa: ultimo giro,,Lascia {1}: il programma ci mette un valore. {1} = who
 10-gioco-trentuno#13e5eae6,Trentuno · partita,etichetta,Passi,,
 10-gioco-trentuno#12551751,Trentuno · partita,frase,Il mazzo è finito: giù le carte,,
-10-gioco-trentuno#1e1337e4,Trentuno · partita,etichetta,Pari all’ultima vita,,
+10-gioco-trentuno#c42b4e64,Trentuno · partita,etichetta,Parità all’ultima vita,,
 10-gioco-trentuno#a37adfda,Trentuno · partita,frase,Si rigioca la mano,,compare 2 volte
 10-gioco-trentuno#81c1e24f,Trentuno · partita,etichetta,Trentuno di {1},,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.chi)"
 10-gioco-trentuno#0e171b5e,Trentuno · partita,frase,Chi ha bussato è al riparo,,
 10-gioco-trentuno#3933b73c,Trentuno · partita,etichetta,Perdono,,
 10-gioco-trentuno#165ab909,Trentuno · partita,etichetta,Perde,,
 10-gioco-trentuno#a6308a7f,Trentuno · partita,frase,Chi ha bussato perde due vite,,
-10-gioco-trentuno#d803d465,Trentuno · partita,frase,Pari: perde chi ha bussato,,
-10-gioco-trentuno#7c9118b3,Trentuno · partita,frase,Pari: chi ha bussato è salvo,,
-10-gioco-trentuno#b09482cd,Trentuno · partita,etichetta,Pari: perdono insieme,,
+10-gioco-trentuno#d709d739,Trentuno · partita,frase,Parità: perde chi ha bussato,,
+10-gioco-trentuno#a3fb521a,Trentuno · partita,frase,Parità: chi ha bussato è salvo,,
+10-gioco-trentuno#d4d56c73,Trentuno · partita,etichetta,Parità: perdono insieme,,
 10-gioco-trentuno#11acc8f7,Trentuno · partita,etichetta,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = names(st, s.winners) | compare 2 volte"
 10-gioco-trentuno#d011d56d,Trentuno · partita,etichetta,Esce,,
 10-gioco-trentuno#f1bd2548,Trentuno · partita,etichetta,Escono,,
@@ -100,10 +100,10 @@
 10-gioco-trentuno#779b0e8f,Trentuno · partita,frase,Ancora un colpo per bussare,,
 10-gioco-trentuno#9409115f,Trentuno · partita,frase,Bussa. Servono due colpi,,
 10-gioco-trentuno#188cddf7,Trentuno · partita,etichetta,Ancora uno,,
-10-gioco-trentuno#8854fbb0,Trentuno · partita,frase,"Hai scelto {1}. Se il più basso fa {2} punti, rientri con una vita.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = r.mio · {2} = r.mio"
-10-gioco-trentuno#79930a2c,Trentuno · partita,frase,Giocano solo in 2: non si rientra più.,,
+10-gioco-trentuno#f3e716be,Trentuno · partita,frase,"Hai scelto {1}. Se il punteggio più basso è {2}, rientri con una vita.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = r.mio · {2} = r.mio"
+10-gioco-trentuno#be148bf3,Trentuno · partita,frase,Sono rimasti in 2: non si rientra più.,,
 10-gioco-trentuno#d32356a7,Trentuno · partita,frase,Hanno già bussato. Scegli il numero nella prossima mano.,,
-10-gioco-trentuno#d4f2be08,Trentuno · partita,voce per lettore di schermo,Quanti punti farà il più basso?,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+10-gioco-trentuno#13d9ad82,Trentuno · partita,voce per lettore di schermo,Quale sarà il punteggio più basso?,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 10-gioco-trentuno#f11ac24c,Trentuno · partita,frase,Hai vinto!,,
 10-gioco-trentuno#3cef0c89,Trentuno · partita,etichetta,Sei fuori,,compare 2 volte
 10-gioco-trentuno#bf412128,Trentuno · partita,etichetta,Perdi due vite,,

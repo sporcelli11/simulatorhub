@@ -416,7 +416,7 @@ export function mosseDa(vs, daCasa){
 /** Perché questa mossa di pezzo non vale, in una frase. */
 function perche(s, p, mossa){
   const da = indice(mossa?.da), a = indice(mossa?.a);
-  if (da < 0 || a < 0) return 'Questa mossa non si capisce.';
+  if (da < 0 || a < 0) return 'Questa mossa non è valida.';
   if (!(p.b[da] * p.lato > 0)) return 'In quella casa non c’è un tuo pezzo.';
   const quasi = quasiValide(p).filter((m) => mDa(m) === da && mA(m) === a);
   if (!quasi.length){
@@ -427,18 +427,18 @@ function perche(s, p, mossa){
   const lasciato = reLasciato(p);
   disfa(p, quasi[0], u);
   if (lasciato) return s.scacco ? 'Il tuo re è sotto scacco: devi difenderlo.' : 'Così il tuo re resterebbe sotto scacco.';
-  if (mPromo(quasi[0])) return 'Scegli che pezzo diventa il pedone: donna, torre, alfiere o cavallo.';
-  return 'Questa mossa ora non si può fare.';
+  if (mPromo(quasi[0])) return 'Scegli in quale pezzo si trasforma il pedone: donna, torre, alfiere o cavallo.';
+  return 'Non puoi fare questa mossa in questo momento.';
 }
 
 function apply(stato, posto, mossa){
   if (stato.phase !== 'play') throw new RuleError('La partita è finita.', 'finita');
   if (posto !== stato.turn) throw new RuleError('Non è il tuo turno.', 'turno');
-  if (!mossa || typeof mossa !== 'object') throw new RuleError('Questa mossa non si capisce.');
+  if (!mossa || typeof mossa !== 'object') throw new RuleError('Questa mossa non è valida.');
   const s = clona(stato);
   switch (mossa.type){
     case 'abbandona': {
-      if (!uguali(mossa, { type: 'abbandona' })) throw new RuleError('Questa mossa non si capisce.');
+      if (!uguali(mossa, { type: 'abbandona' })) throw new RuleError('Questa mossa non è valida.');
       // FIDE 5.1.2: se l'altro ha solo il re non può dare matto in nessun modo, e l'abbandono dà la patta
       const altro = COLORI[1 - posto];
       if (!s.scacchiera.some((x) => x && x[0] === altro && x[1] !== 'R')) chiudi(s, 'abbandono', null, { soloRe: true });
@@ -447,22 +447,22 @@ function apply(stato, posto, mossa){
     }
     case 'patta': {
       const motivo = pattaDisponibile(s);
-      if (!motivo || !uguali(mossa, { type: 'patta' })) throw new RuleError('Ora non puoi chiedere la patta. La chiedi solo se la stessa posizione è tornata tre volte, o dopo 50 mosse senza prese e senza muovere pedoni.');
+      if (!motivo || !uguali(mossa, { type: 'patta' })) throw new RuleError('Ora non puoi chiedere la patta. Puoi farlo solo se la stessa posizione si è ripetuta tre volte, o dopo 50 mosse senza prese e senza muovere pedoni.');
       chiudi(s, motivo, null, { richiesta: posto });
       return s;
     }
     case 'offri-patta':
-      if (s.offerta != null) throw new RuleError('C’è già un’offerta di patta.');
-      if (!puoOffrire(s, posto) || !uguali(mossa, { type: 'offri-patta' })) throw new RuleError(`Hai già offerto la patta da poco: puoi rifarlo dopo ${MOSSE_TRA_OFFERTE} mosse.`);
+      if (s.offerta != null) throw new RuleError('C’è già una proposta di patta.');
+      if (!puoOffrire(s, posto) || !uguali(mossa, { type: 'offri-patta' })) throw new RuleError(`Hai proposto la patta da poco: puoi rifarlo dopo ${MOSSE_TRA_OFFERTE} mosse.`);
       s.offerta = posto;
       s.offerte[posto] = s.nmossa;
       return s;
     case 'accetta-patta':
-      if (s.offerta !== 1 - posto || !uguali(mossa, { type: 'accetta-patta' })) throw new RuleError('Non c’è un’offerta di patta da accettare.');
+      if (s.offerta !== 1 - posto || !uguali(mossa, { type: 'accetta-patta' })) throw new RuleError('Non c’è una proposta di patta da accettare.');
       chiudi(s, 'accordo', null);
       return s;
     case 'muovi': break;
-    default: throw new RuleError('Questa mossa non si capisce.');
+    default: throw new RuleError('Questa mossa non è valida.');
   }
 
   const p = posizione(s);

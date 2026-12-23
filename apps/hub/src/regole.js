@@ -44,7 +44,7 @@ function soloSe(rules, o, seats, options){
 }
 const frase = (label, name) => (/[?:]\s*$/.test(label) ? `${label} ${name}` : `${label}: ${name}`);
 /** L'etichetta della scelta di base: «di solito», una parola piccola accanto al nome (niente parentesi). */
-const DI_SOLITO = '<small class="di-solito">di solito</small>';
+const DI_SOLITO = '<small class="di-solito">regola più comune</small>';
 /** Le scelte che sono un seme (il due che si toglie in tre, Briscola): la carta piccola accanto al nome, solo per l'occhio. */
 const cartaSeme = (o, v) => (o.values.every((x) => DUE[x]) ? cardHTML(`${v}2`, { tag: 'span', extra: 'carta-scelta', attrs: 'aria-hidden="true"' }) : '');
 
@@ -96,7 +96,7 @@ export function rigaRegolamento(rules, options){
   const id = Object.keys(rules?.regolamenti || {});
   if (id.length < 2) return null;
   const r = regolamentoInUso(rules, options);
-  return { nome: r?.nome || 'Regole vostre', frase: r?.frase || '', prossimo: id[(id.indexOf(r?.id) + 1) % id.length] };
+  return { nome: r?.nome || 'Le vostre regole', frase: r?.frase || '', prossimo: id[(id.indexOf(r?.id) + 1) % id.length] };
 }
 /** Le schede dei regolamenti in cima alle scelte: il nome e che cosa cambia, una sola scelta. */
 function regolamentiHTML(rules, options){
@@ -159,8 +159,8 @@ export function ritmoHTML(ritmo = 'normale'){
 
 /** Il tempo per mossa (fase 10; services/table/src/table.js, TEMPI_MOSSA): come il ritmo non è una regola del gioco,
  *  lo sceglie il capotavola prima della partita. Spento per base. data-act="tempo", main.js. */
-export const TEMPO_NOTA = 'Se il tempo scade, il computer fa una mossa al posto tuo. Al turno dopo giochi di nuovo tu.';
-export const TEMPO_NOMI = Object.freeze({ 0: 'Senza fretta', 30: '30 secondi', 60: '1 minuto' });
+export const TEMPO_NOTA = 'Se il tempo scade, il computer fa una mossa al posto tuo. Al turno successivo giocherai di nuovo tu.';
+export const TEMPO_NOMI = Object.freeze({ 0: 'Nessun limite di tempo', 30: '30 secondi', 60: '1 minuto' });
 export function tempoHTML(tempo = 0){
   const pill = (v) => `<button type="button" class="pillola" role="radio" aria-checked="${tempo === v}" data-act="tempo" data-val="${v}"><span>${TEMPO_NOMI[v]}</span>${v === 0 ? DI_SOLITO : ''}</button>`;
   return `<fieldset class="opzione" data-k="opt-tempo"><legend><span>Tempo per mossa</span>${puntoInfo(TEMPO_NOTA, { di: 'Tempo per mossa' })}</legend>
@@ -278,7 +278,7 @@ export function regoleHTML(id, { pre = 'r', opzioni = null, prova = true, frase 
   const modi = opzioni ? (uso ? [uso] : []) : Object.values(rules?.regolamenti || {});
   const elencoModi = modi.length ? `<dl class="parole regole-modi">${modi.map((r) => `<div><dt>${esc(r.nome)}</dt><dd>${esc(r.frase)}</dd></div>`).join('')}</dl>` : '';
   const modo = opzioni || !modi.length ? elencoModi : apribile(`${pre}-modi`, `Modi di giocare (${modi.length})`, elencoModi);
-  const regoleV = !opts.length ? '<p class="nota">Nessuna variante: si gioca così.</p>'
+  const regoleV = !opts.length ? '<p class="nota">Non ci sono varianti: si gioca così.</p>'
     : `${modo}<p class="nota">${opzioni ? (classiche(rules, opzioni) ? 'In questa partita si usano le regole classiche.' : 'Le regole di questa partita:') : 'Il capotavola può cambiarle prima del via.'}</p>
       ${elencoVarianti(vista)}${altre.length ? apribile(`${pre}-altre`, `Altre varianti (${altre.length})`, elencoVarianti(altre)) : ''}`;
   const varianti = `${regoleV}${tavolo.length ? `<p class="nota">Le scelte del tavolo non cambiano le regole:</p>${elencoVarianti(tavolo)}` : ''}`;

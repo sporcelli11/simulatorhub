@@ -159,13 +159,13 @@ export default {
   options: {
     gioco: { default: 'pesca', values: ['pesca', 'blocco'], advanced: false,
       label: 'Chi non può giocare…', names: { pesca: 'Pesca dal mucchio', blocco: 'Passa (gioco a blocco)' },
-      help: 'Con «Pesca dal mucchio», chi non può giocare pesca finché non trova una tessera che attacca. Le ultime due tessere restano coperte. Nel gioco a blocco non si pesca: chi non può giocare passa.' },
+      help: 'Con «Pesca dal mucchio», chi non può giocare pesca finché non trova una tessera che si può attaccare. Le ultime due tessere restano coperte. Nel gioco a blocco non si pesca: chi non può giocare passa.' },
     punti: { default: 100, values: [50, 61, 100, 150], advanced: false,
       label: 'A quanti punti si vince?', names: { 50: '50 punti', 61: '61 punti', 100: '100 punti', 150: '150 punti' },
       help: 'Chi vince la mano segna i punti delle tessere rimaste agli altri. Di solito si gioca fino a 100 punti in due e a 61 in tre o quattro.' },
     apertura: { default: 'sorte', values: ['sorte', 'doppio'], advanced: true,
       label: 'Chi comincia la prima mano?', names: { sorte: 'Si tira a sorte', doppio: 'Chi ha il doppio più alto' },
-      help: 'Se si tira a sorte, chi comincia gioca la tessera che vuole. Se comincia chi ha il doppio più alto, deve giocare quel doppio. Dalla mano dopo comincia il giocatore seguente.' },
+      help: 'Se si tira a sorte, chi comincia gioca la tessera che vuole. Se comincia chi ha il doppio più alto, deve giocare quel doppio. Dalla mano successiva comincia il giocatore seguente.' },
   },
 
   setup({ seats, options, rng }){
@@ -197,7 +197,7 @@ export default {
       if (state.apertura && !state.fila.length && tessera !== state.apertura) throw new RuleError('Si comincia con il doppio più alto.');
       if (lato !== 'sx' && lato !== 'dx') throw new RuleError('Scegli da che parte attaccare la tessera.');
       if (!valide.some((m) => m.type === 'gioca' && m.tessera === tessera && m.lato === lato)){
-        throw new RuleError(lati(state.fila, tessera).length ? 'Questa tessera va dall’altra parte.' : 'Questa tessera non attacca: serve un numero uguale a uno dei due estremi.');
+        throw new RuleError(lati(state.fila, tessera).length ? 'Questa tessera va dall’altra parte.' : 'Questa tessera non si può attaccare: serve un numero uguale a uno dei due estremi.');
       }
       const s = structuredClone(state);
       s.mosse++;
@@ -226,7 +226,7 @@ export default {
       return s;
     }
     if (action?.type === 'passa'){
-      if (!valide.some((m) => m.type === 'passa')) throw new RuleError(siPesca(state) ? 'Non puoi passare: gioca una tessera o pesca.' : 'Non puoi passare: hai una tessera che attacca.');
+      if (!valide.some((m) => m.type === 'passa')) throw new RuleError(siPesca(state) ? 'Non puoi passare: gioca una tessera o pesca.' : 'Non puoi passare: hai una tessera che si può attaccare.');
       const s = structuredClone(state);
       s.mosse++;
       for (const x of e) if (!s.passi[seat].includes(x)) s.passi[seat].push(x);
@@ -234,7 +234,7 @@ export default {
       s.turn = (seat + 1) % s.n;
       return s;
     }
-    throw new RuleError('Questa mossa non c’è nel domino.');
+    throw new RuleError('Questa mossa non esiste nel Domino.');
   },
 
   view(s, seat){

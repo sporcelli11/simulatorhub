@@ -34,10 +34,10 @@ const muovi = (st) => (st?.legal || []).filter((a) => a.type === 'muovi');
 const ha = (st, tipo) => (st?.legal || []).some((a) => a.type === tipo);
 const scelta = (sel) => (sel && typeof sel === 'object' && sel.da ? sel : null);
 
-const MOTIVO = { matto: 'Scacco matto', abbandono: 'L’altro ha abbandonato', stallo: 'Stallo: chi deve muovere non ha mosse', materiale: 'Nessuno può più dare matto',
-  accordo: 'Patta d’accordo', ripetizione: 'La stessa posizione tre volte', '50-mosse': '50 mosse senza prese e senza muovere pedoni',
+const MOTIVO = { matto: 'Scacco matto', abbandono: 'L’avversario ha abbandonato', stallo: 'Stallo: chi deve muovere non ha mosse', materiale: 'Nessuno può più dare scacco matto',
+  accordo: 'Patta di comune accordo', ripetizione: 'Stessa posizione ripetuta tre volte', '50-mosse': '50 mosse senza prese e senza muovere pedoni',
   // FIDE 5.1.2: chi abbandona pareggia se l'altro ha solo il re (rules.js)
-  'abbandono-patta': 'Chi ha abbandonato pareggia: l’altro ha solo il re e non può dare matto' };
+  'abbandono-patta': 'Chi ha abbandonato pareggia: l’avversario ha solo il re e non può dare scacco matto' };
 
 /** Il pezzo con l'articolo, per le frasi: «il cavallo», «l’alfiere», «la torre». */
 const conArticolo = (lettera) => ({ A: 'l’alfiere', T: 'la torre', D: 'la donna' }[lettera] || `il ${NOMI_PEZZI[lettera]}`);
@@ -89,7 +89,7 @@ function giocatore(st, seat){
   const offre = v.offerta === seat;
   return `<div class="sk-chi${turno ? ' turno' : ''}${offre ? ' con-offerta' : ''}" data-k="sk-chi-${seat}">
     <span class="chi">${pedina(st, seat)}<span class="chi-nome">${esc(nomeDi(st, seat))}</span></span>
-    ${offre ? targhetta('Offre patta', { tono: 'attenzione', classe: 'sk-offre' }) : ''}${ultima}
+    ${offre ? targhetta('Propone la patta', { tono: 'attenzione', classe: 'sk-offre' }) : ''}${ultima}
     <span class="sk-presi" role="img" aria-label="${presi.length} ${presi.length === 1 ? 'pezzo preso' : 'pezzi presi'}">${presi.map((p) => pezzoHTML(p)).join('')}</span>${scenePosto(st, seat)}
   </div>`;
 }
@@ -142,27 +142,27 @@ export default {
     const v = st.view, io = st.me?.seat;
     if (io == null) return momento('Stai guardando');
     if (sel === ABBANDONA){
-      return `${momento('Abbandoni la partita?')}${azioni([
-        `<button class="btn" type="button" data-act="abbandona-no">Continua</button>`,
+      return `${momento('Vuoi abbandonare la partita?')}${azioni([
+        `<button class="btn" type="button" data-act="abbandona-no">Continua a giocare</button>`,
         `<button class="btn chiaro" type="button" data-act="abbandona-si">Abbandona</button>`])}`;
     }
     const s = scelta(sel), col = v.colori[io];
     if (s?.a){
-      return `${momento('Che pezzo diventa?')}${azioni([
+      return `${momento('In quale pezzo si trasforma?')}${azioni([
         ...PROMOZIONI.map((p) => `<button class="btn sk-promo" type="button" data-act="promo:${p}" aria-label="${NOMI_PEZZI[p]}">${pezzoHTML(col + p)}</button>`),
         `<button class="btn chiaro" type="button" data-act="promo-no">Annulla</button>`])}`;
     }
     const mio = v.turn === io;
     const offerta = v.offerta != null && v.offerta !== io;
-    const frase = offerta ? `${nomeDi(st, v.offerta)} offre la patta`
+    const frase = offerta ? `${nomeDi(st, v.offerta)} propone la patta`
       : !mio ? tocca(st, v.turn)
-      : s ? 'Tocca dove va'
+      : s ? 'Tocca la casella di arrivo'
       : v.scacco ? 'Sei sotto scacco' : 'Tocca a te';
     const colore = `<p class="sk-colore">${pezzoHTML(`${col}P`, ' sk-segno')}<span>Giochi con il ${COLORE[io]}</span></p>`;
     return `${momento(frase, { turno: mio, nastro: mio && !s })}${colore}${azioni([
-      ha(st, 'accetta-patta') ? `<button class="btn" type="button" data-act="accetta-patta">Accetta patta</button>` : '',
-      ha(st, 'patta') ? `<button class="btn" type="button" data-act="patta">Chiedi patta</button>` : '',
-      ha(st, 'offri-patta') ? `<button class="btn chiaro" type="button" data-act="offri-patta">Offri patta</button>` : '',
+      ha(st, 'accetta-patta') ? `<button class="btn" type="button" data-act="accetta-patta">Accetta la patta</button>` : '',
+      ha(st, 'patta') ? `<button class="btn" type="button" data-act="patta">Chiedi la patta</button>` : '',
+      ha(st, 'offri-patta') ? `<button class="btn chiaro" type="button" data-act="offri-patta">Proponi la patta</button>` : '',
       ha(st, 'abbandona') ? `<button class="btn chiaro" type="button" data-act="abbandona">Abbandona</button>` : ''])}`;
   },
 

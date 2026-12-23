@@ -7,7 +7,7 @@
 10-gioco-tressette#818113b1,Tressette · scelte prima del via,opzione (scelta),21 punti,,
 10-gioco-tressette#9772a364,Tressette · scelte prima del via,opzione (scelta),31 punti,,
 10-gioco-tressette#946c456f,Tressette · scelte prima del via,opzione (scelta),41 punti,,
-10-gioco-tressette#db53ca56,Tressette · scelte prima del via,opzione (spiegazione),A 31 nessuno vince con una sola smazzata.,,
+10-gioco-tressette#81932c47,Tressette · scelte prima del via,opzione (spiegazione),"Se si gioca fino a 31, nessuno può vincere con una sola smazzata.",,
 10-gioco-tressette#c7a07744,Tressette · scelte prima del via,opzione (domanda),Le accuse,,domanda breve
 10-gioco-tressette#f8dd0649,Tressette · scelte prima del via,opzione (scelta),Le segna il gioco,,
 10-gioco-tressette#355d9774,Tressette · scelte prima del via,opzione (scelta),Le dichiari tu,,
@@ -23,11 +23,11 @@
 10-gioco-tressette#5fb7a0c6,Tressette · scelte prima del via,opzione (scelta),"Sì, quando sei di mano",,
 10-gioco-tressette#5e31a1b8,Tressette · scelte prima del via,opzione (spiegazione),"Quando sei di mano puoi dire che hai già i punti per vincere (in 4, che li ha la tua coppia). Contano le prese già fatte e le accuse. Se è vero vinci subito, se sbagli perdi.",,
 10-gioco-tressette#d51788e9,Tressette · scelte prima del via,opzione (domanda),Si ridanno le carte se una mano non vale un punto?,,domanda breve
-10-gioco-tressette#de75ee22,Tressette · scelte prima del via,opzione (scelta),No (di solito),,compare 2 volte
+10-gioco-tressette#24f9fee0,Tressette · scelte prima del via,opzione (scelta),No (regola più comune),,compare 2 volte
 10-gioco-tressette#13ba2ac2,Tressette · scelte prima del via,opzione (scelta),Sì,,compare 2 volte
 10-gioco-tressette#8a8f92b5,Tressette · scelte prima del via,opzione (spiegazione),"Se qualcuno ha meno di un punto in mano (nessun asso e al massimo due carte fra tre, due e figure), le carte si rimescolano e lo stesso mazziere le ridà.",,
 10-gioco-tressette#ce090f6e,Tressette · scelte prima del via,opzione (domanda),Chi non fa punti perde le accuse?,,domanda breve
-10-gioco-tressette#4a445b59,Tressette · scelte prima del via,opzione (spiegazione),"Se una parte finisce la smazzata senza punti di carte, ha subito cappotto: non segna nemmeno le sue accuse.",,
+10-gioco-tressette#aa92e0ea,Tressette · scelte prima del via,opzione (spiegazione),"Se una parte finisce la smazzata senza punti di carte, subisce il cappotto e non segna nemmeno le sue accuse.",,
 10-gioco-tressette#b685ab0c,Tressette · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-tressette#a4018cde,Tressette · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-tressette#4a0b49ec,Tressette · regole del motore,errore,In questa partita le accuse non si dichiarano.,,
@@ -67,7 +67,7 @@
 10-gioco-tressette#7f781c29,Tressette · partita,etichetta,Carte ridate ·,,
 10-gioco-tressette#9fa5ee97,Tressette · partita,titolo,Monte finito,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-tressette#bc7fe780,Tressette · partita,frase,Ultima presa: 1 punto,,
-10-gioco-tressette#b0e07e1b,Tressette · partita,titolo,Smazzata pari,,titolo: al massimo 3 parole
+10-gioco-tressette#f560704f,Tressette · partita,titolo,Smazzata in parità,,titolo: al massimo 3 parole
 10-gioco-tressette#e46e1d93,Tressette · partita,etichetta,per coppia,,
 10-gioco-tressette#772e3f26,Tressette · partita,etichetta,a testa,,
 10-gioco-tressette#314392d2,Tressette · partita,etichetta,Prese,,
@@ -77,8 +77,8 @@
 10-gioco-tressette#1ba14fa2,Tressette · partita,etichetta,Smazzata,,
 10-gioco-tressette#8d5e796a,Tressette · partita,etichetta,Totale (a {1}),,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-tressette#00a86f37,Tressette · partita,frase,{1} Le carte ancora in mano non contano.,,Lascia {1}: il programma ci mette un valore. {1} = esc(fuoriText(st))
-10-gioco-tressette#5cd096a0,Tressette · partita,frase,Punteggio pari: si gioca un’altra smazzata.,,
-10-gioco-tressette#bbeca57f,Tressette · partita,frase,"L’asso vale 1 punto. Il tre, il due e le figure valgono un terzo di punto l’uno. I terzi che avanzano non si contano.",,
+10-gioco-tressette#2c3145bb,Tressette · partita,frase,Parità: si gioca un’altra smazzata.,,
+10-gioco-tressette#08476a38,Tressette · partita,frase,"L’asso vale 1 punto. Il tre, il due e le figure valgono un terzo di punto ciascuno. I terzi che avanzano non si contano.",,
 10-gioco-tressette#8b797797,Tressette · partita,etichetta,Punti,,
 10-gioco-tressette#cb8371ec,Tressette · partita,etichetta,Ultima smazzata,,
 10-gioco-tressette#1d43062d,Tressette · partita,voce per lettore di schermo,Carta pescata da {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, seat)) | si sente, non si vede: parole intere, niente sigle"
@@ -87,16 +87,16 @@
 10-gioco-tressette#fa7b875b,Tressette · partita,etichetta,carte,,
 10-gioco-tressette#4ed4ec51,Tressette · partita,etichetta,Tocca di nuovo,,
 10-gioco-tressette#c05f7b96,Tressette · partita,frase,{1} <small>Accusa prima di giocare</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tuoTurno() | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-tressette#7449e61b,Tressette · partita,voce per lettore di schermo,Ti chiami fuori?,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-tressette#1c28075f,Tressette · partita,frase,Ti chiami fuori? Contano le prese già fatte e le accuse. {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.seats === 4 ? `Se non arrivate a ${v.target}, perdete.` : `Se non a…"
+10-gioco-tressette#fd03a8b8,Tressette · partita,voce per lettore di schermo,Vuoi chiamarti fuori?,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-tressette#d7c406c0,Tressette · partita,frase,Vuoi chiamarti fuori? Contano le prese già fatte e le accuse. {1},,"Lascia {1}: il programma ci mette un valore. {1} = v.seats === 4 ? `Se non arrivate a ${v.target}, perdete.` : `Se non a…"
 10-gioco-tressette#10831dd3,Tressette · partita,pulsante,Chiamati fuori,,pulsante: al massimo 2 parole | compare 2 volte
 10-gioco-tressette#6c3de538,Tressette · partita,pulsante,Annulla,,pulsante: al massimo 2 parole
 10-gioco-tressette#58d6ee48,Tressette · partita,frase,"Se non arrivate a {1}, perdete.",,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-tressette#3b8aea4a,Tressette · partita,frase,"Se non arrivi a {1}, perdi.",,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-tressette#e4ff8aef,Tressette · partita,voce per lettore di schermo,Chiamarsi fuori,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-tressette#591bc317,Tressette · partita,voce per lettore di schermo,Chiamati fuori: dici che hai i punti per vincere,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-tressette#9f0eeffb,Tressette · partita,etichetta,Accusi giocando:,,
-10-gioco-tressette#343ad6d2,Tressette · partita,etichetta,Accusi giocando: {1},,Lascia {1}: il programma ci mette un valore. {1} = accusaText(a)
+10-gioco-tressette#0ab3dfd4,Tressette · partita,frase,Se giochi questa carta accusi:,,
+10-gioco-tressette#205fb2d5,Tressette · partita,frase,Se giochi questa carta accusi: {1},,Lascia {1}: il programma ci mette un valore. {1} = accusaText(a)
 10-gioco-tressette#3d07f021,Tressette · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
 10-gioco-tressette#4cd5624d,Tressette · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-tressette#f499e33c,Tressette · partita,titolo,Avete perso,,titolo: al massimo 3 parole

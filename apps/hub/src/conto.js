@@ -214,8 +214,8 @@ export function testoErroreOAuth(codice){
   // un account con la stessa email c'è già e il fornitore non ha confermato l'email (Facebook), o è l'email nascosta
   // di Apple: non si collega da solo. Si entra con la password (o con «Password dimenticata?»)
   if (codice === 'account_not_linked' || codice === 'collega_dal_profilo') return 'C’è già un account con questa email. Accedi con email e password.';
-  if (codice === 'email_not_found') return 'Il tuo account non ci ha dato l’email. Registrati con email e password.';
-  return 'Non è andata: riprova.';
+  if (codice === 'email_not_found') return 'Non abbiamo ricevuto l’email dal tuo account. Registrati con email e password.';
+  return 'Non siamo riusciti a completare l’accesso. Riprova.';
 }
 /** All'apertura della pagina (main.js): il ritorno da Google o Apple. Con un errore «Accedi» lo dice; senza, si legge
  *  chi è entrato e si riprende l'azione in sospeso. */
@@ -294,7 +294,7 @@ const sceltaSesso = (valore = '') => `<select id="conto-sesso" name="sesso" requ
 /** I sei dati personali (registrazione, «I tuoi dati», «Completa i dati»), con i valori di adesso. */
 function campiAnagrafica(u = {}){
   return `<div class="conto-riga">${campo('nome', 'Nome', testo('nome', u.nome, { ac: 'given-name', max: NOME_MAX }))}${campo('cognome', 'Cognome', testo('cognome', u.cognome, { ac: 'family-name', max: NOME_MAX }))}</div>
-    ${campo('nascita', 'Data di nascita', `<input id="conto-nascita" name="nascita" type="date" autocomplete="bday" min="${NASCITA_MINIMA}" max="${nascitaMassima(oggiRoma())}" required value="${esc(u.nascita || '')}" ${descritto('nascita', true)}>`, `<p class="nota" id="conto-nascita-nota">Servono almeno ${ETA_MINIMA} anni.</p>`)}
+    ${campo('nascita', 'Data di nascita', `<input id="conto-nascita" name="nascita" type="date" autocomplete="bday" min="${NASCITA_MINIMA}" max="${nascitaMassima(oggiRoma())}" required value="${esc(u.nascita || '')}" ${descritto('nascita', true)}>`, `<p class="nota" id="conto-nascita-nota">Devi avere almeno ${ETA_MINIMA} anni.</p>`)}
     ${campo('sesso', 'Sesso', sceltaSesso(u.sesso))}
     ${campo('nazionalita', 'Nazionalità', sceltaPaese(u.nazionalita))}
     ${campo('citta', 'Città', testo('citta', u.citta, { ac: 'address-level2', max: CITTA_MAX }))}`;
@@ -330,7 +330,7 @@ function perche(){
   const a = azioneInSospeso();
   if (a?.tipo !== 'apri') return '';
   const id = a.extra?.game, g = id && gameInfo(id);
-  return `<div class="conto-perche"><p><b>Per aprire un tavolo con gli amici serve un account.</b> Per sederti al tavolo di un altro non serve.</p>
+  return `<div class="conto-perche"><p><b>Per aprire un tavolo con gli amici serve un account.</b> Per unirti a un tavolo già aperto non serve.</p>
     ${g?.computer && g.stato === 'gioca' ? `<p class="altri-link conto-computer"><a class="link" href="#/gioco/${g.id}/computer" data-nav>${ICON.bot}Gioca contro il computer</a></p>` : ''}</div>`;
 }
 
@@ -364,24 +364,24 @@ function schermoRegistrati(){
     <p class="conto-altro">Hai già un account? <a class="link" href="#/accedi" data-nav>Accedi</a></p>`, '#/accedi') };
 }
 function schermoDimenticata(){
-  if (s.mandata) return { key: `fermo:dimenticata:mandata:${s.mandata}`, html: pagina('Password dimenticata', `<p class="conto-avviso" role="status">Se c’è un account con ${esc(s.mandata)}, tra poco ti arriva un’email con un link per scegliere la password nuova. Il link vale un’ora.</p>
-    <p class="nota">Non arriva? Guarda anche nella posta indesiderata.</p>
-    <p class="altri-link">${link('conto-dimenticata-ancora', 'Manda di nuovo')}<a class="link" href="#/accedi" data-nav>Torna ad Accedi</a></p>`, '#/accedi') };
+  if (s.mandata) return { key: `fermo:dimenticata:mandata:${s.mandata}`, html: pagina('Password dimenticata', `<p class="conto-avviso" role="status">Se c’è un account con ${esc(s.mandata)}, tra poco riceverai un’email con un link per scegliere una nuova password. Il link vale un’ora.</p>
+    <p class="nota">Non l’hai ricevuta? Controlla anche la posta indesiderata.</p>
+    <p class="altri-link">${link('conto-dimenticata-ancora', 'Invia di nuovo')}<a class="link" href="#/accedi" data-nav>Torna ad Accedi</a></p>`, '#/accedi') };
   setTimeout(widgetTurnstile, 0); setTimeout(sveglia, 0);
-  return { key: 'fermo:dimenticata', html: pagina('Password dimenticata', `<p class="nota">Scrivi l’email del tuo account: ti mandiamo un link per scegliere una password nuova.</p>
+  return { key: 'fermo:dimenticata', html: pagina('Password dimenticata', `<p class="nota">Scrivi l’email del tuo account: ti invieremo un link per scegliere una nuova password.</p>
     <form class="conto-modulo" data-form="conto-dimenticata" novalidate>
     ${campo('email', 'Email', emailInput())}
     ${umano()}
-    ${errore}<button class="btn" type="submit">Manda il link</button></form>
+    ${errore}<button class="btn" type="submit">Invia il link</button></form>
     <p class="altri-link"><a class="link" href="#/accedi" data-nav>Torna ad Accedi</a></p>`, '#/accedi') };
 }
 function schermoNuova(gettone){
   return { key: `fermo:nuova-password:${gettone}`, html: pagina('Nuova password', `<form class="conto-modulo" data-form="conto-nuova" data-gettone="${esc(gettone || '')}" novalidate>
-    ${campoPassword('password', 'Password nuova', 'new-password', notaPassword)}
+    ${campoPassword('password', 'Nuova password', 'new-password', notaPassword)}
     ${campoPassword('conferma', 'Conferma password', 'new-password')}
     ${errore}<button class="btn" type="submit">Salva la password</button></form>
-    <p class="nota">Quando salvi, esci da tutti i dispositivi.</p>
-    <p class="altri-link"><a class="link" href="#/password-dimenticata" data-nav>Chiedi un link nuovo</a></p>`, '#/accedi') };
+    <p class="nota">Dopo il salvataggio dovrai accedere di nuovo su tutti i dispositivi.</p>
+    <p class="altri-link"><a class="link" href="#/password-dimenticata" data-nav>Chiedi un nuovo link</a></p>`, '#/accedi') };
 }
 
 // ---------- il link dell'email ----------
@@ -403,9 +403,9 @@ function schermoConferma(gettone){
   if (!e || e === 'attesa') return { key: `menu:conferma:${gettone}:attesa`, html: pagina('Conferma email', '<p class="nota">Un momento…</p>') };
   const io = s.io, verso = dentro(io) ? '#/profilo' : '#/accedi', dove = dentro(io) ? 'Vai al profilo' : 'Accedi';
   const corpo = e === 'ok' ? `<p class="conto-avviso con-spunta" role="status">${ICON.spunta}<span>Email confermata. Da adesso le tue partite entrano nelle statistiche.</span></p>`
-    : e === 'cambio' ? `<p class="conto-avviso con-spunta" role="status">${ICON.spunta}<span>Email cambiata. Da adesso accedi con l’indirizzo nuovo.</span></p>`
-      : e === 'scaduto' ? `<p class="conto-avviso" role="alert">Il link è scaduto: vale ${3} giorni.</p><p class="nota">${dentro(io) ? 'Chiedine uno nuovo qui sotto.' : 'Accedi e chiedine uno nuovo dal profilo.'}</p>${dentro(io) && !io.utente?.emailVerificata ? `<p class="altri-link">${link('conto-rimanda', 'Manda un link nuovo')}</p>` : ''}`
-        : e === 'non-vale' ? `<p class="conto-avviso" role="alert">Questo link non vale più.</p><p class="nota">Forse l’hai già usato, o ne hai chiesto uno più nuovo.</p>`
+    : e === 'cambio' ? `<p class="conto-avviso con-spunta" role="status">${ICON.spunta}<span>Email cambiata. D’ora in poi accedi con il nuovo indirizzo.</span></p>`
+      : e === 'scaduto' ? `<p class="conto-avviso" role="alert">Il link è scaduto: vale ${3} giorni.</p><p class="nota">${dentro(io) ? 'Chiedine uno nuovo qui sotto.' : 'Accedi e chiedine uno nuovo dal profilo.'}</p>${dentro(io) && !io.utente?.emailVerificata ? `<p class="altri-link">${link('conto-rimanda', 'Invia un nuovo link')}</p>` : ''}`
+        : e === 'non-vale' ? `<p class="conto-avviso" role="alert">Questo link non è più valido.</p><p class="nota">Forse l’hai già usato, o ne hai chiesto uno più recente.</p>`
           : `<p class="conto-avviso" role="alert">Il server non risponde.</p><p class="altri-link">${link('conto-riconferma', 'Riprova')}</p>`;
   return { key: `menu:conferma:${gettone}:${e}:${dentro(io)}`, html: pagina('Conferma email', `${corpo}<p class="altri-link"><a class="link" href="${verso}" data-nav>${dove}</a></p>`) };
 }
@@ -425,7 +425,7 @@ function esito(){
 function bannerConferma(io){
   if (io.utente?.emailVerificata !== false) return '';
   return `<div class="conto-banner" role="status"><p><b>Conferma la tua email.</b> Ti abbiamo mandato un link a ${esc(io.utente.email || '')}. Finché non la confermi, le partite non entrano nelle statistiche.</p>
-    <p class="altri-link">${link('conto-rimanda', 'Manda di nuovo')}</p></div>`;
+    <p class="altri-link">${link('conto-rimanda', 'Invia di nuovo')}</p></div>`;
 }
 function profiloHTML(io){
   const u = io.utente || {};
@@ -442,16 +442,16 @@ const datiHTML = (io) => `<form class="conto-modulo" data-form="conto-dati" nova
     ${campiAnagrafica(io.utente)}
     <p class="nota">Gli altri vedono solo il nome al tavolo e l’animale (in Preferenze).</p>
     ${errore}<button class="btn" type="submit">Salva</button></form>`;
-const emailHTML = (io) => `<p>L’email di adesso è <b>${esc(io.utente?.email || '')}</b>.</p>
+const emailHTML = (io) => `<p>La tua email attuale è <b>${esc(io.utente?.email || '')}</b>.</p>
     <form class="conto-modulo" data-form="conto-email" novalidate>
-    ${campo('email', 'Email nuova', emailInput('email', ''))}
+    ${campo('email', 'Nuova email', emailInput('email', ''))}
     ${haPassword(io) ? campoPassword('password', 'Password', 'current-password') : ''}
     ${errore}<button class="btn" type="submit">Cambia l’email</button></form>
-    <p class="nota">Ti mandiamo un link all’email nuova: l’email cambia quando lo tocchi. Il vecchio indirizzo riceve un avviso.</p>`;
+    <p class="nota">Ti invieremo un link al nuovo indirizzo: l’email cambierà quando lo aprirai. Al vecchio indirizzo arriverà un avviso.</p>`;
 const passwordHTML = () => `<form class="conto-modulo" data-form="conto-cambia" novalidate>
-    ${campoPassword('attuale', 'Password di adesso', 'current-password')}
-    ${campoPassword('password', 'Password nuova', 'new-password', notaPassword)}
-    ${campoPassword('conferma', 'Conferma password nuova', 'new-password')}
+    ${campoPassword('attuale', 'Password attuale', 'current-password')}
+    ${campoPassword('password', 'Nuova password', 'new-password', notaPassword)}
+    ${campoPassword('conferma', 'Conferma la nuova password', 'new-password')}
     <label class="spunta"><input type="checkbox" name="altri" checked> <span>Esci dagli altri dispositivi</span></label>
     ${errore}<button class="btn" type="submit">Salva</button></form>`;
 function preferenzeHTML(io){
@@ -480,18 +480,18 @@ function leggiSessioni(){
 function dispositiviHTML(){
   leggiSessioni();
   const l = s.sessioni;
-  if (l === 'errore') return '<p class="nota">L’elenco non arriva. Riprova tra poco.</p>';
+  if (l === 'errore') return '<p class="nota">Non siamo riusciti a caricare l’elenco. Riprova tra poco.</p>';
   if (!Array.isArray(l)) return '<p class="nota">Un momento…</p>';
   const riga = (x) => {
     const mio = x.id && x.id === s.mia, nome = nomeDispositivo(x.userAgent || '');
-    return `<li class="conto-dispositivo"><span class="conto-disp-nome"><b>${esc(nome)}</b><small>${mio ? 'Questo dispositivo' : `Entrato ${esc(quando(Date.parse(x.createdAt)))}`}</small></span>
+    return `<li class="conto-dispositivo"><span class="conto-disp-nome"><b>${esc(nome)}</b><small>${mio ? 'Questo dispositivo' : `Accesso effettuato ${esc(quando(Date.parse(x.createdAt)))}`}</small></span>
       ${!mio && x.token ? `<button class="btn testo" type="button" data-act="conto-scollega" data-token="${esc(x.token)}" aria-label="Scollega ${esc(nome)}">Scollega</button>` : ''}</li>`;
   };
   return `<ul class="conto-dispositivi">${[...l].sort((a, b) => (b.id === s.mia) - (a.id === s.mia)).map(riga).join('')}</ul>
     <p class="altri-link">${link('conto-esci-tutti', 'Esci da tutti i dispositivi')}</p>`;
 }
 const cancellaHTML = (io) => `${s.rientra ? `<p class="conto-avviso" role="alert">Per sicurezza accedi di nuovo, poi riprova.</p><p>${link('conto-rientra', 'Accedi di nuovo')}</p>` : ''}
-    <p>Perdi i Descoin, i traguardi e le statistiche. I risultati delle partite restano, ma senza il tuo nome.</p>
+    <p>Perderai i Descoin, i traguardi e le statistiche. I risultati delle partite resteranno, ma senza il tuo nome.</p>
     <form class="conto-modulo" data-form="conto-cancella" novalidate>
     ${haPassword(io) ? campoPassword('password', 'Per confermare scrivi la password', 'current-password')
     : campo('conferma', 'Per confermare scrivi CANCELLA', `<input id="conto-conferma" name="conferma" autocomplete="off" autocapitalize="characters" spellcheck="false" required ${descritto('conferma')}>`)}
@@ -517,7 +517,7 @@ const informativaCompleta = () => `<p class="nota conto-contatto">Per domande su
       <div class="voci-link conto-completa">${voceEsterna(INFORMATIVA.completa, 'occhio', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}</div>`;
 
 const TITOLI = { accedi: 'Accedi', registrati: 'Registrati', 'password-dimenticata': 'Password dimenticata', 'nuova-password': 'Nuova password', 'conferma-email': 'Conferma email', profilo: 'Profilo' };
-const SOTTO = { dati: 'I tuoi dati', email: 'Email', password: 'Password', preferenze: 'Preferenze', animale: 'Il tuo animale', dispositivi: 'Dispositivi collegati', cancella: 'Cancelli l’account?' };
+const SOTTO = { dati: 'I tuoi dati', email: 'Email', password: 'Password', preferenze: 'Preferenze', animale: 'Il tuo animale', dispositivi: 'Dispositivi collegati', cancella: 'Vuoi cancellare l’account?' };
 
 /** Da entrati, «Accedi» e «Registrati» non servono: prima i dati che mancano, poi il profilo. */
 function giaDentro(io){
@@ -553,7 +553,7 @@ export function schermoConto(r = {}){
   if (schermoTV()) return { key: 'menu:account:tv', html: pagina(titolo, `<div class="conto-perche"><p><b>Sulla TV non serve un account.</b> Accedi dal telefono: la TV mostra il tavolo.</p></div>
     <p class="altri-link"><a class="link" href="#/" data-nav>Torna all’inizio</a></p>`) };
   const a = statoAccount();
-  if (a !== 'accesi') return { key: 'menu:account:spenti', html: pagina(titolo, `<p class="nota">${a === undefined ? 'Un momento…' : 'Gli account arrivano presto. Intanto si gioca senza.'}</p>`) };
+  if (a !== 'accesi') return { key: 'menu:account:spenti', html: pagina(titolo, `<p class="nota">${a === undefined ? 'Un momento…' : 'Gli account arriveranno presto. Intanto puoi giocare senza account.'}</p>`) };
   if (s.io === undefined) leggiIo();
   const io = s.io, inAttesa = io === undefined || (io === 'errore' && s.inCorso);
   switch (r.view){
@@ -585,7 +585,7 @@ export function schermoConto(r = {}){
 export function invitoAccountHTML(st){
   if (st?.table?.phase !== 'fine' || st.me?.seat == null || statoAccount() !== 'accesi' || schermoTV()) return '';
   if (contoIo() !== 'fuori') return '';
-  return `<p class="premi-fine conto-invito"><a class="chip" href="#/registrati" data-nav>${ICON.entra}<span>Crea un account: da ora i risultati restano</span></a></p>`;
+  return `<p class="premi-fine conto-invito"><a class="chip" href="#/registrati" data-nav>${ICON.entra}<span>Crea un account per conservare i tuoi risultati</span></a></p>`;
 }
 
 // ---------- dopo l'entrata ----------
@@ -685,49 +685,49 @@ export function moduloConto(f, err){
       fine();
       if (r.status === 200){ s.avviso = ''; return entrato({ verso: s.daDove || '#/' }); }
       if (r.status === 401) return no('Email o password sbagliate.');
-      dalServer(r, 'Non sei entrato. Riprova.');
+      dalServer(r, 'Non siamo riusciti a completare l’accesso. Riprova.');
     }).catch(muto);
     return true;
   }
   if (tipo === 'conto-registrati'){
     const v = { ...anagraficaDa(f), email: valore(f, 'email').trim().toLowerCase(), password: valore(f, 'password'), conferma: valore(f, 'conferma') };
     const campi = controlla(v, [...CAMPI_ANAGRAFICA, 'email', 'password']);
-    if (!campi.some((c) => c.campo === 'password') && v.conferma !== v.password) campi.push({ campo: 'conferma', messaggio: 'Le due password non sono uguali.' });
+    if (!campi.some((c) => c.campo === 'password') && v.conferma !== v.password) campi.push({ campo: 'conferma', messaggio: 'Le due password non coincidono.' });
     if (!spunta(f, 'termini') || !spunta(f, 'privacy')) campi.push({ campo: 'consensi', messaggio: 'Per creare l’account accetta i termini e conferma di aver letto l’informativa.' });
     if (campi.length) return no('', campi);
-    if (chiaveTurnstile() && !s.gettone) return no('Aspetta la verifica qui sopra, poi riprova.');
+    if (chiaveTurnstile() && !s.gettone) return no('Aspetta che la verifica qui sopra sia completata, poi riprova.');
     s.email = v.email;
     const { conferma, ...dati } = v;
     chiama('/api/auth/sign-up/email', { ...dati, consensi: { privacy: true, termini: true, ...(spunta(f, 'marketing') ? { marketing: true } : {}) }, ...(s.gettone ? { turnstile: s.gettone } : {}) }).then((r) => {
       fine(); gettoneUsato();
       if (r.status === 200){ s.avviso = 'Account creato. Ti abbiamo mandato un link per confermare l’email.'; s.avvisoDa = 0; return entrato({ verso: '#/profilo' }); }
       if (r.status === 422 || r.d?.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' || r.d?.code === 'USER_ALREADY_EXISTS') return no('', [{ campo: 'email', messaggio: 'Con questa email c’è già un account. Accedi, o usa «Password dimenticata?».' }]);
-      dalServer(r, 'L’account non è nato. Riprova.');
+      dalServer(r, 'Non siamo riusciti a creare l’account. Riprova.');
     }).catch(muto);
     return true;
   }
   if (tipo === 'conto-dimenticata'){
     const email = valore(f, 'email').trim().toLowerCase(), campi = controlla({ email }, ['email']);
     if (campi.length) return no('', campi);
-    if (chiaveTurnstile() && !s.gettone) return no('Aspetta la verifica qui sopra, poi riprova.');
+    if (chiaveTurnstile() && !s.gettone) return no('Aspetta che la verifica qui sopra sia completata, poi riprova.');
     s.email = email;
     chiama('/api/auth/request-password-reset', { email, ...(s.gettone ? { turnstile: s.gettone } : {}) }).then((r) => {
       fine(); gettoneUsato();
       if (r.status === 200){ s.mandata = email; return ridisegna(); }
-      dalServer(r, 'Il link non è partito. Riprova.');
+      dalServer(r, 'Non siamo riusciti a inviare il link. Riprova.');
     }).catch(muto);
     return true;
   }
   if (tipo === 'conto-nuova'){
     const password = valore(f, 'password'), conferma = valore(f, 'conferma');
     const campi = controlla({ password }, ['password']);
-    if (!campi.length && conferma !== password) campi.push({ campo: 'conferma', messaggio: 'Le due password non sono uguali.' });
+    if (!campi.length && conferma !== password) campi.push({ campo: 'conferma', messaggio: 'Le due password non coincidono.' });
     if (campi.length) return no('', campi);
     chiama('/api/auth/reset-password', { token: f.dataset.gettone, newPassword: password }).then((r) => {
       fine();
       if (r.status === 200){ s.io = 'fuori'; s.mandata = ''; s.avviso = 'Password salvata. Ora accedi con quella nuova.'; return vai('#/accedi', { sostituisci: true }); }
-      if (r.d?.code === 'INVALID_TOKEN' || (r.status === 400 && !r.d?.errore)) return no('Il link non vale più: dura un’ora e si usa una volta sola. Chiedine uno nuovo.');
-      dalServer(r, 'Non è andata. Riprova.');
+      if (r.d?.code === 'INVALID_TOKEN' || (r.status === 400 && !r.d?.errore)) return no('Il link non è più valido: dura un’ora e si può usare una volta sola. Chiedine uno nuovo.');
+      dalServer(r, 'Non siamo riusciti a salvare la password. Riprova.');
     }).catch(muto);
     return true;
   }
@@ -740,12 +740,12 @@ export function moduloConto(f, err){
       if (servonoConsensi){
         const r = await chiama('/api/io/consensi', { privacy: true, termini: true, ...(spunta(f, 'marketing') ? { marketing: true } : {}) });
         if (r.status === 401) return fuori();
-        if (r.status !== 200) return dalServer(r, 'Non è andata. Riprova.');
+        if (r.status !== 200) return dalServer(r, 'Non siamo riusciti a salvare la password. Riprova.');
       }
       if (servonoDati){
         const r = await chiama('/api/io/anagrafica', a, 'PATCH');
         if (r.status === 401) return fuori();
-        if (r.status !== 200) return dalServer(r, 'Non è andata. Riprova.');
+        if (r.status !== 200) return dalServer(r, 'Non siamo riusciti a salvare la password. Riprova.');
       }
       fine();
       return entrato({ verso: '#/profilo' });
@@ -759,37 +759,37 @@ export function moduloConto(f, err){
       fine();
       if (r.status === 200){ if (dentro()) s.io.utente = { ...s.io.utente, ...(r.d?.utente || a) }; s.avviso = 'Dati salvati.'; s.avvisoDa = 0; return vai('#/profilo'); }
       if (r.status === 401) return fuori();
-      dalServer(r, 'Non è andata. Riprova.');
+      dalServer(r, 'Non siamo riusciti a salvare la password. Riprova.');
     }).catch(muto);
     return true;
   }
   if (tipo === 'conto-email'){
     const email = valore(f, 'email').trim().toLowerCase(), password = valore(f, 'password');
     const campi = controlla({ email }, ['email']);
-    if (!campi.length && dentro() && email === s.io.utente?.email) campi.push({ campo: 'email', messaggio: 'È già la tua email.' });
+    if (!campi.length && dentro() && email === s.io.utente?.email) campi.push({ campo: 'email', messaggio: 'Questa è già la tua email.' });
     if (f.elements.password && !password) campi.push({ campo: 'password', messaggio: 'Scrivi la password.' });
     if (campi.length) return no('', campi);
     chiama('/api/auth/change-email', { newEmail: email, ...(password ? { password } : {}) }).then((r) => {
       fine();
-      if (r.status === 200){ s.avviso = `Ti abbiamo mandato un link a ${email}: l’email cambia quando lo tocchi.`; s.avvisoDa = 0; return vai('#/profilo'); }
+      if (r.status === 200){ s.avviso = `Ti abbiamo inviato un link a ${email}: l’email cambierà quando lo aprirai.`; s.avvisoDa = 0; return vai('#/profilo'); }
       if (r.status === 401) return fuori();
       if (r.d?.errore === 'password-sbagliata') return no('', [{ campo: 'password', messaggio: 'La password è sbagliata.' }]);
       if (r.d?.errore === 'riverifica' || r.d?.code === 'SESSION_EXPIRED') return no('Per sicurezza esci e accedi di nuovo, poi riprova.');
-      dalServer(r, 'Non è andata. Riprova.');
+      dalServer(r, 'Non siamo riusciti a salvare la password. Riprova.');
     }).catch(muto);
     return true;
   }
   if (tipo === 'conto-cambia'){
     const attuale = valore(f, 'attuale'), password = valore(f, 'password'), conferma = valore(f, 'conferma');
-    const campi = [...(attuale ? [] : [{ campo: 'attuale', messaggio: 'Scrivi la password di adesso.' }]), ...controlla({ password }, ['password'])];
-    if (!campi.some((c) => c.campo === 'password') && conferma !== password) campi.push({ campo: 'conferma', messaggio: 'Le due password non sono uguali.' });
+    const campi = [...(attuale ? [] : [{ campo: 'attuale', messaggio: 'Scrivi la password attuale.' }]), ...controlla({ password }, ['password'])];
+    if (!campi.some((c) => c.campo === 'password') && conferma !== password) campi.push({ campo: 'conferma', messaggio: 'Le due password non coincidono.' });
     if (campi.length) return no('', campi);
     chiama('/api/auth/change-password', { currentPassword: attuale, newPassword: password, revokeOtherSessions: spunta(f, 'altri') }).then((r) => {
       fine();
       if (r.status === 200){ s.avviso = 'Password cambiata.'; s.avvisoDa = 0; s.sessioni = undefined; return vai('#/profilo'); }
       if (r.status === 401) return fuori();
-      if (r.d?.code === 'INVALID_PASSWORD') return no('', [{ campo: 'attuale', messaggio: 'La password di adesso è sbagliata.' }]);
-      dalServer(r, 'Non è andata. Riprova.');
+      if (r.d?.code === 'INVALID_PASSWORD') return no('', [{ campo: 'attuale', messaggio: 'La password attuale è sbagliata.' }]);
+      dalServer(r, 'Non siamo riusciti a salvare la password. Riprova.');
     }).catch(muto);
     return true;
   }
@@ -797,14 +797,14 @@ export function moduloConto(f, err){
     const nome = valore(f, 'alTavolo').trim(), novita = spunta(f, 'marketing');
     const scelto = f.querySelector('[data-act="animale"][aria-checked="true"]')?.dataset.id || savedAnimale();
     if (!nome) return no('', [{ campo: 'alTavolo', messaggio: 'Scrivi il tuo nome al tavolo.' }]);
-    if (nome.length > 16 || /[<>]/.test(nome)) return no('', [{ campo: 'alTavolo', messaggio: 'Il nome al tavolo ha al massimo 16 caratteri, senza < e >.' }]);
+    if (nome.length > 16 || /[<>]/.test(nome)) return no('', [{ campo: 'alTavolo', messaggio: 'Il nome al tavolo può avere al massimo 16 caratteri e non può contenere < e >.' }]);
     (async () => {
       const r = await chiama('/api/io/profilo', { nome, ...(scelto ? { avatar: scelto } : {}) }, 'PATCH');
       if (r.status === 401) return fuori();
-      if (r.status !== 200) return dalServer(r, 'Non è andata. Riprova.');
+      if (r.status !== 200) return dalServer(r, 'Non siamo riusciti a salvare la password. Riprova.');
       if (dentro() && !!s.io.novita !== novita){
         const n = await chiama('/api/io/novita', { marketing: novita }, 'PATCH');
-        if (n.status !== 200) return dalServer(n, 'Le preferenze sulle email non sono salvate. Riprova.');
+        if (n.status !== 200) return dalServer(n, 'Non siamo riusciti a salvare le preferenze sulle email. Riprova.');
       }
       fine();
       saveName(nome); if (scelto) saveAnimale(scelto);
@@ -820,7 +820,7 @@ export function moduloConto(f, err){
     chiama('/api/io/profilo', { avatar: scelto }, 'PATCH').then((r) => {
       fine();
       if (r.status === 401) return fuori();
-      if (r.status !== 200) return dalServer(r, 'Non è andata. Riprova.');
+      if (r.status !== 200) return dalServer(r, 'Non siamo riusciti a salvare la password. Riprova.');
       saveAnimale(scelto);
       if (dentro()) s.io.profilo = r.d?.profilo || { ...s.io.profilo, avatar: scelto };
       s.avviso = 'Animale salvato.'; s.avvisoDa = 0;
@@ -838,7 +838,7 @@ export function moduloConto(f, err){
       if (r.d?.errore === 'password-sbagliata') return no('', [{ campo: 'password', messaggio: 'La password è sbagliata.' }]);
       if (r.status === 403 && r.d?.errore === 'riverifica'){ s.rientra = true; return ridisegna(); }
       if (r.status === 401) return fuori();
-      dalServer(r, 'Non è andata. Riprova.');
+      dalServer(r, 'Non siamo riusciti a salvare la password. Riprova.');
     }).catch(muto);
     return true;
   }
@@ -851,7 +851,7 @@ async function scaricaDati(avviso){
   try {
     const r = await fetch('/api/io/dati', { headers: { accept: 'application/json' } });
     if (r.status === 401) return fuori();
-    if (!r.ok) return avviso('Il file non arriva. Riprova tra poco.');
+    if (!r.ok) return avviso('Non siamo riusciti a scaricare il file. Riprova tra poco.');
     const url = URL.createObjectURL(await r.blob());
     const a = Object.assign(document.createElement('a'), { href: url, download: 'desco-i-miei-dati.json' });
     document.body.append(a); a.click(); a.remove();
@@ -867,7 +867,7 @@ function conFornitore(provider, avviso){
       location.assign(r.d.url);
       return;
     }
-    avviso(r.status === 429 ? 'Troppe richieste: riprova tra un minuto.' : 'Non è andata: riprova.');
+    avviso(r.status === 429 ? 'Troppe richieste: riprova tra un minuto.' : 'Non siamo riusciti a completare l’accesso. Riprova.');
   }).catch(() => avviso(SERVER_MUTO));
 }
 /** «Mostra» / «Nascondi» accanto a una password: cambia solo il campo, senza ridisegnare (il testo scritto resta). */
@@ -891,7 +891,7 @@ export function azioneConto(act, el = null, { avviso = () => {} } = {}){
   if (act === 'conto-rimanda'){
     chiama('/api/auth/send-verification-email', {}).then((r) => {
       if (r.status === 401) return fuori();
-      avviso(r.status === 200 ? 'Link mandato: guarda la posta' : r.status === 429 ? 'Troppi link: riprova tra un’ora' : msg(r, 'Non è andata. Riprova.'));
+      avviso(r.status === 200 ? 'Link inviato: controlla la posta' : r.status === 429 ? 'Troppi link: riprova tra un’ora' : msg(r, 'Non siamo riusciti a salvare la password. Riprova.'));
     }).catch(() => avviso(SERVER_MUTO));
     return true;
   }
@@ -910,7 +910,7 @@ export function azioneConto(act, el = null, { avviso = () => {} } = {}){
     if (!token) return true;
     chiama('/api/auth/revoke-session', { token }).then((r) => {
       if (r.status === 401) return fuori();
-      if (r.status !== 200) return avviso('Non è andata. Riprova.');
+      if (r.status !== 200) return avviso('Non siamo riusciti a salvare la password. Riprova.');
       s.sessioni = Array.isArray(s.sessioni) ? s.sessioni.filter((x) => x.token !== token) : undefined;
       avviso('Dispositivo scollegato');
       ridisegna();

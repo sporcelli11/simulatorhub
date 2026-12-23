@@ -219,7 +219,7 @@ function centroMorto(st){
   if (x && ['conferma', 'giudica', 'decidi'].some((t) => can(st, t))) return '';
   if (x){
     const chi = chiDecide(st, x);
-    return `<div class="cu-accusa-tavolo" data-k="cu-accusa-${v.hand}-${x.da}" data-evita><span class="cu-spettro">${FANTASMA}${pedina(st, x.da)}</span><span class="cu-accusa-testo"><b>${esc(nameOf(st, x.a))} ha parlato?</b><small>${x.fase === 'vivo' ? 'È vero?' : chi != null ? `Decide ${esc(nameOf(st, chi))}` : 'Decide chi non c’entra'}</small></span>${pedina(st, x.a)}${tempoAccusa(st)}</div>`;
+    return `<div class="cu-accusa-tavolo" data-k="cu-accusa-${v.hand}-${x.da}" data-evita><span class="cu-spettro">${FANTASMA}${pedina(st, x.da)}</span><span class="cu-accusa-testo"><b>${esc(nameOf(st, x.a))} ha parlato?</b><small>${x.fase === 'vivo' ? 'È vero?' : chi != null ? `Decide ${esc(nameOf(st, chi))}` : 'Decide chi non è coinvolto'}</small></span>${pedina(st, x.a)}${tempoAccusa(st)}</div>`;
   }
   // chi torna in gioco: il momento della serata, nello stesso posto della frase del fantasma. Era un'etichetta a parte, e la
   // chiamata dopo le finiva sopra
@@ -248,7 +248,7 @@ function mossePerChiEFuori(st){
   const sentito = posti('sentito'), chiama = posti('chiama'), vivi = v.phase === 'giro' ? v.order : [];
   let out = '';
   if (sentito.length) out += `<details class="cu-apri" data-k="cu-sentito-${v.hand}"><summary class="btn">Mi ha parlato!</summary><p class="cu-fatto">Chi ti ha parlato? Gli prendi una vita.</p>${scelta(st, sentito, (p) => `sentito:${p}`)}</details>`;
-  else if (v.morto && v.accusa?.da === seat) out += `<p class="cu-fatto">Adesso ${chiDecide(st, v.accusa) != null ? `decide ${esc(nameOf(st, chiDecide(st, v.accusa)))}` : 'decide chi non c’entra'}.</p>`;
+  else if (v.morto && v.accusa?.da === seat) out += `<p class="cu-fatto">Adesso ${chiDecide(st, v.accusa) != null ? `decide ${esc(nameOf(st, chiDecide(st, v.accusa)))}` : 'decide chi non è coinvolto'}.</p>`;
   if (can(st, 'pronostico') || v.pronostico != null) out += `<div class="cu-pronostico"><p class="cu-fatto">Chi avrà la carta più bassa?</p>${scelta(st, vivi, (p) => `pronostico:${p}`, v.pronostico ?? -1)}</div>`;
   // la frase cambia a ogni chiamata: la sceglie il telefono, non il tavolo
   const frase = (v.hand + (v.chiamate || []).length + seat) % FRASI_MORTO.length;
@@ -302,9 +302,9 @@ function rigaTua(st){
 /** La fine della mano detta a chi guarda il suo telefono: qual è la carta più bassa e di chi («tu» al posto del nome). */
 function fineManoPerMe(st, seat){
   const s = st.view.summary;
-  if (s.replay) return 'Tutti all’ultima vita e pari: si rigioca la mano.';
-  if (s.rientrano) return 'Tutti all’ultima vita e pari: rientrano tutti con una vita!';
-  if (s.mazziere) return `Tutti all’ultima vita e pari: vince il mazziere, ${s.winners[0] === seat ? 'cioè tu' : esc(nameOf(st, s.winners[0]))}.`;
+  if (s.replay) return 'Tutti perderebbero l’ultima vita: si rigioca la mano.';
+  if (s.rientrano) return 'Tutti perderebbero l’ultima vita: rientrano tutti con una vita!';
+  if (s.mazziere) return `Tutti perderebbero l’ultima vita: vince il mazziere, ${s.winners[0] === seat ? 'cioè tu' : esc(nameOf(st, s.winners[0]))}.`;
   const chi = s.losers.filter((p) => p !== seat).map((p) => esc(nameOf(st, p)));
   if (s.losers.includes(seat)) chi.push('tu');
   const elenco = chi.length > 1 ? `${chi.slice(0, -1).join(', ')} e ${chi[chi.length - 1]}` : chi[0];
@@ -319,7 +319,7 @@ function moment(st){
   const v = st.view;
   if (v.phase === 'giro') return `${tocca(st, v.turn)} <small>${v.turn === v.dealer ? 'tiene o cambia con il mazzo' : 'tiene o scambia'}</small>`;
   if (v.phase === 'girata') return momentoGirata(st);
-  if (!v.summary) return 'Chi ha la più bassa?';
+  if (!v.summary) return 'Chi ha la carta più bassa?';
   return v.summary.final ? 'Fine della partita' : 'Tra poco si ridanno le carte';
 }
 
@@ -327,10 +327,10 @@ function moment(st){
 function summaryText(st){
   const v = st.view, s = v.summary;
   if (!s) return '';
-  if (s.replay) return 'Tutti all’ultima vita e pari: si rigioca la mano.';
-  if (s.rientrano) return 'Tutti all’ultima vita e pari: rientrano tutti con una vita.';
-  if (s.mazziere) return `Tutti all’ultima vita e pari: vince il mazziere, ${names(st, s.winners)}.`;
-  let text = `${lastText(st) && st.view.last?.type !== 'tiene' ? `${lastText(st)} ` : ''}La più bassa è ${RANK[s.low]}: ${s.losers.length === 1 ? 'perde una vita' : 'perdono una vita'} ${names(st, s.losers)}.`;
+  if (s.replay) return 'Tutti perderebbero l’ultima vita: si rigioca la mano.';
+  if (s.rientrano) return 'Tutti perderebbero l’ultima vita: rientrano tutti con una vita.';
+  if (s.mazziere) return `Tutti perderebbero l’ultima vita: vince il mazziere, ${names(st, s.winners)}.`;
+  let text = `${lastText(st) && st.view.last?.type !== 'tiene' ? `${lastText(st)} ` : ''}La carta più bassa è ${RANK[s.low]}: ${s.losers.length === 1 ? 'perde una vita' : 'perdono una vita'} ${names(st, s.losers)}.`;
   if (s.mamone != null) text += ` ${names(st, [s.mamone])} ha il Mamone, il tre di bastoni: perde una vita.`;
   if (s.out.length && !s.together) text += ` ${s.out.length === 1 ? 'Esce' : 'Escono'} ${names(st, s.out)}.`;
   if (s.final) text += s.winners.length > 1 ? ` Vincono insieme ${names(st, s.winners)}!` : ` Vince ${names(st, s.winners)}!`;
@@ -547,7 +547,7 @@ export default {
     } else if (v.phase === 'scoperta' && !s){
       // le carte si stanno scoprendo (frames): la mia è la più bassa finora?
       const x = chiRischia(v), vista = v.players[seat].card, alta = x && v.card && rankOf(v.card) > x.basso;
-      hint = !p.in ? 'Chi ha la più bassa?' : alta ? `<span class="chi-fa">${icona('spunta')}<span class="chi-fa-testo">Sei salvo</span></span>` : vista ? 'Rischi tu!' : 'Chi ha la più bassa?';
+      hint = !p.in ? 'Chi ha la carta più bassa?' : alta ? `<span class="chi-fa">${icona('spunta')}<span class="chi-fa-testo">Sei salvo</span></span>` : vista ? 'Sei a rischio!' : 'Chi ha la carta più bassa?';
     } else if (v.phase === 'giro'){
       // che cosa è appena successo, anche sul telefono (il tavolo in piccolo non ha la frase)
       if (fattoPerMe(st, seat)) fatto = `<p class="cu-fatto${cambiataOra(st) ? ' cu-per-te' : ''}">${fattoPerMe(st, seat)}</p>`;

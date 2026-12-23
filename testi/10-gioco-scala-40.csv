@@ -1,38 +1,38 @@
 ﻿id,dove,tipo,testo,nuovo,note
 10-gioco-scala-40#e3fc23fa,Scala 40 · regole del motore,etichetta,una mano sola,,
-10-gioco-scala-40#3ac5baba,Scala 40 · regole del motore,frase,Lo scarto si prende solo se lo usi subito.,,
-10-gioco-scala-40#1caa8283,Scala 40 · regole del motore,frase,Lo scarto si prende solo se apri subito con quello.,,
-10-gioco-scala-40#38284c95,Scala 40 · regole del motore,frase,Lo scarto si prende solo dopo aver aperto.,,
+10-gioco-scala-40#65dff7e6,Scala 40 · regole del motore,frase,Puoi prendere lo scarto solo se lo usi subito.,,
+10-gioco-scala-40#5064e78d,Scala 40 · regole del motore,frase,Puoi prendere lo scarto solo se lo usi subito per aprire.,,
+10-gioco-scala-40#813e841e,Scala 40 · regole del motore,frase,Puoi prendere lo scarto solo dopo aver aperto.,,
 10-gioco-scala-40#2cae4b0d,Scala 40 · regole del motore,frase,Devi usare subito il jolly: calalo o attaccalo.,,
 10-gioco-scala-40#a453111a,Scala 40 · regole del motore,frase,Devi usare subito la carta del pozzo: calala o attaccala.,,
 10-gioco-scala-40#6146f9c4,Scala 40 · regole del motore,frase,Prima devi aprire con {1} punti{2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = OPENING · {2} = s.options.aperturaSenzaJolly ? ' senza jolly' : ''"
 10-gioco-scala-40#67677712,Scala 40 · regole del motore,etichetta,senza jolly,,
-10-gioco-scala-40#d662ba8b,Scala 40 · regole del motore,frase,Non puoi scartare una carta che si attacca.,,
+10-gioco-scala-40#2f77d777,Scala 40 · regole del motore,frase,Non puoi scartare una carta che si può attaccare a un gioco in tavola.,,
 10-gioco-scala-40#b6e7ad93,Scala 40 · regole del motore,nome,Scala 40,,
 10-gioco-scala-40#e5c5a05e,Scala 40 · scelte prima del via,opzione (domanda),Si esce a,,domanda breve
 10-gioco-scala-40#991f8a68,Scala 40 · scelte prima del via,opzione (scelta),101 punti,,
 10-gioco-scala-40#6966989e,Scala 40 · scelte prima del via,opzione (scelta),201 punti,,
 10-gioco-scala-40#7c442d49,Scala 40 · scelte prima del via,opzione (scelta),Una mano sola,,compare 2 volte
 10-gioco-scala-40#a7bd0a76,Scala 40 · scelte prima del via,opzione (spiegazione),"Chi arriva a questi punti esce, e vince l’ultimo che resta. Con «Una mano sola» vince chi chiude.",,
-10-gioco-scala-40#8b1a20ad,Scala 40 · scelte prima del via,opzione (domanda),Prendere lo scarto per aprire?,,domanda breve
+10-gioco-scala-40#1b2689ad,Scala 40 · scelte prima del via,opzione (domanda),Si può prendere lo scarto per aprire?,,domanda breve
 10-gioco-scala-40#816c52fd,Scala 40 · scelte prima del via,opzione (scelta),No,,compare 5 volte
 10-gioco-scala-40#13ba2ac2,Scala 40 · scelte prima del via,opzione (scelta),Sì,,compare 5 volte
-10-gioco-scala-40#3f556871,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: chi non ha ancora aperto può prendere l’ultimo scarto, ma solo se lo usa per aprire subito.",,
-10-gioco-scala-40#81adf8dd,Scala 40 · scelte prima del via,opzione (domanda),Chiusura in mano conta doppio?,,domanda breve
-10-gioco-scala-40#fee865dd,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: se apri e chiudi nello stesso turno, gli altri contano doppi i punti delle carte che hanno in mano. Chi non ha ancora aperto conta 100 punti.",,
-10-gioco-scala-40#d57d21cb,Scala 40 · scelte prima del via,opzione (domanda),Apertura senza jolly?,,domanda breve
-10-gioco-scala-40#9060c588,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: per arrivare ai 40 punti dell’apertura puoi usare solo giochi senza jolly. Puoi calare anche giochi con il jolly, ma per l’apertura non contano.",,
-10-gioco-scala-40#9561234a,Scala 40 · scelte prima del via,opzione (domanda),Chiusura in mano anche sotto i 40?,,domanda breve
-10-gioco-scala-40#44cf47ce,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: puoi chiudere anche senza aver aperto, se nello stesso turno cali tutte le carte e scarti l’ultima, anche con meno di 40 punti.",,
-10-gioco-scala-40#b6c31ca4,Scala 40 · scelte prima del via,opzione (domanda),Chi arriva al limite?,,domanda breve
+10-gioco-scala-40#bdc6dbf0,Scala 40 · scelte prima del via,opzione (spiegazione),"Con «Sì» chi non ha ancora aperto può prendere l’ultimo scarto, ma solo se lo usa per aprire subito.",,
+10-gioco-scala-40#631e506a,Scala 40 · scelte prima del via,opzione (domanda),La chiusura in mano conta doppio?,,domanda breve
+10-gioco-scala-40#7530b348,Scala 40 · scelte prima del via,opzione (spiegazione),"Con «Sì», se apri e chiudi nello stesso turno, gli altri contano doppi i punti delle carte che hanno in mano. Chi non ha ancora aperto conta 100 punti.",,
+10-gioco-scala-40#e68ebf79,Scala 40 · scelte prima del via,opzione (domanda),Si deve aprire senza jolly?,,domanda breve
+10-gioco-scala-40#79da7fa1,Scala 40 · scelte prima del via,opzione (spiegazione),"Con «Sì», per arrivare ai 40 punti dell’apertura puoi usare solo giochi senza jolly. Puoi calare anche giochi con il jolly, ma per l’apertura non contano.",,
+10-gioco-scala-40#d30142bf,Scala 40 · scelte prima del via,opzione (domanda),Si può chiudere in mano anche con meno di 40 punti?,,domanda breve
+10-gioco-scala-40#3741353f,Scala 40 · scelte prima del via,opzione (spiegazione),"Con «Sì» puoi chiudere anche senza aver aperto, se nello stesso turno cali tutte le carte e scarti l’ultima, anche con meno di 40 punti.",,
+10-gioco-scala-40#21c678c3,Scala 40 · scelte prima del via,opzione (domanda),Che cosa succede a chi arriva al limite?,,domanda breve
 10-gioco-scala-40#d011d56d,Scala 40 · scelte prima del via,opzione (scelta),Esce,,compare 3 volte
 10-gioco-scala-40#c2c50293,Scala 40 · scelte prima del via,opzione (scelta),Rientra,,
-10-gioco-scala-40#cc53988f,Scala 40 · scelte prima del via,opzione (spiegazione),"Con «Rientra» torni in gioco se, dopo la mano, almeno 2 giocatori sono ancora sotto il limite. Riparti dal punteggio più alto fra i loro.",,
-10-gioco-scala-40#da5a768f,Scala 40 · scelte prima del via,opzione (domanda),Chi non ha aperto conta 100?,,domanda breve
-10-gioco-scala-40#e37afa47,Scala 40 · scelte prima del via,opzione (spiegazione),"Sì: a fine mano chi non ha ancora aperto conta 100 punti, qualunque carta abbia.",,
+10-gioco-scala-40#60df18e7,Scala 40 · scelte prima del via,opzione (spiegazione),"Con «Rientra» torni in gioco se, dopo la mano, almeno 2 giocatori sono ancora sotto il limite. Riparti dal punteggio più alto fra quelli sotto il limite.",,
+10-gioco-scala-40#e0c2fcb0,Scala 40 · scelte prima del via,opzione (domanda),Chi non ha aperto conta 100 punti?,,domanda breve
+10-gioco-scala-40#fc1cd41a,Scala 40 · scelte prima del via,opzione (spiegazione),"Con «Sì», a fine mano chi non ha ancora aperto conta 100 punti, qualunque carta abbia.",,
 10-gioco-scala-40#c1c2b9f9,Scala 40 · regole del motore,errore,La partita è finita.,,
 10-gioco-scala-40#a4018cde,Scala 40 · regole del motore,errore,Non è il tuo turno.,,
-10-gioco-scala-40#52129e22,Scala 40 · regole del motore,errore,Questa mossa ora non si può fare.,,
+10-gioco-scala-40#69ad6127,Scala 40 · regole del motore,errore,Non puoi fare questa mossa in questo momento.,,
 10-gioco-scala-40#02d69195,Scala 40 · regole del motore,errore,Questa mossa non esiste nella Scala 40.,,
 10-gioco-scala-40#c6c4b38b,Scala 40 · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-scala-40#f2756dfb,Scala 40 · partita,etichetta,(dopo il re),,
@@ -121,10 +121,10 @@
 10-gioco-scala-40#23809dd3,Scala 40 · partita,voce per lettore di schermo,Scegli come,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
 10-gioco-scala-40#1d57afec,Scala 40 · partita,frase,Servono almeno 3 carte,,
 10-gioco-scala-40#346e1965,Scala 40 · partita,frase,Né scala né tris,,
-10-gioco-scala-40#d1f9f85b,Scala 40 · partita,titolo,Pari: {1},,"Lascia {1}: il programma ci mette un valore. {1} = names(st, r.winners) | titolo: al massimo 3 parole"
+10-gioco-scala-40#591be8f6,Scala 40 · partita,titolo,Parità: {1},,"Lascia {1}: il programma ci mette un valore. {1} = names(st, r.winners) | titolo: al massimo 3 parole"
 10-gioco-scala-40#4cd5624d,Scala 40 · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-scala-40#11acc8f7,Scala 40 · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole"
 10-gioco-scala-40#886cff3c,Scala 40 · partita,etichetta,Vince chi chiude,,
-10-gioco-scala-40#6ba79c12,Scala 40 · partita,frase,Meno punti è meglio,,
+10-gioco-scala-40#634540d9,Scala 40 · partita,frase,Vince chi ha meno punti,,
 10-gioco-scala-40#d71616b5,Scala 40 · partita,etichetta,Dopo {1},,Lascia {1}: il programma ci mette un valore. {1} = r.hands === 1 ? 'una mano' : `${r.hands} mani`
 10-gioco-scala-40#93c7131b,Scala 40 · partita,etichetta,una mano,,

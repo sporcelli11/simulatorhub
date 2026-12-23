@@ -3366,3 +3366,14 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. Termini: con il sì
   di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
   chi ha un account li riaccetta.
+- Passo 170 (23/12 sera, ramo claude/project-thread-eydh2o, **non pubblicato**: aspetta il sì di Sergio). **Revisione di tutti i
+  testi italiani** (G36). Sergio: i testi non sembrano scritti da un madrelingua. Letti 8.598 testi, 804 correzioni proposte e
+  approvate da lui («Tutte le 804»), applicate in app, giochi, server, email, console, app Android e TV Samsung. La causa erano le
+  regole della skill `scrittura-desco` (vietavano «successivo», «precedente», il futuro): ora in testa ci sono dodici regole
+  nuove. Report, tabella e schermate: cartella del progetto `testi-italiano/`. Cambiati nelle prove rispetto alla tabella:
+  i traguardi sono «raggiunti» e non «sbloccati» (`test/hub/muri.test.mjs` tiene «sblocca» per le cose a pagamento),
+  «Per ora non si può entrare con il codice» (chi organizza può ancora riammettere), «lecca lecca» resta com'era. Trovato
+  dalle prove: il livello «Bravo» si leggeva ancora sulla TV e nel lettore di schermo (`dati.js`, `salotto.js`). Errore vero
+  corretto: nel Traversone chi fa la sola leggeva «suo punteggio» invece di «tuo». Termini e privacy non toccati: 15 frasi
+  segnalate, cambiarle fa riaccettare i termini. Battute di Leo non toccate. App Android: testi cambiati nel sorgente,
+  APK non ricostruita. Non provato su telefoni e TV veri.

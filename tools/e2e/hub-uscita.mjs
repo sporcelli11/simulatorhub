@@ -77,7 +77,7 @@ try {
   if (await bruno.locator('#torna-tavolo').count()) throw new Error('chi ha lasciato vede ancora la striscia');
   await anna.waitForSelector('#toast:not([hidden])', { timeout: 5000 });
   const detto = await anna.locator('#toast').innerText();
-  if (!/Bruno ha lasciato: gioca il computer\./.test(detto)) throw new Error(`avviso: ${detto}`);
+  if (!/Bruno ha lasciato il tavolo: gioca il computer\./.test(detto)) throw new Error(`avviso: ${detto}`);
   await shot(anna, '6-anna-legge-chi-ha-lasciato');
   // la partita va avanti: Anna gioca e il computer risponde (tocca di nuovo ad Anna)
   for (let i = 0; i < 3; i++){

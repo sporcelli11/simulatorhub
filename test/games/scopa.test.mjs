@@ -190,7 +190,7 @@ test('scopa: fine smazzata — riepilogo, «avanti» da qualunque posto, il mazz
     for (const seat of [0, 1, 2]) assert.deepEqual(m.legal(seat), [{ type: 'avanti' }]);
     const v = m.view(null);
     assert.deepEqual(v.summary.points, s.summary.points);
-    assert.deepEqual(v.scores, s.summary.points, 'dopo la prima smazzata i punti di partita sono quelli della smazzata');
+    assert.deepEqual(v.scores, s.summary.points, 'dopo la prima smazzata i punti nella partita sono quelli della smazzata');
     assert.equal(v.summary.cards.reduce((a, b) => a + b, 0) + s.table.length, 40);
     assert.throws(() => m.act(1, play('D1')), RuleError);
     m.act(2, { type: 'avanti' });
@@ -199,7 +199,7 @@ test('scopa: fine smazzata — riepilogo, «avanti» da qualunque posto, il mazz
     assert.equal(n.dealer, 0);
     assert.equal(n.turn, 1, 'gioca per primo chi segue il mazziere');
     assert.equal(n.dealNo, 2);
-    assert.deepEqual(n.scores, s.scores, 'i punti di partita restano');
+    assert.deepEqual(n.scores, s.scores, 'i punti nella partita restano');
     assert.deepEqual(n.sweeps, [0, 0, 0]);
     assert.equal(m.view(0).summary, null);
     assert.notDeepEqual(n.hands, createMatch(scopa, { seats: 3, seed: SEED }).state().hands, 'la nuova smazzata è mescolata di nuovo');
@@ -546,7 +546,7 @@ test('scopa: a fine partita la TV ha il conto dell’ultima smazzata sotto la fa
 
 // ---------- re bello e napola (varianti-regionali.md §4, 3 e 4): le stesse opzioni e lo stesso conto dello Scopone ----------
 
-test('scopa: «Re bello?» e «Napola?» come nello Scopone, spente di base', async () => {
+test('scopa: «Vale il re bello?» e «Napola?» come nello Scopone, spente di base', async () => {
   const { default: scopone } = await import('../../games/scopone/rules.js');
   for (const k of ['reBello', 'napola']){
     assert.equal(scopa.options[k], scopone.options[k], `${k}: la stessa opzione dello Scopone, non una copia`);
@@ -649,7 +649,7 @@ test('scopa: riepilogo R1 — chi ha preso i punti, i pari, «Partita a 11», «
   assert.deepEqual([...parti[0].matchAll(/<span class="sc-preso">([^<]+)</g)].map((x) => x[1]), ['Scopa']);
   assert.match(parti[1], /class="sc-parte vince"/);
   assert.deepEqual([...parti[1].matchAll(/<span class="sc-preso">([^<]+)</g)].map((x) => x[1]), ['Denari', 'Settebello', 'Primiera', 'Scopa']);
-  assert.match(t, /<p class="sc-pari">Carte: 20 a 20, pari<\/p>/);
+  assert.match(t, /<p class="sc-pari">Carte: 20 a 20, parità<\/p>/);
   assert.match(t, /<p class="sc-sez">Partita a 11<\/p>/);
   assert.match(t, /style="width:36%"/, 'Nonna Ada a 4 su 11');
   assert.match(t, /<p class="sc-nota">Le 3 carte rimaste vanno a Nonna Ada\.<\/p>/);

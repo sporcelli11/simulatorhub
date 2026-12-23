@@ -54,7 +54,7 @@ const nomi = (st, seats) => seats.map((i) => who(st, i)).join(' e ');
 /** Le parole di una scheda; dopo «è la stessa» sono due: «Mela / Mele». */
 const testo = (g) => g.testi.map(esc).join(' / ');
 /** Perché una parola non vale, in due o tre parole; '' se vale. */
-const PERCHE_NO = { iniziale: (l) => `Non con la ${l}`, corta: () => 'Troppo corta', annullata: () => 'Non vale' };
+const PERCHE_NO = { iniziale: (l) => `Non comincia con la ${l}`, corta: () => 'Troppo corta', annullata: () => 'Non vale' };
 const perche = (g, lettera) => (PERCHE_NO[g.stato] ? targhetta(PERCHE_NO[g.stato](lettera), { tono: 'errore' }) : '');
 /** Il perché dei punti (la stessa corrispondenza di giudica() nel motore: qui si leggono i punti già dati). */
 export const PERCHE = Object.freeze({ [PUNTI.sola]: 'l’unica valida', [PUNTI.unica]: 'diversa', [PUNTI.doppia]: 'uguale' });
@@ -230,7 +230,7 @@ export default {
     if (v.phase === 'lettera') return `${momento('Esce la lettera…')}${campi(true)}${azioni(['<button class="btn chiaro" type="button" disabled>Preparati</button>'])}`;
     if (v.phase === 'scrivi'){
       if (sel === STOP && can(st, 'avanti')){
-        return `${momento(v.conto ? `Dai a tutti gli ultimi ${v.conto} secondi?` : 'Fermi la manche per tutti?', { turno: true, nastro: false })}${campi(false)}${azioni([
+        return `${momento(v.conto ? `Vuoi dare a tutti gli ultimi ${v.conto} secondi?` : 'Vuoi fermare la manche per tutti?', { turno: true, nastro: false })}${campi(false)}${azioni([
           '<button class="btn" type="button" data-act="avanti">Ferma</button>',
           '<button class="btn chiaro" type="button" data-act="annulla">Annulla</button>'])}`;
       }
@@ -349,7 +349,7 @@ export default {
 
   result(st){
     const r = st.status.result, me = st.me?.seat;
-    const title = !r.winners.length ? 'Nessuno ha fatto punti' : r.draw ? `Pari in testa: ${r.winners.map((s) => who(st, s)).join(', ')}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${who(st, r.winners[0])}`);
+    const title = !r.winners.length ? 'Nessuno ha fatto punti' : r.draw ? `Parità in testa: ${r.winners.map((s) => who(st, s)).join(', ')}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${who(st, r.winners[0])}`);
     return `${r.winners.length ? coppaFine() : ''}<h2 class="fine-titolo">${title}</h2>
       <ol class="fine-punti nc-fine${r.ranking.length > 12 ? ' nc-tre' : r.ranking.length > 6 ? ' nc-due' : ''}" aria-label="Classifica">${r.ranking.map((s, k) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${k + 1}°, ${voceChi(st, [s])}: ${puntiTesto(r.punti[s])}"><span class="fine-chi"><span class="nc-pos">${k + 1}°</span>${chiRiga(st, [s])}</span>${valoreFine(r.punti[s])}</li>`).join('')}</ol>`;
   },

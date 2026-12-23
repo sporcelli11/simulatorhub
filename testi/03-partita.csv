@@ -2,7 +2,7 @@
 03-partita#a66065ab,Partita · cards,nome,Napoletano,,
 03-partita#76345c90,Partita · cards,frase,"Il mazzo italiano ha quattro semi: denari, coppe, spade e bastoni. Le figure sono il fante, il cavallo e il re.",,
 03-partita#3ea28522,Partita · cards,nome,Moderno,,
-03-partita#bf0359b1,Partita · cards,frase,Il seme è grande e il numero si vede bene: leggi la carta anche da lontano.,,
+03-partita#5e4688c9,Partita · cards,frase,Il seme è grande e il numero si vede bene: puoi leggere la carta anche da lontano.,,
 03-partita#82f7efde,Partita · cards,nome,Francese,,
 03-partita#5f013fb9,Partita · cards,frase,"I cuori sono le coppe, i quadri i denari, i fiori i bastoni, le picche le spade.",,
 03-partita#34aadbd3,Partita · cards,etichetta,Fante,,
@@ -41,7 +41,7 @@
 03-partita#72274688,Partita · numeri e conti,etichetta,Annullata,,
 03-partita#f057dea9,Partita · numeri e conti,etichetta,In arrivo,,
 03-partita#cda19822,Partita · numeri e conti,etichetta,Da giocare,,
-03-partita#d052f6b1,Partita · numeri e conti,etichetta,Pari,,
+03-partita#0521714f,Partita · numeri e conti,etichetta,Parità,,
 03-partita#655eedda,Partita · numeri e conti,etichetta,In attesa,,
 03-partita#0b793615,Partita · numeri e conti,etichetta,Pieno,,
 03-partita#50eb3c87,Partita · numeri e conti,etichetta,Pronti,,
@@ -73,7 +73,7 @@
 03-partita#aacd348c,"Date, ore e durate",etichetta,giorni,,
 03-partita#e53435e6,"Date, ore e durate",etichetta,minuto,,
 03-partita#61d73c1f,"Date, ore e durate",etichetta,minuti,,
-03-partita#7c309d7a,Partita · frasi comuni a tutti i giochi,frase,Ora non puoi giocarla,,
+03-partita#c04e2d03,Partita · frasi comuni a tutti i giochi,frase,Ora non puoi giocare questa carta,,
 03-partita#475fbfbf,Partita · frasi comuni a tutti i giochi,etichetta,Tocca a te,,compare 2 volte
 03-partita#c6c4b38b,Partita · frasi comuni a tutti i giochi,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 03-partita#ec706108,Partita · frasi comuni a tutti i giochi,etichetta,Cominci tu,,
@@ -84,8 +84,8 @@
 03-partita#44db0091,Partita · frasi comuni a tutti i giochi,etichetta,", computer",,
 03-partita#4fe66786,Partita · frasi comuni a tutti i giochi,etichetta,Prendi,,
 03-partita#47df5faa,Partita · frasi comuni a tutti i giochi,etichetta,Prende {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
-03-partita#b180651b,Partita · frasi comuni a tutti i giochi,frase,Un attimo…,,
-03-partita#cfed269e,Partita · frasi comuni a tutti i giochi,etichetta,Guardi la partita,,
+03-partita#452a5b78,Partita · frasi comuni a tutti i giochi,frase,Un momento…,,
+03-partita#8349d1ea,Partita · frasi comuni a tutti i giochi,frase,Stai guardando la partita,,
 03-partita#73e46cd1,Partita · frasi comuni a tutti i giochi,etichetta,il capotavola,,compare 2 volte
 03-partita#a609bf6d,Partita · frasi comuni a tutti i giochi,etichetta,Dà le carte {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(p.nome)
 03-partita#05876cbc,Partita · frasi comuni a tutti i giochi,frase,Il capotavola dà le carte.,,
@@ -122,7 +122,7 @@
 03-partita#27945ece,Partita · frasi comuni a tutti i giochi,etichetta,si vince a,,
 03-partita#cb3c2e8e,Partita · telefono,etichetta,TV scollegata,,
 03-partita#ce7112ac,Partita · telefono,pulsante,Ricollega,,pulsante: al massimo 2 parole
-03-partita#e339736d,Partita · telefono,voce per lettore di schermo,Manda una reazione,,"si sente, non si vede: parole intere, niente sigle"
+03-partita#7867b0fe,Partita · telefono,voce per lettore di schermo,Invia una reazione,,"si sente, non si vede: parole intere, niente sigle"
 03-partita#585ea6f3,Partita · telefono,etichetta,Riprendi i numeri,,
 03-partita#3076384c,Partita · telefono,frase,Metti in pausa i numeri,,
 03-partita#be310620,Partita · telefono,voce per lettore di schermo,TV collegata: scollega o torna alla scelta del gioco,,"si sente, non si vede: parole intere, niente sigle"
@@ -131,14 +131,14 @@
 03-partita#2bd57100,Partita · telefono,voce per lettore di schermo,La serata: {1} partite,,"Lascia {1}: il programma ci mette un valore. {1} = s.partite | si sente, non si vede: parole intere, niente sigle"
 03-partita#ec115ae4,Partita · telefono,etichetta,Serata,,
 03-partita#cb752845,Partita · telefono,titolo,{1} partite,,Lascia {1}: il programma ci mette un valore. {1} = s.partite | titolo: al massimo 3 parole
-03-partita#49746dea,Partita · telefono,pulsante,Ancora una,,pulsante: al massimo 2 parole
+03-partita#1f434bcc,Partita · telefono,pulsante,Un’altra partita,,pulsante: al massimo 2 parole
 03-partita#ebf61490,Partita · telefono,pulsante,Cambia gioco,,pulsante: al massimo 2 parole
 03-partita#0f701479,Partita · telefono,pulsante,Esci,,pulsante: al massimo 2 parole
-03-partita#2035523d,Partita · telefono,pulsante,Ancora una?,,pulsante: al massimo 2 parole
+03-partita#f7a17b0d,Partita · telefono,pulsante,Un’altra partita?,,pulsante: al massimo 2 parole
 03-partita#a26b9b74,Partita · telefono,etichetta,Decide,,
 03-partita#d1a9b241,Partita · telefono,frase,{1} decide se continuare a giocare.,,Lascia {1}: il programma ci mette un valore. {1} = c.nome
 03-partita#0543f9bb,Partita · telefono,etichetta,Decide il capotavola,,
-03-partita#1a5449a7,Partita · telefono,frase,Entri alla prossima mano.,,
+03-partita#f22cdff8,Partita · telefono,frase,Entrerai alla prossima mano.,,
 03-partita#86de891c,Partita · telefono,etichetta,Ultima presa,,
 03-partita#99d72c7f,Partita · telefono,etichetta,hidden,,DA CONTROLLARE: forse non è un testo che si vede
 03-partita#4a58fbf7,Partita · telefono,frase,Secondi prima che giochi il computer,,
@@ -158,7 +158,7 @@
 03-partita#a03320a4,Partita · «Le prese»,etichetta,In tutto {1} punti: {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = c.totale · {2} = tutti"
 03-partita#fb54dfec,Partita · turno,etichetta,Desco,,compare 2 volte
 03-partita#b4bcf8ed,Partita · turno,frase,Tocca a te · Desco,,
-03-partita#aa69f9c2,Partita · TV,etichetta,Ancora? Decide,,
+03-partita#d308a823,Partita · TV,etichetta,Un’altra partita? Decide,,
 03-partita#8dc77435,Partita · TV,nome,la lega,,
 03-partita#9301a461,Partita · TV,frase,Non conta per la lega {1}: {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome · {2} = perche"
 03-partita#a3656778,Partita · TV,etichetta,pari: si rigioca,,
@@ -166,7 +166,7 @@
 03-partita#72cb84e4,Partita · TV,etichetta,passa il turno,,
 03-partita#d297889a,Partita · TV,etichetta,esce dal tabellone,,
 03-partita#eef14abf,Partita · TV,etichetta,{1}{2} {3} di lega,,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = p > 0 ? '+' : '' · {2} = p · {3} = p === 1 ? 'punto' : 'punti'"
-03-partita#d1d2df49,Partita · TV,frase,· oltre il limite del giorno,,
+03-partita#6fd0f7b5,Partita · TV,frase,· oltre il limite giornaliero,,
 03-partita#28040ab7,Partita · TV,etichetta,Impronta,,
 03-partita#a29bf1d6,Partita · TV,etichetta,impronta del mazzo {1},,"Lascia {1}: il programma ci mette un valore. {1} = [...c.replace(' ', '')].join(' ')"
 03-partita#e9891cde,Partita · TV,etichetta,Tavolo,,

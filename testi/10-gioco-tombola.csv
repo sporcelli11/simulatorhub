@@ -4,7 +4,7 @@
 10-gioco-tombola#ced432a6,Tombola · regole del motore,errore,Scrivi un numero e il suo nome.,,
 10-gioco-tombola#538eb696,Tombola · regole del motore,errore,Il numero va da 1 a 90.,,compare 2 volte
 10-gioco-tombola#47439c97,Tombola · regole del motore,errore,Il nome può avere al massimo {1} lettere.,,Lascia {1}: il programma ci mette un valore. {1} = CASA_MAX
-10-gioco-tombola#7625ba4b,Tombola · regole del motore,errore,Questo nome non va bene: scegline un altro.,,
+10-gioco-tombola#9a69fd59,Tombola · regole del motore,errore,Non puoi usare questo nome: scegline un altro.,,
 10-gioco-tombola#1fae6750,Tombola · regole del motore,nome,Tombola,,compare 2 volte
 10-gioco-tombola#d0fd51fb,Tombola · scelte prima del via,opzione (domanda),Cartelle a testa,,domanda breve
 10-gioco-tombola#a372ad9f,Tombola · scelte prima del via,opzione (scelta),1 cartella,,
@@ -26,10 +26,10 @@
 10-gioco-tombola#03ed72b8,Tombola · scelte prima del via,opzione (scelta),Subito,,
 10-gioco-tombola#0dd96153,Tombola · scelte prima del via,opzione (scelta),"Prima la figura, poi il numero",,
 10-gioco-tombola#51ee5052,Tombola · scelte prima del via,opzione (spiegazione),"Prima si vede solo la figura della Smorfia, e chi la conosce dice il numero ad alta voce. Il numero compare dopo 2 secondi e mezzo.",,
-10-gioco-tombola#a8a47308,Tombola · scelte prima del via,opzione (domanda),Ambo e terno sulla stessa riga?,,domanda breve
+10-gioco-tombola#f2444c3b,Tombola · scelte prima del via,opzione (domanda),Si possono fare ambo e terno sulla stessa riga?,,domanda breve
 10-gioco-tombola#4bd9d8b6,Tombola · scelte prima del via,opzione (scelta),"No, ma la quaterna sì",,
 10-gioco-tombola#f4e1e37a,Tombola · scelte prima del via,opzione (scelta),"Sì, tutti i premi",,
-10-gioco-tombola#227c243a,Tombola · scelte prima del via,opzione (spiegazione),"No: chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna. Allo stesso modo, dopo il terno si salta la quaterna e dopo la quaterna si salta la cinquina. Sì: sulla stessa riga si possono fare tutti i premi.",,
+10-gioco-tombola#6803099a,Tombola · scelte prima del via,opzione (spiegazione),"Con «No, ma la quaterna sì» chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna. Allo stesso modo, dopo il terno si salta la quaterna e dopo la quaterna si salta la cinquina. Con «Sì, tutti i premi» sulla stessa riga si possono fare tutti i premi.",,
 10-gioco-tombola#c1c2b9f9,Tombola · regole del motore,errore,La partita è finita.,,
 10-gioco-tombola#86407474,Tombola · regole del motore,errore,Il tuo numero è già uscito.,,
 10-gioco-tombola#ff6182e8,Tombola · regole del motore,errore,Questo numero è già uscito: scegline un altro.,,
@@ -333,13 +333,13 @@
 10-gioco-tombola#9e3f8fca,Tombola · partita,testo nel campo vuoto,Zio Peppe,,
 10-gioco-tombola#623f80c1,Tombola · partita,voce per lettore di schermo,Nome del numero,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#17dd8c4d,Tombola · partita,pulsante,Scrivi,,pulsante: al massimo 2 parole
-10-gioco-tombola#e45aa173,Tombola · partita,pulsante,Rimetti i nomi dell’altra volta ({1}),,Lascia {1}: il programma ci mette un valore. {1} = vecchi.length | pulsante: al massimo 2 parole
+10-gioco-tombola#ec2c2088,Tombola · partita,pulsante,Riusa i nomi dell’ultima partita ({1}),,Lascia {1}: il programma ci mette un valore. {1} = vecchi.length | pulsante: al massimo 2 parole
 10-gioco-tombola#171ffed9,Tombola · partita,titolo,I tuoi numeri,,titolo: al massimo 3 parole
 10-gioco-tombola#96767c36,Tombola · partita,etichetta,Fagiolo,,
 10-gioco-tombola#3b8ae3de,Tombola · partita,etichetta,Lenticchia,,
 10-gioco-tombola#e431303a,Tombola · partita,etichetta,Buccia di mandarino,,
 10-gioco-tombola#9edfd07b,Tombola · partita,etichetta,Guscio di noce,,
-10-gioco-tombola#66bc7842,Tombola · partita,voce per lettore di schermo,Con che cosa segni,,"si sente, non si vede: parole intere, niente sigle"
+10-gioco-tombola#9cd0144c,Tombola · partita,voce per lettore di schermo,Con che cosa segni i numeri,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-tombola#4433cf3e,Tombola · partita,etichetta,{1} {2} su 90,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = n === 1 ? 'numero uscito' : 'numeri usciti'"
 10-gioco-tombola#05e1835c,Tombola · partita,etichetta,numero uscito,,compare 2 volte
 10-gioco-tombola#84dca95f,Tombola · partita,etichetta,numeri usciti,,compare 2 volte
@@ -349,8 +349,8 @@
 10-gioco-tombola#53b2ed9f,Tombola · partita,etichetta,numero,,
 10-gioco-tombola#e1aa7bd2,Tombola · partita,etichetta,numeri,,
 10-gioco-tombola#b4da0812,Tombola · partita,voce per lettore di schermo,{1} con {2}: {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = nome · {2} = ilNumero(won.number) · {3} = voceChi(st, seatsOf(won)) | si sente, non si vede: parole intere, niente sigle | compare 2 volte"
-10-gioco-tombola#519638fb,Tombola · partita,voce per lettore di schermo,"{1}, in palio{2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome · {2} = vicini.length ? `. A un numero: ${voceChi(st, vicini)}` : '' | si sente, non si vede: parole intere, niente sigle"
-10-gioco-tombola#80c2ff77,Tombola · partita,etichetta,. A un numero: {1},,"Lascia {1}: il programma ci mette un valore. {1} = voceChi(st, vicini)"
+10-gioco-tombola#519638fb,Tombola · partita,voce per lettore di schermo,"{1}, in palio{2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = nome · {2} = vicini.length ? `. A un numero dal premio: ${voceChi(st, vicini)}` : … | si sente, non si vede: parole intere, niente sigle"
+10-gioco-tombola#2d8d28a8,Tombola · partita,frase,. A un numero dal premio: {1},,"Lascia {1}: il programma ci mette un valore. {1} = voceChi(st, vicini)"
 10-gioco-tombola#7f1873ec,Tombola · partita,etichetta,In palio: {1},,Lascia {1}: il programma ci mette un valore. {1} = PRIZE_NAMES[v.nextPrize].toLowerCase()
 10-gioco-tombola#5631d2a3,Tombola · partita,etichetta,Hai fatto {1},,Lascia {1}: il programma ci mette un valore. {1} = fatti
 10-gioco-tombola#2d19741d,Tombola · partita,etichetta,{1} nel sacchetto,,Lascia {1}: il programma ci mette un valore. {1} = v.left

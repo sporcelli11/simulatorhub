@@ -61,7 +61,7 @@ test('fuori dal browser (prove in node) vale la forma esplicita a due tocchi', (
 test('carte ferme: la frase del tavolo (view.vincolo) o la riserva', () => {
   assert.equal(perche(st(0, [], { vincolo: 'Rispondi a coppe' })), 'Rispondi a coppe');
   assert.equal(perche(st(0, [], { vincolo: null })), FERMA);
-  assert.equal(FERMA, 'Ora non puoi giocarla', 'al più cinque parole (08, 09 §2)');
+  assert.equal(FERMA, 'Ora non puoi giocare questa carta', 'al più cinque parole (08, 09 §2)');
   assert.equal(perche(st(0, [], { vincolo: '<i>' })), '&lt;i&gt;');
 });
 
@@ -183,9 +183,9 @@ test('entità della partita: chi prende, un attimo, chi guarda, targhette, valor
   // a chi ha preso, sul suo telefono: «Prendi», mai il suo nome in terza persona (studio della Scopa del 07/12)
   assert.equal(testoVisto(prende(st(1), 1)), 'Prendi');
   assert.equal(testoVisto(prende({ ...st(1), me: null }, 1)), 'Prende Bruno', 'sulla TV il nome');
-  assert.equal(testoVisto(unAttimo()), 'Un attimo…');
+  assert.equal(testoVisto(unAttimo()), 'Un momento…');
   assert.match(unAttimo(), /data-ico="clessidra"/);
-  assert.equal(testoVisto(GUARDI), 'Guardi la partita');
+  assert.equal(testoVisto(GUARDI), 'Stai guardando la partita');
   assert.match(GUARDI, /data-ico="occhio"/);
   // uno stato: rettangolo piatto con la parola (mai un pallino); con voce la parola si vede e la frase si legge
   assert.equal(targhetta('Fuori'), '<span class="stato-etichetta tono-spento targhetta"><span>Fuori</span></span>');

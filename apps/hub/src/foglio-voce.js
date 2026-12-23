@@ -21,7 +21,7 @@ const cursore = (k, nome, v) => `<label class="cursore"><span class="cursore-nom
 
 /** I secondi fra due numeri: le scelte pronte e il numero a piacere, un secondo per volta. */
 export function passoHTML(p, ora){
-  return `<fieldset class="opzione" data-k="fv-passo"><legend><span>Un numero ogni</span>${puntoInfo('Con la voce accesa il numero dopo aspetta sempre che la chiamata sia finita.', { di: 'Un numero ogni' })}</legend>
+  return `<fieldset class="opzione" data-k="fv-passo"><legend><span>Un numero ogni</span>${puntoInfo('Con la voce accesa, il numero successivo esce solo dopo che la chiamata è finita.', { di: 'Un numero ogni' })}</legend>
     <div class="fv-secondi" role="radiogroup" aria-label="Secondi tra un numero e l’altro">${p.scelte.map((x) => `<button type="button" class="pillola" role="radio" aria-checked="${x === ora}" aria-label="${secondi(x)}" data-act="voce-passo" data-val="${x}">${x}</button>`).join('')}</div>
     <div class="a-piacere"><button type="button" class="bt vetro tondo-passo" data-act="voce-passo" data-val="${Math.max(p.min, ora - 1)}" aria-label="Un secondo in meno" ${ora <= p.min ? 'disabled' : ''}>−</button><b role="status">${secondi(ora)}</b><button type="button" class="bt vetro tondo-passo" data-act="voce-passo" data-val="${Math.min(p.max, ora + 1)}" aria-label="Un secondo in più" ${ora >= p.max ? 'disabled' : ''}>+</button></div></fieldset>`;
 }

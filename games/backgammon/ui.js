@@ -202,7 +202,7 @@ export default {
     const v = st.view, io = st.me?.seat, sopra = io === 1 ? 0 : 1;
     const tocchi = io != null && v.phase === 'mossa' && v.turn === io;
     const nota = v.phase === 'riepilogo' && v.esito ? `<p class="bg-nota"><b>${tipoTesto(v.esito)}</b></p>`
-      : v.phase === 'apertura' && v.apertura.pari ? '<p class="bg-nota">Pari: si rilancia</p>'
+      : v.phase === 'apertura' && v.apertura.pari ? '<p class="bg-nota">Parità: si rilancia</p>'
       : v.phase === 'apertura' && v.crawford ? '<p class="bg-nota">Partita di Crawford: si gioca senza raddoppio</p>' : '';
     // sul telefono la nota sta sotto il tavoliere; sulla TV nel riquadro di chi è di turno (chi rilancia, chi ha vinto)
     const tv = io == null, notaDi = (seat) => (tv && seat === v.turn ? nota : '');
@@ -233,13 +233,13 @@ export default {
         `<button class="btn" type="button" data-act="accetta">Accetta</button>`, `<button class="btn secondario" type="button" data-act="rifiuta">Rifiuta</button>`])}`;
     }
     if (ha(st, 'lancia')){
-      return `${momento(v.phase === 'apertura' ? 'Lancia: chi fa di più comincia' : 'Tocca a te', { turno: true, nastro: true })}${colore}${azioni([`<button class="btn" type="button" data-act="lancia">Lancia</button>`,
+      return `${momento(v.phase === 'apertura' ? 'Lancia: comincia chi fa il numero più alto' : 'Tocca a te', { turno: true, nastro: true })}${colore}${azioni([`<button class="btn" type="button" data-act="lancia">Lancia</button>`,
         ha(st, 'raddoppia') ? `<button class="btn secondario" type="button" data-act="raddoppia">Raddoppia</button>` : ''])}`;
     }
     if (ha(st, 'passa')){
-      return `${momento('Non puoi muovere', { turno: true })}${colore}${azioni([`<button class="btn" type="button" data-act="passa">Passo</button>`])}`;
+      return `${momento('Non puoi muovere', { turno: true })}${colore}${azioni([`<button class="btn" type="button" data-act="passa">Passa</button>`])}`;
     }
-    const frase = scelta(sel) != null ? 'Tocca dove va' : v.barra[io] ? 'Rientra dalla barra' : 'Tocca una pedina';
+    const frase = scelta(sel) != null ? 'Tocca la punta di arrivo' : v.barra[io] ? 'Rientra dalla barra' : 'Tocca una pedina';
     return `${momento(frase, { turno: true })}${colore}`;
   },
 

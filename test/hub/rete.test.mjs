@@ -354,7 +354,7 @@ test('rete: dopo una mossa senza nessuna risposta in 4 s il collegamento si lasc
   const mossa = { t: 'mossa', action: { type: 'gioca', carta: 'B1' } };
   conn.send(mossa);
   await corri(t, 1000, 100);
-  ws.riceve({ t: 'errore', code: 'turno', msg: 'Non tocca a te.' });
+  ws.riceve({ t: 'errore', code: 'turno', msg: 'Non è il tuo turno.' });
   await corri(t, 4000, 100);
   assert.equal(made.length, 1); assert.equal(links.at(-1), 'ok', 'un errore è una risposta');
   rete = false;                               // la strada muore senza che il telefono se ne accorga
@@ -510,7 +510,7 @@ test('rete: il telefono in più su un tavolo pieno di collegamenti legge «Il ta
 
 test('rete: i testi delle barre sono brevi e dicono il limite vero delle TV', () => {
   assert.deepEqual(Object.keys(AVVISI_RETE).sort(), ['attesa', 'non-risponde', 'troppe-tv', 'troppi']);
-  assert.equal(AVVISI_RETE.attesa, 'Non c’è connessione. Riprovo appena torna.');
+  assert.equal(AVVISI_RETE.attesa, 'Non c’è connessione. Ci ricollegheremo appena torna.');
   assert.ok(AVVISI_RETE['troppe-tv'].includes(` ${TABLE_LIMITS.tvs} TV`), `il numero è TABLE_LIMITS.tvs: ${AVVISI_RETE['troppe-tv']}`);
   for (const testo of Object.values(AVVISI_RETE)){
     assert.ok(testo.split(/\s+/).length <= 12, `una riga breve: ${testo}`);

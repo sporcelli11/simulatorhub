@@ -103,7 +103,7 @@ export function pedineHTML(st, { posti, code = '', coppie = null, scambio = null
     const tondo = scambia ? `<button type="button" class="${cls}" data-act="coppia" data-id="${m.id}" aria-pressed="${scelta}" aria-label="Scambia ${io ? 'te' : nome(m)}${m.bot ? ' (computer)' : ''}">${corona}${dentro}</button>`
       : io ? `<button type="button" class="${cls}" data-act="cambia-nome" aria-label="Cambia nome: ${chi}">${corona}${dentro}<span class="pedina-segno segno-cambia" aria-hidden="true">Cambia</span></button>`
         // il computer (studio «Dove e contro chi»): toccandolo si apre il suo foglio, con il livello e «Togli»
-        : m.bot && capoVede ? `<button type="button" class="${cls}" data-act="foglio-computer" data-id="${m.id}" aria-label="${nome(m)}, computer ${m.bot}: cambia livello o togli">${corona}${dentro}</button>`
+        : m.bot && capoVede ? `<button type="button" class="${cls}" data-act="foglio-computer" data-id="${m.id}" aria-label="${nome(m)}, computer ${(LIVELLO[m.bot] || '').toLowerCase()}: cambia livello o togli">${corona}${dentro}</button>`
           : `<span class="${cls}" role="img" aria-label="${chi.charAt(0).toUpperCase()}${chi.slice(1)}">${corona}${dentro}</span>`;
     // il segno della persona (segnoPersona di dati.js): la stessa forma e lo stesso colore dei posti della partita e della TV
     const scritta = io ? '' : m.bot ? segnoPersona('bot', 'computer', { nascosto: true, classe: 'pedina-segno' })
@@ -164,7 +164,7 @@ export function elencoPosti(st, { posti, code = '', contro = 'amici', livello = 
   return `<div class="elenco-posti" role="group" aria-label="Al tavolo: ${ms.length} ${ms.length === 1 ? 'persona' : 'persone'}"><ul class="membri posti-lista">${ms.map(riga).join('')}${inArrivo}${liberi}</ul></div>`;
 }
 /** Il livello del computer, come si scrive sul suo posto. */
-const LIVELLO = { facile: 'Facile', normale: 'Normale', bravo: 'Bravo' };
+const LIVELLO = { facile: 'Facile', normale: 'Normale', bravo: 'Esperto' };
 /** «Dove si vede il tavolo» (studio «Dove e contro chi»): su questo telefono o sulla TV, per il capotavola nel salotto.
  *  «Collega la TV» prova subito a collegarla (main.js, dove); finché la TV non c'è la pillola è tratteggiata e un altro
  *  tocco riprova; con la TV collegata, «TV collegata» (scelta dell'utente del 17/12: prima «TV»). tv: la TV scelta; tvOk: una TV è collegata al tavolo. */
@@ -324,7 +324,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro: controChie
   // le proposte (backlog #14) entrano nelle parole che il resto del tavolo lascia libere (09 §2.5); le barre della
   // rete sono un avviso che passa e non tolgono le proposte
   const conProposte = (corpo) => `<div class="salotto salotto-tavolo">${bars}${corpo(proposteHTML(st, TETTO_TAVOLO - paroleTavolo(corpo(''), st)))}</div>`;
-  if (!g) return conProposte((proposte) => `${testa(r, null, true, { codice })}${giocatori('', lega)}<h1 class="titolo-schermo">Che gioco?</h1>
+  if (!g) return conProposte((proposte) => `${testa(r, null, true, { codice })}${giocatori('', lega)}<h1 class="titolo-schermo">Scegli il gioco</h1>
     <button class="bt" type="button" data-act="cambia-gioco">${ICON.cambia}<span>Scegli il gioco</span></button>${proposte}`);
   // in alto a destra della sezione «Giocatori» quanti mancano; mentre scambia le coppie, l'unica cosa da fare
   const nota = scambia ? `<span id="via-perche"><span class="nota-scambia">${scambia.primo ? 'Tocca l’altro posto' : 'Tocca due posti'}</span></span>` : manca ? `<span id="via-perche">${manca}</span>` : '';
@@ -379,10 +379,10 @@ export const postiDaRiprendere = (st) => (st.table.phase !== 'partita' ? [] : st
  *  posto (4 cifre, nel menu «⋯» del telefono di prima). attesa: la richiesta è partita, decide il capotavola. */
 function riprendiHTML(st, posti, attesa){
   const capo = st.table.members.find((m) => m.capo);
-  if (attesa) return `<section class="riprendi" aria-labelledby="riprendi-titolo"><h2 id="riprendi-titolo" class="riprendi-titolo">Eri seduto qui?</h2>
+  if (attesa) return `<section class="riprendi" aria-labelledby="riprendi-titolo"><h2 id="riprendi-titolo" class="riprendi-titolo">Eri già a questo tavolo?</h2>
     <p class="nota con-segni" role="status">${stato('attesa')}<span>${capo ? `Decide ${esc(capo.name)}` : 'Decide il capotavola'}</span></p></section>`;
   if (!posti.length) return '';
-  return `<section class="riprendi" aria-labelledby="riprendi-titolo"><h2 id="riprendi-titolo" class="riprendi-titolo">Eri seduto qui?</h2>
+  return `<section class="riprendi" aria-labelledby="riprendi-titolo"><h2 id="riprendi-titolo" class="riprendi-titolo">Eri già a questo tavolo?</h2>
     <div class="riprendi-posti">${posti.map((p) => `<button type="button" class="riprendi-posto" data-act="riprendi" data-id="${p.id}" data-k="r${p.id}">${persona({ nome: p.nome, colore: p.colore, animale: p.animale, assente: true })}</button>`).join('')}</div>
     <form class="riprendi-codice" data-form="codice-posto" novalidate><label class="campo"><span>Codice del posto</span>
       <input name="codice" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label>
@@ -396,10 +396,10 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '', attesa = false } 
   return `<div class="salotto pagina-attesa">${bars}
     ${g ? insegna(g, '', { h: 'p' }) : ''}
     <div class="centro-modulo"><h1 class="titolo-schermo">Partita in corso</h1>
-      <p class="nota con-segni">${ICON.clessidra}<span>Entri alla prossima partita. Tieni aperta questa pagina.</span></p>
+      <p class="nota con-segni">${ICON.clessidra}<span>Entrerai alla prossima partita. Tieni aperta questa pagina.</span></p>
       ${riprendiHTML(st, postiDaRiprendere(st), attesa)}
       ${nome ? `<p class="nota chi-sei"><span class="chi-sei-parola">Entri come</span>${persona({ nome, colore: st.table.members.length + 1, io: true })}<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button></p>` : `<form class="modulo-nome" data-form="nome" novalidate><label class="campo"><span>Intanto scrivi il tuo nome</span>
-        <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" required></label><button class="bt" type="submit">${ICON.entra}<span>Aspetto qui</span></button><p class="errore" role="alert" hidden></p></form>`}
+        <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" required></label><button class="bt" type="submit">${ICON.entra}<span>Aspetta qui</span></button><p class="errore" role="alert" hidden></p></form>`}
       ${g ? `<button class="bt vetro" type="button" data-act="regole" aria-label="Regole di ${g.name}">${ICON.regole}<span>Regole</span></button>` : ''}
       <a class="btn testo" href="#/">Torna all’inizio</a></div></div>`;
 }
@@ -408,7 +408,7 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '', attesa = false } 
 export function aspettaHTML(r, st, g, { bars = '' } = {}){
   return `<div class="salotto pagina-attesa">${bars}${testa(r, g, false)}
     <section class="ovale" aria-label="Al tavolo: ${st.table.members.length}">${pedineHTML(st, { posti: Math.min(st.table.members.length, 8) })}</section>
-    <p class="stato" role="status">${ICON.clessidra}<span>Entri alla prossima partita.</span></p>
+    <p class="stato" role="status">${ICON.clessidra}<span>Entrerai alla prossima partita.</span></p>
     ${g ? `<div class="tondi">${tondo('regole', 'regole', 'Regole')}</div>` : ''}</div>`;
 }
 

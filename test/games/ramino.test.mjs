@@ -210,7 +210,7 @@ test('ramino: con l’apertura a 50 la carta del pozzo si prende solo per usarla
   // un 3 di quadri non serve per aprire: niente pozzo
   s = rigged({ seats: 2, options: { apertura: 50 }, phase: 'pesca', pozzo: ['Q3#2'], opened: [false, true], melds, hands: [hand, ['H2#2']] });
   assert.ok(!can(s, 0, { type: 'pesca', da: 'pozzo' }));
-  assert.equal(game.view(s, 0).vincolo, 'Lo scarto si prende solo se apri subito con quello.');
+  assert.equal(game.view(s, 0).vincolo, 'Puoi prendere lo scarto solo se lo usi subito per aprire.');
   // ha aperto: il 10 di quadri si attacca, quindi si prende e si deve attaccare subito
   s = rigged({ seats: 2, options: { apertura: 50 }, phase: 'pesca', pozzo: ['Q10#2'], opened: [true, true], melds, hands: [hand, ['H2#2']] });
   s = act(s, 0, { type: 'pesca', da: 'pozzo' });

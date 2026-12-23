@@ -1,6 +1,6 @@
 ﻿id,dove,tipo,testo,nuovo,note
 35-prova-solitario#662c435c,Giro di prova · Solitario,frase,Ci sono 7 colonne. In ognuna solo l’ultima carta è scoperta.,,
-35-prova-solitario#9a961d9a,Giro di prova · Solitario,frase,Tocca {1}: va su {2}. Vale uno in meno ed è dell’altro colore.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(cimaDi(st, a.da)) · {2} = la(cimaDi(st, a.a))"
+35-prova-solitario#80faaff3,Giro di prova · Solitario,frase,"Tocca {1}: va su {2}, perché vale uno in meno ed è dell’altro colore.",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = la(cimaDi(st, a.da)) · {2} = la(cimaDi(st, a.a))"
 35-prova-solitario#65b321dd,Giro di prova · Solitario,frase,Scopri la carta coperta rimasta in cima alla colonna. Poi gira una carta dal tallone.,,
 35-prova-solitario#18380c97,Giro di prova · Solitario,frase,Puoi giocare solo la carta in cima al pozzo. Le basi cominciano dagli assi e salgono fino ai re.,,
 35-prova-solitario#335ab663,Giro di prova · Solitario,frase,In una colonna vuota puoi mettere solo un re. Il solitario riesce quando tutte le 52 carte sono sulle basi.,,

@@ -1,10 +1,10 @@
 ﻿id,dove,tipo,testo,nuovo,note
 10-gioco-burraco#9c085877,Burraco · regole del motore,frase,Per chiudere serve almeno un burraco.,,compare 2 volte
-10-gioco-burraco#9a22de68,Burraco · regole del motore,frase,Nel primo giro non si chiude.,,compare 2 volte
-10-gioco-burraco#e8eb682c,Burraco · regole del motore,frase,Non si chiude scartando una matta.,,compare 2 volte
+10-gioco-burraco#dffa9b23,Burraco · regole del motore,frase,Non si può chiudere nel primo giro.,,compare 2 volte
+10-gioco-burraco#9452ea0c,Burraco · regole del motore,frase,Non si può chiudere scartando una matta.,,compare 2 volte
 10-gioco-burraco#ac9be0af,Burraco · regole del motore,frase,Per chiudere devi tenere una carta da scartare.,,compare 2 volte
 10-gioco-burraco#771c8794,Burraco · regole del motore,frase,Non puoi scartare la carta appena presa dagli scarti.,,compare 3 volte
-10-gioco-burraco#7b6c41dd,Burraco · regole del motore,frase,Per un giro ognuno ha preso la carta scartata: ora peschi dal mazzo.,,compare 2 volte
+10-gioco-burraco#ea13eb1c,Burraco · regole del motore,frase,Per un giro tutti hanno preso la carta scartata: ora devi pescare dal mazzo.,,compare 2 volte
 10-gioco-burraco#d5b472f4,Burraco · regole del motore,nome,Burraco,,
 10-gioco-burraco#c0df26b8,Burraco · scelte prima del via,opzione (domanda),Si gioca fino a,,domanda breve
 10-gioco-burraco#1d412a40,Burraco · scelte prima del via,opzione (scelta),505 punti,,
@@ -18,7 +18,7 @@
 10-gioco-burraco#f7dae296,Burraco · scelte prima del via,opzione (scelta),"Pulito 200, semipulito 150, sporco 100",,
 10-gioco-burraco#e95b9e08,Burraco · scelte prima del via,opzione (scelta),Anche super burraco 250 e burraco reale 300,,
 10-gioco-burraco#ec05be11,Burraco · scelte prima del via,opzione (spiegazione),"Il burraco pulito è senza matte, quello sporco ha una matta. Il semipulito ha la matta, ma anche almeno 7 carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.",,
-10-gioco-burraco#908b219a,Burraco · scelte prima del via,opzione (domanda),Se per un giro nessuno pesca,,domanda breve
+10-gioco-burraco#0f9e8cfb,Burraco · scelte prima del via,opzione (domanda),Che cosa succede se per un giro nessuno pesca?,,domanda breve
 10-gioco-burraco#2b9504f7,Burraco · scelte prima del via,opzione (scelta),Il prossimo pesca dal mazzo,,
 10-gioco-burraco#26616f8b,Burraco · scelte prima del via,opzione (scelta),La mano finisce,,
 10-gioco-burraco#87922e73,Burraco · scelte prima del via,opzione (spiegazione),"Succede quando ognuno, a turno, prende l’unica carta degli scarti e ne scarta un’altra, senza calare né attaccare. Con «Il prossimo pesca dal mazzo» la mano va avanti.",,
@@ -28,7 +28,7 @@
 10-gioco-burraco#df4d8192,Burraco · regole del motore,errore,Non ci sono scarti da prendere.,,
 10-gioco-burraco#9afdab93,Burraco · regole del motore,errore,Prima pesca una carta o prendi gli scarti.,,
 10-gioco-burraco#c5399427,Burraco · regole del motore,errore,Non hai in mano tutte queste carte.,,compare 2 volte
-10-gioco-burraco#168da40b,Burraco · regole del motore,errore,"Non vale. Servono almeno 3 carte di fila dello stesso seme o 3 dello stesso valore, con una matta al massimo.",,
+10-gioco-burraco#8d0fff69,Burraco · regole del motore,errore,"Questa combinazione non è valida. Servono almeno 3 carte di fila dello stesso seme o 3 dello stesso valore, con al massimo una matta.",,
 10-gioco-burraco#f5520afc,Burraco · regole del motore,errore,C’è già un tris di questo valore: attacca le carte a quello.,,
 10-gioco-burraco#e54c72fd,Burraco · regole del motore,errore,Così non ti resta una carta da scartare.,,compare 2 volte
 10-gioco-burraco#4b5e3a86,Burraco · regole del motore,errore,Puoi attaccare carte solo ai tuoi giochi o a quelli del compagno.,,
@@ -44,7 +44,7 @@
 10-gioco-burraco#b050c567,Burraco · partita,etichetta,Burraco reale,,
 10-gioco-burraco#35b4a548,Burraco · partita,frase,Per chiudere serve un burraco,,
 10-gioco-burraco#22f473f6,Burraco · partita,frase,Primo giro: non si chiude,,
-10-gioco-burraco#34ee9888,Burraco · partita,frase,La matta non chiude,,
+10-gioco-burraco#719c9777,Burraco · partita,frase,Non si chiude con la matta,,
 10-gioco-burraco#2e3e7cb0,Burraco · partita,frase,Tieni una carta da scartare,,
 10-gioco-burraco#ffc1dc83,Burraco · partita,frase,Non scartare la carta presa,,
 10-gioco-burraco#a3750d12,Burraco · partita,frase,Ora peschi dal mazzo,,
@@ -73,7 +73,7 @@
 10-gioco-burraco#b702e6f8,Burraco · partita,frase,{1} ha chiuso.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, s.closer))"
 10-gioco-burraco#0df956b4,Burraco · partita,frase,Il mazzo è finito: nessuno ha chiuso.,,
 10-gioco-burraco#e0c78630,Burraco · partita,frase,"Per un giro intero nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Per questo la mano è finita.",,
-10-gioco-burraco#74ec83fd,Burraco · partita,frase,I primi sono pari: si gioca un’altra mano.,,
+10-gioco-burraco#e1daae39,Burraco · partita,frase,I primi sono a pari punti: si gioca un’altra mano.,,
 10-gioco-burraco#ec6369d3,Burraco · partita,titolo,Mazzo finito,,titolo: al massimo 3 parole
 10-gioco-burraco#524eb95a,Burraco · partita,titolo,Nessuno ha pescato,,titolo: al massimo 3 parole | compare 2 volte
 10-gioco-burraco#59b981fa,Burraco · partita,etichetta,per un giro,,
@@ -123,7 +123,7 @@
 10-gioco-burraco#ffcc1fd7,Burraco · partita,etichetta,Fai,,
 10-gioco-burraco#c486884e,Burraco · partita,etichetta,Mano finita,,
 10-gioco-burraco#d3fb434e,Burraco · partita,pulsante,Dai le carte,,pulsante: al massimo 2 parole
-10-gioco-burraco#a548556b,Burraco · partita,etichetta,Lo vedi dopo {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, partner))"
+10-gioco-burraco#6884feaf,Burraco · partita,frase,Lo vedrai dopo il turno di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, partner))"
 10-gioco-burraco#55acb31c,Burraco · partita,etichetta,Cala o attacca,,
 10-gioco-burraco#7d7f3075,Burraco · partita,etichetta,Puoi calare,,
 10-gioco-burraco#387af214,Burraco · partita,etichetta,Attacca o scarta,,
@@ -142,7 +142,7 @@
 10-gioco-burraco#c94ffa32,Burraco · partita,voce per lettore di schermo,Abbassa le {1} carte alzate,,"Lascia {1}: il programma ci mette un valore. {1} = cards.length | si sente, non si vede: parole intere, niente sigle"
 10-gioco-burraco#c81b424a,Burraco · partita,etichetta,Abbassa,,
 10-gioco-burraco#4f15dd78,Burraco · partita,etichetta,{1} in mano,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.handCounts[me], 'carta', 'carte')"
-10-gioco-burraco#d052f6b1,Burraco · partita,titolo,Pari,,titolo: al massimo 3 parole
+10-gioco-burraco#0521714f,Burraco · partita,titolo,Parità,,titolo: al massimo 3 parole
 10-gioco-burraco#3d07f021,Burraco · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
 10-gioco-burraco#4cd5624d,Burraco · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-burraco#f499e33c,Burraco · partita,titolo,Avete perso,,titolo: al massimo 3 parole

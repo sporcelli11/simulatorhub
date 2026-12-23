@@ -86,9 +86,9 @@ for (const id of Object.keys(SEATS)){
     assert.ok(m.status().over, 'la partita finisce');
     const capo = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 0, 'fine'), UI[id], null);
     assert.match(capo, /<div class="tel-fine-corpo fine">/);
-    assert.match(capo, /<div class="tel-fine-piede"><button class="btn ancora-una" type="button" data-act="ancora"><svg[^]*?<\/svg>Ancora una<\/button><button class="btn chiaro" type="button" data-act="cambia-gioco"><svg[^]*?<\/svg>Cambia gioco<\/button><\/div>/);
+    assert.match(capo, /<div class="tel-fine-piede"><button class="btn ancora-una" type="button" data-act="ancora"><svg[^]*?<\/svg>Un’altra partita<\/button><button class="btn chiaro" type="button" data-act="cambia-gioco"><svg[^]*?<\/svg>Cambia gioco<\/button><\/div>/);
     const ospite = phoneGameHTML({ code: 'ABCDE' }, stateFor(id, m, 1, 'fine'), UI[id], null);
-    assert.match(ospite, /data-act="reazione" data-r="ancora"><svg[^]*?<\/svg>Ancora una\?<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci<\/button>/, 'G14: chi non decide chiede «Ancora una?» al tavolo');
+    assert.match(ospite, /data-act="reazione" data-r="ancora"><svg[^]*?<\/svg>Un’altra partita\?<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci<\/button>/, 'G14: chi non decide chiede «Un’altra partita?» al tavolo');
     // chi decide: la corona, «Decide», la pedina e il nome del capotavola scritti; al lettore di schermo la frase intera
     assert.match(ospite, /class="tel-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span aria-hidden="true">Decide<\/span><span class="pedina avatar g1" aria-hidden="true">A<\/span><span aria-hidden="true">Anna<\/span><span class="solo-voce">Anna decide se continuare a giocare\.<\/span><\/p>/, 'chi decide: la corona e il nome del capotavola');
     assert.doesNotMatch(ospite, /data-act="ancora"/);
@@ -100,11 +100,11 @@ for (const id of Object.keys(SEATS)){
     const html = phoneGameHTML({ code: 'ABCDE' }, senzaPosto(m, 'partita'), UI[id], null);
     assert.match(html, /<section class="tel-tavolo"/);
     assert.doesNotMatch(html, /data-play=/, 'nessuna carta da toccare');
-    assert.match(html, /class="momento"[^>]*>.*Guardi la partita/);
+    assert.match(html, /class="momento"[^>]*>.*Stai guardando la partita/);
     const end = play(id);
     const fin = phoneGameHTML({ code: 'ABCDE' }, senzaPosto(end, 'fine'), UI[id], null);
-    assert.match(fin, /data-r="ancora"><svg[^]*?<\/svg>Ancora una\?<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci/);
-    assert.match(fin, /Entri alla prossima mano./);
+    assert.match(fin, /data-r="ancora"><svg[^]*?<\/svg>Un’altra partita\?<\/button><button class="btn chiaro" type="button" data-act="esci"><svg[^]*?<\/svg>Esci/);
+    assert.match(fin, /Entrerai alla prossima mano./);
   });
 
   test(`${id}: la TV disegna il tavolo e la fine, mai una mano`, () => {
@@ -125,7 +125,7 @@ for (const id of Object.keys(SEATS)){
     const fin = tvScreen({ code: 'ABCDE' }, stateFor(id, end, null, 'fine'), UI[id]).html;
     assert.match(fin, /class="tv-fine( fascia)?"/);
     // chi decide se si gioca ancora: la corona, le parole, la sua pedina e il nome
-    assert.match(fin, /class="tv-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>Ancora\? Decide<\/span><span class="pedina avatar g\d" aria-hidden="true">[^<]+<\/span><b>[^<]+<\/b><\/p>/);
+    assert.match(fin, /class="tv-fine-nota"><svg[^>]*data-ico="corona"[^]*?<\/svg><span>Un’altra partita\? Decide<\/span><span class="pedina avatar g\d" aria-hidden="true">[^<]+<\/span><b>[^<]+<\/b><\/p>/);
     // con i dettagli: due colonne, i dettagli aperti tutti a destra (la TV non si scorre)
     const fine = fin.slice(fin.indexOf('class="tv-fine'));
     if (fine.startsWith('class="tv-fine fascia"')){
@@ -214,8 +214,8 @@ test('sette e mezzo: «Chiudi la partita» apre la conferma, solo «Chiudi» man
   assert.match(ui.hand(st, null), /data-act="chiudi" aria-label="Chiudi la partita">Chiudi</);
   assert.deepEqual(ui.act(st, 'chiudi', null), { sel: 'chiudi' }, 'il primo tocco apre la conferma, nessuna mossa');
   const conferma = phoneGameHTML({ code: 'ABCDE' }, st, ui, 'chiudi');
-  assert.match(conferma, /class="momento tocca"[^>]*><span[^>]*>Chiudi la partita per tutti\?<\/span>/);
-  assert.match(conferma, /<div class="barra-azioni"><button class="btn sm-btn-chiudi-si" type="button" data-act="chiudi">Chiudi<\/button><button class="btn chiaro sm-btn-chiudi-no" type="button" data-act="chiudi-no">Continua<\/button><\/div>/);
+  assert.match(conferma, /class="momento tocca"[^>]*><span[^>]*>Vuoi chiudere la partita per tutti\?<\/span>/);
+  assert.match(conferma, /<div class="barra-azioni"><button class="btn sm-btn-chiudi-si" type="button" data-act="chiudi">Chiudi<\/button><button class="btn chiaro sm-btn-chiudi-no" type="button" data-act="chiudi-no">Continua a giocare<\/button><\/div>/);
   assert.doesNotMatch(conferma, /data-act="avanti"/, 'con la conferma aperta non c’è altro da toccare');
   assert.deepEqual(ui.act(st, 'chiudi-no', 'chiudi'), { sel: null }, '«Continua» chiude la conferma');
   assert.deepEqual(ui.act(st, 'chiudi', 'chiudi'), { action: { type: 'chiudi' }, sel: null }, '«Chiudi» manda la mossa');
@@ -332,9 +332,9 @@ test('S28: la riga del risultato con i punti quando le righe sono due', async ()
   assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Avete perso</h2><ol class="fine-punti"><li class="vince"><span>Loro</span>${valoreFine(89)}</li><li class="mio"><span>Noi</span>${valoreFine(31)}</li></ol>`),
     { titolo: 'Avete perso', punti: `<p class="fine-segna">${ico}<b>31</b> a <b>89</b> punti</p>` }, 'sotto il nastro i tuoi punti e i loro, con l\'icona e la parola');
   assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Hai vinto</h2><ol class="fine-punti"><li class="vince mio"><span>Anna</span>${valoreFine(3, { ico: 'vita' })}</li><li><span>Bruno</span><b>fuori</b></li></ol>`), { titolo: 'Hai vinto', punti: '' });
-  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Patta: 60 pari</h2><ol class="fine-punti"><li class="mio">${valoreFine(60)}</li><li>${valoreFine(60)}</li></ol>`), { titolo: 'Patta: 60 pari', punti: '' }, 'il titolo dice già i numeri');
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Parità: 60 punti a testa</h2><ol class="fine-punti"><li class="mio">${valoreFine(60)}</li><li>${valoreFine(60)}</li></ol>`), { titolo: 'Parità: 60 punti a testa', punti: '' }, 'il titolo dice già i numeri');
   // Briscola in 3: i primi pari sotto 60, il titolo dice già i punti e la riga resta quella
-  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Patta: 50 pari</h2><ol class="fine-punti"><li>${valoreFine(50)}</li><li>${valoreFine(50)}</li><li class="mio">${valoreFine(20)}</li></ol>`), { titolo: 'Patta: 50 pari', punti: '' }, 'in 3 il titolo dice già i punti dei primi');
+  assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Parità: 50 punti a testa</h2><ol class="fine-punti"><li>${valoreFine(50)}</li><li>${valoreFine(50)}</li><li class="mio">${valoreFine(20)}</li></ol>`), { titolo: 'Parità: 50 punti a testa', punti: '' }, 'in 3 il titolo dice già i punti dei primi');
   assert.deepEqual(rigaRisultato(`<h2 class="fine-titolo">Vince Bruno</h2><ol class="fine-punti"><li class="vince">${valoreFine(9)}</li><li class="mio">${valoreFine(5)}</li><li>${valoreFine(2)}</li></ol>`), { titolo: 'Vince Bruno', punti: '' }, 'tre righe: solo il titolo');
 });
 
@@ -360,7 +360,7 @@ test('46: i contatori dei posti ci sono sempre, anche a 0, con la parola; mai «
 test('piede della fine: capotavola e ospite', () => {
   assert.match(finePiede({ me: { capo: true } }), /data-act="ancora".*data-act="cambia-gioco"/);
   assert.match(finePiede({ me: { capo: false }, table: {} }), /data-r="ancora".*data-act="esci"/);
-  assert.doesNotMatch(finePiede({ me: { capo: false }, table: { reazioni: false } }), /data-r="ancora"/, 'con le reazioni spente niente «Ancora una?»');
+  assert.doesNotMatch(finePiede({ me: { capo: false }, table: { reazioni: false } }), /data-r="ancora"/, 'con le reazioni spente niente «Un’altra partita?»');
 });
 
 test('10 §2: le mani lunghe di Burraco e Scala 40 stanno in due file al massimo (poi scorrono di lato)', async () => {

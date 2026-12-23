@@ -317,7 +317,7 @@ try {
   assert.ok((await tv.$$eval('.fine-punti .fine-valore', (els) => els.map((e) => e.textContent.trim()))).every((t) => /(^|\s)\d+ smazzat[ae]$/.test(t)), 'accanto al numero la parola «smazzate»');
   await shot(tv, '08-fine-tv'); await anna.waitForSelector('.tel-fine'); await shot(anna, '09-fine-telefono');
   // chi aspetta entra al tavolo già alla fine, senza posto: «Entri alla prossima partita.»
-  await carla.waitForFunction(() => /Entri alla prossima partita./.test(document.body.textContent), null, { timeout: 3000 });
+  await carla.waitForFunction(() => /Entrerai alla prossima partita./.test(document.body.textContent), null, { timeout: 3000 });
   await shot(carla, '09b-aspetta-di-sedersi');
 
   step('rientro: Bruno ricarica la pagina e ritrova il suo posto');
@@ -361,7 +361,7 @@ try {
   console.log(`  Bruno capotavola in ${Date.now() - t4} ms`);
   assert.ok(!(await anna.textContent('.inizio')).includes(code), 'il tavolo lasciato non si propone più');
 
-  step('«A distanza» è il link dell\'invito: dal posto vuoto «Invita» apre il foglio (QR e codice, «Manda il link»); la volta dopo «Ultima volta»');
+  step('«A distanza» è il link dell\'invito: dal posto vuoto «Invita» apre il foglio (QR e codice, «Invia il link»); la volta dopo «Ultima volta»');
   {
     const lontano = await page({ ...devices['Pixel 7'] }, 'lontano');
     await lontano.goto(`${srv.url}/#/gioca`); await lontano.waitForSelector('.catalogo .scaffale');
@@ -369,7 +369,7 @@ try {
     await lontano.fill('input[name="name"]', 'Zia'); await lontano.click('[data-form="nome"] button[type="submit"]');
     await lontano.click('.salotto .posto-riga.libero [data-act="invita"] >> nth=0');
     await lontano.waitForSelector('#foglio-invita[open] .invita-qr');
-    assert.match(await lontano.textContent('#foglio-invita'), /Chi è qui[\s\S]*Chi è lontano[\s\S]*Manda il link/);
+    assert.match(await lontano.textContent('#foglio-invita'), /Per chi è qui[\s\S]*Per chi è lontano[\s\S]*Invia il link/);
     await shot(lontano, '12c-invita');
     await lontano.keyboard.press('Escape');
     await lontano.goto(`${srv.url}/#/gioca`); await lontano.click('.catalogo [data-apri="scopa"]');
@@ -389,7 +389,7 @@ try {
   await solo.keyboard.press('Escape'); await solo.waitForFunction(() => !document.querySelector('dialog[open]'));
   await solo.click('.catalogo [data-apri="mercante-in-rete"]');
   assert.equal(await solo.locator('#foglio-modi button[data-modo="computer"]').isDisabled(), true, 'Mercante in fiera: contro il computer spento');
-  assert.match(await solo.textContent('#foglio-modi button[data-modo="computer"]'), /Da 3 persone/);
+  assert.match(await solo.textContent('#foglio-modi button[data-modo="computer"]'), /Almeno 3 persone/);
   await solo.keyboard.press('Escape'); await solo.waitForFunction(() => !document.querySelector('dialog[open]'));
   await giocaA(solo, 'briscola', 'computer');
   await solo.fill('input[name="name"]', 'Dario'); await solo.click('[data-form="nome"] button[type="submit"]');
@@ -401,7 +401,7 @@ try {
   await solo.click('#foglio-computer [data-act="bot-livello"][data-val="bravo"]');
   await solo.waitForSelector('#foglio-computer [data-val="bravo"][aria-checked="true"]');
   await solo.click('#foglio-computer form[method="dialog"] button'); await solo.waitForFunction(() => !document.querySelector('dialog[open]'));
-  assert.equal((await solo.textContent('.salotto .chip-livello')).trim(), 'Bravo');
+  assert.equal((await solo.textContent('.salotto .chip-livello')).trim(), 'Esperto');
   await shot(solo, '13c-tavolo-computer');
   const t3 = Date.now();
   await solo.click('.salotto [data-act="via"]');
@@ -424,7 +424,7 @@ try {
   // la rotta di prima (#/gioco/<id>/computer, per i link) apre il tavolo contro il computer
   const nuovaPartita = async () => {
     await solo.evaluate(() => { location.hash = '#/gioco/briscola/computer'; }); await solo.waitForSelector('.salotto [data-act="via"]:not([disabled])');
-    assert.equal((await solo.textContent('.salotto .chip-livello')).trim(), 'Bravo', 'il livello dell\'ultima volta');
+    assert.equal((await solo.textContent('.salotto .chip-livello')).trim(), 'Esperto', 'il livello dell\'ultima volta');
     await solo.click('.salotto [data-act="via"]'); await solo.waitForSelector('.tel-mano [data-play]', { timeout: 5000 });
   };
   // nella partita di prima, giocata a tocchi veloci, la mano può essere già comparsa o no (700 ms senza gesti):
@@ -645,14 +645,14 @@ try {
   assert.notEqual(codicePapa, codiceMamma, 'un codice per posto');
   assert.ok(!new RegExp(`(^|\\D)${codicePapa}(\\D|$)`).test(await tvQuattro.textContent('body')), 'il codice non è sulla TV');
 
-  step('Papà chiude il telefono e ne apre un altro: «Eri seduto qui?», Mamma conferma, il telefono nuovo gioca (backlog 11)');
+  step('Papà chiude il telefono e ne apre un altro: «Eri già a questo tavolo?», Mamma conferma, il telefono nuovo gioca (backlog 11)');
   await papa.context().close();
   await tvQuattro.waitForFunction(() => /Papà\s*Scollegato/.test(document.querySelector('.tv-tavolo')?.textContent || ''), null, { timeout: 5000 });
   const papa2 = await page({ ...devices['iPhone 13'] }, 'papa-nuovo');
   // un telefono prestato: il nome ricordato è quello di chi lo presta, Luca
   await papa2.goto(srv.url); await papa2.evaluate(() => localStorage.setItem('desco.nome', 'Luca'));
   await papa2.goto(`${srv.url}/#/t/${quattro}`); await papa2.waitForSelector('.riprendi');
-  assert.equal((await papa2.textContent('.riprendi-titolo')).trim(), 'Eri seduto qui?');
+  assert.equal((await papa2.textContent('.riprendi-titolo')).trim(), 'Eri già a questo tavolo?');
   assert.deepEqual(await testi(papa2, '.riprendi [data-act="riprendi"] .persona-nome'), ['Papà'], 'solo il posto scollegato, non i computer né Mamma');
   assert.equal(await papa2.getAttribute('.riprendi-codice input[name="codice"]', 'inputmode'), 'numeric');
   assert.ok(!new RegExp(`(^|\\D)${codicePapa}(\\D|$)`).test(await papa2.textContent('body')), 'il codice non si legge sul telefono nuovo');
@@ -661,8 +661,8 @@ try {
   await papa2.waitForSelector('.riprendi [data-stato="attesa"]');
   assert.match(await papa2.textContent('.riprendi [role="status"]'), /In attesa\s*Decide Mamma/);
   await mamma.waitForSelector('#conferma[open]', { timeout: 5000 });
-  assert.equal((await mamma.textContent('#conferma-titolo')).trim(), 'Passi il posto di Papà al telefono nuovo?');
-  assert.match(await mamma.textContent('#conferma'), /Sul telefono nuovo c’è scritto Luca\.\s*Le carte di Papà passano al telefono nuovo\. Da quello vecchio non entri più al tavolo\./);
+  assert.equal((await mamma.textContent('#conferma-titolo')).trim(), 'Vuoi passare il posto di Papà al telefono nuovo?');
+  assert.match(await mamma.textContent('#conferma'), /Sul telefono nuovo c’è scritto Luca\.\s*Le carte di Papà passano al telefono nuovo\. Con quello vecchio non potrai più entrare al tavolo\./);
   assert.deepEqual(await testi(mamma, '#conferma button'), ['Passa il posto', 'Annulla'], 'il pulsante con il verbo della domanda');
   await shot(papa2, '16g-in-attesa'); await shot(mamma, '16h-conferma-capotavola');
   await mamma.click('#conferma [data-act="conferma-si"]');

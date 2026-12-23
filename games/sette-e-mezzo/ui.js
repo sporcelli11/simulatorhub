@@ -181,7 +181,7 @@ const scenaBancoSballa = (st) => {
  *  telefono del banco «Tocca a te». */
 function toccaBanco(st){
   const v = st.view;
-  if (st.me?.seat != null && st.me.seat === v.banco) return `${tocca(st, v.banco)} <small>carta o sta</small>`;
+  if (st.me?.seat != null && st.me.seat === v.banco) return `${tocca(st, v.banco)} <small>chiede carta o sta</small>`;
   const p = chiDi(st, v.banco);
   const frase = chiFa(p, { testo: `Tocca al banco${p.bot ? soloVoce(', computer') : ''}`, anello: 'turno' });
   return `${frase}${p.assente ? segniPosto(st, v.banco) : ''} <small>${esc(p.nome)}</small>`;
@@ -202,7 +202,7 @@ function moment(st){
     return chiFa(p, { testo: banco ? 'Il banco chiede carta' : `${esc(p.nome)} chiede carta`, anello: 'turno' });
   }
   if (v.phase === 'puntate') return `Si scelgono i gettoni <small>${v.waiting.length === 1 ? 'Manca' : 'Mancano'} ${persone(st, v.waiting)}</small>`;
-  if (v.phase === 'giro') return `${tocca(st, v.turn)} <small>carta o sta</small>`;
+  if (v.phase === 'giro') return `${tocca(st, v.turn)} <small>chiede carta o sta</small>`;
   if (v.phase === 'banco') return toccaBanco(st);
   if (v.phase === 'riepilogo'){
     const tutti = v.order.every((p) => v.summary.esiti[p] === 'sballato'), x = passaA(v);
@@ -278,7 +278,7 @@ export default {
       if (!p.in) return targhetta(STATE.fuori[0], { tono: STATE.fuori[1] });
       if (st.raccolta) return '';
       if (p.state === 'sballato') return puntiGrandi(v, seat) + segno(st, seat, (sum || v).deltas[seat]);
-      if (sum) return puntiGrandi(v, seat) + (sum.esiti[seat] === 'pari' ? unaVolta(targhetta('Pari'), `sm-d-${v.hand}-${seat}`, { classe: 'sm-appare' }) : segno(st, seat, sum.deltas[seat]));
+      if (sum) return puntiGrandi(v, seat) + (sum.esiti[seat] === 'pari' ? unaVolta(targhetta('Parità'), `sm-d-${v.hand}-${seat}`, { classe: 'sm-appare' }) : segno(st, seat, sum.deltas[seat]));
       if (p.state === 'settemezzo') return puntiGrandi(v, seat) + (p.reale ? targhetta('Reale', { tono: 'ok' }) : '');
       return (STATE[p.state] ? targhetta(STATE[p.state][0], { tono: STATE[p.state][1] }) : '') + (turno || p.mattaAperta ? scoperti(p) : '');
     };
@@ -384,17 +384,17 @@ export default {
       extra ||= coro(st, seat);
     } else if (v.phase === 'riepilogo' && sel === 'chiudi' && can('chiudi')){
       // B10: chiudere finisce la partita per tutti, quindi si chiede conferma; il secondo «Chiudi» manda la mossa
-      go = true; hint = 'Chiudi la partita per tutti?';
+      go = true; hint = 'Vuoi chiudere la partita per tutti?';
       btns.push('<button class="btn sm-btn-chiudi-si" type="button" data-act="chiudi">Chiudi</button>',
-        '<button class="btn chiaro sm-btn-chiudi-no" type="button" data-act="chiudi-no">Continua</button>');
+        '<button class="btn chiaro sm-btn-chiudi-no" type="button" data-act="chiudi-no">Continua a giocare</button>');
     } else if (v.phase === 'riepilogo'){
       // la resa dei conti sul tuo telefono: prima com'è andata al banco, poi, quando sul tavolo tocca a te, com'è andata a
       // te. La mano nuova parte da sola: da premere resta solo «Chiudi», per chi può
       const d = v.summary.deltas[seat], out = v.summary.esiti[seat], t = tempi(st), subito = out === 'sballato';
-      const poi = banco ? (d > 0 ? `Prendi ${chipsText(d)}` : d < 0 ? `Dai ${chipsText(-d)}` : 'Pari')
-        : { doppio: 'Il reale vale doppio', vince: 'Hai vinto', pari: 'Pari con il banco', sballato: 'Hai sballato' }[out] || 'Vince il banco';
+      const poi = banco ? (d > 0 ? `Prendi ${chipsText(d)}` : d < 0 ? `Dai ${chipsText(-d)}` : 'Parità')
+        : { doppio: 'Il reale vale doppio', vince: 'Hai vinto', pari: 'Parità con il banco', sballato: 'Hai sballato' }[out] || 'Vince il banco';
       const x = passaA(v);
-      const sotto = [v.summary.saltato && 'banco senza gettoni', v.last ? 'poi la classifica' : x === seat ? 'il banco passa a te' : x != null ? `il banco passa ${esc(aNome(nameOf(st, x)))}` : 'tra poco la mano nuova'].filter(Boolean).join(' · ');
+      const sotto = [v.summary.saltato && 'banco senza gettoni', v.last ? 'poi la classifica' : x === seat ? 'il banco passa a te' : x != null ? `il banco passa ${esc(aNome(nameOf(st, x)))}` : 'tra poco comincia la prossima mano'].filter(Boolean).join(' · ');
       const finale = `${frase(poi)} <small>${sotto}</small>`;
       hint = subito ? finale : `<span class="sm-tempi" style="--sm-r:${inMs(banco ? t.fine : t.di(seat))}">${unaVolta(frase(banco ? `Hai ${pointsText(p.total)}` : fineBanco(v)), `sm-t1-${v.hand}`, { classe: 'sm-prima' })}${unaVolta(finale, `sm-t2-${v.hand}`, { classe: 'sm-poi' })}</span>`;
       const gett = d ? `<span class="sm-lato" style="--sm-r:${inMs(subito ? 0 : banco ? t.fine : t.di(seat))}"><span>Gettoni</span>${segno(st, seat, d)}</span>` : '';
@@ -437,7 +437,7 @@ export default {
 
   result(st){
     const r = st.status.result, me = st.me?.seat;
-    const title = r.draw ? `Pari in testa: ${names(st, r.winners)}` : (me == null ? `Vince ${esc(nameOf(st, r.winners[0]))}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`));
+    const title = r.draw ? `Parità in testa: ${names(st, r.winners)}` : (me == null ? `Vince ${esc(nameOf(st, r.winners[0]))}` : (r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`));
     // i gettoni con l'icona e la parola (09 §2.3, 14 §1); per chi legge con la voce, la riga dice «Anna: 12 gettoni»
     return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><p class="sm-fine-nota">${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`, { parola: r.hands === 1 ? 'mano' : 'mani', piccola: true })}</p>
       <ol class="fine-punti${colonneFine(r.ranking.length)}">${r.ranking.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${voceChi(st, [s])}: ${chipsText(r.chips[s])}"><span class="fine-chi">${chiRiga(st, [s])}</span>${valoreFine(r.chips[s], { ico: 'gettone' })}</li>`).join('')}</ol>`;
