@@ -3369,4 +3369,5 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - Immagini dei profili social (23/12, ramo claude/project-thread-afzvbn). Sergio ha bocciato la copertina Facebook del 20/12
   («da rifare in base alla identity di oggi, soprattutto a tema natalizio») e poi ha chiesto immagini nuove per tutti i social.
   Tre stili completi (slitta, panettone, Tombola) in `/mnt/project-files/social/natale-23-12/`, strumenti in
-  `tools/campagna/nativo/profili/`. In attesa della sua scelta. Non provati sulle pagine vere di Facebook, YouTube e Instagram.
+  `tools/campagna/nativo/profili/`. Sergio ha scelto
+  «Dopo il panettone» (23/12): file pronti in `scelto-panettone/`. Non provati sulle pagine vere di Facebook, YouTube e Instagram.
