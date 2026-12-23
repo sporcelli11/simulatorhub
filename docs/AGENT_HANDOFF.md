@@ -3366,3 +3366,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. Termini: con il sì
   di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
   chi ha un account li riaccetta.
+- **23/12/2026 · piano della pubblicità** (agente adv-23-12): Sergio dà un tetto di 80 euro. Piano in `docs/campagna/adv-prova-80-euro.md`:
+  un Reel solo (R9) su Instagram verso `/scopa`, dal 28/12 al 6/1 in due parti, con regole di stop. Prima serve la prova di Sergio con TV
+  e telefoni. Niente speso, niente pubblicato, nessun codice cambiato. Le pagine ufficiali di Meta e TikTok non si aprono da qui.

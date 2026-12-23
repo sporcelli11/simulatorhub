@@ -18,6 +18,7 @@ questa campagna. Strategia, piano ridotto e regola dei crediti sono decisioni di
 | [`pagina/index.html`](pagina/index.html) | La pagina completa, con le schermate vere: audit delle funzioni, pain point, classifica, idee, storyboard, prompt, costi. Si apre nel browser (scaricare la cartella `pagina/` intera). La copia privata https://claude.ai/artifact/RsPM7TgKFWJVM4VJkzVJ9k è ferma al 06/12: vale quella del repository |
 | [`contenuti.md`](contenuti.md) | 18 Reels/TikTok, 5 UGC, 3 cinematici, trailer, calendario: gancio, scene, didascalia, invito, clip usate |
 | [`prompt-higgsfield.md`](prompt-higgsfield.md) | Stile comune, 11 personaggi e 34 clip (fotogramma + movimento), in inglese |
+| [`adv-prova-80-euro.md`](adv-prova-80-euro.md) | **23/12.** Prima prova di pubblicità a pagamento, 80 euro in tutto: canale, Reel, date, stime, regole di stop. Niente speso |
 | [`direzione-creativa.md`](direzione-creativa.md) | **Vale dal 16/12.** Direzione creativa e piano di produzione: che cosa resta delle prove, aspetto, TV vera in scena, telefoni, 15 inquadrature, modelli scelti, voce vera, canali, consegne, budget da 800 crediti, controllo di ogni pezzo |
 | [`passaggio-produzione.md`](passaggio-produzione.md) | Per l'agente che produce i contenuti: regole, strumenti, ordine di lavoro, comandi, montaggio dei Reel, consegna, registro dei crediti |
 | [`prompt-produzione.md`](prompt-produzione.md) | Prompt in inglese della produzione del 16/12: blocchi comuni, 6 ambienti, 6 casting, 15 inquadrature con il movimento, prove di voce, musica |
