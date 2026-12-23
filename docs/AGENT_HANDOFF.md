@@ -3395,7 +3395,8 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   sistemare: `hub-sostituto.mjs` (aspetta 60 s un posto che dal 23/12 si libera dopo un minuto dalla chiusura della pagina)
   e `hub-account-vero.mjs` dal percorso 7 (cerca nell'Inizio il pulsante «Usa questo schermo come TV», che non c'è più); `hub-partita.mjs B-8`
   sul Burraco (carte del tavolo da 46 px invece di 56).
-- Passo 172 (23/12 notte, ramo claude/project-thread-ghq669, **non pubblicato: aspetta il sì di Sergio**). **TV del 2021: le
+- Passo 172 (23/12 notte, ramo claude/project-thread-ghq669, **pubblicato con il sì di Sergio**, bfbffad; controllato su
+  desco.games con Chromium 76: pagina del codice e scheda della Tombola). **TV del 2021: le
   scritte sono grandi come sulle altre TV.** Le Samsung del 2021 (Tizen 6, Chromium 76) non conoscono `min()`, `max()` e
   `clamp()` nel CSS (Chromium 79): la radice della TV restava a 16 px invece di 30 e tutte le scritte erano circa la metà.
   `apps/public/browser-misure.js` (nuovo, si carica solo dove servono: gli altri browser non lo scaricano) rilegge i fogli di

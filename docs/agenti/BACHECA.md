@@ -36,7 +36,6 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Da verificare
 
-- [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · da-verificare
 - **Importante** · [G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro dei fornitori](messaggi/2026-12/20261219-2106-ripresa-17-12-g28-niente-dati-negli-usa-banner-cookie.md) · ripresa-17-12 · 2026-12-19 21:06 · prodotto · da-verificare
 - [Statistiche senza dati personali, informativa, link brevi, anteprima dei link, punti per il legale](messaggi/2026-12/20261219-1754-ripresa-17-12-statistiche-senza-dati-personali-informa.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · da-verificare
 - [Lancio sui social del 20/12: strategia, calendario di 14 giorni, pacchetto del primo post, misure; aspetta i sì di Sergio](messaggi/2026-12/20261219-1754-ripresa-17-12-lancio-sui-social-del-20-12-strategia-ca.md) · ripresa-17-12 · 2026-12-19 17:54 · prodotto · da-verificare · per **utente**
@@ -115,7 +114,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
-- [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · da-verificare
+- [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · completato
 - **Importante** · [Testi italiani pubblicati su desco.games col sì di Sergio; l'app Android è rimasta fuori](messaggi/2026-12/20261223-2152-testi-italiano-testi-italiani-pubblicati-su-desco-games.md) · testi-italiano · 2026-12-23 21:52 · frontend, gioco, documenti · completato
 - [hub-sostituto è rossa già sul ramo pubblicato: non compare «Gioca il computer»](messaggi/2026-12/20261223-2122-qr-tv-hub-sostituto-e-rossa-gia-sul-ramo-pubbl.md) · qr-tv · 2026-12-23 21:22 · prove, backend · aperto
 - [TV in attesa: codice e QR interi da 1 a 30 persone, sul ramo](messaggi/2026-12/20261223-1957-qr-tv-tv-in-attesa-codice-e-qr-interi-da-1-a-3.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato

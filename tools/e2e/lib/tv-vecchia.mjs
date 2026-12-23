@@ -45,10 +45,10 @@ export function confronta(oggi, vecchia, larga = 1920){
   return { pezzi: n, scritte, diverse, spostati, esempi };
 }
 
-/** Apre il browser vecchio. → { apri(url, opz), chiudi } */
-export async function browserVecchio(chrome){
+/** Apre il browser vecchio. args: altre opzioni di Chromium (per il sito vero, --proxy-server). → { apri(url, opz), chiudi } */
+export async function browserVecchio(chrome, args = []){
   const casa = mkdtempSync(join(tmpdir(), 'tv-vecchia-'));
-  const p = spawn(chrome, ['--headless', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=0', `--user-data-dir=${casa}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const p = spawn(chrome, ['--headless', '--no-sandbox', '--disable-gpu', ...args, '--remote-debugging-port=0', `--user-data-dir=${casa}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const porta = await new Promise((ok, no) => {
     let t = ''; const scade = setTimeout(() => no(new Error('il browser vecchio non parte')), 15000);
     p.stderr.on('data', (d) => { t += d; const m = /ws:\/\/127\.0\.0\.1:(\d+)\//.exec(t); if (m){ clearTimeout(scade); ok(m[1]); } });
