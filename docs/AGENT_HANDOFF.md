@@ -3397,3 +3397,4 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Stessa correzione a N1-N8 (`cartone.js`). N1 e N2 rifatti stanno in `reel/testo-su-card/`: su Buffer ci sono ancora i vecchi, si sostituiscono solo con il sì di Sergio. Nei Reel
   R2-R9 le parole sono grandi su un fondo quasi uniforme e si leggono, ma senza card: detto a Sergio, non toccati.
   N3-N8 con la card hanno preso il posto dei primi in `reel/` (i vecchi in `reel/archivio-senza-card/`): stesso audio, nessuno era in programma. Non verificato: visione su un telefono.
+  Sergio ha detto **sì a V2 e ai nuovi N1 e N2** (23/12, 21:51). Tutti i video con la card sono in `reel/`, i vecchi in `reel/archivio-senza-card/`. La sostituzione di N1 e N2 e l'aggiunta di V2 su Buffer le fa il thread di Buffer.
