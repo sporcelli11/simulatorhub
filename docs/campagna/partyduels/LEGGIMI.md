@@ -36,7 +36,8 @@ caroselli C5 e C6. Le partite sono vere, registrate con `copioni/`. I testi da c
 `/mnt/project-files/campagna/partyduels-22-12/testi-da-copiare.txt` (lo scrive `tools/campagna/nativo/testi.py` da `05-testi.md`). Manca solo N9, che si gira
 con una famiglia vera.
 
-**Il sì di Sergio** (23/12, 18:10, «ok»): approvati N4-N8, C4-C6 e le storie SQ1-SQ5, con le date del piano. Li pubblica lui a mano.
+**Il sì di Sergio** (23/12, 18:10, «ok»): approvati N4-N8, C4-C6 e le storie SQ1-SQ5, con le date del piano. **N1 e N2 sono già programmati con Buffer** su Instagram e Facebook
+(`/mnt/project-files/campagna/buffer/programma.json`): non si pubblicano a mano. I pezzi dal 2/1 non sono ancora programmati.
 
 **Controllo dei testi** (23/12): i testi di N4-N8, C4-C6 e V1 sono stati passati riga per riga sulla lista di LEG
 (`docs/organizzazione/consegne/legale/controllo-materiali.md`): nessuna parola vietata, niente promesse sulla TV, riga dell'account e riga della voce al

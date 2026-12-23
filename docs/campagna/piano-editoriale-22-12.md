@@ -276,7 +276,7 @@ anticipa quello che va meglio.
 Aggiunta il 22/12/2026 (agente social-partyduels) dopo lo studio di PartyDuels chiesto da Sergio: ricerca, format, storyboard,
 testi e misure stanno in [`partyduels/`](partyduels/LEGGIMI.md). Gli animali di Desco raccontano che cosa succede quando una famiglia
 gioca; ogni battuta porta con sé una funzione vera. Con le uscite della §3 il piano copre 28 giorni. Vale la regola di sempre:
-**niente esce senza il sì di Sergio.**
+**niente esce senza il sì di Sergio.** Dal 23/12 N1 e N2 sono programmati con Buffer su Instagram e Facebook: non si pubblicano a mano.
 
 Dal 23/12 al 6/1 si aggiungono N1 il 27/12, N2 l'1/1 e V1 il 2/1 (la sera, dopo il carosello C2 delle 12:00). Dal 7/1 si scende a cinque uscite a settimana.
 
