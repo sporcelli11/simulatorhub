@@ -52,7 +52,7 @@ async function gioca(d, t, finche = () => false, max = 4000){
 }
 async function prepara(d, gioco, posti = 2){
   const t = apri(d);
-  await fermo();
+  await finche(() => t.st?.me);
   assert.ok(t.st?.me, 'chi apre il tavolo di casa è seduto');
   assert.ok(t.st.me.capo, 'ed è il capotavola');
   t.conn.send({ t: 'gioco', game: gioco });

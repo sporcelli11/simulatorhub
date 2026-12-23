@@ -4,7 +4,7 @@
 // l'invito a fine partita. PRD-5: l'informativa e i termini.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { schermoConto, _impostaConto, moduloConto, azioneConto, rottaVecchiaAccount, schermoTV, ricordaPagina } from '../../apps/hub/src/conto.js';
+import { schermoConto, _impostaConto, moduloConto, azioneConto, rottaVecchiaAccount, schermoTV, ricordaPagina, testoPer } from '../../apps/hub/src/conto.js';
 import { _imposta } from '../../apps/hub/src/premi.js';
 import { erroreCampo, nascitaMassima, PASSWORD_MIN } from '../../packages/giocatore/src/anagrafica.js';
 
@@ -61,7 +61,8 @@ test('Accedi: email, password con «Mostra», «Password dimenticata?», «Regis
   assert.doesNotMatch(r.html, /conto-google|conto-apple|oppure/, 'Google e Apple spenti: niente pulsanti');
   _imposta({ account: 'accesi', accessi: ['password', 'google'] });
   const g = schermoConto({ view: 'accedi' }).html;
-  assert.match(g, /oppure[\s\S]*data-act="conto-google"[\s\S]*Accedi con Google/);
+  assert.match(g, /data-act="conto-google"[\s\S]*Continua con Google[\s\S]*oppure con l’email[\s\S]*data-form="conto-accedi"/, 'Google in cima, prima del modulo');
+  assert.match(schermoConto({ view: 'registrati' }).html, /data-act="conto-google"[\s\S]*data-form="conto-registrati"/, 'anche in Registrati');
   assert.doesNotMatch(g, /conto-apple/);
   // si torna da dove si è venuti (l'indietro e la pagina dopo l'entrata)
   ricordaPagina('#/gioco/scopa'); ricordaPagina('#/registrati'); ricordaPagina('#/testi/privacy');
@@ -463,24 +464,34 @@ test('informativa da ospite: niente account, i numeri sono quelli del codice', a
 // I termini d'uso (LEG, 19/12/2026): lo stesso testo con e senza account, la data, le sezioni, la versione uguale a
 // quella dei consensi (chi ha un account li riaccetta quando cambiano), solo cose che il codice fa
 test('termini d’uso: sezioni di TERMINI, data, versione dei consensi, parole che Desco non usa', async () => {
-  const { TERMINI } = await import('../../apps/hub/src/termini.js');
+  const { TERMINI, frasiDi } = await import('../../apps/hub/src/termini.js');
   const { VERSIONI_TESTI } = await import('../../services/api/src/consensi.js');
   const { TABLE_LIMITS } = await import('../../services/table/src/table.js');
   assert.equal(VERSIONI_TESTI.termini, TERMINI.versione, 'la versione accettata è quella del testo');
   assert.ok(TERMINI.sezioni.length >= 10);
-  const tutto = TERMINI.sezioni.flatMap((x) => x.punti).join(' ');
+  assert.equal(new Set(TERMINI.sezioni.map((x) => x.id)).size, TERMINI.sezioni.length, 'un id per articolo');
+  const tutto = [...TERMINI.breve, ...TERMINI.sezioni.flatMap(frasiDi)].join(' ');
   assert.ok(tutto.includes(`da ${TABLE_LIMITS.idleTtlMs / 3600000} ore nessuno fa niente`), 'le ore del tavolo fermo');
+  assert.ok(tutto.includes(`non fa niente per ${TABLE_LIMITS.attesaMs / 60000} minuti`), 'la mossa dopo l’attesa');
+  assert.equal(TABLE_LIMITS.sostitutoMs, 60_000, '«scollegata per più di un minuto»');
+  assert.ok(tutto.includes('Se chiudi la pagina per più di un minuto, lasci la partita.'), 'chi chiude la pagina');
+  assert.equal(TABLE_LIMITS.chiusaMs, 60_000, '«chiudi la pagina per più di un minuto»');
   assert.ok(tutto.includes('almeno 14 anni') && tutto.includes('entro 7 giorni'));
   assert.doesNotMatch(tutto, /Porcelli|Sergio|@gmail/i, 'il nome del titolare sta nell’informativa');
   for (const account of ['spenti', 'accesi']){
     _imposta({ account }); _impostaConto();
     const h = schermoConto({ view: 'testi', id: 'termini' }).html;
-    assert.match(h, /<h1[^>]*>Termini d’uso<\/h1>/, account);
+    assert.match(h, /<h1[^>]*>Termini e condizioni<\/h1>/, account);
     assert.ok(h.includes(`Aggiornati il ${TERMINI.aggiornati}.`), account);
-    for (const x of TERMINI.sezioni){
-      assert.ok(h.includes(`<h2 class="conto-sezione">${x.titolo}</h2>`), x.titolo);
-      for (const p of x.punti) assert.ok(h.includes(p), p);
-    }
+    for (const x of TERMINI.breve) assert.ok(h.includes(x), x);
+    TERMINI.sezioni.forEach((x, i) => {
+      assert.ok(h.includes(`<h2 class="conto-sezione">${i + 1}. ${x.titolo}</h2>`), x.titolo);
+      x.punti.forEach((p, k) => assert.ok(h.includes(`<span class="conto-numero">${i + 1}.${k + 1}</span>`), `${i + 1}.${k + 1}`));
+      for (const p of frasiDi(x)) if (!p.includes('{art:')) assert.ok(h.includes(p), p);
+    });
+    const decisioni = TERMINI.sezioni.findIndex((x) => x.id === 'decisioni') + 1;
+    assert.ok(h.includes(`nell’articolo ${decisioni} o quando`), 'il rimando porta il numero giusto');
+    assert.doesNotMatch(h, /\{art:|undefined|\[object/, account);
     assert.doesNotMatch(h, /Bozza|conto-bozza/, account);
     assert.doesNotMatch(h, /soldi|scommess|vincit|per sempre|senza pubblicità|niente acquisti|—|–/i, account);
   }
@@ -578,8 +589,9 @@ test('G26: a fine partita, da ospite e con gli account accesi, l’invito a crea
 
 test('G26: il ritorno da Google o Apple con un errore dice che cosa fare', async () => {
   const { testoErroreOAuth } = await import('../../apps/hub/src/conto.js');
-  assert.match(testoErroreOAuth('account_not_linked'), /collega Google/);
-  assert.match(testoErroreOAuth('collega_dal_profilo'), /collega Apple/);
+  assert.match(testoErroreOAuth('account_not_linked'), /C’è già un account con questa email\. Accedi con email e password\./);
+  assert.match(testoErroreOAuth('collega_dal_profilo'), /C’è già un account con questa email/);
+  assert.match(testoErroreOAuth('email_not_found'), /Registrati con email e password/);
   assert.equal(testoErroreOAuth('state_mismatch'), 'Non è andata: riprova.');
 });
 
@@ -689,9 +701,9 @@ test('velocità: Accedi, Registrati e Password dimenticata svegliano il database
 });
 
 test('termini e Registrati: a Desco possono giocare tutti, per registrarsi servono 14 anni; l’indirizzo del titolare', async () => {
-  const { TERMINI } = await import('../../apps/hub/src/termini.js');
-  const righe = TERMINI.sezioni.flatMap((x) => x.punti);
-  assert.ok(righe.includes('L’indirizzo del titolare è piazza della Repubblica, 76125 Trani (BT), Italia.'));
+  const { TERMINI, frasiDi } = await import('../../apps/hub/src/termini.js');
+  const righe = TERMINI.sezioni.flatMap(frasiDi);
+  assert.ok(righe.some((r) => r.endsWith('Il suo indirizzo è piazza della Repubblica, 76125 Trani (BT), Italia.')));
   assert.ok(righe.some((r) => r.startsWith('A Desco possono giocare tutti') && r.includes('almeno 14 anni')));
   assert.ok(!righe.some((r) => /adulto di casa/.test(r)), 'Sergio, 19/12/2026: per giocare non c’è un’età');
   _imposta({ account: 'accesi' }); _impostaConto({ io: 'fuori' });
@@ -718,5 +730,42 @@ test('Profilo: toccando l’animale si apre «Il tuo animale»; «Salva» lo man
   const dopo = schermoConto({ view: 'profilo' }).html;
   assert.match(dopo, /Animale salvato\./);
   assert.deepEqual(errori, []);
+  spegni();
+});
+
+test('Google acceso: l’informativa dice che cosa arriva da Google e i termini rimandano alle sue condizioni', () => {
+  _imposta({ account: 'accesi', accessi: ['password'] });
+  assert.doesNotMatch(JSON.stringify(testoPer('privacy', 'accesi')), /Google, da loro|entri con Google/);
+  assert.doesNotMatch(JSON.stringify(testoPer('termini', 'accesi')), /entri con Google/);
+  _imposta({ account: 'accesi', accessi: ['password', 'google'] });
+  const p = testoPer('privacy', 'accesi').punti.join(' ');
+  assert.match(p, /Se entri con Google, da loro riceviamo solo l’email, il nome di battesimo/);
+  assert.doesNotMatch(p, /Apple/);
+  const sez = testoPer('termini', 'accesi').sezioni.find((x) => x.id === 'account');
+  assert.ok(sez.punti.includes('Se entri con Google, valgono anche le loro condizioni.'));
+  _imposta({ account: 'accesi', accessi: ['password', 'google', 'apple'] });
+  assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google o Apple/);
+  _imposta({ account: 'accesi', accessi: ['password', 'google', 'facebook'] });
+  assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google o Facebook/);
+  _impostaConto({ io: 'fuori' });
+  const tre = schermoConto({ view: 'accedi' }).html;
+  assert.match(tre, /data-act="conto-google"[\s\S]*data-act="conto-facebook"[\s\S]*Continua con Facebook[\s\S]*data-form="conto-accedi"/, 'Facebook sotto Google, prima del modulo');
+  _imposta({ account: 'accesi', accessi: ['password', 'google', 'microsoft'] });
+  _impostaConto({ io: 'fuori' });
+  assert.match(schermoConto({ view: 'accedi' }).html, /data-act="conto-google"[\s\S]*data-act="conto-microsoft"[\s\S]*Continua con Microsoft[\s\S]*data-form="conto-accedi"/, 'Microsoft sotto Google');
+  assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google o Microsoft/);
+  _imposta({ account: 'accesi', accessi: ['password', 'google', 'facebook', 'apple'] });
+  assert.match(testoPer('privacy', 'accesi').punti.join(' '), /Se entri con Google, Facebook o Apple/);
+  spegni();
+});
+
+test('ogni pulsante dei fornitori parte davvero: chiede al server l’indirizzo con il suo nome', async () => {
+  for (const p of ['google', 'microsoft', 'facebook', 'apple']){
+    let corpo = null;
+    globalThis.fetch = async (url, o) => { if (String(url).includes('sign-in/social')) corpo = JSON.parse(o?.body || 'null'); return { ok: false, status: 503, headers: new Map(), json: async () => ({}), text: async () => '' }; };
+    assert.equal(azioneConto(`conto-${p}`, {}), true, p);
+    for (let i = 0; i < 20 && !corpo; i++) await new Promise((r) => setTimeout(r, 5));
+    assert.equal(corpo?.provider, p, p);
+  }
   spegni();
 });

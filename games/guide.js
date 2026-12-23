@@ -590,7 +590,9 @@ export const GUIDE = Object.freeze({
       ], punti: [
         'Ogni premio va al primo che lo fa.',
         'Se lo fanno in più persone con lo stesso numero, lo dividono.',
-        'Di base, dopo un premio, il premio successivo si fa su un’altra riga. Prima della partita si può cambiare.',
+        'Chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna.',
+        'Lo stesso vale tra terno e quaterna e tra quaterna e cinquina.',
+        'Prima della partita si può scegliere di fare tutti i premi sulla stessa riga.',
         'Quando un premio è in palio, una riga che ha già i suoi numeri lo prende subito.',
         'I premi sono solo onori, senza valore.',
       ], esempio: {

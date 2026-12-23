@@ -3300,6 +3300,73 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `browser-aggiunte.js`, carattere semplice sotto Chromium 79. Controllato dal vivo su desco.games/tv con Chromium 76
   (firma Tizen 6) e 79 (firma webOS 6): QR e codice al posto di «Browser troppo vecchio». Non provato su TV vere.
 
+- Passo 162 (22/12 notte, sul ramo, in attesa del sì di Sergio). **Tombola, ambo e terno sulla stessa riga** (Sergio: «se puoi
+  fare ambo non puoi fare terno sulla stessa linea ma puoi fare la quaterna. Nelle regole dai la possibilità di cambiarli»). La
+  regola di partenza era già questa (`stessaRiga: false`), ma il testo non parlava della quaterna. Ora la voce è «Ambo e terno
+  sulla stessa riga?» con «No, ma la quaterna sì» e «Sì, tutti i premi»; la guida lo dice in tre punti; sul telefono, quando la
+  riga dell'ambo arriva a tre numeri, si legge «Ambo già fatto: terno su un’altra riga» (campo privato `ferma` della vista,
+  mai alla TV). Prove: 904 verdi tra Tombola, app, tavolo e qualità, foglio delle regole 156 controlli, giro di prova. Non
+  provato su telefoni e TV veri.
+- Passo 163 (20/12 mattina, sul ramo claude/project-thread-h14py5). **«Continua con Google» e «Continua con Apple» in cima ad Accedi e Registrati.** Richiesta
+  di Sergio. Il server li aveva già (Better Auth, `services/api/src/auth.js`, prova `test/db/auth-oauth.db-test.mjs`),
+  spenti. Ora i pulsanti stanno sopra il modulo, con i colori chiesti da Google (G a quattro colori su bianco) e da Apple
+  (nero), e una riga «oppure con l'email»; email e password restano. Con un fornitore acceso, l'informativa in breve
+  dice che cosa arriva da lui e i termini aggiungono «Se entri con Google, valgono anche le loro condizioni» (la riga di
+  `docs/legale/termini-d-uso.md` §6). Registro dei fornitori aggiornato. **Non acceso e non pubblicato**: serve il
+  client OAuth di Google (Sergio), i segreti `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` nel Worker, poi
+  `ACCESSI: "password,google"` in `wrangler.jsonc` e la pubblicazione con il via di Sergio, e Google OAuth in Iubenda.
+  Apple per ora no (99 $ l'anno, segreto da rifare ogni 6 mesi, il sito non è nell'App Store). Ramo
+  `claude/project-thread-h14py5`. Non provato con Google vero.
+- Passo 164 (20/12, stesso ramo). **«Continua con Facebook» sotto Google** (Sergio sì al consiglio del coordinatore; Discord no).
+  `facebook` in `METODI_ACCESSO`, segreti `FACEBOOK_CLIENT_ID` e `FACEBOOK_CLIENT_SECRET`, pulsante blu #1877F2.
+  Facebook non dice se l'email è confermata: l'account nuovo riceve il link di conferma (hook in `auth.js`) e non si
+  collega da solo a un account con la stessa email. Errori del ritorno riscritti («C'è già un account con questa
+  email», «Il tuo account non ci ha dato l'email»: prima rimandavano a un «collega dal profilo» che non esiste). Non
+  provato con Facebook vero né con il database (manca una prova db per Facebook).
+- Passo 165 (22/12 notte, sul ramo, in attesa del sì di Sergio). **Accensione di «Continua con Google».** Ramo
+  riallineato al sito nuovo. `ACCESSI: "password,google"` in produzione (`wrangler.jsonc`). `config.js`: un fornitore in
+  `ACCESSI` senza le sue due chiavi resta spento invece di far rispondere 503 all'API, così la pubblicazione è sicura
+  anche se un segreto mancasse; una chiave sola resta un errore. Sergio dice di aver messo i due segreti: non l'ho
+  potuto leggere (api.cloudflare.com non è raggiungibile da qui). Prova dopo la pubblicazione: `curl
+  https://desco.games/api/stato` deve dire `"accessi":["password","google"]`, poi un accesso vero dal telefono. Da fare
+  ancora: «Google OAuth» fra i servizi di Iubenda.
+- Passo 166 (23/12 notte, ramo claude/project-thread-qp7gjx, pubblicato con il sì di Sergio, G35). **Termini e condizioni riscritti.**
+  Sergio non era soddisfatto di quelli del 19/12 e ha chiesto di guardare i concorrenti. Letti Spaghetti Interactive,
+  WhatWapp, Board Game Arena, Lichess e Jackbox, solo per la struttura. Ora sono 20 articoli con i punti numerati e un
+  riquadro «In breve» (`apps/hub/src/termini.js`; `articoliHTML` in `conto.js`; un articolo si cerca per `id`, non per
+  titolo). Versione `2026-12-23`: chi ha un account li riaccetta. Cambiamenti, fonti e punti per il legale:
+  `docs/legale/termini-d-uso.md` parte 8. **Iubenda**: il loro banner non si installa (c'è già il nostro), il piano
+  Essentials basta. Nell'informativa mancano «Google OAuth» (acceso dal 22/12) e «Cloudflare Web Analytics»: da aggiungere.
+  Prove: 2235, zero rosse (2 saltate); pagina guardata in Chromium a 390, 320 e 1280 px; prove con il database degli account: 20 verdi.
+- Passo 166 (22/12 notte). **«Continua con Google» pubblicato** con il sì di Sergio (d7de367) e controllato dal vivo:
+  `/api/stato` elenca `google`, `sign-in/social` porta ad accounts.google.com con il ritorno giusto. Accesso vero dal
+  telefono da provare (Sergio). **«Continua con Microsoft»** aggiunto sotto Google (Sergio non può fare Meta):
+  `microsoft` in `METODI_ACCESSO` e in `ACCESSI`, segreti `MICROSOFT_CLIENT_ID` e `MICROSOFT_CLIENT_SECRET`, tenant
+  «common» (account personali e di lavoro), niente foto. L'email di Microsoft spesso non risulta confermata: vale come
+  Facebook (link di conferma, nessun collegamento da solo). Nascosto finché mancano le chiavi. Non provato con Microsoft vero.
+- Passo 167 (22/12 notte, pubblicato con il sì di Sergio). **«Continua con Microsoft» acceso** (d96783a, poi 14f4303:
+  il controllo del corpo in `rotte-auth.js` accettava solo `google` e `apple`, ora prende i fornitori da `config.js`).
+  Verificato dal vivo: `/api/stato` elenca `microsoft`, `sign-in/social` porta a login.microsoftonline.com/common con il
+  ritorno giusto. Accesso vero da provare (Sergio). Microsoft chiede anche `User.Read` e `offline_access` (ambiti
+  predefiniti di Better Auth): si possono togliere con `disableDefaultScope` se la richiesta di consenso spaventa.
+  Apple: Sergio non lo vuole.
+- Passo 168 (23/12 notte, sul ramo, in attesa del sì di Sergio). **Il pulsante «Continua con Microsoft» non faceva
+  niente**: `azioneConto` in `conto.js` partiva solo per `conto-google` e `conto-apple` (trovato dal thread «Uscire dal
+  tavolo dopo il logout»). Il passo 167 aveva controllato solo la rotta del server, non il clic. Ora l'azione prende
+  la lista `FORNITORI`; una prova clicca ogni fornitore e controlla che parta la richiesta, e un clic vero in Chromium
+  sulla build manda `microsoft` e `google`.
+- Passo 169 (23/12, ramo claude/project-thread-loxtir, pubblicato con il sì di Sergio). **Uscire dall'account o chiudere la
+  pagina lascia il tavolo.** Sergio: «dopo aver fatto logout ed essere uscito dalla pagina, mi faceva rimanere nella
+  tavolata». Ripetuto nel browser: «Esci» chiudeva solo la sessione, il posto è della chiave del telefono. Ora la pagina lo dice
+  al tavolo (`POST /api/tavoli/CODICE/uscita`); tabella dei casi in `docs/piattaforma/10-account-e-tavoli.md` §4. Cambia anche
+  chi gioca da solo contro il computer: chiusa la pagina da più di un minuto la partita non si riprende. Prove: `npm test`
+  2249 verdi, zero rosse; nel browser `hub-uscita-account` (nuova), `hub-uscita`, `hub-account`, `hub-tavolo`, `hub-rete`,
+  `hub-casa`, `hub-solitario`, `hub-trasmissione`, `hub-tocchi`, `hub-gesti`. `test/hub/casa.test.mjs` era rossa a caso con il
+  computer carico: `prepara` ora aspetta con `finche`. Non provato su telefoni veri né con l'accesso vero (sessione finta nella pagina).
+  Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. Termini: con il sì
+  di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
+  chi ha un account li riaccetta.
+
 - Passo 162 (22/12, sera). **Tutti i Reel e i caroselli del calendario fino al 19/1** (Sergio: «salvati tutti i reel e continua»): fatti N4 «Tu che
   cosa giochi?», N5 «Chi ha preso il settebello?», N6 «Minuti senza litigare», N7 «La primiera», N8 «Un film o un gioco?», con la voce di Leo (9,43
   crediti Higgsfield), e i caroselli C5 e C6. Le partite sono vere: copioni `sospettati`, `litigio`, `scegli`, `ancora`. Film in

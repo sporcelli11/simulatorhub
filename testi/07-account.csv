@@ -22,11 +22,15 @@
 07-account#9934fe87,Account,frase,Le email per confermare l’indirizzo e per cambiare la password le manda Cloudflare.,,
 07-account#865abec2,Account,frase,Nei moduli per entrare e per registrarti Cloudflare Turnstile controlla che a scrivere sia una persona e non un programma.,,
 07-account#f4a77e6b,Account,frase,"Quando scegli una password controlliamo che non sia tra quelle già finite in rete, con il servizio Have I Been Pwned: gli mandiamo solo i primi 5 caratteri di un’impronta della password, mai la password.",,
-07-account#e1b5da3a,Account,titolo,Termini d’uso,,titolo: al massimo 3 parole
+07-account#6fec7b0c,Account,titolo,Termini e condizioni,,titolo: al massimo 3 parole
 07-account#29b78f85,Account,frase,Aggiornati il {1}.,,Lascia {1}: il programma ci mette un valore. {1} = TERMINI.aggiornati
+07-account#a5c79349,Account,frase,"Se entri con {1}, valgono anche le loro condizioni.",,Lascia {1}: il programma ci mette un valore. {1} = nomi
 07-account#df6792b5,Account,frase,"Queste righe dicono in breve che cosa succede ai tuoi dati, con l’account o senza. Il testo completo è nell’informativa qui sotto.",,
-07-account#18a5eeeb,Account,frase,"Accedi con email e password, poi collega Google dal profilo.",,
-07-account#31b37104,Account,frase,Accedi con email e password e collega Apple dal profilo.,,
+07-account#8a704386,Account,frase,"Se entri con {1}, da loro riceviamo solo l’email, il nome di battesimo e un codice che dice che sei sempre tu. Non riceviamo la tua password né la foto, e non usiamo i tuoi dati di {2} per altro. {3} vede che hai usato il tuo account per entrare in Desco.",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = nomi · {2} = nomi · {3} = nomi"
+07-account#0f701479,Account,conferma,Esci,,compare 3 volte
+07-account#f6e0318b,Account,conferma,Resta,,
+07-account#a3f632ba,Account,frase,C’è già un account con questa email. Accedi con email e password.,,
+07-account#c95f33ab,Account,frase,Il tuo account non ci ha dato l’email. Registrati con email e password.,,
 07-account#ebcb1f49,Account,frase,Non è andata: riprova.,,compare 2 volte
 07-account#83c96810,Account,voce per lettore di schermo,Indietro,,"si sente, non si vede: parole intere, niente sigle"
 07-account#452a5b78,Account,frase,Un momento…,,compare 4 volte
@@ -46,10 +50,12 @@
 07-account#f53d8853,Account,etichetta,Ho letto,,
 07-account#d7cf4272,Account,etichetta,l’informativa sulla privacy,,
 07-account#8be78cf9,Account,frase,Voglio ricevere via email le novità di Desco (facoltativo),,
+07-account#0bea12be,Account,etichetta,oppure con l’email,,
+07-account#c015cead,Account,etichetta,Continua con {1},,Lascia {1}: il programma ci mette un valore. {1} = nome
 07-account#2b681c0a,Account,etichetta,Google,,
+07-account#11f32421,Account,etichetta,Microsoft,,
+07-account#82da67b2,Account,etichetta,Facebook,,
 07-account#476432a3,Account,etichetta,Apple,,
-07-account#c46ad23e,Account,etichetta,oppure,,
-07-account#1474c64c,Account,etichetta,Accedi con {1},,Lascia {1}: il programma ci mette un valore. {1} = nome
 07-account#d051dd80,Account,frase,<b>Per aprire un tavolo con gli amici serve un account.</b> Per sederti al tavolo di un altro non serve.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 07-account#6483737c,Account,frase,Gioca contro il computer,,
 07-account#98745f5d,Account,etichetta,Accedi,,compare 5 volte
@@ -95,7 +101,6 @@
 07-account#353f54ed,Account,etichetta,Dispositivi collegati,,compare 2 volte
 07-account#829f69fa,Account,frase,Scarica i tuoi dati,,
 07-account#100e89df,Account,etichetta,Cancella l’account,,
-07-account#0f701479,Account,etichetta,Esci,,compare 2 volte
 07-account#ff2ae212,Account,frase,Esci da tutti i dispositivi,,compare 2 volte
 07-account#4741731c,Account,frase,Gli altri vedono solo il nome al tavolo e l’animale (in Preferenze).,,
 07-account#c5965db5,Account,pulsante,Salva,,pulsante: al massimo 2 parole | compare 4 volte
@@ -131,6 +136,9 @@
 07-account#9afa53ff,Account,domanda,Cancelli l’account?,,
 07-account#74c1f1f7,Account,etichetta,Completa i dati,,
 07-account#82d274c5,Account,etichetta,Prima di continuare,,
+07-account#b0343da3,Account,etichetta,abcdefghijklmnopqrstuvz,,
+07-account#96bb9ea2,Account,voce per lettore di schermo,In breve,,"si sente, non si vede: parole intere, niente sigle | compare 2 volte"
+07-account#57d78cb5,Account,frase,Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.,,
 07-account#a481454e,Account,frase,<b>Sulla TV non serve un account.</b> Accedi dal telefono: la TV mostra il tavolo.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 07-account#2750c7a5,Account,etichetta,Torna all’inizio,,
 07-account#0bd5e35b,Account,frase,Gli account arrivano presto. Intanto si gioca senza.,,

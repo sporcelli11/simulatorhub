@@ -13,7 +13,7 @@
 // Ogni scrittura nello storage conta nel limite giornaliero di Cloudflare: il tavolo scrive solo ciò che è cambiato,
 // la sveglia è sempre nel futuro (prossimaSveglia, table.js) e, se suona troppo spesso senza che nessuno scriva,
 // smette di riprogrammarsi (SVEGLIA.maxPerFinestra, incidente del 15/12/2026).
-import { createTable, handle, stateFor, tick, presence, riprendiDaSola, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, SVEGLIA, PENDING } from './table.js';
+import { createTable, handle, stateFor, tick, presence, riprendiDaSola, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, liberaPosti, uscita, SVEGLIA, PENDING } from './table.js';
 import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
 
@@ -171,6 +171,8 @@ export class Table {
   }
   sockets(){ return this.ctx.getWebSockets().map((ws) => ({ ws, att: ws.deserializeAttachment() || {} })).filter((c) => !c.att.gone); }
   online(){ return new Set(this.sockets().map((c) => c.att.id).filter(Boolean)); }
+  /** Chi non è più al tavolo: i suoi collegamenti ancora aperti (un'altra scheda) non sono più di quel posto. */
+  scollega(ids){ for (const c of this.sockets()) if (ids.includes(c.att.id)) try { c.ws.serializeAttachment({ ...c.att, id: null }); } catch { /* già chiuso */ } }
   broadcast(){
     const all = this.sockets();
     const online = new Set(all.map((c) => c.att.id).filter(Boolean));
@@ -197,6 +199,20 @@ export class Table {
       await this.registra('chiuso');
       await this.ctx.storage.deleteAll(); this.table = null; this.salvato = undefined; this.sveglia = undefined;
       return json({ chiuso: true });
+    });
+    // POST /api/tavoli/CODICE/uscita: la pagina si chiude, o la persona è uscita dall'account (table.js, uscita)
+    if (url.pathname.endsWith('/uscita') && request.method === 'POST') return this.serial(async () => {
+      if (!(await this.load())) return json({ error: 'non-trovato' }, 404);
+      const now = Date.now(), msg = await request.json().catch(() => null);
+      const r = await uscita(this.table, msg, { games: GAMES, online: this.online(), now });
+      if (!r.ok) return json({ error: r.error }, 400);
+      if (!r.changed && !r.segnato) return json({ ok: true });
+      if (r.id) this.scollega([r.id]);
+      presence(this.table, this.online(), now);
+      await this.save();
+      if (r.changed) this.broadcast();
+      await this.leghePoi();
+      return json({ ok: true });
     });
     const role = url.searchParams.get('role') === 'tv' ? 'tv' : 'p';
     const schermo = schermoDi(role, url.searchParams.get('schermo'));
@@ -268,8 +284,10 @@ export class Table {
       }
       const changed = tick(this.table, { games: GAMES, now });
       const moved = presence(this.table, this.online(), now);
+      const via = liberaPosti(this.table, { games: GAMES, online: this.online(), now });   // chi ha chiuso la pagina e non è tornato
+      if (via){ this.scollega(via); presence(this.table, this.online(), now); }
       await this.save();
-      if (changed || moved) this.broadcast();
+      if (changed || moved || via) this.broadcast();
       await this.leghePoi();
     });
   }

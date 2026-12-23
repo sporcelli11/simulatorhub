@@ -90,6 +90,25 @@ prende il posto di «Accedi», mai insieme. Finché l'email non è confermata il
 account mai confermato si cancella dopo 7 giorni. `#/account[/…]` è la strada di G26 e porta alle pagine nuove. Al
 tavolo e nelle classifiche gli altri vedono solo il nome al tavolo (alla registrazione è il nome) e l'animale.
 
+**Uscire dall'account è uscire dal tavolo** (Sergio, 23/12/2026). Il posto è della chiave del telefono, non della
+sessione: prima «Esci» chiudeva solo la sessione e il telefono restava seduto. Che cosa succede adesso:
+
+| Che cosa fa la persona | Il posto |
+|---|---|
+| «Esci», «Esci da tutti i dispositivi» o cancella l'account | si lascia subito; con un tavolo aperto prima si chiede conferma |
+| Chiude la pagina | si lascia dopo 60 secondi (`chiusaMs`); da entrati il browser chiede conferma, con un testo suo |
+| Ricarica, o riapre entro 45 secondi | resta |
+| Passa a un'altra schermata di Desco durante la partita | resta, con la striscia «Torna al tavolo» |
+| Blocca il telefono, cambia app, perde la rete, in partita | resta; dopo 3 minuti il computer fa la sua mossa |
+| Lo stesso, fuori dalla partita | si lascia dopo 10 minuti (`fuoriMs`) se c'è un'altra persona; al ritorno si risiede da solo |
+
+In partita lasciare vale come «Lascia la partita»: gioca il computer, oppure la partita finisce per tutti. Limiti: la
+conferma del browser non esiste su iPhone e su Android non compare a chi toglie la scheda o l'app dall'elenco; lì il
+segno della chiusura può non partire e il tavolo tratta la persona come un telefono bloccato. «Esci da tutti i
+dispositivi» lascia i tavoli di questo telefono, non quelli aperti sugli altri. Codice: `uscita` e `liberaPosti` in
+`services/table/src/table.js`, `lasciaTavoli` in `apps/hub/src/main.js`. Prove: `test/table/uscita.test.mjs`,
+`test/hub/uscita.test.mjs`, `tools/e2e/hub-uscita-account.mjs`.
+
 ## 5. Collegare la TV
 
 - Oggi la TV si collega con Google Cast dal telefono, con il link `#/tv/CODICE` o aprendo il tavolo da sola.

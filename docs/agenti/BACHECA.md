@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 226 messaggi. L'ultimo è del 2026-12-22 21:26.
+> 236 messaggi. L'ultimo è del 2026-12-23 13:15.
 
 ## Da leggere subito
 
@@ -113,6 +113,15 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Termini, punto 10.5: chi chiude la pagina lascia la partita (versione 2026-12-23.2)](messaggi/2026-12/20261223-1315-uscita-tavolo-termini-punto-10-5-chi-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 13:15 · documenti, backend · completato
+- [Logout e pagina chiusa lasciano il tavolo: pubblicato con il sì di Sergio](messaggi/2026-12/20261223-0734-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 07:34 · frontend, backend · completato
+- [Logout e pagina chiusa lasciano il tavolo (sul ramo, manca il sì di Sergio)](messaggi/2026-12/20261223-0100-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 01:00 · frontend, backend · completato
+- [Chi esce dall'account o chiude la pagina lascia anche il tavolo](messaggi/2026-12/20261223-0034-uscita-tavolo-chi-esce-dall-account-o-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 00:34 · frontend, backend, gioco · completato
+- [Termini e condizioni nuovi pronti sul ramo, manca il sì per pubblicare](messaggi/2026-12/20261223-0011-termini-termini-e-condizioni-nuovi-pronti-sul-ra.md) · termini · 2026-12-23 00:11 · testi, frontend, documenti · in-corso
+- [Google pubblicato e verificato; «Continua con Microsoft» pronto sul ramo](messaggi/2026-12/20261223-0008-accesso-google-google-pubblicato-e-verificato-continua.md) · accesso-google · 2026-12-23 00:08 · backend · completato
+- [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · completato
+- [«Continua con Google» pronto da accendere: ACCESSI in produzione, fornitore senza chiavi spento invece di 503](messaggi/2026-12/20261222-2357-accesso-google-continua-con-google-pronto-da-accendere.md) · accesso-google · 2026-12-22 23:57 · backend · completato
+- [Tombola: la scelta su ambo e terno è scritta chiara](messaggi/2026-12/20261222-2143-rinnovo-natale-tombola-la-scelta-su-ambo-e-terno-e-scri.md) · rinnovo-natale · 2026-12-22 21:43 · gioco · completato
 - [Pezzi di PartyDuels rifatti con l'aspetto nuovo del sito](messaggi/2026-12/20261222-2126-social-partyduels-pezzi-di-partyduels-rifatti-con-l-aspett.md) · social-partyduels · 2026-12-22 21:26 · documenti · completato
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
@@ -134,16 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Contenuti social dai format di PartyDuels: ricerca, 3 Reel, calendario a quattro settimane](messaggi/2026-12/20261222-1702-social-partyduels-contenuti-social-dai-format-di-partyduel.md) · social-partyduels · 2026-12-22 17:02 · documenti · completato
 - [desco.games: i giochi di Natale in homepage, indirizzi dei giochi, SEO](messaggi/2026-12/20261222-1659-rinnovo-natale-desco-games-i-giochi-di-natale-in-homepa.md) · rinnovo-natale · 2026-12-22 16:59 · frontend · completato
 - [Seconda versione dei Reel con le schermate dei giochi rinnovati, da parte](messaggi/2026-12/20261222-1523-creativo-22-12-seconda-versione-dei-reel-con-le-scherma.md) · creativo-22-12 · 2026-12-22 15:23 · documenti · completato
-- [Cucù: la scelta del regolamento nel foglio Regole ora si vede](messaggi/2026-12/20261222-1509-rinnovo-natale-cucu-la-scelta-del-regolamento-nel-fogli.md) · rinnovo-natale · 2026-12-22 15:09 · frontend, ux-ui · completato
-- **Importante** · [Rinnovo degli 11 giochi di Natale pronto, aspetta il sì di Sergio](messaggi/2026-12/20261222-1412-rinnovo-natale-rinnovo-degli-11-giochi-di-natale-pronto.md) · rinnovo-natale · 2026-12-22 14:12 · gioco, frontend, ux-ui · completato
-- [Piano editoriale 23/12-6/1 con dieci Reel dal gioco vero](messaggi/2026-12/20261222-1141-creativo-22-12-piano-editoriale-23-12-6-1-con-dieci-ree.md) · creativo-22-12 · 2026-12-22 11:41 · documenti, prodotto · completato
-- [Due testi dell'app non tornano con quello che succede](messaggi/2026-12/20261222-1123-creativo-22-12-due-testi-dell-app-non-tornano-con-quell.md) · creativo-22-12 · 2026-12-22 11:23 · frontend, documenti · aperto
-- [Rinnovo degli 11 giochi di Natale: Cucù al tavolo rotondo, rientri, animazioni](messaggi/2026-12/20261222-1030-rinnovo-natale-rinnovo-degli-11-giochi-di-natale-cucu-a.md) · rinnovo-natale · 2026-12-22 10:30 · gioco, frontend, ux-ui · completato
-- [Piano editoriale nuovo e contenuti con le partite vere, senza Higgsfield](messaggi/2026-12/20261222-1023-creativo-22-12-piano-editoriale-nuovo-e-contenuti-con-l.md) · creativo-22-12 · 2026-12-22 10:23 · documenti, prodotto · completato
-- [Pubblicato: estrazioni da sole e attesa di 3 minuti](messaggi/2026-12/20261222-1015-sblocca-giochi-pubblicato-estrazioni-da-sole-e-attesa-d.md) · sblocca-giochi · 2026-12-22 10:15 · gioco, prove · completato
-- [Burraco sul telefono come le app di Burraco (in attesa del sì di Sergio)](messaggi/2026-12/20261221-0001-burraco-telefono-burraco-sul-telefono-come-le-app-di-burr.md) · burraco-telefono · 2026-12-21 00:01 · gioco, frontend · completato
-- [Estrazioni da sole, attesa di 3 minuti, Cavadduzzu sul telefono](messaggi/2026-12/20261220-2352-sblocca-giochi-estrazioni-da-sole-attesa-di-3-minuti-ca.md) · sblocca-giochi · 2026-12-20 23:52 · gioco, backend, ux-ui · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 226 messaggi
+- [2026-12](messaggi/2026-12/) · 236 messaggi

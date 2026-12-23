@@ -34,6 +34,20 @@ export const saveColore = (c) => store.set('desco.colore', String(coloreValido(N
 /** Il saluto al tavolo: nome, chiave, animale e colore (G14). */
 const ciao = (name) => ({ t: 'ciao', name, key: guestKey(), animale: savedAnimale(), ...(savedColore() ? { colore: savedColore() } : {}) });
 
+/** Questo telefono lascia il tavolo CODE senza passare dal suo collegamento, che può non esserci più (la pagina d'inizio,
+ *  il Profilo): POST /api/tavoli/CODE/uscita (services/table/src/table.js, uscita).
+ *  quando: 'ora' (è uscito dall'account: si riprova due volte) → Promise; 'chiusa' (la pagina se ne va: parte anche a
+ *  pagina chiusa, sendBeacon) e il tavolo aspetta un minuto, perché può essere una ricarica. */
+export function diUscita(code, quando = 'ora', { prove = 3, attesaMs = 1000 } = {}){
+  const url = `/api/tavoli/${code}/uscita`, body = JSON.stringify({ key: guestKey(), quando });
+  if (quando === 'chiusa'){
+    try { if (navigator.sendBeacon?.(url, body)) return Promise.resolve(); } catch { /* browser senza sendBeacon */ }
+    return fetch(url, { method: 'POST', body, keepalive: true }).then(() => {}, () => {});
+  }
+  return fetch(url, { method: 'POST', body, keepalive: true }).then((r) => { if (r.status >= 500) throw new Error('server'); })
+    .catch(() => (prove > 1 ? new Promise((ok) => setTimeout(ok, attesaMs)).then(() => diUscita(code, quando, { prove: prove - 1, attesaMs })) : undefined));
+}
+
 /** Il segno della pagina della TV (services/table/src/table.js, schermoDi): 16 cifre esadecimali a caso. */
 export function segno(){
   const b = new Uint8Array(8); crypto.getRandomValues(b);

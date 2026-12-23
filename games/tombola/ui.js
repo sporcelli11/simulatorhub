@@ -16,6 +16,8 @@ import { figuraSVG } from './figure-smorfia.js';
 import { cartaScena, sfondoScena, resta, RESTANO, DIAVOLI } from './scene.js';
 
 const PRIZE_NAMES = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola', tombolino: 'Tombolino' };
+/** Con «Ambo e terno sulla stessa riga? No»: perché una riga con i numeri giusti non prende il premio in palio. */
+const GIA_FATTO = { terno: 'Ambo già fatto', quaterna: 'Terno già fatto', cinquina: 'Quaterna già fatta' };
 const nameOf = (st, seat) => st.table.members.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 /** L’articolo davanti al numero: «il 5», «l’8», «l’11», «l’80». */
 const ilNumero = (n) => `${n === 1 || n === 8 || n === 11 || (n >= 80 && n <= 89) ? 'l’' : 'il '}${n}`;
@@ -147,7 +149,7 @@ function fotogrammi(prev, next){
   }
   const out = [];
   const passo = (view, ms) => out.push({ state: { ...next, table: { ...next.table, phase: 'partita' }, legal: [], view: { ...v, ...view } }, ms });
-  const ferme = { prizes: p.prizes, nextPrize: p.nextPrize, vicini: p.vicini, gridi: p.gridi || {}, ...(v.cards ? { attesi: p.attesi || [] } : {}) };
+  const ferme = { prizes: p.prizes, nextPrize: p.nextPrize, vicini: p.vicini, gridi: p.gridi || {}, ...(v.cards ? { attesi: p.attesi || [], ferma: false } : {}) };
   if (next.table.options?.primaFigura && nomeDi(next, v.last)) passo({ ...ferme, drawn: p.drawn, last: p.last, left: p.left, indovina: v.last }, FIGURA_MS);
   const nuovi = v.prizes.slice(p.prizes.length), io = next.me?.seat, chiude = v.phase !== 'play';
   const mio = io != null && nuovi.some((x) => seatsOf(x).includes(io));
@@ -259,6 +261,7 @@ export default {
     // cosa fare (la chiamata intera la sente il lettore di schermo). Con la TV collegata legge la TV: due voci si coprono
     const legge = st.me?.seat === v.banco && v.last != null && !st.table.tv && !!nomeDi(st, v.last);
     const testo = v.indovina != null ? 'Che numero è?' : v.last == null ? 'Il primo numero esce tra poco' : mio ? `Hai fatto ${PRIZE_NAMES[mio.prize].toLowerCase()}!`
+      : v.ferma ? `<span class="solo-voce">${uscito}. </span>${GIA_FATTO[v.nextPrize]}: ${PRIZE_NAMES[v.nextPrize].toLowerCase()} su un’altra riga`
       : serve.length ? `<span class="solo-voce">${uscito}. </span><span class="tb-serve${serve.length === 1 ? ' uno' : ''}">${aspetti}</span>`
       : legge ? `Leggi agli altri<span class="solo-voce">: ${esc(chiamata(st))}</span>` : uscito;
     // il grido prende il posto del piattino: il pollice è già lì, e le cartelle non si spostano

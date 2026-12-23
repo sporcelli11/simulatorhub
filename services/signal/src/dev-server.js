@@ -15,8 +15,8 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
-import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, isCodiceSchermo, nuovoCodiceSchermo, SCHERMO_DURATA_MS, TABLE_LIMITS } from '../../table/src/table.js';
-import { leggiModo, decidiTavolo, CORPO_TAVOLO_MAX } from '../../table/src/apertura.js';
+import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, isCodiceSchermo, nuovoCodiceSchermo, liberaPosti, uscita, SCHERMO_DURATA_MS, TABLE_LIMITS } from '../../table/src/table.js';
+import { leggiModo, decidiTavolo, CORPO_TAVOLO_MAX, CORPO_USCITA_MAX } from '../../table/src/apertura.js';
 import { SCHERMO_TV } from '../../table/src/schermo.js';
 import { aperturaTavoli } from '../../api/src/config.js';
 import { limitatori } from '../../api/src/limiti.js';
@@ -148,6 +148,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       })
       .finally(() => { t.writing = null; });
   };
+  const scollega = (t, ids) => { for (const c of t.conns) if (ids.includes(c.att.id)) c.att.id = null; };
   const tableWake = (t) => {
     clearTimeout(t.timer);
     const at = wakeAt(t.table, Date.now());
@@ -155,7 +156,9 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     t.timer = setTimeout(() => { t.queue = t.queue.then(() => {
       const now = Date.now();
       const moved = tick(t.table, { games: GAMES, now });
-      if (moved || presence(t.table, onlineOf(t), now)) tableSend(t);
+      const altro = presence(t.table, onlineOf(t), now), via = liberaPosti(t.table, { games: GAMES, online: onlineOf(t), now });
+      if (via) scollega(t, via);
+      if (moved || altro || via) tableSend(t);
       tableWrite(t);
       tableWake(t);
       return leghePoi(t);
@@ -207,6 +210,29 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         const pieno = t && ingresso(t, url).pieno;
         res.writeHead(t ? 200 : 404, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
         return res.end(JSON.stringify(!t ? { error: 'non-trovato' } : pieno ? { code: tg[1], pieno } : { code: tg[1] }));
+      }
+      // chi chiude la pagina o esce dall'account, come online (worker.js e durable.js)
+      const tu = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/uscita$/);
+      if (tu){
+        const origin = req.headers.origin;
+        if (req.method !== 'POST') return sendJson(405, { error: 'metodo' });
+        if (!origin || new URL(origin).host !== req.headers.host) return sendJson(403, { error: 'origine' });
+        if (!(await entro(req, 'api', 'tavoli'))) return troppe(res);
+        let text = '';
+        for await (const chunk of req){ text += chunk; if (text.length > CORPO_USCITA_MAX) return sendJson(413, { error: 'troppo-grande' }); }
+        const t = isCode(tu[1]) && tables.get(tu[1]);
+        if (!t) return sendJson(404, { error: 'non-trovato' });
+        let msg = null; try { msg = JSON.parse(text); } catch { /* */ }
+        await (t.queue = t.queue.then(async () => {
+          const r = await uscita(t.table, msg, { games: GAMES, online: onlineOf(t) });
+          if (!r.ok) return sendJson(400, { error: r.error });
+          if (r.id) scollega(t, [r.id]);
+          if (r.changed) tableSend(t);
+          tableWake(t);
+          await leghePoi(t);
+          sendJson(200, { ok: true });
+        }).catch((e) => log('errore', e)));
+        return;
       }
       if ((url.pathname === '/api/leghe' || /^\/api\/leghe\/[A-Z0-9]{6}$/.test(url.pathname)) && req.method === 'POST'){
         const origin = req.headers.origin;

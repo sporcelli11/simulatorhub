@@ -127,7 +127,7 @@ test('sostituto: a fine partita e al via nuovo non resta niente; la partita dopo
   assert.deepEqual(table.sostituiti, []);
   assert.equal(stateFor(table, anna, { games, online: on(anna) }).table.members.find((m) => m.id === bruno.id).sost, undefined);
   assert.equal(presence(table, on(anna), now + 1), false);
-  assert.equal(wakeAt(table, now + 1), null);
+  assert.equal(wakeAt(table, now + 1), table.fuori[bruno.id] + TABLE_LIMITS.fuoriMs, 'solo il posto di chi manca, da liberare dopo 10 minuti');
 });
 
 test('sostituto: con il capotavola scollegato il ruolo passa e il suo posto lo gioca il computer', async () => {

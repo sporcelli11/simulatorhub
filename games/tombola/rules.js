@@ -150,6 +150,15 @@ function attesiDi(s, seat, prize, drawn, blocked){
   });
   return [...out].sort((a, b) => a - b);
 }
+/** Una riga di questo posto ha appena fatto i numeri del premio in palio, ma non vale perché ha preso il premio prima
+ *  (variante `stessaRiga` «No»): il telefono lo spiega, se no sembra un premio perso. */
+function rigaFerma(s, seat, prize, drawn){
+  const last = s.bag[s.drawnCount - 1];
+  return [...bloccate(s, prize)].some((k) => {
+    const [posto, i, r] = k.split(':').map(Number);
+    return posto === seat && s.cards[seat][i][r].includes(last) && rowHits(s.cards[seat][i][r], drawn) >= NEED[prize];
+  });
+}
 /** I posti a un numero dal premio in palio: un dato per tutti (la TV), senza dire quali numeri. */
 function viciniAl(s, prize, drawn){
   if (!prize) return [];
@@ -203,9 +212,11 @@ export default {
       help: 'Prima si vede solo la figura della Smorfia, e chi la conosce dice il numero ad alta voce. Il numero compare dopo 2 secondi e mezzo.' },
     // Di base «No» (richiesta di Sergio del 20/12/2026: «solitamente non si può, lascia di default disattivato»): il
     // capotavola può accenderla. Per Wikipedia la lettura più corretta è «Sì»: restano entrambe, cambia solo la base.
+    // Il 22/12/2026 Sergio ha ridetto la regola («se puoi fare ambo non puoi fare terno sulla stessa linea ma puoi fare la
+    // quaterna»): era già così, ma il testo di prima («il premio dopo su un'altra riga») non diceva della quaterna.
     stessaRiga: { default: false, values: [false, true], advanced: false,
-      label: 'Più premi sulla stessa riga?', names: { false: 'No, il premio dopo su un’altra riga', true: 'Sì, tutti' },
-      help: 'Sì: sulla stessa riga puoi fare ambo, poi terno, poi quaterna. No: dopo un premio, il premio successivo va fatto su un’altra riga.' },
+      label: 'Ambo e terno sulla stessa riga?', names: { false: 'No, ma la quaterna sì', true: 'Sì, tutti i premi' },
+      help: 'No: chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna. Allo stesso modo, dopo il terno si salta la quaterna e dopo la quaterna si salta la cinquina. Sì: sulla stessa riga si possono fare tutti i premi.' },
   },
 
   /** Ogni quanti secondi esce un numero: lo sceglie il capotavola, prima della partita o mentre si gioca (richiesta di
@@ -302,6 +313,7 @@ export default {
       // «Ti serve il 37»: i numeri che servono li sa solo il telefono di chi li aspetta. Con l'ambo in palio no: dopo il
       // primo numero sulla riga ne andrebbero bene quasi tutti
       v.attesi = s.phase === 'play' && nextPrize && nextPrize !== 'ambo' ? attesiDi(s, seat, nextPrize, drawn, bloccate(s, nextPrize)) : [];
+      v.ferma = s.phase === 'play' && !!NEED[nextPrize] && s.drawnCount > 0 && rigaFerma(s, seat, nextPrize, drawn);
     }
     return v;
   },

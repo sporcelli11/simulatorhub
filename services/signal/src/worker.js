@@ -8,7 +8,7 @@
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
 import { isCode, newCode, isCodiceSchermo, nuovoCodiceSchermo } from '../../table/src/table.js';
-import { leggiModo, decidiTavolo, CORPO_TAVOLO_MAX } from '../../table/src/apertura.js';
+import { leggiModo, decidiTavolo, CORPO_TAVOLO_MAX, CORPO_USCITA_MAX } from '../../table/src/apertura.js';
 import { aperturaTavoli } from '../../api/src/config.js';
 import { limitatoriDi } from '../../api/src/limiti.js';
 import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/privata.js';
@@ -176,6 +176,20 @@ async function instrada(request, env, ctx){
     if (!isCode(tg[1])) return new Response(JSON.stringify({ error: 'non-trovato' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
     const ns = tavoli(env);                        // dove è nato il tavolo (in UE con TAVOLI_GIURISDIZIONE)
     return ns.get(ns.idFromName(tg[1])).fetch(new Request(new URL(`/esiste${url.search}`, url)));
+  }
+  // chi chiude la pagina o esce dall'account lascia il tavolo (apps/hub/src/net.js, diUscita): { key, quando }. La chiave
+  // del telefono dice di chi è il posto, come nel saluto; il browser la manda anche a pagina chiusa (sendBeacon).
+  const tu = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/uscita$/);
+  if (tu){
+    if (request.method !== 'POST') return risposta({ error: 'metodo' }, 405);
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    const fermo = await limite(request, env, 'api', 'tavoli');
+    if (fermo) return fermo;
+    if (!isCode(tu[1])) return risposta({ error: 'non-trovato' }, 404);
+    const body = await request.text();
+    if (body.length > CORPO_USCITA_MAX) return risposta({ error: 'troppo-grande' }, 413);
+    const ns = tavoli(env);
+    return ns.get(ns.idFromName(tu[1])).fetch(new Request(new URL('/uscita', url), { method: 'POST', body }));
   }
   const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
   if (tm){

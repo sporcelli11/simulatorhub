@@ -40,6 +40,10 @@
 01-inizio-e-menu#c7c009e2,Inizio e menu,etichetta,lascia,,
 01-inizio-e-menu#c75e7e5e,Inizio e menu,etichetta,esci,,
 01-inizio-e-menu#a1e16026,Inizio e menu,frase,Connessione persa. Riprova tra poco.,,
+01-inizio-e-menu#fd2a7680,Inizio e menu,frase,Lasci anche la partita: il computer gioca al posto tuo fino alla fine e non puoi rientrare.,,
+01-inizio-e-menu#c69ed99f,Inizio e menu,frase,"Lasci anche la partita, che finisce per tutti.",,
+01-inizio-e-menu#f02f1558,Inizio e menu,frase,Lasci anche il tavolo dove sei seduto.,,
+01-inizio-e-menu#e2362199,Inizio e menu,titolo,Esci dall’account?,,titolo: al massimo 3 parole
 01-inizio-e-menu#129b42c9,Inizio e menu,avviso,Link copiato,,
 01-inizio-e-menu#4d8cee2d,Inizio e menu,avviso,Scrivi il codice {1} su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = hostSito()"
 01-inizio-e-menu#6ac01692,Inizio e menu,titolo,Interrompi la partita?,,titolo: al massimo 3 parole | compare 2 volte

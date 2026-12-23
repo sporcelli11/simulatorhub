@@ -86,13 +86,27 @@ export const TESTI_ACCOUNT = Object.freeze({
     'Quando scegli una password controlliamo che non sia tra quelle già finite in rete, con il servizio Have I Been Pwned: gli mandiamo solo i primi 5 caratteri di un’impronta della password, mai la password.',
   ],
 });
-/** Il testo da mostrare. «termini»: i termini d'uso di TERMINI (uguali con e senza account) → { titolo, nota, sezioni }.
+/** Il testo da mostrare. «termini»: i termini d'uso di TERMINI (uguali con e senza account) → { titolo, nota, breve,
+ *  sezioni }.
  *  Ogni altro id: l'informativa in breve, con le righe dell'account se sono accesi → { titolo, nota, punti }. */
 export function testoPer(id, account = statoAccount()){
-  if (id === 'termini') return { titolo: 'Termini d’uso', nota: `Aggiornati il ${TERMINI.aggiornati}.`, sezioni: TERMINI.sezioni };
+  const nomi = fornitoriAccesi();
+  if (id === 'termini') return { titolo: 'Termini e condizioni', nota: `Aggiornati il ${TERMINI.aggiornati}.`, breve: TERMINI.breve, sezioni: !nomi ? TERMINI.sezioni
+    // se Google, Apple o gli altri sono accesi, in fondo all'articolo «L'account» va questa riga
+    : TERMINI.sezioni.map((x) => (x.id === 'account' ? { ...x, punti: [...x.punti, `Se entri con ${nomi}, valgono anche le loro condizioni.`] } : x)) };
   const t = TESTI.privacy;
   if (account !== 'accesi') return { ...t };
-  return { titolo: t.titolo, nota: 'Queste righe dicono in breve che cosa succede ai tuoi dati, con l’account o senza. Il testo completo è nell’informativa qui sotto.', punti: [...t.punti, ...TESTI_ACCOUNT.privacy] };
+  return { titolo: t.titolo, nota: 'Queste righe dicono in breve che cosa succede ai tuoi dati, con l’account o senza. Il testo completo è nell’informativa qui sotto.',
+    punti: [...t.punti, ...TESTI_ACCOUNT.privacy, ...(nomi ? [rigaFornitori(nomi)] : [])] };
+}
+/** «Google», «Apple» o «Google o Apple» quando il server li ha accesi, altrimenti ''. */
+function fornitoriAccesi(){
+  const n = FORNITORI.filter(([id]) => accessoAcceso(id)).map(([, x]) => x);
+  return n.length > 1 ? `${n.slice(0, -1).join(', ')} o ${n.at(-1)}` : (n[0] || '');
+}
+/** Che cosa arriva da Google e Apple (auth.js: identificativo, email, nome di battesimo; niente foto, token non salvati). */
+export function rigaFornitori(nomi){
+  return `Se entri con ${nomi}, da loro riceviamo solo l’email, il nome di battesimo e un codice che dice che sei sempre tu. Non riceviamo la tua password né la foto, e non usiamo i tuoi dati di ${nomi} per altro. ${nomi} vede che hai usato il tuo account per entrare in Desco.`;
 }
 
 
@@ -157,6 +171,16 @@ const locale = {
   get(k){ try { return globalThis.localStorage?.getItem(k) ?? null; } catch { return null; } },
   set(k, v){ try { if (v == null) globalThis.localStorage?.removeItem(k); else globalThis.localStorage?.setItem(k, v); } catch { /* navigazione privata */ } },
 };
+// Uscire dall'account è anche lasciare il tavolo (Sergio, 23/12/2026): il posto è del telefono, non della sessione, e
+// senza questo restava. main.js: domanda() → { titolo, testo } se il telefono è a un tavolo, altrimenti null; lascia() →
+// lascia i tavoli; conferma({ titolo, testo, si, no, onSi }): il foglio della domanda.
+let uscitaTavolo = { domanda: () => null, lascia: () => {}, conferma: (x) => x.onSi() };
+export const impostaUscitaTavolo = (x) => { uscitaTavolo = { ...uscitaTavolo, ...x }; };
+/** Prima di uscire: con un tavolo aperto lo si chiede; poi si lascia il tavolo e si esce. */
+function primaDiUscire(esci){
+  const via = () => { uscitaTavolo.lascia(); esci(); }, d = uscitaTavolo.domanda();
+  if (d) uscitaTavolo.conferma({ ...d, si: 'Esci', no: 'Resta', onSi: via }); else via();
+}
 let eseguiDopo = () => {};
 /** main.js: che cosa fare con un'azione ripresa ({ tipo: 'apri', extra } apre il tavolo; { tipo: 'vai', hash }). */
 export const impostaDopoAccesso = (fn) => { eseguiDopo = fn; };
@@ -187,8 +211,10 @@ function riprendi(io){
 }
 /** Gli errori del ritorno da Google e Apple (/?accesso=errore&error=<codice>, 08-api.md §3.1). */
 export function testoErroreOAuth(codice){
-  if (codice === 'account_not_linked') return 'Accedi con email e password, poi collega Google dal profilo.';
-  if (codice === 'collega_dal_profilo') return 'Accedi con email e password e collega Apple dal profilo.';
+  // un account con la stessa email c'è già e il fornitore non ha confermato l'email (Facebook), o è l'email nascosta
+  // di Apple: non si collega da solo. Si entra con la password (o con «Password dimenticata?»)
+  if (codice === 'account_not_linked' || codice === 'collega_dal_profilo') return 'C’è già un account con questa email. Accedi con email e password.';
+  if (codice === 'email_not_found') return 'Il tuo account non ci ha dato l’email. Registrati con email e password.';
   return 'Non è andata: riprova.';
 }
 /** All'apertura della pagina (main.js): il ritorno da Google o Apple. Con un errore «Accedi» lo dice; senza, si legge
@@ -280,14 +306,23 @@ const consensiHTML = ({ novita = true } = {}) => `<div class="conto-campo" data-
       <p class="errore-campo" id="conto-consensi-errore" hidden></p></div>
     ${novita ? '<label class="spunta"><input type="checkbox" name="marketing"> <span>Voglio ricevere via email le novità di Desco (facoltativo)</span></label>' : ''}`;
 
-/** Google e Apple, se il server li ha accesi: strade in più sotto il modulo, mai le sole. */
+/** Google e Apple, se il server li ha accesi: in cima, per entrare con un tocco (richiesta di Sergio del 20/12/2026),
+ *  e sotto il modulo con email e password, che resta sempre (G27). Lo stesso pulsante serve per entrare e per
+ *  registrarsi: chi arriva la prima volta completa i dati e i consensi dopo («Completa i tuoi dati»). */
 function fornitori(){
-  const b = [['google', 'Google'], ['apple', 'Apple']].filter(([id]) => accessoAcceso(id));
-  return b.length ? `<p class="conto-oppure">oppure</p><div class="conto-fornitori">${b.map(([id, nome]) => `<button class="btn secondario conto-${id}" type="button" data-act="conto-${id}">${FORNITORE[id]}<span>Accedi con ${nome}</span></button>`).join('')}</div>` : '';
+  const b = FORNITORI.filter(([id]) => accessoAcceso(id));
+  return b.length ? `<div class="conto-fornitori">${b.map(([id, nome]) => `<button class="btn conto-${id}" type="button" data-act="conto-${id}">${FORNITORE[id]}<span>Continua con ${nome}</span></button>`).join('')}</div><p class="conto-oppure"><span>oppure con l’email</span></p>` : '';
 }
-// i segni dei due fornitori, a un colore (currentColor): solo per riconoscerli, il nome è scritto accanto
+// nell'ordine dei pulsanti: Google, Facebook (pubblico più grande, richiesta del 20/12/2026), Apple
+const FORNITORI = [['google', 'Google'], ['microsoft', 'Microsoft'], ['facebook', 'Facebook'], ['apple', 'Apple']];
+// i segni dei fornitori come chiedono le loro regole: la «G» a quattro colori su un pulsante bianco
+// (developers.google.com/identity/branding-guidelines) e la mela bianca su un pulsante nero (Apple, Human Interface
+// Guidelines, «Sign in with Apple»); i quattro quadrati su bianco con bordo #8C8C8C (Microsoft, «Sign in with Microsoft» branding); la «f» bianca su blu #1877F2 (Meta, linee guida del marchio Facebook); il nome è
+// scritto accanto
 const FORNITORE = {
-  google: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3zM12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22zM6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2zM12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 5.9 12 5.9z"/></svg>',
+  google: '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+  microsoft: '<svg class="ico" viewBox="0 0 21 21" aria-hidden="true"><path fill="#f25022" d="M1 1h9v9H1z"/><path fill="#7fba00" d="M11 1h9v9h-9z"/><path fill="#00a4ef" d="M1 11h9v9H1z"/><path fill="#ffb900" d="M11 11h9v9h-9z"/></svg>',
+  facebook: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>',
   apple: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.5 4.5 0 0 0-3.5-1.9c-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8a4.8 4.8 0 0 0-4 2.4c-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8 2.1-1.2 2.9-2.4a10 10 0 0 0 1.3-2.7 4.2 4.2 0 0 1-2.4-4zM14 5.6A4.2 4.2 0 0 0 15 2.5a4.3 4.3 0 0 0-2.8 1.5 4 4 0 0 0-1 3c1.1 0 2.1-.5 2.8-1.4z"/></svg>',
 };
 /** G26: perché serve l'account, e le strade senza: sedersi al tavolo di un altro, il computer. */
@@ -304,12 +339,12 @@ function schermoAccedi({ server = true } = {}){
   setTimeout(sveglia, 0);
   const g26 = perche();
   return { key: `fermo:accedi${g26 ? ':tavolo' : ''}${s.avviso ? `:${s.avviso}` : ''}`, html: pagina('Accedi', `${server && s.io === 'errore' ? '<p class="nota">Il server non risponde. Riprova tra poco.</p>' : ''}${g26}${avvisoHTML()}
+    ${fornitori()}
     <form class="conto-modulo" data-form="conto-accedi" novalidate>
     ${campo('email', 'Email', emailInput())}
     ${campoPassword('password', 'Password', 'current-password')}
     <p class="conto-dimenticata"><a class="link" href="#/password-dimenticata" data-nav>Password dimenticata?</a></p>
     ${errore}<button class="btn" type="submit">Accedi</button></form>
-    ${fornitori()}
     <p class="conto-altro">Non hai ancora un account? <a class="link" href="#/registrati" data-nav>Registrati</a></p>
     <p class="altri-link conto-ospite"><a class="link" href="#/entra" data-nav>${ICON.entra}Gioca come ospite</a></p>`, s.daDove || '#/') };
 }
@@ -317,6 +352,7 @@ function schermoRegistrati(){
   setTimeout(widgetTurnstile, 0); setTimeout(sveglia, 0);
   return { key: `fermo:registrati${s.avviso ? `:${s.avviso}` : ''}`, html: pagina('Registrati', `${perche()}${avvisoHTML()}
     <p class="nota conto-eta">A Desco possono giocare tutti, anche senza account. Per registrarti devi avere almeno ${ETA_MINIMA} anni.</p>
+    ${fornitori()}
     <form class="conto-modulo" data-form="conto-registrati" novalidate>
     ${campiAnagrafica()}
     ${campo('email', 'Email', emailInput())}
@@ -490,12 +526,24 @@ function giaDentro(io){
   return attesa('Profilo');
 }
 
+/** I termini come un contratto: il riassunto, poi gli articoli numerati (4, 4.1, a, b). I numeri sono scritti nella
+ *  pagina, così si leggono anche in una copia o con un lettore di schermo. «{art:id}» diventa il numero dell'articolo. */
+function articoliHTML(t){
+  const numero = Object.fromEntries(t.sezioni.map((x, i) => [x.id, i + 1]));
+  const frase = (x) => esc(x).replace(/\{art:(\w+)\}/g, (_, id) => numero[id]);
+  const punto = (p, n) => `<div class="conto-punto"><span class="conto-numero">${n}</span><div><p>${frase(p.testo || p)}</p>${p.voci
+    ? `<ul>${p.voci.map((v, i) => `<li><span>${'abcdefghijklmnopqrstuvz'[i]})</span> ${frase(v)}</li>`).join('')}</ul>` : ''}</div></div>`;
+  return `<section class="conto-breve" aria-label="In breve"><h2>In breve</h2><ul class="conto-testo">${t.breve.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="nota">Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.</p></section>
+    ${t.sezioni.map((x, i) => `<section class="conto-articolo"><h2 class="conto-sezione">${i + 1}. ${esc(x.titolo)}</h2>${x.punti.map((p, k) => punto(p, `${i + 1}.${k + 1}`)).join('')}</section>`).join('')}`;
+}
+
 /** La schermata di una pagina dell'account o dei testi → { key, html }. */
 export function schermoConto(r = {}){
   if (r.view === 'testi'){
     const id = r.id === 'termini' ? 'termini' : 'privacy', t = testoPer(id);
     const lista = (punti) => `<ul class="conto-testo">${punti.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-    const corpo = t.sezioni ? t.sezioni.map((x) => `<h2 class="conto-sezione">${esc(x.titolo)}</h2>${lista(x.punti)}`).join('') : lista(t.punti);
+    const corpo = t.sezioni ? articoliHTML(t) : lista(t.punti);
     return { key: `menu:testi:${id}`, html: `<div class="pagina conto">${testa(t.titolo, statoAccount() === 'accesi' && !schermoTV() ? '#/profilo' : '#/come')}<main class="contenuto stretto">
       <p class="nota">${esc(t.nota)}</p>
       ${corpo}${id === 'privacy' && !schermoTV() ? sceltaHTML() : ''}${informativaCompleta()}</main></div>` };
@@ -786,7 +834,7 @@ export function moduloConto(f, err){
     if (f.elements.conferma && conferma !== 'CANCELLA') return no('', [{ campo: 'conferma', messaggio: 'Scrivi CANCELLA, tutto maiuscolo.' }]);
     chiama('/api/io', f.elements.password ? { password } : { conferma: 'CANCELLA' }, 'DELETE').then((r) => {
       fine();
-      if (r.status === 200){ locale.set(DOPO, null); fuori(); s.avviso = 'Account cancellato.'; return vai('#/accedi'); }
+      if (r.status === 200){ locale.set(DOPO, null); uscitaTavolo.lascia(); fuori(); s.avviso = 'Account cancellato.'; return vai('#/accedi'); }
       if (r.d?.errore === 'password-sbagliata') return no('', [{ campo: 'password', messaggio: 'La password è sbagliata.' }]);
       if (r.status === 403 && r.d?.errore === 'riverifica'){ s.rientra = true; return ridisegna(); }
       if (r.status === 401) return fuori();
@@ -836,7 +884,8 @@ function mostraPassword(bt){
 /** I pulsanti data-act="conto-…". avviso(testo): l'avviso breve in basso. → true se l'ha gestito. */
 export function azioneConto(act, el = null, { avviso = () => {} } = {}){
   if (act === 'conto-mostra'){ mostraPassword(el); return true; }
-  if (act === 'conto-google' || act === 'conto-apple'){ conFornitore(act.slice(6), avviso); return true; }
+  // ogni fornitore della lista (Google, Microsoft, Facebook, Apple): prima c'erano solo Google e Apple e Microsoft non partiva
+  if (FORNITORI.some(([id]) => act === `conto-${id}`)){ conFornitore(act.slice(6), avviso); return true; }
   if (act === 'conto-dimenticata-ancora'){ s.mandata = ''; ridisegna(); return true; }
   if (act === 'conto-riconferma'){ const g = (typeof location !== 'undefined' ? location.hash : '').split('/')[2]; if (g) s.conferme.delete(g); ridisegna(); return true; }
   if (act === 'conto-rimanda'){
@@ -847,13 +896,13 @@ export function azioneConto(act, el = null, { avviso = () => {} } = {}){
     return true;
   }
   if (act === 'conto-esci'){
-    chiama('/api/auth/sign-out', {}).catch(() => null).finally(() => { s.avviso = ''; fuori(); avviso('Sei uscito'); vai('#/'); });
+    primaDiUscire(() => chiama('/api/auth/sign-out', {}).catch(() => null).finally(() => { s.avviso = ''; fuori(); avviso('Sei uscito'); vai('#/'); }));
     return true;
   }
   if (act === 'conto-esci-tutti'){
     // tutte le sessioni, anche questa: il server toglie anche il cookie di questo dispositivo (10-account-e-tavoli.md §6)
-    chiama('/api/auth/revoke-sessions', {}).catch(() => null)
-      .finally(() => { s.avviso = 'Sei uscito da tutti i dispositivi.'; s.avvisoDa = 0; fuori(); vai('#/accedi'); });
+    primaDiUscire(() => chiama('/api/auth/revoke-sessions', {}).catch(() => null)
+      .finally(() => { s.avviso = 'Sei uscito da tutti i dispositivi.'; s.avvisoDa = 0; fuori(); vai('#/accedi'); }));
     return true;
   }
   if (act === 'conto-scollega'){
@@ -871,8 +920,8 @@ export function azioneConto(act, el = null, { avviso = () => {} } = {}){
   if (act === 'conto-dati'){ scaricaDati(avviso); return true; }
   if (act === 'conto-rientra'){
     // la cancellazione di un account senza password chiede di essere entrati da poco: si esce, si rientra e si torna qui
-    locale.set(DOPO, JSON.stringify({ tipo: 'vai', hash: '#/profilo/cancella', quando: Date.now() }));
-    chiama('/api/auth/sign-out', {}).catch(() => null).finally(() => { fuori(); vai('#/accedi'); });
+    const dopo = () => locale.set(DOPO, JSON.stringify({ tipo: 'vai', hash: '#/profilo/cancella', quando: Date.now() }));
+    primaDiUscire(() => { dopo(); chiama('/api/auth/sign-out', {}).catch(() => null).finally(() => { fuori(); vai('#/accedi'); }); });
     return true;
   }
   return false;

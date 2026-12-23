@@ -7,6 +7,7 @@
 90-errori-del-tavolo#66c10f6e,Tavolo (server) · errori e nomi,nome del computer,Tonino,,nome di un giocatore finto
 90-errori-del-tavolo#2c0d557d,Tavolo (server) · errori e nomi,nome del computer,Rosa,,nome di un giocatore finto
 90-errori-del-tavolo#6a031577,Tavolo (server) · errori e nomi,nome del computer,Gigi,,nome di un giocatore finto
+90-errori-del-tavolo#96d13c0f,Tavolo (server) · errori e nomi,errore,Messaggio non valido.,,compare 2 volte
 90-errori-del-tavolo#3dd317d2,Tavolo (server) · errori e nomi,frase,"Nella sfida del giorno tutti giocano lo stesso gioco, con le stesse regole e contro lo stesso computer. Per fare un’altra partita torna indietro.",,
 90-errori-del-tavolo#ed7b1376,Tavolo (server) · errori e nomi,errore,Un posto si riprende solo da un telefono.,,
 90-errori-del-tavolo#9cd0a45d,Tavolo (server) · errori e nomi,errore,Hai già il tuo posto.,,compare 2 volte
@@ -16,7 +17,6 @@
 90-errori-del-tavolo#ccf88071,Tavolo (server) · errori e nomi,errore,"Il codice è sbagliato, oppure il posto è ancora collegato a un altro telefono.",,
 90-errori-del-tavolo#d6e64348,Tavolo (server) · errori e nomi,errore,Questo posto è già collegato a un telefono: non puoi prenderlo.,,
 90-errori-del-tavolo#56e88f4e,Tavolo (server) · errori e nomi,frase,Questo gioco adesso è in pausa. Scegline un altro.,,
-90-errori-del-tavolo#96d13c0f,Tavolo (server) · errori e nomi,errore,Messaggio non valido.,,
 90-errori-del-tavolo#e9135774,Tavolo (server) · errori e nomi,errore,Solo i giocatori possono presentarsi al tavolo.,,
 90-errori-del-tavolo#7625ba4b,Tavolo (server) · errori e nomi,errore,Questo nome non va bene: scegline un altro.,,compare 2 volte
 90-errori-del-tavolo#948c85c8,Tavolo (server) · errori e nomi,errore,Questo tavolo è una sfida del giorno: si gioca da soli.,,
