@@ -924,7 +924,7 @@ async function provaChiudi(){
     await p.waitForSelector('[data-act="chiudi-no"]', { timeout: 3000 });
     await p.waitForTimeout(400);
     const aperta = await p.evaluate(() => ({ momento: document.querySelector('.momento')?.textContent.trim(), btn: [...document.querySelectorAll('.barra-azioni .btn')].map((b) => b.textContent.trim()) }));
-    check('B-10', `${label}: il primo tocco apre la conferma`, /Vuoi chiudere la partita per tutti\?/.test(aperta.momento) && aperta.btn.join('|') === 'Chiudi|Continua', JSON.stringify(aperta));
+    check('B-10', `${label}: il primo tocco apre la conferma`, /Vuoi chiudere la partita per tutti\?/.test(aperta.momento) && aperta.btn.join('|') === 'Chiudi|Continua a giocare', JSON.stringify(aperta));
     check('B-10', `${label}: senza conferma non si manda nulla`, T.st.table.phase === 'partita' && T.st.view.phase === 'riepilogo', `${T.st.table.phase}/${T.st.view.phase}`);
     await shot(p, 'sette-e-mezzo-chiudi');
     await p.click('[data-act="chiudi-no"]');
@@ -1055,7 +1055,7 @@ const REGISTRA_GIRO = () => {
       const props = [...new Set(kf.flatMap((k) => Object.keys(k).filter((x) => !['offset', 'computedOffset', 'easing', 'composite'].includes(x))))];
       window.__giri.push({ a, t, dur: tm.duration, delay: tm.delay || 0, props, posto: a.effect?.target?.parentElement?.getAttribute('data-k') || '' });
     }
-    if (!window.__riepilogo && /La più bassa/.test(document.querySelector('.cu-ultima')?.textContent || '')) window.__riepilogo = t;
+    if (!window.__riepilogo && /La carta più bassa/.test(document.querySelector('.cu-ultima')?.textContent || '')) window.__riepilogo = t;
     window.__giroCu = requestAnimationFrame(giro);
   };
   giro();
