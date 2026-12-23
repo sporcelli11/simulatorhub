@@ -133,3 +133,23 @@ test('TV nel salotto: «Ritmo calmo» come dato quando il capotavola lo sceglie 
   assert.doesNotMatch(tv([anna, bruno], 'briscola'), /Ritmo calmo|dato-ritmo/);
   assert.doesNotMatch(tv([anna, bruno], 'briscola', { ritmo: 'normale' }), /Ritmo calmo|dato-ritmo/);
 });
+
+test('TV in attesa con tanta gente: l’elenco esce dalla colonna, codice e QR restano con il passo per entrare', async () => {
+  const { FOLLA, misuraCodice } = await import('../../apps/hub/src/tv-salotto.js');
+  const gente = (n, x = {}) => Array.from({ length: n }, (_, i) => membro(`g${i}`, `Nome ${i + 1}`, { capo: !i, ...(i === 1 ? x : {}) }));
+  const pochi = tv(gente(FOLLA), 'tombola'), tanti = tv(gente(30, { on: false }), 'tombola');
+  assert.ok(!/tv-folla/.test(pochi), 'fino a FOLLA persone la pagina è quella di sempre');
+  assert.match(tanti, /class="tv tv-salotto tv-folla"/);
+  assert.equal((tanti.match(/class="tv-seduto/g) || []).length, 30, 'ci sono tutti');
+  assert.match(tanti, /<\/div>\s*<ul class="membri tv-membri tv-folla-elenco tv-in-5">/, 'l’elenco è fuori dalla colonna accanto al QR');
+  assert.match(tanti, /class="tv-qr" role="img"/);
+  assert.match(vista(tanti), /Inquadra il codice QR oppure apri desco\.example e scrivi il codice/);
+  assert.match(vista(tanti), /Al tavolo 30 .*Pronti .*Nome 1 dà il via/);
+  assert.ok(voce(tanti).includes('30 persone') && voce(tanti).includes('capotavola') && voce(tanti).includes('scollegato'), 'i segni restano al lettore di schermo');
+  // chi sta entrando conta: la pagina non cambia posto quando scrive il nome
+  assert.match(tv(gente(FOLLA), 'tombola', { entrando: 1 }), /tv-folla/);
+  // il codice con le lettere larghe si stringe, gli altri restano grandi
+  assert.equal(misuraCodice('LEFTJ'), 6.2);
+  assert.ok(misuraCodice('WWWWW') < 4 && misuraCodice('WWWWW') > 3.5);
+  assert.match(tanti, /class="tv-codice" style="--codice:6(?:\.\d)?em"|class="tv-codice" style="--codice:5\.\dem"/);
+});

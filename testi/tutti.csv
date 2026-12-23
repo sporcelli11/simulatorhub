@@ -354,7 +354,7 @@
 02-tavolo-prima-del-via#2750c7a5,Tavolo prima del via · telefono,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle | compare 4 volte"
 02-tavolo-prima-del-via#32febe06,Tavolo prima del via · telefono,titolo,Come ti chiami?,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#7a71cf5c,Tavolo prima del via · telefono,etichetta,Siediti,,
-02-tavolo-prima-del-via#37b776f4,Tavolo prima del via · telefono,etichetta,Al tavolo,,compare 2 volte
+02-tavolo-prima-del-via#37b776f4,Tavolo prima del via · telefono,etichetta,Al tavolo,,
 02-tavolo-prima-del-via#c12e8705,Tavolo prima del via · telefono,etichetta,Chi sei,,
 02-tavolo-prima-del-via#919f7201,Tavolo prima del via · telefono,voce per lettore di schermo,Nomi pronti,,"si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#ed975eef,Tavolo prima del via · telefono,pulsante,Cambia animale,,pulsante: al massimo 2 parole
@@ -374,6 +374,7 @@
 02-tavolo-prima-del-via#a75c5025,Tavolo prima del via · telefono,etichetta,Riscrivi il codice,,
 02-tavolo-prima-del-via#b6e264cd,Tavolo prima del via · TV,etichetta,Le mie carte,,
 02-tavolo-prima-del-via#59fcd73c,Tavolo prima del via · TV,frase,Ruota lo schermo in orizzontale.,,
+02-tavolo-prima-del-via#eb72a691,Tavolo prima del via · TV,etichetta,Pronto,,
 02-tavolo-prima-del-via#39db24e7,Tavolo prima del via · TV,etichetta,contro,,
 02-tavolo-prima-del-via#c2432ba4,Tavolo prima del via · TV,frase,Al tavolo ci sono {1} giocatori su {2} posti: si può cominciare.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = n · {2} = max"
 02-tavolo-prima-del-via#8815ad92,Tavolo prima del via · TV,etichetta,Siete troppi,,
@@ -382,16 +383,19 @@
 02-tavolo-prima-del-via#bfbf2b00,Tavolo prima del via · TV,frase,Questa partita vale per la lega {1}.,,Lascia {1}: il programma ci mette un valore. {1} = l.nome
 02-tavolo-prima-del-via#45bb1280,Tavolo prima del via · TV,etichetta,Partita della lega {1},,Lascia {1}: il programma ci mette un valore. {1} = l.nome
 02-tavolo-prima-del-via#2facf3d7,Tavolo prima del via · TV,frase,{1} non dà punti per la lega {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = g.name · {2} = l.nome"
-02-tavolo-prima-del-via#f737e387,Tavolo prima del via · TV,etichetta,<b>{1}</b> dà il via,,"Lascia {1}: il programma ci mette un valore. {1} = esc(capo.name) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+02-tavolo-prima-del-via#fd01c2c2,Tavolo prima del via · TV,frase,Inquadra il codice QR<small>oppure apri <b>{1}</b> e scrivi il codice</small>,,"Lascia {1}: il programma ci mette un valore. {1} = esc(hostSito()) | Lascia i segni fra < e > come sono (grassetto, a capo)"
+02-tavolo-prima-del-via#f03e620e,Tavolo prima del via · TV,frase,Inquadra il codice QR oppure apri {1} e scrivi il codice.,,Lascia {1}: il programma ci mette un valore. {1} = hostSito()
+02-tavolo-prima-del-via#f737e387,Tavolo prima del via · TV,etichetta,<b>{1}</b> dà il via,,"Lascia {1}: il programma ci mette un valore. {1} = esc(capo.name) | Lascia i segni fra < e > come sono (grassetto, a capo) | compare 2 volte"
 02-tavolo-prima-del-via#f09e7f6d,Tavolo prima del via · TV,frase,{1} dà il via dal suo telefono.,,Lascia {1}: il programma ci mette un valore. {1} = capo.name
 02-tavolo-prima-del-via#8dbc5659,Tavolo prima del via · TV,frase,Il capotavola dà il via.,,
 02-tavolo-prima-del-via#37287f7b,Tavolo prima del via · TV,frase,Il capotavola dà il via dal telefono,,
-02-tavolo-prima-del-via#fd01c2c2,Tavolo prima del via · TV,frase,Inquadra il codice QR<small>oppure apri <b>{1}</b> e scrivi il codice</small>,,"Lascia {1}: il programma ci mette un valore. {1} = host | Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#249b093a,Tavolo prima del via · TV,frase,Scrivi il tuo nome,,
-02-tavolo-prima-del-via#f03e620e,Tavolo prima del via · TV,frase,Inquadra il codice QR oppure apri {1} e scrivi il codice.,,Lascia {1}: il programma ci mette un valore. {1} = hostSito()
 02-tavolo-prima-del-via#f8547fa4,Tavolo prima del via · TV,etichetta,<b>{1}</b> sceglie il gioco,,"Lascia {1}: il programma ci mette un valore. {1} = esc(capo.name) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#b083826c,Tavolo prima del via · TV,frase,Chi entra per primo diventa capotavola e sceglie il gioco.,,
+02-tavolo-prima-del-via#2a3267e2,Tavolo prima del via · TV,etichetta,una persona,,
+02-tavolo-prima-del-via#60a262c5,Tavolo prima del via · TV,etichetta,{1} persone,,Lascia {1}: il programma ci mette un valore. {1} = ms.length
 02-tavolo-prima-del-via#fb54dfec,Tavolo prima del via · TV,etichetta,Desco,,
+02-tavolo-prima-del-via#0149fe0d,Tavolo prima del via · TV,titolo,Al tavolo{1},,Lascia {1}: il programma ci mette un valore. {1} = quanti | titolo: al massimo 3 parole
 02-tavolo-prima-del-via#5571cf57,Tavolo prima del via · TV,titolo,Contro il computer,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#29632b98,Tavolo prima del via · TV,titolo,Siediti al tavolo,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#f8c71943,Tavolo prima del via · TV,frase,Ognuno vede le sue carte sul telefono.,,

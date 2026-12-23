@@ -128,7 +128,7 @@ export function vocePerStato(st, { tv }){
   if (!parla) impostazioni = { ...impostazioni, voce: false };
   if (!parla || !impostazioni.voce) narratore.zitto();
   else if (st.table.game && haVoce(st.table.game)) prepara(st.table.game, st.table.options);
-  attendoTasto(parla && impostazioni.voce && impostazioni.volume > 0 && haVoce(st.table.game), tv);
+  attendoTasto(parla && impostazioni.voce && impostazioni.volume > 0 && haVoce(st.table.game), tv, st.table.phase === 'salotto');
   // un tavolo appena aperto (o ritrovato): niente racconti di ciò che è già successo
   if (!prima || prima.table.code !== st.table.code) return;
   if (st.table.phase === 'salotto' && prima.table.phase !== 'salotto') narratore.zitto();
@@ -158,11 +158,11 @@ export async function provaVoceQui(st){
 }
 
 // ---------- lo schermo che aspetta un tasto ----------
-let cartello = null, serve = false, muto = false, suTV = true, controllo = null;
+let cartello = null, serve = false, muto = false, suTV = true, inSala = false, controllo = null;
 function segnaMuto(x){ muto = x; cartelloMuto(); }
 /** La voce serve su questo schermo: se l'audio è fermo si dice come farlo partire. */
-function attendoTasto(si, tv = true){
-  serve = si; suTV = tv;
+function attendoTasto(si, tv = true, sala = false){
+  serve = si; suTV = tv; inSala = tv && sala;
   if (si && STILE_REGISTRATO && !controllo) controllo = setTimeout(async () => { const a = audio(); if (a) segnaMuto(!(await inMoto(a))); }, 600);
   cartelloMuto();
 }
@@ -174,6 +174,10 @@ function cartelloMuto(){
     cartello.textContent = suTV ? 'Premi OK per sentire la voce' : 'Tocca lo schermo per sentire la voce';
     document.body.append(cartello);
   } else if (!vedi && cartello){ cartello.remove(); cartello = null; }
+  // sulla TV in attesa il cartello è più piccolo e, con tanta gente, il QR gli lascia il posto (voce.css, tv.css):
+  // copriva il bordo del QR, che allora non si leggeva più
+  if (cartello) cartello.classList.toggle('in-sala', inSala);
+  document.documentElement.classList.toggle('voce-attende', !!cartello && inSala);
 }
 if (typeof document !== 'undefined') for (const e of ['pointerdown', 'keydown']) document.addEventListener(e, () => { const a = muto && audio(); if (a) inMoto(a).then((va) => segnaMuto(!va)); }, true);
 
