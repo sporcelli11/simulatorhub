@@ -3374,4 +3374,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   per sentire la voce» copriva il bordo del QR: ora è più piccolo e il QR gli lascia il posto. Prova nuova:
   `npm run e2e:attesa-tv` (1024×768, 1280×720, 1280×800, 1366×768, 1600×900, 1920×1080, 4K; il QR si legge con jsQR). Verde in
   Chromium 159 e 94; in Chromium 76 controllati 4 casi. `npm test` 2250 verdi. Non provato su una TV vera.
+  Nel browser verdi anche `hub-tavolo`, `hub-rete`, `hub-trasmissione`, `hub-voce`; `hub-sostituto` è rossa, e lo è già sul
+  ramo pubblicato (messaggio in bacheca).
   Trovato e non corretto: in Chromium 76 (Samsung del 2021) tutti i testi della TV sono piccoli (messaggio in bacheca).
