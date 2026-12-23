@@ -85,6 +85,7 @@ che tocca il punto vero. `stanza()`, `regge(tel)`, `indica(tel)`, `aMano(t)`. Le
 
 Serve anche `ln -s $N/stanza.js .`; la copertina è `FERMI=2.05 node $N/rendi.mjs 'film/sopra-sotto.html?copertina' fermi/cop`. Se nella chiusura si legge
 «Error response», manca `a/logo.svg` (si estrae da `apps/hub/src/icons.js`).
+La grana del buio pesa: il video finito si ricomprime con `-crf 21 -maxrate 12M -bufsize 24M` (da 100 a circa 20 MB).
 
 ### La voce
 
