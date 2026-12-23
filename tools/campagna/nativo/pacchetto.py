@@ -223,4 +223,4 @@ def main():
     json.dump(cal, open(OUT + '/calendario.json', 'w'), ensure_ascii=False, indent=1)
 
 
-main()
+if __name__ == "__main__": main()

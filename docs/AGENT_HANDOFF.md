@@ -3418,3 +3418,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 
 - Passo 165 del ramo dei social (23/12, sera). **V1 approvato** da Sergio: esce la versione disegnata sabato 2/1 alle 18:30, la programma il thread di Buffer. Le riprese
   dal vivo restano una possibilità in più. Piano e testi aggiornati. Niente è pubblicato da qui.
+
+- Passo 166 del ramo dei social (23/12, sera). **Tre caroselli di base** da tenere fissi in alto sui profili (richiesta di Sergio: chi arriva deve capire che cos'è
+  Desco): B1 «Che cos'è Desco» (6 tavole), B2 «Come si comincia» (7), B3 «A che cosa si gioca» (7), nello stile dei profili ma senza il Natale nel disegno. Schermate
+  vere del sito online (stessa build). LEG li ha letti: corretti quattro punti. **B2 aspetta** che Sergio provi il collegamento della TV con il QR e la registrazione su
+  un telefono vero, oppure che accetti di uscire senza prova. Piano §12, strumenti in `tools/campagna/nativo/LEGGIMI.md`. L'app non cambia, quindi le prove non sono
+  state rilanciate. Niente è pubblicato.

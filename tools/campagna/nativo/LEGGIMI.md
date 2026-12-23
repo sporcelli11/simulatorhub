@@ -146,3 +146,17 @@ node $N/profili/foto.mjs 'profili/tondi.html?q=giochi' out/giochi.png 1080 1920 
 ```
 
 Zone sicure: Facebook sul telefono mostra solo x 266-1374 della copertina e la foto profilo copre l'angolo in basso a sinistra; YouTube sul telefono mostra solo x 507-2053, y 508-931. La posizione della foto profilo è una stima, da guardare sulla pagina vera. `insieme.html` è la tavola di confronto.
+
+## I caroselli di base (B1-B3, 23/12/2026)
+
+`film/base.html` disegna le tavole 1080 × 1350 nello stile dei profili («Dopo il panettone», senza niente di natalizio nel disegno). Cartella di lavoro e server come per i profili, più un collegamento `film`. Poi:
+
+```sh
+npm run build                                            # le schermate si prendono da dist/
+node $N/copioni/base.mjs scatti                          # Briscola in quattro, dal primo tocco alla partita; data 14 gennaio
+node $N/copioni/prova.mjs prova scopa 3 && cp prova/prova-scopa-2.png scatti/tel-prova.png
+node $N/profili/foto.mjs 'film/base.html?q=b1-1' t/b1-1.png 1080 1350      # b1-1…6, b2-1…7, b3-1…7
+python3 $N/base.py t pronti                              # JPG 4:5, 9:16 per TikTok, anteprime e testi
+```
+
+Le TV di B3 sono le foto del sito (`apps/public/foto/`). «29 giochi» viene dal catalogo: quando si aggiunge un gioco si rifà `b3-1` e il testo. Sulla TV la scritta «Premi OK per sentire la voce» si toglie premendo Invio, come con il telecomando.

@@ -1,0 +1,63 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script type="module">
+// I tre caroselli di base, 1080 × 1350, nello stile dei profili («Dopo il panettone», senza il Natale: restano validi tutto l'anno).
+//   ?q=b1-1 … b1-6 «Che cos'è Desco» · b2-1 … b2-7 «Come si comincia» · b3-1 … b3-7 «A che cosa si gioca»
+// Schermate vere: /scatti/ (copioni/base.mjs e prova.mjs, passo 2 della Scopa salvato come tel-prova.png) e /desco/apps/public/foto/ (le foto del sito). Si fotografa con profili/foto.mjs.
+import * as C from '/profili/pezzi.js'; const { pezzo, INK, ORO, AVORIO, testo } = C; C.misura(1080, 1350);
+await document.fonts.load('800 80px P'); const st = document.createElement('style'); st.textContent = 'svg text{word-spacing:.09em}'; document.head.append(st); // il contorno spesso mangia gli spazi
+const [serie, n] = new URLSearchParams(location.search).get('q').split('-'), H = 1350;
+const COL = { b1: ['#176B43', '#1E7C4F'], b2: ['#2b4a9c', '#3457b0'], b3: ['#B93026', '#C93F34'] }[serie];
+const attese = [], metti = (g, url) => { const i = new Image(); i.src = url; attese.push(i.decode()); g.querySelector('image').setAttribute('href', url); return g; };
+const tv = (url, x, y, larga, r = 0) => { const g = metti(C.tv(), url); g.posa({ x, y, s: larga / 1012, r }); return g; };
+const tel = (nome, x, y, s, r = 0) => { const g = metti(C.telefono(), `/scatti/tel-${nome}.png`); g.posa({ x, y, s, r }); return g; };
+const foto = (id) => `/desco/apps/public/foto/${id}-tv.webp`;
+/** Righe di titolo grandi, centrate: [testo, oro?]. Ritorna la base dell'ultima riga. */
+const titolo = (righe, y = 150, px = 104) => { righe.forEach(([t, oro], i) => C.scritta(t, 540, y + i * px * 1.06, px, oro ? ORO : AVORIO)); return y + (righe.length - 1) * px * 1.06; };
+const corpo = (righe, y, px = 46) => righe.forEach((t, i) => pezzo(testo(t, { px, col: AVORIO, bordo: px * .2, sp: -.4 })).posa({ x: 540, y: y + i * px * 1.22 }));
+const MAGLIA = { orso: '#3f6fb5', gufo: '#FF6B5A', volpe: '#8a5fc0', coniglio: '#F2B33D', gatto: '#2FA486', panda: '#D94A3B', rana: '#F2B33D', pinguino: '#FF6B5A', leone: '#3f6fb5', topo: '#2FA486' };
+const amico = (id, x, y, s, o = {}, padre) => C.amico(id, { x, y, s, umore: null, mani: [[-40, 48], [40, 48]], ...o }, { maglia: MAGLIA[id], cappello: 0, padre });
+/** Il tavolino di Desco visto da vicino: passa da una tavola all'altra, quindi non ha bordi ai lati. */
+const tavolo = (y = 1190, faccia = false) => { pezzo(`<rect x="-40" y="${y + 52}" width="1160" height="${H - y}" fill="#E85747" stroke="${INK}" stroke-width="9"/><rect x="-60" y="${y}" width="1200" height="62" rx="0" fill="#FF6B5A" stroke="${INK}" stroke-width="9"/><rect x="-20" y="${y + 13}" width="1120" height="11" rx="5" fill="#fff" opacity=".4"/>`);
+  if (faccia) pezzo(`<g fill="#10231d"><ellipse cx="-62" cy="0" rx="13" ry="16"/><ellipse cx="62" cy="0" rx="13" ry="16"/></g><circle cx="-57" cy="-6" r="5" fill="#fff"/><circle cx="67" cy="-6" r="5" fill="#fff"/><path d="M-24 10q24 18 48 0" fill="none" stroke="#10231d" stroke-width="8" stroke-linecap="round"/>`).posa({ x: 540, y: y + 104, s: 1.05 }); };
+const targa = (t, x, y, { px = 44, col = ORO, ink = INK, r = 0 } = {}) => { const m = pezzo(testo(t, { px, sp: -.4 })), w = m.firstChild.getComputedTextLength() + px * 1.5; m.remove(); pezzo(`<rect x="${-w / 2}" y="${-px * .86}" width="${w}" height="${px * 1.72}" rx="${px * .86}" fill="${col}" stroke="${INK}" stroke-width="7"/>${testo(t, { px, col: ink, y: px * .35, sp: -.4 })}`).posa({ x, y, r }); };
+const numero = (k, x = 540, y = 118) => pezzo(`<circle r="62" fill="${ORO}" stroke="${INK}" stroke-width="9"/>${testo(String(k), { px: 84, col: INK, y: 29, sp: 0 })}`).posa({ x, y });
+const freccia = (x0, y0, x1, y1, cx, cy) => { const a = Math.atan2(y1 - cy, x1 - cx) * 180 / Math.PI, d = `M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}`, p = `M-26 -20L2 0L-26 20`; pezzo(`${[[INK, 24], [ORO, 11]].map(([c, w]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="${p}" transform="translate(${x1} ${y1}) rotate(${a})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`); };
+/** Il telefono grande che esce dal bordo di sopra: si vede la parte bassa dello schermo (le carte in mano, i pulsanti). */
+const alto = (nome, fine = 890, s = 1.36) => tel(nome, 540, fine - 449 * s, s);
+/** Il telefono grande che esce dal bordo di sotto: si vede la parte alta dello schermo. */
+const basso = (nome, inizio = 400, s = 1.36) => tel(nome, 540, inizio + 449 * s, s);
+const fondo = (cy = 640) => pezzo(`<rect width="1080" height="${H}" fill="${COL[0]}"/>${C.raggi(540, cy, COL[1], 16)}`);
+const chiusura = (righe, sotto, px = 100) => { titolo(righe, 170, px); pezzo(C.logo()).posa({ x: 540, y: 690, s: 1.75 }); targa('desco.games', 540, 1010, { px: 84 }); corpo(sotto, 1150, 42); };
+/** La stessa compagnia della partita fotografata: ognuno ha in mano il SUO telefono. */
+const compagnia = (y, s, passo, { telS = .27, ty = 58 } = {}) => { const g = [['gufo', 'nonna'], ['orso', 'marco'], ['volpe', 'giulia'], ['coniglio', 'leo']], x = (i) => 540 + (i - 1.5) * passo;
+  g.forEach(([id], i) => amico(id, x(i), y, s, { tr: [-4, 5, -5, 4][i] })); tavolo(1190, true); g.forEach(([, t], i) => tel(t, x(i), y + ty * s, telS, [-5, 4, -4, 5][i])); };
+const griglia = (voci, y0, larga = 500, passoY = 384) => voci.forEach(([id, nome], i) => { const x = voci.length === 3 && i === 2 ? 540 : i % 2 ? 806 : 274, y = y0 + (i >> 1) * passoY; tv(id === 'briscola' ? '/scatti/tv-tavolo.png' : foto(id), x, y, larga); targa(nome, x, y + larga * .335, { px: 36, col: AVORIO }); });
+
+fondo();
+const T = {
+  'b1-1'(){ targa('Che cos’è Desco', 540, 84, { px: 42 }); titolo([['La TV diventa'], ['il tavolo da gioco.', 1]], 222, 102); tv('/scatti/tv-tavolo.png', 540, 612, 830); compagnia(1034, 1.72, 254, { telS: .245, ty: 74 }); },
+  'b1-2'(){ titolo([['Sulla TV'], ['c’è il tavolo.', 1]], 156, 112); corpo(['Tutti vedono le carte giocate', 'e sanno a chi tocca.'], 372, 52); tv('/scatti/tv-tavolo.png', 540, 745, 950);
+    [['panda', 130], ['rana', 400], ['pinguino', 680], ['leone', 950]].forEach(([id, x], i) => amico(id, x, 1160, 1.55, { tr: [8, 4, -4, -8][i], mani: [[-44, 26], [44, 26]] })); tavolo(1262); },
+  'b1-3'(){ alto('marco'); amico('volpe', 118, 760, 2.5, { tr: 16, umore: 1 }); amico('gatto', 962, 780, 2.5, { tr: -16, umore: 1 }); titolo([['Sul telefono'], ['hai le tue carte.', 1]], 1040, 112); corpo(['Le vedi soltanto tu.'], 1270, 56); },
+  'b1-4'(){ alto('modi'); titolo([['Giochi con chi vuoi.', 1]], 1050, 98); corpo(['Con la famiglia e gli amici in salotto,', 'oppure da solo contro il computer.'], 1170, 47); },
+  'b1-5'(){ titolo([['Non devi'], ['installare niente.', 1]], 156, 112); corpo(['Apri desco.games dal telefono', 'e scegli un gioco.'], 366, 50); basso('casa', 480); },
+  'b1-6'(){ chiusura([['Desco è il tuo'], ['tavolo da gioco.', 1]], ['Apri il sito dal telefono', 'e scegli il primo gioco.']); },
+  'b2-1'(){ targa('Come si comincia', 540, 84, { px: 42 }); titolo([['Per giocare bastano'], ['cinque passi.', 1]], 222, 92); amico('orso', 112, 1010, 2.5, { tr: 14 }); amico('coniglio', 968, 1010, 2.5, { tr: -14 }); basso('casa', 385, 1.3); tavolo(1200); },
+  'b2-2'(){ numero(1, 540, 96); titolo([['Scegli un gioco.', 1]], 276, 112); corpo(['Apri desco.games dal telefono.'], 366, 52); basso('giochi', 430); },
+  'b2-3'(){ alto('modi', 820); numero(2, 540, 860); titolo([['Tocca «Con gli amici».', 1]], 1040, 86); corpo(['Per aprire il tavolo ti serve un account,', 'che puoi creare dai 14 anni in su.'], 1150, 48); },
+  'b2-4'(){ numero(3, 540, 96); titolo([['Invita gli altri.', 1]], 276, 112); corpo(['Inquadrano il QR e scrivono il nome.', 'A loro non serve un account.'], 370, 50); tel('invita', 294, 992, 1.2, -3); tel('nome', 812, 985, 1.06, 3); },
+  'b2-5'(){ numero(4, 540, 96); titolo([['Se vuoi, collega la TV.', 1]], 270, 86); corpo(['Sulla TV apri desco.games/tv', 'e inquadra il QR con il telefono.'], 360, 50); tv('/scatti/tv-collega.png', 540, 780, 990); corpo(['Serve una TV con il browser', 'o un computer collegato alla TV.'], 1210, 46); },
+  'b2-6'(){ alto('via', 860); numero(5, 540, 900); titolo([['Tocca «Via!».', 1]], 1080, 112); corpo(['Quando siete tutti seduti,', 'la partita comincia.'], 1190, 50); },
+  'b2-7'(){ chiusura([['Se sei da solo, giochi'], ['contro il computer.', 1]], ['Per giocare da solo', 'non ti serve un account.'], 86); },
+  'b3-1'(){ targa('A che cosa si gioca', 540, 84, { px: 42 }); titolo([['Su Desco trovi'], ['29 giochi.', 1]], 226, 112);
+    [['dama', 235, 595, -7], ['tombola', 845, 585, 6], ['scala-40', 225, 940, 5], ['quiz', 860, 940, -6], ['scopa', 540, 770, 0]].forEach(([id, x, y, r], i) => tv(foto(id), x, y, i === 4 ? 690 : 540, r));
+    corpo(['Ci sono giochi di carte,', 'da tavolo e di Natale.'], 1225, 56); },
+  'b3-2'(){ titolo([['Ci sono i giochi'], ['di carte.', 1]], 156, 112); griglia([['scopa', 'Scopa'], ['briscola', 'Briscola'], ['scala-40', 'Scala 40'], ['tressette', 'Tressette']], 520); corpo(['E poi Burraco, Scopone, Ramino', 'e tanti altri.'], 1230, 52); },
+  'b3-3'(){ titolo([['Ci sono i giochi'], ['da tavolo.', 1]], 156, 112); griglia([['dama', 'Dama'], ['scacchi', 'Scacchi'], ['domino', 'Domino'], ['backgammon', 'Backgammon']], 520); corpo(['Puoi sfidare un amico', 'oppure il computer.'], 1230, 52); },
+  'b3-4'(){ titolo([['Ci sono i giochi'], ['di Natale.', 1]], 156, 112); griglia([['tombola', 'Tombola'], ['cucu', 'Cucù'], ['cavadduzzu', 'Cavadduzzu'], ['oca', 'Gioco dell’oca']], 520); corpo(['A tombola si può giocare in 30,', 'anche dopo le feste.'], 1230, 52); },
+  'b3-5'(){ titolo([['E ci sono quelli'], ['per ridere insieme.', 1]], 156, 104); griglia([['quiz', 'Quiz delle feste'], ['nomi-cose-citta', 'Nomi, cose, città'], ['mimi', 'Mimi']], 520); corpo(['Si risponde, si scrive e si mima.'], 1260, 52); },
+  'b3-6'(){ alto('prova', 930); titolo([['Se non conosci un gioco,'], ['fai un giro di prova.', 1]], 1050, 80); corpo(['Impari a giocare un passo alla volta.'], 1250, 48); },
+  'b3-7'(){ chiusura([['Da quale gioco'], ['cominci?', 1]], ['Scrivilo nei commenti.']); },
+};
+T[`${serie}-${n}`]();
+await Promise.all(attese); C.pronto();
+</script></body></html>

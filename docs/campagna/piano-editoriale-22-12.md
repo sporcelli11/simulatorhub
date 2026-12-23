@@ -310,3 +310,19 @@ di N3 (15 s) esce da sola lunedì 11/1: è la prova sulla lunghezza.
 **Inserzioni** (LEG, 22/12): N1, N2, N3, C4 e SQ3 (e per prudenza N4-N8, C5, C6 e V1) non diventano inserzioni senza un nuovo esame, e solo per chi ha almeno 18 anni. Se vanno su
 YouTube, la scelta «destinato ai bambini» si decide prima con LEG.
 **Se Sergio sposta tutto in avanti**, gli intervalli restano: i pezzi di questa parte non parlano di feste e valgono in ogni mese.
+
+## 12. Contenuti di base, fissi in alto sui profili (23/12)
+
+Richiesta di Sergio del 23/12: «uno deve atterrare sui canali e trovare contenuti di base che spieghino almeno cosa è desco». Tre
+caroselli validi tutto l'anno, più il video V1 (§11). Si pubblicano a mano, dopo il sì di Sergio.
+
+| Pezzo | Titolo | Tavole | Che cosa dice |
+|---|---|---|---|
+| B1 | Che cos'è Desco | 6 | La TV è il tavolo, il telefono ha le tue carte, con chi si gioca, niente da installare |
+| B2 | Come si comincia | 7 | Cinque passi dal telefono, TV facoltativa, chi ha bisogno dell'account |
+| B3 | A che cosa si gioca | 7 | 29 giochi: di carte, da tavolo, di Natale, per ridere insieme; il giro di prova |
+
+Ordine d'uscita: B3, B2, B1, così «Che cos'è Desco» resta il più in alto. File e testi in
+`/mnt/project-files/campagna/base-23-12/`; si rifanno con `tools/campagna/nativo/LEGGIMI.md`, «I caroselli di base».
+**Da rivedere** quando cambia il numero dei giochi, l'Inizio del sito o il modo di collegare la TV. Il collegamento della TV con il
+QR (B2, passo 4) non è ancora stato provato su una TV vera.
