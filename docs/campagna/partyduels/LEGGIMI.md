@@ -43,6 +43,9 @@ con una famiglia vera.
 (`docs/organizzazione/consegne/legale/controllo-materiali.md`): nessuna parola vietata, niente promesse sulla TV, riga dell'account e riga della voce al
 loro posto. Il controllo l'ha fatto chi ha scritto i testi, non una seconda persona, e non è un parere legale.
 
-**V1, «sopra la TV, sotto il telefono»** (23/12, richiesta di Sergio con un Reel d'esempio): approvato da Sergio il 23/12 («Video V1 ok è promosso»), esce il 2/1
-alle 18:30 con Buffer. Analisi, storyboard e riprese da fare in
+**V1, «sopra la TV, sotto il telefono»** (23/12, richiesta di Sergio con un Reel d'esempio): approvato da Sergio il 23/12 («Video V1 ok è promosso»), **uscito il 23/12**
+su Instagram, Facebook e TikTok con Buffer (`/mnt/project-files/campagna/buffer/pubblicati-23-12.json`). Analisi, storyboard e riprese da fare in
 [`07-dal-vivo.md`](07-dal-vivo.md).
+
+**V2, «Usate i telefoni!»** (23/12, secondo esempio di Sergio): fatto, aspetta il suo sì. Data proposta: sabato 2/1 alle 18:30, il posto lasciato da V1. Analisi e
+storyboard in [`08-usate-i-telefoni.md`](08-usate-i-telefoni.md).

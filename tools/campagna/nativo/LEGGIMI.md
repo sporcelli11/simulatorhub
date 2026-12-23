@@ -82,6 +82,9 @@ che tocca il punto vero. `stanza()`, `regge(tel)`, `indica(tel)`, `aMano(t)`. Le
 | Pezzo | Registrazione | Comando |
 |---|---|---|
 | V1 sopra e sotto | `scopa`, `cucu-scambio`; `GIOCO=trentuno node $N/copioni/gesti.mjs reg/g-trentuno` (poi `oca`, `quiz`, `tombola`) | `fai.sh film/sopra-sotto.html V1-tocchi-il-telefono` |
+| V2 usate i telefoni | `sala.mjs` (la TV in attesa); `GIOCO=scacchi N=2 PRIMA=12 node $N/copioni/montaggio.mjs reg/m-scacchi` (poi `dama` N=2 PRIMA=14 MOSSE=4 OGNI=1200, `burraco` N=2 PRIMA=40 MOSSE=4, `domino` PRIMA=12, `briscola` PRIMA=6 MOSSE=4 OGNI=1300); `reg/m-quattro`: `GIOCO=briscola PRIMA=8 MOSSE=4 OGNI=900 SEME=9 FILMA=tel0,tel1,tel2,tel3`; più quelle di V1 e `g-cavadduzzu` | `fai.sh film/usate-i-telefoni.html V2-usate-i-telefoni`; copertina: `FERMI=4.2 … '…?copertina'` |
+
+Con tagli più fitti di uno al secondo si misurano i lampi: `python3 $N/lampi.py out/<video>.mp4`.
 
 Serve anche `ln -s $N/stanza.js .`; la copertina è `FERMI=2.05 node $N/rendi.mjs 'film/sopra-sotto.html?copertina' fermi/cop`. Se nella chiusura si legge
 «Error response», manca `a/logo.svg` (si estrae da `apps/hub/src/icons.js`).

@@ -278,14 +278,14 @@ testi e misure stanno in [`partyduels/`](partyduels/LEGGIMI.md). Gli animali di 
 gioca; ogni battuta porta con sé una funzione vera. Con le uscite della §3 il piano copre 28 giorni. Vale la regola di sempre:
 **niente esce senza il sì di Sergio.** Dal 23/12 N1 e N2 sono programmati con Buffer su Instagram e Facebook: non si pubblicano a mano.
 
-Dal 23/12 al 6/1 si aggiungono N1 il 27/12, N2 l'1/1 e V1 il 2/1 (la sera, dopo il carosello C2 delle 12:00). Dal 7/1 si scende a cinque uscite a settimana.
+Dal 23/12 al 6/1 si aggiungono N1 il 27/12, N2 l'1/1 e V2 il 2/1 (la sera, dopo il carosello C2 delle 12:00). Dal 7/1 si scende a cinque uscite a settimana.
 
 | Giorno | Ora | Formato | Pezzo | Obiettivo e per chi | Funzione | Stato |
 |---|---|---|---|---|---|---|
 | dom 27/12 | 18:30 | Reel, 45 s | **N1 «In famiglia si gioca a carte dopo cena»** | far conoscere: famiglie | TV, telefono, regole, punti | fatto |
 | ven 1/1 | 17:30 | Reel, 37 s | **N2 «Che animale sei al tavolo?»** | far conoscere: chi ha una famiglia da prendere in giro | scelta dell'animale | fatto |
 | ven 1/1 | sera | Storie | SQ3 «Chi è?» | far partecipare | scelta dell'animale | fatto |
-| sab 2/1 | 18:30 | Reel, 18 s | **V1 «Tocchi il telefono, succede sulla TV»** | spiegare: chi non ha capito che cos'è Desco | sei giochi, un gesto a testa, telefono e TV | fatto, approvato il 23/12. Esce la versione disegnata, programmata con Buffer |
+| sab 2/1 | 18:30 | Reel, 17 s | **V2 «Usate i telefoni!»** (al posto di V1, uscito il 23/12) | spiegare: chi ha gli amici a casa e nessun mazzo | codice da inquadrare, 29 giochi, carte sul telefono | fatto, aspetta il sì di Sergio |
 | gio 7/1 | 20:30 | Reel, 45 s | **N3 «La telecronaca»** | far restare: chi gioca a Scopa | una mano di Scopa, TV e telefono | fatto |
 | gio 7/1 | sera | Storie | SQ4 «Tocca a te» | far provare | Scopa | fatto |
 | ven 8/1 | mattina | Storie | SQ1 «Da soli, adesso» | far provare: chi è in viaggio | contro il computer | fatto |
@@ -305,6 +305,6 @@ Dal 23/12 al 6/1 si aggiungono N1 il 27/12, N2 l'1/1 e V1 il 2/1 (la sera, dopo 
 di N3 (15 s) esce da sola lunedì 11/1: è la prova sulla lunghezza.
 **Attacco, didascalia, hashtag e invito** di ogni pezzo: `partyduels/04-storyboard.md` e `partyduels/05-testi.md`. **File**:
 `/mnt/project-files/campagna/partyduels-22-12/`. **Numeri**: `partyduels/06-misure.md`, che si aggiunge alla §9.
-**Inserzioni** (LEG, 22/12): N1, N2, N3, C4 e SQ3 (e per prudenza N4-N8, C5, C6 e V1) non diventano inserzioni senza un nuovo esame, e solo per chi ha almeno 18 anni. Se vanno su
+**Inserzioni** (LEG, 22/12): N1, N2, N3, C4 e SQ3 (e per prudenza N4-N8, C5, C6, V1 e V2) non diventano inserzioni senza un nuovo esame, e solo per chi ha almeno 18 anni. Se vanno su
 YouTube, la scelta «destinato ai bambini» si decide prima con LEG.
 **Se Sergio sposta tutto in avanti**, gli intervalli restano: i pezzi di questa parte non parlano di feste e valgono in ogni mese.

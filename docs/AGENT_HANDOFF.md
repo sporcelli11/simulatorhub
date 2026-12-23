@@ -3387,3 +3387,8 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 
 - Passo 165 del ramo dei social (23/12, sera). **V1 approvato** da Sergio: esce la versione disegnata sabato 2/1 alle 18:30, la programma il thread di Buffer. Le riprese
   dal vivo restano una possibilità in più. Piano e testi aggiornati. Niente è pubblicato da qui.
+
+- Passo 166 del ramo dei social (23/12, notte). **V2 «Usate i telefoni!»**, dal secondo Reel d'esempio di Sergio: 17 secondi, cinque frasi, un gioco a ogni taglio, tutte partite vere
+  (`tools/campagna/nativo/copioni/montaggio.mjs` e `sala.mjs`, `film/usate-i-telefoni.html`; analisi in `docs/campagna/partyduels/08-usate-i-telefoni.md`). Aspetta il sì di Sergio;
+  data proposta sabato 2/1 alle 18:30, il posto lasciato da V1, che è uscito il 23/12. Registrando è venuto fuori un **difetto dell'app, non corretto**: nella TV in attesa, da 16
+  persone in su il codice QR esce dallo schermo (messaggio `problema` in bacheca). L'app non cambia, quindi le prove non sono state rilanciate. **Non verificato**: ascolto e visione su un telefono.
