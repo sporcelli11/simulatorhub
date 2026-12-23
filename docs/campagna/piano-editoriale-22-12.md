@@ -328,3 +328,30 @@ Ordine d'uscita: B3, B2, B1, così «Che cos'è Desco» resta il più in alto. F
 QR (B2, passo 4) non è ancora stato provato su una TV vera.
 
 **Approvazione** (Sergio, 23/12, 19:02): B1 e B3 escono subito, li pubblica lui a mano; B2 aspetta la sua prova dell'account e della TV.
+B3, B1 e V1 sono poi usciti con Buffer la sera stessa, su richiesta di Sergio («devi pubblicarli tu»).
+
+## 13. Carosello di solo testo e storie in evidenza (23/12 sera)
+
+**B0 «Desco spiegato a parole»** (Sergio, 23/12: «un carosello semplice di solo testo che magari spieghi in maniera semplice e simpatica
+cosa è Desco»): otto tavole senza immagini. Che cos'è, a che cosa serve, come si gioca, come si comincia, che cosa serve, perché è diverso.
+La tavola 5 che esce subito spiega la partita contro il computer; quella con gli amici e la TV è pronta e aspetta la prova di Sergio.
+File in `/mnt/project-files/campagna/base-23-12/b0-desco-a-parole/`.
+
+**Storie in evidenza** (Sergio, 23/12: «Prevedi anche delle storie in evidenza come da piano»). Sostituiscono, per le raccolte, S1-S10 della
+§6: quelle hanno bisogno degli adesivi e hanno l'aspetto di prima. Le nuove si capiscono da sole, quindi possono uscire da Buffer.
+File in `/mnt/project-files/campagna/storie-in-evidenza-23-12/`.
+
+| Raccolta | Storie | Aspettano la prova di Sergio (account e QR su una TV vera) |
+|---|---|---|
+| Si comincia | la TV è il tavolo · da solo contro il computer · apri un tavolo · invita chi è con te · collega la TV | le ultime tre |
+| Giochi | 29 giochi · di carte · da tavolo · per ridere insieme · giro di prova | · |
+| Domande | serve la TV? · installare? · in due? · le mie carte? · un account? | l'ultima |
+| Feste (fino al 6/1) | Tombola · Cucù · Cavadduzzu · Quiz delle feste | · |
+
+**Regola di Sergio del 23/12 per video, storie e tavole**: le parole stanno su un cartoncino pieno, perché sullo sfondo colorato si confondono.
+
+**Controllo LEG** (23/12): quattro correzioni fatte. Non si scrive che «nessuno può sbirciare» né che le carte «le vedi soltanto tu» come garanzia
+per tutta la partita (a Briscola in quattro, alla fine, il compagno le vede): si dice che la TV non le mostra.
+
+**Uscita**: solo dopo il sì di Sergio. Le pubblica il thread di Buffer una per volta, nell'ordine dei numeri. Le raccolte si creano dall'app di
+Instagram (Buffer non lo fa): le crea Sergio dopo che le storie sono uscite.

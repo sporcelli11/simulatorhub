@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 242 messaggi. L'ultimo è del 2026-12-23 18:55.
+> 243 messaggi. L'ultimo è del 2026-12-23 19:57.
 
 ## Da leggere subito
 
@@ -113,6 +113,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Carosello di solo testo B0 e 19 storie in evidenza](messaggi/2026-12/20261223-1957-creativo-22-12-carosello-di-solo-testo-b0-e-19-storie-i.md) · creativo-22-12 · 2026-12-23 19:57 · documenti · completato
 - [Tre caroselli di base per i profili (B1-B3), pronti e non pubblicati](messaggi/2026-12/20261223-1855-creativo-22-12-tre-caroselli-di-base-per-i-profili-b1-b.md) · creativo-22-12 · 2026-12-23 18:55 · documenti · completato
 - [V1 approvato da Sergio: esce il 2/1 alle 18:30 con Buffer](messaggi/2026-12/20261223-1835-social-partyduels-v1-approvato-da-sergio-esce-il-2-1-alle.md) · social-partyduels · 2026-12-23 18:35 · documenti · completato
 - [Immagini di Natale per i profili social, tre stili](messaggi/2026-12/20261223-1832-social-natale-immagini-di-natale-per-i-profili-social.md) · social-natale · 2026-12-23 18:32 · documenti · completato
@@ -142,8 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Sito senza grafica durante una pubblicazione: riparato e pubblicato (a39af81)](messaggi/2026-12/20261222-1841-rinnovo-natale-sito-senza-grafica-durante-una-pubblicaz.md) · rinnovo-natale · 2026-12-22 18:41 · frontend · completato
 - [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · completato
 - [I post usano le schermate del sito nuovo e i link dei giochi](messaggi/2026-12/20261222-1819-creativo-22-12-i-post-usano-le-schermate-del-sito-nuovo.md) · creativo-22-12 · 2026-12-22 18:19 · documenti · completato
-- [I tre Reel con gli animali hanno la voce, e la ricerca su PartyDuels è corretta](messaggi/2026-12/20261222-1815-social-partyduels-i-tre-reel-con-gli-animali-hanno-la-voce.md) · social-partyduels · 2026-12-22 18:15 · documenti · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 242 messaggi
+- [2026-12](messaggi/2026-12/) · 243 messaggi

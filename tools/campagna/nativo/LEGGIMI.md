@@ -160,3 +160,19 @@ python3 $N/base.py t pronti                              # JPG 4:5, 9:16 per Tik
 ```
 
 Le TV di B3 sono le foto del sito (`apps/public/foto/`). «29 giochi» viene dal catalogo: quando si aggiunge un gioco si rifà `b3-1` e il testo. Sulla TV la scritta «Premi OK per sentire la voce» si toglie premendo Invio, come con il telecomando.
+
+## Il carosello di solo testo (B0) e le storie in evidenza (23/12/2026)
+
+`film/testo.html?q=1…8` disegna B0 (1080 × 1350, solo HTML; `5b` è la tavola 5 con gli amici e la TV, che esce solo dopo la prova sulla TV vera); `film/evidenza.html?q=c-1…c-5, g-1…g-5, d-1…d-5, f-1…f-4` disegna le storie (1080 × 1920).
+Le parole stanno sempre su un cartoncino pieno (`scheda`, `domanda`). Cartella di lavoro come per i caroselli di base, più `film-g/`:
+
+```sh
+FILM=3 FILM_TEL=1 MOVES=36 OUT=film-g/ node tools/e2e/hub-giochi.mjs scopa scala-40 dama scacchi quiz oca   # TV e telefono dello stesso momento
+FERMI=1 FILM=3 FILM_TEL=1 MOVES=36 OUT=film-g/ node tools/e2e/hub-giochi.mjs tombola
+node $N/copioni/evidenza.mjs film-g cucu; node $N/copioni/evidenza.mjs film-g cavadduzzu
+node $N/profili/foto.mjs 'film/testo.html?q=1' te/1.png 1080 1350; node $N/profili/foto.mjs 'film/evidenza.html?q=c-1' ev/c-1.png 1080 1920
+node $N/profili/foto.mjs film/evidenza-insieme.html insieme.png 1500 2150      # tutte insieme; coperte/ = le copertine delle raccolte
+python3 $N/evidenza.py . coperte pronte-storie pronto-b0
+```
+
+I film cambiano a ogni lancio: prima di fotografare si guarda quale fotogramma usare e si aggiorna il numero in `evidenza.html`.

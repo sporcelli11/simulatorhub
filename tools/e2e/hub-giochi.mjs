@@ -154,6 +154,8 @@ async function runGame(id){
       await tv.screenshot({ path: `${nome}.png` });
       if (process.env.FILM_TEL) await a.screenshot({ path: `${nome}-tel.png` });
     };
+    // nel film la voce si accende come con il telecomando: senza, «Premi OK per sentire la voce» copre la testata della TV
+    if (FILM) await tv.keyboard.press('Enter').catch(() => {});
     while (moves < MOVES && idle < 120 && Date.now() < scade && !(await tv.locator('.tv-fine').count())){
       let did = false;
       for (const p of process.env.FERMI ? [] : players){

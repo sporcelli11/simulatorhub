@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><style>
+/* B0 «Desco spiegato a parole», 1080 × 1350: carosello di solo testo (richiesta di Sergio del 23/12/2026). ?q=1 … 8
+   Le parole stanno su un cartoncino pieno; lo sfondo è un colore solo, senza schermate. Si fotografa con profili/foto.mjs. */
+@font-face{font-family:P;src:url(/p.woff2);font-weight:300 800}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;font-family:P;font-weight:700;color:#10231d;background:var(--f);display:flex;flex-direction:column;padding:58px 54px 44px;overflow:hidden}
+main{position:relative;z-index:0;flex:1 1 0;min-height:0;background:#FFF7E6;border:9px solid #10231d;border-radius:64px;box-shadow:0 16px 0 rgba(0,0,0,.22);padding:50px 62px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.et{align-self:flex-start;background:#10231d;color:#FFF7E6;font-weight:800;font-size:44px;line-height:1;padding:20px 34px 22px;border-radius:60px}
+h1{font-size:98px;line-height:1.2;letter-spacing:-.025em;font-weight:800}h1.m{font-size:76px}h1.xl{font-size:138px;line-height:1.24}
+mark{background:#F2B33D;color:inherit;border-radius:20px;padding:0 .16em;margin:0 -.06em;white-space:nowrap;position:relative;z-index:-1}
+p,h1,li,.due div{text-wrap:pretty}p{font-size:52px;line-height:1.3;letter-spacing:-.01em}p.g{font-size:62px;line-height:1.26}p.b{font-weight:800}
+ol,ul{list-style:none;padding:0;display:grid;gap:30px}li{display:flex;gap:30px;align-items:flex-start;font-size:50px;line-height:1.24;letter-spacing:-.01em}li i{flex:none;width:84px;height:84px;margin-top:-6px;border-radius:50%;background:#F2B33D;border:7px solid #10231d;font:800 46px/68px P;text-align:center}
+.due{display:grid;gap:18px}.due div{border-radius:40px;padding:26px 36px 30px;font-size:49px;line-height:1.26;letter-spacing:-.01em;background:#EADFC8}.due div b{font-weight:800}.due div.si{background:#F2B33D}
+footer{display:flex;align-items:center;justify-content:space-between;height:104px;padding-top:30px;color:#FFF7E6;font-size:40px;font-weight:800}footer span{display:flex;gap:14px}footer u{width:20px;height:20px;border-radius:50%;background:#FFF7E6;opacity:.42}footer u.q{opacity:1;background:#F2B33D}
+</style></head><body><script>
+const T = [
+  ['#176B43', `<h1 class="xl">Che cos’è<br><mark>Desco?</mark></h1><p class="g">Te lo spieghiamo a parole,<br>senza farla lunga.</p>`],
+  ['#2b4a9c', `<span class="et">Che cos’è</span><h1>È un modo<br>per giocare<br><mark>sulla TV</mark><br>usando<br><mark>il telefono.</mark></h1><p>Ci trovi 29 giochi: di carte,<br>da tavolo e di Natale.</p>`],
+  ['#C8362B', `<span class="et">A che cosa serve</span><h1>A giocare<br>insieme, davanti<br>allo stesso<br><mark>schermo.</mark></h1><p>Il telefono resta in mano,<br>ma gli occhi sono tutti sulla TV.</p>`],
+  ['#6a45a3', `<span class="et">Come si gioca</span><h1 class="m">Sulla TV c’è il tavolo,<br>e <mark>lo vedono tutti.</mark></h1><h1 class="m">Sul telefono hai<br>le tue carte,<br>e <mark>le vedi solo tu.</mark></h1><p>Tocchi una carta e la vedi arrivare sulla TV. Quelle che hai in mano la TV non le mostra: non fa la spia.</p>`],
+  ['#176B43', `<span class="et">Come si comincia</span><ol><li><i>1</i><span>Dal telefono apri <mark>desco.games</mark>. Non devi installare niente.</span></li><li><i>2</i><span>Scegli un gioco, per esempio la Briscola.</span></li><li><i>3</i><span>Tocca «Contro il computer» e fai la tua prima partita.</span></li></ol><p class="b">Quando ci hai preso la mano, giocate insieme sulla TV.</p>`],
+  ['#2b4a9c', `<span class="et">Che cosa serve</span><ul><li><i>✓</i><span><b>Un telefono</b> a testa.</span></li><li><i>✓</i><span><b>Una connessione a internet</b>: va bene il Wi‑Fi di casa.</span></li><li><i>✓</i><span><b>Una TV connessa a internet</b> con il browser, o un computer collegato alla TV. Se non c’è, il tavolo si vede sul telefono.</span></li><li><i>✓</i><span><b>Un account</b>, ma solo per chi apre il tavolo. Si crea dai 14 anni in su.</span></li></ul><p class="b">Alle patatine pensi tu.</p>`],
+  ['#C8362B', `<span class="et">Perché è diverso</span><div class="due"><div>Con una console<br>servono i controller.</div><div class="si">Con Desco <b>il controller<br>è il telefono</b> che hai già.</div></div><div class="due"><div>Con molti giochi sul telefono<br>ognuno guarda il suo schermo.</div><div class="si">Con Desco<br><b>guardate tutti la TV.</b></div></div>`],
+  ['#176B43', `<h1 class="xl">Allora,<br><mark>giochiamo?</mark></h1><p class="g">Apri <b>desco.games</b><br>dal telefono.</p><p>Ti aspettano 29 giochi.</p>`],
+];
+// ?q=5b: la tavola 5 con gli amici e la TV. Esce solo dopo la prova di Sergio su una TV vera (controllo LEG del 23/12).
+const QB = ['#176B43', `<span class="et">Come si usa</span><ol><li><i>1</i><span>Dal telefono apri <mark>desco.games</mark> e scegli un gioco.</span></li><li><i>2</i><span>Tocca «Con gli amici» e invita chi è con te.</span></li><li><i>3</i><span>Tocca «Collega la TV» e segui le istruzioni.</span></li><li><i>4</i><span>Quando siete tutti al tavolo, tocca «Via!».</span></li></ol><p class="b">Non devi installare niente.</p>`];
+const k = new URLSearchParams(location.search).get('q'), q = parseInt(k) - 1; if (k === '5b') T[4] = QB; document.body.style.setProperty('--f', T[q][0]);
+document.body.innerHTML = `<main>${T[q][1]}</main><footer>Desco<span>${T.map((_, i) => `<u class="${i === q ? 'q' : ''}"></u>`).join('')}</span>${q < T.length - 1 ? 'Scorri' : 'desco.games'}</footer>`;
+document.fonts.load('800 80px P').then(() => document.fonts.ready).then(() => { const m = document.querySelector('main'); if (m.scrollHeight > m.clientHeight + 2 || [...m.querySelectorAll('h1,p,li,div')].some((e) => e.scrollWidth > e.clientWidth + 2)) console.error('TESTO CHE ESCE'); window.PRONTO = 1; });
+</script></body></html>

@@ -3424,3 +3424,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   vere del sito online (stessa build). LEG li ha letti: corretti quattro punti. **B2 aspetta** che Sergio provi il collegamento della TV con il QR e la registrazione su
   un telefono vero, oppure che accetti di uscire senza prova. Piano §12, strumenti in `tools/campagna/nativo/LEGGIMI.md`. L'app non cambia, quindi le prove non sono
   state rilanciate. Niente è pubblicato.
+
+- Passo 167 del ramo dei social (23/12, sera). **Carosello di solo testo B0** «Desco spiegato a parole» (8 tavole) e **19 storie in evidenza** nelle quattro raccolte
+  (Si comincia, Giochi, Domande, Feste), chiesti da Sergio. Le parole stanno su un cartoncino pieno (sua regola del 23/12). Quattro storie e una tavola alternativa di
+  B0 aspettano la sua prova di account e QR su una TV vera. LEG li ha letti: quattro correzioni fatte. `hub-giochi.mjs` con `FILM` accende la voce sulla TV, così
+  «Premi OK per sentire la voce» non copre la testata. Piano §13, strumenti in `tools/campagna/nativo/LEGGIMI.md`. L'app non cambia, quindi le prove non sono state
+  rilanciate. **Non verificato**: come si vedono su un telefono vero, dentro Instagram. Niente è pubblicato.

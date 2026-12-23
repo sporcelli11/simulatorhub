@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><style>
+/* Le storie in evidenza tutte insieme, divise per raccolta, 1500 × 2330 (foto.mjs). /ev/ = storie, /coperte/ = copertine delle raccolte. */
+@font-face{font-family:P;src:url(/p.woff2);font-weight:300 800}*{box-sizing:border-box;margin:0}body{width:1500px;background:#FFF7E6;font-family:P;font-weight:800;color:#10231d;padding:34px 36px}
+section{margin-bottom:34px}h2{font-size:40px;line-height:1;margin-bottom:16px;letter-spacing:-.02em}h2 small{font-size:28px;font-weight:600;letter-spacing:0;margin-left:14px}
+div{display:flex;gap:20px;align-items:flex-start}figure{position:relative}img{display:block;width:248px;height:441px;border-radius:20px}.co{width:88px;display:grid;justify-items:center}.co img{width:88px;height:88px;border-radius:50%;object-fit:cover;object-position:center}
+.asp img{opacity:.5}.asp::after{content:'Aspetta la prova sulla TV';position:absolute;left:14px;right:14px;top:205px;background:#F2B33D;border:4px solid #10231d;border-radius:16px;font-size:24px;line-height:1.15;text-align:center;padding:10px 6px}
+</style></head><body><script>
+const R = [['c', 'Si comincia', 'si-comincia', 5, [3, 4, 5]], ['g', 'Giochi', 'giochi', 5, []], ['d', 'Domande', 'domande', 5, [5]], ['f', 'Feste', 'feste', 4, []]];
+document.body.innerHTML = R.map(([k, nome, cop, n, asp]) => `<section><h2>${nome}<small>${asp.length ? `${n - asp.length} storie subito, ${asp.length === 1 ? '1 aspetta' : `${asp.length} aspettano`}` : `${n} storie subito`}</small></h2><div><figure class="co"><img src="/coperte/instagram-${cop}-1080x1920.png"></figure>${Array.from({ length: n }, (_, i) => `<figure class="${asp.includes(i + 1) ? 'asp' : ''}"><img src="/ev/${k}-${i + 1}.png"></figure>`).join('')}</div></section>`).join('');
+Promise.all([...document.images].map((i) => i.decode())).then(() => document.fonts.ready).then(() => { window.PRONTO = 1; });
+</script></body></html>
