@@ -82,13 +82,13 @@ import { dopoDisegno as scene, azzeraScene, spazioScene } from './scena.js';
 import { creaCoda, fattoreRitmo } from './coda.js';
 import { avviso } from './avviso.js';   // avviso breve (toast) in basso
 import { cambiaPosti, nomeToccato, suggerisciPosti } from './posti.js';   // posti compatti (G22)
-import { connectTable, connectCasa, azzeraCasa, senzaRete, CODICE_CASA, createTableOnline, tavoloSolo, savedName, saveName, guestKey, AVVISI_RETE, savedAnimale, saveAnimale, savedColore, saveColore } from './net.js';
+import { connectTable, connectCasa, diUscita, azzeraCasa, senzaRete, CODICE_CASA, createTableOnline, tavoloSolo, savedName, saveName, guestKey, AVVISI_RETE, savedAnimale, saveAnimale, savedColore, saveColore } from './net.js';
 import { segnaScelta } from './giocatore.js';
 import { mostraReazioni } from './nuvolette.js';
 import { registra as registraCammino, festaHTML, traguardoHTML, leggi as leggiCammino } from './cammino.js';
 import { VISTE_PREMI, schermoPremi, descoinFineHTML, impostaRidisegno, tavoliConAccount, statoPronto } from './premi.js';
 import { avviaConsenso } from './consenso.js';
-import { VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto, chiediAccount, impostaDopoAccesso, ritornoAccesso, invitoAccountHTML, contoIo, dimenticaAzione, rottaVecchiaAccount, ricordaPagina, schermoTV, PAGINE_PROFILO } from './conto.js';
+import { impostaUscitaTavolo, contoPronto, VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto, chiediAccount, impostaDopoAccesso, ritornoAccesso, invitoAccountHTML, contoIo, dimenticaAzione, rottaVecchiaAccount, ricordaPagina, schermoTV, PAGINE_PROFILO } from './conto.js';
 import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA, VITA_CODICE_MS } from './abbina.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
 import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
@@ -112,7 +112,7 @@ import { applicaTovaglia } from './tovaglie.js';
 import { CAPITOLI_GUIDA } from './guida.js';
 import { apriMenuTavolo, apriFoglioVoce, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo, apriFoglioTv, apriCollegaTv, invitaQuiHTML } from './menu-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
-import { memo, ricordo, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, ultimoTavolo, setConferma, suoni, setSuoni, setVoceQui, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
+import { memo, ricordo, seated, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, ultimoTavolo, tavoliVivi, segnaChiusi, scordaChiusi, setConferma, suoni, setSuoni, setVoceQui, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
 import { creaGuardia, daGuardare } from './guardia.js';   // seduto in partita ma su un'altra schermata: «Tocca a te, torna al tavolo»
 import { suona } from './suoni.js';
@@ -127,7 +127,8 @@ const UI = { briscola: briscolaUI, tombola: tombolaUI, cavadduzzu: cavadduzzuUI,
 // la guardia del tavolo (guardia.js): tocca a te vuol dire il nastro «Tocca a te» nella mano, come al tavolo (turno.js)
 installaInfo();
 const guardia = creaGuardia({
-  connetti: ({ code, onState, onLink }) => connectTable({ games: GAMES, code, role: 'p', name: savedName(), onState, onError: () => {}, onLink }),
+  connetti: ({ code, onState, onLink }) => connectTable({ games: GAMES, code, role: 'p', name: savedName(), onError: () => {}, onLink,
+    onState: (st) => { if (st.me) ricordaTavolo(code, st.table.game); onState(st); } }),
   tocca: (st) => /class="momento tocca/.test(UI[st.table.game]?.hand?.(st, null) || ''),
   silenzioso,
 });
@@ -614,7 +615,7 @@ function enter(r){
     // (e il titolo torna «Desco»: niente «Tocca a te» per un tavolo che non c'è più)
     onLink: (s) => { link = s; if (s === 'assente'){ dimenticaTavolo(r.code); turno.azzera(); } render(); },
   });
-  if (r.page === 'telefono') prepareCast(r.code);
+  if (r.page === 'telefono'){ prepareCast(r.code); if (!r.casa) contoPronto(); }   // chi è entrato: la conferma prima di chiudere la pagina
   render();
 }
 /** La barra del collegamento: senza rete, tavolo che non risponde, tavolo già su 4 TV o pieno (net.js, AVVISI_RETE). */
@@ -721,8 +722,7 @@ function chiediUscita(){
 function chiediLascia(){
   const st = shown, r = route();
   if (r.page !== 'telefono' || !st?.me || st.table.phase !== 'partita' || st.me.seat == null) return chiediUscita();
-  const altri = st.table.members.some((m) => m.id !== st.me.id && m.seat != null && !m.bot);
-  const continua = !!GAMES[st.table.game]?.bot && altri;
+  const continua = continuaSenza(st);
   chiediConferma({ titolo: 'Lasci la partita?', testo: continua ? 'Se lasci la partita, il computer gioca al posto tuo fino alla fine. Non puoi rientrare e non prendi punti.' : 'La partita finisce per tutti.',
     si: 'Lascia', no: 'Resta', onSi: () => lascia('#/', { messaggio: 'lascia' }) });
 }
@@ -766,6 +766,45 @@ function specchio(code){
   }
   go(`#/tv/${code}`);
 }
+// ---------- uscire dall'account, chiudere la pagina (Sergio, 23/12/2026) ----------
+/** I tavoli in cui questo telefono ha ancora un posto: quello aperto, quello guardato, quelli di «Torna al tavolo». */
+const mieiTavoli = () => tavoliVivi().map((t) => t.codice).filter(seated);
+/** Le conseguenze per la partita di chi lascia (le stesse di «Lascia la partita»). */
+const continuaSenza = (st) => !!GAMES[st.table.game]?.bot && st.table.members.some((m) => m.id !== st.me.id && m.seat != null && !m.bot);
+/** «Esci dall'account» con un tavolo aperto: che cosa succede al tavolo. null se non ce n'è. */
+function domandaUscitaConto(){
+  const [code] = mieiTavoli(), st = guardia.stato();
+  if (!code) return null;
+  const testo = st ? (continuaSenza(st) ? 'Lasci anche la partita: il computer gioca al posto tuo fino alla fine e non puoi rientrare.' : 'Lasci anche la partita, che finisce per tutti.')
+    : 'Lasci anche il tavolo dove sei seduto.';
+  return { titolo: 'Esci dall’account?', testo };
+}
+/** Uscito dall'account: il telefono lascia i suoi tavoli e non li propone più. */
+function lasciaTavoli(){
+  const codici = mieiTavoli();
+  guardia.chiudi();
+  for (const code of codici){
+    if (code === CODICE_CASA) azzeraCasa(); else diUscita(code);
+    forgetSeat(code); dimenticaTavolo(code); memo.set(`desco.modo.${code}`, null); memo.set(`desco.contro.${code}`, null);
+  }
+}
+impostaUscitaTavolo({ domanda: domandaUscitaConto, lascia: lasciaTavoli, conferma: chiediConferma });
+/** Seduto adesso a un tavolo vero, in questa pagina: sulla pagina del tavolo o con la striscia «Torna al tavolo». */
+const sedutoOra = () => { const r = route(); return !!guardia.codice() || (r.page === 'telefono' && !r.prova && !r.casa && !leaving && !!shown?.me); };
+// Chi è entrato con l'account e chiude la pagina da seduto: il browser chiede conferma. Il testo è del browser e non si
+// può cambiare; Safari su iPhone non lo mostra mai, Chrome su Android non lo mostra a chi toglie la scheda.
+addEventListener('beforeunload', (e) => { if (!sedutoOra() || typeof contoIo() !== 'object') return; e.preventDefault(); e.returnValue = true; });
+// La pagina se ne va: ogni tavolo lo sa e, se non torna entro un minuto, libera il posto (una ricarica torna subito).
+addEventListener('pagehide', () => { for (const code of mieiTavoli()) if (code !== CODICE_CASA) diUscita(code, 'chiusa'); segnaChiusi(); });
+/** Di nuovo su una pagina che non è il tavolo entro il minuto (ricaricata, riaperta, ripresa dalla cache del browser):
+ *  la guardia si ricollega e il posto resta. */
+function riprendiTavolo(){
+  scordaChiusi();
+  const t = ultimoTavolo();
+  if (t?.chiuso != null && route().page === 'menu' && !guardia.codice() && t.codice !== CODICE_CASA && seated(t.codice)) guardia.apri(t.codice);
+}
+addEventListener('pageshow', (e) => { if (e.persisted) riprendiTavolo(); });
+
 /** Chiude il tavolo vuoto che si sta lasciando con «indietro» del browser: il capotavola se ne va e lo dimentica. */
 function chiudiVuoto(code){
   conn?.send({ t: 'esci' });
@@ -1179,6 +1218,7 @@ if (!vecchio) addEventListener('hashchange', (e) => {
   ricordaPagina(new URL(e.oldURL || location.href).hash); verso(); enter(route()); });
 addEventListener('resize', () => { adattaBarra(); adattaColonne(app); adattaFine(app); segnaScorre(app); });   // il telefono girato: il nome del gioco si rimisura
 if (!vecchio) enter(route());
+if (!vecchio) riprendiTavolo();   // ricaricata o riaperta entro il minuto: il posto resta
 if (!vecchio) ritornoAccesso();   // G26: di ritorno da Google o Apple (conto.js)
 
 // le altre due partite della testata si scaricano quando la pagina è pronta (locandine.css, .altre-foto)

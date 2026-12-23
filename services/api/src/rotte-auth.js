@@ -8,6 +8,7 @@
 // Il corpo che arriva a Better Auth è quello del client senza i nostri campi (turnstile, consensi, dati personali).
 // Accesso come nelle piattaforme comuni (G27): Accedi con email e password, Registrati con un modulo solo, link per
 // confermare l'email e per la password nuova. Contratto per l'interfaccia: docs/piattaforma/08-api.md.
+import { METODI_ACCESSO } from './config.js';
 import { z } from 'zod';
 import { sql } from 'kysely';
 import { PUBBLICO } from './permessi.js';
@@ -22,7 +23,7 @@ import { leggiImpostazioni } from './impostazioni.js';
 import { anagraficaPulita, erroriAnagrafica, erroreCampo, EMAIL_MAX, PASSWORD_MAX } from '../../../packages/giocatore/src/anagrafica.js';
 
 const BASE = '/api/auth';
-const PROVIDER = z.enum(['google', 'apple']);
+export const PROVIDER = z.enum(METODI_ACCESSO.filter((m) => m !== 'password'));   // google, microsoft, facebook, apple (config.js)
 const testoCorto = (max) => z.string().max(max);
 const indirizzo = () => z.string().trim().toLowerCase().max(EMAIL_MAX);
 /** Dove tornare dopo il link (solo una pagina di Desco: niente indirizzi di altri siti). */

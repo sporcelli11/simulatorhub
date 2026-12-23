@@ -68,7 +68,7 @@ test('Registrati: un modulo solo, poi si è già dentro; i dati personali sono s
   assert.deepEqual({ ...u, id: undefined }, { id: undefined, email: 'anna@esempio.it', name: 'Anna Maria', last_name: 'D’Angelo', nascita: '1990-05-12', nationality: 'IT', city: 'Reggio nell’Emilia', email_verified: false, username: null });
   assert.deepEqual((await righe(sql`SELECT display_name FROM profiles WHERE user_id = ${u.id}`))[0], { display_name: 'Anna Maria' });
   assert.deepEqual((await righe(sql`SELECT kind, version FROM consents WHERE user_id = ${u.id} ORDER BY kind`)), [
-    { kind: 'marketing', version: '2026-12-v1' }, { kind: 'privacy', version: '2026-12-19' }, { kind: 'termini', version: '2026-12-19' }]);
+    { kind: 'marketing', version: '2026-12-v1' }, { kind: 'privacy', version: '2026-12-19' }, { kind: 'termini', version: '2026-12-23.2' }]);
   const [acc] = await righe(sql`SELECT provider_id, password FROM auth_accounts WHERE user_id = ${u.id}`);
   assert.equal(acc.provider_id, 'credential');
   assert.match(acc.password, /^scrypt\$16384\$8\$5\$/);

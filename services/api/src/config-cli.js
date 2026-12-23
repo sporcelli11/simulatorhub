@@ -12,7 +12,7 @@ const runtime = args.includes('--worker') ? 'worker' : 'node';
 try {
   const c = leggiConfig(env, { runtime });
   console.log(`configurazione valida · ambiente ${c.ambiente} · account ${c.account.attivi ? 'accesi' : 'spenti'}` +
-    (c.account.attivi ? ` · provider: email${c.auth.google ? ', google' : ''}${c.auth.apple ? ', apple' : ''} · email: ${c.email.fornitore}` : ''));
+    (c.account.attivi ? ` · provider: email${c.auth.google ? ', google' : ''}${c.auth.microsoft ? ', microsoft' : ''}${c.auth.facebook ? ', facebook' : ''}${c.auth.apple ? ', apple' : ''} · email: ${c.email.fornitore}` : ''));
 } catch (e){
   if (!(e instanceof ConfigError)) throw e;
   console.error('configurazione NON valida:');

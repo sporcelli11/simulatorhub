@@ -161,6 +161,36 @@ test('Durable Object Table: creazione, vista privata, stato salvato, il computer
   } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; }
 });
 
+test('Durable Object Table: chi esce dall’account lascia subito il tavolo, chi chiude la pagina dopo un minuto (dal Worker)', async () => {
+  const saved = globalThis.WebSocketPair, RealResponse = globalThis.Response, realNow = Date.now;
+  globalThis.WebSocketPair = class { constructor(){ this[0] = new FakeWS(); this[1] = new FakeWS(); } };
+  globalThis.Response = class extends RealResponse { constructor(body, init = {}){ super(body, init.status === 101 ? { ...init, status: 200 } : init); this.webSocket = init.webSocket; this.fake101 = init.status === 101; } };
+  let clock = 1_000_000; Date.now = () => clock;
+  try {
+    const ctx = fakeCtx(), obj = new Table(ctx, {});
+    await obj.fetch({ url: 'https://x/crea?code=ABCDE' });
+    for (const n of ['Anna', 'Bruno', 'Carla']){
+      await obj.fetch({ url: 'https://x/api/tavoli/ABCDE/ws?role=p' });
+      await obj.webSocketMessage(ctx.sockets.at(-1), JSON.stringify({ t: 'ciao', name: n, key: n[0].repeat(32) }));
+    }
+    const [anna, bruno, carla] = ctx.sockets, nomi = () => carla.last().table.members.map((m) => m.name);
+    const env = { TABLES: { idFromName: (n) => n, get: () => obj } };
+    const manda = (corpo, origin = 'https://x') => worker.fetch(new Request('https://x/api/tavoli/ABCDE/uscita', { method: 'POST', headers: { origin }, body: JSON.stringify(corpo) }), env, {});
+    assert.equal((await manda({ key: 'A'.repeat(32), quando: 'ora' }, 'https://altro.example')).status, 403);
+    assert.equal((await manda({ key: 'A'.repeat(600), quando: 'ora' })).status, 413);
+    assert.equal((await manda({ key: 'A'.repeat(32), quando: 'ora' })).status, 200);
+    assert.deepEqual(nomi(), ['Bruno', 'Carla']);
+    assert.equal(anna.last().me, null, 'un’altra scheda di Anna non è più a quel posto');
+    assert.equal((await manda({ key: 'B'.repeat(32), quando: 'chiusa' })).status, 200);
+    await obj.webSocketClose(bruno);
+    assert.deepEqual(nomi(), ['Bruno', 'Carla'], 'potrebbe essere una ricarica');
+    assert.equal(ctx.store.get('__alarm'), clock + 60000);
+    clock += 60000;
+    await obj.alarm();
+    assert.deepEqual(nomi(), ['Carla']);
+  } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; Date.now = realNow; }
+});
+
 test('Durable Object Table: il capotavola che chiude il telefono passa il ruolo dopo 60 s, con l’allarme', async () => {
   const saved = globalThis.WebSocketPair, RealResponse = globalThis.Response, realNow = Date.now;
   globalThis.WebSocketPair = class { constructor(){ this[0] = new FakeWS(); this[1] = new FakeWS(); } };
@@ -188,7 +218,12 @@ test('Durable Object Table: il capotavola che chiude il telefono passa il ruolo 
     clock += 30000;
     await obj.alarm();
     assert.equal(bruno.last().me.capo, true, 'dopo 60 s il capotavola è Bruno');
-    assert.equal(ctx.store.get('__alarm'), idle, 'poi di nuovo solo la chiusura del tavolo abbandonato');
+    assert.ok(ctx.store.get('__alarm') < idle);
+    assert.equal(ctx.store.get('__alarm'), clock - 60000 + 10 * 60000, 'poi dal salotto Anna, che manca da 10 minuti, libera il posto');
+    clock += 9 * 60000;
+    await obj.alarm();
+    assert.deepEqual(bruno.last().table.members.map((m) => m.name), ['Bruno']);
+    assert.equal(ctx.store.get('__alarm'), idle, 'e resta solo la chiusura del tavolo abbandonato');
   } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; Date.now = realNow; }
 });
 

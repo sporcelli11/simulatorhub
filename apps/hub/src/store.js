@@ -60,10 +60,21 @@ export function ricordaTavolo(code, game, now = Date.now()){
 export function dimenticaTavolo(code){
   ricordo.set('desco.tavoli', JSON.stringify(ricordo.json('desco.tavoli', []).filter((t) => t && t.codice !== code)));
 }
+/** Chiusa la pagina il posto resta un minuto (services/table/src/table.js, chiusaMs): qui un po' meno, così «Torna al
+ *  tavolo» non porta mai a un posto già libero. */
+export const RITORNO_MS = 45_000;
+const chiuso = (t, now) => t.chiuso != null && now - t.chiuso >= RITORNO_MS;
+/** I tavoli ricordati ancora vivi, dal più recente. */
+export const tavoliVivi = (now = Date.now()) => ricordo.json('desco.tavoli', []).filter((x) => x && typeof x.codice === 'string' && now - x.quando < VITA_TAVOLO && !chiuso(x, now));
 /** Il tavolo più recente ancora vivo, oppure null. */
-export function ultimoTavolo(now = Date.now()){
-  const t = ricordo.json('desco.tavoli', []).find((x) => x && typeof x.codice === 'string' && now - x.quando < VITA_TAVOLO);
-  return t || null;
+export const ultimoTavolo = (now = Date.now()) => tavoliVivi(now)[0] || null;
+/** La pagina si chiude (o si ricarica): da adesso il posto resta per RITORNO_MS; ricordaTavolo toglie il segno. */
+export function segnaChiusi(now = Date.now()){
+  ricordo.set('desco.tavoli', JSON.stringify(ricordo.json('desco.tavoli', []).map((t) => (t && t.chiuso == null ? { ...t, chiuso: now } : t))));
+}
+/** All'apertura: i tavoli lasciati chiudendo la pagina si dimenticano. */
+export function scordaChiusi(now = Date.now()){
+  for (const t of ricordo.json('desco.tavoli', [])) if (t && chiuso(t, now)){ forgetSeat(t.codice); dimenticaTavolo(t.codice); }
 }
 
 /** Come si conferma la carta in partita: 'uno' (un tocco, di base) o 'due' (due tocchi). La legge frasi.js (PL-B). */

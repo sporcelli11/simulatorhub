@@ -540,13 +540,30 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-contatto { margin-top: var(--spazio-3); }
 .conto-contatto a { color: var(--testo); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
 .conto-sezione { margin: 1.5rem 0 .25rem; font-size: 1.05rem; }
+/* i termini (conto.js, articoliHTML): il riassunto in un riquadro, gli articoli con il numero a sinistra */
+.conto-breve { margin: 1rem 0 .5rem; padding: 1rem; border-radius: 1rem; background: rgba(255, 255, 255, .08); }
+.conto-breve h2 { margin: 0; font-size: 1.05rem; }
+.conto-breve .nota { margin: .5rem 0 0; }
+.conto-articolo .conto-sezione { margin: 2rem 0 .5rem; line-height: 1.3; }
+.conto-punto { display: flex; margin: .625rem 0; line-height: 1.5; }
+.conto-punto > div { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.conto-punto p { margin: 0; }
+.conto-numero { flex: none; width: 2.75rem; font-variant-numeric: tabular-nums; opacity: .7; }
+.conto-punto ul { margin: .375rem 0 0; padding: 0; list-style: none; }
+.conto-punto li { display: flex; margin: .25rem 0; }
+.conto-punto li span { flex: none; width: 1.5rem; opacity: .7; }
 /* G26 (conto.js): perché serve l'account, l'esito dell'ultimo passo, Google e Apple, la pedina, i dispositivi */
 .conto-perche { margin: 1rem 0; line-height: 1.45; }
 .conto-perche b { display: block; margin-bottom: .25rem; }
 .conto-avviso { margin: 1rem 0; padding: .5rem .75rem; border-radius: .75rem; background: rgba(255, 255, 255, .08); }
-.conto-fornitori { display: grid; gap: .5rem; margin: 1rem 0; }
-.conto-fornitori .btn { justify-content: center; gap: .625rem; }
+.conto-fornitori { display: grid; gap: .625rem; margin: 1.25rem 0 0; }
+.conto-fornitori .btn { width: 100%; justify-content: center; gap: .75rem; box-shadow: none; }
 .conto-fornitori .ico { width: 1.25rem; height: 1.25rem; flex: none; }
+/* colori dei pulsanti dati dalle regole di Google e di Apple, non dal tema di Desco */
+.conto-fornitori .conto-google { background: #fff; border: 1px solid #747775; color: #1f1f1f; }
+.conto-fornitori .conto-microsoft { background: #fff; border: 1px solid #8c8c8c; color: #5e5e5e; }
+.conto-fornitori .conto-facebook { background: #1877f2; border: 1px solid #1877f2; color: #fff; }
+.conto-fornitori .conto-apple { background: #000; border: 1px solid #000; color: #fff; }
 .conto-modulo .conto-umano { min-height: 4.0625rem; }
 .conto-chi .pedina.conto-pedina { width: 2.5rem; height: 2.5rem; flex: none; }
 /* l'animale del profilo si tocca per cambiarlo (#/profilo/animale): la matita nell'angolo dice che si può */
@@ -581,7 +598,8 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-modulo input:not([type="checkbox"])[aria-invalid="true"], .conto-modulo select[aria-invalid="true"] { outline: 2px solid var(--errore); outline-offset: 1px; }
 .conto-dimenticata { margin: 0; text-align: right; }
 .conto-altro { margin: 1.25rem 0 .5rem; text-align: center; }
-.conto-oppure { margin: 1rem 0 0; text-align: center; color: var(--testo-2); }
+.conto-oppure { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0 .25rem; color: var(--testo-2); font-size: .9375rem; }
+.conto-oppure::before, .conto-oppure::after { content: ""; flex: 1; height: 1px; background: var(--linea, rgba(255, 255, 255, .2)); }
 .conto-ospite { justify-content: center; }
 .conto-banner { margin: 1rem 0; padding: .75rem; border-radius: .75rem; background: rgba(242, 179, 61, .15); line-height: 1.45; }
 .conto-banner p { margin: 0; }

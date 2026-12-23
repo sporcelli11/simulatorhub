@@ -101,6 +101,15 @@ Già scritti per esteso in `docs/legale/termini-d-uso.md` §5 (P1, P2, P3). In b
     servizi personalizzati (Neon, email di Cloudflare, controllo delle password su HIBP), che oggi sono scritti solo
     nell'informativa dell'app. **Domanda**: basta così o serve il piano superiore?
 
+**Dal 23/12/2026** i termini sono riscritti in articoli numerati (`docs/legale/termini-d-uso.md` parte 2). I punti nuovi
+(servizi digitali e preavviso delle modifiche, recesso online dell'art. 54-bis, provvedimenti e DSA, genitori, uso per
+un'attività o un evento a pagamento) sono nella parte 8 di quel file. Il punto 10 ora ha gli articoli letti.
+
+**Banner di Iubenda (22/12/2026)**: non si installa. Desco ha già il suo riquadro «Cookie e statistiche»; con quello di
+Iubenda i riquadri sarebbero due, uno script esterno su ogni pagina (TV comprese) e il blocco automatico potrebbe fermare
+Turnstile e Google Cast. **Domanda**: il riquadro di Desco salva la scelta solo sul dispositivo e non tiene un registro
+dei consensi: basta, visto che le statistiche non riconoscono le persone?
+
 ## C. Fornitori e documenti del titolare
 
 14. **Contratti con i fornitori (art. 28 GDPR)**: Cloudflare (sito, server, tavoli in UE, email, Turnstile, statistiche,

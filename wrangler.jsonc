@@ -48,7 +48,10 @@
   // (chiave pubblica; la segreta e gli altri tre segreti sono segreti del Worker, mai nel repository).
   "vars": { "APP_ENV": "produzione", "ACCOUNTS": "accesi", "INDIRIZZO_PUBBLICO": "https://desco.games", "TAVOLI_GIURISDIZIONE": "eu",
     "AUTH_URL": "https://desco.games", "TURNSTILE_SITE_KEY": "0x4AAAAAAG3fO2neQpqqDMig",
-    "EMAIL_PROVIDER": "cloudflare", "EMAIL_FROM": "Desco <noreply@desco.games>" },
+    "EMAIL_PROVIDER": "cloudflare", "EMAIL_FROM": "Desco <noreply@desco.games>",
+    // «Continua con Google» (20/12/2026) e «Continua con Microsoft» (22/12): ognuno si vede solo se nel Worker ci sono le
+    // sue due chiavi (GOOGLE_CLIENT_ID e _SECRET, MICROSOFT_CLIENT_ID e _SECRET; config.js: senza resta spento)
+    "ACCESSI": "password,google,microsoft" },
   // limiti di frequenza (namespace_id: numeri scelti da noi, unici nell'account; staging 4101-4102, sviluppo 4901-4902)
   "ratelimits": [
     { "name": "RL_SENSIBILE", "namespace_id": "4001", "simple": { "limit": 10, "period": 60 } },

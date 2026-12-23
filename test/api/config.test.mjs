@@ -91,6 +91,18 @@ test('config: in Node serve DATABASE_URL; Google e Apple solo in coppia', () => 
   const c = leggiConfig({ ...node, DATABASE_URL: 'postgres://a@b/c', ACCESSI: 'password,google', GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' }, { runtime: 'node' });
   assert.deepEqual({ ...c.auth.google }, { clientId: 'g', clientSecret: 's' });
   assert.equal(c.auth.apple, null);
+  assert.equal(c.auth.facebook, null);
+  // un fornitore in ACCESSI senza chiavi resta spento, senza fermare l'API; una chiave sola è un errore
+  assert.deepEqual(problemi({ ...node, DATABASE_URL: 'postgres://a@b/c', ACCESSI: 'password,google,facebook,apple' }, { runtime: 'node' }), []);
+  const senza = leggiConfig({ ...node, DATABASE_URL: 'postgres://a@b/c', ACCESSI: 'password,google' }, { runtime: 'node' });
+  assert.deepEqual([...senza.auth.accessi], ['password']);
+  assert.equal(senza.auth.google, null);
+  assert.match(problemi({ ...node, DATABASE_URL: 'postgres://a@b/c', ACCESSI: 'password,google', GOOGLE_CLIENT_ID: 'g' }, { runtime: 'node' }).join(), /GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET vanno impostati insieme/);
+  const ms = leggiConfig({ ...node, DATABASE_URL: 'postgres://a@b/c', ACCESSI: 'password,microsoft', MICROSOFT_CLIENT_ID: 'm', MICROSOFT_CLIENT_SECRET: 's' }, { runtime: 'node' });
+  assert.deepEqual({ ...ms.auth.microsoft }, { clientId: 'm', clientSecret: 's' });
+  assert.deepEqual([...ms.auth.accessi], ['password', 'microsoft']);
+  const f = leggiConfig({ ...node, DATABASE_URL: 'postgres://a@b/c', ACCESSI: 'password,facebook', FACEBOOK_CLIENT_ID: 'f', FACEBOOK_CLIENT_SECRET: 's' }, { runtime: 'node' });
+  assert.deepEqual({ ...f.auth.facebook }, { clientId: 'f', clientSecret: 's' });
   assert.match(problemi({ ...node, DATABASE_URL: 'mysql://x' }, { runtime: 'node' }).join(), /DATABASE_URL/);
 });
 
@@ -119,7 +131,8 @@ test('wrangler.jsonc: produzione e staging con gli account accesi, ognuno con il
   // INDIRIZZO_PUBBLICO: le pagine chieste sul vecchio indirizzo workers.dev vanno su desco.games (test/signal/dominio.test.mjs);
   // account accesi dal 19/12/2026, con l'indirizzo del sito, il widget Turnstile «Desco» e il mittente delle email
   assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'accesi', INDIRIZZO_PUBBLICO: 'https://desco.games', TAVOLI_GIURISDIZIONE: 'eu',
-    AUTH_URL: 'https://desco.games', TURNSTILE_SITE_KEY: conf.vars.TURNSTILE_SITE_KEY, EMAIL_PROVIDER: 'cloudflare', EMAIL_FROM: 'Desco <noreply@desco.games>' });
+    AUTH_URL: 'https://desco.games', TURNSTILE_SITE_KEY: conf.vars.TURNSTILE_SITE_KEY, EMAIL_PROVIDER: 'cloudflare', EMAIL_FROM: 'Desco <noreply@desco.games>',
+    ACCESSI: 'password,google,microsoft' });   // Google dal 22/12/2026, Microsoft quando ci sono le chiavi (si vede solo con le chiavi nel Worker)
   assert.match(conf.vars.TURNSTILE_SITE_KEY, /^0x4/);
   assert.notEqual(conf.vars.TURNSTILE_SITE_KEY, conf.env.staging.vars.TURNSTILE_SITE_KEY, 'il widget di produzione non è quello dello staging');
   assert.ok(conf.compatibility_flags.includes('nodejs_compat'));
@@ -160,9 +173,7 @@ test('config: modi di entrare accesi uno per uno; Google e Apple solo con le cre
   assert.deepEqual([...leggiConfig(svil).auth.accessi], ['password']);                    // predefinito (G27)
   assert.match(problemi({ ...svil, ACCESSI: 'password,codice' }).join(), /codice via email è stato tolto con G27/);
   assert.match(problemi({ ...svil, ACCESSI: 'google', GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' }).join(), /deve comprendere password/);
-  assert.match(problemi({ ...svil, ACCESSI: 'password,facebook' }).join(), /facebook/);
-  assert.match(problemi({ ...svil, ACCESSI: 'google' }).join(), /GOOGLE_CLIENT_ID/);
-  assert.match(problemi({ ...svil, ACCESSI: 'apple' }).join(), /APPLE_CLIENT_ID/);
+  assert.match(problemi({ ...svil, ACCESSI: 'password,discord' }).join(), /discord/);
   const g = leggiConfig({ ...svil, GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' });
   assert.equal(g.auth.google, null, 'credenziali presenti ma Google non acceso');
 });
@@ -191,4 +202,11 @@ test('config: email con Cloudflare solo nel Worker con il binding EMAIL; mittent
   assert.deepEqual({ ...leggiMittente('Desco <NoReply@Desco.example>') }, { nome: 'Desco', email: 'noreply@desco.example' });
   assert.deepEqual({ ...leggiMittente('noreply@desco.example') }, { nome: 'Desco', email: 'noreply@desco.example' });
   assert.equal(leggiMittente('Desco'), null);
+});
+
+test('l’accesso con un fornitore accetta tutti i fornitori di config.js (Microsoft era rifiutato dal modulo, 22/12/2026)', async () => {
+  const { PROVIDER } = await import('../../services/api/src/rotte-auth.js');
+  for (const m of ['google', 'microsoft', 'facebook', 'apple']) assert.ok(PROVIDER.safeParse(m).success, m);
+  assert.equal(PROVIDER.safeParse('password').success, false);
+  assert.equal(PROVIDER.safeParse('discord').success, false);
 });
