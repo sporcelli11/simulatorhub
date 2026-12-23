@@ -737,6 +737,9 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   `.github/workflows/desco-android.yml` fa uscire da solo una nuova versione. I testi nuovi di G36 lì non si applicano.
 - **Non si toglie niente finché non lo decide Sergio**: restano il codice, il workflow, la Release pubblica `desco-android` su
   GitHub (`Desco.apk`) e, nel sito, il ponte `DescoApp` (`cast.js`, `main.js`, `menu.js`, `schermo-intero.js`, `worker.js`).
+- **La Release `desco-android` va tolta «al momento»** (Sergio, 23/12). Dalle sessioni non si può (GitHub risponde 403): la
+  cancella lui dal sito di GitHub. Copia dei file, con impronta controllata, nella cartella del progetto
+  `app-android-copia/`, per rimetterla se cambia idea.
 - **Il sito non invita a scaricarla**: controllati il 23/12 Inizio, guida, «Gioca sulla TV», termini e informativa. L'unica voce
   legata all'app, «Cerca aggiornamenti» nella guida, si vede solo dentro l'app.
 - **Da chiarire con lui**: l'app per le TV Samsung (`apps/tv-samsung`), che nel piano di G17 si apre dall'app Android.
