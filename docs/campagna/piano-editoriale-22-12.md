@@ -285,7 +285,7 @@ Dal 23/12 al 6/1 si aggiungono N1 il 27/12, N2 l'1/1 e V2 il 2/1 (la sera, dopo 
 | dom 27/12 | 18:30 | Reel, 45 s | **N1 «In famiglia si gioca a carte dopo cena»** | far conoscere: famiglie | TV, telefono, regole, punti | fatto |
 | ven 1/1 | 17:30 | Reel, 37 s | **N2 «Che animale sei al tavolo?»** | far conoscere: chi ha una famiglia da prendere in giro | scelta dell'animale | fatto |
 | ven 1/1 | sera | Storie | SQ3 «Chi è?» | far partecipare | scelta dell'animale | fatto |
-| sab 2/1 | 18:30 | Reel, 18 s | **V2 «Usate i telefoni!»** (al posto di V1, uscito il 23/12) | spiegare: chi ha gli amici a casa e nessun mazzo | codice da inquadrare, 29 giochi, carte sul telefono | fatto, aspetta il sì di Sergio |
+| sab 2/1 | 18:30 | Reel, 19 s | **V2 «Usate i telefoni!»** (al posto di V1, uscito il 23/12) | spiegare: chi ha gli amici a casa e nessun mazzo | codice da inquadrare, 29 giochi, carte sul telefono | fatto, aspetta il sì di Sergio |
 | gio 7/1 | 20:30 | Reel, 45 s | **N3 «La telecronaca»** | far restare: chi gioca a Scopa | una mano di Scopa, TV e telefono | fatto |
 | gio 7/1 | sera | Storie | SQ4 «Tocca a te» | far provare | Scopa | fatto |
 | ven 8/1 | mattina | Storie | SQ1 «Da soli, adesso» | far provare: chi è in viaggio | contro il computer | fatto |

@@ -22,33 +22,32 @@ const pezzi = [];
 /** da, durata, cartella, schermo, ora di gioco all'inizio, velocità, finestra all'inizio e alla fine [cx, cy, altezza]. */
 function pezzo(da, dur, dir, schermo, ora, vel, w0, w1){ const s = F[dir].schermo(schermo, schermo === 'tv' ? 3200 : 1200), q = quadro(s, LARGA, ALTA); pezzi.push({ da, a: da + dur, q, muovi(u){ s.a(ora + u * vel); const k = out(u / dur); q.finestra(lerp(w0[0], w1[0], k), lerp(w0[1], w1[1], k), lerp(w0[2], w1[2], k)); } }); return da + dur; }
 const ev = (d, c, i = 0) => F[d].ev(c, i).t;
-const A = 0, B = 4 * Q, C = 9 * Q, D = 13 * Q, G = 17 * Q;
+const A = 0, B = 4 * Q, C = 9 * Q, D = 14 * Q, G = 18 * Q;
 pezzo(A, B, 'g-cavadduzzu', 'tv', CAV(), 1.6, [470, 590, 680], [492, 590, 672]);
 function CAV(){ return ev('g-cavadduzzu', 'gesto') + 7.5; }
 pezzo(D, G - D, 'sala', 'tv', ev('sala', 'entra') - .15, 1, [1285, 360, 720], [1285, 352, 700]);
 // il montaggio: quattro pezzi da due battute, sei da una
 let t0 = G; const M = [
-  [2, 'scopa', 'tv', ev('scopa', 'tocco') + .45, 1.2, [800, 420, 800], [790, 430, 730], 'Scopa'],
-  [2, 'g-oca', 'tv', ev('g-oca', 'gesto') + .2, 1.12, [900, 440, 820], [900, 430, 740], 'Gioco dell’oca'],
-  [2, 'm-burraco', 'tel0', ev('m-burraco', 'mossa', 1) - .3, 1.3, [200, 440, 711], [200, 460, 690], 'Burraco'],
-  [2, 'cucu-scambio', 'tv', ev('cucu-scambio', 'scambio') + .75, 1.3, [880, 440, 760], [900, 440, 680], 'Cucù'],
-  [1, 'm-scacchi', 'tel0', ev('m-scacchi', 'mossa', 1) - .05, 1, [200, 375, 660], [200, 375, 620], 'Scacchi'],
-  [1, 'm-domino', 'tv', ev('m-domino', 'mossa', 1) - .05, 1, [1110, 500, 720], [1140, 500, 680], 'Domino'],
-  [1, 'g-quiz', 'tel0', ev('g-quiz', 'gesto') + 4.05, 1, [200, 370, 711], [200, 365, 690], 'Quiz delle feste'],
-  [1, 'm-briscola', 'tv', ev('m-briscola', 'mossa', 1), 1, [900, 440, 640], [930, 430, 590], 'Briscola'],
-  [1, 'm-dama', 'tel0', ev('m-dama', 'mossa', 1) - .05, 1, [200, 375, 660], [200, 375, 620], 'Dama'],
-  [1, 'g-tombola', 'tv', ev('g-tombola', 'gesto') + .75, 1, [500, 450, 660], [490, 450, 600], 'La tombola']];
-const nomi = M.map(([n, d, s, o, v, a, b, nome]) => { const da = t0; t0 = pezzo(da, n * Q, d, s, o, v, a, b); return { da, a: t0, nome }; });
+  [3, 'scopa', 'tv', ev('scopa', 'tocco') + .45, .9, [800, 420, 800], [790, 430, 730]],
+  [2, 'g-oca', 'tv', ev('g-oca', 'gesto') + .2, 1.12, [900, 440, 820], [900, 430, 740], 'L’oca', 400, 1430, 620, -5],
+  [2, 'm-burraco', 'tel0', ev('m-burraco', 'mossa', 1) - .3, 1.3, [200, 440, 711], [200, 460, 690], 'Burraco', 610, 420, 760, 4],
+  [2, 'cucu-scambio', 'tv', ev('cucu-scambio', 'scambio') + .75, 1.3, [880, 440, 760], [900, 440, 680], 'Cucù', 360, 1370, 560, -6],
+  [2, 'm-scacchi', 'tel0', ev('m-scacchi', 'mossa', 1) - .05, 1, [200, 375, 711], [200, 375, 670], 'Scacchi', 570, 1480, 800, 4],
+  [2, 'g-quiz', 'tel0', ev('g-quiz', 'gesto') + 4.05, 1, [200, 370, 711], [200, 365, 690], 'Quiz', 640, 1400, 560, -5],
+  [2, 'm-briscola', 'tv', ev('m-briscola', 'mossa', 1), 1, [900, 440, 640], [930, 430, 590], 'Briscola', 560, 1480, 840, -4],
+  [2, 'g-tombola', 'tv', ev('g-tombola', 'gesto') + .75, 1, [500, 450, 660], [490, 450, 600], 'La tombola', 540, 1420, 940, 4]];
+const nomi = M.map(([n, d, s, o, v, a, b, ...c]) => { const da = t0; t0 = pezzo(da, n * Q, d, s, o, v, a, b); return { da, a: t0, c }; });
 const E = t0, FINE = E + 5 * Q;
 // quattro telefoni insieme, uno per angolo: a ognuno le sue carte
-const FASCIA = .98, quattro = [0, 1, 2, 3].map((i) => { const s = F['m-quattro'].schermo(`tel${i}`, 900), l = LARGA / 2 - .02, h = (ALTA - FASCIA) / 2, q = quadro(s, l, h, (i % 2 ? 1 : -1) * (LARGA / 4 + .005), (i < 2 ? 1 : -1) * (FASCIA / 2 + h / 2)); return { q, s }; });
+const FASCIA = 1.62, quattro = [0, 1, 2, 3].map((i) => { const s = F['m-quattro'].schermo(`tel${i}`, 900), l = LARGA / 2 - .02, h = (ALTA - FASCIA) / 2, q = quadro(s, l, h, (i % 2 ? 1 : -1) * (LARGA / 4 + .005), (i < 2 ? 1 : -1) * (FASCIA / 2 + h / 2)); return { q, s }; });
 const fondo = new THREE.Mesh(new THREE.PlaneGeometry(LARGA * 1.1, ALTA * 1.1), new THREE.MeshBasicMaterial({ color: 0x0A2621, depthTest: false, transparent: true, toneMapped: false })); fondo.renderOrder = 39; S.scene.add(fondo);
 
 // ---------- la stanza: la carta che parte dal telefono, poi il codice da inquadrare ----------
-const e = F.scopa.ev('tocco'), sTv = F.scopa.schermo('tv', 2200), sTel = F.scopa.schermo('tel0', 900), toc = B + 1.02, sSala = F.sala.schermo('tv', 2200);
+const e = F.scopa.ev('tocco'), sTv = F.scopa.schermo('tv', 2200), sTel = F.scopa.schermo('tel0', 900), toc = B + 1.12, sSala = F.sala.schermo('tv', 2200);
 const mira = document.createElement('canvas'); mira.width = 900; mira.height = 1935; const mx = mira.getContext('2d'), mt = new THREE.CanvasTexture(mira); mt.colorSpace = THREE.SRGBColorSpace;
 /** La fotocamera del telefono puntata sulla TV: l'immagine è lo schermo vero della TV, i quattro angoli gialli sono il mirino. */
 function inquadra(u){
+  u = Math.max(0, u - .6);
   const k = io(seg(u, 0, .45)), z = lerp(2.6, 1.95, k), c = sSala.x.canvas, f = c.width / 1600, hh = 430 * z, w = hh * 900 / 1935, cx = 876 + Math.sin(u * 5) * 5 + (1 - k) * 60, cy = 351 + Math.cos(u * 4) * 5 + (1 - k) * 40;
   mx.fillStyle = '#061a17'; mx.fillRect(0, 0, 900, 1935); mx.drawImage(c, (cx - w / 2) * f, (cy - hh / 2) * f, w * f, hh * f, 0, 0, 900, 1935);
   const px = 900 / w, q = 164 * px * lerp(1.35, 1.02, S.back(seg(u, .3, .55))), X = 450 - (cx - 876) * px, Y = 967 - (cy - 351) * px, l = q * .3; mx.strokeStyle = '#FFC83D'; mx.lineWidth = 24; mx.lineCap = mx.lineJoin = 'round';
@@ -58,58 +57,54 @@ function inquadra(u){
 }
 
 // ---------- parole ----------
-// Lettere grandi con un contorno scuro spesso e un'ombra netta: si leggono su ogni sfondo. Stanno attaccate alla camera, entrano una
-// alla volta sulla battuta, pulsano con la musica e cambiano posto a ogni scena, dove non coprono ciò che si deve guardare.
-S.scene.add(S.cam); const GIALLO = '#FFC83D', PANNA = '#FFFBF2', PX = ALTA / 1920, parole = [];
-const velo = new THREE.Mesh(new THREE.PlaneGeometry(4, 7), new THREE.MeshBasicMaterial({ color: 0x03110f, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false })); velo.position.z = -10; velo.renderOrder = 60; S.cam.add(velo);
-function scritta(testo, col){
-  const f = 260, c = document.createElement('canvas'), m = c.getContext('2d'); m.font = `800 ${f}px P`; const w = Math.ceil(m.measureText(testo).width) + 130, h = 420; c.width = w; c.height = h; const x = c.getContext('2d');
-  x.font = `800 ${f}px P`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = '#071f1b'; x.lineWidth = 70; const X = w / 2, Y = 280; x.strokeText(testo, X, Y); x.strokeText(testo, X + 8, Y + 18); x.fillStyle = col; x.fillText(testo, X, Y);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const g = new THREE.Mesh(new THREE.PlaneGeometry(w / h, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); g.renderOrder = 62; g.visible = false; S.cam.add(g); return { g, w, h };
+// Ogni parola sta su una card piena, rossa con il testo bianco, bordo e ombra scuri: il rosso pieno
+// non c'è in nessun tavolo (verde, oro, crema), quindi non si confonde con le carte. Finché
+// c'è una scritta lo sfondo si scurisce (e si sfoca, se la scritta è al centro). Entrano sulla battuta e cambiano posto a ogni scena.
+const tela = S.renderer.domElement, parole = [], CARD = ['#D3301F', '#FFFFFF'];
+const misura = document.createElement('canvas').getContext('2d'); misura.font = '800 100px P';
+/** testo, da, a, centro x e y e larghezza della card (pixel del video), gradi, da dove arriva e dove va [x, y], luce e sfocatura dello sfondo. */
+function parola(testo, da, a, x, y, larga, gradi, { viene = [0, 0], va = null, luce = .5, sfoca = 0, conta = 0 } = {}){
+  const f = larga / (misura.measureText(testo).width / 100 + .62), e = document.createElement('div'); e.textContent = testo;
+  e.style.cssText = `position:absolute;left:0;top:0;width:${larga}px;height:${f * 1.28}px;line-height:${f * 1.2}px;margin:${-f * .64}px 0 0 ${-larga / 2}px;text-align:center;white-space:nowrap;font:800 ${f}px/${f * 1.24}px P;background:${CARD[0]};color:${CARD[1]};border-radius:${f * .24}px;box-shadow:0 0 0 ${f * .045}px #06201B,${f * .07}px ${f * .12}px 0 ${f * .045}px #06201B;visibility:hidden`;
+  document.body.insertBefore(e, document.getElementById('fine')); parole.push({ da, a, x, y, gradi, viene, va, luce, sfoca, conta, e }); suono(da + .02, 'parola');
 }
-/** testo, colore, da, a, centro x e y e larghezza delle lettere (in pixel del video), gradi, da dove arriva e dove va [x, y in pixel], velo dietro. */
-function parola(testo, col, da, a, x, y, larga, gradi, { viene = [0, 0], va = null, buio = 0, conta = 0 } = {}){
-  const o = conta ? Array.from({ length: conta }, (_, i) => scritta(String(i + 1), col)) : [scritta(testo, col)], u = o.at(-1);
-  parole.push({ da, a, x, y, gradi, viene, va, buio, conta, o, s: larga / (u.w - 130) * u.h * PX }); suono(da + .02, 'parola'); return a;
-}
-parola('Amici', PANNA, A, B, 712, 1165, 520, -5, { viene: [700, 0], va: [900, 0] });
-parola('a casa?', GIALLO, A + Q, B, 712, 1435, 580, -5, { viene: [700, 0], va: [900, 0] });
-parola('Niente', PANNA, B, B + .86, 500, 760, 760, -6, { viene: [-900, 0], va: [-1100, 60], buio: .5 });
-parola('carte?', GIALLO, B + Q, B + .92, 580, 1070, 780, -6, { viene: [900, 0], va: [1100, -60], buio: .5 });
-parola('Usate i', PANNA, C, D, 318, 1405, 400, -4, { viene: [0, 700], va: [-800, 0] });
-parola('telefoni!', GIALLO, C + Q, D, 520, 1580, 760, -4, { viene: [0, 700], va: [900, 0] });
-parola('29', GIALLO, G, G + 2 * Q, 262, 1200, 320, -7, { viene: [-600, 0], conta: 29 });
-parola('giochi', PANNA, G + Q / 2, G + 2 * Q, 272, 1450, 380, -7, { viene: [-600, 0] });
-parola('29', GIALLO, G + 2 * Q, G + 4 * Q, 250, 1330, 300, 5, { va: [-700, 0] });
-parola('giochi', PANNA, G + 2 * Q, G + 4 * Q, 680, 1350, 500, 5, { va: [900, 0] });
-const DOVE = { Burraco: [735, 300, 520, 5, 700, 0], 'Cucù': [285, 1200, 400, -9, -600, 0], Scacchi: [540, 985, 640, 4, 0, 500], Domino: [540, 1310, 640, -5, 700, 0], 'Quiz delle feste': [540, 1330, 800, 4, -700, 0], Briscola: [430, 1500, 640, -6, 0, 500], Dama: [600, 330, 460, 5, 0, -400], 'La tombola': [540, 1330, 860, -4, 700, 0] };
-nomi.forEach(({ da, a, nome }, i) => { const d = DOVE[nome]; if (d) parola(nome, i % 2 ? GIALLO : PANNA, da, a, d[0], d[1], d[2], d[3], { viene: [d[4], d[5]] }); });
-parola('Ognuno ha', PANNA, E, FINE, 470, 882, 640, -3, { viene: [-900, 0], va: [-1100, 0] });
-parola('le sue carte', GIALLO, E + Q, FINE, 560, 1052, 780, -3, { viene: [900, 0], va: [1100, 0] });
+const FORTE = { luce: .34, sfoca: 9 };
+parola('Amici', A, B, 420, 1130, 700, -4, { va: [-1100, 0], luce: .62 });
+parola('a casa?', A + Q, B, 600, 1420, 860, -4, { viene: [900, 0], va: [1100, 0], luce: .62 });
+parola('Niente', B, B + .92, 490, 800, 860, -5, { viene: [-1000, 0], va: [-1200, 60], ...FORTE });
+parola('carte?', B + Q, B + .98, 590, 1130, 860, -5, { viene: [1000, 0], va: [1200, -60], ...FORTE });
+parola('Usate i', C, C + .98, 440, 1040, 760, 4, { viene: [0, 1000], va: [0, 1100], ...FORTE });
+parola('telefoni!', C + Q, C + 1.04, 550, 1340, 970, 4, { viene: [0, 1000], va: [0, 1100], ...FORTE });
+parola('29', G, G + 3 * Q, 540, 800, 760, -4, { conta: 29, ...FORTE });
+parola('giochi', G + Q, G + 3 * Q, 540, 1290, 900, -4, { viene: [0, 900], ...FORTE });
+nomi.forEach(({ da, a, c: [nome, x, y, l, gradi] }, i) => { if (nome) parola(nome, da, a, x, y, l, gradi, { viene: [i % 2 ? -900 : 900, 0], luce: .66 }); });
+parola('Ognuno ha', E, FINE, 500, 815, 860, -2, { viene: [-1000, 0], va: [-1200, 0], luce: .85 });
+parola('le sue carte', E + Q, FINE, 555, 1070, 960, -2, { viene: [1000, 0], va: [1200, 0], luce: .85 });
 function muoviParole(t){
-  let b = 0;
+  let luce = 1, sfoca = 0;
   for (const p of parole){
-    const v = t >= p.da - 1e-4 && t < p.a - 1e-4, u = t - p.da, n = p.conta ? Math.min(p.conta, 1 + Math.floor(out(seg(u, 0, .5)) * p.conta)) - 1 : 0; p.o.forEach(({ g }, i) => { g.visible = v && i === n; }); if (!v) continue;
-    const e = p.da === 0 ? 1 : S.back(seg(u, 0, .2)), f = p.va ? seg(t, p.a - .13, p.a) ** 2 : 0, colpo = Math.exp(-((t + 1e-4) % Q) * 10), fermo = !p.viene[0] && !p.viene[1];
-    const { g } = p.o[n]; g.position.set((p.x + p.viene[0] * (1 - e) + (p.va?.[0] || 0) * f - 540) * PX, (960 - p.y - p.viene[1] * (1 - e) - (p.va?.[1] || 0) * f) * PX, -10);
-    const s = p.s * (fermo ? lerp(1.35, 1, e) : 1) * (1 + colpo * .055 + u * .025); g.scale.set(s, s, 1); g.rotation.z = (-p.gradi * -1 + Math.sin(t * 7.85) * 1.1) * Math.PI / 180; b = Math.max(b, p.buio * Math.min(1, e) * (1 - f));
+    const v = t >= p.da - 1e-4 && t < p.a - 1e-4, u = t - p.da; p.e.style.visibility = v ? 'visible' : 'hidden'; if (!v) continue;
+    if (p.conta) p.e.textContent = Math.min(p.conta, 1 + Math.floor(out(seg(u, 0, .45)) * p.conta));
+    const e = p.da === 0 ? 1 : S.back(seg(u, 0, .2)), f = p.va ? seg(t, p.a - .13, p.a) ** 2 : 0, colpo = Math.exp(-((t + 1e-4) % Q) * 10), k = Math.min(1, p.da === 0 ? 1 : seg(u, 0, .1)) * (1 - f);
+    const x = p.x + p.viene[0] * (1 - e) + (p.va?.[0] || 0) * f, y = p.y + p.viene[1] * (1 - e) + (p.va?.[1] || 0) * f, s = (p.viene[0] || p.viene[1] ? 1 : lerp(1.25, 1, e)) * (1 + colpo * .035 + u * .012);
+    p.e.style.transform = `translate(${x}px,${y}px) rotate(${p.gradi + Math.sin(t * 7.85) * .8}deg) scale(${s})`; luce = Math.min(luce, lerp(1, p.luce, k)); sfoca = Math.max(sfoca, p.sfoca * k);
   }
-  velo.material.opacity = b; velo.visible = b > 0;
+  tela.style.filter = luce < 1 ? `brightness(${luce.toFixed(3)})${sfoca > .1 ? ` blur(${sfoca.toFixed(1)}px)` : ''}` : 'none';
 }
 
 // ---------- suoni ----------
 suono(0, 'musica', { stile: 'festa', bpm: 150, fino: FINE });
 for (const p of pezzi.slice(2)) suono(p.da, 'colpo', { vol: .2, f: 120 });
-suono(toc, 'tocco'); suono(toc + .2, 'carta'); suono(toc + .35, 'campana'); suono(C + .75, 'arrivo', { f: 988 });
+suono(toc, 'tocco'); suono(toc + .2, 'carta'); suono(toc + .35, 'campana'); suono(C + 1.35, 'arrivo', { f: 988 });
 [0, 1, 2].forEach((i) => suono(D + .15 + i * .42 + .1, 'pop', { f: 440 * 2 ** (i * 4 / 12) })); suono(E - 6 * Q, 'sale', { d: 6 * Q, vol: .5 }); suono(FINE, 'fine');
 S.pagina((t) => {
   const dentro = (a, b) => t >= a - 1e-4 && t < b - 1e-4, stanza = dentro(B, D); let dopo;
   for (const p of pezzi){ p.q.m.visible = dentro(p.da, p.a) || (p.da === 0 && t < 0); if (p.q.m.visible) p.muovi(t - p.da); }
-  const q4 = t >= E - 1e-4; fondo.visible = q4; quattro.forEach(({ q, s }, i) => { q.m.visible = q4; if (!q4) return; const u = t - E; s.a(ev('m-quattro', 'mossa') + .2 + u * 1.5); q.finestra(200, 588, 540 - u * 5); const k = S.back(seg(u, i * .05, .26 + i * .05)); q.m.scale.setScalar(lerp(.86, 1, k)); });
+  const q4 = t >= E - 1e-4; fondo.visible = q4; quattro.forEach(({ q, s }, i) => { q.m.visible = q4; if (!q4) return; const u = t - E; s.a(ev('m-quattro', 'mossa') + .2 + u * 1.5); q.finestra(200, 628, 462 - u * 4); const k = S.back(seg(u, i * .05, .26 + i * .05)); q.m.scale.setScalar(lerp(.86, 1, k)); });
   if (stanza){
     const scan = t >= C - 1e-4, u = t - (scan ? C : B); R.aMano(t + (scan ? 5 : 0), scan ? 10.4 : 10.9); tv.g.visible = tel.g.visible = true;
-    tv.piede.visible = true; tv.g.position.set(0, scan ? 1.28 : .92, 0); tv.g.rotation.set(0, 0, 0); tv.g.scale.setScalar(1.12); tv.schermi[0].material.map = scan ? sSala.tex : sTv.tex; tel.schermi[0].material.map = scan ? mt : sTel.tex; dito.visible = !scan;
-    if (scan){ sSala.a(ev('sala', 'entra') - .3); dopo = () => inquadra(u); const k = out(seg(u, 0, .4)); tel.g.position.set(lerp(.35, .12, k), lerp(-1.6, -.1, k), 1.15); tel.g.rotation.set(-.12, .05 + Math.sin(t) * .02, lerp(-.16, -.03, k)); tel.g.scale.setScalar(2.02); }
+    tv.piede.visible = true; tv.g.position.set(0, scan ? 1.0 : .92, 0); tv.g.rotation.set(0, 0, 0); tv.g.scale.setScalar(1.12); tv.schermi[0].material.map = scan ? sSala.tex : sTv.tex; tel.schermi[0].material.map = scan ? mt : sTel.tex; dito.visible = !scan;
+    if (scan){ sSala.a(ev('sala', 'entra') - .3); dopo = () => inquadra(u); const k = out(seg(u, .5, .95)); tel.g.position.set(lerp(.35, .12, k), lerp(-1.6, -.62, k), 1.15); tel.g.rotation.set(-.12, .05 + Math.sin(t) * .02, lerp(-.16, -.03, k)); tel.g.scale.setScalar(2.3); }
     else { const spinta = Math.exp(-Math.max(0, t - toc) * 14) * (t >= toc ? 1 : 0), g = e.t + .3 + (t - toc) * (t < toc ? 1 : 1.35); sTv.a(g); sTel.a(g); tel.g.position.set(-.1, -.95, .95 - spinta * .03); tel.g.rotation.set(-.3 - spinta * .025, .06, .05); tel.g.scale.setScalar(2.3);
       const [x, y] = S.suTel(e.x, e.y), k = io(seg(t, toc - .36, toc)) * (1 - io(seg(t, toc + .1, toc + .45))); dito.position.set(lerp(x + .3, x, k), lerp(y - .42, y, k), .004 + lerp(.3, 0, k)); dito.rotation.set(lerp(-.25, 0, k), 0, lerp(-.3, 0, k)); }
     st.muovi(t, tv, tel, scan ? sSala : sTv, scan ? sSala : sTel); alone.material.color.copy(st.daTv.color);

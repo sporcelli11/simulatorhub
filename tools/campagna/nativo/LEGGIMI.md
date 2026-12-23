@@ -120,6 +120,8 @@ Un Reel nuovo si fa così: testo in `voci/`, ore finte, scene legate alle parole
 - Se la partita rifatta ha tempi diversi, i film che leggono gli eventi (`f.ev`, `f.t`) si adattano; quelli con ore scritte a mano
   (`scopa.html`: 10,05 e 10,36; `riv` del quiz dell'uva) si ricontrollano con i fermi.
 - Sulla TV della Scopa la carta ha già la sua animazione: il film la ferma finché quella che vola non atterra, se no si vede doppia.
+- **Le scritte stanno sempre su una card piena** (Sergio, 23/12: mai lettere posate sullo sfondo, nemmeno con il contorno): `parole()` e `cartello()` di
+  `cartone.js`, `parola()` di `film/usate-i-telefoni.html`. I fotogrammi si guardano a 360 px di larghezza, come su un telefono.
 - Prima di dare un video: foglio di fotogrammi, controllo dei nomi vietati (Sette e mezzo, Mercante in fiera), volume con
   `ffmpeg -af ebur128`. L'audio va anche ascoltato da una persona.
 - `copioni/schermate.mjs`, `regole-di-casa.mjs` e `da-solo.mjs` rifanno le schermate dei caroselli (`reg/sch`, `reg/reg`, `reg/solo`).

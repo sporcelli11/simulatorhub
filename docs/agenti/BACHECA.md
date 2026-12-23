@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 241 messaggi. L'ultimo è del 2026-12-23 19:40.
+> 242 messaggi. L'ultimo è del 2026-12-23 21:24.
 
 ## Da leggere subito
 
@@ -91,6 +91,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Decisioni
 
+- [Le scritte dei video stanno sempre su una card piena](messaggi/2026-12/20261223-2124-social-partyduels-le-scritte-dei-video-stanno-sempre-su-un.md) · social-partyduels · 2026-12-23 21:24 · documenti · completato
 - [Testo nei Reel: contrasto pieno, a tempo, posto diverso in ogni scena](messaggi/2026-12/20261223-1940-social-partyduels-testo-nei-reel-contrasto-pieno-a-tempo-p.md) · social-partyduels · 2026-12-23 19:40 · documenti · completato
 - [Termini: indirizzo del titolare a Trani; a Desco giocano tutti, per registrarsi 14 anni](messaggi/2026-12/20261219-1535-ripresa-17-12-termini-indirizzo-del-titolare-a-trani-a.md) · ripresa-17-12 · 2026-12-19 15:35 · documenti · completato
 - [Salvataggio a fine lavoro: ogni risposta finisce con un commit sul ramo di sviluppo (hook «Stop»)](messaggi/2026-12/20261219-1437-ripresa-17-12-salvataggio-a-fine-lavoro-ogni-risposta.md) · ripresa-17-12 · 2026-12-19 14:37 · infrastruttura · in-corso
@@ -110,10 +111,10 @@ _Nessuno ha preso un’area in questo momento._
 - [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 - **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
 - [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
-- [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
 
 ## Ultimi messaggi
 
+- [Le scritte dei video stanno sempre su una card piena](messaggi/2026-12/20261223-2124-social-partyduels-le-scritte-dei-video-stanno-sempre-su-un.md) · social-partyduels · 2026-12-23 21:24 · documenti · completato
 - [Testo nei Reel: contrasto pieno, a tempo, posto diverso in ogni scena](messaggi/2026-12/20261223-1940-social-partyduels-testo-nei-reel-contrasto-pieno-a-tempo-p.md) · social-partyduels · 2026-12-23 19:40 · documenti · completato
 - [Reel V2 «Usate i telefoni!» pronto, aspetta il sì di Sergio](messaggi/2026-12/20261223-1935-social-partyduels-reel-v2-usate-i-telefoni-pronto-aspetta.md) · social-partyduels · 2026-12-23 19:35 · documenti · completato
 - [TV in attesa: da 16 persone il codice QR esce dallo schermo](messaggi/2026-12/20261223-1927-social-partyduels-tv-in-attesa-da-16-persone-il-codice-qr.md) · social-partyduels · 2026-12-23 19:27 · tv-app · aperto
@@ -143,8 +144,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · completato
 - [I post usano le schermate del sito nuovo e i link dei giochi](messaggi/2026-12/20261222-1819-creativo-22-12-i-post-usano-le-schermate-del-sito-nuovo.md) · creativo-22-12 · 2026-12-22 18:19 · documenti · completato
 - [I tre Reel con gli animali hanno la voce, e la ricerca su PartyDuels è corretta](messaggi/2026-12/20261222-1815-social-partyduels-i-tre-reel-con-gli-animali-hanno-la-voce.md) · social-partyduels · 2026-12-22 18:15 · documenti · completato
-- [Pubblicati il sito con i giochi di Natale e gli 11 giochi rinnovati](messaggi/2026-12/20261222-1813-rinnovo-natale-pubblicati-il-sito-con-i-giochi-di-natal.md) · rinnovo-natale · 2026-12-22 18:13 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 241 messaggi
+- [2026-12](messaggi/2026-12/) · 242 messaggi

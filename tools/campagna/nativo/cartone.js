@@ -17,8 +17,9 @@ export const SUONI = []; export const suono = (t, tipo, x = {}) => { SUONI.push(
 const css = document.createElement('style');
 css.textContent = `@font-face{font-family:P;src:url(/p.woff2);font-weight:300 800;ascent-override:94%;descent-override:24%;line-gap-override:0%}*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:${INK}}
 #f{position:absolute;inset:0;width:1080px;height:1920px}svg text{font-family:P;font-weight:800}
-#did{position:absolute;left:70px;right:70px;text-align:center;font:800 84px/1.08 P;color:${AVORIO};letter-spacing:-.5px;z-index:5}
-#did span{display:inline-block;margin:0 .13em;paint-order:stroke;-webkit-text-stroke:16px ${INK};transform-origin:50% 80%}
+#did{position:absolute;left:40px;right:40px;height:0;display:flex;align-items:center;justify-content:center;font:800 100px/1.1 P;letter-spacing:-.5px;z-index:5}
+#did b{display:block;max-width:960px;padding:20px 42px 27px;font-weight:800;text-align:center;text-wrap:balance;background:${AVORIO};color:${INK};border-radius:.36em;box-shadow:0 0 0 8px ${INK},10px 18px 0 8px ${INK}}
+#did span{display:inline-block;margin:0 .05em;transform-origin:50% 80%}
 #did i{font-style:normal;display:block;height:0}`;
 document.head.append(css);
 export const NS = 'http://www.w3.org/2000/svg';
@@ -32,6 +33,9 @@ export function pezzo(dentro = '', padre = F){
   return g;
 }
 export const vedi = (el, si) => { el.style.display = si ? '' : 'none'; return si; };
+/** Un titolo su una card piena (come le parole a tempo): si legge su ogni fondo. */
+const metro = document.createElement('canvas').getContext('2d'); await document.fonts.load('800 80px P');
+export const cartello = (s, { px = 130, x = 0, y = 0, sp = -3, col = INK, sfondo = AVORIO } = {}) => { metro.font = `800 ${px}px P`; const w = metro.measureText(s).width + sp * s.length + px * .7, h = px * 1.4, r = (dx, dy, c, b) => `<rect x="${x - w / 2 + dx}" y="${y - px * .98 + dy}" width="${w}" height="${h}" rx="${px * .28}" fill="${c}" stroke="${INK}" stroke-width="${b}"/>`; return r(10, 18, INK, 16) + r(0, 0, sfondo, 16) + testo(s, { px, x, y, sp, col }); };
 export const testo = (s, { px = 90, col = AVORIO, bordo = 0, ink = INK, ancora = 'middle', x = 0, y = 0, sp = -1 } = {}) => `<text x="${x}" y="${y}" font-size="${px}" text-anchor="${ancora}" fill="${col}" letter-spacing="${sp}" ${bordo ? `stroke="${ink}" stroke-width="${bordo}" stroke-linejoin="round" paint-order="stroke"` : ''}>${s}</text>`;
 /** Fondo pieno con raggi o puntini: il colore del momento. */
 export const fondo = (col, { raggi = null, punti = null } = {}) => `<rect width="1080" height="1920" fill="${col}"/>${raggi ? `<g class="raggi" transform="translate(540 1000)">${Array.from({ length: 14 }, (_, i) => `<path d="M0 0L${(1700 * Math.cos((i * 2 - .5) * Math.PI / 14)).toFixed(0)} ${(1700 * Math.sin((i * 2 - .5) * Math.PI / 14)).toFixed(0)}L${(1700 * Math.cos((i * 2 + .5) * Math.PI / 14)).toFixed(0)} ${(1700 * Math.sin((i * 2 + .5) * Math.PI / 14)).toFixed(0)}Z" fill="${raggi}"/>`).join('')}</g>` : ''}${punti ? Array.from({ length: 13 * 23 }, (_, i) => `<circle cx="${(i % 13) * 90}" cy="${Math.floor(i / 13) * 90 + (i % 2 ? 45 : 0)}" r="7" fill="${punti}"/>`).join('') : ''}`;
@@ -101,16 +105,19 @@ export function dito(tel){ const g = pezzo(`<circle class="a" r="30" fill="none"
   g.tocca = (t, t0, x, y) => { const k = seg(t, t0 - .35, t0), v = t > t0 - .35 && t < t0 + .5; if (!vedi(g, v)) return; g.setAttribute('transform', `translate(${x - 200 + (1 - out(k)) * 90} ${y - 430 + (1 - out(k)) * 150})`); d.setAttribute('r', 27 - 7 * (t > t0 ? 1 - seg(t, t0, t0 + .2) : 0)); g.setAttribute('opacity', 1 - seg(t, t0 + .25, t0 + .5)); const q = seg(t, t0, t0 + .45); a.setAttribute('r', 20 + q * 60); a.setAttribute('opacity', t < t0 ? 0 : 1 - q); }; return g; }
 
 // ---------- parole a tempo ----------
-/** Le parole della voce (voci/<nome>.json: [{ p, a, z, forte? }]) in gruppi corti a posto fisso: la parola detta si accende. */
-export function parole(lista, { y = 1330, max = 19, col = ORO, coda = .25, px = 84 } = {}){
+/** Le parole della voce (voci/<nome>.json: [{ p, a, z, forte? }]) in gruppi corti su una card piena (regola di Sergio
+ *  del 23/12: mai parole posate sullo sfondo colorato). La card entra con il gruppo, la parola detta diventa rossa. y: il centro è 50 px più giù. */
+export function parole(lista, { y = 1330, max = 19, col = '#D3301F', coda = .25, px = 100 } = {}){
   const gruppi = []; let g = null;
   for (const w of lista){ const lungo = g ? g.reduce((n, x) => n + x.p.length + 1, 0) + w.p.length : 0; if (!g || lungo > max || /[.?!:]$/.test(g.at(-1).p) || w.a - g.at(-1).z > .5 || (/,$/.test(g.at(-1).p) && lungo > 11)) gruppi.push(g = []); g.push(w); }
   let ora = null; DID.style.fontSize = px + 'px';
   return (t, { y: yy = y, colore = col, nascondi = false } = {}) => {
     let i = -1; for (let k = 0; k < gruppi.length; k++) if (gruppi[k][0].a - .06 <= t) i = k;
     const q = gruppi[i], fine = q && (gruppi[i + 1] ? Math.min(gruppi[i + 1][0].a - .06, q.at(-1).z + coda + .35) : q.at(-1).z + coda); if (nascondi || !q || t > fine){ DID.innerHTML = ''; ora = null; return; }
-    if (ora !== i){ ora = i; DID.innerHTML = q.map((w) => `<span>${w.p}</span>`).join(' '); }
-    DID.style.top = yy + 'px'; [...DID.children].forEach((e, k) => { const w = q[k], d = t - w.a + .04, on = d >= 0 && (t < (q[k + 1]?.a ?? w.z + .3)); e.style.color = on ? colore : AVORIO; e.style.opacity = d >= 0 ? 1 : .0; e.style.transform = `translateY(${((1 - out(clamp(d / .14))) * 26).toFixed(1)}px) scale(${(d < 0 ? .7 : 1 + .16 * Math.exp(-d * 12) * (d > .02 ? 1 : 0)).toFixed(3)}) rotate(${(k % 2 ? 1 : -1) * (d < .2 && d >= 0 ? 2 * (1 - d / .2) : 0)}deg)`; });
+    if (ora !== i){ ora = i; DID.innerHTML = `<b>${q.map((w) => `<span>${w.p}</span>`).join(' ')}</b>`;
+      const b = DID.firstChild, c = [...b.children], righe = {}; if (c.at(-1).offsetTop > c[0].offsetTop + 20){ for (const e of c){ const r = righe[e.offsetTop] ??= [1e9, 0]; r[0] = Math.min(r[0], e.offsetLeft); r[1] = Math.max(r[1], e.offsetLeft + e.offsetWidth); } b.style.width = Math.max(...Object.values(righe).map((r) => r[1] - r[0])) + 92 + 'px'; b.style.boxSizing = 'border-box'; } }
+    const b = DID.firstChild, u = t - q[0].a + .06, e = i ? back(seg(u, 0, .2)) : 1; DID.style.top = yy + 50 + 'px'; b.style.transform = `translateY(${((1 - e) * 70).toFixed(1)}px) rotate(${(i % 2 ? 1.6 : -1.6) + (1 - e) * (i % 2 ? 5 : -5)}deg) scale(${(.8 + .2 * e).toFixed(3)})`;
+    [...b.children].forEach((e, k) => { const w = q[k], d = t - w.a + .04, on = d >= 0 && (t < (q[k + 1]?.a ?? w.z + .3)); e.style.color = on ? colore : INK; e.style.transform = `scale(${(d < 0 ? 1 : 1 + .05 * Math.exp(-d * 12)).toFixed(3)})`; });
   };
 }
 /** Quando si dice una parola (la n-esima volta, dopo l'ora «da»): v('scopa') → secondi. */

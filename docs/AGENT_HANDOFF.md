@@ -3393,3 +3393,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   data proposta sabato 2/1 alle 18:30, il posto lasciato da V1, che è uscito il 23/12. Registrando è venuto fuori un **difetto dell'app, non corretto**: nella TV in attesa, da 16
   persone in su il codice QR esce dallo schermo (messaggio `problema` in bacheca). L'app non cambia, quindi le prove non sono state rilanciate. **Non verificato**: ascolto e visione su un telefono.
   Prima revisione di Sergio la sera stessa («mi piace, ma il testo si confonde con lo sfondo, è statico ed è sempre fisso in alto»): testo rifatto, video da 17,6 secondi.
+  Seconda revisione, la notte stessa («ancora troppo poco visibili… una card o uno sfondo»): le parole stanno su **card piene**, sfondo scurito, video da 19,2 secondi, aspetta il sì.
+  Stessa correzione a N1-N8 (`cartone.js`). N1 e N2 rifatti stanno in `reel/testo-su-card/`: su Buffer ci sono ancora i vecchi, si sostituiscono solo con il sì di Sergio. Nei Reel
+  R2-R9 le parole sono grandi su un fondo quasi uniforme e si leggono, ma senza card: detto a Sergio, non toccati.
