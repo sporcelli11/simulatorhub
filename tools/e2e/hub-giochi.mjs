@@ -10,6 +10,7 @@
 // partita arriva in fondo. MOVES=n: quante mosse (24). POSTI=n: quanti posti. DURATA=ms: tetto per partita (8 minuti).
 // FERMI=1: le persone non toccano niente e va avanti il tavolo (la Tombola, il Cavadduzzu).
 // OUT=cartella: dove vanno le schermate. FILM_TEL=1: nel film anche il telefono di Anna.
+// TV_VECCHIA=<chrome>: nel film anche la stessa TV in un browser del 2021, confrontata con questa (lib/tv-vecchia.mjs).
 // Telefoni in WebKit come un iPhone e TV in un Chromium vecchio: lib/motori.mjs (WEBKIT, TV_CHROMIUM, TV_SCHERMO).
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -17,6 +18,7 @@ import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { CATALOG, gameInfo } from '../../games/catalog.js';
 import { GAMES } from '../../games/index.js';
 import { avvia } from './lib/motori.mjs';
+import { browserVecchio, confronta, pezzi } from './lib/tv-vecchia.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -95,6 +97,7 @@ const DURATA = Number(process.env.DURATA) || 8 * 60_000;
 const ids = CATALOG.filter((g) => g.stato === 'gioca' && !g.solo && GAMES[g.id] && (!wanted.length || wanted.includes(g.id))).map((g) => g.id);
 const srv = await startDevServer({ port: 0 });
 const browser = await avvia(pw);
+const vecchio = process.env.TV_VECCHIA ? await browserVecchio(process.env.TV_VECCHIA) : null;
 let failed = 0;
 
 async function runGame(id){
@@ -120,6 +123,12 @@ async function runGame(id){
     players.push(a);
     const tv = await page({ viewport: { width: 1920, height: 1080 } }, 'TV');
     await tv.goto(`${srv.url}/#/tv/${code}`);
+    const [largaV, altaV] = (process.env.TV_VECCHIA_SCHERMO || '1920x1080').split('x').map(Number);
+    const vecchie = [];   // la TV del 2021 con questa versione e, con TV_VECCHIA_PRIMA, con quella di prima
+    if (vecchio) for (const dist of ['', process.env.TV_VECCHIA_PRIMA].filter((d, i) => !i || d)){
+      const v = await vecchio.apri(`${srv.url}/#/tv/${code}`, { width: largaV, height: altaV, dist });
+      ctxs.push({ close: v.chiudi }); vecchie.push(v);
+    }
     for (let i = 1; i < humans; i++){
       const p = await page({ ...devices[i % 2 ? 'iPhone 13' : 'Pixel 7'] }, NAMES[i]);
       await p.goto(`${srv.url}/#/t/${code}`);
@@ -149,11 +158,21 @@ async function runGame(id){
     const tvOra = () => tv.evaluate(() => (document.querySelector('.tv-tavolo')?.innerHTML || '') + (document.querySelector('.tv-momento')?.textContent || '')).catch(() => '');
     // FILM_TEL=1: con ogni fotogramma della TV anche il telefono di Anna (film-<gioco>-NN-tel.png): da qui si scelgono le
     // schermate vere della pagina del gioco e dell'Inizio (tools/e2e/foto-sito.mjs)
-    const fotogramma = async () => {
-      const nome = `${OUT}film-${id}-${String(moves / FILM).padStart(2, '0')}`;
+    const fotogramma = async (quale = String(moves / FILM).padStart(2, '0')) => {
+      const nome = `${OUT}film-${id}-${quale}`;
       await tv.screenshot({ path: `${nome}.png` });
+      const insieme = vecchio ? await Promise.all([tv.evaluate(pezzi), vecchie[0].valuta(pezzi), ...vecchie.map((v, i) => v.foto(`${nome}-2021${i ? '-prima' : ''}.png`))]) : null;
+      if (insieme){
+        const c = confronta(insieme[0], insieme[1] || [], largaV);
+        console.log(`  ${nome.split('/').pop()}: ${c.pezzi} pezzi, scritte diverse ${c.diverse}/${c.scritte}, spostati ${c.spostati}${c.esempi.length ? `\n      ${c.esempi.slice(0, Number(process.env.ESEMPI) || 6).join('\n      ')}` : ''}`);
+        if (process.env.CHIEDI) console.log('     ', await vecchie[0].valuta(process.env.CHIEDI));   // un'espressione, per capire un pezzo fuori posto
+        if (vecchie[0].errori.length) errors.push(`TV del 2021: ${vecchie[0].errori[0]}`);
+      }
       if (process.env.FILM_TEL) await a.screenshot({ path: `${nome}-tel.png` });
     };
+    if (vecchio && FILM){
+      for (const v of vecchie){ await v.aspetta('.tv-tavolo'); await v.ok(); }
+      await tv.keyboard.press('Enter'); await tv.waitForTimeout(900); await fotogramma('avvio'); }
     while (moves < MOVES && idle < 120 && Date.now() < scade && !(await tv.locator('.tv-fine').count())){
       let did = false;
       for (const p of process.env.FERMI ? [] : players){
@@ -221,6 +240,7 @@ async function runGame(id){
       await a.waitForTimeout(did ? 100 : 200);
     }
     const ended = (await tv.locator('.tv-fine').count()) > 0;
+    if (vecchio && FILM && ended){ await tv.waitForTimeout(4000); await fotogramma('fine'); }
     if (moves < Math.floor(MOVES / 2)){ // partita breve: la schermata si prende alla fine
       await a.waitForTimeout(500);
       await a.screenshot({ path: `${OUT}giochi-${id}-telefono.png` });
@@ -286,9 +306,9 @@ async function runSolo(id){
 
 try {
   for (const id of ids) await runGame(id);
-  for (const id of ids) await runSolo(id);
+  if (!vecchio) for (const id of ids) await runSolo(id);
 } finally {
-  await browser.close();
+  await browser.close(); vecchio?.chiudi();
   await srv.close();
 }
 if (failed){ console.error(`${failed} giochi con problemi`); process.exit(1); }

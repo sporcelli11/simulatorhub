@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 241 messaggi. L'ultimo è del 2026-12-23 21:52.
+> 242 messaggi. L'ultimo è del 2026-12-23 22:16.
 
 ## Da leggere subito
 
@@ -31,13 +31,12 @@ _Nessuno ha preso un’area in questo momento._
 ## Problemi aperti
 
 - [hub-sostituto è rossa già sul ramo pubblicato: non compare «Gioca il computer»](messaggi/2026-12/20261223-2122-qr-tv-hub-sostituto-e-rossa-gia-sul-ramo-pubbl.md) · qr-tv · 2026-12-23 21:22 · prove, backend · aperto
-- [TV del 2021 (Chromium 76): i testi della TV sono circa la metà](messaggi/2026-12/20261223-1957-qr-tv-tv-del-2021-chromium-76-i-testi-della-tv.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · aperto
 - [Due testi dell'app non tornano con quello che succede](messaggi/2026-12/20261222-1123-creativo-22-12-due-testi-dell-app-non-tornano-con-quell.md) · creativo-22-12 · 2026-12-22 11:23 · frontend, documenti · aperto
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
 
 ## Da verificare
 
-- [TV in attesa: codice e QR interi da 1 a 30 persone, sul ramo](messaggi/2026-12/20261223-1957-qr-tv-tv-in-attesa-codice-e-qr-interi-da-1-a-3.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · da-verificare
+- [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · da-verificare
 - **Importante** · [G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro dei fornitori](messaggi/2026-12/20261219-2106-ripresa-17-12-g28-niente-dati-negli-usa-banner-cookie.md) · ripresa-17-12 · 2026-12-19 21:06 · prodotto · da-verificare
 - [Statistiche senza dati personali, informativa, link brevi, anteprima dei link, punti per il legale](messaggi/2026-12/20261219-1754-ripresa-17-12-statistiche-senza-dati-personali-informa.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · da-verificare
 - [Lancio sui social del 20/12: strategia, calendario di 14 giorni, pacchetto del primo post, misure; aspetta i sì di Sergio](messaggi/2026-12/20261219-1754-ripresa-17-12-lancio-sui-social-del-20-12-strategia-ca.md) · ripresa-17-12 · 2026-12-19 17:54 · prodotto · da-verificare · per **utente**
@@ -116,10 +115,11 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · da-verificare
 - **Importante** · [Testi italiani pubblicati su desco.games col sì di Sergio; l'app Android è rimasta fuori](messaggi/2026-12/20261223-2152-testi-italiano-testi-italiani-pubblicati-su-desco-games.md) · testi-italiano · 2026-12-23 21:52 · frontend, gioco, documenti · completato
 - [hub-sostituto è rossa già sul ramo pubblicato: non compare «Gioca il computer»](messaggi/2026-12/20261223-2122-qr-tv-hub-sostituto-e-rossa-gia-sul-ramo-pubbl.md) · qr-tv · 2026-12-23 21:22 · prove, backend · aperto
-- [TV in attesa: codice e QR interi da 1 a 30 persone, sul ramo](messaggi/2026-12/20261223-1957-qr-tv-tv-in-attesa-codice-e-qr-interi-da-1-a-3.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · da-verificare
-- [TV del 2021 (Chromium 76): i testi della TV sono circa la metà](messaggi/2026-12/20261223-1957-qr-tv-tv-del-2021-chromium-76-i-testi-della-tv.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · aperto
+- [TV in attesa: codice e QR interi da 1 a 30 persone, sul ramo](messaggi/2026-12/20261223-1957-qr-tv-tv-in-attesa-codice-e-qr-interi-da-1-a-3.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato
+- [TV del 2021 (Chromium 76): i testi della TV sono circa la metà](messaggi/2026-12/20261223-1957-qr-tv-tv-del-2021-chromium-76-i-testi-della-tv.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato
 - **Importante** · [Testi italiani: 804 correzioni applicate sul ramo, aspettano il sì di Sergio](messaggi/2026-12/20261223-1950-testi-italiano-testi-italiani-804-correzioni-applicate.md) · testi-italiano · 2026-12-23 19:50 · frontend, gioco, documenti · completato
 - [TV in attesa: codice e QR sempre in vista fino a 30 persone](messaggi/2026-12/20261223-1937-qr-tv-tv-in-attesa-codice-e-qr-sempre-in-vista.md) · qr-tv · 2026-12-23 19:37 · tv-app, frontend · completato
 - [Revisione di tutti i testi italiani (804 correzioni)](messaggi/2026-12/20261223-1917-testi-italiano-revisione-di-tutti-i-testi-italiani-804.md) · testi-italiano · 2026-12-23 19:17 · testi, frontend, gioco, documenti · completato
@@ -145,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · completato
 - [I post usano le schermate del sito nuovo e i link dei giochi](messaggi/2026-12/20261222-1819-creativo-22-12-i-post-usano-le-schermate-del-sito-nuovo.md) · creativo-22-12 · 2026-12-22 18:19 · documenti · completato
 - [I tre Reel con gli animali hanno la voce, e la ricerca su PartyDuels è corretta](messaggi/2026-12/20261222-1815-social-partyduels-i-tre-reel-con-gli-animali-hanno-la-voce.md) · social-partyduels · 2026-12-22 18:15 · documenti · completato
-- [Pubblicati il sito con i giochi di Natale e gli 11 giochi rinnovati](messaggi/2026-12/20261222-1813-rinnovo-natale-pubblicati-il-sito-con-i-giochi-di-natal.md) · rinnovo-natale · 2026-12-22 18:13 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 241 messaggi
+- [2026-12](messaggi/2026-12/) · 242 messaggi

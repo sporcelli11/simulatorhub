@@ -5,13 +5,14 @@
 // senza Array.prototype.at compare l'avviso. Le TV con Chromium 94-108 devono passare tutte.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 
 const HTML = readFileSync(new URL('../../apps/hub/index.html', import.meta.url), 'utf8');
 const SCRIPT = readFileSync(new URL('../../apps/public/browser-vecchio.js', import.meta.url), 'utf8');
 const SINTASSI = readFileSync(new URL('../../apps/public/browser-sintassi.js', import.meta.url), 'utf8');
 const AGGIUNTE = readFileSync(new URL('../../apps/public/browser-aggiunte.js', import.meta.url), 'utf8');
+const MISURE = readFileSync(new URL('../../apps/public/browser-misure.js', import.meta.url), 'utf8');
 // la prima versione di Chromium con ognuna delle cose che il controllo chiede (MDN, compatibilità dei browser)
 const CHROMIUM = { moduli: 61, sintassi: 66, at: 92, websocket: 16, css: 49 };
 
@@ -54,7 +55,7 @@ test('gli script ci sono, sono classici e prima del modulo della pagina: le aggi
 });
 
 test('gli script sono scritti in ES5: girano proprio sui browser che devono riconoscere o aiutare', () => {
-  for (const SCRIPT of [AGGIUNTE, readFileSync(new URL('../../apps/public/browser-vecchio.js', import.meta.url), 'utf8')]) {
+  for (const SCRIPT of [AGGIUNTE, MISURE, readFileSync(new URL('../../apps/public/browser-vecchio.js', import.meta.url), 'utf8')]) {
   const codice = SCRIPT.replace(/\/\*[\s\S]*?\*\//g, '').replace(/'(?:[^'\\]|\\.)*'/g, "''");   // senza commenti né stringhe
   for (const [nome, re] of [['let/const', /\b(let|const)\s/], ['funzione freccia', /=>/], ['template', /`/], ['?. o ??', /\?\.|\?\?/],
     ['class', /\bclass\s/], ['spread', /\.\.\./], ['includes', /\.includes\(/]]) assert.doesNotMatch(codice, re, nome);
@@ -188,4 +189,70 @@ test('un at messo da browser-aggiunte.js non dice niente della sintassi: senza i
   const r = gira(finestra({ senza: ['sintassi'], aggiunte: ['at'] }));
   assert.deepEqual(r.mancano(r.w), ['sintassi']);
   assert.equal(r.attributi['data-vecchio'], 'sintassi');
+});
+
+/** browser-misure.js senza pagina: solo il conto. Lo schermo è una TV 1920×1080 (rem 30). */
+function misure(){
+  const ctx = vm.createContext({}); ctx.window = ctx; vm.runInContext(MISURE, ctx);
+  const m = { px: 1, vw: 19.2, vh: 10.8, vmin: 10.8, vmax: 19.2, rem: 30, fissa: (n) => (n === '--fs-1' ? { n: 27, l: 1 } : null) };
+  return { conto: (t, extra) => ctx.descoMisure.riscrivi(t, { ...m, ...extra }), ognuno: (t, f) => ctx.descoMisure.riscrivi(t, m, f) };
+}
+
+test('browser-misure.js: calcola min, max e clamp con lo schermo della TV e lascia stare il resto', () => {
+  const { conto } = misure();
+  for (const [da, a] of [
+    ['html{font-size:max(16px,1.5625vw)}', 'html{font-size:30px}'],
+    ['a{width:min(100vw,50vh)}', 'a{width:540px}'],
+    ['a{padding:clamp(1rem, 2vw, 3rem) max(4px,.5vh)}', 'a{padding:38.4px 5.4px}'],
+    ['a{width:calc(100% - max(2rem,4vw))}', 'a{width:calc(100% - 76.8px)}'],
+    ['a{margin:-max(2px,4px)}', 'a{margin:calc(-1 * 4px)}'],
+    ['a{line-height:max(1,1.2)}', 'a{line-height:1.2}'],
+    ['a{height:max(calc((100vh - 80px) / 4),min(9vw,40px))}', 'a{height:250px}'],
+    ['a{font-size:max(var(--fs-1),12px)}', 'a{font-size:27px}'],
+    // non sono misure: minmax, max-width, max-content, le regole @media
+    ['@media (max-width:520px){a{grid-template-columns:minmax(0,1fr);width:max-content}}', '@media (max-width:520px){a{grid-template-columns:minmax(0,1fr);width:max-content}}'],
+  ]) assert.equal(conto(da), a);
+});
+
+test('browser-misure.js: dove la misura cambia da elemento a elemento sceglie un ripiego, o dà una variabile a ognuno', () => {
+  const { conto, ognuno } = misure();
+  assert.equal(conto('a{border-width:max(1px,calc(var(--cw)*.02))}'), 'a{border-width:calc(var(--cw)*.02)}');
+  assert.equal(conto('a{width:min(var(--cw),96px)}'), 'a{width:96px}');
+  const visti = [];
+  const t = ognuno('@media print{.b .c{color:red;font-size:max(.72em,.9375rem)}}', (...x) => { visti.push(x); return '--mis-0'; });
+  assert.deepEqual(visti, [['.b .c', 'font-size', 'max(.72em,.9375rem)']]);
+  assert.equal(t, '@media print{.b .c{color:red;font-size:var(--mis-0,.72em)}}');
+  assert.equal(conto('max(.72em,.9375rem)', { em: 60 }), '43.2px', 'con la misura dell\'elemento il conto si fa');
+});
+
+test('browser-misure.js: tutti i fogli di stile dell\'app ne escono senza più min, max o clamp', () => {
+  const { conto } = misure();
+  const radici = [new URL('../../apps/hub/src/', import.meta.url), ...readdirSync(new URL('../../games/', import.meta.url), { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => new URL(`../../games/${x.name}/`, import.meta.url))];
+  let fogli = 0;
+  for (const r of radici) for (const f of readdirSync(r).filter((x) => x.endsWith('.css'))){
+    const t = conto(readFileSync(new URL(f, r), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+    fogli++;
+    assert.doesNotMatch(t, /(^|[^\w-])(min|max|clamp)\(/, `${r.pathname}${f}`);
+    assert.doesNotMatch(t, /\b(NaN|undefined|null)\b/, f);
+    assert.equal(t.split('(').length, t.split(')').length, `parentesi in ${f}`);
+  }
+  assert.ok(fogli > 20);
+});
+
+test('browser-aggiunte.js: prima di Chromium 84 completa il primo e l\'ultimo fotogramma di animate', () => {
+  const chiesti = [];
+  const ctx = vm.createContext({});
+  ctx.window = ctx;
+  ctx.Element = function Element(){}; ctx.Animation = function Animation(){};
+  ctx.Element.prototype.animate = function (kf){ chiesti.push(JSON.parse(JSON.stringify(kf))); return { addEventListener(){} }; };
+  ctx.Element.prototype.replaceChildren = () => {};
+  ctx.getComputedStyle = () => ({ opacity: '1', transform: 'none' });
+  vm.runInContext(AGGIUNTE, ctx);
+  assert.ok([...ctx.descoAggiunte].includes('animate'));
+  const el = vm.runInContext('new Element()', ctx);
+  const a = el.animate(vm.runInContext("[{ opacity: 1 }, { opacity: 0, transform: 'scale(.9)' }]", ctx), {});
+  assert.deepEqual(chiesti[0], [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9)' }]);
+  assert.equal(typeof a.finished.then, 'function');
+  el.animate(vm.runInContext('[{ opacity: 0 }]', ctx), {});
+  assert.deepEqual(chiesti[1], [{ offset: 0, opacity: '1' }, { opacity: 0 }]);
 });

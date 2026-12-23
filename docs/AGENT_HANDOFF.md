@@ -3366,7 +3366,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. Termini: con il sì
   di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
   chi ha un account li riaccetta.
-- Passo 170 (23/12 sera, ramo claude/project-thread-ghq669, **non pubblicato: aspetta il sì di Sergio**). **TV in attesa: codice
+- Passo 170 (23/12 sera, ramo claude/project-thread-ghq669, **pubblicato con il sì di Sergio**, 7e0f08a). **TV in attesa: codice
   e QR sempre interi, da 1 a 30 persone.** L'elenco di chi è seduto allungava la griglia: da 16 persone il QR era tagliato,
   da 23 fuori dallo schermo (già da 6-8 usciva la striscia in basso). Ora il QR ha una larghezza fissa (21,5vw) e la prima riga
   non cresce con l'elenco; oltre 5 persone (`FOLLA` in `tv-salotto.js`) l'elenco passa sotto, su 3, 4 o 5 colonne, con i
@@ -3395,3 +3395,17 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   sistemare: `hub-sostituto.mjs` (aspetta 60 s un posto che dal 23/12 si libera dopo un minuto dalla chiusura della pagina)
   e `hub-account-vero.mjs` dal percorso 7 (cerca nell'Inizio il pulsante «Usa questo schermo come TV», che non c'è più); `hub-partita.mjs B-8`
   sul Burraco (carte del tavolo da 46 px invece di 56).
+- Passo 172 (23/12 notte, ramo claude/project-thread-ghq669, **non pubblicato: aspetta il sì di Sergio**). **TV del 2021: le
+  scritte sono grandi come sulle altre TV.** Le Samsung del 2021 (Tizen 6, Chromium 76) non conoscono `min()`, `max()` e
+  `clamp()` nel CSS (Chromium 79): la radice della TV restava a 16 px invece di 30 e tutte le scritte erano circa la metà.
+  `apps/public/browser-misure.js` (nuovo, si carica solo dove servono: gli altri browser non lo scaricano) rilegge i fogli di
+  stile e scrive i numeri già calcolati; dove la misura cambia da elemento a elemento (`var(--cw)`, `em`) ogni elemento riceve
+  il suo `--mis-N`. In `browser-aggiunte.js`: `animate` con i fotogrammi a metà (prima dava un errore e il cartello
+  «Smazzata 1 · Comincia Anna» restava fermo sul tavolo), lo spazio dei flex che spariva a ogni ridisegno, quello prima delle
+  scritte sciolte, dei numeri `::before`, dentro `display: contents` e nelle file che vanno a capo. `descoAdesso()` rimette
+  misure e spazi prima che la pagina si misuri (`paint` in `main.js`, `adattaFine` in `festa.js`): senza, con le misure giuste il
+  foglio della fine cresceva oltre lo schermo. Prova: `TV_VECCHIA=<chrome 76> FILM=6 MOVES=12 node tools/e2e/hub-giochi.mjs <id>` apre la stessa partita sulle due TV e confronta
+  scritte e posizioni (`tools/e2e/lib/tv-vecchia.mjs`; `TV_VECCHIA_PRIMA=<dist>` aggiunge la versione di prima). Tutti i 28 giochi: zero scritte
+  di grandezza diversa; anche la pagina del codice, il tavolo vuoto, la scheda del gioco e la fine (Sette e mezzo). Con Chromium 79
+  (LG 2021) uguali Briscola, Diecimila e Sette e mezzo. `npm test` 2254 verdi, zero rosse. Non provato su una TV vera; restano piccole differenze di
+  larghezza perché in Chromium 76 il carattere è un altro (`carattere-semplice`).

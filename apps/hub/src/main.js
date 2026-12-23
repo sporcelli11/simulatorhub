@@ -229,7 +229,7 @@ function paint(key, html, moving = false){
   if (key === screenKey && key.startsWith('fermo:')) return;
   if (key === screenKey){
     const before = moving ? snapshot(app) : null;
-    morph(app, html);
+    morph(app, html); globalThis.descoAdesso?.();   // le TV del 2021: misure e spazi prima di misurare (browser-aggiunte.js)
     adattaColonne(app);   // prima del movimento: le carte volano verso le misure finali
     adattaFine(app);
     // la scena prima del movimento: il suo posto si sceglie sulle posizioni finali (durante il volo le carte sono altrove)
@@ -248,7 +248,7 @@ function paint(key, html, moving = false){
   // l'avvio («Smazzata 1 · Comincia Anna», «Mazzo sigillato») si vede (regia del 13/12); prima si segnava come già visto
   const comincia = moving && /(^|-)salotto$/.test(screenKey);
   screenKey = key;
-  app.innerHTML = html;
+  app.innerHTML = html; globalThis.descoAdesso?.();
   adattaColonne(app);
   adattaFine(app);
   if (moving && fresh) play(app, null, { deal: true });
