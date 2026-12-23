@@ -1,6 +1,6 @@
 ﻿id,dove,tipo,testo,nuovo,note
 30-regole-diecimila#e1e96431,Regole · Diecimila,regola da ricordare,Un lancio senza punti fa perdere tutti i punti del turno.,,
-30-regole-diecimila#a5f86440,Regole · Diecimila,passo con l’icona,"Si gioca da 2 a 8, ognuno per sé.",,"passo in vista: una riga, al massimo 13 parole"
+30-regole-diecimila#71c02347,Regole · Diecimila,passo con l’icona,"Possono giocare da 2 a 8 persone, ognuna per sé.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-diecimila#caf2c29a,Regole · Diecimila,passo con l’icona,Si lanciano sei dadi.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-diecimila#dc1755de,Regole · Diecimila,passo con l’icona,"Si tengono i dadi che fanno punti: 1, 5 e tris.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-diecimila#b7b4e238,Regole · Diecimila,passo con l’icona,"Ci si ferma e si segna, o si rilanciano gli altri dadi.",,"passo in vista: una riga, al massimo 13 parole"
@@ -22,7 +22,7 @@
 30-regole-diecimila#dbf8dd21,Regole · Diecimila,regola,Dopo ogni lancio si deve mettere da parte almeno un dado che fa punti.,,regola: circa 20 parole al massimo
 30-regole-diecimila#a90f9e09,Regole · Diecimila,regola,I dadi messi da parte non si rilanciano.,,regola: circa 20 parole al massimo
 30-regole-diecimila#1eecfaf4,Regole · Diecimila,regola,"Mano piena: se tutti e sei i dadi hanno fatto punti, si possono rilanciare tutti e sei e i punti del turno restano.",,regola: circa 20 parole al massimo
-30-regole-diecimila#c25d1759,Regole · Diecimila,regola,I dadi fanno tris solo nello stesso lancio.,,regola: circa 20 parole al massimo
+30-regole-diecimila#2f1f79ac,Regole · Diecimila,regola,Un tris vale solo se i tre dadi escono nello stesso lancio.,,regola: circa 20 parole al massimo
 30-regole-diecimila#226d7ec9,Regole · Diecimila,titolo di regola,Fine,,titolo: da 1 a 3 parole
 30-regole-diecimila#dd6521e6,Regole · Diecimila,regola,Chi si ferma con 10 000 punti o più apre l’ultimo giro: ognuno degli altri fa ancora un turno.,,regola: circa 20 parole al massimo
 30-regole-diecimila#95e50927,Regole · Diecimila,regola,"Dopo l’ultimo giro vince chi ha più punti. Se sono pari, vincono insieme.",,regola: circa 20 parole al massimo

@@ -5,7 +5,7 @@
 35-prova-rubamazzo#2cddf045,Giro di prova · Rubamazzo,frase,Non hai carte uguali a quelle in tavola: lascia {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-rubamazzo#535ed8f5,Giro di prova · Rubamazzo,frase,Ora gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = primo(st)
 35-prova-rubamazzo#4f906f25,Giro di prova · Rubamazzo,frase,{1} ti ha rubato il mazzetto: aveva una carta uguale a quella in cima.,,Lascia {1}: il programma ci mette un valore. {1} = Maiuscola(chi)
-35-prova-rubamazzo#e0763c36,Giro di prova · Rubamazzo,frase,"Le carte che prendi vanno nel tuo mazzetto, scoperte. Se hai una carta uguale a quella in cima al mazzetto di un altro, glielo puoi rubare.",,
+35-prova-rubamazzo#04bd232d,Giro di prova · Rubamazzo,frase,"Le carte che prendi vanno nel tuo mazzetto, scoperte. Se hai una carta uguale a quella in cima al mazzetto di un altro giocatore, glielo puoi rubare.",,
 35-prova-rubamazzo#e1e311dd,Giro di prova · Rubamazzo,frase,Hai una carta uguale a quella in cima al mazzetto di {1}: rubalo.,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, a.ruba)"
 35-prova-rubamazzo#8569fd5c,Giro di prova · Rubamazzo,frase,Lascia in tavola {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-rubamazzo#5aac820f,Giro di prova · Rubamazzo,frase,"Quando finiscono le carte, vince chi ne ha di più nel mazzetto.",,

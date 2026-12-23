@@ -94,9 +94,9 @@ export default {
   options: {
     gira: { default: 1, values: [1, 3], advanced: false,
       label: 'Quante carte giri dal tallone?', names: { 1: 'Una carta', 3: 'Tre carte' },
-      help: 'Se ne giri tre, giochi solo quella sopra: è più difficile.' },
+      help: 'Se ne giri tre, giochi solo quella in cima: è più difficile.' },
     passaggi: { default: 0, values: [0, 3], advanced: true,
-      label: 'Quante volte passi il tallone?', names: { 0: 'Quante vuoi', 3: 'Tre volte' },
+      label: 'Quante volte puoi scorrere il tallone?', names: { 0: 'Quante vuoi', 3: 'Tre volte' },
       help: 'Quando il tallone finisce, rigiri il pozzo e ricominci. Con «Tre volte», dopo il terzo passaggio non lo rigiri più.' },
   },
 
@@ -145,7 +145,7 @@ export default {
       const col = a?.[0] === 'c' ? s.cols[Number(a.slice(1))] : null;
       if (!col || a === da) throw new RuleError('Mossa non valida.');
       if (!vaSuColonna(carte[0], col)) throw new RuleError(col.su.length || col.giu.length
-        ? 'Qui non va: si scende di uno alternando rosso e nero.' : 'In una colonna vuota va solo un re.');
+        ? 'Questa carta non può andare qui: si scende di uno alternando rosso e nero.' : 'In una colonna vuota va solo un re.');
     }
     // toglie
     let scoperta = null;

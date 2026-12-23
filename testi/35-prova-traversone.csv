@@ -1,9 +1,9 @@
 ﻿id,dove,tipo,testo,nuovo,note
-35-prova-traversone#fd308004,Giro di prova · Traversone,frase,Si gioca ognuno per sé e si cerca di prendere meno punti possibile.,,
+35-prova-traversone#f3e25c3b,Giro di prova · Traversone,frase,Ognuno gioca per sé e cerca di prendere meno punti possibile.,,
 35-prova-traversone#05063675,Giro di prova · Traversone,frase,"Hai 10 carte e non c’è briscola. Dalla più forte alla più debole le carte sono: tre, due, asso, re, cavallo, fante, 7, 6, 5 e 4.",,
-35-prova-traversone#a01180b4,Giro di prova · Traversone,frase,Esci tu con una carta bassa: gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
+35-prova-traversone#2dfc3ae5,Giro di prova · Traversone,frase,Cominci tu con una carta bassa: gioca {1}.,,Lascia {1}: il programma ci mette un valore. {1} = la(a.card)
 35-prova-traversone#a1f49a71,Giro di prova · Traversone,frase,Gli altri devono rispondere al seme. Prende la carta più alta del seme giocato per primo.,,
 35-prova-traversone#bc98c8a9,Giro di prova · Traversone,frase,"{1}L’asso vale 1 punto, tre, due e figure un terzo. L’asso di bastoni vale 11.",,Lascia {1}: il programma ci mette un valore. {1} = t ? `${chi === 'tu' ? 'Hai preso tu' : `Ha preso ${chi}`}. ` : ''
 35-prova-traversone#3acd05a9,Giro di prova · Traversone,etichetta,Hai preso tu,,
 35-prova-traversone#e60e1e71,Giro di prova · Traversone,etichetta,Ha preso {1},,Lascia {1}: il programma ci mette un valore. {1} = chi
-35-prova-traversone#15bb129c,Giro di prova · Traversone,frase,"Chi prende l’ultima mano prende i punti che mancano a 21. Chi arriva a {1} esce; quando restano in due vince chi ha meno punti.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.limite
+35-prova-traversone#7a8b5278,Giro di prova · Traversone,frase,"Chi fa l’ultima presa riceve i punti che mancano a 21. Chi arriva a {1} esce; quando restano in due, vince chi ha meno punti.",,Lascia {1}: il programma ci mette un valore. {1} = st.view.limite

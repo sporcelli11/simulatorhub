@@ -113,14 +113,14 @@ export default {
     if (action?.type === 'tifa'){
       if (s.phase !== 'corsa') throw new RuleError('Si tifa durante la corsa.', 'turno');
       const tocchi = /^[1-9]$/.test(action.tocchi) ? Number(action.tocchi) : 0;
-      if (!tocchi) throw new RuleError('Questo tifo non si può mandare.');
+      if (!tocchi) throw new RuleError('Non puoi inviare questo incitamento.');
       s.tifo ||= [];
       if (s.tifo.some(([p]) => p === seat)) throw new RuleError('Hai già tifato: aspetta la prossima carta.');
       s.tifo.push([seat, tocchi]);
       return s;
     }
     if (action?.type === 'riparti'){
-      if (s.phase !== 'arrivo' || seat !== s.mazziere) throw new RuleError('La corsa dopo parte da sola.', 'turno');
+      if (s.phase !== 'arrivo' || seat !== s.mazziere) throw new RuleError('La prossima corsa parte da sola.', 'turno');
       return { ...s, ...aiNastri(), ...s.dopo[0], dopo: s.dopo.slice(1), corsa: s.corsa + 1, guadagno: null, phase: 'puntata', scelte: Array(s.n).fill(null) };
     }
     if (action?.type === 'scopri'){

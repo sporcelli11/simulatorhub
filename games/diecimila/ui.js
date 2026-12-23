@@ -146,7 +146,7 @@ export default {
     }
     const frase = v.servono > v.puntiTurno ? `Per ${v.servonoPer || 'entrare'} servono ${v.servono}` : `${v.puntiTurno} nel turno`;
     return `${momento(frase, { turno: true })}${azioni([
-      ha(st, 'fermati') ? `<button class="btn" type="button" data-act="fermati">Mi fermo</button>` : '',
+      ha(st, 'fermati') ? `<button class="btn" type="button" data-act="fermati">Fermati</button>` : '',
       `<button class="btn${ha(st, 'fermati') ? ' chiaro' : ''}" type="button" data-act="lancia">Rilancia</button>`])}`;
   },
 
@@ -172,7 +172,7 @@ export default {
 
   result(st){
     const r = st.status.result, io = st.me?.seat;
-    const titolo = r.winners.length > 1 ? 'Pari' : io === r.winners[0] ? 'Hai vinto' : `Vince ${esc(nomeDi(st, r.winners[0]))}`;
+    const titolo = r.winners.length > 1 ? 'Parità' : io === r.winners[0] ? 'Hai vinto' : `Vince ${esc(nomeDi(st, r.winners[0]))}`;
     return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2><ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === io })} aria-label="${voceChi(st, [p])}: ${puntiN(r.points[p])}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(r.points[p])}</li>`).join('')}</ol>`;
   },
 };

@@ -86,8 +86,9 @@ in Chromium 79 (manca solo lo spazio `gap` dei flex, Chromium 84). Sergio ha det
 aggiunge `replaceChildren` e il gap dei flex (margini al posto del gap, classe `senza-gap-flex`) e, prima di Chromium 79,
 la classe `carattere-semplice` (in Chromium 76 il carattere variabile nei pesi forti esce con le lettere sovrapposte:
 `carattere.css` usa i caratteri del sistema). Briscola e Scopa provate con la TV in Chromium 76 e 79 (`hub-giochi.mjs`
-con una schermata del motore vecchio a ogni fotogramma); `clamp()` manca in Chromium 76: i testi sono un po' più
-piccoli. Resta un difetto piccolo: il pallino della coppia tocca il nome. Schermate:
+con una schermata del motore vecchio a ogni fotogramma). In Chromium 76 mancano anche `min()`, `max()` e `clamp()`: dal 23/12
+li calcola `browser-misure.js` e le scritte sono grandi come sulle altre TV in tutti i 28 giochi (`hub-giochi.mjs` con
+`TV_VECCHIA`, che confronta la TV vecchia con quella di oggi). Schermate:
 `/mnt/project-files/gioca-sulla-tv/tv-2021/`.
 Vista del telefono sul sito vero: iPhone 13 (Chromium con firma e schermo dell'iPhone, senza Presentation API come
 Safari) mostra «AirPlay» con «Mostra il tavolo» e «TV con il browser»; Pixel 7 mostra «Trasmetti» e «TV con il browser».

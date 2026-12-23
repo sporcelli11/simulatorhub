@@ -144,7 +144,7 @@ function scenaSmazzata(st){
   if (v.phase !== 'smazzata' || !s) return '';
   const chiave = `ts-${s.deal}-smazzata`, top = Math.max(...s.points);
   const primi = s.points.flatMap((p, t) => (p === top ? [t] : []));
-  if (primi.length > 1) return scena({ livello: 2, titolo: 'Smazzata pari', sotto: `+${count(top, 'punto', 'punti')} ${v.seats === 4 ? 'per coppia' : 'a testa'}`, chiave });
+  if (primi.length > 1) return scena({ livello: 2, titolo: 'Smazzata in parità', sotto: `+${count(top, 'punto', 'punti')} ${v.seats === 4 ? 'per coppia' : 'a testa'}`, chiave });
   const t = primi[0], chi = v.seats === 4 ? sidePlayers(st, t) : nameOf(st, t);
   return scena({ livello: 3, titolo: `Smazzata ${aNome(chi)}`, sotto: `+${count(top, 'punto', 'punti')}`, chiave });
 }
@@ -178,9 +178,9 @@ function summaryHTML(st, { title = true } = {}){
     v.phase !== 'over' ? row(`Totale (a ${v.target})`, (t) => v.scores[t], 'ts-partita') : '',
   ].join('');
   const fuori = v.fuori ? `<p class="ts-nota ts-fuori-esito">${esc(fuoriText(st))} Le carte ancora in mano non contano.</p>` : '';
-  const tie = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="ts-nota">Punteggio pari: si gioca un’altra smazzata.</p>' : '';
+  const tie = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="ts-nota">Parità: si gioca un’altra smazzata.</p>' : '';
   const tabella = `<table class="ts-conti"><thead><tr><th></th>${cols.map((t) => `<th scope="col">${esc(sideName(st, t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
-    ${accuseFine(st)}${fuori}<p class="ts-nota">L’asso vale 1 punto. Il tre, il due e le figure valgono un terzo di punto l’uno. I terzi che avanzano non si contano.</p>${tie}`;
+    ${accuseFine(st)}${fuori}<p class="ts-nota">L’asso vale 1 punto. Il tre, il due e le figure valgono un terzo di punto ciascuno. I terzi che avanzano non si contano.</p>${tie}`;
   const prese = title && !st.me && v.phase !== 'play' ? preseHTML(st, partiDi(v), { tv: true, coppie: v.seats === 4, fanno: 'contano' }) : '';
   return `<div class="ts-riepilogo${prese ? ' con-prese' : ''}">${title ? `<h3 class="ts-titolo">Smazzata ${s.deal}</h3>` : ''}${dettagli(title ? 'Punti' : 'Ultima smazzata', tabella, { aperta: title })}${prese}</div>`;
 }
@@ -310,10 +310,10 @@ export default {
     // conferma con le conseguenze, il secondo («Chiamati fuori») la manda; «Annulla» torna alle carte.
     const fuori = legal.some((a) => a.type === 'fuori');
     const fuoriHTML = !fuori ? '' : sel === FUORI_SEL
-      ? `<div class="ts-azioni ts-fuori" role="group" aria-label="Ti chiami fuori?"><p class="ts-nota">Ti chiami fuori? Contano le prese già fatte e le accuse. ${v.seats === 4 ? `Se non arrivate a ${v.target}, perdete.` : `Se non arrivi a ${v.target}, perdi.`}</p><button class="ts-pulsante ts-fuori-si" type="button" data-act="fuori-si">Chiamati fuori</button><button class="ts-pulsante ts-fuori-no" type="button" data-act="fuori-no">Annulla</button></div>`
+      ? `<div class="ts-azioni ts-fuori" role="group" aria-label="Vuoi chiamarti fuori?"><p class="ts-nota">Vuoi chiamarti fuori? Contano le prese già fatte e le accuse. ${v.seats === 4 ? `Se non arrivate a ${v.target}, perdete.` : `Se non arrivi a ${v.target}, perdi.`}</p><button class="ts-pulsante ts-fuori-si" type="button" data-act="fuori-si">Chiamati fuori</button><button class="ts-pulsante ts-fuori-no" type="button" data-act="fuori-no">Annulla</button></div>`
       : `<div class="ts-azioni" role="group" aria-label="Chiamarsi fuori"><button class="ts-pulsante ts-fuori-btn" type="button" data-act="fuori" aria-label="Chiamati fuori: dici che hai i punti per vincere">Chiamati fuori</button></div>`;
     const pending = (v.pending || []).length && myTurn
-      ? `<p class="ts-avviso-accusa">${v.pending.length > 1 ? accuseSomma(v.pending, 'Accusi giocando: ') : v.pending.map((a) => accusaPillola(a, `Accusi giocando: ${accusaText(a)}`)).join('')}</p>` : '';
+      ? `<p class="ts-avviso-accusa">${v.pending.length > 1 ? accuseSomma(v.pending, 'Se giochi questa carta accusi: ') : v.pending.map((a) => accusaPillola(a, `Se giochi questa carta accusi: ${accusaText(a)}`)).join('')}</p>` : '';
     // i segnali: tre gettoni d'oro con l'icona e una parola, punti d'arrivo della carta alzata (10 §4); che cosa
     // vogliono dire sta nell'etichetta e nelle regole. Senza segnale: un secondo tocco sulla carta, o la carta sul tavolo.
     const sigHTML = sigs.length ? `<div class="ts-segnali" role="group" aria-label="Segnali al compagno">${sigs.map((a) => `<button class="ts-gettone" type="button" data-drop="${SEGNALE}${a.segnale}" aria-label="${SIGNALS[a.segnale][0]}: ${SIGNALS[a.segnale][1]}">${ICONE_SEGNALI[a.segnale]}<span>${SIGNALS[a.segnale][0]}</span></button>`).join('')}</div>` : '';

@@ -46,7 +46,7 @@ function chiDecide(st){
 /** Fine sulla TV: «Ancora? Decide» e la persona che decide (la corona, la sua pedina e il nome). */
 function ancora(st){
   const c = chiDecide(st);
-  return `<p class="tv-fine-nota">${ICON.corona}<span>Ancora? Decide</span>${c ? `${pedinaHTML({ nome: c.m.name, colore: coloreMembro(c.m, c.i), animale: c.m.animale, bot: !!c.m.bot })}<b>${esc(c.m.name)}</b>` : '<b>il capotavola</b>'}</p>`;
+  return `<p class="tv-fine-nota">${ICON.corona}<span>Un’altra partita? Decide</span>${c ? `${pedinaHTML({ nome: c.m.name, colore: coloreMembro(c.m, c.i), animale: c.m.animale, bot: !!c.m.bot })}<b>${esc(c.m.name)}</b>` : '<b>il capotavola</b>'}</p>`;
 }
 /** Il posto di chi ha il turno, se il momento comincia con «Tocca a…» e nomina proprio lui: allora il momento prende la
  *  sua pedina (la forma del posto acceso). Altrimenti null (il momento racconta altro: «Prende Anna»). Serve solo ai
@@ -84,7 +84,7 @@ export function righeEsitoLega(st, e, { classe = '', tu = true } = {}){
     const i = ms.findIndex((m) => m.id === r.id);
     const p = r.punti || 0;
     const v = e.tabellone ? dato({ valore: turno(r) }) : dato({ ico: 'punti', valore: `${p > 0 ? '+' : ''}${p} ${p === 1 ? 'punto' : 'punti'} di lega` });
-    return `<li>${persona({ nome: r.nome, colore: i < 0 ? (j % 8) + 1 : coloreMembro(ms[i], i), animale: ms[i]?.animale, io: tu && !!(r.id && r.id === st.me?.id) })}${v}${r.oltre ? '<small class="tv-esito-perche">· oltre il limite del giorno</small>' : ''}</li>`;
+    return `<li>${persona({ nome: r.nome, colore: i < 0 ? (j % 8) + 1 : coloreMembro(ms[i], i), animale: ms[i]?.animale, io: tu && !!(r.id && r.id === st.me?.id) })}${v}${r.oltre ? '<small class="tv-esito-perche">· oltre il limite giornaliero</small>' : ''}</li>`;
   }).join('');
   return `<ul class="esito-righe${classe ? ` ${classe}` : ''}">${righe}</ul>`;
 }

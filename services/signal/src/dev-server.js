@@ -250,7 +250,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         }
         const code = url.pathname.slice(-6);
         const l = isCodiceLega(code) && leghe.get(code);
-        if (!l) return send(404, { error: 'non-trovata', msg: 'Questa lega non c’è: controlla il codice.' });
+        if (!l) return send(404, { error: 'non-trovata', msg: 'Non abbiamo trovato questa lega. Controlla il codice.' });
         const r = await legaAzione(l, body);
         if (r.cancella) leghe.delete(code);
         return send(r.status, r.data);

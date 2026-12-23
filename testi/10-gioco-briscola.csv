@@ -5,10 +5,10 @@
 10-gioco-briscola#79e9ae01,Briscola · scelte prima del via,opzione (scelta),Al meglio di 3,,
 10-gioco-briscola#46393866,Briscola · scelte prima del via,opzione (scelta),Al meglio di 5,,
 10-gioco-briscola#8e334db5,Briscola · scelte prima del via,opzione (spiegazione),"Al meglio di 3 smazzate vince la partita chi ne vince 2, al meglio di 5 chi ne vince 3. Se finisce 60 a 60, la smazzata non va a nessuno.",,
-10-gioco-briscola#9c6e27b9,Briscola · scelte prima del via,opzione (domanda),In tre: se i primi sono pari?,,domanda breve
+10-gioco-briscola#4648a36d,Briscola · scelte prima del via,opzione (domanda),In 3: che cosa succede se i primi sono a pari punti?,,domanda breve
 10-gioco-briscola#64742330,Briscola · scelte prima del via,opzione (scelta),Si gioca un’altra smazzata,,
-10-gioco-briscola#29d60cd2,Briscola · scelte prima del via,opzione (scelta),Pari tra i primi,,
-10-gioco-briscola#a5dff625,Briscola · scelte prima del via,opzione (spiegazione),"Con «Si gioca un’altra smazzata», se i primi sono pari la smazzata non va a nessuno e se ne gioca un’altra. Con «Pari tra i primi» la smazzata va a tutti quelli arrivati primi.",,
+10-gioco-briscola#8ccf67b4,Briscola · scelte prima del via,opzione (scelta),La smazzata va a tutti i primi,,
+10-gioco-briscola#a08090f2,Briscola · scelte prima del via,opzione (spiegazione),"Con «Si gioca un’altra smazzata», se i primi sono a pari punti la smazzata non va a nessuno e se ne gioca un’altra. Con «La smazzata va a tutti i primi» la vince chiunque sia arrivato primo.",,
 10-gioco-briscola#aac593e7,Briscola · scelte prima del via,opzione (domanda),In tre: quale due si toglie?,,domanda breve
 10-gioco-briscola#25df80ac,Briscola · scelte prima del via,opzione (scelta),Il due di denari,,
 10-gioco-briscola#66b4c6ae,Briscola · scelte prima del via,opzione (scelta),Il due di coppe,,
@@ -27,12 +27,12 @@
 10-gioco-briscola#092d200e,Briscola · partita,etichetta,smazzata,,compare 2 volte
 10-gioco-briscola#c6cc1646,Briscola · partita,etichetta,smazzate,,compare 2 volte
 10-gioco-briscola#2183fafa,Briscola · partita,frase,La smazzata va {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(parteNome(st, s.winners[0])))"
-10-gioco-briscola#e4f303da,Briscola · partita,frase,Primi pari: la smazzata va {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(s.winners.map((t) => parteNome(st, t)).join(' e ')))"
-10-gioco-briscola#8e4b2e22,Briscola · partita,frase,Primi pari: si gioca un’altra smazzata.,,
-10-gioco-briscola#9d29dbfe,Briscola · partita,frase,60 pari: la smazzata non va a nessuno.,,
+10-gioco-briscola#b203ac02,Briscola · partita,frase,Primi a pari punti: la smazzata va {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(aNome(s.winners.map((t) => parteNome(st, t)).join(' e ')))"
+10-gioco-briscola#e5e603d6,Briscola · partita,frase,Primi a pari punti: si gioca un’altra smazzata.,,
+10-gioco-briscola#3383a5f6,Briscola · partita,frase,60 a 60: la smazzata non va a nessuno.,,
 10-gioco-briscola#06fd4967,Briscola · partita,etichetta,Punti della smazzata,,
 10-gioco-briscola#390f8862,Briscola · partita,etichetta,Smazzate vinte (ne servono {1}),,Lascia {1}: il programma ci mette un valore. {1} = servono(v)
-10-gioco-briscola#d5f2f7f2,Briscola · partita,titolo,{1} pari,,Lascia {1}: il programma ci mette un valore. {1} = Math.max(...s.points) | titolo: al massimo 3 parole
+10-gioco-briscola#d7d3067b,Briscola · partita,titolo,Parità a {1},,Lascia {1}: il programma ci mette un valore. {1} = Math.max(...s.points) | titolo: al massimo 3 parole
 10-gioco-briscola#d87678dd,Briscola · partita,titolo,Smazzata {1},,"Lascia {1}: il programma ci mette un valore. {1} = aNome(s.winners.map((t) => parteNome(st, t)).join(' e ')) | titolo: al massimo 3 parole | compare 3 volte"
 10-gioco-briscola#ec6369d3,Briscola · partita,titolo,Mazzo finito,,titolo: al massimo 3 parole
 10-gioco-briscola#52ddb8d2,Briscola · partita,etichetta,Ultime {1} prese,,Lascia {1}: il programma ci mette un valore. {1} = resta
@@ -46,8 +46,8 @@
 10-gioco-briscola#d8fdd073,Briscola · partita,voce per lettore di schermo,Carte prese,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-briscola#af15da8b,Briscola · partita,etichetta,{1} carte nel mazzo,,Lascia {1}: il programma ci mette un valore. {1} = v.stockCount
 10-gioco-briscola#4ed4ec51,Briscola · partita,etichetta,Tocca di nuovo,,
-10-gioco-briscola#74f12cd1,Briscola · partita,etichetta,Patta: {1} a testa,,Lascia {1}: il programma ci mette un valore. {1} = smazzate(groups[0].p)
-10-gioco-briscola#a0a2a436,Briscola · partita,etichetta,Patta: {1} pari,,Lascia {1}: il programma ci mette un valore. {1} = groups[0].p
+10-gioco-briscola#592ed779,Briscola · partita,etichetta,Parità: {1} a testa,,Lascia {1}: il programma ci mette un valore. {1} = smazzate(groups[0].p)
+10-gioco-briscola#c46b49f5,Briscola · partita,frase,Parità: {1} punti a testa,,Lascia {1}: il programma ci mette un valore. {1} = groups[0].p
 10-gioco-briscola#3d07f021,Briscola · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
 10-gioco-briscola#4cd5624d,Briscola · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-briscola#f4c4ee6e,Briscola · partita,etichetta,punto,,

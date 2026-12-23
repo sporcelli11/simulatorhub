@@ -119,13 +119,13 @@ async function conZiaScollegata(){
   return { table, atts, zia: atts[2] };
 }
 
-test('«Eri seduto qui?»: a partita iniziata, chi arriva vede i posti scollegati (non i computer né chi è collegato) e il codice del posto', async () => {
+test('«Eri già a questo tavolo?»: a partita iniziata, chi arriva vede i posti scollegati (non i computer né chi è collegato) e il codice del posto', async () => {
   const { table, zia } = await conZiaScollegata();
   const nuovo = { role: 'p' };
   const st = vista(table, nuovo, [zia.id]);
   assert.deepEqual(postiDaRiprendere(st), [{ id: zia.id, nome: 'Zia', colore: 3, animale: undefined }]);
   const html = iniziataHTML(r, st, gameInfo('briscola'), { nome: 'Zia' });
-  assert.match(html, /<h2 id="riprendi-titolo" class="riprendi-titolo">Eri seduto qui\?<\/h2>/);
+  assert.match(html, /<h2 id="riprendi-titolo" class="riprendi-titolo">Eri già a questo tavolo\?<\/h2>/);
   assert.equal(conta(html, /data-act="riprendi"/g), 1, 'un solo posto da riprendere');
   assert.match(html, new RegExp(`<button type="button" class="riprendi-posto" data-act="riprendi" data-id="${zia.id}" data-k="r${zia.id}"><span class="persona assente">[\\s\\S]*?<span class="persona-nome">Zia</span><span class="persona-segno segno-assente"><span>Scollegato</span>`));
   assert.match(html, /<form class="riprendi-codice" data-form="codice-posto" novalidate><label class="campo"><span>Codice del posto<\/span>\s*<input name="codice" inputmode="numeric" pattern="\[0-9\]\*" maxlength="4" autocomplete="off"><\/label>/);

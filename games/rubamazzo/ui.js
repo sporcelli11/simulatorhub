@@ -229,8 +229,8 @@ export default {
     const mine = st.me?.seat ?? null;
     const names = r.winners.map((s) => esc(nameOf(st, s))).join(' e ');
     let title;
-    if (mine == null) title = r.draw ? `Patta tra ${names}` : vinceChi(r.winners.map((s) => nameOf(st, s)));
-    else if (r.winners.includes(mine)) title = r.draw ? 'Patta: siete pari' : 'Hai vinto';
+    if (mine == null) title = r.draw ? `Parità tra ${names}` : vinceChi(r.winners.map((s) => nameOf(st, s)));
+    else if (r.winners.includes(mine)) title = r.draw ? 'Parità' : 'Hai vinto';
     else title = 'Hai perso';
     // chi (pedina e nome) e il numero con l'icona delle prese e «carte prese» (09 §2.3, 14 §1); per chi legge con la
     // voce, la riga dice «Anna: 22 carte prese»

@@ -20,16 +20,16 @@
 30-regole-scacchi#ea8cc6c7,Regole · Scacchi,regola,"Non si può arroccare se il re è sotto scacco, o se passa o arriva su una casa attaccata.",,regola: circa 20 parole al massimo
 30-regole-scacchi#305165c3,Regole · Scacchi,regola,"Presa al varco: un pedone avanza di due case e finisce accanto a un pedone avversario. Quel pedone può prenderlo come se avesse fatto un passo solo, ma solo subito.",,regola: circa 20 parole al massimo
 30-regole-scacchi#226d7ec9,Regole · Scacchi,titolo di regola,Fine,,titolo: da 1 a 3 parole
-30-regole-scacchi#51e903b1,Regole · Scacchi,regola,Scacco matto: vince chi lo dà. Vince anche chi resta quando l’altro abbandona.,,regola: circa 20 parole al massimo
+30-regole-scacchi#65a98874,Regole · Scacchi,regola,Scacco matto: vince chi lo dà. Si vince anche se l’avversario abbandona.,,regola: circa 20 parole al massimo
 30-regole-scacchi#713cc1b6,Regole · Scacchi,regola,Stallo: chi deve muovere non ha mosse e non è sotto scacco. È patta.,,regola: circa 20 parole al massimo
 30-regole-scacchi#f050c970,Regole · Scacchi,regola,"È patta anche se i due giocatori sono d’accordo, o se nessuno ha più i pezzi per dare matto.",,regola: circa 20 parole al massimo
-30-regole-scacchi#1439133a,Regole · Scacchi,regola,"Si può chiedere la patta se la stessa posizione torna per la terza volta, o dopo 50 mosse a testa senza prese e senza mosse di pedone.",,regola: circa 20 parole al massimo
+30-regole-scacchi#a70cb194,Regole · Scacchi,regola,"Si può chiedere la patta se la stessa posizione si ripete per la terza volta, o dopo 50 mosse a testa senza prese e senza mosse di pedone.",,regola: circa 20 parole al massimo
 30-regole-scacchi#2ce9a5b4,Regole · Scacchi,parola del gioco,Scacco,,
 30-regole-scacchi#f2c211d7,Regole · Scacchi,parola del gioco,il re è attaccato.,,
 30-regole-scacchi#61ca28b2,Regole · Scacchi,parola del gioco,Scacco matto,,
 30-regole-scacchi#56a33a5b,Regole · Scacchi,parola del gioco,il re è attaccato e non si può salvare.,,
 30-regole-scacchi#347149bb,Regole · Scacchi,parola del gioco,Patta,,
-30-regole-scacchi#a448348d,Regole · Scacchi,parola del gioco,la partita finisce pari.,,
+30-regole-scacchi#751a5fda,Regole · Scacchi,parola del gioco,la partita finisce in parità.,,
 30-regole-scacchi#6d9b2905,Regole · Scacchi,parola del gioco,Stallo,,
 30-regole-scacchi#ce907940,Regole · Scacchi,parola del gioco,"nessuna mossa possibile, senza scacco: patta.",,
 30-regole-scacchi#1fc029c8,Regole · Scacchi,parola del gioco,Arrocco,,

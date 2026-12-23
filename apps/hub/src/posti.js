@@ -9,7 +9,7 @@ import { ricordo } from './store.js';
 export const CHIAVE = 'desco.posti';
 /** Il suggerimento che si vede una volta sola, la prima partita con dei conti nascosti (un aiuto: «Rivedi i suggerimenti»). */
 export const AIUTO = 'desco.aiuto.posti';
-export const SUGGERIMENTO = 'Tocca un nome per vedere i conti di tutti.';
+export const SUGGERIMENTO = 'Tocca un nome per vedere i punteggi di tutti.';
 /** I conti (conta() di frasi.js, data-k="conta-…") che nei posti degli altri si vedono solo con un tocco. Restano in
  *  vista le carte in mano, il mazzo e la mano di gioco: dicono come sta andando il giro, non il punteggio. */
 export const NASCOSTI = ['punti', 'prese', 'gettone', 'vita', 'scopa', 'traguardo'];

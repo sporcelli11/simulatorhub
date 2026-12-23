@@ -14,7 +14,7 @@
   img.onload = function () { attesa.style.display = 'none'; img.style.display = 'block'; chiedi(); };
   img.onerror = function () {
     img.style.display = 'none'; attesa.style.display = 'block';
-    scrivi('Aspetto il telefono…');
+    scrivi('In attesa del telefono…');
     setTimeout(chiedi, 1500);
   };
 
@@ -22,7 +22,7 @@
     if (typeof url !== 'string' || !/^http:\/\/[0-9.]+:[0-9]+\/$/.test(url)) return;
     if (url === base) return;
     base = url; n = 0;
-    scrivi('Apro il tavolo…');
+    scrivi('Stiamo aprendo il tavolo…');
     chiedi();
   }
 

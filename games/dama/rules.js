@@ -149,7 +149,7 @@ function puoProporre(s, seat){
 }
 function perchePatta(s, seat){
   if (s.offerta != null) return 'La patta è già stata proposta.';
-  if ((s.rifiutata || [])[seat]) return 'Hai già proposto la patta: la puoi riproporre dopo che l’ha proposta l’altro.';
+  if ((s.rifiutata || [])[seat]) return 'Hai già proposto la patta: puoi riproporla dopo che l’ha fatto l’avversario.';
   return `La patta si propone quando ognuno ha al massimo ${PEZZI_PROPOSTA} pezzi.`;
 }
 
@@ -200,9 +200,9 @@ export default {
   apply(state, seat, action){
     if (state.phase !== 'play') throw new RuleError('La partita è finita.');
     const s = structuredClone(state);
-    if (seat !== s.turn) throw new RuleError('Non tocca a te.');
+    if (seat !== s.turn) throw new RuleError('Non è il tuo turno.');
     if (action?.type === 'accetta-patta'){
-      if (s.offerta == null || s.offerta === seat) throw new RuleError('Nessuno ha offerto la patta.');
+      if (s.offerta == null || s.offerta === seat) throw new RuleError('Nessuno ha proposto la patta.');
       return chiudi(s, 'accordo', null);
     }
     if (action?.type === 'abbandona') return chiudi(s, 'abbandono', 1 - seat);

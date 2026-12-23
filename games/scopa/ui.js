@@ -190,15 +190,15 @@ function summaryHTML(st, { title = true } = {}, c = {}){
   // i pari: nessuno prende il punto (in due con i numeri, in tre o in quattro solo la parola)
   const due = cols.length === 2;
   const pari = [
-    s.winners.cards == null && `Carte: ${due ? `${s.cards[0]} a ${s.cards[1]}, ` : ''}pari`,
-    s.winners.coins == null && `Denari: ${due ? `${s.coins[0]} a ${s.coins[1]}, ` : ''}pari`,
-    s.winners.primiera == null && 'Primiera: pari',
+    s.winners.cards == null && `Carte: ${due ? `${s.cards[0]} a ${s.cards[1]}, ` : ''}parità`,
+    s.winners.coins == null && `Denari: ${due ? `${s.coins[0]} a ${s.coins[1]}, ` : ''}parità`,
+    s.winners.primiera == null && 'Primiera: parità',
   ].filter(Boolean);
   const grigio = pari.length ? `<p class="sc-pari">${pari.join(' · ')}</p>` : '';
   // la partita verso il traguardo (non alla fine: il totale sta nella classifica)
   const partita = v.phase !== 'over' ? `<div class="sc-partita"><p class="sc-sez">Partita a ${v.target}</p><ol class="sc-barre">${cols.map((t) => `<li aria-label="${voceChi(st, parti[t])}: ${count(v.scores[t], 'punto', 'punti')} su ${v.target}"><span class="sc-barra-chi" aria-hidden="true">${esc(teamName(st, t))}</span><span class="sc-barra" aria-hidden="true"><i class="sc-barra-g${coloreDi(st, parti[t][0])}" style="width:${Math.min(100, Math.round(100 * v.scores[t] / v.target))}%"></i></span><b aria-hidden="true">${v.scores[t]}</b></li>`).join('')}</ol></div>` : '';
   const rest = s.rest ? `<p class="sc-nota">${s.rest.cards.length === 1 ? 'L’ultima carta rimasta va' : `Le ${s.rest.cards.length} carte rimaste vanno`} ${esc(aNome(nameOf(st, s.rest.seat)))}.</p>` : '';
-  const ancora = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sc-nota">Pari: si gioca un’altra smazzata.</p>' : '';
+  const ancora = v.phase === 'smazzata' && Math.max(...v.scores) >= v.target ? '<p class="sc-nota">Parità: si gioca un’altra smazzata.</p>' : '';
   const prese = !st.me && v.phase !== 'play' ? preseHTML(st, parti, { tv: true, coppie: v.seats === 4 }) : '';
   return `<div class="sc-riepilogo${prese ? ' con-prese' : ''}"><ul class="sc-parti n${cols.length}">${cols.map(parte).join('')}</ul>${grigio}${partita}${rest}${ancora}${st.me ? dettagli('Dettagli', tabella) : ''}${prese}</div>`;
 }

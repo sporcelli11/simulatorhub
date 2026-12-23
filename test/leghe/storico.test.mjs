@@ -45,7 +45,7 @@ test('storico: ogni voce scritta dal server diventa una frase sul telefono', () 
     ['chiudi', 'Anna ha chiuso le iscrizioni'],
     ['apri', 'Anna ha aperto le iscrizioni'],
     ['annulla', 'Anna ha annullato una partita: Briscola · Anna, Brunetto'],
-    ['ripristina', 'Anna ha rimesso una partita: Briscola · Anna, Brunetto'],
+    ['ripristina', 'Anna ha ripristinato una partita: Briscola · Anna, Brunetto'],
     ['interrompe', 'Brunetto ha interrotto una partita: Briscola · Anna, Brunetto'],
     ['riparte', 'Anna ha fatto ripartire la lega: edizione 2'],
     ['passa', 'Anna ha passato l’organizzazione a Brunetto'],

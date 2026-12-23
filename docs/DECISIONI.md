@@ -717,3 +717,13 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Punto 10.5** (sì di Sergio, 23/12): «Se chiudi la pagina per più di un minuto, lasci la partita.» Versione `2026-12-23.2`, da riaccettare.
 - **I termini li scrive Desco, non Iubenda**: il generatore c'è solo dal piano Advanced e non descrive come funziona Desco.
 - **Il banner di Iubenda non si installa**: c'è già il riquadro «Cookie e statistiche» (G28, G29).
+
+## G36 · 23/12/2026 · I testi: prima l'italiano corretto, poi la brevità (sul ramo, da pubblicare con il sì di Sergio)
+
+- **Da dove viene**: Sergio, 23/12: i testi non sembrano scritti da un madrelingua; non si sacrifica la correttezza per
+  accorciare. Prima un audit di tutti i testi, poi il suo sì a «Tutte le 804» correzioni.
+- **Le dodici regole** in testa alla skill `scrittura-desco` vengono prima di tutte le altre: frase completa, «noi» quando
+  parla Desco, «Vuoi + verbo?» nelle conferme, «può» e «deve», futuro per le conseguenze, «avversario», «successivo» e
+  «precedente» ammessi. I tetti di parole diventano un segnale, non un limite. Pagina delle regole: 240 parole in vista.
+- **Restano com'erano**: i termini e la privacy (15 frasi solo segnalate, cambiarle fa riaccettare i termini), le battute
+  registrate di Leo, le parole della tradizione e dei dialetti.

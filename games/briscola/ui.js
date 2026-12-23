@@ -35,8 +35,8 @@ const servono = (v) => v.servono;
 function notaSmazzata(st){
   const v = st.view, s = v.summary;
   if (s.winners.length === 1) return `La smazzata va ${esc(aNome(parteNome(st, s.winners[0])))}.`;
-  if (s.winners.length > 1) return `Primi pari: la smazzata va ${esc(aNome(s.winners.map((t) => parteNome(st, t)).join(' e ')))}.`;
-  return v.seats === 3 ? 'Primi pari: si gioca un’altra smazzata.' : '60 pari: la smazzata non va a nessuno.';
+  if (s.winners.length > 1) return `Primi a pari punti: la smazzata va ${esc(aNome(s.winners.map((t) => parteNome(st, t)).join(' e ')))}.`;
+  return v.seats === 3 ? 'Primi a pari punti: si gioca un’altra smazzata.' : '60 a 60: la smazzata non va a nessuno.';
 }
 
 /** Il riepilogo fra due smazzate: punti della smazzata e smazzate vinte per parte, a chi va la smazzata; sulla TV
@@ -62,7 +62,7 @@ function scenaSmazzata(st){
   const v = st.view, s = v.summary;
   if (v.phase !== 'smazzata' || !s) return '';
   const chiave = `briscola-smazzata-${s.deal}`;
-  if (s.pari) return scena({ livello: 2, titolo: `${Math.max(...s.points)} pari`, chiave });
+  if (s.pari) return scena({ livello: 2, titolo: `Parità a ${Math.max(...s.points)}`, chiave });
   return scena({ livello: 3, titolo: `Smazzata ${aNome(s.winners.map((t) => parteNome(st, t)).join(' e '))}`, chiave });
 }
 
@@ -225,7 +225,7 @@ export default {
     const posti = (team) => Array.from({ length: n }, (_, s) => s).filter((s) => v.teams[s] === team);
     // patta: in 2 e in 4 è 60 a 60; in 3 sono i primi pari (50, 50 e 20), e il titolo dice i loro punti; con più
     // smazzate (in 3, «Pari tra i primi») le smazzate vinte da ognuno dei primi
-    const patta = conSmazzate ? `Patta: ${smazzate(groups[0].p)} a testa` : `Patta: ${groups[0].p} pari`;
+    const patta = conSmazzate ? `Parità: ${smazzate(groups[0].p)} a testa` : `Parità: ${groups[0].p} punti a testa`;
     const title = r.draw ? patta : (mine == null ? vinceChi(posti(groups[0].team).map((s) => nameOf(st, s))) : (r.winners[0] === mine ? (n === 4 ? 'Avete vinto' : 'Hai vinto') : vinceChi(posti(groups[0].team).map((s) => nameOf(st, s)))));
     // ogni riga: le persone (pedina e nome, come in tutte le fini) e i punti (o le smazzate) con l'icona e la parola
     // (14 §1); in quattro il segno della coppia davanti. Le smazzate hanno l'icona del giro, come «smazzata 2» sulla TV

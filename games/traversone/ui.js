@@ -80,7 +80,7 @@ function riepilogoHTML(st){
   const righe = giocano.map((seat) => `<tr class="${(s.fuori || []).includes(seat) ? 'trv-fuori' : ''}"><th scope="row">${seat === io ? 'Tu' : nome(st, seat)}${nota(seat) ? ` <small>(${nota(seat)})</small>` : ''}</th><td>${s.punti[seat]}</td><td>${inAttesa ? '…' : segno(smazzata(seat))}</td><td><b>${somma(seat)}</b></td></tr>`).join('');
   const tabella = `<table class="trv-conti"><thead><tr><th></th><th scope="col">Presi</th><th scope="col">Smazzata</th><th scope="col">Totale</th></tr></thead><tbody>${righe}</tbody></table>`;
   let esito;
-  if (inAttesa) esito = `${io === v.sola.seat ? 'Hai fatto' : `${nome(st, v.sola.seat)} ha fatto`} la sola: ${io === v.sola.seat ? 'scegli tu' : 'sceglie'} se togliere ${T} punti dal suo punteggio o darne ${T} a ognuno degli altri.`;
+  if (inAttesa) esito = `${io === v.sola.seat ? 'Hai fatto' : `${nome(st, v.sola.seat)} ha fatto`} la sola: ${io === v.sola.seat ? 'scegli tu' : 'sceglie'} se togliere ${T} punti dal ${io === v.sola.seat ? 'tuo' : 'suo'} punteggio o darne ${T} a ognuno degli altri.`;
   else if (sola?.scelta === 'cappotto') esito = `${sola.seat === io ? 'Hai fatto' : `${nome(st, sola.seat)} ha fatto`} cappotto: ognuno degli altri prende ${T} punti.`;
   else if (sola){
     const tu = sola.seat === io;
@@ -152,7 +152,7 @@ export default {
       const carte = `<div class="mano trv-mano n0"></div>`;
       if (!mio) return `${momento(`${nome(st, v.turn)} ha fatto la sola`)}${carte}`;
       const T = v.rules?.totale ?? 21;
-      return `${momento('Hai fatto la sola', { turno: true, nastro: false })}<p class="trv-scelta">Togli ${T} punti dal tuo punteggio o ne dai ${T} a ognuno degli altri?</p>${azioni([
+      return `${momento('Hai fatto la sola', { turno: true, nastro: false })}<p class="trv-scelta">Vuoi togliere ${T} punti dal tuo punteggio o darne ${T} a ognuno degli altri?</p>${azioni([
         `<button class="btn" type="button" data-act="togli">Togli ${T}</button>`, `<button class="btn secondario" type="button" data-act="dai">Dai ${T}</button>`])}${carte}`;
     }
     if (!v.attivi?.[st.me.seat]) return `${momento('Sei fuori dal gioco')}<div class="mano trv-mano n0"></div>`;
@@ -188,7 +188,7 @@ export default {
     // meno punti è meglio: in testa chi ne ha meno, chi è uscito per ultimo
     const ordine = r.points.map((p, seat) => ({ p, seat })).sort((a, b) => a.p - b.p);
     const primi = r.winners.map((s) => nomeDi(st, s));
-    const titolo = r.draw ? `Pari: ${primi.map(esc).join(' e ')}` : io != null && r.winners[0] === io ? 'Hai vinto' : io != null ? 'Hai perso' : vinceChi(primi);
+    const titolo = r.draw ? `Parità: ${primi.map(esc).join(' e ')}` : io != null && r.winners[0] === io ? 'Hai vinto' : io != null ? 'Hai perso' : vinceChi(primi);
     const righe = ordine.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.seat), mio: g.seat === io })} aria-label="${voceChi(st, [g.seat])}: ${puntiN(g.p)}"><span class="fine-chi">${chiRiga(st, [g.seat])}</span>${valoreFine(g.p, { parola: Math.abs(g.p) === 1 ? 'punto' : 'punti' })}</li>`).join('');
     return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2><p class="trv-nota fine-nota">Vince chi ha meno punti.</p><ol class="fine-punti">${righe}</ol>${v.summary ? dettagli('Ultima smazzata', riepilogoHTML(st)) : ''}`;
   },

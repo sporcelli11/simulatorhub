@@ -135,9 +135,9 @@ test('oca: il computer aspetta che la mossa sia finita e letta', () => {
   assert.equal(attesa([60, 1], [1, 2]) <= 0, true, 'a partita finita non si aspetta nessuno');
 });
 
-test('oca, «Al più due giri»: chi è nel pozzo o in prigione salta due turni e riparte; un altro lo libera anche prima', () => {
+test('oca, «Al massimo due giri»: chi è nel pozzo o in prigione salta due turni e riparte; un altro lo libera anche prima', () => {
   assert.equal(oca.options.fermi.default, 'aspetta'); assert.equal(oca.options.dado.default, 'due');
-  assert.match(oca.options.fermi.help, /regola nostra/);
+  assert.match(oca.options.fermi.help, /regola di Desco/);
   const options = { fermi: 'giri' }, dadi = [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2];
   for (const [da, casa] of [[28, 31], [49, 52]]){
     let s = gioca(stato({ pos: [da, 1], dadi, options }), 0);
@@ -393,8 +393,8 @@ test('oca, TV: in mezzo al laghetto una scritta sola per tiro, la più important
   assert.equal(dopo([10, 1], [1, 2]), null, 'il tiro normale non ha scritta');
   assert.deepEqual(dopo([55, 1], [1, 2]), ['Scheletro!', 'Anna torna al via']);
   assert.deepEqual(dopo([50, 1], [1, 3]), ['Scheletro!', 'Anna torna al via'], 'oca e poi scheletro: vince lo scheletro');
-  assert.deepEqual(dopo([28, 1], [1, 2]), ['Nel pozzo!', 'Anna aspetta un altro']);
-  assert.deepEqual(dopo([49, 1], [1, 2]), ['In prigione!', 'Anna aspetta un altro']);
+  assert.deepEqual(dopo([28, 1], [1, 2]), ['Nel pozzo!', 'Anna aspetta un altro giocatore']);
+  assert.deepEqual(dopo([49, 1], [1, 2]), ['In prigione!', 'Anna aspetta un altro giocatore']);
   assert.deepEqual(dopo([28, 1], [1, 2], null, { fermi: 'giri' }), ['Nel pozzo!', 'Anna salta 2 turni']);
   assert.deepEqual(dopo([28, 31], [1, 2], [0, -1]), ['Riparte Bruno!', 'Anna resta nel pozzo'], 'la liberazione si festeggia');
   assert.deepEqual(dopo([10, 13], [1, 2]), ['Scambio!', 'Bruno va alla 10']);
@@ -429,13 +429,13 @@ test('oca, telefono: la stessa cosa in una riga; il tiro normale dice dove si ar
 });
 
 test('oca, telefono con la TV: niente tabellone, la strada davanti con al più due notizie, mai una probabilità', () => {
-  const dice = (pos, seat, extra = {}) => notizie(tav(stato({ pos, dadi: [1, 1], ...extra }), seat, { tv: 1 })).map((x) => testoVisibile(x.html));
+  const dice = (pos, seat, extra = {}) => notizie(tav(stato({ pos, dadi: [1, 1], ...extra }), seat, { tv: 1 })).map((x) => testoVisibile(x.html).replace(/ ,/g, ','));
   assert.deepEqual(dice([57, 1], 0), ['Con 6 vinci', 'Con 11 torni al via']);
   assert.deepEqual(dice([26, 1], 0), ['Con 6 o 10 voli sull’oca', 'Con 5 cadi nel pozzo']);
   assert.deepEqual(dice([0, 0], 0), ['Con 6 e 3 voli alla 26, con 5 e 4 alla 53', 'Con 5 voli sull’oca']);
-  assert.deepEqual(dice([20, 17], 0, { turn: 1 })[0], 'Se Bruno fa 3 ti prende il posto: vai alla 17');
+  assert.deepEqual(dice([20, 17], 0, { turn: 1 })[0], 'Se Bruno fa 3, ti prende il posto: vai alla 17');
   assert.deepEqual(dice([31, 28], 0, { turn: 1, fermi: [-1, 0] }), ['Ti libera Bruno con 3']);
-  assert.deepEqual(dice([31, 40], 0, { turn: 1, fermi: [-1, 0] }), ['Riparti quando un altro arriva alla 31']);
+  assert.deepEqual(dice([31, 40], 0, { turn: 1, fermi: [-1, 0] }), ['Riparti quando un altro giocatore arriva alla 31']);
   assert.deepEqual(dice([31, 40], 0, { turn: 1, fermi: [2, 0] }), ['Salti ancora 2 turni']);
   assert.match(dice([19, 40], 0, { turn: 1, fermi: [1, 0] })[0], /^Salti un turno ?, poi riparti$/);
   const t = ui.table(tav(stato({ pos: [20, 25, 40], dadi: [1, 1] }), 0, { tv: 1 }));

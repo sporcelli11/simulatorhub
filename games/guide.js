@@ -46,7 +46,7 @@ const WP = (voce, titolo = voce.replace(/_/g, ' ')) => ({ nome: `Wikipedia · ${
 const PRIMIERA = 'Primiera: conta la carta migliore di ogni seme. Il sette vale 21, il sei 18, l’asso 16, il cinque 15, il quattro 14, il tre 13, il due 12, le figure 10. Serve almeno una carta per seme.';
 
 // i punti di fine smazzata della Scopa e dello Scopone, 1 ciascuno (games/scopa/rules.js)
-const PUNTI_SCOPA = [{ nome: '1 punto l’uno', voci: [
+const PUNTI_SCOPA = [{ nome: '1 punto ciascuno', voci: [
   { ico: 'carte', nome: 'Più carte', valore: '1' }, { carte: ['D2', 'D5', 'D9'], nome: 'Più denari', valore: '1' },
   { carte: ['D7'], nome: 'Settebello', valore: '1' }, { carte: ['D7', 'C7', 'S7', 'B7'], nome: 'Primiera', valore: '1' },
   { ico: 'scopa', nome: 'Ogni scopa', valore: '1' },
@@ -59,7 +59,7 @@ export const GUIDE = Object.freeze({
       carte: [{ chi: 'Briscola', carte: ['B5'] }, { chi: 'Anna', carte: ['C1'] }, { chi: 'Bruno', carte: ['B2'], segno: 'Prende' }] },
     breve: [
       { ico: 'mazziere', testo: 'Ognuno ha 3 carte. Sotto il mazzo c’è la briscola.' },
-      { ico: 'carte', testo: 'A turno ognuno gioca una carta: quella che vuole.' },
+      { ico: 'carte', testo: 'A turno ognuno gioca la carta che vuole.' },
       { ico: 'prese', testo: 'Prende la briscola più alta. Senza briscole, la più alta del primo seme.' },
       { ico: 'mazzo', testo: 'Chi prende pesca e gioca per primo.' },
       { ico: 'traguardo', testo: 'Finite le carte, vince chi ha più punti.' },
@@ -70,7 +70,7 @@ export const GUIDE = Object.freeze({
     ] }],
     puntiNota: 'In tutto sono 120 punti.',
     passi: [
-      'Ognuno ha 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola.',
+      'Ognuno ha 3 carte. La carta scoperta sotto il mazzo indica il seme di briscola.',
       'A turno ognuno gioca una carta. Prende la briscola più alta o, senza briscole, la carta più alta del primo seme.',
       'Chi prende pesca per primo e gioca per primo. Finite le carte, chi ha più punti vince la smazzata.',
     ],
@@ -78,13 +78,13 @@ export const GUIDE = Object.freeze({
       { titolo: 'Preparazione', punti: [
         'Si gioca con il mazzo da 40 carte.',
         'In 2 o in 3 ognuno gioca per sé, e in 3 si toglie un due dal mazzo. In 4 si gioca a coppie.',
-        'Ognuno riceve 3 carte. La carta scoperta sotto il mazzo dice il seme di briscola: è l’ultima che si pesca.',
+        'Ognuno riceve 3 carte. La carta scoperta sotto il mazzo indica il seme di briscola: è l’ultima che si pesca.',
       ] },
       { titolo: 'Chi prende', punti: [
         'Rispondere al seme non è obbligatorio.',
         'Prende la **briscola** più alta.',
         'Se nessuno ha giocato briscola, prende la carta più alta del seme giocato per primo.',
-        'Chi prende pesca per primo e gioca per primo nella presa dopo.',
+        'Chi prende pesca per primo e gioca per primo nella presa successiva.',
       ], esempio: {
         testo: 'La briscola è bastoni. Anna gioca l’asso di coppe, Bruno il due di bastoni: prende Bruno, perché ha giocato briscola.',
         carte: [{ chi: 'Anna', carte: ['C1'] }, { chi: 'Bruno', carte: ['B2'] }],
@@ -96,8 +96,8 @@ export const GUIDE = Object.freeze({
       { titolo: 'Punti e fine', punti: [
         'L’asso vale 11, il tre 10, il re 4, il cavallo 3, il fante 2, le altre carte 0. In tutto sono 120 punti.',
         'Vince la smazzata chi ha più punti.',
-        'In 2 e in 4 vince chi fa più di 60 punti: in 4 conta la coppia. Con 60 pari non vince nessuno.',
-        'In 3 vince chi fa più punti, anche meno di 61. Se i primi sono pari, rigiocano tutti e tre.',
+        'In 2 e in 4 vince chi fa più di 60 punti: in 4 conta la coppia. Se finisce 60 a 60, non vince nessuno.',
+        'In 3 vince chi fa più punti, anche meno di 61. Se i primi sono a pari punti, rigiocano tutti e tre.',
         'Di solito si gioca al meglio di 3: vince la partita chi vince 2 smazzate.',
       ] },
     ],
@@ -149,10 +149,10 @@ export const GUIDE = Object.freeze({
         'Alla fine, le carte rimaste in tavola vanno a chi ha preso per ultimo.',
       ] },
       { titolo: 'Punti e fine', punti: [
-        'A fine smazzata valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In parità quel punto non va a nessuno.',
+        'A fine smazzata valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In caso di parità il punto non va a nessuno.',
         'Ogni scopa vale 1 punto in più.',
         PRIMIERA,
-        'Vince chi arriva a 11 con più punti degli altri. Se si è pari, si gioca un’altra smazzata.',
+        'Vince chi arriva a 11 con più punti degli altri. In caso di parità si gioca un’altra smazzata.',
       ] },
     ],
     carte: 'Per prendere, le carte dall’asso (1) al 7 valgono il loro numero, il fante 8, il cavallo 9, il re 10.',
@@ -160,7 +160,7 @@ export const GUIDE = Object.freeze({
       ['Settebello', 'il sette di denari: vale 1 punto da solo.'],
       ['Primiera', 'il punto di chi ha le carte migliori, una per seme; contano soprattutto i sette.'],
       ['Scopa', 'prendere tutte le carte in tavola.'],
-      ['Re bello, napola', 'punti in più che si possono scegliere prima del via.'],
+      ['Re bello, napola', 'punti aggiuntivi che si possono attivare prima di cominciare la partita.'],
     ],
     fonti: [PG('fishing/scopa.html', 'Scopa'), WP('Scopa_(gioco)', 'Scopa')],
   },
@@ -226,7 +226,7 @@ export const GUIDE = Object.freeze({
     ],
     carte: 'Il jolly vale 30, il due 20, l’asso 15, le carte dal re all’otto 10 e dal sette al tre 5.',
     parole: [
-      ['Pozzetto', 'le 11 carte da parte che prende chi finisce le carte in mano.'],
+      ['Pozzetto', 'le 11 carte messe da parte, che prende chi finisce quelle in mano.'],
       ['Matta', 'jolly o due, che prende il posto di un’altra carta.'],
       ['Burraco', 'un gioco di almeno 7 carte.'],
       ['Mazzo', 'le carte coperte da cui si pesca.'],
@@ -293,7 +293,7 @@ export const GUIDE = Object.freeze({
         'Finito il tallone, il pozzo si rimescola. Se succede due volte di fila e nessuno cala o attacca, alla terza la mano finisce: ognuno conta le carte in mano.',
       ] },
     ],
-    carte: 'Per aprire le figure valgono 10, l’asso 1 o 11, le altre carte il loro numero. Il jolly vale la carta che sostituisce.',
+    carte: 'Per aprire, le figure valgono 10, l’asso 1 o 11, le altre carte il loro numero. Il jolly vale la carta che sostituisce.',
     parole: [
       ['Aprire', 'calare per la prima volta giochi da almeno 40 punti.'],
       ['Attaccare', 'aggiungere carte a un gioco già calato.'],
@@ -417,7 +417,7 @@ export const GUIDE = Object.freeze({
         'In 2 si fanno alla prima presa. Poi, dopo ogni pesca, valgono solo le accuse con la carta appena pescata.',
         'Tre assi, tre due o tre tre valgono 3 punti. Tutti e quattro valgono 4 punti.',
         'La napoletana (asso, due e tre dello stesso seme) vale 3 punti.',
-        'Di solito le segna il tavolo da solo.',
+        'Di solito il tavolo le segna in automatico.',
       ] },
       { titolo: 'In quattro', punti: [
         'Si gioca a coppie fisse.',
@@ -450,7 +450,7 @@ export const GUIDE = Object.freeze({
       { ico: 'mazziere', testo: 'Di solito si danno 10 carte a testa e la tavola resta vuota.' },
       { ico: 'prese', testo: 'Si prende la carta uguale. Se non c’è, si prende la somma.' },
       { ico: 'scopa', testo: 'Chi svuota la tavola fa scopa: 1 punto.' },
-      { ico: 'traguardo', testo: 'A fine smazzata si conta. Vince la coppia che arriva a 11.' },
+      { ico: 'traguardo', testo: 'Si contano i punti: vince la coppia che arriva a 11.' },
     ],
     punti: PUNTI_SCOPA,
     passi: [
@@ -461,8 +461,8 @@ export const GUIDE = Object.freeze({
     sezioni: [
       { titolo: 'Preparazione', punti: [
         'Si gioca in 4 a coppie fisse, con il compagno di fronte.',
-        'Di solito «10 a testa, tavola vuota (scopone scientifico)».',
-        'Prima del via si può scegliere «9 a testa e 4 in tavola».',
+        'Di solito ognuno riceve 10 carte e la tavola resta vuota (scopone scientifico).',
+        'Prima di cominciare si può scegliere di dare 9 carte a testa e di metterne 4 in tavola.',
         'Non si pesca: si gioca con le carte ricevute all’inizio.',
       ] },
       { titolo: 'Come si prende', punti: [
@@ -482,20 +482,20 @@ export const GUIDE = Object.freeze({
       { titolo: 'Punti e fine', punti: [
         'A fine smazzata si contano carte, denari, settebello, primiera e scope, come nella Scopa.',
         PRIMIERA,
-        'Vince la coppia che arriva a 11 con più punti. Se si è pari, si gioca ancora.',
+        'Vince la coppia che arriva a 11 con più punti. In caso di parità si gioca un’altra smazzata.',
       ] },
     ],
     carte: 'Per prendere, le carte dall’asso (1) al 7 valgono il loro numero, il fante 8, il cavallo 9, il re 10.',
     parole: [
       ['Scopone scientifico', '10 carte a testa e la tavola vuota.'],
       ['Settebello', 'il sette di denari.'],
-      ['Re bello, napola, napoleone', 'premi in più che si possono scegliere prima del via.'],
+      ['Re bello, napola, napoleone', 'punti aggiuntivi che si possono attivare prima di cominciare la partita.'],
     ],
     fonti: [PG('fishing/scopone.html', 'Scopone'), WP('Scopone')],
   },
 
   rubamazzo: {
-    chiave: 'Qui non si prende per somma, solo la carta uguale. Se si può prendere dalla tavola, si deve fare una presa.',
+    chiave: 'Qui si prende solo la carta uguale, non la somma. Se si può prendere dalla tavola, si deve fare una presa.',
     esempio: { riga: 'Prendi il 5. Il 2 e il 3 restano.', presi: ['C5'],
       carte: [{ chi: 'Giochi', carte: ['D5'] }, { chi: 'In tavola', carte: ['C5', 'B2', 'S3'] }] },
     breve: [
@@ -507,7 +507,7 @@ export const GUIDE = Object.freeze({
     ],
     passi: [
       'Si danno 3 carte a testa e 4 scoperte in tavola. Finite le carte in mano, se ne danno altre 3.',
-      'Si gioca una carta e si prende dalla tavola quella uguale. Oppure si ruba il mazzetto di un altro, se in cima c’è una carta uguale.',
+      'Si gioca una carta e si prende dalla tavola quella uguale. Oppure si ruba il mazzetto di un avversario, se in cima c’è una carta uguale.',
       'Finite le carte, quelle rimaste in tavola vanno a chi ha preso per ultimo. Vince chi ha più carte.',
     ],
     sezioni: [
@@ -517,7 +517,7 @@ export const GUIDE = Object.freeze({
         'Quando tutti hanno finito le carte in mano, se ne danno altre 3 a testa.',
       ] },
       { titolo: 'Come si prende', punti: [
-        'Si prende dalla tavola una carta uguale a quella giocata. Di solito non si prende per somma.',
+        'Si prende dalla tavola una carta uguale a quella giocata. Di solito non si può prendere la somma.',
         'Se si può prendere dalla tavola, si deve fare una presa: dalla tavola oppure rubando un mazzetto.',
         'Le carte prese formano il mazzetto del giocatore, con la carta giocata scoperta in cima.',
         'Di ogni mazzetto si vede solo la carta in cima.',
@@ -527,7 +527,7 @@ export const GUIDE = Object.freeze({
       } },
       { titolo: 'Rubare', punti: [
         'Chi gioca una carta uguale a quella in cima al mazzetto di un avversario può rubargli tutto il mazzetto.',
-        'Rubare non è mai obbligatorio. Chi non ha carte che prendono dalla tavola può lasciare in tavola quella che vuole.',
+        'Rubare non è mai obbligatorio. Chi non può prendere niente dalla tavola può lasciarci la carta che vuole.',
       ], esempio: {
         testo: 'In cima al mazzetto di Bruno c’è un re. Giochi un re: prendi tutto il mazzetto di Bruno.',
         carte: [{ chi: 'Giochi', carte: ['B10'] }, { chi: 'Bruno', carte: ['C10'] }],
@@ -541,7 +541,7 @@ export const GUIDE = Object.freeze({
     carte: 'Conta solo il valore: un 5 prende un 5, un re prende un re. Il seme non conta.',
     parole: [
       ['Mazzetto', 'le carte prese da un giocatore, con l’ultima scoperta in cima.'],
-      ['Rubare', 'prendere tutto il mazzetto di un altro con la carta uguale alla sua cima.'],
+      ['Rubare', 'prendere tutto il mazzetto di un avversario con una carta uguale a quella in cima.'],
     ],
     fonti: [PG('fishing/bundle.html', 'Stealing Bundles (Rubamazzo)'), WP('Rubamazzetto')],
   },
@@ -554,7 +554,7 @@ export const GUIDE = Object.freeze({
       { ico: 'telefono', testo: 'Ognuno ha le cartelle sul telefono: di solito 2.' },
       { ico: 'corona', testo: 'I numeri da 1 a 90 escono da soli, uno alla volta.' },
       { ico: 'spunta', testo: 'I numeri usciti si segnano con il dito.' },
-      { ico: 'punti', testo: 'Ogni premio va al primo che lo fa.' },
+      { ico: 'punti', testo: 'Ogni premio va al primo che lo completa.' },
       { ico: 'traguardo', testo: 'La partita finisce con la tombola.' },
     ],
     puntiTitolo: 'I premi',
@@ -565,20 +565,20 @@ export const GUIDE = Object.freeze({
       { tacche: [15, 15], nome: 'Tombola', valore: '15' },
     ] }],
     passi: [
-      'Ognuno ha le sue cartelle sul telefono: 2, se non si cambia la regola. I numeri da 1 a 90 escono da soli, uno alla volta.',
-      'Ognuno tocca i suoi numeri per segnarli. Se ne salta uno, si segna da solo.',
-      'I premi vanno in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella. Ogni premio va al primo che lo fa.',
+      'Ognuno ha le sue cartelle sul telefono: di solito 2. I numeri da 1 a 90 escono da soli, uno alla volta.',
+      'Ognuno tocca i suoi numeri per segnarli. Se qualcuno ne dimentica uno, il numero si segna da solo.',
+      'I premi vanno in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella. Ogni premio va al primo che lo completa.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
         'Possono giocare da 2 a 30 persone.',
-        'Ognuno ha 2 cartelle, se non si cambia la regola. Ogni cartella ha 15 numeri su 3 righe, 5 per riga.',
+        'Di solito ognuno ha 2 cartelle. Ogni cartella ha 15 numeri su 3 righe, 5 per riga.',
         'I numeri li estrae il tavolo, così giocano tutti.',
       ] },
       { titolo: 'L’estrazione', punti: [
         'I numeri da 1 a 90 escono da soli, uno alla volta.',
-        'Il capotavola sceglie ogni quanti secondi esce un numero e può metterli in pausa.',
-        'Sulle cartelle si segnano con il dito. Chi ne salta uno non perde niente: si segna da solo.',
+        'Il capotavola sceglie ogni quanti secondi esce un numero e può mettere in pausa l’estrazione.',
+        'Sulle cartelle si segnano con il dito. Chi ne dimentica uno non perde niente: il numero si segna da solo.',
         'Il tabellone serve solo a vedere i numeri usciti: non gioca.',
       ] },
       { titolo: 'I premi', passi: [
@@ -588,13 +588,13 @@ export const GUIDE = Object.freeze({
         'Cinquina: 5 numeri sulla stessa riga.',
         'Tombola: tutti i 15 numeri della cartella.',
       ], punti: [
-        'Ogni premio va al primo che lo fa.',
-        'Se lo fanno in più persone con lo stesso numero, lo dividono.',
+        'Ogni premio va al primo che lo completa.',
+        'Se più persone lo ottengono con lo stesso numero, il premio si divide.',
         'Chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna.',
         'Lo stesso vale tra terno e quaterna e tra quaterna e cinquina.',
         'Prima della partita si può scegliere di fare tutti i premi sulla stessa riga.',
-        'Quando un premio è in palio, una riga che ha già i suoi numeri lo prende subito.',
-        'I premi sono solo onori, senza valore.',
+        'Quando un premio è in palio, chi ha già i numeri giusti su una riga lo ottiene subito.',
+        'I premi sono simbolici e non hanno valore.',
       ], esempio: {
         testo: 'Sulla prima riga hai il 7, il 23 e il 61. Escono il 7 e il 61: hai fatto ambo. Su due righe diverse non varrebbe.',
       } },
@@ -618,7 +618,7 @@ export const GUIDE = Object.freeze({
     breve: [
       { ico: 'mazziere', testo: 'Ognuno ha 3 carte e 3 vite.' },
       { ico: 'mazzo', testo: 'A turno si pesca dal mazzo o dal pozzo, poi si scarta.' },
-      { ico: 'voce', testo: 'Al posto di pescare si può bussare: è l’ultimo giro.' },
+      { ico: 'voce', testo: 'Invece di pescare si può bussare: comincia l’ultimo giro.' },
       { ico: 'vita', testo: 'Chi ha meno punti perde una vita.' },
       { ico: 'traguardo', testo: 'Chi resta senza vite esce. Vince l’ultimo rimasto.' },
     ],
@@ -631,7 +631,7 @@ export const GUIDE = Object.freeze({
     passi: [
       'Ognuno ha 3 carte. I punti sono la somma delle carte di un solo seme: l’asso vale 11, le figure 10.',
       'A turno si prende una carta, dal mazzo o dal pozzo, e se ne scarta una. Chi ha 31 mostra le carte: gli altri perdono una vita.',
-      'Al posto di pescare si può bussare: è l’ultimo giro, poi chi ha meno punti perde una vita. Vince l’ultimo rimasto.',
+      'Invece di pescare si può bussare: comincia l’ultimo giro, poi chi ha meno punti perde una vita. Vince l’ultimo rimasto.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
@@ -649,11 +649,11 @@ export const GUIDE = Object.freeze({
         carte: [{ chi: '31', carte: ['C1', 'C10', 'C8'] }, { chi: '11', carte: ['D1', 'B1', 'S10'] }],
       } },
       { titolo: 'Bussare', punti: [
-        'Al posto di pescare si può bussare: chi bussa tiene le carte che ha.',
+        'Invece di pescare si può bussare: chi bussa tiene le carte che ha.',
         'Di solito al primo giro non si bussa.',
         'Gli altri giocano ancora un turno a testa, poi si scoprono le carte.',
         'Chi ha meno punti perde una vita. Se sono più d’uno, la perdono tutti.',
-        'Se uno dei più bassi è chi ha bussato, di solito perde la vita lui solo.',
+        'Se tra i giocatori con meno punti c’è chi ha bussato, di solito perde la vita solo lui.',
         'Se nell’ultimo giro un altro fa 31, di solito chi ha bussato non perde la vita.',
       ] },
       { titolo: 'Mazzo finito', punti: [
@@ -663,13 +663,13 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Vite e fine', punti: [
         'Chi resta senza vite esce. Vince l’ultimo rimasto.',
-        'Se tutti quelli rimasti stanno per perdere l’ultima vita insieme, si rigioca la mano.',
+        'Se tutti i giocatori rimasti stanno per perdere insieme l’ultima vita, si rigioca la mano.',
         'Le vite sono segnalini senza valore.',
       ] },
     ],
     carte: 'L’asso vale 11, re, cavallo e fante 10, le carte dal 7 al 2 il loro numero. Si sommano solo le carte dello stesso seme.',
     parole: [
-      ['Bussare', 'chiudere il giro al posto di pescare: gli altri giocano ancora una volta.'],
+      ['Bussare', 'chiudere il giro invece di pescare: gli altri giocano ancora una volta.'],
       ['Pozzo', 'le carte scartate, scoperte: si può prendere solo quella in cima.'],
       ['Mazziere', 'chi dà le carte. Comincia chi viene dopo di lui.'],
     ],
@@ -713,22 +713,22 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Le stazioni girate', punti: [
         'Quando tutti e quattro i cavalli hanno raggiunto una stazione, la sua carta si gira e il cavallo di quel seme torna indietro di una stazione.',
-        'È una regola della corsa dei cavalli internazionale. In Sicilia le stazioni restano coperte: per questo la regola è spenta e si accende prima di giocare.',
+        'È una regola della corsa dei cavalli internazionale. In Sicilia le stazioni restano coperte: per questo la regola è disattivata e si può attivare prima di giocare.',
       ] },
     ],
     parole: [
-      ['Stazioni', 'le sette carte coperte che segnano la strada dei cavalli.'],
+      ['Stazioni', 'le sette carte coperte che segnano il percorso dei cavalli.'],
       ['Cavadduzzu', 'cavallino, in siciliano.'],
     ],
     fonti: [{ nome: 'SiciliaPreziosa · Come si gioca a cavadduzzu', url: 'https://www.siciliapreziosa.it/curiosita/come-si-gioca-a-cavadduzzu-gioco-di-carte-siciliano/' }],
   },
 
   cucu: {
-    chiave: 'Il re blocca lo scambio e il cavallo lo fa saltare: tutti e due stanno scoperti.',
+    chiave: 'Il re blocca lo scambio e il cavallo lo fa saltare: entrambi si tengono scoperti.',
     esempio: { riga: 'Ha un re: lo scambio non si fa.',
       carte: [{ chi: 'Tu', carte: ['B4'] }, { chi: 'Chi viene dopo', carte: ['C10'], segno: 'Cucù!' }] },
     breve: [
-      { ico: 'mazziere', testo: 'Ognuno ha una carta e 3 vite. Re e cavallo stanno scoperti.' },
+      { ico: 'mazziere', testo: 'Ognuno ha una carta e 3 vite. Il re e il cavallo si tengono scoperti.' },
       { ico: 'scambia', testo: 'A turno ognuno tiene la carta o la scambia con chi viene dopo.' },
       { ico: 'mazzo', testo: 'Il mazziere, per ultimo, può cambiarla con una del mazzo.' },
       { ico: 'scopri', testo: 'Si scoprono le carte: chi ha la più bassa perde una vita.' },
@@ -741,25 +741,25 @@ export const GUIDE = Object.freeze({
     puntiNota: 'Il seme non conta.',
     passi: [
       'Ognuno riceve una carta coperta; il re e il cavallo si girano subito. Il re è la più alta e l’asso la più bassa. Il seme non conta.',
-      'Ognuno tiene la carta o la scambia con chi viene dopo. Il re blocca lo scambio («cucù!»); il cavallo lo fa passare al giocatore dopo. Il mazziere, per ultimo, può cambiarla con una del mazzo.',
+      'Ognuno tiene la carta o la scambia con chi viene dopo. Il re blocca lo scambio («cucù!»); il cavallo lo fa passare al giocatore successivo. Il mazziere, per ultimo, può cambiarla con una del mazzo.',
       'Si scoprono le carte: chi ha la più bassa perde una vita. Chi resta senza vite esce. Vince l’ultimo rimasto.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
-        'Si gioca da 3 a 20, con il mazzo da 40 carte.',
+        'Possono giocare da 3 a 20 persone, con il mazzo da 40 carte.',
         'Ognuno ha 3 vite e riceve una carta coperta.',
       ] },
       { titolo: 'Il turno', punti: [
         'Ognuno tiene la sua carta, oppure la scambia con quella di chi viene dopo.',
-        'Di solito il re e il cavallo stanno scoperti dall’inizio della mano: tutti sanno chi li ha.',
+        'Di solito il re e il cavallo si tengono scoperti dall’inizio della mano: tutti sanno chi li ha.',
         'Se chi viene dopo ha un re, dice «cucù!» e non scambia.',
-        'Di solito il cavallo fa saltare lo scambio: si scambia con il giocatore dopo. Se il cavallo ce l’ha il mazziere, si prende una carta dal mazzo.',
+        'Di solito il cavallo fa saltare lo scambio: si scambia con il giocatore successivo. Se il cavallo è del mazziere, si prende una carta dal mazzo.',
         'Il mazziere gioca per ultimo: tiene la sua carta o ne prende una dal mazzo. Se dal mazzo esce un re, tiene la sua.',
       ] },
       { titolo: 'Vite e fine', punti: [
         'Alla fine si scoprono tutte le carte.',
         'Chi ha la carta più bassa perde una vita. Se sono più d’uno, la perdono tutti.',
-        'Se tutti quelli rimasti stanno per perdere l’ultima vita insieme, la mano si rigioca.',
+        'Se tutti i giocatori rimasti stanno per perdere insieme l’ultima vita, si rigioca la mano.',
         'Chi resta senza vite esce. Vince l’ultimo rimasto.',
         'Le vite sono segnalini senza valore.',
       ], esempio: {
@@ -769,7 +769,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Il Morto', punti: [
         'È il modo di giocare di Bari. Il re e il cavallo si mostrano solo quando qualcuno chiede lo scambio.',
         'Chi è fuori è un morto, e prova a far parlare chi è ancora in gioco. Chi gli risponde gli cede una vita.',
-        'Il morto tocca «Mi ha parlato!» e sceglie chi. Lo può fare una volta per mano.',
+        'Il morto tocca «Mi ha parlato!» e indica chi è stato. Può farlo una volta per mano.',
         'Chi è accusato dice se è vero. Se dice di no, o se passano 10 secondi, decide il mazziere.',
         'Il mazziere non si può accusare. Se non decide entro 15 secondi, decide chi ospita il tavolo.',
         'Chi cede l’ultima vita cede anche la carta: il morto continua la mano al suo posto.',
@@ -783,8 +783,8 @@ export const GUIDE = Object.freeze({
     ],
     carte: 'Dalla più bassa: asso, 2, 3, 4, 5, 6, 7, fante, cavallo, re. Il seme non conta.',
     parole: [
-      ['Cucù', 'quello che dice chi ha il re: lo scambio non si fa.'],
-      ['Cavallo', 'fa saltare lo scambio: si scambia con il giocatore dopo.'],
+      ['Cucù', 'la parola che dice chi ha il re per rifiutare lo scambio.'],
+      ['Cavallo', 'fa saltare lo scambio: si scambia con il giocatore successivo.'],
       ['Mazziere', 'chi dà le carte e gioca per ultimo.'],
       ['Morto', 'chi ha perso tutte le vite.'],
     ],
@@ -809,7 +809,7 @@ export const GUIDE = Object.freeze({
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
-        'Si gioca da 2 a 8, con il mazzo da 40 carte.',
+        'Possono giocare da 2 a 8 persone, con il mazzo da 40 carte.',
         'Il mazziere toglie una carta senza farla vedere a nessuno, poi dà tutte le altre, una alla volta.',
         'Qualcuno può avere una carta in meno: va bene così.',
         'Ognuno scarta le coppie dello stesso valore: due assi, due re, due cinque. Il seme non conta.',
@@ -820,7 +820,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Il turno', punti: [
         'Comincia chi ha più carte in mano.',
         'Si pesca una carta coperta dal giocatore alla propria sinistra, quello che ha appena giocato.',
-        'Prima di prendere una carta la si può alzare e poi cambiare idea. Che carta è lo sa solo chi la tiene in mano.',
+        'Prima di prendere una carta la si può alzare e poi cambiare idea. Solo chi la tiene in mano sa che carta è.',
         'Se la carta fa coppia con una di quelle in mano, la coppia si scarta.',
         'Poi tocca al giocatore di destra.',
         'Qui le carte coperte si mescolano a ogni turno: nessuno sa dov’è finita una carta.',
@@ -828,7 +828,7 @@ export const GUIDE = Object.freeze({
       { titolo: 'Fine', punti: [
         'Chi resta senza carte è salvo e non gioca più.',
         'Alla fine resta una carta sola, senza gemella: chi ce l’ha è l’asino.',
-        'Chi vuole gioca con la penitenza: i salvi votano una di tre penitenze per l’asino.',
+        'Chi vuole gioca con la penitenza: chi si è salvato vota una penitenza per l’asino, scegliendola fra tre.',
       ] },
     ],
     parole: [
@@ -841,12 +841,12 @@ export const GUIDE = Object.freeze({
 
   oca: {
     chiave: 'Alla 63 si deve arrivare con il tiro giusto: chi fa di più torna indietro.',
-    esempio: { riga: 'Fai tre caselle fino alla 63, poi due indietro.',
+    esempio: { riga: 'Avanzi di tre caselle fino alla 63, poi torni indietro di due.',
       carte: [{ chi: 'Sei alla', segni: ['60'] }, { chi: 'Fai', segni: ['5'] }, { chi: 'Ti fermi alla', segni: [{ t: '61', on: true }] }] },
     breve: [
       { ico: 'dado', testo: 'A turno si lanciano due dadi e si avanza della somma.' },
-      { ico: 'avanti', testo: 'Chi arriva su un’oca avanza ancora dello stesso tiro.' },
-      { ico: 'ferma', testo: 'Le altre caselle disegnate spostano o fermano la pedina.' },
+      { ico: 'avanti', testo: 'Chi arriva su un’oca avanza di nuovo dello stesso numero di caselle.' },
+      { ico: 'ferma', testo: 'Le altre caselle illustrate spostano o fermano la pedina.' },
       { ico: 'traguardo', testo: 'Vince chi arriva per primo alla 63.' },
     ],
     puntiTitolo: 'Le caselle',
@@ -857,18 +857,18 @@ export const GUIDE = Object.freeze({
     ] }],
     passi: [
       'Tutte le pedine partono dal via. A turno si lanciano due dadi e si avanza della somma.',
-      'Chi arriva su un’oca avanza ancora dello stesso tiro. Le altre caselle disegnate spostano o fermano la pedina.',
+      'Chi arriva su un’oca avanza di nuovo dello stesso numero di caselle. Le altre caselle illustrate spostano o fermano la pedina.',
       'Vince chi arriva per primo alla casella 63.',
     ],
     sezioni: [
       { titolo: 'Il turno', punti: [
         'Si lanciano due dadi e si avanza della somma.',
-        'Chi arriva su una casella occupata prende il posto: l’altra pedina va nella casella da cui è partito.',
-        'Il primo a lanciare si tira a sorte.',
+        'Chi arriva su una casella occupata prende il posto dell’altra pedina, che va nella casella da cui lui è partito.',
+        'Si tira a sorte chi lancia per primo.',
       ] },
       { titolo: 'Le oche', punti: [
         'Le oche sono alle caselle 5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54 e 59.',
-        'Chi arriva su un’oca avanza ancora dello stesso tiro. Se trova un’altra oca, avanza ancora.',
+        'Chi arriva su un’oca avanza di nuovo dello stesso numero di caselle. Se trova un’altra oca, avanza ancora.',
         'Dal via, con 6 e 3 si va alla 26 e con 5 e 4 si va alla 53: con le oche si arriverebbe subito alla 63.',
       ], esempio: {
         testo: 'Sei alla 7 e fai 2: arrivi alla 9, un’oca. Avanzi ancora di 2 e ti fermi alla 11.',
@@ -876,17 +876,17 @@ export const GUIDE = Object.freeze({
       { titolo: 'Le caselle', punti: [
         'Alla 6 c’è il ponte: si va alla 12.',
         'Alla 19 c’è la locanda: si salta un turno.',
-        'Alla 31 c’è il pozzo e alla 52 la prigione: si resta fermi finché un altro arriva lì e prende il posto.',
+        'Alla 31 c’è il pozzo e alla 52 la prigione: si resta fermi finché non arriva un altro giocatore a prendere il posto.',
         'Alla 42 c’è il labirinto: si torna alla 39.',
         'Alla 58 c’è lo scheletro: si torna al via.',
-        'Se si gioca in due e tutti e due sono fermi, tornano liberi.',
+        'Se si gioca in due ed entrambi sono fermi, tornano liberi.',
       ] },
       { titolo: 'Fine', punti: [
         'Alla 63 si deve arrivare con il tiro giusto.',
-        'Se il tiro è troppo alto, si arriva alla 63 e si torna indietro dei punti in più.',
-        'Chi tornando indietro trova un’oca va ancora indietro dello stesso tiro.',
+        'Se il tiro è troppo alto, si arriva alla 63 e si torna indietro di tante caselle quanti sono i punti in più.',
+        'Chi, tornando indietro, trova un’oca indietreggia ancora dello stesso numero di caselle.',
       ], esempio: {
-        testo: 'Sei alla 60 e fai 5: tre caselle fino alla 63, poi due indietro. Ti fermi alla 61.',
+        testo: 'Sei alla 60 e fai 5: avanzi di tre caselle fino alla 63, poi torni indietro di due. Ti fermi alla 61.',
       } },
     ],
     parole: [
@@ -920,7 +920,7 @@ export const GUIDE = Object.freeze({
     sezioni: [
       { titolo: 'Preparazione', punti: [
         'Possono giocare da 2 a 12 persone. Uno tiene il banco e gli altri giocano contro di lui.',
-        'Il primo banco è il capotavola.',
+        'Il primo a tenere il banco è il capotavola.',
         'Ognuno riceve una carta coperta e mette in gioco un gettone, senza valore.',
       ] },
       { titolo: 'Il turno', punti: [
@@ -942,7 +942,7 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Gettoni e fine', punti: [
         'Si giocano 10 mani. Vince chi ha più gettoni.',
-        'Chi finisce i gettoni guarda la partita.',
+        'Chi finisce i gettoni resta a guardare la partita.',
         'I gettoni sono di gioco: non si comprano e non si vincono.',
       ] },
     ],
@@ -1012,13 +1012,13 @@ export const GUIDE = Object.freeze({
   // Il quiz non ha un regolamento di tradizione (la voce di Wikipedia non dà regole): qui c'è quello che fa il motore
   // (games/quiz/rules.js). Le domande sono scritte da Desco (games/quiz/domande.js).
   quiz: {
-    chiave: 'Si risponde una volta sola: la risposta non si cambia. Chi risponde giusto per primo prende più punti.',
+    chiave: 'Si risponde una volta sola: la risposta non si può cambiare. Chi dà per primo la risposta giusta prende più punti.',
     breve: [
       { ico: 'tv', testo: 'La TV mostra una domanda e 4 risposte. Una sola è giusta.' },
       { ico: 'telefono', testo: 'Ognuno risponde dal telefono prima che finisca il tempo.' },
       { ico: 'scopri', testo: 'Finito il tempo si scopre la risposta giusta.' },
       { ico: 'lampo', testo: 'La prima risposta giusta vale 3 punti, la seconda 2, le altre 1.' },
-      { ico: 'traguardo', testo: 'Vince chi ha più punti. Se c’è un pari, si fa lo spareggio.' },
+      { ico: 'traguardo', testo: 'Vince chi ha più punti. In caso di parità si fa lo spareggio.' },
     ],
     punti: [{ voci: [
       { nome: 'Prima risposta giusta', valore: '3' }, { nome: 'Seconda risposta giusta', valore: '2' }, { nome: 'Altre risposte giuste', valore: '1' },
@@ -1033,17 +1033,17 @@ export const GUIDE = Object.freeze({
       { titolo: 'Preparazione', punti: [
         'Possono giocare da 2 a 30 persone, ognuno per sé.',
         'Il capotavola sceglie l’argomento delle domande: feste e santi, cucina, tombola e carte, canzoni e storie, inverno e casa, oppure tutti mescolati.',
-        'Le domande sono 10, se non si cambia la regola. Si possono fare anche 15 o 20.',
-        'Per rispondere ci sono 20 secondi, se non si cambia la regola. Si può scegliere 10, 30 o nessun tempo.',
+        'Di solito le domande sono 10. Si può scegliere di farne 15 o 20.',
+        'Di solito per rispondere ci sono 20 secondi. Se ne possono scegliere 10 o 30, oppure si può giocare senza limite di tempo.',
         'Le domande e l’ordine delle risposte cambiano a ogni partita.',
       ] },
       { titolo: 'La domanda', passi: [
-        'La domanda e le 4 risposte compaiono sulla TV e sui telefoni. Il tempo comincia a scendere.',
-        'Ognuno tocca la sua risposta. Non si cambia.',
+        'La domanda e le 4 risposte compaiono sulla TV e sui telefoni. Parte il conto alla rovescia.',
+        'Ognuno tocca la sua risposta, che poi non si può più cambiare.',
         'Quando hanno risposto tutti, o quando il tempo finisce, la risposta giusta si scopre da sola.',
-        'Dopo circa 6 secondi arriva la domanda dopo. Il capotavola può andare avanti prima.',
+        'Dopo circa 6 secondi arriva la domanda successiva. Il capotavola può andare avanti prima.',
       ], punti: [
-        'Con un tempo la domanda si chiude solo quando il tempo finisce o quando hanno risposto tutti. Senza tempo, se qualcuno tarda, la chiude il capotavola.',
+        'Se c’è un limite di tempo, la domanda si chiude quando il tempo finisce o quando hanno risposto tutti. Se non c’è e qualcuno tarda, la chiude il capotavola.',
         'Chi non ha risposto non prende punti.',
       ] },
       { titolo: 'I punti', punti: [
@@ -1061,7 +1061,7 @@ export const GUIDE = Object.freeze({
       ] },
     ],
     parole: [
-      ['Chiudere la domanda', 'nelle partite senza tempo, il capotavola scopre la risposta giusta senza aspettare chi manca.'],
+      ['Chiudere la domanda', 'nelle partite senza limite di tempo, il capotavola scopre la risposta giusta senza aspettare chi manca.'],
       ['Spareggio', 'la domanda in più per i primi a pari punti.'],
     ],
     fonti: [WP('Quiz')],
@@ -1096,16 +1096,16 @@ export const GUIDE = Object.freeze({
       { titolo: 'La manche', punti: [
         'Si scrive una parola per categoria. Ogni parola comincia con la lettera uscita e ha almeno 2 lettere.',
         'Chi le scrive tutte per primo tocca «Finito». Da quel momento gli altri hanno 20 secondi.',
-        'Chi non trova altre parole tocca «Non so altro». Quando sono tutti a posto, la manche finisce subito.',
+        'Chi non trova altre parole tocca «Non so altro». Quando tutti hanno finito, la manche si chiude subito.',
         'Con la regola «Stop subito» gli altri si fermano appena uno finisce.',
         'Se nessuno riesce a finire, il capotavola ferma la manche.',
       ] },
       { titolo: 'La lettura', punti: [
-        'Si leggono le parole di una categoria, poi si passa alla categoria dopo.',
+        'Si leggono le parole di una categoria, poi si passa alla categoria successiva.',
         'Maiuscole e accenti non contano: «Cantù» e «cantu» sono la stessa parola.',
         'Chi non è convinto di una parola la contesta. Gli altri votano e chi l’ha scritta la difende a voce.',
         'La parola si annulla se più della metà dei voti è contraria. In parità resta valida.',
-        'Se c’è un voto solo ed è contrario, come succede in 2, decide chi ha scritto la parola.',
+        'Se c’è un solo voto ed è contrario, come può succedere quando si gioca in 2, decide chi ha scritto la parola.',
         'Due parole quasi uguali, come «mela» e «mele», valgono come la stessa se il tavolo è d’accordo.',
       ] },
       { titolo: 'I punti', punti: [
@@ -1131,7 +1131,7 @@ export const GUIDE = Object.freeze({
     breve: [
       { ico: 'persone', testo: 'Si gioca in due squadre, oppure ognuno per sé.' },
       { ico: 'gioca', testo: 'Chi mima tocca «Via»: parte il tempo e vede la parola.' },
-      { ico: 'voce', testo: 'La sua squadra indovina a voce. Ognuno per sé, indovinano tutti.' },
+      { ico: 'voce', testo: 'La sua squadra indovina a voce. Se si gioca ognuno per sé, indovinano tutti.' },
       { ico: 'spunta', testo: 'Ogni parola indovinata dà punti, e ne arriva un’altra.' },
       { ico: 'traguardo', testo: 'Vince chi ha più punti quando tutti hanno mimato.' },
     ],
@@ -1139,7 +1139,7 @@ export const GUIDE = Object.freeze({
     punti: [{ voci: [
       { nome: 'Indovinata, a squadre', valore: '1' }, { nome: 'Indovinata, ognuno per sé', valore: '1 e 1' }, { nome: 'Passo o tempo scaduto', valore: '0' },
     ] }],
-    puntiNota: 'Ognuno per sé prende 1 punto chi dice la parola e 1 chi la mima.',
+    puntiNota: 'Se si gioca ognuno per sé, prende 1 punto chi indovina la parola e 1 punto chi la mima.',
     passi: [
       'Uno mima e gli altri indovinano a voce: solo la sua squadra, oppure tutti se si gioca ognuno per sé.',
       'Chi mima tocca «Via» e vede la parola. Quando qualcuno la indovina lo segna sul telefono e ne arriva un’altra.',
@@ -1147,15 +1147,15 @@ export const GUIDE = Object.freeze({
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
-        'A squadre si gioca da 4 a 20: i Gialli e gli Azzurri si siedono alternati.',
-        'Ognuno per sé si gioca da 3 a 8. In 3 si gioca sempre così.',
+        'A squadre possono giocare da 4 a 20 persone: i Gialli e gli Azzurri si siedono alternati.',
+        'Se si gioca ognuno per sé, si può essere da 3 a 8. In 3 si gioca sempre così.',
         'In 4, a squadre, il capotavola può cambiare le coppie prima di cominciare.',
         'Prima di cominciare si scelgono anche il tempo, i giri e le parole: tutte, di Natale o per i più piccoli.',
       ] },
       { titolo: 'Il turno', passi: [
         'Chi mima tocca «Via»: parte il tempo e sul suo telefono compare la parola.',
         'Mima senza parlare, e gli altri dicono le parole ad alta voce.',
-        'A squadre, quando la sua squadra indovina, tocca «Indovinata». Ognuno per sé tocca chi l’ha detta per primo.',
+        'A squadre, quando la sua squadra indovina, tocca «Indovinata». Se si gioca ognuno per sé, tocca il nome di chi l’ha detta per primo.',
         'Se la parola è troppo difficile tocca «Passo»: ne arriva un’altra, senza punto.',
         'Quando il tempo scade il turno finisce. La parola rimasta non vale e si scopre a tutti.',
       ] },
@@ -1163,12 +1163,12 @@ export const GUIDE = Object.freeze({
         'Chi mima decide se la parola detta è quella giusta.',
         'Chi mima non parla, non fa versi e non muove le labbra.',
         'Non indica gli oggetti nella stanza e non scrive lettere nell’aria.',
-        'A squadre, l’altra squadra non suggerisce.',
+        'Quando si gioca a squadre, gli avversari non possono suggerire.',
       ] },
       { titolo: 'Turni e fine', punti: [
         'In un giro mimano tutti una volta. A squadre si alternano una squadra e l’altra.',
-        'Se le squadre sono dispari, nella più piccola qualcuno mima una volta in più.',
-        'Finiti i giri vince chi ha più punti. Si può finire pari.',
+        'Se una squadra ha un giocatore in meno, qualcuno in quella squadra mima una volta in più.',
+        'Finiti i giri, vince chi ha più punti. La partita può finire in parità.',
         'Se il telefono di chi mima si spegne, il capotavola chiude il turno.',
       ] },
       { titolo: 'Usi di casa', punti: [
@@ -1178,30 +1178,30 @@ export const GUIDE = Object.freeze({
         'A squadre si può scegliere di rubare l’ultima parola: quando il tempo scade, l’altra squadra dice una sola risposta. Se è giusta prende 1 punto.',
       ] },
       { titolo: 'A distanza', punti: [
-        'Chi mima si deve vedere: serve una videochiamata accanto a Desco.',
+        'Gli altri devono vedere chi mima: oltre a Desco serve una videochiamata.',
       ] },
     ],
     parole: [
       ['Mimo', 'chi fa indovinare la parola con i gesti, senza parlare.'],
-      ['Passo', 'lasci la parola e ne prendi un’altra, senza punto.'],
+      ['Passo', 'lasciare la parola e passare a un’altra, senza punto.'],
       ['Giro', 'tutti i turni che servono perché ognuno mimi una volta.'],
     ],
     fonti: [{ nome: 'Wikipedia in inglese · Charades', url: 'https://en.wikipedia.org/wiki/Charades' }],
   },
   // Dama italiana (games/dama/rules.js dice che cosa è stato riletto e che cosa no)
   dama: {
-    chiave: 'Se si può prendere, si deve prendere. E la pedina non prende la dama.',
+    chiave: 'Se si può prendere, si deve prendere. La pedina non può prendere la dama.',
     breve: [
       { ico: 'persone', testo: 'Si gioca in due: uno ha il Bianco, l’altro il Nero.' },
       { ico: 'gioca', testo: 'Muove per primo il Bianco.' },
       { ico: 'avanti', testo: 'La pedina va in avanti, di una casella.' },
-      { ico: 'spunta', testo: 'Si prende saltando il pezzo vicino.' },
-      { ico: 'traguardo', testo: 'Vince chi prende tutto o blocca l’altro.' },
+      { ico: 'spunta', testo: 'Si prende saltando un pezzo avversario vicino.' },
+      { ico: 'traguardo', testo: 'Vince chi prende tutti i pezzi dell’avversario o lo blocca.' },
     ],
     passi: [
       'Ognuno ha 12 pedine sulle caselle scure. Muove per primo il Bianco.',
       'A turno si muove un pezzo in diagonale, di una casella. Se si può prendere, si deve prendere.',
-      'Vince chi prende tutti i pezzi dell’altro o lo lascia senza mosse.',
+      'Vince chi prende tutti i pezzi dell’avversario o lo lascia senza mosse.',
     ],
     sezioni: [
       { titolo: 'I pezzi', punti: [
@@ -1210,7 +1210,7 @@ export const GUIDE = Object.freeze({
         'La dama muove in diagonale di una casella, avanti e indietro.',
       ] },
       { titolo: 'La presa', punti: [
-        'Si prende saltando un pezzo vicino dell’altro, se la casella dietro è libera.',
+        'Si prende saltando un pezzo avversario vicino, se la casella dietro è libera.',
         'Dalla casella di arrivo si continua a prendere finché si può.',
         'La pedina prende solo in avanti e non prende la dama.',
         'La dama prende in tutte le direzioni.',
@@ -1223,19 +1223,19 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Fine', punti: [
         'Perde chi resta senza pezzi o non può più muovere.',
-        'È patta se la stessa posizione torna tre volte con lo stesso giocatore di turno.',
+        'È patta se la stessa posizione si ripete tre volte con lo stesso giocatore di turno.',
         'È patta anche dopo 40 mosse di dama a testa, senza prese e senza muovere pedine.',
       ] },
       { titolo: 'Proporre la patta', punti: [
         'Si può proporre la patta quando ognuno ha al massimo 6 pezzi. La proposta si fa insieme alla propria mossa.',
-        'L’altro la accetta oppure continua a giocare, e così la rifiuta.',
-        'Dopo un rifiuto la si può riproporre solo dopo che l’ha proposta l’altro.',
+        'L’avversario può accettarla oppure rifiutarla continuando a giocare.',
+        'Dopo un rifiuto si può riproporla solo dopo che l’ha proposta l’avversario.',
       ] },
     ],
     parole: [
       ['Pedina', 'il pezzo semplice: va solo in avanti.'],
       ['Dama', 'la pedina arrivata in fondo: va anche indietro.'],
-      ['Patta', 'la partita finisce pari.'],
+      ['Patta', 'la partita finisce in parità.'],
     ],
     fonti: [{ nome: 'F.I.D. · Regolamento tecnico 2025 (cap. 1 e 2)', url: 'https://www.federdama.org/cms/index.php/federazione-1/statuti-e-regolamenti/regolamento-tecnico' },
       { nome: 'Wikipedia in inglese · Italian draughts', url: 'https://en.wikipedia.org/wiki/Italian_draughts' }],
@@ -1270,16 +1270,16 @@ export const GUIDE = Object.freeze({
         'Presa al varco: un pedone avanza di due case e finisce accanto a un pedone avversario. Quel pedone può prenderlo come se avesse fatto un passo solo, ma solo subito.',
       ] },
       { titolo: 'Fine', punti: [
-        'Scacco matto: vince chi lo dà. Vince anche chi resta quando l’altro abbandona.',
+        'Scacco matto: vince chi lo dà. Si vince anche se l’avversario abbandona.',
         'Stallo: chi deve muovere non ha mosse e non è sotto scacco. È patta.',
         'È patta anche se i due giocatori sono d’accordo, o se nessuno ha più i pezzi per dare matto.',
-        'Si può chiedere la patta se la stessa posizione torna per la terza volta, o dopo 50 mosse a testa senza prese e senza mosse di pedone.',
+        'Si può chiedere la patta se la stessa posizione si ripete per la terza volta, o dopo 50 mosse a testa senza prese e senza mosse di pedone.',
       ] },
     ],
     parole: [
       ['Scacco', 'il re è attaccato.'],
       ['Scacco matto', 'il re è attaccato e non si può salvare.'],
-      ['Patta', 'la partita finisce pari.'],
+      ['Patta', 'la partita finisce in parità.'],
       ['Stallo', 'nessuna mossa possibile, senza scacco: patta.'],
       ['Arrocco', 'la mossa che sposta insieme re e torre.'],
     ],
@@ -1292,7 +1292,7 @@ export const GUIDE = Object.freeze({
     breve: [
       { ico: 'persone', testo: 'Si gioca in due, con 15 pedine a testa.' },
       { ico: 'dado', testo: 'Si lanciano due dadi e si muovono le pedine verso casa.' },
-      { ico: 'ferma', testo: 'Non si entra dove l’altro ha due pedine o più.' },
+      { ico: 'ferma', testo: 'Non si entra dove l’avversario ha due pedine o più.' },
       { ico: 'spunta', testo: 'Chi colpisce una pedina sola la manda sulla barra.' },
       { ico: 'traguardo', testo: 'Vince chi fa uscire tutte le pedine.' },
     ],
@@ -1300,7 +1300,7 @@ export const GUIDE = Object.freeze({
       { ico: 'punti', nome: 'Partita semplice', valore: '1' }, { ico: 'punti', nome: 'Gammon', valore: '2' }, { ico: 'punti', nome: 'Backgammon', valore: '3' },
     ] }],
     passi: [
-      'Il tavoliere ha 24 punte. I due muovono in versi opposti, ognuno verso la sua casa: le ultime 6 punte.',
+      'Il tavoliere ha 24 punte. I due giocatori muovono in versi opposti, ognuno verso la sua casa: le ultime 6 punte.',
       'A ogni turno si lanciano due dadi. Con ogni dado si muove una pedina di tante punte quante ne indica il dado.',
       'Chi ha tutte le pedine in casa comincia a farle uscire. Vince chi le fa uscire tutte e 15 per primo.',
     ],
@@ -1308,15 +1308,15 @@ export const GUIDE = Object.freeze({
       { titolo: 'Muovere', punti: [
         'Per cominciare si lancia un dado a testa. Chi fa il numero più alto muove per primo, con quei due numeri.',
         'Si possono usare tutti e due i dadi sulla stessa pedina.',
-        'Si può arrivare su una punta vuota, su una propria o su una con una sola pedina dell’altro.',
-        'Una punta con due o più pedine dell’altro è chiusa.',
+        'Si può arrivare su una punta vuota, su una propria o su una con una sola pedina avversaria.',
+        'Una punta con due o più pedine avversarie è chiusa.',
         'Con un doppio si muove quattro volte quel numero.',
         'Se si può, si devono usare tutti e due i dadi. Se si può usarne uno solo, si usa il più alto.',
         'Chi non può muovere passa.',
       ] },
       { titolo: 'Colpire', punti: [
-        'Chi arriva su una pedina sola dell’altro la colpisce e la manda sulla barra.',
-        'Chi ha pedine sulla barra deve prima farle rientrare nella casa dell’altro. Poi muove le altre.',
+        'Chi arriva su una pedina avversaria isolata la colpisce e la manda sulla barra.',
+        'Chi ha pedine sulla barra deve prima farle rientrare nella casa dell’avversario. Poi muove le altre.',
         'La pedina rientra sulla punta indicata dal dado, se non è chiusa.',
       ] },
       { titolo: 'Uscire', punti: [
@@ -1326,8 +1326,8 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'I punti', punti: [
         'La partita semplice vale 1 punto.',
-        'Gammon: l’altro non ha fatto uscire nessuna pedina. Vale 2 punti.',
-        'Backgammon: l’altro non ha fatto uscire pedine e ne ha una sulla barra o nella casa di chi vince. Vale 3 punti.',
+        'Gammon: l’avversario non ha fatto uscire nessuna pedina. Vale 2 punti.',
+        'Backgammon: l’avversario non ha fatto uscire pedine e ne ha una sulla barra o nella casa di chi vince. Vale 3 punti.',
       ] },
       { titolo: 'Il raddoppio', punti: [
         'Nelle partite a 3 e a 5 punti si gioca con il dado del raddoppio. All’inizio vale 1 e sta in mezzo.',
@@ -1335,8 +1335,8 @@ export const GUIDE = Object.freeze({
         'Chi riceve il raddoppio accetta e prende il dado, oppure rifiuta e perde la partita al valore di prima.',
         'Solo chi ha il dado può raddoppiare di nuovo. Nessuno raddoppia due volte di fila.',
         'Il dado moltiplica i punti: un gammon con il dado a 2 vale 4 punti.',
-        'Quando uno arriva a un punto dalla fine, la partita dopo si gioca senza raddoppio (regola di Crawford). Dopo il dado torna.',
-        'Chi vincerebbe l’incontro anche senza raddoppiare non raddoppia.',
+        'Quando a un giocatore manca un solo punto per vincere, la partita successiva si gioca senza raddoppio (regola di Crawford). Poi il raddoppio torna disponibile.',
+        'Chi vincerebbe l’incontro anche senza raddoppio non può raddoppiare.',
       ] },
     ],
     parole: [
@@ -1344,8 +1344,8 @@ export const GUIDE = Object.freeze({
       ['Casa', 'le ultime 6 punte del tuo percorso.'],
       ['Barra', 'la striscia in mezzo: lì aspettano le pedine colpite.'],
       ['Passi', 'quanti punti di dado ti mancano per far uscire tutte le pedine.'],
-      ['Raddoppio', 'la proposta di far valere la partita il doppio: l’altro accetta o perde subito.'],
-      ['Partita di Crawford', 'la partita dopo che uno è arrivato a un punto dalla fine: si gioca senza raddoppio.'],
+      ['Raddoppio', 'la proposta di far valere la partita il doppio: l’avversario accetta o perde subito.'],
+      ['Partita di Crawford', 'la partita che si gioca quando a un giocatore manca un solo punto per vincere: non si può raddoppiare.'],
     ],
     fonti: [{ nome: 'Backgammon Galore · Rules of Backgammon', url: 'https://www.bkgm.com/rules.html' },
       { nome: 'WBGF · Tournament Rules, edizione 2.1', url: 'https://wbgf.info/tournament-rules' },
@@ -1357,7 +1357,7 @@ export const GUIDE = Object.freeze({
   domino: {
     chiave: 'Si attacca solo una tessera con il numero uguale a un estremo della fila.',
     breve: [
-      { ico: 'persone', testo: 'Si gioca da 2 a 4, ognuno per sé.' },
+      { ico: 'persone', testo: 'Possono giocare da 2 a 4 persone, ognuna per sé.' },
       { ico: 'mazziere', testo: 'In due si prendono 7 tessere, in tre o in quattro 5.' },
       { ico: 'gioca', testo: 'A turno si attacca una tessera a un estremo della fila.' },
       { ico: 'mazzo', testo: 'Chi non può pesca dal mucchio.' },
@@ -1375,20 +1375,20 @@ export const GUIDE = Object.freeze({
     sezioni: [
       { titolo: 'Il turno', punti: [
         'Chi comincia la mano mette in tavola una tessera.',
-        'Chi non può giocare pesca finché non trova una tessera buona. Le ultime 2 del mucchio non si pescano: allora si passa.',
+        'Chi non può giocare pesca finché non trova una tessera giocabile. Le ultime 2 del mucchio non si pescano: se restano solo quelle, si passa.',
         'La tessera si attacca con il numero uguale a quello dell’estremo.',
-        'Può pescare anche chi ha una tessera buona.',
+        'Può pescare anche chi ha una tessera giocabile.',
         'Chi comincia la mano gioca la tessera che vuole.',
       ] },
       { titolo: 'I punti', punti: [
         'Ogni tessera vale la somma dei suoi due numeri.',
         'Chi gioca l’ultima tessera segna i punti rimasti in mano agli altri.',
         'A gioco bloccato vince la mano chi ha meno punti in mano: segna i punti degli altri meno i suoi.',
-        'Se i punti più bassi sono pari, non segna nessuno.',
+        'Se i punteggi più bassi sono uguali, non segna punti nessuno.',
       ] },
       { titolo: 'Fine', punti: [
         'Vince chi arriva per primo ai punti scelti dal tavolo (di solito 100).',
-        'La mano dopo la comincia il giocatore seguente.',
+        'La mano successiva comincia dal giocatore seguente.',
       ] },
     ],
     parole: [
@@ -1406,7 +1406,7 @@ export const GUIDE = Object.freeze({
   diecimila: {
     chiave: 'Un lancio senza punti fa perdere tutti i punti del turno.',
     breve: [
-      { ico: 'persone', testo: 'Si gioca da 2 a 8, ognuno per sé.' },
+      { ico: 'persone', testo: 'Possono giocare da 2 a 8 persone, ognuna per sé.' },
       { ico: 'dado', testo: 'Si lanciano sei dadi.' },
       { ico: 'spunta', testo: 'Si tengono i dadi che fanno punti: 1, 5 e tris.' },
       { ico: 'ferma', testo: 'Ci si ferma e si segna, o si rilanciano gli altri dadi.' },
@@ -1433,7 +1433,7 @@ export const GUIDE = Object.freeze({
         'Dopo ogni lancio si deve mettere da parte almeno un dado che fa punti.',
         'I dadi messi da parte non si rilanciano.',
         'Mano piena: se tutti e sei i dadi hanno fatto punti, si possono rilanciare tutti e sei e i punti del turno restano.',
-        'I dadi fanno tris solo nello stesso lancio.',
+        'Un tris vale solo se i tre dadi escono nello stesso lancio.',
       ] },
       { titolo: 'Fine', punti: [
         'Chi si ferma con 10 000 punti o più apre l’ultimo giro: ognuno degli altri fa ancora un turno.',
@@ -1497,7 +1497,7 @@ export const GUIDE = Object.freeze({
         carte: [{ chi: 'Carta chiamata', carte: ['C10'] }],
       } },
       { titolo: 'Il gioco', punti: [
-        'Esce per primo chi sta dopo il mazziere. Poi esce chi ha preso.',
+        'Gioca per primo chi sta dopo il mazziere. Poi gioca per primo chi ha fatto la presa.',
         'Ognuno gioca la carta che vuole: rispondere al seme non è obbligatorio.',
         'Prende la briscola più alta. Se nessuno gioca briscola, prende la carta più alta del primo seme giocato.',
       ] },
@@ -1510,7 +1510,7 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Fine', punti: [
         'In un giro ognuno fa il mazziere una volta: 5 smazzate.',
-        'Finiti i giri vince chi ha più punti. Si può finire pari.',
+        'Finiti i giri, vince chi ha più punti. La partita può finire in parità.',
       ] },
     ],
     parole: [
@@ -1525,19 +1525,19 @@ export const GUIDE = Object.freeze({
   // docs/gaming-hub/ricerca/regole-da-fonti-accertate.md §6-§8, controllate sui motori (games/<id>/rules.js)
   'scopa-15': {
     chiave: 'Si prendono solo le carte che, con quella giocata, fanno 15. La carta uguale non si prende.',
-    esempio: { riga: 'Il 6 con l’asso e il fante fa 15: li prende.', presi: ['B1', 'C8'],
+    esempio: { riga: 'Il 6 fa 15 con l’asso e il fante: li prende.', presi: ['B1', 'C8'],
       carte: [{ chi: 'Giochi', carte: ['D6'] }, { chi: 'In tavola', carte: ['B1', 'C8', 'S3'] }] },
     breve: [
       { ico: 'mazziere', testo: 'Si danno 3 carte a testa e 4 scoperte in tavola.' },
-      { ico: 'prese', testo: 'La carta prende quelle che con lei fanno 15.' },
-      { ico: 'carte', testo: 'La carta uguale non si prende. Fra le prese si sceglie.' },
+      { ico: 'prese', testo: 'Si prendono le carte che, sommate a quella giocata, fanno 15.' },
+      { ico: 'carte', testo: 'La carta uguale non si prende. Se ci sono più prese possibili, si sceglie quale fare.' },
       { ico: 'scopa', testo: 'Chi svuota la tavola fa scopa: 1 punto.' },
       { ico: 'traguardo', testo: 'Finito il mazzo si contano i punti. Vince chi arriva a 11.' },
     ],
     punti: PUNTI_SCOPA,
     passi: [
       'Si danno 3 carte a testa e 4 scoperte in tavola. Finite le carte in mano, se ne danno altre 3.',
-      'Si gioca una carta e si prendono le carte che con lei fanno 15. La carta uguale non si prende. Fra le prese possibili si sceglie.',
+      'Si gioca una carta e si prendono le carte che, sommate a quella, fanno 15. La carta uguale non si prende. Se ci sono più prese possibili, si sceglie quale fare.',
       'Finito il mazzo si contano carte, denari, settebello, primiera e scope. Vince chi arriva a 11.',
     ],
     sezioni: [
@@ -1548,7 +1548,7 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Come si prende', punti: [
         'Si prendono le carte che, insieme alla carta giocata, fanno 15: una carta sola o più carte.',
-        'La carta uguale e la somma della scopa non prendono: con un 7 non si prende un altro 7.',
+        'A differenza della Scopa, non si prendono né la carta uguale né la somma: con un 7 non si prende un altro 7.',
         'Se si può prendere, si deve prendere.',
         'Se le prese possibili sono più d’una, si sceglie quale fare.',
       ], esempio: {
@@ -1561,10 +1561,10 @@ export const GUIDE = Object.freeze({
         'Alla fine, le carte rimaste in tavola vanno a chi ha preso per ultimo.',
       ] },
       { titolo: 'Punti e fine', punti: [
-        'A fine smazzata valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In parità quel punto non va a nessuno.',
+        'A fine smazzata valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In caso di parità il punto non va a nessuno.',
         'Ogni scopa vale 1 punto in più.',
         PRIMIERA,
-        'Vince chi arriva a 11 con più punti degli altri. Se si è pari, si gioca un’altra smazzata.',
+        'Vince chi arriva a 11 con più punti degli altri. In caso di parità si gioca un’altra smazzata.',
       ] },
     ],
     carte: 'Per prendere, le carte dall’asso (1) al 7 valgono il loro numero, il fante 8, il cavallo 9, il re 10.',
@@ -1577,17 +1577,17 @@ export const GUIDE = Object.freeze({
   },
 
   cirulla: {
-    chiave: 'Si prende anche a 15. L’asso prende tutto, se in tavola non ci sono assi. Fra le prese si sceglie.',
+    chiave: 'Si prende anche a 15. L’asso prende tutto, se in tavola non ci sono assi. Se ci sono più prese, si sceglie.',
     esempio: { riga: 'Il 5 prende il re: 5 + 10 fa 15.', presi: ['C10'],
       carte: [{ chi: 'Giochi', carte: ['D5'] }, { chi: 'In tavola', carte: ['C10', 'S3'] }] },
     breve: [
       { ico: 'mazziere', testo: 'Si danno 3 carte a testa e 4 scoperte in tavola.' },
-      { ico: 'prese', testo: 'La carta prende l’uguale, la somma o quelle che con lei fanno 15.' },
-      { ico: 'voce', testo: 'Con 3 carte che sommano 9 o meno si bussa: 3 scope.' },
+      { ico: 'prese', testo: 'Si prende la carta uguale, la somma o le carte che, con quella giocata, fanno 15.' },
+      { ico: 'voce', testo: 'Chi ha 3 carte che in tutto valgono 9 o meno bussa e fa 3 scope.' },
       { ico: 'scopa', testo: 'Chi svuota la tavola fa scopa: 1 punto.' },
       { ico: 'traguardo', testo: 'Vince chi arriva a 51.' },
     ],
-    punti: [{ nome: '1 punto l’uno', voci: [
+    punti: [{ nome: '1 punto ciascuno', voci: [
       { ico: 'carte', nome: 'Più carte', valore: '1' }, { carte: ['D2', 'D5', 'D9'], nome: 'Più denari', valore: '1' },
       { carte: ['D7'], nome: 'Settebello', valore: '1' }, { carte: ['D7', 'C7', 'S7', 'B7'], nome: 'Primiera', valore: '1' },
       { ico: 'scopa', nome: 'Ogni scopa', valore: '1' },
@@ -1599,7 +1599,7 @@ export const GUIDE = Object.freeze({
     puntiNota: 'Chi prende tutti e 10 i denari vince la partita.',
     passi: [
       'Si danno 3 carte a testa e 4 scoperte in tavola. Se fanno 15 le prende il mazziere e fa una scopa; se fanno 30, due.',
-      'Si gioca una carta e si prende la carta uguale, la somma, le carte che con lei fanno 15 o, con l’asso, tutta la tavola. Chi ha carte basse o tre carte uguali bussa e fa scope.',
+      'Si gioca una carta e si prende la carta uguale, la somma, le carte che con quella fanno 15 o, con l’asso, tutta la tavola. Chi ha carte basse o tre carte uguali bussa e fa scope.',
       'Si contano scope, carte, denari, settebello, primiera, piccola e grande. Vince chi arriva a 51.',
     ],
     sezioni: [
@@ -1612,29 +1612,29 @@ export const GUIDE = Object.freeze({
       { titolo: 'Come si prende', punti: [
         'Si prende la carta uguale, oppure più carte che sommate fanno il valore di quella giocata.',
         'Si prendono anche le carte che, insieme alla carta giocata, fanno 15.',
-        'L’asso prende tutta la tavola se in tavola non c’è un asso. In tavola vuota resta giù.',
-        'Se la carta giocata può prendere, si deve prendere. Fra le prese possibili si sceglie.',
+        'L’asso prende tutta la tavola se in tavola non c’è un altro asso. Se la tavola è vuota, l’asso resta lì.',
+        'Se la carta giocata può prendere, si deve prendere. Se ci sono più prese possibili, si sceglie quale fare.',
       ], esempio: {
-        testo: 'In tavola ci sono un 3, un 4 e un re. Giochi l’asso: in tavola non c’è un asso e prendi tutto, è scopa.',
+        testo: 'In tavola ci sono un 3, un 4 e un re. Giochi l’asso: in tavola non ci sono altri assi, quindi prendi tutto e fai scopa.',
         carte: [{ chi: 'Giochi', carte: ['C1'] }, { chi: 'In tavola', carte: ['D3', 'S4', 'B10'] }],
       } },
       { titolo: 'Le bussate', punti: [
-        'Prima di giocare la prima delle 3 carte appena ricevute, chi ha 3 carte che sommano 9 o meno può bussare: fa 3 scope.',
+        'Prima di giocare la prima delle 3 carte appena ricevute, chi ha 3 carte che in tutto valgono 9 o meno può bussare: fa 3 scope.',
         'Con tre carte uguali si bussa e si fanno 10 scope. Le due bussate non si sommano.',
         'Chi bussa mette le carte scoperte e poi le gioca come le altre. Chi gioca senza bussare ci rinuncia.',
       ] },
       { titolo: 'La matta', punti: [
         'Il sette di coppe è la **matta**: per bussare e per i 15 o i 30 del mazziere vale quanto serve, da 1 a 10.',
-        'Chi bussa con la matta dice quanto vale, e vale così anche per prendere finché qualcuno non la prende.',
+        'Chi bussa con la matta dice quanto vale, e quel valore resta anche per le prese, finché qualcuno non la prende.',
         'Nel conto dei punti è sempre il sette di coppe.',
       ] },
       { titolo: 'Punti e fine', punti: [
         'Ogni scopa vale 1 punto, anche quelle del mazziere e delle bussate.',
-        'Valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In parità quel punto non va a nessuno.',
+        'Valgono 1 punto ciascuno: avere più carte, avere più denari, il settebello e la primiera. In caso di parità il punto non va a nessuno.',
         'Piccola: chi ha asso, due e tre di denari fa 3 punti, uno in più per ogni denaro in fila, fino al sei.',
         'Grande: chi ha fante, cavallo e re di denari fa 5 punti.',
         'Chi prende tutti e 10 i denari vince la partita.',
-        'Vince chi arriva a 51 con più punti degli altri. Se si è pari, si gioca un’altra smazzata.',
+        'Vince chi arriva a 51 con più punti degli altri. In caso di parità si gioca un’altra smazzata.',
       ] },
     ],
     carte: 'Per prendere, le carte dall’asso (1) al 7 valgono il loro numero, il fante 8, il cavallo 9, il re 10.',
@@ -1670,17 +1670,17 @@ export const GUIDE = Object.freeze({
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
-        'Si usa il mazzo da 40 carte e si gioca da 3 a 8, ognuno per sé.',
+        'Si usa il mazzo da 40 carte. Possono giocare da 3 a 8 persone, ognuna per sé.',
         'Tutti devono avere lo stesso numero di carte: in 3 si scarta un 4, in 6 i quattro 4.',
         'In 7 si scartano i quattro 4 e un 5. Le carte scartate si vedono sul tavolo.',
-        'Così in 3 si hanno 13 carte, in 4 10, in 5 8, in 6 6, in 7 e in 8 5.',
+        'Così ognuno ha 13 carte se si gioca in 3, 10 in 4, 8 in 5, 6 in 6, 5 in 7 o in 8.',
         'Comincia chi viene dopo il mazziere.',
       ] },
       { titolo: 'Chi prende', punti: [
         'Non c’è briscola.',
         'Chi ha il seme giocato per primo deve rispondere, anche se così prende punti.',
         'Chi non ce l’ha gioca la carta che vuole, ma non prende.',
-        'Prende la carta più alta del seme giocato per primo. Chi prende gioca per primo la presa dopo.',
+        'Prende la carta più alta del seme giocato per primo. Chi prende gioca per primo nella presa successiva.',
         'Durante il gioco non si guardano e non si contano le prese.',
       ], esempio: {
         testo: 'Anna gioca il tre di coppe. Tu non hai coppe e giochi l’asso di bastoni: lo prende Anna, con i suoi 11 punti.',
@@ -1716,9 +1716,9 @@ export const GUIDE = Object.freeze({
     breve: [
       { ico: 'mazziere', testo: 'Ci sono sette colonne: in ognuna solo l’ultima carta è scoperta.' },
       { ico: 'carte', testo: 'Nelle colonne si scende di uno, alternando rosso e nero.' },
-      { ico: 'mazzo', testo: 'Si girano le carte del tallone e si gioca quella sopra.' },
+      { ico: 'mazzo', testo: 'Si girano le carte del tallone e si gioca quella in cima.' },
       { ico: 'prese', testo: 'Le basi salgono dall’asso al re, seme per seme.' },
-      { ico: 'traguardo', testo: 'Riesce quando tutte le 52 carte sono sulle basi.' },
+      { ico: 'traguardo', testo: 'Il solitario riesce quando tutte le 52 carte sono sulle basi.' },
     ],
     passi: [
       'Ci sono 7 colonne da 1 a 7 carte, con l’ultima di ognuna scoperta. Le altre 24 carte sono il tallone.',
@@ -1751,11 +1751,11 @@ export const GUIDE = Object.freeze({
       ] },
       { titolo: 'Fine', punti: [
         'Il solitario riesce quando tutte le 52 carte sono sulle basi.',
-        'Non tutte le partite riescono. Se non ci sono più mosse, si chiude la partita.',
+        'Non tutti i solitari riescono. Se non ci sono più mosse, si chiude la partita.',
       ] },
     ],
     parole: [
-      ['Tallone', 'le carte coperte da cui giri.'],
+      ['Tallone', 'le carte coperte da girare.'],
       ['Pozzo', 'le carte girate dal tallone, scoperte: giochi quella in cima.'],
       ['Base', 'la pila di un seme, dall’asso al re.'],
     ],

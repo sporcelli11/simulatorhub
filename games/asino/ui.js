@@ -182,7 +182,7 @@ function penitenza(st){
   return `<div class="as-scena as-penitenza">
     <div class="as-reo">${conOrecchie(st, a)}<p class="as-domanda">Che cosa fa ${nome(st, a)}?</p>${tv ? tempo : ''}</div>
     ${vota ? '' : `<ul class="as-proposte" data-evita>${righe}</ul>`}
-    ${scelta ? '' : `<div class="as-piede">${tv ? '' : tempo}<p class="as-votanti" role="img" aria-label="Hanno scelto ${p.votato.filter(Boolean).length} di ${v.safe.length}">${votato}</p></div>`}</div>`;
+    ${scelta ? '' : `<div class="as-piede">${tv ? '' : tempo}<p class="as-votanti" role="img" aria-label="Scelte fatte: ${p.votato.filter(Boolean).length} su ${v.safe.length}">${votato}</p></div>`}</div>`;
 }
 
 /** I passi in fila, ognuno intero: la coda (coda.js, attesaDi) accorcia a CORTA ogni scena che ne ha un'altra dietro. Un
@@ -196,7 +196,7 @@ export default {
   moment(st){
     const v = st.view;
     if (v.passo === 'attesa') return 'Resta una carta…';
-    if (v.phase === 'penitenza') return v.passo ? '' : 'I salvi scelgono la penitenza';
+    if (v.phase === 'penitenza') return v.passo ? '' : 'Chi si è salvato sceglie la penitenza';
     if (v.turn == null) return '';
     return `${tocca(st, v.turn)} <small>pesca da ${nome(st, v.from)}</small>`;
   },
@@ -286,7 +286,7 @@ export default {
     const carte = hand.map((c) => cardHTML(c, { extra: c === su ? 'as-puntata' : c === presa ? 'as-nuova' : '' })).join('');
     let hint;
     if (v.passo === 'attesa') hint = 'Resta una carta…';
-    else if (v.asino?.seat === me) hint = v.phase === 'penitenza' && !v.passo ? 'I salvi scelgono' : 'Sei l’asino';
+    else if (v.asino?.seat === me) hint = v.phase === 'penitenza' && !v.passo ? 'Sceglie chi si è salvato' : 'Sei l’asino';
     else if (v.phase === 'penitenza' && !v.passo) hint = v.voto == null ? 'Scegli' : 'Hai scelto';
     else if (salvo(v, me)) hint = `<span class="chi-fa">${icona('spunta')}<span class="chi-fa-testo">Sei salvo</span></span>`;
     else hint = mio ? 'Tocca a te' : tocca(st, v.turn);

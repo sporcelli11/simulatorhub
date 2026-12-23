@@ -17,13 +17,13 @@
 10-gioco-sette-e-mezzo#5f0da8dd,Sette e mezzo · scelte prima del via,opzione (scelta),10 mani,,
 10-gioco-sette-e-mezzo#86cde6f1,Sette e mezzo · scelte prima del via,opzione (scelta),20 mani,,
 10-gioco-sette-e-mezzo#36356ff1,Sette e mezzo · scelte prima del via,opzione (scelta),Finché volete,,
-10-gioco-sette-e-mezzo#e81d30ab,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Con «Finché volete» la partita la chiude il banco o il capotavola, dal riepilogo di una mano.",,
+10-gioco-sette-e-mezzo#ff3192f1,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Con «Finché volete» è il banco o il capotavola a chiudere la partita, dal riepilogo di una mano.",,
 10-gioco-sette-e-mezzo#317c4614,Sette e mezzo · scelte prima del via,opzione (domanda),Chi tiene il banco?,,domanda breve
 10-gioco-sette-e-mezzo#eff62996,Sette e mezzo · scelte prima del via,opzione (scelta),Passa con il reale,,
 10-gioco-sette-e-mezzo#4c678dbf,Sette e mezzo · scelte prima del via,opzione (scelta),Passa a ogni mano,,
-10-gioco-sette-e-mezzo#2df3ee29,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Con «Passa a ogni mano» il banco va ogni volta al giocatore dopo, e alla fine tutti lo hanno tenuto le stesse volte. Il reale vale sempre doppio.",,
+10-gioco-sette-e-mezzo#cda0006d,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Con «Passa a ogni mano» il banco va ogni volta al giocatore successivo, e alla fine tutti lo hanno tenuto le stesse volte. Il reale vale sempre doppio.",,
 10-gioco-sette-e-mezzo#e6b139e9,Sette e mezzo · scelte prima del via,opzione (domanda),vince il banco,,domanda breve | compare 2 volte
-10-gioco-sette-e-mezzo#42cdfc4a,Sette e mezzo · scelte prima del via,opzione (domanda),A parità con il banco,,domanda breve
+10-gioco-sette-e-mezzo#ced8ec7b,Sette e mezzo · scelte prima del via,opzione (domanda),In caso di parità con il banco,,domanda breve
 10-gioco-sette-e-mezzo#2e5e9d47,Sette e mezzo · scelte prima del via,opzione (scelta),Vince il banco,,compare 2 volte
 10-gioco-sette-e-mezzo#738c0da6,Sette e mezzo · scelte prima del via,opzione (scelta),Ognuno tiene il suo gettone,,
 10-gioco-sette-e-mezzo#e980e25b,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Se fai gli stessi punti del banco, di solito vince il banco. Con l’altra scelta ognuno tiene il suo gettone.",,
@@ -37,7 +37,7 @@
 10-gioco-sette-e-mezzo#09c34dfb,Sette e mezzo · scelte prima del via,opzione (scelta),Da 1 a 7,,
 10-gioco-sette-e-mezzo#b1108bb9,Sette e mezzo · scelte prima del via,opzione (scelta),Mezzo punto,,
 10-gioco-sette-e-mezzo#78540a9f,Sette e mezzo · scelte prima del via,opzione (spiegazione),"Se il re di denari è la tua unica carta, può valere quanto ti conviene oppure solo mezzo punto.",,
-10-gioco-sette-e-mezzo#6b8b4e9c,Sette e mezzo · scelte prima del via,opzione (domanda),Prima carta 3 o 4: si cambia?,,domanda breve
+10-gioco-sette-e-mezzo#e83597a6,Sette e mezzo · scelte prima del via,opzione (domanda),Si può cambiare la prima carta se è un 3 o un 4?,,domanda breve
 10-gioco-sette-e-mezzo#816c52fd,Sette e mezzo · scelte prima del via,opzione (scelta),No,,
 10-gioco-sette-e-mezzo#12cf6671,Sette e mezzo · scelte prima del via,opzione (scelta),Solo il 4,,
 10-gioco-sette-e-mezzo#3ada8904,Sette e mezzo · scelte prima del via,opzione (scelta),Il 3 e il 4,,
@@ -80,7 +80,7 @@
 10-gioco-sette-e-mezzo#a2840f3b,Sette e mezzo · partita,etichetta,scoperto,,
 10-gioco-sette-e-mezzo#bc349281,Sette e mezzo · partita,titolo,Il banco passa {1},,"Lascia {1}: il programma ci mette un valore. {1} = aNome(nameOf(st, v.banco)) | titolo: al massimo 3 parole"
 10-gioco-sette-e-mezzo#19e52ec1,Sette e mezzo · partita,titolo,Il banco sballa,,titolo: al massimo 3 parole | compare 2 volte
-10-gioco-sette-e-mezzo#5b7d3d1e,Sette e mezzo · partita,etichetta,{1} <small>carta o sta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.banco) | Lascia i segni fra < e > come sono (grassetto, a capo) | compare 2 volte"
+10-gioco-sette-e-mezzo#3d025922,Sette e mezzo · partita,frase,{1} <small>chiede carta o sta</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.banco) | Lascia i segni fra < e > come sono (grassetto, a capo) | compare 2 volte"
 10-gioco-sette-e-mezzo#7da0354b,Sette e mezzo · partita,etichetta,Tocca al banco{1},,"Lascia {1}: il programma ci mette un valore. {1} = p.bot ? soloVoce(', computer') : ''"
 10-gioco-sette-e-mezzo#44db0091,Sette e mezzo · partita,etichetta,", computer",,
 10-gioco-sette-e-mezzo#27c80bca,Sette e mezzo · partita,etichetta,Il banco ha {1},,Lascia {1}: il programma ci mette un valore. {1} = pointsText(v.players[v.banco].total)
@@ -98,7 +98,7 @@
 10-gioco-sette-e-mezzo#36876535,Sette e mezzo · partita,etichetta,Mano {1},,Lascia {1}: il programma ci mette un valore. {1} = v.hand
 10-gioco-sette-e-mezzo#abf1aa4a,Sette e mezzo · partita,etichetta,mano,,compare 2 volte
 10-gioco-sette-e-mezzo#ffd6108d,Sette e mezzo · partita,etichetta,Ultima mano,,
-10-gioco-sette-e-mezzo#d052f6b1,Sette e mezzo · partita,etichetta,Pari,,compare 2 volte
+10-gioco-sette-e-mezzo#0521714f,Sette e mezzo · partita,etichetta,Parità,,compare 2 volte
 10-gioco-sette-e-mezzo#115b8fbb,Sette e mezzo · partita,etichetta,Reale,,compare 2 volte
 10-gioco-sette-e-mezzo#ff9d2610,Sette e mezzo · partita,etichetta,{1} in gioco,,Lascia {1}: il programma ci mette un valore. {1} = chipsText(v.bets[seat]) | compare 2 volte
 10-gioco-sette-e-mezzo#ffb04342,Sette e mezzo · partita,etichetta,in gioco,,compare 2 volte
@@ -126,21 +126,21 @@
 10-gioco-sette-e-mezzo#7a05f350,Sette e mezzo · partita,etichetta,Gioca il banco,,
 10-gioco-sette-e-mezzo#54d900c5,Sette e mezzo · partita,frase,poi tocca a te,,
 10-gioco-sette-e-mezzo#fde1ff1c,Sette e mezzo · partita,frase,tieni tu il banco: giochi per ultimo,,
-10-gioco-sette-e-mezzo#f9db43a8,Sette e mezzo · partita,domanda,Chiudi la partita per tutti?,,
+10-gioco-sette-e-mezzo#ef251486,Sette e mezzo · partita,domanda,Vuoi chiudere la partita per tutti?,,
 10-gioco-sette-e-mezzo#a3be8a9a,Sette e mezzo · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole | compare 2 volte
-10-gioco-sette-e-mezzo#08ccecb3,Sette e mezzo · partita,pulsante,Continua,,pulsante: al massimo 2 parole
+10-gioco-sette-e-mezzo#2d3e09d8,Sette e mezzo · partita,pulsante,Continua a giocare,,pulsante: al massimo 2 parole
 10-gioco-sette-e-mezzo#20d70749,Sette e mezzo · partita,etichetta,Prendi {1},,Lascia {1}: il programma ci mette un valore. {1} = chipsText(d)
 10-gioco-sette-e-mezzo#341090b3,Sette e mezzo · partita,etichetta,Dai {1},,Lascia {1}: il programma ci mette un valore. {1} = chipsText(-d)
 10-gioco-sette-e-mezzo#bcdc8352,Sette e mezzo · partita,frase,Il reale vale doppio,,
 10-gioco-sette-e-mezzo#4cd5624d,Sette e mezzo · partita,etichetta,Hai vinto,,compare 2 volte
-10-gioco-sette-e-mezzo#786cb7aa,Sette e mezzo · partita,frase,Pari con il banco,,
+10-gioco-sette-e-mezzo#95ab2e3b,Sette e mezzo · partita,frase,Parità con il banco,,
 10-gioco-sette-e-mezzo#09eec03f,Sette e mezzo · partita,etichetta,banco senza gettoni,,
 10-gioco-sette-e-mezzo#214ac837,Sette e mezzo · partita,etichetta,poi la classifica,,
 10-gioco-sette-e-mezzo#3daee671,Sette e mezzo · partita,frase,il banco passa a te,,
-10-gioco-sette-e-mezzo#e033f3b8,Sette e mezzo · partita,frase,tra poco la mano nuova,,
+10-gioco-sette-e-mezzo#48fd352f,Sette e mezzo · partita,frase,tra poco comincia la prossima mano,,
 10-gioco-sette-e-mezzo#9a404ccc,Sette e mezzo · partita,etichetta,Gettoni,,
 10-gioco-sette-e-mezzo#06c2857d,Sette e mezzo · partita,voce per lettore di schermo,Chiudi la partita,,"si sente, non si vede: parole intere, niente sigle"
-10-gioco-sette-e-mezzo#626e1d8c,Sette e mezzo · partita,titolo,Pari in testa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = names(st, r.winners) | titolo: al massimo 3 parole"
+10-gioco-sette-e-mezzo#214d8b29,Sette e mezzo · partita,titolo,Parità in testa: {1},,"Lascia {1}: il programma ci mette un valore. {1} = names(st, r.winners) | titolo: al massimo 3 parole"
 10-gioco-sette-e-mezzo#11acc8f7,Sette e mezzo · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, r.winners[0])) | titolo: al massimo 3 parole | compare 2 volte"
 10-gioco-sette-e-mezzo#d71616b5,Sette e mezzo · partita,etichetta,Dopo {1},,Lascia {1}: il programma ci mette un valore. {1} = r.hands === 1 ? 'una mano' : `${r.hands} mani`
 10-gioco-sette-e-mezzo#93c7131b,Sette e mezzo · partita,etichetta,una mano,,

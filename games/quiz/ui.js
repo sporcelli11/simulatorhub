@@ -75,13 +75,13 @@ function tempoHTML(st){
   const v = st.view, t = v.svela ? null : tempoTavolo(st), chiusa = v.giusta != null;
   const act = chiusa && mossa(st, 'avanti') ? 'avanti' : !chiusa && v.mia != null && mossa(st, 'chiudi') ? 'chiudi' : '';
   const n = v.svela ? v.resta : t ? t.resta : chiusa ? null : v.tempo || null;
-  const parola = act === 'chiudi' ? 'Chiudi' : act === 'avanti' ? 'Avanti' : chiusa ? dopo(st) : v.tempo ? '' : 'Senza fretta';
+  const parola = act === 'chiudi' ? 'Chiudi' : act === 'avanti' ? 'Avanti' : chiusa ? dopo(st) : v.tempo ? '' : 'Nessun limite di tempo';
   const poco = !chiusa && !v.svela && n != null && n <= POCO;
   const cls = `qz-tempo${chiusa ? ' qz-prossima' : ''}${act ? ' qz-tocca' : ''}${poco ? ' poco' : ''}${v.svela ? ' scaduto' : ''}`;
   const dati = t ? ` data-orologio="${t.fine}" data-poco="${chiusa ? 0 : POCO}"` : '';
   const dentro = `${icona(act === 'chiudi' ? 'chiudi' : act === 'avanti' ? 'avanti' : 'orologio')}${parola ? `<span class="qz-tempo-parola">${parola}</span>` : ''}${n != null ? `<span class="qz-tempo-n" data-orologio-n>${n}</span>` : ''}`;
   if (act) return `<button type="button" class="${cls}" data-act="${act}"${dati} aria-label="${act === 'chiudi' ? 'Chiudi la domanda' : `Avanti: ${dopo(st).toLowerCase()}`}">${dentro}</button>`;
-  return `<div class="${cls}"${dati} data-evita role="timer" aria-label="${chiusa ? dopo(st) : v.tempo ? 'Secondi per rispondere' : 'Senza fretta'}">${dentro}</div>`;
+  return `<div class="${cls}"${dati} data-evita role="timer" aria-label="${chiusa ? dopo(st) : v.tempo ? 'Secondi per rispondere' : 'Nessun limite di tempo'}">${dentro}</div>`;
 }
 
 /** Chi è in testa da solo con questa domanda e prima non lo era (null se non è cambiato niente, o all'ultima domanda). */
@@ -156,7 +156,7 @@ function postiHTML(st){
     return `<li class="qz-posto${v.risposto[p] ? ' qz-fatto' : ''}${io}" aria-label="${nome}: ${v.risposto[p] ? 'ha risposto' : 'non ha ancora risposto'}">${pedina(st, p)}<span class="qz-nome" aria-hidden="true">${esc(nomeDi(st, p))}</span><span class="qz-segno" aria-hidden="true">${v.risposto[p] ? icona('spunta') : ''}</span></li>`;
   }).join('');
   const quanti = hanno(v);
-  return `<ul class="qz-posti" aria-label="Hanno risposto ${quanti} di ${chiRisponde(v).length}">${righe}</ul>`;
+  return `<ul class="qz-posti" aria-label="Risposte: ${quanti} su ${chiRisponde(v).length}">${righe}</ul>`;
 }
 
 /**
@@ -273,7 +273,7 @@ export default {
       frase = `${mia == null ? svelaTesto(v) : 'Hai risposto'}${poi ? ` <small>${poi}</small>` : ''}`;
     } else if (!chiusa){
       if (scaduto && mia == null) frase = 'Tempo scaduto';
-      else if (mia != null) frase = `Hai risposto <small>Hanno risposto ${hanno(v)} di ${chiRisponde(v).length}</small>`;
+      else if (mia != null) frase = `Hai risposto <small>Risposte: ${hanno(v)} su ${chiRisponde(v).length}</small>`;
       else if (fuori) frase = `Spareggio tra ${nomiDi(st, v.spareggio.chi)} <small>Rispondi per gioco</small>`;
       else { frase = tuoTurno(); turno = true; }
     } else {
@@ -297,7 +297,7 @@ export default {
     const max = Math.max(...r.points);
     const sp = st.view?.spareggio;
     if (!max) return `<h2 class="fine-titolo">Nessuno ha fatto punti</h2>${classificaFine(st)}`;
-    const titolo = r.draw ? `Primi pari con ${puntiTesto(max)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nomeDi(st, r.winners[0]))}`;
+    const titolo = r.draw ? `Parità in testa con ${puntiTesto(max)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nomeDi(st, r.winners[0]))}`;
     const allo = sp && sp.vince != null && !r.draw ? '<p class="qz-fine-sotto">Allo spareggio</p>' : '';
     return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2>${allo}
       ${classificaFine(st)}`;

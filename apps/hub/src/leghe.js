@@ -33,9 +33,9 @@ export const CODICE_LEGA_RE = /^[A-HJ-NP-Z2-9]{6}$/;
 async function chiama(path, body = {}){
   let r;
   try { r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: guestKey(), ...body }) }); }
-  catch { throw new Error('Manca la rete: la lega non risponde.'); }
+  catch { throw new Error('Non c’è connessione: non riusciamo ad aprire la lega.'); }
   let data = null; try { data = await r.json(); } catch { /* */ }
-  if (!r.ok) throw Object.assign(new Error(data?.msg || (r.status === 404 ? 'Questa lega non c’è: controlla il codice.' : 'La lega non risponde: riprova tra poco.')), { code: data?.error || String(r.status), status: r.status });
+  if (!r.ok) throw Object.assign(new Error(data?.msg || (r.status === 404 ? 'Non abbiamo trovato questa lega. Controlla il codice.' : 'Non siamo riusciti ad aprire la lega. Riprova tra poco.')), { code: data?.error || String(r.status), status: r.status });
   return data;
 }
 
@@ -123,10 +123,10 @@ function chiusuraHTML(l, now = Date.now()){
 /** Il formato della gara, con la sua regola in una riga: «Scontri diretti: un calendario…». */
 const formulaHTML = (l) => `<p class="nota lega-formula"><b>${FORMULE[formulaDi(l)].nome}</b>: ${esc(FORMULE[formulaDi(l)].spiega.replace(/^./, (c) => c.toLowerCase()))}</p>`;
 /** «Iscrizioni chiuse» (l'etichetta di stato) e la conseguenza, che resta una frase. */
-const chiuseHTML = (cls = '') => `<p class="lega-chiusa${cls ? ` ${cls}` : ''}">${stato('iscrizioni-chiuse')}<span>Con il codice non entra nessuno.</span></p>`;
+const chiuseHTML = (cls = '') => `<p class="lega-chiusa${cls ? ` ${cls}` : ''}">${stato('iscrizioni-chiuse')}<span>Per ora non si può entrare con il codice.</span></p>`;
 /** I punti di lega di una persona in una partita, una forma sola (valutazione 9): «+3 punti», «0 punti»; oltre il limite
  *  del giorno lo «0» dice perché, accanto: «0 punti · oltre il limite del giorno». */
-const puntiLega = (r) => `<b>${r.punti > 0 ? '+' : ''}${r.punti}</b> ${r.punti === 1 ? 'punto' : 'punti'}${r.oltre ? '<small> · oltre il limite del giorno</small>' : ''}`;
+const puntiLega = (r) => `<b>${r.punti > 0 ? '+' : ''}${r.punti}</b> ${r.punti === 1 ? 'punto' : 'punti'}${r.oltre ? '<small> · oltre il limite giornaliero</small>' : ''}`;
 /** Il nome di chi ha giocato, con «tu» scritto per chi guarda (mai solo il colore o la sottolineatura). */
 const nomeTu = (r) => `${esc(r.nome)}${r.io ? ' <span class="persona-tu">tu</span>' : ''}`;
 
@@ -158,10 +158,10 @@ export const SPIEGA_LEGHE = Object.freeze([
   ] },
   { ico: 'gioca', titolo: 'Come funziona', frase: '', numeri: true, schede: [
     ['piu', 'Crea la lega', 'Scegli giochi, formato, inizio e fine.'],
-    ['condividi', 'Manda il codice', 'Gli amici entrano con un nome.'],
+    ['condividi', 'Invia il codice', 'Gli amici entrano con un nome.'],
     ['partita', 'Giocate per la lega', 'Chi apre il tavolo usa il suo account. A fine partita arrivano i punti.'],
   ] },
-  { ico: 'traguardo', titolo: 'Che cosa ci fai', frase: '', schede: [
+  { ico: 'traguardo', titolo: 'I formati', frase: '', schede: [
     ['podio', FORMULE.punti.nome, 'Vince chi fa più punti.'],
     ['scontro', FORMULE.scontri.nome, 'Ognuno gioca una volta contro tutti gli altri.'],
     ['tabellone', FORMULE.eliminazione.nome, 'Chi perde esce e si va avanti fino alla finale.'],
@@ -214,12 +214,12 @@ function legheHTML(){
   <main class="contenuto stretto">
     ${mie.length ? sezioneHTML('leghe-mie', 'Le tue leghe', `<ul class="leghe-elenco">${mie.map(voce).join('')}</ul>`, { nota: String(mie.length) })
       : `<a class="leghe-invito" href="#/leghe/come/1" data-nav><span class="leghe-invito-ico" aria-hidden="true">${ICON.coppa}</span><span class="leghe-invito-testo"><b>Una classifica solo vostra</b><span>Guarda come funziona</span></span>${ICON.avanti}</a>`}
-    ${sezioneHTML('leghe-entra', 'Hai il codice?', moduloCodice('Codice della lega'))}
+    ${sezioneHTML('leghe-entra', 'Hai un codice?', moduloCodice('Codice della lega'))}
     ${sezioneHTML('leghe-desco', `Lega Desco${puntoInfo(LEGA_PUBBLICA, { di: 'Lega Desco' })}`, '', { nota: stato('in-arrivo'), classe: 'lega-pubblica' })}
     ${sezioneHTML('leghe-regole', 'Le regole', `<details class="leghe-come dettagli"><summary>Leggi le 4 regole</summary>
       <ul class="regole-lega">
         <li>Una partita conta per la lega solo se giocano almeno due persone della lega, una contro l’altra. Gli ospiti e il computer possono sedersi al tavolo, ma non prendono punti.</li>
-        <li>In un giorno ognuno prende punti per ${LEGA_LIMITI.alGiorno} partite al massimo. Le altre valgono 0 punti.</li>
+        <li>Ogni giocatore prende punti in ${LEGA_LIMITI.alGiorno} partite al giorno al massimo. Le altre valgono 0 punti.</li>
         <li>Chi organizza può annullare una partita o togliere un giocatore. Ogni intervento resta scritto nella lega.</li>
         <li>Si gioca per il piacere di giocare: contano solo la classifica e l’albo d’oro.</li>
       </ul></details>`)}
@@ -268,12 +268,12 @@ function dateHTML({ inizio, fine, now = Date.now(), sempre = null }){
  *  La frase intera (FORMULE, FORMATI: spiega) resta dietro la «i» della tessera. */
 export const SEGNI_FORMULA = Object.freeze({
   punti: { ico: 'podio', segni: ['Somma i punti'] },
-  scontri: { ico: 'scontro', segni: ['Vinci +3', 'Pari +1'] },
+  scontri: { ico: 'scontro', segni: ['Vittoria +3', 'Pareggio +1'] },
   eliminazione: { ico: 'tabellone', segni: ['Chi perde esce'] },
-  arena: { ico: 'lampo', segni: ['Vinci +2', 'Pari +1'] },
+  arena: { ico: 'lampo', segni: ['Vittoria +2', 'Pareggio +1'] },
 });
 export const SEGNI_FORMATO = Object.freeze({
-  vittorie: { ico: 'coppa', segni: ['Vinci +3', 'Pari +1', 'Altri 0'] },
+  vittorie: { ico: 'coppa', segni: ['Vittoria +3', 'Pareggio +1', 'Gli altri 0'] },
   posizione: { ico: 'podio', segni: ['Ultimo +1', 'Ogni posto +1'] },
 });
 /** Una scelta come tessera: disegno, nome, etichette con i numeri, la «i» con la frase intera. */
@@ -331,7 +331,7 @@ export function aggiornaModulo(f){
 }
 
 // ---------- #/lega/<CODICE> ----------
-function caricaHTML(code, testo = 'Apro la lega…'){
+function caricaHTML(code, testo = 'Stiamo aprendo la lega…'){
   return `<div class="pagina lega">${testa('Lega', '#/leghe', dato(codice(code, { di: 'della lega' })))}<main class="contenuto stretto"><p class="lega-attesa" role="status">${testo}</p></main></div>`;
 }
 function erroreHTML(code, e){
@@ -453,7 +453,7 @@ function partiteHTML(l){
   const voce = (p) => `<li class="${p.annullata ? 'annullata' : ''}" data-k="p${p.id}">
     <span class="lp-testa">${cartaGioco(gameInfo(p.gioco))}<b>${esc(nomeGioco(p.gioco))}</b>${dato(quandoDato(p.at))}${p.annullata ? stato('annullata', { voce: 'Partita annullata' }) : p.rigioca ? stato('pari', { voce: 'Finita pari: si rigioca' }) : ''}</span>
     <span class="lp-righe">${p.righe.map((r) => `<span class="${r.io ? 'io' : ''}">${nomeTu(r)} ${formulaDi(l) === 'eliminazione' ? (p.rigioca ? '' : `<b>${r.esito === 'vinta' ? 'passa' : 'esce'}</b>`) : puntiLega(r)}</span>`).join('')}${p.altri ? `<small class="lp-altri">${ICON.ospite}<span>e ${p.altri === 1 ? 'un altro giocatore' : `altri ${p.altri}`} fuori lega</span></small>` : ''}</span>
-    ${admin && p.corrente ? `<button class="btn testo" type="button" data-act="lega-annulla" data-id="${esc(p.id)}">${p.annullata ? 'Rimetti' : 'Annulla'}</button>` : ''}</li>`;
+    ${admin && p.corrente ? `<button class="btn testo" type="button" data-act="lega-annulla" data-id="${esc(p.id)}">${p.annullata ? 'Ripristina' : 'Annulla'}</button>` : ''}</li>`;
   return `<section class="lega-sezione" aria-labelledby="lp-t"><h2 id="lp-t">Ultime partite</h2><ul class="partite-lega">${l.partite.slice(0, 12).map(voce).join('')}</ul></section>`;
 }
 function alboHTML(l){
@@ -469,12 +469,12 @@ function invitoHTML(l){
   if (!l.aperta) return chiuseHTML('nota');
   return `<section class="lega-sezione lega-invito" aria-labelledby="inv-t"><h2 id="inv-t">Invita${puntoInfo('Chi ha il codice entra con un nome, senza account.', { di: 'Invita' })}</h2>
     <div class="invito-riga"><p class="codice-grande" aria-hidden="true">${l.code}</p>${soloVoce(`Codice della lega: ${[...l.code].join(' ')}`)}<div class="qr-lega" aria-hidden="true">${qrSvg(linkLega(l.code))}</div></div>
-    <button class="bt vetro" type="button" data-act="lega-condividi" data-code="${l.code}">${ICON.condividi}<span>Manda il link</span></button></section>`;
+    <button class="bt vetro" type="button" data-act="lega-condividi" data-code="${l.code}">${ICON.condividi}<span>Invia il link</span></button></section>`;
 }
 // Una frase per ogni «cosa» che il server scrive nello storico (packages/leghe/src/privata.js, nota()).
 const STORICO = { crea: 'ha creato la lega', entra: 'entra nella lega', rientra: 'rientra nella lega', esce: 'esce dalla lega', togli: 'ha tolto', riammetti: 'ha riammesso',
   passa: 'ha passato l’organizzazione a', apri: 'ha aperto le iscrizioni', chiudi: 'ha chiuso le iscrizioni', annulla: 'ha annullato una partita:',
-  ripristina: 'ha rimesso una partita:', riparte: 'ha fatto ripartire la lega:', nome: 'ha cambiato nome: prima era',
+  ripristina: 'ha ripristinato una partita:', riparte: 'ha fatto ripartire la lega:', nome: 'ha cambiato nome: prima era',
   interrompe: 'ha interrotto una partita:', prepara: 'ha preparato' };
 /** Una riga di «Che cosa è successo»: resta una frase (chi, col nome di adesso, che cosa, il dettaglio), con l'icona
  *  della categoria e l'ora piccola (eventoHTML di dati.js). Per annulla, ripristina e interrompe il server scrive
@@ -590,26 +590,26 @@ export function azioneLeghe(act, el, c){
     case 'lega-annulla': agisci(code, { azione: 'annulla', partita: el.dataset.id }); return true;
     case 'lega-riammetti': agisci(code, { azione: 'riammetti', id: el.dataset.id }); return true;
     case 'lega-togli':
-      chiediConferma({ titolo: `Togli ${el.dataset.nome}?`, testo: 'Esce dalla classifica e da solo non può rientrare. Puoi riammetterlo tu, se c’è posto e il suo nome è ancora libero.', si: 'Togli', no: 'Annulla',
+      chiediConferma({ titolo: `Vuoi togliere ${el.dataset.nome} dalla lega?`, testo: 'Uscirà dalla classifica e non potrà rientrare da solo. Potrai riammetterlo tu, se c’è posto e il suo nome è ancora libero.', si: 'Togli', no: 'Annulla',
         onSi: () => agisci(code, { azione: 'togli', id: el.dataset.id }) });
       return true;
     case 'lega-passa':
-      chiediConferma({ titolo: `Passi la lega a ${el.dataset.nome}?`, testo: 'Chi organizza può annullare le partite, togliere i giocatori e chiudere le iscrizioni. Tu resti in classifica.', si: 'Passa il ruolo', no: 'Annulla',
+      chiediConferma({ titolo: `Vuoi passare la lega a ${el.dataset.nome}?`, testo: 'Chi organizza può annullare le partite, togliere i giocatori e chiudere le iscrizioni. Tu resti in classifica.', si: 'Passa il ruolo', no: 'Annulla',
         onSi: () => agisci(code, { azione: 'passa', id: el.dataset.id }) });
       return true;
     case 'lega-riparti': agisci(code, { azione: 'riparti' }); return true;
     case 'lega-prepara': {
       const f = formulaDi(cache.get(code)?.lega), cosa = f === 'scontri' ? 'il calendario' : 'il tabellone';
-      chiediConferma({ titolo: `Prepari ${cosa}?`, testo: `Entrano tutti quelli che ci sono adesso. Poi le iscrizioni si chiudono e non entra più nessuno.`, si: 'Prepara', no: 'Aspetta',
+      chiediConferma({ titolo: `Vuoi preparare ${cosa}?`, testo: `Parteciperanno tutti quelli che sono nella lega adesso. Poi le iscrizioni si chiuderanno e non potrà entrare più nessuno.`, si: 'Prepara', no: 'Annulla',
         onSi: () => agisci(code, { azione: 'prepara' }) });
       return true;
     }
     case 'lega-esci':
-      chiediConferma({ titolo: 'Esci dalla lega?', testo: testoEsci(cache.get(code)?.lega), si: 'Esci', no: 'Resta',
+      chiediConferma({ titolo: 'Vuoi uscire dalla lega?', testo: testoEsci(cache.get(code)?.lega), si: 'Esci', no: 'Resta',
         onSi: () => agisci(code, { azione: 'esci' }).then((d) => { if (d) { dimentica(code); c.go('#/leghe'); } }) });
       return true;
     case 'lega-elimina':
-      chiediConferma({ titolo: 'Elimini la lega?', testo: 'La classifica, le partite e l’albo d’oro si cancellano per tutti. Non si torna indietro.', si: 'Elimina', no: 'Annulla',
+      chiediConferma({ titolo: 'Vuoi eliminare la lega?', testo: 'La classifica, le partite e l’albo d’oro si cancelleranno per tutti. Non potrai recuperarli.', si: 'Elimina', no: 'Annulla',
         onSi: () => agisci(code, { azione: 'elimina' }).then((d) => { if (d?.eliminata) c.go('#/leghe'); }) });
       return true;
     case 'lega-tavolo': apriFoglioLega(c); return true;
@@ -630,11 +630,11 @@ export function azioneLeghe(act, el, c){
  * aperta la classifica riparte da zero ogni mese).
  */
 export function testoEsci(l){
-  const via = 'Sparisci dalla classifica.';
+  const via = 'Non sarai più in classifica.';
   if (!l) return via;
-  if (l.stato !== 'in-corso') return `${via} La lega è finita: con il codice rientri solo se riparte.`;
-  if (!l.aperta) return `${via} Le iscrizioni sono chiuse: con il codice rientri solo se riaprono.`;
-  if (l.durata === 'sempre') return `${via} Puoi rientrare con il codice finché le iscrizioni sono aperte. I tuoi punti li ritrovi fino alla fine del mese.`;
+  if (l.stato !== 'in-corso') return `${via} La lega è finita: potrai rientrare con il codice solo se riparte.`;
+  if (!l.aperta) return `${via} Le iscrizioni sono chiuse: potrai rientrare con il codice solo se riaprono.`;
+  if (l.durata === 'sempre') return `${via} Potrai rientrare con il codice finché le iscrizioni sono aperte e ritroverai i tuoi punti fino alla fine del mese.`;
   return `${via} Puoi rientrare con il codice e ritrovare i tuoi punti finché la lega è in corso e le iscrizioni sono aperte.`;
 }
 
@@ -653,7 +653,7 @@ export function moduloLeghe(f, err, c){
   if (tipo === 'lega-codice'){
     const code = f.elements.code.value.trim().toUpperCase();
     if (CODICE_LEGA_RE.test(code)){ cache.delete(code); c.go(`#/lega/${code}`); return true; }
-    if (/[OI01]/.test(code)) err('Nei codici delle leghe non ci sono O, I, 0 e 1.');
+    if (/[OI01]/.test(code)) err('Nei codici delle leghe non ci sono le lettere O e I né i numeri 0 e 1.');
     else err('Il codice della lega ha sei caratteri, come AB23CD.');
     return true;
   }

@@ -35,12 +35,12 @@ export const collegaTv = (send, codice) => send({ t: 'collega-tv', schermo: Stri
 /** I codici degli errori dell'abbinamento (services/table/src/table.js, «collega-tv»), con le parole da dire se il
  *  server non manda le sue. */
 export const ERRORI_COLLEGA = Object.freeze({
-  'capotavola': 'Solo chi ha aperto il tavolo collega la TV.',
-  'tv-codice': 'Il codice è sbagliato o è scaduto. Guarda quello che mostra la TV adesso.',
-  'tv-assente': 'La TV non è più collegata. Apri di nuovo Desco sulla TV e scrivi qui il codice nuovo.',
+  'capotavola': 'Solo chi ha aperto il tavolo può collegare la TV.',
+  'tv-codice': 'Il codice è sbagliato o è scaduto. Controlla quello che la TV mostra ora.',
+  'tv-assente': 'La TV non è più collegata. Apri di nuovo Desco sulla TV e scrivi qui il nuovo codice.',
   'tv-non-risponde': 'La TV non risponde. Riprova tra poco.',
   'tv-tentativi': 'Troppi codici sbagliati. Sulla TV scrivi il codice del tavolo.',
-  'tv-online': 'Qui la TV si collega con il codice del tavolo.',
+  'tv-online': 'In questo caso la TV si collega con il codice del tavolo.',
 });
 export const CODICI_COLLEGA = new Set(Object.keys(ERRORI_COLLEGA));
 /** Il testo di un errore del tavolo dopo «collega-tv»: le parole del server (sono fatte per essere mostrate), altrimenti
@@ -84,7 +84,7 @@ async function nuovoCodice(){
   const codice = String(d?.codice || '').toUpperCase();
   if (!r || !r.ok || !CODICE_TV_RE.test(codice)){
     s.codice = '';
-    s.errore = r?.status === 429 ? 'Troppi codici di fila. Riprovo tra un minuto.' : 'Il codice non arriva. Riprovo tra poco.';
+    s.errore = r?.status === 429 ? 'Hai chiesto troppi codici di fila. Riproveremo tra un minuto.' : 'Non siamo riusciti a ottenere il codice. Riproveremo tra poco.';
     deps.ridisegna();
     return dopo(r?.status === 429 ? 60_000 : 10_000, nuovoCodice);
   }
@@ -134,7 +134,7 @@ export const _abbina = () => ({ ...s });
 export function abbinaHTML(){
   const c = s.codice;
   const codice = c ? `<p class="tv-codice tv-codice-abbina" aria-hidden="true">${c}</p>${soloVoce(`Codice della TV: ${c.split('').join(' ')}`)}`
-    : `<p class="tv-codice tv-codice-abbina attesa" aria-hidden="true">····</p>${soloVoce('Il codice arriva tra un momento.')}`;
+    : `<p class="tv-codice tv-codice-abbina attesa" aria-hidden="true">····</p>${soloVoce('Tra un momento vedrai il codice.')}`;
   return `<div class="tv tv-salotto tv-abbina">
       <div class="tv-invito">
         <p class="marchio">${LOGO}Desco</p>

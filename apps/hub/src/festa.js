@@ -39,7 +39,8 @@ export function adattaFine(radice){
   const el = radice.querySelector('.tv-fine:not(.fascia) .fine');
   if (!el) return 1;
   el.style.maxHeight = 'none'; el.style.zoom = ''; el.classList.remove('largo');
-  if (quantoEntra(el.scrollHeight, innerHeight) < 1) el.classList.add('largo');
+  globalThis.descoAdesso?.();   // le TV del 2021: gli spazi si rimettono prima di misurare
+  if (quantoEntra(el.scrollHeight, innerHeight) < 1){ el.classList.add('largo'); globalThis.descoAdesso?.(); }
   let k = quantoEntra(el.scrollHeight, innerHeight);
   if (k === 1) k = quantoCresce(el.offsetWidth, el.scrollHeight, innerWidth, innerHeight);
   if (Math.abs(k - 1) > .01) el.style.zoom = k.toFixed(3);

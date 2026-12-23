@@ -34,9 +34,9 @@
 10-gioco-asino#6fc7a64c,Asino · penitenze,frase,dice che tempo fa al Polo Nord,,
 10-gioco-asino#16689f63,Asino · penitenze,frase,di’ che tempo fa al Polo Nord,,
 10-gioco-asino#3c3bbd72,Asino · regole del motore,etichetta,a caso,,
-10-gioco-asino#46ab76ac,Asino · regole del motore,errore,La penitenza la scelgono i salvi.,,
+10-gioco-asino#e1be75e7,Asino · regole del motore,errore,La penitenza la sceglie chi si è salvato.,,
 10-gioco-asino#35a79b2a,Asino · regole del motore,errore,Hai già scelto.,,
-10-gioco-asino#f0f67ee9,Asino · regole del motore,errore,Questa penitenza non c’è.,,
+10-gioco-asino#11020986,Asino · regole del motore,errore,Questa penitenza non è tra quelle proposte.,,
 10-gioco-asino#3f30724e,Asino · regole del motore,nome,Asino,,compare 3 volte
 10-gioco-asino#cee9b3ce,Asino · scelte prima del via,opzione (domanda),La carta dell’asino,,domanda breve | compare 2 volte
 10-gioco-asino#9e4d3743,Asino · scelte prima del via,opzione (scelta),Una a caso,,
@@ -46,8 +46,8 @@
 10-gioco-asino#b13bce99,Asino · scelte prima del via,opzione (spiegazione),"Con «Una a caso» nessuno sa qual è l’asino. Il fante di spade è la «vecia» del Veneto, il tre di bastoni è il «gatto mammone», il cavallo è il «ciuccio».",,
 10-gioco-asino#10cceafa,Asino · scelte prima del via,opzione (domanda),La penitenza,,domanda breve
 10-gioco-asino#816c52fd,Asino · scelte prima del via,opzione (scelta),No,,
-10-gioco-asino#17b7ff51,Asino · scelte prima del via,opzione (scelta),La scelgono i salvi,,
-10-gioco-asino#5e691942,Asino · scelte prima del via,opzione (spiegazione),"Con «La scelgono i salvi», a fine partita chi si è salvato vota una di tre penitenze per l’asino.",,
+10-gioco-asino#4ab53f7b,Asino · scelte prima del via,opzione (scelta),La sceglie chi si è salvato,,
+10-gioco-asino#bc3bfa73,Asino · scelte prima del via,opzione (spiegazione),"Con «La sceglie chi si è salvato», a fine partita chi si è salvato vota una penitenza per l’asino, scegliendola fra tre.",,
 10-gioco-asino#bf11ee03,Asino · regole del motore,etichetta,penitenza,,
 10-gioco-asino#c1c2b9f9,Asino · regole del motore,errore,La partita è finita.,,
 10-gioco-asino#a4018cde,Asino · regole del motore,errore,Non è il tuo turno.,,
@@ -78,9 +78,9 @@
 10-gioco-asino#e52acd2d,Asino · partita,etichetta,1 voto,,
 10-gioco-asino#b0903fea,Asino · partita,etichetta,{1} voti,,Lascia {1}: il programma ci mette un valore. {1} = p.conti[k]
 10-gioco-asino#f620ac56,Asino · partita,domanda,Che cosa fa {1}?,,"Lascia {1}: il programma ci mette un valore. {1} = nome(st, a)"
-10-gioco-asino#373a866d,Asino · partita,voce per lettore di schermo,Hanno scelto {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.votato.filter(Boolean).length · {2} = v.safe.length | si sente, non si vede: parole intere, niente sigle"
+10-gioco-asino#450508c9,Asino · partita,voce per lettore di schermo,Scelte fatte: {1} su {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.votato.filter(Boolean).length · {2} = v.safe.length | si sente, non si vede: parole intere, niente sigle"
 10-gioco-asino#f57795b7,Asino · partita,frase,Resta una carta…,,compare 2 volte
-10-gioco-asino#a9b7368d,Asino · partita,frase,I salvi scelgono la penitenza,,
+10-gioco-asino#dea946f4,Asino · partita,frase,Chi si è salvato sceglie la penitenza,,
 10-gioco-asino#b714fef1,Asino · partita,etichetta,{1} <small>pesca da {2}</small>,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = tocca(st, v.turn) · {2} = nome(st, v.from) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-asino#8d6d9f0b,Asino · partita,etichetta,l’asino è il {1},,Lascia {1}: il programma ci mette un valore. {1} = cardName(v.fissa)
 10-gioco-asino#20c40725,Asino · partita,frase,l’asino è un cavallo,,
@@ -89,7 +89,7 @@
 10-gioco-asino#506b8d73,Asino · partita,etichetta,in mano,,compare 2 volte
 10-gioco-asino#7ec3d50c,Asino · partita,frase,resta con la carta spaiata: è l’asino,,
 10-gioco-asino#d569ac8d,Asino · partita,etichetta,Salvo,,compare 2 volte
-10-gioco-asino#ff796f6e,Asino · partita,etichetta,I salvi scelgono,,
+10-gioco-asino#e93483e5,Asino · partita,frase,Sceglie chi si è salvato,,
 10-gioco-asino#9fac0ced,Asino · partita,etichetta,Sei l’asino,,compare 2 volte
 10-gioco-asino#2c855caa,Asino · partita,etichetta,Scegli,,
 10-gioco-asino#ea1537a6,Asino · partita,etichetta,Hai scelto,,

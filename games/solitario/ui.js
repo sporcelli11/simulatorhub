@@ -116,12 +116,12 @@ export default {
 
   hand(st, sel){
     if (sel === CHIUDI){
-      return `${momento('Chiudi la partita senza finirla?')}${azioni([
-        `<button class="btn" type="button" data-act="chiudi-no">Continua</button>`,
+      return `${momento('Vuoi chiudere la partita senza finirla?')}${azioni([
+        `<button class="btn" type="button" data-act="chiudi-no">Continua a giocare</button>`,
         `<button class="btn chiaro" type="button" data-act="chiudi-si">Chiudi</button>`])}`;
     }
     const alzata = typeof sel === 'string' && mosseDa(st, sel).length > 0;
-    return `${momento(alzata ? 'Tocca dove va' : 'Tocca a te', { turno: true, nastro: !alzata })}${azioni([
+    return `${momento(alzata ? 'Tocca la pila di arrivo' : 'Tocca a te', { turno: true, nastro: !alzata })}${azioni([
       `<button class="btn chiaro" type="button" data-act="chiudi">Chiudi la partita</button>`])}`;
   },
 
@@ -155,7 +155,7 @@ export default {
 
   result(st){
     const r = st.status.result, n = r.points[0];
-    const titolo = r.riuscito ? "Solitario riuscito" : "Non è riuscito";
+    const titolo = r.riuscito ? "Solitario riuscito" : "Solitario non riuscito";
     // perché non è riuscito: chiusa da chi giocava, oppure finite le mosse (la partita si chiude da sola)
     const perche = r.riuscito ? '' : st.view?.chiusa
       ? (st.me?.seat === 0 ? 'Hai chiuso la partita' : `${esc(nomeDi(st, 0))} ha chiuso la partita`) : 'Non ci sono più mosse';

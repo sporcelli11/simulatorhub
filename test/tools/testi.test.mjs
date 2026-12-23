@@ -210,7 +210,7 @@ test('applica: una modifica cambia solo quella stringa, e il file resta JavaScri
     const righe = leggiCsv(fs.readFileSync(path.join(dir, 'testi/01-inizio-e-menu.csv'), 'utf8'));
     assert.ok(!righe.some((x) => x.testo === 'Il tuo tavolo da gioco.'));
     // e con un testo normale la riga nuova ha «testo» aggiornato e «nuovo» vuota
-    const g2 = [...estrai(dir).gruppi.values()].find((x) => x.testo === 'Hai un codice?');
+    const g2 = [...estrai(dir).gruppi.values()].find((x) => x.sezione === '01-inizio-e-menu' && x.testo === 'Hai un codice?');
     applica({ radice: dir, files: [csv(dir, [conNuovo(g2, 'Hai già un codice?')])] });
     const dopo = leggiCsv(fs.readFileSync(path.join(dir, 'testi/01-inizio-e-menu.csv'), 'utf8'));
     assert.equal(dopo.find((x) => x.testo === 'Hai già un codice?').nuovo, '');

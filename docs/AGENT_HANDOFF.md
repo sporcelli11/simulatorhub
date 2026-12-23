@@ -3391,6 +3391,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. Termini: con il sì
   di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
   chi ha un account li riaccetta.
+<<<<<<< HEAD
 - Immagini dei profili social (23/12, ramo claude/project-thread-afzvbn). Sergio ha bocciato la copertina Facebook del 20/12
   («da rifare in base alla identity di oggi, soprattutto a tema natalizio») e poi ha chiesto immagini nuove per tutti i social.
   Tre stili completi (slitta, panettone, Tombola) in `/mnt/project-files/social/natale-23-12/`, strumenti in
@@ -3430,3 +3431,49 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   B0 aspettano la sua prova di account e QR su una TV vera. LEG li ha letti: quattro correzioni fatte. `hub-giochi.mjs` con `FILM` accende la voce sulla TV, così
   «Premi OK per sentire la voce» non copre la testata. Piano §13, strumenti in `tools/campagna/nativo/LEGGIMI.md`. L'app non cambia, quindi le prove non sono state
   rilanciate. **Non verificato**: come si vedono su un telefono vero, dentro Instagram. Niente è pubblicato.
+=======
+- Passo 170 (23/12 sera, ramo claude/project-thread-ghq669, **pubblicato con il sì di Sergio**, 7e0f08a). **TV in attesa: codice
+  e QR sempre interi, da 1 a 30 persone.** L'elenco di chi è seduto allungava la griglia: da 16 persone il QR era tagliato,
+  da 23 fuori dallo schermo (già da 6-8 usciva la striscia in basso). Ora il QR ha una larghezza fissa (21,5vw) e la prima riga
+  non cresce con l'elenco; oltre 5 persone (`FOLLA` in `tv-salotto.js`) l'elenco passa sotto, su 3, 4 o 5 colonne, con i
+  nomi ad almeno 30 px a 1920. Il codice con lettere larghe si stringe un po' (`misuraCodice`). Con tanta gente «Premi OK
+  per sentire la voce» copriva il bordo del QR: ora è più piccolo e il QR gli lascia il posto. Prova nuova:
+  `npm run e2e:attesa-tv` (1024×768, 1280×720, 1280×800, 1366×768, 1600×900, 1920×1080, 4K; il QR si legge con jsQR). Verde in
+  Chromium 159 e 94; in Chromium 76 controllati 4 casi. `npm test` 2250 verdi. Non provato su una TV vera.
+  Nel browser verdi anche `hub-tavolo`, `hub-rete`, `hub-trasmissione`, `hub-voce`; `hub-sostituto` è rossa, e lo è già sul
+  ramo pubblicato (messaggio in bacheca).
+  Trovato e non corretto: in Chromium 76 (Samsung del 2021) tutti i testi della TV sono piccoli (messaggio in bacheca).
+- Passo 171 (23/12 sera, ramo claude/project-thread-eydh2o, **pubblicato la sera del 23/12** con il suo sì). **Revisione di tutti i
+  testi italiani** (G36). Sergio: i testi non sembrano scritti da un madrelingua. Letti 8.598 testi, 804 correzioni proposte e
+  approvate da lui («Tutte le 804»), applicate in app, giochi, server, email, console, app Android e TV Samsung. La causa erano le
+  regole della skill `scrittura-desco` (vietavano «successivo», «precedente», il futuro): ora in testa ci sono dodici regole
+  nuove. Report, tabella e schermate: cartella del progetto `testi-italiano/`. Cambiati nelle prove rispetto alla tabella:
+  i traguardi sono «raggiunti» e non «sbloccati» (`test/hub/muri.test.mjs` tiene «sblocca» per le cose a pagamento),
+  «Per ora non si può entrare con il codice» (chi organizza può ancora riammettere), «lecca lecca» resta com'era. Trovato
+  dalle prove: il livello «Bravo» si leggeva ancora sulla TV e nel lettore di schermo (`dati.js`, `salotto.js`). Errore vero
+  corretto: nel Traversone chi fa la sola leggeva «suo punteggio» invece di «tuo». Termini e privacy non toccati: 15 frasi
+  segnalate, cambiarle fa riaccettare i termini. Battute di Leo non toccate. App Android: 5 file di
+  `apps/android` tenuti fuori, perché un push che li tocca pubblica da solo una nuova versione dell'app; la modifica è pronta
+  in `testi-italiano/app-android-testi.patch` (cartella del progetto) e aspetta il sì di Sergio. Non provato su telefoni e TV veri. A fine partita «Un’altra partita» è più lunga di «Ancora una»: i due
+  pulsanti si dividono lo spazio secondo le parole e sotto i 376 px il primo perde l'icona (`partita.css`, `.tel-fine-piede`).
+  Schermate dell'Inizio e della guida rifatte (`foto-racconto.mjs`: ora tocca la TV, altrimenti nella foto resta «Premi OK
+  per sentire la voce»). Prove nel browser rosse **anche sulla versione pubblicata**, quindi non di questo lavoro e da
+  sistemare: `hub-sostituto.mjs` (aspetta 60 s un posto che dal 23/12 si libera dopo un minuto dalla chiusura della pagina)
+  e `hub-account-vero.mjs` dal percorso 7 (cerca nell'Inizio il pulsante «Usa questo schermo come TV», che non c'è più); `hub-partita.mjs B-8`
+  sul Burraco (carte del tavolo da 46 px invece di 56).
+- Passo 172 (23/12 notte, ramo claude/project-thread-ghq669, **pubblicato con il sì di Sergio**, bfbffad; controllato su
+  desco.games con Chromium 76: pagina del codice e scheda della Tombola). **TV del 2021: le
+  scritte sono grandi come sulle altre TV.** Le Samsung del 2021 (Tizen 6, Chromium 76) non conoscono `min()`, `max()` e
+  `clamp()` nel CSS (Chromium 79): la radice della TV restava a 16 px invece di 30 e tutte le scritte erano circa la metà.
+  `apps/public/browser-misure.js` (nuovo, si carica solo dove servono: gli altri browser non lo scaricano) rilegge i fogli di
+  stile e scrive i numeri già calcolati; dove la misura cambia da elemento a elemento (`var(--cw)`, `em`) ogni elemento riceve
+  il suo `--mis-N`. In `browser-aggiunte.js`: `animate` con i fotogrammi a metà (prima dava un errore e il cartello
+  «Smazzata 1 · Comincia Anna» restava fermo sul tavolo), lo spazio dei flex che spariva a ogni ridisegno, quello prima delle
+  scritte sciolte, dei numeri `::before`, dentro `display: contents` e nelle file che vanno a capo. `descoAdesso()` rimette
+  misure e spazi prima che la pagina si misuri (`paint` in `main.js`, `adattaFine` in `festa.js`): senza, con le misure giuste il
+  foglio della fine cresceva oltre lo schermo. Prova: `TV_VECCHIA=<chrome 76> FILM=6 MOVES=12 node tools/e2e/hub-giochi.mjs <id>` apre la stessa partita sulle due TV e confronta
+  scritte e posizioni (`tools/e2e/lib/tv-vecchia.mjs`; `TV_VECCHIA_PRIMA=<dist>` aggiunge la versione di prima). Tutti i 28 giochi: zero scritte
+  di grandezza diversa; anche la pagina del codice, il tavolo vuoto, la scheda del gioco e la fine (Sette e mezzo). Con Chromium 79
+  (LG 2021) uguali Briscola, Diecimila e Sette e mezzo. `npm test` 2254 verdi, zero rosse. Non provato su una TV vera; restano piccole differenze di
+  larghezza perché in Chromium 76 il carattere è un altro (`carattere-semplice`).
+>>>>>>> origin/claude/vibrant-cerf-nvguw5

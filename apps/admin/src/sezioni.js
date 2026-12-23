@@ -81,7 +81,7 @@ const PERCHE_SPENTI = {
 };
 const NOMI_FONTI = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', youtube: 'YouTube', whatsapp: 'WhatsApp', telegram: 'Telegram',
   google: 'Google', qr: 'QR', email: 'Email', altro: 'Altro', invito: 'Invito a un tavolo', diretto: 'Diretto (senza link)' };
-const NOMI_DISPOSITIVI = { telefono: 'Telefono', tablet: 'Tablet', computer: 'Computer', tv: 'TV', 'non noto': 'Non noto' };
+const NOMI_DISPOSITIVI = { telefono: 'Telefono', tablet: 'Tablet', computer: 'Computer', tv: 'TV', 'non noto': 'Non rilevato' };
 const NOMI_MODI = { 'da-soli': 'da solo', tv: 'con la TV', telefoni: 'solo telefoni', amici: 'amici', computer: 'contro il computer' };
 const percento = (a, b) => (b > 0 ? `${Math.round((100 * a) / b)}%` : '–');
 
@@ -90,7 +90,7 @@ function confronto(ora, prima){
   if (prima == null) return null;
   if (!prima) return el('span.confronto', {}, ora ? 'prima: 0' : 'uguale');
   const d = Math.round(((ora - prima) / prima) * 100);
-  return el(`span.confronto.${d > 0 ? 'su' : d < 0 ? 'giu' : 'pari'}`, { title: `Periodo prima: ${numero(prima)}` }, d === 0 ? 'uguale' : `${d > 0 ? '+' : ''}${d}% sul periodo prima`);
+  return el(`span.confronto.${d > 0 ? 'su' : d < 0 ? 'giu' : 'pari'}`, { title: `Periodo precedente: ${numero(prima)}` }, d === 0 ? 'uguale' : `${d > 0 ? '+' : ''}${d}% rispetto al periodo precedente`);
 }
 const tesseraC = (titolo, valore, prima, righe = []) => {
   const t = tessera(titolo, valore, righe);
@@ -159,7 +159,7 @@ async function statistiche(){
       parti.push(el('div.tessere', {},
         tesseraC('Visite', c.totali.visita, c.precedenti.visita, [['arrivate con un invito', c.arrivi.filter((a) => a.arrivo === 'invito').reduce((s, a) => s + a.visite, 0)]]),
         tesseraC('Tavoli aperti', c.totali.tavolo, c.precedenti.tavolo, [['tavoli per 100 visite', c.totali.visita ? Math.round((100 * c.totali.tavolo) / c.totali.visita) : null]]),
-        tesseraC('Partite cominciate', c.totali.partita, c.precedenti.partita, [['finite', c.totali.fine], ['abbandonate', abbandonate], ['abbandonate nel periodo prima', abbPrima]]),
+        tesseraC('Partite cominciate', c.totali.partita, c.precedenti.partita, [['finite', c.totali.fine], ['abbandonate', abbandonate], ['abbandonate nel periodo precedente', abbPrima]]),
         tesseraC('Registrazioni', c.totali.registrazione, c.precedenti.registrazione, [['email confermate', c.totali.conferma]])));
       parti.push(el('section.riquadro', {}, el('h2', {}, 'Giorno per giorno'),
         linee(c.giorni.map((g) => g.giorno), [
@@ -173,7 +173,7 @@ async function statistiche(){
           barreSemplici(c.fonti.map((f) => ({ nome: NOMI_FONTI[f.fonte] || f.fonte, valore: f.visite })), 'Nessuna visita nel periodo.')),
         el('section.riquadro', {}, el('h2', {}, 'Dispositivi'),
           barreSemplici(c.dispositivi.filter((x) => x.visite > 0).map((x) => ({ nome: NOMI_DISPOSITIVI[x.dispositivo] || x.dispositivo, valore: x.visite })), 'Ancora nessuna visita con il dispositivo.'),
-          el('p.nota', {}, 'Dal tipo di browser, senza salvarlo. Le visite contate prima del 20/12 sono «Non noto».'))));
+          el('p.nota', {}, 'Dal tipo di browser, senza salvarlo. Le visite contate prima del 20/12 sono «Non rilevato».'))));
       parti.push(el('section.riquadro', {}, el('h2', {}, 'Campagne: dalla visita alla partita'),
         tabella([
           { titolo: 'Fonte', valore: (r) => NOMI_FONTI[r.fonte] || r.fonte || '–' },
@@ -205,7 +205,7 @@ async function statistiche(){
         tesseraC('Account nuovi', d.totali.registrati, d.precedenti.registrati, [['con l’email confermata', d.totali.confermati]]),
         el('div.tessera', {}, el('span.tessera-titolo', {}, 'Ritorno'),
           el('dl.tessera-righe.larghe', {}, [1, 7, 30].flatMap((n) => { const x = rit(n); return [el('dt', {}, `dopo ${n} ${n === 1 ? 'giorno' : 'giorni'}`), el('dd', { title: x ? `${x.tornati} su ${x.coorte}` : '' }, x?.coorte ? `${percento(x.tornati, x.coorte)} di ${numero(x.coorte)}` : '–')]; })),
-          el('span.nota', {}, 'Account nati negli ultimi 90 giorni, attivi esattamente quel giorno dopo.'))));
+          el('span.nota', {}, 'Account creati negli ultimi 90 giorni e tornati attivi esattamente dopo quel numero di giorni.'))));
       parti.push(el('section.riquadro', {}, el('h2', {}, 'Account e partite scritte, giorno per giorno'),
         linee(d.giorni.map((g) => g.giorno), [
           { nome: 'Account attivi', classe: 's1', valori: d.giorni.map((g) => g.attivi) },
@@ -257,7 +257,7 @@ async function giochi(){
     if (nuovo === g.stato) return;
     const nome = g.nome || g.codice.nome;
     if (nuovo === 'pausa'){
-      const ok = await conferma({ titolo: `Mettere in pausa ${nome}?`, testo: `${SPIEGA_STATO.pausa} Lo riaccendi quando vuoi.`, azione: 'Metti in pausa' });
+      const ok = await conferma({ titolo: `Vuoi mettere in pausa ${nome}?`, testo: `${SPIEGA_STATO.pausa} Lo riaccendi quando vuoi.`, azione: 'Metti in pausa' });
       if (!ok){ select.value = g.stato; return; }
     }
     await cambia(g, { stato: nuovo }, nuovo === 'acceso' ? `${nome} è di nuovo acceso.` : nuovo === 'pausa' ? `${nome} è in pausa.` : `${nome} è nascosto.`);
@@ -373,7 +373,7 @@ async function account(){
         avviso('Dati scaricati.');
       }) } }, 'Scarica i dati'),
       el('button.btn.secondario', { type: 'button', disabled: !u.sessioni.attive, on: { click: () => fai(async () => {
-        if (!(await conferma({ titolo: 'Far uscire questo account da tutti i dispositivi?', testo: 'Il giocatore rientra con la sua password o con Google o Apple.', azione: 'Fai uscire', pericolo: false }))) return;
+        if (!(await conferma({ titolo: 'Vuoi far uscire questo account da tutti i dispositivi?', testo: 'Il giocatore rientra con la sua password o con Google o Apple.', azione: 'Fai uscire', pericolo: false }))) return;
         await api(`/api/admin/utenti/${encodeURIComponent(id)}/esci`, { metodo: 'POST', corpo: {} });
         await dopo('Fatto: l’account è uscito da tutti i dispositivi.');
       }) } }, 'Fai uscire'),
@@ -384,7 +384,7 @@ async function account(){
         }) } }, 'Riattiva')
         : el('button.btn.pericolo', { type: 'button', on: { click: () => sospendiConMotivo(u, dopo, fai) } }, 'Sospendi'),
       el('button.btn.pericolo', { type: 'button', on: { click: () => fai(async () => {
-        if (!(await conferma({ titolo: 'Cancellare questo account?', testo: 'Si cancellano l’account, il profilo, i progressi e i Descoin. Le partite restano senza il nome. Non si torna indietro.', azione: 'Cancella', scrivi: u.email }))) return;
+        if (!(await conferma({ titolo: 'Vuoi cancellare questo account?', testo: 'Si cancellano l’account, il profilo, i progressi e i Descoin. Le partite restano senza il nome. Non si torna indietro.', azione: 'Cancella', scrivi: u.email }))) return;
         await api(`/api/admin/utenti/${encodeURIComponent(id)}`, { metodo: 'DELETE', corpo: { conferma: u.email } });
         await dopo('Account cancellato.');
       }) } }, 'Cancella'),
@@ -398,7 +398,7 @@ async function account(){
           riga('Registrato', quando(u.registrato)),
           riga('Email', u.confermato ? 'confermata' : 'da confermare'),
           riga('Entra con', u.modi.map((m) => NOMI_MODI_ACCESSO[m] || m).join(', ') || '–'),
-          riga('Maggiorenne', u.maggiorenne == null ? 'non detto' : u.maggiorenne ? 'sì' : 'no'),
+          riga('Maggiorenne', u.maggiorenne == null ? 'non indicato' : u.maggiorenne ? 'sì' : 'no'),
           riga('Dispositivi collegati', numero(u.sessioni.attive)),
           riga('Livello e Descoin', u.progressi ? `${numero(u.progressi.xp)} punti esperienza · ${numero(u.progressi.descoin)} Descoin` : '–'),
           riga('Ruoli', u.ruoli.join(', ') || 'giocatore'),
@@ -428,9 +428,9 @@ async function account(){
     const motivo = el('input.campo', { type: 'text', maxLength: 200, placeholder: 'Per esempio: nomi offensivi al tavolo' });
     const si = el('button.btn.pericolo', { type: 'button' }, 'Sospendi');
     const no = el('button.btn.secondario', { type: 'button' }, 'Annulla');
-    const d = el('dialog.dialogo', {}, el('h2', {}, 'Sospendere questo account?'),
+    const d = el('dialog.dialogo', {}, el('h2', {}, 'Vuoi sospendere questo account?'),
       el('p', {}, 'Il giocatore esce da tutti i dispositivi e non può più entrare finché non lo riattivi. I suoi dati restano.'),
-      el('label.etichetta', {}, 'Perché (lo vedi solo tu)', motivo), el('div.azioni', {}, no, si));
+      el('label.etichetta', {}, 'Motivo (lo vedi solo tu)', motivo), el('div.azioni', {}, no, si));
     const chiudi = () => { d.close(); d.remove(); };
     no.addEventListener('click', chiudi);
     d.addEventListener('cancel', (e) => { e.preventDefault(); chiudi(); });
@@ -466,7 +466,7 @@ async function tavoli(){
   let giochiNoti = [];
 
   async function chiudi(t){
-    const ok = await conferma({ titolo: `Chiudere il tavolo ${t.codice}?`, testo: 'Chi è al tavolo legge «Questo tavolo è stato chiuso» e la partita in corso finisce senza risultato. Gli altri tavoli non cambiano.', azione: 'Chiudi il tavolo' });
+    const ok = await conferma({ titolo: `Vuoi chiudere il tavolo ${t.codice}?`, testo: 'Chi è al tavolo legge «Questo tavolo è stato chiuso» e la partita in corso finisce senza risultato. Gli altri tavoli non cambiano.', azione: 'Chiudi il tavolo' });
     if (!ok) return;
     try {
       const r = await api(`/api/admin/tavoli/${encodeURIComponent(t.codice)}/chiudi`, { metodo: 'POST', corpo: {} });
@@ -548,7 +548,7 @@ const SPIEGA_IMPOSTAZIONI = {
   registrazioni: { titolo: 'Registrazioni', testo: 'Quando sono chiuse nessuno apre un account nuovo, né con il modulo né con Google o Apple. Chi ha già un account entra come sempre, e tutti possono giocare come ospiti.', si: 'Riapri le registrazioni', no: 'Chiudi le registrazioni' },
   avviso: { titolo: 'Avviso in alto sul sito', testo: 'Una frase che vedono tutti, in alto, finché non la togli. Per esempio: «Stasera alle 21 si gioca a Tombola tutti insieme».' },
 };
-const STATI_SERVIZIO = { ok: 'Funziona', attenzione: 'Da guardare', errore: 'Non funziona', spento: 'Spento' };
+const STATI_SERVIZIO = { ok: 'Funziona', attenzione: 'Da controllare', errore: 'Non funziona', spento: 'Spento' };
 
 async function impostazioniSito(){
   const corpo = el('div');
@@ -597,7 +597,7 @@ async function impostazioniSito(){
 // --- Errori ----------------------------------------------------------------------------------------------------------
 
 const TIPI_ERRORE = { server: 'Errori del server', browser: 'Errori nelle pagine', lento: 'Richieste lente' };
-const STATI_ERRORE = { aperto: 'Da guardare', visto: 'Visto', risolto: 'Risolto' };
+const STATI_ERRORE = { aperto: 'Da controllare', visto: 'Visto', risolto: 'Risolto' };
 
 async function errori(){
   const filtri = { tipo: '', stato: 'aperto' };
@@ -612,7 +612,7 @@ async function errori(){
     try {
       const r = await api(`/api/admin/errori?${qs()}`);
       corpo.replaceChildren(
-        el('div.tessere', {}, ...Object.entries(TIPI_ERRORE).map(([k, t]) => tessera(t, r.numeri[k].aperti, [['da guardare', r.numeri[k].aperti], ['visti nelle ultime 24 ore', r.numeri[k].giorno], ['negli ultimi 7 giorni', r.numeri[k].settimana]]))),
+        el('div.tessere', {}, ...Object.entries(TIPI_ERRORE).map(([k, t]) => tessera(t, r.numeri[k].aperti, [['da controllare', r.numeri[k].aperti], ['visti nelle ultime 24 ore', r.numeri[k].giorno], ['negli ultimi 7 giorni', r.numeri[k].settimana]]))),
         el('section.riquadro', {},
           tabella([
             { titolo: 'Ultima volta', valore: (e) => quando(e.ultima) },
@@ -632,7 +632,7 @@ async function errori(){
   await carica();
   return el('div.blocco', {},
     testa('Errori', 'Gli errori del server, quelli che capitano nelle pagine dei giocatori e le richieste che hanno impiegato più di 3 secondi.'),
-    el('div.filtri', {}, sel('tipo', [['', 'Ogni tipo'], ...Object.entries(TIPI_ERRORE)], ''), sel('stato', [['aperto', 'Da guardare'], ['visto', 'Visti'], ['risolto', 'Risolti'], ['tutti', 'Tutti']], 'aperto')),
+    el('div.filtri', {}, sel('tipo', [['', 'Ogni tipo'], ...Object.entries(TIPI_ERRORE)], ''), sel('stato', [['aperto', 'Da controllare'], ['visto', 'Visti'], ['risolto', 'Risolti'], ['tutti', 'Tutti']], 'aperto')),
     corpo);
 }
 
@@ -646,7 +646,7 @@ async function opinioni(){
   let giochiNoti = null;
   const selGioco = el('select.campo', { 'aria-label': 'Gioco', on: { change: (e) => { filtri.gioco = e.target.value; filtri.pagina = 1; carica(); } } }, el('option', { value: '' }, 'Tutti i giochi'));
   async function cancella(o){
-    if (!(await conferma({ titolo: 'Togliere questa opinione?', testo: 'Serve per le frasi offensive o di disturbo. Non si può tornare indietro.', azione: 'Togli l’opinione' }))) return;
+    if (!(await conferma({ titolo: 'Vuoi togliere questa opinione?', testo: 'Serve per le frasi offensive o di disturbo. Non si può tornare indietro.', azione: 'Togli l’opinione' }))) return;
     try { await api(`/api/admin/opinioni/${o.id}`, { metodo: 'DELETE' }); avviso('Opinione tolta.'); } catch (e){ avviso(testoErrore(e), 'errore'); }
     await carica();
   }
@@ -657,13 +657,13 @@ async function opinioni(){
       const n = r.numeri;
       corpo.replaceChildren(
         el('div.tessere', {},
-          tessera('Risposte', n.su + n.giu, [['bene', n.su], ['non bene', n.giu], ['con una frase', n.frasi]]),
+          tessera('Risposte', n.su + n.giu, [['bene', n.su], ['negative', n.giu], ['con una frase', n.frasi]]),
           el('div.tessera', {}, el('span.tessera-titolo', {}, 'Andata bene'), el('span.tessera-valore', {}, percento(n.su, n.giu)), el('p.tenue', {}, `negli ultimi ${r.giorni} giorni`))),
         el('section.riquadro', {}, el('h2', {}, 'Per gioco'),
           tabella([
             { titolo: 'Gioco', valore: (g) => g.nome },
-            { titolo: 'Bene', valore: (g) => numero(g.su), classe: 'num' },
-            { titolo: 'Non bene', valore: (g) => numero(g.giu), classe: 'num' },
+            { titolo: 'Positive', valore: (g) => numero(g.su), classe: 'num' },
+            { titolo: 'Negative', valore: (g) => numero(g.giu), classe: 'num' },
             { titolo: 'Andata bene', valore: (g) => percento(g.su, g.giu), classe: 'num' },
           ], r.perGioco, { vuota: 'Ancora nessuna risposta.' })),
         el('section.riquadro', {},
@@ -672,7 +672,7 @@ async function opinioni(){
           tabella([
             { titolo: 'Quando', valore: (o) => quando(o.quando) },
             { titolo: 'Gioco', valore: (o) => o.nome || '–' },
-            { titolo: 'Com’è andata', valore: (o) => el(`span.stato.${o.voto === 'su' ? 'ok' : 'rifiutato'}`, {}, o.voto === 'su' ? 'Bene' : 'Non bene') },
+            { titolo: 'Com’è andata', valore: (o) => el(`span.stato.${o.voto === 'su' ? 'ok' : 'rifiutato'}`, {}, o.voto === 'su' ? 'Positive' : 'Negative') },
             { titolo: 'Che cosa migliorerebbe', valore: (o) => o.frase || el('span.tenue', {}, '–') },
             { titolo: 'Dispositivo', valore: (o) => `${o.dispositivo}${o.computer ? ' · contro il computer' : ''}`, classe: 'tenue' },
             { titolo: '', valore: (o) => el('button.btn.piccolo.secondario', { type: 'button', on: { click: () => cancella(o) } }, 'Togli') },
@@ -689,7 +689,7 @@ async function opinioni(){
   await carica();
   return el('div.blocco', {}, testa('Opinioni', 'Che cosa dicono i giocatori a fine partita.'),
     el('div.filtri', {}, sel('giorni', [[7, 'Ultimi 7 giorni'], [30, 'Ultimi 30 giorni'], [90, 'Ultimi 90 giorni'], [365, 'Ultimo anno']], 30),
-      sel('voto', [['', 'Bene e non bene'], ['su', 'Solo bene'], ['giu', 'Solo non bene']], ''), selGioco, sel('frase', [['', 'Con e senza frase'], ['si', 'Solo con una frase']], '')),
+      sel('voto', [['', 'Positive e negative'], ['su', 'Solo positive'], ['giu', 'Solo negative']], ''), selGioco, sel('frase', [['', 'Con e senza frase'], ['si', 'Solo con una frase']], '')),
     corpo);
 }
 
@@ -703,7 +703,7 @@ const nomeFile = (n) => String(n || 'immagine').replace(/\.[a-z0-9]+$/i, '').rep
  *  fare WebP), sotto il peso massimo. → base64 */
 async function preparaImmagine(file, max){
   const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('file')); r.readAsDataURL(file); });
-  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Questo file non è un’immagine che il browser sa aprire.')); i.src = url; });
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Il browser non riesce ad aprire questo file come immagine.')); i.src = url; });
   let lato = Math.min(MAX_LATO, Math.max(img.naturalWidth, img.naturalHeight)), qualita = 0.86;
   for (let giro = 0; giro < 8; giro++){
     const f = lato / Math.max(img.naturalWidth, img.naturalHeight);
@@ -746,7 +746,7 @@ async function contenuti(){
         campo('Titolo', titolo), campo('Frase', frase), campo('Immagine', immagine), campo('Pulsante', gioco), campo('Dal giorno', dal), campo('Al giorno', al)),
       el('div.azioni', {},
         el('button.btn', { type: 'button', on: { click: () => salvaAnnuncio({ titolo: titolo.value.trim(), testo: frase.value.trim(), immagine: immagine.value, gioco: gioco.value, dal: dal.value, al: al.value }, 'Annuncio salvato. Sul sito si vede entro un minuto.') } }, 'Salva l’annuncio'),
-        a ? el('button.btn.secondario', { type: 'button', on: { click: async () => { if (await conferma({ titolo: 'Togliere l’annuncio?', testo: 'Il riquadro sparisce dalla pagina d’inizio entro un minuto.', azione: 'Togli l’annuncio' })) await salvaAnnuncio(null, 'Annuncio tolto.'); } } }, 'Togli') : null));
+        a ? el('button.btn.secondario', { type: 'button', on: { click: async () => { if (await conferma({ titolo: 'Vuoi togliere l’annuncio?', testo: 'Il riquadro sparisce dalla pagina d’inizio entro un minuto.', azione: 'Togli l’annuncio' })) await salvaAnnuncio(null, 'Annuncio tolto.'); } } }, 'Togli') : null));
 
     // libreria
     const file = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', 'aria-label': 'Scegli un’immagine', hidden: true });
@@ -778,7 +778,7 @@ async function contenuti(){
               catch (e){ avviso(testoErrore(e), 'errore'); }
             } } }, 'Salva la descrizione'),
             el('button.btn.piccolo.pericolo', { type: 'button', disabled: x.usata.length > 0, title: x.usata.length ? 'Prima toglila da dove si vede' : null, on: { click: async () => {
-              if (!(await conferma({ titolo: `Cancellare «${x.nome}»?`, testo: 'L’immagine sparisce dalla libreria. Non si può tornare indietro.', azione: 'Cancella l’immagine' }))) return;
+              if (!(await conferma({ titolo: `Vuoi cancellare «${x.nome}»?`, testo: 'L’immagine sparisce dalla libreria. Non si può tornare indietro.', azione: 'Cancella l’immagine' }))) return;
               try { await api(`/api/admin/media/${x.id}`, { metodo: 'DELETE' }); avviso('Immagine cancellata.'); }
               catch (e){ avviso(testoErrore(e), 'errore'); }
               await carica();
@@ -813,7 +813,7 @@ async function valute(){
     });
     box.replaceChildren(
       el('div.tessere', {},
-        tessera('Descoin in circolo', r.descoin.inCircolo, [['account con l’email confermata', r.descoin.account], ['saldo più alto', r.descoin.massimo], ['saldo a metà classifica', r.descoin.mediana]]),
+        tessera('Descoin in circolo', r.descoin.inCircolo, [['account con l’email confermata', r.descoin.account], ['saldo più alto', r.descoin.massimo], ['saldo mediano', r.descoin.mediana]]),
         tessera(`Descoin dati in ${giorni} giorni`, entrati, r.movimenti.map((m) => [MOTIVI_DESCOIN[m.motivo], m.descoin])),
         tessera('Prodotti', r.prodotti.length, [['riservati', r.prodotti.filter((x) => x.accesso === 'riservato').length], ['diritti attivi', r.prodotti.reduce((a, x) => a + x.diritti, 0)]])),
       el('section.riquadro', {}, el('h2', {}, 'Da dove arrivano i Descoin'),
@@ -823,12 +823,12 @@ async function valute(){
           { titolo: 'Descoin', valore: (m) => numero(m.descoin), classe: 'num' },
           { titolo: 'contro il computer', valore: (m) => numero(m.controComputer), classe: 'num' },
         ], r.movimenti),
-        el('p.nota', {}, `Oggi i Descoin solo entrano: ${numero(r.descoin.regole.inizio)} all’account nuovo, poi partite, vittorie e traguardi, con un tetto a settimana (${numero(r.descoin.regole.tetto.persone)} con altre persone, ${numero(r.descoin.regole.tetto.computer)} contro il computer). Li scrive solo il server, e contano solo con l’email confermata.`)),
+        el('p.nota', {}, `Oggi i Descoin si possono solo guadagnare: ${numero(r.descoin.regole.inizio)} all’account nuovo, poi partite, vittorie e traguardi, con un tetto a settimana (${numero(r.descoin.regole.tetto.persone)} con altre persone, ${numero(r.descoin.regole.tetto.computer)} contro il computer). Li scrive solo il server, e contano solo con l’email confermata.`)),
       el('div.griglia-due', {},
         el('section.riquadro', {}, el('h2', {}, 'Livelli degli account'),
           tabella([{ titolo: 'Livello', valore: (l) => l.livello }, { titolo: 'Account', valore: (l) => numero(l.account), classe: 'num' }], r.livelli),
           el('p.nota', {}, 'Il livello si ricava dai punti, come nell’app. Contano solo gli account con l’email confermata.')),
-        el('section.riquadro', {}, el('h2', {}, 'Traguardi presi'),
+        el('section.riquadro', {}, el('h2', {}, 'Traguardi raggiunti'),
           tabella([
             { titolo: 'Traguardo', valore: (t) => t.nome },
             { titolo: 'Descoin', valore: (t) => numero(t.premio), classe: 'num' },
@@ -903,7 +903,7 @@ async function sicurezza(){
     accessi.replaceChildren(
       el('div.riquadro-testa', {}, el('h2', {}, 'Accessi'),
         el('button.btn.secondario.piccolo', { type: 'button', disabled: !altreAperte, on: { click: async () => {
-          if (!(await conferma({ titolo: 'Chiudi gli altri accessi?', testo: 'Ogni altro dispositivo esce subito dalla console. Questo resta dentro.', azione: 'Chiudi' }))) return;
+          if (!(await conferma({ titolo: 'Vuoi chiudere gli altri accessi?', testo: 'Ogni altro dispositivo esce subito dalla console. Questo resta dentro.', azione: 'Chiudi' }))) return;
           try { const r = await api('/api/admin/sessioni/chiudi-altre', { metodo: 'POST', corpo: {} }); avviso(`Accessi chiusi: ${r.chiuse}.`); caricaAccessi(); }
           catch (e){ avviso(testoErrore(e), 'errore'); }
         } } }, 'Chiudi gli altri')),
@@ -913,7 +913,7 @@ async function sicurezza(){
         { titolo: 'Ultimo uso', valore: (s) => quando(s.ultimoUso) },
         { titolo: 'Stato', valore: (s) => el(`span.stato.${s.stato === 'attiva' ? 'ok' : 'spento'}`, {}, s.stato === 'attiva' ? 'Aperto' : s.stato === 'chiusa' ? 'Chiuso' : 'Scaduto') },
         { titolo: '', valore: (s) => (s.stato === 'attiva' ? el('button.btn.secondario.piccolo', { type: 'button', on: { click: async () => {
-          if (!(await conferma({ titolo: 'Chiudi questo accesso?', testo: s.corrente ? 'Esci dalla console su questo dispositivo.' : `${s.dispositivo} esce subito dalla console.`, azione: 'Chiudi' }))) return;
+          if (!(await conferma({ titolo: 'Vuoi chiudere questo accesso?', testo: s.corrente ? 'Esci dalla console su questo dispositivo.' : `${s.dispositivo} esce subito dalla console.`, azione: 'Chiudi' }))) return;
           try { const r = await api(`/api/admin/sessioni/${encodeURIComponent(s.id)}`, { metodo: 'DELETE' }); if (r.uscito) location.reload(); else { avviso('Accesso chiuso.'); caricaAccessi(); } }
           catch (e){ avviso(testoErrore(e), 'errore'); }
         } } }, 'Chiudi') : null) },
@@ -939,7 +939,7 @@ async function sicurezza(){
         { titolo: 'Copia sul cloud', valore: (p) => (p.sincronizzata ? 'Sì' : 'No') },
         { titolo: 'Stato', valore: (p) => el(`span.stato.${p.revocata ? 'spento' : 'ok'}`, {}, p.revocata ? 'Tolta' : 'Attiva') },
         { titolo: '', valore: (p) => (!p.revocata && attive.length > 1 ? el('button.btn.secondario.piccolo', { type: 'button', on: { click: async () => {
-          if (!(await conferma({ titolo: 'Togli questa passkey?', testo: `«${p.nome}» non apre più la console e i suoi accessi si chiudono. Non si può annullare.`, azione: 'Togli', scrivi: p.nome }))) return;
+          if (!(await conferma({ titolo: 'Vuoi togliere questa passkey?', testo: `«${p.nome}» non apre più la console e i suoi accessi si chiudono. Non si può annullare.`, azione: 'Togli', scrivi: p.nome }))) return;
           try { await api(`/api/admin/passkey/${encodeURIComponent(p.id)}`, { metodo: 'DELETE' }); avviso('Passkey tolta.'); caricaChiavi(); caricaAccessi(); }
           catch (e){ avviso(testoErrore(e), 'errore'); }
         } } }, 'Togli') : null) },

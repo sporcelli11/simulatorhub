@@ -154,7 +154,7 @@ try {
 
   await passo('indietro: da un gioco al catalogo con il filtro scelto, e da /tombola all\'Inizio', async () => {
     const p = await persona(); await vai(p, '/#/gioca'); await p.click('[data-f="due"]');
-    assert.match(p.url(), /#\/gioca\/due$/); assert.equal(await p.textContent('h1'), 'Giochi in due');
+    assert.match(p.url(), /#\/gioca\/due$/); assert.equal(await p.textContent('h1'), 'Da giocare in due');
     await vai(p, '/tombola'); await p.click('.barra [aria-label="Indietro"]'); await p.waitForSelector('.catalogo');
     await p.waitForURL((u) => u.pathname === '/', { timeout: 3000 });
     await p.context().close();

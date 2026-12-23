@@ -353,7 +353,7 @@ function perNoRaddoppio(s, posto){
   if (!conDado(s.options)) return 'In questa partita non c’è il dado del raddoppio.';
   if (s.phase !== 'lancio') return 'Si raddoppia solo all’inizio del proprio turno, prima di lanciare.';
   if (s.crawford) return 'Questa è la partita di Crawford: si gioca senza raddoppio.';
-  if (s.cubo?.di != null && s.cubo.di !== posto) return 'Il dado del raddoppio è dell’altro: solo lui può raddoppiare.';
+  if (s.cubo?.di != null && s.cubo.di !== posto) return 'Il dado del raddoppio è dell’avversario: solo lui può raddoppiare.';
   return 'Vinci l’incontro anche senza raddoppiare: il raddoppio non serve.';
 }
 
@@ -366,8 +366,8 @@ export default {
       label: 'A quanti punti?', names: { 1: 'Una partita', 3: 'Ai 3 punti', 5: 'Ai 5 punti' },
       help: 'Una partita vale 1 punto. Ne vale 2 se chi perde non ha tolto pedine (gammon) e 3 se ha ancora una pedina sulla barra o nella casa dell’avversario (backgammon).' },
     raddoppio: { default: 'si', values: ['si', 'no'], advanced: true,
-      label: 'Si gioca con il dado del raddoppio?', names: { si: 'Sì (di solito)', no: 'No' },
-      help: 'Vale nelle partite a 3 e a 5 punti. Prima di lanciare puoi raddoppiare il valore della partita: l’altro accetta o perde subito. Chi accetta tiene il dado, e solo lui potrà raddoppiare di nuovo. Quando uno arriva a un punto dalla fine, la partita dopo si gioca senza raddoppio.' },
+      label: 'Si gioca con il dado del raddoppio?', names: { si: 'Sì (regola più comune)', no: 'No' },
+      help: 'Vale nelle partite a 3 e a 5 punti. Prima di lanciare puoi raddoppiare il valore della partita: l’avversario accetta o perde subito. Chi accetta tiene il dado, e solo lui potrà raddoppiare di nuovo. Quando a un giocatore manca un solo punto per vincere, la partita successiva si gioca senza raddoppio.' },
   },
 
   setup({ options, rng }){
@@ -394,7 +394,7 @@ export default {
     if (seat !== 0 && seat !== 1) throw new RuleError('Questo posto non c’è al tavolo.', 'posto');
     const tipo = action?.type;
     if (state.phase === 'riepilogo'){
-      if (tipo !== 'avanti') throw new RuleError('La partita è finita: ora si rimettono le pedine al via.');
+      if (tipo !== 'avanti') throw new RuleError('La partita è finita: ora si rimettono a posto le pedine.');
       const s = structuredClone(state);
       const n = prossimo(s);
       nuovaPartita(s);
@@ -461,14 +461,14 @@ export default {
     // fase 'mossa'
     const valide = mosseValide(s, seat);
     if (tipo === 'passa'){
-      if (valide.length) throw new RuleError('Puoi ancora muovere: i dadi si usano tutti, se si può.');
+      if (valide.length) throw new RuleError('Puoi ancora muovere: se possibile, i dadi vanno usati tutti.');
       s.last = { type: 'passa', posto: seat, dadi: s.resto.slice(), n: prossimo(s) };
       passaIlTurno(s, seat, true);
       return s;
     }
     if (tipo !== 'muovi') throw new RuleError('Ora si muove una pedina.');
     const { da, dado: d } = action;
-    if (!Number.isInteger(d) || !s.resto.includes(d)) throw new RuleError('Questo dado non c’è tra quelli da giocare.');
+    if (!Number.isInteger(d) || !s.resto.includes(d)) throw new RuleError('Questo dado non è tra quelli da giocare.');
     if (da !== 'barra' && !(Number.isInteger(da) && da >= 1 && da <= PUNTE)) throw new RuleError('Questa punta non c’è.');
     if (!valide.some((m) => m.da === da && m.dado === d)) throw new RuleError(perche(s, seat, da, d));
     const a = destinazione(seat, da, d);
@@ -546,7 +546,7 @@ function perche(s, posto, da, d){
   if (!w.a[q]) return da === 'barra' ? 'Non hai pedine sulla barra.' : 'Su questa punta non c’è una tua pedina.';
   if (w.a[25] && q !== 25) return 'Prima devi far rientrare la pedina che è sulla barra.';
   const t = q - d;
-  if (t >= 1 && w.b[t] >= 2) return 'Quella punta è chiusa: ci sono due o più pedine dell’altro.';
+  if (t >= 1 && w.b[t] >= 2) return 'Quella punta è chiusa: ci sono due o più pedine avversarie.';
   if (t < 1 && !tutteInCasa(w.a)) return 'Puoi togliere le pedine solo quando sono tutte in casa.';
   if (t < 0 && !puo(w, q, d)) return 'Con un dado più alto si toglie solo la pedina più lontana.';
   const altri = s.resto.filter((x) => x !== d);

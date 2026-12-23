@@ -90,7 +90,7 @@ test('Registrati: un modulo solo, poi si è già dentro; i dati personali sono s
   assert.equal((await righe(sql`SELECT count(*)::int AS n FROM users`))[0].n, 1);
 });
 
-test('conferma dell’email con il link: una volta basta; un link falso no; «Manda di nuovo» solo a chi non ha confermato', async () => {
+test('conferma dell’email con il link: una volta basta; un link falso no; «Invia di nuovo» solo a chi non ha confermato', async () => {
   const b = nuovo();
   assert.equal((await entra(b, 'anna@esempio.it', 'una frase lunga e mia')).status, 200, 'si entra anche prima di confermare');
   const prima = postaInviata.length;

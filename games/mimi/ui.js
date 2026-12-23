@@ -106,7 +106,7 @@ function svelataHTML(st, { conto = false } = {}){
 function prossimoHTML(st){
   const v = st.view, io = st.me?.seat === v.mimo;
   const per = soli(v) ? '<span class="mm-per">Indovinano tutti</span>' : `<span class="mm-per">${segnoMuto(v.squadra)}<span>per ${conArticolo(v.squadra)}</span></span>`;
-  return `<div class="mm-prossimo" data-evita>${pedina(st, v.mimo, { classe: 'turno' })}<span class="mm-prossimo-testo"><b class="mm-prossimo-nome${nomeDi(st, v.mimo).length > 9 ? ' mm-nome-lungo' : ''}">${io ? 'Mimi tu' : `Mima ${who(st, v.mimo)}`}</b>${per}</span>${segniPosto(st, v.mimo)}</div>`;
+  return `<div class="mm-prossimo" data-evita>${pedina(st, v.mimo, { classe: 'turno' })}<span class="mm-prossimo-testo"><b class="mm-prossimo-nome${nomeDi(st, v.mimo).length > 9 ? ' mm-nome-lungo' : ''}">${io ? 'Tocca a te mimare' : `${who(st, v.mimo)} mima`}</b>${per}</span>${segniPosto(st, v.mimo)}</div>`;
 }
 
 /** Il centro del palco, fase per fase. */
@@ -139,14 +139,14 @@ function altroTelefono(st){
   const v = st.view, seat = st.me.seat, mio = soli(v) ? null : v.teams[seat], mia = soli(v) || mio === v.squadra;
   if (v.phase === 'svelata') return svelataHTML(st);
   if (v.phase === 'mima'){
-    if (soli(v)) return cartello({ capo: icona('voce'), titolo: 'Indovina!', sotto: `Mima ${who(st, v.mimo)}. Dillo prima degli altri`, tono: 'indovina' });
-    return mia ? cartello({ capo: icona('voce'), titolo: 'Indovina!', sotto: `Mima ${who(st, v.mimo)}. Dillo a voce alta`, tono: 'indovina' })
+    if (soli(v)) return cartello({ capo: icona('voce'), titolo: 'Indovina!', sotto: `${who(st, v.mimo)} mima: indovina prima degli altri`, tono: 'indovina' });
+    return mia ? cartello({ capo: icona('voce'), titolo: 'Indovina!', sotto: `${who(st, v.mimo)} mima: di’ la risposta ad alta voce`, tono: 'indovina' })
       : cartello({ capo: icona('occhio'), titolo: 'Guarda bene', sotto: v.ruba ? 'Alla fine potete rubare la parola' : `Indovinano ${conArticolo(v.squadra)}`, tono: 'guarda' });
   }
   if (v.phase === 'furto') return mia ? cartello({ capo: icona('clessidra'), titolo: 'Silenzio!', sotto: `Rispondono ${conArticolo(1 - v.squadra)}`, tono: 'guarda' })
     : cartello({ capo: icona('voce'), titolo: 'Ruba la parola!', sotto: 'Avete una sola risposta', tono: 'indovina' });
   const sotto = soli(v) ? 'Indovinate tutti' : mia ? 'Indovinate voi' : `Indovinano ${conArticolo(v.squadra)}`;
-  return `${svelataHTML(st)}${cartello({ capo: pedina(st, v.mimo, { classe: 'turno' }), titolo: `Mima ${who(st, v.mimo)}`, sotto: `${mio == null ? '' : segnoMuto(v.squadra)}<span>${sotto}</span>${segniPosto(st, v.mimo)}`, tono: mia ? 'nostro' : '' })}`;
+  return `${svelataHTML(st)}${cartello({ capo: pedina(st, v.mimo, { classe: 'turno' }), titolo: `${who(st, v.mimo)} mima`, sotto: `${mio == null ? '' : segnoMuto(v.squadra)}<span>${sotto}</span>${segniPosto(st, v.mimo)}`, tono: mia ? 'nostro' : '' })}`;
 }
 
 /** Il telefono di chi mima mentre il tempo scorre: la parola e i pulsanti. */
@@ -239,13 +239,13 @@ export default {
     const elenco = dettagli('Parole mimate bene', `<ol class="mm-fine-mimi${r.fatte.length > 8 ? ' mm-due' : ''}">${mimi}</ol>`);
     if (soli(v)){
       const ordine = r.points.map((_, s) => s).sort((a, b) => r.points[b] - r.points[a] || a - b), max = Math.max(...r.points);
-      const titolo = r.draw ? `Primi pari con ${puntiText(max)}` : r.winners[0] === me ? 'Hai vinto' : `Vince ${who(st, r.winners[0])}`;
+      const titolo = r.draw ? `Parità in testa con ${puntiText(max)}` : r.winners[0] === me ? 'Hai vinto' : `Vince ${who(st, r.winners[0])}`;
       const righe = ordine.map((s) => `<li${rigaFine({ vince: r.winners.includes(s), mio: s === me })} aria-label="${voceChi(st, [s])}: ${puntiText(r.points[s])}"><span class="fine-chi">${chiRiga(st, [s])}</span>${valoreFine(r.points[s])}</li>`).join('');
       return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2><ol class="fine-punti${colonneFine(ordine.length)}">${righe}</ol>`;
     }
     const mine = me != null ? v.teams[me] : null;
     const ordine = [0, 1].sort((a, b) => r.points[b] - r.points[a] || a - b);
-    const titolo = r.draw ? `Pari: ${r.points[0]} a ${r.points[1]}` : r.winners[0] === mine ? 'Avete vinto' : `Vincono ${conArticolo(r.winners[0])}`;
+    const titolo = r.draw ? `Parità: ${r.points[0]} a ${r.points[1]}` : r.winners[0] === mine ? 'Avete vinto' : `Vincono ${conArticolo(r.winners[0])}`;
     const nomi = (team) => postiDi(v, team).map((s) => who(st, s)).join(', ');
     const righe = ordine.map((t) => `<li${rigaFine({ vince: r.winners.includes(t), mio: t === mine })} aria-label="${SQUADRE[t]} (${nomi(t)}): ${puntiText(r.points[t])}"><span class="fine-chi mm-fine-sq">${segno(t)}<span class="mm-fine-nomi"><span class="mm-fine-nome">${SQUADRE[t]}</span><small>${nomi(t)}</small></span></span>${valoreFine(r.points[t])}</li>`).join('');
     return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2><ol class="fine-punti">${righe}</ol>${elenco}`;

@@ -928,7 +928,7 @@ Scrivi all'agente il testo di oggi e quello che vuoi al suo posto. Vale anche un
 - Una riga con la nota «DA CONTROLLARE» forse non è un testo che si vede: nel dubbio lasciala vuota.
 - Il tipo «etichetta» vuol dire poche parole: spesso è un pulsante o un dato. Tienile corte come sono.
 - Alcune frasi sono in pezzi, perché in mezzo c'è un link o un nome: «Ho letto» e «l’informativa» sono due righe.
-- I pulsanti hanno poco spazio: al massimo due parole. I titoli al massimo tre.
+- I pulsanti hanno poco spazio: di norma due o tre parole. Se la frase giusta è più lunga, scrivila: lo spazio si trova.
 - L'apostrofo giusto è ’ (quello curvo). Se scrivi ' viene corretto da solo.
 
 ## Come arrivano nell'app

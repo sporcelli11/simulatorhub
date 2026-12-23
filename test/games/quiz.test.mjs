@@ -242,7 +242,7 @@ test('quiz: il telefono ha quattro pulsanti con il testo intero; dopo la scopert
   // ha risposto: la sua scelta segnata, niente pulsanti da toccare; il capotavola (che ha «chiudi» dal tavolo) può chiudere
   m.act(0, { type: 'rispondi', r: (g + 1) % 4 });
   h = ui.hand(stDi(m, 0));
-  assert.match(h, /Hai risposto <small>Hanno risposto 1 di 3<\/small>/);
+  assert.match(h, /Hai risposto <small>Risposte: 1 su 3<\/small>/);
   assert.equal((h.match(/qz-scelta/g) || []).length, 1);
   assert.ok(!/data-act="rispondi/.test(h) && !/qz-giusta|qz-errata/.test(h));
   assert.ok(!/<button class="qz-btn|disabled/.test(h), 'niente pulsanti spenti: le risposte restano da leggere');
@@ -255,7 +255,7 @@ test('quiz: il telefono ha quattro pulsanti con il testo intero; dopo la scopert
   const tv = ui.table(stDi(m, null));
   assert.equal((tv.match(/qz-fatto/g) || []).length, 2);
   assert.ok(!/qz-giusta|qz-spenta|qz-quanti|qz-su|qz-giu/.test(tv), 'niente risposta giusta prima della scoperta');
-  assert.match(tv, /aria-label="Hanno risposto 2 di 3"/);
+  assert.match(tv, /aria-label="Risposte: 2 su 3"/);
   assert.equal(parole(ui.moment(stDi(m, null))), 'Manca Carla 2 di 3');
   // scoperta
   m.act(2, { type: 'rispondi', r: (g + 2) % 4 });
@@ -572,7 +572,7 @@ test('quiz: spareggio fra i primi pari; contano solo loro, vince chi indovina pe
   const g = giustaDi(s);
   m.act(2, { type: 'rispondi', r: g });   // Carla indovina per prima, per gioco: non vince e non prende punti
   assert.deepEqual(m.state().ordine, []);
-  assert.match(ui.table(stDi(m, null)), /aria-label="Hanno risposto 0 di 2"/, 'nessuno la aspetta');
+  assert.match(ui.table(stDi(m, null)), /aria-label="Risposte: 0 su 2"/, 'nessuno la aspetta');
   m.act(1, { type: 'rispondi', r: (g + 1) % 4 });
   m.act(0, { type: 'rispondi', r: g });
   assert.equal(m.state().phase, 'scoperta', 'hanno risposto i due pari');
@@ -647,7 +647,7 @@ test('quiz: il tempo sullo schermo: scende, diventa rosso, poi conta la domanda 
   assert.match(ui.table(con(0, 5000)), /<button type="button" class="qz-tempo qz-prossima qz-tocca" data-act="avanti"/);
   assert.ok(!/data-act=/.test(ui.table(con(1, 5000))));
   const z = createMatch(quiz, { seats: 3, seed: seedOf(36), options: { tempo: 0 } });
-  assert.match(ui.table(stDi(z, null)), /Senza fretta/);
+  assert.match(ui.table(stDi(z, null)), /Nessun limite di tempo/);
   assert.ok(!/data-orologio=/.test(ui.table(stDi(z, null)) + ui.hand(stDi(z, 1))));
 });
 

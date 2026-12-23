@@ -734,10 +734,10 @@ test('mercante in fiera: l’interfaccia disegna tutta la partita, senza carte c
 test('mercante in fiera: pulsanti del telefono nelle varie fasi', () => {
   const m = createMatch(game, { seats: 4, seed: SEED });
   // quante ne restano: il numero con la sua parola, la frase intera per il lettore di schermo
-  assert.match(ui.hand(stFor(m, 0)), /Quante carte vendi\? <small><span class="conta piccola(?: conta-lunga)?" data-k="conta-carte" role="img" aria-label="Ne restano 4 da vendere">/);
-  assert.match(vede(ui.hand(stFor(m, 0))), /Quante carte vendi\? 4 da vendere/);
+  assert.match(ui.hand(stFor(m, 0)), /Quante carte metti all’asta\? <small><span class="conta piccola(?: conta-lunga)?" data-k="conta-carte" role="img" aria-label="Ne restano 4 da vendere">/);
+  assert.match(vede(ui.hand(stFor(m, 0))), /Quante carte metti all’asta\? 4 da vendere/);
   assert.match(vede(ui.hand(stFor(m, 1))), /Sceglie Ada/);
-  assert.match(ui.hand(stFor(m, null)), /^<p class="momento" aria-live="polite"><span><span class="chi-fa"><svg[^>]*data-ico="occhio"[^]*<span class="chi-fa-testo">Guardi la partita<\/span><\/span><\/span><\/p>$/, 'il momento comune (PL-B, B6)');
+  assert.match(ui.hand(stFor(m, null)), /^<p class="momento" aria-live="polite"><span><span class="chi-fa"><svg[^>]*data-ico="occhio"[^]*<span class="chi-fa-testo">Stai guardando la partita<\/span><\/span><\/span><\/p>$/, 'il momento comune (PL-B, B6)');
   assert.deepEqual(ui.act(stFor(m, 0), 'lotto:1'), { type: 'lotto', n: 1 });
   assert.equal(ui.act(stFor(m, 1), 'lotto:1'), null);
   assert.equal(ui.act(stFor(m, 0), 'estrai'), null);
@@ -800,7 +800,7 @@ test('mercante in fiera, telefono: vendere, comprare e fare un’offerta', () =>
   for (const p of OFFERTE) assert.ok(offro.includes(`data-act="chiedi:${mine}:${p}"`));
   m.act(1, { type: 'chiedi', card: mine, price: 10 });
   assert.equal(ui.keep(stFor(m, 1), mine), 'altri', 'fatta l’offerta si torna alla scheda');
-  assert.match(vede(ui.hand(stFor(m, 1), 'altri')), new RegExp(`Aspetti Tonino: 10 gettoni per ${nomeInFrase(mine)}`));
+  assert.match(vede(ui.hand(stFor(m, 1), 'altri')), new RegExp(`Stai aspettando Tonino: 10 gettoni per ${nomeInFrase(mine)}`));
   assert.ok(ui.hand(stFor(m, 1)).includes('data-act="disdici"'));
   const riceve = ui.hand(stFor(m, 3));
   assert.match(vede(riceve), /Pino offre 10 gettoni .*Vendi Tieni/);
@@ -812,7 +812,7 @@ test('mercante in fiera, telefono: vendere, comprare e fare un’offerta', () =>
   const s = m.state(), card = s.deckB[0], loser = s.lost.findIndex((h) => h.includes(card));
   const tv = ui.table(stFor(m, null));
   assert.ok(tv.includes(`data-fig="${card}"`) && tv.includes(loser >= 0 ? 'La perde ' : 'Non era di nessuno'));
-  if (loser >= 0) assert.match(ui.hand(stFor(m, loser)), /L’avevi tu, è persa/);
+  if (loser >= 0) assert.match(ui.hand(stFor(m, loser)), /Era tua: l’hai persa/);
   while (!m.status().over) m.act(0, service(m.legal(0)));
   const fine = ui.result(stFor(m, null));
   assert.match(fine, /fine-titolo/); assert.match(fine, /1° premio/); assert.match(fine, /Classifica/);

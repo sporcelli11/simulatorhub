@@ -81,15 +81,15 @@ export function controllaHTML(st, { e, racc }){
   const nomi = [];
   for (const m of st.table.members) if (m.seat != null) nomi[m.seat] = m.bot ? `${esc(m.name)} (computer)` : esc(m.name);
   const nome = (p) => nomi[p] || `Posto ${p + 1}`;
-  const imp = !e.impronta.vista ? 'Questo telefono non ha l’impronta del Via!'
-    : e.numero.mandato ? `${e.impronta.corta}, la stessa del Via!` : `${e.impronta.corta}, la stessa vista in partita.`;
+  const imp = !e.impronta.vista ? 'Su questo telefono manca l’impronta registrata all’inizio della partita.'
+    : e.numero.mandato ? `${e.impronta.corta}, la stessa dell’inizio della partita.` : `${e.impronta.corta}, la stessa vista in partita.`;
   // il numero non contato (arrivato tardi, tolto, o il telefono non ha visto il via): il telefono non sa perché. La
   // spunta resta rossa: lasciare fuori dei numeri è l'unico modo del tavolo per scegliere il mazzo.
   const tardi = (st.prova.saltati || []).includes(st.me?.seat);
   const tuo = e.numero.mandato ? (e.numero.ok ? 'Il tuo numero c’è.' : tardi ? 'Il tuo numero è arrivato tardi.' : 'Il tuo numero non c’è.') : 'Il tuo numero non è arrivato in tempo.';
   const carteOk = e.carte.ok && e.numero.ok && (!e.mie || e.mie.ok) && (!e.viste || e.viste.ok);
-  const carte = !e.carte.ok ? 'Una mossa non torna con il mazzo.' : e.mie && !e.mie.ok ? 'Le carte che hai avuto non tornano.'
-    : e.viste && !e.viste.ok ? 'Le mosse non sono quelle che hai visto.' : `${tuo} Le mosse tornano con il mazzo.`;
+  const carte = !e.carte.ok ? 'Una mossa non corrisponde al mazzo.' : e.mie && !e.mie.ok ? 'Le carte che hai ricevuto non corrispondono.'
+    : e.viste && !e.viste.ok ? 'Le mosse non sono quelle che hai visto.' : `${tuo} Le mosse corrispondono al mazzo.`;
   const righe = [
     riga(e.impronta.ok, 'Impronta', imp),
     riga(carteOk, 'Carte date', carte),
@@ -102,7 +102,7 @@ export function controllaHTML(st, { e, racc }){
   const date = mostraCarte(st.prova.game) && racc.date.length ? `<section class="controllo-carte" aria-labelledby="controllo-carte-titolo"><h3 id="controllo-carte-titolo">Le carte date</h3>
     ${racc.date.map((d, i) => `<details class="dettagli"${i ? '' : ' open'}><summary>${parola} ${i + 1}</summary><ul class="prese-semi">
       ${d.posti.map((h, p) => (h.length ? fila(nome(p), h) : '')).join('')}${d.tavola?.length ? fila('In tavola', d.tavola) : ''}${d.briscola?.length ? fila('Briscola', d.briscola) : ''}</ul></details>`).join('')}</section>`
-    : `<p class="nota">A ${esc(gameInfo(st.prova.game)?.name || '')} non vedi ${NON_MOSTRA[st.prova.game] || 'le carte'}, ma il controllo delle mosse funziona lo stesso.</p>`;
+    : `<p class="nota">Qui non si vedono ${NON_MOSTRA[st.prova.game] || 'le carte'} di ${esc(gameInfo(st.prova.game)?.name || '')}, ma il controllo delle mosse funziona lo stesso.</p>`;
   const numero = st.prova.seme.match(/.{8}/g).join(' ');
   return `<ul class="controlli">${righe}</ul>${chi}${date}
     <p class="controllo-numero"><span>Numero di partenza</span><span class="dato-codice">${numero}</span></p>`;

@@ -46,7 +46,7 @@ test('TV in attesa: quanti mancano, con un posto tratteggiato per ognuno e il co
   assert.ok(!/data-stato="pronti"/.test(html));
   const vuoto = tv([]);
   assert.equal((vuoto.match(/class="tv-libero"/g) || []).length, 2, 'nessuno al tavolo: i due posti che servono');
-  assert.ok(voce(vuoto).includes('Ancora nessuno al tavolo.'));
+  assert.ok(voce(vuoto).includes('Al tavolo non c’è ancora nessuno.'));
   assert.match(vista(vuoto), /Il capotavola dà il via./);
   assert.equal((vuoto.match(/class="tv-seduto/g) || []).length, 0);
 });
@@ -62,7 +62,7 @@ test('TV in attesa: il computer con il livello e chi è scollegato sono segni sc
   const html = tv([anna, membro('p', 'Pino', { bot: 'bravo' }), membro('b', 'Bruno', { on: false }), membro('q', 'Ugo', { bot: 'normale' })]);
   assert.match(html, /<span class="pedina avatar g2" data-chi="[^"]+" aria-hidden="true"><svg[^>]*data-ico="bot"/, 'il computer ha il robot nella pedina');
   // il robot è nella pedina: accanto la parola sola, come nei posti della partita (segniPosto di frasi.js)
-  assert.match(html, /<span class="persona-segno segno-bot"><span>Computer bravo<\/span><\/span>/);
+  assert.match(html, /<span class="persona-segno segno-bot"><span>Computer esperto<\/span><\/span>/);
   assert.match(html, /<span class="persona-segno segno-bot"><span>Computer<\/span><\/span>/);
   assert.equal((html.match(/data-ico="bot"/g) || []).length, 2, 'un robot per computer, nella pedina');
   // backlog #6, passo 1: la pedina spenta e «Scollegato», la stessa parola del telefono e della partita
@@ -132,4 +132,24 @@ test('TV nel salotto: «Ritmo calmo» come dato quando il capotavola lo sceglie 
   assert.match(vista(html), /Ritmo calmo/);
   assert.doesNotMatch(tv([anna, bruno], 'briscola'), /Ritmo calmo|dato-ritmo/);
   assert.doesNotMatch(tv([anna, bruno], 'briscola', { ritmo: 'normale' }), /Ritmo calmo|dato-ritmo/);
+});
+
+test('TV in attesa con tanta gente: l’elenco esce dalla colonna, codice e QR restano con il passo per entrare', async () => {
+  const { FOLLA, misuraCodice } = await import('../../apps/hub/src/tv-salotto.js');
+  const gente = (n, x = {}) => Array.from({ length: n }, (_, i) => membro(`g${i}`, `Nome ${i + 1}`, { capo: !i, ...(i === 1 ? x : {}) }));
+  const pochi = tv(gente(FOLLA), 'tombola'), tanti = tv(gente(30, { on: false }), 'tombola');
+  assert.ok(!/tv-folla/.test(pochi), 'fino a FOLLA persone la pagina è quella di sempre');
+  assert.match(tanti, /class="tv tv-salotto tv-folla"/);
+  assert.equal((tanti.match(/class="tv-seduto/g) || []).length, 30, 'ci sono tutti');
+  assert.match(tanti, /<\/div>\s*<ul class="membri tv-membri tv-folla-elenco tv-in-5">/, 'l’elenco è fuori dalla colonna accanto al QR');
+  assert.match(tanti, /class="tv-qr" role="img"/);
+  assert.match(vista(tanti), /Inquadra il codice QR oppure apri desco\.example e scrivi il codice/);
+  assert.match(vista(tanti), /Al tavolo 30 .*Pronti .*Nome 1 dà il via/);
+  assert.ok(voce(tanti).includes('30 persone') && voce(tanti).includes('capotavola') && voce(tanti).includes('scollegato'), 'i segni restano al lettore di schermo');
+  // chi sta entrando conta: la pagina non cambia posto quando scrive il nome
+  assert.match(tv(gente(FOLLA), 'tombola', { entrando: 1 }), /tv-folla/);
+  // il codice con le lettere larghe si stringe, gli altri restano grandi
+  assert.equal(misuraCodice('LEFTJ'), 6.2);
+  assert.ok(misuraCodice('WWWWW') < 4 && misuraCodice('WWWWW') > 3.5);
+  assert.match(tanti, /class="tv-codice" style="--codice:6(?:\.\d)?em"|class="tv-codice" style="--codice:5\.\dem"/);
 });

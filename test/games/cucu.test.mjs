@@ -701,13 +701,13 @@ test('cucù: la scoperta nella pagina — le vite di prima finché non è finita
     const html = ui.table(giro.state);
     for (const p of [0, 1, 2, 3]) assert.ok(html.includes(`data-k="cu-gira-1-${p}"`) && ui.table(fine.state).includes(`data-k="cu-gira-1-${p}"`), `posto ${p}: la stessa chiave, il giro non riparte`);
     assert.ok(html.includes('cu-gira-dorso'), 'dietro la faccia c’è il dorso');
-    assert.match(ui.moment(giro.state), /Chi ha la più bassa\?/);
+    assert.match(ui.moment(giro.state), /Chi ha la carta più bassa\?/);
     // un aggiornamento dopo (lo stesso stato): niente di nuovo da scoprire
     assert.equal(ui.frames(fine.state, stFor(m, null)).length, 1);
     // sul telefono: «Sei salvo» appena esce una carta più bassa della tua, mai prima
     const s = run(rigged({ cards: ['C7', 'S4', 'B9', 'D2'], options: CLASSICHE }), [[0, 'tengo'], [1, 'tengo'], [2, 'tengo']]);
     const tel = ui.frames(stDi(s, 0), stDi(run(s, [[3, 'tengo']]), 0)).map((f) => ui.hand(f.state));
-    assert.match(tel[0], /Rischi tu!/);
+    assert.match(tel[0], /Sei a rischio!/);
     assert.match(tel[1], /Sei salvo/);
     // «Ognuno gira la sua»: ogni carta girata si vede da sola; «Gira tutte» scopre le altre in ordine
     const o = allaGirata(4);
@@ -1380,7 +1380,7 @@ test('cucù: il fantasma sul telefono e sulla TV (gioco del morto)', () => {
 const MORTO5 = { seats: 5, options: { morto: true }, lives: [3, 3, 3, 3, 0], dealer: 3, cards: ['C5', 'S6', 'B7', 'D2'] };
 const fai = (s, ...mosse) => mosse.reduce((x, [seat, a]) => game.apply(x, seat, a), s);
 
-test('cucù morto: se l’accusato dice di no decide il mazziere; se tace decide chi non c’entra; ogni rientro resta scritto', () => {
+test('cucù morto: se l’accusato dice di no decide il mazziere; se tace decide chi non è coinvolto; ogni rientro resta scritto', () => {
   const s = fai(rigged(MORTO5), [4, { type: 'sentito', a: 1 }]);
   assert.deepEqual(game.view(s, null).accusa, { da: 4, a: 1, fase: 'vivo' });
   // solo l'accusato risponde: né il morto, né il mazziere, né gli altri

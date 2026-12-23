@@ -124,7 +124,7 @@ export default {
   /** I tuoi conti nella barra: i punti di partita e le carte prese in questa smazzata. */
   conti(st){
     const v = st.view, io = st.me.seat;
-    return conta('punti', segno(v.totali[io]), `${puntiN(v.totali[io])} di partita`) + conta('prese', v.wonCounts[io], `${v.wonCounts[io]} ${parolaPrese(v.wonCounts[io])}`, { parola: parolaPrese(v.wonCounts[io]) });
+    return conta('punti', segno(v.totali[io]), `${puntiN(v.totali[io])} nella partita`) + conta('prese', v.wonCounts[io], `${v.wonCounts[io]} ${parolaPrese(v.wonCounts[io])}`, { parola: parolaPrese(v.wonCounts[io]) });
   },
 
   table(st){
@@ -142,7 +142,7 @@ export default {
       return `<div class="bc-posto${turno ? ' turno' : ''}${vince ? ' prende' : ''}${fuori ? ' bc-fuori' : ''}${parte ? ' bc-parte' : ''}${t.classe}" style="${t.stile}" data-k="bc-posto-${seat}">
         <span class="bc-chi chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="bc-nome chi-nome">${nome(st, seat)}</span>${segniPosto(st, seat)}</span>
         <span class="bc-stato">${badge(st, seat)}${mazziere}</span>
-        <div class="bc-conti-posto conti-riga">${conta('prese', prese, `${prese} ${parolaPrese(prese)}`, { piccola: true, parola: parolaPrese(prese) })}${conta('punti', segno(v.totali[seat]), `${puntiN(v.totali[seat])} di partita`, { piccola: true })}</div>
+        <div class="bc-conti-posto conti-riga">${conta('prese', prese, `${prese} ${parolaPrese(prese)}`, { piccola: true, parola: parolaPrese(prese) })}${conta('punti', segno(v.totali[seat]), `${puntiN(v.totali[seat])} nella partita`, { piccola: true })}</div>
       </div>`;
     }).join('');
     const giocate = v.trick.map((x) => `<div class="bc-giocata${x.card === v.chiamata ? ' bc-la-chiamata' : ''}">${cardHTML(x.card)}<span class="bc-di">${x.seat === io ? 'Tu' : nome(st, x.seat)}</span></div>`).join('');
@@ -174,7 +174,7 @@ export default {
       const chips = scelte.map((a) => (a.punti != null
         ? `<button class="chip bc-chiama" type="button" data-act="chiama-2-${a.punti}" aria-label="Chiama il due a ${a.punti} punti">Due a ${a.punti}</button>`
         : `<button class="chip bc-chiama" type="button" data-act="chiama-${a.rank}" aria-label="Chiama ${VALORE[a.rank]}">${Maiuscola(VALORE[a.rank])}</button>`)).join('');
-      return `${momento(base ? 'Tocca a te: alzi i punti o passi' : 'Tocca a te: chiami o passi', { turno: true, nastro: false })}<div class="bc-scelte" role="group" aria-label="Chiamate">${chips}</div>${azioni([`<button class="btn chiaro" type="button" data-act="passo">Passo</button>`])}${carte}`;
+      return `${momento(base ? 'Tocca a te: alza i punti o passa' : 'Tocca a te: chiama o passa', { turno: true, nastro: false })}<div class="bc-scelte" role="group" aria-label="Chiamate">${chips}</div>${azioni([`<button class="btn chiaro" type="button" data-act="passo">Passo</button>`])}${carte}`;
     }
     const cards = mano.map((c) => cardHTML(c, { tag: 'button', ...cartaMano(st, c, sel) })).join('');
     const scelta = mio && sel && mano.includes(sel) ? mosseDi(st, sel) : null;
@@ -212,7 +212,7 @@ export default {
     const r = st.status.result, v = st.view, io = st.me?.seat;
     const ordine = r.points.map((p, seat) => ({ p, seat })).sort((a, b) => b.p - a.p);
     const primi = r.winners.map((s) => nomeDi(st, s));
-    const titolo = r.draw ? `Pari: ${primi.map(esc).join(' e ')}` : io != null && r.winners[0] === io ? 'Hai vinto' : vinceChi(primi);
+    const titolo = r.draw ? `Parità: ${primi.map(esc).join(' e ')}` : io != null && r.winners[0] === io ? 'Hai vinto' : vinceChi(primi);
     const righe = ordine.map((g) => `<li${rigaFine({ vince: r.winners.includes(g.seat), mio: g.seat === io })} aria-label="${voceChi(st, [g.seat])}: ${puntiN(g.p)}"><span class="fine-chi">${chiRiga(st, [g.seat])}</span>${valoreFine(segno(g.p), { parola: Math.abs(g.p) === 1 ? 'punto' : 'punti' })}</li>`).join('');
     return `${coppaFine()}<h2 class="fine-titolo">${titolo}</h2><ol class="fine-punti">${righe}</ol>${v.summary ? dettagli('Ultima smazzata', riepilogoHTML(st)) : ''}`;
   },

@@ -181,6 +181,6 @@ test('la conferma dice che cosa torna: la mano che mostra come trascinare le car
   const letti = new Set(tutti.filter((u) => u.uso === 'legge' && aiuto(u.k)).map((u) => u.k));
   assert.deepEqual([...letti].sort(), [AIUTO, 'desco.aiuto.posti'].sort(), 'due aiuti con un ricordo: se ne arriva un altro, la conferma va riscritta');
   assert.match(nota, /trascinano le carte/);
-  assert.match(nota, /conti degli altri/);
+  assert.match(nota, /punteggi degli altri/);
   assert.doesNotMatch(nota, /suggerimenti/);
 });

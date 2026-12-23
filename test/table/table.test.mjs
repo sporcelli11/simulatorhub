@@ -179,7 +179,7 @@ test('tavolo: chi arriva tardi aspetta durante la partita, entra a partita finit
   const carla = { role: 'p' };
   const r = await send(table, carla, { t: 'ciao', name: 'Carla', key: key(7) });
   assert.equal(r.error, 'iniziata');
-  assert.equal(r.msg, 'La partita è già iniziata: ti siedi appena finisce.');
+  assert.equal(r.msg, 'La partita è già iniziata: potrai sederti appena finisce.');
   assert.equal(table.members.length, 2, 'durante la partita nessuno si aggiunge');
   await playToEnd(table, atts);
   assert.equal(table.phase, 'fine');
@@ -524,7 +524,7 @@ test('tavolo: via e «esci» quasi insieme, il via arriva prima: il posto resta 
   assert.notEqual(s.me.seat, null);
   const r = await handle(table, bruno, { t: 'esci' }, { games, now: 2100, online: on });
   assert.equal(r.error, 'iniziata');
-  assert.equal(r.msg, 'Il posto resta tuo per tutta la partita: rientri quando vuoi.');
+  assert.equal(r.msg, 'Il posto resta tuo per tutta la partita: puoi rientrare quando vuoi.');
   assert.equal(r.changed, false);
   assert.ok(bruno.id, 'il collegamento di Bruno resta legato al suo posto');
   assert.deepEqual(table.members.map((m) => m.name), ['Carla', 'Bruno']);
@@ -703,7 +703,7 @@ for (const ritmo of ['normale', 'calmo']){
         now += 10;
         await send(table, atts[0], { t: 'mossa', action: presa }, now);
         const st = table.match ? stateFor(table, atts[0], { games }) : null;
-        if (st?.view?.phase !== 'play' || st.view.turn !== 1) continue; // la mano finita: niente da guardare
+        if (st?.view?.phase !== 'play' || st.view.turn !== 1) continue; // la mano finita: niente da controllare
         const last = st.view.last, attesa = (last.sweep ? 1600 : 900) + 500;
         if (ritmo === 'normale'){
           assert.equal(table.botAt - now, attesa, 'la presa sul telefono, poi mezzo secondo');

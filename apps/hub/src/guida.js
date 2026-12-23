@@ -13,17 +13,17 @@ const vai = (href, ico, testo) => `<a class="gd-vai" href="${href}" data-nav>${I
 const CONTROLLER = [
   ['26%', 'Il tavolo, con tutti i giocatori. Il nome d’oro è di chi deve giocare.'],
   ['49%', '«Tocca a te» compare quando è il tuo turno.'],
-  ['66%', 'La tua carta. La vedi solo tu.'],
+  ['66%', 'Questa è la tua carta. La vedi solo tu.'],
   ['87%', 'I pulsanti con le mosse che puoi fare adesso.'],
 ];
 const PROBLEMI = [
   ['La TV non compare quando tocco «Trasmetti»', 'Controlla che il telefono e la TV siano sulla stessa rete Wi‑Fi e apri Desco con Chrome. Se la TV ha il browser, puoi aprire desco.games/tv e inquadrare il QR.'],
   ['La TV non ha il browser e non riceve la trasmissione', 'Collega un computer alla TV con il cavo HDMI, apri Desco e tocca «Usa questo schermo come TV». Oppure giocate senza TV: il tavolo si vede su ogni telefono.'],
   ['Il telefono non legge il QR', 'Pulisci la fotocamera e avvicinati alla TV. Se non basta, apri desco.games, tocca «Ho un codice» e scrivi le 5 lettere che vedi sulla TV.'],
-  ['Mi si è chiusa la pagina durante la partita', 'Il posto resta tuo per un minuto. Riapri subito desco.games sullo stesso telefono e tocca il nome del gioco in alto, oppure scrivi il codice del tavolo. Dopo un minuto esci dalla partita e non puoi rientrare.'],
-  ['Devo cambiare telefono a metà partita', 'Tocca i tre puntini in alto e leggi il codice del posto, di 4 cifre. Chiudi Desco su questo telefono, entra al tavolo con l’altro e scrivi il codice.'],
+  ['La pagina si è chiusa durante la partita', 'Il posto resta tuo per un minuto. Riapri subito desco.games sullo stesso telefono e tocca il nome del gioco in alto, oppure scrivi il codice del tavolo. Dopo un minuto uscirai dalla partita e non potrai rientrare.'],
+  ['Devo cambiare telefono a metà partita', 'Tocca i tre puntini in alto e leggi il codice del posto, di 4 cifre. Chiudi Desco su questo telefono, entra al tavolo con l’altro telefono e scrivi il codice.'],
   ['La TV si è spenta o si è scollegata', 'La partita continua sui telefoni. Quando la TV è di nuovo accesa, chi ha aperto il tavolo tocca «Ricollega».'],
-  ['Un giocatore se n’è andato', 'Nei giochi con il computer, dopo 3 minuti senza una mossa il computer gioca una volta al posto suo. Chi ha aperto il tavolo può anche fermare la partita dai tre puntini.'],
+  ['Un giocatore ha lasciato il tavolo', 'Nei giochi in cui può giocare anche il computer, dopo 3 minuti senza una mossa il computer gioca una volta al posto suo. Chi ha aperto il tavolo può anche fermare la partita dai tre puntini.'],
 ];
 
 /** I capitoli: [id, titolo breve per l'indice, icona, titolo, immagine, testo]. */
@@ -31,11 +31,11 @@ const CAPITOLI = ({ nota }) => [
   ['tv', 'La TV', 'tv', 'Collega la TV', `<span class="ra-quadro ra-q2">${tvVera('tv-collega')}${telVero('tel-collega-tv')}</span>`,
     `${passi(['Scegli un gioco sul telefono e tocca «Con gli amici». Si apre il tavolo.', 'Tocca «Collega la TV».',
       'Con Chromecast o Google TV tocca «Trasmetti» e scegli la TV dall’elenco. Con una TV Samsung, LG o una Fire TV Stick apri il browser della TV, scrivi <b>desco.games/tv</b> e inquadra il QR.'])}
-    <p>Con un iPhone c’è anche AirPlay: la guida per la TV ti dice come si fa.</p>
-    ${vai('#/sulla-tv', 'tv', 'Trova la strada per la tua TV')}`],
+    <p>Con un iPhone puoi usare anche AirPlay: la guida per la TV ti spiega come fare.</p>
+    ${vai('#/sulla-tv', 'tv', 'Come si collega la tua TV')}`],
   ['invita', 'Gli altri', 'persone', 'Fai entrare gli altri', `<span class="ra-quadro ra-q2">${tvVera('tv-qr')}${telVero('tel-nome')}</span>`,
     `${passi(['Chi è con te apre la fotocamera del telefono e inquadra il QR che c’è sulla TV. Senza TV, il QR compare sul tuo telefono se tocchi «Invita».', 'Scrive il nome e tocca «Siediti».',
-      'A chi è lontano mandi il link: tocca «Invita», poi «Manda il link».'])}${nota}`],
+      'A chi è lontano invia il link: tocca «Invita», poi «Invia il link».'])}${nota}`],
   ['gioco', 'Il gioco', 'carte', 'Scegli un gioco', `<span class="ra-quadro ra-q1">${telScegli()}</span>`,
     `<p>Sotto ogni gioco leggi in quanti si gioca e quanto dura. In alto puoi vedere solo i giochi di Natale, quelli in due o quelli veloci.</p>
     <p>Se non conosci le regole, apri la pagina del gioco e tocca «Fai un giro di prova»: ti spiega una mossa alla volta. Al tavolo puoi cambiare gioco prima di cominciare: tocca il suo nome in alto.</p>
@@ -43,7 +43,7 @@ const CAPITOLI = ({ nota }) => [
   ['telefono', 'Il telefono', 'telefono', 'Usa il telefono come controller', `<span class="ra-quadro ra-numeri">${telVero('tel-marco')}${CONTROLLER.map(([y], i) => `<i style="top:${y}">${i + 1}</i>`).join('')}</span>`,
     `${passi(CONTROLLER.map(([, t]) => t))}<p>Le carte si giocano con il dito, toccandole o trascinandole. I pulsanti cambiano da gioco a gioco.</p>`],
   ['partita', 'La partita', 'gioca', 'Inizia e finisci una partita', `<span class="ra-quadro ra-q2">${tvVera('tv-fine')}${telVero('tel-fine')}</span>`,
-    `${passi(['Chi ha aperto il tavolo è il capotavola. Quando ci siete tutti, tocca «Via!».', 'Alla fine la TV mostra chi ha vinto. Il capotavola tocca «Ancora una» oppure «Cambia gioco».',
+    `${passi(['Chi ha aperto il tavolo è il capotavola. Quando ci siete tutti, tocca «Via!».', 'Alla fine la TV mostra chi ha vinto. Il capotavola tocca «Un’altra partita» oppure «Cambia gioco».',
       'Per smettere prima, tocca i tre puntini in alto e poi «Lascia la partita». Il capotavola può anche toccare «Interrompi la partita», che la ferma per tutti.'])}`],
 ];
 export const CAPITOLI_GUIDA = Object.freeze(['tv', 'invita', 'gioco', 'telefono', 'partita', 'problemi']);

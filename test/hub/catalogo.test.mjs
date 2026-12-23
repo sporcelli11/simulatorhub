@@ -169,7 +169,7 @@ test('niente parole di denaro nel catalogo e nelle guide', () => {
 
 test('decisioni dell\'utente: Burraco con il semipulito, Scopone «10 a testa», Briscola al meglio di 3, «circa 20-30 minuti»', () => {
   assert.match(testi(guida('burraco')), /semipulito/);
-  assert.match(testi(guida('scopone')), /10 a testa, tavola vuota \(scopone scientifico\)/);
+  assert.match(testi(guida('scopone')), /10 carte e la tavola resta vuota \(scopone scientifico\)/);
   // al meglio di 3 (decisione del 06/12, G13): 2 o 3 smazzate da circa 10 minuti; prima, con una smazzata, «circa 10 minuti»
   assert.match(durataTesto(gameInfo('briscola'), true), /20-30 minuti/);
 });
@@ -196,9 +196,9 @@ test('regole di ogni gioco: predefinite = classiche, foglio con le sezioni, pill
     // il testo completo sta nelle sezioni che si aprono, chiuse all'inizio: una per sezione della guida
     assert.equal((html.match(/<details class="regole-apri regole-sezione"/g) || []).length, guida(g.id).sezioni.length, `${g.id}: una sezione che si apre per ogni sezione`);
     assert.ok(!/<details[^>]* open/.test(html), `${g.id}: le sezioni sono chiuse all'inizio`);
-    // in vista restano poche parole: fuori dalle sezioni che si aprono meno di 220, titoli e pulsanti compresi (prima da 400 a 650)
+    // in vista restano poche parole: fuori dalle sezioni che si aprono meno di 240, titoli e pulsanti compresi (prima da 400 a 650)
     const inVista = html.replace(/<div class="variante-corpo">[\s\S]*?<\/div><\/details>/g, ' ').replace(/<div class="regole-corpo">[\s\S]*?<\/div><\/details>/g, ' ').replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<span class="carta-indice">[^<]*<\/span>/g, ' ').replace(/<[^>]+>/g, ' ');
-    assert.ok(parole(inVista) < 220, `${g.id}: ${parole(inVista)} parole in vista`);
+    assert.ok(parole(inVista) < 240, `${g.id}: ${parole(inVista)} parole in vista`);
     // «Fai un giro di prova» è nel foglio dove il gioco ha il suo giro; al tavolo si apre in un'altra scheda
     assert.equal(/href="#\/prova\//.test(html), haProva(g.id), `${g.id}: giro di prova`);
     assert.equal(/href="#\/prova\/[^"]+" target="_blank"/.test(regoleHTML(g.id, { pre: 'f', opzioni: def, prova: 'nuova' })), haProva(g.id), g.id);
@@ -238,8 +238,8 @@ test('scelte del tavolo che non sono regole (regola: false): il Cucù con «Ognu
   assert.match(testo(regoleHTML('cucu', { opzioni: { girata: ognuno, vite: 5 } })), /Le regole di questa partita:/);
   // la pagina delle regole fuori dal tavolo: anche lì a parte, con tutti e due i valori
   const pagina = testo(regoleHTML('cucu'));
-  assert.ok(pagina.indexOf('Le carte a fine mano: Si girano da sole di solito') > pagina.indexOf('Le scelte del tavolo non cambiano le regole:'));
-  assert.match(pagina, /Si girano da sole di solito · Ognuno gira la sua/, 'al tocco, tutti e due i valori');
+  assert.ok(pagina.indexOf('Le carte a fine mano: Si girano da sole regola più comune') > pagina.indexOf('Le scelte del tavolo non cambiano le regole:'));
+  assert.match(pagina, /Si girano da sole regola più comune · Ognuno gira la sua/, 'al tocco, tutti e due i valori');
 });
 
 test('contro il computer: il livello dell\'ultima volta per ogni gioco, «normale» la prima volta', () => {
@@ -270,12 +270,12 @@ test('scheda (08 S8): niente «Come giocate?» scritto, un solo pulsante princip
     assert.equal(azioni(html), 1);
   }
 });
-test('informazioni come entità nel menu (14): «di solito», In arrivo', () => {
+test('informazioni come entità nel menu (14): «regola più comune», In arrivo', () => {
   const solo = (h) => h.replace(/<span class="solo-voce">[^<]*<\/span>/g, ' ');
   // la scelta di base: «di solito» come etichetta piccola, senza parentesi; il seme con la sua carta
   const pill = opzioniHTML(GAMES.briscola.rules, {}, { seats: 3 });
-  assert.match(pill, /<span class="carta[^"]*carta-scelta[^"]*"[^>]*aria-hidden="true"[\s\S]*?<span>Il due di coppe<\/span><small class="di-solito">di solito<\/small><\/button>/);
-  assert.ok(!/\(di solito\)/.test(pill + regoleHTML('briscola')), 'niente parentesi');
+  assert.match(pill, /<span class="carta[^"]*carta-scelta[^"]*"[^>]*aria-hidden="true"[\s\S]*?<span>Il due di coppe<\/span><small class="di-solito">regola più comune<\/small><\/button>/);
+  assert.ok(!/\(regola più comune\)/.test(pill + regoleHTML('briscola')), 'niente parentesi');
   // In arrivo: il Ramino è arrivato il 14/12/2026 e ora si gioca; senza giochi in arrivo non c'è lo scaffale né la riga
   // «in arrivo» tra i Classici (la forma dei gruppi resta in menu.js, presto(), per i prossimi)
   assert.match(menuScreen({ view: 'gioco', id: 'ramino' }).html, /data-act="scegli-modo" data-id="ramino"/);

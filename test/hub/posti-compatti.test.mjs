@@ -10,7 +10,7 @@ import { AIUTI, ricordo } from '../../apps/hub/src/store.js';
 const css = readFileSync(new URL('../../apps/hub/src/partita.css', import.meta.url), 'utf8');
 const partita = readFileSync(new URL('../../apps/hub/src/partita.js', import.meta.url), 'utf8');
 
-test('la regola di partita.css usa lo stesso selettore di posti.js e nasconde alla vista, non alla voce', () => {
+test('la regola nella partita.css usa lo stesso selettore di posti.js e nasconde alla vista, non alla voce', () => {
   const regola = css.split('\n').find((r) => r.startsWith('.tel:not(.posti-aperti) > .tel-tavolo'));
   assert.ok(regola, 'la regola dei posti compatti c\'è');
   assert.equal(regola.replace(/\s*\{\s*$/, ''), SELETTORE);
@@ -54,7 +54,7 @@ test('il nome toccato è la pedina e il nome di un posto nel tavolo del telefono
 
 test('l\'avviso «Tocca un nome…» si vede una volta sola, solo se ci sono conti nascosti, e «Rivedi i suggerimenti» lo riaccende', () => {
   assert.ok(AIUTI.some((p) => AIUTO.startsWith(p)));
-  assert.equal(SUGGERIMENTO, 'Tocca un nome per vedere i conti di tutti.');
+  assert.equal(SUGGERIMENTO, 'Tocca un nome per vedere i punteggi di tutti.');
   const detti = [];
   const conNascosti = { querySelector: (q) => (q === SELETTORE ? {} : null) };
   const senza = { querySelector: () => null };

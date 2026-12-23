@@ -96,16 +96,16 @@ export function controllaDate({ durata, inizio, fine, now = Date.now() }){
   if (durata === 'calendario' || (durata === 'sempre' && inizio != null)){
     if (!Number.isFinite(inizio)) no('inizio', 'Scegli giorno e ora di inizio.');
     inizio = Math.round(inizio);
-    if (inizio < now - CALENDARIO.ritardoMax) no('inizio-passato', 'L’inizio è già passato: scegli un giorno e un’ora che devono ancora venire.');
-    if (inizio > now + CALENDARIO.anticipoMax) no('inizio-lontano', `L’inizio è troppo lontano: al massimo fra ${CALENDARIO.anticipoMax / GIORNO} giorni.`);
+    if (inizio < now - CALENDARIO.ritardoMax) no('inizio-passato', 'L’inizio è già passato: scegli una data e un’ora future.');
+    if (inizio > now + CALENDARIO.anticipoMax) no('inizio-lontano', `L’inizio è troppo lontano: può essere al massimo tra ${CALENDARIO.anticipoMax / GIORNO} giorni.`);
   }
   if (durata === 'calendario'){
     if (!Number.isFinite(fine)) no('fine', 'Scegli giorno e ora di fine.');
     fine = Math.round(fine);
     if (fine <= inizio) no('fine-prima', 'La fine viene prima dell’inizio: controlla i giorni e le ore.');
-    if (fine <= now) no('fine-passata', 'La fine è già passata: scegli un giorno e un’ora che devono ancora venire.');
-    if (fine - inizio < CALENDARIO.durataMin) no('corta', 'La lega dura troppo poco: almeno mezz’ora.');
-    if (fine - inizio > CALENDARIO.durataMax) no('lunga', `La lega dura troppo: al massimo ${CALENDARIO.durataMax / GIORNO} giorni.`);
+    if (fine <= now) no('fine-passata', 'La fine è già passata: scegli una data e un’ora future.');
+    if (fine - inizio < CALENDARIO.durataMin) no('corta', 'La lega dura troppo poco: deve durare almeno mezz’ora.');
+    if (fine - inizio > CALENDARIO.durataMax) no('lunga', `La lega dura troppo: può durare al massimo ${CALENDARIO.durataMax / GIORNO} giorni.`);
     return { inizio, fine };
   }
   if (durata === 'sempre'){ const da = inizio ?? now; return { inizio: da, fine: inizioMeseDopo(da) }; }
@@ -229,7 +229,7 @@ export function entra(lega, { keyHash, nome, now = Date.now() }){
   }
   if (!lega.aperta) no('chiusa', 'Le iscrizioni a questa lega sono chiuse.');
   if (lega.stato !== 'in-corso') no('finita', 'Questa lega è finita.');
-  if (lega.gara && !(io && inGara(lega, io.id))) no('gara', `${parolaGara(lega, true)} è già fatto: non entra più nessuno.`);
+  if (lega.gara && !(io && inGara(lega, io.id))) no('gara', `${parolaGara(lega, true)} è già pronto: non può entrare più nessuno.`);
   postoLibero(lega);
   if (!chi) no('nome', 'Scrivi il tuo nome.');
   nomeLibero(lega, chi, io);
@@ -245,7 +245,7 @@ export function entra(lega, { keyHash, nome, now = Date.now() }){
 export function esci(lega, { keyHash, now = Date.now() }){
   const io = membroDi(lega, keyHash);
   if (!io || io.via || io.tolto) no('membro', 'Non sei in questa lega.');
-  if (lega.admin === io.id && attivi(lega).length > 1) no('admin', 'Prima passa l’organizzazione della lega a un altro.');
+  if (lega.admin === io.id && attivi(lega).length > 1) no('admin', 'Prima di uscire, passa l’organizzazione della lega a un’altra persona.');
   io.via = true;
   nota(lega, io.id, 'esce', '', now);
   avanzaTabellone(lega);
@@ -292,7 +292,7 @@ export function passa(lega, { keyHash, id, now = Date.now() }){
 /** Apre o chiude le iscrizioni. */
 export function iscrizioni(lega, { keyHash, aperte, now = Date.now() }){
   const io = admin(lega, keyHash);
-  if (lega.gara && aperte) no('gara', `${parolaGara(lega, true)} è già fatto: le iscrizioni restano chiuse.`);
+  if (lega.gara && aperte) no('gara', `${parolaGara(lega, true)} è già pronto: le iscrizioni restano chiuse.`);
   lega.aperta = !!aperte;
   nota(lega, io.id, aperte ? 'apri' : 'chiudi', '', now);
 }
@@ -363,11 +363,11 @@ export function prepara(lega, { keyHash, randomInt = casuale, now = Date.now() }
   const f = formulaDi(lega);
   if (!CON_GARA.includes(f)) no('formula', 'Questa lega non ha né calendario né tabellone.');
   if (lega.stato !== 'in-corso') no('finita', 'Questa lega è finita.');
-  if (lega.gara) no('gara', `${parolaGara(lega, true)} è già fatto.`);
+  if (lega.gara) no('gara', `${parolaGara(lega, true)} è già pronto.`);
   const chi = attivi(lega);
   const max = f === 'scontri' ? FORMULA_LIMITI.scontriMax : FORMULA_LIMITI.eliminazioneMax;
   if (chi.length < FORMULA_LIMITI.minimo) no('pochi', 'Servono almeno due persone nella lega.');
-  if (chi.length > max) no('troppi', `${FORMULE[f].nome}: al massimo ${max} persone. Togli qualcuno o crea un’altra lega.`);
+  if (chi.length > max) no('troppi', `${FORMULE[f].nome}: possono partecipare al massimo ${max} persone. Togli qualcuno o crea un’altra lega.`);
   const ids = chi.map((m) => m.id);
   lega.gara = f === 'scontri' ? { giornate: calendarioScontri(ids) } : { turni: tabellone(ids, randomInt) };
   lega.aperta = false;
@@ -388,7 +388,7 @@ function cambiaGara(lega, p, togli){
   if (formulaDi(lega) === 'scontri'){
     if (togli){ const inc = incontri(lega.gara.giornate).find((i) => i.partita === p.id); if (inc){ inc.esito = null; inc.partita = null; } return; }
     const inc = daGiocare(lega.gara.giornate, x, y);
-    if (!inc) no('rigiocata', 'Questa partita è già stata rigiocata: non si può rimettere.');
+    if (!inc) no('rigiocata', 'Questa partita è già stata rigiocata: non si può ripristinare.');
     inc.esito = esitoIncontro(inc, p.righe); inc.partita = p.id;
     return;
   }
@@ -396,12 +396,12 @@ function cambiaGara(lega, p, togli){
   if (togli){
     for (let t = 0; t < turni.length; t++){
       const i = turni[t].findIndex((m) => m.partita === p.id);
-      if (i >= 0 && !togliRisultato(turni, t, i)) no('dopo', 'Il vincitore ha già giocato la partita dopo: annulla prima quella.');
+      if (i >= 0 && !togliRisultato(turni, t, i)) no('dopo', 'Il vincitore ha già giocato la partita successiva: annulla prima quella.');
     }
     return;
   }
   const d = daGiocareTabellone(turni, x, y);
-  if (!d) no('rigiocata', 'Questa partita è già stata rigiocata: non si può rimettere.');
+  if (!d) no('rigiocata', 'Questa partita è già stata rigiocata: non si può ripristinare.');
   const vince = p.righe.find((r) => p.righe.some((o) => o !== r && r.rank < o.rank))?.m;
   d.x.vince = vince; d.x.partita = p.id;
   avanzaTabellone(lega);

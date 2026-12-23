@@ -96,7 +96,7 @@ export default {
       const dopo = e ? conta('punti', e.conti[seat], `${puntiN(e.conti[seat])} in mano`, { piccola: true, parola: 'in mano' }) : conta('mazzo', v.quante[seat], tess(v.quante[seat]), { piccola: true, parola: v.quante[seat] === 1 ? 'tessera' : 'tessere' });
       return `<div class="do-posto${turno ? ' turno' : ''}${vince ? ' prende' : ''}${seat === io ? ' mio' : ''}" data-k="do-posto-${seat}">
         <span class="chi${conSegno(st, seat)}">${pedina(st, seat)}<span class="chi-nome">${esc(nomeDi(st, seat))}</span>${segniPosto(st, seat)}</span>
-        <span class="do-conti conti-riga">${dopo}${conta('punti', v.punti[seat], `${puntiN(v.punti[seat])} di partita`, { piccola: true })}</span>${mano}${scenaPosto(st, seat)}
+        <span class="do-conti conti-riga">${dopo}${conta('punti', v.punti[seat], `${puntiN(v.punti[seat])} nella partita`, { piccola: true })}</span>${mano}${scenaPosto(st, seat)}
       </div>`;
     }).join('');
     const n = v.fila.length, taglia = tagliaFila(n);
@@ -109,7 +109,7 @@ export default {
         : tessere.join('');
     // i due numeri a cui si attacca, ai lati della fila: solo mentre si gioca la mano
     const lati = n && v.phase === 'gioco' && v.estremi ? [estremo(v.estremi[0], 'sx'), estremo(v.estremi[1], 'dx')] : ['', ''];
-    const esito = e ? `<p class="do-esito" data-evita>${e.pari ? 'Pari: nessuno segna' : `${e.motivo === 'domino' ? 'Domino' : 'Gioco bloccato'}: ${e.chi === io ? 'prendi' : `${esc(nomeDi(st, e.chi))} prende`} <b>${puntiN(e.presi)}</b>`}</p>` : '';
+    const esito = e ? `<p class="do-esito" data-evita>${e.pari ? 'Parità: nessuno segna punti' : `${e.motivo === 'domino' ? 'Domino' : 'Gioco bloccato'}: ${e.chi === io ? 'prendi' : `${esc(nomeDi(st, e.chi))} prende`} <b>${puntiN(e.presi)}</b>`}</p>` : '';
     const nota = fatto(st);
     return `<div class="do do-${v.phase}${io != null ? ' da-telefono' : ''}${v.seats > 2 ? ' do-tanti' : ''}">
       <div class="do-posti">${posti}</div>

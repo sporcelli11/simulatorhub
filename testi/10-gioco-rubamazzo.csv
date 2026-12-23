@@ -1,17 +1,17 @@
 ﻿id,dove,tipo,testo,nuovo,note
 10-gioco-rubamazzo#cd07c838,Rubamazzo · regole del motore,nome,Rubamazzo,,
-10-gioco-rubamazzo#559db631,Rubamazzo · scelte prima del via,opzione (domanda),Più carte uguali in tavola?,,domanda breve
+10-gioco-rubamazzo#96283bdc,Rubamazzo · scelte prima del via,opzione (domanda),Che cosa si fa se in tavola ci sono più carte uguali?,,domanda breve
 10-gioco-rubamazzo#f7e99406,Rubamazzo · scelte prima del via,opzione (scelta),Se ne prende una,,
 10-gioco-rubamazzo#c38ca44a,Rubamazzo · scelte prima del via,opzione (scelta),Si prendono tutte,,
 10-gioco-rubamazzo#de15b1d4,Rubamazzo · scelte prima del via,opzione (spiegazione),"Se in tavola ci sono due cinque e giochi un cinque, ne prendi uno solo oppure tutti e due.",,
-10-gioco-rubamazzo#266a3676,Rubamazzo · scelte prima del via,opzione (domanda),Si prende per somma?,,domanda breve
+10-gioco-rubamazzo#522e349d,Rubamazzo · scelte prima del via,opzione (domanda),Si può prendere la somma?,,domanda breve
 10-gioco-rubamazzo#f858e370,Rubamazzo · scelte prima del via,opzione (scelta),"No, solo carte uguali",,
-10-gioco-rubamazzo#6a982ce6,Rubamazzo · scelte prima del via,opzione (scelta),"Sì, come a Scopa",,
-10-gioco-rubamazzo#7b858879,Rubamazzo · scelte prima del via,opzione (spiegazione),"Sì: puoi prendere anche più carte che insieme fanno il numero della tua, come a Scopa. Se in tavola c’è una carta uguale, prendi quella. Per rubare un mazzetto serve invece una carta uguale a quella in cima.",,
+10-gioco-rubamazzo#61196029,Rubamazzo · scelte prima del via,opzione (scelta),"Sì, come nella Scopa",,
+10-gioco-rubamazzo#1e5c383b,Rubamazzo · scelte prima del via,opzione (spiegazione),"Con «Sì» puoi prendere anche più carte che sommate fanno il numero della tua, come nella Scopa. Se in tavola c’è una carta uguale, prendi quella. Per rubare un mazzetto serve invece una carta uguale a quella in cima.",,
 10-gioco-rubamazzo#25ed0f91,Rubamazzo · scelte prima del via,opzione (domanda),Chi deve prendere?,,domanda breve
 10-gioco-rubamazzo#17fc2497,Rubamazzo · scelte prima del via,opzione (scelta),Chi può prendere,,
 10-gioco-rubamazzo#190af221,Rubamazzo · scelte prima del via,opzione (scelta),Solo la carta giocata,,
-10-gioco-rubamazzo#19db1e36,Rubamazzo · scelte prima del via,opzione (spiegazione),"Con «Chi può prendere», se hai una carta che prende dalla tavola devi fare una presa. Con «Solo la carta giocata» giochi la carta che vuoi, ma se quella può prendere deve prendere.",,
+10-gioco-rubamazzo#4b775078,Rubamazzo · scelte prima del via,opzione (spiegazione),"Con «Chi può prendere», se hai una carta con cui puoi prendere dalla tavola, devi fare una presa. Con «Solo la carta giocata» giochi la carta che vuoi ma, se con quella puoi prendere, devi farlo.",,
 10-gioco-rubamazzo#a4018cde,Rubamazzo · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-rubamazzo#448181c7,Rubamazzo · regole del motore,errore,Non hai questa carta in mano.,,
 10-gioco-rubamazzo#90386c19,Rubamazzo · regole del motore,errore,Con questa carta non puoi prendere così.,,
@@ -45,7 +45,7 @@
 10-gioco-rubamazzo#7c690f19,Rubamazzo · partita,etichetta,Non prendi niente,,
 10-gioco-rubamazzo#4ed4ec51,Rubamazzo · partita,etichetta,Tocca di nuovo,,
 10-gioco-rubamazzo#4b6ebe55,Rubamazzo · partita,frase,Scegli che cosa prendere,,
-10-gioco-rubamazzo#961fc46b,Rubamazzo · partita,titolo,Patta tra {1},,Lascia {1}: il programma ci mette un valore. {1} = names | titolo: al massimo 3 parole
-10-gioco-rubamazzo#d684fcf9,Rubamazzo · partita,titolo,Patta: siete pari,,titolo: al massimo 3 parole
+10-gioco-rubamazzo#5a4aeae0,Rubamazzo · partita,titolo,Parità tra {1},,Lascia {1}: il programma ci mette un valore. {1} = names | titolo: al massimo 3 parole
+10-gioco-rubamazzo#0521714f,Rubamazzo · partita,titolo,Parità,,titolo: al massimo 3 parole
 10-gioco-rubamazzo#4cd5624d,Rubamazzo · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-rubamazzo#6d9ba3b1,Rubamazzo · partita,titolo,Hai perso,,titolo: al massimo 3 parole

@@ -29,7 +29,7 @@ test('aprire un tavolo: POST /api/tavoli con { modo }; 401 serve-account e 429 h
   await assert.rejects(createTableOnline(), (e) => e.codice === 'serve-account');
   assert.deepEqual(JSON.parse(chiamate[1][1].body), { modo: 'amici' }, 'di base con gli amici');
   await assert.rejects(createTableOnline('amici'), (e) => e.codice === 'troppe-richieste' && /Riprova tra un minuto/.test(e.message));
-  await assert.rejects(createTableOnline('amici'), (e) => !e.codice && /Non riesco ad aprire il tavolo/.test(e.message));
+  await assert.rejects(createTableOnline('amici'), (e) => !e.codice && /Non siamo riusciti ad aprire il tavolo/.test(e.message));
 });
 
 test('tavolo da soli: niente «Invita» nel tavolo, nel menu «⋯» e sulla TV; il server lo dice con table.solo: true', async () => {
@@ -167,10 +167,10 @@ test('TV: l\'abbinamento spento sul server (503 schermi-spenti): la TV fa come p
 test('TV: il server rifiuta (troppi codici) o non risponde: lo dice e riprova da sola', async () => {
   ab.avviaAbbina({ ridisegna: () => {}, vai: () => {}, WebSocket: WsFinto, fetch: async () => ({ ok: false, status: 429, json: async () => ({}) }) });
   await attendi(); await attendi();
-  assert.match(ab.abbinaHTML(), /Troppi codici di fila\. Riprovo tra un minuto\./);
+  assert.match(ab.abbinaHTML(), /Hai chiesto troppi codici di fila\. Riproveremo tra un minuto\./);
   ab.avviaAbbina({ ridisegna: () => {}, vai: () => {}, WebSocket: WsFinto, fetch: async () => { throw new TypeError('rete'); } });
   await attendi(); await attendi();
-  assert.match(ab.abbinaHTML(), /Il codice non arriva\. Riprovo tra poco\./);
+  assert.match(ab.abbinaHTML(), /Non siamo riusciti a ottenere il codice\. Riproveremo tra poco\./);
   ab.fermaAbbina();
   assert.equal(ab._abbina().attivo, false);
 });

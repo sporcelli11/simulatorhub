@@ -15,7 +15,7 @@ test('account spenti: niente riquadro, niente riga a fine partita, le classifich
   _imposta({ account: 'spenti' });
   assert.equal(riquadroCamminoHTML(), '');
   assert.equal(descoinFineHTML(fine), '');
-  assert.match(schermoPremi({ view: 'classifiche' }).html, /arrivano con l’account/);
+  assert.match(schermoPremi({ view: 'classifiche' }).html, /Per vedere le classifiche serve un account\./);
   // il cammino resta quello del telefono
   assert.match(camminoHTML({ xp: 0, partite: 0, vinte: 0, giochi: {}, traguardi: [] }, riquadroCamminoHTML()), /restano su questo telefono/);
 });

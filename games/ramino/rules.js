@@ -431,7 +431,7 @@ function vincoloOf(s, seat){
   if (s.turn !== seat) return null;
   if (s.phase === 'pesca'){
     if (!s.pozzo.length || canTakePozzo(s, seat)) return null;
-    return s.opened[seat] ? 'Lo scarto si prende solo se lo usi subito.' : 'Lo scarto si prende solo se apri subito con quello.';
+    return s.opened[seat] ? 'Puoi prendere lo scarto solo se lo usi subito.' : 'Puoi prendere lo scarto solo se lo usi subito per aprire.';
   }
   if (s.phase !== 'gioca') return null;
   const pend = pendente(s, seat);
@@ -477,7 +477,7 @@ export default {
       label: 'Per riprendere il jolly da un tris', names: { due: 'Servono 2 carte', una: 'Basta 1 carta' },
       help: 'In un tris di 3 carte con il jolly: con «Servono 2 carte» metti le due carte che mancano e prendi il jolly. Con «Basta 1 carta» ne metti una sola.' },
     fine: { default: 'esce', values: ['esce', 'rientra', 'stop'], advanced: true,
-      label: 'Chi arriva al limite?', names: { esce: 'Esce', rientra: 'Rientra', stop: 'Finisce la partita' },
+      label: 'Che cosa succede a chi arriva al limite?', names: { esce: 'Esce', rientra: 'Rientra', stop: 'Finisce la partita' },
       help: 'Con «Rientra» torni in gioco se almeno 2 giocatori sono ancora sotto il limite, con i punti del più alto fra loro. Con «Finisce la partita» vince chi ha meno punti.' },
     mazzo: { default: 108, values: [108, 106], advanced: true,
       label: 'Jolly nel mazzo', names: { 108: '4 jolly', 106: '2 jolly' },
@@ -498,7 +498,7 @@ export default {
   apply(state, seat, action){
     if (state.phase === 'over') throw new RuleError('La partita è finita.', 'finita');
     if (!legal(state, seat).some((a) => same(a, action))){
-      throw new RuleError(state.turn !== seat && state.phase !== 'riepilogo' ? 'Non è il tuo turno.' : 'Questa mossa ora non si può fare.', state.turn !== seat ? 'turno' : 'mossa-non-valida');
+      throw new RuleError(state.turn !== seat && state.phase !== 'riepilogo' ? 'Non è il tuo turno.' : 'Non puoi fare questa mossa in questo momento.', state.turn !== seat ? 'turno' : 'mossa-non-valida');
     }
     const s = structuredClone(state);
     const hand = s.hands[seat];

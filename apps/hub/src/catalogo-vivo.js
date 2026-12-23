@@ -29,7 +29,7 @@ export function avviaCatalogo(ridisegna){
 /** Manutenzione e avviso della console (fase 6): una striscia in alto, con il testo in textContent. */
 export function striscia({ manutenzione = false, avviso = '' } = {}){
   if (typeof document === 'undefined') return;
-  const testo = [manutenzione ? 'Desco è in manutenzione: i tavoli nuovi si aprono tra poco. Chi sta giocando continua.' : '', typeof avviso === 'string' ? avviso.trim() : '']
+  const testo = [manutenzione ? 'Desco è in manutenzione: potrai aprire un nuovo tavolo tra poco. Chi sta giocando può continuare.' : '', typeof avviso === 'string' ? avviso.trim() : '']
     .filter(Boolean).join(' ');
   let s = document.querySelector('.striscia-sito');
   if (!testo){ s?.remove(); return; }

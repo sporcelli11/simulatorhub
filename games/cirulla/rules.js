@@ -195,13 +195,13 @@ export default {
   options: {
     punti: { default: 51, values: [51, 26, 101], advanced: false,
       label: 'Si gioca fino a', names: { 51: '51 punti', 26: '26 punti', 101: '101 punti' },
-      help: 'Di solito si gioca fino a 51 punti. Con 26 la partita è corta, con 101 lunga.' },
+      help: 'Di solito si gioca fino a 51 punti. Con 26 la partita è breve, con 101 è lunga.' },
     presa: { default: 'libera', values: ['libera', 'uguale'], advanced: true,
-      label: 'Con la carta uguale in tavola?', names: { libera: 'Si sceglie la presa', uguale: 'Si prende quella' },
+      label: 'Che cosa si fa se in tavola c’è la carta uguale?', names: { libera: 'Si sceglie la presa', uguale: 'Si prende quella' },
       help: 'Di solito chi gioca sceglie fra tutte le prese. Con «Si prende quella», se in tavola c’è una carta uguale non si prende una somma (la presa a 15 resta).' },
     bussate: { default: 'una', values: ['una', 'somma'], advanced: true,
-      label: 'Tre carte uguali e basse?', names: { una: '10 scope', somma: '13 scope' },
-      help: 'Di solito tre carte uguali fanno 10 scope anche se sommano 9 o meno. Con «13 scope» si contano tutte e due le bussate: 10 più 3.' },
+      label: 'Quanto valgono tre carte uguali e basse?', names: { una: '10 scope', somma: '13 scope' },
+      help: 'Di solito tre carte uguali fanno 10 scope anche se in tutto valgono 9 o meno. Con «13 scope» si contano tutte e due le bussate: 10 più 3.' },
   },
 
   setup({ seats, options, rng }){

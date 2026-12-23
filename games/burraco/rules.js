@@ -385,11 +385,11 @@ const pozzettoTaken = (s, team) => s.pozzetto[team] != null;
 // Perché una mossa non va per i vincoli di fine turno: sono anche le frasi di view.vincolo.
 const WHY = Object.freeze({
   burraco: 'Per chiudere serve almeno un burraco.',
-  giro: 'Nel primo giro non si chiude.',
-  matta: 'Non si chiude scartando una matta.',
+  giro: 'Non si può chiudere nel primo giro.',
+  matta: 'Non si può chiudere scartando una matta.',
   scarto: 'Per chiudere devi tenere una carta da scartare.',
   raccolta: 'Non puoi scartare la carta appena presa dagli scarti.',
-  stallo: 'Per un giro ognuno ha preso la carta scartata: ora peschi dal mazzo.',
+  stallo: 'Per un giro tutti hanno preso la carta scartata: ora devi pescare dal mazzo.',
 });
 /** Dopo un giro di soli cambi carta chi è di turno, prima di pescare, deve pescare dal tallone (vedi in testa). */
 const mustDrawNow = (s) => s.phase === 'play' && !s.drawn && s.mustDraw != null && s.stock.length > 2;
@@ -543,7 +543,7 @@ export default {
       names: { base: 'Pulito 200, sporco 100', semipulito: 'Pulito 200, semipulito 150, sporco 100', completi: 'Anche super burraco 250 e burraco reale 300' },
       help: 'Il burraco pulito è senza matte, quello sporco ha una matta. Il semipulito ha la matta, ma anche almeno 7 carte di fila senza matta. L’ultima scelta aggiunge due premi dei tornei.' },
     stallo: { default: 'pesca', values: ['pesca', 'fine'], advanced: true,
-      label: 'Se per un giro nessuno pesca',
+      label: 'Che cosa succede se per un giro nessuno pesca?',
       names: { pesca: 'Il prossimo pesca dal mazzo', fine: 'La mano finisce' },
       help: 'Succede quando ognuno, a turno, prende l’unica carta degli scarti e ne scarta un’altra, senza calare né attaccare. Con «Il prossimo pesca dal mazzo» la mano va avanti.' },
   },
@@ -613,7 +613,7 @@ export default {
       const cards = action.cards;
       if (!isCardList(cards) || !cards.every((c) => hand.includes(c))) throw new RuleError('Non hai in mano tutte queste carte.');
       const info = meldInfo(cards);
-      if (!info) throw new RuleError('Non vale. Servono almeno 3 carte di fila dello stesso seme o 3 dello stesso valore, con una matta al massimo.');
+      if (!info) throw new RuleError('Questa combinazione non è valida. Servono almeno 3 carte di fila dello stesso seme o 3 dello stesso valore, con al massimo una matta.');
       if (info.kind === 'gruppo' && teamMelds(state, team).some((m) => m.kind === 'gruppo' && m.rank === info.rank)) throw new RuleError('C’è già un tris di questo valore: attacca le carte a quello.');
       if (!afterOk(state, seat, cards, null)) throw new RuleError('Così non ti resta una carta da scartare.');
       const s = structuredClone(state);

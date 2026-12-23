@@ -524,12 +524,12 @@ export function creaUI(cfg = {}){
 
   result(st){
     const r = st.status.result, me = st.me?.seat;
-    const title = r.draw ? `Pari: ${names(st, r.winners)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`;
+    const title = r.draw ? `Parità: ${names(st, r.winners)}` : me != null && r.winners[0] === me ? 'Hai vinto' : `Vince ${esc(nameOf(st, r.winners[0]))}`;
     const n = (p) => (r.single ? r.points[p] : r.scores[p]);
     const val = (p) => (r.single ? `${points(r.points[p])} in mano` : points(r.scores[p]));
     // i punti con la stella e la parola (09 §2.3, 14 §1); per chi legge con la voce, la riga dice «Anna: 12 punti»; le mani
     // giocate a pillola, la regola che conta in parole
-    const nota = r.single ? 'Vince chi chiude' : `${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`, { piccola: true })} <span>Meno punti è meglio</span>`;
+    const nota = r.single ? 'Vince chi chiude' : `${conta('giro', r.hands, `Dopo ${r.hands === 1 ? 'una mano' : `${r.hands} mani`}`, { piccola: true })} <span>Vince chi ha meno punti</span>`;
     return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><p class="s4-fine-nota">${nota}</p>
       <ol class="fine-punti">${r.ranking.map((p) => `<li${rigaFine({ vince: r.winners.includes(p), mio: p === me })} aria-label="${voceChi(st, [p])}: ${val(p)}"><span class="fine-chi">${chiRiga(st, [p])}</span>${valoreFine(n(p))}</li>`).join('')}</ol>`;
   },

@@ -43,7 +43,7 @@ async function attivazioneOpzioni(c){
   if (!chiave || !(await uguali(c.corpo.chiave, chiave))){
     await t.sbagliato();
     a.audit('attivazione.chiave-sbagliata', {}, 'rifiutato');
-    throw errore('vietato', undefined, 'La chiave di attivazione non è giusta.');
+    throw errore('vietato', undefined, 'La chiave di attivazione non è corretta.');
   }
   await t.riuscito();
   await sql`INSERT INTO admin_users (id, name) VALUES (${ADMIN_ID}, ${c.corpo.nome}) ON CONFLICT (id) DO NOTHING`.execute(db);

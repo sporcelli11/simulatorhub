@@ -564,12 +564,12 @@ test('trentuno regia: il perché, in poche parole — pari, al riparo; e «Sei s
     return s; };
   let s = gioca({});
   assert.deepEqual(s.summary.losers, [0]);
-  assert.deepEqual(esito(stDi(s)), { chi: 'Perde G0', perche: 'Pari: perde chi ha bussato', poi: [] });
+  assert.deepEqual(esito(stDi(s)), { chi: 'Perde G0', perche: 'Parità: perde chi ha bussato', poi: [] });
   assert.match(ui.hand(stDi(s, 0), null), /Perdi una vita/);
   assert.match(ui.hand(stDi(s, 1), null), /Sei salvo</);
   assert.match(ui.hand(stDi(s, 2), null), /Sei salvo per 7 punti/);
   s = gioca({ pariBussata: PARI.altri });
-  assert.deepEqual(esito(stDi(s)), { chi: 'Perde G1', perche: 'Pari: chi ha bussato è salvo', poi: [] });
+  assert.deepEqual(esito(stDi(s)), { chi: 'Perde G1', perche: 'Parità: chi ha bussato è salvo', poi: [] });
   // chi perde si vede sul telefono anche in otto: nessuna fila che scorre, tutte le targhe nella griglia
   let o = rigged({ seats: 8, hands: OTTO, stock: [], options: { primoGiro: true } });
   o = act(o, 0, 'bussa');

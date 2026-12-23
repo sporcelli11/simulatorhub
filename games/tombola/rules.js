@@ -177,7 +177,7 @@ function vociCasa(nomi){
     const n = m ? Number(m[1]) : 0, nome = m ? m[2].replace(/\s+/g, ' ').trim() : '';
     if (!(n >= 1 && n <= 90)) throw new RuleError('Il numero va da 1 a 90.');
     if (nome.length > CASA_MAX) throw new RuleError(`Il nome può avere al massimo ${CASA_MAX} lettere.`);
-    if (nome && nomeOffensivo(nome)) throw new RuleError('Questo nome non va bene: scegline un altro.');
+    if (nome && nomeOffensivo(nome)) throw new RuleError('Non puoi usare questo nome: scegline un altro.');
     return [n, nome];
   });
 }
@@ -215,8 +215,8 @@ export default {
     // Il 22/12/2026 Sergio ha ridetto la regola («se puoi fare ambo non puoi fare terno sulla stessa linea ma puoi fare la
     // quaterna»): era già così, ma il testo di prima («il premio dopo su un'altra riga») non diceva della quaterna.
     stessaRiga: { default: false, values: [false, true], advanced: false,
-      label: 'Ambo e terno sulla stessa riga?', names: { false: 'No, ma la quaterna sì', true: 'Sì, tutti i premi' },
-      help: 'No: chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna. Allo stesso modo, dopo il terno si salta la quaterna e dopo la quaterna si salta la cinquina. Sì: sulla stessa riga si possono fare tutti i premi.' },
+      label: 'Si possono fare ambo e terno sulla stessa riga?', names: { false: 'No, ma la quaterna sì', true: 'Sì, tutti i premi' },
+      help: 'Con «No, ma la quaterna sì» chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna. Allo stesso modo, dopo il terno si salta la quaterna e dopo la quaterna si salta la cinquina. Con «Sì, tutti i premi» sulla stessa riga si possono fare tutti i premi.' },
   },
 
   /** Ogni quanti secondi esce un numero: lo sceglie il capotavola, prima della partita o mentre si gioca (richiesta di

@@ -5,9 +5,9 @@
 30-regole-solitario#565b0125,Regole · Solitario,nome nell’esempio,Sopra,,compare 2 volte
 30-regole-solitario#32959213,Regole · Solitario,passo con l’icona,Ci sono sette colonne: in ognuna solo l’ultima carta è scoperta.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-solitario#68c85bbc,Regole · Solitario,passo con l’icona,"Nelle colonne si scende di uno, alternando rosso e nero.",,"passo in vista: una riga, al massimo 13 parole"
-30-regole-solitario#31d5a1f9,Regole · Solitario,passo con l’icona,Si girano le carte del tallone e si gioca quella sopra.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-solitario#45dd6264,Regole · Solitario,passo con l’icona,Si girano le carte del tallone e si gioca quella in cima.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-solitario#b1817d12,Regole · Solitario,passo con l’icona,"Le basi salgono dall’asso al re, seme per seme.",,"passo in vista: una riga, al massimo 13 parole"
-30-regole-solitario#79a41f67,Regole · Solitario,passo con l’icona,Riesce quando tutte le 52 carte sono sulle basi.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-solitario#448e14bd,Regole · Solitario,passo con l’icona,Il solitario riesce quando tutte le 52 carte sono sulle basi.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
 30-regole-solitario#16645541,Regole · Solitario,regola,"Ci sono 7 colonne da 1 a 7 carte, con l’ultima di ognuna scoperta. Le altre 24 carte sono il tallone.",,regola: circa 20 parole al massimo
 30-regole-solitario#322d5dde,Regole · Solitario,regola,Si spostano le carte scoperte: nelle colonne si scende di uno alternando rosso e nero. Dal tallone si girano altre carte.,,regola: circa 20 parole al massimo
 30-regole-solitario#2326a126,Regole · Solitario,regola,"Si porta ogni seme sulla sua base, dall’asso al re. Il solitario riesce quando le basi hanno tutte le 52 carte.",,regola: circa 20 parole al massimo
@@ -29,10 +29,9 @@
 30-regole-solitario#b8f86748,Regole · Solitario,regola,"Le basi sono quattro, una per seme. Cominciano dall’asso e salgono fino al re.",,regola: circa 20 parole al massimo
 30-regole-solitario#459e4051,Regole · Solitario,regola,La carta in cima a una base può tornare su una colonna.,,regola: circa 20 parole al massimo
 30-regole-solitario#226d7ec9,Regole · Solitario,titolo di regola,Fine,,titolo: da 1 a 3 parole
-30-regole-solitario#448e14bd,Regole · Solitario,regola,Il solitario riesce quando tutte le 52 carte sono sulle basi.,,regola: circa 20 parole al massimo
-30-regole-solitario#e37af7fa,Regole · Solitario,regola,"Non tutte le partite riescono. Se non ci sono più mosse, si chiude la partita.",,regola: circa 20 parole al massimo
+30-regole-solitario#6800325c,Regole · Solitario,regola,"Non tutti i solitari riescono. Se non ci sono più mosse, si chiude la partita.",,regola: circa 20 parole al massimo
 30-regole-solitario#bf2301da,Regole · Solitario,parola del gioco,Tallone,,
-30-regole-solitario#aac6784f,Regole · Solitario,parola del gioco,le carte coperte da cui giri.,,
+30-regole-solitario#6738f9f3,Regole · Solitario,parola del gioco,le carte coperte da girare.,,
 30-regole-solitario#8a8c84bd,Regole · Solitario,parola del gioco,Pozzo,,
 30-regole-solitario#56b436f5,Regole · Solitario,parola del gioco,"le carte girate dal tallone, scoperte: giochi quella in cima.",,
 30-regole-solitario#077fe9c5,Regole · Solitario,parola del gioco,Base,,

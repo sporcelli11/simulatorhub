@@ -819,7 +819,7 @@ test('tressette regia: a fine smazzata, se la partita va avanti, a chi va e con 
   for (const seat of [null, 0, 1]) assert.deepEqual(regia(ui.table(uiState(s, seat))), [atteso], `posto ${seat}`);
   // con gli stessi punti: «Smazzata pari», livello 2
   const pari = { ...s, summary: { ...s.summary, points: [6, 6] } };
-  assert.deepEqual(regia(ui.table(uiState(pari, null))), [{ k: 'scena-ts-1-smazzata', livello: '2', titolo: 'Smazzata pari', sotto: '+6 punti per coppia' }]);
+  assert.deepEqual(regia(ui.table(uiState(pari, null))), [{ k: 'scena-ts-1-smazzata', livello: '2', titolo: 'Smazzata in parità', sotto: '+6 punti per coppia' }]);
   // in due il nome
   const due = { ...s, n: 2, summary: { ...s.summary, points: [3, 8] } };
   const st2 = { ...uiState(s, null), view: { ...ts.view(s, null), seats: 2, teams: [0, 1], summary: due.summary } };

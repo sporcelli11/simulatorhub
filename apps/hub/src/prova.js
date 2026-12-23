@@ -129,7 +129,7 @@ export function creaGuida({ tavolo, passi, zitte = [], ui = null, emetti = () =>
       if (zitte.includes(msg.action?.type) && !uguali(msg.action, attesa)) return { ok: true, ignorato: true };
       if (fase === 'aspetta' || fase === 'bene') return { ok: false, msg: 'Aspetta un momento.' };
       if (!attesa) return { ok: false, msg: passi[i]?.fine ? 'Il giro di prova è finito.' : 'Prima tocca «Avanti».' };
-      if (!(passi[i].va ? passi[i].va(msg.action, st()) : uguali(msg.action, attesa))) return { ok: false, msg: val(passi[i].altra, st(), attesa) || 'Per ora fai la mossa accesa.' };
+      if (!(passi[i].va ? passi[i].va(msg.action, st()) : uguali(msg.action, attesa))) return { ok: false, msg: val(passi[i].altra, st(), attesa) || 'Per ora fai la mossa evidenziata.' };
       const r = await tavolo.manda(msg);
       if (!r.ok) return r;
       const g = giro;

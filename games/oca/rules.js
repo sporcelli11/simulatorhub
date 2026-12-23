@@ -185,8 +185,8 @@ export default {
   players: { min: 2, max: 8 },
   options: {
     fermi: { default: 'aspetta', values: ['aspetta', 'giri'], advanced: false,
-      label: 'Chi è nel pozzo o in prigione', names: { aspetta: 'Aspetta che arrivi un altro', giri: 'Al più due giri' },
-      help: 'Con «Al più due giri» chi è fermo salta due turni e poi riparte, anche se non è arrivato nessuno. Per il pozzo la regola è in alcune stampe inglesi, per la prigione è una regola nostra.' },
+      label: 'Chi è nel pozzo o in prigione', names: { aspetta: 'Aspetta che arrivi un altro giocatore', giri: 'Al massimo due giri' },
+      help: 'Con «Al massimo due giri» chi è fermo salta due turni e poi riparte, anche se non è arrivato nessuno. Per il pozzo la regola è in alcune stampe inglesi, per la prigione è una regola di Desco.' },
     dado: { default: 'due', values: ['due', 'uno'], advanced: false,
       label: 'Dalla casella 53 in poi', names: { due: 'Si lanciano due dadi', uno: 'Un dado solo' },
       help: 'Con «Un dado solo» è più facile fare il numero giusto per la 63. È una regola del palio dell’oca di Mirano.' },

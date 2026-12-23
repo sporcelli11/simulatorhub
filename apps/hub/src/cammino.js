@@ -83,10 +83,10 @@ export const MEDAGLIE = Object.freeze({
   'partite-10': { ico: 'partita', corto: '10 partite', come: 'Finisci 10 partite.', rarita: 'comune', conta: (c) => c.partite, su: 10 },
   'partite-50': { ico: 'medaglia', corto: '50 partite', come: 'Finisci 50 partite.', rarita: 'molto-raro', conta: (c) => c.partite, su: 50 },
   'vinte-10': { ico: 'corona', corto: '10 vittorie', come: 'Vinci 10 partite.', rarita: 'raro', conta: (c) => c.vinte, su: 10 },
-  'giochi-3': { ico: 'carte', corto: '3 giochi', come: 'Finisci una partita a 3 giochi diversi.', rarita: 'comune', conta: (c) => Object.keys(c.giochi).length, su: 3 },
-  'giochi-6': { ico: 'mazzo', corto: '6 giochi', come: 'Finisci una partita a 6 giochi diversi.', rarita: 'raro', conta: (c) => Object.keys(c.giochi).length, su: 6 },
+  'giochi-3': { ico: 'carte', corto: '3 giochi', come: 'Finisci almeno una partita in 3 giochi diversi.', rarita: 'comune', conta: (c) => Object.keys(c.giochi).length, su: 3 },
+  'giochi-6': { ico: 'mazzo', corto: '6 giochi', come: 'Finisci almeno una partita in 6 giochi diversi.', rarita: 'raro', conta: (c) => Object.keys(c.giochi).length, su: 6 },
   serata: { ico: 'feste', corto: 'Una serata', come: 'Gioca 3 partite di fila allo stesso tavolo.', rarita: 'raro' },
-  'computer-bravo': { ico: 'bot', corto: 'Computer bravo', come: 'Batti il computer al livello «Bravo».', rarita: 'raro' },
+  'computer-bravo': { ico: 'bot', corto: 'Computer esperto', come: 'Batti il computer al livello «Esperto».', rarita: 'raro' },
 });
 const medagliaDi = (t) => MEDAGLIE[t.id] || { ico: 'medaglia', corto: t.nome, come: '', rarita: 'comune' };
 function medagliaHTML(t, c, i){
@@ -94,7 +94,7 @@ function medagliaHTML(t, c, i){
   const ok = c.traguardi.includes(t.id);
   const fatto = m.conta ? Math.min(m.su, m.conta(c)) : 0;
   const quanto = !ok && m.conta ? `<span class="medaglia-quanto" aria-hidden="true">${fatto} di ${m.su}</span>` : '';
-  const voce = `${t.nome}${ok ? ': preso' : m.conta ? `: da prendere, ${fatto} di ${m.su}` : ': da prendere'}`;
+  const voce = `${t.nome}${ok ? ': raggiunto' : m.conta ? `: da raggiungere, ${fatto} di ${m.su}` : ': da raggiungere'}`;
   // ogni medaglia è un pulsante: un tocco apre che cos'è, come si prende e quanto è rara (la «i» nell'angolo lo dice)
   return `<li class="${ok ? 'preso' : 'da-prendere'}" style="--i:${i}"><button type="button" class="medaglia-bt" data-act="traguardo" data-id="${esc(t.id)}"><span class="medaglia" aria-hidden="true">${ICON[m.ico] || ICON.medaglia}<span class="medaglia-i">i</span></span><span class="medaglia-nome" aria-hidden="true">${esc(m.corto)}</span>${quanto}<span class="solo-voce">${esc(voce)}</span></button></li>`;
 }
@@ -105,11 +105,11 @@ export function traguardoHTML(id, c){
   if (!t) return '';
   const m = medagliaDi(t), ok = c.traguardi.includes(t.id);
   const fatto = m.conta ? Math.min(m.su, m.conta(c)) : 0;
-  const statoT = ok ? 'Preso' : m.conta ? `${fatto} di ${m.su}` : 'Da prendere';
+  const statoT = ok ? 'Raggiunto' : m.conta ? `${fatto} di ${m.su}` : 'Da raggiungere';
   const riga = (nome, valore) => `<div><dt>${nome}</dt><dd>${valore}</dd></div>`;
   return `<div class="traguardo-foglio ${ok ? 'preso' : 'da-prendere'}"><span class="medaglia grande" aria-hidden="true">${ICON[m.ico] || ICON.medaglia}</span>
     <h2 id="foglio-traguardo-titolo">${esc(t.nome)}</h2><p class="traguardo-stato">${statoT}</p>
-    <dl class="traguardo-dati">${riga('Come si prende', esc(m.come))}${riga('Rarità', RARITA[m.rarita] || RARITA.comune)}${riga('Vale', `${t.premio} punti`)}</dl></div>`;
+    <dl class="traguardo-dati">${riga('Come si raggiunge', esc(m.come))}${riga('Rarità', RARITA[m.rarita] || RARITA.comune)}${riga('Vale', `${t.premio} punti`)}</dl></div>`;
 }
 
 /** La pagina «Il tuo cammino» (#/cammino): chi sei, livello, conti, medaglie prese e da prendere. */

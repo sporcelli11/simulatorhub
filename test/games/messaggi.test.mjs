@@ -58,7 +58,7 @@ test('messaggi: il motore dice perché la mossa non va, con le parole delle rego
   assert.throws(() => b.act(turn, { type: 'gioca', card: b.state().hands[1 - turn][0] }), (e) => e instanceof RuleError && e.message === 'Non hai questa carta in mano.');
   assert.throws(() => b.act(1 - turn, b.legal(turn)[0]), (e) => e.code === 'turno');
   // forma sbagliata (apply non dà un motivo): la frase generica, senza crash
-  assert.throws(() => b.act(turn, { ...b.legal(turn)[0], extra: 1 }), (e) => e instanceof RuleError && e.message === 'Questa mossa ora non si può fare.');
+  assert.throws(() => b.act(turn, { ...b.legal(turn)[0], extra: 1 }), (e) => e instanceof RuleError && e.message === 'Non puoi fare questa mossa in questo momento.');
   // varianti e numero di giocatori
   assert.throws(() => createMatch(briscola, { seats: 5, seed: SEED }), (e) => e.code === 'giocatori' && e.message === 'A Briscola si gioca in 2, 3 o 4: ora siete 5.');
   assert.throws(() => resolveOptions(briscola, { dueTolto: 'C1' }), (e) => e.code === 'variante' && e.message === 'Valore non previsto per «In tre: quale due si toglie?».');
