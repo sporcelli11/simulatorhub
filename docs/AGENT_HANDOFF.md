@@ -3376,4 +3376,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   dalle prove: il livello «Bravo» si leggeva ancora sulla TV e nel lettore di schermo (`dati.js`, `salotto.js`). Errore vero
   corretto: nel Traversone chi fa la sola leggeva «suo punteggio» invece di «tuo». Termini e privacy non toccati: 15 frasi
   segnalate, cambiarle fa riaccettare i termini. Battute di Leo non toccate. App Android: testi cambiati nel sorgente,
-  APK non ricostruita. Non provato su telefoni e TV veri.
+  APK non ricostruita. Non provato su telefoni e TV veri. A fine partita «Un’altra partita» è più lunga di «Ancora una»: i due
+  pulsanti si dividono lo spazio secondo le parole e sotto i 376 px il primo perde l'icona (`partita.css`, `.tel-fine-piede`).
+  Schermate dell'Inizio e della guida rifatte (`foto-racconto.mjs`: ora tocca la TV, altrimenti nella foto resta «Premi OK
+  per sentire la voce»). Prove nel browser rosse **anche sulla versione pubblicata**, quindi non di questo lavoro e da
+  sistemare: `hub-sostituto.mjs` (aspetta 60 s un posto che dal 23/12 si libera dopo un minuto dalla chiusura della pagina)
+  e `hub-account-vero.mjs` dal percorso 7 (cerca nell'Inizio il pulsante «Usa questo schermo come TV», che non c'è più).

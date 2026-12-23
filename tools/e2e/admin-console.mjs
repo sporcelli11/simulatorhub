@@ -259,7 +259,7 @@ try {
     await tel.evaluate(() => { window.__fatto = window.__chiedi({ gioco: 'briscola', computer: true }); });
     await tel.getByRole('heading', { name: 'Com’è andata la partita a Briscola?' }).waitFor();
     assert.equal(await tel.getByRole('button', { name: 'Invia' }).isDisabled(), true, '«Invia» aspetta il voto');
-    await tel.getByRole('button', { name: 'Negative' }).click();
+    await tel.getByRole('button', { name: 'Non bene' }).click();
     await tel.locator('#foglio-opinione textarea').fill('Le carte sono piccole. Scrivetemi a mario.rossi@esempio.it o al 347 123 4567');
     await tel.screenshot({ path: `${OUT}18-com-e-andata.png` });
     await tel.getByRole('button', { name: 'Invia' }).click();

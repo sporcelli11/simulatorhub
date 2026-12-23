@@ -424,7 +424,7 @@ function esito(){
 }
 function bannerConferma(io){
   if (io.utente?.emailVerificata !== false) return '';
-  return `<div class="conto-banner" role="status"><p><b>Conferma la tua email.</b> Ti abbiamo mandato un link a ${esc(io.utente.email || '')}. Finché non la confermi, le partite non entrano nelle statistiche.</p>
+  return `<div class="conto-banner" role="status"><p><b>Conferma la tua email.</b> Ti abbiamo inviato un link a ${esc(io.utente.email || '')}. Finché non la confermi, le partite non entrano nelle statistiche.</p>
     <p class="altri-link">${link('conto-rimanda', 'Invia di nuovo')}</p></div>`;
 }
 function profiloHTML(io){
@@ -700,7 +700,7 @@ export function moduloConto(f, err){
     const { conferma, ...dati } = v;
     chiama('/api/auth/sign-up/email', { ...dati, consensi: { privacy: true, termini: true, ...(spunta(f, 'marketing') ? { marketing: true } : {}) }, ...(s.gettone ? { turnstile: s.gettone } : {}) }).then((r) => {
       fine(); gettoneUsato();
-      if (r.status === 200){ s.avviso = 'Account creato. Ti abbiamo mandato un link per confermare l’email.'; s.avvisoDa = 0; return entrato({ verso: '#/profilo' }); }
+      if (r.status === 200){ s.avviso = 'Account creato. Ti abbiamo inviato un link per confermare l’email.'; s.avvisoDa = 0; return entrato({ verso: '#/profilo' }); }
       if (r.status === 422 || r.d?.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' || r.d?.code === 'USER_ALREADY_EXISTS') return no('', [{ campo: 'email', messaggio: 'Con questa email c’è già un account. Accedi, o usa «Password dimenticata?».' }]);
       dalServer(r, 'Non siamo riusciti a creare l’account. Riprova.');
     }).catch(muto);

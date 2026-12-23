@@ -93,7 +93,7 @@
 07-account#32be2317,Account,frase,"Forse l’hai già usato, o ne hai chiesto uno più recente.",,
 07-account#f27d6a4d,Account,frase,Il server non risponde.,,
 07-account#f360775c,Account,etichetta,Riprova,,
-07-account#a51a8793,Account,frase,"<b>Conferma la tua email.</b> Ti abbiamo mandato un link a {1}. Finché non la confermi, le partite non entrano nelle statistiche.",,"Lascia {1}: il programma ci mette un valore. {1} = esc(io.utente.email || '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
+07-account#7c7a00af,Account,frase,"<b>Conferma la tua email.</b> Ti abbiamo inviato un link a {1}. Finché non la confermi, le partite non entrano nelle statistiche.",,"Lascia {1}: il programma ci mette un valore. {1} = esc(io.utente.email || '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
 07-account#33061a4b,Account,voce per lettore di schermo,Cambia l’animale,,"si sente, non si vede: parole intere, niente sigle"
 07-account#d91bed8a,Account,etichetta,I tuoi dati,,compare 2 volte
 07-account#b96737ee,Account,etichetta,Preferenze,,compare 2 volte
@@ -151,7 +151,7 @@
 07-account#77837d5b,Account,frase,Le due password non coincidono.,,compare 3 volte
 07-account#be7065d9,Account,frase,Per creare l’account accetta i termini e conferma di aver letto l’informativa.,,
 07-account#9f6c222e,Account,frase,"Aspetta che la verifica qui sopra sia completata, poi riprova.",,compare 2 volte
-07-account#49ca77fe,Account,frase,Account creato. Ti abbiamo mandato un link per confermare l’email.,,
+07-account#4d11c3de,Account,frase,Account creato. Ti abbiamo inviato un link per confermare l’email.,,
 07-account#90e81d12,Account,frase,"Con questa email c’è già un account. Accedi, o usa «Password dimenticata?».",,
 07-account#0c722157,Account,frase,Non siamo riusciti a creare l’account. Riprova.,,
 07-account#1656b77b,Account,frase,Non siamo riusciti a inviare il link. Riprova.,,

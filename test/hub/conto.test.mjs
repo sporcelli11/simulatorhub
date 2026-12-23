@@ -187,8 +187,8 @@ test('Registrati: il corpo che va al server, poi dentro con l’avviso e il prof
   assert.deepEqual(chiamate[0], ['POST', '/api/auth/sign-up/email', { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', sesso: 'non_dichiarato', nazionalita: 'IT', citta: 'Bari', email: 'anna@esempio.it', password: 'una frase lunga', consensi: { privacy: true, termini: true, marketing: true } }]);
   assert.deepEqual(errori, []);
   const p = schermoConto({ view: 'profilo' }).html;
-  assert.match(p, /Account creato\. Ti abbiamo mandato un link per confermare l’email\./);
-  assert.match(p, /<b>Conferma la tua email\.<\/b> Ti abbiamo mandato un link a anna@esempio\.it\.[\s\S]*data-act="conto-rimanda">Invia di nuovo/);
+  assert.match(p, /Account creato\. Ti abbiamo inviato un link per confermare l’email\./);
+  assert.match(p, /<b>Conferma la tua email\.<\/b> Ti abbiamo inviato un link a anna@esempio\.it\.[\s\S]*data-act="conto-rimanda">Invia di nuovo/);
   _impostaConto({ io: 'fuori' });
   moduloConto(f(), (t) => errori.push(t));
   await attendi();

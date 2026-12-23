@@ -486,7 +486,7 @@ try {
     // dalla pagina: l'indirizzo del QR sul telefono di chi non è capotavola
     await bruno.goto(`${SITO}/#/collega/${c3}`);
     await bruno.waitForURL(new RegExp(`#/t/${code}$`), { timeout: 8000 });
-    await bruno.waitForFunction(() => /Solo chi ha aperto il tavolo collega la TV/.test(document.body.textContent), null, { timeout: 5000 });
+    await bruno.waitForFunction(() => /Solo chi ha aperto il tavolo può collegare la TV/.test(document.body.textContent), null, { timeout: 5000 });
     await foto(bruno, '11b-bruno-non-collega-la-tv');
     // e dal collegamento, come farebbe una pagina modificata: il tavolo dice di no
     await aspetta('bruno', code, (x) => x.me?.name === 'Bruno');

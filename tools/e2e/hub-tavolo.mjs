@@ -442,7 +442,7 @@ try {
   assert.deepEqual(await aiuti(), ['desco.aiuto.posti', 'desco.aiuto.trascina', 'desco.giocato.briscola', 'desco.intro'], 'aiuti già visti');
   await solo.evaluate(() => { location.hash = '#/come'; });
   await solo.click('[data-act="rivedi-aiuti"]'); await solo.waitForSelector('[data-k="aiuti-ok"]:not([hidden])');
-  assert.match(await solo.textContent('[data-k="aiuti-ok"]'), /rivedi come si trascinano le carte/);
+  assert.match(await solo.textContent('[data-k="aiuti-ok"]'), /rivedrai come si trascinano le carte/);
   assert.deepEqual(await aiuti(), ['desco.giocato.briscola', 'desco.intro'], 'si dimenticano gli aiuti (la mano e i posti); i ricordi della prima partita restano');
   await nuovaPartita();
   await solo.waitForSelector('.gesti-aiuto .gesti-mano', { timeout: 4000 });   // la mano disegnata torna nella stessa pagina
