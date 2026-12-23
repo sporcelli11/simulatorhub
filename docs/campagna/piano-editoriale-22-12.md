@@ -326,3 +326,5 @@ Ordine d'uscita: B3, B2, B1, così «Che cos'è Desco» resta il più in alto. F
 `/mnt/project-files/campagna/base-23-12/`; si rifanno con `tools/campagna/nativo/LEGGIMI.md`, «I caroselli di base».
 **Da rivedere** quando cambia il numero dei giochi, l'Inizio del sito o il modo di collegare la TV. Il collegamento della TV con il
 QR (B2, passo 4) non è ancora stato provato su una TV vera.
+
+**Approvazione** (Sergio, 23/12, 19:02): B1 e B3 escono subito, li pubblica lui a mano; B2 aspetta la sua prova dell'account e della TV.
