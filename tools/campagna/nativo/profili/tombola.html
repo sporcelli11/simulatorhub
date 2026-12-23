@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script type="module">
+// B · È uscito il 25: il tabellone vero della Tombola (colori e caselle di games/tombola/style.css), il numero e la sua carta
+import * as C from '/profili/pezzi.js'; import { cartaScena } from '/desco/games/tombola/scene.js'; const { pezzo, INK, ORO, AVORIO } = C;
+C.defs(`<linearGradient id="legno" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5520"/><stop offset=".6" stop-color="#6B3E16"/><stop offset="1" stop-color="#5A3416"/></linearGradient>`);
+C.defs(`<linearGradient id="velo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8362B"/><stop offset="1" stop-color="#8E1D16"/></linearGradient>`);
+let q = `<rect width="1640" height="624" fill="url(#velo)"/>` + Array.from({ length: 21 }, (_, i) => `<path d="M${i * 82 - 10} 0Q${i * 82 + 18} 312 ${i * 82 - 6} 624H${i * 82 + 30}Q${i * 82 + 46} 312 ${i * 82 + 26} 0Z" fill="#7a1710" opacity=".42"/>`).join('') + C.luci([[-60, -14], [360, -2], [820, -14], [1280, -2], [1700, -14]], 30, 64);
+const W = 268, y0 = 236, H = 262;
+q += `<rect x="-20" y="${y0 - 30}" width="1680" height="${H + 60}" fill="#000" opacity=".3" transform="translate(0 14)"/><rect x="-20" y="${y0 - 30}" width="1680" height="${H + 60}" fill="url(#legno)" stroke="${INK}" stroke-width="8"/><path d="M0 ${y0 - 18}H1640M0 ${y0 + H + 18}H1640" stroke="#B9803C" stroke-width="7"/>`;
+for (let n = 22; n < 30; n++){ const x = 800 + (n - 25) * W, su = [22, 27].includes(n); q += `<rect x="${x - W / 2 + 9}" y="${y0}" width="${W - 18}" height="${H}" rx="34" fill="${su ? '#FFF3C9' : '#34190a'}"/><text x="${x}" y="${y0 + H / 2 + 52}" font-size="150" text-anchor="middle" fill="${su ? '#2A1710' : '#94755a'}" letter-spacing="-6">${n}</text>`; }
+pezzo(q);
+pezzo(`<circle r="420" fill="url(#alone)" opacity=".5"/><rect x="-214" y="-172" width="428" height="344" rx="58" fill="#000" opacity=".4" transform="translate(0 16)"/><rect x="-214" y="-172" width="428" height="344" rx="58" fill="${ORO}" stroke="#FFFDF6" stroke-width="18"/><text y="104" font-size="300" text-anchor="middle" fill="#1D2320" letter-spacing="-14">25</text>`).posa({ x: 800, y: 372, r: -4, s: .97 });
+C.scritta('È uscito il', 622, 166, 124, AVORIO, { r: 0 });
+const albero = cartaScena('neve').replace('<svg ', '<svg x="-120" y="-200" width="240" height="240" ');
+pezzo(`<rect x="-160" y="-215" width="320" height="400" rx="26" fill="#000" opacity=".35" transform="translate(4 14)"/><rect x="-160" y="-215" width="320" height="400" rx="26" fill="#FFFDF8" stroke="${INK}" stroke-width="7"/>${albero}<text y="134" font-size="84" text-anchor="middle" fill="#1D2320" letter-spacing="-2">Natale</text>`).posa({ x: 1180, y: 346, r: 6, s: 1.0 });
+C.pronto();
+</script></body></html>

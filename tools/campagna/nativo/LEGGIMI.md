@@ -118,3 +118,18 @@ node tools/campagna/nativo/calendario.mjs <cartella>    # calendario.pdf in ogni
 
 Consegna: `/mnt/project-files/campagna/zip-social-22-12/`. I caroselli per TikTok diventano 9:16; N3b (il finale di N3, 20 s) si taglia qui.
 Dopo aver cambiato un pezzo, un testo o una data si rifanno tutti e quattro.
+
+## Le immagini dei profili (Natale, 23/12/2026)
+
+`profili/`: copertina Facebook, banner YouTube, foto profilo e copertine delle storie in evidenza, disegnate con i pezzi veri dell'app (animali, carte, cavalli del Cavadduzzu, carta «Natale» della Tombola). Pezzi comuni in `pezzi.js`. Tre stili: `slitta.html`, `panettone.html`, `tombola.html`. Le immagini finite sono in `/mnt/project-files/social/natale-23-12/`.
+
+Nella cartella di lavoro: `ln -s $N/cartone.js $N/profili . && ln -s $N/../../.. desco && mkdir -p out`, `p.woff2` e il server come sopra. Poi:
+
+```sh
+node $N/profili/foto.mjs profili/slitta.html out/copertina.png 1640 624 2         # Facebook, al doppio
+node $N/profili/foto.mjs 'profili/yt.html?x=c' out/youtube.png 2560 1440           # x: a panettone, b tombola, c slitta
+node $N/profili/foto.mjs 'profili/tondi.html?q=p-c' out/profilo.png 1080 1080      # p-a, p-b, p-c
+node $N/profili/foto.mjs 'profili/tondi.html?q=giochi' out/giochi.png 1080 1920    # comincia, giochi, domande, feste
+```
+
+Zone sicure: Facebook sul telefono mostra solo x 266-1374 della copertina e la foto profilo copre l'angolo in basso a sinistra; YouTube sul telefono mostra solo x 507-2053, y 508-931. La posizione della foto profilo è una stima, da guardare sulla pagina vera. `insieme.html` è la tavola di confronto.

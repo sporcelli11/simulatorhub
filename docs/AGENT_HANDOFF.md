@@ -3390,3 +3390,8 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. Termini: con il sì
   di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
   chi ha un account li riaccetta.
+- Immagini dei profili social (23/12, ramo claude/project-thread-afzvbn). Sergio ha bocciato la copertina Facebook del 20/12
+  («da rifare in base alla identity di oggi, soprattutto a tema natalizio») e poi ha chiesto immagini nuove per tutti i social.
+  Tre stili completi (slitta, panettone, Tombola) in `/mnt/project-files/social/natale-23-12/`, strumenti in
+  `tools/campagna/nativo/profili/`. Sergio ha scelto
+  «Dopo il panettone» (23/12): file pronti in `scelto-panettone/`. Non provati sulle pagine vere di Facebook, YouTube e Instagram.

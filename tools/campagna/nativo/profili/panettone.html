@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script type="module">
+// A · Dopo il panettone si gioca: il tavolino di Desco, largo quanto la copertina, con tutta la compagnia
+import * as C from '/profili/pezzi.js'; const { pezzo, INK, ORO, AVORIO, ROSSO } = C;
+pezzo(`<rect width="1640" height="624" fill="#176B43"/>${C.raggi(820, 420, '#1E7C4F')}${C.luci([[-60, -14], [360, -2], [820, -14], [1280, -2], [1700, -14]], 30, 64)}`);
+const Y = 398, S = 1.98, pos = [
+ ['pinguino', 90, '#F2B33D', 'C10', 1], ['gatto', 300, '#FF6B5A', 'D7', 1], ['orso', 500, '#3f6fb5', 'S3', -1],
+ ['volpe', 1140, '#8a5fc0', 'B1', -1], ['coniglio', 1340, '#F2B33D', 'D10', 1], ['gufo', 1550, '#FF6B5A', 'C1', -1]];
+pos.forEach(([id, x, m, c, g], i) => C.amico(id, { x, y: Y, s: S, tr: [-4, 5, -5, 5, -4, 4][i], umore: null, mani: [[-40, 48], [40, 48]] }, { maglia: m, cappello: id === 'gatto' || id === 'gufo' ? 0 : g, hs: { coniglio: .8 }[id] || .9, hr: { coniglio: 26 }[id] || 8 }));
+// il tavolo: il tavolino di Desco visto da vicino
+pezzo(`<rect x="-40" y="526" width="1720" height="140" fill="#E85747" stroke="${INK}" stroke-width="9"/><rect x="-60" y="474" width="1760" height="62" rx="33" fill="#FF6B5A" stroke="${INK}" stroke-width="9"/><rect x="60" y="487" width="1180" height="12" rx="6" fill="#fff" opacity=".45"/>`);
+pos.forEach(([, x, , c], i) => pezzo(C.tel(c)).posa({ x, y: 456, r: [-6, 5, -4, 6, -5, 4][i], s: .92 }));
+// il panettone, tagliato
+pezzo(`<ellipse cx="0" cy="8" rx="190" ry="18" fill="#000" opacity=".18"/><path d="M-138 -104C-176 -190 -96 -262 0 -262C96 -262 176 -190 138 -104Z" fill="#B8692C" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="M-96 -196C-60 -236 -10 -242 30 -236" fill="none" stroke="#E2A05A" stroke-width="13" stroke-linecap="round"/>
+<path d="M-140 -112Q-104 -92 -70 -112Q-35 -92 0 -112Q35 -92 70 -112Q104 -92 140 -112L126 0Q0 18 -126 0Z" fill="${AVORIO}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="M-122 -46Q0 -28 122 -46L117 -14Q0 4 -117 -14Z" fill="${ROSSO}"/>
+${[[-70, -150, '#5a2a18'], [-22, -190, '#F2B33D'], [40, -160, '#5a2a18'], [86, -188, '#3E8E5E'], [6, -136, '#3E8E5E'], [92, -140, '#5a2a18'], [-106, -168, '#F2B33D']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="9.5" fill="${c}" stroke="${INK}" stroke-width="4"/>`).join('')}`).posa({ x: 820, y: 482, s: .73 });
+// la faccia del tavolino
+pezzo(`<g fill="#10231d"><ellipse cx="-62" cy="0" rx="13" ry="16"/><ellipse cx="62" cy="0" rx="13" ry="16"/></g><circle cx="-57" cy="-6" r="5" fill="#fff"/><circle cx="67" cy="-6" r="5" fill="#fff"/><path d="M-24 10q24 18 48 0" fill="none" stroke="#10231d" stroke-width="8" stroke-linecap="round"/>`).posa({ x: 820, y: 574 });
+C.scritta('Dopo il panettone', 820, 142, 106); C.scritta('si gioca.', 820, 254, 116, ORO);
+C.pronto();
+</script></body></html>
