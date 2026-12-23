@@ -81,7 +81,7 @@ public final class Schermi {
   }
 
   private void senzaNiente() {
-    if (dialogo != null && dialogo.isShowing() && trovati.isEmpty()) dialogo.setTitle("Collega la TV · ricerca in corso…");
+    if (dialogo != null && dialogo.isShowing() && trovati.isEmpty()) dialogo.setTitle("Collega la TV · cerco…");
   }
 
   public void ferma() {

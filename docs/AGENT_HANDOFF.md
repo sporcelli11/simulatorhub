@@ -3366,7 +3366,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. Termini: con il sì
   di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
   chi ha un account li riaccetta.
-- Passo 170 (23/12 sera, ramo claude/project-thread-eydh2o, **non pubblicato**: aspetta il sì di Sergio). **Revisione di tutti i
+- Passo 170 (23/12 sera, ramo claude/project-thread-eydh2o, **pubblicato la sera del 23/12** con il suo sì). **Revisione di tutti i
   testi italiani** (G36). Sergio: i testi non sembrano scritti da un madrelingua. Letti 8.598 testi, 804 correzioni proposte e
   approvate da lui («Tutte le 804»), applicate in app, giochi, server, email, console, app Android e TV Samsung. La causa erano le
   regole della skill `scrittura-desco` (vietavano «successivo», «precedente», il futuro): ora in testa ci sono dodici regole
@@ -3375,8 +3375,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   «Per ora non si può entrare con il codice» (chi organizza può ancora riammettere), «lecca lecca» resta com'era. Trovato
   dalle prove: il livello «Bravo» si leggeva ancora sulla TV e nel lettore di schermo (`dati.js`, `salotto.js`). Errore vero
   corretto: nel Traversone chi fa la sola leggeva «suo punteggio» invece di «tuo». Termini e privacy non toccati: 15 frasi
-  segnalate, cambiarle fa riaccettare i termini. Battute di Leo non toccate. App Android: testi cambiati nel sorgente,
-  APK non ricostruita. Non provato su telefoni e TV veri. A fine partita «Un’altra partita» è più lunga di «Ancora una»: i due
+  segnalate, cambiarle fa riaccettare i termini. Battute di Leo non toccate. App Android: 5 file di
+  `apps/android` tenuti fuori, perché un push che li tocca pubblica da solo una nuova versione dell'app; la modifica è pronta
+  in `testi-italiano/app-android-testi.patch` (cartella del progetto) e aspetta il sì di Sergio. Non provato su telefoni e TV veri. A fine partita «Un’altra partita» è più lunga di «Ancora una»: i due
   pulsanti si dividono lo spazio secondo le parole e sotto i 376 px il primo perde l'icona (`partita.css`, `.tel-fine-piede`).
   Schermate dell'Inizio e della guida rifatte (`foto-racconto.mjs`: ora tocca la TV, altrimenti nella foto resta «Premi OK
   per sentire la voce»). Prove nel browser rosse **anche sulla versione pubblicata**, quindi non di questo lavoro e da

@@ -1,20 +1,20 @@
 ﻿id,dove,tipo,testo,nuovo,note
 50-app-android#955347c0,App Android,avviso,Hai già l’ultima versione (,,
-50-app-android#1c654d71,App Android,avviso,Non siamo riusciti a controllare gli aggiornamenti. Controlla la connessione e riprova.,,
+50-app-android#4b816ed8,App Android,avviso,Non riesco a controllare gli aggiornamenti. Controlla la connessione e riprova.,,
 50-app-android#cb8eee0c,App Android,titolo,Aggiornamento disponibile,,titolo: al massimo 3 parole
-50-app-android#6a0e6734,App Android,etichetta,È disponibile Desco,,
+50-app-android#c1258cdc,App Android,etichetta,C’è Desco,,
 50-app-android#6d99ea10,App Android,etichetta,(tu hai la,,
 50-app-android#4ba21144,App Android,pulsante,Aggiorna,,pulsante: al massimo 2 parole
 50-app-android#4a9d94f3,App Android,pulsante,Più tardi,,pulsante: al massimo 2 parole
 50-app-android#7e333b58,App Android,frase,"Per aggiornare, Desco deve poter installare app. Tocca «Consenti», accendi l’interruttore, torna qui e tocca di nuovo «Aggiorna».",,
 50-app-android#262b3b73,App Android,pulsante,Consenti,,pulsante: al massimo 2 parole
 50-app-android#6c3de538,App Android,pulsante,Annulla,,pulsante: al massimo 2 parole | compare 2 volte
-50-app-android#ae452a41,App Android,frase,Download dell’aggiornamento in corso…,,
+50-app-android#175d4702,App Android,frase,Scarico l’aggiornamento…,,
 50-app-android#f124be75,App Android,avviso,Il download non è riuscito. Riprova.,,
 50-app-android#b0a98216,App Android,pulsante,Ok,,pulsante: al massimo 2 parole | compare 3 volte
 50-app-android#52355b39,App Android,avviso,La TV non ha aperto Desco. Riprova.,,
 50-app-android#f1a1a3e5,App Android,avviso,"Collega il telefono al Wi‑Fi di casa, lo stesso della TV.",,Contiene uno spazio o un trattino che non va a capo
-50-app-android#356f67e9,App Android,avviso,Il telefono non riesce a collegarsi alla TV. Riprova.,,
+50-app-android#4aaf8499,App Android,avviso,Il telefono non riesce a parlare con la TV. Riprova.,,
 50-app-android#0fb770a1,App Android,avviso,Sulla TV compare una richiesta: scegli «Consenti» con il telecomando.,,compare 2 volte
 50-app-android#035ace45,App Android,titolo,"Prepara la TV, una volta sola",,titolo: al massimo 3 parole
 50-app-android#87e1cb2b,App Android,frase,1. Sulla TV apri «APPS».,,
@@ -24,14 +24,14 @@
 50-app-android#a06e7cfc,App Android,frase,5. Torna qui e tocca di nuovo «Collega la TV».,,
 50-app-android#9dc6d537,App Android,frase,Controlla che la TV sia accesa e riprova.,,
 50-app-android#5756e467,App Android,titolo,Collega la TV,,titolo: al massimo 3 parole
-50-app-android#c5d39083,App Android,titolo,Collega la TV · ricerca in corso…,,titolo: al massimo 3 parole
+50-app-android#9a687c8d,App Android,titolo,Collega la TV · cerco…,,titolo: al massimo 3 parole
 50-app-android#4a50cb9c,App Android,frase,Non c’è.,,
 50-app-android#fb54dfec,App Android,etichetta,Desco,,compare 5 volte
-50-app-android#4a6d072e,App Android,errore,La TV non ha autorizzato il collegamento.,,
-50-app-android#244b82e3,App Android,errore,La TV ha dato una risposta non valida.,,compare 2 volte
+50-app-android#0e47a0d6,App Android,errore,La TV non ha dato il permesso.,,
+50-app-android#93abddb4,App Android,errore,Non capisco la risposta della TV.,,compare 2 volte
 50-app-android#46493c41,App Android,errore,La TV non risponde.,,compare 3 volte
-50-app-android#9d3c4881,App Android,errore,La TV non riesce ad aprire Desco: serve la modalità sviluppatore (vedi «Prepara la TV»).,,
+50-app-android#df642347,App Android,errore,La TV non apre Desco: serve la modalità sviluppatore (vedi «Prepara la TV»).,,
 50-app-android#9b68a0a5,App Android,frase,L’app Desco sulla TV non risponde.,,
-50-app-android#98150fb9,App Android,frase,L’app Desco non è installata sulla TV.,,
-50-app-android#8f06c47b,App Android · pagina sulla TV,frase,Desco · stiamo aprendo il tavolo…,,
-50-app-android#c4b2aaee,App Android · pagina sulla TV,frase,Desco · in attesa del telefono…,,
+50-app-android#70455541,App Android,frase,Sulla TV manca l’app Desco.,,
+50-app-android#e3076919,App Android · pagina sulla TV,frase,Desco · apro il tavolo…,,
+50-app-android#746a37a5,App Android · pagina sulla TV,frase,Desco · aspetto il telefono…,,
