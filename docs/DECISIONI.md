@@ -714,5 +714,6 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Da dove viene**: Sergio, 22/12: i termini del 19/12 non lo soddisfano, vanno rifatti guardando quelli dei concorrenti.
 - **Articoli numerati e un riassunto «In breve»**, versione `2026-12-23`: chi ha un account li riaccetta. Testo, fonti e
   punti per il legale in `docs/legale/termini-d-uso.md`.
+- **Punto 10.5** (sì di Sergio, 23/12): «Se chiudi la pagina per più di un minuto, lasci la partita.» Versione `2026-12-23.2`, da riaccettare.
 - **I termini li scrive Desco, non Iubenda**: il generatore c'è solo dal piano Advanced e non descrive come funziona Desco.
 - **Il banner di Iubenda non si installa**: c'è già il riquadro «Cookie e statistiche» (G28, G29).

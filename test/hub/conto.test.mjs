@@ -474,6 +474,8 @@ test('termini d’uso: sezioni di TERMINI, data, versione dei consensi, parole c
   assert.ok(tutto.includes(`da ${TABLE_LIMITS.idleTtlMs / 3600000} ore nessuno fa niente`), 'le ore del tavolo fermo');
   assert.ok(tutto.includes(`non fa niente per ${TABLE_LIMITS.attesaMs / 60000} minuti`), 'la mossa dopo l’attesa');
   assert.equal(TABLE_LIMITS.sostitutoMs, 60_000, '«scollegata per più di un minuto»');
+  assert.ok(tutto.includes('Se chiudi la pagina per più di un minuto, lasci la partita.'), 'chi chiude la pagina');
+  assert.equal(TABLE_LIMITS.chiusaMs, 60_000, '«chiudi la pagina per più di un minuto»');
   assert.ok(tutto.includes('almeno 14 anni') && tutto.includes('entro 7 giorni'));
   assert.doesNotMatch(tutto, /Porcelli|Sergio|@gmail/i, 'il nome del titolare sta nell’informativa');
   for (const account of ['spenti', 'accesi']){

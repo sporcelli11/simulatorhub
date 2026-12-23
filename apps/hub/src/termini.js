@@ -3,12 +3,12 @@
 // nessuna frase è copiata. Lo stesso testo è in docs/legale/termini-d-uso.md, con le fonti, le scelte fatte, ciò che non
 // è verificato e i punti per un avvocato. NON è un parere legale. Il nome del titolare non sta qui: è nell'informativa di
 // Iubenda (INFORMATIVA in conto.js), e la pagina ha in fondo i link all'informativa e alla cookie policy.
-// Quando il testo cambia: nuova `versione` (la data) e lo stesso valore in services/api/src/consensi.js
+// Quando il testo cambia: nuova `versione` (la data, e «.2» se è la seconda dello stesso giorno) e lo stesso valore in services/api/src/consensi.js
 // (VERSIONI_TESTI.termini), così chi ha un account li riaccetta.
 // I numeri («4», «4.2») li mette la pagina (conto.js). Un punto è una frase, oppure { testo, voci } per un elenco a), b)…
 // `id` serve al codice: l'articolo «account» riceve la riga dei fornitori accesi (Google…). «{art:id}» diventa il numero.
 export const TERMINI = Object.freeze({
-  versione: '2026-12-23',
+  versione: '2026-12-23.2',
   aggiornati: '23 dicembre 2026',
   breve: Object.freeze([
     'Per giocare non serve un account. Per crearne uno devi avere almeno 14 anni.',
@@ -103,6 +103,7 @@ export const TERMINI = Object.freeze({
         'se il tavolo ha un tempo per ogni mossa e il tempo finisce;',
         'nei giochi con il computer, se il tavolo non ha un tempo e chi deve giocare non fa niente per 3 minuti.',
       ] },
+      'Se chiudi la pagina per più di un minuto, lasci la partita.',
       'Se pensi che una regola sia sbagliata, scrivici e la controlliamo sulle fonti. Il risultato di una partita finita resta com’è, tranne quando dobbiamo toglierlo per un imbroglio o per un errore di Desco.',
     ] },
     { id: 'descoin', titolo: 'Gettoni e Descoin', punti: [

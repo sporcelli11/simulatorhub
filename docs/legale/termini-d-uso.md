@@ -33,7 +33,7 @@ Controllato il 19/12/2026 con gli strumenti di Iubenda sul sito «desco.games» 
 
 ## 2. Il testo
 
-Generato da `TERMINI` (versione 2026-12-23). Con Google o un altro servizio acceso, in fondo all'articolo 4 la pagina
+Generato da `TERMINI` (versione 2026-12-23.2). Con Google o un altro servizio acceso, in fondo all'articolo 4 la pagina
 aggiunge «Se entri con Google, valgono anche le loro condizioni.».
 
 **Termini e condizioni** · aggiornati il 23 dicembre 2026
@@ -175,7 +175,9 @@ Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.
 - b) se il tavolo ha un tempo per ogni mossa e il tempo finisce;
 - c) nei giochi con il computer, se il tavolo non ha un tempo e chi deve giocare non fa niente per 3 minuti.
 
-**10.5** Se pensi che una regola sia sbagliata, scrivici e la controlliamo sulle fonti. Il risultato di una partita finita resta com’è, tranne quando dobbiamo toglierlo per un imbroglio o per un errore di Desco.
+**10.5** Se chiudi la pagina per più di un minuto, lasci la partita.
+
+**10.6** Se pensi che una regola sia sbagliata, scrivici e la controlliamo sulle fonti. Il risultato di una partita finita resta com’è, tranne quando dobbiamo toglierlo per un imbroglio o per un errore di Desco.
 
 ### 11. Gettoni e Descoin
 
@@ -409,6 +411,8 @@ Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.
 - **Che cosa NON abbiamo preso dai concorrenti** perché con un consumatore italiano rischia di essere nullo: manleve,
   decisioni «a nostra sola discrezione», esclusioni generali di responsabilità, arbitrato, foro fisso.
 - Versione nuova (`2026-12-23`): chi ha un account li riaccetta al primo accesso.
+- **Versione `2026-12-23.2`** (stesso giorno, sì di Sergio alla riga): aggiunto il punto 10.5, perché dal 23/12 chi chiude la
+  pagina lascia la partita. Cambia ciò che si accetta e il punto 18.3 lo promette: chi ha un account li riaccetta.
 
 ### Fonti lette il 22/12/2026 (per intero o nelle parti utili; nessuna frase copiata)
 
