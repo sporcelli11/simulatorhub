@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script type="module">
+// C · Stanotte si gioca: il tavolino di Desco fa la slitta, la tirano i cavalli del Cavadduzzu
+import * as C from '/profili/pezzi.js'; import { cavalloSVG } from '/desco/games/cavadduzzu/cavalli.js'; const { pezzo, INK, ORO, AVORIO, ROSSO } = C;
+C.defs(`<linearGradient id="notte" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14245a"/><stop offset=".62" stop-color="#2b4a9c"/><stop offset="1" stop-color="#5a7fd0"/></linearGradient>`);
+pezzo(`<rect width="1640" height="624" fill="url(#notte)"/><circle cx="790" cy="330" r="236" fill="#FFF0B8" opacity=".12"/><circle cx="790" cy="330" r="190" fill="#FFF0B8"/><g fill="#F2DC94"><circle cx="950" cy="290" r="22"/><circle cx="640" cy="330" r="16"/><circle cx="930" cy="240" r="10"/></g>${C.neve(110, 3, { r: [2, 5.5] })}`);
+const casa = (x, y, w, h, col, tetto) => `<g transform="translate(${x} ${y})"><rect x="${w * .62}" y="${-h - 58}" width="24" height="50" fill="#7a4a3a" stroke="${INK}" stroke-width="5"/><rect y="${-h}" width="${w}" height="${h + 90}" fill="${col}" stroke="${INK}" stroke-width="6"/><path d="M${w / 2} ${-h - 72}L${w + 16} ${-h}${Array.from({ length: 5 }, () => `q${-(w + 32) / 10} 17 ${-(w + 32) / 5} 0`).join('')}Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${[.2, .6].map((k) => `<rect x="${w * k}" y="${-h + 22}" width="30" height="34" rx="4" fill="#FFD36B" stroke="${INK}" stroke-width="4.5"/>`).join('')}</g>`;
+pezzo(`<path d="M0 560Q220 500 460 548T900 540T1300 540T1640 520V624H0Z" fill="#9db7ea"/>${casa(40, 580, 130, 66, '#C8362B', '#7e211b')}${casa(330, 604, 110, 50, '#1E7462', '#0C4136')}${casa(960, 590, 120, 54, '#8a5fc0', '#5B3A86')}${casa(1130, 600, 140, 70, '#C8362B', '#7e211b')}${casa(1330, 590, 110, 46, '#F2B33D', '#A8700E')}${casa(1480, 600, 130, 66, '#1E7462', '#0C4136')}<path d="M0 600Q180 566 420 596T860 590T1260 598T1640 586V624H0Z" fill="#fff"/>`);
+// scia: carte e palline della tombola
+const palla = (n, r, c) => `<circle r="${r}" fill="${c}" stroke="${INK}" stroke-width="5"/><circle r="${r * .68}" fill="#fff" stroke="${INK}" stroke-width="2.5"/><text y="${r * .32}" font-size="${r * .9}" text-anchor="middle" fill="${INK}">${n}</text>`;
+[['D7', 120, 300, -24, .72], ['C10', 290, 236, 16, .66]].forEach(([c, x, y, r, s]) => pezzo(C.carta(c)).posa({ x, y, r, s })); pezzo(palla(25, 38, ORO)).posa({ x: 236, y: 420, r: -10 }); pezzo(palla(77, 32, AVORIO)).posa({ x: 420, y: 330, r: 12 });
+const X = 750, Y = 388;
+// redini
+pezzo(`<path d="M${X + 130} ${Y + 6}Q1020 430 1140 366M${X + 130} ${Y + 6}Q1140 440 1400 316" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${X + 130} ${Y + 6}Q1020 430 1140 366M${X + 130} ${Y + 6}Q1140 440 1400 316" fill="none" stroke="${ORO}" stroke-width="6" stroke-linecap="round"/>`);
+const cav = (sm, x, y, w) => pezzo(cavalloSVG(sm).replace('<svg ', `<svg x="${-w / 2}" y="${-w * .375}" width="${w}" height="${w * .75}" `)).posa({ x, y, r: -7 });
+cav('S', 1395, 308, 245); cav('D', 1505, 276, 240); cav('B', 1110, 352, 280); cav('C', 1248, 326, 270);
+// la slitta
+const T = pezzo(''); T.posa({ x: X, y: Y, r: -5 });
+[['orso', -95, '#3f6fb5', -1], ['coniglio', 0, ORO, 1], ['volpe', 98, '#2f8f7a', 1]].forEach(([id, x, m, g], i) => C.amico(id, { x, y: -92, s: 1.42, umore: null, tr: [-6, 0, 6][i], mani: i === 2 ? [[-40, 40], [44, 30]] : [[-44, 0], [44, 0]].map((v, k) => (i === 0 && k === 0 ? [-52, -6] : null)) }, { padre: T, maglia: m, cappello: g, hs: id === 'coniglio' ? .8 : .9, hr: id === 'coniglio' ? 26 : 8 }));
+pezzo(`<path d="M-190 118H150Q236 118 226 52" fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="M-190 118H150Q236 118 226 52" fill="none" stroke="${ORO}" stroke-width="13" stroke-linecap="round"/><rect x="-128" y="50" width="34" height="68" rx="10" fill="#D94A3B" stroke="${INK}" stroke-width="8"/><rect x="94" y="50" width="34" height="68" rx="10" fill="#D94A3B" stroke="${INK}" stroke-width="8"/>
+<rect x="-158" y="-6" width="316" height="80" rx="26" fill="#FF6B5A" stroke="${INK}" stroke-width="8"/><rect x="-192" y="-40" width="384" height="50" rx="25" fill="#FF6B5A" stroke="${INK}" stroke-width="8"/><rect x="-170" y="-30" width="230" height="10" rx="5" fill="#fff" opacity=".45"/><g fill="#10231d"><ellipse cx="-40" cy="34" rx="13" ry="16"/><ellipse cx="40" cy="34" rx="13" ry="16"/></g><circle cx="-35" cy="28" r="5" fill="#fff"/><circle cx="45" cy="28" r="5" fill="#fff"/><path d="M-20 48q20 16 40 0" fill="none" stroke="#10231d" stroke-width="8" stroke-linecap="round"/>`, T);
+C.scritta('Stasera si gioca.', 820, 142, 124, AVORIO);
+C.pronto();
+</script></body></html>
