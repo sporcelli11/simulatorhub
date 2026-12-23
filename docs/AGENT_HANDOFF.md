@@ -3355,7 +3355,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   tavolo dopo il logout»). Il passo 167 aveva controllato solo la rotta del server, non il clic. Ora l'azione prende
   la lista `FORNITORI`; una prova clicca ogni fornitore e controlla che parta la richiesta, e un clic vero in Chromium
   sulla build manda `microsoft` e `google`.
-- Passo 169 (23/12 notte, ramo claude/project-thread-loxtir, **in attesa del sì di Sergio**). **Uscire dall'account o chiudere la
+- Passo 169 (23/12, ramo claude/project-thread-loxtir, pubblicato con il sì di Sergio). **Uscire dall'account o chiudere la
   pagina lascia il tavolo.** Sergio: «dopo aver fatto logout ed essere uscito dalla pagina, mi faceva rimanere nella
   tavolata». Ripetuto nel browser: «Esci» chiudeva solo la sessione, il posto è della chiave del telefono. Ora la pagina lo dice
   al tavolo (`POST /api/tavoli/CODICE/uscita`); tabella dei casi in `docs/piattaforma/10-account-e-tavoli.md` §4. Cambia anche
