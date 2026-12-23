@@ -35,3 +35,12 @@ a mano, con l'etichetta AI accesa per la voce. Il sì vale per questi tre Reel: 
 caroselli C5 e C6. Le partite sono vere, registrate con `copioni/`. I testi da copiare, in ordine di uscita, sono in un file solo:
 `/mnt/project-files/campagna/partyduels-22-12/testi-da-copiare.txt` (lo scrive `tools/campagna/nativo/testi.py` da `05-testi.md`). Manca solo N9, che si gira
 con una famiglia vera.
+
+**Il sì di Sergio** (23/12, 18:10, «ok»): approvati N4-N8, C4-C6 e le storie SQ1-SQ5, con le date del piano. Li pubblica lui a mano.
+
+**Controllo dei testi** (23/12): i testi di N4-N8, C4-C6 e V1 sono stati passati riga per riga sulla lista di LEG
+(`docs/organizzazione/consegne/legale/controllo-materiali.md`): nessuna parola vietata, niente promesse sulla TV, riga dell'account e riga della voce al
+loro posto. Il controllo l'ha fatto chi ha scritto i testi, non una seconda persona, e non è un parere legale.
+
+**V1, «sopra la TV, sotto il telefono»** (23/12, richiesta di Sergio con un Reel d'esempio): analisi, storyboard e riprese da fare in
+[`07-dal-vivo.md`](07-dal-vivo.md).

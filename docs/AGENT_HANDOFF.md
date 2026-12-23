@@ -3378,3 +3378,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - Passo 163 (22/12, notte). **I pezzi di PartyDuels con l'aspetto nuovo del sito** (segnalati dal thread che l'ha pubblicato): rifatti N1, N2, N8, tre tavole dei
   caroselli e tre storie; gli altri mostrano solo la partita, uguale a prima. `registra.mjs` ha l'opzione `GIORNO` (le pagine come in un altro giorno). Il
   registratore apre `dist/`: prima si rifà la build, se no gira il sito vecchio. Niente è pubblicato e l'app non cambia.
+
+- Passo 164 del ramo dei social (23/12, sera). **V1 «Tocchi il telefono, succede sulla TV»** (Sergio, con un Reel d'esempio: «REAL LIFE cosa succede e sopra cosa
+  accade sullo schermo, semplice ed immediato»): 18 secondi, sei giochi, un gesto a testa. Partite vere (`copioni/gesti.mjs`), stanza e mani disegnate in codice
+  (`tools/campagna/nativo/stanza.js`). Analisi, storyboard e istruzioni per la versione girata a casa in `docs/campagna/partyduels/07-dal-vivo.md`. Sergio ha
+  detto sì a N4-N8, C4-C6 e alle storie; i loro testi sono passati sulla lista di LEG. **Non verificato**: ascolto e visione su un telefono, TV vera. Aperto: il
+  sì a V1 (proposto sabato 2/1, 18:30) o le riprese vere. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.

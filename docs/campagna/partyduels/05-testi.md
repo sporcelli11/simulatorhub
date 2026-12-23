@@ -26,6 +26,17 @@ TikTok: «In famiglia si gioca a carte dopo cena. Mai prima. Per aprire il tavol
 
 TikTok: «A ogni tavolo ci sono sei animali. E uno sei tu. Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La voce è sintetica. Le schermate sono di Desco. #giochidicarte #famiglia». Copertina: «Che animale sei al tavolo?»
 
+**V1 · Tocchi il telefono, succede sulla TV**
+> Cali una carta, bussi, lanci i dadi, gridi tombola: tocchi il telefono, e succede sulla TV.
+> Tu quale gioco provi per primo?
+> Si gioca su desco.games/natale.
+> Serve una TV con il browser, o un computer collegato alla TV.
+> Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale.
+> La stanza e le mani sono disegnate al computer, le schermate sono di Desco. Qualche attesa è tagliata.
+> #giochidicarte #serataincasa #famiglia #giochidanatale
+
+TikTok: «Tocchi il telefono, e succede sulla TV. Tu quale gioco provi per primo? Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La stanza e le mani sono disegnate al computer, le schermate sono di Desco. #giochidicarte #serataincasa #famiglia». Copertina: «Tocchi il telefono. Succede sulla TV.».
+
 **N3 · La telecronaca**
 > Nonno contro Marta, salotto di casa, si gioca a Scopa. Il settebello è in tavola, ma il nonno non ha il sette.
 > La mano è giocata su Desco con le regole vere. L'abbiamo scelta noi, mosse comprese, per raccontartela: la tavola sulla TV, le carte sul telefono.
