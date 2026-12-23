@@ -46,6 +46,6 @@ K.pagina((t) => {
   ban.forEach(({ t: b, g }, i) => { const k = seg(t, b, b + .8), via = 1 - seg(t, b + (i === 2 ? 2 : 1.25), b + (i === 2 ? 2.2 : 1.45)); g.posa({ x: 540, y: 1130, s: t < b ? 0 : molla(k) * via, r: -6 + Math.sin(t * 20) * boato * 1.5 }); g.querySelector('.r').setAttribute('transform', `rotate(${Math.sin(t * 2) * 4})`); });
   somme.forEach((f) => f(t));
   cor.forEach((e, i) => { const u = t - boati[2]; if (u < 0 || u > 5) return vedi(e, false); const a = i * 2.4, r = 260 + (i * 37) % 640; e.posa({ x: 540 + Math.cos(a) * r * out(clamp(u * 1.6)), y: 1000 - 700 * out(clamp(u * 1.4)) * (0.4 + ((i * 7) % 10) / 12) + 620 * u * u * .32, r: t * 260 + i * 40, sx: Math.cos(t * 7 + i) }); });
-  chiudi(t, FINE, v('Desco', 1) - .05); did(t, { nascondi: t >= FINE, y: va_(t) });
+  chiudi(t, FINE, v('Desco', 1) - .05); did(t, { nascondi: t >= FINE || (t > v('Nonno') - .08 && t < v('Marta', 0, true) + .15), y: va_(t) });
 }, Z + 1.4);
 </script></body></html>
