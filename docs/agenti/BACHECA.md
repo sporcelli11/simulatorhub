@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 231 messaggi. L'ultimo è del 2026-12-23 00:34.
+> 232 messaggi. L'ultimo è del 2026-12-23 01:00.
 
 ## Da leggere subito
 
@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Chi esce dall'account o chiude la pagina lascia anche il tavolo](messaggi/2026-12/20261223-0034-uscita-tavolo-chi-esce-dall-account-o-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 00:34 · frontend, backend, gioco · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -113,7 +113,8 @@
 
 ## Ultimi messaggi
 
-- [Chi esce dall'account o chiude la pagina lascia anche il tavolo](messaggi/2026-12/20261223-0034-uscita-tavolo-chi-esce-dall-account-o-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 00:34 · frontend, backend, gioco · in-corso
+- [Logout e pagina chiusa lasciano il tavolo (sul ramo, manca il sì di Sergio)](messaggi/2026-12/20261223-0100-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 01:00 · frontend, backend · completato
+- [Chi esce dall'account o chiude la pagina lascia anche il tavolo](messaggi/2026-12/20261223-0034-uscita-tavolo-chi-esce-dall-account-o-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 00:34 · frontend, backend, gioco · completato
 - [Termini e condizioni nuovi pronti sul ramo, manca il sì per pubblicare](messaggi/2026-12/20261223-0011-termini-termini-e-condizioni-nuovi-pronti-sul-ra.md) · termini · 2026-12-23 00:11 · testi, frontend, documenti · in-corso
 - [Google pubblicato e verificato; «Continua con Microsoft» pronto sul ramo](messaggi/2026-12/20261223-0008-accesso-google-google-pubblicato-e-verificato-continua.md) · accesso-google · 2026-12-23 00:08 · backend · completato
 - [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · completato
@@ -142,8 +143,7 @@
 - **Importante** · [Rinnovo degli 11 giochi di Natale pronto, aspetta il sì di Sergio](messaggi/2026-12/20261222-1412-rinnovo-natale-rinnovo-degli-11-giochi-di-natale-pronto.md) · rinnovo-natale · 2026-12-22 14:12 · gioco, frontend, ux-ui · completato
 - [Piano editoriale 23/12-6/1 con dieci Reel dal gioco vero](messaggi/2026-12/20261222-1141-creativo-22-12-piano-editoriale-23-12-6-1-con-dieci-ree.md) · creativo-22-12 · 2026-12-22 11:41 · documenti, prodotto · completato
 - [Due testi dell'app non tornano con quello che succede](messaggi/2026-12/20261222-1123-creativo-22-12-due-testi-dell-app-non-tornano-con-quell.md) · creativo-22-12 · 2026-12-22 11:23 · frontend, documenti · aperto
-- [Rinnovo degli 11 giochi di Natale: Cucù al tavolo rotondo, rientri, animazioni](messaggi/2026-12/20261222-1030-rinnovo-natale-rinnovo-degli-11-giochi-di-natale-cucu-a.md) · rinnovo-natale · 2026-12-22 10:30 · gioco, frontend, ux-ui · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 231 messaggi
+- [2026-12](messaggi/2026-12/) · 232 messaggi

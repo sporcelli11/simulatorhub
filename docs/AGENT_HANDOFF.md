@@ -3360,8 +3360,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   tavolata». Ripetuto nel browser: «Esci» chiudeva solo la sessione, il posto è della chiave del telefono. Ora la pagina lo dice
   al tavolo (`POST /api/tavoli/CODICE/uscita`); tabella dei casi in `docs/piattaforma/10-account-e-tavoli.md` §4. Cambia anche
   chi gioca da solo contro il computer: chiusa la pagina da più di un minuto la partita non si riprende. Prove: `npm test`
-  2248 verdi e una rossa corretta e rilanciata; nel browser `hub-uscita-account` (nuova), `hub-uscita`, `hub-account`,
-  `hub-rete`, `hub-casa`. Non provato su telefoni veri né con l'accesso vero (sessione finta nella pagina).
+  2249 verdi, zero rosse; nel browser `hub-uscita-account` (nuova), `hub-uscita`, `hub-account`, `hub-tavolo`, `hub-rete`,
+  `hub-casa`, `hub-solitario`, `hub-trasmissione`, `hub-tocchi`, `hub-gesti`. `test/hub/casa.test.mjs` era rossa a caso con il
+  computer carico: `prepara` ora aspetta con `finche`. Non provato su telefoni veri né con l'accesso vero (sessione finta nella pagina).
   Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. **Da decidere con Sergio**: i
   termini (`termini.js`, articolo «Regole, risultati e computer») dicono che il posto di chi resta scollegato è sempre suo.
   Vale ancora per il telefono bloccato o senza rete, non per chi chiude la pagina.
