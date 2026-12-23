@@ -358,6 +358,8 @@ con il suo ID). Chrome sul computer invece trasmette anche una scheda qualsiasi.
 
 ## G17 · 09/12/2026 · App Desco per Android e per TV Samsung (decisioni dell'utente)
 
+**Superata per la parte Android da G37 (23/12/2026): l'app Android non serve più.**
+
 Requisito fisso dell'utente: «Collega la TV» mostra la lista degli schermi di casa come YouTube; scelto lo schermo, quello
 diventa il tavolo e le carte restano sul telefono. Niente duplicazione manuale, niente cavi.
 
@@ -718,7 +720,7 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **I termini li scrive Desco, non Iubenda**: il generatore c'è solo dal piano Advanced e non descrive come funziona Desco.
 - **Il banner di Iubenda non si installa**: c'è già il riquadro «Cookie e statistiche» (G28, G29).
 
-## G36 · 23/12/2026 · I testi: prima l'italiano corretto, poi la brevità (sul ramo, da pubblicare con il sì di Sergio)
+## G36 · 23/12/2026 · I testi: prima l'italiano corretto, poi la brevità (pubblicato il 23/12 con il sì di Sergio)
 
 - **Da dove viene**: Sergio, 23/12: i testi non sembrano scritti da un madrelingua; non si sacrifica la correttezza per
   accorciare. Prima un audit di tutti i testi, poi il suo sì a «Tutte le 804» correzioni.
@@ -727,3 +729,14 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   «precedente» ammessi. I tetti di parole diventano un segnale, non un limite. Pagina delle regole: 240 parole in vista.
 - **Restano com'erano**: i termini e la privacy (15 frasi solo segnalate, cambiarle fa riaccettare i termini), le battute
   registrate di Leo, le parole della tradizione e dei dialetti.
+
+## G37 · 23/12/2026 · L'app Android non serve più (decisione di Sergio)
+
+- **Da dove viene**: Sergio, 23/12, nella chat del progetto: l'app Android non serve più. Supera G17 per la parte Android.
+- **`apps/android` non si aggiorna e non si pubblica**. Attenzione: un push sul ramo pubblicato che tocca `apps/android/**` o
+  `.github/workflows/desco-android.yml` fa uscire da solo una nuova versione. I testi nuovi di G36 lì non si applicano.
+- **Non si toglie niente finché non lo decide Sergio**: restano il codice, il workflow, la Release pubblica `desco-android` su
+  GitHub (`Desco.apk`) e, nel sito, il ponte `DescoApp` (`cast.js`, `main.js`, `menu.js`, `schermo-intero.js`, `worker.js`).
+- **Il sito non invita a scaricarla**: controllati il 23/12 Inizio, guida, «Gioca sulla TV», termini e informativa. L'unica voce
+  legata all'app, «Cerca aggiornamenti» nella guida, si vede solo dentro l'app.
+- **Da chiarire con lui**: l'app per le TV Samsung (`apps/tv-samsung`), che nel piano di G17 si apre dall'app Android.

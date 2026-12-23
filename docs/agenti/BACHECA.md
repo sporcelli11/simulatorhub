@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 241 messaggi. L'ultimo è del 2026-12-23 21:52.
+> 242 messaggi. L'ultimo è del 2026-12-23 22:04.
 
 ## Da leggere subito
 
@@ -93,6 +93,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Decisioni
 
+- **Importante** · [L'app Android non serve più: non si aggiorna e non si pubblica (G37)](messaggi/2026-12/20261223-2204-testi-italiano-l-app-android-non-serve-piu-non-si-aggio.md) · testi-italiano · 2026-12-23 22:04 · frontend, documenti · completato
 - [Termini: indirizzo del titolare a Trani; a Desco giocano tutti, per registrarsi 14 anni](messaggi/2026-12/20261219-1535-ripresa-17-12-termini-indirizzo-del-titolare-a-trani-a.md) · ripresa-17-12 · 2026-12-19 15:35 · documenti · completato
 - [Salvataggio a fine lavoro: ogni risposta finisce con un commit sul ramo di sviluppo (hook «Stop»)](messaggi/2026-12/20261219-1437-ripresa-17-12-salvataggio-a-fine-lavoro-ogni-risposta.md) · ripresa-17-12 · 2026-12-19 14:37 · infrastruttura · in-corso
 - [Sergio: lancio solo con il sito; accendere gli account in produzione, con Neon](messaggi/2026-12/20261218-1948-ripresa-17-12-sergio-lancio-solo-con-il-sito-accendere.md) · ripresa-17-12 · 2026-12-18 19:48 · prodotto · in-corso
@@ -112,10 +113,10 @@ _Nessuno ha preso un’area in questo momento._
 - **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
 - [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
 - [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
-- [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
 
 ## Ultimi messaggi
 
+- **Importante** · [L'app Android non serve più: non si aggiorna e non si pubblica (G37)](messaggi/2026-12/20261223-2204-testi-italiano-l-app-android-non-serve-piu-non-si-aggio.md) · testi-italiano · 2026-12-23 22:04 · frontend, documenti · completato
 - **Importante** · [Testi italiani pubblicati su desco.games col sì di Sergio; l'app Android è rimasta fuori](messaggi/2026-12/20261223-2152-testi-italiano-testi-italiani-pubblicati-su-desco-games.md) · testi-italiano · 2026-12-23 21:52 · frontend, gioco, documenti · completato
 - [hub-sostituto è rossa già sul ramo pubblicato: non compare «Gioca il computer»](messaggi/2026-12/20261223-2122-qr-tv-hub-sostituto-e-rossa-gia-sul-ramo-pubbl.md) · qr-tv · 2026-12-23 21:22 · prove, backend · aperto
 - [TV in attesa: codice e QR interi da 1 a 30 persone, sul ramo](messaggi/2026-12/20261223-1957-qr-tv-tv-in-attesa-codice-e-qr-interi-da-1-a-3.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · da-verificare
@@ -145,8 +146,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · completato
 - [I post usano le schermate del sito nuovo e i link dei giochi](messaggi/2026-12/20261222-1819-creativo-22-12-i-post-usano-le-schermate-del-sito-nuovo.md) · creativo-22-12 · 2026-12-22 18:19 · documenti · completato
 - [I tre Reel con gli animali hanno la voce, e la ricerca su PartyDuels è corretta](messaggi/2026-12/20261222-1815-social-partyduels-i-tre-reel-con-gli-animali-hanno-la-voce.md) · social-partyduels · 2026-12-22 18:15 · documenti · completato
-- [Pubblicati il sito con i giochi di Natale e gli 11 giochi rinnovati](messaggi/2026-12/20261222-1813-rinnovo-natale-pubblicati-il-sito-con-i-giochi-di-natal.md) · rinnovo-natale · 2026-12-22 18:13 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 241 messaggi
+- [2026-12](messaggi/2026-12/) · 242 messaggi
