@@ -262,6 +262,7 @@ anticipa quello che va meglio.
 
 | Pezzo | Stato | Prima di pubblicare |
 |---|---|---|
+| **R1 «Ferma il video»** | **approvato da Sergio il 23/12** per le 18:30 dello stesso giorno | il sì vale solo per questo pezzo. Non è ancora pubblicato |
 | R1-R10 | montati, guardati a fotogrammi, volume misurato | Sergio li ascolta con il suono: qui l'audio si è misurato, non ascoltato |
 | R1-R4, R6-R8, R10, C1-C3 e storie | rifatti il 22/12 sera con le schermate del sito nuovo (d97d698b), pubblicato alle 18:07. R5 e R9 non cambiano: Briscola, Scopa e leghe sono uguali | i primi stanno in `piano-22-12/archivio-schermate-vecchie/` e non si usano |
 | C1-C3, S5, S6, S10 | rifatti ancora il 22/12 alle 21:15 con l'aspetto pubblicato alle 21:06 (7be26154): fogli verdi, locandina nuova della Briscola, «Come ti chiami?» nuova. I Reel mostrano partite vere e non cambiano | i secondi stanno in `piano-22-12/archivio-schermate-prima-delle-21/` e non si usano |
