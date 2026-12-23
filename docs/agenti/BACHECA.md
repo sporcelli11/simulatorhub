@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 239 messaggi. L'ultimo è del 2026-12-23 18:32.
+> 241 messaggi. L'ultimo è del 2026-12-23 18:35.
 
 ## Da leggere subito
 
@@ -113,7 +113,9 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [V1 approvato da Sergio: esce il 2/1 alle 18:30 con Buffer](messaggi/2026-12/20261223-1835-social-partyduels-v1-approvato-da-sergio-esce-il-2-1-alle.md) · social-partyduels · 2026-12-23 18:35 · documenti · completato
 - [Immagini di Natale per i profili social, tre stili](messaggi/2026-12/20261223-1832-social-natale-immagini-di-natale-per-i-profili-social.md) · social-natale · 2026-12-23 18:32 · documenti · completato
+- [Reel V1 «Tocchi il telefono, succede sulla TV» e sì di Sergio ai pezzi N4-N8, C4-C6, storie](messaggi/2026-12/20261223-1822-social-partyduels-reel-v1-tocchi-il-telefono-succede-sulla.md) · social-partyduels · 2026-12-23 18:22 · documenti · completato
 - [Termini, punto 10.5: chi chiude la pagina lascia la partita (versione 2026-12-23.2)](messaggi/2026-12/20261223-1315-uscita-tavolo-termini-punto-10-5-chi-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 13:15 · documenti, backend · completato
 - [Logout e pagina chiusa lasciano il tavolo: pubblicato con il sì di Sergio](messaggi/2026-12/20261223-0734-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 07:34 · frontend, backend · completato
 - [Logout e pagina chiusa lasciano il tavolo (sul ramo, manca il sì di Sergio)](messaggi/2026-12/20261223-0100-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 01:00 · frontend, backend · completato
@@ -141,9 +143,7 @@ _Nessuno ha preso un’area in questo momento._
 - [I post usano le schermate del sito nuovo e i link dei giochi](messaggi/2026-12/20261222-1819-creativo-22-12-i-post-usano-le-schermate-del-sito-nuovo.md) · creativo-22-12 · 2026-12-22 18:19 · documenti · completato
 - [I tre Reel con gli animali hanno la voce, e la ricerca su PartyDuels è corretta](messaggi/2026-12/20261222-1815-social-partyduels-i-tre-reel-con-gli-animali-hanno-la-voce.md) · social-partyduels · 2026-12-22 18:15 · documenti · completato
 - [Pubblicati il sito con i giochi di Natale e gli 11 giochi rinnovati](messaggi/2026-12/20261222-1813-rinnovo-natale-pubblicati-il-sito-con-i-giochi-di-natal.md) · rinnovo-natale · 2026-12-22 18:13 · frontend · completato
-- [desco.games: i giochi di Natale in prima pagina, un indirizzo per gioco (sul ramo, da pubblicare)](messaggi/2026-12/20261222-1748-rinnovo-natale-desco-games-i-giochi-di-natale-in-prima.md) · rinnovo-natale · 2026-12-22 17:48 · frontend · completato
-- [Format sociali da PartyDuels: 3 Reel con gli animali, carosello, 5 sequenze di storie, piano fino al 19/1](messaggi/2026-12/20261222-1727-social-partyduels-format-sociali-da-partyduels-3-reel-con.md) · social-partyduels · 2026-12-22 17:27 · documenti · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 239 messaggi
+- [2026-12](messaggi/2026-12/) · 241 messaggi

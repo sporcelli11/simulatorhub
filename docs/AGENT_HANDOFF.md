@@ -3324,6 +3324,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Testi nuovi, non ancora letti da LEG: titoli per YouTube e hashtag di R1-R10 e C1-C3. Non verificati: gli adesivi delle storie su
   Facebook, i limiti di ogni app al caricamento, «destinato ai bambini» su YouTube. Niente è pubblicato.
 
+
 - Passo 162 (22/12 notte, sul ramo, in attesa del sì di Sergio). **Tombola, ambo e terno sulla stessa riga** (Sergio: «se puoi
   fare ambo non puoi fare terno sulla stessa linea ma puoi fare la quaterna. Nelle regole dai la possibilità di cambiarli»). La
   regola di partenza era già questa (`stessaRiga: false`), ma il testo non parlava della quaterna. Ora la voce è «Ambo e terno
@@ -3395,3 +3396,25 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Tre stili completi (slitta, panettone, Tombola) in `/mnt/project-files/social/natale-23-12/`, strumenti in
   `tools/campagna/nativo/profili/`. Sergio ha scelto
   «Dopo il panettone» (23/12): file pronti in `scelto-panettone/`. Non provati sulle pagine vere di Facebook, YouTube e Instagram.
+
+
+- Passo 162 (22/12, sera). **Tutti i Reel e i caroselli del calendario fino al 19/1** (Sergio: «salvati tutti i reel e continua»): fatti N4 «Tu che
+  cosa giochi?», N5 «Chi ha preso il settebello?», N6 «Minuti senza litigare», N7 «La primiera», N8 «Un film o un gioco?», con la voce di Leo (9,43
+  crediti Higgsfield), e i caroselli C5 e C6. Le partite sono vere: copioni `sospettati`, `litigio`, `scegli`, `ancora`. Film in
+  `tools/campagna/nativo/film/`; testi da copiare in un file solo, scritto da `testi.py`. Materiali in `/mnt/project-files/campagna/partyduels-22-12/`. Verificato:
+  volume (circa -16 LUFS), lampi, voce ritrascritta dai video finiti, fogli di fotogrammi. **Non verificato**: l'ascolto di una persona, i pezzi su un
+  telefono, i testi nuovi letti da LEG. Aperto: il sì di Sergio a N4-N8, C4-C6 e alle storie; N9 lo gira lui. L'app non cambia, quindi le prove non sono
+  state rilanciate. Niente è pubblicato.
+
+- Passo 163 (22/12, notte). **I pezzi di PartyDuels con l'aspetto nuovo del sito** (segnalati dal thread che l'ha pubblicato): rifatti N1, N2, N8, tre tavole dei
+  caroselli e tre storie; gli altri mostrano solo la partita, uguale a prima. `registra.mjs` ha l'opzione `GIORNO` (le pagine come in un altro giorno). Il
+  registratore apre `dist/`: prima si rifà la build, se no gira il sito vecchio. Niente è pubblicato e l'app non cambia.
+
+- Passo 164 del ramo dei social (23/12, sera). **V1 «Tocchi il telefono, succede sulla TV»** (Sergio, con un Reel d'esempio: «REAL LIFE cosa succede e sopra cosa
+  accade sullo schermo, semplice ed immediato»): 18 secondi, sei giochi, un gesto a testa. Partite vere (`copioni/gesti.mjs`), stanza e mani disegnate in codice
+  (`tools/campagna/nativo/stanza.js`). Analisi, storyboard e istruzioni per la versione girata a casa in `docs/campagna/partyduels/07-dal-vivo.md`. Sergio ha
+  detto sì a N4-N8, C4-C6 e alle storie; i loro testi sono passati sulla lista di LEG. **Non verificato**: ascolto e visione su un telefono, TV vera. Aperto: il
+  sì a V1 (proposto sabato 2/1, 18:30) o le riprese vere. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.
+
+- Passo 165 del ramo dei social (23/12, sera). **V1 approvato** da Sergio: esce la versione disegnata sabato 2/1 alle 18:30, la programma il thread di Buffer. Le riprese
+  dal vivo restano una possibilità in più. Piano e testi aggiornati. Niente è pubblicato da qui.

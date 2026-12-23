@@ -74,6 +74,19 @@ ln -s $N/cartone.js $N/voci . && ln -s $N/../../.. desco
 
 Le copertine di N1-N8: `FERMI=0,1,2,3,4,5,6,7 node $N/rendi.mjs film/copertine-cartoni.html fermi/cop`.
 
+### La stanza con le mani
+
+`stanza.js` (sopra `scena.js`) mette le registrazioni in una stanza al buio vista da chi gioca: TV sopra, telefono nella mano sinistra, indice della destra
+che tocca il punto vero. `stanza()`, `regge(tel)`, `indica(tel)`, `aMano(t)`. Le mani sono capsule fuse in una superficie, disegnate in codice.
+
+| Pezzo | Registrazione | Comando |
+|---|---|---|
+| V1 sopra e sotto | `scopa`, `cucu-scambio`; `GIOCO=trentuno node $N/copioni/gesti.mjs reg/g-trentuno` (poi `oca`, `quiz`, `tombola`) | `fai.sh film/sopra-sotto.html V1-tocchi-il-telefono` |
+
+Serve anche `ln -s $N/stanza.js .`; la copertina è `FERMI=2.05 node $N/rendi.mjs 'film/sopra-sotto.html?copertina' fermi/cop`. Se nella chiusura si legge
+«Error response», manca `a/logo.svg` (si estrae da `apps/hub/src/icons.js`).
+La grana del buio pesa: il video finito si ricomprime con `-crf 21 -maxrate 12M -bufsize 24M` (da 100 a circa 20 MB).
+
 ### La voce
 
 Il testo sta in `voci/<nome>.txt`; `voci/<nome>.json` dice quando si pronuncia ogni parola, e **tutto il montaggio segue quelle ore**.
