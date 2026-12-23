@@ -3396,3 +3396,4 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Seconda revisione, la notte stessa («ancora troppo poco visibili… una card o uno sfondo»): le parole stanno su **card piene**, sfondo scurito, video da 19,2 secondi, aspetta il sì.
   Stessa correzione a N1-N8 (`cartone.js`). N1 e N2 rifatti stanno in `reel/testo-su-card/`: su Buffer ci sono ancora i vecchi, si sostituiscono solo con il sì di Sergio. Nei Reel
   R2-R9 le parole sono grandi su un fondo quasi uniforme e si leggono, ma senza card: detto a Sergio, non toccati.
+  N3-N8 con la card hanno preso il posto dei primi in `reel/` (i vecchi in `reel/archivio-senza-card/`): stesso audio, nessuno era in programma. Non verificato: visione su un telefono.
