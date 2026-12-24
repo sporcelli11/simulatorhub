@@ -153,7 +153,7 @@ export default {
         if (!ok) throw new RuleError(a.offerta?.rank === 2 ? 'Dopo il due si chiama ancora il due, con più punti.' : 'Devi chiamare una carta più bassa dell’ultima, o passare.');
         a.offerta = { seat, rank: action.rank, punti: action.rank === 2 ? (action.punti ?? PUNTI_MINIMI) : PUNTI_MINIMI };
         a.storia.push({ seat, rank: a.offerta.rank, punti: a.offerta.punti });
-      } else throw new RuleError('Nell’asta chiami una carta o passi.');
+      } else throw new RuleError('Nell’asta puoi chiamare una carta o passare.');
       const rimasti = a.dentro.filter(Boolean).length;
       if (rimasti === 0){
         // passano tutti: lo stesso mazziere ridà le carte, la smazzata non conta

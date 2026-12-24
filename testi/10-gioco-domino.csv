@@ -3,7 +3,7 @@
 10-gioco-domino#fdf97ebf,Domino · scelte prima del via,opzione (domanda),Chi non può giocare…,,domanda breve
 10-gioco-domino#f2301307,Domino · scelte prima del via,opzione (scelta),Pesca dal mucchio,,
 10-gioco-domino#748a24b5,Domino · scelte prima del via,opzione (scelta),Passa (gioco a blocco),,
-10-gioco-domino#a20015df,Domino · scelte prima del via,opzione (spiegazione),"Con «Pesca dal mucchio», chi non può giocare pesca finché non trova una tessera che attacca. Le ultime due tessere restano coperte. Nel gioco a blocco non si pesca: chi non può giocare passa.",,
+10-gioco-domino#e0e3c814,Domino · scelte prima del via,opzione (spiegazione),"Con «Pesca dal mucchio», chi non può giocare pesca finché non trova una tessera che si può attaccare. Le ultime due tessere restano coperte. Nel gioco a blocco non si pesca: chi non può giocare passa.",,
 10-gioco-domino#2b44303e,Domino · scelte prima del via,opzione (domanda),A quanti punti si vince?,,domanda breve
 10-gioco-domino#b30064b4,Domino · scelte prima del via,opzione (scelta),50 punti,,
 10-gioco-domino#bbe0e940,Domino · scelte prima del via,opzione (scelta),61 punti,,
@@ -13,7 +13,7 @@
 10-gioco-domino#fb4cc33f,Domino · scelte prima del via,opzione (domanda),Chi comincia la prima mano?,,domanda breve
 10-gioco-domino#79888530,Domino · scelte prima del via,opzione (scelta),Si tira a sorte,,
 10-gioco-domino#14865d2f,Domino · scelte prima del via,opzione (scelta),Chi ha il doppio più alto,,
-10-gioco-domino#05542541,Domino · scelte prima del via,opzione (spiegazione),"Se si tira a sorte, chi comincia gioca la tessera che vuole. Se comincia chi ha il doppio più alto, deve giocare quel doppio. Dalla mano dopo comincia il giocatore seguente.",,
+10-gioco-domino#044e8992,Domino · scelte prima del via,opzione (spiegazione),"Se si tira a sorte, chi comincia gioca la tessera che vuole. Se comincia chi ha il doppio più alto, deve giocare quel doppio. Dalla mano successiva comincia il giocatore seguente.",,
 10-gioco-domino#c1c2b9f9,Domino · regole del motore,errore,La partita è finita.,,
 10-gioco-domino#8023902b,Domino · regole del motore,errore,La mano è finita: ora si danno le tessere.,,
 10-gioco-domino#a4018cde,Domino · regole del motore,errore,Non è il tuo turno.,,
@@ -21,13 +21,13 @@
 10-gioco-domino#e1d8989b,Domino · regole del motore,errore,Si comincia con il doppio più alto.,,
 10-gioco-domino#139bd75f,Domino · regole del motore,errore,Scegli da che parte attaccare la tessera.,,
 10-gioco-domino#02c9792f,Domino · regole del motore,errore,Questa tessera va dall’altra parte.,,
-10-gioco-domino#bf5be6be,Domino · regole del motore,errore,Questa tessera non attacca: serve un numero uguale a uno dei due estremi.,,
+10-gioco-domino#76e91cb4,Domino · regole del motore,errore,Questa tessera non si può attaccare: serve un numero uguale a uno dei due estremi.,,
 10-gioco-domino#7ec0adad,Domino · regole del motore,errore,In questo gioco non si pesca: chi non può giocare passa.,,
 10-gioco-domino#07ea3548,Domino · regole del motore,errore,Chi comincia gioca una tessera: non si pesca.,,
 10-gioco-domino#49a9f9ab,Domino · regole del motore,errore,Le ultime due tessere del mucchio non si pescano.,,
 10-gioco-domino#fdf76bfd,Domino · regole del motore,errore,Non puoi passare: gioca una tessera o pesca.,,
-10-gioco-domino#6597c8c5,Domino · regole del motore,errore,Non puoi passare: hai una tessera che attacca.,,
-10-gioco-domino#54e70dd0,Domino · regole del motore,errore,Questa mossa non c’è nel domino.,,
+10-gioco-domino#6d4b9fa2,Domino · regole del motore,errore,Non puoi passare: hai una tessera che si può attaccare.,,
+10-gioco-domino#811e27ca,Domino · regole del motore,errore,Questa mossa non esiste nel Domino.,,
 10-gioco-domino#43da0548,Domino · partita,etichetta,1 tessera,,
 10-gioco-domino#85ba51ae,Domino · partita,etichetta,1 punto,,
 10-gioco-domino#c4ab2850,Domino · partita,etichetta,Hai passato,,
@@ -49,9 +49,9 @@
 10-gioco-domino#506b8d73,Domino · partita,etichetta,in mano,,
 10-gioco-domino#d13d9e06,Domino · partita,etichetta,tessera,,
 10-gioco-domino#e1ea1133,Domino · partita,etichetta,tessere,,
-10-gioco-domino#429e86f7,Domino · partita,etichetta,{1} di partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.punti[seat])
+10-gioco-domino#0885644d,Domino · partita,etichetta,{1} nella partita,,Lascia {1}: il programma ci mette un valore. {1} = puntiN(v.punti[seat])
 10-gioco-domino#2ea7424a,Domino · partita,frase,La prima tessera apre la fila,,
-10-gioco-domino#a14eddce,Domino · partita,etichetta,Pari: nessuno segna,,
+10-gioco-domino#4b5e212e,Domino · partita,frase,Parità: nessuno segna punti,,
 10-gioco-domino#a104eb5f,Domino · partita,etichetta,prendi,,
 10-gioco-domino#6feaf4fc,Domino · partita,etichetta,{1} prende,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, e.chi))"
 10-gioco-domino#a86cf31e,Domino · partita,voce per lettore di schermo,La fila,,"si sente, non si vede: parole intere, niente sigle"

@@ -1,16 +1,16 @@
 ﻿id,dove,tipo,testo,nuovo,note
-10-gioco-scopa#acb765fa,Scopa · regole del motore,domanda,Re bello?,,
+10-gioco-scopa#0b5065fd,Scopa · regole del motore,domanda,Vale il re bello?,,
 10-gioco-scopa#816c52fd,Scopa · regole del motore,etichetta,No,,compare 2 volte
 10-gioco-scopa#13ba2ac2,Scopa · regole del motore,etichetta,Sì,,compare 2 volte
-10-gioco-scopa#34998156,Scopa · regole del motore,frase,"Sì: chi prende il re di denari fa un punto, come per il settebello.",,
-10-gioco-scopa#df54a5ef,Scopa · regole del motore,domanda,Napola?,,
-10-gioco-scopa#20255696,Scopa · regole del motore,frase,"Sì: chi prende l’asso, il due e il tre di denari fa un punto per ogni carta di denari in fila a partire dall’asso.",,
+10-gioco-scopa#2e06cd29,Scopa · regole del motore,frase,"Con «Sì» chi prende il re di denari fa un punto, come per il settebello.",,
+10-gioco-scopa#39e45518,Scopa · regole del motore,domanda,Vale la napola?,,
+10-gioco-scopa#b46c292d,Scopa · regole del motore,frase,"Con «Sì» chi prende l’asso, il due e il tre di denari fa un punto per ogni carta di denari in fila a partire dall’asso.",,
 10-gioco-scopa#c0df26b8,Scopa · regole del motore,frase,Si gioca fino a,,
 10-gioco-scopa#beac461d,Scopa · regole del motore,etichetta,11 punti,,
 10-gioco-scopa#502a47c2,Scopa · regole del motore,etichetta,16 punti,,
 10-gioco-scopa#818113b1,Scopa · regole del motore,etichetta,21 punti,,
 10-gioco-scopa#c7bfbeec,Scopa · regole del motore,frase,Con più punti si gioca più a lungo.,,
-10-gioco-scopa#d1a9f134,Scopa · regole del motore,domanda,Tre o quattro re in tavola all’inizio?,,
+10-gioco-scopa#5ffb7c0d,Scopa · regole del motore,domanda,Che cosa si fa se all’inizio in tavola ci sono tre o quattro re?,,
 10-gioco-scopa#886b5f0a,Scopa · regole del motore,frase,Si ridanno le carte,,
 10-gioco-scopa#98bd5048,Scopa · regole del motore,frase,Si gioca lo stesso,,
 10-gioco-scopa#1ab5d2a2,Scopa · regole del motore,frase,"Se fra le 4 carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridanno le carte.",,
@@ -45,14 +45,14 @@
 10-gioco-scopa#4651a34e,Scopa · partita,etichetta,Scope,,
 10-gioco-scopa#cb8371ec,Scopa · partita,etichetta,Ultima smazzata,,
 10-gioco-scopa#27b455ba,Scopa · partita,etichetta,Napola +{1},,Lascia {1}: il programma ci mette un valore. {1} = s.napola[t]
-10-gioco-scopa#50e67f77,Scopa · partita,etichetta,Carte: {1}pari,,"Lascia {1}: il programma ci mette un valore. {1} = due ? `${s.cards[0]} a ${s.cards[1]}, ` : ''"
-10-gioco-scopa#c05fa42c,Scopa · partita,etichetta,Denari: {1}pari,,"Lascia {1}: il programma ci mette un valore. {1} = due ? `${s.coins[0]} a ${s.coins[1]}, ` : ''"
-10-gioco-scopa#91102031,Scopa · partita,etichetta,Primiera: pari,,
+10-gioco-scopa#5bc730bc,Scopa · partita,etichetta,Carte: {1}parità,,"Lascia {1}: il programma ci mette un valore. {1} = due ? `${s.cards[0]} a ${s.cards[1]}, ` : ''"
+10-gioco-scopa#2422e086,Scopa · partita,etichetta,Denari: {1}parità,,"Lascia {1}: il programma ci mette un valore. {1} = due ? `${s.coins[0]} a ${s.coins[1]}, ` : ''"
+10-gioco-scopa#0c2b5232,Scopa · partita,etichetta,Primiera: parità,,
 10-gioco-scopa#8366e53a,Scopa · partita,etichetta,Partita a {1},,Lascia {1}: il programma ci mette un valore. {1} = v.target
 10-gioco-scopa#01019561,Scopa · partita,voce per lettore di schermo,{1}: {2} su {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = voceChi(st, parti[t]) · {2} = count(v.scores[t], 'punto', 'punti') · {3} = v.target | si sente, non si vede: parole intere, niente sigle"
 10-gioco-scopa#9418300a,Scopa · partita,frase,L’ultima carta rimasta va,,
 10-gioco-scopa#1f082a54,Scopa · partita,frase,Le {1} carte rimaste vanno,,Lascia {1}: il programma ci mette un valore. {1} = s.rest.cards.length
-10-gioco-scopa#99a1f85c,Scopa · partita,frase,Pari: si gioca un’altra smazzata.,,
+10-gioco-scopa#2c3145bb,Scopa · partita,frase,Parità: si gioca un’altra smazzata.,,
 10-gioco-scopa#8f4ce7d9,Scopa · partita,etichetta,Dettagli,,
 10-gioco-scopa#10f09218,Scopa · partita,etichetta,{1} nel mazzo,,"Lascia {1}: il programma ci mette un valore. {1} = count(v.stockCount, 'carta', 'carte')"
 10-gioco-scopa#b0f8e771,Scopa · partita,etichetta,carta,,

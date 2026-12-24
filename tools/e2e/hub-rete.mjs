@@ -32,7 +32,7 @@ await mkdir(OUT, { recursive: true });
 const srv = await startDevServer({ port: 0 });
 const browser = await avvia(playwright);
 const errors = [];
-const BARRA = 'Non c’è connessione. Riprovo appena torna.';
+const BARRA = 'Non c’è connessione. Ci ricollegheremo appena torna.';
 const SENZA_RETE_MS = 10000;
 
 // navigator.wakeLock finto: registra le richieste; la pagina «nascosta» si comanda con window.__nascosta

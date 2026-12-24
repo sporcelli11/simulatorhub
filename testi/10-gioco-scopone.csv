@@ -9,15 +9,15 @@
 10-gioco-scopone#502a47c2,Scopone · scelte prima del via,opzione (scelta),16 punti,,
 10-gioco-scopone#818113b1,Scopone · scelte prima del via,opzione (scelta),21 punti,,
 10-gioco-scopone#c7bfbeec,Scopone · scelte prima del via,opzione (spiegazione),Con più punti si gioca più a lungo.,,
-10-gioco-scopone#347832f2,Scopone · scelte prima del via,opzione (domanda),Napoleone?,,domanda breve
+10-gioco-scopone#1bda3945,Scopone · scelte prima del via,opzione (domanda),Vale il napoleone?,,domanda breve
 10-gioco-scopone#816c52fd,Scopone · scelte prima del via,opzione (scelta),No,,
 10-gioco-scopone#13ba2ac2,Scopone · scelte prima del via,opzione (scelta),Sì,,
-10-gioco-scopone#e381ab8a,Scopone · scelte prima del via,opzione (spiegazione),Sì: la coppia che prende tutti e dieci i denari vince la partita (si conta a fine smazzata).,,
+10-gioco-scopone#a0f0475d,Scopone · scelte prima del via,opzione (spiegazione),Con «Sì» la coppia che prende tutti e dieci i denari vince la partita (si conta a fine smazzata).,,
 10-gioco-scopone#4f4167dc,Scopone · scelte prima del via,opzione (domanda),Le figure nella primiera,,domanda breve
 10-gioco-scopone#c7e58e66,Scopone · scelte prima del via,opzione (scelta),Tutte 10,,
 10-gioco-scopone#4ac6c11a,Scopone · scelte prima del via,opzione (scelta),"Re 10, cavallo 9, fante 8",,
 10-gioco-scopone#8e6a7293,Scopone · scelte prima del via,opzione (spiegazione),Cambia qualcosa solo se in un seme hai preso soltanto figure.,,
-10-gioco-scopone#d0984907,Scopone · scelte prima del via,opzione (domanda),Tre o quattro re in tavola?,,domanda breve
+10-gioco-scopone#e03df26b,Scopone · scelte prima del via,opzione (domanda),Che cosa si fa se in tavola ci sono tre o quattro re?,,domanda breve
 10-gioco-scopone#886b5f0a,Scopone · scelte prima del via,opzione (scelta),Si ridanno le carte,,
 10-gioco-scopone#98bd5048,Scopone · scelte prima del via,opzione (scelta),Si gioca lo stesso,,
 10-gioco-scopone#79c87774,Scopone · scelte prima del via,opzione (spiegazione),"Vale solo con 9 carte a testa, quando ci sono carte in tavola: con tre o quattro re si rimescola e si ridanno le carte.",,
@@ -46,7 +46,7 @@
 10-gioco-scopone#238e7259,Scopone · partita,frase,L’ultima carta in tavola va,,
 10-gioco-scopone#d253fc79,Scopone · partita,frase,Le ultime {1} carte in tavola vanno,,Lascia {1}: il programma ci mette un valore. {1} = s.rest.cards.length
 10-gioco-scopone#8d97a121,Scopone · partita,frase,Napoleone: {1} hanno preso tutti i denari e vincono la partita.,,"Lascia {1}: il programma ci mette un valore. {1} = esc(teamName(st, s.napoleone))"
-10-gioco-scopone#5cd096a0,Scopone · partita,frase,Punteggio pari: si gioca un’altra smazzata.,,
+10-gioco-scopone#2c3145bb,Scopone · partita,frase,Parità: si gioca un’altra smazzata.,,
 10-gioco-scopone#d87678dd,Scopone · partita,titolo,Smazzata {1},,Lascia {1}: il programma ci mette un valore. {1} = s.deal | titolo: al massimo 3 parole
 10-gioco-scopone#8b797797,Scopone · partita,etichetta,Punti,,
 10-gioco-scopone#cb8371ec,Scopone · partita,etichetta,Ultima smazzata,,

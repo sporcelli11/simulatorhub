@@ -174,7 +174,7 @@ export default {
       help: 'All’inizio ognuno mette questi gettoni nei premi. Poi le aste li fanno crescere.' },
     premi: { default: 3, values: [3, 4, 5], advanced: false,
       label: 'Quante carte premio?', names: { 3: '3 premi', 4: '4 premi', 5: '5 premi' },
-      help: 'Con più premi più persone prendono qualcosa, ma ogni premio è più piccolo.' },
+      help: 'Con più premi, più persone prendono qualcosa, ma ogni premio è più piccolo.' },
     carte: { default: CARTE.asta, values: [CARTE.asta, CARTE.tutte, CARTE.poche], advanced: true,
       label: 'Come si danno le carte?', names: { [CARTE.asta]: 'In parti uguali, con l’asta', [CARTE.tutte]: 'Il più possibile, anche senza asta', [CARTE.poche]: 'Poche a testa, il resto all’asta' },
       help: 'Le carte che avanzano vanno all’asta. Con poche carte a testa l’asta è lunga: ognuno riceve da 1 a 3 carte e compra le altre.' },
@@ -266,7 +266,7 @@ export default {
     if (!Number.isInteger(seat) || seat < 0 || seat >= state.n) throw new RuleError('Questo posto non c’è al tavolo.', 'posto');
     const s = structuredClone(state);
     const boss = seat === s.mercante;
-    const onlyBoss = () => { if (!boss) throw new RuleError('Questo lo fa solo il mercante.', 'turno'); };
+    const onlyBoss = () => { if (!boss) throw new RuleError('Può farlo solo il mercante.', 'turno'); };
 
     if (type === 'lotto' || type === 'apri'){
       onlyBoss();
@@ -364,14 +364,14 @@ export default {
         if (a === seat) throw new RuleError('Questa carta è già tua.');
         if (offer) throw new RuleError('Questa carta è già in vendita: puoi comprarla.');
         if (richiesteDi(s).some((r) => r.da === seat)) throw new RuleError('Hai già fatto un’offerta: aspetta la risposta.');
-        if (rifiutiDi(s).some((r) => r.da === seat && r.card === action.card)) throw new RuleError('Per ora questa carta non la vende.');
+        if (rifiutiDi(s).some((r) => r.da === seat && r.card === action.card)) throw new RuleError('Per ora chi ha questa carta non la vende.');
         if (!OFFERTE.includes(action.price)) throw new RuleError('Scegli uno dei prezzi proposti.');
         if (action.price > s.chips[seat]) throw new RuleError('Non hai abbastanza gettoni.');
         s.richieste = [...richiesteDi(s), { da: seat, a, card: action.card, price: action.price, uscite: s.drawn }];
         return s;
       }
       if (type === 'disdici'){
-        if (!richiesteDi(s).some((r) => r.da === seat)) throw new RuleError('Non hai offerte aperte.');
+        if (!richiesteDi(s).some((r) => r.da === seat)) throw new RuleError('Non hai offerte in corso.');
         s.richieste = richiesteDi(s).filter((r) => r.da !== seat);
         return s;
       }

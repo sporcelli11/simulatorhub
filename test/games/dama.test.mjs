@@ -106,7 +106,7 @@ test('dama: patta d’accordo (FID 2.1.19: al massimo sei pezzi a testa, con la 
   assert.equal(q.offerta, null);
   assert.deepEqual(q.rifiutata, [true, false]);
   assert.ok(!dama.legal(q, 0).some((a) => a.type === 'offri-patta'));
-  assert.throws(() => dama.apply(q, 0, { type: 'offri-patta' }), /dopo che l’ha proposta l’altro/);
+  assert.throws(() => dama.apply(q, 0, { type: 'offri-patta' }), /dopo che l’ha fatto l’avversario/);
   q = dama.apply(q, 0, dama.legal(q, 0).find((a) => a.type === 'muovi'));
   q = dama.apply(q, 1, { type: 'offri-patta' });
   assert.deepEqual(q.rifiutata, [false, false], 'la proposta del Nero rimette in gioco quella del Bianco');
@@ -286,7 +286,7 @@ test('dama: si contano le dame prese; la dama presa svanisce con la corona e va 
   assert.match(ui.table(uiState(dopo)), new RegExp(`<span class="dm-presi" aria-hidden="true">${'<span class="dm-p dm-n dm-preso"></span>'.repeat(3)}</span>`));
 });
 
-test('dama regia: i riquadri dei giocatori: i pezzi presi come dischi dell’altro colore, «Offre patta», il turno', () => {
+test('dama regia: i riquadri dei giocatori: i pezzi presi come dischi dell’altro colore, «Propone la patta», il turno', () => {
   const s = { ...dama.setup(), presi: [3, 1], presiDame: [1, 0], offerta: 1, turn: 0 };
   const tv = ui.table(uiState(s));
   assert.match(riquadro(tv, 0), /<div class="dm-chi turno" data-k="dm-chi-0">/);
@@ -294,8 +294,8 @@ test('dama regia: i riquadri dei giocatori: i pezzi presi come dischi dell’alt
   assert.ok(riquadro(tv, 0).includes(`<span class="dm-presi" aria-hidden="true">${pezzoHTML('N', ' dm-preso')}${'<span class="dm-p dm-n dm-preso"></span>'.repeat(2)}</span>`));
   assert.match(pezzoHTML('N', ' dm-preso'), /^<span class="dm-p dm-n dm-dama dm-preso"><svg class="dm-corona"/);
   assert.match(riquadro(tv, 1), new RegExp(`<span class="dm-presi" aria-hidden="true"><span class="dm-p dm-b dm-preso"></span></span>`));
-  assert.match(riquadro(tv, 1), /<span class="stato-etichetta tono-attenzione targhetta dm-offre"><span>Offre patta<\/span><\/span>/);
-  assert.doesNotMatch(riquadro(tv, 0), /Offre patta/);
+  assert.match(riquadro(tv, 1), /<span class="stato-etichetta tono-attenzione targhetta dm-offre"><span>Propone la patta<\/span><\/span>/);
+  assert.doesNotMatch(riquadro(tv, 0), /Propone la patta/);
   assert.doesNotMatch(ui.table(uiState(dama.setup())), /dm-presi/, 'senza pezzi presi niente fila');
   // sulla TV il Bianco in basso: prima il riquadro del Nero, poi la damiera, poi quello del Bianco (style.css li mette ai lati)
   assert.ok(tv.indexOf('dm-chi-1') < tv.indexOf('dm-damiera') && tv.indexOf('dm-damiera') < tv.indexOf('dm-chi-0'));

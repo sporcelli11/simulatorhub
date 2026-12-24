@@ -130,14 +130,14 @@ export default {
   options: {
     modo: { default: SQUADRE, values: [SQUADRE, SOLI], advanced: false, when: { seats: [4, 5, 6, 7, 8] },
       label: 'Come si gioca?', names: { [SQUADRE]: 'A squadre', [SOLI]: 'Ognuno per sé' },
-      help: 'Con «Ognuno per sé» indovinano tutti: per ogni parola prende 1 punto chi l’ha detta e 1 chi ha mimato. Si può da 3 a 8 giocatori, e in 3 si gioca sempre così.' },
+      help: 'Con «Ognuno per sé» indovinano tutti: per ogni parola prende 1 punto chi l’ha detta e 1 chi ha mimato. Vale da 3 a 8 giocatori, e in 3 si gioca sempre così.' },
     // varianti di casa (tradizione orale: vedi in testa)
     parole: { default: TUTTE, values: [TUTTE, NATALE, PICCOLI], advanced: false,
       label: 'Quali parole?', names: { [TUTTE]: 'Tutte', [NATALE]: 'Di Natale', [PICCOLI]: 'Per i più piccoli' },
       help: 'Con «Di Natale» escono solo parole delle feste, dall’albero al cenone. Con «Per i più piccoli» escono solo parole facili.' },
     tempo: { default: 60, values: TEMPI.slice(), advanced: false,
       label: 'Quanto dura un turno?', names: { 45: '45 secondi', 60: '60 secondi', 90: '90 secondi' },
-      help: 'È il tempo che ha chi mima per far indovinare più parole che può.' },
+      help: 'È il tempo che ha chi mima per far indovinare più parole possibile.' },
     giri: { default: 2, values: GIRI.slice(), advanced: false,
       label: 'Quanti giri?', names: { 1: '1 giro', 2: '2 giri', 3: '3 giri' },
       help: 'In ogni giro tutti mimano una volta. Se una squadra ha meno giocatori, qualcuno dei suoi mima una volta in più.' },
@@ -183,7 +183,7 @@ export default {
     if (!Number.isInteger(seat) || seat < 0 || seat >= state.n) throw new RuleError('Questo posto non c’è al tavolo.', 'posto');
     const s = structuredClone(state);
     if (type === 'avanti'){ chiudiTurno(s, s.phase === 'pronti' ? 'saltato' : 'avanti'); return s; }
-    if (seat !== s.mimo) throw new RuleError('Lo fa solo chi mima.', 'turno');
+    if (seat !== s.mimo) throw new RuleError('Può farlo solo chi mima.', 'turno');
     if (type === 'via'){
       if (s.phase !== 'pronti') throw new RuleError('Il turno è già partito.', 'turno');
       s.phase = 'mima'; s.ultimo = null;
@@ -200,7 +200,7 @@ export default {
       if (aSquadre(s)) s.punti[teamOf(seat)]++;
       else {
         const da = action.da;
-        if (!Number.isInteger(da) || da < 0 || da >= s.n || da === seat) throw new RuleError('Tocca chi l’ha detta.');
+        if (!Number.isInteger(da) || da < 0 || da >= s.n || da === seat) throw new RuleError('Tocca il nome di chi l’ha detta.');
         s.punti[da]++; s.punti[seat]++;
         s.da.push(da); s.correggi = true;
       }

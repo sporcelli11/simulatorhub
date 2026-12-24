@@ -1,9 +1,9 @@
 ﻿id,dove,tipo,testo,nuovo,note
 10-gioco-oca#f0c7c036,Gioco dell’oca · regole del motore,nome,Gioco dell’oca,,
 10-gioco-oca#b69dbfb5,Gioco dell’oca · scelte prima del via,opzione (domanda),Chi è nel pozzo o in prigione,,domanda breve
-10-gioco-oca#9c5d4064,Gioco dell’oca · scelte prima del via,opzione (scelta),Aspetta che arrivi un altro,,
-10-gioco-oca#162c6cf8,Gioco dell’oca · scelte prima del via,opzione (scelta),Al più due giri,,
-10-gioco-oca#b18b7368,Gioco dell’oca · scelte prima del via,opzione (spiegazione),"Con «Al più due giri» chi è fermo salta due turni e poi riparte, anche se non è arrivato nessuno. Per il pozzo la regola è in alcune stampe inglesi, per la prigione è una regola nostra.",,
+10-gioco-oca#e6197858,Gioco dell’oca · scelte prima del via,opzione (scelta),Aspetta che arrivi un altro giocatore,,
+10-gioco-oca#ae1340c8,Gioco dell’oca · scelte prima del via,opzione (scelta),Al massimo due giri,,
+10-gioco-oca#6aaa1671,Gioco dell’oca · scelte prima del via,opzione (spiegazione),"Con «Al massimo due giri» chi è fermo salta due turni e poi riparte, anche se non è arrivato nessuno. Per il pozzo la regola è in alcune stampe inglesi, per la prigione è una regola di Desco.",,
 10-gioco-oca#229f5af4,Gioco dell’oca · scelte prima del via,opzione (domanda),Dalla casella 53 in poi,,domanda breve
 10-gioco-oca#a68ac97e,Gioco dell’oca · scelte prima del via,opzione (scelta),Si lanciano due dadi,,
 10-gioco-oca#2425f87e,Gioco dell’oca · scelte prima del via,opzione (scelta),Un dado solo,,
@@ -33,7 +33,7 @@
 10-gioco-oca#03b19029,Gioco dell’oca · partita,frase,Nel pozzo!,,
 10-gioco-oca#c9926276,Gioco dell’oca · partita,frase,In prigione!,,
 10-gioco-oca#6218a3e1,Gioco dell’oca · partita,etichetta,un turno,,
-10-gioco-oca#0dad83ca,Gioco dell’oca · partita,etichetta,{1} aspetta un altro,,Lascia {1}: il programma ci mette un valore. {1} = chi
+10-gioco-oca#331fafe5,Gioco dell’oca · partita,frase,{1} aspetta un altro giocatore,,Lascia {1}: il programma ci mette un valore. {1} = chi
 10-gioco-oca#5ce5ab19,Gioco dell’oca · partita,frase,Scambio!,,
 10-gioco-oca#5b1b5912,Gioco dell’oca · partita,etichetta,va alla {1},,Lascia {1}: il programma ci mette un valore. {1} = l.scambio.a
 10-gioco-oca#bd7f9818,Gioco dell’oca · partita,etichetta,torna al via,,
@@ -57,11 +57,11 @@
 10-gioco-oca#ebf94fe7,Gioco dell’oca · partita,etichetta,Salti ancora <b>{1}</b> turni,,"Lascia {1}: il programma ci mette un valore. {1} = n | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-oca#7c28f8b9,Gioco dell’oca · partita,frase,"Salti <b>un turno</b>, poi riparti",,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-oca#30505182,Gioco dell’oca · partita,etichetta,Ti libera {1} con {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = esc(nomeDi(st, s)) · {2} = somme(di(s))"
-10-gioco-oca#d6b0569c,Gioco dell’oca · partita,frase,Riparti quando un altro arriva alla <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = pos[me] | Lascia i segni fra < e > come sono (grassetto, a capo)"
-10-gioco-oca#8f712b2b,Gioco dell’oca · partita,frase,Se {1} fa {2} ti prende il posto: {3},,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = esc(nomeDi(st, turno)) · {2} = somme(loro) · {3} = pos[turno] ? `vai alla ${pos[turno]}` : 'torni al via'"
+10-gioco-oca#7486bbe9,Gioco dell’oca · partita,frase,Riparti quando un altro giocatore arriva alla <b>{1}</b>,,"Lascia {1}: il programma ci mette un valore. {1} = pos[me] | Lascia i segni fra < e > come sono (grassetto, a capo)"
+10-gioco-oca#9e01324f,Gioco dell’oca · partita,frase,"Se {1} fa {2}, ti prende il posto: {3}",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = esc(nomeDi(st, turno)) · {2} = somme(loro) · {3} = pos[turno] ? `vai alla ${pos[turno]}` : 'torni al via'"
 10-gioco-oca#dbb5767b,Gioco dell’oca · partita,etichetta,vai alla {1},,Lascia {1}: il programma ci mette un valore. {1} = pos[turno]
 10-gioco-oca#14cfb4fd,Gioco dell’oca · partita,etichetta,torni al via,,
-10-gioco-oca#59ebdbea,Gioco dell’oca · partita,voce per lettore di schermo,"La strada davanti a te, dalla {1} alla {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = f.prima || 'partenza' · {2} = f.caselle.at(-1).n | si sente, non si vede: parole intere, niente sigle"
+10-gioco-oca#284c91c9,Gioco dell’oca · partita,voce per lettore di schermo,"Il percorso davanti a te, dalla {1} alla {2}",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = f.prima || 'partenza' · {2} = f.caselle.at(-1).n | si sente, non si vede: parole intere, niente sigle"
 10-gioco-oca#00d32b14,Gioco dell’oca · partita,etichetta,partenza,,
 10-gioco-oca#2790c1b4,Gioco dell’oca · partita,etichetta,{1} lancia,,Lascia {1}: il programma ci mette un valore. {1} = nome
 10-gioco-oca#858b6f23,Gioco dell’oca · partita,etichetta,vince con {1},,"Lascia {1}: il programma ci mette un valore. {1} = elenco(vince, 'o')"
@@ -74,7 +74,7 @@
 10-gioco-oca#475fbfbf,Gioco dell’oca · partita,etichetta,Tocca a te,,
 10-gioco-oca#4416a3cb,Gioco dell’oca · partita,etichetta,Lancia i dadi,,
 10-gioco-oca#c44e1500,Gioco dell’oca · partita,etichetta,Lancia il dado,,
-10-gioco-oca#f94276ce,Gioco dell’oca · partita,frase,Toccali o lanciali in su con il dito,,
+10-gioco-oca#5f48bf83,Gioco dell’oca · partita,frase,"Toccali, oppure fai scorrere il dito verso l’alto per lanciarli",,
 10-gioco-oca#4cd5624d,Gioco dell’oca · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-oca#11acc8f7,Gioco dell’oca · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"
 10-gioco-oca#47659572,Gioco dell’oca · partita,etichetta,casella {1},,Lascia {1}: il programma ci mette un valore. {1} = r.pos[p]

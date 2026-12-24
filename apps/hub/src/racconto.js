@@ -62,7 +62,7 @@ const PASSI = [
     telScegli],
   ['Porta il tavolo sulla TV', 'Tocca «Collega la TV» e trasmetti. Oppure apri desco.games/tv sulla TV e inquadra il QR.',
     () => `${tvVera('tv-collega')}${telVero('tel-collega-tv')}`],
-  ['Giocate, ognuno dal suo telefono', 'Gli altri entrano con il QR. Sulla TV c’è il tavolo, sul telefono le tue carte.',
+  ['Giocate ognuno dal proprio telefono', 'Gli altri entrano con il QR. Sulla TV c’è il tavolo, sul telefono le tue carte.',
     () => `${tvVera('tv-tavolo')}${['nonna', 'marco', 'giulia'].map((n) => telVero(`tel-${n}`)).join('')}`],
 ];
 export const passiHTML = () => `<ol class="passi-veri">${PASSI.map(([titolo, testo, disegno], i) => `<li class="passo-vero"><span class="ra-quadro ra-q${i + 1}" aria-hidden="true">${disegno()}</span><span class="passo-testo"><b>${titolo}</b><span>${testo}</span></span></li>`).join('')}</ol>`;
@@ -86,8 +86,8 @@ export function motivi(){
     ['persone', `Fino a ${max} persone`, 'Alla Tombola e al Quiz delle feste.'],
     ['mondo', 'Niente da installare', 'Si gioca dal browser del telefono.'],
     ['occhio', 'Le tue carte le vedi solo tu', 'Sulla TV restano coperte.'],
-    ['regole', 'Le regole si imparano giocando', 'Il giro di prova spiega una mossa alla volta.'],
-    ['condividi', 'Anche chi è lontano', 'Entra con il link che gli mandi.'],
+    ['regole', 'Impari le regole giocando', 'Il giro di prova spiega una mossa alla volta.'],
+    ['condividi', 'Anche chi è lontano', 'Può entrare con il link che gli invii.'],
   ];
 }
 export const percheHTML = () => `<section class="perche" aria-labelledby="perche-t"><h2 class="vetrina-titolo" id="perche-t">Perché Desco</h2>
@@ -110,7 +110,7 @@ const LONTANI = () => `<svg viewBox="0 0 320 180" aria-hidden="true" focusable="
   <path d="M138 0l-22 180" stroke="${AVORIO}" stroke-width="5"/></svg>`;
 const MODI_DI_GIOCARE = [
   [SENZA_TV, 'Senza TV, intorno a un tavolo', 'Il tavolo si vede su ogni telefono.'],
-  [LONTANI, 'Ognuno a casa sua', 'Mandi il link e giocate insieme.'],
+  [LONTANI, 'Ognuno a casa sua', 'Invia il link e giocate insieme.'],
 ];
 export const modiHTML = () => `<section class="modi-giocare" aria-labelledby="modi-t"><h2 class="vetrina-titolo" id="modi-t">Si gioca anche così</h2>
     <ul>${MODI_DI_GIOCARE.map(([d, t, s]) => `<li>${d()}<b>${t}</b><span>${s}</span></li>`).join('')}</ul></section>`;

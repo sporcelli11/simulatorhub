@@ -128,8 +128,8 @@ export default {
       help: 'Al meglio di 3 smazzate vince la partita chi ne vince 2, al meglio di 5 chi ne vince 3. Se finisce 60 a 60, la smazzata non va a nessuno.' },
     // In tre, primi pari a fine smazzata (vedi in testa): spareggio con le fonti, oppure pari tra loro.
     primiPari: { default: 'spareggio', values: ['spareggio', 'pari'], advanced: true, when: { seats: [3] },
-      label: 'In tre: se i primi sono pari?', names: { spareggio: 'Si gioca un’altra smazzata', pari: 'Pari tra i primi' },
-      help: 'Con «Si gioca un’altra smazzata», se i primi sono pari la smazzata non va a nessuno e se ne gioca un’altra. Con «Pari tra i primi» la smazzata va a tutti quelli arrivati primi.' },
+      label: 'In 3: che cosa succede se i primi sono a pari punti?', names: { spareggio: 'Si gioca un’altra smazzata', pari: 'La smazzata va a tutti i primi' },
+      help: 'Con «Si gioca un’altra smazzata», se i primi sono a pari punti la smazzata non va a nessuno e se ne gioca un’altra. Con «La smazzata va a tutti i primi» la vince chiunque sia arrivato primo.' },
     // In tre si gioca con 39 carte: per tradizione si toglie un due; quale cambia da tavolo a tavolo (WP: «il 2 di coppe
     // o fiori»; pagat: si toglie un 2. docs/gaming-hub/redesign/02-benchmark-regole.md §3.1).
     dueTolto: { default: 'C', values: ['D', 'C', 'S', 'B'], advanced: true, when: { seats: [3] },

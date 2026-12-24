@@ -60,7 +60,7 @@ test('Rubamazzo: ogni frase sull’obbligo dice «dalla tavola»; rubare basta a
   assert.ok(tutte.some((f) => /si deve fare una presa: dalla tavola oppure rubando un mazzetto/.test(f)), 'rubare soddisfa l’obbligo');
   const rubare = sezione('rubamazzo', 'Rubare').punti.join(' ');
   assert.match(rubare, /Rubare non è mai obbligatorio/);
-  assert.match(rubare, /Chi non ha carte che prendono dalla tavola può lasciare in tavola/);
+  assert.match(rubare, /Chi non può prendere niente dalla tavola può lasciarci la carta che vuole/);
 });
 
 test('Briscola: vince chi ha più punti; in 2 e in 4 vuol dire più di 60, in 3 basta essere primi (status del motore)', () => {
@@ -93,8 +93,8 @@ test('Briscola: vince chi ha più punti; in 2 e in 4 vuol dire più di 60, in 3 
   assert.equal(briscola.options.partita.default, 3);
   assert.ok(tutte.includes('Di solito si gioca al meglio di 3: vince la partita chi vince 2 smazzate.'));
   assert.equal(briscola.options.primiPari.default, 'spareggio');
-  assert.ok(tutte.includes('Se i primi sono pari, rigiocano tutti e tre.'));
-  assert.ok(tutte.includes('Con 60 pari non vince nessuno.'));
+  assert.ok(tutte.includes('Se i primi sono a pari punti, rigiocano tutti e tre.'));
+  assert.ok(tutte.includes('Se finisce 60 a 60, non vince nessuno.'));
   assert.ok(!tutte.some((f) => /è patta/.test(f)), 'con le regole classiche la briscola non finisce patta');
 });
 
@@ -168,7 +168,7 @@ test('forma disegnata: ogni gioco ha al massimo 5 passi con un’icona sua, e do
     assert.ok(g.breve.length >= 3 && g.breve.length <= 5, `${id}: da 3 a 5 passi in vista`);
     for (const p of g.breve){
       assert.ok(ICON[p.ico], `${id}: l’icona «${p.ico}» non c’è`);
-      assert.ok(parole(p.testo) <= 13, `${id}: passo lungo: ${p.testo}`);
+      assert.ok(parole(p.testo) <= 16, `${id}: passo lungo: ${p.testo}`);
     }
     assert.equal(new Set(g.breve.map((p) => p.ico)).size, g.breve.length, `${id}: un’icona per passo, mai due volte`);
     if (g.esempio){

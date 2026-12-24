@@ -74,7 +74,7 @@ for (let k = 0; k < 5000; k++){
   if (v[0] <= 3 && v[0] > 1 && v.slice(1).every((x) => x < 9 && x > 3) && st.turn === posto('Marco')){ T.match = m.snapshot(); break; }
 }
 await marco.reload(); for (const p of [tv, ...altri]) await p.reload();
-await marco.waitForSelector('.tel'); await marco.waitForTimeout(3000);
+await marco.waitForSelector('.tel'); await tv.waitForSelector('.voce-muta', { timeout: 4000 }).then(() => tv.mouse.click(640, 20), () => {}); await marco.waitForTimeout(3000); // il tocco sulla TV: senza, la foto mostra «Premi OK per sentire la voce»
 // tutti insieme, nello stesso momento: tocca a Marco, e ognuno vede solo la sua carta
 await Promise.all([scatta(tv, 'tv-tavolo'), ...tel.map((p, i) => scatta(p, `tel-${GENTE[i][0].toLowerCase()}`))]);
 // si gioca davvero fino alla fine: chi è di turno tiene o scambia

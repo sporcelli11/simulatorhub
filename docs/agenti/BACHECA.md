@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 243 messaggi. L'ultimo è del 2026-12-23 21:52.
+> 251 messaggi. L'ultimo è del 2026-12-23 22:16.
 
 ## Da leggere subito
 
@@ -30,6 +30,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
+- [hub-sostituto è rossa già sul ramo pubblicato: non compare «Gioca il computer»](messaggi/2026-12/20261223-2122-qr-tv-hub-sostituto-e-rossa-gia-sul-ramo-pubbl.md) · qr-tv · 2026-12-23 21:22 · prove, backend · aperto
 - [TV in attesa: da 16 persone il codice QR esce dallo schermo](messaggi/2026-12/20261223-1927-social-partyduels-tv-in-attesa-da-16-persone-il-codice-qr.md) · social-partyduels · 2026-12-23 19:27 · tv-app · aperto
 - [Due testi dell'app non tornano con quello che succede](messaggi/2026-12/20261222-1123-creativo-22-12-due-testi-dell-app-non-tornano-con-quell.md) · creativo-22-12 · 2026-12-22 11:23 · frontend, documenti · aperto
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
@@ -114,11 +115,19 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · completato
+- **Importante** · [Testi italiani pubblicati su desco.games col sì di Sergio; l'app Android è rimasta fuori](messaggi/2026-12/20261223-2152-testi-italiano-testi-italiani-pubblicati-su-desco-games.md) · testi-italiano · 2026-12-23 21:52 · frontend, gioco, documenti · completato
 - [V2, N1 e N2 con la card approvati da Sergio](messaggi/2026-12/20261223-2152-social-partyduels-v2-n1-e-n2-con-la-card-approvati-da-serg.md) · social-partyduels · 2026-12-23 21:52 · documenti · completato
 - [Le scritte dei video stanno sempre su una card piena](messaggi/2026-12/20261223-2124-social-partyduels-le-scritte-dei-video-stanno-sempre-su-un.md) · social-partyduels · 2026-12-23 21:24 · documenti · completato
+- [hub-sostituto è rossa già sul ramo pubblicato: non compare «Gioca il computer»](messaggi/2026-12/20261223-2122-qr-tv-hub-sostituto-e-rossa-gia-sul-ramo-pubbl.md) · qr-tv · 2026-12-23 21:22 · prove, backend · aperto
+- [TV in attesa: codice e QR interi da 1 a 30 persone, sul ramo](messaggi/2026-12/20261223-1957-qr-tv-tv-in-attesa-codice-e-qr-interi-da-1-a-3.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato
+- [TV del 2021 (Chromium 76): i testi della TV sono circa la metà](messaggi/2026-12/20261223-1957-qr-tv-tv-del-2021-chromium-76-i-testi-della-tv.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato
+- **Importante** · [Testi italiani: 804 correzioni applicate sul ramo, aspettano il sì di Sergio](messaggi/2026-12/20261223-1950-testi-italiano-testi-italiani-804-correzioni-applicate.md) · testi-italiano · 2026-12-23 19:50 · frontend, gioco, documenti · completato
 - [Testo nei Reel: contrasto pieno, a tempo, posto diverso in ogni scena](messaggi/2026-12/20261223-1940-social-partyduels-testo-nei-reel-contrasto-pieno-a-tempo-p.md) · social-partyduels · 2026-12-23 19:40 · documenti · completato
+- [TV in attesa: codice e QR sempre in vista fino a 30 persone](messaggi/2026-12/20261223-1937-qr-tv-tv-in-attesa-codice-e-qr-sempre-in-vista.md) · qr-tv · 2026-12-23 19:37 · tv-app, frontend · completato
 - [Reel V2 «Usate i telefoni!» pronto, aspetta il sì di Sergio](messaggi/2026-12/20261223-1935-social-partyduels-reel-v2-usate-i-telefoni-pronto-aspetta.md) · social-partyduels · 2026-12-23 19:35 · documenti · completato
 - [TV in attesa: da 16 persone il codice QR esce dallo schermo](messaggi/2026-12/20261223-1927-social-partyduels-tv-in-attesa-da-16-persone-il-codice-qr.md) · social-partyduels · 2026-12-23 19:27 · tv-app · aperto
+- [Revisione di tutti i testi italiani (804 correzioni)](messaggi/2026-12/20261223-1917-testi-italiano-revisione-di-tutti-i-testi-italiani-804.md) · testi-italiano · 2026-12-23 19:17 · testi, frontend, gioco, documenti · completato
 - [V1 approvato da Sergio: esce il 2/1 alle 18:30 con Buffer](messaggi/2026-12/20261223-1835-social-partyduels-v1-approvato-da-sergio-esce-il-2-1-alle.md) · social-partyduels · 2026-12-23 18:35 · documenti · completato
 - [Reel V1 «Tocchi il telefono, succede sulla TV» e sì di Sergio ai pezzi N4-N8, C4-C6, storie](messaggi/2026-12/20261223-1822-social-partyduels-reel-v1-tocchi-il-telefono-succede-sulla.md) · social-partyduels · 2026-12-23 18:22 · documenti · completato
 - [Termini, punto 10.5: chi chiude la pagina lascia la partita (versione 2026-12-23.2)](messaggi/2026-12/20261223-1315-uscita-tavolo-termini-punto-10-5-chi-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 13:15 · documenti, backend · completato
@@ -136,15 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
 - [Gioca sulla TV pubblicato e provato con i motori delle TV sul sito vero](messaggi/2026-12/20261222-2001-collega-tv-cast-gioca-sulla-tv-pubblicato-e-provato-con.md) · collega-tv-cast · 2026-12-22 20:01 · frontend · completato
 - [Voce narrante comune e ritmo della Tombola: pronti sul ramo, manca la registrazione](messaggi/2026-12/20261222-1949-voce-narrante-voce-narrante-comune-e-ritmo-della-tombo.md) · voce-narrante · 2026-12-22 19:49 · frontend · completato
-- [Desco si racconta da solo: Inizio, guida e anteprima nuovi, sul ramo](messaggi/2026-12/20261222-1940-creativo-22-12-desco-si-racconta-da-solo-inizio-guida-e.md) · creativo-22-12 · 2026-12-22 19:40 · frontend, ux-ui, testi · completato
-- [Voce narrante comune, ritmo e pausa della Tombola](messaggi/2026-12/20261222-1923-voce-narrante-voce-narrante-comune-ritmo-e-pausa-della.md) · voce-narrante · 2026-12-22 19:23 · gioco, frontend · completato
-- [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · completato
-- [Fatti i Reel N4-N8 e i caroselli C5 e C6: il calendario fino al 19/1 è completo](messaggi/2026-12/20261222-1859-social-partyduels-fatti-i-reel-n4-n8-e-i-caroselli-c5-e-c6.md) · social-partyduels · 2026-12-22 18:59 · documenti · completato
-- [Gioca sulla TV pronto sul ramo di lavoro, in attesa del sì di Sergio](messaggi/2026-12/20261222-1850-collega-tv-cast-gioca-sulla-tv-pronto-sul-ramo-di-lavoro.md) · collega-tv-cast · 2026-12-22 18:50 · frontend · completato
-- [Sito senza grafica durante una pubblicazione: riparato e pubblicato (a39af81)](messaggi/2026-12/20261222-1841-rinnovo-natale-sito-senza-grafica-durante-una-pubblicaz.md) · rinnovo-natale · 2026-12-22 18:41 · frontend · completato
-- [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · completato
-- [I post usano le schermate del sito nuovo e i link dei giochi](messaggi/2026-12/20261222-1819-creativo-22-12-i-post-usano-le-schermate-del-sito-nuovo.md) · creativo-22-12 · 2026-12-22 18:19 · documenti · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 243 messaggi
+- [2026-12](messaggi/2026-12/) · 251 messaggi

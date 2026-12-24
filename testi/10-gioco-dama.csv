@@ -1,11 +1,11 @@
 ﻿id,dove,tipo,testo,nuovo,note
 10-gioco-dama#f8e91816,Dama · regole del motore,frase,La patta è già stata proposta.,,
-10-gioco-dama#c7b226e2,Dama · regole del motore,frase,Hai già proposto la patta: la puoi riproporre dopo che l’ha proposta l’altro.,,
+10-gioco-dama#bf8596eb,Dama · regole del motore,frase,Hai già proposto la patta: puoi riproporla dopo che l’ha fatto l’avversario.,,
 10-gioco-dama#382e9863,Dama · regole del motore,frase,La patta si propone quando ognuno ha al massimo {1} pezzi.,,Lascia {1}: il programma ci mette un valore. {1} = PEZZI_PROPOSTA
 10-gioco-dama#95b39d80,Dama · regole del motore,nome,Dama,,
 10-gioco-dama#c1c2b9f9,Dama · regole del motore,errore,La partita è finita.,,
-10-gioco-dama#4e2a74be,Dama · regole del motore,errore,Non tocca a te.,,
-10-gioco-dama#06eb61b0,Dama · regole del motore,errore,Nessuno ha offerto la patta.,,
+10-gioco-dama#a4018cde,Dama · regole del motore,errore,Non è il tuo turno.,,
+10-gioco-dama#edb4ae84,Dama · regole del motore,errore,Nessuno ha proposto la patta.,,
 10-gioco-dama#e51dd98f,Dama · regole del motore,errore,Questa mossa non vale.,,
 10-gioco-dama#a5ff501b,Dama · regole del motore,errore,Devi prendere: la presa è obbligatoria.,,
 10-gioco-dama#08835a97,Dama · regole del motore,errore,Questa mossa non si può fare.,,
@@ -17,10 +17,10 @@
 10-gioco-dama#7cbd0f4c,Dama · partita,etichetta,Bianco,,
 10-gioco-dama#0352447e,Dama · partita,etichetta,Nero,,
 10-gioco-dama#c7cf2006,Dama · partita,frase,Ha preso tutti i pezzi,,
-10-gioco-dama#feeeb20a,Dama · partita,frase,L’altro non può più muovere,,
-10-gioco-dama#06147150,Dama · partita,etichetta,L’altro ha abbandonato,,
-10-gioco-dama#6e4a6ce0,Dama · partita,etichetta,Patta d’accordo,,
-10-gioco-dama#f8a23875,Dama · partita,frase,La stessa posizione tre volte,,
+10-gioco-dama#804d0bb8,Dama · partita,frase,L’avversario non può più muovere,,
+10-gioco-dama#1dcef7a3,Dama · partita,etichetta,L’avversario ha abbandonato,,
+10-gioco-dama#a25bb024,Dama · partita,frase,Patta di comune accordo,,
+10-gioco-dama#be3251fe,Dama · partita,frase,Stessa posizione ripetuta tre volte,,
 10-gioco-dama#ce715e34,Dama · partita,frase,40 mosse senza prese,,
 10-gioco-dama#0f0c00eb,Dama · partita,etichetta,Presa doppia,,
 10-gioco-dama#2059f191,Dama · partita,etichetta,Presa tripla,,
@@ -30,23 +30,23 @@
 10-gioco-dama#eaf86a1e,Dama · partita,etichetta,pezzi presi,,
 10-gioco-dama#8cb2965d,Dama · partita,etichetta,preso,,compare 2 volte
 10-gioco-dama#9a9a03dd,Dama · partita,etichetta,presi,,compare 3 volte
-10-gioco-dama#ee8e83ce,Dama · partita,etichetta,Offre patta,,
+10-gioco-dama#663c23ea,Dama · partita,etichetta,Propone la patta,,
 10-gioco-dama#8fb6e4ed,Dama · partita,etichetta,", vuota",,
 10-gioco-dama#5f3ac87d,Dama · partita,etichetta,: muovi qui,,
 10-gioco-dama#5d8f7d38,Dama · partita,voce per lettore di schermo,Damiera,,"si sente, non si vede: parole intere, niente sigle"
 10-gioco-dama#70ba19f5,Dama · partita,etichetta,{1} <small>deve prendere</small>,,"Lascia {1}: il programma ci mette un valore. {1} = tocca(st, v.turn) | Lascia i segni fra < e > come sono (grassetto, a capo)"
 10-gioco-dama#58f1d7d9,Dama · partita,etichetta,{1} pezzi presi,,Lascia {1}: il programma ci mette un valore. {1} = v.presi[io]
 10-gioco-dama#d5ce41a7,Dama · partita,etichetta,Stai guardando,,
-10-gioco-dama#c34d2f75,Dama · partita,domanda,Abbandoni la partita?,,
-10-gioco-dama#08ccecb3,Dama · partita,pulsante,Continua,,pulsante: al massimo 2 parole
+10-gioco-dama#428e9ad6,Dama · partita,domanda,Vuoi abbandonare la partita?,,
+10-gioco-dama#2d3e09d8,Dama · partita,pulsante,Continua a giocare,,pulsante: al massimo 2 parole
 10-gioco-dama#1aa0061b,Dama · partita,pulsante,Abbandona,,pulsante: al massimo 2 parole | compare 2 volte
-10-gioco-dama#7d4e7482,Dama · partita,etichetta,{1} offre la patta,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.offerta)"
-10-gioco-dama#9bf9f675,Dama · partita,etichetta,Tocca dove va,,
+10-gioco-dama#6d81431b,Dama · partita,etichetta,{1} propone la patta,,"Lascia {1}: il programma ci mette un valore. {1} = nomeDi(st, v.offerta)"
+10-gioco-dama#41bd66ed,Dama · partita,frase,Tocca la casella di arrivo,,
 10-gioco-dama#edbded07,Dama · partita,etichetta,Devi prendere,,
 10-gioco-dama#475fbfbf,Dama · partita,etichetta,Tocca a te,,
 10-gioco-dama#eaa8ba95,Dama · partita,etichetta,Giochi con il {1},,Lascia {1}: il programma ci mette un valore. {1} = COLORE[io]
-10-gioco-dama#694548fa,Dama · partita,pulsante,Accetta patta,,pulsante: al massimo 2 parole
-10-gioco-dama#7c134eba,Dama · partita,pulsante,Offri patta,,pulsante: al massimo 2 parole
+10-gioco-dama#647e314c,Dama · partita,pulsante,Accetta la patta,,pulsante: al massimo 2 parole
+10-gioco-dama#20bbf59c,Dama · partita,pulsante,Proponi la patta,,pulsante: al massimo 2 parole
 10-gioco-dama#347149bb,Dama · partita,titolo,Patta,,titolo: al massimo 3 parole
 10-gioco-dama#4cd5624d,Dama · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-dama#11acc8f7,Dama · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, w)) | titolo: al massimo 3 parole"

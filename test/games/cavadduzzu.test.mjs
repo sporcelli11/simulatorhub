@@ -282,7 +282,7 @@ test('cavadduzzu: la fine con un vincitore ha la coppa; senza, dice con gentilez
     if (r.winners.length){ con++; assert.match(html, /^<p class="fine-figura">/); continue; }
     senza++;
     assert.match(html, /^<h2 class="fine-titolo">Vince (Denari|Coppe|Spade|Bastoni)!<\/h2>/, 'niente coppa');
-    assert.match(testo(html), /Nessuno l’aveva scelto\. Più vicin[oi] di tutti (è|sono) /);
+    assert.match(testo(html), /Nessuno l’aveva scelto\. (Il|I) più vicin[oi] (è|sono) /);
   }
   assert.ok(con && senza);
 });
@@ -294,7 +294,7 @@ test('cavadduzzu: il telefono', () => {
   assert.equal((scelta.match(/data-act="punta:[DCSB]"/g) || []).length, 4);
   assert.deepEqual(ui.act(st(m, 1), 'punta:B'), { type: 'punta', seme: 'B' });
   m.act(1, { type: 'punta', seme: 'B' });
-  assert.match(ui.hand(st(m, 1)), /Hai scelto Bastoni[\s\S]*Aspetti Gioc 0\./);
+  assert.match(ui.hand(st(m, 1)), /Hai scelto Bastoni[\s\S]*Stai aspettando Gioc 0\./);
   m.act(0, { type: 'punta', seme: 'D' });
   avanti(m);
   assert.match(ui.hand(st(m, 1)), /data-act="curri"[\s\S]*non fa correre il cavallo/);

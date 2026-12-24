@@ -3367,34 +3367,48 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
   chi ha un account li riaccetta.
 
-- Passo 162 (22/12, sera). **Tutti i Reel e i caroselli del calendario fino al 19/1** (Sergio: «salvati tutti i reel e continua»): fatti N4 «Tu che
-  cosa giochi?», N5 «Chi ha preso il settebello?», N6 «Minuti senza litigare», N7 «La primiera», N8 «Un film o un gioco?», con la voce di Leo (9,43
-  crediti Higgsfield), e i caroselli C5 e C6. Le partite sono vere: copioni `sospettati`, `litigio`, `scegli`, `ancora`. Film in
-  `tools/campagna/nativo/film/`; testi da copiare in un file solo, scritto da `testi.py`. Materiali in `/mnt/project-files/campagna/partyduels-22-12/`. Verificato:
-  volume (circa -16 LUFS), lampi, voce ritrascritta dai video finiti, fogli di fotogrammi. **Non verificato**: l'ascolto di una persona, i pezzi su un
-  telefono, i testi nuovi letti da LEG. Aperto: il sì di Sergio a N4-N8, C4-C6 e alle storie; N9 lo gira lui. L'app non cambia, quindi le prove non sono
-  state rilanciate. Niente è pubblicato.
 
-- Passo 163 (22/12, notte). **I pezzi di PartyDuels con l'aspetto nuovo del sito** (segnalati dal thread che l'ha pubblicato): rifatti N1, N2, N8, tre tavole dei
-  caroselli e tre storie; gli altri mostrano solo la partita, uguale a prima. `registra.mjs` ha l'opzione `GIORNO` (le pagine come in un altro giorno). Il
-  registratore apre `dist/`: prima si rifà la build, se no gira il sito vecchio. Niente è pubblicato e l'app non cambia.
-
-- Passo 164 del ramo dei social (23/12, sera). **V1 «Tocchi il telefono, succede sulla TV»** (Sergio, con un Reel d'esempio: «REAL LIFE cosa succede e sopra cosa
-  accade sullo schermo, semplice ed immediato»): 18 secondi, sei giochi, un gesto a testa. Partite vere (`copioni/gesti.mjs`), stanza e mani disegnate in codice
-  (`tools/campagna/nativo/stanza.js`). Analisi, storyboard e istruzioni per la versione girata a casa in `docs/campagna/partyduels/07-dal-vivo.md`. Sergio ha
-  detto sì a N4-N8, C4-C6 e alle storie; i loro testi sono passati sulla lista di LEG. **Non verificato**: ascolto e visione su un telefono, TV vera. Aperto: il
-  sì a V1 (proposto sabato 2/1, 18:30) o le riprese vere. L'app non cambia, quindi le prove non sono state rilanciate. Niente è pubblicato.
-
-- Passo 165 del ramo dei social (23/12, sera). **V1 approvato** da Sergio: esce la versione disegnata sabato 2/1 alle 18:30, la programma il thread di Buffer. Le riprese
-  dal vivo restano una possibilità in più. Piano e testi aggiornati. Niente è pubblicato da qui.
-
-- Passo 166 del ramo dei social (23/12, notte). **V2 «Usate i telefoni!»**, dal secondo Reel d'esempio di Sergio: cinque frasi, un gioco a ogni taglio, tutte partite vere
-  (`tools/campagna/nativo/copioni/montaggio.mjs` e `sala.mjs`, `film/usate-i-telefoni.html`; analisi in `docs/campagna/partyduels/08-usate-i-telefoni.md`). Aspetta il sì di Sergio;
-  data proposta sabato 2/1 alle 18:30, il posto lasciato da V1, che è uscito il 23/12. Registrando è venuto fuori un **difetto dell'app, non corretto**: nella TV in attesa, da 16
-  persone in su il codice QR esce dallo schermo (messaggio `problema` in bacheca). L'app non cambia, quindi le prove non sono state rilanciate. **Non verificato**: ascolto e visione su un telefono.
-  Prima revisione di Sergio la sera stessa («mi piace, ma il testo si confonde con lo sfondo, è statico ed è sempre fisso in alto»): testo rifatto, video da 17,6 secondi.
-  Seconda revisione, la notte stessa («ancora troppo poco visibili… una card o uno sfondo»): le parole stanno su **card piene**, sfondo scurito, video da 19,2 secondi, aspetta il sì.
-  Stessa correzione a N1-N8 (`cartone.js`). N1 e N2 rifatti stanno in `reel/testo-su-card/`: su Buffer ci sono ancora i vecchi, si sostituiscono solo con il sì di Sergio. Nei Reel
-  R2-R9 le parole sono grandi su un fondo quasi uniforme e si leggono, ma senza card: detto a Sergio, non toccati.
-  N3-N8 con la card hanno preso il posto dei primi in `reel/` (i vecchi in `reel/archivio-senza-card/`): stesso audio, nessuno era in programma. Non verificato: visione su un telefono.
-  Sergio ha detto **sì a V2 e ai nuovi N1 e N2** (23/12, 21:51). Tutti i video con la card sono in `reel/`, i vecchi in `reel/archivio-senza-card/`. La sostituzione di N1 e N2 e l'aggiunta di V2 su Buffer le fa il thread di Buffer.
+- Passo 170 (23/12 sera, ramo claude/project-thread-ghq669, **pubblicato con il sì di Sergio**, 7e0f08a). **TV in attesa: codice
+  e QR sempre interi, da 1 a 30 persone.** L'elenco di chi è seduto allungava la griglia: da 16 persone il QR era tagliato,
+  da 23 fuori dallo schermo (già da 6-8 usciva la striscia in basso). Ora il QR ha una larghezza fissa (21,5vw) e la prima riga
+  non cresce con l'elenco; oltre 5 persone (`FOLLA` in `tv-salotto.js`) l'elenco passa sotto, su 3, 4 o 5 colonne, con i
+  nomi ad almeno 30 px a 1920. Il codice con lettere larghe si stringe un po' (`misuraCodice`). Con tanta gente «Premi OK
+  per sentire la voce» copriva il bordo del QR: ora è più piccolo e il QR gli lascia il posto. Prova nuova:
+  `npm run e2e:attesa-tv` (1024×768, 1280×720, 1280×800, 1366×768, 1600×900, 1920×1080, 4K; il QR si legge con jsQR). Verde in
+  Chromium 159 e 94; in Chromium 76 controllati 4 casi. `npm test` 2250 verdi. Non provato su una TV vera.
+  Nel browser verdi anche `hub-tavolo`, `hub-rete`, `hub-trasmissione`, `hub-voce`; `hub-sostituto` è rossa, e lo è già sul
+  ramo pubblicato (messaggio in bacheca).
+  Trovato e non corretto: in Chromium 76 (Samsung del 2021) tutti i testi della TV sono piccoli (messaggio in bacheca).
+- Passo 171 (23/12 sera, ramo claude/project-thread-eydh2o, **pubblicato la sera del 23/12** con il suo sì). **Revisione di tutti i
+  testi italiani** (G36). Sergio: i testi non sembrano scritti da un madrelingua. Letti 8.598 testi, 804 correzioni proposte e
+  approvate da lui («Tutte le 804»), applicate in app, giochi, server, email, console, app Android e TV Samsung. La causa erano le
+  regole della skill `scrittura-desco` (vietavano «successivo», «precedente», il futuro): ora in testa ci sono dodici regole
+  nuove. Report, tabella e schermate: cartella del progetto `testi-italiano/`. Cambiati nelle prove rispetto alla tabella:
+  i traguardi sono «raggiunti» e non «sbloccati» (`test/hub/muri.test.mjs` tiene «sblocca» per le cose a pagamento),
+  «Per ora non si può entrare con il codice» (chi organizza può ancora riammettere), «lecca lecca» resta com'era. Trovato
+  dalle prove: il livello «Bravo» si leggeva ancora sulla TV e nel lettore di schermo (`dati.js`, `salotto.js`). Errore vero
+  corretto: nel Traversone chi fa la sola leggeva «suo punteggio» invece di «tuo». Termini e privacy non toccati: 15 frasi
+  segnalate, cambiarle fa riaccettare i termini. Battute di Leo non toccate. App Android: 5 file di
+  `apps/android` tenuti fuori, perché un push che li tocca pubblica da solo una nuova versione dell'app; la modifica è pronta
+  in `testi-italiano/app-android-testi.patch` (cartella del progetto) e aspetta il sì di Sergio. Non provato su telefoni e TV veri. A fine partita «Un’altra partita» è più lunga di «Ancora una»: i due
+  pulsanti si dividono lo spazio secondo le parole e sotto i 376 px il primo perde l'icona (`partita.css`, `.tel-fine-piede`).
+  Schermate dell'Inizio e della guida rifatte (`foto-racconto.mjs`: ora tocca la TV, altrimenti nella foto resta «Premi OK
+  per sentire la voce»). Prove nel browser rosse **anche sulla versione pubblicata**, quindi non di questo lavoro e da
+  sistemare: `hub-sostituto.mjs` (aspetta 60 s un posto che dal 23/12 si libera dopo un minuto dalla chiusura della pagina)
+  e `hub-account-vero.mjs` dal percorso 7 (cerca nell'Inizio il pulsante «Usa questo schermo come TV», che non c'è più); `hub-partita.mjs B-8`
+  sul Burraco (carte del tavolo da 46 px invece di 56).
+- Passo 172 (23/12 notte, ramo claude/project-thread-ghq669, **pubblicato con il sì di Sergio**, bfbffad; controllato su
+  desco.games con Chromium 76: pagina del codice e scheda della Tombola). **TV del 2021: le
+  scritte sono grandi come sulle altre TV.** Le Samsung del 2021 (Tizen 6, Chromium 76) non conoscono `min()`, `max()` e
+  `clamp()` nel CSS (Chromium 79): la radice della TV restava a 16 px invece di 30 e tutte le scritte erano circa la metà.
+  `apps/public/browser-misure.js` (nuovo, si carica solo dove servono: gli altri browser non lo scaricano) rilegge i fogli di
+  stile e scrive i numeri già calcolati; dove la misura cambia da elemento a elemento (`var(--cw)`, `em`) ogni elemento riceve
+  il suo `--mis-N`. In `browser-aggiunte.js`: `animate` con i fotogrammi a metà (prima dava un errore e il cartello
+  «Smazzata 1 · Comincia Anna» restava fermo sul tavolo), lo spazio dei flex che spariva a ogni ridisegno, quello prima delle
+  scritte sciolte, dei numeri `::before`, dentro `display: contents` e nelle file che vanno a capo. `descoAdesso()` rimette
+  misure e spazi prima che la pagina si misuri (`paint` in `main.js`, `adattaFine` in `festa.js`): senza, con le misure giuste il
+  foglio della fine cresceva oltre lo schermo. Prova: `TV_VECCHIA=<chrome 76> FILM=6 MOVES=12 node tools/e2e/hub-giochi.mjs <id>` apre la stessa partita sulle due TV e confronta
+  scritte e posizioni (`tools/e2e/lib/tv-vecchia.mjs`; `TV_VECCHIA_PRIMA=<dist>` aggiunge la versione di prima). Tutti i 28 giochi: zero scritte
+  di grandezza diversa; anche la pagina del codice, il tavolo vuoto, la scheda del gioco e la fine (Sette e mezzo). Con Chromium 79
+  (LG 2021) uguali Briscola, Diecimila e Sette e mezzo. `npm test` 2254 verdi, zero rosse. Non provato su una TV vera; restano piccole differenze di
+  larghezza perché in Chromium 76 il carattere è un altro (`carattere-semplice`).

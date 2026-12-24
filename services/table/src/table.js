@@ -675,7 +675,7 @@ async function riprendi(table, att, msg, { online, now }){
   if (suo && msg.t === 'posto' && suo.id === msg.id && postoLibero(table, suo, online)){ att.id = suo.id; delete att.chiede; return done(); }
   if (suo) return fail('posto', 'Hai già il tuo posto.');
   if (msg.t === 'codice'){
-    if ((table.sbagli || 0) >= TABLE_LIMITS.codiceTentativi) return fail('codice', 'Troppi codici sbagliati: chiedi al capotavola.');
+    if ((table.sbagli || 0) >= TABLE_LIMITS.codiceTentativi) return fail('codice', 'Troppi codici sbagliati: chiedi aiuto al capotavola.');
     const m = typeof msg.codice === 'string' && /^\d{4}$/.test(msg.codice) ? table.members.find((x) => x.codice === msg.codice) : null;
     if (!postoLibero(table, m, online)){
       table.sbagli = (table.sbagli || 0) + 1;
@@ -784,7 +784,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     let me = table.members.find((m) => m.keyHash === keyHash);
     const name = cleanName(msg.name);
     // G14: il filtro delle parole offensive (packages/giocatore/src/nomi.js); il nome lo vedono tutti, anche sulla TV
-    if (name && nomeOffensivo(name)) return fail('nome', 'Questo nome non va bene: scegline un altro.');
+    if (name && nomeOffensivo(name)) return fail('nome', 'Non puoi usare questo nome: scegline un altro.');
     // G26: lo stesso account da un altro dispositivo riprende il suo posto, se quello di prima non è collegato (senza
     // codice del posto: la persona l'ha dimostrata il server con la sessione). Mai per gli ospiti; e solo se chi ospita
     // dice chi è collegato (senza online, come per «Eri seduto qui?», nessun posto si riprende).
@@ -796,7 +796,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (table.sfida) return fail('sfida', 'Questo tavolo è una sfida del giorno: si gioca da soli.');
       if (table.solo && humans(table).length >= 1) return fail('tavolo-solo', 'A questo tavolo si gioca da soli contro il computer: non si siede nessun altro.');
       // chi arriva tardi: durante la partita aspetta; a partita finita entra e si siede alla prossima («ancora»)
-      if (table.phase === 'partita' || table.mescola) return fail('iniziata', 'La partita è già iniziata: ti siedi appena finisce.');
+      if (table.phase === 'partita' || table.mescola) return fail('iniziata', 'La partita è già iniziata: potrai sederti appena finisce.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} giocatori.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
       me = { id: `g${table.nextId++}`, keyHash, name: nomeLibero(table, name), bot: null, colore: coloreLibero(table.members.map((x) => x.colore), coloreValido(msg.colore)) };
@@ -826,7 +826,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
   }
   if (msg.t === 'posto' || msg.t === 'codice') return riprendi(table, att, msg, { online, now });
   const me = memberOf(table, att);
-  if (!me) return fail('ospite', 'Prima presentati.');
+  if (!me) return fail('ospite', 'Prima scrivi il tuo nome.');
   const capo = capoOf(table)?.id === me.id;
   // mazzo sigillato: un cambio al tavolo durante l'attesa dei numeri annulla il via (si ridà il via dopo). Lo fa solo
   // chi quel cambio lo può fare (il capotavola; «esci» chiunque): un messaggio rifiutato non ferma il via degli altri
@@ -845,10 +845,10 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     }
     case 'gioco': {
       if (table.sfida && table.phase !== 'partita') return fail('sfida', SFIDA_FERMA);
-      if (!capo) return fail('capotavola', 'Sceglie il capotavola.');
+      if (!capo) return fail('capotavola', 'Solo il capotavola può scegliere il gioco.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       const g = games[msg.game];
-      if (!g) return fail('gioco', 'Questo gioco non c’è.');
+      if (!g) return fail('gioco', 'Questo gioco non è disponibile.');
       if (pausa?.has(msg.game)) return fail('pausa', IN_PAUSA);
       try { table.options = resolveOptions(g.rules, msg.options || {}); } catch (e){ return fail('variante', e.message); }
       table.game = msg.game; table.phase = 'salotto'; table.match = null;
@@ -857,11 +857,11 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     }
     case 'sfida': {
       // sfida del giorno (G14): il gioco del giorno, regole classiche, tu e un computer «normale». Solo da soli.
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita' || table.mescola) return fail('iniziata', 'C’è una partita in corso.');
       if (humans(table).length !== 1) return fail('sfida', 'La sfida del giorno si gioca da soli contro il computer.');
       const giorno = giornoDi(now), game = giocoSfida(giorno);
-      if (!games[game]?.bot) return fail('gioco', 'Questo gioco non c’è.');
+      if (!games[game]?.bot) return fail('gioco', 'Questo gioco non è disponibile.');
       if (pausa?.has(game)) return fail('pausa', 'La sfida di oggi è in pausa. Gioca una partita normale.');
       table.game = game; table.options = resolveOptions(games[game].rules, {}); table.phase = 'salotto'; table.match = null;
       table.members = table.members.filter((m) => !m.bot);
@@ -872,9 +872,9 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     }
     case 'bot': {
       if (table.sfida && table.phase !== 'partita') return fail('sfida', SFIDA_FERMA);
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
-      if (!table.game || !games[table.game].bot) return fail('bot', 'In questo gioco non c’è il computer.');
+      if (!table.game || !games[table.game].bot) return fail('bot', 'A questo gioco non si può giocare contro il computer.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', 'Il tavolo è pieno.');
       const level = ['facile', 'normale', 'bravo'].includes(msg.level) ? msg.level : 'normale';
       const name = BOT_NAMES.find((n) => nomeLibero(table, n) === n) || nomeLibero(table, 'Computer');
@@ -883,14 +883,14 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     }
     case 'via-bot': {
       if (table.sfida && table.phase !== 'partita') return fail('sfida', SFIDA_FERMA);
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       const before = table.members.length;
       table.members = table.members.filter((m) => !(m.bot && m.id === msg.id));
       return before === table.members.length ? fail('bot', 'Questo computer non è al tavolo.') : done();
     }
     case 'livello': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       const m = table.members.find((x) => x.bot && x.id === msg.id);
       if (!m) return fail('bot', 'Questo computer non è al tavolo.');
@@ -900,18 +900,18 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     }
     case 'rinomina': {
       // G14: il capotavola cambia un nome che non va (il filtro non prende tutto); nel salotto, mai il computer
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       const m = table.members.find((x) => !x.bot && x.id === msg.id);
       if (!m) return fail('persona', 'Questa persona non è al tavolo.');
       const nuovo = cleanName(msg.name);
       if (!nuovo) return fail('nome', 'Scrivi il nome.');
-      if (nomeOffensivo(nuovo)) return fail('nome', 'Questo nome non va bene: scegline un altro.');
+      if (nomeOffensivo(nuovo)) return fail('nome', 'Non puoi usare questo nome: scegline un altro.');
       m.name = nomeLibero(table, nuovo, m);
       return done();
     }
     case 'togli': {
       // G14: il capotavola toglie un posto nel salotto; chi è tolto può rientrare con il codice (un nome nuovo)
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       const m = table.members.find((x) => !x.bot && x.id === msg.id && x.id !== me.id);
       if (!m) return fail('persona', 'Questa persona non è al tavolo.');
@@ -929,7 +929,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       return done();
     }
     case 'reazioni': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       table.reazioniNo = msg.si === false;
       if (table.reazioniNo) table.reazioni = [];
       return done();
@@ -987,13 +987,13 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       return done();
     }
     case 'lega': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       if (msg.code == null){ table.lega = null; return done(); }
       if (!leghe) return fail('lega', 'Le leghe si giocano al tavolo online.');
       if (!isCodiceLega(msg.code)) return fail('lega', 'Il codice della lega è sbagliato.');
       let info = null;
-      try { info = await leghe.info(msg.code, hashLega(me)); } catch { return fail('lega', 'La lega non risponde: riprova tra poco.'); }
+      try { info = await leghe.info(msg.code, hashLega(me)); } catch { return fail('lega', 'Non siamo riusciti ad aprire la lega. Riprova tra poco.'); }
       if (!info) return fail('lega', 'Non sei in questa lega, oppure il codice è sbagliato.');
       if (info.stato !== 'in-corso') return fail('lega', 'Questa lega è finita.');
       table.lega = { code: info.code, nome: info.nome, giochi: info.giochi, fine: typeof info.fine === 'number' ? info.fine : null, inizio: typeof info.inizio === 'number' ? info.inizio : null, formula: typeof info.formula === 'string' ? info.formula : 'punti' };
@@ -1002,8 +1002,8 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     // G26: la TV mostra un codice di 4 lettere; il capotavola lo scrive e il tavolo le dice dove andare. Risposta solo a
     // chi l'ha chiesto (risposta: { t: 'tv-collegata' }); dopo la TV arriva come ogni TV (table.tv)
     case 'collega-tv': {
-      if (!capo) return fail('capotavola', 'Solo il capotavola collega la TV.');
-      if (!schermi) return fail('tv-online', 'Qui la TV si collega con il codice del tavolo.');
+      if (!capo) return fail('capotavola', 'Solo il capotavola può collegare la TV.');
+      if (!schermi) return fail('tv-online', 'In questo caso la TV si collega con il codice del tavolo.');
       if ((table.sbagliTv || 0) >= TABLE_LIMITS.collegaTentativi) return fail('tv-tentativi', 'Troppi codici sbagliati: sulla TV scrivi il codice del tavolo.');
       const codice = typeof msg.schermo === 'string' ? msg.schermo.trim().toUpperCase() : '';
       let esito = 'non-trovato';
@@ -1011,26 +1011,26 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
         try { esito = await schermi.collega(codice, table.code); } catch { return fail('tv-non-risponde', 'La TV non risponde: riprova tra poco.'); }
       }
       if (esito === 'fatto') return { ok: true, changed: false, risposta: { t: 'tv-collegata' } };
-      if (esito === 'nessuna-tv') return fail('tv-assente', 'La TV non è più collegata. Apri di nuovo Desco sulla TV e scrivi qui il codice nuovo.');
+      if (esito === 'nessuna-tv') return fail('tv-assente', 'La TV non è più collegata. Apri di nuovo Desco sulla TV e scrivi qui il nuovo codice.');
       table.sbagliTv = (table.sbagliTv || 0) + 1;      // non esce nelle viste; chi ospita lo salva con il tavolo
-      return fail('tv-codice', 'Il codice è sbagliato o è scaduto. Guarda quello che mostra la TV adesso.');
+      return fail('tv-codice', 'Il codice è sbagliato o è scaduto. Controlla quello che la TV mostra ora.');
     }
     case 'sostituto': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       if (typeof msg.si !== 'boolean') return fail('sostituto', 'Scegli «Aspettiamo» o «Gioca il computer».');
       table.sostituto = msg.si;
       return done();
     }
     case 'tempo': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
-      if (!TEMPI_MOSSA.includes(msg.tempo)) return fail('tempo', 'Scegli «Senza fretta», «30 secondi» o «1 minuto».');
+      if (!TEMPI_MOSSA.includes(msg.tempo)) return fail('tempo', 'Scegli «Nessun limite di tempo», «30 secondi» o «1 minuto».');
       table.tempo = msg.tempo;
       return done();
     }
     case 'ritmo': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       if (!Object.hasOwn(RITMI, msg.ritmo)) return fail('ritmo', 'Scegli «Normale» o «Calmo».');
       table.ritmo = msg.ritmo;
@@ -1039,7 +1039,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     // ogni quanti secondi il tavolo fa la sua mossa (rules.passo: i numeri della Tombola). Il capotavola lo sceglie prima
     // della partita e lo cambia quando vuole: vale già per il numero che si sta aspettando
     case 'passo': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       const p = games[table.game]?.rules.passo;
       if (!p) return fail('passo', 'In questo gioco non c’è un tempo da scegliere.');
       if (!passoValido(p, msg.passo)) return fail('passo', `Scegli da ${p.min} a ${p.max} secondi.`);
@@ -1049,7 +1049,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     }
     // pausa e ripresa della mossa che il tavolo fa da solo, nei giochi che la permettono (rules.passo)
     case 'pausa': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase !== 'partita' || !games[table.game]?.rules.passo) return fail('pausa', 'Adesso non c’è niente da fermare.');
       if (typeof msg.si !== 'boolean') return fail('pausa', 'Scegli «Pausa» o «Riprendi».');
       if (msg.si === !!table.fermo) return { ok: true, changed: false };
@@ -1066,16 +1066,16 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     }
     // la voce e gli effetti sulla TV (packages/narratore/src/impostazioni.js): solo le scelte che si conoscono
     case 'audio': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       const nuovo = unisciAudio(table.audio, msg.audio, table.game);
-      if (!nuovo) return fail('audio', 'Questa scelta non c’è.');
+      if (!nuovo) return fail('audio', 'Questa scelta non è disponibile.');
       table.audio = nuovo;
       ripunta(table, games, now);   // con la voce spenta (o accesa) il numero dopo può uscire prima (o deve aspettare)
       return done();
     }
     // «Ascolta»: la TV dice una frase di prova con il volume di adesso (n le conta: ogni schermo ne dice una volta sola)
     case 'prova-voce': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.provaVoce && now - table.provaVoce.at < TABLE_LIMITS.provaVoceMs) return { ok: true, changed: false };
       table.provaVoce = { n: (table.provaVoce?.n || 0) + 1, at: now };
       return done();
@@ -1083,39 +1083,39 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
     // la tovaglia del tavolo (packages/giocatore/src/tovaglie.js): la sceglie il capotavola, anche in partita (si guarda e
     // basta, non cambia niente del gioco); solo quelle che oggi ci sono
     case 'tovaglia': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
-      if (typeof msg.tovaglia !== 'string' || !TOVAGLIE.includes(msg.tovaglia) || !tovagliaDisponibile(msg.tovaglia, new Date(now))) return fail('tovaglia', 'Questa tovaglia oggi non c’è.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
+      if (typeof msg.tovaglia !== 'string' || !TOVAGLIE.includes(msg.tovaglia) || !tovagliaDisponibile(msg.tovaglia, new Date(now))) return fail('tovaglia', 'Questa tovaglia oggi non è disponibile.');
       table.tovaglia = msg.tovaglia;
       return done();
     }
     case 'salotto': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') rapportoInterrotta(table, me, now);   // «Interrompi»: in una partita di lega resta scritto
       table.phase = 'salotto'; table.match = null; table.botAt = null; table.richieste = []; table.sigillo = null;
       return done();
     }
     case 'coppie': {
-      if (!capo) return fail('capotavola', 'Le coppie le fa il capotavola.');
+      if (!capo) return fail('capotavola', 'Solo il capotavola può formare le coppie.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
-      if (!coppieOf(table, games)) return fail('coppie', 'In questo gioco, con chi è al tavolo, non si gioca a coppie.');
-      if (!coppieValide(msg.coppie, table.members.map((m) => m.id))) return fail('coppie', 'Ogni coppia ha due persone del tavolo.');
+      if (!coppieOf(table, games)) return fail('coppie', 'Con il numero di persone sedute al tavolo, in questo gioco non si può giocare a coppie.');
+      if (!coppieValide(msg.coppie, table.members.map((m) => m.id))) return fail('coppie', 'Ogni coppia deve essere formata da due persone del tavolo.');
       table.coppie = msg.coppie.map((p) => p.slice());
       return done();
     }
     case 'conferma-posto': {
-      if (!capo) return fail('capotavola', 'Lo decide il capotavola.');
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       const r = (table.richieste || []).find((x) => x.id === msg.id);
       if (!r || table.phase !== 'partita') return fail('posto', 'Nessuno chiede più questo posto.');
       table.richieste = table.richieste.filter((x) => x !== r);
       const m = table.members.find((x) => x.id === r.id);
       if (msg.si !== true) return done();
       // il posto è tornato collegato nel frattempo: resta alla chiave di prima (la richiesta è caduta, lo stato lo dice)
-      if (!postoLibero(table, m, online)) return { ...fail('posto', `Il posto di ${m?.name || 'questa persona'} è di nuovo collegato. La partita è rimasta com’era.`), changed: true };
+      if (!postoLibero(table, m, online)) return { ...fail('posto', `Il posto di ${m?.name || 'questa persona'} è di nuovo collegato. La partita non è cambiata.`), changed: true };
       passaPosto(table, m, r.keyHash);
       return done();
     }
     case 'esci': {
-      if (table.phase === 'partita' && table.seats.includes(me.id)) return fail('iniziata', 'Il posto resta tuo per tutta la partita: rientri quando vuoi.');
+      if (table.phase === 'partita' && table.seats.includes(me.id)) return fail('iniziata', 'Il posto resta tuo per tutta la partita: puoi rientrare quando vuoi.');
       esceDalTavolo(table, me, online);
       att.id = null;
       return done();

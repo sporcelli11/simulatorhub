@@ -461,14 +461,14 @@ function vincoloOf(s, seat){
   const opened = s.opened[seat];
   if (s.phase === 'pesca'){
     if (!s.pozzo.length || canTakePozzo(s, seat)) return null;
-    if (opened) return 'Lo scarto si prende solo se lo usi subito.';
-    return s.options.aperturaConScarto ? 'Lo scarto si prende solo se apri subito con quello.' : 'Lo scarto si prende solo dopo aver aperto.';
+    if (opened) return 'Puoi prendere lo scarto solo se lo usi subito.';
+    return s.options.aperturaConScarto ? 'Puoi prendere lo scarto solo se lo usi subito per aprire.' : 'Puoi prendere lo scarto solo dopo aver aperto.';
   }
   if (s.phase !== 'gioca') return null;
   if (s.must && !stagedIds(s).has(s.must)) return isJolly(s.must) ? 'Devi usare subito il jolly: calalo o attaccalo.' : 'Devi usare subito la carta del pozzo: calala o attaccala.';
   if (!opened) return `Prima devi aprire con ${OPENING} punti${s.options.aperturaSenzaJolly ? ' senza jolly' : ''}.`;
   const pool = poolOf(s, seat);
-  if (discards(s, seat, pool).length < canonical(pool).length) return 'Non puoi scartare una carta che si attacca.';
+  if (discards(s, seat, pool).length < canonical(pool).length) return 'Non puoi scartare una carta che si può attaccare a un gioco in tavola.';
   return null;
 }
 
@@ -488,23 +488,23 @@ export default {
       label: 'Si esce a', names: { 101: '101 punti', 201: '201 punti', [UNA_MANO]: 'Una mano sola' },
       help: 'Chi arriva a questi punti esce, e vince l’ultimo che resta. Con «Una mano sola» vince chi chiude.' },
     aperturaConScarto: { default: false, values: [false, true], advanced: true,
-      label: 'Prendere lo scarto per aprire?', names: { false: 'No', true: 'Sì' },
-      help: 'Sì: chi non ha ancora aperto può prendere l’ultimo scarto, ma solo se lo usa per aprire subito.' },
+      label: 'Si può prendere lo scarto per aprire?', names: { false: 'No', true: 'Sì' },
+      help: 'Con «Sì» chi non ha ancora aperto può prendere l’ultimo scarto, ma solo se lo usa per aprire subito.' },
     chiusuraInMano: { default: false, values: [false, true], advanced: true,
-      label: 'Chiusura in mano conta doppio?', names: { false: 'No', true: 'Sì' },
-      help: 'Sì: se apri e chiudi nello stesso turno, gli altri contano doppi i punti delle carte che hanno in mano. Chi non ha ancora aperto conta 100 punti.' },
+      label: 'La chiusura in mano conta doppio?', names: { false: 'No', true: 'Sì' },
+      help: 'Con «Sì», se apri e chiudi nello stesso turno, gli altri contano doppi i punti delle carte che hanno in mano. Chi non ha ancora aperto conta 100 punti.' },
     aperturaSenzaJolly: { default: false, values: [false, true], advanced: true,
-      label: 'Apertura senza jolly?', names: { false: 'No', true: 'Sì' },
-      help: 'Sì: per arrivare ai 40 punti dell’apertura puoi usare solo giochi senza jolly. Puoi calare anche giochi con il jolly, ma per l’apertura non contano.' },
+      label: 'Si deve aprire senza jolly?', names: { false: 'No', true: 'Sì' },
+      help: 'Con «Sì», per arrivare ai 40 punti dell’apertura puoi usare solo giochi senza jolly. Puoi calare anche giochi con il jolly, ma per l’apertura non contano.' },
     inManoSotto40: { default: false, values: [false, true], advanced: true,
-      label: 'Chiusura in mano anche sotto i 40?', names: { false: 'No', true: 'Sì' },
-      help: 'Sì: puoi chiudere anche senza aver aperto, se nello stesso turno cali tutte le carte e scarti l’ultima, anche con meno di 40 punti.' },
+      label: 'Si può chiudere in mano anche con meno di 40 punti?', names: { false: 'No', true: 'Sì' },
+      help: 'Con «Sì» puoi chiudere anche senza aver aperto, se nello stesso turno cali tutte le carte e scarti l’ultima, anche con meno di 40 punti.' },
     rientro: { default: false, values: [false, true], advanced: true,
-      label: 'Chi arriva al limite?', names: { false: 'Esce', true: 'Rientra' },
-      help: 'Con «Rientra» torni in gioco se, dopo la mano, almeno 2 giocatori sono ancora sotto il limite. Riparti dal punteggio più alto fra i loro.' },
+      label: 'Che cosa succede a chi arriva al limite?', names: { false: 'Esce', true: 'Rientra' },
+      help: 'Con «Rientra» torni in gioco se, dopo la mano, almeno 2 giocatori sono ancora sotto il limite. Riparti dal punteggio più alto fra quelli sotto il limite.' },
     nonApertoCento: { default: false, values: [false, true], advanced: true,
-      label: 'Chi non ha aperto conta 100?', names: { false: 'No', true: 'Sì' },
-      help: 'Sì: a fine mano chi non ha ancora aperto conta 100 punti, qualunque carta abbia.' },
+      label: 'Chi non ha aperto conta 100 punti?', names: { false: 'No', true: 'Sì' },
+      help: 'Con «Sì», a fine mano chi non ha ancora aperto conta 100 punti, qualunque carta abbia.' },
   },
 
   setup({ seats, options, rng }){
@@ -521,7 +521,7 @@ export default {
   apply(state, seat, action){
     if (state.phase === 'over') throw new RuleError('La partita è finita.', 'finita');
     if (!legal(state, seat).some((a) => same(a, action))){
-      throw new RuleError(state.turn !== seat && state.phase !== 'riepilogo' ? 'Non è il tuo turno.' : 'Questa mossa ora non si può fare.', state.turn !== seat ? 'turno' : 'mossa-non-valida');
+      throw new RuleError(state.turn !== seat && state.phase !== 'riepilogo' ? 'Non è il tuo turno.' : 'Non puoi fare questa mossa in questo momento.', state.turn !== seat ? 'turno' : 'mossa-non-valida');
     }
     const s = structuredClone(state);
     const hand = s.hands[seat];

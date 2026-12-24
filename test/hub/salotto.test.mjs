@@ -52,9 +52,9 @@ test('con gli amici: il codice piccolo in alto, ogni posto vuoto con «Invita» 
   assert.ok(/<span>Invita<\/span>/.test(mercante) && !/<span>Computer<\/span>/.test(mercante), 'Mercante in fiera: solo «Invita»');
   const { invitaHTML } = await import('../../apps/hub/src/menu-tavolo.js');
   const foglio = invitaHTML('ABCDE');
-  assert.match(foglio, /<h3 id="invita-qui">Chi è qui<\/h3>[\s\S]*?invita-qr[\s\S]*?class="invita-codice"><b aria-hidden="true">ABCDE<\/b>/, 'per chi è qui il QR e il codice grande');
+  assert.match(foglio, /<h3 id="invita-qui">Per chi è qui<\/h3>[\s\S]*?invita-qr[\s\S]*?class="invita-codice"><b aria-hidden="true">ABCDE<\/b>/, 'per chi è qui il QR e il codice grande');
   assert.match(foglio, /<span class="solo-voce">Codice del tavolo: A B C D E\. Apri [^<]* per entrare\.<\/span>/, 'il lettore di schermo legge il codice lettera per lettera');
-  assert.match(foglio, /<h3 id="invita-lontano">Chi è lontano<\/h3>[\s\S]*?data-act="condividi" data-code="ABCDE">[\s\S]*?<span>Manda il link<\/span>/, '«A distanza» è il link');
+  assert.match(foglio, /<h3 id="invita-lontano">Per chi è lontano<\/h3>[\s\S]*?data-act="condividi" data-code="ABCDE">[\s\S]*?<span>Invia il link<\/span>/, '«A distanza» è il link');
 });
 
 test('contro il computer: niente codice, un posto vuoto solo con «Computer», il computer seduto con il suo livello', () => {
@@ -128,7 +128,7 @@ test('ovale con le pedine (09 §4): corona, la propria pedina, i computer, i pos
   assert.equal(conta(html, /class="corona"/g), 1, 'una corona, sul capotavola');
   // backlog #15: «Cambia» scritto sulla propria pedina; il nome del pulsante comincia con la parola che si vede
   assert.match(html, /class="pedina-tondo g1 io" data-act="cambia-nome" aria-label="Cambia nome: tu, Anna, capotavola">[^]*?<span class="pedina-segno segno-cambia" aria-hidden="true">Cambia<\/span><\/button>/);
-  assert.match(html, /data-act="foglio-computer" data-id="b1" aria-label="Pino, computer bravo: cambia livello o togli"/, 'il capotavola tocca il computer: livello e «Togli»');
+  assert.match(html, /data-act="foglio-computer" data-id="b1" aria-label="Pino, computer esperto: cambia livello o togli"/, 'il capotavola tocca il computer: livello e «Togli»');
   assert.equal(conta(html, /class="pedina vuota"/g), 0, 'quattro posti, quattro seduti');
   const due = pedineHTML(stato({ n: 2 }), { posti: 4, code: 'ABCDE' });
   assert.equal(conta(due, /class="pedina vuota"[^>]*>[^]*?data-act="invita" data-code="ABCDE" aria-label="Invita"/g), 2, 'due posti liberi: il «+» apre «Invita»');
@@ -343,7 +343,7 @@ test('il computer seduto (studio «Dove e contro chi»): tre livelli con una rig
   const html = livelloHTML({ id: 'b1', name: 'Nonna Ada', bot: 'bravo' });
   assert.match(html, /<h2 id="foglio-computer-titolo">[\s\S]*?<span>Nonna Ada<\/span><\/h2>/);
   assert.deepEqual([...html.matchAll(/aria-checked="(true|false)" data-act="bot-livello" data-id="b1" data-val="([a-z]+)" aria-label="[^".]+\. ([^"]+)"><span class="forza" aria-hidden="true">(?:<i(?: class="si")?><\/i>){3}<\/span><b>([^<]+)<\/b>/g)].map((m) => [m[2], m[1], m[4], m[3]]),
-    [['facile', 'false', 'Facile', 'Sbaglia spesso.'], ['normale', 'false', 'Normale', 'Gioca bene.'], ['bravo', 'true', 'Bravo', 'Tiene a mente le carte già uscite.']]);
+    [['facile', 'false', 'Facile', 'Sbaglia spesso.'], ['normale', 'false', 'Normale', 'Gioca bene.'], ['bravo', 'true', 'Esperto', 'Ricorda le carte già uscite.']]);
   assert.match(html, /data-act="via-bot" data-id="b1">[\s\S]*?<span>Togli<\/span>/);
 });
 

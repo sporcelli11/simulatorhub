@@ -75,7 +75,7 @@ export const OPZIONI_SCOPA_15 = Object.freeze({
   presa: { default: 'solo15', values: ['solo15', 'libera', 'quindici', 'asso', 'undici'], advanced: false,
     label: 'Come si prende?',
     names: { solo15: 'Solo a 15', libera: 'Anche uguale e somma', quindici: 'Con meno carte', asso: 'L’asso prende tutto', undici: 'A 11 invece che a 15' },
-    help: 'Di solito si prendono solo le carte che, con quella giocata, fanno 15, e fra le prese si sceglie. «Anche uguale e somma»: la carta prende anche quella uguale o la somma, come nella scopa, e si sceglie la presa. «Con meno carte»: le stesse prese, ma fra le prese si fa quella con meno carte. «L’asso prende tutto»: come «Anche uguale e somma», e l’asso prende tutta la tavola se in tavola non c’è un altro asso (di solito si gioca fino a 31). «A 11 invece che a 15»: la scopa a undici.' },
+    help: 'Di solito si prendono solo le carte che, con quella giocata, fanno 15; se ci sono più prese possibili, si sceglie. Con «Anche uguale e somma» si possono prendere anche la carta uguale o la somma, come nella Scopa. Con «Con meno carte» le prese sono le stesse, ma si deve fare quella con meno carte. Con «L’asso prende tutto» valgono le regole di «Anche uguale e somma» e in più l’asso prende tutta la tavola, se in tavola non c’è un altro asso (di solito si gioca fino a 31). «A 11 invece che a 15» è la Scopa a undici.' },
   punti: { default: 11, values: [11, 16, 21, 31], advanced: false,
     label: 'Si gioca fino a', names: { 11: '11 punti', 16: '16 punti', 21: '21 punti', 31: '31 punti' },
     help: 'Con più punti si gioca più a lungo.' },

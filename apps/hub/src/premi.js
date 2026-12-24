@@ -86,7 +86,7 @@ export function riquadroCamminoHTML({ suAccount = false } = {}){
   if (!p || p === 'errore') return '';
   const sf = p.sfida;
   const sfida = !sf ? '' : sf.fatta
-    ? `<a class="link" href="#/sfida" data-nav>Sfida di oggi: ${sf.esito === 'vinto' ? 'vinta' : sf.esito === 'pari' ? 'pari' : 'persa'}</a>`
+    ? `<a class="link" href="#/sfida" data-nav>Sfida di oggi: ${sf.esito === 'vinto' ? 'vinta' : sf.esito === 'pari' ? 'parità' : 'persa'}</a>`
     : `<button class="btn" type="button" data-act="sfida-gioca" data-gioco="${esc(sf.gioco)}">Sfida del giorno: ${esc(gameInfo(sf.gioco)?.name || sf.gioco)}</button>`;
   return `<section class="premi-conto" aria-label="Con l’account">
     <p class="premi-descoin"><b>${p.descoin}</b> Descoin</p>
@@ -118,11 +118,11 @@ const PERIODI = [['settimana', 'Settimana'], ['mese', 'Mese']];
 const testa = (titolo) => `<header class="barra"><a class="tondo tondo-barra" href="#/cammino" data-nav aria-label="Indietro"><span class="tondo-ico">${ICON.indietro}</span></a><h1 class="barra-titolo">${titolo}</h1></header>`;
 
 function righeHTML(d, amici = false){
-  if (d === 'errore') return '<p class="nota">Le classifiche non si caricano. Riprova tra poco.</p>';
+  if (d === 'errore') return '<p class="nota">Non siamo riusciti a caricare le classifiche. Riprova tra poco.</p>';
   if (!d) return '<p class="nota">Un momento…</p>';
-  if (!d.righe.length) return amici ? '<p class="nota">Non c’è ancora nessuno. Gioca con qualcuno e lo trovi qui.</p>' : `<p class="nota">Ancora nessuno: in classifica entra chi ha fatto almeno ${d.minimo} partite.</p>`;
+  if (!d.righe.length) return amici ? '<p class="nota">Non c’è ancora nessuno. Gioca con qualcuno e lo troverai qui.</p>' : `<p class="nota">Non c’è ancora nessuno: in classifica entra chi ha giocato almeno ${d.minimo} partite.</p>`;
   return `<ol class="classifica">${d.righe.map((x) => `<li${x.io ? ' class="io"' : ''}><span class="classifica-posto">${x.posto}</span>${x.animale ? animaleSVG(x.animale, { classe: 'animale classifica-animale' }) : '<span class="classifica-animale"></span>'}<span class="classifica-nome">${esc(x.nome)}${x.ospite ? ' <span class="nota">ospite</span>' : ''}</span><span class="classifica-vinte"><b>${x.vinte}</b> su ${x.partite}</span></li>`).join('')}</ol>
-    <p class="nota">${amici ? 'Tu e chi ha giocato con te negli ultimi 90 giorni.' : `Partite fra persone, almeno ${d.minimo}.`}</p>`;
+    <p class="nota">${amici ? 'Tu e chi ha giocato con te negli ultimi 90 giorni.' : `Contano solo le partite tra persone. Per entrare in classifica servono almeno ${d.minimo} partite.`}</p>`;
 }
 
 const ESITI = { vinto: 'vinta', perso: 'persa', pari: 'pari' };
@@ -132,8 +132,8 @@ function schermoSfida(){
   if (account() !== 'accesi') return { key, html: `<div class="pagina classifiche">${testa('Sfida di oggi')}<main class="contenuto stretto"><p class="nota">La sfida del giorno si gioca con l’account.</p></main></div>` };
   if (!stato.classifiche.has('sfida')) leggi('c:sfida', '/api/sfida', (d) => { stato.classifiche.set('sfida', d === 'fuori' ? 'errore' : d); });
   const d = stato.classifiche.get('sfida');
-  const corpo = d === 'errore' ? '<p class="nota">La classifica non si carica. Riprova tra poco.</p>' : !d ? '<p class="nota">Un momento…</p>'
-    : `<p class="nota">${esc(gameInfo(d.gioco)?.name || d.gioco)} contro il computer, stesse carte per tutti.</p>${!d.righe.length ? '<p class="nota">Ancora nessuno oggi.</p>'
+  const corpo = d === 'errore' ? '<p class="nota">Non siamo riusciti a caricare la classifica. Riprova tra poco.</p>' : !d ? '<p class="nota">Un momento…</p>'
+    : `<p class="nota">${esc(gameInfo(d.gioco)?.name || d.gioco)} contro il computer, stesse carte per tutti.</p>${!d.righe.length ? '<p class="nota">Oggi non ha ancora giocato nessuno.</p>'
       : `<ol class="classifica">${d.righe.map((x) => `<li><span class="classifica-posto">${x.posto}</span>${x.animale ? animaleSVG(x.animale, { classe: 'animale classifica-animale' }) : '<span class="classifica-animale"></span>'}<span class="classifica-nome">${esc(x.nome)}</span><span class="classifica-vinte">${ESITI[x.esito] || ''}${x.punti != null ? ` · <b>${x.punti}</b>` : ''}</span></li>`).join('')}</ol>`}`;
   return { key, html: `<div class="pagina classifiche">${testa('Sfida di oggi')}<main class="contenuto stretto">${corpo}</main></div>` };
 }
@@ -148,7 +148,7 @@ export function schermoPremi(r){
   const key = `menu:classifiche:${gioco}:${periodo}:${amici ? 'amici' : 'tutti'}`;
   const a = account();
   if (a !== 'accesi'){
-    return { key, html: `<div class="pagina classifiche">${testa('Classifiche')}<main class="contenuto stretto"><p class="nota">${a === undefined ? 'Un momento…' : 'Le classifiche arrivano con l’account.'}</p></main></div>` };
+    return { key, html: `<div class="pagina classifiche">${testa('Classifiche')}<main class="contenuto stretto"><p class="nota">${a === undefined ? 'Un momento…' : 'Per vedere le classifiche serve un account.'}</p></main></div>` };
   }
   const k = `${amici ? 'amici:' : ''}${gioco}:${periodo}`;
   if (!stato.classifiche.has(k)) leggi(`c:${k}`, `/api/${amici ? 'io/amici' : 'classifiche'}?gioco=${gioco}&periodo=${periodo}`, (d) => { stato.classifiche.set(k, d === 'fuori' ? 'errore' : d); });

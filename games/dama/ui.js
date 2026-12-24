@@ -28,8 +28,8 @@ const inizia = (path, pre) => pre.every((x, i) => path[i] === x);
 const strada = (sel) => (sel && typeof sel === 'object' && Array.isArray(sel.path) ? sel.path : []);
 const COLORE = ['Bianco', 'Nero'];
 
-const MOTIVO = { pezzi: 'Ha preso tutti i pezzi', blocco: 'L’altro non può più muovere', abbandono: 'L’altro ha abbandonato',
-  accordo: 'Patta d’accordo', ripetizione: 'La stessa posizione tre volte', '40-mosse': '40 mosse senza prese' };
+const MOTIVO = { pezzi: 'Ha preso tutti i pezzi', blocco: 'L’avversario non può più muovere', abbandono: 'L’avversario ha abbandonato',
+  accordo: 'Patta di comune accordo', ripetizione: 'Stessa posizione ripetuta tre volte', '40-mosse': '40 mosse senza prese' };
 
 /** Il titolo di una presa di n pezzi (n ≥ 2): «Presa doppia», «Presa tripla», poi «Presa di 4». */
 export const titoloPresa = (n) => (n === 2 ? 'Presa doppia' : n === 3 ? 'Presa tripla' : `Presa di ${n}`);
@@ -57,7 +57,7 @@ function giocatore(st, seat){
     <span class="chi">${pedina(st, seat)}<span class="chi-nome">${esc(nomeDi(st, seat))}</span></span>
     ${pezzoHTML(seat === 0 ? 'b' : 'n', ' dm-segno')}
     ${conta('prese', v.presi[seat], `${v.presi[seat]} ${v.presi[seat] === 1 ? 'pezzo preso' : 'pezzi presi'}`, { piccola: true, parola: v.presi[seat] === 1 ? 'preso' : 'presi' })}
-    ${presi}${v.offerta === seat ? targhetta('Offre patta', { tono: 'attenzione', classe: 'dm-offre' }) : ''}${scenaMossa(st, seat)}
+    ${presi}${v.offerta === seat ? targhetta('Propone la patta', { tono: 'attenzione', classe: 'dm-offre' }) : ''}${scenaMossa(st, seat)}
   </div>`;
 }
 
@@ -116,20 +116,20 @@ export default {
     const v = st.view, io = st.me?.seat;
     if (io == null) return momento('Stai guardando');
     if (sel === ABBANDONA){
-      return `${momento('Abbandoni la partita?')}${azioni([
-        `<button class="btn" type="button" data-act="abbandona-no">Continua</button>`,
+      return `${momento('Vuoi abbandonare la partita?')}${azioni([
+        `<button class="btn" type="button" data-act="abbandona-no">Continua a giocare</button>`,
         `<button class="btn chiaro" type="button" data-act="abbandona-si">Abbandona</button>`])}`;
     }
     const mio = v.turn === io, scelto = strada(sel).length > 0;
     const offerta = v.offerta != null && v.offerta !== io;
-    const frase = offerta ? `${nomeDi(st, v.offerta)} offre la patta`
+    const frase = offerta ? `${nomeDi(st, v.offerta)} propone la patta`
       : !mio ? tocca(st, v.turn)
-      : scelto ? 'Tocca dove va'
+      : scelto ? 'Tocca la casella di arrivo'
       : v.devePrendere ? 'Devi prendere' : 'Tocca a te';
     const colore = `<p class="dm-colore">${pezzoHTML(io === 0 ? 'b' : 'n', ' dm-segno')}<span>Giochi con il ${COLORE[io]}</span></p>`;
     return `${momento(frase, { turno: mio, nastro: mio && !scelto })}${colore}${azioni([
-      ha(st, 'accetta-patta') ? `<button class="btn" type="button" data-act="accetta-patta">Accetta patta</button>` : '',
-      ha(st, 'offri-patta') ? `<button class="btn chiaro" type="button" data-act="offri-patta">Offri patta</button>` : '',
+      ha(st, 'accetta-patta') ? `<button class="btn" type="button" data-act="accetta-patta">Accetta la patta</button>` : '',
+      ha(st, 'offri-patta') ? `<button class="btn chiaro" type="button" data-act="offri-patta">Proponi la patta</button>` : '',
       ha(st, 'abbandona') ? `<button class="btn chiaro" type="button" data-act="abbandona">Abbandona</button>` : ''])}`;
   },
 

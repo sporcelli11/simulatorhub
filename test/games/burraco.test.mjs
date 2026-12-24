@@ -407,7 +407,7 @@ test('burraco: a due, dopo un giro di soli cambi carta chi segue pesca dal tallo
   const obbligo = burraco.view(s, null).mustDraw;
   assert.equal(obbligo, s.last.n, 'l’obbligo porta il numero dello scarto che ha finito il giro');
   assert.deepEqual([burraco.view(s, 0).mustDraw, burraco.view(s, 1).mustDraw], [obbligo, obbligo], 'lo vedono tutti');
-  assert.equal(burraco.view(s, 0).vincolo, 'Per un giro ognuno ha preso la carta scartata: ora peschi dal mazzo.');
+  assert.equal(burraco.view(s, 0).vincolo, 'Per un giro tutti hanno preso la carta scartata: ora devi pescare dal mazzo.');
   assert.ok(!burraco.view(s, 1).vincolo, 'l’altro non ha vincoli');
   s = burraco.apply(s, 0, { type: 'pesca' });
   assert.equal(s.stall, 0);

@@ -11,7 +11,7 @@ let io = null;
 async function avvia(){
   let stato;
   try { stato = await api('/api/admin/stato'); }
-  catch (e){ return mostra(pannelloFuori(el('p', {}, e.status === 503 ? 'La console ha bisogno del database: oggi non risponde.' : testoErrore(e)))); }
+  catch (e){ return mostra(pannelloFuori(el('p', {}, e.status === 503 ? 'La console ha bisogno del database, che in questo momento non risponde.' : testoErrore(e)))); }
   if (stato.entrato){ io = await api('/api/admin/io'); return guscio(); }
   mostra(stato.attiva ? accesso() : attivazione(stato));
 }

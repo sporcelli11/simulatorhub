@@ -374,7 +374,7 @@ export const PAUSA_SCAMBIO = 2600;
  *  (apps/hub/src/regole.js). Ognuno riempie le opzioni qui sotto; ciò che non nomina resta quello predefinito. «Di casa»
  *  sono le regole predefinite di sempre. */
 const REGOLAMENTI = Object.freeze({
-  casa: { nome: 'Di casa', frase: 'Il re blocca e il cavallo fa saltare: stanno scoperti fin dall’inizio.', valori: {} },
+  casa: { nome: 'Di casa', frase: 'Il re blocca e il cavallo fa saltare lo scambio: si tengono scoperti fin dall’inizio.', valori: {} },
   morto: { nome: 'Il Morto', frase: 'Si gioca così a Bari: chi è fuori prova a farti parlare. Se gli rispondi, gli cedi una vita.',
     valori: { morto: true, scoperte: SCOPERTE.scambio, ultimaParita: OPT.tutti } },
   classico: { nome: 'Classico', frase: 'Il re si mostra solo quando qualcuno chiede di scambiare. Il cavallo è una carta come le altre.',
@@ -519,7 +519,7 @@ export default {
         s.last = { n: ++s.moveNo, seat, type: 'scambia', to };
       }
     } else if (type === 'mazzo'){
-      if (seat !== s.dealer) throw new RuleError('Con il mazzo cambia solo il mazziere.');
+      if (seat !== s.dealer) throw new RuleError('Solo il mazziere può cambiare la carta con il mazzo.');
       if (!s.stock.length) throw new RuleError('Il mazzo è finito.');
       const card = s.stock.shift();
       if (isKing(card)){

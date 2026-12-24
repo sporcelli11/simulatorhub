@@ -47,7 +47,7 @@ export const CATEGORIE = Object.freeze([
     ['pallavolo', 'tuffi', 'sollevamento pesi', 'scherma', 'tiro con l’arco', 'golf', 'bocce', 'biliardo', 'ginnastica', 'yoga',
       'freccette', 'morra cinese', 'salto in alto', 'corsa a ostacoli', 'corsa nei sacchi', 'giocare a campana', 'scacchi', 'videogioco', 'monopattino', 'paracadutismo',
       'rigore', 'guardie e ladri', 'acchiapparella', 'gioco delle sedie'],
-    ['lancio del peso', 'vela', 'alpinismo', 'rugby', 'baseball', 'pallanuoto', 'staffetta', 'nuoto sincronizzato', 'salto con l’asta', 'ruba bandiera',
+    ['lancio del peso', 'vela', 'alpinismo', 'rugby', 'baseball', 'pallanuoto', 'staffetta', 'nuoto sincronizzato', 'salto con l’asta', 'rubabandiera',
       'andare al rallentatore'],
   ] },
   { id: 'casa', nome: 'Cose di casa', parole: [
@@ -68,7 +68,7 @@ export const CATEGORIE = Object.freeze([
     ['spiaggia', 'scuola', 'piscina', 'zoo', 'circo', 'castello', 'montagna', 'giostra'],
     ['cinema', 'teatro', 'palestra', 'aeroporto', 'biblioteca', 'ospedale', 'museo', 'stazione', 'discoteca', 'ristorante',
       'campeggio', 'fattoria', 'deserto', 'sala d’attesa', 'spogliatoio', 'supermercato', 'foresta', 'mercato del pesce', 'montagne russe'],
-    ['isola deserta', 'labirinto', 'grotta', 'torre di Pisa', 'bagno occupato', 'polo nord', 'sottomarino', 'vulcano'],
+    ['isola deserta', 'labirinto', 'grotta', 'torre di Pisa', 'bagno occupato', 'Polo Nord', 'sottomarino', 'vulcano'],
   ] },
   { id: 'fiabe', nome: 'Fiabe e fantasia', parole: [
     ['strega', 'drago', 're', 'principessa', 'fantasma', 'pirata', 'gigante', 'sirena', 'robot', 'mostro sotto il letto',
@@ -82,13 +82,13 @@ export const CATEGORIE = Object.freeze([
     [],
     ['chi dorme non piglia pesci', 'l’unione fa la forza', 'can che abbaia non morde', 'in bocca al lupo', 'dormire come un ghiro', 'due piccioni con una fava', 'chi va piano va sano', 'ride bene chi ride ultimo', 'non svegliare il can che dorme', 'l’abito non fa il monaco',
       'avere la testa fra le nuvole', 'cercare un ago nel pagliaio', 'mettere i bastoni fra le ruote', 'prendere un granchio', 'rompere il ghiaccio', 'camminare sulle uova', 'acqua in bocca', 'cadere dalle nuvole', 'arrampicarsi sugli specchi', 'lacrime di coccodrillo',
-      'salvare capra e cavoli', 'avere le mani bucate', 'fare orecchie da mercante', 'un pesce fuor d’acqua', 'avere le mani in pasta', 'stringere la cinghia', 'tirare le orecchie', 'avere le farfalle in pancia', 'mordersi la lingua'],
+      'salvare capra e cavoli', 'avere le mani bucate', 'fare orecchie da mercante', 'un pesce fuor d’acqua', 'avere le mani in pasta', 'stringere la cinghia', 'tirare le orecchie', 'avere le farfalle nello stomaco', 'mordersi la lingua'],
   ] },
   { id: 'scenette', nome: 'Scenette', parole: [
-    ['pestare una gomma', 'scivolare su una buccia', 'scacciare una mosca', 'camminare nel fango', 'avere il singhiozzo', 'sbattere il mignolo', 'fare le facce allo specchio'],
+    ['pestare una gomma', 'scivolare su una buccia di banana', 'scacciare una mosca', 'camminare nel fango', 'avere il singhiozzo', 'sbattere il mignolo contro lo spigolo', 'fare le smorfie allo specchio'],
     ['perdere l’autobus', 'dormire in treno', 'il primo giorno di scuola', 'chiudersi fuori casa', 'la porta che non si apre', 'svegliarsi in ritardo', 'il bucato che esce rosa', 'il cane che non vuole uscire', 'il cruciverba difficile', 'copiare in classe',
-      'il fidanzato timido', 'aprire un barattolo duro', 'il vicino rumoroso', 'il maglione stretto', 'un sasso nella scarpa', 'camminare controvento'],
-    ['dimenticare il pin', 'parlare con le piante', 'rompere il vaso della nonna', 'montare un mobile', 'la sposa in ritardo', 'ballare un lento', 'cercare gli occhiali in testa', 'la dieta del lunedì', 'il massaggio che fa male'],
+      'il fidanzato timido', 'aprire un barattolo troppo stretto', 'il vicino rumoroso', 'il maglione stretto', 'un sasso nella scarpa', 'camminare controvento'],
+    ['dimenticare il PIN', 'parlare con le piante', 'rompere il vaso della nonna', 'montare un mobile', 'la sposa in ritardo', 'ballare un lento', 'cercare gli occhiali che si hanno in testa', 'la dieta del lunedì', 'il massaggio che fa male'],
   ] },
   { id: 'feste', nome: 'Feste', parole: [
     ['soffiare le candeline', 'torta di compleanno', 'maschera', 'coriandoli'],
@@ -100,7 +100,7 @@ export const CATEGORIE = Object.freeze([
       'candela', 'calza della Befana', 'scartare un regalo', 'scrivere la letterina', 'sacco dei regali', 'sciarpa', 'guanti', 'berretto di lana', 'pattinare sul ghiaccio', 'panettone',
       'cioccolata calda', 'sbucciare un mandarino', 'tombola', 'elfo', 'orsacchiotto', 'bambola', 'trenino', 'tamburo', 'trombetta', 'appendere le palline',
       'giocare a carte', 'abbracciare la nonna', 'mangiare troppo', 'avere freddo', 'fiocco di neve', 'camino', 'pastorello', 'fuochi d’artificio', 'cantare in coro', 'cavallo a dondolo',
-      'naso rosso dal freddo', 'leccarsi le dita', 'scaldarsi le mani', 'spalare la neve', 'dormire sul divano', 'macchinina', 'mettersi il pigiama', 'bussare alla porta', 'tapparsi le orecchie', 'mescolare le carte',
+      'naso rosso per il freddo', 'leccarsi le dita', 'scaldarsi le mani', 'spalare la neve', 'dormire sul divano', 'macchinina', 'mettersi il pigiama', 'bussare alla porta', 'tapparsi le orecchie', 'mescolare le carte',
       'caramella', 'fare silenzio', 'saltare di gioia', 'mettersi il cappotto', 'battere i denti', 'suonare la campanella'],
     ['stella sull’albero', 'accendere le lucine', 'sbrogliare le lucine', 'montare l’albero', 'l’albero che cade', 'il gatto sull’albero', 'incartare un regalo', 'fare il fiocco', 'scuotere il pacco', 'nascondere i regali',
       'zampognaro', 're magi', 'il bue e l’asinello', 'costruire il presepe', 'cenone', 'mordere il torrone', 'schiaccianoci', 'tortellini', 'stendere la sfoglia', 'infornare i biscotti',
@@ -110,7 +110,7 @@ export const CATEGORIE = Object.freeze([
       'igloo', 'cane da slitta', 'ghiacciolo', 'scuotere il pandoro', 'borsa dell’acqua calda', 'mettersi gli scarponi', 'carillon', 'puzzle', 'telefonare ai nonni', 'arrivano i parenti',
       'cercare i regali nascosti', 'distribuire i regali', 'girare la polenta', 'scottarsi la lingua', 'dare da mangiare alla renna', 'scrollarsi la neve di dosso', 'estrarre i numeri', 'sbirciare le carte', 'il puntale che cade', 'cappello che vola via',
       'tirare la slitta', 'la pallina che si rompe', 'slacciarsi la cintura', 'addormentarsi a tavola', 'macchiare la tovaglia', 'sudare davanti al forno', 'aiutare la nonna in cucina'],
-    ['il regalo riciclato', 'fingere che il regalo piaccia', 'i regali all’ultimo minuto', 'le lucine che non vanno', 'calendario dell’avvento', 'palla di vetro con la neve', 'omino di pan di zenzero', 'casetta di marzapane', 'buoni propositi', 'pungitopo',
+    ['il regalo riciclato', 'fingere di gradire un regalo', 'i regali all’ultimo minuto', 'le lucine che non si accendono', 'calendario dell’Avvento', 'palla di vetro con la neve', 'omino di pan di zenzero', 'casetta di marzapane', 'buoni propositi', 'pungitopo',
       'Babbo Natale incastrato', 'Babbo Natale a dieta', 'la renna raffreddata', 'sognare i regali', 'il cugino che vince sempre', 'il bis che non finisce mai', 'litigarsi l’ultima fetta', 'gli avanzi del cenone', 'la bilancia dopo le feste', 'guardare la neve che cade'],
   ] },
 ].map((c) => Object.freeze({ ...c, parole: Object.freeze(c.parole.map((l) => Object.freeze(l))) })));

@@ -52,11 +52,11 @@ export const inGioco = (id) => `m:${id}`;   // un gioco calato della tua parte
 // partita dodici in tutto (09 §2.5). Una frase che non è qui si mostra com'è.
 const BREVE = {
   'Per chiudere serve almeno un burraco.': 'Per chiudere serve un burraco',
-  'Nel primo giro non si chiude.': 'Primo giro: non si chiude',
-  'Non si chiude scartando una matta.': 'La matta non chiude',
+  'Non si può chiudere nel primo giro.': 'Primo giro: non si chiude',
+  'Non si può chiudere scartando una matta.': 'Non si chiude con la matta',
   'Per chiudere devi tenere una carta da scartare.': 'Tieni una carta da scartare',
   'Non puoi scartare la carta appena presa dagli scarti.': 'Non scartare la carta presa',
-  'Per un giro ognuno ha preso la carta scartata: ora peschi dal mazzo.': 'Ora peschi dal mazzo',
+  'Per un giro tutti hanno preso la carta scartata: ora devi pescare dal mazzo.': 'Ora peschi dal mazzo',
 };
 export const vincoloBreve = (v) => (v ? BREVE[v] || v : '');
 /** Perché qualcosa è fermo, in breve (HTML sicuro). */
@@ -187,7 +187,7 @@ function summaryHTML(st, { title = true } = {}){
   const why = s.reason === 'chiusura' ? `${esc(nameOf(st, s.closer))} ha chiuso.` : s.reason === 'tallone' ? 'Il mazzo è finito: nessuno ha chiuso.'
     : 'Per un giro intero nessuno ha pescato, calato o attaccato: ognuno ha preso la carta scartata e ne ha scartata un’altra. Per questo la mano è finita.';
   const top = Math.max(...v.scores);
-  const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">I primi sono pari: si gioca un’altra mano.</p>' : '';
+  const pari = v.phase === 'smazzata' && v.target && top >= v.target ? '<p class="bu-nota">I primi sono a pari punti: si gioca un’altra mano.</p>' : '';
   // in vista i punti della mano di ognuno; il conto voce per voce nei dettagli (aperti sulla TV)
   // la chiusura (13 §5, livello 3) si annuncia sul riepilogo della mano; se chiude la partita (fase 'over') c'è già il
   // pannello della fine (livello 4): nessuna scena sopra
@@ -395,7 +395,7 @@ export default {
     const pesca = myTurn && legal.some((a) => a.type === 'pesca' || a.type === 'raccogli');
     let hint, go = false;
     if (v.covered[me]){
-      hint = `<span class="chi-fa">${icona('pozzetto')}<span class="chi-fa-testo">Pozzetto preso</span></span><small>${chiFa(chiDi(st, partner), { testo: `Lo vedi dopo ${esc(nameOf(st, partner))}` })}</small>`;   // dopo il suo scarto
+      hint = `<span class="chi-fa">${icona('pozzetto')}<span class="chi-fa-testo">Pozzetto preso</span></span><small>${chiFa(chiDi(st, partner), { testo: `Lo vedrai dopo il turno di ${esc(nameOf(st, partner))}` })}</small>`;   // dopo il suo scarto
     } else if (!myTurn){
       hint = v.turn != null ? tocca(st, v.turn) : unAttimo();
     } else if (!v.drawn){
@@ -486,7 +486,7 @@ export default {
     const groups = r.points.map((p, team) => ({ p, team, name: teamName(st, team) })).sort((a, b) => b.p - a.p);
     const mine = st.me?.seat != null ? v.teams[st.me.seat] : null;
     const plural = v.seats === 4;
-    const title = r.draw ? 'Pari' : mine == null ? vinceChi(seatsOf(v, groups[0].team).map((i) => nameOf(st, i))) : r.winners.includes(mine) ? (plural ? 'Avete vinto' : 'Hai vinto') : (plural ? 'Avete perso' : 'Hai perso');
+    const title = r.draw ? 'Parità' : mine == null ? vinceChi(seatsOf(v, groups[0].team).map((i) => nameOf(st, i))) : r.winners.includes(mine) ? (plural ? 'Avete vinto' : 'Hai vinto') : (plural ? 'Avete perso' : 'Hai perso');
     // i punti con la stella e la parola (14 §1); chi è una forma sola (valutazione 4): in coppia il segno, le due pedine
     // sovrapposte e «Anna e Carla» su una riga; l'ultima mano voce per voce nei dettagli
     return `${coppaFine()}<h2 class="fine-titolo">${title}</h2><ol class="fine-punti">${groups.map((g) => `<li${rigaFine({ vince: !r.draw && r.winners.includes(g.team), mio: g.team === mine })} aria-label="${voceChi(st, seatsOf(v, g.team))}: ${count(g.p, 'punto', 'punti')}"><span class="fine-chi">${plural ? squadra(g.team) : ''}${chiRiga(st, seatsOf(v, g.team))}</span>${valoreFine(g.p)}</li>`).join('')}</ol>

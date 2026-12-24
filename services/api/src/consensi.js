@@ -18,8 +18,8 @@ export const VERSIONE_MARKETING = '2026-12-v1';
 
 /** Nel corpo della registrazione e di POST /api/io/consensi: due sì espliciti, il terzo facoltativo. */
 export const schemaConsensi = z.object({
-  privacy: z.literal(true, { error: 'Serve aver letto l’informativa.' }),
-  termini: z.literal(true, { error: 'Servono i termini accettati.' }),
+  privacy: z.literal(true, { error: 'Devi confermare di aver letto l’informativa.' }),
+  termini: z.literal(true, { error: 'Devi accettare i termini.' }),
   marketing: z.boolean().optional(),
 }).strict();
 

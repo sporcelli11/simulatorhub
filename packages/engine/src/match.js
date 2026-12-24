@@ -77,7 +77,7 @@ export function resolveOptions(game, given = {}){
   const out = {};
   for (const [k, def] of Object.entries(spec)) out[k] = def.default;
   for (const [k, v] of Object.entries(given)){
-    if (!(k in spec)) throw new RuleError(`Questa scelta non c’è nel gioco: ${k}.`, 'variante');
+    if (!(k in spec)) throw new RuleError(`Questa scelta non è disponibile nel gioco: ${k}.`, 'variante');
     if (spec[k].values && !spec[k].values.some((x) => same(x, v))) throw new RuleError(`Valore non previsto per «${spec[k].label || k}».`, 'variante');
     out[k] = v;
   }
@@ -123,7 +123,7 @@ export function createMatch(game, { seats, options, seed, saved } = {}){
       const libera = action && typeof action === 'object' && typeof action.type === 'string' && game.libere && Object.hasOwn(game.libere, action.type) ? game.libere[action.type] : null;
       if (libera){
         // testo libero: la forma la controlla il motore, il resto apply
-        if (!formaLibera(action, libera)) throw new RuleError('Questo testo non si può mandare.', 'testo');
+        if (!formaLibera(action, libera)) throw new RuleError('Questo testo non si può inviare.', 'testo');
       } else {
         const legal = game.legal(state, seat);
         if (!legal.some((a) => same(a, action))) throw whyNot(game, state, seat, action, legal);
@@ -146,7 +146,7 @@ export function createMatch(game, { seats, options, seed, saved } = {}){
  */
 function whyNot(game, state, seat, action, legal){
   try { game.apply(state, seat, action); } catch (e){ if (e instanceof RuleError) return e; }
-  return legal.length ? new RuleError('Questa mossa ora non si può fare.') : new RuleError('Non è il tuo turno.', 'turno');
+  return legal.length ? new RuleError('Non puoi fare questa mossa in questo momento.') : new RuleError('Non è il tuo turno.', 'turno');
 }
 
 /** Rigioca una partita dal seme e dal registro: serve a verificare che il risultato dichiarato sia quello vero. */

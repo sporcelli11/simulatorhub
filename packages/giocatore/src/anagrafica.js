@@ -83,18 +83,18 @@ export const NASCITA_MINIMA = '1900-01-01';
 export function erroreCampo(campo, valore, { oggi = oggiRoma() } = {}){
   const v = campo === 'password' || campo === 'conferma' ? String(valore ?? '') : pulisci(valore);
   switch (campo){
-    case 'nome': return !v ? 'Scrivi il nome.' : NOME_RE.test(v) ? '' : `Il nome ha al massimo ${NOME_MAX} caratteri: lettere, spazi, apostrofo o trattino.`;
-    case 'cognome': return !v ? 'Scrivi il cognome.' : NOME_RE.test(v) ? '' : `Il cognome ha al massimo ${NOME_MAX} caratteri: lettere, spazi, apostrofo o trattino.`;
+    case 'nome': return !v ? 'Scrivi il nome.' : NOME_RE.test(v) ? '' : `Il nome può avere al massimo ${NOME_MAX} caratteri: lettere, spazi, apostrofo o trattino.`;
+    case 'cognome': return !v ? 'Scrivi il cognome.' : NOME_RE.test(v) ? '' : `Il cognome può avere al massimo ${NOME_MAX} caratteri: lettere, spazi, apostrofo o trattino.`;
     case 'nascita': {
       if (!v) return 'Scegli la data di nascita.';
-      if (!leggiData(v) || v < NASCITA_MINIMA || v > oggi) return 'Questa data non va: controlla giorno, mese e anno.';
-      return etaIl(v, oggi) < ETA_MINIMA ? `Per creare un account servono almeno ${ETA_MINIMA} anni. Puoi giocare lo stesso come ospite.` : '';
+      if (!leggiData(v) || v < NASCITA_MINIMA || v > oggi) return 'Questa data non è valida: controlla giorno, mese e anno.';
+      return etaIl(v, oggi) < ETA_MINIMA ? `Per creare un account devi avere almeno ${ETA_MINIMA} anni. Puoi giocare lo stesso come ospite.` : '';
     }
     case 'sesso': return sessoValido(v) ? '' : 'Scegli una delle tre risposte.';
     case 'nazionalita': return paeseValido(v) ? '' : 'Scegli la nazionalità.';
-    case 'citta': return !v ? 'Scrivi la città.' : CITTA_RE.test(v) ? '' : `La città ha al massimo ${CITTA_MAX} caratteri.`;
-    case 'email': return !v ? 'Scrivi l’email.' : v.length <= EMAIL_MAX && EMAIL_RE.test(v) ? '' : 'Scrivi un’email intera, come nome@esempio.it.';
-    case 'password': return !v ? 'Scrivi la password.' : v.length < PASSWORD_MIN ? `La password ha almeno ${PASSWORD_MIN} caratteri.` : v.length > PASSWORD_MAX ? `La password ha al massimo ${PASSWORD_MAX} caratteri.` : '';
+    case 'citta': return !v ? 'Scrivi la città.' : CITTA_RE.test(v) ? '' : `La città può avere al massimo ${CITTA_MAX} caratteri.`;
+    case 'email': return !v ? 'Scrivi l’email.' : v.length <= EMAIL_MAX && EMAIL_RE.test(v) ? '' : 'Scrivi un indirizzo email completo, come nome@esempio.it.';
+    case 'password': return !v ? 'Scrivi la password.' : v.length < PASSWORD_MIN ? `La password deve avere almeno ${PASSWORD_MIN} caratteri.` : v.length > PASSWORD_MAX ? `La password può avere al massimo ${PASSWORD_MAX} caratteri.` : '';
     default: return '';
   }
 }

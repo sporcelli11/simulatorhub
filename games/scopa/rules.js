@@ -147,11 +147,11 @@ export function contoPrese(won, sum, altre = []){
 
 /** Re bello e napola: le stesse opzioni (chiavi, domande, testi) nella Scopa e nello Scopone, spente di base. */
 export const OPZIONE_RE_BELLO = Object.freeze({ default: false, values: [false, true], advanced: true,
-  label: 'Re bello?', names: { false: 'No', true: 'Sì' },
-  help: 'Sì: chi prende il re di denari fa un punto, come per il settebello.' });
+  label: 'Vale il re bello?', names: { false: 'No', true: 'Sì' },
+  help: 'Con «Sì» chi prende il re di denari fa un punto, come per il settebello.' });
 export const OPZIONE_NAPOLA = Object.freeze({ default: false, values: [false, true], advanced: true,
-  label: 'Napola?', names: { false: 'No', true: 'Sì' },
-  help: 'Sì: chi prende l’asso, il due e il tre di denari fa un punto per ogni carta di denari in fila a partire dall’asso.' });
+  label: 'Vale la napola?', names: { false: 'No', true: 'Sì' },
+  help: 'Con «Sì» chi prende l’asso, il due e il tre di denari fa un punto per ogni carta di denari in fila a partire dall’asso.' });
 
 function dealHands(s){
   const first = (s.dealer + 1) % s.n;
@@ -205,7 +205,7 @@ export const OPZIONI_SCOPA = Object.freeze({
     label: 'Si gioca fino a', names: { 11: '11 punti', 16: '16 punti', 21: '21 punti' },
     help: 'Con più punti si gioca più a lungo.' },
   treRe: { default: true, values: [true, false], advanced: true,
-    label: 'Tre o quattro re in tavola all’inizio?', names: { true: 'Si ridanno le carte', false: 'Si gioca lo stesso' },
+    label: 'Che cosa si fa se all’inizio in tavola ci sono tre o quattro re?', names: { true: 'Si ridanno le carte', false: 'Si gioca lo stesso' },
     help: 'Se fra le 4 carte scoperte all’inizio ci sono tre o quattro re, si rimescola e si ridanno le carte.' },
   // le stesse dello Scopone (vedi in testa): la regola è la stessa, e lo Scopone le importa da qui
   reBello: OPZIONE_RE_BELLO,

@@ -56,10 +56,11 @@ try {
   // al posto di D14): Anna lo tocca
   await anna.goto(`${srv.url}/hub/#/`);
   await anna.locator('.inizio').waitFor();
-  await anna.locator('.barra-tondi a[href="#/leghe"][aria-label="Leghe tra amici"]').click();
+  // sul telefono il trofeo in alto non si vede (il collegamento è più giù nell'Inizio): si va diretti alla pagina
+  await anna.goto(`${srv.url}/hub/#/leghe`);
   await anna.getByRole('heading', { name: 'Leghe', exact: true }).waitFor();
   // il primo tocco su «Leghe» senza leghe: le quattro schermate che spiegano (appunti dell'11/12, punto 6), poi la pagina
-  for (const [i, titolo] of ['Che cos’è', 'Come funziona', 'Che cosa ci fai', 'Perché entrare'].entries()){
+  for (const [i, titolo] of ['Che cos’è', 'Come funziona', 'I formati', 'Perché entrare'].entries()){
     await anna.getByRole('heading', { name: titolo, exact: true }).waitFor();
     await foto(anna, `0${i + 1}-spiega`);
     if (i < 3) await anna.getByRole('link', { name: 'Avanti' }).click();

@@ -256,8 +256,8 @@ export default {
       label: 'Quali categorie?', names: { 3: '3: nomi, cose, città', 5: '5: anche animali, frutta e verdura', 7: '7: anche mestieri, cibi e bevande', natale: 'Di Natale: anche tavola e regali' },
       help: 'Con più categorie ogni manche dura di più. Quelle di Natale sono nomi, città, che cosa c’è in tavola, i regali e il regalo che nessuno vuole.' },
     conto: { default: 20, values: [20, 10, 30, 0], advanced: false,
-      label: 'Quando uno finisce?', names: { 20: 'Gli altri hanno 20 secondi', 10: 'Gli altri hanno 10 secondi', 30: 'Gli altri hanno 30 secondi', 0: 'Stop subito' },
-      help: 'Chi ha scritto tutto dice «Finito» e parte il conto. Con «Stop subito» gli altri si fermano dove sono.' },
+      label: 'Che cosa succede quando uno finisce?', names: { 20: 'Gli altri hanno 20 secondi', 10: 'Gli altri hanno 10 secondi', 30: 'Gli altri hanno 30 secondi', 0: 'Stop subito' },
+      help: 'Chi ha scritto tutto dice «Finito» e parte il conto alla rovescia. Con «Stop subito» gli altri si fermano dove sono.' },
   },
 
   setup({ seats, options, rng }){
@@ -305,7 +305,7 @@ export default {
     if (type === 'tempo'){
       if (s.phase === 'lettera'){ s.phase = 'scrivi'; return s; }
       if (s.phase === 'consegna'){ apriConfronto(s); return s; }              // vale ciò che il tavolo ha già
-      if (s.phase !== 'confronto') throw new RuleError('Ora non c’è un tempo che scade.', 'turno');
+      if (s.phase !== 'confronto') throw new RuleError('In questo momento non c’è un conto alla rovescia.', 'turno');
       if (s.atto === 'voto') chiudiVoto(s); else if (s.atto === 'autore') chiudiAutore(s); else prosegui(s);
       return s;
     }
@@ -327,7 +327,7 @@ export default {
       return s;
     }
     if (type === 'consegna'){
-      if (s.phase !== 'consegna' || conto) throw new RuleError('Ora non si consegna.', 'turno');
+      if (s.phase !== 'consegna' || conto) throw new RuleError('Ora non puoi consegnare le parole.', 'turno');
       if (s.consegnato[seat]) throw new RuleError('Hai già consegnato.', 'turno');
       s.parole[seat] = parole(s, action);
       s.consegnato[seat] = true;
@@ -360,7 +360,7 @@ export default {
       return s;
     }
     if (type === 'vota'){
-      if (action.voto !== 'tieni' && action.voto !== 'togli') throw new RuleError('Questo voto non esiste.');
+      if (action.voto !== 'tieni' && action.voto !== 'togli') throw new RuleError('Questo voto non è valido.');
       if (s.atto === 'voto'){
         if (!votanti(s).includes(seat)) throw new RuleError('Chi ha scritto la parola non vota.', 'turno');
         if (s.caso.voti[seat] != null) throw new RuleError('Hai già votato.', 'turno');

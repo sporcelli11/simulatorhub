@@ -317,7 +317,7 @@ test('tombola, TV: accanto al premio in palio solo le pedine di chi è a un nume
   assert.deepEqual(tombola.view(s, 0).attesi, [40]);
   const riga = (html) => html.match(/<li class="prossimo[^]*?<\/li>/)[0];
   const tv = riga(ui.table(vista(s)));
-  assert.match(tv, /aria-label="Cinquina, in palio\. A un numero: Anna"/);
+  assert.match(tv, /aria-label="Cinquina, in palio\. A un numero dal premio: Anna"/);
   assert.equal((tv.match(/class="pedina/g) || []).length, 1);
   assert.doesNotMatch(testoVisibile(tv), /\d|serve|manca/i);
   assert.doesNotMatch(tv, /40/, 'nemmeno in un attributo');
@@ -535,7 +535,7 @@ test('tombola, foglio di stile: solo classi del gioco, tempi dai token, niente a
 test('tombola, la regola di Sergio (22/12): ambo, niente terno sulla stessa riga, quaterna sì; il telefono spiega la riga ferma', () => {
   const o = tombola.options.stessaRiga;
   assert.equal(o.default, false);
-  assert.deepEqual([o.label, o.names.false, o.names.true], ['Ambo e terno sulla stessa riga?', 'No, ma la quaterna sì', 'Sì, tutti i premi']);
+  assert.deepEqual([o.label, o.names.false, o.names.true], ['Si possono fare ambo e terno sulla stessa riga?', 'No, ma la quaterna sì', 'Sì, tutti i premi']);
   // Anna: 1 e 10 fanno ambo; con il 20 la riga ha tre numeri, ma il terno no
   let s = estrai(partita([1, 10, 20, 2, 11, 21, 30], { stessaRiga: false }), 3);
   assert.deepEqual(s.prizes.map((p) => p.prize), ['ambo']);

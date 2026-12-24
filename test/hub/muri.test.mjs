@@ -54,7 +54,7 @@ test('niente muri nelle pagine: inizio, catalogo, schede, regole, «Come funzion
   for (const [dove, html] of Object.entries(altri)) assert.doesNotMatch(leggibile(html), MURI, `${dove}: «${muro(leggibile(html))}»`);
 });
 
-/** I file che hanno testi visibili (anche quelli delle schermate di partita, delle leghe e della TV in partita), senza
+/** I file che hanno testi visibili (anche quelli delle schermate nella partita, delle leghe e della TV in partita), senza
  *  i commenti: lì una parola può servire a spiegare il codice. */
 const FILE_CON_TESTI = () => [
   'apps/hub/index.html',
@@ -119,7 +119,7 @@ test('«Come funziona»: il tempo per il turno e il denaro; niente promesse «gr
   // le domande sono righe che si aprono (redesign/17): la domanda in vista, la risposta al tocco
   const dom = Object.fromEntries([...html.matchAll(/<summary><span>([^<]*)<\/span><\/summary><div class="regole-corpo"><p>([^<]*)<\/p>/g)].map((m) => [m[1], m[2]]));
   assert.equal(dom['C’è un limite di tempo per ogni turno?'], 'No, prenditi il tempo che ti serve. Nei giochi con il computer, però, dopo 3 minuti senza una mossa il computer gioca una volta al posto tuo, così gli altri non restano fermi.');
-  assert.ok(dom['Si gioca con il denaro?'], 'la domanda sul denaro resta');
+  assert.ok(dom['Si gioca con denaro vero?'], 'la domanda sul denaro resta');
   assert.equal(dom['Si paga qualcosa?'], undefined, 'la domanda sul prezzo non c’è più');
   for (const parola of ['gratis', 'pubblicità', 'senza account', 'niente account']) assert.equal((vista(html).match(new RegExp(parola, 'gi')) || []).length, 0, `«${parola}» non compare`);
 });

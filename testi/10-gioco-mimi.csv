@@ -235,7 +235,7 @@
 10-gioco-mimi#ccfe991a,Mimi · parole,etichetta,staffetta,,
 10-gioco-mimi#66d5096d,Mimi · parole,etichetta,nuoto sincronizzato,,
 10-gioco-mimi#8836b0d0,Mimi · parole,etichetta,salto con l’asta,,
-10-gioco-mimi#6cda049c,Mimi · parole,etichetta,ruba bandiera,,
+10-gioco-mimi#1fd57be2,Mimi · parole,etichetta,rubabandiera,,
 10-gioco-mimi#e44f2cba,Mimi · parole,etichetta,andare al rallentatore,,
 10-gioco-mimi#8bc61e0c,Mimi · parole,nome,Cose di casa,,
 10-gioco-mimi#58157f03,Mimi · parole,etichetta,letto,,
@@ -351,7 +351,7 @@
 10-gioco-mimi#21ef43b2,Mimi · parole,etichetta,grotta,,
 10-gioco-mimi#807da646,Mimi · parole,etichetta,torre di Pisa,,
 10-gioco-mimi#23537ffe,Mimi · parole,etichetta,bagno occupato,,
-10-gioco-mimi#5777ac49,Mimi · parole,etichetta,polo nord,,
+10-gioco-mimi#dcddc80a,Mimi · parole,etichetta,Polo Nord,,
 10-gioco-mimi#f72175ad,Mimi · parole,etichetta,sottomarino,,
 10-gioco-mimi#e2b95377,Mimi · parole,etichetta,vulcano,,
 10-gioco-mimi#107dde77,Mimi · parole,nome,Fiabe e fantasia,,
@@ -422,16 +422,16 @@
 10-gioco-mimi#21ddbcde,Mimi · parole,frase,avere le mani in pasta,,
 10-gioco-mimi#6890a673,Mimi · parole,etichetta,stringere la cinghia,,
 10-gioco-mimi#dab070ed,Mimi · parole,etichetta,tirare le orecchie,,
-10-gioco-mimi#7d5c3a55,Mimi · parole,frase,avere le farfalle in pancia,,
+10-gioco-mimi#8473856a,Mimi · parole,frase,avere le farfalle nello stomaco,,
 10-gioco-mimi#5de67785,Mimi · parole,etichetta,mordersi la lingua,,
 10-gioco-mimi#1308870c,Mimi · parole,nome,Scenette,,
 10-gioco-mimi#79f8d49d,Mimi · parole,etichetta,pestare una gomma,,
-10-gioco-mimi#c204144d,Mimi · parole,frase,scivolare su una buccia,,
+10-gioco-mimi#469bac84,Mimi · parole,frase,scivolare su una buccia di banana,,
 10-gioco-mimi#034c0f1b,Mimi · parole,etichetta,scacciare una mosca,,
 10-gioco-mimi#8631496d,Mimi · parole,etichetta,camminare nel fango,,
 10-gioco-mimi#e324c8e9,Mimi · parole,etichetta,avere il singhiozzo,,
-10-gioco-mimi#c02460d5,Mimi · parole,etichetta,sbattere il mignolo,,
-10-gioco-mimi#81750d9e,Mimi · parole,frase,fare le facce allo specchio,,
+10-gioco-mimi#b9be44e9,Mimi · parole,frase,sbattere il mignolo contro lo spigolo,,
+10-gioco-mimi#5d6276e6,Mimi · parole,frase,fare le smorfie allo specchio,,
 10-gioco-mimi#0e56ffd8,Mimi · parole,etichetta,perdere l’autobus,,
 10-gioco-mimi#56eb41c0,Mimi · parole,etichetta,dormire in treno,,
 10-gioco-mimi#609f2020,Mimi · parole,frase,il primo giorno di scuola,,
@@ -443,18 +443,18 @@
 10-gioco-mimi#b489535b,Mimi · parole,etichetta,il cruciverba difficile,,
 10-gioco-mimi#2db64d45,Mimi · parole,etichetta,copiare in classe,,
 10-gioco-mimi#9ec61da5,Mimi · parole,etichetta,il fidanzato timido,,
-10-gioco-mimi#5ba52386,Mimi · parole,frase,aprire un barattolo duro,,
+10-gioco-mimi#a0e65503,Mimi · parole,frase,aprire un barattolo troppo stretto,,
 10-gioco-mimi#96c8469f,Mimi · parole,etichetta,il vicino rumoroso,,
 10-gioco-mimi#2e24a6d8,Mimi · parole,etichetta,il maglione stretto,,
 10-gioco-mimi#2d6c3cac,Mimi · parole,frase,un sasso nella scarpa,,
 10-gioco-mimi#01d05864,Mimi · parole,etichetta,camminare controvento,,
-10-gioco-mimi#6604fff0,Mimi · parole,etichetta,dimenticare il pin,,
+10-gioco-mimi#5135a962,Mimi · parole,etichetta,dimenticare il PIN,,
 10-gioco-mimi#e981753c,Mimi · parole,frase,parlare con le piante,,
 10-gioco-mimi#9a8bb2e1,Mimi · parole,frase,rompere il vaso della nonna,,
 10-gioco-mimi#d745349f,Mimi · parole,etichetta,montare un mobile,,
 10-gioco-mimi#45c21159,Mimi · parole,frase,la sposa in ritardo,,
 10-gioco-mimi#8bfc587a,Mimi · parole,etichetta,ballare un lento,,
-10-gioco-mimi#638029b9,Mimi · parole,frase,cercare gli occhiali in testa,,
+10-gioco-mimi#49d89aaa,Mimi · parole,frase,cercare gli occhiali che si hanno in testa,,
 10-gioco-mimi#67d1cc7c,Mimi · parole,frase,la dieta del lunedì,,
 10-gioco-mimi#56a97800,Mimi · parole,frase,il massaggio che fa male,,
 10-gioco-mimi#8a862e95,Mimi · parole,nome,Feste,,
@@ -512,7 +512,7 @@
 10-gioco-mimi#6057f27c,Mimi · parole,etichetta,fuochi d’artificio,,
 10-gioco-mimi#6b47e50d,Mimi · parole,etichetta,cantare in coro,,
 10-gioco-mimi#e0879380,Mimi · parole,etichetta,cavallo a dondolo,,
-10-gioco-mimi#5240434d,Mimi · parole,frase,naso rosso dal freddo,,
+10-gioco-mimi#791fc549,Mimi · parole,frase,naso rosso per il freddo,,
 10-gioco-mimi#34d16e9f,Mimi · parole,etichetta,leccarsi le dita,,
 10-gioco-mimi#8be95f08,Mimi · parole,etichetta,scaldarsi le mani,,
 10-gioco-mimi#467b72a4,Mimi · parole,etichetta,spalare la neve,,
@@ -606,10 +606,10 @@
 10-gioco-mimi#1c910a7d,Mimi · parole,frase,sudare davanti al forno,,
 10-gioco-mimi#46eaac9b,Mimi · parole,frase,aiutare la nonna in cucina,,
 10-gioco-mimi#80c9dbdf,Mimi · parole,etichetta,il regalo riciclato,,
-10-gioco-mimi#2c68b851,Mimi · parole,frase,fingere che il regalo piaccia,,
+10-gioco-mimi#9fe292cb,Mimi · parole,frase,fingere di gradire un regalo,,
 10-gioco-mimi#3756230c,Mimi · parole,frase,i regali all’ultimo minuto,,
-10-gioco-mimi#d6ee08a2,Mimi · parole,frase,le lucine che non vanno,,
-10-gioco-mimi#71d38c45,Mimi · parole,etichetta,calendario dell’avvento,,
+10-gioco-mimi#2594e5e3,Mimi · parole,frase,le lucine che non si accendono,,
+10-gioco-mimi#7606ec54,Mimi · parole,etichetta,calendario dell’Avvento,,
 10-gioco-mimi#e34ffd8b,Mimi · parole,frase,palla di vetro con la neve,,
 10-gioco-mimi#7b1ef6ff,Mimi · parole,frase,omino di pan di zenzero,,
 10-gioco-mimi#e162b307,Mimi · parole,etichetta,casetta di marzapane,,
@@ -629,7 +629,7 @@
 10-gioco-mimi#e9b44c63,Mimi · scelte prima del via,opzione (domanda),Come si gioca?,,domanda breve
 10-gioco-mimi#ee993ddc,Mimi · scelte prima del via,opzione (scelta),A squadre,,
 10-gioco-mimi#cb8d2535,Mimi · scelte prima del via,opzione (scelta),Ognuno per sé,,
-10-gioco-mimi#ac4c57af,Mimi · scelte prima del via,opzione (spiegazione),"Con «Ognuno per sé» indovinano tutti: per ogni parola prende 1 punto chi l’ha detta e 1 chi ha mimato. Si può da 3 a 8 giocatori, e in 3 si gioca sempre così.",,
+10-gioco-mimi#70da403e,Mimi · scelte prima del via,opzione (spiegazione),"Con «Ognuno per sé» indovinano tutti: per ogni parola prende 1 punto chi l’ha detta e 1 chi ha mimato. Vale da 3 a 8 giocatori, e in 3 si gioca sempre così.",,
 10-gioco-mimi#4feb8e18,Mimi · scelte prima del via,opzione (domanda),Quali parole?,,domanda breve
 10-gioco-mimi#f89ce898,Mimi · scelte prima del via,opzione (scelta),Tutte,,
 10-gioco-mimi#19b365f0,Mimi · scelte prima del via,opzione (scelta),Di Natale,,
@@ -639,7 +639,7 @@
 10-gioco-mimi#4af04441,Mimi · scelte prima del via,opzione (scelta),45 secondi,,
 10-gioco-mimi#e9caa06a,Mimi · scelte prima del via,opzione (scelta),60 secondi,,
 10-gioco-mimi#1acf6176,Mimi · scelte prima del via,opzione (scelta),90 secondi,,
-10-gioco-mimi#add852f2,Mimi · scelte prima del via,opzione (spiegazione),È il tempo che ha chi mima per far indovinare più parole che può.,,
+10-gioco-mimi#1e0b4a50,Mimi · scelte prima del via,opzione (spiegazione),È il tempo che ha chi mima per far indovinare più parole possibile.,,
 10-gioco-mimi#66f84031,Mimi · scelte prima del via,opzione (domanda),Quanti giri?,,domanda breve
 10-gioco-mimi#0315c981,Mimi · scelte prima del via,opzione (scelta),1 giro,,
 10-gioco-mimi#bdab89e2,Mimi · scelte prima del via,opzione (scelta),2 giri,,
@@ -651,12 +651,12 @@
 10-gioco-mimi#383e468d,Mimi · scelte prima del via,opzione (spiegazione),"Quando il tempo scade, l’altra squadra può dire una sola risposta. Se è giusta prende 1 punto.",,
 10-gioco-mimi#c1c2b9f9,Mimi · regole del motore,errore,La partita è finita.,,
 10-gioco-mimi#8b939f46,Mimi · regole del motore,errore,Questo posto non c’è al tavolo.,,
-10-gioco-mimi#0a1d4c1a,Mimi · regole del motore,errore,Lo fa solo chi mima.,,
+10-gioco-mimi#09d9c5fb,Mimi · regole del motore,errore,Può farlo solo chi mima.,,
 10-gioco-mimi#214163e5,Mimi · regole del motore,errore,Il turno è già partito.,,
 10-gioco-mimi#2ce0f832,Mimi · regole del motore,errore,Il tempo è finito.,,compare 2 volte
 10-gioco-mimi#2bbabf83,Mimi · regole del motore,errore,Prima tocca «Via».,,
 10-gioco-mimi#637a1250,Mimi · regole del motore,errore,Questa parola è già passata.,,
-10-gioco-mimi#ac67fa6b,Mimi · regole del motore,errore,Tocca chi l’ha detta.,,
+10-gioco-mimi#c5c4a437,Mimi · regole del motore,errore,Tocca il nome di chi l’ha detta.,,
 10-gioco-mimi#677047d3,Mimi · regole del motore,errore,Ora non si può più annullare.,,
 10-gioco-mimi#d3cface6,Mimi · regole del motore,errore,Questa mossa non esiste nei Mimi.,,
 10-gioco-mimi#1736271f,Mimi · partita,etichetta,Gialli,,
@@ -682,12 +682,12 @@
 10-gioco-mimi#8122beaa,Mimi · partita,domanda,Che cos’era?,,
 10-gioco-mimi#5511819c,Mimi · partita,etichetta,Indovinano tutti,,
 10-gioco-mimi#abe1a777,Mimi · partita,etichetta,per {1},,Lascia {1}: il programma ci mette un valore. {1} = conArticolo(v.squadra)
-10-gioco-mimi#ebd3ec67,Mimi · partita,etichetta,Mimi tu,,
-10-gioco-mimi#a5e596c7,Mimi · partita,etichetta,Mima {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo) | compare 2 volte"
+10-gioco-mimi#a4675f86,Mimi · partita,frase,Tocca a te mimare,,
+10-gioco-mimi#3ce4388f,Mimi · partita,etichetta,{1} mima,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo) | compare 2 volte"
 10-gioco-mimi#4b2a7177,Mimi · partita,frase,{1} possono rubare!,,Lascia {1}: il programma ci mette un valore. {1} = ConArticolo(1 - v.squadra)
 10-gioco-mimi#6070160e,Mimi · partita,titolo,Indovina!,,titolo: al massimo 3 parole | compare 2 volte
-10-gioco-mimi#b4f8e731,Mimi · partita,frase,Mima {1}. Dillo prima degli altri,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo)"
-10-gioco-mimi#f6b8281d,Mimi · partita,frase,Mima {1}. Dillo a voce alta,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo)"
+10-gioco-mimi#02083b43,Mimi · partita,frase,{1} mima: indovina prima degli altri,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo)"
+10-gioco-mimi#b650b5e3,Mimi · partita,frase,{1} mima: di’ la risposta ad alta voce,,"Lascia {1}: il programma ci mette un valore. {1} = who(st, v.mimo)"
 10-gioco-mimi#b04e7987,Mimi · partita,titolo,Guarda bene,,titolo: al massimo 3 parole
 10-gioco-mimi#ce9cd7ac,Mimi · partita,frase,Alla fine potete rubare la parola,,
 10-gioco-mimi#330b0fc1,Mimi · partita,etichetta,Indovinano {1},,Lascia {1}: il programma ci mette un valore. {1} = conArticolo(v.squadra) | compare 3 volte
@@ -715,9 +715,9 @@
 10-gioco-mimi#06bd5d50,Mimi · partita,etichetta,Salta il turno,,
 10-gioco-mimi#663c9ff0,Mimi · partita,etichetta,Chiudi il turno,,
 10-gioco-mimi#58e257c6,Mimi · partita,etichetta,Parole mimate bene,,
-10-gioco-mimi#0d2a611b,Mimi · partita,titolo,Primi pari con {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiText(max) | titolo: al massimo 3 parole
+10-gioco-mimi#7ad47b3b,Mimi · partita,titolo,Parità in testa con {1},,Lascia {1}: il programma ci mette un valore. {1} = puntiText(max) | titolo: al massimo 3 parole
 10-gioco-mimi#4cd5624d,Mimi · partita,titolo,Hai vinto,,titolo: al massimo 3 parole
 10-gioco-mimi#11acc8f7,Mimi · partita,titolo,Vince {1},,"Lascia {1}: il programma ci mette un valore. {1} = who(st, r.winners[0]) | titolo: al massimo 3 parole"
-10-gioco-mimi#0a87172c,Mimi · partita,titolo,Pari: {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = r.points[0] · {2} = r.points[1] | titolo: al massimo 3 parole"
+10-gioco-mimi#65f41505,Mimi · partita,titolo,Parità: {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = r.points[0] · {2} = r.points[1] | titolo: al massimo 3 parole"
 10-gioco-mimi#3d07f021,Mimi · partita,titolo,Avete vinto,,titolo: al massimo 3 parole
 10-gioco-mimi#5578be42,Mimi · partita,titolo,Vincono {1},,Lascia {1}: il programma ci mette un valore. {1} = conArticolo(r.winners[0]) | titolo: al massimo 3 parole

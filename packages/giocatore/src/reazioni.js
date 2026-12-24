@@ -7,13 +7,13 @@ export const REAZIONI = Object.freeze([
   { id: 'applauso', emoji: '👏', voce: 'Applauso' },
   { id: 'ride', emoji: '😄', voce: 'Risata' },
   { id: 'wow', emoji: '😮', voce: 'Sorpresa' },
-  { id: 'pensa', emoji: '🤔', voce: 'Ci penso' },
+  { id: 'pensa', emoji: '🤔', voce: 'Ci sto pensando' },
   { id: 'cuore', emoji: '❤️', voce: 'Cuore' },
   { id: 'dai', emoji: '💪', voce: 'Forza' },
 ]);
 export const FRASI = Object.freeze([
   { id: 'bella', testo: 'Bella giocata!' },
-  { id: 'ancora', testo: 'Ancora una?' },
+  { id: 'ancora', testo: 'Un’altra partita?' },
   { id: 'fortuna', testo: 'Che fortuna!' },
   { id: 'attimo', testo: 'Un attimo!' },
   { id: 'grazie', testo: 'Grazie!' },

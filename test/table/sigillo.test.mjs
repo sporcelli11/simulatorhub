@@ -392,7 +392,7 @@ test('sigillo: il telefono (controlla.js) risponde, annota e disegna il foglio c
   const html = controllaHTML(fine, x);
   assert.equal((html.match(/class="controllo"/g) || []).length, 3, 'tre spunte');
   assert.doesNotMatch(html, /controllo no/);
-  assert.match(html, /Impronta<\/b> [0-9a-f]{4} [0-9a-f]{4}, la stessa del Via!/);
+  assert.match(html, /Impronta<\/b> [0-9a-f]{4} [0-9a-f]{4}, la stessa dell’inizio della partita\./);
   assert.match(html, /Hanno aggiunto un numero: Anna\. I computer non aggiungono numeri\./);
   assert.match(html, /Le carte date/);
   assert.match(html, /Smazzata 1/);

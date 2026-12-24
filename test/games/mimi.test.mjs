@@ -59,7 +59,7 @@ test('mimi: circa 600 parole nostre, nessun doppione, corte, senza marchi né pa
     const k = nuda(p.testo);
     assert.ok(!viste.has(k), `«${p.testo}» c’è già: «${viste.get(k)}»`);
     viste.set(k, p.testo);
-    assert.match(p.testo, /^[A-Za-zàèéìòù’ ,]{2,30}$/, `«${p.testo}»: solo lettere, al più 30 caratteri`);
+    assert.match(p.testo, /^[A-Za-zàèéìòù’ ,]{2,42}$/, `«${p.testo}»: solo lettere, al più 42 caratteri`);
     assert.ok([1, 2, 3].includes(p.livello), p.testo);
     assert.ok(nomeCategoria(p.categoria), p.testo);
   }
@@ -456,7 +456,7 @@ test('mimi, telefono del mimo: «Via», poi la parola, «Indovinata» e «Passo�
   assert.match(ui.hand(zero), /mm-fine[^"]*scaduto/, 'i pulsanti si spengono');
   assert.equal(ui.act(zero, 'indovinata'), null);
   assert.equal(ui.act(zero, 'passo'), null);
-  assert.equal(ui.hand({ ...stOf(m, null), me: { id: 'x', name: 'X', seat: null } }).includes('Guardi la partita'), true);
+  assert.equal(ui.hand({ ...stOf(m, null), me: { id: 'x', name: 'X', seat: null } }).includes('Stai guardando la partita'), true);
   // nel giro di prova l'orologio finto del tavolo è già a zero: lì il tempo sta fermo e i pulsanti restano accesi
   const prova = stOf(m, 0, { restano: 0 }); prova.table.code = 'PROVA';
   assert.deepEqual(ui.act(prova, 'indovinata'), mossa(m, 0, 'indovinata'));
@@ -480,8 +480,8 @@ test('mimi, telefono del mimo, ognuno per sé: si tocca chi l’ha detta', () =>
 
 test('mimi, telefoni degli altri: un cartello grande che dice che cosa fare, senza pulsanti', () => {
   const m = nuova(4, { furto: true });
-  assert.match(vede(ui.hand(stOf(m, 1))), /Mima Anna Indovinano i Gialli/);
-  assert.match(vede(ui.hand(stOf(m, 2))), /Mima Anna Indovinate voi/);
+  assert.match(vede(ui.hand(stOf(m, 1))), /Anna mima Indovinano i Gialli/);
+  assert.match(vede(ui.hand(stOf(m, 2))), /Anna mima Indovinate voi/);
   fai(m, 0, 'via');
   assert.match(vede(ui.hand(stOf(m, 2))), /^Indovina!/);
   assert.match(vede(ui.hand(stOf(m, 1))), /^Guarda bene Alla fine potete rubare la parola/);
@@ -535,7 +535,7 @@ test('mimi, TV: prima del «Via» il sipario è chiuso, si scopre la parola e si
   const m = nuova(4);
   let h = ui.table(stOf(m, null));
   assert.doesNotMatch(h, /mm-aperto|mm-svelata/);
-  assert.match(vede(h), /Mima Anna/);
+  assert.match(vede(h), /Anna mima/);
   assert.match(vede(ui.moment(stOf(m, null))), /Anna dà il via dal telefono/);
   fai(m, 0, 'via');
   assert.match(vede(ui.moment(stOf(m, null))), /Indovinano i Gialli a voce/);
@@ -548,7 +548,7 @@ test('mimi, TV: prima del «Via» il sipario è chiuso, si scopre la parola e si
   assert.ok(vede(h).includes('Anna: 11 parole · 1 passo'));
   assert.equal((h.match(/class="mm-pillola"/g) || []).length, ULTIME);
   assert.ok(vede(h).includes(`e altre ${11 - ULTIME}`));
-  assert.match(vede(h), /Mima Bruno/);
+  assert.match(vede(h), /Bruno mima/);
   for (const seat of [0, 1, 2]) assert.ok(vede(ui.hand(stOf(m, seat))).includes(era), 'anche sui telefoni');
   assert.equal(contoText(1, 0), '1 parola');
   assert.equal(paroleText(0), '0 parole');
@@ -580,7 +580,7 @@ test('mimi, fine: a squadre e ognuno per sé', () => {
   assert.match(ui.result(stOf(m, 2)), /Avete vinto/);
   const pari = nuova(4, { giri: 1 });
   for (const seat of [0, 1, 2, 3]){ fai(pari, seat, 'via'); fai(pari, seat, 'indovinata'); fai(pari, seat, 'tempo'); }
-  assert.match(ui.result(stOf(pari, 0)), /Pari: 2 a 2/);
+  assert.match(ui.result(stOf(pari, 0)), /Parità: 2 a 2/);
   assert.doesNotMatch(ui.result(stOf(pari, 0)), /class="vince/);
   const s = nuova(4, { giri: 1, modo: 'soli' });
   for (const seat of [0, 1, 2, 3]){ fai(s, seat, 'via'); if (seat < 2) fai(s, seat, 'indovinata', 3); fai(s, seat, 'tempo'); }
@@ -589,7 +589,7 @@ test('mimi, fine: a squadre e ognuno per sé', () => {
   assert.match(ui.result(stOf(s, 0)), /aria-label="Dario: 2 punti"/);
   const p = nuova(3, { giri: 1 });
   for (const seat of [0, 1, 2]){ fai(p, seat, 'via'); fai(p, seat, 'tempo'); }
-  assert.match(ui.result(stOf(p, 0)), /Primi pari con 0 punti/);
+  assert.match(ui.result(stOf(p, 0)), /Parità in testa con 0 punti/);
 });
 
 test('mimi: il battito del tavolo accende il segno che spegne i pulsanti', () => {

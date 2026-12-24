@@ -191,7 +191,7 @@ test('scacchi: arrocco corto e lungo, con tutte le condizioni', () => {
 test('scacchi: promozione a donna, torre, alfiere o cavallo: quattro mosse distinte', () => {
   const s = statoDaFen('8/P7/8/8/8/8/8/k6K w - - 0 1');
   assert.deepEqual(mosseDa(s, 'a7'), PROMOZIONI.map((p) => ({ type: 'muovi', da: 'a7', a: 'a8', promo: p })));
-  rifiuta(s, 0, M('a7a8'), /che pezzo diventa il pedone/);
+  rifiuta(s, 0, M('a7a8'), /quale pezzo si trasforma il pedone/);
   rifiuta(s, 0, { type: 'muovi', da: 'a7', a: 'a8', promo: 'R' });
   rifiuta(s, 0, { type: 'muovi', da: 'a7', a: 'a8', promo: 'P' });
   const attesa = { D: ['BD', 'a8=D+'], T: ['BT', 'a8=T+'], A: ['BA', 'a8=A'], C: ['BC', 'a8=C'] };
@@ -308,7 +308,7 @@ test('scacchi: patta d’accordo: si offre al proprio turno, l’altro accetta o
   assert.equal(scacchi.view(s, null).offerta, 0);
   assert.ok(!scacchi.legal(s, 0).some((a) => a.type === 'offri-patta' || a.type === 'accetta-patta'));
   rifiuta(s, 0, { type: 'offri-patta' }, /già/);
-  rifiuta(s, 0, { type: 'accetta-patta' }, /offerta/);
+  rifiuta(s, 0, { type: 'accetta-patta' }, /proposta di patta/);
   s = gioca(s, 'e2e4');
   assert.equal(s.offerta, 0, 'l’offerta aspetta la risposta');
   assert.ok(scacchi.legal(s, 1).some((a) => a.type === 'accetta-patta'));
@@ -605,8 +605,8 @@ test('scacchi regia: il momento sulla TV; lo scacco: «Scacco!» al riquadro di 
   assert.match(ui.result(uiState(stallo)), /<p class="fine-nota sk-motivo">Stallo: chi deve muovere non ha mosse<\/p>/);
   // l'abbandono contro il solo re è patta (FIDE 5.1.2): il motivo dice perché
   const resa = gioca(statoDaFen('4k3/8/8/8/8/8/4P3/Q3K3 w - - 0 1'), { type: 'abbandona' });
-  assert.match(ui.result(uiState(resa)), /<h2 class="fine-titolo">Patta<\/h2><p class="fine-nota sk-motivo">Chi ha abbandonato pareggia: l’altro ha solo il re e non può dare matto<\/p>/);
-  assert.match(ui.result(uiState(gioca(scacchi.setup(), { type: 'abbandona' }))), /<p class="fine-nota sk-motivo">L’altro ha abbandonato<\/p>/);
+  assert.match(ui.result(uiState(resa)), /<h2 class="fine-titolo">Patta<\/h2><p class="fine-nota sk-motivo">Chi ha abbandonato pareggia: l’avversario ha solo il re e non può dare scacco matto<\/p>/);
+  assert.match(ui.result(uiState(gioca(scacchi.setup(), { type: 'abbandona' }))), /<p class="fine-nota sk-motivo">L’avversario ha abbandonato<\/p>/);
 });
 
 test('scacchi regia: le mosse rare sono etichette al riquadro di chi le fa: arrocco, promozione, presa al varco', () => {
@@ -664,7 +664,7 @@ test('scacchi regia: l’ultima mossa a parole (sulla TV) accanto alla notazione
   assert.equal(mossaAParole(null), '');
   // l'offerta di patta: sul riquadro di chi la fa (sul telefono prende il posto dell'ultima mossa, style.css)
   const offerta = { ...gioca(scacchi.setup(), 'e2e4'), offerta: 0 };
-  assert.match(riquadro(ui.table(uiState(offerta)), 0), /<div class="sk-chi con-offerta" data-k="sk-chi-0">[^]*<span class="stato-etichetta tono-attenzione targhetta sk-offre"><span>Offre patta<\/span><\/span><span class="sk-mossa[ "]/);
+  assert.match(riquadro(ui.table(uiState(offerta)), 0), /<div class="sk-chi con-offerta" data-k="sk-chi-0">[^]*<span class="stato-etichetta tono-attenzione targhetta sk-offre"><span>Propone la patta<\/span><\/span><span class="sk-mossa[ "]/);
 });
 
 test('scacchi regia: il CSS della TV mette i giocatori ai lati, il turno con l’oro degli altri giochi, il pezzo preso svanisce solo con opacity', async () => {

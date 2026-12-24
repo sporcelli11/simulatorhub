@@ -5,7 +5,7 @@
 30-regole-tombola#33aade7f,Regole · Tombola,passo con l’icona,Ognuno ha le cartelle sul telefono: di solito 2.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-tombola#355ae300,Regole · Tombola,passo con l’icona,"I numeri da 1 a 90 escono da soli, uno alla volta.",,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
 30-regole-tombola#ed955ff0,Regole · Tombola,passo con l’icona,I numeri usciti si segnano con il dito.,,"passo in vista: una riga, al massimo 13 parole"
-30-regole-tombola#2772d7a1,Regole · Tombola,passo con l’icona,Ogni premio va al primo che lo fa.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
+30-regole-tombola#55a32d52,Regole · Tombola,passo con l’icona,Ogni premio va al primo che lo completa.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
 30-regole-tombola#bb14dbda,Regole · Tombola,passo con l’icona,La partita finisce con la tombola.,,"passo in vista: una riga, al massimo 13 parole | compare 2 volte"
 30-regole-tombola#b21a2cb1,Regole · Tombola,titolo di regola,I premi,,titolo: da 1 a 3 parole | compare 2 volte
 30-regole-tombola#a8aa181f,Regole · Tombola,voce della tabellina,Numeri usciti sulla stessa riga,,poche parole: sta sotto un disegno piccolo
@@ -15,28 +15,28 @@
 30-regole-tombola#fdfa613d,Regole · Tombola,voce della tabellina,Cinquina,,poche parole: sta sotto un disegno piccolo
 30-regole-tombola#fbe48946,Regole · Tombola,voce della tabellina,Tutta la cartella,,poche parole: sta sotto un disegno piccolo
 30-regole-tombola#1fae6750,Regole · Tombola,voce della tabellina,Tombola,,poche parole: sta sotto un disegno piccolo | compare 3 volte
-30-regole-tombola#8b04e6f3,Regole · Tombola,regola,"Ognuno ha le sue cartelle sul telefono: 2, se non si cambia la regola. I numeri da 1 a 90 escono da soli, uno alla volta.",,regola: circa 20 parole al massimo
-30-regole-tombola#03027891,Regole · Tombola,regola,"Ognuno tocca i suoi numeri per segnarli. Se ne salta uno, si segna da solo.",,regola: circa 20 parole al massimo
-30-regole-tombola#81dd5ada,Regole · Tombola,regola,"I premi vanno in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella. Ogni premio va al primo che lo fa.",,regola: circa 20 parole al massimo
+30-regole-tombola#a9c9b177,Regole · Tombola,regola,"Ognuno ha le sue cartelle sul telefono: di solito 2. I numeri da 1 a 90 escono da soli, uno alla volta.",,regola: circa 20 parole al massimo
+30-regole-tombola#2bb3f19e,Regole · Tombola,regola,"Ognuno tocca i suoi numeri per segnarli. Se qualcuno ne dimentica uno, il numero si segna da solo.",,regola: circa 20 parole al massimo
+30-regole-tombola#cf1c02e1,Regole · Tombola,regola,"I premi vanno in ordine: ambo, terno, quaterna e cinquina sulla stessa riga, poi tombola con tutta la cartella. Ogni premio va al primo che lo completa.",,regola: circa 20 parole al massimo
 30-regole-tombola#d884b8cc,Regole · Tombola,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
 30-regole-tombola#e44ddf2d,Regole · Tombola,regola,Possono giocare da 2 a 30 persone.,,regola: circa 20 parole al massimo
-30-regole-tombola#58512d74,Regole · Tombola,regola,"Ognuno ha 2 cartelle, se non si cambia la regola. Ogni cartella ha 15 numeri su 3 righe, 5 per riga.",,regola: circa 20 parole al massimo
+30-regole-tombola#9b1ac61a,Regole · Tombola,regola,"Di solito ognuno ha 2 cartelle. Ogni cartella ha 15 numeri su 3 righe, 5 per riga.",,regola: circa 20 parole al massimo
 30-regole-tombola#6a8e37cf,Regole · Tombola,regola,"I numeri li estrae il tavolo, così giocano tutti.",,regola: circa 20 parole al massimo
 30-regole-tombola#f1fe0de7,Regole · Tombola,titolo di regola,L’estrazione,,titolo: da 1 a 3 parole
-30-regole-tombola#dddc3987,Regole · Tombola,regola,Il capotavola sceglie ogni quanti secondi esce un numero e può metterli in pausa.,,regola: circa 20 parole al massimo
-30-regole-tombola#b50cf380,Regole · Tombola,regola,Sulle cartelle si segnano con il dito. Chi ne salta uno non perde niente: si segna da solo.,,regola: circa 20 parole al massimo
+30-regole-tombola#5f546c95,Regole · Tombola,regola,Il capotavola sceglie ogni quanti secondi esce un numero e può mettere in pausa l’estrazione.,,regola: circa 20 parole al massimo
+30-regole-tombola#8a436dbc,Regole · Tombola,regola,Sulle cartelle si segnano con il dito. Chi ne dimentica uno non perde niente: il numero si segna da solo.,,regola: circa 20 parole al massimo
 30-regole-tombola#f4db1a2a,Regole · Tombola,regola,Il tabellone serve solo a vedere i numeri usciti: non gioca.,,regola: circa 20 parole al massimo
 30-regole-tombola#8148d411,Regole · Tombola,regola,Ambo: 2 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#a3411bfd,Regole · Tombola,regola,Terno: 3 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#2b72bf5c,Regole · Tombola,regola,Quaterna: 4 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#c01a1369,Regole · Tombola,regola,Cinquina: 5 numeri sulla stessa riga.,,regola: circa 20 parole al massimo
 30-regole-tombola#50283998,Regole · Tombola,regola,Tombola: tutti i 15 numeri della cartella.,,regola: circa 20 parole al massimo
-30-regole-tombola#4c568b86,Regole · Tombola,regola,"Se lo fanno in più persone con lo stesso numero, lo dividono.",,regola: circa 20 parole al massimo
+30-regole-tombola#6220b410,Regole · Tombola,regola,"Se più persone lo ottengono con lo stesso numero, il premio si divide.",,regola: circa 20 parole al massimo
 30-regole-tombola#5a60f7c2,Regole · Tombola,regola,"Chi fa ambo su una riga non può fare il terno su quella riga, ma può fare la quaterna.",,regola: circa 20 parole al massimo
 30-regole-tombola#d1d84549,Regole · Tombola,regola,Lo stesso vale tra terno e quaterna e tra quaterna e cinquina.,,regola: circa 20 parole al massimo
 30-regole-tombola#08ea7b0a,Regole · Tombola,regola,Prima della partita si può scegliere di fare tutti i premi sulla stessa riga.,,regola: circa 20 parole al massimo
-30-regole-tombola#0036351d,Regole · Tombola,regola,"Quando un premio è in palio, una riga che ha già i suoi numeri lo prende subito.",,regola: circa 20 parole al massimo
-30-regole-tombola#921871af,Regole · Tombola,regola,"I premi sono solo onori, senza valore.",,regola: circa 20 parole al massimo
+30-regole-tombola#63c9384b,Regole · Tombola,regola,"Quando un premio è in palio, chi ha già i numeri giusti su una riga lo ottiene subito.",,regola: circa 20 parole al massimo
+30-regole-tombola#dd45b886,Regole · Tombola,regola,I premi sono simbolici e non hanno valore.,,regola: circa 20 parole al massimo
 30-regole-tombola#33d44c63,Regole · Tombola,regola,"Sulla prima riga hai il 7, il 23 e il 61. Escono il 7 e il 61: hai fatto ambo. Su due righe diverse non varrebbe.",,regola: circa 20 parole al massimo
 30-regole-tombola#226d7ec9,Regole · Tombola,titolo di regola,Fine,,titolo: da 1 a 3 parole
 30-regole-tombola#29970afd,Regole · Tombola,regola,Con il tombolino si continua per una seconda tombola.,,regola: circa 20 parole al massimo

@@ -10,8 +10,8 @@
 05-pagina-delle-regole#501a5adb,Pagina delle regole (cornice),frase,Vale solo {1}.,,Lascia {1}: il programma ci mette un valore. {1} = inQuanti(o.when.seats)
 05-pagina-delle-regole#24d000aa,Pagina delle regole (cornice),frase,Vale solo con «{1}».,,"Lascia {1}: il programma ci mette un valore. {1} = optName(other, v)"
 05-pagina-delle-regole#f4585b2d,Pagina delle regole (cornice),frase,Ora non vale.,,
-05-pagina-delle-regole#414dcb84,Pagina delle regole (cornice),etichetta,di solito,,
-05-pagina-delle-regole#02899344,Pagina delle regole (cornice),nome,Regole vostre,,
+05-pagina-delle-regole#3783abf9,Pagina delle regole (cornice),etichetta,regola più comune,,
+05-pagina-delle-regole#56fa4e9f,Pagina delle regole (cornice),nome,Le vostre regole,,
 05-pagina-delle-regole#428b580a,Pagina delle regole (cornice),domanda,Come volete giocare?,,
 05-pagina-delle-regole#4ed093d8,Pagina delle regole (cornice),voce per lettore di schermo,Regolamento,,"si sente, non si vede: parole intere, niente sigle"
 05-pagina-delle-regole#b6c67fa3,Pagina delle regole (cornice),frase,"Avete cambiato alcune regole: sono qui sotto, in «Altre regole».",,
@@ -22,8 +22,8 @@
 05-pagina-delle-regole#2b3a4f83,Pagina delle regole (cornice),etichetta,Ritmo,,compare 3 volte
 05-pagina-delle-regole#c82c13b2,Pagina delle regole (cornice),etichetta,Normale,,
 05-pagina-delle-regole#5f363095,Pagina delle regole (cornice),etichetta,Calmo,,
-05-pagina-delle-regole#1ae7f2a3,Pagina delle regole (cornice),frase,"Se il tempo scade, il computer fa una mossa al posto tuo. Al turno dopo giochi di nuovo tu.",,
-05-pagina-delle-regole#c8746d6b,Pagina delle regole (cornice),etichetta,Senza fretta,,
+05-pagina-delle-regole#881e5b42,Pagina delle regole (cornice),frase,"Se il tempo scade, il computer fa una mossa al posto tuo. Al turno successivo giocherai di nuovo tu.",,
+05-pagina-delle-regole#dc4b3b59,Pagina delle regole (cornice),frase,Nessun limite di tempo,,
 05-pagina-delle-regole#91768f04,Pagina delle regole (cornice),etichetta,30 secondi,,
 05-pagina-delle-regole#540cd522,Pagina delle regole (cornice),etichetta,1 minuto,,
 05-pagina-delle-regole#0245c4e8,Pagina delle regole (cornice),etichetta,Tempo per mossa,,compare 3 volte
@@ -37,7 +37,7 @@
 05-pagina-delle-regole#5ea73600,Pagina delle regole (cornice),frase,Regole non trovate.,,
 05-pagina-delle-regole#b4485c3b,Pagina delle regole (cornice),etichetta,cambiata,,
 05-pagina-delle-regole#c265d198,Pagina delle regole (cornice),etichetta,Modi di giocare ({1}),,Lascia {1}: il programma ci mette un valore. {1} = modi.length
-05-pagina-delle-regole#333dc0d5,Pagina delle regole (cornice),frase,Nessuna variante: si gioca così.,,
+05-pagina-delle-regole#0f2cfcc3,Pagina delle regole (cornice),frase,Non ci sono varianti: si gioca così.,,
 05-pagina-delle-regole#9ecca157,Pagina delle regole (cornice),frase,In questa partita si usano le regole classiche.,,
 05-pagina-delle-regole#587f9104,Pagina delle regole (cornice),frase,Le regole di questa partita:,,
 05-pagina-delle-regole#c635b921,Pagina delle regole (cornice),frase,Il capotavola può cambiarle prima del via.,,

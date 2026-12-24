@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **7837 testi** in **98 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **7835 testi** in **98 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -61,7 +61,7 @@ Scrivi all'agente il testo di oggi e quello che vuoi al suo posto. Vale anche un
 - Una riga con la nota «DA CONTROLLARE» forse non è un testo che si vede: nel dubbio lasciala vuota.
 - Il tipo «etichetta» vuol dire poche parole: spesso è un pulsante o un dato. Tienile corte come sono.
 - Alcune frasi sono in pezzi, perché in mezzo c'è un link o un nome: «Ho letto» e «l’informativa» sono due righe.
-- I pulsanti hanno poco spazio: al massimo due parole. I titoli al massimo tre.
+- I pulsanti hanno poco spazio: di norma due o tre parole. Se la frase giusta è più lunga, scrivila: lo spazio si trova.
 - L'apostrofo giusto è ’ (quello curvo). Se scrivi ' viene corretto da solo.
 
 ## Come arrivano nell'app
@@ -81,14 +81,14 @@ applicati restano al loro posto.
 | File | Che cosa contiene | Righe |
 |---|---|---|
 | [`01-inizio-e-menu.csv`](01-inizio-e-menu.csv) | Inizio, menu, scelta del gioco, «Come funziona» | 170 |
-| [`02-tavolo-prima-del-via.csv`](02-tavolo-prima-del-via.csv) | Il tavolo prima del via: nome, posti, invito, fogli e menu «⋯» | 229 |
+| [`02-tavolo-prima-del-via.csv`](02-tavolo-prima-del-via.csv) | Il tavolo prima del via: nome, posti, invito, fogli e menu «⋯» | 232 |
 | [`03-partita.csv`](03-partita.csv) | La partita: frasi comuni a tutti i giochi, conti, TV | 172 |
 | [`04-fine-partita-e-cammino.csv`](04-fine-partita-e-cammino.csv) | Fine partita, «Controlla la partita», cammino, Descoin | 116 |
 | [`05-pagina-delle-regole.csv`](05-pagina-delle-regole.csv) | La pagina delle regole (la cornice, non le regole) | 54 |
-| [`06-leghe.csv`](06-leghe.csv) | Leghe tra amici | 316 |
-| [`07-account.csv`](07-account.csv) | Account | 191 |
+| [`06-leghe.csv`](06-leghe.csv) | Leghe tra amici | 315 |
+| [`07-account.csv`](07-account.csv) | Account | 189 |
 | [`08-tv-e-trasmissione.csv`](08-tv-e-trasmissione.csv) | Collega la TV | 26 |
-| [`09-altre-schermate.csv`](09-altre-schermate.csv) | Altre schermate | 366 |
+| [`09-altre-schermate.csv`](09-altre-schermate.csv) | Altre schermate | 365 |
 | [`10-gioco-asino.csv`](10-gioco-asino.csv) | Asino: partita, scelte prima del via, errori di mossa | 105 |
 | [`10-gioco-backgammon.csv`](10-gioco-backgammon.csv) | Backgammon: partita, scelte prima del via, errori di mossa | 97 |
 | [`10-gioco-briscola.csv`](10-gioco-briscola.csv) | Briscola: partita, scelte prima del via, errori di mossa | 55 |
@@ -144,7 +144,7 @@ applicati restano al loro posto.
 | [`30-regole-scopa-15.csv`](30-regole-scopa-15.csv) | Regole di Scopa a 15 | 36 |
 | [`30-regole-scopone.csv`](30-regole-scopone.csv) | Regole di Scopone | 38 |
 | [`30-regole-sette-e-mezzo.csv`](30-regole-sette-e-mezzo.csv) | Regole di Sette e mezzo | 46 |
-| [`30-regole-solitario.csv`](30-regole-solitario.csv) | Regole di Solitario | 39 |
+| [`30-regole-solitario.csv`](30-regole-solitario.csv) | Regole di Solitario | 38 |
 | [`30-regole-tombola.csv`](30-regole-tombola.csv) | Regole di Tombola | 46 |
 | [`30-regole-traversone.csv`](30-regole-traversone.csv) | Regole di Traversone | 47 |
 | [`30-regole-trentuno.csv`](30-regole-trentuno.csv) | Regole di Trentuno | 49 |
@@ -178,4 +178,4 @@ applicati restano al loro posto.
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 77 |
 | [`95-altro.csv`](95-altro.csv) | Altro | 1 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 7837 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 7835 |

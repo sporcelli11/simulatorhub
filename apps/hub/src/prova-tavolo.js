@@ -60,7 +60,7 @@ export async function creaTavoloProva({ games, gioco, posti = 2, opzioni = {}, s
     /** Un messaggio del telefono (una mossa). → { ok, msg? } */
     async manda(msg){
       const r = await handle(table, att, msg, ctx());
-      return r.ok ? { ok: true } : { ok: false, msg: r.error?.msg || 'Ora non si può.' };
+      return r.ok ? { ok: true } : { ok: false, msg: r.error?.msg || 'Non puoi farlo in questo momento.' };
     },
     /** Una mossa di un computer o del tavolo (l'estrazione da sola: Tombola, Cavadduzzu, Mercante in fiera), se ce n'è
      *  una da fare. Nel giro di prova il computer non gioca mai al posto di chi prova (niente attesa lunga). → true se

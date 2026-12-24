@@ -1,10 +1,10 @@
 ﻿id,dove,tipo,testo,nuovo,note
-30-regole-cucu#09efc117,Regole · Cucù,regola da ricordare,Il re blocca lo scambio e il cavallo lo fa saltare: tutti e due stanno scoperti.,,
+30-regole-cucu#fbc5bab8,Regole · Cucù,regola da ricordare,Il re blocca lo scambio e il cavallo lo fa saltare: entrambi si tengono scoperti.,,
 30-regole-cucu#d6dc59e3,Regole · Cucù,riga dell’esempio,Ha un re: lo scambio non si fa.,,"una riga sola, al massimo 12 parole"
 30-regole-cucu#b44892b7,Regole · Cucù,nome nell’esempio,Tu,,compare 2 volte
 30-regole-cucu#6919f76f,Regole · Cucù,nome nell’esempio,Chi viene dopo,,
 30-regole-cucu#0ce8b9a2,Regole · Cucù,etichetta nell’esempio,Cucù!,,
-30-regole-cucu#3dbb4601,Regole · Cucù,passo con l’icona,Ognuno ha una carta e 3 vite. Re e cavallo stanno scoperti.,,"passo in vista: una riga, al massimo 13 parole"
+30-regole-cucu#96e07c10,Regole · Cucù,passo con l’icona,Ognuno ha una carta e 3 vite. Il re e il cavallo si tengono scoperti.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-cucu#6b9d3bf3,Regole · Cucù,passo con l’icona,A turno ognuno tiene la carta o la scambia con chi viene dopo.,,"passo in vista: una riga, al massimo 13 parole"
 30-regole-cucu#48f88eeb,Regole · Cucù,passo con l’icona,"Il mazziere, per ultimo, può cambiarla con una del mazzo.",,"passo in vista: una riga, al massimo 13 parole"
 30-regole-cucu#962aecd3,Regole · Cucù,passo con l’icona,Si scoprono le carte: chi ha la più bassa perde una vita.,,"passo in vista: una riga, al massimo 13 parole"
@@ -14,21 +14,21 @@
 30-regole-cucu#48d9e8ae,Regole · Cucù,voce della tabellina,La più alta,,poche parole: sta sotto un disegno piccolo
 30-regole-cucu#b1999579,Regole · Cucù,regola,Il seme non conta.,,regola: circa 20 parole al massimo
 30-regole-cucu#c4b6074d,Regole · Cucù,regola,"Ognuno riceve una carta coperta; il re e il cavallo si girano subito. Il re è la più alta e l’asso la più bassa. Il seme non conta.",,regola: circa 20 parole al massimo
-30-regole-cucu#4bde1bac,Regole · Cucù,regola,"Ognuno tiene la carta o la scambia con chi viene dopo. Il re blocca lo scambio («cucù!»); il cavallo lo fa passare al giocatore dopo. Il mazziere, per ultimo, può cambiarla con una del mazzo.",,regola: circa 20 parole al massimo
+30-regole-cucu#1e827706,Regole · Cucù,regola,"Ognuno tiene la carta o la scambia con chi viene dopo. Il re blocca lo scambio («cucù!»); il cavallo lo fa passare al giocatore successivo. Il mazziere, per ultimo, può cambiarla con una del mazzo.",,regola: circa 20 parole al massimo
 30-regole-cucu#f1aab481,Regole · Cucù,regola,Si scoprono le carte: chi ha la più bassa perde una vita. Chi resta senza vite esce. Vince l’ultimo rimasto.,,regola: circa 20 parole al massimo
 30-regole-cucu#d884b8cc,Regole · Cucù,titolo di regola,Preparazione,,titolo: da 1 a 3 parole
-30-regole-cucu#455acbf4,Regole · Cucù,regola,"Si gioca da 3 a 20, con il mazzo da 40 carte.",,regola: circa 20 parole al massimo
+30-regole-cucu#00ff154d,Regole · Cucù,regola,"Possono giocare da 3 a 20 persone, con il mazzo da 40 carte.",,regola: circa 20 parole al massimo
 30-regole-cucu#6cddb6f1,Regole · Cucù,regola,Ognuno ha 3 vite e riceve una carta coperta.,,regola: circa 20 parole al massimo
 30-regole-cucu#cfff5a54,Regole · Cucù,titolo di regola,Il turno,,titolo: da 1 a 3 parole
 30-regole-cucu#92f24158,Regole · Cucù,regola,"Ognuno tiene la sua carta, oppure la scambia con quella di chi viene dopo.",,regola: circa 20 parole al massimo
-30-regole-cucu#35bcc607,Regole · Cucù,regola,Di solito il re e il cavallo stanno scoperti dall’inizio della mano: tutti sanno chi li ha.,,regola: circa 20 parole al massimo
+30-regole-cucu#190a4c13,Regole · Cucù,regola,Di solito il re e il cavallo si tengono scoperti dall’inizio della mano: tutti sanno chi li ha.,,regola: circa 20 parole al massimo
 30-regole-cucu#81d5fa57,Regole · Cucù,regola,"Se chi viene dopo ha un re, dice «cucù!» e non scambia.",,regola: circa 20 parole al massimo
-30-regole-cucu#c6efe2a4,Regole · Cucù,regola,"Di solito il cavallo fa saltare lo scambio: si scambia con il giocatore dopo. Se il cavallo ce l’ha il mazziere, si prende una carta dal mazzo.",,regola: circa 20 parole al massimo
+30-regole-cucu#0745821a,Regole · Cucù,regola,"Di solito il cavallo fa saltare lo scambio: si scambia con il giocatore successivo. Se il cavallo è del mazziere, si prende una carta dal mazzo.",,regola: circa 20 parole al massimo
 30-regole-cucu#13365d18,Regole · Cucù,regola,"Il mazziere gioca per ultimo: tiene la sua carta o ne prende una dal mazzo. Se dal mazzo esce un re, tiene la sua.",,regola: circa 20 parole al massimo
 30-regole-cucu#524e0155,Regole · Cucù,titolo di regola,Vite e fine,,titolo: da 1 a 3 parole
 30-regole-cucu#37796957,Regole · Cucù,regola,Alla fine si scoprono tutte le carte.,,regola: circa 20 parole al massimo
 30-regole-cucu#1fbb5dbc,Regole · Cucù,regola,"Chi ha la carta più bassa perde una vita. Se sono più d’uno, la perdono tutti.",,regola: circa 20 parole al massimo
-30-regole-cucu#b7a7e332,Regole · Cucù,regola,"Se tutti quelli rimasti stanno per perdere l’ultima vita insieme, la mano si rigioca.",,regola: circa 20 parole al massimo
+30-regole-cucu#f5dceb36,Regole · Cucù,regola,"Se tutti i giocatori rimasti stanno per perdere insieme l’ultima vita, si rigioca la mano.",,regola: circa 20 parole al massimo
 30-regole-cucu#6a493b35,Regole · Cucù,regola,Le vite sono segnalini senza valore.,,regola: circa 20 parole al massimo
 30-regole-cucu#1e0c5f15,Regole · Cucù,regola,"Anna e Bruno hanno un 2, tu un fante: Anna e Bruno perdono una vita tutti e due.",,regola: circa 20 parole al massimo
 30-regole-cucu#0dc3c11c,Regole · Cucù,nome nell’esempio,Anna,,
@@ -36,7 +36,7 @@
 30-regole-cucu#e83b668b,Regole · Cucù,titolo di regola,Il Morto,,titolo: da 1 a 3 parole
 30-regole-cucu#84994978,Regole · Cucù,regola,È il modo di giocare di Bari. Il re e il cavallo si mostrano solo quando qualcuno chiede lo scambio.,,regola: circa 20 parole al massimo
 30-regole-cucu#14a28e6d,Regole · Cucù,regola,"Chi è fuori è un morto, e prova a far parlare chi è ancora in gioco. Chi gli risponde gli cede una vita.",,regola: circa 20 parole al massimo
-30-regole-cucu#dd3ba590,Regole · Cucù,regola,Il morto tocca «Mi ha parlato!» e sceglie chi. Lo può fare una volta per mano.,,regola: circa 20 parole al massimo
+30-regole-cucu#f4dd6bda,Regole · Cucù,regola,Il morto tocca «Mi ha parlato!» e indica chi è stato. Può farlo una volta per mano.,,regola: circa 20 parole al massimo
 30-regole-cucu#68fbbf54,Regole · Cucù,regola,"Chi è accusato dice se è vero. Se dice di no, o se passano 10 secondi, decide il mazziere.",,regola: circa 20 parole al massimo
 30-regole-cucu#4a562828,Regole · Cucù,regola,"Il mazziere non si può accusare. Se non decide entro 15 secondi, decide chi ospita il tavolo.",,regola: circa 20 parole al massimo
 30-regole-cucu#a87224f4,Regole · Cucù,regola,Chi cede l’ultima vita cede anche la carta: il morto continua la mano al suo posto.,,regola: circa 20 parole al massimo
@@ -47,9 +47,9 @@
 30-regole-cucu#842a3862,Regole · Cucù,regola,Il pronostico è un’idea nostra: non fa vincere e non fa perdere vite.,,regola: circa 20 parole al massimo
 30-regole-cucu#7665219c,Regole · Cucù,regola,"Dalla più bassa: asso, 2, 3, 4, 5, 6, 7, fante, cavallo, re. Il seme non conta.",,regola: circa 20 parole al massimo
 30-regole-cucu#404b90de,Regole · Cucù,parola del gioco,Cucù,,compare 2 volte
-30-regole-cucu#48fccbac,Regole · Cucù,parola del gioco,quello che dice chi ha il re: lo scambio non si fa.,,
+30-regole-cucu#ba1e12f9,Regole · Cucù,parola del gioco,la parola che dice chi ha il re per rifiutare lo scambio.,,
 30-regole-cucu#42bfcf34,Regole · Cucù,parola del gioco,Cavallo,,
-30-regole-cucu#5f2abf93,Regole · Cucù,parola del gioco,fa saltare lo scambio: si scambia con il giocatore dopo.,,
+30-regole-cucu#ddc56577,Regole · Cucù,parola del gioco,fa saltare lo scambio: si scambia con il giocatore successivo.,,
 30-regole-cucu#4ac9ef7f,Regole · Cucù,parola del gioco,Mazziere,,
 30-regole-cucu#4d01ec50,Regole · Cucù,parola del gioco,chi dà le carte e gioca per ultimo.,,
 30-regole-cucu#125cd7c8,Regole · Cucù,parola del gioco,Morto,,

@@ -1,6 +1,6 @@
 ﻿id,dove,tipo,testo,nuovo,note
-10-gioco-ramino#3ac5baba,Ramino · regole del motore,frase,Lo scarto si prende solo se lo usi subito.,,
-10-gioco-ramino#1caa8283,Ramino · regole del motore,frase,Lo scarto si prende solo se apri subito con quello.,,
+10-gioco-ramino#65dff7e6,Ramino · regole del motore,frase,Puoi prendere lo scarto solo se lo usi subito.,,
+10-gioco-ramino#5064e78d,Ramino · regole del motore,frase,Puoi prendere lo scarto solo se lo usi subito per aprire.,,
 10-gioco-ramino#2cae4b0d,Ramino · regole del motore,frase,Devi usare subito il jolly: calalo o attaccalo.,,
 10-gioco-ramino#a453111a,Ramino · regole del motore,frase,Devi usare subito la carta del pozzo: calala o attaccala.,,
 10-gioco-ramino#d7520355,Ramino · regole del motore,frase,Per aprire servono {1} punti.,,Lascia {1}: il programma ci mette un valore. {1} = s.options.apertura
@@ -33,7 +33,7 @@
 10-gioco-ramino#b6fa6c42,Ramino · scelte prima del via,opzione (scelta),Servono 2 carte,,
 10-gioco-ramino#c8a42c53,Ramino · scelte prima del via,opzione (scelta),Basta 1 carta,,
 10-gioco-ramino#97f3216e,Ramino · scelte prima del via,opzione (spiegazione),In un tris di 3 carte con il jolly: con «Servono 2 carte» metti le due carte che mancano e prendi il jolly. Con «Basta 1 carta» ne metti una sola.,,
-10-gioco-ramino#b6c31ca4,Ramino · scelte prima del via,opzione (domanda),Chi arriva al limite?,,domanda breve
+10-gioco-ramino#21c678c3,Ramino · scelte prima del via,opzione (domanda),Che cosa succede a chi arriva al limite?,,domanda breve
 10-gioco-ramino#d011d56d,Ramino · scelte prima del via,opzione (scelta),Esce,,
 10-gioco-ramino#c2c50293,Ramino · scelte prima del via,opzione (scelta),Rientra,,
 10-gioco-ramino#2ee1b80d,Ramino · scelte prima del via,opzione (scelta),Finisce la partita,,
@@ -44,7 +44,7 @@
 10-gioco-ramino#cf379880,Ramino · scelte prima del via,opzione (spiegazione),"Si gioca con due mazzi francesi e 4 jolly, oppure con un jolly solo per mazzo.",,
 10-gioco-ramino#c1c2b9f9,Ramino · regole del motore,errore,La partita è finita.,,
 10-gioco-ramino#a4018cde,Ramino · regole del motore,errore,Non è il tuo turno.,,
-10-gioco-ramino#52129e22,Ramino · regole del motore,errore,Questa mossa ora non si può fare.,,
+10-gioco-ramino#69ad6127,Ramino · regole del motore,errore,Non puoi fare questa mossa in questo momento.,,
 10-gioco-ramino#aa69f163,Ramino · regole del motore,errore,Questa mossa non esiste nel Ramino.,,
 10-gioco-ramino#ec338a2d,Ramino · partita,frase,Ramino!,,
 10-gioco-ramino#67d20ed0,Ramino · partita,etichetta,ha fatto ramino{1},,Lascia {1}: il programma ci mette un valore. {1} = s.doppio ? ': punti doppi' : ''

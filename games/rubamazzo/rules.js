@@ -114,15 +114,15 @@ export default {
   players: { min: 2, max: 4 },
   options: {
     prendeTutte: { default: false, values: [false, true], advanced: true,
-      label: 'Più carte uguali in tavola?', names: { false: 'Se ne prende una', true: 'Si prendono tutte' },
+      label: 'Che cosa si fa se in tavola ci sono più carte uguali?', names: { false: 'Se ne prende una', true: 'Si prendono tutte' },
       help: 'Se in tavola ci sono due cinque e giochi un cinque, ne prendi uno solo oppure tutti e due.' },
     // decisione dell'utente G13: «No, solo carte uguali» di base (le fonti più sicure, non le più numerose)
     somma: { default: false, values: [false, true], advanced: false,
-      label: 'Si prende per somma?', names: { false: 'No, solo carte uguali', true: 'Sì, come a Scopa' },
-      help: 'Sì: puoi prendere anche più carte che insieme fanno il numero della tua, come a Scopa. Se in tavola c’è una carta uguale, prendi quella. Per rubare un mazzetto serve invece una carta uguale a quella in cima.' },
+      label: 'Si può prendere la somma?', names: { false: 'No, solo carte uguali', true: 'Sì, come nella Scopa' },
+      help: 'Con «Sì» puoi prendere anche più carte che sommate fanno il numero della tua, come nella Scopa. Se in tavola c’è una carta uguale, prendi quella. Per rubare un mazzetto serve invece una carta uguale a quella in cima.' },
     obbligo: { default: 'chi', values: ['chi', 'carta'], advanced: true,
       label: 'Chi deve prendere?', names: { chi: 'Chi può prendere', carta: 'Solo la carta giocata' },
-      help: 'Con «Chi può prendere», se hai una carta che prende dalla tavola devi fare una presa. Con «Solo la carta giocata» giochi la carta che vuoi, ma se quella può prendere deve prendere.' },
+      help: 'Con «Chi può prendere», se hai una carta con cui puoi prendere dalla tavola, devi fare una presa. Con «Solo la carta giocata» giochi la carta che vuoi ma, se con quella puoi prendere, devi farlo.' },
   },
 
   setup({ seats, options, rng }){

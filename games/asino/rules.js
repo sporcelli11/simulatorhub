@@ -125,11 +125,11 @@ const asinoDi = (s) => (s.phase === 'gioco' ? -1 : s.hands.findIndex((h) => h.le
 function votaPenitenza(state, seat, action){
   const s = structuredClone(state), p = s.penitenza;
   if (action?.type === 'tempo' && seat === s.safe[0]){ decidi(s); return s; }
-  if (!s.safe.includes(seat)) throw new RuleError('La penitenza la scelgono i salvi.', 'turno');
+  if (!s.safe.includes(seat)) throw new RuleError('La penitenza la sceglie chi si è salvato.', 'turno');
   if (p.voti[seat] != null) throw new RuleError('Hai già scelto.');
   if (action?.type === 'astieni') p.voti[seat] = -1;
   else if (action?.type === 'vota' && Number.isInteger(action.k) && action.k >= 0 && action.k < p.scelte.length) p.voti[seat] = action.k;
-  else throw new RuleError('Questa penitenza non c’è.');
+  else throw new RuleError('Questa penitenza non è tra quelle proposte.');
   if (s.safe.every((x) => p.voti[x] != null)) decidi(s);
   return s;
 }
@@ -145,8 +145,8 @@ export default {
       names: { [CARTA.caso]: 'Una a caso', [CARTA.vecia]: 'Fante di spade', [CARTA.gatto]: 'Tre di bastoni', [CARTA.ciuccio]: 'Un cavallo' },
       help: 'Con «Una a caso» nessuno sa qual è l’asino. Il fante di spade è la «vecia» del Veneto, il tre di bastoni è il «gatto mammone», il cavallo è il «ciuccio».' },
     penitenza: { default: false, values: [false, true], advanced: false,
-      label: 'La penitenza', names: { false: 'No', true: 'La scelgono i salvi' },
-      help: 'Con «La scelgono i salvi», a fine partita chi si è salvato vota una di tre penitenze per l’asino.' },
+      label: 'La penitenza', names: { false: 'No', true: 'La sceglie chi si è salvato' },
+      help: 'Con «La sceglie chi si è salvato», a fine partita chi si è salvato vota una penitenza per l’asino, scegliendola fra tre.' },
   },
 
   setup({ seats, options, rng }){

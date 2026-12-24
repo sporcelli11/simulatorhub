@@ -78,7 +78,7 @@ export function esito(st){
   if (!s) return null;
   const poi = [];
   let chi, perche = '';
-  if (s.replay){ chi = 'Pari all’ultima vita'; perche = 'Si rigioca la mano'; }
+  if (s.replay){ chi = 'Parità all’ultima vita'; perche = 'Si rigioca la mano'; }
   else if (s.motivo === 'trentuno'){
     chi = `Trentuno di ${names(st, s.chi)}`;
     if (s.knocker != null && !s.chi.includes(s.knocker) && !s.delta[s.knocker]) perche = 'Chi ha bussato è al riparo';
@@ -86,8 +86,8 @@ export function esito(st){
     chi = `${s.losers.length > 1 ? 'Perdono' : 'Perde'} ${names(st, s.losers)}`;
     const bassi = v.order.filter((p) => s.scores[p] === s.low);
     if (s.knocker != null && s.delta[s.knocker] === -2) perche = 'Chi ha bussato perde due vite';
-    else if (bassi.length > 1 && bassi.includes(s.knocker)) perche = s.losers.includes(s.knocker) ? 'Pari: perde chi ha bussato' : 'Pari: chi ha bussato è salvo';
-    else if (bassi.length > 1) perche = 'Pari: perdono insieme';
+    else if (bassi.length > 1 && bassi.includes(s.knocker)) perche = s.losers.includes(s.knocker) ? 'Parità: perde chi ha bussato' : 'Parità: chi ha bussato è salvo';
+    else if (bassi.length > 1) perche = 'Parità: perdono insieme';
   }
   if (s.winners?.length) poi.push(`Vince ${names(st, s.winners)}`);
   else if (s.out.length) poi.push(`${s.out.length === 1 ? 'Esce' : 'Escono'} ${names(st, s.out)}`);
@@ -254,11 +254,11 @@ function tavola(sel){
 function numeri(st, sel){
   const r = st.view.rientro;
   if (!r || st.view.phase === 'scoperta' || st.view.phase === 'over') return '';
-  if (r.mio != null) return `<div class="tr-rientro"><span class="tr-biglietto tr-aperto" aria-hidden="true">${r.mio}</span><p>Hai scelto ${r.mio}. Se il più basso fa ${r.mio} punti, rientri con una vita.</p></div>`;
-  if (r.chiuso) return '<p class="tr-rientro">Giocano solo in 2: non si rientra più.</p>';
+  if (r.mio != null) return `<div class="tr-rientro"><span class="tr-biglietto tr-aperto" aria-hidden="true">${r.mio}</span><p>Hai scelto ${r.mio}. Se il punteggio più basso è ${r.mio}, rientri con una vita.</p></div>`;
+  if (r.chiuso) return '<p class="tr-rientro">Sono rimasti in 2: non si rientra più.</p>';
   if (!mossa(st, 'numero')) return '<p class="tr-rientro">Hanno già bussato. Scegli il numero nella prossima mano.</p>';
   const tutti = Array.from({ length: RIENTRO.a - RIENTRO.da + 1 }, (_, k) => RIENTRO.da + k);
-  return `<div class="tr-numeri" role="group" aria-label="Quanti punti farà il più basso?">${tutti.map((n) => `<button class="tr-numero" type="button" data-act="numero:${n}" aria-pressed="${sel?.numero === n}">${n}</button>`).join('')}</div>`;
+  return `<div class="tr-numeri" role="group" aria-label="Quale sarà il punteggio più basso?">${tutti.map((n) => `<button class="tr-numero" type="button" data-act="numero:${n}" aria-pressed="${sel?.numero === n}">${n}</button>`).join('')}</div>`;
 }
 
 /** Com'è andata per te, grande: vale per tutti la stessa frase. */
@@ -370,7 +370,7 @@ export default {
     const fraPoco = s && !s.winners && !avanti ? ` <small>${TRA_POCO}</small>` : '';
     if (!p.in){
       const n = sel?.numero, scegli = mossa(st, 'numero');
-      const testo = s?.rientra?.chi === seat ? 'Rientri con una vita!' : scegli ? 'Quanti punti farà il più basso?' : 'Sei fuori';
+      const testo = s?.rientra?.chi === seat ? 'Rientri con una vita!' : scegli ? 'Quale sarà il punteggio più basso?' : 'Sei fuori';
       return `${momento(`${testo}${fraPoco}`, { turno: !!avanti || !!scegli, nastro: false })}${numeri(st, sel)}${azioni(scegli ? [`<button class="btn" type="button" data-act="scelgo"${n ? '' : ' disabled'}>${n ? `Scelgo ${n}` : 'Scegli un numero'}</button>`] : btnAvanti)}`;
     }
     const mio = v.turn === seat, mano = v.mano || [], devoScartare = mio && v.phase === 'scarta';

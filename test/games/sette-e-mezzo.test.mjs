@@ -680,13 +680,13 @@ const testaSm = (html) => html.slice(html.indexOf('class="sm-info"'), html.index
 test('sette e mezzo regia: il momento dice che cosa si fa; quando gioca il banco, «Tocca al banco» e sotto chi lo tiene', () => {
   let s = rigged({ fixed: true, hidden: ['B5', 'C2', 'S6'], stock: ['S3', 'B7'] });
   const st = (x, seat = null) => stFor(matchOf(x), seat);
-  assert.match(ui.moment(st(s)), /^<span class="chi-fa">[^]*<span class="chi-fa-testo">Tocca a Pino<\/span><\/span> <small>carta o sta<\/small>$/);
-  assert.equal(ui.moment(st(s, 1)), 'Tocca a te <small>carta o sta</small>');
+  assert.match(ui.moment(st(s)), /^<span class="chi-fa">[^]*<span class="chi-fa-testo">Tocca a Pino<\/span><\/span> <small>chiede carta o sta<\/small>$/);
+  assert.equal(ui.moment(st(s, 1)), 'Tocca a te <small>chiede carta o sta</small>');
   s = run(s, [[1, 'sto'], [2, 'sto']]);
   assert.equal(s.phase, 'banco');
   // la pedina del banco con l'anello del turno, come tocca(): la TV non ne aggiunge un'altra
   assert.match(ui.moment(st(s)), /^<span class="chi-fa"><span class="pedina avatar g\d turno" aria-hidden="true">[^<]+<\/span><span class="chi-fa-testo">Tocca al banco<\/span><\/span> <small>Ada<\/small>$/);
-  assert.equal(ui.moment(st(s, 0)), 'Tocca a te <small>carta o sta</small>', 'sul telefono del banco');
+  assert.equal(ui.moment(st(s, 0)), 'Tocca a te <small>chiede carta o sta</small>', 'sul telefono del banco');
   // il nome sotto è protetto
   const t = run(rigged({ fixed: true, hidden: ['C2', 'B5', 'S6'], stock: [] }), [[1, 'sto'], [2, 'sto']]);
   const banco2 = { ...st(t), view: { ...st(t).view, banco: 2, turn: 2 } };

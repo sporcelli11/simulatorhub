@@ -3,8 +3,8 @@
 10-gioco-solitario#abf0c110,Solitario · scelte prima del via,opzione (domanda),Quante carte giri dal tallone?,,domanda breve
 10-gioco-solitario#83c75a9e,Solitario · scelte prima del via,opzione (scelta),Una carta,,
 10-gioco-solitario#65a3da4a,Solitario · scelte prima del via,opzione (scelta),Tre carte,,
-10-gioco-solitario#3386fec9,Solitario · scelte prima del via,opzione (spiegazione),"Se ne giri tre, giochi solo quella sopra: è più difficile.",,
-10-gioco-solitario#bf576213,Solitario · scelte prima del via,opzione (domanda),Quante volte passi il tallone?,,domanda breve
+10-gioco-solitario#f5c7c2fc,Solitario · scelte prima del via,opzione (spiegazione),"Se ne giri tre, giochi solo quella in cima: è più difficile.",,
+10-gioco-solitario#47d21668,Solitario · scelte prima del via,opzione (domanda),Quante volte puoi scorrere il tallone?,,domanda breve
 10-gioco-solitario#a2100bdf,Solitario · scelte prima del via,opzione (scelta),Quante vuoi,,
 10-gioco-solitario#825079f8,Solitario · scelte prima del via,opzione (scelta),Tre volte,,
 10-gioco-solitario#7b975b53,Solitario · scelte prima del via,opzione (spiegazione),"Quando il tallone finisce, rigiri il pozzo e ricominci. Con «Tre volte», dopo il terzo passaggio non lo rigiri più.",,
@@ -15,7 +15,7 @@
 10-gioco-solitario#e75d6727,Solitario · regole del motore,errore,Mossa non valida.,,compare 2 volte
 10-gioco-solitario#2397c4c5,Solitario · regole del motore,errore,Da lì non puoi prendere queste carte.,,
 10-gioco-solitario#45677317,Solitario · regole del motore,errore,"Questa carta non va sulla base: si sale dall’asso al re, seme per seme.",,
-10-gioco-solitario#4987f8da,Solitario · regole del motore,errore,Qui non va: si scende di uno alternando rosso e nero.,,
+10-gioco-solitario#d2e85998,Solitario · regole del motore,errore,Questa carta non può andare qui: si scende di uno alternando rosso e nero.,,
 10-gioco-solitario#4a3e8f07,Solitario · regole del motore,errore,In una colonna vuota va solo un re.,,
 10-gioco-solitario#2a4b00ea,Solitario · partita,domanda,chiudi?,,
 10-gioco-solitario#686fabed,Solitario · partita,etichetta,1 carta,,
@@ -40,14 +40,14 @@
 10-gioco-solitario#84451ec8,Solitario · partita,etichetta,sulle basi,,compare 2 volte
 10-gioco-solitario#cfd0ff60,Solitario · partita,etichetta,Passaggio {1} di {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = v.passaggio · {2} = v.passaggi | compare 2 volte"
 10-gioco-solitario#31f48ced,Solitario · partita,etichetta,passaggio,,compare 2 volte
-10-gioco-solitario#09fa5308,Solitario · partita,domanda,Chiudi la partita senza finirla?,,
-10-gioco-solitario#08ccecb3,Solitario · partita,pulsante,Continua,,pulsante: al massimo 2 parole
+10-gioco-solitario#b0236069,Solitario · partita,domanda,Vuoi chiudere la partita senza finirla?,,
+10-gioco-solitario#2d3e09d8,Solitario · partita,pulsante,Continua a giocare,,pulsante: al massimo 2 parole
 10-gioco-solitario#a3be8a9a,Solitario · partita,pulsante,Chiudi,,pulsante: al massimo 2 parole
-10-gioco-solitario#9bf9f675,Solitario · partita,etichetta,Tocca dove va,,
+10-gioco-solitario#c0d4acdb,Solitario · partita,frase,Tocca la pila di arrivo,,
 10-gioco-solitario#475fbfbf,Solitario · partita,etichetta,Tocca a te,,
 10-gioco-solitario#06c2857d,Solitario · partita,pulsante,Chiudi la partita,,pulsante: al massimo 2 parole
 10-gioco-solitario#56e0ded4,Solitario · partita,titolo,Solitario riuscito,,titolo: al massimo 3 parole
-10-gioco-solitario#44952bf1,Solitario · partita,titolo,Non è riuscito,,titolo: al massimo 3 parole
+10-gioco-solitario#6bef83b1,Solitario · partita,titolo,Solitario non riuscito,,titolo: al massimo 3 parole
 10-gioco-solitario#f9494306,Solitario · partita,frase,Hai chiuso la partita,,
 10-gioco-solitario#6192681f,Solitario · partita,frase,{1} ha chiuso la partita,,"Lascia {1}: il programma ci mette un valore. {1} = esc(nomeDi(st, 0))"
 10-gioco-solitario#1d8c6ade,Solitario · partita,frase,Non ci sono più mosse,,

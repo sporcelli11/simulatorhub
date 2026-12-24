@@ -99,7 +99,7 @@ export function scritta(st){
   if (NEL[l.effetto]){
     if (l.scambio?.libero) return di(l.effetto, `Riparte ${nomeDi(st, l.scambio.seat)}!`, `${chi} resta ${NEL[l.effetto]}`);
     const n = v.fermi[l.seat];
-    return di(l.effetto, l.effetto === 'pozzo' ? 'Nel pozzo!' : 'In prigione!', n > 0 ? `${chi} salta ${n > 1 ? `${n} turni` : 'un turno'}` : `${chi} aspetta un altro`);
+    return di(l.effetto, l.effetto === 'pozzo' ? 'Nel pozzo!' : 'In prigione!', n > 0 ? `${chi} salta ${n > 1 ? `${n} turni` : 'un turno'}` : `${chi} aspetta un altro giocatore`);
   }
   if (l.scambio) return di('scambio', 'Scambio!', `${nomeDi(st, l.scambio.seat)} ${l.scambio.a ? `va alla ${l.scambio.a}` : 'torna al via'}`);
   if (l.effetto === 'locanda') return di('locanda', 'Locanda', `${chi} salta un turno`);
@@ -182,10 +182,10 @@ export function notizie(st){
     const out = [], n = v.fermi[me], chi = [...new Set(arrivano.map((x) => x.seat))].sort((a, b) => (b === turno) - (a === turno));
     if (n > 0) out.push({ tipo: casa, html: n > 1 ? `Salti ancora <b>${n}</b> turni` : 'Salti <b>un turno</b>, poi riparti' });
     if (casa !== 'locanda') for (const s of chi.slice(0, 2 - out.length)) out.push({ tipo: 'scambio', html: `Ti libera ${esc(nomeDi(st, s))} con ${somme(di(s))}` });
-    return out.length ? out : [{ tipo: casa, html: `Riparti quando un altro arriva alla <b>${pos[me]}</b>` }];
+    return out.length ? out : [{ tipo: casa, html: `Riparti quando un altro giocatore arriva alla <b>${pos[me]}</b>` }];
   }
   const out = [], loro = turno !== me && turno != null ? di(turno) : [];
-  if (loro.length) out.push({ tipo: 'scambio', html: `Se ${esc(nomeDi(st, turno))} fa ${somme(loro)} ti prende il posto: ${pos[turno] ? `vai alla ${pos[turno]}` : 'torni al via'}` });
+  if (loro.length) out.push({ tipo: 'scambio', html: `Se ${esc(nomeDi(st, turno))} fa ${somme(loro)}, ti prende il posto: ${pos[turno] ? `vai alla ${pos[turno]}` : 'torni al via'}` });
   const bene = buone(miei);
   for (const x of [bene[0], cattiva(miei), bene[1]]) if (x && out.length < 2) out.push(x);
   return out;
@@ -199,7 +199,7 @@ function stradaDavanti(st){
   const dove = (seat) => (v.pos[seat] === 0 && seat !== me ? null : f.caselle[v.pos[seat] - f.prima]?.ped || null);
   const righe = notizie(st);
   return `<div class="oc-notizie" aria-live="polite">${righe.map((r) => `<p class="oc-notizia"><svg viewBox="-60 -60 120 120" aria-hidden="true">${r.tipo === 'dadi' ? DISEGNI.dadi26 : DISEGNI[r.tipo]}</svg><span>${r.html}</span></p>`).join('')}</div>
-    <svg class="oc-davanti" viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="La strada davanti a te, dalla ${f.prima || 'partenza'} alla ${f.caselle.at(-1).n}"><g data-k="oc-tratto-${f.nome}-${f.prima}">${trattoSVG(f)}<g class="oc-numeri" style="font-size:${f.num}px">${f.caselle.map((c) => numero(c, f)).join('')}</g></g>
+    <svg class="oc-davanti" viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="Il percorso davanti a te, dalla ${f.prima || 'partenza'} alla ${f.caselle.at(-1).n}"><g data-k="oc-tratto-${f.nome}-${f.prima}">${trattoSVG(f)}<g class="oc-numeri" style="font-size:${f.num}px">${f.caselle.map((c) => numero(c, f)).join('')}</g></g>
     <g>${pedine(st, f, dove)}</g></svg>`;
 }
 
@@ -269,7 +269,7 @@ export default {
       : `<div class="oc-tirati">${quadro(l ? dadi(l.dadi, { chiave: `oc-tiro-${l.n}`, tinta: colore(chiDi(st, l.seat).colore) }) : dadi([6, 5], { gira: 9 }))}</div>`;
     // chi non ha ancora mosso scopre che i dadi si lanciano; senza TV qui c'è anche la notizia più importante per te
     const mia = conTv ? '' : notizie(st)[0]?.html || '';
-    const riga = !puoi ? esc(inRiga(st)) || mia : v.pos[seat] ? mia || esc(inRiga(st)) : 'Toccali o lanciali in su con il dito';
+    const riga = !puoi ? esc(inRiga(st)) || mia : v.pos[seat] ? mia || esc(inRiga(st)) : 'Toccali, oppure fai scorrere il dito verso l’alto per lanciarli';
     const tasto = puoi ? `<button class="btn oc-lancia" type="button" data-act="lancia">${lancia}</button>` : '', testo = `<p class="oc-mano-fatto">${riga}</p>`;
     // senza TV il tabellone è qui: la mano si abbassa, con i dadi accanto al pulsante. Sul computer i dadi già tirati si
     // vedono nel laghetto, e nella mano non si ripetono

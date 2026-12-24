@@ -78,7 +78,7 @@ export const mazzettoHTML = (g) => (MAZZETTO[g.id] ? `<span class="mazzetto">${M
  *  distanza» è il link dell'invito. La scelta dell'ultima volta si ricorda per ogni gioco (desco.modo.gioco.<id>);
  *  le scelte di prima (tv, telefoni, distanza) valgono «Con gli amici». */
 export const MODI = [
-  { id: 'amici', icon: 'persone', nome: 'Con gli amici', nota: 'Qui o lontani' },
+  { id: 'amici', icon: 'persone', nome: 'Con gli amici', nota: 'Nella stessa stanza o a distanza' },
   { id: 'computer', icon: 'bot', nome: 'Contro il computer', nota: '' },
 ];
 export const modoDi = (id) => MODI.find((m) => m.id === id) || null;
@@ -100,7 +100,7 @@ function tile(g, apre = false, { h = 'span' } = {}){
   // il timbro (16 §2): su questo telefono l'hai già giocato (spunta) o vinto (coppa e quante volte)
   const mio = leggiCammino(ricordo), giocate = mio.giochi[g.id] || 0, vinte = mio.vinteGiochi?.[g.id] || 0;
   const timbro = giocate ? `<span class="timbro${vinte ? ' timbro-vinto' : ''}" aria-hidden="true">${vinte ? `${ICON.coppa}<b>${vinte}</b>` : ICON.spunta}</span>` : '';
-  const mioTesto = giocate ? `. ${vinte ? `Vinto ${vinte} ${vinte === 1 ? 'volta' : 'volte'}` : 'Già giocato'}` : '';
+  const mioTesto = giocate ? `. ${vinte ? `Hai vinto ${vinte} ${vinte === 1 ? 'volta' : 'volte'}` : 'Già giocato'}` : '';
   // l'etichetta messa dalla console (Nuovo, Consigliato, Di stagione)
   const etichetta = gioca && ETICHETTE[g.etichetta] ? `<span class="gioco-etichetta" data-etichetta="${g.etichetta}">${ETICHETTE[g.etichetta]}</span>` : '';
   // con chi: contro il computer si può anche da soli; Mercante, Mimi e Nomi, cose, città vogliono la compagnia
@@ -182,7 +182,7 @@ const fila = (id, titolo, list, href, link) => (list.length ? `<section class="s
 const pronti = (cat) => giochiDi(cat).filter((g) => g.stato === 'gioca');
 /** Chi apre un tavolo con gli amici entra con l'account (G26): si dice prima, non al momento di giocare. */
 export const notaAccount = () => (statoAccount() === 'accesi' && !schermoTV() && contoIo() === 'fuori');
-const notaPassi = () => (notaAccount() ? '<p class="nota passi-nota">Per aprire un tavolo con gli amici serve un account. Chi entra con il QR o con il link gioca senza.</p>' : '');
+const notaPassi = () => (notaAccount() ? '<p class="nota passi-nota">Per aprire un tavolo con gli amici serve un account. Chi entra con il QR o con il link gioca senza account.</p>' : '');
 /** «Come si gioca» in tre passi con le schermate vere (racconto.js), poi le due strade per chi vuole di più: la TV di casa
  *  (sulla-tv.js) e la guida. */
 const comeInizio = () => `<section class="come-inizio" aria-labelledby="come-t"><h2 class="vetrina-titolo" id="come-t">Come si gioca</h2>${passiVeri()}
@@ -197,7 +197,7 @@ const piede = () => `<footer class="piede-inizio"><nav aria-label="Altre pagine"
  *  che scende ai giochi di Natale; fuori dalle feste, per chi torna, il gioco che gioca di più), poi «Collega la TV» (la guida per la
  *  TV di casa) e «Ho un codice» per chi è invitato (sul computer il codice è nel menu a sinistra). */
 export const TITOLO_EROE = 'La TV diventa il tavolo da gioco';
-export const FRASE_EROE = 'Il telefono è il tuo controller. Ognuno gioca dal suo, in famiglia o con gli amici.';
+export const FRASE_EROE = 'Il telefono è il tuo controller. Ognuno gioca dal proprio, in famiglia o con gli amici.';
 function eroe(feste, mio, largo){
   // nelle feste il pulsante porta alla lista dei giochi di Natale (Sergio, 22/12); fuori, per chi torna, al suo gioco
   const primo = feste ? `<a class="bt gioca-home" href="#natale" data-salta="natale">${ICON.gioca}<span>Gioca ora</span></a>`
@@ -258,7 +258,7 @@ export function moduloCodice(etichetta, id = 'codice-campo'){
 /** «Scegli il gioco» (#/gioca, e #/giochi di prima): tutti i giochi pronti, con i filtri; nelle feste il Natale è il
  *  primo scaffale. Il tocco su un gioco apre «Con gli amici» o «Contro il computer» (main.js). */
 export const FILTRI = [['tutti', 'Tutti'], ['natale', 'Natale'], ['classici', 'Classici'], ['tavolo', 'Da tavolo'], ['due', 'In due'], ['tanti', 'In tanti'], ['soli', 'Da soli'], ['veloci', 'Veloci']];
-export const TITOLO_FILTRO = { tutti: 'Scegli il gioco', natale: 'Giochi di Natale', classici: 'Classici', tavolo: 'Da tavolo', due: 'Giochi in due', tanti: 'Giochi in tanti', soli: 'Giochi da soli', veloci: 'Giochi veloci' };
+export const TITOLO_FILTRO = { tutti: 'Scegli il gioco', natale: 'Giochi di Natale', classici: 'Classici', tavolo: 'Da tavolo', due: 'Da giocare in due', tanti: 'Da giocare in tanti', soli: 'Da giocare da soli', veloci: 'Giochi veloci' };
 /** Il gioco passa il filtro? (lo stesso conto di `filtra` in main.js, qui per la prima schermata) */
 export function passaFiltro(f, { cat, min, max, fine, solo }){
   return f === 'due' ? min <= 2 && max >= 2 : f === 'tanti' ? max >= 5 : f === 'veloci' ? (fine || 999) <= 25 : f === 'soli' ? solo : ['natale', 'classici', 'tavolo'].includes(f) ? cat === f : true;
@@ -317,7 +317,7 @@ function menuRegole(id){
 export const LIVELLI = [
   { id: 'facile', name: 'Facile', nota: 'Sbaglia spesso.' },
   { id: 'normale', name: 'Normale', nota: 'Gioca bene.' },
-  { id: 'bravo', name: 'Bravo', nota: 'Tiene a mente le carte già uscite.' },
+  { id: 'bravo', name: 'Esperto', nota: 'Ricorda le carte già uscite.' },
 ];
 /** Il livello dell'ultima volta contro il computer in questo gioco (desco.computer.<id>), «normale» la prima volta. */
 export function livelloComputer(id){
@@ -340,19 +340,19 @@ function menuMazzo(){
 /** «Come funziona»: la guida completa (guida.js), poi le altre domande e i collegamenti di servizio. */
 function menuCome(){
   const dom = [
-    ['Chi è il capotavola?', 'Chi apre il tavolo sceglie il gioco e le regole, dà il via e decide se giocare ancora. Se se ne va, il ruolo passa a chi è al tavolo da più tempo.'],
-    ['Ho un iPhone: posso usare la TV?', 'Sì. Con AirPlay mandi sulla TV lo schermo dell’iPhone. Gli altri giocano dai loro telefoni.'],
+    ['Chi è il capotavola?', 'Chi apre il tavolo sceglie il gioco e le regole, dà il via e decide se giocare ancora. Se lascia il tavolo, il ruolo passa a chi è seduto da più tempo.'],
+    ['Ho un iPhone: posso usare la TV?', 'Sì. Con AirPlay puoi mostrare sulla TV lo schermo dell’iPhone. Gli altri giocano dai loro telefoni.'],
     // vere nel codice (test/hub/muri.test.mjs): dopo 3 minuti senza mossa gioca il computer, una mossa sola
     // (table.js, TABLE_LIMITS.attesaMs) e il capotavola toglie solo i computer (via-bot)
     ['C’è un limite di tempo per ogni turno?', 'No, prenditi il tempo che ti serve. Nei giochi con il computer, però, dopo 3 minuti senza una mossa il computer gioca una volta al posto tuo, così gli altri non restano fermi.'],
-    ['Si gioca con il denaro?', 'No. Anche nei giochi con puntate si usano solo gettoni senza valore: non puoi comprarli né vincerli.'],
+    ['Si gioca con denaro vero?', 'No. Anche nei giochi con puntate si usano solo gettoni senza valore: non puoi comprarli né vincerli.'],
   ];
   const link = (href, ico, testo) => `<a class="voce-link" href="${href}" data-nav>${ICON[ico]}<span>${testo}</span></a>`;
   return `<div class="pagina come">${testa('Guida')}<main class="contenuto guida-corpo">
     ${guidaHTML({ nota: notaPassi() })}
     ${sezioneHTML('come-domande', 'Altre domande', `<div class="domande">${dom.map(([q, a], i) => apribile(`dom-${i}`, q, `<p>${a}</p>`)).join('')}</div>`)}
     ${sezioneHTML('come-altro', 'Altro', `<div class="voci-link">${link('#/sulla-tv', 'tv', 'Gioca sulla TV')}${link('#/cammino', 'medaglia', 'I tuoi progressi')}${link('#/mazzo', 'carte', 'Il tuo mazzo')}${link('#/gioca', 'regole', 'Tutti i giochi')}${statoAccount() === 'accesi' && !schermoTV() ? (typeof contoIo() === 'object' && contoIo() ? link('#/profilo', 'account', 'Profilo') : link('#/accedi', 'account', 'Accedi')) : ''}${link('#/testi/privacy', 'occhio', 'I tuoi dati in breve')}${voceEsterna(INFORMATIVA.completa, 'regole', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}${link('#/testi/termini', 'spunta', 'Termini')}${globalThis.DescoApp?.cercaAggiornamenti ? `<button class="voce-link" type="button" data-act="aggiornamenti">${ICON.cambia}<span>Cerca aggiornamenti</span></button>` : ''}<button class="voce-link" type="button" data-act="rivedi-aiuti">${ICON.aiuto}<span>Rivedi i suggerimenti</span></button>${voceSchermoInteroHTML('voce-link')}</div>
-      <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Alla prossima partita rivedi come si trascinano le carte e come si aprono i conti degli altri.</span></p>`)}
+      <p class="nota con-spunta" data-k="aiuti-ok" hidden>${ICON.spunta}<span>Fatto. Nella prossima partita rivedrai come si trascinano le carte e come si aprono i punteggi degli altri.</span></p>`)}
     <div class="azione-schermo"><a class="bt" href="#/gioca" data-nav>${ICON.gioca}<span>Inizia a giocare</span></a></div>
   </main></div>`;
 }

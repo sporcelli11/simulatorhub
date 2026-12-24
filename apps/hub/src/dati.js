@@ -107,7 +107,7 @@ export function pedinaHTML({ nome = '?', colore = 1, bot = false, capo = false, 
   const dentro = dentroPedina({ nome, bot, animale });
   return `<span class="${cls}"${chiId ? ` data-chi="${esc(chiId)}"` : ''} aria-hidden="true">${capo ? `<span class="corona" aria-hidden="true">${ICON.corona}</span>` : ''}${dentro}</span>`;
 }
-const LIVELLO = { facile: 'facile', normale: '', bravo: 'bravo' };
+const LIVELLO = { facile: 'facile', normale: '', bravo: 'esperto' };
 /** Le etichette scritte cominciano con la maiuscola, come gli stati (valutazione 13: «Capotavola», «Ospite»). */
 const maiuscola = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 /**
@@ -160,7 +160,7 @@ export const STATI = Object.freeze({
   annullata: { testo: 'Annullata', ico: 'chiudi', tono: 'spento' },
   'in-arrivo': { testo: 'In arrivo', ico: 'clessidra', tono: 'spento' },
   'da-giocare': { testo: 'Da giocare', ico: 'clessidra', tono: 'attenzione' },
-  pari: { testo: 'Pari', tono: 'spento' },
+  pari: { testo: 'Parità', tono: 'spento' },
   attesa: { testo: 'In attesa', ico: 'clessidra', tono: 'attenzione' },
   pieno: { testo: 'Pieno', tono: 'attenzione' },
   pronti: { testo: 'Pronti', ico: 'spunta', tono: 'ok' },

@@ -44,7 +44,7 @@ export function strisciaTV(r, st){
 }
 
 /** G14: il tondo delle reazioni rapide, in alto a destra (apre il foglio con facce e frasi pronte). */
-export const PULSANTE_REAZIONI = `<button class="tel-menu tel-reazioni" type="button" data-act="reazioni" aria-label="Manda una reazione" aria-haspopup="dialog">${ICON.reazione}</button>`;
+export const PULSANTE_REAZIONI = `<button class="tel-menu tel-reazioni" type="button" data-act="reazioni" aria-label="Invia una reazione" aria-haspopup="dialog">${ICON.reazione}</button>`;
 
 /** Pausa e Riprendi per il capotavola, nella barra: i numeri della Tombola escono da soli (table.js, «pausa»). */
 const pausaTondo = (fermo) => `<button class="tel-menu tel-pausa${fermo ? ' fermo' : ''}" type="button" data-act="voce-pausa" data-val="${fermo ? 'no' : 'si'}" aria-label="${fermo ? 'Riprendi i numeri' : 'Metti in pausa i numeri'}">${fermo ? ICON.gioca : ICON.pausa}</button>`;
@@ -76,9 +76,9 @@ export function serataHTML(st){
 
 export function finePiede(st){
   return st.me?.capo
-    ? `<button class="btn ancora-una" type="button" data-act="ancora">${ICON.gioca}Ancora una</button><button class="btn chiaro" type="button" data-act="cambia-gioco">${ICON.cambia}Cambia gioco</button>`
+    ? `<button class="btn ancora-una" type="button" data-act="ancora">${ICON.gioca}Un’altra partita</button><button class="btn chiaro" type="button" data-act="cambia-gioco">${ICON.cambia}Cambia gioco</button>`
     // G14: chi non decide chiede «Ancora una?» al tavolo (la frase pronta sulla TV); le regole sono nel menu «⋯»
-    : `${st.table?.reazioni !== false ? `<button class="btn ancora-una" type="button" data-act="reazione" data-r="ancora">${ICON.gioca}Ancora una?</button>` : ''}<button class="btn chiaro" type="button" data-act="esci">${ICON.esci}Esci</button>`;
+    : `${st.table?.reazioni !== false ? `<button class="btn ancora-una" type="button" data-act="reazione" data-r="ancora">${ICON.gioca}Un’altra partita?</button>` : ''}<button class="btn chiaro" type="button" data-act="esci">${ICON.esci}Esci</button>`;
 }
 
 /** Sotto il risultato, per chi non è il capotavola: chi decide se si gioca ancora. La corona vuol dire «chi decide»
@@ -87,7 +87,7 @@ export function finePiede(st){
 function decide(st, seduto){
   const c = capoChi(st);
   const chi = c ? `<span aria-hidden="true">Decide</span>${pedinaHTML({ nome: c.nome, colore: c.colore, animale: c.animale })}<span aria-hidden="true">${esc(c.nome)}</span>${soloVoce(`${c.nome} decide se continuare a giocare.`)}` : '<span>Decide il capotavola</span>';
-  return `<p class="tel-fine-nota">${seduto ? ICON.corona : ICON.clessidra}${seduto ? chi : '<span>Entri alla prossima mano.</span>'}</p>`;
+  return `<p class="tel-fine-nota">${seduto ? ICON.corona : ICON.clessidra}${seduto ? chi : '<span>Entrerai alla prossima mano.</span>'}</p>`;
 }
 
 /**

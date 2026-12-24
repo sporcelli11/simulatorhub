@@ -4,15 +4,15 @@
 10-gioco-cirulla#d826604d,Cirulla · scelte prima del via,opzione (scelta),51 punti,,
 10-gioco-cirulla#ec41f363,Cirulla · scelte prima del via,opzione (scelta),26 punti,,
 10-gioco-cirulla#991f8a68,Cirulla · scelte prima del via,opzione (scelta),101 punti,,
-10-gioco-cirulla#fdc3a77b,Cirulla · scelte prima del via,opzione (spiegazione),"Di solito si gioca fino a 51 punti. Con 26 la partita è corta, con 101 lunga.",,
-10-gioco-cirulla#23f311f3,Cirulla · scelte prima del via,opzione (domanda),Con la carta uguale in tavola?,,domanda breve
+10-gioco-cirulla#702cda63,Cirulla · scelte prima del via,opzione (spiegazione),"Di solito si gioca fino a 51 punti. Con 26 la partita è breve, con 101 è lunga.",,
+10-gioco-cirulla#17d28c33,Cirulla · scelte prima del via,opzione (domanda),Che cosa si fa se in tavola c’è la carta uguale?,,domanda breve
 10-gioco-cirulla#5d208be5,Cirulla · scelte prima del via,opzione (scelta),Si sceglie la presa,,
 10-gioco-cirulla#ac27594e,Cirulla · scelte prima del via,opzione (scelta),Si prende quella,,
 10-gioco-cirulla#a7446f4c,Cirulla · scelte prima del via,opzione (spiegazione),"Di solito chi gioca sceglie fra tutte le prese. Con «Si prende quella», se in tavola c’è una carta uguale non si prende una somma (la presa a 15 resta).",,
-10-gioco-cirulla#0ff69e53,Cirulla · scelte prima del via,opzione (domanda),Tre carte uguali e basse?,,domanda breve
+10-gioco-cirulla#8067d8dc,Cirulla · scelte prima del via,opzione (domanda),Quanto valgono tre carte uguali e basse?,,domanda breve
 10-gioco-cirulla#622998e9,Cirulla · scelte prima del via,opzione (scelta),10 scope,,
 10-gioco-cirulla#731fc5f6,Cirulla · scelte prima del via,opzione (scelta),13 scope,,
-10-gioco-cirulla#139170f4,Cirulla · scelte prima del via,opzione (spiegazione),Di solito tre carte uguali fanno 10 scope anche se sommano 9 o meno. Con «13 scope» si contano tutte e due le bussate: 10 più 3.,,
+10-gioco-cirulla#f7c7001c,Cirulla · scelte prima del via,opzione (spiegazione),Di solito tre carte uguali fanno 10 scope anche se in tutto valgono 9 o meno. Con «13 scope» si contano tutte e due le bussate: 10 più 3.,,
 10-gioco-cirulla#b685ab0c,Cirulla · regole del motore,errore,La mano è finita: ora si danno le carte.,,
 10-gioco-cirulla#a4018cde,Cirulla · regole del motore,errore,Non è il tuo turno.,,
 10-gioco-cirulla#7c1fb200,Cirulla · regole del motore,errore,Hai già bussato.,,

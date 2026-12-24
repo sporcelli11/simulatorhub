@@ -16,12 +16,15 @@ spazi doppi rispetto a oggi.**
 
 ## 2. Regole dei testi (misurabili)
 
-1. **Un'azione = un'icona + una o due parole** («Invita», «Regole», «Collega la TV», «Via!»). Mai frasi nei pulsanti.
+> Dal 23/12/2026 (G36) questi numeri dicono quando una schermata va rivista e **non autorizzano a troncare una frase**:
+> prima viene l'italiano corretto e completo. Le regole complete stanno nella skill `scrittura-desco`.
+
+1. **Un'azione = un'icona + poche parole, di norma due o tre** («Invita», «Regole», «Collega la TV», «Via!»). Mai frasi nei pulsanti.
 2. **Niente paragrafi di spiegazione sugli schermi.** Le spiegazioni vanno nel foglio «?» (aiuto) o nelle regole.
    Una sola riga di stato per schermo (es. «Tocca a te», «2 di 4»).
 3. **I numeri hanno un'icona, non una frase**: «2-4» con l'icona delle persone, «15'» con l'orologio, «12» con le carte,
    «1» con la scopa. Mai «12 carte prese», «Giocatori: 2-4».
-4. **Titoli di schermo: al massimo tre parole**, a domanda quando si sceglie («Come giocate?», «Che gioco?»).
+4. **Titoli di schermo brevi, di norma entro tre parole**, a domanda quando si sceglie («Come giocate?», «Che gioco?»).
 5. **Tetto di parole visibili per schermo del telefono** (prova automatica, testo visibile senza aprire fogli):
    Inizio ≤ 15 · Che gioco ≤ 40 (con i nomi dei giochi) · Tavolo ≤ 20 · Partita ≤ 12 · Fine ≤ 20. Si misura prima e
    dopo e si scrive nel diario. Nel tavolo, in partita e alla fine non contano i nomi dei giocatori, le iniziali delle

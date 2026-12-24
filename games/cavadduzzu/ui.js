@@ -191,7 +191,7 @@ export default {
         return `${momento('Scegli il tuo cavallo', { turno: true })}${palio}<div class="mano-scorre cv-scelte">${btns}</div>`;
       }
       const altri = v.chiAspetta.map((p) => nomeDi(st, p));
-      return `${momento(`Hai scelto ${nome(v.mio)}`)}${palio}<div class="mano-scorre cv-mio cv-c-${v.mio}">${cavalloSVG(v.mio)}<p class="cv-riga">${altri.length ? `Aspetti ${esc(pochi(altri))}.` : 'Si parte!'}</p></div>`;
+      return `${momento(`Hai scelto ${nome(v.mio)}`)}${palio}<div class="mano-scorre cv-mio cv-c-${v.mio}">${cavalloSVG(v.mio)}<p class="cv-riga">${altri.length ? `Stai aspettando ${esc(pochi(altri))}.` : 'Si parte!'}</p></div>`;
     }
     if (v.phase === 'arrivo' && !v.foto){
       const g = v.guadagno[seat];
@@ -224,7 +224,7 @@ export default {
     if (r.punti) return `<h2 class="fine-titolo">Nessuno ha fatto punti</h2>${ordineArrivo(r.pos)}${righe}`;
     const posti = postiCavalli(r.pos), meglio = Math.min(...v.scelte.map((s) => posti[s])), vicini = r.ranking.filter((p) => posti[v.scelte[p]] === meglio);
     const semi = [...new Set(vicini.map((p) => v.scelte[p]))];
-    const chi = vicini.length > 1 ? `Più vicini di tutti sono ${esc(pochi(vicini.map((p) => nomeDi(st, p))))}` : `Più vicino di tutti ${vicini[0] === me ? 'sei tu' : `è ${esc(nomeDi(st, vicini[0]))}`}`;
+    const chi = vicini.length > 1 ? `I più vicini sono ${esc(pochi(vicini.map((p) => nomeDi(st, p))))}` : `Il più vicino ${vicini[0] === me ? 'sei tu' : `è ${esc(nomeDi(st, vicini[0]))}`}`;
     const arrivo = semi.length > 1 ? `sono arrivati ${ORDINE[meglio].replace(/o$/, 'i')}` : `è arrivato ${ORDINE[meglio]}`;
     return `<h2 class="fine-titolo">Vince ${nome(r.vince)}!</h2><p class="cv-fine-nota">Nessuno l’aveva scelto. ${chi}: ${elenco(semi.map(nome))} ${arrivo}.</p>${ordineArrivo(r.pos)}${righe}`;
   },

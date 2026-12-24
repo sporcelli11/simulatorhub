@@ -116,7 +116,7 @@ function smorfiaCasa(st){
     <div class="tb-casa-riga"><input id="tb-casa-n" type="number" inputmode="numeric" min="1" max="90" placeholder="22" aria-label="Numero">
     <input id="tb-casa-nome" type="text" maxlength="${CASA_MAX}" autocomplete="off" placeholder="Zio Peppe" aria-label="Nome del numero">
     <button class="btn chiaro" type="button" data-act="casa-scrivi">Scrivi</button></div>
-    ${vecchi.length ? `<button class="btn chiaro" type="button" data-act="casa-ricorda">Rimetti i nomi dell’altra volta (${vecchi.length})</button>` : ''}</details>`;
+    ${vecchi.length ? `<button class="btn chiaro" type="button" data-act="casa-ricorda">Riusa i nomi dell’ultima partita (${vecchi.length})</button>` : ''}</details>`;
 }
 
 /** Le due cose facoltative in un cassetto solo, sotto le cartelle: il mio numero e la Smorfia di casa. */
@@ -129,7 +129,7 @@ const segnoScelto = () => { const x = ricordo.get(CHIAVE_SEGNO); return SEGNI[x]
 // solo su questo telefono, solo per l'ultimo numero: il tavolo sa già chi l'ha, e un premio non si perde mai per lentezza
 let messo = '', gridata = '';
 const estrazione = (st) => `${st.table.code}:${st.table.played ?? 0}:${st.view.drawn.length}`;
-const piattino = () => `<div class="tb-piattino" role="group" aria-label="Con che cosa segni">${Object.entries(SEGNI).map(([k, nome]) => `<button type="button" class="tb-segno-scelta${k === segnoScelto() ? ' scelto' : ''}" data-act="tb-segno:${k}" aria-label="${nome}" aria-pressed="${k === segnoScelto()}"><span class="tb-segno tb-s-${k}"></span></button>`).join('')}</div>`;
+const piattino = () => `<div class="tb-piattino" role="group" aria-label="Con che cosa segni i numeri">${Object.entries(SEGNI).map(([k, nome]) => `<button type="button" class="tb-segno-scelta${k === segnoScelto() ? ' scelto' : ''}" data-act="tb-segno:${k}" aria-label="${nome}" aria-pressed="${k === segnoScelto()}"><span class="tb-segno tb-s-${k}"></span></button>`).join('')}</div>`;
 
 // ---- chi ha fatto un premio lo grida ----
 /** I premi che questo telefono può gridare adesso: fatti con l'ultimo numero e non ancora gridati. In chiusura (la
@@ -214,7 +214,7 @@ export default {
       // solo il lettore di schermo; quale numero manca lo sa solo il telefono di chi aspetta
       if (v.nextPrize === p){
         const vicini = p === 'ambo' ? [] : v.vicini || [];
-        return `<li class="prossimo${v.sospeso ? ' sospeso' : ''}" aria-label="${nome}, in palio${vicini.length ? `. A un numero: ${voceChi(st, vicini)}` : ''}"><span>${nome}</span>${vicini.length ? pedine(st, vicini, 4, { classe: 'tb-aspettano' }) : ''}</li>`;
+        return `<li class="prossimo${v.sospeso ? ' sospeso' : ''}" aria-label="${nome}, in palio${vicini.length ? `. A un numero dal premio: ${voceChi(st, vicini)}` : ''}"><span>${nome}</span>${vicini.length ? pedine(st, vicini, 4, { classe: 'tb-aspettano' }) : ''}</li>`;
       }
       return `<li><span>${nome}</span></li>`;
     }).join('');

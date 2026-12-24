@@ -144,9 +144,9 @@ export default {
   options: {
     punti: { default: 31, values: [31, 21, 41, 100], advanced: false,
       label: 'Il limite', names: { 31: '31 punti', 21: '21 punti', 41: '41 punti', 100: '100 punti' },
-      help: 'Di solito il limite è 31 punti: chi lo raggiunge ha perso. Con 21 la partita è corta, con 100 lunga.' },
+      help: 'Di solito il limite è 31 punti: chi lo raggiunge ha perso. Con 21 la partita è breve, con 100 è lunga.' },
     fine: { default: 'elimina', values: ['elimina', 'primo'], advanced: true,
-      label: 'Chi raggiunge il limite?', names: { elimina: 'Esce dal gioco', primo: 'La partita finisce' },
+      label: 'Che cosa succede a chi raggiunge il limite?', names: { elimina: 'Esce dal gioco', primo: 'La partita finisce' },
       help: 'Di solito chi raggiunge il limite esce e gli altri continuano: quando restano in due vince chi ha meno punti. Con «La partita finisce» vince subito chi ha meno punti.' },
     asso: { default: 'undici', values: ['undici', 'uno'], advanced: true,
       label: 'L’asso di bastoni', names: { undici: 'Vale 11 punti', uno: 'Vale 1 punto' },

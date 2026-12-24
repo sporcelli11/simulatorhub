@@ -32,7 +32,7 @@ export function foglioOpinioneHTML(gioco){
       <textarea maxlength="${TESTO_MAX}" rows="3" placeholder="Per esempio: le carte sono piccole sul mio telefono"></textarea></label>
     <p class="nota">Non mandiamo il tuo nome. Non scrivere email o numeri di telefono.</p>
     <div class="opinione-azioni">
-      <button type="button" class="bt" data-opinione="manda" disabled><span>Manda</span></button>
+      <button type="button" class="bt" data-opinione="manda" disabled><span>Invia</span></button>
       <button type="button" class="btn testo" data-opinione="no">Non ora</button>
     </div>`;
 }
@@ -62,8 +62,8 @@ export function chiediOpinione({ gioco, computer = false }, { manda = mandaOpini
       vai.disabled = true;
       const corpo = { voto, testo: testo.value.trim().slice(0, TESTO_MAX), gioco, computer: !!computer };
       const ok = await manda(corpo);
-      d.innerHTML = `<header class="foglio-testa"><h2 id="foglio-opinione-titolo">${ok ? 'Grazie!' : 'Non è partita'}</h2></header>
-        <p>${ok ? 'Chi fa Desco legge ogni risposta.' : 'Riprova la prossima volta.'}</p>`;
+      d.innerHTML = `<header class="foglio-testa"><h2 id="foglio-opinione-titolo">${ok ? 'Grazie!' : 'Non siamo riusciti a inviarla'}</h2></header>
+        <p>${ok ? 'Leggiamo tutte le risposte.' : 'Riprova alla prossima partita.'}</p>`;
       setTimeout(() => chiudi(ok ? corpo : null), 1600);
     });
     try { d.showModal(); } catch { d.setAttribute('open', ''); }

@@ -40,7 +40,7 @@ const voci = (html) => [...html.matchAll(/<span class="solo-voce">([^<]*)<\/span
 async function apri(code){
   let arrivata; const attesa = new Promise((r) => { arrivata = r; });
   const prima = schermoLeghe({ view: 'lega', code }, { rid: () => arrivata() });
-  if (/Apro la lega/.test(prima.html)) await attesa;
+  if (/Stiamo aprendo la lega/.test(prima.html)) await attesa;
   return schermoLeghe({ view: 'lega', code }, { rid: () => {} }).html;
 }
 const visita = () => dispatchEvent(new Event('hashchange'));
@@ -62,7 +62,7 @@ test('la pagina della lega si chiede di nuovo a ogni visita: la classifica non r
   visita();
   let arrivata; const attesa = new Promise((r) => { arrivata = r; });
   html = schermoLeghe({ view: 'lega', code: 'RFRSCA' }, { rid: () => arrivata() }).html;
-  assert.match(html, /class="classifica-lega"/, 'intanto si vede la lega di prima, non «Apro la lega…»');
+  assert.match(html, /class="classifica-lega"/, 'intanto si vede la lega di prima, non «Stiamo aprendo la lega…»');
   assert.equal(richieste, 2, 'la visita nuova chiede la lega al server');
   await attesa;
   html = schermoLeghe({ view: 'lega', code: 'RFRSCA' }, { rid: () => {} }).html;
@@ -92,7 +92,7 @@ test('lo storico dice i nomi dei giochi e la nuova edizione, mai le chiavi inter
   rete = risponde(vista(l, H('a'), l.fine + 3));
   const storico = visibile((await apri('STRCAB')).match(/<details class="lega-storico dettagli">[\s\S]*?<\/details>/)[0]);
   assert.match(storico, /Anna ha annullato una partita: Scala 40 · Anna, Bruno/);
-  assert.match(storico, /Anna ha rimesso una partita: Scala 40 · Anna, Bruno/);
+  assert.match(storico, /Anna ha ripristinato una partita: Scala 40 · Anna, Bruno/);
   assert.match(storico, /Anna ha fatto ripartire la lega: edizione 2/);
   assert.ok(!/scala-40|riparte\b/.test(storico), storico);
 });
@@ -110,7 +110,7 @@ test('una partita interrotta resta nello storico come frase, con il nome di chi 
   assert.equal(l.partite.length, 0);
 });
 
-test('«Interrompi la partita?»: una riga sulle conseguenze; «resta scritto» solo dove la lega lo scrive davvero', () => {
+test('«Vuoi interrompere la partita?»: una riga sulle conseguenze; «resta scritto» solo dove la lega lo scrive davvero', () => {
   const lega = (extra) => ({ table: { game: 'briscola', lega: { code: 'NUSAAA', nome: 'Giovedì', giochi: ['briscola'], conta: true, fine: T0 + 3600e3, ...extra } } });
   assert.equal(INTERROMPI, 'La partita finisce per tutti e tornate al tavolo.');
   assert.equal(INTERROMPI_LEGA, 'La partita finisce per tutti e non conta per la lega. Nello storico resta scritto che l’hai interrotta.');
@@ -136,7 +136,7 @@ test('Lega Desco: la frase dice solo ciò che il codice garantisce, senza numeri
   assert.match(prima, /class="pagina leghe leghe-spiega"/);
   assert.match(visibile(prima), /Che cos’è/);
   assert.ok(!/soldi|scommess|vincit|gratis/i.test([1, 2, 3, 4].map((n) => visibile(schermoLeghe({ view: 'leghe-come', passo: n }, {}).html)).join(' ')));
-  for (const [n, titolo] of [[1, 'Che cos’è'], [2, 'Come funziona'], [3, 'Che cosa ci fai'], [4, 'Perché entrare']]) assert.match(schermoLeghe({ view: 'leghe-come', passo: n }, {}).html, new RegExp(`<h2 class="spiega-titolo">${titolo}</h2>`));
+  for (const [n, titolo] of [[1, 'Che cos’è'], [2, 'Come funziona'], [3, 'I formati'], [4, 'Perché entrare']]) assert.match(schermoLeghe({ view: 'leghe-come', passo: n }, {}).html, new RegExp(`<h2 class="spiega-titolo">${titolo}</h2>`));
   assert.match(schermoLeghe({ view: 'leghe-come', passo: 4 }, {}).html, /data-act="lega-spiegata" data-dove="#\/leghe\/nuova"[^]*data-act="lega-spiegata" data-dove="#\/leghe"/);
   assert.doesNotMatch(schermoLeghe({ view: 'leghe' }, {}).html, /leghe-spiega/, 'chi ha già una lega va dritto alla pagina');
   ricordo.set('desco.leghe.spiegate', '1');
@@ -214,7 +214,7 @@ test('testa della lega e «Le tue leghe»: iscritti e «fino a …» in breve; l
   assert.equal(ante.split(s.esatta).length - 1, 1);
 });
 
-test('invito: con le iscrizioni chiuse niente codice e niente «Manda il link»', async () => {
+test('invito: con le iscrizioni chiuse niente codice e niente «Invia il link»', async () => {
   const l = legaDi('NVTAPA');
   rete = risponde(vista(l, H('b'), T0));
   let html = await apri('NVTAPA');
@@ -226,7 +226,7 @@ test('invito: con le iscrizioni chiuse niente codice e niente «Manda il link»'
   html = await apri('NVTAPB');
   assert.ok(!/lega-invito|data-act="lega-condividi"|Chi ha il codice entra/.test(html), 'chi ha il codice non entra: niente invito');
   assert.match(html, /<span class="stato-etichetta tono-attenzione" data-stato="iscrizioni-chiuse">/, '«Iscrizioni chiuse» è l’etichetta di stato');
-  assert.match(visibile(html), /Iscrizioni chiuse Con il codice non entra nessuno\./, 'la conseguenza resta una frase');
+  assert.match(visibile(html), /Iscrizioni chiuse Per ora non si può entrare con il codice\./, 'la conseguenza resta una frase');
   assert.ok(!/nessuno può entrare/.test(visibile(html)), 'chi organizza può ancora riammettere: non «nessuno»');
 });
 
@@ -238,7 +238,7 @@ test('iscrizioni chiuse: il codice non fa entrare, ma chi organizza riammette ch
   assert.throws(() => entra(l, { keyHash: H('d'), nome: 'Dario', now: T0 + 3 }), /chiuse/, 'con il codice non entra nessuno');
   rete = risponde(vista(l, H('a'), T0 + 3));
   let html = await apri('NVTAPC');
-  assert.match(visibile(html), /Iscrizioni chiuse Con il codice non entra nessuno\./);
+  assert.match(visibile(html), /Iscrizioni chiuse Per ora non si può entrare con il codice\./);
   assert.match(html, /data-act="lega-riammetti"/, 'nella stessa pagina chi organizza vede «Riammetti»');
   riammetti(l, { keyHash: H('a'), id: carla.id, now: T0 + 4 });
   assert.equal(l.aperta, false);
@@ -253,7 +253,7 @@ test('uscire: la conferma promette il rientro solo quando entra() lo permette', 
     chiusa: testoEsci({ ...base, aperta: false }),
     finita: testoEsci({ ...base, stato: 'finita' }),
   };
-  for (const t of Object.values(testi)) assert.match(t, /^Sparisci dalla classifica\./);
+  for (const t of Object.values(testi)) assert.match(t, /^Non sarai più in classifica\./);
   assert.match(testi.aperta, /finché la lega è in corso e le iscrizioni sono aperte/);
   assert.match(testi.sempre, /finché le iscrizioni sono aperte/);
   assert.match(testi.sempre, /fino alla fine del mese/, 'nella lega sempre aperta i punti ripartono ogni mese');
@@ -287,10 +287,10 @@ test('anteprima: il nome nella lega lo vede anche chi è al tavolo (punti a fine
 test('punti a fine partita: oltre il limite del giorno lo «0» dice perché', () => {
   const st = { me: { id: 'g1' }, table: { esitoLega: { code: 'LTREAA', nome: 'Giovedì', contata: true, righe: [{ id: 'g1', nome: 'Anna', punti: 0, rank: 1, oltre: true }, { id: 'g2', nome: 'Bruno', punti: 0, rank: 2 }] } } };
   const html = visibile(esitoLegaHTML(st));
-  assert.match(html, /Anna tu 0 punti di lega · oltre il limite del giorno/);
+  assert.match(html, /Anna tu 0 punti di lega · oltre il limite giornaliero/);
   assert.ok(!/Bruno 0 punti di lega · oltre/.test(html), 'Bruno ha perso: niente nota');
   const tv = visibile(esitoLegaHTML(st, { tv: true }));
-  assert.match(tv, /Anna 0 punti di lega · oltre il limite del giorno/, 'anche sulla TV, accanto allo «0», e senza «tu»: la TV è di tutti');
+  assert.match(tv, /Anna 0 punti di lega · oltre il limite giornaliero/, 'anche sulla TV, accanto allo «0», e senza «tu»: la TV è di tutti');
   assert.ok(!/Bruno 0 punti di lega · oltre/.test(tv), 'sulla TV Bruno niente nota');
 });
 
@@ -402,7 +402,7 @@ test('modulo «Crea una lega»: giorno e ora di inizio e di fine (campi del brow
   assert.deepEqual([...html.matchAll(/name="formula" value="(\w+)"\s*(checked)?\s*(disabled)?/g)].map((m) => [m[1], !!m[2], !!m[3]]),
     [['punti', true, false], ['scontri', false, false], ['eliminazione', false, false], ['arena', false, false]]);
   // ogni formato è una tessera: disegno, nome, i numeri in etichette; la frase intera dietro la «i» (redesign/17)
-  assert.match(testo, /Scontri diretti Vinci \+3 Pari \+1 i/);
+  assert.match(testo, /Scontri diretti Vittoria \+3 Pareggio \+1 i/);
   assert.match(html, /data-info="Ognuno gioca una volta contro tutti gli altri\. Chi vince prende 3 punti\. Se finisce pari, 1 punto a testa\."/);
   assert.match(testo, /Arena a tempo/);
   assert.ok(html.includes('data-k="gruppo-punti"'), 'i punti «Vittorie» o «Posizione» solo nella classifica a punti');

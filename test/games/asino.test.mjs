@@ -229,7 +229,7 @@ test('asino: interfaccia — chi pesca tocca le carte coperte: il primo tocco al
   assert.equal((ui.table(stFor(m, 0)).match(/class="as-posto/g) || []).length, 3, 'sul telefono il tuo posto non c’è');
   assert.match(ui.moment(stFor(m, null)), /Tocca a.*pesca da/);
   assert.match(ui.conti(stFor(m, 0)), /in mano/);
-  assert.match(ui.hand(stFor(m, null)), /Guardi la partita/);
+  assert.match(ui.hand(stFor(m, null)), /Stai guardando la partita/);
   // tante carte: sul telefono due file, così ognuna si tocca; sulla TV una fila sola
   const tante = stato({ hands: [['D2'], ['S7'], ['D1', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9']], turn: 0, from: 2 });
   assert.ok(tante.offer.length > IN_FILA);
@@ -576,8 +576,8 @@ test('asino, penitenza: sul tavolo le tre proposte e chi ha scelto; sul telefono
   const tv = ui.table(stFor(m, null));
   assert.equal((tv.match(/class="as-proposta/g) || []).length, 3);
   assert.match(tv, /Che cosa fa /);
-  assert.match(tv, /Hanno scelto 0 di 3/);
-  assert.match(ui.moment(stFor(m, null)), /I salvi scelgono la penitenza/);
+  assert.match(tv, /Scelte fatte: 0 su 3/);
+  assert.match(ui.moment(stFor(m, null)), /Chi si è salvato sceglie la penitenza/);
   assert.equal((ui.hand(stFor(m, a)).match(/data-act="vota-\d"/g) || []).length, 3);
   assert.ok(!/data-act=/.test(ui.hand(stFor(m, loser)) + ui.table(stFor(m, loser))), 'l’asino guarda');
   assert.equal((ui.table(stFor(m, loser)).match(/class="as-proposta/g) || []).length, 3, 'le legge anche lui');
