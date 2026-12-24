@@ -305,6 +305,6 @@ Dal 23/12 al 6/1 si aggiungono N1 il 27/12, N2 l'1/1 e V2 il 2/1 (la sera, dopo 
 di N3 (15 s) esce da sola lunedì 11/1: è la prova sulla lunghezza.
 **Attacco, didascalia, hashtag e invito** di ogni pezzo: `partyduels/04-storyboard.md` e `partyduels/05-testi.md`. **File**:
 `/mnt/project-files/campagna/partyduels-22-12/`. **Numeri**: `partyduels/06-misure.md`, che si aggiunge alla §9.
-**Inserzioni** (LEG, 22/12): N1, N2, N3, C4 e SQ3 (e per prudenza N4-N8, C5, C6, V1 e V2) non diventano inserzioni senza un nuovo esame, e solo per chi ha almeno 18 anni. Se vanno su
+**Inserzioni** (LEG, 22/12): N1, N2, N3, C4 e SQ3 (e per prudenza N4-N8, C5, C6, V1 e V2) non diventano inserzioni senza un nuovo esame, e solo per chi ha almeno 18 anni. Di V2 c'è una versione per l'annuncio, senza tombola e senza cavalli, con il controllo riga per riga in `partyduels/08-usate-i-telefoni.md`: aspetta il sì di Sergio. Se vanno su
 YouTube, la scelta «destinato ai bambini» si decide prima con LEG.
 **Se Sergio sposta tutto in avanti**, gli intervalli restano: i pezzi di questa parte non parlano di feste e valgono in ogni mese.

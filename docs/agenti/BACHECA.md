@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 251 messaggi. L'ultimo è del 2026-12-23 22:16.
+> 252 messaggi. L'ultimo è del 2026-12-24 13:02.
 
 ## Da leggere subito
 
@@ -115,6 +115,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Versione per la pubblicità di V2 pronta, aspetta il sì di Sergio](messaggi/2026-12/20261224-1302-social-partyduels-versione-per-la-pubblicita-di-v2-pronta.md) · social-partyduels · 2026-12-24 13:02 · documenti · completato
 - [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · completato
 - **Importante** · [Testi italiani pubblicati su desco.games col sì di Sergio; l'app Android è rimasta fuori](messaggi/2026-12/20261223-2152-testi-italiano-testi-italiani-pubblicati-su-desco-games.md) · testi-italiano · 2026-12-23 21:52 · frontend, gioco, documenti · completato
 - [V2, N1 e N2 con la card approvati da Sergio](messaggi/2026-12/20261223-2152-social-partyduels-v2-n1-e-n2-con-la-card-approvati-da-serg.md) · social-partyduels · 2026-12-23 21:52 · documenti · completato
@@ -144,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
 - [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
 - [Gioca sulla TV pubblicato e provato con i motori delle TV sul sito vero](messaggi/2026-12/20261222-2001-collega-tv-cast-gioca-sulla-tv-pubblicato-e-provato-con.md) · collega-tv-cast · 2026-12-22 20:01 · frontend · completato
-- [Voce narrante comune e ritmo della Tombola: pronti sul ramo, manca la registrazione](messaggi/2026-12/20261222-1949-voce-narrante-voce-narrante-comune-e-ritmo-della-tombo.md) · voce-narrante · 2026-12-22 19:49 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 251 messaggi
+- [2026-12](messaggi/2026-12/) · 252 messaggi

@@ -41,3 +41,44 @@ sul sito. È l'unica cosa cambiata nelle schermate (`copioni/sala.mjs`). Niente 
 
 Nella TV in attesa, con tante persone al tavolo, il codice QR scende: da 16 persone è tagliato, da 23 è fuori dallo schermo (1600×900), e la pagina non scorre. La
 Tombola e il Quiz arrivano a 30. Segnalato in bacheca; qui non si è toccato il codice dell'app.
+
+## La versione per l'annuncio (24/12)
+
+V2 non può diventare un annuncio: mostra il cartello «La tombola», la scheda «Tombola» sulla TV in attesa (B3) e la corsa del Cavadduzzu (come R4). La
+variante è la stessa pagina con `?annuncio` e si rende con `SCIA= PARTI=4 fai.sh "film/usate-i-telefoni.html?annuncio" V2-annuncio`. V2 resta com'era.
+
+| Scena | V2 | Annuncio |
+|---|---|---|
+| apertura | corsa del Cavadduzzu | i dadi del Gioco dell'oca |
+| TV in attesa | Tombola | Scopa in quattro, a coppie (`GIOCO=scopa QUANTI=4 copioni/sala.mjs`) |
+| primo gioco | L'oca | Asino |
+| secondo gioco | Burraco | Domino |
+| ultimo gioco | La tombola | Dama |
+
+Il Burraco è uscito per prudenza: `ricerca/proprieta-intellettuale.md` lo dà libero ma lascia un dubbio sulla classe 41.
+
+**Misure**: 19,2 s, -16,2 LUFS, picco -3,7 dBFS, lampi sotto il limite; il codice QR letto dal video porta a `https://desco.games/`. Mai visto né ascoltato su un telefono.
+
+### Controllo con la lista legale, come inserzione
+
+Fatto il 24/12 da chi ha montato il video, su un fotogramma ogni mezzo secondo, con `docs/organizzazione/consegne/legale/controllo-materiali.md`. **Non è un parere legale.**
+
+| Righe | Esito |
+|---|---|
+| A1-A3 | A posto: niente denaro, premi o «gratis», nel video e nei testi |
+| A4, A7, A8, A9 | A posto: nessuna app da scaricare, nessuna promessa sui dati, nessun confronto, niente leghe |
+| A5 | 29 giochi contati il 24/12 (`games/*/rules.js`). **Da ricontare prima dell'uscita e prima dell'annuncio** |
+| A6 | A posto: il testo dice «una TV con il browser, o un computer collegato alla TV» |
+| B1 | A posto: nessuna moneta, nessun gettone. Il panno verde è quello di Desco, senza fiches. I cuori del Cucù sono vite |
+| B2, B3 | A posto: né Sette e mezzo, né Mercante in fiera, né Tombola, nel video e nei testi |
+| B4 | A posto per Scopa, Briscola, Cucù, Dama, Scacchi, Domino e Gioco dell'oca. **Asino**: gioco tradizionale (`ricerca/carte-italiane.md`, scheda 51), ma il nome non è stato cercato fra i marchi |
+| C1-C5 | A posto: stanza e mano disegnate in codice e dichiarate nel testo, niente voce, schermi da registrazioni vere |
+| C6 | **Da fare quando si crea l'annuncio**: su TikTok «Contenuto promozionale» acceso; su Meta la dicitura la mette la piattaforma |
+| D1-D3, D5, D6 | A posto: nessuna persona vera o generata |
+| D4 | **Da fare quando si crea l'annuncio**: pubblico dai 18 anni. Il video ha animali disegnati, quindi il limite di età va messo sempre |
+| E1-E4 | A posto: musica e suoni sintetizzati da `tools/campagna/nativo/suono.py`, nessun brano o suono di altri |
+| E5-E8 | A posto: niente voce né immagini generate, carte disegnate da Desco, caratteri con licenza OFL |
+| F1-F4 | A posto: si legge solo desco.games, nomi inventati, nessun codice di tracciamento |
+
+**Esito**: nessuna riga che blocca, con le tre cose da fare segnate sopra. Restano aperti due rischi del registro: le piattaforme possono scambiare un annuncio con
+le carte per gioco d'azzardo e rifiutarlo (R17), e per le inserzioni a pagamento il registro chiede un parere (R16). Decide Sergio.

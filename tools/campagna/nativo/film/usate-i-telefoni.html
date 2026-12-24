@@ -4,8 +4,10 @@ import * as R from './stanza.js';
 const { THREE, lerp, io, out, seg, suono } = S;
 // «Amici a casa? Niente carte? Usate i telefoni!»: cinque frasi, un taglio ogni due battute, un gioco diverso a ogni taglio.
 // Le riprese a tutto schermo sono pezzi delle registrazioni vere, TV o telefono, mai ridisegnate.
+// ?annuncio: la variante che può diventare un'inserzione (lista LEG, B3 e R4): niente tombola né Cavadduzzu, e per prudenza niente Burraco.
+const AD = location.search.includes('annuncio'), SALA = AD ? 'sala-scopa' : 'sala';
 await S.pronto(); const Q = .4;   // una battuta a 150 bpm
-const F = {}; for (const d of ['g-cavadduzzu', 'scopa', 'sala', 'g-oca', 'cucu-scambio', 'm-burraco', 'g-tombola', 'm-scacchi', 'g-quiz', 'm-domino', 'm-briscola', 'm-dama', 'm-quattro']) F[d] = await S.film(d);
+const F = {}; for (const d of ['scopa', SALA, 'g-oca', 'cucu-scambio', 'm-scacchi', 'g-quiz', 'm-briscola', 'm-quattro', ...(AD ? ['m-asino', 'm-domino', 'm-dama'] : ['g-cavadduzzu', 'm-burraco', 'g-tombola'])]) F[d] = await S.film(d);
 const tv = S.creaTv([null]), tel = S.creaTelefono([null]); const st = R.stanza(); R.regge(tel); const dito = R.indica(tel);
 S.scene.add(tv.g, tel.g);
 const alone = new THREE.Mesh(new THREE.PlaneGeometry(6, 4.4), new THREE.MeshBasicMaterial({ map: S.macchia('#ffffff'), transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false })); alone.position.z = -.3; tv.g.add(alone);
@@ -23,18 +25,21 @@ const pezzi = [];
 function pezzo(da, dur, dir, schermo, ora, vel, w0, w1){ const s = F[dir].schermo(schermo, schermo === 'tv' ? 3200 : 1200), q = quadro(s, LARGA, ALTA); pezzi.push({ da, a: da + dur, q, muovi(u){ s.a(ora + u * vel); const k = out(u / dur); q.finestra(lerp(w0[0], w1[0], k), lerp(w0[1], w1[1], k), lerp(w0[2], w1[2], k)); } }); return da + dur; }
 const ev = (d, c, i = 0) => F[d].ev(c, i).t;
 const A = 0, B = 4 * Q, C = 9 * Q, D = 14 * Q, G = 18 * Q;
-pezzo(A, B, 'g-cavadduzzu', 'tv', CAV(), 1.6, [470, 590, 680], [492, 590, 672]);
-function CAV(){ return ev('g-cavadduzzu', 'gesto') + 7.5; }
-pezzo(D, G - D, 'sala', 'tv', ev('sala', 'entra') - .15, 1, [1285, 360, 720], [1285, 352, 700]);
+if (AD) pezzo(A, B, 'g-oca', 'tv', ev('g-oca', 'gesto') + .45, 1, [905, 480, 800], [900, 480, 760]);
+else pezzo(A, B, 'g-cavadduzzu', 'tv', ev('g-cavadduzzu', 'gesto') + 7.5, 1.6, [470, 590, 680], [492, 590, 672]);
+pezzo(D, G - D, SALA, 'tv', ev(SALA, 'entra') - .15, 1, ...(AD ? [[1296, 385, 850], [1296, 380, 830]] : [[1285, 360, 720], [1285, 352, 700]]));
 // il montaggio: quattro pezzi da due battute, sei da una
 let t0 = G; const M = [
   [3, 'scopa', 'tv', ev('scopa', 'tocco') + .45, .9, [800, 420, 800], [790, 430, 730]],
+  AD ? [2, 'm-asino', 'tv', ev('m-asino', 'mossa', 1) - .1, 1, [690, 500, 760], [690, 500, 720], 'Asino', 400, 1400, 640, -5] :
   [2, 'g-oca', 'tv', ev('g-oca', 'gesto') + .2, 1.12, [900, 440, 820], [900, 430, 740], 'L’oca', 400, 1430, 620, -5],
+  AD ? [2, 'm-domino', 'tv', ev('m-domino', 'mossa', 1) - .3, 1.2, [1000, 480, 480], [1040, 480, 450], 'Domino', 560, 1420, 740, 4] :
   [2, 'm-burraco', 'tel0', ev('m-burraco', 'mossa', 1) - .3, 1.3, [200, 440, 711], [200, 460, 690], 'Burraco', 610, 420, 760, 4],
   [2, 'cucu-scambio', 'tv', ev('cucu-scambio', 'scambio') + .75, 1.3, [880, 440, 760], [900, 440, 680], 'Cucù', 360, 1370, 560, -6],
   [2, 'm-scacchi', 'tel0', ev('m-scacchi', 'mossa', 1) - .05, 1, [200, 375, 711], [200, 375, 670], 'Scacchi', 570, 1480, 800, 4],
   [2, 'g-quiz', 'tel0', ev('g-quiz', 'gesto') + 4.05, 1, [200, 370, 711], [200, 365, 690], 'Quiz', 640, 1400, 560, -5],
   [2, 'm-briscola', 'tv', ev('m-briscola', 'mossa', 1), 1, [900, 440, 640], [930, 430, 590], 'Briscola', 560, 1480, 840, -4],
+  AD ? [2, 'm-dama', 'tel0', ev('m-dama', 'mossa', 1) - .1, 1, [200, 400, 711], [200, 400, 680], 'Dama', 540, 1440, 660, 4] :
   [2, 'g-tombola', 'tv', ev('g-tombola', 'gesto') + .75, 1, [500, 450, 660], [490, 450, 600], 'La tombola', 540, 1420, 940, 4]];
 const nomi = M.map(([n, d, s, o, v, a, b, ...c]) => { const da = t0; t0 = pezzo(da, n * Q, d, s, o, v, a, b); return { da, a: t0, c }; });
 const E = t0, FINE = E + 5 * Q;
@@ -43,14 +48,14 @@ const FASCIA = 1.62, quattro = [0, 1, 2, 3].map((i) => { const s = F['m-quattro'
 const fondo = new THREE.Mesh(new THREE.PlaneGeometry(LARGA * 1.1, ALTA * 1.1), new THREE.MeshBasicMaterial({ color: 0x0A2621, depthTest: false, transparent: true, toneMapped: false })); fondo.renderOrder = 39; S.scene.add(fondo);
 
 // ---------- la stanza: la carta che parte dal telefono, poi il codice da inquadrare ----------
-const e = F.scopa.ev('tocco'), sTv = F.scopa.schermo('tv', 2200), sTel = F.scopa.schermo('tel0', 900), toc = B + 1.12, sSala = F.sala.schermo('tv', 2200);
+const e = F.scopa.ev('tocco'), sTv = F.scopa.schermo('tv', 2200), sTel = F.scopa.schermo('tel0', 900), toc = B + 1.12, sSala = F[SALA].schermo('tv', 2200), [QX, QY, QL] = AD ? [852, 369, 172] : [876, 351, 164];
 const mira = document.createElement('canvas'); mira.width = 900; mira.height = 1935; const mx = mira.getContext('2d'), mt = new THREE.CanvasTexture(mira); mt.colorSpace = THREE.SRGBColorSpace;
 /** La fotocamera del telefono puntata sulla TV: l'immagine è lo schermo vero della TV, i quattro angoli gialli sono il mirino. */
 function inquadra(u){
   u = Math.max(0, u - .6);
-  const k = io(seg(u, 0, .45)), z = lerp(2.6, 1.95, k), c = sSala.x.canvas, f = c.width / 1600, hh = 430 * z, w = hh * 900 / 1935, cx = 876 + Math.sin(u * 5) * 5 + (1 - k) * 60, cy = 351 + Math.cos(u * 4) * 5 + (1 - k) * 40;
+  const k = io(seg(u, 0, .45)), z = lerp(2.6, 1.95, k), c = sSala.x.canvas, f = c.width / 1600, hh = 430 * z, w = hh * 900 / 1935, cx = QX + Math.sin(u * 5) * 5 + (1 - k) * 60, cy = QY + Math.cos(u * 4) * 5 + (1 - k) * 40;
   mx.fillStyle = '#061a17'; mx.fillRect(0, 0, 900, 1935); mx.drawImage(c, (cx - w / 2) * f, (cy - hh / 2) * f, w * f, hh * f, 0, 0, 900, 1935);
-  const px = 900 / w, q = 164 * px * lerp(1.35, 1.02, S.back(seg(u, .3, .55))), X = 450 - (cx - 876) * px, Y = 967 - (cy - 351) * px, l = q * .3; mx.strokeStyle = '#FFC83D'; mx.lineWidth = 24; mx.lineCap = mx.lineJoin = 'round';
+  const px = 900 / w, q = QL * px * lerp(1.35, 1.02, S.back(seg(u, .3, .55))), X = 450 - (cx - QX) * px, Y = 967 - (cy - QY) * px, l = q * .3; mx.strokeStyle = '#FFC83D'; mx.lineWidth = 24; mx.lineCap = mx.lineJoin = 'round';
   for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]){ mx.beginPath(); mx.moveTo(X + a * (q - l), Y + b * q); mx.lineTo(X + a * q, Y + b * q); mx.lineTo(X + a * q, Y + b * (q - l)); mx.stroke(); }
   const s = S.back(seg(u, .75, .98)); if (s > 0){ mx.save(); mx.translate(X, Math.min(1700, Y + q + 150)); mx.scale(s, s); mx.fillStyle = '#FFC83D'; mx.beginPath(); mx.roundRect(-330, -70, 660, 140, 70); mx.fill(); mx.fillStyle = '#10231d'; mx.font = '800 84px P'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillText('desco.games', 0, 6); mx.restore(); }
   mt.needsUpdate = true;
@@ -104,7 +109,7 @@ S.pagina((t) => {
   if (stanza){
     const scan = t >= C - 1e-4, u = t - (scan ? C : B); R.aMano(t + (scan ? 5 : 0), scan ? 10.4 : 10.9); tv.g.visible = tel.g.visible = true;
     tv.piede.visible = true; tv.g.position.set(0, scan ? 1.0 : .92, 0); tv.g.rotation.set(0, 0, 0); tv.g.scale.setScalar(1.12); tv.schermi[0].material.map = scan ? sSala.tex : sTv.tex; tel.schermi[0].material.map = scan ? mt : sTel.tex; dito.visible = !scan;
-    if (scan){ sSala.a(ev('sala', 'entra') - .3); dopo = () => inquadra(u); const k = out(seg(u, .5, .95)); tel.g.position.set(lerp(.35, .12, k), lerp(-1.6, -.62, k), 1.15); tel.g.rotation.set(-.12, .05 + Math.sin(t) * .02, lerp(-.16, -.03, k)); tel.g.scale.setScalar(2.3); }
+    if (scan){ sSala.a(ev(SALA, 'entra') - .3); dopo = () => inquadra(u); const k = out(seg(u, .5, .95)); tel.g.position.set(lerp(.35, .12, k), lerp(-1.6, -.62, k), 1.15); tel.g.rotation.set(-.12, .05 + Math.sin(t) * .02, lerp(-.16, -.03, k)); tel.g.scale.setScalar(2.3); }
     else { const spinta = Math.exp(-Math.max(0, t - toc) * 14) * (t >= toc ? 1 : 0), g = e.t + .3 + (t - toc) * (t < toc ? 1 : 1.35); sTv.a(g); sTel.a(g); tel.g.position.set(-.1, -.95, .95 - spinta * .03); tel.g.rotation.set(-.3 - spinta * .025, .06, .05); tel.g.scale.setScalar(2.3);
       const [x, y] = S.suTel(e.x, e.y), k = io(seg(t, toc - .36, toc)) * (1 - io(seg(t, toc + .1, toc + .45))); dito.position.set(lerp(x + .3, x, k), lerp(y - .42, y, k), .004 + lerp(.3, 0, k)); dito.rotation.set(lerp(-.25, 0, k), 0, lerp(-.3, 0, k)); }
     st.muovi(t, tv, tel, scan ? sSala : sTv, scan ? sSala : sTel); alone.material.color.copy(st.daTv.color);

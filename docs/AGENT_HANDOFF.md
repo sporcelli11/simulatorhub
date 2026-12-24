@@ -3412,3 +3412,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   di grandezza diversa; anche la pagina del codice, il tavolo vuoto, la scheda del gioco e la fine (Sette e mezzo). Con Chromium 79
   (LG 2021) uguali Briscola, Diecimila e Sette e mezzo. `npm test` 2254 verdi, zero rosse. Non provato su una TV vera; restano piccole differenze di
   larghezza perché in Chromium 76 il carattere è un altro (`carattere-semplice`).
+- **24/12/2026, versione per la pubblicità di V2 «Usate i telefoni!»** (thread PartyDuels): stessa pagina con `?annuncio`, senza Tombola, Cavadduzzu e
+  Burraco; al loro posto Gioco dell'oca, Asino, Domino, Dama e la Scopa sulla TV in attesa. Controllo riga per riga con la lista legale in
+  `docs/campagna/partyduels/08-usate-i-telefoni.md`: nessuna riga che blocca, ma non è un parere. Aspetta il sì di Sergio: se dice sì esce il 2/1 al posto
+  di V2. Niente pubblicato, niente speso, app non toccata (prove non rilanciate). Mai visto su un telefono.
