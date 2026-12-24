@@ -49,7 +49,7 @@ TikTok: «Tocchi il telefono, e succede sulla TV. Tu quale gioco provi per primo
 
 TikTok: «Gli amici sono a casa e le carte non si trovano? Usate i telefoni. Voi con quale gioco cominciate? Per aprire il tavolo con gli amici serve un account (dai 14 anni), per sedersi bastano un nome e un animale. La stanza e le mani sono disegnate al computer, le schermate sono di Desco. #giochidicarte #serataincasa #amici». Copertina: «Usate i telefoni!».
 
-**Versione per l'annuncio di V2** (24/12, in attesa del sì di Sergio; se dice sì esce al posto di V2 il 2/1 alle 18:30). Cambia solo la seconda riga del testo di Instagram e di Facebook: «La TV fa da tavolo e ognuno ha le sue carte sul telefono. I giochi sono 29: ci sono la Scopa, la Briscola, il Cucù, gli Scacchi e il Quiz.» Il testo di TikTok resta quello, perché non nomina la tombola. Copertina: «Amici a casa?».
+**Versione per l'annuncio di V2** (sì di Sergio il 24/12: esce al posto di V2 il 2/1 alle 18:30). Cambia solo la seconda riga del testo di Instagram e di Facebook: «La TV fa da tavolo e ognuno ha le sue carte sul telefono. I giochi sono 29: ci sono la Scopa, la Briscola, il Cucù, gli Scacchi e il Quiz.» Il testo di TikTok resta quello, perché non nomina la tombola. Copertina: «Amici a casa?».
 
 **N3 · La telecronaca**
 > Nonno contro Marta, salotto di casa, si gioca a Scopa. Il settebello è in tavola, ma il nonno non ha il sette.
