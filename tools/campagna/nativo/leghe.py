@@ -9,7 +9,7 @@ TESTO = f"""Chi vince più spesso a casa vostra? Con una lega di Desco tenete un
 
 Dal telefono apri desco.games, scendi in fondo, tocca «Leghe tra amici» e crea la lega. Poi manda il link ad amici e parenti: per entrare scrivono solo il loro nome. Quando giocate, tocca «Gioca per la lega» e a fine partita i punti vanno in classifica, se giocano almeno due persone della lega, una contro l’altra.
 
-Con chi giochi la prima partita?
+Salva il post, così stasera hai i passi a portata di mano.
 
 {CONTO}"""
 

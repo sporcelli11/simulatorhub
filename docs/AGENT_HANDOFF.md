@@ -3479,3 +3479,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `/mnt/project-files/campagna/leghe-24-12/`. Provato sul sito vero con un telefono simulato: la lega si crea, un'altra persona entra senza
   account, «Gioca per la lega» porta ad «Accedi»; la lega di prova è stata eliminata. **Non provato**: la partita di lega aperta con un
   account vero. Aspetta il sì di Sergio.
+- Passo 169 del ramo dei social (24/12). **Esame dei contenuti con le skill dei social** (prima si era usata solo `scrittura-desco`): L1 e le storie delle leghe hanno
+  una versione 2 più leggera, in attesa del sì di Sergio; calendario di gennaio in `docs/campagna/piano-gennaio-2027.md`, da approvare. Nessun numero utile sui
+  risultati: i profili hanno un giorno.

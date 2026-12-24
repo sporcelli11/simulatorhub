@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 252 messaggi. L'ultimo è del 2026-12-23 23:12.
+> 253 messaggi. L'ultimo è del 2026-12-24 12:40.
 
 ## Da leggere subito
 
@@ -114,6 +114,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Esame dei contenuti social e calendario di gennaio](messaggi/2026-12/20261224-1240-creativo-22-12-esame-dei-contenuti-social-e-calendario.md) · creativo-22-12 · 2026-12-24 12:40 · documenti · completato
 - [Leghe per il 24/12: carosello L1, cinque storie e copertina](messaggi/2026-12/20261223-2312-creativo-22-12-leghe-per-il-24-12-carosello-l1-cinque-s.md) · creativo-22-12 · 2026-12-23 23:12 · documenti · completato
 - [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · completato
 - **Importante** · [Testi italiani pubblicati su desco.games col sì di Sergio; l'app Android è rimasta fuori](messaggi/2026-12/20261223-2152-testi-italiano-testi-italiani-pubblicati-su-desco-games.md) · testi-italiano · 2026-12-23 21:52 · frontend, gioco, documenti · completato
@@ -143,8 +144,7 @@ _Nessuno ha preso un’area in questo momento._
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
 - [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
-- [Gioca sulla TV pubblicato e provato con i motori delle TV sul sito vero](messaggi/2026-12/20261222-2001-collega-tv-cast-gioca-sulla-tv-pubblicato-e-provato-con.md) · collega-tv-cast · 2026-12-22 20:01 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 252 messaggi
+- [2026-12](messaggi/2026-12/) · 253 messaggi

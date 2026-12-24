@@ -374,3 +374,8 @@ Quiz delle 12:30 e prima di cena. File in `/mnt/project-files/campagna/leghe-24-
   delle due persone della lega sta anche nel testo; sul telefono la voce «Leghe tra amici» è in fondo all'Inizio. Niente link o codici di lega nei commenti.
 - **Prima di uscire** (LEG, come per R5): Sergio crea una lega, la apre con il suo account e finisce una Briscola con un'altra persona.
 - **Uscita**: solo dopo il sì di Sergio, dal thread di Buffer.
+- **Sì di Sergio** (24/12, 0:40): «Sì, dopo la mia prova». Vale per i file nella cartella principale. **Versione 2** (24/12, dopo l'esame con le skill dei social):
+  meno testo sulle tavole 3-6, storia 1 con la domanda del carosello, desco.games scritto nelle storie 2 e 5, «Salva il post» nel testo. Sta in `leghe-24-12/versione-2/`
+  e prende il posto della prima solo con un nuovo sì.
+
+Dal 7/1 vale, se Sergio lo approva, il calendario di `piano-gennaio-2027.md`.
