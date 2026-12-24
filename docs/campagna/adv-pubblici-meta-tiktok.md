@@ -1,8 +1,8 @@
 # Pubblicità su Meta e TikTok, divisa per pubblico
 
 Scritto il 24/12/2026, su richiesta di Sergio: pianificare gli annunci su TikTok e Meta partendo dal pubblico, cioè persone più
-grandi e Gen Z. Completa `adv-prova-80-euro.md`: dove i due documenti dicono cose diverse, vale questo. **Proposta in attesa del sì
-di Sergio. Non è stato speso niente e nessun account è collegato.**
+grandi e Gen Z. Completa `adv-prova-80-euro.md`: dove i due documenti dicono cose diverse, vale questo. **Sergio ha scelto «Meta e poi TikTok» il 24/12.
+Non è stato speso niente e nessun account è collegato.**
 
 Skill usate, tutte del pacchetto social-media-skills: audience-research (i profili), campaign-and-launch-planning (le tre prove),
 goals-and-kpis (numeri e regole di stop), hook-writer (le frasi di apertura), tiktok-growth (la prova su TikTok).
@@ -194,7 +194,7 @@ arrivano, e tre tavoli in più possono essere un caso.
 
 ## 9. Che cosa serve per partire
 
-1. Il sì di Sergio a questo piano.
+1. Fatto il 24/12: Sergio ha scelto le tre prove, Meta e poi TikTok.
 2. Una partita di Scopa a casa con la TV e due telefoni, entro il 27 dicembre. Il 23 dicembre Sergio ha scritto che Desco funziona su una
    TV vera: restano da provare la registrazione e il link aperto dentro Instagram.
 3. L'account pubblicitario di Desco su Meta, con i passi già scritti in `campagna/adv/passi-account-meta.md`.
