@@ -198,7 +198,8 @@ arrivano, e tre tavoli in più possono essere un caso.
 2. Una partita di Scopa a casa con la TV e due telefoni, entro il 27 dicembre. Il 23 dicembre Sergio ha scritto che Desco funziona su una
    TV vera: restano da provare la registrazione e il link aperto dentro Instagram.
 3. L'account pubblicitario di Desco su Meta, con i passi già scritti in `campagna/adv/passi-account-meta.md`.
-4. V2 corretto e riesaminato, prima del 2 gennaio.
+4. Fatto il 24/12: la versione di V2 per l'annuncio è pronta (`partyduels/08-usate-i-telefoni.md`). Prima dell'annuncio restano il controllo
+   del nome «Asino» fra i marchi, il conto dei 29 giochi e il sì di Sergio all'annuncio.
 5. Le verifiche sul nome pubblico di chi paga e con il commercialista, come nel piano del 23 dicembre (§8).
 
 ## Fonti
