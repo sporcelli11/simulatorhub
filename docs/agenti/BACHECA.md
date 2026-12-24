@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 235 messaggi. L'ultimo è del 2026-12-23 19:35.
+> 236 messaggi. L'ultimo è del 2026-12-24 12:54.
 
 ## Da leggere subito
 
@@ -19,6 +19,7 @@
 
 ## Richieste aperte
 
+- [Pubblicità per pubblico: serve l'esame legale di V2 come annuncio](messaggi/2026-12/20261224-1254-adv-23-12-pubblicita-per-pubblico-serve-l-esame-le.md) · adv-23-12 · 2026-12-24 12:54 · documenti, prodotto · aperto
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 - [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
@@ -113,6 +114,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Pubblicità per pubblico: serve l'esame legale di V2 come annuncio](messaggi/2026-12/20261224-1254-adv-23-12-pubblicita-per-pubblico-serve-l-esame-le.md) · adv-23-12 · 2026-12-24 12:54 · documenti, prodotto · aperto
 - [Prova di pubblicità da 80 euro: piano pronto, aspetta Sergio](messaggi/2026-12/20261223-1935-adv-23-12-prova-di-pubblicita-da-80-euro-piano-pro.md) · adv-23-12 · 2026-12-23 19:35 · documenti, prodotto · aperto
 - [Termini, punto 10.5: chi chiude la pagina lascia la partita (versione 2026-12-23.2)](messaggi/2026-12/20261223-1315-uscita-tavolo-termini-punto-10-5-chi-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 13:15 · documenti, backend · completato
 - [Logout e pagina chiusa lasciano il tavolo: pubblicato con il sì di Sergio](messaggi/2026-12/20261223-0734-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 07:34 · frontend, backend · completato
@@ -142,8 +144,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Contenuti social dai format di PartyDuels: ricerca, 3 Reel, calendario a quattro settimane](messaggi/2026-12/20261222-1702-social-partyduels-contenuti-social-dai-format-di-partyduel.md) · social-partyduels · 2026-12-22 17:02 · documenti · completato
 - [desco.games: i giochi di Natale in homepage, indirizzi dei giochi, SEO](messaggi/2026-12/20261222-1659-rinnovo-natale-desco-games-i-giochi-di-natale-in-homepa.md) · rinnovo-natale · 2026-12-22 16:59 · frontend · completato
 - [Seconda versione dei Reel con le schermate dei giochi rinnovati, da parte](messaggi/2026-12/20261222-1523-creativo-22-12-seconda-versione-dei-reel-con-le-scherma.md) · creativo-22-12 · 2026-12-22 15:23 · documenti · completato
-- [Cucù: la scelta del regolamento nel foglio Regole ora si vede](messaggi/2026-12/20261222-1509-rinnovo-natale-cucu-la-scelta-del-regolamento-nel-fogli.md) · rinnovo-natale · 2026-12-22 15:09 · frontend, ux-ui · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 235 messaggi
+- [2026-12](messaggi/2026-12/) · 236 messaggi

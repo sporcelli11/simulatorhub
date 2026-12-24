@@ -3369,3 +3369,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - **23/12/2026 · piano della pubblicità** (agente adv-23-12): Sergio dà un tetto di 80 euro. Piano in `docs/campagna/adv-prova-80-euro.md`:
   un Reel solo (R9) su Instagram verso `/scopa`, dal 28/12 al 6/1 in due parti, con regole di stop. Prima serve la prova di Sergio con TV
   e telefoni. Niente speso, niente pubblicato, nessun codice cambiato. Le pagine ufficiali di Meta e TikTok non si aprono da qui.
+- **24/12/2026 · pubblicità divisa per pubblico** (agente adv-23-12): proposta in `docs/campagna/adv-pubblici-meta-tiktok.md`. Due pubblici, tre
+  prove da 21 euro più tasse: Facebook e Instagram dai 35 anni in su con R9, Instagram 18-27 con V2, TikTok «Promuovi» 18-24 con V2.
+  V2 così com'è non può diventare un annuncio (la tombola e il Cavadduzzu): serve una versione corretta e l'esame di LEG. Niente speso.

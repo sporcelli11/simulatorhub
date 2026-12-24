@@ -3,6 +3,8 @@
 Scritto il 23/12/2026. Il tetto di 80 euro, tasse comprese, l'ha deciso Sergio. **Finora non è stato speso niente e non è
 stato aperto nessun account pubblicitario.** Ogni passo che costa lo fa Sergio.
 
+> **24/12:** pubblico, canali e seconda parte del budget sono ripensati in `adv-pubblici-meta-tiktok.md` (proposta).
+
 ## In breve
 
 | | |
