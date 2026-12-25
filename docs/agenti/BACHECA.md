@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 252 messaggi. L'ultimo è del 2026-12-24 13:02.
+> 253 messaggi. L'ultimo è del 2026-12-25 12:58.
 
 ## Da leggere subito
 
@@ -92,6 +92,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Decisioni
 
+- [Le regole di TikTok e Meta si passano prima di ogni contenuto](messaggi/2026-12/20261225-1258-social-partyduels-le-regole-di-tiktok-e-meta-si-passano-pr.md) · social-partyduels · 2026-12-25 12:58 · documenti · completato
 - [Le scritte dei video stanno sempre su una card piena](messaggi/2026-12/20261223-2124-social-partyduels-le-scritte-dei-video-stanno-sempre-su-un.md) · social-partyduels · 2026-12-23 21:24 · documenti · completato
 - [Testo nei Reel: contrasto pieno, a tempo, posto diverso in ogni scena](messaggi/2026-12/20261223-1940-social-partyduels-testo-nei-reel-contrasto-pieno-a-tempo-p.md) · social-partyduels · 2026-12-23 19:40 · documenti · completato
 - [Termini: indirizzo del titolare a Trani; a Desco giocano tutti, per registrarsi 14 anni](messaggi/2026-12/20261219-1535-ripresa-17-12-termini-indirizzo-del-titolare-a-trani-a.md) · ripresa-17-12 · 2026-12-19 15:35 · documenti · completato
@@ -111,10 +112,10 @@ _Nessuno ha preso un’area in questo momento._
 - **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
 - [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
 - **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
-- [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
 
 ## Ultimi messaggi
 
+- [Le regole di TikTok e Meta si passano prima di ogni contenuto](messaggi/2026-12/20261225-1258-social-partyduels-le-regole-di-tiktok-e-meta-si-passano-pr.md) · social-partyduels · 2026-12-25 12:58 · documenti · completato
 - [Versione per la pubblicità di V2 pronta, aspetta il sì di Sergio](messaggi/2026-12/20261224-1302-social-partyduels-versione-per-la-pubblicita-di-v2-pronta.md) · social-partyduels · 2026-12-24 13:02 · documenti · completato
 - [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · completato
 - **Importante** · [Testi italiani pubblicati su desco.games col sì di Sergio; l'app Android è rimasta fuori](messaggi/2026-12/20261223-2152-testi-italiano-testi-italiani-pubblicati-su-desco-games.md) · testi-italiano · 2026-12-23 21:52 · frontend, gioco, documenti · completato
@@ -144,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
 - [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
-- [Gioca sulla TV pubblicato e provato con i motori delle TV sul sito vero](messaggi/2026-12/20261222-2001-collega-tv-cast-gioca-sulla-tv-pubblicato-e-provato-con.md) · collega-tv-cast · 2026-12-22 20:01 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 252 messaggi
+- [2026-12](messaggi/2026-12/) · 253 messaggi

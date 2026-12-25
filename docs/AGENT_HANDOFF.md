@@ -3416,3 +3416,8 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Burraco; al loro posto Gioco dell'oca, Asino, Domino, Dama e la Scopa sulla TV in attesa. Controllo riga per riga con la lista legale in
   `docs/campagna/partyduels/08-usate-i-telefoni.md`: nessuna riga che blocca, ma non è un parere. Sì di Sergio il 24/12: esce il 2/1 al posto
   di V2 (il sì vale per il post, non per l'annuncio). Niente pubblicato, niente speso, app non toccata (prove non rilanciate). Mai visto su un telefono.
+- **25/12/2026, regole di TikTok e Meta e video V3 per gli annunci** (thread PartyDuels): TikTok ha rifiutato la promozione di V2. Lette le regole ufficiali e
+  scritta la lista da passare prima di ogni contenuto, `docs/campagna/regole-annunci-piattaforme.md` (due pagine non si sono aperte, è scritto lì). V3 «La TV
+  fa la domanda» (`film/quiz-in-tv.html`) mostra solo il Quiz delle feste. **Aperto, prima di pagare**: la pagina `/quiz` non ha un collegamento a contatti e
+  privacy e in «Altri giochi» mostra dadi, carte e un fiasco di vino; sono modifiche al sito, serve il sì di Sergio. Dal 7/1 la tovaglia di Natale non c'è più: V3
+  va rifatto. App non toccata, prove non rilanciate. Mai visto su un telefono vero.

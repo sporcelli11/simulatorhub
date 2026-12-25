@@ -44,6 +44,9 @@ Tombola e il Quiz arrivano a 30. Segnalato in bacheca; qui non si è toccato il 
 
 ## La versione per l'annuncio (24/12)
 
+**25/12: TikTok ha rifiutato la promozione di questo video** (motivo generico; la causa più probabile è il codice QR). Non si ripropone come annuncio: si usa V3,
+con la lista in [`../regole-annunci-piattaforme.md`](../regole-annunci-piattaforme.md). L'esame qui sotto guardava solo le regole legali.
+
 **Sì di Sergio il 24/12**: esce il 2/1 alle 18:30 al posto di V2. Il sì vale per il post, non per la pubblicità.
 Su TikTok è uscita il 25/12 alle 12:04 (anticipata su richiesta di Sergio, per promuoverla): il 2/1 esce solo su Instagram e Facebook.
 

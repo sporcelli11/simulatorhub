@@ -285,6 +285,7 @@ Dal 23/12 al 6/1 si aggiungono N1 il 27/12, N2 l'1/1 e V2 il 2/1 (la sera, dopo 
 | dom 27/12 | 18:30 | Reel, 45 s | **N1 «In famiglia si gioca a carte dopo cena»** | far conoscere: famiglie | TV, telefono, regole, punti | fatto |
 | ven 1/1 | 17:30 | Reel, 37 s | **N2 «Che animale sei al tavolo?»** | far conoscere: chi ha una famiglia da prendere in giro | scelta dell'animale | fatto |
 | ven 1/1 | sera | Storie | SQ3 «Chi è?» | far partecipare | scelta dell'animale | fatto |
+| ven 25/12 | appena pronto | Video, 23 s, solo TikTok | **V3 «La TV fa la domanda»** | mostrare che si gioca sulla TV con il telefono, con le regole degli annunci | Quiz delle feste, da 2 a 30 persone | Sergio 25/12: «pubblicalo direttamente»; lo pubblica il thread di Buffer |
 | sab 2/1 | 18:30 | Reel, 19 s | **V2 «Usate i telefoni!»** (al posto di V1, uscito il 23/12) | spiegare: chi ha gli amici a casa e nessun mazzo | codice da inquadrare, 29 giochi, carte sul telefono | approvato il 23/12, esce con Buffer |
 | gio 7/1 | 20:30 | Reel, 45 s | **N3 «La telecronaca»** | far restare: chi gioca a Scopa | una mano di Scopa, TV e telefono | fatto |
 | gio 7/1 | sera | Storie | SQ4 «Tocca a te» | far provare | Scopa | fatto |

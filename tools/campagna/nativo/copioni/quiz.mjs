@@ -1,7 +1,7 @@
 // Il Quiz delle feste: una domanda, quattro telefoni, chi risponde prima prende di più. DOMANDA=<n> sceglie la partita
 // (il seme) in cui la prima domanda è quella voluta: la cerca trova-quiz.mjs.
 import { apri } from '../registra.mjs';
-const g = await apri({ out: process.argv[2], gioco: 'quiz', nomi: ['Nonno', 'Marta', 'Luca', 'Giulia'], seme: Number(process.env.SEME) || 3, opzioni: { categoria: process.env.CATEGORIA || 'tutte', tempo: 10 } });
+const g = await apri({ out: process.argv[2], gioco: 'quiz', nomi: ['Nonno', 'Marta', 'Luca', 'Giulia'], seme: Number(process.env.SEME) || 3, tovaglia: process.env.TOVAGLIA || "verde", opzioni: { categoria: process.env.CATEGORIA || 'tutte', tempo: 10 } });
 // la prima domanda della partita è quella che contiene DOMANDA (una parte del testo): si mescola finché esce
 const CHE = process.env.DOMANDA || 'capitone';
 await g.cerca((s, m) => { const v = m.view(0); return String(v.domanda ?? v.testo ?? JSON.stringify(v)).includes(CHE); });

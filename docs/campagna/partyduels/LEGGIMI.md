@@ -49,3 +49,7 @@ su Instagram, Facebook e TikTok con Buffer (`/mnt/project-files/campagna/buffer/
 
 **V2, «Usate i telefoni!»** (23/12, secondo esempio di Sergio): fatto e approvato il 23/12 (terza versione, scritte su card piene). Esce sabato 2/1 alle 18:30 con Buffer, il posto lasciato da V1. Analisi e
 storyboard in [`08-usate-i-telefoni.md`](08-usate-i-telefoni.md).
+
+**V3, «La TV fa la domanda, tu rispondi dal telefono»** (25/12, dopo il rifiuto di TikTok alla promozione di V2): fatto apposta per gli annunci, solo il Quiz delle
+feste, senza codice QR, carte, dadi e panno verde. Sergio: «appena fai il contenuto, pubblicalo direttamente» (solo TikTok, non vale per la spesa). Lista delle
+regole ed esame riga per riga in [`../regole-annunci-piattaforme.md`](../regole-annunci-piattaforme.md): **si passa prima di ogni contenuto nuovo**.

@@ -83,6 +83,7 @@ che tocca il punto vero. `stanza()`, `regge(tel)`, `indica(tel)`, `aMano(t)`. Le
 |---|---|---|
 | V1 sopra e sotto | `scopa`, `cucu-scambio`; `GIOCO=trentuno node $N/copioni/gesti.mjs reg/g-trentuno` (poi `oca`, `quiz`, `tombola`) | `fai.sh film/sopra-sotto.html V1-tocchi-il-telefono` |
 | V2 usate i telefoni | `sala.mjs` (la TV in attesa); `GIOCO=scacchi N=2 PRIMA=12 node $N/copioni/montaggio.mjs reg/m-scacchi` (poi `dama` N=2 PRIMA=14 MOSSE=4 OGNI=1200, `burraco` N=2 PRIMA=40 MOSSE=4, `domino` PRIMA=12, `briscola` PRIMA=6 MOSSE=4 OGNI=1300); `reg/m-quattro`: `GIOCO=briscola PRIMA=8 MOSSE=4 OGNI=900 SEME=9 FILMA=tel0,tel1,tel2,tel3`; più quelle di V1 e `g-cavadduzzu` | `SCIA= fai.sh film/usate-i-telefoni.html V2-usate-i-telefoni` (senza scia: le parole restano nitide); copertina: `FERMI=4.95`, un fotogramma del video |
+| V3 quiz in TV | `TOVAGLIA=natale CATEGORIA=casa DOMANDA="orso polare, sotto" LUCA=bianca FILMA=tv,tel0,tel1,tel2,tel3 node $N/copioni/quiz.mjs reg/v3-orso`; `… DOMANDA="cachemire" LUCA=pecora FILMA=tv,tel3 … reg/v3-capra` | `SCIA= PARTI=4 fai.sh film/quiz-in-tv.html V3` |
 
 Con tagli più fitti di uno al secondo si misurano i lampi: `python3 $N/lampi.py out/<video>.mp4`.
 
