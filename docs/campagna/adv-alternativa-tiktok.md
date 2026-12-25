@@ -11,7 +11,7 @@ quindi aspettare gennaio: **parte appena il sito aperto dentro TikTok è stato p
 
 | Prova | A chi | Dove | Video | Quando | Con le tasse |
 |---|---|---|---|---|---|
-| 1 | Chi invita gli amici, 18-24 anni | TikTok | V2 | Tre giorni dall'approvazione, al più presto dal 26 dicembre | 25,62 € |
+| 1 | Chi invita gli amici, 18-24 anni | TikTok | V2 | Tre giorni dall'approvazione, al più presto dal 26 dicembre, se il pagamento riesce | 25,62 € |
 
 Il giorno dopo la fine si leggono i numeri e si decide il resto.
 
@@ -53,6 +53,19 @@ Lette nella schermata vera di Sergio il 25/12, tranne le righe segnate.
 - Se TikTok chiede un pixel sul sito o il collegamento con Ads Manager, si dice no: cambierebbe il riquadro dei cookie e l'informativa.
 - «More engaged visits» cerca chi resta sul sito, non chi tocca soltanto. Ci si può aspettare meno tocchi e più cari. Non ho trovato una
   pagina di TikTok che spieghi come conta queste visite dentro «Promuovi».
+
+## Il pagamento non riuscito del 25 dicembre
+
+Alle 12:09 TikTok ha rifiutato il pagamento: «There is an issue with your account status… use another payment method». Prima era stata rifiutata
+una carta per attività insolita. **Non è stato comprato niente.** Non ho trovato una spiegazione ufficiale di questo messaggio: può
+dipendere dal metodo di pagamento oppure da un limite messo da TikTok sull'account.
+
+1. **25 dicembre**: nessun altro tentativo. Sergio controlla con la banca che non ci sia un addebito in sospeso o un blocco sui pagamenti all'estero.
+2. **Dal 26 dicembre**: un solo tentativo, con un altro metodo, dallo stesso computer e senza VPN, dopo i controlli qui sotto.
+3. **Se compare lo stesso messaggio**: non si prova una terza carta e non si apre un altro account. Sergio scrive all'assistenza di TikTok
+   dalla pagina di «Promuovi» e chiede che cosa limita l'account.
+4. **Se il 2 gennaio sono bloccati sia TikTok sia Meta**: la pubblicità aspetta e gli 80 € restano a Sergio. I post normali
+   continuano, e i loro numeri dicono intanto quale video funziona meglio.
 
 ## Prima di toccare «Buy»
 
