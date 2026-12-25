@@ -4,6 +4,14 @@ Scritto il 25/12/2026. Meta mostra a Sergio «Il tuo accesso alla pubblicità pr
 inserzioni, né creare account pubblicitari o portfolio business. **Il 25/12 Sergio ha scelto: «intanto andiamo con tiktok». Il sì vale
 per il piano, non per la spesa. Niente speso, tetto di 80 € in tutto con le tasse.** Pubblici, regole di stop e testi restano quelli di `adv-pubblici-meta-tiktok.md`.
 
+> **FERMO dal 25/12 alle 12:49.** Sergio ha chiesto a TikTok il rimborso del saldo «Promuovi» (24 € più IVA, cioè 29,28 €). Quel saldo non si usa
+> per altri annunci. **Nessun annuncio nuovo finché non lo decide lui**: date e proposte qui sotto valgono solo se dice di riprendere.
+>
+> - Se TikTok rifiuta o non risponde entro il 2 gennaio, si manda il modulo di recesso a withdrawal@tiktok.com entro l'8 gennaio (indicazione del
+>   coordinatore, non ricontrollata qui).
+> - Finché il rimborso non arriva, i 29,28 € contano nel tetto: degli 80 € ne restano 50,72.
+> - R3 e R4 sono stati tolti da TikTok con il sì di Sergio. Restano su Instagram e Facebook.
+
 ## Quale strada si prende
 
 V2 è su TikTok dal 25/12 (`https://tiktok.com/@desco.games/video/7723195642511723809`) e «Promuovi» funziona dal computer. La prova non deve
@@ -73,8 +81,8 @@ verso la prima pagina**, su nessun canale.
 
 | Pezzo | Su TikTok | Motivo |
 |---|---|---|
-| R3 Tombola, 25/12 alle 17:30 | Proposto di toglierlo fino alla risposta al ricorso | Scegliere un numero che esce, con la Smorfia, ricorda il lotto |
-| R4 Cavadduzzu, 26/12 alle 18:30 | Proposto di toglierlo fino alla risposta al ricorso | Scegliere un cavallo prima della corsa ricorda le scommesse |
+| R3 Tombola, 25/12 alle 17:30 | Tolto il 25/12 con il sì di Sergio | Scegliere un numero che esce, con la Smorfia, ricorda il lotto |
+| R4 Cavadduzzu, 26/12 alle 18:30 | Tolto il 25/12 con il sì di Sergio | Scegliere un cavallo prima della corsa ricorda le scommesse |
 | B2 «Come si comincia», non in coda | Da rifare senza QR | QR nelle tavole 4 e 5 |
 | C1, N1, N2, R5, R6, R7, R8, R9 | Restano | Nessun QR e nessuna somiglianza evidente con il gioco d'azzardo |
 
