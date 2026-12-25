@@ -45,6 +45,7 @@ Tombola e il Quiz arrivano a 30. Segnalato in bacheca; qui non si è toccato il 
 ## La versione per l'annuncio (24/12)
 
 **Sì di Sergio il 24/12**: esce il 2/1 alle 18:30 al posto di V2. Il sì vale per il post, non per la pubblicità.
+Su TikTok è uscita il 25/12 alle 12:04 (anticipata su richiesta di Sergio, per promuoverla): il 2/1 esce solo su Instagram e Facebook.
 
 V2 non può diventare un annuncio: mostra il cartello «La tombola», la scheda «Tombola» sulla TV in attesa (B3) e la corsa del Cavadduzzu (come R4). La
 variante è la stessa pagina con `?annuncio` e si rende con `SCIA= PARTI=4 fai.sh "film/usate-i-telefoni.html?annuncio" V2-annuncio`. V2 resta com'era.
