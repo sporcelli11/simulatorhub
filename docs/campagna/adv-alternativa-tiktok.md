@@ -6,61 +6,80 @@ per il piano, non per la spesa. Niente speso, tetto di 80 € in tutto con le ta
 
 ## Quale strada si prende
 
-TikTok parte per primo, dal 3 al 5 gennaio, qualunque cosa succeda con Meta. Il 7 gennaio si decide il resto:
-
-| Che cosa succede con Meta | Che cosa si fa |
-|---|---|
-| Sbloccata entro il 7 gennaio | Si continua con Meta (strada A) |
-| Controllo respinto o nessuna risposta | Si resta su TikTok (strada B) |
-
-I post normali non cambiano: R9 esce lunedì 28 alle 12:30 e V2 sabato 2 gennaio alle 18:30, su tutti e tre i canali. Se qualcosa non esce su
-Facebook o Instagram, va guardato subito: finora il messaggio di Meta parla solo di pubblicità.
-
-## Le date
-
-**Strada A: TikTok, poi Meta**
+V2 è su TikTok dal 25/12 (`https://tiktok.com/@desco.games/video/7723195642511723809`) e «Promuovi» funziona dal computer. La prova non deve
+quindi aspettare gennaio: **parte appena il sito aperto dentro TikTok è stato provato**. Prima si parte, più sere di festa si prendono.
 
 | Prova | A chi | Dove | Video | Quando | Con le tasse |
 |---|---|---|---|---|---|
-| 1 | Chi invita gli amici, 18-24 anni | TikTok | V2 | 3-5 gennaio | circa 26 € |
-| 2 | Chi gioca già a carte, 35 anni e oltre | Facebook e Instagram | R9 | 9-11 gennaio | 26,39 € |
-| 3 | Chi invita gli amici, 18-27 anni | Instagram | V2 | 16-18 gennaio | 26,39 € |
+| 1 | Chi invita gli amici, 18-24 anni | TikTok | V2 | Tre giorni dall'approvazione, al più presto dal 26 dicembre | 25,62 € |
 
-**Strada B: solo TikTok**
+Il giorno dopo la fine si leggono i numeri e si decide il resto.
 
-| Prova | A chi | Video | Quando | Con le tasse |
-|---|---|---|---|---|
-| 1 | Chi invita gli amici, 18-24 anni | V2 | 3-5 gennaio | circa 26 € |
-| 2 | Chi gioca già a carte, 35 anni e oltre | R9 | 9-11 gennaio | circa 26 € |
-| Resto | | | | 26 € non spesi |
+**Se Meta si sblocca entro il 7 gennaio**
 
-I più grandi su TikTok ci sono, ma sono meno: lo usa il 30,5% fra i 45 e i 64 anni, contro il 73,3% di Facebook (Censis 2026). La seconda
-prova della strada B è quindi un ripiego, e parte solo se la prima ha portato almeno 25 tocchi. Gli ultimi 26 € si tengono da parte.
+| Prova | A chi | Dove | Video | Quando | Con le tasse |
+|---|---|---|---|---|---|
+| 2 | Chi gioca già a carte, 35 anni e oltre | Facebook e Instagram | R9 | 3-5 gennaio se sbloccata entro l'1, altrimenti 9-11 gennaio | 26,39 € |
+| 3 | Chi invita gli amici, 18-27 anni | Instagram | V2 | La settimana dopo la prova 2 | 26,39 € |
 
-Dopo ogni prova si leggono i numeri: il 7, il 13 e il 20 gennaio. Il 7 si sceglie anche fra la strada A e la strada B.
+**Se il 7 gennaio Meta è ancora bloccata**
 
-## I passi su TikTok, uno alla volta
+| Prova | A chi | Dove | Video | Quando | Con le tasse |
+|---|---|---|---|---|---|
+| 2 | Chi gioca già a carte, 35 anni e oltre | TikTok | R9 | 9-11 gennaio | 25,62 € |
+| Resto | | | | | circa 28 € non spesi |
 
-**Da fare con calma, entro il 31 dicembre. Non si paga niente.**
+I più grandi su TikTok ci sono, ma sono meno: lo usa il 30,5% fra i 45 e i 64 anni, contro il 73,3% di Facebook (Censis 2026). Questa seconda
+prova è un ripiego e parte solo se la prima è andata bene.
 
-1. Sergio apre dal computer `https://www.tiktok.com/promote/web/main`, dopo essere entrato con **desco.games**, e manda una schermata.
-   L'indirizzo viene da una guida esterna che cita l'aiuto di TikTok: non l'ho provato.
-2. Sceglie un video già uscito, **senza confermare**, per leggere quattro cose: se c'è «Più visite al sito», se si può mettere il link,
-   quali età si possono scegliere, qual è la spesa minima in euro. Poi chiude la pagina.
-3. Se manca il link al sito, la prova non parte. Comprare solo visualizzazioni non risponde alla nostra domanda.
+I post normali non cambiano. Se qualcosa non esce su Facebook o Instagram va guardato subito: finora il messaggio di Meta parla solo di
+pubblicità.
 
-**Sabato 2 gennaio, dopo le 18:30.**
+## Le impostazioni su TikTok
 
-4. Controllare che V2 sia uscito su TikTok, visibile a tutti, con «Contenuto promozionale» acceso.
-5. Segnare i tavoli dei sette giorni precedenti, dalla console di Desco.
-6. Impostare: V2, «Più visite al sito», pubblico scelto a mano, Italia, **18-24 anni**, 7 € al giorno per 3 giorni e questo link:
-   `https://desco.games/?utm_source=tiktok&utm_medium=annuncio&utm_campaign=prova3&utm_content=v2`
-7. Guardare il totale. **Se supera 26,50 € con le tasse, si abbassa la cifra.** La carta la scrive Sergio sulla pagina di TikTok.
-8. Confermare solo dopo il sì di Sergio alla cifra. L'ordine si paga subito e, secondo le condizioni di TikTok, di regola non si
-   rimborsa. Se TikTok non approva il video, l'importo dovrebbe tornare nel saldo di «Promuovi».
+Lette nella schermata vera di Sergio il 25/12, tranne le righe segnate.
 
-TikTok controlla il video prima di mostrarlo: una guida parla di 48 ore al massimo di solito. Se l'approvazione arriva tardi, i tre giorni si
-spostano in avanti, e con loro il giorno in cui si leggono i numeri.
+| Voce | Che cosa si mette |
+|---|---|
+| Obiettivo | Get sales, poi «More engaged visits» |
+| Video | V2, uscito il 25/12 |
+| Indirizzo | `https://desco.games/?utm_source=tiktok&utm_medium=annuncio&utm_campaign=prova3&utm_content=v2`. **All'inizio c'è il profilo TikTok: va cambiato** |
+| Pulsante | Learn more |
+| Pubblico | Scelto a mano: Italia, **solo 18-24 anni** (schermata non ancora vista) |
+| Spesa | 7 € al giorno per 3 giorni: 21 € più IVA al 22% = **25,62 €** (durata e cifra non ancora viste nella schermata) |
+
+- **Se la fascia 18-24 non si può scegliere, ci si ferma**: con il pubblico automatico l'annuncio potrebbe arrivare ai minorenni.
+- Se il totale supera 26,50 €, si abbassa la cifra.
+- Se TikTok chiede un pixel sul sito o il collegamento con Ads Manager, si dice no: cambierebbe il riquadro dei cookie e l'informativa.
+- «More engaged visits» cerca chi resta sul sito, non chi tocca soltanto. Ci si può aspettare meno tocchi e più cari. Non ho trovato una
+  pagina di TikTok che spieghi come conta queste visite dentro «Promuovi».
+
+## Prima di toccare «Buy»
+
+1. Sergio apre `desco.games` dentro TikTok dal telefono e comincia una partita contro il computer.
+2. Sergio legge nella console di Desco, alla voce Statistiche, i tavoli degli ultimi sette giorni e il numero si scrive.
+3. Una schermata mostra insieme indirizzo, pubblico e totale.
+4. Sergio dà il sì a quella cifra. La carta la scrive lui sulla pagina di TikTok. L'ordine si paga subito e, secondo le condizioni di TikTok,
+   di regola non si rimborsa. Se il video non viene approvato, l'importo dovrebbe tornare nel saldo di «Promuovi».
+
+Una guida parla di 48 ore al massimo, di solito, per l'approvazione. I tre giorni si contano da lì.
+
+## Quando ci si ferma
+
+Regole aggiornate il 25/12 per questa prova, perché l'obiettivo di TikTok non è il semplice tocco. Le soglie sono una scelta nostra.
+
+| Alla fine dei tre giorni | Che cosa si fa |
+|---|---|
+| Meno di 15 tocchi sul link (più di 1,40 € l'uno) | Il video non convince questo pubblico. Su TikTok non si spende altro |
+| Almeno 15 tocchi, ma nessun tavolo in più del solito | Il problema è il sito. Si ferma tutto e si sistema la prima pagina |
+| Almeno 15 tocchi e da 1 a 2 tavoli in più | Risultato incerto: può essere un caso. Si passa alla prova dopo, senza ripetere questa |
+| Almeno 15 tocchi e almeno 3 tavoli in più | Promossa |
+
+**Durante la prova** non si cambia niente, tranne in due casi: l'annuncio porta a una pagina sbagliata, oppure il sito non funziona. Allora si ferma
+subito dalla schermata di «Promuovi».
+
+**Attenzione al confronto.** I sette giorni prima comprendono Vigilia e Natale, quando si gioca di più, e negli stessi giorni escono altri post.
+Il dato più pulito sono le visite con `prova3` nella console, anche se conta solo chi accetta i cookie.
 
 **Che cosa chiede TikTok**, dalle sue pagine lette nei risultati di ricerca: almeno 18 anni, video pubblico, suono originale o con uso
 commerciale permesso. V2 ha musica e suoni fatti da noi. Un controllo automatico può comunque scambiare le carte per gioco d'azzardo: se
@@ -70,10 +89,11 @@ succede, si chiede una revisione e non si aggira il rifiuto.
 
 | Controllo | Stato |
 |---|---|
-| Il video dice «29 giochi» | Ricontati il 25/12 sul ramo pubblicato: sono 29. Da rifare il 2 gennaio |
+| Il video dice «29 giochi» | Ricontati il 25/12 sul ramo pubblicato: sono 29. Da rifare il giorno dell'ordine |
 | «Asino» come marchio | Una ricerca sul web non trova marchi per giochi di carte. Le banche dati ufficiali (UIBM, EUIPO) non sono state consultate |
-| Sì di Sergio a V2 come annuncio | Manca: per ora ha detto sì al post |
-| Prova a casa con TV e due telefoni, e link aperto dentro TikTok | Manca |
+| Sì di Sergio a V2 come annuncio | Lo dà quando approva la schermata finale con la cifra |
+| Link aperto dentro TikTok, con una partita cominciata | Manca |
+| Prova a casa con TV e due telefoni | Il 23/12 Sergio ha scritto che Desco funziona su una TV vera; due telefoni e account nuovo non sono confermati |
 
 ## Meta: che cosa si fa e che cosa no
 
