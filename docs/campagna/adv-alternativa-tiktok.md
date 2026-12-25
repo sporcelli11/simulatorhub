@@ -62,12 +62,23 @@ saldo di «Promuovi». Il motivo è generico: «non idoneo per la pagina Per te�
 
 | Che cosa | Regola di TikTok (letta nei risultati di ricerca) |
 |---|---|
-| V2 mostra due volte un codice QR grande | I QR negli annunci sono vietati, e l'Italia è nell'elenco |
+| V2 mostra due volte un codice QR grande. **È la causa più probabile** | I QR negli annunci sono vietati, e l'Italia è nell'elenco. I video con un QR di solito non sono idonei per la pagina Per te, anche come post normali |
 | Il link portava alla prima pagina, che mostra subito Tombola, Sette e mezzo e Mercante in fiera | Conta anche la pagina di arrivo. In Italia i giochi di tipo casinò senza denaro chiedono un permesso di TikTok |
 | V2 si apre con i dadi e mostra molte carte | Un controllo può scambiarle per gioco d'azzardo |
 
 I primi due punti erano sfuggiti anche al controllo fatto prima dell'ordine. **Da qui in avanti: nessun QR nei video sponsorizzati e nessun annuncio
 verso la prima pagina**, su nessun canale.
+
+**Controllo dei post in coda, 25/12** (QR cercati con un programma in tutti i video e nelle tavole, poi fotogrammi guardati):
+
+| Pezzo | Su TikTok | Motivo |
+|---|---|---|
+| R3 Tombola, 25/12 alle 17:30 | Proposto di toglierlo fino alla risposta al ricorso | Scegliere un numero che esce, con la Smorfia, ricorda il lotto |
+| R4 Cavadduzzu, 26/12 alle 18:30 | Proposto di toglierlo fino alla risposta al ricorso | Scegliere un cavallo prima della corsa ricorda le scommesse |
+| B2 «Come si comincia», non in coda | Da rifare senza QR | QR nelle tavole 4 e 5 |
+| C1, N1, N2, R5, R6, R7, R8, R9 | Restano | Nessun QR e nessuna somiglianza evidente con il gioco d'azzardo |
+
+R8 e `desco.games/quiz` vanno bene come annuncio: la pagina non mostra Tombola, Sette e mezzo o Mercante in fiera.
 
 **Il ricorso** (si può fare fino al 30/06/2027 e ripresentare dopo la risposta):
 
@@ -141,6 +152,7 @@ succede, si chiede una revisione e non si aggira il rifiuto.
 
 ## Fonti
 
+- Pagina Per te e codici QR: https://www.tiktok.com/safety/en/policies-and-engagement/fyf-standards
 - Regole TikTok: https://ads.tiktok.com/help/article/tiktok-ads-policy-ad-format-and-functionality ,
   https://ads.tiktok.com/resources/help/article/tiktok-ads-policy-gambling-and-games (aggiornata a dicembre 2026, cambiamenti non letti)
 
