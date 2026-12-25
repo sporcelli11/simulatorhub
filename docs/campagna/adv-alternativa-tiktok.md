@@ -7,11 +7,11 @@ per il piano, non per la spesa. Niente speso, tetto di 80 € in tutto con le ta
 ## Quale strada si prende
 
 V2 è su TikTok dal 25/12 (`https://tiktok.com/@desco.games/video/7723195642511723809`) e «Promuovi» funziona dal computer. La prova non deve
-quindi aspettare gennaio: **parte appena il sito aperto dentro TikTok è stato provato**. Prima si parte, più sere di festa si prendono.
+quindi aspettare gennaio: si può partire appena TikTok approva un video.
 
 | Prova | A chi | Dove | Video | Quando | Con le tasse |
 |---|---|---|---|---|---|
-| 1 | Chi invita gli amici, 18-24 anni | TikTok | V2 | Tre giorni dall'approvazione, al più presto dal 26 dicembre, se il pagamento riesce | 25,62 € |
+| 1 | Chi invita gli amici, 18-24 anni | TikTok | V2 | FERMA: V2 rifiutato il 25/12, vedi sotto | 25,62 € |
 
 Il giorno dopo la fine si leggono i numeri e si decide il resto.
 
@@ -54,18 +54,38 @@ Lette nella schermata vera di Sergio il 25/12, tranne le righe segnate.
 - «More engaged visits» cerca chi resta sul sito, non chi tocca soltanto. Ci si può aspettare meno tocchi e più cari. Non ho trovato una
   pagina di TikTok che spieghi come conta queste visite dentro «Promuovi».
 
-## Il pagamento non riuscito del 25 dicembre
+## Il rifiuto del 25 dicembre
 
-Alle 12:09 TikTok ha rifiutato il pagamento: «There is an issue with your account status… use another payment method». Prima era stata rifiutata
-una carta per attività insolita. **Non è stato comprato niente.** Non ho trovato una spiegazione ufficiale di questo messaggio: può
-dipendere dal metodo di pagamento oppure da un limite messo da TikTok sull'account.
+Dopo un primo pagamento respinto alle 12:09, l'ordine è passato, ma TikTok **ha rifiutato la promozione di V2** prima di mostrarla. Il budget torna sul
+saldo di «Promuovi». Il motivo è generico: «non idoneo per la pagina Per te», con quattro categorie possibili, fra cui i beni regolamentati.
+**La causa precisa non si conosce.** Riguardando video e pagina di arrivo, i punti a rischio sono questi:
 
-1. **25 dicembre**: nessun altro tentativo. Sergio controlla con la banca che non ci sia un addebito in sospeso o un blocco sui pagamenti all'estero.
-2. **Dal 26 dicembre**: un solo tentativo, con un altro metodo, dallo stesso computer e senza VPN, dopo i controlli qui sotto.
-3. **Se compare lo stesso messaggio**: non si prova una terza carta e non si apre un altro account. Sergio scrive all'assistenza di TikTok
-   dalla pagina di «Promuovi» e chiede che cosa limita l'account.
-4. **Se il 2 gennaio sono bloccati sia TikTok sia Meta**: la pubblicità aspetta e gli 80 € restano a Sergio. I post normali
-   continuano, e i loro numeri dicono intanto quale video funziona meglio.
+| Che cosa | Regola di TikTok (letta nei risultati di ricerca) |
+|---|---|
+| V2 mostra due volte un codice QR grande | I QR negli annunci sono vietati, e l'Italia è nell'elenco |
+| Il link portava alla prima pagina, che mostra subito Tombola, Sette e mezzo e Mercante in fiera | Conta anche la pagina di arrivo. In Italia i giochi di tipo casinò senza denaro chiedono un permesso di TikTok |
+| V2 si apre con i dadi e mostra molte carte | Un controllo può scambiarle per gioco d'azzardo |
+
+I primi due punti erano sfuggiti anche al controllo fatto prima dell'ordine. **Da qui in avanti: nessun QR nei video sponsorizzati e nessun annuncio
+verso la prima pagina**, su nessun canale.
+
+**Il ricorso** (si può fare fino al 30/06/2027 e ripresentare dopo la risposta):
+
+> Chiedo una nuova revisione. Il video presenta Desco, un sito italiano di giochi da tavolo e di carte tradizionali per famiglie e amici: Scopa,
+> Briscola, Cucù, Asino, Domino, Dama, Scacchi, Gioco dell'oca e un quiz. Giocare non costa niente. Non si gioca con denaro, non ci sono
+> scommesse e non si vincono premi in denaro. La TV mostra il tavolo e ognuno gioca dal proprio telefono. Se una scena specifica non è idonea,
+> indicatemela: la modificherò.
+
+**Dopo la risposta**, un solo video alla volta:
+
+| Video | Pagina | Rischio di un nuovo rifiuto |
+|---|---|---|
+| R8 «Quiz dell'uva», esce il 31/12 | `desco.games/quiz` | Il più basso: niente carte da gioco, dadi o QR. **È la proposta** |
+| R9 «Guarda il telefono», esce il 28/12 | `desco.games/scopa` | Medio: niente dadi né QR, ma carte su un panno verde |
+| V2 senza QR e senza dadi | `desco.games/quiz` o `/scopa` | Medio: va rifatto e pubblicato di nuovo |
+
+Se viene rifiutato anche il quiz, la pubblicità su TikTok si ferma. Se il 2 gennaio sono bloccati sia TikTok sia Meta, gli 80 € restano a Sergio e
+si guardano i numeri dei post normali.
 
 ## Prima di toccare «Buy»
 
@@ -120,6 +140,9 @@ succede, si chiede una revisione e non si aggira il rifiuto.
 - Quando Meta sblocca il profilo, si riparte dal passo 1 di `passi-account-meta.md`.
 
 ## Fonti
+
+- Regole TikTok: https://ads.tiktok.com/help/article/tiktok-ads-policy-ad-format-and-functionality ,
+  https://ads.tiktok.com/resources/help/article/tiktok-ads-policy-gambling-and-games (aggiornata a dicembre 2026, cambiamenti non letti)
 
 Lette nei risultati di ricerca del 25/12/2026, non aperte per intero.
 

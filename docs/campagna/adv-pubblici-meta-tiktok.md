@@ -8,6 +8,7 @@ Skill usate, tutte del pacchetto social-media-skills: audience-research (i profi
 goals-and-kpis (numeri e regole di stop), hook-writer (le frasi di apertura), tiktok-growth (la prova su TikTok).
 
 > **25/12:** il profilo di Sergio non può fare pubblicità su Meta. Date e passi alternativi in `adv-alternativa-tiktok.md`.
+> V2 è stato rifiutato da TikTok. Nessun annuncio usa più video con il QR o il link alla prima pagina.
 
 ## In breve
 

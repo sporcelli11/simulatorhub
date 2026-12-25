@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 237 messaggi. L'ultimo è del 2026-12-25 11:18.
+> 238 messaggi. L'ultimo è del 2026-12-25 12:35.
 
 ## Da leggere subito
 
@@ -31,6 +31,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
+- [TikTok rifiuta V2 come annuncio: niente QR e niente prima pagina](messaggi/2026-12/20261225-1235-adv-23-12-tiktok-rifiuta-v2-come-annuncio-niente-q.md) · adv-23-12 · 2026-12-25 12:35 · documenti, prodotto · aperto
 - [Due testi dell'app non tornano con quello che succede](messaggi/2026-12/20261222-1123-creativo-22-12-due-testi-dell-app-non-tornano-con-quell.md) · creativo-22-12 · 2026-12-22 11:23 · frontend, documenti · aperto
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
 
@@ -114,6 +115,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [TikTok rifiuta V2 come annuncio: niente QR e niente prima pagina](messaggi/2026-12/20261225-1235-adv-23-12-tiktok-rifiuta-v2-come-annuncio-niente-q.md) · adv-23-12 · 2026-12-25 12:35 · documenti, prodotto · aperto
 - [Pubblicità: Meta bloccata, alternativa da TikTok](messaggi/2026-12/20261225-1118-adv-23-12-pubblicita-meta-bloccata-alternativa-da.md) · adv-23-12 · 2026-12-25 11:18 · documenti, prodotto · completato
 - [Pubblicità per pubblico: serve l'esame legale di V2 come annuncio](messaggi/2026-12/20261224-1254-adv-23-12-pubblicita-per-pubblico-serve-l-esame-le.md) · adv-23-12 · 2026-12-24 12:54 · documenti, prodotto · aperto
 - [Prova di pubblicità da 80 euro: piano pronto, aspetta Sergio](messaggi/2026-12/20261223-1935-adv-23-12-prova-di-pubblicita-da-80-euro-piano-pro.md) · adv-23-12 · 2026-12-23 19:35 · documenti, prodotto · aperto
@@ -143,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [desco.games: i giochi di Natale in prima pagina, un indirizzo per gioco (sul ramo, da pubblicare)](messaggi/2026-12/20261222-1748-rinnovo-natale-desco-games-i-giochi-di-natale-in-prima.md) · rinnovo-natale · 2026-12-22 17:48 · frontend · completato
 - [Format sociali da PartyDuels: 3 Reel con gli animali, carosello, 5 sequenze di storie, piano fino al 19/1](messaggi/2026-12/20261222-1727-social-partyduels-format-sociali-da-partyduels-3-reel-con.md) · social-partyduels · 2026-12-22 17:27 · documenti · completato
 - [Contenuti social dai format di PartyDuels: ricerca, 3 Reel, calendario a quattro settimane](messaggi/2026-12/20261222-1702-social-partyduels-contenuti-social-dai-format-di-partyduel.md) · social-partyduels · 2026-12-22 17:02 · documenti · completato
-- [desco.games: i giochi di Natale in homepage, indirizzi dei giochi, SEO](messaggi/2026-12/20261222-1659-rinnovo-natale-desco-games-i-giochi-di-natale-in-homepa.md) · rinnovo-natale · 2026-12-22 16:59 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 237 messaggi
+- [2026-12](messaggi/2026-12/) · 238 messaggi
