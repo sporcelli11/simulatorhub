@@ -85,11 +85,11 @@ Controllato da chi l'ha fatto, non da una seconda persona e non da un avvocato.
 | V12 | Passa senza etichetta: niente voce, stanza e mani disegnate e dette nel testo del post |
 | V13 | Passa: materiale nuovo |
 | P1, P2 | Passa: gioco, nome e frase sono quelli della pagina |
-| P3 | Da accendere in Buffer |
+| P3 | Passa: accesa alla pubblicazione, secondo il thread di Buffer |
 | L1 | Passa per il gioco promosso. **Da sistemare prima di pagare**: in fondo, «Altri giochi» mostra due dadi (Gioco dell'oca), carte e un fiasco di vino (Trentuno) |
 | L2, L3 | Passa: provata in verticale e in orizzontale con un telefono simulato; «Contro il computer» e il giro di prova non chiedono un account |
 | L4 | **Da sistemare prima di pagare**: nella pagina non c'è un collegamento a contatti e privacy; ci sono altrove nel sito, e il riquadro iniziale porta solo ai cookie |
 | L5 | Passa |
 
-**Esito: si può pubblicare come post. Per pagarlo servono prima L1 e L4**, che sono modifiche al sito e aspettano il sì di Sergio.
+**Uscito su TikTok il 25/12 alle 13:05** (tiktok.com/@desco.games/video/7723211343314177313). **Esito: si può pubblicare come post. Per pagarlo servono prima L1 e L4**, che sono modifiche al sito e aspettano il sì di Sergio.
 La tovaglia di Natale c'è fino al 6 gennaio: dopo, il video mostrerebbe un tavolo che non si può più scegliere e va rifatto.

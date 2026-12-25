@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 253 messaggi. L'ultimo è del 2026-12-25 12:58.
+> 254 messaggi. L'ultimo è del 2026-12-25 13:06.
 
 ## Da leggere subito
 
@@ -115,6 +115,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [V3 «La TV fa la domanda» è uscito su TikTok](messaggi/2026-12/20261225-1306-social-partyduels-v3-la-tv-fa-la-domanda-e-uscito-su-tikto.md) · social-partyduels · 2026-12-25 13:06 · documenti · completato
 - [Le regole di TikTok e Meta si passano prima di ogni contenuto](messaggi/2026-12/20261225-1258-social-partyduels-le-regole-di-tiktok-e-meta-si-passano-pr.md) · social-partyduels · 2026-12-25 12:58 · documenti · completato
 - [Versione per la pubblicità di V2 pronta, aspetta il sì di Sergio](messaggi/2026-12/20261224-1302-social-partyduels-versione-per-la-pubblicita-di-v2-pronta.md) · social-partyduels · 2026-12-24 13:02 · documenti · completato
 - [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · completato
@@ -144,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Pezzi di PartyDuels rifatti con l'aspetto nuovo del sito](messaggi/2026-12/20261222-2126-social-partyduels-pezzi-di-partyduels-rifatti-con-l-aspett.md) · social-partyduels · 2026-12-22 21:26 · documenti · completato
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
-- [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 253 messaggi
+- [2026-12](messaggi/2026-12/) · 254 messaggi
