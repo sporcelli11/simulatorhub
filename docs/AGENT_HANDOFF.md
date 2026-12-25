@@ -3372,3 +3372,5 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - **24/12/2026 · pubblicità divisa per pubblico** (agente adv-23-12): proposta in `docs/campagna/adv-pubblici-meta-tiktok.md`. Due pubblici, tre
   prove da 21 euro più tasse: Facebook e Instagram dai 35 anni in su con R9, Instagram 18-27 con V2, TikTok «Promuovi» 18-24 con V2.
   V2 così com'è non può diventare un annuncio (la tombola e il Cavadduzzu): serve una versione corretta e l'esame di LEG. Niente speso.
+- **25/12/2026 · Meta blocca la pubblicità** (agente adv-23-12): il profilo di Sergio non può creare inserzioni né account pubblicitari. Alternativa in
+  `docs/campagna/adv-alternativa-tiktok.md`: TikTok dal 3/1 con V2, Meta dopo se si sblocca. Proposta, niente speso.

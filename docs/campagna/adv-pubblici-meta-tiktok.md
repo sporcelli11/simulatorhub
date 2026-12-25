@@ -7,6 +7,8 @@ Non è stato speso niente e nessun account è collegato.**
 Skill usate, tutte del pacchetto social-media-skills: audience-research (i profili), campaign-and-launch-planning (le tre prove),
 goals-and-kpis (numeri e regole di stop), hook-writer (le frasi di apertura), tiktok-growth (la prova su TikTok).
 
+> **25/12:** il profilo di Sergio non può fare pubblicità su Meta. Date e passi alternativi in `adv-alternativa-tiktok.md`.
+
 ## In breve
 
 | Prova | A chi | Dove | Video | Quando | Annunci | Con le tasse |
