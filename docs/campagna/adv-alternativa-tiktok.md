@@ -1,17 +1,17 @@
 # Se Meta resta bloccata: si comincia da TikTok
 
 Scritto il 25/12/2026. Meta mostra a Sergio «Il tuo accesso alla pubblicità presenta restrizioni»: il suo profilo non può pubblicare
-inserzioni, né creare account pubblicitari o portfolio business. **Questa è una proposta: Sergio non ha ancora scelto. Niente speso, tetto
-di 80 € in tutto con le tasse.** Pubblici, regole di stop e testi restano quelli di `adv-pubblici-meta-tiktok.md`.
+inserzioni, né creare account pubblicitari o portfolio business. **Il 25/12 Sergio ha scelto: «intanto andiamo con tiktok». Il sì vale
+per il piano, non per la spesa. Niente speso, tetto di 80 € in tutto con le tasse.** Pubblici, regole di stop e testi restano quelli di `adv-pubblici-meta-tiktok.md`.
 
 ## Quale strada si prende
 
+TikTok parte per primo, dal 3 al 5 gennaio, qualunque cosa succeda con Meta. Il 7 gennaio si decide il resto:
+
 | Che cosa succede con Meta | Che cosa si fa |
 |---|---|
-| Sbloccata e account pronto entro **lunedì 28 dicembre alle 20:00** | Resta il piano scelto il 24/12. La prova 1 parte il 29 e dura fino all'1 gennaio |
-| Ancora bloccata il 28 sera | Si comincia da TikTok (strada A) |
-| Sbloccata a gennaio | Dopo TikTok si riprende con Meta (strada A) |
-| Controllo respinto o nessuna risposta entro il 7 gennaio | Si resta su TikTok (strada B) |
+| Sbloccata entro il 7 gennaio | Si continua con Meta (strada A) |
+| Controllo respinto o nessuna risposta | Si resta su TikTok (strada B) |
 
 I post normali non cambiano: R9 esce lunedì 28 alle 12:30 e V2 sabato 2 gennaio alle 18:30, su tutti e tre i canali. Se qualcosa non esce su
 Facebook o Instagram, va guardato subito: finora il messaggio di Meta parla solo di pubblicità.
