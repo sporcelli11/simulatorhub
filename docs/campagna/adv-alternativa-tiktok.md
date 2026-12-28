@@ -4,13 +4,26 @@ Scritto il 25/12/2026. Meta mostra a Sergio «Il tuo accesso alla pubblicità pr
 inserzioni, né creare account pubblicitari o portfolio business. **Il 25/12 Sergio ha scelto: «intanto andiamo con tiktok». Il sì vale
 per il piano, non per la spesa. Niente speso, tetto di 80 € in tutto con le tasse.** Pubblici, regole di stop e testi restano quelli di `adv-pubblici-meta-tiktok.md`.
 
-> **FERMO dal 25/12 alle 12:49.** Sergio ha chiesto a TikTok il rimborso del saldo «Promuovi» (24 € più IVA, cioè 29,28 €). Quel saldo non si usa
-> per altri annunci. **Nessun annuncio nuovo finché non lo decide lui**: date e proposte qui sotto valgono solo se dice di riprendere.
+> **28/12: Sergio vuole riprovare su Instagram.** TikTok resta fermo: ha avviato il rimborso completo, 30,97 €, previsto entro il 30/12.
 >
-> - Se TikTok rifiuta o non risponde entro il 2 gennaio, si manda il modulo di recesso a withdrawal@tiktok.com entro l'8 gennaio (indicazione del
->   coordinatore, non ricontrollata qui).
-> - Finché il rimborso non arriva, i 29,28 € contano nel tetto: degli 80 € ne restano 50,72.
-> - R3 e R4 sono stati tolti da TikTok con il sì di Sergio. Restano su Instagram e Facebook.
+> | Voce | Impostazione data a Sergio il 28/12 |
+> |---|---|
+> | Post | R9, https://www.instagram.com/reel/DhfZ2-wzsGH/ |
+> | Obiettivo e link | Visite al sito, `https://desco.games/scopa?utm_source=instagram&utm_medium=annuncio&utm_campaign=prova1&utm_content=r9` |
+> | Pubblico | Italia, 25-54 anni, giochi di carte e giochi da tavolo, solo Instagram |
+> | Spesa | 7 € al giorno per 3 giorni: 21 €, circa 26,39 € con supplemento e IVA |
+>
+> **Prima di pagare**: il blocco del profilo Meta deve risultare tolto, il link va provato dentro Instagram e Sergio manda il riepilogo. Se il
+> blocco c'è ancora, l'annuncio non parte: niente altri profili né altre strade. Il resto del documento vale solo se si riprende TikTok.
+>
+> **Controllo di R9 e della pagina con le regole di Meta** (lette nei risultati di ricerca, 28/12): nessun motivo per fermarsi.
+>
+> - Meta esclude dall'autorizzazione i giochi del tutto gratuiti che non imitano il gioco d'azzardo e non fanno vincere niente di valore. La Scopa di
+>   Desco è così. La regola non nomina i giochi di carte, quindi un rifiuto automatico resta possibile: in quel caso si chiede la revisione.
+> - R9 mostra solo la Scopa: niente QR, dadi, gettoni o premi.
+> - `/scopa` si apre bene come da un telefono. «Altri giochi» mostra Burraco, Scala 40, Tressette e Scopone. Contro il computer si gioca senza account.
+> - La privacy si vede solo nel riquadro dei cookie: in fondo alla pagina non ci sono link a privacy e contatti. Meta li chiede per i moduli che
+>   raccolgono dati; per un annuncio verso un sito non ho trovato l'obbligo. Conviene comunque aggiungerli.
 
 ## Quale strada si prende
 
