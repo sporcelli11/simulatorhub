@@ -1,0 +1,8 @@
+{
+ "Hai una carta sola e gli altri non la vedono. Il re è la più alta, l’asso la più bassa.": "You have a single card and the others can’t see it. The king is the highest, the ace the lowest.",
+ "è basso: tocca «Cambio». Dai la tua carta a {1} e prendi la sua.": "is low: tap “Swap”. Give your card to {1} and take theirs.",
+ "è alto: tocca «Sto» e lo tieni.": "is high: tap “Keep” and hold on to it.",
+ "Gli altri tengono la carta o la scambiano con chi viene dopo di loro. Il re e il cavallo restano scoperti: il re blocca lo scambio, il cavallo lo fa passare al giocatore successivo.": "The others keep their card or swap it with the player after them. The king and the knight are shown: the king blocks the swap, the knight passes it on to the next player.",
+ "Si scoprono le carte.": "The cards are revealed.",
+ "Carte scoperte. La più bassa è di {1}: {2} una vita.": "Cards revealed. {1} had the lowest: {2} a life."
+}

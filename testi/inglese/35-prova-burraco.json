@@ -1,0 +1,8 @@
+{
+ "Giochi in coppia con {1}. Hai 11 carte e da parte ci sono 2 pozzetti.": "You’re paired with {1}. You have 11 cards and 2 pozzetti are set aside.",
+ "Ogni turno comincia pescando. Pesca dal mazzo.": "Every turn starts with a draw. Draw from the deck.",
+ "Hai 3 carte di fila dello stesso seme: è una scala. Toccale una alla volta, poi cala.": "You have 3 cards in a row of the same suit: that’s a run. Tap them one at a time, then lay them down.",
+ "Il turno finisce con uno scarto. Tocca {1}, poi gli scarti.": "Your turn ends with a discard. Tap {1}, then the discard pile.",
+ "Giocano gli altri tre.": "Now the other three play.",
+ "Un gioco di almeno 7 carte è un burraco. Per chiudere devi aver preso il pozzetto e fatto almeno un burraco. Si gioca fino a {1} punti.": "A combination of at least 7 cards is a burraco. To close you must have taken the pozzetto and made at least one burraco. You play to {1} points."
+}

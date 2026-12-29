@@ -1,0 +1,7 @@
+{
+ "Hai 7 tessere. Le altre stanno coperte nel mucchio.": "You have 7 tiles. The others stay face down in the boneyard.",
+ "Cominci tu: tocca una tessera per metterla in tavola.": "You start: tap a tile to put it on the table.",
+ "Ora gioca {1}: attacca una tessera che ha un numero uguale a uno dei due estremi della fila.": "Now {1} plays: they add a tile with a number that matches one of the two ends of the line.",
+ "Tocca una tessera che si attacca alla fila.": "Tap a tile that fits on the line.",
+ "Se non hai la tessera giusta, peschi dal mucchio. Chi finisce le tessere segna i punti di quelle rimaste in mano agli altri.": "If you don’t have the right tile, you draw from the boneyard. Whoever runs out of tiles scores the points left in the others’ hands."
+}

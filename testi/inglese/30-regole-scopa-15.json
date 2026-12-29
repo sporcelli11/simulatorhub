@@ -1,0 +1,13 @@
+{
+ "Si prendono solo le carte che, con quella giocata, fanno 15. La carta uguale non si prende.": "You only capture cards that make 15 together with the one you play. You don’t capture the matching card.",
+ "Il 6 fa 15 con l’asso e il fante: li prende.": "The 6 makes 15 with the ace and the jack: it captures them.",
+ "Si prendono le carte che, sommate a quella giocata, fanno 15.": "You capture the cards that make 15 when added to the one you play.",
+ "La carta uguale non si prende. Se ci sono più prese possibili, si sceglie quale fare.": "You don’t capture the matching card. If there’s more than one possible capture, you choose which to make.",
+ "Si gioca una carta e si prendono le carte che, sommate a quella, fanno 15. La carta uguale non si prende. Se ci sono più prese possibili, si sceglie quale fare.": "You play a card and capture the cards that, added to it, make 15. You don’t capture the matching card. If there’s more than one possible capture, you choose which to make.",
+ "Si prendono le carte che, insieme alla carta giocata, fanno 15: una carta sola o più carte.": "You capture the cards that make 15 together with the one you play: a single card or several.",
+ "A differenza della Scopa, non si prendono né la carta uguale né la somma: con un 7 non si prende un altro 7.": "Unlike in Scopa, you don’t capture the matching card or the sum: a 7 doesn’t capture another 7.",
+ "Se le prese possibili sono più d’una, si sceglie quale fare.": "If there’s more than one possible capture, you choose which to make.",
+ "In tavola ci sono un sette, un otto, un cinque e un tre. Giochi un 7: prendi l’otto (7 + 8 fa 15), oppure il cinque e il tre (7 + 5 + 3 fa 15). Il sette non lo puoi prendere.": "On the table there are a seven, an eight, a five and a three. You play a 7: you capture the eight (7 + 8 makes 15), or the five and the three (7 + 5 + 3 makes 15). You can’t capture the seven.",
+ "Scopa a undici": "Scopa a undici",
+ "la variante in cui al posto del 15 si prende a 11.": "the variant where you capture to 11 instead of 15."
+}

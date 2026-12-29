@@ -1,0 +1,7 @@
+{
+ "Le coppie di carte uguali sono già scartate. Ti restano queste carte.": "Pairs of matching cards have already been discarded. These are the cards you have left.",
+ "Tocca una carta coperta di {1}: si alza, ma puoi ancora cambiare idea.": "Tap one of {1}’s face-down cards: it lifts up, but you can still change your mind.",
+ "Prendi la carta alzata. Se fa coppia con una delle tue, le scarti.": "Take the card you lifted. If it pairs with one of yours, you discard both.",
+ "Ora gli altri pescano, uno dopo l’altro.": "Now the others draw, one after another.",
+ "Chi finisce le carte è salvo. Chi resta con l’ultima, quella senza gemella, è l’asino.": "Whoever runs out of cards is safe. Whoever is left with the last one, the one without a twin, is the donkey."
+}

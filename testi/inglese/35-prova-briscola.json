@@ -1,0 +1,11 @@
+{
+ "La carta sotto il mazzo indica la briscola: {1}. Batte gli altri semi.": "The card under the deck shows the trump suit: {1}. It beats the other suits.",
+ "Hai 3 carte e ne giochi una per volta.": "You have 3 cards and play one at a time.",
+ "Gioca {1}.": "Play {1}.",
+ "{1} risponde con la carta che vuole.": "{1} answers with any card they like.",
+ "La presa è finita.": "The trick is over.",
+ "{1}: {2} carte che valgono {3} punti. Chi prende pesca e gioca per primo.": "{1}: {2} cards worth {3} points. Whoever wins the trick draws and leads first.",
+ "Hai preso tu": "You won the trick",
+ "Ha preso {1}": "{1} won the trick",
+ "Si continua così fino all’ultima carta. Vince chi fa più di 60 punti su 120.": "It goes on like this until the last card. Whoever gets more than 60 points out of 120 wins."
+}

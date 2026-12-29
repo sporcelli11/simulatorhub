@@ -1,0 +1,8 @@
+{
+ "Ognuno gioca per sé e cerca di prendere meno punti possibile.": "Everyone plays for themselves and tries to take as few points as possible.",
+ "Hai 10 carte e non c’è briscola. Dalla più forte alla più debole le carte sono: tre, due, asso, re, cavallo, fante, 7, 6, 5 e 4.": "You have 10 cards and there’s no trump suit. From strongest to weakest the cards are: three, two, ace, king, knight, jack, 7, 6, 5 and 4.",
+ "Cominci tu con una carta bassa: gioca {1}.": "You lead with a low card: play {1}.",
+ "Gli altri devono rispondere al seme. Prende la carta più alta del seme giocato per primo.": "The others must follow suit. The highest card of the suit led wins the trick.",
+ "{1}L’asso vale 1 punto, tre, due e figure un terzo. L’asso di bastoni vale 11.": "{1}The ace is worth 1 point; threes, twos and face cards a third. The ace of batons is worth 11.",
+ "Chi fa l’ultima presa riceve i punti che mancano a 21. Chi arriva a {1} esce; quando restano in due, vince chi ha meno punti.": "Whoever wins the last trick takes the points missing to make 21. If you reach {1} you’re out; when only two are left, whoever has the fewest points wins."
+}

@@ -1,0 +1,8 @@
+{
+ "In tavola ci sono 4 carte. Con una carta prendi quella uguale, quelle che sommate danno il suo valore oppure quelle che, sommate alla tua, fanno 15.": "There are 4 cards on the table. With one card you capture the matching one, cards that add up to its value, or cards that make 15 together with yours.",
+ "La somma delle tue 3 carte è {1}: con 9 o meno puoi bussare e fai 3 scope. Le carte restano scoperte.": "Your 3 cards add up to {1}: with 9 or less you can knock and score 3 scopas. The cards stay face up.",
+ "Se in tavola non c’è un asso, l’asso prende tutte le carte: è scopa.": "If there’s no ace on the table, an ace captures every card: that’s a scopa.",
+ "Ora gioca {1}.": "Now {1} plays.",
+ "{1} Il sette di coppe è la matta: per bussare vale quanto ti serve.": "{1} The seven of cups is the wild card: for knocking it’s worth whatever you need.",
+ "Si contano scope, carte, denari, settebello e primiera, più la piccola e la grande di denari. Vince chi arriva a {1}.": "You count scopas, cards, coins, the settebello and the primiera, plus the small and great runs of coins. The first to {1} wins."
+}

@@ -1,0 +1,9 @@
+{
+ "Hai 3 carte. Prendi solo la carta uguale alla tua.": "You have 3 cards. You only capture a card that matches yours.",
+ "Non hai carte uguali a quelle in tavola: lascia {1}.": "None of your cards match the ones on the table: leave {1}.",
+ "{1} ti ha rubato il mazzetto: aveva una carta uguale a quella in cima.": "{1} stole your bundle: they had a card that matched the one on top.",
+ "Le carte che prendi vanno nel tuo mazzetto, scoperte. Se hai una carta uguale a quella in cima al mazzetto di un altro giocatore, glielo puoi rubare.": "The cards you capture go into your bundle, face up. If you have a card that matches the top of another player’s bundle, you can steal it.",
+ "Hai una carta uguale a quella in cima al mazzetto di {1}: rubalo.": "You have a card that matches the top of {1}’s bundle: steal it.",
+ "Lascia in tavola {1}.": "Leave {1} on the table.",
+ "Quando finiscono le carte, vince chi ne ha di più nel mazzetto.": "When the cards run out, whoever has the most in their bundle wins."
+}

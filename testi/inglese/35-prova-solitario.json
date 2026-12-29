@@ -1,0 +1,7 @@
+{
+ "Ci sono 7 colonne. In ognuna solo l’ultima carta è scoperta.": "There are 7 columns. In each one only the last card is face up.",
+ "Tocca {1}: va su {2}, perché vale uno in meno ed è dell’altro colore.": "Tap {1}: it goes on {2}, because it’s one lower and of the other colour.",
+ "Scopri la carta coperta rimasta in cima alla colonna. Poi gira una carta dal tallone.": "Turn over the face-down card left at the end of the column. Then turn over a card from the stock.",
+ "Puoi giocare solo la carta in cima al pozzo. Le basi cominciano dagli assi e salgono fino ai re.": "You can only play the top card of the waste pile. The foundations start with the aces and go up to the kings.",
+ "In una colonna vuota puoi mettere solo un re. Il solitario riesce quando tutte le 52 carte sono sulle basi.": "Only a king can go in an empty column. You win when all 52 cards are on the foundations."
+}

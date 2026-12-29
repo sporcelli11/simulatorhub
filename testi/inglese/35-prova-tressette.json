@@ -1,0 +1,6 @@
+{
+ "Apri tu la presa. Gioca {1}.": "You lead the trick. Play {1}.",
+ "Gli altri devono rispondere al seme. Chi non ce l’ha gioca la carta che vuole, ma non prende.": "The others must follow suit. If they can’t, they play any card they like, but it can’t win the trick.",
+ "{1}: la carta più alta del seme giocato per primo.": "{1}: the highest card of the suit led.",
+ "Contano anche l’ultima presa e le accuse. Vince la coppia che arriva a {1}.": "The last trick and the declarations count too. The first pair to {1} wins."
+}

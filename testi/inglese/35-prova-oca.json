@@ -1,0 +1,6 @@
+{
+ "Tutte le pedine partono dal via. Vince chi arriva per primo alla casella 63.": "Every piece starts from the start square. The first to reach square 63 wins.",
+ "Tocca a te: lancia i due dadi.": "It’s your turn: roll the two dice.",
+ "Sei alla casella {1}. Ora lanciano gli altri.": "You’re on square {1}. Now the others roll.",
+ "Se arrivi su un’oca, avanzi ancora di quanto hai tirato. Le altre caselle speciali ti fanno avanzare, tornare indietro o fermare.": "If you land on a goose, you move forward again by what you rolled. The other special squares move you forward, send you back or hold you up."
+}
