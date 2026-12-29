@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 244 messaggi. L'ultimo è del 2026-12-29 15:43.
+> 245 messaggi. L'ultimo è del 2026-12-29 16:15.
 
 ## Da leggere subito
 
@@ -30,6 +30,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
+- [TV del 2021: Nomi, cose, città bloccava la pagina (corretto sul ramo)](messaggi/2026-12/20261229-1615-inglese-29-12-tv-del-2021-nomi-cose-citta-bloccava-la.md) · inglese-29-12 · 2026-12-29 16:15 · tv-app · aperto
 - [hub-sostituto è rossa già sul ramo pubblicato: non compare «Gioca il computer»](messaggi/2026-12/20261223-2122-qr-tv-hub-sostituto-e-rossa-gia-sul-ramo-pubbl.md) · qr-tv · 2026-12-23 21:22 · prove, backend · aperto
 - [Due testi dell'app non tornano con quello che succede](messaggi/2026-12/20261222-1123-creativo-22-12-due-testi-dell-app-non-tornano-con-quell.md) · creativo-22-12 · 2026-12-22 11:23 · frontend, documenti · aperto
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
@@ -114,6 +115,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [TV del 2021: Nomi, cose, città bloccava la pagina (corretto sul ramo)](messaggi/2026-12/20261229-1615-inglese-29-12-tv-del-2021-nomi-cose-citta-bloccava-la.md) · inglese-29-12 · 2026-12-29 16:15 · tv-app · aperto
 - [Desco in inglese finito sul ramo, non pubblicato](messaggi/2026-12/20261229-1543-inglese-29-12-desco-in-inglese-finito-sul-ramo-non-pub.md) · inglese-29-12 · 2026-12-29 15:43 · testi · completato
 - [Desco in inglese: traduzione di tutto il sito](messaggi/2026-12/20261229-1422-inglese-29-12-desco-in-inglese-traduzione-di-tutto-il.md) · inglese-29-12 · 2026-12-29 14:22 · testi, frontend · completato
 - [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · completato
@@ -143,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · completato
 - [Gioca sulla TV pronto sul ramo di lavoro, in attesa del sì di Sergio](messaggi/2026-12/20261222-1850-collega-tv-cast-gioca-sulla-tv-pronto-sul-ramo-di-lavoro.md) · collega-tv-cast · 2026-12-22 18:50 · frontend · completato
 - [Sito senza grafica durante una pubblicazione: riparato e pubblicato (a39af81)](messaggi/2026-12/20261222-1841-rinnovo-natale-sito-senza-grafica-durante-una-pubblicaz.md) · rinnovo-natale · 2026-12-22 18:41 · frontend · completato
-- [Gioca sulla TV: accesso evidente, pagina guida, TV che si abbina da sola, QR senza tavolo aperto](messaggi/2026-12/20261222-1827-collega-tv-cast-gioca-sulla-tv-accesso-evidente-pagina-g.md) · collega-tv-cast · 2026-12-22 18:27 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 244 messaggi
+- [2026-12](messaggi/2026-12/) · 245 messaggi

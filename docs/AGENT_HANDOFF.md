@@ -3422,3 +3422,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   iPhone, TV e Chromecast veri. **Resta**: sì di Sergio alla pubblicazione; voce inglese (circa 62 crediti, stima); inglese
   nell'informativa di Iubenda e rilettura dei termini da un legale. Nelle foto delle schede inglesi si legge ancora
   «Fingerprint» in piccolo, che ora sulla TV si chiama «Deck»: si rifanno con `LINGUA=en node tools/e2e/foto-sito.mjs`.
+  **Difetto trovato, presente anche sul sito pubblicato**: con Chromium 76 (Samsung del 2021) la pagina della TV si bloccava in
+  Nomi, cose, città dopo poche mosse. In `browser-aggiunte.js` `perso()` cercava per sempre un margine che, con la fila
+  passata nell'altro verso, nessuno rimetteva. Corretto su questo ramo, con una prova in `test/hub/browser-vecchio.test.mjs`;
+  rigiocato 5 volte senza blocchi, più Scopa, Tombola, Quiz, Cucù e Burraco. Va online con la prossima pubblicazione.

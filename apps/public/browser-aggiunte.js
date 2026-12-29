@@ -203,10 +203,12 @@ function gapNeiFlex(w, aggiunte) {
     coda.push(n);
     if (!attesa) attesa = (w.requestAnimationFrame || w.setTimeout)(scorri);
   }
-  /** Un nostro margine non c'è più: la pagina, ridisegnandosi, ha riscritto lo stile dell'elemento. */
+  /** Un nostro margine non c'è più: la pagina, ridisegnandosi, ha riscritto lo stile dell'elemento. Si dimentica qui: se
+      intanto la fila ha cambiato verso, nessuno lo rimetterebbe e la pagina ricomincerebbe da capo per sempre. */
   function perso(el) {
-    for (var k in el.__gap) if (el.__gap[k] && !el.style[k]) return true;
-    return false;
+    var si = false;
+    for (var k in el.__gap) if (el.__gap[k] && !el.style[k]) { el.__gap[k] = false; si = true; }
+    return si;
   }
   function parti() {
     metti_in_coda(d.body);

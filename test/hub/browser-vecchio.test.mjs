@@ -256,3 +256,13 @@ test('browser-aggiunte.js: prima di Chromium 84 completa il primo e l\'ultimo fo
   el.animate(vm.runInContext('[{ opacity: 0 }]', ctx), {});
   assert.deepEqual(chiesti[1], [{ offset: 0, opacity: '1' }, { opacity: 0 }]);
 });
+
+test('browser-aggiunte.js: uno spazio perso si rimette una volta sola (la TV del 2021 si fermava in Nomi, cose, città)', () => {
+  const js = readFileSync(new URL('../../apps/public/browser-aggiunte.js', import.meta.url), 'utf8');
+  const perso = vm.runInNewContext(`(${/function perso\(el\) \{[\s\S]*?\n  \}/.exec(js)[0]})`);
+  // la pagina ha riscritto lo stile e la fila ora è nell'altro verso: marginTop non lo rimette più nessuno
+  const el = { __gap: { marginTop: true, marginLeft: true }, style: { marginTop: '', marginLeft: '12px' } };
+  assert.equal(perso(el), true);
+  assert.equal(perso(el), false, 'la seconda volta non è più perso: altrimenti la pagina ricomincia per sempre');
+  assert.deepEqual(el.__gap, { marginTop: false, marginLeft: true });
+});
