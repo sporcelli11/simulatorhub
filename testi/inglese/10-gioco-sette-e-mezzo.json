@@ -106,5 +106,7 @@
  "il banco passa a te": "the bank goes to you",
  "tra poco comincia la prossima mano": "the next hand starts soon",
  "Gettoni": "Chips",
- "Chiudi la partita": "End the game"
+ "Chiudi la partita": "End the game",
+ "Prendi {1} ⟦games/sette-e-mezzo/ui.js⟧": "You get {1}",
+ "Dai {1} ⟦games/sette-e-mezzo/ui.js⟧": "You pay {1}"
 }

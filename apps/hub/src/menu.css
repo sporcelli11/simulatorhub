@@ -680,5 +680,5 @@ ul.dati.dati-etichette li { min-height: 2rem; padding: 0 .75rem; border-radius: 
 .invito-lingua { display: flex; align-items: center; gap: var(--spazio-2); width: 100%; max-width: 40rem; margin: 0 auto var(--spazio-2); padding: var(--spazio-1) var(--spazio-1) var(--spazio-1) var(--spazio-3);
   border-radius: 1rem; background: var(--superficie-bassa); }
 .invito-lingua p { flex: 1; margin: 0; color: var(--testo); font: var(--peso-testo) var(--fs-1)/1.3 var(--font-testi); }
-.invito-lingua .btn { flex: none; margin: 0; }
+.invito-lingua .btn { flex: none; margin: 0; padding-inline: .9rem; font-size: var(--fs-1); }
 .scheda-griglia > .invito-lingua { grid-column: 1 / -1; }

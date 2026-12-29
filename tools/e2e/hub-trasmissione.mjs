@@ -316,7 +316,7 @@ try {
     await gino.waitForFunction(() => window.__cast?.messaggi.length > 0);
     const cast = await gino.evaluate(() => window.__cast);
     assert.equal(cast.opzioni.receiverApplicationId, '6FCB88E9');
-    assert.deepEqual(cast.messaggi, [['urn:x-cast:it.desco.tavolo', { codice: c }]]);
+    assert.deepEqual(cast.messaggi, [['urn:x-cast:it.desco.tavolo', { codice: c, lingua: 'it' }]]);
     assert.equal(await gino.evaluate(() => window.__aperti.length), 0, 'su Android niente Presentation API: non trova mai la TV');
     assert.equal(await gino.locator('#aiuto-tv[open]').count(), 0);
   }

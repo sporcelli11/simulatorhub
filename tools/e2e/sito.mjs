@@ -53,7 +53,7 @@ try {
     const interni = [...trovati].filter((h) => !salti.includes(h)).filter((h) => !/^(https?|mailto):/.test(h));
     await a(interni, 4, async (h) => {
       const p = await persona(); await vai(p, h.startsWith('#') ? `/${h}` : h);
-      assert.ok(h === '#/' || !(await p.locator('.pagina.inizio').count()), `${h} finisce sull'Inizio: la pagina non c'è`);
+      assert.ok(h === '#/' || h === '/en/' || !(await p.locator('.pagina.inizio').count()), `${h} finisce sull'Inizio: la pagina non c'è`);
       await p.context().close();
     });
     // fuori dal sito: i documenti di Iubenda e le fonti delle regole, sempre in https (non si aprono: qui non c'è rete)

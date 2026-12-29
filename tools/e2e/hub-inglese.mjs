@@ -4,7 +4,8 @@
 //    nessun testo rotto, nessun errore, niente che esce di lato;
 // 2. la scelta della lingua: la striscia, il cambio a fondo pagina, il ricordo sul dispositivo, i link dei tavoli;
 // 3. un tavolo misto: chi ospita gioca in inglese, un amico in italiano, la TV segue chi ospita anche quando cambia.
-// Uso: node tools/e2e/hub-inglese.mjs [pagine|lingua|misto ...]   (prima npm run build). OUT=cartella per le schermate.
+// 4. il Chromecast (ricevitore finto): parte in italiano, passa all'inglese nella stessa pagina e torna indietro.
+// Uso: node tools/e2e/hub-inglese.mjs [pagine|lingua|misto|chromecast ...]   (prima npm run build). OUT=cartella per le schermate.
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const OUT = process.env.OUT ? process.env.OUT.replace(/\/?$/, '/') : '';
 if (OUT) await mkdir(OUT, { recursive: true });
-const parti = process.argv.slice(2).length ? process.argv.slice(2) : ['pagine', 'lingua', 'misto'];
+const parti = process.argv.slice(2).length ? process.argv.slice(2) : ['pagine', 'lingua', 'misto', 'chromecast'];
 const srv = await startDevServer({ port: 0 });
 const browser = await avvia(pw);
 const guai = [];
@@ -89,7 +90,7 @@ try {
     if (OUT) await writeFile(`${OUT}testi-pagine.txt`, [...new Set(tutti.map(([, t]) => t))].join('\n'));
     const dove = new Map(tutti.map(([u, t]) => [t, u]));
     // i Paesi, i titoli delle pagine citate come fonti, le lettere di un elenco, un indirizzo («piazza della …») restano come sono
-    const resti = italiani([...dove.keys()], ['Anna', 'Bruno', 'Carla', 'Anguilla', 'Verde', 'Costa', 'Macedonia', 'Marino', 'Leone', 'Lucia', 'della']).filter(([t]) => !/^Wikipedia \(Italian\) · |^[a-z]\)$/.test(t));
+    const resti = italiani([...dove.keys()], ['Anna', 'Bruno', 'Carla', 'Anguilla', 'Verde', 'Costa', 'Macedonia', 'Marino', 'Leone', 'Lucia', 'della', 'Monaco']).filter(([t]) => !/^Wikipedia \(Italian\) · |^[a-z]\)$/.test(t));
     for (const [t, w] of resti) console.log(`  it ${dove.get(t)}: ${t.slice(0, 160)}   [${w}]`);
     console.log(`  ${dove.size} testi letti, ${resti.length} da guardare`);
     if (resti.length) guai.push(`${resti.length} testi con parole italiane`);
@@ -146,6 +147,34 @@ try {
     await tv.waitForURL((u) => !u.pathname.startsWith('/en')); await tv.waitForSelector('.tv-tavolo');
     assert.deepEqual([await lingua(a), await lingua(b), await lingua(tv)], ['it', 'it', 'it']);
     await foto(tv, 'misto-3-tv'); await foto(a, 'misto-3-telefono');
+    for (const p of [a, b, tv]) await p.context().close();
+  }
+  if (parti.includes('chromecast')){
+    passo('Chromecast finto: il telefono dice in che lingua gioca e la TV cambia senza cambiare pagina');
+    const apri = async (p, casa, nome) => {
+      await p.goto(`${srv.url}${casa}#/gioca`);
+      await p.click('[data-apri="scopa"]'); await p.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
+      await p.fill('input[name="name"]', nome); await p.click('[data-form="nome"] button[type="submit"]');
+      await p.waitForSelector('.salotto [data-act="via"]');
+      return new URL(p.url()).hash.split('/').pop();
+    };
+    const a = await pagina(TEL, 'telefono inglese'), b = await pagina(TEL, 'telefono italiano', 'it-IT');
+    const [codA, codB] = [await apri(a, '/en/', 'Emma'), await apri(b, '/', 'Luca')];
+    const tv = await pagina(TV, 'Chromecast', 'it-IT');
+    await tv.route('https://www.gstatic.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: `
+      window.__ascolta = {}; window.__contesti = (window.__contesti || 0) + 1;
+      window.cast = { framework: { system: { MessageType: { JSON: 'JSON' } }, CastReceiverOptions: function(){},
+        CastReceiverContext: { getInstance: () => ({ addCustomMessageListener: (ns, f) => { window.__ascolta[ns] = f; }, start(){ window.__avviato = true; } }) } } };` }));
+    await tv.goto(`${srv.url}/?ricevitore=cast`); await tv.waitForFunction(() => window.__avviato);
+    await tv.evaluate(() => { window.__stessa = true; });
+    const manda = (d) => tv.evaluate((x) => window.__ascolta['urn:x-cast:it.desco.tavolo']({ data: x }), d);
+    for (const [i, codice, lingua, atteso] of [[1, codB, 'it', /Luca dà il via/], [2, codA, 'en', /Emma starts the game/], [3, codB, 'it', /Luca dà il via/], [4, codA, 'en', /Emma starts the game/]]){
+      await manda({ codice, lingua });
+      await tv.waitForFunction(([c, f]) => document.querySelector('.tv-codice')?.textContent.trim() === c && new RegExp(f).test(document.querySelector('.tv-passi')?.textContent || ''), [codice, atteso.source], { timeout: 8000 })
+        .catch(async () => { throw new Error(`Chromecast, giro ${i} (${lingua}): la TV mostra «${(await tv.innerText('#app')).slice(0, 160)}»`); });
+      await foto(tv, `chromecast-${i}-${lingua}`);
+    }
+    assert.deepEqual(await tv.evaluate(() => [window.__stessa, window.__contesti, document.documentElement.lang]), [true, 1, 'en'], 'la pagina e il contesto del Chromecast sono sempre gli stessi');
     for (const p of [a, b, tv]) await p.context().close();
   }
   if (guai.length) throw new Error(guai.slice(0, 40).join('\n'));

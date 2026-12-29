@@ -3410,3 +3410,15 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   di grandezza diversa; anche la pagina del codice, il tavolo vuoto, la scheda del gioco e la fine (Sette e mezzo). Con Chromium 79
   (LG 2021) uguali Briscola, Diecimila e Sette e mezzo. `npm test` 2254 verdi, zero rosse. Non provato su una TV vera; restano piccole differenze di
   larghezza perché in Chromium 76 il carattere è un altro (`carattere-semplice`).
+- Passo 173 (29/12, ramo claude/project-thread-vtbmap, **non pubblicato: aspetta il sì di Sergio**). **Desco è anche in
+  inglese**, sotto `/en/`: Inizio, schede, regole, guida, account, leghe, tavolo sul telefono e sulla TV, errori, email,
+  titoli per Google e anteprime dei link. Come è fatto e come si prova: `docs/gaming-hub/inglese.md` (G38). L'italiano resta
+  la lingua principale e nessuna pagina cambia lingua da sola: a chi ha il browser in un'altra lingua compare una striscia
+  «Play in English». Allo stesso tavolo ogni telefono tiene la sua lingua e la TV segue chi ha aperto il tavolo. La voce di
+  Leo parte spenta se chi ospita gioca in inglese. **Regola nuova**: un testo italiano nuovo vuole la sua traduzione in
+  `testi/inglese/`, altrimenti `npm run build` si ferma. Prove: `npm test` completo 2.269 (due rosse attese, corrette e
+  rilanciate), poi, dopo gli ultimi ritocchi, solo le prove toccate; percorsi italiani nel browser verdi; 29 giochi e i giri
+  di prova in inglese; TV con Chromium 76 in inglese, 27 giochi senza scritte di grandezza diversa. **Non provato**: telefoni,
+  iPhone, TV e Chromecast veri. **Resta**: sì di Sergio alla pubblicazione; voce inglese (circa 62 crediti, stima); inglese
+  nell'informativa di Iubenda e rilettura dei termini da un legale. Nelle foto delle schede inglesi si legge ancora
+  «Fingerprint» in piccolo, che ora sulla TV si chiama «Deck»: si rifanno con `LINGUA=en node tools/e2e/foto-sito.mjs`.

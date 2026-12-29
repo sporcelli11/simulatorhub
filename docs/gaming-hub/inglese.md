@@ -72,7 +72,8 @@ da spendere solo con il sì di Sergio. Il punto d'attacco è `packages/narratore
 ## 7. Come si prova
 
 - `test/testi/inglese.test.mjs`: niente senza inglese, pezzi `{1}` uguali, identificatori uguali, partite uguali nelle due lingue.
-- `npm run e2e:inglese`: tutte le pagine, la scelta della lingua, il tavolo misto con la TV.
+- `npm run e2e:inglese`: tutte le pagine, la scelta della lingua, il tavolo misto con la TV, il Chromecast con un ricevitore
+  finto (parte `chromecast`; su un Chromecast vero non è stato provato). Le altre prove nel browser partono in `it-IT`.
 - `LINGUA=en node tools/e2e/hub-giochi.mjs [id]` e `LINGUA=en node tools/e2e/hub-prova.mjs [id]`: partite e giri di prova.
 - Tutte raccolgono ogni testo comparso, anche per un attimo, e segnalano le parole italiane (`tools/e2e/lib/caccia.mjs`).
 - Immagini delle pagine: `LINGUA=en` per `foto-racconto.mjs` e `foto-sito.mjs` → `apps/public/en/`.

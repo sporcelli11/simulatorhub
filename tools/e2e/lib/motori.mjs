@@ -45,7 +45,8 @@ export async function avvia(pw, launch = {}){
   const [w, h] = (process.env.TV_SCHERMO || '').split('x').map(Number);
   const aperti = [base, web, tv].filter(Boolean);
   const browser = {
-    async newContext({ android = false, consenso = 'no', ...opts } = {}){
+    async newContext({ android = false, consenso = 'no', ...altre } = {}){
+      const opts = { locale: 'it-IT', ...altre };   // un browser inglese apre i link di un tavolo in inglese (inglese.md §1)
       // android: un telefono che è Android per forza (Chrome con il Cast, l'app Desco per Android, Samsung Internet):
       // resta nel Chromium di base con la sua firma anche con WEBKIT
       if (android) return conScelta(await base.newContext(opts), consenso);

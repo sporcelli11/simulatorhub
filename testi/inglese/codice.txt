@@ -550,3 +550,11 @@
 @@ apps/hub/src/locandine.js
 - ['Bari', 118]
 + ['Boston', 118]
+
+@@ games/trentuno/ui.js
+- pescaPozzo, 'Prendi dal pozzo'
++ pescaPozzo, 'Take from the discard pile'
+
+@@ games/scopa/ui.js
+- io ? `Prendi ${prese}`
++ io ? `You take ${prese}`
