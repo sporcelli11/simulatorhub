@@ -77,13 +77,29 @@ const PAROLE = { B: ['Bianca Bruno Barbara Beatrice Bice', 'bussola borsa bicchi
   N: ['Nina Nico Nadia Nino Nora', 'nastro nave nota nido nacchera', 'Napoli Novara Nuoro Nola Noto', 'narvalo nandu nibbio nutria nasello', 'nespola noce nocciola navone nettarina'],
   O: ['Olga Oscar Ornella Omar Oreste', 'ombrello orologio oblò orecchino oliera', 'Oristano Orvieto Otranto Ostia Orte', 'oca orso otaria orata ostrica', 'oliva ortica origano okra ocra'],
   V: ['Vito Vera Valeria Vanni Viola', 'vaso valigia vite ventaglio violino', 'Venezia Verona Vicenza Varese Viterbo', 'volpe vipera vespa vitello verme', 'verza vaniglia valeriana verbena visciola'] };
+// le stesse, quando si gioca in inglese (LINGUA=en)
+const WORDS = { B: ['Ben Bella Beth Barbara Brian', 'ball bag bottle basket brush', 'Boston Berlin Bristol Barcelona Bath', 'bear bee badger buffalo beetle', 'banana blueberry basil beetroot broccoli'],
+  C: ['Clara Charlie Chloe Colin Claire', 'chair candle clock cup carpet', 'Cardiff Chicago Cairo Cork Chester', 'cat cow camel crab crow', 'carrot cabbage cherry celery coconut'],
+  M: ['Mark Molly Martha Max Mia', 'mirror map mug magnet mask', 'Madrid Milan Manchester Munich Miami', 'mouse mole monkey moose moth', 'mango melon mushroom mint marrow'],
+  P: ['Paul Polly Peter Penny Patrick', 'pen pillow plate phone pencil', 'Paris Porto Prague Perth Pisa', 'pig panda penguin parrot puma', 'pear plum potato pumpkin peach'],
+  S: ['Sam Sarah Sophie Simon Stella', 'spoon scissors sofa soap shelf', 'Sydney Seville Stockholm Seoul Siena', 'snake seal shark swan squirrel', 'spinach strawberry sage squash swede'],
+  T: ['Tom Tina Theo Tess Tony', 'table towel torch teapot tent', 'Turin Tokyo Toronto Tunis Tampa', 'tiger toad turtle turkey tuna', 'tomato turnip thyme tangerine tamarind'],
+  F: ['Fiona Frank Fred Freya Felix', 'fork fan flag frame flute', 'Florence Frankfurt Fresno Faro Fargo', 'fox frog falcon ferret flamingo', 'fig fennel fava fern flax'],
+  G: ['George Grace Gina Greg Gemma', 'glass glove guitar globe glue', 'Glasgow Geneva Genoa Granada Ghent', 'goat giraffe goose gorilla gecko', 'grape garlic ginger grapefruit gooseberry'],
+  L: ['Lucy Leo Laura Liam Lily', 'lamp ladder lock lantern letter', 'London Lisbon Lyon Leeds Lima', 'lion lizard lobster lemur lynx', 'lemon lettuce leek lime lentil'],
+  R: ['Rose Robert Ruth Ryan Rita', 'rope ruler ring radio rug', 'Rome Rio Reading Riga Rotterdam', 'rabbit rat raven rhino robin', 'radish raspberry rhubarb rosemary rocket'],
+  A: ['Anna Adam Alice Andrew Amy', 'arrow anchor armchair album apron', 'Athens Amsterdam Ancona Austin Aberdeen', 'ant alligator antelope ape anteater', 'apple apricot avocado artichoke asparagus'],
+  I: ['Ivy Ian Isla Isaac Iris', 'iron ink instrument icicle igloo', 'Istanbul Ipswich Innsbruck Inverness Izmir', 'iguana ibis impala ibex insect', 'iceberg ivy iris incense indigo'],
+  N: ['Nora Nick Nina Neil Nathan', 'needle necklace napkin net notebook', 'Naples Nice Nairobi Norwich Newport', 'newt nightingale narwhal nuthatch numbat', 'nectarine nettle nut nutmeg nori'],
+  O: ['Oliver Olive Oscar Olga Owen', 'oven oar orb organ ottoman', 'Oslo Oxford Oporto Ottawa Orlando', 'otter owl octopus ostrich orca', 'orange onion olive okra oregano'],
+  V: ['Victor Vera Violet Vince Vicky', 'vase violin van valve vest', 'Venice Vienna Verona Valencia Vancouver', 'viper vulture vole vicuna vixen', 'vanilla violet vine verbena valerian'] };
 async function scriviParole(p, i){
   const campi = p.locator('.nc-campo input[data-campo]:not([readonly])');
   for (let c = 0; c < await campi.count(); c++){
     const campo = campi.nth(c), lettera = (await campo.getAttribute('placeholder', { timeout: 800 }).catch(() => ''))?.[0];
-    if (!PAROLE[lettera] || await campo.inputValue().catch(() => 'x')) continue;
+    if (!(process.env.LINGUA === 'en' ? WORDS : PAROLE)[lettera] || await campo.inputValue().catch(() => 'x')) continue;
     if ((i + c) % 6 === 5) continue;   // a qualcuno una casella resta vuota, come dal vivo
-    await campo.fill(PAROLE[lettera][c]?.split(' ')[i % 5] || '', { timeout: 1500 }).catch(() => {});
+    await campo.fill((process.env.LINGUA === 'en' ? WORDS : PAROLE)[lettera][c]?.split(' ')[i % 5] || '', { timeout: 1500 }).catch(() => {});
   }
 }
 

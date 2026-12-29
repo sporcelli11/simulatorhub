@@ -165,7 +165,11 @@
 01-inizio-e-menu#b753bde7,Inizio · pagina e anteprima del link,frase,Per giocare devi attivare JavaScript nel browser.,,
 01-inizio-e-menu#1edf4b45,Inizio · nome e descrizione dell’app,errore,Object.hasOwn: oggetto mancante,,DA CONTROLLARE: forse non è un testo che si vede
 01-inizio-e-menu#330f787d,Inizio · nome e descrizione dell’app,errore,structuredClone: una funzione non si copia,,DA CONTROLLARE: forse non è un testo che si vede
-01-inizio-e-menu#34eae83f,Avviso per i browser vecchi,titolo,Browser troppo vecchio,,titolo: al massimo 3 parole
+01-inizio-e-menu#0bff1fac,Inizio · nome e descrizione dell’app,errore,animazione tolta,,DA CONTROLLARE: forse non è un testo che si vede
+01-inizio-e-menu#79ece99e,Avviso per i browser vecchi,frase,This browser is too old,,
+01-inizio-e-menu#34eae83f,Avviso per i browser vecchi,etichetta,Browser troppo vecchio,,
+01-inizio-e-menu#d584f2fd,Avviso per i browser vecchi,frase,"Desco doesn’t work with this TV’s browser. Update the TV’s software, or carry on playing on your phones: you can see the table there too.",,
+01-inizio-e-menu#98c6502a,Avviso per i browser vecchi,frase,"Desco doesn’t work with this browser. Update it, or open Desco in a more recent one, such as Chrome, Firefox, Safari or Edge.",,
 01-inizio-e-menu#b6a7f369,Avviso per i browser vecchi,frase,Desco non funziona con il browser di questa TV. Aggiorna il software della TV oppure continua a giocare dai telefoni: puoi vedere il tavolo anche lì.,,
 01-inizio-e-menu#bc55c0d7,Avviso per i browser vecchi,frase,"Desco non funziona con questo browser. Aggiornalo oppure apri Desco con un browser più recente, come Chrome, Firefox, Safari o Edge.",,
 01-inizio-e-menu#7e1d9eab,Inizio · nome e descrizione dell’app,frase,I giochi di carte e da tavolo di sempre: il tavolo è sulla TV e le tue carte sono sul telefono.,,

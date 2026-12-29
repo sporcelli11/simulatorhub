@@ -9,28 +9,32 @@
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { CATALOG, gameInfo } from '../../games/catalog.js';
-import { percorsoGioco } from '../../games/indirizzi.js';
-import { locandina, LOCANDINE } from '../../apps/hub/src/locandine.js';
-import { scenaFamiglia } from '../../apps/hub/src/racconto.js';
-import { TITOLO_EROE } from '../../apps/hub/src/menu.js';
 import { napoletaneSVG } from '../../apps/hub/src/carte-napoletane.js';
 import { francesiSVG } from '../../apps/hub/src/carte-francesi.js';
 import { SFUMATURE } from '../../games/mercante-in-rete/figure.js';
 import { LOGO } from '../../apps/hub/src/icons.js';
 
+// LINGUA=en: le stesse immagini per le pagine /en/, dalla copia in inglese dei sorgenti (npm run build la scrive in
+// .inglese/) e da partite giocate in inglese (LINGUA=en anche per hub-giochi.mjs): apps/public/en/{foto,anteprime}
+const EN = process.env.LINGUA === 'en', SORGENTI = EN ? '../../.inglese/' : '../../';
+const { CATALOG, gameInfo } = await import(`${SORGENTI}games/catalog.js`);
+const { percorsoGioco } = await import(`${SORGENTI}games/indirizzi.js`);
+const { locandina, LOCANDINE } = await import(`${SORGENTI}apps/hub/src/locandine.js`);
+const { scenaFamiglia } = await import(`${SORGENTI}apps/hub/src/racconto.js`);
+const { TITOLO_EROE } = await import(`${SORGENTI}apps/hub/src/menu.js`);
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const RADICE = new URL('../../', import.meta.url).pathname;
-const FOTO = `${RADICE}apps/public/foto/`, ANTEPRIME = `${RADICE}apps/public/anteprime/`;
+const PUBBLICI = `${RADICE}apps/public/${EN ? 'en/' : ''}`, FOTO = `${PUBBLICI}foto/`, ANTEPRIME = `${PUBBLICI}anteprime/`;
 mkdirSync(FOTO, { recursive: true }); mkdirSync(ANTEPRIME, { recursive: true });
 
 /** Il fotogramma buono di ogni gioco: una mossa in corso, leggibile in piccolo. */
 const SCELTI = { 'tombola': '06', 'sette-e-mezzo': '02', 'nomi-cose-citta': '02', 'cucu': '03', 'cavadduzzu': '11', 'quiz': '04', 'mercante-in-rete': '02', 'oca': '01', 'asino': '03', 'trentuno': '07', 'mimi': '05', 'briscola': '03', 'scopa': '09', 'scala-40': '05', 'tressette': '07', 'scopone': '05', 'rubamazzo': '09', 'ramino': '07', 'briscola-chiamata': '03', 'cirulla': '07', 'scopa-15': '07', 'traversone': '09', 'dama': '09', 'scacchi': '11', 'domino': '05', 'backgammon': '09', 'diecimila': '01' };
+const SCELTI_EN = { ...SCELTI, cavadduzzu: '09', 'nomi-cose-citta': '10', tombola: '02', oca: '02', traversone: '05', cirulla: '10', scopa: '05', 'scopa-15': '08', briscola: '05', backgammon: '08', diecimila: '03' };
 const cartella = process.argv[2]?.includes('/') ? process.argv[2].replace(/\/?$/, '/') : null;
 const voluti = process.argv.slice(cartella ? 3 : 2);
 
-if (cartella) for (const [id, n] of Object.entries(SCELTI)){
+if (cartella) for (const [id, n] of Object.entries(EN ? SCELTI_EN : SCELTI)){
   const f = `${cartella}film-${id}-${n}`;
   if ((voluti.length && !voluti.includes(id)) || !existsSync(`${f}.png`)) continue;
   execFileSync('convert', [`${f}.png`, '-resize', '800x450!', '-quality', '78', '-define', 'webp:method=6', `${FOTO}${id}-tv.webp`]);
@@ -61,13 +65,14 @@ const b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: 1
 const scatta = async (html, nome) => { await p.setContent(pagina(html)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(120); await p.screenshot({ path: `${ANTEPRIME}${nome}.jpg`, type: 'jpeg', quality: 80 }); };
 for (const g of giochi){
   const scena = LOCANDINE.includes(g.id) ? `<div class="scena lo-${g.id}">${locandina(g.id)}</div>` : `<div class="scena tavolo">${foto(g.id)}</div>`;
-  await scatta(`${scena}${banda(g.name, `desco.games${percorsoGioco(g.id)}`)}`, percorsoGioco(g.id).slice(1));
+  const dove = `desco.games${percorsoGioco(g.id)}`;
+  await scatta(`${scena}${banda(g.name, g.name.length + dove.length > 47 ? 'desco.games/en' : dove)}`, percorsoGioco(g.id).split('/').pop());
 }
-if (!voluti.length) await scatta(`<div class="scena natale">${['tombola', 'cucu', 'mercante-in-rete', 'cavadduzzu', 'asino', 'sette-e-mezzo', 'oca', 'quiz'].map((id) => `<div>${locandina(gameInfo(id).id)}</div>`).join('')}</div>${banda('Giochi di Natale', 'desco.games')}`, 'natale');
+if (!voluti.length) await scatta(`<div class="scena natale">${['tombola', 'cucu', 'mercante-in-rete', 'cavadduzzu', 'asino', 'sette-e-mezzo', 'oca', 'quiz'].map((id) => `<div>${locandina(gameInfo(id).id)}</div>`).join('')}</div>${EN ? banda('Christmas games', 'desco.games/en') : banda('Giochi di Natale', 'desco.games')}`, EN ? 'christmas' : 'natale');
 // l'Inizio e la guida: la famiglia davanti alla TV e il titolo della testata, con le schermate vere di public/racconto/
 if (!voluti.length || voluti.includes('desco')){
-  const scena = scenaFamiglia().replace(/href="(\/racconto\/[a-z-]+\.webp)"/g, (_, f) => `href="data:image/webp;base64,${readFileSync(`${RADICE}apps/public${f}`).toString('base64')}"`);
-  await scatta(`<style>.ra-inquadra{display:none}</style><div class="scena desco"><h1>${TITOLO_EROE}</h1>${scena}</div>${banda('Desco', 'desco.games')}`, 'desco');
+  const scena = scenaFamiglia().replace(/href="((?:\/en)?\/racconto\/[a-z-]+\.webp)"/g, (_, f) => `href="data:image/webp;base64,${readFileSync(`${RADICE}apps/public${f}`).toString('base64')}"`);
+  await scatta(`<style>.ra-inquadra{display:none}</style><div class="scena desco"><h1>${TITOLO_EROE}</h1>${scena}</div>${banda('Desco', EN ? 'desco.games/en' : 'desco.games')}`, 'desco');
 }
 await b.close();
 console.log(`OK: ${giochi.length} giochi`);

@@ -2,11 +2,14 @@
 // e ciò che la pagina inglese traduce da sé (le frasi del tavolo) lo dice come si deve.
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { genera, dizionario, RADICE } from '../../tools/testi/inglese.mjs';
+import { emailConferma, emailNuovaPassword, emailCambiata, linguaDi } from '../../services/api/src/email.js';
+import { createTable, handle, stateFor } from '../../services/table/src/table.js';
+import { GAMES } from '../../games/index.js';
 import { traduttore } from '../../apps/hub/src/parole-tavolo.js';
 import { COPPIE, CASA, casaDi, nellAltraLingua, percorsoGioco, rimandoGioco } from '../../games/indirizzi.js';
 import { CATALOG } from '../../games/catalog.js';
@@ -92,6 +95,8 @@ test('le frasi del tavolo: errori, carte e motivi arrivano in italiano e si legg
   assert.equal(t('Non è il tuo turno.'), 'It isn’t your turn.');
   assert.equal(t('sette di denari'), 'seven of coins');
   assert.equal(t('asso di bastoni'), 'ace of batons');
+  assert.equal(t('Prima devi aprire con 40 punti.'), 'First you must open with 40 points.');
+  assert.equal(t('Prima devi aprire con 40 punti senza jolly.'), 'First you must open with 40 points without jokers.');
   assert.equal(t('Anna'), 'Anna'); assert.equal(t(''), ''); assert.equal(t(null), null);
   const conPezzi = r.server.find(([it]) => /^[A-Z][^{]{8,}\{1\}[^{]*$/.test(it));
   assert.ok(conPezzi);
@@ -109,11 +114,11 @@ test('la notazione degli scacchi e i numeri della Tombola sono quelli inglesi', 
 // ---------- presto.js: quale lingua si apre ----------
 const PRESTO = readFileSync(path.join(RADICE, 'apps/public/presto.js'), 'utf8');
 /** Apre una pagina: → l'indirizzo a cui manda, o null se resta lì. */
-function apre({ lang = 'it', scelta = null, lingue = ['it-IT', 'it'], pathname = '/', search = '', hash = '' }){
+function apre({ lang = 'it', scelta = null, partenza = null, lingue = ['it-IT', 'it'], pathname = '/', search = '', hash = '' }){
   let via = null;
   const altra = lang === 'en' ? 'it' : 'en', w = {
     location: { pathname, search, hash, replace: (u) => { via = u; } }, navigator: { languages: lingue, language: lingue[0] }, Date, JSON,
-    localStorage: { getItem: (k) => (k === 'desco.lingua' ? scelta : null) }, performance: {},
+    localStorage: { getItem: (k) => (k === 'desco.lingua' ? scelta : null) }, performance: {}, sessionStorage: { getItem: (k) => (k === 'desco.accesso-lingua' ? partenza : null) },
     document: { documentElement: { lang }, querySelector: (q) => (q === `link[hreflang="${altra}"]` ? { getAttribute: () => `https://desco.games${nellAltraLingua(pathname, altra)}` } : null) } };
   w.window = w;
   vm.runInNewContext(PRESTO, w);
@@ -131,4 +136,50 @@ test('presto.js: l’invito a un tavolo si apre in inglese se il telefono non pa
   assert.equal(apre({ lang: 'en', pathname: '/en/', hash: '#/t/ABCDE' }), '/#/t/ABCDE');
   assert.equal(apre({ lingue: ['en-GB'], hash: '#/tv/ABCDE' }), null);
   assert.equal(apre({ scelta: 'en', search: '?ricevitore=1' }), null);
+});
+test('presto.js: un accesso non riuscito torna alla lingua da cui si è partiti', () => {
+  assert.equal(apre({ search: '?accesso=errore&error=x', partenza: 'en' }), '/en/?accesso=errore&error=x');
+  assert.equal(apre({ search: '?accesso=errore&error=x', partenza: 'it' }), null);
+  assert.equal(apre({ partenza: 'en' }), null);
+});
+
+test('al tavolo: la lingua è quella di chi lo ha aperto, e con un capotavola inglese la voce italiana parte spenta', async () => {
+  const apri = async (prima, dopo) => {
+    const t = createTable('ABCDE', 1000), ctx = { games: GAMES, now: 1000, online: new Set() }, atts = [];
+    for (const [i, lingua] of [prima, dopo].entries()){
+      const att = { role: 'p' }; atts.push(att);
+      assert.ok((await handle(t, att, { t: 'ciao', name: ['Emma', 'Luca'][i], key: `chiave-segreta-numero-${i}`.padEnd(24, 'x'), ...(lingua ? { lingua } : {}) }, ctx)).ok);
+    }
+    assert.ok((await handle(t, atts[0], { t: 'gioco', game: 'tombola', options: {} }, ctx)).ok);
+    const vista = () => stateFor(t, { role: 'tv' }, { ...ctx, tvs: 1 }).table;
+    return { t, atts, ctx, vista };
+  };
+  const en = await apri('en', 'it');
+  assert.equal(en.vista().lingua, 'en'); assert.equal(en.vista().audio.voce, false);
+  assert.ok((await handle(en.t, en.atts[0], { t: 'audio', audio: { voce: true } }, en.ctx)).ok);
+  assert.equal(en.vista().audio.voce, true, 'chi vuole la accende');
+  const it = await apri('it', 'en');
+  assert.equal(it.vista().lingua, 'it'); assert.equal(it.vista().audio.voce, true);
+  const vecchia = await apri(null, null);   // una pagina aperta prima di questa versione non dice la lingua
+  assert.equal(vecchia.vista().audio.voce, true);
+  const strana = await apri('<b>', null); assert.notEqual(strana.vista().lingua, '<b>');
+});
+
+test('le email degli account: in inglese a chi è sulle pagine inglesi, in italiano a tutti gli altri', () => {
+  const da = (l) => linguaDi(new Request('https://desco.games/api/auth/sign-up/email', { headers: l ? { 'x-lingua': l } : {} }));
+  assert.deepEqual([da('en'), da('it'), da('fr'), da(null)], ['en', 'it', 'it', 'it']);
+  const u = 'https://desco.games/en/#/conferma-email/x';
+  for (const [i, e] of [[emailConferma(u), emailConferma(u, { lingua: 'en' })], [emailNuovaPassword(u), emailNuovaPassword(u, 60, 'en')], [emailCambiata('b@example.com'), emailCambiata('b@example.com', 'en')]]){
+    assert.notEqual(i.oggetto, e.oggetto);
+    assert.match(i.testo, /Ciao|email|indirizzo/); assert.match(e.testo, /\b(your|you)\b/);
+    assert.doesNotMatch(e.testo + e.html, /\b(Ciao|della|questa|indirizzo|tuo)\b/);
+  }
+});
+
+test('ogni pagina inglese ha la sua anteprima, le sue schermate e quelle del racconto', () => {
+  const pub = new URL('../../apps/public/', import.meta.url).pathname, nomi = (d) => readdirSync(pub + d).sort();
+  assert.deepEqual(nomi('en/foto'), nomi('foto'), 'LINGUA=en node tools/e2e/foto-sito.mjs');
+  assert.deepEqual(nomi('en/racconto'), nomi('racconto'), 'LINGUA=en node tools/e2e/foto-racconto.mjs');
+  const attese = COPPIE.map(([, en]) => en.replace(/^\/en\/?/, '')).filter((x) => x && !['guide', 'tv'].includes(x)).concat('desco');
+  const ci = nomi('en/anteprime'); assert.deepEqual(attese.filter((x) => !ci.includes(`${x}.jpg`)), []);
 });

@@ -6,11 +6,13 @@
 
 const SEMI = { denari: 'coins', coppe: 'cups', spade: 'swords', bastoni: 'batons', cuori: 'hearts', quadri: 'diamonds', fiori: 'clubs', picche: 'spades' };
 const VALORI = { asso: 'ace', due: 'two', tre: 'three', quattro: 'four', cinque: 'five', sei: 'six', sette: 'seven', otto: 'eight', nove: 'nine', dieci: 'ten', fante: 'jack', cavallo: 'knight', donna: 'queen', re: 'king', jolly: 'joker' };
+// le parole che una frase del tavolo riceve da un'altra riga: «Per entrare servono 500 punti in un turno» (Diecimila)
+const PEZZI = { entrare: 'get on the board', segnare: 'score' };
 /** «sette di denari» → «seven of coins»; un seme o un valore da soli; altrimenti null. */
 function carta(t){
   const m = /^(\p{L}+) di (\p{L}+)$/u.exec(t);
   if (m && VALORI[m[1]] && SEMI[m[2]]) return `${VALORI[m[1]]} of ${SEMI[m[2]]}`;
-  return SEMI[t] || VALORI[t] || null;
+  return SEMI[t] || VALORI[t] || PEZZI[t] || null;
 }
 const pulisci = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Un traduttore dalle coppie [italiano, inglese]; «{1}» è un pezzo che cambia (un nome, un numero, una carta). Una frase

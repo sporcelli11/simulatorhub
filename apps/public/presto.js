@@ -27,6 +27,8 @@
         if (qui === 'it' && !/(^|,)it/.test(parla)) vuole = 'en';
         if (qui === 'en' && /^it/.test(parla)) vuole = 'it';
       }
+      // il ritorno da un accesso non riuscito con Google o Microsoft arriva sempre su /: si torna alla lingua da cui si è partiti
+      if (/[?&]accesso=errore/.test(location.search) && window.sessionStorage.getItem('desco.accesso-lingua') === altra) vuole = altra;
       var gemella = vuole === altra && document.querySelector('link[hreflang="' + altra + '"]');
       if (gemella) { location.replace(gemella.getAttribute('href').replace(/^https?:\/\/[^/]+/, '') + location.search + location.hash); return; }
     }

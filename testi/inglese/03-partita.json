@@ -151,5 +151,6 @@
  "· oltre il limite giornaliero": "· over the daily limit",
  "Impronta": "Fingerprint",
  "impronta del mazzo {1}": "deck fingerprint {1}",
- "Pausa": "Pause"
+ "Pausa": "Pause",
+ "Impronta ⟦apps/hub/src/tv.js⟧": "Deck"
 }

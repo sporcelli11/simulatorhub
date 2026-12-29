@@ -727,3 +727,16 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   «precedente» ammessi. I tetti di parole diventano un segnale, non un limite. Pagina delle regole: 240 parole in vista.
 - **Restano com'erano**: i termini e la privacy (15 frasi solo segnalate, cambiarle fa riaccettare i termini), le battute
   registrate di Leo, le parole della tradizione e dei dialetti.
+
+## G38 · 29/12/2026 · Desco anche in inglese (sul ramo, da pubblicare con il sì di Sergio)
+
+(G37 è sul ramo dell'app Android.)
+
+- **Da dove viene**: Sergio, 29/12: tutto il sito deve esistere anche in inglese. L'italiano resta la lingua principale.
+- **Ogni pagina ha la sua gemella sotto `/en/`** e nessuna cambia lingua da sola: chi ha il telefono in un'altra lingua vede un
+  invito. Si cambia anche dal menu del tavolo, a partita in corso.
+- **Tavolo misto**: ogni telefono tiene la sua lingua, la TV segue chi ha aperto il tavolo.
+- **L'inglese lo scrive la build** da un elenco di traduzioni: un solo programma, e la build si ferma se a un testo nuovo manca
+  l'inglese. Il server continua a parlare italiano.
+- **La voce resta italiana** e parte spenta se il capotavola gioca in inglese; una voce inglese costa e la decide Sergio.
+- **I termini in inglese sono di cortesia**: vale il testo italiano. Dettagli: `docs/gaming-hub/inglese.md`.

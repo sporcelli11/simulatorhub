@@ -482,3 +482,71 @@
 + 'The Handmaid'
 - 'L’Artista'
 + 'The Artist'
+
+@@ apps/hub/src/indirizzo.js
+- export const hostSito = (loc = globalThis.location) => (vecchioIndirizzo(loc?.host) ? new URL(SITO_PUBBLICO).host : String(loc?.host || ''));
++ export const hostSito = (loc = globalThis.location) => `${vecchioIndirizzo(loc?.host) ? new URL(SITO_PUBBLICO).host : String(loc?.host || '')}/en`;
+
+@@ apps/hub/src/foto.js
+- src="/foto/${id}
++ src="/en/foto/${id}
+
+@@ apps/hub/src/racconto.js
+- `/racconto/${nome}.webp`
++ `/en/racconto/${nome}.webp`
+
+@@ games/cavadduzzu/ui.js
+- ">${cavalloSVG(s)}<b>${posti[s]}º</b>
++ ">${cavalloSVG(s)}<b>${posti[s]}${['', 'st', 'nd', 'rd', 'th'][posti[s]]}</b>
+- `${nome(s)} · ${posto}º`
++ `${nome(s)} · ${posto}${['', 'st', 'nd', 'rd', 'th'][posto]}`
+
+@@ games/diecimila/ui.js
+- 'lancia' : v.phase
++ 'rolls the dice' : v.phase
+* `deve rilanciare: per ${v.servonoPer || 'entrare'} servono ${v.servono}`
++ `must roll again: needs ${v.servono} to ${v.servonoPer === 'segnare' ? 'score' : 'get on the board'}`
+* `Per ${v.servonoPer || 'entrare'} servono ${v.servono}`
++ `You need ${v.servono} to ${v.servonoPer === 'segnare' ? 'score' : 'get on the board'}`
+
+@@ games/diecimila/rules.js
+- `Per ${servonoPer(s, seat)} servono
++ `Per ${servonoPer(s, seat) === 'segnare' ? 'score' : 'get on the board'} servono
+
+@@ games/oca/ui.js
+- `<b>${x}</b>`), 'o')
++ `<b>${x}</b>`), 'or')
+- elenco(vince, 'o')
++ elenco(vince, 'or')
+
+@@ games/burraco/ui.js
+- 'preso')),
++ 'taken')),
+
+@@ games/cucu/ui.js
+- 'ultima vita' : 'fuori'
++ 'ultima vita' : 'out'
+
+@@ games/trentuno/ui.js
+- livesText(r.lives[p]) : 'fuori'
++ livesText(r.lives[p]) : 'out'
+
+@@ games/tressette/ui.js
+* fanno: 'contano'
++ fanno: 'score'
+
+@@ games/traversone/ui.js
+- <span>${limiteDetto(v).toLowerCase()}</span>
++ <span>${v.rules?.fine === 'primo' ? 'ends the game' : 'puts you out'}</span>
+- ${io === v.sola.seat ? 'scegli tu' : 'sceglie'} se togliere
++ ${io === v.sola.seat ? 'scegli tu' : 'they choose'} se togliere
+- punti dal ${io === v.sola.seat ? 'tuo' : 'suo'} punteggio
++ punti dal ${io === v.sola.seat ? 'your' : 'their'} punteggio
+- punti dal ${tu ? 'tuo' : 'suo'} punteggio
++ punti dal ${tu ? 'your' : 'their'} punteggio
+- s.fuori.length === 1 ? 'esci' : 'escono'
++ s.fuori.length === 1 ? 'are out' : 'escono'
+
+@@ apps/hub/src/locandine.js
+- ['Bari', 118]
++ ['Boston', 118]

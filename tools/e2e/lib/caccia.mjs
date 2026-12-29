@@ -22,8 +22,8 @@ export const raccogli = (ctx) => ctx.addInitScript(() => {
 export const testiDi = (p) => p.evaluate(() => [...(window.__testi || [])]).catch(() => []);
 
 /** I nomi dei giochi, che restano in italiano, e l'impronta del mazzo («2 a a e b»). */
-const NOMI = /sette e mezzo( reale)?|mercante in fiera|scopa a 15|deck fingerprint [0-9a-f ]+|(table code:|code of the (table|league)) [a-z0-9 ]+|per (card|deck|game|hand|league|pair|player|row|suit|word|category|combination)s?|re bello|il morto/g;
-const parole = (s) => s.toLowerCase().replace(/^\[[^\]]*\]/, '').replace(/[’'](re|ve|ll|s|t|d|m)(?!\p{L})/gu, ' ').replace(/^[0-9a-f]{4}( [0-9a-f]{4})+$/, ' ').replace(NOMI, ' ').replace(/\{\d+\}|<[^>]*>/g, ' ').match(/\p{L}+/gu) || [];
+const NOMI = /sette e mezzo( reale)?|mercante in fiera|scopa a 15|deck fingerprint [0-9a-f ]+|(table code:|code of the (table|league)) [a-z0-9 ]+|per (card|deck|game|hand|league|pair|player|row|suit|word|category|combination)s?|re bello|il morto|’[eoa] \p{L}+|\b[a-h][1-8]\b/gu;
+const parole = (s) => s.toLowerCase().replace(/^\[[^\]]*\]/, '').replace(/[’'](re|ve|ll|s|t|d|m)(?!\p{L})/gu, ' ').replace(/^[0-9a-f]{4}( [0-9a-f]{4})+$|^[a-z]$/, ' ').replace(NOMI, ' ').replace(/\{\d+\}|<[^>]*>/g, ' ').match(/\p{L}+/gu) || [];
 let soloItaliane = null;
 function elenco(){
   if (soloItaliane) return soloItaliane;

@@ -165,6 +165,12 @@ I testi italiani dell'app sono anche in `testi/` (CSV per l'utente, che scrive n
 cambiato un testo visibile si rilancia `npm run testi:estrai`; i testi nuovi dell'utente entrano con
 `npm run testi:applica` (leggere `testi/LEGGIMI.md`).
 
+**Desco è anche in inglese** (29/12/2026, G38, `docs/gaming-hub/inglese.md`): le pagine sotto `/en/` le scrive la build
+dai sorgenti italiani. Chi aggiunge o cambia un testo visibile aggiunge la traduzione in `testi/inglese/`, altrimenti
+`npm run build` si ferma e dice che cosa manca (`npm run testi:inglese` lo controlla in un secondo). Un gioco nuovo ha
+bisogno del suo indirizzo inglese in `games/indirizzi.js` e delle immagini in `apps/public/en/` (`LINGUA=en` per
+`foto-sito.mjs`).
+
 ## Comandi
 
 ```sh
@@ -175,6 +181,7 @@ npm run e2e:giochi # ogni gioco acceso, dal menu alla partita con TV, telefoni e
 npm run e2e:sito  # indirizzi, collegamenti e percorsi di chi arriva sul sito
 npm run e2e:pubblicazione # una pubblicazione a metà: avviso e pagina che si ripara da sola (dopo npm run build)
 npm run e2e:prova # ogni giro di prova su telefono, telefono piccolo e computer
+npm run e2e:inglese # le pagine /en/, la scelta della lingua, il tavolo con telefoni in due lingue
 npm run dev       # sito in locale su http://127.0.0.1:8787
 ```
 

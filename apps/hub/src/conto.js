@@ -869,6 +869,7 @@ async function scaricaDati(avviso){
 /** Google o Apple: il server dà l'indirizzo del fornitore, la pagina ci va e torna qui (ritornoAccesso). */
 function conFornitore(provider, avviso){
   const callbackURL = typeof location !== 'undefined' ? location.pathname || '/' : '/';
+  try { sessionStorage.setItem('desco.accesso-lingua', LINGUA); } catch { /* senza memoria: un errore si legge in italiano */ }
   chiama('/api/auth/sign-in/social', { provider, callbackURL }).then((r) => {
     if (r.status === 200 && typeof r.d?.url === 'string'){
       try { sessionStorage.setItem(OAUTH, '1'); } catch { /* */ }

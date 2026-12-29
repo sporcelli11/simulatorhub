@@ -23,7 +23,7 @@ const SCHERMI = [
   { nome: 'telefono', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
   { nome: 'piccolo', viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true },
   { nome: 'computer', viewport: { width: 1280, height: 800 } },
-];
+].filter((s) => !process.env.SCHERMO || process.env.SCHERMO === s.nome);   // SCHERMO=piccolo: uno solo, più in fretta
 const EN = process.env.LINGUA === 'en', CASA = EN ? '/en/' : '/hub/', STATI = EN ? ['Your turn', 'Tap twice'] : ['Tocca a te', 'Tocca 2 volte'];
 const giochi = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROVE);
 const srv = await startDevServer({ port: 0 });
