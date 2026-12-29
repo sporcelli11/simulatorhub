@@ -1,0 +1,220 @@
+# Dove l'inglese non è solo un altro testo: l'ordine delle parole, gli articoli, le date. tools/testi/inglese.mjs applica
+# queste righe alla copia in inglese prima di cambiare i testi. «- » com'è, «+ » come diventa, «* » se compare più volte.
+
+@@ packages/engine/src/cards.js
+- { D: 'denari', C: 'coppe', S: 'spade', B: 'bastoni' }
++ { D: 'coins', C: 'cups', S: 'swords', B: 'batons' }
+- { H: 'cuori', Q: 'quadri', F: 'fiori', P: 'picche' }
++ { H: 'hearts', Q: 'diamonds', F: 'clubs', P: 'spades' }
+- const IT_RANK_NAMES = ['', 'asso', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'fante', 'cavallo', 're'];
++ const IT_RANK_NAMES = ['', 'ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'jack', 'knight', 'king'];
+- const FR_RANK_NAMES = ['', 'asso', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'fante', 'donna', 're'];
++ const FR_RANK_NAMES = ['', 'ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king'];
+- return 'jolly';
++ return 'joker';
+- `${IT_RANK_NAMES[r]} di ${IT_SUIT_NAMES[s]}`
++ `${IT_RANK_NAMES[r]} of ${IT_SUIT_NAMES[s]}`
+- `${FR_RANK_NAMES[r]} di ${FR_SUIT_NAMES[s]}`
++ `${FR_RANK_NAMES[r]} of ${FR_SUIT_NAMES[s]}`
+
+@@ packages/engine/src/match.js
+- return `in ${list.length > 1 ? `${list.slice(0, -1).join(', ')} o ${list.at(-1)}` : list[0]}`;
++ return `${list.length > 1 ? `${list.slice(0, -1).join(', ')} or ${list.at(-1)}` : list[0]}`;
+- return min === max ? `in ${min}` : `da ${min} a ${max}`;
++ return min === max ? `${min}` : `${min} to ${max}`;
+- `A ${game.name || game.id} si gioca ${seatsPhrase(game)}: ${n === 1 ? 'ora ci sei solo tu' : `ora siete ${n}`}.`
++ `${game.name || game.id} needs ${seatsPhrase(game)} players: ${n === 1 ? 'right now there’s only you' : `right now there are ${n} of you`}.`
+
+@@ apps/hub/src/cards.js
+- cardName(card).replace(/ di .*/, ` di ${FR_NAME[s]}`)
++ cardName(card).replace(/ of .*/, ` of ${FR_NAME[s]}`)
+
+@@ apps/hub/src/prese.js
+- cardName(c).replace(/ di .*/, '')
++ cardName(c).replace(/ of .*/, '')
+
+@@ apps/hub/src/frasi.js
+- export const aNome = (nome) => (/^[aeiouàèéìòóù]/i.test(nome) ? 'ad ' : 'a ') + nome;
++ export const aNome = (nome) => nome;
+- return `${l.length > 1 ? 'Vincono' : 'Vince'} ${l.map(esc).join(' e ')}`; };
++ return `${l.length > 1 ? `${l.slice(0, -1).map(esc).join(', ')} and ${esc(l.at(-1))} win` : `${esc(l[0] || '')} wins`}`; };
+
+@@ apps/hub/src/dati.js
+- if (g.giocatori === '4 in coppia') return '4 giocatori a coppie';
++ if (g.giocatori === '4 in pairs') return '4 players, in pairs';
+- if (/ in coppia$/.test(g.giocatori)) return `${g.giocatori.replace(/ in coppia$/, '')} giocatori (in 4 a coppie)`;
++ if (/ in pairs$/.test(g.giocatori)) return '2 or 4 players (4 play in pairs)';
+- return g.giocatori === '1' ? '1 giocatore' : `${g.giocatori} giocatori`;
++ return g.giocatori === '1' ? '1 player' : `${g.giocatori} players`;
+- String(g.giocatori).replace(/ in coppia$/, '')
++ String(g.giocatori).replace(/, or 4 in pairs$/, ' or 4').replace(/ in pairs$/, '')
+- t.match(/^da (\d+) a (\d+)$/)
++ t.match(/^(\d+) to (\d+)$/)
+- t.split(/, | o /)
++ t.split(/, | or /)
+
+@@ games/catalog.js
+* giocatori: '2, 3 o 4'
++ giocatori: '2, 3 or 4'
+
+@@ apps/hub/src/titoli.js
+- const quanti = /^(da|in) /.test(g.giocatori) ? g.giocatori : `in ${g.giocatori}`;
++ const quanti = /pairs$/.test(g.giocatori) ? g.giocatori.replace(/^4 in/, '4 players in').replace(/^2, or/, '2 players, or') : `${g.giocatori} players`;
+
+@@ apps/hub/src/regole.js
+- list.map((n) => `in ${NUMERI[n] || n}`).join(list.length > 2 ? ', ' : ' o ').replace(/, (in \S+)$/, ' o $1')
++ `with ${list.map((n) => `${NUMERI[n] || n}`).join(list.length > 2 ? ', ' : ' or ').replace(/, (\S+)$/, ' or $1')} players`
+
+@@ apps/hub/src/salotto.js
+- return `in ${l.length > 1 ? `${l.slice(0, -1).join(', ')} o ${l.at(-1)}` : l[0]}`; }
++ return `${l.length > 1 ? `${l.slice(0, -1).join(', ')} or ${l.at(-1)}` : l[0]}`; }
+- return p.min === p.max ? `in ${p.min}` : `da ${p.min} a ${p.max}`;
++ return p.min === p.max ? `${p.min}` : `${p.min} to ${p.max}`;
+
+@@ apps/hub/src/partita.js
+- <b>${a.n}</b> a <b>${b.n}</b>
++ <b>${a.n}</b> to <b>${b.n}</b>
+
+@@ apps/hub/src/conto.js
+- language: 'it'
++ language: 'en'
+- new Intl.DisplayNames(['it'], { type: 'region' })
++ new Intl.DisplayNames(['en-GB'], { type: 'region' })
+- a[1].localeCompare(b[1], 'it')
++ a[1].localeCompare(b[1], 'en')
+- conferma !== 'CANCELLA'
++ conferma !== 'DELETE'
+- return b && d ? `${b} su ${d}`
++ return b && d ? `${b} on ${d}`
+
+@@ apps/hub/src/leghe.js
+- const da = i ? `dalle ${i.esatta.replace(/^alle /, '')} ` : '';
++ const da = i ? `from ${i.esatta.replace(/^at /, '')} ` : '';
+- ${s.mese ? `Classifica di ${s.mese}: contano` : 'Contano'} le partite finite ${da}${s.esatta}.
++ ${s.mese ? `${s.mese} leaderboard: games` : 'Games'} finished ${da}${s.esatta} count.
+- di = ` di ${nome.toLowerCase()}`
++ di = ` (${nome.toLowerCase()})`
+- <span>Giorno${soloVoce(di)}</span>
++ <span>Day${soloVoce(di)}</span>
+- <span>Ora${soloVoce(di)}</span>
++ <span>Time${soloVoce(di)}</span>
+
+@@ apps/hub/src/formati.js
+- new Intl.DateTimeFormat('it-IT', {
++ new Intl.DateTimeFormat('en-GB', {
+* g === oggi ? 'oggi' : g === spostaGiorno(oggi, -1) ? 'ieri' :
++ g === oggi ? 'today' : g === spostaGiorno(oggi, -1) ? 'yesterday' :
+- return `${giorno} alle ${ora(ts)}`;
++ return `${giorno} at ${ora(ts)}`;
+- p(ore, 'ora', 'ore')
++ p(ore, 'hour', 'hours')
+
+@@ games/scacchi/ui.js
+- const conArticolo = (lettera) => ({ A: 'l’alfiere', T: 'la torre', D: 'la donna' }[lettera] || `il ${NOMI_PEZZI[lettera]}`);
++ const conArticolo = (lettera) => `the ${NOMI_PEZZI[lettera]}`;
+- `${maiuscola(NOMI_PEZZI[l.pezzo[1]])} in ${l.a}`
++ `${maiuscola(NOMI_PEZZI[l.pezzo[1]])} to ${l.a}`
+- `prende ${conArticolo(l.presa[1])}`
++ `takes ${conArticolo(l.presa[1])}`
+- `${presa} e `
++ `${presa}, `
+
+@@ games/scopa/ui.js
+- `${nome} prende ${prese} ${conIl(mv.card, mv.valori)}`
++ `${nome} takes ${prese} ${conIl(mv.card, mv.valori)}`
+* === t ? 'sì' : '—'
++ === t ? 'yes' : '—'
+- `Carte: ${due ? `${s.cards[0]} a ${s.cards[1]}, ` : ''}parità`
++ `Cards: ${due ? `${s.cards[0]} to ${s.cards[1]}, ` : ''}level`
+- `Denari: ${due ? `${s.coins[0]} a ${s.coins[1]}, ` : ''}parità`
++ `Coins: ${due ? `${s.coins[0]} to ${s.coins[1]}, ` : ''}level`
+
+@@ games/scopone/ui.js
+* === t ? 'sì' : '—'
++ === t ? 'yes' : '—'
+
+@@ games/oca/ui.js
+- const elenco = (voci, e = 'e') =>
++ const elenco = (voci, e = 'and') =>
+- `${chi} resta ${NEL[l.effetto]}`
++ `${chi} stays ${NEL[l.effetto]}`
+- `${chi} salta ${n > 1 ? `${n} turni` : 'un turno'}`
++ `${chi} misses ${n > 1 ? `${n} turns` : 'a turn'}`
+- `alla ${v.pos[seat]}`
++ `on square ${v.pos[seat]}`
+
+@@ games/nomi-cose-citta/ui.js
+- `${nomi(st, k.posti)} ${k.posti.length > 1 ? 'sono' : 'è'} d’accordo`
++ `${nomi(st, k.posti)} ${k.posti.length > 1 ? 'agree' : 'agrees'}`
+- `${Math.max(si, v.length - si)} a ${Math.min(si, v.length - si)}`
++ `${Math.max(si, v.length - si)} to ${Math.min(si, v.length - si)}`
+- `${esc(aNome(nomeDi(st, q)).replace(/^a/, 'A'))} ne manca una!`
++ `${esc(nomeDi(st, q))} needs one more!`
+
+@@ games/cucu/ui.js
+- const RANK = ['', 'l’asso', 'il 2', 'il 3', 'il 4', 'il 5', 'il 6', 'il 7', 'il fante', 'il cavallo', 'il re'];
++ const RANK = ['', 'the ace', 'the 2', 'the 3', 'the 4', 'the 5', 'the 6', 'the 7', 'the jack', 'the knight', 'the king'];
+- `${RANK[rankOf(card)]} di ${cardName(card).split(' di ')[1]}`
++ `${RANK[rankOf(card)]} of ${cardName(card).split(' of ')[1]}`
+- soloVoce(`${esc(nameOf(st, l.seat))} sta.`)
++ soloVoce(`${esc(nameOf(st, l.seat))} keeps their card.`)
+- if (s.losers.includes(seat)) chi.push('tu');
++ if (s.losers.includes(seat)) chi.push('you');
+- `La carta più bassa è ${RANK[s.low]}: ce l’${verbo} ${elenco}.${mamone}`
++ `The lowest card is ${RANK[s.low]}: ${elenco} ${chi.length === 1 && !io ? 'has' : 'have'} it.${mamone}`
+- verbo = io ? (chi.length > 1 ? 'avete' : 'hai') : chi.length > 1 ? 'hanno' : 'ha'
++ verbo = ''
+- { '-2': ['−2 vite', 'perde due vite'], '-1': ['−1 vita', 'perde una vita'], 1:
++ { '-2': ['−2 lives', 'loses two lives'], '-1': ['−1 life', 'loses a life'], 1:
+
+@@ games/trentuno/ui.js
+- { '-2': ['−2 vite', 'perde due vite'], '-1': ['−1 vita', 'perde una vita'] }
++ { '-2': ['−2 lives', 'loses two lives'], '-1': ['−1 life', 'loses a life'] }
+- <span>a ${IT_SUIT_NAMES[primo]}</span>
++ <span>in ${IT_SUIT_NAMES[primo]}</span>
+- `${p[s]} a ${IT_SUIT_NAMES[s]}`
++ `${p[s]} in ${IT_SUIT_NAMES[s]}`
+
+@@ games/cavadduzzu/ui.js
+- const NOMI = { D: 'denari', C: 'coppe', S: 'spade', B: 'bastoni' };
++ const NOMI = { D: 'coins', C: 'cups', S: 'swords', B: 'batons' };
+- const ORDINE = ['', 'primo', 'secondo', 'terzo', 'quarto'], ORDINE_F = ['', 'prima', 'seconda', 'terza'];
++ const ORDINE = ['', 'first', 'second', 'third', 'fourth'], ORDINE_F = ['', 'first', 'second', 'third'];
+- `è ${esc(nomeDi(st, vicini[0]))}`
++ `is ${esc(nomeDi(st, vicini[0]))}`
+- `sono arrivati ${ORDINE[meglio].replace(/o$/, 'i')}`
++ `came ${ORDINE[meglio]}`
+- `è arrivato ${ORDINE[meglio]}`
++ `came ${ORDINE[meglio]}`
+
+@@ games/briscola-chiamata/ui.js
+- const VALORE = ['', 'asso', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'fante', 'cavallo', 're'];
++ const VALORE = ['', 'ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'jack', 'knight', 'king'];
+- `${o.rank === 1 ? 'l’' : 'il '}${VALORE[o.rank]}${o.rank === 2 && o.punti > 61 ? ` a ${o.punti}` : ''}`
++ `the ${VALORE[o.rank]}${o.rank === 2 && o.punti > 61 ? ` for ${o.punti}` : ''}`
+- .replace(/^(il |l’)/, '')
++ .replace(/^the /, '')
+
+@@ games/sette-e-mezzo/ui.js
+- unaVolta(`vale ${puntiBrevi(x)}`
++ unaVolta(`worth ${puntiBrevi(x)}`
+
+@@ games/tombola/ui.js
+- const ilNumero = (n) => `${n === 1 || n === 8 || n === 11 || (n >= 80 && n <= 89) ? 'l’' : 'il '}${n}`;
++ const ilNumero = (n) => `${n}`;
+
+@@ games/prove.js
+* 'tu'
++ 'you'
+- return n.startsWith('asso') ? `l’${n}` : n.startsWith('donna') ? `la ${n}` : `il ${n}`; };
++ return `the ${n}`; };
+- const VALE = ['', 'asso', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'fante', 'cavallo', 're'];
++ const VALE = ['', 'ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'jack', 'knight', 'king'];
+- carta = Maiuscola(c === 'asso' ? 'l’asso' : `il ${c}`);
++ carta = `The ${c}`;
+- VALE[o?.rank] === 'asso' ? 'l’asso' : `il ${VALE[o?.rank]}`
++ `the ${VALE[o?.rank]}`
+- String(x).replace('.5', ' e mezzo').replace(/^0 e mezzo$/, 'mezzo')
++ String(x).replace('.5', ' and a half').replace(/^0 and a half$/, 'half a point')
+- chi.length === 1 ? 'perdi' : chi.length > 1 ? 'perdono' : 'perde'
++ chi.length === 1 ? 'you lose' : chi.length > 1 ? 'they each lose' : 'they lose'

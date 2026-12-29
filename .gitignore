@@ -22,3 +22,6 @@ tools/qa/out/
 
 # una voce di prova montata per lavorare senza le registrazioni vere (tools/voce/monta.mjs)
 apps/public/voce/prova-*
+
+# la copia in inglese dei sorgenti (tools/testi/inglese.mjs)
+/.inglese/

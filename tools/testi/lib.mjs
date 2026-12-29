@@ -216,7 +216,7 @@ const TECNICHE = new Set(('Enter Escape Tab Backspace Delete Shift Control Alt M
 const senzaContorno = (x) => x.toLowerCase().replace(/^[«(“"'‘]+|[.,;:!?»)…”"'’]+$/g, '');
 
 /** Sembra codice (CSS, selettori, funzioni), non una frase. */
-export const tecnico = (t) => /\[data-|\[aria-|::|\bvar\(--|[;{}]\s*$|\d\s?(px|ms|rem|em|vh|vw|deg|fr)\b|[a-z]\d?\(\S|=>|===|&&|\|\||^[a-z-]+:\s*\S+;/.test(t);
+export const tecnico = (t) => (/;\s*$/.test(t) && !/^\p{Ll}[\p{L}\d’«»,.()\s]{8,}(:[\p{L}\d’«»,.()\s]{30,})?;\s*$/u.test(t)) || /\[data-|\[aria-|::|\bvar\(--|[{}]\s*$|\d\s?(px|ms|rem|em|vh|vw|deg|fr)\b|[a-z]\d?\(\S|=>|===|&&|\|\||^[a-z-]+:\s*\S+;/.test(t);
 
 /**
  * @param t testo fisso (senza i segnaposto), già senza spazi ai bordi
