@@ -31,8 +31,10 @@ export function traduttore(coppie){
     const qui = esatte.get(s) ?? carta(s);
     if (qui != null) return qui;
     if (giro > 3) return s;
+    const spazi = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);   // un pezzo della frase può portarsi dietro lo spazio («… punti senza jolly»)
+    if (spazi[1] || spazi[3]) return spazi[2] ? spazi[1] + t(spazi[2], giro) + spazi[3] : s;
     for (const x of modelli){
-      x.re ||= new RegExp(`^${x.it.split(/\{\d+\}/).map(pulisci).join('([\\s\\S]+?)')}$`, 'u');
+      x.re ||= new RegExp(`^${x.it.split(/\{\d+\}/).map(pulisci).join('([\\s\\S]*?)')}$`, 'u');
       const m = x.re.exec(s);
       if (m) return x.en.replace(/\{(\d+)\}/g, (_, n) => t(m[x.ordine.indexOf(n) + 1] ?? '', giro + 1));
     }

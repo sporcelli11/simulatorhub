@@ -799,7 +799,8 @@ impostaUscitaTavolo({ domanda: domandaUscitaConto, lascia: lasciaTavoli, conferm
 const sedutoOra = () => { const r = route(); return !!guardia.codice() || (r.page === 'telefono' && !r.prova && !r.casa && !leaving && !!shown?.me); };
 // Chi è entrato con l'account e chiude la pagina da seduto: il browser chiede conferma. Il testo è del browser e non si
 // può cambiare; Safari su iPhone non lo mostra mai, Chrome su Android non lo mostra a chi toglie la scheda.
-addEventListener('beforeunload', (e) => { if (!sedutoOra() || typeof contoIo() !== 'object') return; e.preventDefault(); e.returnValue = true; });
+let inCambioLingua = false;   // cambiare lingua ricarica la pagina, ma nessuno se ne va
+addEventListener('beforeunload', (e) => { if (inCambioLingua || !sedutoOra() || typeof contoIo() !== 'object') return; e.preventDefault(); e.returnValue = true; });
 // La pagina se ne va: ogni tavolo lo sa e, se non torna entro un minuto, libera il posto (una ricarica torna subito).
 addEventListener('pagehide', () => { for (const code of mieiTavoli()) if (code !== CODICE_CASA) diUscita(code, 'chiusa'); segnaChiusi(); });
 /** Di nuovo su una pagina che non è il tavolo entro il minuto (ricaricata, riaperta, ripresa dalla cache del browser):
@@ -1013,7 +1014,7 @@ document.addEventListener('click', (e) => {
     // (la guardia avvisa quando tocca a te), e lasciare davvero la partita
     case 'traguardo': return apriTraguardo(traguardoHTML(id, leggiCammino(ricordo)));   // «Il tuo cammino»: che cos'è, come si prende
     case 'inizio': return go('#/');
-    case 'lingua': return cambiaLingua();
+    case 'lingua': if (nuova) return; e.preventDefault(); inCambioLingua = true; return cambiaLingua();   // la stessa pagina (o lo stesso tavolo) nell'altra lingua, non l'Inizio dell'href
     case 'lingua-resta': restaLingua(); return refresh();
     case 'lascia-partita': return chiediLascia();
     case 'conferma-si': return confermato();

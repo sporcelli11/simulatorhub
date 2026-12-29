@@ -21,10 +21,12 @@ const delGioco = (x) => {
   return out;
 };
 
-/** Le impostazioni che valgono adesso per un gioco. → { voce, livello, volume, effetti, stile } */
-export function audioDelTavolo(a, gioco){
+/** Le impostazioni che valgono adesso per un gioco. voce: accesa di base, se il capotavola non ha mai scelto (spenta con
+ *  la pagina in inglese, perché il narratore parla italiano: docs/gaming-hub/inglese.md §5).
+ *  → { voce, livello, volume, effetti, stile } */
+export function audioDelTavolo(a, gioco, { voce = true } = {}){
   const g = (gioco && a?.giochi && Object.hasOwn(a.giochi, gioco) && a.giochi[gioco]) || {};
-  return { voce: g.voce !== false, livello: LIVELLI.includes(g.livello) ? g.livello : 'normale', volume: volume(a?.volume) ? a.volume : VOLUME.voce,
+  return { voce: g.voce ?? voce, livello: LIVELLI.includes(g.livello) ? g.livello : 'normale', volume: volume(a?.volume) ? a.volume : VOLUME.voce,
     effetti: volume(a?.effetti) ? a.effetti : VOLUME.effetti, stile: STILI.some(([id]) => id === a?.stile) ? a.stile : STILI[0][0] };
 }
 

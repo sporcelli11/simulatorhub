@@ -18,9 +18,9 @@ const DIZIONARI = 'testi/inglese';
 const CARTELLE = ['apps/hub', 'apps/shared', 'games', 'packages', 'services/table/src', 'services/lega/src', 'services/api/src'];
 const FILE = ['pagine.js', 'package.json'];
 /** File con testi per le persone che testi:estrai non legge (il motore ha un solo file con frasi). */
-const IN_PIU = ['packages/engine/src/match.js', 'pagine.js', 'services/api/src/consensi.js'];
-/** Da dove arrivano le frasi che il tavolo e le leghe online mandano già scritte: la pagina inglese le traduce lei. */
-const DAL_SERVER = /^(services\/(table|lega)\/src\/|packages\/(engine|leghe)\/src\/|games\/[^/]+\/(?!ui\.js))/;
+const IN_PIU = ['packages/engine/src/match.js', 'pagine.js', 'services/api/src/consensi.js', 'services/api/src/http.js', 'services/api/src/rotte-auth.js', 'services/api/src/password.js'];
+/** Da dove arrivano le frasi che il tavolo, le leghe e l'account mandano già scritte: la pagina inglese le traduce lei. */
+const DAL_SERVER = /^(services\/(table|lega|api)\/src\/|packages\/giocatore\/src\/anagrafica|packages\/(engine|leghe)\/src\/|games\/[^/]+\/(?!ui\.js))/;
 
 /** I testi inglesi: Map italiano → inglese. La chiave «testo ⟦file⟧» vale solo per quel file. */
 export function dizionario(radice = RADICE){
@@ -52,6 +52,11 @@ export function toppe(radice = RADICE){
 const UNIONI = { e: 'and', o: 'or', di: 'of', su: 'of' };
 const unioni = (src) => src.replace(/\}((?:<\/\w+>)?) (e|o|di|su) (?=(?:<\w+[^<>]*>)?\$\{)/g, (m, tag, p) => `}${tag} ${UNIONI[p]} `)
   .replace(/\.join\(' (e|o) '\)/g, (m, p) => `.join(' ${UNIONI[p]} ')`);
+
+/** «${n} punti»: una parola sola attaccata a un numero, che l'estrattore non prende per un testo. Solo nei modelli `…`
+ *  e solo se dopo la parola il testo finisce o continua (mai una classe o un attributo: «} carte"» resta). */
+const CONTATE = { punti: 'points', carte: 'cards', vite: 'lives', mani: 'hands', gettoni: 'chips', tessere: 'tiles', giochi: 'games', parole: 'words', passi: 'passes', coppie: 'pairs', stazioni: 'stations' };
+const contate = (src) => src.replace(new RegExp(`\\} (${Object.keys(CONTATE).join('|')})(?=[\`<.,:]| ?\\$\\{)`, 'g'), (m, p) => `} ${CONTATE[p]}`);
 
 const cerca = (d, testo, file) => d.get(`${testo} ⟦${file}⟧`) ?? d.get(testo);
 
@@ -123,7 +128,7 @@ export async function inglese(radice = RADICE){
         else { usati.add(u.testo); if (DAL_SERVER.test(f)) server.set(u.testo, en); }
       }
       src = traduci(src, unita, (u) => cerca(d, u.testo, f));
-      if (modo === 'js') src = unioni(src);
+      if (modo === 'js') src = contate(unioni(src));
     }
     file.set(f, src);
   }

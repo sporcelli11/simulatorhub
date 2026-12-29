@@ -17,6 +17,7 @@
 //     (controlla.js); nel menu «⋯» l'impronta del mazzo, in partita e alla fine.
 // Le finestre stanno fuori da #app (il ridisegno del tavolo non le tocca). Solo HTML e apertura: i pulsanti hanno
 // data-act e li gestisce main.js, come tutti gli altri.
+import { linguaHTML } from './lingua.js';
 import { CODICE_CASA, tavoloSolo } from './net.js';
 import { gameInfo, giocabili, scaffaliOra } from '../../../games/catalog.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
@@ -167,6 +168,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
       ${st?.table.audio?.voce && haVoce(st.table.game) && !(st.table.tv > 0) ? interruttore({ act: 'voce-qui', acceso: voceQui(), val: voceQui() ? 'no' : 'si', icona: ICON.voce, nome: 'La voce su questo telefono', classe: 'voce-qui' }) : ''}
       ${vibra ? interruttore({ act: 'silenzioso', acceso: !zitto, val: zitto ? 'no' : 'si', icona: ICON.vibra, nome: 'Vibra al tuo turno', classe: 'voce-turno' }) : ''}
       ${voceSchermoInteroHTML('voce')}
+      ${code === CODICE_CASA ? '' : linguaHTML('voce')}
       <details class="voce-aperta" data-k="mt-mazzo"><summary>${ICON.carte}<span>Il tuo mazzo</span></summary><div class="scelta-mazzo">${deckPickerHTML()}</div></details>`;
   return `<header class="foglio-testa"><h2 id="menu-tavolo-titolo" class="titolo-tavolo">${titolo}${dato(codice(code))}</h2>${chiudiX}</header>
     <div class="voci">

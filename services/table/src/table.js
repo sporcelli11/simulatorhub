@@ -433,6 +433,9 @@ function botMove(t, m, games){
   const giro = st.turn == null ? Math.abs(Math.trunc(Number(games[t.game].rules.giroComputer?.(m.state())) || 0)) : 0;
   return pronti[giro % pronti.length];
 }
+/** Voce ed effetti di questo tavolo: con un capotavola che ha la pagina in inglese il narratore, che parla italiano,
+ *  parte spento (lo può accendere lui). */
+const audioDi = (t) => audioDelTavolo(t.audio, t.game, { voce: (capoOf(t)?.lingua || 'it') === 'it' });
 /** La persona (id) gioca adesso con il computer al suo posto (opzione del tavolo, presence()). */
 /** L'estrazione da sola (richiesta di Sergio del 20/12/2026: nei giochi con chi estrae, come la Tombola e il
  *  Cavadduzzu, non deve toccare nessuno). Le regole lo dicono con rules.automatica(state) → { seat, action, ms } o null:
@@ -445,7 +448,7 @@ function botMove(t, m, games){
  *  - conPersone: true se il tavolo deve aspettare quando tutte le persone sono scollegate;
  *  - msComputer: il tempo se quel posto è di un computer (chi non risponde mai non si aspetta: il mazziere del Morto). */
 function automaticaDi(t, m, games){
-  const a = games[t.game]?.rules.automatica?.(m.state(), { passo: passoDi(t, games), audio: audioDelTavolo(t.audio, t.game) });
+  const a = games[t.game]?.rules.automatica?.(m.state(), { passo: passoDi(t, games), audio: audioDi(t) });
   if (!a || a.seat == null || !a.action) return null;
   return m.legal(a.seat).some((x) => sameMove(x, a.action)) ? a : null;
 }
@@ -1209,7 +1212,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   const out = {
     t: 'stato',
     table: {
-      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] && !passoDi(table, games) ? table.ritmo : 'normale', audio: audioDelTavolo(table.audio, table.game), tovaglia: tovagliaDelTavolo(table.tovaglia), reazioni: !table.reazioniNo, aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto, tempo: TEMPI_MOSSA.includes(table.tempo) ? table.tempo : 0,
+      code: table.code, phase: table.phase, game: table.game, options: table.options, played: table.played, tv: tvs, entrando, ritmo: RITMI[table.ritmo] && !passoDi(table, games) ? table.ritmo : 'normale', audio: audioDi(table), tovaglia: tovagliaDelTavolo(table.tovaglia), reazioni: !table.reazioniNo, aspetta: table.phase === 'partita' && !!table.aspetta, sostituto: !!table.sostituto, tempo: TEMPI_MOSSA.includes(table.tempo) ? table.tempo : 0,
       lega: table.lega ? { code: table.lega.code, nome: table.lega.nome, conta: !!table.game && table.lega.giochi.includes(table.game), giochi: table.lega.giochi, fine: table.lega.fine ?? null, inizio: table.lega.inizio ?? null, formula: table.lega.formula || 'punti' } : null,
       esitoLega: table.phase === 'fine' && table.esitoLega?.played === table.played ? table.esitoLega : null,
       serata: table.serata?.partite > 0 ? { partite: table.serata.partite, voci: table.members.map((m) => ({ id: m.id, n: table.serata.vittorie[m.id] || 0 })) } : null,

@@ -6,11 +6,13 @@
 // arriva in fondo come il primo; «Chiudi» porta alla scheda del gioco; nessun errore nella pagina e nessuna
 // connessione a un tavolo vero; i ricordi del telefono (desco.*: cammino, tavoli, posti) restano quelli di prima
 // (l'animale scelto e gli aiuti già visti possono restare: il giro li mostra davvero).
+// LINGUA=en: gli stessi giri nel sito in inglese, a caccia di italiano rimasto (docs/gaming-hub/inglese.md §7).
 // Uso: node tools/e2e/hub-prova.mjs [id ...]. Schermate in tools/e2e/out/prova-*.
 import { createRequire } from 'node:module';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { PROVE } from '../../games/prove.js';
 import { avvia } from './lib/motori.mjs';
+import { raccogli, testiDi, italiani } from './lib/caccia.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -22,13 +24,14 @@ const SCHERMI = [
   { nome: 'piccolo', viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true },
   { nome: 'computer', viewport: { width: 1280, height: 800 } },
 ];
+const EN = process.env.LINGUA === 'en', CASA = EN ? '/en/' : '/hub/', STATI = EN ? ['Your turn', 'Tap twice'] : ['Tocca a te', 'Tocca 2 volte'];
 const giochi = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROVE);
 const srv = await startDevServer({ port: 0 });
 const browser = await avvia(pw);
 let falliti = 0;
 
 const leggi = (p) => p.evaluate(() => ({
-  conto: document.querySelector('.guida-conto')?.textContent.replace('Passo ', '') || '',
+  conto: document.querySelector('.guida-conto')?.textContent.replace(/Passo |Step /, '') || '',
   testo: document.querySelector('.guida-testo')?.textContent || '',
   avanti: !!document.querySelector('[data-guida="avanti"]'),
   indietro: !!document.querySelector('[data-guida="indietro"]:not([disabled])'),
@@ -59,10 +62,10 @@ async function giro(p, dove, foto){
     else if (++fermo > 60) throw new Error(`fermo al passo ${i.conto}: «${i.testo}» (${i.stato || 'senza stato'}, ${i.anelli} anelli)`);
     if (i.fine) return visti;
     if (i.avanti){ await p.click('[data-guida="avanti"]'); continue; }
-    if (i.stato === 'Tocca a te' || i.stato === 'Tocca 2 volte'){
+    if (STATI.includes(i.stato)){
       if (!i.anelli){ if (++senza > 16) throw new Error(`passo ${i.conto}: tocca a te ma nessun punto acceso («${i.testo}»)`); continue; }   // il pulsante può arrivare un attimo dopo (scena in corso)
       senza = 0;
-      const volte = i.stato === 'Tocca 2 volte' ? 2 : 1;
+      const volte = i.stato === STATI[1] ? 2 : 1;
       for (let j = 0; j < i.anelli * volte; j++){
         const a = await anello(p, volte === 2 ? 0 : j);
         if (!a) break;                                   // la mossa è passata prima dell'ultimo tocco
@@ -83,14 +86,15 @@ for (const id of giochi){
   for (const s of SCHERMI){
     const dove = `${id}-${s.nome}`;
     const { nome, ...opz } = s;
-    const ctx = await browser.newContext(opz);
+    const ctx = await browser.newContext({ ...opz, ...(EN ? { locale: 'en-GB' } : {}) });
+    if (EN) await raccogli(ctx);
     const p = await ctx.newPage();
     const errori = [], prese = [];
     p.on('pageerror', (e) => errori.push(e.message));
     p.on('console', (m) => { if (m.type() === 'error' && !/status of 503/.test(m.text())) errori.push(m.text()); });   // 503: le API senza database, nel server di sviluppo
     p.on('websocket', (ws) => prese.push(ws.url()));
     try {
-      await p.goto(`${srv.url}/hub/#/gioco/${id}`);
+      await p.goto(`${srv.url}${CASA}#/gioco/${id}`);
       await p.waitForSelector('a[href="#/prova/' + id + '"]', { timeout: 8000 });
       const prima = await p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('desco.') && !/^desco\.(aiuto\.|animale$|colore$|nome$)/.test(k)).sort()));
       await p.click('a[href="#/prova/' + id + '"]');
@@ -120,6 +124,7 @@ for (const id of giochi){
       const tavoli = prese.filter((u) => /\/t\/|tavolo|table/i.test(u));
       if (tavoli.length) throw new Error(`il giro di prova ha aperto una connessione: ${tavoli.join(', ')}`);
       if (errori.length) throw new Error(`errori nella pagina: ${errori.join(' | ')}`);
+      if (EN){ const resti = italiani(await testiDi(p), ['Marco', 'Bruno', 'Anna', 'Carla']); if (resti.length) throw new Error(`italiano rimasto:\n${resti.map(([t, w]) => `  ${t} [${w}]`).join('\n')}`); }
       console.log(`ok ${dove}: ${uno.length} passi`);
     } catch (e){
       falliti++;

@@ -6,7 +6,7 @@ import { conta } from './statistiche.js';
 import { sql } from 'kysely';
 import { creaDb } from '../../db/src/connessione.js';
 import { creaAuth, ruoliDi } from './auth.js';
-import { creaPostino } from './email.js';
+import { creaPostino, linguaDi } from './email.js';
 import { improntaIp } from './ip.js';
 import { creaAdmin } from './admin/sessione.js';
 
@@ -17,7 +17,7 @@ import { creaAdmin } from './admin/sessione.js';
 export function creaServizi({ fetch = globalThis.fetch } = {}){
   return async function servizi(c){
     const { db, chiudi: chiudiDb } = creaDb(c.config.db.connectionString, { max: 1 });
-    const stato = { consensi: null, eventi: [] };
+    const stato = { consensi: null, eventi: [], lingua: linguaDi(c.request) };
     // i lavori in sottofondo (l'email con il codice) usano ancora il database: chiudi() li aspetta prima di chiuderlo.
     // Senza questa attesa la chiusura, che gira anch'essa in sottofondo, poteva arrivare prima («driver has already
     // been destroyed») e il codice non partiva: con better-auth 1.7.29, che fa una lettura in più, succedeva sempre.

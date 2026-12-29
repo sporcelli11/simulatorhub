@@ -23,6 +23,8 @@ import { sceltaGiocatoreHTML } from './giocatore.js';
 import { pedinaHTML } from './dati.js';
 import { quando } from './formati.js';
 import { gameInfo } from '../../../games/catalog.js';
+import { LINGUA } from '../../../games/indirizzi.js';
+import { paroleTavolo, daTavolo } from './parole-tavolo.js';
 import { animaleValido } from '../../../packages/giocatore/src/avatar.js';
 import { PAESI, PASSWORD_MIN, PASSWORD_MAX, NOME_MAX, CITTA_MAX, EMAIL_MAX, NASCITA_MINIMA, ETA_MINIMA, nascitaMassima, oggiRoma, erroreCampo, CAMPI_ANAGRAFICA, SESSI } from '../../../packages/giocatore/src/anagrafica.js';
 import { TERMINI } from './termini.js';
@@ -134,8 +136,14 @@ const dentro = (io = s.io) => !!io && typeof io === 'object';
 const manca = (io) => !!(io?.consensiMancanti?.length || io?.datiMancanti?.length);
 
 async function chiama(url, corpo, metodo = 'POST'){
-  const r = await fetch(url, { method: metodo, headers: { 'content-type': 'application/json', accept: 'application/json' }, ...(corpo ? { body: JSON.stringify(corpo) } : {}) });
+  // x-lingua: la lingua delle email che partono da qui (conferma, password nuova)
+  const r = await fetch(url, { method: metodo, headers: { 'content-type': 'application/json', accept: 'application/json', 'x-lingua': LINGUA }, ...(corpo ? { body: JSON.stringify(corpo) } : {}) });
   const d = await r.json().catch(() => null);
+  if (d?.errore){
+    await paroleTavolo();
+    if (d.messaggio) d.messaggio = daTavolo(d.messaggio);
+    for (const x of d.campi || []) x.messaggio = daTavolo(x.messaggio);
+  }
   return { status: r.status, d };
 }
 function leggiIo(){

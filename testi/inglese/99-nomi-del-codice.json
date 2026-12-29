@@ -1,0 +1,18 @@
+{
+ "ragazza ⟦apps/hub/src/racconto.js⟧": "ragazza",
+ "papa ⟦apps/hub/src/racconto.js⟧": "papa",
+ "bimbo ⟦apps/hub/src/racconto.js⟧": "bimbo",
+ "coniglio ⟦apps/hub/src/locandine-classiche.js⟧": "coniglio",
+ "gatto ⟦apps/hub/src/locandine-classiche.js⟧": "gatto",
+ "volpe ⟦apps/hub/src/locandine-classiche.js⟧": "volpe",
+ "castello ⟦apps/hub/src/locandine.js⟧": "castello",
+ "fenicottero ⟦apps/hub/src/locandine.js⟧": "fenicottero",
+ "prova ⟦apps/hub/src/voce-tavolo.js⟧": "prova",
+ "seme ⟦games/burraco/ui.js⟧": "seme",
+ "valore ⟦games/burraco/ui.js⟧": "valore",
+ "partita ⟦packages/giocatore/src/progressi.js⟧": "partita",
+ "vittoria ⟦packages/giocatore/src/progressi.js⟧": "vittoria",
+ "persone ⟦apps/hub/src/dati.js⟧": "persone",
+ "mezzo punto ⟦games/sette-e-mezzo/rules.js⟧": "mezzo punto",
+ "Maiale ⟦packages/giocatore/src/avatar.js⟧": "Pig"
+}

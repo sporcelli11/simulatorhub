@@ -22,6 +22,8 @@
     "e2e:giochi": "vite build && node tools/e2e/hub-giochi.mjs",
     "e2e:pubblicazione": "node tools/e2e/pubblicazione.mjs",
     "e2e:sito": "vite build && node tools/e2e/sito.mjs",
+    "e2e:inglese": "node tools/e2e/hub-inglese.mjs",
+    "testi:inglese": "node tools/testi/inglese.mjs",
     "e2e:prova": "vite build && node tools/e2e/hub-prova.mjs",
     "e2e:design": "vite build && node tools/e2e/design-check.mjs",
     "e2e:tovaglie": "vite build && node tools/e2e/hub-tovaglie.mjs",

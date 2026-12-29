@@ -14,7 +14,7 @@
 // LINGUA=en: i telefoni giocano in inglese (la TV li segue da sola) e alla fine si elenca l'italiano rimasto (lib/caccia.mjs).
 // Telefoni in WebKit come un iPhone e TV in un Chromium vecchio: lib/motori.mjs (WEBKIT, TV_CHROMIUM, TV_SCHERMO).
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, appendFileSync } from 'node:fs';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { CATALOG, gameInfo } from '../../games/catalog.js';
 import { GAMES } from '../../games/index.js';
@@ -104,7 +104,12 @@ let failed = 0;
 const EN = process.env.LINGUA === 'en', CASA = EN ? '/en/' : '/', rimasti = new Map();
 /** L'italiano rimasto nelle pagine in inglese: ogni testo una volta sola, con il gioco in cui si è visto. */
 async function caccia(id, pagine){
-  if (EN) for (const p of pagine) for (const [t, w] of italiani(await testiDi(p), NAMES)) if (!rimasti.has(t)){ rimasti.set(t, id); console.log(`  it ${id}: ${t.slice(0, 220)}   [${w.slice(0, 4).join(' ')}]`); }
+  if (!EN) return;
+  const visti = (await Promise.all(pagine.map(testiDi))).flat();
+  if (!visti.length) throw new Error('la caccia all’italiano non ha raccolto nessun testo');
+  // tutto ciò che si è letto a schermo, da rileggere con calma
+  if (process.env.OUT) appendFileSync(`${OUT}testi-${id}.txt`, `${[...new Set(visti)].join('\n')}\n`);
+  for (const [t, w] of italiani(visti, NAMES)) if (!rimasti.has(t)){ rimasti.set(t, id); console.log(`  it ${id}: ${t.slice(0, 220)}   [${w.slice(0, 4).join(' ')}]`); }
 }
 
 async function runGame(id){
@@ -258,7 +263,6 @@ async function runGame(id){
     await caccia(id, [...players, tv]);
     if (!ended && moves < MOVES) throw new Error(`si è fermato dopo ${moves} mosse`);
     if (errors.length) throw new Error(`errori nella pagina: ${errors.slice(0, 3).join(' | ')}`);
-    if (EN) console.log(`  testi visti: ${(await Promise.all([...players, tv].map(testiDi))).map((x) => x.length).join(" ")}`);
     console.log(`· ${id}: ${humans} persone, ${bots} computer, ${moves} mosse${ended ? ', partita finita' : ''}`);
   } catch (e){
     failed++;

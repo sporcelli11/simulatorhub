@@ -132,10 +132,12 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
   const https = config.auth.url.startsWith('https:');
   const fidati = [config.auth.url, ...config.origini, ...(config.auth.apple ? ['https://appleid.apple.com'] : [])];
 
+  // le email e i loro link sono nella lingua della pagina da cui arriva la richiesta (stato.lingua)
+  const casa = () => `${config.auth.url}/${stato.lingua === 'en' ? 'en/' : ''}`;
   async function mandaConferma(user, token){
     const cambio = leggiGettoneEmail(token)?.requestType === 'change-email-verification';
     await postino.invia({ a: user.email, tipo: cambio ? 'nuovo-indirizzo' : 'conferma-email',
-      ...emailConferma(`${config.auth.url}/#/conferma-email/${token}`, { cambio, nome: user.name, giorni: DURATE.linkEmailGiorni }) });
+      ...emailConferma(`${casa()}#/conferma-email/${token}`, { cambio, nome: user.name, giorni: DURATE.linkEmailGiorni, lingua: stato.lingua }) });
   }
 
   return betterAuth({
@@ -205,7 +207,7 @@ export function creaAuth({ config, db, postino, log, stato, inSottofondo }){
       // il link porta alla pagina della password nuova di Desco (#/nuova-password/<gettone>), non a una rotta del
       // server: lì si sceglie la password e la si manda con il gettone (POST /api/auth/reset-password)
       async sendResetPassword({ user, token }){
-        await postino.invia({ a: user.email, tipo: 'nuova-password', ...emailNuovaPassword(`${config.auth.url}/#/nuova-password/${token}`, DURATE.linkPasswordMinuti) });
+        await postino.invia({ a: user.email, tipo: 'nuova-password', ...emailNuovaPassword(`${casa()}#/nuova-password/${token}`, DURATE.linkPasswordMinuti, stato.lingua) });
       },
       // l'impronta e basta: Better Auth la calcola anche negli accessi falliti (per non far capire dai tempi se l'email
       // esiste), quindi il controllo delle password compromesse sta nelle rotte che scelgono una password (rotte-auth.js)

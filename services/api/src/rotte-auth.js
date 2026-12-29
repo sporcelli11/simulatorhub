@@ -221,7 +221,7 @@ async function dopoLaConferma(c, r, cambio){
   if (!cambio){ c.servizi.evento('email_confermata'); return; }
   await c.servizi.db.updateTable('users').set({ email_verified: true }).where('id', '=', cambio.id).where('email', '=', cambio.nuova).execute();
   c.servizi.evento('email_cambiata', cambio.id);
-  await spedisci(c, { a: cambio.vecchia, tipo: 'email-cambiata', ...emailCambiata(cambio.nuova) }, 'avviso-email-cambiata-non-inviato');
+  await spedisci(c, { a: cambio.vecchia, tipo: 'email-cambiata', ...emailCambiata(cambio.nuova, c.servizi.stato.lingua) }, 'avviso-email-cambiata-non-inviato');
 }
 
 /** Cambio dell'email (art. 16 GDPR, rettifica): si scrive la password, come per ogni cambio importante. Un account

@@ -244,3 +244,241 @@
 @@ apps/hub/src/parole-tavolo.js
 - const scarica = () => null;
 + const scarica = () => import('./dal-server.js');
+
+# ---- parole sole rimaste (29/12/2026), trovate giocando con LINGUA=en ----
+@@ apps/hub/src/cards.js
+- { D: 'quadri', C: 'cuori', S: 'picche', B: 'fiori' }
++ { D: 'diamonds', C: 'hearts', S: 'spades', B: 'clubs' }
+
+@@ apps/hub/src/regole.js
+- { 2: 'due', 3: 'tre', 4: 'quattro', 5: 'cinque', 6: 'sei' }
++ { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' }
+
+@@ games/scacchi/rules.js
+- { P: 'pedone', C: 'cavallo', A: 'alfiere', T: 'torre', D: 'donna', R: 're' }
++ { P: 'pawn', C: 'knight', A: 'bishop', T: 'rook', D: 'queen', R: 'king' }
+
+@@ games/scacchi/ui.js
+- `${NOMI_PEZZI[sigla[1]]} ${sigla[0] === 'B' ? 'bianco' : 'nero'}`.replace(/(donna|torre) (bianc|ner)o/, (_, p, c) => `${p} ${c}a`)
++ `${sigla[0] === 'B' ? 'white' : 'black'} ${NOMI_PEZZI[sigla[1]]}`
+# la notazione: il tavolo scrive le lettere italiane (C A T D R), l'inglese vuole N B R Q K
+- const COLORE = 
++ const inNotazione = (x) => String(x).replace(/^[CATDR]|=[CATD]/g, (p) => p.slice(0, -1) + ({ C: 'N', A: 'B', T: 'R', D: 'Q', R: 'K' })[p.slice(-1)]); const COLORE = 
+* esc(v.last.scritta)
++ esc(inNotazione(v.last.scritta))
+
+@@ games/scopa/ui.js
+- { 1: 'asso', 8: 'fante', 9: 'cavallo', 10: 're' }
++ { 1: 'ace', 8: 'jack', 9: 'knight', 10: 'king' }
+
+@@ games/tressette/ui.js
+- { 1: 'assi', 2: 'due', 3: 'tre' }
++ { 1: 'aces', 2: 'twos', 3: 'threes' }
+
+@@ games/burraco/ui.js
+- { H: 'cuori', Q: 'quadri', F: 'fiori', P: 'picche' }
++ { H: 'hearts', Q: 'diamonds', F: 'clubs', P: 'spades' }
+- ['', 'assi', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'fanti', 'donne', 're']
++ ['', 'aces', 'twos', 'threes', 'fours', 'fives', 'sixes', 'sevens', 'eights', 'nines', 'tens', 'jacks', 'queens', 'kings']
+
+@@ games/guide.js
+- valore: 'asso'
++ valore: 'ace'
+- valore: 're'
++ valore: 'king'
+- valore: '1 o 11'
++ valore: '1 or 11'
+- valore: '1, 2 o 5'
++ valore: '1, 2 or 5'
+
+@@ games/tombola/smorfie.js
+- ['', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici',
++ ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+- 'tredici', 'quattordici', 'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove'];
++ 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+- ['', '', 'venti', 'trenta', 'quaranta', 'cinquanta', 'sessanta', 'settanta', 'ottanta', 'novanta']
++ ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
+- cap((u === 1 || u === 8 ? d.slice(0, -1) : d) + (u === 3 ? 'tré' : UNITA[u]))
++ cap(`${d}-${UNITA[u]}`)
+
+# la voce narrante è registrata in italiano: se un file manca non legge il testo il dispositivo
+@@ apps/hub/src/voce-tavolo.js
+- if (leggi(BATTUTE[id]?.testo, { volume: volume / 100, fine })) ferma = zittisci; else fine();
++ ferma = zittisci; void leggi; fine();
+
+@@ apps/hub/src/termini.js
+- 'avvisarlo;'
++ 'give them a warning;'
+
+# i termini in inglese sono una traduzione di cortesia: vale il testo italiano
+@@ apps/hub/src/conto.js
+- nota: `Aggiornati il ${TERMINI.aggiornati}.`
++ nota: `Last updated ${TERMINI.aggiornati}. This English version is here to help you: the Italian text is the one that counts.`
+
+@@ apps/hub/src/salotto.js
+- (m.capo ? 'capotavola' : m.bot ? `computer${m.bot !== 'normale' ? ` · ${m.bot}` : ''}` : m.on ? '' : 'scollegato')
++ (m.capo ? 'host' : m.bot ? `computer${m.bot !== 'normale' ? ` · ${(LIVELLO[m.bot] || '').toLowerCase()}` : ''}` : m.on ? '' : 'disconnected')
+- `${io ? 'tu, ' : ''}${nome(m)}${m.capo ? ', capotavola' : ''}${m.bot ? `, computer ${m.bot}` : ''}${via ? ', scollegato' : ''}`
++ `${io ? 'you, ' : ''}${nome(m)}${m.capo ? ', host' : ''}${m.bot ? `, computer ${(LIVELLO[m.bot] || '').toLowerCase()}` : ''}${via ? ', disconnected' : ''}`
+
+@@ apps/hub/src/dati.js
+- { facile: 'facile', normale: '', bravo: 'esperto' }
++ { facile: 'easy', normale: '', bravo: 'expert' }
+
+@@ games/tressette/ui.js
+- f.ok ? 'bastano' :
++ f.ok ? 'that’s enough' :
+
+@@ games/traversone/ui.js
+- (i === io ? 'tu' : nomeDi(st, i))
++ (i === io ? 'you' : nomeDi(st, i))
+
+@@ games/domino/ui.js
+- `${chi} passa`
++ `${chi} passes`
+- `${chi} pesca`
++ `${chi} draws`
+
+@@ games/trentuno/ui.js
+- `${who} scarta`
++ `${who} discards`
+- `${who} passa`
++ `${who} passes`
+
+@@ games/cirulla/ui.js
+- 'Bussi' : `${esc(nomeDi(st, b.seat))} bussa`
++ 'You knock' : `${esc(nomeDi(st, b.seat))} knocks`
+
+@@ games/burraco/ui.js
+- isJoker(c) ? 'jolly'
++ isJoker(c) ? 'joker'
+
+@@ games/scala-40/ui.js
+- isJolly(id) ? 'jolly'
++ isJolly(id) ? 'joker'
+
+@@ games/guide.js
+- '1 e 1'
++ '1 and 1'
+
+@@ games/cirulla/ui.js
+- 'scopa' : 'scope'
++ 'scopa' : 'scopas'
+
+@@ games/scopa/ui.js
+- } scope`
++ } scopas`
+
+@@ games/guide.js
+- { chi: 'Briscola', carte: ['B5'] }
++ { chi: 'Trumps', carte: ['B5'] }
+
+@@ games/cirulla/ui.js
+- `matta ${b.valore}`
++ `wild card ${b.valore}`
+
+@@ games/scopone/ui.js
+- ['gialla', 'azzurra']
++ ['yellow', 'blue']
+- <span>e ${esc(nameOf(st, t + 2))}
++ <span>and ${esc(nameOf(st, t + 2))}
+
+@@ games/scala-40/ui.js
+- m.kind === 'scala' ? 'scala' : 'combinazione'
++ m.kind === 'scala' ? 'run' : 'set'
+- ` e ${longName(l.altra)}`
++ ` and the ${longName(l.altra)}`
+
+@@ games/mimi/ui.js
+- Indovinano ${soli(v) ? 'tutti' : conArticolo(v.squadra)}
++ ${soli(v) ? 'Everyone is guessing' : `Guessing: ${conArticolo(v.squadra)}`}
+
+@@ games/trentuno/ui.js
+- `${v.phase}${v.knocker != null
++ `${v.phase === 'pesca' ? 'draw' : 'discard'}${v.knocker != null
+- tu ? 'Scarti'
++ tu ? 'You discard'
+
+@@ games/nomi-cose-citta/ui.js
+- 'diversa'
++ 'different'
+- 'uguale'
++ 'same'
+- export const PERCHE = 
++ const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); export const PERCHE = 
+* ${k + 1}°
++ ${nth(k + 1)}
+
+@@ games/sette-e-mezzo/ui.js
+- : 'mezzo') : String(whole)
++ : 'half') : String(whole)
+
+@@ apps/hub/src/controlla.js
+- ok ? 'fatto'
++ ok ? 'done'
+
+@@ games/briscola-chiamata/ui.js
+- d.passo ? 'Passo'
++ d.passo ? 'Pass'
+* d === 'Passo'
++ d === 'Pass'
+- aria-label="Chiama ${VALORE[a.rank]}"
++ aria-label="Call the ${VALORE[a.rank]}"
+
+@@ games/cavadduzzu/ui.js
+- ` : 'S'}cegliete il cavallo
++ ` : 'C'}cegliete il cavallo
+
+@@ games/mercante-in-rete/figure.js
+- .replace(/^(Il|Lo|La|I|Le) |^L’/, (x) => x.toLowerCase())
++ .replace(/^The /, 'the ')
+
+@@ games/mercante-in-rete/ui.js
+- const prizeName = 
++ const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), prizeName = 
+- `${postoPremio(v, index)}° premio`
++ `${nth(postoPremio(v, index))} prize`
+- ${posto}°<span class="mr-premio-parola"> premio
++ ${nth(posto)}<span class="mr-premio-parola"> prize
+- "mr-pos">${k + 1}°
++ "mr-pos">${nth(k + 1)}
+- "${count - p.index}° premio,
++ "${nth(count - p.index)} prize,
+- <span>${count - p.index}° ${figHTML
++ <span>${nth(count - p.index)} ${figHTML
+- "${k + 1}°, ${who
++ "${nth(k + 1)}, ${who
+- ` con ${coinsText(v.lot.bid)}`
++ ` with ${coinsText(v.lot.bid)}`
+
+@@ apps/hub/src/menu.js
+- `a ${g.name}`
++ g.name
+
+@@ apps/hub/src/cammino.js
+- c.partite, 'partite')
++ c.partite, c.partite === 1 ? 'game' : 'games')
+- c.vinte, 'vinte')
++ c.vinte, 'won')
+- .length, 'giochi')
++ .length, 'tried')
+
+@@ games/guide.js
+- { chi: 'Anna', segni: ['mela'] }
++ { chi: 'Anna', segni: ['melon'] }
+- { chi: 'Bruno', segni: ['mela'] }
++ { chi: 'Bruno', segni: ['melon'] }
+- nome: 'Re di denari', valore: 'matta'
++ nome: 'Re di denari', valore: 'wild'
+- nome: 'Figure', valore: 'mezzo'
++ nome: 'Figure', valore: 'half'
+
+@@ games/mercante-in-rete/figure.js
+- 'L’Uva'
++ 'The Grapes'
+- 'L’Ananasso'
++ 'The Pineapple'
+- 'L’Ancella'
++ 'The Handmaid'
+- 'L’Artista'
++ 'The Artist'
