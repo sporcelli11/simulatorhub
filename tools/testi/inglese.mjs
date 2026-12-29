@@ -5,7 +5,7 @@
 //
 // L'italiano resta la lingua dei sorgenti: nessuno scrive due volte lo stesso codice. Qui si copia ciò che serve alla
 // pagina, si cambiano i testi con quelli di testi/inglese/*.json (italiano → inglese) e si applicano le poche toppe di
-// testi/inglese/codice.mjs, dove l'inglese ha un altro ordine delle parole. Un testo senza inglese resta in italiano e
+// testi/inglese/codice.txt, dove l'inglese ha un altro ordine delle parole. Un testo senza inglese resta in italiano e
 // viene elencato; la prova test/testi/inglese.test.mjs non lo lascia passare.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,15 +14,13 @@ import { estraiJs, estraiHtml, fileDaLeggere, scriviCrudo } from './lib.mjs';
 
 export const RADICE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DIZIONARI = 'testi/inglese';
-/** Che cosa finisce nella copia: la pagina dell'hub e ciò che importa. apps/hub diventa apps/en (stessa profondità). */
+/** Che cosa finisce nella copia: la pagina dell'hub e ciò che importa, con gli stessi percorsi. */
 const CARTELLE = ['apps/hub', 'apps/shared', 'games', 'packages', 'services/table/src', 'services/lega/src', 'services/api/src'];
 const FILE = ['pagine.js', 'package.json'];
 /** File con testi per le persone che testi:estrai non legge (il motore ha un solo file con frasi). */
 const IN_PIU = ['packages/engine/src/match.js', 'pagine.js', 'services/api/src/consensi.js'];
 /** Da dove arrivano le frasi che il tavolo e le leghe online mandano già scritte: la pagina inglese le traduce lei. */
 const DAL_SERVER = /^(services\/(table|lega)\/src\/|packages\/(engine|leghe)\/src\/|games\/[^/]+\/(?!ui\.js))/;
-
-const versoCopia = (f) => f.replace(/^apps\/hub\//, 'apps/en/');
 
 /** I testi inglesi: Map italiano → inglese. La chiave «testo ⟦file⟧» vale solo per quel file. */
 export function dizionario(radice = RADICE){
@@ -127,7 +125,7 @@ export async function inglese(radice = RADICE){
       src = traduci(src, unita, (u) => cerca(d, u.testo, f));
       if (modo === 'js') src = unioni(src);
     }
-    file.set(versoCopia(f), src);
+    file.set(f, src);
   }
   for (const f of perFile.keys()) errori.push(`toppa di un file che non c’è: ${f}`);
   const avanzi = [...d.keys()].filter((k) => !usati.has(k) && !/ ⟦[^⟧]+⟧$/.test(k));
@@ -140,9 +138,11 @@ export async function genera(verso = path.join(RADICE, '.inglese'), radice = RAD
   fs.rmSync(verso, { recursive: true, force: true });
   const scrivi = (f, testo) => { const p = path.join(verso, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, testo); };
   for (const [f, testo] of r.file) scrivi(f, testo);
-  for (const f of r.copie){ const p = path.join(verso, versoCopia(f)); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.copyFileSync(path.join(radice, f), p); }
+  for (const f of r.copie){ const p = path.join(verso, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.copyFileSync(path.join(radice, f), p); }
+  // gli stili prendono i caratteri da node_modules con un percorso relativo
+  if (fs.existsSync(path.join(radice, 'node_modules'))) fs.symlinkSync(path.join(radice, 'node_modules'), path.join(verso, 'node_modules'), 'junction');
   // le frasi del tavolo online: quelle con {1} diventano un modello
-  scrivi('apps/en/src/dal-server.js', `// scritto da tools/testi/inglese.mjs: le frasi che il tavolo online manda in italiano\nexport default ${JSON.stringify(r.server)};\n`);
+  scrivi('apps/hub/src/dal-server.js', `// scritto da tools/testi/inglese.mjs: le frasi che il tavolo online manda in italiano\nexport default ${JSON.stringify(r.server)};\n`);
   return r;
 }
 

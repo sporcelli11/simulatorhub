@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 import { CATALOG, giochiDi, gameInfo } from '../../games/catalog.js';
-import { percorsoGioco, rottaDaPercorso, rimandoGioco, PERCORSI, NATALE, SULLA_TV, GUIDA } from '../../games/indirizzi.js';
+import { percorsoGioco, rottaDaPercorso, rimandoGioco, PERCORSI, NATALE, SULLA_TV, GUIDA, COPPIE } from '../../games/indirizzi.js';
 import { lePagine, sitemap, robots, SITO } from '../../pagine.js';
 import { locandina, LOCANDINE } from '../../apps/hub/src/locandine.js';
 import { HA_FOTO } from '../../apps/hub/src/foto.js';
@@ -54,7 +54,7 @@ test('titolo, descrizione, indirizzo e anteprima propri di ogni pagina; dati per
     assert.equal((h.match(/<h1/g) || []).length, 1, nome);
     for (const m of h.matchAll(/href="#((?:nap|frc|frs)-[\w-]+)"/g)) assert.ok(h.includes(`id="${m[1]}"`), `${nome}: manca #${m[1]}`);
     for (const m of h.matchAll(/url\(#(m[a-z]*-[\w-]+)\)/g)) assert.ok(h.includes(`id="${m[1]}"`), `${nome}: manca #${m[1]}`);
-    for (const m of h.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) assert.ok([...PERCORSI, SULLA_TV, GUIDA].includes(m[1]), `${nome}: collegamento a ${m[1]}`);
+    for (const m of h.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) assert.ok([...PERCORSI, SULLA_TV, GUIDA, '/en/'].includes(m[1]), `${nome}: collegamento a ${m[1]}`);
     for (const m of h.matchAll(/<img [^>]*src="(\/[^"]+)"/g)) assert.ok(existsSync(pub(m[1].slice(1))), `${nome}: immagine ${m[1]}`);
   }
   assert.equal(titoli.size, pagine.size); assert.equal(testi.size, pagine.size);
@@ -65,7 +65,9 @@ test('l\'Inizio e /natale mostrano gli undici giochi di Natale già nella pagina
 });
 
 test('sitemap e robots: tutti gli indirizzi, nessun altro', () => {
-  assert.deepEqual([...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITO, '')).sort(), ['/', SULLA_TV, GUIDA, ...PERCORSI].sort());
+  assert.deepEqual([...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(SITO, '')).sort(), COPPIE.flat().sort());
+  assert.deepEqual(COPPIE.map((c) => c[0]).sort(), ['/', SULLA_TV, GUIDA, ...PERCORSI].sort());
+  for (const [it, en] of COPPIE) assert.ok(sitemap().includes(`<url><loc>${SITO}${it}</loc><xhtml:link rel="alternate" hreflang="it" href="${SITO}${it}"/><xhtml:link rel="alternate" hreflang="en" href="${SITO}${en}"/>`), it);
   assert.match(robots(), /Sitemap: https:\/\/desco\.games\/sitemap\.xml/);
 });
 

@@ -122,6 +122,8 @@ const DISEGNI = {
   podio: '<path d="M2.5 20.5h19M9 20.5V6.5h6v14M3.5 20.5v-9H9M15 14.5h5.5v6"/>',
   scontro: '<path d="M2.5 8h8M7.5 4.5 11 8l-3.5 3.5"/><path d="M21.5 16h-8M16.5 12.5 13 16l3.5 3.5"/>',
   tabellone: '<path d="M3 5h5v5H3M8 7.5h4v9H8M3 14h5v5H3M12 12h4.5"/><circle cx="19" cy="12" r="2.5"/>',
+  // la lingua della pagina: due scritture, il segno che tutti conoscono
+  lingua: '<path d="M3 5.5h10M8 3.2v2.3c0 4.2-2.1 7.2-5 8.7M5 8.8c1.1 2.3 3 4 5.6 5"/><path d="M11.5 21 16 11l4.5 10M13.1 17.6h5.8"/>',
   lampo: '<path d="M13.5 2.5 5 13.5h6l-1 8L19 10h-6.2z"/>',
 };
 
@@ -148,6 +150,7 @@ export const SIGNIFICATI = Object.freeze({
   condividi: 'invitare, mandare il link',
   ferma: 'fermarsi, una mossa che ora non si può fare',
   chiudi: 'chiudere, togliere, annullare',
+  lingua: 'cambiare la lingua di Desco',
   aiuto: 'come funziona, la guida',
   gioca: 'cominciare a giocare',
   pausa: 'fermare i numeri della Tombola',

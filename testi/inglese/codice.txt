@@ -218,3 +218,29 @@
 + String(x).replace('.5', ' and a half').replace(/^0 and a half$/, 'half a point')
 - chi.length === 1 ? 'perdi' : chi.length > 1 ? 'perdono' : 'perde'
 + chi.length === 1 ? 'you lose' : chi.length > 1 ? 'they each lose' : 'they lose'
+
+@@ games/indirizzi.js
+- export const LINGUA = 'it';
++ export const LINGUA = 'en';
+
+@@ apps/hub/index.html
+- <html lang="it">
++ <html lang="en">
+- content="it_IT"
++ content="en_GB"
+- href="/manifest.webmanifest"
++ href="/en/manifest.webmanifest"
+- content="Il logo di Desco e una TV con una partita a Briscola."
++ content="The Desco logo and a TV showing a game of Briscola."
+
+@@ apps/hub/src/main.js
+- register('/sw.js')
++ register('/en/sw.js')
+- `/${location.search}#/gioca
++ `/en/${location.search}#/gioca
+- `/${location.search}${location.hash}`
++ `/en/${location.search}${location.hash}`
+
+@@ apps/hub/src/parole-tavolo.js
+- const scarica = () => null;
++ const scarica = () => import('./dal-server.js');

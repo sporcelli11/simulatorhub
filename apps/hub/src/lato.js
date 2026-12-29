@@ -6,6 +6,7 @@
 import { ICON, LOGO } from './icons.js';
 import { schermoTV } from './conto.js';
 import { moduloCodice, pulsanteSchermo, HAI_CODICE } from './menu.js';
+import { linguaHTML } from './lingua.js';
 
 /** Da quanti pixel di larghezza c'è il menu a sinistra (sotto, la pagina di prima). */
 export const LARGO = 1100;
@@ -52,6 +53,7 @@ export function latoHTML(r, { profilo = ['#/cammino', 'I tuoi progressi'] } = {}
     <div class="lato-fondo">
       ${moduloCodice(HAI_CODICE, 'codice-lato')}
       ${pulsanteSchermo()}
+      ${linguaHTML()}
     </div>
   </aside>`;
 }

@@ -100,7 +100,7 @@ test('browser-sintassi.js: un motore che capisce la sintassi del build mette il 
 
 test('il build scrive la sintassi che capiscono le TV del 2021 (Chromium 76)', () => {
   const vite = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8');
-  assert.match(vite, /target: \['es2022', 'chrome76'\]/);
+  assert.equal([...vite.matchAll(/target: \['es2022', 'chrome76'\]/g)].length, 2, 'il sito in italiano e quello in inglese');
 });
 
 test('browser-sintassi.js non arrivato (rete) su un browser nuovo: la pagina non si ferma', () => {

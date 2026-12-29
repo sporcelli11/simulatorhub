@@ -91,7 +91,8 @@ import { avviaConsenso } from './consenso.js';
 import { impostaUscitaTavolo, contoPronto, VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto, chiediAccount, impostaDopoAccesso, ritornoAccesso, invitoAccountHTML, contoIo, dimenticaAzione, rottaVecchiaAccount, ricordaPagina, schermoTV, PAGINE_PROFILO } from './conto.js';
 import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA, VITA_CODICE_MS } from './abbina.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
-import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl } from './cast.js';
+import { initCast, avviaRicevitoreCast, castTo, castHelp, prepareCast, stopCast, onAir, joinUrl, isReceiver } from './cast.js';
+import { LINGUA, cambiaLingua, restaLingua, seguiCapotavola } from './lingua.js';
 import { hostSito } from './indirizzo.js';
 import { cambiaSchermoIntero } from './schermo-intero.js';
 import { stagioneFeste, FILTRI, TITOLO_FILTRO, passaFiltro, menuScreen, ricordaModo, livelloComputer, ricordaLivello, vocePropria } from './menu.js';
@@ -225,7 +226,10 @@ const route = () => {
 };
 const go = (hash) => { location.hash = hash; };
 /** Disegna una schermata. Stessa schermata: si cambia solo ciò che è cambiato (e, in partita, le carte scorrono). */
+/** Sul Chromecast il telefono ha chiesto l'altra lingua: nella stessa pagina ora comanda l'altro programma (cast.js). */
+const ceduto = () => !!globalThis.__descoCeduto && globalThis.__descoCeduto !== LINGUA;
 function paint(key, html, moving = false){
+  if (ceduto()) return;
   if (key === screenKey && key.startsWith('fermo:')) return;
   if (key === screenKey){
     const before = moving ? snapshot(app) : null;
@@ -412,6 +416,7 @@ setInterval(() => {
   }
 }, 500);
 function follow(st){
+  if (route().page === 'tv' && seguiCapotavola(st, { trasmessa: isReceiver })) return;   // la TV parla la lingua del capotavola
   segnaTempo(st);
   segnaArrivo(st);   // il tempo di un gioco tenuto dal tavolo (orologio-tavolo.js)
   segnaLasciato(st);
@@ -534,6 +539,7 @@ function richiestaCapo(st){
     onNo: () => conn?.send({ t: 'conferma-posto', id: x.id, si: false }) });
 }
 function enter(r){
+  if (ceduto()){ conn?.close(); conn = null; return; }
   // tornare indietro (anche con il tasto del telefono) da un tavolo vuoto lo chiude, senza domande (08 S8)
   if (conn && aperto && r.page === 'menu' && !leaving && tavoloVuoto(shown)) chiudiVuoto(aperto);
   // seduto in una partita e si passa a un'altra schermata di Desco: il posto resta e la guardia ascolta il tavolo
@@ -1007,6 +1013,8 @@ document.addEventListener('click', (e) => {
     // (la guardia avvisa quando tocca a te), e lasciare davvero la partita
     case 'traguardo': return apriTraguardo(traguardoHTML(id, leggiCammino(ricordo)));   // «Il tuo cammino»: che cos'è, come si prende
     case 'inizio': return go('#/');
+    case 'lingua': return cambiaLingua();
+    case 'lingua-resta': restaLingua(); return refresh();
     case 'lascia-partita': return chiediLascia();
     case 'conferma-si': return confermato();
     case 'conferma': setConferma(a.dataset.val); return aggiornaMenuTavolo(ctxTavolo());

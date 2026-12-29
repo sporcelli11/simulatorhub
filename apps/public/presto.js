@@ -12,7 +12,25 @@
 // Consenso (G28, apps/hub/src/consenso.js): la visita parte con /api/stato solo se sul telefono c'è «Accetta» (versione 2
 // del riquadro «Cookie e statistiche»). Altrimenti resta nella memoria della pagina (window.__descoVisita) e la manda
 // consenso.js se la persona accetta; con «Rifiuta» o senza scelta non parte mai.
+//
+// Le due lingue (29/12/2026, docs/gaming-hub/inglese.md): chi ha scelto «English» o «Italiano» (desco.lingua) trova la
+// sua lingua su ogni pagina; il link di un tavolo, di una lega o della TV, senza una scelta, si apre in inglese se il
+// browser non parla italiano. Le altre pagine non cambiano mai da sole: così ogni indirizzo mostra a tutti, e ai motori
+// di ricerca, la sua lingua. La pagina gemella la dice la testata (link hreflang, pagine.js).
 (function () {
+  try {
+    var qui = document.documentElement.lang === 'en' ? 'en' : 'it', altra = qui === 'en' ? 'it' : 'en', vuole = window.localStorage.getItem('desco.lingua');
+    // la TV di un tavolo segue il capotavola (lingua.js) e il ricevitore il telefono che trasmette (cast.js)
+    if (!/^#\/tv\//.test(location.hash) && !/[?&]ricevitore=/.test(location.search)) {
+      if (vuole !== 'it' && vuole !== 'en' && /^#\/(t|abbina|collega|lega)(\/|$)/.test(location.hash)) {
+        var parla = (navigator.languages || [navigator.language || 'it']).join(',').toLowerCase();
+        if (qui === 'it' && !/(^|,)it/.test(parla)) vuole = 'en';
+        if (qui === 'en' && /^it/.test(parla)) vuole = 'it';
+      }
+      var gemella = vuole === altra && document.querySelector('link[hreflang="' + altra + '"]');
+      if (gemella) { location.replace(gemella.getAttribute('href').replace(/^https?:\/\/[^/]+/, '') + location.search + location.hash); return; }
+    }
+  } catch (e) { /* senza localStorage o senza testata (le prove): resta questa pagina */ }
   var BREVE = { utm_source: 's', utm_medium: 'm', utm_campaign: 'c', utm_content: 'x' };
   function tipo() {
     try {
@@ -46,7 +64,7 @@
   // computer (che ha il menu a sinistra), chi ha già giocato (vede i suoi giochi), l'inizio fuori dalle feste.
   var attesa = true;
   try {
-    var oggi = new Date(), m = oggi.getMonth(), feste = m === 11 || (m === 0 && oggi.getDate() <= 6), casa = /^\/(index\.html|hub\/?)?$/.test(location.pathname);
+    var oggi = new Date(), m = oggi.getMonth(), feste = m === 11 || (m === 0 && oggi.getDate() <= 6), casa = /^\/(index\.html|hub\/?|en\/?)?$/.test(location.pathname);
     attesa = !!location.hash && (location.hash !== '#/' || !casa) || /[?&]ricevitore=/.test(location.search) || window.matchMedia('(min-width: 1100px)').matches
       || (casa && (!feste || !!window.localStorage.getItem('desco.cammino')));
   } catch (e) { /* un browser senza queste cose: si aspetta il programma, come prima */ }

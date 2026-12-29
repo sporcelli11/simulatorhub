@@ -32,10 +32,14 @@ function browserMancano(w){
   if (!m.length || !app) return;
   d.documentElement.setAttribute('data-vecchio', m.join(' '));
   var tv = /^#\/?tv\//.test(w.location && w.location.hash || '');
+  var en = d.documentElement.lang === 'en';   /* le pagine in inglese (/en/) */
   app.innerHTML = '<div class="vecchio" role="alert" style="padding:12vh 1em 0"><div style="max-width:34em;margin:0 auto;'
     + 'padding:1.5em;font:1.25em/1.5 sans-serif;color:#1D2320;background:#FAF5EA;border-radius:.5em">'
-    + '<h1 style="margin:0 0 .5em;font-size:1.6em">Browser troppo vecchio</h1>'
-    + (tv
+    + '<h1 style="margin:0 0 .5em;font-size:1.6em">' + (en ? 'This browser is too old' : 'Browser troppo vecchio') + '</h1>'
+    + (en ? (tv
+      ? '<p>Desco doesn’t work with this TV’s browser. Update the TV’s software, or carry on playing on your phones: you can see the table there too.</p>'
+      : '<p>Desco doesn’t work with this browser. Update it, or open Desco in a more recent one, such as Chrome, Firefox, Safari or Edge.</p>')
+      : tv
       ? '<p>Desco non funziona con il browser di questa TV. Aggiorna il software della TV oppure continua a giocare dai telefoni: puoi vedere il tavolo anche lì.</p>'
       : '<p>Desco non funziona con questo browser. Aggiornalo oppure apri Desco con un browser più recente, come Chrome, Firefox, Safari o Edge.</p>')
     + '</div></div>';

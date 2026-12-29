@@ -4,10 +4,12 @@
 // disegnata dentro #app. La schermata la scrivono le stesse funzioni dell'app (menu.js): chi arriva da un Reel la vede
 // mentre main.js si scarica, poi main.js la riprende (motion.js, morph) e la pagina risponde al tocco.
 // Fa anche la pagina d'inizio (con i giochi di Natale: presto.js la nasconde fuori dalle feste), robots.txt e sitemap.xml.
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+// Le stesse funzioni scrivono anche le pagine in inglese (desco.games/en/…), dalla copia tradotta di questo file
+// (tools/testi/inglese.mjs): ogni pagina dice qual è la sua gemella nell'altra lingua (hreflang).
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { CATALOG, giochiDi } from './games/catalog.js';
-import { percorsoGioco, NATALE, SULLA_TV, GUIDA } from './games/indirizzi.js';
+import { percorsoGioco, NATALE, SULLA_TV, GUIDA, CASA, LINGUA, COPPIE } from './games/indirizzi.js';
 import { menuScreen } from './apps/hub/src/menu.js';
 import { cardSymbolsSVG } from './apps/hub/src/cards.js';
 import { SFUMATURE } from './games/mercante-in-rete/figure.js';
@@ -32,8 +34,12 @@ function simboli(html){
   return presi.size ? `<svg id="semi-statici" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[...presi].map((k) => disegni.get(k)).join('')}</defs></svg>` : '';
 }
 
+/** L'anteprima di una pagina: /anteprime/scopa.jpg, /en/anteprime/scopa.jpg. */
+const anteprima = (p) => `${CASA}anteprime/${p.slice(CASA.length)}.jpg`;
+/** Le due lingue della pagina, per i motori di ricerca e per presto.js; chi non parla italiano trova l'inglese. */
+const lingue = (percorso) => { const c = COPPIE.find((x) => x.includes(percorso)); return c ? [['it', c[0]], ['en', c[1]], ['x-default', c[1]]].map(([l, p]) => `\n  <link rel="alternate" hreflang="${l}" href="${SITO}${p}">`).join('') : ''; };
 const persone = (g) => { const n = String(g.giocatori || '').match(/\d+/g)?.map(Number) || [1]; return { '@type': 'QuantitativeValue', minValue: Math.min(...n), maxValue: Math.max(...n) }; };
-const datiGioco = (g) => ({ '@type': 'Game', name: g.name, description: g.tagline, url: SITO + percorsoGioco(g.id), image: `${SITO}/anteprime${percorsoGioco(g.id)}.jpg`, inLanguage: 'it', numberOfPlayers: persone(g) });
+const datiGioco = (g) => ({ '@type': 'Game', name: g.name, description: g.tagline, url: SITO + percorsoGioco(g.id), image: `${SITO}${anteprima(percorsoGioco(g.id))}`, inLanguage: LINGUA, numberOfPlayers: persone(g) });
 const elenco = (list, name) => ({ '@type': 'ItemList', name, itemListElement: list.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: SITO + percorsoGioco(g.id) })) });
 const briciole = (...passi) => ({ '@type': 'BreadcrumbList', itemListElement: passi.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITO + p })) });
 
@@ -47,7 +53,7 @@ const meta = (html, chiave, nome, valore) => cambia(html, new RegExp(`<meta ${ch
 /** La pagina di dist/hub/index.html con un'altra testata e la schermata già disegnata. */
 export function pagina(base, { percorso, titolo, descrizione, immagine, testoImmagine, dati, rotta }){
   const url = SITO + percorso;
-  let h = cambia(base, /<title>[^<]*<\/title>/, `<title>${attr(titolo)}</title>\n  <link rel="canonical" href="${url}">\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': dati }).replace(/</g, '\\u003c')}</script>`);
+  let h = cambia(base, /<title>[^<]*<\/title>/, `<title>${attr(titolo)}</title>\n  <link rel="canonical" href="${url}">${lingue(percorso)}\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': dati }).replace(/</g, '\\u003c')}</script>`);
   h = meta(h, 'name', 'description', descrizione);
   h = meta(h, 'property', 'og:title', titolo.replace(/ · Desco$/, ''));
   h = meta(h, 'property', 'og:description', descrizione);
@@ -58,28 +64,38 @@ export function pagina(base, { percorso, titolo, descrizione, immagine, testoImm
   return cambia(h, /<div id="app"><\/div>/, `${simboli(corpo)}<div id="app" data-pronta="${rotta.view === 'inizio' ? 'inizio' : 'gioco'}">${corpo}</div>`);
 }
 
+/** La pagina che Vite ha scritto, da cui nascono tutte. */
+export const PAGINA_INIZIO = LINGUA === 'en' ? 'en/index.html' : 'hub/index.html';
 /** Tutte le pagine: [nome del file, contenuto]. */
 export function lePagine(base){
   const natale = giochiDi('natale').filter((g) => g.stato === 'gioca');
   return [
-    ['hub/index.html', pagina(base, { percorso: '/', titolo: TITOLO_HOME, descrizione: DESCRIZIONE_HOME, immagine: '/anteprime/desco.jpg', testoImmagine: 'Una famiglia davanti alla TV gioca a carte con i telefoni.', rotta: { view: 'inizio' },
-      dati: [{ '@type': 'WebSite', name: 'Desco', url: `${SITO}/`, inLanguage: 'it', description: DESCRIZIONE_HOME }, elenco(natale, 'Giochi di Natale')] })],
-    [`${NATALE.slice(1)}.html`, pagina(base, { percorso: NATALE, titolo: TITOLO_NATALE, descrizione: DESCRIZIONE_NATALE(), immagine: '/anteprime/natale.jpg', testoImmagine: 'I giochi di Natale di Desco.', rotta: { view: 'gioca', f: 'natale' },
-      dati: [elenco(natale, 'Giochi di Natale'), briciole(['Desco', '/'], ['Giochi di Natale', NATALE])] })],
-    [`${SULLA_TV.slice(1)}.html`, pagina(base, { percorso: SULLA_TV, titolo: 'Gioca sulla TV · Desco', descrizione: 'Il tavolo sulla TV e le carte sul telefono: come collegare Chromecast, smart TV Samsung e LG, Fire TV Stick, Apple TV o un computer.', immagine: '/anteprime/desco.jpg', testoImmagine: 'Una famiglia davanti alla TV gioca a carte con i telefoni.', rotta: { view: 'sulla-tv' },
-      dati: [briciole(['Desco', '/'], ['Gioca sulla TV', SULLA_TV])] })],
-    [`${GUIDA.slice(1)}.html`, pagina(base, { percorso: GUIDA, titolo: TITOLO_GUIDA, descrizione: DESCRIZIONE_GUIDA, immagine: '/anteprime/desco.jpg', testoImmagine: 'Come si gioca a Desco.', rotta: { view: 'come' },
-      dati: [briciole(['Desco', '/'], ['Guida', GUIDA])] })],
-    ...pronti().map((g) => [`${percorsoGioco(g.id).slice(1)}.html`, pagina(base, { percorso: percorsoGioco(g.id), titolo: titoloGioco(g), descrizione: descrizioneGioco(g), immagine: `/anteprime${percorsoGioco(g.id)}.jpg`, testoImmagine: `${g.name} su Desco.`, rotta: { view: 'gioco', id: g.id },
-      dati: [datiGioco(g), briciole(['Desco', '/'], ...(g.categoria === 'natale' ? [['Giochi di Natale', NATALE]] : []), [g.name, percorsoGioco(g.id)])] })]),
+    [PAGINA_INIZIO, pagina(base, { percorso: CASA, titolo: TITOLO_HOME, descrizione: DESCRIZIONE_HOME, immagine: anteprima(`${CASA}desco`), testoImmagine: 'Una famiglia davanti alla TV gioca a carte con i telefoni.', rotta: { view: 'inizio' },
+      dati: [{ '@type': 'WebSite', name: 'Desco', url: SITO + CASA, inLanguage: LINGUA, description: DESCRIZIONE_HOME }, elenco(natale, 'Giochi di Natale')] })],
+    [`${NATALE.slice(1)}.html`, pagina(base, { percorso: NATALE, titolo: TITOLO_NATALE, descrizione: DESCRIZIONE_NATALE(), immagine: anteprima(NATALE), testoImmagine: 'I giochi di Natale di Desco.', rotta: { view: 'gioca', f: 'natale' },
+      dati: [elenco(natale, 'Giochi di Natale'), briciole(['Desco', CASA], ['Giochi di Natale', NATALE])] })],
+    [`${SULLA_TV.slice(1)}.html`, pagina(base, { percorso: SULLA_TV, titolo: 'Gioca sulla TV · Desco', descrizione: 'Il tavolo sulla TV e le carte sul telefono: come collegare Chromecast, smart TV Samsung e LG, Fire TV Stick, Apple TV o un computer.', immagine: anteprima(`${CASA}desco`), testoImmagine: 'Una famiglia davanti alla TV gioca a carte con i telefoni.', rotta: { view: 'sulla-tv' },
+      dati: [briciole(['Desco', CASA], ['Gioca sulla TV', SULLA_TV])] })],
+    [`${GUIDA.slice(1)}.html`, pagina(base, { percorso: GUIDA, titolo: TITOLO_GUIDA, descrizione: DESCRIZIONE_GUIDA, immagine: anteprima(`${CASA}desco`), testoImmagine: 'Come si gioca a Desco.', rotta: { view: 'come' },
+      dati: [briciole(['Desco', CASA], ['Guida', GUIDA])] })],
+    ...pronti().map((g) => [`${percorsoGioco(g.id).slice(1)}.html`, pagina(base, { percorso: percorsoGioco(g.id), titolo: titoloGioco(g), descrizione: descrizioneGioco(g), immagine: anteprima(percorsoGioco(g.id)), testoImmagine: `${g.name} su Desco.`, rotta: { view: 'gioco', id: g.id },
+      dati: [datiGioco(g), briciole(['Desco', CASA], ...(g.categoria === 'natale' ? [['Giochi di Natale', NATALE]] : []), [g.name, percorsoGioco(g.id)])] })]),
   ];
 }
 export const robots = () => `User-agent: *\nDisallow: /api/\nDisallow: /ws/\n\nSitemap: ${SITO}/sitemap.xml\n`;
-export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', NATALE, SULLA_TV, GUIDA, ...pronti().sort((a, b) => (b.categoria === 'natale') - (a.categoria === 'natale')).map((g) => percorsoGioco(g.id))].map((p) => `  <url><loc>${SITO}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
+/** Tutte le pagine nelle due lingue, ognuna con la sua gemella; prima i giochi di Natale. */
+export function sitemap(){
+  const natale = new Set(giochiDi('natale').map((g) => percorsoGioco(g.id, 'it')));
+  const coppie = [...COPPIE].sort((a, b) => natale.has(b[0]) - natale.has(a[0])).sort((a, b) => ['/', '/natale', '/tv', '/guida'].includes(b[0]) - ['/', '/natale', '/tv', '/guida'].includes(a[0]));
+  const gemelle = ([it, en]) => [['it', it], ['en', en], ['x-default', en]].map(([l, p]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITO}${p}"/>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[0, 1].flatMap((l) => coppie.map((c) => `  <url><loc>${SITO}${c[l]}</loc>${gemelle(c)}</url>`)).join('\n')}\n</urlset>\n`;
+}
 
+/** Scrive le pagine di questa lingua; robots.txt e sitemap.xml, uno solo per tutto il sito, li scrive la copia italiana. */
 export function scriviPagine(dist){
-  const base = readFileSync(resolve(dist, 'hub/index.html'), 'utf8');
-  for (const [nome, html] of lePagine(base)) writeFileSync(resolve(dist, nome), html);
+  const base = readFileSync(resolve(dist, PAGINA_INIZIO), 'utf8');
+  for (const [nome, html] of lePagine(base)){ mkdirSync(dirname(resolve(dist, nome)), { recursive: true }); writeFileSync(resolve(dist, nome), html); }
+  if (LINGUA !== 'it') return;
   writeFileSync(resolve(dist, 'robots.txt'), robots());
   writeFileSync(resolve(dist, 'sitemap.xml'), sitemap());
 }

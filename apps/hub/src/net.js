@@ -3,6 +3,8 @@
 // Prove: test/hub/rete.test.mjs (ripresa con orologio finto), tools/e2e/hub-rete.mjs (rete tolta nel browser).
 import { ANIMALI, animaleValido, coloreValido } from '../../../packages/giocatore/src/avatar.js';
 import { consenso } from './consenso.js';
+import { LINGUA } from './lingua.js';
+import { paroleTavolo, paroleTavoloPronte, daTavolo, statoTradotto } from './parole-tavolo.js';
 import { createTable, handle, tick, stateFor, presence, wakeAt } from '../../../services/table/src/table.js';
 
 const store = {
@@ -32,7 +34,7 @@ export const saveAnimale = (a) => { if (animaleValido(a)) store.set('desco.anima
 export const savedColore = () => coloreValido(Number(store.get('desco.colore'))) || 0;
 export const saveColore = (c) => store.set('desco.colore', String(coloreValido(Number(c)) || 0));
 /** Il saluto al tavolo: nome, chiave, animale e colore (G14). */
-const ciao = (name) => ({ t: 'ciao', name, key: guestKey(), animale: savedAnimale(), ...(savedColore() ? { colore: savedColore() } : {}) });
+const ciao = (name) => ({ t: 'ciao', name, key: guestKey(), lingua: LINGUA, animale: savedAnimale(), ...(savedColore() ? { colore: savedColore() } : {}) });
 
 /** Questo telefono lascia il tavolo CODE senza passare dal suo collegamento, che può non esserci più (la pagina d'inizio,
  *  il Profilo): POST /api/tavoli/CODE/uscita (services/table/src/table.js, uscita).
@@ -119,7 +121,12 @@ export const AVVISI_RETE = Object.freeze({
  * Al collegamento il tavolo manda subito uno stato senza «me» (non sa ancora chi sei): dopo il saluto quello stato
  * aspetta la risposta (fino a 3 s), così chi è seduto non vede «Partita in corso» per un attimo.
  */
-export function connectTable({ code, role, name, onState, onError, onLink, onAltro }){
+export function connectTable({ code, role, name, onState: suStato, onError: suErrore, onLink, onAltro }){
+  // le frasi del tavolo nella lingua di questa pagina (parole-tavolo.js): il primo stato aspetta che ci siano
+  const pronte = (fn) => (paroleTavoloPronte() ? fn() : void paroleTavolo().then(() => { if (!closed) fn(); }));
+  const onState = suStato && ((m) => pronte(() => suStato(statoTradotto(m))));
+  const onError = suErrore && ((m) => pronte(() => suErrore({ ...m, msg: daTavolo(m.msg) })));
+  paroleTavolo();
   let ws = null;            // il collegamento di adesso, in apertura o aperto; null tra un tentativo e l'altro
   let closed = false;       // la pagina l'ha chiuso, oppure il tavolo non c'è: niente più tentativi
   let fails = 0;            // tentativi falliti di fila: l'attesa cresce con questi

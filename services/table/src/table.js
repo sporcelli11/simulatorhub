@@ -3,7 +3,7 @@
 // ogni collegamento riceve soltanto la propria vista (il telefono le sue carte, la TV il tavolo comune).
 //
 // Collegamenti: att = { role: 'tv' } oppure { role: 'p', id } dopo il saluto.
-// Messaggi dal dispositivo: ciao { name, key, animale?, colore? } · rinomina { id, name } · togli { id } (il capotavola,
+// Messaggi dal dispositivo: ciao { name, key, animale?, colore?, lingua? } · rinomina { id, name } · togli { id } (il capotavola,
 //   nel salotto) · reazione { r } · reazioni { si } (il capotavola le accende o le spegne) · gioco { game, options } · bot { level } · via-bot { id } ·
 //   livello { id, level } (il livello di un computer seduto, nel salotto) ·
 //   via · mossa { action } · ancora · salotto · esci · lascia (esce davvero dalla partita in corso) · lega { code } (code null: il tavolo non gioca più per la lega) ·
@@ -772,6 +772,8 @@ function lasciaPartita(table, me, { games, online, now }){
 
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
  *  online: id dei giocatori collegati (per le mosse di servizio); senza, le mosse di servizio sono del capotavola. */
+/** Le lingue di Desco: le frasi del tavolo restano in italiano, ogni pagina le mostra nella sua (parole-tavolo.js). */
+const LINGUE = new Set(['it', 'en']);
 /** Un gioco messo in pausa dalla console (backoffice, fase 3): niente partite nuove; quelle in corso finiscono. */
 export const IN_PAUSA = 'Questo gioco adesso è in pausa. Scegline un altro.';
 export async function handle(table, att, msg, { games, now = Date.now(), online, leghe = null, schermi = null, segretoSfida = '', pausa = null } = {}){
@@ -812,6 +814,8 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       // il posto si scollega di nuovo più tardi
       if (table.richieste?.length) table.richieste = table.richieste.filter((r) => r.id !== me.id);
     }
+    // la lingua della sua pagina (docs/gaming-hub/inglese.md): serve solo alla TV, che parla quella del capotavola
+    if (LINGUE.has(msg.lingua)) me.lingua = msg.lingua;
     me.animale = animaleValido(msg.animale) || me.animale || null;   // l'animale scelto sul telefono (G14)
     delete me.ospite;                            // G28: l'ospite non si traccia, il tavolo non tiene un suo codice per il server
     me.utente = att.utente || null;             // l'account di questo collegamento (o nessuno): lo decide chi ospita
@@ -1213,6 +1217,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
     },
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,
   };
+  if (capo?.lingua) out.table.lingua = capo.lingua;
   // tempo per mossa: a chi tocca e quanti millisecondi restano (ogni schermo conta da quando riceve lo stato: gli
   // orologi dei telefoni non sono quello del tavolo); l'ultima mossa fatta dal computer a tempo scaduto (n le conta)
   if (table.phase === 'partita' && table.scade) out.table.scade = { seat: table.scade.seat, restano: Math.max(0, table.scade.at - now), ...(table.scade.lunga ? { lunga: true } : {}) };

@@ -11,6 +11,7 @@
 // FERMI=1: le persone non toccano niente e va avanti il tavolo (la Tombola, il Cavadduzzu).
 // OUT=cartella: dove vanno le schermate. FILM_TEL=1: nel film anche il telefono di Anna.
 // TV_VECCHIA=<chrome>: nel film anche la stessa TV in un browser del 2021, confrontata con questa (lib/tv-vecchia.mjs).
+// LINGUA=en: i telefoni giocano in inglese (la TV li segue da sola) e alla fine si elenca l'italiano rimasto (lib/caccia.mjs).
 // Telefoni in WebKit come un iPhone e TV in un Chromium vecchio: lib/motori.mjs (WEBKIT, TV_CHROMIUM, TV_SCHERMO).
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -18,6 +19,7 @@ import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { CATALOG, gameInfo } from '../../games/catalog.js';
 import { GAMES } from '../../games/index.js';
 import { avvia } from './lib/motori.mjs';
+import { raccogli, testiDi, italiani } from './lib/caccia.mjs';
 import { browserVecchio, confronta, pezzi } from './lib/tv-vecchia.mjs';
 
 const require = createRequire(import.meta.url);
@@ -99,12 +101,18 @@ const srv = await startDevServer({ port: 0 });
 const browser = await avvia(pw);
 const vecchio = process.env.TV_VECCHIA ? await browserVecchio(process.env.TV_VECCHIA) : null;
 let failed = 0;
+const EN = process.env.LINGUA === 'en', CASA = EN ? '/en/' : '/', rimasti = new Map();
+/** L'italiano rimasto nelle pagine in inglese: ogni testo una volta sola, con il gioco in cui si è visto. */
+async function caccia(id, pagine){
+  if (EN) for (const p of pagine) for (const [t, w] of italiani(await testiDi(p), NAMES)) if (!rimasti.has(t)){ rimasti.set(t, id); console.log(`  it ${id}: ${t.slice(0, 220)}   [${w.slice(0, 4).join(' ')}]`); }
+}
 
 async function runGame(id){
   const errors = [];
   const ctxs = [];
   const page = async (opts, label) => {
-    const ctx = await browser.newContext(opts); ctxs.push(ctx);
+    const ctx = await browser.newContext({ ...opts, ...(EN ? { locale: 'en-GB' } : {}) }); ctxs.push(ctx);
+    if (EN) await raccogli(ctx);
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
     return p;
@@ -113,7 +121,7 @@ async function runGame(id){
     const { humans, bots } = seatsFor(id);
     const players = [];
     const a = await page({ ...devices['Pixel 7'] }, 'Anna');
-    await a.goto(`${srv.url}/#/gioca`);
+    await a.goto(`${srv.url}${CASA}#/gioca`);
     await a.click(`[data-apri="${id}"]`); await a.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
     await a.fill('input[name="name"]', 'Anna');
     await a.click('[data-form="nome"] button[type="submit"]');
@@ -123,6 +131,7 @@ async function runGame(id){
     players.push(a);
     const tv = await page({ viewport: { width: 1920, height: 1080 } }, 'TV');
     await tv.goto(`${srv.url}/#/tv/${code}`);
+    if (EN) await tv.waitForURL('**/en/#/tv/*');
     const [largaV, altaV] = (process.env.TV_VECCHIA_SCHERMO || '1920x1080').split('x').map(Number);
     const vecchie = [];   // la TV del 2021 con questa versione e, con TV_VECCHIA_PRIMA, con quella di prima
     if (vecchio) for (const dist of ['', process.env.TV_VECCHIA_PRIMA].filter((d, i) => !i || d)){
@@ -246,8 +255,10 @@ async function runGame(id){
       await a.screenshot({ path: `${OUT}giochi-${id}-telefono.png` });
       await tv.screenshot({ path: `${OUT}giochi-${id}-tv.png` });
     }
+    await caccia(id, [...players, tv]);
     if (!ended && moves < MOVES) throw new Error(`si è fermato dopo ${moves} mosse`);
     if (errors.length) throw new Error(`errori nella pagina: ${errors.slice(0, 3).join(' | ')}`);
+    if (EN) console.log(`  testi visti: ${(await Promise.all([...players, tv].map(testiDi))).map((x) => x.length).join(" ")}`);
     console.log(`· ${id}: ${humans} persone, ${bots} computer, ${moves} mosse${ended ? ', partita finita' : ''}`);
   } catch (e){
     failed++;
@@ -272,14 +283,15 @@ function statoTavolo(code){
 async function runSolo(id){
   const g = gameInfo(id);
   if (!g?.computer) return;
-  const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+  const ctx = await browser.newContext({ ...devices['Pixel 7'], ...(EN ? { locale: 'en-GB' } : {}) });
+  if (EN) await raccogli(ctx);
   const errors = [];
   try {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(e.message));
-    await p.goto(srv.url);
+    await p.goto(srv.url + CASA);
     await p.evaluate((id) => { localStorage.setItem(`desco.computer.${id}`, JSON.stringify({ livello: 'bravo' })); localStorage.setItem('desco.nome', 'Sara'); }, id);
-    await p.goto(`${srv.url}/#/gioco/${id}/computer`);
+    await p.goto(`${srv.url}${CASA}#/gioco/${id}/computer`);
     await p.waitForSelector('.salotto [data-act="via"]:not([disabled])');
     await p.waitForFunction((n) => document.querySelectorAll('.salotto .posto-riga:not(.libero), .salotto .pedina:not(.vuota):not(.altri)').length === n, g.computer.posti);
     const t0 = Date.now();
@@ -311,5 +323,6 @@ try {
   await browser.close(); vecchio?.chiudi();
   await srv.close();
 }
+if (EN) console.log(`italiano rimasto: ${rimasti.size} testi`);
 if (failed){ console.error(`${failed} giochi con problemi`); process.exit(1); }
 console.log(`OK: ${ids.length} giochi provati nel browser`);

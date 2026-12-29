@@ -12,8 +12,10 @@
 // le richieste che non sono GET, gli altri siti.
 const VERSIONE = '__VERSIONE__';
 const FILE = __FILE__;
-const CACHE = `desco-${VERSIONE}`;
-const PAGINA = '/';
+// le pagine in inglese (/en/) hanno il loro, dist/en/sw.js: ognuno butta solo le proprie versioni di prima
+const NOME = '__NOME__';
+const CACHE = `${NOME}${VERSIONE}`;
+const PAGINA = __PAGINA__;
 const GIOCHI = __GIOCHI__;
 
 self.addEventListener('install', (e) => {
@@ -21,7 +23,7 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((ks) => Promise.all(ks.filter((k) => k.startsWith('desco-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then((ks) => Promise.all(ks.filter((k) => k.startsWith(NOME) && k !== CACHE && (NOME !== 'desco-' || !k.startsWith('desco-en-'))).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 const tieni = (richiesta, risposta) => {
@@ -32,10 +34,10 @@ self.addEventListener('fetch', (e) => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (u.origin !== self.location.origin || u.pathname.startsWith('/api/') || u.pathname === '/health' || u.pathname === '/sw.js') return;
+  if (u.origin !== self.location.origin || u.pathname.startsWith('/api/') || u.pathname === '/health' || u.pathname.endsWith('/sw.js')) return;
   if (r.mode === 'navigate'){
     // l'inizio e le pagine dei giochi (/tombola, /natale): senza rete vale la pagina messa da parte, che legge l'indirizzo
-    const casa = u.pathname === '/' || u.pathname === '/index.html' || u.pathname === '/hub/';
+    const casa = u.pathname === PAGINA || (PAGINA === '/' && (u.pathname === '/index.html' || u.pathname === '/hub/'));
     if (!casa && !GIOCHI.includes(u.pathname)) return;
     e.respondWith(fetch(r).catch(() => caches.match(PAGINA).then((x) => x || Response.error())));
     return;

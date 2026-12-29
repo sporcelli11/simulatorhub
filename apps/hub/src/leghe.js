@@ -22,6 +22,7 @@ import { indirizzoSito } from './indirizzo.js';
 import { tondoBarra, cartaGioco } from './menu.js';
 import { esitoLegaTV, righeEsitoLega } from './tv.js';
 import { chiediConferma } from './menu-tavolo.js';
+import { paroleTavolo, daTavolo } from './parole-tavolo.js';
 import { FORMATI } from '../../../packages/leghe/src/punti.js';
 import { FORMULE, BYE, nomeTurno } from '../../../packages/leghe/src/formule.js';
 import { GIOCHI_ABILITA, GIOCHI_SERATA, isCodiceLega, LEGA_LIMITI, CALENDARIO, sorteAmmessi, PERCHE } from '../../../packages/leghe/src/privata.js';
@@ -35,7 +36,8 @@ async function chiama(path, body = {}){
   try { r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: guestKey(), ...body }) }); }
   catch { throw new Error('Non c’è connessione: non riusciamo ad aprire la lega.'); }
   let data = null; try { data = await r.json(); } catch { /* */ }
-  if (!r.ok) throw Object.assign(new Error(data?.msg || (r.status === 404 ? 'Non abbiamo trovato questa lega. Controlla il codice.' : 'Non siamo riusciti ad aprire la lega. Riprova tra poco.')), { code: data?.error || String(r.status), status: r.status });
+  if (!r.ok) await paroleTavolo();
+  if (!r.ok) throw Object.assign(new Error(daTavolo(data?.msg) || (r.status === 404 ? 'Non abbiamo trovato questa lega. Controlla il codice.' : 'Non siamo riusciti ad aprire la lega. Riprova tra poco.')), { code: data?.error || String(r.status), status: r.status });
   return data;
 }
 

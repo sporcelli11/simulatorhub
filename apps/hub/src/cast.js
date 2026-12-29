@@ -6,7 +6,8 @@
 import { ICON } from './icons.js';
 import { memo } from './store.js';
 import { soloVoce } from './dati.js';
-import { indirizzoSito } from './indirizzo.js';
+import { indirizzoSito, origineSito } from './indirizzo.js';
+import { LINGUA, CASA, casaDi } from '../../../games/indirizzi.js';
 
 let cast = null, castCode = null, castState = '';
 let changed = () => {};
@@ -49,8 +50,9 @@ function carica(src){
  * Il ricevitore Cast: la TV apre /?ricevitore=cast, avvia il contesto del ricevitore (CAF) e aspetta il codice del
  * tavolo dal telefono; allora mostra #/tv/CODICE nella stessa pagina (cambia solo l'hash: il contesto resta vivo).
  */
+let parla = LINGUA;
 export function avviaRicevitoreCast(){
-  if (!isCastReceiver) return;
+  if (!isCastReceiver || globalThis.__descoCeduto) return;   // la pagina di prima tiene il contesto e i messaggi
   carica('https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js').then(() => {
     const f = window.cast?.framework;
     if (!f) return;
@@ -59,6 +61,7 @@ export function avviaRicevitoreCast(){
       let d = e?.data;
       if (typeof d === 'string'){ try { d = JSON.parse(d); } catch { d = null; } }
       const c = String(d?.codice || '').toUpperCase();
+      if (d?.lingua && d.lingua !== parla) return cediRicevitore(d.lingua, c);
       if (/^[A-Z]{5}$/.test(c) && location.hash !== `#/tv/${c}`) location.hash = `#/tv/${c}`;
     });
     const o = new f.CastReceiverOptions();
@@ -66,6 +69,24 @@ export function avviaRicevitoreCast(){
     o.customNamespaces = { [CAST_NS]: f.system.MessageType.JSON };
     ctx.start(o);
   }).catch(() => { /* fuori dal Chromecast lo script non serve */ });
+}
+
+/** Il telefono che trasmette usa l'altra lingua. Cambiare pagina spegnerebbe il contesto del ricevitore: qui si carica
+ *  il programma dell'altra lingua nella stessa pagina e questo si ferma (globalThis.__descoCeduto dice chi comanda;
+ *  main.js lo guarda prima di disegnare). Il codice del tavolo arriva con l'hash, come sempre. Provato solo con un
+ *  ricevitore simulato (tools/e2e/hub-inglese.mjs): su un Chromecast vero è da verificare. */
+function cediRicevitore(lingua, codice){
+  if (!/^(it|en)$/.test(lingua) || !/^[A-Z]{5}$/.test(codice)) return;
+  parla = lingua;
+  fetch(casaDi(lingua)).then((r) => { if (!r.ok) throw new Error('pagina'); return r.text(); }).then((h) => {
+    const script = h.match(/<script type="module"[^>]* src="([^"]+)"/)?.[1], stili = h.match(/<link rel="stylesheet"[^>]* href="([^"]+)"/)?.[1];
+    if (!script || !script.startsWith('/assets/')) throw new Error('script');
+    globalThis.__descoCeduto = lingua;
+    document.documentElement.lang = lingua;
+    if (stili && !document.querySelector(`link[href="${stili}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: stili }));
+    location.hash = `#/tv/${codice}`;
+    return import(/* @vite-ignore */ script);
+  }).catch(() => { globalThis.__descoCeduto = undefined; parla = LINGUA; location.hash = `#/tv/${codice}`; });
 }
 
 /** Il telefono Android chiede la TV con il Cast SDK e le manda il codice del tavolo. La sessione fa da «connessione»
@@ -95,7 +116,7 @@ class ConnessioneCast extends EventTarget {
 function castConSdk(code){
   sdkMittente().then((ctx) => ctx.requestSession().then(() => {
     const s = ctx.getCurrentSession();
-    s.sendMessage(CAST_NS, { codice: code });
+    s.sendMessage(CAST_NS, { codice: code, lingua: LINGUA });
     attachCast(new ConnessioneCast(ctx, s), code);
   }, (err) => {
     if (err === 'cancel') return;
@@ -104,7 +125,7 @@ function castConSdk(code){
 }
 /** Gli indirizzi del tavolo per la TV e per chi entra: sul dominio pubblico (indirizzo.js), anche se la pagina è
  *  aperta dal vecchio indirizzo. */
-export const tvUrl = (code) => indirizzoSito(`#/tv/${code}`);
+export const tvUrl = (code) => `${origineSito()}${CASA}#/tv/${code}`;   // nella lingua di questo telefono: una pagina trasmessa non cambia indirizzo
 export const joinUrl = (code) => indirizzoSito(`#/t/${code}`);
 
 function attachCast(c, code){

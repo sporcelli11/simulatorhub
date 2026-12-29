@@ -6,6 +6,7 @@
 //     a te, turno.js), desco.intro, desco.giocato.<id>, desco.aiuto.*,
 //     desco.audio, desco.passo.<gioco> (voce, volumi e secondi scelti dal capotavola: voce-tavolo.js), desco.voce-qui,
 //     desco.tavoli (ultimi tavoli aperti, per «Torna al tavolo»), desco.computer.<id> (posti, livello, regole)
+//     desco.lingua ('it' | 'en': la lingua scelta con «English» o «Italiano», lingua.js; la legge anche presto.js)
 //   (net.js e cards.js tengono le loro: desco.chiave, desco.nome, desco.animale e desco.colore (G14), desco.seduto.<CODICE>, desco.mazzo, desco.indici)
 //   (conto.js, G26: desco.dopo-accesso in localStorage, il tavolo da aprire dopo l'entrata, 30 minuti; desco.oauth in
 //     sessionStorage, il giro da Google o Apple in corso)

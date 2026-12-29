@@ -24,6 +24,7 @@ const NON_AIUTI = ['desco.chiave', 'desco.nome', 'desco.seduto.', 'desco.mazzo',
   'desco.silenzioso', 'desco.modo', 'desco.contro.', 'desco.tavoli', 'desco.computer.', 'desco.leghe', 'desco.tv.',
   'desco.sigillo', 'desco.animale', 'desco.colore', 'desco.cammino', 'desco.reazioni', 'desco.ospite-unito.', 'desco.casa',   // desco.casa: il tavolo di casa, contro il computer senza rete (net.js)
   'desco.posti',   // desco.posti: i conti degli altri in vista o con un tocco (posti compatti, G22; posti.js)
+  'desco.lingua',   // la lingua scelta con «English» o «Italiano» (lingua.js, presto.js)
   'desco.dopo-accesso', 'desco.oauth',   // G26 (conto.js): il tavolo da aprire dopo l'entrata, il giro da Google o Apple
   'desco.consenso',   // G28 (consenso.js): «Accetta» o «Rifiuta» nel riquadro «Cookie e statistiche»
   'desco.catalogo',   // i cambi del catalogo dalla console, uguali per tutti (catalogo-vivo.js)

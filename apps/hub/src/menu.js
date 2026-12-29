@@ -25,6 +25,7 @@ import { annuncioHTML } from './annuncio.js';
 import { sullaTvHTML, invitoTvHTML } from './sulla-tv.js';
 import { scenaFamiglia, passiHTML as passiVeri, percheHTML, modiHTML } from './racconto.js';
 import { guidaHTML } from './guida.js';
+import { linguaHTML, invitoLinguaHTML } from './lingua.js';
 
 /** Un codice di tavolo vero (senza I e O): il tavolo di casa, contro il computer senza rete, non ha un codice da mostrare. */
 const CODE_VERO = /^[A-HJ-NP-Z]{5}$/;
@@ -190,7 +191,7 @@ const comeInizio = () => `<section class="come-inizio" aria-labelledby="come-t">
     ${invitoTvHTML()}
     <p class="come-guida"><a href="#/come" data-nav>${ICON.regole}<span>Leggi la guida</span></a></p></section>`;
 /** In fondo alle pagine d'inizio: dove si può andare, poi i documenti (Privacy e Cookie aprono Iubenda). */
-const piede = () => `<footer class="piede-inizio"><nav aria-label="Altre pagine"><a href="#/gioca" data-nav>Tutti i giochi</a><a href="#/come" data-nav>Guida</a><a href="#/sulla-tv" data-nav>Gioca sulla TV</a><a href="#/leghe" data-nav>Leghe tra amici</a></nav>
+const piede = () => `<footer class="piede-inizio"><nav aria-label="Altre pagine"><a href="#/gioca" data-nav>Tutti i giochi</a><a href="#/come" data-nav>Guida</a><a href="#/sulla-tv" data-nav>Gioca sulla TV</a><a href="#/leghe" data-nav>Leghe tra amici</a>${linguaHTML()}</nav>
     <p><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p><p class="motto">${MOTTO}</p></footer>`;
 /** La testata dell'Inizio (Sergio, 22/12/2026: chi arriva deve capire subito che cos'è Desco): la famiglia davanti alla TV
  *  con i telefoni in mano (racconto.js), il titolo che lo dice, una frase, UNA azione principale (nelle feste «Gioca ora»,
@@ -237,6 +238,7 @@ function menuInizio(oggi, largo = false){
   return `<div class="pagina inizio${largo ? ' largo' : ''}${feste ? ' in-festa' : ''}">
   ${barra}
   <main class="contenuto inizio-corpo">
+    ${invitoLinguaHTML()}
     ${eroe(feste, miei[0], largo)}
     ${annuncioHTML()}
     ${giochi.filter(Boolean).join('\n    ')}
@@ -290,6 +292,7 @@ function menuGioco(id){
   const da = Math.max(0, vicini.findIndex((x) => x.ordine > g.ordine)), altri = [...vicini.slice(da), ...vicini.slice(0, da)].slice(0, 4);
   return `<div class="pagina scheda-gioco" data-famiglia="${tintaDi(g)}" data-gioco="${g.id}">${testa('', '#/gioca', 'p')}
   <main class="contenuto scheda-griglia${foto ? ' con-foto' : ''}">
+    ${invitoLinguaHTML()}
     <div class="scheda-capire">
       <div class="scheda-fascia${scena ? ' con-locandina' : ''}" aria-hidden="true">${scena || mazzettoHTML(g)}</div>
       <h1>${g.name}</h1>
