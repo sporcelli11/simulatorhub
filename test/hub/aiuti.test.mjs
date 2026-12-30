@@ -23,6 +23,7 @@ const aiuto = (k) => AIUTI.some((p) => k.startsWith(p));
 const NON_AIUTI = ['desco.chiave', 'desco.nome', 'desco.seduto.', 'desco.mazzo', 'desco.indici', 'desco.conferma',
   'desco.silenzioso', 'desco.accesso', 'desco.modo', 'desco.contro.', 'desco.tavoli', 'desco.computer.', 'desco.leghe', 'desco.tv.',
   'desco.sigillo', 'desco.animale', 'desco.colore', 'desco.cammino', 'desco.reazioni', 'desco.ospite-unito.', 'desco.casa',   // desco.casa: il tavolo di casa, contro il computer senza rete (net.js)
+  'desco.prova',   // questo dispositivo non conta nelle statistiche: lo scrive la console (presenza.js, presto.js)
   'desco.posti',   // desco.posti: i conti degli altri in vista o con un tocco (posti compatti, G22; posti.js)
   'desco.lingua',   // la lingua scelta con «English» o «Italiano» (lingua.js, presto.js)
   'desco.dopo-accesso', 'desco.oauth',   // G26 (conto.js): il tavolo da aprire dopo l'entrata, il giro da Google o Apple

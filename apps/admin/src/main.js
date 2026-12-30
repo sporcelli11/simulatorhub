@@ -67,9 +67,12 @@ function guscio(){
   const voci = SEZIONI.map((s) => s.attiva
     ? el('a.voce', { href: `#/${s.id}`, dataset: { id: s.id } }, el('span.voce-segno', { 'aria-hidden': 'true' }, s.segno), s.titolo)
     : el('span.voce.spenta', { title: `Arriva con la fase ${s.fase}` }, el('span.voce-segno', { 'aria-hidden': 'true' }, s.segno), s.titolo, el('span.fase', {}, `fase ${s.fase}`)));
+  // sul telefono le voci stanno dietro «Menu», così la prima cosa che si vede sono i numeri
+  const menu = el('button.btn.piccolo.apri-menu', { type: 'button', 'aria-expanded': 'false', on: { click: () => apriMenu(!barra.classList.contains('aperta')) } }, 'Menu');
   orologio = el('span.scade');
   barra = el('nav.barra', { 'aria-label': 'Sezioni' },
     el('div.marchio', {}, el('span.marchio-segno', { 'aria-hidden': 'true' }), el('span', {}, 'Desco'), el('span.marchio-sotto', {}, 'console')),
+    menu,
     el('button.cerca', { type: 'button', on: { click: apriRicerca } }, 'Cerca', el('kbd', {}, 'Ctrl K')),
     el('div.voci', {}, voci),
     el('div.piede', {}, el('span.chi', {}, io?.nome || 'Amministratore'), orologio,
@@ -80,15 +83,22 @@ function guscio(){
   aggiornaOrologio();
 }
 
+function apriMenu(si){
+  barra.classList.toggle('aperta', si);
+  barra.querySelector('.apri-menu').setAttribute('aria-expanded', String(si));
+}
+
 async function vai(){
-  const id = (location.hash.match(/^#\/([a-z-]+)/) || [])[1] || 'panoramica';
-  const s = sezione(id) || sezione('panoramica');
+  apriMenu(false);
+  const id = (location.hash.match(/^#\/([a-z-]+)/) || [])[1] || 'adesso';
+  const s = sezione(id) || sezione('adesso');
   for (const v of barra.querySelectorAll('a.voce')) v.toggleAttribute('aria-current', v.dataset.id === s.id);
   document.title = `${s.titolo} · Desco console`;
   contenuto.replaceChildren(el('p.carica', {}, 'Un momento…'));
   try { contenuto.replaceChildren(await s.disegna({ io })); }
   catch (e){ if (e.status !== 401) contenuto.replaceChildren(el('div.blocco', {}, el('h1', {}, s.titolo), el('p.errore-riga', {}, testoErrore(e)))); }
   contenuto.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
 
 async function esci(){

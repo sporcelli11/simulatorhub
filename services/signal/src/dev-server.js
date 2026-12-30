@@ -437,7 +437,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
 
   return new Promise(ok => server.listen(port, host, () => {
     const a = server.address();
-    ok({ url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${a.port}`, rooms, tables, leghe, schermi, sala, pagine,
+    ok({ url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${a.port}`, rooms, tables, leghe, schermi, sala, pagine, svegliaTavolo: tableWake,
       close: () => new Promise(done => { clearInterval(sweep); for (const t of tables.values()) clearTimeout(t.timer); for (const s of schermi.values()) clearTimeout(s.timer); for (const c of wss.clients) c.terminate(); wss.close(); server.close(() => done()); }) });
   }));
 }

@@ -70,6 +70,8 @@ try {
   await page.fill('#chiave', CHIAVE);
   await page.fill('#dispositivo', 'Computer di casa');
   await page.getByRole('button', { name: 'Crea la passkey' }).click();
+  await page.getByRole('heading', { name: 'Adesso', level: 1 }).waitFor();          // la prima pagina è il tempo reale
+  await page.click('a.voce[data-id="panoramica"]');
   await page.getByRole('heading', { name: 'Panoramica' }).waitFor();
   const { credentials } = await cdp.send('WebAuthn.getCredentials', { authenticatorId });
   assert.equal(credentials.length, 1, 'una passkey nel dispositivo');
@@ -80,7 +82,7 @@ try {
   assert.equal(await tessera('Account'), '2');
   assert.equal(await tessera('Partite scritte'), '3');
   await page.locator('figure.grafico').waitFor();
-  assert.ok(await page.locator('.g-etichetta', { hasText: 'Briscola' }).count());
+  assert.ok(await page.locator('.rb-nome', { hasText: 'Briscola' }).count());
   await page.screenshot({ path: `${OUT}02-panoramica.png`, fullPage: true });
 
   passo('statistiche: contatori spenti in sviluppo, numeri del database');

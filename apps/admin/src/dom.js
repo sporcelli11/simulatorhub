@@ -83,3 +83,19 @@ export function tabella(colonne, righe, { vuota = 'Niente da mostrare.' } = {}){
     el('thead', {}, el('tr', {}, colonne.map((c) => el('th', { scope: 'col', class: c.classe }, c.titolo)))),
     el('tbody', {}, righe.map((r) => el('tr', {}, colonne.map((c) => el('td', { class: c.classe }, c.valore(r))))))));
 }
+
+/** La testa di una sezione: titolo, una riga sotto, azioni a destra. */
+export const testa = (titolo, sotto, ...azioni) => el('header.testa', {}, el('div', {}, el('h1', {}, titolo), sotto ? el('p.sotto', {}, sotto) : null), el('div.azioni', {}, azioni));
+
+/** Un riempimento da 0 a 1. La misura va con il CSSOM: la CSP della console non accetta l'attributo style. */
+export function barraDi(sel, quota, verso = 'width'){
+  const n = el(sel, {}, el('i')); n.firstChild.style[verso] = `${Math.round(1000 * Math.min(1, Math.max(0, quota))) / 10}%`; return n;
+}
+/** Barre orizzontali che si leggono anche a 360 px: nome e numero sopra, barra sotto.
+ *  righe: [{ nome, testo, valore (rispetto al massimo) | quota (0-1, sul binario intero), sotto?, forte?, pochi? }] */
+export function righeBarre(righe){
+  const max = Math.max(1, ...righe.map((r) => r.valore || 0));
+  return el('ul.righe-barre', {}, righe.map((r) => el(`li${r.forte ? '.forte' : ''}${r.pochi ? '.pochi' : ''}${r.quota != null ? '.parte' : ''}`, {},
+    el('span.rb-nome', {}, r.nome), el('span.rb-testo', {}, r.testo),
+    barraDi('span.rb-barra', r.quota ?? (r.valore || 0) / max), r.sotto ? el('span.rb-sotto', {}, r.sotto) : null)));
+}

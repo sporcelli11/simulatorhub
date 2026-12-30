@@ -1,9 +1,14 @@
 // Le sezioni della console. «attiva: false» = arriva con una fase successiva (docs/backoffice/01-analisi-e-piano.md
 // §5): si vede nella barra, spenta, con il numero della fase, e non apre niente.
-import { el, svg, numero, quando, tabella, conferma, avviso } from './dom.js';
+import { el, svg, numero, quando, tabella, conferma, avviso, testa, righeBarre } from './dom.js';
+import { adesso, comeVa, nomeGioco } from './tempo-reale.js';
 import { api, aggiungiPasskey, scarica, testoErrore } from './api.js';
 
 export const SEZIONI = [
+  { id: 'adesso', titolo: 'Adesso', segno: '●', attiva: true, disegna: adesso,
+    operazioni: [{ testo: 'Chi sta giocando adesso' }, { testo: 'Non contare le mie partite' }] },
+  { id: 'analisi', titolo: 'Come va', segno: '✓', attiva: true, disegna: comeVa,
+    operazioni: [{ testo: 'Partite finite e lasciate' }, { testo: 'Dove si fermano le persone' }] },
   { id: 'panoramica', titolo: 'Panoramica', segno: '◆', attiva: true, disegna: panoramica },
   { id: 'statistiche', titolo: 'Statistiche', segno: '▤', attiva: true, disegna: statistiche,
     operazioni: [{ testo: 'Scarica le statistiche (CSV)' }, { testo: 'Campagne e provenienza' }, { testo: 'Account attivi e ritorno' }] },
@@ -30,7 +35,6 @@ export const SEZIONI = [
 ];
 export const sezione = (id) => SEZIONI.find((s) => s.id === id && s.attiva);
 
-const testa = (titolo, sotto, ...azioni) => el('header.testa', {}, el('div', {}, el('h1', {}, titolo), sotto ? el('p.sotto', {}, sotto) : null), el('div.azioni', {}, azioni));
 const tessera = (titolo, valore, righe = []) => el('div.tessera', {}, el('span.tessera-titolo', {}, titolo), el('span.tessera-valore', {}, numero(valore)),
   righe.length ? el('dl.tessera-righe', {}, righe.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, numero(v))])) : null);
 
@@ -53,15 +57,8 @@ async function panoramica(){
 /** Barre orizzontali: una per gioco, con partite, posti medi e minuti medi. */
 function barre(giochi){
   if (!giochi.length) return el('p.vuoto', {}, 'Nessuna partita scritta negli ultimi 30 giorni.');
-  const max = Math.max(...giochi.map((g) => g.partite));
-  const alt = 28, larg = 640, etichetta = 150, w = larg - etichetta - 60;
   return el('figure.grafico', {},
-    svg('svg', { viewBox: `0 0 ${larg} ${giochi.length * alt}`, role: 'img', 'aria-label': 'Partite per gioco' },
-      giochi.map((g, i) => svg('g', { transform: `translate(0 ${i * alt})` },
-        svg('text', { x: etichetta - 10, y: alt / 2, 'text-anchor': 'end', 'dominant-baseline': 'middle', class: 'g-etichetta' }, g.name),
-        svg('rect', { x: etichetta, y: 5, width: Math.max(2, (g.partite / max) * w), height: alt - 10, rx: 4, class: 'g-barra' }),
-        svg('text', { x: etichetta + Math.max(2, (g.partite / max) * w) + 8, y: alt / 2, 'dominant-baseline': 'middle', class: 'g-valore' }, numero(g.partite)),
-        svg('title', {}, `${g.name}: ${g.partite} partite, ${g.posti} posti in media, ${g.minuti} minuti in media`)))),
+    righeBarre(giochi.map((g) => ({ nome: g.name, valore: g.partite, testo: numero(g.partite) }))),
     tabella([
       { titolo: 'Gioco', valore: (g) => g.name },
       { titolo: 'Partite', valore: (g) => numero(g.partite), classe: 'num' },
@@ -101,18 +98,19 @@ const tesseraC = (titolo, valore, prima, righe = []) => {
 
 /** Linee per giorno. serie: [{ nome, classe, valori: [n…] }]; giorni: ['AAAA-MM-GG'…] */
 function linee(giorni, serie, etichetta){
-  const larg = 760, alt = 220, sx = 44, dx = 12, su = 12, giu = 28;
+  // sul telefono il disegno è stretto, così le scritte restano grandi come nel resto della pagina
+  const larg = window.innerWidth < 700 ? 350 : 760, alt = 220, sx = 44, dx = 12, su = 12, giu = 28;
   const max = Math.max(1, ...serie.flatMap((s) => s.valori));
   const passo = (larg - sx - dx) / Math.max(1, giorni.length - 1);
   const x = (i) => sx + i * passo, y = (v) => su + (alt - su - giu) * (1 - v / max);
   const tacche = [0, Math.round(max / 2), max];
-  const ogni = Math.max(1, Math.ceil(giorni.length / 8));
+  const ogni = Math.max(1, Math.ceil(giorni.length / (larg < 700 ? 4 : 8)));
   const dataBreve = (g) => `${Number(g.slice(8))}/${Number(g.slice(5, 7))}`;
   return el('figure.grafico', {},
     svg('svg', { viewBox: `0 0 ${larg} ${alt}`, role: 'img', 'aria-label': etichetta },
       tacche.map((t) => svg('g', {}, svg('line', { x1: sx, x2: larg - dx, y1: y(t), y2: y(t), class: 'g-griglia' }),
         svg('text', { x: sx - 8, y: y(t), 'text-anchor': 'end', 'dominant-baseline': 'middle', class: 'g-valore' }, numero(t)))),
-      giorni.map((g, i) => (i % ogni === 0 || i === giorni.length - 1) ? svg('text', { x: x(i), y: alt - 8, 'text-anchor': i === giorni.length - 1 ? 'end' : i === 0 ? 'start' : 'middle', class: 'g-valore' }, dataBreve(g)) : null),
+      giorni.map((g, i) => ((i % ogni === 0 && giorni.length - 1 - i >= ogni * 0.8) || i === giorni.length - 1) ? svg('text', { x: x(i), y: alt - 8, 'text-anchor': i === giorni.length - 1 ? 'end' : i === 0 ? 'start' : 'middle', class: 'g-valore' }, dataBreve(g)) : null),
       serie.map((s) => svg('g', { class: s.classe },
         svg('polyline', { points: s.valori.map((v, i) => `${x(i)},${y(v)}`).join(' '), class: 'g-linea' }),
         s.valori.map((v, i) => svg('circle', { cx: x(i), cy: y(v), r: giorni.length > 40 ? 2 : 3.5, class: 'g-punto' }, svg('title', {}, `${dataBreve(giorni[i])}: ${numero(v)} ${s.nome.toLowerCase()}`)))))),
@@ -122,13 +120,8 @@ function linee(giorni, serie, etichetta){
 /** Barre orizzontali semplici: righe [{ nome, valore, titolo? }] */
 function barreSemplici(righe, vuota){
   if (!righe.length) return el('p.vuoto', {}, vuota);
-  const max = Math.max(1, ...righe.map((r) => r.valore)), tot = righe.reduce((s, r) => s + r.valore, 0);
-  const alt = 28, larg = 640, etichetta = 170, w = larg - etichetta - 90;
-  return svg('svg', { viewBox: `0 0 ${larg} ${righe.length * alt}`, role: 'img', class: 'g-barre' },
-    righe.map((r, i) => svg('g', { transform: `translate(0 ${i * alt})` },
-      svg('text', { x: etichetta - 10, y: alt / 2, 'text-anchor': 'end', 'dominant-baseline': 'middle', class: 'g-etichetta' }, r.nome),
-      svg('rect', { x: etichetta, y: 5, width: Math.max(2, (r.valore / max) * w), height: alt - 10, rx: 4, class: 'g-barra' }),
-      svg('text', { x: etichetta + Math.max(2, (r.valore / max) * w) + 8, y: alt / 2, 'dominant-baseline': 'middle', class: 'g-valore' }, `${numero(r.valore)} · ${percento(r.valore, tot)}`))));
+  const tot = righe.reduce((s, r) => s + r.valore, 0);
+  return righeBarre(righe.map((r) => ({ ...r, testo: `${numero(r.valore)} · ${percento(r.valore, tot)}` })));
 }
 
 async function statistiche(){
@@ -460,7 +453,7 @@ const FASI = { salotto: 'nel salotto', partita: 'in partita', fine: 'partita fin
 const PERCHE_FINE = { scaduto: 'scaduto', chiuso: 'chiuso dalla console' };
 
 async function tavoli(){
-  const vivi = el('div'), partiteBox = el('div');
+  const vivi = el('div.blocco'), partiteBox = el('div');
   const filtri = { giorni: 7, gioco: '', pagina: 1 };
   const qs = (extra = {}) => new URLSearchParams(Object.entries({ ...filtri, ...extra }).filter(([, v]) => v !== '' && v != null)).toString();
   let giochiNoti = [];
@@ -480,23 +473,24 @@ async function tavoli(){
       const r = await api('/api/admin/tavoli');
       vivi.replaceChildren(
         el('div.tessere', {},
-          tessera('Tavoli aperti adesso', r.adesso.tavoli, [['in partita', r.adesso.inPartita], ['persone', r.adesso.persone], ['TV collegate', r.adesso.tv]]),
+          r.vivo ? tessera('Tavoli con qualcuno adesso', r.vivo.tavoli, [['in partita', r.vivo.inPartita], ['persone collegate', r.vivo.persone], ['TV collegate', r.vivo.tv], ['tavoli rimasti senza nessuno', r.vivo.vuoti]])
+            : tessera('Tavoli aperti adesso', r.adesso.tavoli, [['in partita', r.adesso.inPartita], ['posti occupati', r.adesso.persone], ['TV collegate', r.adesso.tv]]),
           tessera('Tavoli aperti oggi', r.oggi.aperti_oggi, [['con almeno una partita', r.oggi.con_partite], ['partite finite', r.oggi.partite], ['minuti in media', r.oggi.minuti], ['chiusi dalla console', r.oggi.chiusi]])),
         el('section.riquadro', {},
           el('div.riquadro-testa', {}, el('h2', {}, 'Aperti adesso'),
             el('button.btn.secondario.piccolo', { type: 'button', on: { click: caricaTavoli } }, 'Aggiorna')),
           tabella([
             { titolo: 'Codice', valore: (t) => el('strong', {}, t.codice) },
-            { titolo: 'Gioco', valore: (t) => t.nome || 'non scelto' },
-            { titolo: 'Dove', valore: (t) => (t.fermo ? el('span.stato.rifiutato', {}, 'fermo da ore') : FASI[t.fase] || t.fase) },
-            { titolo: 'Persone', valore: (t) => numero(t.persone), classe: 'num' },
+            { titolo: 'Gioco', valore: (t) => t.nome || nomeGioco(t.gioco) },
+            { titolo: 'Dove', valore: (t) => (t.fermo ? el('span.stato.rifiutato', {}, 'fermo da ore') : t.stato === 'vuoto' ? 'nessuno collegato' : FASI[t.fase] || t.fase) },
+            { titolo: 'Persone', valore: (t) => (t.collegate == null || t.collegate === t.persone ? numero(t.persone) : `${numero(t.collegate)} su ${numero(t.persone)}`), classe: 'num' },
             { titolo: 'Computer', valore: (t) => numero(t.computer), classe: 'num' },
             { titolo: 'TV', valore: (t) => numero(t.tv), classe: 'num' },
             { titolo: 'Partite', valore: (t) => numero(t.partite), classe: 'num' },
             { titolo: 'Aperto', valore: (t) => quando(t.nato) },
             { titolo: '', valore: (t) => el('button.btn.piccolo.pericolo', { type: 'button', on: { click: () => chiudi(t) } }, 'Chiudi') },
           ], r.aperti, { vuota: 'Nessun tavolo aperto adesso.' }),
-          el('p.nota', {}, 'Ogni tavolo scrive qui solo numeri: niente nomi e niente carte. Un tavolo «fermo da ore» non ha più dato notizie: con «Chiudi» si toglie dall’elenco.')),
+          el('p.nota', {}, 'Ogni tavolo scrive qui solo numeri: niente nomi e niente carte. «1 su 2» vuol dire che una persona è collegata e l’altra ha lasciato il posto occupato. Un tavolo dove nessuno gioca più si chiude da solo. Un tavolo «fermo da ore» non ha più dato notizie: con «Chiudi» si toglie dall’elenco.')),
         el('section.riquadro', {},
           el('h2', {}, 'Finiti nelle ultime 24 ore'),
           tabella([
