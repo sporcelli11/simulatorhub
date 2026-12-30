@@ -740,12 +740,12 @@ try {
     assert.equal(await pc.locator('#menu-tavolo .voce-turno, #menu-tavolo [data-act="silenzioso"]').count(), 0, 'computer: niente «Quando tocca a te»');
     await pc.keyboard.press('Escape'); await pc.waitForFunction(() => !document.querySelector('dialog[open]'));
     await pc.waitForFunction((t) => document.title === t, TITOLO_TURNO, { timeout: 6000 });
-    // il tavolo non c'è più (come dopo 6 ore senza nessuno): net.js riceve 404 «non-trovato», la pagina lo dice
+    // il tavolo non c'è più (come quando nessuno gioca più, G40): net.js riceve 404 «non-trovato», la pagina dice che è stato chiuso
     const codicePc = codiceDi(pc), r = srv.tables.get(codicePc);
     assert.ok(r, `il tavolo ${codicePc} è sul server di sviluppo`);
     clearTimeout(r.timer); srv.tables.delete(codicePc);
     for (const c of r.conns) c.ws.terminate();
-    await pc.waitForSelector('text=Tavolo non trovato', { timeout: 10000 });
+    await pc.waitForSelector('text=Il tavolo è chiuso', { timeout: 10000 });
     assert.equal(await pc.evaluate(() => document.title), TITOLO, 'il titolo non dice più «Tocca a te» per un tavolo che non c\'è');
     assert.equal((await avvisi(pc)).vibra, 0, 'il computer non ha mai chiesto di vibrare');
     await shot(pc, '15-pc-tavolo-sparito');
