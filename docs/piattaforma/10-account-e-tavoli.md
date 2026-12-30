@@ -96,8 +96,9 @@ sessione: prima «Esci» chiudeva solo la sessione e il telefono restava seduto.
 | Che cosa fa la persona | Il posto |
 |---|---|
 | «Esci», «Esci da tutti i dispositivi» o cancella l'account | si lascia subito; con un tavolo aperto prima si chiede conferma |
-| Chiude la pagina | si lascia dopo 60 secondi (`chiusaMs`); da entrati il browser chiede conferma, con un testo suo |
-| Ricarica, o riapre entro 45 secondi | resta |
+| Chiude la pagina (dal 30/12/2026, G40) | il posto resta 5 minuti se la persona è sola o in una partita dove può giocare il computer, che muove per lei dopo 60 secondi (`chiusaMs`); altrimenti si lascia dopo 60 secondi. Da entrati il browser chiede conferma, con un testo suo |
+| Ricarica, o riapre in tempo | resta |
+| Nessuno gioca più | il tavolo si chiude: `docs/backoffice/12-tempo-reale.md` §5 |
 | Passa a un'altra schermata di Desco durante la partita | resta, con la striscia «Torna al tavolo» |
 | Blocca il telefono, cambia app, perde la rete, in partita | resta; dopo 3 minuti il computer fa la sua mossa |
 | Lo stesso, fuori dalla partita | si lascia dopo 10 minuti (`fuoriMs`) se c'è un'altra persona; al ritorno si risiede da solo |

@@ -740,3 +740,15 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   l'inglese. Il server continua a parlare italiano.
 - **La voce resta italiana** e parte spenta se il capotavola gioca in inglese; una voce inglese costa e la decide Sergio.
 - **I termini in inglese sono di cortesia**: vale il testo italiano. Dettagli: `docs/gaming-hub/inglese.md`.
+
+## G40 · 30/12/2026 · Console in tempo reale e tavoli fermi (sul ramo, da pubblicare con il sì di Sergio)
+
+(G39 è sul ramo che toglie il piano a pagamento di Cloudflare.)
+
+- **Da dove viene**: Sergio, 30/12: vedere in tempo reale chi gioca e a che cosa, capire se i numeri sono buoni; «i tavoli
+  aperti per tanto tempo se non giocano vanno chiusi», anche se chi l'ha aperto chiude la pagina per più di 5 minuti.
+- **Solo numeri**: la console conta persone collegate, mai chi sono. Chi guarda le pagine si conta solo con «Accetta».
+- **Il giudizio dice anche «È presto per dirlo»**: niente verdetti con pochi casi, niente soglie del settore senza fonte.
+- **I tavoli si chiudono da soli**: 5 minuti senza nessuno, 12 senza che nessuno giochi (con un avviso), 22 nei giochi che
+  vanno avanti da soli. Se chi ha aperto se ne va e altri giocano, la partita continua (Sergio: «Ok»).
+- Dettagli: `docs/backoffice/12-tempo-reale.md`.

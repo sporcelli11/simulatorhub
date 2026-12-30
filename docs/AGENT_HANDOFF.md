@@ -3430,3 +3430,10 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   inglese** (`/en/#/testi/privacy`, `/en/#/testi/cookie`), scritte da noi in `testi/inglese/privacy.js`: il piano Essentials di
   Iubenda ha una lingua sola e le loro condizioni vietano di copiarne i testi. Vale quella italiana, collegata in cima. Le pagine in
   italiano vanno a Iubenda come prima. Chi cambia l'informativa su Iubenda aggiorna anche quel file. Non l'ha letta un legale.
+- Passo 175 (30/12, ramo claude/project-thread-nm4c6n, **non pubblicato**, serve il sì di Sergio). **Console in tempo reale,
+  analisi degli abbandoni, tavoli fermi che si chiudono** (G40, `docs/backoffice/12-tempo-reale.md`). Durable Object nuovo «Sala»
+  (migrazione v5, nessuna migrazione di Postgres), pagine «Adesso» e «Come va», console che sta nel telefono, avviso «C’è ancora
+  qualcuno?», posto tenuto 5 minuti a chi chiude la pagina, termini 2026-12-30 (chi ha un account li riaccetta). Prove:
+  `npm test` 2.309 senza rosse, database 74 su 74, console e percorsi nel browser, Worker vero in locale (workerd) con gli account
+  accesi e spenti. **Non provato**: sito vero, telefoni e TV veri, piano gratuito vero. **Resta**: sì di Sergio; una riga
+  nell'informativa di Iubenda sul conto delle persone presenti (e in `testi/inglese/privacy.js`).

@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 248 messaggi. L'ultimo è del 2026-12-30 22:35.
+> 249 messaggi. L'ultimo è del 2026-12-30 23:03.
 
 ## Da leggere subito
 
@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Console in tempo reale, analisi degli abbandoni e console sul telefono](messaggi/2026-12/20261230-2235-console-tempo-reale-console-in-tempo-reale-analisi-degli-abb.md) · console-tempo-reale · 2026-12-30 22:35 · backend, frontend · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -114,7 +114,8 @@
 
 ## Ultimi messaggi
 
-- [Console in tempo reale, analisi degli abbandoni e console sul telefono](messaggi/2026-12/20261230-2235-console-tempo-reale-console-in-tempo-reale-analisi-degli-abb.md) · console-tempo-reale · 2026-12-30 22:35 · backend, frontend · in-corso
+- [Console in tempo reale e tavoli fermi, pronti sul ramo](messaggi/2026-12/20261230-2303-console-tempo-reale-console-in-tempo-reale-e-tavoli-fermi-pr.md) · console-tempo-reale · 2026-12-30 23:03 · backend, frontend · completato
+- [Console in tempo reale, analisi degli abbandoni e console sul telefono](messaggi/2026-12/20261230-2235-console-tempo-reale-console-in-tempo-reale-analisi-degli-abb.md) · console-tempo-reale · 2026-12-30 22:35 · backend, frontend · completato
 - [Informativa e cookie policy in inglese pubblicate](messaggi/2026-12/20261230-1427-inglese-29-12-informativa-e-cookie-policy-in-inglese-p.md) · inglese-29-12 · 2026-12-30 14:27 · testi · completato
 - [Desco in inglese pubblicato](messaggi/2026-12/20261230-0632-inglese-29-12-desco-in-inglese-pubblicato.md) · inglese-29-12 · 2026-12-30 06:32 · testi · completato
 - [TV del 2021: Nomi, cose, città bloccava la pagina (corretto sul ramo)](messaggi/2026-12/20261229-1615-inglese-29-12-tv-del-2021-nomi-cose-citta-bloccava-la.md) · inglese-29-12 · 2026-12-29 16:15 · tv-app · completato
@@ -143,8 +144,7 @@
 - [Gioca sulla TV pubblicato e provato con i motori delle TV sul sito vero](messaggi/2026-12/20261222-2001-collega-tv-cast-gioca-sulla-tv-pubblicato-e-provato-con.md) · collega-tv-cast · 2026-12-22 20:01 · frontend · completato
 - [Voce narrante comune e ritmo della Tombola: pronti sul ramo, manca la registrazione](messaggi/2026-12/20261222-1949-voce-narrante-voce-narrante-comune-e-ritmo-della-tombo.md) · voce-narrante · 2026-12-22 19:49 · frontend · completato
 - [Desco si racconta da solo: Inizio, guida e anteprima nuovi, sul ramo](messaggi/2026-12/20261222-1940-creativo-22-12-desco-si-racconta-da-solo-inizio-guida-e.md) · creativo-22-12 · 2026-12-22 19:40 · frontend, ux-ui, testi · completato
-- [Voce narrante comune, ritmo e pausa della Tombola](messaggi/2026-12/20261222-1923-voce-narrante-voce-narrante-comune-ritmo-e-pausa-della.md) · voce-narrante · 2026-12-22 19:23 · gioco, frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 248 messaggi
+- [2026-12](messaggi/2026-12/) · 249 messaggi
