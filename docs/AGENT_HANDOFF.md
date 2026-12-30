@@ -3426,3 +3426,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Nomi, cose, città dopo poche mosse. In `browser-aggiunte.js` `perso()` cercava per sempre un margine che, con la fila
   passata nell'altro verso, nessuno rimetteva. Corretto su questo ramo, con una prova in `test/hub/browser-vecchio.test.mjs`;
   rigiocato 5 volte senza blocchi, più Scopa, Tombola, Quiz, Cucù e Burraco. Pubblicato il 30/12 insieme all’inglese.
+- Passo 174 (30/12, ramo claude/project-thread-vtbmap, **pubblicato con il sì di Sergio**). **Informativa e cookie policy in
+  inglese** (`/en/#/testi/privacy`, `/en/#/testi/cookie`), scritte da noi in `testi/inglese/privacy.js`: il piano Essentials di
+  Iubenda ha una lingua sola e le loro condizioni vietano di copiarne i testi. Vale quella italiana, collegata in cima. Le pagine in
+  italiano vanno a Iubenda come prima. Chi cambia l'informativa su Iubenda aggiorna anche quel file. Non l'ha letta un legale.
