@@ -67,7 +67,11 @@ da spendere solo con il sì di Sergio. Il punto d'attacco è `packages/narratore
 - Se l'accesso con Google o Microsoft non riesce, il server torna sempre a `/?accesso=errore`: `presto.js` riporta alla
   lingua da cui si è partiti (`desco.accesso-lingua`, solo in quella scheda).
 - **Termini e privacy**: la versione inglese è di cortesia e lo dice in cima («the Italian text is the one that counts»).
-  L'informativa di Iubenda è solo in italiano: serve aggiungere l'inglese nel suo account e far rileggere i termini a un legale.
+  I termini li deve rileggere un legale.
+- **Informativa e cookie** (30/12/2026): il piano Essentials di Iubenda ha una lingua sola (più lingue solo da Advanced) e le loro
+  condizioni vietano di copiarne i testi. In inglese le pagine `#/testi/privacy` e `#/testi/cookie` sono scritte da noi
+  (`testi/inglese/privacy.js`) con le stesse informazioni; vale quella italiana, collegata in cima. Il nome del titolare resta solo su
+  Iubenda. **Chi cambia l'informativa su Iubenda** (un servizio, un dato, un tempo) aggiorna anche quel file.
 
 ## 7. Come si prova
 

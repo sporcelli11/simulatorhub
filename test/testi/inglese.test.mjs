@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import { genera, dizionario, RADICE } from '../../tools/testi/inglese.mjs';
+import { genera, inglese, dizionario, RADICE } from '../../tools/testi/inglese.mjs';
 import { emailConferma, emailNuovaPassword, emailCambiata, linguaDi } from '../../services/api/src/email.js';
 import { createTable, handle, stateFor } from '../../services/table/src/table.js';
 import { GAMES } from '../../games/index.js';
@@ -182,4 +182,18 @@ test('ogni pagina inglese ha la sua anteprima, le sue schermate e quelle del rac
   assert.deepEqual(nomi('en/racconto'), nomi('racconto'), 'LINGUA=en node tools/e2e/foto-racconto.mjs');
   const attese = COPPIE.map(([, en]) => en.replace(/^\/en\/?/, '')).filter((x) => x && !['guide', 'tv'].includes(x)).concat('desco');
   const ci = nomi('en/anteprime'); assert.deepEqual(attese.filter((x) => !ci.includes(`${x}.jpg`)), []);
+});
+
+test('informativa e cookie in inglese: gli stessi servizi e dati di quella italiana, i collegamenti restano su /en/, niente nome del titolare', async () => {
+  const { PRIVACY, COOKIE, documentoHTML, ITALIANA } = await import('../../testi/inglese/privacy.js');
+  const p = documentoHTML(PRIVACY), c = documentoHTML(COOKIE);
+  for (const x of ['Cloudflare Turnstile', 'Cloudflare Web Analytics', 'Google Hosted Libraries', 'Google sign-in', 'Microsoft sign-in', 'Neon', 'Have I Been Pwned', 'date of birth', 'IP address', 'GDPR', 'within one month', 'privacy@desco.games', ITALIANA]) assert.ok(p.includes(x), x);
+  for (const x of ['_cfuvid', 'cf_clearance', 'strictly necessary', ITALIANA]) assert.ok(c.includes(x), x);
+  assert.doesNotMatch(p + c, /Porcelli|undefined|\u2014/);
+  const { file } = await inglese();
+  assert.match(file.get('apps/hub/src/menu.js'), /href="#\/testi\/privacy" data-nav>Privacy<.*href="#\/testi\/cookie" data-nav>Cookies</);
+  assert.match(file.get('apps/hub/src/consenso.js'), /COOKIE_POLICY = '\/en\/#\/testi\/cookie'/);
+  // l'italiano resta su Iubenda
+  const { INFORMATIVA } = await import('../../apps/hub/src/conto.js');
+  assert.equal(INFORMATIVA.completa, ITALIANA);
 });

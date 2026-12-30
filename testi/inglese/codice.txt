@@ -558,3 +558,34 @@
 @@ games/scopa/ui.js
 - io ? `Prendi ${prese}`
 + io ? `You take ${prese}`
+
+# privacy e cookie: in inglese i testi completi stanno nel sito (testi/inglese/privacy.js), quelli di Iubenda sono solo in italiano
+@@ apps/hub/src/main.js
+- ['privacy', 'termini'].includes(h[1])
++ ['privacy', 'cookie', 'termini'].includes(h[1])
+
+@@ apps/hub/src/conto.js
+- export const INFORMATIVA = Object.freeze({
++ import { NOTA, NOTA_COOKIE, PRIVACY, COOKIE, ITALIANA, documentoHTML } from './privacy-inglese.js'; export const INFORMATIVA = Object.freeze({
+- const id = r.id === 'termini' ? 'termini' : 'privacy', t = testoPer(id);
++ const id = ['termini', 'cookie'].includes(r.id) ? r.id : 'privacy', t = id === 'cookie' ? { titolo: 'Cookie policy' } : id === 'privacy' ? { ...testoPer(id), titolo: 'Privacy policy' } : testoPer(id);
+- const corpo = t.sezioni ? articoliHTML(t) : lista(t.punti);
++ const corpo = id === 'cookie' ? documentoHTML(COOKIE) : t.sezioni ? articoliHTML(t) : `<section class="conto-breve"><h2>In brief</h2>${lista(t.punti)}</section>${documentoHTML(PRIVACY)}`;
+- <p class="nota">${esc(t.nota)}</p>
++ <p class="nota">${id === 'cookie' ? NOTA_COOKIE : id === 'privacy' ? NOTA : esc(t.nota)}</p>
+- ${corpo}${id === 'privacy' && !schermoTV() ? sceltaHTML() : ''}${informativaCompleta()}
++ ${corpo}${id !== 'termini' && !schermoTV() ? sceltaHTML() : ''}${informativaCompleta(id)}
+- const informativaCompleta = () =>
++ const informativaCompleta = (id) =>
+- ${voceEsterna(INFORMATIVA.completa, 'occhio', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}
++ ${id === 'privacy' ? '' : `<a class="voce-link" href="#/testi/privacy" data-nav>${ICON.occhio}<span>Privacy policy</span></a>`}${id === 'cookie' ? '' : `<a class="voce-link" href="#/testi/cookie" data-nav>${ICON.regole}<span>Cookie policy</span></a>`}${voceEsterna(id === 'cookie' ? `${ITALIANA}/cookie-policy` : ITALIANA, 'occhio', 'Italian version')}
+
+@@ apps/hub/src/menu.js
+- <a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a>
++ <a href="#/testi/privacy" data-nav>Privacy</a><a href="#/testi/cookie" data-nav>Cookies</a>
+- ${link('#/testi/privacy', 'occhio', 'I tuoi dati in breve')}${voceEsterna(INFORMATIVA.completa, 'regole', 'Informativa completa')}${voceEsterna(INFORMATIVA.cookie, 'regole', 'Informativa sui cookie')}
++ ${link('#/testi/privacy', 'occhio', 'Privacy policy')}${link('#/testi/cookie', 'regole', 'Cookie policy')}
+
+@@ apps/hub/src/consenso.js
+- 'https://www.iubenda.com/privacy-policy/88262218/cookie-policy'
++ '/en/#/testi/cookie'

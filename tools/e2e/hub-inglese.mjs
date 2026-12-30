@@ -76,7 +76,7 @@ try {
   if (parti.includes('pagine')){
     const vivi = CATALOG.filter((g) => g.stato === 'gioca').map((g) => g.id);
     const statici = COPPIE.map(([, en]) => en);
-    const menu = ['/en/', '/en/#/gioca', '/en/#/gioca/natale', '/en/#/come', '/en/#/entra', '/en/#/mazzo', '/en/#/cammino', '/en/#/classifiche', '/en/#/sfida', '/en/#/sulla-tv', '/en/#/leghe', '/en/#/leghe/come/1', '/en/#/leghe/come/2', '/en/#/leghe/come/3', '/en/#/leghe/come/4', '/en/#/leghe/nuova', '/en/#/lega/ABCDEF', '/en/#/testi/privacy', '/en/#/testi/termini', '/en/#/t/QQQQQ', '/en/#/tv/QQQQQ', '/en/#/gioco/boh'];
+    const menu = ['/en/', '/en/#/gioca', '/en/#/gioca/natale', '/en/#/come', '/en/#/entra', '/en/#/mazzo', '/en/#/cammino', '/en/#/classifiche', '/en/#/sfida', '/en/#/sulla-tv', '/en/#/leghe', '/en/#/leghe/come/1', '/en/#/leghe/come/2', '/en/#/leghe/come/3', '/en/#/leghe/come/4', '/en/#/leghe/nuova', '/en/#/lega/ABCDEF', '/en/#/testi/privacy', '/en/#/testi/cookie', '/en/#/testi/termini', '/en/#/t/QQQQQ', '/en/#/tv/QQQQQ', '/en/#/gioco/boh'];
     const conti = ['/en/', '/en/#/accedi', '/en/#/registrati', '/en/#/password-dimenticata', '/en/#/nuova-password/x', '/en/#/conferma-email/x', '/en/#/classifiche', '/en/#/leghe'];
     const profilo = ['/en/', '/en/#/profilo', ...['dati', 'email', 'password', 'preferenze', 'animale', 'dispositivi', 'cancella'].map((x) => `/en/#/profilo/${x}`), '/en/#/cammino', '/en/#/classifiche', '/en/#/leghe/nuova'];
     const giro = async (opts, nome, indirizzi, conto) => { const p = await pagina(opts, nome); if (conto != null) await accesi(p.context(), conto); await visita(p, nome, indirizzi); await p.context().close(); };

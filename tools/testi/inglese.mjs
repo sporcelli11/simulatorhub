@@ -148,6 +148,8 @@ export async function genera(verso = path.join(RADICE, '.inglese'), radice = RAD
   if (fs.existsSync(path.join(radice, 'node_modules'))) fs.symlinkSync(path.join(radice, 'node_modules'), path.join(verso, 'node_modules'), 'junction');
   // le frasi del tavolo online: quelle con {1} diventano un modello
   scrivi('apps/hub/src/dal-server.js', `// scritto da tools/testi/inglese.mjs: le frasi che il tavolo online manda in italiano\nexport default ${JSON.stringify(r.server)};\n`);
+  // l'informativa in inglese, scritta da noi (quella di Iubenda è solo in italiano)
+  scrivi('apps/hub/src/privacy-inglese.js', fs.readFileSync(path.join(radice, DIZIONARI, 'privacy.js'), 'utf8'));
   return r;
 }
 
