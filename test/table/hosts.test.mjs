@@ -206,8 +206,8 @@ test('Durable Object Table: il capotavola che chiude il telefono passa il ruolo 
     await obj.webSocketMessage(anna, JSON.stringify({ t: 'ciao', name: 'Anna', key: 'a'.repeat(32) }));
     await obj.webSocketMessage(bruno, JSON.stringify({ t: 'ciao', name: 'Bruno', key: 'b'.repeat(32) }));
     assert.equal(bruno.last().me.capo, false);
-    const idle = ctx.store.get('table').touchedAt + 6 * 3600 * 1000;
-    assert.equal(ctx.store.get('__alarm'), idle, 'nessuna attesa: solo la chiusura del tavolo abbandonato');
+    const idle = clock + 10 * 60000;
+    assert.equal(ctx.store.get('__alarm'), idle, 'nessuna attesa: solo «C’è ancora qualcuno?» dopo 10 minuti (chiusura.test.mjs)');
     clock += 1000;
     await obj.webSocketClose(anna);
     assert.equal(ctx.store.get('__alarm'), clock + 60000, 'l’allarme è puntato sulla scadenza del capotavola');
@@ -218,12 +218,12 @@ test('Durable Object Table: il capotavola che chiude il telefono passa il ruolo 
     clock += 30000;
     await obj.alarm();
     assert.equal(bruno.last().me.capo, true, 'dopo 60 s il capotavola è Bruno');
-    assert.ok(ctx.store.get('__alarm') < idle);
+    await obj.webSocketMessage(bruno, JSON.stringify({ t: 'qui' }));   // Bruno c'è: non si parla di chiudere
     assert.equal(ctx.store.get('__alarm'), clock - 60000 + 10 * 60000, 'poi dal salotto Anna, che manca da 10 minuti, libera il posto');
     clock += 9 * 60000;
     await obj.alarm();
     assert.deepEqual(bruno.last().table.members.map((m) => m.name), ['Bruno']);
-    assert.equal(ctx.store.get('__alarm'), idle, 'e resta solo la chiusura del tavolo abbandonato');
+    assert.equal(ctx.store.get('__alarm'), idle + 61000, 'e resta solo la chiusura del tavolo abbandonato');
   } finally { globalThis.WebSocketPair = saved; globalThis.Response = RealResponse; Date.now = realNow; }
 });
 

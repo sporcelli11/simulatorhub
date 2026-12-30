@@ -414,7 +414,9 @@ export function aspettaHTML(r, st, g, { bars = '' } = {}){
 
 /** Tavolo non trovato (04 §3.16): solo dopo un 404 vero del tavolo (net.js). Sulla TV niente «Riscrivi il codice»,
  *  che porta a sedersi come giocatore: si torna all'inizio. Il codice come dato, letto lettera per lettera. */
-export const goneHTML = (code, { tv = false } = {}) => `<div class="salotto pagina-attesa"><div class="centro-modulo"><span class="perso" aria-hidden="true">${personaggio('asinello')}</span><h1 class="titolo-schermo">Tavolo non trovato</h1>
+export const goneHTML = (code, { tv = false, chiuso = '' } = {}) => chiuso ? `<div class="salotto pagina-attesa"><div class="centro-modulo"><span class="perso" aria-hidden="true">${personaggio('asinello')}</span><h1 class="titolo-schermo">Il tavolo è chiuso</h1>
+  <p class="nota">${chiuso.replace(/[<>&]/g, '')}</p>
+  <a class="bt" href="#/">${ICON.indietro}<span>Torna all’inizio</span></a></div></div>` : `<div class="salotto pagina-attesa"><div class="centro-modulo"><span class="perso" aria-hidden="true">${personaggio('asinello')}</span><h1 class="titolo-schermo">Tavolo non trovato</h1>
   <p class="nota">Non c’è nessun tavolo con il codice ${dato({ valore: code, voce: [...String(code)].join(' '), classe: 'dato-codice' })}.</p>
   ${tv ? `<a class="bt" href="#/">${ICON.indietro}<span>Torna all’inizio</span></a>` : `<a class="bt" href="#/entra">${ICON.entra}<span>Riscrivi il codice</span></a><a class="btn testo" href="#/">Torna all’inizio</a>`}</div></div>`;
 

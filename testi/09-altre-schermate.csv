@@ -18,6 +18,10 @@
 09-altre-schermate#c5a5648b,Altro · abbina,etichetta,Hai il codice del tavolo?,,
 09-altre-schermate#e98328b8,Altro · abbina,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#d74a4f34,Altro · abbina,etichetta,Entra,,
+09-altre-schermate#fc9366fb,Altro · ancora-qui,domanda,C’è ancora qualcuno?,,
+09-altre-schermate#c1914bf6,Altro · ancora-qui,frase,"Se nessuno gioca, il tavolo si chiude tra",,
+09-altre-schermate#3455f1c4,Altro · ancora-qui,frase,Il tavolo si chiude tra,,
+09-altre-schermate#08ccecb3,Altro · ancora-qui,pulsante,Continua,,pulsante: al massimo 2 parole
 09-altre-schermate#a91fc0cd,Altro · annuncio,etichetta,Gioca a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(g.name)
 09-altre-schermate#e600e419,Altro · annuncio,voce per lettore di schermo,Annuncio,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#d99cfaee,Altro · catalogo-vivo,frase,Desco è in manutenzione: potrai aprire un nuovo tavolo tra poco. Chi sta giocando può continuare.,,
@@ -243,7 +247,7 @@
 09-altre-schermate#b7584daa,Altro · sulla-tv,frase,Usa questo schermo come TV,,
 09-altre-schermate#99ebdeb5,Altro · sulla-tv,etichetta,In tre passi,,
 09-altre-schermate#52d6dc1f,Altro · sulla-tv,frase,"Il tavolo sulla TV, le carte sul telefono. Ti spieghiamo come.",,
-09-altre-schermate#8961ce19,Altro · termini,etichetta,23 dicembre 2026,,
+09-altre-schermate#c148b6e3,Altro · termini,etichetta,30 dicembre 2026,,
 09-altre-schermate#ce67b605,Altro · termini,frase,Per giocare non serve un account. Per crearne uno devi avere almeno 14 anni.,,
 09-altre-schermate#b0846e87,Altro · termini,frase,"Gioca pulito: niente imbrogli, niente offese e nessuna posta in denaro.",,
 09-altre-schermate#4575e2f7,Altro · termini,frase,I gettoni e i Descoin servono solo dentro Desco. Non sono denaro.,,
@@ -319,7 +323,7 @@
 09-altre-schermate#68a66980,Altro · termini,frase,"se il capotavola ha scelto questa opzione e la persona resta scollegata per più di un minuto: il posto resta suo e quando torna riprende a giocare;",,
 09-altre-schermate#e184c4fc,Altro · termini,frase,"se il tavolo ha un tempo per ogni mossa e il tempo finisce;",,
 09-altre-schermate#747780be,Altro · termini,frase,"nei giochi con il computer, se il tavolo non ha un tempo e chi deve giocare non fa niente per 3 minuti.",,
-09-altre-schermate#a81a7a98,Altro · termini,frase,"Se chiudi la pagina per più di un minuto, lasci la partita.",,
+09-altre-schermate#07c83b5e,Altro · termini,frase,"Se chiudi la pagina, dopo un minuto il computer comincia a giocare al posto tuo. Se torni entro 5 minuti riprendi il posto, altrimenti lasci la partita. Nei giochi senza il computer, se ci sono altre persone al tavolo, la lasci dopo un minuto.",,
 09-altre-schermate#90c3ddcc,Altro · termini,frase,"Se pensi che una regola sia sbagliata, scrivici e la controlliamo sulle fonti. Il risultato di una partita finita resta com’è, tranne quando dobbiamo toglierlo per un imbroglio o per un errore di Desco.",,
 09-altre-schermate#5ab43760,Altro · termini,titolo,Gettoni e Descoin,,titolo: al massimo 3 parole
 09-altre-schermate#aa05a8ed,Altro · termini,frase,In alcuni giochi la tradizione vuole una posta. Su Desco al suo posto ci sono i gettoni: li dà il tavolo all’inizio e finiscono con la partita.,,
@@ -337,7 +341,7 @@
 09-altre-schermate#935d6fbc,Altro · termini,frase,"Non gestiamo questi servizi. Se uno smette di funzionare, proviamo a darti un altro modo per giocare: per esempio puoi aprire desco.games nel browser della TV.",,
 09-altre-schermate#cce1db33,Altro · termini,titolo,Come cambia Desco,,titolo: al massimo 3 parole
 09-altre-schermate#c38370f8,Altro · termini,frase,"Ci impegniamo a far funzionare bene Desco, ma non possiamo promettere che sia sempre raggiungibile. Il sito si può fermare per lavori o per un guasto, e una partita in corso può andare persa.",,
-09-altre-schermate#5c883055,Altro · termini,frase,Un tavolo si cancella da solo quando nessuno è più collegato e da 6 ore nessuno fa niente.,,
+09-altre-schermate#fdf1b9f1,Altro · termini,frase,"Un tavolo si chiude e si cancella da solo quando nessuno è collegato da 5 minuti, oppure quando per almeno 10 minuti nessuno gioca e nessuno risponde all’avviso che compare sullo schermo. Se è collegata solo una TV, il tavolo può restare aperto fino a 30 minuti.",,
 09-altre-schermate#2a57f208,Altro · termini,frase,"Possiamo aggiungere, cambiare o togliere giochi e funzioni per migliorare il servizio, correggere errori, proteggere il sito o seguire la legge. Per te questi cambiamenti non hanno un costo.",,
 09-altre-schermate#7f0989dc,Altro · termini,frase,"Se un cambiamento toglie qualcosa di importante a chi ha un account, lo diciamo prima, con un anticipo ragionevole. Se non ti va bene, puoi cancellare l’account.",,
 09-altre-schermate#49fa1eb6,Altro · termini,frase,"Se decidiamo di chiudere Desco, lo diciamo almeno 30 giorni prima, così hai il tempo di scaricare i tuoi dati. Il preavviso può essere più breve solo se ce lo impone la legge o per un motivo grave.",,

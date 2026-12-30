@@ -48,21 +48,32 @@ test('prossimaSveglia: mai nel passato, anche con la chiusura scaduta o una moss
   assert.equal(prossimaSveglia(nuovo, ORA), ORA + TABLE_LIMITS.idleTtlMs);
 });
 
-test('una TV collegata da più di 6 ore: la sveglia non riparte a ripetizione e non scrive il tavolo', async () => {
-  const fermo = createTable('ABCDE', ORA - 7 * 3600 * 1000);
-  const { ctx, storage, conti } = finto(fermo, [{ role: 'tv' }]);
+test('una TV accesa da sola: la sveglia non riparte a ripetizione, non riscrive il tavolo e dopo 30 minuti lo chiude', async () => {
+  const { ctx, storage, conti, dati } = finto(createTable('ABCDE', ORA), [{ role: 'tv' }]);
   const t = new Table(ctx, {});
-  storage.allarme = fermo.touchedAt + TABLE_LIMITS.idleTtlMs;   // la sveglia messa 6 ore fa, già scaduta
+  storage.allarme = ORA;
+  const giri = await fai(t, storage, { da: ORA, per: TABLE_LIMITS.soloTvMs - 1000, passo: 39 });
+  assert.ok(giri <= 2, `giri: ${giri}`);
+  assert.ok(conti.put <= 1, `scritture: ${conti.put}`);
+  assert.ok(conti.setAlarm <= giri);
+  assert.equal(storage.allarme, ORA + TABLE_LIMITS.soloTvMs);
+  await fai(t, storage, { da: ORA + TABLE_LIMITS.soloTvMs, per: 1000, passo: 39 });
+  assert.equal(dati.size, 0);
+});
+
+test('chiusura scaduta ma partite ancora da scrivere: il tavolo resta e la sveglia non riparte a ripetizione', async () => {
+  const fermo = { ...createTable('ABCDE', ORA - 7 * 3600 * 1000), daScrivere: [{ id: 'x' }], scriviDopo: ORA + 24 * 3600 * 1000 };
+  const { ctx, storage, conti, dati } = finto(fermo, [{ role: 'tv' }]);
+  const t = new Table(ctx, {});
+  storage.allarme = ORA;
   // un'ora e mezza come in produzione, con un controllo ogni 39 ms: prima erano più di 100.000 giri
   const giri = await fai(t, storage, { da: ORA, per: 90 * 60 * 1000, passo: 39 });
   assert.ok(giri <= 4, `giri: ${giri}`);
-  // al primo giro presence() aggiunge assenti e sostituiti vuoti; poi il tavolo non cambia e non si riscrive
   assert.ok(conti.put <= 1, `scritture: ${conti.put}`);
-  assert.ok(conti.setAlarm <= giri);
-  assert.ok(storage.allarme > ORA + 90 * 60 * 1000 - SVEGLIA.ricontrolloMs);
+  assert.equal(dati.size, 1);
 });
 
-test('la TV si scollega: alla sveglia dopo il ricontrollo il tavolo si chiude', async () => {
+test('un tavolo di prima della regola, fermo da più di 6 ore: si chiude alla prima sveglia', async () => {
   const fermo = createTable('ABCDE', ORA - 7 * 3600 * 1000);
   const { ctx, storage, dati } = finto(fermo, []);
   const t = new Table(ctx, {});
@@ -73,7 +84,7 @@ test('la TV si scollega: alla sveglia dopo il ricontrollo il tavolo si chiude', 
 });
 
 test('rete di sicurezza: troppe sveglie in un minuto, il tavolo smette di riprogrammarsi e lo dice una volta', async () => {
-  const fermo = createTable('ABCDE', ORA - 7 * 3600 * 1000);
+  const fermo = createTable('ABCDE', ORA);
   const { ctx, storage, conti } = finto(fermo, [{ role: 'tv' }]);
   const t = new Table(ctx, {});
   const avvisi = [];

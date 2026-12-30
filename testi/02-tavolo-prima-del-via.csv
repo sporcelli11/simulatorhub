@@ -180,7 +180,7 @@
 02-tavolo-prima-del-via#ba9f2feb,Tavolo prima del via · telefono,etichetta,{1} su {2} posti,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = ms.length · {2} = posti"
 02-tavolo-prima-del-via#979e1d81,Tavolo prima del via · telefono,etichetta,Sarai il capotavola,,
 02-tavolo-prima-del-via#4e10d5ff,Tavolo prima del via · telefono,frase,Le tue carte le vedi solo tu.,,
-02-tavolo-prima-del-via#2750c7a5,Tavolo prima del via · telefono,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle | compare 4 volte"
+02-tavolo-prima-del-via#2750c7a5,Tavolo prima del via · telefono,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle | compare 5 volte"
 02-tavolo-prima-del-via#32febe06,Tavolo prima del via · telefono,titolo,Come ti chiami?,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#7a71cf5c,Tavolo prima del via · telefono,etichetta,Siediti,,
 02-tavolo-prima-del-via#37b776f4,Tavolo prima del via · telefono,etichetta,Al tavolo,,
@@ -198,6 +198,7 @@
 02-tavolo-prima-del-via#d05716a4,Tavolo prima del via · telefono,etichetta,Aspetta qui,,
 02-tavolo-prima-del-via#096b42df,Tavolo prima del via · telefono,voce per lettore di schermo,Regole di {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#16b81f68,Tavolo prima del via · telefono,frase,Entrerai alla prossima partita.,,
+02-tavolo-prima-del-via#020da6bc,Tavolo prima del via · telefono,titolo,Il tavolo è chiuso,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#c7b99592,Tavolo prima del via · telefono,titolo,Tavolo non trovato,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#e4396044,Tavolo prima del via · telefono,frase,Non c’è nessun tavolo con il codice {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = dato({ valore: code, voce: [...String(code)].join(' '), classe: 'dato…"
 02-tavolo-prima-del-via#a75c5025,Tavolo prima del via · telefono,etichetta,Riscrivi il codice,,

@@ -152,5 +152,10 @@
  "Impronta": "Fingerprint",
  "impronta del mazzo {1}": "deck fingerprint {1}",
  "Pausa": "Pause",
- "Impronta ⟦apps/hub/src/tv.js⟧": "Deck"
+ "Impronta ⟦apps/hub/src/tv.js⟧": "Deck",
+ "C’è ancora qualcuno?": "Is anyone still there?",
+ "Se nessuno gioca, il tavolo si chiude tra": "If nobody plays, the table closes in",
+ "Il tavolo si chiude tra": "The table closes in",
+ "Un tavolo si chiude dopo 5 minuti se nessuno è collegato.": "A table closes after 5 minutes if nobody is connected.",
+ "Il tavolo è chiuso": "The table is closed"
 }

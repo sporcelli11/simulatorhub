@@ -6,7 +6,7 @@ import { createTable, handle, stateFor, presence, wakeAt, capoOf, uscita, libera
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 import { GAMES as games } from '../../games/index.js';
 
-const { chiusaMs: CHIUSA, fuoriMs: FUORI } = TABLE_LIMITS;
+const { chiusaMs: CHIUSA, fuoriMs: FUORI, senzaNessunoMs: LUNGA } = TABLE_LIMITS;
 const key = (n) => `chiave-segreta-numero-${n}`.padEnd(24, 'x');
 const on = (...a) => new Set(a.map((x) => x.id).filter(Boolean));
 async function tavolo(nomi, game = null){
@@ -54,17 +54,31 @@ test('uscita: una chiave che non è al tavolo o un messaggio storto non cambiano
   assert.equal(JSON.stringify(table), prima);
 });
 
-test('pagina chiusa: il posto resta per un minuto, poi si libera, anche in partita', async () => {
+test('pagina chiusa in partita: dopo un minuto gioca il computer, il posto resta 5 minuti e chi torna lo riprende', async () => {
   const { table, atts: [anna, bruno, carla] } = await tavolo(['Anna', 'Bruno', 'Carla'], 'briscola');
   await uscita(table, { key: key(1), quando: 'chiusa' }, { games, online: on(anna, bruno, carla), now: 5000 });
-  const c = on(anna, carla);
+  const c = on(anna, carla), sost = () => table.sostituiti.includes(bruno.id);
   presence(table, c, 5001);
-  assert.ok(wakeAt(table, 5001) <= 5000 + CHIUSA);
-  assert.equal(liberaPosti(table, { games, online: c, now: 5000 + CHIUSA - 1 }), null);
-  assert.equal(table.members.find((m) => m.id === bruno.id).bot, null);
-  assert.deepEqual(liberaPosti(table, { games, online: c, now: 5000 + CHIUSA }), [bruno.id]);
+  table.botAt = null; table.scade = null;
+  assert.equal(wakeAt(table, 5001), 5001 + TABLE_LIMITS.sostitutoMs, 'anche senza l’opzione «Gioca il computer»');
+  assert.ok(!sost()); presence(table, c, 5001 + TABLE_LIMITS.sostitutoMs); assert.ok(sost());
+  assert.equal(liberaPosti(table, { games, online: c, now: 5000 + LUNGA - 1 }), null);
+  // torna: il posto è suo
+  await handle(table, bruno, { t: 'ciao', name: 'Bruno', key: key(1) }, { games, now: 5000 + LUNGA - 1, online: c });
+  presence(table, on(anna, bruno, carla), 5000 + LUNGA - 1); assert.ok(!sost());
+  assert.equal(liberaPosti(table, { games, online: c, now: 9000 + LUNGA }), null);
+  // questa volta non torna
+  await uscita(table, { key: key(1), quando: 'chiusa' }, { games, online: c, now: 9000 });
+  assert.deepEqual(liberaPosti(table, { games, online: c, now: 9000 + LUNGA }), [bruno.id]);
   assert.equal(table.members.find((m) => m.id === bruno.id).via, true);
-  assert.equal(liberaPosti(table, { games, online: c, now: 5000 + CHIUSA * 2 }), null);
+  assert.equal(liberaPosti(table, { games, online: c, now: 9000 + LUNGA * 2 }), null);
+});
+
+test('pagina chiusa nel salotto, con altre persone: il posto si libera dopo un minuto', async () => {
+  const { table, atts: [anna, bruno] } = await tavolo(['Anna', 'Bruno']);
+  await uscita(table, { key: key(1), quando: 'chiusa' }, { games, online: on(anna, bruno), now: 5000 });
+  assert.equal(liberaPosti(table, { games, online: on(anna), now: 5000 + CHIUSA - 1 }), null);
+  assert.deepEqual(liberaPosti(table, { games, online: on(anna), now: 5000 + CHIUSA }), [bruno.id]);
 });
 
 test('una ricarica: la pagina si ripresenta e il posto resta', async () => {
@@ -73,11 +87,11 @@ test('una ricarica: la pagina si ripresenta e il posto resta', async () => {
   const nuovo = { role: 'p' };
   await handle(table, nuovo, { t: 'ciao', name: 'Bruno', key: key(1) }, { games, now: 7000, online: on(anna) });
   assert.equal(nuovo.id, bruno.id);
-  assert.equal(liberaPosti(table, { games, online: on(anna), now: 7000 + CHIUSA * 2 }), null, 'anche se poi cade la rete');
+  assert.equal(liberaPosti(table, { games, online: on(anna), now: 7000 + LUNGA * 2 }), null, 'anche se poi cade la rete');
   // il segno arrivato dopo il ritorno (o da un'altra scheda): chi è collegato resta
   await uscita(table, { key: key(1), quando: 'chiusa' }, { games, online: on(anna, nuovo), now: 9000 });
-  assert.equal(liberaPosti(table, { games, online: on(anna, nuovo), now: 9000 + CHIUSA }), null);
-  assert.equal(liberaPosti(table, { games, online: on(anna), now: 9000 + CHIUSA * 3 }), null, 'il segno vale una volta');
+  assert.equal(liberaPosti(table, { games, online: on(anna, nuovo), now: 9000 + LUNGA }), null);
+  assert.equal(liberaPosti(table, { games, online: on(anna), now: 9000 + LUNGA * 3 }), null, 'il segno vale una volta');
   assert.equal(table.members.find((m) => m.id === bruno.id).bot, null);
 });
 

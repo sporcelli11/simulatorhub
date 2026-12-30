@@ -15,9 +15,11 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
-import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, isCodiceSchermo, nuovoCodiceSchermo, liberaPosti, uscita, SCHERMO_DURATA_MS, TABLE_LIMITS } from '../../table/src/table.js';
+import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, isCodiceSchermo, nuovoCodiceSchermo, liberaPosti, uscita, segnaPresenti, chiusuraDi, avvisaFermi, SCHERMO_DURATA_MS, TABLE_LIMITS } from '../../table/src/table.js';
 import { leggiModo, decidiTavolo, CORPO_TAVOLO_MAX, CORPO_USCITA_MAX } from '../../table/src/apertura.js';
 import { SCHERMO_TV } from '../../table/src/schermo.js';
+import { creaSala, ricevi, giro, visita, picco, adesso as salaAdesso } from '../../sala/src/sala.js';
+import { riassuntoSala, improntaSala } from '../../sala/src/avviso.js';
 import { aperturaTavoli } from '../../api/src/config.js';
 import { limitatori } from '../../api/src/limiti.js';
 import { crea as legaCrea, azione as legaAzione, info as legaInfo, risultato as legaRisultato, CORPO_MAX } from '../../lega/src/lega.js';
@@ -118,13 +120,33 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   import('../../api/src/tavoli-registro.js').then((m) => m.chiusuraInSviluppo(async (code) => {
     const t = tables.get(code);
     if (!t) return false;
-    for (const c of t.conns){ try { c.ws.send(JSON.stringify({ t: 'errore', code: 'chiuso', msg: 'Questo tavolo è stato chiuso. Aprine uno nuovo per giocare ancora.' })); c.ws.close(4002, 'chiuso'); } catch { /* */ } }
-    clearTimeout(t.timer); tables.delete(code);
-    await tableRegistra(t, 'chiuso');
+    await tableChiudi(t, 'chiuso', 'Questo tavolo è stato chiuso. Aprine uno nuovo per giocare ancora.');
     return true;
   })).catch(() => {});
+  // la Sala (services/sala): qui in memoria, con la stessa logica del Durable Object
+  const sala = creaSala(), pagine = new Set();
+  const quantePagine = () => [...pagine].filter((p) => !p.prova).length;
+  const avvisaSala = (t, fine = null) => {
+    const r = riassuntoSala(t.table, [...t.conns].map((c) => c.att), fine), k = improntaSala(r);
+    if (!fine && k === t.sala) return;
+    t.sala = k;
+    ricevi(sala, r); giro(sala); picco(sala, quantePagine(), Date.now());
+  };
+  import('../../api/src/admin/adesso.js').then((m) => m.salaInSviluppo(async (percorso) => {
+    giro(sala);
+    return structuredClone(percorso === '/adesso' ? salaAdesso(sala, quantePagine()) : { ora: Date.now(), nata: sala.nata, giorni: Object.values(sala.giorni) });
+  })).catch(() => {});
+  const tableChiudi = async (t, fine, msg) => {
+    for (const c of t.conns){ try { c.ws.send(JSON.stringify({ t: 'errore', code: 'chiuso', msg })); c.ws.close(4002, 'chiuso'); } catch { /* */ } }
+    t.chiuso = true; clearTimeout(t.timer); tables.delete(t.table.code); avvisaSala(t, fine);
+    await tableRegistra(t, fine);
+  };
+  const tablePresenti = (t, now = Date.now()) => segnaPresenti(t.table, { telefoni: [...t.conns].filter((c) => c.att.role === 'p').length, tvs: tvsOf(t), now });
   const tableSend = (t) => {
+    if (t.chiuso) return;
+    tablePresenti(t);
     tableRegistra(t);
+    avvisaSala(t);
     const online = onlineOf(t), tvs = tvsOf(t), entrando = entrandoOf(t);
     presence(t.table, online, Date.now());          // il capotavola scollegato da troppo passa il ruolo
     for (const c of t.conns){ try { c.ws.send(JSON.stringify(stateFor(t.table, c.att, { games: GAMES, online, tvs, entrando }))); } catch { /* caduto */ } }
@@ -151,14 +173,20 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   const scollega = (t, ids) => { for (const c of t.conns) if (ids.includes(c.att.id)) c.att.id = null; };
   const tableWake = (t) => {
     clearTimeout(t.timer);
-    const at = wakeAt(t.table, Date.now());
-    if (at == null) return;
+    if (t.chiuso) return;
+    tablePresenti(t);
+    const chiusura = chiusuraDi(t.table);
+    const at = Math.min(wakeAt(t.table, Date.now()) ?? Infinity, t.table.daScrivere?.length ? Infinity : chiusura);
+    if (at === Infinity) return;
     t.timer = setTimeout(() => { t.queue = t.queue.then(() => {
       const now = Date.now();
+      tablePresenti(t, now);
+      if (tableExpired(t.table, now, t.conns.size) && !t.table.daScrivere?.length) return tableChiudi(t, 'scaduto', 'Abbiamo chiuso il tavolo perché nessuno stava più giocando.');
       const moved = tick(t.table, { games: GAMES, now });
       const altro = presence(t.table, onlineOf(t), now), via = liberaPosti(t.table, { games: GAMES, online: onlineOf(t), now });
       if (via) scollega(t, via);
-      if (moved || altro || via) tableSend(t);
+      const avviso = avvisaFermi(t.table, now);
+      if (moved || altro || via || avviso) tableSend(t);
       tableWrite(t);
       tableWake(t);
       return leghePoi(t);
@@ -188,7 +216,11 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         const table = createTable(code);
         if (d.proprietario) table.proprietario = d.proprietario;
         if (d.solo) table.solo = true;
+        // in locale il browser delle prove è sempre automatico: conta solo quello che dice la pagina
+        if (m.prova) table.prova = true;
+        if (m.visita) table.visita = true;
         tables.set(code, { table, conns: new Set(), queue: Promise.resolve(), timer: null });
+        avvisaSala(tables.get(code)); tableWake(tables.get(code));
         return sendJson(201, { code });
       }
       if (url.pathname === '/api/schermi' && req.method === 'POST'){
@@ -302,6 +334,21 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       });
       return;
     }
+    if (url.pathname === '/api/presenza'){
+      const origin = req.headers.origin;
+      if (!origin || new URL(origin).host !== req.headers.host){ socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
+      if (!(await entro(req, 'api', 'presenza'))) return troppeWs(socket);
+      wss.handleUpgrade(req, socket, head, (ws) => {
+        const p = { prova: url.searchParams.get('prova') === '1' };
+        pagine.add(p);
+        if (!p.prova && url.searchParams.get('n') === '1') visita(sala, url.searchParams.get('a'));
+        picco(sala, quantePagine(), Date.now());
+        ws.on('error', (e) => log('errore del WebSocket', e.code || e.message));
+        ws.on('message', (d) => { if (d.toString() === 'ping') ws.send('pong'); });
+        ws.on('close', () => pagine.delete(p));
+      });
+      return;
+    }
     const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
     if (tm){
       const t = isCode(tm[1]) && tables.get(tm[1]);
@@ -331,7 +378,8 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
             const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t), leghe: legheTavolo, schermi: schermiTavolo, segretoSfida: apiEnv?.SFIDA_SEGRETO || '' });
             if (!r.ok) ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg }));
             if (r.risposta) ws.send(JSON.stringify(r.risposta));
-            if (r.changed){ tableSend(t); tableWake(t); tableWrite(t); }
+            if (r.changed){ tableSend(t); tableWrite(t); }
+            tableWake(t);
             await leghePoi(t);
           }).catch((e) => log('errore', e));
         });
@@ -383,13 +431,13 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   // stanze dimenticate: pulizia ogni minuto
   const sweep = setInterval(() => {
     for (const [id, r] of rooms) if (isExpired(r.room, Date.now(), r.conns.size, roomOpts)) rooms.delete(id);
-    for (const [code, t] of tables) if (tableExpired(t.table, Date.now(), t.conns.size)){ clearTimeout(t.timer); tables.delete(code); tableRegistra(t, 'scaduto'); }
+    for (const t of tables.values()) tableWake(t);   // chi c'è e quando si chiude (chiusuraDi)
   }, Math.min(60e3, ROOM_DEFAULTS.idleTtlMs));
   sweep.unref();
 
   return new Promise(ok => server.listen(port, host, () => {
     const a = server.address();
-    ok({ url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${a.port}`, rooms, tables, leghe, schermi,
+    ok({ url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${a.port}`, rooms, tables, leghe, schermi, sala, pagine,
       close: () => new Promise(done => { clearInterval(sweep); for (const t of tables.values()) clearTimeout(t.timer); for (const s of schermi.values()) clearTimeout(s.timer); for (const c of wss.clients) c.terminate(); wss.close(); server.close(() => done()); }) });
   }));
 }

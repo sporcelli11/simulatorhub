@@ -10,8 +10,9 @@ export { ETA_MINIMA };
 /** Quelli che servono per usare l'account. 2026-12-v2: i testi con i dati della registrazione nuova (G27).
  *  2026-12-19: i termini d'uso completi (apps/hub/src/termini.js, TERMINI.versione) e l'informativa con il sesso e i
  *  servizi dell'account; chi ha accettato la versione prima li riaccetta. 2026-12-23: i termini in articoli numerati.
- *  2026-12-23.2: chi chiude la pagina per più di un minuto lascia la partita (articolo «Regole, risultati e computer»). */
-export const VERSIONI_TESTI = Object.freeze({ privacy: '2026-12-19', termini: '2026-12-23.2' });
+ *  2026-12-23.2: chi chiude la pagina per più di un minuto lascia la partita (articolo «Regole, risultati e computer»).
+ *  2026-12-30: 5 minuti per tornare al tavolo e i tavoli fermi si chiudono (10.5 e 14.2). */
+export const VERSIONI_TESTI = Object.freeze({ privacy: '2026-12-19', termini: '2026-12-30' });
 export const TIPI = Object.freeze(Object.keys(VERSIONI_TESTI));
 /** Il sì facoltativo alle email con le novità di Desco. */
 export const VERSIONE_MARKETING = '2026-12-v1';

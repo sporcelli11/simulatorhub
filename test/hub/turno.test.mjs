@@ -148,7 +148,8 @@ test('la TV non ha un turno; cambiando pagina (o se il tavolo sparisce) il titol
 test('il tavolo che non c\'è più (404) rimette il titolo «Desco»: onLink(\'assente\') chiama azzera()', () => {
   const main = readFileSync(new URL('../../apps/hub/src/main.js', import.meta.url), 'utf8');
   const onLink = main.match(/onLink: \(s\) => \{([^\r\n]*)\},\r?\n/)?.[1] || '';
-  assert.match(onLink, /if \(s === 'assente'\)\{ dimenticaTavolo\(r\.code\); turno\.azzera\(\); \}/, onLink);
+  assert.match(onLink, /if \(s === 'assente'\) return tavoloFinito\(r\.code,/, onLink);
+  assert.match(main.match(/function tavoloFinito\([\s\S]*?\n\}/)[0], /dimenticaTavolo\(code\).*turno\.azzera\(\)/);
 });
 
 test('con le scene della presa (finte lancette): la vibrazione arriva con il nastro «Tocca a te», non prima', (t) => {

@@ -21,7 +21,9 @@ export function leggiModo(testo){
   // campagna: il testo breve delle statistiche (s=…&m=…&c=…), lo pulisce chi lo usa (services/api/src/statistiche.js)
   // primo: il primo tavolo aperto da quella pagina (per contare la prima partita di ogni visita)
   const campagna = typeof corpo.campagna === 'string' ? corpo.campagna.slice(0, 300) : '';
-  return MODI_TAVOLO.includes(modo) ? { modo, campagna, primo: corpo.primo === true } : { status: 400, error: 'modo' };
+  // prova: un tavolo nostro o di un browser automatico, fuori dalle statistiche; visita: il primo tavolo di una visita
+  // contata dalla Sala (apps/hub/src/presenza.js)
+  return MODI_TAVOLO.includes(modo) ? { modo, campagna, primo: corpo.primo === true, ...(corpo.prova === true ? { prova: true } : {}), ...(corpo.visita === true ? { visita: true } : {}) } : { status: 400, error: 'modo' };
 }
 
 /**

@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 247 messaggi. L'ultimo è del 2026-12-30 14:27.
+> 248 messaggi. L'ultimo è del 2026-12-30 22:35.
 
 ## Da leggere subito
 
@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [Console in tempo reale, analisi degli abbandoni e console sul telefono](messaggi/2026-12/20261230-2235-console-tempo-reale-console-in-tempo-reale-analisi-degli-abb.md) · console-tempo-reale · 2026-12-30 22:35 · backend, frontend · in-corso
 
 ## Problemi aperti
 
@@ -114,6 +114,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Console in tempo reale, analisi degli abbandoni e console sul telefono](messaggi/2026-12/20261230-2235-console-tempo-reale-console-in-tempo-reale-analisi-degli-abb.md) · console-tempo-reale · 2026-12-30 22:35 · backend, frontend · in-corso
 - [Informativa e cookie policy in inglese pubblicate](messaggi/2026-12/20261230-1427-inglese-29-12-informativa-e-cookie-policy-in-inglese-p.md) · inglese-29-12 · 2026-12-30 14:27 · testi · completato
 - [Desco in inglese pubblicato](messaggi/2026-12/20261230-0632-inglese-29-12-desco-in-inglese-pubblicato.md) · inglese-29-12 · 2026-12-30 06:32 · testi · completato
 - [TV del 2021: Nomi, cose, città bloccava la pagina (corretto sul ramo)](messaggi/2026-12/20261229-1615-inglese-29-12-tv-del-2021-nomi-cose-citta-bloccava-la.md) · inglese-29-12 · 2026-12-29 16:15 · tv-app · completato
@@ -143,8 +144,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Voce narrante comune e ritmo della Tombola: pronti sul ramo, manca la registrazione](messaggi/2026-12/20261222-1949-voce-narrante-voce-narrante-comune-e-ritmo-della-tombo.md) · voce-narrante · 2026-12-22 19:49 · frontend · completato
 - [Desco si racconta da solo: Inizio, guida e anteprima nuovi, sul ramo](messaggi/2026-12/20261222-1940-creativo-22-12-desco-si-racconta-da-solo-inizio-guida-e.md) · creativo-22-12 · 2026-12-22 19:40 · frontend, ux-ui, testi · completato
 - [Voce narrante comune, ritmo e pausa della Tombola](messaggi/2026-12/20261222-1923-voce-narrante-voce-narrante-comune-ritmo-e-pausa-della.md) · voce-narrante · 2026-12-22 19:23 · gioco, frontend · completato
-- [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 247 messaggi
+- [2026-12](messaggi/2026-12/) · 248 messaggi

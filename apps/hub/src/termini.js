@@ -8,8 +8,8 @@
 // I numeri («4», «4.2») li mette la pagina (conto.js). Un punto è una frase, oppure { testo, voci } per un elenco a), b)…
 // `id` serve al codice: l'articolo «account» riceve la riga dei fornitori accesi (Google…). «{art:id}» diventa il numero.
 export const TERMINI = Object.freeze({
-  versione: '2026-12-23.2',
-  aggiornati: '23 dicembre 2026',
+  versione: '2026-12-30',
+  aggiornati: '30 dicembre 2026',
   breve: Object.freeze([
     'Per giocare non serve un account. Per crearne uno devi avere almeno 14 anni.',
     'Gioca pulito: niente imbrogli, niente offese e nessuna posta in denaro.',
@@ -103,7 +103,7 @@ export const TERMINI = Object.freeze({
         'se il tavolo ha un tempo per ogni mossa e il tempo finisce;',
         'nei giochi con il computer, se il tavolo non ha un tempo e chi deve giocare non fa niente per 3 minuti.',
       ] },
-      'Se chiudi la pagina per più di un minuto, lasci la partita.',
+      'Se chiudi la pagina, dopo un minuto il computer comincia a giocare al posto tuo. Se torni entro 5 minuti riprendi il posto, altrimenti lasci la partita. Nei giochi senza il computer, se ci sono altre persone al tavolo, la lasci dopo un minuto.',
       'Se pensi che una regola sia sbagliata, scrivici e la controlliamo sulle fonti. Il risultato di una partita finita resta com’è, tranne quando dobbiamo toglierlo per un imbroglio o per un errore di Desco.',
     ] },
     { id: 'descoin', titolo: 'Gettoni e Descoin', punti: [
@@ -125,7 +125,7 @@ export const TERMINI = Object.freeze({
     ] },
     { id: 'cambiamenti', titolo: 'Come cambia Desco', punti: [
       'Ci impegniamo a far funzionare bene Desco, ma non possiamo promettere che sia sempre raggiungibile. Il sito si può fermare per lavori o per un guasto, e una partita in corso può andare persa.',
-      'Un tavolo si cancella da solo quando nessuno è più collegato e da 6 ore nessuno fa niente.',
+      'Un tavolo si chiude e si cancella da solo quando nessuno è collegato da 5 minuti, oppure quando per almeno 10 minuti nessuno gioca e nessuno risponde all’avviso che compare sullo schermo. Se è collegata solo una TV, il tavolo può restare aperto fino a 30 minuti.',
       'Possiamo aggiungere, cambiare o togliere giochi e funzioni per migliorare il servizio, correggere errori, proteggere il sito o seguire la legge. Per te questi cambiamenti non hanno un costo.',
       'Se un cambiamento toglie qualcosa di importante a chi ha un account, lo diciamo prima, con un anticipo ragionevole. Se non ti va bene, puoi cancellare l’account.',
       'Se decidiamo di chiudere Desco, lo diciamo almeno 30 giorni prima, così hai il tempo di scaricare i tuoi dati. Il preavviso può essere più breve solo se ce lo impone la legge o per un motivo grave.',

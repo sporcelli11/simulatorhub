@@ -94,8 +94,9 @@ export async function createTableOnline(modo = 'amici'){
  *  a collegamento chiuso fa subito un tentativo, al più uno ogni spintaMs. */
 export const RIPRESA = Object.freeze({ primaMs: 400, massimoMs: 8000, aperturaMs: 10000, battitoMs: 5000, rispostaMs: 5000,
   ritornoMs: 3000, reteMs: 4000, mossaMs: 4000, ritardoMs: 2500, spintaMs: 1000, salutoMs: 3000 });
-/** I messaggi al tavolo che possono aspettare una lega (send): senza la finestra breve mossaMs. */
-export const LENTI = Object.freeze(new Set(['lega', 'via', 'ancora']));
+/** I messaggi al tavolo che possono aspettare una lega (send), o a cui il tavolo può non rispondere («qui»): senza la
+ *  finestra breve mossaMs. */
+export const LENTI = Object.freeze(new Set(['lega', 'via', 'ancora', 'qui']));
 export const attesaRipresa = (n) => Math.min(RIPRESA.massimoMs, RIPRESA.primaMs * 2 ** n);
 
 /** Le barre del collegamento (main.js, linkBar), una per stato di onLink: ognuna dice solo ciò che net.js sa.

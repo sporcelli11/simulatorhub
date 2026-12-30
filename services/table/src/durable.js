@@ -13,12 +13,13 @@
 // Ogni scrittura nello storage conta nel limite giornaliero di Cloudflare: il tavolo scrive solo ciò che è cambiato,
 // la sveglia è sempre nel futuro (prossimaSveglia, table.js) e, se suona troppo spesso senza che nessuno scriva,
 // smette di riprogrammarsi (SVEGLIA.maxPerFinestra, incidente del 15/12/2026).
-import { createTable, handle, stateFor, tick, presence, riprendiDaSola, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, liberaPosti, uscita, SVEGLIA, PENDING } from './table.js';
+import { createTable, handle, stateFor, tick, presence, riprendiDaSola, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, liberaPosti, uscita, segnaPresenti, avvisaFermi, SVEGLIA, PENDING } from './table.js';
 import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
 
 const PAUSA_SERVE = new Set(['gioco', 'via', 'ancora', 'sfida']);
 import { conta, campagnaDa, testoCampagna } from '../../api/src/statistiche.js';
+import { riassuntoSala, improntaSala, mandaAllaSala } from '../../sala/src/avviso.js';
 
 export const INTESTAZIONE_UTENTE = 'x-desco-utente';
 export const INTESTAZIONE_SESSIONE = 'x-desco-sessione';
@@ -26,8 +27,17 @@ export const INTESTAZIONE_PROPRIETARIO = 'x-desco-proprietario';
 export const INTESTAZIONE_SOLO = 'x-desco-solo';
 /** La campagna da cui è arrivata la pagina di chi apre il tavolo (statistiche, services/api/src/statistiche.js). */
 export const INTESTAZIONE_CAMPAGNA = 'x-desco-campagna';
+/** Il tavolo è una prova nostra o di un browser automatico: non entra nelle statistiche (services/sala/src/sala.js). */
+export const INTESTAZIONE_PROVA = 'x-desco-prova';
+/** Il primo tavolo di una visita contata dalla Sala (chi ha accettato le statistiche). */
+export const INTESTAZIONE_VISITA = 'x-desco-visita';
+/** Al più tanti avvisi alla Sala in dieci minuti: una connessione che cade di continuo non consuma il piano gratuito. */
+export const SALA_AVVISI = Object.freeze({ max: 60, ogniMs: 10 * 60_000 });
 /** Le intestazioni che mette solo il server: il Worker le toglie sempre dalla richiesta del browser. */
-export const INTESTAZIONI_DEL_SERVER = Object.freeze([INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA]);
+export const INTESTAZIONI_DEL_SERVER = Object.freeze([INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA, INTESTAZIONE_PROVA, INTESTAZIONE_VISITA]);
+
+/** Il tavolo dove nessuno gioca più si è chiuso da solo (table.js, chiusuraDi). */
+export const CHIUSO_FERMO = 'Abbiamo chiuso il tavolo perché nessuno stava più giocando.';
 
 /** Il tavolo appena nato con proprietario e «da solo» dalle intestazioni del Worker (G26). Un id storto non vale. */
 export const CHIUSO = 'Questo tavolo è stato chiuso. Aprine uno nuovo per giocare ancora.';
@@ -38,6 +48,8 @@ export function nascita(table, headers){
   if (headers?.get?.(INTESTAZIONE_SOLO) === '1') table.solo = true;
   const campagna = testoCampagna(campagnaDa(headers?.get?.(INTESTAZIONE_CAMPAGNA) || ''));
   if (campagna) table.campagna = campagna;
+  if (headers?.get?.(INTESTAZIONE_PROVA) === '1') table.prova = true;
+  if (headers?.get?.(INTESTAZIONE_VISITA) === '1') table.visita = true;
   return table;
 }
 
@@ -47,7 +59,7 @@ export function nascita(table, headers){
  *  dati.prima: la prima partita del primo tavolo aperto dalla pagina (campagna con p=1), una volta sola
  *  (table.primaContata, la segna osserva). */
 export function eventiStatistiche(prima, table, { tvs = 0 } = {}){
-  if (!prima || !table) return [];
+  if (!prima || !table || table.prova) return [];
   const umani = (table.members || []).filter((m) => !m.bot).length;
   const computer = (table.members || []).filter((m) => m.bot).length;
   const dati = { campagna: campagnaDa(table.campagna || ''), gioco: table.game || '', umani, computer,
@@ -92,8 +104,24 @@ export class Table {
   }
   /** Arriva qualcosa da un telefono o da una TV: la rete di sicurezza della sveglia riparte da zero. */
   attivo(){ this.allarmi = []; this.fermo = false; }
+  /** Chi c'è adesso (table.js, segnaPresenti): da qui il tavolo sa quando chiudersi. */
+  presenti(now = Date.now()){
+    const all = this.sockets();
+    segnaPresenti(this.table, { telefoni: all.filter((c) => c.att.role === 'p').length, tvs: all.filter((c) => c.att.role === 'tv').length, now });
+  }
+  /** Tutti gli schermi leggono perché il tavolo non c'è più, poi il tavolo si cancella. */
+  async chiudi(fine, msg){
+    for (const c of this.sockets()){
+      try { c.ws.send(JSON.stringify({ t: 'errore', code: 'chiuso', msg })); c.ws.serializeAttachment({ ...c.att, gone: true }); c.ws.close(4002, 'chiuso'); } catch { /* già chiuso */ }
+    }
+    this.salutaSala(fine);
+    await this.registra(fine);
+    await this.ctx.storage.deleteAll(); this.table = null; this.salvato = undefined; this.sveglia = undefined;
+  }
   async save(){
     this.osserva();
+    this.presenti();
+    const avviso = this.perLaSala();
     const ora = JSON.stringify(this.table);
     if (ora !== this.salvato){ await this.ctx.storage.put('table', this.table); this.salvato = ora; }
     const now = Date.now();
@@ -104,6 +132,7 @@ export class Table {
     }
     if (this.table.daScrivere?.length > 0 && (this.table.scriviDopo ?? 0) <= now) this.scriviPartite();
     this.registra();
+    if (avviso) this.avvisaSala(avviso);
   }
   /** Console (backoffice, fase 5): il riassunto del tavolo nel registro dei tavoli, solo quando cambia qualcosa che
    *  conta. Fuori dalla coda dei messaggi: il tavolo non aspetta il database e un errore non lo ferma. */
@@ -120,6 +149,31 @@ export class Table {
       }).catch(() => {});
       return fine ? p : undefined;
     } catch { return undefined; }
+  }
+  /** Il riassunto per la Sala, se è cambiato qualcosa che conta (l'impronta resta nel tavolo: chi si sveglia dal
+   *  riposo non lo rimanda uguale). Anche da fetch(), quando si collega o si scollega una TV. */
+  perLaSala(){
+    try {
+      if (!this.env?.SALA || !this.table) return null;
+      const r = riassuntoSala(this.table, this.sockets().map((c) => c.att)), k = improntaSala(r), now = Date.now();
+      if (k === this.table.sala) return null;
+      this.avvisi = (this.avvisi || []).filter((t) => now - t < SALA_AVVISI.ogniMs);
+      if (this.avvisi.length >= SALA_AVVISI.max) return null;
+      this.avvisi.push(now);
+      this.table.sala = k;
+      return r;
+    } catch { return null; }
+  }
+  /** Manda il riassunto senza aspettare: il tavolo va avanti anche se la Sala non risponde (si riprova alla prossima). */
+  avvisaSala(r){
+    const p = mandaAllaSala(this.env, r).catch(() => false).then((ok) => { if (!ok && this.table) this.table.sala = undefined; });
+    try { this.ctx.waitUntil?.(p); } catch { /* */ }
+    return p;
+  }
+  /** Il tavolo finisce: l'ultimo avviso, poi la Sala lo dimentica. */
+  salutaSala(fine){
+    try { if (this.env?.SALA && this.table) return this.avvisaSala(riassuntoSala(this.table, this.sockets().map((c) => c.att), fine)); } catch { /* */ }
+    return undefined;
   }
   /** Statistiche: partite cominciate e finite dall'ultimo salvataggio (mai un errore che ferma il tavolo). */
   osserva(){
@@ -193,11 +247,7 @@ export class Table {
     if (!(await this.load())) return json({ error: 'non-trovato' }, 404);
     // POST /chiudi: solo dal Worker (la console, services/api/src/admin/tavoli.js); nessuna rotta pubblica porta qui
     if (url.pathname.endsWith('/chiudi') && request.method === 'POST') return this.serial(async () => {
-      for (const c of this.sockets()){
-        try { c.ws.send(JSON.stringify({ t: 'errore', code: 'chiuso', msg: CHIUSO })); c.ws.serializeAttachment({ ...c.att, gone: true }); c.ws.close(4002, 'chiuso'); } catch { /* già chiuso */ }
-      }
-      await this.registra('chiuso');
-      await this.ctx.storage.deleteAll(); this.table = null; this.salvato = undefined; this.sveglia = undefined;
+      await this.chiudi('chiuso', CHIUSO);
       return json({ chiuso: true });
     });
     // POST /api/tavoli/CODICE/uscita: la pagina si chiude, o la persona è uscita dall'account (table.js, uscita)
@@ -234,6 +284,8 @@ export class Table {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ role, ...(schermo ? { schermo } : {}), ...(ID_UTENTE.test(utente || '') && IMPRONTA.test(sessione || '') ? { utente, sessione } : {}) });
     this.broadcast();   // i telefoni sanno subito che la TV c'è (table.tv) e chi sta entrando (table.entrando)
+    const avviso = role === 'tv' ? this.perLaSala() : null;   // i telefoni si contano al saluto, quando hanno un posto
+    if (avviso) this.avvisaSala(avviso);
     return new Response(null, { status: 101, webSocket: client });
   }
   async webSocketMessage(ws, message){
@@ -273,7 +325,8 @@ export class Table {
       this.sveglia = undefined;                      // la sveglia è suonata: non ce n'è più una in programma
       if (!(await this.load())){ await this.ctx.storage.deleteAlarm(); return; }
       const now = Date.now();
-      if (isExpired(this.table, now, this.sockets().length) && !this.table.daScrivere?.length){ await this.registra('scaduto'); await this.ctx.storage.deleteAll(); this.table = null; this.salvato = undefined; return; }
+      this.presenti(now);
+      if (isExpired(this.table, now, this.sockets().length) && !this.table.daScrivere?.length) return this.chiudi('scaduto', CHIUSO_FERMO);
       // rete di sicurezza: troppe sveglie in poco tempo senza messaggi dai collegamenti → il tavolo si ferma
       this.allarmi = this.allarmi.filter((t) => now - t < SVEGLIA.finestraMs);
       this.allarmi.push(now);
@@ -286,8 +339,9 @@ export class Table {
       const moved = presence(this.table, this.online(), now);
       const via = liberaPosti(this.table, { games: GAMES, online: this.online(), now });   // chi ha chiuso la pagina e non è tornato
       if (via){ this.scollega(via); presence(this.table, this.online(), now); }
+      const avviso = avvisaFermi(this.table, now);
       await this.save();
-      if (changed || moved || via) this.broadcast();
+      if (changed || moved || via || avviso) this.broadcast();
       await this.leghePoi();
     });
   }

@@ -33,10 +33,10 @@ Controllato il 19/12/2026 con gli strumenti di Iubenda sul sito «desco.games» 
 
 ## 2. Il testo
 
-Generato da `TERMINI` (versione 2026-12-23.2). Con Google o un altro servizio acceso, in fondo all'articolo 4 la pagina
+Generato da `TERMINI` (versione 2026-12-30). Con Google o un altro servizio acceso, in fondo all'articolo 4 la pagina
 aggiunge «Se entri con Google, valgono anche le loro condizioni.».
 
-**Termini e condizioni** · aggiornati il 23 dicembre 2026
+**Termini e condizioni** · aggiornati il 30 dicembre 2026
 
 **In breve**
 
@@ -175,7 +175,7 @@ Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.
 - b) se il tavolo ha un tempo per ogni mossa e il tempo finisce;
 - c) nei giochi con il computer, se il tavolo non ha un tempo e chi deve giocare non fa niente per 3 minuti.
 
-**10.5** Se chiudi la pagina per più di un minuto, lasci la partita.
+**10.5** Se chiudi la pagina, dopo un minuto il computer comincia a giocare al posto tuo. Se torni entro 5 minuti riprendi il posto, altrimenti lasci la partita. Nei giochi senza il computer, se ci sono altre persone al tavolo, la lasci dopo un minuto.
 
 **10.6** Se pensi che una regola sia sbagliata, scrivici e la controlliamo sulle fonti. Il risultato di una partita finita resta com’è, tranne quando dobbiamo toglierlo per un imbroglio o per un errore di Desco.
 
@@ -211,7 +211,7 @@ Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.
 
 **14.1** Ci impegniamo a far funzionare bene Desco, ma non possiamo promettere che sia sempre raggiungibile. Il sito si può fermare per lavori o per un guasto, e una partita in corso può andare persa.
 
-**14.2** Un tavolo si cancella da solo quando nessuno è più collegato e da 6 ore nessuno fa niente.
+**14.2** Un tavolo si chiude e si cancella da solo quando nessuno è collegato da 5 minuti, oppure quando per almeno 10 minuti nessuno gioca e nessuno risponde all’avviso che compare sullo schermo. Se è collegata solo una TV, il tavolo può restare aperto fino a 30 minuti.
 
 **14.3** Possiamo aggiungere, cambiare o togliere giochi e funzioni per migliorare il servizio, correggere errori, proteggere il sito o seguire la legge. Per te questi cambiamenti non hanno un costo.
 
@@ -302,7 +302,7 @@ Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.
    usato solo da `services/table/src/table.js`), poteri del capotavola (`rinomina`, `togli`, reazioni spente:
    `services/table/src/table.js` righe 687-711), segnalazioni per email decise da una persona (DSA art. 14 e 16).
 5. **Fatti del codice usati nel testo**: un minuto prima che il computer prenda il posto (`sostitutoMs: 60 * 1000`,
-   `services/table/src/table.js` riga 87); tavolo cancellato 6 ore dopo l'ultimo collegamento (informativa di oggi,
+   `services/table/src/table.js` riga 87); tavolo cancellato dopo 5 minuti senza nessuno collegato o quando nessuno gioca (`chiusuraDi`,
    `conto.js`); cancellazione dell'account con la password e partite che restano senza nome
    (`services/api/src/rotte-io.js` righe 151-170); account mai confermato cancellato dopo 7 giorni
    (`services/db/src/pulizia.js` righe 8-31); età minima 14 dalla data di nascita (`packages/giocatore/src/anagrafica.js`,
@@ -444,3 +444,6 @@ diciamo prima, con un anticipo ragionevole» e l'account si può sempre cancella
 
 - Le promesse che dipendono da una persona: rispondere a ogni segnalazione, dire il motivo, riguardare le decisioni.
 - La pagina è provata in Chromium (telefono 390 e 320 px, computer), non su un iPhone né su una TV vera.
+- **Versione `2026-12-30`** (richiesta di Sergio del 30/12, da pubblicare con il suo sì): 10.5 (5 minuti per riprendere il
+  posto, dopo un minuto gioca il computer) e 14.2 (i tavoli dove nessuno gioca più si chiudono). Chi ha un account la
+  riaccetta.

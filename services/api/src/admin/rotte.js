@@ -16,6 +16,7 @@ import { valute } from './valute.js';
 import { elencoOpinioni, cancellaOpinione } from './opinioni.js';
 import { elencoMedia, caricaMedia, cambiaMedia, cancellaMedia, NUOVA_IMMAGINE, CAMBIO_IMMAGINE } from './media.js';
 import { impostazioni, cambiaImpostazione, CAMBIO_IMPOSTAZIONE } from './impostazioni.js';
+import { adesso, analisi } from './adesso.js';
 import { elencoTavoli, chiudiTavolo, elencoPartite } from './tavoli.js';
 import { elencoUtenti, schedaUtente, datiUtente, sospendi, riattiva, esciOvunque, cancellaDallaConsole, SOSPENDI, CANCELLA } from './utenti.js';
 
@@ -319,6 +320,8 @@ export const ROTTE_ADMIN = Object.freeze([
   { metodo: 'POST', percorso: '/api/admin/utenti/:id/sospendi', ...adm, corpo: SOSPENDI, gestore: sospendi },
   { metodo: 'POST', percorso: '/api/admin/utenti/:id/riattiva', ...adm, gestore: riattiva },
   { metodo: 'POST', percorso: '/api/admin/utenti/:id/esci', ...adm, gestore: esciOvunque },
+  { metodo: 'GET', percorso: '/api/admin/adesso', ...adm, gestore: adesso },
+  { metodo: 'GET', percorso: '/api/admin/analisi', ...adm, gestore: analisi },
   { metodo: 'GET', percorso: '/api/admin/tavoli', ...adm, gestore: elencoTavoli },
   { metodo: 'POST', percorso: '/api/admin/tavoli/:codice/chiudi', ...adm, gestore: chiudiTavolo },
   { metodo: 'GET', percorso: '/api/admin/partite', ...adm, gestore: elencoPartite },

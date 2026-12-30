@@ -22,6 +22,7 @@
 01-inizio-e-menu#b44892b7,Inizio e menu,nome,Tu,,
 01-inizio-e-menu#84d147a5,Inizio e menu,frase,Non puoi farlo in questo momento.,,compare 2 volte
 01-inizio-e-menu#01565d0d,Inizio e menu,frase,A questo tavolo si gioca da soli contro il computer.,,
+01-inizio-e-menu#9304124c,Inizio e menu,frase,Un tavolo si chiude dopo 5 minuti se nessuno è collegato.,,
 01-inizio-e-menu#4a0065e3,Inizio e menu,frase,Collegamento…,,
 01-inizio-e-menu#e0280393,Inizio e menu,titolo,Tavolo da soli,,titolo: al massimo 3 parole
 01-inizio-e-menu#2750c7a5,Inizio e menu,etichetta,Torna all’inizio,,
@@ -354,7 +355,7 @@
 02-tavolo-prima-del-via#ba9f2feb,Tavolo prima del via · telefono,etichetta,{1} su {2} posti,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = ms.length · {2} = posti"
 02-tavolo-prima-del-via#979e1d81,Tavolo prima del via · telefono,etichetta,Sarai il capotavola,,
 02-tavolo-prima-del-via#4e10d5ff,Tavolo prima del via · telefono,frase,Le tue carte le vedi solo tu.,,
-02-tavolo-prima-del-via#2750c7a5,Tavolo prima del via · telefono,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle | compare 4 volte"
+02-tavolo-prima-del-via#2750c7a5,Tavolo prima del via · telefono,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle | compare 5 volte"
 02-tavolo-prima-del-via#32febe06,Tavolo prima del via · telefono,titolo,Come ti chiami?,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#7a71cf5c,Tavolo prima del via · telefono,etichetta,Siediti,,
 02-tavolo-prima-del-via#37b776f4,Tavolo prima del via · telefono,etichetta,Al tavolo,,
@@ -372,6 +373,7 @@
 02-tavolo-prima-del-via#d05716a4,Tavolo prima del via · telefono,etichetta,Aspetta qui,,
 02-tavolo-prima-del-via#096b42df,Tavolo prima del via · telefono,voce per lettore di schermo,Regole di {1},,"Lascia {1}: il programma ci mette un valore. {1} = g.name | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#16b81f68,Tavolo prima del via · telefono,frase,Entrerai alla prossima partita.,,
+02-tavolo-prima-del-via#020da6bc,Tavolo prima del via · telefono,titolo,Il tavolo è chiuso,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#c7b99592,Tavolo prima del via · telefono,titolo,Tavolo non trovato,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#e4396044,Tavolo prima del via · telefono,frase,Non c’è nessun tavolo con il codice {1}.,,"Lascia {1}: il programma ci mette un valore. {1} = dato({ valore: code, voce: [...String(code)].join(' '), classe: 'dato…"
 02-tavolo-prima-del-via#a75c5025,Tavolo prima del via · telefono,etichetta,Riscrivi il codice,,
@@ -1067,7 +1069,7 @@
 07-account#7f0fae09,Account,frase,"Per giocare scegli un nome e un animale. Restano salvati sul tuo telefono, insieme al mazzo che preferisci e ai tuoi progressi.",,
 07-account#b8b6253b,Account,frase,"Quando ti siedi a un tavolo, il nome e l’animale arrivano al tavolo e li vedono gli altri giocatori.",,
 07-account#9f41544e,Account,frase,"Il tavolo riconosce il tuo telefono da un codice a caso, che nasce sul telefono. Ne tiene solo un’impronta, per ridarti il posto se esci e rientri.",,
-07-account#d67efc9b,Account,frase,"Il tavolo si cancella dal server, con tutto quello che contiene, quando nessuno è più collegato e da 6 ore nessuno fa niente.",,
+07-account#d7f249cc,Account,frase,"Il tavolo si cancella dal server, con tutto quello che contiene, quando nessuno è collegato da 5 minuti o quando nessuno gioca più. Se resta accesa solo la TV, si cancella dopo 30 minuti.",,
 07-account#e17a4f99,Account,frase,"Se entri in una lega tra amici, la lega tiene il tuo nome, i tuoi punti e la stessa impronta, e gli altri della lega vedono nome e punti. La lega si cancella al più tardi 30 giorni dopo la fine. Una lega sempre aperta si cancella dopo 90 giorni senza partite.",,
 07-account#a0e89931,Account,frase,"Desco è ospitato da Cloudflare, che vede il tuo indirizzo IP per farti arrivare le pagine e per difendere il sito dagli abusi. Desco non tiene un registro delle richieste con il tuo indirizzo IP. I server di Cloudflare possono trovarsi anche fuori dall’Unione europea.",,
 07-account#aee16a3d,Account,frase,"Per capire quante persone arrivano e quante partite si giocano, Desco tiene dei conteggi: le visite, il social o l’invito da cui arrivano, i tavoli aperti, le partite cominciate e finite, con il gioco e quanti giocano. Sono solo numeri totali, senza il tuo nome, senza il tuo indirizzo IP e senza un codice che ti riconosce, e per farli non si salva niente sul telefono. La visita e il link da cui arrivi si contano solo se accetti nel riquadro «Cookie e statistiche». Restano 3 mesi su Cloudflare.",,
@@ -1296,6 +1298,10 @@
 09-altre-schermate#c5a5648b,Altro · abbina,etichetta,Hai il codice del tavolo?,,
 09-altre-schermate#e98328b8,Altro · abbina,voce per lettore di schermo,"Codice del tavolo, cinque lettere",,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#d74a4f34,Altro · abbina,etichetta,Entra,,
+09-altre-schermate#fc9366fb,Altro · ancora-qui,domanda,C’è ancora qualcuno?,,
+09-altre-schermate#c1914bf6,Altro · ancora-qui,frase,"Se nessuno gioca, il tavolo si chiude tra",,
+09-altre-schermate#3455f1c4,Altro · ancora-qui,frase,Il tavolo si chiude tra,,
+09-altre-schermate#08ccecb3,Altro · ancora-qui,pulsante,Continua,,pulsante: al massimo 2 parole
 09-altre-schermate#a91fc0cd,Altro · annuncio,etichetta,Gioca a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(g.name)
 09-altre-schermate#e600e419,Altro · annuncio,voce per lettore di schermo,Annuncio,,"si sente, non si vede: parole intere, niente sigle"
 09-altre-schermate#d99cfaee,Altro · catalogo-vivo,frase,Desco è in manutenzione: potrai aprire un nuovo tavolo tra poco. Chi sta giocando può continuare.,,
@@ -1521,7 +1527,7 @@
 09-altre-schermate#b7584daa,Altro · sulla-tv,frase,Usa questo schermo come TV,,
 09-altre-schermate#99ebdeb5,Altro · sulla-tv,etichetta,In tre passi,,
 09-altre-schermate#52d6dc1f,Altro · sulla-tv,frase,"Il tavolo sulla TV, le carte sul telefono. Ti spieghiamo come.",,
-09-altre-schermate#8961ce19,Altro · termini,etichetta,23 dicembre 2026,,
+09-altre-schermate#c148b6e3,Altro · termini,etichetta,30 dicembre 2026,,
 09-altre-schermate#ce67b605,Altro · termini,frase,Per giocare non serve un account. Per crearne uno devi avere almeno 14 anni.,,
 09-altre-schermate#b0846e87,Altro · termini,frase,"Gioca pulito: niente imbrogli, niente offese e nessuna posta in denaro.",,
 09-altre-schermate#4575e2f7,Altro · termini,frase,I gettoni e i Descoin servono solo dentro Desco. Non sono denaro.,,
@@ -1597,7 +1603,7 @@
 09-altre-schermate#68a66980,Altro · termini,frase,"se il capotavola ha scelto questa opzione e la persona resta scollegata per più di un minuto: il posto resta suo e quando torna riprende a giocare;",,
 09-altre-schermate#e184c4fc,Altro · termini,frase,"se il tavolo ha un tempo per ogni mossa e il tempo finisce;",,
 09-altre-schermate#747780be,Altro · termini,frase,"nei giochi con il computer, se il tavolo non ha un tempo e chi deve giocare non fa niente per 3 minuti.",,
-09-altre-schermate#a81a7a98,Altro · termini,frase,"Se chiudi la pagina per più di un minuto, lasci la partita.",,
+09-altre-schermate#07c83b5e,Altro · termini,frase,"Se chiudi la pagina, dopo un minuto il computer comincia a giocare al posto tuo. Se torni entro 5 minuti riprendi il posto, altrimenti lasci la partita. Nei giochi senza il computer, se ci sono altre persone al tavolo, la lasci dopo un minuto.",,
 09-altre-schermate#90c3ddcc,Altro · termini,frase,"Se pensi che una regola sia sbagliata, scrivici e la controlliamo sulle fonti. Il risultato di una partita finita resta com’è, tranne quando dobbiamo toglierlo per un imbroglio o per un errore di Desco.",,
 09-altre-schermate#5ab43760,Altro · termini,titolo,Gettoni e Descoin,,titolo: al massimo 3 parole
 09-altre-schermate#aa05a8ed,Altro · termini,frase,In alcuni giochi la tradizione vuole una posta. Su Desco al suo posto ci sono i gettoni: li dà il tavolo all’inizio e finiscono con la partita.,,
@@ -1615,7 +1621,7 @@
 09-altre-schermate#935d6fbc,Altro · termini,frase,"Non gestiamo questi servizi. Se uno smette di funzionare, proviamo a darti un altro modo per giocare: per esempio puoi aprire desco.games nel browser della TV.",,
 09-altre-schermate#cce1db33,Altro · termini,titolo,Come cambia Desco,,titolo: al massimo 3 parole
 09-altre-schermate#c38370f8,Altro · termini,frase,"Ci impegniamo a far funzionare bene Desco, ma non possiamo promettere che sia sempre raggiungibile. Il sito si può fermare per lavori o per un guasto, e una partita in corso può andare persa.",,
-09-altre-schermate#5c883055,Altro · termini,frase,Un tavolo si cancella da solo quando nessuno è più collegato e da 6 ore nessuno fa niente.,,
+09-altre-schermate#fdf1b9f1,Altro · termini,frase,"Un tavolo si chiude e si cancella da solo quando nessuno è collegato da 5 minuti, oppure quando per almeno 10 minuti nessuno gioca e nessuno risponde all’avviso che compare sullo schermo. Se è collegata solo una TV, il tavolo può restare aperto fino a 30 minuti.",,
 09-altre-schermate#2a57f208,Altro · termini,frase,"Possiamo aggiungere, cambiare o togliere giochi e funzioni per migliorare il servizio, correggere errori, proteggere il sito o seguire la legge. Per te questi cambiamenti non hanno un costo.",,
 09-altre-schermate#7f0989dc,Altro · termini,frase,"Se un cambiamento toglie qualcosa di importante a chi ha un account, lo diciamo prima, con un anticipo ragionevole. Se non ti va bene, puoi cancellare l’account.",,
 09-altre-schermate#49fa1eb6,Altro · termini,frase,"Se decidiamo di chiudere Desco, lo diciamo almeno 30 giorni prima, così hai il tempo di scaricare i tuoi dati. Il preavviso può essere più breve solo se ce lo impone la legge o per un motivo grave.",,
@@ -7789,6 +7795,7 @@
 51-app-tv-samsung#e1174758,App per la TV Samsung,etichetta,Desco TV,,
 51-app-tv-samsung#fb54dfec,App per la TV Samsung,titolo,Desco,,titolo: al massimo 3 parole | compare 3 volte
 51-app-tv-samsung#de774a8b,App per la TV Samsung,frase,Sul telefono tocca «Collega la TV» e scegli questa TV.,,
+90-errori-del-tavolo#1a75e723,Tavolo (server) · errori e nomi,frase,Abbiamo chiuso il tavolo perché nessuno stava più giocando.,,
 90-errori-del-tavolo#5ade8283,Tavolo (server) · errori e nomi,frase,Questo tavolo è stato chiuso. Aprine uno nuovo per giocare ancora.,,
 90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 3 volte
 90-errori-del-tavolo#34bc51ea,Tavolo (server) · errori e nomi,nome del computer,Nonna Ada,,nome di un giocatore finto

@@ -342,3 +342,13 @@ body[data-pagina="telefono"] .toast { top: calc(4rem + env(safe-area-inset-top))
 #app, #semi-statici { visibility: visible; }
 #aggiorna { display: none; }
 html.aggiorna #aggiorna { display: block; }
+
+/* «C’è ancora qualcuno?» (ancora-qui.js): il tavolo dove nessuno gioca si chiude tra poco. In alto, così la mano resta
+   libera; sopra a tutto tranne i fogli aperti. Sulla TV cresce con la radice e non ha il pulsante. */
+.ancora-qui { position: fixed; top: calc(var(--sp-3) + env(safe-area-inset-top)); left: var(--sp-3); right: var(--sp-3); z-index: var(--z-toast); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+  max-width: 28rem; margin: 0 auto; padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5); border-radius: var(--r-2); background: var(--oro-400); color: var(--inchiostro-900); box-shadow: var(--ombra-3); }
+.ancora-qui p { margin: 0; min-width: 0; }
+.ancora-qui b { display: block; font: var(--peso-titolo) var(--fs-4)/1.15 var(--font-titoli); }
+.ancora-qui .ancora-tempo { font-weight: var(--peso-forte); font-variant-numeric: tabular-nums; }
+.ancora-qui .bt { flex: none; width: auto; margin: 0; background: var(--inchiostro-900); color: var(--crema-50); }
+html[data-schermo="tv"] .ancora-qui { top: 4vh; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 90vw; padding: 1rem 2rem; text-align: center; }

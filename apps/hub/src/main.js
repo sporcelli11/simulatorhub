@@ -115,6 +115,7 @@ import { apriMenuTavolo, apriFoglioVoce, aggiornaMenuTavolo, apriRegole, chiediC
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
 import { memo, ricordo, seated, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, ultimoTavolo, tavoliVivi, segnaChiusi, scordaChiusi, setConferma, suoni, setSuoni, setVoceQui, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
+import { creaAncoraQui } from './ancora-qui.js';
 import { creaGuardia, daGuardare } from './guardia.js';   // seduto in partita ma su un'altra schermata: «Tocca a te, torna al tavolo»
 import { suona } from './suoni.js';
 import { vocePerStato, vocePerScene, azzeraVoce, provaVoceQui, cambiaAudio, cambiaPasso, ridaiAudio } from './voce-tavolo.js';
@@ -129,10 +130,14 @@ const UI = { briscola: briscolaUI, tombola: tombolaUI, cavadduzzu: cavadduzzuUI,
 installaInfo();
 const guardia = creaGuardia({
   connetti: ({ code, onState, onLink }) => connectTable({ games: GAMES, code, role: 'p', name: savedName(), onError: () => {}, onLink,
-    onState: (st) => { if (st.me) ricordaTavolo(code, st.table.game); onState(st); } }),
+    onState: (st) => { if (st.me) ricordaTavolo(code, st.table.game, Date.now(), comeResta(st)); onState(st); } }),
   tocca: (st) => /class="momento tocca/.test(UI[st.table.game]?.hand?.(st, null) || ''),
   silenzioso,
+  suStato: (st) => ancoraQui.stato(st),
 });
+/** «C’è ancora qualcuno?» (ancora-qui.js), al tavolo e nelle altre schermate di chi è seduto in partita. */
+const ancoraQui = creaAncoraQui({ manda: (m) => (conn ? conn.send(m) : guardia.manda(m)), vibra: () => { if (!silenzioso()) navigator.vibrate?.([80, 60, 80]); } });
+addEventListener('pointerdown', () => { if (route().page === 'telefono' && shown?.me && !route().prova && !route().casa) ancoraQui.tocco(); }, { passive: true, capture: true });
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 // la stagione delle feste: le decorazioni (bordo, stellina, nastrino) e i giochi di Natale per primi (menu.js)
@@ -418,6 +423,7 @@ setInterval(() => {
 function follow(st){
   if (route().page === 'tv' && seguiCapotavola(st, { trasmessa: isReceiver })) return;   // la TV parla la lingua del capotavola
   segnaTempo(st);
+  ancoraQui.stato(st, { tv: route().page === 'tv' });
   segnaArrivo(st);   // il tempo di un gioco tenuto dal tavolo (orologio-tavolo.js)
   segnaLasciato(st);
   const r = route();
@@ -444,7 +450,8 @@ function follow(st){
   if (helloKey == null) helloKey = fase;
   else if (!st.me && st.table.phase !== 'partita' && savedName() && !leaving && helloKey !== fase){ helloKey = fase; conn.hello(savedName()); }
   if (st.me && !r.prova){
-    ricordaTavolo(r.code, st.table.game);
+    ricordaTavolo(r.code, st.table.game, Date.now(), comeResta(st));
+    liberaAltri(r.code);
     // ricordo della prima partita (04 §5.2: O1, O3): oggi nessun aiuto lo legge (01-voce-degli-utenti.md P15)
     if (st.table.phase === 'fine' && lastPhase === 'partita' && st.me.seat != null){
       ricordo.set('desco.intro', '1');
@@ -548,6 +555,7 @@ function enter(r){
   nomeRifiutato = false;
   gesti.azzera();
   conn?.close(); conn = null; shown = null; coda.svuota(); sel = null; link = 'ok'; lastError = '';
+  ancoraQui.togli(); tavoloChiuso = '';
   if (seduto) guardia.apri(seduto); else if (r.page !== 'menu') guardia.chiudi();
   applicaTovaglia(null);
   helloKey = null; lastPhase = null; scambio = null; riprendo = null; chiesta = null;
@@ -604,6 +612,8 @@ function enter(r){
     onState: follow,
     onAltro: tvCollegata,
     onError: (e) => {
+      // il tavolo si è chiuso (nessuno giocava più, o dalla console): la pagina dice perché, senza aspettare il 404
+      if (e.code === 'chiuso'){ conn?.close(); return tavoloFinito(r.code, e.msg); }
       // chi arriva tardi riceve «la partita è già iniziata»: la pagina lo dice già, niente avviso
       if (e.code === 'iniziata' && !shown?.me) return;
       // G26: un tavolo da soli non fa sedere nessun altro: una pagina che lo dice (renderPhone)
@@ -619,9 +629,17 @@ function enter(r){
     },
     // 'assente' arriva solo dopo un 404 vero del tavolo (net.js); gli altri stati senza collegamento hanno una barra
     // (e il titolo torna «Desco»: niente «Tocca a te» per un tavolo che non c'è più)
-    onLink: (s) => { link = s; if (s === 'assente'){ dimenticaTavolo(r.code); turno.azzera(); } render(); },
+    onLink: (s) => { link = s; if (s === 'assente') return tavoloFinito(r.code, shown || seated(r.code) ? CHIUSO_SENZA_NESSUNO : ''); render(); },
   });
   if (r.page === 'telefono'){ prepareCast(r.code); if (!r.casa) contoPronto(); }   // chi è entrato: la conferma prima di chiudere la pagina
+  render();
+}
+/** Il tavolo non c'è più. perche: la frase da leggere; vuota se questo telefono non ci si era mai seduto (codice sbagliato). */
+const CHIUSO_SENZA_NESSUNO = 'Un tavolo si chiude dopo 5 minuti se nessuno è collegato.';
+let tavoloChiuso = '';
+function tavoloFinito(code, perche){
+  link = 'assente'; tavoloChiuso = perche || '';
+  dimenticaTavolo(code); forgetSeat(code); turno.azzera(); ancoraQui.togli();
   render();
 }
 /** La barra del collegamento: senza rete, tavolo che non risponde, tavolo già su 4 TV o pieno (net.js, AVVISI_RETE). */
@@ -645,7 +663,7 @@ function disegna(){
   const r = route();
   if (r.page === 'menu') return;
   if (r.page === 'abbina') return paint('abbina', abbinaHTML());
-  if (link === 'assente') return paint('assente', goneHTML(r.code, { tv: r.page === 'tv' }));
+  if (link === 'assente') return paint('assente', goneHTML(r.code, { tv: r.page === 'tv', chiuso: tavoloChiuso }));
   if (!shown) return paint('attesa', `<div class="centro su-tavolo">${linkBar()}<p class="marchio">Desco</p><p>Collegamento…</p></div>`);
   if (r.page === 'tv'){
     const { key, html, moving } = tvScreen(r, shown, UI[shown.table.game], { bars: linkBar(), esito: esitoLegaHTML(shown, { tv: true }) });
@@ -775,6 +793,19 @@ function specchio(code){
 // ---------- uscire dall'account, chiudere la pagina (Sergio, 23/12/2026) ----------
 /** I tavoli in cui questo telefono ha ancora un posto: quello aperto, quello guardato, quelli di «Torna al tavolo». */
 const mieiTavoli = () => tavoliVivi().map((t) => t.codice).filter(seated);
+/** Al tavolo non c'è un'altra persona. */
+const daSolo = (st) => st.table.members.filter((m) => !m.bot).length <= 1;
+const comeResta = (st) => ({ solo: daSolo(st), tiene: daSolo(st) || (st.table.phase === 'partita' && !!GAMES[st.table.game]?.bot) });
+/** Seduto a un tavolo, questo telefono libera quelli dove era da solo: non ci tornerà e nessuno lo aspetta (Sergio,
+ *  30/12/2026). Dove ci sono altre persone il posto resta, come prima. */
+function liberaAltri(code){
+  if (code === CODICE_CASA) return;
+  for (const t of tavoliVivi()){
+    if (t.codice === code || !t.solo || t.codice === CODICE_CASA || !seated(t.codice)) continue;
+    diUscita(t.codice); forgetSeat(t.codice); dimenticaTavolo(t.codice);
+    memo.set(`desco.modo.${t.codice}`, null); memo.set(`desco.contro.${t.codice}`, null);
+  }
+}
 /** Le conseguenze per la partita di chi lascia (le stesse di «Lascia la partita»). */
 const continuaSenza = (st) => !!GAMES[st.table.game]?.bot && st.table.members.some((m) => m.id !== st.me.id && m.seat != null && !m.bot);
 /** «Esci dall'account» con un tavolo aperto: che cosa succede al tavolo. null se non ce n'è. */
@@ -801,7 +832,7 @@ const sedutoOra = () => { const r = route(); return !!guardia.codice() || (r.pag
 // può cambiare; Safari su iPhone non lo mostra mai, Chrome su Android non lo mostra a chi toglie la scheda.
 let inCambioLingua = false;   // cambiare lingua ricarica la pagina, ma nessuno se ne va
 addEventListener('beforeunload', (e) => { if (inCambioLingua || !sedutoOra() || typeof contoIo() !== 'object') return; e.preventDefault(); e.returnValue = true; });
-// La pagina se ne va: ogni tavolo lo sa e, se non torna entro un minuto, libera il posto (una ricarica torna subito).
+// La pagina se ne va: ogni tavolo lo sa e, se non torna in tempo, libera il posto (table.js, partenze; una ricarica torna subito).
 addEventListener('pagehide', () => { for (const code of mieiTavoli()) if (code !== CODICE_CASA) diUscita(code, 'chiusa'); segnaChiusi(); });
 /** Di nuovo su una pagina che non è il tavolo entro il minuto (ricaricata, riaperta, ripresa dalla cache del browser):
  *  la guardia si ricollega e il posto resta. */

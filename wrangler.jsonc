@@ -2,7 +2,8 @@
 // stanze della segnalazione e dell'archivio sportivo (Durable Object «Room», uno per stanza, con storage SQLite), i
 // tavoli di gioco («Table», uno per tavolo), le leghe tra amici («Lega», una per lega,
 // docs/gaming-hub/leghe/01-progetto.md), i codici di abbinamento della TV («Schermo», uno per codice, G26:
-// docs/piattaforma/10-account-e-tavoli.md §5) e l'API della piattaforma (/api/, services/api).
+// docs/piattaforma/10-account-e-tavoli.md §5), i conti in tempo reale per la console («Sala», una sola:
+// docs/backoffice/12-tempo-reale.md) e l'API della piattaforma (/api/, services/api).
 // Comando di build: npm ci && npm run build · comando di deploy: npx wrangler deploy
 //
 // Ambienti (docs/piattaforma/06-ambienti-e-rilascio.md):
@@ -13,7 +14,7 @@
 // - env.sviluppo = SOLO per `wrangler dev --env sviluppo` sul proprio computer (Hyperdrive verso il Postgres locale):
 //   non si pubblica (l'id di Hyperdrive è finto apposta).
 // I binding (durable_objects, hyperdrive, ratelimits) e le variabili (vars) NON si ereditano: ogni ambiente li ripete
-// (ROOMS, TABLES, LEGHE e SCHERMI: test/api/ambienti.test.mjs). Le migrazioni (v1-v4) invece si ereditano dal livello
+// (ROOMS, TABLES, LEGHE, SCHERMI e SALA: test/api/ambienti.test.mjs). Le migrazioni (v1-v5) invece si ereditano dal livello
 // principale.
 // TAVOLI_APERTURA (G26): «liberi» o «account»; se manca vale «account» con ACCOUNTS=accesi e «liberi» altrimenti, quindi
 // oggi, con gli account spenti, i tavoli si aprono come prima senza scriverla (06-ambienti-e-rilascio.md §3).
@@ -31,9 +32,9 @@
     "binding": "ASSETS"
   },
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }, { "name": "SALA", "class_name": "Sala" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }, { "tag": "v3", "new_sqlite_classes": ["Lega"] }, { "tag": "v4", "new_sqlite_classes": ["Schermo"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Table"] }, { "tag": "v3", "new_sqlite_classes": ["Lega"] }, { "tag": "v4", "new_sqlite_classes": ["Schermo"] }, { "tag": "v5", "new_sqlite_classes": ["Sala"] }],
   // Workers Logs (7 giorni): solo le righe scritte dal codice, che non hanno dati personali. Il registro di ogni chiamata
   // («invocation log», con IP, città e user agent) è spento perché i dati non vadano negli USA (G28, 19/12/2026); i valori
   // nella parte «?…» degli indirizzi non si registrano (redact_query_string)
@@ -72,7 +73,7 @@
   "previews": {
     "vars": { "APP_ENV": "staging", "ACCOUNTS": "spenti" },
     "durable_objects": {
-      "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
+      "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }, { "name": "SALA", "class_name": "Sala" }]
     }
   },
 
@@ -85,7 +86,7 @@
         "AUTH_URL": "https://simulatorhub-staging.s-porcelli.workers.dev", "TURNSTILE_SITE_KEY": "0x4AAAAAAG2e882txF3VB4M4",
         "EMAIL_PROVIDER": "cloudflare", "EMAIL_FROM": "Desco <noreply@desco.games>" },
       "durable_objects": {
-        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
+        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }, { "name": "SALA", "class_name": "Sala" }]
       },
       // limiti di frequenza (binding «Rate Limiting» dei Workers; namespace_id: numero scelto da noi, unico nell'account)
       "ratelimits": [
@@ -105,7 +106,7 @@
     "sviluppo": {
       "vars": { "APP_ENV": "sviluppo", "ACCOUNTS": "spenti" },
       "durable_objects": {
-        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }]
+        "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "TABLES", "class_name": "Table" }, { "name": "LEGHE", "class_name": "Lega" }, { "name": "SCHERMI", "class_name": "Schermo" }, { "name": "SALA", "class_name": "Sala" }]
       },
       "ratelimits": [
         { "name": "RL_SENSIBILE", "namespace_id": "4901", "simple": { "limit": 10, "period": 60 } },

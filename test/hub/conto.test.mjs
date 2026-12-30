@@ -446,9 +446,9 @@ test('informativa da ospite: niente account, i numeri sono quelli del codice', a
   assert.doesNotMatch(r.html, /soldi|scommess|vincit|per sempre|senza pubblicità|niente acquisti|\bmai\b|—|–/i);
   assert.match(r.html, /href="#\/come"/, 'si torna a «Come funziona»');
   for (const p of TESTI.privacy.punti) assert.ok(r.html.includes(p.replace(/&/g, '&amp;')), p);
-  const ore = TABLE_LIMITS.idleTtlMs / 3600000, GIORNO = 86400000;
+  const GIORNO = 86400000;
   const informativa = TESTI.privacy.punti.join(' ');
-  assert.ok(informativa.includes(`da ${ore} ore nessuno fa niente`), 'le ore del tavolo fermo');
+  assert.ok(informativa.includes(`da ${TABLE_LIMITS.senzaNessunoMs / 60000} minuti`) && informativa.includes(`dopo ${TABLE_LIMITS.soloTvMs / 60000} minuti`), 'i tempi del tavolo fermo');
   assert.ok(informativa.includes(`${LEGA_LIMITI.datiDopoFine / GIORNO} giorni dopo la fine`), 'i giorni dopo la fine della lega');
   assert.ok(informativa.includes(`dopo ${LEGA_LIMITI.datiFermi / GIORNO} giorni senza partite`), 'i giorni della lega ferma');
   // le statistiche (docs/piattaforma/11-statistiche.md): conteggi totali per 3 mesi (Analytics Engine). Web Analytics
@@ -471,10 +471,10 @@ test('termini d’uso: sezioni di TERMINI, data, versione dei consensi, parole c
   assert.ok(TERMINI.sezioni.length >= 10);
   assert.equal(new Set(TERMINI.sezioni.map((x) => x.id)).size, TERMINI.sezioni.length, 'un id per articolo');
   const tutto = [...TERMINI.breve, ...TERMINI.sezioni.flatMap(frasiDi)].join(' ');
-  assert.ok(tutto.includes(`da ${TABLE_LIMITS.idleTtlMs / 3600000} ore nessuno fa niente`), 'le ore del tavolo fermo');
+  assert.ok(tutto.includes(`nessuno è collegato da ${TABLE_LIMITS.senzaNessunoMs / 60000} minuti`) && tutto.includes(`almeno ${TABLE_LIMITS.fermoMs / 60000} minuti nessuno gioca`) && tutto.includes(`fino a ${TABLE_LIMITS.soloTvMs / 60000} minuti`), 'i tempi del tavolo fermo');
   assert.ok(tutto.includes(`non fa niente per ${TABLE_LIMITS.attesaMs / 60000} minuti`), 'la mossa dopo l’attesa');
   assert.equal(TABLE_LIMITS.sostitutoMs, 60_000, '«scollegata per più di un minuto»');
-  assert.ok(tutto.includes('Se chiudi la pagina per più di un minuto, lasci la partita.'), 'chi chiude la pagina');
+  assert.ok(tutto.includes('Se chiudi la pagina, dopo un minuto il computer comincia a giocare al posto tuo. Se torni entro 5 minuti riprendi il posto'), 'chi chiude la pagina');
   assert.equal(TABLE_LIMITS.chiusaMs, 60_000, '«chiudi la pagina per più di un minuto»');
   assert.ok(tutto.includes('almeno 14 anni') && tutto.includes('entro 7 giorni'));
   assert.doesNotMatch(tutto, /Porcelli|Sergio|@gmail/i, 'il nome del titolare sta nell’informativa');

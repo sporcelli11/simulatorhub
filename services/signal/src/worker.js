@@ -18,7 +18,9 @@ import { rimandoGioco } from '../../../games/indirizzi.js';
 export { Table } from '../../table/src/durable.js';
 export { Lega } from '../../lega/src/durable.js';
 export { Schermo } from '../../table/src/schermo.js';
-import { INTESTAZIONI_DEL_SERVER, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA } from '../../table/src/durable.js';
+export { Sala } from '../../sala/src/durable.js';
+import { salaDi, automatico } from '../../sala/src/avviso.js';
+import { INTESTAZIONI_DEL_SERVER, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA, INTESTAZIONE_PROVA, INTESTAZIONE_VISITA } from '../../table/src/durable.js';
 import { conta, campagnaDa, testoCampagna, arrivoDa, dispositivoDa } from '../../api/src/statistiche.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
@@ -122,7 +124,7 @@ async function instrada(request, env, ctx){
   const gioco = (request.method === 'GET' || request.method === 'HEAD') && rimandoGioco(url.pathname);
   if (gioco) return new Response(null, { status: 301, headers: { location: `${url.origin}${gioco}${url.search}`, 'cache-control': 'public, max-age=300' } });
   // una pagina aperta da un link o da sé (non ricaricata): presto.js chiede /api/stato?v=1 con la campagna in breve
-  if (url.pathname === '/api/stato' && url.searchParams.get('v') === '1')
+  if (url.pathname === '/api/stato' && url.searchParams.get('v') === '1' && !automatico(request.headers.get('user-agent')))
     conta(env, 'visita', { campagna: campagnaDa(url.searchParams), modo: arrivoDa(url.searchParams.get('a')), dispositivo: dispositivoDa(request.headers.get('user-agent')) });
   const m = url.pathname.match(WS_PATH);
   if (m){
@@ -158,11 +160,15 @@ async function instrada(request, env, ctx){
     // la campagna da cui è arrivata la pagina (statistiche): il tavolo la tiene per contare le sue partite
     const campagna = { ...campagnaDa(m.campagna), primo: m.primo };
     if (testoCampagna(campagna)) headers.set(INTESTAZIONE_CAMPAGNA, testoCampagna(campagna));
+    // le prove (nostre o di un browser automatico) non entrano nelle statistiche
+    const prova = m.prova || automatico(request.headers.get('user-agent'));
+    if (prova) headers.set(INTESTAZIONE_PROVA, '1');
+    if (m.visita && !prova) headers.set(INTESTAZIONE_VISITA, '1');
     const ns = tavoli(env);
     for (let i = 0; i < 6; i++){
       const code = newCode();
       const r = await ns.get(ns.idFromName(code)).fetch(new Request(new URL(`/crea?code=${code}`, url), { method: 'POST', headers }));
-      if (r.status === 201){ conta(env, 'tavolo', { campagna, modo: d.solo ? 'da-soli' : m.modo, account: !!d.proprietario, prima: m.primo }); return r; }
+      if (r.status === 201){ if (!prova) conta(env, 'tavolo', { campagna, modo: d.solo ? 'da-soli' : m.modo, account: !!d.proprietario, prima: m.primo }); return r; }
     }
     return new Response('nessun codice libero', { status: 503 });
   }
@@ -246,6 +252,21 @@ async function instrada(request, env, ctx){
     if (!isCodiceLega(code)) return new Response('codice non valido', { status: 400 });
     return stub(code).fetch(new Request(new URL('/azione', url), { method: 'POST', body }));
   }
+  // Chi guarda il sito senza essere a un tavolo, solo con «Accetta» (apps/hub/src/presenza.js): la Sala conta i
+  // collegamenti, senza sapere di chi sono (services/sala/src/sala.js).
+  if (url.pathname === '/api/presenza'){
+    if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    const fermo = await limite(request, env, 'api', 'presenza');
+    if (fermo) return fermo;
+    const s = salaDi(env);
+    if (!s) return risposta({ error: 'spenta' }, 503);
+    if (!automatico(request.headers.get('user-agent')) || url.searchParams.get('prova') === '1') return s.fetch(request);
+    url.searchParams.set('prova', '1');
+    return s.fetch(new Request(url, request));
+  }
+  // La console resta anche con gli account spenti (piano gratuito): la serve la Sala (services/sala/src/durable.js).
+  if (url.pathname.startsWith('/api/admin/') && env.SALA && String(env.ACCOUNTS || '').trim() !== 'accesi') return salaDi(env).fetch(request);
   // API della piattaforma (stato, account, profilo): services/api, caricata alla prima richiesta che la usa
   if (url.pathname.startsWith('/api/')) return (await import('../../api/src/index.js')).apiPer('worker').fetch(request, env, ctx);
   if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });

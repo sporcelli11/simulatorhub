@@ -95,7 +95,9 @@ export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, id
   // chi manca dal salotto senza averla chiusa (telefono in tasca, scheda tolta dal telefono) ne ha di più
   chiusaMs: 60 * 1000, fuoriMs: 10 * 60 * 1000,
   // un cambio del tempo tra i numeri non ne fa uscire uno di colpo; una prova della voce per volta
-  ritoccoMs: 1000, provaVoceMs: 1500 });
+  ritoccoMs: 1000, provaVoceMs: 1500,
+  // un tavolo dove nessuno gioca più si chiude da solo (Sergio, 30/12/2026; «chi non gioca più», più sotto)
+  senzaNessunoMs: 5 * 60 * 1000, fermoMs: 10 * 60 * 1000, fermoLentoMs: 20 * 60 * 1000, avvisoMs: 2 * 60 * 1000, soloTvMs: 30 * 60 * 1000 });
 /** L'attesa lunga (richiesta di Sergio del 20/12/2026: «dopo circa 3 minuti di assenza intervenga in autonomia»): nei
  *  giochi con il computer, anche senza tempo per mossa, se chi deve giocare non fa niente per TABLE_LIMITS.attesaMs il
  *  computer fa UNA mossa al suo posto, come con il tempo per mossa. Il conto alla rovescia si vede solo nell'ultimo
@@ -268,7 +270,7 @@ export function presence(table, online, now = Date.now()){
 // Il posto è della chiave del telefono, non della pagina né dell'account: senza un segno il tavolo non sa distinguere
 // chi se n'è andato da chi ha il telefono in tasca. Il segno lo manda la pagina (POST /api/tavoli/CODICE/uscita):
 // - quando: 'ora' (è uscito dall'account): il posto si lascia subito;
-// - quando: 'chiusa' (la pagina si chiude o si ricarica, le due cose non si distinguono): dopo TABLE_LIMITS.chiusaMs,
+// - quando: 'chiusa' (la pagina si chiude o si ricarica, le due cose non si distinguono): dopo il tempo di partenze,
 //   se nel frattempo il telefono non si è ripresentato (ciao).
 // Un telefono bloccato o senza rete non manda niente: in partita resta seduto (dopo 3 minuti il computer fa la sua mossa),
 // fuori dalla partita dopo TABLE_LIMITS.fuoriMs libera il posto, se al tavolo c'è un'altra persona; quando torna si
@@ -279,11 +281,13 @@ function segnaFuori(table, online, now){
   if (table.phase !== 'partita') for (const m of humans(table)) if (!online.has(m.id)) fuori[m.id] = table.fuori?.[m.id] ?? now;
   if (Object.keys(fuori).length) table.fuori = fuori; else delete table.fuori;
 }
-/** Chi deve lasciare il tavolo e quando: [[id, ora]]. */
+/** Chi deve lasciare il tavolo e quando: [[id, ora]]. Chi chiude la pagina ha 5 minuti (senzaNessunoMs, Sergio
+ *  30/12/2026) se non fa aspettare nessuno: è da solo, oppure dopo un minuto il computer gioca al posto suo
+ *  (sostituzioni). Fuori dalla partita, e nei giochi senza computer, gli altri aspettano un minuto (chiusaMs). */
 function partenze(table){
-  const persone = humans(table), x = [];
+  const persone = humans(table), x = [], chiusaMs = persone.length <= 1 || (table.phase === 'partita' && table.conComputer) ? TABLE_LIMITS.senzaNessunoMs : TABLE_LIMITS.chiusaMs;
   for (const m of persone){
-    if (table.chiuse?.[m.id] != null) x.push([m.id, table.chiuse[m.id] + TABLE_LIMITS.chiusaMs]);
+    if (table.chiuse?.[m.id] != null) x.push([m.id, table.chiuse[m.id] + chiusaMs]);
     else if (table.phase !== 'partita' && table.fuori?.[m.id] != null && persone.length > 1) x.push([m.id, table.fuori[m.id] + TABLE_LIMITS.fuoriMs]);
   }
   return x;
@@ -314,6 +318,50 @@ export async function uscita(table, msg, { games, online, now = Date.now() } = {
   lasciaIlTavolo(table, me, { games, online, now });
   return { ok: true, changed: true, id };
 }
+// ---------- chi non gioca più (Sergio, 30/12/2026) ----------
+// Un tavolo si chiude da solo: dopo senzaNessunoMs (5 minuti) senza nessun telefono collegato, oppure se i telefoni ci
+// sono ma nessuno fa niente da fermoMs (10 minuti; 20 nei giochi che vanno avanti da soli, dove si guarda più di quanto
+// si tocca), con un avviso negli ultimi avvisoMs (2 minuti in più) e un pulsante per restare. Le mosse del computer e del
+// tavolo non contano. Con la sola TV accesa che aspetta (prima o dopo una partita) o che mostra un gioco automatico:
+// soloTvMs. Chi ospita dice chi c'è con segnaPresenti; il tavolo di casa e il giro di prova non lo fanno e non si
+// chiudono mai.
+// table.nessunoDa: da quando non c'è nessun telefono (null: c'è qualcuno; undefined: nessuno lo controlla);
+// table.giocatoAt: l'ultima cosa fatta da una persona; table.tvVia: quando la TV se n'è andata.
+/** telefoni: i collegamenti aperti dai telefoni, anche di chi sta scrivendo il nome; tvs: le TV collegate. */
+export function segnaPresenti(table, { telefoni = 0, tvs = 0, now = Date.now() } = {}){
+  // la prima volta su un tavolo nato prima di questa regola: fermo da 6 ore, si chiude subito; altrimenti si conta da ora
+  const da = now - (table.touchedAt ?? now) > TABLE_LIMITS.idleTtlMs ? table.touchedAt : now;
+  table.giocatoAt ??= da;
+  if (telefoni > 0){
+    // chi torna a un tavolo fermo da tanto ha almeno il tempo dell'avviso
+    if (table.nessunoDa != null) table.giocatoAt = Math.max(table.giocatoAt, now - fermoMs(table));
+    table.nessunoDa = null;
+  } else if (table.nessunoDa == null) table.nessunoDa = table.nessunoDa === undefined ? da : now;
+  if (tvs > 0){ table.conTv = true; delete table.tvVia; }
+  else if (table.conTv){ delete table.conTv; table.tvVia = now; }
+}
+const lento = (table) => table.phase === 'partita' && !!table.lento;
+const fermoMs = (table) => (lento(table) ? TABLE_LIMITS.fermoLentoMs : TABLE_LIMITS.fermoMs);
+/** Quando il tavolo si chiude, se non succede niente. null: nessuno controlla chi c'è. */
+export function chiusuraDi(table){
+  if (table.nessunoDa === undefined) return null;
+  if (table.nessunoDa === null) return table.giocatoAt + fermoMs(table) + TABLE_LIMITS.avvisoMs;
+  if (table.conTv && (table.phase !== 'partita' || lento(table))) return table.nessunoDa + TABLE_LIMITS.soloTvMs;
+  // l'ultima persona ha lasciato il tavolo: resta il tempo di una TV che si collega («Usa questo schermo come tavolo»)
+  if (!humans(table).length && table.nextId > 1 && !table.conTv) return Math.max(table.nessunoDa, table.tvVia || 0) + TABLE_LIMITS.chiusaMs;
+  return Math.max(table.nessunoDa, table.tvVia || 0) + TABLE_LIMITS.senzaNessunoMs;
+}
+/** Da quando si vede «C’è ancora qualcuno?»; null se non c'è nessuno a cui chiederlo. */
+const avvisoDi = (table) => (table.nessunoDa === null ? chiusuraDi(table) - TABLE_LIMITS.avvisoMs : null);
+/** Alla sveglia: è ora di avvisare? true una volta sola, fino alla prossima cosa fatta da una persona. */
+export function avvisaFermi(table, now = Date.now()){
+  const a = avvisoDi(table);
+  if (a == null || now < a || table.avvisato) return false;
+  return table.avvisato = true;
+}
+/** I messaggi che un telefono manda da solo: non dicono che qualcuno sta giocando. */
+const DA_SOLI = new Set(['ciao', 'numero', 'audio']);
+
 /** Una persona lascia il tavolo, in qualunque momento: dalla partita come «Lascia la partita», altrimenti come «Lascia
  *  il tavolo». Chi chiama toglie l'id dal suo collegamento. */
 function lasciaIlTavolo(table, me, { games, online, now }){
@@ -334,6 +382,7 @@ function capoPresente(table, online, now){
  *  con l'opzione accesa, chi lo è da TABLE_LIMITS.sostitutoMs passa al computer (table.sostituiti); chi torna esce
  *  subito dall'elenco. Chi comincia a essere sostituito ha la mossa del computer in programma, se gli tocca (tick la
  *  ricontrolla con botMove). Restituisce true se l'elenco dei sostituiti è cambiato. */
+const siSostituisce = (table, id) => !!table.sostAttivo || (!!table.conComputer && table.chiuse?.[id] != null);   // chi ha chiuso la pagina: anche senza l'opzione
 function sostituzioni(table, online, now){
   const prima = (table.sostituiti || []).join();
   if (table.phase !== 'partita'){ table.assenti = {}; table.sostituiti = []; return prima !== ''; }
@@ -350,7 +399,7 @@ function sostituzioni(table, online, now){
   // solo nei giochi con il computer (sostAttivo, deciso al «Via!») e solo se qualcuno al tavolo c'è ancora: con tutti
   // scollegati (cade il Wi-Fi di casa) il tavolo aspetta, il computer non finisce la partita da solo
   const qualcuno = table.seats.some((id) => humans(table).some((m) => m.id === id) && assenti[id] == null);
-  table.sostituiti = table.sostAttivo && qualcuno ? table.seats.filter((id) => assenti[id] != null && now - assenti[id] >= TABLE_LIMITS.sostitutoMs) : [];
+  table.sostituiti = qualcuno ? table.seats.filter((id) => assenti[id] != null && siSostituisce(table, id) && now - assenti[id] >= TABLE_LIMITS.sostitutoMs) : [];
   const nuovi = table.sostituiti.filter((id) => !prima.split(',').includes(id));
   if (nuovi.length){
     (table.sostituitiPartita ||= []).push(...nuovi.filter((id) => !table.sostituitiPartita.includes(id)));
@@ -365,11 +414,11 @@ function sostituzioni(table, online, now){
 export function wakeAt(table, now = Date.now()){
   const capoAt = table.away ? table.away.since + TABLE_LIMITS.capoAwayMs : null;
   // il primo che passerà al computer (opzione accesa): a quell'ora presence() lo sostituisce
-  const sostAt = table.sostAttivo && table.phase === 'partita'
-    ? Object.entries(table.assenti || {}).filter(([id]) => !(table.sostituiti || []).includes(id)).map(([, t]) => t + TABLE_LIMITS.sostitutoMs).filter((t) => t > now)
+  const sostAt = table.phase === 'partita'
+    ? Object.entries(table.assenti || {}).filter(([id]) => siSostituisce(table, id) && !(table.sostituiti || []).includes(id)).map(([, t]) => t + TABLE_LIMITS.sostitutoMs).filter((t) => t > now)
     : [];
   // botAt conta solo in partita: tick() lo usa solo lì, e fuori partita una sveglia vecchia ripartirebbe all'infinito
-  const due = [...partenze(table).map(([, t]) => t), table.mescola?.fino ?? null, table.phase === 'partita' ? table.botAt : null, table.phase === 'partita' ? table.scade?.at ?? null : null, table.phase === 'partita' ? table.auto?.at ?? null : null, capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
+  const due = [...partenze(table).map(([, t]) => t), table.mescola?.fino ?? null, table.phase === 'partita' ? table.botAt : null, table.phase === 'partita' ? table.scade?.at ?? null : null, table.phase === 'partita' ? table.auto?.at ?? null : null, table.avvisato ? null : avvisoDi(table), capoAt != null && capoAt > now ? capoAt : null, ...sostAt].filter((x) => x != null);
   return due.length ? Math.min(...due) : null;
 }
 
@@ -522,7 +571,7 @@ function registraSerata(t, m){
 }
 function afterMove(t, m, games, now, opts = {}){
   t.match = m.snapshot();
-  if (m.status().over){ t.phase = 'fine'; t.botAt = null; t.auto = null; t.fermo = null; t.played++; registraSerata(t, m); t.scade = null; t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); if (t.sfida){ t.sfidaFinita = t.sfida.giorno; t.sfida = null; } }
+  if (m.status().over){ if (t.lento) t.giocatoAt = Math.max(t.giocatoAt || 0, now); t.phase = 'fine'; t.botAt = null; t.auto = null; t.fermo = null; t.played++; registraSerata(t, m); t.scade = null; t.richieste = []; t.assenti = {}; t.sostituiti = []; rapportoLega(t, m.status().result); queueResult(t, now); if (t.sfida){ t.sfidaFinita = t.sfida.giorno; t.sfida = null; } }
   else {
     const prima = { botAt: t.botAt, scade: t.scade, aspetta: t.aspetta };
     const aParte = opts.turno !== undefined && opts.turno === m.status().turn;
@@ -722,7 +771,8 @@ function iniziaPartita(table, games, now){
   table.sigillo = { seme: mx.seme, impronta: mx.impronta, numeri, saltati };
   const m = createMatch(g.rules, { seats: n, options: table.options, seed: semePartita(mx.seme, numeri) });
   table.phase = 'partita';
-  table.inizio = now;
+  table.inizio = now; table.mosseUmane = 0;
+  if (g.rules.automatica) table.lento = true; else delete table.lento;   // va avanti da solo: si guarda più di quanto si tocca
   table.idPartita = newMatchId();
   table.posti = table.seats.map((id) => {
     const x = table.members.find((y) => y.id === id);
@@ -734,6 +784,7 @@ function iniziaPartita(table, games, now){
   for (const x of humans(table)) if (table.seats.includes(x.id)) x.codice = codicePosto(table);
   table.richieste = []; table.sbagli = 0;
   table.assenti = {}; table.sostituiti = []; table.sostituitiPartita = [];
+  table.conComputer = !!g.bot;
   table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Mercante in fiera) si aspetta
   table.tempoAttivo = g.bot && TEMPI_MOSSA.includes(table.tempo) ? table.tempo : 0;   // senza computer nessuno gioca al posto tuo
   table.scade = null; table.scaduto = null; table.fermo = null;
@@ -779,7 +830,16 @@ function lasciaPartita(table, me, { games, online, now }){
 const LINGUE = new Set(['it', 'en']);
 /** Un gioco messo in pausa dalla console (backoffice, fase 3): niente partite nuove; quelle in corso finiscono. */
 export const IN_PAUSA = 'Questo gioco adesso è in pausa. Scegline un altro.';
-export async function handle(table, att, msg, { games, now = Date.now(), online, leghe = null, schermi = null, segretoSfida = '', pausa = null } = {}){
+export async function handle(table, att, msg, opts = {}){
+  const persone = table.members.length, r = await gestisci(table, att, msg, opts);
+  // una persona ha fatto qualcosa (table.giocatoAt): l'avviso «C’è ancora qualcuno?» va via da tutti gli schermi
+  if (r.ok && (!DA_SOLI.has(msg?.t) || (msg.t === 'ciao' && table.members.length > persone))){
+    table.giocatoAt = opts.now ?? Date.now();
+    if (table.avvisato){ delete table.avvisato; r.changed = true; }
+  }
+  return r;
+}
+async function gestisci(table, att, msg, { games, now = Date.now(), online, leghe = null, schermi = null, segretoSfida = '', pausa = null } = {}){
   if (!msg || typeof msg !== 'object') return fail('messaggio', 'Messaggio non valido.');
   table.touchedAt = now;
   if (msg.t === 'ciao'){
@@ -841,6 +901,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
   if (table.phase !== 'partita' && capo && DOPO_LASCIA.has(msg.t)) sistemaLasciati(table);
 
   switch (msg.t){
+    case 'qui': return { ok: true, changed: false };   // «Continua»: c'è ancora qualcuno (handle)
     case 'numero': {
       // il numero di un telefono per il mazzo: solo per l'impronta di adesso, solo da chi il tavolo aspetta, una volta
       const x = table.mescola;
@@ -981,6 +1042,7 @@ export async function handle(table, att, msg, { games, now = Date.now(), online,
       if (eAutomatica(table, m, games, seat, msg.action)) return fail('mossa', 'Questa mossa la fa il tavolo.');
       const aParte = !!games[table.game].rules.aParte?.(msg.action, m.state()), turno = m.status().turn;
       try { m.act(seat, msg.action); } catch (e){ if (e instanceof RuleError) return fail(e.code, e.message); throw e; }
+      table.mosseUmane = (table.mosseUmane || 0) + 1;   // per la Sala: dopo quante mosse si lascia (services/sala)
       afterMove(table, m, games, now, { persona: true, ...(aParte ? { turno } : {}) });
       return done();
     }
@@ -1233,6 +1295,8 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
     if (table.phase === 'partita' && table.auto) out.table.prossimo = Math.max(0, table.auto.at - now);   // tra quanto esce il numero dopo: la voce sa quanto tempo ha
   }
   if (table.phase === 'partita' && table.fermo) out.table.fermo = true;
+  // nessuno gioca più: tra quanto si chiude il tavolo (telefoni e TV chiedono «C’è ancora qualcuno?»)
+  if (table.avvisato && table.nessunoDa === null) out.table.inattivo = { restano: Math.max(0, chiusuraDi(table) - now) };
   if (table.provaVoce) out.table.provaVoce = table.provaVoce.n;
   if (table.phase === 'partita' && table.scaduto) out.table.scaduto = table.scaduto;
   // G26: al tavolo da solo non si invita nessuno (la pagina non mostra «Invita»); il proprietario non esce mai
@@ -1285,7 +1349,11 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   return out;
 }
 
-export const isExpired = (table, now, live) => live === 0 && now - table.touchedAt > TABLE_LIMITS.idleTtlMs;
+/** Il tavolo è da chiudere? Se nessuno ha ancora segnato chi c'è (un tavolo nato prima di questa regola): 6 ore. */
+export function isExpired(table, now, live){
+  const fine = chiusuraDi(table);
+  return fine == null ? live === 0 && now - table.touchedAt > TABLE_LIMITS.idleTtlMs : now >= fine;
+}
 
 /** Le regole della sveglia del tavolo (Durable Object «Table», durable.js). minMs: la sveglia non parte mai prima di
  *  così (una scadenza già passata non la fa ripartire subito, all'infinito); ricontrolloMs: con il tavolo fermo da più
@@ -1295,7 +1363,7 @@ export const isExpired = (table, now, live) => live === 0 && now - table.touched
 export const SVEGLIA = Object.freeze({ minMs: 1000, ricontrolloMs: 30 * 60 * 1000, finestraMs: 60 * 1000, maxPerFinestra: 120 });
 
 /** Quando richiamare il tavolo: la prima tra la mossa o la scadenza (wakeAt), il nuovo tentativo di scrivere le
- *  partite e la chiusura per inattività; mai prima di now + SVEGLIA.minMs. Il 15/12/2026 un tavolo con una TV
+ *  partite e la chiusura del tavolo dove nessuno gioca più; mai prima di now + SVEGLIA.minMs. Il 15/12/2026 un tavolo con una TV
  *  collegata da più di 6 ore aveva la chiusura (touchedAt + idleTtlMs) nel passato: l'allarme ripartiva ogni 39 ms,
  *  per un'ora e mezza, e ogni giro scriveva nello storage (oltre 100.000 scritture in un giorno). */
 export function prossimaSveglia(table, now = Date.now()){
@@ -1303,7 +1371,7 @@ export function prossimaSveglia(table, now = Date.now()){
   const pending = table.daScrivere?.length > 0, dopo = table.scriviDopo ?? 0;
   const retry = pending ? (dopo > now ? dopo : now + PENDING.retryMs) : null;
   // chiusura già passata: il tavolo è ancora collegato (o ha partite da scrivere), si guarda di nuovo più tardi
-  const idle = (table.touchedAt || 0) + TABLE_LIMITS.idleTtlMs;
+  const idle = chiusuraDi(table) ?? (table.touchedAt || 0) + TABLE_LIMITS.idleTtlMs;
   const chiusura = idle > now ? idle : now + SVEGLIA.ricontrolloMs;
   return Math.max(Math.min(...[wake, retry, chiusura].filter((x) => x != null)), now + SVEGLIA.minMs);
 }

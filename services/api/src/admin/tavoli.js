@@ -7,6 +7,7 @@ import { sql } from 'kysely';
 import { json, errore } from '../http.js';
 import { csv, rispostaCsv } from './csv.js';
 import { chiusuraSviluppo } from '../tavoli-registro.js';
+import { leggiSala } from './adesso.js';
 
 // un tavolo senza notizie da più di 12 ore si mostra come «fermo» (il Durable Object è scaduto senza poterlo scrivere)
 const FERMO_ORE = 12;
@@ -14,7 +15,9 @@ const FERMO_ORE = 12;
 /** GET /api/admin/tavoli · i tavoli aperti adesso, i numeri di oggi e quelli finiti nelle ultime 24 ore. */
 export async function elencoTavoli(c){
   const db = c.servizi.db;
-  const [aperti, oggi, finiti] = await Promise.all([
+  // chi è collegato davvero lo sa la Sala: il registro conta i posti, e chi se n'è andato tiene il posto fino a sei ore
+  const [sala, aperti, oggi, finiti] = await Promise.all([
+    leggiSala(c.env, '/adesso'),
     sql`SELECT t.id, t.code, t.game_id, g.name, t.phase, t.people, t.bots, t.tvs, t.played, t.solo, t.created_at, t.updated_at,
                t.updated_at < now() - make_interval(hours => ${FERMO_ORE}) AS fermo
         FROM table_sessions t LEFT JOIN games g ON g.id = t.game_id
@@ -27,9 +30,19 @@ export async function elencoTavoli(c){
         FROM table_sessions t LEFT JOIN games g ON g.id = t.game_id
         WHERE t.ended_at > now() - interval '24 hours' ORDER BY t.ended_at DESC LIMIT 50`.execute(db),
   ]);
-  const vivi = aperti.rows.filter((r) => !r.fermo);
+  const vivi = aperti.rows.filter((r) => !r.fermo), viva = new Map((sala?.tavoli || []).map((t) => [t.codice, t]));
+  const righe = aperti.rows.map((r) => {
+    const v = viva.get(r.code);
+    return { ...r, collegate: v ? v.persone : null, stato: v?.stato ?? null };
+  });
+  // con gli account spenti i tavoli non scrivono nel registro: l'elenco viene tutto dalla Sala
+  const noti = new Set(aperti.rows.map((r) => r.code));
+  for (const t of sala?.tavoli || []) if (!noti.has(t.codice)) righe.push({ id: t.codice, code: t.codice, game_id: t.gioco, name: null, phase: { gioca: 'partita', finita: 'fine' }[t.stato] || 'salotto', people: t.posti, bots: t.computer, tvs: t.tv, played: t.partite, solo: false, created_at: new Date(t.nato), updated_at: new Date(sala.ora), fermo: false, collegate: t.persone, stato: t.stato });
+  const pieni = (sala?.tavoli || []).filter((t) => t.persone > 0);
   return json({
-    aperti: aperti.rows.map((r) => ({ id: r.id, codice: r.code, gioco: r.game_id, nome: r.name, fase: r.phase, persone: r.people, computer: r.bots,
+    // dal vivo: null se la Sala non risponde, e allora la console mostra i posti e lo dice
+    vivo: sala ? { tavoli: pieni.length, inPartita: pieni.filter((t) => t.stato === 'gioca').length, persone: sala.persone.tavoli, tv: pieni.reduce((s, t) => s + t.tv, 0), vuoti: sala.tavoli.length - pieni.length } : null,
+    aperti: righe.map((r) => ({ collegate: r.collegate, stato: r.stato, id: r.id, codice: r.code, gioco: r.game_id, nome: r.name, fase: r.phase, persone: r.people, computer: r.bots,
       tv: r.tvs, partite: r.played, solo: r.solo, nato: r.created_at, aggiornato: r.updated_at, fermo: r.fermo })),
     adesso: { tavoli: vivi.length, inPartita: vivi.filter((r) => r.phase === 'partita').length, persone: vivi.reduce((s, r) => s + r.people, 0), tv: vivi.reduce((s, r) => s + r.tvs, 0) },
     oggi: oggi.rows[0],

@@ -118,6 +118,18 @@ export async function leggiContatori(env, giorni, { chiedi = fetch } = {}){
   }
 }
 
+/** Una domanda sola ai contatori (la usa admin/adesso.js). domanda: (dataset) => SQL. → le righe, oppure null. */
+export async function chiediContatori(env, domanda, { chiedi = fetch } = {}){
+  const dataset = DATASET[String(env?.APP_ENV || '')], token = String(env?.CF_STATISTICHE_TOKEN || '').trim();
+  if (!dataset || !token) return null;
+  const headers = { authorization: `Bearer ${token}` };
+  const account = String(env?.CF_ACCOUNT_ID || '').trim() || accountInMemoria
+    || (accountInMemoria = (await (await chiedi(`${API}/accounts?per_page=5`, { headers })).json())?.result?.[0]?.id || null);
+  if (!account) return null;
+  const r = await chiedi(`${API}/accounts/${encodeURIComponent(account)}/analytics_engine/sql`, { method: 'POST', headers, body: domanda(dataset) });
+  return r.ok ? JSON.parse(await r.text()).data || [] : null;
+}
+
 /** Account e partite dal database, per il periodo e per il periodo prima. */
 export async function leggiDatabase(db, giorni){
   const da = sql`current_date - ${giorni - 1}::int`, primaDa = sql`current_date - ${giorni * 2 - 1}::int`;
