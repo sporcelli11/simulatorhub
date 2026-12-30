@@ -9,11 +9,11 @@ import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/sr
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
 import { isCode, newCode, isCodiceSchermo, nuovoCodiceSchermo } from '../../table/src/table.js';
 import { leggiModo, decidiTavolo, CORPO_TAVOLO_MAX, CORPO_USCITA_MAX } from '../../table/src/apertura.js';
-import { aperturaTavoli } from '../../api/src/config.js';
+import { aperturaTavoli, accountSpenti } from '../../api/src/config.js';
 import { limitatoriDi } from '../../api/src/limiti.js';
 import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/privata.js';
 import { CORPO_MAX } from '../../lega/src/lega.js';
-import { conIntestazioni } from '../../api/src/http.js';
+import { conIntestazioni, ERRORI } from '../../api/src/http.js';
 import { rimandoGioco } from '../../../games/indirizzi.js';
 export { Table } from '../../table/src/durable.js';
 export { Lega } from '../../lega/src/durable.js';
@@ -149,7 +149,7 @@ async function instrada(request, env, ctx){
     if (await manutenzione(env)) return risposta({ error: 'manutenzione' }, 503);
     const { apertura } = aperturaTavoli(env);
     // senza cookie di sessione non si carica nemmeno l'API (gli ospiti non pagano niente)
-    const chi = haCookieSessione(request) ? await (await import('../../api/src/sessione-tavolo.js')).utenteDelTavolo(request, env, { consensi: true }) : null;
+    const chi = !accountSpenti(env) && haCookieSessione(request) ? await (await import('../../api/src/sessione-tavolo.js')).utenteDelTavolo(request, env, { consensi: true }) : null;
     const d = decidiTavolo({ apertura, modo: m.modo, utente: chi?.id || null });
     if (d.error) return risposta({ error: d.error }, d.status);
     const headers = new Headers();
@@ -246,6 +246,9 @@ async function instrada(request, env, ctx){
     if (!isCodiceLega(code)) return new Response('codice non valido', { status: 400 });
     return stub(code).fetch(new Request(new URL('/azione', url), { method: 'POST', body }));
   }
+  // Con gli account spenti non si carica l'API: accenderla costa circa 40 ms di calcolo e il piano gratuito di Cloudflare
+  // ne dà 10 a richiesta. Le risposte delle sue rotte si danno qui (test/signal/account-spenti.test.mjs)
+  if (accountSpenti(env) && ROTTE_ACCOUNT.test(url.pathname)) return senzaAccount(request, url, env);
   // API della piattaforma (stato, account, profilo): services/api, caricata alla prima richiesta che la usa
   if (url.pathname.startsWith('/api/')) return (await import('../../api/src/index.js')).apiPer('worker').fetch(request, env, ctx);
   if (url.pathname === '/health') return new Response('ok', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
@@ -259,6 +262,17 @@ async function instrada(request, env, ctx){
  * le scrive l'allarme dell'oggetto di prima (07-dati-personali.md §6). Vuota in sviluppo: workerd in locale non ha le
  * giurisdizioni. Le stanze del vecchio progetto (ROOMS) restano globali: archivio, nessun dato personale.
  */
+/** Le rotte che le pagine chiamano da sé e che senza account non hanno niente da dire, più /api/stato. Le altre (accesso,
+ *  console, percorsi che non esistono) vanno all'API, che risponde come prima. */
+const ROTTE_ACCOUNT = /^\/api\/(?:stato|sveglia|io|catalogo|classifiche|sfida|errori|opinioni|media)(?:\/|$)/;
+/** L'API con gli account spenti: GET /api/stato (rotte-base.js, senza i campi dei moduli) e 503 per il resto. */
+function senzaAccount(request, url, env){
+  if (url.pathname === '/api/stato' && request.method === 'GET')
+    return risposta({ account: 'spenti', tavoli: aperturaTavoli(env).apertura, accessi: [], turnstile: null }, 200);
+  const [status, messaggio] = ERRORI['account-spenti'];
+  return risposta({ errore: 'account-spenti', messaggio }, status);
+}
+
 /** Il sito è in manutenzione? (impostazione della console; senza account o senza database: no) */
 async function manutenzione(env){
   if (String(env.ACCOUNTS || '').trim() !== 'accesi') return false;
@@ -272,7 +286,7 @@ export const tavoli = (env) => (env.TAVOLI_GIURISDIZIONE ? env.TABLES.jurisdicti
  * server. Senza cookie di sessione non si carica nemmeno l'API (gli ospiti non pagano niente). */
 async function perIlTavolo(request, env){
   const cookie = /tavolata\.session_token=/.test(request.headers.get('cookie') || '');
-  if (cookie) return (await import('../../api/src/sessione-tavolo.js')).richiestaPerIlTavolo(request, env);
+  if (cookie && !accountSpenti(env)) return (await import('../../api/src/sessione-tavolo.js')).richiestaPerIlTavolo(request, env);
   if (!INTESTAZIONI_DEL_SERVER.some((h) => request.headers.has(h))) return request;
   const pulita = new Headers(request.headers);
   for (const h of INTESTAZIONI_DEL_SERVER) pulita.delete(h);

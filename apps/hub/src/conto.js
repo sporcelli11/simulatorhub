@@ -561,7 +561,7 @@ export function schermoConto(r = {}){
   if (schermoTV()) return { key: 'menu:account:tv', html: pagina(titolo, `<div class="conto-perche"><p><b>Sulla TV non serve un account.</b> Accedi dal telefono: la TV mostra il tavolo.</p></div>
     <p class="altri-link"><a class="link" href="#/" data-nav>Torna all’inizio</a></p>`) };
   const a = statoAccount();
-  if (a !== 'accesi') return { key: 'menu:account:spenti', html: pagina(titolo, `<p class="nota">${a === undefined ? 'Un momento…' : 'Gli account arriveranno presto. Intanto puoi giocare senza account.'}</p>`) };
+  if (a !== 'accesi') return { key: 'menu:account:spenti', html: pagina(titolo, `<p class="nota">${a === undefined ? 'Un momento…' : 'Gli account sono spenti e per giocare non servono. Se ne avevi uno e vuoi i tuoi dati o la cancellazione, scrivi a privacy@desco.games.'}</p>`) };
   if (s.io === undefined) leggiIo();
   const io = s.io, inAttesa = io === undefined || (io === 'errore' && s.inCorso);
   switch (r.view){

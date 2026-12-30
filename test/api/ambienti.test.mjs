@@ -65,15 +65,15 @@ test('produzione: solo i binding delle risorse che esistono (il deploy automatic
   assert.deepEqual(conf.ratelimits.map((r) => r.name).sort(), ['RL_API', 'RL_SENSIBILE']);
   const ns = [conf, conf.env.staging, conf.env.sviluppo].flatMap((c) => c.ratelimits.map((r) => r.namespace_id));
   assert.equal(new Set(ns).size, ns.length, 'ogni ambiente ha i suoi namespace dei limiti');
-  assert.equal(conf.vars.ACCOUNTS, 'accesi');
+  assert.equal(conf.vars.ACCOUNTS, 'spenti', 'piano gratuito di Cloudflare (G39)');
   assert.equal(conf.vars.APP_ENV, 'produzione');
   assert.equal(conf.name, 'simulatorhub');
   assert.equal(conf.assets.directory, './dist');
 });
 
-test('ogni ambiente: con ACCOUNTS=accesi serve il database (Hyperdrive); accesi in produzione e nello staging', () => {
-  // lo staging li ha accesi dal 18/12/2026, la produzione dal 19/12/2026 (il via di Sergio); lo sviluppo resta spento
-  const ATTESI = { produzione: 'accesi', staging: 'accesi', sviluppo: 'spenti' };
+test('ogni ambiente: con ACCOUNTS=accesi serve il database (Hyperdrive); accesi solo nello staging', () => {
+  // lo staging li ha accesi dal 18/12/2026; la produzione li ha avuti dal 19/12/2026 al piano gratuito (G39)
+  const ATTESI = { produzione: 'spenti', staging: 'accesi', sviluppo: 'spenti' };
   for (const [nome, c] of [['produzione', conf], ...AMBIENTI.map((e) => [e, conf.env[e]])]){
     assert.equal(c.vars?.ACCOUNTS, ATTESI[nome] ?? 'spenti', `${nome}: gli account si accendono solo dopo i passi dell’utente (09-passi-dell-utente.md)`);
     if (c.vars?.ACCOUNTS === 'accesi') assert.ok(c.hyperdrive?.some((h) => h.binding === 'HYPERDRIVE'), `${nome}: account accesi senza database`);

@@ -162,7 +162,7 @@ controllato che nessun altro Worker ne abbia bisogno.
 
 | Voce | Costo | Fonte |
 |---|---|---|
-| Cloudflare Workers Paid | 5 $ al mese (vale per tutto l'account, anche per i Worker di §2.9) | `09-passi-dell-utente.md` §0 |
+| Cloudflare Workers Paid | 5 $ al mese (vale per tutto l'account, anche per i Worker di §2.9). Dal 30/12 è pronta la strada per disdirlo: account spenti in produzione (G39 in `docs/DECISIONI.md`) | `09-passi-dell-utente.md` §0 |
 | Iubenda Essentials | Circa 5-6 € al mese | `docs/lancio/piano-di-lancio.md` §3 B2 (prezzo letto il 18/12, non verificato oggi) |
 | Dominio desco.games su Sav.com | Rinnovo annuale; il prezzo non è nel repository | Sergio |
 | Neon | Piano gratuito | Diario, passo 131 (non verificato con l'API) |

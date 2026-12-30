@@ -3426,3 +3426,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Nomi, cose, città dopo poche mosse. In `browser-aggiunte.js` `perso()` cercava per sempre un margine che, con la fila
   passata nell'altro verso, nessuno rimetteva. Corretto su questo ramo, con una prova in `test/hub/browser-vecchio.test.mjs`;
   rigiocato 5 volte senza blocchi, più Scopa, Tombola, Quiz, Cucù e Burraco. Pubblicato il 30/12 insieme all’inglese.
+- Passo 174 (30/12, ramo claude/project-thread-7ksxu1, **non pubblicato: aspetta il sì di Sergio**). **Desco sul piano
+  gratuito di Cloudflare** (G39): account spenti in produzione, API degli account non caricata, testo di «Accedi» nuovo
+  nelle due lingue. Prove: `npm test` completo con 3 rosse, corrette nel codice e rilanciate; `hub-account.mjs` verde.
+  **Resta**: il sì di Sergio, la pubblicazione, poi la sua disdetta di Workers Paid nel pannello.

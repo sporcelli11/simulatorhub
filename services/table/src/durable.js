@@ -19,6 +19,7 @@ import { GAMES } from '../../../games/index.js';
 
 const PAUSA_SERVE = new Set(['gioco', 'via', 'ancora', 'sfida']);
 import { conta, campagnaDa, testoCampagna } from '../../api/src/statistiche.js';
+import { accountSpenti } from '../../api/src/config.js';
 
 export const INTESTAZIONE_UTENTE = 'x-desco-utente';
 export const INTESTAZIONE_SESSIONE = 'x-desco-sessione';
@@ -108,6 +109,7 @@ export class Table {
   /** Console (backoffice, fase 5): il riassunto del tavolo nel registro dei tavoli, solo quando cambia qualcosa che
    *  conta. Fuori dalla coda dei messaggi: il tavolo non aspetta il database e un errore non lo ferma. */
   registra(fine = null){
+    if (accountSpenti(this.env)) return undefined;          // senza account non c'è database: non si carica niente
     try {
       const tvs = this.sockets().filter((c) => c.att.role === 'tv').length;
       const p = import('../../api/src/tavoli-registro.js').then(async (m) => {
@@ -142,7 +144,7 @@ export class Table {
     if (!coda.length) return null;
     this.scrivendo = (async () => {
       let esiti;
-      try { esiti = await (await import('../../api/src/partite-tavolo.js')).scriviCoda(coda, this.env); }
+      try { esiti = accountSpenti(this.env) ? coda.map(() => 'fatto') : await (await import('../../api/src/partite-tavolo.js')).scriviCoda(coda, this.env); }
       catch { esiti = coda.map(() => 'riprova'); }
       await this.serial(async () => {
         if (!(await this.load())) return;
@@ -245,7 +247,7 @@ export class Table {
       let msg; try { msg = JSON.parse(message); } catch { return; }
       const att = ws.deserializeAttachment() || {};
       // giochi in pausa dalla console (backoffice, fase 3): si leggono solo quando si sceglie un gioco o si dà il via
-      const pausa = PAUSA_SERVE.has(msg?.t) ? await (await import('../../api/src/catalogo.js')).giochiInPausa(this.env).catch(() => null) : null;
+      const pausa = !accountSpenti(this.env) && PAUSA_SERVE.has(msg?.t) ? await (await import('../../api/src/catalogo.js')).giochiInPausa(this.env).catch(() => null) : null;
       const r = await handle(this.table, att, msg, { games: GAMES, online: this.online(), leghe: this.leghe, schermi: this.schermi, segretoSfida: this.env?.SFIDA_SEGRETO || '', pausa });
       ws.serializeAttachment(att);
       if (!r.ok){ try { ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg })); } catch { /* */ } }

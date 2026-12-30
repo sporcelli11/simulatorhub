@@ -740,3 +740,25 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   l'inglese. Il server continua a parlare italiano.
 - **La voce resta italiana** e parte spenta se il capotavola gioca in inglese; una voce inglese costa e la decide Sergio.
 - **I termini in inglese sono di cortesia**: vale il testo italiano. Dettagli: `docs/gaming-hub/inglese.md`.
+
+## G39 · 30/12/2026 · Desco sul piano gratuito di Cloudflare (sul ramo, da pubblicare con il sì di Sergio)
+
+Sergio (30/12) non vuole più pagare i 5 $ al mese di Workers Paid, perché le partite sono poche. Il sito resta online.
+
+- **Che cosa chiede il piano a pagamento, oggi**: solo gli account. L'impronta della password costa circa 190 ms di calcolo
+  (misura in `docs/piattaforma/06-ambienti-e-rilascio.md` §6) e il piano gratuito ne dà 10 a richiesta; le email di conferma
+  e di password nuova a qualsiasi indirizzo si mandano solo con Workers Paid. Pagine, tavoli, leghe, abbinamento della TV,
+  Hyperdrive, statistiche e inoltro di privacy@desco.games hanno una quota gratuita.
+- **La modifica**: `ACCOUNTS` «spenti» in produzione. Chiunque apre un tavolo con gli amici senza account, come prima del
+  19/12. Il Worker e il tavolo non caricano l'API degli account: caricarla costava circa 40 ms alla prima richiesta (misura
+  locale con `wrangler dev`). Prova: `test/signal/account-spenti.test.mjs`.
+- **Che cosa si perde**: accesso, profilo, statistiche, classifiche e Descoin dell'account, sfida del giorno con classifica,
+  console `/admin/` (anche avvisi, manutenzione, opinioni ed errori delle pagine). I dati restano nel database di Neon: chi ha un account chiede
+  i suoi dati o la cancellazione a privacy@desco.games. Quanto tenerli va deciso.
+- **Limiti che restano**: 100.000 righe scritte al giorno dai Durable Object e 100.000 richieste al giorno per tutto
+  l'account Cloudflare. Stima: circa 450 partite di Briscola al giorno. Oltre, i tavoli si fermano fino all'una di notte e
+  Cloudflare non addebita niente.
+- **Ordine**: prima si pubblica, poi Sergio disdice. Per tornare indietro: Workers Paid di nuovo attivo e `ACCOUNTS` «accesi».
+- **Non verificato**: il comportamento vero sul piano gratuito con il codice di oggi; se il limite di frequenza dei Worker è
+  compreso (la documentazione non lo dice); lo staging, che ha ancora gli account accesi e sul piano gratuito non
+  farà entrare con la password.

@@ -1,10 +1,11 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 246 messaggi. L'ultimo è del 2026-12-30 06:32.
+> 247 messaggi. L'ultimo è del 2026-12-30 13:09.
 
 ## Da leggere subito
 
+- **Importante** · [Desco sul piano gratuito di Cloudflare: pronto sul ramo, aspetta il sì di Sergio (G39)](messaggi/2026-12/20261230-1309-disdetta-cloudflare-desco-sul-piano-gratuito-di-cloudflare-p.md) · disdetta-cloudflare · 2026-12-30 13:09 · infrastruttura, backend · aperto · per **utente**
 - **Importante** · [L'agente ripresa-17-12 ha finito: si riparte da docs/lancio/ripartenza-19-12.md](messaggi/2026-12/20261219-2143-ripresa-19-12-l-agente-ripresa-17-12-ha-finito-si-ripa.md) · ripresa-19-12 · 2026-12-19 21:43 · documenti · aperto
 - **Importante** · [G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro dei fornitori](messaggi/2026-12/20261219-2106-ripresa-17-12-g28-niente-dati-negli-usa-banner-cookie.md) · ripresa-17-12 · 2026-12-19 21:06 · prodotto · da-verificare
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
@@ -19,6 +20,7 @@
 
 ## Richieste aperte
 
+- **Importante** · [Desco sul piano gratuito di Cloudflare: pronto sul ramo, aspetta il sì di Sergio (G39)](messaggi/2026-12/20261230-1309-disdetta-cloudflare-desco-sul-piano-gratuito-di-cloudflare-p.md) · disdetta-cloudflare · 2026-12-30 13:09 · infrastruttura, backend · aperto · per **utente**
 - **Importante** · [Scelte di Sergio che fermano il lancio: marchio, dominio, titolare, Cloudflare, Iubenda, legale, persone generate](messaggi/2026-12/20261217-1120-ripresa-17-12-scelte-di-sergio-che-fermano-il-lancio-m.md) · ripresa-17-12 · 2026-12-17 11:20 · prodotto, documenti · in-corso · per **utente**
 - [Per l'agente che produce la campagna: istruzioni, prompt e strumenti pronti](messaggi/2026-12/20261216-1453-audit-ripresa-per-l-agente-che-produce-la-campagna-ist.md) · audit-ripresa · 2026-12-16 14:53 · documenti, prodotto · aperto
 - **Importante** · [Da fare: appunti di Sergio dell'11/12 (Cucù, Scopa, Leghe, uscita dal tavolo, traguardi)](messaggi/2026-12/20261211-2350-coordinatore-progett-da-fare-appunti-di-sergio-dell-11-12-cuc.md) · coordinatore-progetto · 2026-12-11 23:50 · gioco, frontend · da-verificare
@@ -114,6 +116,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- **Importante** · [Desco sul piano gratuito di Cloudflare: pronto sul ramo, aspetta il sì di Sergio (G39)](messaggi/2026-12/20261230-1309-disdetta-cloudflare-desco-sul-piano-gratuito-di-cloudflare-p.md) · disdetta-cloudflare · 2026-12-30 13:09 · infrastruttura, backend · aperto · per **utente**
 - [Desco in inglese pubblicato](messaggi/2026-12/20261230-0632-inglese-29-12-desco-in-inglese-pubblicato.md) · inglese-29-12 · 2026-12-30 06:32 · testi · completato
 - [TV del 2021: Nomi, cose, città bloccava la pagina (corretto sul ramo)](messaggi/2026-12/20261229-1615-inglese-29-12-tv-del-2021-nomi-cose-citta-bloccava-la.md) · inglese-29-12 · 2026-12-29 16:15 · tv-app · completato
 - [Desco in inglese finito sul ramo, non pubblicato](messaggi/2026-12/20261229-1543-inglese-29-12-desco-in-inglese-finito-sul-ramo-non-pub.md) · inglese-29-12 · 2026-12-29 15:43 · testi · completato
@@ -143,8 +146,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Desco si racconta da solo: Inizio, guida e anteprima nuovi, sul ramo](messaggi/2026-12/20261222-1940-creativo-22-12-desco-si-racconta-da-solo-inizio-guida-e.md) · creativo-22-12 · 2026-12-22 19:40 · frontend, ux-ui, testi · completato
 - [Voce narrante comune, ritmo e pausa della Tombola](messaggi/2026-12/20261222-1923-voce-narrante-voce-narrante-comune-ritmo-e-pausa-della.md) · voce-narrante · 2026-12-22 19:23 · gioco, frontend · completato
 - [Tutte le schermate dopo la homepage nello stile nuovo](messaggi/2026-12/20261222-1922-rinnovo-natale-tutte-le-schermate-dopo-la-homepage-nell.md) · rinnovo-natale · 2026-12-22 19:22 · frontend · completato
-- [Gioca sulla TV pronto sul ramo di lavoro, in attesa del sì di Sergio](messaggi/2026-12/20261222-1850-collega-tv-cast-gioca-sulla-tv-pronto-sul-ramo-di-lavoro.md) · collega-tv-cast · 2026-12-22 18:50 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 246 messaggi
+- [2026-12](messaggi/2026-12/) · 247 messaggi

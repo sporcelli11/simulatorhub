@@ -122,15 +122,15 @@ test('statoConfig: un solo controllo per env; problemi restituiti invece di lanc
   assert.equal(statoConfig({ APP_ENV: 'produzione' }).ok, true);
 });
 
-test('wrangler.jsonc: produzione e staging con gli account accesi, ognuno con il suo database', () => {
+test('wrangler.jsonc: account spenti in produzione (G39) e accesi nello staging, ognuno con il suo database', () => {
   const testo = readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
   // via i commenti di riga (le stringhe di questo file non contengono «//» dopo uno spazio)
   const conf = JSON.parse(testo.split(/\r?\n/).map((r) => r.replace(/(^|\s)\/\/.*$/, '')).join('\n').replace(/,(\s*[}\]])/g, '$1'));
   assert.equal(conf.name, 'simulatorhub');
   assert.equal(conf.hyperdrive.length, 1);
   // INDIRIZZO_PUBBLICO: le pagine chieste sul vecchio indirizzo workers.dev vanno su desco.games (test/signal/dominio.test.mjs);
-  // account accesi dal 19/12/2026, con l'indirizzo del sito, il widget Turnstile «Desco» e il mittente delle email
-  assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'accesi', INDIRIZZO_PUBBLICO: 'https://desco.games', TAVOLI_GIURISDIZIONE: 'eu',
+  // account spenti con il piano gratuito (G39), ma restano pronti: l'indirizzo del sito, il widget Turnstile «Desco» e il mittente delle email
+  assert.deepEqual(conf.vars, { APP_ENV: 'produzione', ACCOUNTS: 'spenti', INDIRIZZO_PUBBLICO: 'https://desco.games', TAVOLI_GIURISDIZIONE: 'eu',
     AUTH_URL: 'https://desco.games', TURNSTILE_SITE_KEY: conf.vars.TURNSTILE_SITE_KEY, EMAIL_PROVIDER: 'cloudflare', EMAIL_FROM: 'Desco <noreply@desco.games>',
     ACCESSI: 'password,google,microsoft' });   // Google dal 22/12/2026, Microsoft quando ci sono le chiavi (si vede solo con le chiavi nel Worker)
   assert.match(conf.vars.TURNSTILE_SITE_KEY, /^0x4/);
@@ -149,14 +149,16 @@ test('wrangler.jsonc: produzione e staging con gli account accesi, ognuno con il
   assert.match(conf.env.staging.hyperdrive[0].id, /^[0-9a-f]{32}$/);
   assert.notEqual(conf.env.staging.hyperdrive[0].id, conf.env.sviluppo.hyperdrive[0].id);
   // senza i segreti (che stanno solo nel Worker) la configurazione di produzione dice che cosa manca, e non parte a metà
-  assert.match(problemi({ ...conf.vars }).join(), /AUTH_SECRET/);
+  assert.match(problemi({ ...conf.vars, ACCOUNTS: 'accesi' }).join(), /AUTH_SECRET/);
+  assert.equal(leggiConfig({ ...conf.vars }).tavoli.apertura, 'liberi', 'account spenti: chiunque apre un tavolo con gli amici');
   // gli ambienti ripetono i Durable Object (non si ereditano)
   for (const e of ['staging', 'sviluppo']) assert.deepEqual(conf.env[e].durable_objects, conf.durable_objects);
   // tavoli in UE: sullo staging sì; in produzione insieme agli account (un cambio solo, nello stesso rilascio); in
   // sviluppo no (workerd in locale non ha le giurisdizioni)
   assert.equal(conf.env.staging.vars.TAVOLI_GIURISDIZIONE, 'eu');
   assert.equal(conf.env.sviluppo.vars.TAVOLI_GIURISDIZIONE, undefined);
-  assert.equal(conf.vars.ACCOUNTS === 'accesi', conf.vars.TAVOLI_GIURISDIZIONE === 'eu', 'produzione: account accesi e tavoli in UE vanno insieme');
+  // i tavoli restano in UE anche senza account: togliere la giurisdizione farebbe finire i tavoli aperti
+  assert.equal(conf.vars.TAVOLI_GIURISDIZIONE, 'eu');
 });
 
 test('leggiFileVariabili: formato di .dev.vars; l\'esempio nel repository ha solo segnaposto', () => {

@@ -26,7 +26,7 @@ export const ERRORI = Object.freeze({
   'non-trovato': [404, 'Non trovato.'],
   'metodo': [405, 'Metodo non ammesso.'],
   'configurazione': [503, 'Il servizio non è disponibile in questo momento.'],
-  'account-spenti': [503, 'Gli account non sono ancora attivi.'],
+  'account-spenti': [503, 'Gli account sono spenti.'],
   'troppe-richieste': [429, 'Troppe richieste: riprova tra un minuto.'],
   'origine': [403, 'Richiesta da un sito non ammesso.'],
   'tipo': [415, 'Si accettano solo dati JSON.'],

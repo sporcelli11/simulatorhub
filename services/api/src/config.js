@@ -38,6 +38,9 @@ const locale = (u) => LOCALI.has(u.hostname) || u.hostname.endsWith('.localhost'
 
 function url(v){ try { return new URL(v); } catch { return null; } }
 
+/** ACCOUNTS=spenti, scritto: il Worker e il tavolo non caricano l'API. Se manca si passa dalla convalida, come prima. */
+export const accountSpenti = (env) => testo(env?.ACCOUNTS) === 'spenti';
+
 export const APERTURE_TAVOLI = Object.freeze(['liberi', 'account']);
 /**
  * Chi può aprire un tavolo con gli amici: legge solo ACCOUNTS e TAVOLI_APERTURA, così il Worker la sa senza convalidare

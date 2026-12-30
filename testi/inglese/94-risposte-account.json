@@ -4,7 +4,7 @@
  "Non trovato.": "Not found.",
  "Metodo non ammesso.": "That request isn’t allowed.",
  "Il servizio non è disponibile in questo momento.": "The service isn’t available right now.",
- "Gli account non sono ancora attivi.": "Accounts aren’t available yet.",
+ "Gli account sono spenti.": "Accounts are switched off.",
  "Richiesta da un sito non ammesso.": "This request came from a site that isn’t allowed.",
  "Si accettano solo dati JSON.": "Only JSON data is accepted.",
  "Richiesta troppo grande.": "The request is too large.",

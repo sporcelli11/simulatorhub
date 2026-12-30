@@ -51,7 +51,7 @@ try {
   assert.deepEqual(corpi.map((c) => { const { primo, ...resto } = JSON.parse(c); return resto; }), [{ modo: 'amici' }]);   // primo: il primo tavolo di questo telefono
   await anna.goto(`${srv.url}/#/accedi`);
   await anna.waitForSelector('.pagina.conto');
-  assert.match(await anna.textContent('.pagina.conto'), /Gli account arriveranno presto/);
+  assert.match(await anna.textContent('.pagina.conto'), /Gli account sono spenti e per giocare non servono/);
 
   passo('account spenti: la TV apre il suo tavolo come oggi');
   const tv0 = await pagina(TV, 'tv0');

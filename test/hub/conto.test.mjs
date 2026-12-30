@@ -34,11 +34,12 @@ const spegni = () => { globalThis.fetch = () => new Promise(() => {}); _imposta(
 const DATI = { nome: 'Anna', cognome: 'Rossi', nascita: '1990-05-04', sesso: 'femmina', nazionalita: 'IT', citta: 'Bari' };
 const IO = (x = {}) => ({ utente: { id: 'u1', email: 'anna@esempio.it', emailVerificata: true, ...DATI }, profilo: { nome: 'Anna', avatar: 'volpe' }, consensiMancanti: [], datiMancanti: [], accessi: ['password'], novita: false, ...x });
 
-test('account spenti: la pagina dice che arrivano, niente moduli', () => {
+test('account spenti: la pagina dice che non servono e a chi scrivere, niente moduli', () => {
   _imposta({ account: 'spenti' }); _impostaConto();
   for (const view of ['accedi', 'registrati', 'profilo']){
     const h = schermoConto({ view }).html;
-    assert.match(h, /arriveranno presto/);
+    assert.match(h, /Gli account sono spenti e per giocare non servono/);
+    assert.match(h, /privacy@desco\.games/, 'chi aveva un account sa a chi chiedere i dati e la cancellazione');
     assert.doesNotMatch(h, /<form/);
   }
 });
