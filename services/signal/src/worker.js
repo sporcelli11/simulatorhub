@@ -19,7 +19,7 @@ export { Table } from '../../table/src/durable.js';
 export { Lega } from '../../lega/src/durable.js';
 export { Schermo } from '../../table/src/schermo.js';
 export { Sala } from '../../sala/src/durable.js';
-import { salaDi, automatico } from '../../sala/src/avviso.js';
+import { salaDi, automatico, visitaAllaSala } from '../../sala/src/avviso.js';
 import { INTESTAZIONI_DEL_SERVER, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA, INTESTAZIONE_PROVA, INTESTAZIONE_VISITA } from '../../table/src/durable.js';
 import { conta, campagnaDa, testoCampagna, arrivoDa, dispositivoDa } from '../../api/src/statistiche.js';
 
@@ -124,8 +124,11 @@ async function instrada(request, env, ctx){
   const gioco = (request.method === 'GET' || request.method === 'HEAD') && rimandoGioco(url.pathname);
   if (gioco) return new Response(null, { status: 301, headers: { location: `${url.origin}${gioco}${url.search}`, 'cache-control': 'public, max-age=300' } });
   // una pagina aperta da un link o da sé (non ricaricata): presto.js chiede /api/stato?v=1 con la campagna in breve
-  if (url.pathname === '/api/stato' && url.searchParams.get('v') === '1' && !automatico(request.headers.get('user-agent')))
+  if (url.pathname === '/api/stato' && url.searchParams.get('v') === '1' && !automatico(request.headers.get('user-agent'))){
     conta(env, 'visita', { campagna: campagnaDa(url.searchParams), modo: arrivoDa(url.searchParams.get('a')), dispositivo: dispositivoDa(request.headers.get('user-agent')) });
+    const p = visitaAllaSala(env, arrivoDa(url.searchParams.get('a')));   // la pagina non la aspetta
+    ctx?.waitUntil?.(p);
+  }
   const m = url.pathname.match(WS_PATH);
   if (m){
     if (!isRoomId(m[1])) return new Response('stanza non valida', { status: 400 });

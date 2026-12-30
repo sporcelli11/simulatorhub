@@ -10,7 +10,7 @@ export function riassuntoSala(table, collegati = [], fine = null){
     persone: umani.length, telefoni: new Set(collegati.filter((a) => a.role === 'p' && chi.has(a.id)).map((a) => a.id)).size,
     computer: (table.members || []).length - umani.length, tv: collegati.filter((a) => a.role === 'tv').length,
     giocate: table.played || 0, inizio: table.phase === 'partita' ? table.inizio || 0 : 0, mosse: table.mosseUmane || 0,
-    ...(table.prova ? { prova: true } : {}), ...(table.visita ? { visita: true } : {}), ...(fine ? { fine } : {}),
+    ...(table.prova ? { prova: true } : {}), ...(table.visita ? { visita: true } : {}), ...(fine ? { fine, ultimo: table.giocatoAt || 0 } : {}),
   };
 }
 /** Uguale per due riassunti che per la Sala non cambiano niente: le mosse, da sole, non fanno partire un avviso. */
@@ -29,6 +29,11 @@ export async function mandaAllaSala(env, r){
   if (!s) return false;
   const x = await s.fetch(new Request(`${INTERNO}/tavolo`, { method: 'POST', body: JSON.stringify(r) }));
   return x.status === 200;
+}
+
+/** Una visita contata (GET /api/stato?v=1, solo con «Accetta»): solo come è arrivata, invito o no. Non lancia mai. */
+export async function visitaAllaSala(env, arrivo){
+  try { const s = salaDi(env); return s ? (await s.fetch(new Request(`${INTERNO}/visita?a=${arrivo || ''}`, { method: 'POST' }))).status === 200 : false; } catch { return false; }
 }
 
 /** Un browser guidato da un programma, dallo user agent (il resto lo dice la pagina: navigator.webdriver). */

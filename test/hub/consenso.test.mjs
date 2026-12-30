@@ -26,7 +26,7 @@ test('scegli: «Accetta» manda la visita in attesa una volta; «Rifiuta» la bu
   scegli('si', { st, rete, oggi: new Date('2026-12-19T20:00:00Z') });
   assert.deepEqual(chiamate.map(([u]) => u), ['/api/stato?v=1&a=campagna&s=instagram']);
   assert.equal(chiamate[0][1].credentials, 'same-origin');
-  assert.deepEqual(JSON.parse(st.getItem(CHIAVE_CONSENSO)), { v: VERSIONE_CONSENSO, scelta: 'si', giorno: '2026-12-19' });
+  assert.deepEqual(JSON.parse(st.getItem(CHIAVE_CONSENSO)), { v: VERSIONE_CONSENSO, p: 1, scelta: 'si', giorno: '2026-12-19' });
   scegli('si', { st, rete });
   assert.equal(chiamate.length, 1, 'la visita parte una volta sola');
   globalThis.__descoVisita = '?v=1&a=diretto';
@@ -44,6 +44,7 @@ test('il riquadro: dice gli strumenti e che cosa si conta, due pulsanti uguali, 
   assert.match(html, /due strumenti di Cloudflare, Workers Analytics Engine e Web Analytics/);
   assert.match(html, /possono andare negli Stati Uniti/);
   assert.match(html, /la tua visita, il tipo di dispositivo e il link da cui arrivi/);
+  assert.match(html, /quante persone sono sul sito in quel momento/);
   assert.match(html, /cookie dell’account/);
   const pulsanti = [...html.matchAll(/<button class="([^"]+)" type="button" data-consenso="(si|no)">([^<]+)<\/button>/g)];
   assert.deepEqual(pulsanti.map((m) => [m[2], m[3]]), [['no', 'Rifiuta'], ['si', 'Accetta']]);

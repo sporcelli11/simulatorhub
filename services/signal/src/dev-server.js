@@ -288,6 +288,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         return send(r.status, r.data);
       }
       if (url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/tavoli/') && !url.pathname.startsWith('/api/schermi/')){
+        if (url.pathname === '/api/stato' && url.searchParams.get('v') === '1') visita(sala, url.searchParams.get('a'));
         const { serviConApi } = await import('../../api/src/node.js');
         return await serviConApi(await api, req, res, apiEnv);
       }
@@ -341,7 +342,6 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       wss.handleUpgrade(req, socket, head, (ws) => {
         const p = { prova: url.searchParams.get('prova') === '1' };
         pagine.add(p);
-        if (!p.prova && url.searchParams.get('n') === '1') visita(sala, url.searchParams.get('a'));
         picco(sala, quantePagine(), Date.now());
         ws.on('error', (e) => log('errore del WebSocket', e.code || e.message));
         ws.on('message', (d) => { if (d.toString() === 'ping') ws.send('pong'); });

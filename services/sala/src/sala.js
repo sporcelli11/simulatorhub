@@ -12,7 +12,7 @@
 // - «lasciata»: la partita si è interrotta, oppure nessuno è collegato da SALA_LIMITI.fuoriMs. Se qualcuno torna, il
 //   conto si corregge. L'esito va sempre al giorno in cui la partita è cominciata;
 // - «prova»: tavolo aperto da un browser automatico o da chi ha detto di non contarlo. Si tiene a parte.
-export const SALA_LIMITI = Object.freeze({ fuoriMs: 10 * 60_000, subitoMs: 2 * 60_000, prestoMs: 5 * 60_000, dimenticaMs: 7 * 3600_000, tavoli: 1000, giorni: 400 });
+export const SALA_LIMITI = Object.freeze({ fuoriMs: 5 * 60_000, subitoMs: 2 * 60_000, prestoMs: 5 * 60_000, dimenticaMs: 7 * 3600_000, tavoli: 1000, giorni: 400 });
 export const MODI = Object.freeze(['soli', 'insieme']);
 
 const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
@@ -53,7 +53,7 @@ export function pulisci(r){
     codice: r.codice, nato: intero(r.nato, 1e14), gioco: /^[a-z0-9-]{2,40}$/.test(r.gioco || '') ? r.gioco : '', fase: /^[a-z]{1,20}$/.test(r.fase || '') ? r.fase : 'salotto',
     persone: intero(r.persone, 100), telefoni: intero(r.telefoni, 100), computer: intero(r.computer, 100), tv: intero(r.tv, 10),
     giocate: intero(r.giocate, 1e6), inizio: intero(r.inizio, 1e14), mosse: intero(r.mosse, 1e6), prova: r.prova === true, visita: r.visita === true,
-    fine: r.fine === 'scaduto' || r.fine === 'chiuso' ? r.fine : null,
+    ultimo: intero(r.ultimo, 1e14), fine: r.fine === 'scaduto' || r.fine === 'chiuso' ? r.fine : null,
   };
 }
 
@@ -137,7 +137,8 @@ export function ricevi(sala, dati, now = Date.now()){
   v.massimo = Math.max(v.massimo, r.persone);
   if (r.telefoni > 0){ v.vuotoDa = null; if (v.partita) riprende(sala, v); ripartito(sala, v); }
   else v.vuotoDa ??= now;
-  if (r.fine) finisce(sala, v, now, r.fine);
+  // chiuso perché nessuno giocava più (table.js): la partita è finita lì, non dopo i minuti dell'avviso
+  if (r.fine) finisce(sala, v, r.ultimo && r.ultimo < now ? r.ultimo : now, r.fine);
   return true;
 }
 /** Partita chiusa dalla console: non è un abbandono, esce dai conti. */

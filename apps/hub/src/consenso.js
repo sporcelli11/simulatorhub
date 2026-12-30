@@ -26,7 +26,7 @@ export const COOKIE_POLICY = 'https://www.iubenda.com/privacy-policy/88262218/co
 export const TESTI_CONSENSO = Object.freeze({
   titolo: 'Cookie e statistiche',
   servono: 'Il cookie dell’account e i dati che restano sul telefono (nome, animale, preferenze) servono solo per giocare.',
-  conta: 'Se accetti, Desco conta anche la tua visita, il tipo di dispositivo e il link da cui arrivi, per esempio un post su Instagram. Lo fa con due strumenti di Cloudflare, Workers Analytics Engine e Web Analytics, senza cookie, senza il tuo nome e senza un codice che ti riconosce. I dati di Web Analytics possono andare negli Stati Uniti.',
+  conta: 'Se accetti, Desco conta anche la tua visita, il tipo di dispositivo e il link da cui arrivi, per esempio un post su Instagram, e quante persone sono sul sito in quel momento. Lo fa con due strumenti di Cloudflare, Workers Analytics Engine e Web Analytics, senza cookie, senza il tuo nome e senza un codice che ti riconosce. I dati di Web Analytics possono andare negli Stati Uniti.',
   informativa: 'Informativa sui cookie',
   accetta: 'Accetta',
   rifiuta: 'Rifiuta',
@@ -46,6 +46,12 @@ export function consenso(st = memoria()){
   } catch { return null; }
 }
 
+/** «Accetta» sul testo che parla anche di quante persone sono sul sito (30/12/2026, presenza.js). Chi aveva accettato
+ *  prima resta com'era: le visite sì, questo no, finché non riapre il riquadro. Così il riquadro non torna a tutti. */
+export function presenzaAccettata(st = memoria()){
+  try { return consenso(st) === 'si' && JSON.parse(st.getItem(CHIAVE_CONSENSO)).p === 1; } catch { return false; }
+}
+
 /** Lo script di Cloudflare Web Analytics, una volta per pagina, solo con un token. Chi lo chiama ha già controllato
  * «Accetta» e che non è la TV. Se poi la persona rifiuta, lo script resta fino alla prossima apertura della pagina. */
 export function avviaWebAnalytics(doc = globalThis.document, token = WEB_ANALYTICS_TOKEN){
@@ -62,10 +68,11 @@ export function avviaWebAnalytics(doc = globalThis.document, token = WEB_ANALYTI
 /** Salva la scelta. Con 'si' parte la visita che presto.js teneva in attesa; con 'no' la visita in attesa si butta. */
 export function scegli(scelta, { st = memoria(), rete = globalThis.fetch, oggi = new Date() } = {}){
   if (scelta !== 'si' && scelta !== 'no') return;
-  try { st?.setItem(CHIAVE_CONSENSO, JSON.stringify({ v: VERSIONE_CONSENSO, scelta, giorno: oggi.toISOString().slice(0, 10) })); }
+  try { st?.setItem(CHIAVE_CONSENSO, JSON.stringify({ v: VERSIONE_CONSENSO, p: 1, scelta, giorno: oggi.toISOString().slice(0, 10) })); }
   catch { /* memoria piena o vietata: vale per questa pagina */ }
   const q = typeof globalThis.__descoVisita === 'string' ? globalThis.__descoVisita : '';
   globalThis.__descoVisita = '';
+  globalThis.__descoContata = scelta === 'si' && !!q && !/[?&]a=invito/.test(q);
   if (scelta === 'si' && q && typeof rete === 'function'){
     try { Promise.resolve(rete(`/api/stato${q}`, { headers: { accept: 'application/json' }, credentials: 'same-origin' })).catch(() => {}); }
     catch { /* una statistica persa non ferma niente */ }

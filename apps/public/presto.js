@@ -48,6 +48,8 @@
       return !!v && v.v === 2 && v.scelta === 'si';
     } catch (e) { return false; }
   }
+  // chi nella console ha detto di non contare questo dispositivo (apps/hub/src/presenza.js, CHIAVE_PROVA)
+  function nonContare() { try { return window.localStorage.getItem('desco.prova') === '1'; } catch (e) { return false; } }
   function campagna() {
     var cerca = location.search.slice(1), presi = [], resto = [], coppie = cerca ? cerca.split('&') : [];
     for (var i = 0; i < coppie.length; i++) {
@@ -103,9 +105,10 @@
     window.__descoCampagna = c;
     if (!window.fetch) return;
     var arrivo = /^#\/t\/[A-Za-z]{5}/.test(location.hash) ? 'invito' : c ? 'campagna' : 'diretto';
-    var t = tipo(), q = t === 'reload' || t === 'back_forward' ? '' : '?v=1&a=' + arrivo + (c ? '&' + c : '');
+    var t = tipo(), q = t === 'reload' || t === 'back_forward' || nonContare() ? '' : '?v=1&a=' + arrivo + (c ? '&' + c : '');
     var si = consenso();
     window.__descoVisita = si ? '' : q;
+    window.__descoContata = si && !!q && arrivo !== 'invito'; // il primo tavolo di questa visita (net.js)
     var o = { headers: { accept: 'application/json' }, credentials: 'same-origin' };
     var p = { stato: fetch('/api/stato' + (si ? q : ''), o), io: fetch('/api/io', o), quando: Date.now() };
     p.stato['catch'](function () {});

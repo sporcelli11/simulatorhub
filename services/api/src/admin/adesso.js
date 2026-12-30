@@ -30,8 +30,8 @@ export async function adesso(c){
   return json(s ? { accesa: true, ...s } : { accesa: false });
 }
 
-/** Partite cominciate e finite per giorno, gioco e modo, dai contatori di prima. giorni: 14 o 60. */
-export const domandaStorico = (dataset, giorni) => `SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS giorno, blob6 AS gioco, blob7 AS modo, blob1 AS evento, SUM(_sample_interval) AS volte, SUM(_sample_interval * double2) AS persone FROM ${dataset} WHERE timestamp > NOW() - INTERVAL '${giorni}' DAY AND blob1 IN ('partita', 'fine') GROUP BY giorno, gioco, modo, evento LIMIT 5000`;
+/** Visite, tavoli, partite cominciate e finite per giorno, gioco e modo, dai contatori di prima. giorni: 14 o 60. */
+export const domandaStorico = (dataset, giorni) => `SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS giorno, blob6 AS gioco, blob7 AS modo, blob1 AS evento, SUM(_sample_interval) AS volte, SUM(_sample_interval * double2) AS persone FROM ${dataset} WHERE timestamp > NOW() - INTERVAL '${giorni}' DAY AND blob1 IN ('visita', 'tavolo', 'partita', 'fine') GROUP BY giorno, gioco, modo, evento LIMIT 5000`;
 
 /** Le righe dei contatori nella forma dei giorni della Sala. Le partite non finite sono «ignote»: non si sa quando si
  *  sono fermate. fino: l'ultimo giorno che serve. */
@@ -39,8 +39,12 @@ export function giorniDaContatori(righe, fino){
   const giorni = new Map();
   for (const r of righe || []){
     const g = String(r.giorno).slice(0, 10), gioco = String(r.gioco || ''), n = Math.round(Number(r.volte) || 0);
-    if (!/^\d{4}-\d\d-\d\d$/.test(g) || g > fino || !gioco) continue;
+    const partita = r.evento === 'partita' || r.evento === 'fine';
+    if (!/^\d{4}-\d\d-\d\d$/.test(g) || g > fino || (partita && !gioco)) continue;
     if (!giorni.has(g)) giorni.set(g, { ...giornoVuoto(g), fonte: 'contatori' });
+    if (r.evento === 'visita') giorni.get(g)[r.modo === 'invito' ? 'invitate' : 'visite'] += n;
+    if (r.evento === 'tavolo') giorni.get(g).aperti += n;
+    if (!partita) continue;
     const modo = r.modo === 'da-soli' ? 'soli' : 'insieme', x = (giorni.get(g).giochi[gioco] ||= {}), c = (x[modo] ||= contoVuoto());
     if (r.evento === 'partita'){ c.cominciate += n; c.persone += Math.round(Number(r.persone) || 0); }
     else if (r.evento === 'fine') c.finite += n;

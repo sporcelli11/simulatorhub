@@ -4,6 +4,7 @@
 import { ANIMALI, animaleValido, coloreValido } from '../../../packages/giocatore/src/avatar.js';
 import { consenso } from './consenso.js';
 import { LINGUA } from './lingua.js';
+import { eProva } from './presenza.js';
 import { paroleTavolo, paroleTavoloPronte, daTavolo, statoTradotto } from './parole-tavolo.js';
 import { createTable, handle, tick, stateFor, presence, wakeAt } from '../../../services/table/src/table.js';
 
@@ -69,7 +70,9 @@ export async function createTableOnline(modo = 'amici'){
   // con «Accetta» nel riquadro «Cookie e statistiche» (G28, consenso.js)
   const campagna = consenso() === 'si' && typeof globalThis.__descoCampagna === 'string' && globalThis.__descoCampagna ? globalThis.__descoCampagna : undefined;
   const primo = tavoliAperti === 0 || undefined;
-  const r = await fetch('/api/tavoli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ modo: modo === 'computer' ? 'computer' : 'amici', campagna, primo }) });
+  // una prova non si conta; il primo tavolo di una visita contata dice quante visite arrivano a un tavolo
+  const prova = eProva() || undefined, visita = (primo && !prova && globalThis.__descoContata === true) || undefined;
+  const r = await fetch('/api/tavoli', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ modo: modo === 'computer' ? 'computer' : 'amici', campagna, primo, prova, visita }) });
   if (!r.ok){
     const d = await r.json().catch(() => null), codice = d?.error || '';
     if (r.status === 401 && codice === 'serve-account') throw Object.assign(new Error('Per aprire un tavolo con gli amici serve un account.'), { codice });

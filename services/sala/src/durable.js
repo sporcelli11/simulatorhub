@@ -63,6 +63,11 @@ export class Sala {
         return json({ ok }, ok ? 200 : 400);
       });
     }
+    if (url.pathname === '/visita' && request.method === 'POST') return this.serial(async () => {
+      visita(await this.load(now), url.searchParams.get('a'), now);
+      await this.save();
+      return json({ ok: true });
+    });
     if (url.pathname === '/adesso') return this.serial(async () => {
       const s = await this.load(now);
       giro(s, now); await this.save();
@@ -82,7 +87,7 @@ export class Sala {
   /** Una pagina del sito aperta da chi ha accettato le statistiche (il Worker controlla origine, upgrade e limiti). Non
    *  si tiene niente di chi la apre: solo che c'è. */
   async presenza(url){
-    const prova = url.searchParams.get('prova') === '1', nuova = url.searchParams.get('n') === '1', now = Date.now();
+    const prova = url.searchParams.get('prova') === '1', now = Date.now();
     if (this.ctx.getWebSockets().length >= PAGINE_MAX) return json({ error: 'troppi' }, 429);
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
@@ -90,7 +95,6 @@ export class Sala {
     server.serializeAttachment(prova ? { prova: true } : {});
     if (!prova) await this.serial(async () => {
       const s = await this.load(now);
-      if (nuova) visita(s, url.searchParams.get('a'), now);
       picco(s, this.pagine(), now);
       await this.save();
     }).catch(() => {});

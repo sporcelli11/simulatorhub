@@ -87,7 +87,8 @@ import { segnaScelta } from './giocatore.js';
 import { mostraReazioni } from './nuvolette.js';
 import { registra as registraCammino, festaHTML, traguardoHTML, leggi as leggiCammino } from './cammino.js';
 import { VISTE_PREMI, schermoPremi, descoinFineHTML, impostaRidisegno, tavoliConAccount, statoPronto } from './premi.js';
-import { avviaConsenso } from './consenso.js';
+import { avviaConsenso, presenzaAccettata } from './consenso.js';
+import { creaPresenza } from './presenza.js';
 import { impostaUscitaTavolo, contoPronto, VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto, chiediAccount, impostaDopoAccesso, ritornoAccesso, invitoAccountHTML, contoIo, dimenticaAzione, rottaVecchiaAccount, ricordaPagina, schermoTV, PAGINE_PROFILO } from './conto.js';
 import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA, VITA_CODICE_MS } from './abbina.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
@@ -138,6 +139,8 @@ const guardia = creaGuardia({
 /** «C’è ancora qualcuno?» (ancora-qui.js), al tavolo e nelle altre schermate di chi è seduto in partita. */
 const ancoraQui = creaAncoraQui({ manda: (m) => (conn ? conn.send(m) : guardia.manda(m)), vibra: () => { if (!silenzioso()) navigator.vibrate?.([80, 60, 80]); } });
 addEventListener('pointerdown', () => { if (route().page === 'telefono' && shown?.me && !route().prova && !route().casa) ancoraQui.tocco(); }, { passive: true, capture: true });
+/** Le persone sul sito adesso, per la console (presenza.js): a un tavolo le conta il tavolo. */
+const presenza = creaPresenza({ accettata: () => !schermoTV() && document.documentElement.dataset.ricevitore !== '1' && presenzaAccettata(), alTavolo: () => { const r = route(); return r.page === 'tv' || r.page === 'abbina' || (r.page === 'telefono' && !r.prova && !r.casa) || !!guardia.codice(); } });
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 // la stagione delle feste: le decorazioni (bordo, stellina, nastrino) e i giochi di Natale per primi (menu.js)
@@ -293,7 +296,7 @@ impostaDopoAccesso((a) => {
 });
 // G28: il riquadro «Cookie e statistiche» se manca la scelta (non sulla TV né sul ricevitore); «Cambia la scelta»
 // nell'informativa ridisegna la pagina
-avviaConsenso({ tv: schermoTV() || /[?&]ricevitore=/.test(location.search), dopo: () => refresh() });
+avviaConsenso({ tv: schermoTV() || /[?&]ricevitore=/.test(location.search), dopo: () => { presenza.aggiorna(); refresh(); } });
 initCast({ refresh, route: () => ({ ...route(), inPartita: inPartita(), codiceTv: abbinaTv() }) });
 avviaRicevitoreCast();   // solo sulla TV che apre /?ricevitore=cast (Chromecast, ricevitore registrato)
 
@@ -557,6 +560,7 @@ function enter(r){
   conn?.close(); conn = null; shown = null; coda.svuota(); sel = null; link = 'ok'; lastError = '';
   ancoraQui.togli(); tavoloChiuso = '';
   if (seduto) guardia.apri(seduto); else if (r.page !== 'menu') guardia.chiudi();
+  presenza.aggiorna();
   applicaTovaglia(null);
   helloKey = null; lastPhase = null; scambio = null; riprendo = null; chiesta = null;
   turno.azzera();
