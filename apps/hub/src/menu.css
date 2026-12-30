@@ -548,6 +548,7 @@ dialog.dialogo .traguardo-foglio h2 { margin: var(--sp-2) 0 0; }
 .conto-punto { display: flex; margin: .625rem 0; line-height: 1.5; }
 .conto-punto > div { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .conto-punto p { margin: 0; }
+.conto-punto a, .conto .contenuto > .nota a { color: inherit; font-weight: 600; }
 .conto-numero { flex: none; width: 2.75rem; font-variant-numeric: tabular-nums; opacity: .7; }
 .conto-punto ul { margin: .375rem 0 0; padding: 0; list-style: none; }
 .conto-punto li { display: flex; margin: .25rem 0; }
