@@ -9,6 +9,7 @@
 01-inizio-e-menu#f62e427a,Inizio e menu,avviso,la partita è finita,,
 01-inizio-e-menu#054e1e66,Inizio e menu,avviso,gioca il computer,,
 01-inizio-e-menu#588aa77f,Inizio e menu,frase,Solo chi ha aperto il tavolo può collegare la TV.,,compare 2 volte
+01-inizio-e-menu#be0709f2,Inizio e menu,avviso,Grazie. Abbiamo ricevuto la segnalazione.,,
 01-inizio-e-menu#b190d61b,Inizio e menu,avviso,TV collegata,,
 01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 10 volte
 01-inizio-e-menu#452a5b78,Inizio e menu,frase,Un momento…,,compare 2 volte
@@ -18,15 +19,18 @@
 01-inizio-e-menu#aeb08ff0,Inizio e menu,titolo,Vuoi passare il posto di {1} al telefono nuovo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
 01-inizio-e-menu#5e43696e,Inizio e menu,frase,Le carte di {1} passano al telefono nuovo. Con quello vecchio non potrai più entrare al tavolo.,,Lascia {1}: il programma ci mette un valore. {1} = m.name
 01-inizio-e-menu#2e1ea0cd,Inizio e menu,etichetta,Passa il posto,,
-01-inizio-e-menu#6c3de538,Inizio e menu,etichetta,Annulla,,
+01-inizio-e-menu#6c3de538,Inizio e menu,etichetta,Annulla,,compare 3 volte
 01-inizio-e-menu#b44892b7,Inizio e menu,nome,Tu,,
 01-inizio-e-menu#84d147a5,Inizio e menu,frase,Non puoi farlo in questo momento.,,compare 2 volte
+01-inizio-e-menu#e4e07590,Inizio e menu,frase,Non sei più a questo tavolo,,
+01-inizio-e-menu#546ac6e1,Inizio e menu,frase,Il posto non è più libero,,
+01-inizio-e-menu#0ea233d4,Inizio e menu,frase,Un’altra persona si è seduta prima di te. Puoi scegliere un altro tavolo.,,
+01-inizio-e-menu#e0280393,Inizio e menu,titolo,Tavolo da soli,,titolo: al massimo 3 parole
 01-inizio-e-menu#01565d0d,Inizio e menu,frase,A questo tavolo si gioca da soli contro il computer.,,
 01-inizio-e-menu#9304124c,Inizio e menu,frase,Un tavolo si chiude dopo 5 minuti se nessuno è collegato.,,
 01-inizio-e-menu#4a0065e3,Inizio e menu,frase,Collegamento…,,
-01-inizio-e-menu#e0280393,Inizio e menu,titolo,Tavolo da soli,,titolo: al massimo 3 parole
 01-inizio-e-menu#2750c7a5,Inizio e menu,etichetta,Torna all’inizio,,
-01-inizio-e-menu#28603250,Inizio e menu,frase,Stai entrando al tavolo {1} come <b>{2}</b>…,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = codiceInFrase(r.code) · {2} = savedName().replace(/[<>&]/g, '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
+01-inizio-e-menu#28603250,Inizio e menu,frase,Stai entrando al tavolo {1} come <b>{2}</b>…,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = codiceInFrase(r.code) · {2} = ilNome.replace(/[<>&]/g, '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
 01-inizio-e-menu#087161d2,Inizio e menu,titolo,Vuoi uscire dalla partita?,,titolo: al massimo 3 parole
 01-inizio-e-menu#cf6cb921,Inizio e menu,frase,"Il posto resta tuo. Quando tocca a te, gli altri ti aspettano. Puoi rientrare con il codice {1} o dalla pagina d’inizio.",,Lascia {1}: il programma ci mette un valore. {1} = r.code
 01-inizio-e-menu#0f701479,Inizio e menu,etichetta,Esci,,
@@ -47,6 +51,12 @@
 01-inizio-e-menu#31477e20,Inizio e menu,titolo,Vuoi uscire dall’account?,,titolo: al massimo 3 parole
 01-inizio-e-menu#129b42c9,Inizio e menu,avviso,Link copiato,,
 01-inizio-e-menu#4d8cee2d,Inizio e menu,avviso,Scrivi il codice {1} su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = hostSito()"
+01-inizio-e-menu#d558a09a,Inizio e menu,titolo,Vuoi togliere {1} dal tavolo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
+01-inizio-e-menu#608d6443,Inizio e menu,frase,"Non potrà più rientrare a questo tavolo. Se la partita è in corso, il computer giocherà al suo posto.",,
+01-inizio-e-menu#8b5b4f7b,Inizio e menu,etichetta,Togli,,
+01-inizio-e-menu#85f23de0,Inizio e menu,titolo,Vuoi segnalare {1}?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
+01-inizio-e-menu#9ea10f72,Inizio e menu,frase,"Se due persone segnalano lo stesso giocatore, il giocatore deve lasciare il tavolo. Nessuno vede chi ha segnalato.",,
+01-inizio-e-menu#e6d1cfb1,Inizio e menu,etichetta,Segnala,,
 01-inizio-e-menu#e3e824bc,Inizio e menu,titolo,Vuoi interrompere la partita?,,titolo: al massimo 3 parole | compare 2 volte
 01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,compare 2 volte
 01-inizio-e-menu#2d3e09d8,Inizio e menu,etichetta,Continua a giocare,,compare 2 volte
@@ -61,6 +71,8 @@
 01-inizio-e-menu#55f9e89b,Inizio e menu,nome,Con gli amici,,
 01-inizio-e-menu#9dfd4edb,Inizio e menu,frase,Nella stessa stanza o a distanza,,
 01-inizio-e-menu#5571cf57,Inizio e menu,nome,Contro il computer,,
+01-inizio-e-menu#64f47088,Inizio e menu,nome,Con chi è su Desco,,
+01-inizio-e-menu#6167a07e,Inizio e menu,frase,Cominci contro il computer e chi arriva prende il suo posto,,
 01-inizio-e-menu#bc3ef788,Inizio e menu,etichetta,Hai vinto {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = vinte · {2} = vinte === 1 ? 'volta' : 'volte'"
 01-inizio-e-menu#d11c07a2,Inizio e menu,etichetta,volta,,
 01-inizio-e-menu#62b0fe49,Inizio e menu,etichetta,volte,,

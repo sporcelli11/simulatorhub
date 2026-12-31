@@ -40,6 +40,7 @@
 02-tavolo-prima-del-via#d2f669c6,Tavolo · fogli e menu «⋯»,nome,Reazioni sulla TV,,
 02-tavolo-prima-del-via#4ce4cf04,Tavolo · fogli e menu «⋯»,etichetta,Voce e ritmo,,compare 2 volte
 02-tavolo-prima-del-via#5cf4dba9,Tavolo · fogli e menu «⋯»,etichetta,Voce,,
+02-tavolo-prima-del-via#b2cf1124,Tavolo · fogli e menu «⋯»,nome,Aperto a tutti,,
 02-tavolo-prima-del-via#5e405946,Tavolo · fogli e menu «⋯»,etichetta,Ricollega la TV,,
 02-tavolo-prima-del-via#2f8b1f79,Tavolo · fogli e menu «⋯»,etichetta,Interrompi la partita,,
 02-tavolo-prima-del-via#3c0621d8,Tavolo · fogli e menu «⋯»,etichetta,Conferma la carta,,compare 3 volte
@@ -56,6 +57,11 @@
 02-tavolo-prima-del-via#189fcd49,Tavolo · fogli e menu «⋯»,frase,Il posto resta tuo. Ti avvisiamo quando tocca a te.,,
 02-tavolo-prima-del-via#536804a4,Tavolo · fogli e menu «⋯»,etichetta,Lascia la partita,,
 02-tavolo-prima-del-via#00ac6418,Tavolo · fogli e menu «⋯»,etichetta,Lascia il tavolo,,compare 2 volte
+02-tavolo-prima-del-via#98864947,Tavolo · fogli e menu «⋯»,etichetta,Persone al tavolo,,
+02-tavolo-prima-del-via#8b5b4f7b,Tavolo · fogli e menu «⋯»,etichetta,Togli,,compare 3 volte
+02-tavolo-prima-del-via#94f01716,Tavolo · fogli e menu «⋯»,etichetta,Togli {1},,Lascia {1}: il programma ci mette un valore. {1} = m.name | compare 2 volte
+02-tavolo-prima-del-via#e6d1cfb1,Tavolo · fogli e menu «⋯»,etichetta,Segnala,,
+02-tavolo-prima-del-via#12a07aa6,Tavolo · fogli e menu «⋯»,etichetta,Segnala {1},,Lascia {1}: il programma ci mette un valore. {1} = m.name
 02-tavolo-prima-del-via#56fa4e9f,Tavolo · fogli e menu «⋯»,etichetta,Le vostre regole,,
 02-tavolo-prima-del-via#22c36acf,Tavolo · fogli e menu «⋯»,titolo,Regole · {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(g.name) | titolo: al massimo 3 parole
 02-tavolo-prima-del-via#e432dc0d,Tavolo · fogli e menu «⋯»,etichetta,Torna al tavolo,,compare 3 volte
@@ -68,6 +74,8 @@
 02-tavolo-prima-del-via#c1b71085,Tavolo · fogli e menu «⋯»,titolo,Il tuo animale,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#33cad766,Tavolo · fogli e menu «⋯»,pulsante,Fatto,,pulsante: al massimo 2 parole | compare 2 volte
 02-tavolo-prima-del-via#7f6726e0,Tavolo · fogli e menu «⋯»,frase,Potete giocare nella stessa stanza o a distanza. Per aprire il tavolo serve un account.,,
+02-tavolo-prima-del-via#05aca914,Tavolo · fogli e menu «⋯»,frase,Per aprire il tavolo serve un account.,,
+02-tavolo-prima-del-via#9376b5c4,Tavolo · fogli e menu «⋯»,frase,Adesso c’è un tavolo con un posto libero,,
 02-tavolo-prima-del-via#2ec8b5e6,Tavolo · fogli e menu «⋯»,etichetta,Ultima volta,,
 02-tavolo-prima-del-via#965b6e2f,Tavolo · fogli e menu «⋯»,etichetta,Almeno {1} persone,,Lascia {1}: il programma ci mette un valore. {1} = minimo
 02-tavolo-prima-del-via#a4af3cf0,Tavolo · fogli e menu «⋯»,etichetta,Come si gioca,,
@@ -86,7 +94,6 @@
 02-tavolo-prima-del-via#58e5126b,Tavolo · fogli e menu «⋯»,etichetta,Ti aspettano,,
 02-tavolo-prima-del-via#8deb3a42,Tavolo · fogli e menu «⋯»,etichetta,al tavolo,,
 02-tavolo-prima-del-via#22777182,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Livello,,"si sente, non si vede: parole intere, niente sigle"
-02-tavolo-prima-del-via#8b5b4f7b,Tavolo · fogli e menu «⋯»,etichetta,Togli,,compare 2 volte
 02-tavolo-prima-del-via#f4956fe9,Tavolo · fogli e menu «⋯»,frase,Questa partita non si può controllare.,,
 02-tavolo-prima-del-via#d853370d,Tavolo · fogli e menu «⋯»,titolo,Controlla la partita,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#6a7b17bf,Tavolo · fogli e menu «⋯»,titolo,Le prese,,titolo: al massimo 3 parole
@@ -101,7 +108,6 @@
 02-tavolo-prima-del-via#7f73d796,Tavolo prima del via · telefono,etichetta,(tu),,compare 2 volte
 02-tavolo-prima-del-via#d6a8a9cc,Tavolo prima del via · telefono,voce per lettore di schermo,Cambia il tuo nome,,"si sente, non si vede: parole intere, niente sigle | compare 3 volte"
 02-tavolo-prima-del-via#68f742ab,Tavolo prima del via · telefono,pulsante,Cambia,,pulsante: al massimo 2 parole | compare 5 volte
-02-tavolo-prima-del-via#94f01716,Tavolo prima del via · telefono,voce per lettore di schermo,Togli {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(m.name) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#9b341f82,Tavolo prima del via · telefono,etichetta,da {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.min · {2} = p.max"
 02-tavolo-prima-del-via#b9333430,Tavolo prima del via · telefono,frase,Si gioca da soli,,
 02-tavolo-prima-del-via#0e8ae7fc,Tavolo prima del via · telefono,frase,Siete troppi: si gioca {1},,Lascia {1}: il programma ci mette un valore. {1} = siGioca(rules)
@@ -123,6 +129,7 @@
 02-tavolo-prima-del-via#c82c13b2,Tavolo prima del via · telefono,etichetta,Normale,,compare 2 volte
 02-tavolo-prima-del-via#3d522e9b,Tavolo prima del via · telefono,etichetta,Capotavola,,
 02-tavolo-prima-del-via#16640cd5,Tavolo prima del via · telefono,voce per lettore di schermo,"{1}: livello di {2}, computer. Cambia",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = lv · {2} = esc(m.name) | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#84a02ae1,Tavolo prima del via · telefono,frase,Cambia il tuo animale,,
 02-tavolo-prima-del-via#924645b3,Tavolo prima del via · telefono,etichetta,Computer,,
 02-tavolo-prima-del-via#51406409,Tavolo prima del via · telefono,etichetta,Posto libero,,
 02-tavolo-prima-del-via#a3be3402,Tavolo prima del via · telefono,voce per lettore di schermo,Posto libero: invita,,"si sente, non si vede: parole intere, niente sigle"
@@ -134,6 +141,10 @@
 02-tavolo-prima-del-via#8c194563,Tavolo prima del via · telefono,frase,Dove si vede il tavolo,,
 02-tavolo-prima-del-via#2cd7ca4e,Tavolo prima del via · telefono,etichetta,Questo computer,,
 02-tavolo-prima-del-via#91676dad,Tavolo prima del via · telefono,frase,": non collegata, tocca per collegarla",,
+02-tavolo-prima-del-via#975314fd,Tavolo prima del via · telefono,etichetta,Chi può entrare,,compare 2 volte
+02-tavolo-prima-del-via#5f429639,Tavolo prima del via · telefono,etichetta,Solo chi inviti,,
+02-tavolo-prima-del-via#148ba18e,Tavolo prima del via · telefono,etichetta,Tutti,,
+02-tavolo-prima-del-via#b85b113c,Tavolo prima del via · telefono,frase,Con «Tutti» chi è su Desco vede questo tavolo e può sedersi. Ognuno si chiama come il suo animale e per ogni mossa c’è un tempo.,,
 02-tavolo-prima-del-via#1db863d7,Tavolo prima del via · telefono,pulsante,Scambia,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#9c98feae,Tavolo prima del via · telefono,etichetta,Noi,,
 02-tavolo-prima-del-via#e71f0cb9,Tavolo prima del via · telefono,etichetta,Loro,,
@@ -180,13 +191,15 @@
 02-tavolo-prima-del-via#ba9f2feb,Tavolo prima del via · telefono,etichetta,{1} su {2} posti,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = ms.length · {2} = posti"
 02-tavolo-prima-del-via#979e1d81,Tavolo prima del via · telefono,etichetta,Sarai il capotavola,,
 02-tavolo-prima-del-via#4e10d5ff,Tavolo prima del via · telefono,frase,Le tue carte le vedi solo tu.,,
-02-tavolo-prima-del-via#2750c7a5,Tavolo prima del via · telefono,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle | compare 5 volte"
+02-tavolo-prima-del-via#2750c7a5,Tavolo prima del via · telefono,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle | compare 6 volte"
 02-tavolo-prima-del-via#32febe06,Tavolo prima del via · telefono,titolo,Come ti chiami?,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#7a71cf5c,Tavolo prima del via · telefono,etichetta,Siediti,,
-02-tavolo-prima-del-via#37b776f4,Tavolo prima del via · telefono,etichetta,Al tavolo,,
-02-tavolo-prima-del-via#c12e8705,Tavolo prima del via · telefono,etichetta,Chi sei,,
+02-tavolo-prima-del-via#7a71cf5c,Tavolo prima del via · telefono,etichetta,Siediti,,compare 2 volte
+02-tavolo-prima-del-via#37b776f4,Tavolo prima del via · telefono,etichetta,Al tavolo,,compare 2 volte
+02-tavolo-prima-del-via#c12e8705,Tavolo prima del via · telefono,etichetta,Chi sei,,compare 2 volte
 02-tavolo-prima-del-via#919f7201,Tavolo prima del via · telefono,voce per lettore di schermo,Nomi pronti,,"si sente, non si vede: parole intere, niente sigle"
-02-tavolo-prima-del-via#ed975eef,Tavolo prima del via · telefono,pulsante,Cambia animale,,pulsante: al massimo 2 parole
+02-tavolo-prima-del-via#ed975eef,Tavolo prima del via · telefono,pulsante,Cambia animale,,pulsante: al massimo 2 parole | compare 2 volte
+02-tavolo-prima-del-via#29632b98,Tavolo prima del via · telefono,titolo,Siediti al tavolo,,titolo: al massimo 3 parole | compare 2 volte
+02-tavolo-prima-del-via#374a167d,Tavolo prima del via · telefono,frase,A questo tavolo ognuno si chiama come il suo animale.,,
 02-tavolo-prima-del-via#96203416,Tavolo prima del via · telefono,titolo,Eri già a questo tavolo?,,titolo: al massimo 3 parole | compare 2 volte
 02-tavolo-prima-del-via#e1e85827,Tavolo prima del via · telefono,etichetta,Decide {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(capo.name)
 02-tavolo-prima-del-via#0543f9bb,Tavolo prima del via · telefono,etichetta,Decide il capotavola,,
@@ -227,7 +240,6 @@
 02-tavolo-prima-del-via#fb54dfec,Tavolo prima del via · TV,etichetta,Desco,,
 02-tavolo-prima-del-via#0149fe0d,Tavolo prima del via · TV,titolo,Al tavolo{1},,Lascia {1}: il programma ci mette un valore. {1} = quanti | titolo: al massimo 3 parole
 02-tavolo-prima-del-via#5571cf57,Tavolo prima del via · TV,titolo,Contro il computer,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#29632b98,Tavolo prima del via · TV,titolo,Siediti al tavolo,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#f8c71943,Tavolo prima del via · TV,frase,Ognuno vede le sue carte sul telefono.,,
 02-tavolo-prima-del-via#4657d948,Tavolo prima del via · TV,frase,<b>Questo schermo mostra il tavolo:</b> trasmetti lo schermo alla TV.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#a269258b,Tavolo prima del via · TV,frase,Su questo schermo non si vedono le carte dei giocatori.,,

@@ -33,7 +33,7 @@ import { locandina } from './locandine.js';
 import { modiDi, LIVELLI, cartaGioco, modoDelGioco, notaAccount } from './menu.js';
 import { GAMES } from '../../../games/index.js';
 import { qrSvg, mancano, sezioneHTML, NOTA_APERTO } from './salotto.js';
-import { siApre, tavoliAperti, MOTIVI_SEGNALA } from './aperti.js';
+import { siApre, tavoliAperti } from './aperti.js';
 import { strisciaTV } from './partita.js';
 import { persona, coloreMembro, dato, datiHTML, giocatori, durata, codice, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
@@ -65,7 +65,7 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-collega', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo', 'foglio-voce', 'foglio-segnala', 'foglio-animale']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-collega', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo', 'foglio-voce', 'foglio-animale']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
@@ -189,13 +189,6 @@ export function personeHTML(st){
   const bt = (act, m, testo, voceIntera) => `<button type="button" class="btn testo" data-act="${act}" data-id="${m.id}" aria-label="${esc(voceIntera)}">${testo}</button>`;
   return sezioneHTML('mt-persone', 'Persone al tavolo', altri.map(({ m, i }) => `<div class="riga-persona">${persona({ nome: m.name, colore: coloreMembro(m, i), animale: m.animale })}<span class="riga-persona-azioni">${st.me.capo ? bt('togli', m, 'Togli', `Togli ${m.name}`) : ''}${bt('segnala', m, 'Segnala', `Segnala ${m.name}`)}</span></div>`).join(''));
 }
-/** «Segnala»: solo motivi pronti, niente da scrivere (services/table/src/table.js, «segnala»). */
-export function segnalaHTML(m){
-  return `${chiudiX}<h2 id="foglio-segnala-titolo">Perché vuoi segnalare ${esc(m.name)}?</h2>
-    <div class="voci">${MOTIVI_SEGNALA.map(([k, testo]) => `<button type="button" class="voce" data-act="segnala-motivo" data-id="${m.id}" data-val="${k}"><span>${testo}</span></button>`).join('')}</div>
-    <p class="nota">Chi viene segnalato da due persone deve lasciare il tavolo.</p>`;
-}
-export function apriSegnala(m){ if (!m || m.bot) return; const d = finestra('foglio-segnala', 'foglio-segnala'); d.innerHTML = segnalaHTML(m); apri(d); }
 export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tavolo'); d.innerHTML = menuTavoloHTML(ctx); apri(d); }
 /** Ridisegna il menu se è aperto (cambio di mazzo, di conferma, della TV). */
 export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu-tavolo'); if (d?.open){ const det = d.querySelector('details')?.open; d.innerHTML = menuTavoloHTML(ctx); if (det) d.querySelector('details').open = true; } }

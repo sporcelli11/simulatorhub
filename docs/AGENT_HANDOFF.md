@@ -3453,3 +3453,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Dal vivo, con un telefono simulato che non entra nei conti: Inizio, `/en/`, TV e console si aprono; una Briscola contro il computer con una
   carta giocata e la ricarica che ritrova la partita; `/api/admin/partite-cominciate` senza accesso risponde 401. **Da guardare con la
   passkey di Sergio**: l'elenco «Quanti ospiti in ogni partita» con i numeri veri.
+- Passo 178 (31/12, ramo `claude/project-thread-csb241`, **non pubblicato: aspetta il sì di Sergio**). **Tavoli aperti a tutti**
+  (G41, `docs/gaming-hub/stanze-pubbliche.md`): «Con chi è su Desco», «Tavoli aperti adesso» sull'Inizio, nel catalogo e nella pagina del
+  gioco, «Chi può entrare», nomi degli animali, «Togli» e «Segnala», conti nella console. Nessuna migrazione. Prove: `npm test`
+  senza rosse, `npm run e2e:aperti` (nuova), `hub-tavolo`, `hub-uscita`, `hub-inglese`, `sito`, `console-tempo-reale`. **Non provato**:
+  telefoni e TV veri, iPhone, Cloudflare vero. **Con il sì**: le tre righe dei termini (§6), unire il ramo pubblicato, pubblicare,
+  le due righe su Iubenda.

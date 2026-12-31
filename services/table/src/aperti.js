@@ -12,8 +12,6 @@ export const GIOCHI_APERTI = Object.freeze(['briscola', 'scopa', 'rubamazzo', 'd
 export const siApre = (game) => GIOCHI_APERTI.includes(game);
 /** Al tavolo aperto c'è sempre un tempo per la mossa, da quando le persone sono due: nessuno resta ad aspettare. */
 export const TEMPO_APERTO = 60;
-/** Perché si segnala qualcuno: solo motivi pronti, niente da scrivere. */
-export const MOTIVI = Object.freeze(['fermo', 'disturba', 'altro']);
 /** Con le segnalazioni di tante persone diverse chi è segnalato lascia il tavolo, anche se il capotavola non fa niente. */
 export const SEGNALAZIONI_VIA = 2;
 export const NOME_COMPUTER = 'Computer';

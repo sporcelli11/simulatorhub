@@ -85,7 +85,7 @@ import { animaleValido, coloreValido, coloreLibero } from '../../../packages/gio
 import { nomeOffensivo } from '../../../packages/giocatore/src/nomi.js';
 import { audioDelTavolo, unisciAudio } from '../../../packages/narratore/src/impostazioni.js';
 import { reazioneValida, REAZIONE_MS, REAZIONE_OGNI_MS } from '../../../packages/giocatore/src/reazioni.js';
-import { siApre, nonSiApre, computerLiberi, postiLiberi, massimoPosti, animalePer, nomeAnimale, NOME_COMPUTER, TEMPO_APERTO, MOTIVI, SEGNALAZIONI_VIA, TOLTI_MAX } from './aperti.js';
+import { siApre, nonSiApre, computerLiberi, postiLiberi, massimoPosti, animalePer, nomeAnimale, NOME_COMPUTER, TEMPO_APERTO, SEGNALAZIONI_VIA, TOLTI_MAX } from './aperti.js';
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000,
@@ -1123,11 +1123,10 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
       apriATutti(table, me, { games, now });
       return done();
     }
-    // «Segnala»: un motivo pronto, una volta per persona. Lo legge la console; con SEGNALAZIONI_VIA persone diverse chi è
+    // «Segnala»: una volta per persona, senza niente da scrivere. Lo legge la console; con SEGNALAZIONI_VIA persone diverse chi è
     // segnalato lascia il tavolo
     case 'segnala': {
       if (!table.anonimo) return fail('segnala', 'Si può segnalare solo a un tavolo aperto a tutti.');
-      if (!MOTIVI.includes(msg.motivo)) return fail('segnala', 'Scegli un motivo.');
       const m = table.members.find((x) => !x.bot && x.id === msg.id && x.id !== me.id);
       if (!m) return fail('persona', 'Questa persona non è al tavolo.');
       if (m.segnalato?.includes(me.keyHash)) return { ok: true, changed: false, risposta: { t: 'segnalato' } };

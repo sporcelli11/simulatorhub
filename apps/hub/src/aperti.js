@@ -75,7 +75,7 @@ const riga = (t) => {
   return `<li data-k="ta-${t.codice}"><button type="button" class="tavolo-aperto" data-act="siediti-aperto" data-id="${t.codice}" data-gioco="${t.gioco}" aria-label="${esc(`${g.name}: ${statoAperto(t)}, ${postiAperto(t.liberi)}. Siediti`)}">
     <span class="gioco-miniatura" data-gioco="${t.gioco}" aria-hidden="true">${locandina(t.gioco)}</span>
     <span class="ta-testo"><b>${esc(g.name)}</b><span>${statoAperto(t)}</span><span class="ta-posti">${ICON.persone}<span>${postiAperto(t.liberi)}</span></span></span>
-    <span class="ta-siediti" aria-hidden="true">${ICON.entra}<span>Siediti</span></span></button></li>`;
+    <span class="ta-siediti" aria-hidden="true">Siediti</span></button></li>`;
 };
 /** Quanti se ne vedono: l'elenco è un invito, non un catalogo. */
 export const IN_VISTA = 6;
@@ -104,6 +104,8 @@ export function novitaAperto(st, code){
   presenti = { code, id: new Set(ora.map((m) => m.id)) };
   if (!prima) return t.phase === 'partita' ? benvenuto(code) : '';
   const nuovo = ora.find((m) => m.id !== st.me.id && !prima.has(m.id));
+  // chi apre il tavolo passa un attimo dall'attesa: la sua frase arriva quando la partita comincia
+  if (!nuovo && t.phase === 'partita' && arrivoAperto(code) === 'mio') return benvenuto(code);
   if (!nuovo || t.phase === 'salotto') return '';
   return t.phase === 'partita' ? `Arriva ${nuovo.name}: gioca al posto del computer.` : `Arriva ${nuovo.name}: giocherà la prossima partita.`;
 }
@@ -114,6 +116,3 @@ function benvenuto(code){
   memo.set(k, '1');
   return come === 'mio' ? 'Il tavolo è aperto a tutti: chi arriva prende il posto del computer.' : 'Hai preso il posto del computer. La partita è già cominciata.';
 }
-
-/** I motivi pronti di «Segnala» (services/table/src/aperti.js, MOTIVI). */
-export const MOTIVI_SEGNALA = Object.freeze([['fermo', 'Non gioca'], ['disturba', 'Disturba con le reazioni'], ['altro', 'Un altro motivo']]);

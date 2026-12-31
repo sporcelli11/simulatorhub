@@ -112,7 +112,7 @@ import { segnaScorre } from './scorre.js';
 import { tvScreen } from './tv.js';
 import { applicaTovaglia } from './tovaglie.js';
 import { CAPITOLI_GUIDA } from './guida.js';
-import { apriMenuTavolo, apriFoglioVoce, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriSegnala, apriTraguardo, apriFoglioTv, apriCollegaTv, invitaQuiHTML } from './menu-tavolo.js';
+import { apriMenuTavolo, apriFoglioVoce, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo, apriFoglioTv, apriCollegaTv, invitaQuiHTML } from './menu-tavolo.js';
 import { creaAperti, mostraAperti, tavoliAperti, arrivoAperto, segnaAperto, nomeAlTavolo, novitaAperto } from './aperti.js';
 import { nomeDi } from './parole-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
@@ -729,7 +729,7 @@ function renderPhone(r, st){
     return paint('salotto', lobbyHTML(r, st, g, { bars, modo: modoTavolo(r.code, st), contro: controTavolo(r.code), livello: livelloComputer(st.table.game), lega: rigaLegaHTML(st), tondoLega: haLeghe(), scambio, invito: schermoLargo() ? invitaQuiHTML(r.code) : '' }));
   }
   paint('gioco', phoneGameHTML(r, st, ui, sel, { bars, esito: esitoLegaHTML(st), festa: r.prova ? '' : festaHTML(registraCammino(st, ricordo)) + descoinFineHTML(st) + invitoAccountHTML(st) }), true);
-  if (!r.prova) suggerisciPosti(app, avviso);   // posti compatti (G22): la prima volta, «Tocca un nome…»
+  if (!r.prova && !st.table.anonimo) suggerisciPosti(app, avviso);   // posti compatti (G22): la prima volta, «Tocca un nome…»
 }
 
 /** Dove si vede il tavolo (studio «Dove e contro chi»): 'tv' se il capotavola l'ha scelto in «Dove si vede il tavolo»
@@ -1028,8 +1028,10 @@ document.addEventListener('click', (e) => {
       const m = shown?.table.members.find((x) => x.id === id);
       return m && chiediConferma({ titolo: `Vuoi togliere ${m.name} dal tavolo?`, testo: 'Non potrà più rientrare a questo tavolo. Se la partita è in corso, il computer giocherà al suo posto.', si: 'Togli', no: 'Annulla', onSi: () => conn?.send({ t: 'togli', id }) });
     }
-    case 'segnala': return apriSegnala(shown?.table.members.find((x) => x.id === id));
-    case 'segnala-motivo': chiudiPiano(a.closest('dialog')); return void conn?.send({ t: 'segnala', id, motivo: a.dataset.val });
+    case 'segnala': {
+      const m = shown?.table.members.find((x) => x.id === id);
+      return m && chiediConferma({ titolo: `Vuoi segnalare ${m.name}?`, testo: 'Se due persone segnalano lo stesso giocatore, il giocatore deve lasciare il tavolo. Nessuno vede chi ha segnalato.', si: 'Segnala', no: 'Annulla', onSi: () => conn?.send({ t: 'segnala', id }) });
+    }
     case 'cambia-nome':
       if (shown?.table.anonimo) return chiediAnimale({ animale: savedAnimale(), colore: mioColore() });   // al tavolo aperto a tutti si cambia l'animale, non il nome
       return chiediNome(shown?.me?.name || savedName(), { animale: savedAnimale(), colore: mioColore() });   // il nome al tavolo («Nonna 2»)

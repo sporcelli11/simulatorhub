@@ -175,15 +175,14 @@ test('il capotavola toglie una persona anche a partita cominciata, e chi è tolt
   await send(t, capo, { t: 'aperto', si: false }); assert.equal((await ciao(t, 1)).r.error, 'fuori');
 });
 
-test('«Segnala»: solo motivi pronti, una volta a testa; con due persone diverse chi è segnalato esce', async () => {
+test('«Segnala»: una volta a testa; con due persone diverse chi è segnalato esce', async () => {
   const { t, capo } = await tavolo('briscola', 0);
-  assert.equal((await send(t, capo, { t: 'segnala', id: 'g1', motivo: 'altro' })).error, 'segnala');
+  assert.equal((await send(t, capo, { t: 'segnala', id: 'g1' })).error, 'segnala');
   await send(t, capo, { t: 'aperto', si: true });
   const a = (await ciao(t, 1)).att, b = (await ciao(t, 2)).att;
-  assert.equal((await send(t, a, { t: 'segnala', id: b.id, motivo: 'è un…' })).error, 'segnala');
-  for (let i = 0; i < 3; i++) assert.equal((await send(t, a, { t: 'segnala', id: b.id, motivo: 'disturba' })).risposta.t, 'segnalato');
+  for (let i = 0; i < 3; i++) assert.equal((await send(t, a, { t: 'segnala', id: b.id })).risposta.t, 'segnalato');
   assert.equal(t.aperto.segnalati, 1); assert.equal(t.members.length, 3);
-  const idb = b.id, r = await send(t, capo, { t: 'segnala', id: b.id, motivo: 'fermo' });
+  const idb = b.id, r = await send(t, capo, { t: 'segnala', id: b.id });
   assert.deepEqual(r.fuori, [idb]); assert.equal(t.members.length, 2); assert.equal((await ciao(t, 2)).r.error, 'fuori');
   assert.ok(!JSON.stringify(vista(t, a)).includes('segnalat'), 'nessuno vede chi ha segnalato');
 });

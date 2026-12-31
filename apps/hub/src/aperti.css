@@ -2,7 +2,7 @@
    di un gioco; «Persone al tavolo» nel menu «⋯». CSS per i browser delle TV: niente CSS annidato, :has, color-mix. */
 .sezione-aperti { min-width: 0; }
 .tavoli-aperti { display: grid; gap: .625rem; margin: 0; padding: 0; list-style: none; }
-button.tavolo-aperto { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .25rem .75rem; width: 100%; min-height: 5rem; padding: .5rem .75rem .5rem .5rem;
+button.tavolo-aperto { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .25rem .75rem; width: 100%; min-height: 5rem; padding: .75rem;
   border: 0; border-radius: .875rem; background: var(--incasso); color: var(--avorio); box-shadow: inset 0 0 0 2px var(--anello); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation;
   transition: transform var(--dur-rapido) var(--curva-arrivo); }
 button.tavolo-aperto:active { transform: translateY(2px); }
@@ -11,10 +11,11 @@ button.tavolo-aperto:active { transform: translateY(2px); }
 .ta-testo b { font: var(--peso-titolo) var(--fs-nome-gioco)/1.1 var(--font-titoli); }
 .ta-posti { display: flex; align-items: center; gap: .375rem; font-weight: var(--peso-forte); }
 .ta-posti .ico { width: 1.125rem; height: 1.125rem; flex: none; }
-.ta-siediti { display: grid; justify-items: center; gap: .125rem; padding: .5rem .625rem; border-radius: .75rem; background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); }
-.ta-siediti .ico { width: 1.375rem; height: 1.375rem; }
+.ta-siediti { display: inline-flex; align-items: center; min-height: var(--bersaglio); padding: 0 .75rem; border-radius: .75rem; background: var(--oro-400); color: var(--inchiostro-900); font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); }
 @media (min-width: 700px) { .inizio .tavoli-aperti, .catalogo .tavoli-aperti { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .chi-entra .pillola { flex: 1 1 auto; justify-content: center; }
 .riga-persona { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: var(--bersaglio-grande); }
 .riga-persona + .riga-persona { border-top: 1px solid var(--linea); }
 .riga-persona-azioni { display: flex; flex: none; gap: .25rem; }
+.catalogo .sezione-aperti { margin-bottom: var(--spazio-3); }
+.modo-tondo[data-modo="aperto"] { background: var(--gioco-blu); }

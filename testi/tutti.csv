@@ -9,6 +9,7 @@
 01-inizio-e-menu#f62e427a,Inizio e menu,avviso,la partita è finita,,
 01-inizio-e-menu#054e1e66,Inizio e menu,avviso,gioca il computer,,
 01-inizio-e-menu#588aa77f,Inizio e menu,frase,Solo chi ha aperto il tavolo può collegare la TV.,,compare 2 volte
+01-inizio-e-menu#be0709f2,Inizio e menu,avviso,Grazie. Abbiamo ricevuto la segnalazione.,,
 01-inizio-e-menu#b190d61b,Inizio e menu,avviso,TV collegata,,
 01-inizio-e-menu#fb54dfec,Inizio e menu,etichetta,Desco,,compare 10 volte
 01-inizio-e-menu#452a5b78,Inizio e menu,frase,Un momento…,,compare 2 volte
@@ -18,15 +19,18 @@
 01-inizio-e-menu#aeb08ff0,Inizio e menu,titolo,Vuoi passare il posto di {1} al telefono nuovo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
 01-inizio-e-menu#5e43696e,Inizio e menu,frase,Le carte di {1} passano al telefono nuovo. Con quello vecchio non potrai più entrare al tavolo.,,Lascia {1}: il programma ci mette un valore. {1} = m.name
 01-inizio-e-menu#2e1ea0cd,Inizio e menu,etichetta,Passa il posto,,
-01-inizio-e-menu#6c3de538,Inizio e menu,etichetta,Annulla,,
+01-inizio-e-menu#6c3de538,Inizio e menu,etichetta,Annulla,,compare 3 volte
 01-inizio-e-menu#b44892b7,Inizio e menu,nome,Tu,,
 01-inizio-e-menu#84d147a5,Inizio e menu,frase,Non puoi farlo in questo momento.,,compare 2 volte
+01-inizio-e-menu#e4e07590,Inizio e menu,frase,Non sei più a questo tavolo,,
+01-inizio-e-menu#546ac6e1,Inizio e menu,frase,Il posto non è più libero,,
+01-inizio-e-menu#0ea233d4,Inizio e menu,frase,Un’altra persona si è seduta prima di te. Puoi scegliere un altro tavolo.,,
+01-inizio-e-menu#e0280393,Inizio e menu,titolo,Tavolo da soli,,titolo: al massimo 3 parole
 01-inizio-e-menu#01565d0d,Inizio e menu,frase,A questo tavolo si gioca da soli contro il computer.,,
 01-inizio-e-menu#9304124c,Inizio e menu,frase,Un tavolo si chiude dopo 5 minuti se nessuno è collegato.,,
 01-inizio-e-menu#4a0065e3,Inizio e menu,frase,Collegamento…,,
-01-inizio-e-menu#e0280393,Inizio e menu,titolo,Tavolo da soli,,titolo: al massimo 3 parole
 01-inizio-e-menu#2750c7a5,Inizio e menu,etichetta,Torna all’inizio,,
-01-inizio-e-menu#28603250,Inizio e menu,frase,Stai entrando al tavolo {1} come <b>{2}</b>…,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = codiceInFrase(r.code) · {2} = savedName().replace(/[<>&]/g, '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
+01-inizio-e-menu#28603250,Inizio e menu,frase,Stai entrando al tavolo {1} come <b>{2}</b>…,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = codiceInFrase(r.code) · {2} = ilNome.replace(/[<>&]/g, '') | Lascia i segni fra < e > come sono (grassetto, a capo)"
 01-inizio-e-menu#087161d2,Inizio e menu,titolo,Vuoi uscire dalla partita?,,titolo: al massimo 3 parole
 01-inizio-e-menu#cf6cb921,Inizio e menu,frase,"Il posto resta tuo. Quando tocca a te, gli altri ti aspettano. Puoi rientrare con il codice {1} o dalla pagina d’inizio.",,Lascia {1}: il programma ci mette un valore. {1} = r.code
 01-inizio-e-menu#0f701479,Inizio e menu,etichetta,Esci,,
@@ -47,6 +51,12 @@
 01-inizio-e-menu#31477e20,Inizio e menu,titolo,Vuoi uscire dall’account?,,titolo: al massimo 3 parole
 01-inizio-e-menu#129b42c9,Inizio e menu,avviso,Link copiato,,
 01-inizio-e-menu#4d8cee2d,Inizio e menu,avviso,Scrivi il codice {1} su {2}.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = code · {2} = hostSito()"
+01-inizio-e-menu#d558a09a,Inizio e menu,titolo,Vuoi togliere {1} dal tavolo?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
+01-inizio-e-menu#608d6443,Inizio e menu,frase,"Non potrà più rientrare a questo tavolo. Se la partita è in corso, il computer giocherà al suo posto.",,
+01-inizio-e-menu#8b5b4f7b,Inizio e menu,etichetta,Togli,,
+01-inizio-e-menu#85f23de0,Inizio e menu,titolo,Vuoi segnalare {1}?,,Lascia {1}: il programma ci mette un valore. {1} = m.name | titolo: al massimo 3 parole
+01-inizio-e-menu#9ea10f72,Inizio e menu,frase,"Se due persone segnalano lo stesso giocatore, il giocatore deve lasciare il tavolo. Nessuno vede chi ha segnalato.",,
+01-inizio-e-menu#e6d1cfb1,Inizio e menu,etichetta,Segnala,,
 01-inizio-e-menu#e3e824bc,Inizio e menu,titolo,Vuoi interrompere la partita?,,titolo: al massimo 3 parole | compare 2 volte
 01-inizio-e-menu#d94fc8e0,Inizio e menu,etichetta,Interrompi,,compare 2 volte
 01-inizio-e-menu#2d3e09d8,Inizio e menu,etichetta,Continua a giocare,,compare 2 volte
@@ -61,6 +71,8 @@
 01-inizio-e-menu#55f9e89b,Inizio e menu,nome,Con gli amici,,
 01-inizio-e-menu#9dfd4edb,Inizio e menu,frase,Nella stessa stanza o a distanza,,
 01-inizio-e-menu#5571cf57,Inizio e menu,nome,Contro il computer,,
+01-inizio-e-menu#64f47088,Inizio e menu,nome,Con chi è su Desco,,
+01-inizio-e-menu#6167a07e,Inizio e menu,frase,Cominci contro il computer e chi arriva prende il suo posto,,
 01-inizio-e-menu#bc3ef788,Inizio e menu,etichetta,Hai vinto {1} {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = vinte · {2} = vinte === 1 ? 'volta' : 'volte'"
 01-inizio-e-menu#d11c07a2,Inizio e menu,etichetta,volta,,
 01-inizio-e-menu#62b0fe49,Inizio e menu,etichetta,volte,,
@@ -215,6 +227,7 @@
 02-tavolo-prima-del-via#d2f669c6,Tavolo · fogli e menu «⋯»,nome,Reazioni sulla TV,,
 02-tavolo-prima-del-via#4ce4cf04,Tavolo · fogli e menu «⋯»,etichetta,Voce e ritmo,,compare 2 volte
 02-tavolo-prima-del-via#5cf4dba9,Tavolo · fogli e menu «⋯»,etichetta,Voce,,
+02-tavolo-prima-del-via#b2cf1124,Tavolo · fogli e menu «⋯»,nome,Aperto a tutti,,
 02-tavolo-prima-del-via#5e405946,Tavolo · fogli e menu «⋯»,etichetta,Ricollega la TV,,
 02-tavolo-prima-del-via#2f8b1f79,Tavolo · fogli e menu «⋯»,etichetta,Interrompi la partita,,
 02-tavolo-prima-del-via#3c0621d8,Tavolo · fogli e menu «⋯»,etichetta,Conferma la carta,,compare 3 volte
@@ -231,6 +244,11 @@
 02-tavolo-prima-del-via#189fcd49,Tavolo · fogli e menu «⋯»,frase,Il posto resta tuo. Ti avvisiamo quando tocca a te.,,
 02-tavolo-prima-del-via#536804a4,Tavolo · fogli e menu «⋯»,etichetta,Lascia la partita,,
 02-tavolo-prima-del-via#00ac6418,Tavolo · fogli e menu «⋯»,etichetta,Lascia il tavolo,,compare 2 volte
+02-tavolo-prima-del-via#98864947,Tavolo · fogli e menu «⋯»,etichetta,Persone al tavolo,,
+02-tavolo-prima-del-via#8b5b4f7b,Tavolo · fogli e menu «⋯»,etichetta,Togli,,compare 3 volte
+02-tavolo-prima-del-via#94f01716,Tavolo · fogli e menu «⋯»,etichetta,Togli {1},,Lascia {1}: il programma ci mette un valore. {1} = m.name | compare 2 volte
+02-tavolo-prima-del-via#e6d1cfb1,Tavolo · fogli e menu «⋯»,etichetta,Segnala,,
+02-tavolo-prima-del-via#12a07aa6,Tavolo · fogli e menu «⋯»,etichetta,Segnala {1},,Lascia {1}: il programma ci mette un valore. {1} = m.name
 02-tavolo-prima-del-via#56fa4e9f,Tavolo · fogli e menu «⋯»,etichetta,Le vostre regole,,
 02-tavolo-prima-del-via#22c36acf,Tavolo · fogli e menu «⋯»,titolo,Regole · {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(g.name) | titolo: al massimo 3 parole
 02-tavolo-prima-del-via#e432dc0d,Tavolo · fogli e menu «⋯»,etichetta,Torna al tavolo,,compare 3 volte
@@ -243,6 +261,8 @@
 02-tavolo-prima-del-via#c1b71085,Tavolo · fogli e menu «⋯»,titolo,Il tuo animale,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#33cad766,Tavolo · fogli e menu «⋯»,pulsante,Fatto,,pulsante: al massimo 2 parole | compare 2 volte
 02-tavolo-prima-del-via#7f6726e0,Tavolo · fogli e menu «⋯»,frase,Potete giocare nella stessa stanza o a distanza. Per aprire il tavolo serve un account.,,
+02-tavolo-prima-del-via#05aca914,Tavolo · fogli e menu «⋯»,frase,Per aprire il tavolo serve un account.,,
+02-tavolo-prima-del-via#9376b5c4,Tavolo · fogli e menu «⋯»,frase,Adesso c’è un tavolo con un posto libero,,
 02-tavolo-prima-del-via#2ec8b5e6,Tavolo · fogli e menu «⋯»,etichetta,Ultima volta,,
 02-tavolo-prima-del-via#965b6e2f,Tavolo · fogli e menu «⋯»,etichetta,Almeno {1} persone,,Lascia {1}: il programma ci mette un valore. {1} = minimo
 02-tavolo-prima-del-via#a4af3cf0,Tavolo · fogli e menu «⋯»,etichetta,Come si gioca,,
@@ -261,7 +281,6 @@
 02-tavolo-prima-del-via#58e5126b,Tavolo · fogli e menu «⋯»,etichetta,Ti aspettano,,
 02-tavolo-prima-del-via#8deb3a42,Tavolo · fogli e menu «⋯»,etichetta,al tavolo,,
 02-tavolo-prima-del-via#22777182,Tavolo · fogli e menu «⋯»,voce per lettore di schermo,Livello,,"si sente, non si vede: parole intere, niente sigle"
-02-tavolo-prima-del-via#8b5b4f7b,Tavolo · fogli e menu «⋯»,etichetta,Togli,,compare 2 volte
 02-tavolo-prima-del-via#f4956fe9,Tavolo · fogli e menu «⋯»,frase,Questa partita non si può controllare.,,
 02-tavolo-prima-del-via#d853370d,Tavolo · fogli e menu «⋯»,titolo,Controlla la partita,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#6a7b17bf,Tavolo · fogli e menu «⋯»,titolo,Le prese,,titolo: al massimo 3 parole
@@ -276,7 +295,6 @@
 02-tavolo-prima-del-via#7f73d796,Tavolo prima del via · telefono,etichetta,(tu),,compare 2 volte
 02-tavolo-prima-del-via#d6a8a9cc,Tavolo prima del via · telefono,voce per lettore di schermo,Cambia il tuo nome,,"si sente, non si vede: parole intere, niente sigle | compare 3 volte"
 02-tavolo-prima-del-via#68f742ab,Tavolo prima del via · telefono,pulsante,Cambia,,pulsante: al massimo 2 parole | compare 5 volte
-02-tavolo-prima-del-via#94f01716,Tavolo prima del via · telefono,voce per lettore di schermo,Togli {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(m.name) | si sente, non si vede: parole intere, niente sigle"
 02-tavolo-prima-del-via#9b341f82,Tavolo prima del via · telefono,etichetta,da {1} a {2},,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.min · {2} = p.max"
 02-tavolo-prima-del-via#b9333430,Tavolo prima del via · telefono,frase,Si gioca da soli,,
 02-tavolo-prima-del-via#0e8ae7fc,Tavolo prima del via · telefono,frase,Siete troppi: si gioca {1},,Lascia {1}: il programma ci mette un valore. {1} = siGioca(rules)
@@ -298,6 +316,7 @@
 02-tavolo-prima-del-via#c82c13b2,Tavolo prima del via · telefono,etichetta,Normale,,compare 2 volte
 02-tavolo-prima-del-via#3d522e9b,Tavolo prima del via · telefono,etichetta,Capotavola,,
 02-tavolo-prima-del-via#16640cd5,Tavolo prima del via · telefono,voce per lettore di schermo,"{1}: livello di {2}, computer. Cambia",,"Lascia {1}, {2}: il programma ci mette un valore. {1} = lv · {2} = esc(m.name) | si sente, non si vede: parole intere, niente sigle"
+02-tavolo-prima-del-via#84a02ae1,Tavolo prima del via · telefono,frase,Cambia il tuo animale,,
 02-tavolo-prima-del-via#924645b3,Tavolo prima del via · telefono,etichetta,Computer,,
 02-tavolo-prima-del-via#51406409,Tavolo prima del via · telefono,etichetta,Posto libero,,
 02-tavolo-prima-del-via#a3be3402,Tavolo prima del via · telefono,voce per lettore di schermo,Posto libero: invita,,"si sente, non si vede: parole intere, niente sigle"
@@ -309,6 +328,10 @@
 02-tavolo-prima-del-via#8c194563,Tavolo prima del via · telefono,frase,Dove si vede il tavolo,,
 02-tavolo-prima-del-via#2cd7ca4e,Tavolo prima del via · telefono,etichetta,Questo computer,,
 02-tavolo-prima-del-via#91676dad,Tavolo prima del via · telefono,frase,": non collegata, tocca per collegarla",,
+02-tavolo-prima-del-via#975314fd,Tavolo prima del via · telefono,etichetta,Chi può entrare,,compare 2 volte
+02-tavolo-prima-del-via#5f429639,Tavolo prima del via · telefono,etichetta,Solo chi inviti,,
+02-tavolo-prima-del-via#148ba18e,Tavolo prima del via · telefono,etichetta,Tutti,,
+02-tavolo-prima-del-via#b85b113c,Tavolo prima del via · telefono,frase,Con «Tutti» chi è su Desco vede questo tavolo e può sedersi. Ognuno si chiama come il suo animale e per ogni mossa c’è un tempo.,,
 02-tavolo-prima-del-via#1db863d7,Tavolo prima del via · telefono,pulsante,Scambia,,pulsante: al massimo 2 parole
 02-tavolo-prima-del-via#9c98feae,Tavolo prima del via · telefono,etichetta,Noi,,
 02-tavolo-prima-del-via#e71f0cb9,Tavolo prima del via · telefono,etichetta,Loro,,
@@ -355,13 +378,15 @@
 02-tavolo-prima-del-via#ba9f2feb,Tavolo prima del via · telefono,etichetta,{1} su {2} posti,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = ms.length · {2} = posti"
 02-tavolo-prima-del-via#979e1d81,Tavolo prima del via · telefono,etichetta,Sarai il capotavola,,
 02-tavolo-prima-del-via#4e10d5ff,Tavolo prima del via · telefono,frase,Le tue carte le vedi solo tu.,,
-02-tavolo-prima-del-via#2750c7a5,Tavolo prima del via · telefono,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle | compare 5 volte"
+02-tavolo-prima-del-via#2750c7a5,Tavolo prima del via · telefono,voce per lettore di schermo,Torna all’inizio,,"si sente, non si vede: parole intere, niente sigle | compare 6 volte"
 02-tavolo-prima-del-via#32febe06,Tavolo prima del via · telefono,titolo,Come ti chiami?,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#7a71cf5c,Tavolo prima del via · telefono,etichetta,Siediti,,
-02-tavolo-prima-del-via#37b776f4,Tavolo prima del via · telefono,etichetta,Al tavolo,,
-02-tavolo-prima-del-via#c12e8705,Tavolo prima del via · telefono,etichetta,Chi sei,,
+02-tavolo-prima-del-via#7a71cf5c,Tavolo prima del via · telefono,etichetta,Siediti,,compare 2 volte
+02-tavolo-prima-del-via#37b776f4,Tavolo prima del via · telefono,etichetta,Al tavolo,,compare 2 volte
+02-tavolo-prima-del-via#c12e8705,Tavolo prima del via · telefono,etichetta,Chi sei,,compare 2 volte
 02-tavolo-prima-del-via#919f7201,Tavolo prima del via · telefono,voce per lettore di schermo,Nomi pronti,,"si sente, non si vede: parole intere, niente sigle"
-02-tavolo-prima-del-via#ed975eef,Tavolo prima del via · telefono,pulsante,Cambia animale,,pulsante: al massimo 2 parole
+02-tavolo-prima-del-via#ed975eef,Tavolo prima del via · telefono,pulsante,Cambia animale,,pulsante: al massimo 2 parole | compare 2 volte
+02-tavolo-prima-del-via#29632b98,Tavolo prima del via · telefono,titolo,Siediti al tavolo,,titolo: al massimo 3 parole | compare 2 volte
+02-tavolo-prima-del-via#374a167d,Tavolo prima del via · telefono,frase,A questo tavolo ognuno si chiama come il suo animale.,,
 02-tavolo-prima-del-via#96203416,Tavolo prima del via · telefono,titolo,Eri già a questo tavolo?,,titolo: al massimo 3 parole | compare 2 volte
 02-tavolo-prima-del-via#e1e85827,Tavolo prima del via · telefono,etichetta,Decide {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(capo.name)
 02-tavolo-prima-del-via#0543f9bb,Tavolo prima del via · telefono,etichetta,Decide il capotavola,,
@@ -402,7 +427,6 @@
 02-tavolo-prima-del-via#fb54dfec,Tavolo prima del via · TV,etichetta,Desco,,
 02-tavolo-prima-del-via#0149fe0d,Tavolo prima del via · TV,titolo,Al tavolo{1},,Lascia {1}: il programma ci mette un valore. {1} = quanti | titolo: al massimo 3 parole
 02-tavolo-prima-del-via#5571cf57,Tavolo prima del via · TV,titolo,Contro il computer,,titolo: al massimo 3 parole
-02-tavolo-prima-del-via#29632b98,Tavolo prima del via · TV,titolo,Siediti al tavolo,,titolo: al massimo 3 parole
 02-tavolo-prima-del-via#f8c71943,Tavolo prima del via · TV,frase,Ognuno vede le sue carte sul telefono.,,
 02-tavolo-prima-del-via#4657d948,Tavolo prima del via · TV,frase,<b>Questo schermo mostra il tavolo:</b> trasmetti lo schermo alla TV.,,"Lascia i segni fra < e > come sono (grassetto, a capo)"
 02-tavolo-prima-del-via#a269258b,Tavolo prima del via · TV,frase,Su questo schermo non si vedono le carte dei giocatori.,,
@@ -1070,6 +1094,8 @@
 07-account#b8b6253b,Account,frase,"Quando ti siedi a un tavolo, il nome e l’animale arrivano al tavolo e li vedono gli altri giocatori.",,
 07-account#9f41544e,Account,frase,"Il tavolo riconosce il tuo telefono da un codice a caso, che nasce sul telefono. Ne tiene solo un’impronta, per ridarti il posto se esci e rientri.",,
 07-account#d7f249cc,Account,frase,"Il tavolo si cancella dal server, con tutto quello che contiene, quando nessuno è collegato da 5 minuti o quando nessuno gioca più. Se resta accesa solo la TV, si cancella dopo 30 minuti.",,
+07-account#ca6bf815,Account,frase,"Se apri un tavolo a tutti, chi è su Desco vede il gioco, quante persone ci sono e quanti posti sono liberi. A quel tavolo gli altri vedono il tuo animale, non il nome che hai scritto.",,
+07-account#00462092,Account,frase,"Se il capotavola toglie una persona da un tavolo aperto a tutti, o se qualcuno la segnala, il tavolo lo ricorda con le stesse impronte finché non si cancella. Noi contiamo solo quante volte succede, senza sapere a chi.",,
 07-account#e17a4f99,Account,frase,"Se entri in una lega tra amici, la lega tiene il tuo nome, i tuoi punti e la stessa impronta, e gli altri della lega vedono nome e punti. La lega si cancella al più tardi 30 giorni dopo la fine. Una lega sempre aperta si cancella dopo 90 giorni senza partite.",,
 07-account#a0e89931,Account,frase,"Desco è ospitato da Cloudflare, che vede il tuo indirizzo IP per farti arrivare le pagine e per difendere il sito dagli abusi. Desco non tiene un registro delle richieste con il tuo indirizzo IP. I server di Cloudflare possono trovarsi anche fuori dall’Unione europea.",,
 07-account#aee16a3d,Account,frase,"Per capire quante persone arrivano e quante partite si giocano, Desco tiene dei conteggi: le visite, il social o l’invito da cui arrivano, i tavoli aperti, le partite cominciate e finite, con il gioco e quanti giocano. Sono solo numeri totali, senza il tuo nome, senza il tuo indirizzo IP e senza un codice che ti riconosce, e per farli non si salva niente sul telefono. La visita e il link da cui arrivi si contano solo se accetti nel riquadro «Cookie e statistiche». Restano 3 mesi su Cloudflare.",,
@@ -1304,10 +1330,23 @@
 09-altre-schermate#08ccecb3,Altro · ancora-qui,pulsante,Continua,,pulsante: al massimo 2 parole
 09-altre-schermate#a91fc0cd,Altro · annuncio,etichetta,Gioca a {1},,Lascia {1}: il programma ci mette un valore. {1} = esc(g.name)
 09-altre-schermate#e600e419,Altro · annuncio,voce per lettore di schermo,Annuncio,,"si sente, non si vede: parole intere, niente sigle"
+09-altre-schermate#f3e7848a,Altro · aperti,etichetta,Una persona aspetta,,
+09-altre-schermate#dfbdc030,Altro · aperti,etichetta,{1} persone aspettano,,Lascia {1}: il programma ci mette un valore. {1} = t.persone
+09-altre-schermate#e2f5b4f1,Altro · aperti,frase,Una persona gioca contro il computer,,
+09-altre-schermate#a3c944b0,Altro · aperti,etichetta,{1} persone stanno giocando,,Lascia {1}: il programma ci mette un valore. {1} = t.persone
+09-altre-schermate#d0d3cdd2,Altro · aperti,etichetta,1 posto libero,,
+09-altre-schermate#d7f3b89c,Altro · aperti,etichetta,{1} posti liberi,,Lascia {1}: il programma ci mette un valore. {1} = n
+09-altre-schermate#7a71cf5c,Altro · aperti,etichetta,Siediti,,
+09-altre-schermate#e81a0626,Altro · aperti,etichetta,"{1}: {2}, {3}. Siediti",,"Lascia {1}, {2}, {3}: il programma ci mette un valore. {1} = g.name · {2} = statoAperto(t) · {3} = postiAperto(t.liberi)"
+09-altre-schermate#3db572ba,Altro · aperti,etichetta,Tavoli aperti adesso,,
+09-altre-schermate#f21323a4,Altro · aperti,frase,Arriva {1}: gioca al posto del computer.,,Lascia {1}: il programma ci mette un valore. {1} = nuovo.name
+09-altre-schermate#cb7a7ee3,Altro · aperti,frase,Arriva {1}: giocherà la prossima partita.,,Lascia {1}: il programma ci mette un valore. {1} = nuovo.name
+09-altre-schermate#04027c7e,Altro · aperti,frase,Il tavolo è aperto a tutti: chi arriva prende il posto del computer.,,
+09-altre-schermate#d26fb10d,Altro · aperti,frase,Hai preso il posto del computer. La partita è già cominciata.,,
 09-altre-schermate#d99cfaee,Altro · catalogo-vivo,frase,Desco è in manutenzione: potrai aprire un nuovo tavolo tra poco. Chi sta giocando può continuare.,,
 09-altre-schermate#36f9433d,Altro · consenso,titolo,Cookie e statistiche,,titolo: al massimo 3 parole
 09-altre-schermate#f2456716,Altro · consenso,frase,"Il cookie dell’account e i dati che restano sul telefono (nome, animale, preferenze) servono solo per giocare.",,
-09-altre-schermate#c3d769b5,Altro · consenso,frase,"Se accetti, Desco conta anche la tua visita, il tipo di dispositivo e il link da cui arrivi, per esempio un post su Instagram. Lo fa con due strumenti di Cloudflare, Workers Analytics Engine e Web Analytics, senza cookie, senza il tuo nome e senza un codice che ti riconosce. I dati di Web Analytics possono andare negli Stati Uniti.",,
+09-altre-schermate#58603f17,Altro · consenso,frase,"Se accetti, Desco conta anche la tua visita, il tipo di dispositivo e il link da cui arrivi, per esempio un post su Instagram, e quante persone sono sul sito in quel momento. Lo fa con due strumenti di Cloudflare, Workers Analytics Engine e Web Analytics, senza cookie, senza il tuo nome e senza un codice che ti riconosce. I dati di Web Analytics possono andare negli Stati Uniti.",,
 09-altre-schermate#04a3ad42,Altro · consenso,etichetta,Informativa sui cookie,,
 09-altre-schermate#ab8585e7,Altro · consenso,etichetta,Accetta,,
 09-altre-schermate#68b880f2,Altro · consenso,etichetta,Rifiuta,,
@@ -7795,9 +7834,14 @@
 51-app-tv-samsung#e1174758,App per la TV Samsung,etichetta,Desco TV,,
 51-app-tv-samsung#fb54dfec,App per la TV Samsung,titolo,Desco,,titolo: al massimo 3 parole | compare 3 volte
 51-app-tv-samsung#de774a8b,App per la TV Samsung,frase,Sul telefono tocca «Collega la TV» e scegli questa TV.,,
+90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,etichetta,Computer,,
+90-errori-del-tavolo#35ce9ae5,Tavolo (server) · errori e nomi,etichetta,Ospite,,
+90-errori-del-tavolo#35afa276,Tavolo (server) · errori e nomi,frase,La sfida del giorno si gioca da soli.,,
+90-errori-del-tavolo#01565d0d,Tavolo (server) · errori e nomi,frase,A questo tavolo si gioca da soli contro il computer.,,
+90-errori-del-tavolo#7455680d,Tavolo (server) · errori e nomi,frase,Un tavolo che gioca per una lega non si può aprire a tutti.,,
+90-errori-del-tavolo#fe588177,Tavolo (server) · errori e nomi,frase,Questo gioco non si può aprire a tutti.,,
 90-errori-del-tavolo#1a75e723,Tavolo (server) · errori e nomi,frase,Abbiamo chiuso il tavolo perché nessuno stava più giocando.,,
 90-errori-del-tavolo#5ade8283,Tavolo (server) · errori e nomi,frase,Questo tavolo è stato chiuso. Aprine uno nuovo per giocare ancora.,,
-90-errori-del-tavolo#924645b3,Tavolo (server) · errori e nomi,nome,Computer,,compare 3 volte
 90-errori-del-tavolo#34bc51ea,Tavolo (server) · errori e nomi,nome del computer,Nonna Ada,,nome di un giocatore finto
 90-errori-del-tavolo#9c934e4f,Tavolo (server) · errori e nomi,nome del computer,Zio Pino,,nome di un giocatore finto
 90-errori-del-tavolo#bf0f8820,Tavolo (server) · errori e nomi,nome del computer,Lella,,nome di un giocatore finto
@@ -7807,33 +7851,40 @@
 90-errori-del-tavolo#96d13c0f,Tavolo (server) · errori e nomi,errore,Messaggio non valido.,,compare 2 volte
 90-errori-del-tavolo#3dd317d2,Tavolo (server) · errori e nomi,frase,"Nella sfida del giorno tutti giocano lo stesso gioco, con le stesse regole e contro lo stesso computer. Per fare un’altra partita torna indietro.",,
 90-errori-del-tavolo#ed7b1376,Tavolo (server) · errori e nomi,errore,Un posto si riprende solo da un telefono.,,
+90-errori-del-tavolo#02c17cbb,Tavolo (server) · errori e nomi,errore,A un tavolo aperto a tutti il posto si riprende con il suo codice.,,
 90-errori-del-tavolo#9cd0a45d,Tavolo (server) · errori e nomi,errore,Hai già il tuo posto.,,compare 2 volte
 90-errori-del-tavolo#230e9cca,Tavolo (server) · errori e nomi,errore,Non c’è una partita in corso.,,compare 2 volte
 90-errori-del-tavolo#7613169a,Tavolo (server) · errori e nomi,errore,Chiave non valida.,,compare 2 volte
 90-errori-del-tavolo#18112f8b,Tavolo (server) · errori e nomi,errore,Troppi codici sbagliati: chiedi aiuto al capotavola.,,
 90-errori-del-tavolo#ccf88071,Tavolo (server) · errori e nomi,errore,"Il codice è sbagliato, oppure il posto è ancora collegato a un altro telefono.",,
 90-errori-del-tavolo#d6e64348,Tavolo (server) · errori e nomi,errore,Questo posto è già collegato a un telefono: non puoi prenderlo.,,
+90-errori-del-tavolo#2898a267,Tavolo (server) · errori e nomi,frase,"Non puoi più giocare a questo tavolo: il capotavola ti ha tolto, oppure due persone ti hanno segnalato.",,
 90-errori-del-tavolo#56e88f4e,Tavolo (server) · errori e nomi,frase,Questo gioco adesso è in pausa. Scegline un altro.,,
 90-errori-del-tavolo#e9135774,Tavolo (server) · errori e nomi,errore,Solo i giocatori possono presentarsi al tavolo.,,
 90-errori-del-tavolo#9a69fd59,Tavolo (server) · errori e nomi,errore,Non puoi usare questo nome: scegline un altro.,,compare 2 volte
 90-errori-del-tavolo#948c85c8,Tavolo (server) · errori e nomi,errore,Questo tavolo è una sfida del giorno: si gioca da soli.,,
+90-errori-del-tavolo#14933830,Tavolo (server) · errori e nomi,errore,Questo tavolo non è più aperto a tutti.,,
 90-errori-del-tavolo#a17a9746,Tavolo (server) · errori e nomi,errore,A questo tavolo si gioca da soli contro il computer: non si siede nessun altro.,,
 90-errori-del-tavolo#3596e9d0,Tavolo (server) · errori e nomi,errore,La partita è già iniziata: potrai sederti appena finisce.,,
+90-errori-del-tavolo#46899954,Tavolo (server) · errori e nomi,errore,Il tavolo è pieno.,,compare 2 volte
 90-errori-del-tavolo#1f47cbe4,Tavolo (server) · errori e nomi,errore,Il tavolo è pieno: ci sono già {1} giocatori.,,Lascia {1}: il programma ci mette un valore. {1} = TABLE_LIMITS.members
 90-errori-del-tavolo#61c9e402,Tavolo (server) · errori e nomi,errore,Scrivi il tuo nome.,,
 90-errori-del-tavolo#e672b360,Tavolo (server) · errori e nomi,errore,Prima scrivi il tuo nome.,,
 90-errori-del-tavolo#c74f2307,Tavolo (server) · errori e nomi,errore,Solo il capotavola può scegliere il gioco.,,
 90-errori-del-tavolo#177a10b8,Tavolo (server) · errori e nomi,errore,C’è una partita in corso.,,compare 12 volte
 90-errori-del-tavolo#db5620eb,Tavolo (server) · errori e nomi,errore,Questo gioco non è disponibile.,,compare 2 volte
-90-errori-del-tavolo#011ea97e,Tavolo (server) · errori e nomi,errore,Può deciderlo solo il capotavola.,,compare 18 volte
+90-errori-del-tavolo#37c02256,Tavolo (server) · errori e nomi,errore,Questo gioco non si può aprire a tutti: per giocarci apri un altro tavolo.,,
+90-errori-del-tavolo#011ea97e,Tavolo (server) · errori e nomi,errore,Può deciderlo solo il capotavola.,,compare 19 volte
 90-errori-del-tavolo#b558a286,Tavolo (server) · errori e nomi,errore,La sfida del giorno si gioca da soli contro il computer.,,
 90-errori-del-tavolo#4f5633ff,Tavolo (server) · errori e nomi,errore,La sfida di oggi è in pausa. Gioca una partita normale.,,
 90-errori-del-tavolo#2d4d42af,Tavolo (server) · errori e nomi,errore,A questo gioco non si può giocare contro il computer.,,
-90-errori-del-tavolo#46899954,Tavolo (server) · errori e nomi,errore,Il tavolo è pieno.,,
 90-errori-del-tavolo#18ff39fd,Tavolo (server) · errori e nomi,errore,Questo computer non è al tavolo.,,compare 2 volte
 90-errori-del-tavolo#8465f00f,Tavolo (server) · errori e nomi,errore,Livello sconosciuto.,,
-90-errori-del-tavolo#4b796e0a,Tavolo (server) · errori e nomi,errore,Questa persona non è al tavolo.,,compare 2 volte
+90-errori-del-tavolo#d462d8cf,Tavolo (server) · errori e nomi,errore,Al tavolo aperto a tutti ognuno si chiama come il suo animale.,,
+90-errori-del-tavolo#4b796e0a,Tavolo (server) · errori e nomi,errore,Questa persona non è al tavolo.,,compare 3 volte
 90-errori-del-tavolo#68bdf4da,Tavolo (server) · errori e nomi,errore,Scrivi il nome.,,
+90-errori-del-tavolo#83e955e0,Tavolo (server) · errori e nomi,errore,Scegli «Solo chi inviti» o «Tutti».,,
+90-errori-del-tavolo#f870460e,Tavolo (server) · errori e nomi,errore,Si può segnalare solo a un tavolo aperto a tutti.,,
 90-errori-del-tavolo#7b276a87,Tavolo (server) · errori e nomi,errore,Reazione sconosciuta.,,
 90-errori-del-tavolo#b07c7b14,Tavolo (server) · errori e nomi,errore,Il capotavola ha spento le reazioni.,,
 90-errori-del-tavolo#22850819,Tavolo (server) · errori e nomi,errore,Solo il capotavola può dare il via.,,
@@ -7844,6 +7895,7 @@
 90-errori-del-tavolo#6b36513f,Tavolo (server) · errori e nomi,errore,{1} deve dare le carte.,,Lascia {1}: il programma ci mette un valore. {1} = owner.name
 90-errori-del-tavolo#2e3eacc3,Tavolo (server) · errori e nomi,errore,Questa mossa la fa il tavolo.,,
 90-errori-del-tavolo#da559101,Tavolo (server) · errori e nomi,errore,Non c’è niente da aspettare.,,
+90-errori-del-tavolo#0c044080,Tavolo (server) · errori e nomi,errore,Un tavolo aperto a tutti non può giocare per una lega.,,
 90-errori-del-tavolo#b25366da,Tavolo (server) · errori e nomi,errore,Le leghe si giocano al tavolo online.,,
 90-errori-del-tavolo#79b82cbd,Tavolo (server) · errori e nomi,errore,Il codice della lega è sbagliato.,,
 90-errori-del-tavolo#f28d6607,Tavolo (server) · errori e nomi,errore,Non siamo riusciti ad aprire la lega. Riprova tra poco.,,
@@ -7857,6 +7909,7 @@
 90-errori-del-tavolo#34f26c79,Tavolo (server) · errori e nomi,errore,Il codice è sbagliato o è scaduto. Controlla quello che la TV mostra ora.,,
 90-errori-del-tavolo#a77e0ec0,Tavolo (server) · errori e nomi,errore,Scegli «Aspettiamo» o «Gioca il computer».,,
 90-errori-del-tavolo#1298cde3,Tavolo (server) · errori e nomi,errore,"Scegli «Nessun limite di tempo», «30 secondi» o «1 minuto».",,
+90-errori-del-tavolo#5e0c308e,Tavolo (server) · errori e nomi,errore,Al tavolo aperto a tutti c’è sempre un tempo per la mossa: 30 secondi o 1 minuto.,,
 90-errori-del-tavolo#60f6906e,Tavolo (server) · errori e nomi,errore,Scegli «Normale» o «Calmo».,,
 90-errori-del-tavolo#764d4b47,Tavolo (server) · errori e nomi,errore,In questo gioco non c’è un tempo da scegliere.,,
 90-errori-del-tavolo#b566be8b,Tavolo (server) · errori e nomi,errore,Scegli da {1} a {2} secondi.,,"Lascia {1}, {2}: il programma ci mette un valore. {1} = p.min · {2} = p.max"

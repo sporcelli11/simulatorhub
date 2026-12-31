@@ -752,3 +752,15 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **I tavoli si chiudono da soli**: 5 minuti senza nessuno, 12 senza che nessuno giochi (con un avviso), 22 nei giochi che
   vanno avanti da soli. Se chi ha aperto se ne va e altri giocano, la partita continua (Sergio: «Ok»).
 - Dettagli: `docs/backoffice/12-tempo-reale.md`.
+
+## G41 · 31/12/2026 · Tavoli aperti a tutti (sul ramo, da pubblicare con il sì di Sergio)
+
+- **Da dove viene**: Sergio, 31/12: chi è sul sito vede da solo i tavoli aperti dagli altri e si unisce, con giochi diversi.
+- **Un tavolo è aperto solo se lo sceglie il capotavola**; quello con gli amici parte sempre privato. Gli inviti non cambiano.
+- **Mai tavoli o persone finte**: se non c'è nessuno non si vede niente. Chi apre comincia contro il computer e chi arriva
+  prende il posto del computer.
+- **Fra sconosciuti non si scrive niente e non si vede nessun nome**: ognuno si chiama come il suo animale. Il capotavola toglie,
+  chiunque segnala, con due segnalazioni si lascia il tavolo.
+- **Sei giochi per cominciare**: Briscola, Scopa, Rubamazzo, Dama, Scacchi, Domino. Un gioco nuovo resta chiuso.
+- **Nessuna migrazione e nessun servizio nuovo**; funziona anche senza account e con il piano gratuito.
+- Dettagli, perché degli altri giochi e righe proposte per i termini: `docs/gaming-hub/stanze-pubbliche.md`.

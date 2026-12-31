@@ -151,6 +151,11 @@ Traversone `trv-`: con lo stesso prefisso le regole dell'uno avrebbero spostato 
 l'interfaccia di un parente (il Ramino con `creaUI` di `games/scala-40/ui.js`) copia quelle regole con il proprio nome,
 e una prova controlla che le copie restino tutte (`test/games/ramino.test.mjs`).
 
+**Tavoli aperti a tutti** (31/12/2026, G41, `docs/gaming-hub/stanze-pubbliche.md`): un gioco nuovo resta fuori dai tavoli per chi non
+si conosce finché non entra in `GIOCHI_APERTI` (`services/table/src/aperti.js`), e ci entra solo se ha il computer, non fa scrivere
+niente, non ha gettoni e finisce presto. Lì ognuno si chiama come il suo animale: nessun testo o nome scritto da una persona deve
+arrivare agli altri.
+
 **Tempi e regolamenti** (22/12/2026, G31): il tempo lo tiene il tavolo, mai un telefono. Le regole possono dire
 `automatica(state)` → `{seat, action, ms, chiave?, fisso?, conPersone?, msComputer?}` (la mossa che il tavolo fa da solo;
 con `fisso` ogni schermo riceve `table.orologio` e disegna il conto con `apps/hub/src/orologio-tavolo.js`),
