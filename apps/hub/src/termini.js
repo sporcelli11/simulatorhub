@@ -8,8 +8,8 @@
 // I numeri («4», «4.2») li mette la pagina (conto.js). Un punto è una frase, oppure { testo, voci } per un elenco a), b)…
 // `id` serve al codice: l'articolo «account» riceve la riga dei fornitori accesi (Google…). «{art:id}» diventa il numero.
 export const TERMINI = Object.freeze({
-  versione: '2026-12-30',
-  aggiornati: '30 dicembre 2026',
+  versione: '2026-12-31',
+  aggiornati: '31 dicembre 2026',
   breve: Object.freeze([
     'Per giocare non serve un account. Per crearne uno devi avere almeno 14 anni.',
     'Gioca pulito: niente imbrogli, niente offese e nessuna posta in denaro.',
@@ -26,6 +26,7 @@ export const TERMINI = Object.freeze({
     { id: 'servizio', titolo: 'Che cosa puoi fare su Desco', punti: [
       'Desco porta nel browser i giochi di carte e da tavolo della tradizione. La TV o il computer fa da tavolo e lo vedono tutti, il telefono di ognuno tiene le sue carte.',
       'Puoi giocare con chi è nella stessa stanza, con chi è lontano oppure da solo contro il computer. Puoi anche organizzare una lega con i tuoi amici.',
+      'Puoi anche aprire un tavolo a tutti: chi è su Desco in quel momento lo vede e può sedersi. Un tavolo è aperto a tutti solo se lo sceglie chi l’ha aperto.',
       'Ti servono un browser aggiornato e una connessione a internet. Il costo della connessione è quello del tuo operatore.',
       'Oggi su Desco si gioca senza pagare. Se un giorno qualcosa sarà a pagamento, lo diremo prima e in modo chiaro, e potrai leggere le condizioni di quell’acquisto prima di pagare.',
       'Desco è fatto per giocare in famiglia, con gli amici e da soli. Se vuoi usarlo per la tua attività o per un evento a pagamento, scrivici prima.',
@@ -47,6 +48,7 @@ export const TERMINI = Object.freeze({
       'A Desco possono giocare tutti, a ogni età. Per creare un account devi avere almeno 14 anni.',
       'Se hai meno di 18 anni, leggi questi termini con un genitore o con chi si prende cura di te prima di creare l’account.',
       'Ai genitori chiediamo di sapere con chi giocano i figli, soprattutto quando giocano a distanza.',
+      'Ai tavoli aperti a tutti si può giocare con persone che non si conoscono. Non si può scrivere agli altri, e ognuno si chiama come il suo animale.',
       'Se sei un genitore e tuo figlio ha creato un account senza avere 14 anni, scrivici a privacy@desco.games. Controlliamo e lo cancelliamo. Per i figli fra i 14 e i 17 anni puoi scriverci allo stesso indirizzo se qualcosa ti preoccupa.',
     ] },
     { id: 'gioco', titolo: 'Giocare pulito', punti: [
@@ -84,6 +86,7 @@ export const TERMINI = Object.freeze({
       'Al tavolo un filtro automatico rifiuta i nomi con le parole offensive più comuni. Il capotavola, cioè chi apre il tavolo, può cambiare un nome che non va, togliere un posto e spegnere le reazioni.',
       'Se vedi un’offesa, un imbroglio o qualcosa di illegale, scrivi a privacy@desco.games. Dicci dove l’hai visto (il codice del tavolo o il nome della lega), che cosa hai visto e perché secondo te non va.',
       'Una persona legge ogni segnalazione. Ti scriviamo che l’abbiamo ricevuta e poi che cosa abbiamo deciso.',
+      'A un tavolo aperto a tutti puoi segnalare un giocatore anche dal menu del tavolo. Queste segnalazioni non le legge una persona: le conta il tavolo. Se un giocatore è segnalato da due persone, o se lo toglie il capotavola, lascia quel tavolo e non può rientrare. Può sedersi agli altri tavoli.',
       { testo: 'Se qualcuno non rispetta questi termini, guardiamo quanto è grave, se è già successo e se l’ha fatto apposta. Poi possiamo:', voci: [
         'avvisarlo;',
         'cambiare o togliere un nome o un testo;',

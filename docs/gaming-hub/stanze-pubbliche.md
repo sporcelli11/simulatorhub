@@ -1,7 +1,7 @@
 # Tavoli aperti a tutti
 
 Richiesta di Sergio del 31/12/2026: chi apre un tavolo può lasciarlo aperto, e chi è sul sito in quel momento vede da solo i
-tavoli a cui può sedersi, con giochi diversi. Decisione G41 in `docs/DECISIONI.md`. **Sul ramo, non pubblicato.**
+tavoli a cui può sedersi, con giochi diversi. Decisione G41 in `docs/DECISIONI.md`. **Pubblicato il 31/12/2026 con il sì di Sergio.**
 
 ## 1. Che cosa vede la persona
 
@@ -61,20 +61,11 @@ In «Come va» della console, «I tavoli aperti a tutti»: quanti se ne aprono, 
 siedono, quante sono tolte e segnalate. Sotto i 20 tavoli la console dice che è presto. Se dopo un mese quasi nessun tavolo trova
 qualcuno, la funzione si toglie svuotando `GIOCHI_APERTI`: i tavoli tornano tutti com'erano.
 
-## 6. Righe per i termini (proposta, da mettere solo con il sì di Sergio)
+## 6. Termini e informativa
 
-Le righe dell'informativa in breve (`apps/hub/src/conto.js`) sono già sul ramo e non fanno riaccettare niente. I termini invece,
-se cambiano, li deve riaccettare chi ha un account. Con il sì si aggiorna la versione in `apps/hub/src/termini.js`, in
-`services/api/src/consensi.js`, la copia in `docs/legale/termini-d-uso.md` e l'inglese.
-
-| Articolo | Italiano | Inglese |
-|---|---|---|
-| Che cosa puoi fare su Desco | Puoi anche aprire un tavolo a tutti: chi è su Desco in quel momento lo vede e può sedersi. Un tavolo è aperto a tutti solo se lo sceglie chi l'ha aperto. | You can also open a table to everyone: people on Desco at that moment can see it and take a seat. A table is open to everyone only if the person who opened it chooses so. |
-| Minori e genitori | Ai tavoli aperti a tutti si può giocare con persone che non si conoscono. Non si può scrivere agli altri, e ognuno si chiama come il suo animale. | At tables open to everyone you may play with people you do not know. Nobody can write to the others, and everyone goes by the name of their animal. |
-| Segnalazioni e decisioni | A un tavolo aperto a tutti puoi segnalare un giocatore dal menu del tavolo. Se lo segnalano due persone, o se lo toglie il capotavola, il giocatore lascia quel tavolo e non può rientrare. Può sedersi agli altri tavoli. | At a table open to everyone you can report a player from the table menu. If two people report a player, or the host removes them, that player leaves the table and cannot come back to it. They can still sit at other tables. |
-
-Testo per Iubenda, da aggiungere quando si pubblica: le due righe nuove di `conto.js`. **Non è un parere legale**: la parte sui
-minori resta tra i punti da far vedere a un legale (`docs/legale/punti-per-il-legale.md`).
+Termini versione `2026-12-31`: punti 2.3, 5.4 e 9.4 (`apps/hub/src/termini.js`), quindi chi ha un account li riaccetta. Informativa in
+breve: due righe in `apps/hub/src/conto.js`. **Resta** da portare le due righe nel testo completo di Iubenda. **Non è un parere legale**: la
+parte sui minori resta tra i punti da far vedere a un legale.
 
 ## 7. Prove
 

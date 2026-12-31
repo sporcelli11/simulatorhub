@@ -33,7 +33,7 @@ Controllato il 19/12/2026 con gli strumenti di Iubenda sul sito «desco.games» 
 
 ## 2. Il testo
 
-Generato da `TERMINI` (versione 2026-12-30). Con Google o un altro servizio acceso, in fondo all'articolo 4 la pagina
+Generato da `TERMINI` (versione 2026-12-31). Con Google o un altro servizio acceso, in fondo all'articolo 4 la pagina
 aggiunge «Se entri con Google, valgono anche le loro condizioni.».
 
 **Termini e condizioni** · aggiornati il 30 dicembre 2026
@@ -62,11 +62,13 @@ Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.
 
 **2.2** Puoi giocare con chi è nella stessa stanza, con chi è lontano oppure da solo contro il computer. Puoi anche organizzare una lega con i tuoi amici.
 
-**2.3** Ti servono un browser aggiornato e una connessione a internet. Il costo della connessione è quello del tuo operatore.
+**2.3** Puoi anche aprire un tavolo a tutti: chi è su Desco in quel momento lo vede e può sedersi. Un tavolo è aperto a tutti solo se lo sceglie chi l’ha aperto.
 
-**2.4** Oggi su Desco si gioca senza pagare. Se un giorno qualcosa sarà a pagamento, lo diremo prima e in modo chiaro, e potrai leggere le condizioni di quell’acquisto prima di pagare.
+**2.4** Ti servono un browser aggiornato e una connessione a internet. Il costo della connessione è quello del tuo operatore.
 
-**2.5** Desco è fatto per giocare in famiglia, con gli amici e da soli. Se vuoi usarlo per la tua attività o per un evento a pagamento, scrivici prima.
+**2.5** Oggi su Desco si gioca senza pagare. Se un giorno qualcosa sarà a pagamento, lo diremo prima e in modo chiaro, e potrai leggere le condizioni di quell’acquisto prima di pagare.
+
+**2.6** Desco è fatto per giocare in famiglia, con gli amici e da soli. Se vuoi usarlo per la tua attività o per un evento a pagamento, scrivici prima.
 
 ### 3. Giocare da ospite
 
@@ -98,7 +100,9 @@ Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.
 
 **5.3** Ai genitori chiediamo di sapere con chi giocano i figli, soprattutto quando giocano a distanza.
 
-**5.4** Se sei un genitore e tuo figlio ha creato un account senza avere 14 anni, scrivici a privacy@desco.games. Controlliamo e lo cancelliamo. Per i figli fra i 14 e i 17 anni puoi scriverci allo stesso indirizzo se qualcosa ti preoccupa.
+**5.4** Ai tavoli aperti a tutti si può giocare con persone che non si conoscono. Non si può scrivere agli altri, e ognuno si chiama come il suo animale.
+
+**5.5** Se sei un genitore e tuo figlio ha creato un account senza avere 14 anni, scrivici a privacy@desco.games. Controlliamo e lo cancelliamo. Per i figli fra i 14 e i 17 anni puoi scriverci allo stesso indirizzo se qualcosa ti preoccupa.
 
 ### 6. Giocare pulito
 
@@ -148,18 +152,20 @@ Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.
 
 **9.3** Una persona legge ogni segnalazione. Ti scriviamo che l’abbiamo ricevuta e poi che cosa abbiamo deciso.
 
-**9.4** Se qualcuno non rispetta questi termini, guardiamo quanto è grave, se è già successo e se l’ha fatto apposta. Poi possiamo:
+**9.4** A un tavolo aperto a tutti puoi segnalare un giocatore anche dal menu del tavolo. Queste segnalazioni non le legge una persona: le conta il tavolo. Se un giocatore è segnalato da due persone, o se lo toglie il capotavola, lascia quel tavolo e non può rientrare. Può sedersi agli altri tavoli.
+
+**9.5** Se qualcuno non rispetta questi termini, guardiamo quanto è grave, se è già successo e se l’ha fatto apposta. Poi possiamo:
 
 - a) avvisarlo;
 - b) cambiare o togliere un nome o un testo;
 - c) sospendere il suo account;
 - d) chiudere il suo account.
 
-**9.5** Prima di chiudere un account avvisiamo chi lo usa, quando è possibile. Possiamo sospenderlo o chiuderlo subito nei casi gravi: per esempio minacce, attacchi al sito, imbrogli ripetuti o un’età sotto i 14 anni.
+**9.6** Prima di chiudere un account avvisiamo chi lo usa, quando è possibile. Possiamo sospenderlo o chiuderlo subito nei casi gravi: per esempio minacce, attacchi al sito, imbrogli ripetuti o un’età sotto i 14 anni.
 
-**9.6** Se limitiamo il tuo account ti diciamo il perché. Se non sei d’accordo rispondici: una persona riguarda la decisione e ti scrive l’esito. Puoi sempre rivolgerti anche a un giudice.
+**9.7** Se limitiamo il tuo account ti diciamo il perché. Se non sei d’accordo rispondici: una persona riguarda la decisione e ti scrive l’esito. Puoi sempre rivolgerti anche a un giudice.
 
-**9.7** Chi ha un account sospeso o chiuso per questi motivi non può aprirne un altro senza il nostro permesso.
+**9.8** Chi ha un account sospeso o chiuso per questi motivi non può aprirne un altro senza il nostro permesso.
 
 ### 10. Regole, risultati e computer
 
@@ -405,7 +411,7 @@ Questo riassunto serve per orientarti. Valgono gli articoli qui sotto.
 - **Temi nuovi**: minori e genitori (art. 5), provvedimenti in ordine di gravità con il motivo e la revisione (art. 9), il
   computer segue le stesse regole e non vede le carte (art. 10), permesso d'uso personale e video delle partite (art. 12),
   servizi di altri (art. 13), durata del contratto (art. 15), fatti che non dipendono da noi (art. 16), motivi delle modifiche
-  (art. 18), parti non valide (art. 19), uso per un'attività o un evento a pagamento solo dopo averci scritto (2.5).
+  (art. 18), parti non valide (art. 19), uso per un'attività o un evento a pagamento solo dopo averci scritto (2.6).
 - **Correzioni**: chi entra con Google non ha una password e può cancellare l'account accedendo di nuovo; il computer fa la
   mossa anche dopo 3 minuti di attesa nei tavoli senza tempo; le classifiche ci sono già.
 - **Che cosa NON abbiamo preso dai concorrenti** perché con un consumatore italiano rischia di essere nullo: manleve,
@@ -438,7 +444,7 @@ diciamo prima, con un anticipo ragionevole» e l'account si può sempre cancella
    l'account» nel profilo basta?
 3. I provvedimenti dell'articolo 9 (compreso il divieto di un altro account) e la motivazione bastano per il DSA?
 4. L'articolo 5: che cosa possiamo chiedere a un genitore per essere sicuri che sia lui, e che cosa rispondere per i 14-17 anni?
-5. Il punto 2.5 (attività ed eventi a pagamento) è scritto bene anche per bar, scuole e associazioni?
+5. Il punto 2.6 (attività ed eventi a pagamento) è scritto bene anche per bar, scuole e associazioni?
 
 ### Non verificato
 
@@ -447,3 +453,6 @@ diciamo prima, con un anticipo ragionevole» e l'account si può sempre cancella
 - **Versione `2026-12-30`** (richiesta di Sergio del 30/12, da pubblicare con il suo sì): 10.5 (5 minuti per riprendere il
   posto, dopo un minuto gioca il computer) e 14.2 (i tavoli dove nessuno gioca più si chiudono). Chi ha un account la
   riaccetta.
+- **Versione `2026-12-31`** (tavoli aperti a tutti, sì di Sergio del 31/12): nuovi 2.3, 5.4 e 9.4; i punti dopo nello stesso articolo
+  scalano di uno. Il 9.4 dice che le segnalazioni dal menu del tavolo le conta il tavolo e non le legge una persona. Da far vedere al
+  legale con gli altri punti sui minori.

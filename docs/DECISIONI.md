@@ -753,7 +753,7 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   vanno avanti da soli. Se chi ha aperto se ne va e altri giocano, la partita continua (Sergio: «Ok»).
 - Dettagli: `docs/backoffice/12-tempo-reale.md`.
 
-## G41 · 31/12/2026 · Tavoli aperti a tutti (sul ramo, da pubblicare con il sì di Sergio)
+## G41 · 31/12/2026 · Tavoli aperti a tutti (pubblicati il 31/12/2026 con il sì di Sergio)
 
 - **Da dove viene**: Sergio, 31/12: chi è sul sito vede da solo i tavoli aperti dagli altri e si unisce, con giochi diversi.
 - **Un tavolo è aperto solo se lo sceglie il capotavola**; quello con gli amici parte sempre privato. Gli inviti non cambiano.
@@ -763,4 +763,4 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
   chiunque segnala, con due segnalazioni si lascia il tavolo.
 - **Sei giochi per cominciare**: Briscola, Scopa, Rubamazzo, Dama, Scacchi, Domino. Un gioco nuovo resta chiuso.
 - **Nessuna migrazione e nessun servizio nuovo**; funziona anche senza account e con il piano gratuito.
-- Dettagli, perché degli altri giochi e righe proposte per i termini: `docs/gaming-hub/stanze-pubbliche.md`.
+- Dettagli, perché degli altri giochi e termini: `docs/gaming-hub/stanze-pubbliche.md`.
