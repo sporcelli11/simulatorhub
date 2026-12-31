@@ -70,4 +70,5 @@ parte sui minori resta tra i punti da far vedere a un legale.
 ## 7. Prove
 
 `test/table/aperti.test.mjs`, `test/sala/aperti.test.mjs`, `test/hub/aperti.test.mjs`; nel browser `npm run e2e:aperti` (più
-telefoni finti, anche in inglese e sul computer). Non provato: telefoni veri, iPhone, Cloudflare vero, tante persone insieme.
+telefoni finti, anche in inglese e sul computer). Con `SITO=` la stessa prova gira su un server già acceso: è passata su `wrangler dev`
+(Durable Object veri in locale). Non provato: telefoni veri, iPhone, tante persone insieme.

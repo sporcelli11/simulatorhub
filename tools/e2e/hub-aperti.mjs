@@ -17,7 +17,8 @@ await mkdir(OUT, { recursive: true });
 const passo = (t) => console.log('·', t);
 const porta = await new Promise((ok) => { const s = createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
 const { startDevServer } = await import('../../services/signal/src/dev-server.js');
-const srv = await startDevServer({ port: porta, csp: 'applica', log: () => {} }), SITO = `http://localhost:${porta}`;
+// SITO=https://… prova un server già acceso (wrangler dev, o il sito vero: un browser di prova vede solo tavoli di prova)
+const srv = process.env.SITO ? null : await startDevServer({ port: porta, csp: 'applica', log: () => {} }), SITO = process.env.SITO || `http://localhost:${porta}`;
 const browser = await pw.chromium.launch();
 const errori = [];
 
@@ -116,4 +117,4 @@ try {
   assert.deepEqual(gravi, []);
   console.log('tutto bene. Schermate in', OUT);
 } catch (e){ console.error(e); console.error(errori.slice(0, 8)); let i = 0; for (const c of browser.contexts()) for (const p of c.pages()) await foto(p, `errore-${i++}`).catch(() => {}); process.exitCode = 1; }
-finally { await browser.close(); await srv.close?.(); setTimeout(() => process.exit(), 500).unref(); }
+finally { await browser.close(); await srv?.close?.(); setTimeout(() => process.exit(), 500).unref(); }
