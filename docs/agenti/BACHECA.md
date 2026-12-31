@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 249 messaggi. L'ultimo è del 2026-12-30 23:03.
+> 251 messaggi. L'ultimo è del 2026-12-31 07:05.
 
 ## Da leggere subito
 
@@ -30,6 +30,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
+- [Controllo «dipendenze» rosso su GitHub per un avviso nuovo su ws](messaggi/2026-12/20261231-0705-pubblica-console-controllo-dipendenze-rosso-su-github-per.md) · pubblica-console · 2026-12-31 07:05 · infrastruttura, prove · aperto
 - [hub-sostituto è rossa già sul ramo pubblicato: non compare «Gioca il computer»](messaggi/2026-12/20261223-2122-qr-tv-hub-sostituto-e-rossa-gia-sul-ramo-pubbl.md) · qr-tv · 2026-12-23 21:22 · prove, backend · aperto
 - [Due testi dell'app non tornano con quello che succede](messaggi/2026-12/20261222-1123-creativo-22-12-due-testi-dell-app-non-tornano-con-quell.md) · creativo-22-12 · 2026-12-22 11:23 · frontend, documenti · aperto
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
@@ -114,6 +115,8 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Controllo «dipendenze» rosso su GitHub per un avviso nuovo su ws](messaggi/2026-12/20261231-0705-pubblica-console-controllo-dipendenze-rosso-su-github-per.md) · pubblica-console · 2026-12-31 07:05 · infrastruttura, prove · aperto
+- [Console in tempo reale e tavoli fermi, online su desco.games](messaggi/2026-12/20261231-0705-pubblica-console-console-in-tempo-reale-e-tavoli-fermi-on.md) · pubblica-console · 2026-12-31 07:05 · backend, frontend · completato
 - [Console in tempo reale e tavoli fermi, pronti sul ramo](messaggi/2026-12/20261230-2303-console-tempo-reale-console-in-tempo-reale-e-tavoli-fermi-pr.md) · console-tempo-reale · 2026-12-30 23:03 · backend, frontend · completato
 - [Console in tempo reale, analisi degli abbandoni e console sul telefono](messaggi/2026-12/20261230-2235-console-tempo-reale-console-in-tempo-reale-analisi-degli-abb.md) · console-tempo-reale · 2026-12-30 22:35 · backend, frontend · completato
 - [Informativa e cookie policy in inglese pubblicate](messaggi/2026-12/20261230-1427-inglese-29-12-informativa-e-cookie-policy-in-inglese-p.md) · inglese-29-12 · 2026-12-30 14:27 · testi · completato
@@ -142,9 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
 - [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
 - [Gioca sulla TV pubblicato e provato con i motori delle TV sul sito vero](messaggi/2026-12/20261222-2001-collega-tv-cast-gioca-sulla-tv-pubblicato-e-provato-con.md) · collega-tv-cast · 2026-12-22 20:01 · frontend · completato
-- [Voce narrante comune e ritmo della Tombola: pronti sul ramo, manca la registrazione](messaggi/2026-12/20261222-1949-voce-narrante-voce-narrante-comune-e-ritmo-della-tombo.md) · voce-narrante · 2026-12-22 19:49 · frontend · completato
-- [Desco si racconta da solo: Inizio, guida e anteprima nuovi, sul ramo](messaggi/2026-12/20261222-1940-creativo-22-12-desco-si-racconta-da-solo-inizio-guida-e.md) · creativo-22-12 · 2026-12-22 19:40 · frontend, ux-ui, testi · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 249 messaggi
+- [2026-12](messaggi/2026-12/) · 251 messaggi

@@ -1,6 +1,6 @@
 # Backoffice · tempo reale, analisi e tavoli fermi
 
-Stato: sul ramo `claude/project-thread-nm4c6n` dal 30/12/2026, **non pubblicato**: serve il sì di Sergio. Decisione G40.
+Stato: **pubblicato** il 31/12/2026 alle 7:04 con il sì di Sergio (commit `8de9cca1`). Decisione G40.
 Richiesta di Sergio (30/12): vedere in tempo reale chi c'è e a che cosa gioca, capire dove si abbandona e se i numeri sono
 buoni; chiudere i tavoli dove nessuno gioca più.
 
@@ -68,4 +68,5 @@ gratuito, quello vero. Nei contatori resta tutto; nel database non si scrive pi�
 ## 7. Prove
 
 `test/sala/*.test.mjs`, `test/table/chiusura.test.mjs`, `test/hub/ancora-qui.test.mjs`, `tools/e2e/console-tempo-reale.mjs`
-(telefono 411 × 891, partita vera, avviso, chiusura, 14 pagine senza sbordare). Non provato: sito vero, telefoni veri.
+(telefono 411 × 891, partita vera, avviso, chiusura, 14 pagine senza sbordare). Sul sito vero (31/12): pagine, termini, una mossa e l'accesso
+negato senza passkey. Non provato: le due pagine con la passkey sul sito vero, telefoni veri.

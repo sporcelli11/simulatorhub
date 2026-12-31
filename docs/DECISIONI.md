@@ -741,7 +741,7 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **La voce resta italiana** e parte spenta se il capotavola gioca in inglese; una voce inglese costa e la decide Sergio.
 - **I termini in inglese sono di cortesia**: vale il testo italiano. Dettagli: `docs/gaming-hub/inglese.md`.
 
-## G40 · 30/12/2026 · Console in tempo reale e tavoli fermi (sul ramo, da pubblicare con il sì di Sergio)
+## G40 · 30/12/2026 · Console in tempo reale e tavoli fermi (pubblicata il 31/12/2026 con il sì di Sergio)
 
 (G39 è sul ramo che toglie il piano a pagamento di Cloudflare.)
 
