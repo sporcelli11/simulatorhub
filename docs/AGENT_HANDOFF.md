@@ -3462,3 +3462,5 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - Passo 179 (31/12, **pubblicato con il sì di Sergio delle 20:32**). Sergio: «No, lascia l'account» per aprire un tavolo a tutti; tolta dal ramo la versione
   senza account. Due correzioni piccole: la pagina «Accedi» dice «Per aprire un tavolo a tutti serve
   un account» a chi ha scelto «Con chi è su Desco»; senza rete il menu «⋯» non mostra «Aperto a tutti», che lì non può funzionare.
+- Passo 180 (31/12). Prova dei tavoli aperti con un account (`tools/e2e/hub-aperti-account.mjs`), passata in italiano e in inglese sullo
+  stesso codice pubblicato. **Non provato**: un tavolo aperto a tutti con un account sul sito vero (la registrazione ha il controllo anti-robot).

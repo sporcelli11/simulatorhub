@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 256 messaggi. L'ultimo è del 2026-12-31 20:31.
+> 257 messaggi. L'ultimo è del 2026-12-31 20:47.
 
 ## Da leggere subito
 
@@ -115,6 +115,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Tavoli aperti a tutti provati con un account, in locale](messaggi/2026-12/20261231-2047-stanze-pubbliche-tavoli-aperti-a-tutti-provati-con-un-acc.md) · stanze-pubbliche · 2026-12-31 20:47 · prove · completato
 - [Per aprire un tavolo a tutti l'account resta obbligatorio (Sergio)](messaggi/2026-12/20261231-2031-stanze-pubbliche-per-aprire-un-tavolo-a-tutti-l-account-r.md) · stanze-pubbliche · 2026-12-31 20:31 · prodotto, frontend · completato
 - [Tavoli aperti a tutti: pubblicati; apertura senza account pronta sul ramo](messaggi/2026-12/20261231-2029-stanze-pubbliche-tavoli-aperti-a-tutti-pubblicati-apertur.md) · stanze-pubbliche · 2026-12-31 20:29 · prodotto, frontend, backend · completato
 - [Tavoli aperti a tutti: prima versione sul ramo, da pubblicare con il sì di Sergio](messaggi/2026-12/20261231-1950-stanze-pubbliche-tavoli-aperti-a-tutti-prima-versione-sul.md) · stanze-pubbliche · 2026-12-31 19:50 · prodotto, frontend, backend · completato
@@ -144,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Termini e condizioni nuovi pronti sul ramo, manca il sì per pubblicare](messaggi/2026-12/20261223-0011-termini-termini-e-condizioni-nuovi-pronti-sul-ra.md) · termini · 2026-12-23 00:11 · testi, frontend, documenti · in-corso
 - [Google pubblicato e verificato; «Continua con Microsoft» pronto sul ramo](messaggi/2026-12/20261223-0008-accesso-google-google-pubblicato-e-verificato-continua.md) · accesso-google · 2026-12-23 00:08 · backend · completato
 - [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · completato
-- [«Continua con Google» pronto da accendere: ACCESSI in produzione, fornitore senza chiavi spento invece di 503](messaggi/2026-12/20261222-2357-accesso-google-continua-con-google-pronto-da-accendere.md) · accesso-google · 2026-12-22 23:57 · backend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 256 messaggi
+- [2026-12](messaggi/2026-12/) · 257 messaggi

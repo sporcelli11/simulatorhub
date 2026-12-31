@@ -73,3 +73,9 @@ parte sui minori resta tra i punti da far vedere a un legale.
 `test/table/aperti.test.mjs`, `test/sala/aperti.test.mjs`, `test/hub/aperti.test.mjs`; nel browser `npm run e2e:aperti` (più
 telefoni finti, anche in inglese e sul computer). Con `SITO=` la stessa prova gira su un server già acceso: è passata su `wrangler dev`
 (Durable Object veri in locale). Non provato: telefoni veri, iPhone, tante persone insieme.
+
+**Con gli account accesi** (31/12): `tools/e2e/hub-aperti-account.mjs` fa tutto il giro in italiano e in inglese (registrazione dal modulo,
+tavolo che si apre a tutti, ospite che si siede, mosse, «Segnala», «Togli», uscita, account cancellato). Gira in locale: sul sito vero la
+registrazione chiede il controllo anti-robot (Turnstile) e i termini (punto 7.2) vietano gli account creati con programmi
+automatici, quindi un agente non ci crea account. I browser automatici non entrano nei conti della console e i loro tavoli non si vedono
+nell'elenco delle persone: non c'è niente da togliere dopo una prova.
