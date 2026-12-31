@@ -125,7 +125,7 @@ export const AVVISI_RETE = Object.freeze({
  * Al collegamento il tavolo manda subito uno stato senza «me» (non sa ancora chi sei): dopo il saluto quello stato
  * aspetta la risposta (fino a 3 s), così chi è seduto non vede «Partita in corso» per un attimo.
  */
-export function connectTable({ code, role, name, onState: suStato, onError: suErrore, onLink, onAltro }){
+export function connectTable({ code, role, name, arrivo = false, onState: suStato, onError: suErrore, onLink, onAltro }){
   // le frasi del tavolo nella lingua di questa pagina (parole-tavolo.js): il primo stato aspetta che ci siano
   const pronte = (fn) => (paroleTavoloPronte() ? fn() : void paroleTavolo().then(() => { if (!closed) fn(); }));
   const onState = suStato && ((m) => pronte(() => suStato(statoTradotto(m))));
@@ -146,6 +146,8 @@ export function connectTable({ code, role, name, onState: suStato, onError: suEr
   const nascosta = () => doc?.visibilityState === 'hidden';
   const chi = role === 'tv' ? `role=tv&schermo=${segno()}` : `role=${role}`;
   const url = `${location.origin.replace(/^http/, 'ws')}/api/tavoli/${code}/ws?${chi}`;
+  // chi arriva da un link o da un QR (table.js, nonSiSiede): 1 la prima volta, 2 se si ricollega o ricarica prima di sedersi
+  let arriva = !arrivo ? 0 : globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'reload' ? 2 : 1;
   const hello = () => {
     if (role !== 'p' || !(myName || store.get(`desco.seduto.${code}`))) return;
     send(ciao(myName || ''));
@@ -157,11 +159,12 @@ export function connectTable({ code, role, name, onState: suStato, onError: suEr
     if (closed || ws) return;
     clearTimeout(retry); retry = null;
     partito = Date.now(); andata = false;
-    const sock = ws = new WebSocket(url);
+    const sock = ws = new WebSocket(arriva ? `${url}&arrivo=${arriva}` : url);
     limite = setTimeout(() => { if (sock === ws && sock.readyState === 0) perso(); }, RIPRESA.aperturaMs);
     sock.onopen = () => {
       if (sock !== ws) return;
       clearTimeout(limite); limite = null;
+      if (arriva) arriva = 2;
       fails = 0; perche = 'attesa'; di('ok'); hello();
       prossimo();
     };
@@ -173,7 +176,7 @@ export function connectTable({ code, role, name, onState: suStato, onError: suEr
       if (m.t === 'stato'){
         if (saluto && !m.me){ saluto.stato = m; return; }   // il tavolo non sa ancora chi sei: si aspetta la risposta
         if (saluto){ clearTimeout(saluto.timer); saluto = null; }
-        if (m.me) store.set(`desco.seduto.${code}`, '1');
+        if (m.me){ arriva = 0; store.set(`desco.seduto.${code}`, '1'); }
         onState?.(m);
       } else if (m.t === 'errore'){ risposto(); onError?.(m); }
       else if (typeof m.t === 'string') onAltro?.(m);   // le risposte a una sola richiesta (G26: { t: 'tv-collegata' })

@@ -17,7 +17,7 @@ import { elencoOpinioni, cancellaOpinione } from './opinioni.js';
 import { elencoMedia, caricaMedia, cambiaMedia, cancellaMedia, NUOVA_IMMAGINE, CAMBIO_IMMAGINE } from './media.js';
 import { impostazioni, cambiaImpostazione, CAMBIO_IMPOSTAZIONE } from './impostazioni.js';
 import { adesso, analisi } from './adesso.js';
-import { elencoTavoli, chiudiTavolo, elencoPartite } from './tavoli.js';
+import { elencoTavoli, chiudiTavolo, elencoPartite, partiteCominciate } from './tavoli.js';
 import { elencoUtenti, schedaUtente, datiUtente, sospendi, riattiva, esciOvunque, cancellaDallaConsole, SOSPENDI, CANCELLA } from './utenti.js';
 
 const passkey = () => import('./passkey.js');
@@ -325,6 +325,7 @@ export const ROTTE_ADMIN = Object.freeze([
   { metodo: 'GET', percorso: '/api/admin/tavoli', ...adm, gestore: elencoTavoli },
   { metodo: 'POST', percorso: '/api/admin/tavoli/:codice/chiudi', ...adm, gestore: chiudiTavolo },
   { metodo: 'GET', percorso: '/api/admin/partite', ...adm, gestore: elencoPartite },
+  { metodo: 'GET', percorso: '/api/admin/partite-cominciate', ...adm, gestore: partiteCominciate },
   { metodo: 'GET', percorso: '/api/admin/impostazioni', ...adm, gestore: impostazioni },
   { metodo: 'GET', percorso: '/api/admin/errori', ...adm, gestore: elencoErrori },
   { metodo: 'PATCH', percorso: '/api/admin/errori/:id', ...adm, corpo: CAMBIO_ERRORE, gestore: cambiaErrore },

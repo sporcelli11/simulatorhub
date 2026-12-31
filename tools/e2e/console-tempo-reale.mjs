@@ -35,7 +35,7 @@ function seminaGiorni(){
   const c = (x) => ({ ...contoVuoto(), ...x });
   ultimiGiorni(14).forEach((g, i) => {
     const n = 1 + (i % 3) + (i > 6 ? 2 : 0), oggi = i === 13;
-    srv.sala.giorni[g] = { ...giornoVuoto(g), aperti: n * 5 + 4, mai: { vuoto: 0, sola: 2 + (i % 2), compagnia: i % 3 === 0 ? 1 : 0 }, visite: 9 + n * 2, invitate: n, visiteTavolo: 6 + n, visitePartita: 4 + n,
+    srv.sala.giorni[g] = { ...giornoVuoto(g), inviti: { tavoli: n + 2, conOspiti: n, senza: 2 - (oggi ? 1 : 0), ospiti: n * 2 + 1, account: n, nonSeduti: 1 + (i % 2) }, aperti: n * 5 + 4, mai: { vuoto: 0, sola: 2 + (i % 2), compagnia: i % 3 === 0 ? 1 : 0 }, visite: 9 + n * 2, invitate: n, visiteTavolo: 6 + n, visitePartita: 4 + n,
       ore: Array.from({ length: 24 }, (_, h) => (oggi && h > new Date().getHours() ? 0 : h < 8 ? 0 : Math.round(4 * Math.exp(-(((h - 21) / 4) ** 2)) + (h % 4 === 0)))),
       giochi: {
         briscola: { soli: c({ cominciate: n * 2, finite: n, subito: n, secFinite: n * 420, secLasciate: n * 70 }), insieme: c({ cominciate: n, finite: n, secFinite: n * 560, persone: n * 2 }) },
@@ -47,8 +47,8 @@ function seminaGiorni(){
 }
 /** Altri tavoli aperti adesso, sempre di prova. */
 function seminaTavoli(){
-  const ora = Date.now(), t = (x) => assert.ok(ricevi(srv.sala, { nato: ora - 6 * 60_000, gioco: 'scopa', fase: 'partita', persone: 2, telefoni: 2, computer: 0, tv: 0, giocate: 0, inizio: ora - 4 * 60_000, mosse: 12, ...x }));
-  t({ codice: 'PROVA', gioco: 'tombola', persone: 6, telefoni: 5, tv: 1, inizio: ora - 11 * 60_000, nato: ora - 14 * 60_000 }); t({ codice: 'PROVB' });
+  const ora = Date.now(), t = (x) => assert.ok(ricevi(srv.sala, { nato: ora - 6 * 60_000, gioco: 'scopa', fase: 'partita', persone: 2, telefoni: 2, computer: 0, tv: 0, amici: true, ospitiAccount: 0, nonSeduti: 0, giocate: 0, inizio: ora - 4 * 60_000, mosse: 12, ...x }));
+  t({ codice: 'PROVA', gioco: 'tombola', persone: 6, telefoni: 5, tv: 1, ospitiAccount: 2, nonSeduti: 1, inizio: ora - 11 * 60_000, nato: ora - 14 * 60_000 }); t({ codice: 'PROVB' });
   t({ codice: 'PROVC', gioco: 'burraco', fase: 'salotto', persone: 1, telefoni: 1, inizio: 0, nato: ora - 3 * 60_000 });
   picco(srv.sala, 0, ora);
 }
@@ -91,6 +91,28 @@ try {
   await attendi('Anna gioca a Briscola', async () => /Briscola/.test(await page.locator('.tavoli .gioca').first().innerText({ timeout: 300 }).catch(() => '')));
   assert.equal(await numeroVivo(), 1, 'al tavolo si conta una volta sola');
 
+  passo('Anna apre un tavolo con gli amici: Bruno arriva dal link e si siede, Carla apre il link e se ne va, la console li conta');
+  const persona = async (nome) => {
+    const c = await browser.newContext({ viewport: { width: 411, height: 891 }, isMobile: true, hasTouch: true, locale: 'it-IT' });
+    await c.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })); c.setDefaultTimeout(8000);
+    const p = await c.newPage(); p.on('pageerror', (e) => errori.push(`${nome}: ${e}`)); return p;
+  };
+  const entra = async (p, nome) => { await p.waitForSelector('input[name="name"]'); if (await p.getByRole('button', { name: 'Rifiuta', exact: true }).isVisible()) await p.getByRole('button', { name: 'Rifiuta', exact: true }).click(); await p.fill('input[name="name"]', nome); await p.click('[data-form="nome"] button[type="submit"]'); await p.waitForSelector('.salotto:not(:has(input[name="name"]))'); };
+  const ada = await persona('Ada'), bruno = await persona('Bruno'), carla = await persona('Carla');
+  await ada.goto(`${SITO}/#/gioca`); await ada.click('[data-apri="scopa"]'); await ada.click('#foglio-modi [data-act="modo-gioco"][data-modo="amici"]');
+  await ada.waitForURL(/#\/t\/[A-Z]{5}$/); const link = ada.url(), codice = link.slice(-5), suo = () => srv.sala.tavoli[codice]?.ospiti;
+  await entra(ada, 'Ada');
+  await page.locator('.tavolo-ospiti.nessuno').waitFor();
+  await carla.goto(link); await carla.waitForSelector('input[name="name"]'); await carla.screenshot({ path: `${OUT}05-chi-arriva-dal-link.png` }); await carla.reload(); await carla.waitForSelector('input[name="name"]');
+  await bruno.goto(link); await bruno.waitForSelector('input[name="name"]'); await bruno.reload(); await entra(bruno, 'Bruno');
+  await carla.close();
+  await attendi('Bruno e Carla nei conti', async () => suo()?.n === 1 && suo()?.nonSeduti === 1);
+  await page.getByText('1 ospite, senza account').waitFor(); await page.getByText('1 persona ha aperto il link senza sedersi').waitFor();
+  const inviti = () => Object.values(srv.sala.giorni).at(-1).inviti;
+  assert.deepEqual(inviti(), { tavoli: 1, conOspiti: 1, senza: 0, ospiti: 1, account: 0, nonSeduti: 1 });
+  await ada.context().close(); await bruno.context().close();
+  delete srv.sala.tavoli[codice]; const tab = srv.tables.get(codice); if (tab){ tab.chiuso = true; clearTimeout(tab.timer); srv.tables.delete(codice); }
+
   passo('nessuno tocca niente: sul telefono compare «C’è ancora qualcuno?», «Continua» tiene il tavolo');
   const t = [...srv.tables.values()][0], indietro = (min) => { t.table.giocatoAt = Date.now() - min * 60_000; };
   await anna.waitForTimeout(2500); indietro(10.2); srv.svegliaTavolo(t);
@@ -105,6 +127,11 @@ try {
   await attendi('i tavoli di prova', async () => (await page.locator('.tavoli li').count()) === 4);
   await foto('01-adesso');
   const menu = async (id) => { await page.getByRole('button', { name: 'Menu' }).click(); await page.click(`a.voce[data-id="${id}"]`); await page.locator('.carica').waitFor({ state: 'detached' }); await page.waitForTimeout(500); };
+  // l'elenco delle partite viene dai contatori di Cloudflare, che qui non ci sono: righe di prova nella forma vera
+  const { partiteDaContatori } = await import('../../services/api/src/admin/tavoli.js');
+  const riga = (min, gioco, persone, computer = 0, conaccount = 1, modo = 'telefoni') => ({ quando: new Date(Date.now() - min * 60_000).toISOString().slice(0, 19).replace('T', ' '), gioco, modo, persone, computer, conaccount });
+  const righe = [riga(4, 'scopa', 2), riga(11, 'tombola', 6, 0, 3, 'tv'), riga(65, 'briscola', 3, 1, 2), riga(170, 'burraco', 2, 2, 2), riga(1500, 'cucu', 5, 0, 1, 'tv'), riga(1580, 'scopa', 2, 0, 0), riga(2900, 'briscola', 4, 0, 0), riga(3000, 'tombola', 8, 0, 0, 'tv')];
+  await page.route('**/api/admin/partite-cominciate*', (r) => r.fulfill({ json: { accesa: true, tante: false, partite: partiteDaContatori(new URL(r.request().url()).searchParams.get('chi') === 'tutte' ? [riga(2, 'briscola', 1, 1), ...righe] : righe) } }));
   await menu('analisi'); await page.locator('.verdetto').waitFor(); await foto('02-come-va');
   for (const n of ['Oggi', '30 giorni']){ await page.getByRole('button', { name: n, exact: true }).click(); await page.waitForTimeout(400); assert.ok(await page.locator('.verdetto').count()); }
   const larghezze = async () => page.evaluate(() => { const w = document.documentElement.clientWidth; return { w, pagina: document.documentElement.scrollWidth, fuori: [...document.querySelectorAll('#console *')].filter((e) => !e.closest('.tabella-scorre') && e.getBoundingClientRect().right > w + 1).map((e) => e.className || e.tagName).slice(0, 5) }; });

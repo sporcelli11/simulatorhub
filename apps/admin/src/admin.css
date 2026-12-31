@@ -161,7 +161,7 @@ kbd { font: 600 11px var(--font); padding: 2px 6px; border-radius: 6px; backgrou
 .blocco > *, .riquadro > *, .due > *, .tabella-scorre { min-width: 0; max-width: 100%; }
 
 /* statistiche (fase 2) */
-.scelte { display: inline-flex; gap: 6px; }
+.scelte { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .scelte .btn[aria-pressed="true"] { background: var(--inchiostro); color: #fff; border-color: var(--inchiostro); }
 .testa .azioni { align-items: center; flex-wrap: wrap; }
 .banda { padding: 14px 18px; border-radius: var(--raggio); background: #FFF3D1; color: #5C3D00; border: 1px solid #F1D48A; font-weight: 550; }
@@ -250,6 +250,12 @@ h3 { font-size: 15px; font-weight: 650; margin: 6px 0 0; color: var(--inchiostro
 .tavolo-gioco { font-size: 17px; font-weight: 650; }
 .tavolo-tempo { font-size: 14px; color: var(--inchiostro-2); font-variant-numeric: tabular-nums; }
 .tavolo-chi { grid-column: 2 / -1; font-size: 14px; color: var(--inchiostro-2); }
+.tavolo-ospiti { grid-column: 2 / -1; font-size: 15px; font-weight: 650; } .tavolo-ospiti.nessuno { font-weight: 500; color: var(--inchiostro-2); }
+.tavolo-link { display: block; font-size: 14px; font-weight: 500; color: var(--inchiostro-2); }
+.scelte-spazio { flex-basis: 100%; height: 0; }
+.ospiti-media { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; margin: 0; } .ospiti-media strong { font-size: 40px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.righe-numeri { margin: 0; } .righe-numeri div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--riga); align-items: baseline; } .righe-numeri div:last-child { border-bottom: 0; }
+.righe-numeri dt span { display: block; font-size: 14px; color: var(--inchiostro-2); } .righe-numeri dd { margin: 0; font-size: 22px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .ore { margin: 0; display: grid; gap: 6px; max-width: 760px; }
 .ore-barre { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; height: 90px; border-bottom: 1px solid var(--riga-2); }
 .ora { display: flex; align-items: flex-end; } .ora i { display: block; width: 100%; background: var(--panno-2); border-radius: 3px 3px 0 0; opacity: .55; }

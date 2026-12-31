@@ -39,10 +39,10 @@ test('conta: un punto con l’evento, la campagna, il gioco, il modo e i numeri;
   assert.equal(conta(undefined, 'visita'), false);
   assert.equal(conta({ STATISTICHE: ds }, 'clic-segreto'), false);
   assert.equal(conta({ STATISTICHE: ds }, 'partita', { campagna: campagnaDa('s=instagram&c=lancio'), gioco: 'scopa', modo: 'tv', umani: 3, computer: 1, account: true }), true);
-  assert.deepEqual(ds.punti, [{ indexes: ['partita'], blobs: ['partita', 'instagram', '', 'lancio', '', 'scopa', 'tv', ''], doubles: [1, 3, 1, 1, 0] }]);
+  assert.deepEqual(ds.punti, [{ indexes: ['partita'], blobs: ['partita', 'instagram', '', 'lancio', '', 'scopa', 'tv', ''], doubles: [1, 3, 1, 1, 0, 0] }]);
   conta({ STATISTICHE: ds }, 'tavolo', { gioco: 'Nome Persona', umani: -4, computer: 'tanti' });
   assert.deepEqual(ds.punti[1].blobs.slice(5), ['', '', ''], 'un testo libero storto resta fuori');
-  assert.deepEqual(ds.punti[1].doubles, [1, 0, 0, 0, 0]);
+  assert.deepEqual(ds.punti[1].doubles, [1, 0, 0, 0, 0, 0]);
   const rotto = { STATISTICHE: { writeDataPoint(){ throw new Error('pieno'); } } };
   assert.equal(conta(rotto, 'visita'), false, 'non lancia mai');
   assert.deepEqual(EVENTI, ['visita', 'tavolo', 'partita', 'fine', 'registrazione', 'conferma']);
@@ -84,13 +84,13 @@ test('Worker POST /api/tavoli: conta il tavolo e passa la campagna al tavolo sol
   const env = { TABLES, STATISTICHE: ds, ASSETS: { fetch: async () => new Response('pagina') } };
   const post = (body, headers = {}) => worker.fetch(new Request('https://sito.example/api/tavoli', { method: 'POST', body, headers: { Origin: 'https://sito.example', ...headers } }), env);
   assert.equal((await post(JSON.stringify({ modo: 'computer', campagna: 's=instagram&m=storia&c=lancio', primo: true }))).status, 201);
-  assert.equal((await post(JSON.stringify({ modo: 'amici' }), { 'x-desco-campagna': 's=finto' })).status, 201);
+  assert.equal((await post(JSON.stringify({ modo: 'amici' }), { 'x-desco-campagna': 's=finto', 'x-desco-amici': '0' })).status, 201);
   assert.equal((await post(JSON.stringify({ modo: 'amici', primo: true }))).status, 201);
-  assert.deepEqual(create, [{ 'x-desco-campagna': 's=instagram&m=storia&c=lancio&p=1' }, {}, { 'x-desco-campagna': 'p=1' }], 'quella del browser si toglie');
+  assert.deepEqual(create, [{ 'x-desco-amici': '0', 'x-desco-campagna': 's=instagram&m=storia&c=lancio&p=1' }, { 'x-desco-amici': '1' }, { 'x-desco-amici': '1', 'x-desco-campagna': 'p=1' }], 'quella del browser si toglie');
   assert.deepEqual(ds.punti.map((p) => [p.blobs, p.doubles]), [
-    [['tavolo', 'instagram', 'storia', 'lancio', '', '', 'computer', ''], [1, 0, 0, 0, 1]],
-    [['tavolo', '', '', '', '', '', 'amici', ''], [1, 0, 0, 0, 0]],
-    [['tavolo', '', '', '', '', '', 'amici', ''], [1, 0, 0, 0, 1]],
+    [['tavolo', 'instagram', 'storia', 'lancio', '', '', 'computer', ''], [1, 0, 0, 0, 1, 0]],
+    [['tavolo', '', '', '', '', '', 'amici', ''], [1, 0, 0, 0, 0, 0]],
+    [['tavolo', '', '', '', '', '', 'amici', ''], [1, 0, 0, 0, 1, 0]],
   ]);
 });
 
@@ -100,7 +100,7 @@ test('eventiStatistiche: partita cominciata, finita, rivincita; il modo dice da 
   const via = { ...t, phase: 'partita' };
   const [e] = eventiStatistiche({ fase: 'salotto', giocate: 0 }, via, { tvs: 1 });
   assert.equal(e.evento, 'partita');
-  assert.deepEqual(e.dati, { campagna: { fonte: 'tiktok', mezzo: '', campagna: 'lancio', contenuto: '', primo: false }, gioco: 'briscola', umani: 2, computer: 1, modo: 'tv', account: false, prima: false });
+  assert.deepEqual(e.dati, { campagna: { fonte: 'tiktok', mezzo: '', campagna: 'lancio', contenuto: '', primo: false }, gioco: 'briscola', umani: 2, computer: 1, modo: 'tv', account: false, ospitiAccount: 0, prima: false });
   // la prima partita della pagina: solo con p=1 e una volta sola per tavolo
   const primo = { ...via, campagna: 'p=1' };
   assert.equal(eventiStatistiche({ fase: 'salotto', giocate: 0 }, primo)[0].dati.prima, true);

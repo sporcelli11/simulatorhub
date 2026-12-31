@@ -26,6 +26,8 @@ export class Sala {
     const s = creaSala(now);
     const nata = await this.ctx.storage.get('nata');
     if (nata) s.nata = nata; else await this.ctx.storage.put('nata', now);
+    const dal = await this.ctx.storage.get('ospitiDal');   // il conto degli ospiti è nato dopo (31/12/2026)
+    if (dal) s.ospitiDal = dal; else await this.ctx.storage.put('ospitiDal', now);
     for (const [k, v] of await this.ctx.storage.list({ prefix: 't:' })) s.tavoli[k.slice(2)] = v;
     // servono solo i giorni che possono ancora cambiare: gli altri si leggono quando li chiede la console
     const usati = Object.values(s.tavoli).flatMap((v) => [v.giorno, v.partita?.giorno]).filter(Boolean);
@@ -80,7 +82,7 @@ export class Sala {
       giro(s, now); await this.save();
       const giorni = [];
       for (const g of ultimiGiorni(n, now)){ const v = s.giorni[g] || (await this.ctx.storage.get(`g:${g}`)); if (v) giorni.push(v); }
-      return json({ ora: now, nata: s.nata, giorni });
+      return json({ ora: now, nata: s.nata, ospitiDal: s.ospitiDal, giorni });
     });
     return json({ error: 'non-trovato' }, 404);
   }

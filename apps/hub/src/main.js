@@ -88,7 +88,7 @@ import { mostraReazioni } from './nuvolette.js';
 import { registra as registraCammino, festaHTML, traguardoHTML, leggi as leggiCammino } from './cammino.js';
 import { VISTE_PREMI, schermoPremi, descoinFineHTML, impostaRidisegno, tavoliConAccount, statoPronto } from './premi.js';
 import { avviaConsenso, presenzaAccettata } from './consenso.js';
-import { creaPresenza } from './presenza.js';
+import { creaPresenza, eProva } from './presenza.js';
 import { impostaUscitaTavolo, contoPronto, VISTE_CONTO, schermoConto, moduloConto, azioneConto, impostaRidisegnoConto, chiediAccount, impostaDopoAccesso, ritornoAccesso, invitoAccountHTML, contoIo, dimenticaAzione, rottaVecchiaAccount, ricordaPagina, schermoTV, PAGINE_PROFILO } from './conto.js';
 import { avviaAbbina, fermaAbbina, abbinaHTML, collegaTv, testoErroreCollega, CODICE_TV_RE, CODICI_COLLEGA, VITA_CODICE_MS } from './abbina.js';
 import { sveglia } from './sveglia.js';   // schermo acceso: TV e telefono seduto in partita
@@ -613,6 +613,8 @@ function enter(r){
   conn = (r.casa ? connectCasa : connectTable)({
     games: GAMES,
     code: r.code, role: r.page === 'tv' ? 'tv' : 'p', name: r.page === 'tv' ? '' : savedName(),
+    // arriva da un link o da un QR: non l'ha aperto questa pagina, qui non si è mai seduto, e non è una prova
+    arrivo: r.page === 'telefono' && !seated(r.code) && !memo.get(`desco.contro.${r.code}`) && !eProva(),
     onState: follow,
     onAltro: tvCollegata,
     onError: (e) => {

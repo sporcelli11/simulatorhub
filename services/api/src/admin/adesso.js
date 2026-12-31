@@ -57,7 +57,9 @@ export function giorniDaContatori(righe, fino){
  *  visto solo un pezzo. */
 export function unisci(sala, contatori){
   const nata = sala ? momento(sala.nata).giorno : null;
-  const prima = (contatori || []).filter((d) => !nata || d.giorno <= nata), visti = new Set(prima.map((d) => d.giorno));
+  const daSala = new Map((sala?.giorni || []).map((d) => [d.giorno, d]));
+  // gli ospiti dei tavoli li conta solo la Sala, anche nel giorno in cui è nata
+  const prima = (contatori || []).filter((d) => !nata || d.giorno <= nata).map((d) => ({ ...d, ...(daSala.get(d.giorno)?.inviti ? { inviti: daSala.get(d.giorno).inviti } : {}) })), visti = new Set(prima.map((d) => d.giorno));
   const dopo = (sala?.giorni || []).filter((d) => !visti.has(d.giorno)).map((d) => ({ ...d, fonte: 'sala' }));
   return [...prima, ...dopo].sort((a, b) => a.giorno.localeCompare(b.giorno));
 }
@@ -71,5 +73,5 @@ export async function analisi(c){
   const serve = !sala || momento(sala.nata).giorno >= tutti[0];
   const righe = serve ? await chiediContatori(c.env, (dataset) => domandaStorico(dataset, n * 2)).catch(() => null) : null;
   const giorni = unisci(sala, giorniDaContatori(righe, tutti.at(-1))).filter((d) => d.giorno >= tutti[0]);
-  return json({ accesa: !!sala, nata: sala?.nata ?? null, giorno: tutti.at(-1), dal: tutti[n], primaDal: tutti[0], giorni, contatori: !!righe });
+  return json({ accesa: !!sala, nata: sala?.nata ?? null, ospitiDal: sala?.ospitiDal ?? null, giorno: tutti.at(-1), dal: tutti[n], primaDal: tutti[0], giorni, contatori: !!righe });
 }

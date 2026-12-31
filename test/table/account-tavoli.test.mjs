@@ -283,7 +283,7 @@ test('Worker POST /api/tavoli: oggi (liberi) come prima, anche con il corpo; il 
   assert.equal((await post(env)).status, 201, 'senza corpo, come le pagine di prima');
   assert.equal((await post(env, JSON.stringify({ modo: 'computer' }), { 'content-type': 'application/json' })).status, 201);
   assert.equal((await post(env, '', { 'x-desco-proprietario': 'utenteFalso001', 'x-desco-solo': '1', 'x-desco-utente': 'utenteFalso001' })).status, 201);
-  assert.deepEqual(create.map((c) => [c.path, c.headers]), [['/crea', {}], ['/crea', {}], ['/crea', {}]], 'nessuna intestazione del browser arriva al tavolo');
+  assert.deepEqual(create.map((c) => [c.path, c.headers]), [['/crea', { 'x-desco-amici': '1' }], ['/crea', { 'x-desco-amici': '0' }], ['/crea', { 'x-desco-amici': '1' }]], 'nessuna intestazione del browser arriva al tavolo');
   const storto = await post(env, JSON.stringify({ modo: 'tutti' }));
   assert.equal(storto.status, 400); assert.deepEqual(await storto.json(), { error: 'modo' });
   assert.equal((await post(env, '{')).status, 400);
@@ -299,10 +299,10 @@ test('Worker POST /api/tavoli con TAVOLI_APERTURA=account: con gli amici 401 ser
   assert.equal(conCookie.status, 401, 'un cookie che il server non riconosce non apre niente');
   assert.equal(create.length, 0);
   assert.equal((await post(env, JSON.stringify({ modo: 'computer' }))).status, 201);
-  assert.deepEqual(create[0].headers, { 'x-desco-solo': '1' });
+  assert.deepEqual(create[0].headers, { 'x-desco-amici': '0', 'x-desco-solo': '1' });
   // forzato a liberi: come oggi
   const { env: liberi, create: c2 } = ambienteWorker({ ACCOUNTS: 'accesi', TAVOLI_APERTURA: 'liberi' });
-  assert.equal((await post(liberi)).status, 201); assert.deepEqual(c2[0].headers, {});
+  assert.equal((await post(liberi)).status, 201); assert.deepEqual(c2[0].headers, { 'x-desco-amici': '1' });
   // «account» con gli account spenti è un errore di configurazione: fallisce chiuso
   const { env: storto, create: c3 } = ambienteWorker({ TAVOLI_APERTURA: 'account' });
   assert.equal((await post(storto)).status, 401); assert.equal(c3.length, 0);

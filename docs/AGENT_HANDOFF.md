@@ -3444,3 +3444,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `/api/presenza` si apre, prima no; il tavolo di prova lasciato si è chiuso da solo dopo 5 minuti. **Non provato**: le pagine «Adesso» e «Come va» con l'accesso vero (serve la passkey di
   Sergio), telefoni e TV veri, piano gratuito vero. **Se si torna indietro** non si toglie la migrazione v5 né la classe `Sala` da
   `wrangler.jsonc` e dal Worker: Cloudflare le ha già applicate. **Resta**: la riga su Iubenda (e in `testi/inglese/privacy.js`).
+- Passo 177 (31/12, ramo claude/project-thread-nm4c6n, **non pubblicato: aspetta il sì di Sergio**). **Quanti ospiti si uniscono**: in
+  «Adesso» per ogni tavolo, in «Tavoli e partite» per ogni partita (anche passata), in «Come va» con il giudizio, i tavoli rimasti
+  senza ospiti e chi apre il link senza sedersi. Regole e limiti in `docs/backoffice/12-tempo-reale.md` §3. Corretto: una partita
+  chiusa dalla console toglieva la partita ma non le sue persone. Nessuna migrazione. Prove: `npm test` 2.317 senza rosse, database
+  74 su 74, tre telefoni nel browser. **Non provato**: la domanda sui contatori veri, telefoni veri. **Visto**: chi arriva dal link la
+  prima volta trova il riquadro «Cookie e statistiche» sopra il campo del nome.

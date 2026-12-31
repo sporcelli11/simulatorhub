@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 251 messaggi. L'ultimo è del 2026-12-31 07:05.
+> 252 messaggi. L'ultimo è del 2026-12-31 12:22.
 
 ## Da leggere subito
 
@@ -115,6 +115,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Ospiti per ogni partita nella console, pronti sul ramo](messaggi/2026-12/20261231-1222-console-tempo-reale-ospiti-per-ogni-partita-nella-console-pr.md) · console-tempo-reale · 2026-12-31 12:22 · backend, frontend · completato
 - [Controllo «dipendenze» rosso su GitHub per un avviso nuovo su ws](messaggi/2026-12/20261231-0705-pubblica-console-controllo-dipendenze-rosso-su-github-per.md) · pubblica-console · 2026-12-31 07:05 · infrastruttura, prove · aperto
 - [Console in tempo reale e tavoli fermi, online su desco.games](messaggi/2026-12/20261231-0705-pubblica-console-console-in-tempo-reale-e-tavoli-fermi-on.md) · pubblica-console · 2026-12-31 07:05 · backend, frontend · completato
 - [Console in tempo reale e tavoli fermi, pronti sul ramo](messaggi/2026-12/20261230-2303-console-tempo-reale-console-in-tempo-reale-e-tavoli-fermi-pr.md) · console-tempo-reale · 2026-12-30 23:03 · backend, frontend · completato
@@ -144,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
 - [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
-- [Gioca sulla TV pubblicato e provato con i motori delle TV sul sito vero](messaggi/2026-12/20261222-2001-collega-tv-cast-gioca-sulla-tv-pubblicato-e-provato-con.md) · collega-tv-cast · 2026-12-22 20:01 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 251 messaggi
+- [2026-12](messaggi/2026-12/) · 252 messaggi

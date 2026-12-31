@@ -27,7 +27,7 @@ numeri complessivi (§4).
 
 Ogni evento è un punto con: `blob1` evento · `blob2` fonte · `blob3` mezzo · `blob4` campagna · `blob5` etichetta ·
 `blob6` gioco · `blob7` modo o arrivo · `blob8` dispositivo della visita (`telefono`, `tablet`, `computer`, `tv`; dal 20/12, dallo user agent, che non si salva); `double1` = 1 · `double2` persone al tavolo · `double3` computer · `double4` chi
-apre il tavolo è entrato con l'account · `double5` prima partita della pagina. Si sommano con `SUM(_sample_interval)`.
+apre il tavolo è entrato con l'account · `double5` prima partita della pagina · `double6` ospiti con un account più uno (solo `partita` e `fine`, dal 31/12; 0 = non si sa). Si sommano con `SUM(_sample_interval)`.
 
 | Evento | Quando | Chi lo conta | Che cosa porta |
 |---|---|---|---|

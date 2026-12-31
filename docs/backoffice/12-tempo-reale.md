@@ -35,6 +35,21 @@ passano da `/api/stato?v=1`, come prima.
 - `Tavoli e partite` usa le persone collegate vere («1 su 2»).
 - Sotto i 900 px le voci stanno dietro «Menu» e nessuna pagina esce dal bordo (provato a 360, 411 e 768 px).
 
+### Gli ospiti (Sergio, 31/12/2026)
+
+L'**ospite** è chi si siede oltre a chi ha aperto il tavolo, con o senza account. Il computer non conta.
+
+- **Per tavolo** (Sala, solo numeri): il massimo di persone insieme meno una, così chi esce e rientra non conta due volte; se un
+  ospite se ne va e ne arriva un altro al suo posto il conto è più basso del vero. `inviti` nel conto del giorno: tavoli aperti
+  per giocare insieme (`x-desco-amici`, lo scrive il Worker dal modo), con almeno un ospite, chiusi senza, ospiti, con account.
+- **Chi apre il link o il QR e non si siede**: la pagina apre il WebSocket con `arrivo=1` la prima volta e `arrivo=2` se si
+  ricollega o si ricarica; il tavolo aumenta un numero (`nonSiSiede`, `table.js`) quando il primo collegamento si chiude senza
+  un posto, e lo toglie se poi la persona si siede. Nessun codice del telefono.
+- **Per partita, anche nei giorni passati** (`GET /api/admin/partite-cominciate`): dai contatori di Analytics Engine, che da sempre
+  segnano le persone al «Via!» (`double2`); `double6` aggiunge gli ospiti con un account. Nessuna scrittura in più.
+- **Da quando**: la media per partita e l'elenco valgono per circa tre mesi indietro (prove nostre comprese fino al 31/12); tavoli
+  senza ospiti, account e link valgono da `ospitiDal`, cioè dalla pubblicazione, e la pagina lo dice.
+
 ## 4. Il giudizio (`services/sala/src/giudizio.js`)
 
 1. Sotto 20 partite (50 visite) si scrive «È presto per dirlo».
@@ -66,6 +81,9 @@ Devono restare: segreti, Hyperdrive, Neon. **Non verificato**: quanto calcolo d�
 gratuito, quello vero. Nei contatori resta tutto; nel database non si scrive più niente.
 
 ## 7. Prove
+
+Gli ospiti: `test/sala/ospiti.test.mjs` e tre telefoni simulati nel browser in `console-tempo-reale.mjs` (chi apre, chi arriva e ricarica, chi se ne
+va). **Non provato**: la domanda SQL delle partite una per una sui contatori veri (serve il segreto del Worker).
 
 `test/sala/*.test.mjs`, `test/table/chiusura.test.mjs`, `test/hub/ancora-qui.test.mjs`, `tools/e2e/console-tempo-reale.mjs`
 (telefono 411 × 891, partita vera, avviso, chiusura, 14 pagine senza sbordare). Sul sito vero (31/12): pagine, termini, una mossa e l'accesso

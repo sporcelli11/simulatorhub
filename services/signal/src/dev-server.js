@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
-import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, isCodiceSchermo, nuovoCodiceSchermo, liberaPosti, uscita, segnaPresenti, chiusuraDi, avvisaFermi, SCHERMO_DURATA_MS, TABLE_LIMITS } from '../../table/src/table.js';
+import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, isCodiceSchermo, nuovoCodiceSchermo, liberaPosti, uscita, segnaPresenti, chiusuraDi, avvisaFermi, arrivoDi, nonSiSiede, SCHERMO_DURATA_MS, TABLE_LIMITS } from '../../table/src/table.js';
 import { leggiModo, decidiTavolo, CORPO_TAVOLO_MAX, CORPO_USCITA_MAX } from '../../table/src/apertura.js';
 import { SCHERMO_TV } from '../../table/src/schermo.js';
 import { creaSala, ricevi, giro, visita, picco, adesso as salaAdesso } from '../../sala/src/sala.js';
@@ -111,7 +111,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   };
   // registro dei tavoli per la console (backoffice, fase 5), come registra() del Durable Object
   const tableRegistra = (t, fine = null) => import('../../api/src/tavoli-registro.js').then(async (m) => {
-    const r = m.riassunto(t.table, { tvs: tvsOf(t) }), k = m.impronta(r);
+    const r = m.riassunto(t.table, { tvs: tvsOf(t), finito: !!fine }), k = m.impronta(r);
     if (!r || (!fine && k === t.registrato)) return;
     t.registrato = k;
     if (!(await m.segnaTavolo(apiEnv, r, { fine, runtime: 'node' }))) t.registrato = undefined;
@@ -134,10 +134,10 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
   };
   import('../../api/src/admin/adesso.js').then((m) => m.salaInSviluppo(async (percorso) => {
     giro(sala);
-    return structuredClone(percorso === '/adesso' ? salaAdesso(sala, quantePagine()) : { ora: Date.now(), nata: sala.nata, giorni: Object.values(sala.giorni) });
+    return structuredClone(percorso === '/adesso' ? salaAdesso(sala, quantePagine()) : { ora: Date.now(), nata: sala.nata, ospitiDal: sala.ospitiDal, giorni: Object.values(sala.giorni) });
   })).catch(() => {});
   const tableChiudi = async (t, fine, msg) => {
-    for (const c of t.conns){ try { c.ws.send(JSON.stringify({ t: 'errore', code: 'chiuso', msg })); c.ws.close(4002, 'chiuso'); } catch { /* */ } }
+    for (const c of t.conns){ nonSiSiede(t.table, c.att); try { c.ws.send(JSON.stringify({ t: 'errore', code: 'chiuso', msg })); c.ws.close(4002, 'chiuso'); } catch { /* */ } }
     t.chiuso = true; clearTimeout(t.timer); tables.delete(t.table.code); avvisaSala(t, fine);
     await tableRegistra(t, fine);
   };
@@ -216,6 +216,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         const table = createTable(code);
         if (d.proprietario) table.proprietario = d.proprietario;
         if (d.solo) table.solo = true;
+        table.amici = m.modo === 'amici';
         // in locale il browser delle prove è sempre automatico: conta solo quello che dice la pagina
         if (m.prova) table.prova = true;
         if (m.visita) table.visita = true;
@@ -365,7 +366,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
         ? import('../../api/src/sessione-tavolo.js').then((m) => m.utenteDelTavolo(new Request(`http://${req.headers.host}${req.url}`, { headers }), apiEnv, { runtime: 'node' })).catch(() => null)
         : Promise.resolve(null);
       utente.then((chi) => wss.handleUpgrade(req, socket, head, (ws) => {
-        const conn = { ws, att: { role, ...(schermo ? { schermo } : {}), ...(chi ? { utente: chi.id, sessione: chi.sessione } : {}) } };
+        const conn = { ws, att: { role, ...(schermo ? { schermo } : {}), ...arrivoDi(role, url.searchParams.get('arrivo')), ...(chi ? { utente: chi.id, sessione: chi.sessione } : {}) } };
         t.conns.add(conn);
         ws.on('error', (e) => log('errore del WebSocket', e.code || e.message));
         tableSend(t);   // i telefoni sanno subito che la TV c'è (table.tv) e chi sta entrando (table.entrando)
@@ -383,7 +384,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
             await leghePoi(t);
           }).catch((e) => log('errore', e));
         });
-        ws.on('close', () => { t.conns.delete(conn); t.queue = t.queue.then(() => { tableSend(t); tableWake(t); }).catch((e) => log('errore', e)); });
+        ws.on('close', () => { t.conns.delete(conn); t.queue = t.queue.then(() => { nonSiSiede(t.table, conn.att); tableSend(t); tableWake(t); }).catch((e) => log('errore', e)); });
       }));
       return;
     }

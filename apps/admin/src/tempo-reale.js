@@ -1,15 +1,15 @@
 // «Adesso» e «Come va» (docs/backoffice/12-tempo-reale.md). Adesso: chi c'è sul sito in questo momento e a che cosa gioca,
 // si aggiorna da sola. Come va: i numeri del periodo con un giudizio in parole; i conti e le soglie sono in
 // services/sala/src/giudizio.js, qui si disegna e basta. Pensate prima per il telefono di chi amministra (411 px).
-import { el, numero, testa, barraDi, righeBarre } from './dom.js';
+import { el, numero, testa, barraDi, righeBarre, quando } from './dom.js';
 import { api, testoErrore } from './api.js';
 import { gameInfo } from '../../../games/catalog.js';
-import { giudica, RIFERIMENTI } from '../../../services/sala/src/giudizio.js';
+import { giudica, ospitiAPartita, RIFERIMENTI } from '../../../services/sala/src/giudizio.js';
 
 const OGNI_MS = 5000, PAUSA_MS = 10 * 60_000;
 export const CHIAVE_PROVA = 'desco.prova';   // la stessa di apps/hub/src/presenza.js: la console sta sullo stesso sito
 export const nomeGioco = (id) => (id ? gameInfo(id)?.name || (id === 'altro' ? 'Altro' : id) : 'Gioco non ancora scelto');
-const piu = (n, uno, tanti) => `${numero(n)} ${n === 1 ? uno : tanti}`;
+export const piu = (n, uno, tanti) => `${numero(n)} ${n === 1 ? uno : tanti}`;
 const ore = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
 const oreSec = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/Rome' });
 const giornoIt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' });
@@ -17,6 +17,10 @@ function da(ms, ora){
   const m = Math.max(0, Math.round((ora - ms) / 60_000));
   return m < 1 ? 'da meno di un minuto' : m < 60 ? `da ${m} min` : `da ${Math.floor(m / 60)} h ${m % 60} min`;
 }
+
+const virgola = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+/** «2 ospiti, 1 con account». conAccount null: non si sa. */
+export const ospitiInParole = (n, conAccount = null) => `${piu(n, 'ospite', 'ospiti')}${n && conAccount != null ? `, ${conAccount === 0 ? (n === 1 ? 'senza account' : 'tutti senza account') : conAccount === n ? (n === 1 ? 'con account' : 'tutti con account') : `${numero(conAccount)} con account`}` : ''}`;
 
 // --- Adesso ----------------------------------------------------------------------------------------------------------
 
@@ -80,7 +84,8 @@ export function vistaAdesso(r){
       pieni.length ? STATI.map((s) => gruppo(s, pieni.filter((t) => t.stato === s.id), r.ora)) : el('p.vuoto', {}, 'Adesso non c’è nessuno ai tavoli.'),
       vuoti ? el('p.nota', {}, `${vuoti === 1 ? 'C’è anche 1 tavolo rimasto senza nessuno: si chiude' : `Ci sono anche ${vuoti} tavoli rimasti senza nessuno: si chiudono`} da ${vuoti === 1 ? 'solo' : 'soli'} dopo 5 minuti.`) : null),
     el('section.riquadro', {}, el('h2', {}, nataOggi ? `Oggi, dalle ${ore.format(r.nata)}` : 'Oggi'),
-      el('dl.fila-numeri', {}, [['visite', g.visite + g.invitate], ['tavoli aperti', g.aperti], ['partite cominciate', tot('cominciate')], ['partite finite', tot('finite')]]
+      el('dl.fila-numeri', {}, [['visite', g.visite + g.invitate], ['tavoli aperti', g.aperti], ['partite cominciate', tot('cominciate')], ['partite finite', tot('finite')],
+        ...(g.inviti ? [['tavoli per giocare insieme', g.inviti.tavoli], [g.inviti.ospiti === 1 ? 'ospite si è unito' : 'ospiti si sono uniti', g.inviti.ospiti]] : [])]
         .map(([k, v]) => el('div', {}, el('dd', {}, numero(v)), el('dt', {}, k)))),
       el('h3', {}, 'Quante persone insieme, ora per ora'),
       oreDelGiorno(g.ore, Number(ore.format(r.ora).slice(0, 2)))),
@@ -94,7 +99,9 @@ function gruppo(s, tavoli, ora){
       el('span.tavolo-segno', { 'aria-hidden': 'true' }, s.segno),
       el('span.tavolo-gioco', {}, nomeGioco(t.gioco)),
       el('span.tavolo-tempo', {}, da(s.id === 'gioca' && t.inizio ? t.inizio : t.nato, ora)),
-      el('span.tavolo-chi', {}, [piu(t.persone, 'persona', 'persone'), t.computer ? `${numero(t.computer)} computer` : null, t.tv ? `${numero(t.tv)} TV` : null].filter(Boolean).join(' · '))))));
+      el('span.tavolo-chi', {}, [piu(t.persone, 'persona', 'persone'), t.computer ? `${numero(t.computer)} computer` : null, t.tv ? `${numero(t.tv)} TV` : null].filter(Boolean).join(' · ')),
+      t.amici || t.ospiti ? el(`span.tavolo-ospiti${t.ospiti ? '' : '.nessuno'}`, {}, t.ospiti ? ospitiInParole(t.ospiti, t.ospitiAccount) : 'Nessun ospite per ora',
+        t.nonSeduti ? el('span.tavolo-link', {}, t.nonSeduti === 1 ? '1 persona ha aperto il link senza sedersi' : `${numero(t.nonSeduti)} persone hanno aperto il link senza sedersi`) : null) : null))));
 }
 function oreDelGiorno(valori, adessoOra){
   const max = Math.max(...valori), quando = valori.indexOf(max);
@@ -142,18 +149,65 @@ export function vistaComeVa(r, giorni){
       el('p.giudizio-valore', {}, f.valore, el('span', {}, f.base)),
       el('p', {}, f.testo), f.confronto ? el('p.confronta', {}, f.confronto) : null,
       f.nota && f.esito !== 'presto' ? el('details', {}, el('summary', {}, 'Con che cosa lo confrontiamo'), el('p.nota', {}, f.nota, ' ', ['arrivi', 'minuti'].includes(f.id) ? el('a', { href: RIFERIMENTI.poki.url, target: '_blank', rel: 'noopener noreferrer' }, 'Fonte: Poki') : null)) : null))),
+    gliOspiti(r, s),
     el('section.riquadro', {}, el('h2', {}, 'Dove si fermano'),
       g.dove.some((x) => x.valore) ? righeBarre(g.dove.map((x) => ({ nome: x.nome, valore: x.valore, testo: numero(x.valore), forte: x.id === p?.id }))) : el('p.vuoto', {}, 'Nessuno si è fermato a metà in questo periodo.'),
       s.arrivi.visite ? el('p.nota', {}, `Su ${piu(s.arrivi.visite, 'visita', 'visite')}, ${numero(Math.max(0, s.arrivi.visite - s.arrivi.tavolo))} non ${s.arrivi.visite - s.arrivi.tavolo === 1 ? 'ha' : 'hanno'} aperto un tavolo.`) : null,
       vecchi ? el('p.nota', {}, `Fino al ${dataLunga(r.nata || Date.now())} contavamo solo le partite cominciate e finite: per quei giorni non sappiamo quando le persone hanno lasciato, e nel conto ci sono anche le nostre prove.`) : null),
     el('section.riquadro', {}, el('h2', {}, 'Gioco per gioco'),
       g.giochi.length ? righeBarre(g.giochi.map((x) => ({ nome: nomeGioco(x.id), quota: x.chiuse ? x.finite / x.chiuse : 0, pochi: x.pochi,
-        testo: x.chiuse ? `${numero(x.finite)} finite su ${numero(x.chiuse)}` : 'in corso', sotto: [x.soli ? `${numero(x.soli)} da soli` : null, x.insieme ? `${numero(x.insieme)} insieme` : null].filter(Boolean).join(' · ') }))) : el('p.vuoto', {}, 'Nessuna partita nel periodo.'),
+        testo: x.chiuse ? `${numero(x.finite)} finite su ${numero(x.chiuse)}` : 'in corso', sotto: [x.soli ? `${numero(x.soli)} da soli` : null, x.insieme ? `${numero(x.insieme)} insieme, in media ${virgola(x.ospiti)} ${virgola(x.ospiti) === '1' ? 'ospite' : 'ospiti'}` : null].filter(Boolean).join(' · ') }))) : el('p.vuoto', {}, 'Nessuna partita nel periodo.'),
       g.giochi.length ? el('p.nota', {}, 'La barra piena è la parte di partite finite. È grigia dove ci sono meno di 10 partite: troppo poche per dire qualcosa.') : null),
     giorni > 1 ? giornoPerGiorno(r) : null,
     el('p.nota', {}, `Una partita è «lasciata» se si interrompe o se non c’è più nessuno collegato da 5 minuti; se qualcuno torna, il conto si corregge.${s.inCorso ? ` Adesso ${s.inCorso === 1 ? 'c’è 1 partita ancora in corso, che non è contata' : `ci sono ${s.inCorso} partite ancora in corso, che non sono contate`} tra le lasciate.` : ''}`),
   ].filter(Boolean);
 }
+/** Chi arriva ai tavoli aperti per giocare insieme. Le partite si contano anche per i giorni passati, i tavoli no. */
+function gliOspiti(r, s){
+  const i = s.inviti, media = ospitiAPartita(s.insieme), aspettano = Math.max(0, i.tavoli - i.conOspiti - i.senza);
+  const righe = [
+    ['Tavoli aperti per giocare insieme', i.tavoli], ['Con almeno un ospite', i.conOspiti], ['Chiusi senza nessun ospite', i.senza],
+    ...(aspettano ? [['Ancora aperti, senza ospiti', aspettano]] : []),
+    ['Ospiti che si sono seduti', i.ospiti, i.ospiti ? `${numero(i.account)} con account, ${numero(i.ospiti - i.account)} senza` : null],
+    ['Hanno aperto il link o il QR e non si sono seduti', i.nonSeduti],
+  ];
+  const parziale = r.ospitiDal && giornoIt.format(r.ospitiDal) >= r.dal;
+  return el('section.riquadro.ospiti', {}, el('h2', {}, 'Gli ospiti'),
+    el('p.ospiti-media', {}, el('strong', {}, media == null ? '–' : virgola(media)), el('span', {}, media == null ? 'Nessuna partita giocata insieme in questo periodo.' : `${virgola(media) === '1' ? 'ospite' : 'ospiti'} in media per ogni partita giocata insieme (${piu(s.insieme.cominciate, 'partita', 'partite')})`)),
+    i.tavoli ? el('dl.righe-numeri', {}, righe.map(([k, v, sotto]) => el('div', {}, el('dt', {}, k, sotto ? el('span', {}, sotto) : null), el('dd', {}, numero(v))))) : el('p.vuoto', {}, 'Nessun tavolo aperto per giocare insieme da quando li contiamo.'),
+    el('p.nota', {}, `L’ospite è chi si siede oltre a chi ha aperto il tavolo. Il computer non conta.${parziale ? ` I tavoli e il link si contano dal ${dataLunga(r.ospitiDal)} alle ${ore.format(r.ospitiDal)}; la media delle partite vale anche per i giorni prima.` : ''}`),
+    el('a.btn.secondario.piccolo', { href: '#/tavoli' }, 'Vedi gli ospiti partita per partita'));
+}
+
+/** «Partite, una per una»: quanti ospiti c'erano in ognuna (nella pagina «Tavoli e partite»). */
+export async function partiteUnaPerUna(){
+  const f = { giorni: 7, chi: 'insieme' }, corpo = el('div.blocco'), scelte = el('div.scelte', { role: 'group', 'aria-label': 'Quali partite' });
+  const tasto = (campo, v, t) => el('button.btn.piccolo.secondario', { type: 'button', 'aria-pressed': String(f[campo] === v), on: { click: () => { f[campo] = v; disegna(); carica(); } } }, t);
+  const disegna = () => scelte.replaceChildren(tasto('chi', 'insieme', 'Giocate insieme'), tasto('chi', 'tutte', 'Tutte'), el('span.scelte-spazio'), tasto('giorni', 7, '7 giorni'), tasto('giorni', 30, '30 giorni'), tasto('giorni', 90, '90 giorni'));
+  async function carica(){
+    const chiesto = `${f.giorni}${f.chi}`;
+    let r; try { r = await api(`/api/admin/partite-cominciate?giorni=${f.giorni}&chi=${f.chi}`); } catch (e){ corpo.replaceChildren(el('p.errore-riga', {}, testoErrore(e))); return; }
+    if (chiesto !== `${f.giorni}${f.chi}`) return;
+    let quante = 10;
+    const mostra = () => corpo.replaceChildren(...elencoCominciate(r, quante, () => { quante += 20; mostra(); }));
+    mostra();
+  }
+  disegna(); await carica();
+  return el('section.riquadro', {}, el('h2', {}, 'Quanti ospiti in ogni partita'), scelte, corpo);
+}
+export function elencoCominciate(r, quante, altre){
+  if (!r.accesa) return [el('div.banda', { role: 'note' }, 'Adesso non riesco a leggere l’elenco delle partite. Riprova fra poco.')];
+  if (!r.partite.length) return [el('p.vuoto', {}, 'Nessuna partita in questo periodo.')];
+  return [
+    el('ul.tavoli', {}, r.partite.slice(0, quante).map((p) => el('li', {}, el('span.tavolo-segno', { 'aria-hidden': 'true' }, p.ospiti ? '●' : '○'),
+      el('span.tavolo-gioco', {}, nomeGioco(p.gioco)), el('span.tavolo-tempo', {}, quando(p.quando)),
+      el('span.tavolo-ospiti', {}, p.ospiti ? ospitiInParole(p.ospiti, p.conAccount) : 'Da solo'),
+      p.computer || p.tv ? el('span.tavolo-chi', {}, [p.computer ? `${numero(p.computer)} computer` : null, p.tv ? 'con la TV' : null].filter(Boolean).join(' · ')) : null))),
+    r.partite.length > quante ? el('button.btn.secondario.piccolo', { type: 'button', on: { click: altre } }, 'Mostra altre partite') : null,
+    el('p.nota', {}, `${r.tante ? 'Si vedono le ultime 500 partite. ' : ''}Sono le partite cominciate, anche se non sono finite. Fino al 31 dicembre 2026 ci sono anche le nostre prove. Dove non si parla di account, non sappiamo se gli ospiti ne avevano uno.`),
+  ].filter(Boolean);
+}
+
 const dataLunga = (ms) => new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' }).format(ms);
 function giornoPerGiorno(r){
   const righe = r.giorni.filter((d) => d.giorno >= r.dal).map((d) => {

@@ -1,7 +1,7 @@
 // Le sezioni della console. «attiva: false» = arriva con una fase successiva (docs/backoffice/01-analisi-e-piano.md
 // §5): si vede nella barra, spenta, con il numero della fase, e non apre niente.
 import { el, svg, numero, quando, tabella, conferma, avviso, testa, righeBarre } from './dom.js';
-import { adesso, comeVa, nomeGioco } from './tempo-reale.js';
+import { adesso, comeVa, nomeGioco, partiteUnaPerUna } from './tempo-reale.js';
 import { api, aggiungiPasskey, scarica, testoErrore } from './api.js';
 
 export const SEZIONI = [
@@ -484,6 +484,7 @@ async function tavoli(){
             { titolo: 'Gioco', valore: (t) => t.nome || nomeGioco(t.gioco) },
             { titolo: 'Dove', valore: (t) => (t.fermo ? el('span.stato.rifiutato', {}, 'fermo da ore') : t.stato === 'vuoto' ? 'nessuno collegato' : FASI[t.fase] || t.fase) },
             { titolo: 'Persone', valore: (t) => (t.collegate == null || t.collegate === t.persone ? numero(t.persone) : `${numero(t.collegate)} su ${numero(t.persone)}`), classe: 'num' },
+            { titolo: 'Ospiti', valore: (t) => numero(t.ospiti), classe: 'num' },
             { titolo: 'Computer', valore: (t) => numero(t.computer), classe: 'num' },
             { titolo: 'TV', valore: (t) => numero(t.tv), classe: 'num' },
             { titolo: 'Partite', valore: (t) => numero(t.partite), classe: 'num' },
@@ -509,7 +510,8 @@ async function tavoli(){
         tabella([
           { titolo: 'Finita', valore: (p) => quando(p.fine) }, { titolo: 'Gioco', valore: (p) => p.nome },
           { titolo: 'Minuti', valore: (p) => numero(p.minuti), classe: 'num' }, { titolo: 'Mosse', valore: (p) => numero(p.mosse), classe: 'num' },
-          { titolo: 'Account', valore: (p) => numero(p.account), classe: 'num' }, { titolo: 'Ospiti', valore: (p) => numero(p.ospiti), classe: 'num' },
+          { titolo: 'Ospiti', valore: (p) => numero(Math.max(0, p.account + p.ospiti - 1)), classe: 'num' },
+          { titolo: 'Con account', valore: (p) => numero(p.account), classe: 'num' }, { titolo: 'Senza account', valore: (p) => numero(p.ospiti), classe: 'num' },
           { titolo: 'Computer', valore: (p) => numero(p.computer), classe: 'num' },
         ], r.partite, { vuota: 'Nessuna partita scritta in questo periodo.' }),
         el('div.pagine', {},
@@ -523,16 +525,17 @@ async function tavoli(){
   const selGiorni = el('select.campo', { 'aria-label': 'Periodo', on: { change: (e) => { filtri.giorni = Number(e.target.value); filtri.pagina = 1; caricaPartite(); } } },
     [[1, 'Ultimo giorno'], [7, 'Ultimi 7 giorni'], [30, 'Ultimi 30 giorni'], [90, 'Ultimi 90 giorni']].map(([v, t]) => el('option', { value: v, selected: v === 7 }, t)));
 
-  await Promise.all([caricaTavoli(), caricaPartite()]);
+  const [unaPerUna] = await Promise.all([partiteUnaPerUna(), caricaTavoli(), caricaPartite()]);
   return el('div.blocco', {},
-    testa('Tavoli e partite', 'I tavoli aperti in questo momento e le partite scritte dal tavolo.'),
+    testa('Tavoli e partite', 'I tavoli aperti in questo momento e le partite, con gli ospiti di ognuna.'),
+    unaPerUna,
     vivi,
     el('section.riquadro', {},
       el('div.riquadro-testa', {}, el('h2', {}, 'Partite scritte'),
         el('button.btn.secondario.piccolo', { type: 'button', on: { click: () => scarica(`/api/admin/partite?${qs({ formato: 'csv', pagina: '' })}`, 'partite.csv').catch((e) => avviso(testoErrore(e), 'errore')) } }, 'Scarica CSV')),
       el('div.filtri', {}, selGioco, selGiorni),
       partiteBox,
-      el('p.nota', {}, 'Si scrivono solo le partite con almeno un account confermato: le altre si contano in Statistiche, senza dettagli.')));
+      el('p.nota', {}, 'Qui ci sono solo le partite finite con almeno un account confermato. Gli ospiti sono le persone oltre a chi ha aperto il tavolo, con o senza account.')));
 }
 
 // --- Impostazioni ----------------------------------------------------------------------------------------------------

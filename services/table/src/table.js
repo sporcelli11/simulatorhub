@@ -359,6 +359,22 @@ export function avvisaFermi(table, now = Date.now()){
   if (a == null || now < a || table.avvisato) return false;
   return table.avvisato = true;
 }
+/** Chi apre il link o il QR del tavolo e se ne va senza sedersi (Sergio, 31/12/2026): si conta quando il collegamento si
+ *  chiude, e resta solo un numero (table.nonSeduti). Lo dice la pagina con ?arrivo= (net.js): 1 la prima volta, 2 se si
+ *  ricollega o si ricarica, così la stessa pagina non conta due volte e chi poi si siede esce dal conto (handle). Il
+ *  numero può andare sotto zero per poco, se la chiusura del primo collegamento arriva dopo. */
+export const arrivoDi = (role, v) => (role === 'p' && (v === '1' || v === '2') ? { arrivo: Number(v) } : {});
+export function nonSiSiede(table, att){
+  if (att?.arrivo !== 1 || att.id || att.gone || table.solo) return false;
+  table.nonSeduti = (table.nonSeduti || 0) + 1;
+  return true;
+}
+/** Gli ospiti: chi è al tavolo oltre a chi l'ha aperto. Chi l'ha aperto è il proprietario, oppure il primo seduto. */
+export function ospitiConAccount(table){
+  const p = humans(table), casa = p.find((m) => table.proprietario && m.utente === table.proprietario) || p[0];
+  return p.filter((m) => m !== casa && m.utente).length;
+}
+
 /** I messaggi che un telefono manda da solo: non dicono che qualcuno sta giocando. */
 const DA_SOLI = new Set(['ciao', 'numero', 'audio']);
 
@@ -832,6 +848,8 @@ const LINGUE = new Set(['it', 'en']);
 export const IN_PAUSA = 'Questo gioco adesso è in pausa. Scegline un altro.';
 export async function handle(table, att, msg, opts = {}){
   const persone = table.members.length, r = await gestisci(table, att, msg, opts);
+  table.massimo = Math.max(table.massimo || 0, humans(table).length);   // quante persone insieme, al massimo: per la console
+  if (att?.arrivo && att.id){ if (att.arrivo === 2) table.nonSeduti = (table.nonSeduti || 0) - 1; delete att.arrivo; }   // si è seduto (nonSiSiede)
   // una persona ha fatto qualcosa (table.giocatoAt): l'avviso «C’è ancora qualcuno?» va via da tutti gli schermi
   if (r.ok && (!DA_SOLI.has(msg?.t) || (msg.t === 'ciao' && table.members.length > persone))){
     table.giocatoAt = opts.now ?? Date.now();

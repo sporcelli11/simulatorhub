@@ -82,7 +82,9 @@ export function conta(env, evento, dati = {}){
       indexes: [evento],
       blobs: [evento, dallElenco(c.fonte, FONTI), dallElenco(c.mezzo, MEZZI), parola(c.campagna), parola(c.contenuto), parola(dati.gioco), parola(dati.modo),
         DISPOSITIVI.includes(dati.dispositivo) ? dati.dispositivo : ''],
-      doubles: [1, numero(dati.umani), numero(dati.computer), dati.account ? 1 : 0, dati.prima ? 1 : 0],
+      doubles: [1, numero(dati.umani), numero(dati.computer), dati.account ? 1 : 0, dati.prima ? 1 : 0,
+        // ospiti con un account, più uno: zero vuol dire che non si sa (visite, tavoli e partite prima del 31/12/2026)
+        dati.ospitiAccount == null ? 0 : numero(dati.ospitiAccount) + 1],
     });
     return true;
   } catch { return false; }

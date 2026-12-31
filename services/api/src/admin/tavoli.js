@@ -8,6 +8,7 @@ import { json, errore } from '../http.js';
 import { csv, rispostaCsv } from './csv.js';
 import { chiusuraSviluppo } from '../tavoli-registro.js';
 import { leggiSala } from './adesso.js';
+import { chiediContatori } from './statistiche.js';
 
 // un tavolo senza notizie da più di 12 ore si mostra come «fermo» (il Durable Object è scaduto senza poterlo scrivere)
 const FERMO_ORE = 12;
@@ -33,16 +34,16 @@ export async function elencoTavoli(c){
   const vivi = aperti.rows.filter((r) => !r.fermo), viva = new Map((sala?.tavoli || []).map((t) => [t.codice, t]));
   const righe = aperti.rows.map((r) => {
     const v = viva.get(r.code);
-    return { ...r, collegate: v ? v.persone : null, stato: v?.stato ?? null };
+    return { ...r, collegate: v ? v.persone : null, stato: v?.stato ?? null, ospiti: v ? v.ospiti : Math.max(0, r.people - 1) };
   });
   // con gli account spenti i tavoli non scrivono nel registro: l'elenco viene tutto dalla Sala
   const noti = new Set(aperti.rows.map((r) => r.code));
-  for (const t of sala?.tavoli || []) if (!noti.has(t.codice)) righe.push({ id: t.codice, code: t.codice, game_id: t.gioco, name: null, phase: { gioca: 'partita', finita: 'fine' }[t.stato] || 'salotto', people: t.posti, bots: t.computer, tvs: t.tv, played: t.partite, solo: false, created_at: new Date(t.nato), updated_at: new Date(sala.ora), fermo: false, collegate: t.persone, stato: t.stato });
+  for (const t of sala?.tavoli || []) if (!noti.has(t.codice)) righe.push({ id: t.codice, code: t.codice, game_id: t.gioco, name: null, phase: { gioca: 'partita', finita: 'fine' }[t.stato] || 'salotto', people: t.posti, bots: t.computer, tvs: t.tv, played: t.partite, solo: false, created_at: new Date(t.nato), updated_at: new Date(sala.ora), fermo: false, collegate: t.persone, stato: t.stato, ospiti: t.ospiti });
   const pieni = (sala?.tavoli || []).filter((t) => t.persone > 0);
   return json({
     // dal vivo: null se la Sala non risponde, e allora la console mostra i posti e lo dice
     vivo: sala ? { tavoli: pieni.length, inPartita: pieni.filter((t) => t.stato === 'gioca').length, persone: sala.persone.tavoli, tv: pieni.reduce((s, t) => s + t.tv, 0), vuoti: sala.tavoli.length - pieni.length } : null,
-    aperti: righe.map((r) => ({ collegate: r.collegate, stato: r.stato, id: r.id, codice: r.code, gioco: r.game_id, nome: r.name, fase: r.phase, persone: r.people, computer: r.bots,
+    aperti: righe.map((r) => ({ ospiti: r.ospiti, collegate: r.collegate, stato: r.stato, id: r.id, codice: r.code, gioco: r.game_id, nome: r.name, fase: r.phase, persone: r.people, computer: r.bots,
       tv: r.tvs, partite: r.played, solo: r.solo, nato: r.created_at, aggiornato: r.updated_at, fermo: r.fermo })),
     adesso: { tavoli: vivi.length, inPartita: vivi.filter((r) => r.phase === 'partita').length, persone: vivi.reduce((s, r) => s + r.people, 0), tv: vivi.reduce((s, r) => s + r.tvs, 0) },
     oggi: oggi.rows[0],
@@ -71,6 +72,25 @@ export async function chiudiTavolo(c){
   else await sql`UPDATE table_sessions SET ended_at = coalesce(ended_at, now()), end_reason = 'chiuso' WHERE code = ${codice} AND (ended_at IS NULL OR ended_at > now() - interval '1 minute')`.execute(db);
   a.audit(esito === 'chiuso' ? 'tavolo.chiuso' : 'tavolo.non-trovato', { tipo: 'tavolo', id: codice });
   return json({ esito });
+}
+
+/** Le partite cominciate, una per una, dai contatori del sito (Analytics Engine, circa tre mesi): anche quelle senza
+ *  account e quelle non finite. Quante persone c'erano al «Via!»; degli ospiti con un account si sa dal 31/12/2026. */
+export const domandaPartite = (dataset, giorni, chi) => `SELECT timestamp AS quando, blob6 AS gioco, blob7 AS modo, double2 AS persone, double3 AS computer, double6 AS conaccount FROM ${dataset} WHERE timestamp > NOW() - INTERVAL '${giorni}' DAY AND blob1 = 'partita'${chi === 'insieme' ? ' AND double2 >= 2' : ''} ORDER BY timestamp DESC LIMIT ${CONTATE_MAX}`;
+export const CONTATE_MAX = 500;
+export const partiteDaContatori = (righe) => (righe || []).map((r) => {
+  const persone = Math.round(Number(r.persone) || 0), a = Math.round(Number(r.conaccount) || 0), ospiti = Math.max(0, persone - 1);
+  // l'ora dei contatori è in UTC, senza dirlo
+  return { quando: new Date(`${String(r.quando).slice(0, 19).replace(' ', 'T')}Z`), gioco: String(r.gioco || ''), tv: r.modo === 'tv', ospiti, conAccount: a ? Math.min(ospiti, a - 1) : null, computer: Math.round(Number(r.computer) || 0) };
+}).filter((p) => Number.isFinite(p.quando.getTime()));
+const FILTRO_CONTATE = z.object({ giorni: z.coerce.number().int().refine((n) => [1, 7, 30, 90].includes(n)).default(7), chi: z.enum(['insieme', 'tutte']).default('insieme') }).strict();
+
+/** GET /api/admin/partite-cominciate?giorni=7&chi=insieme · quanti ospiti c'erano in ogni partita. */
+export async function partiteCominciate(c){
+  const f = FILTRO_CONTATE.safeParse(Object.fromEntries(c.url.searchParams));
+  if (!f.success) throw errore('dati-non-validi');
+  const righe = await chiediContatori(c.env, (dataset) => domandaPartite(dataset, f.data.giorni, f.data.chi)).catch(() => null);
+  return json({ accesa: !!righe, partite: partiteDaContatori(righe), tante: (righe?.length || 0) >= CONTATE_MAX });
 }
 
 const FILTRO_PARTITE = z.object({

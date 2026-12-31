@@ -23,6 +23,7 @@ quante persone, computer e TV, partite finite. Quando scade scrive `scaduto`; qu
 |---|---|
 | Aperti adesso (con «fermo da ore» se un tavolo non dà notizie da 12 ore), numeri di oggi, finiti nelle ultime 24 ore | `GET /api/admin/tavoli` |
 | Chiudi un tavolo: chi c'è legge «Questo tavolo è stato chiuso. Aprine uno nuovo per giocare ancora.» | `POST /api/admin/tavoli/:codice/chiudi` |
+| Quanti ospiti in ogni partita cominciata, anche senza account (`12-tempo-reale.md` §3) | `GET /api/admin/partite-cominciate` |
 | Partite scritte (filtri: gioco, 1/7/30/90 giorni), CSV | `GET /api/admin/partite` |
 
 «Chiudi» manda `POST /chiudi` al Durable Object del tavolo dal Worker: nessuna rotta pubblica arriva lì (il Worker

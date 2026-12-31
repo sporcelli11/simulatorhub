@@ -5,10 +5,11 @@
 import { statoConfig } from './config.js';
 import { creaDb } from '../../db/src/connessione.js';
 
-/** Il riassunto di un tavolo: solo numeri, nessun nome (G28). tvs: TV collegate adesso. */
-export function riassunto(table, { tvs = 0 } = {}){
+/** Il riassunto di un tavolo: solo numeri, nessun nome (G28). tvs: TV collegate adesso. finito: le persone sono quante
+ *  ne sono state insieme al massimo, non quelle rimaste per ultime. */
+export function riassunto(table, { tvs = 0, finito = false } = {}){
   if (!table?.code) return null;
-  const persone = (table.members || []).filter((m) => !m.bot).length;
+  const persone = Math.max((table.members || []).filter((m) => !m.bot).length, finito ? table.massimo || 0 : 0);
   const computer = (table.members || []).filter((m) => m.bot).length;
   return {
     id: `${table.code}-${Number(table.createdAt || 0).toString(36)}`, code: table.code, game_id: table.game || null,

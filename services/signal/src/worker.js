@@ -20,7 +20,7 @@ export { Lega } from '../../lega/src/durable.js';
 export { Schermo } from '../../table/src/schermo.js';
 export { Sala } from '../../sala/src/durable.js';
 import { salaDi, automatico, visitaAllaSala } from '../../sala/src/avviso.js';
-import { INTESTAZIONI_DEL_SERVER, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA, INTESTAZIONE_PROVA, INTESTAZIONE_VISITA } from '../../table/src/durable.js';
+import { INTESTAZIONI_DEL_SERVER, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA, INTESTAZIONE_PROVA, INTESTAZIONE_VISITA, INTESTAZIONE_AMICI } from '../../table/src/durable.js';
 import { conta, campagnaDa, testoCampagna, arrivoDa, dispositivoDa } from '../../api/src/statistiche.js';
 
 const WS_PATH = /^\/ws\/([A-Za-z0-9_-]{22})$/;
@@ -160,6 +160,7 @@ async function instrada(request, env, ctx){
     const headers = new Headers();
     if (d.proprietario) headers.set(INTESTAZIONE_PROPRIETARIO, d.proprietario);
     if (d.solo) headers.set(INTESTAZIONE_SOLO, '1');
+    headers.set(INTESTAZIONE_AMICI, m.modo === 'amici' ? '1' : '0');
     // la campagna da cui è arrivata la pagina (statistiche): il tavolo la tiene per contare le sue partite
     const campagna = { ...campagnaDa(m.campagna), primo: m.primo };
     if (testoCampagna(campagna)) headers.set(INTESTAZIONE_CAMPAGNA, testoCampagna(campagna));

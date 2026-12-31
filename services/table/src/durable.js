@@ -13,7 +13,7 @@
 // Ogni scrittura nello storage conta nel limite giornaliero di Cloudflare: il tavolo scrive solo ciò che è cambiato,
 // la sveglia è sempre nel futuro (prossimaSveglia, table.js) e, se suona troppo spesso senza che nessuno scriva,
 // smette di riprogrammarsi (SVEGLIA.maxPerFinestra, incidente del 15/12/2026).
-import { createTable, handle, stateFor, tick, presence, riprendiDaSola, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, liberaPosti, uscita, segnaPresenti, avvisaFermi, SVEGLIA, PENDING } from './table.js';
+import { createTable, handle, stateFor, tick, presence, riprendiDaSola, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, liberaPosti, uscita, segnaPresenti, avvisaFermi, arrivoDi, nonSiSiede, ospitiConAccount, SVEGLIA, PENDING } from './table.js';
 import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
 
@@ -31,10 +31,12 @@ export const INTESTAZIONE_CAMPAGNA = 'x-desco-campagna';
 export const INTESTAZIONE_PROVA = 'x-desco-prova';
 /** Il primo tavolo di una visita contata dalla Sala (chi ha accettato le statistiche). */
 export const INTESTAZIONE_VISITA = 'x-desco-visita';
+/** Il tavolo è aperto per giocare con gli amici ('1') o contro il computer ('0'): per contare gli ospiti. */
+export const INTESTAZIONE_AMICI = 'x-desco-amici';
 /** Al più tanti avvisi alla Sala in dieci minuti: una connessione che cade di continuo non consuma il piano gratuito. */
 export const SALA_AVVISI = Object.freeze({ max: 60, ogniMs: 10 * 60_000 });
 /** Le intestazioni che mette solo il server: il Worker le toglie sempre dalla richiesta del browser. */
-export const INTESTAZIONI_DEL_SERVER = Object.freeze([INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA, INTESTAZIONE_PROVA, INTESTAZIONE_VISITA]);
+export const INTESTAZIONI_DEL_SERVER = Object.freeze([INTESTAZIONE_UTENTE, INTESTAZIONE_SESSIONE, INTESTAZIONE_PROPRIETARIO, INTESTAZIONE_SOLO, INTESTAZIONE_CAMPAGNA, INTESTAZIONE_PROVA, INTESTAZIONE_VISITA, INTESTAZIONE_AMICI]);
 
 /** Il tavolo dove nessuno gioca più si è chiuso da solo (table.js, chiusuraDi). */
 export const CHIUSO_FERMO = 'Abbiamo chiuso il tavolo perché nessuno stava più giocando.';
@@ -50,6 +52,8 @@ export function nascita(table, headers){
   if (campagna) table.campagna = campagna;
   if (headers?.get?.(INTESTAZIONE_PROVA) === '1') table.prova = true;
   if (headers?.get?.(INTESTAZIONE_VISITA) === '1') table.visita = true;
+  const amici = headers?.get?.(INTESTAZIONE_AMICI);
+  if (amici === '1' || amici === '0') table.amici = amici === '1';
   return table;
 }
 
@@ -63,7 +67,7 @@ export function eventiStatistiche(prima, table, { tvs = 0 } = {}){
   const umani = (table.members || []).filter((m) => !m.bot).length;
   const computer = (table.members || []).filter((m) => m.bot).length;
   const dati = { campagna: campagnaDa(table.campagna || ''), gioco: table.game || '', umani, computer,
-    modo: umani <= 1 ? 'da-soli' : tvs > 0 ? 'tv' : 'telefoni', account: !!table.proprietario };
+    modo: umani <= 1 ? 'da-soli' : tvs > 0 ? 'tv' : 'telefoni', account: !!table.proprietario, ospitiAccount: ospitiConAccount(table) };
   const out = [];
   if (table.phase === 'partita' && prima.fase !== 'partita') out.push({ evento: 'partita', dati: { ...dati, prima: dati.campagna.primo && !table.primaContata } });
   if ((table.played || 0) > (prima.giocate || 0)) out.push({ evento: 'fine', dati: { ...dati, prima: false } });
@@ -112,6 +116,7 @@ export class Table {
   /** Tutti gli schermi leggono perché il tavolo non c'è più, poi il tavolo si cancella. */
   async chiudi(fine, msg){
     for (const c of this.sockets()){
+      nonSiSiede(this.table, c.att);
       try { c.ws.send(JSON.stringify({ t: 'errore', code: 'chiuso', msg })); c.ws.serializeAttachment({ ...c.att, gone: true }); c.ws.close(4002, 'chiuso'); } catch { /* già chiuso */ }
     }
     this.salutaSala(fine);
@@ -140,7 +145,7 @@ export class Table {
     try {
       const tvs = this.sockets().filter((c) => c.att.role === 'tv').length;
       const p = import('../../api/src/tavoli-registro.js').then(async (m) => {
-        const r = m.riassunto(this.table, { tvs });
+        const r = m.riassunto(this.table, { tvs, finito: !!fine });
         const k = m.impronta(r) + (fine || '');
         if (!r || (!fine && (k === this.registrato || Date.now() < (this.registroDopo || 0)))) return;
         this.registrato = k;
@@ -282,7 +287,7 @@ export class Table {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ role, ...(schermo ? { schermo } : {}), ...(ID_UTENTE.test(utente || '') && IMPRONTA.test(sessione || '') ? { utente, sessione } : {}) });
+    server.serializeAttachment({ role, ...(schermo ? { schermo } : {}), ...arrivoDi(role, url.searchParams.get('arrivo')), ...(ID_UTENTE.test(utente || '') && IMPRONTA.test(sessione || '') ? { utente, sessione } : {}) });
     this.broadcast();   // i telefoni sanno subito che la TV c'è (table.tv) e chi sta entrando (table.entrando)
     const avviso = role === 'tv' ? this.perLaSala() : null;   // i telefoni si contano al saluto, quando hanno un posto
     if (avviso) this.avvisaSala(avviso);
@@ -310,10 +315,12 @@ export class Table {
   }
   async webSocketClose(ws){
     this.attivo();
-    try { ws.serializeAttachment({ ...(ws.deserializeAttachment() || {}), gone: true }); } catch { /* */ }
+    const att = ws.deserializeAttachment() || {};
+    try { ws.serializeAttachment({ ...att, gone: true }); } catch { /* */ }
     try { ws.close(1000, 'chiuso'); } catch { /* già chiuso */ }
     return this.serial(async () => {
       if (!(await this.load())) return;
+      nonSiSiede(this.table, att);
       presence(this.table, this.online(), Date.now());               // da adesso conta l'assenza del capotavola
       await this.save();
       this.broadcast();
