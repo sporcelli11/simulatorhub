@@ -18,7 +18,7 @@ import { elencoMedia, caricaMedia, cambiaMedia, cancellaMedia, NUOVA_IMMAGINE, C
 import { impostazioni, cambiaImpostazione, CAMBIO_IMPOSTAZIONE } from './impostazioni.js';
 import { adesso, analisi } from './adesso.js';
 import { elencoTavoli, chiudiTavolo, elencoPartite, partiteCominciate } from './tavoli.js';
-import { elencoUtenti, schedaUtente, datiUtente, sospendi, riattiva, esciOvunque, cancellaDallaConsole, SOSPENDI, CANCELLA } from './utenti.js';
+import { elencoUtenti, anagrafiche, schedaUtente, datiUtente, sospendi, riattiva, esciOvunque, cancellaDallaConsole, SOSPENDI, CANCELLA } from './utenti.js';
 
 const passkey = () => import('./passkey.js');
 const NOME = z.string().trim().min(1).max(40).regex(/^[^\x00-\x1f\x7f<>]+$/);
@@ -315,6 +315,7 @@ export const ROTTE_ADMIN = Object.freeze([
   { metodo: 'GET', percorso: '/api/admin/giochi', ...adm, gestore: elencoGiochi },
   { metodo: 'PATCH', percorso: '/api/admin/giochi/:id', ...adm, corpo: CAMBIO_GIOCO, gestore: cambiaGioco },
   { metodo: 'GET', percorso: '/api/admin/utenti', ...adm, gestore: elencoUtenti },
+  { metodo: 'GET', percorso: '/api/admin/anagrafiche', ...adm, gestore: anagrafiche },
   { metodo: 'GET', percorso: '/api/admin/utenti/:id', ...adm, gestore: schedaUtente },
   { metodo: 'GET', percorso: '/api/admin/utenti/:id/dati', ...adm, limite: 'sensibile', gestore: datiUtente },
   { metodo: 'POST', percorso: '/api/admin/utenti/:id/sospendi', ...adm, corpo: SOSPENDI, gestore: sospendi },

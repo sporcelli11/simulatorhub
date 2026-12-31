@@ -131,6 +131,8 @@ try {
 
   passo('account: ricerca, scheda, sospensione e riattivazione');
   await db.admin(`INSERT INTO profiles (user_id, display_name, avatar) VALUES ('utente-e2e-1', 'Anna', 'gatto'), ('utente-e2e-2', 'Bruno', 'cane') ON CONFLICT DO NOTHING`);
+  // Anna ha i dati della registrazione, Bruno no (entrato con Google e fermo lì)
+  await db.admin(`UPDATE users SET last_name = 'Rossi', birth_date = '1988-05-14', sex = 'femmina', nationality = 'IT', city = 'Trani' WHERE id = 'utente-e2e-1'`);
   await page.click('a.voce[data-id="account"]');
   await page.getByRole('heading', { name: 'Account', level: 1 }).waitFor();
   await page.waitForFunction(() => document.querySelectorAll('.riquadro .tabella tbody tr').length === 2);
@@ -138,7 +140,8 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.riquadro .tabella tbody tr').length === 1);
   await page.screenshot({ path: `${OUT}09-account.png`, fullPage: true });
   await page.getByRole('button', { name: 'Apri' }).click();
-  await page.getByRole('heading', { name: 'Anna', level: 2 }).waitFor();
+  await page.getByRole('heading', { name: 'Anna Rossi', level: 2 }).waitFor();
+  await page.getByText('14 maggio 1988').waitFor();
   await page.getByRole('button', { name: 'Sospendi' }).click();
   await page.fill('input[placeholder^="Per esempio"]', 'Prova della console');
   await page.locator('dialog').last().getByRole('button', { name: 'Sospendi' }).click();
@@ -148,6 +151,33 @@ try {
   await page.screenshot({ path: `${OUT}10-scheda-account.png` });
   await page.getByRole('button', { name: 'Riattiva' }).click();
   await page.getByText('Account riattivato.').waitFor();
+
+  passo('account dal telefono: nome e cognome, «Apri» dentro lo schermo, la scheda e i totali senza nomi (dati inventati)');
+  await db.admin(`INSERT INTO users (id, name, last_name, email, email_verified, created_at, birth_date, sex, nationality, city) VALUES
+    ('prova-e2e-1', 'Carla', 'Bianchi', 'carla@esempio.it', true, now() - interval '4 days', '1961-02-03', 'femmina', 'IT', 'trani'),
+    ('prova-e2e-2', 'Dario', 'Verdi', 'dario@esempio.it', true, now() - interval '5 days', '1995-11-20', 'maschio', 'IT', 'Bari'),
+    ('prova-e2e-3', 'Elif', 'Kaya', 'elif@esempio.it', true, now() - interval '6 days', '2004-07-09', 'non_dichiarato', 'TR', 'Torino')`);
+  const prima = page.viewportSize();
+  await page.setViewportSize({ width: 411, height: 891 });
+  await page.reload();
+  await page.getByRole('heading', { name: 'Chi sono, senza nomi' }).waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('.tabella.carte tbody tr').length === 5);
+  const bordo = await page.evaluate(() => ({ pagina: document.documentElement.scrollWidth, tabella: Math.max(...[...document.querySelectorAll('.tabella.carte *')].map((x) => x.getBoundingClientRect().right)), schermo: innerWidth }));
+  assert.ok(bordo.pagina <= bordo.schermo && bordo.tabella <= bordo.schermo, `fuori dallo schermo: ${JSON.stringify(bordo)}`);
+  const totali = await page.locator('section.riquadro', { hasText: 'Chi sono, senza nomi' }).innerText();
+  assert.match(totali, /completi: 4 su 5/); assert.match(totali, /Trani\s+2/); assert.match(totali, /Turchia\s+1/);
+  const cartello = () => page.evaluate(() => { const x = Object.assign(document.createElement('div'), { textContent: 'DATI DI PROVA, non sono persone vere' }); x.setAttribute('class', 'banda'); (document.querySelector('dialog[open]') || document.body).prepend(x); });
+  await cartello();
+  await page.screenshot({ path: `${OUT}10b-account-telefono.png`, fullPage: true });
+  await page.locator('.tabella.carte tr', { hasText: 'Anna Rossi' }).getByRole('button', { name: 'Apri' }).click();
+  await page.getByText('14 maggio 1988').waitFor();
+  assert.ok(await page.evaluate(() => { const d = document.querySelector('dialog[open]'); return d.scrollWidth <= d.clientWidth; }), 'la scheda sta nel telefono');
+  assert.equal(/null|undefined/.test(await page.locator('dialog[open]').innerText()), false, 'niente «null» nella scheda');
+  await cartello();
+  await page.screenshot({ path: `${OUT}10c-scheda-telefono.png` });
+  await page.locator('dialog[open]').getByRole('button', { name: 'Chiudi' }).click();
+  await db.admin(`DELETE FROM users WHERE id LIKE 'prova-%'`);
+  await page.setViewportSize(prima);
 
   passo('tavoli: un tavolo vero aperto da un telefono si vede e si chiude dalla console');
   const tel = await ctx.newPage();

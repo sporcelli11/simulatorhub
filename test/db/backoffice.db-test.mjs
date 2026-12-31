@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'kysely';
 import { databaseDiProva, codiceErrore } from './aiuto.mjs';
-import { servizioEsterni, envProva, apiDiProva, Browser, SITO, registraConLink } from './aiuto-api.mjs';
+import { servizioEsterni, envProva, apiDiProva, Browser, SITO, registraConLink, datiRegistrazione } from './aiuto-api.mjs';
 import { AutenticatoreProva } from './autenticatore-prova.mjs';
 import { COOKIE, INATTIVITA_MS } from '../../services/api/src/admin/sessione.js';
 import { ROTTE_ADMIN } from '../../services/api/src/admin/rotte.js';
@@ -333,7 +333,21 @@ test('account: elenco, ricerca, scheda, sospensione (niente accessi nuovi), usci
     assert.equal(s.email, 'anna@esempio.it');
     assert.equal(s.maggiorenne, true);
     assert.equal(s.sessioni.attive, 1);
-    assert.equal('birth_date' in s || 'nascita' in s || 'citta' in s, false, 'niente dati che non servono');
+    // chi è il titolare: nome, cognome e data di nascita (31/12/2026); gli altri dati solo come totali senza nomi
+    const vero = datiRegistrazione({ nome: 'Anna' });
+    assert.deepEqual([s.battesimo, s.cognome, s.nascita, s.mancano], ['Anna', vero.cognome, vero.nascita, []]);
+    assert.equal(['sesso', 'nazionalita', 'citta', 'sex', 'nationality', 'city'].some((k) => k in s), false, 'sesso, nazionalità e città non sono nella scheda');
+    assert.equal(r.utenti.find((u) => u.email === 'anna@esempio.it').cognome, vero.cognome);
+    assert.equal((await b.json(`/api/admin/utenti?q=${encodeURIComponent(`anna ${vero.cognome}`)}`)).corpo.utenti.length, 1, 'si cerca per nome e cognome');
+    // un account che non ha finito di scrivere i dati (Google, Microsoft); la stessa città scritta in due modi
+    await a.t.admin(`UPDATE users SET last_name = NULL, sex = NULL, birth_date = NULL, city = upper(city) WHERE email = 'bruno@esempio.it'`);
+    assert.equal((await a.browser().json('/api/admin/anagrafiche')).status, 401);
+    const n = (await b.json('/api/admin/anagrafiche')).corpo;
+    assert.deepEqual([n.account, n.completi, n.sesso, n.nazionalita, n.citta.map((x) => x.n)], [2, 1, [{ voce: vero.sesso, n: 1 }], [{ voce: vero.nazionalita, n: 2 }], [2]]);
+    assert.equal(n.eta.reduce((t, x) => t + x.n, 0), 1);
+    assert.equal(/anna|bruno|esempio/i.test(JSON.stringify(n)), false, 'nei totali nessun nome e nessuna email');
+    const idB = r.utenti.find((u) => u.email === 'bruno@esempio.it').id;
+    assert.deepEqual((await b.json(`/api/admin/utenti/${idB}`)).corpo.mancano, ['cognome', 'nascita', 'sesso']);
     assert.equal((await b.json('/api/admin/utenti/non-esiste')).status, 404);
     // sospensione: fuori subito, la password giusta non riapre
     const azione = (p, corpo = {}, metodo = 'POST') => b.json(`/api/admin/utenti/${id}${p}`, { metodo, corpo, intestazioni: ADMIN });

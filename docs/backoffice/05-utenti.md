@@ -9,7 +9,8 @@ Sezione **Account** della console (`apps/admin/src/sezioni.js`, `services/api/sr
 
 | Operazione | Rotta | Conferma |
 |---|---|---|
-| Elenco, ricerca (email, nome al tavolo, codice), filtri (nuovi, email da confermare, sospesi), pagine da 50 | `GET /api/admin/utenti` | - |
+| Elenco, ricerca (nome e cognome, email, nome al tavolo, codice), filtri (nuovi, email da confermare, sospesi), pagine da 50 | `GET /api/admin/utenti` | - |
+| Totali per età, sesso, nazionalità e città, senza nomi | `GET /api/admin/anagrafiche` | - |
 | Elenco in CSV | `GET /api/admin/utenti?formato=csv` | - (nel registro) |
 | Scheda | `GET /api/admin/utenti/:id` | - (nel registro: `utente.visto`) |
 | Scarica i dati (lo stesso file di «Scarica i miei dati») | `GET /api/admin/utenti/:id/dati` | passkey recente |
@@ -32,10 +33,12 @@ Sezione **Account** della console (`apps/admin/src/sezioni.js`, `services/api/sr
 
 ## Dati mostrati (minimo necessario)
 
-Email, nome al tavolo, data di registrazione, email confermata, modi di entrare, se è maggiorenne (non la data di
-nascita), dispositivi collegati, punti esperienza e Descoin, ruoli, consensi, numeri per gioco, ultime 20 partite, ultimi
-20 eventi di sicurezza. Niente città, nazionalità, sesso, cognome, impronte di password o token: se servono, sono nel
-file dei dati, che si scarica solo con la passkey e finisce nel registro. Mai l'email nel registro della console.
+Email, **nome, cognome e data di nascita** (Sergio, 31/12/2026: «perché non vedo le anagrafiche dei miei utenti»), quali dati
+mancano, nome al tavolo, data di registrazione, email confermata, modi di entrare, dispositivi collegati, punti esperienza e Descoin, ruoli, consensi, numeri per gioco, ultime 20 partite, ultimi
+20 eventi di sicurezza. **Sesso, nazionalità e città** si vedono solo come totali («Chi sono, senza nomi»): il
+riassunto dell'informativa (`TESTI_ACCOUNT` in `apps/hub/src/conto.js`) dice che servono solo per statistiche senza nomi, e
+mostrarli accanto a un nome chiederebbe di cambiarlo. Persona per persona stanno solo nel file dei dati,
+che si scarica con la passkey e finisce nel registro. Mai impronte di password o token. Mai l'email nel registro della console.
 
 ## Ospiti
 
