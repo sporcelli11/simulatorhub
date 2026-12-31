@@ -18,10 +18,7 @@ const passo = (t) => console.log('·', t);
 const porta = await new Promise((ok) => { const s = createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
 const { startDevServer } = await import('../../services/signal/src/dev-server.js');
 // SITO=https://… prova un server già acceso (wrangler dev, o il sito vero: un browser di prova vede solo tavoli di prova)
-// ACCOUNT=1 (con TEST_DATABASE_URL): gli account sono accesi come sul sito fino al 25/1/2027 e nessuno qui ne ha uno (G26)
-const ACCOUNT = process.env.ACCOUNT === '1', db = ACCOUNT ? await (await import('../../test/db/aiuto.mjs')).databaseDiProva() : null;
-const apiEnv = db && { APP_ENV: 'sviluppo', ACCOUNTS: 'accesi', AUTH_URL: `http://localhost:${porta}`, AUTH_SECRET: 'Xq3v8Rk1Lm7Tz2Wb5Nc9Hd4Jf6Gs0Ya1Pe', CANCELLAZIONI_CHIAVE: 'Rk7Vq2Lm9Xt4Wb1Nc8Hd3Jf6Gs0Ya5PeTz', DATABASE_URL: db.urlApp, EMAIL_PROVIDER: 'registro', HIBP: 'spento', TURNSTILE: 'spento', TAVOLI_APERTURA: 'account' };
-const srv = process.env.SITO ? null : await startDevServer({ port: porta, csp: 'applica', log: () => {}, ...(apiEnv ? { apiEnv } : {}) }), SITO = process.env.SITO || `http://localhost:${porta}`;
+const srv = process.env.SITO ? null : await startDevServer({ port: porta, csp: 'applica', log: () => {} }), SITO = process.env.SITO || `http://localhost:${porta}`;
 const browser = await pw.chromium.launch();
 const errori = [];
 
@@ -84,10 +81,6 @@ try {
   await dario.locator('.tavolo-aperto').click(); await dario.getByText('Hai preso il posto del computer. La partita è già cominciata.').waitFor();
   await anna.getByText('Arriva Volpe 2: gioca al posto del computer.').waitFor();
 
-  if (ACCOUNT){
-    passo('con gli account accesi un tavolo con gli amici chiede ancora l’account');
-    const ada = await telefono('ada', { animale: 'orso' }); await ada.goto(`${SITO}/scacchi`); await ada.locator('[data-act="scegli-modo"]').click(); await ada.locator('.modo-scelta[data-modo="amici"]').click(); await ada.getByText('Per aprire un tavolo con gli amici serve un account.').waitFor();
-  } else {
   passo('un tavolo con gli amici resta privato finché il capotavola non sceglie «Tutti»');
   const bruno = await telefono('bruno', { nome: 'Bruno Verdi', animale: 'orso' });
   await bruno.goto(`${SITO}/scacchi`); await bruno.locator('[data-act="scegli-modo"]').click(); await bruno.locator('.modo-scelta[data-modo="amici"]').click();
@@ -111,7 +104,6 @@ try {
   const invitata = await telefono('invitata', { animale: 'koala' }); await emma.getByRole('button', { name: 'Leave the table' }).first().click(); await emma.locator('[data-act="conferma-si"]').click().catch(() => {}); await emma.waitForTimeout(800);
   await invitata.goto(`${SITO}/#/t/${codice(bruno)}`); await invitata.locator('[data-act="siediti-animale"]').waitFor(); await foto(invitata, '15-siediti');
   await invitata.locator('[data-act="siediti-animale"]').click(); await bruno.getByText('Koala').first().waitFor();
-  }
 
   passo('sul computer');
   const pc = await telefono('pc', { animale: 'topo', largo: true }), mia = await telefono('mia', { animale: 'riccio' });
@@ -121,8 +113,8 @@ try {
   await carla.goto(`${SITO}/briscola`); await carla.locator('.tavolo-aperto').waitFor(); await foto(carla, '18-pagina-gioco', { fullPage: false });
   await carla.locator('[data-act="scegli-modo"]').click(); await carla.getByText('Adesso c’è un tavolo con un posto libero').waitFor();
 
-  const gravi = errori.filter((e) => !/favicon|ERR_|429|401|404|503/.test(e));
+  const gravi = errori.filter((e) => !/favicon|ERR_|429|404|503/.test(e));
   assert.deepEqual(gravi, []);
   console.log('tutto bene. Schermate in', OUT);
 } catch (e){ console.error(e); console.error(errori.slice(0, 8)); let i = 0; for (const c of browser.contexts()) for (const p of c.pages()) await foto(p, `errore-${i++}`).catch(() => {}); process.exitCode = 1; }
-finally { await browser.close(); await srv?.close?.(); await db?.chiudi?.(); setTimeout(() => process.exit(), 500).unref(); }
+finally { await browser.close(); await srv?.close?.(); setTimeout(() => process.exit(), 500).unref(); }

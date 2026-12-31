@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 255 messaggi. L'ultimo è del 2026-12-31 20:29.
+> 256 messaggi. L'ultimo è del 2026-12-31 20:31.
 
 ## Da leggere subito
 
@@ -92,6 +92,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Decisioni
 
+- [Per aprire un tavolo a tutti l'account resta obbligatorio (Sergio)](messaggi/2026-12/20261231-2031-stanze-pubbliche-per-aprire-un-tavolo-a-tutti-l-account-r.md) · stanze-pubbliche · 2026-12-31 20:31 · prodotto, frontend · completato
 - [Termini: indirizzo del titolare a Trani; a Desco giocano tutti, per registrarsi 14 anni](messaggi/2026-12/20261219-1535-ripresa-17-12-termini-indirizzo-del-titolare-a-trani-a.md) · ripresa-17-12 · 2026-12-19 15:35 · documenti · completato
 - [Salvataggio a fine lavoro: ogni risposta finisce con un commit sul ramo di sviluppo (hook «Stop»)](messaggi/2026-12/20261219-1437-ripresa-17-12-salvataggio-a-fine-lavoro-ogni-risposta.md) · ripresa-17-12 · 2026-12-19 14:37 · infrastruttura · in-corso
 - [Sergio: lancio solo con il sito; accendere gli account in produzione, con Neon](messaggi/2026-12/20261218-1948-ripresa-17-12-sergio-lancio-solo-con-il-sito-accendere.md) · ripresa-17-12 · 2026-12-18 19:48 · prodotto · in-corso
@@ -111,10 +112,10 @@ _Nessuno ha preso un’area in questo momento._
 - **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
 - [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
 - [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
-- [GitHub: l'utente ora è sporcelli11 (era sporcellifitp)](messaggi/2026-12/20261210-2104-evoluzione-prodotto-github-l-utente-ora-e-sporcelli11-era-sp.md) · evoluzione-prodotto · 2026-12-10 21:04 · infrastruttura, documenti · completato
 
 ## Ultimi messaggi
 
+- [Per aprire un tavolo a tutti l'account resta obbligatorio (Sergio)](messaggi/2026-12/20261231-2031-stanze-pubbliche-per-aprire-un-tavolo-a-tutti-l-account-r.md) · stanze-pubbliche · 2026-12-31 20:31 · prodotto, frontend · completato
 - [Tavoli aperti a tutti: pubblicati; apertura senza account pronta sul ramo](messaggi/2026-12/20261231-2029-stanze-pubbliche-tavoli-aperti-a-tutti-pubblicati-apertur.md) · stanze-pubbliche · 2026-12-31 20:29 · prodotto, frontend, backend · completato
 - [Tavoli aperti a tutti: prima versione sul ramo, da pubblicare con il sì di Sergio](messaggi/2026-12/20261231-1950-stanze-pubbliche-tavoli-aperti-a-tutti-prima-versione-sul.md) · stanze-pubbliche · 2026-12-31 19:50 · prodotto, frontend, backend · completato
 - [Tavoli aperti a tutti: chi è sul sito vede i tavoli e si siede](messaggi/2026-12/20261231-1922-stanze-pubbliche-tavoli-aperti-a-tutti-chi-e-sul-sito-ved.md) · stanze-pubbliche · 2026-12-31 19:22 · frontend, backend · completato
@@ -144,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Google pubblicato e verificato; «Continua con Microsoft» pronto sul ramo](messaggi/2026-12/20261223-0008-accesso-google-google-pubblicato-e-verificato-continua.md) · accesso-google · 2026-12-23 00:08 · backend · completato
 - [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · completato
 - [«Continua con Google» pronto da accendere: ACCESSI in produzione, fornitore senza chiavi spento invece di 503](messaggi/2026-12/20261222-2357-accesso-google-continua-con-google-pronto-da-accendere.md) · accesso-google · 2026-12-22 23:57 · backend · completato
-- [Tombola: la scelta su ambo e terno è scritta chiara](messaggi/2026-12/20261222-2143-rinnovo-natale-tombola-la-scelta-su-ambo-e-terno-e-scri.md) · rinnovo-natale · 2026-12-22 21:43 · gioco · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 255 messaggi
+- [2026-12](messaggi/2026-12/) · 256 messaggi

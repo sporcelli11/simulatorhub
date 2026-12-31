@@ -332,7 +332,7 @@ try {
 async function openTable(extra, { schermo = false, abbina = true } = {}){
   const box = app.querySelector('.errore');
   if (aprendo) return;
-  const amici = !schermo && extra?.contro !== 'computer' && !extra?.aperto;   // «Con chi è su Desco» comincia contro il computer: non serve l'account
+  const amici = !schermo && extra?.contro !== 'computer';
   if (schermo){
     // G26: con l'apertura per account la TV non apre tavoli, aspetta il capotavola con un codice (abbina.js)
     if (abbina && (await statoPronto()) === 'accesi' && tavoliConAccount()) return go('#/abbina');

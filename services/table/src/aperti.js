@@ -40,6 +40,7 @@ export function postiLiberi(t, games){
 /** Perché questo tavolo non si può aprire a tutti; null se si può. */
 export function nonSiApre(t){
   if (t.sfida) return 'La sfida del giorno si gioca da soli.';
+  if (t.solo) return 'A questo tavolo si gioca da soli contro il computer.';
   if (t.lega) return 'Un tavolo che gioca per una lega non si può aprire a tutti.';
   if (!siApre(t.game)) return 'Questo gioco non si può aprire a tutti.';
   return null;

@@ -552,6 +552,9 @@ test('G26: «Accedi» con un tavolo da aprire dice perché, e la strada contro i
   assert.match(r.html, /<b>Per aprire un tavolo con gli amici serve un account\.<\/b> Per unirti a un tavolo già aperto non serve\./);
   assert.match(r.html, /href="#\/gioco\/briscola\/computer"[^>]*>[\s\S]*Gioca contro il computer/);
   assert.match(schermoConto({ view: 'registrati' }).html, /conto-perche/, 'anche in Registrati');
+  chiediAccount({ tipo: 'apri', extra: { game: 'scopa', contro: 'amici', aperto: true, solo: { posti: 2, livello: 'normale' } } });
+  assert.equal(azioneInSospeso().extra.aperto, true, 'dopo l’accesso il tavolo si apre a tutti');
+  assert.match(schermoConto({ view: 'accedi' }).html, /<b>Per aprire un tavolo a tutti serve un account\.<\/b> Per sederti al tavolo di un altro non serve\./);
   assert.equal(azioneInSospeso(Date.now() + 31 * 60_000), null, 'dopo 30 minuti non vale più');
   chiediAccount({ tipo: 'apri', extra: {} }); dimenticaAzione();
   assert.equal(azioneInSospeso(), null);

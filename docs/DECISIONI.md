@@ -762,5 +762,6 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Fra sconosciuti non si scrive niente e non si vede nessun nome**: ognuno si chiama come il suo animale. Il capotavola toglie,
   chiunque segnala, con due segnalazioni si lascia il tavolo.
 - **Sei giochi per cominciare**: Briscola, Scopa, Rubamazzo, Dama, Scacchi, Domino. Un gioco nuovo resta chiuso.
+- **Finché gli account sono accesi serve un account per aprire un tavolo a tutti** (Sergio, 31/12: «No, lascia l'account»); per sedersi no.
 - **Nessuna migrazione e nessun servizio nuovo**; funziona anche senza account e con il piano gratuito.
 - Dettagli, perché degli altri giochi e termini: `docs/gaming-hub/stanze-pubbliche.md`.

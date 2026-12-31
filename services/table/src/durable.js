@@ -243,7 +243,7 @@ export class Table {
     const online = new Set(all.map((c) => c.att.id).filter(Boolean));
     const tvs = all.filter((c) => c.att.role === 'tv').length;
     // collegati, senza nome: «Sta entrando»; al tavolo da soli (G26) nessuno entra: chi resta collegato è stato rifiutato
-    const entrando = this.table.solo && !this.table.aperto ? 0 : all.filter((c) => c.att.role === 'p' && !c.att.id).length;
+    const entrando = this.table.solo ? 0 : all.filter((c) => c.att.role === 'p' && !c.att.id).length;
     for (const c of all){ try { c.ws.send(JSON.stringify(stateFor(this.table, c.att, { games: GAMES, online, tvs, entrando }))); } catch { /* collegamento caduto */ } }
   }
   async fetch(request){

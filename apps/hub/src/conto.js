@@ -340,7 +340,9 @@ function perche(){
   const a = azioneInSospeso();
   if (a?.tipo !== 'apri') return '';
   const id = a.extra?.game, g = id && gameInfo(id);
-  return `<div class="conto-perche"><p><b>Per aprire un tavolo con gli amici serve un account.</b> Per unirti a un tavolo già aperto non serve.</p>
+  const frase = a.extra?.aperto ? '<b>Per aprire un tavolo a tutti serve un account.</b> Per sederti al tavolo di un altro non serve.'
+    : '<b>Per aprire un tavolo con gli amici serve un account.</b> Per unirti a un tavolo già aperto non serve.';
+  return `<div class="conto-perche"><p>${frase}</p>
     ${g?.computer && g.stato === 'gioca' ? `<p class="altri-link conto-computer"><a class="link" href="#/gioco/${g.id}/computer" data-nav>${ICON.bot}Gioca contro il computer</a></p>` : ''}</div>`;
 }
 
