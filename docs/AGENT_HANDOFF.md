@@ -3462,7 +3462,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - Passo 179 (31/12, **pubblicato con il sì di Sergio delle 20:32**). Sergio: «No, lascia l'account» per aprire un tavolo a tutti; tolta dal ramo la versione
   senza account. Due correzioni piccole: la pagina «Accedi» dice «Per aprire un tavolo a tutti serve
   un account» a chi ha scelto «Con chi è su Desco»; senza rete il menu «⋯» non mostra «Aperto a tutti», che lì non può funzionare.
-- Passo 180 (31/12, ramo claude/project-thread-nm4c6n, **non pubblicato: aspetta il sì di Sergio**). **Le anagrafiche nella console**:
+- Passo 180 (31/12, **pubblicato con il sì di Sergio delle 23:19**). **Le anagrafiche nella console**:
   Sergio vedeva solo l'email. I dati della registrazione si salvavano già, la console li nascondeva per scelta (fase 4). Ora l'elenco
   mostra nome e cognome (e si cerca per nome), sul telefono ogni account è una scheda con «Apri» dentro lo schermo; la scheda ha
   nome, cognome, data di nascita e che cosa manca; «Chi sono, senza nomi» dà i totali per età, sesso, nazionalità e città. Sesso, nazionalità e
