@@ -3459,6 +3459,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   senza rosse, `npm run e2e:aperti` (nuova), `hub-tavolo`, `hub-uscita`, `hub-inglese`, `sito`, `console-tempo-reale`. **Non provato**:
   telefoni e TV veri, iPhone, Cloudflare vero. Termini versione `2026-12-31` (2.3, 5.4, 9.4): chi ha un
   account li riaccetta. **Resta**: le due righe dell'informativa su Iubenda.
-- Passo 179 (31/12, **sul ramo, non pubblicato**). Sergio: «No, lascia l'account» per aprire un tavolo a tutti; tolta dal ramo la versione
-  senza account. Due correzioni piccole da pubblicare con il prossimo sì: la pagina «Accedi» dice «Per aprire un tavolo a tutti serve
+- Passo 179 (31/12, **pubblicato con il sì di Sergio delle 20:32**). Sergio: «No, lascia l'account» per aprire un tavolo a tutti; tolta dal ramo la versione
+  senza account. Due correzioni piccole: la pagina «Accedi» dice «Per aprire un tavolo a tutti serve
   un account» a chi ha scelto «Con chi è su Desco»; senza rete il menu «⋯» non mostra «Aperto a tutti», che lì non può funzionare.
