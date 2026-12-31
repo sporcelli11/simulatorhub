@@ -3366,6 +3366,8 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   Guida, «Mi si è chiusa la pagina durante la partita»: ora dice che il posto resta per un minuto. Termini: con il sì
   di Sergio aggiunto il punto 10.5 («Se chiudi la pagina per più di un minuto, lasci la partita.»), versione `2026-12-23.2`:
   chi ha un account li riaccetta.
+
+
 - Passo 170 (23/12 sera, ramo claude/project-thread-ghq669, **pubblicato con il sì di Sergio**, 7e0f08a). **TV in attesa: codice
   e QR sempre interi, da 1 a 30 persone.** L'elenco di chi è seduto allungava la griglia: da 16 persone il QR era tagliato,
   da 23 fuori dallo schermo (già da 6-8 usciva la striscia in basso). Ora il QR ha una larghezza fissa (21,5vw) e la prima riga
@@ -3462,3 +3464,12 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - Passo 179 (31/12, **pubblicato con il sì di Sergio delle 20:32**). Sergio: «No, lascia l'account» per aprire un tavolo a tutti; tolta dal ramo la versione
   senza account. Due correzioni piccole: la pagina «Accedi» dice «Per aprire un tavolo a tutti serve
   un account» a chi ha scelto «Con chi è su Desco»; senza rete il menu «⋯» non mostra «Aperto a tutti», che lì non può funzionare.
+- **24/12/2026, versione per la pubblicità di V2 «Usate i telefoni!»** (thread PartyDuels): stessa pagina con `?annuncio`, senza Tombola, Cavadduzzu e
+  Burraco; al loro posto Gioco dell'oca, Asino, Domino, Dama e la Scopa sulla TV in attesa. Controllo riga per riga con la lista legale in
+  `docs/campagna/partyduels/08-usate-i-telefoni.md`: nessuna riga che blocca, ma non è un parere. Sì di Sergio il 24/12: esce il 2/1 al posto
+  di V2 (il sì vale per il post, non per l'annuncio). Niente pubblicato, niente speso, app non toccata (prove non rilanciate). Mai visto su un telefono.
+- **25/12/2026, regole di TikTok e Meta e video V3 per gli annunci** (thread PartyDuels): TikTok ha rifiutato la promozione di V2. Lette le regole ufficiali e
+  scritta la lista da passare prima di ogni contenuto, `docs/campagna/regole-annunci-piattaforme.md` (due pagine non si sono aperte, è scritto lì). V3 «La TV
+  fa la domanda» (`film/quiz-in-tv.html`) mostra solo il Quiz delle feste. **Aperto, prima di pagare**: la pagina `/quiz` non ha un collegamento a contatti e
+  privacy e in «Altri giochi» mostra dadi, carte e un fiasco di vino; sono modifiche al sito, serve il sì di Sergio. Dal 7/1 la tovaglia di Natale non c'è più: V3
+  va rifatto. App non toccata, prove non rilanciate. Mai visto su un telefono vero.

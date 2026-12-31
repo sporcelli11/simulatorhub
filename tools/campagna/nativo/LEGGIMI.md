@@ -63,10 +63,33 @@ ln -s $N/cartone.js $N/voci . && ln -s $N/../../.. desco
 | N1 dopo cena | `telecronaca-lento`, `regole-tocchi`, `conto` | `fai.sh film/dopo-cena.html n1-dopo-cena` |
 | N2 animali | `animale`, `telecronaca-lento` | `fai.sh film/animali.html n2-animali` |
 | N3 telecronaca | `telecronaca-lento` (`LENTO=11 node $N/copioni/telecronaca.mjs`) | `fai.sh film/telecronaca.html n3-telecronaca` |
+| N4 che cosa giochi | `telecronaca-lento` | `fai.sh film/che-cosa-giochi.html N4-tu-che-cosa-giochi` |
+| N5 settebello | `sospettati` | `fai.sh film/settebello.html N5-chi-ha-preso-il-settebello` |
+| N6 minuti | `litigio` | `fai.sh film/minuti.html N6-minuti-senza-litigare` |
+| N7 primiera | `conto` | `fai.sh film/primiera.html N7-la-primiera` |
+| N8 film o gioco | `scegli` | `fai.sh film/film-o-gioco.html N8-un-film-o-un-gioco` |
+| C5, C6 caroselli | `conto`; `telecronaca-lento`, `regole-tocchi`, `ancora` | `MISURA=1080x1350 FERMI=0,1,2,3,4,5,6 node $N/rendi.mjs 'film/caroselli.html?c5' fermi/c5` (poi `?c6`) |
 | C4 carosello | `animale` | `MISURA=1080x1350 FERMI=0,1,2,3,4,5,6,7 node $N/rendi.mjs 'film/animali.html?tavole' fermi/c4` |
 | SQ1-SQ5 storie | `sch`, `regole-tocchi`, `conto` | `FERMI=0,…,14 node $N/rendi.mjs film/storie-sequenze.html fermi/sq` |
 
-Le copertine: `FERMI=0,1,2 node $N/rendi.mjs film/copertine-cartoni.html fermi/cop`.
+Le copertine di N1-N8: `FERMI=0,1,2,3,4,5,6,7 node $N/rendi.mjs film/copertine-cartoni.html fermi/cop`.
+
+### La stanza con le mani
+
+`stanza.js` (sopra `scena.js`) mette le registrazioni in una stanza al buio vista da chi gioca: TV sopra, telefono nella mano sinistra, indice della destra
+che tocca il punto vero. `stanza()`, `regge(tel)`, `indica(tel)`, `aMano(t)`. Le mani sono capsule fuse in una superficie, disegnate in codice.
+
+| Pezzo | Registrazione | Comando |
+|---|---|---|
+| V1 sopra e sotto | `scopa`, `cucu-scambio`; `GIOCO=trentuno node $N/copioni/gesti.mjs reg/g-trentuno` (poi `oca`, `quiz`, `tombola`) | `fai.sh film/sopra-sotto.html V1-tocchi-il-telefono` |
+| V2 usate i telefoni | `sala.mjs` (la TV in attesa); `GIOCO=scacchi N=2 PRIMA=12 node $N/copioni/montaggio.mjs reg/m-scacchi` (poi `dama` N=2 PRIMA=14 MOSSE=4 OGNI=1200, `burraco` N=2 PRIMA=40 MOSSE=4, `domino` PRIMA=12, `briscola` PRIMA=6 MOSSE=4 OGNI=1300); `reg/m-quattro`: `GIOCO=briscola PRIMA=8 MOSSE=4 OGNI=900 SEME=9 FILMA=tel0,tel1,tel2,tel3`; più quelle di V1 e `g-cavadduzzu` | `SCIA= fai.sh film/usate-i-telefoni.html V2-usate-i-telefoni` (senza scia: le parole restano nitide); copertina: `FERMI=4.95`, un fotogramma del video |
+| V3 quiz in TV | `TOVAGLIA=natale CATEGORIA=casa DOMANDA="orso polare, sotto" LUCA=bianca FILMA=tv,tel0,tel1,tel2,tel3 node $N/copioni/quiz.mjs reg/v3-orso`; `… DOMANDA="cachemire" LUCA=pecora FILMA=tv,tel3 … reg/v3-capra` | `SCIA= PARTI=4 fai.sh film/quiz-in-tv.html V3` |
+
+Con tagli più fitti di uno al secondo si misurano i lampi: `python3 $N/lampi.py out/<video>.mp4`.
+
+Serve anche `ln -s $N/stanza.js .`; la copertina è `FERMI=2.05 node $N/rendi.mjs 'film/sopra-sotto.html?copertina' fermi/cop`. Se nella chiusura si legge
+«Error response», manca `a/logo.svg` (si estrae da `apps/hub/src/icons.js`).
+La grana del buio pesa: il video finito si ricomprime con `-crf 21 -maxrate 12M -bufsize 24M` (da 100 a circa 20 MB).
 
 ### La voce
 
@@ -79,15 +102,27 @@ Il testo sta in `voci/<nome>.txt`; `voci/<nome>.json` dice quando si pronuncia o
    indicazioni fra parentesi quadre (`[deadpan]`, `[excited]`): 9,43 crediti in tutto. Le letture sono in `/mnt/project-files/campagna/partyduels-22-12/voci/`.
    Per le ore delle parole: `sherpa-onnx` con il modello `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8` (dalle release GitHub di
    k2-fsa, gira sul processore), poi `voci/numeri.py parole.json p.json .15` (rimette in lettere i numeri; 0,15 s è il silenzio messo in testa).
+   N4-N8 (22/12) hanno la stessa voce: altri 9,43 crediti. Se serve più tempo per far vedere una mossa: `python3 voci/pause.py in.wav voci/x.json
+   out.wav parola:n:secondi …` allunga una pausa e sposta le ore delle parole.
 3. `VOCE=voce.wav bash $N/fai.sh film/x.html nome`: la musica si abbassa da sola sotto la voce.
 
 Un Reel nuovo si fa così: testo in `voci/`, ore finte, scene legate alle parole con `quando()` (`v('scopa')`), fogli di fotogrammi, poi la voce.
 
+## I testi da copiare
+
+`python3 testi.py` scrive un file solo, in ordine di uscita, da `docs/campagna/partyduels/05-testi.md`: date e nomi dei file stanno in cima allo script.
+
 ## Attenzioni
+
+- **Prima di registrare si rifà la build** (`npm run build` nella radice): il registratore apre `dist/`, e con una build vecchia gira il sito di prima.
+- `GIORNO=2027-01-14 node $N/copioni/x.mjs …` fa vedere le pagine come in quel giorno: serve quando un pezzo esce dopo il 6 gennaio, perché dal 7 l'elenco dei
+  giochi comincia dai classici. Nell'elenco delle feste si leggono i due nomi che non vanno nei post.
 
 - Se la partita rifatta ha tempi diversi, i film che leggono gli eventi (`f.ev`, `f.t`) si adattano; quelli con ore scritte a mano
   (`scopa.html`: 10,05 e 10,36; `riv` del quiz dell'uva) si ricontrollano con i fermi.
 - Sulla TV della Scopa la carta ha già la sua animazione: il film la ferma finché quella che vola non atterra, se no si vede doppia.
+- **Le scritte stanno sempre su una card piena** (Sergio, 23/12: mai lettere posate sullo sfondo, nemmeno con il contorno): `parole()` e `cartello()` di
+  `cartone.js`, `parola()` di `film/usate-i-telefoni.html`. I fotogrammi si guardano a 360 px di larghezza, come su un telefono.
 - Prima di dare un video: foglio di fotogrammi, controllo dei nomi vietati (Sette e mezzo, Mercante in fiera), volume con
   `ffmpeg -af ebur128`. L'audio va anche ascoltato da una persona.
 - `copioni/schermate.mjs`, `regole-di-casa.mjs` e `da-solo.mjs` rifanno le schermate dei caroselli (`reg/sch`, `reg/reg`, `reg/solo`).

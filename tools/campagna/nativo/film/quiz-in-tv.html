@@ -1,0 +1,91 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script><base href="/"></head><body><script type="module">
+import * as S from './scena.js';
+import * as R from './stanza.js';
+const { THREE, lerp, io, out, seg, suono, TVW, TVH } = S;
+// V3 «La TV fa la domanda, tu rispondi dal telefono»: il video pensato per gli annunci (docs/campagna/regole-annunci-piattaforme.md).
+// Un gioco solo, il Quiz delle feste, lo stesso della pagina a cui porta il link. Niente codici da inquadrare, carte, dadi, panno verde.
+// Chi guarda prova a rispondere: Luca sbaglia, poi Giulia prende 3 punti. Partite vere, con la tovaglia di Natale.
+const buio = document.getElementById('fine').previousElementSibling; buio.style.background = 'radial-gradient(circle at 50% 42%,#4A3486,#2E1D5E 55%,#1B1038)';   // il viola del Quiz, non il verde
+await S.pronto(); const Q = .5;   // una battuta a 120 bpm
+const orso = await S.film('v3-orso'), capra = await S.film('v3-capra');
+const ris = (f, tel) => f.eventi?.find?.((e) => e.cosa === 'risponde' && e.tel === tel) || [0, 1, 2, 3].map((i) => f.ev('risponde', i)).find((e) => e.tel === tel);
+const eL = ris(orso, 2), eG = ris(capra, 3), fine = (f) => ris(f, 0).t;
+const eGiulia = ris(orso, 3).t - .25;
+const sTv = [orso.schermo('tv', 2600), capra.schermo('tv', 2600)], sTel = [orso.schermo('tel2', 1000), capra.schermo('tel3', 1000)], sQ = [0, 1, 2, 3].map((i) => orso.schermo(`tel${i}`, 800));
+const tv = S.creaTv([null]), tel = S.creaTelefono([null]), st = R.stanza(); R.regge(tel); const dito = R.indica(tel); S.scene.add(tv.g, tel.g);
+const alone = new THREE.Mesh(new THREE.PlaneGeometry(6, 4.4), new THREE.MeshBasicMaterial({ map: S.macchia('#ffffff'), transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false })); alone.position.z = -.3; tv.g.add(alone);
+S.scrivi('motto', 'La domanda è sulla TV, si risponde dal telefono.'); S.scrivi('invito', 'desco.games/quiz');
+const mot = document.getElementById('motto'); mot.style.fontSize = '50px'; mot.style.whiteSpace = 'normal'; mot.style.maxWidth = '860px'; mot.style.textAlign = 'center';
+const inv = document.getElementById('invito'); inv.style.background = 'none'; inv.style.boxShadow = 'none'; inv.style.color = '#FFC83D'; inv.style.fontSize = '76px';   // solo testo: una pillola gialla sembrerebbe un pulsante finto
+
+// ---------- il tempo ----------
+const A = 0, B = 2.5, TL = 5.25, C = 6.25, SV = 7.9, D = 9.5, TG = 12.25, E = 13, SV2 = 13.75, G = 17, FINE = 19.5;
+// ora della partita, per scena: [ora del video, ora della partita]
+const oraO = S.orologio([[A, orso.ev('domanda').t + .35], [B, orso.ev('domanda').t + 1.2], [TL, eL.t], [C, eL.t + .9], [C + .02, fine(orso) + 1.7], [SV, fine(orso) + 3.8], [D, fine(orso) + 5.5]]);
+const oraC = S.orologio([[D, capra.ev('domanda').t + .3], [TG, eG.t], [E, eG.t + .7], [E + .02, fine(capra) + 2.6], [SV2, fine(capra) + 3.8], [G, fine(capra) + 6.5]]);
+
+// ---------- parole: card piena blu (nella partita ci sono rosso, viola, oro e crema: il blu non c'è) ----------
+const tela = S.renderer.domElement, parole = [], misura = document.createElement('canvas').getContext('2d'); misura.font = '800 100px P';
+function parola(testo, da, a, x, y, larga, gradi, { viene = [0, 0], va = null, luce = .6, sfoca = 0, fondo = '#1D3FB8' } = {}){
+  const f = larga / (misura.measureText(testo).width / 100 + .62), e = document.createElement('div'); e.textContent = testo;
+  e.style.cssText = `position:absolute;left:0;top:0;width:${larga}px;height:${f * 1.28}px;margin:${-f * .64}px 0 0 ${-larga / 2}px;text-align:center;white-space:nowrap;font:800 ${f}px/${f * 1.24}px P;background:${fondo};color:#fff;border-radius:${f * .24}px;box-shadow:0 0 0 ${f * .05}px #0B1230,${f * .07}px ${f * .12}px 0 ${f * .05}px #0B1230;visibility:hidden`;
+  document.body.insertBefore(e, document.getElementById('fine')); parole.push({ da, a, x, y, gradi, viene, va, luce, sfoca, e }); suono(da + .02, 'parola');
+}
+const SX = { viene: [-1100, 0], va: [-1200, 0] }, DX = { viene: [1100, 0], va: [1200, 0] }, FORTE = { luce: .42, sfoca: 7 };
+parola('Di che colore', A, B, 500, 690, 860, -3, { va: [-1200, 0], ...FORTE });
+parola('è la pelle', A + Q, B, 590, 950, 740, -3, { ...DX, ...FORTE });
+parola('dell’orso polare?', A + 2 * Q, B, 530, 1210, 940, -3, { viene: [0, 900], va: [0, 1000], ...FORTE });
+parola('La TV fa', B + .1, 4, 420, 960, 620, 3, { ...SX, luce: .8 });
+parola('la domanda.', B + .1 + Q, 4, 560, 1140, 800, 3, { ...DX, luce: .8 });
+parola('Tu rispondi', 4.1, C, 430, 380, 720, -3, { ...SX, luce: .85 });
+parola('dal telefono.', 4.1 + Q, C, 590, 560, 800, -3, { ...DX, luce: .85 });
+parola('È nera!', SV + .25, D, 540, 1290, 820, 4, { viene: [0, 900], va: [0, 1000], luce: .95 });
+parola('Da quale animale', D + .1, 11.9, 520, 960, 900, 3, { ...SX, luce: .8 });
+parola('viene il cachemire?', D + .1 + Q, 11.9, 545, 1150, 940, 3, { ...DX, luce: .8 });
+parola('Dalla capra!', SV2 + .2, 15, 540, 1290, 880, -4, { viene: [0, 900], va: [0, 1000], luce: .95 });
+parola('Chi dà per primo', 15, G, 500, 1140, 860, -2, { ...SX, luce: .8 });
+parola('la risposta giusta', 15 + Q / 2, G, 550, 1320, 900, -2, { ...DX, luce: .8 });
+parola('prende più punti.', 15 + Q, G, 520, 1500, 860, -2, { ...SX, luce: .8 });
+parola('Si gioca', G, FINE, 420, 895, 560, 2, { ...SX, luce: .9 });
+parola('da 2 a 30 persone.', G + Q, FINE, 540, 1045, 900, 2, { ...DX, luce: .9 });
+function muoviParole(t){
+  let luce = 1, sfoca = 0;
+  for (const p of parole){
+    const v = t >= p.da - 1e-4 && t < p.a - 1e-4, u = t - p.da; p.e.style.visibility = v ? 'visible' : 'hidden'; if (!v) continue;
+    const e = p.da === 0 ? 1 : S.back(seg(u, 0, .2)), f = p.va ? seg(t, p.a - .13, p.a) ** 2 : 0, colpo = Math.exp(-((t + 1e-4) % Q) * 10), k = Math.min(1, p.da === 0 ? 1 : seg(u, 0, .1)) * (1 - f);
+    const x = p.x + p.viene[0] * (1 - e) + (p.va?.[0] || 0) * f, y = p.y + p.viene[1] * (1 - e) + (p.va?.[1] || 0) * f;
+    p.e.style.transform = `translate(${x}px,${y}px) rotate(${p.gradi + Math.sin(t * 6.28) * .7}deg) scale(${1 + colpo * .03 + u * .008})`; luce = Math.min(luce, lerp(1, p.luce, k)); sfoca = Math.max(sfoca, p.sfoca * k);
+  }
+  tela.style.filter = luce < 1 ? `brightness(${luce.toFixed(3)})${sfoca > .1 ? ` blur(${sfoca.toFixed(1)}px)` : ''}` : 'none';
+}
+
+// ---------- quattro telefoni insieme, ognuno con la sua risposta ----------
+const ALTA = 2 * 10 * Math.tan(S.cam.fov * Math.PI / 360), LARGA = ALTA * 9 / 16, fondo = new THREE.Mesh(new THREE.PlaneGeometry(LARGA * 1.1, ALTA * 1.1), new THREE.MeshBasicMaterial({ color: 0x24163F, depthTest: false, transparent: true, toneMapped: false })); fondo.renderOrder = 39; S.scene.add(fondo);
+const PX = ALTA / 1920, quattro = sQ.map((s, i) => { const h = 700 * PX, l = h * 400 / 860, m = new THREE.Mesh(new THREE.PlaneGeometry(l, h), new THREE.MeshBasicMaterial({ map: s.tex, depthTest: false, depthWrite: false, transparent: true, toneMapped: false })); m.renderOrder = 40; m.position.set((i % 2 ? 1 : -1) * 225 * PX, (i < 2 ? 1 : -1) * 500 * PX - 5 * PX, 0); S.scene.add(m); return m; });
+
+// ---------- suoni ----------
+suono(0, 'musica', { stile: 'festa', bpm: 120, fino: FINE });
+suono(TL, 'tocco'); suono(TG, 'tocco'); for (const x of [SV, SV2]){ suono(x - .7, 'rullo', { d: .6, v: .6 }); suono(x, 'arrivo', { f: 988 }); suono(x + .05, 'campana', { f: 1319 }); }
+[0, 1, 2, 3].forEach((i) => suono(G + .2 + i * .42, 'pop', { f: 440 * 2 ** (i * 3 / 12) })); suono(FINE, 'fine');
+
+/** La TV da vicino: il punto (px, py) dello schermo (1600×900) sta a (0, y) e la TV è grande s. */
+function vicino(s, px, py, y){ tv.g.scale.setScalar(s); tv.g.position.set(-(px / 1600 - .5) * TVW * s, y + (py / 900 - .5) * TVH * s, 0); }
+S.pagina((t) => {
+  const sec = t >= D - 1e-4, i = sec ? 1 : 0, g = sec ? oraC(t) : oraO(t), stv = sTv[i], stel = sTel[i], e = sec ? eG : eL, toc = sec ? TG : TL, griglia = t >= G - 1e-4;
+  fondo.visible = griglia; quattro.forEach((m, k) => { m.visible = griglia; if (griglia){ const u = t - G; sQ[k].a(eGiulia + u * 3.6); m.scale.setScalar(lerp(.88, 1, S.back(seg(u, k * .05, .26 + k * .05)))); } });
+  tv.g.visible = !griglia; const conTel = !griglia && ((t >= B - 1e-4 && t < C) || (sec && t < E)); tel.g.visible = conTel;
+  if (griglia){ S.cam.position.set(0, 0, 10); S.cam.rotation.set(0, 0, 0); }
+  else {
+    stv.a(g); stel.a(g); tv.schermi[0].material.map = stv.tex; tel.schermi[0].material.map = stel.tex; R.aMano(t + i * 7, 10.9); tv.g.rotation.set(0, 0, 0); tv.piede.visible = conTel;
+    if (conTel){
+      tv.g.scale.setScalar(1.12); tv.g.position.set(0, 1.12, 0);
+      const spinta = Math.exp(-Math.max(0, t - toc) * 14) * (t >= toc ? 1 : 0), su = out(seg(t, sec ? D : B, (sec ? D : B) + .45)), vic = io(seg(t, sec ? 11.6 : 3.9, sec ? 12.1 : 4.5));
+      tel.g.position.set(-.1 + Math.sin(t * 1.3) * .012, lerp(-2.6, lerp(-.87, -.92, vic), su) + Math.cos(t * 1.1) * .014, .95 - spinta * .03); tel.g.rotation.set(-.3 - spinta * .025, .06 + Math.sin(t * .7) * .02, .05); tel.g.scale.setScalar(lerp(2.3, 2.72, vic));
+      const [x, y] = S.suTel(e.x, e.y), k = io(seg(t, toc - .5, toc)) * (1 - io(seg(t, toc + .12, toc + .5))); dito.position.set(lerp(x + .3, x, k), lerp(y - .42, y, k), .004 + lerp(.3, 0, k)); dito.rotation.set(lerp(-.25, 0, k), 0, lerp(-.3, 0, k));
+    } else if (t < B) vicino(lerp(2.1, 2.25, t / B), 800, 420, .1);
+    else { const a = sec ? E : C; vicino(lerp(1.02, 1.12, io(seg(t, a, a + 2.4))), 800, 450, .62); }
+    st.muovi(t, tv, tel, stv, stel); alone.material.color.copy(st.daTv.color);
+  }
+  muoviParole(t); S.chiudi(t, FINE);
+}, FINE + 3.2);
+</script></body></html>

@@ -5,6 +5,9 @@ SOC), LEG dà l'esito, poi decide Sergio (`docs/organizzazione/LEGGIMI.md`, «Ch
 riga segnata **blocca** ferma l'uscita. Non è un parere legale: per le inserzioni a pagamento alcune righe chiedono
 un legale (`registro-rischi.md`, R13, R16, R17).
 
+Questa lista guarda la legge e le nostre regole. **Le regole di TikTok e Meta** (codici QR, giochi che sembrano d'azzardo, pagina del link)
+stanno in `docs/campagna/regole-annunci-piattaforme.md` e si passano anche quelle, per ogni post e prima di montare (richiesta di Sergio, 25/12/2026).
+
 ## 1. La lista
 
 ### A. Parole e promesse

@@ -13,6 +13,6 @@ if (parte.includes('solo')){
 const c = await p.context().browser().newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, locale: 'it-IT' });
 await c.addInitScript(() => localStorage.setItem('desco.consenso', JSON.stringify({ v: 2, scelta: 'no', il: new Date().toISOString() })));
 const h = await c.newPage(); await h.goto(g.srv.url + '/'); await foto(h, 'casa');
-await h.getByText('Gioca', { exact: true }).first().click(); await foto(h, 'gioca');
+await h.goto(g.srv.url + '/#/gioca'); await foto(h, 'gioca');
 await h.getByText('Briscola', { exact: true }).first().click(); await foto(h, 'solo-1'); console.log(h.url(), (await h.locator('main').last().innerText()).slice(0, 500).replace(/\n+/g, ' / ')); }
 await g.chiudi();

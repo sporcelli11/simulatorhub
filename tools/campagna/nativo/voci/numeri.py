@@ -1,7 +1,7 @@
 # Riscrive in lettere i numeri che il riconoscimento della voce scrive in cifre e riunisce «settebello», poi sposta tutto di r secondi.
 #   python3 numeri.py <parole.json> <uscita.json> [r]
 import json, sys, re
-L = {'1': 'uno', '2': 'due', '3': 'tre', '4': 'quattro', '5': 'cinque', '7': 'sette', '24': 'ventiquattro', '30': 'trenta', 'tv': 'TV'}
+L = {'1': 'uno', '2': 'due', '3': 'tre', '4': 'quattro', '5': 'cinque', '6': 'sei', '7': 'sette', '10': 'dieci', '15': 'quindici', '16': 'sedici', '18': 'diciotto', '21': 'ventuno', '24': 'ventiquattro', '30': 'trenta', '47': 'quarantasette', '73': 'settantatré', '76': 'settantasei', 'tv': 'TV'}
 r = float(sys.argv[3]) if len(sys.argv) > 3 else 0; W = []
 for w in json.load(open(sys.argv[1])):
     n = re.sub(r'\W', '', w['text'].lower()); t = L.get(n, w['text']); a, z = w['start'] + r, w['end'] + r

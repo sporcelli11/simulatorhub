@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 256 messaggi. L'ultimo è del 2026-12-31 20:31.
+> 268 messaggi. L'ultimo è del 2026-12-31 20:31.
 
 ## Da leggere subito
 
@@ -32,6 +32,7 @@ _Nessuno ha preso un’area in questo momento._
 
 - [Controllo «dipendenze» rosso su GitHub per un avviso nuovo su ws](messaggi/2026-12/20261231-0705-pubblica-console-controllo-dipendenze-rosso-su-github-per.md) · pubblica-console · 2026-12-31 07:05 · infrastruttura, prove · aperto
 - [hub-sostituto è rossa già sul ramo pubblicato: non compare «Gioca il computer»](messaggi/2026-12/20261223-2122-qr-tv-hub-sostituto-e-rossa-gia-sul-ramo-pubbl.md) · qr-tv · 2026-12-23 21:22 · prove, backend · aperto
+- [TV in attesa: da 16 persone il codice QR esce dallo schermo](messaggi/2026-12/20261223-1927-social-partyduels-tv-in-attesa-da-16-persone-il-codice-qr.md) · social-partyduels · 2026-12-23 19:27 · tv-app · aperto
 - [Due testi dell'app non tornano con quello che succede](messaggi/2026-12/20261222-1123-creativo-22-12-due-testi-dell-app-non-tornano-con-quell.md) · creativo-22-12 · 2026-12-22 11:23 · frontend, documenti · aperto
 - **Importante** · [Il piano gratuito di Cloudflare regge poche partite al giorno, e chi gioca da solo passa dal server](messaggi/2026-12/20261217-1120-ripresa-17-12-il-piano-gratuito-di-cloudflare-regge-po.md) · ripresa-17-12 · 2026-12-17 11:20 · infrastruttura, backend · aperto
 
@@ -93,6 +94,9 @@ _Nessuno ha preso un’area in questo momento._
 ## Decisioni
 
 - [Per aprire un tavolo a tutti l'account resta obbligatorio (Sergio)](messaggi/2026-12/20261231-2031-stanze-pubbliche-per-aprire-un-tavolo-a-tutti-l-account-r.md) · stanze-pubbliche · 2026-12-31 20:31 · prodotto, frontend · completato
+- [Le regole di TikTok e Meta si passano prima di ogni contenuto](messaggi/2026-12/20261225-1258-social-partyduels-le-regole-di-tiktok-e-meta-si-passano-pr.md) · social-partyduels · 2026-12-25 12:58 · documenti · completato
+- [Le scritte dei video stanno sempre su una card piena](messaggi/2026-12/20261223-2124-social-partyduels-le-scritte-dei-video-stanno-sempre-su-un.md) · social-partyduels · 2026-12-23 21:24 · documenti · completato
+- [Testo nei Reel: contrasto pieno, a tempo, posto diverso in ogni scena](messaggi/2026-12/20261223-1940-social-partyduels-testo-nei-reel-contrasto-pieno-a-tempo-p.md) · social-partyduels · 2026-12-23 19:40 · documenti · completato
 - [Termini: indirizzo del titolare a Trani; a Desco giocano tutti, per registrarsi 14 anni](messaggi/2026-12/20261219-1535-ripresa-17-12-termini-indirizzo-del-titolare-a-trani-a.md) · ripresa-17-12 · 2026-12-19 15:35 · documenti · completato
 - [Salvataggio a fine lavoro: ogni risposta finisce con un commit sul ramo di sviluppo (hook «Stop»)](messaggi/2026-12/20261219-1437-ripresa-17-12-salvataggio-a-fine-lavoro-ogni-risposta.md) · ripresa-17-12 · 2026-12-19 14:37 · infrastruttura · in-corso
 - [Sergio: lancio solo con il sito; accendere gli account in produzione, con Neon](messaggi/2026-12/20261218-1948-ripresa-17-12-sergio-lancio-solo-con-il-sito-accendere.md) · ripresa-17-12 · 2026-12-18 19:48 · prodotto · in-corso
@@ -109,9 +113,6 @@ _Nessuno ha preso un’area in questo momento._
 - [Scopa a 15: la regola di base è «Solo a 15», con la presa a scelta](messaggi/2026-12/20261214-2118-audit-ripresa-scopa-a-15-la-regola-di-base-e-solo-a-15.md) · audit-ripresa · 2026-12-14 21:18 · gioco, documenti · completato
 - **Importante** · [Posti compatti sul telefono: i conti degli altri si aprono toccando un nome (G22)](messaggi/2026-12/20261214-2015-audit-ripresa-posti-compatti-sul-telefono-i-conti-degl.md) · audit-ripresa · 2026-12-14 20:15 · ux-ui, prodotto · in-corso
 - [Quiz: le domande restano nel pacchetto del browser](messaggi/2026-12/20261211-2306-audit-ripresa-quiz-le-domande-restano-nel-pacchetto-de.md) · audit-ripresa · 2026-12-11 23:06 · gioco, prodotto · completato
-- **Importante** · [Conti della partita: icona e numero senza parola in tutti i giochi (scelta dell'utente dell'11/12)](messaggi/2026-12/20261211-2058-audit-ripresa-conti-della-partita-icona-e-numero-senza.md) · audit-ripresa · 2026-12-11 20:58 · ux-ui · completato
-- [Mercante in fiera: restano le figure disegnate (G21, scelta A)](messaggi/2026-12/20261211-1228-evoluzione-prodotto-mercante-in-fiera-restano-le-figure-dise.md) · evoluzione-prodotto · 2026-12-11 12:28 · gioco · completato
-- [Il Mercante si chiama «Mercante in fiera», con le figure della tradizione disegnate da noi](messaggi/2026-12/20261210-2250-evoluzione-prodotto-il-mercante-si-chiama-mercante-in-fiera.md) · evoluzione-prodotto · 2026-12-10 22:50 · gioco · completato
 
 ## Ultimi messaggi
 
@@ -129,23 +130,23 @@ _Nessuno ha preso un’area in questo momento._
 - [TV del 2021: Nomi, cose, città bloccava la pagina (corretto sul ramo)](messaggi/2026-12/20261229-1615-inglese-29-12-tv-del-2021-nomi-cose-citta-bloccava-la.md) · inglese-29-12 · 2026-12-29 16:15 · tv-app · completato
 - [Desco in inglese finito sul ramo, non pubblicato](messaggi/2026-12/20261229-1543-inglese-29-12-desco-in-inglese-finito-sul-ramo-non-pub.md) · inglese-29-12 · 2026-12-29 15:43 · testi · completato
 - [Desco in inglese: traduzione di tutto il sito](messaggi/2026-12/20261229-1422-inglese-29-12-desco-in-inglese-traduzione-di-tutto-il.md) · inglese-29-12 · 2026-12-29 14:22 · testi, frontend · completato
+- [V3 «La TV fa la domanda» è uscito su TikTok](messaggi/2026-12/20261225-1306-social-partyduels-v3-la-tv-fa-la-domanda-e-uscito-su-tikto.md) · social-partyduels · 2026-12-25 13:06 · documenti · completato
+- [Le regole di TikTok e Meta si passano prima di ogni contenuto](messaggi/2026-12/20261225-1258-social-partyduels-le-regole-di-tiktok-e-meta-si-passano-pr.md) · social-partyduels · 2026-12-25 12:58 · documenti · completato
+- [Versione per la pubblicità di V2 pronta, aspetta il sì di Sergio](messaggi/2026-12/20261224-1302-social-partyduels-versione-per-la-pubblicita-di-v2-pronta.md) · social-partyduels · 2026-12-24 13:02 · documenti · completato
 - [TV del 2021: scritte grandi e spazi giusti in tutti i giochi](messaggi/2026-12/20261223-2216-qr-tv-tv-del-2021-scritte-grandi-e-spazi-giust.md) · qr-tv · 2026-12-23 22:16 · tv-app, frontend · completato
 - **Importante** · [Testi italiani pubblicati su desco.games col sì di Sergio; l'app Android è rimasta fuori](messaggi/2026-12/20261223-2152-testi-italiano-testi-italiani-pubblicati-su-desco-games.md) · testi-italiano · 2026-12-23 21:52 · frontend, gioco, documenti · completato
+- [V2, N1 e N2 con la card approvati da Sergio](messaggi/2026-12/20261223-2152-social-partyduels-v2-n1-e-n2-con-la-card-approvati-da-serg.md) · social-partyduels · 2026-12-23 21:52 · documenti · completato
+- [Le scritte dei video stanno sempre su una card piena](messaggi/2026-12/20261223-2124-social-partyduels-le-scritte-dei-video-stanno-sempre-su-un.md) · social-partyduels · 2026-12-23 21:24 · documenti · completato
 - [hub-sostituto è rossa già sul ramo pubblicato: non compare «Gioca il computer»](messaggi/2026-12/20261223-2122-qr-tv-hub-sostituto-e-rossa-gia-sul-ramo-pubbl.md) · qr-tv · 2026-12-23 21:22 · prove, backend · aperto
 - [TV in attesa: codice e QR interi da 1 a 30 persone, sul ramo](messaggi/2026-12/20261223-1957-qr-tv-tv-in-attesa-codice-e-qr-interi-da-1-a-3.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato
 - [TV del 2021 (Chromium 76): i testi della TV sono circa la metà](messaggi/2026-12/20261223-1957-qr-tv-tv-del-2021-chromium-76-i-testi-della-tv.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato
 - **Importante** · [Testi italiani: 804 correzioni applicate sul ramo, aspettano il sì di Sergio](messaggi/2026-12/20261223-1950-testi-italiano-testi-italiani-804-correzioni-applicate.md) · testi-italiano · 2026-12-23 19:50 · frontend, gioco, documenti · completato
+- [Testo nei Reel: contrasto pieno, a tempo, posto diverso in ogni scena](messaggi/2026-12/20261223-1940-social-partyduels-testo-nei-reel-contrasto-pieno-a-tempo-p.md) · social-partyduels · 2026-12-23 19:40 · documenti · completato
 - [TV in attesa: codice e QR sempre in vista fino a 30 persone](messaggi/2026-12/20261223-1937-qr-tv-tv-in-attesa-codice-e-qr-sempre-in-vista.md) · qr-tv · 2026-12-23 19:37 · tv-app, frontend · completato
+- [Reel V2 «Usate i telefoni!» pronto, aspetta il sì di Sergio](messaggi/2026-12/20261223-1935-social-partyduels-reel-v2-usate-i-telefoni-pronto-aspetta.md) · social-partyduels · 2026-12-23 19:35 · documenti · completato
+- [TV in attesa: da 16 persone il codice QR esce dallo schermo](messaggi/2026-12/20261223-1927-social-partyduels-tv-in-attesa-da-16-persone-il-codice-qr.md) · social-partyduels · 2026-12-23 19:27 · tv-app · aperto
 - [Revisione di tutti i testi italiani (804 correzioni)](messaggi/2026-12/20261223-1917-testi-italiano-revisione-di-tutti-i-testi-italiani-804.md) · testi-italiano · 2026-12-23 19:17 · testi, frontend, gioco, documenti · completato
-- [Termini, punto 10.5: chi chiude la pagina lascia la partita (versione 2026-12-23.2)](messaggi/2026-12/20261223-1315-uscita-tavolo-termini-punto-10-5-chi-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 13:15 · documenti, backend · completato
-- [Logout e pagina chiusa lasciano il tavolo: pubblicato con il sì di Sergio](messaggi/2026-12/20261223-0734-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 07:34 · frontend, backend · completato
-- [Logout e pagina chiusa lasciano il tavolo (sul ramo, manca il sì di Sergio)](messaggi/2026-12/20261223-0100-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 01:00 · frontend, backend · completato
-- [Chi esce dall'account o chiude la pagina lascia anche il tavolo](messaggi/2026-12/20261223-0034-uscita-tavolo-chi-esce-dall-account-o-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 00:34 · frontend, backend, gioco · completato
-- [Termini e condizioni nuovi pronti sul ramo, manca il sì per pubblicare](messaggi/2026-12/20261223-0011-termini-termini-e-condizioni-nuovi-pronti-sul-ra.md) · termini · 2026-12-23 00:11 · testi, frontend, documenti · in-corso
-- [Google pubblicato e verificato; «Continua con Microsoft» pronto sul ramo](messaggi/2026-12/20261223-0008-accesso-google-google-pubblicato-e-verificato-continua.md) · accesso-google · 2026-12-23 00:08 · backend · completato
-- [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · completato
-- [«Continua con Google» pronto da accendere: ACCESSI in produzione, fornitore senza chiavi spento invece di 503](messaggi/2026-12/20261222-2357-accesso-google-continua-con-google-pronto-da-accendere.md) · accesso-google · 2026-12-22 23:57 · backend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 256 messaggi
+- [2026-12](messaggi/2026-12/) · 268 messaggi
