@@ -369,7 +369,7 @@ export function avvisaFermi(table, now = Date.now()){
  *  numero può andare sotto zero per poco, se la chiusura del primo collegamento arriva dopo. */
 export const arrivoDi = (role, v) => (role === 'p' && (v === '1' || v === '2') ? { arrivo: Number(v) } : {});
 export function nonSiSiede(table, att){
-  if (att?.arrivo !== 1 || att.id || att.gone || table.solo) return false;
+  if (att?.arrivo !== 1 || att.id || att.gone || (table.solo && !table.aperto)) return false;
   table.nonSeduti = (table.nonSeduti || 0) + 1;
   return true;
 }
@@ -973,7 +973,8 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
       if (table.sfida) return fail('sfida', 'Questo tavolo è una sfida del giorno: si gioca da soli.');
       // arriva dall'elenco dei tavoli aperti a tutti, ma nel frattempo il capotavola ha richiuso il tavolo
       if (msg.elenco === true && !table.aperto) return fail('privato', 'Questo tavolo non è più aperto a tutti.');
-      if (table.solo && humans(table).length >= 1) return fail('tavolo-solo', 'A questo tavolo si gioca da soli contro il computer: non si siede nessun altro.');
+      // il tavolo di un ospite senza account (G26) accoglie altri solo mentre è aperto a tutti: con gli amici serve l'account
+      if (table.solo && !table.aperto && humans(table).length >= 1) return fail('tavolo-solo', 'A questo tavolo si gioca da soli contro il computer: non si siede nessun altro.');
       // al tavolo aperto a tutti chi arriva prende il posto di un computer, anche a partita cominciata
       if (table.aperto) me = subentra(table, keyHash, name, msg, { games, now });
       if (me){ me.animale = animale; att.id = me.id; }
@@ -1456,7 +1457,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   if (table.provaVoce) out.table.provaVoce = table.provaVoce.n;
   if (table.phase === 'partita' && table.scaduto) out.table.scaduto = table.scaduto;
   // G26: al tavolo da solo non si invita nessuno (la pagina non mostra «Invita»); il proprietario non esce mai
-  if (table.solo) out.table.solo = true;
+  if (table.solo && !table.aperto) out.table.solo = true;
   // chi ha lasciato la partita per ultimo (n li conta): i telefoni e la TV lo dicono una volta
   if (table.lasciato) out.table.lasciato = table.lasciato;
   // le reazioni ancora da mostrare (G14): il numero n dice alla TV quali ha già visto

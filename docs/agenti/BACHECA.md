@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 254 messaggi. L'ultimo è del 2026-12-31 19:50.
+> 255 messaggi. L'ultimo è del 2026-12-31 20:29.
 
 ## Da leggere subito
 
@@ -115,6 +115,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Tavoli aperti a tutti: pubblicati; apertura senza account pronta sul ramo](messaggi/2026-12/20261231-2029-stanze-pubbliche-tavoli-aperti-a-tutti-pubblicati-apertur.md) · stanze-pubbliche · 2026-12-31 20:29 · prodotto, frontend, backend · completato
 - [Tavoli aperti a tutti: prima versione sul ramo, da pubblicare con il sì di Sergio](messaggi/2026-12/20261231-1950-stanze-pubbliche-tavoli-aperti-a-tutti-prima-versione-sul.md) · stanze-pubbliche · 2026-12-31 19:50 · prodotto, frontend, backend · completato
 - [Tavoli aperti a tutti: chi è sul sito vede i tavoli e si siede](messaggi/2026-12/20261231-1922-stanze-pubbliche-tavoli-aperti-a-tutti-chi-e-sul-sito-ved.md) · stanze-pubbliche · 2026-12-31 19:22 · frontend, backend · completato
 - [Ospiti per ogni partita nella console, pronti sul ramo](messaggi/2026-12/20261231-1222-console-tempo-reale-ospiti-per-ogni-partita-nella-console-pr.md) · console-tempo-reale · 2026-12-31 12:22 · backend, frontend · completato
@@ -144,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · completato
 - [«Continua con Google» pronto da accendere: ACCESSI in produzione, fornitore senza chiavi spento invece di 503](messaggi/2026-12/20261222-2357-accesso-google-continua-con-google-pronto-da-accendere.md) · accesso-google · 2026-12-22 23:57 · backend · completato
 - [Tombola: la scelta su ambo e terno è scritta chiara](messaggi/2026-12/20261222-2143-rinnovo-natale-tombola-la-scelta-su-ambo-e-terno-e-scri.md) · rinnovo-natale · 2026-12-22 21:43 · gioco · completato
-- [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 254 messaggi
+- [2026-12](messaggi/2026-12/) · 255 messaggi

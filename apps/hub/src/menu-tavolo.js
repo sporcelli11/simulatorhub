@@ -156,7 +156,7 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
     capo ? interruttore({ act: 'reazioni-si', acceso: st.table.reazioni !== false, val: st.table.reazioni !== false ? 'no' : 'si', icona: ICON.reazione, nome: 'Reazioni sulla TV', classe: 'voce-reazioni' }) : '',
     capo && haVoce(st.table.game) ? voce('foglio-voce', 'suono', passoDelGioco(st.table.game) ? 'Voce e ritmo' : 'Voce') : '',
     // «Chi può entrare» anche a partita cominciata (nel salotto c'è la sua sezione)
-    capo && st.table.phase !== 'salotto' && (st.table.siApre || st.table.aperto) ? interruttore({ act: 'aperto', acceso: !!st.table.aperto, val: st.table.aperto ? 'no' : 'si', icona: ICON.mondo, nome: 'Aperto a tutti', info: NOTA_APERTO, classe: 'voce-aperto' }) : '',
+    capo && code !== CODICE_CASA && st.table.phase !== 'salotto' && (st.table.siApre || st.table.aperto) ? interruttore({ act: 'aperto', acceso: !!st.table.aperto, val: st.table.aperto ? 'no' : 'si', icona: ICON.mondo, nome: 'Aperto a tutti', info: NOTA_APERTO, classe: 'voce-aperto' }) : '',
     capo ? tovagliaHTML(st.table.tovaglia, oggi) : '',
     partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : '',
     st?.table.impronta && st.table.phase !== 'salotto' ? improntaHTML(st.table.impronta) : '',

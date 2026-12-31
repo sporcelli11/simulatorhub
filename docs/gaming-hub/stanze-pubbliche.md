@@ -50,8 +50,10 @@ L'elenco è `GIOCHI_APERTI` in `services/table/src/aperti.js`: **un gioco nuovo 
 - Il tavolo dice alla **Sala** (`services/sala`, la stessa della console) se è aperto e quanti posti ha. La Sala manda l'elenco
   alle pagine collegate a `/api/aperti` (WebSocket, solo a pagina visibile, mai sulla TV). Non riceve niente di chi guarda.
 - **Nessuna migrazione, nessun servizio nuovo, nessuna scrittura per chi guarda.** Funziona senza account, quindi anche dopo
-  il 25/1/2027. Finché gli account sono accesi vale G26: per un tavolo con gli amici, anche aperto a tutti, serve l'account;
-  per sedersi mai.
+  il 25/1/2027. Finché gli account sono accesi vale G26:
+  per un tavolo con gli amici serve l'account, per sedersi mai. «Con chi è su Desco» nasce come un tavolo contro il computer
+  (`table.solo`), quindi un ospite lo apre senza account; se lo richiude non entra più nessuno, e con gli amici serve ancora l'account.
+  **Sul ramo, aspetta il sì di Sergio**: sul sito del 31/12 anche «Con chi è su Desco» chiede l'account.
 - I browser automatici vedono solo i tavoli di prova e i loro non si mostrano a nessuno.
 - Lingue diverse allo stesso tavolo funzionano già: non si mostra la lingua perché non c'è niente da scrivere.
 
@@ -71,4 +73,4 @@ parte sui minori resta tra i punti da far vedere a un legale.
 
 `test/table/aperti.test.mjs`, `test/sala/aperti.test.mjs`, `test/hub/aperti.test.mjs`; nel browser `npm run e2e:aperti` (più
 telefoni finti, anche in inglese e sul computer). Con `SITO=` la stessa prova gira su un server già acceso: è passata su `wrangler dev`
-(Durable Object veri in locale). Non provato: telefoni veri, iPhone, tante persone insieme.
+(Durable Object veri in locale). Con `ACCOUNT=1` e un Postgres gli account sono accesi come sul sito. Non provato: telefoni veri, iPhone, tante persone insieme.

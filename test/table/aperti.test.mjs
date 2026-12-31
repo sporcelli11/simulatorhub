@@ -39,8 +39,18 @@ test('un tavolo è privato finché il capotavola non sceglie «Tutti», e solo l
   assert.deepEqual(vista(t, anna).table.aperto, { liberi: 2 });
 });
 
-test('non si aprono a tutti la sfida del giorno, il tavolo da solo, il tavolo di una lega e i giochi fuori elenco', async () => {
-  for (const cambia of [(t) => { t.solo = true; }, (t) => { t.sfida = { giorno: '2026-12-31', game: 'briscola' }; }, (t) => { t.lega = { code: 'ABCDEF', nome: 'x', giochi: [] }; }, (t) => { t.game = 'tombola'; }, (t) => { t.game = null; }]){
+test('il tavolo di un ospite senza account (G26): aperto a tutti accoglie chi arriva, richiuso torna da soli', async () => {
+  const { t, capo } = await tavolo(); t.members = t.members.filter((m) => m.bot || m.id === capo.id); t.solo = true;
+  const no = { role: 'p' }; assert.equal((await send(t, no, { t: 'ciao', name: 'Bruno', key: 'k-bruno-000000000000' })).error, 'tavolo-solo');
+  assert.equal(vista(t, capo).table.solo, true);
+  assert.ok((await send(t, capo, { t: 'aperto', si: true })).ok); assert.equal(vista(t, capo).table.solo, undefined);
+  const si = { role: 'p' }; assert.ok((await send(t, si, { t: 'ciao', name: 'Bruno', key: 'k-carlo-000000000000', elenco: true })).ok); assert.ok(si.id);
+  assert.ok((await send(t, capo, { t: 'aperto', si: false })).ok); assert.equal(vista(t, capo).table.solo, true);
+  assert.equal((await send(t, { role: 'p' }, { t: 'ciao', name: 'Dora', key: 'k-doraa-000000000000' })).error, 'tavolo-solo');
+});
+
+test('non si aprono a tutti la sfida del giorno, il tavolo di una lega e i giochi fuori elenco', async () => {
+  for (const cambia of [(t) => { t.sfida = { giorno: '2026-12-31', game: 'briscola' }; }, (t) => { t.lega = { code: 'ABCDEF', nome: 'x', giochi: [] }; }, (t) => { t.game = 'tombola'; }, (t) => { t.game = null; }]){
     const { t, capo } = await tavolo(); cambia(t);
     assert.equal((await send(t, capo, { t: 'aperto', si: true })).error, 'aperto'); assert.ok(!t.aperto && !t.anonimo);
   }
