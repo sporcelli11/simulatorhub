@@ -176,7 +176,8 @@ async function provaVistaDelComputer(id, posti, { tutta = false, giro = 0 } = {}
     const v = visti[n];
     if (!v) continue;
     // la vista data al computer è quella che riceverebbe un telefono seduto al suo posto; le mosse sono quelle del posto
-    const comeTelefono = (m) => stateFor(prima, { role: 'p', id: m.id }, { games });
+    // (un collegamento non apre mai il posto di un computer: qui al suo posto c'è una persona, con lo stesso id)
+    const comeTelefono = (m) => stateFor({ ...prima, members: prima.members.map((x) => (x.id === m.id ? { ...x, bot: null } : x)) }, { role: 'p', id: m.id }, { games });
     const suo = prima.members.find((m) => m.bot && prima.seats.includes(m.id) && JSON.stringify(comeTelefono(m).view) === JSON.stringify(v.view));
     assert.ok(suo, `${id} in ${posti}: il computer ha ricevuto una vista che non è quella del suo posto`);
     const sueMosse = comeTelefono(suo).legal.map((a) => JSON.stringify(a));

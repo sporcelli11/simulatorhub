@@ -204,10 +204,27 @@ test('se il capotavola se ne va il tavolo resta aperto a tutti e lo tiene un alt
   assert.ok((await send(t, att, { t: 'aperto', si: false })).ok);
 });
 
-test('per la Sala escono solo numeri e la lingua di chi tiene il tavolo', async () => {
-  const { t, capo } = await tavolo('briscola', 1, { lingua: 'en' });
+test('per la Sala escono solo numeri', async () => {
+  const { t, capo } = await tavolo('briscola', 1);
   assert.equal(riassuntoAperto(t, games), null);
   await send(t, capo, { t: 'aperto', si: true }); await ciao(t, 1);
-  assert.deepEqual(riassuntoAperto(t, games), { ora: true, liberi: 2, entrati: 1, subentri: 0, tolti: 0, segnalati: 0, lingua: 'en' });
+  assert.deepEqual(riassuntoAperto(t, games), { ora: true, liberi: 2, entrati: 1, subentri: 0, tolti: 0, segnalati: 0 });
   await send(t, capo, { t: 'aperto', si: false }); assert.equal(riassuntoAperto(t, games).ora, false);
+});
+
+test('chi arriva a partita finita aspetta la prossima: il risultato di prima non è suo', async () => {
+  const { t, capo } = await tavolo('rubamazzo', 1);
+  await send(t, capo, { t: 'aperto', si: true }); await via(t, capo);
+  for (let i = 0; t.phase === 'partita' && i < 2000; i++){ const { legal } = vista(t, capo); if (legal.length) await send(t, capo, { t: 'mossa', action: legal[0] }); tick(t, { games, now: (ora += 90_000) }); }
+  assert.equal(t.phase, 'fine');
+  const { att, r } = await ciao(t, 1); assert.ok(r.ok); assert.equal(vista(t, att).me.seat, null); assert.equal(t.members.length, 2);
+  await send(t, capo, { t: 'ancora' }); tick(t, { games, now: (ora += 60_000) });
+  assert.equal(t.phase, 'partita'); assert.notEqual(vista(t, att).me.seat, null);
+});
+
+test('chi arriva dall’elenco non entra in un tavolo che nel frattempo è tornato privato', async () => {
+  const { t, capo } = await tavolo('briscola', 1);
+  await send(t, capo, { t: 'aperto', si: true }); await send(t, capo, { t: 'aperto', si: false });
+  const r = await send(t, { role: 'p' }, { t: 'ciao', name: '', key: key(5), elenco: true });
+  assert.equal(r.error, 'privato'); assert.equal(t.members.length, 2);
 });

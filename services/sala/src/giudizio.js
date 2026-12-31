@@ -32,6 +32,7 @@ export function confronta(a, n, a0, n0){
 
 const CAMPI = ['cominciate', 'finite', 'subito', 'presto', 'tardi', 'ignote', 'secFinite', 'secLasciate', 'mosseLasciate', 'persone'];
 const INVITI = ['tavoli', 'conOspiti', 'senza', 'ospiti', 'account', 'nonSeduti'];
+const PUBBLICI = ['tavoli', 'conOspiti', 'entrati', 'subentri', 'tolti', 'segnalati'];   // i tavoli aperti a tutti
 const vuoto = () => Object.fromEntries(CAMPI.map((k) => [k, 0]));
 const lasciate = (c) => c.subito + c.presto + c.tardi + c.ignote;
 const chiuse = (c) => c.finite + lasciate(c);
@@ -39,10 +40,11 @@ function unisciConti(a, b){ for (const k of CAMPI) a[k] += b?.[k] || 0; return a
 
 /** La somma di più giorni: { aperti, mai, visite, partenze, soli, insieme, tutte, giochi } */
 export function somma(giorni){
-  const s = { giorni: giorni.length, aperti: 0, mai: { vuoto: 0, sola: 0, compagnia: 0 }, visite: 0, arrivi: { visite: 0, tavolo: 0, partita: 0 }, soli: vuoto(), insieme: vuoto(), giochi: {}, inviti: Object.fromEntries(INVITI.map((k) => [k, 0])) };
+  const s = { giorni: giorni.length, aperti: 0, mai: { vuoto: 0, sola: 0, compagnia: 0 }, visite: 0, arrivi: { visite: 0, tavolo: 0, partita: 0 }, soli: vuoto(), insieme: vuoto(), giochi: {}, inviti: Object.fromEntries(INVITI.map((k) => [k, 0])), pubblici: Object.fromEntries(PUBBLICI.map((k) => [k, 0])) };
   for (const d of giorni){
     s.aperti += d.aperti || 0;
     for (const k of INVITI) s.inviti[k] += d.inviti?.[k] || 0;
+    for (const k of PUBBLICI) s.pubblici[k] += d.pubblici?.[k] || 0;
     for (const k of Object.keys(s.mai)) s.mai[k] += d.mai?.[k] || 0;
     s.visite += (d.visite || 0) + (d.invitate || 0);
     // solo la Sala sa quali visite sono arrivate a un tavolo; chi arriva con un invito non apre un tavolo, si siede

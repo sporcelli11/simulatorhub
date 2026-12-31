@@ -103,7 +103,7 @@ import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
 import { scelteTavolo, conRegolamento, nomeRegolamento } from './regole.js';
 import { ICON } from './icons.js';
-import { lobbyHTML, nomeHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
+import { lobbyHTML, nomeHTML, sieditiHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { adattaColonne } from './colonne.js';
 import { adattaFine, coriandoli, postiVincitori } from './festa.js';
@@ -112,7 +112,9 @@ import { segnaScorre } from './scorre.js';
 import { tvScreen } from './tv.js';
 import { applicaTovaglia } from './tovaglie.js';
 import { CAPITOLI_GUIDA } from './guida.js';
-import { apriMenuTavolo, apriFoglioVoce, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriTraguardo, apriFoglioTv, apriCollegaTv, invitaQuiHTML } from './menu-tavolo.js';
+import { apriMenuTavolo, apriFoglioVoce, aggiornaMenuTavolo, apriRegole, chiediConferma, confermato, chiudiConferma, chiudiFogli, scegliModo, chiediNome, apriCambiaGioco, chiudiPiano, apriInvita, chiediAnimale, apriReazioni, apriComputer, aggiornaFogli, testoInvito, apriPrese, aggiornaPrese, apriControlla, apriSegnala, apriTraguardo, apriFoglioTv, apriCollegaTv, invitaQuiHTML } from './menu-tavolo.js';
+import { creaAperti, mostraAperti, tavoliAperti, arrivoAperto, segnaAperto, nomeAlTavolo, novitaAperto } from './aperti.js';
+import { nomeDi } from './parole-tavolo.js';
 import { rispondi, annota, esito as esitoControlli } from './controlla.js';
 import { memo, ricordo, seated, forgetSeat, ricordaPosto, ricordaTavolo, dimenticaTavolo, ultimoTavolo, tavoliVivi, segnaChiusi, scordaChiusi, setConferma, suoni, setSuoni, setVoceQui, rivediAiuti, silenzioso, setSilenzioso } from './store.js';
 import { avvisoTurno, NASTRO } from './turno.js';
@@ -130,7 +132,7 @@ const UI = { briscola: briscolaUI, tombola: tombolaUI, cavadduzzu: cavadduzzuUI,
 // la guardia del tavolo (guardia.js): tocca a te vuol dire il nastro «Tocca a te» nella mano, come al tavolo (turno.js)
 installaInfo();
 const guardia = creaGuardia({
-  connetti: ({ code, onState, onLink }) => connectTable({ games: GAMES, code, role: 'p', name: savedName(), onError: () => {}, onLink,
+  connetti: ({ code, onState, onLink }) => connectTable({ games: GAMES, code, role: 'p', name: nomeAlTavolo(code), onError: () => {}, onLink,
     onState: (st) => { if (st.me) ricordaTavolo(code, st.table.game, Date.now(), comeResta(st)); onState(st); } }),
   tocca: (st) => /class="momento tocca/.test(UI[st.table.game]?.hand?.(st, null) || ''),
   silenzioso,
@@ -141,6 +143,8 @@ const ancoraQui = creaAncoraQui({ manda: (m) => (conn ? conn.send(m) : guardia.m
 addEventListener('pointerdown', () => { if (route().page === 'telefono' && shown?.me && !route().prova && !route().casa) ancoraQui.tocco(); }, { passive: true, capture: true });
 /** Le persone sul sito adesso, per la console (presenza.js): a un tavolo le conta il tavolo. */
 const presenza = creaPresenza({ accettata: () => !schermoTV() && document.documentElement.dataset.ricevitore !== '1' && presenzaAccettata(), alTavolo: () => { const r = route(); return r.page === 'tv' || r.page === 'abbina' || (r.page === 'telefono' && !r.prova && !r.casa) || !!guardia.codice(); } });
+/** I tavoli aperti a tutti (aperti.js): un elenco vivo sull'Inizio, in «Scegli il gioco» e sulla pagina di un gioco. */
+const aperti = creaAperti({ attivo: () => !schermoTV() && document.documentElement.dataset.ricevitore !== '1' && mostraAperti(route()), suCambio: () => { const r = route(); if (mostraAperti(r)) renderMenu(r); } });
 const app = document.getElementById('app');
 const CODE_RE = /^[A-HJ-NP-Z]{5}$/;
 // la stagione delle feste: le decorazioni (bordo, stellina, nastrino) e i giochi di Natale per primi (menu.js)
@@ -167,7 +171,7 @@ let scambio = null;         // il capotavola scambia le coppie (backlog 3): { pr
 let riprendo = null;        // questo telefono riprende un posto (backlog 11): { id } chiesto al capotavola, { codice: true }
 let chiesta = null;         // la richiesta di un posto che il capotavola sta guardando (backlog 11): «id:at»
 let collega = null;         // G26: il codice di una TV da abbinare appena questo telefono è capotavola ({ schermo, code, mandato })
-let soloRifiutato = '';     // G26: il tavolo è da soli e non fa sedere altri ('tavolo-solo'): le parole del server
+let rifiuto = null;         // il tavolo non fa sedere questo telefono: { titolo, testo, dove } (G26, da soli; tavoli aperti a tutti)
 // quando tocca a te (turno.js, backlog 25): vibrazione breve sul passaggio del turno e il titolo «Tocca a te · Desco»
 const turno = avvisoTurno({ silenzioso, suono: () => suona('turno', suoni) });
 // i gesti sulle carte (10, gesti.js): prima di ogni disegno, perché render() e mostra() li chiedono
@@ -350,6 +354,7 @@ async function openTable(extra, { schermo = false, abbina = true } = {}){
     intent = extra || null;
     memo.set(`desco.modo.${code}`, extra?.modo === 'tv' ? 'tv' : 'telefoni');
     memo.set(`desco.contro.${code}`, extra?.contro === 'computer' ? 'computer' : 'amici');
+    if (extra?.aperto) segnaAperto(code, 'mio');
     ricordaTavolo(code, extra?.game);
     go(`#/t/${code}`);
   } catch (e){
@@ -446,12 +451,16 @@ function follow(st){
     else if (it.game) conn.send({ t: 'gioco', game: it.game, ...opts });
     if (it.lega) conn.send({ t: 'lega', code: it.lega });   // «Gioca per la lega» (leghe.js)
     if (it.solo) for (let i = 1; i < it.solo.posti; i++) conn.send({ t: 'bot', level: it.solo.livello });
+    // «Con chi è su Desco»: il tavolo si apre a tutti e la partita comincia subito contro il computer; chi arriva subentra
+    if (it.aperto){ conn.send({ t: 'aperto', si: true }); conn.send({ t: 'via' }); }
   }
   // chi arriva tardi: quando la partita non è più in corso si ripresenta da solo (con il server di oggi entra nel
   // salotto; con quello nuovo anche a partita finita). Nella fase del primo stato il saluto l'ha già mandato net.js.
   const fase = `${st.table.phase}:${st.table.played}`;
   if (helloKey == null) helloKey = fase;
-  else if (!st.me && st.table.phase !== 'partita' && savedName() && !leaving && helloKey !== fase){ helloKey = fase; conn.hello(savedName()); }
+  else if (!st.me && st.table.phase !== 'partita' && nomeAlTavolo(r.code) && !leaving && !rifiuto && helloKey !== fase){ helloKey = fase; conn.hello(nomeAlTavolo(r.code), { ricorda: !arrivoAperto(r.code) }); }
+  const nuovoArrivo = r.page === 'telefono' && !r.prova && !r.casa ? novitaAperto(st, r.code) : '';
+  if (nuovoArrivo) avviso(nuovoArrivo);
   if (st.me && !r.prova){
     ricordaTavolo(r.code, st.table.game, Date.now(), comeResta(st));
     liberaAltri(r.code);
@@ -488,6 +497,7 @@ function collegaInAttesa(st){
 }
 /** I messaggi del tavolo che non sono stati né errori (net.js, onAltro): la TV abbinata. */
 function tvCollegata(m){
+  if (m.t === 'segnalato') return avviso('Grazie. Abbiamo ricevuto la segnalazione.');
   if (m.t !== 'tv-collegata') return;
   collega = null;
   avviso('TV collegata');
@@ -524,7 +534,7 @@ function tvInAttesa(schermo){
  *  a ogni ricollegamento, mandano quello e non rinominano il posto. Finita o interrotta la partita, la richiesta
  *  finisce con lei, senza avvisi. */
 function riprendiPosto(st){
-  if (st.me){ if (riprendo){ riprendo = null; conn?.nome(st.me.name); } return; }
+  if (st.me){ if (riprendo){ riprendo = null; if (!st.table.anonimo) conn?.nome(st.me.name); } return; }
   if (riprendo && st.table.phase !== 'partita'){ riprendo = null; return; }
   if (!riprendo?.id || st.posto?.id !== riprendo.id) return;
   if (st.posto.stato === 'si' && !riprendo.ciao){ riprendo.ciao = true; conn?.send({ t: 'ciao', name: '', key: guestKey() }); }
@@ -560,7 +570,7 @@ function enter(r){
   conn?.close(); conn = null; shown = null; coda.svuota(); sel = null; link = 'ok'; lastError = '';
   ancoraQui.togli(); tavoloChiuso = '';
   if (seduto) guardia.apri(seduto); else if (r.page !== 'menu') guardia.chiudi();
-  presenza.aggiorna();
+  presenza.aggiorna(); aperti.aggiorna();
   applicaTovaglia(null);
   helloKey = null; lastPhase = null; scambio = null; riprendo = null; chiesta = null;
   turno.azzera();
@@ -569,7 +579,7 @@ function enter(r){
   chiudiFogli();
   chiudiIntro();
   azzeraScene(); azzeraVoce();
-  soloRifiutato = '';
+  rifiuto = null;
   if (collega && (r.page !== 'telefono' || r.code !== collega.code)) collega = null;
   // la TV inquadrata prima di aprire un tavolo (collegaHTML): il primo tavolo in cui questo telefono è capotavola
   if (!collega && r.page === 'telefono' && r.code && !r.prova && !r.casa){ const t = tvInAttesa(); if (t) collega = { schermo: t.schermo, code: r.code, mandato: false, attesa: true }; }
@@ -612,18 +622,21 @@ function enter(r){
   }
   conn = (r.casa ? connectCasa : connectTable)({
     games: GAMES,
-    code: r.code, role: r.page === 'tv' ? 'tv' : 'p', name: r.page === 'tv' ? '' : savedName(),
+    code: r.code, role: r.page === 'tv' ? 'tv' : 'p', name: r.page === 'tv' ? '' : nomeAlTavolo(r.code), elenco: r.page === 'telefono' && arrivoAperto(r.code) === 'elenco',
     // arriva da un link o da un QR: non l'ha aperto questa pagina, qui non si è mai seduto, e non è una prova
-    arrivo: r.page === 'telefono' && !seated(r.code) && !memo.get(`desco.contro.${r.code}`) && !eProva(),
+    arrivo: r.page === 'telefono' && !seated(r.code) && !arrivoAperto(r.code) && !memo.get(`desco.contro.${r.code}`) && !eProva(),
     onState: follow,
     onAltro: tvCollegata,
     onError: (e) => {
       // il tavolo si è chiuso (nessuno giocava più, o dalla console): la pagina dice perché, senza aspettare il 404
       if (e.code === 'chiuso'){ conn?.close(); return tavoloFinito(r.code, e.msg); }
+      // il tavolo aperto a tutti (aperti.js): chi è stato tolto non rientra; dall'elenco il posto può essere già di un altro
+      if (e.code === 'fuori') return nonCiSiSiede(r.code, 'Non sei più a questo tavolo', e.msg);
+      if (!shown?.me && arrivoAperto(r.code) === 'elenco' && ['privato', 'pieno', 'iniziata'].includes(e.code)) return nonCiSiSiede(r.code, 'Il posto non è più libero', e.code === 'privato' ? e.msg : 'Un’altra persona si è seduta prima di te. Puoi scegliere un altro tavolo.');
       // chi arriva tardi riceve «la partita è già iniziata»: la pagina lo dice già, niente avviso
       if (e.code === 'iniziata' && !shown?.me) return;
       // G26: un tavolo da soli non fa sedere nessun altro: una pagina che lo dice (renderPhone)
-      if (e.code === 'tavolo-solo' && !shown?.me){ soloRifiutato = e.msg || 'A questo tavolo si gioca da soli contro il computer.'; return render(); }
+      if (e.code === 'tavolo-solo' && !shown?.me){ rifiuto = { titolo: 'Tavolo da soli', testo: e.msg || 'A questo tavolo si gioca da soli contro il computer.' }; return render(); }
       // G26: la TV non si è abbinata (abbina.js): le parole del server per gli errori dell'abbinamento
       if (CODICI_COLLEGA.has(e.code)){ collega = null; return mostraErrore(testoErroreCollega(e)); }
       // il nome ricordato non basta (tavolo pieno, nome vuoto): si mostra il modulo del nome con l'errore
@@ -638,6 +651,14 @@ function enter(r){
     onLink: (s) => { link = s; if (s === 'assente') return tavoloFinito(r.code, shown || seated(r.code) ? CHIUSO_SENZA_NESSUNO : ''); render(); },
   });
   if (r.page === 'telefono'){ prepareCast(r.code); if (!r.casa) contoPronto(); }   // chi è entrato: la conferma prima di chiudere la pagina
+  render();
+}
+/** Questo telefono non può sedersi a un tavolo aperto a tutti: una pagina che dice perché, e il tavolo si dimentica. */
+function nonCiSiSiede(code, titolo, testo){
+  conn?.close(); conn = null; link = 'ok';
+  rifiuto = { titolo, testo, via: true };
+  forgetSeat(code); dimenticaTavolo(code); segnaAperto(code, null);
+  turno.azzera(); ancoraQui.togli(); chiudiFogli();
   render();
 }
 /** Il tavolo non c'è più. perche: la frase da leggere; vuota se questo telefono non ci si era mai seduto (codice sbagliato). */
@@ -670,7 +691,7 @@ function disegna(){
   if (r.page === 'menu') return;
   if (r.page === 'abbina') return paint('abbina', abbinaHTML());
   if (link === 'assente') return paint('assente', goneHTML(r.code, { tv: r.page === 'tv', chiuso: tavoloChiuso }));
-  if (!shown) return paint('attesa', `<div class="centro su-tavolo">${linkBar()}<p class="marchio">Desco</p><p>Collegamento…</p></div>`);
+  if (!shown && !rifiuto) return paint('attesa', `<div class="centro su-tavolo">${linkBar()}<p class="marchio">Desco</p><p>Collegamento…</p></div>`);
   if (r.page === 'tv'){
     const { key, html, moving } = tvScreen(r, shown, UI[shown.table.game], { bars: linkBar(), esito: esitoLegaHTML(shown, { tv: true }) });
     return paint(key, html, moving);
@@ -680,22 +701,25 @@ function disegna(){
 
 // ---------- telefono ----------
 function renderPhone(r, st){
-  const g = gameInfo(st.table.game), ui = UI[st.table.game];
-  const bars = linkBar() + errBar();
-  if (!st.me && soloRifiutato){
-    return paint('fermo:solo', `<div class="salotto pagina-attesa"><div class="centro-modulo"><h1 class="titolo-schermo">Tavolo da soli</h1>
-      <p class="nota">${soloRifiutato.replace(/[<>&]/g, '')}</p>
+  if (rifiuto && (rifiuto.via || !st?.me)){
+    return paint('fermo:solo', `<div class="salotto pagina-attesa"><div class="centro-modulo"><h1 class="titolo-schermo">${rifiuto.titolo}</h1>
+      <p class="nota">${rifiuto.testo.replace(/[<>&]/g, '')}</p>
       <a class="bt" href="#/">${ICON.indietro}<span>Torna all’inizio</span></a></div></div>`);
   }
+  const g = gameInfo(st.table.game), ui = UI[st.table.game];
+  const bars = linkBar() + errBar();
+  // al tavolo aperto a tutti il nome è quello dell'animale: non si chiede e quello scritto sul telefono non si mostra
+  const ilNome = st.table.anonimo ? nomeDi(savedAnimale()) : nomeAlTavolo(r.code);
   if (!st.me){
     // chi arriva a partita iniziata (00 §5.3, P4): testo onesto, regole e ritorno all'inizio; si siede da solo dopo
     // «Eri seduto qui?» (backlog 11): con un posto da riprendere la pagina segue il tavolo (il modulo del nome resta)
     if (st.table.phase !== 'salotto'){
       const attesa = st.posto?.stato === 'attesa';
-      return paint(savedName() || attesa || postiDaRiprendere(st).length ? 'iniziata' : 'fermo:iniziata', iniziataHTML(r, st, g, { bars, nome: savedName(), attesa }));
+      return paint(ilNome || attesa || postiDaRiprendere(st).length ? 'iniziata' : 'fermo:iniziata', iniziataHTML(r, st, g, { bars, nome: ilNome, attesa }));
     }
     // con il nome ricordato ci si siede da soli (il saluto parte con il collegamento): niente modulo che lampeggia (S16)
-    if (savedName() && !nomeRifiutato) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Stai entrando al tavolo ${codiceInFrase(r.code)} come <b>${savedName().replace(/[<>&]/g, '')}</b>…</p></div>`);
+    if (nomeAlTavolo(r.code) && !nomeRifiutato) return paint('attesa', `<div class="centro su-tavolo"><p class="marchio">Desco</p><p>Stai entrando al tavolo ${codiceInFrase(r.code)} come <b>${ilNome.replace(/[<>&]/g, '')}</b>…</p></div>`);
+    if (st.table.anonimo) return paint('siediti', sieditiHTML(r, st, g, { bars, animale: savedAnimale(), colore: savedColore() }));
     return paint('fermo:nome', nomeHTML(r, st, intent ? gameInfo(intent.game) : g, { bars, apre: !!intent, error: lastError, animale: savedAnimale(), colore: savedColore() }));
   }
   // arrivato a partita finita (server nuovo): è al tavolo ma senza posto fino alla prossima partita
@@ -719,8 +743,19 @@ function apriContro(id, contro){
   const g = gameInfo(id);
   // un gioco da soli (catalogo: solo): un posto, niente codice né inviti, come contro il computer (va anche senza rete)
   if (g?.solo) return openTable({ game: id, contro: 'computer', solo: { posti: 1, livello: 'normale' } });
+  // «Con chi è su Desco»: se c'è già un tavolo aperto di quel gioco ci si siede lì, altrimenti se ne apre uno
+  if (contro === 'aperto' && g?.computer){
+    const [gia] = tavoliAperti(id);
+    return gia ? siediAperto(gia.codice) : openTable({ game: id, contro: 'amici', aperto: true, solo: { posti: g.computer.posti, livello: livelloComputer(id) } });
+  }
   if (contro === 'computer' && g?.computer) return openTable({ game: id, contro, solo: { posti: g.computer.posti, livello: livelloComputer(id) } });
   return openTable({ game: id, contro: 'amici' });
+}
+/** Un tocco su un tavolo aperto a tutti: ci si siede subito, con il proprio animale e senza scrivere niente. */
+function siediAperto(code){
+  if (!CODE_RE.test(code)) return;
+  segnaAperto(code, 'elenco');
+  go(`#/t/${code}`);
 }
 /** «Fai un giro di prova» nel foglio delle regole: sul telefono e sul computer in un'altra scheda (chi è seduto non
  *  lascia il tavolo); sulla TV e dentro un giro di prova non c'è. */
@@ -763,7 +798,7 @@ function lascia(dove = '#/', { conferma = false, messaggio = 'esci' } = {}){
   const code = route().code;
   leaving = code; leavingTo = dove; leavingModo = memo.get(`desco.modo.${code}`); leavingContro = memo.get(`desco.contro.${code}`);
   conn?.send({ t: messaggio });
-  forgetSeat(code); dimenticaTavolo(code); memo.set(`desco.modo.${code}`, null); memo.set(`desco.contro.${code}`, null);
+  forgetSeat(code); dimenticaTavolo(code); memo.set(`desco.modo.${code}`, null); memo.set(`desco.contro.${code}`, null); segnaAperto(code, null);
   clearTimeout(leavingTimer);
   leavingTimer = setTimeout(() => { if (leaving === code) conferma ? restaSeduto(NON_RISPONDE) : esciDavvero(); }, conferma ? 4000 : 1500);
 }
@@ -859,7 +894,7 @@ function chiudiVuoto(code){
  *  come url, WhatsApp e gli altri lo mettevano due volte (segnalato dall'utente il 07/12). */
 async function condividi(code){
   const g = gameInfo(shown?.table.game), url = joinUrl(code);
-  const text = testoInvito(code, url, g?.name, shown?.me?.name || savedName());
+  const text = testoInvito(code, url, g?.name, shown?.table.anonimo ? savedName() : shown?.me?.name || savedName());
   try { if (navigator.share){ await navigator.share({ title: 'Desco', text }); return; } } catch (e){ if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); lastError = ''; avviso('Link copiato'); } catch { avviso(`Scrivi il codice ${code} su ${hostSito()}.`); }
 }
@@ -972,7 +1007,7 @@ document.addEventListener('click', (e) => {
   // sfida del giorno (G14): un tavolo da soli contro il computer; il tavolo mette gioco, regole e computer del giorno
   if (act === 'sfida-gioca') return openTable({ game: a.dataset.gioco, contro: 'computer', sfida: true });
   // dal menu «⋯» si chiude il menu prima di fare (tranne le scelte che restano lì)
-  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni' && act !== 'voce-qui' && act !== 'tovaglia') chiudiPiano(document.getElementById('menu-tavolo'));
+  if (a.closest('#menu-tavolo') && act !== 'conferma' && act !== 'silenzioso' && act !== 'suoni' && act !== 'voce-qui' && act !== 'tovaglia' && act !== 'aperto') chiudiPiano(document.getElementById('menu-tavolo'));
   if (a.closest('#foglio-tv')) chiudiPiano(document.getElementById('foglio-tv'));
   switch (act){
     case 'filtro': return filtraCatalogo(a);
@@ -980,12 +1015,24 @@ document.addEventListener('click', (e) => {
     case 'scegli-modo': return gameInfo(id)?.solo ? apriContro(id, 'computer') : scegliModo(id, { scheda: r.view === 'gioco' });
     case 'modo-gioco': {
       // dal foglio «Con gli amici» o «Contro il computer»: si ricorda la scelta per questo gioco e si apre il tavolo
-      const m = a.dataset.modo === 'computer' ? 'computer' : 'amici';
+      const m = ['computer', 'aperto'].includes(a.dataset.modo) ? a.dataset.modo : 'amici';
       chiudiPiano(document.getElementById('foglio-modi'));
       ricordaModo(id, m);
       return apriContro(id, m);
     }
-    case 'cambia-nome': return chiediNome(shown?.me?.name || savedName(), { animale: savedAnimale(), colore: mioColore() });   // il nome al tavolo («Nonna 2»)
+    case 'siediti-aperto': return siediAperto(id);
+    case 'siediti-animale': return siediti(nomeDi(savedAnimale()), { ricorda: false });
+    // «Chi può entrare» (aperti.js): lo decide il capotavola, nel salotto o dal menu «⋯» anche in partita
+    case 'aperto': if (conn && shown?.me?.capo) conn.send({ t: 'aperto', si: a.dataset.val === 'si' }); return;
+    case 'togli': {
+      const m = shown?.table.members.find((x) => x.id === id);
+      return m && chiediConferma({ titolo: `Vuoi togliere ${m.name} dal tavolo?`, testo: 'Non potrà più rientrare a questo tavolo. Se la partita è in corso, il computer giocherà al suo posto.', si: 'Togli', no: 'Annulla', onSi: () => conn?.send({ t: 'togli', id }) });
+    }
+    case 'segnala': return apriSegnala(shown?.table.members.find((x) => x.id === id));
+    case 'segnala-motivo': chiudiPiano(a.closest('dialog')); return void conn?.send({ t: 'segnala', id, motivo: a.dataset.val });
+    case 'cambia-nome':
+      if (shown?.table.anonimo) return chiediAnimale({ animale: savedAnimale(), colore: mioColore() });   // al tavolo aperto a tutti si cambia l'animale, non il nome
+      return chiediNome(shown?.me?.name || savedName(), { animale: savedAnimale(), colore: mioColore() });   // il nome al tavolo («Nonna 2»)
     case 'reazioni': return apriReazioni();
     case 'reazione': if (conn) conn.send({ t: 'reazione', r: a.dataset.r }); if (!a.closest('dialog')) a.disabled = true; return chiudiPiano(a.closest('dialog'));
     case 'reazioni-si': if (conn && shown?.me?.capo) conn.send({ t: 'reazioni', si: a.dataset.val === 'si' }); return;
@@ -994,7 +1041,7 @@ document.addEventListener('click', (e) => {
       // G14: un tocco salva; al tavolo il saluto lo dice subito a tutti (il colore solo se nessun altro ce l'ha)
       if (act === 'animale') saveAnimale(a.dataset.id); else saveColore(a.dataset.val);
       segnaScelta(a.closest('.scelta-giocatore'), { animale: savedAnimale(), colore: savedColore() });
-      if (conn && shown?.me) conn.hello(shown.me.name);
+      if (conn && shown?.me) conn.hello(shown.me.name, { ricorda: !shown.table.anonimo });
       return;
     }
     case 'nome-pronto': return siediti(a.dataset.nome);   // un tocco e ti siedi con quel nome (backlog #15)
@@ -1133,10 +1180,10 @@ function toccaCoppia(id){
 /** Ci si siede con un nome (il modulo del nome o un nome pronto, backlog #15): il saluto al tavolo con il nome. */
 /** Il colore da segnare nel foglio «Chi sei al tavolo»: quello che il tavolo mi ha dato, se sono seduto (G14). */
 const mioColore = () => shown?.table?.members?.find((m) => m.id === shown?.me?.id)?.colore || savedColore();
-function siediti(name){
+function siediti(name, o){
   if (!conn) return;
   screenKey = ''; helloKey = shown ? `${shown.table.phase}:${shown.table.played}` : helloKey;
-  conn.hello(name);
+  conn.hello(name, o);
   if (shown && !shown.me && shown.table.phase !== 'salotto') render();
 }
 /** Filtri del catalogo (scelta D2): un tocco mostra solo i giochi che vanno («In due», «In tanti», «Veloci») o solo il Natale;

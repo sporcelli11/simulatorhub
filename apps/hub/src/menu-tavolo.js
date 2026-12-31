@@ -30,11 +30,12 @@ import { haVoce } from '../../../games/voce-racconto.js';
 import { puoVibrare } from './turno.js';
 import { contoPronto } from './conto.js';
 import { locandina } from './locandine.js';
-import { MODI, LIVELLI, cartaGioco, modoDelGioco, notaAccount } from './menu.js';
+import { modiDi, LIVELLI, cartaGioco, modoDelGioco, notaAccount } from './menu.js';
 import { GAMES } from '../../../games/index.js';
-import { qrSvg, mancano, sezioneHTML } from './salotto.js';
+import { qrSvg, mancano, sezioneHTML, NOTA_APERTO } from './salotto.js';
+import { siApre, tavoliAperti, MOTIVI_SEGNALA } from './aperti.js';
 import { strisciaTV } from './partita.js';
-import { dato, datiHTML, giocatori, durata, codice, soloVoce } from './dati.js';
+import { persona, coloreMembro, dato, datiHTML, giocatori, durata, codice, soloVoce } from './dati.js';
 import { joinUrl } from './cast.js';
 import { hostSito } from './indirizzo.js';
 import { castSupported } from './cast.js';
@@ -64,7 +65,7 @@ const chiudiX = `<form method="dialog" class="foglio-chiudi"><button class="btn 
 
 /** Chiude tutti i fogli del tavolo (cambio di pagina). */
 export function chiudiFogli(){
-  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-collega', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo', 'foglio-voce']){ const d = document.getElementById(id); if (d?.open) d.close(); }
+  for (const id of ['menu-tavolo', 'foglio-tv', 'foglio-collega', 'foglio-regole', 'conferma', 'foglio-nome', 'foglio-modi', 'foglio-giochi', 'foglio-invita', 'foglio-computer', 'foglio-lega', 'foglio-prese', 'foglio-controlla', 'foglio-traguardo', 'foglio-voce', 'foglio-segnala', 'foglio-animale']){ const d = document.getElementById(id); if (d?.open) d.close(); }
 }
 export const aperto = (id) => !!document.getElementById(id)?.open;
 
@@ -154,6 +155,8 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
     st?.me && st.table.reazioni !== false && st.table.phase === 'salotto' && st.table.members.filter((m) => !m.bot).length > 1 ? voce('reazioni', 'reazione', 'Invia una reazione') : '',
     capo ? interruttore({ act: 'reazioni-si', acceso: st.table.reazioni !== false, val: st.table.reazioni !== false ? 'no' : 'si', icona: ICON.reazione, nome: 'Reazioni sulla TV', classe: 'voce-reazioni' }) : '',
     capo && haVoce(st.table.game) ? voce('foglio-voce', 'suono', passoDelGioco(st.table.game) ? 'Voce e ritmo' : 'Voce') : '',
+    // «Chi può entrare» anche a partita cominciata (nel salotto c'è la sua sezione)
+    capo && st.table.phase !== 'salotto' && (st.table.siApre || st.table.aperto) ? interruttore({ act: 'aperto', acceso: !!st.table.aperto, val: st.table.aperto ? 'no' : 'si', icona: ICON.mondo, nome: 'Aperto a tutti', info: NOTA_APERTO, classe: 'voce-aperto' }) : '',
     capo ? tovagliaHTML(st.table.tovaglia, oggi) : '',
     partita && st?.me?.codice ? codicePostoHTML(st.me.codice) : '',
     st?.table.impronta && st.table.phase !== 'salotto' ? improntaHTML(st.table.impronta) : '',
@@ -173,10 +176,26 @@ export function menuTavoloHTML({ code, st, modo, vibra = puoVibrare(), oggi = ne
   return `<header class="foglio-testa"><h2 id="menu-tavolo-titolo" class="titolo-tavolo">${titolo}${dato(codice(code))}</h2>${chiudiX}</header>
     <div class="voci">
       ${sezioneHTML('mt-tavolo', 'Il tavolo', tavolo)}
+      ${personeHTML(st)}
       ${sezioneHTML('mt-telefono', 'Questo telefono', telefono)}
       ${!st?.me ? '' : partita && st.me.seat != null ? `<div class="voce-con-i">${voce('inizio', 'indietro', 'Vai all’inizio')}${puntoInfo('Il posto resta tuo. Ti avvisiamo quando tocca a te.', { di: 'Vai all’inizio' })}</div>${voce('lascia-partita', 'esci', 'Lascia la partita')}` : voce('esci', 'esci', 'Lascia il tavolo')}
     </div>`;
 }
+/** Le altre persone a un tavolo aperto a tutti: chiunque può segnalare, il capotavola può togliere. '' altrove. */
+export function personeHTML(st){
+  if (!st?.me || !st.table.anonimo) return '';
+  const altri = st.table.members.map((m, i) => ({ m, i })).filter(({ m }) => !m.bot && m.id !== st.me.id);
+  if (!altri.length) return '';
+  const bt = (act, m, testo, voceIntera) => `<button type="button" class="btn testo" data-act="${act}" data-id="${m.id}" aria-label="${esc(voceIntera)}">${testo}</button>`;
+  return sezioneHTML('mt-persone', 'Persone al tavolo', altri.map(({ m, i }) => `<div class="riga-persona">${persona({ nome: m.name, colore: coloreMembro(m, i), animale: m.animale })}<span class="riga-persona-azioni">${st.me.capo ? bt('togli', m, 'Togli', `Togli ${m.name}`) : ''}${bt('segnala', m, 'Segnala', `Segnala ${m.name}`)}</span></div>`).join(''));
+}
+/** «Segnala»: solo motivi pronti, niente da scrivere (services/table/src/table.js, «segnala»). */
+export function segnalaHTML(m){
+  return `${chiudiX}<h2 id="foglio-segnala-titolo">Perché vuoi segnalare ${esc(m.name)}?</h2>
+    <div class="voci">${MOTIVI_SEGNALA.map(([k, testo]) => `<button type="button" class="voce" data-act="segnala-motivo" data-id="${m.id}" data-val="${k}"><span>${testo}</span></button>`).join('')}</div>
+    <p class="nota">Chi viene segnalato da due persone deve lasciare il tavolo.</p>`;
+}
+export function apriSegnala(m){ if (!m || m.bot) return; const d = finestra('foglio-segnala', 'foglio-segnala'); d.innerHTML = segnalaHTML(m); apri(d); }
 export function apriMenuTavolo(ctx){ const d = finestra('menu-tavolo', 'menu-tavolo'); d.innerHTML = menuTavoloHTML(ctx); apri(d); }
 /** Ridisegna il menu se è aperto (cambio di mazzo, di conferma, della TV). */
 export function aggiornaMenuTavolo(ctx){ const d = document.getElementById('menu-tavolo'); if (d?.open){ const det = d.querySelector('details')?.open; d.innerHTML = menuTavoloHTML(ctx); if (det) d.querySelector('details').open = true; } }
@@ -202,7 +221,7 @@ export function apriTraguardo(html){ if (!html) return; const d = finestra('fogl
 // ordine delle schermate (09/12, redesign/15): «Le vostre regole» è una sezione con il titolo (si sceglie); sotto, il
 // testo delle regole (si legge), con i suoi titoli alla stessa misura
 const scelteHTML = (st) => sezioneHTML('regole-scelte', 'Le vostre regole',
-  `${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${passoDelGioco(st.table.game) ? '' : ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? `${tempoHTML(st.table.tempo || 0)}${sostitutoHTML(!!st.table.sostituto)}` : ''}`, { classe: 'regole-scelte' });
+  `${opzioniHTML(GAMES[st.table.game].rules, st.table.options, { seats: st.table.members.length })}${passoDelGioco(st.table.game) ? '' : ritmoHTML(st.table.ritmo)}${GAMES[st.table.game]?.bot ? `${tempoHTML(st.table.tempo || 0, { aperto: !!st.table.aperto })}${sostitutoHTML(!!st.table.sostituto)}` : ''}`, { classe: 'regole-scelte' });
 /** Il foglio delle regole del gioco id; opzioni: le varianti in uso al tavolo (null fuori dal tavolo). st: il tavolo,
  *  se a guardarlo è il capotavola nel salotto (con le scelte in cima). prova: «Fai un giro di prova» nel foglio
  *  ('nuova': in un'altra scheda, così chi è seduto non lascia il tavolo; false: niente, sulla TV). */
@@ -277,6 +296,9 @@ export function chiediAnimale({ animale, colore = 0 }){
 
 // ---------- contro chi (studio «Dove e contro chi», proposta 1) ----------
 const CON_ACCOUNT = 'Potete giocare nella stessa stanza o a distanza. Per aprire il tavolo serve un account.';
+const APERTO_CON_ACCOUNT = 'Per aprire il tavolo serve un account.';
+/** «Con chi è su Desco»: se un tavolo c'è già lo si dice, così si sa che ci si siede con una persona. */
+const notaAperto = (id, m) => (tavoliAperti(id).length ? 'Adesso c’è un tavolo con un posto libero' : notaAccount() ? `${m.nota}. ${APERTO_CON_ACCOUNT}` : m.nota);
 /** Dopo il gioco una domanda sola: «Con gli amici» (qui o lontani) o «Contro il computer». Dove si vede il tavolo e
  *  gli inviti si scelgono poi nel tavolo, uguale nei due casi. La scelta dell'ultima volta per questo gioco è segnata
  *  «Ultima volta». Contro il computer spento, con il motivo, solo nei giochi senza computer (Mercante in fiera).
@@ -291,13 +313,13 @@ export function scegliModo(id, { scheda = false } = {}){
     const no = m.id === 'computer' && !g.computer;
     const segno = !no && m.id === ultimo ? '<em class="modo-segno">Ultima volta</em>' : '';
     // chi è fuori dall'account lo sa prima di toccare (G26): prima lo scopriva dopo, ed era il punto in cui si andava via
-    const nota = no ? `Almeno ${minimo} persone` : m.id === 'amici' && notaAccount() ? CON_ACCOUNT : m.nota;
+    const nota = no ? `Almeno ${minimo} persone` : m.id === 'amici' && notaAccount() ? CON_ACCOUNT : m.id === 'aperto' ? notaAperto(id, m) : m.nota;
     return `<button type="button" class="modo-scelta${m.id === ultimo ? ' segnato' : ''}" data-act="modo-gioco" data-modo="${m.id}" data-id="${g.id}"${no ? ' disabled' : ''}>
       <span class="modo-tondo" data-modo="${m.id}">${ICON[m.icon]}</span><span class="modo-testo"><b>${m.nome}</b>${nota ? `<small>${nota}</small>` : ''}</span>${segno}</button>`;
   };
   d.innerHTML = `${chiudiX}<span class="foglio-scena" data-gioco="${g.id}" aria-hidden="true">${locandina(g.id)}</span><h2 id="foglio-modi-titolo"><span>${esc(g.name)}</span></h2>
     ${scheda ? '' : `<p class="modi-frase">${esc(g.breve || g.tagline)}</p>`}
-    <div class="modi-scelta">${MODI.map(scelta).join('')}</div>
+    <div class="modi-scelta">${modiDi(id).map(scelta).join('')}</div>
     ${scheda ? '' : `<p class="modi-piede"><a class="link" href="#/gioco/${g.id}" data-nav>${ICON.regole}Come si gioca</a></p>`}`;
   apri(d);
   // chi arriva da un link (/cucu) può toccare «Gioca» prima che si sappia chi è entrato: la nota arriva appena si sa
@@ -323,7 +345,7 @@ const notaRiga = (a) => (a.bot ? `<span class="gioco-riga-nota">${ICON.bot}<span
 export function cambiaGiocoHTML({ st, oggi = new Date() }){
   const p = st.table.members.filter((m) => !m.bot).length;
   const scaffali = scaffaliOra(oggi);
-  const lista = giocabili().filter((x) => x.id !== st.table.game)
+  const lista = giocabili().filter((x) => x.id !== st.table.game && (!st.table.anonimo || siApre(x.id)))
     .sort((a, b) => scaffali.indexOf(a.categoria) - scaffali.indexOf(b.categoria))
     .map((x) => ({ x, a: adatto(x.id, p) }));
   // la scena del gioco in piccolo, il nome e le persone e i minuti come nel catalogo (solo per l'occhio: il nome del pulsante è

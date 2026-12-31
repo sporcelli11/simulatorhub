@@ -51,6 +51,5 @@ export function nonSiApre(t){
 export function riassuntoAperto(t, games){
   if (!t.aperto && !t.apertoPrima) return null;
   const c = t.aperto || t.apertoPrima;
-  return { ora: !!t.aperto, liberi: postiLiberi(t, games), entrati: c.entrati || 0, subentri: c.subentri || 0, tolti: c.tolti || 0, segnalati: c.segnalati || 0,
-    lingua: t.members.find((m) => m.id === t.capo && !m.bot)?.lingua || t.members.find((m) => !m.bot)?.lingua || 'it' };
+  return { ora: !!t.aperto, liberi: postiLiberi(t, games), entrati: c.entrati || 0, subentri: c.subentri || 0, tolti: c.tolti || 0, segnalati: c.segnalati || 0 };
 }

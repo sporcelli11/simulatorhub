@@ -21,6 +21,8 @@ import { testoVisibile } from './frasi.js';
 import { miaPedina } from './giocatore.js';
 import { onAir } from './cast.js';
 import { tavoloSolo } from './net.js';
+import { siApre } from '../../../services/table/src/aperti.js';
+import { puntoInfo } from './info.js';
 
 export function qrSvg(text){
   const q = qrcode(0, 'M'); q.addData(text); q.make();
@@ -151,7 +153,7 @@ export function elencoPosti(st, { posti, code = '', contro = 'amici', livello = 
     const ruolo = m.capo ? `<small class="posto-ruolo">${ICON.corona}<span>Capotavola</span></small>` : '';
     const segno = m.bot ? (capoVede ? `<button class="chip chip-livello" type="button" data-act="foglio-computer" data-id="${m.id}" aria-label="${lv}: livello di ${esc(m.name)}, computer. Cambia">${ICON.bot}<span>${lv}</span></button>` : segnoPersona('bot', 'computer', {}))
       : via ? segnoPersona('assente', 'scollegato', {}) : m.capo || !m.pronto ? '' : stato('pronto');
-    const azione = io ? '<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button>' : '';
+    const azione = io ? `<button class="btn testo" type="button" data-act="cambia-nome" aria-label="${st.table.anonimo ? 'Cambia il tuo animale' : 'Cambia il tuo nome'}">Cambia</button>` : '';
     return `<li class="posto-riga${io ? ' io' : ''}${via ? ' via' : ''}" data-k="m${m.id}"><span class="${tondoCl}"${iniziale} aria-hidden="true">${dentro}</span>
       <span class="posto-testo"><b class="posto-nome">${esc(m.name)}${io ? ' <span class="solo-voce">(tu)</span>' : ''}</b>${ruolo}</span>${segno}${azione}</li>`;
   };
@@ -174,6 +176,16 @@ export function doveHTML({ tv = false, tvOk = false } = {}){
       <button type="button" class="pillola" role="radio" aria-checked="${!su}" data-act="dove" data-val="telefono"><span class="ico-telefono" aria-hidden="true">${ICON.telefono}</span><span class="ico-computer" aria-hidden="true">${ICON.computer}</span><span class="nome-telefono">Questo telefono</span><span class="nome-computer">Questo computer</span></button>
       <button type="button" class="pillola${attesa ? ' da-collegare' : ''}" role="radio" aria-checked="${su}" data-act="dove" data-val="tv">${ICON.tv}<span>${tvOk ? 'TV collegata' : 'Collega la TV'}</span>${attesa ? soloVoce(': non collegata, tocca per collegarla') : ''}</button></div>`, { classe: 'dove-tavolo' });
 }
+/** «Chi può entrare» (aperti.js; docs/gaming-hub/stanze-pubbliche.md): solo chi è invitato, che è sempre la scelta di
+ *  partenza, o anche chi è su Desco. Solo per il capotavola, e solo nei giochi che si possono aprire a tutti. */
+export function chiEntraHTML(st){
+  const si = !!st.table.aperto;
+  if (!st.me?.capo || !(si || st.table.siApre)) return '';
+  const pill = (v, nome) => `<button type="button" class="pillola" role="radio" aria-checked="${si === v}" data-act="aperto" data-val="${v ? 'si' : 'no'}"><span>${nome}</span></button>`;
+  return sezioneHTML('chi-entra', 'Chi può entrare', `<div class="pillole" role="radiogroup" aria-labelledby="sz-chi-entra">${pill(false, 'Solo chi inviti')}${pill(true, 'Tutti')}</div>`,
+    { nota: puntoInfo(NOTA_APERTO, { di: 'Chi può entrare' }), classe: 'dove-tavolo chi-entra' });
+}
+export const NOTA_APERTO = 'Con «Tutti» chi è su Desco vede questo tavolo e può sedersi. Ognuno si chiama come il suo animale e per ogni mossa c’è un tempo.';
 /** Le due coppie viste da chi guarda (backlog 3): «Noi» è la coppia di chi guarda (se non è in una coppia, la prima),
  *  «Loro» l'altra. coppie: st.table.coppie del tavolo (table.js, coppieOf). → { noi: [id, id], loro: [id, id] } */
 export function latiCoppie(st, coppie){
@@ -217,7 +229,7 @@ export function giochiPerVoi(st, { max = 3, parole = Infinity } = {}){
   for (const g of giocabili()){
     if (out.length >= max) break;
     // un gioco da soli non si propone a un tavolo: chi lo vuole lo sceglie
-    if (g.solo || g.id === st.table.game || !GAMES[g.id] || !seatsAllowed(GAMES[g.id].rules, GAMES[g.id].bot ? ms.length : persone)) continue;
+    if (g.solo || g.id === st.table.game || (st.table.anonimo && !siApre(g.id)) || !GAMES[g.id] || !seatsAllowed(GAMES[g.id].rules, GAMES[g.id].bot ? ms.length : persone)) continue;
     const w = contaParole(g.name);
     if (w > parole) continue;
     out.push(g); parole -= w;
@@ -331,6 +343,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro: controChie
   const corpo = (proposte) => `${testa(r, g, true, { codice })}
     <div class="colonna-tavolo">${giocatori(nota, proposte)}${contro === 'computer' ? '' : invito}</div>
     ${regole}
+    ${contro === 'computer' ? '' : chiEntraHTML(st)}
     ${dove}
     <div class="azione-schermo"><button class="bt rosso via-bt" type="button" data-act="via" ${ok ? '' : 'disabled'} ${ok || !manca ? '' : 'aria-describedby="via-perche"'}>${ICON.gioca}<span>Via!</span></button></div>
   `;
@@ -371,9 +384,22 @@ export function nomeHTML(r, st, g, { bars = '', apre = false, error = '', animal
       <p class="errore" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</p></form></div>`;
 }
 
+/** Chi entra con il link a un tavolo aperto a tutti: niente nome da scrivere, ci si siede con il proprio animale. */
+export function sieditiHTML(r, st, g, { bars = '', animale, colore = 0 } = {}){
+  const indietro = `<header class="salotto-testa"><a class="tondo tondo-barra" href="#/" aria-label="Torna all’inizio"><span class="tondo-ico">${ICON.indietro}</span></a></header>`;
+  return `<div class="salotto pagina-nome">${bars}
+    ${g ? insegna(g, indietro, { h: 'p' }) : indietro}
+    <div class="centro-modulo modulo-nome con-tavolo">
+      <h1 class="titolo-schermo">Siediti al tavolo</h1>
+      ${sezioneHTML('nome-tavolo', 'Al tavolo', anteprimaTavolo(st, g))}
+      ${sezioneHTML('nome-chi', 'Chi sei', `<p class="riga-animale">${miaPedina({ animale, colore })}<button class="btn testo" type="button" data-act="scegli-animale">Cambia animale</button></p>
+      <p class="nota">A questo tavolo ognuno si chiama come il suo animale.</p>`)}
+      <div class="azione-schermo"><button class="bt" type="button" data-act="siediti-animale">${ICON.entra}<span>Siediti</span></button></div></div></div>`;
+}
+
 /** I posti che un telefono nuovo può riprendere (backlog 11): delle persone sedute alla partita in corso e scollegate,
  *  con il colore d'arrivo. st: la vista di chi non è al tavolo (come la TV). → [{ id, nome, colore }] */
-export const postiDaRiprendere = (st) => (st.table.phase !== 'partita' ? [] : st.table.members.map((m, i) => ({ m, i }))
+export const postiDaRiprendere = (st) => (st.table.phase !== 'partita' || st.table.anonimo ? [] : st.table.members.map((m, i) => ({ m, i }))
   .filter(({ m }) => !m.bot && !m.on && m.seat != null).map(({ m, i }) => ({ id: m.id, nome: m.name, colore: coloreMembro(m, i), animale: m.animale })));
 /** «Eri seduto qui?» (backlog 11, P10): i posti scollegati da toccare (la richiesta va al capotavola) e il codice del
  *  posto (4 cifre, nel menu «⋯» del telefono di prima). attesa: la richiesta è partita, decide il capotavola. */
@@ -381,9 +407,11 @@ function riprendiHTML(st, posti, attesa){
   const capo = st.table.members.find((m) => m.capo);
   if (attesa) return `<section class="riprendi" aria-labelledby="riprendi-titolo"><h2 id="riprendi-titolo" class="riprendi-titolo">Eri già a questo tavolo?</h2>
     <p class="nota con-segni" role="status">${stato('attesa')}<span>${capo ? `Decide ${esc(capo.name)}` : 'Decide il capotavola'}</span></p></section>`;
-  if (!posti.length) return '';
+  // al tavolo aperto a tutti il posto si riprende solo con il suo codice: tra sconosciuti non si chiede quello di un altro
+  const assente = st.table.anonimo && st.table.phase === 'partita' && st.table.members.some((m) => !m.bot && !m.on && m.seat != null);
+  if (!posti.length && !assente) return '';
   return `<section class="riprendi" aria-labelledby="riprendi-titolo"><h2 id="riprendi-titolo" class="riprendi-titolo">Eri già a questo tavolo?</h2>
-    <div class="riprendi-posti">${posti.map((p) => `<button type="button" class="riprendi-posto" data-act="riprendi" data-id="${p.id}" data-k="r${p.id}">${persona({ nome: p.nome, colore: p.colore, animale: p.animale, assente: true })}</button>`).join('')}</div>
+    ${!posti.length ? '' : `<div class="riprendi-posti">${posti.map((p) => `<button type="button" class="riprendi-posto" data-act="riprendi" data-id="${p.id}" data-k="r${p.id}">${persona({ nome: p.nome, colore: p.colore, animale: p.animale, assente: true })}</button>`).join('')}</div>`}
     <form class="riprendi-codice" data-form="codice-posto" novalidate><label class="campo"><span>Codice del posto</span>
       <input name="codice" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label>
       <button class="bt vetro" type="submit">${ICON.entra}<span>Riprendi</span></button><p class="errore" role="alert" hidden></p></form></section>`;
@@ -398,7 +426,7 @@ export function iniziataHTML(r, st, g, { bars = '', nome = '', attesa = false } 
     <div class="centro-modulo"><h1 class="titolo-schermo">Partita in corso</h1>
       <p class="nota con-segni">${ICON.clessidra}<span>Entrerai alla prossima partita. Tieni aperta questa pagina.</span></p>
       ${riprendiHTML(st, postiDaRiprendere(st), attesa)}
-      ${nome ? `<p class="nota chi-sei"><span class="chi-sei-parola">Entri come</span>${persona({ nome, colore: st.table.members.length + 1, io: true })}<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button></p>` : `<form class="modulo-nome" data-form="nome" novalidate><label class="campo"><span>Intanto scrivi il tuo nome</span>
+      ${nome ? `<p class="nota chi-sei"><span class="chi-sei-parola">Entri come</span>${persona({ nome, colore: st.table.members.length + 1, io: true })}${st.table.anonimo ? '' : '<button class="btn testo" type="button" data-act="cambia-nome" aria-label="Cambia il tuo nome">Cambia</button>'}</p>` : `<form class="modulo-nome" data-form="nome" novalidate><label class="campo"><span>Intanto scrivi il tuo nome</span>
         <input name="name" maxlength="16" autocomplete="nickname" placeholder="Il tuo nome" required></label><button class="bt" type="submit">${ICON.entra}<span>Aspetta qui</span></button><p class="errore" role="alert" hidden></p></form>`}
       ${g ? `<button class="bt vetro" type="button" data-act="regole" aria-label="Regole di ${g.name}">${ICON.regole}<span>Regole</span></button>` : ''}
       <a class="btn testo" href="#/">Torna all’inizio</a></div></div>`;

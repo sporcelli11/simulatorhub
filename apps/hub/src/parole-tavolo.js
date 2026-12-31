@@ -3,6 +3,7 @@
 // quella inglese le traduce qui, con l'elenco che la sua copia si porta dietro (dal-server.js, lo scrive
 // tools/testi/inglese.mjs) e che si scarica solo quando ci si collega a un tavolo o a una lega. Così allo stesso tavolo
 // ogni telefono legge la sua lingua e il server non deve sapere quale.
+import { ANIMALI } from '../../../packages/giocatore/src/avatar.js';
 
 const SEMI = { denari: 'coins', coppe: 'cups', spade: 'swords', bastoni: 'batons', cuori: 'hearts', quadri: 'diamonds', fiori: 'clubs', picche: 'spades' };
 const VALORI = { asso: 'ace', due: 'two', tre: 'three', quattro: 'four', cinque: 'five', sei: 'six', sette: 'seven', otto: 'eight', nove: 'nine', dieci: 'ten', fante: 'jack', cavallo: 'knight', donna: 'queen', re: 'king', jolly: 'joker' };
@@ -75,5 +76,18 @@ export function statoTradotto(st){
     if (Array.isArray(v.indovinate)) v.indovinate = v.indovinate.map(trad);
     if (v.ultimo) v.ultimo = { ...v.ultimo, parole: (v.ultimo.parole || []).map(trad), era: v.ultimo.era ? trad(v.ultimo.era) : v.ultimo.era };
   }
+  return st;
+}
+
+/** Il nome dell'animale nella lingua di questa pagina. */
+export const nomeDi = (id) => ANIMALI.find((a) => a.id === id)?.nome || '';
+/** Il tavolo scrive i nomi degli animali in italiano; ogni pagina li mostra nella sua lingua, con lo stesso numero
+ *  («Volpe 2» → «Fox 2»). Cambia lo stato che riceve. */
+export function nomiAperti(st){
+  if (!st?.table?.anonimo) return st;
+  const nome = (n, animale) => (nomeDi(animale) ? `${nomeDi(animale)}${/ \d+$/.exec(n || '')?.[0] || ''}` : n);
+  for (const m of st.table.members || []) if (!m.bot) m.name = nome(m.name, m.animale);
+  if (st.me){ const io = st.table.members.find((m) => m.id === st.me.id); if (io) st.me.name = io.name; }
+  if (st.table.lasciato?.animale) st.table.lasciato.nome = nome(st.table.lasciato.nome, st.table.lasciato.animale);
   return st;
 }

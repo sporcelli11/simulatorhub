@@ -1,6 +1,7 @@
 // Piccoli archivi del dispositivo, sempre protetti: in navigazione privata o con i dati bloccati non si rompe nulla.
 // Chiavi in uso (docs/gaming-hub/redesign/00-direzione-creativa.md §9.1):
 //   sessionStorage (memo): desco.tv.<CODICE> (trasmissione da riprendere), desco.modo.<CODICE> (dove si vede il tavolo: tv · telefoni), desco.contro.<CODICE> (amici · computer)
+//     desco.aperto.<CODICE> ('elenco' | 'mio': come ci si è seduti a un tavolo aperto a tutti; aperti.js) e desco.aperto.visto.<CODICE>
 //     e desco.sigillo (mazzo sigillato: per ogni impronta del via il proprio numero e le carte avute; controlla.js)
 //   localStorage (ricordo): desco.conferma ('uno' | 'due'), desco.silenzioso ('1': niente vibrazione quando tocca
 //     a te, turno.js), desco.intro, desco.giocato.<id>, desco.aiuto.*,

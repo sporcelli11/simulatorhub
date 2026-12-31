@@ -781,6 +781,7 @@ function iniziaPartita(table, games, now){
   // a ogni nuova partita chi era primo di mano passa in fondo: il mazzo gira, come al tavolo. Si siedono tutti i
   // presenti, anche chi è arrivato a partita finita. Nei giochi a coppie i posti seguono le squadre delle regole
   // (coppieOf): girando di un posto i compagni restano di fronte, e le coppie restano dopo «Ancora».
+  for (const x of table.members) delete x.nuovo;
   for (const x of table.members) delete x.pronto;   // a ogni partita si ricomincia da «seduto»
   let order = table.members.map((m) => m.id);
   const cp = coppieOf(table, games);
@@ -901,6 +902,7 @@ function subentra(t, keyHash, name, msg, { games, now }){
   for (const k of ['via', 'exHash', 'vero', 'segnalato']) delete c[k];
   c.name = '';
   Object.assign(c, { id, keyHash, bot: null, name: nomeLibero(t, name, c), pronto: false });
+  if (t.phase === 'fine') c.nuovo = true;   // la partita appena finita non è la sua: aspetta la prossima (stateFor)
   if (colore && !t.members.some((x) => x !== c && x.colore === colore)) c.colore = colore;
   if (seat >= 0) t.seats = t.seats.map((x) => (x === prima ? id : x));
   if (t.coppie) t.coppie = t.coppie.map((p) => p.map((x) => (x === prima ? id : x)));
@@ -969,6 +971,8 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
     }
     if (!me){
       if (table.sfida) return fail('sfida', 'Questo tavolo è una sfida del giorno: si gioca da soli.');
+      // arriva dall'elenco dei tavoli aperti a tutti, ma nel frattempo il capotavola ha richiuso il tavolo
+      if (msg.elenco === true && !table.aperto) return fail('privato', 'Questo tavolo non è più aperto a tutti.');
       if (table.solo && humans(table).length >= 1) return fail('tavolo-solo', 'A questo tavolo si gioca da soli contro il computer: non si siede nessun altro.');
       // al tavolo aperto a tutti chi arriva prende il posto di un computer, anche a partita cominciata
       if (table.aperto) me = subentra(table, keyHash, name, msg, { games, now });
@@ -1466,7 +1470,7 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
   if (cp) out.table.coppie = cp;
   if (table.match && table.phase !== 'salotto'){
     const m = matchOf(table, games);
-    const seat = me ? table.seats.indexOf(me.id) : -1;
+    const seat = me && !(me.nuovo && table.phase === 'fine') ? table.seats.indexOf(me.id) : -1;
     out.view = m.view(seat >= 0 ? seat : null);
     out.legal = seat >= 0 ? legalAt(table, m, seat, online, games) : [];
     out.status = m.status();

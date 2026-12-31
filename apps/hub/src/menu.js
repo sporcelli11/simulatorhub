@@ -23,6 +23,7 @@ import { contoIo, INFORMATIVA, voceEsterna, schermoTV } from './conto.js';
 import { voceSchermoInteroHTML } from './schermo-intero.js';
 import { annuncioHTML } from './annuncio.js';
 import { sullaTvHTML, invitoTvHTML } from './sulla-tv.js';
+import { apertiHTML, siApre } from './aperti.js';
 import { scenaFamiglia, passiHTML as passiVeri, percheHTML, modiHTML } from './racconto.js';
 import { guidaHTML } from './guida.js';
 import { linguaHTML, invitoLinguaHTML } from './lingua.js';
@@ -83,8 +84,11 @@ export const MODI = [
   { id: 'computer', icon: 'bot', nome: 'Contro il computer', nota: '' },
 ];
 export const modoDi = (id) => MODI.find((m) => m.id === id) || null;
+/** «Con chi è su Desco»: solo nei giochi che si possono aprire a tutti (services/table/src/aperti.js). */
+export const MODO_APERTO = { id: 'aperto', icon: 'mondo', nome: 'Con chi è su Desco', nota: 'Cominci contro il computer e chi arriva prende il suo posto' };
+export const modiDi = (id) => (siApre(id) ? [MODI[0], MODO_APERTO, MODI[1]] : MODI);
 /** Contro chi l'ultima volta per questo gioco, se c'è. */
-export const modoDelGioco = (id) => { const v = ricordo.get(`desco.modo.gioco.${id}`); return v === 'computer' ? 'computer' : v ? 'amici' : null; };
+export const modoDelGioco = (id) => { const v = ricordo.get(`desco.modo.gioco.${id}`); return v === 'computer' || (v === 'aperto' && siApre(id)) ? v : v ? 'amici' : null; };
 export const ricordaModo = (id, modo) => ricordo.set(`desco.modo.gioco.${id}`, modo);
 
 /** Scheda di un gioco: la sua scena (locandine.js), il nome, persone e minuti in icone, se si gioca anche da soli e «Gioca».
@@ -241,6 +245,7 @@ function menuInizio(oggi, largo = false){
     ${invitoLinguaHTML()}
     ${eroe(feste, miei[0], largo)}
     ${annuncioHTML()}
+    ${apertiHTML()}
     ${giochi.filter(Boolean).join('\n    ')}
     ${leghe}
     ${largo ? '' : pulsanteSchermo()}
@@ -271,6 +276,7 @@ function menuCatalogo(oggi, { largo = false, f = null } = {}){
   return `<div class="pagina catalogo${largo ? ' largo' : ''}"${scelto ? ` data-filtro="${scelto[0]}"` : ''}>${testa(TITOLO_FILTRO[f] || TITOLO_FILTRO.tutti, '#/', 'h1')}
   <main class="contenuto">
     <div class="filtri" role="group" aria-label="Filtra i giochi">${FILTRI.map(([k, t]) => `<button type="button" class="chip" data-act="filtro" data-f="${k}" aria-pressed="${k === (scelto ? scelto[0] : 'tutti')}">${t}</button>`).join('')}</div>
+    ${apertiHTML()}
     ${scaffaliOra(oggi).map((c) => scaffale(c, feste)).join('\n    ')}
     <p class="nota filtro-vuoto" role="status" hidden>Non ci sono giochi con questi filtri.</p>
     ${presto()}
@@ -283,7 +289,7 @@ function menuCatalogo(oggi, { largo = false, f = null } = {}){
 function menuGioco(id){
   const g = gameInfo(id), ready = g.stato === 'gioca', scena = locandina(id);
   const azione = ready ? `<aside class="modi-pannello" aria-label="${giocaA(g)}"><button class="bt" type="button" data-act="scegli-modo" data-id="${g.id}">${ICON.gioca}<span>Gioca</span></button>
-      <p class="errore" role="alert" hidden></p></aside>`
+      <p class="errore" role="alert" hidden></p>${apertiHTML(id)}</aside>`
     : `<aside class="modi-pannello"><p class="modo-nota">${stato('in-arrivo')}</p></aside>`;
   const chi = g.solo ? null : { ico: g.computer ? 'bot' : 'persone', valore: g.computer ? 'Anche da soli' : 'Solo in gruppo' };
   const foto = ready && HA_FOTO.has(id) ? `<figure class="scheda-foto" data-gioco="${g.id}"><span class="foto-tv">${fotoTV(id, { subito: true, alt: `La TV durante una partita: ${g.name}.` })}</span><span class="foto-tel">${fotoTel(id, { alt: 'Il telefono di chi gioca, nella stessa partita.' })}</span>

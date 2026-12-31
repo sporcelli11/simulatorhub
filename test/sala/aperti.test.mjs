@@ -9,15 +9,15 @@ import worker from '../../services/signal/src/worker.js';
 import { startDevServer } from '../../services/signal/src/dev-server.js';
 
 const T0 = Date.parse('2026-12-31T18:00:00Z'), G = momento(T0).giorno;
-const zero = { ora: true, liberi: 1, entrati: 0, subentri: 0, tolti: 0, segnalati: 0, lingua: 'it' };
+const zero = { ora: true, liberi: 1, entrati: 0, subentri: 0, tolti: 0, segnalati: 0 };
 const r = (x = {}, a = {}) => ({ codice: 'ABCDE', nato: T0, gioco: 'briscola', fase: 'salotto', persone: 1, telefoni: 1, computer: 1, tv: 0, giocate: 0, inizio: 0, mosse: 0, amici: true, ospitiAccount: 0, nonSeduti: 0, aperto: { ...zero, ...a }, ...x });
 
 test('nell’elenco ci sono solo i tavoli aperti a tutti con qualcuno collegato e un posto libero, senza nomi', () => {
   const s = creaSala(T0 - 1);
   ricevi(s, r(), T0); ricevi(s, r({ codice: 'PRIVA', aperto: undefined }), T0); ricevi(s, r({ codice: 'PIENO' }, { liberi: 0 }), T0);
   ricevi(s, r({ codice: 'VUOTO', telefoni: 0 }), T0); ricevi(s, r({ codice: 'CHIUS' }, { ora: false }), T0);
-  ricevi(s, r({ codice: 'GIOCA', fase: 'partita', inizio: T0, gioco: 'scopa' }, { lingua: 'en' }), T0 + 5);
-  assert.deepEqual(aperti(s), [{ codice: 'ABCDE', gioco: 'briscola', persone: 1, computer: 1, liberi: 1, gioca: false, lingua: 'it' }, { codice: 'GIOCA', gioco: 'scopa', persone: 1, computer: 1, liberi: 1, gioca: true, lingua: 'en' }]);
+  ricevi(s, r({ codice: 'GIOCA', fase: 'partita', inizio: T0, gioco: 'scopa' }), T0 + 5);
+  assert.deepEqual(aperti(s), [{ codice: 'ABCDE', gioco: 'briscola', persone: 1, computer: 1, liberi: 1, gioca: false }, { codice: 'GIOCA', gioco: 'scopa', persone: 1, computer: 1, liberi: 1, gioca: true }]);
 });
 
 test('le prove si vedono solo tra prove', () => {

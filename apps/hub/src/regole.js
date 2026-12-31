@@ -161,10 +161,10 @@ export function ritmoHTML(ritmo = 'normale'){
  *  lo sceglie il capotavola prima della partita. Spento per base. data-act="tempo", main.js. */
 export const TEMPO_NOTA = 'Se il tempo scade, il computer fa una mossa al posto tuo. Al turno successivo giocherai di nuovo tu.';
 export const TEMPO_NOMI = Object.freeze({ 0: 'Nessun limite di tempo', 30: '30 secondi', 60: '1 minuto' });
-export function tempoHTML(tempo = 0){
+export function tempoHTML(tempo = 0, { aperto = false } = {}){
   const pill = (v) => `<button type="button" class="pillola" role="radio" aria-checked="${tempo === v}" data-act="tempo" data-val="${v}"><span>${TEMPO_NOMI[v]}</span>${v === 0 ? DI_SOLITO : ''}</button>`;
   return `<fieldset class="opzione" data-k="opt-tempo"><legend><span>Tempo per mossa</span>${puntoInfo(TEMPO_NOTA, { di: 'Tempo per mossa' })}</legend>
-    <div class="pillole" role="radiogroup" aria-label="Tempo per mossa">${pill(0)}${pill(30)}${pill(60)}</div></fieldset>`;
+    <div class="pillole" role="radiogroup" aria-label="Tempo per mossa">${aperto ? '' : pill(0)}${pill(30)}${pill(60)}</div></fieldset>`;
 }
 
 /** Computer al posto di chi manca (G13; services/table/src/table.js, table.sostituto): come il ritmo non è una regola

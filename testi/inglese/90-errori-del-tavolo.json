@@ -61,5 +61,18 @@
  "Il posto resta tuo per tutta la partita: puoi rientrare quando vuoi.": "The seat stays yours for the whole game: you can come back whenever you like.",
  "Non sei seduto in una partita.": "You’re not sitting in a game.",
  "Messaggio sconosciuto.": "Unknown message.",
- "Abbiamo chiuso il tavolo perché nessuno stava più giocando.": "We closed the table because nobody was playing any more."
+ "Abbiamo chiuso il tavolo perché nessuno stava più giocando.": "We closed the table because nobody was playing any more.",
+ "La sfida del giorno si gioca da soli.": "The daily challenge is played alone.",
+ "Un tavolo che gioca per una lega non si può aprire a tutti.": "A table playing for a league can’t be opened to everyone.",
+ "Questo gioco non si può aprire a tutti.": "This game can’t be opened to everyone.",
+ "A un tavolo aperto a tutti il posto si riprende con il suo codice.": "At a table open to everyone, you take your seat back with its code.",
+ "Non puoi più giocare a questo tavolo: il capotavola ti ha tolto, oppure due persone ti hanno segnalato.": "You can’t play at this table any more: the host removed you, or two people reported you.",
+ "Questo tavolo non è più aperto a tutti.": "This table is no longer open to everyone.",
+ "Questo gioco non si può aprire a tutti: per giocarci apri un altro tavolo.": "This game can’t be opened to everyone: to play it, open another table.",
+ "Al tavolo aperto a tutti ognuno si chiama come il suo animale.": "At a table open to everyone, people go by the name of their animal.",
+ "Scegli «Solo chi inviti» o «Tutti».": "Choose “Only people you invite” or “Everyone”.",
+ "Si può segnalare solo a un tavolo aperto a tutti.": "You can only report someone at a table open to everyone.",
+ "Scegli un motivo.": "Choose a reason.",
+ "Un tavolo aperto a tutti non può giocare per una lega.": "A table open to everyone can’t play for a league.",
+ "Al tavolo aperto a tutti c’è sempre un tempo per la mossa: 30 secondi o 1 minuto.": "At a table open to everyone there’s always a time limit for each move: 30 seconds or 1 minute."
 }

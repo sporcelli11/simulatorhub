@@ -58,8 +58,9 @@ export function giorniDaContatori(righe, fino){
 export function unisci(sala, contatori){
   const nata = sala ? momento(sala.nata).giorno : null;
   const daSala = new Map((sala?.giorni || []).map((d) => [d.giorno, d]));
-  // gli ospiti dei tavoli li conta solo la Sala, anche nel giorno in cui è nata
-  const prima = (contatori || []).filter((d) => !nata || d.giorno <= nata).map((d) => ({ ...d, ...(daSala.get(d.giorno)?.inviti ? { inviti: daSala.get(d.giorno).inviti } : {}) })), visti = new Set(prima.map((d) => d.giorno));
+  // gli ospiti dei tavoli e i tavoli aperti a tutti li conta solo la Sala, anche nel giorno in cui è nata
+  const soloSala = (g) => { const d = daSala.get(g); return { ...(d?.inviti ? { inviti: d.inviti } : {}), ...(d?.pubblici ? { pubblici: d.pubblici } : {}) }; };
+  const prima = (contatori || []).filter((d) => !nata || d.giorno <= nata).map((d) => ({ ...d, ...soloSala(d.giorno) })), visti = new Set(prima.map((d) => d.giorno));
   const dopo = (sala?.giorni || []).filter((d) => !visti.has(d.giorno)).map((d) => ({ ...d, fonte: 'sala' }));
   return [...prima, ...dopo].sort((a, b) => a.giorno.localeCompare(b.giorno));
 }

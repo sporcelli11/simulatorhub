@@ -85,13 +85,17 @@ export function vistaAdesso(r){
       vuoti ? el('p.nota', {}, `${vuoti === 1 ? 'C’è anche 1 tavolo rimasto senza nessuno: si chiude' : `Ci sono anche ${vuoti} tavoli rimasti senza nessuno: si chiudono`} da ${vuoti === 1 ? 'solo' : 'soli'} dopo 5 minuti.`) : null),
     el('section.riquadro', {}, el('h2', {}, nataOggi ? `Oggi, dalle ${ore.format(r.nata)}` : 'Oggi'),
       el('dl.fila-numeri', {}, [['visite', g.visite + g.invitate], ['tavoli aperti', g.aperti], ['partite cominciate', tot('cominciate')], ['partite finite', tot('finite')],
-        ...(g.inviti ? [['tavoli per giocare insieme', g.inviti.tavoli], [g.inviti.ospiti === 1 ? 'ospite si è unito' : 'ospiti si sono uniti', g.inviti.ospiti]] : [])]
+        ...(g.inviti ? [['tavoli per giocare insieme', g.inviti.tavoli], [g.inviti.ospiti === 1 ? 'ospite si è unito' : 'ospiti si sono uniti', g.inviti.ospiti]] : []),
+        ...(g.pubblici?.tavoli ? [[g.pubblici.tavoli === 1 ? 'tavolo aperto a tutti' : 'tavoli aperti a tutti', g.pubblici.tavoli], [g.pubblici.conOspiti === 1 ? 'di questi ha trovato qualcuno' : 'di questi hanno trovato qualcuno', g.pubblici.conOspiti]] : [])]
         .map(([k, v]) => el('div', {}, el('dd', {}, numero(v)), el('dt', {}, k)))),
       el('h3', {}, 'Quante persone insieme, ora per ora'),
       oreDelGiorno(g.ore, Number(ore.format(r.ora).slice(0, 2)))),
     el('p.nota', {}, `Le visite e le persone che guardano le pagine si contano solo se hanno accettato le statistiche. Le persone a un tavolo si contano sempre, senza sapere chi sono. ${r.prove ? `${r.prove === 1 ? 'C’è 1 tavolo di prova che non è contato' : `Ci sono ${r.prove} tavoli di prova che non sono contati`}.` : 'Le prove automatiche non sono contate.'}`),
   ];
 }
+/** «Aperto a tutti: è entrata 1 persona, 1 segnalazione». a: { ora, entrati, tolti, segnalati } (services/sala). */
+export const apertoInParole = (a) => [`${a.ora ? 'Aperto a tutti' : 'È stato aperto a tutti'}: ${a.entrati ? (a.entrati === 1 ? 'è entrata 1 persona' : `sono entrate ${numero(a.entrati)} persone`) : 'non è ancora entrato nessuno'}`,
+  a.tolti ? (a.tolti === 1 ? '1 è stata tolta' : `${numero(a.tolti)} sono state tolte`) : null, a.segnalati ? piu(a.segnalati, 'segnalazione', 'segnalazioni') : null].filter(Boolean).join(', ');
 function gruppo(s, tavoli, ora){
   if (!tavoli.length) return null;
   return el('div.gruppo-tavoli', {}, el('h3', {}, s.titolo),
@@ -100,7 +104,8 @@ function gruppo(s, tavoli, ora){
       el('span.tavolo-gioco', {}, nomeGioco(t.gioco)),
       el('span.tavolo-tempo', {}, da(s.id === 'gioca' && t.inizio ? t.inizio : t.nato, ora)),
       el('span.tavolo-chi', {}, [piu(t.persone, 'persona', 'persone'), t.computer ? `${numero(t.computer)} computer` : null, t.tv ? `${numero(t.tv)} TV` : null].filter(Boolean).join(' · ')),
-      t.amici || t.ospiti ? el(`span.tavolo-ospiti${t.ospiti ? '' : '.nessuno'}`, {}, t.ospiti ? ospitiInParole(t.ospiti, t.ospitiAccount) : 'Nessun ospite per ora',
+      t.aperto ? el(`span.tavolo-ospiti${t.aperto.entrati ? '' : '.nessuno'}`, {}, apertoInParole(t.aperto)) : null,
+      !t.aperto && (t.amici || t.ospiti) ? el(`span.tavolo-ospiti${t.ospiti ? '' : '.nessuno'}`, {}, t.ospiti ? ospitiInParole(t.ospiti, t.ospitiAccount) : 'Nessun ospite per ora',
         t.nonSeduti ? el('span.tavolo-link', {}, t.nonSeduti === 1 ? '1 persona ha aperto il link senza sedersi' : `${numero(t.nonSeduti)} persone hanno aperto il link senza sedersi`) : null) : null))));
 }
 function oreDelGiorno(valori, adessoOra){
@@ -150,6 +155,7 @@ export function vistaComeVa(r, giorni){
       el('p', {}, f.testo), f.confronto ? el('p.confronta', {}, f.confronto) : null,
       f.nota && f.esito !== 'presto' ? el('details', {}, el('summary', {}, 'Con che cosa lo confrontiamo'), el('p.nota', {}, f.nota, ' ', ['arrivi', 'minuti'].includes(f.id) ? el('a', { href: RIFERIMENTI.poki.url, target: '_blank', rel: 'noopener noreferrer' }, 'Fonte: Poki') : null)) : null))),
     gliOspiti(r, s),
+    iPubblici(s.pubblici),
     el('section.riquadro', {}, el('h2', {}, 'Dove si fermano'),
       g.dove.some((x) => x.valore) ? righeBarre(g.dove.map((x) => ({ nome: x.nome, valore: x.valore, testo: numero(x.valore), forte: x.id === p?.id }))) : el('p.vuoto', {}, 'Nessuno si è fermato a metà in questo periodo.'),
       s.arrivi.visite ? el('p.nota', {}, `Su ${piu(s.arrivi.visite, 'visita', 'visite')}, ${numero(Math.max(0, s.arrivi.visite - s.arrivi.tavolo))} non ${s.arrivi.visite - s.arrivi.tavolo === 1 ? 'ha' : 'hanno'} aperto un tavolo.`) : null,
@@ -177,6 +183,16 @@ function gliOspiti(r, s){
     i.tavoli ? el('dl.righe-numeri', {}, righe.map(([k, v, sotto]) => el('div', {}, el('dt', {}, k, sotto ? el('span', {}, sotto) : null), el('dd', {}, numero(v))))) : el('p.vuoto', {}, 'Nessun tavolo aperto per giocare insieme da quando li contiamo.'),
     el('p.nota', {}, `L’ospite è chi si siede oltre a chi ha aperto il tavolo. Il computer non conta.${parziale ? ` I tavoli e il link si contano dal ${dataLunga(r.ospitiDal)} alle ${ore.format(r.ospitiDal)}; la media delle partite vale anche per i giorni prima.` : ''}`),
     el('a.btn.secondario.piccolo', { href: '#/tavoli' }, 'Vedi gli ospiti partita per partita'));
+}
+
+/** I tavoli aperti a tutti (docs/gaming-hub/stanze-pubbliche.md): quanti se ne aprono e quanti trovano qualcuno. È il
+ *  numero che dice se la funzione serve. Con pochi tavoli non si giudica. */
+export function iPubblici(p){
+  const righe = [['Tavoli aperti a tutti', p.tavoli], ['Hanno trovato almeno una persona', p.conOspiti, p.tavoli >= 20 ? `${Math.round((100 * p.conOspiti) / p.tavoli)} su 100` : null], ['Non hanno trovato nessuno', Math.max(0, p.tavoli - p.conOspiti)],
+    ['Persone che si sono sedute', p.entrati, p.subentri ? `${numero(p.subentri)} a partita già cominciata, al posto del computer` : null], ['Persone tolte dal tavolo', p.tolti], ['Segnalazioni', p.segnalati]];
+  return el('section.riquadro.ospiti', {}, el('h2', {}, 'I tavoli aperti a tutti'),
+    p.tavoli ? el('dl.righe-numeri', {}, righe.map(([k, v, sotto]) => el('div', {}, el('dt', {}, k, sotto ? el('span', {}, sotto) : null), el('dd', {}, numero(v))))) : el('p.vuoto', {}, 'In questo periodo nessuno ha aperto un tavolo a tutti.'),
+    p.tavoli && p.tavoli < 20 ? el('p.nota', {}, `È presto per dire se funziona: ${p.tavoli === 1 ? 'c’è solo 1 tavolo' : `ci sono solo ${numero(p.tavoli)} tavoli`}, ne servono almeno 20.`) : null);
 }
 
 /** «Partite, una per una»: quanti ospiti c'erano in ognuna (nella pagina «Tavoli e partite»). */

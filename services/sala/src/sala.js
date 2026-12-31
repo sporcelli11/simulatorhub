@@ -65,7 +65,7 @@ export function pulisci(r){
     giocate: intero(r.giocate, 1e6), inizio: intero(r.inizio, 1e14), mosse: intero(r.mosse, 1e6), prova: r.prova === true, visita: r.visita === true,
     ospitiAccount: intero(r.ospitiAccount, 100), nonSeduti: intero(r.nonSeduti, 1000), amici: typeof r.amici === 'boolean' ? r.amici : null,
     aperto: r.aperto && typeof r.aperto === 'object' ? { ora: r.aperto.ora === true, liberi: intero(r.aperto.liberi, 30), entrati: intero(r.aperto.entrati, 1000), subentri: intero(r.aperto.subentri, 1000),
-      tolti: intero(r.aperto.tolti, 1000), segnalati: intero(r.aperto.segnalati, 1000), lingua: r.aperto.lingua === 'en' ? 'en' : 'it' } : null,
+      tolti: intero(r.aperto.tolti, 1000), segnalati: intero(r.aperto.segnalati, 1000) } : null,
     ultimo: intero(r.ultimo, 1e14), fine: r.fine === 'scaduto' || r.fine === 'chiuso' ? r.fine : null,
   };
 }
@@ -130,7 +130,7 @@ export const APERTI_MAX = 24;
 export const aperti = (sala, { prova = false } = {}) => Object.values(sala.tavoli)
   .filter((v) => v.aperto?.ora && v.aperto.liberi > 0 && v.telefoni > 0 && !!v.prova === prova)
   .sort((a, b) => (a.fase === 'partita') - (b.fase === 'partita') || (b.apertoDal || 0) - (a.apertoDal || 0)).slice(0, APERTI_MAX)
-  .map((v) => ({ codice: v.codice, gioco: v.gioco, persone: v.telefoni, computer: v.computer, liberi: v.aperto.liberi, gioca: v.fase === 'partita', lingua: v.aperto.lingua }));
+  .map((v) => ({ codice: v.codice, gioco: v.gioco, persone: v.telefoni, computer: v.computer, liberi: v.aperto.liberi, gioca: v.fase === 'partita' }));
 
 /** Le persone collegate ai tavoli adesso (le prove non contano). */
 export const collegate = (sala) => Object.values(sala.tavoli).reduce((s, v) => s + (v.prova ? 0 : v.telefoni), 0);

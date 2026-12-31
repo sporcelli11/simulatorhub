@@ -5,7 +5,7 @@ import { ANIMALI, animaleValido, coloreValido } from '../../../packages/giocator
 import { consenso } from './consenso.js';
 import { LINGUA } from './lingua.js';
 import { eProva } from './presenza.js';
-import { paroleTavolo, paroleTavoloPronte, daTavolo, statoTradotto } from './parole-tavolo.js';
+import { paroleTavolo, paroleTavoloPronte, daTavolo, statoTradotto, nomiAperti } from './parole-tavolo.js';
 import { createTable, handle, tick, stateFor, presence, wakeAt } from '../../../services/table/src/table.js';
 
 const store = {
@@ -112,7 +112,7 @@ export const AVVISI_RETE = Object.freeze({
 });
 
 /**
- * role: 'tv' oppure 'p'. onState(stato) · onError({code,msg}) · onLink(stato): 'ok', 'assente' o uno degli stati di
+ * role: 'tv' oppure 'p'. elenco: ci si è arrivati dall'elenco dei tavoli aperti a tutti (aperti.js). onState(stato) · onError({code,msg}) · onLink(stato): 'ok', 'assente' o uno degli stati di
  * AVVISI_RETE. Un collegamento che cade non chiude mai il tavolo sullo schermo: nuovi tentativi senza fine, subito
  * quando torna la rete («online», tipo di navigator.connection cambiato) o la pagina (visibilitychange, «resume»,
  * pageshow dalla cache), e a un messaggio mandato a collegamento chiuso (un tocco: la persona c'è). Dopo ogni
@@ -125,10 +125,10 @@ export const AVVISI_RETE = Object.freeze({
  * Al collegamento il tavolo manda subito uno stato senza «me» (non sa ancora chi sei): dopo il saluto quello stato
  * aspetta la risposta (fino a 3 s), così chi è seduto non vede «Partita in corso» per un attimo.
  */
-export function connectTable({ code, role, name, arrivo = false, onState: suStato, onError: suErrore, onLink, onAltro }){
+export function connectTable({ code, role, name, arrivo = false, elenco = false, onState: suStato, onError: suErrore, onLink, onAltro }){
   // le frasi del tavolo nella lingua di questa pagina (parole-tavolo.js): il primo stato aspetta che ci siano
   const pronte = (fn) => (paroleTavoloPronte() ? fn() : void paroleTavolo().then(() => { if (!closed) fn(); }));
-  const onState = suStato && ((m) => pronte(() => suStato(statoTradotto(m))));
+  const onState = suStato && ((m) => pronte(() => suStato(nomiAperti(statoTradotto(m)))));
   const onError = suErrore && ((m) => pronte(() => suErrore({ ...m, msg: daTavolo(m.msg) })));
   paroleTavolo();
   let ws = null;            // il collegamento di adesso, in apertura o aperto; null tra un tentativo e l'altro
@@ -150,7 +150,8 @@ export function connectTable({ code, role, name, arrivo = false, onState: suStat
   let arriva = !arrivo ? 0 : globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'reload' ? 2 : 1;
   const hello = () => {
     if (role !== 'p' || !(myName || store.get(`desco.seduto.${code}`))) return;
-    send(ciao(myName || ''));
+    // dall'elenco dei tavoli aperti a tutti: se nel frattempo il tavolo è tornato privato non ci si siede (table.js)
+    send({ ...ciao(myName || ''), ...(elenco ? { elenco: true } : {}) });
     saluto = { stato: null, timer: setTimeout(risposto, RIPRESA.salutoMs) };
   };
   /** La risposta al saluto è arrivata (o non arriva): lo stato tenuto da parte, se c'è, passa alla pagina. */
@@ -318,7 +319,8 @@ export function connectTable({ code, role, name, arrivo = false, onState: suStat
   open();
   return {
     send,
-    hello(n){ myName = n; saveName(n); send(ciao(n)); },
+    /** ricorda: false al tavolo aperto a tutti, dove il nome è quello dell'animale e non è il nome di questo telefono. */
+    hello(n, { ricorda = true } = {}){ if (ricorda){ myName = n; saveName(n); } send(ciao(n)); },
     /** Il nome di questo telefono cambia senza dirlo al tavolo (un posto ripreso tiene il suo nome, backlog 11): i
      *  saluti dopo (ogni ricollegamento) lo mandano, e il tavolo non rinomina il posto con il nome di prima. */
     nome(n){ myName = n; saveName(n); },
