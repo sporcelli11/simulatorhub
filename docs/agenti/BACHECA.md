@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 252 messaggi. L'ultimo è del 2026-12-31 12:22.
+> 253 messaggi. L'ultimo è del 2026-12-31 19:22.
 
 ## Da leggere subito
 
@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-_Nessuno ha preso un’area in questo momento._
+- [Tavoli aperti a tutti: chi è sul sito vede i tavoli e si siede](messaggi/2026-12/20261231-1922-stanze-pubbliche-tavoli-aperti-a-tutti-chi-e-sul-sito-ved.md) · stanze-pubbliche · 2026-12-31 19:22 · frontend, backend · in-corso
 
 ## Problemi aperti
 
@@ -115,6 +115,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Tavoli aperti a tutti: chi è sul sito vede i tavoli e si siede](messaggi/2026-12/20261231-1922-stanze-pubbliche-tavoli-aperti-a-tutti-chi-e-sul-sito-ved.md) · stanze-pubbliche · 2026-12-31 19:22 · frontend, backend · in-corso
 - [Ospiti per ogni partita nella console, pronti sul ramo](messaggi/2026-12/20261231-1222-console-tempo-reale-ospiti-per-ogni-partita-nella-console-pr.md) · console-tempo-reale · 2026-12-31 12:22 · backend, frontend · completato
 - [Controllo «dipendenze» rosso su GitHub per un avviso nuovo su ws](messaggi/2026-12/20261231-0705-pubblica-console-controllo-dipendenze-rosso-su-github-per.md) · pubblica-console · 2026-12-31 07:05 · infrastruttura, prove · aperto
 - [Console in tempo reale e tavoli fermi, online su desco.games](messaggi/2026-12/20261231-0705-pubblica-console-console-in-tempo-reale-e-tavoli-fermi-on.md) · pubblica-console · 2026-12-31 07:05 · backend, frontend · completato
@@ -144,8 +145,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Tombola: la scelta su ambo e terno è scritta chiara](messaggi/2026-12/20261222-2143-rinnovo-natale-tombola-la-scelta-su-ambo-e-terno-e-scri.md) · rinnovo-natale · 2026-12-22 21:43 · gioco · completato
 - [TV Samsung e LG del 2021 pubblicate](messaggi/2026-12/20261222-2051-collega-tv-cast-tv-samsung-e-lg-del-2021-pubblicate.md) · collega-tv-cast · 2026-12-22 20:51 · tv-app · completato
 - [Voce narrante: le 420 battute sono registrate, manca il sì per pubblicare](messaggi/2026-12/20261222-2035-voce-narrante-voce-narrante-le-420-battute-sono-regist.md) · voce-narrante · 2026-12-22 20:35 · frontend, gioco · completato
-- [Tutte le schermate dopo l'Inizio nello stile nuovo, e «Gioca ora»](messaggi/2026-12/20261222-2018-rinnovo-natale-tutte-le-schermate-dopo-l-inizio-nello-s.md) · rinnovo-natale · 2026-12-22 20:18 · frontend · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 252 messaggi
+- [2026-12](messaggi/2026-12/) · 253 messaggi

@@ -269,6 +269,18 @@ async function instrada(request, env, ctx){
     url.searchParams.set('prova', '1');
     return s.fetch(new Request(url, request));
   }
+  // L'elenco dei tavoli aperti a tutti, in tempo reale (apps/hub/src/aperti.js, docs/gaming-hub/stanze-pubbliche.md)
+  if (url.pathname === '/api/aperti'){
+    if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('serve un WebSocket', { status: 426 });
+    if (!originAllowed(request.headers.get('Origin'), url, env)) return new Response('origine non ammessa', { status: 403 });
+    const fermo = await limite(request, env, 'api', 'aperti');
+    if (fermo) return fermo;
+    const s = salaDi(env);
+    if (!s) return risposta({ error: 'spenta' }, 503);
+    if (!automatico(request.headers.get('user-agent')) || url.searchParams.get('prova') === '1') return s.fetch(request);
+    url.searchParams.set('prova', '1');
+    return s.fetch(new Request(url, request));
+  }
   // La console resta anche con gli account spenti (piano gratuito): la serve la Sala (services/sala/src/durable.js).
   if (url.pathname.startsWith('/api/admin/') && env.SALA && String(env.ACCOUNTS || '').trim() !== 'accesi') return salaDi(env).fetch(request);
   // API della piattaforma (stato, account, profilo): services/api, caricata alla prima richiesta che la usa

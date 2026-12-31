@@ -8,11 +8,13 @@
 // La console con gli account spenti: il piano gratuito di Cloudflare dà a un Worker 10 ms di calcolo, pochi per la
 // passkey e il database. Il Worker passa qui /api/admin/* e solo quello; qui dentro l'API gira come se gli account
 // fossero accesi. Account, registrazioni e accessi dei giocatori restano spenti (il Worker non li manda qui).
-import { creaSala, ricevi, giro, visita, picco, adesso, ultimiGiorni, SALA_LIMITI } from './sala.js';
+import { creaSala, ricevi, giro, visita, picco, adesso, aperti, ultimiGiorni, SALA_LIMITI } from './sala.js';
 import { INTERNO } from './avviso.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 export const PAGINE_MAX = 2000;
+/** Le pagine che guardano l'elenco dei tavoli aperti a tutti: oltre, il sito funziona uguale e l'elenco non si vede. */
+export const ELENCHI_MAX = 3000;
 
 export class Sala {
   constructor(ctx, env){
@@ -44,12 +46,21 @@ export class Sala {
     }
     for (const g of giorni) await this.ctx.storage.put(`g:${g}`, s.giorni[g]);
   }
-  pagine(){ return this.ctx.getWebSockets().filter((ws) => { const a = ws.deserializeAttachment() || {}; return !a.gone && !a.prova; }).length; }
+  pagine(){ return this.ctx.getWebSockets().filter((ws) => { const a = ws.deserializeAttachment() || {}; return !a.gone && !a.prova && !a.elenco; }).length; }
+  elenchi(){ return this.ctx.getWebSockets().map((ws) => ({ ws, a: ws.deserializeAttachment() || {} })).filter((c) => c.a.elenco && !c.a.gone); }
+  /** L'elenco dei tavoli aperti a tutti a chi lo sta guardando, solo quando è cambiato. Dalla memoria: nessuna scrittura. */
+  mandaElenchi(){
+    const fogli = [false, true].map((prova) => JSON.stringify({ t: 'aperti', tavoli: aperti(this.sala, { prova }) }));
+    if (fogli.join() === this.elenco) return;
+    this.elenco = fogli.join();
+    for (const { ws, a } of this.elenchi()){ try { ws.send(fogli[a.prova ? 1 : 0]); } catch { /* caduto */ } }
+  }
 
   async fetch(request){
     const url = new URL(request.url);
     if (url.origin === INTERNO) return this.interno(request, url);
     if (url.pathname === '/api/presenza') return this.presenza(url);
+    if (url.pathname === '/api/aperti') return this.aperti(url);
     if (url.pathname.startsWith('/api/admin/')) return this.console(request);
     return json({ error: 'non-trovato' }, 404);
   }
@@ -62,6 +73,7 @@ export class Sala {
         const ok = ricevi(s, r, now);
         giro(s, now); picco(s, this.pagine(), now);
         await this.save();
+        this.mandaElenchi();
         return json({ ok }, ok ? 200 : 400);
       });
     }
@@ -90,7 +102,7 @@ export class Sala {
    *  si tiene niente di chi la apre: solo che c'è. */
   async presenza(url){
     const prova = url.searchParams.get('prova') === '1', now = Date.now();
-    if (this.ctx.getWebSockets().length >= PAGINE_MAX) return json({ error: 'troppi' }, 429);
+    if (this.ctx.getWebSockets().length - this.elenchi().length >= PAGINE_MAX) return json({ error: 'troppi' }, 429);
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -100,6 +112,18 @@ export class Sala {
       picco(s, this.pagine(), now);
       await this.save();
     }).catch(() => {});
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  /** Una pagina che mostra i tavoli aperti a tutti. Riceve l'elenco subito e a ogni cambio; non dice chi è e non si
+   *  conta tra le persone sul sito (per quello serve «Accetta», presenza). */
+  async aperti(url){
+    const prova = url.searchParams.get('prova') === '1';
+    if (this.elenchi().length >= ELENCHI_MAX) return json({ error: 'troppi' }, 429);
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ elenco: true, ...(prova ? { prova: true } : {}) });
+    await this.serial(async () => { try { server.send(JSON.stringify({ t: 'aperti', tavoli: aperti(await this.load(), { prova }) })); } catch { /* caduto */ } });
     return new Response(null, { status: 101, webSocket: client });
   }
   async console(request){

@@ -85,6 +85,7 @@ import { animaleValido, coloreValido, coloreLibero } from '../../../packages/gio
 import { nomeOffensivo } from '../../../packages/giocatore/src/nomi.js';
 import { audioDelTavolo, unisciAudio } from '../../../packages/narratore/src/impostazioni.js';
 import { reazioneValida, REAZIONE_MS, REAZIONE_OGNI_MS } from '../../../packages/giocatore/src/reazioni.js';
+import { siApre, nonSiApre, computerLiberi, postiLiberi, massimoPosti, animalePer, nomeAnimale, NOME_COMPUTER, TEMPO_APERTO, MOTIVI, SEGNALAZIONI_VIA, TOLTI_MAX } from './aperti.js';
 
 export const TABLE_LIMITS = Object.freeze({ members: 30, tvs: 4, nameMax: 16, idleTtlMs: 6 * 3600 * 1000, botDelayMs: 1100,
   botServiceDelayMs: 4000, capoAwayMs: 60 * 1000, codiceTentativi: 10, sostitutoMs: 60 * 1000,
@@ -191,12 +192,15 @@ function proprietarioTorna(t, me){
 function sistemaLasciati(t){
   for (const m of t.members) if (m.via){
     delete m.via; delete m.exHash;
-    m.name = BOT_NAMES.find((n) => !t.members.some((x) => x.name === n)) || 'Computer';
+    m.name = nomeComputer(t, m);
   }
   t.lasciato = null;
 }
-const memberOf = (t, att) => (att?.role === 'p' ? t.members.find((m) => m.id === att.id) : null);
+// un posto passato al computer non è più di nessun collegamento
+const memberOf = (t, att) => (att?.role === 'p' ? t.members.find((m) => m.id === att.id && !m.bot) : null);
 const BOT_NAMES = ['Nonna Ada', 'Zio Pino', 'Lella', 'Tonino', 'Rosa', 'Gigi'];
+/** Il nome di un computer. Al tavolo aperto a tutti «Computer»: tra sconosciuti «Lella» sembrerebbe una persona. */
+const nomeComputer = (t, me = null) => (t.anonimo ? nomeLibero(t, NOME_COMPUTER, me) : BOT_NAMES.find((n) => nomeLibero(t, n, me) === n) || nomeLibero(t, NOME_COMPUTER, me));
 
 // ---------- coppie (backlog 3) ----------
 const SQUADRE = new Map();
@@ -733,6 +737,8 @@ export const newMatchId = () => globalThis.crypto.randomUUID().replaceAll('-', '
  */
 async function riprendi(table, att, msg, { online, now }){
   if (att.role !== 'p') return fail('ruolo', 'Un posto si riprende solo da un telefono.');
+  // tra sconosciuti nessuno può dire chi era seduto dove: il posto si riprende solo con il suo codice
+  if (table.anonimo && msg.t === 'posto') return fail('posto', 'A un tavolo aperto a tutti il posto si riprende con il suo codice.');
   if (memberOf(table, att)) return fail('posto', 'Hai già il tuo posto.');
   if (table.phase !== 'partita') return fail('ferma', 'Non c’è una partita in corso.');
   if (typeof msg.key !== 'string' || msg.key.length < 16 || msg.key.length > 128) return fail('chiave', 'Chiave non valida.');
@@ -803,6 +809,8 @@ function iniziaPartita(table, games, now){
   table.conComputer = !!g.bot;
   table.sostAttivo = !!table.sostituto && !!g.bot;   // nei giochi senza computer (Mercante in fiera) si aspetta
   table.tempoAttivo = g.bot && TEMPI_MOSSA.includes(table.tempo) ? table.tempo : 0;   // senza computer nessuno gioca al posto tuo
+  table.usciti = [];
+  if (table.aperto) tempoAperto(table);
   table.scade = null; table.scaduto = null; table.fermo = null;
   afterMove(table, m, games, now);
 }
@@ -819,18 +827,22 @@ function esceDalTavolo(table, me, online){
 function lasciaPartita(table, me, { games, online, now }){
   const capo = capoOf(table)?.id === me.id;
   const altri = table.seats.some((id) => id !== me.id && humans(table).some((m) => m.id === id));
-  table.lasciato = { nome: me.name, n: (table.lasciato?.n || 0) + 1 };
+  table.lasciato = { nome: me.name, ...(table.anonimo && me.animale ? { animale: me.animale } : {}), n: (table.lasciato?.n || 0) + 1 };
   if (games[table.game]?.bot && altri){
     if (capo){ table.capo = humans(table).find((m) => m.id !== me.id && online?.has(m.id))?.id ?? humans(table).find((m) => m.id !== me.id)?.id ?? null; table.away = null; }
     if (!(table.sostituitiPartita ||= []).includes(me.id)) table.sostituitiPartita.push(me.id);
+    if (table.anonimo) (table.usciti ||= []).push(me.keyHash);   // chi lascia questa partita non rientra al posto di un altro
     me.exHash = hashLega(me); me.via = true; me.bot = 'normale';
-    for (const k of ['keyHash', 'legaHash', 'codice', 'utente', 'sessione', 'ospite', 'pronto']) delete me[k];
+    for (const k of ['keyHash', 'legaHash', 'codice', 'utente', 'sessione', 'ospite', 'pronto', 'segnalato', 'vero']) delete me[k];
+    if (table.anonimo) me.name = nomeComputer(table, me);
+    if (table.aperto) tempoAperto(table);
     table.richieste = (table.richieste || []).filter((x) => x.id !== me.id);
     if (table.assenti) delete table.assenti[me.id];
     table.sostituiti = (table.sostituiti || []).filter((id) => id !== me.id);
     if (table.scade && table.seats[table.scade.seat] === me.id) table.scade = null;
     // se toccava a lui, il computer gioca tra poco; una mossa già in programma resta com'è
     if (table.botAt == null) scheduleBot(table, games, now);
+    if (table.aperto) puntaTempo(table, matchOf(table, games), games, now);
   } else {
     table.lasciato.interrotta = true;
     rapportoInterrotta(table, me, now);
@@ -838,6 +850,83 @@ function lasciaPartita(table, me, { games, online, now }){
     table.members = table.members.filter((m) => m.id !== me.id);
     if (capo){ table.capo = humans(table).find((m) => online?.has(m.id))?.id ?? null; table.away = null; }
   }
+}
+
+// ---------- il tavolo aperto a tutti (aperti.js; docs/gaming-hub/stanze-pubbliche.md) ----------
+// table.aperto: { dal, entrati, subentri, tolti, segnalati } mentre chiunque può entrare; table.anonimo: ci si chiama come
+// il proprio animale, e resta così da quando è entrato qualcuno, anche se poi il tavolo si chiude; table.apertoPrima: i
+// conti dopo la chiusura; table.tolti: le impronte di chi è stato tolto.
+export const FUORI = 'Non puoi più giocare a questo tavolo: il capotavola ti ha tolto, oppure due persone ti hanno segnalato.';
+const contoAperto = (t) => t.aperto || (t.apertoPrima ||= { entrati: 0, subentri: 0, tolti: 0, segnalati: 0 });
+function apriATutti(t, me, { games, now }){
+  const c = t.apertoPrima || { entrati: 0, subentri: 0, tolti: 0, segnalati: 0 };
+  delete t.apertoPrima;
+  t.aperto = { ...c, dal: now };
+  t.capo = me.id;                     // chi entra non diventa capotavola per caso (capoOf: il primo della lista)
+  if (!t.anonimo){
+    t.anonimo = true; t.lasciato = null; t.richieste = [];
+    for (const m of t.members){
+      m.vero = m.name;
+      if (!m.bot) m.animale = animalePer(t, m.animale);
+    }
+    for (const m of t.members) m.name = '';
+    for (const m of t.members) m.name = nomeLibero(t, m.bot ? NOME_COMPUTER : nomeAnimale(m.animale), m);
+  }
+  t.sostituto = true;
+  if (!t.tempo) t.tempo = TEMPO_APERTO;
+  if (t.phase === 'partita'){ t.sostAttivo = !!games[t.game]?.bot; tempoAperto(t); puntaTempo(t, matchOf(t, games), games, now); }
+}
+function chiudiATutti(t){
+  const { dal, ...conti } = t.aperto;
+  t.aperto = null; t.apertoPrima = conti;
+  // non è entrato nessuno: il tavolo torna quello di prima, con i nomi di prima
+  if (conti.entrati) return;
+  delete t.anonimo;
+  for (const m of t.members) if (m.vero){ m.name = m.vero; delete m.vero; }
+}
+/** Il tempo per la mossa conta quando le persone sedute sono almeno due: da soli contro il computer non c'è fretta. */
+function tempoAperto(t){
+  const persone = t.members.filter((m) => !m.bot && t.seats.includes(m.id)).length;
+  t.tempoAttivo = persone >= 2 ? t.tempo || TEMPO_APERTO : 0;
+}
+/** Chi arriva prende il posto di un computer: prima quello di chi se n'è andato. In partita gioca da lì in poi con le sue
+ *  carte. L'id è nuovo, così il collegamento di chi c'era prima non apre questo posto. null se non ci sono computer, o se
+ *  chi arriva ha già lasciato questa partita. */
+function subentra(t, keyHash, name, msg, { games, now }){
+  if (t.phase === 'partita' && t.usciti?.includes(keyHash)) return null;
+  const liberi = computerLiberi(t), c = liberi.find((m) => m.via) || liberi[0];
+  if (!c) return null;
+  t.capo = capoOf(t)?.id ?? null;
+  const prima = c.id, id = `g${t.nextId++}`, seat = t.seats.indexOf(prima), via = !!c.via, colore = coloreValido(msg.colore);
+  for (const k of ['via', 'exHash', 'vero', 'segnalato']) delete c[k];
+  c.name = '';
+  Object.assign(c, { id, keyHash, bot: null, name: nomeLibero(t, name, c), pronto: false });
+  if (colore && !t.members.some((x) => x !== c && x.colore === colore)) c.colore = colore;
+  if (seat >= 0) t.seats = t.seats.map((x) => (x === prima ? id : x));
+  if (t.coppie) t.coppie = t.coppie.map((p) => p.map((x) => (x === prima ? id : x)));
+  if (t.vinti) t.vinti = t.vinti.filter((x) => x !== prima);
+  if (t.serata) delete t.serata.vittorie[prima];
+  t.aperto.entrati++;
+  t.giocatoAt = now; delete t.avvisato;   // è arrivato qualcuno: il tavolo non è più fermo
+  if (t.phase === 'partita'){
+    t.aperto.subentri++;
+    c.codice = codicePosto(t);
+    // la partita resta di chi l'ha cominciata: per i punti questo posto è del computer, o di chi se n'è andato
+    if (via && t.posti?.[seat] && !t.posti[seat].bot) t.posti[seat] = { ...t.posti[seat], lasciato: true };
+    t.sostituitiPartita = (t.sostituitiPartita || []).filter((x) => x !== prima);
+    tempoAperto(t);
+    const m = matchOf(t, games);
+    scheduleBot(t, games, now); puntaTempo(t, m, games, now);
+  }
+  return c;
+}
+/** Una persona lascia il tavolo perché il capotavola l'ha tolta o perché l'hanno segnalata in tante: non rientra. */
+function togliDalTavolo(t, m, { games, online, now }){
+  t.tolti = [...(t.tolti || []), m.keyHash].slice(-TOLTI_MAX);
+  contoAperto(t).tolti++;
+  const id = m.id;
+  lasciaIlTavolo(t, m, { games, online, now });
+  return { ...done(), fuori: [id] };
 }
 
 /** Un messaggio da un collegamento. att viene aggiornato (id del giocatore dopo il saluto).
@@ -865,9 +954,12 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
     if (typeof msg.key !== 'string' || msg.key.length < 16 || msg.key.length > 128) return fail('chiave', 'Chiave non valida.');
     const keyHash = await hashKey(msg.key);
     let me = table.members.find((m) => m.keyHash === keyHash);
-    const name = cleanName(msg.name);
+    // al tavolo aperto a tutti il nome scritto sul telefono non conta e non esce: ci si chiama come il proprio animale
+    if (!me && table.tolti?.includes(keyHash)) return fail('fuori', FUORI);
+    const animale = table.anonimo ? animalePer(table, animaleValido(msg.animale) || me?.animale) : null;
+    const name = table.anonimo ? nomeAnimale(animale) : cleanName(msg.name);
     // G14: il filtro delle parole offensive (packages/giocatore/src/nomi.js); il nome lo vedono tutti, anche sulla TV
-    if (name && nomeOffensivo(name)) return fail('nome', 'Non puoi usare questo nome: scegline un altro.');
+    if (name && !table.anonimo && nomeOffensivo(name)) return fail('nome', 'Non puoi usare questo nome: scegline un altro.');
     // G26: lo stesso account da un altro dispositivo riprende il suo posto, se quello di prima non è collegato (senza
     // codice del posto: la persona l'ha dimostrata il server con la sessione). Mai per gli ospiti; e solo se chi ospita
     // dice chi è collegato (senza online, come per «Eri seduto qui?», nessun posto si riprende).
@@ -878,14 +970,21 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
     if (!me){
       if (table.sfida) return fail('sfida', 'Questo tavolo è una sfida del giorno: si gioca da soli.');
       if (table.solo && humans(table).length >= 1) return fail('tavolo-solo', 'A questo tavolo si gioca da soli contro il computer: non si siede nessun altro.');
+      // al tavolo aperto a tutti chi arriva prende il posto di un computer, anche a partita cominciata
+      if (table.aperto) me = subentra(table, keyHash, name, msg, { games, now });
+      if (me){ me.animale = animale; att.id = me.id; }
+    }
+    if (!me){
       // chi arriva tardi: durante la partita aspetta; a partita finita entra e si siede alla prossima («ancora»)
       if (table.phase === 'partita' || table.mescola) return fail('iniziata', 'La partita è già iniziata: potrai sederti appena finisce.');
+      if (table.aperto && table.members.length >= massimoPosti(games[table.game]?.rules)) return fail('pieno', 'Il tavolo è pieno.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', `Il tavolo è pieno: ci sono già ${TABLE_LIMITS.members} giocatori.`);
       if (!name) return fail('nome', 'Scrivi il tuo nome.');
       me = { id: `g${table.nextId++}`, keyHash, name: nomeLibero(table, name), bot: null, colore: coloreLibero(table.members.map((x) => x.colore), coloreValido(msg.colore)) };
       // il telefono di prima di un posto passato (passaPosto) torna come persona nuova: per la lega è lui, non il posto
       for (const x of table.members) if (x.legaHash === keyHash) delete x.legaHash;
       table.members.push(me);
+      if (table.aperto) table.aperto.entrati++;
     } else {
       if (name) me.name = nomeLibero(table, name, me);
       // un colore nuovo, se nessun altro ce l'ha (G14)
@@ -897,7 +996,7 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
     }
     // la lingua della sua pagina (docs/gaming-hub/inglese.md): serve solo alla TV, che parla quella del capotavola
     if (LINGUE.has(msg.lingua)) me.lingua = msg.lingua;
-    me.animale = animaleValido(msg.animale) || me.animale || null;   // l'animale scelto sul telefono (G14)
+    me.animale = animale || animaleValido(msg.animale) || me.animale || null;   // l'animale scelto sul telefono (G14)
     delete me.ospite;                            // G28: l'ospite non si traccia, il tavolo non tiene un suo codice per il server
     me.utente = att.utente || null;             // l'account di questo collegamento (o nessuno): lo decide chi ospita
     me.sessione = me.utente ? att.sessione || null : null;
@@ -935,6 +1034,7 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       const g = games[msg.game];
       if (!g) return fail('gioco', 'Questo gioco non è disponibile.');
+      if (table.anonimo && !siApre(msg.game)) return fail('aperto', 'Questo gioco non si può aprire a tutti: per giocarci apri un altro tavolo.');
       if (pausa?.has(msg.game)) return fail('pausa', IN_PAUSA);
       try { table.options = resolveOptions(g.rules, msg.options || {}); } catch (e){ return fail('variante', e.message); }
       table.game = msg.game; table.phase = 'salotto'; table.match = null;
@@ -951,7 +1051,7 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
       if (pausa?.has(game)) return fail('pausa', 'La sfida di oggi è in pausa. Gioca una partita normale.');
       table.game = game; table.options = resolveOptions(games[game].rules, {}); table.phase = 'salotto'; table.match = null;
       table.members = table.members.filter((m) => !m.bot);
-      const name = BOT_NAMES.find((n) => nomeLibero(table, n) === n) || nomeLibero(table, 'Computer');
+      const name = nomeComputer(table);
       table.members.push({ id: `c${table.nextId++}`, keyHash: null, name, bot: LIVELLO_SFIDA, colore: coloreLibero(table.members.map((x) => x.colore)) });
       table.sfida = { giorno, game };
       return done();
@@ -963,7 +1063,7 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
       if (!table.game || !games[table.game].bot) return fail('bot', 'A questo gioco non si può giocare contro il computer.');
       if (table.members.length >= TABLE_LIMITS.members) return fail('pieno', 'Il tavolo è pieno.');
       const level = ['facile', 'normale', 'bravo'].includes(msg.level) ? msg.level : 'normale';
-      const name = BOT_NAMES.find((n) => nomeLibero(table, n) === n) || nomeLibero(table, 'Computer');
+      const name = nomeComputer(table);
       table.members.push({ id: `c${table.nextId++}`, keyHash: null, name, bot: level, colore: coloreLibero(table.members.map((x) => x.colore)) });
       return done();
     }
@@ -987,6 +1087,7 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
     case 'rinomina': {
       // G14: il capotavola cambia un nome che non va (il filtro non prende tutto); nel salotto, mai il computer
       if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
+      if (table.anonimo) return fail('nome', 'Al tavolo aperto a tutti ognuno si chiama come il suo animale.');
       const m = table.members.find((x) => !x.bot && x.id === msg.id);
       if (!m) return fail('persona', 'Questa persona non è al tavolo.');
       const nuovo = cleanName(msg.name);
@@ -997,12 +1098,39 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
     }
     case 'togli': {
       // G14: il capotavola toglie un posto nel salotto; chi è tolto può rientrare con il codice (un nome nuovo)
+      // Al tavolo aperto a tutti si toglie anche a partita cominciata (gioca il computer) e chi è tolto non rientra.
       if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
-      if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
+      if (table.phase === 'partita' && !table.anonimo) return fail('iniziata', 'C’è una partita in corso.');
       const m = table.members.find((x) => !x.bot && x.id === msg.id && x.id !== me.id);
       if (!m) return fail('persona', 'Questa persona non è al tavolo.');
+      if (table.anonimo) return togliDalTavolo(table, m, { games, online, now });
       table.members = table.members.filter((x) => x !== m);
       return done();
+    }
+    // «Chi può entrare»: solo chi è invitato (sempre così, se nessuno lo cambia) o tutti. Lo decide solo il capotavola,
+    // anche a partita cominciata
+    case 'aperto': {
+      if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
+      if (typeof msg.si !== 'boolean') return fail('aperto', 'Scegli «Solo chi inviti» o «Tutti».');
+      if (msg.si === !!table.aperto) return { ok: true, changed: false };
+      if (!msg.si){ chiudiATutti(table); return done(); }
+      const perche = nonSiApre(table);
+      if (perche) return fail('aperto', perche);
+      apriATutti(table, me, { games, now });
+      return done();
+    }
+    // «Segnala»: un motivo pronto, una volta per persona. Lo legge la console; con SEGNALAZIONI_VIA persone diverse chi è
+    // segnalato lascia il tavolo
+    case 'segnala': {
+      if (!table.anonimo) return fail('segnala', 'Si può segnalare solo a un tavolo aperto a tutti.');
+      if (!MOTIVI.includes(msg.motivo)) return fail('segnala', 'Scegli un motivo.');
+      const m = table.members.find((x) => !x.bot && x.id === msg.id && x.id !== me.id);
+      if (!m) return fail('persona', 'Questa persona non è al tavolo.');
+      if (m.segnalato?.includes(me.keyHash)) return { ok: true, changed: false, risposta: { t: 'segnalato' } };
+      m.segnalato = [...(m.segnalato || []), me.keyHash];
+      contoAperto(table).segnalati++;
+      if (m.segnalato.length < SEGNALAZIONI_VIA) return { ok: true, changed: true, risposta: { t: 'segnalato' } };
+      return { ...togliDalTavolo(table, m, { games, online, now }), risposta: { t: 'segnalato' } };
     }
     case 'reazione': {
       // G14: una faccia o una frase pronta, sulla TV vicino al posto per REAZIONE_MS; niente testo libero
@@ -1077,6 +1205,7 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
       if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       if (msg.code == null){ table.lega = null; return done(); }
+      if (table.anonimo) return fail('lega', 'Un tavolo aperto a tutti non può giocare per una lega.');
       if (!leghe) return fail('lega', 'Le leghe si giocano al tavolo online.');
       if (!isCodiceLega(msg.code)) return fail('lega', 'Il codice della lega è sbagliato.');
       let info = null;
@@ -1113,6 +1242,7 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
       if (!capo) return fail('capotavola', 'Può deciderlo solo il capotavola.');
       if (table.phase === 'partita') return fail('iniziata', 'C’è una partita in corso.');
       if (!TEMPI_MOSSA.includes(msg.tempo)) return fail('tempo', 'Scegli «Nessun limite di tempo», «30 secondi» o «1 minuto».');
+      if (table.aperto && !msg.tempo) return fail('tempo', 'Al tavolo aperto a tutti c’è sempre un tempo per la mossa: 30 secondi o 1 minuto.');
       table.tempo = msg.tempo;
       return done();
     }
@@ -1301,6 +1431,11 @@ export function stateFor(table, att, { games, online = new Set(), tvs = 0, entra
     me: me ? { id: me.id, name: me.name, capo: capo?.id === me.id, seat: null } : null,
   };
   if (capo?.lingua) out.table.lingua = capo.lingua;
+  // aperto a tutti, e quante persone possono ancora entrare; anonimo: i nomi sono quelli degli animali (li scrive la
+  // pagina nella sua lingua). Al capotavola, prima di scegliere: questo tavolo si può aprire?
+  if (table.aperto) out.table.aperto = { liberi: postiLiberi(table, games) };
+  if (table.anonimo) out.table.anonimo = true;
+  if (me && capo?.id === me.id && !nonSiApre(table)) out.table.siApre = true;
   // tempo per mossa: a chi tocca e quanti millisecondi restano (ogni schermo conta da quando riceve lo stato: gli
   // orologi dei telefoni non sono quello del tavolo); l'ultima mossa fatta dal computer a tempo scaduto (n le conta)
   if (table.phase === 'partita' && table.scade) out.table.scade = { seat: table.scade.seat, restano: Math.max(0, table.scade.at - now), ...(table.scade.lunga ? { lunga: true } : {}) };

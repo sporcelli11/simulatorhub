@@ -15,10 +15,10 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { isRoomId, ROLES, WS_PING, WS_PONG } from '../../../packages/protocol/src/signal.js';
 import { createRoom, handleMessage, handleClose, isExpired, deliver, liveOf, createSerial, ROOM_DEFAULTS } from './rooms.js';
-import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, isCodiceSchermo, nuovoCodiceSchermo, liberaPosti, uscita, segnaPresenti, chiusuraDi, avvisaFermi, arrivoDi, nonSiSiede, SCHERMO_DURATA_MS, TABLE_LIMITS } from '../../table/src/table.js';
+import { createTable, handle as tableHandle, stateFor, tick, presence, wakeAt, newCode, isCode, isExpired as tableExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, isCodiceSchermo, nuovoCodiceSchermo, liberaPosti, uscita, segnaPresenti, chiusuraDi, avvisaFermi, arrivoDi, nonSiSiede, FUORI, SCHERMO_DURATA_MS, TABLE_LIMITS } from '../../table/src/table.js';
 import { leggiModo, decidiTavolo, CORPO_TAVOLO_MAX, CORPO_USCITA_MAX } from '../../table/src/apertura.js';
 import { SCHERMO_TV } from '../../table/src/schermo.js';
-import { creaSala, ricevi, giro, visita, picco, adesso as salaAdesso } from '../../sala/src/sala.js';
+import { creaSala, ricevi, giro, visita, picco, aperti, adesso as salaAdesso } from '../../sala/src/sala.js';
 import { riassuntoSala, improntaSala } from '../../sala/src/avviso.js';
 import { aperturaTavoli } from '../../api/src/config.js';
 import { limitatori } from '../../api/src/limiti.js';
@@ -131,6 +131,16 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
     if (!fine && k === t.sala) return;
     t.sala = k;
     ricevi(sala, r); giro(sala); picco(sala, quantePagine(), Date.now());
+    mandaElenchi();
+  };
+  const elenchi = new Set();
+  const fogliElenco = () => [false, true].map((prova) => JSON.stringify({ t: 'aperti', tavoli: aperti(sala, { prova }) }));
+  let elenco = fogliElenco().join();
+  const mandaElenchi = () => {
+    const fogli = fogliElenco();
+    if (fogli.join() === elenco) return;
+    elenco = fogli.join();
+    for (const e of elenchi) try { e.ws.send(fogli[e.prova ? 1 : 0]); } catch { /* caduto */ }
   };
   import('../../api/src/admin/adesso.js').then((m) => m.salaInSviluppo(async (percorso) => {
     giro(sala);
@@ -350,6 +360,20 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
       });
       return;
     }
+    if (url.pathname === '/api/aperti'){
+      const origin = req.headers.origin;
+      if (!origin || new URL(origin).host !== req.headers.host){ socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
+      if (!(await entro(req, 'api', 'aperti'))) return troppeWs(socket);
+      wss.handleUpgrade(req, socket, head, (ws) => {
+        const e = { ws, prova: url.searchParams.get('prova') === '1' };
+        elenchi.add(e);
+        ws.on('error', (x) => log('errore del WebSocket', x.code || x.message));
+        ws.on('message', (d) => { if (d.toString() === 'ping') ws.send('pong'); });
+        ws.on('close', () => elenchi.delete(e));
+        ws.send(JSON.stringify({ t: 'aperti', tavoli: aperti(sala, { prova: e.prova }) }));
+      });
+      return;
+    }
     const tm = url.pathname.match(/^\/api\/tavoli\/([A-Z]{5})\/ws$/);
     if (tm){
       const t = isCode(tm[1]) && tables.get(tm[1]);
@@ -379,6 +403,7 @@ export function startDevServer({ port = 8787, host = '127.0.0.1', dist = join(RO
             const r = await tableHandle(t.table, conn.att, msg, { games: GAMES, online: onlineOf(t), leghe: legheTavolo, schermi: schermiTavolo, segretoSfida: apiEnv?.SFIDA_SEGRETO || '' });
             if (!r.ok) ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg }));
             if (r.risposta) ws.send(JSON.stringify(r.risposta));
+            if (r.fuori) for (const c of [...t.conns]) if (r.fuori.includes(c.att.id)){ t.conns.delete(c); c.att.id = null; c.ws.send(JSON.stringify({ t: 'errore', code: 'fuori', msg: FUORI })); c.ws.close(4003, 'fuori'); }
             if (r.changed){ tableSend(t); tableWrite(t); }
             tableWake(t);
             await leghePoi(t);

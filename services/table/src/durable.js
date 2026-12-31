@@ -13,7 +13,7 @@
 // Ogni scrittura nello storage conta nel limite giornaliero di Cloudflare: il tavolo scrive solo ciò che è cambiato,
 // la sveglia è sempre nel futuro (prossimaSveglia, table.js) e, se suona troppo spesso senza che nessuno scriva,
 // smette di riprogrammarsi (SVEGLIA.maxPerFinestra, incidente del 15/12/2026).
-import { createTable, handle, stateFor, tick, presence, riprendiDaSola, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, liberaPosti, uscita, segnaPresenti, avvisaFermi, arrivoDi, nonSiSiede, ospitiConAccount, SVEGLIA, PENDING } from './table.js';
+import { createTable, handle, stateFor, tick, presence, riprendiDaSola, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, liberaPosti, uscita, segnaPresenti, avvisaFermi, arrivoDi, nonSiSiede, ospitiConAccount, FUORI, SVEGLIA, PENDING } from './table.js';
 import { legheDa } from '../../lega/src/lega.js';
 import { GAMES } from '../../../games/index.js';
 
@@ -232,6 +232,12 @@ export class Table {
   online(){ return new Set(this.sockets().map((c) => c.att.id).filter(Boolean)); }
   /** Chi non è più al tavolo: i suoi collegamenti ancora aperti (un'altra scheda) non sono più di quel posto. */
   scollega(ids){ for (const c of this.sockets()) if (ids.includes(c.att.id)) try { c.ws.serializeAttachment({ ...c.att, id: null }); } catch { /* già chiuso */ } }
+  /** Chi è stato tolto da un tavolo aperto a tutti legge perché, e il suo collegamento si chiude. */
+  saluta(ids){
+    for (const c of this.sockets()) if (ids.includes(c.att.id)) try {
+      c.ws.send(JSON.stringify({ t: 'errore', code: 'fuori', msg: FUORI })); c.ws.serializeAttachment({ ...c.att, id: null, gone: true }); c.ws.close(4003, 'fuori');
+    } catch { /* già chiuso */ }
+  }
   broadcast(){
     const all = this.sockets();
     const online = new Set(all.map((c) => c.att.id).filter(Boolean));
@@ -307,6 +313,7 @@ export class Table {
       ws.serializeAttachment(att);
       if (!r.ok){ try { ws.send(JSON.stringify({ t: 'errore', code: r.error, msg: r.msg })); } catch { /* */ } }
       if (r.risposta){ try { ws.send(JSON.stringify(r.risposta)); } catch { /* */ } }
+      if (r.fuori) this.saluta(r.fuori);
       const moved = presence(this.table, this.online(), Date.now());   // chi rientra ferma l'orologio del capotavola
       await this.save();
       if (r.changed || moved) this.broadcast();

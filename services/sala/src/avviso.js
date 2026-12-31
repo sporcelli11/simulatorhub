@@ -2,10 +2,13 @@
 // il server di sviluppo. Il tavolo non aspetta mai la risposta: se la Sala non risponde si perde un conto, non una mossa.
 
 import { ospitiConAccount } from '../../table/src/table.js';
+import { riassuntoAperto } from '../../table/src/aperti.js';
+import { GAMES } from '../../../games/index.js';
 
 /** I numeri del tavolo. collegati: gli attributi dei collegamenti aperti ({ role, id }). Nessun nome, nessun account. */
 export function riassuntoSala(table, collegati = [], fine = null){
   if (!table?.code) return null;
+  const aperto = riassuntoAperto(table, GAMES);
   const umani = (table.members || []).filter((m) => !m.bot), chi = new Set(umani.map((m) => m.id));
   return {
     codice: table.code, nato: table.createdAt || 0, gioco: table.game || null, fase: table.phase || 'salotto',
@@ -13,11 +16,11 @@ export function riassuntoSala(table, collegati = [], fine = null){
     computer: (table.members || []).length - umani.length, tv: collegati.filter((a) => a.role === 'tv').length,
     giocate: table.played || 0, inizio: table.phase === 'partita' ? table.inizio || 0 : 0, mosse: table.mosseUmane || 0,
     ospitiAccount: ospitiConAccount(table), nonSeduti: Math.max(0, table.nonSeduti || 0), ...(typeof table.amici === 'boolean' ? { amici: table.amici } : {}),
-    ...(table.prova ? { prova: true } : {}), ...(table.visita ? { visita: true } : {}), ...(fine ? { fine, ultimo: table.giocatoAt || 0 } : {}),
+    ...(aperto ? { aperto } : {}), ...(table.prova ? { prova: true } : {}), ...(table.visita ? { visita: true } : {}), ...(fine ? { fine, ultimo: table.giocatoAt || 0 } : {}),
   };
 }
 /** Uguale per due riassunti che per la Sala non cambiano niente: le mosse, da sole, non fanno partire un avviso. */
-export const improntaSala = (r) => (r ? [r.gioco, r.fase, r.persone, r.telefoni, r.computer, r.tv, r.giocate, r.inizio, r.ospitiAccount, r.nonSeduti].join('|') : '');
+export const improntaSala = (r) => (r ? [r.gioco, r.fase, r.persone, r.telefoni, r.computer, r.tv, r.giocate, r.inizio, r.ospitiAccount, r.nonSeduti, ...(r.aperto ? Object.values(r.aperto) : [])].join('|') : '');
 
 /** La Sala è una sola; nasce nella stessa giurisdizione dei tavoli (UE). null se il binding non c'è. */
 export function salaDi(env){

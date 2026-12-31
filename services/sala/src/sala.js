@@ -13,6 +13,8 @@
 //   conto si corregge. L'esito va sempre al giorno in cui la partita è cominciata;
 // - «ospiti»: le persone che si sono sedute oltre a chi ha aperto il tavolo, contate dal momento in cui erano di più:
 //   chi esce e rientra non conta due volte. «inviti»: i tavoli aperti per giocare con gli amici e i loro ospiti;
+// - «pubblici»: i tavoli che qualcuno ha aperto a tutti (docs/gaming-hub/stanze-pubbliche.md). Non sono inviti: si contano
+//   a parte, e finché sono aperti stanno nell'elenco che vede chi è sul sito (aperti);
 // - «prova»: tavolo aperto da un browser automatico o da chi ha detto di non contarlo. Si tiene a parte.
 export const SALA_LIMITI = Object.freeze({ fuoriMs: 5 * 60_000, subitoMs: 2 * 60_000, prestoMs: 5 * 60_000, dimenticaMs: 7 * 3600_000, tavoli: 1000, giorni: 400 });
 export const MODI = Object.freeze(['soli', 'insieme']);
@@ -34,7 +36,10 @@ export const contoVuoto = () => ({ cominciate: 0, finite: 0, subito: 0, presto: 
 /** tavoli aperti per giocare insieme; conOspiti: con almeno un ospite; senza: chiusi senza che arrivasse nessuno; ospiti e
  *  account: quanti e quanti con un account; nonSeduti: hanno aperto il link o il QR e non si sono seduti. */
 export const invitiVuoti = () => ({ tavoli: 0, conOspiti: 0, senza: 0, ospiti: 0, account: 0, nonSeduti: 0 });
-export const giornoVuoto = (giorno) => ({ giorno, inviti: invitiVuoti(), aperti: 0, mai: { vuoto: 0, sola: 0, compagnia: 0 }, visite: 0, invitate: 0, visiteTavolo: 0, visitePartita: 0,
+/** tavoli aperti a tutti; conOspiti: dove è entrato qualcuno; entrati: quante persone; subentri: a partita cominciata;
+ *  tolti: dal capotavola o per le segnalazioni; segnalati: le segnalazioni. */
+export const pubbliciVuoti = () => ({ tavoli: 0, conOspiti: 0, entrati: 0, subentri: 0, tolti: 0, segnalati: 0 });
+export const giornoVuoto = (giorno) => ({ giorno, inviti: invitiVuoti(), pubblici: pubbliciVuoti(), aperti: 0, mai: { vuoto: 0, sola: 0, compagnia: 0 }, visite: 0, invitate: 0, visiteTavolo: 0, visitePartita: 0,
   giochi: {}, prove: { aperti: 0, cominciate: 0, finite: 0 }, ore: Array(24).fill(0) });
 
 /** nata: da quando la Sala conta; tavoli: codice → voce; giorni: giorno → conto; toccati: le chiavi da scrivere. */
@@ -59,6 +64,8 @@ export function pulisci(r){
     persone: intero(r.persone, 100), telefoni: intero(r.telefoni, 100), computer: intero(r.computer, 100), tv: intero(r.tv, 10),
     giocate: intero(r.giocate, 1e6), inizio: intero(r.inizio, 1e14), mosse: intero(r.mosse, 1e6), prova: r.prova === true, visita: r.visita === true,
     ospitiAccount: intero(r.ospitiAccount, 100), nonSeduti: intero(r.nonSeduti, 1000), amici: typeof r.amici === 'boolean' ? r.amici : null,
+    aperto: r.aperto && typeof r.aperto === 'object' ? { ora: r.aperto.ora === true, liberi: intero(r.aperto.liberi, 30), entrati: intero(r.aperto.entrati, 1000), subentri: intero(r.aperto.subentri, 1000),
+      tolti: intero(r.aperto.tolti, 1000), segnalati: intero(r.aperto.segnalati, 1000), lingua: r.aperto.lingua === 'en' ? 'en' : 'it' } : null,
     ultimo: intero(r.ultimo, 1e14), fine: r.fine === 'scaduto' || r.fine === 'chiuso' ? r.fine : null,
   };
 }
@@ -91,7 +98,7 @@ function ripartito(sala, v){ if (v.mai){ giorno(sala, v.giorno).mai[v.mai]--; v.
 function ospiti(sala, v, r){
   const o = v.ospiti ||= { n: 0, account: 0, nonSeduti: 0 }, prima = { ...o };
   o.n = Math.max(o.n, r.persone - 1, 0); o.account = Math.min(o.n, Math.max(o.account, r.ospitiAccount)); o.nonSeduti = r.nonSeduti;
-  if (v.prova || !v.contato || v.amici == null) return;
+  if (v.prova || !v.contato || v.amici == null || v.pubblico) return;
   const nuovo = !v.invito && (v.amici || o.n > 0);
   if (!nuovo && (!v.invito || (o.n === prima.n && o.account === prima.account && o.nonSeduti === prima.nonSeduti))) return;
   const i = (giorno(sala, v.giorno).inviti ||= invitiVuoti()), da = nuovo ? { n: 0, account: 0, nonSeduti: 0 } : prima;
@@ -99,6 +106,31 @@ function ospiti(sala, v, r){
   if (o.n && !da.n) i.conOspiti++;
   i.ospiti += o.n - da.n; i.account += o.account - da.account; i.nonSeduti += o.nonSeduti - da.nonSeduti;
 }
+
+/** Un tavolo aperto a tutti: nel conto del giorno in cui è nato solo quello che è cambiato. Se era contato tra quelli che
+ *  aspettano un invito e non è ancora arrivato nessuno, esce da lì. */
+function pubblici(sala, v, r){
+  const a = r.aperto;
+  if (!a) return;
+  const prima = v.aperto || { entrati: 0, subentri: 0, tolti: 0, segnalati: 0 };
+  v.aperto = a;
+  if (a.ora) v.apertoDal ??= r.visto; else delete v.apertoDal;
+  if (v.prova || !v.contato) return;
+  const g = giorno(sala, v.giorno), p = (g.pubblici ||= pubbliciVuoti());
+  if (!v.pubblico){
+    v.pubblico = true; p.tavoli++;
+    if (v.invito && !v.ospiti?.n){ v.invito = false; g.inviti.tavoli--; }
+  }
+  if (a.entrati && !prima.entrati) p.conOspiti++;
+  for (const k of ['entrati', 'subentri', 'tolti', 'segnalati']) p[k] += Math.max(0, a[k] - prima[k]);
+}
+/** I tavoli dove si può entrare adesso: aperti a tutti, con qualcuno collegato e almeno un posto. Nessun nome. prova: chi
+ *  guarda è una prova nostra, e vede solo le prove; tutti gli altri non le vedono mai. */
+export const APERTI_MAX = 24;
+export const aperti = (sala, { prova = false } = {}) => Object.values(sala.tavoli)
+  .filter((v) => v.aperto?.ora && v.aperto.liberi > 0 && v.telefoni > 0 && !!v.prova === prova)
+  .sort((a, b) => (a.fase === 'partita') - (b.fase === 'partita') || (b.apertoDal || 0) - (a.apertoDal || 0)).slice(0, APERTI_MAX)
+  .map((v) => ({ codice: v.codice, gioco: v.gioco, persone: v.telefoni, computer: v.computer, liberi: v.aperto.liberi, gioca: v.fase === 'partita', lingua: v.aperto.lingua }));
 
 /** Le persone collegate ai tavoli adesso (le prove non contano). */
 export const collegate = (sala) => Object.values(sala.tavoli).reduce((s, v) => s + (v.prova ? 0 : v.telefoni), 0);
@@ -155,6 +187,7 @@ export function ricevi(sala, dati, now = Date.now()){
   }
   Object.assign(v, { gioco: r.gioco, fase: r.fase, persone: r.persone, telefoni: r.telefoni, computer: r.computer, tv: r.tv, giocate: r.giocate, mosse: r.mosse, visto: now });
   v.massimo = Math.max(v.massimo, r.persone);
+  pubblici(sala, v, { ...r, visto: now });
   ospiti(sala, v, r);
   if (r.telefoni > 0){ v.vuotoDa = null; if (v.partita) riprende(sala, v); ripartito(sala, v); }
   else v.vuotoDa ??= now;
@@ -203,7 +236,7 @@ export const statoTavolo = (v) => (v.telefoni === 0 ? 'vuoto' : v.fase === 'part
 export function adesso(sala, pagine = 0, now = Date.now()){
   const tutti = Object.values(sala.tavoli), veri = tutti.filter((v) => !v.prova);
   const vista = (v) => ({ codice: v.codice, gioco: v.gioco || null, stato: statoTavolo(v), modo: v.partita?.modo || (v.persone >= 2 ? 'insieme' : 'soli'),
-    persone: v.telefoni, posti: v.persone, computer: v.computer, tv: v.tv, partite: v.giocate, amici: v.amici ?? null, ospiti: v.ospiti?.n ?? Math.max(0, v.massimo - 1), ospitiAccount: v.ospiti?.account ?? 0, nonSeduti: v.ospiti?.nonSeduti ?? 0, nato: v.nato, inizio: v.partita?.inizio || null, vuotoDa: v.vuotoDa });
+    persone: v.telefoni, posti: v.persone, computer: v.computer, tv: v.tv, partite: v.giocate, amici: v.amici ?? null, ospiti: v.ospiti?.n ?? Math.max(0, v.massimo - 1), ospitiAccount: v.ospiti?.account ?? 0, nonSeduti: v.ospiti?.nonSeduti ?? 0, ...(v.aperto ? { aperto: { ora: v.aperto.ora, entrati: v.aperto.entrati, tolti: v.aperto.tolti, segnalati: v.aperto.segnalati } } : {}), nato: v.nato, inizio: v.partita?.inizio || null, vuotoDa: v.vuotoDa });
   const g = momento(now).giorno, tavoli = collegate(sala);
   return {
     ora: now, nata: sala.nata, giorno: g,
