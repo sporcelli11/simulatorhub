@@ -1,7 +1,7 @@
 # «Tu questo gioco come lo chiami?» (31/12/2026)
 
 Sergio ha mandato un Reel andato bene (`instagram.com/reel/DhkgkXnCLFf`, un gioco per telefono su Bari) e ha chiesto di studiarlo e rifarlo per Desco.
-Si rifà il meccanismo, non il video: testi, disegni, musica e scena sono nostri. **Non è pubblicato**: aspetta il sì di Sergio.
+Si rifà il meccanismo, non il video: testi, disegni, musica e scena sono nostri. **Programmato col sì di Sergio** (31/12).
 
 ## Che cosa si è osservato
 
@@ -32,6 +32,7 @@ Salento (salentolive24.com). **Senza seconda fonte**: Zompacavallo, Pigghia l'as
 scelgono prima della partita, e il testo del post lo dice.
 
 Testi, copertina e video: `/mnt/project-files/campagna/reel-virale-31-12/`. Esame con le regole delle piattaforme: `../regole-annunci-piattaforme.md` §6.
-Data proposta: domenica 3/1/2027 alle 18:30 su Instagram, Facebook e TikTok (nessun altro post in quel posto, controllato su Buffer il 31/12).
+Esce da solo con Buffer domenica 3/1/2027 alle 18:30 su Instagram, Facebook e TikTok (id in `/mnt/project-files/campagna/buffer/programma.json` e `programma-tiktok.json`).
+Etichetta AI accesa su Instagram e TikTok; su Facebook la mette Sergio dopo l'uscita.
 
 **Non verificato**: mai ascoltato a orecchio né visto su un telefono vero; le zone coperte dai pulsanti di TikTok sono una stima.

@@ -111,6 +111,6 @@ Post normale, non per la pubblicità a pagamento.
 | V12 | Voce sintetica: etichetta AI accesa e riga nel testo |
 | V13 | Passa: materiale nuovo |
 | P1, P2 | Passa: il testo parla del Cucù e manda a `desco.games/cucu`, che si apre |
-| P3 | Da accendere quando si pubblica |
+| P3 | Passa: accesa nel post programmato su TikTok |
 
 Lampi (`lampi.py`): 0,127 del quadro oltre 3 al secondo, sotto il limite di 0,25.
