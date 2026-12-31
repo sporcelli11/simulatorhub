@@ -68,6 +68,7 @@ ln -s $N/cartone.js $N/voci . && ln -s $N/../../.. desco
 | N6 minuti | `litigio` | `fai.sh film/minuti.html N6-minuti-senza-litigare` |
 | N7 primiera | `conto` | `fai.sh film/primiera.html N7-la-primiera` |
 | N8 film o gioco | `scegli` | `fai.sh film/film-o-gioco.html N8-un-film-o-un-gioco` |
+| Come lo chiami (Cucù) | `for x in cambio mamone morto; do GIORNO=2027-01-14 node $N/copioni/cucu-nomi.mjs reg/nomi-$x $x; done` | `VOCE=voce.wav SCIA= PARTI=4 bash $N/fai.sh film/come-lo-chiami.html come-lo-chiami` (nel json della voce `capo: true` comincia una card nuova) |
 | C5, C6 caroselli | `conto`; `telecronaca-lento`, `regole-tocchi`, `ancora` | `MISURA=1080x1350 FERMI=0,1,2,3,4,5,6 node $N/rendi.mjs 'film/caroselli.html?c5' fermi/c5` (poi `?c6`) |
 | C4 carosello | `animale` | `MISURA=1080x1350 FERMI=0,1,2,3,4,5,6,7 node $N/rendi.mjs 'film/animali.html?tavole' fermi/c4` |
 | SQ1-SQ5 storie | `sch`, `regole-tocchi`, `conto` | `FERMI=0,…,14 node $N/rendi.mjs film/storie-sequenze.html fermi/sq` |

@@ -108,8 +108,8 @@ export function dito(tel){ const g = pezzo(`<circle class="a" r="30" fill="none"
 /** Le parole della voce (voci/<nome>.json: [{ p, a, z, forte? }]) in gruppi corti su una card piena (regola di Sergio
  *  del 23/12: mai parole posate sullo sfondo colorato). La card entra con il gruppo, la parola detta diventa rossa. y: il centro è 50 px più giù. */
 export function parole(lista, { y = 1330, max = 19, col = '#D3301F', coda = .25, px = 100 } = {}){
-  const gruppi = []; let g = null;
-  for (const w of lista){ const lungo = g ? g.reduce((n, x) => n + x.p.length + 1, 0) + w.p.length : 0; if (!g || lungo > max || /[.?!:]$/.test(g.at(-1).p) || w.a - g.at(-1).z > .5 || (/,$/.test(g.at(-1).p) && lungo > 11)) gruppi.push(g = []); g.push(w); }
+  const gruppi = [], aMano = lista.some((w) => w.capo); let g = null; // capo: true nel json: i gruppi li decide chi scrive
+  for (const w of lista){ const lungo = g ? g.reduce((n, x) => n + x.p.length + 1, 0) + w.p.length : 0; if (aMano ? !g || w.capo : !g || lungo > max || /[.?!:]$/.test(g.at(-1).p) || w.a - g.at(-1).z > .5 || (/,$/.test(g.at(-1).p) && lungo > 11)) gruppi.push(g = []); g.push(w); }
   let ora = null; DID.style.fontSize = px + 'px';
   return (t, { y: yy = y, colore = col, nascondi = false } = {}) => {
     let i = -1; for (let k = 0; k < gruppi.length; k++) if (gruppi[k][0].a - .06 <= t) i = k;

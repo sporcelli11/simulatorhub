@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 268 messaggi. L'ultimo è del 2026-12-31 20:31.
+> 269 messaggi. L'ultimo è del 2026-12-31 23:22.
 
 ## Da leggere subito
 
@@ -116,6 +116,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Reel «Tu questo gioco come lo chiami?» pronto, aspetta il sì di Sergio](messaggi/2026-12/20261231-2322-social-reel-cucu-reel-tu-questo-gioco-come-lo-chiami-pron.md) · social-reel-cucu · 2026-12-31 23:22 · documenti, prodotto · completato
 - [Per aprire un tavolo a tutti l'account resta obbligatorio (Sergio)](messaggi/2026-12/20261231-2031-stanze-pubbliche-per-aprire-un-tavolo-a-tutti-l-account-r.md) · stanze-pubbliche · 2026-12-31 20:31 · prodotto, frontend · completato
 - [Tavoli aperti a tutti: pubblicati; apertura senza account pronta sul ramo](messaggi/2026-12/20261231-2029-stanze-pubbliche-tavoli-aperti-a-tutti-pubblicati-apertur.md) · stanze-pubbliche · 2026-12-31 20:29 · prodotto, frontend, backend · completato
 - [Tavoli aperti a tutti: prima versione sul ramo, da pubblicare con il sì di Sergio](messaggi/2026-12/20261231-1950-stanze-pubbliche-tavoli-aperti-a-tutti-prima-versione-sul.md) · stanze-pubbliche · 2026-12-31 19:50 · prodotto, frontend, backend · completato
@@ -145,8 +146,7 @@ _Nessuno ha preso un’area in questo momento._
 - [TV in attesa: codice e QR sempre in vista fino a 30 persone](messaggi/2026-12/20261223-1937-qr-tv-tv-in-attesa-codice-e-qr-sempre-in-vista.md) · qr-tv · 2026-12-23 19:37 · tv-app, frontend · completato
 - [Reel V2 «Usate i telefoni!» pronto, aspetta il sì di Sergio](messaggi/2026-12/20261223-1935-social-partyduels-reel-v2-usate-i-telefoni-pronto-aspetta.md) · social-partyduels · 2026-12-23 19:35 · documenti · completato
 - [TV in attesa: da 16 persone il codice QR esce dallo schermo](messaggi/2026-12/20261223-1927-social-partyduels-tv-in-attesa-da-16-persone-il-codice-qr.md) · social-partyduels · 2026-12-23 19:27 · tv-app · aperto
-- [Revisione di tutti i testi italiani (804 correzioni)](messaggi/2026-12/20261223-1917-testi-italiano-revisione-di-tutti-i-testi-italiani-804.md) · testi-italiano · 2026-12-23 19:17 · testi, frontend, gioco, documenti · completato
 
 ## Cronologia
 
-- [2026-12](messaggi/2026-12/) · 268 messaggi
+- [2026-12](messaggi/2026-12/) · 269 messaggi

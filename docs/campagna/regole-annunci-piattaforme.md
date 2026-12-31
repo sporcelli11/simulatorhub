@@ -93,3 +93,24 @@ Controllato da chi l'ha fatto, non da una seconda persona e non da un avvocato.
 
 **Uscito su TikTok il 25/12 alle 13:05** (tiktok.com/@desco.games/video/7723211343314177313). **Esito: si può pubblicare come post. Per pagarlo servono prima L1 e L4**, che sono modifiche al sito e aspettano il sì di Sergio.
 La tovaglia di Natale c'è fino al 6 gennaio: dopo, il video mostrerebbe un tavolo che non si può più scegliere e va rifatto.
+
+### «Tu questo gioco come lo chiami?» (31/12/2026)
+
+Post normale, non per la pubblicità a pagamento.
+
+| Riga | Esito |
+|---|---|
+| V1 | Passa: lettore di codici su 147 fotogrammi (5 al secondo), nessun codice letto |
+| V2, V4 | Passa: solo il Cucù; nessuna parola di denaro, si parla di vite |
+| V3 | **Non passa per gli annunci**: si vedono carte e panno verde dall'inizio. Per un post normale la riga non vale |
+| V5, V6 | Passa: 1080×1920, 29,2 s, −16,5 LUFS, musica fatta in codice e voce |
+| V7 | Passa: nessun tratto fermo per più di 0,7 secondi |
+| V8 | Passa: le card si leggono a 360 pixel; le scritte sono fuori dalla zona dei pulsanti di TikTok (stima) |
+| V9 | Passa: nessun pulsante finto. Dentro il telefono si vedono i pulsanti veri del gioco |
+| V10, V11 | Passa: nessun confronto, nessun marchio di altri, solo animali disegnati |
+| V12 | Voce sintetica: etichetta AI accesa e riga nel testo |
+| V13 | Passa: materiale nuovo |
+| P1, P2 | Passa: il testo parla del Cucù e manda a `desco.games/cucu`, che si apre |
+| P3 | Da accendere quando si pubblica |
+
+Lampi (`lampi.py`): 0,127 del quadro oltre 3 al secondo, sotto il limite di 0,25.

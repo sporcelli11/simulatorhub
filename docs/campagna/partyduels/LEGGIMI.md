@@ -53,3 +53,6 @@ storyboard in [`08-usate-i-telefoni.md`](08-usate-i-telefoni.md).
 **V3, «La TV fa la domanda, tu rispondi dal telefono»** (25/12, dopo il rifiuto di TikTok alla promozione di V2): fatto apposta per gli annunci, solo il Quiz delle
 feste, senza codice QR, carte, dadi e panno verde. Sergio: «appena fai il contenuto, pubblicalo direttamente» (solo TikTok, non vale per la spesa). Lista delle
 regole ed esame riga per riga in [`../regole-annunci-piattaforme.md`](../regole-annunci-piattaforme.md): **si passa prima di ogni contenuto nuovo**.
+
+**«Tu questo gioco come lo chiami?»** (31/12, terzo esempio di Sergio): il Cucù e i suoi quasi venti nomi, con la voce di Leo. Fatto, **aspetta il sì di Sergio**
+per il 3/1 alle 18:30 su Instagram, Facebook e TikTok. Analisi, storyboard e fonti in [`09-come-lo-chiami.md`](09-come-lo-chiami.md).

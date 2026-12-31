@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script type="module">
+// Copertina di «Come lo chiami?»: FERMI=0 node rendi.mjs film/copertina-come-lo-chiami.html <cartella>. Le scritte stanno nel quadrato centrale (420-1500).
+import * as K from '/cartone.js';
+const { pezzo, attore, fondo, cartello, carta, AVORIO, ORO, INK } = K;
+pezzo(fondo('#2f8f7a', { raggi: '#2a8370' }));
+[['Saltacavallo', 300, 300, -5, ORO, 72], ['Cucco', 850, 250, 4, AVORIO, 72], ['Tuktuk', 830, 395, -3, '#8FD6A8', 72], ['Asu ca fuce', 260, 455, 3, '#8CC4FF', 72]].forEach(([s, x, y, r, c, px]) => pezzo(cartello(s, { px, sfondo: c, sp: -2 })).posa({ x, y, r }));
+pezzo(cartello('Tu questo gioco', { px: 110 })).posa({ x: 540, y: 680, r: -2.5 });
+pezzo(cartello('come lo chiami?', { px: 110, col: '#D3301F' })).posa({ x: 540, y: 880, r: 1.8 });
+[['orso', '#3f6fb5', 190, -.9, 'rabbia'], ['gatto', K.CORALLO, 890, -.9, 'rabbia'], ['volpe', ORO, 540, 1, '']].forEach(([id, m, x, u, nota], i) => attore(id, { maglia: m }).recita(1, { x, y: i === 2 ? 1440 : 1400, s: i === 2 ? 4.4 : 3.9, umore: u, nota, respira: 0, tr: [9, -9, -4][i], mani: i === 2 ? null : [[-46, 46], [i ? -20 : 50, i ? 4 : 4]] }));
+pezzo(`<rect x="-40" y="1680" width="1160" height="400" fill="${K.LEGNO}" stroke="${INK}" stroke-width="10"/><rect x="-40" y="1680" width="1160" height="40" fill="#a65c38"/>`);
+[['C1', 330, -9], ['D9', 540, 3], ['B3', 750, 10]].forEach(([c, x, r]) => pezzo(carta(c)).posa({ x, y: 1660, s: 1.7, r }));
+K.pagina(() => {}, 1);
+</script></body></html>
