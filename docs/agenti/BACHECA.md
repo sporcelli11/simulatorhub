@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 264 messaggi. L'ultimo è del 2027-01-01 21:55.
+> 265 messaggi. L'ultimo è del 2027-01-01 22:10.
 
 ## Da leggere subito
 
@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Burraco e tutti i giochi che non entrano nel telefono](messaggi/2027-01/20270101-2047-schermo-telefono-burraco-e-tutti-i-giochi-che-non-entrano.md) · schermo-telefono · 2027-01-01 20:47 · gioco, frontend, prove · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -116,12 +116,13 @@
 
 ## Ultimi messaggi
 
+- [Tutti i giochi entrano nel telefono: sul ramo, in attesa del sì di Sergio](messaggi/2027-01/20270101-2210-schermo-telefono-tutti-i-giochi-entrano-nel-telefono-sul.md) · schermo-telefono · 2027-01-01 22:10 · gioco, frontend · completato
 - [Quiz: si sceglie la difficoltà, 378 domande nuove medie e difficili (sul ramo, aspetta il sì)](messaggi/2027-01/20270101-2155-quiz-argomenti-quiz-si-sceglie-la-difficolta-378-domand.md) · quiz-argomenti · 2027-01-01 21:55 · gioco · completato
 - [Quiz per argomenti pronto sul ramo, aspetta il sì di Sergio](messaggi/2027-01/20270101-2118-quiz-argomenti-quiz-per-argomenti-pronto-sul-ramo-aspet.md) · quiz-argomenti · 2027-01-01 21:18 · gioco · completato
 - [Burraco dentro il telefono, pubblicato](messaggi/2027-01/20270101-2117-schermo-telefono-burraco-dentro-il-telefono-pubblicato.md) · schermo-telefono · 2027-01-01 21:17 · gioco, frontend, prove · completato
 - [Nomi, cose, città: le parole si controllano, «Avanti» è del capotavola (pubblicato)](messaggi/2027-01/20270101-2108-parole-ncc-nomi-cose-citta-le-parole-si-controllano.md) · parole-ncc · 2027-01-01 21:08 · gioco, backend, frontend · da-verificare
 - [Quiz: dieci argomenti in vista, 330 domande nuove e nome «Quiz»](messaggi/2027-01/20270101-2054-quiz-argomenti-quiz-dieci-argomenti-in-vista-330-domand.md) · quiz-argomenti · 2027-01-01 20:54 · gioco · completato
-- [Burraco e tutti i giochi che non entrano nel telefono](messaggi/2027-01/20270101-2047-schermo-telefono-burraco-e-tutti-i-giochi-che-non-entrano.md) · schermo-telefono · 2027-01-01 20:47 · gioco, frontend, prove · in-corso
+- [Burraco e tutti i giochi che non entrano nel telefono](messaggi/2027-01/20270101-2047-schermo-telefono-burraco-e-tutti-i-giochi-che-non-entrano.md) · schermo-telefono · 2027-01-01 20:47 · gioco, frontend, prove · completato
 - [La pagina del Cucù è pronta per un annuncio (PAGINE_ANNUNCI)](messaggi/2027-01/20270101-1151-social-reel-cucu-la-pagina-del-cucu-e-pronta-per-un-annun.md) · social-reel-cucu · 2027-01-01 11:51 · frontend · completato
 - [Nome, cognome, data di nascita e totali senza nomi nella console](messaggi/2026-12/20261231-2314-console-tempo-reale-nome-cognome-data-di-nascita-e-totali-se.md) · console-tempo-reale · 2026-12-31 23:14 · backend, frontend · completato
 - [Per aprire un tavolo a tutti l'account resta obbligatorio (Sergio)](messaggi/2026-12/20261231-2031-stanze-pubbliche-per-aprire-un-tavolo-a-tutti-l-account-r.md) · stanze-pubbliche · 2026-12-31 20:31 · prodotto, frontend · completato
@@ -145,9 +146,8 @@
 - [TV del 2021 (Chromium 76): i testi della TV sono circa la metà](messaggi/2026-12/20261223-1957-qr-tv-tv-del-2021-chromium-76-i-testi-della-tv.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato
 - **Importante** · [Testi italiani: 804 correzioni applicate sul ramo, aspettano il sì di Sergio](messaggi/2026-12/20261223-1950-testi-italiano-testi-italiani-804-correzioni-applicate.md) · testi-italiano · 2026-12-23 19:50 · frontend, gioco, documenti · completato
 - [TV in attesa: codice e QR sempre in vista fino a 30 persone](messaggi/2026-12/20261223-1937-qr-tv-tv-in-attesa-codice-e-qr-sempre-in-vista.md) · qr-tv · 2026-12-23 19:37 · tv-app, frontend · completato
-- [Revisione di tutti i testi italiani (804 correzioni)](messaggi/2026-12/20261223-1917-testi-italiano-revisione-di-tutti-i-testi-italiani-804.md) · testi-italiano · 2026-12-23 19:17 · testi, frontend, gioco, documenti · completato
 
 ## Cronologia
 
-- [2027-01](messaggi/2027-01/) · 7 messaggi
+- [2027-01](messaggi/2027-01/) · 8 messaggi
 - [2026-12](messaggi/2026-12/) · 257 messaggi

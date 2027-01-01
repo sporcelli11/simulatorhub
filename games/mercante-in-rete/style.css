@@ -460,3 +460,50 @@ button.mr-mia { cursor: pointer; touch-action: manipulation; }
 }
 /* la barra delle azioni vuota non tiene il suo posto: è posto in più per le tue carte */
 .tel.gioco-mercante-in-rete .tel-mano .barra-azioni:empty { min-height: 0; padding: 0; }
+
+.mr-perse { display: none; margin: 4px 0 0; text-align: center; font-size: var(--fs-2); color: var(--testo-2); }
+/* le tue figure stanno tutte sotto gli occhi: più sono, più si stringono, in più colonne (--entra, colonne.js) */
+@media (orientation: portrait) and (max-width: 599px) {
+  .tel.gioco-mercante-in-rete .mano-scorre .mr-mie { --fw: calc(21vw * var(--entra, 1)); grid-template-columns: repeat(auto-fill, minmax(calc(21vw * var(--entra, 1)), 1fr)); gap: calc(8px * var(--entra, 1)) 5px; margin-top: 4px; }
+  .tel.gioco-mercante-in-rete .mano-scorre .mr-mie.mr-poche { --fw: calc(26vw * var(--entra, 1)); grid-template-columns: repeat(auto-fill, minmax(calc(26vw * var(--entra, 1)), 1fr)); }
+  .tel.gioco-mercante-in-rete .mano-scorre .mr-corto .mr-mie { --fw: 15vw; grid-template-columns: none; margin-top: 0; }
+  .tel.gioco-mercante-in-rete .mr-schede { margin-bottom: 4px; padding: 3px; }
+  .tel.gioco-mercante-in-rete .mr-schede button { min-height: 40px; }
+  /* le carte perse non servono più: sul telefono si contano in una riga, così il posto è delle carte che si giocano ancora */
+  .tel.gioco-mercante-in-rete .mano-scorre .mr-persa { display: none; }
+  .tel.gioco-mercante-in-rete .mano-scorre .mr-perse { display: block; }
+  /* il nome segue la misura della figura; senza l'articolo sta intero anche quando le carte sono tante */
+  .tel.gioco-mercante-in-rete .tel-mano .mr-art { display: none; }
+  .tel.gioco-mercante-in-rete .mano-scorre .mr-fig-nome { font-size: max(.5625rem, min(var(--fs-1), calc(var(--fw) * .17))); letter-spacing: -.3px; }
+  /* quando sopra ci sono offerte, prezzi e banco, le tue carte passano in una fila sola che scorre di lato (.in-fila, colonne.js) */
+  .tel.gioco-mercante-in-rete .mano-scorre.in-fila > .mr-mie { --fw: calc(19vw * var(--entra, 1)); grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; justify-content: start; gap: 6px; overflow-x: auto; overflow-y: hidden; margin-top: 2px; padding: 3px 4px; scrollbar-width: none; }
+  .tel.gioco-mercante-in-rete .mano-scorre.in-fila > .mr-mie::-webkit-scrollbar { display: none; }
+  .tel.gioco-mercante-in-rete .mano-scorre.in-fila .mr-perse { display: none; }
+  /* sul banco le carte in vendita stanno in una fila sola che scorre di lato, con il prezzo sull'angolo in alto, lontano dal
+     nome: in più file, dieci carte in vendita spingevano le altre fuori dallo schermo */
+  .tel.gioco-mercante-in-rete .mr-banco { --fw: 15.5vw; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; margin: 2px 4px 4px; padding: 10px 6px 4px; overflow-x: auto; scrollbar-width: none; }
+  .tel.gioco-mercante-in-rete .mr-banco::-webkit-scrollbar { display: none; }
+  .tel.gioco-mercante-in-rete .mr-banco > :first-child { margin-left: auto; }
+  .tel.gioco-mercante-in-rete .mr-banco > :last-child { margin-right: auto; }
+  body[data-gesti] .tel.gioco-mercante-in-rete .mr-banco [data-trascina] { touch-action: pan-x; }
+  .tel.gioco-mercante-in-rete .mr-banco .mr-mia { flex: none; flex-direction: column; }
+  .tel.gioco-mercante-in-rete .mr-banco .mr-mia .mr-cartellino { position: absolute; top: -8px; right: -4px; z-index: 1; }
+  .tel.gioco-mercante-in-rete .mr-banco .mr-fig { min-height: 0; height: auto; }
+  .tel.gioco-mercante-in-rete .mr-banco .mr-fig-nome { font-size: .625rem; }
+  .tel.gioco-mercante-in-rete .mr-banco-vuoto { min-height: 24px; }
+  /* le offerte ricevute e quella che aspetta: una riga bassa ciascuna */
+  .tel.gioco-mercante-in-rete .mr-proposta { margin-bottom: 3px; padding: 2px 8px; }
+  .tel.gioco-mercante-in-rete .mr-proposta p { font-size: .875rem; line-height: 1.15; }
+  .tel.gioco-mercante-in-rete .mr-proposta .mr-btn { min-height: 40px; padding-left: .8em; padding-right: .8em; font-size: 1rem; }
+  .tel.gioco-mercante-in-rete .mr-mia-offerta { margin-bottom: 3px; }
+  .tel.gioco-mercante-in-rete .mr-mia-offerta p { font-size: .875rem; line-height: 1.15; }
+  .tel.gioco-mercante-in-rete .mr-mia-offerta .mr-btn { min-height: 36px; }
+}
+/* telefoni con pochissima altezza: nella fila delle tue carte resta la figura, il nome lo dice il foglio dei prezzi quando la scegli */
+@media (orientation: portrait) and (max-width: 599px) and (max-height: 600px) {
+  .tel.gioco-mercante-in-rete .mano-scorre.in-fila > .mr-mie .mr-fig-nome { display: none; }
+}
+/* senza carte in mano da mostrare resta il posto dove riportare quelle messe sul banco */
+@media (orientation: portrait) and (max-width: 599px) {
+  .tel.gioco-mercante-in-rete .mano-scorre > .mr-mie[data-drop] { min-height: 44px; }
+}

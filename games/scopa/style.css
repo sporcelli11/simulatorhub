@@ -333,3 +333,13 @@
 .tv-tavolo div.sc .sc-punteggio .conta-parola { display: none; }
 .tv-tavolo div.sc .sc-punteggio .conta { font-size: 1.15em; }
 .tv-tavolo div.sc .sc-coppia-nomi { font-size: 1.1em; }
+
+/* a fine smazzata in tre, sul telefono: tre colonne strette, con il nome intero sotto la faccia e senza la scritta «Computer» */
+@media (orientation: portrait) and (max-width: 599px) {
+  .tel .sc-parti.n3 { gap: 6px; }
+  .tel .sc-parti.n3 .sc-parte { min-width: 0; padding: 8px 4px; }
+  .tel .sc-parti.n3 .sc-parte-chi, .tel .sc-parti.n3 .sc-parte-chi .chi-riga { max-width: 100%; min-width: 0; }
+  .tel .sc-parti.n3 .chi-riga { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  .tel .sc-parti.n3 .persona-segno { display: none; }
+  .tel .sc-parti.n3 .sc-preso { padding-left: .4em; padding-right: .4em; font-size: .8125rem; }
+}

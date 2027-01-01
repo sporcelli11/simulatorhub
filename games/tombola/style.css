@@ -297,3 +297,18 @@
   .tb-scena { visibility: hidden; }
   .tb-figura, .tb-figura *, .tb-disco, .tbs-diavoli, .tb-resta, .tb-resta svg, .tb-lato, .tb-tabellone, .tb-n, .cartella .num, .tb-grido, .tb-premi li, .tb-aspettano .pedina, .tb-buio ~ .arena::after, .tb-buio ~ .tv-tavolo .tb::before { animation: none !important; }
 }
+
+/* le cartelle e «I tuoi numeri» stanno nello schermo senza scorrere: le caselle si abbassano quanto basta (--entra,
+   colonne.js). Da tre cartelle in su restano grandi e si scorre: quella con il numero uscito viene in vista da sola */
+@media (orientation: portrait) and (max-width: 520px) and (max-height: 779px) {
+  .tel.gioco-tombola .cartelle:not(.tb-una) .cartella span { aspect-ratio: auto; height: calc(((100vw - 62px) / 9) * var(--entra, 1)); }
+  .tel.gioco-tombola .tb-una .cartella span { height: calc(max(2.75rem, 6vh) * var(--entra, 1)); }
+  /* la casella bassa: il segno tiene la larghezza della casella, così il numero ci sta sopra per intero */
+  .tel.gioco-tombola .cartelle .cartella .segnato { background-size: 100% auto; }
+  .tel.gioco-tombola .cartelle .tb-tuoi:not([open]) > summary { padding: .45em 0; }
+}
+@media (orientation: portrait) and (max-width: 520px) and (max-height: 600px) {
+  .tel.gioco-tombola .tb-piattino, .tel.gioco-tombola .tb-barra-grido { min-height: 3.25rem; padding-top: 2px; padding-bottom: 2px; }
+  .tel.gioco-tombola .tb-segno-scelta { width: 2.75rem; height: 2.75rem; }
+  .tel.gioco-tombola .cartella { padding: 5px 7px; gap: 2px 3px; }
+}

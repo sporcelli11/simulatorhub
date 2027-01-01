@@ -80,7 +80,7 @@ function tavolo(st, sel, tocchi){
     return `<div class="so-col${acceso(`c${i}`)}" role="group" aria-label="colonna ${i + 1}${col.giu ? `, ${carteN(col.giu)} ${col.giu === 1 ? 'coperta' : 'coperte'}` : ''}">${fondo}${giu}${su}</div>`;
   }).join('');
   const lunga = Math.max(...v.cols.map((c) => c.giu + c.su.length));
-  return `<div class="so ${misuraDi(lunga)}${tocchi ? ' da-telefono' : ''}${alzata ? ' so-scelta' : ''}">
+  return `<div class="so ${misuraDi(lunga)}${tocchi ? ' da-telefono' : ''}${alzata ? ' so-scelta' : ''}"${tocchi ? ' data-entra=".55"' : ''}>
     <div class="so-alto"><div class="so-mazzo">${tallone}${pozzo}</div><div class="so-basi" role="group" aria-label="Le basi">${basi}</div></div>
     <div class="so-colonne">${colonne}</div>
   </div>`;

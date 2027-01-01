@@ -266,7 +266,7 @@ export default {
       : legge ? `Leggi agli altri<span class="solo-voce">: ${esc(chiamata(st))}</span>` : uscito;
     // il grido prende il posto del piattino: il pollice è già lì, e le cartelle non si spostano
     const sotto = grida ? `<div class="barra-azioni tb-barra-grido"><button class="btn tb-grido" type="button" data-act="tb-grida:${grida.prize}">Grida: ${PRIZE_NAMES[grida.prize].toUpperCase()}!</button></div>` : piattino();
-    return `${momento(testo, { turno: !!grida, nastro: !!mio })}<div class="mano-scorre cartelle${v.cards?.length === 1 ? ' tb-una' : ''} tb-con-${segnoScelto()}">${cards}${iTuoiNumeri(st)}</div>${sotto}`;
+    return `${momento(testo, { turno: !!grida, nastro: !!mio })}<div class="mano-scorre cartelle${v.cards?.length === 1 ? ' tb-una' : ''} tb-con-${segnoScelto()}" data-entra=".62"${(v.cards?.length || 0) > 2 ? ' data-elenco' : ''}>${cards}${iTuoiNumeri(st)}</div>${sotto}`;
   },
 
   /** Dopo ogni disegno: con tante cartelle quella con il numero da segnare viene in vista (una volta per numero). Non

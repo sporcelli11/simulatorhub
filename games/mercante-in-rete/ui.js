@@ -53,7 +53,7 @@ const COLPI = ['', 'E uno…', 'E due…'];
 export function figHTML(id, { tag = 'div', extra = '', attrs = '', sotto = null, sopra = '' } = {}){
   const f = figura(id);
   if (!f) return '';
-  const nome = sotto ?? `<span class="mr-fig-nome${f.nome.split(/[ ’]/).some((w) => w.length >= 10) ? ' mr-lungo' : ''}">${f.nome.replace('’', '’<wbr>')}</span>`;
+  const nome = sotto ?? `<span class="mr-fig-nome${f.nome.split(/[ ’]/).some((w) => w.length >= 10) ? ' mr-lungo' : ''}">${f.nome.replace(/^(Il |Lo |La |I |Le |L’)/, '<span class="mr-art">$1</span>').replace('’</span>', '’</span><wbr>')}</span>`;
   return `<${tag} class="mr-fig ${extra}" style="border-color:${f.colore}" data-fig="${f.id}" ${attrs}>${disegnoFigura(f.id)}${nome}${sopra}</${tag}>`;
 }
 // i punti d'arrivo dei gesti (gesti.js): il banco delle vendite e le tue carte
@@ -211,7 +211,7 @@ function mercato(st, corto = false){
   const v = st.view, seat = st.me?.seat;
   const altri = siTratta(v) ? v.offers.filter((o) => o.seat !== seat) : [];
   if (!altri.length) return '';
-  return `<div class="mr-mercato${corto ? ' mr-corto' : ''}"><h3>Compra</h3><div class="mr-mie"${corto ? ' data-scorre' : ''}>${altri.map((o) => {
+  return `<div class="mr-mercato${corto ? ' mr-corto' : ''}"><h3>Compra</h3><div class="mr-mie"${corto ? ' data-scorre data-fila' : ''}>${altri.map((o) => {
     const dentro = `${figHTML(o.card)}<span class="mr-di">${pedina(st, o.seat)}</span>`;
     return (st.legal || []).some((a) => a.type === 'compra' && a.card === o.card)
       ? `<button class="mr-mia mr-voce" data-k="mr-m-${o.card}" type="button" data-act="compra:${o.card}:${o.price}" aria-label="${coinsText(o.price)}: compra ${nomeInFrase(o.card)} da ${who(st, o.seat)}">${dentro}<span class="mr-prezzo">${gett(o.price)}</span></button>`
@@ -279,7 +279,7 @@ export default {
     return `<div class="mr mr-f-${premi ? 'premi' : v.phase} mr-c${cols}${seats.length > 6 ? ' mr-stretti' : ''}${seats.length > 10 ? ' mr-due-file' : ''}${v.prizes.length > 3 ? ' mr-tanti-premi' : ''}${tv && !premi && siBacheca(v) ? ' mr-con-bacheca' : ''}${premi && !centro ? ' mr-solo-premi' : ''}${seats.length > 3 ? ' mr-scorre' : ''}">
       <div class="mr-premi" role="group" aria-label="Carte premio">${prizesHTML(st, tv && premi)}</div>
       <div class="mr-centro">${centro}</div>
-      <div class="mr-giocatori">${seats.map(seat).join('')}</div>
+      <div class="mr-giocatori" data-fila>${seats.map(seat).join('')}</div>
     </div>`;
   },
 
@@ -351,7 +351,7 @@ export default {
       // durante l'estrazione le carte in vendita stanno sul banco (si trascinano in mano o si toccano per ritirarle), le
       // altre in mano (si trascinano sul banco o si toccano per venderle); il prezzo sta sotto ogni carta
       const live = v.hands[seat].filter((c) => !(tratta && onSale(c))).map((c) => (tratta ? `<button class="mr-mia ${sel === c ? 'mr-scelta' : ''}" data-k="mr-c-${c}" type="button" data-play="${c}" aria-pressed="${sel === c}">${figHTML(c)}</button>` : `<div class="mr-mia">${figHTML(c)}</div>`)).join('');
-      const banco = tratta && v.hands[seat].length ? `<div class="mr-banco" data-drop="${BANCO}">${v.hands[seat].filter(onSale).map((c) => {
+      const banco = tratta && v.hands[seat].length ? `<div class="mr-banco" data-scorre data-fila data-drop="${BANCO}">${v.hands[seat].filter(onSale).map((c) => {
         const o = onSale(c), togli = mossaDi(st, 'togli', c);
         const tag = `<span class="mr-cartellino">${gett(o.price)}</span>`;
         return togli ? `<button class="mr-mia mr-vende" data-k="mr-v-${c}" type="button" data-trascina="${c}" data-act="togli:${c}" aria-label="${nomeFigura(c)}, in vendita a ${coinsText(o.price)}: ritirala">${figHTML(c)}${tag}</button>`
@@ -361,14 +361,14 @@ export default {
       const won = v.prizes.filter((p) => p.open && p.seat === seat).map((p) => `<div class="mr-mia mr-vinta" role="img" aria-label="${nomeFigura(p.card)}: premio di ${coinsText(p.amount)}">${figHTML(p.card)}<span class="mr-cartellino">${gett(`+${p.amount}`)}</span></div>`).join('');
       // le tue carte sono il punto d'arrivo di quelle che si ritirano dal banco
       const quante = v.hands[seat].length + v.lost[seat].length + v.prizes.filter((p) => p.seat === seat).length;
-      const grid = live || gone || won || banco ? `<div class="mr-mie${quante <= 6 && quante !== 4 ? ' mr-poche' : ''}"${banco ? ` data-drop="${MANO}"` : ''}>${won}${live}${gone}</div>` : '<p class="mr-piccolo">Nessuna carta</p>';
+      const grid = live || gone || won || banco ? `<div class="mr-mie${quante <= 6 && quante !== 4 ? ' mr-poche' : ''}" data-scorre${banco ? ` data-drop="${MANO}"` : ''}>${won}${live}${gone}</div>${gone ? `<p class="mr-perse">Hai perso ${cardsText(v.lost[seat].length)}</p>` : ''}` : '<p class="mr-piccolo">Nessuna carta</p>';
       // il banco (o, scelta la carta, i prezzi) sta fuori dalle carte che scorrono: si vede sempre (04/12). «Compra» sta
       // sopra le tue carte: sotto, con 13 figure in mano, nessuno la trovava (MER-4). Con un'offerta da decidere
       // non c'è: prima si risponde, e le tue figure restano in vista (in «Degli altri» si compra sempre)
       sopra = sell || banco; dentro = `${proposte ? '' : mercato(st, true)}${grid}`;
     }
     return `${momento(hint, { turno: go })}${buttons}${proposte}${/mr-vendi/.test(sopra) ? '' : attesa}${schede}${sopra}
-      <div class="mano-scorre">${dentro}</div>${azioni([])}`;
+      <div class="mano-scorre"${inAltri ? ' data-entra=".6" data-elenco' : ' data-entra=".62" data-o-fila'}>${dentro}</div>${azioni([])}`;
   },
 
   /** La scelta resta solo su una carta che si può ancora vendere, o su cui si può ancora fare un'offerta; fatta l'offerta

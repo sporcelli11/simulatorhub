@@ -285,3 +285,17 @@ button.bt.as-prendi { min-width: 9.5rem; min-height: 3rem; margin-bottom: .25rem
 .tv-fine .as-fine-carta { font-size: 1.05rem; } .tv-fine .as-fine-carta .carta.mini-faccia { --cw: 5vw; margin: 0; }
 .tv-fine .as-fine-asino .carta.mini-faccia { --cw: 11vw; }
 .tv-fine .as-paga { max-width: none; font-size: 1.1rem; padding: 1.2vh 2vw; } .tv-fine .as-paga b { font-size: 2rem; }
+
+/* telefono in verticale: con sette avversari i nomi uscivano dalle targhe; stanno in due file, tutti interi */
+@media (orientation: portrait) and (max-width: 599px) {
+  .tel.gioco-asino .tel-tavolo .as-tanti .as-giocatori { flex-wrap: wrap; justify-content: center; overflow: visible; --t-w: calc(25% - 5px); }
+  .tel.gioco-asino .tel-tavolo .as-tanti .as-giocatori > .t-posto.t-posto { position: relative; left: auto; right: auto; margin: 0; padding: 4px 3px; }
+  .tel.gioco-asino .tel-tavolo .as-tanti .as-posto .pedina.avatar { width: 1.75rem; height: 1.75rem; font-size: .875rem; }
+  .tel.gioco-asino .tel-tavolo .as-tanti .as-posto .chi-nome { text-overflow: ellipsis; letter-spacing: 0; }
+}
+
+/* telefoni stretti (320 px): «Salvo» intero nella sua targa */
+@media (orientation: portrait) and (max-width: 345px) {
+  .tel.gioco-asino .tel-tavolo .as-posto .targhetta { padding: .1em .25em; font-size: .75rem; }
+  .tel.gioco-asino .tel-tavolo .as-posto .targhetta .ico { display: none; }
+}

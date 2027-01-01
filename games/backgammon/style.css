@@ -81,3 +81,10 @@ button.bg-punta, button.bg-barra, button.bg-fuori { cursor: pointer; -webkit-tap
 .bg-offerto { box-shadow: 0 0 0 3px var(--anello); }
 .bg-spento { opacity: .45; border-color: var(--inchiostro-900); }
 .tv-tavolo .bg-chi .bg-cubo { width: 2.6em; height: 2.6em; font-size: 1.15em; }
+
+/* telefono in verticale: la riga di chi gioca è larga quanto il tavolo, non quanto il campo: il nome si legge intero */
+@media (orientation: portrait) and (max-width: 599px) {
+  .tel-tavolo .bg-chi { width: min(100%, 92vw); }
+  /* le punte larghe quanto si può, anche quando lo schermo è basso: il dito ne prende una sola */
+  .tel-tavolo .bg-tavola { width: min(100%, 92vw); }
+}

@@ -13,7 +13,7 @@
 // le carte di un gioco si alzano con un tocco ciascuna anche quando si trascina ({ carta } senza su), poi se ne trascina
 // una e partono tutte; gli altri posti giocano con il computer «bravo» (altri), perché la mano finisca.
 // Uso: node tools/e2e/hub-gesti-giochi.mjs [giochi…] [--solo trascina|tocca]   (dopo `npx vite build`; DEBUG=1 stampa i
-// tocchi che arrivano alla pagina; LARGO=360 usa un telefono largo 360 px invece di 412)
+// tocchi che arrivano alla pagina; LARGO=360 usa un telefono largo 360 px invece di 412, ALTO=560 alto così: il tavolo si rimpicciolisce)
 // Durata: qualche minuto (le prese restano in tavola un attimo, come nel gioco).
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -91,8 +91,8 @@ const GIOCHI = {
   // Burraco: il tallone e gli scarti sulla mano; le carte alzate con un tocco ciascuna, poi una di loro portata sul «+»
   // (calata) o su un gioco (attacco); una carta sola sul monte degli scarti. Calate e attacchi si preferiscono (sono i
   // gesti con più carte). La mano disegnata parte solo dalle carte (data-play): la prima mossa è pescare, quindi può non
-  // comparire. Le parole del telefono si contano in ogni stato in cui Anna muove (P, 09 §2.5: al più 12 in partita)
-  burraco: { n: 2, options: { punti: 0 }, gesto: (a) => a.type !== 'avanti', stessaMano: (st) => (st.view.covered?.[st.me?.seat] ? null : st.view.hand), aiuto: false, parole: 12, tipi: true,
+  // comparire. Le parole del telefono si contano in ogni stato in cui Anna muove (P, 09 §2.5: al più 12 in partita; qui 13 dall'1/1/2027, con «Pesca o prendi gli scarti» sotto «Tocca a te»)
+  burraco: { n: 2, options: { punti: 0 }, gesto: (a) => a.type !== 'avanti', stessaMano: (st) => (st.view.covered?.[st.me?.seat] ? null : st.view.hand), aiuto: false, parole: 13, tipi: true,
     scegli: (l, rnd) => { const giochi = l.filter((a) => a.cards); return giochi.length && rnd() < 0.7 ? giochi[Math.floor(rnd() * giochi.length)] : null; } },
 };
 const args = process.argv.slice(2);
@@ -275,7 +275,7 @@ async function tavolo(game, { n, options = {}, altri = null }){
 async function telefono(T){
   // LARGO=360: lo stesso telefono più stretto (le schermate a metà gesto si guardano anche così)
   const largo = Number(process.env.LARGO) || 0;
-  const ctx = await browser.newContext({ ...devices['Pixel 7'], ...(largo ? { viewport: { width: largo, height: Math.round(largo * 2) } } : {}) });
+  const ctx = await browser.newContext({ ...devices['Pixel 7'], ...(largo ? { viewport: { width: largo, height: Number(process.env.ALTO) || Math.round(largo * 2) } } : {}) });
   await ctx.addInitScript(([k]) => { try { localStorage.setItem('desco.chiave', k); localStorage.setItem('desco.nome', 'Anna'); localStorage.setItem('desco.intro', '1'); } catch { /* */ } }, [T.gs[0].key]);
   const p = await ctx.newPage();
   p.errori = []; p.on('pageerror', (e) => p.errori.push(e.message));

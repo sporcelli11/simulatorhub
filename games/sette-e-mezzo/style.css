@@ -309,3 +309,8 @@
   .tel.gioco-sette-e-mezzo .sm-mia { --cw: 7.5vh; }
   .tel.gioco-sette-e-mezzo .sm-mazzo { --cw: 7.5vh; }
 }
+
+@media (orientation: portrait) and (max-width: 599px) and (max-height: 600px) {
+  .tel.gioco-sette-e-mezzo .sm-mie { --sm-cop: calc(max(56px, min(22vw, 84px, 11.5vh)) * var(--entra, 1)); }
+  .tel.gioco-sette-e-mezzo .sm-gioco { padding-top: calc(10px * var(--entra, 1)); margin-bottom: 2px; }
+}

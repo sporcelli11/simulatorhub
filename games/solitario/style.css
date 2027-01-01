@@ -65,3 +65,9 @@ button.so-tallone { cursor: pointer; }
 @media (max-width: 899px) and (orientation: landscape) {
   .tel-tavolo .so { --cw: min(calc((58vw - 40px) / 7), 13vh); }
 }
+
+/* telefono in verticale: le strisce delle carte in colonna sono alte quanto lo schermo permette, così il dito le prende;
+   con una colonna lunga si stringono finché tutto sta nel tavolo (--entra, colonne.js) */
+@media (orientation: portrait) and (max-width: 599px) {
+  .tel-tavolo .so.da-telefono { height: 100%; --so-su: calc(.37 * var(--entra, 1)); --so-giu: calc(.14 * var(--entra, 1)); }
+}

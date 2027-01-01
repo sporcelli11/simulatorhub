@@ -81,6 +81,41 @@
 @media (orientation: portrait) and (min-height: 780px) {
   .tel.gioco-ramino.compatto .tel-tavolo .s4-calate .s4-gioco, .tel.gioco-ramino.compatto .tel-tavolo .s4-calate .s4-nuovo { --cw: 44px; }
 }
+@media (orientation: portrait) and (max-width: 599px) {
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-calate .s4-gioco, .tel.gioco-ramino.compatto .tel-tavolo .s4-calate .s4-nuovo { --cw: calc(42px * var(--entra, 1)); }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-calate .s4-nuovo { min-width: 40px; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-calate { padding-bottom: 2px; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-lato { overflow: hidden; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-mazzi { --cw: calc(56px * var(--entra, 1)); }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-mazzo-dati { left: 50%; }
+  .tel.gioco-ramino .s4-zona .s4-mano { --cw: calc(max(48px, min(calc((100vw - 2 * var(--margine-pagina) - 4px) / 5.5), 72px, 11vh)) * var(--entra, 1)); }
+  .tel.gioco-ramino .s4-apertura { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 12px; margin-top: 2px; padding: 4px 8px; }
+  .tel.gioco-ramino .s4-apertura .s4-di { width: auto; padding: 0; font: inherit; overflow: visible; }
+  .tel.gioco-ramino .s4-apertura > p, .tel.gioco-ramino .s4-apri { font-size: 1.125rem; }
+  .tel.gioco-ramino .s4-apri { min-height: 40px; }
+  .tel.gioco-ramino .s4-preparato { gap: 4px; }
+  .tel.gioco-ramino .s4-preparato .s4-gioco { --cw: 30px; }
+  .tel.gioco-ramino .s4-preparato .conta-parola { display: none; }
+  .tel.gioco-ramino .tel-tavolo .s4-conto > .s4-giocatori, .tel.gioco-ramino .tel-tavolo .s4-conto .s4-lato { display: none; }
+  .tel.gioco-ramino .tel-tavolo .s4-conto .s4-riepilogo { gap: 6px; padding: 8px; }
+}
+@media (orientation: portrait) and (max-width: 599px) and (max-height: 600px) {
+  .tel.gioco-ramino.compatto .tel-tavolo { padding-top: 3px; }
+  .tel.gioco-ramino.compatto .tel-tavolo > .s4 { gap: 3px; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-n2 .s4-posto.t-posto, .tel.gioco-ramino.compatto .tel-tavolo .s4-n3 .s4-posto.t-posto, .tel.gioco-ramino.compatto .tel-tavolo .s4-n4 .s4-posto.t-posto { flex-direction: row; flex-wrap: nowrap; justify-content: center; padding: 3px 4px; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-n4 .s4-chi { flex-direction: row; gap: 7px; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-posto .pedina.avatar { width: 1.5rem; height: 1.5rem; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-n4 .s4-posto .conta.piccola.s4-carte { position: absolute; top: 0; left: 1.5rem; height: 1rem; min-width: 1rem; min-height: 0; padding: 0 3px; justify-content: center; border-radius: 999px; background: var(--avorio); color: var(--inchiostro-900); box-shadow: 0 0 0 1px var(--inchiostro-900); font-size: .75rem; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-n4 .s4-posto .s4-carte .ico, .tel.gioco-ramino.compatto .tel-tavolo .s4-n4 .s4-posto .conta.piccola.s4-punti, .tel.gioco-ramino.compatto .tel-tavolo .s4-posto .s4-una, .tel.gioco-ramino.compatto .tel-tavolo .s4-n4 .s4-fuori .targhetta { display: none; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-n4 .s4-chi .segno-posto.segno-bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-lato { padding-top: 2px; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-mazzi { gap: 4px; }
+  .tel.gioco-ramino.compatto .tel-tavolo .s4-mazzo-dati .conta.piccola { min-width: 1.625rem; height: 1.5rem; font-size: .875rem; }
+  .tel.gioco-ramino.compatto .tel-mano > .momento { min-height: 2.25rem; margin: 0 0 2px; }
+  .tel.gioco-ramino.compatto .tel-mano > .momento .nastro { padding: .2rem .9rem; font-size: 1.0625rem; line-height: 1.15; }
+  .tel.gioco-ramino.compatto .tel-mano > .momento .nastro small { font-size: .875rem; line-height: 1.15; }
+  .tel.gioco-ramino.compatto .s4-mano { padding-top: calc(var(--cw) * .18); }
+}
 @media (min-width: 900px) and (min-height: 560px) {
   .tel.gioco-ramino:not(.essenziale) > .tel-tavolo { max-width: 1480px; }
   .tel.gioco-ramino:not(.essenziale) .tel-tavolo .s4 { gap: 10px; }

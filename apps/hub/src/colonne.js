@@ -86,15 +86,48 @@ function misura(el, verticale){
   el.style.setProperty('--passo', `${(m.passo - spazio).toFixed(1)}px`);
   cols.forEach((c, i) => { c.style.setProperty('--s', `${m.s[i].toFixed(1)}px`); c.style.setProperty('--s1', `${m.s1[i].toFixed(1)}px`); });
 }
+/**
+ * Un riquadro che deve contenere tutto senza scorrere ([data-entra], 1/1/2027: i giochi calati della Scala 40, tallone e
+ * pozzo, la mano con l'apertura che si prepara). --entra va da 1 alla misura minima scritta nell'attributo («.5»): il CSS
+ * del gioco la moltiplica per la larghezza delle sue carte. Si cerca la più grande con cui il contenuto sta; se non
+ * basta nemmeno la minima il riquadro scorre, come prima. Solo sui telefoni in verticale.
+ */
+function entra(el, vert){
+  el.style.removeProperty('--entra'); el.classList.remove('in-fila');
+  const troppo = () => el.scrollHeight > el.clientHeight + 1;
+  if (!vert || !el.closest('.tel') || globalThis.innerWidth >= 600 || !el.clientHeight || !troppo()) return;
+  let su = 1, giu = Number(el.dataset.entra) || .5;
+  const prova = (k) => { el.style.setProperty('--entra', k.toFixed(3)); return !troppo(); };
+  // un elenco lungo (le figure di tutti gli altri nel Mercante: [data-elenco]) che non sta nemmeno così resta grande e scorre
+  if (!prova(giu)){
+    if (el.hasAttribute('data-elenco')){ el.style.removeProperty('--entra'); return; }
+    // le carte che non stanno nemmeno così passano in una fila sola che scorre di lato ([data-o-fila], .in-fila nel CSS del gioco)
+    if (!el.hasAttribute('data-o-fila')) return;
+    el.classList.add('in-fila'); el.style.removeProperty('--entra');
+    if (!troppo() || !prova(giu)) return;
+  }
+  for (let giri = 0; giri < 5; giri++){ const k = (su + giu) / 2; if (prova(k)) giu = k; else su = k; }
+  prova(giu);
+}
 const verticale = () => typeof matchMedia === 'function' && matchMedia('(orientation: portrait)').matches;
 // il riquadro cambia misura anche dopo il disegno (caratteri che arrivano, la mano che cresce, il telefono girato): si
 // rimisura quando cambia. Le misure date non cambiano il riquadro, quindi non c'è un giro senza fine.
-const osserva = typeof ResizeObserver === 'function' ? new ResizeObserver((voci) => { const v = verticale(); for (const x of voci) misura(x.target, v); }) : null;
+const osserva = typeof ResizeObserver === 'function' ? new ResizeObserver((voci) => { const v = verticale(); for (const x of voci) (x.target.hasAttribute('data-entra') ? entra : misura)(x.target, v); }) : null;
+
+/** Solo i riquadri che devono entrare: schermo.js li rimisura a ogni prova, prima di decidere se il tavolo sta. */
+export function adattaEntra(radice = document){
+  const v = verticale();
+  for (const el of radice.querySelectorAll('[data-entra]')) entra(el, v);
+}
 
 export function adattaColonne(radice = document){
   const v = verticale();
   for (const el of radice.querySelectorAll('[data-colonne]')){
     misura(el, v);
+    osserva?.observe(el);
+  }
+  for (const el of radice.querySelectorAll('[data-entra]')){
+    entra(el, v);
     osserva?.observe(el);
   }
 }

@@ -567,7 +567,7 @@ export default {
       if (!p.in){
         // chi è fuori ha qualcosa da fare: niente carta vuota, niente «guarda e basta»
         const mosse = mossePerChiEFuori(st);
-        return `${momento(v.morto ? 'Sei un fantasma' : 'Sei fuori')}<div class="mano-scorre cu-mano-fuori">${mosse}</div>${azioni(btns)}`;
+        return `${momento(v.morto ? 'Sei un fantasma' : 'Sei fuori')}<div class="mano-scorre cu-mano-fuori" data-entra=".15">${mosse}</div>${azioni(btns)}`;
       }
     } else if (s){
       // chi perde la vita e perché, a parole (richiesta dell'11/12: «non si capisce chi paga»)
@@ -591,7 +591,7 @@ export default {
     const domanda = domandaMorto(st), prima = domanda && ['conferma', 'giudica', 'decidi'].some((t) => can(st, t));
     // un'accusa si risolve per prima, in pochi secondi: una domanda sola sullo schermo, poi tornano i pulsanti del turno
     if (prima){ go = true; hint = 'Rispondi'; btns.length = 0; fatto = ''; spiega = ''; }
-    return `${momento(hint, { turno: go })}<div class="mano-scorre${domanda ? ' cu-con-domanda' : ''}">${domanda}${mine}${fatto}${spiega}</div>${azioni(btns)}`;
+    return `${momento(hint, { turno: go })}<div class="mano-scorre${domanda ? ' cu-con-domanda' : ''}" data-entra=".6">${domanda}${mine}${fatto}${spiega}</div>${azioni(btns)}`;
   },
 
   /** La carta alzata resta alzata finché ci puoi fare qualcosa e la carta è la tua (le mosse del Cucù non hanno carta). */

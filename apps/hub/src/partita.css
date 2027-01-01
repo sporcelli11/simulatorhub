@@ -231,6 +231,13 @@
   border-radius: var(--r-2); background: var(--incasso); font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
 .fine-punti li.mio { box-shadow: inset 0 0 0 2px var(--anello); }
 .fine-punti b { flex: none; font: var(--peso-numeri) var(--fs-5) var(--font-numeri); font-synthesis: none; }
+/* sul telefono le righe della classifica restano nello schermo anche con due nomi lunghi: il robot della pedina dice già che è
+   il computer, la parola resta per il lettore di schermo */
+.tel .fine-punti { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 479px) {
+  .tel .fine-punti li { gap: var(--spazio-1); }
+  .tel .fine-punti .persona-segno.segno-computer { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 .fine h3 { font-size: var(--fs-4); margin: 0 0 var(--spazio-1); }
 /* ---- M10, livello 4 (13 §5): il risultato sale dal basso in --dur-lungo; dopo --dur-base la riga di chi ha vinto
    (.vince) si accende. Solo transform e opacity; con meno movimento i token valgono 0 e tutto è subito al suo posto ---- */
@@ -316,6 +323,13 @@ div.bt.bt-fine .bt-centro { grid-area: 1 / 1; }
 .tv-tavolo div.bt .bt-posto .conta { font-size: 1.15em; }
 .tv-tavolo div.bt .bt-nome { font-size: 1.15em; }
 .mano-compagno .chi { margin-bottom: var(--spazio-1); }
+/* sul telefono le carte del compagno stanno in una riga bassa accanto al suo nome: prima spingevano le tue sotto il bordo */
+@media (orientation: portrait) and (max-width: 599px) {
+  .mano-compagno { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; }
+  .mano-compagno .chi { display: flex; align-items: center; gap: 6px; margin: 0 6px 0 0; }
+  .mano-compagno .chi > span { margin: 0; }
+  .mano-compagno .carta.mini-faccia { --cw: 34px; }
+}
 
 /* ---- tombola (pelle «Sul tavolo», 09): il numero uscito su un disco d'oro, tabellone e premi incassati nel panno ---- */
 .tb { height: 100%; display: grid; gap: var(--spazio-2); grid-template-columns: 1fr; align-content: start; }

@@ -191,13 +191,13 @@ export default {
         return `${momento('Scegli il tuo cavallo', { turno: true })}${palio}<div class="mano-scorre cv-scelte">${btns}</div>`;
       }
       const altri = v.chiAspetta.map((p) => nomeDi(st, p));
-      return `${momento(`Hai scelto ${nome(v.mio)}`)}${palio}<div class="mano-scorre cv-mio cv-c-${v.mio}">${cavalloSVG(v.mio)}<p class="cv-riga">${altri.length ? `Stai aspettando ${esc(pochi(altri))}.` : 'Si parte!'}</p></div>`;
+      return `${momento(`Hai scelto ${nome(v.mio)}`)}${palio}<div class="mano-scorre cv-mio cv-c-${v.mio}" data-entra=".3">${cavalloSVG(v.mio)}<p class="cv-riga">${altri.length ? `Stai aspettando ${esc(pochi(altri))}.` : 'Si parte!'}</p></div>`;
     }
     if (v.phase === 'arrivo' && !v.foto){
       const g = v.guadagno[seat];
       return `${momento(g ? `Hai preso ${g} ${g === 1 ? 'punto' : 'punti'}` : 'Questa volta niente punti')}<p class="cv-riga">Tra poco parte la ${ORDINE_F[v.corsa + 1]} corsa.</p><div class="mano-scorre">${classifica(st)}</div>`;
     }
-    if (v.vince) return `${momento(ilMio(v))}<div class="mano-scorre cv-mio cv-c-${v.mio}">${cavalloSVG(v.mio)}<p class="cv-riga">Vince ${nome(v.vince)}!</p></div>`;
+    if (v.vince) return `${momento(ilMio(v))}<div class="mano-scorre cv-mio cv-c-${v.mio}" data-entra=".3">${cavalloSVG(v.mio)}<p class="cv-riga">Vince ${nome(v.vince)}!</p></div>`;
     const tocchi = sel?.tocchi || 0;
     return `${momento(ilMio(v))}<div class="cv-tifo${st.table.tv > 0 ? '' : ' cv-stretto'}"><button class="cv-curri cv-c-${v.mio}" type="button" data-act="curri" aria-label="Curri! Tifa per ${nome(v.mio)}">${unaVolta(cavalloSVG(v.mio), `cv-tocco-${v.corsa}-${tocchi}`, { classe: tocchi ? 'cv-scalpita' : '' })}<b>Curri!</b></button>
       <p class="cv-riga">Il tifo ${st.table.tv > 0 ? 'si vede sulla TV' : 'accende la folla'}, ma non fa correre il cavallo.</p></div>`;

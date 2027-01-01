@@ -9,6 +9,8 @@
 .scena-targa { position: relative; display: inline-flex; align-items: center; gap: .45em; max-width: 100%; color: var(--su-attenzione); }
 .scena-testi { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
 .scena-titolo { font: var(--peso-display) 1em/1.05 var(--font-titoli); font-synthesis: none; letter-spacing: .01em; white-space: nowrap; }
+/* sul telefono un titolo lungo («Smazzata ad Anna e Nonna Ada») va a capo invece di uscire dai bordi */
+@media (orientation: portrait) and (max-width: 599px) { .scena-titolo { white-space: normal; } }
 .scena-sotto { margin-top: .15em; font: var(--peso-forte) .5em/1.2 var(--font-testi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .scena-icona .ico { display: block; width: 1em; height: 1em; }
 .scena-disegno > svg { display: block; width: 1.3em; height: 1.3em; margin: -.1em 0; }

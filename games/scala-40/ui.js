@@ -343,14 +343,15 @@ export function creaUI(cfg = {}){
       return giochi ? `<div class="s4-gruppo">${apre(p)}<span class="s4-di">${esc(nameOf(st, p))}</span><div class="s4-giochi">${giochi}</div></div>` : '';
     }).join('');
     const pozzo = v.pozzo ? cardHTML(v.pozzo) : '<span class="s4-vuoto"></span>';
-    const centre = v.summary && (v.phase === 'riepilogo' || v.phase === 'over') ? summaryHTML(st, c)
-      : `<div class="s4-calate" data-scorre role="group" aria-label="Giochi calati">${groups || '<p class="s4-niente">Nessun gioco</p>'}${scenaAvvio(st, c)}</div>`;
+    const conto = !!v.summary && (v.phase === 'riepilogo' || v.phase === 'over');
+    const centre = conto ? summaryHTML(st, c)
+      : `<div class="s4-calate" data-scorre data-entra=".4" role="group" aria-label="Giochi calati">${groups || '<p class="s4-niente">Nessun gioco</p>'}${scenaAvvio(st, c)}</div>`;
     const d = misuraTV(v, owners, Array.from({ length: n }, (_, p) => nameOf(st, p)));
-    return `<div class="s4 s4-n${n}${d.col > 1 ? ' s4-col2' : ''}" style="--s4-k:${d.k}">
+    return `<div class="s4 s4-n${n}${d.col > 1 ? ' s4-col2' : ''}${conto ? ' s4-conto' : ''}"${conto ? ' data-lettura' : ''} style="--s4-k:${d.k}">
       <div class="s4-giocatori">${players(st)}</div>
       <div class="s4-centro">
         ${centre}
-        <div class="s4-lato">
+        <div class="s4-lato" data-entra=".35">
           <div class="s4-mazzi">
             <div class="s4-mazzo">${v.talloneCount ? backHTML(FR52) : '<span class="s4-vuoto"></span>'}<span class="s4-mazzo-dati"><span class="s4-nome-mazzo">Tallone</span>${conta('mazzo', v.talloneCount, `${cardsText(v.talloneCount)} nel tallone`, { piccola: true })}</span>${scenaRimescola(v, c)}</div>
             <div class="s4-mazzo s4-pozzo"${mio ? ` data-drop="${POZZO}" role="group" aria-label="Pozzo: scarta"` : ''}>${pozzo}<span class="s4-mazzo-dati"><span class="s4-nome-mazzo">Pozzo</span></span>${scenaPozzo(st, c)}</div>
@@ -431,7 +432,7 @@ export function creaUI(cfg = {}){
       else if (ids.length === 1) hint = perche(st);
       else hint = ids.length === 2 ? 'Servono almeno 3 carte' : 'Né scala né tris';
     }
-    return `${momento(hint, { turno: go, alto: true })}${scelte}<div class="mano-scorre s4-zona">${cardsRow}${extra}</div>${azioni(btns)}`;
+    return `${momento(hint, { turno: go, alto: true })}${scelte}<div class="mano-scorre s4-zona" data-entra=".7">${cardsRow}${extra}</div>${azioni(btns)}`;
   },
 
   /** Tocco su una carta della mano: la alza o la abbassa (la scelta di un modo si chiude). 'pozzo': lo scarto fermo. */

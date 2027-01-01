@@ -69,6 +69,14 @@ con Tizen Studio: `apps/tv-samsung/LEGGIMI.md`), anche lei mai provata su una TV
 A un agente, a parole: li riporta nella bacheca come risposta alla richiesta «Prova sulla TV Samsung UE32J6300 e
 sui telefoni veri».
 
+## Misurare se un gioco entra nel telefono (per gli agenti)
+
+`npm run build && node tools/qa/telefono.mjs --giochi <id> --semi 2` gioca partite intere, tiene le situazioni più piene e le disegna su sei
+schermi (da 320 × 568 a 412 × 732: l'altezza che resta con le barre in vista). Dice che cosa scorre, che cosa esce, che cosa non si tocca e quali
+scritte sono tagliate. `--testo 1.3` ingrandisce la scritta come fa il sistema, `--foto <cartella>` salva le schermate che non vanno
+(`--tutte`: tutte), `--misure` stampa le altezze. I conti del tempo lì sono numeri enormi: l'orologio del tavolo simulato è fermo, non è un difetto.
+I gesti con il tavolo rimpicciolito: `LARGO=360 ALTO=560 node tools/e2e/hub-gesti-giochi.mjs <id>`.
+
 ## Simulare iPhone e TV (per gli agenti, prima della prova vera)
 
 Aggiunto il 13/12/2026. Le prove nel browser (`tools/e2e/`) girano di base nel Chromium di Playwright. Con due
