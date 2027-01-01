@@ -26,7 +26,7 @@
 
 ## Chi sta lavorando su che cosa
 
-- [Burraco e tutti i giochi che non entrano nel telefono](messaggi/2027-01/20270101-2047-schermo-telefono-burraco-e-tutti-i-giochi-che-non-entrano.md) · schermo-telefono · 2027-01-01 20:47 · gioco, frontend, prove · in-corso
+_Nessuno ha preso un’area in questo momento._
 
 ## Problemi aperti
 
@@ -121,7 +121,7 @@
 - [Burraco dentro il telefono, pubblicato](messaggi/2027-01/20270101-2117-schermo-telefono-burraco-dentro-il-telefono-pubblicato.md) · schermo-telefono · 2027-01-01 21:17 · gioco, frontend, prove · completato
 - [Nomi, cose, città: le parole si controllano, «Avanti» è del capotavola (pubblicato)](messaggi/2027-01/20270101-2108-parole-ncc-nomi-cose-citta-le-parole-si-controllano.md) · parole-ncc · 2027-01-01 21:08 · gioco, backend, frontend · da-verificare
 - [Quiz: dieci argomenti in vista, 330 domande nuove e nome «Quiz»](messaggi/2027-01/20270101-2054-quiz-argomenti-quiz-dieci-argomenti-in-vista-330-domand.md) · quiz-argomenti · 2027-01-01 20:54 · gioco · completato
-- [Burraco e tutti i giochi che non entrano nel telefono](messaggi/2027-01/20270101-2047-schermo-telefono-burraco-e-tutti-i-giochi-che-non-entrano.md) · schermo-telefono · 2027-01-01 20:47 · gioco, frontend, prove · in-corso
+- [Burraco e tutti i giochi che non entrano nel telefono](messaggi/2027-01/20270101-2047-schermo-telefono-burraco-e-tutti-i-giochi-che-non-entrano.md) · schermo-telefono · 2027-01-01 20:47 · gioco, frontend, prove · completato
 - [La pagina del Cucù è pronta per un annuncio (PAGINE_ANNUNCI)](messaggi/2027-01/20270101-1151-social-reel-cucu-la-pagina-del-cucu-e-pronta-per-un-annun.md) · social-reel-cucu · 2027-01-01 11:51 · frontend · completato
 - [Nome, cognome, data di nascita e totali senza nomi nella console](messaggi/2026-12/20261231-2314-console-tempo-reale-nome-cognome-data-di-nascita-e-totali-se.md) · console-tempo-reale · 2026-12-31 23:14 · backend, frontend · completato
 - [Per aprire un tavolo a tutti l'account resta obbligatorio (Sergio)](messaggi/2026-12/20261231-2031-stanze-pubbliche-per-aprire-un-tavolo-a-tutti-l-account-r.md) · stanze-pubbliche · 2026-12-31 20:31 · prodotto, frontend · completato
