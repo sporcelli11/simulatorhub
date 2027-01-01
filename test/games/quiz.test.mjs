@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createMatch, RuleError, replay } from '../../packages/engine/src/match.js';
-import quiz, { RISPOSTE, VELOCI, SPAREGGI, TEMPI, LETTURA, MISTI } from '../../games/quiz/rules.js';
-import { DOMANDE, CATEGORIA, CATEGORIE, RIPOSO, ALTROVE } from '../../games/quiz/domande.js';
+import quiz, { RISPOSTE, VELOCI, SPAREGGI, TEMPI, LETTURA, MISTI, livelloDi } from '../../games/quiz/rules.js';
+import { DOMANDE, CATEGORIA, CATEGORIE, LIVELLO, RIPOSO, ALTROVE } from '../../games/quiz/domande.js';
 import { passiScoperta, durataScoperta, TEMPI_SCOPERTA } from '../../games/quiz/scoperta.js';
 import { createTable, handle, tick, stateFor, presence, wakeAt } from '../../services/table/src/table.js';
 import { segnaArrivo } from '../../apps/hub/src/orologio-tavolo.js';
@@ -60,6 +60,23 @@ test('quiz: contratto, giocatori da 2 a 30, opzione delle domande', () => {
     assert.equal(new Set(s.domande.map((d) => d.id)).size, n, 'domande tutte diverse');
     for (const d of s.domande) assert.deepEqual([...d.ordine].sort(), [0, 1, 2, 3]);
   }
+});
+
+test('quiz: la difficoltà: un livello solo, oppure dalle domande facili alle difficili', () => {
+  assert.deepEqual(quiz.options.difficolta.values, ['crescente', 'facile', 'media', 'difficile']);
+  assert.equal(quiz.options.difficolta.default, 'crescente');
+  const conta = (c, l) => DOMANDE.filter((_, i) => CATEGORIA[i] === c && LIVELLO[i] === l).length;
+  // la partita più lunga con lo spareggio (23 domande) sta in un argomento e in un livello soli
+  for (const c of CATEGORIE) for (const l of [1, 2, 3]) assert.ok(conta(c, l) >= 20 + SPAREGGI, `${c}, livello ${l}: ${conta(c, l)}`);
+  for (const categoria of ['tutte', ...CATEGORIE]) for (const domande of [10, 15, 20]) for (const difficolta of quiz.options.difficolta.values){
+    const s = createMatch(quiz, { seats: 3, seed: seedOf(domande + 7), options: { categoria, domande, difficolta } }).state();
+    const tutte = [...s.domande, ...s.riserva].map((d) => d.id);
+    assert.equal(tutte.length, domande + SPAREGGI);
+    assert.equal(new Set(tutte).size, tutte.length, 'nessuna ripetuta');
+    assert.deepEqual(tutte.map((i) => LIVELLO[i]), tutte.map((_, i) => livelloDi(difficolta, i, domande)));
+  }
+  assert.deepEqual(Array.from({ length: 10 }, (_, i) => livelloDi('crescente', i, 10)), [1, 1, 1, 2, 2, 2, 2, 3, 3, 3]);
+  for (const [nome, l] of [['facile', 1], ['media', 2], ['difficile', 3]]) assert.equal(livelloDi(nome, 0, 10), l);
 });
 
 test('quiz: stesso seme stessa partita; semi diversi domande e ordini diversi; lo stato è solo JSON', () => {
@@ -137,7 +154,7 @@ test('quiz: la vista non dice dov’è la risposta giusta né che cosa hanno ris
       const ora = m.state();
       for (const seat of [null, ...Array.from({ length: n }, (_, i) => i)]){
         const v = m.view(seat);
-        assert.deepEqual(Object.keys(v).sort(), ['categoria', 'domanda', 'giusta', 'guadagni', 'numero', 'phase', 'primo', 'punti', 'q', 'risposte', 'risposto', 'scelte', 'seats', 'spareggio', 'tempo', 'tot', 'velocita', ...(seat == null ? [] : ['mia', 'seat'])].sort());
+        assert.deepEqual(Object.keys(v).sort(), ['categoria', 'domanda', 'giusta', 'guadagni', 'livello', 'numero', 'phase', 'primo', 'punti', 'q', 'risposte', 'risposto', 'scelte', 'seats', 'spareggio', 'tempo', 'tot', 'velocita', ...(seat == null ? [] : ['mia', 'seat'])].sort());
         assert.equal(v.giusta, null);
         assert.equal(v.scelte, null);
         assert.equal(v.guadagni, null);

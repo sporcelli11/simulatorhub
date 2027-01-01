@@ -384,3 +384,435 @@ Chi aggiunge una domanda aggiunge qui la sua riga. Una risposta giusta sola; nie
 | Come si chiama la festa del 2 febbraio? | Candelora | Candelora |
 | Che cosa si bruciava nel camino la notte di Natale, per antica tradizione? | Un grosso ceppo | Ceppo di Natale |
 | In quale periodo cade il Capodanno cinese? | Tra gennaio e febbraio | Capodanno cinese |
+
+# Le domande medie e difficili (1/1/2027, sera)
+
+Le 378 domande scritte la sera dell’1/1/2027, con il livello e la pagina di Wikipedia in italiano in cui la risposta è stata riletta (o la fonte scritta al suo posto).
+
+## Storia, medie e difficili
+
+| Livello | Domanda | Risposta | Pagina |
+|---|---|---|---|
+| difficile | Quale pace mise fine alla guerra dei Trent’anni, nel 1648? | La pace di Vestfalia | Pace di Vestfalia |
+| difficile | Quale imperatore diede la cittadinanza romana a quasi tutto l’Impero, nel 212? | Caracalla | Constitutio Antoniniana |
+| difficile | Quale regina guidò la rivolta dei Britanni contro Roma, intorno al 60 d.C.? | Boudicca | Boudicca |
+| difficile | Di quale città antica era regina Zenobia? | Palmira | Zenobia |
+| difficile | Quale papa bandì la prima crociata, nel 1095? | Urbano II | Prima crociata |
+| difficile | Che cosa accadde a Praga nel 1618, all’inizio della guerra dei Trent’anni? | Una defenestrazione | Defenestrazione di Praga |
+| difficile | Quale re guidò i Longobardi in Italia, nel 568? | Alboino | Alboino |
+| difficile | Dove si riunì la flotta cristiana prima della battaglia di Lepanto, nel 1571? | A Messina | Battaglia di Lepanto |
+| difficile | Quale anarchico uccise il re Umberto I a Monza, nel 1900? | Gaetano Bresci | Gaetano Bresci |
+| difficile | Quale capo del governo italiano lasciò per protesta la conferenza di Parigi del 1919? | Vittorio Emanuele Orlando | Vittorio Emanuele Orlando |
+| difficile | Qual era il nome in codice dello sbarco alleato in Sicilia, nel 1943? | Husky | Sbarco in Sicilia |
+| difficile | In quale luogo sul Tamigi fu concessa la Magna Carta, nel 1215? | Runnymede | Magna Carta |
+| difficile | Quale faraone impose il culto del solo dio Aton? | Akhenaton | Akhenaton |
+| difficile | Quale trattato divise il Nuovo Mondo tra Spagna e Portogallo, nel 1494? | Tordesillas | Trattato di Tordesillas |
+| difficile | Quale di queste città NON è nello stemma della Marina Militare italiana? | Ancona | Marina Militare (Italia) |
+| difficile | Quale presidente degli Stati Uniti comprò la Louisiana da Napoleone? | Thomas Jefferson | Acquisto della Louisiana |
+| difficile | In quale città si trovava il Mausoleo, una delle sette meraviglie antiche? | Alicarnasso | Mausoleo di Alicarnasso |
+| difficile | Quale imperatore romano morì nella battaglia di Adrianopoli, nel 378? | Valente | Battaglia di Adrianopoli (378) |
+| difficile | In quale battaglia i Turchi Selgiuchidi sconfissero i Bizantini, nel 1071? | Manzicerta | Battaglia di Manzicerta |
+| difficile | Chi doppiò per primo il Capo di Buona Speranza, nel 1488? | Bartolomeo Diaz | Bartolomeo Diaz |
+| difficile | Quale generale tebano sconfisse gli Spartani a Leuttra, nel 371 a.C.? | Epaminonda | Battaglia di Leuttra |
+| difficile | Chi era il doge di Venezia durante la quarta crociata? | Enrico Dandolo | Enrico Dandolo |
+| difficile | Quale doge di Venezia fu decapitato per tradimento, nel 1355? | Marin Faliero | Marino Faliero |
+| difficile | Contro chi il Regno Unito combatté nel 1896 una guerra di meno di un’ora? | Zanzibar | Guerra anglo-zanzibariana |
+| media | In quale battaglia Annibale distrusse l’esercito romano, nel 216 a.C.? | Canne | Battaglia di Canne |
+| media | Chi depose Romolo Augustolo, l’ultimo imperatore romano d’Occidente? | Odoacre | Romolo Augusto |
+| media | Quale sultano conquistò Costantinopoli nel 1453? | Maometto II | Assedio di Costantinopoli (1453) |
+| media | Chi portò alla luce le rovine di Troia, dal 1871? | Heinrich Schliemann | Heinrich Schliemann |
+| media | Alla corte di quale imperatore visse Marco Polo in Cina? | Kublai Khan | Marco Polo |
+| media | Sotto quale dinastia fu costruita la Città Proibita di Pechino? | Ming | Città Proibita |
+| media | Quale generale ateniese vinse la battaglia di Maratona, nel 490 a.C.? | Milziade | Battaglia di Maratona |
+| media | In che anno gli Ottomani conquistarono Costantinopoli? | 1453 | Assedio di Costantinopoli (1453) |
+| media | Chi scoprì la tomba di Tutankhamon, nel 1922? | Howard Carter | Tutankhamon |
+| media | Chi arrivò per primo al Polo Sud, nel 1911? | Roald Amundsen | Roald Amundsen |
+| media | Quale Paese di oggi si chiamava Siam? | Thailandia | Thailandia |
+| media | Quale Paese vendette l’Alaska agli Stati Uniti, nel 1867? | Russia | Acquisto dell'Alaska |
+| media | Chi decifrò i geroglifici egizi, nel 1822? | Jean-François Champollion | Jean-François Champollion |
+
+## Geografia, medie e difficili
+
+| Livello | Domanda | Risposta | Pagina |
+|---|---|---|---|
+| difficile | Qual è la capitale del Bhutan? | Thimphu | Bhutan |
+| difficile | Qual è la capitale del Burkina Faso? | Ouagadougou | Burkina Faso |
+| difficile | Dove si trova il punto più basso delle terre emerse? | Sulle rive del Mar Morto | Mar Morto |
+| difficile | In quale Paese si trova il Salar de Uyuni, la distesa di sale più grande del mondo? | Bolivia | Salar de Uyuni |
+| difficile | Quale stretto divide le due isole principali della Nuova Zelanda? | Lo stretto di Cook | Stretto di Cook |
+| difficile | A quale regno appartengono le isole Fær Øer? | Danimarca | Fær Øer |
+| difficile | Qual è il lago più profondo d’Italia? | Il lago di Como | Lago di Como |
+| difficile | Qual è il comune più a sud d’Italia? | Lampedusa e Linosa | Lampedusa e Linosa |
+| difficile | Quale isola della provincia di Trapani è più vicina alla Tunisia che alla Sicilia? | Pantelleria | Pantelleria |
+| difficile | In quale regione nasce il Tevere? | Emilia-Romagna | Tevere |
+| difficile | In quale Paese africano lo spagnolo è una lingua ufficiale? | Guinea Equatoriale | Guinea Equatoriale |
+| difficile | Quale Paese ha più fusi orari, contando i territori d’oltremare? | Francia | Guinness World Records, «Country with the most time zones» |
+| difficile | Quale di questi mari non bagna nessun continente? | Il Mar dei Sargassi | Mar dei Sargassi |
+| difficile | In quale arcipelago si trova la cittadina di Longyearbyen? | Le Svalbard | Longyearbyen |
+| difficile | Di quale Paese è la capitale Port Moresby? | Papua Nuova Guinea | Papua Nuova Guinea |
+| difficile | Qual è la cima più alta degli Appennini continentali? | Il Corno Grande | Corno Grande |
+| difficile | Quale fiume attraversa Baghdad? | Il Tigri | Tigri |
+| difficile | Qual è la capitale del Kirghizistan? | Biškek | Kirghizistan |
+| difficile | Quali sono gli unici due Stati circondati solo da Stati senza mare? | Liechtenstein e Uzbekistan | Stato senza sbocco al mare |
+| difficile | Quale isola è divisa fra tre Stati: Indonesia, Malaysia e Brunei? | Il Borneo | Borneo |
+| difficile | In quale lago si trova Monte Isola, l’isola lacustre più grande d’Italia? | Nel lago d’Iseo | Monte Isola |
+| difficile | A quale Stato africano appartiene Cabinda, staccata dal resto del Paese? | Angola | Provincia di Cabinda |
+| difficile | A quale Stato appartiene l’isola di Socotra, con gli alberi del drago? | Yemen | Socotra |
+| difficile | Quale lago è diviso fra l’Albania e la Macedonia del Nord? | Il lago di Ocrida | Lago di Ocrida |
+| media | Tra quali Paesi si trova il lago Titicaca? | Perù e Bolivia | Titicaca |
+| media | Quale Paese è circondato per intero dal Sudafrica? | Lesotho | Lesotho |
+| media | Quale fiume segna il confine tra il Texas e il Messico? | Il Rio Grande | Rio Grande |
+| media | Quale comune italiano è tutto circondato dalla Svizzera? | Campione d’Italia | Campione d'Italia |
+| media | Tra quali Paesi si trovano le cascate Vittoria? | Zambia e Zimbabwe | Cascate Vittoria |
+| media | Qual è la montagna più alta delle Americhe? | L’Aconcagua | Aconcagua |
+| media | In quale città ha sede il governo dei Paesi Bassi? | L’Aia | L'Aia |
+| media | Qual è la capitale della Nuova Zelanda? | Wellington | Nuova Zelanda |
+| media | Qual è il lago più profondo del mondo? | Il Bajkal | Lago Bajkal |
+| media | Quale stretto separa l’Alaska dalla Russia? | Lo stretto di Bering | Stretto di Bering |
+| media | Da quale monte nasce il Po? | Il Monviso | Po |
+| media | Quale Paese ha tre capitali? | Sudafrica | Sudafrica |
+| media | Qual è il fiume più lungo d’Europa? | Il Volga | Volga |
+| media | In quale Paese si trova gran parte del deserto di Atacama? | Cile | Deserto di Atacama |
+
+## Scienza e natura, medie e difficili
+
+| Livello | Domanda | Risposta | Pagina |
+|---|---|---|---|
+| difficile | Quale metallo ha il simbolo chimico W? | Il tungsteno | Tungsteno |
+| difficile | Quante vertebre ha il collo di una giraffa? | Sette | Giraffa camelopardalis peralta |
+| difficile | In quale parte del corpo si trova l’osso ioide? | Nel collo | Osso ioide |
+| difficile | Quale pianeta ha una densità più bassa di quella dell’acqua? | Saturno | Saturno (astronomia) |
+| difficile | Quale pianeta impiega più tempo a girare su se stesso che attorno al Sole? | Venere | Venere (astronomia) |
+| difficile | Qual è il satellite naturale più grande del Sistema solare? | Ganimede | Ganimede (astronomia) |
+| difficile | Chi scoprì i raggi X, nel 1895? | Wilhelm Röntgen | Wilhelm Conrad Röntgen |
+| difficile | Quale scienziata ottenne le immagini che aiutarono a capire la forma del DNA? | Rosalind Franklin | Rosalind Franklin |
+| difficile | Quale italiano vinse il Nobel per la medicina nel 1906? | Camillo Golgi | Camillo Golgi |
+| difficile | Chi ha dimostrato l’ultimo teorema di Fermat, negli anni Novanta? | Andrew Wiles | Ultimo teorema di Fermat |
+| difficile | Quale uccello fa l’uovo più grande in proporzione al suo corpo? | Il kiwi | Apteryx |
+| difficile | Che cosa studia la micologia? | I funghi | Micologia |
+| difficile | Qual è il metallo meno denso? | Il litio | Litio |
+| difficile | Quale elemento fu scoperto nel Sole prima che sulla Terra? | L’elio | Elio |
+| difficile | A quale temperatura i gradi Celsius e i gradi Fahrenheit sono uguali? | −40 | Grado Fahrenheit |
+| difficile | Quale ghiandola produce la melatonina, che regola il sonno? | L’epifisi | Ghiandola pineale |
+| difficile | Quale animale ha impronte digitali quasi uguali a quelle umane? | Il koala | Phascolarctos cinereus |
+| difficile | Quale elemento chimico prende il nome da un villaggio svedese? | L’ittrio | Ittrio |
+| difficile | Quale matematico rifiutò la medaglia Fields, nel 2006? | Grigorij Perel’man | Grigorij Jakovlevič Perel'man |
+| difficile | Di quale animale si usa il sangue azzurro per controllare i farmaci? | Del limulo | Limulus polyphemus |
+| difficile | Qual è l’elemento più abbondante nella crosta terrestre? | L’ossigeno | Crosta terrestre |
+| difficile | Quale mammifero depone le uova, oltre all’ornitorinco? | L’echidna | Tachyglossidae |
+| difficile | Su quale luna ci sono laghi di metano liquido? | Titano | Titano (astronomia) |
+| difficile | Chi mise a punto il vaccino contro la polio che si prende per bocca? | Albert Sabin | Albert Sabin |
+| media | Qual è l’osso più piccolo del corpo umano? | La staffa | Staffa (anatomia) |
+| media | Qual è la stella più vicina alla Terra, dopo il Sole? | Proxima Centauri | Proxima Centauri |
+| media | Quale scala misura la forza del vento? | Beaufort | Scala di Beaufort |
+| media | Che cosa misura un igrometro? | L’umidità dell’aria | Igrometro |
+| media | Quale minuscolo animale è sopravvissuto anche nel vuoto dello spazio? | Il tardigrado | Tardigrada |
+| media | Di che colore è il sangue del polpo? | Blu | Emocianina |
+| media | Come si chiama il punto dell’orbita in cui la Terra è più vicina al Sole? | Perielio | Apside |
+| media | Quale elemento ha il simbolo chimico K? | Il potassio | Potassio |
+| media | Quanti occhi ha la maggior parte dei ragni? | Otto | Araneae |
+| media | Quale organo produce l’insulina? | Il pancreas | Insulina |
+| media | Su quale pianeta si trova il Monte Olimpo, un vulcano alto più di 20 chilometri? | Marte | Olympus Mons |
+| media | Chi pubblicò la tavola periodica degli elementi, nel 1869? | Dmitrij Mendeleev | Dmitrij Ivanovič Mendeleev |
+| media | Chi guidò la costruzione della prima pila atomica, a Chicago nel 1942? | Enrico Fermi | Chicago Pile-1 |
+| media | In quale animale è il maschio a portare le uova in una tasca? | Il cavalluccio marino | Hippocampus |
+
+## Cinema e TV, medie e difficili
+
+| Livello | Domanda | Risposta | Pagina |
+|---|---|---|---|
+| difficile | Chi ha diretto «Metropolis», del 1927? | Fritz Lang | Metropolis (film 1927) |
+| difficile | Quale parola dice Kane prima di morire, all’inizio di «Quarto potere»? | Rosabella | Quarto potere |
+| difficile | Chi ha diretto «I sette samurai»? | Akira Kurosawa | I sette samurai |
+| difficile | Chi ha diretto «La città incantata»? | Hayao Miyazaki | La città incantata |
+| difficile | Quale film di Federico Fellini vinse l’Oscar nel 1957? | La strada | Federico Fellini |
+| difficile | Quale film muto vinse il primo Oscar come miglior film? | Ali | Ali (film 1927) |
+| difficile | Chi ha composto la musica di «Psyco», con i violini della doccia? | Bernard Herrmann | Psyco |
+| difficile | Chi vinse l’Oscar per la musica di «La vita è bella»? | Nicola Piovani | Nicola Piovani |
+| difficile | Quale attrice ha vinto quattro Oscar come protagonista? | Katharine Hepburn | Katharine Hepburn |
+| difficile | Quale attrice vinse l’Oscar nel 1956 per «La rosa tatuata»? | Anna Magnani | Anna Magnani |
+| difficile | Chi ha diretto «Il sorpasso», con Vittorio Gassman? | Dino Risi | Il sorpasso |
+| difficile | Chi ha diretto «I soliti ignoti»? | Mario Monicelli | I soliti ignoti |
+| difficile | Come si chiama il genere delle commedie eleganti italiane degli anni Trenta? | Telefoni bianchi | Cinema dei telefoni bianchi |
+| difficile | Chi fu per decenni la voce italiana di Woody Allen? | Oreste Lionello | Oreste Lionello |
+| difficile | In quale film Nanni Moretti gira per Roma in Vespa? | Caro diario | Caro diario |
+| difficile | Chi ha diretto «Il conformista», tratto da Moravia? | Bernardo Bertolucci | Il conformista (film) |
+| difficile | In quale film del 1902 un razzo finisce nell’occhio della Luna? | Viaggio nella Luna | Viaggio nella Luna |
+| difficile | Chi ha diretto «Il settimo sigillo», con la partita a scacchi con la Morte? | Ingmar Bergman | Il settimo sigillo |
+| difficile | Chi ha diretto «Stalker» e «Solaris»? | Andrej Tarkovskij | Stalker (film 1979) |
+| difficile | In quale città si svolge «Il terzo uomo», con Orson Welles? | Vienna | Il terzo uomo |
+| difficile | Quale film di Gabriele Salvatores vinse l’Oscar, nel 1992? | Mediterraneo | Mediterraneo (film) |
+| difficile | Quale gruppo suona la musica di «Profondo rosso»? | I Goblin | Profondo rosso |
+| difficile | Chi ha diretto «La battaglia di Algeri»? | Gillo Pontecorvo | La battaglia di Algeri |
+| difficile | Quale film di Hitchcock sembra girato quasi senza stacchi? | Nodo alla gola | Nodo alla gola |
+| media | Chi ha diretto e interpretato «Quarto potere»? | Orson Welles | Quarto potere |
+| media | Come si chiama il computer di bordo in «2001: Odissea nello spazio»? | HAL 9000 | HAL 9000 |
+| media | Chi ha composto la musica del «Padrino»? | Nino Rota | Il padrino (film) |
+| media | Come si chiama l’albergo di «Shining»? | Overlook Hotel | Shining (film) |
+| media | Quale maestro insegnava a leggere in TV con «Non è mai troppo tardi»? | Alberto Manzi | Alberto Manzi |
+| media | Chi viene trovata morta all’inizio di «Twin Peaks»? | Laura Palmer | I segreti di Twin Peaks |
+| media | In che anno i fratelli Lumière fecero la prima proiezione a pagamento a Parigi? | 1895 | Auguste e Louis Lumière |
+| media | Chi ha diretto «2001: Odissea nello spazio»? | Stanley Kubrick | 2001: Odissea nello spazio |
+| media | In quale film si sente «Ho visto cose che voi umani…»? | Blade Runner | Blade Runner |
+| media | Chi ha diretto «Profondo rosso»? | Dario Argento | Profondo rosso |
+| media | Come si chiamava il programma serale di pubblicità della Rai, dal 1957 al 1977? | Carosello | Carosello |
+| media | Quale materia insegna Walter White, all’inizio di «Breaking Bad»? | Chimica | Breaking Bad |
+| media | Quale film in coreano ha vinto l’Oscar come miglior film nel 2020? | Parasite | Parasite (film 2019) |
+| media | Qual era il cognome di Totò? | De Curtis | Totò |
+| media | In quale Paese è stata girata la trilogia del «Signore degli Anelli»? | Nuova Zelanda | Il Signore degli Anelli (serie di film) |
+
+## Musica, medie e difficili
+
+| Livello | Domanda | Risposta | Pagina |
+|---|---|---|---|
+| difficile | Chi ha composto «La sagra della primavera»? | Stravinskij | La sagra della primavera |
+| difficile | Chi ha composto la suite «I pianeti»? | Gustav Holst | I pianeti |
+| difficile | Chi completò la «Turandot», rimasta incompiuta alla morte di Puccini? | Franco Alfano | Turandot |
+| difficile | Chi ha composto «Cavalleria rusticana»? | Pietro Mascagni | Cavalleria rusticana (opera) |
+| difficile | Da quale opera viene l’aria «Vesti la giubba»? | Pagliacci | Vesti la giubba |
+| difficile | Quante corde ha un’arpa da concerto? | 47 | Arpa |
+| difficile | Chi ha inciso l’album «Kind of Blue»? | Miles Davis | Kind of Blue |
+| difficile | Quale strumento suonava Django Reinhardt? | La chitarra | Django Reinhardt |
+| difficile | Chi era il cantante dei Joy Division? | Ian Curtis | Joy Division |
+| difficile | Quale gruppo ha inciso «Impressioni di settembre»? | Premiata Forneria Marconi | Impressioni di settembre |
+| difficile | In quale lingua canta Fabrizio De André nell’album «Crêuza de mä»? | Genovese | Creuza de mä |
+| difficile | Chi vinse il primo Festival di Sanremo, nel 1951? | Nilla Pizzi | Nilla Pizzi |
+| difficile | Quale italiana vinse l’Eurovision nel 1964? | Gigliola Cinquetti | Gigliola Cinquetti |
+| difficile | Chi ha composto «L’arte della fuga»? | Johann Sebastian Bach | L'arte della fuga |
+| difficile | Quale strumento si suona senza toccarlo? | Il theremin | Theremin |
+| difficile | Chi ha composto le «Gymnopédies»? | Erik Satie | Gymnopédies |
+| difficile | Chi ha composto la sinfonia «Dal nuovo mondo»? | Antonín Dvořák | Sinfonia n. 9 (Dvořák) |
+| difficile | Chi ha scritto un brano in cui i musicisti non suonano neanche una nota? | John Cage | 4'33" |
+| difficile | Chi scrisse il libretto del «Don Giovanni» di Mozart? | Lorenzo Da Ponte | Lorenzo Da Ponte |
+| difficile | Qual è l’ultima opera scritta da Giuseppe Verdi? | Falstaff | Falstaff (Verdi) |
+| difficile | Chi ha composto «Quadri di un’esposizione»? | Modest Musorgskij | Quadri di un'esposizione |
+| difficile | Chi lasciò i Pink Floyd nel 1968, dopo il primo album? | Syd Barrett | Syd Barrett |
+| difficile | In quale città lavorò Bach dal 1723 fino alla morte? | Lipsia | Johann Sebastian Bach |
+| difficile | Di quale Paese era il compositore Jean Sibelius? | Finlandia | Jean Sibelius |
+| media | Chi ha composto il «Boléro»? | Maurice Ravel | Boléro (Ravel) |
+| media | In quale città andò in scena per la prima volta l’«Aida»? | Il Cairo | Aida |
+| media | Quale strumento suonava Charlie Parker? | Il sassofono | Charlie Parker |
+| media | Chi ha scritto «Il cielo in una stanza»? | Gino Paoli | Il cielo in una stanza (brano musicale) |
+| media | Chi vinse l’Eurovision nel 1990 con «Insieme: 1992»? | Toto Cutugno | Insieme: 1992 |
+| media | Chi ha composto la «Rapsodia in blu»? | George Gershwin | Rapsodia in blu |
+| media | In quale opera di Mozart canta Papageno? | Il flauto magico | Il flauto magico |
+| media | Quante sinfonie ha scritto Beethoven? | Nove | Ludwig van Beethoven |
+| media | Da quale opera viene l’aria «La donna è mobile»? | Rigoletto | La donna è mobile |
+| media | Come si chiama la voce femminile più grave? | Contralto | Contralto |
+| media | Che cosa vuol dire cantare «a cappella»? | Cantare senza strumenti | A cappella |
+| media | Qual è il più grave degli strumenti ad arco dell’orchestra? | Il contrabbasso | Contrabbasso |
+| media | Quale album dei Pink Floyd ha un prisma in copertina? | The Dark Side of the Moon | The Dark Side of the Moon |
+| media | In quale copertina i Beatles attraversano la strada sulle strisce? | Abbey Road | Abbey Road |
+| media | Chi ha composto la «Carmen»? | Georges Bizet | Carmen (opera) |
+| media | In quale Paese è nato il fado? | Portogallo | Fado |
+
+## Sport, medie e difficili
+
+| Livello | Domanda | Risposta | Pagina |
+|---|---|---|---|
+| media | Quale Paese vinse i primi Mondiali di calcio, nel 1930? | Uruguay | Campionato mondiale di calcio 1930 |
+| media | Quale ginnasta ebbe il primo 10 alle Olimpiadi, a Montréal nel 1976? | Nadia Comăneci | Nadia Comăneci |
+| media | Chi vinse a piedi nudi la maratona delle Olimpiadi di Roma, nel 1960? | Abebe Bikila | Abebe Bikila |
+| media | Chi rese famoso il salto in alto fatto di schiena, nel 1968? | Dick Fosbury | Dick Fosbury |
+| media | Quale italiana vinse l’oro nel salto in alto a Mosca, nel 1980? | Sara Simeoni | Sara Simeoni |
+| media | Come si chiama il punto più alto di ogni Giro d’Italia? | Cima Coppi | Cima Coppi |
+| media | Chi vinse cinque Mondiali di Formula 1 negli anni Cinquanta? | Juan Manuel Fangio | Juan Manuel Fangio |
+| media | Quanti ori vinse Michael Phelps alle Olimpiadi di Pechino, nel 2008? | Otto | Michael Phelps |
+| media | Quanti giocatori ha in campo la squadra che difende, nel baseball? | Nove | Baseball |
+| media | Quale colore NON c’è nei cinque anelli olimpici? | Arancione | Simboli olimpici |
+| media | Chi volle le Olimpiadi moderne, nate nel 1896? | Pierre de Coubertin | Pierre de Coubertin |
+| media | Di quante gare è fatto l’eptathlon? | Sette | Eptathlon |
+| media | Di quale città è la squadra di calcio del Celtic? | Glasgow | Celtic Football Club |
+| difficile | Quanti ori vinse il nuotatore Mark Spitz alle Olimpiadi di Monaco, nel 1972? | Sette | Mark Spitz |
+| difficile | Chi fu la prima italiana a vincere un oro olimpico, nel 1936? | Ondina Valla | Ondina Valla |
+| difficile | Quanto pesa la palla nel getto del peso maschile? | 7,26 chili | Getto del peso |
+| difficile | Quanti giocatori per squadra ci sono in campo nel rugby league? | 13 | Rugby a 13 |
+| difficile | Quanto è lungo un campo da tennis? | 23,77 metri | Campo da tennis |
+| difficile | Quanto è alta la rete nella pallavolo maschile? | 2,43 metri | Pallavolo |
+| difficile | Chi vinse il Tour de France nel 1938 e poi, dieci anni dopo, nel 1948? | Gino Bartali | Gino Bartali |
+| difficile | Chi fu il primo italiano a vincere il Tour de France, nel 1924? | Ottavio Bottecchia | Ottavio Bottecchia |
+| difficile | Quale corsa ciclistica è chiamata «l’Inferno del Nord»? | La Parigi-Roubaix | Parigi-Roubaix |
+| difficile | Quale italiano vinse il Mondiale di Formula 1 nel 1952 e nel 1953? | Alberto Ascari | Alberto Ascari |
+| difficile | Quanti titoli mondiali ha vinto il motociclista Giacomo Agostini? | 15 | Giacomo Agostini |
+| difficile | In che anno l’Italia del tennis vinse la sua prima Coppa Davis? | 1976 | Coppa Davis 1976 |
+| difficile | Quale tennista completò il Grande Slam nel 1962 e di nuovo nel 1969? | Rod Laver | Rod Laver |
+| difficile | In quale arma della scherma si colpisce solo di punta, su tutto il corpo? | La spada | Spada (sport) |
+| difficile | Quale italiano fu campione del mondo dei pesi massimi, nel 1933? | Primo Carnera | Primo Carnera |
+| difficile | Quale sciatore italiano vinse quattro Coppe del Mondo generali negli anni Settanta? | Gustav Thöni | Gustav Thöni |
+| difficile | Chi allenava l’Italia che vinse i Mondiali del 1934 e del 1938? | Vittorio Pozzo | Vittorio Pozzo |
+| difficile | Chi vinse il primo Giro d’Italia, nel 1909? | Luigi Ganna | Giro d'Italia 1909 |
+| difficile | Quale squadra vinse il primo campionato italiano di calcio, nel 1898? | Il Genoa | Campionato Italiano di Football 1898 |
+| difficile | Quale squadra piemontese vinse lo scudetto del 1914? | Il Casale | Casale 1909 |
+| difficile | Chi vinse il pentathlon e il decathlon alle Olimpiadi di Stoccolma, nel 1912? | Jim Thorpe | Jim Thorpe |
+| difficile | Chi vinse l’oro nel lancio del disco a quattro Olimpiadi di fila? | Al Oerter | Al Oerter |
+| difficile | In quale sport si usa un cesto ricurvo chiamato «chistera»? | Nella pelota basca | Palla basca |
+| difficile | Quale italiano vinse la maratona alle Olimpiadi di Seul, nel 1988? | Gelindo Bordin | Gelindo Bordin |
+
+## Arte e libri, medie e difficili
+
+| Livello | Domanda | Risposta | Pagina |
+|---|---|---|---|
+| difficile | Come si chiama il protagonista di «Delitto e castigo»? | Raskol’nikov | Delitto e castigo |
+| difficile | Chi ha scritto «Il maestro e Margherita»? | Michail Bulgakov | Il maestro e Margherita |
+| difficile | Chi ha scritto «Il deserto dei Tartari»? | Dino Buzzati | Il deserto dei Tartari |
+| difficile | Chi fu il primo italiano a vincere il Nobel per la letteratura? | Giosuè Carducci | Giosuè Carducci |
+| difficile | Chi ha dipinto «Las Meninas»? | Diego Velázquez | Las Meninas (Velázquez) |
+| difficile | Chi ha dipinto «Il bacio» che si vede alla Pinacoteca di Brera? | Francesco Hayez | Il bacio (Hayez) |
+| difficile | Chi ha dipinto «La zattera della Medusa»? | Théodore Géricault | La zattera della Medusa |
+| difficile | Quale pittrice del Seicento dipinse «Giuditta che decapita Oloferne»? | Artemisia Gentileschi | Artemisia Gentileschi |
+| difficile | Chi guida Dante alla fine del Paradiso, dopo Beatrice? | San Bernardo | Bernardo di Chiaravalle |
+| difficile | Nell’«Orlando furioso», chi va sulla Luna a cercare il senno di Orlando? | Astolfo | Orlando furioso |
+| difficile | Chi scrisse il «De architectura», al tempo di Augusto? | Vitruvio | De architectura |
+| difficile | Quale architetto progettò la Casa sulla cascata? | Frank Lloyd Wright | Casa sulla cascata |
+| difficile | Quale architetto fondò la scuola del Bauhaus, nel 1919? | Walter Gropius | Bauhaus |
+| difficile | A chi dettò Marco Polo i racconti del «Milione», in prigione? | Rustichello da Pisa | Il Milione |
+| difficile | Quale poeta giapponese del Seicento è il grande maestro dell’haiku? | Matsuo Bashō | Haiku |
+| difficile | Chi ha dipinto il «Giardino delle delizie»? | Hieronymus Bosch | Trittico del Giardino delle delizie |
+| difficile | Chi ha dipinto il «Ritratto dei coniugi Arnolfini», con lo specchio sul fondo? | Van Eyck | Ritratto dei coniugi Arnolfini |
+| difficile | Chi ha scritto «L’uomo senza qualità»? | Robert Musil | L'uomo senza qualità |
+| difficile | Chi vinse il primo Premio Strega, nel 1947? | Ennio Flaiano | Premio Strega |
+| difficile | Chi ha dipinto la «Flagellazione di Cristo» che si trova a Urbino? | Piero della Francesca | Flagellazione di Cristo (Piero della Francesca) |
+| difficile | Chi ha dipinto il «Cristo morto» di Brera, visto dalla parte dei piedi? | Andrea Mantegna | Cristo morto (Mantegna) |
+| difficile | Quale poeta portoghese firmò le sue opere con decine di nomi inventati? | Fernando Pessoa | Fernando Pessoa |
+| difficile | Chi progettò la chiesa di Sant’Ivo alla Sapienza, a Roma? | Francesco Borromini | Chiesa di Sant'Ivo alla Sapienza |
+| difficile | Chi ha scritto la «Storia della colonna infame»? | Alessandro Manzoni | Storia della colonna infame |
+| media | Quale scrittore si chiamava in realtà Ettore Schmitz? | Italo Svevo | Italo Svevo |
+| media | Come si chiama il protagonista della «Metamorfosi» di Kafka? | Gregor Samsa | La metamorfosi |
+| media | Chi ha dipinto «Il quarto stato»? | Pellizza da Volpedo | Il quarto stato |
+| media | Chi ha dipinto «I nottambuli», con il bar illuminato nella notte? | Edward Hopper | Nighthawks |
+| media | Chi ha scolpito «Apollo e Dafne»? | Gian Lorenzo Bernini | Apollo e Dafne (Bernini) |
+| media | Chi ha scritto «Cime tempestose»? | Emily Brontë | Cime tempestose |
+| media | Come si chiama il cavallo di Don Chisciotte? | Ronzinante | Ronzinante |
+| media | Chi ha scritto «Cent’anni di solitudine»? | Gabriel García Márquez | Cent'anni di solitudine |
+| media | Chi ha scritto «La coscienza di Zeno»? | Italo Svevo | La coscienza di Zeno |
+| media | Quale scrittrice italiana vinse il Nobel per la letteratura? | Grazia Deledda | Grazia Deledda |
+| media | Chi ha scolpito «Amore e Psiche» del Louvre? | Antonio Canova | Amore e Psiche (Canova) |
+| media | Chi ha scritto «Orgoglio e pregiudizio»? | Jane Austen | Orgoglio e pregiudizio |
+| media | Chi ha scritto «Se questo è un uomo»? | Primo Levi | Se questo è un uomo |
+| media | Chi traghetta le anime nell’Inferno di Dante? | Caronte | Caronte (mitologia) |
+
+## Cucina, medie e difficili
+
+| Livello | Domanda | Risposta | Pagina |
+|---|---|---|---|
+| media | Quale scala misura quanto è piccante un peperoncino? | Scoville | Scala di Scoville |
+| media | Di quale città è tipico il panino con il lampredotto? | Firenze | Lampredotto |
+| media | Da quale pesce si ricava la colatura di Cetara? | Dalle alici | Colatura di alici di Cetara |
+| media | Con quale uva si fa il Barolo? | Nebbiolo | Barolo |
+| media | Di che cosa è fatto un roux? | Burro e farina | Roux |
+| media | Di quale Paese è tipico l’haggis? | Scozia | Haggis |
+| media | Chi scrisse «La scienza in cucina e l’arte di mangiar bene»? | Pellegrino Artusi | La scienza in cucina e l'arte di mangiar bene |
+| media | Che cos’è la bottarga? | Uova di pesce essiccate | Bottarga |
+| media | Di quale Paese è tipico il kimchi? | Corea | Kimchi |
+| media | Di quale Paese è il piatto nazionale il ceviche, il pesce marinato nel lime? | Perù | Ceviche |
+| media | Di quale Paese è tipico il gulasch? | Ungheria | Gulasch |
+| media | Quale città piemontese è famosa per il tartufo bianco? | Alba | Tuber magnatum |
+| media | Che cosa sono le puntarelle? | Germogli di cicoria | Cicoria asparago |
+| media | In quale regione si coltiva quasi tutto il bergamotto italiano? | Calabria | Citrus × bergamia |
+| difficile | Che cosa c’è nel «pani câ meusa» di Palermo? | Milza di vitello | Pani câ mèusa |
+| difficile | Con quale uva si fa il Brunello di Montalcino? | Sangiovese | Brunello di Montalcino |
+| difficile | Che cosa si trita per fare un mirepoix? | Sedano, carota e cipolla | Mirepoix (gastronomia) |
+| difficile | Come si chiama la reazione che fa dorare la carne e la crosta del pane? | Reazione di Maillard | Reazione di Maillard |
+| difficile | Di quale Paese sono tipici i ravioli chiamati pierogi? | Polonia | Pierogi |
+| difficile | Di quale Paese è tipico il pane spugnoso chiamato injera? | Etiopia | Injera |
+| difficile | Di quale Paese sono tipiche le fette di pane farcite dette smørrebrød? | Danimarca | Smørrebrød |
+| difficile | Da quale pianta si ricava la vaniglia? | Da un’orchidea | Vanilla |
+| difficile | Con quale latte si fa il Roquefort? | Di pecora | Roquefort |
+| difficile | Dove si stagiona il formaggio tipico di Sogliano al Rubicone? | In una fossa | Formaggio di fossa |
+| difficile | Che cos’è la mostarda di Cremona? | Frutta candita con la senape | Mostarda |
+| difficile | Di quale città è tipico il pane chiamato «coppia»? | Ferrara | Coppia ferrarese |
+| difficile | Di quale regione sono tipici i passatelli in brodo? | Emilia-Romagna | Passatelli |
+| difficile | Di quale regione sono tipici i ravioli chiamati culurgiones? | Sardegna | Culurgiones |
+| difficile | Di quale regione è tipico il dolce chiamato gubana? | Friuli-Venezia Giulia | Gubana |
+| difficile | Di quale regione è tipica la cassœula, con verza e maiale? | Lombardia | Cassœula |
+| difficile | Da che cosa si ricava l’agar agar, usato al posto della gelatina? | Dalle alghe | Agar agar |
+| difficile | Che cosa sono i lampascioni, tipici della cucina pugliese? | Bulbi dal sapore amaro | Muscari comosum |
+| difficile | Qual è l’uva principale dell’Amarone? | Corvina | Amarone della Valpolicella |
+| difficile | Che cosa c’è di strano nel formaggio sardo chiamato casu marzu? | Contiene larve vive | Casu marzu |
+| difficile | Da quale radice si ricava la tapioca? | Dalla manioca | Tapioca |
+| difficile | Quale spezia si ricava dall’involucro rosso della noce moscata? | Il macis | Myristica fragrans |
+| difficile | Di quale città è tipica la torta Barozzi, con cioccolato e caffè? | Vignola | Torta Barozzi |
+| difficile | Che cos’era il garum degli antichi Romani? | Una salsa di pesce | Garum |
+
+## Carte e giochi, medie e difficili
+
+| Livello | Domanda | Risposta | Pagina |
+|---|---|---|---|
+| media | Chi vinse il Mondiale di scacchi nel 1972, contro Boris Spasskij? | Bobby Fischer | Bobby Fischer |
+| media | Come si chiama il computer che batté Kasparov a scacchi, nel 1997? | Deep Blue | IBM Deep Blue |
+| media | Come si chiama la cattura speciale tra due pedoni, negli scacchi? | En passant | En passant |
+| media | Quanti sono gli arcani maggiori dei tarocchi? | 22 | Arcani maggiori |
+| media | Quante carte riceve ogni giocatore a bridge? | 13 | Bridge |
+| media | Nella smorfia napoletana, che numero è «il pazzo»? | 22 | La smorfia |
+| media | Quante caselle ha la damiera della dama internazionale? | 100 | Dama internazionale |
+| media | Negli scacchi, come si chiama il sacrificio di un pedone in apertura? | Gambetto | Gambetto |
+| media | Quanti pezzi ha il tangram? | Sette | Tangram |
+| media | Nella Briscola, quanti punti vale il cavallo? | 3 | Briscola |
+| media | Nella smorfia napoletana, che numero sono «gli anni di Cristo»? | 33 | La smorfia |
+| difficile | Negli scacchi, come si chiama il dover muovere quando ogni mossa peggiora la posizione? | Zugzwang | Zugzwang |
+| difficile | Quanti incroci ha la tavola del go? | 361 | Goban |
+| difficile | Come si dice a bridge quando una coppia fa tutte le 13 prese? | Grande slam | Bridge |
+| difficile | Nella Scopa, quanti punti vale il sette per la primiera? | 21 | Scopa (gioco) |
+| difficile | Nella Scopa, quanti punti vale l’asso per la primiera? | 16 | Scopa (gioco) |
+| difficile | Nella smorfia napoletana, che numero è «il sangue»? | 18 | La smorfia |
+| difficile | Quante punte ha il tavoliere del backgammon? | 24 | Backgammon |
+| difficile | Quante tessere ha di solito il mahjong, con i fiori e le stagioni? | 144 | Mah Jong |
+| difficile | Quanti punti ci sono in tutto sulle 28 tessere del domino? | 168 | Domino |
+| difficile | Quanti numeri servono come minimo per un sudoku con una sola soluzione? | 17 | McGuire e altri, «There is no 16-Clue Sudoku» (arXiv 1201.0749) |
+| difficile | Nella dama italiana, quale pezzo non può essere preso da una pedina? | La dama | Dama italiana |
+| difficile | Quale gioco da tavolo si trovò anche nella tomba di Tutankhamon? | Il senet | Senet |
+| difficile | Da quale gioco indiano si pensa che siano nati gli scacchi? | Il chaturanga | Caturaṅga |
+| difficile | Nella Scopa, quali carte formano la napola? | Asso, due e tre di denari | Scopa (gioco) |
+| difficile | Quale di questi è un seme delle carte tedesche? | Ghiande | Carte da gioco |
+| difficile | Quale re del mazzo francese, di solito, non ha i baffi? | Il re di cuori | International Playing-Card Society, domande frequenti (i-p-c-s.org) |
+| difficile | Per quale gioco fu inventato il jolly, nell’Ottocento? | L’euchre | Jolly; Atlas Obscura, «The Card Maker Who Brought the Joker Into the World» |
+| difficile | Quale cubano fu campione del mondo di scacchi dal 1921 al 1927? | José Raúl Capablanca | José Raúl Capablanca |
+| difficile | Con quanti pezzi comincia ogni giocatore a shogi, gli scacchi giapponesi? | 20 | Shōgi |
+| difficile | Chi inventò nel 1970 il «Gioco della vita», fatto di cellule su una griglia? | John Conway | Gioco della vita |
+| difficile | Chi scrisse nel Settecento il più famoso trattato sul whist? | Edmond Hoyle | Edmond Hoyle |
+| difficile | In quale gioco da tavolo si spingono dei dischetti in quattro buche? | Il carrom | Carrom |
+| difficile | Quante facce ha un dado a forma di icosaedro? | 20 | Icosaedro |
+| difficile | Quale campione di scacchi era chiamato «il mago di Riga»? | Michail Tal’ | Michail Tal' |
+
+## Feste e tradizioni, medie e difficili
+
+| Livello | Domanda | Risposta | Pagina |
+|---|---|---|---|
+| difficile | Come si chiama in Russia il personaggio che porta i doni d’inverno? | Nonno Gelo | Nonno Gelo |
+| difficile | In quale festa romana di dicembre gli schiavi si sentivano liberi? | I Saturnali | Saturnali |
+| difficile | In quale mese i Romani celebravano i Lupercali? | Febbraio | Lupercalia |
+| difficile | Quanti sono gli Jólasveinar, i folletti di Natale islandesi? | Tredici | Jólasveinar |
+| difficile | In quale Paese si costruisce ogni anno la grande capra di paglia di Gävle? | Svezia | Capra di Gävle |
+| difficile | Da quale festa celtica si pensa che venga Halloween? | Samhain | Samhain |
+| difficile | In quale città umbra si corre la Festa dei Ceri? | Gubbio | Festa dei Ceri |
+| difficile | In quale di queste città si corre la Giostra della Quintana? | Foligno | Giostra della Quintana |
+| difficile | In quale città si porta a spalla la Macchina di Santa Rosa? | Viterbo | Macchina di Santa Rosa |
+| difficile | In quale città si corre la Sartiglia, con i cavalieri in maschera? | Oristano | Sartiglia |
+| difficile | Di quale regione sono le maschere nere dei Mamuthones? | Sardegna | Mamuthones |
+| difficile | In quale regione si porta in processione un santo coperto di serpenti? | Abruzzo | Festa dei serpari |
+| difficile | In quale città il Carnevale finisce di sabato e non di martedì? | Milano | Carnevale Ambrosiano |
+| difficile | Quando cade la notte di Valpurga, la notte delle streghe tedesca? | 30 aprile | Notte di Valpurga |
+| difficile | Di quale Paese è Hogmanay, la festa di fine anno? | Scozia | Hogmanay |
+| difficile | Quale congiura ricordano i falò inglesi del 5 novembre? | La congiura delle polveri | Guy Fawkes Night |
+| difficile | In quale paese del Salento si tiene il concertone della Notte della Taranta? | Melpignano | La notte della Taranta |
+| difficile | Da quale città parte la processione di Sant’Efisio, il primo maggio? | Cagliari | Festa di sant'Efisio |
+| difficile | In quale Paese sfilano i Gilles, con i cappelli di piume, a Carnevale? | Belgio | Carnevale di Binche |
+| difficile | In quale Paese l’anno nuovo comincia con il Nowruz, in primavera? | Iran | Nawrūz |
+| difficile | In quale città del Molise si accendono le torce della ’Ndocciata? | Agnone | 'Ndocciata |
+| difficile | A quale dio i Romani dedicarono una festa il 25 dicembre? | Al Sole Invitto | Sol Invictus |
+| difficile | In quale città si fa la Discesa dei Candelieri, il 14 agosto? | Sassari | Discesa dei Candelieri |
+| difficile | In quale città spagnola si bruciano le statue giganti delle Fallas? | Valencia | Fallas |
+| media | Quanti giorni dura Chanukkah, la festa ebraica delle luci? | Otto | Chanukkah |
+| media | In quale giorno si festeggia San Patrizio? | 17 marzo | Festa di san Patrizio |
+| media | In quali giorni si corre di solito il Palio di Siena? | 2 luglio e 16 agosto | Palio di Siena |
+| media | In quale città si combatte la battaglia delle arance, a Carnevale? | Ivrea | Carnevale di Ivrea |
+| media | In quale città si fa lo Scoppio del Carro, il giorno di Pasqua? | Firenze | Scoppio del carro |
+| media | Di che cosa è la festa indiana di Diwali? | Delle luci | Dīpāvalī |
+| media | In quale città si celebra a luglio la festa del Redentore, con i fuochi sull’acqua? | Venezia | Festa del Redentore |
+| media | Di quale Paese è tipico lo Stollen, il dolce di Natale con la frutta candita? | Germania | Stollen |
+| media | In quale Paese è nata Holi, la festa in cui ci si lancia polvere colorata? | India | Holi |
+| media | In quale Paese si festeggia il «Día de Muertos»? | Messico | Giorno dei morti |
+| media | Di quale città è patrona Santa Rosalia? | Palermo | Festa di santa Rosalia |
+| media | Da che cosa dipende la data della Pasqua? | Dalla luna piena | Pasqua |
+| media | In quale Paese si festeggia l’hanami, la fioritura dei ciliegi? | Giappone | Hanami |
+| media | Di quale città è patrona Sant’Agata, festeggiata a febbraio? | Catania | Sant'Agata |

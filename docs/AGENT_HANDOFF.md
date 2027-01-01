@@ -3495,3 +3495,8 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   inglese, 54 vecchie troppo facili a riposo. Ogni risposta nuova è stata riletta su Wikipedia in italiano (`docs/gaming-hub/quiz/fonti.md`); come si
   aggiunge una domanda è in `docs/gaming-hub/quiz/argomenti.md`. Una partita già aperta con i vecchi argomenti continua (`prima` nelle opzioni). Prove: tutte le prove del progetto a
   pezzi, inglese e giri nel browser, telefono piccolo, TV in Chromium 94. **Non provato**: telefoni e TV veri.
+- Passo 186 (1/1/2027, sera, **sul ramo, non pubblicato: aspetta il sì di Sergio**). **La difficoltà del Quiz**: dopo i dieci argomenti Sergio ha scritto che le domande gli
+  sembrano ancora banali, che alcune devono essere più difficili o di nicchia e che chi gioca deve poter scegliere la difficoltà. Al tavolo c’è una riga nuova sopra gli argomenti:
+  crescente (di partenza), facile, media, difficile (`difficolta` in `games/quiz/rules.js`; `vetrina: 'riga'` in `regole.js` e `salotto.js`). Ogni domanda ha un livello, mostrato con tre punti
+  accanto all’argomento. 378 domande nuove in italiano e in inglese (240 difficili, 138 medie), rilette una per una (`docs/gaming-hub/quiz/fonti.md`); ogni argomento ne ha almeno 23 per livello.
+  Il seme del giro di prova cambia ogni volta che cambia il numero delle domande (`games/prove.js`). **Non provato**: telefoni e TV veri.

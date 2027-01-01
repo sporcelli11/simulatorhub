@@ -88,6 +88,9 @@
 /* ---- TV: la domanda e le risposte riempiono il panno ---- */
 .tv .qz { font-size: 1.15em; gap: 1.5vh; padding: .6vh 0 0; }
 .tv .qz-testa { flex: none; height: 2.7em; gap: 1.4em; }
+.qz-livello { display: inline-flex; gap: .2em; margin-left: .15em; }
+.qz-livello i { width: .42em; height: .42em; box-sizing: border-box; border: .07em solid var(--testo-2); border-radius: 50%; }
+.qz-livello .qz-acceso { background: var(--oro-400); border-color: var(--oro-400); }
 /* la testa della TV: l'argomento a sinistra, il tempo a destra; l'insegna, quando c'è, accanto all'argomento */
 .tv .qz-dove { gap: 1.4em; }
 .tv .qz-argomento { font-size: 2em; line-height: 1.1; }

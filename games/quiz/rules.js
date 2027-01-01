@@ -11,6 +11,9 @@
 //   Sergio («domande banali, andrebbero messe per categorie»), gli argomenti sono dieci e si scelgono in vista al tavolo
 //   (`vetrina`). Con gli argomenti misti le domande girano: prima una per argomento, poi si ricomincia, così nessun
 //   argomento riempie la partita. Le feste restano fuori dai misti: si scelgono da sole.
+// - Difficoltà (opzione «difficolta», dall'1/1/2027 sera, chiesta da Sergio): «Facile», «Media», «Difficile» o «Crescente»,
+//   che parte dalle facili e finisce con le difficili (`livelloDi`). Se un argomento finisce le domande di un livello si
+//   passa al livello più vicino. I punti non cambiano con il livello.
 // - Tempo (opzione «tempo», secondi; 0 = senza fretta). Dal 22/12/2026 lo tiene il tavolo (`automatica`, con lo stato
 //   deterministico come prima): allo scadere chiude lui la domanda, e dopo la scoperta passa da solo alla domanda dopo
 //   (LETTURA ms; anche senza fretta). Prima il tempo lo contava il telefono del capotavola: se si bloccava il quiz si
@@ -40,7 +43,7 @@
 // risposte. Lo stato tiene i numeri delle domande, non i testi (li mette view da domande.js).
 import { shuffle } from '../../packages/engine/src/rng.js';
 import { RuleError } from '../../packages/engine/src/match.js';
-import { DOMANDE, CATEGORIA, CATEGORIE } from './domande.js';
+import { DOMANDE, CATEGORIA, CATEGORIE, LIVELLO } from './domande.js';
 import { durataScoperta } from './scoperta.js';
 
 /** Un numero tra 0 e 1 da un testo, sempre lo stesso (FNV-1a, come sorte() di bot.js). */
@@ -64,12 +67,20 @@ const NOMI_CATEGORIE = Object.freeze({ tutte: 'Argomenti misti', storia: 'Storia
   sport: 'Sport', libri: 'Arte e libri', cucina: 'Cucina', giochi: 'Carte e giochi', feste: 'Feste e tradizioni' });
 /** Gli argomenti che entrano negli «Argomenti misti». */
 export const MISTI = Object.freeze(CATEGORIE.filter((c) => c !== 'feste'));
-/** Le domande di un argomento (i loro numeri); quelle a riposo non hanno argomento e non escono mai. */
-const domandeDi = (cat) => DOMANDE.map((_, i) => i).filter((i) => CATEGORIA[i] === cat);
-/** Gli argomenti misti, in fila: a ogni giro una domanda per argomento, in un ordine a caso. */
-function misti(rng){
-  const pile = shuffle(MISTI, rng).map((c) => shuffle(domandeDi(c), rng)), out = [];
-  for (let k = 0; pile.some((p) => k < p.length); k++) for (const p of pile) if (k < p.length) out.push(p[k]);
+/** Il livello della domanda numero i (da 0) di una partita di n: un livello solo, o «Crescente»: i primi tre decimi facili,
+ *  fino a sette decimi medie, poi difficili (anche lo spareggio). */
+export const livelloDi = (difficolta, i, n) => ({ facile: 1, media: 2, difficile: 3 })[difficolta] ?? (i < Math.round(n * .3) ? 1 : i < Math.round(n * .7) ? 2 : 3);
+/** Dove si cerca quando un livello è finito: prima il più vicino. */
+const VICINI = Object.freeze({ 1: [1, 2, 3], 2: [2, 3, 1], 3: [3, 2, 1] });
+/** I numeri delle domande di una partita, in ordine, più quelle dello spareggio. Con gli argomenti misti gli argomenti
+ *  girano, in un ordine a caso: una domanda per argomento e poi da capo. Le domande a riposo non hanno argomento e non escono. */
+function scegli({ categoria, difficolta, n, rng }){
+  const argomenti = categoria === 'tutte' ? shuffle(MISTI, rng) : [categoria], out = [];
+  const pile = new Map(argomenti.map((c) => [c, [1, 2, 3].map((l) => shuffle(DOMANDE.map((_, i) => i).filter((i) => CATEGORIA[i] === c && LIVELLO[i] === l), rng))]));
+  for (let i = 0; i < n + SPAREGGI; i++){
+    const p = pile.get(argomenti[i % argomenti.length]), l = VICINI[livelloDi(difficolta, i, n)].find((x) => p[x - 1].length);
+    if (l) out.push(p[l - 1].pop());
+  }
   return out;
 }
 
@@ -125,6 +136,9 @@ export default {
     categoria: { default: 'tutte', values: ['tutte', ...CATEGORIE], advanced: false, vetrina: true, prima: { storie: 'feste', casa: 'feste' },
       label: 'Argomento', names: NOMI_CATEGORIE,
       help: 'Con gli argomenti misti le domande cambiano argomento ogni volta. Le domande sulle feste escono solo se si sceglie «Feste e tradizioni».' },
+    difficolta: { default: 'crescente', values: ['crescente', 'facile', 'media', 'difficile'], advanced: false, vetrina: 'riga',
+      label: 'Difficoltà', names: { crescente: 'Crescente', facile: 'Facile', media: 'Media', difficile: 'Difficile' },
+      help: 'Con «Crescente» si comincia dalle domande facili e si finisce con quelle difficili.' },
     domande: { default: 10, values: [10, 15, 20], advanced: false,
       label: 'Quante domande?', names: { 10: '10 domande', 15: '15 domande', 20: '20 domande' },
       help: 'Ogni domanda dura meno di un minuto.' },
@@ -140,8 +154,7 @@ export default {
   },
 
   setup({ seats, options, rng }){
-    const cat = options.categoria ?? 'tutte';
-    const mix = cat === 'tutte' ? misti(rng) : shuffle(domandeDi(cat), rng);
+    const mix = scegli({ categoria: options.categoria ?? 'tutte', difficolta: options.difficolta ?? 'crescente', n: options.domande, rng });
     const n = Math.min(options.domande, mix.length);
     const conOrdine = (id) => ({ id, ordine: shuffle([0, 1, 2, 3], rng) });
     const domande = mix.slice(0, n).map(conOrdine);
@@ -217,7 +230,7 @@ export default {
     const g = giustaDi(d);
     const v = {
       phase: s.phase, seats: s.n, q: s.q + 1, numero: Math.min(s.q + 1, s.tot), tot: s.tot,
-      categoria: CATEGORIA[d.id], tempo: s.options.tempo ?? 0, velocita: s.options.velocita === 'si',
+      categoria: CATEGORIA[d.id], livello: LIVELLO[d.id], tempo: s.options.tempo ?? 0, velocita: s.options.velocita === 'si',
       domanda: testo, risposte: d.ordine.map((i) => risposte[i]),
       risposto: s.risposte.map((r) => r != null),
       punti: s.punti.slice(),

@@ -1,5 +1,5 @@
 // Il Quiz sul telefono e sulla TV, dal menu alla prima domanda: la scelta dell'argomento si vede prima del «Via!»?
-// Uso: node tools/e2e/quiz-argomenti.mjs   (dopo npm run build). OUT=cartella per le schermate; ARGOMENTO=storia…;
+// Uso: node tools/e2e/quiz-argomenti.mjs   (dopo npm run build). OUT=cartella per le schermate; ARGOMENTO=storia…; DIFFICOLTA=difficile…;
 // LINGUA=en; TELEFONO='iPhone SE' | 'Pixel 7' …
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -24,6 +24,7 @@ try {
   await tv.goto(`${srv.url}/#/tv/${new URL(a.url()).hash.match(/\/t\/([A-Z]{5})/)[1]}`);
   await tv.addStyleTag({ content: '.voce-muta { display: none !important; }' });   // sulla TV vera lo toglie un tocco su OK
   if (ARG){ await a.locator(`.salotto [data-opt="categoria"][data-val='"${ARG}"']`).first().click(); await a.waitForTimeout(400); }
+  if (process.env.DIFFICOLTA){ await a.locator(`.salotto [data-opt="difficolta"][data-val='"${process.env.DIFFICOLTA}"']`).first().click(); await a.waitForTimeout(400); }
   await a.evaluate(() => scrollTo(0, 0)); await a.waitForTimeout(500);
   await a.screenshot({ path: `${OUT}${NOME}-2-tavolo.png` }); await a.screenshot({ path: `${OUT}${NOME}-2-tavolo-intero.png`, fullPage: true });
   await tv.screenshot({ path: `${OUT}${NOME}-2-tv.png` });

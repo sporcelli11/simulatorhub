@@ -107,10 +107,15 @@ function insegna(st){
   else if (v.tot > 1 && v.numero === v.tot) return { testo: 'Ultima domanda', grido: true };
   return { testo: `Domanda ${v.numero} di ${v.tot}`, grido: false };
 }
+/** Il livello della domanda: tre punti, accesi uno, due o tre. */
+function livelloHTML(v){
+  const nome = quiz.options.difficolta.names[['facile', 'media', 'difficile'][v.livello - 1]];
+  return nome ? `<span class="qz-livello" role="img" aria-label="${esc(`Difficoltà: ${nome}`)}">${[1, 2, 3].map((l) => `<i${l <= v.livello ? ' class="qz-acceso"' : ''}></i>`).join('')}</span>` : '';
+}
 /** L'argomento della domanda, con il suo disegno: resta in vista dalla domanda alla scoperta. */
 function argomentoHTML(v){
   const nome = quiz.options.categoria.names[v.categoria];
-  return nome ? `<p class="qz-argomento" data-evita>${segnoArgomento(v.categoria)}<span>${esc(nome)}</span></p>` : '';
+  return nome ? `<p class="qz-argomento" data-evita>${segnoArgomento(v.categoria)}<span>${esc(nome)}</span>${livelloHTML(v)}</p>` : '';
 }
 function insegnaHTML(st){
   const x = insegna(st), t = esc(x.testo);

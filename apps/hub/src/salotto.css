@@ -300,6 +300,10 @@ button.gioco-riga { padding-left: .5rem; } .gioco-riga:disabled .gioco-miniatura
 .segno-arg[data-arg="scienza"], .segno-arg[data-arg="cinema"] { color: #99CCFF; } .segno-arg[data-arg="musica"], .segno-arg[data-arg="libri"] { color: #D3BBF6; }
 .segno-arg[data-arg="feste"] { color: #FFB3A3; }
 .argomento[aria-checked="true"] .segno-arg { color: inherit; }
+/* la difficoltà: una riga sola, sopra gli argomenti; le quattro parole stanno intere anche a 320 px */
+.argomenti-riga { grid-template-columns: repeat(4, auto); gap: .375rem; }
+.argomenti-riga .argomento { min-height: 2.75rem; padding: .25rem; }
+.argomenti-riga .argomento::after { display: none; }
 @media (max-width: 350px) { .argomenti { gap: .375rem; } .argomento { font-size: var(--fs-1); padding: .25rem .125rem; } }
 /* le regole: una riga per scelta, «etichetta» a sinistra (livello 4) e il valore a destra (livello 3) */
 .voci-regole { display: grid; }
@@ -329,7 +333,7 @@ button.gioco-riga { padding-left: .5rem; } .gioco-riga:disabled .gioco-miniatura
   .sezione .posto-riga, .voce-regola { min-height: 2.75rem; padding: .25rem 0; }
   .sezione .posto-riga span.pedina-tondo { width: 2.25rem; height: 2.25rem; }
   .sezione.dove-tavolo { padding-bottom: .625rem; }
-  .argomento { min-height: 3.5rem; } .argomento .segno-arg { width: 1.25rem; height: 1.25rem; }
+  .argomenti:not(.argomenti-riga) .argomento { min-height: 3.5rem; } .argomento .segno-arg { width: 1.25rem; height: 1.25rem; }
 }
 /* l'azione della schermata: in fondo, sola, con sopra (se serve) una riga che dice chi deve fare che cosa */
 .azione-schermo { display: grid; gap: var(--spazio-1); padding-top: var(--spazio-1); }

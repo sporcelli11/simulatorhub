@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES } from '../../games/index.js';
+import { nomeVetrina } from '../../apps/hub/src/regole.js';
 import { gameInfo } from '../../games/catalog.js';
 
 globalThis.location ??= { host: 'desco.example', origin: 'https://desco.example', pathname: '/' };
@@ -486,6 +487,12 @@ test('tavolo del Quiz: gli argomenti sono tutti in vista per primi, uno scelto; 
   assert.equal((html.match(/class="argomento[^>]*aria-checked="true"[^>]*data-k="arg-sport"/g) || []).length, 1);
   assert.equal((html.match(/aria-checked="true"[^>]*data-opt="categoria"/g) || []).length, 1);
   assert.ok(html.indexOf('sz-vetrina') < html.indexOf('sz-giocatori'));
+  // la difficoltà sta in una riga sola, sopra gli argomenti, ed è quella di partenza
+  assert.deepEqual([...html.matchAll(/data-opt="difficolta" data-val="&quot;([a-z]+)&quot;"/g)].map((x) => x[1]), GAMES.quiz.rules.options.difficolta.values);
+  assert.match(html, /aria-checked="true" data-k="arg-crescente"/);
+  assert.ok(html.indexOf('sz-vetrina-difficolta') < html.indexOf('sz-vetrina-categoria'));
+  assert.equal(nomeVetrina(GAMES.quiz.rules, { categoria: 'storia', difficolta: 'difficile' }), 'Storia · Difficile');
+  assert.equal(nomeVetrina(GAMES.quiz.rules, { categoria: 'tutte', difficolta: 'crescente' }), '');
   assert.ok(!html.includes('data-k="sr-categoria"'), 'non è anche una riga fra le regole');
   const ospite = lobbyHTML(r, { ...st, me: { id: 'b', capo: false } }, gameInfo('quiz'));
   assert.ok(!ospite.includes('data-opt="categoria"'));

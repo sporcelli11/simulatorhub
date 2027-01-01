@@ -206,9 +206,11 @@ function centroCoppie(st, coppie, scambio){
 
 /** La scelta che conta di più in un gioco (regole, `vetrina`: l'argomento del Quiz), tutta in vista e per prima: un
  *  pulsante per valore, con il disegno e il nome. Prima era una riga fra le regole, un valore alla volta, e non si vedeva
- *  (Sergio, 1/1/2027: «andrebbero messe per categorie»). Solo per il capotavola; gli altri leggono la riga nelle regole. */
+ *  (Sergio, 1/1/2027: «andrebbero messe per categorie»). Con `vetrina: 'riga'` (la difficoltà) i valori stanno in una
+ *  riga sola, sopra, senza disegni: così sui telefoni piccoli si vedono tutte e due le scelte. Solo per il capotavola; gli altri leggono la riga nelle regole. */
 function argomentiHTML(b){
-  return sezioneHTML('vetrina', esc(b.label), `<div class="scelte-rapide argomenti" role="radiogroup" aria-labelledby="sz-vetrina">${b.vetrina.map((x, i) => `<button type="button" class="argomento${i ? '' : ' argomento-largo'}" role="radio" aria-checked="${x.scelta}" data-k="arg-${esc(x.v)}" data-opt="${esc(b.k)}" data-val="${esc(JSON.stringify(x.v))}">${segnoArgomento(x.v)}<span class="argomento-nome">${esc(x.nome)}</span></button>`).join('')}</div>`, { classe: 'sezione-argomenti' });
+  const scelta = (x, i) => `<button type="button" class="argomento${i || b.riga ? '' : ' argomento-largo'}" role="radio" aria-checked="${x.scelta}" data-k="arg-${esc(x.v)}" data-opt="${esc(b.k)}" data-val="${esc(JSON.stringify(x.v))}">${b.riga ? '' : segnoArgomento(x.v)}<span class="argomento-nome">${esc(x.nome)}</span></button>`;
+  return sezioneHTML(`vetrina-${b.k}`, esc(b.label), `<div class="scelte-rapide argomenti${b.riga ? ' argomenti-riga' : ''}" role="radiogroup" aria-labelledby="sz-vetrina-${esc(b.k)}">${b.vetrina.map(scelta).join('')}</div>`, { classe: 'sezione-argomenti' });
 }
 
 /** Il tetto di parole del tavolo sul telefono (09 §2.5). */
@@ -318,7 +320,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro: controChie
   const regole = !g ? '' : sezioneHTML('regole', 'Regole',
     `${righeRegole ? `<div class="scelte-rapide voci-regole" role="group" aria-label="La partita">${righeRegole}</div>` : ''}${lega}${legaBt}`,
     { nota: cambiate ? 'cambiate' : '', azione: `<button class="btn testo sezione-azione" type="button" data-act="${capo ? 'regole-tavolo' : 'regole'}" aria-label="Tutte le regole">Tutte</button>` });
-  const vetrina = capo ? base.filter((b) => b.vetrina).map(argomentiHTML).join('') : '';
+  const vetrina = capo ? base.filter((b) => b.vetrina).sort((x, y) => y.riga - x.riga).map(argomentiHTML).join('') : '';
   const giocatori = (nota, dopo = '') => sezioneHTML('giocatori', 'Giocatori', `${elenco}${dopo}`, { nota, classe: 'sezione-tavolo' });
   if (!capo){
     const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `${esc(nomeCapo)} dà il via alla partita.` : `${esc(nomeCapo)} prepara il tavolo`;
