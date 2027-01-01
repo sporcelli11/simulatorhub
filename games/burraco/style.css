@@ -456,6 +456,8 @@
 @media (orientation: portrait) and (max-width: 430px) {
   .tel.gioco-burraco.compatto .tel-tavolo .bu-chi .bu-una { display: none; }
   .tel.gioco-burraco.compatto .tel-tavolo .bu-poz { display: none; }
+  /* due avversari sulla stessa riga: resta il posto per i loro nomi */
+  .tel.gioco-burraco.compatto .tel-tavolo .bu.n4 .bu-loro .bu-chi .squadra, .tel.gioco-burraco.compatto .tel-tavolo .bu.n4 .bu-loro .bu-poz + .bu-preso { display: none; }
   .tel.gioco-burraco.compatto .tel-tavolo .bu-poz + .bu-preso { display: inline-block; }
   .tel.gioco-burraco.compatto .tel-tavolo .bu-poz + .bu-preso::first-letter { text-transform: uppercase; }
 }

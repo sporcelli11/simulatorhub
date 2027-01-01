@@ -3,7 +3,7 @@ export function misuraTelefono(){
   const out = [], nome = (el) => { const c = [...el.classList].filter((x) => !/^(acceso|sotto|scelta|turno|attiva|appena-presa)$/.test(x)).slice(0, 2).join('.'); return el.tagName.toLowerCase() + (c ? `.${c}` : ''); };
   const dove = (el) => { const p = el.parentElement?.closest('[class]'); return `${p && !p.matches('.tel') ? `${nome(p)} > ` : ''}${nome(el)}`; };
   const radice = document.scrollingElement, tel = document.querySelector('.tel');
-  if (radice.scrollHeight > innerHeight + 1) out.push({ tipo: 'pagina', che: 'scorre in verticale', px: radice.scrollHeight - innerHeight });
+  if (radice.scrollHeight > innerHeight + 1 && !tel?.classList.contains('alla-fine')) out.push({ tipo: 'pagina', che: 'scorre in verticale', px: radice.scrollHeight - innerHeight });
   if (radice.scrollWidth > innerWidth + 1) out.push({ tipo: 'pagina', che: 'scorre di lato', px: radice.scrollWidth - innerWidth });
   if (!tel) return out;
   const fine = tel.classList.contains('alla-fine');
@@ -26,6 +26,11 @@ export function misuraTelefono(){
     }
     return { l, t, r, b, w: Math.max(0, r - l), h: Math.max(0, b - t) };
   };
+  // la fine è una pagina che si legge scorrendo in giù, ma di lato non deve uscire niente
+  if (fine) for (const el of tel.querySelectorAll('li, b, button, p, h2, h3, .chi-nome, .conta, .pedina, .carta')){
+    const r = el.getBoundingClientRect();
+    if (r.width > 2 && r.height > 2 && !el.closest('.solo-voce, [data-fila], [data-scorre]') && el.checkVisibility() && (r.right > innerWidth + 1 || r.left < -1)){ out.push({ tipo: 'fuori', che: `a fine partita, di lato: ${dove(el)}`, px: Math.round(Math.max(r.right - innerWidth, -r.left)) }); break; }
+  }
   const siVede = (el) => { const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }); };
   // le cose per il lettore di schermo: ritagliate a niente, loro o un contenitore
   const nascosto = (el) => { for (let p = el; p && p !== tel; p = p.parentElement) if (/rect\(0|rect\(1px/.test(getComputedStyle(p).clip) || (p.offsetWidth !== undefined && p.offsetWidth <= 2)) return true; return false; };

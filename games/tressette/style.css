@@ -261,6 +261,6 @@
 
 /* telefono in verticale: «Monte finito» sta nella sua cella, su due righe se serve */
 @media (orientation: portrait) and (max-width: 599px) {
-  .tel-tavolo .ts-monte .targhetta { margin: 0; max-width: 100%; padding: .15em .35em; font-size: .8125rem; line-height: 1.15; white-space: normal; }
+  .tel-tavolo .ts-monte .targhetta { margin: 0; max-width: 100%; padding: .15em .35em; font-size: min(.8125rem, 3.6vw); line-height: 1.15; white-space: normal; }
   .tel-tavolo .ts-monte .targhetta > span { white-space: normal; }
 }

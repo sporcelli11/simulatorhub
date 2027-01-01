@@ -13,7 +13,7 @@
 // le carte di un gioco si alzano con un tocco ciascuna anche quando si trascina ({ carta } senza su), poi se ne trascina
 // una e partono tutte; gli altri posti giocano con il computer «bravo» (altri), perché la mano finisca.
 // Uso: node tools/e2e/hub-gesti-giochi.mjs [giochi…] [--solo trascina|tocca]   (dopo `npx vite build`; DEBUG=1 stampa i
-// tocchi che arrivano alla pagina; LARGO=360 usa un telefono largo 360 px invece di 412)
+// tocchi che arrivano alla pagina; LARGO=360 usa un telefono largo 360 px invece di 412, ALTO=560 alto così: il tavolo si rimpicciolisce)
 // Durata: qualche minuto (le prese restano in tavola un attimo, come nel gioco).
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -275,7 +275,7 @@ async function tavolo(game, { n, options = {}, altri = null }){
 async function telefono(T){
   // LARGO=360: lo stesso telefono più stretto (le schermate a metà gesto si guardano anche così)
   const largo = Number(process.env.LARGO) || 0;
-  const ctx = await browser.newContext({ ...devices['Pixel 7'], ...(largo ? { viewport: { width: largo, height: Math.round(largo * 2) } } : {}) });
+  const ctx = await browser.newContext({ ...devices['Pixel 7'], ...(largo ? { viewport: { width: largo, height: Number(process.env.ALTO) || Math.round(largo * 2) } } : {}) });
   await ctx.addInitScript(([k]) => { try { localStorage.setItem('desco.chiave', k); localStorage.setItem('desco.nome', 'Anna'); localStorage.setItem('desco.intro', '1'); } catch { /* */ } }, [T.gs[0].key]);
   const p = await ctx.newPage();
   p.errori = []; p.on('pageerror', (e) => p.errori.push(e.message));
