@@ -1,16 +1,17 @@
-// Quiz delle feste: domande, motore, viste senza segreti, computer, interfaccia.
+// Quiz: domande, motore, viste senza segreti, computer, interfaccia.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createMatch, RuleError, replay } from '../../packages/engine/src/match.js';
-import quiz, { RISPOSTE, VELOCI, SPAREGGI, TEMPI, LETTURA } from '../../games/quiz/rules.js';
-import { DOMANDE, CATEGORIA, CATEGORIE } from '../../games/quiz/domande.js';
+import quiz, { RISPOSTE, VELOCI, SPAREGGI, TEMPI, LETTURA, MISTI } from '../../games/quiz/rules.js';
+import { DOMANDE, CATEGORIA, CATEGORIE, RIPOSO, ALTROVE } from '../../games/quiz/domande.js';
 import { passiScoperta, durataScoperta, TEMPI_SCOPERTA } from '../../games/quiz/scoperta.js';
 import { createTable, handle, tick, stateFor, presence, wakeAt } from '../../services/table/src/table.js';
 import { segnaArrivo } from '../../apps/hub/src/orologio-tavolo.js';
 import { attesaDi } from '../../apps/hub/src/coda.js';
 import { chooseMove, BRAVURA, sorte } from '../../games/quiz/bot.js';
 import ui, { classifica, LETTERE, PEDINE, PRIMI, fotogrammi, nuovoPrimo } from '../../games/quiz/ui.js';
+import { SEGNI } from '../../games/quiz/segni.js';
 import { testoVisibile } from '../../apps/hub/src/frasi.js';
 /** Il testo del momento senza le iniziali delle pedine. */
 const parole = (html) => testoVisibile(String(html).replace(/<span class="pedina[^>]*>[^<]*<\/span>/g, ''));
@@ -148,7 +149,7 @@ test('quiz: la vista non dice dov’è la risposta giusta né che cosa hanno ris
         altro.risposte = altro.risposte.map((r, i) => (i === seat || r == null ? r : (r + 1) % 4));
         assert.deepEqual(quiz.view(altro, seat), v, 'le risposte degli altri non entrano nella vista');
         const testo = JSON.stringify(v);
-        assert.ok(!/ordine|domande|riserva/.test(testo));
+        assert.ok(!/"(ordine|domande|riserva)":/.test(testo));   // i campi: le stesse parole possono stare in una domanda
         // nessuna domanda futura, né dello spareggio
         for (const d of [...ora.domande.slice(ora.q + 1), ...ora.riserva]) assert.ok(!testo.includes(JSON.stringify(DOMANDE[d.id][0])), 'una domanda che deve ancora venire');
         // la TV e i telefoni vedono lo stesso, a parte la propria risposta
@@ -467,7 +468,7 @@ test('quiz: le insegne «Ultima domanda», «Tutti giusti!», «Nessuno!», «In
 test('quiz: file senza marchi, senza parole vietate e senza CSS recente', () => {
   const dir = new URL('../../games/quiz/', import.meta.url);
   const read = (f) => readFileSync(new URL(f, dir), 'utf8');
-  for (const f of ['rules.js', 'scoperta.js', 'bot.js', 'ui.js', 'style.css', 'domande.js']){
+  for (const f of ['rules.js', 'scoperta.js', 'bot.js', 'ui.js', 'style.css', 'domande.js', 'segni.js']){
     assert.ok(!/trivial|kahoot|soldi|scommess|vincit|\beuro\b/i.test(read(f)), f);
   }
   const css = read('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -508,7 +509,55 @@ test('quiz: le categorie hanno almeno 23 domande; con una categoria escono solo 
     }
   }
   assert.equal(createMatch(quiz, { seats: 2, seed: seedOf(1) }).view(null).categoria in quiz.options.categoria.names, true);
-  assert.throws(() => createMatch(quiz, { seats: 2, seed: seedOf(1), options: { categoria: 'sport' } }), RuleError);
+  assert.throws(() => createMatch(quiz, { seats: 2, seed: seedOf(1), options: { categoria: 'astrologia' } }), RuleError);
+});
+
+test('quiz: le domande a riposo non escono mai; RIPOSO e ALTROVE non si pestano', () => {
+  const spostate = [...RIPOSO, ...Object.values(ALTROVE).flat()];
+  assert.equal(new Set(spostate).size, spostate.length);
+  for (const i of spostate) assert.ok(DOMANDE[i], String(i));
+  // i numeri sono quelli giusti: una domanda presa da ogni gruppo
+  assert.equal(CATEGORIA[DOMANDE.findIndex(([t]) => t === 'In che giorno si festeggia il Natale?')], null);
+  assert.equal(CATEGORIA[DOMANDE.findIndex(([t]) => t === 'Chi ha scritto «Canto di Natale»?')], 'libri');
+  const riposo = new Set(CATEGORIA.flatMap((c, i) => (c == null ? [i] : [])));
+  assert.ok(riposo.size >= 50);
+  for (let k = 0; k < 60; k++){
+    const s = createMatch(quiz, { seats: 2, seed: seedOf(k + 1500), options: { categoria: k % 2 ? 'feste' : 'tutte', domande: 20 } }).state();
+    for (const d of [...s.domande, ...s.riserva]) assert.ok(!riposo.has(d.id), DOMANDE[d.id][0]);
+  }
+  // una partita salvata con una domanda a riposo si vede lo stesso, senza argomento
+  const s = createMatch(quiz, { seats: 2, seed: seedOf(1) }).state();
+  s.domande[0].id = [...riposo][0];
+  assert.equal(quiz.view(s, 0).categoria, null);
+});
+
+test('quiz: con gli argomenti misti c’è una domanda per argomento prima di ricominciare, e mai le feste', () => {
+  for (let k = 0; k < 40; k++){
+    const s = createMatch(quiz, { seats: 2, seed: seedOf(k + 1600), options: { domande: 20 } }).state();
+    const args = [...s.domande, ...s.riserva].map((d) => CATEGORIA[d.id]);
+    assert.ok(!args.includes('feste'));
+    assert.equal(new Set(args.slice(0, MISTI.length)).size, MISTI.length);
+    for (let i = 1; i < args.length; i++) assert.notEqual(args[i], args[i - 1], 'mai due di fila dello stesso argomento');
+    assert.equal(new Set([...s.domande, ...s.riserva].map((d) => d.id)).size, 23);
+  }
+});
+
+test('quiz: un tavolo rimasto aperto con un argomento di prima comincia lo stesso', () => {
+  for (const c of ['storie', 'casa']){
+    const s = createMatch(quiz, { seats: 2, seed: seedOf(3), options: { categoria: c } }).state();
+    assert.equal(s.options.categoria, 'feste');
+    for (const d of s.domande) assert.equal(CATEGORIA[d.id], 'feste');
+  }
+});
+
+test('quiz: la domanda dice il suo argomento, prima e dopo la scoperta, sul telefono e sulla TV', () => {
+  const m = createMatch(quiz, { seats: 2, seed: seedOf(8), options: { categoria: 'scienza' } });
+  const vede = (seat) => /class="qz-argomento"[^>]*>.*?<span>Scienza e natura<\/span>/.test(ui.table(stDi(m, seat)));
+  assert.ok(vede(0) && vede(null));
+  m.act(0, { type: 'rispondi', r: 0 }); m.act(1, { type: 'rispondi', r: 1 });
+  assert.equal(m.state().phase, 'scoperta');
+  assert.ok(vede(0) && vede(null));
+  assert.deepEqual([...SEGNI].sort(), [...quiz.options.categoria.values].sort(), 'un disegno per ogni argomento');
 });
 
 test('quiz: con la velocità la prima risposta giusta vale 3, la seconda 2, le altre 1; senza, 1 a tutti', () => {
@@ -654,7 +703,7 @@ test('quiz: il tempo sullo schermo: scende, diventa rosso, poi conta la domanda 
 const chiave = (n) => `chiave-segreta-numero-${n}`.padEnd(24, 'x');
 /** Un tavolo vero (table.js) con il quiz cominciato: { table, atts, o(now) }. */
 async function tavolo({ persone = 1, bots = 0, ritmo = null, options = {} } = {}){
-  const games = { quiz: { nome: 'Quiz delle feste', rules: quiz, bot: chooseMove } };
+  const games = { quiz: { nome: 'Quiz', rules: quiz, bot: chooseMove } };
   const table = createTable('ABCDE', 1000), atts = [], o = { games, now: 1000 };
   for (let i = 0; i < persone; i++){
     const att = { role: 'p' };
@@ -751,7 +800,7 @@ test('quiz al tavolo: i computer rispondono tutti prima che il tempo finisca', a
   }
 });
 
-test('quiz: una partita salvata prima del 22/12 riparte; le domande di «Inverno e casa» sono almeno 40', () => {
+test('quiz: una partita salvata prima del 22/12 riparte; niente campi nuovi nello stato', () => {
   const m = createMatch(quiz, { seats: 3, seed: seedOf(40) });
   m.act(1, { type: 'rispondi', r: 2 });
   const s = JSON.parse(JSON.stringify(m.state()));
@@ -759,5 +808,4 @@ test('quiz: una partita salvata prima del 22/12 riparte; le domande di «Inverno
   delete s.options.tempo;
   assert.equal(quiz.automatica(s), null, 'senza l’opzione del tempo: senza fretta');
   assert.ok(quiz.pensa(s) > 0 && quiz.giroComputer(s) >= 0);
-  assert.ok(CATEGORIA.filter((c) => c === 'casa').length >= 40);
 });

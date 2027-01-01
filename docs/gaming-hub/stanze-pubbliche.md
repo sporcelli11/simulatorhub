@@ -36,7 +36,7 @@ può arrivare: chi disturba lo toglie il capotavola, e l'altro può alzarsi. Nes
 | Gioco | Aperto a tutti | Perché |
 |---|---|---|
 | Briscola, Scopa, Rubamazzo, Dama, Scacchi, Domino | sì | si giocano a distanza, il computer tiene il posto, non si scrive niente, finiscono presto |
-| Quiz delle feste | dopo | va bene tra sconosciuti, ma manca il subentro a metà |
+| Quiz | dopo | va bene tra sconosciuti, ma manca il subentro a metà |
 | Burraco, Scala 40, Ramino e gli altri giochi lunghi | dopo | 45-90 minuti: tra sconosciuti è facile che uno se ne vada |
 | Mimi | no | si gioca a voce, nella stessa stanza |
 | Nomi cose città | no | si scrive testo libero |

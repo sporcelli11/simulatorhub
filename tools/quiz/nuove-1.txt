@@ -1,0 +1,123 @@
+# categoria|pagina di it.wikipedia|parola da trovare nella pagina|domanda|giusta|sbagliata|sbagliata|sbagliata|inglese: domanda|giusta|sbagliata|sbagliata|sbagliata   («=» uguale all'italiano)
+storia|Muro di Berlino|9 novembre 1989|In che anno cadde il Muro di Berlino?|1989|1991|1985|1979|In which year did the Berlin Wall come down?|=|=|=|=
+storia|Augusto|primo imperatore|Chi fu il primo imperatore romano?|Augusto|Giulio Cesare|Nerone|Traiano|Who was the first Roman emperor?|Augustus|Julius Caesar|Nero|Trajan
+storia|Colosseo|Vespasiano|Sotto quale imperatore cominciò la costruzione del Colosseo?|Vespasiano|Nerone|Adriano|Costantino|Under which emperor did the building of the Colosseum begin?|Vespasian|Nero|Hadrian|Constantine
+storia|Nascita della Repubblica Italiana|2 giugno 1946|In che anno gli italiani scelsero la repubblica con un referendum?|1946|1948|1943|1922|In which year did Italians choose a republic in a referendum?|=|=|=|=
+storia|Sandro Pertini|campionato mondiale di calcio 1982|Quale presidente della Repubblica esultò allo stadio per i Mondiali di calcio del 1982?|Sandro Pertini|Giovanni Leone|Francesco Cossiga|Giuseppe Saragat|Which Italian president cheered in the stands at the 1982 football World Cup final?|=|=|=|=
+storia|Firenze Capitale|1865|Quale città fu la capitale d’Italia dal 1865 al 1871?|Firenze|Torino|Napoli|Milano|Which city was the capital of Italy from 1865 to 1871?|Florence|Turin|Naples|Milan
+storia|Spedizione dei Mille|Quarto|Da dove partirono i Mille di Garibaldi nel 1860?|Quarto|Camogli|Civitavecchia|Livorno|Where did Garibaldi’s Thousand set sail from in 1860?|=|=|=|=
+storia|Napoleone Bonaparte|Sant'Elena|Su quale isola morì Napoleone?|Sant’Elena|Elba|Corsica|Malta|On which island did Napoleon die?|St Helena|=|=|=
+storia|Battaglia di Waterloo|1815|In quale battaglia fu sconfitto per sempre Napoleone, nel 1815?|Waterloo|Austerlitz|Marengo|Jena|In which battle was Napoleon finally defeated in 1815?|=|=|=|=
+storia|Mayflower|1620|Quale di queste navi NON era di Cristoforo Colombo nel 1492?|La Mayflower|La Niña|La Pinta|La Santa Maria|Which of these ships was NOT with Christopher Columbus in 1492?|The Mayflower|The Niña|The Pinta|The Santa Maria
+storia|Amerigo Vespucci|America|Da quale navigatore prende il nome l’America?|Amerigo Vespucci|Cristoforo Colombo|Giovanni Caboto|Marco Polo|Which explorer is America named after?|=|Christopher Columbus|John Cabot|=
+storia|RMS Titanic|1912|In che anno affondò il Titanic?|1912|1905|1918|1923|In which year did the Titanic sink?|=|=|=|=
+storia|Eruzione del Vesuvio del 79|79|In che anno il Vesuvio seppellì Pompei?|79 d.C.|64 d.C.|476 d.C.|44 a.C.|In which year did Vesuvius bury Pompeii?|AD 79|AD 64|AD 476|44 BC
+storia|Scrittura cuneiforme|Sumeri|Quale popolo inventò la scrittura cuneiforme?|I Sumeri|Gli Egizi|I Fenici|I Greci|Which people invented cuneiform writing?|The Sumerians|The Egyptians|The Phoenicians|The Greeks
+storia|Stele di Rosetta|geroglific|Che cosa permise di decifrare i geroglifici egizi?|La stele di Rosetta|La maschera di Tutankhamon|Il papiro di Torino|L’obelisco di Luxor|What made it possible to decipher Egyptian hieroglyphs?|The Rosetta Stone|Tutankhamun’s mask|The Turin Papyrus|The Luxor Obelisk
+storia|Federico II di Svevia|stupor mundi|Con quale soprannome è ricordato Federico II di Svevia?|Stupor mundi|Barbarossa|Il Temerario|Il Magnifico|By which nickname is the emperor Frederick II remembered?|=|=|The Bold|The Magnificent
+storia|Ferdinando Magellano|1519|Chi partì nel 1519 con la spedizione che fece per prima il giro del mondo?|Ferdinando Magellano|Vasco da Gama|Bartolomeo Diaz|Hernán Cortés|Who set out in 1519 on the first expedition to sail around the world?|Ferdinand Magellan|=|Bartolomeu Dias|=
+storia|Guerra dei cent'anni|116 anni|Quanti anni durò la Guerra dei cent’anni?|116|100|99|130|How many years did the Hundred Years’ War last?|=|=|=|=
+storia|Giovanna d'Arco|pulzella|Chi era chiamata «la Pulzella d’Orléans»?|Giovanna d’Arco|Maria Antonietta|Caterina de’ Medici|Eleonora d’Aquitania|Who was known as “the Maid of Orléans”?|Joan of Arc|Marie Antoinette|Catherine de’ Medici|Eleanor of Aquitaine
+storia|Idi di marzo|15 marzo|Che giorno erano le Idi di marzo, quando fu ucciso Giulio Cesare?|15 marzo|1 marzo|21 marzo|31 marzo|What day were the Ides of March, when Julius Caesar was killed?|15 March|1 March|21 March|31 March
+storia|Rubicone|Cesare|Quale fiume attraversò Cesare quando disse «Il dado è tratto»?|Il Rubicone|Il Tevere|Il Po|Il Metauro|Which river did Caesar cross when he said “The die is cast”?|The Rubicon|The Tiber|The Po|The Metauro
+storia|Istanbul|Bisanzio|Che nome aveva Istanbul prima di chiamarsi Costantinopoli?|Bisanzio|Smirne|Antiochia|Troia|What was Istanbul called before it became Constantinople?|Byzantium|Smyrna|Antioch|Troy
+storia|Apollo 11|1969|In che anno un essere umano camminò per la prima volta sulla Luna?|1969|1961|1972|1957|In which year did a human being first walk on the Moon?|=|=|=|=
+storia|Jurij Gagarin|primo uomo|Chi fu il primo uomo nello spazio?|Jurij Gagarin|Neil Armstrong|John Glenn|Buzz Aldrin|Who was the first man in space?|Yuri Gagarin|=|=|=
+storia|Marcia del sale|Gandhi|Chi guidò la «marcia del sale» in India nel 1930?|Il Mahatma Gandhi|Jawaharlal Nehru|Indira Gandhi|Rabindranath Tagore|Who led the Salt March in India in 1930?|Mahatma Gandhi|=|=|=
+storia|Nelson Mandela|ventisette anni;;27 anni|Quanti anni passò in prigione Nelson Mandela?|27|7|15|40|How many years did Nelson Mandela spend in prison?|=|=|=|=
+storia|Vallo di Adriano|Adriano|Quale imperatore fece costruire il grande vallo nel nord dell’Inghilterra?|Adriano|Tiberio|Caligola|Costantino|Which emperor built the great wall in the north of England?|Hadrian|Tiberius|Caligula|Constantine
+storia|Via Appia|Brindisi;;Brundisium|Quale strada romana portava da Roma a Brindisi?|La via Appia|La via Aurelia|La via Emilia|La via Flaminia|Which Roman road ran from Rome to Brindisi?|The Appian Way|The Via Aurelia|The Via Aemilia|The Via Flaminia
+storia|Luigi XIV di Francia|Re Sole|Quale re di Francia era chiamato «Re Sole»?|Luigi XIV|Luigi XVI|Enrico IV|Francesco I|Which king of France was known as the Sun King?|Louis XIV|Louis XVI|Henry IV|Francis I
+storia|Presa della Bastiglia|14 luglio 1789|Che cosa assaltarono i parigini il 14 luglio 1789?|La Bastiglia|Il Louvre|La reggia di Versailles|Notre-Dame|What did the people of Paris storm on 14 July 1789?|The Bastille|The Louvre|The Palace of Versailles|=
+storia|Suffragio femminile|1946|In che anno le donne italiane votarono per la prima volta?|1946|1919|1955|1968|In which year did Italian women vote for the first time?|=|=|=|=
+storia|Tarquinia|etrusc|Quale popolo abitava le antiche Tarquinia, Cerveteri e Volterra?|Gli Etruschi|I Fenici|I Longobardi|I Sanniti|Which people lived in ancient Tarquinia, Cerveteri and Volterra?|The Etruscans|The Phoenicians|The Lombards|The Samnites
+storia|Machu Picchu|inca|Quale popolo costruì Machu Picchu?|Gli Inca|I Maya|Gli Aztechi|Gli Olmechi|Which people built Machu Picchu?|The Incas|The Maya|The Aztecs|The Olmecs
+storia|Cartagine|fenici|Quale popolo fondò Cartagine?|I Fenici|I Greci|I Romani|I Persiani|Which people founded Carthage?|The Phoenicians|The Greeks|The Romans|The Persians
+storia|Battaglia delle Termopili|Leonida|Quale re di Sparta combatté alle Termopili?|Leonida|Pericle|Agamennone|Temistocle|Which king of Sparta fought at Thermopylae?|Leonidas|Pericles|Agamemnon|Themistocles
+storia|Repubblica di Venezia|Serenissima|Quale repubblica era chiamata «la Serenissima»?|Venezia|Genova|Pisa|Amalfi|Which republic was known as “La Serenissima”?|Venice|Genoa|=|=
+storia|Nicola II di Russia|ultimo|Chi fu l’ultimo zar di Russia?|Nicola II|Pietro il Grande|Ivan il Terribile|Alessandro I|Who was the last tsar of Russia?|Nicholas II|Peter the Great|Ivan the Terrible|Alexander I
+storia|Assassinio di John Fitzgerald Kennedy|Dallas|In quale città fu ucciso il presidente Kennedy nel 1963?|Dallas|Washington|Chicago|Memphis|In which city was President Kennedy killed in 1963?|=|=|=|=
+storia|Attentato di Sarajevo|Sarajevo|In quale città fu ucciso l’arciduca Francesco Ferdinando nel 1914?|Sarajevo|Vienna|Belgrado|Budapest|In which city was Archduke Franz Ferdinand killed in 1914?|=|=|Belgrade|=
+storia|Peste nera|peste|Quale malattia fu chiamata «morte nera» nel Trecento?|La peste|Il colera|Il vaiolo|La malaria|Which disease was called the Black Death in the 14th century?|Plague|Cholera|Smallpox|Malaria
+storia|Johannes Gutenberg|caratteri mobili|Chi introdusse in Europa la stampa a caratteri mobili?|Johannes Gutenberg|Aldo Manuzio|Leonardo da Vinci|Galileo Galilei|Who introduced printing with movable type to Europe?|=|Aldus Manutius|=|=
+geografia|Canberra|capitale|Qual è la capitale dell’Australia?|Canberra|Sydney|Melbourne|Perth|What is the capital of Australia?|=|=|=|=
+geografia|Ottawa|capitale|Qual è la capitale del Canada?|Ottawa|Toronto|Montréal|Vancouver|What is the capital of Canada?|=|=|Montreal|=
+geografia|Ankara|capitale|Qual è la capitale della Turchia?|Ankara|Istanbul|Smirne|Antalya|What is the capital of Turkey?|=|=|Smyrna|=
+geografia|Brasilia|capitale|Qual è la capitale del Brasile?|Brasilia|Rio de Janeiro|San Paolo|Salvador|What is the capital of Brazil?|Brasília|=|São Paulo|=
+geografia|Berna|capitale;;città federale|In quale città hanno sede il governo e il parlamento della Svizzera?|Berna|Zurigo|Ginevra|Losanna|Which city is home to the Swiss government and parliament?|Bern|Zurich|Geneva|Lausanne
+geografia|Lago di Garda|maggiore lago;;più grande|Qual è il lago più grande d’Italia?|Il lago di Garda|Il lago Maggiore|Il lago di Como|Il lago Trasimeno|What is the largest lake in Italy?|Lake Garda|Lake Maggiore|Lake Como|Lake Trasimeno
+geografia|Adige|secondo fiume|Qual è il secondo fiume più lungo d’Italia, dopo il Po?|L’Adige|Il Tevere|L’Arno|Il Piave|What is the second-longest river in Italy, after the Po?|The Adige|The Tiber|The Arno|The Piave
+geografia|Geografia dell'Italia|San Marino|Con quanti Stati confina l’Italia, contando San Marino e il Vaticano?|Sei|Quattro|Cinque|Otto|How many countries border Italy, counting San Marino and Vatican City?|Six|Four|Five|Eight
+geografia|Regioni d'Italia|Sicilia|Qual è la regione più grande d’Italia?|Sicilia|Piemonte|Sardegna|Lombardia|Which is the largest region in Italy?|Sicily|Piedmont|Sardinia|Lombardy
+geografia|Valle d'Aosta|più piccola|Qual è la regione più piccola d’Italia?|Valle d’Aosta|Molise|Liguria|Umbria|Which is the smallest region in Italy?|Aosta Valley|=|=|=
+geografia|Matera|Basilicata|In quale regione si trova Matera, la città dei Sassi?|Basilicata|Puglia|Calabria|Campania|In which region is Matera, the city of the Sassi cave houses?|=|=|=|=
+geografia|Umbria|mare|Quale di queste regioni non tocca né il mare né un altro Stato?|Umbria|Piemonte|Molise|Toscana|Which of these Italian regions touches neither the sea nor another country?|=|Piedmont|=|Tuscany
+geografia|Etna|più alto;;maggiore|Qual è il vulcano attivo più alto d’Italia?|L’Etna|Il Vesuvio|Lo Stromboli|Vulcano|What is the highest active volcano in Italy?|Etna|Vesuvius|Stromboli|=
+geografia|Città del Vaticano|più piccolo|Qual è lo Stato più piccolo del mondo?|Città del Vaticano|Monaco|San Marino|Liechtenstein|What is the smallest country in the world?|Vatican City|=|=|=
+geografia|Russia|più vasto;;più grande;;più esteso|Qual è lo Stato più grande del mondo?|Russia|Canada|Cina|Stati Uniti|What is the largest country in the world?|=|=|China|United States
+geografia|Danubio|Belgrado|Quale fiume passa per Vienna, Budapest e Belgrado?|Il Danubio|Il Reno|L’Elba|La Vistola|Which river flows through Vienna, Budapest and Belgrade?|The Danube|The Rhine|The Elbe|The Vistula
+geografia|Arno|Pisa|Quale fiume attraversa Firenze e Pisa?|L’Arno|Il Tevere|Il Serchio|L’Ombrone|Which river flows through Florence and Pisa?|The Arno|The Tiber|The Serchio|The Ombrone
+geografia|Kilimangiaro|Tanzania|In quale Paese si trova il Kilimangiaro?|Tanzania|Kenya|Etiopia|Uganda|In which country is Mount Kilimanjaro?|=|=|Ethiopia|=
+geografia|Machu Picchu|Perù|In quale Paese si trova Machu Picchu?|Perù|Bolivia|Ecuador|Messico|In which country is Machu Picchu?|Peru|=|=|Mexico
+geografia|Petra|Giordania|In quale Paese si trova Petra, la città scavata nella roccia?|Giordania|Egitto|Libano|Siria|In which country is Petra, the city carved into the rock?|Jordan|Egypt|Lebanon|Syria
+geografia|Angkor Wat|Cambogia|In quale Paese si trova il tempio di Angkor Wat?|Cambogia|Thailandia|Vietnam|Laos|In which country is the temple of Angkor Wat?|Cambodia|Thailand|=|=
+geografia|Stretto di Gibilterra|Africa|Quale stretto separa la Spagna dal Marocco?|Gibilterra|Il Bosforo|Bering|Magellano|Which strait separates Spain from Morocco?|Gibraltar|The Bosphorus|=|Magellan
+geografia|Canale di Suez|Mar Rosso|Quale canale collega il Mediterraneo al Mar Rosso?|Suez|Panama|Corinto|Kiel|Which canal links the Mediterranean to the Red Sea?|=|=|Corinth|=
+geografia|Fossa delle Marianne|più profonda|In quale oceano si trova la Fossa delle Marianne, la più profonda del mondo?|Pacifico|Atlantico|Indiano|Artico|In which ocean is the Mariana Trench, the deepest in the world?|Pacific|Atlantic|Indian|Arctic
+geografia|Deserto del Gobi|Mongolia|In quali Paesi si trova il deserto del Gobi?|Cina e Mongolia|Iran e Iraq|Egitto e Libia|Perù e Cile|In which countries is the Gobi Desert?|China and Mongolia|Iran and Iraq|Egypt and Libya|Peru and Chile
+geografia|Bandiera del Nepal|rettangolare|Quale Paese ha una bandiera che non è rettangolare?|Nepal|Bhutan|Mongolia|Sri Lanka|Which country has a flag that isn’t rectangular?|=|=|=|=
+geografia|Bandiera dell'Irlanda|arancio|Quali sono i colori della bandiera dell’Irlanda?|Verde, bianco e arancione|Verde, bianco e rosso|Verde, giallo e rosso|Verde, bianco e blu|What are the colours of the Irish flag?|Green, white and orange|Green, white and red|Green, yellow and red|Green, white and blue
+geografia|Istanbul|Asia|Quale grande città si trova in parte in Europa e in parte in Asia?|Istanbul|Il Cairo|Atene|Beirut|Which great city lies partly in Europe and partly in Asia?|=|Cairo|Athens|=
+geografia|Reykjavík|capitale|Di quale Paese è la capitale Reykjavík?|Islanda|Finlandia|Estonia|Norvegia|Reykjavík is the capital of which country?|Iceland|Finland|=|Norway
+geografia|Bucarest|capitale|Di quale Paese è la capitale Bucarest?|Romania|Ungheria|Bulgaria|Serbia|Bucharest is the capital of which country?|=|Hungary|=|=
+geografia|Isole Eolie|Tirreno|In quale mare si trovano le isole Eolie?|Tirreno|Ionio|Adriatico|Egeo|In which sea are the Aeolian Islands?|Tyrrhenian|Ionian|Adriatic|Aegean
+geografia|Sicilia|Mediterraneo|Qual è l’isola più grande del Mediterraneo?|Sicilia|Sardegna|Cipro|Creta|What is the largest island in the Mediterranean?|Sicily|Sardinia|Cyprus|Crete
+geografia|Groenlandia|più grande;;più estesa|Qual è l’isola più grande del mondo?|Groenlandia|Madagascar|Borneo|Nuova Guinea|What is the largest island in the world?|Greenland|=|=|New Guinea
+geografia|Cinque Terre|Liguria|In quale regione si trovano le Cinque Terre?|Liguria|Toscana|Campania|Sardegna|In which region are the Cinque Terre?|=|Tuscany|=|Sardinia
+geografia|Pirenei|Spagna|Quale catena montuosa separa la Francia dalla Spagna?|I Pirenei|Le Alpi|I Carpazi|I Vosgi|Which mountain range separates France from Spain?|The Pyrenees|The Alps|The Carpathians|The Vosges
+geografia|Bolivia|sbocco;;mare|Quale di questi Paesi non si affaccia sul mare?|Bolivia|Cile|Ecuador|Uruguay|Which of these countries has no coastline?|=|Chile|=|=
+geografia|K2|seconda|Qual è la seconda montagna più alta del mondo, dopo l’Everest?|Il K2|Il Kangchenjunga|Il Nanga Parbat|Il Kilimangiaro|What is the second-highest mountain in the world, after Everest?|K2|Kangchenjunga|Nanga Parbat|Kilimanjaro
+geografia|Angola|portoghese|Quale lingua europea è ufficiale in Angola e in Mozambico?|Il portoghese|Il francese|L’inglese|Lo spagnolo|Which European language is official in Angola and Mozambique?|Portuguese|French|English|Spanish
+geografia|Porta di Brandeburgo|Berlino|In quale città si trova la Porta di Brandeburgo?|Berlino|Monaco di Baviera|Vienna|Praga|In which city is the Brandenburg Gate?|Berlin|Munich|=|Prague
+geografia|Genova|Superba|Quale città è chiamata «la Superba»?|Genova|Venezia|Napoli|Torino|Which Italian city is nicknamed “la Superba”, the proud one?|Genoa|Venice|Naples|Turin
+geografia|Bologna|dotta|Quale città è chiamata «la Dotta, la Grassa e la Rossa»?|Bologna|Padova|Parma|Siena|Which city is nicknamed “the learned, the fat and the red”?|=|Padua|=|=
+scienza|Scheletro umano|206|Quante ossa ha lo scheletro di un adulto?|206|106|306|412|How many bones are there in an adult skeleton?|=|=|=|=
+scienza|Femore|più lungo|Qual è l’osso più lungo del corpo umano?|Il femore|La tibia|L’omero|Il radio|What is the longest bone in the human body?|The femur|The tibia|The humerus|The radius
+scienza|Giove (astronomia)|più grande;;maggiore|Qual è il pianeta più grande del Sistema solare?|Giove|Saturno|Nettuno|Urano|What is the largest planet in the Solar System?|Jupiter|Saturn|Neptune|Uranus
+scienza|Mercurio (astronomia)|più vicino|Qual è il pianeta più vicino al Sole?|Mercurio|Venere|Marte|Giove|What is the closest planet to the Sun?|Mercury|Venus|Mars|Jupiter
+scienza|Oro|Au|Qual è il simbolo chimico dell’oro?|Au|Ag|Or|Go|What is the chemical symbol for gold?|=|=|=|=
+scienza|Ferro|Fe|Quale elemento chimico ha il simbolo Fe?|Il ferro|Il fluoro|Il fosforo|L’elio|Which chemical element has the symbol Fe?|Iron|Fluorine|Phosphorus|Helium
+scienza|Atmosfera terrestre|azoto|Di quale gas è fatta soprattutto l’aria che respiriamo?|Azoto|Ossigeno|Anidride carbonica|Idrogeno|Which gas makes up most of the air we breathe?|Nitrogen|Oxygen|Carbon dioxide|Hydrogen
+scienza|Sole|8 minuti|Quanto tempo impiega la luce del Sole ad arrivare sulla Terra?|Circa 8 minuti|Circa 8 secondi|Circa 8 ore|Un giorno intero|How long does sunlight take to reach the Earth?|About 8 minutes|About 8 seconds|About 8 hours|A whole day
+scienza|Octopus vulgaris|tre cuori|Quanti cuori ha un polpo?|Tre|Uno|Due|Otto|How many hearts does an octopus have?|Three|One|Two|Eight
+scienza|Balaenoptera musculus|più grande|Qual è l’animale più grande che vive oggi sulla Terra?|La balenottera azzurra|L’elefante africano|Lo squalo balena|Il capodoglio|What is the largest animal living on Earth today?|The blue whale|The African elephant|The whale shark|The sperm whale
+scienza|Acinonyx jubatus|più veloce|Qual è l’animale più veloce nella corsa?|Il ghepardo|Il leone|Lo struzzo|Il levriero|What is the fastest running animal?|The cheetah|The lion|The ostrich|The greyhound
+scienza|Ornithorhynchus anatinus|uova|Quale di questi mammiferi depone le uova?|L’ornitorinco|Il canguro|Il koala|Il pipistrello|Which of these mammals lays eggs?|The platypus|The kangaroo|The koala|The bat
+scienza|Chiroptera|vol|Qual è l’unico mammifero che vola davvero, battendo le ali?|Il pipistrello|Lo scoiattolo volante|Il lemure volante|Il petauro dello zucchero|Which is the only mammal that truly flies, flapping its wings?|The bat|The flying squirrel|The flying lemur|The sugar glider
+scienza|Entomologia|insetti|Che cosa studia l’entomologia?|Gli insetti|I fossili|I funghi|Le parole|What does entomology study?|Insects|Fossils|Fungi|Words
+scienza|Albert Einstein|relatività|Chi elaborò la teoria della relatività?|Albert Einstein|Isaac Newton|Galileo Galilei|Enrico Fermi|Who developed the theory of relativity?|=|=|=|=
+scienza|Alexander Fleming|penicillina|Chi scoprì la penicillina?|Alexander Fleming|Louis Pasteur|Marie Curie|Robert Koch|Who discovered penicillin?|=|=|=|=
+scienza|Marie Curie|due premi Nobel;;due Nobel;;due distinti|Quanti premi Nobel vinse Marie Curie?|Due|Uno|Tre|Nessuno|How many Nobel Prizes did Marie Curie win?|Two|One|Three|None
+scienza|Vitamina D|pelle;;cute|Quale vitamina produce la nostra pelle quando prende il sole?|La vitamina D|La vitamina C|La vitamina A|La vitamina K|Which vitamin does our skin make in sunlight?|Vitamin D|Vitamin C|Vitamin A|Vitamin K
+scienza|Muscolo diaframma|respirazione|Qual è il muscolo principale della respirazione?|Il diaframma|Il bicipite|Il deltoide|Il trapezio|What is the main muscle used in breathing?|The diaphragm|The biceps|The deltoid|The trapezius
+scienza|Dente|32|Quanti denti ha un adulto, compresi quelli del giudizio?|32|28|30|36|How many teeth does an adult have, including wisdom teeth?|=|=|=|=
+scienza|Dodecaedro|12 facce;;dodici facce|Quante facce ha un dodecaedro?|12|10|20|8|How many faces does a dodecahedron have?|=|=|=|=
+scienza|Triangolo|180|Quanto misura la somma degli angoli di un triangolo?|180 gradi|90 gradi|270 gradi|360 gradi|What do the angles of a triangle add up to?|180 degrees|90 degrees|270 degrees|360 degrees
+scienza|Numero primo|pari|Qual è l’unico numero primo pari?|2|4|6|10|What is the only even prime number?|=|=|=|=
+scienza|Scala Richter|terremot|Che cosa misura la scala Richter?|La forza dei terremoti|La velocità del vento|La durezza dei minerali|L’altezza delle onde|What does the Richter scale measure?|The strength of earthquakes|Wind speed|The hardness of minerals|The height of waves
+scienza|Diamante|duro;;durezza|Quale minerale ha la durezza più alta nella scala di Mohs?|Il diamante|Il quarzo|Il topazio|Il rubino|Which mineral is the hardest on the Mohs scale?|Diamond|Quartz|Topaz|Ruby
+scienza|Mercurio (elemento chimico)|liquido|Quale metallo è liquido a temperatura ambiente?|Il mercurio|Il piombo|Lo stagno|L’alluminio|Which metal is liquid at room temperature?|Mercury|Lead|Tin|Aluminium
+scienza|Urano (astronomia)|inclina|Quale pianeta ruota quasi sdraiato su un fianco?|Urano|Marte|Venere|Saturno|Which planet spins almost lying on its side?|Uranus|Mars|Venus|Saturn
+scienza|Via Lattea|galassia|Come si chiama la galassia in cui si trova la Terra?|Via Lattea|Andromeda|Orione|Cassiopea|What is the name of the galaxy the Earth is in?|Milky Way|=|Orion|Cassiopeia
+scienza|Plutone (astronomia)|2006|In che anno Plutone ha smesso di essere classificato come pianeta?|2006|1996|2016|1986|In which year did Pluto stop being classed as a planet?|=|=|=|=
+scienza|Fotosintesi clorofilliana|luce|Come si chiama il processo con cui le piante usano la luce per nutrirsi?|Fotosintesi|Osmosi|Fermentazione|Impollinazione|What is the process by which plants use light to feed themselves?|Photosynthesis|Osmosis|Fermentation|Pollination
+scienza|Cromosoma|46|Quanti cromosomi ha di solito una cellula umana?|46|23|48|64|How many chromosomes does a human cell usually have?|=|=|=|=
+scienza|Sublimazione|solido|Come si chiama il passaggio diretto da solido a gas?|Sublimazione|Evaporazione|Fusione|Condensazione|What is it called when a solid turns directly into a gas?|Sublimation|Evaporation|Melting|Condensation
+scienza|Trochilidae|indietro|Quale uccello riesce a volare all’indietro?|Il colibrì|Il gabbiano|Il falco|La rondine|Which bird can fly backwards?|The hummingbird|The seagull|The falcon|The swallow
+scienza|Phascolarctos cinereus|eucalipt|Di quali foglie si nutre il koala?|Eucalipto|Bambù|Acacia|Palma|Which leaves does the koala eat?|Eucalyptus|Bamboo|=|Palm
+scienza|Loxodonta|22 mesi|Quanto dura la gravidanza di un’elefantessa?|Circa 22 mesi|Circa 9 mesi|Circa 12 mesi|Circa 36 mesi|How long is an elephant pregnant for?|About 22 months|About 9 months|About 12 months|About 36 months
+scienza|Cometa di Halley|76 anni;;75|Ogni quanti anni, circa, si rivede la cometa di Halley?|76|10|33|150|Roughly how many years pass between appearances of Halley’s Comet?|=|=|=|=
+scienza|Satelliti medicei|Giove|Di quale pianeta Galileo scoprì quattro lune nel 1610?|Giove|Saturno|Marte|Venere|Around which planet did Galileo discover four moons in 1610?|Jupiter|Saturn|Mars|Venus
+scienza|Margherita Hack|Trieste|Quale astrofisica fu la prima donna a dirigere un osservatorio in Italia?|Margherita Hack|Rita Levi-Montalcini|Maria Montessori|Maria Gaetana Agnesi|Which astrophysicist was the first woman to run an observatory in Italy?|=|=|=|=
+scienza|Alessandro Volta|pila|Che cosa inventò Alessandro Volta nel 1799?|La pila elettrica|Il telefono|La lampadina|La radio|What did Alessandro Volta invent in 1799?|The electric battery|The telephone|The light bulb|The radio
+scienza|Guglielmo Marconi|1901|Chi mandò il primo segnale radio attraverso l’Atlantico, nel 1901?|Guglielmo Marconi|Antonio Meucci|Nikola Tesla|Thomas Edison|Who sent the first radio signal across the Atlantic in 1901?|=|=|=|=

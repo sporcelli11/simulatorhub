@@ -36,7 +36,7 @@ tutti i giochi «dove può fare davvero la differenza». Decisione: `docs/DECISI
 | Tombola (Smorfia napoletana, siciliana, solo numeri) | protagonista, teatrale | numeri, figure, premi, «manca un numero» |
 | Mercante in rete | banditore | uno, due, tre dell'asta; ogni carta estratta |
 | Cavadduzzu | cronista | partenza, chi è quasi arrivato, chi vince |
-| Quiz delle feste | conduttore | ultima domanda, spareggio, risposta giusta |
+| Quiz | conduttore | ultima domanda, spareggio, risposta giusta |
 | Nomi, cose, città · Mimi | conduttore | lettera, stop, via, tempo scaduto |
 | Gioco dell'oca | cantastorie | caselle speciali |
 | Cucù, Sette e mezzo, Trentuno, Asino, Rubamazzo | conviviale | i momenti che si gridano al tavolo |

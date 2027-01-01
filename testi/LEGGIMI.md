@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **7927 testi** in **98 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **9214 testi** in **98 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -104,7 +104,7 @@ applicati restano al loro posto.
 | [`10-gioco-mimi.csv`](10-gioco-mimi.csv) | Mimi: partita, scelte prima del via, errori di mossa | 722 |
 | [`10-gioco-nomi-cose-citta.csv`](10-gioco-nomi-cose-citta.csv) | Nomi, cose, città: partita, scelte prima del via, errori di mossa | 146 |
 | [`10-gioco-oca.csv`](10-gioco-oca.csv) | Gioco dell’oca: partita, scelte prima del via, errori di mossa | 80 |
-| [`10-gioco-quiz.csv`](10-gioco-quiz.csv) | Quiz delle feste: partita, scelte prima del via, errori di mossa | 719 |
+| [`10-gioco-quiz.csv`](10-gioco-quiz.csv) | Quiz: partita, scelte prima del via, errori di mossa | 2005 |
 | [`10-gioco-ramino.csv`](10-gioco-ramino.csv) | Ramino: partita, scelte prima del via, errori di mossa | 53 |
 | [`10-gioco-rubamazzo.csv`](10-gioco-rubamazzo.csv) | Rubamazzo: partita, scelte prima del via, errori di mossa | 50 |
 | [`10-gioco-scacchi.csv`](10-gioco-scacchi.csv) | Scacchi: partita, scelte prima del via, errori di mossa | 67 |
@@ -135,7 +135,7 @@ applicati restano al loro posto.
 | [`30-regole-mimi.csv`](30-regole-mimi.csv) | Regole di Mimi | 49 |
 | [`30-regole-nomi-cose-citta.csv`](30-regole-nomi-cose-citta.csv) | Regole di Nomi, cose, città | 48 |
 | [`30-regole-oca.csv`](30-regole-oca.csv) | Regole di Gioco dell’oca | 50 |
-| [`30-regole-quiz.csv`](30-regole-quiz.csv) | Regole di Quiz delle feste | 41 |
+| [`30-regole-quiz.csv`](30-regole-quiz.csv) | Regole di Quiz | 42 |
 | [`30-regole-ramino.csv`](30-regole-ramino.csv) | Regole di Ramino | 58 |
 | [`30-regole-rubamazzo.csv`](30-regole-rubamazzo.csv) | Regole di Rubamazzo | 37 |
 | [`30-regole-scacchi.csv`](30-regole-scacchi.csv) | Regole di Scacchi | 37 |
@@ -162,7 +162,7 @@ applicati restano al loro posto.
 | [`35-prova-domino.csv`](35-prova-domino.csv) | Giro di prova di Domino | 5 |
 | [`35-prova-mimi.csv`](35-prova-mimi.csv) | Giro di prova di Mimi | 5 |
 | [`35-prova-oca.csv`](35-prova-oca.csv) | Giro di prova di Gioco dell’oca | 4 |
-| [`35-prova-quiz.csv`](35-prova-quiz.csv) | Giro di prova di Quiz delle feste | 4 |
+| [`35-prova-quiz.csv`](35-prova-quiz.csv) | Giro di prova di Quiz | 4 |
 | [`35-prova-ramino.csv`](35-prova-ramino.csv) | Giro di prova di Ramino | 6 |
 | [`35-prova-rubamazzo.csv`](35-prova-rubamazzo.csv) | Giro di prova di Rubamazzo | 10 |
 | [`35-prova-scacchi.csv`](35-prova-scacchi.csv) | Giro di prova di Scacchi | 4 |
@@ -178,4 +178,4 @@ applicati restano al loro posto.
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 92 |
 | [`95-altro.csv`](95-altro.csv) | Altro | 1 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 7927 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 9214 |

@@ -283,6 +283,24 @@ button.gioco-riga { padding-left: .5rem; } .gioco-riga:disabled .gioco-miniatura
 .sezione .posto-riga.libero button.pedina-tondo { width: 2.75rem; height: 2.75rem; }
 .sezione .posto-vuoto-scelte .bt { min-height: 2.75rem; font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); }
 .sezione .proposte { justify-content: flex-start; padding: .5rem 0; border-top: 1px solid var(--linea); }
+/* la scelta in vetrina (1/1/2027, l'argomento del Quiz): tutti i valori in vista, tre per riga, il primo largo il doppio */
+.argomenti { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; padding: .125rem 0 .5rem; }
+.argomento { position: relative; min-width: 0; min-height: 4.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; padding: .375rem .25rem; border: 0;
+  border-radius: var(--r-2); background: var(--incasso); box-shadow: inset 0 0 0 1px var(--linea-forte); color: var(--avorio); font: var(--peso-forte) var(--fs-2)/1.15 var(--font-testi); text-align: center;
+  cursor: pointer; touch-action: manipulation; }
+.argomento-largo { grid-column: span 2; }
+.argomento-nome { max-width: 100%; }
+.argomento[aria-checked="true"] { background: var(--oro-400); box-shadow: none; color: var(--inchiostro-900); }
+.argomento[aria-checked="true"]::after { content: "\2713"; position: absolute; top: .25rem; right: .5rem; font-weight: var(--peso-display); }
+.argomento:focus-visible { outline: 3px solid var(--fuoco); outline-offset: 2px; }
+.argomento:active { transform: scale(.98); }
+.segno-arg { flex: none; display: inline-grid; width: 1.5rem; height: 1.5rem; color: var(--oro-300); }
+.segno-arg svg { width: 100%; height: 100%; }
+.segno-arg[data-arg="storia"] { color: #F4A58C; } .segno-arg[data-arg="geografia"], .segno-arg[data-arg="sport"] { color: #8FE0B0; }
+.segno-arg[data-arg="scienza"], .segno-arg[data-arg="cinema"] { color: #99CCFF; } .segno-arg[data-arg="musica"], .segno-arg[data-arg="libri"] { color: #D3BBF6; }
+.segno-arg[data-arg="feste"] { color: #FFB3A3; }
+.argomento[aria-checked="true"] .segno-arg { color: inherit; }
+@media (max-width: 350px) { .argomenti { gap: .375rem; } .argomento { font-size: var(--fs-1); padding: .25rem .125rem; } }
 /* le regole: una riga per scelta, «etichetta» a sinistra (livello 4) e il valore a destra (livello 3) */
 .voci-regole { display: grid; }
 .voce-regola { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3rem; margin: 0; padding: .5rem 0; border: 0; border-top: 1px solid var(--linea);
@@ -311,6 +329,7 @@ button.gioco-riga { padding-left: .5rem; } .gioco-riga:disabled .gioco-miniatura
   .sezione .posto-riga, .voce-regola { min-height: 2.75rem; padding: .25rem 0; }
   .sezione .posto-riga span.pedina-tondo { width: 2.25rem; height: 2.25rem; }
   .sezione.dove-tavolo { padding-bottom: .625rem; }
+  .argomento { min-height: 3.5rem; } .argomento .segno-arg { width: 1.25rem; height: 1.25rem; }
 }
 /* l'azione della schermata: in fondo, sola, con sopra (se serve) una riga che dice chi deve fare che cosa */
 .azione-schermo { display: grid; gap: var(--spazio-1); padding-top: var(--spazio-1); }

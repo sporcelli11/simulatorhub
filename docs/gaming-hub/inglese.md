@@ -43,7 +43,7 @@ strumento li prende per testi, la riga va in `99-nomi-del-codice.json` uguale a 
 
 Inglese britannico, frasi intere, «you». I nomi dei giochi della tradizione restano italiani (Scopa, Briscola, Tombola)
 con una frase che li spiega; hanno il nome inglese Chess, Italian Draughts, Dominoes, Solitaire, Backgammon, Charades,
-Game of the Goose, Holiday Quiz, Names, Things, Cities, Ten Thousand. Partita *game*, smazzata *round*, mano *hand*, presa
+Game of the Goose, Quiz, Names, Things, Cities, Ten Thousand. Partita *game*, smazzata *round*, mano *hand*, presa
 *trick*, mazzo *deck*, tallone *stock*, pozzo *discard pile*, denari/coppe/spade/bastoni *coins/cups/swords/batons*,
 fante/cavallo/re *jack/knight/king*, capotavola *host*, gettoni *chips*, briscola *trump suit*. Domande del Quiz: tradotte;
 dove la risposta dipendeva dall'italiano la domanda dice «Italian…».

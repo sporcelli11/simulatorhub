@@ -83,7 +83,7 @@ export function motivi(){
   const list = pronti(), max = Math.max(...list.flatMap((g) => (String(g.giocatori || '').match(/\d+/g) || []).map(Number)));
   return [
     ['carte', `${list.length} giochi`, 'Di carte, da tavolo e di Natale.'],
-    ['persone', `Fino a ${max} persone`, 'Alla Tombola e al Quiz delle feste.'],
+    ['persone', `Fino a ${max} persone`, 'Alla Tombola e al Quiz.'],
     ['mondo', 'Niente da installare', 'Si gioca dal browser del telefono.'],
     ['occhio', 'Le tue carte le vedi solo tu', 'Sulla TV restano coperte.'],
     ['regole', 'Impari le regole giocando', 'Il giro di prova spiega una mossa alla volta.'],

@@ -179,7 +179,7 @@ export function iTuoiGiochi(conti = {}, n = IN_FILA){
   return list.map((g, i) => ({ g, i, n: Number(conti[g.id]) })).sort((x, y) => y.n - x.n || x.i - y.i).slice(0, n).map((x) => x.g);
 }
 /** «Gioca a Tombola», «Gioca al Mercante in fiera». */
-const CON_ARTICOLO = { oca: 'al Gioco dell’oca', quiz: 'al Quiz delle feste', 'mercante-in-rete': 'al Mercante in fiera', solitario: 'al Solitario', mimi: 'ai Mimi', cavadduzzu: 'al Cavadduzzu' };
+const CON_ARTICOLO = { oca: 'al Gioco dell’oca', quiz: 'al Quiz', 'mercante-in-rete': 'al Mercante in fiera', solitario: 'al Solitario', mimi: 'ai Mimi', cavadduzzu: 'al Cavadduzzu' };
 export const giocaA = (g) => `Gioca ${CON_ARTICOLO[g.id] || `a ${g.name}`}`;
 const fila = (id, titolo, list, href, link) => (list.length ? `<section class="striscia" data-fila="${id}" aria-labelledby="striscia-${id}"><div class="striscia-testa"><h2 class="striscia-titolo" id="striscia-${id}">${titolo}</h2>
     ${href ? `<a class="tutti-giochi" href="${href}" data-nav>${link}${ICON.avanti}</a>` : ''}</div>

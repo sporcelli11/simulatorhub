@@ -200,6 +200,8 @@ async function runGame(id){
       }
       if (process.env.FILM_TEL) await a.screenshot({ path: `${nome}-tel.png` });
     };
+    // le foto del sito: «Premi OK per sentire la voce» coprirebbe il nome del gioco (sulla TV vera lo toglie un tocco)
+    if (FILM && process.env.FILM_TEL) await tv.addStyleTag({ content: '.voce-muta { display: none !important; }' });
     if (vecchio && FILM){
       for (const v of vecchie){ await v.aspetta('.tv-tavolo'); await v.ok(); }
       await tv.keyboard.press('Enter'); await tv.waitForTimeout(900); await fotogramma('avvio'); }

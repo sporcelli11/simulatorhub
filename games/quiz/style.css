@@ -1,4 +1,4 @@
-/* Quiz delle feste · solo classi .qz-, nella pelle «Sul tavolo» (09): domanda e risposte incassate nel panno, la
+/* Quiz · solo classi .qz-, nella pelle «Sul tavolo» (09): domanda e risposte incassate nel panno, la
    lettera su un disco d'oro. Pedine, conti, momento e fine sono in partita.css. Solo token; niente CSS recente (TV
    ferme a Chromium 94-108): niente nesting, :has, color-mix, :is, inset, aspect-ratio.
    Tra la domanda e la scoperta non si sposta niente: testa, domanda, risposte e fila hanno un posto fisso, e le pedine di
@@ -61,6 +61,9 @@
 @keyframes qz-salta { 0% { opacity: 0; transform: translateY(2.2em) scale(.6); } 40% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 @keyframes qz-posa { 0% { opacity: 0; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
 .qz-piu { flex: none; font: var(--peso-numeri) max(.95em, .8125rem)/1 var(--font-numeri); font-synthesis: none; color: var(--ok); }
+/* l'argomento della domanda (1/1/2027), sopra o accanto al numero: il disegno nel suo colore e il nome */
+.qz-dove { min-width: 0; display: flex; align-items: center; gap: .1rem .75rem; }
+.qz-argomento { margin: 0; min-width: 0; display: flex; align-items: center; gap: .4em; white-space: nowrap; color: var(--avorio); font: var(--peso-titolo) var(--fs-3)/1.2 var(--font-titoli); font-synthesis: none; }
 .qz-numero.qz-grido { color: var(--attenzione-testo); font-family: var(--font-titoli); font-weight: var(--peso-titolo); font-synthesis: none; }
 
 /* ---- il tempo (orologio-tavolo.js): scende, diventa rosso negli ultimi secondi, poi dice che cosa viene dopo ---- */
@@ -85,6 +88,10 @@
 /* ---- TV: la domanda e le risposte riempiono il panno ---- */
 .tv .qz { font-size: 1.15em; gap: 1.5vh; padding: .6vh 0 0; }
 .tv .qz-testa { flex: none; height: 2.7em; gap: 1.4em; }
+/* la testa della TV: l'argomento a sinistra, il tempo a destra; l'insegna, quando c'è, accanto all'argomento */
+.tv .qz-dove { gap: 1.4em; }
+.tv .qz-argomento { font-size: 2em; line-height: 1.1; }
+.tv .qz-argomento .segno-arg { width: 1.1em; height: 1.1em; }
 .tv .qz-numero { display: none; }                       /* è nella barra in alto */
 .tv .qz-numero.qz-grido { display: block; font-size: 2em; line-height: 1.1; white-space: nowrap; }
 .tv .qz-tempo { font-size: 2.1em; }
@@ -113,8 +120,10 @@
 /* il tempo si tocca per andare avanti (il capotavola): 44 px, e la riga è alta così per tutti */
 .tel .qz-testa { width: 100%; min-height: 2.75rem; justify-content: space-between; }
 .tel .qz-testa { gap: .5rem; }
+.tel .qz-dove { flex-direction: column; align-items: flex-start; }
+.tel .qz-argomento .segno-arg { width: 1.25rem; height: 1.25rem; }
 .tel .qz-numero { text-align: left; white-space: nowrap; }
-.tel .qz-numero.qz-grido { white-space: normal; font-size: var(--fs-3); }
+.tel .qz-numero.qz-grido { white-space: normal; font-size: var(--fs-2); line-height: 1.2; }
 .tel .qz-tempo { font-size: var(--fs-4); padding: .2em .7em; }
 .tel .qz-tempo.qz-prossima { padding: .3em .7em; font-size: var(--fs-2); }
 .tel .qz-tempo.qz-tocca { min-height: 2.75rem; padding: 0 1em; font-size: var(--fs-3); }

@@ -1032,7 +1032,8 @@ export const GUIDE = Object.freeze({
     sezioni: [
       { titolo: 'Preparazione', punti: [
         'Possono giocare da 2 a 30 persone, ognuno per sé.',
-        'Il capotavola sceglie l’argomento delle domande: feste e santi, cucina, tombola e carte, canzoni e storie, inverno e casa, oppure tutti mescolati.',
+        'Il capotavola sceglie l’argomento delle domande: storia, geografia, scienza e natura, cinema e TV, musica, sport, arte e libri, cucina, carte e giochi, oppure feste e tradizioni.',
+        'Con gli argomenti misti le domande cambiano argomento ogni volta. Le domande sulle feste escono solo se si sceglie «Feste e tradizioni».',
         'Di solito le domande sono 10. Si può scegliere di farne 15 o 20.',
         'Di solito per rispondere ci sono 20 secondi. Se ne possono scegliere 10 o 30, oppure si può giocare senza limite di tempo.',
         'Le domande e l’ordine delle risposte cambiano a ogni partita.',

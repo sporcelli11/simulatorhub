@@ -1,4 +1,4 @@
-// Quiz delle feste · regole. Un quiz di casa a scelta multipla, ognuno per sé (ricerca:
+// Quiz · regole (fino all'1/1/2027 «Quiz delle feste»). Un quiz di casa a scelta multipla, ognuno per sé (ricerca:
 // docs/gaming-hub/ricerca/giochi-delle-feste.md §6, riga «Quizzone di casa»). Il quiz non ha un regolamento di
 // tradizione: la voce https://it.wikipedia.org/wiki/Quiz (letta il 10/12/2026) dice solo che è «una serie di domande» e
 // non dà regole. Qui valgono quelle più semplici, scelte con l'utente:
@@ -7,7 +7,10 @@
 // - Chi non ha risposto quando la domanda si chiude non prende punti. Con un tempo la chiude il tavolo; senza fretta il
 //   capotavola («chiudi»).
 // Dal 20/12/2026, su richiesta dell'utente (spunto di meccaniche, non di contenuti, dai quiz da salotto con il telefono):
-// - Categoria (opzione «categoria»): tutte le domande o un argomento solo (CATEGORIE di domande.js).
+// - Argomento (opzione «categoria»): uno solo (CATEGORIE di domande.js) o «Argomenti misti». Dall'1/1/2027, su richiesta di
+//   Sergio («domande banali, andrebbero messe per categorie»), gli argomenti sono dieci e si scelgono in vista al tavolo
+//   (`vetrina`). Con gli argomenti misti le domande girano: prima una per argomento, poi si ricomincia, così nessun
+//   argomento riempie la partita. Le feste restano fuori dai misti: si scelgono da sole.
 // - Tempo (opzione «tempo», secondi; 0 = senza fretta). Dal 22/12/2026 lo tiene il tavolo (`automatica`, con lo stato
 //   deterministico come prima): allo scadere chiude lui la domanda, e dopo la scoperta passa da solo alla domanda dopo
 //   (LETTURA ms; anche senza fretta). Prima il tempo lo contava il telefono del capotavola: se si bloccava il quiz si
@@ -57,7 +60,18 @@ export const SPAREGGI = 3;
 export const LETTURA = 6000;
 /** Le scelte del tempo per rispondere, in secondi (0 = senza fretta). */
 export const TEMPI = Object.freeze([0, 10, 20, 30]);
-const NOMI_CATEGORIE = Object.freeze({ tutte: 'Tutte', feste: 'Feste e santi', cucina: 'Cucina', giochi: 'Tombola e carte', storie: 'Canzoni e storie', casa: 'Inverno e casa' });
+const NOMI_CATEGORIE = Object.freeze({ tutte: 'Argomenti misti', storia: 'Storia', geografia: 'Geografia', scienza: 'Scienza e natura', cinema: 'Cinema e TV', musica: 'Musica',
+  sport: 'Sport', libri: 'Arte e libri', cucina: 'Cucina', giochi: 'Carte e giochi', feste: 'Feste e tradizioni' });
+/** Gli argomenti che entrano negli «Argomenti misti». */
+export const MISTI = Object.freeze(CATEGORIE.filter((c) => c !== 'feste'));
+/** Le domande di un argomento (i loro numeri); quelle a riposo non hanno argomento e non escono mai. */
+const domandeDi = (cat) => DOMANDE.map((_, i) => i).filter((i) => CATEGORIA[i] === cat);
+/** Gli argomenti misti, in fila: a ogni giro una domanda per argomento, in un ordine a caso. */
+function misti(rng){
+  const pile = shuffle(MISTI, rng).map((c) => shuffle(domandeDi(c), rng)), out = [];
+  for (let k = 0; pile.some((p) => k < p.length); k++) for (const p of pile) if (k < p.length) out.push(p[k]);
+  return out;
+}
 
 /** Il posto di servizio a cui le regole danno le mosse del tavolo (una vale l'altra: le fa il tavolo). */
 const TAVOLO = 0;
@@ -102,13 +116,15 @@ function apri(s){
 
 export default {
   id: 'quiz',
-  name: 'Quiz delle feste',
+  name: 'Quiz',
   players: { min: 2, max: 30 },
   rotateDeal: false,
   options: {
-    categoria: { default: 'tutte', values: ['tutte', ...CATEGORIE], advanced: false,
-      label: 'Quali domande?', names: NOMI_CATEGORIE,
-      help: 'Si sceglie un argomento solo, oppure le domande di tutti gli argomenti mescolate.' },
+    // vetrina: l'app la mostra per prima e in grande al tavolo, con un disegno per valore (salotto.js, argomentiHTML)
+    // prima: i valori di una volta, che un tavolo già aperto può avere ancora (match.js, resolveOptions)
+    categoria: { default: 'tutte', values: ['tutte', ...CATEGORIE], advanced: false, vetrina: true, prima: { storie: 'feste', casa: 'feste' },
+      label: 'Argomento', names: NOMI_CATEGORIE,
+      help: 'Con gli argomenti misti le domande cambiano argomento ogni volta. Le domande sulle feste escono solo se si sceglie «Feste e tradizioni».' },
     domande: { default: 10, values: [10, 15, 20], advanced: false,
       label: 'Quante domande?', names: { 10: '10 domande', 15: '15 domande', 20: '20 domande' },
       help: 'Ogni domanda dura meno di un minuto.' },
@@ -125,8 +141,7 @@ export default {
 
   setup({ seats, options, rng }){
     const cat = options.categoria ?? 'tutte';
-    const pool = DOMANDE.map((_, i) => i).filter((i) => cat === 'tutte' || CATEGORIA[i] === cat);
-    const mix = shuffle(pool, rng);
+    const mix = cat === 'tutte' ? misti(rng) : shuffle(domandeDi(cat), rng);
     const n = Math.min(options.domande, mix.length);
     const conOrdine = (id) => ({ id, ordine: shuffle([0, 1, 2, 3], rng) });
     const domande = mix.slice(0, n).map(conOrdine);
@@ -185,7 +200,7 @@ export default {
       s.phase = 'over';
       return s;
     }
-    throw new RuleError('Questa mossa non esiste nel Quiz delle feste.');
+    throw new RuleError('Questa mossa non esiste nel Quiz.');
   },
 
   /**

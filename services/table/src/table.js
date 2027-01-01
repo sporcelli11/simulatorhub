@@ -479,7 +479,7 @@ function botMove(t, m, games){
   if (st.over) return null;
   const isBot = (seat) => !!t.members.find((x) => x.id === t.seats[seat])?.bot || sostituito(t, t.seats[seat]);
   const all = t.seats.map((_, i) => i);
-  // nelle fasi in cui rispondono tutti insieme (Quiz delle feste) l'ordine dei computer cambia a ogni domanda: prima
+  // nelle fasi in cui rispondono tutti insieme (Quiz) l'ordine dei computer cambia a ogni domanda: prima
   // rispondeva sempre per primo il posto più basso, e con i punti della velocità vinceva quasi sempre lui
   // (giroComputer: un numero intero). Si ruota solo tra i computer che hanno una mossa: ruotando tra tutti i posti, quello
   // seduto dopo le persone partiva favorito
@@ -568,7 +568,7 @@ function scheduleBot(t, games, now, { persona = false } = {}){
   // («Continua», messaggio continua): ognuno guarda la presa finché vuole
   if (bm && !servizio && persona && pausa && t.ritmo === 'calmo'){ t.aspetta = true; return; }
   // rules.pensa (facoltativo): quanto il computer «pensa» prima di una mossa di gioco, dove conta chi arriva prima
-  // (Quiz delle feste: senza, risponderebbe in un secondo e prenderebbe sempre i punti della velocità)
+  // (Quiz: senza, risponderebbe in un secondo e prenderebbe sempre i punti della velocità)
   const pensa = servizio ? 0 : Number(games[t.game].rules.pensa?.(m.state()) || 0);
   if (bm) t.botAt = now + (servizio ? TABLE_LIMITS.botServiceDelayMs : Math.max(TABLE_LIMITS.botDelayMs, pausa ? pausa + TABLE_LIMITS.dopoPausaMs : 0, pensa)) * (automaticaDi(t, m, games)?.fisso ? 1 : fattoreDi(t, games));   // dentro un tempo di gioco (fisso) anche il computer ha solo quello
 }

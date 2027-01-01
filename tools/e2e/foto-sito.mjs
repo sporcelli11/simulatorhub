@@ -29,8 +29,8 @@ const PUBBLICI = `${RADICE}apps/public/${EN ? 'en/' : ''}`, FOTO = `${PUBBLICI}f
 mkdirSync(FOTO, { recursive: true }); mkdirSync(ANTEPRIME, { recursive: true });
 
 /** Il fotogramma buono di ogni gioco: una mossa in corso, leggibile in piccolo. */
-const SCELTI = { 'tombola': '06', 'sette-e-mezzo': '02', 'nomi-cose-citta': '02', 'cucu': '03', 'cavadduzzu': '11', 'quiz': '04', 'mercante-in-rete': '02', 'oca': '01', 'asino': '03', 'trentuno': '07', 'mimi': '05', 'briscola': '03', 'scopa': '09', 'scala-40': '05', 'tressette': '07', 'scopone': '05', 'rubamazzo': '09', 'ramino': '07', 'briscola-chiamata': '03', 'cirulla': '07', 'scopa-15': '07', 'traversone': '09', 'dama': '09', 'scacchi': '11', 'domino': '05', 'backgammon': '09', 'diecimila': '01' };
-const SCELTI_EN = { ...SCELTI, cavadduzzu: '09', 'nomi-cose-citta': '10', tombola: '02', oca: '02', traversone: '05', cirulla: '10', scopa: '05', 'scopa-15': '08', briscola: '05', backgammon: '08', diecimila: '03' };
+const SCELTI = { 'tombola': '06', 'sette-e-mezzo': '02', 'nomi-cose-citta': '02', 'cucu': '03', 'cavadduzzu': '11', 'quiz': '12', 'mercante-in-rete': '02', 'oca': '01', 'asino': '03', 'trentuno': '07', 'mimi': '05', 'briscola': '03', 'scopa': '09', 'scala-40': '05', 'tressette': '07', 'scopone': '05', 'rubamazzo': '09', 'ramino': '07', 'briscola-chiamata': '03', 'cirulla': '07', 'scopa-15': '07', 'traversone': '09', 'dama': '09', 'scacchi': '11', 'domino': '05', 'backgammon': '09', 'diecimila': '01' };
+const SCELTI_EN = { ...SCELTI, quiz: '03', cavadduzzu: '09', 'nomi-cose-citta': '10', tombola: '02', oca: '02', traversone: '05', cirulla: '10', scopa: '05', 'scopa-15': '08', briscola: '05', backgammon: '08', diecimila: '03' };
 const cartella = process.argv[2]?.includes('/') ? process.argv[2].replace(/\/?$/, '/') : null;
 const voluti = process.argv.slice(cartella ? 3 : 2);
 
