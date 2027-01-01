@@ -140,6 +140,25 @@ try {
       console.log(`CALA ${n}: acceso ${acceso}, giochi ${prima} → ${dopo}`);
       await ctx.close();
     }
+    // 5) attaccare all'ultimo gioco della fila, quello più a destra (foto di Sergio dell'1/1/2027: usciva dal tavolo)
+    for (const seed of [3, 5, 8, 13, 21, 34, 55, 89]){
+      const E = await tavolo(n, seed);
+      const ultimi = (st) => { const mie = st.view.melds.filter((m) => m.team === st.view.teams[0]); return mie.length >= 5 ? st.legal.filter((a) => a.type === 'attacca' && mie.slice(-2).some((m) => m.id === a.meld)) : []; };
+      if (!await avanza(E, (st) => st.view?.phase === 'play' && st.view.turn === 0 && st.view.drawn && ultimi(st).length > 0, calatore)) continue;
+      const [w, h] = [360, 640], st = E.gs[0].st, a = ultimi(st)[0], quanti = st.view.melds.filter((m) => m.team === st.view.teams[0]).length;
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+      await ctx.addInitScript(([k, nm]) => { localStorage.setItem('desco.chiave', k); localStorage.setItem('desco.nome', nm); localStorage.setItem('desco.intro', '1'); localStorage.setItem('desco.aiuto.posti', '1'); localStorage.setItem('desco.aiuto.trascina', '1'); localStorage.setItem('desco.consenso', '{"v":2,"p":1,"scelta":"no","giorno":"2027-01-01"}'); }, [E.gs[0].key, E.gs[0].name]);
+      const p = await ctx.newPage(); await p.goto(`${srv.url}/#/t/${E.code}`); await p.waitForSelector('.tel-barra'); await p.waitForTimeout(900);
+      for (const c of a.cards){ const b = await p.locator(`.tel-mano [data-play="${c}"]`).boundingBox(); await p.touchscreen.tap(b.x + 8, b.y + 20); await p.waitForTimeout(150); }
+      const g = p.locator(`[data-drop="m:${a.meld}"]`), b = await g.boundingBox(), prima = await g.locator('.carta').count();
+      await p.touchscreen.tap(Math.min(b.x + b.width / 2, w - 1), b.y + 14); await p.waitForTimeout(1200);
+      const dopo = await g.locator('.carta').count();
+      await p.screenshot({ path: `${OUT}attaccato-${n}-${w}.png` });
+      const ok = dopo === prima + a.cards.length && b.x + b.width <= w;
+      console.log(`${ok ? 'ok' : 'NO'} ATTACCA ${n}: ${quanti} giochi miei, il penultimo o l'ultimo da ${prima} a ${dopo} carte, bordo destro ${Math.round(b.x + b.width)} su ${w}`);
+      if (!ok) process.exitCode = 1;
+      await ctx.close(); break;
+    }
     // 3) turno dell'avversario
     const C = await tavolo(n, 11);
     await avanza(C, (st) => st.view?.turn !== 0, calatore);
@@ -147,4 +166,4 @@ try {
   }
 } finally { await browser.close(); await srv.close?.(); }
 for (const [n, [w, h], i] of giri) console.log(`${n} ${w}x${h}: pagina ${i.scrollW}x${i.scrollH} su ${i.w}x${i.h}${i.errori.length ? ` ERRORI ${i.errori.join('; ')}` : ''}`);
-process.exit(0);
+process.exit(process.exitCode || 0);

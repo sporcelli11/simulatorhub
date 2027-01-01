@@ -15,7 +15,7 @@
 30-regole-nomi-cose-citta#13324d98,"Regole · Nomi, cose, città",voce della tabellina,Mancante o annullata,,poche parole: sta sotto un disegno piccolo
 30-regole-nomi-cose-citta#c95e3678,"Regole · Nomi, cose, città",regola,"Esce una lettera. Ognuno scrive una parola per ogni categoria, tutte con quella lettera.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#90311d96,"Regole · Nomi, cose, città",regola,Il primo che le ha scritte tutte dice «Finito»: gli altri hanno ancora 20 secondi.,,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#e561fdaa,"Regole · Nomi, cose, città",regola,"Si leggono le parole, una categoria alla volta, e si contano i punti. Dopo l’ultima manche vince chi ha più punti.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#a8e5a81a,"Regole · Nomi, cose, città",regola,"Si leggono le parole, una categoria alla volta, si controlla se esistono e si contano i punti. Dopo l’ultima manche vince chi ha più punti.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#d884b8cc,"Regole · Nomi, cose, città",titolo di regola,Preparazione,,titolo: da 1 a 3 parole
 30-regole-nomi-cose-citta#7ac3fbd5,"Regole · Nomi, cose, città",regola,"Possono giocare da 2 a 20 persone, ognuno per sé.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#75a777de,"Regole · Nomi, cose, città",regola,"Si giocano 5 manche con 5 categorie: nomi, cose, città, animali, frutta e verdura.",,regola: circa 20 parole al massimo
@@ -30,9 +30,14 @@
 30-regole-nomi-cose-citta#0701a90e,"Regole · Nomi, cose, città",titolo di regola,La lettura,,titolo: da 1 a 3 parole
 30-regole-nomi-cose-citta#308160c2,"Regole · Nomi, cose, città",regola,"Si leggono le parole di una categoria, poi si passa alla categoria successiva.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#d446777d,"Regole · Nomi, cose, città",regola,Maiuscole e accenti non contano: «Cantù» e «cantu» sono la stessa parola.,,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#14f46823,"Regole · Nomi, cose, città",regola,Chi non è convinto di una parola la contesta. Gli altri votano e chi l’ha scritta la difende a voce.,,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#a9a61f10,"Regole · Nomi, cose, città",regola,La parola si annulla se più della metà dei voti è contraria. In parità resta valida.,,regola: circa 20 parole al massimo
-30-regole-nomi-cose-citta#131449bc,"Regole · Nomi, cose, città",regola,"Se c’è un solo voto ed è contrario, come può succedere quando si gioca in 2, decide chi ha scritto la parola.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#7b8ef76f,"Regole · Nomi, cose, città",regola,"La lettura va avanti da sola. Solo il capotavola può farla andare più in fretta, con «Avanti».",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#8308b69e,"Regole · Nomi, cose, città",titolo di regola,Le parole valide,,titolo: da 1 a 3 parole
+30-regole-nomi-cose-citta#8f1fc481,"Regole · Nomi, cose, città",regola,"Controlliamo noi se una parola esiste ed è della categoria giusta. Se la troviamo, vale e nessuno la può contestare.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#9c6af7c1,"Regole · Nomi, cose, città",regola,"Se non la troviamo, si vota: chi l’ha scritta la difende a voce e gli altri decidono.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#ef18d146,"Regole · Nomi, cose, città",regola,"Resta se la accetta almeno la metà di chi vota, oppure se l’hanno scritta tutti. Se nessuno vota, si annulla.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#ec9b5728,"Regole · Nomi, cose, città",regola,"Se abbiamo un dubbio, per esempio per un errore di battitura, la parola vale, ma si può contestare.",,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#e44e72cc,"Regole · Nomi, cose, città",regola,Una parola contestata si annulla se più della metà dei voti è contraria. In parità resta valida.,,regola: circa 20 parole al massimo
+30-regole-nomi-cose-citta#1270408f,"Regole · Nomi, cose, città",regola,"Se per una parola contestata c’è un solo voto ed è contrario, come può succedere in 2, decide chi l’ha scritta.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#108be776,"Regole · Nomi, cose, città",regola,"Due parole quasi uguali, come «mela» e «mele», valgono come la stessa se il tavolo è d’accordo.",,regola: circa 20 parole al massimo
 30-regole-nomi-cose-citta#2ebc56fd,"Regole · Nomi, cose, città",titolo di regola,I punti,,titolo: da 1 a 3 parole
 30-regole-nomi-cose-citta#0aff901a,"Regole · Nomi, cose, città",regola,**10 punti** per una parola che nessun altro ha scritto.,,**parola** = grassetto | regola: circa 20 parole al massimo
@@ -47,3 +52,7 @@
 30-regole-nomi-cose-citta#ed5a14b6,"Regole · Nomi, cose, città",parola del gioco,quello che dice chi ha riempito tutte le categorie: fa partire gli ultimi secondi.,,
 30-regole-nomi-cose-citta#42b83c0d,"Regole · Nomi, cose, città",parola del gioco,Contestare,,
 30-regole-nomi-cose-citta#cbabfee1,"Regole · Nomi, cose, città",parola del gioco,dire che una parola non vale: poi si vota.,,
+30-regole-nomi-cose-citta#c139e66c,"Regole · Nomi, cose, città",fonte,Elenco di parole · WordNet,,
+30-regole-nomi-cose-citta#dcd9719b,"Regole · Nomi, cose, città",fonte,Elenco di parole · MultiWordNet (CC BY 3.0),,
+30-regole-nomi-cose-citta#66b54a9f,"Regole · Nomi, cose, città",fonte,Elenco delle città · GeoNames (CC BY 4.0),,
+30-regole-nomi-cose-citta#6ced5abf,"Regole · Nomi, cose, città",fonte,Elenco dei comuni · ISTAT (CC BY 3.0),,

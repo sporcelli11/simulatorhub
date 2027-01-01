@@ -160,6 +160,18 @@ div.qz-btn { cursor: default; box-shadow: none; }
 .momento .qz-esito-su { color: var(--ok); }
 .momento .qz-esito-giu { color: var(--errore); }
 
+/* telefono basso, con le barre del browser aperte: le quattro risposte devono stare tutte sullo schermo, senza scorrere */
+@media (max-height: 600px) and (max-width: 899px) {
+  .tel.gioco-quiz .tel-mano > .momento { min-height: 2.75rem; }
+  .tel.gioco-quiz .qz-mano { gap: 6px; }
+  .tel.gioco-quiz .qz-btn { min-height: 2.75rem; padding-top: 2px; padding-bottom: 2px; }
+  .tel.gioco-quiz .qz { gap: 3px; }
+  .tel.gioco-quiz .qz-testo { font-size: var(--fs-3); }
+}
+@media (max-height: 540px) and (max-width: 899px) {
+  .tel.gioco-quiz .qz-posti { display: none; }          /* chi ha risposto lo dice la frase sopra i pulsanti */
+}
+
 /* ---- computer (finestra da 900×560, senza la TV) ----
    Prima erano i quattro pulsanti del telefono larghi tutto lo schermo sotto una striscia di panno. Ora la domanda è
    più grande, accanto alle pedine ci sono i nomi (fino a dodici giocatori), le risposte stanno due a due al centro. Solo qui: telefono e TV non cambiano. */

@@ -64,20 +64,26 @@ function misura(el, verticale){
   // con il seme e quante sono: il CSS del gioco), poi la seguente, finché stanno. Il conto vede solo le carte in vista.
   for (const c of cols) c.classList.remove('chiusa');
   const conta = () => cols.map((c) => Math.max(1, [...c.querySelectorAll('.carta')].filter((x) => x.getClientRects().length).length));
-  // 4 px per l'anello d'oro dei burrachi, che sta fuori dalle carte
-  let carte = conta(), m = misureColonne(el.clientWidth, el.clientHeight - 4, carte, rapporto, max);
+  // l'anello d'oro dei burrachi sta fuori dalle carte: lo spazio è il rientro del riquadro, nel CSS del gioco
+  // (e il rientro del riquadro: le colonne stanno dentro)
+  const cs = getComputedStyle(el), largo0 = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  const alto = el.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  let carte = conta(), m = misureColonne(largo0, alto, carte, rapporto, max);
   for (let giri = 0; m && giri < cols.length; giri++){
     // la carta che permette la colonna più lunga (la larghezza del riquadro non conta: chiudere non la cambia)
-    const perAltezza = (el.clientHeight - 4) / (rapporto + PASSO * (Math.max(...carte) - 1));
+    const perAltezza = alto / (rapporto + PASSO * (Math.max(...carte) - 1));
     if (!carte.some((n, i) => n >= 3 && m.s[i] < ANGOLO * m.cw - .01) && perAltezza >= CHIUDI_SOTTO) break;
     const libere = cols.map((c, i) => [c, carte[i]]).filter(([c, n]) => c.hasAttribute('data-chiudi') && !c.classList.contains('chiusa') && n > 2);
     if (!libere.length) break;
     libere.sort((x, y) => y[1] - x[1])[0][0].classList.add('chiusa');
-    carte = conta(); m = misureColonne(el.clientWidth, el.clientHeight - 4, carte, rapporto, max);
+    carte = conta(); m = misureColonne(largo0, alto, carte, rapporto, max);
   }
   if (!m){ pulisci(el); return; }
+  // lo spazio che il CSS mette già fra le colonne (column-gap) fa parte del passo: senza toglierlo, con tanti giochi la
+  // fila usciva dal tavolo e gli ultimi non si vedevano e non si toccavano (foto di Sergio dell'1/1/2027)
+  const spazio = parseFloat(getComputedStyle(el).columnGap) || 0;
   el.style.setProperty('--cwm', `${m.cw.toFixed(1)}px`);
-  el.style.setProperty('--passo', `${m.passo.toFixed(1)}px`);
+  el.style.setProperty('--passo', `${(m.passo - spazio).toFixed(1)}px`);
   cols.forEach((c, i) => { c.style.setProperty('--s', `${m.s[i].toFixed(1)}px`); c.style.setProperty('--s1', `${m.s1[i].toFixed(1)}px`); });
 }
 const verticale = () => typeof matchMedia === 'function' && matchMedia('(orientation: portrait)').matches;

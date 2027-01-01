@@ -78,8 +78,11 @@ const ROTTE = [null, 42, 'ciao', [], {}, { type: null }, { type: 'mossa-che-non-
  * @param {object} [o.opzioni]          se manca, a caso
  * @param {boolean} [o.disturbi]        mosse doppie, rotte, fuori turno, riconnessioni
  * @param {number} [o.tetto]            passi massimi per partita
+ * @param {number} [o.quantePersone]    se manca, a caso (il resto dei posti è del computer)
+ * @param {function} [o.osserva]        riceve lo stato che vede il telefono di Anna, a ogni passo e a fine partita
+ *                                      (tools/qa/telefono.mjs); se risponde true la partita si ferma lì
  */
-export async function simula({ gioco, seme, posti = null, opzioni = null, disturbi = true, tetto = 20000, games = GAMES } = {}){
+export async function simula({ gioco, seme, posti = null, opzioni = null, disturbi = true, tetto = 20000, games = GAMES, quantePersone = null, osserva = null } = {}){
   const g = games[gioco];
   const r = createRng(semeDa(`qa:${gioco}:${seme}`));
   const difetti = [];
@@ -88,19 +91,19 @@ export async function simula({ gioco, seme, posti = null, opzioni = null, distur
   const n = posti ?? ammessi[r.int(ammessi.length)];
   const opz = opzioni ?? variantiACaso(g.rules, n, r);
   // quante persone: almeno una; dove c'è il computer il resto dei posti può essere suo
-  const persone = g.bot ? 1 + r.int(n) : n;
+  const persone = quantePersone ? Math.min(n, g.bot ? quantePersone : n) : g.bot ? 1 + r.int(n) : n;
   let now = 1_800_000_000_000;
   const table = createTable('QAQAQ', now);
   const tel = [];
   const online = () => new Set(tel.filter((t) => t.su).map((t) => t.att.id));
   const ctx = () => ({ games, now, online: online() });
   const manda = async (att, msg) => { try { return await handle(table, att, msg, ctx()); } catch (e){ difetto('errore', `${msg?.t}: ${e?.stack?.split('\n').slice(0, 3).join(' | ') || e}`, 'handle'); return { ok: false, rotto: true }; } };
-  const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Fabio', 'Gina', 'Luca'];
+  const NOMI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Fabio', 'Gina', 'Luca'], nome = (i) => NOMI[i] || `Ospite ${i + 1}`;
   for (let i = 0; i < persone; i++){
     const att = { role: 'p' };
-    const rr = await manda(att, { t: 'ciao', name: NOMI[i], key: `qa-chiave-${seme}-${i}`.padEnd(24, 'x') });
+    const rr = await manda(att, { t: 'ciao', name: nome(i), key: `qa-chiave-${seme}-${i}`.padEnd(24, 'x') });
     if (!rr.ok) return { ok: false, difetti: [{ tipo: 'errore', dove: 'ciao', dettaglio: JSON.stringify(rr.error || rr) }], passi: 0, mosse: 0, partite: 0, posti: n, opzioni: opz };
-    tel.push({ att, su: true, condotta: CONDOTTE[r.int(CONDOTTE.length)], nome: NOMI[i], chiave: `qa-chiave-${seme}-${i}`.padEnd(24, 'x') });
+    tel.push({ att, su: true, condotta: CONDOTTE[r.int(CONDOTTE.length)], nome: nome(i), chiave: `qa-chiave-${seme}-${i}`.padEnd(24, 'x') });
   }
   const capo = tel[0];
   let rr = await manda(capo.att, { t: 'gioco', game: gioco, options: opz });
@@ -149,6 +152,7 @@ export async function simula({ gioco, seme, posti = null, opzioni = null, distur
       // al tavolo vero (l'estrazione da sola del Mercante in fiera mentre si compra e si vende, rules.automatica)
       const scaduta = wakeAt(table, now);
       if (scaduta != null && scaduta <= now){ try { tick(table, { games, now, rnd: r.next }); } catch (e){ difetto('errore', e?.stack?.split('\n').slice(0, 4).join(' | ') || e, 'tick'); return; } if (table.phase !== 'partita') break; }
+      if (osserva?.(stato(capo))) return;
       let mosso = false;
       const ordine = tel.map((_, i) => i); for (let i = ordine.length - 1; i > 0; i--){ const j = r.int(i + 1); [ordine[i], ordine[j]] = [ordine[j], ordine[i]]; }
       for (const i of ordine){
@@ -225,6 +229,7 @@ export async function simula({ gioco, seme, posti = null, opzioni = null, distur
         catch (e){ difetto('errore', e?.stack?.split('\n').slice(0, 4).join(' | ') || e, 'tick'); return; }
       } else fermi = 0;
     }
+    osserva?.(stato(capo));
     // fine: il risultato c'è e ha la forma giusta, per tutti
     for (const t of tel){
       const s = stato(t);

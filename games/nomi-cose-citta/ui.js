@@ -1,8 +1,9 @@
 // Nomi, cose, città · interfaccia. Non applica regole: disegna la vista e manda le mosse; le parole le giudica il motore.
 // table(): la TV (e la testa del telefono). L'alfabeto che corre, la lettera e chi sta scrivendo, il conto finale, la lettura
-//   una parola alla volta, le parole con i punti, la parola contestata, la classifica della manche.
-// hand(): sul telefono un campo per categoria e «Finito» (o «Non so altro»); nella lettura le parole di adesso e
-//   «Contesta»; il voto; la classifica.
+//   una parola alla volta, il voto sulle parole che gli elenchi non hanno, le parole con i punti, la parola contestata, la
+//   classifica della manche.
+// hand(): sul telefono un campo per categoria e «Finito» (o «Non so altro»); nella lettura le parole di adesso, se esistono
+//   e «Contesta»; i voti; la classifica. «Avanti» c'è solo per chi può mandare avanti il tavolo (il capotavola).
 // Testo libero (mosse `libere`, packages/engine/src/match.js). main.js chiama:
 //   campo(st, radice)  all'evento change di un campo: manda tutte le parole scritte («scrivi»). Qui sotto, in fondo, un
 //                      ascolto dell'evento input fa partire quel change anche mentre si scrive: se lo schermo si spegne o il
@@ -58,7 +59,15 @@ const PERCHE_NO = { iniziale: (l) => `Non comincia con la ${l}`, corta: () => 'T
 const perche = (g, lettera) => (PERCHE_NO[g.stato] ? targhetta(PERCHE_NO[g.stato](lettera), { tono: 'errore' }) : '');
 /** Il perché dei punti (la stessa corrispondenza di giudica() nel motore: qui si leggono i punti già dati). */
 export const PERCHE = Object.freeze({ [PUNTI.sola]: 'l’unica valida', [PUNTI.unica]: 'diversa', [PUNTI.doppia]: 'uguale' });
-const voceScheda = (st, g, lettera) => `${testo(g)}, ${nomi(st, g.posti)}${g.stato !== 'vale' ? `, ${PERCHE_NO[g.stato](lettera).toLowerCase()}` : g.punti == null ? '' : `, ${puntiTesto(g.punti)}, ${PERCHE[g.punti] || ''}`}`;
+/** Che cosa dicono gli elenchi (rules.js, ESITI) mentre si legge: la parola esiste, oppure si voterà. Niente quando vale ma può
+ *  essere un errore di battitura, e niente senza elenchi. */
+const daVotare = (g) => g.stato === 'vale' && !g.decisa && (g.esito === 'no' || g.esito === 'altrove');
+const esiste = (g) => (g.stato !== 'vale' ? '' : daVotare(g) ? targhetta('Si vota', { tono: 'attenzione' }) : g.esito === 'si' ? targhetta('Esiste', { ico: 'spunta', tono: 'ok' }) : '');
+/** Perché si vota. */
+const DUBBIO = { no: 'Non la troviamo', altrove: 'È di un’altra categoria' };
+/** C'è una parola che si può contestare? (La TV non ha le mosse: lo legge dalle schede.) */
+const incerta = (g) => g.stato === 'vale' && !g.decisa && (g.esito == null || g.esito === 'forse');
+const voceScheda = (st, g, lettera) => `${testo(g)}, ${nomi(st, g.posti)}${daVotare(g) ? ', si vota' : g.stato === 'vale' && g.esito === 'si' ? ', esiste' : ''}${g.stato !== 'vale' ? `, ${PERCHE_NO[g.stato](lettera).toLowerCase()}` : g.punti == null ? '' : `, ${puntiTesto(g.punti)}, ${PERCHE[g.punti] || ''}`}`;
 
 /**
  * Quanto può essere alta una parola sulla TV (vh): la più lunga delle parole di questa lettura, quante sono insieme e quante
@@ -137,12 +146,14 @@ export default {
     }
     if (v.phase === 'consegna') return v.primo != null ? `Stop! Ha finito ${who(st, v.primo)}` : 'Stop! Si finisce qui';
     if (v.phase !== 'confronto') return '';
-    if (v.atto === 'voto') return 'Si vota sul telefono';
+    if (v.atto === 'voto' || v.atto === 'dubbi') return 'Si vota sul telefono';
     if (v.atto === 'autore') return `Decide ${nomi(st, v.caso.posti)}`;
     if (v.atto === 'verdetto') return comeDeciso(st, v.caso);
     if (v.atto === 'classifica') return v.manche + 1 >= v.manches ? 'Ora l’ultima lettera' : 'Ora un’altra lettera';
     if (v.titolo) return 'Si leggono le parole';
-    return v.atto === 'contesta' && !v.schede.length ? 'Nessuno ha scritto niente' : 'Non ti convince? Contestala dal telefono';
+    if (v.atto === 'contesta' && !v.schede.length) return 'Nessuno ha scritto niente';
+    const qui = v.atto === 'lettura' ? v.ora.map((k) => v.schede[k]) : v.schede;
+    return qui.some(incerta) ? 'Non ti convince? Contestala dal telefono' : v.atto === 'contesta' ? 'I punti di tutti' : 'Si leggono le parole';
   },
 
   /** L'arena (arene.js): la lavagna. La matita scrive a ogni lettera nuova; quando qualcuno dice stop, una nuvola di
@@ -164,7 +175,7 @@ export default {
     if (v.phase === 'confronto'){
       if (v.atto === 'classifica') return `<div class="nc nc-f-classifica"><div class="nc-testa" data-evita>${lettera}<h3 class="nc-categoria">La classifica</h3></div><div class="nc-corpo">${classifica(st)}</div></div>`;
       const testa = `<div class="nc-testa" data-evita>${lettera}<h3 class="nc-categoria">${unaVolta(esc(nomeCat(v.categorie[v.cat])), `nc-cat-${v.manche}-${v.cat}`, { classe: 'au-salta' })}</h3><span class="nc-passo">${v.cat + 1} di ${n}</span></div>`;
-      const dentro = v.caso ? this.casoTV(st) : v.atto === 'lettura' ? this.letturaTV(st) : this.lavagnaTV(st);
+      const dentro = v.caso ? this.casoTV(st) : v.atto === 'lettura' ? this.letturaTV(st) : v.atto === 'dubbi' ? this.dubbiTV(st) : this.lavagnaTV(st);
       return `<div class="nc nc-f-${v.caso ? 'caso' : v.titolo ? 'titolo' : v.atto}">${testa}<div class="nc-corpo">${dentro}</div></div>`;
     }
     // si scrive: la lettera e chi sta scrivendo (quante parole buone ha già, chi ha finito); nel conto, il numero enorme
@@ -188,7 +199,7 @@ export default {
     if (v.titolo) return '';
     const ora = v.ora.map((k) => v.schede[k]), gia = v.schede.filter((_, k) => !v.ora.includes(k));
     const h = altezzaParola(ora.map((g) => g.testi.join(' / ')));
-    return `<ul class="nc-ora nc-ora-${ora.length > 2 ? 'due' : 'una'}" style="--nc-w:${h}vh">${ora.map((g) => `<li class="nc-parola-ora nc-${g.stato}" data-evita data-k="nc-ora-${v.manche}-${v.cat}-${g.posti[0]}" aria-label="${voceScheda(st, g, v.lettera)}"><span class="nc-parola">${testo(g)}</span><span class="nc-autori">${elenco(st, g.posti)}${g.posti.length > 1 ? targhetta('Uguali!', { tono: 'attenzione' }) : ''}${perche(g, v.lettera)}</span></li>`).join('')}</ul>
+    return `<ul class="nc-ora nc-ora-${ora.length > 2 ? 'due' : 'una'}" style="--nc-w:${h}vh">${ora.map((g) => `<li class="nc-parola-ora nc-${g.stato}" data-evita data-k="nc-ora-${v.manche}-${v.cat}-${g.posti[0]}" aria-label="${voceScheda(st, g, v.lettera)}"><span class="nc-parola">${testo(g)}</span><span class="nc-autori">${elenco(st, g.posti)}${g.posti.length > 1 ? targhetta('Uguali!', { tono: 'attenzione' }) : ''}${perche(g, v.lettera)}${esiste(g)}</span></li>`).join('')}</ul>
       <ul class="nc-gia${gia.length > 9 ? ' nc-fitte' : ''}">${gia.map((g) => `<li class="nc-${g.stato}">${testo(g)}</li>`).join('')}</ul>`;
   },
 
@@ -199,6 +210,24 @@ export default {
     const vuoti = v.vuoti?.length ? `<p class="nc-vuoti"><span>Niente</span>${v.vuoti.map((i) => chi(st, i)).join('')}</p>` : '';
     const col = n <= 4 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 : 5;
     return `<ul class="nc-voci nc-col-${col}${n > 9 ? ' nc-tante' : ''}${n <= 2 ? ' nc-poche' : ''}">${v.schede.map((g) => `<li class="nc-voce nc-${g.stato}" data-k="nc-voce-${v.manche}-${v.cat}-${g.posti[0]}" aria-label="${voceScheda(st, g, v.lettera)}"><span class="nc-parola" style="--nc-p:${grandeScheda(g.testi, n <= 2 ? 1 : col)}em">${testo(g)}</span>${g.stato === 'vale' ? `<b class="nc-punti">${unaVolta(`+${g.punti}`, `nc-p-${v.manche}-${v.cat}-${g.posti[0]}-${g.punti}`, { classe: 'au-salta' })}</b>` : perche(g, v.lettera)}<span class="nc-autori">${elenco(st, g.posti)}</span></li>`).join('')}</ul>${vuoti}`;
+  },
+
+  /** Le parole che gli elenchi non hanno, tutte insieme. Una sola è grande come una parola contestata; se sono di più ognuna ha la
+   *  sua scheda, con le pedine di chi ha votato (in tante, solo quanti sono; da 7 in su restano la parola e i voti: di chi è e
+   *  perché si vota lo dice il telefono). */
+  dubbiTV(st){
+    const v = st.view, n = v.dubbi.length, lati = [['tieni', 'Vale', 'nc-ok'], ['togli', 'Non vale', 'nc-ko']];
+    const chiVota = (d, che) => Object.keys(d.voti).map(Number).filter((i) => d.voti[i] === che);
+    const testa = `<div class="nc-domanda" data-evita><b>${n === 1 ? 'Vale?' : 'Quali valgono?'}</b>${conto(st)}</div>`;
+    if (n === 1){
+      const d = v.dubbi[0], g = v.schede[d.k], h = Math.min(18, Number(altezzaParola([g.testi.join(' / ')], 1)));
+      return `<div class="nc-caso-parola" data-evita style="--nc-w:${h}vh"><span class="nc-parola">${testo(g)}</span><span class="nc-autori">${elenco(st, g.posti)}<span class="nc-dubbio">${DUBBIO[g.esito]}</span></span></div>${testa}<div class="nc-lati" data-evita>${lati.map(([che, nome, classe]) => `<div class="nc-lato ${classe}"><b>${nome}</b><span class="nc-pedine">${chiVota(d, che).map((i) => `<span data-k="nc-voto-${i}">${pedina(st, i)}</span>`).join('')}</span></div>`).join('')}</div>`;
+    }
+    const col = n <= 4 ? 2 : n <= 9 ? 3 : 5, facce = n <= 4 && v.seats <= 5, misura = (g) => grandeScheda([g.testi.join(' / ').replace(/[\s-]/g, 'x')], col);
+    return `${testa}<ul class="nc-voci nc-col-${col}${n > 2 ? ' nc-strette' : ''}${n > 6 ? ' nc-senza' : ''}${n > 9 ? ' nc-tante' : ''} nc-dubbi" data-evita>${v.dubbi.map((d) => {
+      const g = v.schede[d.k];
+      return `<li class="nc-voce" data-k="nc-dubbio-${v.manche}-${v.cat}-${g.posti[0]}" aria-label="${testo(g)}, ${nomi(st, g.posti)}: ${DUBBIO[g.esito]}"><span class="nc-parola" style="--nc-p:${n > 2 ? misura(g) : grandeScheda(g.testi, col)}em">${testo(g)}</span><span class="nc-autori">${elenco(st, g.posti)}${n <= 4 ? `<span class="nc-dubbio">${DUBBIO[g.esito]}</span>` : ''}</span><span class="nc-urna">${lati.map(([che, nome, classe]) => { const c = chiVota(d, che); return `<span class="${classe}"><b>${nome}</b>${facce ? `<span class="nc-pedine">${c.map((i) => pedina(st, i)).join('')}</span>` : `<i>${c.length}</i>`}</span>`; }).join('')}</span></li>`;
+    }).join('')}</ul>`;
   },
 
   /** La parola contestata: enorme, la domanda, le pedine di qua e di là; poi il verdetto. */
@@ -246,20 +275,22 @@ export default {
     }
     if (v.atto === 'classifica') return `${momento(v.manche + 1 >= v.manches ? 'Ora l’ultima lettera' : 'Ora un’altra lettera')}<div class="mano-scorre nc-foglio">${classifica(st)}</div>${azioni([this.avanti(st)])}`;
     if (v.caso) return this.casoMano(st, seat);
+    if (v.atto === 'dubbi') return this.dubbiMano(st, seat);
     return this.paroleMano(st, seat, sel, tv);
   },
 
-  /** «Avanti» nel confronto: lo ha chiunque, un passo alla volta. */
+  /** «Avanti» nel confronto, un passo alla volta: al tavolo ce l'ha solo il capotavola (services/table toglie la mossa agli
+   *  altri); se non è collegato passa al primo giocatore collegato. */
   avanti: (st) => (st.legal || []).some((a) => a.type === 'leggi' && a.k === st.view.k) ? '<button class="btn chiaro" type="button" data-act="leggi">Avanti</button>' : '',
 
   /** Il telefono mentre si leggono le parole, e dopo con i punti: ogni parola di un altro ha «Contesta». */
   paroleMano(st, seat, sel, tv){
     const v = st.view, lettura = v.atto === 'lettura', scelte = (st.legal || []).filter((a) => a.type === 'contesta');
     const riga = (g, grande) => {
-      const s = g.posti[0], mosse = scelte.filter((a) => a.seat === s), stesse = mosse.filter((a) => a.con != null), aperta = sel?.contesta === s && stesse.length > 0;
-      const esito = g.stato !== 'vale' ? perche(g, v.lettera) : g.punti == null ? '' : `<b class="nc-punti">+${g.punti}</b>`;
+      const s = g.posti[0], mosse = scelte.filter((a) => a.seat === s), sola = mosse.some((a) => a.con == null), stesse = mosse.filter((a) => a.con != null), aperta = sel?.contesta === s && stesse.length > 0;
+      const esito = g.stato !== 'vale' ? perche(g, v.lettera) : g.punti == null ? esiste(g) : `<b class="nc-punti">+${g.punti}</b>`;
       const tasto = aperta || !mosse.length ? '' : `<button class="nc-contesta" type="button" data-act="contesta:${s}" aria-label="Contesta ${testo(g)}">Contesta</button>`;
-      const scegli = aperta ? `<span class="nc-scelte"><button class="nc-contesta" type="button" data-act="nonvale:${s}">Non vale</button>${stesse.map((a) => `<button class="nc-contesta" type="button" data-act="stessa:${s}:${a.con}">È la stessa di «${esc(v.schede.find((x) => x.posti[0] === a.con)?.testi[0] || '')}»</button>`).join('')}</span>` : '';
+      const scegli = aperta ? `<span class="nc-scelte">${sola ? `<button class="nc-contesta" type="button" data-act="nonvale:${s}">Non vale</button>` : ''}${stesse.map((a) => `<button class="nc-contesta" type="button" data-act="stessa:${s}:${a.con}">È la stessa di «${esc(v.schede.find((x) => x.posti[0] === a.con)?.testi[0] || '')}»</button>`).join('')}</span>` : '';
       return `<li class="nc-riga nc-${g.stato}${grande ? ' nc-adesso' : ''}${g.posti.includes(seat) ? ' nc-mia' : ''}" data-k="nc-riga-${v.manche}-${v.cat}-${s}"${grande ? ' data-evita' : ''}><span class="nc-parola">${testo(g)}</span>${esito}${tasto}<span class="nc-autori">${elenco(st, g.posti)}</span>${scegli}</li>`;
     };
     const ora = lettura ? v.ora.map((k) => v.schede[k]) : v.schede, mia = v.mie[v.cat];
@@ -268,6 +299,20 @@ export default {
     const titolo = lettura ? (tv ? 'Guarda la TV' : 'Si leggono le parole') : scelte.length ? 'Quale non ti convince?' : 'I punti di tutti';
     const grandi = lettura && ora.length <= 2;
     return `${momento(titolo)}<div class="mano-scorre nc-foglio">${ora.length ? `<ul class="nc-righe${grandi ? ' nc-grandi' : ''}">${ora.map((g) => riga(g, grandi)).join('')}</ul>` : v.titolo ? `<p class="nc-niente">${esc(nomeCat(v.categorie[v.cat]))} con la ${v.lettera}</p>` : lettura ? '' : '<p class="nc-niente">Nessuna parola</p>'}${sotto}</div>${azioni([this.avanti(st)])}`;
+  },
+
+  /** Il voto sulle parole che gli elenchi non hanno: una riga per parola con «Vale» e «Non vale»; la propria la votano gli altri. */
+  dubbiMano(st, seat){
+    const v = st.view, mosse = (st.legal || []).filter((a) => a.type === 'giudica'), t = conto(st, 'nc-piccolo');
+    const righe = v.dubbi.map((d) => {
+      const g = v.schede[d.k], s = g.posti[0], mia = g.posti.includes(seat), mio = d.voti[seat], vota = mosse.some((a) => a.seat === s);
+      const sotto = vota ? `<span class="nc-scelte"><button class="nc-contesta" type="button" data-act="giudica:${s}:tieni" aria-label="Vale: ${testo(g)}">Vale</button><button class="nc-contesta" type="button" data-act="giudica:${s}:togli" aria-label="Non vale: ${testo(g)}">Non vale</button></span>`
+        : `<span class="nc-come">${mia ? 'Difendila a voce!' : mio ? `Hai votato: ${mio === 'togli' ? 'non vale' : 'vale'}` : ''}</span>`;
+      return `<li class="nc-riga nc-dubbia${mia ? ' nc-mia' : ''}" data-k="nc-dubbio-${v.manche}-${v.cat}-${s}"><span class="nc-parola">${testo(g)}</span><span class="nc-autori">${elenco(st, g.posti)}<span class="nc-dubbio">${DUBBIO[g.esito]}</span></span>${sotto}</li>`;
+    }).join('');
+    const mie = v.dubbi.every((d) => v.schede[d.k].posti.includes(seat));
+    const titolo = mosse.length ? (v.dubbi.length > 1 ? 'Quali valgono?' : 'Vale?') : mie ? 'Votano gli altri' : 'Aspetta gli altri voti';
+    return `${momento(`${titolo}${t}`, { turno: mosse.length > 0, nastro: false })}<div class="mano-scorre nc-foglio"><ul class="nc-righe${v.dubbi.length <= 2 ? ' nc-centrate' : ''}">${righe}</ul></div>${azioni([])}`;
   },
 
   /** La parola contestata sul telefono: chi vota, chi l'ha scritta, il verdetto. */
@@ -340,6 +385,7 @@ export default {
     if (type === 'avanti') return can(st, 'avanti') ? fai({ type: 'avanti' }) : null;
     if (type === 'leggi') return fai(legal.find((x) => x.type === 'leggi' && x.k === st.view.k));
     if (type === 'vota') return fai(legal.find((x) => x.type === 'vota' && x.voto === a));
+    if (type === 'giudica') return fai(legal.find((x) => x.type === 'giudica' && x.seat === Number(a) && x.voto === b));
     const mosse = legal.filter((x) => x.type === 'contesta' && x.seat === Number(a));
     if (type === 'contesta' && mosse.some((x) => x.con != null)) return { sel: { contesta: Number(a), cat: st.view.cat } };
     if (type === 'contesta' || type === 'nonvale') return fai(mosse.find((x) => x.con == null));

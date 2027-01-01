@@ -341,13 +341,15 @@ const quiz = {
   ],
 };
 
-// ---- Nomi, cose, città: una parola, la lettura, una contestazione ----
+// ---- Nomi, cose, città: una parola, la lettura, il voto su una parola che non è della categoria ----
 const PAROLE_M = { 1: ['Maria', 'Mela', 'Milano'], 2: ['Melanzana', 'Mare', 'Messina'] };   // Zio Pino sbaglia apposta
 const nomiCoseCitta = {
   posti: 3, seme: 'nomi-7', opzioni: { categorie: 3 },   // con questo seme esce la M
+  // gli elenchi di parole stanno solo sul server (services/parole): qui il giudizio c'è solo per le parole delle comparse
+  prepara: (s, a) => (s.daControllare && (a.type === 'tempo' || (a.type === 'leggi' && a.k === s.k)) ? { type: 'controlla', esiti: [1, 2].flatMap((i) => PAROLE_M[i].map((p, c) => `${c}:${p.toLowerCase()}:${i === 2 && !c ? 'altrove' : 'si'}`)) } : a),
   // le parole a metà si salvano da sole mentre si scrive, e nella lettura c'è l'«Avanti» del gioco: nel giro non contano
   zitte: ['scrivi', 'leggi'],
-  altri: (v, m, seat) => (v.phase === 'scrivi' && !v.consegnato[seat] ? { type: 'basta', parole: PAROLE_M[seat] } : m.find((a) => a.type === 'vota' && a.voto === 'togli') || null),
+  altri: (v, m, seat) => (v.phase === 'scrivi' && !v.consegnato[seat] ? { type: 'basta', parole: PAROLE_M[seat] } : m.find((a) => a.type === 'giudica' && a.voto === 'togli') || null),
   passi: [
     { dice: 'Tra poco esce una lettera: tutte le tue parole cominciano con quella.', mostra: '.nc-rullo' },
     { dice: 'Ecco la lettera…', aspetta: (st) => st.view.phase === 'scrivi' },
@@ -355,11 +357,11 @@ const nomiCoseCitta = {
       va: (a) => a.type === 'basta' && /^m\p{L}/iu.test(a.parole[0].trim()), altra: 'Prima scrivi un nome con la M.',
       esempio: () => ({ type: 'basta', parole: ['Marco', '', ''] }), mostra: ['input[data-campo="0"]', '[data-act="finito"]'] },
     { dice: 'Ora scrivono gli altri. Chi riempie tutte le righe tocca «Finito», e gli altri hanno ancora 20 secondi.', aspetta: (st) => st.view.phase === 'confronto' && !st.view.titolo },
-    { dice: 'Si leggono le parole, una alla volta. In partita la lettura va avanti da sola.', aspetta: (st) => st.view.atto === 'contesta' },
+    { dice: 'Si leggono le parole, una alla volta. In partita la lettura va avanti da sola.', aspetta: (st) => st.view.atto === 'dubbi' },
+    { dice: 'Controlliamo noi se le parole esistono. «Melanzana» esiste, ma non è un nome: tocca «Non vale».', mossa: (st) => mosse(st, 'giudica').find((a) => a.seat === 2 && a.voto === 'togli') || null, mostra: '[data-act="giudica:2:togli"]' },
+    { dice: 'Votano tutti, tranne chi l’ha scritta.', aspetta: (st) => st.view.atto !== 'dubbi' },
     { dice: 'Una parola che hai scritto solo tu vale 10 punti. Se l’ha scritta anche un altro giocatore, ne vale 5.', mostra: '.nc-righe' },
-    { dice: '«Melanzana» non è un nome: tocca «Contesta».', mossa: (st) => mosse(st, 'contesta').find((a) => a.seat === 2 && a.con == null) || null, mostra: '[data-act="contesta:2"]' },
-    { dice: 'Votano tutti, tranne chi l’ha scritta.', aspetta: (st) => st.view.atto !== 'voto' },
-    { dice: 'Se la maggioranza è contraria, la parola non vale. Poi si passa alle altre categorie e a un’altra lettera. Vince chi ha più punti.', fine: true },
+    { dice: 'Poi si passa alle altre categorie e a un’altra lettera. Vince chi ha più punti.', fine: true },
   ],
 };
 

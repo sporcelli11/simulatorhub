@@ -3474,10 +3474,24 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `desco.games/cucu?utm_source=instagram&utm_medium=annuncio&utm_campaign=cucu1`; i numeri in console, «Statistiche» (solo chi accetta i cookie). Corretta anche
   una prova di `conto.test.mjs` che dal 1° gennaio falliva perché una data del 2026 si scrive con l'anno. **Non provato**: telefoni veri. **Resta**: `/quiz` ha la stessa mancanza;
   la restrizione di Meta sul profilo di Sergio va tolta da lui. Nessuna promozione avviata.
-- Passo 185 (1/1/2027, **sul ramo `claude/project-thread-9pgjfp`, non pubblicato: aspetta il sì di Sergio**). **Il Quiz per argomenti**: Sergio ha scritto «Domande
+- Passo 183 (1/1/2027, **pubblicato con il sì di Sergio**). **«Nomi, cose, città»: il
+  tavolo controlla le parole** (G42): «Esiste» o «Si vota» accanto alla parola, voto di tutte quelle che mancano insieme dopo la
+  lettura, guida, giro di prova e inglese aggiornati. «Avanti» nella lettura è solo del capotavola. Elenchi e licenze in
+  `services/parole/LEGGIMI.md`. Nessuna migrazione, nessun servizio nuovo. Prova nuova: `node tools/e2e/hub-parole.mjs` (con
+  `TV_VECCHIA` anche il Chromium 76 delle Samsung del 2021). Le schermate di altri giochi le cambia il thread dell'impaginazione:
+  prima di pubblicare si unisce il ramo pubblicato. **Non provato**: telefoni e TV veri, persone vere, il tempo di calcolo su Cloudflare.
+- Passo 184 (1/1/2027, **pubblicato con il sì di Sergio delle 21:14**). **Il Burraco entra tutto nel telefono** (foto di Sergio: con le barre del
+  browser restano circa 640 px). Causa: sotto i 700 px il CSS metteva 10 px fra i giochi calati e `colonne.js` non li contava, così con 6 o più giochi gli
+  ultimi uscivano dal tavolo e non si potevano toccare, quindi nemmeno allungare. Ora: nessuno spazio fuori dal conto, teste su una riga, scarti su più file,
+  mano che non scorre di lato, «Cala, attacca o scarta» sotto «Tocca a te»; le carte che stanno in un gioco solo si attaccano toccando tutta la propria parte
+  (`NOSTRI`), e se non stanno nel gioco toccato la mano lo dice. Per tutti i giochi: `apps/hub/src/schermo.js` e `schermo.css` (in partita la pagina non
+  scorre, l'altezza vera senza `dvh`, un tetto alla scritta ingrandita). Il riquadro dei cookie copriva il 70% del telefono e su quelli bassi i pulsanti erano
+  fuori: ora ne copre meno di metà e i pulsanti si vedono sempre. Strumento nuovo: `node tools/qa/telefono.mjs --giochi <id>` (dopo la build) porta ogni gioco nelle
+  situazioni più piene su sei schermi e dice che cosa esce, che cosa scorre e che cosa non si tocca. Burraco: da 12 a 90 schermate a posto su 96 (nelle altre 6 un nome lungo finisce con i puntini); la mano si vede intera da 620 px di altezza in su.
+  Prove: `npm test` 2.370 senza rosse, `burraco-telefono.mjs` con l'attacco all'ultimo gioco, due partite intere a dita (`hub-gesti-giochi.mjs burraco`, 30 attacchi). **Non provato**: telefoni veri. **Resta**: gli altri giochi.
+- Passo 185 (1/1/2027, **pubblicato con il sì di Sergio delle 21:21**). **Il Quiz per argomenti**: Sergio ha scritto «Domande
   quiz banali, andrebbero messe per categorie». La scelta c'era già, ma in fondo al tavolo, in una riga, e gli argomenti erano tutti di Natale. Ora il gioco si chiama «Quiz» (stesso id e
   stesso indirizzo `/quiz`), chi ospita vede per prima cosa dieci argomenti e «Argomenti misti», e ogni domanda mostra il suo argomento. 330 domande nuove in italiano e in
   inglese, 54 vecchie troppo facili a riposo. Ogni risposta nuova è stata riletta su Wikipedia in italiano (`docs/gaming-hub/quiz/fonti.md`); come si
   aggiunge una domanda è in `docs/gaming-hub/quiz/argomenti.md`. Una partita già aperta con i vecchi argomenti continua (`prima` nelle opzioni). Prove: tutte le prove del progetto a
-  pezzi, inglese e giri nel browser, telefono piccolo, TV in Chromium 94. **Non provato**: telefoni e TV veri. **Per chi unisce**: con i rami `vnf0o2` (schermate) e `a03l9z` (Nomi, cose, città) vanno in
-  conflitto solo `docs/agenti/BACHECA.md` e `testi/LEGGIMI.md`, che si rigenerano (`npm run agenti:bacheca`, `npm run testi:estrai`).
+  pezzi, inglese e giri nel browser, telefono piccolo, TV in Chromium 94. **Non provato**: telefoni e TV veri.

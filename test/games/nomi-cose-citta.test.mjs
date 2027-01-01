@@ -10,6 +10,7 @@ import { createMatch, replay, RuleError, validateGame, seatsAllowed } from '../.
 import { createRng } from '../../packages/engine/src/rng.js';
 import { createTable, handle, presence, stateFor, tick, wakeAt } from '../../services/table/src/table.js';
 import { GAMES as games } from '../../games/index.js';
+import { conParole } from '../../services/parole/src/guarda.js';
 
 const SEED = '0123456789abcdef0123456789abcdef';
 const seedOf = (k) => (k * 7919 + 13).toString(16).padStart(32, '0');
@@ -41,8 +42,8 @@ const st = (m, seat, { nomi = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena'], tv =
   table: { code: 'ABCDE', phase: m.status().over ? 'fine' : 'partita', played: 0, game: game.id, options: m.options, tv, ...(orologio ? { orologio: { ...orologio } } : {}),
     members: posti(m).map((i) => ({ id: `g${i}`, name: nomi[i] || `G${i}`, bot: null, on: true, seat: i })) },
   me: seat == null ? null : { id: `g${seat}`, name: nomi[seat], seat, capo: seat === 0 },
-  // come al tavolo (services/table, legalAt): «avanti» arriva solo al capotavola, «tempo» a nessuno
-  view: m.view(seat), legal: seat == null ? [] : m.legal(seat).filter((a) => a.type !== 'tempo' && (a.type !== 'avanti' || seat === 0)), status: m.status(),
+  // come al tavolo (services/table, legalAt): «avanti» e «leggi» arrivano solo al capotavola, «tempo» a nessuno
+  view: m.view(seat), legal: seat == null ? [] : m.legal(seat).filter((a) => a.type !== 'tempo' && (!['avanti', 'leggi'].includes(a.type) || seat === 0)), status: m.status(),
 });
 const no = (m, seat, a, msg) => assert.throws(() => m.act(seat, a), (e) => e instanceof RuleError && (!msg || e.message === msg), JSON.stringify(a));
 
@@ -300,7 +301,7 @@ test('nomi-cose-citta: si legge una parola alla volta, in ordine di posto, quell
   assert.equal(game.automatica(m.state()).ms, TEMPI.vuota);
 });
 
-test('nomi-cose-citta: «Avanti» lo ha chiunque, un passo alla volta: due tocchi insieme non saltano una parola', () => {
+test('nomi-cose-citta: «Avanti» va un passo alla volta: due tocchi insieme non saltano una parola', () => {
   const m = nuova(3, { categorie: 3 });
   consegna(m, [0, 1, 2].map((i) => parole(m, i)));
   const k = m.state().k;
@@ -563,18 +564,18 @@ test('nomi-cose-citta: una partita cominciata con le regole di prima va avanti, 
 
 // ---------- al tavolo ----------
 /** Un tavolo con tre persone, già in partita. */
-async function tavolo(options = {}){
+async function tavolo(options = {}, { games: giochi = games } = {}){
   const table = createTable('ABCDE', 1000), atts = [], t = { now: 2000, giu: new Set() };
   const online = () => new Set(table.members.map((x) => x.id).filter((id) => !t.giu.has(id)));
-  for (const name of ['Anna', 'Bruno', 'Carla']){ const att = { role: 'p' }; await handle(table, att, { t: 'ciao', name, key: `chiave-di-${name}`.padEnd(24, 'x') }, { games, now: t.now }); atts.push(att); }
-  assert.ok((await handle(table, atts[0], { t: 'gioco', game: 'nomi-cose-citta', options: { manche: 3, categorie: 3, ...options } }, { games, now: t.now })).ok);
-  await handle(table, atts[0], { t: 'via' }, { games, now: t.now, online: online() });
-  const di = (att) => stateFor(table, att, { games, online: online(), now: t.now });
-  for (const att of atts){ const imp = di(att).table.mescola?.impronta; if (imp) await handle(table, att, { t: 'numero', impronta: imp, numero: 'a'.repeat(32) }, { games, now: t.now, online: online() }); }
+  for (const name of ['Anna', 'Bruno', 'Carla']){ const att = { role: 'p' }; await handle(table, att, { t: 'ciao', name, key: `chiave-di-${name}`.padEnd(24, 'x') }, { games: giochi, now: t.now }); atts.push(att); }
+  assert.ok((await handle(table, atts[0], { t: 'gioco', game: 'nomi-cose-citta', options: { manche: 3, categorie: 3, ...options } }, { games: giochi, now: t.now })).ok);
+  await handle(table, atts[0], { t: 'via' }, { games: giochi, now: t.now, online: online() });
+  const di = (att) => stateFor(table, att, { games: giochi, online: online(), now: t.now });
+  for (const att of atts){ const imp = di(att).table.mescola?.impronta; if (imp) await handle(table, att, { t: 'numero', impronta: imp, numero: 'a'.repeat(32) }, { games: giochi, now: t.now, online: online() }); }
   assert.equal(table.phase, 'partita');
-  const mossa = (att, action) => handle(table, att, { t: 'mossa', action }, { games, now: t.now, online: online() });
+  const mossa = (att, action) => handle(table, att, { t: 'mossa', action }, { games: giochi, now: t.now, online: online() });
   /** Passa il tempo fino alla prossima sveglia: → ms passati. */
-  const sveglia = () => { const w = wakeAt(table, t.now); assert.ok(w != null, 'il tavolo ha una sveglia'); const d = Math.max(0, w - t.now); t.now = Math.max(t.now, w); tick(table, { games, now: t.now }); return d; };
+  const sveglia = () => { const w = wakeAt(table, t.now); assert.ok(w != null, 'il tavolo ha una sveglia'); const d = Math.max(0, w - t.now); t.now = Math.max(t.now, w); tick(table, { games: giochi, now: t.now }); return d; };
   const capo = atts.find((a) => di(a).me.capo);
   return { table, t, online, di, mossa, sveglia, capo, altri: atts.filter((a) => a !== capo), tv: { role: 'tv' } };
 }
@@ -644,6 +645,116 @@ test('nomi-cose-citta: al tavolo chi è scollegato non blocca il voto', async ()
   assert.equal(T.di(T.tv).view.atto, 'autore', 'un voto solo: risponde chi l’ha scritta');
   assert.ok((await T.mossa(b, { type: 'vota', voto: 'togli' })).ok);
   assert.equal(T.di(T.tv).view.schede.find((g) => g.posti[0] === autore).stato, 'annullata');
+});
+
+// ---------- le parole esistono? (1/1/2027) ----------
+/** Il giudizio degli elenchi, come lo scrive il tavolo nel registro quando si apre la lettura. */
+const controlla = (m, esiti) => m.act(0, { type: 'controlla', esiti });
+/** Lettera M, categoria Nomi: Maria esiste, Melanzana è di un'altra categoria, Mxyz non c'è, Mariia è un errore di battitura. */
+function conGiudizi(righe, esiti, options = {}){
+  const m = con('M', righe.length, { categorie: 3, ...options });
+  consegna(m, righe.map((p) => [p, '', '']));
+  controlla(m, esiti);
+  return m;
+}
+const MISTE = [['Maria', 'Melanzana', 'Mxyz', 'Mariia'], ['0:maria:si', '0:melanzana:altrove', '0:mxyz:no', '0:mariia:forse']];
+
+test('nomi-cose-citta: una parola che esiste non si contesta; quelle che mancano si votano tutte insieme, dopo la lettura', () => {
+  const m = conGiudizi(...MISTE);
+  for (let g = 0; m.state().atto === 'lettura'; g++){
+    assert.ok(g < 9);
+    for (const a of m.legal(1).filter((x) => x.type === 'contesta' && x.con == null)) assert.equal(a.seat, 3, 'si contesta solo quella incerta');
+    leggi(m);
+  }
+  assert.equal(m.state().atto, 'dubbi');
+  const v = m.view(0);
+  assert.deepEqual(v.dubbi.map((d) => v.schede[d.k].testi[0]), ['Melanzana', 'Mxyz']);
+  assert.ok(v.schede.every((g) => g.punti == null), 'i punti escono dopo il voto');
+  assert.ok(!m.legal(0).some((a) => a.type === 'leggi' && a.k === m.state().k), 'durante il voto non si va avanti');
+  no(m, 0, { type: 'leggi', k: m.state().k }, 'Prima si vota.');
+  no(m, 1, { type: 'giudica', seat: 1, voto: 'tieni' }, 'Chi ha scritto la parola non vota.');
+  no(m, 1, { type: 'giudica', seat: 0, voto: 'togli' }, 'Questa parola non si vota.');
+  // Melanzana: due contrari e uno a favore. Mxyz: un voto solo, a favore
+  m.act(0, { type: 'giudica', seat: 1, voto: 'togli' });
+  no(m, 0, { type: 'giudica', seat: 1, voto: 'tieni' }, 'Hai già votato.');
+  m.act(2, { type: 'giudica', seat: 1, voto: 'togli' });
+  m.act(3, { type: 'giudica', seat: 1, voto: 'tieni' });
+  m.act(0, { type: 'giudica', seat: 2, voto: 'tieni' });
+  const fa = game.automatica(m.state());
+  assert.deepEqual([fa.ms, fa.fisso, fa.conPersone], [TEMPI.voto + TEMPI.dubbioInPiu, true, true]);
+  m.act(0, TEMPO);
+  assert.equal(m.state().atto, 'contesta');
+  assert.deepEqual(m.view(0).schede.map((g) => [g.testi[0], g.stato, g.punti]), [['Maria', 'vale', 10], ['Melanzana', 'annullata', 0], ['Mxyz', 'vale', 10], ['Mariia', 'vale', 10]]);
+  assert.ok(!m.legal(0).some((a) => a.type === 'contesta' && a.con == null && a.seat !== 3), 'una parola votata non si rivota');
+});
+
+test('nomi-cose-citta: il voto sulle parole che mancano: in parità restano, senza voti no, e se hanno votato tutti si va avanti subito', () => {
+  const m = conGiudizi(['Mxyz', 'Maria', 'Marco'], ['0:mxyz:no', '0:maria:si', '0:marco:si']);
+  while (m.state().atto === 'lettura') leggi(m);
+  const pari = m.state();
+  m.act(1, { type: 'giudica', seat: 0, voto: 'tieni' });
+  m.act(2, { type: 'giudica', seat: 0, voto: 'togli' });
+  assert.equal(m.state().atto, 'contesta', 'hanno votato tutti: non si aspetta il tempo');
+  assert.equal(m.view(null).schede[0].stato, 'vale', 'in parità resta');
+  assert.equal(game.view(game.apply(pari, 0, TEMPO), null).schede[0].stato, 'annullata', 'nessun voto: non vale');
+  // in due: decide l'avversario, perché nemmeno gli elenchi hanno la parola
+  const due = conGiudizi(['Mxyz', 'Maria'], ['0:mxyz:no', '0:maria:si']);
+  while (due.state().atto === 'lettura') leggi(due);
+  due.act(1, { type: 'giudica', seat: 0, voto: 'togli' });
+  assert.deepEqual(due.view(null).schede.map((g) => g.punti), [0, 20]);
+  // l'hanno scritta tutti: nessuno può votare, resta
+  const tutti = conGiudizi(['Mxyz', 'mxyz'], ['0:mxyz:no']);
+  while (tutti.state().atto === 'lettura') leggi(tutti);
+  assert.deepEqual([tutti.state().atto, tutti.view(null).schede[0].punti], ['contesta', 5]);
+});
+
+test('nomi-cose-citta: il controllo si fa una volta sola, all’inizio della lettura, e solo con una forma giusta', () => {
+  const m = con('M', 2, { categorie: 3 });
+  consegna(m, [['Maria', '', ''], ['Marco', '', '']]);
+  for (const esiti of [['9:maria:si'], ['0:Maria:si'], ['0:maria:boh'], ['0:maria'], [7]]) assert.throws(() => controlla(m, esiti), JSON.stringify(esiti));
+  controlla(m, ['0:maria:si', '0:marco:si']);
+  no(m, 0, { type: 'controlla', esiti: [] }, 'Le parole sono già state controllate.');
+});
+
+test('nomi-cose-citta: al tavolo «Avanti» ce l’ha solo il capotavola; se si scollega passa a un altro e la partita va avanti', async () => {
+  const T = await tavolo({}, { games: conParole(games) });
+  T.sveglia();
+  const L = T.di(T.tv).view.lettera, [a, b] = T.altri, haAvanti = (x) => T.di(x).legal.some((y) => y.type === 'leggi');
+  for (const x of [T.capo, a, b]) await T.mossa(x, { type: 'basta', parole: [`${L}xqzw`, '', ''] });
+  assert.equal(T.di(T.tv).view.atto, 'lettura');
+  assert.deepEqual([T.capo, a, b].map(haAvanti), [true, false, false]);
+  const k = T.di(T.tv).view.k, rifiuto = await T.mossa(a, { type: 'leggi', k });
+  assert.deepEqual([rifiuto.ok, rifiuto.msg], [false, `Solo ${T.di(T.capo).me.name} può andare avanti.`]);
+  // un telefono non può scrivere il giudizio delle parole
+  for (const x of [T.capo, a]) assert.equal((await T.mossa(x, { type: 'controlla', esiti: [`0:${L.toLowerCase()}xqzw:si`] })).ok, false);
+  // il capotavola se ne va: il primo giocatore collegato può andare avanti
+  T.t.giu.add(T.di(T.capo).me.id); presence(T.table, T.online(), T.t.now);
+  assert.equal([a, b].filter(haAvanti).length, 1);
+  const chi = [a, b].find(haAvanti);
+  assert.ok((await T.mossa(chi, { type: 'leggi', k })).ok);
+  assert.equal(T.di(T.tv).view.passo ?? T.di(T.tv).view.ora.length, 1);
+  // e se non tocca niente nessuno, il tavolo arriva da solo alla lettera dopo
+  for (let g = 0; T.di(T.tv).view.phase !== 'lettera'; g++){ assert.ok(g < 60); T.sveglia(); }
+  assert.equal(T.di(T.tv).view.manche, 2);
+});
+
+test('nomi-cose-citta: al tavolo il giudizio entra nel registro: il rigioco non ha bisogno degli elenchi', async () => {
+  for (const conTocco of [false, true]){
+    const T = await tavolo({}, { games: conParole(games) });
+    T.sveglia();
+    const L = T.di(T.tv).view.lettera, [a, b] = T.altri;
+    for (const [x, w] of [[T.capo, 'xqzw'], [a, 'zzqx'], [b, '']]) await T.mossa(x, { type: 'basta', parole: [w && `${L}${w}`, '', ''] });
+    if (conTocco) assert.ok((await T.mossa(T.capo, { type: 'leggi', k: T.di(T.tv).view.k })).ok); else T.sveglia();
+    const mosse = T.table.match.log.map((x) => x.action ?? x.a ?? x[1]);
+    const voce = mosse.find((x) => x?.type === 'controlla');
+    assert.deepEqual(voce?.esiti.map((x) => x.split(':')[2]), ['no', 'no'], JSON.stringify(mosse));
+    while (T.di(T.tv).view.atto !== 'dubbi') T.sveglia();
+    const L2 = T.di(b).view.dubbi.length;
+    assert.equal(L2, 2);
+    for (const g of T.di(b).legal.filter((x) => x.type === 'giudica' && x.voto === 'tieni')) assert.ok((await T.mossa(b, g)).ok);
+    const r = createMatch(game, { saved: T.table.match });
+    assert.deepEqual(r.view(null), T.di(T.tv).view);
+  }
 });
 
 // ---------- interfaccia ----------
@@ -783,7 +894,8 @@ test('nomi-cose-citta, interfaccia: si contesta con un tocco; con una parola qua
   fino(m, 0);
   const h = ui.hand(st(m, 2), null);
   assert.ok(h.includes('data-act="contesta:0"') && h.includes('data-act="contesta:1"') && !h.includes('data-act="contesta:2"'), 'non la propria');
-  assert.match(h, /data-act="leggi">Avanti</);
+  assert.ok(!h.includes('data-act="leggi"'), '«Avanti» ce l’ha solo il capotavola');
+  assert.match(ui.hand(st(m, 0), null), /data-act="leggi">Avanti</);
   const aperta = ui.act(st(m, 2), 'contesta:0', null, null);
   assert.deepEqual(aperta, { sel: { contesta: 0, cat: 0 } }, 'c’è «Mele»: si sceglie che cosa si contesta');
   const scelta = ui.hand(st(m, 2), aperta.sel);
@@ -806,6 +918,39 @@ test('nomi-cose-citta, interfaccia: si contesta con un tocco; con una parola qua
   m.act(1, { type: 'vota', voto: 'tieni' });
   assert.match(ui.table(st(m, null)), /class="nc-verdetto nc-ok"[^>]*>(?:<span[^>]*>)?Vale!</);
   assert.equal(ui.moment(st(m, null)), '2 a 1');
+});
+
+test('nomi-cose-citta, interfaccia: le parole che esistono hanno il segno, le altre si votano sul telefono e si vedono in TV', () => {
+  const m = conGiudizi(...MISTE);
+  assert.match(ui.table(st(m, null)), /Maria<\/span>[\s\S]*Esiste/);
+  assert.equal(ui.moment(st(m, null)), 'Si leggono le parole', 'non si invita a contestare una parola che esiste');
+  leggi(m);
+  assert.match(ui.table(st(m, null)), /Melanzana<\/span>[\s\S]*Si vota/);
+  while (m.state().atto === 'lettura') leggi(m);
+  const orologio = { ms: 15000, restano: 9000, chiave: 'dubbi' };
+  const h = ui.hand(st(m, 0, { orologio }), null);
+  assert.match(h, /Quali valgono\?/);
+  assert.match(h, /È di un’altra categoria[\s\S]*data-act="giudica:1:tieni"[^>]*>Vale<[\s\S]*data-act="giudica:1:togli"[^>]*>Non vale<[\s\S]*Non la troviamo/);
+  assert.deepEqual(ui.act(st(m, 0), 'giudica:1:togli', null, null).action, { type: 'giudica', seat: 1, voto: 'togli' });
+  assert.equal(ui.act(st(m, 1), 'giudica:1:tieni', null, null), null, 'non la propria');
+  const suo = ui.hand(st(m, 1, { orologio }), null);
+  assert.ok(/Difendila a voce!/.test(suo) && !suo.includes('giudica:1:') && suo.includes('giudica:2:'));
+  m.act(0, { type: 'giudica', seat: 1, voto: 'togli' }); m.act(0, { type: 'giudica', seat: 2, voto: 'tieni' });
+  const poi = ui.hand(st(m, 0, { orologio }), null);
+  assert.ok(/Aspetta gli altri voti/.test(poi) && /Hai votato: non vale/.test(poi) && /Hai votato: vale/.test(poi) && !poi.includes('giudica:'));
+  const tv = ui.table(st(m, null, { orologio }));
+  assert.match(tv, /nc-f-dubbi[\s\S]*Quali valgono\?[\s\S]*nc-conto/);
+  assert.equal((tv.match(/nc-urna/g) || []).length, 2);
+  assert.equal(ui.moment(st(m, null)), 'Si vota sul telefono');
+  // una sola: grande, con le pedine di qua e di là
+  const una = conGiudizi(['Mxyz', 'Maria', 'Marco'], ['0:mxyz:no', '0:maria:si', '0:marco:si']);
+  while (una.state().atto === 'lettura') leggi(una);
+  una.act(1, { type: 'giudica', seat: 0, voto: 'tieni' });
+  assert.match(ui.table(st(una, null, { orologio })), /nc-caso-parola[\s\S]*Mxyz[\s\S]*Vale\?[\s\S]*nc-lato nc-ok[\s\S]*data-k="nc-voto-1"/);
+  assert.match(ui.hand(st(una, 0, { orologio }), null), /Votano gli altri/);
+  // le parole passano da esc() anche qui
+  const cattive = ui.hand({ ...st(una, 2), view: { ...una.view(2), schede: una.view(2).schede.map((g) => ({ ...g, testi: ['<img src=x>'] })) } }, null);
+  assert.ok(!cattive.includes('<img src=x>'));
 });
 
 // La regia della TV (13-movimento-e-feedback §5).
