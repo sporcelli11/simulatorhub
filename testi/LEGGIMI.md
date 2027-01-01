@@ -1,7 +1,7 @@
 # I testi di Desco
 
 Qui ci sono tutti i testi in italiano che una persona vede o sente usando Desco: pulsanti, titoli, avvisi, errori,
-regole dei giochi, voci per chi usa il lettore di schermo. Sono **9214 testi** in **98 file**, uno per
+regole dei giochi, voci per chi usa il lettore di schermo. Sono **9210 testi** in **98 file**, uno per
 schermata o per gioco. Il file `tutti.csv` li contiene tutti insieme.
 
 Questa cartella è una copia per lavorare: l'app non la legge. Quando hai scritto i testi nuovi, l'agente li porta
@@ -104,7 +104,7 @@ applicati restano al loro posto.
 | [`10-gioco-mimi.csv`](10-gioco-mimi.csv) | Mimi: partita, scelte prima del via, errori di mossa | 722 |
 | [`10-gioco-nomi-cose-citta.csv`](10-gioco-nomi-cose-citta.csv) | Nomi, cose, città: partita, scelte prima del via, errori di mossa | 146 |
 | [`10-gioco-oca.csv`](10-gioco-oca.csv) | Gioco dell’oca: partita, scelte prima del via, errori di mossa | 80 |
-| [`10-gioco-quiz.csv`](10-gioco-quiz.csv) | Quiz: partita, scelte prima del via, errori di mossa | 2005 |
+| [`10-gioco-quiz.csv`](10-gioco-quiz.csv) | Quiz: partita, scelte prima del via, errori di mossa | 2001 |
 | [`10-gioco-ramino.csv`](10-gioco-ramino.csv) | Ramino: partita, scelte prima del via, errori di mossa | 53 |
 | [`10-gioco-rubamazzo.csv`](10-gioco-rubamazzo.csv) | Rubamazzo: partita, scelte prima del via, errori di mossa | 50 |
 | [`10-gioco-scacchi.csv`](10-gioco-scacchi.csv) | Scacchi: partita, scelte prima del via, errori di mossa | 67 |
@@ -178,4 +178,4 @@ applicati restano al loro posto.
 | [`51-app-tv-samsung.csv`](51-app-tv-samsung.csv) | App per la TV Samsung | 5 |
 | [`90-errori-del-tavolo.csv`](90-errori-del-tavolo.csv) | Errori del tavolo e nomi dei computer | 92 |
 | [`95-altro.csv`](95-altro.csv) | Altro | 1 |
-| [`tutti.csv`](tutti.csv) | Tutto insieme | 9214 |
+| [`tutti.csv`](tutti.csv) | Tutto insieme | 9210 |

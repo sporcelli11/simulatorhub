@@ -3474,3 +3474,10 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `desco.games/cucu?utm_source=instagram&utm_medium=annuncio&utm_campaign=cucu1`; i numeri in console, «Statistiche» (solo chi accetta i cookie). Corretta anche
   una prova di `conto.test.mjs` che dal 1° gennaio falliva perché una data del 2026 si scrive con l'anno. **Non provato**: telefoni veri. **Resta**: `/quiz` ha la stessa mancanza;
   la restrizione di Meta sul profilo di Sergio va tolta da lui. Nessuna promozione avviata.
+- Passo 185 (1/1/2027, **sul ramo `claude/project-thread-9pgjfp`, non pubblicato: aspetta il sì di Sergio**). **Il Quiz per argomenti**: Sergio ha scritto «Domande
+  quiz banali, andrebbero messe per categorie». La scelta c'era già, ma in fondo al tavolo, in una riga, e gli argomenti erano tutti di Natale. Ora il gioco si chiama «Quiz» (stesso id e
+  stesso indirizzo `/quiz`), chi ospita vede per prima cosa dieci argomenti e «Argomenti misti», e ogni domanda mostra il suo argomento. 330 domande nuove in italiano e in
+  inglese, 54 vecchie troppo facili a riposo. Ogni risposta nuova è stata riletta su Wikipedia in italiano (`docs/gaming-hub/quiz/fonti.md`); come si
+  aggiunge una domanda è in `docs/gaming-hub/quiz/argomenti.md`. Una partita già aperta con i vecchi argomenti continua (`prima` nelle opzioni). Prove: tutte le prove del progetto a
+  pezzi, inglese e giri nel browser, telefono piccolo, TV in Chromium 94. **Non provato**: telefoni e TV veri. **Per chi unisce**: con i rami `vnf0o2` (schermate) e `a03l9z` (Nomi, cose, città) vanno in
+  conflitto solo `docs/agenti/BACHECA.md` e `testi/LEGGIMI.md`, che si rigenerano (`npm run agenti:bacheca`, `npm run testi:estrai`).

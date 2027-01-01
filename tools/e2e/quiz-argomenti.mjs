@@ -22,6 +22,7 @@ try {
   for (let i = 0; i < 3; i++){ await a.locator('.posto-riga.libero [data-act="bot"][data-val="normale"]:visible').first().click(); await a.waitForTimeout(300); }
   const tv = await pagina({ viewport: { width: 1920, height: 1080 } });
   await tv.goto(`${srv.url}/#/tv/${new URL(a.url()).hash.match(/\/t\/([A-Z]{5})/)[1]}`);
+  await tv.addStyleTag({ content: '.voce-muta { display: none !important; }' });   // sulla TV vera lo toglie un tocco su OK
   if (ARG){ await a.locator(`.salotto [data-opt="categoria"][data-val='"${ARG}"']`).first().click(); await a.waitForTimeout(400); }
   await a.evaluate(() => scrollTo(0, 0)); await a.waitForTimeout(500);
   await a.screenshot({ path: `${OUT}${NOME}-2-tavolo.png` }); await a.screenshot({ path: `${OUT}${NOME}-2-tavolo-intero.png`, fullPage: true });
