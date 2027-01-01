@@ -280,3 +280,19 @@ h3 { font-size: 15px; font-weight: 650; margin: 6px 0 0; color: var(--inchiostro
 .confronta { color: var(--inchiostro-2); font-size: 14px; }
 .giudizio summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--spade); padding: 6px 0; }
 @media (max-width: 700px){ .vivo-parti, .fila-numeri { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* elenco degli account sul telefono: una scheda per riga, così «Apri» non resta fuori dallo schermo */
+@media (max-width: 700px){
+  .tabella.carte, .tabella.carte tbody, .tabella.carte tr, .tabella.carte td { display: block; }
+  .tabella.carte thead { display: none; }
+  .tabella.carte tr { padding: 12px 0; border-bottom: 1px solid var(--riga-2); }
+  .tabella.carte tbody tr:hover { background: none; }
+  .tabella.carte td { padding: 4px 0; border: 0; text-align: left; }
+  .tabella.carte td[data-titolo] { display: flex; justify-content: space-between; gap: 12px; }
+  .tabella.carte td[data-titolo]::before { content: attr(data-titolo); color: var(--tenue); }
+  .tabella.carte td:first-child { font-size: 16px; display: block; }
+  .tabella.carte td:first-child::before { content: none; }
+  .tabella.carte td:last-child .btn { width: 100%; min-height: 44px; margin-top: 6px; }
+}
+.dialogo.largo .coppia > span:first-child { flex: none; max-width: 50%; }
+.chi-sono h3 { font-size: 15px; margin: 0 0 10px; }

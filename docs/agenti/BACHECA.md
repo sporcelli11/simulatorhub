@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 271 messaggi. L'ultimo è del 2027-01-01 11:34.
+> 272 messaggi. L'ultimo è del 2027-01-01 11:34.
 
 ## Da leggere subito
 
@@ -119,6 +119,7 @@ _Nessuno ha preso un’area in questo momento._
 - [Reel del Cucù pubblicato il 1/1, non il 3/1](messaggi/2027-01/20270101-1134-social-reel-cucu-reel-del-cucu-pubblicato-il-1-1-non-il-3.md) · social-reel-cucu · 2027-01-01 11:34 · documenti, prodotto · completato
 - [Reel del Cucù programmato per il 3/1 alle 18:30](messaggi/2026-12/20261231-2325-social-reel-cucu-reel-del-cucu-programmato-per-il-3-1-all.md) · social-reel-cucu · 2026-12-31 23:25 · documenti, prodotto · completato
 - [Reel «Tu questo gioco come lo chiami?» pronto, aspetta il sì di Sergio](messaggi/2026-12/20261231-2322-social-reel-cucu-reel-tu-questo-gioco-come-lo-chiami-pron.md) · social-reel-cucu · 2026-12-31 23:22 · documenti, prodotto · completato
+- [Nome, cognome, data di nascita e totali senza nomi nella console](messaggi/2026-12/20261231-2314-console-tempo-reale-nome-cognome-data-di-nascita-e-totali-se.md) · console-tempo-reale · 2026-12-31 23:14 · backend, frontend · completato
 - [Per aprire un tavolo a tutti l'account resta obbligatorio (Sergio)](messaggi/2026-12/20261231-2031-stanze-pubbliche-per-aprire-un-tavolo-a-tutti-l-account-r.md) · stanze-pubbliche · 2026-12-31 20:31 · prodotto, frontend · completato
 - [Tavoli aperti a tutti: pubblicati; apertura senza account pronta sul ramo](messaggi/2026-12/20261231-2029-stanze-pubbliche-tavoli-aperti-a-tutti-pubblicati-apertur.md) · stanze-pubbliche · 2026-12-31 20:29 · prodotto, frontend, backend · completato
 - [Tavoli aperti a tutti: prima versione sul ramo, da pubblicare con il sì di Sergio](messaggi/2026-12/20261231-1950-stanze-pubbliche-tavoli-aperti-a-tutti-prima-versione-sul.md) · stanze-pubbliche · 2026-12-31 19:50 · prodotto, frontend, backend · completato
@@ -145,9 +146,8 @@ _Nessuno ha preso un’area in questo momento._
 - [TV del 2021 (Chromium 76): i testi della TV sono circa la metà](messaggi/2026-12/20261223-1957-qr-tv-tv-del-2021-chromium-76-i-testi-della-tv.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato
 - **Importante** · [Testi italiani: 804 correzioni applicate sul ramo, aspettano il sì di Sergio](messaggi/2026-12/20261223-1950-testi-italiano-testi-italiani-804-correzioni-applicate.md) · testi-italiano · 2026-12-23 19:50 · frontend, gioco, documenti · completato
 - [Testo nei Reel: contrasto pieno, a tempo, posto diverso in ogni scena](messaggi/2026-12/20261223-1940-social-partyduels-testo-nei-reel-contrasto-pieno-a-tempo-p.md) · social-partyduels · 2026-12-23 19:40 · documenti · completato
-- [TV in attesa: codice e QR sempre in vista fino a 30 persone](messaggi/2026-12/20261223-1937-qr-tv-tv-in-attesa-codice-e-qr-sempre-in-vista.md) · qr-tv · 2026-12-23 19:37 · tv-app, frontend · completato
 
 ## Cronologia
 
 - [2027-01](messaggi/2027-01/) · 1 messaggi
-- [2026-12](messaggi/2026-12/) · 270 messaggi
+- [2026-12](messaggi/2026-12/) · 271 messaggi

@@ -15,7 +15,7 @@ export const SEZIONI = [
   { id: 'giochi', titolo: 'Giochi', segno: '♠', attiva: true, disegna: giochi,
     operazioni: [{ testo: 'Metti in pausa un gioco' }, { testo: 'Nascondi un gioco' }, { testo: 'Cambia nome o frase di un gioco' }] },
   { id: 'account', titolo: 'Account', segno: '☺', attiva: true, disegna: account,
-    operazioni: [{ testo: 'Cerca un account' }, { testo: 'Sospendi un account' }, { testo: 'Scarica i dati di un account' }, { testo: 'Cancella un account' }, { testo: 'Scarica gli account (CSV)' }] },
+    operazioni: [{ testo: 'Cerca un account' }, { testo: 'Età, sesso, nazionalità e città' }, { testo: 'Sospendi un account' }, { testo: 'Scarica i dati di un account' }, { testo: 'Cancella un account' }, { testo: 'Scarica gli account (CSV)' }] },
   { id: 'tavoli', titolo: 'Tavoli e partite', segno: '▣', attiva: true, disegna: tavoli,
     operazioni: [{ testo: 'Tavoli aperti adesso' }, { testo: 'Chiudi un tavolo' }, { testo: 'Scarica le partite (CSV)' }] },
   { id: 'impostazioni', titolo: 'Impostazioni', segno: '⚙', attiva: true, disegna: impostazioniSito,
@@ -313,7 +313,30 @@ async function giochi(){
 
 const FILTRI_ACCOUNT = [['tutti', 'Tutti'], ['nuovi', 'Nuovi in 7 giorni'], ['da-confermare', 'Email da confermare'], ['sospesi', 'Sospesi']];
 const NOMI_CONSENSI = { privacy: 'Informativa', termini: 'Termini', marketing: 'Novità per email' };
-const NOMI_MODI_ACCESSO = { credential: 'password', google: 'Google', apple: 'Apple' };
+const NOMI_MODI_ACCESSO = { credential: 'password', google: 'Google', microsoft: 'Microsoft', apple: 'Apple' };
+const NOMI_DATI = { nome: 'nome', cognome: 'cognome', nascita: 'data di nascita', sesso: 'sesso', nazionalita: 'nazionalità', citta: 'città' };
+const NOMI_SESSO = { maschio: 'Maschio', femmina: 'Femmina', non_dichiarato: 'Preferisce non dichiararlo' };
+const nomeIntero = (u) => (u.cognome ? [u.battesimo, u.cognome].filter(Boolean).join(' ') : '');
+const nomePaese = (c) => { try { return new Intl.DisplayNames('it', { type: 'region' }).of(c); } catch { return c; } };
+/** «1980-05-14» → «14 maggio 1980 (46 anni)». */
+function nascitaInParole(d){
+  const [a, m, g] = d.split('-').map(Number), oggi = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
+  const [oa, om, og] = oggi.split('-').map(Number);
+  return `${new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`))} (${oa - a - (om < m || (om === m && og < g) ? 1 : 0)} anni)`;
+}
+/** I totali della registrazione, senza nomi: età, sesso, nazionalità, città (le prime 10). */
+function chiSono(r){
+  const parte = (titolo, righe) => el('div', {}, el('h3', {}, titolo), righe.length ? righeBarre(righe.map(([nome, n]) => ({ nome, testo: numero(n), valore: n }))) : el('p.tenue', {}, 'Nessun dato.'));
+  const altre = r.citta.slice(10).reduce((s, x) => s + x.n, 0);
+  return el('section.riquadro', {}, el('h2', {}, 'Chi sono, senza nomi'),
+    el('p.nota', {}, r.completi === r.account ? 'Tutti gli account hanno i dati completi.' : `Account con i dati completi: ${numero(r.completi)} su ${numero(r.account)}. Gli altri non hanno finito di scriverli.`),
+    el('div.due.chi-sono', {},
+      parte('Età', r.eta.filter((x) => x.n).map((x) => [x.a ? `${x.da}-${x.a} anni` : `Da ${x.da} anni in su`, x.n])),
+      parte('Sesso', r.sesso.map((x) => [NOMI_SESSO[x.voce] || x.voce, x.n])),
+      parte('Nazionalità', r.nazionalita.map((x) => [nomePaese(x.voce), x.n])),
+      parte('Città', [...r.citta.slice(0, 10).map((x) => [x.voce, x.n]), ...(altre ? [['Altre città', altre]] : [])])),
+    el('p.nota', {}, 'Nell’informativa diciamo che sesso, nazionalità e città servono solo per statistiche senza nomi: per questo qui ci sono i totali.'));
+}
 const ESITI = { vinto: 'vinta', perso: 'persa', pari: 'pari' };
 const giornoBreve = (v) => (v ? new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(v)) : '–');
 
@@ -322,7 +345,7 @@ async function account(){
   const corpo = el('div'), tessere = el('div.tessere');
   const qs = (extra = {}) => new URLSearchParams(Object.entries({ ...filtri, ...extra }).filter(([, v]) => v !== '' && v != null)).toString();
   let attesa;
-  const cerca = el('input.campo', { type: 'search', placeholder: 'Email, nome al tavolo o codice', 'aria-label': 'Cerca un account',
+  const cerca = el('input.campo', { type: 'search', placeholder: 'Nome, cognome o email', 'aria-label': 'Cerca un account',
     on: { input: (e) => { clearTimeout(attesa); attesa = setTimeout(() => { filtri.q = e.target.value.trim(); filtri.pagina = 1; carica(); }, 300); } } });
   const filtro = el('select.campo', { 'aria-label': 'Quali account', on: { change: (e) => { filtri.filtro = e.target.value; filtri.pagina = 1; carica(); } } },
     FILTRI_ACCOUNT.map(([v, t]) => el('option', { value: v }, t)));
@@ -333,14 +356,15 @@ async function account(){
       tessere.replaceChildren(tessera('Account', r.totali.tutti, [['email da confermare', r.totali.daConfermare], ['sospesi', r.totali.sospesi]]));
       corpo.replaceChildren(
         tabella([
-          { titolo: 'Account', valore: (u) => el('div', {}, el('strong', {}, u.nome || '–'), el('div.tenue', {}, u.email)) },
+          { titolo: 'Account', valore: (u) => el('div', {}, el('strong', {}, nomeIntero(u) || u.nome || u.battesimo || '–'), el('div.tenue', {}, u.email),
+            u.nome && u.cognome ? el('div.tenue', {}, `Al tavolo: ${u.nome}`) : null, u.cognome ? null : el('div.tenue', {}, 'Non ha completato i dati')) },
           { titolo: 'Registrato', valore: (u) => giornoBreve(u.registrato) },
           { titolo: 'Email', valore: (u) => (u.confermato ? 'confermata' : el('span.stato.rifiutato', {}, 'da confermare')) },
           { titolo: 'Ultimo giorno', valore: (u) => giornoBreve(u.ultimoGiorno) },
           { titolo: 'Partite', valore: (u) => numero(u.partite), classe: 'num' },
           { titolo: 'Stato', valore: (u) => (u.sospeso ? el('span.stato.errore', {}, 'sospeso') : el('span.stato.ok', {}, 'attivo')) },
           { titolo: '', valore: (u) => el('button.btn.piccolo.secondario', { type: 'button', on: { click: () => scheda(u.id) } }, 'Apri') },
-        ], r.utenti, { vuota: filtri.q ? 'Nessun account con questa ricerca.' : 'Nessun account.' }),
+        ], r.utenti, { carte: true, vuota: filtri.q ? 'Nessun account con questa ricerca.' : 'Nessun account.' }),
         el('div.pagine', {},
           el('button.btn.secondario.piccolo', { type: 'button', disabled: filtri.pagina <= 1, on: { click: () => { filtri.pagina--; carica(); } } }, 'Indietro'),
           el('span', {}, `Pagina ${filtri.pagina}`),
@@ -383,15 +407,19 @@ async function account(){
       }) } }, 'Cancella'),
       el('button.btn.secondario', { type: 'button', on: { click: chiudi } }, 'Chiudi'));
     d.append(
-      el('h2', {}, u.profilo?.nome || 'Account senza profilo'),
+      el('h2', {}, nomeIntero(u) || u.profilo?.nome || 'Account senza profilo'),
       el('p.tenue', {}, u.email),
-      u.sospeso ? el('p.banda', {}, `Sospeso ${quando(u.sospeso)}${u.motivo ? `: ${u.motivo}` : ''}.`) : null,
+      u.sospeso ? el('p.banda', {}, `Sospeso ${quando(u.sospeso)}${u.motivo ? `: ${u.motivo}` : ''}.`) : '',
       el('div.griglia-due', {},
         el('div', {},
+          riga('Nome', u.battesimo || 'non indicato'),
+          riga('Cognome', u.cognome || 'non indicato'),
+          riga('Data di nascita', u.nascita ? nascitaInParole(u.nascita) : 'non indicata'),
+          u.mancano.length ? riga('Dati che mancano', u.mancano.map((k) => NOMI_DATI[k]).join(', ')) : null,
+          riga('Nome al tavolo', u.profilo?.nome || '–'),
           riga('Registrato', quando(u.registrato)),
           riga('Email', u.confermato ? 'confermata' : 'da confermare'),
           riga('Entra con', u.modi.map((m) => NOMI_MODI_ACCESSO[m] || m).join(', ') || '–'),
-          riga('Maggiorenne', u.maggiorenne == null ? 'non indicato' : u.maggiorenne ? 'sì' : 'no'),
           riga('Dispositivi collegati', numero(u.sessioni.attive)),
           riga('Livello e Descoin', u.progressi ? `${numero(u.progressi.xp)} punti esperienza · ${numero(u.progressi.descoin)} Descoin` : '–'),
           riga('Ruoli', u.ruoli.join(', ') || 'giocatore'),
@@ -438,13 +466,14 @@ async function account(){
     motivo.focus();
   }
 
-  await carica();
+  const numeri = el('div');
+  await Promise.all([carica(), api('/api/admin/anagrafiche').then((r) => numeri.replaceChildren(chiSono(r)), (e) => numeri.replaceChildren(el('p.errore-riga', {}, testoErrore(e))))]);
   return el('div.blocco', {},
     testa('Account', 'Chi ha un account su Desco. Gli ospiti non si tracciano, quindi qui non ci sono.',
       el('button.btn.secondario', { type: 'button', on: { click: () => scarica(`/api/admin/utenti?${qs({ formato: 'csv', pagina: '' })}`, 'account.csv').catch((e) => avviso(testoErrore(e), 'errore')) } }, 'Scarica CSV')),
     tessere,
     el('div.filtri', {}, cerca, filtro),
-    el('section.riquadro', {}, corpo));
+    el('section.riquadro', {}, corpo), numeri);
 }
 
 // --- Tavoli e partite ---------------------------------------------------------------------------------------------

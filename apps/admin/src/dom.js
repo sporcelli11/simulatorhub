@@ -77,11 +77,12 @@ export function conferma({ titolo, testo, azione, scrivi = null, pericolo = true
 }
 
 /** Tabella da colonne [{ titolo, valore: (riga) => testo|Node, classe }] */
-export function tabella(colonne, righe, { vuota = 'Niente da mostrare.' } = {}){
+export function tabella(colonne, righe, { vuota = 'Niente da mostrare.', carte = false } = {}){
   if (!righe.length) return el('p.vuoto', {}, vuota);
-  return el('div.tabella-scorre', {}, el('table.tabella', {},
+  // «carte»: sul telefono ogni riga diventa una scheda, con il titolo della colonna accanto al valore (admin.css)
+  return el('div.tabella-scorre', {}, el(`table.tabella${carte ? '.carte' : ''}`, {},
     el('thead', {}, el('tr', {}, colonne.map((c) => el('th', { scope: 'col', class: c.classe }, c.titolo)))),
-    el('tbody', {}, righe.map((r) => el('tr', {}, colonne.map((c) => el('td', { class: c.classe }, c.valore(r))))))));
+    el('tbody', {}, righe.map((r) => el('tr', {}, colonne.map((c) => el('td', { class: c.classe, 'data-titolo': carte && c.titolo ? c.titolo : null }, c.valore(r))))))));
 }
 
 /** La testa di una sezione: titolo, una riga sotto, azioni a destra. */

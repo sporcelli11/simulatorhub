@@ -3473,6 +3473,12 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   fa la domanda» (`film/quiz-in-tv.html`) mostra solo il Quiz delle feste. **Aperto, prima di pagare**: la pagina `/quiz` non ha un collegamento a contatti e
   privacy e in «Altri giochi» mostra dadi, carte e un fiasco di vino; sono modifiche al sito, serve il sì di Sergio. Dal 7/1 la tovaglia di Natale non c'è più: V3
   va rifatto. App non toccata, prove non rilanciate. Mai visto su un telefono vero.
-- Passo 180 (31/12, **pubblicato il 1/1 alle 11:33 su richiesta di Sergio**). Reel «Tu questo gioco come lo chiami?» sul meccanismo di un Reel mandato da Sergio
+- Passo 180 (31/12, **pubblicato con il sì di Sergio delle 23:19**). **Le anagrafiche nella console**:
+  Sergio vedeva solo l'email. I dati della registrazione si salvavano già, la console li nascondeva per scelta (fase 4). Ora l'elenco
+  mostra nome e cognome (e si cerca per nome), sul telefono ogni account è una scheda con «Apri» dentro lo schermo; la scheda ha
+  nome, cognome, data di nascita e che cosa manca; «Chi sono, senza nomi» dà i totali per età, sesso, nazionalità e città. Sesso, nazionalità e
+  città accanto al nome no: l'informativa promette solo statistiche senza nomi (`docs/backoffice/05-utenti.md`). Corretto: nella scheda
+  si leggeva «null». Nessun dato nuovo raccolto, nessuna migrazione. Prove: `npm test`, database 74 su 74, `admin-console` nel browser.
+- Passo 181 (31/12, **pubblicato il 1/1 alle 11:33 su richiesta di Sergio**). Reel «Tu questo gioco come lo chiami?» sul meccanismo di un Reel mandato da Sergio
   (`docs/campagna/partyduels/09-come-lo-chiami.md`). Nuovi: `film/come-lo-chiami.html`, `copioni/cucu-nomi.mjs`; in `cartone.js` `parole()` accetta `capo: true`
   per decidere a mano dove va a capo la card. App non toccata, `npm test` non rilanciato. Prima di promuoverlo: in `/cucu` togliere i giochi che ricordano l'azzardo da «Altri giochi» e aggiungere contatti e privacy (serve il sì di Sergio).
