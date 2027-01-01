@@ -1,4 +1,4 @@
-// Quiz delle feste · la scoperta in tre colpi: quanto dura ogni passo. Lo leggono le regole (rules.js, `pausa`: il tavolo
+// Quiz · la scoperta in tre colpi: quanto dura ogni passo. Lo leggono le regole (rules.js, `pausa`: il tavolo
 // conta i secondi per la domanda dopo da quando la scoperta è finita) e l'interfaccia (ui.js, `frames`): un posto solo,
 // così la TV e il tavolo dicono lo stesso tempo.
 //   chiusa   «Tutti hanno risposto»: tutto resta fermo

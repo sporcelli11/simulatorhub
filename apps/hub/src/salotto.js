@@ -14,6 +14,7 @@ import { ICON } from './icons.js';
 import { passoDelGioco, passoDopo, secondi } from './foglio-voce.js';
 import { regoleRitoccate, rigaRegolamento, scelteBase, TEMPO_NOMI } from './regole.js';
 import { cartaGioco } from './menu.js';
+import { segnoArgomento } from '../../../games/quiz/segni.js';
 import { locandina, personaggio } from './locandine.js';
 import { dato, persona, segnoPersona, stato, soloVoce, ritmoTavolo, coloreMembro, dentroPedina, sezioneHTML } from './dati.js';
 export { sezioneHTML };
@@ -203,6 +204,13 @@ function centroCoppie(st, coppie, scambio){
   return `<div class="ovale-coppie"><span class="coppia-etichetta" aria-hidden="true">Noi</span>${bt}<span class="coppia-etichetta" aria-hidden="true">Loro</span>${soloVoce(`Noi: ${nomi(noi)}. Loro: ${nomi(loro)}.`)}</div>`;
 }
 
+/** La scelta che conta di più in un gioco (regole, `vetrina`: l'argomento del Quiz), tutta in vista e per prima: un
+ *  pulsante per valore, con il disegno e il nome. Prima era una riga fra le regole, un valore alla volta, e non si vedeva
+ *  (Sergio, 1/1/2027: «andrebbero messe per categorie»). Solo per il capotavola; gli altri leggono la riga nelle regole. */
+function argomentiHTML(b){
+  return sezioneHTML('vetrina', esc(b.label), `<div class="scelte-rapide argomenti" role="radiogroup" aria-labelledby="sz-vetrina">${b.vetrina.map((x, i) => `<button type="button" class="argomento${i ? '' : ' argomento-largo'}" role="radio" aria-checked="${x.scelta}" data-k="arg-${esc(x.v)}" data-opt="${esc(b.k)}" data-val="${esc(JSON.stringify(x.v))}">${segnoArgomento(x.v)}<span class="argomento-nome">${esc(x.nome)}</span></button>`).join('')}</div>`, { classe: 'sezione-argomenti' });
+}
+
 /** Il tetto di parole del tavolo sul telefono (09 §2.5). */
 export const TETTO_TAVOLO = 20;
 const contaParole = (testo) => String(testo).split(/\s+/).filter((t) => /\p{L}/u.test(t)).length;
@@ -305,11 +313,12 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro: controChie
     ? `<button type="button" class="voce-regola" data-k="sr-passo" data-act="voce-passo" data-val="${passoDopo(passo, st.table.passo)}" aria-label="Un numero ogni ${secondi(st.table.passo)}. Tocca per cambiare"><span class="voce-etichetta">Un numero ogni</span><span class="voce-valore">${secondi(st.table.passo)}</span><span class="voce-segno" aria-hidden="true">${ICON.cambia}</span></button>
       <button type="button" class="voce-regola" data-k="sr-voce" data-act="foglio-voce" aria-haspopup="dialog"><span class="voce-etichetta">Voce e ritmo</span><span class="voce-valore">${st.table.audio?.voce === false ? 'Voce spenta' : 'Voce accesa'}</span><span class="voce-segno" aria-hidden="true">${ICON.suono}</span></button>`
     : `<p class="voce-regola ferma" data-k="sr-passo"><span class="voce-etichetta">Un numero ogni</span><span class="voce-valore">${secondi(st.table.passo)}</span></p>`;
-  const righeRegole = `${rigaModo}${base.map(voce).join('')}${righePasso}${rt ? `<p class="voce-regola ferma"><span class="voce-etichetta">Ritmo</span><span class="voce-valore">Calmo</span></p>` : ''}${st.table.tempo && GAMES[st.table.game]?.bot ? `<p class="voce-regola ferma"><span class="voce-etichetta">Tempo per mossa</span><span class="voce-valore">${TEMPO_NOMI[st.table.tempo] || ''}</span></p>` : ''}`;
+  const righeRegole = `${rigaModo}${base.filter((b) => !(capo && b.vetrina)).map(voce).join('')}${righePasso}${rt ? `<p class="voce-regola ferma"><span class="voce-etichetta">Ritmo</span><span class="voce-valore">Calmo</span></p>` : ''}${st.table.tempo && GAMES[st.table.game]?.bot ? `<p class="voce-regola ferma"><span class="voce-etichetta">Tempo per mossa</span><span class="voce-valore">${TEMPO_NOMI[st.table.tempo] || ''}</span></p>` : ''}`;
   const legaBt = capo && (tondoLega || st.table.lega) ? `<button type="button" class="voce-regola" data-act="lega-tavolo"><span class="voce-etichetta">Lega</span><span class="voce-valore">${st.table.lega ? 'Sì' : 'Nessuna'}</span><span class="voce-segno" aria-hidden="true">${ICON.coppa}</span></button>` : '';
   const regole = !g ? '' : sezioneHTML('regole', 'Regole',
     `${righeRegole ? `<div class="scelte-rapide voci-regole" role="group" aria-label="La partita">${righeRegole}</div>` : ''}${lega}${legaBt}`,
     { nota: cambiate ? 'cambiate' : '', azione: `<button class="btn testo sezione-azione" type="button" data-act="${capo ? 'regole-tavolo' : 'regole'}" aria-label="Tutte le regole">Tutte</button>` });
+  const vetrina = capo ? base.filter((b) => b.vetrina).map(argomentiHTML).join('') : '';
   const giocatori = (nota, dopo = '') => sezioneHTML('giocatori', 'Giocatori', `${elenco}${dopo}`, { nota, classe: 'sezione-tavolo' });
   if (!capo){
     const frase = !g ? `${esc(nomeCapo)} sceglie il gioco` : ok ? `${esc(nomeCapo)} dà il via alla partita.` : `${esc(nomeCapo)} prepara il tavolo`;
@@ -340,7 +349,7 @@ export function lobbyHTML(r, st, g, { bars = '', modo = null, contro: controChie
     <button class="bt" type="button" data-act="cambia-gioco">${ICON.cambia}<span>Scegli il gioco</span></button>${proposte}`);
   // in alto a destra della sezione «Giocatori» quanti mancano; mentre scambia le coppie, l'unica cosa da fare
   const nota = scambia ? `<span id="via-perche"><span class="nota-scambia">${scambia.primo ? 'Tocca l’altro posto' : 'Tocca due posti'}</span></span>` : manca ? `<span id="via-perche">${manca}</span>` : '';
-  const corpo = (proposte) => `${testa(r, g, true, { codice })}
+  const corpo = (proposte) => `${testa(r, g, true, { codice })}${vetrina}
     <div class="colonna-tavolo">${giocatori(nota, proposte)}${contro === 'computer' ? '' : invito}</div>
     ${regole}
     ${contro === 'computer' ? '' : chiEntraHTML(st)}

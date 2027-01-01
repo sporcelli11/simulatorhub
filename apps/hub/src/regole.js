@@ -120,9 +120,17 @@ export function scelteBase(rules, options, { seats = null } = {}){
   options = { ...predefinite(rules), ...(options || {}) };
   return Object.entries(rules?.options || {}).filter(([, o]) => !o.advanced && seatsOk(o, seats) && optsOk(o, options) && o.values.length > 1).map(([k, o]) => {
     const i = Math.max(0, o.values.findIndex((v) => same(v, options[k])));
-    return { k, label: optLabel(o, k), nome: optName(o, o.values[i]), prossimo: o.values[(i + 1) % o.values.length] };
+    return { k, label: optLabel(o, k), nome: optName(o, o.values[i]), prossimo: o.values[(i + 1) % o.values.length], ...(o.vetrina ? { vetrina: o.values.map((v) => ({ v, nome: optName(o, v), scelta: same(v, o.values[i]) })) } : {}) };
   });
 }
+
+/** La scelta in vetrina quando non è quella di partenza («Storia» nel Quiz), da scrivere accanto al gioco; '' altrimenti. */
+export function nomeVetrina(rules, options){
+  const x = Object.entries(rules?.options || {}).find(([, o]) => o.vetrina);
+  return x && options?.[x[0]] !== undefined && !same(options[x[0]], x[1].default) && x[1].values.some((v) => same(v, options[x[0]])) ? optName(x[1], options[x[0]]) : '';
+}
+/** Il nome da scrivere accanto al gioco prima del via e nell'intro: il regolamento («Il Morto») o la scelta in vetrina. */
+export const modoScelto = (rules, options) => nomeRegolamento(rules, options) || nomeVetrina(rules, options);
 
 /**
  * Le scelte delle regole come pulsanti (04 §3.10): in alto le base, sotto «Altre regole» (advanced), il predefinito

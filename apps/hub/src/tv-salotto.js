@@ -9,7 +9,7 @@ import { gameInfo } from '../../../games/catalog.js';
 import { GAMES } from '../../../games/index.js';
 import { seatsAllowed } from '../../../packages/engine/src/match.js';
 import { esc } from './cards.js';
-import { nomeRegolamento } from './regole.js';
+import { modoScelto } from './regole.js';
 import { ICON, LOGO } from './icons.js';
 import { isReceiver, joinUrl } from './cast.js';
 import { hostSito } from './indirizzo.js';
@@ -115,7 +115,7 @@ export function tvSalottoHTML(r, st, { bars = '' } = {}){
   const folla = !coppie && ms.length + arrivi + (rt ? 1 : 0) + (st.table.lega ? 1 : 0) > FOLLA;
   // quante colonne: poche persone, righe più grandi
   const colonne = ms.length + arrivi <= 9 ? 3 : ms.length + arrivi <= 16 ? 4 : 5;
-  const modo = g ? nomeRegolamento(GAMES[st.table.game]?.rules, st.table.options) : '';
+  const modo = g ? modoScelto(rules, st.table.options) : '';
   const fascia = g ? `<div class="tv-gioco-fascia" data-famiglia="${g.categoria === 'natale' ? 'natale' : g.famiglia}"><span aria-hidden="true">${emblemaHTML(g)}</span>
       <div><h2>${g.name}${modo ? ` <small>${esc(modo)}</small>` : ''}</h2>${datiHTML([giocatori(g), durata(g)], { classe: 'tv-gioco-dati', tag: 'p' })}</div></div>` : '';
   // senza gioco: chi lo sceglie (il capotavola; se non c'è ancora nessuno, il primo che entra)

@@ -154,7 +154,7 @@ export const CATALOG = Object.freeze([
     tagline: 'È la corsa siciliana dei quattro cavalli. Ognuno sceglie un cavallo e poi si scoprono le carte: il cavallo del seme uscito avanza di una stazione.',
     giocatori: 'da 2 a 20', durata: [2, 5], difficolta: 'facile', mazzo: 'napoletano',
     computer: { posti: 4, scelte: [2, 3, 4, 5, 6, 7, 8] }, emblema: ['C9', 'B9'] },
-  { id: 'quiz', name: 'Quiz delle feste', categoria: 'natale', famiglia: 'tutti', ordine: 6, stato: 'gioca', seme: 'C',
+  { id: 'quiz', name: 'Quiz', categoria: 'natale', famiglia: 'tutti', ordine: 6, stato: 'gioca', seme: 'C',
     breve: 'La domanda è sulla TV e si risponde dal telefono.',
     tagline: 'La domanda compare sulla TV e si risponde dal telefono. Chi dà per primo la risposta giusta prende più punti.',
     giocatori: 'da 2 a 30', durata: [10, 20], difficolta: 'facile', mazzo: 'domande',

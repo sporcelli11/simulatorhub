@@ -3489,3 +3489,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   fuori: ora ne copre meno di metà e i pulsanti si vedono sempre. Strumento nuovo: `node tools/qa/telefono.mjs --giochi <id>` (dopo la build) porta ogni gioco nelle
   situazioni più piene su sei schermi e dice che cosa esce, che cosa scorre e che cosa non si tocca. Burraco: da 12 a 90 schermate a posto su 96 (nelle altre 6 un nome lungo finisce con i puntini); la mano si vede intera da 620 px di altezza in su.
   Prove: `npm test` 2.370 senza rosse, `burraco-telefono.mjs` con l'attacco all'ultimo gioco, due partite intere a dita (`hub-gesti-giochi.mjs burraco`, 30 attacchi). **Non provato**: telefoni veri. **Resta**: gli altri giochi.
+- Passo 185 (1/1/2027, **pubblicato con il sì di Sergio delle 21:21**). **Il Quiz per argomenti**: Sergio ha scritto «Domande
+  quiz banali, andrebbero messe per categorie». La scelta c'era già, ma in fondo al tavolo, in una riga, e gli argomenti erano tutti di Natale. Ora il gioco si chiama «Quiz» (stesso id e
+  stesso indirizzo `/quiz`), chi ospita vede per prima cosa dieci argomenti e «Argomenti misti», e ogni domanda mostra il suo argomento. 330 domande nuove in italiano e in
+  inglese, 54 vecchie troppo facili a riposo. Ogni risposta nuova è stata riletta su Wikipedia in italiano (`docs/gaming-hub/quiz/fonti.md`); come si
+  aggiunge una domanda è in `docs/gaming-hub/quiz/argomenti.md`. Una partita già aperta con i vecchi argomenti continua (`prima` nelle opzioni). Prove: tutte le prove del progetto a
+  pezzi, inglese e giri nel browser, telefono piccolo, TV in Chromium 94. **Non provato**: telefoni e TV veri.

@@ -476,3 +476,19 @@ test('tavoli grandi: con otto persone il capotavola può ancora invitare o seder
   assert.equal(conta(con('cucu', 20), /data-act="bot"/g), 0, 'il tavolo è pieno');
   assert.equal(conta(con('briscola', 4), /data-act="bot"/g), 0);
 });
+
+test('tavolo del Quiz: gli argomenti sono tutti in vista per primi, uno scelto; chi non è capotavola legge la riga', async () => {
+  const st = { table: { code: 'ABCDE', game: 'quiz', phase: 'salotto', options: { categoria: 'sport' }, tv: 0, members: [{ id: 'a', name: 'Anna', capo: true, on: true }, { id: 'b', name: 'Bruno', on: true }] }, me: { id: 'a', capo: true } };
+  const r = { code: 'ABCDE' };
+  const html = lobbyHTML(r, st, gameInfo('quiz'));
+  const valori = [...html.matchAll(/data-opt="categoria" data-val="&quot;([a-z]+)&quot;"/g)].map((x) => x[1]);
+  assert.deepEqual(valori, GAMES.quiz.rules.options.categoria.values);
+  assert.equal((html.match(/class="argomento[^>]*aria-checked="true"[^>]*data-k="arg-sport"/g) || []).length, 1);
+  assert.equal((html.match(/aria-checked="true"[^>]*data-opt="categoria"/g) || []).length, 1);
+  assert.ok(html.indexOf('sz-vetrina') < html.indexOf('sz-giocatori'));
+  assert.ok(!html.includes('data-k="sr-categoria"'), 'non è anche una riga fra le regole');
+  const ospite = lobbyHTML(r, { ...st, me: { id: 'b', capo: false } }, gameInfo('quiz'));
+  assert.ok(!ospite.includes('data-opt="categoria"'));
+  assert.match(ospite, /sr-categoria"><span class="voce-etichetta">Argomento<\/span><span class="voce-valore">Sport</);
+  assert.ok(!lobbyHTML(r, { ...st, table: { ...st.table, game: 'briscola', options: {} } }, gameInfo('briscola')).includes('sz-vetrina'));
+});

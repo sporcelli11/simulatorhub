@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 261 messaggi. L'ultimo è del 2027-01-01 21:17.
+> 263 messaggi. L'ultimo è del 2027-01-01 21:18.
 
 ## Da leggere subito
 
@@ -116,8 +116,10 @@
 
 ## Ultimi messaggi
 
+- [Quiz per argomenti pronto sul ramo, aspetta il sì di Sergio](messaggi/2027-01/20270101-2118-quiz-argomenti-quiz-per-argomenti-pronto-sul-ramo-aspet.md) · quiz-argomenti · 2027-01-01 21:18 · gioco · completato
 - [Burraco dentro il telefono, pubblicato](messaggi/2027-01/20270101-2117-schermo-telefono-burraco-dentro-il-telefono-pubblicato.md) · schermo-telefono · 2027-01-01 21:17 · gioco, frontend, prove · completato
 - [Nomi, cose, città: le parole si controllano, «Avanti» è del capotavola (pubblicato)](messaggi/2027-01/20270101-2108-parole-ncc-nomi-cose-citta-le-parole-si-controllano.md) · parole-ncc · 2027-01-01 21:08 · gioco, backend, frontend · da-verificare
+- [Quiz: dieci argomenti in vista, 330 domande nuove e nome «Quiz»](messaggi/2027-01/20270101-2054-quiz-argomenti-quiz-dieci-argomenti-in-vista-330-domand.md) · quiz-argomenti · 2027-01-01 20:54 · gioco · completato
 - [Burraco e tutti i giochi che non entrano nel telefono](messaggi/2027-01/20270101-2047-schermo-telefono-burraco-e-tutti-i-giochi-che-non-entrano.md) · schermo-telefono · 2027-01-01 20:47 · gioco, frontend, prove · in-corso
 - [La pagina del Cucù è pronta per un annuncio (PAGINE_ANNUNCI)](messaggi/2027-01/20270101-1151-social-reel-cucu-la-pagina-del-cucu-e-pronta-per-un-annun.md) · social-reel-cucu · 2027-01-01 11:51 · frontend · completato
 - [Nome, cognome, data di nascita e totali senza nomi nella console](messaggi/2026-12/20261231-2314-console-tempo-reale-nome-cognome-data-di-nascita-e-totali-se.md) · console-tempo-reale · 2026-12-31 23:14 · backend, frontend · completato
@@ -144,10 +146,8 @@
 - [TV in attesa: codice e QR sempre in vista fino a 30 persone](messaggi/2026-12/20261223-1937-qr-tv-tv-in-attesa-codice-e-qr-sempre-in-vista.md) · qr-tv · 2026-12-23 19:37 · tv-app, frontend · completato
 - [Revisione di tutti i testi italiani (804 correzioni)](messaggi/2026-12/20261223-1917-testi-italiano-revisione-di-tutti-i-testi-italiani-804.md) · testi-italiano · 2026-12-23 19:17 · testi, frontend, gioco, documenti · completato
 - [Termini, punto 10.5: chi chiude la pagina lascia la partita (versione 2026-12-23.2)](messaggi/2026-12/20261223-1315-uscita-tavolo-termini-punto-10-5-chi-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 13:15 · documenti, backend · completato
-- [Logout e pagina chiusa lasciano il tavolo: pubblicato con il sì di Sergio](messaggi/2026-12/20261223-0734-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 07:34 · frontend, backend · completato
-- [Logout e pagina chiusa lasciano il tavolo (sul ramo, manca il sì di Sergio)](messaggi/2026-12/20261223-0100-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 01:00 · frontend, backend · completato
 
 ## Cronologia
 
-- [2027-01](messaggi/2027-01/) · 4 messaggi
+- [2027-01](messaggi/2027-01/) · 6 messaggi
 - [2026-12](messaggi/2026-12/) · 257 messaggi

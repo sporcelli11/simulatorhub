@@ -27,7 +27,7 @@
 //   pausa(stato)           (facoltativo) per quanti ms telefoni e TV mostrano ancora l'ultima mossa (i fotogrammi
 //                          dell'interfaccia, ui.frames): il computer aspetta che finisca, più mezzo secondo (table.js)
 //   pensa(stato)           (facoltativo) quanti ms il computer «pensa» prima di una mossa di gioco (table.js), dove
-//                          conta chi arriva prima (il Quiz delle feste con la velocità)
+//                          conta chi arriva prima (il Quiz con la velocità)
 import { createRng, isSeed, newSeed } from './rng.js';
 
 export class RuleError extends Error {
@@ -76,7 +76,9 @@ export function resolveOptions(game, given = {}){
   const spec = game.options || {};
   const out = {};
   for (const [k, def] of Object.entries(spec)) out[k] = def.default;
-  for (const [k, v] of Object.entries(given)){
+  for (const [k, dato] of Object.entries(given)){
+    // `prima`: valori di una versione passata, che un tavolo rimasto aperto può avere ancora → quello di adesso
+    const v = typeof dato === 'string' && Object.hasOwn(spec[k]?.prima || {}, dato) ? spec[k].prima[dato] : dato;
     if (!(k in spec)) throw new RuleError(`Questa scelta non è disponibile nel gioco: ${k}.`, 'variante');
     if (spec[k].values && !spec[k].values.some((x) => same(x, v))) throw new RuleError(`Valore non previsto per «${spec[k].label || k}».`, 'variante');
     out[k] = v;

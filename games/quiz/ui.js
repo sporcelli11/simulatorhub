@@ -1,4 +1,4 @@
-// Quiz delle feste · interfaccia. Non applica regole: disegna la vista e propone le mosse valide (st.legal).
+// Quiz · interfaccia. Non applica regole: disegna la vista e propone le mosse valide (st.legal).
 // table(): in testa il tempo, poi la domanda grande, le quattro risposte (sulla TV) e i posti. Tra la domanda e la
 //   scoperta non si sposta niente: ogni cosa ha il suo posto anche quando è vuota (il tempo diventa «Prossima domanda 5»,
 //   le pedine si posano sul bordo delle risposte, la classifica breve prende il posto della fila).
@@ -25,7 +25,8 @@ import { tempoTavolo } from '../../apps/hub/src/orologio-tavolo.js';
 import { CORTA, fattoreRitmo } from '../../apps/hub/src/coda.js';
 import { durata } from '../../apps/hub/src/motion.js';
 import { passiScoperta } from './scoperta.js';
-import { SPAREGGI } from './rules.js';
+import quiz, { SPAREGGI } from './rules.js';
+import { segnoArgomento } from './segni.js';
 
 export const LETTERE = Object.freeze(['A', 'B', 'C', 'D']);
 const puntiTesto = (n) => (n === 1 ? '1 punto' : `${n} punti`);
@@ -105,6 +106,11 @@ function insegna(st){
   } else if (sp) return { testo: 'Spareggio', grido: true };
   else if (v.tot > 1 && v.numero === v.tot) return { testo: 'Ultima domanda', grido: true };
   return { testo: `Domanda ${v.numero} di ${v.tot}`, grido: false };
+}
+/** L'argomento della domanda, con il suo disegno: resta in vista dalla domanda alla scoperta. */
+function argomentoHTML(v){
+  const nome = quiz.options.categoria.names[v.categoria];
+  return nome ? `<p class="qz-argomento" data-evita>${segnoArgomento(v.categoria)}<span>${esc(nome)}</span></p>` : '';
 }
 function insegnaHTML(st){
   const x = insegna(st), t = esc(x.testo);
@@ -245,7 +251,7 @@ export default {
   table(st){
     const v = st.view, chiusa = v.giusta != null;
     return `<div class="qz qz-${chiusa ? 'chiusa' : 'aperta'}${chiRisponde(v).length >= TANTI ? ' qz-tanti' : ''}${chiRisponde(v).length >= FOLLA ? ' qz-folla' : ''}${v.spareggio ? ' qz-spareggio' : ''}">
-      <div class="qz-testa">${insegnaHTML(st)}${tempoHTML(st)}</div>
+      <div class="qz-testa"><div class="qz-dove">${argomentoHTML(v)}${insegnaHTML(st)}</div>${tempoHTML(st)}</div>
       <p class="qz-testo" data-evita>${esc(v.domanda)}</p>
       ${risposteHTML(st)}
       ${chiusa ? classificaHTML(st) : postiHTML(st)}

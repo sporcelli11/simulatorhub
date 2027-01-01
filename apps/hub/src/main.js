@@ -101,7 +101,7 @@ import { titoloRotta } from './titoli.js';
 import { largo as schermoLargo, latoHTML, conLato, LARGO, FILTRI_LATO, segnaLargo } from './lato.js';
 import { pioggia } from './pioggia.js';
 import { installaGesti } from './gesti.js';
-import { scelteTavolo, conRegolamento, nomeRegolamento } from './regole.js';
+import { scelteTavolo, conRegolamento, modoScelto } from './regole.js';
 import { ICON } from './icons.js';
 import { lobbyHTML, nomeHTML, sieditiHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
@@ -274,7 +274,7 @@ function paint(key, html, moving = false){
   const avvio = () => scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown), voce: diScena });
   // la prima partita di un gioco di Natale sulla TV: prima il nome e chi si siede (intro.js), poi le scene d'inizio
   if (comincia && key === 'tv-gioco' && UI[shown.table.game]?.arena && apriIntro(shown, { nome: gameInfo(shown.table.game)?.name,
-    modo: nomeRegolamento(GAMES[shown.table.game]?.rules, shown.table.options), dopo: () => { if (app.querySelector('.tv-gioco')) avvio(); } })) return;
+    modo: modoScelto(GAMES[shown.table.game]?.rules, shown.table.options), dopo: () => { if (app.querySelector('.tv-gioco')) avvio(); } })) return;
   if (comincia) avvio();
   else scene(app, { nuova: true, spazio: partitaDi(shown) });
 }
