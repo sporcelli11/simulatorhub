@@ -168,7 +168,10 @@ cancellate**. È coerente con G13, ma qui sono frasi di una persona e non carte:
 «+10» più grande e totale spento accanto al nome (13) · nessun vincitore se tutti hanno zero, regola comune con il Quiz
 (8) · parole salvate anche mentre si scrive, ogni 2 secondi (16) · la prova del gioco che riempie i campi (17).
 
-**Scartate**: dizionario automatico (pesante, sbaglia sui dialetti e toglie la discussione); voce che legge le parole;
+**Aggiornamento dell'1/1/2027**: il controllo delle parole ora c'è (G42, `services/parole/LEGGIMI.md`). I tre motivi per cui era
+stato scartato si superano così: gli elenchi stanno solo sul server, e una parola che manca non si annulla ma va al voto.
+
+**Scartate**: dizionario automatico (pesante, sbaglia sui dialetti e toglie la discussione; superato, vedi sopra); voce che legge le parole;
 giocatore del computer (inventerebbe parole da un elenco nostro); punti in più per le parole rare.
 
 ## 6. La sola cosa da fare

@@ -127,5 +127,20 @@
  "La contesta {1}": "Challenged by {1}",
  "È la stessa parola?": "Is it the same word?",
  "Votano gli altri": "The others are voting",
- "Si vota": "Time to vote"
+ "Si vota": "Time to vote",
+ "Le parole sono già state controllate.": "The words have already been checked.",
+ "Questo controllo non è valido.": "This check isn’t valid.",
+ "Questa parola non si vota.": "There’s no vote on this word.",
+ "Esiste": "It exists",
+ "Non la troviamo": "We can’t find it",
+ "È di un’altra categoria": "It belongs to another category",
+ ", si vota": ", up for a vote",
+ ", esiste": ", exists",
+ "Quali valgono?": "Which ones count?",
+ "Vale: {1}": "Counts: {1}",
+ "Non vale: {1}": "Doesn’t count: {1}",
+ "non vale": "doesn’t count",
+ "vale": "counts",
+ "Aspetta gli altri voti": "Wait for the other votes",
+ "Vale ⟦games/nomi-cose-citta/ui.js⟧": "Counts"
 }

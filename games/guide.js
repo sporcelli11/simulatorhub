@@ -1084,7 +1084,7 @@ export const GUIDE = Object.freeze({
     passi: [
       'Esce una lettera. Ognuno scrive una parola per ogni categoria, tutte con quella lettera.',
       'Il primo che le ha scritte tutte dice «Finito»: gli altri hanno ancora 20 secondi.',
-      'Si leggono le parole, una categoria alla volta, e si contano i punti. Dopo l’ultima manche vince chi ha più punti.',
+      'Si leggono le parole, una categoria alla volta, si controlla se esistono e si contano i punti. Dopo l’ultima manche vince chi ha più punti.',
     ],
     sezioni: [
       { titolo: 'Preparazione', punti: [
@@ -1103,9 +1103,15 @@ export const GUIDE = Object.freeze({
       { titolo: 'La lettura', punti: [
         'Si leggono le parole di una categoria, poi si passa alla categoria successiva.',
         'Maiuscole e accenti non contano: «Cantù» e «cantu» sono la stessa parola.',
-        'Chi non è convinto di una parola la contesta. Gli altri votano e chi l’ha scritta la difende a voce.',
-        'La parola si annulla se più della metà dei voti è contraria. In parità resta valida.',
-        'Se c’è un solo voto ed è contrario, come può succedere quando si gioca in 2, decide chi ha scritto la parola.',
+        'La lettura va avanti da sola. Solo il capotavola può farla andare più in fretta, con «Avanti».',
+      ] },
+      { titolo: 'Le parole valide', punti: [
+        'Controlliamo noi se una parola esiste ed è della categoria giusta. Se la troviamo, vale e nessuno la può contestare.',
+        'Se non la troviamo, si vota: chi l’ha scritta la difende a voce e gli altri decidono.',
+        'Resta se la accetta almeno la metà di chi vota, oppure se l’hanno scritta tutti. Se nessuno vota, si annulla.',
+        'Se abbiamo un dubbio, per esempio per un errore di battitura, la parola vale, ma si può contestare.',
+        'Una parola contestata si annulla se più della metà dei voti è contraria. In parità resta valida.',
+        'Se per una parola contestata c’è un solo voto ed è contrario, come può succedere in 2, decide chi l’ha scritta.',
         'Due parole quasi uguali, come «mela» e «mele», valgono come la stessa se il tavolo è d’accordo.',
       ] },
       { titolo: 'I punti', punti: [
@@ -1123,7 +1129,8 @@ export const GUIDE = Object.freeze({
       ['Finito', 'quello che dice chi ha riempito tutte le categorie: fa partire gli ultimi secondi.'],
       ['Contestare', 'dire che una parola non vale: poi si vota.'],
     ],
-    fonti: [WP('Nomi,_cose,_città')],
+    fonti: [WP('Nomi,_cose,_città'), { nome: 'Elenco di parole · WordNet', url: 'https://wordnet.princeton.edu/' }, { nome: 'Elenco di parole · MultiWordNet (CC BY 3.0)', url: 'https://multiwordnet.fbk.eu/' },
+      { nome: 'Elenco delle città · GeoNames (CC BY 4.0)', url: 'https://www.geonames.org/' }, { nome: 'Elenco dei comuni · ISTAT (CC BY 3.0)', url: 'https://www.istat.it/' }],
   },
   // Mimi: tradizione orale (games/mimi/rules.js dice che cosa è stato riletto e che cosa è una scelta nostra)
   mimi: {

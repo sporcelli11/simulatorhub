@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 260 messaggi. L'ultimo è del 2027-01-01 21:17.
+> 261 messaggi. L'ultimo è del 2027-01-01 21:17.
 
 ## Da leggere subito
 
@@ -37,6 +37,7 @@
 
 ## Da verificare
 
+- [Nomi, cose, città: le parole si controllano, «Avanti» è del capotavola (pubblicato)](messaggi/2027-01/20270101-2108-parole-ncc-nomi-cose-citta-le-parole-si-controllano.md) · parole-ncc · 2027-01-01 21:08 · gioco, backend, frontend · da-verificare
 - **Importante** · [G28: niente dati negli USA, banner «Cookie e statistiche», ospiti mai tracciati, registro dei fornitori](messaggi/2026-12/20261219-2106-ripresa-17-12-g28-niente-dati-negli-usa-banner-cookie.md) · ripresa-17-12 · 2026-12-19 21:06 · prodotto · da-verificare
 - [Statistiche senza dati personali, informativa, link brevi, anteprima dei link, punti per il legale](messaggi/2026-12/20261219-1754-ripresa-17-12-statistiche-senza-dati-personali-informa.md) · ripresa-17-12 · 2026-12-19 17:54 · backend · da-verificare
 - [Lancio sui social del 20/12: strategia, calendario di 14 giorni, pacchetto del primo post, misure; aspetta i sì di Sergio](messaggi/2026-12/20261219-1754-ripresa-17-12-lancio-sui-social-del-20-12-strategia-ca.md) · ripresa-17-12 · 2026-12-19 17:54 · prodotto · da-verificare · per **utente**
@@ -116,6 +117,7 @@
 ## Ultimi messaggi
 
 - [Burraco dentro il telefono, pubblicato](messaggi/2027-01/20270101-2117-schermo-telefono-burraco-dentro-il-telefono-pubblicato.md) · schermo-telefono · 2027-01-01 21:17 · gioco, frontend, prove · completato
+- [Nomi, cose, città: le parole si controllano, «Avanti» è del capotavola (pubblicato)](messaggi/2027-01/20270101-2108-parole-ncc-nomi-cose-citta-le-parole-si-controllano.md) · parole-ncc · 2027-01-01 21:08 · gioco, backend, frontend · da-verificare
 - [Burraco e tutti i giochi che non entrano nel telefono](messaggi/2027-01/20270101-2047-schermo-telefono-burraco-e-tutti-i-giochi-che-non-entrano.md) · schermo-telefono · 2027-01-01 20:47 · gioco, frontend, prove · in-corso
 - [La pagina del Cucù è pronta per un annuncio (PAGINE_ANNUNCI)](messaggi/2027-01/20270101-1151-social-reel-cucu-la-pagina-del-cucu-e-pronta-per-un-annun.md) · social-reel-cucu · 2027-01-01 11:51 · frontend · completato
 - [Nome, cognome, data di nascita e totali senza nomi nella console](messaggi/2026-12/20261231-2314-console-tempo-reale-nome-cognome-data-di-nascita-e-totali-se.md) · console-tempo-reale · 2026-12-31 23:14 · backend, frontend · completato
@@ -144,9 +146,8 @@
 - [Termini, punto 10.5: chi chiude la pagina lascia la partita (versione 2026-12-23.2)](messaggi/2026-12/20261223-1315-uscita-tavolo-termini-punto-10-5-chi-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 13:15 · documenti, backend · completato
 - [Logout e pagina chiusa lasciano il tavolo: pubblicato con il sì di Sergio](messaggi/2026-12/20261223-0734-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 07:34 · frontend, backend · completato
 - [Logout e pagina chiusa lasciano il tavolo (sul ramo, manca il sì di Sergio)](messaggi/2026-12/20261223-0100-uscita-tavolo-logout-e-pagina-chiusa-lasciano-il-tavol.md) · uscita-tavolo · 2026-12-23 01:00 · frontend, backend · completato
-- [Chi esce dall'account o chiude la pagina lascia anche il tavolo](messaggi/2026-12/20261223-0034-uscita-tavolo-chi-esce-dall-account-o-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 00:34 · frontend, backend, gioco · completato
 
 ## Cronologia
 
-- [2027-01](messaggi/2027-01/) · 3 messaggi
+- [2027-01](messaggi/2027-01/) · 4 messaggi
 - [2026-12](messaggi/2026-12/) · 257 messaggi

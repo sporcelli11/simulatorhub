@@ -64,12 +64,12 @@
  "Ora scrivono gli altri. Chi riempie tutte le righe tocca «Finito», e gli altri hanno ancora 20 secondi.": "Now the others are writing. Whoever fills in every row taps “Finished”, and the others have 20 more seconds.",
  "Si leggono le parole, una alla volta. In partita la lettura va avanti da sola.": "The words are read out one at a time. In a real game this moves on by itself.",
  "Una parola che hai scritto solo tu vale 10 punti. Se l’ha scritta anche un altro giocatore, ne vale 5.": "A word only you wrote is worth 10 points. If another player wrote it too, it’s worth 5.",
- "«Melanzana» non è un nome: tocca «Contesta».": "“Melon” isn’t a name: tap “Challenge”.",
  "Votano tutti, tranne chi l’ha scritta.": "Everyone votes, except whoever wrote it.",
- "Se la maggioranza è contraria, la parola non vale. Poi si passa alle altre categorie e a un’altra lettera. Vince chi ha più punti.": "If most are against it, the word doesn’t count. Then you move on to the other categories and another letter. Whoever has the most points wins.",
  "Con {1} prendi {2}: insieme fanno 15.": "With {1} you capture {2}: together they make 15.",
  "In tavola ci sono 4 carte scoperte.": "There are 4 face-up cards on the table.",
  "Con una carta prendi le carte che, sommate alla tua, fanno 15. Le carte uguali non si prendono.": "With one card you capture the cards that make 15 together with yours. You don’t capture matching cards.",
  "{1} Se puoi prendere in più modi, scegli tu.": "{1} If you can capture in more than one way, you choose.",
- "Chi svuota la tavola fa scopa. Alla fine si contano carte, denari, settebello, primiera e scope. Vince chi arriva a {1}.": "If you clear the table you make a scopa. At the end you count cards, coins, the settebello, the primiera and scopas. The first to {1} wins."
+ "Chi svuota la tavola fa scopa. Alla fine si contano carte, denari, settebello, primiera e scope. Vince chi arriva a {1}.": "If you clear the table you make a scopa. At the end you count cards, coins, the settebello, the primiera and scopas. The first to {1} wins.",
+ "Controlliamo noi se le parole esistono. «Melanzana» esiste, ma non è un nome: tocca «Non vale».": "We check whether the words exist. “Melon” exists, but it isn’t a name: tap “Doesn’t count”.",
+ "Poi si passa alle altre categorie e a un’altra lettera. Vince chi ha più punti.": "Then you move on to the other categories and another letter. Whoever has the most points wins."
 }

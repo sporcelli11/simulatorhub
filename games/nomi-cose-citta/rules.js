@@ -32,6 +32,12 @@
 //   come mela e mele). Vota chi non l'ha scritta e decide la maggioranza di chi ha votato entro il tempo: chi è scollegato
 //   non blocca niente. In parità la parola resta. Se il voto è uno solo ed è contrario (sempre così in due) decide chi l'ha
 //   scritta: senza il suo accordo la parola resta. Ogni parola si contesta una volta sola.
+// - Le parole esistono? (1/1/2027) Quando si apre la lettura il tavolo guarda ogni parola negli elenchi di
+//   services/parole (solo sul server) e mette il giudizio nel registro con la mossa «controlla». Una parola dell'elenco passa e
+//   non si può più contestare. Una che non c'è (o è di un'altra categoria) si vota da sola, dopo la lettura della categoria, tutte
+//   insieme (atto «dubbi»): resta se la accetta almeno metà di chi vota; se non vota nessuno non vale. Se l'hanno scritta tutti
+//   non c'è chi può votare, e resta. Nel dubbio (un errore di battitura, una parola più precisa) vale come prima: la si può
+//   contestare. Senza elenchi (giro di prova, prove) si gioca come prima: decide solo il tavolo.
 // - Due parole sono «uguali» senza guardare maiuscole, accenti, spazi e segni (chiave()).
 //
 // MOSSE CON TESTO LIBERO (contratto `libere` di packages/engine/src/match.js): scrivi, finito, basta, consegna portano
@@ -55,8 +61,8 @@ export const PUNTI = Object.freeze({ sola: 20, unica: 10, doppia: 5 });
 /** I tempi (ms). lettera: l'alfabeto che corre; prima: alla prima manche, quando la TV mostra ancora il nome del gioco e chi
  *  si siede (apps/hub/src/intro.js, 2,5 secondi), e l'estrazione comincia dopo. consegna: con «Stop subito», quanto si aspettano i telefoni. titolo: la
  *  prima categoria prima delle parole (la targa «Stop!» se ne va). passo: una lettura. contesta: le parole tutte aperte, con i
- *  punti. voto: la votazione, e la risposta di chi l'ha scritta. verdetto, classifica: quanto restano in vista. */
-export const TEMPI = Object.freeze({ lettera: 3000, prima: 5500, consegna: 6000, titolo: 1500, passoMin: 2500, passo: 2900, contesta: 4200, vuota: 2500, voto: 12000, verdetto: 2800, classifica: 5000 });
+ *  punti. voto: la votazione (dubbioInPiu: per ogni parola da votare dopo la prima, fino a dubbiMax), e la risposta di chi l'ha scritta. verdetto, classifica: quanto restano in vista. */
+export const TEMPI = Object.freeze({ lettera: 3000, prima: 5500, consegna: 6000, titolo: 1500, passoMin: 2500, passo: 2900, contesta: 4200, vuota: 2500, voto: 12000, dubbioInPiu: 3000, dubbiMax: 24000, verdetto: 2800, classifica: 5000 });
 /** Quanto dura al più il confronto di una manche, se nessuno contesta. */
 export const TETTO = 90000;
 
@@ -90,6 +96,17 @@ function unita(s, cat, key){
   return k;
 }
 
+/** I giudizi degli elenchi (services/parole/src/guarda.js). 'si' è nell'elenco; 'forse' vale e si può contestare; 'altrove' (è di
+ *  un'altra categoria) e 'no' (non c'è) si votano. */
+export const ESITI = Object.freeze(['si', 'forse', 'altrove', 'no']);
+const ESITO = new RegExp(`^([0-9]):([a-z0-9]{1,${MAX}}):(${ESITI.join('|')})$`);
+const DUBBI = new Set(['altrove', 'no']);
+/** Il giudizio di una scheda: il più severo tra le sue parole («è la stessa» ne mette insieme due); null se non c'è. */
+function esitoDi(s, cat, chiavi){
+  const e = chiavi.map((k) => di(s.esiti, cat, k)).filter(Boolean);
+  return e.length ? e.reduce((a, b) => (ESITI.indexOf(b) > ESITI.indexOf(a) ? b : a)) : null;
+}
+
 /** Il giudizio di una categoria: per ogni posto { testo, stato: 'vuota' | 'iniziale' | 'corta' | 'annullata' | 'vale', punti }. */
 export function giudica(s, cat){
   const lettera = s.lettere[s.manche];
@@ -117,6 +134,11 @@ function schede(s, cat){
   });
   return out;
 }
+
+/** Le schede della categoria aperta da votare perché gli elenchi non le hanno. Chi l'ha scritta non vota: se l'hanno scritta
+ *  tutti, resta. */
+const dubbie = (s) => schede(s, s.cat).filter((g) => g.stato === 'vale' && g.posti.length < s.n && di(s.decise, s.cat, g.key) == null && DUBBI.has(esitoDi(s, s.cat, g.chiavi)));
+const votiDi = (s, g) => s.dubbi?.[g.key] || {};
 
 /** Quante letture per n parole diverse, e quanto dura ognuna, con cats categorie: così il confronto sta nel TETTO. */
 export function passoLettura(n, cats){
@@ -148,6 +170,7 @@ function apriCategoria(s){
 function apriConfronto(s){
   s.phase = 'confronto'; s.cat = 0;
   s.decise = s.cats.map(() => ({})); s.stesse = s.cats.map(() => ({})); s.caso = null;
+  s.esiti = null; s.daControllare = true; s.dubbi = null;
   delete s.no;
   apriCategoria(s);
 }
@@ -164,8 +187,11 @@ function chiudiManche(s){
 }
 /** Il passo dopo del confronto. */
 function prosegui(s){
+  s.daControllare = false;
   if (s.atto === 'lettura'){
-    if (s.passo + 1 < s.letture.length){ s.passo++; va(s, 'lettura'); } else va(s, 'contesta');
+    if (s.passo + 1 < s.letture.length){ s.passo++; va(s, 'lettura'); }
+    else if (dubbie(s).length){ s.dubbi = {}; va(s, 'dubbi'); }
+    else va(s, 'contesta');
   } else if (s.atto === 'contesta'){
     if (s.cat + 1 < s.cats.length){ s.cat++; apriCategoria(s); }
     else if (s.manche + 1 >= s.options.manche) chiudiManche(s);       // dopo l'ultima manche c'è la classifica finale
@@ -175,6 +201,8 @@ function prosegui(s){
   } else if (s.atto === 'classifica') chiudiManche(s);
 }
 
+/** Gli atti in cui si vota: non si va avanti con «leggi». */
+const VOTI = new Set(['voto', 'autore', 'dubbi']);
 /** Chi vota sulla parola contestata: chi non l'ha scritta. */
 const votanti = (s) => Array.from({ length: s.n }, (_, i) => i).filter((i) => !s.caso.posti.includes(i));
 function decidi(s, esito){
@@ -197,6 +225,16 @@ function chiudiAutore(s){
   decidi(s, s.caso.posti.every((i) => s.caso.risposte[i] === 'togli') ? 'togli' : 'tieni');
 }
 
+/** Il voto sulle parole che gli elenchi non hanno è finito: resta quella che ha almeno metà dei voti (e almeno uno). */
+function chiudiDubbi(s){
+  for (const g of dubbie(s)){
+    const v = Object.values(votiDi(s, g)), si = v.filter((x) => x === 'tieni').length;
+    s.decise[s.cat][g.key] = si && si * 2 >= v.length ? 'si' : 'no';
+  }
+  s.dubbi = null;
+  va(s, 'contesta');
+}
+
 /** Le parole già lette della categoria aperta, e quelle di questa lettura. */
 function lette(s){
   const tutte = schede(s, s.cat);
@@ -212,7 +250,9 @@ function contestabili(s, seat){
   const { viste } = lette(s), out = [];
   for (const g of viste){
     if (g.stato !== 'vale' || g.posti.includes(seat) || di(s.decise, s.cat, g.key) != null) continue;
-    out.push({ type: 'contesta', cat: s.cat, seat: g.posti[0] });
+    const esito = esitoDi(s, s.cat, g.chiavi);
+    if (DUBBI.has(esito)) continue;                                          // la voteranno tutti tra poco
+    if (esito !== 'si') out.push({ type: 'contesta', cat: s.cat, seat: g.posti[0] });
     for (const x of viste){
       if (x !== g && x.stato === 'vale' && g.chiavi.some((a) => x.chiavi.some((b) => quasi(a, b)))) out.push({ type: 'contesta', cat: s.cat, seat: g.posti[0], con: x.posti[0] });
     }
@@ -245,7 +285,10 @@ export default {
     finito: Object.freeze({ campo: 'parole', max: MAX, voci: 7 }),
     basta: Object.freeze({ campo: 'parole', max: MAX, voci: 7 }),
     consegna: Object.freeze({ campo: 'parole', max: MAX, voci: 7 }),
+    controlla: Object.freeze({ campo: 'esiti', max: MAX + 12, voci: 140 }),   // il tavolo: una parola per ognuno dei 20 posti e delle 7 categorie
   }),
+  /** Le mosse che può fare solo il tavolo: da un telefono si rifiutano (services/table). */
+  soloTavolo: Object.freeze(['controlla']),
   options: {
     // La fonte non dà un numero di manche («un certo numero di partite»): lo sceglie il tavolo.
     manche: { default: 5, values: [3, 5, 7], advanced: false,
@@ -265,7 +308,7 @@ export default {
     return {
       n: seats, options, cats, phase: 'lettera',
       lettere: shuffle(LETTERE, rng),                            // SEGRETO oltre la manche in corso
-      manche: 0, primo: null, cat: 0, atto: null, k: 0, letture: [], passo: 0, decise: [], stesse: [], caso: null,
+      manche: 0, primo: null, cat: 0, atto: null, k: 0, letture: [], passo: 0, decise: [], stesse: [], caso: null, esiti: null, daControllare: false, dubbi: null,
       parole: Array.from({ length: seats }, () => cats.map(() => '')),   // SEGRETO finché la lettura non le apre
       consegnato: Array(seats).fill(false),
       punti: Array(seats).fill(0), storia: [],
@@ -273,9 +316,9 @@ export default {
   },
 
   /** Le mosse con le parole sono d'esempio (le parole già scritte): dicono che ora si può scrivere, e valgono così.
-   *  «avanti» è una mossa di servizio: le regole la danno a tutti, al tavolo la fa il capotavola (services/table). Nel
-   *  confronto va avanti chi vuole con «leggi», un passo alla volta: il secondo «leggi» è il tocco arrivato tardi, che
-   *  non fa niente. «tempo» la fa il tavolo (automatica). */
+   *  «avanti» e «leggi» sono mosse di servizio: le regole le danno a tutti, al tavolo le fa il capotavola, o se non è collegato il
+   *  primo giocatore collegato (services/table; dall'1/1/2027: prima «leggi» l'aveva chiunque). «leggi» manda
+   *  avanti il confronto un passo alla volta: il secondo «leggi» è il tocco arrivato tardi, che non fa niente. «tempo» la fa il tavolo (automatica). */
   legal(stato, seat){
     const s = aggiorna(stato);
     if (!Number.isInteger(seat) || seat < 0 || seat >= s.n || s.phase === 'over') return [];
@@ -291,7 +334,10 @@ export default {
     const out = [];
     const vota = s.atto === 'voto' ? votanti(s).includes(seat) && s.caso.voti[seat] == null : s.atto === 'autore' && s.caso.posti.includes(seat) && s.caso.risposte[seat] == null;
     if (vota) out.push({ type: 'vota', voto: 'tieni' }, { type: 'vota', voto: 'togli' });
-    if (s.atto !== 'voto' && s.atto !== 'autore') out.push({ type: 'leggi', k: s.k });
+    if (s.atto === 'dubbi') for (const g of dubbie(s)){
+      if (!g.posti.includes(seat) && votiDi(s, g)[seat] == null) out.push({ type: 'giudica', seat: g.posti[0], voto: 'tieni' }, { type: 'giudica', seat: g.posti[0], voto: 'togli' });
+    }
+    if (!VOTI.has(s.atto)) out.push({ type: 'leggi', k: s.k });
     if (s.k > 1) out.push({ type: 'leggi', k: s.k - 1 });
     return [...out, ...contestabili(s, seat), ...tempo];
   },
@@ -306,7 +352,30 @@ export default {
       if (s.phase === 'lettera'){ s.phase = 'scrivi'; return s; }
       if (s.phase === 'consegna'){ apriConfronto(s); return s; }              // vale ciò che il tavolo ha già
       if (s.phase !== 'confronto') throw new RuleError('In questo momento non c’è un conto alla rovescia.', 'turno');
-      if (s.atto === 'voto') chiudiVoto(s); else if (s.atto === 'autore') chiudiAutore(s); else prosegui(s);
+      if (s.atto === 'voto') chiudiVoto(s); else if (s.atto === 'autore') chiudiAutore(s); else if (s.atto === 'dubbi') chiudiDubbi(s); else prosegui(s);
+      return s;
+    }
+    if (type === 'controlla'){
+      if (s.phase !== 'confronto' || !s.daControllare) throw new RuleError('Le parole sono già state controllate.', 'turno');
+      const esiti = s.cats.map(() => ({}));
+      for (const x of Array.isArray(action.esiti) ? action.esiti : [null]){
+        const [, c, k, esito] = ESITO.exec(x) || [];
+        if (!esiti[c]) throw new RuleError('Questo controllo non è valido.');
+        esiti[c][k] = esito;
+      }
+      s.esiti = esiti;
+      prosegui(s);
+      return s;
+    }
+    if (type === 'giudica'){
+      if (s.atto !== 'dubbi') throw new RuleError('Ora non si vota.', 'turno');
+      if (action.voto !== 'tieni' && action.voto !== 'togli') throw new RuleError('Questo voto non è valido.');
+      const tutte = dubbie(s), g = tutte.find((x) => x.posti[0] === action.seat);
+      if (!g) throw new RuleError('Questa parola non si vota.');
+      if (g.posti.includes(seat)) throw new RuleError('Chi ha scritto la parola non vota.', 'turno');
+      if (votiDi(s, g)[seat] != null) throw new RuleError('Hai già votato.', 'turno');
+      (s.dubbi[g.key] ||= {})[seat] = action.voto;
+      if (tutte.every((x) => Object.keys(votiDi(s, x)).length === s.n - x.posti.length)) chiudiDubbi(s);
       return s;
     }
     if (type === 'scrivi' || type === 'finito' || type === 'basta'){
@@ -342,7 +411,7 @@ export default {
     if (type === 'leggi'){
       if (s.phase !== 'confronto') throw new RuleError('Ora non si leggono le parole.', 'turno');
       if (action.k !== s.k) return s;                                         // un tocco arrivato tardi: il passo è già andato
-      if (s.atto === 'voto' || s.atto === 'autore') throw new RuleError('Prima si vota.', 'turno');
+      if (VOTI.has(s.atto)) throw new RuleError('Prima si vota.', 'turno');
       prosegui(s);
       return s;
     }
@@ -391,6 +460,7 @@ export default {
     if (s.phase !== 'confronto') return null;
     const nome = `${s.atto}-${s.k}`;
     if (s.atto === 'voto' || s.atto === 'autore') return fra(TEMPI.voto, nome, true);
+    if (s.atto === 'dubbi') return fra(Math.min(TEMPI.dubbiMax, TEMPI.voto + TEMPI.dubbioInPiu * (dubbie(s).length - 1)), nome, true);
     if (s.atto === 'verdetto' || s.atto === 'classifica') return fra(TEMPI[s.atto], nome);
     if (s.atto === 'lettura') return fra(s.passo < 0 ? TEMPI.titolo : passoLettura(s.letture.flat().length, s.cats.length).ms, nome);
     return fra(schede(s, s.cat).length ? TEMPI.contesta : TEMPI.vuota, nome);
@@ -413,10 +483,12 @@ export default {
       punti: s.punti.slice(), storia: s.storia.map((m) => ({ lettera: m.lettera, punti: m.punti.slice() })),
     };
     if (s.phase === 'confronto'){
-      const { viste, ora } = lette(s), aperti = s.atto !== 'lettura' && s.caso?.da !== 'lettura';
+      const { viste, ora } = lette(s), aperti = s.atto !== 'lettura' && s.atto !== 'dubbi' && s.caso?.da !== 'lettura', daVotare = s.atto === 'dubbi' ? dubbie(s) : [];
       v.cat = s.cat; v.atto = s.atto; v.k = s.k;
       v.titolo = s.atto === 'lettura' && s.passo < 0;
-      v.schede = viste.map((g) => ({ testi: g.testi.slice(), posti: g.posti.slice(), stato: g.stato, punti: aperti ? g.punti : null, decisa: di(s.decise, s.cat, g.key) != null }));
+      v.schede = viste.map((g) => ({ testi: g.testi.slice(), posti: g.posti.slice(), stato: g.stato, punti: aperti ? g.punti : null, decisa: di(s.decise, s.cat, g.key) != null, esito: g.stato === 'vale' || g.stato === 'annullata' ? esitoDi(s, s.cat, g.chiavi) : null }));
+      // le parole da votare perché gli elenchi non le hanno: quale scheda è, e chi ha votato che cosa
+      if (s.atto === 'dubbi') v.dubbi = daVotare.map((g) => ({ k: viste.findIndex((x) => x.key === g.key), voti: { ...votiDi(s, g) } }));
       v.ora = ora.map((g) => viste.indexOf(g));
       v.vuoti = aperti ? s.parole.map((p, i) => (p[s.cat] ? -1 : i)).filter((i) => i >= 0) : null;
       // i punti della manche fin qui: la categoria aperta conta solo quando si sono viste tutte le parole
