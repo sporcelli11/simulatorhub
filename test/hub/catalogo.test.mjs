@@ -10,8 +10,9 @@ import { GAMES } from '../../games/index.js';
 import { haProva } from '../../games/prove.js';
 import { seatsAllowed } from '../../packages/engine/src/match.js';
 import { optName, predefinite, classiche, riassuntoRegole, regoleCambiate, scelteTavolo, opzioniHTML, opzioniValide, regoleHTML } from '../../apps/hub/src/regole.js';
-import { menuScreen, stagioneFeste, livelloComputer, MOTTO, iTuoiGiochi, FILTRI, passaFiltro } from '../../apps/hub/src/menu.js';
+import { menuScreen, stagioneFeste, livelloComputer, MOTTO, iTuoiGiochi, FILTRI, passaFiltro, PAGINE_ANNUNCI } from '../../apps/hub/src/menu.js';
 import { ricordo } from '../../apps/hub/src/store.js';
+import { INFORMATIVA } from '../../apps/hub/src/conto.js';
 
 const DENARO = /monet|soldi|scommess|vincit|puntat|montepremi/i;
 const testi = (o) => JSON.stringify(o);
@@ -294,4 +295,18 @@ test('torna al tavolo (08 S3): in cima all\'Inizio, solo se il tavolo è ancora 
     ricordo.set('desco.tavoli', JSON.stringify([{ codice: 'ABCDE', gioco: 'briscola', quando: oggi.getTime() - 7 * 3600e3 }]));
     assert.ok(!/class="chip torna"/.test(menuScreen({ view: 'inizio' }, { oggi }).html), 'un tavolo chiuso da ore non si propone');
   } finally { ricordo.set('desco.tavoli', null); }
+});
+
+test('la pagina a cui porta un annuncio (Cucù): niente giochi che ricordano l\'azzardo negli «Altri giochi», in fondo privacy e contatti', () => {
+  const RICORDANO = ['tombola', 'sette-e-mezzo', 'mercante-in-rete', 'cavadduzzu', 'trentuno', 'oca', 'backgammon', 'diecimila'];
+  for (const [id, scelti] of Object.entries(PAGINE_ANNUNCI)){
+    const { html } = menuScreen({ view: 'gioco', id });
+    const altri = html.slice(html.indexOf('id="altri-t"'), html.indexOf('piede-scheda'));
+    assert.deepEqual([...altri.matchAll(/data-game="([^"]+)"/g)].map((m) => m[1]), [...scelti]);
+    for (const x of scelti){ assert.equal(gameInfo(x).stato, 'gioca'); assert.ok(!RICORDANO.includes(x) && x !== id, x); }
+    const piede = html.slice(html.indexOf('piede-scheda'));
+    for (const u of [INFORMATIVA.completa, INFORMATIVA.cookie, `mailto:${INFORMATIVA.indirizzo}`]) assert.ok(piede.includes(`href="${u}"`), u);
+    assert.match(piede, /href="#\/testi\/termini" data-nav>Termini</);
+  }
+  assert.ok(!menuScreen({ view: 'gioco', id: 'briscola' }).html.includes('piede-scheda'), 'le altre pagine restano com\'erano');
 });

@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 257 messaggi. L'ultimo è del 2026-12-31 23:14.
+> 258 messaggi. L'ultimo è del 2027-01-01 11:51.
 
 ## Da leggere subito
 
@@ -115,6 +115,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [La pagina del Cucù è pronta per un annuncio (PAGINE_ANNUNCI)](messaggi/2027-01/20270101-1151-social-reel-cucu-la-pagina-del-cucu-e-pronta-per-un-annun.md) · social-reel-cucu · 2027-01-01 11:51 · frontend · completato
 - [Nome, cognome, data di nascita e totali senza nomi nella console](messaggi/2026-12/20261231-2314-console-tempo-reale-nome-cognome-data-di-nascita-e-totali-se.md) · console-tempo-reale · 2026-12-31 23:14 · backend, frontend · completato
 - [Per aprire un tavolo a tutti l'account resta obbligatorio (Sergio)](messaggi/2026-12/20261231-2031-stanze-pubbliche-per-aprire-un-tavolo-a-tutti-l-account-r.md) · stanze-pubbliche · 2026-12-31 20:31 · prodotto, frontend · completato
 - [Tavoli aperti a tutti: pubblicati; apertura senza account pronta sul ramo](messaggi/2026-12/20261231-2029-stanze-pubbliche-tavoli-aperti-a-tutti-pubblicati-apertur.md) · stanze-pubbliche · 2026-12-31 20:29 · prodotto, frontend, backend · completato
@@ -144,8 +145,8 @@ _Nessuno ha preso un’area in questo momento._
 - [Chi esce dall'account o chiude la pagina lascia anche il tavolo](messaggi/2026-12/20261223-0034-uscita-tavolo-chi-esce-dall-account-o-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 00:34 · frontend, backend, gioco · completato
 - [Termini e condizioni nuovi pronti sul ramo, manca il sì per pubblicare](messaggi/2026-12/20261223-0011-termini-termini-e-condizioni-nuovi-pronti-sul-ra.md) · termini · 2026-12-23 00:11 · testi, frontend, documenti · in-corso
 - [Google pubblicato e verificato; «Continua con Microsoft» pronto sul ramo](messaggi/2026-12/20261223-0008-accesso-google-google-pubblicato-e-verificato-continua.md) · accesso-google · 2026-12-23 00:08 · backend · completato
-- [Termini e condizioni riscritti con articoli numerati, e controllo di Iubenda](messaggi/2026-12/20261223-0006-termini-termini-e-condizioni-riscritti-con-artic.md) · termini · 2026-12-23 00:06 · testi, frontend, documenti · completato
 
 ## Cronologia
 
+- [2027-01](messaggi/2027-01/) · 1 messaggi
 - [2026-12](messaggi/2026-12/) · 257 messaggi

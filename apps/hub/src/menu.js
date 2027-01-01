@@ -194,9 +194,10 @@ const comeInizio = () => `<section class="come-inizio" aria-labelledby="come-t">
     ${notaPassi()}
     ${invitoTvHTML()}
     <p class="come-guida"><a href="#/come" data-nav>${ICON.regole}<span>Leggi la guida</span></a></p></section>`;
+const documenti = () => `<p><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p>`;
 /** In fondo alle pagine d'inizio: dove si può andare, poi i documenti (Privacy e Cookie aprono Iubenda). */
 const piede = () => `<footer class="piede-inizio"><nav aria-label="Altre pagine"><a href="#/gioca" data-nav>Tutti i giochi</a><a href="#/come" data-nav>Guida</a><a href="#/sulla-tv" data-nav>Gioca sulla TV</a><a href="#/leghe" data-nav>Leghe tra amici</a>${linguaHTML()}</nav>
-    <p><a href="${INFORMATIVA.completa}" target="_blank" rel="noopener">Privacy</a><a href="${INFORMATIVA.cookie}" target="_blank" rel="noopener">Cookie</a><a href="#/testi/termini" data-nav>Termini</a></p><p class="motto">${MOTTO}</p></footer>`;
+    ${documenti()}<p class="motto">${MOTTO}</p></footer>`;
 /** La testata dell'Inizio (Sergio, 22/12/2026: chi arriva deve capire subito che cos'è Desco): la famiglia davanti alla TV
  *  con i telefoni in mano (racconto.js), il titolo che lo dice, una frase, UNA azione principale (nelle feste «Gioca ora»,
  *  che scende ai giochi di Natale; fuori dalle feste, per chi torna, il gioco che gioca di più), poi «Collega la TV» (la guida per la
@@ -283,6 +284,13 @@ function menuCatalogo(oggi, { largo = false, f = null } = {}){
   </main></div>`;
 }
 
+/** Le pagine dei giochi a cui porta un annuncio a pagamento (Sergio, 01/01/2027: il Reel del Cucù). Le piattaforme guardano
+ *  anche la pagina (docs/campagna/regole-annunci-piattaforme.md, L1 e L4): «Altri giochi» non mostra quelli che ricordano
+ *  l'azzardo (gettoni, corse, aste) e in fondo ci sono privacy e contatti. */
+export const PAGINE_ANNUNCI = Object.freeze({ cucu: Object.freeze(['scopa', 'dama', 'scacchi', 'quiz']) });
+const piedeScheda = () => `<footer class="piede-inizio piede-scheda">${documenti()}
+    <p class="piede-contatti"><span>Contatti:</span><a href="mailto:${INFORMATIVA.indirizzo}">${INFORMATIVA.indirizzo}</a></p></footer>`;
+
 /** Pagina del gioco (08 S8), anche con il suo indirizzo (/tombola): la locandina o le sue carte, la frase, i dati,
  *  un'azione sola, «Gioca», che apre «Con gli amici» o «Contro il computer»; le schermate vere di una partita (la TV e il
  *  telefono); «Come si gioca» in pochi passi con «Tutte le regole» in alto a destra. In fondo altri giochi. */
@@ -295,7 +303,8 @@ function menuGioco(id){
   const foto = ready && HA_FOTO.has(id) ? `<figure class="scheda-foto" data-gioco="${g.id}"><span class="foto-tv">${fotoTV(id, { subito: true, alt: `La TV durante una partita: ${g.name}.` })}</span><span class="foto-tel">${fotoTel(id, { alt: 'Il telefono di chi gioca, nella stessa partita.' })}</span>
       <figcaption>Una partita vera: il tavolo sulla TV e il telefono di chi gioca.</figcaption></figure>` : '';
   const vicini = giochiDi(g.categoria).filter((x) => x.stato === 'gioca' && x.id !== id);
-  const da = Math.max(0, vicini.findIndex((x) => x.ordine > g.ordine)), altri = [...vicini.slice(da), ...vicini.slice(0, da)].slice(0, 4);
+  const da = Math.max(0, vicini.findIndex((x) => x.ordine > g.ordine));
+  const altri = PAGINE_ANNUNCI[id]?.map(gameInfo) || [...vicini.slice(da), ...vicini.slice(0, da)].slice(0, 4);
   return `<div class="pagina scheda-gioco" data-famiglia="${tintaDi(g)}" data-gioco="${g.id}">${testa('', '#/gioca', 'p')}
   <main class="contenuto scheda-griglia${foto ? ' con-foto' : ''}">
     ${invitoLinguaHTML()}
@@ -310,6 +319,7 @@ function menuGioco(id){
     ${ready ? sezioneHTML('come-si-gioca', 'Come si gioca', `${comeSiGiocaHTML(id)}${provaInvito(id)}`, { classe: 'scheda-dettagli',
       azione: `<a class="btn testo sezione-azione" href="#/gioco/${g.id}/regole" data-nav aria-label="Tutte le regole di ${g.name}">Tutte le regole</a>` }) : ''}
     ${altri.length ? `<section class="scheda-altri" aria-labelledby="altri-t"><h2 class="vetrina-titolo" id="altri-t">Altri giochi</h2><div class="griglia griglia-altri">${altri.map((x) => tile(x, false, { h: 'h3' })).join('')}</div></section>` : ''}
+    ${PAGINE_ANNUNCI[id] ? piedeScheda() : ''}
   </main></div>`;
 }
 

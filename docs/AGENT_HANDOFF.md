@@ -3468,3 +3468,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   nome, cognome, data di nascita e che cosa manca; «Chi sono, senza nomi» dà i totali per età, sesso, nazionalità e città. Sesso, nazionalità e
   città accanto al nome no: l'informativa promette solo statistiche senza nomi (`docs/backoffice/05-utenti.md`). Corretto: nella scheda
   si leggeva «null». Nessun dato nuovo raccolto, nessuna migrazione. Prove: `npm test`, database 74 su 74, `admin-console` nel browser.
+- Passo 182 (1/1/2027, **sì di Sergio delle 11:46**: «Sì, sistemala e pubblicala»). **La pagina `/cucu` pronta per un annuncio**: Sergio vuole promuovere il Reel. «Altri giochi»
+  mostra Scopa, Dama, Scacchi e Quiz al posto di Sette e mezzo, Mercante in fiera e Cavadduzzu; in fondo Privacy, Cookie, Termini e l'email dei contatti. Vale solo per i
+  giochi in `PAGINE_ANNUNCI` (`apps/hub/src/menu.js`): oggi il Cucù. Chi prepara un annuncio verso un altro gioco lo aggiunge lì. Indirizzo per l'annuncio:
+  `desco.games/cucu?utm_source=instagram&utm_medium=annuncio&utm_campaign=cucu1`; i numeri in console, «Statistiche» (solo chi accetta i cookie). Corretta anche
+  una prova di `conto.test.mjs` che dal 1° gennaio falliva perché una data del 2026 si scrive con l'anno. **Non provato**: telefoni veri. **Resta**: `/quiz` ha la stessa mancanza;
+  la restrizione di Meta sul profilo di Sergio va tolta da lui. Nessuna promozione avviata.
