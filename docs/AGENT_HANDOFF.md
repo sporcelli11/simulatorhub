@@ -3473,6 +3473,6 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   fa la domanda» (`film/quiz-in-tv.html`) mostra solo il Quiz delle feste. **Aperto, prima di pagare**: la pagina `/quiz` non ha un collegamento a contatti e
   privacy e in «Altri giochi» mostra dadi, carte e un fiasco di vino; sono modifiche al sito, serve il sì di Sergio. Dal 7/1 la tovaglia di Natale non c'è più: V3
   va rifatto. App non toccata, prove non rilanciate. Mai visto su un telefono vero.
-- Passo 180 (31/12, **programmato con Buffer col sì di Sergio**). Reel «Tu questo gioco come lo chiami?» sul meccanismo di un Reel mandato da Sergio
+- Passo 180 (31/12, **pubblicato il 1/1 alle 11:33 su richiesta di Sergio**). Reel «Tu questo gioco come lo chiami?» sul meccanismo di un Reel mandato da Sergio
   (`docs/campagna/partyduels/09-come-lo-chiami.md`). Nuovi: `film/come-lo-chiami.html`, `copioni/cucu-nomi.mjs`; in `cartone.js` `parole()` accetta `capo: true`
-  per decidere a mano dove va a capo la card. App non toccata, `npm test` non rilanciato. Esce il 3/1 alle 18:30 su Instagram, Facebook e TikTok.
+  per decidere a mano dove va a capo la card. App non toccata, `npm test` non rilanciato. Prima di promuoverlo: in `/cucu` togliere i giochi che ricordano l'azzardo da «Altri giochi» e aggiungere contatti e privacy (serve il sì di Sergio).
