@@ -766,7 +766,7 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Nessuna migrazione e nessun servizio nuovo**; funziona anche senza account e con il piano gratuito.
 - Dettagli, perché degli altri giochi e termini: `docs/gaming-hub/stanze-pubbliche.md`.
 
-## G42 · 1/1/2027 · «Nomi, cose, città»: le parole si controllano e «Avanti» è del capotavola (pronto, in attesa del sì)
+## G42 · 1/1/2027 · «Nomi, cose, città»: le parole si controllano e «Avanti» è del capotavola (pubblicata con il sì dell’1/1/2027)
 
 - **Da dove viene**: Sergio, 1/1: bisogna verificare se le parole esistono, e deve poter andare avanti solo chi ha aperto il tavolo.
 - **L'elenco aiuta, il tavolo decide.** Una parola trovata vale e non si contesta più. Una che non c'è, o è di un'altra

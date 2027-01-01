@@ -3474,7 +3474,7 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `desco.games/cucu?utm_source=instagram&utm_medium=annuncio&utm_campaign=cucu1`; i numeri in console, «Statistiche» (solo chi accetta i cookie). Corretta anche
   una prova di `conto.test.mjs` che dal 1° gennaio falliva perché una data del 2026 si scrive con l'anno. **Non provato**: telefoni veri. **Resta**: `/quiz` ha la stessa mancanza;
   la restrizione di Meta sul profilo di Sergio va tolta da lui. Nessuna promozione avviata.
-- Passo 183 (1/1/2027, **sul ramo `claude/project-thread-a03l9z`, non pubblicato: aspetta il sì di Sergio**). **«Nomi, cose, città»: il
+- Passo 183 (1/1/2027, **pubblicato con il sì di Sergio**). **«Nomi, cose, città»: il
   tavolo controlla le parole** (G42): «Esiste» o «Si vota» accanto alla parola, voto di tutte quelle che mancano insieme dopo la
   lettura, guida, giro di prova e inglese aggiornati. «Avanti» nella lettura è solo del capotavola. Elenchi e licenze in
   `services/parole/LEGGIMI.md`. Nessuna migrazione, nessun servizio nuovo. Prova nuova: `node tools/e2e/hub-parole.mjs` (con

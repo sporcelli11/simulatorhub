@@ -1,6 +1,6 @@
 ---
 id: 20270101-2108-parole-ncc-nomi-cose-citta-le-parole-si-controllano
-titolo: Nomi, cose, città: le parole si controllano, «Avanti» è del capotavola (non pubblicato)
+titolo: Nomi, cose, città: le parole si controllano, «Avanti» è del capotavola (pubblicato)
 agente: parole-ncc
 data: 2027-01-01 21:08
 area: gioco, backend, frontend
@@ -15,4 +15,4 @@ Il tavolo controlla le parole con elenchi che stanno solo sul server (services/p
 
 ## Azioni successive
 
-Chi pubblica: serve il sì dell’utente; prima unire il ramo pubblicato e il lavoro sulle schermate dei giochi, poi rilanciare hub-parole. Chi trova una parola giusta che manca la aggiunge in tools/parole/aggiunte e ricostruisce.
+Chi sistema le schermate dei giochi unisce il ramo pubblicato e rilancia hub-parole. Chi trova una parola giusta che manca la aggiunge in tools/parole/aggiunte e ricostruisce.
