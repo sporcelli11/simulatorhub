@@ -116,12 +116,12 @@ Post normale, non per la pubblicità a pagamento.
 Lampi (`lampi.py`): 0,127 del quadro oltre 3 al secondo, sotto il limite di 0,25.
 
 **Se Sergio vuole promuoverlo su Meta (1/1/2027).** Esaminato con le regole già lette il 25/12 (la pagina di Meta oggi non si apre da qui). Il video non ha altri
-motivi oltre a V3. I problemi sono nella pagina `desco.games/cucu`, guardata con un telefono simulato:
+motivi oltre a V3. I problemi erano nella pagina `desco.games/cucu`, guardata con un telefono simulato e poi corretta:
 
 | Riga | Esito |
 |---|---|
-| L1, V2 | **Non passa**: «Altri giochi» mostra Sette e mezzo con una pila di gettoni, Mercante in fiera e Cavadduzzu (una corsa di cavalli) |
-| L4 | **Non passa**: nessun collegamento a contatti e informativa sulla privacy; c'è solo quella sui cookie, nel riquadro che si chiude |
-| L2, L3, L5 | Passa: si legge in verticale, si prova senza dare dati, nessun codice QR. L'orizzontale non è stato guardato |
+| L1, V2 | **Passa dal 1/1/2027**: «Altri giochi» mostra Scopa, Dama, Scacchi e Quiz. Prima c'erano Sette e mezzo con una pila di gettoni, Mercante in fiera e Cavadduzzu (una corsa di cavalli) |
+| L4 | **Passa dal 1/1/2027**: in fondo ci sono Privacy, Cookie, Termini e l'email dei contatti. Prima c'era solo il riquadro dei cookie, che si chiude. Le pagine che ricevono un annuncio si elencano in `PAGINE_ANNUNCI` (`apps/hub/src/menu.js`); `/quiz` non c'è ancora |
+| L2, L3, L5 | Passa: si legge in verticale, si prova senza dare dati, nessun codice QR. Guardata anche in orizzontale e da computer, sempre simulati |
 
-Sono due modifiche al sito: servono il sì di Sergio. Prima ancora va tolta la restrizione alla pubblicità sul suo profilo Meta (stato al 28/12).
+Le due modifiche al sito le ha approvate Sergio l'1/1/2027. Prima di pagare va tolta la restrizione alla pubblicità sul suo profilo Meta (stato al 28/12).

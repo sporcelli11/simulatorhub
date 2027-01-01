@@ -101,14 +101,14 @@
 01-inizio-e-menu#de2af386,Inizio e menu,frase,Per aprire un tavolo con gli amici serve un account. Chi entra con il QR o con il link gioca senza account.,,
 01-inizio-e-menu#a4af3cf0,Inizio e menu,titolo,Come si gioca,,titolo: al massimo 3 parole | compare 2 volte
 01-inizio-e-menu#425a69c8,Inizio e menu,etichetta,Leggi la guida,,
+01-inizio-e-menu#cf01481f,Inizio e menu,etichetta,Privacy,,
+01-inizio-e-menu#e4f81994,Inizio e menu,etichetta,Cookie,,
+01-inizio-e-menu#b7cf918a,Inizio e menu,etichetta,Termini,,compare 2 volte
 01-inizio-e-menu#f86e05dc,Inizio e menu,voce per lettore di schermo,Altre pagine,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#6125bae0,Inizio e menu,etichetta,Tutti i giochi,,compare 3 volte
 01-inizio-e-menu#4c235f2b,Inizio e menu,etichetta,Guida,,compare 3 volte
 01-inizio-e-menu#20e93e91,Inizio e menu,etichetta,Gioca sulla TV,,compare 4 volte
 01-inizio-e-menu#4ea83533,Inizio e menu,etichetta,Leghe tra amici,,compare 3 volte
-01-inizio-e-menu#cf01481f,Inizio e menu,etichetta,Privacy,,
-01-inizio-e-menu#e4f81994,Inizio e menu,etichetta,Cookie,,
-01-inizio-e-menu#b7cf918a,Inizio e menu,etichetta,Termini,,compare 2 volte
 01-inizio-e-menu#6d3f4daf,Inizio e menu,frase,La TV diventa il tavolo da gioco,,
 01-inizio-e-menu#9653279b,Inizio e menu,frase,"Il telefono è il tuo controller. Ognuno gioca dal proprio, in famiglia o con gli amici.",,
 01-inizio-e-menu#148dfb6a,Inizio e menu,etichetta,Gioca ora,,
@@ -138,6 +138,7 @@
 01-inizio-e-menu#8a618696,Inizio e menu,etichetta,Giochi veloci,,
 01-inizio-e-menu#a4dfeabb,Inizio e menu,voce per lettore di schermo,Filtra i giochi,,"si sente, non si vede: parole intere, niente sigle"
 01-inizio-e-menu#4cebdba0,Inizio e menu,frase,Non ci sono giochi con questi filtri.,,
+01-inizio-e-menu#35549bca,Inizio e menu,etichetta,Contatti:,,
 01-inizio-e-menu#39b601c7,Inizio e menu,frase,Una partita vera: il tavolo sulla TV e il telefono di chi gioca.,,
 01-inizio-e-menu#1f7ea3ae,Inizio e menu,frase,La TV durante una partita: {1}.,,Lascia {1}: il programma ci mette un valore. {1} = g.name
 01-inizio-e-menu#3ec3a5db,Inizio e menu,frase,"Il telefono di chi gioca, nella stessa partita.",,

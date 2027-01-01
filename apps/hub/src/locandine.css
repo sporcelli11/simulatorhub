@@ -126,6 +126,9 @@
 .piede-inizio nav, .piede-inizio p { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.25rem; margin: 0; }
 .piede-inizio nav a { color: var(--testo); font: var(--peso-forte) var(--fs-2)/1 var(--font-testi); text-decoration: none; }
 .piede-inizio nav a:hover { text-decoration: underline; }
+/* in fondo alla pagina di un gioco a cui porta un annuncio (menu.js, PAGINE_ANNUNCI) */
+.piede-scheda { grid-column: 1 / -1; display: grid; justify-items: center; gap: .25rem; margin: 0; padding-top: var(--spazio-2); border-top: 1px solid var(--linea); }
+.piede-inizio .piede-contatti { align-items: center; gap: 0 .375rem; color: var(--testo-2); font: var(--peso-testo) var(--fs-2)/1.4 var(--font-testi); }
 
 /* ---------- la pagina del gioco: la locandina in testa, le schermate vere ---------- */
 .scheda-fascia.con-locandina { display: block; height: auto; aspect-ratio: 16 / 9; max-height: 15rem; width: 100%; background: var(--lo); }

@@ -3482,3 +3482,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
 - Passo 181 (31/12, **pubblicato il 1/1 alle 11:33 su richiesta di Sergio**). Reel «Tu questo gioco come lo chiami?» sul meccanismo di un Reel mandato da Sergio
   (`docs/campagna/partyduels/09-come-lo-chiami.md`). Nuovi: `film/come-lo-chiami.html`, `copioni/cucu-nomi.mjs`; in `cartone.js` `parole()` accetta `capo: true`
   per decidere a mano dove va a capo la card. App non toccata, `npm test` non rilanciato. Prima di promuoverlo: in `/cucu` togliere i giochi che ricordano l'azzardo da «Altri giochi» e aggiungere contatti e privacy (serve il sì di Sergio).
+- Passo 182 (1/1/2027, **sì di Sergio delle 11:46**: «Sì, sistemala e pubblicala»). **La pagina `/cucu` pronta per un annuncio**: Sergio vuole promuovere il Reel. «Altri giochi»
+  mostra Scopa, Dama, Scacchi e Quiz al posto di Sette e mezzo, Mercante in fiera e Cavadduzzu; in fondo Privacy, Cookie, Termini e l'email dei contatti. Vale solo per i
+  giochi in `PAGINE_ANNUNCI` (`apps/hub/src/menu.js`): oggi il Cucù. Chi prepara un annuncio verso un altro gioco lo aggiunge lì. Indirizzo per l'annuncio:
+  `desco.games/cucu?utm_source=instagram&utm_medium=annuncio&utm_campaign=cucu1`; i numeri in console, «Statistiche» (solo chi accetta i cookie). Corretta anche
+  una prova di `conto.test.mjs` che dal 1° gennaio falliva perché una data del 2026 si scrive con l'anno. **Non provato**: telefoni veri. **Resta**: `/quiz` ha la stessa mancanza;
+  la restrizione di Meta sul profilo di Sergio va tolta da lui. Nessuna promozione avviata.

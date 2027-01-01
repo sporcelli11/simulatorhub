@@ -335,7 +335,8 @@ test('Completa i dati: un account senza i dati (o senza consensi) li chiede prim
   spegni();
 });
 
-test('Dispositivi collegati e cancellazione dell’account', async () => {
+test('Dispositivi collegati e cancellazione dell’account', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-18T10:00:00Z') });   // dal 2027 la data porterebbe anche l'anno
   const { nomeDispositivo } = await import('../../apps/hub/src/conto.js');
   _imposta({ account: 'accesi' });
   _impostaConto({ io: IO(), mia: 's2', sessioni: [
