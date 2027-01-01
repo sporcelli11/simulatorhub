@@ -694,10 +694,10 @@ test('burraco ui: carte alzate, calata, attacco e scarto nella forma che il tavo
   assert.deepEqual(cala.action, { type: 'cala', cards: ['H5#1', 'H6#1', 'H7#1'] }, 'la gemella giusta, in ordine');
   assert.ok(has(st.legal, cala.action));
   assert.deepEqual(cala.sel.c, []);
-  assert.deepEqual(ui.bersagli(st, ['Q9#1', 'F9#1']), ['m:1']);
+  assert.deepEqual(ui.bersagli(st, ['Q9#1', 'F9#1']), ['m:1', 'nostri'], 'stanno in un gioco solo: le prende tutta la tua parte');
   const att = ui.lascia(st, ['Q9#1', 'F9#1'], 'm:1', ui.tap(st, 'F9#1', ui.tap(st, 'Q9#1', null).sel).sel);
   assert.deepEqual(att.action, { type: 'attacca', meld: 1, cards: ['Q9#1', 'F9#1'] });
-  assert.deepEqual(ui.bersagli(st, ['Q9#1']), ['m:1', 'pozzo']);
+  assert.deepEqual(ui.bersagli(st, ['Q9#1']), ['m:1', 'nostri', 'pozzo']);
   const sc = ui.lascia(st, ['Q9#1'], 'pozzo', null);
   assert.deepEqual(sc.action, { type: 'scarta', card: 'Q9#1' });
   assert.equal(ui.lascia(st, ['Q9#1'], 'nuovo', null), null, 'una carta non si cala');
@@ -719,6 +719,22 @@ test('burraco ui: carte alzate, calata, attacco e scarto nella forma che il tavo
   assert.equal(ui.tap(st, 'x:', aperto).sel.x, null);
   assert.equal(ui.tap(st, 'x:1', aperto).sel.x, null, 'toccato di nuovo si chiude');
   assert.equal(ui.keep({ view: { hand: [], melds: [] } }, aperto).x, null, 'il gioco che non c\'è più non resta aperto');
+});
+
+// Segnalazione di Sergio dell'1/1/2027: «non si possono aggiungere altre carte ai giochi». Oltre ai giochi fuori dallo
+// schermo (colonne.js), due casi non dicevano niente: le carte alzate prima di pescare e quelle che in quel gioco non stanno
+test('burraco ui: attaccare si capisce — tutta la tua parte prende le carte, e se non si può la mano dice perché', () => {
+  const melds = [{ id: 1, team: 0, kind: 'gruppo', rank: 9, cards: ['H9#1', 'F9#2', 'P9#1'] }];
+  const s = state({ drawn: true, hands: [['H5#1', 'Q9#1', 'F9#1', 'P2#1', 'H13#1'], ['P5#1', 'P6#1']], melds });
+  const st = vista(s, 0);
+  const a = ui.lascia(st, ['Q9#1', 'F9#1'], 'nostri', null);
+  assert.equal(a.action.type, 'attacca'); assert.equal(a.action.meld, 1);
+  const no = ui.tap(st, 'x:1', { c: ['H5#1'], o: 'seme' }).sel;
+  assert.equal(no.x, null, 'non si apre'); assert.equal(no.n, '1');
+  assert.match(ui.hand(st, no), /Questa carta non si attacca qui/);
+  assert.equal(ui.tap(st, 'x:1', no).sel.x, '1', 'un secondo tocco lo apre');
+  const prima = vista(state({ drawn: false, hands: [['H5#1', 'Q9#1'], ['P5#1', 'P6#1']], melds }), 0);
+  assert.match(ui.hand(prima, { c: ['Q9#1'], o: 'seme' }), /Prima pesca una carta/);
 });
 
 // Segnalazione del 18/12/2026: «se ho due carte uguali e ne scarto una, mi fa vedere la partenza di entrambe e poi una
@@ -936,7 +952,7 @@ test('burraco ui: a fine mano la TV mette il conto a destra, senza titolo né tr
   assert.equal(s.phase, 'smazzata');
   for (const seat of [null, 0]){
     const html = ui.table(vista(s, seat));
-    assert.match(html, /^<div class="bu n2[^"]* bu-conto-mano">/);
+    assert.match(html, /^<div class="bu n2[^"]* bu-conto-mano" data-lettura>/);
     assert.match(html, /<th scope="row">Partita <span class="bu-traguardo">\(si vince a 2005\)<\/span><\/th>/, 'il traguardo resta scritto (sul telefono si vede)');
   }
   for (const regola of [

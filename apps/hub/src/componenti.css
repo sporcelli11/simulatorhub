@@ -322,6 +322,14 @@ body[data-pagina="telefono"] .toast { top: calc(4rem + env(safe-area-inset-top))
 .consenso .consenso-titolo { font-size: var(--fs-3); }
 .consenso-scelta { display: flex; gap: var(--sp-3); max-width: 40rem; margin: var(--sp-3) auto 0; }
 .consenso-scelta .btn { flex: 1 1 0; }
+/* sul telefono (1/1/2027): il riquadro copriva il 70% dello schermo e su quelli bassi i due pulsanti restavano sotto il
+   bordo. Ora ne copre meno della metà, il testo scorre nel riquadro e i pulsanti sono sempre in vista */
+@media (max-width: 560px) {
+  .consenso { max-height: 46vh; padding: var(--sp-3) var(--sp-4) 0; font-size: .875rem; }
+  .consenso p { margin-bottom: .375rem; line-height: 1.35; }
+  .consenso .consenso-titolo { font-size: var(--fs-2); }
+  .consenso-scelta { position: -webkit-sticky; position: sticky; bottom: 0; margin: 0 auto; padding: var(--sp-2) 0 calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); background: var(--tavolo-basso); box-shadow: 0 -10px 10px -4px var(--tavolo-basso); }
+}
 .consenso-stato { margin-top: var(--sp-5); }
 /* «Com'è andata?» a fine partita (opinione.js): due pollici grandi, una frase facoltativa, «Manda» e «Non ora» */
 .foglio-opinione .opinione-voti { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spazio-2); margin: var(--spazio-2) 0 var(--spazio-3); }

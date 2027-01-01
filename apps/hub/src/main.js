@@ -106,6 +106,7 @@ import { ICON } from './icons.js';
 import { lobbyHTML, nomeHTML, sieditiHTML, iniziataHTML, aspettaHTML, goneHTML, altroCapo, postiDaRiprendere } from './salotto.js';
 import { phoneGameHTML, adattaBarra } from './partita.js';
 import { adattaColonne } from './colonne.js';
+import { adattaSchermo } from './schermo.js';
 import { adattaFine, coriandoli, postiVincitori } from './festa.js';
 import { apriIntro, introAperta, introDopoStato, chiudiIntro } from './intro.js';
 import { segnaScorre } from './scorre.js';
@@ -123,6 +124,7 @@ import { creaGuardia, daGuardare } from './guardia.js';   // seduto in partita m
 import { suona } from './suoni.js';
 import { vocePerStato, vocePerScene, azzeraVoce, provaVoceQui, cambiaAudio, cambiaPasso, ridaiAudio } from './voce-tavolo.js';
 import './voce.css';
+import './schermo.css';
 import { schermoLeghe, azioneLeghe, moduloLeghe, rigaLegaHTML, haLeghe, esitoLegaHTML, testoInterrompi, VISTE_LEGHE, CODICE_LEGA_RE } from './leghe.js';
 import { dato } from './dati.js';
 import { connettiProva, CODICE_PROVA } from './prova.js';
@@ -246,7 +248,7 @@ function paint(key, html, moving = false){
   if (key === screenKey){
     const before = moving ? snapshot(app) : null;
     morph(app, html); globalThis.descoAdesso?.();   // le TV del 2021: misure e spazi prima di misurare (browser-aggiunte.js)
-    adattaColonne(app);   // prima del movimento: le carte volano verso le misure finali
+    adattaSchermo(app); adattaColonne(app);   // prima del movimento: le carte volano verso le misure finali
     adattaFine(app);
     // la scena prima del movimento: il suo posto si sceglie sulle posizioni finali (durante il volo le carte sono altrove)
     if (moving && !introAperta()) scene(app, { ridotta: ridotta(), spazio: partitaDi(shown), ritmo: fattoreRitmo(shown), voce: diScena });
@@ -257,7 +259,7 @@ function paint(key, html, moving = false){
   const pronta = !screenKey && app.dataset.pronta && !document.documentElement.classList.contains('attesa') && key.startsWith('menu:');
   delete app.dataset.pronta;
   document.documentElement.classList.remove('attesa');
-  if (pronta){ screenKey = key; morph(app, html); document.getElementById('semi-statici')?.remove(); adattaColonne(app); return; }
+  if (pronta){ screenKey = key; morph(app, html); document.getElementById('semi-statici')?.remove(); adattaSchermo(app); adattaColonne(app); return; }
   document.getElementById('semi-statici')?.remove();
   const fresh = !screenKey.startsWith(key.split(':')[0]);
   // dal salotto alla partita, in questa scheda: la partita comincia adesso sotto gli occhi di chi guarda, quindi
@@ -265,7 +267,7 @@ function paint(key, html, moving = false){
   const comincia = moving && /(^|-)salotto$/.test(screenKey);
   screenKey = key;
   app.innerHTML = html; globalThis.descoAdesso?.();
-  adattaColonne(app);
+  adattaSchermo(app); adattaColonne(app);
   adattaFine(app);
   if (moving && fresh) play(app, null, { deal: true });
   // scene degli eventi (13 §5): su una schermata nuova gli eventi già successi si segnano come visti, senza scena
@@ -1311,7 +1313,7 @@ if (!vecchio) addEventListener('hashchange', (e) => {
   // dalla pagina di un gioco (/tombola) alle altre: la barra dice / e non /tombola#/gioca
   if (location.hash && rottaDaPercorso(location.pathname)) history.replaceState(history.state, '', `/${location.search}${location.hash}`);
   ricordaPagina(new URL(e.oldURL || location.href).hash); verso(); enter(route()); });
-addEventListener('resize', () => { adattaBarra(); adattaColonne(app); adattaFine(app); segnaScorre(app); });   // il telefono girato: il nome del gioco si rimisura
+addEventListener('resize', () => { adattaBarra(); adattaSchermo(app); adattaColonne(app); adattaFine(app); segnaScorre(app); });   // il telefono girato: il nome del gioco si rimisura
 if (!vecchio) enter(route());
 if (!vecchio) riprendiTavolo();   // ricaricata o riaperta entro il minuto: il posto resta
 if (!vecchio) ritornoAccesso();   // G26: di ritorno da Google o Apple (conto.js)

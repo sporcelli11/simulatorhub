@@ -303,7 +303,7 @@
      carte sono; il bordo tratteggiato dice che dentro ce ne sono altre */
   .tel.gioco-burraco.compatto .tel-tavolo .bu-quante { display: none; }
   .tel.gioco-burraco.compatto .tel-tavolo .bu-gioco.chiusa .carta:not(:first-child):not(:last-child) { display: none; }
-  .tel.gioco-burraco.compatto .tel-tavolo .bu-gioco.chiusa .bu-fila-gioco .carta:last-child { margin-top: calc(var(--cw) * (.5 - var(--carta-rapporto))); box-shadow: 0 -3px 0 -1px var(--avorio), 0 -5px 0 -1px rgba(0, 0, 0, .35), 0 -7px 0 -2px var(--avorio); }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-gioco.chiusa .bu-fila-gioco .carta:last-child { margin-top: calc(var(--cw) * (.42 - var(--carta-rapporto))); box-shadow: 0 -3px 0 -1px var(--avorio), 0 -5px 0 -1px rgba(0, 0, 0, .35), 0 -7px 0 -2px var(--avorio); }
   .tel.gioco-burraco.compatto .tel-tavolo .bu-gioco.chiusa .bu-quante { position: absolute; z-index: 3; left: 50%; bottom: calc(var(--cw) * .5); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 1px;
     height: 1.4rem; min-width: 1.4rem; padding: 0 .35rem; border-radius: 999px; background: var(--inchiostro-900); color: var(--avorio); box-shadow: 0 0 0 2px var(--avorio);
     font: 800 .8125rem/1 var(--font-testi); white-space: nowrap; }
@@ -403,16 +403,95 @@
     display: flex; align-items: center; justify-content: flex-end; color: var(--oro-200, #f6d488); font: 700 1.5rem/1 var(--font-testi);
     background: linear-gradient(270deg, rgba(4, 18, 13, .88), rgba(4, 18, 13, 0)); pointer-events: none; }
 }
-/* telefoni bassi (640): barra e riga del momento più strette, così i giochi calati hanno più posto */
+/* ---- Tutto dentro lo schermo (1/1/2027: foto di Sergio dal suo telefono, con la barra degli indirizzi e i tre tasti
+   in vista restano circa 640 px, e i giochi calati uscivano dal tavolo). La testa di ogni parte sta su una riga sola; un
+   monte lungo va su più file; la mano si vede quasi intera e non scorre di lato. ---- */
+@media (orientation: portrait) {
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-testa { flex-wrap: nowrap; gap: 6px; min-height: 1.875rem; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-chi, .tel.gioco-burraco.compatto .tel-tavolo .bu-chi.con-segno { flex: 0 1 auto; flex-wrap: nowrap; justify-content: flex-start; min-width: 3.4rem; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-chi > .pedina, .tel.gioco-burraco.compatto .tel-tavolo .bu-chi .squadra, .tel.gioco-burraco.compatto .tel-tavolo .bu-chi .bu-una { flex: none; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-chi .chi-nome { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-chi .squadra { display: inline-block; margin-right: 5px; vertical-align: -1px; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-testa .bu-stato, .tel.gioco-burraco.compatto .tel-tavolo .bu-testa .bu-punti { flex: none; margin-top: 0; margin-bottom: 0; }
+  /* due avversari sulla stessa riga: chi ha una carta sola lo dice il suo tondo, che diventa d'oro */
+  .tel.gioco-burraco.compatto .tel-tavolo .bu.n4 .bu-loro .bu-una, .tel.gioco-burraco.compatto .tel-tavolo .bu.n3 .bu-una { display: none; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-chi.bu-ultima-carta .conta.piccola { background: var(--oro-400); box-shadow: 0 0 0 2px var(--inchiostro-900); }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-giochi { padding: 4px 4px 5px; }
+
+  /* gli scarti: larghi quanto lo spazio fra il mazzo e i pozzetti (--largo); da 9 carte in su stanno su due o tre file */
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-scarti .bu-fila-scarti { --largo: calc(100vw - 62px - var(--cw) * 2); --passo-s: min(calc(var(--cw) * .5), calc((var(--largo) - var(--cw)) / max(1, var(--nc) - 1))); }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-scarti .bu-fila-scarti .carta + .carta { margin-left: calc(var(--passo-s) - var(--cw)); }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-fila-scarti.bu-file { display: grid; grid-template-columns: repeat(var(--nc), var(--passo-s)); grid-auto-rows: calc(var(--cwf) * .58); --cwf: calc(var(--cw) * .8); padding: 0 calc(var(--cwf) - var(--passo-s)) calc(var(--cwf) * 1.02) 0; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-fila-scarti.bu-file .carta, .tel.gioco-burraco.compatto .tel-tavolo .bu-scarti .bu-fila-scarti.bu-file .carta + .carta { --cw: var(--cwf); margin: 0; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-fila-scarti.bu-file-3 { --cwf: calc(var(--cw) * .68); grid-auto-rows: calc(var(--cwf) * .5); }
+
+  /* la mano: le file non scorrono fino a 30 carte; in basso si taglia poco (--taglio) */
+  .tel.gioco-burraco.compatto .bu-mano { --taglio: .1; margin-bottom: calc(var(--cw) * var(--taglio) * -1); }
+  .tel.gioco-burraco.compatto .bu-mano.bu-righe, .tel.gioco-burraco.compatto .bu-mano.bu-11 { margin-bottom: calc(var(--cw) * var(--taglio) * -1); }
+  .tel.gioco-burraco.compatto .bu-mano.bu-righe { --minimo: 18px; --massima: 70px;
+    --libero: calc(100vw - 24px - 24px * (var(--nx, 9) - 1)); --cw: max(54px, min(var(--massima), calc(var(--libero) / 1.25))); }
+  .tel.gioco-burraco.compatto .bu-mano.bu-righe .bu-fila { --passo-m: max(var(--minimo), min(calc(var(--cw) * .42), calc((100vw - 24px - var(--cw) - 4 * var(--stacco)) / max(1, var(--nr) - 1)))); }
+  .tel.gioco-burraco.compatto .bu-mano.bu-righe::before { width: max(0px, min(22px, calc((18px * (var(--nx, 9) - 1) + 54px - 100vw + 24px) * 22))); }
+
+  /* il tondo del mazzetto non copre il gioco accanto; una frase lunga va a capo invece di essere tagliata */
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-gioco.chiusa .bu-quante { height: 1.2rem; min-width: 1.2rem; padding: 0 .25rem; font-size: .75rem; bottom: calc(var(--cw) * .6); }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-tipo { width: 1.125rem; height: 1.125rem; right: -3px; bottom: -3px; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-tipo .ico { width: .8125rem; height: .8125rem; }
+  .tel.gioco-burraco.compatto .tel-mano > .momento .nastro, .tel.gioco-burraco.compatto .tel-mano > .momento.tocca .nastro { white-space: normal; font-size: .9375rem; line-height: 1.15; }
+  /* che cosa puoi fare adesso, sotto «Tocca a te» */
+  .tel.gioco-burraco.compatto .tel-mano > .momento .bu-cosa { display: block; margin: 0; font-size: min(.8125rem, 3.7vw); font-weight: 700; line-height: 1.15; opacity: 1; }
+  .tel.gioco-burraco.compatto .tel-mano > .momento.tocca .nastro { padding: .25rem .9rem; }
+  .tel.gioco-burraco.compatto .tel-mano > .momento .bu-tuo { display: block; font-size: min(1.375rem, 6.4vw); line-height: 1.05; }
+}
+/* fine della mano sul telefono: prima il conto, poi i giochi calati (prima bisognava scorrere per trovarlo) */
+@media (orientation: portrait) {
+  .tel-tavolo .bu.bu-conto-mano { display: flex; flex-direction: column; }
+  .tel-tavolo .bu.bu-conto-mano > .bu-centro { order: -1; flex: none; }
+  .tel-tavolo .bu.bu-conto-mano > .bu-lato { flex: none; }
+}
+/* telefoni fino a 430 px: «1 carta» lo dice il tondo d'oro e del pozzetto resta «Preso» con la sua icona, così i nomi
+   restano interi */
+@media (orientation: portrait) and (max-width: 430px) {
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-chi .bu-una { display: none; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-poz { display: none; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-poz + .bu-preso { display: inline-block; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-poz + .bu-preso::first-letter { text-transform: uppercase; }
+}
+@media (orientation: portrait) and (max-width: 345px) {
+  .tel.gioco-burraco.compatto .tel-mano { column-gap: 4px; padding-left: 8px; padding-right: 8px; }
+  .tel.gioco-burraco.compatto .tel-mano > .momento.tocca .nastro { padding: .25rem .6rem; }
+  .tel.gioco-burraco.compatto .tel-mano > .momento .bu-cosa { font-size: .75rem; }
+  .tel.gioco-burraco.compatto .bu-ord > span { padding: .5rem .45rem; font-size: .8125rem; }
+}
+/* telefoni con poca altezza (640 px: un Android da 360 × 800 con le barre del browser) */
 @media (orientation: portrait) and (max-height: 700px) {
   .tel.gioco-burraco.compatto .tel-barra { padding-top: .25rem; }
-  .tel.gioco-burraco.compatto .tel-tavolo .bu { gap: 4px; }
-  .tel.gioco-burraco.compatto .tel-tavolo .bu-centro { --cw: 56px; padding: 0; }
-  .tel.gioco-burraco.compatto .tel-tavolo > .bu { --cwg: 40px; --passo-g: 16.5px; }
-  .tel.gioco-burraco.compatto .tel-tavolo .bu-giochi { gap: 6px 10px; }
-  .tel.gioco-burraco.compatto .tel-tavolo .bu > .bu-lato { padding-top: 4px; }
+  .tel.gioco-burraco.compatto .tel-tavolo { margin-top: 6px; margin-bottom: 7px; padding-top: 3px; padding-bottom: 2px; }
+  .tel.gioco-burraco.compatto .tel-tavolo > .bu { gap: 4px; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-centro { --cw: 46px; padding: 0; gap: 10px; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-pozzetti { --cw: 38px; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu > .bu-lato { padding: 3px 6px 2px; gap: 2px; }
   .tel.gioco-burraco.compatto .tel-mano > .momento { min-height: 2.5rem; }
-  .tel.gioco-burraco.compatto .bu-mano { padding-top: 10px; margin-bottom: calc(var(--cw) * -.7); }
+  .tel.gioco-burraco.compatto .bu-mano { --taglio: .1; --cw: max(60px, min(76px, calc((100vw - 24px) / (1.25 + (var(--nm, 11) - 1) * .42)))); padding-top: 10px; }
+  .tel.gioco-burraco.compatto .bu-mano.bu-righe { --massima: 62px; --taglio: .35; padding-top: 10px; }
+  .tel.gioco-burraco.compatto .bu-mano.bu-11 { --cw: 60px; }
+}
+/* telefoni molto bassi (320 × 568, oppure 360 × 512 con le barre): ancora più stretti il centro e la mano */
+@media (orientation: portrait) and (max-height: 600px) {
+  .tel.gioco-burraco.compatto .tel-barra { --tondo-barra: 40px; padding-top: .125rem; }
+  .tel.gioco-burraco.compatto .tel-tavolo { --t-legno: 4px; margin-top: 5px; margin-bottom: 5px; padding-top: 2px; }
+  .tel.gioco-burraco.compatto .tel-tavolo > .bu { gap: 3px; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-centro { --cw: 34px; gap: 9px; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-pozzetti { --cw: 30px; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-mucchio > .conta.piccola { min-width: 1.5rem; height: 1.5rem; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-testa { min-height: 1.625rem; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-testa .pedina.avatar { width: 1.5rem; height: 1.5rem; }
+  .tel.gioco-burraco.compatto .tel-tavolo .bu-giochi { padding: 3px 4px 4px; }
+  .tel.gioco-burraco.compatto .tel-mano > .momento { min-height: 2.25rem; }
+  .tel.gioco-burraco.compatto .tel-mano > .momento .bu-tuo { font-size: 1.1875rem; }
+  .tel.gioco-burraco.compatto .bu-mano { --taglio: .45; }
+  .tel.gioco-burraco.compatto .bu-mano.bu-righe, .tel.gioco-burraco.compatto .bu-mano.bu-11 { --massima: 56px; --taglio: .75; padding-top: 8px; }
+  .tel.gioco-burraco.compatto .bu-mano.bu-11 { --cw: 56px; }
 }
 /* telefoni alti: c'è posto, le carte dei giochi calati sono un po' più grandi */
 @media (orientation: portrait) and (min-height: 780px) {

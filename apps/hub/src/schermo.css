@@ -1,0 +1,10 @@
+/* Desco · la partita sul telefono sta tutta nello schermo (schermo.js, 1/1/2027).
+   Niente CSS annidato, :has, color-mix (browser vecchi). */
+html.in-partita, html.in-partita body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior: none; }
+html.in-partita .tel:not(.alla-fine) { height: var(--alto-schermo, 100vh); }
+@supports (height: 100dvh) { html.in-partita .tel:not(.alla-fine) { height: var(--alto-schermo, 100dvh); } }
+/* la scritta grande del sistema: si rispetta finché nello schermo c'è posto (al massimo un ventesimo della larghezza e un
+   trentaquattresimo dell'altezza), mai sotto i 16 px di base */
+@media (orientation: portrait) and (max-width: 560px) {
+  html.in-partita { font-size: min(100%, max(16px, min(5vw, 2.9vh))); }
+}

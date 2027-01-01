@@ -46,6 +46,7 @@ export const MAZZO = 'mazzo';      // il tallone (sorgente)
 export const POZZO = 'pozzo';      // il monte degli scarti (sorgente quando si raccoglie, punto d'arrivo quando si scarta)
 export const MANO = 'mano';        // la tua mano (punto d'arrivo del tallone e degli scarti)
 export const NUOVO = 'nuovo';      // il posto «+» della tua parte: un gioco nuovo
+export const NOSTRI = 'nostri';    // la tua parte del tavolo: prende le carte che stanno in un gioco solo
 export const inGioco = (id) => `m:${id}`;   // un gioco calato della tua parte
 
 // Le frasi di view.vincolo (rules.js) in cinque parole al più: il momento ne ha cinque (frasi.js) e il telefono in
@@ -61,8 +62,10 @@ const BREVE = {
 export const vincoloBreve = (v) => (v ? BREVE[v] || v : '');
 /** Perché qualcosa è fermo, in breve (HTML sicuro). */
 const fermo = (st) => esc(vincoloBreve(st.view.vincolo) || FERMA);
+/** Il pozzetto preso: con poco posto sul telefono resta l'ultima parola (style.css, .bu-poz). */
+const PRESO = 'Pozzetto preso';
 /** «Tocca a te», grande sul telefono (style.css, .bu-tuo): richiesta di Sergio del 20/12/2026. */
-const TUO = `<span class="bu-tuo">${tuoTurno()}</span>`;
+const tuo = (fa) => `<span class="bu-tuo">${tuoTurno()}</span><small class="bu-cosa">${fa}</small>`;
 
 const nameOf = (st, seat) => st.table?.members?.find((m) => m.seat === seat)?.name || `Posto ${seat + 1}`;
 const seatsOf = (v, team) => Array.from({ length: v.seats }, (_, i) => i).filter((i) => v.teams[i] === team);
@@ -70,7 +73,10 @@ const teamName = (st, team) => seatsOf(st.view, team).map((i) => nameOf(st, i)).
 const teamsCount = (v) => (v.seats === 4 ? 2 : v.seats);
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const label = (c) => (isJoker(c) ? 'jolly' : cardName(baseOf(c)));
-const norm = (sel) => (sel && typeof sel === 'object' && Array.isArray(sel.c) ? { c: sel.c, o: sel.o === 'valore' ? 'valore' : sel.o === 'seme' ? 'seme' : lastOrder, x: sel.x || null } : { c: [], o: lastOrder, x: null });
+const norm = (sel) => (sel && typeof sel === 'object' && Array.isArray(sel.c) ? { c: sel.c, o: sel.o === 'valore' ? 'valore' : sel.o === 'seme' ? 'seme' : lastOrder, x: sel.x || null, ...(sel.n ? { n: sel.n } : {}) } : { c: [], o: lastOrder, x: null });
+/** Un gioco toccato con le carte alzate che non ci stanno (sel.n): la mano dice perché non si attaccano, e un secondo
+ *  tocco apre il gioco. Prima il tocco lo apriva subito, senza dire niente: sembrava che attaccare non funzionasse
+ *  (segnalazione di Sergio dell'1/1/2027). */
 const SEGNO = { H: '♥', Q: '♦', F: '♣', P: '♠' };
 const signed = (x) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : '0');
 
@@ -216,7 +222,7 @@ function sideHTML(st, team, { where, drops = false }){
     const turn = v.phase === 'play' && v.turn === seat;
     const covered = v.covered[seat] ? ', pozzetto coperto' : '';
     const una = v.phase === 'play' && v.handCounts[seat] === 1 ? targhetta('1 carta', { tono: 'attenzione', classe: 'bu-una' }) : '';
-    return `<span class="t-posto bu-chi chi${turn ? ' turno' : ''}${conSegno(st, seat)}">${pedina(st, seat)}<span class="bu-nome chi-nome">${v.seats === 4 ? squadra(team) : ''}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}${conta('carte', v.handCounts[seat], `${count(v.handCounts[seat], 'carta', 'carte')}${covered}`, { piccola: true })}${una}</span>`;
+    return `<span class="t-posto bu-chi chi${turn ? ' turno' : ''}${una ? ' bu-ultima-carta' : ''}${conSegno(st, seat)}">${pedina(st, seat)}<span class="bu-nome chi-nome">${v.seats === 4 ? squadra(team) : ''}${esc(nameOf(st, seat))}</span>${segniPosto(st, seat)}${conta('carte', v.handCounts[seat], `${count(v.handCounts[seat], 'carta', 'carte')}${covered}`, { piccola: true })}${una}</span>`;
   }).join('');
   const pz = v.pozzetto[team];
   const fatto = melds.some((m) => m.burraco);
@@ -230,7 +236,7 @@ function sideHTML(st, team, { where, drops = false }){
   const come = lp?.pozzetto === 'volo' ? 'al volo' : 'con lo scarto';
   const pozzScena = pz && lp?.pozzetto && v.teams[lp.seat] === team
     ? scena({ livello: 2, titolo: 'Pozzetto', sotto: lp.seat !== me ? `${nameOf(st, lp.seat)} · ${come}` : come, chiave: `bu-${v.deal}-pozzetto-${team}` }) : '';
-  const pozz = `${pozzScena}${targhetta(pz ? 'Pozzetto preso' : 'Pozzetto da prendere', { ico: 'pozzetto', tono: pz ? 'ok' : 'spento', voce: pz ? 'Pozzetto preso' : 'Pozzetto da prendere', classe: `bu-stato bu-stato-pozzetto${pz ? ' bu-fatto' : ''}` })}`
+  const pozz = `${pozzScena}${targhetta(pz ? PRESO : 'Pozzetto da prendere', { ico: 'pozzetto', tono: pz ? 'ok' : 'spento', voce: pz ? PRESO : 'Pozzetto da prendere', classe: `bu-stato bu-stato-pozzetto${pz ? ' bu-fatto' : ''}` }).replace(`>${PRESO}</span><`, `>${PRESO.replace(/^(.* )(\S+)$/, '<span class="bu-poz">$1</span><span class="bu-preso">$2</span>')}</span><`)}`
     + targhetta(fatto ? 'Burraco fatto' : 'Burraco da fare', { ico: 'burraco', tono: fatto ? 'ok' : 'spento', classe: `bu-stato bu-stato-burraco${fatto ? ' bu-fatto' : ''}` });
   const recent = v.last && (v.last.type === 'cala' || v.last.type === 'attacca') ? v.last.meld : null;
   const nuovo = drops ? `<button type="button" class="bu-nuovo" data-drop="${NUOVO}" aria-label="Gioco nuovo: porta qui le carte alzate">${icona('piu')}</button>` : '';
@@ -240,9 +246,10 @@ function sideHTML(st, team, { where, drops = false }){
   // tavolo comune (11 §4.6): ogni parte è un'area del panno con la sua testa (chi è, il pozzetto, i punti della coppia)
   // e sotto i suoi giochi, ognuno un ventaglio; sul telefono l'area scorre dentro di sé (style.css)
   // sul telefono le due parti si dividono l'altezza secondo il gioco più lungo di ognuna (--lungo, style.css)
-  const lungo = Math.max(4, ...melds.map((m) => m.cards.length));
-  return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}${melds.length > 11 ? ' bu-pieno' : ''}" style="--lungo:${lungo}" aria-label="Giochi di ${esc(teamName(st, team))}">
-    <header class="bu-testa">${people}${pozz}${v.scores[team] ? conta('punti', v.scores[team], count(v.scores[team], 'punto', 'punti'), { piccola: true, classe: 'bu-punti' }) : ''}</header>
+  // (fra 5 e 8: oltre, il gioco si chiude a mazzetto, e la parte con i giochi corti non deve restare schiacciata)
+  const lungo = Math.min(8, Math.max(5, ...melds.map((m) => m.cards.length)));
+  return `<section class="bu-lato bu-${where} ${melds.length > 8 ? 'bu-fitto' : ''}${melds.length > 11 ? ' bu-pieno' : ''}" style="--lungo:${lungo}"${drops ? ` data-drop="${NOSTRI}"` : ''} aria-label="Giochi di ${esc(teamName(st, team))}">
+    <header class="bu-testa" data-evita>${people}${pozz}${v.scores[team] ? conta('punti', v.scores[team], count(v.scores[team], 'punto', 'punti'), { piccola: true, classe: 'bu-punti' }) : ''}</header>
     <div class="bu-giochi"${apri ? ' data-colonne="62"' : ''}>${list}</div></section>`;
 }
 
@@ -298,7 +305,9 @@ function centreHTML(st, { pesca = false, raccogli = false, scarta = false } = {}
   // le tre pile hanno la stessa forma (valutazione 47): il disegno, il nome, quante sono con la parola; vuoto, il monte
   // degli scarti è un posto tratteggiato (niente «vuoto» scritto). I pozzetti hanno il nome nella pillola, «2 pozzetti»
   // (revisione del 06/12: «Pozzetti» e «2 da prendere» si confondevano con la targhetta «Pozzetto da prendere»)
-  const scarti = `<span class="bu-fila-scarti" style="--n:${v.pile.length}"${raccogli ? '' : ` role="group" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${cima}"`}>${pile || '<span class="bu-posto" aria-hidden="true"></span>'}</span><span class="bu-nome-mucchio">Scarti</span>${conta('carte', v.pile.length, `Scarti: ${count(v.pile.length, 'carta', 'carte')}`, { piccola: true, nascosta: true, classe: 'bu-scarti-n' })}${scenaScarti(v)}`;
+  // --nc: sul telefono un monte lungo va su due o tre file, così di ogni carta si leggono il numero e il seme
+  const file = v.pile.length > 18 ? 3 : v.pile.length > 8 ? 2 : 1;
+  const scarti = `<span class="bu-fila-scarti${file > 1 ? ` bu-file bu-file-${file}` : ''}" style="--n:${v.pile.length};--nc:${Math.max(1, Math.ceil(v.pile.length / file))}"${raccogli ? '' : ` role="group" aria-label="Monte degli scarti, ${count(v.pile.length, 'carta', 'carte')}${cima}"`}>${pile || '<span class="bu-posto" aria-hidden="true"></span>'}</span><span class="bu-nome-mucchio">Scarti</span>${conta('carte', v.pile.length, `Scarti: ${count(v.pile.length, 'carta', 'carte')}`, { piccola: true, nascosta: true, classe: 'bu-scarti-n' })}${scenaScarti(v)}`;
   const cls = `bu-mucchio bu-scarti ${v.pile.length > 9 ? 'bu-fitti' : ''}`;
   return `<div class="bu-centro">
     ${pesca ? `<button type="button" class="bu-mucchio bu-tallone" data-trascina="${MAZZO}" data-act="pesca" aria-label="Mazzo, ${count(v.stockCount, 'carta', 'carte')}: pesca">${tallone}</button>` : `<div class="bu-mucchio bu-tallone">${tallone}</div>`}
@@ -317,7 +326,8 @@ function bersagli(st, carte){
   const hand = st.view?.hand || [];
   if (!carte.length || !carte.every((c) => hand.includes(c))) return [];
   const ch = choices(st, carte);
-  return [...(ch.cala ? [NUOVO] : []), ...ch.attacca.map((a) => inGioco(a.meld)), ...(ch.scarta ? [POZZO] : [])];
+  // se le carte stanno in un gioco solo, tutta la tua parte del tavolo lo prende: non serve centrare la colonna
+  return [...(ch.cala ? [NUOVO] : []), ...ch.attacca.map((a) => inGioco(a.meld)), ...(!ch.cala && ch.attacca.length === 1 ? [NOSTRI] : []), ...(ch.scarta ? [POZZO] : [])];
 }
 
 export default {
@@ -371,7 +381,7 @@ export default {
     // un gioco aperto (sel.x): sopra il tavolo, intero, con il suo nome; un tocco ovunque lo chiude
     const s = norm(sel), aperto = me != null && v.phase === 'play' && s.x ? v.melds.find((m) => String(m.id) === String(s.x)) : null;
     const apertoHTML = aperto ? `<div class="bu-aperto" data-play="x:" role="dialog" aria-label="${esc(meldLabel(aperto))}"><div class="bu-aperto-scheda"><p class="bu-aperto-nome">${esc(meldLabel(aperto))}</p><span class="bu-fila-gioco" style="--n:${aperto.cards.length}">${aperto.cards.map((c) => cardHTML(c)).join('')}</span></div></div>` : '';
-    return `<div class="bu n${v.seats}${fitte ? ' bu-folla' : ''}${fitte > 1 ? ' bu-folla-2' : ''}${conto}${myTurn ? ' bu-mio-turno' : ''}"${drop}>${top}${centre}${bottom}${apertoHTML}</div>`;
+    return `<div class="bu n${v.seats}${fitte ? ' bu-folla' : ''}${fitte > 1 ? ' bu-folla-2' : ''}${conto}${myTurn ? ' bu-mio-turno' : ''}"${conto ? ' data-lettura' : ''}${drop}>${top}${centre}${bottom}${apertoHTML}</div>`;
   },
 
   hand(st, sel){
@@ -401,12 +411,14 @@ export default {
     } else if (!v.drawn){
       go = true;
       // il tallone o gli scarti sulla mano, o toccati; dopo un giro senza pescare solo il tallone (view.vincolo)
-      hint = v.vincolo ? fermo(st) : TUO;
+      // con le carte già alzate: prima si pesca, poi si calano o si attaccano
+      hint = cards.length ? (legal.some((a) => a.type === 'pesca') ? 'Prima pesca una carta' : 'Prima prendi gli scarti') : v.vincolo ? fermo(st) : tuo(legal.some((a) => a.type === 'raccogli') ? 'Pesca o prendi gli scarti' : 'Pesca dal mazzo');
     } else {
       go = true;
       // le carte alzate: che cosa si può fare (i punti d'arrivo si accendono, gesti.js); perché una carta o un gioco è
       // fermo (chiusura, carta presa dagli scarti) lo dicono le regole (view.vincolo), qui in breve
-      if (!cards.length) hint = v.vincolo ? fermo(st) : TUO;
+      if (!cards.length) hint = v.vincolo ? fermo(st) : tuo('Cala, attacca o scarta');
+      else if (s.n) hint = cards.length === 1 ? 'Questa carta non si attacca qui' : 'Queste carte non si attaccano qui';
       else if (ch.cala && ch.attacca.length) hint = 'Cala o attacca';
       else if (ch.cala) hint = 'Puoi calare';
       else if (ch.attacca.length) hint = ch.scarta ? 'Attacca o scarta' : 'Puoi attaccare';
@@ -443,7 +455,14 @@ export default {
     if (k === 'o:seme' || k === 'o:valore'){ lastOrder = k.slice(2); return { sel: { c: cards, o: lastOrder, x: null } }; }
     if (k === 'via') return { sel: { c: [], o: s.o, x: s.x } };
     // apre o chiude un gioco calato (sopra il tavolo); «x:» lo chiude
-    if (k.startsWith('x:')){ const id = k.slice(2); return { sel: { c: cards, o: s.o, x: id && id !== String(s.x) ? id : null } }; }
+    if (k.startsWith('x:')){
+      const id = k.slice(2);
+      // con le carte alzate, dopo aver pescato, chi tocca un suo gioco vuole attaccarle: se non ci stanno la mano lo dice
+      // (bersagli() ha già preso il tocco quando ci stanno); un secondo tocco lo apre
+      const mio = (st.view?.melds || []).find((m) => String(m.id) === id);
+      if (mio && cards.length && st.view.drawn && st.me && mio.team === st.view.teams[st.me.seat] && st.view.turn === st.me.seat && String(s.n) !== id && !s.x) return { sel: { c: cards, o: s.o, x: null, n: id } };
+      return { sel: { c: cards, o: s.o, x: id && id !== String(s.x) ? id : null } };
+    }
     return { sel: { c: cards, o: s.o, x: s.x } };
   },
 
@@ -462,6 +481,7 @@ export default {
     const ch = choices(st, carte);
     if (k === NUOVO) return fatto(ch.cala);
     if (k === POZZO) return fatto(ch.scarta);
+    if (k === NOSTRI) return fatto(ch.attacca[0]);
     return fatto(ch.attacca.find((a) => inGioco(a.meld) === k));
   },
 

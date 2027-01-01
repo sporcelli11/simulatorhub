@@ -3474,3 +3474,12 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   `desco.games/cucu?utm_source=instagram&utm_medium=annuncio&utm_campaign=cucu1`; i numeri in console, «Statistiche» (solo chi accetta i cookie). Corretta anche
   una prova di `conto.test.mjs` che dal 1° gennaio falliva perché una data del 2026 si scrive con l'anno. **Non provato**: telefoni veri. **Resta**: `/quiz` ha la stessa mancanza;
   la restrizione di Meta sul profilo di Sergio va tolta da lui. Nessuna promozione avviata.
+- Passo 183 (1/1/2027, **sul ramo `claude/project-thread-vnf0o2`, in attesa del sì di Sergio**). **Il Burraco entra tutto nel telefono** (foto di Sergio: con le barre del
+  browser restano circa 640 px). Causa: sotto i 700 px il CSS metteva 10 px fra i giochi calati e `colonne.js` non li contava, così con 6 o più giochi gli
+  ultimi uscivano dal tavolo e non si potevano toccare, quindi nemmeno allungare. Ora: nessuno spazio fuori dal conto, teste su una riga, scarti su più file,
+  mano che non scorre di lato, «Cala, attacca o scarta» sotto «Tocca a te»; le carte che stanno in un gioco solo si attaccano toccando tutta la propria parte
+  (`NOSTRI`), e se non stanno nel gioco toccato la mano lo dice. Per tutti i giochi: `apps/hub/src/schermo.js` e `schermo.css` (in partita la pagina non
+  scorre, l'altezza vera senza `dvh`, un tetto alla scritta ingrandita). Il riquadro dei cookie copriva il 70% del telefono e su quelli bassi i pulsanti erano
+  fuori: ora ne copre meno di metà e i pulsanti si vedono sempre. Strumento nuovo: `node tools/qa/telefono.mjs --giochi <id>` (dopo la build) porta ogni gioco nelle
+  situazioni più piene su sei schermi e dice che cosa esce, che cosa scorre e che cosa non si tocca. Burraco: da 12 a 95 schermate a posto su 96.
+  Prove: `npm test` 2.356 senza rosse, `burraco-telefono.mjs` con l'attacco all'ultimo gioco. **Non provato**: telefoni veri. **Resta**: gli altri giochi.

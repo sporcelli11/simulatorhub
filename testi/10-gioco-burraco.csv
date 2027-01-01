@@ -48,6 +48,7 @@
 10-gioco-burraco#2e3e7cb0,Burraco · partita,frase,Tieni una carta da scartare,,
 10-gioco-burraco#ffc1dc83,Burraco · partita,frase,Non scartare la carta presa,,
 10-gioco-burraco#a3750d12,Burraco · partita,frase,Ora peschi dal mazzo,,
+10-gioco-burraco#7f230b3f,Burraco · partita,etichetta,Pozzetto preso,,compare 2 volte
 10-gioco-burraco#c6c4b38b,Burraco · partita,etichetta,Posto {1},,Lascia {1}: il programma ci mette un valore. {1} = seat + 1
 10-gioco-burraco#e715356f,Burraco · partita,etichetta,Gruppo di {1},,Lascia {1}: il programma ci mette un valore. {1} = RANKS[m.rank]
 10-gioco-burraco#bd076eff,Burraco · partita,etichetta,Scala di {1},,Lascia {1}: il programma ci mette un valore. {1} = SUIT_NAME[m.suit]
@@ -87,7 +88,6 @@
 10-gioco-burraco#686fabed,Burraco · partita,etichetta,1 carta,,
 10-gioco-burraco#a63f54e6,Burraco · partita,etichetta,al volo,,
 10-gioco-burraco#69ba5452,Burraco · partita,etichetta,con lo scarto,,
-10-gioco-burraco#7f230b3f,Burraco · partita,etichetta,Pozzetto preso,,compare 3 volte
 10-gioco-burraco#eef290f8,Burraco · partita,etichetta,Pozzetto da prendere,,compare 2 volte
 10-gioco-burraco#af7a2895,Burraco · partita,etichetta,Burraco fatto,,
 10-gioco-burraco#58f5ad00,Burraco · partita,etichetta,Burraco da fare,,
@@ -124,6 +124,13 @@
 10-gioco-burraco#c486884e,Burraco · partita,etichetta,Mano finita,,
 10-gioco-burraco#d3fb434e,Burraco · partita,pulsante,Dai le carte,,pulsante: al massimo 2 parole
 10-gioco-burraco#6884feaf,Burraco · partita,frase,Lo vedrai dopo il turno di {1},,"Lascia {1}: il programma ci mette un valore. {1} = esc(nameOf(st, partner))"
+10-gioco-burraco#479d5f2c,Burraco · partita,frase,Prima pesca una carta,,
+10-gioco-burraco#9e508b14,Burraco · partita,frase,Prima prendi gli scarti,,
+10-gioco-burraco#3d15683b,Burraco · partita,frase,Pesca o prendi gli scarti,,
+10-gioco-burraco#6dac8d75,Burraco · partita,etichetta,Pesca dal mazzo,,
+10-gioco-burraco#552b2d9f,Burraco · partita,frase,"Cala, attacca o scarta",,
+10-gioco-burraco#99584553,Burraco · partita,frase,Questa carta non si attacca qui,,
+10-gioco-burraco#f47a8fa6,Burraco · partita,frase,Queste carte non si attaccano qui,,
 10-gioco-burraco#55acb31c,Burraco · partita,etichetta,Cala o attacca,,
 10-gioco-burraco#7d7f3075,Burraco · partita,etichetta,Puoi calare,,
 10-gioco-burraco#387af214,Burraco · partita,etichetta,Attacca o scarta,,

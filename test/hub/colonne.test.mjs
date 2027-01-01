@@ -41,3 +41,12 @@ test('colonne: riquadro basso (640), carte ancora da 40 px: la prima con l\'ango
   assert.ok(m.s1[0] >= 0.32 * m.cw - 1e-9, 'la prima carta della scala lunga tiene l\'angolo');
   carte.forEach((n, i) => assert.ok(alta(m.cw, m.s[i], n, 1.6, m.s1[i]) <= 100 + 1e-6, `colonna ${i}`));
 });
+
+test('colonne: lo spazio che il CSS mette fra le colonne fa parte del passo (foto di Sergio dell\'1/1/2027)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../apps/hub/src/colonne.js', import.meta.url), 'utf8');
+  assert.match(src, /columnGap/); assert.match(src, /m\.passo - spazio/);
+  // e il Burraco non ne mette: con 10 px fra nove giochi gli ultimi uscivano dal tavolo
+  const css = readFileSync(new URL('../../games/burraco/style.css', import.meta.url), 'utf8');
+  for (const [, regole] of css.matchAll(/\.compatto \.tel-tavolo \.bu-giochi \{([^}]*)\}/g)) assert.doesNotMatch(regole, /gap: *[^0 ]/);
+});
