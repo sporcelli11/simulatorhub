@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 265 messaggi. L'ultimo è del 2027-01-01 22:10.
+> 266 messaggi. L'ultimo è del 2027-01-01 23:12.
 
 ## Da leggere subito
 
@@ -116,6 +116,7 @@ _Nessuno ha preso un’area in questo momento._
 
 ## Ultimi messaggi
 
+- [Quiz: la difficoltà a scelta è online](messaggi/2027-01/20270101-2312-quiz-argomenti-quiz-la-difficolta-a-scelta-e-online.md) · quiz-argomenti · 2027-01-01 23:12 · gioco · completato
 - [Tutti i giochi entrano nel telefono: sul ramo, in attesa del sì di Sergio](messaggi/2027-01/20270101-2210-schermo-telefono-tutti-i-giochi-entrano-nel-telefono-sul.md) · schermo-telefono · 2027-01-01 22:10 · gioco, frontend · completato
 - [Quiz: si sceglie la difficoltà, 378 domande nuove medie e difficili (sul ramo, aspetta il sì)](messaggi/2027-01/20270101-2155-quiz-argomenti-quiz-si-sceglie-la-difficolta-378-domand.md) · quiz-argomenti · 2027-01-01 21:55 · gioco · completato
 - [Quiz per argomenti pronto sul ramo, aspetta il sì di Sergio](messaggi/2027-01/20270101-2118-quiz-argomenti-quiz-per-argomenti-pronto-sul-ramo-aspet.md) · quiz-argomenti · 2027-01-01 21:18 · gioco · completato
@@ -145,9 +146,8 @@ _Nessuno ha preso un’area in questo momento._
 - [TV in attesa: codice e QR interi da 1 a 30 persone, sul ramo](messaggi/2026-12/20261223-1957-qr-tv-tv-in-attesa-codice-e-qr-interi-da-1-a-3.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato
 - [TV del 2021 (Chromium 76): i testi della TV sono circa la metà](messaggi/2026-12/20261223-1957-qr-tv-tv-del-2021-chromium-76-i-testi-della-tv.md) · qr-tv · 2026-12-23 19:57 · tv-app, frontend · completato
 - **Importante** · [Testi italiani: 804 correzioni applicate sul ramo, aspettano il sì di Sergio](messaggi/2026-12/20261223-1950-testi-italiano-testi-italiani-804-correzioni-applicate.md) · testi-italiano · 2026-12-23 19:50 · frontend, gioco, documenti · completato
-- [TV in attesa: codice e QR sempre in vista fino a 30 persone](messaggi/2026-12/20261223-1937-qr-tv-tv-in-attesa-codice-e-qr-sempre-in-vista.md) · qr-tv · 2026-12-23 19:37 · tv-app, frontend · completato
 
 ## Cronologia
 
-- [2027-01](messaggi/2027-01/) · 8 messaggi
+- [2027-01](messaggi/2027-01/) · 9 messaggi
 - [2026-12](messaggi/2026-12/) · 257 messaggi
