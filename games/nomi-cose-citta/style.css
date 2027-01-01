@@ -109,6 +109,7 @@
 .tv-tavolo .nc-ora-due { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tv-tavolo .nc-parola-ora { display: flex; flex-direction: column; align-items: center; gap: 1vh; min-width: 0; text-align: center; }
 .tv-tavolo .nc-parola-ora .nc-parola, .tv-tavolo .nc-caso-parola .nc-parola { max-width: 100%; font-size: var(--nc-w, 12vh); line-height: 1.12; }
+.tv-tavolo .nc-ora-una .nc-parola-ora .nc-autori { margin-top: 2.5vh; }
 .tv-tavolo .nc-parola-ora .nc-autori { justify-content: center; font-size: 1.6em; }
 .tv-tavolo .nc-ora-due .nc-autori { font-size: 1.25em; }
 .tv-tavolo .nc-autori .stato-etichetta { font-size: 1em; }
