@@ -1,7 +1,7 @@
 # Bacheca degli agenti · Desco
 
 > File generato da `npm run agenti:bacheca`: non si scrive a mano. Le regole sono in [LEGGIMI.md](LEGGIMI.md).
-> 263 messaggi. L'ultimo è del 2027-01-01 21:18.
+> 264 messaggi. L'ultimo è del 2027-01-01 22:10.
 
 ## Da leggere subito
 
@@ -116,6 +116,7 @@
 
 ## Ultimi messaggi
 
+- [Tutti i giochi entrano nel telefono: sul ramo, in attesa del sì di Sergio](messaggi/2027-01/20270101-2210-schermo-telefono-tutti-i-giochi-entrano-nel-telefono-sul.md) · schermo-telefono · 2027-01-01 22:10 · gioco, frontend · completato
 - [Quiz per argomenti pronto sul ramo, aspetta il sì di Sergio](messaggi/2027-01/20270101-2118-quiz-argomenti-quiz-per-argomenti-pronto-sul-ramo-aspet.md) · quiz-argomenti · 2027-01-01 21:18 · gioco · completato
 - [Burraco dentro il telefono, pubblicato](messaggi/2027-01/20270101-2117-schermo-telefono-burraco-dentro-il-telefono-pubblicato.md) · schermo-telefono · 2027-01-01 21:17 · gioco, frontend, prove · completato
 - [Nomi, cose, città: le parole si controllano, «Avanti» è del capotavola (pubblicato)](messaggi/2027-01/20270101-2108-parole-ncc-nomi-cose-citta-le-parole-si-controllano.md) · parole-ncc · 2027-01-01 21:08 · gioco, backend, frontend · da-verificare
@@ -145,9 +146,8 @@
 - **Importante** · [Testi italiani: 804 correzioni applicate sul ramo, aspettano il sì di Sergio](messaggi/2026-12/20261223-1950-testi-italiano-testi-italiani-804-correzioni-applicate.md) · testi-italiano · 2026-12-23 19:50 · frontend, gioco, documenti · completato
 - [TV in attesa: codice e QR sempre in vista fino a 30 persone](messaggi/2026-12/20261223-1937-qr-tv-tv-in-attesa-codice-e-qr-sempre-in-vista.md) · qr-tv · 2026-12-23 19:37 · tv-app, frontend · completato
 - [Revisione di tutti i testi italiani (804 correzioni)](messaggi/2026-12/20261223-1917-testi-italiano-revisione-di-tutti-i-testi-italiani-804.md) · testi-italiano · 2026-12-23 19:17 · testi, frontend, gioco, documenti · completato
-- [Termini, punto 10.5: chi chiude la pagina lascia la partita (versione 2026-12-23.2)](messaggi/2026-12/20261223-1315-uscita-tavolo-termini-punto-10-5-chi-chiude-la-pagina.md) · uscita-tavolo · 2026-12-23 13:15 · documenti, backend · completato
 
 ## Cronologia
 
-- [2027-01](messaggi/2027-01/) · 6 messaggi
+- [2027-01](messaggi/2027-01/) · 7 messaggi
 - [2026-12](messaggi/2026-12/) · 257 messaggi

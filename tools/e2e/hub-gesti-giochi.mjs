@@ -91,8 +91,8 @@ const GIOCHI = {
   // Burraco: il tallone e gli scarti sulla mano; le carte alzate con un tocco ciascuna, poi una di loro portata sul «+»
   // (calata) o su un gioco (attacco); una carta sola sul monte degli scarti. Calate e attacchi si preferiscono (sono i
   // gesti con più carte). La mano disegnata parte solo dalle carte (data-play): la prima mossa è pescare, quindi può non
-  // comparire. Le parole del telefono si contano in ogni stato in cui Anna muove (P, 09 §2.5: al più 12 in partita)
-  burraco: { n: 2, options: { punti: 0 }, gesto: (a) => a.type !== 'avanti', stessaMano: (st) => (st.view.covered?.[st.me?.seat] ? null : st.view.hand), aiuto: false, parole: 12, tipi: true,
+  // comparire. Le parole del telefono si contano in ogni stato in cui Anna muove (P, 09 §2.5: al più 12 in partita; qui 13 dall'1/1/2027, con «Pesca o prendi gli scarti» sotto «Tocca a te»)
+  burraco: { n: 2, options: { punti: 0 }, gesto: (a) => a.type !== 'avanti', stessaMano: (st) => (st.view.covered?.[st.me?.seat] ? null : st.view.hand), aiuto: false, parole: 13, tipi: true,
     scegli: (l, rnd) => { const giochi = l.filter((a) => a.cards); return giochi.length && rnd() < 0.7 ? giochi[Math.floor(rnd() * giochi.length)] : null; } },
 };
 const args = process.argv.slice(2);

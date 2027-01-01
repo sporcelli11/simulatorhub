@@ -144,7 +144,11 @@ vera, le prove nel browser possono mettere i telefoni in WebKit come un iPhone e
 (`WEBKIT`, `TV_CHROMIUM`: `docs/qa/prova-su-telefoni-e-tv.md`, «Simulare iPhone e TV»). Sul telefono i posti degli
 avversari mostrano pedina, nome e stato; prese, punti, gettoni e vite si disegnano con `conta()` e si aprono toccando un
 nome (G22, `docs/gaming-hub/redesign/17-interfaccia-da-gioco.md` §4.5): un gioco con classi dei posti diverse aggiunge la
-sua regola, come la Dama. Nel suo CSS ogni regola di disposizione porta il nome del gioco
+sua regola, come la Dama. **Ogni gioco entra nel telefono** (Sergio, 1/1/2027: «la gente abbandona per questo problema su tutti i giochi»): con
+le barre del browser a Desco restano circa 360 × 640, anche meno. In partita la pagina non scorre (`apps/hub/src/schermo.js` stringe margini e
+tavolo da solo) e le carte che possono diventare tante stanno in un riquadro `data-entra=".6"`, con la misura moltiplicata per `--entra` nel CSS
+(`data-o-fila`: se non basta, una fila che scorre di lato; `data-elenco`: un elenco lungo che scorre; `data-fila`; `data-lettura`: un conto da leggere).
+Prima di chiudere: `npm run build && node tools/qa/telefono.mjs --giochi <id>` senza «NO». Nel suo CSS ogni regola di disposizione porta il nome del gioco
 (`.tel.gioco-<id>.compatto`, mai `.tel.compatto` da solo: spostava i tavoli degli altri giochi). Le classi del gioco
 hanno un prefisso che nessun altro gioco usa: prima di sceglierlo, `grep` in `games/*/style.css` (il Trentuno ha `tr-`, il
 Traversone `trv-`: con lo stesso prefisso le regole dell'uno avrebbero spostato il tavolo dell'altro). Un gioco che usa

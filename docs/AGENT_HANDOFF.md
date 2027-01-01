@@ -3495,3 +3495,9 @@ telefono, la TV mostra «Scopa!» quando il Nonno lo grida. Musica `0129060c`, v
   inglese, 54 vecchie troppo facili a riposo. Ogni risposta nuova è stata riletta su Wikipedia in italiano (`docs/gaming-hub/quiz/fonti.md`); come si
   aggiunge una domanda è in `docs/gaming-hub/quiz/argomenti.md`. Una partita già aperta con i vecchi argomenti continua (`prima` nelle opzioni). Prove: tutte le prove del progetto a
   pezzi, inglese e giri nel browser, telefono piccolo, TV in Chromium 94. **Non provato**: telefoni e TV veri.
+- Passo 186 (1/1/2027, **sul ramo, in attesa del sì di Sergio**). **Tutti i giochi entrano nel telefono.** `schermo.js` rimpicciolisce il tavolo quando non sta nel suo
+  riquadro e, se alla mano manca posto, glielo cede; `colonne.js` stringe le carte dei riquadri `data-entra` e, se non basta, le mette in una fila
+  sola (`data-o-fila`). Ritocchi: Scala 40 e Ramino (giochi calati, tallone e pozzo, apertura in preparazione), Cucù («Sto» e «Cambio» erano fuori dallo schermo), Mercante
+  in fiera (offerte basse, carte perse contate in una riga, nomi senza articolo nella mano), Tombola, Sette e mezzo, Scopa in tre, Tressette, Asino, Solitario, Dama, Scacchi,
+  Backgammon, Cavadduzzu, «Nomi, cose, città». La classifica di fine partita dei giochi a coppie usciva a destra. Misura: con `tools/qa/telefono.mjs` restano solo casi piccoli a 320 px
+  (nomi con i puntini) e a 360 × 512 (Mercante con due offerte aperte, Scala 40 in sei). **Non provato**: telefoni veri, iPhone.
