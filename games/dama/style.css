@@ -61,3 +61,8 @@ button.dm-c { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tv-tavolo .dm-presi .dm-p { width: 1.3em; height: 1.3em; box-shadow: none; }
 /* «Offre patta» si legge da lontano: più grande, con il bordo d'oro */
 .tv-tavolo .dm-offre { font-size: 1.1em; padding: .3em .7em; box-shadow: inset 0 0 0 2px var(--oro-400); }
+
+/* telefono in verticale: la riga di chi gioca è larga quanto il tavolo, non quanto il campo: il nome si legge intero */
+@media (orientation: portrait) and (max-width: 599px) {
+  .tel-tavolo .dm-chi { width: min(100%, 92vw); }
+}

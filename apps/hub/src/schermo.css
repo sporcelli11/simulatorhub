@@ -8,3 +8,20 @@ html.in-partita .tel:not(.alla-fine) { height: var(--alto-schermo, 100vh); }
 @media (orientation: portrait) and (max-width: 560px) {
   html.in-partita { font-size: min(100%, max(16px, min(5vw, 2.9vh))); }
 }
+
+/* ---- il tavolo che non entra (schermo.js, data-stretto): per ogni gioco, sui telefoni in verticale ----
+   1: la barra, i margini del tavolo e del cassetto e l'altezza del momento si stringono; 2: anche le carte in mano. */
+html[data-stretto] .tel > .tel-barra { padding-top: .25rem; }
+html[data-stretto] .tel > .tel-tavolo { --t-legno: 4px; margin-top: 6px; margin-bottom: 7px; }
+html[data-stretto] .tel > .tel-mano { padding-top: .25rem; padding-bottom: calc(.5rem + env(safe-area-inset-bottom)); }
+html[data-stretto] .tel > .tel-mano > .momento { min-height: 2.5rem; margin-bottom: .125rem; }
+html[data-stretto] .tel > .tel-mano > .momento-alto { min-height: 3.5rem; }
+html[data-stretto] .tel > .tel-mano > .momento .nastro { padding-top: .4rem; padding-bottom: .4rem; }
+html[data-stretto="2"] { --cw-mano: calc(clamp(48px, 19vw, 96px) * var(--k-mano, 1)); --tondo-barra: 2.5rem; }
+html[data-stretto="2"] .tel > .tel-tavolo { margin-top: 5px; margin-bottom: 6px; }
+html[data-stretto="2"] .tel > .tel-mano > .momento-alto { min-height: 3rem; }
+/* quello che manca ancora: il tavolo intero più piccolo, disegnato su un riquadro più grande (--k-tavolo) */
+html.scala-tavolo .tel > .tel-tavolo { overflow: hidden; }
+html.scala-tavolo .tel:not(.compatto) > .tel-tavolo > :not(.scena-segno):not(.scena) { box-sizing: border-box; width: calc(100% / var(--k-tavolo)); max-width: none; height: calc(100% / var(--k-tavolo)); transform: scale(var(--k-tavolo)); transform-origin: 0 0; }
+/* il tavolo che decideva da sé la sua altezza e spingeva i pulsanti sotto il bordo (il Cucù sui telefoni bassi) */
+html.tavolo-basso .tel > .tel-tavolo { flex: none; min-height: 0; height: var(--alto-tavolo); }

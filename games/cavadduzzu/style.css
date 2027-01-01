@@ -189,3 +189,15 @@
   .tel.gioco-cavadduzzu .cv-curri .anima-una { width: 9rem; }
 }
 .gioco-cavadduzzu .tv-impronta { bottom: .4rem; }
+
+/* telefoni bassi: il cavallo si fa più piccolo finché sotto si legge la frase (--entra, colonne.js) */
+@media (orientation: portrait) and (max-width: 599px) {
+  .tel.gioco-cavadduzzu .cv-mio { gap: calc(1.2rem * var(--entra, 1)); }
+  .tel.gioco-cavadduzzu .cv-mio .cv-cav { width: calc(74% * var(--entra, 1)); flex: none; }
+}
+@media (orientation: portrait) and (max-width: 599px) and (max-height: 600px) {
+  .tel.gioco-cavadduzzu .cv-stretto .cv-curri { min-height: 4rem; font-size: 2rem; }
+  .tel.gioco-cavadduzzu .cv-stretto .cv-curri .anima-una { width: 30%; }
+  .tel.gioco-cavadduzzu .cv-tifo { gap: .3rem; }
+  .tel.gioco-cavadduzzu .cv-riga { font-size: .9375rem; line-height: 1.2; }
+}

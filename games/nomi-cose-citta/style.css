@@ -313,3 +313,9 @@
   .tel.gioco-nomi-cose-citta:not(.essenziale) .tel-tavolo { padding-top: var(--spazio-2); padding-bottom: var(--spazio-1); }
   .tel.gioco-nomi-cose-citta:not(.essenziale) .nc-lettera, .tel.gioco-nomi-cose-citta:not(.essenziale) .nc-rullo { font-size: max(2.5rem, min(3.5rem, 7vh)); }
 }
+
+/* telefoni bassi: le righe da scrivere si abbassano finché stanno tutte (--entra, colonne.js) */
+@media (orientation: portrait) and (max-width: 599px) and (max-height: 720px) {
+  .tel.gioco-nomi-cose-citta .nc-campi { gap: calc(6px * var(--entra, 1)); }
+  .tel.gioco-nomi-cose-citta .nc-campo, .tel.gioco-nomi-cose-citta .nc-campo input { min-height: calc(var(--bersaglio) * var(--entra, 1)); height: calc(var(--bersaglio) * var(--entra, 1)); }
+}

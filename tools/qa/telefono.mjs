@@ -74,7 +74,10 @@ for (const id of giochi) for (const n of postiDi(id)){
       } else { filo.send(adesso); await p.waitForTimeout(160); }
       await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(120);
       const difetti = (await p.evaluate(misuraTelefono)).concat(errori.map((e) => ({ tipo: 'errore', che: e })));
-      esiti.push({ id, n, w, h, caso: c.chiave, difetti });
+      // quanto si è dovuto rimpicciolire il tavolo (schermo.js): sta tutto, ma sotto .7 conviene guardare la foto
+      const scala = await p.evaluate(() => Number(document.documentElement.style.getPropertyValue('--k-tavolo')) || 1);
+      if (arg('misure')) console.log(`      ${w}x${h} ${c.chiave}: scala ${scala}, ${await p.evaluate(() => { const t = document.querySelector('.tel-tavolo'), m = document.querySelector('.tel-mano'); return `tavolo ${t?.scrollHeight}/${t?.clientHeight}, mano ${m?.scrollHeight}/${m?.clientHeight}, grado ${document.documentElement.dataset.stretto || 0}${[...document.querySelectorAll('.tel [data-entra]')].map((e) => `, ${e.className.split(' ')[0]} ${e.scrollHeight}/${e.clientHeight} ×${e.style.getPropertyValue('--entra') || 1}`).join('')}`; })}`);
+      esiti.push({ id, n, w, h, caso: c.chiave, difetti, scala });
       if (foto && (tutte || difetti.length)) await p.screenshot({ path: `${foto}/${id}-${n}-${w}x${h}-${c.chiave.replace(/[^a-z0-9]+/gi, '_').slice(0, 60)}.png` });
     }
     await ctx.close();
@@ -85,6 +88,8 @@ for (const id of giochi) for (const n of postiDi(id)){
   for (const e of rotti) for (const d of e.difetti){ const k = `${d.tipo}: ${d.che}`; if (!visti.has(k)) visti.set(k, { casi: new Set(), schermi: new Set(), max: 0, es: d.es }); const x = visti.get(k); x.casi.add(e.caso); x.schermi.add(`${e.w}x${e.h}`); x.max = Math.max(x.max, d.px || 0); }
   // quanto manca in altezza su ogni schermo (il difetto che pesa di più), in una riga
   const manca = schermi.map(([w, h]) => { const m = Math.max(0, ...rotti.filter((e) => e.w === w && e.h === h).flatMap((e) => e.difetti.filter((d) => d.tipo === 'scorre').map((d) => d.px))); return m ? `${w}x${h} ${m}px` : ''; }).filter(Boolean);
+  const piccoli = schermi.map(([w, h]) => { const k = Math.min(1, ...miei.filter((e) => e.w === w && e.h === h).map((e) => e.scala ?? 1)); return k < .8 ? `${w}x${h} ${k}` : ''; }).filter(Boolean);
+  if (piccoli.length) console.log(`   tavolo rimpicciolito: ${piccoli.join(' · ')}`);
   if (manca.length) console.log(`   manca in altezza: ${manca.join(' · ')}`);
   for (const [k, x] of visti) console.log(`   ${k}${x.max ? ` (fino a ${x.max})` : ''}  [${[...x.schermi].join(' ')}]  {${[...x.casi].slice(0, 3).join(' ; ')}}${x.es ? ` «${x.es}»` : ''}`);
 }

@@ -249,7 +249,7 @@ export default {
     const v = st.view, seat = io(st);
     if (seat == null) return momento(GUARDI);
     const mie = v.mie || [], tv = (st.table?.tv || 0) > 0;
-    const campi = (fermi) => `<div class="mano-scorre nc-campi" data-k="nc-campi-${v.manche}">${v.categorie.map((id, c) => `<label class="nc-campo${v.sbagliate?.[c] ? ' nc-sbagliata' : ''}"><span class="nc-etichetta">${esc(nomeCat(id))}</span>
+    const campi = (fermi) => `<div class="mano-scorre nc-campi" data-entra=".7" data-k="nc-campi-${v.manche}">${v.categorie.map((id, c) => `<label class="nc-campo${v.sbagliate?.[c] ? ' nc-sbagliata' : ''}"><span class="nc-etichetta">${esc(nomeCat(id))}</span>
       <input id="nc-${v.manche}-${c}" data-campo="${c}" type="text" inputmode="text" maxlength="${MAX}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="${c + 1 < v.categorie.length ? 'next' : 'done'}" placeholder="${v.lettera ? `${v.lettera}…` : ''}" value="${esc(mie[c] || '')}"${fermi ? ' readonly' : ''}></label>`).join('')}</div>`;
     const lista = () => `<ul class="mano-scorre nc-mie">${v.categorie.map((id, c) => `<li><span class="nc-etichetta">${esc(nomeCat(id))}</span><b>${esc(mie[c] || '')}</b></li>`).join('')}</ul>`;
     // «Finito» quando il tavolo ha tutte le parole buone; altrimenti «Non so altro». Decide act(), con i campi di adesso
@@ -273,7 +273,7 @@ export default {
       // «Stop subito»: chi non ha ancora consegnato tiene i campi (fermi): dopo() legge da lì le parole e le manda
       return `${momento(`${stop}${conto(st, 'nc-piccolo')}`)}${v.consegnato[seat] ? lista() : campi(true)}${azioni([salta])}`;
     }
-    if (v.atto === 'classifica') return `${momento(v.manche + 1 >= v.manches ? 'Ora l’ultima lettera' : 'Ora un’altra lettera')}<div class="mano-scorre nc-foglio">${classifica(st)}</div>${azioni([this.avanti(st)])}`;
+    if (v.atto === 'classifica') return `${momento(v.manche + 1 >= v.manches ? 'Ora l’ultima lettera' : 'Ora un’altra lettera')}<div class="mano-scorre nc-foglio" data-elenco>${classifica(st)}</div>${azioni([this.avanti(st)])}`;
     if (v.caso) return this.casoMano(st, seat);
     if (v.atto === 'dubbi') return this.dubbiMano(st, seat);
     return this.paroleMano(st, seat, sel, tv);
@@ -298,7 +298,7 @@ export default {
       : v.vuoti?.length ? `<p class="nc-vuoti"><span>Niente</span>${v.vuoti.map((i) => chi(st, i)).join('')}</p>` : '';
     const titolo = lettura ? (tv ? 'Guarda la TV' : 'Si leggono le parole') : scelte.length ? 'Quale non ti convince?' : 'I punti di tutti';
     const grandi = lettura && ora.length <= 2;
-    return `${momento(titolo)}<div class="mano-scorre nc-foglio">${ora.length ? `<ul class="nc-righe${grandi ? ' nc-grandi' : ''}">${ora.map((g) => riga(g, grandi)).join('')}</ul>` : v.titolo ? `<p class="nc-niente">${esc(nomeCat(v.categorie[v.cat]))} con la ${v.lettera}</p>` : lettura ? '' : '<p class="nc-niente">Nessuna parola</p>'}${sotto}</div>${azioni([this.avanti(st)])}`;
+    return `${momento(titolo)}<div class="mano-scorre nc-foglio" data-elenco>${ora.length ? `<ul class="nc-righe${grandi ? ' nc-grandi' : ''}">${ora.map((g) => riga(g, grandi)).join('')}</ul>` : v.titolo ? `<p class="nc-niente">${esc(nomeCat(v.categorie[v.cat]))} con la ${v.lettera}</p>` : lettura ? '' : '<p class="nc-niente">Nessuna parola</p>'}${sotto}</div>${azioni([this.avanti(st)])}`;
   },
 
   /** Il voto sulle parole che gli elenchi non hanno: una riga per parola con «Vale» e «Non vale»; la propria la votano gli altri. */
@@ -312,7 +312,7 @@ export default {
     }).join('');
     const mie = v.dubbi.every((d) => v.schede[d.k].posti.includes(seat));
     const titolo = mosse.length ? (v.dubbi.length > 1 ? 'Quali valgono?' : 'Vale?') : mie ? 'Votano gli altri' : 'Aspetta gli altri voti';
-    return `${momento(`${titolo}${t}`, { turno: mosse.length > 0, nastro: false })}<div class="mano-scorre nc-foglio"><ul class="nc-righe${v.dubbi.length <= 2 ? ' nc-centrate' : ''}">${righe}</ul></div>${azioni([])}`;
+    return `${momento(`${titolo}${t}`, { turno: mosse.length > 0, nastro: false })}<div class="mano-scorre nc-foglio" data-elenco><ul class="nc-righe${v.dubbi.length <= 2 ? ' nc-centrate' : ''}">${righe}</ul></div>${azioni([])}`;
   },
 
   /** La parola contestata sul telefono: chi vota, chi l'ha scritta, il verdetto. */

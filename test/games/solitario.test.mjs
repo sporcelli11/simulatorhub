@@ -294,7 +294,7 @@ test('solitario regia: tre misure delle carte secondo la colonna più lunga', ()
   assert.deepEqual([1, 7, 9, 10, 12, 13, 19].map(misuraDi), ['so-corta', 'so-corta', 'so-corta', 'so-media', 'so-media', 'so-lunga', 'so-lunga']);
   assert.match(ui.table(uiState(createMatch(solitario, { seats: 1, seed: SEED }).state())), /^<div class="so so-corta">/);
   const lunga = stato({ cols: [col(['H2', 'H3', 'H4', 'H5', 'H6', 'H7'], ['P13', 'H12', 'P11', 'H10', 'P9', 'H8', 'P7'])] });
-  assert.match(ui.table(uiState(lunga, 0)), /^<div class="so so-lunga da-telefono">/);
+  assert.match(ui.table(uiState(lunga, 0)), /^<div class="so so-lunga da-telefono" data-entra="\.55">/);
   const media = stato({ cols: [col(['H2', 'H3', 'H4', 'H5', 'H6', 'H7'], ['P13', 'H12', 'P11', 'H10'])] });
   assert.match(ui.table(uiState(media)), /^<div class="so so-media">/);
 });

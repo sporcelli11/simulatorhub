@@ -406,3 +406,12 @@
 .tv-fine .cu-ultima-mano { display: none; }
 /* a 360 px la frase stava su due righe e il nastro tagliava la testa della carta */
 @media (max-width: 380px) { .tel.gioco-cucu .cu-lungo { font-size: .8em; } }
+/* chi è fuori sceglie fra tanti giocatori: i nomi si stringono finché stanno tutti (--entra, colonne.js) */
+@media (orientation: portrait) and (max-width: 599px) {
+  .tel.gioco-cucu .cu-gioco.cu-con-righe .cu-mia { --cw: calc(min(20vw, 10.5vh, 80px) * var(--entra, 1)); }
+  .tel.gioco-cucu .cu-mano-fuori { padding-bottom: 0; }
+  .tel.gioco-cucu .cu-mano-fuori > * { margin-bottom: calc(var(--spazio-3) * var(--entra, 1)); }
+  .tel.gioco-cucu .cu-scelta { grid-template-columns: repeat(auto-fill, minmax(calc(46px + 62px * var(--entra, 1)), 1fr)); gap: calc(8px * var(--entra, 1)); }
+  .tel.gioco-cucu .cu-chip { min-height: max(30px, calc(52px * var(--entra, 1))); padding: 2px 6px 2px 3px; gap: 4px; font-size: max(.8125rem, calc(var(--fs-2) * var(--entra, 1))); }
+  .tel.gioco-cucu .cu-chip .pedina.avatar { width: calc(12px + 26px * var(--entra, 1)); height: calc(12px + 26px * var(--entra, 1)); font-size: calc(6px + 13px * var(--entra, 1)); }
+}

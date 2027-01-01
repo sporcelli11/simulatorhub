@@ -7,8 +7,9 @@ export function misuraTelefono(){
   if (radice.scrollWidth > innerWidth + 1) out.push({ tipo: 'pagina', che: 'scorre di lato', px: radice.scrollWidth - innerWidth });
   if (!tel) return out;
   const fine = tel.classList.contains('alla-fine');
+  // un elenco lungo che si sfoglia ([data-elenco]: le figure di tutti gli altri nel Mercante) e
   // un conto da leggere fra una mano e l'altra ([data-lettura]) può scorrere anche lui; barra, mano e pulsanti no
-  const legge = (el) => tel.querySelector('.tel-tavolo [data-lettura]') && el.closest('.tel-tavolo');
+  const legge = (el) => (tel.querySelector('.tel-tavolo [data-lettura]') && el.closest('.tel-tavolo')) || el.closest('[data-elenco]');
   // la fine della partita è una pagina da leggere: può scorrere, i pulsanti in fondo restano fermi
   for (const el of tel.querySelectorAll('*')){
     if (fine) break;
@@ -34,6 +35,7 @@ export function misuraTelefono(){
   const cose = new Set([...tel.querySelectorAll('.carta, [data-play], [data-act], [data-drop], [data-trascina], button, input, [class*="posto"], .pedina')]);
   for (const el of cose){
     if (!siVede(el) || nascosto(el) || legge(el) || (mano(el) && el.querySelector('.carta')) || el.closest('.carta') !== el && el.closest('.carta') || (fine && !el.closest('.tel-fine-piede, .tel-barra'))) continue;
+    if (el.closest('.t-striscia, [data-fila], .in-fila [data-scorre], .sm-dorso-mio')) continue;   // la fila dei posti con tanti giocatori scorre di lato e segue chi gioca
     const r = el.getBoundingClientRect(), q = ritaglio(el);
     // le carte della mano possono continuare sotto il bordo (si legge l'indice in alto): devono vedersi larghe intere e per un terzo in alto
     const inMano = el.matches('.carta') && mano(el);
@@ -50,7 +52,7 @@ export function misuraTelefono(){
   // scritte tagliate
   const visti = new Set();
   for (const el of tel.querySelectorAll('*')){
-    if (fine || legge(el) || el.closest('svg, .carta, .solo-voce') || !siVede(el) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    if (fine || legge(el) || el.closest('svg, .carta, .solo-voce, .t-striscia, [data-fila], .in-fila [data-scorre], .nc-corre') || !siVede(el) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     // solo le parole di questo elemento, non quelle per il lettore di schermo che ha dentro
     const g = document.createRange(), q = ritaglio(el); let r = null;
     for (const nodo of el.childNodes){ if (nodo.nodeType !== 3 || !nodo.textContent.trim()) continue; g.selectNodeContents(nodo); const x = g.getBoundingClientRect(); r = r ? { left: Math.min(r.left, x.left), right: Math.max(r.right, x.right), top: Math.min(r.top, x.top), bottom: Math.max(r.bottom, x.bottom), width: 1e3, height: Math.max(r.bottom, x.bottom) - Math.min(r.top, x.top) } : x; }

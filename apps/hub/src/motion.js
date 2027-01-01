@@ -25,6 +25,7 @@
 // infinite; tempi dai token di tokens.css (sulla TV ×1,25, tv.css). Con prefers-reduced-motion i token valgono 0 e qui
 // non si anima niente. Niente librerie: Web Animations API, presente nei browser delle TV (Chromium 94+).
 
+import { scalaDi } from './schermo.js';
 const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const keyOf = (n) => (n.nodeType === 1 ? (n.getAttribute('data-card') || n.getAttribute('data-k') || n.id || null) : null);
 const same = (a, b) => a.nodeType === b.nodeType && (a.nodeType !== 1 || a.tagName === b.tagName);
@@ -274,7 +275,7 @@ export function play(root, before, { deal = false } = {}){
     const o = !deal && before?.get(k);
     const mano = !!el.closest('.tel-mano');
     if (o){
-      const dx = centro(o.r).x - centro(r).x, dy = centro(o.r).y - centro(r).y, s = o.r.width / r.width;
+      const q = scalaDi(el), dx = (centro(o.r).x - centro(r).x) / q, dy = (centro(o.r).y - centro(r).y) / q, s = o.r.width / r.width;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(s - 1) < 0.02) continue;
       mosse.push({ el, dx, dy, s, d: Math.hypot(dx, dy), dur: o.mano && mano ? d2 : d3 });   // M1: nella mano --dur-2
     } else if (deal || (before && (before.size || before.fatto))) nuove.push({ el, r, mano });
@@ -313,11 +314,11 @@ export function play(root, before, { deal = false } = {}){
   for (const x of nuove){
     if (n >= MAX) break;
     const da = !deal && !x.mano && sulTavolo.length === 1 && before?.turno ? before.turno : mazzo;
-    const c = centro(x.r), o = da ? centro(da) : { x: c.x, y: c.y - 18 };
+    const q = scalaDi(x.el), c = centro(x.r), o = da ? centro(da) : { x: c.x, y: c.y - 18 };
     const s = da ? Math.min(1, Math.max(.5, da.width / x.r.width)) : .92;
     const base = getComputedStyle(x.el).transform, t = base && base !== 'none' ? base : '';
     x.el.animate([
-      { opacity: 0, transform: `translate(${o.x - c.x}px, ${o.y - c.y}px) ${t} scale(${s})` },
+      { opacity: 0, transform: `translate(${(o.x - c.x) / q}px, ${(o.y - c.y) / q}px) ${t} scale(${s})` },
       { opacity: 1, offset: .35 },
       { opacity: 1, transform: t || 'none' },
     ], { duration: d3, delay: attesa + onda++ * ONDA, easing: CURVA, fill: 'backwards' });
