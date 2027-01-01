@@ -156,6 +156,34 @@
 .tv-tavolo .nc-pedine .pedina.avatar { width: 7vh; height: 7vh; font-size: 3.6vh; }
 .tv-tavolo .nc-f-caso .nc-verdetto { font-size: 21vh; }
 
+/* le parole che gli elenchi non hanno: una è grande come quella contestata, di più sono schede con i voti */
+.tv-tavolo .nc-f-dubbi .nc-lettera { font-size: 7vh; }
+.tv-tavolo .nc-f-dubbi .nc-corpo { display: flex; flex-direction: column; align-items: stretch; justify-content: space-evenly; gap: 1.5vh; }
+.tv-tavolo .nc-f-dubbi .nc-caso-parola { align-self: center; }
+.nc-dubbio { color: var(--testo-2); font: var(--peso-forte) 1em/1.2 var(--font-testi); }
+.tv-tavolo .nc-dubbi .nc-voce .nc-parola { grid-column: 1 / -1; }
+.tv-tavolo .nc-dubbi .nc-voce .nc-autori { grid-column: 1 / -1; grid-row: auto; flex-wrap: wrap; }
+.nc-urna { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6em; }
+.nc-urna > span { display: flex; align-items: center; gap: .5em; min-width: 0; min-height: 4.4vh; }
+.nc-urna b { flex: none; font: var(--peso-titolo) 1em/1.1 var(--font-titoli); font-synthesis: none; }
+.nc-urna .nc-ok > b { color: var(--ok); }
+.nc-urna .nc-ko > b { color: var(--errore); }
+.nc-urna i { font: var(--peso-titolo) 1.2em/1 var(--font-titoli); font-synthesis: none; }
+.tv-tavolo .nc-dubbi.nc-col-2 .nc-voce { gap: 1.6vh .6em; padding: 2.4vh 1.8vw; font-size: 1.9em; }
+.tv-tavolo .nc-dubbi.nc-strette { gap: 1.4vh 1vw; }
+.tv-tavolo .nc-dubbi.nc-strette .nc-voce .nc-parola { padding-bottom: .12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv-tavolo .nc-dubbi.nc-strette .nc-voce .nc-autori { flex-wrap: nowrap; overflow: hidden; }
+.tv-tavolo .nc-dubbi.nc-strette .nc-dubbio { flex: none; }
+.tv-tavolo .nc-dubbi.nc-strette.nc-col-2 .nc-voce { gap: 1.2vh .6em; padding: 1.8vh 1.4vw; font-size: 1.6em; }
+.tv-tavolo .nc-dubbi.nc-strette.nc-col-3 .nc-voce { gap: .5vh .6em; padding: 1.1vh 1.1vw; }
+.tv-tavolo .nc-dubbi.nc-tante .nc-voce { gap: .6vh .3em; padding: 1.2vh .8vw; }
+.tv-tavolo .nc-dubbi.nc-senza .nc-voce .nc-autori { display: none; }
+.tv-tavolo .nc-dubbi.nc-tante .nc-urna { grid-template-columns: auto auto; justify-content: space-between; gap: .3em; font-size: .9em; }
+.tv-tavolo .nc-dubbi.nc-strette .nc-urna > span { min-height: 0; gap: .35em; }
+.tv-tavolo .nc-urna .nc-pedine { justify-content: flex-start; flex-wrap: nowrap; gap: .2vw; }
+.tv-tavolo .nc-dubbi.nc-col-2 .nc-urna { grid-template-columns: auto auto; justify-content: space-between; font-size: .9em; }
+.tv-tavolo .nc-urna .nc-pedine .pedina.avatar { width: 4.4vh; height: 4.4vh; font-size: 2.3vh; }
+
 /* la classifica della manche */
 .tv-tavolo .nc-f-classifica { justify-content: center; gap: 3.5vh; }
 .tv-tavolo .nc-f-classifica .nc-lettera { font-size: 7vh; }
@@ -234,6 +262,14 @@
 .nc-tua { margin: 0; display: flex; align-items: center; justify-content: center; gap: .6em; color: var(--testo-2); font: var(--peso-forte) var(--fs-3)/1.2 var(--font-testi); }
 .nc-tua b { color: var(--testo); font: var(--peso-titolo) 1.2em/1.1 var(--font-titoli); font-synthesis: none; overflow-wrap: anywhere; min-width: 0; }
 .nc-foglio .nc-vuoti { padding: 0 var(--spazio-2); }
+
+/* il voto sulle parole che gli elenchi non hanno */
+.nc-righe.nc-centrate { margin: auto 0; }
+.nc-dubbia { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: var(--spazio-1) var(--spazio-2); }
+.nc-dubbia .nc-parola { font-size: 1.6rem; }
+.nc-dubbia .nc-autori { flex-wrap: wrap; column-gap: .8em; }
+.nc-dubbia .nc-scelte { grid-row: auto; }
+.nc-dubbia .nc-scelte .nc-contesta { flex: 1 1 0; min-height: var(--bersaglio); font-size: var(--fs-3); }
 
 /* la parola contestata */
 .nc-centro { justify-content: center; align-items: center; text-align: center; }

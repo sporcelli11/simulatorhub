@@ -15,11 +15,15 @@
 // smette di riprogrammarsi (SVEGLIA.maxPerFinestra, incidente del 15/12/2026).
 import { createTable, handle, stateFor, tick, presence, riprendiDaSola, prossimaSveglia, isExpired, consegnaLeghe, rifiutaCollegamento, schermoDi, liberaPosti, uscita, segnaPresenti, avvisaFermi, arrivoDi, nonSiSiede, ospitiConAccount, FUORI, SVEGLIA, PENDING } from './table.js';
 import { legheDa } from '../../lega/src/lega.js';
-import { GAMES } from '../../../games/index.js';
+import { GAMES as GIOCHI } from '../../../games/index.js';
+import { conParole } from '../../parole/src/guarda.js';
 
 const PAUSA_SERVE = new Set(['gioco', 'via', 'ancora', 'sfida']);
 import { conta, campagnaDa, testoCampagna } from '../../api/src/statistiche.js';
 import { riassuntoSala, improntaSala, mandaAllaSala } from '../../sala/src/avviso.js';
+
+/** I giochi del tavolo: con gli elenchi di parole, che stanno solo qui sul server. */
+const GAMES = conParole(GIOCHI);
 
 export const INTESTAZIONE_UTENTE = 'x-desco-utente';
 export const INTESTAZIONE_SESSIONE = 'x-desco-sessione';

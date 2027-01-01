@@ -23,9 +23,11 @@ export function semeDa(parola){
  * games: GAMES di games/index.js. → { stato(), manda(msg), avanza(), toccaAMe(), finita(), salva(), ripristina(s) }
  * altri(vista, mosse, posto): nei giochi senza computer (Mercante in fiera) gli altri posti sono comparse: la mossa che
  *   fanno (di base la prima valida che non sia di servizio; null: non fanno niente).
+ * prepara: ciò che nelle partite vere aggiunge il server alle mosse (games[id].prepara: il controllo delle parole).
  * nome: come si chiama chi prova; posti: quanti giocatori; opzioni: le varianti; seme: il numero delle carte.
  */
-export async function creaTavoloProva({ games, gioco, posti = 2, opzioni = {}, seme = '1', nome = 'Tu', animale = null, altri = null } = {}){
+export async function creaTavoloProva({ games, gioco, posti = 2, opzioni = {}, seme = '1', nome = 'Tu', animale = null, altri = null, prepara = null } = {}){
+  if (prepara) games = { ...games, [gioco]: { ...games[gioco], prepara } };
   let now = 1_700_000_000_000;
   let table = createTable(CODICE_PROVA, now);
   let att = { ...IO };

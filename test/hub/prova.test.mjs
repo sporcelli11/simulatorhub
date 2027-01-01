@@ -14,7 +14,7 @@ import { isSeed } from '../../packages/engine/src/rng.js';
 const uiDi = async (id) => (await import(`../../games/${id}/ui.js`)).default;
 async function giro(id){
   const pr = PROVE[id], ui = await uiDi(id);
-  const tavolo = await creaTavoloProva({ games: GAMES, gioco: id, posti: pr.posti, opzioni: pr.opzioni || {}, seme: pr.seme, altri: pr.altri || null });
+  const tavolo = await creaTavoloProva({ games: GAMES, gioco: id, posti: pr.posti, opzioni: pr.opzioni || {}, seme: pr.seme, altri: pr.altri || null, prepara: pr.prepara || null });
   const coda = [];
   const guida = creaGuida({ tavolo, passi: pr.passi, zitte: pr.zitte || [], ui, dopo: (fn) => coda.push(fn) });
   const scarica = () => { let n = 0; while (coda.length && n++ < 2000) coda.shift()(); };

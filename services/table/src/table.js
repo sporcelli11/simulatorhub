@@ -443,7 +443,7 @@ export function wakeAt(table, now = Date.now()){
 }
 
 function matchOf(t, games){ return t.match ? createMatch(games[t.game].rules, { saved: t.match }) : null; }
-const SERVICE = new Set(['avanti', 'chiudi', 'giratutte', 'decidi']);
+const SERVICE = new Set(['avanti', 'chiudi', 'giratutte', 'decidi', 'leggi']);
 /** Stessa mossa: lo stesso confronto del motore (packages/engine/src/match.js), così act() accetta ciò che passa qui. */
 const sameMove = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -522,6 +522,9 @@ function automaticaDi(t, m, games){
   return m.legal(a.seat).some((x) => sameMove(x, a.action)) ? a : null;
 }
 const eAutomatica = (t, m, games, seat, action) => { const a = automaticaDi(t, m, games); return !!a && a.seat === seat && sameMove(a.action, action); };
+/** La mossa come entra nel registro: un gioco può aggiungerci ciò che sa solo il tavolo (games[id].prepara, services/parole: il
+ *  controllo delle parole di «Nomi, cose, città»). Il risultato sta nella mossa, quindi la partita si rifà uguale dovunque. */
+const preparata = (t, m, games, action) => games[t.game].prepara?.(m.state(), action, { membri: t.members }) ?? action;
 function puntaAutomatica(t, m, games, now){
   const prima = t.auto;
   t.auto = null;
@@ -1185,12 +1188,13 @@ async function gestisci(table, att, msg, { games, now = Date.now(), online, legh
       if (seat < 0) return fail('posto', 'Non hai un posto in questa partita.');
       const m = matchOf(table, games);
       const owner = serviceOwner(table, m, seat, msg.action?.type, online);
-      if (owner) return fail('capotavola', msg.action.type === 'chiudi' ? `${owner.name} deve chiudere la partita.` : `${owner.name} deve dare le carte.`);
+      if (owner) return fail('capotavola', msg.action.type === 'chiudi' ? `${owner.name} deve chiudere la partita.` : msg.action.type === 'leggi' ? `Solo ${owner.name} può andare avanti.` : `${owner.name} deve dare le carte.`);
       // la mossa che fa il tavolo da solo (il tempo finito, l'estrazione) non arriva ai telefoni come pulsante (legalAt):
       // chi la manda a mano chiuderebbe il tempo a tutti prima
       if (eAutomatica(table, m, games, seat, msg.action)) return fail('mossa', 'Questa mossa la fa il tavolo.');
+      if (games[table.game].rules.soloTavolo?.includes(msg.action?.type)) return fail('mossa', 'Questa mossa la fa il tavolo.');
       const aParte = !!games[table.game].rules.aParte?.(msg.action, m.state()), turno = m.status().turn;
-      try { m.act(seat, msg.action); } catch (e){ if (e instanceof RuleError) return fail(e.code, e.message); throw e; }
+      try { m.act(seat, preparata(table, m, games, msg.action)); } catch (e){ if (e instanceof RuleError) return fail(e.code, e.message); throw e; }
       table.mosseUmane = (table.mosseUmane || 0) + 1;   // per la Sala: dopo quante mosse si lascia (services/sala)
       afterMove(table, m, games, now, { persona: true, ...(aParte ? { turno } : {}) });
       return done();
@@ -1370,7 +1374,7 @@ export function tick(table, { games, now = Date.now(), rnd = Math.random } = {})
     table.auto = null;
     if (a){
       const aParte = !!games[table.game].rules.aParte?.(a.action, m.state()), turno = m.status().turn;
-      m.act(a.seat, a.action); afterMove(table, m, games, now, aParte ? { turno } : {}); return true;
+      m.act(a.seat, preparata(table, m, games, a.action)); afterMove(table, m, games, now, aParte ? { turno } : {}); return true;
     }
   }
   if (table.phase === 'partita' && table.scade && now >= table.scade.at){

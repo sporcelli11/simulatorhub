@@ -765,3 +765,14 @@ modello». L'account si usa come sui siti che tutti conoscono, senza codici e se
 - **Finché gli account sono accesi serve un account per aprire un tavolo a tutti** (Sergio, 31/12: «No, lascia l'account»); per sedersi no.
 - **Nessuna migrazione e nessun servizio nuovo**; funziona anche senza account e con il piano gratuito.
 - Dettagli, perché degli altri giochi e termini: `docs/gaming-hub/stanze-pubbliche.md`.
+
+## G42 · 1/1/2027 · «Nomi, cose, città»: le parole si controllano e «Avanti» è del capotavola (pronto, in attesa del sì)
+
+- **Da dove viene**: Sergio, 1/1: bisogna verificare se le parole esistono, e deve poter andare avanti solo chi ha aperto il tavolo.
+- **L'elenco aiuta, il tavolo decide.** Una parola trovata vale e non si contesta più. Una che non c'è, o è di un'altra
+  categoria, si vota: resta se la accetta almeno metà di chi vota. Nel dubbio (un errore di battitura) vale e si può contestare.
+  Una parola giusta rifiutata fa arrabbiare più di una sbagliata accettata. Che si guardi il dizionario lo dice anche la tradizione.
+- **«Avanti» durante la lettura lo aveva chiunque**: ora ce l'ha il capotavola, come «Stop». Se si scollega passa al primo giocatore
+  collegato, e la lettura va avanti comunque da sola: il tavolo non si ferma.
+- **Gli elenchi stanno solo sul server**, hanno licenze che permettono l'uso commerciale, e il giudizio entra nel registro della
+  partita. Nessun servizio esterno, nessun costo, nessuna migrazione. Fonti: `services/parole/LEGGIMI.md`.

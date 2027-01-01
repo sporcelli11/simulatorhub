@@ -24,7 +24,11 @@ import { aperturaTavoli } from '../../api/src/config.js';
 import { limitatori } from '../../api/src/limiti.js';
 import { crea as legaCrea, azione as legaAzione, info as legaInfo, risultato as legaRisultato, CORPO_MAX } from '../../lega/src/lega.js';
 import { isCodiceLega, nuovoCodiceLega } from '../../../packages/leghe/src/privata.js';
-import { GAMES } from '../../../games/index.js';
+import { GAMES as GIOCHI } from '../../../games/index.js';
+import { conParole } from '../../parole/src/guarda.js';
+
+/** I giochi del tavolo: con gli elenchi di parole, che stanno solo qui sul server. */
+const GAMES = conParole(GIOCHI);
 
 const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 

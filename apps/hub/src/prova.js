@@ -292,7 +292,7 @@ const incrocio = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.l
  */
 export function connettiProva({ games, gioco, prova, ui = null, nome, animale, onState, onError, monta = montaGuida, titolo = '', esci, gioca }){
   let guida = null, vista = null, chiuso = false;
-  creaTavoloProva({ games, gioco, posti: prova.posti, opzioni: prova.opzioni || {}, seme: prova.seme, nome: nome || 'Tu', animale, altri: prova.altri || null }).then((tavolo) => {
+  creaTavoloProva({ games, gioco, posti: prova.posti, opzioni: prova.opzioni || {}, seme: prova.seme, nome: nome || 'Tu', animale, altri: prova.altri || null, prepara: prova.prepara || null }).then((tavolo) => {
     if (chiuso) return;
     onState(tavolo.stato(), { daCapo: true });
     guida = creaGuida({ tavolo, passi: prova.passi, zitte: prova.zitte || [], ui, emetti: (st, o) => { if (!chiuso) onState(st, o || {}); }, cambia: () => vista?.disegna() });
